@@ -11,15 +11,11 @@ describe("getRunner", () => {
     vi.resetModules();
   });
 
-  it("rejects local and mock runners on Vercel", async () => {
+  it("rejects the local runner on Vercel (no untrusted Java on the function host)", async () => {
     vi.stubEnv("NODE_ENV", "production");
     vi.stubEnv("VERCEL", "1");
-
     vi.stubEnv("FARM_BOTS_RUNNER", "local");
-    await expect(async () => (await loadGetRunner()).getRunner()).rejects.toThrow(/Vercel production cannot use FARM_BOTS_RUNNER=local/i);
-
-    vi.stubEnv("FARM_BOTS_RUNNER", "mock");
-    await expect(async () => (await loadGetRunner()).getRunner()).rejects.toThrow(/Vercel production cannot use FARM_BOTS_RUNNER=mock/i);
+    await expect(async () => (await loadGetRunner()).getRunner()).rejects.toThrow(/FARM_BOTS_RUNNER=local/i);
   });
 
   it("allows the explicit local runner for local production verification", async () => {
@@ -31,11 +27,21 @@ describe("getRunner", () => {
     expect(getRunner().constructor.name).toBe("LocalRunner");
   });
 
-  it("defaults production to the sandbox runner", async () => {
+  it("defaults the deployed app to the demo runner (code runs locally only)", async () => {
     vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("VERCEL", "1");
     vi.stubEnv("FARM_BOTS_RUNNER", undefined);
 
     const { getRunner } = await loadGetRunner();
-    expect(getRunner().constructor.name).toBe("SandboxRunner");
+    expect(getRunner().constructor.name).toBe("DemoRunner");
+  });
+
+  it("defaults dev to the local runner", async () => {
+    vi.stubEnv("NODE_ENV", "development");
+    vi.stubEnv("VERCEL", undefined);
+    vi.stubEnv("FARM_BOTS_RUNNER", undefined);
+
+    const { getRunner } = await loadGetRunner();
+    expect(getRunner().constructor.name).toBe("LocalRunner");
   });
 });

@@ -78,9 +78,18 @@ async function createRunner() {
   return new LocalRunner();
 }
 
+// The runner may resolve a full JDK path (e.g. /Library/.../javac), so match on
+// the binary's basename. The engine is compiled once (javac WITHOUT -cp); the
+// player's Strategy is compiled with -cp against that cache.
+const base = (cmd: unknown): string => String(cmd).split(/[/\\]/).pop() ?? "";
+const isStrategyCompile = (cmd: unknown, args: string[]): boolean => base(cmd) === "javac" && args.includes("-cp");
+const isEngineCompile = (cmd: unknown, args: string[]): boolean => base(cmd) === "javac" && !args.includes("-cp");
+
 describe("LocalRunner", () => {
   beforeEach(() => {
     execFileMock.mockReset();
+    // Fresh module → fresh engine-compile cache so each test drives the mock cleanly.
+    vi.resetModules();
   });
 
   it("rejects forbidden code before any compile step runs", async () => {
@@ -100,8 +109,10 @@ describe("LocalRunner", () => {
   });
 
   it("returns a compile failure shape with beginner-friendly line rewriting", async () => {
-    execFileMock.mockImplementation((cmd, _args, _options, callback) => {
-      if (cmd === "javac") {
+    execFileMock.mockImplementation((cmd, args, _options, callback) => {
+      if (isEngineCompile(cmd, args)) {
+        callback(null, "", ""); // engine compiles fine; the player's Strategy is the failure
+      } else if (isStrategyCompile(cmd, args)) {
         callback(Object.assign(new Error("compile failed"), {
           code: 1,
           stdout: "",
@@ -128,7 +139,7 @@ describe("LocalRunner", () => {
 
   it("reports runtime errors while preserving stdout from the Java runner", async () => {
     execFileMock.mockImplementation((cmd, _args, _options, callback) => {
-      if (cmd === "javac") {
+      if (base(cmd) === "javac") {
         callback(null, "", "");
         return;
       }
@@ -164,7 +175,7 @@ describe("LocalRunner", () => {
 
   it("captures stdout from a successful run", async () => {
     execFileMock.mockImplementation((cmd, _args, _options, callback) => {
-      if (cmd === "javac") {
+      if (base(cmd) === "javac") {
         callback(null, "", "");
         return;
       }
@@ -194,7 +205,7 @@ describe("LocalRunner", () => {
 
   it("reports a passed objective and unlocks progression on a successful run", async () => {
     execFileMock.mockImplementation((cmd, _args, _options, callback) => {
-      if (cmd === "javac") {
+      if (base(cmd) === "javac") {
         callback(null, "", "");
         return;
       }

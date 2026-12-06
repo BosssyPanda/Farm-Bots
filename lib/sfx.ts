@@ -80,8 +80,8 @@ function tone(c: AudioContext, { freq, type = "sine", dur = 0.15, gain = 0.2, sl
   osc.stop(t0 + dur + 0.03);
 }
 
-function noiseBurst(c: AudioContext, { dur = 0.12, gain = 0.14, freq = 1900, q = 0.8 }: { dur?: number; gain?: number; freq?: number; q?: number }): void {
-  const t0 = c.currentTime;
+function noiseBurst(c: AudioContext, { dur = 0.12, gain = 0.14, freq = 1900, q = 0.8, delay = 0 }: { dur?: number; gain?: number; freq?: number; q?: number; delay?: number }): void {
+  const t0 = c.currentTime + delay;
   const n = Math.max(1, Math.floor(c.sampleRate * dur));
   const buf = c.createBuffer(1, n, c.sampleRate);
   const data = buf.getChannelData(0);
@@ -101,13 +101,15 @@ function noiseBurst(c: AudioContext, { dur = 0.12, gain = 0.14, freq = 1900, q =
   src.stop(t0 + dur + 0.02);
 }
 
-/** A quick "snip" of cut stalks. */
+/** A soft grassy rustle as the crop is pulled — two low-mid noise swishes, no tonal snip. */
 export function sfxHarvest(): void {
   if (muted) return;
   const c = audio();
   if (!c) return;
-  noiseBurst(c, { dur: 0.1, gain: 0.12, freq: 2100, q: 0.9 });
-  tone(c, { freq: 520, slideTo: 240, type: "triangle", dur: 0.1, gain: 0.13 });
+  // broad, low-mid filtered noise = a leafy "shh"; a quieter, slightly higher
+  // swish layered just after for the grassy rustle texture.
+  noiseBurst(c, { dur: 0.18, gain: 0.11, freq: 820, q: 0.5 });
+  noiseBurst(c, { dur: 0.13, gain: 0.06, freq: 1250, q: 0.6, delay: 0.05 });
 }
 
 /** A soft "plop" as a seed goes in. */

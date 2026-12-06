@@ -516,7 +516,7 @@ export default function Page() {
             width={332}
           >
             <div className="gwin-pad">
-              <Inspector state={state} result={result} />
+              <Inspector state={state} result={result} code={code} frames={frames} index={index} playing={playing} />
             </div>
           </GameWindow>
 
@@ -604,7 +604,7 @@ export default function Page() {
             width={368}
           >
             <div className="gwin-pad">
-              <ConsolePanel result={result} />
+              <ConsolePanel result={result} running={running} />
             </div>
           </GameWindow>
         </div>

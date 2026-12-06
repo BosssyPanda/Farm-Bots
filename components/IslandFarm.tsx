@@ -1223,7 +1223,9 @@ export default function IslandFarm({
         } else panda.position.copy(pandaTarget);
         panda.rotation.y = animate ? THREE.MathUtils.lerp(panda.rotation.y, pandaHeading, 0.1) : pandaHeading;
         panda.rotation.z = 0;
-        if (dipT > 0) panda.position.y -= Math.sin((1 - dipT / DIP) * Math.PI) * 0.85;
+        // A gentle bob toward the crop — kept shallow so the panda hovers OVER the
+        // plant (harvesting from above) instead of sinking down into the stalks.
+        if (dipT > 0) panda.position.y -= Math.sin((1 - dipT / DIP) * Math.PI) * 0.32;
       } else if (animate) {
         panda.position.x = Math.cos(t * 0.55) * 1.8;
         panda.position.z = Math.sin(t * 0.55) * 1.8;

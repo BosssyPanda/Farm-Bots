@@ -102,6 +102,8 @@ export interface RunResponse {
   unlocked: string[];
   newlyUnlocked?: string[];
   concepts: Record<string, ConceptProgress>;
+  /** Friendly informational message (not an error) — e.g. the deployed demo notice. */
+  notice?: string;
 }
 
 export const FARM_WIDTH = 6;

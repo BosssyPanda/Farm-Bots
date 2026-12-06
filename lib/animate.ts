@@ -153,6 +153,20 @@ export function inspectorValueClassName(_value: unknown): string {
   return "wrap-value";
 }
 
+/** One-line plain-English narration of what a frame's action does (live trace). */
+export function describeFrame(frame: Frame): string {
+  const a = frame.action;
+  if (a.type === "move") return `moving ${a.dir.toLowerCase()} to (${a.to[0]}, ${a.to[1]})`;
+  if (a.type === "plant") return `planting ${a.crop} at (${a.at[0]}, ${a.at[1]})`;
+  if (a.type === "harvest") {
+    return a.crop && a.crop !== "NONE"
+      ? `harvesting ${a.crop} at (${a.at[0]}, ${a.at[1]})`
+      : `checking (${a.at[0]}, ${a.at[1]}) — nothing ripe`;
+  }
+  if (a.type === "inspect") return "final read of the field";
+  return "working";
+}
+
 function stageForCrop(crop: string, plantedTick: number, currentTick: number, forcedRipe: boolean): CropStage {
   if (forcedRipe) return "ripe";
   const growTicks = CROP_GROW_TICKS[crop] ?? 5;

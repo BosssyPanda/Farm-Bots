@@ -9,7 +9,8 @@
     "lint": "eslint . --max-warnings=0",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "engine:build": "mkdir -p build/engine && node scripts/java-env.mjs javac -d build/engine engine/*.java",
+    "engine:build": "node scripts/engine-build.mjs",
+    "engine:build:v1": "mkdir -p build/engine && node scripts/java-env.mjs javac -d build/engine engine/*.java",
     "engine:run": "node scripts/java-env.mjs java -cp build/engine Runner",
     "engine:catalog": "node scripts/java-env.mjs java -cp build/engine Runner --catalog",
     "engine:verify": "node scripts/java-env.mjs node scripts/engine-verify.mjs"

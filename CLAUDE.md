@@ -26,7 +26,8 @@ app/          page.tsx (single-page cockpit), layout.tsx, globals.css, api/run, 
 components/   cockpit panels, FarmView (2D grid), IslandFarm.tsx (3D island), Editor (Monaco), Celebration (GSAP)
 lib/          runner/ (index, local, sandbox, demo, mock, precheck, stateCodec, response), drills, curriculum, persist, motion
 engine/       flat Java engine (Farm, Drone, Objective, Objectives, Progress, Runner, ...) + solutions/ (33 reference solutions)
-scripts/      java-env.mjs (JDK 17 pin), engine-verify.mjs
+engine/src/   the sealed farmbots module (M1, in progress; exports only farmbots.api)
+scripts/      java-env.mjs (JDK 17 pin), engine-build.mjs + lib/engine-hash.mjs (module jar + engineHash), engine-verify.mjs
 tests/        Vitest suites
 public/       models/ (Quaternius GLBs), music/ (21 MP3 tracks)
 proof/M0/     baseline logs
@@ -44,15 +45,16 @@ Target (AGENTS.md §5.1): routes per screen; `components/{cockpit,world,screens,
 | `npm run lint` | ESLint, zero warnings allowed |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run test` | Vitest (`vitest run`) |
-| `npm run engine:build` | Compile `engine/*.java` into `build/engine` |
-| `npm run engine:run` | Run the engine `Runner` |
-| `npm run engine:catalog` | Print the objective catalog (`Runner --catalog`) |
+| `npm run engine:build` | Build the `farmbots` module (`engine/src`) into `build/farmbots/farmbots.jar`; its engineHash goes to `build/farmbots/engine-hash.json` and into the jar |
+| `npm run engine:build:v1` | Compile the v1 flat engine (`engine/*.java`) into `build/engine` (until M1 step 5) |
+| `npm run engine:run` | Run the v1 engine `Runner` (run `engine:build:v1` first) |
+| `npm run engine:catalog` | Print the v1 objective catalog (`Runner --catalog`; run `engine:build:v1` first) |
 | `npm run engine:verify` | Compile and check every reference solution (`scripts/engine-verify.mjs`) |
 | `node scripts/java-env.mjs --print` | Print the pinned JAVA_HOME |
 | `node scripts/java-env.mjs <cmd> [args...]` | Run any command with JAVA_HOME and PATH pinned to JDK 17 |
 | `vercel curl <path> --deployment <url>` | Request a protected preview; curl options go after `--` (e.g. `-- --request POST`). Its first use may create a protection-bypass secret: check `vercel project protection` and ask the user before relying on it |
 
-- **JDK pin:** all four `engine:*` scripts run through `scripts/java-env.mjs`. It uses `$JAVA_HOME` if that is a JDK 17, else `/usr/libexec/java_home -v 17`, else it exits 1 with a named `JavaToolchainError`. `npm run dev` is not pinned: the v1 LocalRunner tries `JAVA_HOME`, then `/Library/Java/JavaVirtualMachines` (empty here), then `java`/`javac` on PATH (the `/usr/bin` shims, which resolve to Corretto 17); M1 makes it assert Java 17.
+- **JDK pin:** every `engine:*` script pins JDK 17 through `scripts/java-env.mjs` (`engine:build` imports it and also checks that `javac` is 17). It uses `$JAVA_HOME` if that is a JDK 17, else `/usr/libexec/java_home -v 17`, else it exits 1 with a named `JavaToolchainError`. `npm run dev` is not pinned: the v1 LocalRunner tries `JAVA_HOME`, then `/Library/Java/JavaVirtualMachines` (empty here), then `java`/`javac` on PATH (the `/usr/bin` shims, which resolve to Corretto 17); M1 makes it assert Java 17.
 - **Runner today** (`lib/runner/index.ts` on `develop`, env `FARM_BOTS_RUNNER` = `mock`, `sandbox`, `demo` or `local`): unset means `local` in development and `DemoRunner` on Vercel or under `NODE_ENV=production`, which runs no player code; `local` throws on Vercel. Live production is older code (a 2026-06-22 CLI deploy of 235e2e6, no env vars set) whose default is `SandboxRunner`. M1 replaces all of this with `lib/runner/select.ts` (AGENTS.md §5.2).
 - **Planned scripts** (not in package.json yet): `verify:all`, `content:gen`, `content:lint`, `content:verify`, `coverage:ib --island <id>`, `economy:sim`, `runner:snapshot`, `test:sandbox`, `art:build -- <asset>`.
 - **Toolchain (M0):** Amazon Corretto 17.0.21.1, user install at `~/Library/Java/JavaVirtualMachines/amazon-corretto-17.jdk`; Vercel CLI 68.6.0; Blender 5.1.2 at `/Applications/Blender.app` with the MCP for Blender add-on (protocol 18).

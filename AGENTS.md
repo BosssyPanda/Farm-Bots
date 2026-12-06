@@ -630,7 +630,7 @@ The step table also cites bug IDs from the plan's audit. [docs/bugs.md](docs/bug
 | # | Step | Acceptance (the test that proves it) |
 |---|---|---|
 | 0 | Spikes S1-S3 | Pass/fail recorded in `docs/spikes.md` |
-| 1 | Toolchain: `engine:build` produces `farmbots.jar` plus `engineHash` | Clean build ≤ 30 s; a non-17 JDK gives a named error (`tests/engine/toolchain.test.ts`) |
+| 1 | Toolchain: `engine:build` produces `farmbots.jar` plus `engineHash` | Clean build ≤ 30 s; a non-17 JDK gives a named error (`tests/engine/toolchain.test.mjs`) |
 | 2 | Port the engine to the `farmbots` module: BudgetStop, Watchdog, envelope, caps | `farm.setSignal(...)` fails to compile; `catch(Exception)` can't swallow the budget stop; a tick-free `while(true)` returns `time_limit` with partial frames within 6.5 s; a 50k-frame attempt still yields an envelope ≤ 2 MB (fixes bug S1 together with steps 3 and 4) |
 | 3 | Gate + FeatureSet + StructureRules + source map | An 80-case allow/deny corpus is 100% correct, including `System.exit` spelled with a unicode escape (backslash-u-0053 for the "S"), `Class.forName`, and a banned word inside a comment (allowed). Diagnostics land on the exact editor line/column (fixes C11, C12, bug S5) |
 | 4 | Harness, CaseRng, Shelf/Ledger, CheckDsl | Same seed gives a byte-identical verdict; a fresh loader resets static fields |

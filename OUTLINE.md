@@ -39,7 +39,7 @@ Also: a step debugger with breakpoints and trace tables, at least 5 practice dri
 
 ```
 Browser (Next.js on Vercel)                          Vercel Sandbox (microVM, network denied)
-  Monaco editor ── POST /api/run (contract v2) ──▶   golden snapshot: Node 24 + Corretto 17
+  Monaco editor ── POST /api/run (contract v2) ──▶   golden snapshot: Node 24 + Corretto 17 (jlink)
                    BotID + WAF rate limit             farmbots.jar: Gate → compile → hidden tests
   3D world + inspector ◀── frames, verdict, trace ──  (fresh ClassLoader per case, operation counting)
   SQL (sql.js) and logic gates run in the browser
@@ -52,7 +52,7 @@ The v1 code today runs Next.js 15, three 0.184, Motion 12, GSAP 3 and `@monaco-e
 | Layer | Choice |
 |---|---|
 | App | Next.js 15 (App Router) + TypeScript on Vercel (Hobby plan, $0) |
-| Code execution | Vercel Sandbox (free tier) with Amazon Corretto 17; local JDK 17 for development |
+| Code execution | Vercel Sandbox (free tier) with a trimmed (jlink + CDS) Amazon Corretto 17 runtime; local JDK 17 for development |
 | 3D | React Three Fiber 9.8, drei 10.7, postprocessing 6.39, three 0.187.x (WebGL2) |
 | UI | Tailwind v4, warm-dark solid panels, self-hosted Monaco, zustand |
 | Motion | Motion for UI; GSAP for cinematics only |
@@ -64,8 +64,8 @@ The v1 code today runs Next.js 15, three 0.184, Motion 12, GSAP 3 and `@monaco-e
 
 | M | What | Status |
 |---|---|---|
-| M0 | Relocate out of iCloud, JDK 17, baseline, docs | Closing |
-| M1 | Foundation: sealed engine, Sandbox execution, hidden tests, saves; fix the known bugs | Started (spikes) |
+| M0 | Relocate out of iCloud, JDK 17, baseline, docs | Done: approved 2026-12-06 (the Blender bridge start is pending) |
+| M1 | Foundation: sealed engine, Sandbox execution, hidden tests, saves; fix the known bugs | In progress: spikes S1 and S2 done, S3 running |
 | M2 | Home Farm slice: new 3D world, Bossy, cockpit, screens, 20 objectives | Planned |
 | M3-M8 | SL islands: Market Town, Harbor Warehouse, Clockwork Workshop, Archive Tower, Signal Lighthouse, Windmill Works | Planned |
 | M9 | SL gate: four-layer check, then the production ask | Planned |

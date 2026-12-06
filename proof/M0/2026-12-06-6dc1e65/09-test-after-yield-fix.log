@@ -1,0 +1,11 @@
+
+ RUN  v4.1.9 ~/Developer/farm-bots
+
+
+ Test Files  14 passed (14)
+      Tests  64 passed (64)
+   Start at  20:53:10
+   Duration  10.35s (transform 2.59s, setup 4.33s, import 1.93s, tests 2.38s, environment 45.67s)
+
+npm run -s test  21.14s user 5.36s system 189% cpu 14.012 total
+exit=0

@@ -1,0 +1,31 @@
+   ▲ Next.js 15.5.19
+   - Environments: .env.local
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully in 34.2s
+   Linting and checking validity of types ...
+   Collecting page data ...
+   Generating static pages (0/6) ...
+   Generating static pages (1/6) 
+   Generating static pages (2/6) 
+   Generating static pages (4/6) 
+ ✓ Generating static pages (6/6)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                                 Size  First Load JS
+┌ ○ /                                     110 kB         213 kB
+├ ○ /_not-found                            996 B         104 kB
+├ ƒ /api/objectives                        124 B         103 kB
+└ ƒ /api/run                               124 B         103 kB
++ First Load JS shared by all             103 kB
+  ├ chunks/255-98a0bdaa30757bda.js       46.3 kB
+  ├ chunks/4bd1b696-c023c6e3521b1417.js  54.2 kB
+  └ other shared chunks (total)          2.07 kB
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+npm run -s "$s"  73.80s user 13.57s system 87% cpu 1:39.93 total
+exit=0

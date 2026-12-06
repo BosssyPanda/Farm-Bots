@@ -1,0 +1,2 @@
+npm run -s "$s"  30.64s user 3.97s system 106% cpu 32.348 total
+exit=0

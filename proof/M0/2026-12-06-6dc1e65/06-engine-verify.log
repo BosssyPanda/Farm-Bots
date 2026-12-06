@@ -1,0 +1,60 @@
+PASS boolean-helper
+PASS clamp-the-signal
+PASS classify-moisture
+node:internal/errors:983
+  const err = new Error(message);
+              ^
+
+Error: Command failed: javac -d /var/folders/px/d_4p98vx4pg5dx9d30mhv3g40000gq/T/farm-bots-engine-avcSRK BudgetReachedException.java Crop.java Direction.java Drone.java Farm.java Json.java Objective.java Objectives.java Progress.java Runner.java Strategy.java Tile.java
+Strategy.java:5: error: invalid use of a restricted identifier 'yield'
+            totalYield += yield(w);
+                          ^
+  (to invoke a method called yield, qualify the yield with a receiver or type name)
+1 error
+
+    at genericNodeError (node:internal/errors:983:15)
+    at wrappedFn (node:internal/errors:537:14)
+    at checkExecSyncError (node:child_process:916:11)
+    at execFileSync (node:child_process:952:15)
+    at compileAndRun (file://~/Developer/farm-bots/scripts/engine-verify.mjs:30:5)
+    at file://~/Developer/farm-bots/scripts/engine-verify.mjs:56:18
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:665:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {
+  status: 1,
+  signal: null,
+  output: [
+    null,
+    Buffer(0) [Uint8Array] [],
+    Buffer(227) [Uint8Array] [
+       83, 116, 114,  97, 116, 101, 103, 121,  46, 106,  97, 118,
+       97,  58,  53,  58,  32, 101, 114, 114, 111, 114,  58,  32,
+      105, 110, 118,  97, 108, 105, 100,  32, 117, 115, 101,  32,
+      111, 102,  32,  97,  32, 114, 101, 115, 116, 114, 105,  99,
+      116, 101, 100,  32, 105, 100, 101, 110, 116, 105, 102, 105,
+      101, 114,  32,  39, 121, 105, 101, 108, 100,  39,  10,  32,
+       32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32, 116,
+      111, 116,  97, 108,  89, 105, 101, 108, 100,  32,  43,  61,
+       32, 121, 105, 101,
+      ... 127 more items
+    ]
+  ],
+  pid: 91967,
+  stdout: Buffer(0) [Uint8Array] [],
+  stderr: Buffer(227) [Uint8Array] [
+     83, 116, 114,  97, 116, 101, 103, 121,  46, 106,  97, 118,
+     97,  58,  53,  58,  32, 101, 114, 114, 111, 114,  58,  32,
+    105, 110, 118,  97, 108, 105, 100,  32, 117, 115, 101,  32,
+    111, 102,  32,  97,  32, 114, 101, 115, 116, 114, 105,  99,
+    116, 101, 100,  32, 105, 100, 101, 110, 116, 105, 102, 105,
+    101, 114,  32,  39, 121, 105, 101, 108, 100,  39,  10,  32,
+     32,  32,  32,  32,  32,  32,  32,  32,  32,  32,  32, 116,
+    111, 116,  97, 108,  89, 105, 101, 108, 100,  32,  43,  61,
+     32, 121, 105, 101,
+    ... 127 more items
+  ]
+}
+
+Node.js v22.22.0
+npm run -s "$s"  10.49s user 1.13s system 137% cpu 8.433 total
+exit=1

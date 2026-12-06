@@ -1,0 +1,23 @@
+1 Main.main:3 d1 | args=String[]#1[]
+2 Main.main:4 d1 | args=String[]#1[]; count=0
+3 Main.main:5 d1 | args=String[]#1[]; count=0; row=1
+4 Main.main:6 d1 | args=String[]#1[]; count=0; row=1; col=1
+5 Main.main:5 d1 | args=String[]#1[]; count=1; row=1; col=1
+6 Main.main:6 d1 | args=String[]#1[]; count=1; row=1; col=2
+7 Main.main:5 d1 | args=String[]#1[]; count=3; row=1; col=2
+8 Main.main:6 d1 | args=String[]#1[]; count=3; row=1; col=3
+9 Main.main:5 d1 | args=String[]#1[]; count=6; row=1; col=3
+10 Main.main:8 d1 | args=String[]#1[]; count=6; row=1
+out "1: 6\n"
+11 Main.main:4 d1 | args=String[]#1[]; count=6; row=1
+12 Main.main:5 d1 | args=String[]#1[]; count=6; row=2
+13 Main.main:6 d1 | args=String[]#1[]; count=6; row=2; col=1
+14 Main.main:5 d1 | args=String[]#1[]; count=8; row=2; col=1
+15 Main.main:6 d1 | args=String[]#1[]; count=8; row=2; col=2
+16 Main.main:5 d1 | args=String[]#1[]; count=12; row=2; col=2
+17 Main.main:6 d1 | args=String[]#1[]; count=12; row=2; col=3
+18 Main.main:5 d1 | args=String[]#1[]; count=18; row=2; col=3
+19 Main.main:8 d1 | args=String[]#1[]; count=18; row=2
+out "2: 18\n"
+20 Main.main:4 d1 | args=String[]#1[]; count=18; row=2
+21 Main.main:10 d1 | args=String[]#1[]; count=18

@@ -1,0 +1,22 @@
+1 Main.main:3 d1 | args=String[]#1[]
+2 Main.main:4 d1 | args=String[]#1[]; total=0
+3 Main.main:5 d1 | args=String[]#1[]; total=0; i=1
+4 Main.main:4 d1 | args=String[]#1[]; total=1; i=1
+5 Main.main:5 d1 | args=String[]#1[]; total=1; i=2
+6 Main.main:4 d1 | args=String[]#1[]; total=3; i=2
+7 Main.main:5 d1 | args=String[]#1[]; total=3; i=3
+8 Main.main:4 d1 | args=String[]#1[]; total=6; i=3
+9 Main.main:7 d1 | args=String[]#1[]; total=6
+10 Main.main:8 d1 | args=String[]#1[]; total=6; n=3
+11 Main.main:9 d1 | args=String[]#1[]; total=6; n=3
+12 Main.main:8 d1 | args=String[]#1[]; total=6; n=1
+13 Main.main:9 d1 | args=String[]#1[]; total=6; n=1
+14 Main.main:8 d1 | args=String[]#1[]; total=6; n=-1
+15 Main.main:11 d1 | args=String[]#1[]; total=6; n=-1
+16 Main.main:13 d1 | args=String[]#1[]; total=6; n=-1; k=0
+17 Main.main:14 d1 | args=String[]#1[]; total=6; n=-1; k=5
+18 Main.main:13 d1 | args=String[]#1[]; total=6; n=-1; k=5
+19 Main.main:14 d1 | args=String[]#1[]; total=6; n=-1; k=10
+20 Main.main:15 d1 | args=String[]#1[]; total=6; n=-1; k=10
+out "6 -1 10\n"
+21 Main.main:16 d1 | args=String[]#1[]; total=6; n=-1; k=10

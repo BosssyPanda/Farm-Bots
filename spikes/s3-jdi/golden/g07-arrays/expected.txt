@@ -1,0 +1,21 @@
+1 Main.main:3 d1 | args=String[]#1[]
+2 Main.main:4 d1 | args=String[]#1[]; counts=int[]#2[0, 0, 0]
+3 Main.main:5 d1 | args=String[]#1[]; counts=int[]#2[0, 5, 0]
+4 Main.main:6 d1 | args=String[]#1[]; counts=int[]#2[0, 5, 10]
+5 Main.main:7 d1 | args=String[]#1[]; counts=int[]#2[0, 5, 10]; grid=int[][]#3[int[]#4[0, 0], int[]#5[0, 0]]
+6 Main.main:8 d1 | args=String[]#1[]; counts=int[]#2[0, 5, 10]; grid=int[][]#3[int[]#4[0, 0], int[]#5[0, 0]]; r=0
+7 Main.main:9 d1 | args=String[]#1[]; counts=int[]#2[0, 5, 10]; grid=int[][]#3[int[]#4[0, 0], int[]#5[0, 0]]; r=0; c=0
+8 Main.main:8 d1 | args=String[]#1[]; counts=int[]#2[0, 5, 10]; grid=int[][]#3[int[]#4[0, 0], int[]#5[0, 0]]; r=0; c=0
+9 Main.main:9 d1 | args=String[]#1[]; counts=int[]#2[0, 5, 10]; grid=int[][]#3[int[]#4[0, 0], int[]#5[0, 0]]; r=0; c=1
+10 Main.main:8 d1 | args=String[]#1[]; counts=int[]#2[0, 5, 10]; grid=int[][]#3[int[]#4[0, 1], int[]#5[0, 0]]; r=0; c=1
+11 Main.main:7 d1 | args=String[]#1[]; counts=int[]#2[0, 5, 10]; grid=int[][]#3[int[]#4[0, 1], int[]#5[0, 0]]; r=0
+12 Main.main:8 d1 | args=String[]#1[]; counts=int[]#2[0, 5, 10]; grid=int[][]#3[int[]#4[0, 1], int[]#5[0, 0]]; r=1
+13 Main.main:9 d1 | args=String[]#1[]; counts=int[]#2[0, 5, 10]; grid=int[][]#3[int[]#4[0, 1], int[]#5[0, 0]]; r=1; c=0
+14 Main.main:8 d1 | args=String[]#1[]; counts=int[]#2[0, 5, 10]; grid=int[][]#3[int[]#4[0, 1], int[]#5[10, 0]]; r=1; c=0
+15 Main.main:9 d1 | args=String[]#1[]; counts=int[]#2[0, 5, 10]; grid=int[][]#3[int[]#4[0, 1], int[]#5[10, 0]]; r=1; c=1
+16 Main.main:8 d1 | args=String[]#1[]; counts=int[]#2[0, 5, 10]; grid=int[][]#3[int[]#4[0, 1], int[]#5[10, 11]]; r=1; c=1
+17 Main.main:7 d1 | args=String[]#1[]; counts=int[]#2[0, 5, 10]; grid=int[][]#3[int[]#4[0, 1], int[]#5[10, 11]]; r=1
+18 Main.main:12 d1 | args=String[]#1[]; counts=int[]#2[0, 5, 10]; grid=int[][]#3[int[]#4[0, 1], int[]#5[10, 11]]
+19 Main.main:13 d1 | args=String[]#1[]; counts=int[]#2[0, 5, 10]; grid=int[][]#3[int[]#4[0, 1], int[]#5[10, 11]]; sum=20
+out "20\n"
+20 Main.main:14 d1 | args=String[]#1[]; counts=int[]#2[0, 5, 10]; grid=int[][]#3[int[]#4[0, 1], int[]#5[10, 11]]; sum=20

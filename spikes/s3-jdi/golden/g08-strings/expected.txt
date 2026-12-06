@@ -1,0 +1,25 @@
+1 Main.main:3 d1 | args=String[]#1[]
+2 Main.main:4 d1 | args=String[]#1[]; word="Panda"
+3 Main.main:5 d1 | args=String[]#1[]; word="Panda"; len=5
+4 Main.main:6 d1 | args=String[]#1[]; word="Panda"; len=5; first='P'
+5 Main.main:7 d1 | args=String[]#1[]; word="Panda"; len=5; first='P'; part="an"
+6 Main.main:8 d1 | args=String[]#1[]; word="Panda"; len=5; first='P'; part="an"; at=3
+7 Main.main:9 d1 | args=String[]#1[]; word="Panda"; len=5; first='P'; part="an"; at=3; loud="PANDA"
+8 Main.main:10 d1 | args=String[]#1[]; word="Panda"; len=5; first='P'; part="an"; at=3; loud="PANDA"; same=true
+9 Main.main:11 d1 | args=String[]#1[]; word="Panda"; len=5; first='P'; part="an"; at=3; loud="PANDA"; same=true; vowels=0
+10 Main.main:12 d1 | args=String[]#1[]; word="Panda"; len=5; first='P'; part="an"; at=3; loud="PANDA"; same=true; vowels=0; i=0
+11 Main.main:11 d1 | args=String[]#1[]; word="Panda"; len=5; first='P'; part="an"; at=3; loud="PANDA"; same=true; vowels=0; i=0
+12 Main.main:12 d1 | args=String[]#1[]; word="Panda"; len=5; first='P'; part="an"; at=3; loud="PANDA"; same=true; vowels=0; i=1
+13 Main.main:13 d1 | args=String[]#1[]; word="Panda"; len=5; first='P'; part="an"; at=3; loud="PANDA"; same=true; vowels=0; i=1
+14 Main.main:11 d1 | args=String[]#1[]; word="Panda"; len=5; first='P'; part="an"; at=3; loud="PANDA"; same=true; vowels=1; i=1
+15 Main.main:12 d1 | args=String[]#1[]; word="Panda"; len=5; first='P'; part="an"; at=3; loud="PANDA"; same=true; vowels=1; i=2
+16 Main.main:11 d1 | args=String[]#1[]; word="Panda"; len=5; first='P'; part="an"; at=3; loud="PANDA"; same=true; vowels=1; i=2
+17 Main.main:12 d1 | args=String[]#1[]; word="Panda"; len=5; first='P'; part="an"; at=3; loud="PANDA"; same=true; vowels=1; i=3
+18 Main.main:11 d1 | args=String[]#1[]; word="Panda"; len=5; first='P'; part="an"; at=3; loud="PANDA"; same=true; vowels=1; i=3
+19 Main.main:12 d1 | args=String[]#1[]; word="Panda"; len=5; first='P'; part="an"; at=3; loud="PANDA"; same=true; vowels=1; i=4
+20 Main.main:13 d1 | args=String[]#1[]; word="Panda"; len=5; first='P'; part="an"; at=3; loud="PANDA"; same=true; vowels=1; i=4
+21 Main.main:11 d1 | args=String[]#1[]; word="Panda"; len=5; first='P'; part="an"; at=3; loud="PANDA"; same=true; vowels=2; i=4
+22 Main.main:16 d1 | args=String[]#1[]; word="Panda"; len=5; first='P'; part="an"; at=3; loud="PANDA"; same=true; vowels=2
+23 Main.main:17 d1 | args=String[]#1[]; word="Panda"; len=5; first='P'; part="an"; at=3; loud="PANDA"; same=true; vowels=2; joined="anP"
+out "anP 5 3 true 2\n"
+24 Main.main:18 d1 | args=String[]#1[]; word="Panda"; len=5; first='P'; part="an"; at=3; loud="PANDA"; same=true; vowels=2; joined="anP"

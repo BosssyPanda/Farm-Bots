@@ -80,4 +80,31 @@ Inside the guest, `/proc/stat` shows about 1.1 s busy for a G boot, against 3.25
 
 ## Spike S3: JDI line stepping
 
-Running since 2026-12-06 (started after spike S2, so local timings do not contend). Code and results will be in `spikes/s3-jdi/`.
+**Verdict: FAIL (2026-12-06).** The traces are exact but too slow. Code, raw results and the full write-up: [spikes/s3-jdi/README.md](../spikes/s3-jdi/README.md).
+
+Pass rule (locked plan): 20,000 line steps with locals in ≤ 3 s p95, and 10 golden programs exact.
+
+| Criterion | Limit | Snapshot G | G-jlink-cds |
+|---|---|---|---|
+| Golden programs exact | 10/10 | 10/10 | 10/10 (also 10/10 locally) |
+| Whole run at 20,000 steps, p50 / p95 | p95 ≤ 3,000 ms | 6,754 / 10,125 ms: **fail** | 6,375 / 12,999 ms: **fail** |
+| Stepping only at 20,000 steps, p50 / p95 | (diagnostic) | 5,964 / 8,885 ms | 5,672 / 11,786 ms |
+| Largest N with whole-run p95 ≤ 3 s | 20,000 | none of 5,000 / 10,000 / 20,000 | 5,000, only because all 9 samples ran on the faster host; both snapshots pooled: 5,000-step p95 4,733 ms (19 runs) |
+| Recording at 20,000 steps | ≤ 1.5 MB | 515,979 B raw, 47,020 B gzip | byte-identical |
+
+Samples, limited by budget: 5 cold runs per snapshot at 20,000 steps; 5 at 10,000 (second runs in a used sandbox); 9-10 cold at 5,000. All on 1 vCPU.
+
+Findings:
+- **Step round trips dominate the time.** Each step costs 275-294 µs on the faster sandbox host (2.9 GHz, 68% of runs) and 499-540 µs on the slower one (2.5 GHz, 32%). The slower host sets every p95. Locally, stepping with zero value reads still takes 2.49 s at 20,000 steps, so tuning cannot reach the bar.
+- **Tuning:**
+  - Kept: lazy value reads (-39% locally) and closing the JDI connection at VM death (-316 ms).
+  - Rejected: suspending all threads (+4%) and an interpreted-only debuggee (+5%).
+- **Lesson for the M1 step 7 runner:** the spike driver's 10 s watchdog fired only when output went quiet, so a program that kept stepping ran for 11.3-14.6 s. The runner's outer kill must be an absolute wall-clock limit.
+- **Not in the golden set yet:**
+  - player methods called back from JDK code (e.g. `toString`);
+  - uncaught exceptions;
+  - `System.exit`;
+  - `print` without a newline.
+- **Spend:** 31 creations and 293.1 CPU-s (the API total equals the ledger); no snapshots created. Month to date: 173 creations (3.5% of 5,000) and 714.6 CPU-s (4.0% of 5 CPU-h).
+
+Consequence (locked plan): M1 step 11 (debug-run backend) moves to M2. The fallback, "approximate instrumentation (labelled) or a 5,000-step cap", needs a user ruling. A 5,000-step cap also misses 3 s (pooled p95 4,733 ms).

@@ -1,0 +1,2026 @@
+{
+  "spike": "S3 JDI line stepping",
+  "generatedAt": "2026-12-06T15:48:35.001Z",
+  "passRule": "(a) p95 <= 3000 ms at N = 20,000 on 1 vCPU on each snapshot, and 10/10 golden programs exact",
+  "verdict": "fail",
+  "verdictBySnapshot": {
+    "G": {
+      "p95At20kMs": 10124.8,
+      "pass20k": false,
+      "largestPassingN": null
+    },
+    "jlink-cds": {
+      "p95At20kMs": 12999.1,
+      "pass20k": false,
+      "largestPassingN": 5000
+    }
+  },
+  "golden": {
+    "local": {
+      "passed": 10,
+      "total": 10,
+      "measuredAt": "2026-12-06T15:30:58.701Z"
+    },
+    "sandbox": [
+      {
+        "snapshot": "G",
+        "jar": "v1",
+        "exact": 10,
+        "total": 10,
+        "crossCheck": {
+          "n": 20000,
+          "bytes": 515979,
+          "local": "build/rec/local-20000.json",
+          "sameBytes": false,
+          "sameTable": true
+        }
+      },
+      {
+        "snapshot": "jlink-cds",
+        "jar": "v1",
+        "exact": 10,
+        "total": 10,
+        "crossCheck": {
+          "n": 20000,
+          "bytes": 515979,
+          "local": "build/rec/local-20000.json",
+          "sameBytes": false,
+          "sameTable": true
+        }
+      }
+    ]
+  },
+  "local": {
+    "spike": "S3 local",
+    "measuredAt": "2026-12-06T15:44:51.493Z",
+    "host": {
+      "cpu": "Apple M2",
+      "cpus": 8,
+      "memoryGiB": 8,
+      "loadAtStart": [
+        7.4404296875,
+        28.994140625,
+        25.43798828125
+      ],
+      "swapAtStart": "total = 8192.00M  used = 6549.69M  free = 1642.31M  (encrypted)",
+      "loadAtEnd": [
+        6.00927734375,
+        14.1826171875,
+        19.50341796875
+      ],
+      "swapAtEnd": "total = 8192.00M  used = 7003.38M  free = 1188.62M  (encrypted)"
+    },
+    "method": {
+      "samples": 30,
+      "warmupsDiscarded": 2,
+      "order": "interleaved 5000,10000,20000 per round",
+      "percentile": "nearest rank",
+      "recorderFlags": [
+        "-XX:+UseSerialGC",
+        "-XX:TieredStopAtLevel=1",
+        "-Xmx384m",
+        "-XX:+ExitOnOutOfMemoryError"
+      ],
+      "recorderArgs": []
+    },
+    "byN": {
+      "5000": {
+        "aProcessMs": {
+          "n": 30,
+          "min": 1127.3,
+          "p50": 1543.5,
+          "p95": 2667.4,
+          "max": 2847.4,
+          "mean": 1635.6
+        },
+        "bSteppingMs": {
+          "n": 30,
+          "min": 838.8,
+          "p50": 1144.9,
+          "p95": 2035,
+          "max": 2523.7,
+          "mean": 1259
+        },
+        "spawnToExitMs": {
+          "n": 30,
+          "min": 1136.4,
+          "p50": 1555.6,
+          "p95": 2680.1,
+          "max": 2865.7,
+          "mean": 1648.5
+        },
+        "phasesMs": {
+          "jvm": {
+            "n": 30,
+            "min": 32.6,
+            "p50": 39.9,
+            "p95": 139.7,
+            "max": 165.7,
+            "mean": 51
+          },
+          "compile": {
+            "n": 30,
+            "min": 144.2,
+            "p50": 179.8,
+            "p95": 341.6,
+            "max": 479.7,
+            "mean": 209.9
+          },
+          "launch": {
+            "n": 30,
+            "min": 56.5,
+            "p50": 68.7,
+            "p95": 164.3,
+            "max": 267.9,
+            "mean": 83.1
+          },
+          "toFirst": {
+            "n": 30,
+            "min": 4.4,
+            "p50": 5.6,
+            "p95": 10,
+            "max": 13.5,
+            "mean": 6.6
+          },
+          "stops": {
+            "n": 30,
+            "min": 833.5,
+            "p50": 1139.2,
+            "p95": 2024.1,
+            "max": 2518.1,
+            "mean": 1251.8
+          },
+          "exitWait": {
+            "n": 30,
+            "min": 2.7,
+            "p50": 3.4,
+            "p95": 6.4,
+            "max": 6.7,
+            "mean": 4
+          },
+          "write": {
+            "n": 30,
+            "min": 3.6,
+            "p50": 4,
+            "p95": 8.4,
+            "max": 9.1,
+            "mean": 4.7
+          }
+        },
+        "loopMs": {
+          "inWait": {
+            "n": 30,
+            "min": 170.7,
+            "p50": 251.4,
+            "p95": 512.2,
+            "max": 557.7,
+            "mean": 276.5
+          },
+          "inStep": {
+            "n": 30,
+            "min": 464,
+            "p50": 622.7,
+            "p95": 1135.9,
+            "max": 1337.9,
+            "mean": 680.9
+          },
+          "inResume": {
+            "n": 30,
+            "min": 178.6,
+            "p50": 250.8,
+            "p95": 415.7,
+            "max": 587,
+            "mean": 273.4
+          }
+        },
+        "recorderCpuMs": {
+          "n": 30,
+          "min": 1080,
+          "p50": 1353,
+          "p95": 1760,
+          "max": 1835,
+          "mean": 1354.4
+        },
+        "recordingBytes": {
+          "raw": [
+            123563
+          ],
+          "gzip": [
+            11153
+          ],
+          "underEnvelopeCap": true
+        },
+        "sha256Prefixes": [
+          "1e0b8fc99eb063fe"
+        ],
+        "reads": {
+          "mode": "lazy",
+          "frames": 3334,
+          "localCalls": 3333,
+          "localSlots": 3333,
+          "arrays": 4902,
+          "objects": 0
+        },
+        "failedRuns": [],
+        "p95WithinBudget": true
+      },
+      "10000": {
+        "aProcessMs": {
+          "n": 30,
+          "min": 2093.3,
+          "p50": 2599.6,
+          "p95": 5395.8,
+          "max": 5720.3,
+          "mean": 2879.5
+        },
+        "bSteppingMs": {
+          "n": 30,
+          "min": 1723.5,
+          "p50": 2293.3,
+          "p95": 4739.9,
+          "max": 4864.1,
+          "mean": 2510.2
+        },
+        "spawnToExitMs": {
+          "n": 30,
+          "min": 2105.6,
+          "p50": 2615.1,
+          "p95": 5445,
+          "max": 5738.7,
+          "mean": 2896.3
+        },
+        "phasesMs": {
+          "jvm": {
+            "n": 30,
+            "min": 31.6,
+            "p50": 38.8,
+            "p95": 71.4,
+            "max": 77.1,
+            "mean": 43.8
+          },
+          "compile": {
+            "n": 30,
+            "min": 140.6,
+            "p50": 176.8,
+            "p95": 290.2,
+            "max": 324.4,
+            "mean": 199.1
+          },
+          "launch": {
+            "n": 30,
+            "min": 54.8,
+            "p50": 69.4,
+            "p95": 186.2,
+            "max": 490.5,
+            "mean": 92.9
+          },
+          "toFirst": {
+            "n": 30,
+            "min": 4.3,
+            "p50": 5.7,
+            "p95": 49.2,
+            "max": 51.7,
+            "mean": 10.3
+          },
+          "stops": {
+            "n": 30,
+            "min": 1718.1,
+            "p50": 2287.1,
+            "p95": 4686.8,
+            "max": 4833.1,
+            "mean": 2499.1
+          },
+          "exitWait": {
+            "n": 30,
+            "min": 2.9,
+            "p50": 3.6,
+            "p95": 9.5,
+            "max": 25,
+            "mean": 5.1
+          },
+          "write": {
+            "n": 30,
+            "min": 3.5,
+            "p50": 4.5,
+            "p95": 11.2,
+            "max": 36.5,
+            "mean": 6.2
+          }
+        },
+        "loopMs": {
+          "inWait": {
+            "n": 30,
+            "min": 357.8,
+            "p50": 523.1,
+            "p95": 1037.8,
+            "max": 1066.3,
+            "mean": 549.8
+          },
+          "inStep": {
+            "n": 30,
+            "min": 956.9,
+            "p50": 1219.6,
+            "p95": 2491.5,
+            "max": 2608,
+            "mean": 1350.8
+          },
+          "inResume": {
+            "n": 30,
+            "min": 374.6,
+            "p50": 501.4,
+            "p95": 1065.6,
+            "max": 1115.9,
+            "mean": 558.8
+          }
+        },
+        "recorderCpuMs": {
+          "n": 30,
+          "min": 1860,
+          "p50": 2144,
+          "p95": 2894,
+          "max": 3182,
+          "mean": 2224.4
+        },
+        "recordingBytes": {
+          "raw": [
+            253913
+          ],
+          "gzip": [
+            22815
+          ],
+          "underEnvelopeCap": true
+        },
+        "sha256Prefixes": [
+          "5ecb6077137a8b85"
+        ],
+        "reads": {
+          "mode": "lazy",
+          "frames": 6618,
+          "localCalls": 6617,
+          "localSlots": 6617,
+          "arrays": 9951,
+          "objects": 0
+        },
+        "failedRuns": [],
+        "p95WithinBudget": false
+      },
+      "20000": {
+        "aProcessMs": {
+          "n": 30,
+          "min": 3993.8,
+          "p50": 4953.6,
+          "p95": 6916.4,
+          "max": 12725.7,
+          "mean": 5216.9
+        },
+        "bSteppingMs": {
+          "n": 30,
+          "min": 3658.9,
+          "p50": 4508.6,
+          "p95": 6542.5,
+          "max": 10867.2,
+          "mean": 4820.9
+        },
+        "spawnToExitMs": {
+          "n": 30,
+          "min": 4009.7,
+          "p50": 4972.7,
+          "p95": 6947.4,
+          "max": 12771.6,
+          "mean": 5241.5
+        },
+        "phasesMs": {
+          "jvm": {
+            "n": 30,
+            "min": 32.4,
+            "p50": 38,
+            "p95": 127.1,
+            "max": 449.4,
+            "mean": 57.9
+          },
+          "compile": {
+            "n": 30,
+            "min": 139.1,
+            "p50": 185.6,
+            "p95": 391.9,
+            "max": 1084,
+            "mean": 225.5
+          },
+          "launch": {
+            "n": 30,
+            "min": 53.8,
+            "p50": 68.3,
+            "p95": 92.7,
+            "max": 181.3,
+            "mean": 73.3
+          },
+          "toFirst": {
+            "n": 30,
+            "min": 4.4,
+            "p50": 5.9,
+            "p95": 10.3,
+            "max": 10.9,
+            "mean": 6.2
+          },
+          "stops": {
+            "n": 30,
+            "min": 3652.6,
+            "p50": 4501.9,
+            "p95": 6530.5,
+            "max": 10845.7,
+            "mean": 4813.7
+          },
+          "exitWait": {
+            "n": 30,
+            "min": 3.1,
+            "p50": 4.4,
+            "p95": 27.7,
+            "max": 48.6,
+            "mean": 7.5
+          },
+          "write": {
+            "n": 30,
+            "min": 3.8,
+            "p50": 6,
+            "p95": 41.6,
+            "max": 69.7,
+            "mean": 10.3
+          }
+        },
+        "loopMs": {
+          "inWait": {
+            "n": 30,
+            "min": 753,
+            "p50": 1030,
+            "p95": 1359,
+            "max": 2264.5,
+            "mean": 1043.3
+          },
+          "inStep": {
+            "n": 30,
+            "min": 2029.1,
+            "p50": 2422.8,
+            "p95": 3596.5,
+            "max": 5908.9,
+            "mean": 2618.4
+          },
+          "inResume": {
+            "n": 30,
+            "min": 815,
+            "p50": 996.2,
+            "p95": 1506.8,
+            "max": 2554.8,
+            "mean": 1082.5
+          }
+        },
+        "recorderCpuMs": {
+          "n": 30,
+          "min": 3338,
+          "p50": 3900,
+          "p95": 4620,
+          "max": 5343,
+          "mean": 3892.9
+        },
+        "recordingBytes": {
+          "raw": [
+            515979
+          ],
+          "gzip": [
+            47024
+          ],
+          "underEnvelopeCap": true
+        },
+        "sha256Prefixes": [
+          "a4a0095d8d782fd1"
+        ],
+        "reads": {
+          "mode": "lazy",
+          "frames": 13238,
+          "localCalls": 13237,
+          "localSlots": 13237,
+          "arrays": 19896,
+          "objects": 0
+        },
+        "failedRuns": [],
+        "p95WithinBudget": false
+      }
+    }
+  },
+  "localReadModes": {
+    "spike": "S3 local read modes",
+    "measuredAt": "2026-12-06T15:47:08.747Z",
+    "n": 20000,
+    "host": {
+      "cpu": "Apple M2",
+      "cpus": 8,
+      "loadAtEnd": [
+        7.19921875,
+        11.7216796875,
+        17.70361328125
+      ],
+      "swapAtEnd": "total = 8192.00M  used = 7069.00M  free = 1123.00M  (encrypted)"
+    },
+    "method": {
+      "samples": 5,
+      "warmupsDiscarded": 1,
+      "order": "interleaved lazy,all,frames,none per round"
+    },
+    "byMode": {
+      "lazy": {
+        "aProcessMs": {
+          "n": 5,
+          "min": 4166.7,
+          "p50": 5451.7,
+          "p95": 6571.9,
+          "max": 6571.9,
+          "mean": 5286.7
+        },
+        "bSteppingMs": {
+          "n": 5,
+          "min": 3890,
+          "p50": 5089,
+          "p95": 6156.5,
+          "max": 6156.5,
+          "mean": 4920.8
+        },
+        "loopMs": {
+          "inWait": {
+            "n": 5,
+            "min": 829.3,
+            "p50": 1087.6,
+            "p95": 1395.5,
+            "max": 1395.5,
+            "mean": 1074.9
+          },
+          "inStep": {
+            "n": 5,
+            "min": 2135.8,
+            "p50": 2762.6,
+            "p95": 3277.5,
+            "max": 3277.5,
+            "mean": 2658.1
+          },
+          "inResume": {
+            "n": 5,
+            "min": 858.6,
+            "p50": 1144.3,
+            "p95": 1376.1,
+            "max": 1376.1,
+            "mean": 1100.9
+          }
+        },
+        "recorderCpuMs": {
+          "n": 5,
+          "min": 3445,
+          "p50": 4256,
+          "p95": 4551,
+          "max": 4551,
+          "mean": 4041.4
+        },
+        "reads": {
+          "frames": 13238,
+          "localCalls": 13237,
+          "localSlots": 13237,
+          "arrays": 19896,
+          "objects": 0
+        },
+        "sha256Prefixes": [
+          "a4a0095d8d782fd1"
+        ],
+        "failed": 0
+      },
+      "all": {
+        "aProcessMs": {
+          "n": 5,
+          "min": 7773.7,
+          "p50": 8965.2,
+          "p95": 11794,
+          "max": 11794,
+          "mean": 9372.7
+        },
+        "bSteppingMs": {
+          "n": 5,
+          "min": 7431.5,
+          "p50": 8711.5,
+          "p95": 11373.7,
+          "max": 11373.7,
+          "mean": 9035.5
+        },
+        "loopMs": {
+          "inWait": {
+            "n": 5,
+            "min": 759.9,
+            "p50": 960.1,
+            "p95": 1384.6,
+            "max": 1384.6,
+            "mean": 1023
+          },
+          "inStep": {
+            "n": 5,
+            "min": 5766,
+            "p50": 6693.6,
+            "p95": 8573.6,
+            "max": 8573.6,
+            "mean": 6902.9
+          },
+          "inResume": {
+            "n": 5,
+            "min": 842.4,
+            "p50": 978.8,
+            "p95": 1314.2,
+            "max": 1314.2,
+            "mean": 1029.8
+          }
+        },
+        "recorderCpuMs": {
+          "n": 5,
+          "min": 4275,
+          "p50": 4564,
+          "p95": 5421,
+          "max": 5421,
+          "mean": 4770.4
+        },
+        "reads": {
+          "frames": 20000,
+          "localCalls": 20000,
+          "localSlots": 119486,
+          "arrays": 59997,
+          "objects": 0
+        },
+        "sha256Prefixes": [
+          "a4a0095d8d782fd1"
+        ],
+        "failed": 0
+      },
+      "frames": {
+        "aProcessMs": {
+          "n": 5,
+          "min": 2632.2,
+          "p50": 2998.9,
+          "p95": 3026.1,
+          "max": 3026.1,
+          "mean": 2923.2
+        },
+        "bSteppingMs": {
+          "n": 5,
+          "min": 2341.2,
+          "p50": 2586.8,
+          "p95": 2702.1,
+          "max": 2702.1,
+          "mean": 2571.1
+        },
+        "loopMs": {
+          "inWait": {
+            "n": 5,
+            "min": 692.4,
+            "p50": 776.4,
+            "p95": 813.5,
+            "max": 813.5,
+            "mean": 762.8
+          },
+          "inStep": {
+            "n": 5,
+            "min": 836,
+            "p50": 919.3,
+            "p95": 949.9,
+            "max": 949.9,
+            "mean": 909.8
+          },
+          "inResume": {
+            "n": 5,
+            "min": 759.2,
+            "p50": 835.6,
+            "p95": 911.7,
+            "max": 911.7,
+            "mean": 840.3
+          }
+        },
+        "recorderCpuMs": {
+          "n": 5,
+          "min": 2664,
+          "p50": 2924,
+          "p95": 2972,
+          "max": 2972,
+          "mean": 2863.8
+        },
+        "reads": {
+          "frames": 0,
+          "localCalls": 0,
+          "localSlots": 0,
+          "arrays": 0,
+          "objects": 0
+        },
+        "sha256Prefixes": [
+          "8df6abfe2cbb22cf"
+        ],
+        "failed": 0
+      },
+      "none": {
+        "aProcessMs": {
+          "n": 5,
+          "min": 1946.9,
+          "p50": 2783.4,
+          "p95": 3459.6,
+          "max": 3459.6,
+          "mean": 2598.8
+        },
+        "bSteppingMs": {
+          "n": 5,
+          "min": 1681.6,
+          "p50": 2487.4,
+          "p95": 3054,
+          "max": 3054,
+          "mean": 2292.9
+        },
+        "loopMs": {
+          "inWait": {
+            "n": 5,
+            "min": 735,
+            "p50": 1074.3,
+            "p95": 1333.5,
+            "max": 1333.5,
+            "mean": 1001
+          },
+          "inStep": {
+            "n": 5,
+            "min": 15.8,
+            "p50": 21.2,
+            "p95": 32.3,
+            "max": 32.3,
+            "mean": 22.4
+          },
+          "inResume": {
+            "n": 5,
+            "min": 875.9,
+            "p50": 1307.5,
+            "p95": 1605.8,
+            "max": 1605.8,
+            "mean": 1201.1
+          }
+        },
+        "recorderCpuMs": {
+          "n": 5,
+          "min": 2452,
+          "p50": 2888,
+          "p95": 3453,
+          "max": 3453,
+          "mean": 2869.6
+        },
+        "reads": {
+          "frames": 0,
+          "localCalls": 0,
+          "localSlots": 0,
+          "arrays": 0,
+          "objects": 0
+        },
+        "sha256Prefixes": [
+          "8df6abfe2cbb22cf"
+        ],
+        "failed": 0
+      }
+    }
+  },
+  "sandbox": {
+    "G": {
+      "5000": {
+        "main": {
+          "cold": {
+            "aProcessMs": {
+              "n": 10,
+              "min": 2225.5,
+              "p50": 2385.6,
+              "p95": 4732.7,
+              "max": 4732.7,
+              "mean": 3110.5
+            },
+            "bSteppingMs": {
+              "n": 10,
+              "min": 1476.9,
+              "p50": 1552.4,
+              "p95": 3356.3,
+              "max": 3356.3,
+              "mean": 2158
+            },
+            "execMs": {
+              "n": 10,
+              "min": 2902,
+              "p50": 3841,
+              "p95": 5768,
+              "max": 5768,
+              "mean": 4119.3
+            },
+            "endToEndMs": {
+              "n": 10,
+              "min": 4069,
+              "p50": 5030,
+              "p95": 7714,
+              "max": 7714,
+              "mean": 5484.3
+            },
+            "exitWaitMs": {
+              "n": 10,
+              "min": 13.9,
+              "p50": 14.7,
+              "p95": 17.5,
+              "max": 17.5,
+              "mean": 15.1
+            },
+            "compileMs": {
+              "n": 10,
+              "min": 484.1,
+              "p50": 571.8,
+              "p95": 923.9,
+              "max": 923.9,
+              "mean": 617.5
+            },
+            "processCpuMs": {
+              "n": 10,
+              "min": 2080,
+              "p50": 2240,
+              "p95": 4220,
+              "max": 4220,
+              "mean": 2874
+            },
+            "recordingBytes": {
+              "raw": [
+                123563
+              ],
+              "gzip": [
+                11148
+              ]
+            },
+            "sha256Prefixes": [
+              "92203bdfaf8d4fc9"
+            ],
+            "allOk": true,
+            "hosts": {
+              "Intel(R) Xeon(R) Processor @ 2.90GHz": 5,
+              "Intel(R) Xeon(R) Processor @ 2.50GHz": 5
+            }
+          },
+          "warm": {
+            "aProcessMs": null,
+            "bSteppingMs": null,
+            "execMs": null,
+            "endToEndMs": null,
+            "exitWaitMs": null,
+            "compileMs": null,
+            "processCpuMs": null,
+            "recordingBytes": {
+              "raw": [],
+              "gzip": []
+            },
+            "sha256Prefixes": [],
+            "allOk": true,
+            "hosts": {}
+          }
+        },
+        "calibration": {
+          "cold": {
+            "aProcessMs": null,
+            "bSteppingMs": null,
+            "execMs": null,
+            "endToEndMs": null,
+            "exitWaitMs": null,
+            "compileMs": null,
+            "processCpuMs": null,
+            "recordingBytes": {
+              "raw": [],
+              "gzip": []
+            },
+            "sha256Prefixes": [],
+            "allOk": true,
+            "hosts": {}
+          },
+          "warm": {
+            "aProcessMs": {
+              "n": 1,
+              "min": 2306.4,
+              "p50": 2306.4,
+              "p95": 2306.4,
+              "max": 2306.4,
+              "mean": 2306.4
+            },
+            "bSteppingMs": {
+              "n": 1,
+              "min": 1422.3,
+              "p50": 1422.3,
+              "p95": 1422.3,
+              "max": 1422.3,
+              "mean": 1422.3
+            },
+            "execMs": {
+              "n": 1,
+              "min": 3420,
+              "p50": 3420,
+              "p95": 3420,
+              "max": 3420,
+              "mean": 3420
+            },
+            "endToEndMs": null,
+            "exitWaitMs": {
+              "n": 1,
+              "min": 315.5,
+              "p50": 315.5,
+              "p95": 315.5,
+              "max": 315.5,
+              "mean": 315.5
+            },
+            "compileMs": {
+              "n": 1,
+              "min": 410.7,
+              "p50": 410.7,
+              "p95": 410.7,
+              "max": 410.7,
+              "mean": 410.7
+            },
+            "processCpuMs": {
+              "n": 1,
+              "min": 1960,
+              "p50": 1960,
+              "p95": 1960,
+              "max": 1960,
+              "mean": 1960
+            },
+            "recordingBytes": {
+              "raw": [
+                123563
+              ],
+              "gzip": [
+                11148
+              ]
+            },
+            "sha256Prefixes": [
+              "92203bdfaf8d4fc9"
+            ],
+            "allOk": true,
+            "hosts": {
+              "Intel(R) Xeon(R) Processor @ 2.90GHz": 1
+            }
+          }
+        }
+      },
+      "10000": {
+        "main": {
+          "cold": {
+            "aProcessMs": null,
+            "bSteppingMs": null,
+            "execMs": null,
+            "endToEndMs": null,
+            "exitWaitMs": null,
+            "compileMs": null,
+            "processCpuMs": null,
+            "recordingBytes": {
+              "raw": [],
+              "gzip": []
+            },
+            "sha256Prefixes": [],
+            "allOk": true,
+            "hosts": {}
+          },
+          "warm": {
+            "aProcessMs": {
+              "n": 5,
+              "min": 3396.1,
+              "p50": 3541.9,
+              "p95": 5269.5,
+              "max": 5269.5,
+              "mean": 4148.4
+            },
+            "bSteppingMs": {
+              "n": 5,
+              "min": 2780.6,
+              "p50": 2905.2,
+              "p95": 4456,
+              "max": 4456,
+              "mean": 3455.1
+            },
+            "execMs": {
+              "n": 5,
+              "min": 4102,
+              "p50": 4582,
+              "p95": 6506,
+              "max": 6506,
+              "mean": 5009.8
+            },
+            "endToEndMs": null,
+            "exitWaitMs": {
+              "n": 5,
+              "min": 13,
+              "p50": 14.2,
+              "p95": 15.4,
+              "max": 15.4,
+              "mean": 14
+            },
+            "compileMs": {
+              "n": 5,
+              "min": 426.8,
+              "p50": 443.1,
+              "p95": 581.1,
+              "max": 581.1,
+              "mean": 494.2
+            },
+            "processCpuMs": {
+              "n": 5,
+              "min": 3350,
+              "p50": 3480,
+              "p95": 5180,
+              "max": 5180,
+              "mean": 4080
+            },
+            "recordingBytes": {
+              "raw": [
+                253913
+              ],
+              "gzip": [
+                22810
+              ]
+            },
+            "sha256Prefixes": [
+              "e0992c6fd74d3284"
+            ],
+            "allOk": true,
+            "hosts": {
+              "Intel(R) Xeon(R) Processor @ 2.90GHz": 3,
+              "Intel(R) Xeon(R) Processor @ 2.50GHz": 2
+            }
+          }
+        },
+        "calibration": {
+          "cold": {
+            "aProcessMs": null,
+            "bSteppingMs": null,
+            "execMs": null,
+            "endToEndMs": null,
+            "exitWaitMs": null,
+            "compileMs": null,
+            "processCpuMs": null,
+            "recordingBytes": {
+              "raw": [],
+              "gzip": []
+            },
+            "sha256Prefixes": [],
+            "allOk": true,
+            "hosts": {}
+          },
+          "warm": {
+            "aProcessMs": {
+              "n": 1,
+              "min": 3831,
+              "p50": 3831,
+              "p95": 3831,
+              "max": 3831,
+              "mean": 3831
+            },
+            "bSteppingMs": {
+              "n": 1,
+              "min": 2910.9,
+              "p50": 2910.9,
+              "p95": 2910.9,
+              "max": 2910.9,
+              "mean": 2910.9
+            },
+            "execMs": {
+              "n": 1,
+              "min": 4446,
+              "p50": 4446,
+              "p95": 4446,
+              "max": 4446,
+              "mean": 4446
+            },
+            "endToEndMs": null,
+            "exitWaitMs": {
+              "n": 1,
+              "min": 316.5,
+              "p50": 316.5,
+              "p95": 316.5,
+              "max": 316.5,
+              "mean": 316.5
+            },
+            "compileMs": {
+              "n": 1,
+              "min": 439.1,
+              "p50": 439.1,
+              "p95": 439.1,
+              "max": 439.1,
+              "mean": 439.1
+            },
+            "processCpuMs": {
+              "n": 1,
+              "min": 3460,
+              "p50": 3460,
+              "p95": 3460,
+              "max": 3460,
+              "mean": 3460
+            },
+            "recordingBytes": {
+              "raw": [
+                253913
+              ],
+              "gzip": [
+                22810
+              ]
+            },
+            "sha256Prefixes": [
+              "e0992c6fd74d3284"
+            ],
+            "allOk": true,
+            "hosts": {
+              "Intel(R) Xeon(R) Processor @ 2.90GHz": 1
+            }
+          }
+        }
+      },
+      "20000": {
+        "main": {
+          "cold": {
+            "aProcessMs": {
+              "n": 5,
+              "min": 6142.7,
+              "p50": 6753.6,
+              "p95": 10124.8,
+              "max": 10124.8,
+              "mean": 7802.1
+            },
+            "bSteppingMs": {
+              "n": 5,
+              "min": 5423.7,
+              "p50": 5963.6,
+              "p95": 8884.9,
+              "max": 8884.9,
+              "mean": 6888.9
+            },
+            "execMs": {
+              "n": 5,
+              "min": 7048,
+              "p50": 7582,
+              "p95": 11060,
+              "max": 11060,
+              "mean": 8649.8
+            },
+            "endToEndMs": {
+              "n": 5,
+              "min": 8184,
+              "p50": 9531,
+              "p95": 13095,
+              "max": 13095,
+              "mean": 10305.4
+            },
+            "exitWaitMs": {
+              "n": 5,
+              "min": 12.5,
+              "p50": 14.4,
+              "p95": 15.4,
+              "max": 15.4,
+              "mean": 14
+            },
+            "compileMs": {
+              "n": 5,
+              "min": 479,
+              "p50": 568.5,
+              "p95": 815.8,
+              "max": 815.8,
+              "mean": 609
+            },
+            "processCpuMs": {
+              "n": 5,
+              "min": 5960,
+              "p50": 6540,
+              "p95": 9720,
+              "max": 9720,
+              "mean": 7544
+            },
+            "recordingBytes": {
+              "raw": [
+                515979
+              ],
+              "gzip": [
+                47020
+              ]
+            },
+            "sha256Prefixes": [
+              "c72742255261e232"
+            ],
+            "allOk": true,
+            "hosts": {
+              "Intel(R) Xeon(R) Processor @ 2.90GHz": 3,
+              "Intel(R) Xeon(R) Processor @ 2.50GHz": 2
+            }
+          },
+          "warm": {
+            "aProcessMs": null,
+            "bSteppingMs": null,
+            "execMs": null,
+            "endToEndMs": null,
+            "exitWaitMs": null,
+            "compileMs": null,
+            "processCpuMs": null,
+            "recordingBytes": {
+              "raw": [],
+              "gzip": []
+            },
+            "sha256Prefixes": [],
+            "allOk": true,
+            "hosts": {}
+          }
+        },
+        "calibration": {
+          "cold": {
+            "aProcessMs": {
+              "n": 1,
+              "min": 6596.7,
+              "p50": 6596.7,
+              "p95": 6596.7,
+              "max": 6596.7,
+              "mean": 6596.7
+            },
+            "bSteppingMs": {
+              "n": 1,
+              "min": 5549.1,
+              "p50": 5549.1,
+              "p95": 5549.1,
+              "max": 5549.1,
+              "mean": 5549.1
+            },
+            "execMs": {
+              "n": 1,
+              "min": 7395,
+              "p50": 7395,
+              "p95": 7395,
+              "max": 7395,
+              "mean": 7395
+            },
+            "endToEndMs": {
+              "n": 1,
+              "min": 8883,
+              "p50": 8883,
+              "p95": 8883,
+              "max": 8883,
+              "mean": 8883
+            },
+            "exitWaitMs": {
+              "n": 1,
+              "min": 316.8,
+              "p50": 316.8,
+              "p95": 316.8,
+              "max": 316.8,
+              "mean": 316.8
+            },
+            "compileMs": {
+              "n": 1,
+              "min": 499.2,
+              "p50": 499.2,
+              "p95": 499.2,
+              "max": 499.2,
+              "mean": 499.2
+            },
+            "processCpuMs": {
+              "n": 1,
+              "min": 6100,
+              "p50": 6100,
+              "p95": 6100,
+              "max": 6100,
+              "mean": 6100
+            },
+            "recordingBytes": {
+              "raw": [
+                515979
+              ],
+              "gzip": [
+                47020
+              ]
+            },
+            "sha256Prefixes": [
+              "c72742255261e232"
+            ],
+            "allOk": true,
+            "hosts": {
+              "Intel(R) Xeon(R) Processor @ 2.90GHz": 1
+            }
+          },
+          "warm": {
+            "aProcessMs": {
+              "n": 1,
+              "min": 6736.8,
+              "p50": 6736.8,
+              "p95": 6736.8,
+              "max": 6736.8,
+              "mean": 6736.8
+            },
+            "bSteppingMs": {
+              "n": 1,
+              "min": 5824.7,
+              "p50": 5824.7,
+              "p95": 5824.7,
+              "max": 5824.7,
+              "mean": 5824.7
+            },
+            "execMs": {
+              "n": 1,
+              "min": 7364,
+              "p50": 7364,
+              "p95": 7364,
+              "max": 7364,
+              "mean": 7364
+            },
+            "endToEndMs": null,
+            "exitWaitMs": {
+              "n": 1,
+              "min": 317.2,
+              "p50": 317.2,
+              "p95": 317.2,
+              "max": 317.2,
+              "mean": 317.2
+            },
+            "compileMs": {
+              "n": 1,
+              "min": 432.3,
+              "p50": 432.3,
+              "p95": 432.3,
+              "max": 432.3,
+              "mean": 432.3
+            },
+            "processCpuMs": {
+              "n": 1,
+              "min": 6340,
+              "p50": 6340,
+              "p95": 6340,
+              "max": 6340,
+              "mean": 6340
+            },
+            "recordingBytes": {
+              "raw": [
+                515979
+              ],
+              "gzip": [
+                47020
+              ]
+            },
+            "sha256Prefixes": [
+              "c72742255261e232"
+            ],
+            "allOk": true,
+            "hosts": {
+              "Intel(R) Xeon(R) Processor @ 2.90GHz": 1
+            }
+          }
+        }
+      }
+    },
+    "jlink-cds": {
+      "5000": {
+        "main": {
+          "cold": {
+            "aProcessMs": {
+              "n": 9,
+              "min": 2092.3,
+              "p50": 2235.9,
+              "p95": 2343.1,
+              "max": 2343.1,
+              "mean": 2224.9
+            },
+            "bSteppingMs": {
+              "n": 9,
+              "min": 1456.1,
+              "p50": 1492.6,
+              "p95": 1603.2,
+              "max": 1603.2,
+              "mean": 1510.6
+            },
+            "execMs": {
+              "n": 9,
+              "min": 2854,
+              "p50": 2973,
+              "p95": 4141,
+              "max": 4141,
+              "mean": 3168.8
+            },
+            "endToEndMs": {
+              "n": 9,
+              "min": 3776,
+              "p50": 4410,
+              "p95": 5599,
+              "max": 5599,
+              "mean": 4463.8
+            },
+            "exitWaitMs": {
+              "n": 9,
+              "min": 12.2,
+              "p50": 13.6,
+              "p95": 14.3,
+              "max": 14.3,
+              "mean": 13.4
+            },
+            "compileMs": {
+              "n": 9,
+              "min": 427,
+              "p50": 475.6,
+              "p95": 498,
+              "max": 498,
+              "mean": 473.5
+            },
+            "processCpuMs": {
+              "n": 9,
+              "min": 1990,
+              "p50": 2100,
+              "p95": 2210,
+              "max": 2210,
+              "mean": 2102.2
+            },
+            "recordingBytes": {
+              "raw": [
+                123563
+              ],
+              "gzip": [
+                11148
+              ]
+            },
+            "sha256Prefixes": [
+              "92203bdfaf8d4fc9"
+            ],
+            "allOk": true,
+            "hosts": {
+              "Intel(R) Xeon(R) Processor @ 2.90GHz": 9
+            }
+          },
+          "warm": {
+            "aProcessMs": null,
+            "bSteppingMs": null,
+            "execMs": null,
+            "endToEndMs": null,
+            "exitWaitMs": null,
+            "compileMs": null,
+            "processCpuMs": null,
+            "recordingBytes": {
+              "raw": [],
+              "gzip": []
+            },
+            "sha256Prefixes": [],
+            "allOk": true,
+            "hosts": {}
+          }
+        },
+        "calibration": {
+          "cold": {
+            "aProcessMs": null,
+            "bSteppingMs": null,
+            "execMs": null,
+            "endToEndMs": null,
+            "exitWaitMs": null,
+            "compileMs": null,
+            "processCpuMs": null,
+            "recordingBytes": {
+              "raw": [],
+              "gzip": []
+            },
+            "sha256Prefixes": [],
+            "allOk": true,
+            "hosts": {}
+          },
+          "warm": {
+            "aProcessMs": {
+              "n": 1,
+              "min": 3459.1,
+              "p50": 3459.1,
+              "p95": 3459.1,
+              "max": 3459.1,
+              "mean": 3459.1
+            },
+            "bSteppingMs": {
+              "n": 1,
+              "min": 2343.3,
+              "p50": 2343.3,
+              "p95": 2343.3,
+              "max": 2343.3,
+              "mean": 2343.3
+            },
+            "execMs": {
+              "n": 1,
+              "min": 4194,
+              "p50": 4194,
+              "p95": 4194,
+              "max": 4194,
+              "mean": 4194
+            },
+            "endToEndMs": null,
+            "exitWaitMs": {
+              "n": 1,
+              "min": 316.7,
+              "p50": 316.7,
+              "p95": 316.7,
+              "max": 316.7,
+              "mean": 316.7
+            },
+            "compileMs": {
+              "n": 1,
+              "min": 578.3,
+              "p50": 578.3,
+              "p95": 578.3,
+              "max": 578.3,
+              "mean": 578.3
+            },
+            "processCpuMs": {
+              "n": 1,
+              "min": 3120,
+              "p50": 3120,
+              "p95": 3120,
+              "max": 3120,
+              "mean": 3120
+            },
+            "recordingBytes": {
+              "raw": [
+                123563
+              ],
+              "gzip": [
+                11148
+              ]
+            },
+            "sha256Prefixes": [
+              "92203bdfaf8d4fc9"
+            ],
+            "allOk": true,
+            "hosts": {
+              "Intel(R) Xeon(R) Processor @ 2.50GHz": 1
+            }
+          }
+        }
+      },
+      "10000": {
+        "main": {
+          "cold": {
+            "aProcessMs": null,
+            "bSteppingMs": null,
+            "execMs": null,
+            "endToEndMs": null,
+            "exitWaitMs": null,
+            "compileMs": null,
+            "processCpuMs": null,
+            "recordingBytes": {
+              "raw": [],
+              "gzip": []
+            },
+            "sha256Prefixes": [],
+            "allOk": true,
+            "hosts": {}
+          },
+          "warm": {
+            "aProcessMs": {
+              "n": 5,
+              "min": 3373.2,
+              "p50": 3392,
+              "p95": 7144.2,
+              "max": 7144.2,
+              "mean": 4795.8
+            },
+            "bSteppingMs": {
+              "n": 5,
+              "min": 2777.8,
+              "p50": 2847.2,
+              "p95": 6251,
+              "max": 6251,
+              "mean": 4112.5
+            },
+            "execMs": {
+              "n": 5,
+              "min": 3989,
+              "p50": 4030,
+              "p95": 7778,
+              "max": 7778,
+              "mean": 5422.2
+            },
+            "endToEndMs": null,
+            "exitWaitMs": {
+              "n": 5,
+              "min": 12.7,
+              "p50": 13.5,
+              "p95": 14.9,
+              "max": 14.9,
+              "mean": 13.5
+            },
+            "compileMs": {
+              "n": 5,
+              "min": 390.7,
+              "p50": 440.3,
+              "p95": 643.9,
+              "max": 643.9,
+              "mean": 492.2
+            },
+            "processCpuMs": {
+              "n": 5,
+              "min": 3320,
+              "p50": 3350,
+              "p95": 6920,
+              "max": 6920,
+              "mean": 4692
+            },
+            "recordingBytes": {
+              "raw": [
+                253913
+              ],
+              "gzip": [
+                22810
+              ]
+            },
+            "sha256Prefixes": [
+              "e0992c6fd74d3284"
+            ],
+            "allOk": true,
+            "hosts": {
+              "Intel(R) Xeon(R) Processor @ 2.90GHz": 3,
+              "Intel(R) Xeon(R) Processor @ 2.50GHz": 2
+            }
+          }
+        },
+        "calibration": {
+          "cold": {
+            "aProcessMs": null,
+            "bSteppingMs": null,
+            "execMs": null,
+            "endToEndMs": null,
+            "exitWaitMs": null,
+            "compileMs": null,
+            "processCpuMs": null,
+            "recordingBytes": {
+              "raw": [],
+              "gzip": []
+            },
+            "sha256Prefixes": [],
+            "allOk": true,
+            "hosts": {}
+          },
+          "warm": {
+            "aProcessMs": {
+              "n": 1,
+              "min": 5613.7,
+              "p50": 5613.7,
+              "p95": 5613.7,
+              "max": 5613.7,
+              "mean": 5613.7
+            },
+            "bSteppingMs": {
+              "n": 1,
+              "min": 4529.3,
+              "p50": 4529.3,
+              "p95": 4529.3,
+              "max": 4529.3,
+              "mean": 4529.3
+            },
+            "execMs": {
+              "n": 1,
+              "min": 6268,
+              "p50": 6268,
+              "p95": 6268,
+              "max": 6268,
+              "mean": 6268
+            },
+            "endToEndMs": null,
+            "exitWaitMs": {
+              "n": 1,
+              "min": 317.8,
+              "p50": 317.8,
+              "p95": 317.8,
+              "max": 317.8,
+              "mean": 317.8
+            },
+            "compileMs": {
+              "n": 1,
+              "min": 559.7,
+              "p50": 559.7,
+              "p95": 559.7,
+              "max": 559.7,
+              "mean": 559.7
+            },
+            "processCpuMs": {
+              "n": 1,
+              "min": 5230,
+              "p50": 5230,
+              "p95": 5230,
+              "max": 5230,
+              "mean": 5230
+            },
+            "recordingBytes": {
+              "raw": [
+                253913
+              ],
+              "gzip": [
+                22810
+              ]
+            },
+            "sha256Prefixes": [
+              "e0992c6fd74d3284"
+            ],
+            "allOk": true,
+            "hosts": {
+              "Intel(R) Xeon(R) Processor @ 2.50GHz": 1
+            }
+          }
+        }
+      },
+      "20000": {
+        "main": {
+          "cold": {
+            "aProcessMs": {
+              "n": 5,
+              "min": 6161.1,
+              "p50": 6374.7,
+              "p95": 12999.1,
+              "max": 12999.1,
+              "mean": 8905.4
+            },
+            "bSteppingMs": {
+              "n": 5,
+              "min": 5520.5,
+              "p50": 5671.9,
+              "p95": 11785.7,
+              "max": 11785.7,
+              "mean": 7985.9
+            },
+            "execMs": {
+              "n": 5,
+              "min": 6993,
+              "p50": 7321,
+              "p95": 13877,
+              "max": 13877,
+              "mean": 9806
+            },
+            "endToEndMs": {
+              "n": 5,
+              "min": 7913,
+              "p50": 9080,
+              "p95": 15423,
+              "max": 15423,
+              "mean": 11103.6
+            },
+            "exitWaitMs": {
+              "n": 5,
+              "min": 12.3,
+              "p50": 13.7,
+              "p95": 14.7,
+              "max": 14.7,
+              "mean": 13.7
+            },
+            "compileMs": {
+              "n": 5,
+              "min": 425.4,
+              "p50": 481.6,
+              "p95": 872.2,
+              "max": 872.2,
+              "mean": 586.9
+            },
+            "processCpuMs": {
+              "n": 5,
+              "min": 6010,
+              "p50": 6210,
+              "p95": 12210,
+              "max": 12210,
+              "mean": 8524
+            },
+            "recordingBytes": {
+              "raw": [
+                515979
+              ],
+              "gzip": [
+                47020
+              ]
+            },
+            "sha256Prefixes": [
+              "c72742255261e232"
+            ],
+            "allOk": true,
+            "hosts": {
+              "Intel(R) Xeon(R) Processor @ 2.90GHz": 3,
+              "Intel(R) Xeon(R) Processor @ 2.50GHz": 2
+            }
+          },
+          "warm": {
+            "aProcessMs": null,
+            "bSteppingMs": null,
+            "execMs": null,
+            "endToEndMs": null,
+            "exitWaitMs": null,
+            "compileMs": null,
+            "processCpuMs": null,
+            "recordingBytes": {
+              "raw": [],
+              "gzip": []
+            },
+            "sha256Prefixes": [],
+            "allOk": true,
+            "hosts": {}
+          }
+        },
+        "calibration": {
+          "cold": {
+            "aProcessMs": {
+              "n": 1,
+              "min": 10772.6,
+              "p50": 10772.6,
+              "p95": 10772.6,
+              "max": 10772.6,
+              "mean": 10772.6
+            },
+            "bSteppingMs": {
+              "n": 1,
+              "min": 9227,
+              "p50": 9227,
+              "p95": 9227,
+              "max": 9227,
+              "mean": 9227
+            },
+            "execMs": {
+              "n": 1,
+              "min": 11669,
+              "p50": 11669,
+              "p95": 11669,
+              "max": 11669,
+              "mean": 11669
+            },
+            "endToEndMs": {
+              "n": 1,
+              "min": 12845,
+              "p50": 12845,
+              "p95": 12845,
+              "max": 12845,
+              "mean": 12845
+            },
+            "exitWaitMs": {
+              "n": 1,
+              "min": 319.8,
+              "p50": 319.8,
+              "p95": 319.8,
+              "max": 319.8,
+              "mean": 319.8
+            },
+            "compileMs": {
+              "n": 1,
+              "min": 883.2,
+              "p50": 883.2,
+              "p95": 883.2,
+              "max": 883.2,
+              "mean": 883.2
+            },
+            "processCpuMs": {
+              "n": 1,
+              "min": 10000,
+              "p50": 10000,
+              "p95": 10000,
+              "max": 10000,
+              "mean": 10000
+            },
+            "recordingBytes": {
+              "raw": [
+                515979
+              ],
+              "gzip": [
+                47020
+              ]
+            },
+            "sha256Prefixes": [
+              "c72742255261e232"
+            ],
+            "allOk": true,
+            "hosts": {
+              "Intel(R) Xeon(R) Processor @ 2.50GHz": 1
+            }
+          },
+          "warm": {
+            "aProcessMs": null,
+            "bSteppingMs": null,
+            "execMs": null,
+            "endToEndMs": null,
+            "exitWaitMs": null,
+            "compileMs": null,
+            "processCpuMs": null,
+            "recordingBytes": {
+              "raw": [],
+              "gzip": []
+            },
+            "sha256Prefixes": [],
+            "allOk": true,
+            "hosts": {}
+          }
+        }
+      }
+    }
+  },
+  "billedCpuBySandboxKind": {
+    "cal-g": {
+      "snapshot": "G",
+      "plan": [
+        20000,
+        20000,
+        10000,
+        5000
+      ],
+      "calibration": true,
+      "billedCpuMs": {
+        "n": 1,
+        "min": 27491,
+        "p50": 27491,
+        "p95": 27491,
+        "max": 27491,
+        "mean": 27491
+      },
+      "sandboxes": 1
+    },
+    "cal-jlink": {
+      "snapshot": "jlink-cds",
+      "plan": [
+        20000,
+        10000,
+        5000
+      ],
+      "calibration": true,
+      "billedCpuMs": {
+        "n": 1,
+        "min": 30194,
+        "p50": 30194,
+        "p95": 30194,
+        "max": 30194,
+        "mean": 30194
+      },
+      "sandboxes": 1
+    },
+    "main-g-a": {
+      "snapshot": "G",
+      "plan": [
+        20000,
+        10000
+      ],
+      "calibration": false,
+      "billedCpuMs": {
+        "n": 5,
+        "min": 11898,
+        "p50": 12614,
+        "p95": 18477,
+        "max": 18477,
+        "mean": 14604.6
+      },
+      "sandboxes": 5
+    },
+    "main-g-b": {
+      "snapshot": "G",
+      "plan": [
+        5000
+      ],
+      "calibration": false,
+      "billedCpuMs": {
+        "n": 10,
+        "min": 2985,
+        "p50": 4718,
+        "p95": 8012,
+        "max": 8012,
+        "mean": 5491.1
+      },
+      "sandboxes": 10
+    },
+    "main-j-a": {
+      "snapshot": "jlink-cds",
+      "plan": [
+        20000,
+        10000
+      ],
+      "calibration": false,
+      "billedCpuMs": {
+        "n": 5,
+        "min": 10309,
+        "p50": 11107,
+        "p95": 21801,
+        "max": 21801,
+        "mean": 15067.4
+      },
+      "sandboxes": 5
+    },
+    "main-j-b": {
+      "snapshot": "jlink-cds",
+      "plan": [
+        5000
+      ],
+      "calibration": false,
+      "billedCpuMs": {
+        "n": 9,
+        "min": 3367,
+        "p50": 3568,
+        "p95": 3734,
+        "max": 3734,
+        "mean": 3567.4
+      },
+      "sandboxes": 9
+    }
+  },
+  "spend": {
+    "tag": {
+      "purpose": "farm-bots-spike-s3"
+    },
+    "creations": 31,
+    "billedCpuMs": 293063,
+    "billedCpuSeconds": 293.1,
+    "withoutCpu": [],
+    "checkedAt": "2026-12-06T15:28:57.508Z",
+    "ledger": {
+      "creations": 31,
+      "cpuMs": 293063,
+      "unknownCpu": 0
+    }
+  }
+}

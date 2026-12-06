@@ -1,0 +1,254 @@
+{
+  "label": "cal-jlink",
+  "snapshotId": "snap_fpBhez3LAXp9OVkDfs6ZML0jmA1d",
+  "plan": [
+    20000,
+    10000,
+    5000
+  ],
+  "recorderArgs": [],
+  "runJvmFlags": [
+    "-XX:+UseSerialGC",
+    "-XX:TieredStopAtLevel=1",
+    "-Xmx384m",
+    "-XX:+ExitOnOutOfMemoryError"
+  ],
+  "startedAt": "2026-12-06T15:17:13.605Z",
+  "sandboxes": [
+    {
+      "name": "amaranth-agreed-octopus-y6qNEr",
+      "createMs": 775,
+      "recordings": [
+        {
+          "n": 20000,
+          "cold": true,
+          "execMs": 11669,
+          "exitCode": 0,
+          "summary": {
+            "ok": true,
+            "mode": "workload",
+            "steps": 20000,
+            "a": 10772.6,
+            "b": 9227,
+            "jvm": 146.3,
+            "compile": 883.2,
+            "launch": 135.6,
+            "toFirst": 23,
+            "stops": 9202.2,
+            "exitWait": 319.8,
+            "disc": 318.3,
+            "eof": 1.1,
+            "inWait": 2522,
+            "inStep": 4780.7,
+            "inResume": 2077.1,
+            "inDrain": 72.4,
+            "write": 12.1,
+            "raw": 515979,
+            "gz": 47020,
+            "gzMs": 8.3,
+            "cpuRec": 6550,
+            "reads": "lazy",
+            "rFrames": 13238,
+            "rLocals": 13237,
+            "rSlots": 13237,
+            "rArrays": 19896,
+            "rObjects": 0,
+            "cpuDbg": 3450,
+            "end": "exit",
+            "exit": 0,
+            "sha": "c72742255261e232"
+          },
+          "stderr": "",
+          "e2eMs": 12845
+        },
+        {
+          "n": 10000,
+          "cold": false,
+          "execMs": 6268,
+          "exitCode": 0,
+          "summary": {
+            "ok": true,
+            "mode": "workload",
+            "steps": 10000,
+            "a": 5613.7,
+            "b": 4529.3,
+            "jvm": 52.3,
+            "compile": 559.7,
+            "launch": 109.5,
+            "toFirst": 21.5,
+            "stops": 4506.8,
+            "exitWait": 317.8,
+            "disc": 315.9,
+            "eof": 1.2,
+            "inWait": 1371.6,
+            "inStep": 2337.6,
+            "inResume": 1041.3,
+            "inDrain": 36.8,
+            "write": 9.2,
+            "raw": 253913,
+            "gz": 22810,
+            "gzMs": 4.5,
+            "cpuRec": 3540,
+            "reads": "lazy",
+            "rFrames": 6618,
+            "rLocals": 6617,
+            "rSlots": 6617,
+            "rArrays": 9951,
+            "rObjects": 0,
+            "cpuDbg": 1690,
+            "end": "exit",
+            "exit": 0,
+            "sha": "e0992c6fd74d3284"
+          },
+          "stderr": ""
+        },
+        {
+          "n": 5000,
+          "cold": false,
+          "execMs": 4194,
+          "exitCode": 0,
+          "summary": {
+            "ok": true,
+            "mode": "workload",
+            "steps": 5000,
+            "a": 3459.1,
+            "b": 2343.3,
+            "jvm": 45.9,
+            "compile": 578.3,
+            "launch": 122.4,
+            "toFirst": 27.7,
+            "stops": 2314.2,
+            "exitWait": 316.7,
+            "disc": 314.8,
+            "eof": 1.2,
+            "inWait": 843.9,
+            "inStep": 1213.8,
+            "inResume": 535,
+            "inDrain": 17.7,
+            "write": 6,
+            "raw": 123563,
+            "gz": 11148,
+            "gzMs": 4.2,
+            "cpuRec": 2250,
+            "reads": "lazy",
+            "rFrames": 3334,
+            "rLocals": 3333,
+            "rSlots": 3333,
+            "rArrays": 4902,
+            "rObjects": 0,
+            "cpuDbg": 870,
+            "end": "exit",
+            "exit": 0,
+            "sha": "92203bdfaf8d4fc9"
+          },
+          "stderr": ""
+        }
+      ],
+      "writeMs": 399,
+      "calibration": {
+        "facts": [
+          "openjdk version \"17.0.21.1\" 2026-11-17 LTS",
+          "OpenJDK Runtime Environment Corretto-17.0.21.1.2 (build 17.0.21.1+2-LTS)",
+          "OpenJDK 64-Bit Server VM Corretto-17.0.21.1.2 (build 17.0.21.1+2-LTS, mixed mode, sharing)",
+          "/opt/farmbots-jre/bin/java",
+          "Linux 6.18.56 x86_64",
+          "1",
+          "model name\t: Intel(R) Xeon(R) Processor @ 2.50GHz",
+          "MemTotal:        2341852 kB",
+          "1.09 0.27 0.09 1/94 27202"
+        ],
+        "golden": {
+          "exitCode": 0,
+          "ms": 12649,
+          "stderr": "",
+          "exact": 10,
+          "total": 10,
+          "results": [
+            {
+              "program": "g01-loops",
+              "exact": true,
+              "sameBytesAsLocal": false,
+              "steps": 21,
+              "bytes": 646
+            },
+            {
+              "program": "g02-nested",
+              "exact": true,
+              "sameBytesAsLocal": false,
+              "steps": 21,
+              "bytes": 763
+            },
+            {
+              "program": "g03-branches",
+              "exact": true,
+              "sameBytesAsLocal": false,
+              "steps": 21,
+              "bytes": 919
+            },
+            {
+              "program": "g04-switch",
+              "exact": true,
+              "sameBytesAsLocal": false,
+              "steps": 17,
+              "bytes": 545
+            },
+            {
+              "program": "g05-methods",
+              "exact": true,
+              "sameBytesAsLocal": false,
+              "steps": 15,
+              "bytes": 740
+            },
+            {
+              "program": "g06-recursion",
+              "exact": true,
+              "sameBytesAsLocal": false,
+              "steps": 18,
+              "bytes": 586
+            },
+            {
+              "program": "g07-arrays",
+              "exact": true,
+              "sameBytesAsLocal": false,
+              "steps": 20,
+              "bytes": 1049
+            },
+            {
+              "program": "g08-strings",
+              "exact": true,
+              "sameBytesAsLocal": false,
+              "steps": 24,
+              "bytes": 1186
+            },
+            {
+              "program": "g09-exceptions",
+              "exact": true,
+              "sameBytesAsLocal": false,
+              "steps": 21,
+              "bytes": 941
+            },
+            {
+              "program": "g10-class",
+              "exact": true,
+              "sameBytesAsLocal": false,
+              "steps": 31,
+              "bytes": 1591
+            }
+          ]
+        },
+        "crossCheck": {
+          "n": 20000,
+          "bytes": 515979,
+          "local": "build/rec/local-20000.json",
+          "sameBytes": false,
+          "sameTable": true
+        }
+      },
+      "rttMs": 768,
+      "stopMs": 1366,
+      "cpuMs": 30194,
+      "cpuSource": "stop"
+    }
+  ],
+  "updatedAt": "2026-12-06T15:17:53.482Z"
+}

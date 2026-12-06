@@ -1,0 +1,18 @@
+1 Main.main:3 d1 | args=String[]#1[]
+2 Main.main:4 d1 | args=String[]#1[]; points=0
+3 Main.main:5 d1 | args=String[]#1[]; points=0; day=1
+4 Main.main:7 d1 | args=String[]#1[]; points=0; day=1
+5 Main.main:8 d1 | args=String[]#1[]; points=10; day=1
+6 Main.main:4 d1 | args=String[]#1[]; points=10; day=1
+7 Main.main:5 d1 | args=String[]#1[]; points=10; day=2
+8 Main.main:10 d1 | args=String[]#1[]; points=10; day=2
+9 Main.main:12 d1 | args=String[]#1[]; points=30; day=2
+10 Main.main:13 d1 | args=String[]#1[]; points=60; day=2
+11 Main.main:4 d1 | args=String[]#1[]; points=60; day=2
+12 Main.main:5 d1 | args=String[]#1[]; points=60; day=3
+13 Main.main:12 d1 | args=String[]#1[]; points=60; day=3
+14 Main.main:13 d1 | args=String[]#1[]; points=90; day=3
+15 Main.main:4 d1 | args=String[]#1[]; points=90; day=3
+16 Main.main:18 d1 | args=String[]#1[]; points=90
+out "90\n"
+17 Main.main:19 d1 | args=String[]#1[]; points=90

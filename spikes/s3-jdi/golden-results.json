@@ -1,0 +1,77 @@
+{
+  "measuredAt": "2026-12-06T15:30:58.701Z",
+  "passed": 10,
+  "total": 10,
+  "results": [
+    {
+      "program": "g01-loops",
+      "exact": true,
+      "identicalModes": true,
+      "steps": 21,
+      "recordingBytes": 646
+    },
+    {
+      "program": "g02-nested",
+      "exact": true,
+      "identicalModes": true,
+      "steps": 21,
+      "recordingBytes": 763
+    },
+    {
+      "program": "g03-branches",
+      "exact": true,
+      "identicalModes": true,
+      "steps": 21,
+      "recordingBytes": 919
+    },
+    {
+      "program": "g04-switch",
+      "exact": true,
+      "identicalModes": true,
+      "steps": 17,
+      "recordingBytes": 545
+    },
+    {
+      "program": "g05-methods",
+      "exact": true,
+      "identicalModes": true,
+      "steps": 15,
+      "recordingBytes": 740
+    },
+    {
+      "program": "g06-recursion",
+      "exact": true,
+      "identicalModes": true,
+      "steps": 18,
+      "recordingBytes": 586
+    },
+    {
+      "program": "g07-arrays",
+      "exact": true,
+      "identicalModes": true,
+      "steps": 20,
+      "recordingBytes": 1049
+    },
+    {
+      "program": "g08-strings",
+      "exact": true,
+      "identicalModes": true,
+      "steps": 24,
+      "recordingBytes": 1186
+    },
+    {
+      "program": "g09-exceptions",
+      "exact": true,
+      "identicalModes": true,
+      "steps": 21,
+      "recordingBytes": 941
+    },
+    {
+      "program": "g10-class",
+      "exact": true,
+      "identicalModes": true,
+      "steps": 31,
+      "recordingBytes": 1591
+    }
+  ]
+}

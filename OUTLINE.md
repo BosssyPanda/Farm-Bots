@@ -1,125 +1,82 @@
-# Farm Bots — Outline
+# Farm Bots: Archipelago (outline)
 
-A browser game in the spirit of *The Farmer Was Replaced*, but you learn **Java** instead of
-Python. You **write real Java code** to automate a farming **drone** on **one persistent
-farm**. Your program runs **continuously** — the drone keeps farming, crops grow, and
-resources pile up over time, just like TFWR. Your code is compiled and run on a server, and
-the browser **animates** the farm and shows a **live variable inspector** as it runs.
+One page. The spec is [AGENTS.md](AGENTS.md); how to work here is [CLAUDE.md](CLAUDE.md); the current state is [MEMORY.md](MEMORY.md). Design locked 2026-12-06; the code is still v1 until M1 and M2 land.
 
-> You learn by writing code that makes the farm work better. No quizzes — completing
-> objectives unlocks new abilities, bigger fields, and new crops.
+## The game
 
-## What you'll learn
+You write real Java 17 to run **Bossy**, a confident-foreman panda with a drone-pack, across a 3D archipelago in golden-hour light. Every island teaches part of the IB Diploma Programme Computer Science guide (first examined May 2027): all 77 in-scope understandings (every programming-related one plus the Theme A extras), SL first, then the HL wings. Your code runs in a server sandbox against hidden randomized tests plus structure checks and operation counts, so only code that really uses the concept passes. The browser then replays the run: Bossy flies, plants, harvests and reacts.
 
-A **from-zero Java curriculum** that starts at the absolute basics and climbs through a full
-year of material, in school order:
+- Free public link, no accounts. Progress stays in your browser, with an export/import save file.
+- Desktop-first; every feature also works on a 320 px phone screen.
 
-**variables & types → `%` and `/` → comparisons & booleans → `if`/`else` → `for` loops →
-nested loops → `while` loops → 1D arrays → writing your own (static) methods**, then the
-"a bit beyond" cores **sequential search → binary search → bubble sort → selection sort**, and
-finally an open-ended **recursion & puzzles** phase. `String` methods and 2D arrays are woven
-in as side-topics.
+## The islands
 
-Two surfaces teach it:
-- **26 farm objectives** — write Java to automate the drone; each objective requires its
-  concept and unlocks an ability.
-- **~100 practice drills** — predict-the-output (code tracing) and write-the-line
-  (auto-graded), beginner-first, each with a worked-example lesson and wrong-answer
-  explanations.
+| # | Island | Bossy's goal | Teaches | Level | Milestone |
+|---|---|---|---|---|---|
+| 1 | Home Farm (hub) | "Fields won't plant themselves." | Specs and flowcharts, variables, strings, exceptions, debugging, selection, loops, methods | SL | M2 |
+| 2 | Market Town | "Stalls are chaos. Sort them." | Arrays, ArrayList, Big-O, linear and binary search, bubble and selection sort | SL | M3 |
+| 3 | Harbor Warehouse | "Crates in, crates out." | Stacks, queues; HL: linked lists, BST, sets, hash maps | SL + HL wing | M4, M12 |
+| 4 | Clockwork Workshop | "Machines need blueprints." | Classes, UML, encapsulation; HL: inheritance, polymorphism, design patterns | SL + HL wing | M5, M11 |
+| 5 | Archive Tower | "Every harvest gets recorded." | File I/O, database design, SQL; HL: aggregates, views, transactions | SL + HL wing | M6, M13 |
+| 6 | Signal Lighthouse | "Talk to ships in ones and zeros." | Binary and hex, logic gates, truth tables, K-maps | SL | M7 |
+| 7 | Windmill Works | "Keep the mill turning." | Run-length encoding, scheduling, encryption; HL: control loops, SQL injection and XSS, input validation | SL + HL wing | M8, M14 |
+| 8 | Hedge Maze | "Find the way out. Then find it faster." | Recursion | HL | M10 |
+| 9 | Observatory | "Predict the harvest before it happens." | Machine-learning algorithms | HL | M15 |
 
-## How it works (one glance)
+77 understandings (44 SL+HL, 33 HL-only), taught through 111 objectives, 459 drills and 77 lessons (planned).
+
+## How a session plays
+
+1. Read the lesson; its worked example runs.
+2. Solve the objective on a seeded plot; hidden tests decide. The first pass pays resources.
+3. Spend resources in the research tree: Java features, drone-pack upgrades, field size, island bridges, cosmetics. Java features unlock by concept.
+4. Automate the Home Farm with your own code for idle earnings.
+5. Stuck? 3 hints, then a worked solution after 5 failed runs. That pass counts as "assisted" (no mastery credit) until you solve a fresh variant.
+
+Also: a step debugger with breakpoints and trace tables, at least 5 practice drills per understanding, puzzle crops, and seeded benchmarks with personal bests.
+
+## How it runs (target, from M1)
 
 ```
-┌─────────────── Browser (Next.js on Vercel) ───────────────┐
-│  Objective + lesson  │  Java editor (Monaco)              │
-│  + Hint button       │  [ Run ▶ ]                         │
-│                      │                                     │
-│  Animated farm   ◀───┼── Console: compiler / runtime      │
-│  (drone + crops)     │   errors + System.out              │
-│  Live inspector  ◀───┼── (drone state, your watched vars, │
-│                      │    resources, tick)                │
-└───────┬──────────────┴─────────────────────────────────────┘
-        │ POST /api/run { code, farmState }
-        ▼
-   Vercel Function ──▶ Vercel Sandbox (secure microVM)
-                         • writes your code as Strategy.java
-                         • javac + java Runner  (tick-bounded)
-                         • returns JSON: frames[] + progress
-        ▲                   (drone actions + state, per tick)
-        └──── animate the frames + persist the farm ─────────┘
+Browser (Next.js on Vercel)                          Vercel Sandbox (microVM, network denied)
+  Monaco editor ── POST /api/run (contract v2) ──▶   golden snapshot: Node 24 + Corretto 17
+                   BotID + WAF rate limit             farmbots.jar: Gate → compile → hidden tests
+  3D world + inspector ◀── frames, verdict, trace ──  (fresh ClassLoader per case, operation counting)
+  SQL (sql.js) and logic gates run in the browser
 ```
 
-You write the body of one method, then it runs continuously:
+## Stack (target)
 
-```java
-public class Strategy {
-    public void run(Drone drone, Farm farm) {
-        while (true) {              // your program keeps the drone working
-            // drive, plant, harvest, search, sort...
-            drone.watch("tick", farm.tick());   // surface vars to the live inspector
-        }
-    }
-}
-```
+The v1 code today runs Next.js 15, three 0.184, Motion 12, GSAP 3 and `@monaco-editor/react`. The new dependencies below land in M1-M2 (sql.js in M6).
 
-…using a small beginner-friendly API: `drone.move(Direction.EAST)`, `drone.plant(Crop.WHEAT)`,
-`drone.harvest()`, `drone.scan()`, `drone.x()/y()`, `drone.watch(name, value)`;
-`farm.width()/height()/tick()`, and data like `farm.crops()`, `farm.prices()`,
-`farm.moisture()`. **Actions cost ticks**; crops ripen over ticks; the world keeps moving.
+| Layer | Choice |
+|---|---|
+| App | Next.js 15 (App Router) + TypeScript on Vercel (Hobby plan, $0) |
+| Code execution | Vercel Sandbox (free tier) with Amazon Corretto 17; local JDK 17 for development |
+| 3D | React Three Fiber 9.8, drei 10.7, postprocessing 6.39, three 0.187.x (WebGL2) |
+| UI | Tailwind v4, warm-dark solid panels, self-hosted Monaco, zustand |
+| Motion | Motion for UI; GSAP for cinematics only |
+| Art | Blender 5.1 build scripts → GLB (meshopt, WebP) |
+| Browser runtimes | sql.js (SQL), gate simulator (logic) |
+| Fonts | Fraunces, Instrument Sans, JetBrains Mono |
 
-## The journey (one persistent farm)
+## Milestones
 
-Each objective teaches a concept (with a short lesson first) and unlocks an ability. The path
-opens at the very beginning and follows school order (26 objectives in all):
+| M | What | Status |
+|---|---|---|
+| M0 | Relocate out of iCloud, JDK 17, baseline, docs | Closing |
+| M1 | Foundation: sealed engine, Sandbox execution, hidden tests, saves; fix the known bugs | Started (spikes) |
+| M2 | Home Farm slice: new 3D world, Bossy, cockpit, screens, 20 objectives | Planned |
+| M3-M8 | SL islands: Market Town, Harbor Warehouse, Clockwork Workshop, Archive Tower, Signal Lighthouse, Windmill Works | Planned |
+| M9 | SL gate: four-layer check, then the production ask | Planned |
+| M10-M15 | HL: Hedge Maze, the Workshop, Harbor, Archive and Windmill wings, Observatory | Planned |
+| M16 | Final four-layer check, then the production ask | Planned |
 
-| # | Concept | Objective(s) | Unlocks |
-|---|---------|--------------|---------|
-| 1 | methods (calling) | First Sprout — drive & plant your first tiles | basic planting |
-| 2 | variables & types | Store the Reading · Split the Harvest | sensor readout, baskets |
-| 3 | `%` and `/` | Valve Check · Decode the Code | valve cycle, code reader |
-| 4 | comparisons & booleans | Ripeness Check · Threshold Flag | scanners |
-| 5 | `if`/`else` | Classify the Moisture · The Field Grader | classifier, grader |
-| 6 | `for` loops | The Long Rows · Sum the Row | bigger field, sensor sweep |
-| 7 | nested loops | Sweep the Field · Triangular Nursery | field map, nursery grid |
-| 8 | `while` loops | Harvest 'til Done · Count the Digits | irrigation, digit counter |
-| 9 | 1D arrays | Stock the Stall · Field Stats · Threshold Count · Improving Scores | market + reports |
-| 10 | static methods (writing) | Write a Helper · Boolean Helper · Compose Helpers | helper toolkit |
-| 11 | sequential search | Find the Crop — scan for a target; index or `-1` | a crop locator |
-| 12 | binary search | Fast Market — search sorted prices (low/high/mid) | fast lookup |
-| 13 | bubble sort | Tidy the Stalls — bubble-sort the stalls | sorted market view |
-| 14 | selection sort | Pick the Best — rank crops by value | auto-prioritize |
-| → | recursion & puzzles | unlocks after all cores are mastered | special puzzle fields, growing |
+Production changes only on the user's explicit go-ahead (planned asks: end of M1, end of M2, M9, M16).
 
-## How mastery works
+## Where details live
 
-A concept is **mastered** by using it **correctly and consistently over time** — not a
-one-off pass. If you keep getting an already-taught core concept wrong, the game **recaps**
-it (re-shows the lesson + a focused mini-challenge) before moving on. The recursion/puzzle
-phase opens only once all the core concepts are mastered.
-
-## Look & feel
-
-Cozy, **no story** — a compact automation cockpit built **just for you**. The farm is the
-visual anchor, with dark code/lesson panels around it, inspired by *The Farmer Was Replaced*
-without copying its assets or branding. Everything is rendered with code (no static PNG
-sprites): the drone glides, crops sprout and sway, harvests pop, and unlock/progress feedback
-feels permanent.
-
-## Where the details live
-
-- **[AGENTS.md](AGENTS.md)** — the exact, authoritative spec: full design, the drone/farm API
-  + tick model, the curriculum / objectives / abilities / mastery & recap rules, the
-  run/validate JSON contract, the tech stack, the beginner-Java allow/forbid lists, and the
-  Sandbox security model. Build from this.
-- **[CLAUDE.md](CLAUDE.md)** — how to work in this repo: layout, build/dev/validate commands,
-  conventions, what not to touch.
-- **[MEMORY.md](MEMORY.md)** — project history, the pivot, and the implementation roadmap.
-
-## Status
-
-The repo contains a working app and a full from-zero curriculum: Next.js app shell, Java
-engine with **26 objectives across 14 concepts** (beginner-first, school order), persistent
-state codec, local/Sandbox runner seam, reference solutions for every objective, a **~100-drill
-practice hub** (predict + write-line) with lessons and wrong-answer feedback, and
-Vitest/engine verification. Active focus: continuing to deepen per-concept content toward the
-IBDP target and polishing the cockpit UI.
+- [AGENTS.md](AGENTS.md): the locked spec (decisions, coverage map, architecture, visual spec, milestones, checks).
+- [CLAUDE.md](CLAUDE.md): commands, golden rules, branch and deploy rules.
+- [MEMORY.md](MEMORY.md): current state and history.
+- [docs/content/STYLE.md](docs/content/STYLE.md), [docs/agents/](docs/agents/), [content/ib/SOURCES.md](content/ib/SOURCES.md): content rules, agent roles, syllabus sources.

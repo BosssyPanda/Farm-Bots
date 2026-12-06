@@ -1,749 +1,126 @@
-# CLAUDE.md — working in this repo
+# CLAUDE.md: working in this repo
 
-Operational guide for Claude and other agents. **The canonical spec is
-[AGENTS.md](AGENTS.md)** — read it first for *what* we're building. This file covers *how* to
-work here: layout, commands, conventions, and what not to touch. [OUTLINE.md](OUTLINE.md) is
-the quick overview.
+How to work here. **[AGENTS.md](AGENTS.md) is the source of truth** for what we are building and wins any conflict. [OUTLINE.md](OUTLINE.md) is the one-page overview; [MEMORY.md](MEMORY.md) holds the current state.
 
 ## What this is
 
-**Farm Bots** — a browser game (Next.js on Vercel) that teaches **Java** the
-way *The Farmer Was Replaced* teaches Python: the player **writes real Java** to automate a
-farming **drone** on **one persistent, continuously-running, tick-based farm**. Player code is
-compiled and run **server-side in Vercel Sandbox**; the browser animates the farm from the
-returned **frame stream** and drives a **live variable inspector**. Progress = completing
-objectives that unlock abilities (no currency). See AGENTS.md §1 for the full locked-design
-table.
+Farm Bots: Archipelago is a browser game (Next.js 15 on Vercel) in which a solo learner writes real Java 17 to automate Bossy, a foreman panda with a drone-pack, across a 3D archipelago that covers the 77 in-scope understandings of the IB DP Computer Science guide (SL + HL: every programming-related one plus the Theme A extras). Player Java runs in Vercel Sandbox, where hidden randomized tests plus structure checks and operation counts decide a pass, and the browser replays the returned frame stream; SQL and logic-gate tasks run in the browser. The repo is mid-overhaul (M0, 2026-12-06): AGENTS.md describes the target; the code is still v1.
 
-## Current state
+## Where things live
 
-The repo now contains the browser-game scaffold plus a real Java engine and runner seam.
-Implemented so far:
+| What | Where |
+|---|---|
+| Working repo | `~/Developer/farm-bots`, branch `develop` |
+| Old checkout | The `The Farmer Was Replaced` checkout under the iCloud-synced `~/Desktop`: a frozen backup. Never develop, commit or delete there |
+| GitHub | https://github.com/BosssyPanda/Farm-Bots (public) |
+| Approved plan | `~/.claude/plans/as-you-may-know-eager-sunset-of-e7fe6818-1289-4005-a3e1-5796e392569c.md` (outside the repo) |
+| Proof packs | `proof/<M>/<date>-<sha>/` |
+| Content rules | [docs/content/STYLE.md](docs/content/STYLE.md), [docs/agents/](docs/agents/), [content/ib/SOURCES.md](content/ib/SOURCES.md) |
 
-- Next.js App Router shell with editor, farm view, lesson panel, inspector, controls, console,
-  `/api/run`, and `/api/objectives`.
-- Java engine in `engine/` with the 8 core objectives, reference solutions, persistent
-  state codec, concept mastery, frame emission, and objective catalog output.
-- Runner seam in `lib/runner/`: local JVM execution for development, Vercel Sandbox execution
-  for production, mock fallback, static forbidden-code precheck, and TypeScript tests.
+## Repo layout
 
-Active remaining work is frontend integration/polish and deployed Sandbox verification.
-
-## Golden rules
-
-- **The player only writes `Strategy.java`** (the body of one `run` method + helpers). Never
-  add a workflow where the player edits the engine, objectives, or infra. (No `StudentWork.java`.)
-- **AGENTS.md is the source of truth.** Keep `OUTLINE.md`, `MEMORY.md`, and this file
-  consistent with it — if the curriculum/objectives, the drone/farm API + tick model, or the
-  JSON contract change, update all of them.
-- **Continuous, tick-based, persistent.** The program runs continuously (a `while (true)` is
-  expected); actions cost ticks; the farm state persists across runs. Bound each run by a
-  **tick budget** (not by forbidding loops). See AGENTS.md §6.
-- **Untrusted code runs only in Vercel Sandbox** — never execute player code on the function
-  host. Honor every safety rule in AGENTS.md §6 (static pre-check, no network, tick + wall +
-  step caps, fresh isolation, output caps).
-- **Beginner Java only** for player-facing code, starters, lessons, and examples. Respect the
-  allow/forbid lists in AGENTS.md §2; searching and sorting are written **by hand** (they're
-  core concepts). Recursion is for the open-ended phase only.
-- **8 cores gate the rest.** The recursion & puzzles phase unlocks only after all 8 core
-  concepts are mastered; mastery = consistent correct use, with adaptive recaps (AGENTS.md §3).
-
-## Intended repo layout (once implemented)
+Today (v1 code):
 
 ```
-/
-├─ AGENTS.md  CLAUDE.md  OUTLINE.md
-├─ app/
-│  ├─ page.tsx              # game UI: objective+lesson, editor, animated farm, inspector, console
-│  └─ api/run/route.ts      # POST /api/run → Vercel Sandbox → JSON (AGENTS.md §5)
-├─ components/              # Editor, FarmView (animated grid), Inspector, LessonPanel, Console
-├─ lib/                     # client types + frame-stream → animation helpers + farmState persistence
-├─ engine/                  # Java engine (server-side; NEVER player-edited)
-│  ├─ Direction.java  Crop.java  Tile.java
-│  ├─ Farm.java  Drone.java
-│  ├─ Objective.java  Objectives.java  Progress.java  Runner.java
-│  ├─ Strategy.template.java   # per-objective starter
-│  └─ solutions/            # reference solutions used by tests
-├─ scripts/                 # engine verification helpers
-├─ tests/                   # Vitest coverage for runner/UI helpers
-├─ public/                  # optional landing/static assets
-├─ vercel.ts                # optional Vercel config if runtime tuning is needed
-└─ package.json  next.config.*  tsconfig.json
+app/          page.tsx (single-page cockpit), layout.tsx, globals.css, api/run, api/objectives
+components/   cockpit panels, FarmView (2D grid), IslandFarm.tsx (3D island), Editor (Monaco), Celebration (GSAP)
+lib/          runner/ (index, local, sandbox, demo, mock, precheck, stateCodec, response), drills, curriculum, persist, motion
+engine/       flat Java engine (Farm, Drone, Objective, Objectives, Progress, Runner, ...) + solutions/ (33 reference solutions)
+scripts/      java-env.mjs (JDK 17 pin), engine-verify.mjs
+tests/        Vitest suites
+public/       models/ (Quaternius GLBs), music/ (21 MP3 tracks)
+proof/M0/     baseline logs
 ```
+
+Target (AGENTS.md §5.1): routes per screen; `components/{cockpit,world,screens,cinematics}`; `content/ib`, `content/islands/<island>`; `engine/src/farmbots/` (JPMS module); `lib/{game,save,runner,runtimes,sim,assets}`; `art/`; `runner/snapshot.json`; `docs/`.
 
 ## Commands
 
-```bash
-# Web app
-npm install
-npm run dev            # Next.js dev server
-npm run lint
-npm run typecheck
-npm run test
-npm run build
+| Command | What it does |
+|---|---|
+| `npm ci` | Install exact dependencies from the lockfile |
+| `npm run dev` | Next.js dev server on port 3000 (`.claude/launch.json` config `farm-bots`) |
+| `npm run build` / `npm run start` | Production build / serve it |
+| `npm run lint` | ESLint, zero warnings allowed |
+| `npm run typecheck` | `tsc --noEmit` |
+| `npm run test` | Vitest (`vitest run`) |
+| `npm run engine:build` | Compile `engine/*.java` into `build/engine` |
+| `npm run engine:run` | Run the engine `Runner` |
+| `npm run engine:catalog` | Print the objective catalog (`Runner --catalog`) |
+| `npm run engine:verify` | Compile and check every reference solution (`scripts/engine-verify.mjs`) |
+| `node scripts/java-env.mjs --print` | Print the pinned JAVA_HOME |
+| `node scripts/java-env.mjs <cmd> [args...]` | Run any command with JAVA_HOME and PATH pinned to JDK 17 |
+| `vercel curl <path> --deployment <url>` | Request a protected preview; curl options go after `--` (e.g. `-- --request POST`). Its first use may create a protection-bypass secret: check `vercel project protection` and ask the user before relying on it |
 
-# Java engine — develop/test it without the browser
-npm run engine:build
-npm run engine:run
-npm run engine:catalog
-npm run engine:verify
+- **JDK pin:** all four `engine:*` scripts run through `scripts/java-env.mjs`. It uses `$JAVA_HOME` if that is a JDK 17, else `/usr/libexec/java_home -v 17`, else it exits 1 with a named `JavaToolchainError`. `npm run dev` is not pinned: the v1 LocalRunner tries `JAVA_HOME`, then `/Library/Java/JavaVirtualMachines` (empty here), then `java`/`javac` on PATH (the `/usr/bin` shims, which resolve to Corretto 17); M1 makes it assert Java 17.
+- **Runner today** (`lib/runner/index.ts` on `develop`, env `FARM_BOTS_RUNNER` = `mock`, `sandbox`, `demo` or `local`): unset means `local` in development and `DemoRunner` on Vercel or under `NODE_ENV=production`, which runs no player code; `local` throws on Vercel. Live production is older code (a 2026-06-22 CLI deploy of 235e2e6, no env vars set) whose default is `SandboxRunner`. M1 replaces all of this with `lib/runner/select.ts` (AGENTS.md §5.2).
+- **Planned scripts** (not in package.json yet): `verify:all`, `content:gen`, `content:lint`, `content:verify`, `coverage:ib --island <id>`, `economy:sim`, `runner:snapshot`, `test:sandbox`, `art:build -- <asset>`.
+- **Toolchain (M0):** Amazon Corretto 17.0.21.1, user install at `~/Library/Java/JavaVirtualMachines/amazon-corretto-17.jdk`; Vercel CLI 68.6.0; Blender 5.1.2 at `/Applications/Blender.app` with the MCP for Blender add-on (protocol 18).
 
-# Confirm no forbidden features in any sample/solution Strategy (expect no matches)
-grep -nE "ArrayList|HashMap|stream\(|->|::|Collections\.|Arrays\.sort|Arrays\.binarySearch|java\.util\.Random" engine/solutions/*.java
-```
+## Golden rules
 
-Development uses `FARM_BOTS_RUNNER=local` by default so the API can compile/run Java with the
-local JDK. Production should use `FARM_BOTS_RUNNER=sandbox` or the default production selector
-so untrusted player code runs in Vercel Sandbox.
+1. **AGENTS.md is the source of truth.** When the spec changes (curriculum, API, contract, rules), update CLAUDE.md, OUTLINE.md and MEMORY.md in the same change.
+2. **Untrusted code runs only in Vercel Sandbox.** Never execute player code on the Vercel function host. LocalRunner is for development on this machine only.
+3. **No silent fallbacks.** DemoRunner and every silent fallback are removed in M1: runner misconfiguration throws and failures surface as typed statuses. Never add a fallback that hides a failure.
+4. **Objectives must be passable only with the concept.** Rules R1-R5 (AGENTS.md §5.3): the starter fails, ≥ 10 hidden cases decide, and structure facts or operation counts prove the concept. Grade engine-owned state, return values and operation counters; `watch()` is display-only.
+5. **Generated registries, no hand-kept shared lists.** Catalog, registries, codec order and research tree are generated. Island sessions touch only `content/islands/<id>/`, `engine/src/farmbots/islands/<id>/` and `art/islands/<id>/`; shared platform files change only in one serial platform session.
+6. **Content follows [docs/content/STYLE.md](docs/content/STYLE.md):** IB-style Java 17 (no `var`, records, lambdas, streams), features unlocked by concept, drill answer keys from execution, never hand-traced.
+7. **Blender: scripts are the source of truth.** Build headless from `art/blender/`. The MCP bridge is for inspection only (the user starts it); copy any tuning found there back into the scripts. Its generation tools (which can cost credits) are not planned: ask first.
+8. **Forensic bug protocol:** reproduce, failing test, one root cause, minimal fix, re-run plus a regression check.
+9. **Decisions go to the user.** Anything with more than one defensible outcome goes to the user with a recommendation (AskUserQuestion). Agent output never counts as user approval.
+10. **Dependencies:** new dependencies come only from the approved list (AGENTS.md §10), pinned to exact versions; anything else needs the user's approval. Existing v1 dependencies keep their caret ranges until their milestone replaces or pins them. After a change, check the lockfile and re-run lint, typecheck, test and build.
+11. **Secrets:** never commit or print `.env*` (`.env.local` holds a `VERCEL_OIDC_TOKEN`), `.vercel/`, tokens or session files.
 
-## Deploy
+## Branch and deploy
 
-Linked Vercel project is configured in `.vercel/project.json` (gitignored). Deploy via
-the `vercel:deploy` skill or `vercel` CLI. Use Node.js runtime + Fluid Compute for the
-function. Production Sandbox verification may require Vercel credentials and quota.
+- `develop` is the integration branch. Work on a milestone branch (`m1-foundation`, `m2-home-farm`, …) and merge into `develop` one PR at a time (rebase, regenerate, layer-1 suite).
+- **NEVER push `main`.** `main` (235e2e6) is what production serves. The only exception: after the user's explicit production go-ahead, fast-forward `main` to the approved tag. Planned asks: end of M1, end of M2, M9, M16.
+- Tags: `market-mayhem-final` → 8a39775 (old trading game); `phase0-baseline` → 6dc1e65 (pre-overhaul baseline); `mN-done` when an island milestone is approved.
+- Push over HTTPS with the `gh` credential helper (account BosssyPanda). Non-interactive SSH is denied, although a key is registered.
+- Commits: `<type>: <description>`, types `feat`, `fix`, `refactor`, `docs`, `test`, `chore`, `perf`, `ci`. No Co-Authored-By lines.
+- Vercel: project `farm-bots` (`prj_VWWClxuFFxNJYLR9d7ehUnfDyKFZ`), team `dtang1934-9203s-projects` (`team_fhWrbtDRYDfy6ezJHaUPki1f`), Hobby plan, Node 24.x, production branch `main`. This folder is linked (`.vercel/`, gitignored). Config is `vercel.ts` (`framework: "nextjs"`), which replaced `vercel.json`.
+- Every push builds a Vercel preview. Deployment Protection is on (Vercel Authentication, Standard Protection, `all_except_custom_domains`): previews and generated deployment URLs need a Vercel login, so use `vercel curl`. The production domain `marketmayhem-indol.vercel.app` stays public.
+- Never change Deployment Protection, firewall rules, aliases or production settings (including environment variables) without the user's go-ahead. The one pre-approved change is the WAF rate-limit rule, applied via CLI after showing the user the exact rule.
 
-## Definition of done
+## Approvals and tripwires
 
-See AGENTS.md §8. In short: one persistent farm where the player writes Java and watches the
-drone continuously automate it tick-by-tick with a live inspector; all 8 core concepts have
-objectives that genuinely require them (hand-written search + bubble/selection sort within
-budgets); mastery + adaptive recap work; the recursion & puzzles phase unlocks only after the
-8 cores; lessons + hints present; clear compiler/runtime errors; sandbox-isolated execution
-(a `while(true)` ends cleanly at the tick budget); reference solutions pass with no forbidden
-features.
+Full table: AGENTS.md §10. In short:
+- **Hard stop, ask first:** money, paid tiers, new services or accounts; production deploys, alias changes, enabling Sandbox in production; anything destructive (each deletion asked individually); asset downloads (per batch, with filename, source and size); dependencies outside the approved list.
+- **Approved:** GitHub push + private preview per milestone (never `main`); the plan's dependency list; re-encoding the 21 music tracks; the WAF rule, applied via CLI after showing the user the exact rule.
+- **User gates:** every milestone end (preview + proof pack); Bossy V2/V3; island concept renders; balance checkpoints C1-C4.
 
-## Conventions
+## Motion
 
-- TypeScript for all web code; keep components small and the animation pure (render the farm
-  and inspector purely from the `frames[]` stream).
-- Add an objective by adding one entry to `Objectives.java` (world setup + concept tag +
-  lesson + hint ladder + objective checks + starter + unlock) and its UI metadata — nothing
-  else (AGENTS.md §3). Design each objective so the intended concept is the realistic way to
-  pass it.
-- Beginner-readable error messages: translate `javac`/runtime errors and illegal-move /
-  tick-budget endings into plain language in the console.
+- Motion (`motion/react`) for UI animation; shared tokens live in `lib/motion.ts`.
+- GSAP only in `components/cinematics/` (an ESLint rule enforces it from M2; today GSAP is used only in `components/Celebration.tsx`). Never animate the same element or property with both.
+- 3D motion uses frame-rate-independent damping. The RenderGovernor (M2; today's render loop never pauses) runs 60 fps for purposeful motion, 30 when ambient, and 0 when hidden, off-screen, context-lost, or under reduced motion with nothing changing (AGENTS.md §6.3).
+- Every animation has a documented reduced-motion version. `useMotionPolicy()` (M2) combines the OS setting with the in-game override (System / Reduce / Full).
+- Load the motion-design skill (`.claude/skills/motion-design`) before building a major animated feature.
 
-## Motion and Animation Rules
+## Plugin status
 
-This project is motion-heavy. Animation is a core design system.
+### DO NOT USE: Higgsfield skills (pending security review)
 
-Use the motion-design skill before implementing any major animated feature.
-
-Tool routing:
-- Use Motion for React UI animation: hover, tap, layout, cards, panels, menus, progress bars, screen transitions.
-- Use GSAP for choreographed timelines, cinematic sequences, intro/victory/level-complete moments.
-- Use Rive for interactive mascot, character, and state-machine animation.
-- Use LottieFiles MCP for reusable animation assets like XP bursts, badge unlocks, loading animations, icons, and reward effects.
-- Use dotLottieReact to render exported .lottie assets in React.
-
-Rules:
-- Do not animate the same element/property with both Motion and GSAP.
-- Put reusable timing, easing, and spring values in /src/motion.
-- Every major animation must have reduced-motion behavior.
-- Motion should guide attention, reward progress, and clarify game state.
-- Avoid random bouncing, spinning, or excessive motion.
-
-## Plugin Status
-
-### 🚫 DO NOT USE — Higgsfield Skills (pending security review)
-
-The four Higgsfield skills (`higgsfield-generate`, `higgsfield-marketplace-cards`,
-`higgsfield-product-photoshoot`, `higgsfield-soul-id`) were flagged **Critical Risk by Snyk**
-and **High Risk by Gen scanner** during installation. They have been **quarantined** and must
-not be invoked by any agent or workflow until the owner reviews and clears them.
+The four Higgsfield skills (`higgsfield-generate`, `higgsfield-marketplace-cards`, `higgsfield-product-photoshoot`, `higgsfield-soul-id`) were flagged **Critical Risk by Snyk** and **High Risk by Gen scanner** during installation. They are **quarantined** and must not be invoked by any agent or workflow until the owner reviews and clears them.
 
 - Symlinks removed from `.claude/skills/`
 - Source preserved (not deleted) in `.agents/skills-quarantined/`
 - Reinstate only after explicit owner sign-off
 
-### ⚠️ Pending Auth — Tools installed but not yet activated
+The quarantine covers this repo's copies only. On 2026-12-06 a `higgsfield-generate` skill and Higgsfield generation tools (MCP) were still visible at user level in Claude sessions: do not invoke them either. Generation also costs credits (a money tripwire).
 
-These tools are installed but cannot be used until credentials are provided:
+### Pending auth: unusable until credentials exist
+
+Checked 2026-12-06: `FIRECRAWL_API_KEY` and `MORPH_API_KEY` are unset in the shell, no Morph MCP server is configured, and no BuildPartner CLI is installed.
 
 | Tool | What's needed |
-|------|--------------|
+|---|---|
 | Firecrawl | `FIRECRAWL_API_KEY` env var, then `/firecrawl:setup` |
 | Morph MCP | `MORPH_API_KEY` from morph.so, then `claude mcp add filesystem-with-morph` |
 | BuildPartner.ai | Account/token at buildpartner.ai, then re-run install |
 
-# CLAUDE.md
+Getting any of these means a new account or service: ask the user first.
 
-## Project Operating Rules
+## Definition of done (per milestone)
 
-You are Claude Code working inside this project. Your job is to build, improve, review, and verify the project like a serious product engineer and frontend game designer.
-
-This project is a motion-heavy frontend educational game. The final result should feel like a polished game, not a static React demo, generic SaaS dashboard, or school project.
-
-Always prioritize:
-
-1. working code
-2. strong frontend design
-3. meaningful animation and interaction
-4. clear educational value
-5. reliable verification
-6. clean project structure
-7. security-aware implementation
-
-Do not guess. Inspect the codebase first, use available tools intentionally, and verify before calling work complete.
-
----
-
-## Active Claude Code Tool Stack
-
-The following tools are currently verified and available:
-
-| Tool                 | Status                                                       |
-| -------------------- | ------------------------------------------------------------ |
-| Caveman              | enabled; `/caveman` available; hooks wired                   |
-| Exa MCP              | connected; web search available                              |
-| Compound Engineering | enabled                                                      |
-| Skill Creator        | enabled                                                      |
-| Frontend Design      | enabled                                                      |
-| Security Guidance    | enabled                                                      |
-| Legal                | enabled for drafting/workflow support only, not legal advice |
-| Morph Compact        | enabled                                                      |
-| CodeBurn             | enabled; reads local sessions only                           |
-| motion-design skill  | active in `.claude/skills/motion-design`                     |
-
-Use only these verified tools by default.
-
-Do not assume Firecrawl, Codex, BuildPartner, Higgsfield, Morph MCP, or any other unverified plugin is available unless the user confirms a later verified install.
-
----
-
-## Global Behavior Rules
-
-* Do not reinstall tools unless explicitly asked.
-* Do not invent API keys, credentials, plugin IDs, commands, package names, or setup status.
-* Do not expose secrets in logs, commits, screenshots, summaries, or generated files.
-* Do not claim a task is complete unless the code has been built, tested, or otherwise verified.
-* Do not make frontend changes without reviewing the actual UI state when possible.
-* Do not use random one-off animation values when shared motion tokens should exist.
-* Do not use legal plugin output as legal advice.
-* Do not use unverified plugins just because they appeared in an earlier plan.
-
-If a tool requires login, API key, account creation, credits, or external permissions, stop and ask before continuing.
-
----
-
-## Default Workflow for Every Task
-
-Before coding:
-
-1. Read the user request carefully.
-2. Inspect the relevant files.
-3. Check `package.json`, existing scripts, project structure, and current conventions.
-4. Decide which verified tools are relevant.
-5. Briefly state the tool routing if the task is complex.
-
-During implementation:
-
-1. Make the smallest complete set of changes.
-2. Keep code readable and maintainable.
-3. Preserve existing architecture unless there is a clear reason to change it.
-4. Use reusable components, tokens, utilities, and hooks instead of scattered one-off code.
-5. Update tests or add tests when behavior changes.
-6. Keep accessibility and reduced-motion behavior in mind.
-
-Before finishing:
-
-1. Run available verification commands.
-2. Fix errors instead of hiding them.
-3. Summarize what changed.
-4. Summarize how it was verified.
-5. List any remaining blockers honestly.
-
----
-
-## Tool Routing
-
-### Caveman
-
-Use Caveman when:
-
-* the session is becoming too verbose
-* context needs compression
-* a short implementation loop is better than a long discussion
-* the task needs token discipline
-
-Do not use Caveman to skip verification or hide uncertainty.
-
----
-
-### Exa MCP
-
-Use Exa MCP when:
-
-* library or framework behavior may have changed
-* current documentation is needed
-* working with unfamiliar APIs, SDKs, packages, or CLI tools
-* debugging an issue that may involve current dependency behavior
-* checking best practices for frontend, animation, testing, or deployment
-
-Rules:
-
-* Prefer official documentation.
-* Do not rely on stale memory for package APIs.
-* Record important source URLs in the final summary when research affected implementation.
-* Use Exa before adding unfamiliar packages.
-
----
-
-### Compound Engineering
-
-Use Compound Engineering for significant engineering tasks, including:
-
-* multi-file features
-* architecture changes
-* refactors
-* bug hunts
-* repeated failures
-* test/review/autofix loops
-* production-readiness work
-
-Default Compound Engineering loop:
-
-1. understand objective
-2. inspect current implementation
-3. identify constraints
-4. plan the work
-5. implement in small steps
-6. verify with available commands
-7. review the result
-8. capture durable lessons if needed
-
----
-
-### Skill Creator
-
-Use Skill Creator when a repeated workflow should become reusable.
-
-Create or update skills for:
-
-* frontend game screen design
-* motion review
-* Java-learning pedagogy
-* UI polish audits
-* review/autofix loops
-* accessibility checks
-* animation-system checks
-
-Do not create a skill for one-off tasks.
-
----
-
-### Frontend Design
-
-Use Frontend Design before major UI work.
-
-Use it for:
-
-* visual direction
-* layout hierarchy
-* typography
-* spacing
-* color systems
-* component hierarchy
-* screen composition
-* game UI polish
-* interaction states
-* responsive behavior
-
-Frontend design standard:
-
-* The UI must feel like a polished educational game.
-* Avoid generic cards, default dashboards, basic forms, and template-looking layouts.
-* Every screen needs a clear visual hierarchy.
-* Important actions should feel interactive and rewarding.
-* Game state should be visually obvious.
-* Success, failure, progress, unlocks, and rewards should have distinct visual treatment.
-* Use design tokens rather than scattered styling.
-
-Core screens to treat as game screens:
-
-1. title screen
-2. main menu
-3. mission or level select
-4. gameplay HUD
-5. lesson panel
-6. quiz or challenge panel
-7. reward screen
-8. progress screen
-9. settings screen
-10. victory state
-11. failure state
-12. loading or transition state
-
----
-
-### motion-design Skill
-
-Use the motion-design skill before implementing any meaningful animation.
-
-Animation is a core system in this project, not decoration.
-
-Use animation to:
-
-* guide attention
-* explain state changes
-* reward progress
-* make interactions feel responsive
-* clarify success and failure
-* make learning feel game-like
-* reduce confusion during transitions
-
-Do not add random bouncing, spinning, shaking, or excessive motion.
-
----
-
-## Motion and Animation System
-
-For animation-heavy work, create or maintain a shared motion system.
-
-Expected structure when appropriate:
-
-```text
-src/motion/
-  animationTokens.ts
-  durations.ts
-  easings.ts
-  springs.ts
-  variants.ts
-  transitions.ts
-  reducedMotion.ts
-  MotionProvider.tsx
-```
-
-Use shared tokens for:
-
-* duration
-* easing
-* spring settings
-* stagger timing
-* hover behavior
-* tap behavior
-* entrance transitions
-* exit transitions
-* screen transitions
-* reward animations
-* reduced-motion fallbacks
-
-Animation rules:
-
-* Every major animation must have reduced-motion behavior.
-* Do not animate the same element/property with both Motion and GSAP.
-* Use Motion for normal React UI animation.
-* Use GSAP only for choreographed timeline sequences.
-* Use Rive only for interactive mascot or state-machine animation if the project has Rive assets.
-* Use Lottie/dotLottie only for reusable animation assets if the project has Lottie assets.
-* Do not add a new animation library without checking existing dependencies first.
-* Do not hardcode random durations and easings across files.
-* Prefer subtle but meaningful motion over chaotic movement.
-
-Use Motion for:
-
-* buttons
-* hover/tap feedback
-* cards
-* menus
-* panels
-* layout transitions
-* progress bars
-* screen transitions
-* draggable UI
-
-Use GSAP for:
-
-* title intro
-* level-complete sequence
-* victory sequence
-* reward reveal
-* XP bar cinematic fill
-* chained timeline animations
-* staged scene transitions
-
-Use Rive for:
-
-* mascot reactions
-* character states
-* idle/thinking/correct/wrong/level-up animation
-* state-machine-controlled game feedback
-
-Use Lottie/dotLottie for:
-
-* XP burst
-* badge unlock
-* loading animation
-* reward particles
-* animated icons
-* reusable celebration effects
-
-Use Higgsfield for:
-
-* Generating videos
-* Generating audio
-* generating images
-* Generating 3D 
-
----
-
-## Educational Game Rules
-
-This project should teach through gameplay, not just contain a quiz.
-
-For every learning feature:
-
-* connect the game mechanic to the Java concept
-* show the player why an answer is right or wrong
-* give immediate feedback
-* use visual examples where possible
-* keep explanations short during gameplay
-* allow deeper explanation after the attempt
-* reward mastery, not just clicking through
-* make failure useful and recoverable
-
-For Java-learning content, prioritize:
-
-* loops
-* arrays
-* methods
-* conditionals
-* sequential search
-* binary search
-* debugging logic
-* code tracing
-* variable state changes
-* input/output reasoning
-
-When building a teaching mechanic, include:
-
-1. concept being taught
-2. game action mapped to concept
-3. player goal
-4. feedback loop
-5. success condition
-6. failure condition
-7. explanation after attempt
-8. replay or retry path
-
----
-
-## Security Guidance
-
-Use Security Guidance after or during changes involving:
-
-* authentication
-* authorization
-* user data
-* APIs
-* server actions
-* file uploads
-* environment variables
-* external packages
-* payment/subscription code
-* database writes
-* deployment configuration
-* secrets
-* browser storage
-* third-party scripts
-
-Security checks must include:
-
-* exposed secrets
-* unsafe environment variable usage
-* client/server data leakage
-* unsafe eval or dynamic script execution
-* XSS risks
-* command injection risks
-* unsafe file access
-* dependency risk
-* excessive permissions
-* insecure logging
-
-Never commit `.env` files, tokens, local auth files, session files, or generated secrets.
-
----
-
-## Legal Plugin
-
-The Legal plugin is enabled only for drafting and workflow support.
-
-Use it for:
-
-* contract structure
-* issue spotting
-* plain-language summaries
-* legal-adjacent drafting support
-* compliance-style checklists
-* reviewing wording for clarity
-
-Do not:
-
-* present legal conclusions as final
-* claim to be a lawyer
-* give jurisdiction-specific legal advice without research
-* treat plugin output as professional legal advice
-
-For actual legal decisions, tell the user to confirm with qualified counsel.
-
----
-
-## Morph Compact
-
-Use Morph Compact when:
-
-* context is getting large
-* the session has many files/results
-* the task spans many components
-* prior decisions need to be preserved concisely
-* the conversation needs compaction before continuing
-
-Before compacting:
-
-* preserve current goal
-* preserve files changed
-* preserve commands run
-* preserve errors
-* preserve unresolved blockers
-* preserve decisions the user made
-
-Do not compact away test failures, warnings, or uncertainty.
-
----
-
-## CodeBurn
-
-Use CodeBurn after:
-
-* long sessions
-* repeated loops
-* major refactors
-* expensive debugging attempts
-* major milestones
-* many failed prompts
-* high-token workflows
-
-Use it to identify:
-
-* wasted context
-* repeated mistakes
-* inefficient prompting
-* files causing excessive context load
-* workflow improvements
-* CLAUDE.md updates that would prevent repeated problems
-
-CodeBurn reads local sessions only. Do not upload session data or share logs externally without user approval.
-
----
-
-## Package and Dependency Rules
-
-Before installing any package:
-
-1. inspect `package.json`
-2. check existing dependencies
-3. use Exa MCP if package syntax or best practice may be current-version dependent
-4. explain why the dependency is needed
-5. prefer existing libraries when they already solve the problem
-6. avoid adding overlapping animation libraries without clear separation of responsibility
-
-After installing or changing dependencies:
-
-1. run install command
-2. check lockfile changes
-3. run typecheck/build/test where available
-4. fix any errors caused by the dependency change
-
----
-
-## Verification Commands
-
-Do not assume command names. Inspect `package.json` first.
-
-Common commands to try only if available:
-
-```bash
-npm run lint
-npm run typecheck
-npm run test
-npm run build
-npm run dev
-```
-
-If the project uses pnpm, yarn, bun, or another package manager, follow the existing lockfile and scripts.
-
-A task is not complete until the relevant verification has passed or the remaining blocker is clearly documented.
-
----
-
-## UI Review Checklist
-
-For frontend work, review:
-
-* does the screen look polished?
-* does it look like a game, not a dashboard?
-* is the hierarchy obvious?
-* are primary actions clear?
-* are hover/tap/focus states present?
-* are loading/empty/error states handled?
-* are success/failure states visually distinct?
-* is the layout responsive?
-* does animation support the user goal?
-* is reduced motion respected?
-* does the feature teach or reinforce the learning objective?
-
----
-
-## Final Response Format
-
-At the end of a coding task, respond with:
-
-1. what changed
-2. files changed
-3. verification run
-4. result of verification
-5. remaining blockers, if any
-6. suggested next step only if it is directly useful
-
-Do not say “done” unless the implementation is actually working and verified.
-
----
-
-## Current Tool Policy Summary
-
-Ready and usable:
-
-* Caveman
-* Exa MCP
-* Compound Engineering
-* Skill Creator
-* Frontend Design
-* Security Guidance
-* Legal
-* Morph Compact
-* CodeBurn
-* motion-design skill
-
-Not assumed usable unless later verified:
-
-* Firecrawl
-* OpenAI Codex
-* BuildPartner.ai
-* Higgsfield
-* Morph MCP
-* any unlisted third-party plugin
-
-Primary workflow for this project:
-
-1. Frontend Design for UI direction.
-2. motion-design skill for animation design.
-3. Compound Engineering for serious implementation.
-4. Exa MCP for current docs.
-5. Morph Compact for large context.
-6. Security Guidance for risky changes.
-7. CodeBurn after long sessions.
-8. Skill Creator when a repeated workflow becomes reusable.
-9. Caveman when context or verbosity needs compression.
-
-Build the full solution, verify it, and leave no avoidable dangling thread.
-
+A milestone is done when its "done when" criteria in AGENTS.md §8 pass and its proof pack exists: `proof/<M>/<date>-<sha>/README.md`, a table of layer / command / result / evidence (screenshots at key states, real test output, live URL plus step walkthrough, metrics). Heavy artefacts are zipped onto that milestone's GitHub Release. Every milestone runs check layers 1-2; M9 and M16 run all four (AGENTS.md §9). No "works" claim without the proof pack.

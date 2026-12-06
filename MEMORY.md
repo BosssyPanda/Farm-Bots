@@ -1,61 +1,69 @@
-# MEMORY.md — project history & roadmap for agents
+# MEMORY.md: current state
 
-**Purpose:** a running record of what happened, why, and what to do next, so any future
-agent can pick up cold. Append to the changelog at the bottom as work lands.
-**Canonical spec is [AGENTS.md](AGENTS.md)**; [CLAUDE.md](CLAUDE.md) is the working guide;
-[OUTLINE.md](OUTLINE.md) is the skimmable overview.
+Short and current. Spec: [AGENTS.md](AGENTS.md). How to work: [CLAUDE.md](CLAUDE.md). Update this file whenever a milestone step lands.
 
----
+## Now (2026-12-06)
 
-## TL;DR — current state (2026-06-16)
+- The overhaul plan was approved on 2026-12-06; the user's rulings are AGENTS.md §2. Plan file (outside the repo): `~/.claude/plans/as-you-may-know-eager-sunset-of-e7fe6818-1289-4005-a3e1-5796e392569c.md`.
+- Milestone: **M0 (relocate and baseline), closing**, on branch `develop` in `~/Developer/farm-bots`. Open: the user starts the Blender MCP server. **M1 step 0 has started**: spikes S1 and S2 are measured ([docs/spikes.md](docs/spikes.md)); spike code and that record go on branch `m1-foundation`. The golden-snapshot choice from S1 waits on the user.
+- The code is still v1. Production is a Vercel CLI deploy of 2026-06-22 built from `main`'s commit 235e2e6 (2026-06-21) plus uncommitted changes; its runner, `/api/run` and drills files match 235e2e6 byte for byte. No environment variables are set, so its runner defaults to `SandboxRunner` (`DemoRunner` first appears in 6dc1e65). That runner creates every sandbox with SDK defaults (persistent, so each stop saves a 0.64 GB snapshot kept 30 days; open network; 2 vCPUs) and installs a JDK on every call, and `/api/objectives` does this on every page load. Six such sandboxes exist (4 on 2026-11-03, 2 on 2026-12-06), 20-37 CPU-s each; whether their Java runs succeeded is unverified. M1 steps 7 and 10 fix all of it; production changes only at the M1 step 12 go-ahead. Production predates the 33-objective curriculum commit (40c5908, 2026-06-23).
 
-- We are building **Farm Bots**: a browser game that teaches **Java** by having the player
-  write real Java to automate a farming drone, inspired by the compact coding-game cockpit
-  feel of *The Farmer Was Replaced* without copying its assets or branding.
-- The repo contains a working Next.js App Router cockpit, Monaco-based Strategy editor,
-  procedural farm playback, live inspector, lesson/hint panels, `/api/run`,
-  `/api/objectives`, Java engine/objective registry, local runner, Vercel Sandbox runner
-  seam, persistent state codec, reference solutions, and Vitest coverage.
-- Frontend behavior replays frames from the submitted pre-run farm state, ties checks to
-  the objective that produced them, preserves progress on compiled runner failures with a
-  valid returned state, keeps the `Strategy` wrapper locked around an editable class body,
-  and keeps the farm as the mobile visual anchor.
-- Current validation has passed `npm run engine:verify`, `npm run test`, `npm run lint`,
-  `npm run typecheck`, `npm run build`, and local browser smoke checks.
+## M0 status
 
----
+| Step | Status | Evidence |
+|---|---|---|
+| 1-3 Commit staged work, clone out of iCloud, tags + `develop`, new session | Done | Baseline commit 6dc1e65 (`chore:` type, not the plan's `wip:`); tags `market-mayhem-final` and `phase0-baseline` on origin |
+| 4 Java 17 | Done | Corretto 17.0.21.1 at `~/Library/Java/JavaVirtualMachines/amazon-corretto-17.jdk`; `scripts/java-env.mjs` + `tests/java-env.test.mjs` |
+| 5 Disk scan, per-item deletions | Done | [Proof README](proof/M0/2026-12-06-6dc1e65/README.md), Approvals + Disk. Deleted with per-item approval: the backup's `node_modules` (643 MB) and `.next` (268 MB), `~/.npm/_cacache` (1.1 GB), the backup `.git`'s " 2" duplicates. Chrome cache kept. 42.7 GB free; floor 40-50 GB |
+| 6 Baseline | Done | [proof/M0/2026-12-06-6dc1e65/](proof/M0/2026-12-06-6dc1e65/): `npm ci`, lint, typecheck, 64/64 tests, `engine:build` green. `engine:verify` failed on JDK 17 because a reference solution called a helper named `yield` (a restricted identifier since Java 14); after renaming it `cropYield`, 46/46 checks pass |
+| 7 Blender | Add-on updated (protocol 18) | Blender 5.1.2. The live bridge runs only after the user clicks "Start MCP Server"; a live connection is not recorded here |
+| 8 Hygiene | Done | `.gitignore` covers `.serena/` and `.env*`. Removed: `public/island*.html`, the 2D animation handoff folder + zip, `components/PixelFarm.tsx`, two reference MP4s, `@rive-app/react-canvas`. Lint, typecheck, 64/64 tests and `next build` green afterwards (proof logs 10-13) |
+| 9 Vercel | Done | CLI 68.6.0; folder linked; Deployment Protection was off and was turned on with the user's approval (Vercel Authentication, Standard Protection); `vercel.ts` replaced `vercel.json` |
+| 10 Docs | Done | AGENTS.md, CLAUDE.md, OUTLINE.md, MEMORY.md rewritten; `docs/agents/`, `docs/content/STYLE.md`, `content/ib/SOURCES.md` added; reviewed against the plan before commit |
+| 11 Project memories | Done | 3 Claude memories (outside the repo): repo location, branch model, plan pointer |
 
-## Product Direction
+## M0 facts that supersede the plan
 
-Farm Bots is a single-user browser game for learning beginner Java through real code:
+- `main` = 235e2e6 is the Farm Bots app production serves. The plan's "`main` = old trading game" was true only for a stale local `main`. **Never push `main`** except to fast-forward it to an approved tag on the user's production go-ahead.
+- GitHub origin `https://github.com/BosssyPanda/Farm-Bots` (public); push over HTTPS via the `gh` credential helper (account BosssyPanda). An SSH key is registered (`~/.ssh/id_ed25519`, "Plutus"), but non-interactive SSH is denied (`ssh -o BatchMode=yes -T git@github.com`: permission denied).
+- Vercel `farm-bots`: Hobby, Node 24.x, production branch `main`, domain `marketmayhem-indol.vercel.app` (public). Deployment Protection on: Vercel Authentication, Standard Protection; previews need a Vercel login (`vercel curl <path> --deployment <url>`). `.env.local` holds a `VERCEL_OIDC_TOKEN` (gitignored).
+- The old iCloud checkout is a frozen backup: never develop there.
+- Higgsfield skills stay quarantined (CLAUDE.md).
 
-- The player writes only the body of `Strategy`.
-- The server compiles and runs that Java in a bounded runner.
-- The farm is persistent, tick-based, and animated from returned frame data.
-- Objectives teach and verify 8 core concepts: methods, `for` loops, arrays, `while` loops,
-  sequential search, binary search, bubble sort, and selection sort.
-- Mastery requires consistent correct reuse over time; repeated failures trigger recaps.
-- The open-ended recursion and logic-puzzle phase unlocks only after all 8 cores are
-  mastered.
+## Still v1 in the code
 
-See [AGENTS.md](AGENTS.md) for the canonical product and security spec.
+- On `develop`, `DemoRunner` is the Vercel default (bug F1: no player code runs) until M1 deletes it; live production still runs the older 235e2e6 runner.
+- Every v1 objective is passable without its concept (checks read `watch()`; engine mutators are public); fixed in M1.
+- `public/models/`: `wheat.glb` is used by `components/IslandFarm.tsx`; `tree`, `carrot`, `pumpkin` and `drone` GLBs are unused and are removed in M2.
+- `engine/solutions/` holds 33 reference solutions; `engine:verify` checks them plus engine behaviour (46 checks).
 
----
+## Open questions (plan gaps)
 
-## Changelog
+Each goes to the user with its recommendation before the step it blocks. Content-rule questions live in [STYLE.md](docs/content/STYLE.md) §11.
 
-- **2026-06-16 (rename cleanup)** — Removed old product naming from docs, package metadata,
-  and the browser title. The project identity is now **Farm Bots**.
-- **2026-06-16 (full implementation)** — Expanded the scaffold toward the full Farm Bots
-  spec. Added the 8-objective Java registry plus Mastery Garden, richer persistent
-  `farmState`/`stateCodec`, concept streak/fail/mastery data, reference solutions in
-  `engine/solutions/`, `scripts/engine-verify.mjs`, static forbidden-code precheck,
-  Vitest tests, local JVM runner, Vercel Sandbox runner seam, `/api/objectives`, Monaco
-  editor integration, procedural farm rendering, and browser-verified run flow.
-- **2026-06-16 (skeleton built)** — Scaffolded the app shell, Java engine seam, API route,
-  and frame-driven UI. The initial focus was getting a real compile/run loop and cockpit
-  layout in place before deeper curriculum and safety work.
-- **2026-06-16 (direction locked)** — Finalized the browser game direction: continuous
-  tick-based automation on one persistent farm; objectives unlock abilities; lessons and
-  hints; 8 core Java concepts; mastery and adaptive recaps; live variable inspector; clean
-  procedural animation; no story; single learner.
+| # | Question | Blocks | Recommendation |
+|---|---|---|---|
+| 1 | Golden snapshot: the plan's dnf-installed JDK misses S1's CPU budget (mean 3.01 CPU-s per run); switch to a jlink + CDS runtime built from the same Corretto 17? | M1 step 7 | Switch ([docs/spikes.md](docs/spikes.md)) |
+| 2 | Live production runs `main`'s `SandboxRunner` with SDK defaults (open network, persistent, JDK install per call, a sandbox per page load). Leave it until the M1 step 12 go-ahead, or hotfix `main` now? | Now | Leave it: 6 such sandboxes since 2026-06-22 |
+| 3 | Bug IDs C1-C14 and S2-S9 are cited by M1 steps 3 and 6-10 but not defined in the plan | M1 step 3 | Asked the session that wrote the plan |
+| 4 | `RunRequest.files[≤12, ≤40 KB]`: 40 KB per file or in total? | M1 step 6 | In total: 12 × 40 KB would exceed the 256 KB body cap |
+| 5 | Mastery needs 3 credits across ≥ 2 objectives, but codes with one objective (all 13 Observatory codes: 13 objectives) can never reach it | M1 step 9 (save rules) | For a code with one objective, count passes on fresh variants as separate credits |
+| 6 | The save holds `failStreak` and `recapDue`, but the plan never says when a recap fires | M1 step 9 | Set `recapDue` after 3 failed runs in a row on a concept; offer that concept's lesson as a skippable recap |
+| 7 | R4 says the reference passes 50 seeds; M1 step 5 accepts 20 | M1 step 5 | Run 50: it satisfies both |
+
+## Where things live
+
+| What | Where |
+|---|---|
+| Spec / how-to / overview | [AGENTS.md](AGENTS.md) / [CLAUDE.md](CLAUDE.md) / [OUTLINE.md](OUTLINE.md) |
+| Content style, agent roles, syllabus sources | [docs/content/STYLE.md](docs/content/STYLE.md), [docs/agents/](docs/agents/), [content/ib/SOURCES.md](content/ib/SOURCES.md) |
+| Proof packs | `proof/<M>/<date>-<sha>/` |
+| JDK pin | `scripts/java-env.mjs` |
+| Vercel config / link | `vercel.ts` / `.vercel/` (gitignored) |
+| Quarantined skills | `.agents/skills-quarantined/` |
+
+## History
+
+- **2026-06-15:** Market Mayhem (Java terminal trading game) final commit; tag `market-mayhem-final` (8a39775).
+- **2026-06-16 to 2026-06-23:** v1 Farm Bots: Next.js cockpit, flat Java engine, local/Sandbox runner seam (deployed to production by CLI on 2026-06-22, before the curriculum commit), 33 objectives, 113 drills, 21-track soundtrack.
+- **2026-12-06:** overhaul plan approved. M0: repo moved to `~/Developer/farm-bots`, JDK 17 pinned, baseline recorded, `yield` helper fixed, superseded files removed, Vercel linked with protection on, docs rewritten for "Farm Bots: Archipelago".

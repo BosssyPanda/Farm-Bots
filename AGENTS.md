@@ -1,380 +1,780 @@
-# AGENTS.md — Farm Bots
+# AGENTS.md: Farm Bots: Archipelago (locked spec)
 
-**This file is the canonical spec — the exact thing we are building.** Any coding agent
-(Claude, Codex, etc.) should be able to implement the project from this document alone. If
-something here conflicts with another doc, this file wins. Operational/working notes live in
-[CLAUDE.md](CLAUDE.md); a skimmable overview lives in [OUTLINE.md](OUTLINE.md); project
-history + roadmap live in [MEMORY.md](MEMORY.md).
+What we are building. Locked on 2026-12-06, when the user approved the overhaul plan. Every row of §2 is a final user ruling: change one only with the user's explicit approval, and update [CLAUDE.md](CLAUDE.md), [OUTLINE.md](OUTLINE.md) and [MEMORY.md](MEMORY.md) in the same change. When docs disagree, this file wins.
 
----
+| File | Holds |
+|---|---|
+| AGENTS.md | The spec (this file). Mostly target state; what exists today is in MEMORY.md |
+| [CLAUDE.md](CLAUDE.md) | How to work here: commands, golden rules, branch and deploy rules |
+| [OUTLINE.md](OUTLINE.md) | One-page overview |
+| [MEMORY.md](MEMORY.md) | Current state, M0 status, history |
+| [docs/content/STYLE.md](docs/content/STYLE.md) | Content style guide |
+| [docs/agents/](docs/agents/) | Role prompts for the content pipeline |
+| [content/ib/SOURCES.md](content/ib/SOURCES.md) | Syllabus provenance |
 
-## 1. What we are building
+Built from the approved plan, a local file outside the repo: `~/.claude/plans/as-you-may-know-eager-sunset-of-e7fe6818-1289-4005-a3e1-5796e392569c.md`. Facts established in M0 (2026-12-06) supersede the plan where they differ and are marked "M0 fact".
 
-A **browser** game in the spirit of *The Farmer Was Replaced*, but for learning **Java**.
-The player **writes real Java code** that automates a farming **drone** on **one persistent,
-continuously-running farm**. The player's code is compiled and executed **server-side inside
-Vercel Sandbox**, which returns a **frame stream** (the drone's tick-by-tick actions and
-state); the browser **animates** the farm and drives a **live variable inspector** from it.
-
-Locked design (decided with the user, 2026-06-16):
-
-| Dimension | Decision |
-|-----------|----------|
-| Learning mechanic | **Write & run real Java** — the player edits only `Strategy.java` |
-| Execution model | **Continuous automation**, **tick-based** — the program runs continuously; actions cost ticks; crops grow over ticks; resources accumulate |
-| World structure | **One persistent farm** — a single ever-running farm; objectives unlock abilities/areas/crops; concepts are introduced as the next objective requires them |
-| Progression | **Objectives unlock abilities** — no currency/economy; beating an objective permanently unlocks a new ability, area, crop, or speed |
-| Teaching support | **Concept lessons** (short lesson + worked example before a concept's first use) **+ progressive hints** when stuck. **No** AI tutor |
-| Curriculum | **from-zero, school-order concept ladder** (below) — each concept mastered through play; then an **open-ended phase** focused on **recursion & puzzles** that keeps growing |
-| Mastery | **Consistent correct use over time** (a streak), with **adaptive recaps** if an already-taught core keeps failing |
-| Debugging UX | **Live variable inspector** (drone state + player-watched variables + resources, updating as the program runs) |
-| Aesthetic | **Clean, programmatically-rendered animated grid** (Canvas/SVG + CSS tweens; no PNG sprite assets) |
-| Narrative | **None** — cozy automation sandbox |
-| Audience | **Just the user** — single learner; no multiplayer / stranger-onboarding |
-
-**Hard rule:** the player **only ever writes the body of `Strategy`** (one `run` method,
-plus their own helper methods). The player never edits the engine, the world, the objectives,
-or any infrastructure.
-
-### The concept ladder (must each be mastered)
-
-A **from-zero, school-order** ladder of **14 core concepts** (expanded 2026-06 from the
-original 8 so a total beginner can start at the very beginning and prep for IBDP):
-
-1. **methods (calling)** 2. **variables & types** 3. **`%` and `/`** 4. **comparisons &
-booleans** 5. **`if`/`else`** 6. `for` loops 7. **nested loops** 8. `while` loops
-9. arrays (1D) 10. **static methods (writing your own)** 11. **sequential search**
-12. **binary search** 13. **bubble sort** (lighter core) 14. **selection sort** (lighter core)
-
-Woven in as side-topics: `String` methods and 2D arrays.
-**After all core concepts are mastered**, the **open-ended phase** unlocks, focused on
-**recursion & logic puzzles**, and may keep expanding over time.
+Sections: 1 Product · 2 Decisions · 3 IB coverage map · 4 Play loop · 5 Architecture · 6 Visual and UI · 7 Branch and deploy · 8 Milestones · 9 Quadruple check · 10 Tripwires and approvals · 11 Risks
 
 ---
 
-## 2. The player-facing Java API
+## 1. Product
 
-The player writes:
+**Farm Bots: Archipelago** is a browser game in which a solo learner writes real Java 17 to automate **Bossy**, a confident-foreman panda whose drone-pack the player's `drone.*` calls control. The world is a 3D archipelago: the Home Farm hub plus 8 themed islands, loaded on demand. Together they cover the 77 in-scope understandings of the IB Diploma Programme Computer Science guide (first taught August 2025, first examined May 2027) at SL and HL: every programming-related one plus the Theme A extras (§3).
 
-```java
-public class Strategy {
-    public void run(Drone drone, Farm farm) {
-        // Player code. Typically a continuous loop, e.g.:
-        // while (true) { ... drive, plant, harvest ... }
-        // Each drone action below advances the simulation by its tick cost.
-        // The session ends when this method returns OR the tick budget runs out.
-    }
-}
+- Player code compiles and runs server-side in Vercel Sandbox on the free Hobby tier. The browser replays the returned frame stream in a Golden Hour Diorama scene, with a live inspector and a step debugger.
+- Java objectives pass or fail only on hidden randomized tests, javac-AST structure checks and operation counting, so hard-coding cannot pass. SQL and logic-gate tasks are checked in the browser against reference result sets on seeded variants and full truth tables (§5.7).
+- Mechanics are adapted from the Steam game *The Farmer Was Replaced* (TFWR): research tree, puzzle crops, step debugger, seeded benchmarks with personal bests. Mechanics only: never its name, art, levels or look.
+- No accounts. Progress lives in the browser, plus an export/import save file. Hosting and execution cost $0 by construction.
+
+### Invariants
+
+1. **Java features unlock by concept** (research-tree style). Example: `java.arraylist` unlocks at Market Town. Using a locked feature is a Gate error that says "unlocks at <island>" and names the unlocking objective. The v1 beginner allow/forbid lists no longer apply.
+2. **Player-facing Java follows [docs/content/STYLE.md](docs/content/STYLE.md):** IB-style Java 17 with no `var`, records, lambdas or streams.
+3. **The player edits only player files:** the method body on beginner islands (`wrapper: "strategy-body"`), one tab per file on OOP islands (at most 12 files). Never the engine, checks, objectives or infrastructure.
+4. **Untrusted code never runs on the Vercel function host.** Production runs player code only in Vercel Sandbox. `LocalRunner` exists for development on the developer's machine; `local` and `mock` throw on Vercel.
+5. **Every objective is passable only with its concept** (rules R1-R5, §5.3). Grading never reads `watch()`.
+6. **Zero API renames:** `drone.*` and `farm.*` keep their names; Bossy wears the drone-pack that `drone.*` controls.
+7. **Generated, not hand-kept:** registries, catalog, codec order and research tree are generated, so island sessions can work in parallel without editing a shared file.
+8. **No silent fallbacks:** runner misconfiguration throws, and every failure surfaces as a typed status (§5.2). `DemoRunner` is deleted in M1.
+
+### What changed from v1
+
+v1 is the 2026-06 game, preserved at tag `phase0-baseline` (6dc1e65).
+
+| Area | v1 | Now |
+|---|---|---|
+| Curriculum | 14-concept beginner ladder: 33 objectives, 113 drills, 17 concept tags | 77 IB understandings: 111 objectives, 459 drills, 77 lessons (planned) |
+| Java allowed | Fixed beginner allow/forbid lists | Unlock by concept; STYLE.md dialect |
+| Checking | Checks read player `watch()` values; engine mutators were public | Hidden randomized tests, structure facts, operation counts, sealed module |
+| Mastery | Streak of 3 correct uses | 3 credits across ≥ 2 objectives (unassisted, new `codeHash`) |
+| Runner on Vercel | `develop` code (since 6dc1e65): `DemoRunner` default, runs no player code. Live production (2026-06-22 CLI deploy of 235e2e6): `SandboxRunner` default; live runs unverified | Vercel Sandbox only; misconfiguration throws |
+| World | 2D grid plus a primitive 3D island (every crop rendered as wheat) | Script-built Blender 3D archipelago driven by real farm state |
+| Economy | None: objectives unlocked abilities | Resources plus research tree |
+| Story | None | One-line island goals in Bossy's voice |
+
+---
+
+## 2. Decisions (user rulings, 2026-12-06; all final)
+
+| Area | Ruling |
+|---|---|
+| Audience | Solo learner on a public link. No accounts. Progress in the browser **plus export/import save file** |
+| Language / level | **Java (Corretto 17)**, **SL + HL**, every programming-related understanding |
+| Theme A extras | Binary/hex + logic gates (A1.2), SQL (A3.1-A3.3), ML algorithms HL (A4.2-A4.3), systems algorithms (A1.1.8, A1.3.3, A1.3.6-7, A2.4.2-4). Pure theory (hardware, networks, ethics) is out |
+| Depth | **Mastery depth.** Every in-scope understanding gets ≥1 objective with hidden tests, ≥5 drills (predict / trace-table / find-the-bug / write-the-code / flowchart) and a lesson with a worked example. About 110 objectives and 450 drills (estimate) |
+| Checking | **Hidden randomized tests + javac-AST structure checks + operation counting.** Hard-coding cannot pass |
+| Help | 3 hints, then a line-by-line worked solution after 5 failed runs. Using it marks the objective "assisted", with no mastery credit until a fresh randomized variant is solved |
+| Java features | **Unlock by concept** (research-tree style). Using a locked feature shows "unlocks at <island>" |
+| Progression | **Persistent farm + resource economy + research tree** (Java features, drone-pack upgrades, field size, island bridges, cosmetics). Fun and balance numbers are the user's call at playtests |
+| Mechanics adapted | Research tree, puzzle crops (size-graded melons = sorting, merging gourds = flood fill, petal flowers = max, companion planting = hash maps), step debugger with breakpoints + trace tables, seeded benchmarks + local personal bests |
+| World | **Archipelago**: Home Farm hub plus themed islands loaded on demand. Island order: **SL first, then HL wings** (§3) |
+| Story | Light: one-line island goals |
+| Mascot | **"Bossy"**, a confident-foreman panda (from the GitHub handle BosssyPanda). **Wears a drone-pack that `drone.*` controls**, so there are zero API renames |
+| Art | **Golden Hour Diorama** (stylized realism). Refs: Tiny Glade, Townscaper, Islanders, Dorfromantik. Palette: sky `#8FB8DE`→`#F4D9B0`, sun `#FFD27A`, wheat `#D8A84E`, soil `#5A3B28`, grass `#6E9F45`, water `#3E8FB0`, rock `#8A7F73`, accent `#E0653C`, ok `#6CC56A`, err `#E5484D`. Fonts: Fraunces 600 / Instrument Sans 400-600 / JetBrains Mono |
+| Panda build | **Blender by script** (headless `blender -b -P`, reproducible). The user approves turntable renders before Bossy ships |
+| Cursor | Tile hover + click-inspect (`[x][y]`, crop, growth %, moisture; pin with `farm.tileAt(x, y)`). Bossy looks at the cursor and reacts to pets. Living world (sway, birds, ripples). Orbit/zoom/pan + click-to-focus + keyboard. **No click-to-plant** |
+| UI | **Docked cockpit + focus mode**. New screens: Title, World Map, Results/unlock reveal, Research tree, Settings, Java codex. **Tailwind v4** (replaces 1,835 lines of plain CSS) |
+| Devices | Desktop-first, phone-lite. Full quality at ≥ 1024 px; lighter scene + full-screen editor toggle at 320-1023 px; every feature works at 320 px |
+| Code execution | **Vercel Sandbox, free Hobby tier.** Snapshot image, bot protection, rate limits. $0 by construction |
+| Local dev | **Amazon Corretto 17** (matches the sandbox) |
+| Blender control | Scripts plus the live MCP bridge. Update the add-on with `uvx mcp-for-blender install-addon`; the user clicks "Start MCP Server" when live inspection is needed |
+| Repo home | Commit the staged work, clone to **`~/Developer/farm-bots`** (out of iCloud) and continue there. The iCloud copy stays untouched as a backup |
+| Disk | Scan first; **each deletion approved individually** |
+| Shipping | At each milestone: GitHub push + private Vercel preview. **Production only on explicit go-ahead** |
+| Order | **M1 foundation → M2 playable Home Farm slice → one milestone per island** (parallel sessions allowed after M2). No hard deadline |
+| Syllabus source | Cross-checked transcriptions (official PDF unavailable) |
+| Title / URL | **"Farm Bots: Archipelago"**. Add a free `farm-bots-*.vercel.app` alias at the production ship; the old `marketmayhem-indol` link keeps working |
+| Bossy voice | **Synthesized gibberish blips** (Web Audio, no files). Pitch rises on success, grumbles on error. Mutable |
+| Time of day | **Fixed golden hour by default**. An optional slow day/night cycle (lanterns, fireflies at night) can be switched on in Settings |
+| Editor | **Autocomplete for `drone.*`, `farm.*`, island APIs and unlocked Java**, with hover docs linking to the codex. Locked features stay hidden |
+| Onboarding | **About 3 min Bossy-guided first run**: panel tour, first line of Java, first plant, first unlock. Skippable and replayable |
+| Repo visibility | **Stays public** (accepted: reference solutions and hidden tests are readable on GitHub) |
+| Old saves | **Fresh start** with a one-time notice. v1 keys are backed up for one release, then dropped |
+| Java install | **No-password user install**: official Corretto 17 archive into `~/Library/Java/JavaVirtualMachines`. URL and size shown before the download |
+| Play loop | **Objectives run on seeded scenario plots** (repeatable hidden tests; each first pass pays resources). **The persistent Home Farm runs the player's own automation** (the idle-earning loop). Both feed the research tree |
+| Rate limit | Hobby's single WAF rule: 60 requests per 60 s per IP on `POST /api/run`, applied via CLI **after showing the user the exact rule** |
+| Save integrity | Editable browser saves accepted (no server signing) |
+| Bossy outfit | **Foreman kit**: hard hat, work vest, clipboard, plus the drone-pack |
+| Panels | **Warm-dark solid surfaces** (not glass): `#211B16`; text contrast 14.9:1, muted 6.6:1. Accent buttons use dark `#1A0F0A` text (white on `#E0653C` measures only 3.02:1) |
+| Hardware floor | **Apple Silicon M1 and newer** (dev machine: M2, 8 GB). Gate the High tier at p95 ≤ 12 ms per frame on the M2 (M1 headroom estimate). Lite/Medium tiers ship but are tested by emulation only |
+| Superseded files | **Delete** (recoverable from git): 2D pixel-art handoff folder + zip, `island*.html` prototypes, `PixelFarm.tsx`, unused Rive dependency, the 4 unused Quaternius GLBs (after M2 replaces them), the two AI reference MP4s |
+| Music | **Re-encode** the 21 tracks from 192 kbps MP3 to about 112 kbps AAC (about 40% smaller); originals stay in git history |
+
+M0 facts on this table (2026-12-06): 3.02:1 is ink `#F7EFE2` on `#E0653C`; pure white measures 3.44:1 and `#1A0F0A` 5.46:1, so the ruling (dark text on accent buttons) stands. The fifth drill slot is category-dependent (§5.8). The milestone plan (§8) counts 111 objectives and 459 drills.
+
+---
+
+## 3. IB coverage map (77 in-scope understandings; SL first, then HL wings)
+
+The guide has 116 understandings. 77 are in scope: 44 SL+HL and 33 HL-only. The other 39 are pure theory (e.g. hardware, networks, ethics) and out of scope. Codes come from two cross-checked transcriptions ([content/ib/SOURCES.md](content/ib/SOURCES.md)); the codes list will live in `content/ib/syllabus.ts`, the single source of truth. "HL" marks HL-only content. Islands follow the user-approved order.
+
+| # | Island | Goal (Bossy's voice) | SL content | HL wing | Codes SL / HL |
+|---|---|---|---|---|---|
+| 1 | **Home Farm** | "Fields won't plant themselves." | B1.1.1-4 (spec, abstraction/decomposition, flowcharts); B2.1.1-4 (variables/types/scope, substrings, try/catch/finally, debugging); B2.3.1-4 (sequence, selection, loops, methods/scope) | none | 12 / 0 |
+| 2 | **Market Town** | "Stalls are chaos. Sort them." | B2.2.1-2 (static vs dynamic, 1D/2D arrays, ArrayList); B2.4.1-3 (Big-O, linear/binary search, bubble/selection sort) | none | 5 / 0 |
+| 3 | **Harbor Warehouse** | "Crates in, crates out." | B2.2.3-4 (stack, queue) | B4.1.1-6 (ADTs, singly/doubly/circular linked lists, BST, sets, hash tables / HashMap / HashSet) | 2 / 6 |
+| 4 | **Clockwork Workshop** | "Machines need blueprints." | B3.1.1-5 (OOP pros/cons, UML, static vs instance, classes/constructors, encapsulation) | B3.2.1-5 (inheritance + access modifiers, polymorphism, abstract classes, composition vs aggregation, singleton/factory/observer) | 5 / 5 |
+| 5 | **Archive Tower** | "Every harvest gets recorded." | B2.5.1 (Scanner/FileWriter/BufferedReader); A3.1.1, A3.2.1-7 (schemas, ER, keys, 1NF-3NF, denormalisation); A3.3.1-3 (DDL/DML, SELECT…JOIN…GROUP BY, INSERT/UPDATE/DELETE) | A3.3.4-6 (aggregates, views, transactions/ACID) | 12 / 3 |
+| 6 | **Signal Lighthouse** | "Talk to ships in ones and zeros." | A1.2.1-5 (binary/hex, data representation, gates, truth tables, K-maps, logic diagrams) | none | 5 / 0 |
+| 7 | **Windmill Works** | "Keep the mill turning." | A1.1.8 (run-length encoding); A1.3.3 (FCFS / round robin / multilevel / priority scheduling); A2.4.4 (symmetric vs asymmetric encryption) | A1.3.6-7 (control loops, e.g. irrigation thermostat); A2.4.2-3 (SQL injection / XSS, input validation) | 3 / 4 |
+| 8 | **Hedge Maze** (HL) | "Find the way out. Then find it faster." | none | B2.4.4-5 (recursion: fractals, tree traversal, quicksort example; write/trace non-branching recursion; maze DFS labelled beyond-syllabus) | 0 / 2 |
+| 9 | **Observatory** (HL) | "Predict the harvest before it happens." | none | A4.2.1-3 (cleaning, feature selection, dimensionality); A4.3.1-10 (regression, k-NN, decision trees, metrics, clustering, association rules, Q-learning gridworld, genetic algorithm, perceptron, convolution over the farm grid, model selection) | 0 / 13 |
+| | **Total** | | | | **44 / 33 = 77** |
+
+Runtime per island: Java in Vercel Sandbox everywhere, except SQL (in-browser SQLite via sql.js, lazy-loaded) and logic-gate circuits (in-browser simulator). Signal Lighthouse and Archive Tower also include Java objectives, e.g. hex/binary conversion methods and file processing.
+
+---
+
+## 4. Play loop
+
+1. **Learn:** each code has a lesson with a worked example that runs.
+2. **Solve:** objectives run on **seeded scenario plots** (repeatable hidden tests). An objective's first pass pays resources and can earn mastery credit (§5.6).
+3. **Automate:** the persistent **Home Farm** runs the player's own automation, the idle-earning loop. The world advances only during runs.
+4. **Research:** resources buy research nodes: Java features, drone-pack upgrades, field size, island bridges, cosmetics. Teaching objectives grant their Java-feature nodes.
+5. **Travel:** bridges open further islands, reached by a fly-to transition.
+
+Around the loop:
+- **Help ladder:** 3 hints; after 5 failed runs a line-by-line worked solution unlocks; viewing it makes the next pass "assisted", which earns no mastery credit until a fresh randomized variant is solved.
+- **Puzzle crops:** petal flowers = max (M2), size-graded melons = sorting (M3), merging gourds = flood fill (M10), companion planting = hash maps (M12).
+- **Step debugger** with breakpoints and trace tables (§5.4). **Seeded benchmarks** with local personal bests.
+- **Practice drills** per code: predict, trace, find-bug, write-code, plus a category slot (§5.8).
+- **Story:** one-line island goals in Bossy's voice. **Onboarding:** about 3 min, Bossy-guided (panel tour, first line of Java, first plant, first unlock); skippable and replayable.
+- Fun and balance numbers are the user's call at checkpoints C1-C4 (§5.6).
+
+---
+
+## 5. Architecture (target)
+
+### 5.1 Repo layout
+
+```
+app/                      routes: / (title), /map, /island/[id], /research, /codex, /settings; app/error.tsx
+  api/run/route.ts        runtime nodejs, maxDuration 60: checkBotId → validate → assertObjectiveAvailable → runner
+components/cockpit/       docked layout, self-hosted Monaco (multi-file tabs, autocomplete), inspector, trace table, console
+components/world/         React Three Fiber scenes, Bossy (bossy/machine.ts), crops, interaction, islands/registry.ts, shaders/
+components/screens/       title, map, results, research, settings, codex, onboarding
+components/cinematics/    the only folder allowed to use GSAP (§6.4)
+content/ib/               syllabus.ts (the 77 in-scope codes, single source of truth) + SOURCES.md
+content/islands/<island>/ island.json, targets.json, research.ts,
+                          objectives/<id>/{spec.json, lesson.md, starter/, solution/, variants/, fakes/},
+                          drills/<ib-code>.ts, verify.lock.json
+content/economy/params.ts
+engine/src/farmbots/      JPMS module: api/ core/ verify/ islands/<island>/ debug/ cli/
+lib/game/progress.ts      the single progress reducer (every runtime's verdicts)
+lib/save/                 SaveV2 schema, migrations, export/import
+lib/runner/               select.ts, local.ts, sandbox.ts, contract.ts (v2)
+lib/runtimes/{sql,logic}/ sql.js worker (self-hosted wasm), gate simulator
+lib/sim/farmModel         typed-array farm state for rendering and seeking (§6.6)
+lib/assets/               contracts.ts, manifest.generated.json
+art/                      Blender sources + scripts (art/blender/), manifest, art/review/ approvals
+runner/snapshot.json      golden sandbox snapshot id
+proof/<M>/                proof pack per milestone
+docs/                     content/STYLE.md, agents/ (role prompts), spikes.md
 ```
 
-Only the contents of `Strategy.java` come from the player. Everything below is provided by
-the engine and is read-only to the player.
+- Generated and gitignored: `lib/content/catalog.generated.json` and `ContentIndex.java`. Registries, catalog, codec order and research tree are all generated. **No hand-kept shared lists.**
+- Island sessions touch only `content/islands/<id>/`, `engine/src/farmbots/islands/<id>/` and `art/islands/<id>/`. Shared platform files change only in a single serial platform session.
 
-### Tick model (important)
+Fate of the v1 files:
+- `engine/*.java` move into the `engine/src/farmbots/` module; `Objectives.java` + `Objective.java` become specs + `<Id>Checks.java`; `engine/solutions/` become `solution/` + `fakes/`.
+- `lib/runner/{index,local,sandbox,demo,mock,precheck,stateCodec,response}.ts` become `select/local/sandbox/contract`; `demo` is deleted.
+- `app/api/run/route.ts` is hardened; `app/api/objectives/route.ts` is removed (catalog bundled at build).
+- `lib/persist.ts` → `lib/save/`; `lib/drills.ts` + `lib/curriculum.ts` → `content/islands/*`; `scripts/engine-verify.mjs` → `engine:verify` + `content:verify`.
+- `app/page.tsx` and `components/*` are rebuilt as routes + cockpit; `app/globals.css` → Tailwind v4; `components/IslandFarm.tsx` → `components/world/` (rebuilt).
 
-The world advances in discrete **ticks**. Drone **actions are blocking and cost ticks** —
-calling them advances simulation time, ages/grows crops, and records a frame. Sensors are
-free (0 ticks). Example costs (tunable; keep consistent across engine + UI):
+### 5.2 Execution (Vercel Sandbox, free Hobby tier)
 
-| Action | Tick cost |
-|--------|-----------|
-| `move(...)` | 1 |
-| `plant(...)` / `harvest()` | 2 |
-| `scan()`, `x()`, `y()`, all `farm.*` queries, `watch(...)` | 0 (free sensors) |
+**Golden snapshot G**
+- `node24` runtime plus `java-17-amazon-corretto-devel`, including the `jdk.compiler` and `jdk.jdi` modules.
+- Created with `snapshot({expiration: 0})` by `npm run runner:snapshot`; the id is stored in `runner/snapshot.json`.
+- The engine jar is uploaded per run, so content changes never need a new snapshot.
+- Refresh G monthly for Corretto patches; delete superseded snapshots.
 
-Crops planted now become ripe after a crop-specific number of ticks. The drone may loop
-forever (`while (true)`) — the **per-run tick budget** (§6) bounds each session, and farm
-state persists across runs so the farm genuinely progresses "over time."
+**Per run**
+1. `Sandbox.create({source: snapshot, vcpus: 1, networkPolicy: "deny-all", persistent: false, timeout: 120 s})`. `persistent: false` fixes bug S9: SDK v2 sandboxes default to persistent.
+2. Write `farmbots.jar` (about 0.5 MB) and `req.json`.
+3. Run `java -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Xmx384m -XX:+ExitOnOutOfMemoryError -m farmbots/farmbots.cli.Main <mode>`.
+4. Respond, then stop the sandbox in `after()`.
+5. `outputFileTracingIncludes` bundles the jar and the snapshot id into the function.
 
-### `Drone` — the thing the player controls (records every action into the frame stream)
+**Budgets and targets**
 
-| Member | Returns | Effect |
-|--------|---------|--------|
-| `move(Direction d)` | `void` | Move one tile (costs ticks). Moving off the field is an illegal action → clear runtime error. |
-| `moveNorth()/moveSouth()/moveEast()/moveWest()` | `void` | Convenience wrappers over `move`. |
-| `x()` / `y()` | `int` | Current column / row (0-based; free sensor). |
-| `plant(Crop c)` | `void` | Plant crop `c` on the current tile (must be empty soil). |
-| `harvest()` | `Crop` | Harvest the current tile if ripe; returns the crop or `Crop.NONE`. |
-| `scan()` | `Tile` | Read-only info about the current tile (free sensor). |
-| `watch(String name, int value)` | `void` | Surface a variable into the **live inspector** (free; e.g. `drone.watch("i", i)`). Overloads for `double`/`boolean`/`String`. |
+| Mode | Watchdog / kill | Target |
+|---|---|---|
+| run | 6 s / 12 s | p50 ≤ 4.5 s, p95 ≤ 9 s (about 60 s before the overhaul) |
+| debug | 10 s / 20 s | p50 ≤ 7 s |
+| drill | 3 s / 6 s | p50 ≤ 4 s |
 
-### `Farm` — read-only world + per-objective data
+**Caps:** frames ≤ 5,000 (watch values delta-encoded); stdout 16 KB; diagnostics 50; debug trace 20,000 steps. The response envelope stays ≤ 2 MB (Node rejects anything over 4 MB).
 
-| Member | Returns | Meaning |
-|--------|---------|---------|
-| `width()` / `height()` | `int` | Field dimensions (can grow as abilities unlock). |
-| `tileAt(int x, int y)` | `Tile` | Read-only tile info at a coordinate. |
-| `tick()` | `int` | Current world tick. |
-| `crops()` | `String[]` | Crop names along a row/region (parallel with `prices()`). *Populated when relevant.* |
-| `prices()` | `int[]` | Market prices; **sorted ascending** on binary-search objectives. *Populated when relevant.* |
-| `moisture()` | `int[]` | Per-column moisture readings. *Populated when relevant.* |
-| `signal()` | `int[]` | **Editable workbench array** — returns the *backing* array (not a copy), so `signal()[i] = x` modifies it in place. Used by array-modification objectives (clamp, shift/rotate). Seeded per objective; reset each run. *Populated when relevant.* |
-| `grid()` | `int[][]` | A 2D grid (read-only copy) for the 2D-array objective; read with `grid()[row][col]`. *Populated when relevant.* |
+**Statuses.** Exit codes map to typed statuses: `ok`, `gate_error`, `compile_error`, `runtime_error`, `time_limit`, `memory_limit`, `objective_locked`, `runner_busy`, `quota_exhausted`, `infra_error`. stderr is never shown as a player error.
 
-> Data accessors return an empty array when the current objective doesn't use them; each
-> objective's briefing states which data is available. Abilities are queried via
-> `farm` too (e.g. unlocked sensors); locked features simply aren't available yet.
+**Runner selection** (`lib/runner/select.ts`, throws on misconfiguration): `local`, `sandbox` or `mock`. On Vercel the default is `sandbox`, and `local` and `mock` throw there. `mock` is allowed only under `NODE_ENV=test`. `DemoRunner` is deleted. No silent fallbacks.
 
-### Enums and `Tile`
+**Abuse protection**
+- BotID Basic: `initBotId` in `instrumentation-client.ts` plus `checkBotId()` in the route.
+- Hobby's single WAF rate-limit rule: 60 requests per 60 s per IP on `POST /api/run`.
+- Request body ≤ 256 KB.
+- An 8-slot semaphore per instance (Hobby's sandbox concurrency limit is 10).
+- `runner_busy` and `quota_exhausted` show friendly UI.
 
-- `enum Direction { NORTH, SOUTH, EAST, WEST }`
-- `enum Crop { NONE, WHEAT, CORN, PUMPKIN, CARROT }` (more unlock over time)
-- `Tile` (read-only): `Crop crop()`, `boolean ripe()`, `int moisture()`.
+**Capacity on Hobby:** about 5,000 runs per month (the creation quota binds first), with bursts of about 20 runs per minute. Beyond the quota, runs pause; nothing is billed. Hobby Sandbox quota as cited in the plan: 5 Active CPU-hours, 420 GB-hours of memory and 5,000 sandbox creations per month, never billed beyond that (creation pauses until the next cycle); 10 concurrent sandboxes; 45 min maximum; snapshots supported. Sources: [Sandbox pricing](https://vercel.com/docs/sandbox/pricing), [snapshots](https://vercel.com/docs/sandbox/concepts/snapshots).
 
-### Allowed standard Java (player)
+**Development:** `LocalRunner` runs the same jar through `$JAVA_HOME/bin/java` and asserts Java 17. Per-run temp folders are removed in `finally`, with a startup sweep of folders older than 1 h.
 
-`int double boolean char String`, 1D/2D arrays, `for`, `while`, `if`/`else`, helper methods
-inside `Strategy`, `Math.*`, `String` methods, `System.out.println` (shown in the console),
-recursion (open-ended phase), and the API above.
+### 5.3 Verification inside the JVM (authoritative)
 
-### Forbidden in player code (carried over from the prior version; enforced — see §6)
+- **Sealed module** `module farmbots`: only `farmbots.api` is exported, so player code cannot reach internals (this kills the v1 `farm.setSignal(...)` cheat). Player sources get `import farmbots.api.*;` on line 1, with no line shift.
+- **Isolation layers, in order:** Gate → module encapsulation → a fresh ClassLoader per test case → a microVM with network denied.
+- **Gate** (javac Tree API after `analyze()`, symbol-resolved, so unicode escapes and `forName` are caught):
+  - Permanent safety denylist: I/O outside the Archive's virtual folder, reflection, threads, `System.exit`, `System.getenv` and similar `System` calls, `native`, catching `Throwable` or `Error`.
+  - Per-concept feature gates (e.g. `java.arraylist` unlocks at Market Town); the error names the unlocking objective.
+  - Structure rules: `requiresMethod`, `requiresRecursion`, `requiresNestedLoop`, `forbidsSymbol`.
+  - The v1 regex precheck becomes advisory only.
+- **Hidden harness:**
+  - 20–40 cases per objective from a server seed, each on a fresh loader with 250 ms and 200k steps. The first failing case is shown in plain words.
+  - Grading observes only engine-owned state, return values and operation counters. **`watch()` is display-only.**
+- **Operation counting:** `Shelf.compare/swap` and `Ledger.probe` cost ticks and are the only way to read values (e.g. binary search ≤ ⌈log₂(n+1)⌉ probes).
+- **`BudgetStop extends Error`**, so `catch (Exception e)` cannot swallow the budget stop.
 
-`ArrayList`, `HashMap`/`Map`/`Set`/any `java.util.Collection`, streams, lambdas, method
-references, `Arrays.sort`, `Arrays.binarySearch`, `Collections.*`, `java.util.Random`, file
-I/O, networking, reflection, `Thread`/concurrency, `System.exit`, and any `import` beyond
-what the engine pre-supplies. **Searching and sorting must be written by hand** (that's the
-whole point of the search/sort cores).
+**Objective rules R1-R5**
 
----
+| Rule | Requirement |
+|---|---|
+| R1 | The starter fails |
+| R2 | Pass/fail comes only from ≥ 10 hidden cases |
+| R3 | The concept is proven by structure facts or operation counts |
+| R4 | The reference passes 50 seeds; every fake fails its expected check; variants pass |
+| R5 | Failure messages name the category and show one counterexample |
 
-## 3. Curriculum: objectives, abilities, mastery & recap
+### 5.4 Step debugger (IB B2.1.4)
 
-There is **one persistent farm**. Progress is a sequence of **objectives** woven into that
-farm. Each objective is tagged with a **primary concept**, teaches it via a lesson, and on
-completion **unlocks an ability**. Objectives are **designed so the intended concept is the
-realistic way to pass** (e.g. a binary-search objective caps comparisons below what a linear
-scan needs; sort objectives check correct ordering within a budget) — so completing them is
-evidence of real understanding.
+- `mode: "debug"` launches the player program under **JDI** (`STEP_LINE`, filtered to player classes, compiled with `-g`).
+- It records `{file, line, depth, method, changed locals, tick}`, capped at 20,000 steps / 10 s / 1.5 MB.
+- The browser replays the recording: step-back, breakpoints, hover values and auto-built trace tables.
+- Fallback if spike S3 fails: approximate statement instrumentation (labelled as such) or a 5,000-step cap.
 
-### Concept → objective → unlock (suggested order; tunable)
+### 5.5 Contract v2 (multi-file)
 
-33 objectives across the 14-concept ladder plus an open stretch phase (beginner-first; the
-earliest ones are pure compute-and-`watch`, no drone driving). Representative objectives per
-concept:
-
-| # | Concept (core) | Objective(s) | Unlocks (sample) |
-|---|----------------|--------------|---------|
-| 1 | methods (calling) | **First Sprout** — drive a path and plant | basic planting + starter field |
-| 2 | variables & types | **Store the Reading** · **Split the Harvest** (`int` vs `double` `/`) | sensor readout, baskets |
-| 3 | `%` and `/` | **Valve Check** · **Decode the Code** (digit extraction) | valve cycle, code reader |
-| 4 | comparisons & booleans | **Ripeness Check** (`&&`) · **Threshold Flag** (`||` `!`) | scanners |
-| 5 | `if`/`else` | **Classify the Moisture** (bands) · **The Field Grader** (else-if + decision) | classifier, grader |
-| 6 | `for` loops | **The Long Rows** (drive a row) · **Sum the Row** (accumulate) | bigger field, sensor sweep |
-| 7 | nested loops | **Sweep the Field** (grid) · **Triangular Nursery** (inner depends on outer) | field map, nursery grid |
-| 8 | `while` loops | **Harvest 'til Done** · **Count the Digits** (`% 10` / `/ 10`) | irrigation, digit counter |
-| 9 | arrays (1D) | **Stock the Stall** · **Field Stats** (sum/avg/max+index) · **Threshold Count** · **Improving Scores** (adjacent compare + conditional sub-range avg) | market + reports |
-| 10 | static methods (writing) | **Write a Helper** · **Boolean Helper** · **Compose Helpers** (helper in a loop) | helper toolkit |
-| 11 | sequential search | **Find the Crop** — index or `-1`; count comparisons | a crop locator |
-| 12 | binary search | **Fast Market** — sorted `prices()` (low/high/mid); budgeted | fast lookup |
-| 13 | **bubble sort** (light) | **Tidy the Stalls** — bubble-sort into order | sorted market view |
-| 14 | **selection sort** (light) | **Pick the Best** — rank crops by value | auto-prioritize |
-| — | **open stretch phase** (unlocks after all cores mastered) | **Mastery Garden** (recursion) · **Recursive Factorial** · **Recursive Power** · **Grid Totals** (2D arrays) · **Scan the Names** (String methods) | special fields; keeps growing |
-
-> Adding an objective = one entry in `engine/Objectives.java` (world setup + concept tag +
-> lesson + hints + objective checks in `Objective.evaluate` + starter + unlock + a reference
-> solution in `engine/solutions/<id>.java`) **and** — because the client mirrors the engine
-> progression — append it (in registry order) to `OBJECTIVES`/`OBJECTIVE_UNLOCKS` in
-> `lib/runner/stateCodec.ts` (else `sanitizeFarmState` resets it to `first-sprout`) and to
-> `FALLBACK_CATALOG.conceptOrder` in `lib/types.ts` if it introduces a new concept.
-
-### Mastery (consistent correct use over time)
-
-Per concept, the engine tracks a `correctStreak` and a `failCount`:
-
-- Passing an objective tagged with the concept (and, where relevant, later re-using it
-  correctly) increments `correctStreak`. A concept is **mastered** when it has been used
-  **correctly and consistently** — `correctStreak ≥ 3` with no recent attributable failure
-  (not a single one-off pass).
-- The **open-ended phase (recursion & puzzles) unlocks only when all 8 cores are mastered.**
-
-### Adaptive recap (the "if they keep getting it wrong, recap" rule)
-
-- A failure attributable to a concept increments that concept's `failCount` and resets its
-  streak.
-- If an **already-introduced core concept** accumulates repeated failures (e.g. `failCount ≥ 3`),
-  the game **interrupts to recap it** — re-shows that concept's lesson and a short, focused
-  mini-challenge — **even if play has moved on to later concepts.** Passing the recap clears
-  the failure count and resumes normal progression.
-
----
-
-## 4. Architecture
-
-### 4.1 Components
-
-- **Frontend** — Next.js (App Router) + TypeScript on Vercel.
-  - **Monaco** editor configured for Java (the `Strategy` body).
-  - **FarmView** — a clean, **programmatically rendered animated grid** (Canvas or SVG + CSS
-    tweens; **no PNG sprite assets**): the drone glides between tiles, crops sprout/grow/sway,
-    harvests pop. Renders purely from the frame stream.
-  - **Inspector** — live variable inspector: drone position/state, player `watch(...)`
-    values, resources, and current tick, updating as frames replay.
-  - **LessonPanel / Hints** — the current objective's lesson + worked example, and a
-    progressive **Hint** button.
-  - **Console** — compiler errors, runtime errors, and `System.out` output (beginner-readable).
-- **Run API** — Vercel Function at `app/api/run/route.ts` (Node.js runtime, Fluid Compute):
-  takes the player's code + persistent farm state, runs a bounded **session** in Vercel
-  Sandbox, returns the frame stream + updated state + progress (§5).
-- **Vercel Sandbox** — secure Firecracker microVM that compiles & runs the untrusted player
-  code (real `javac`/`java`).
-- **Persistent farm state** — the farm carries across runs so the farm progresses "over
-  time." Persist client-side (e.g. `localStorage`) and/or send round-trip in the request;
-  this is a single-user game, so simple local persistence is fine.
-- **Java engine** — server-side Java in `engine/`, **never edited by the player**.
-
-### 4.2 The Java engine (`engine/`)
-
-| File | Responsibility |
-|------|----------------|
-| `Direction.java`, `Crop.java` | Enums. |
-| `Tile.java` | Read-only tile view. |
-| `Farm.java` | The world: 2D grid, dimensions, tick, per-objective data, unlocked abilities; read-only to the player. |
-| `Drone.java` | Player-controlled actor: position; `move/plant/harvest/scan/watch`; **advances ticks**, **ages/grows crops**, and **emits a frame** per action; enforces the per-run **tick budget** + hard step cap; throws clear errors on illegal moves. |
-| `Objective.java` | One objective: id, title, primary concept, world setup, lesson text, hint ladder, objective checks, starter snippet, unlock. |
-| `Objectives.java` | Ordered registry of all objectives. |
-| `Progress.java` | Per-concept `correctStreak`/`failCount`, mastery, recap triggers, unlocked abilities. |
-| `Runner.java` | `main`: load persistent state + current objective → build `Farm`/`Drone` → instantiate `Strategy` → call `run` (guarded by try/catch + tick budget) → evaluate objective checks + update progress → print **one line of JSON** (§5). |
-| `Strategy.java` | The player's code (the only file swapped per run); `Strategy.template.java` provides per-objective starters. |
-| `solutions/` | Reference solutions per objective — used by tests to confirm checks pass and that no forbidden features are needed. |
-
-The engine writes JSON by hand (small helper) to stay dependency-free in the Sandbox. The
-forbidden list in §2 applies to **player** code, not engine code.
-
-### 4.3 Run flow (request → animation)
-
-1. Browser `POST /api/run` with `{ code, farmState }`.
-2. Function runs a **static pre-check** on `code` (reject forbidden tokens — §6). On failure,
-   return immediately with `compiled: false`; never reach the JVM.
-3. Function opens a Vercel Sandbox; writes `engine/*.java` + the player's `code` as
-   `Strategy.java` + the serialized `farmState`.
-4. Sandbox: `javac *.java` → on success `java Runner` (under wall-clock + tick + step caps).
-5. Capture `javac` stderr, program stdout (Runner's JSON + player prints), and stderr.
-6. Function returns the response (§5); browser animates `frames[]`, updates the inspector,
-   shows objective/mastery progress and any unlocks, and persists the new `farmState`.
-
----
-
-## 5. Run / validate contract
-
-**Request** — `POST /api/run`
-
-```json
-{ "code": "public class Strategy { ... }", "farmState": { /* persisted farm, omit on first run */ } }
+```
+RunRequest  {v: 2, runId, mode: "run" | "debug" | "drill", objectiveId,
+             wrapper: "strategy-body" | "none", files[≤ 12, ≤ 40 KB], save}
+RunResponse {v: 2, runId, objectiveId, status, diagnostics[] (editor coordinates),
+             run?, verdict? {passed, checks[], seed, codeHash, ops}, delta?, trace?, meta}
 ```
 
-**Response**
+- Beginner islands send only the method body (`wrapper: "strategy-body"`).
+- OOP islands send one tab per file: names match `^[A-Z]\w{0,40}\.java$`, one top-level type each. Read-only starter files are replaced on the server with their canonical content.
 
-```json
-{
-  "ok": true,
-  "compiled": true,
-  "compileErrors": "",
-  "runtimeError": "",
-  "stdout": "",
-  "ticks": 240,
-  "tickLimit": 5000,
-  "frames": [
-    {
-      "tick": 1,
-      "action": { "type": "move", "dir": "EAST", "to": [1, 0] },
-      "drone": { "x": 1, "y": 0, "carrying": "NONE" },
-      "watch": { "i": 0, "count": 3 },
-      "resources": { "WHEAT": 12 }
-    },
-    {
-      "tick": 3,
-      "action": { "type": "plant", "at": [1, 0], "crop": "WHEAT" },
-      "drone": { "x": 1, "y": 0, "carrying": "NONE" },
-      "watch": { "i": 1, "count": 3 }
-    }
-  ],
-  "farmState": { "...": "updated persistent farm to carry into the next run" },
-  "objective": {
-    "id": "the-long-rows",
-    "concept": "for-loops",
-    "checks": [ { "id": "row-planted", "label": "Plant every tile in row 0", "passed": true } ],
-    "passed": true
-  },
-  "unlocked": ["bigger-field"],
-  "concepts": {
-    "for-loops": { "correctStreak": 3, "mastered": true, "failCount": 0, "recapDue": false }
-  }
-}
+### 5.6 Progress, economy, saves
+
+**SaveV2** (`farmbots.save.v2`):
+
+```
+{schema, saveId, updatedAt,
+ world{tick, islands{w, h, drone, tiles[crop, plantedAt, growth, moisture]}},
+ economy{resources}, research{completed},
+ progress{objectives{status, passes[at, codeHash, seed, assisted]},
+          concepts{credits, failStreak, recapDue}, current},
+ code, practice, settings}
 ```
 
-- `frames[]` is the **single source of truth** for both the animation and the live inspector:
-  each frame carries the `action`, the `drone` state, the player's `watch` values, and
-  (optionally) `resources`, all at a given `tick`.
-- `runtimeError` is non-empty if the code threw, made an illegal move, or hit the tick/step
-  cap — described in beginner-friendly terms.
-- `objective.passed` + `concepts` drive unlocks, mastery, and recap decisions.
+**Credit rules**
+- A pass earns credit only if it is unassisted and has a new `codeHash`.
+- A concept is mastered at 3 credits across ≥ 2 objectives, so pressing Run 3 times earns nothing.
+- Concepts come from the registry, which fixes the v1 grid-totals stall (bug F3).
+- Per-concept recap state (`failStreak`, `recapDue`) is part of the save; the plan does not fix the recap trigger yet.
 
-The **Runner** (Java) prints exactly one JSON line carrying `frames`, `objective`,
-`concepts`, `unlocked`, `farmState`, `ticks`. The function wraps it with
-`compiled`/`compileErrors`/`runtimeError`/`ok`.
+**Help flow**
+- A "failed run" compiles, fails a case, and changed the code since the previous run.
+- After 5 failed runs the worked solution unlocks. Viewing it makes the next pass `assisted`; credit then needs a fresh variant on new seeds.
+
+**World simulation:** the world advances only during runs. Moisture decays 1 per 10 ticks; `drone.water()` adds 40; the growth rate depends on the moisture band.
+
+**Research nodes:** `{kind: java-feature | ability | field | bridge | cosmetic, cost, requires}`. Teaching objectives grant their Java-feature nodes.
+
+**Export/import:** the file is `{format: "farmbots-save", schema, exportedAt, sha256, save}`, at most 2 MB. Import verifies the checksum, migrates older schemas, rejects newer ones, and requires a preview plus confirmation.
+
+**Old v1 saves:** fresh start with a one-time notice; v1 keys are backed up for one release, then dropped. Editable browser saves are accepted (no server signing).
+
+**Balancing**
+- `npm run economy:sim` runs a reference-solution player and a novice model (2.5× the attempts, half the yield).
+- Tests check: no cycles; every node affordable; the SL path needs nothing from HL; novice grind ≤ 10 min per node.
+- **The user decides fun and balance at checkpoints C1 (end M2), C2 (end M3), C3 (M9) and C4 (after M15).** Parameters live in `content/economy/params.ts`.
+
+### 5.7 Non-JVM runtimes (browser)
+
+- **SQL (Archive Tower):** sql.js, lazy-loaded, with the wasm self-hosted and a pinned build. It runs in a Web Worker killed at 2 s, with STRICT tables and foreign keys on. Answers are checked by comparing result sets against a reference query on the visible database plus 3 seeded variants (defeats `SELECT 'Bob'`). Materialised views are simulated and labelled as such.
+- **Logic gates (Signal Lighthouse):** a topological evaluator, verified by an exhaustive truth table (≤ 8 inputs), plus allowed gate types and a gate-count cap.
+
+### 5.8 Content system (mastery depth)
+
+- **`content/ib/syllabus.ts`:** 77 codes (44 SL+HL, 33 HL), each with subskills and ≥ 2 sources. Every objective, drill and lesson carries `IbTag {primary, secondary?, subskills}`. The file changes only through a reviewed PR.
+- **Mastery depth per code:**
+  - ≥ 1 objective meeting R1-R5;
+  - 5 drill slots: predict, trace, find-bug, write-code, plus a fifth slot by category: flowchart / UML / SQL / gates / spec;
+  - a lesson whose worked example runs;
+  - an IB review whose content hash still matches.
+- **Drill answer keys come from execution, never hand-tracing:**
+
+  | Slot | Key source |
+  |---|---|
+  | predict, trace | Run on JDK 17 with `//@trace` markers instrumented |
+  | find-bug | The buggy version fails, the fixed version passes, and the diff equals `bugLines` |
+  | flowchart | A TypeScript interpreter and generated Java must agree |
+  | SQL | Pinned sql.js |
+  | gates / K-maps | Full truth tables plus brute-force minimality |
+
+  Results are locked in `verify.lock.json`, and CI re-runs every key.
+- **`content:lint`:** programs ≤ 25 lines; 4 unique choices, with the correct position ≤ 40% per slot; only Java unlocked by that point; reading grade ≤ 8; duplicate detection.
+- **Style:** [docs/content/STYLE.md](docs/content/STYLE.md) sets IB-style Java 17 (no `var`, records, lambdas or streams) and IB command terms.
+- **Story:** each story line is ≤ 2 lines of ≤ 140 characters in Bossy's voice and never names the technique.
+- **Agent pipeline per island** (role prompts in [docs/agents/](docs/agents/)):
+
+  | Role | Job |
+  |---|---|
+  | [Lead](docs/agents/lead.md) | Breaks the codes into subskills |
+  | [Authors](docs/agents/author.md) | One per code |
+  | [Blind solver](docs/agents/blind-solver.md) | Gets only the player-facing export and must solve 100%, with a median ≤ 6 runs |
+  | [Cheater](docs/agents/cheater.md) | Tries hard-coding, library calls, static state, seed probing, reflection and `System.exit`. Zero exploits allowed; every attempt becomes a new fake |
+  | [IB reviewer](docs/agents/ib-reviewer.md) + [style reviewer](docs/agents/style-reviewer.md) | Write hash-stamped review records |
+  | Lead | Re-runs everything, deploys a preview, and asks the user |
+
+  **Agent output never counts as user approval.** Fan-out runs through Workflow orchestration, within the session's size guideline unless the user raises it.
+- **Three worked exemplars set the bar for authors:**
+  - Market `three-peeks`: binary search on a counted `PriceBoard`, peeks ≤ ⌈log₂(n+1)⌉, 4 fakes.
+  - Workshop HL `machine-family`: inheritance and override through `Machine[]`, no `instanceof` dispatch.
+  - Harbor HL `crate-ledger`: a BST with all removal cases and visit bound ≤ height + 1.
+- **Non-coding codes still get runnable objectives:** B1.1.1: the learner writes test cases that must catch hidden buggy versions; A3.2: table designs graded on random rows; A1.2: circuits checked against every input; A4: Java implementations compared against reference numbers.
 
 ---
 
-## 6. Security & safety (running untrusted code)
+## 6. Visual and UI spec
 
-The player's Java is untrusted, and `while (true)` is **expected** (continuous automation).
-Defense in depth:
+### 6.1 Golden Hour Diorama
 
-1. **Static pre-check (function host):** reject the forbidden tokens from §2 before compiling.
-2. **Isolation:** player code compiles and runs **only inside Vercel Sandbox**, never on the
-   function host.
-3. **No network:** disable Sandbox egress.
-4. **Bounded session, not "no infinite loops":** each run simulates up to a **tick budget**
-   (e.g. ~5,000 ticks) and a wall-clock timeout (e.g. ~10s); a **hard statement/step cap**
-   (e.g. ~1,000,000) is a final safety net against tight non-action loops. Hitting a cap ends
-   the session cleanly with a clear message — it is not a crash.
-5. **Output caps:** truncate `stdout`/stderr and cap `frames[]` length (downsample if huge).
-6. **Fresh isolation per run:** never reuse a Sandbox's mutable runtime across requests;
-   only the explicit serialized `farmState` carries forward.
-7. **Restricted classpath:** compile player code against only the engine classes + a minimal
-   JDK surface, so forbidden APIs fail to compile where feasible.
+Stylized realism. References: Tiny Glade, Townscaper, Islanders, Dorfromantik. Fixed golden hour by default; an optional slow day/night cycle (lanterns, fireflies at night) can be switched on in Settings.
 
-(All numbers above are tunable; keep the engine tick budget and the function timeout
-consistent.)
+| Palette role | Hex |
+|---|---|
+| Sky (gradient) | `#8FB8DE` → `#F4D9B0` |
+| Sun | `#FFD27A` |
+| Wheat | `#D8A84E` |
+| Soil | `#5A3B28` |
+| Grass | `#6E9F45` |
+| Water | `#3E8FB0` |
+| Rock | `#8A7F73` |
+| Accent | `#E0653C` |
+| OK | `#6CC56A` |
+| Error | `#E5484D` |
+
+**Fonts:** Fraunces 600 (display, 40 / 32 / 24 / 20 px); Instrument Sans 400 and 600 (UI, 16 / 14 / 13 / 12 px); JetBrains Mono (code, 13–14 px). Monaco must use next/font's hashed family name.
+
+| Scene layer | Spec |
+|---|---|
+| Output | sRGB; tone mapping (AgX or Neutral, decided in spike V1) applied once, as the last HDR step |
+| Sun | Directional `#FFD27A` at about 3.0, 20° elevation, from behind the field to the north-west (rim-lit crops, long shadows toward the camera). Shadow frustum fitted to the active island |
+| Fill | HDRI for lighting only (about 0.6), hemisphere light `#8FB8DE` / `#6E9F45`, unshadowed bounce `#F4D9B0` |
+| Sky | Gradient dome `#8FB8DE` → `#F4D9B0` with a sun halo; FogExp2 in the horizon colour; a sunlit cloud sea plus 40 instanced puffs that hide island streaming |
+| Post | N8AO → Bloom (mipmap, threshold 1) → TiltShift2 (focus band follows Bossy or the pinned tile) → tone mapping → warm lift/gain split-tone grade → Vignette → film grain at 0.03 (static under reduced motion) |
+| Water | Pond: depth tint `#3E8FB0`, fresnel, baked `_SHORE` foam, 4 click-ripple slots. Waterfall: scrolling streaks, foam at the lip, 40 mist quads |
+| Wind | One shared material per crop: `_SWAY`-weighted tips, per-instance phase, gusts, cursor push. Shadows sway too |
+
+### 6.2 Quality tiers
+
+The start tier comes from viewport width (< 1024 px → Lite), memory, cores and GPU string, plus a 3 s probe. PerformanceMonitor then moves one tier at a time, at least 10 s apart, and locks after 3 flips. Settings can override. The High tier is gated at p95 ≤ 12 ms per frame on the M2 dev machine; Lite and Medium are tested by emulation only.
+
+| | Lite | Medium | High |
+|---|---|---|---|
+| Pixel-ratio cap | 1.0 | 1.5 | 2.0 |
+| AO | baked vertex AO | N8AO half-res | N8AO medium |
+| Tilt-shift | off | 6 samples | 10 samples |
+| Shadows | 1024 @ 15 Hz | 2048 PCF, radius 3 | 2048 PCF, radius 4 |
+| AA | none | SMAA | MSAA ×4 |
+| Crops | LOD1, 4 clumps/tile | LOD0 near the camera | LOD0, 9 clumps/tile |
+
+### 6.3 Rendering stack, loading and budgets
+
+- **Stack (versions checked by the planner):** WebGL2 via React Three Fiber 9.8 + drei 10.7 + @react-three/postprocessing 3.2 / postprocessing 6.39 (N8AO included). **three pinned to 0.187.x** (postprocessing's peer range ends below 0.188). Next patched to 15.5.29. React and react-dom pinned inside R3F 9.8's peer range (≥ 19, < 19.4); check the installed version at M2 step 3 before adding R3F. No WebGPU yet; all shaders live in `components/world/shaders/` so a later port stays contained.
+- **Render loop:** `frameloop="demand"` with a **RenderGovernor**: 60 fps during purposeful motion, 30 fps when ambient, **0 when the tab is hidden, the canvas is off-screen, the context is lost, or reduced motion is on and nothing is changing**.
+- **Loading:** `/` server-renders an AVIF poster (the LCP element) plus Motion's LazyMotion (about 5 KB). The 3D chunk (about 300–350 KB gz) loads through `next/dynamic` once the browser is idle after LCP. Monaco loads only on island routes.
+- **Budgets:** initial JS ≤ 300 KB gz on every route (`scripts/budget.mjs` fails CI); CSS ≤ 35 KB gz; at High ≤ 250k triangles and ≤ 150 draw calls per frame; first load about 7.5 MB; LCP < 2.5 s, INP < 200 ms, CLS < 0.1, TBT < 200 ms.
+- **Fallbacks:** playable with WebGL off (SVG fallback board); WebGL context-loss recovery.
+
+### 6.4 UI (Tailwind v4, warm-dark solid)
+
+| Token | Hex |
+|---|---|
+| bg / surface / surface-2 / surface-3 | `#17130F` / `#211B16` / `#2B231C` / `#362C23` |
+| ink / ink-dim / muted | `#F7EFE2` / `#D9CCB8` / `#AE9F8B` |
+| accent / accent-ink | `#E0653C` / `#1A0F0A` |
+| ok / err (fills) | `#6CC56A` / `#E5484D` |
+| ok-text / err-text / focus | `#86D883` / `#FF8A8C` / `#FFD27A` |
+
+| Contrast pair (WCAG 2.x) | Ratio |
+|---|---|
+| ink on surface | 14.9:1 |
+| muted on surface | 6.6:1 |
+| accent on surface | 4.94:1 |
+| accent-ink on accent | 5.46:1 |
+| err-text on surface | 7.51:1 |
+| ink `#F7EFE2` on accent (rejected for buttons) | 3.02:1 |
+
+- **Spacing, radii, shadows:** 4-pt spacing scale; radii 6 / 10 / 14 / 20 / 999 px; three warm shadows; `--color-*: initial` removes Tailwind's stock palette.
+- **Tailwind migration:** the old CSS becomes `legacy.css` and is deleted component by component, only after screenshot baselines exist. Tests: token contrast, no undefined CSS variables, CSS ≤ 35 KB gz. Toolbar emoji glyphs are replaced with SVG icons.
+- **Docked cockpit:**
+  - Grid `[320–360 px | 3D | 440–640 px]` with keyboard-resizable splitters and one top bar (island, goal, resources, tick). Floating windows are removed.
+  - Left: Objective / Learn / Codex tabs above the Inspector (watches, pinned tiles, and a Field table with `role=grid`).
+  - Right: file tabs, Monaco, a run bar (Mod+Enter, Stop, Step, Step back, 0.5–8× speed), Console / Trace.
+- **Focus mode:** `Mod+Shift+F` (also inside Monaco), or automatic on Run. A HUD keeps a 3-line code peek, watches, playback controls and Bossy's line.
+- **Self-hosted Monaco:** `scripts/copy-monaco.mjs` copies the editor into `public/monaco/vs`; `loader.config({paths: {vs: '/monaco/vs'}})`, so there are zero third-party requests. One model per file. ARIA tabs with arrow keys. Read-only files supported. Autocomplete provider for `drone.*`, `farm.*`, island APIs and unlocked Java, with hover docs linking to the codex.
+- **Debugger UI:** replays the JDI recording. Gutter breakpoints pause playback; step-back is free; a virtualized trace table seeks to a frame on click.
+
+| Width | Layout |
+|---|---|
+| ≥ 1440 px | Full cockpit |
+| 1024–1439 px | The left column becomes a drawer |
+| 768–1023 px | 3D at 55% height with bottom sheets |
+| 320–767 px | Lite 3D at 45% height, a tab bar, and a full-screen editor toggle |
+
+**Screens**
+- **Title:** the poster first, then the live flyover; Bossy lands and says a line. Title text "Farm Bots: Archipelago".
+- **World Map:** islands as real DOM buttons with lock state and IB progress rings.
+- **Results:** hidden tests x/y, ticks against budget, operations, mastery change, personal best, then a GSAP unlock reveal.
+- **Research:** SVG connectors over nested lists, so it stays keyboard and screen-reader friendly.
+- **Settings:** audio buses, quality tier, depth blur, AO, pixel-ratio cap, FPS readout, motion (System / Reduce / Full), text size 100–150%, colour-blind crop markers, captions, save export/import, optional day/night cycle, replay onboarding.
+- **Codex:** API and Java reference.
+- **Onboarding:** an about-3-minute Bossy-guided first run.
+
+**Accessibility (WCAG 2.2 AA)**
+- 2 px `#FFD27A` focus ring with a dark halo; focus never hidden (2.4.11).
+- Targets ≥ 32 px, 44 px on touch (2.5.8); a keyboard alternative for every drag (2.5.7).
+- The canvas gets a label, a run-end live summary, and the Field table as its text alternative.
+- Focus-trapped dialogs, a skip link, 200% text resize.
+
+**Motion:** Motion for UI; GSAP only in `components/cinematics/` (ESLint rule); frame-rate-independent damping for 3D. `useMotionPolicy()` combines the OS setting with the in-game override. Every animation documents its reduced-motion version.
+
+**Audio juice pass**
+- Buses, with music ducked 6 dB under cinematics and Bossy's lines.
+- SFX pitch ±5%, panned by the tile's screen position, capped at 12/s and merged at high speed.
+- New cues: rotor hum, soft empty-harvest thud, bump, crop plucks, results tally.
+- Music preference is read back on load; 2 s crossfades; a "tap to resume" chip when autoplay is blocked. The 21 tracks are re-encoded to about 112 kbps AAC.
+
+### 6.5 Bossy
+
+| Item | Spec |
+|---|---|
+| Character | Confident-foreman panda. **Foreman kit:** hard hat, work vest, clipboard, plus the drone-pack that `drone.*` controls |
+| Build | Blender by script (§6.7); user approval at gates V2 (quality) and V3 (fur) before Bossy ships |
+| Budget | ≤ 12k triangles; ≤ 4 influences per vertex; textures 1024² base + normal, 512² ORM; ≤ 1.6 MB |
+| Bones (38) | Body: root, hips, spine ×2, neck, head, jaw, eyes/brows/ears L/R, tail, belly. Arms ×2 (5 bones each). Legs ×2 (4 each). Pack + 4 rotor arms |
+| Morphs (9) | Blink, Blink.L, Blink.R, Happy, Sulk, Surprised, Talk_A, Talk_O, BrowFurrow |
+| Materials | Fur is MeshPhysical with sheen (fur approach chosen in V3). Vest, hat, clipboard and pack use standard materials |
+| Drone-pack | Rotors spin in code and swap to a blur disc above 8 rev/s; an LED shows run state |
+
+**Build order:** skin-modifier skeleton → subdivision → voxel remesh → QuadriFlow (about 8k quads) → lattice shaping → scripted UVs → baked masks (1024²) → generated armature with automatic weights (≤ 4 influences per vertex) → scripted morph offsets. Eyes are separate spheres turned by eye bones.
+
+**17 clips mapped to events**
+
+| Trigger | Clip |
+|---|---|
+| No input for 12–25 s | Idle plus 3 tricks |
+| `move` | Hover / Fly (blended by speed) |
+| Run start / end, island travel | TakeOff / Land |
+| `plant` | Plant |
+| `harvest` with a crop / returning NONE | Harvest / HarvestEmpty |
+| `inspect` | Scan |
+| Illegal move | Bump |
+| Budget used up | Tired |
+| Fail or compile error | Sulk |
+| Pass | Celebrate |
+| Click | Petted |
+
+- **State machine** (`components/world/bossy/machine.ts`, pure TypeScript, unit-tested): priority is cinematic > result/error > frame action > pet > idle. One-shot clips are time-scaled to fit the frame (0.75–3×); at ≥ 8× playback they become a quick additive dip.
+- **Look-at:** head yaw ±70°, pitch −30° to +35°, split 40% neck / 60% head; eyes ±25° / ±15°. Eye darts are off under reduced motion. Smoothing is frame-rate independent.
+- **Reactions:** petting plays Petted with a Happy face and a short line; 5 clicks within 3 s gives Sulk ("I'm working here."). Lines are event-keyed, at most one per 8 s, and mirrored to a screen-reader live region.
+- **Voice:** synthesized gibberish blips (Web Audio): pitch rises on success, grumbles on error. Mutable.
+
+### 6.6 World
+
+**Home Farm** (1 unit = 1 m)
+- An 18×16 m plateau holds a **12×8 field socket** (the largest catalog field is 10×6, so the old 10-wide wrap bug is impossible).
+- **Tile (0,0) sits at Bossy's charging pad by the barn**, marked with a brass "0,0" stake and index rulers along the edges.
+- Scenery: pond and waterfall to the east, windmill on a north-east rise, orchard and fence to the south, a sculpted rock keel with hanging roots underneath, and locked islets in the cloud sea.
+- The default camera looks north, so x runs right and y runs down, like a printed 2D array. FOV 30°.
+
+**Crops and tiles**
+- `lib/sim/farmModel`: typed arrays seeded from the save, updated frame by frame, with a snapshot every 64 frames for seeking. Grow ticks are generated from the engine catalog, replacing the two duplicate v1 tables.
+- Instancing: one InstancedMesh per crop × stage × LOD, with shared materials and only changed tiles updated. That takes 1,280 meshes down to about 30 draw calls.
+- Real state: empty tiles are tilled soil. Harvested tiles show stubble, then soil, and stay empty until replanted. Moisture darkens the soil. A test checks every catalog objective fits the socket.
+- Puzzle-crop render contracts `{kind, value, regionId}`: melons scale with value and carry a number tag (M3); gourd regions merge into larger prefabs with vine connectors, and hover highlights the whole region (M10); flowers are built from N petals with a "best so far" flag (M2); companion pairs get connecting arcs (M12).
+
+**Cursor and camera**
+- Picking: the field is one invisible plane, so the hovered tile is computed directly (empty tiles work, and nothing raycasts against 864 instances). Bossy and the pond have simple proxy shapes.
+- Hover: accent outline, 2 cm tile lift, and a DOM tooltip showing `farm.tileAt(3, 2)`, crop, growth % and moisture.
+- Pinning: click pins up to 3 tiles to the Inspector as `Tile t = farm.tileAt(3, 2);` with live `crop()`, `ripe()`, `moisture()` and a copy button.
+- Living world: crops bend away from the cursor within 1.2 tiles; 12 sparrows scatter within 2 m; clicking the pond ripples it. Under reduced motion: no bending or scattering, and a ripple becomes a brief highlight.
+- Camera (drei CameraControls): target kept inside the island, tilt 25–65°, distance 12–42 m, dolly toward the cursor, click-to-focus. Keys: F focuses Bossy, Home resets, Q/E rotate 45°, +/− zoom, arrows move a tile cursor, Enter pins. Transitions are instant under reduced motion. No click-to-plant.
+
+**Archipelago**
+- `components/world/islands/registry.ts` holds per island: model, map proxy, landing point, approach path, music cue and unlock rule.
+- The World Map draws one light `archipelago_proxies.glb`.
+- Islands stream on visit (meshopt; no Draco, whose loader uses Google's CDN) and prefetch after a 300 ms hover on the pin. At most 2 detailed islands are in memory; Home Farm stays loaded.
+- **Fly-to:** a GSAP timeline (take off, cruise above the clouds, circle until the island has loaded and compiled, land). Skippable; becomes a cloud-wipe cut under reduced motion.
+- Each island gets its own Blender-scripted asset kit and biome, a fly-to transition, its own ambient sound bed and its mechanics (e.g. Harbor crates and conveyor, Workshop machines from UML blueprints). **The user approves concept turntables/renders before integration.**
+
+### 6.7 Assets and the Blender pipeline
+
+**M2 asset list** (frame budget at High: ≤ 250k triangles, ≤ 150 draw calls; first load ≈ 7.5 MB)
+
+| Asset | Contents | Triangles | Textures (WebP) | File size |
+|---|---|---|---|---|
+| `bossy` | Body, eyes, brows, hard hat, vest, clipboard, drone-pack + 4 rotors and blur discs; 38 bones, 9 morphs, 17 clips | ≤ 12k | 1024² base + normal, 512² ORM | ≤ 1.6 MB |
+| `home_farm` | Keel, plateau, field edging, barn + pad, pond, waterfall, windmill, fence, 3 trees, stake, `COL_`/`SOCK_` nodes | ≤ 90k | 2048² base + normal, 1024² ORM | ≤ 3.0 MB |
+| `crops` | 2 soil tiles; wheat 4 stages + stubble, corn 4, pumpkin 4, carrot 3; LOD0 and LOD1; petal flowers (M2 puzzle crop) | ≤ 120 per clump, ≤ 600 per plant | 512² atlas | ≤ 0.6 MB |
+| `sparrow` | Flap and perch clips | ≤ 400 | vertex colour | ≤ 60 KB |
+| `archipelago_proxies` | 9 islands + islets | ≤ 30k | 512² | ≤ 0.5 MB |
+| HDRI (download batch 1; ask first) | Poly Haven CC0 `belfast_sunset_puresky_1k.hdr` (1,190,247 B); alternate `citrus_orchard_road_puresky_1k.hdr` (1,317,344 B) | – | – | 1.2 MB |
+| Renders | Title poster (AVIF 1920/960), 5 Bossy portraits | – | – | ≤ 220 KB |
+
+**Pipeline** (Blender at `/Applications/Blender.app`; M0 fact: version 5.1.2). **The scripts are the source of truth.**
+- **Build:** `npm run art:build -- <asset>` runs `blender -b --factory-startup --python-exit-code 1 -P art/blender/build.py -- --asset <asset>`. Animation scripts use Blender 5.1's slotted actions, because `Action.fcurves` no longer exists.
+- **Optimise:** `scripts/assets/optimize.mjs` runs gltf-transform (dedup, prune, weld, resample, meshopt, WebP via sharp). Output is `public/assets/models/<asset>.<hash8>.glb` with immutable caching, plus `lib/assets/manifest.generated.json`.
+- **Export:** GLB with modifiers applied, deform bones only, `export_animation_mode='ACTIONS'`, morphs, extras and custom attributes (`_SWAY`, `_SHORE`); no cameras or lights.
+- **Names:** node prefixes `GEO_` / `RIG_` / `SOCK_` / `COL_` / `LOD1_` / `FX_`; bones `DEF-*`; clips `Bossy_<Verb>`; materials `M_*`.
+- **"In sync" test** (`tests/assets-contract.test.ts`): (1) every clip, morph, bone and socket name the code imports from `lib/assets/contracts.ts` exists in the GLB; (2) the file's sha256 matches the manifest; (3) the recomputed `sourceHash` of scripts + palette matches, so editing a script without rebuilding fails; (4) budgets are respected; (5) only meshopt + WebP are used, with no external URIs; (6) the shipped Bossy `sourceHash` has an entry in `art/review/approvals.json`.
+- **Approval gates:** `fb_render.py` renders an 8-angle turntable plus expression and pose sheets. `/dev/asset-viewer` captures the same asset under game lighting, and both go side by side in `art/review/` for the user.
+- **The MCP bridge is for inspection only** (`get_scene_info` for topology and weights, `look`). Any tuning found there is copied back into the scripts. M0 fact: the MCP for Blender add-on is updated (protocol 18); the user clicks "Start MCP Server" in Blender when live inspection is needed.
 
 ---
 
-## 7. Tech stack & conventions
+## 7. Branch and deploy model
 
-- **Next.js** App Router + **TypeScript**; **Node.js runtime** for the API route (Fluid
-  Compute). Configure with **`vercel.ts`** (preferred over `vercel.json`).
-- **Vercel Sandbox** (`@vercel/sandbox`) for code execution. Provision a **JDK** (e.g.
-  Temurin) in the sandbox — **confirm the JDK install/runtime image during implementation**.
-- **Monaco** editor for Java; **Canvas or SVG + CSS** for the animated grid — **no static
-  PNG sprite assets** (procedural shapes + tweened transitions so the farm feels alive and
-  is cheap to build).
-- **Single-user persistence**: `localStorage` (and/or request round-trip) for `farmState` and
-  progress — no accounts, no database needed.
-- Keep beginner Java front-and-center: starter code, lessons, hints, and error messages use
-  only concepts unlocked so far. No story/narrative chrome.
-- The prior terminal version + its docs are recoverable from git (`git show HEAD:<file>`);
-  the beginner-Java constraints, the forbidden list, and the original six-concept progression
-  came from there.
+| Item | Rule or fact |
+|---|---|
+| GitHub | `https://github.com/BosssyPanda/Farm-Bots`, public. Push over HTTPS via the `gh` credential helper (account BosssyPanda). Non-interactive SSH is denied, although a key is registered |
+| `main` | M0 fact: 235e2e6, the Farm Bots app production serves today (the plan's "`main` = old trading game" was true only for a stale local `main`). The live deploy is a Vercel CLI deploy of 2026-06-22 from a working tree at 235e2e6 with uncommitted changes; its runner, `/api/run` and drills files match 235e2e6 byte for byte, and no environment variables are set. **Never push `main`** except to fast-forward it to an approved tag on the user's production go-ahead |
+| `develop` | The integration branch |
+| Milestone branches | `m1-foundation`, `m2-home-farm`, … PRs merge into `develop` one at a time (rebase, regenerate, layer-1 suite) |
+| Tags | `market-mayhem-final` → 8a39775 (the old trading game, never lost); `phase0-baseline` → 6dc1e65 (pre-overhaul baseline); `mN-done` when an island milestone is approved |
+| Previews | Every push builds an automatic Vercel preview. M0 fact: Deployment Protection is on (Vercel Authentication, Standard Protection, `all_except_custom_domains`): previews and generated deployment URLs need a Vercel login; reach them with `vercel curl <path> --deployment <url>` |
+| Production | **Only on the user's explicit go-ahead.** Fast-forward `main` to the approved tag; Vercel then deploys production from `main`. Planned asks: end of M1 (real code execution), end of M2 (new world), M9 (full SL), M16 (final) |
+| Vercel project | M0 fact: `farm-bots` (`prj_VWWClxuFFxNJYLR9d7ehUnfDyKFZ`), team `dtang1934-9203s-projects` (`team_fhWrbtDRYDfy6ezJHaUPki1f`), Hobby plan, Node 24.x, production branch `main`, config in `vercel.ts` |
+| Domains | Production `marketmayhem-indol.vercel.app` is public and keeps working. A free `farm-bots-*.vercel.app` alias is added at the production ship |
 
 ---
 
-## 8. Definition of done (the game)
+## 8. Milestones
 
-- A single persistent farm where the player writes Java, hits **Run**, and watches the drone
-  **continuously** automate it tick-by-tick, with the **live inspector** updating live.
-- All 8 core concepts have objectives that genuinely **require** the concept (hand-written
-  sequential search, real low/high/mid binary search, real bubble & selection sort within
-  budgets), each unlocking a concrete ability.
-- **Mastery** tracks consistent correct use; **recap** resurfaces a core concept after
-  repeated failures; the **recursion & puzzles** open-ended phase unlocks only after all 8
-  cores are mastered.
-- **Lessons + progressive hints** are present for each concept; the **live variable
-  inspector** works; compiler/runtime errors are beginner-readable.
-- Untrusted code cannot escape the Sandbox, reach the network, or hang the function; a
-  `while (true)` program ends cleanly at the tick budget.
-- Reference solutions in `engine/solutions/` pass every objective with **no** forbidden
-  features.
+Order: M0 → M1 foundation → M2 playable Home Farm slice → one milestone per island. No hard deadline. After M2, independent islands run as parallel sessions in separate worktrees, each proposed as a card the user starts; merges into `develop` stay serial.
 
-> Build steps (scaffold Next.js, write the engine, wire the Sandbox function, deploy) are the
-> implementation work that follows these docs — see [CLAUDE.md](CLAUDE.md) and the roadmap in
-> [MEMORY.md](MEMORY.md).
+| M | Scope | Level | Objectives | Drills | Depends on | Done when |
+|---|---|---|---|---|---|---|
+| M0 | Relocate and baseline | – | – | – | – | The clone builds; the baseline is green with a JDK; disk is back at or above the floor (or the user accepts otherwise); the Blender bridge is connected; the docs reflect the new design |
+| M1 | Foundation: engine, execution, bugs; port the 33 v1 objectives onto R1-R5 | – | – | – | M0 | Every confirmed bug is fixed or made obsolete; steps 0-12 pass; layer 1 green; preview walkthrough; production ask; layer-4 smoke after go-ahead |
+| M2 | Home Farm vertical slice: new world, Bossy, cockpit, screens, Home Farm curriculum | SL | 20 | 80 | M1 | All steps pass; layers 1-2 green; the user approves Bossy (V2), balance C1 and the preview; then the production ask |
+| M3 | Market Town (B2.2.1-2, B2.4.1-3) + melons puzzle crop | SL | 11 | 40 | M2 | Island done-when (below); balance checkpoint C2 |
+| M4 | Harbor Warehouse (B2.2.3-4) | SL | 4 | 12 | M3 | Island done-when |
+| M5 | Clockwork Workshop (B3.1.1-5), multi-file UI + UML renderer | SL | 8 | 30 | M2 | Island done-when |
+| M6 | Archive Tower (B2.5.1, A3.1.1, A3.2.1-7, A3.3.1-3), sql.js runtime | SL | 13 | 62 | M2 | Island done-when |
+| M7 | Signal Lighthouse (A1.2.1-5), gate simulator | SL | 7 | 30 | M2 | Island done-when |
+| M8 | Windmill Works (A1.1.8, A1.3.3, A2.4.4) | SL | 4 | 18 | M4 (queue) | Island done-when |
+| **M9** | **SL gate** (cumulative SL totals) | SL | 67 | 272 | all SL islands | Four-layer check passes; balance checkpoint C3; then the production ask |
+| M10 | Hedge Maze (B2.4.4-5), call-stack view; gourds puzzle crop | HL | 4 | 14 | M9 | Island done-when |
+| M11 | Workshop HL wing (B3.2.1-5) | HL | 8 | 30 | M9 | Island done-when |
+| M12 | Harbor HL wing (B4.1.1-6); companion planting = hash maps | HL | 10 | 36 | M10, M11 | Island done-when |
+| M13 | Archive HL wing (A3.3.4-6) | HL | 4 | 18 | M9 | Island done-when |
+| M14 | Windmill HL wing (A1.3.6-7, A2.4.2-3) | HL | 5 | 24 | M9 | Island done-when |
+| M15 | Observatory (A4.2.1-3, A4.3.1-10) + plots | HL | 13 | 65 | M12 | Island done-when; balance checkpoint C4 |
+| **M16** | **Final** (cumulative totals; plus 77 lessons) | all | **111** | **459** | all islands | Final four-layer check passes; then the production ask |
+
+**Each island is done when:**
+- `coverage:ib --island <id>` passes, along with `engine:verify` and `content:verify`.
+- All four agent gates are clean: blind solver, cheater, IB reviewer, style reviewer.
+- Layer 1 and the island's layer-2 checks pass, with a proof pack.
+- A private preview is up and **the user has approved it**.
+- The `mN-done` tag is pushed.
+
+**Parallel sessions** (each in its own worktree, touching only its `content/islands/<id>/`, `engine/src/farmbots/islands/<id>/` and `art/islands/<id>/`):
+- After M2: M3, M5, M6 and M7 in parallel; M4 after M3, then M8.
+- After M9: M10, M11, M13 and M14 in parallel; M12 after M10 and M11; then M15.
+- Shared platform files change only in a single serial platform session.
+
+### M0: Relocate and baseline
+
+Steps (plan): 1 commit the staged work; 2 clone to `~/Developer/farm-bots`, tags, `develop`, push; 3 new session there; 4 Java (Corretto 17, `scripts/java-env.mjs`); 5 read-only disk scan, each deletion approved individually; 6 baseline (`npm ci`, lint, typecheck, test, `engine:build`, `engine:verify`) recorded in `proof/M0/`; 7 Blender add-on update; 8 hygiene commit; 9 Vercel CLI update, link, Deployment Protection read, `vercel.ts`; 10 docs; 11 project memories. Status: [MEMORY.md](MEMORY.md).
+
+### M1: Foundation (engine, execution, bugs)
+
+Known bugs from the plan's code reading:
+
+| ID | Bug |
+|---|---|
+| F1 | Production runs no player code: the `DemoRunner` default returns a notice, so all 17 write-the-line drills mark correct answers wrong. M0 check: this is the `develop` code (since 6dc1e65); the live production deploy predates `DemoRunner` and defaults to `SandboxRunner` (§7) |
+| F2 | Every objective is passable without the concept: checks read player-chosen `watch()` values, and engine mutators are public (`farm.setSignal(...)` solves pass-the-tokens) |
+| F3 | Players get permanently stuck at grid-totals: the sanitizer wipes the `2d-arrays` streak every run |
+| F4 | The "persistent farm" reseeds every tile as ripe wheat each run |
+| F5 | The 3D view ignores real state: every crop renders as wheat, the island is fixed at 9×9 so 10-wide farms wrap, 1,280 separate wheat meshes, and a ~30-primitive panda with no rig |
+
+The step table also cites bug IDs C1-C14 and S2-S9 from the plan's audit; the plan defines only S9 in text (§5.2).
+
+| # | Step | Acceptance (the test that proves it) |
+|---|---|---|
+| 0 | Spikes S1-S3 | Pass/fail recorded in `docs/spikes.md` |
+| 1 | Toolchain: `engine:build` produces `farmbots.jar` plus `engineHash` | Clean build ≤ 30 s; a non-17 JDK gives a named error (`tests/engine/toolchain.test.ts`) |
+| 2 | Port the engine to the `farmbots` module: BudgetStop, Watchdog, envelope, caps | `farm.setSignal(...)` fails to compile; `catch(Exception)` can't swallow the budget stop; a tick-free `while(true)` returns `time_limit` with partial frames within 6.5 s; a 50k-frame attempt still yields an envelope ≤ 2 MB |
+| 3 | Gate + FeatureSet + StructureRules + source map | An 80-case allow/deny corpus is 100% correct, including `System.exit` spelled with a unicode escape (backslash-u-0053 for the "S"), `Class.forName`, and a banned word inside a comment (allowed). Diagnostics land on the exact editor line/column (fixes C11, C12, S5) |
+| 4 | Harness, CaseRng, Shelf/Ledger, CheckDsl | Same seed gives a byte-identical verdict; a fresh loader resets static fields |
+| 5 | Registry + `content:gen`; port the existing 33 objectives onto R1-R5 (Home Farm / Market scenarios). Fix `yield`→`cropYield` (done in M0), the First Sprout starter, harvest-til-done deltas and nested-loop rules | 33/33 solutions pass on 20 seeds; 33/33 starters compile and fail; ≥ 2 fakes per objective fail; drift test green |
+| 6 | Contract v2, runner selection, LocalRunner, test-only MockRunner; **delete DemoRunner** | Typos and forbidden combinations throw; malformed or oversized envelope gives `infra_error` (fixes C1, C2, C3, C8, C13, C14, S2, S3) |
+| 7 | `runner:snapshot` + SandboxRunner (`persistent:false`, deny-all, exit-code map) | Mocked unit tests, plus a live 10-run smoke with p50 ≤ 4.5 s (`npm run test:sandbox`) (fixes S4, S9) |
+| 8 | Route hardening: BotID, 400/403/409/413/429/503 mapping, `app/error.tsx` | A production-mode `curl` without BotID gets 403. Then **show the exact WAF rule and apply it via CLI** (fixes S6, C9) |
+| 9 | SaveV2, migration notice, reducer, world simulation, export/import | Identical code run 3 times earns 1 credit; export→import round-trips exactly; bad checksum or newer schema rejected; 2d-arrays stall impossible (fixes S8, mastery bugs, moisture 0) |
+| 10 | Client wiring: single-flight RunController, save committed when the response arrives, playback ≤ 20 s with skip, `objectiveId` echoed, catalog bundled at build | C1-C7 regression tests pass (`tests/frontend-state.test.ts`) |
+| 11 | Debug-run backend (if S3 passes; otherwise moves to M2) | 10 golden traces match their expected trace tables |
+| 12 | Proof pack plus **production ask**: enable the sandbox runner in production, BotID, WAF rule, fast-forward `main` | Layer-1 suite green; preview walkthrough; then the live smoke test (layer 4) after go-ahead |
+
+| Spike | Pass | Fail → fallback |
+|---|---|---|
+| S1 Sandbox (1 day) | Snapshot ≤ 2 GB; create p50 ≤ 1.5 s; end-to-end p50 ≤ 4.5 s and p95 ≤ 9 s; ≤ 3 CPU-s per run | Ask the user about pooled warm sandboxes (a shared microVM with a fresh JVM, Unix user and wipe per run; about 2× throughput, p50 ≈ 2.5 s) |
+| S2 In-process Gate + compile (1 day) | Cold p95 ≤ 1.5 s on 1 vCPU | An AppCDS archive in G |
+| S3 JDI (2 days) | 20,000 line steps with locals in ≤ 3 s p95; 10 golden programs exact | Approximate instrumentation (labelled) or a 5,000-step cap |
+
+### M2: Home Farm vertical slice
+
+Content: **20 objectives / 80 drills** covering B1.1.1-4, B2.1.1-4 and B2.3.1-4, built on the beginner ladder ported in M1 and brought to R1-R5. New this milestone: try/catch/finally objectives, with drone errors as real exceptions; debugging objectives that require breakpoints and trace tables; a problem-spec objective (write tests that catch hidden buggy versions); flowchart drills. Also the petal-flower puzzle crop (max search), research tree v1 and economy params. **Balance checkpoint C1: the user plays and decides.**
+
+| # | Step | Acceptance (proof) |
+|---|---|---|
+| 1 | Baseline capture: current screens at 6 viewports, benchmark, bundle, Lighthouse | PNGs + JSON in `proof/M2/baseline` |
+| 2 | **Ask:** HDRI download batch 1 (§6.7); write `art/LICENSES.md` | Approval logged |
+| 3 | FarmModel, PlaybackController, zustand stores | Matches the old `deriveState` on every fixture; seek ≤ 64 steps; page re-renders ≤ 2/s during playback (profiler trace) |
+| 4 | Tailwind, tokens, fonts, SVG icons | Contrast and undefined-variable tests pass; no emoji glyphs |
+| 5 | Cockpit, focus mode, responsive layout, Monaco (self-hosted, tabs, autocomplete), debugger UI; old scene still mounted | Zero third-party requests; full run keyboard-only; axe clean |
+| 6 | Asset pipeline end to end on a test asset | Contract test passes; renaming a clip makes it fail (both logs) |
+| 7 | Spike V1 (performance + look, greybox) | V1 criteria below |
+| 8 | Bossy through gates V2 (quality, user approval) and V3 (fur) | User approval recorded against `sourceHash` |
+| 9 | Home Farm art, crops, field system, shaders | Catalog-fit test; rendered state equals FarmModel; budgets met |
+| 10 | Bossy runtime, cursor, camera | State-machine tests; Bossy arrives at the same moment at 30/60/144 Hz (video) |
+| 11 | Title, Map, Results, Research, Settings, Codex, onboarding; fly-to with a stub island | After 10 round trips, geometry and texture counts return to baseline (leak JSON) |
+| 12 | Home Farm content: 20 objectives / 80 drills through the full agent pipeline | `coverage:ib --island home-farm` passes; all four agent gates clean |
+| 13 | Juice and audio; music re-encode | Every cue has a reduced-motion variant; SFX cap tested (video + checklist) |
+| 14 | SVG fallback board, WebGL context-loss recovery, render governor, docs; balance checkpoint C1; preview; **production ask** | Playable with WebGL off; hidden tab issues 0 animation frames; budgets + web vitals green; proof pack |
+
+| Spike | Pass | Fallback |
+|---|---|---|
+| V1 Performance and look: greybox Home Farm at 60k triangles, a full 12×8 field, a 12k-triangle skinned placeholder | High p95 ≤ 12 ms on the M2 at 1440×900 @2×; Lite p95 ≤ 33 ms under emulated mid-range mobile throttling; scene ready ≤ 4 s on Fast 4G. Also decides AgX vs Neutral tone mapping and the HDRI | Drop AO, use 4 clumps per tile, cache shadows, SMAA, cap pixel ratio at 1.25 |
+| V2 Bossy quality: turntable, expression sheet, 4 poses, in-engine frames at about 100 px tall and at title close-up | ≤ 12k triangles, ≤ 4 influences per vertex, seamless loops, ≤ 1.6 MB; **the user's approval** | After 3 rejected rounds: (1) author a cage through the bridge and store it as data the build script loads; (2) a CC0 base mesh (download approval needed); (3) last resort: an improved code-built panda behind a flag. Paid AI generation only if the user asks |
+| V3 Fur: A = sculpted clumps + strand normal + sheen; B = A + 8–12 shells (High only); C = A + silhouette fins | The user picks from side-by-side frames; B/C cost ≤ 1.5 ms on the M2 | A everywhere |
+| V4 Export fidelity | Sheen, morph names, `_SWAY` and actions survive export | Set them in code by name |
+| V5 Delivery | Vercel compresses `.glb`/`.hdr` and caches hashed assets as immutable | – |
+
+**Visual-bug disposition** (each verified by a test or screenshot):
+
+| Bug | Fix |
+|---|---|
+| HUD under toolbar | One top-bar grid (`elementFromPoint` at 6 viewports) |
+| Off-centre banner | Flex wrapper |
+| "Editing" badge during runs | One `sessionPhase` state |
+| 10-wide wrap; scarecrow overlap | 12×8 socket, props outside it |
+| Every crop is wheat; fake ripe field | Instanced per-crop stages driven by FarmModel |
+| Empty harvest plays full feedback | HarvestEmpty clip + soft thud |
+| Reduced-motion leaks | Coins removed; grain static |
+| Speed depends on refresh rate | Frame-time damping |
+| AO not DPR-scaled (`IslandFarm.tsx:386-388`) | N8AO inside the composer |
+| Deprecated shadow / Clock APIs | Replaced |
+| No WebGL fallback | Canvas `fallback`, SVG board, context restore |
+| `--font-sans` undefined | Tokens |
+| Music preference ignored | Read back on load |
+| 1,280 meshes | Instancing |
+| Render loop never pauses | RenderGovernor |
+| Shooting-star leak | Removed, plus a pooling/dispose leak test |
+| 150 ms page re-renders | External store with selectors |
+| Unlabelled canvas | Label + Field table |
+| Drag-only windows | Windows removed; keyboard splitters |
+| ~2:1 muted text | 6.6:1 |
+| Mobile collisions and faded farm | Lite layout |
+
+Also fixed: playback recomputing from frame 0; the Monaco CDN dependency and font-name mismatch; emoji toolbar glyphs; the celebration hidden from screen readers; tabs without arrow keys; `eslint-config-next` 16 alongside Next 15 (aligned to 15).
+
+---
+
+## 9. Verification: the quadruple check
+
+Every milestone runs layers 1-2; M9 and M16 run all four.
+
+**Layer 1: automated suite** (`npm run verify:all`, locally and in GitHub Actions; the repo is public, so standard runners cost nothing)
+- Typecheck, lint, unit tests (including save export/import and migration).
+- Every reference across 50 seeds plus variants; starters and fakes must fail.
+- Every drill key re-executed; IB coverage for every island shipped so far (77/77 at M16).
+- Asset sync: each `.blend` hash matches its export settings and GLB hash; budgets respected; no orphan GLBs; every clip, node and morph name the code references exists.
+- axe-core on every screen state.
+- **Pass:** 0 failures, 0 unexplained skips, 0 serious or critical accessibility issues.
+
+**Layer 2: browser** (Playwright on Chromium, Firefox and WebKit; widths 320, 375, 768, 1024, 1440, 1920)
+- Flows: onboarding; the help ladder (fail → hints → 5 fails → solution → assisted → variant → mastered); every drill type; breakpoints and trace table; research purchase and island travel; export/import; reload; reduced motion; keyboard-only.
+- Visual regression: frozen clock, seeded scene, fixed camera; one pinned baseline OS; ≤ 0.5% pixel difference; DOM overflow checks.
+- Scripted full playthrough with reference solutions: a screenshot per objective, a video per island, 0 console errors, 0 failed requests.
+- Performance: Lighthouse on the title and cockpit (LCP < 2.5 s, INP < 200 ms, CLS < 0.1, TBT < 200 ms); initial JS < 300 KB gzipped; High-tier p95 frame ≤ 12 ms on the M2 (the M1-floor gate), with the scripted camera benchmark at `/dev/bench`.
+
+**Layer 3: adversarial audit** (fresh agents, shared defect template)
+- Curriculum: every code vs the transcriptions; all objectives and lessons; ≥ 30% of drills sampled.
+- Bugs: malformed saves, rapid input, huge output, infinite loops, offline, full storage.
+- Visuals: every screenshot vs the M2 spec.
+- Blender: a headless `blender -b` re-export must match the shipped GLBs, including names, scale and origin.
+- **Pass:** no open critical or major defects, and every fix re-checked by a different fresh agent.
+
+**Layer 4: production smoke** (only after a go-ahead)
+- The deployed commit equals the approved tag.
+- Clean console at 375 and 1440 px.
+- Timed cold and warm Java runs through the sandbox; one SQL drill; one gate drill.
+- Export/import works; runtime logs clean for 30 min.
+- A rollback is prepared but runs only with approval.
+
+**Proof pack:** `proof/<M>/<date>-<sha>/README.md` is a table of layer / command / result / evidence: screenshots at key states, real test output, live URL plus step walkthrough, and metrics. Heavy artefacts are zipped onto that milestone's GitHub Release.
+
+---
+
+## 10. Tripwires and approvals
+
+| Action | Status |
+|---|---|
+| Commit staged work in the iCloud checkout; clone to `~/Developer/farm-bots`; new session there | Approved; done in M0 |
+| Install Amazon Corretto 17 (no-password user install; URL and size shown first); update the Blender MCP add-on | Approved; done in M0 |
+| Disk scan | Approved. **Every deletion asked individually** |
+| Delete the iCloud " 2" duplicates in the old checkout (`.git/refs/heads/codex/farm-bots-full-implementation 2`, `.git/index 2`, `.git/index 3`, `build/engine 2`) | Approved and done in M0, along with the backup's `node_modules` (643 MB) and `.next` (268 MB) |
+| `git rm` superseded files (handoff folder + zip, `island*.html`, `PixelFarm.tsx`, reference MP4s, Rive dependency) | Approved; done in M0. The 4 unused Quaternius GLBs go in M2, once their replacements ship |
+| Re-encode the 21 music tracks to about 112 kbps AAC | Approved |
+| New npm dependencies on the approved list (below) | Approved by the plan; pin exact versions |
+| Any dependency not on the list | Ask |
+| Asset downloads (Poly Haven CC0 HDRIs/textures) | Ask per batch, listing filename, source and size |
+| GitHub push + private Vercel preview per milestone | Approved (never `main`) |
+| Hobby WAF rate-limit rule | Approved to apply via CLI after showing the user the exact rule (M1 step 8; also listed in the step-12 production ask) |
+| Production deploy, alias rename, enabling Sandbox in production, fast-forwarding `main` | **Explicit go-ahead each time** |
+| Changing Deployment Protection | Ask first |
+| Any paid tier, new external service or account (e.g. a rate-limit store if Hobby WAF lacks rate limits) | **Hard stop, ask** |
+| Paid 3D generation credits | Not planned. Ask if the scripted Bossy fails its quality gate |
+| Higgsfield skills | Never (quarantined; see [CLAUDE.md](CLAUDE.md)) |
+
+**Approved new dependencies** (all pinned to exact versions): `@react-three/fiber`, `@react-three/drei`, `@react-three/postprocessing`, `postprocessing`, `zustand`, `botid`, `tailwindcss` + `@tailwindcss/postcss`, `monaco-editor` (self-hosted), `sql.js` (M6), `web-vitals`; dev: `@gltf-transform/*`, `sharp`, `stats-gl`, `@playwright/test`, `@axe-core/playwright`. `@vercel/sandbox` (now ^2.2.1) is pinned exactly in M1, and sql.js when it is added. Existing v1 dependencies keep their caret ranges until their milestone replaces or pins them.
+
+**User gates:** every milestone end (preview + proof pack); Bossy V2/V3; island concept renders; balance C1-C4; downloads; deletions; production. Anything with more than one defensible outcome goes to the user with a recommendation (AskUserQuestion). **Agent output never counts as user approval.**
+
+**Forensic protocol for every bug:** reproduce first, failing test, single root cause, minimal fix, re-run plus regression check.
+
+---
+
+## 11. Risks
+
+| Risk | Mitigation |
+|---|---|
+| **Hobby capacity:** about 5,000 runs per month and about 20 per minute in a burst; a full class could exhaust it | Going beyond it is a paid tier, so that is the user's decision |
+| **Content volume** (111 objectives / 459 drills) | M2 measures authoring speed before the parallel waves start |
+| **Agents solve better than beginners** | The user's playtests outrank the blind solver's numbers |
+| **Wrong transcriptions** | Every code needs ≥ 2 sources; the syllabus file changes only through a reviewed PR |
+| **Corretto drift** | Refresh snapshot G monthly |
+| **BotID Basic** stops only unsophisticated bots; Deep Analysis is Pro-only | WAF rate limit, body cap, semaphore; Pro is the user's decision |
+| **Pinning** | Pin `@vercel/sandbox` and sql.js to exact versions |
+| **Public repo:** answers are readable | Accepted by the user |
+| **SQLite gaps** (materialised views) | Simulated and labelled |

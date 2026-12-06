@@ -42,14 +42,9 @@ Short and current. Spec: [AGENTS.md](AGENTS.md). How to work: [CLAUDE.md](CLAUDE
 
 Each goes to the user with its recommendation before the step it blocks. Content-rule questions live in [STYLE.md](docs/content/STYLE.md) §11.
 
-| # | Question | Blocks | Recommendation |
-|---|---|---|---|
-| 1 | `RunRequest.files[≤12, ≤40 KB]`: 40 KB per file or in total? | M1 step 6 | In total: 12 × 40 KB would exceed the 256 KB body cap |
-| 2 | Mastery needs 3 credits across ≥ 2 objectives, but codes with one objective (all 13 Observatory codes: 13 objectives) can never reach it | M1 step 9 (save rules) | For a code with one objective, count passes on fresh variants as separate credits |
-| 3 | The save holds `failStreak` and `recapDue`, but the plan never says when a recap fires | M1 step 9 | Set `recapDue` after 3 failed runs in a row on a concept; offer that concept's lesson as a skippable recap |
-| 4 | R4 says the reference passes 50 seeds; M1 step 5 accepts 20 | M1 step 5 | Run 50: it satisfies both |
+None open. All four plan gaps were ruled on 2026-12-06 as recommended (AGENTS.md §2): 40 KB in total across a request's files; a single-objective concept masters through 3 different randomized variants; 3 failed runs in a row set `recapDue`; reference solutions pass 50 seeds.
 
-Resolved on 2026-12-06: the golden snapshot (switch to jlink + CDS), the production interim (leave production unchanged until the M1 step 12 go-ahead), and the bug IDs (defined in [docs/bugs.md](docs/bugs.md), pinned to `phase0-baseline`; C15, a run timeout that wipes the save, is new and critical).
+Also resolved on 2026-12-06: the golden snapshot (switch to jlink + CDS), the production interim (leave production unchanged until the M1 step 12 go-ahead), and the bug IDs (defined in [docs/bugs.md](docs/bugs.md), pinned to `phase0-baseline`; C15, a run timeout that wipes the save, is new and critical).
 
 ## Where things live
 

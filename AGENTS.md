@@ -47,7 +47,7 @@ v1 is the 2026-06 game, preserved at tag `phase0-baseline` (6dc1e65).
 | Curriculum | 14-concept beginner ladder: 33 objectives, 113 drills, 17 concept tags | 77 IB understandings: 111 objectives, 459 drills, 77 lessons (planned) |
 | Java allowed | Fixed beginner allow/forbid lists | Unlock by concept; STYLE.md dialect |
 | Checking | Checks read player `watch()` values; engine mutators were public | Hidden randomized tests, structure facts, operation counts, sealed module |
-| Mastery | Streak of 3 correct uses | 3 credits across ≥ 2 objectives (unassisted, new `codeHash`) |
+| Mastery | Streak of 3 correct uses | 3 credits across ≥ 2 objectives (unassisted, new `codeHash`); a single-objective concept needs 3 different randomized variants |
 | Runner on Vercel | `develop` code (since 6dc1e65): `DemoRunner` default, runs no player code. Live production (2026-06-22 CLI deploy of 235e2e6): `SandboxRunner` default; live runs unverified | Vercel Sandbox only; misconfiguration throws |
 | World | 2D grid plus a primitive 3D island (every crop rendered as wheat) | Script-built Blender 3D archipelago driven by real farm state |
 | Economy | None: objectives unlocked abilities | Resources plus research tree |
@@ -112,6 +112,10 @@ Rulings made after plan approval (same rules: final until the user changes them)
 | 2026-12-06 | Player Java | No nested, local or anonymous classes: one top-level type per file, at most 12 files ([STYLE.md](docs/content/STYLE.md) §1). The Gate rejects each with a message naming the feature |
 | 2026-12-06 | `watch()` caps | Per run: at most 32 distinct names; each value is cut to 120 characters, ending in "…". Still display-only and never graded; the envelope's 2 MB cap applies on top (§5.3) |
 | 2026-12-06 | Test coverage | Dev-only coverage tools approved: `@vitest/coverage-v8` 4.1.9 (web app) and JaCoCo 0.8.16 (engine; agent and CLI jars from Maven Central, checksum-pinned, never committed). Milestone proof packs report coverage against the 80% target |
+| 2026-12-06 | Run request size | At most 12 files and 40 KB in total across all files (UTF-8 bytes), inside the 256 KB body cap (§5.5) |
+| 2026-12-06 | Mastery, one-objective concepts | A concept with a single objective (all 13 Observatory concepts) earns its 3 credits from passes on 3 different randomized variants of that objective (§5.6) |
+| 2026-12-06 | Recap trigger | 3 failed runs in a row on one concept set `recapDue`: the game offers that concept's lesson as a skippable recap; any pass resets the streak (§5.6) |
+| 2026-12-06 | Reference seeds | Reference solutions must pass 50 seeds (rule R4), including in M1 step 5 |
 
 ---
 
@@ -270,7 +274,7 @@ Fate of the v1 files:
 
 ```
 RunRequest  {v: 2, runId, mode: "run" | "debug" | "drill", objectiveId,
-             wrapper: "strategy-body" | "none", files[≤ 12, ≤ 40 KB], save}
+             wrapper: "strategy-body" | "none", files[≤ 12, ≤ 40 KB in total], save}
 RunResponse {v: 2, runId, objectiveId, status, diagnostics[] (editor coordinates),
              run?, verdict? {passed, checks[], seed, codeHash, ops}, delta?, trace?, meta}
 ```
@@ -293,9 +297,9 @@ RunResponse {v: 2, runId, objectiveId, status, diagnostics[] (editor coordinates
 
 **Credit rules**
 - A pass earns credit only if it is unassisted and has a new `codeHash`.
-- A concept is mastered at 3 credits across ≥ 2 objectives, so pressing Run 3 times earns nothing.
+- A concept is mastered at 3 credits across ≥ 2 objectives, so pressing Run 3 times earns nothing. A concept with a single objective instead needs credits from 3 different randomized variants of it (user ruling 2026-12-06).
 - Concepts come from the registry, which fixes the v1 grid-totals stall (bug F3).
-- Per-concept recap state (`failStreak`, `recapDue`) is part of the save; the plan does not fix the recap trigger yet.
+- Per-concept recap state (`failStreak`, `recapDue`) is part of the save. 3 failed runs in a row on a concept set `recapDue`, and the game offers that concept's lesson as a skippable recap; any pass resets `failStreak` (user ruling 2026-12-06).
 
 **Help flow**
 - A "failed run" compiles, fails a case, and changed the code since the previous run.
@@ -637,7 +641,7 @@ The step table also cites bug IDs from the plan's audit. [docs/bugs.md](docs/bug
 | 2 | Port the engine to the `farmbots` module: BudgetStop, Watchdog, envelope, caps | `farm.setSignal(...)` fails to compile; `catch(Exception)` can't swallow the budget stop; a tick-free `while(true)` returns `time_limit` with partial frames within 6.5 s; a 50k-frame attempt still yields an envelope ≤ 2 MB (fixes bug S1 together with steps 3 and 4) |
 | 3 | Gate + FeatureSet + StructureRules + source map | An 80-case allow/deny corpus is 100% correct, including `System.exit` spelled with a unicode escape (backslash-u-0053 for the "S"), `Class.forName`, and a banned word inside a comment (allowed). Diagnostics land on the exact editor line/column (fixes C11, C12, bug S5) |
 | 4 | Harness, CaseRng, Shelf/Ledger, CheckDsl | Same seed gives a byte-identical verdict; a fresh loader resets static fields |
-| 5 | Registry + `content:gen`; port the existing 33 objectives onto R1-R5 (Home Farm / Market scenarios). Fix `yield`→`cropYield` (done in M0), the First Sprout starter, harvest-til-done deltas and nested-loop rules | 33/33 solutions pass on 20 seeds; 33/33 starters compile and fail; ≥ 2 fakes per objective fail; drift test green |
+| 5 | Registry + `content:gen`; port the existing 33 objectives onto R1-R5 (Home Farm / Market scenarios). Fix `yield`→`cropYield` (done in M0), the First Sprout starter, harvest-til-done deltas and nested-loop rules | 33/33 solutions pass on 50 seeds (R4; user ruling 2026-12-06); 33/33 starters compile and fail; ≥ 2 fakes per objective fail; drift test green |
 | 6 | Contract v2, runner selection, LocalRunner, test-only MockRunner; **delete DemoRunner** | Typos and forbidden combinations throw; malformed or oversized envelope gives `infra_error` (fixes C1, C2, C3, C8, C13, C14, bugs S2 and S3; C15 together with steps 9 and 10) |
 | 7 | `runner:snapshot` + SandboxRunner (`persistent:false`, deny-all, exit-code map) | Mocked unit tests, plus a live 10-run smoke with p50 ≤ 4.5 s (`npm run test:sandbox`) (fixes bugs S4 and S9) |
 | 8 | Route hardening: BotID, 400/403/409/413/429/503 mapping, `app/error.tsx` | A production-mode `curl` without BotID gets 403. Then **show the exact WAF rule and apply it via CLI** (fixes bug S6, C9) |

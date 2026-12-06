@@ -43,7 +43,7 @@ Each goes to the user with its recommendation before the step it blocks. Content
 
 | # | Question | Blocks | Recommendation |
 |---|---|---|---|
-| 1 | Golden snapshot: the plan's dnf-installed JDK misses S1's CPU budget (mean 3.01 CPU-s per run); switch to a jlink + CDS runtime built from the same Corretto 17? | M1 step 7 | Switch ([docs/spikes.md](docs/spikes.md)) |
+| 1 | Golden snapshot: the plan's dnf-installed JDK misses S1's CPU budget on the real workload (mean 3.10 CPU-s per run, limit 3); a jlink + CDS runtime built from the same Corretto 17 passes (mean 2.18). Switch? | M1 step 7 | Switch ([docs/spikes.md](docs/spikes.md), on branch `m1-foundation`) |
 | 2 | Live production runs `main`'s `SandboxRunner` with SDK defaults (open network, persistent, JDK install per call, a sandbox per page load). Leave it until the M1 step 12 go-ahead, or hotfix `main` now? | Now | Leave it: 6 such sandboxes since 2026-06-22 |
 | 3 | Bug IDs C1-C14 and S2-S9 are cited by M1 steps 3 and 6-10 but not defined in the plan | M1 step 3 | Asked the session that wrote the plan |
 | 4 | `RunRequest.files[≤12, ≤40 KB]`: 40 KB per file or in total? | M1 step 6 | In total: 12 × 40 KB would exceed the 256 KB body cap |

@@ -13,8 +13,11 @@ node_modules/
 next-env.d.ts
 *.tsbuildinfo
 
-# Java engine build output
+# Java engine build output (also holds build/tools/, e.g. the JaCoCo jars)
 build/
+
+# Test coverage reports (npm run test:coverage)
+coverage/
 
 # Local Claude / Serena state
 .claude/settings.local.json

@@ -27,7 +27,7 @@ components/   cockpit panels, FarmView (2D grid), IslandFarm.tsx (3D island), Ed
 lib/          runner/ (index, local, sandbox, demo, mock, precheck, stateCodec, response), drills, curriculum, persist, motion
 engine/       flat Java engine (Farm, Drone, Objective, Objectives, Progress, Runner, ...) + solutions/ (33 reference solutions)
 engine/src/   the sealed farmbots module (M1, in progress; exports only farmbots.api)
-scripts/      java-env.mjs (JDK 17 pin), engine-build.mjs + lib/engine-hash.mjs (module jar + engineHash), engine-verify.mjs
+scripts/      java-env.mjs (JDK 17 pin), engine-build.mjs + lib/engine-hash.mjs (module jar + engineHash), lib/jacoco.mjs (pinned JaCoCo jars), engine-verify.mjs
 tests/        Vitest suites
 public/       models/ (Quaternius GLBs), music/ (21 MP3 tracks)
 proof/M0/     baseline logs
@@ -45,6 +45,7 @@ Target (AGENTS.md §5.1): routes per screen; `components/{cockpit,world,screens,
 | `npm run lint` | ESLint, zero warnings allowed |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run test` | Vitest (`vitest run`) |
+| `npm run test:coverage` | Vitest with V8 coverage; reports in `coverage/` (gitignored). JaCoCo for the engine comes via `scripts/lib/jacoco.mjs` |
 | `npm run engine:build` | Build the `farmbots` module (`engine/src`) into `build/farmbots/farmbots.jar`; its engineHash goes to `build/farmbots/engine-hash.json` and into the jar |
 | `npm run engine:build:v1` | Compile the v1 flat engine (`engine/*.java`) into `build/engine` (until M1 step 5) |
 | `npm run engine:run` | Run the v1 engine `Runner` (run `engine:build:v1` first) |

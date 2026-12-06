@@ -107,4 +107,6 @@ Findings:
   - `print` without a newline.
 - **Spend:** 31 creations and 293.1 CPU-s (the API total equals the ledger); no snapshots created. Month to date: 173 creations (3.5% of 5,000) and 714.6 CPU-s (4.0% of 5 CPU-h).
 
-Consequence (locked plan): M1 step 11 (debug-run backend) moves to M2. The fallback, "approximate instrumentation (labelled) or a 5,000-step cap", needs a user ruling. A 5,000-step cap also misses 3 s (pooled p95 4,733 ms).
+Consequence (locked plan): M1 step 11 (debug-run backend) moves to M2. A 5,000-step cap would also miss 3 s (pooled p95 4,733 ms).
+
+**User ruling 2026-12-06:** debug runs use a fast statement-level tracer (probes inserted into the player's source; labelled "approximate"). This JDI recorder becomes the test oracle that every tracer trace must match. A short instrumentation spike runs before M2's debugger work (M2 step 5); if the tracer cannot match the oracle, debug runs use exact JDI capped at about 4,000 steps (AGENTS.md §2, §5.4).

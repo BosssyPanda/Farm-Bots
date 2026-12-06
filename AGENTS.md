@@ -116,6 +116,7 @@ Rulings made after plan approval (same rules: final until the user changes them)
 | 2026-12-06 | Mastery, one-objective concepts | A concept with a single objective (all 13 Observatory concepts) earns its 3 credits from passes on 3 different randomized variants of that objective (§5.6) |
 | 2026-12-06 | Recap trigger | 3 failed runs in a row on one concept set `recapDue`: the game offers that concept's lesson as a skippable recap; any pass resets the streak (§5.6) |
 | 2026-12-06 | Reference seeds | Reference solutions must pass 50 seeds (rule R4), including in M1 step 5 |
+| 2026-12-06 | Step debugger | Spike S3 failed on speed (20,000 JDI steps: p95 10-13 s against 3 s). Debug runs use a fast statement-level tracer instead: the engine inserts probes into the player's source before compiling, labelled "approximate" in the UI. The exact JDI recorder from spike S3 stays as the test oracle that every tracer trace must match. A short instrumentation spike runs before M2's debugger work; if the tracer cannot match the oracle, the fallback is exact JDI capped at about 4,000 steps (§5.4) |
 
 ---
 
@@ -265,10 +266,10 @@ Fate of the v1 files:
 
 ### 5.4 Step debugger (IB B2.1.4)
 
-- `mode: "debug"` launches the player program under **JDI** (`STEP_LINE`, filtered to player classes, compiled with `-g`).
+- `mode: "debug"` compiles the player program with engine-inserted statement probes (source level, through the javac Tree API; no new dependency) and runs it like a normal run, so a 20,000-step trace costs about as much as a run (user ruling 2026-12-06, after spike S3 failed on speed). The UI labels traces "approximate": they advance statement by statement and cannot pause inside one expression.
 - It records `{file, line, depth, method, changed locals, tick}`, capped at 20,000 steps / 10 s / 1.5 MB.
 - The browser replays the recording: step-back, breakpoints, hover values and auto-built trace tables.
-- Fallback if spike S3 fails: approximate statement instrumentation (labelled as such) or a 5,000-step cap.
+- **Test oracle:** the exact JDI recorder from spike S3 (`STEP_LINE`, filtered to player classes, compiled with `-g`; `spikes/s3-jdi/`). Every golden program's tracer trace must match its JDI trace. A short instrumentation spike proves this before M2's debugger work; if it cannot, debug runs fall back to exact JDI capped at about 4,000 steps.
 
 ### 5.5 Contract v2 (multi-file)
 
@@ -444,7 +445,7 @@ The start tier comes from viewport width (< 1024 px → Lite), memory, cores and
   - Right: file tabs, Monaco, a run bar (Mod+Enter, Stop, Step, Step back, 0.5–8× speed), Console / Trace.
 - **Focus mode:** `Mod+Shift+F` (also inside Monaco), or automatic on Run. A HUD keeps a 3-line code peek, watches, playback controls and Bossy's line.
 - **Self-hosted Monaco:** `scripts/copy-monaco.mjs` copies the editor into `public/monaco/vs`; `loader.config({paths: {vs: '/monaco/vs'}})`, so there are zero third-party requests. One model per file. ARIA tabs with arrow keys. Read-only files supported. Autocomplete provider for `drone.*`, `farm.*`, island APIs and unlocked Java, with hover docs linking to the codex.
-- **Debugger UI:** replays the JDI recording. Gutter breakpoints pause playback; step-back is free; a virtualized trace table seeks to a frame on click.
+- **Debugger UI:** replays the debug-run recording (§5.4) and shows the "approximate" label. Gutter breakpoints pause playback; step-back is free; a virtualized trace table seeks to a frame on click.
 
 | Width | Layout |
 |---|---|
@@ -647,14 +648,14 @@ The step table also cites bug IDs from the plan's audit. [docs/bugs.md](docs/bug
 | 8 | Route hardening: BotID, 400/403/409/413/429/503 mapping, `app/error.tsx` | A production-mode `curl` without BotID gets 403. Then **show the exact WAF rule and apply it via CLI** (fixes bug S6, C9) |
 | 9 | SaveV2, migration notice, reducer, world simulation, export/import | Identical code run 3 times earns 1 credit; export→import round-trips exactly; bad checksum or newer schema rejected; 2d-arrays stall impossible (fixes the mastery bugs and moisture 0; bug S8 is refuted, so only SaveV2's `long` tick is needed) |
 | 10 | Client wiring: single-flight RunController, save committed when the response arrives, playback ≤ 20 s with skip, `objectiveId` echoed, catalog bundled at build | C1-C7 regression tests pass (`tests/frontend-state.test.ts`), and C15's: a non-ok result leaves the save unchanged (its failing test is written before step 6) |
-| 11 | Debug-run backend (if spike S3 passes; otherwise moves to M2) | 10 golden traces match their expected trace tables |
+| 11 | Debug-run backend: **moved to M2 step 5** (spike S3 failed; instrumentation tracer per §5.4) | 10 golden traces match their expected trace tables and the JDI oracle |
 | 12 | Proof pack plus **production ask**: enable the sandbox runner in production, BotID, WAF rule, fast-forward `main` | Layer-1 suite green; preview walkthrough; then the live smoke test (layer 4) after go-ahead |
 
 | Spike | Pass | Fail → fallback |
 |---|---|---|
 | Spike S1, Sandbox (1 day) | Snapshot ≤ 2 GB; create p50 ≤ 1.5 s; end-to-end p50 ≤ 4.5 s and p95 ≤ 9 s; ≤ 3 CPU-s per run | Ask the user about pooled warm sandboxes (a shared microVM with a fresh JVM, Unix user and wipe per run; about 2× throughput, p50 ≈ 2.5 s) |
 | Spike S2, in-process Gate + compile (1 day) | Cold p95 ≤ 1.5 s on 1 vCPU | An AppCDS archive in G |
-| Spike S3, JDI (2 days) | 20,000 line steps with locals in ≤ 3 s p95; 10 golden programs exact | Approximate instrumentation (labelled) or a 5,000-step cap |
+| Spike S3, JDI (2 days) | 20,000 line steps with locals in ≤ 3 s p95; 10 golden programs exact | Approximate instrumentation (labelled) or a 5,000-step cap. **Result 2026-12-06:** failed on speed (p95 10-13 s; 10/10 exact). Ruled: instrumentation tracer with the JDI recorder as its oracle (§2, §5.4) |
 
 ### M2: Home Farm vertical slice
 
@@ -666,7 +667,7 @@ Content: **20 objectives / 80 drills** covering B1.1.1-4, B2.1.1-4 and B2.3.1-4,
 | 2 | **Ask:** HDRI download batch 1 (§6.7); write `art/LICENSES.md` | Approval logged |
 | 3 | FarmModel, PlaybackController, zustand stores | Matches the old `deriveState` on every fixture; seek ≤ 64 steps; page re-renders ≤ 2/s during playback (profiler trace) |
 | 4 | Tailwind, tokens, fonts, SVG icons | Contrast and undefined-variable tests pass; no emoji glyphs |
-| 5 | Cockpit, focus mode, responsive layout, Monaco (self-hosted, tabs, autocomplete), debugger UI; old scene still mounted | Zero third-party requests; full run keyboard-only; axe clean |
+| 5 | Cockpit, focus mode, responsive layout, Monaco (self-hosted, tabs, autocomplete), debugger UI; old scene still mounted. Also the debug-run backend moved from M1 step 11: instrumentation spike first, then the tracer (§5.4) | Zero third-party requests; full run keyboard-only; axe clean; 10 golden traces match the JDI oracle |
 | 6 | Asset pipeline end to end on a test asset | Contract test passes; renaming a clip makes it fail (both logs) |
 | 7 | Spike V1 (performance + look, greybox) | V1 criteria below |
 | 8 | Bossy through gates V2 (quality, user approval) and V3 (fur) | User approval recorded against `sourceHash` |

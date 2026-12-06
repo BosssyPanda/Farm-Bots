@@ -16,5 +16,9 @@ next-env.d.ts
 # Java engine build output
 build/
 
-# Local Claude settings
+# Local Claude / Serena state
 .claude/settings.local.json
+.serena/
+
+# Local env files (written by `vercel link` / `vercel env pull`, e.g. .env.local); never commit
+.env*

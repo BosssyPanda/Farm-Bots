@@ -1,0 +1,11 @@
+s1 failed: jlink runtime build failed (exit 1): stdout: /mnt/jdk/jdk.tgz: OK
+Error: java.io.IOException: Cannot run program "objcopy": error=2, No such file or directory | stderr: + mkdir -p /mnt/jdk
++ mount -t tmpfs -o size=1200m tmpfs /mnt/jdk
++ curl -fsSL -o /mnt/jdk/jdk.tgz https://corretto.aws/downloads/latest/amazon-corretto-17-x64-linux-jdk.tar.gz
+++ curl -fsSL https://corretto.aws/downloads/latest_sha256/amazon-corretto-17-x64-linux-jdk.tar.gz
++ expected=d8a350b5988f58e6186ddc1db584af170e9d56862816d4a578e9570d85307e2c
++ sha256sum -c -
++ echo 'd8a350b5988f58e6186ddc1db584af170e9d56862816d4a578e9570d85307e2c  /mnt/jdk/jdk.tgz'
++ mkdir /mnt/jdk/x
++ tar -xzf /mnt/jdk/jdk.tgz -C /mnt/jdk/x --strip-components=1
++ /mnt/jdk/x/bin/jlink --add-modules java.se,jdk.compiler,jdk.jdi,jdk.jdwp.agent,jdk.zipfs,jdk.unsupported --strip-debug --no-man-pages --no-header-files --output /opt/farmbots-jre

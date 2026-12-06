@@ -1,0 +1,3 @@
+wrote ~/Developer/farm-bots/spikes/s1-sandbox/results-build.json
+node --env-file=.env.local spikes/s1-sandbox/s1.mjs build  0.52s user 0.13s system 2% cpu 28.007 total
+exit 0

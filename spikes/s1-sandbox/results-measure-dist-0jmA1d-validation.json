@@ -1,0 +1,79 @@
+{
+  "measuredAt": "2026-12-06T13:53:45.299Z",
+  "summary": {
+    "snapshotId": "snap_fpBhez3LAXp9OVkDfs6ZML0jmA1d",
+    "probe": "java -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Xmx384m -XX:+ExitOnOutOfMemoryError -p /vercel/sandbox -m s2spike measure",
+    "uploadedJars": [
+      {
+        "path": "/vercel/sandbox/farmbots.jar",
+        "bytes": 3773
+      },
+      {
+        "path": "/vercel/sandbox/s2-spike.jar",
+        "bytes": 38263
+      }
+    ],
+    "networkDenyAll": {
+      "blocked": true,
+      "curlExitCode": 6,
+      "detail": "curl: (6) Could not resolve host: example.com"
+    },
+    "succeeded": "1/1",
+    "createMs": {
+      "p50": 572,
+      "p95": 572,
+      "max": 572,
+      "n": 1
+    },
+    "e2eMs": {
+      "p50": 3412,
+      "p95": 3412,
+      "max": 3412,
+      "n": 1
+    },
+    "execMs": {
+      "p50": 2081,
+      "p95": 2081,
+      "max": 2081,
+      "n": 1
+    },
+    "rttMs": {
+      "p50": 1171,
+      "p95": 1171,
+      "max": 1171,
+      "n": 1
+    },
+    "cpuMs": {
+      "p50": 2042,
+      "p95": 2042,
+      "max": 2042,
+      "n": 1
+    },
+    "pass": {
+      "allRunsSucceeded": true,
+      "createP50": true,
+      "e2eP50": true,
+      "e2eP95": true,
+      "cpuPerRun": true,
+      "networkBlocked": true
+    }
+  },
+  "runs": [
+    {
+      "createMs": 572,
+      "writeMs": 760,
+      "execMs": 2081,
+      "e2eMs": 3412,
+      "exitCode": 0,
+      "output": "{\"mode\":\"measure\",\"iteration\":1,\"phasesMs\":{\"setup\":98.21,\"parse\":136.98,\"analyze\":281.82,\"gate\":5.63,\"generate\":28.68,\"defineRun\":3.48},\"playerOutput\":\"even field: 25 harvested\",\"mainEpochMs\":1796565221713,\"jvmStartToMainMs\":47,\"mxbeanMs\":9.29,\"cpuMs\":590}",
+      "rttMs": 1171,
+      "stopMs": 1392,
+      "cpuMs": 2042,
+      "cpuSource": "stop",
+      "networkTransfer": {
+        "ingress": 46607,
+        "egress": 5765
+      }
+    }
+  ]
+}

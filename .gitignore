@@ -22,3 +22,6 @@ build/
 
 # Local env files (written by `vercel link` / `vercel env pull`, e.g. .env.local); never commit
 .env*
+
+# Spike build outputs (spikes/s2-compile-gate/run.mjs rebuilds them)
+spikes/**/*.jar

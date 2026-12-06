@@ -1,0 +1,7 @@
+jlink-cds 1/6: create 626 ms, cpu 1684 ms (stop)
+jlink-cds 2/6: create 536 ms, cpu 1597 ms (stop)
+jlink-cds 3/6: create 532 ms, cpu 1345 ms (stop)
+jlink-cds 4/6: create 537 ms, cpu 1821 ms (stop)
+jlink-cds 5/6: create 633 ms, cpu 2006 ms (stop)
+jlink-cds 6/6: create 510 ms, cpu 1464 ms (stop)
+wrote ~/Developer/farm-bots/spikes/s1-sandbox/results-cpu-jlink-cds.json

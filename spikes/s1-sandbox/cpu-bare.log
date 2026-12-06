@@ -1,0 +1,7 @@
+bare 1/6: create 540 ms, cpu 790 ms (stop)
+bare 2/6: create 387 ms, cpu 770 ms (stop)
+bare 3/6: create 846 ms, cpu 759 ms (stop)
+bare 4/6: create 403 ms, cpu 897 ms (stop)
+bare 5/6: create 402 ms, cpu 740 ms (stop)
+bare 6/6: create 398 ms, cpu 874 ms (stop)
+wrote ~/Developer/farm-bots/spikes/s1-sandbox/results-cpu-bare.json

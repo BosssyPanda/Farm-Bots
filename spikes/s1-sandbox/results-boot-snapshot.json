@@ -1,0 +1,42 @@
+{
+  "source": "snap_v3HCVLzivQQYhP3ShamWpyMyG0HM",
+  "createMs": 1540,
+  "probeMs": 4150,
+  "probe": [
+    "6.26 5.14",
+    "---",
+    "cpu  53 0 29 514 19 0 0 5 0 0",
+    "---",
+    "sandbox-init",
+    "---",
+    "1",
+    "---",
+    "    PID ELAPSED     TIME COMMAND",
+    "      1       1 00:00:00 /run/vercel/share/sandbox-init --socket=/run/vercel/share/init.sock --pubkey=Tn7jCrDnaE0imVn09pBX8Ti2jCSPbAHn2WKQnTr25Qg=",
+    "      9       1 00:00:00 sudo sh -c update-ca-trust || update-ca-certificates",
+    "     11       1 00:00:00 sh -c update-ca-trust || update-ca-certificates",
+    "     12       1 00:00:00 /usr/bin/sh /usr/bin/update-ca-trust",
+    "     17       0 00:00:00 /usr/bin/trust extract --format=java-cacerts --filter=ca-anchors --overwrite --purpose server-auth /etc/pki/ca-trust/extracted/java/cacerts",
+    "     18       0 00:00:00 sh -c cat /proc/uptime; echo ---; head -1 /proc/stat; echo ---; cat /proc/1/comm; echo ---; nproc; echo ---; ps -eo pid,etimes,time,args --sort=-time | head -12; echo ---; sleep 3; echo ---; cat /proc/uptime; echo ---; head -1 /proc/stat; echo ---; ps -eo pid,etimes,time,args --sort=-time | head -12",
+    "     23       0 00:00:00 ps -eo pid,etimes,time,args --sort=-time",
+    "     24       0 00:00:00 /usr/bin/coreutils --coreutils-prog-shebang=head /usr/bin/head -12",
+    "---",
+    "---",
+    "9.30 7.85",
+    "---",
+    "cpu  79 0 33 785 19 0 0 6 0 0",
+    "---",
+    "    PID ELAPSED     TIME COMMAND",
+    "      1       4 00:00:00 /run/vercel/share/sandbox-init --socket=/run/vercel/share/init.sock --pubkey=Tn7jCrDnaE0imVn09pBX8Ti2jCSPbAHn2WKQnTr25Qg=",
+    "     18       3 00:00:00 sh -c cat /proc/uptime; echo ---; head -1 /proc/stat; echo ---; cat /proc/1/comm; echo ---; nproc; echo ---; ps -eo pid,etimes,time,args --sort=-time | head -12; echo ---; sleep 3; echo ---; cat /proc/uptime; echo ---; head -1 /proc/stat; echo ---; ps -eo pid,etimes,time,args --sort=-time | head -12",
+    "     32       0 00:00:00 ps -eo pid,etimes,time,args --sort=-time",
+    "     33       0 00:00:00 /usr/bin/coreutils --coreutils-prog-shebang=head /usr/bin/head -12"
+  ],
+  "stopMs": 1345,
+  "cpuMs": 3249,
+  "cpuSource": "stop",
+  "networkTransfer": {
+    "ingress": 3389,
+    "egress": 4074
+  }
+}

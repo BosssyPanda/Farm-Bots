@@ -1,0 +1,37 @@
+{
+  "variant": "lean",
+  "sandboxName": "amaranth-complete-marsupial-KU1F5e",
+  "createMs": 541,
+  "os": "\"Amazon Linux 2023.12.20261127\"",
+  "arch": "x86_64",
+  "install": {
+    "method": "dnf java-17-amazon-corretto-devel",
+    "ms": 20554
+  },
+  "sizesAfterInstall": [
+    "200M\t/var/cache/dnf",
+    "238M\t/usr/lib/jvm",
+    "30M\t/usr/share/doc",
+    "8.5M\t/usr/share/man",
+    "/dev/vdb         64G  2.4G   62G   4% /",
+    "233"
+  ],
+  "sizesAfterClean": [
+    "0\t/var/cache/dnf",
+    "238M\t/usr/lib/jvm",
+    "30M\t/usr/share/doc",
+    "8.5M\t/usr/share/man",
+    "/dev/vdb         64G  2.2G   62G   4% /",
+    "233"
+  ],
+  "javaVersion": "openjdk version \"17.0.21.1\" 2026-11-17 LTS",
+  "hasJdkCompiler": true,
+  "hasJdkJdi": true,
+  "rootDisk": "/dev/vdb         64G  2.2G   62G   4% /",
+  "snapshotMs": 2362,
+  "snapshotId": "snap_9OcEkPImmEbpJTuFhfGZWZOVj9wS",
+  "snapshotSizeBytes": 635642718,
+  "snapshotSizeGB": 0.636,
+  "snapshotExpiresInDays": 14,
+  "passSnapshotSize": true
+}

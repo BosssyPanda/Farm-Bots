@@ -1,0 +1,29 @@
+{
+  "variant": "jlink",
+  "sandboxName": "blue-weekly-cricket-BLHCjG",
+  "createMs": 607,
+  "os": "\"Amazon Linux 2023.12.20261127\"",
+  "arch": "x86_64",
+  "install": {
+    "method": "corretto.aws latest tarball in tmpfs, jlink java.se,jdk.compiler,jdk.jdi,jdk.jdwp.agent,jdk.zipfs,jdk.unsupported",
+    "ms": 17274
+  },
+  "sizesAfterInstall": [
+    "8.0K\t/var/cache/dnf",
+    "121M\t/opt/farmbots-jre",
+    "30M\t/usr/share/doc",
+    "8.5M\t/usr/share/man",
+    "/dev/vdb         64G  2.1G   62G   4% /",
+    "229"
+  ],
+  "javaVersion": "openjdk version \"17.0.21.1\" 2026-11-17 LTS",
+  "hasJdkCompiler": true,
+  "hasJdkJdi": true,
+  "rootDisk": "/dev/vdb         64G  2.1G   62G   4% /",
+  "snapshotMs": 2389,
+  "snapshotId": "snap_fpBhez3LAXp9OVkDfs6ZML0jmA1d",
+  "snapshotSizeBytes": 307646432,
+  "snapshotSizeGB": 0.308,
+  "snapshotExpiresInDays": 1,
+  "passSnapshotSize": true
+}

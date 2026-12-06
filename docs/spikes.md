@@ -59,7 +59,7 @@ Inside the guest, `/proc/stat` shows about 1.1 s busy for a G boot, against 3.25
 
 - With the plan's G: **fail** on CPU (mean 3.10 s). Monthly runs would be CPU-bound at about 5,800, and the M1 harness (20-40 hidden cases per objective, frames) adds CPU on top of this workload.
 - With G-jlink-cds: **pass** at p50 and mean (mean 2.18 s, so creations, not CPU, bind first); 2 of 30 runs were slightly over 3 s (p95 3.12 s). It keeps one fresh microVM per run.
-- Decision pending with the user: switch the golden snapshot to G-jlink-cds (a change to the plan's G spec), or take the plan's fail path (pooled warm sandboxes). The choice is needed by M1 step 7.
+- **User ruling 2026-12-06:** the golden snapshot switches to G-jlink-cds, one fresh microVM per run (AGENTS.md §2 and §5.2). The plan's fail path (pooled warm sandboxes) is not taken.
 
 ### Spend
 

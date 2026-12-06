@@ -109,6 +109,9 @@ Rulings made after plan approval (same rules: final until the user changes them)
 |---|---|---|
 | 2026-12-06 | Golden snapshot | **jlink + CDS runtime** built from the pinned Corretto 17 archive replaces the dnf-installed JDK (§5.2). Spike S1: the dnf image misses the 3 CPU-s per-run budget (mean 3.10 on the real workload); the jlink image passes (mean 2.18) at half the size ([docs/spikes.md](docs/spikes.md)) |
 | 2026-12-06 | Player Java | Also never in player-facing code: method references (`::`), switch expressions and arrow labels, text blocks, `instanceof` pattern matching, sealed types ([STYLE.md](docs/content/STYLE.md) §1, §11 Q1) |
+| 2026-12-06 | Player Java | No nested, local or anonymous classes: one top-level type per file, at most 12 files ([STYLE.md](docs/content/STYLE.md) §1). The Gate rejects each with a message naming the feature |
+| 2026-12-06 | `watch()` caps | Per run: at most 32 distinct names; each value is cut to 120 characters, ending in "…". Still display-only and never graded; the envelope's 2 MB cap applies on top (§5.3) |
+| 2026-12-06 | Test coverage | Dev-only coverage tools approved: `@vitest/coverage-v8` 4.1.9 (web app) and JaCoCo 0.8.16 (engine; agent and CLI jars from Maven Central, checksum-pinned, never committed). Milestone proof packs report coverage against the 80% target |
 
 ---
 
@@ -242,7 +245,7 @@ Fate of the v1 files:
   - The v1 regex precheck becomes advisory only.
 - **Hidden harness:**
   - 20–40 cases per objective from a server seed, each on a fresh loader with 250 ms and 200k steps. The first failing case is shown in plain words.
-  - Grading observes only engine-owned state, return values and operation counters. **`watch()` is display-only.**
+  - Grading observes only engine-owned state, return values and operation counters. **`watch()` is display-only** (at most 32 names per run, values cut to 120 characters; §2).
 - **Operation counting:** `Shelf.compare/swap` and `Ledger.probe` cost ticks and are the only way to read values (e.g. binary search ≤ ⌈log₂(n+1)⌉ probes).
 - **`BudgetStop extends Error`**, so `catch (Exception e)` cannot swallow the budget stop.
 
@@ -765,7 +768,7 @@ Every milestone runs layers 1-2; M9 and M16 run all four.
 | Paid 3D generation credits | Not planned. Ask if the scripted Bossy fails its quality gate |
 | Higgsfield skills | Never (quarantined; see [CLAUDE.md](CLAUDE.md)) |
 
-**Approved new dependencies** (all pinned to exact versions): `@react-three/fiber`, `@react-three/drei`, `@react-three/postprocessing`, `postprocessing`, `zustand`, `botid`, `tailwindcss` + `@tailwindcss/postcss`, `monaco-editor` (self-hosted), `sql.js` (M6), `web-vitals`; dev: `@gltf-transform/*`, `sharp`, `stats-gl`, `@playwright/test`, `@axe-core/playwright`. `@vercel/sandbox` (now ^2.2.1) is pinned exactly in M1, and sql.js when it is added. Existing v1 dependencies keep their caret ranges until their milestone replaces or pins them.
+**Approved new dependencies** (all pinned to exact versions): `@react-three/fiber`, `@react-three/drei`, `@react-three/postprocessing`, `postprocessing`, `zustand`, `botid`, `tailwindcss` + `@tailwindcss/postcss`, `monaco-editor` (self-hosted), `sql.js` (M6), `web-vitals`; dev: `@gltf-transform/*`, `sharp`, `stats-gl`, `@playwright/test`, `@axe-core/playwright`, `@vitest/coverage-v8` (user ruling 2026-12-06). Also approved 2026-12-06: the JaCoCo 0.8.16 agent and CLI jars, fetched from Maven Central against pinned SHA-256 checksums and never committed. `@vercel/sandbox` (now ^2.2.1) is pinned exactly in M1, and sql.js when it is added. Existing v1 dependencies keep their caret ranges until their milestone replaces or pins them.
 
 **User gates:** every milestone end (preview + proof pack); Bossy V2/V3; island concept renders; balance C1-C4; downloads; deletions; production. Anything with more than one defensible outcome goes to the user with a recommendation (AskUserQuestion). **Agent output never counts as user approval.**
 

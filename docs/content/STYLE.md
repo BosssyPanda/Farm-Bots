@@ -7,7 +7,7 @@ Rules for all player-facing content: lessons, objective briefings, starters, hin
 | Rule | Detail |
 |---|---|
 | Version | Java 17 as compiled by Amazon Corretto 17, locally and in the sandbox |
-| Never in player-facing code | `var`, records, lambdas, streams; also method references (`::`), switch expressions and arrow labels (`case ... ->`), text blocks, `instanceof` pattern matching, sealed types (user ruling 2026-12-06, §11 Q1). The Gate rejects each with a message naming the feature |
+| Never in player-facing code | `var`, records, lambdas, streams; also method references (`::`), switch expressions and arrow labels (`case ... ->`), text blocks, `instanceof` pattern matching, sealed types (user ruling 2026-12-06, §11 Q1); nested, local and anonymous classes (user ruling 2026-12-06: one top-level type per file). The Gate rejects each with a message naming the feature |
 | Unlocked Java only | Use only the Java features unlocked at that point in the research tree. Example: `ArrayList` appears only from Market Town (feature gate `java.arraylist`). A locked feature is a Gate error that says "unlocks at <island>" and names the unlocking objective |
 | Safety denylist (never, anywhere) | I/O outside the Archive's virtual folder; reflection; threads; `System.exit`, `System.getenv` and similar `System` calls; `native`; catching `Throwable` or `Error` |
 | Taught algorithms by hand | Where a code teaches implementing an algorithm or structure (search, sort, stack, queue, linked list, BST), the player writes it. Library structures the syllabus names (`ArrayList`, `HashMap`, `HashSet`) are used, not reimplemented. Structure rules and operation counting (`Shelf.compare/swap`, `Ledger.probe`) prove it (rule R3) |

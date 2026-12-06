@@ -1,19 +1,19 @@
 # Content style guide
 
-Rules for all player-facing content: lessons, objective briefings, starters, hints, worked solutions, drills, codex entries, story lines and failure messages. Sources: untagged rules come from the approved plan, as recorded in [AGENTS.md](../../AGENTS.md) §5.3 and §5.8. Rules tagged **(proposed)** were drafted for this guide and are not in the plan: they are user-visible copy rules, so they await the user's ruling (§11 Q7) and the style reviewer treats them as advisory until then. `content:lint` (planned) enforces the measurable rules; the style reviewer ([docs/agents/style-reviewer.md](../agents/style-reviewer.md)) checks the rest. §11 lists open questions that need a user ruling: Q1, Q2 and Q7 before M1 step 5 (the 33 ported objectives), the rest before M2 step 12.
+Rules for all player-facing content: lessons, objective briefings, starters, hints, worked solutions, drills, codex entries, story lines and failure messages. Sources: untagged rules come from the approved plan, as recorded in [AGENTS.md](../../AGENTS.md) §5.3 and §5.8. Rules tagged **(proposed)** were drafted for this guide and are not in the plan: they are user-visible copy rules, so they await the user's ruling (§11 Q7) and the style reviewer treats them as advisory until then. `content:lint` (planned) enforces the measurable rules; the style reviewer ([docs/agents/style-reviewer.md](../agents/style-reviewer.md)) checks the rest. §11 lists open questions that need a user ruling: Q2 and Q7 before M1 step 5 (the 33 ported objectives), the rest before M2 step 12. Q1 was ruled on 2026-12-06.
 
 ## 1. Java: IB-style Java 17
 
 | Rule | Detail |
 |---|---|
 | Version | Java 17 as compiled by Amazon Corretto 17, locally and in the sandbox |
-| Never in player-facing code | `var`, records, lambdas, streams |
+| Never in player-facing code | `var`, records, lambdas, streams; also method references (`::`), switch expressions and arrow labels (`case ... ->`), text blocks, `instanceof` pattern matching, sealed types (user ruling 2026-12-06, §11 Q1). The Gate rejects each with a message naming the feature |
 | Unlocked Java only | Use only the Java features unlocked at that point in the research tree. Example: `ArrayList` appears only from Market Town (feature gate `java.arraylist`). A locked feature is a Gate error that says "unlocks at <island>" and names the unlocking objective |
 | Safety denylist (never, anywhere) | I/O outside the Archive's virtual folder; reflection; threads; `System.exit`, `System.getenv` and similar `System` calls; `native`; catching `Throwable` or `Error` |
 | Taught algorithms by hand | Where a code teaches implementing an algorithm or structure (search, sort, stack, queue, linked list, BST), the player writes it. Library structures the syllabus names (`ArrayList`, `HashMap`, `HashSet`) are used, not reimplemented. Structure rules and operation counting (`Shelf.compare/swap`, `Ledger.probe`) prove it (rule R3) |
 | Engine import | The runner adds `import farmbots.api.*;` on line 1 with no line shift. Content never shows or imports engine internals |
 | Formatting (proposed) | As in the existing reference solutions (`engine/solutions/*.java`): 4-space indent, opening brace on the same line, camelCase variables and methods, PascalCase types |
-| Not applicable | Generic modern-Java advice that recommends records, `var` or streams does not apply to player-facing content. Whether text blocks, switch expressions and other newer syntax are banned is open question 1 (§11) |
+| Not applicable | Generic modern-Java advice that recommends records, `var` or streams does not apply to player-facing content, and neither does advice that recommends the newer syntax banned above |
 
 Beginner islands show only the method body (`wrapper: "strategy-body"`); OOP islands show one tab per file, one top-level type per file, at most 12 files.
 
@@ -149,7 +149,7 @@ Non-coding codes still get runnable objectives:
 
 | # | Question | Recommendation |
 |---|---|---|
-| 1 | The plan bans `var`, records, lambdas and streams. Are method references (`::`), switch expressions and arrow labels, text blocks, `instanceof` pattern matching and sealed types also banned? | Ban all five in player-facing content: they are outside IB-style Java |
+| 1 | The plan bans `var`, records, lambdas and streams. Are method references (`::`), switch expressions and arrow labels, text blocks, `instanceof` pattern matching and sealed types also banned? | **Ruled 2026-12-06:** ban all five in player-facing content (§1) |
 | 2 | Does the 25-line limit cover objective starters and reference solutions, or only drills and lesson examples? | Drills and lesson examples only: `crate-ledger`'s BST removal cannot fit in 25 lines |
 | 3 | Which reading-grade formula does `content:lint` use? | Flesch-Kincaid grade level, measured on prose only (code excluded) |
 | 4 | Over what set is "correct position ≤ 40% per slot" measured? | Across all drills of the same slot within one island |

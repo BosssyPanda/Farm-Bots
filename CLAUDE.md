@@ -4,7 +4,7 @@ How to work here. **[AGENTS.md](AGENTS.md) is the source of truth** for what we 
 
 ## What this is
 
-Farm Bots: Archipelago is a browser game (Next.js 15 on Vercel) in which a solo learner writes real Java 17 to automate Bossy, a foreman panda with a drone-pack, across a 3D archipelago that covers the 77 in-scope understandings of the IB DP Computer Science guide (SL + HL: every programming-related one plus the Theme A extras). Player Java runs in Vercel Sandbox, where hidden randomized tests plus structure checks and operation counts decide a pass, and the browser replays the returned frame stream; SQL and logic-gate tasks run in the browser. The repo is mid-overhaul (M0, 2026-12-06): AGENTS.md describes the target; the code is still v1.
+Farm Bots: Archipelago is a browser game (Next.js 15 on Vercel) in which a solo learner writes real Java 17 to automate Bossy, a foreman panda with a drone-pack, across a 3D archipelago that covers the 77 in-scope understandings of the IB DP Computer Science guide (SL + HL: every programming-related one plus the Theme A extras). Player Java runs in Vercel Sandbox, where hidden randomized tests plus structure checks and operation counts decide a pass, and the browser replays the returned frame stream; SQL and logic-gate tasks run in the browser. The repo is mid-overhaul (M0 approved 2026-12-06; M1 in progress on branch `m1-foundation`): AGENTS.md describes the target; the code is still v1.
 
 ## Where things live
 

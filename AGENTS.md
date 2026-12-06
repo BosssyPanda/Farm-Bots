@@ -30,7 +30,7 @@ Sections: 1 Product · 2 Decisions · 3 IB coverage map · 4 Play loop · 5 Arch
 ### Invariants
 
 1. **Java features unlock by concept** (research-tree style). Example: `java.arraylist` unlocks at Market Town. Using a locked feature is a Gate error that says "unlocks at <island>" and names the unlocking objective. The v1 beginner allow/forbid lists no longer apply.
-2. **Player-facing Java follows [docs/content/STYLE.md](docs/content/STYLE.md):** IB-style Java 17 with no `var`, records, lambdas or streams.
+2. **Player-facing Java follows [docs/content/STYLE.md](docs/content/STYLE.md):** IB-style Java 17 with no `var`, records, lambdas or streams, and none of the newer syntax STYLE.md §1 bans.
 3. **The player edits only player files:** the method body on beginner islands (`wrapper: "strategy-body"`), one tab per file on OOP islands (at most 12 files). Never the engine, checks, objectives or infrastructure.
 4. **Untrusted code never runs on the Vercel function host.** Production runs player code only in Vercel Sandbox. `LocalRunner` exists for development on the developer's machine; `local` and `mock` throw on Vercel.
 5. **Every objective is passable only with its concept** (rules R1-R5, §5.3). Grading never reads `watch()`.
@@ -102,6 +102,13 @@ v1 is the 2026-06 game, preserved at tag `phase0-baseline` (6dc1e65).
 | Music | **Re-encode** the 21 tracks from 192 kbps MP3 to about 112 kbps AAC (about 40% smaller); originals stay in git history |
 
 M0 facts on this table (2026-12-06): 3.02:1 is ink `#F7EFE2` on `#E0653C`; pure white measures 3.44:1 and `#1A0F0A` 5.46:1, so the ruling (dark text on accent buttons) stands. The fifth drill slot is category-dependent (§5.8). The milestone plan (§8) counts 111 objectives and 459 drills.
+
+Rulings made after plan approval (same rules: final until the user changes them):
+
+| Date | Area | Ruling |
+|---|---|---|
+| 2026-12-06 | Golden snapshot | **jlink + CDS runtime** built from the pinned Corretto 17 archive replaces the dnf-installed JDK (§5.2). Spike S1: the dnf image misses the 3 CPU-s per-run budget (mean 3.10 on the real workload); the jlink image passes (mean 2.18) at half the size ([docs/spikes.md](docs/spikes.md)) |
+| 2026-12-06 | Player Java | Also never in player-facing code: method references (`::`), switch expressions and arrow labels, text blocks, `instanceof` pattern matching, sealed types ([STYLE.md](docs/content/STYLE.md) §1, §11 Q1) |
 
 ---
 
@@ -186,10 +193,11 @@ Fate of the v1 files:
 ### 5.2 Execution (Vercel Sandbox, free Hobby tier)
 
 **Golden snapshot G**
-- `node24` runtime plus `java-17-amazon-corretto-devel`, including the `jdk.compiler` and `jdk.jdi` modules.
+- `node24` runtime plus a jlink runtime of Amazon Corretto 17 (user ruling 2026-12-06, §2), installed at `/opt/farmbots-jre` and linked as `/usr/local/bin/java`.
+- Built from the Corretto 17 Linux x64 archive, sha256-checked, unpacked in RAM (tmpfs) so only the runtime reaches the snapshot: `jlink --add-modules java.se,jdk.compiler,jdk.jdi,jdk.jdwp.agent,jdk.zipfs,jdk.unsupported --strip-java-debug-attributes --no-man-pages --no-header-files --generate-cds-archive`. Spike S1 measured 0.31 GB and a mean 2.18 CPU-s per run ([docs/spikes.md](docs/spikes.md)).
 - Created with `snapshot({expiration: 0})` by `npm run runner:snapshot`; the id is stored in `runner/snapshot.json`.
 - The engine jar is uploaded per run, so content changes never need a new snapshot.
-- Refresh G monthly for Corretto patches; delete superseded snapshots.
+- Refresh G monthly from the latest Corretto 17 archive; delete superseded snapshots.
 
 **Per run**
 1. `Sandbox.create({source: snapshot, vcpus: 1, networkPolicy: "deny-all", persistent: false, timeout: 120 s})`. `persistent: false` fixes bug S9: SDK v2 sandboxes default to persistent.
@@ -328,7 +336,7 @@ RunResponse {v: 2, runId, objectiveId, status, diagnostics[] (editor coordinates
 
   Results are locked in `verify.lock.json`, and CI re-runs every key.
 - **`content:lint`:** programs ≤ 25 lines; 4 unique choices, with the correct position ≤ 40% per slot; only Java unlocked by that point; reading grade ≤ 8; duplicate detection.
-- **Style:** [docs/content/STYLE.md](docs/content/STYLE.md) sets IB-style Java 17 (no `var`, records, lambdas or streams) and IB command terms.
+- **Style:** [docs/content/STYLE.md](docs/content/STYLE.md) sets IB-style Java 17 (no `var`, records, lambdas, streams or the newer syntax it lists) and IB command terms.
 - **Story:** each story line is ≤ 2 lines of ≤ 140 characters in Bossy's voice and never names the technique.
 - **Agent pipeline per island** (role prompts in [docs/agents/](docs/agents/)):
 
@@ -603,7 +611,7 @@ Order: M0 → M1 foundation → M2 playable Home Farm slice → one milestone pe
 
 ### M0: Relocate and baseline
 
-Steps (plan): 1 commit the staged work; 2 clone to `~/Developer/farm-bots`, tags, `develop`, push; 3 new session there; 4 Java (Corretto 17, `scripts/java-env.mjs`); 5 read-only disk scan, each deletion approved individually; 6 baseline (`npm ci`, lint, typecheck, test, `engine:build`, `engine:verify`) recorded in `proof/M0/`; 7 Blender add-on update; 8 hygiene commit; 9 Vercel CLI update, link, Deployment Protection read, `vercel.ts`; 10 docs; 11 project memories. Status: [MEMORY.md](MEMORY.md).
+Steps (plan): 1 commit the staged work; 2 clone to `~/Developer/farm-bots`, tags, `develop`, push; 3 new session there; 4 Java (Corretto 17, `scripts/java-env.mjs`); 5 read-only disk scan, each deletion approved individually; 6 baseline (`npm ci`, lint, typecheck, test, `engine:build`, `engine:verify`) recorded in `proof/M0/`; 7 Blender add-on update; 8 hygiene commit; 9 Vercel CLI update, link, Deployment Protection read, `vercel.ts`; 10 docs; 11 project memories. Status: approved by the user on 2026-12-06 with one item open (the user starts the Blender MCP bridge; nothing needs it before M2). Details: [MEMORY.md](MEMORY.md), proof pack `proof/M0/2026-12-06-6dc1e65/`.
 
 ### M1: Foundation (engine, execution, bugs)
 

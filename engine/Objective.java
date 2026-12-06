@@ -218,7 +218,7 @@ public class Objective {
             result.add("bool-five", "Watch ripe5 = true (isRipe(5))", "true".equals(drone.watchText("ripe5")));
             result.add("bool-eight", "Watch ripe8 = true (isRipe(8))", "true".equals(drone.watchText("ripe8")));
         } else if ("compose-helpers".equals(id)) {
-            result.add("compose-loop", "Call yield(w) for w = 0..4 in a for loop", drone.watchHistoryIntContainsSequence("w", new int[] { 0, 1, 2, 3, 4 }));
+            result.add("compose-loop", "Call cropYield(w) for w = 0..4 in a for loop", drone.watchHistoryIntContainsSequence("w", new int[] { 0, 1, 2, 3, 4 }));
             result.add("compose-total", "Watch totalYield = 25 (1 + 3 + 5 + 7 + 9)", drone.watchInt("totalYield", -1) == 25);
         }
         return result;

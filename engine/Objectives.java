@@ -362,14 +362,14 @@ public class Objectives {
             "compose-helpers",
             "Compose Helpers",
             "static-methods",
-            "Combine a method with a loop. Write int yield(int water) that returns water * 2 + 1. Call it for water levels 0 through 4 in a for loop, summing the yields. Watch the loop counter w and the running totalYield.",
+            "Combine a method with a loop. Write int cropYield(int water) that returns water * 2 + 1. Call it for water levels 0 through 4 in a for loop, summing the yields. Watch the loop counter w and the running totalYield.",
             "int sq(int x) { return x * x; }\n// ...\nint s = 0;\nfor (int i = 1; i <= 3; i++) s += sq(i);   // 1 + 4 + 9 = 14",
             new String[] {
-                "Write: int yield(int water) { return water * 2 + 1; }",
-                "Loop w from 0 to 4: totalYield += yield(w); drone.watch(\"w\", w).",
+                "Write: int cropYield(int water) { return water * 2 + 1; }",
+                "Loop w from 0 to 4: totalYield += cropYield(w); drone.watch(\"w\", w).",
                 "Watch totalYield at the end."
             },
-            "public class Strategy {\n    public void run(Drone drone, Farm farm) {\n        int totalYield = 0;\n        // TODO: loop w from 0 to 4, add yield(w) to totalYield, watch(\"w\", w).\n        // Watch totalYield at the end.\n    }\n\n    // TODO: return water * 2 + 1\n    int yield(int water) {\n        return 0;\n    }\n}\n",
+            "public class Strategy {\n    public void run(Drone drone, Farm farm) {\n        int totalYield = 0;\n        // TODO: loop w from 0 to 4, add cropYield(w) to totalYield, watch(\"w\", w).\n        // Watch totalYield at the end.\n    }\n\n    // TODO: return water * 2 + 1\n    int cropYield(int water) {\n        return 0;\n    }\n}\n",
             "yield-engine",
             6, 4, "", 0, new int[0], new String[0], new int[0]
         ),

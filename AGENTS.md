@@ -619,35 +619,35 @@ Known bugs from the plan's code reading:
 
 | ID | Bug |
 |---|---|
-| F1 | Production runs no player code: the `DemoRunner` default returns a notice, so all 17 write-the-line drills mark correct answers wrong. M0 check: this is the `develop` code (since 6dc1e65); the live production deploy predates `DemoRunner` and defaults to `SandboxRunner` (§7) |
+| F1 | Production runs no player code: the `DemoRunner` default returns a notice, so all 16 write-the-line drills mark correct answers wrong. M0 check: this is the `develop` code (since 6dc1e65); the live production deploy predates `DemoRunner` and defaults to `SandboxRunner` (§7) |
 | F2 | Every objective is passable without the concept: checks read player-chosen `watch()` values, and engine mutators are public (`farm.setSignal(...)` solves pass-the-tokens) |
 | F3 | Players get permanently stuck at grid-totals: the sanitizer wipes the `2d-arrays` streak every run |
 | F4 | The "persistent farm" reseeds every tile as ripe wheat each run |
 | F5 | The 3D view ignores real state: every crop renders as wheat, the island is fixed at 9×9 so 10-wide farms wrap, 1,280 separate wheat meshes, and a ~30-primitive panda with no rig |
 
-The step table also cites bug IDs C1-C14 and S2-S9 from the plan's audit; the plan defines only S9 in text (§5.2).
+The step table also cites bug IDs from the plan's audit. [docs/bugs.md](docs/bugs.md) defines them (C1-C15, bugs S1-S9 and the unnumbered defects), pinned to tag `phase0-baseline`. Bugs S1-S9 are not spikes S1-S3: write "bug S2" or "spike S2".
 
 | # | Step | Acceptance (the test that proves it) |
 |---|---|---|
 | 0 | Spikes S1-S3 | Pass/fail recorded in `docs/spikes.md` |
 | 1 | Toolchain: `engine:build` produces `farmbots.jar` plus `engineHash` | Clean build ≤ 30 s; a non-17 JDK gives a named error (`tests/engine/toolchain.test.ts`) |
-| 2 | Port the engine to the `farmbots` module: BudgetStop, Watchdog, envelope, caps | `farm.setSignal(...)` fails to compile; `catch(Exception)` can't swallow the budget stop; a tick-free `while(true)` returns `time_limit` with partial frames within 6.5 s; a 50k-frame attempt still yields an envelope ≤ 2 MB |
-| 3 | Gate + FeatureSet + StructureRules + source map | An 80-case allow/deny corpus is 100% correct, including `System.exit` spelled with a unicode escape (backslash-u-0053 for the "S"), `Class.forName`, and a banned word inside a comment (allowed). Diagnostics land on the exact editor line/column (fixes C11, C12, S5) |
+| 2 | Port the engine to the `farmbots` module: BudgetStop, Watchdog, envelope, caps | `farm.setSignal(...)` fails to compile; `catch(Exception)` can't swallow the budget stop; a tick-free `while(true)` returns `time_limit` with partial frames within 6.5 s; a 50k-frame attempt still yields an envelope ≤ 2 MB (fixes bug S1 together with steps 3 and 4) |
+| 3 | Gate + FeatureSet + StructureRules + source map | An 80-case allow/deny corpus is 100% correct, including `System.exit` spelled with a unicode escape (backslash-u-0053 for the "S"), `Class.forName`, and a banned word inside a comment (allowed). Diagnostics land on the exact editor line/column (fixes C11, C12, bug S5) |
 | 4 | Harness, CaseRng, Shelf/Ledger, CheckDsl | Same seed gives a byte-identical verdict; a fresh loader resets static fields |
 | 5 | Registry + `content:gen`; port the existing 33 objectives onto R1-R5 (Home Farm / Market scenarios). Fix `yield`→`cropYield` (done in M0), the First Sprout starter, harvest-til-done deltas and nested-loop rules | 33/33 solutions pass on 20 seeds; 33/33 starters compile and fail; ≥ 2 fakes per objective fail; drift test green |
-| 6 | Contract v2, runner selection, LocalRunner, test-only MockRunner; **delete DemoRunner** | Typos and forbidden combinations throw; malformed or oversized envelope gives `infra_error` (fixes C1, C2, C3, C8, C13, C14, S2, S3) |
-| 7 | `runner:snapshot` + SandboxRunner (`persistent:false`, deny-all, exit-code map) | Mocked unit tests, plus a live 10-run smoke with p50 ≤ 4.5 s (`npm run test:sandbox`) (fixes S4, S9) |
-| 8 | Route hardening: BotID, 400/403/409/413/429/503 mapping, `app/error.tsx` | A production-mode `curl` without BotID gets 403. Then **show the exact WAF rule and apply it via CLI** (fixes S6, C9) |
-| 9 | SaveV2, migration notice, reducer, world simulation, export/import | Identical code run 3 times earns 1 credit; export→import round-trips exactly; bad checksum or newer schema rejected; 2d-arrays stall impossible (fixes S8, mastery bugs, moisture 0) |
-| 10 | Client wiring: single-flight RunController, save committed when the response arrives, playback ≤ 20 s with skip, `objectiveId` echoed, catalog bundled at build | C1-C7 regression tests pass (`tests/frontend-state.test.ts`) |
-| 11 | Debug-run backend (if S3 passes; otherwise moves to M2) | 10 golden traces match their expected trace tables |
+| 6 | Contract v2, runner selection, LocalRunner, test-only MockRunner; **delete DemoRunner** | Typos and forbidden combinations throw; malformed or oversized envelope gives `infra_error` (fixes C1, C2, C3, C8, C13, C14, bugs S2 and S3; C15 together with steps 9 and 10) |
+| 7 | `runner:snapshot` + SandboxRunner (`persistent:false`, deny-all, exit-code map) | Mocked unit tests, plus a live 10-run smoke with p50 ≤ 4.5 s (`npm run test:sandbox`) (fixes bugs S4 and S9) |
+| 8 | Route hardening: BotID, 400/403/409/413/429/503 mapping, `app/error.tsx` | A production-mode `curl` without BotID gets 403. Then **show the exact WAF rule and apply it via CLI** (fixes bug S6, C9) |
+| 9 | SaveV2, migration notice, reducer, world simulation, export/import | Identical code run 3 times earns 1 credit; export→import round-trips exactly; bad checksum or newer schema rejected; 2d-arrays stall impossible (fixes the mastery bugs and moisture 0; bug S8 is refuted, so only SaveV2's `long` tick is needed) |
+| 10 | Client wiring: single-flight RunController, save committed when the response arrives, playback ≤ 20 s with skip, `objectiveId` echoed, catalog bundled at build | C1-C7 regression tests pass (`tests/frontend-state.test.ts`), and C15's: a non-ok result leaves the save unchanged (its failing test is written before step 6) |
+| 11 | Debug-run backend (if spike S3 passes; otherwise moves to M2) | 10 golden traces match their expected trace tables |
 | 12 | Proof pack plus **production ask**: enable the sandbox runner in production, BotID, WAF rule, fast-forward `main` | Layer-1 suite green; preview walkthrough; then the live smoke test (layer 4) after go-ahead |
 
 | Spike | Pass | Fail → fallback |
 |---|---|---|
-| S1 Sandbox (1 day) | Snapshot ≤ 2 GB; create p50 ≤ 1.5 s; end-to-end p50 ≤ 4.5 s and p95 ≤ 9 s; ≤ 3 CPU-s per run | Ask the user about pooled warm sandboxes (a shared microVM with a fresh JVM, Unix user and wipe per run; about 2× throughput, p50 ≈ 2.5 s) |
-| S2 In-process Gate + compile (1 day) | Cold p95 ≤ 1.5 s on 1 vCPU | An AppCDS archive in G |
-| S3 JDI (2 days) | 20,000 line steps with locals in ≤ 3 s p95; 10 golden programs exact | Approximate instrumentation (labelled) or a 5,000-step cap |
+| Spike S1, Sandbox (1 day) | Snapshot ≤ 2 GB; create p50 ≤ 1.5 s; end-to-end p50 ≤ 4.5 s and p95 ≤ 9 s; ≤ 3 CPU-s per run | Ask the user about pooled warm sandboxes (a shared microVM with a fresh JVM, Unix user and wipe per run; about 2× throughput, p50 ≈ 2.5 s) |
+| Spike S2, in-process Gate + compile (1 day) | Cold p95 ≤ 1.5 s on 1 vCPU | An AppCDS archive in G |
+| Spike S3, JDI (2 days) | 20,000 line steps with locals in ≤ 3 s p95; 10 golden programs exact | Approximate instrumentation (labelled) or a 5,000-step cap |
 
 ### M2: Home Farm vertical slice
 

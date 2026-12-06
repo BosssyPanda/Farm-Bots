@@ -44,13 +44,12 @@ Each goes to the user with its recommendation before the step it blocks. Content
 
 | # | Question | Blocks | Recommendation |
 |---|---|---|---|
-| 1 | Bug IDs C1-C14 and S2-S9 are cited by M1 steps 3 and 6-10 but not defined in the plan | M1 step 3 | Asked the session that wrote the plan |
-| 2 | `RunRequest.files[≤12, ≤40 KB]`: 40 KB per file or in total? | M1 step 6 | In total: 12 × 40 KB would exceed the 256 KB body cap |
-| 3 | Mastery needs 3 credits across ≥ 2 objectives, but codes with one objective (all 13 Observatory codes: 13 objectives) can never reach it | M1 step 9 (save rules) | For a code with one objective, count passes on fresh variants as separate credits |
-| 4 | The save holds `failStreak` and `recapDue`, but the plan never says when a recap fires | M1 step 9 | Set `recapDue` after 3 failed runs in a row on a concept; offer that concept's lesson as a skippable recap |
-| 5 | R4 says the reference passes 50 seeds; M1 step 5 accepts 20 | M1 step 5 | Run 50: it satisfies both |
+| 1 | `RunRequest.files[≤12, ≤40 KB]`: 40 KB per file or in total? | M1 step 6 | In total: 12 × 40 KB would exceed the 256 KB body cap |
+| 2 | Mastery needs 3 credits across ≥ 2 objectives, but codes with one objective (all 13 Observatory codes: 13 objectives) can never reach it | M1 step 9 (save rules) | For a code with one objective, count passes on fresh variants as separate credits |
+| 3 | The save holds `failStreak` and `recapDue`, but the plan never says when a recap fires | M1 step 9 | Set `recapDue` after 3 failed runs in a row on a concept; offer that concept's lesson as a skippable recap |
+| 4 | R4 says the reference passes 50 seeds; M1 step 5 accepts 20 | M1 step 5 | Run 50: it satisfies both |
 
-Resolved on 2026-12-06: the golden snapshot (switch to jlink + CDS) and the production interim (leave production unchanged until the M1 step 12 go-ahead).
+Resolved on 2026-12-06: the golden snapshot (switch to jlink + CDS), the production interim (leave production unchanged until the M1 step 12 go-ahead), and the bug IDs (defined in [docs/bugs.md](docs/bugs.md), pinned to `phase0-baseline`; C15, a run timeout that wipes the save, is new and critical).
 
 ## Where things live
 

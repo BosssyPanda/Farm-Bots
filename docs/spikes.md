@@ -1,13 +1,13 @@
 # M1 spikes
 
-Pass/fail record for the M1 step 0 spikes in the locked plan. Raw data lives next to each spike's code.
+Pass/fail record for the M1 step 0 spikes in the locked plan. Raw data lives next to each spike's code. Spike IDs S1-S3 are not bug IDs S1-S9 ([bugs.md](bugs.md)).
 
-## S1: Vercel Sandbox cost and latency
+## Spike S1: Vercel Sandbox cost and latency
 
 - Date: 2026-12-06. Code and raw results: `spikes/s1-sandbox/` (`s1.mjs`, `results-*.json`, `*.log`).
 - Setup: `@vercel/sandbox` 2.2.1, Hobby plan, region iad1, `vcpus: 1`, `networkPolicy: "deny-all"`, `persistent: false`. Run flags: `-XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Xmx384m -XX:+ExitOnOutOfMemoryError`.
 - Client: a laptop in Hong Kong. Every SDK call pays a WAN round trip to iad1 (`rttMs`, p50 about 600 ms per command), so latency figures are an upper bound for a Vercel Function in iad1. Billed CPU (`activeCpuDurationMs`) is measured on Vercel's side and does not depend on where the client is.
-- Workload proxy (until S2's jar exists): `java Probe.java`, which compiles a player-style source file in memory with `jdk.compiler` and runs it in the same JVM, the same shape as the planned in-process compile. `spikes/s1-sandbox/probe/Probe.java`.
+- Workload proxy (until spike S2's jar exists): `java Probe.java`, which compiles a player-style source file in memory with `jdk.compiler` and runs it in the same JVM, the same shape as the planned in-process compile. `spikes/s1-sandbox/probe/Probe.java`.
 
 ### Snapshot candidates
 
@@ -42,9 +42,9 @@ Inside the guest, `/proc/stat` shows about 1.1 s busy for a G boot, against 3.25
 | Network blocked | deny-all | curl exit 6 (host not resolved), pass | same snapshot policy, pass |
 | Runs/month at 5 CPU-h (mean) | ≥ 5,000 so creations bind first | 5,980 | 8,498 |
 
-### Real workload: S2's jars (30 cold runs per candidate)
+### Real workload: spike S2's jars (30 cold runs per candidate)
 
-`java -p /vercel/sandbox -m s2spike measure` with S2's `s2-spike.jar` and `farmbots.jar` uploaded per run (42 KB; built by `node spikes/s2-compile-gate/run.mjs`, not committed): javac in-process compile, symbol-resolved Gate, bytecode to memory, fresh class loader, run. Raw data: `results-measure-dist-*.json`.
+`java -p /vercel/sandbox -m s2spike measure` with spike S2's `s2-spike.jar` and `farmbots.jar` uploaded per run (42 KB; built by `node spikes/s2-compile-gate/run.mjs`, not committed): javac in-process compile, symbol-resolved Gate, bytecode to memory, fresh class loader, run. Raw data: `results-measure-dist-*.json`.
 
 | Measure | G | G-jlink-cds | Limit |
 |---|---|---|---|
@@ -53,7 +53,7 @@ Inside the guest, `/proc/stat` shows about 1.1 s busy for a G boot, against 3.25
 | End-to-end p50 / p95 | 2.80 / 4.07 s | 2.95 / 5.04 s | ≤ 4.5 / ≤ 9 s |
 | Billed CPU p50 / mean / p95 / max | 3.05 / 3.10 / 4.33 / 4.51 s | 2.03 / 2.18 / 3.12 / 3.16 s | ≤ 3 CPU-s per run |
 | Runs/month at 5 CPU-h (mean) | 5,808 | 8,260 | ≥ 5,000 |
-| In-JVM cold time p50 / p95 (S2's criterion) | 642 / 1,020 ms | 598 / 1,182 ms | ≤ 1.5 s |
+| In-JVM cold time p50 / p95 (spike S2's criterion) | 642 / 1,020 ms | 598 / 1,182 ms | ≤ 1.5 s |
 
 ### Verdict
 
@@ -65,7 +65,7 @@ Inside the guest, `/proc/stat` shows about 1.1 s busy for a G boot, against 3.25
 
 142 sandbox creations (2.8% of the 5,000 monthly quota) and 421.5 CPU-s billed, builds included (2.3% of 5 CPU-h), per the Sandbox API's per-sandbox totals on 2026-12-06. Six spike snapshots exist (about 2.8 GB); experiment snapshots expire after 1 day, G and one superseded lean build after 14 days.
 
-## S2: in-process gate + compile
+## Spike S2: in-process gate + compile
 
 - Date: 2026-12-06. Code, method and local data: `spikes/s2-compile-gate/` (`README.md`, `results.json`, `src/s2spike/`, `run.mjs`).
 - Criterion: cold p95 ≤ 1.5 s on 1 vCPU for one fresh JVM that compiles a player's `Strategy` with javac in-process, runs the symbol-resolved Gate over the attributed trees, generates bytecode to memory, defines it in a fresh class loader and runs it.
@@ -76,8 +76,8 @@ Inside the guest, `/proc/stat` shows about 1.1 s busy for a G boot, against 3.25
 - Findings for M1:
   - A dynamic AppCDS archive is rejected whole whenever `farmbots.jar` gets a new mtime, which a per-run upload causes, and `-Xshare:auto` hides the fallback. If G gets an application archive, use a static archive of JDK classes only (it survives the upload; locally it cut cold p50 by 35%).
   - javac's `getColumnNumber()` expands tabs to 8 columns; editor columns must come from character offsets.
-  - The Gate is a denylist with known gaps (`getResourceAsStream`, timers and executors, `ProcessHandle`); M1 step 3 should make it an allowlist.
+  - The Gate is a denylist with known gaps (`getResourceAsStream`, timers and executors, `ProcessHandle`); M1 step 3 should make it an allowlist. An automated security review on 2026-12-06 named more gaps; they are listed in [bugs.md](bugs.md) (gate-denylist-gaps) for the step 3 corpus.
 
-## S3: JDI line stepping
+## Spike S3: JDI line stepping
 
-Pending (starts after S2, so local timings do not contend).
+Running since 2026-12-06 (started after spike S2, so local timings do not contend). Code and results will be in `spikes/s3-jdi/`.

@@ -6,10 +6,11 @@ Usage (from the repo root):
 
 Writes art/build/<asset>.glb and art/build/<asset>.report.json (art/build is
 not committed). The report holds the asset's sourceHash (lib/source_hash.py),
-the GLB's sha256 and size, and the facts the contract checks; it has no
-timestamps, so an unchanged source gives an unchanged report. Any breach of
-art/blender/<asset>/contract.json exits 1 and deletes the GLB. Optimising
-(meshopt, WebP re-encode, hashed name) is the platform's scripts/assets step.
+the GLB's sha256 and size, the facts the contract checks and the contract's
+planned names; it has no timestamps, so an unchanged source gives an unchanged
+report. Any breach of art/blender/<asset>/contract.json (lib/contract.py) exits
+1 and deletes the GLB. Optimising (meshopt, WebP re-encode, hashed name) is the
+platform's scripts/assets step.
 """
 import argparse
 import hashlib
@@ -24,7 +25,7 @@ if str(HERE) not in sys.path:
 
 import bpy  # noqa: E402
 
-from lib import glb, scene  # noqa: E402
+from lib import contract, glb, scene  # noqa: E402
 from lib.palette import Palette  # noqa: E402
 from lib.source_hash import REPO, source_hash  # noqa: E402
 
@@ -91,43 +92,9 @@ def export(root: bpy.types.Object, path: Path) -> None:
         raise ValueError(f"build: glTF export of {root.name} returned {result}")
 
 
-def check(facts: dict, contract: dict) -> list:
-    """Every breach of the contract, as text (empty when the GLB honors it)."""
-    b = contract["budgets"]
-    errors = []
-    for key, got in (("triangles", facts["triangles"]), ("influences", facts["influences"]),
-                     ("bytes", facts["bytes"])):
-        if got > b[key]:
-            errors.append(f"{key}: {got} over the budget of {b[key]}")
-    bones = set(contract["bones"])
-    named = {"bones": (bones, set(facts["bones"])),
-             "morphs": (set(contract["morphs"]), set(facts["morphs"])),
-             "materials": (set(contract["materials"]), set(facts["materials"])),
-             "clips": (set(contract["clips"]), set(facts["animations"])),
-             "nodes": (set(contract["nodes"]), set(facts["nodes"]) - bones)}
-    for what, (want, got) in named.items():
-        if want != got:
-            errors.append(f"{what}: missing {sorted(want - got)}, unexpected {sorted(got - want)}")
-    for role, size in b["textures"].items():
-        sizes = [(i.get("width"), i.get("height")) for i in facts["images"] if role in i["roles"]]
-        if sizes != [(size, size)]:
-            errors.append(f"textures: {role} should be one {size}x{size} image, found {sizes}")
-    not_webp = [i["name"] for i in facts["images"] if i["mime"] != "image/webp"]
-    if not_webp:
-        errors.append(f"textures: not WebP: {not_webp}")
-    if facts["external_uris"]:
-        errors.append(f"external URIs: {facts['external_uris']}")
-    if facts["cameras"] or facts["lights"]:
-        errors.append(f"{facts['cameras']} cameras and {facts['lights']} lights exported")
-    loaded = {node: w for node, w in facts["morph_weights"].items() if any(w)}
-    if loaded:
-        errors.append(f"morphs: {loaded} would load with morphs on; the rest face needs every default weight at 0")
-    return errors
-
-
 def main() -> None:
     args = parse_args()
-    contract = json.loads((HERE / args.asset / "contract.json").read_text())
+    spec = contract.load(HERE / args.asset / "contract.json")
     out = Path(args.out).resolve()
     out.mkdir(parents=True, exist_ok=True)
     path = out / f"{args.asset}.glb"
@@ -136,23 +103,27 @@ def main() -> None:
     root = build(args.asset)
     export(root, path)
     facts = glb.facts(glb.read(path))
-    errors = check(facts, contract)
+    errors = contract.check(facts, spec)
     if errors:
         path.unlink()
         raise ValueError(f"build: {args.asset}.glb breaks its contract:\n  " + "\n  ".join(errors))
     data = path.read_bytes()
+    planned = contract.planned(spec)
     report = {
         "asset": args.asset,
         "sourceHash": source_hash(args.asset),
         "glb": {"path": path.relative_to(REPO).as_posix() if path.is_relative_to(REPO) else str(path),
                 "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()},
-        "budgets": contract["budgets"],
+        "budgets": spec["budgets"],
         "facts": facts,
+        "planned": planned,
     }
     (out / f"{args.asset}.report.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
     print(f"build: {args.asset}.glb {len(data)} bytes, {facts['triangles']} triangles, "
           f"sha256 {report['glb']['sha256'][:12]}, sourceHash {report['sourceHash'][:12]}, "
           f"in {time.time() - t:.1f} s")
+    print("build: planned, not in the GLB yet: "
+          + ", ".join(f"{len(planned[key])} {key}" for key in sorted(planned)))
 
 
 if __name__ == "__main__":

@@ -10,6 +10,8 @@ Bossy is the panda foreman mascot (AGENTS.md 6.5, asset table 6.7). This page re
 | Deliverable 2: expression sheet (rest + 9 morphs) + 4 poses | Done; rendered from the game model in `art/review/bossy/v2-r3/` |
 | Deliverable 3: V2 technical pass (≤ 12k triangles, ≤ 4 influences, 38 bones, UVs, baked masks, GLB) | Built inside every budget (numbers below) |
 | V2 approval in `art/review/approvals.json` | Approved by the founder 2026-12-08, recorded against sourceHash `c9ddf9e5d624…` |
+| Contract for play (schema 2) | Written 2026-12-08: 17 clips, 5 sockets and 1 proxy named, all planned; copy in `~/Developer/farm-bots-handoff/art/bossy/` |
+| Clips (M2.8), sockets, proxy | Next: built by script, then a founder review round |
 
 ## Founder rulings (2026-12-07)
 
@@ -68,7 +70,7 @@ Meters, Z up, Bossy faces -Y, his left is +X. Source of truth: `art/blender/boss
 
 ### Numbers
 
-Build of sourceHash `c9ddf9e5d624…`, approved for V2 on 2026-12-08. Any edit to a hashed input (below) changes the hash and needs a rebuild and a new approval.
+Approved for V2 on 2026-12-08 at sourceHash `c9ddf9e5d624…` (the tree of commit e79c790). The contract rewrite (schema 2, same day) moved the hash to `7d9fb520e248…` and left the GLB byte-identical: sha256 `4b43f34ebff7…`, 1,115,528 bytes (rebuilt in 48.0 s, peak 463 MB). Any edit to a hashed input (below) changes the hash and needs a rebuild; the founder's next approval (V3) is recorded against the hash that ships.
 
 | Check | Budget | Built |
 |---|---|---|
@@ -133,10 +135,32 @@ blender -b --factory-startup --python-exit-code 1 -P art/blender/build.py -- --a
 ```
 
 - Exports `art/build/bossy.glb` (git-ignored): modifiers applied, deform bones only, morphs with normals, tangents, extras, actions, WebP images; no cameras or lights.
-- Checks it against `art/blender/bossy/contract.json`: budgets (triangles, influences, bytes, texture sizes per role), the 15 nodes, 38 bones, 9 morphs, 5 materials, clips (none yet), WebP only, no external URIs, no cameras or lights, every morph loading at 0. Any breach deletes the GLB and exits 1.
-- Writes `art/build/bossy.report.json`: asset, sourceHash, GLB path, size and sha256, budgets, facts. No timestamps, so an unchanged source gives an unchanged report.
-- `lib/glb.py` reads any GLB without Blender, for the same checks outside it.
+- Checks it against `art/blender/bossy/contract.json` with `lib/contract.py`: budgets (triangles, influences, bytes, texture sizes per role), the 15 nodes, 38 bones, 9 morphs, 5 materials, every clip, socket and proxy marked built, none marked planned, WebP only, no external URIs, no cameras or lights, every morph loading at 0. Any breach deletes the GLB and exits 1.
+- Writes `art/build/bossy.report.json`: asset, sourceHash, GLB path, size and sha256, budgets, facts, and the contract's planned names. No timestamps, so an unchanged source gives an unchanged report.
+- `lib/glb.py` and `lib/contract.py` need no Blender. Their tests run with plain Python 3 (16 tests, stdlib only):
+
+```
+python3 -I -m unittest discover -s art/blender/tests -t art/blender
+```
+
 - Optimisation (meshopt, WebP re-encode, hashed names) and `npm run art:build` are the platform's.
+
+### The contract play codes against (schema 2)
+
+`art/blender/bossy/contract.json` names everything play's code may rely on in `bossy.glb`. A copy with provenance goes to `~/Developer/farm-bots-handoff/art/bossy/` for play's placeholder Bossy.
+
+- **Built today** (plain lists): 15 nodes, 38 `DEF-*` bones, 9 morphs, 5 `M_Bossy_*` materials.
+- **Planned** (each entry carries `"status": "planned"` until the GLB has it; `build.py` fails a GLB that has a planned name, or lacks a built one):
+
+| List | Names | Notes |
+|---|---|---|
+| clips (17) | `Bossy_Idle`, `Bossy_Trick1`-`3`, `Bossy_Hover`, `Bossy_Fly`, `Bossy_TakeOff`, `Bossy_Land`, `Bossy_Plant`, `Bossy_Harvest`, `Bossy_HarvestEmpty`, `Bossy_Scan`, `Bossy_Bump`, `Bossy_Tired`, `Bossy_Sulk`, `Bossy_Celebrate`, `Bossy_Petted` | Triggers from AGENTS.md 6.5. Loops: Idle, Hover, Fly, Scan. Scan loops through the run wait. The three tricks keep neutral names until their content is reviewed |
+| sockets (5) | `SOCK_Bossy_Head` (DEF-head), `SOCK_Bossy_Hand.L` / `.R` (DEF-hand.L / .R), `SOCK_Bossy_Clipboard` (DEF-hand.L), `SOCK_Bossy_Pack` (DEF-pack) | Empties: HUD anchor and camera focus, held props, Scan effects, rotor sound and dust |
+| proxies (1) | `COL_Bossy` (DEF-hips) | Click target for Petted, at most 12 triangles, never rendered |
+
+- **Frame:** +Y up, +Z forward, +X is Bossy's left; metres; origin on the ground between the feet; 1.24 m to the top of the hat.
+- **Runtime hooks:** rotors spin about each `GEO_Bossy_Rotor.*` node's local +Y; above 8 rev/s code swaps each rotor for the `FX_Bossy_Blur.*` disc with the same suffix. The discs load visible (alpha 0.22), so code hides them at load. The LED (`GEO_Bossy_LED`, `M_Bossy_LED`) loads as #6CC56A and code drives its emissive colour; in the run wait it pulses #FFD27A once per 1,000 ms, steady under reduced motion. Eyes turn with `DEF-eye.L` / `.R`; look-at turns `DEF-neck` and `DEF-head`.
+- **Rules `lib/contract.py` enforces on the file itself:** every status is built or planned; node names start with a prefix in `naming.nodePrefixes` (sockets `SOCK_`, proxies `COL_`), bones `DEF-`, materials `M_`, clips `Bossy_<Verb>`; no name listed twice; every socket and proxy sits on a bone of the rig; every name under `runtime` exists in the contract.
 
 ## How the build departs from the plan's wording
 
@@ -144,7 +168,8 @@ blender -b --factory-startup --python-exit-code 1 -P art/blender/build.py -- --a
 |---|---|---|
 | Skin-modifier skeleton → subdivision → voxel remesh (6.5) | Signed-distance shapes in numpy, meshed with Blender's bundled OpenVDB, vertices snapped onto the exact surface | Same intent (a smooth closed volume grown from a skeleton of simple shapes), but every proportion is a number in a script, the result is the same on every run, and the panda markings come from the same shapes |
 | QuadriFlow "about 8k quads" (6.5) | Decimated to 6,600 triangles for the body; 11,854 for the whole model | 8k quads = 16k triangles, more than the whole 12k budget |
-| V2 gate: "seamless loops" (9) | No clips yet: the contract's clip list is empty | The art lane's brief covers poses, not the animation clips |
+| V2 gate: "seamless loops" (9) | The contract names all 17 clips, each still marked planned | The V2 brief covered 4 review poses, not the animation clips; the clips are built in M2.8 and reviewed by the founder |
+| 6.5 table: `inspect` → Scan | The frame action is `scan` (engine envelope v2, backend handoff contract-v2) | AGENTS.md's wording predates the envelope |
 | V2 gate: "in-engine frames" (9) | Blender frames through the game camera (`--mode ingame`) | In-engine frames need the game's renderer (platform) |
 
 These rows need the coordinating session's update; the art lane does not edit AGENTS.md.
@@ -168,6 +193,8 @@ blender -b --factory-startup --python-exit-code 1 -P art/blender/fb_render.py --
 
 `--build game` renders the game model (default: the dense review model, about 650k triangles). `--save-blend` keeps the built scene; `--blend` renders a kept scene without rebuilding. Lighting is the plan's golden hour: sun #FFD27A at 20° elevation, sky gradient #8FB8DE → #F4D9B0, Khronos PBR Neutral view transform. The turntable adds a warm rim light (sun color, 260 W).
 
+Raw renders stay on this machine (`art/.gitignore`; the repo is public and its history permanent). From round v2-r4 on, each review round commits one compressed `contact_sheet.<png|jpg|webp>` of at most 1 MB in its folder. The PNGs of v2-r1 to v2-r3 were pushed before this rule and stay.
+
 ## sourceHash
 
-`art/blender/lib/source_hash.py`. sha256 over these files, as repo-relative POSIX paths sorted by their UTF-8 bytes: `art/blender/build.py`, `art/palette.json`, `art/blender/lib/**/*.py`, and every `.py` and `.json` file under `art/blender/<asset>/`. Each file contributes its path, a NUL byte, its bytes and a NUL byte; the digest is 64 lowercase hex digits. `__pycache__` and the review-only `fb_render.py` are left out. If `palette.py` later reads `lib/design/tokens.json#diorama`, that file joins the inputs. The founder's approval is recorded against this hash in `art/review/approvals.json`.
+`art/blender/lib/source_hash.py`. sha256 over these files, as repo-relative POSIX paths sorted by their UTF-8 bytes: `art/blender/build.py`, `art/palette.json`, `art/blender/lib/**/*.py`, and every `.py` and `.json` file under `art/blender/<asset>/`. Each file contributes its path, a NUL byte, its bytes and a NUL byte; the digest is 64 lowercase hex digits. `__pycache__`, the review-only `fb_render.py` and the tests in `art/blender/tests` are left out; `contract.json` and `lib/contract.py` are inputs. If `palette.py` later reads `lib/design/tokens.json#diorama`, that file joins the inputs. The founder's approval is recorded against this hash in `art/review/approvals.json`.

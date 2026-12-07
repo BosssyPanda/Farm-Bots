@@ -6,7 +6,7 @@ Bossy is the panda foreman mascot (AGENTS.md 6.5, asset table 6.7). This page re
 
 | Step | State |
 |---|---|
-| Deliverable 1: blockout turntable (8 angles, 1920×1080) + in-game frame (~100 px tall) | Rendered, `art/review/bossy/v2-r1/`; style questions with the founder |
+| Deliverable 1: blockout turntable (8 angles, 1920×1080) + in-game frame (~100 px tall) | Done, `art/review/bossy/v2-r1/`; style questions answered (below) |
 | Deliverable 2: expression sheet (9 morphs) + 4 poses | Not started |
 | Deliverable 3: V2 technical pass (≤ 12k triangles, ≤ 4 influences, 38 bones, UVs, baked masks, GLB) | Not started |
 | V2 approval in `art/review/approvals.json` | Only after the founder approves |
@@ -16,6 +16,18 @@ Bossy is the panda foreman mascot (AGENTS.md 6.5, asset table 6.7). This page re
 - Body: stylized real. Real panda anatomy, fur and markings.
 - Head about 33% of total height. Eyes about 20% larger than life, so expressions read when Bossy is about 100 px tall in play.
 - The foreman kit stays: hard hat, work vest, clipboard, drone-pack.
+
+## Founder style answers (2026-12-07, after round 1)
+
+| Question | Answer |
+|---|---|
+| Fur colors | Keep ivory #ECE5D8 + brown-black #2A2421 |
+| Hard-hat color | Sun yellow #FFD27A (wheat #D8A84E matched the wheat crop and could vanish over a field) |
+| Hard-hat fit | Full-size hat, ears through 2 holes |
+| Brows | Keep the dark brow tufts (the one deliberate step away from real panda markings) |
+| Rotors | Open propellers on an X frame; blur discs when spinning |
+| Clipboard sheet | Field printed as a 12 × 8 grid with planted cells, plus note lines |
+| Eyes | Brown iris #6B4528 with a thin white rim |
 
 ## Dimensions
 
@@ -35,13 +47,13 @@ Meters, Z up, Bossy faces -Y, his left is +X. Source of truth: `art/blender/boss
 
 ## Colors
 
-`art/palette.json` holds every color. The `plan` group repeats AGENTS.md 6.1. The `bossy` group is the art lane's first proposal; it changes only on the founder's answers.
+`art/palette.json` holds every color. The `plan` group repeats AGENTS.md 6.1. The `bossy` group follows the founder's answers above.
 
 | Key | Hex | Use |
 |---|---|---|
 | furWhite / furBlack | #ECE5D8 / #2A2421 | fur |
 | eyeSclera / eyeIris / eyePupil | #EFE8DC / #6B4528 / #120E0C | eyes |
-| hat | #D8A84E (plan wheat) | hard hat |
+| hat | #FFD27A (plan sun) | hard hat |
 | vest / reflective | #E0653C (plan accent) / #F4D9B0 (plan sky horizon) | vest and its bands |
 | strap | #5A3B28 (plan soil) | pack straps |
 | pack, metal / packDark, rotor | #8A7F73 (plan rock) / #3B3532 | pack body / arms, rotors |

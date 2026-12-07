@@ -20,7 +20,7 @@
     "eyeSclera": "#EFE8DC",
     "eyeIris": "#6B4528",
     "eyePupil": "#120E0C",
-    "hat": "#D8A84E",
+    "hat": "#FFD27A",
     "vest": "#E0653C",
     "reflective": "#F4D9B0",
     "strap": "#5A3B28",
@@ -35,6 +35,6 @@
   },
   "notes": {
     "plan": "Golden Hour Diorama palette, AGENTS.md section 6.1. Do not edit here without a spec change.",
-    "bossy": "Bossy material colours. Fur, hat and vest values are the art lane's first proposal (2026-12-07) and change only on the founder's answers."
+    "bossy": "Bossy material colours. Founder answers 2026-12-07: fur ivory #ECE5D8 + brown-black #2A2421 kept; hat sun yellow #FFD27A (was wheat, which matched the wheat crop); vest accent orange with cream bands; brown iris with a thin white rim. Change only on the founder's answers."
   }
 }

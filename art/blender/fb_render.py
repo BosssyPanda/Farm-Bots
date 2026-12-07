@@ -115,13 +115,16 @@ def ingame(args: argparse.Namespace, pal: Palette, root: bpy.types.Object, out: 
     ground.name = "REVIEW_Ground"
     ground.data.materials.append(materials.standard("M_ReviewGrass", pal["plan.grass"], roughness=0.95))
     soil = materials.standard("M_ReviewSoil", pal["plan.soil"], roughness=0.95)
+    wheat = materials.standard("M_ReviewWheat", pal["plan.wheat"], roughness=0.8)
     for ix in range(-3, 4):
         for iy in range(-1, 3):
-            bpy.ops.mesh.primitive_cube_add(size=1.0, location=(ix * 1.0, iy * 1.0 + 0.5, 0.0))
+            crop = iy >= 0                 # ripe-wheat stand-ins from Bossy's heels back, 0.5 m tall
+            height = 0.25 if crop else 0.03
+            bpy.ops.mesh.primitive_cube_add(size=1.0, location=(ix * 1.0, iy * 1.0 + 0.5, height))
             tile = bpy.context.active_object
-            tile.scale = (0.46, 0.46, 0.03)
+            tile.scale = (0.46, 0.46, height)
             tile.name = f"REVIEW_Tile_{ix}_{iy}"
-            tile.data.materials.append(soil)
+            tile.data.materials.append(wheat if crop else soil)
     root.location = (0.0, 0.0, 0.015)
     root.rotation_euler = (0.0, 0.0, math.radians(-20.0))
     tilt = math.radians(45.0)

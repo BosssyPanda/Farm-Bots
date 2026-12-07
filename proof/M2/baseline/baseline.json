@@ -1,0 +1,115 @@
+{
+  "capturedAt": "2026-12-07T14:27:05.795Z",
+  "base": "cd23123",
+  "three": "0.184.0",
+  "machineStart": {
+    "pressureLevel": 2,
+    "swapUsedMB": 7938.12,
+    "swapInsMBps": 47.1,
+    "quietWindow": false,
+    "sampledAt": "2026-12-07T14:27:15.996Z"
+  },
+  "viewports": [
+    {
+      "width": 1024,
+      "height": 768,
+      "noise": {
+        "width": 1024,
+        "height": 768,
+        "exactDiff": 279912,
+        "tolerantDiff": 0,
+        "pixels": 786432,
+        "threshold": 16,
+        "exactPct": 35.593,
+        "tolerantPct": 0
+      },
+      "consoleErrors": []
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "noise": {
+        "width": 1440,
+        "height": 900,
+        "exactDiff": 693993,
+        "tolerantDiff": 0,
+        "pixels": 1296000,
+        "threshold": 16,
+        "exactPct": 53.549,
+        "tolerantPct": 0
+      },
+      "consoleErrors": []
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "noise": {
+        "width": 1920,
+        "height": 1080,
+        "exactDiff": 1359466,
+        "tolerantDiff": 26,
+        "pixels": 2073600,
+        "threshold": 16,
+        "exactPct": 65.561,
+        "tolerantPct": 0.001
+      },
+      "consoleErrors": []
+    }
+  ],
+  "thirdPartyOrigins": [
+    "https://cdn.jsdelivr.net"
+  ],
+  "axe": {
+    "critical": 0,
+    "serious": 0,
+    "moderate": 0,
+    "minor": 0,
+    "rules": [],
+    "passes": 33,
+    "incomplete": [
+      "serious: aria-prohibited-attr (2)",
+      "serious: color-contrast (56)",
+      "serious: label-content-name-mismatch (16)"
+    ]
+  },
+  "cwv": {
+    "method": "Raw PerformanceObserver (LCP, FCP, layout-shift sum, long-task TBT from FCP, worst event duration), Chrome headless, CDP 4x CPU throttling, 1440x900 @1x, one load plus 2 scripted interactions",
+    "fcpMs": 1100,
+    "lcpMs": 1740,
+    "layoutShiftSum": 0,
+    "tbtMs": 4052,
+    "inpMs": 744,
+    "interactions": 2,
+    "provisional": true
+  },
+  "frameTime": {
+    "viewport": "1440x900 @2x",
+    "samples": 156,
+    "p50Ms": 33.3,
+    "p95Ms": 50,
+    "maxMs": 50.1,
+    "provisional": true
+  },
+  "machineEnd": {
+    "pressureLevel": 2,
+    "swapUsedMB": 9126.75,
+    "swapInsMBps": 39.8,
+    "quietWindow": false,
+    "sampledAt": "2026-12-07T14:30:21.506Z"
+  },
+  "reruns": [
+    {
+      "at": "2026-12-07T14:32:18.155Z",
+      "sections": [
+        "axe"
+      ],
+      "machine": {
+        "pressureLevel": 2,
+        "swapUsedMB": 7090.12,
+        "swapInsMBps": 3.2,
+        "quietWindow": false,
+        "sampledAt": "2026-12-07T14:32:28.236Z"
+      }
+    }
+  ]
+}

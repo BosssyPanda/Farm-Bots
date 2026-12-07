@@ -12,7 +12,8 @@
     "engine:build": "mkdir -p build/engine && node scripts/java-env.mjs javac -d build/engine engine/*.java",
     "engine:run": "node scripts/java-env.mjs java -cp build/engine Runner",
     "engine:catalog": "node scripts/java-env.mjs java -cp build/engine Runner --catalog",
-    "engine:verify": "node scripts/java-env.mjs node scripts/engine-verify.mjs"
+    "engine:verify": "node scripts/java-env.mjs node scripts/engine-verify.mjs",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
@@ -26,6 +27,8 @@
     "three": "^0.184.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.65.2",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.2",
     "@types/node": "^22.10.0",

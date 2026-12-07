@@ -75,7 +75,7 @@ v1 is the 2026-06 game, preserved at tag `phase0-baseline` (6dc1e65).
 | Panda build | **Blender by script** (headless `blender -b -P`, reproducible). The user approves turntable renders before Bossy ships |
 | Cursor | Tile hover + click-inspect (`[x][y]`, crop, growth %, moisture; pin with `farm.tileAt(x, y)`). Bossy looks at the cursor and reacts to pets. Living world (sway, birds, ripples). Orbit/zoom/pan + click-to-focus + keyboard. **No click-to-plant** |
 | UI | **Docked cockpit + focus mode**. New screens: Title, World Map, Results/unlock reveal, Research tree, Settings, Java codex. **Tailwind v4** (replaces 1,835 lines of plain CSS) |
-| Devices | Desktop-first, phone-lite. Full quality at ≥ 1024 px; lighter scene + full-screen editor toggle at 320-1023 px; every feature works at 320 px |
+| Devices | **A website for laptops and desktops only** (user ruling 2026-12-07; replaces "desktop-first, phone-lite"). Windows at least 1024 px wide; a narrower window shows a short notice asking for a laptop or desktop. No phone layout, phone testing, native app, Xcode or simulators |
 | Code execution | **Vercel Sandbox, free Hobby tier.** Snapshot image, bot protection, rate limits. $0 by construction |
 | Local dev | **Amazon Corretto 17** (matches the sandbox) |
 | Blender control | Scripts plus the live MCP bridge. Update the add-on with `uvx mcp-for-blender install-addon`; the user clicks "Start MCP Server" when live inspection is needed |
@@ -111,6 +111,7 @@ Rulings made after plan approval (same rules: final until the user changes them)
 | 2026-12-06 | Player Java | Also never in player-facing code: method references (`::`), switch expressions and arrow labels, text blocks, `instanceof` pattern matching, sealed types ([STYLE.md](docs/content/STYLE.md) §1, §11 Q1) |
 | 2026-12-06 | Player Java | No nested, local or anonymous classes: one top-level type per file, at most 12 files ([STYLE.md](docs/content/STYLE.md) §1). The Gate rejects each with a message naming the feature |
 | 2026-12-06 | `watch()` caps | Per run: at most 32 distinct names; each value is cut to 120 characters, ending in "…". Still display-only and never graded; the envelope's 2 MB cap applies on top (§5.3) |
+| 2026-12-07 | Devices | A website for laptops and desktops only: windows ≥ 1024 px and a short notice below that; no phone layout, phone testing, native app, Xcode or simulators. Browser tests run at 1024, 1440 and 1920 px (§6.4, §9) |
 | 2026-12-07 | `watch()` name length | Each name is cut the same way to 40 characters; names that match in their first 40 characters are one watch. Stops a computed name from pushing frames out of the envelope (§5.3) |
 | 2026-12-06 | Test coverage | Dev-only coverage tools approved: `@vitest/coverage-v8` 4.1.9 (web app) and JaCoCo 0.8.16 (engine; agent and CLI jars from Maven Central, checksum-pinned, never committed). Milestone proof packs report coverage against the 80% target |
 | 2026-12-06 | Run request size | At most 12 files and 40 KB in total across all files (UTF-8 bytes), inside the 256 KB body cap (§5.5) |
@@ -400,7 +401,7 @@ Stylized realism. References: Tiny Glade, Townscaper, Islanders, Dorfromantik. F
 
 ### 6.2 Quality tiers
 
-The start tier comes from viewport width (< 1024 px → Lite), memory, cores and GPU string, plus a 3 s probe. PerformanceMonitor then moves one tier at a time, at least 10 s apart, and locks after 3 flips. Settings can override. The High tier is gated at p95 ≤ 12 ms per frame on the M2 dev machine; Lite and Medium are tested by emulation only.
+The start tier comes from memory, cores and GPU string, plus a 3 s probe. PerformanceMonitor then moves one tier at a time, at least 10 s apart, and locks after 3 flips. Settings can override. The High tier is gated at p95 ≤ 12 ms per frame on the M2 dev machine; Lite and Medium are tested by emulation only.
 
 | | Lite | Medium | High |
 |---|---|---|---|
@@ -452,8 +453,7 @@ The start tier comes from viewport width (< 1024 px → Lite), memory, cores and
 |---|---|
 | ≥ 1440 px | Full cockpit |
 | 1024–1439 px | The left column becomes a drawer |
-| 768–1023 px | 3D at 55% height with bottom sheets |
-| 320–767 px | Lite 3D at 45% height, a tab bar, and a full-screen editor toggle |
+| < 1024 px | No game layout: a short notice asks for a laptop or desktop window at least 1024 px wide (§2, 2026-12-07) |
 
 **Screens**
 - **Title:** the poster first, then the live flyover; Bossy lands and says a line. Title text "Farm Bots: Archipelago".
@@ -664,7 +664,7 @@ Content: **20 objectives / 80 drills** covering B1.1.1-4, B2.1.1-4 and B2.3.1-4,
 
 | # | Step | Acceptance (proof) |
 |---|---|---|
-| 1 | Baseline capture: current screens at 6 viewports, benchmark, bundle, Lighthouse | PNGs + JSON in `proof/M2/baseline` |
+| 1 | Baseline capture: current screens at 3 viewports (1024, 1440, 1920 px), benchmark, bundle, Lighthouse | PNGs + JSON in `proof/M2/baseline` |
 | 2 | **Ask:** HDRI download batch 1 (§6.7); write `art/LICENSES.md` | Approval logged |
 | 3 | FarmModel, PlaybackController, zustand stores | Matches the old `deriveState` on every fixture; seek ≤ 64 steps; page re-renders ≤ 2/s during playback (profiler trace) |
 | 4 | Tailwind, tokens, fonts, SVG icons | Contrast and undefined-variable tests pass; no emoji glyphs |
@@ -691,7 +691,7 @@ Content: **20 objectives / 80 drills** covering B1.1.1-4, B2.1.1-4 and B2.3.1-4,
 
 | Bug | Fix |
 |---|---|
-| HUD under toolbar | One top-bar grid (`elementFromPoint` at 6 viewports) |
+| HUD under toolbar | One top-bar grid (`elementFromPoint` at 3 viewports) |
 | Off-centre banner | Flex wrapper |
 | "Editing" badge during runs | One `sessionPhase` state |
 | 10-wide wrap; scarecrow overlap | 12×8 socket, props outside it |
@@ -711,7 +711,7 @@ Content: **20 objectives / 80 drills** covering B1.1.1-4, B2.1.1-4 and B2.3.1-4,
 | Unlabelled canvas | Label + Field table |
 | Drag-only windows | Windows removed; keyboard splitters |
 | ~2:1 muted text | 6.6:1 |
-| Mobile collisions and faded farm | Lite layout |
+| Mobile collisions and faded farm | Phones are unsupported (§2, 2026-12-07): below 1024 px a notice replaces the game |
 
 Also fixed: playback recomputing from frame 0; the Monaco CDN dependency and font-name mismatch; emoji toolbar glyphs; the celebration hidden from screen readers; tabs without arrow keys; `eslint-config-next` 16 alongside Next 15 (aligned to 15).
 
@@ -729,7 +729,7 @@ Every milestone runs layers 1-2; M9 and M16 run all four.
 - axe-core on every screen state.
 - **Pass:** 0 failures, 0 unexplained skips, 0 serious or critical accessibility issues.
 
-**Layer 2: browser** (Playwright on Chromium, Firefox and WebKit; widths 320, 375, 768, 1024, 1440, 1920)
+**Layer 2: browser** (Playwright on Chromium, Firefox and WebKit on this laptop; widths 1024, 1440, 1920, plus one check at 800 px that the notice replaces the game)
 - Flows: onboarding; the help ladder (fail → hints → 5 fails → solution → assisted → variant → mastered); every drill type; breakpoints and trace table; research purchase and island travel; export/import; reload; reduced motion; keyboard-only.
 - Visual regression: frozen clock, seeded scene, fixed camera; one pinned baseline OS; ≤ 0.5% pixel difference; DOM overflow checks.
 - Scripted full playthrough with reference solutions: a screenshot per objective, a video per island, 0 console errors, 0 failed requests.
@@ -744,7 +744,7 @@ Every milestone runs layers 1-2; M9 and M16 run all four.
 
 **Layer 4: production smoke** (only after a go-ahead)
 - The deployed commit equals the approved tag.
-- Clean console at 375 and 1440 px.
+- Clean console at 1024 and 1440 px.
 - Timed cold and warm Java runs through the sandbox; one SQL drill; one gate drill.
 - Export/import works; runtime logs clean for 30 min.
 - A rollback is prepared but runs only with approval.

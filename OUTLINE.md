@@ -7,7 +7,7 @@ One page. The spec is [AGENTS.md](AGENTS.md); how to work here is [CLAUDE.md](CL
 You write real Java 17 to run **Bossy**, a confident-foreman panda with a drone-pack, across a 3D archipelago in golden-hour light. Every island teaches part of the IB Diploma Programme Computer Science guide (first examined May 2027): all 77 in-scope understandings (every programming-related one plus the Theme A extras), SL first, then the HL wings. Your code runs in a server sandbox against hidden randomized tests plus structure checks and operation counts, so only code that really uses the concept passes. The browser then replays the run: Bossy flies, plants, harvests and reacts.
 
 - Free public link, no accounts. Progress stays in your browser, with an export/import save file.
-- Desktop-first; every feature also works on a 320 px phone screen.
+- A website for laptops and desktops (windows at least 1024 px wide); no phone layout and no app.
 
 ## The islands
 

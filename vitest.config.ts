@@ -20,5 +20,24 @@ export default defineConfig({
       reporter: ["text-summary", "json-summary", "html"],
       reportsDirectory: "coverage",
     },
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: "app",
+          exclude: ["tests/engine/**"],
+        },
+      },
+      {
+        // Engine files build jars, run the Java suite and time 6.5 s deadlines. They run one file at a
+        // time so the suite never starves its own timing tests (alongside the light app project).
+        extends: true,
+        test: {
+          name: "engine",
+          include: ["tests/engine/**/*.test.mjs"],
+          fileParallelism: false,
+        },
+      },
+    ],
   },
 });

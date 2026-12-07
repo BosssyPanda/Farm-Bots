@@ -8,7 +8,7 @@
 // The JDK 17 tests run (and fail) when no JDK 17 is installed; ALLOW_NO_JDK=1 skips them instead.
 import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { cpus, loadavg, tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { buildEngine } from "../../scripts/engine-build.mjs";
@@ -38,6 +38,14 @@ const MAX_ENVELOPE_BYTES = 2_000_000;
 const MAX_STDOUT_BYTES = 16 * 1024;
 const TIME_LIMIT_WALL_MS = 6_500;
 const RUN_DEADLINE_MS = 6_000;
+
+/**
+ * Context for a wall-clock bound. The deadline paths finish in 6.0-6.4 s with the machine below its
+ * core count; a load average above it can push a run past 6.5 s without an engine fault.
+ */
+function timingNote(result) {
+  return `wall ${result.wallMs} ms; 1-min load ${loadavg()[0].toFixed(1)} on ${cpus().length} cores`;
+}
 const EXIT_OK = 0;
 const EXIT_INFRA = 2;
 const EXIT_OUT_OF_MEMORY = 3; // -XX:+ExitOnOutOfMemoryError
@@ -200,7 +208,7 @@ describe.runIf(runJdkTests)("farmbots.jar run mode", () => {
       const result = runEngine(request(body));
       console.log(`tick-free while (true): wall ${result.wallMs} ms (limit ${TIME_LIMIT_WALL_MS} ms)`);
       expect(result.code, result.stderr).toBe(EXIT_OK);
-      expect(result.wallMs).toBeLessThanOrEqual(TIME_LIMIT_WALL_MS);
+      expect(result.wallMs, timingNote(result)).toBeLessThanOrEqual(TIME_LIMIT_WALL_MS);
       const envelope = envelopeOf(result);
       expect(envelope.status).toBe("time_limit");
       expect(envelope.run.frames.map((frame) => frame.a)).toEqual(["move", "move", "end"]);
@@ -213,7 +221,7 @@ describe.runIf(runJdkTests)("farmbots.jar run mode", () => {
       const body = "while (true) {\n    for (int i = 0; i < 2000000; i++) {\n    }\n    drone.x();\n}\n";
       const result = runEngine(request(body));
       console.log(`cooperative deadline: wall ${result.wallMs} ms`);
-      expect(result.wallMs).toBeLessThanOrEqual(TIME_LIMIT_WALL_MS);
+      expect(result.wallMs, timingNote(result)).toBeLessThanOrEqual(TIME_LIMIT_WALL_MS);
       const envelope = envelopeOf(result);
       expect(envelope.status).toBe("time_limit");
       expect(envelope.run.frames.map((frame) => frame.a)).toEqual(["end"]);
@@ -223,7 +231,7 @@ describe.runIf(runJdkTests)("farmbots.jar run mode", () => {
       const body = "try {\n    while (true) {\n        drone.scan();\n        for (int i = 0; i < 2000000; i++) {\n        }\n    }\n} finally {\n    while (true) {\n    }\n}\n";
       const result = runEngine(request(body));
       console.log(`finally spin after deadline: wall ${result.wallMs} ms`);
-      expect(result.wallMs).toBeLessThanOrEqual(TIME_LIMIT_WALL_MS);
+      expect(result.wallMs, timingNote(result)).toBeLessThanOrEqual(TIME_LIMIT_WALL_MS);
       const envelope = envelopeOf(result);
       expect(envelope.status).toBe("time_limit");
       expect(envelope.run.frames.length).toBeGreaterThan(1);

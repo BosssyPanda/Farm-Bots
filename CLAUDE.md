@@ -45,7 +45,7 @@ Target (AGENTS.md §5.1): routes per screen; `components/{cockpit,world,screens,
 | `npm run build` / `npm run start` | Production build / serve it |
 | `npm run lint` | ESLint, zero warnings allowed; skips session worktrees under `.claude/` (Vitest and tsc skip them too) |
 | `npm run typecheck` | `tsc --noEmit` |
-| `npm run test` | Vitest (`vitest run`) |
+| `npm run test` | Vitest (`vitest run`), two projects: `app` and `engine` (`tests/engine/`, one file at a time). The engine's 6.5 s timing bounds need the machine's load average below its core count |
 | `npm run test:coverage` | Vitest with V8 coverage; reports in `coverage/` (gitignored). Engine coverage: `npm run engine:test -- --coverage` |
 | `npm run engine:build` | Build the `farmbots` module (`engine/src`) into `build/farmbots/farmbots.jar`; its engineHash goes to `build/farmbots/engine-hash.json` and into the jar |
 | `npm run engine:test` | Build the module, compile `engine/test` against it and run `farmbots.test.AllTests`; `-- --coverage` adds JaCoCo (HTML in `coverage/engine/`) and fails below 80% lines in core, verify or cli |

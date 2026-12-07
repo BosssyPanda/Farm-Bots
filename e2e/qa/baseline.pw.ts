@@ -1,11 +1,11 @@
-import { test, expect, type Browser, type BrowserContext, type Page } from "@playwright/test";
+import { test, expect, type Browser } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { makeDeterministic } from "./lib/determinism";
 import { diffPngs, type DiffResult } from "./lib/imageDiff";
 import { sampleMachine, type MachineSnapshot } from "./lib/machine";
+import { openV1 as openV1Page, type OpenedV1, type OpenV1Options } from "./lib/v1Page";
 
 /**
  * M2.1 baseline of true v1 (three 0.184.0), captured before any runtime change.
@@ -26,24 +26,7 @@ const VIEWPORTS = [
   { width: 1440, height: 900 },
   { width: 1920, height: 1080 },
 ] as const;
-const SETTLE_MS = 4_000;
 const QUIET = process.env.FB_QUIET_WINDOW === "1";
-
-const CWV_INIT_SCRIPT = `(() => {
-  const store = { lcp: 0, fcp: 0, shiftSum: 0, longTasks: [], events: [] };
-  window.__fbCwv = store;
-  const observe = (type, onEntry, extra) => {
-    try {
-      new PerformanceObserver((list) => list.getEntries().forEach(onEntry))
-        .observe(Object.assign({ type, buffered: true }, extra || {}));
-    } catch (error) { /* entry type not supported */ }
-  };
-  observe("largest-contentful-paint", (e) => { store.lcp = e.startTime; });
-  observe("paint", (e) => { if (e.name === "first-contentful-paint") store.fcp = e.startTime; });
-  observe("layout-shift", (e) => { if (!e.hadRecentInput) store.shiftSum += e.value; });
-  observe("longtask", (e) => { store.longTasks.push([e.startTime, e.duration]); });
-  observe("event", (e) => { if (e.interactionId) store.events.push([e.interactionId, e.duration]); }, { durationThreshold: 16 });
-})();`;
 
 interface ViewportResult {
   width: number;
@@ -108,47 +91,12 @@ const baseline: Baseline = {
 };
 const thirdParty = new Set<string>();
 
-interface Opened {
-  context: BrowserContext;
-  page: Page;
-  errors: string[];
-}
-
-async function openV1(
+/** openV1 that records every third-party origin into this baseline. */
+const openV1 = (
   browser: Browser,
   baseURL: string,
-  opts: { width: number; height: number; deterministic: boolean; dpr?: number; cpuThrottle?: number; cwv?: boolean },
-): Promise<Opened> {
-  const context = await browser.newContext({
-    baseURL,
-    viewport: { width: opts.width, height: opts.height },
-    deviceScaleFactor: opts.dpr ?? 1,
-    reducedMotion: opts.deterministic ? "reduce" : "no-preference",
-  });
-  if (opts.deterministic) await makeDeterministic(context);
-  if (opts.cwv) await context.addInitScript(CWV_INIT_SCRIPT);
-  const page = await context.newPage();
-  if (opts.cpuThrottle) {
-    const cdp = await context.newCDPSession(page);
-    await cdp.send("Emulation.setCPUThrottlingRate", { rate: opts.cpuThrottle });
-  }
-  const errors: string[] = [];
-  const ownHost = new URL(baseURL).host;
-  page.on("console", (message) => {
-    if (message.type() === "error") errors.push(message.text());
-  });
-  page.on("pageerror", (error) => errors.push(String(error)));
-  page.on("request", (request) => {
-    const url = new URL(request.url());
-    if (url.protocol.startsWith("http") && url.host !== ownHost) thirdParty.add(url.origin);
-  });
-  await page.goto("/", { waitUntil: "load" });
-  await page.waitForLoadState("networkidle", { timeout: 15_000 }).catch(() => undefined);
-  await page.locator("canvas").first().waitFor({ state: "visible", timeout: 30_000 });
-  await page.locator(".monaco-editor").first().waitFor({ state: "visible", timeout: 30_000 });
-  await page.waitForTimeout(SETTLE_MS);
-  return { context, page, errors };
-}
+  opts: Omit<OpenV1Options, "onThirdParty">,
+): Promise<OpenedV1> => openV1Page(browser, baseURL, { ...opts, onThirdParty: (origin) => thirdParty.add(origin) });
 
 const percentile = (sorted: number[], p: number): number =>
   sorted[Math.min(sorted.length - 1, Math.floor((p / 100) * sorted.length))];

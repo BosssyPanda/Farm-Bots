@@ -104,3 +104,51 @@ export async function diffPngs(
     tolerantPct: round3((100 * raw.tolerantDiff) / pixels),
   };
 }
+
+/**
+ * Lays PNG screenshots of equal size side by side, each with a caption band,
+ * and returns one JPEG. Used for before | after | diff review images.
+ */
+export async function sideBySide(
+  page: Page,
+  pngs: Buffer[],
+  options: { scale?: number; quality?: number; labels?: string[] } = {},
+): Promise<Buffer> {
+  const base64: string = await page.evaluate(
+    async ({ images, scale, quality, labels }) => {
+      const bitmaps = await Promise.all(
+        images.map(async (b64) => createImageBitmap(await (await fetch(`data:image/png;base64,${b64}`)).blob())),
+      );
+      const gap = 8;
+      const band = 32;
+      const w = Math.round(bitmaps[0].width * scale);
+      const h = Math.round(bitmaps[0].height * scale);
+      const canvas = new OffscreenCanvas(bitmaps.length * w + (bitmaps.length - 1) * gap, h + band);
+      const ctx = canvas.getContext("2d");
+      if (!ctx) throw new Error("2d context unavailable");
+      ctx.fillStyle = "#17130F";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.font = "600 16px sans-serif";
+      bitmaps.forEach((bitmap, i) => {
+        const x = i * (w + gap);
+        ctx.drawImage(bitmap, x, band, w, h);
+        ctx.fillStyle = "#F7EFE2";
+        ctx.fillText(labels[i] ?? "", x + 8, 22);
+      });
+      const blob = await canvas.convertToBlob({ type: "image/jpeg", quality });
+      const bytes = new Uint8Array(await blob.arrayBuffer());
+      let binary = "";
+      for (let i = 0; i < bytes.length; i += 0x8000) {
+        binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+      }
+      return btoa(binary);
+    },
+    {
+      images: pngs.map((png) => png.toString("base64")),
+      scale: options.scale ?? 0.5,
+      quality: options.quality ?? 0.85,
+      labels: options.labels ?? [],
+    },
+  );
+  return Buffer.from(base64, "base64");
+}

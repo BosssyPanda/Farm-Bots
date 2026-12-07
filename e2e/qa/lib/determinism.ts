@@ -61,7 +61,17 @@ export const DETERMINISM_INIT_SCRIPT = `(() => {
   };
 })();`;
 
-/** Applies the determinism script to every page the context opens. */
-export async function makeDeterministic(context: BrowserContext): Promise<void> {
+/**
+ * Applies the determinism script to every page the context opens.
+ * `skipDraws` discards that many numbers from the seeded sequence before the page
+ * runs: a control that shows how much the picture changes when only the random
+ * scenery placement shifts (three.js itself draws 4 numbers per object ID).
+ */
+export async function makeDeterministic(
+  context: BrowserContext,
+  options: { skipDraws?: number } = {},
+): Promise<void> {
   await context.addInitScript(DETERMINISM_INIT_SCRIPT);
+  const skip = Math.max(0, Math.floor(options.skipDraws ?? 0));
+  if (skip > 0) await context.addInitScript(`(() => { for (let i = 0; i < ${skip}; i++) Math.random(); })();`);
 }

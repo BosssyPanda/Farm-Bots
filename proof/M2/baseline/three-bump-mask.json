@@ -1,0 +1,274 @@
+{
+  "analysedAt": "2026-12-07T15:19:08.624Z",
+  "note": "Post-hoc and informative only: not a pass rule. The pre-registered rule is in three-bump.json.",
+  "threshold": 16,
+  "growPx": 2,
+  "pixels": 1296000,
+  "bumpChanged": 75896,
+  "placementMaskPx": 138599,
+  "placementMaskPct": 10.694,
+  "bumpOutsideMask": 261,
+  "bumpOutsideMaskPct": 0.02,
+  "outsideClusters": [
+    {
+      "px": 88,
+      "x0": 484,
+      "y0": 560,
+      "x1": 489,
+      "y1": 583
+    },
+    {
+      "px": 57,
+      "x0": 941,
+      "y0": 561,
+      "x1": 946,
+      "y1": 575
+    },
+    {
+      "px": 27,
+      "x0": 487,
+      "y0": 526,
+      "x1": 507,
+      "y1": 559
+    },
+    {
+      "px": 10,
+      "x0": 808,
+      "y0": 640,
+      "x1": 809,
+      "y1": 648
+    },
+    {
+      "px": 9,
+      "x0": 661,
+      "y0": 643,
+      "x1": 662,
+      "y1": 647
+    },
+    {
+      "px": 6,
+      "x0": 701,
+      "y0": 360,
+      "x1": 702,
+      "y1": 364
+    },
+    {
+      "px": 5,
+      "x0": 700,
+      "y0": 355,
+      "x1": 708,
+      "y1": 359
+    },
+    {
+      "px": 5,
+      "x0": 737,
+      "y0": 683,
+      "x1": 740,
+      "y1": 685
+    },
+    {
+      "px": 4,
+      "x0": 618,
+      "y0": 338,
+      "x1": 638,
+      "y1": 352
+    },
+    {
+      "px": 4,
+      "x0": 930,
+      "y0": 361,
+      "x1": 946,
+      "y1": 399
+    }
+  ],
+  "leaveOneOut": [
+    {
+      "skipDraws": 1,
+      "shiftChanged": 76085,
+      "shiftOutside": 1,
+      "bumpOutside": 261
+    },
+    {
+      "skipDraws": 2,
+      "shiftChanged": 75249,
+      "shiftOutside": 0,
+      "bumpOutside": 261
+    },
+    {
+      "skipDraws": 3,
+      "shiftChanged": 4364,
+      "shiftOutside": 1,
+      "bumpOutside": 262
+    },
+    {
+      "skipDraws": 4,
+      "shiftChanged": 75242,
+      "shiftOutside": 2,
+      "bumpOutside": 261
+    },
+    {
+      "skipDraws": 5,
+      "shiftChanged": 76598,
+      "shiftOutside": 71,
+      "bumpOutside": 282
+    },
+    {
+      "skipDraws": 6,
+      "shiftChanged": 76051,
+      "shiftOutside": 240,
+      "bumpOutside": 261
+    },
+    {
+      "skipDraws": 7,
+      "shiftChanged": 74784,
+      "shiftOutside": 10,
+      "bumpOutside": 261
+    },
+    {
+      "skipDraws": 8,
+      "shiftChanged": 75149,
+      "shiftOutside": 0,
+      "bumpOutside": 261
+    },
+    {
+      "skipDraws": 9,
+      "shiftChanged": 74315,
+      "shiftOutside": 194,
+      "bumpOutside": 291
+    },
+    {
+      "skipDraws": 10,
+      "shiftChanged": 73779,
+      "shiftOutside": 0,
+      "bumpOutside": 261
+    },
+    {
+      "skipDraws": 11,
+      "shiftChanged": 72905,
+      "shiftOutside": 495,
+      "bumpOutside": 308
+    },
+    {
+      "skipDraws": 12,
+      "shiftChanged": 1488,
+      "shiftOutside": 0,
+      "bumpOutside": 261
+    }
+  ],
+  "summary": {
+    "reshuffleShifts": [
+      1,
+      2,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "genuineReshuffleOutside": {
+      "min": 0,
+      "median": 6,
+      "max": 495
+    },
+    "bumpOutside": {
+      "min": 261,
+      "median": 261,
+      "max": 308
+    }
+  },
+  "colour": {
+    "bump": {
+      "channelMeanShift": 0.14,
+      "histogramMovedPct": 1.359,
+      "maxBlockShift": 17.356,
+      "blocksOverThreshold": 1
+    },
+    "baselineNoise": {
+      "channelMeanShift": 0.001,
+      "histogramMovedPct": 0.537,
+      "maxBlockShift": 0.222,
+      "blocksOverThreshold": 0
+    },
+    "genuineReshuffle": {
+      "channelMeanShift": {
+        "min": 0.03,
+        "median": 0.058499999999999996,
+        "max": 0.077
+      },
+      "histogramMovedPct": {
+        "min": 0.579,
+        "median": 0.6815,
+        "max": 0.737
+      },
+      "maxBlockShift": {
+        "min": 13.162,
+        "median": 19.197499999999998,
+        "max": 29.376
+      },
+      "blocksOverThreshold": {
+        "min": 0,
+        "median": 3,
+        "max": 3
+      }
+    }
+  },
+  "scenery": {
+    "note": "Inside the placement mask. Captures 0 and the reshuffle shifts are distinct arrangements of the new build; whole-group shifts are left out as near-duplicates of capture 0.",
+    "lumaBaseline": [
+      115.181,
+      115.18
+    ],
+    "lumaNewBuild": [
+      114.07,
+      113.431,
+      113.567,
+      113.746,
+      113.767,
+      113.589,
+      113.426,
+      113.434,
+      113.754,
+      113.595,
+      113.639,
+      113.476,
+      114.077
+    ],
+    "histogramMovedBaselineVsNew": {
+      "min": 7.319,
+      "median": 8.005,
+      "max": 8.369
+    },
+    "histogramMovedWithinNew": {
+      "min": 2.357,
+      "median": 3.383,
+      "max": 4.392
+    },
+    "signedShiftBump": {
+      "inside": [
+        -1.289,
+        -1.096,
+        -0.733
+      ],
+      "outside": [
+        -0.002,
+        0.006,
+        0.013
+      ]
+    },
+    "signedShiftBaselineNoise": {
+      "inside": [
+        0,
+        -0.001,
+        0
+      ],
+      "outside": [
+        0.002,
+        0,
+        0
+      ]
+    }
+  }
+}

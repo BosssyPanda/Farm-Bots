@@ -82,7 +82,7 @@ v1 is the 2026-06 game, preserved at tag `phase0-baseline` (6dc1e65).
 | Repo home | Commit the staged work, clone to **`~/Developer/farm-bots`** (out of iCloud) and continue there. The iCloud copy stays untouched as a backup |
 | Disk | Scan first; **each deletion approved individually** |
 | Shipping | At each milestone: GitHub push + private Vercel preview. **Production only on explicit go-ahead** |
-| Order | **M1 foundation → M2 playable Home Farm slice → one milestone per island** (parallel sessions allowed after M2). No hard deadline |
+| Order | **M1 foundation → M2 playable Home Farm slice → one milestone per island.** Since 2026-12-07, M2 work runs in parallel lanes while M1 finishes ("Parallel lanes" below). No hard deadline |
 | Syllabus source | Cross-checked transcriptions (official PDF unavailable) |
 | Title / URL | **"Farm Bots: Archipelago"**. Add a free `farm-bots-*.vercel.app` alias at the production ship; the old `marketmayhem-indol` link keeps working |
 | Bossy voice | **Synthesized gibberish blips** (Web Audio, no files). Pitch rises on success, grumbles on error. Mutable |
@@ -116,6 +116,15 @@ Rulings made after plan approval (same rules: final until the user changes them)
 | 2026-12-07 | Library imports on beginner islands | Auto-import. In `strategy-body` mode the hidden line-1 prefix adds a single-type import for every `java.util` type the game teaches, locked or not, derived from the Gate's allowlist. Players write `ArrayList<Integer> list = new ArrayList<>();`, and a still-locked type gets the Gate's "unlocks at" message. Line numbers stay exact. Wrapper `none`: players write their own imports (STYLE.md §1) |
 | 2026-12-07 | 25-line program limit | Applies to drill programs and lesson worked examples only. Objective starters and reference solutions may be longer (STYLE.md §11 Q2) |
 | 2026-12-07 | Content style rules | The rules drafted in STYLE.md §1-§8 are approved as written. They cover formatting, per-slot command terms, lesson layout, distractors, at least 2 fakes for every objective, message shape, hint order, and Bossy's tone with its everyday-verb carve-out (STYLE.md §11 Q7) |
+| 2026-12-07 | Parallel lanes | M2 work starts now while M1 finishes, in 3 lanes plus in-session helpers. **backend:** engine, runner, saves and content, on `m1-foundation`, then `m2-backend`. **art:** Bossy and the world asset kit, on `claude/m2-art-efa1a3`. **play:** UI, 3D world and testing, in `m2-home-farm` lanes. Each lane owns a disjoint set of paths (CLAUDE.md, "Lanes"). This replaces "parallel sessions after M2" and the single serial platform session: backend and play are the two platform writers until the reconciliation merge (§7) |
+| 2026-12-07 | Branch protocol | A pushed branch is updated by merge only, never rebased, because a rebase needs a force-push. Lane PRs merge into `m2-home-farm` with merge commits after CI and an ownership check; the coordinating session holds that merge. `m1-foundation` reaches `develop` by merge at M1 step 12. Nothing reaches `develop` or `main` without the user's milestone yes |
+| 2026-12-07 | Shared machine | One heavy job at a time on the dev Mac: engine build/test/verify, vitest, tsc, `next build`, Playwright, Blender. Each takes the shared lock `~/Developer/.farm-bots-heavy.lock` (`lockf -k -t 1800`) after a memory gate: pressure level 1, or 2 while swap-ins stay under 20 MB/s. `VITEST_MAX_WORKERS=2`; at most one `next dev` and one Playwright Chromium; javac capped at 512 MB. Engine timing tests and live sandbox smokes run in quiet windows announced 10 min ahead |
+| 2026-12-07 | Run wait | Bossy prep plus a timer. Bossy plays Scan while the rotors spin up. The pack light pulses `#FFD27A` once per 1,000 ms, and stays steady under reduced motion. The run bar reads "Checking your code · 3.2 s" with the real elapsed time, and Stop cancels. **One server reply per run (no streaming):** contract v2 is unchanged (§5.5) |
+| 2026-12-07 | Currency | Each crop is its own resource (wheat, corn, pumpkin, carrot). Research costs a mix of crops, an objective's first pass pays a crop bundle, and the top bar shows one icon and count per crop. Numbers are set at balance checkpoint C1 (§5.6) |
+| 2026-12-07 | Camera | The default and Home views tilt 50°, framing the active field plus a 1 m border. Players can still tilt 25-65° (§6.6) |
+| 2026-12-07 | Bossy body | Stylized real: real panda anatomy, fur and markings. The head is about 33% of the height, and the eyes are about 20% larger than life, so expressions read at about 100 px tall (§6.5) |
+| 2026-12-07 | Click feel | Tactile. A press sinks 2 px with a soft 40 ms click sound and springs back in 150 ms; hover lifts 1 px with a warm `#FFD27A` glow. Reduced motion and mute always override (§6.4) |
+| 2026-12-07 | Updates | Report each piece as it lands: screenshots or renders plus a two-line note the moment it works, with its style questions asked right then |
 | 2026-12-06 | Test coverage | Dev-only coverage tools approved: `@vitest/coverage-v8` 4.1.9 (web app) and JaCoCo 0.8.16 (engine; agent and CLI jars from Maven Central, checksum-pinned, never committed). Milestone proof packs report coverage against the 80% target |
 | 2026-12-06 | Run request size | At most 12 files and 40 KB in total across all files (UTF-8 bytes), inside the 256 KB body cap (§5.5) |
 | 2026-12-06 | Mastery, one-objective concepts | A concept with a single objective (all 13 Observatory concepts) earns its 3 credits from passes on 3 different randomized variants of that objective (§5.6) |
@@ -194,7 +203,7 @@ docs/                     content/STYLE.md, agents/ (role prompts), spikes.md
 ```
 
 - Generated and gitignored: `lib/content/catalog.generated.json` and `ContentIndex.java`. Registries, catalog, codec order and research tree are all generated. **No hand-kept shared lists.**
-- Island sessions touch only `content/islands/<id>/`, `engine/src/farmbots/islands/<id>/` and `art/islands/<id>/`. Shared platform files change only in a single serial platform session.
+- Island sessions touch only `content/islands/<id>/`, `engine/src/farmbots/islands/<id>/` and `art/islands/<id>/`. Each shared platform file has one owner. Since 2026-12-07 (§2 "Parallel lanes"), the backend lane and the play lane own disjoint platform paths (CLAUDE.md, "Lanes") and meet at the reconciliation merge.
 
 Fate of the v1 files:
 - `engine/*.java` move into the `engine/src/farmbots/` module; `Objectives.java` + `Objective.java` become specs + `<Id>Checks.java`; `engine/solutions/` become `solution/` + `fakes/`.
@@ -545,7 +554,7 @@ The start tier comes from memory, cores and GPU string, plus a 3 s probe. Perfor
 - Hover: accent outline, 2 cm tile lift, and a DOM tooltip showing `farm.tileAt(3, 2)`, crop, growth % and moisture.
 - Pinning: click pins up to 3 tiles to the Inspector as `Tile t = farm.tileAt(3, 2);` with live `crop()`, `ripe()`, `moisture()` and a copy button.
 - Living world: crops bend away from the cursor within 1.2 tiles; 12 sparrows scatter within 2 m; clicking the pond ripples it. Under reduced motion: no bending or scattering, and a ripple becomes a brief highlight.
-- Camera (drei CameraControls): target kept inside the island, tilt 25–65°, distance 12–42 m, dolly toward the cursor, click-to-focus. Keys: F focuses Bossy, Home resets, Q/E rotate 45°, +/− zoom, arrows move a tile cursor, Enter pins. Transitions are instant under reduced motion. No click-to-plant.
+- Camera (drei CameraControls): target kept inside the island, tilt 25–65° (default and Home view 50°, framing the active field plus a 1 m border; user ruling 2026-12-07), distance 12–42 m, dolly toward the cursor, click-to-focus. Keys: F focuses Bossy, Home resets, Q/E rotate 45°, +/− zoom, arrows move a tile cursor, Enter pins. Transitions are instant under reduced motion. No click-to-plant.
 
 **Archipelago**
 - `components/world/islands/registry.ts` holds per island: model, map proxy, landing point, approach path, music cue and unlock rule.
@@ -586,7 +595,7 @@ The start tier comes from memory, cores and GPU string, plus a 3 s probe. Perfor
 | GitHub | `https://github.com/BosssyPanda/Farm-Bots`, public. Push over HTTPS via the `gh` credential helper (account BosssyPanda). Non-interactive SSH is denied, although a key is registered |
 | `main` | M0 fact: 235e2e6, the Farm Bots app production serves today (the plan's "`main` = old trading game" was true only for a stale local `main`). The live deploy is a Vercel CLI deploy of 2026-06-22 from a working tree at 235e2e6 with uncommitted changes; its runner, `/api/run` and drills files match 235e2e6 byte for byte, and no environment variables are set. **Never push `main`** except to fast-forward it to an approved tag on the user's production go-ahead |
 | `develop` | The integration branch |
-| Milestone branches | `m1-foundation`, `m2-home-farm`, … PRs merge into `develop` one at a time (rebase, regenerate, layer-1 suite) |
+| Milestone branches | `m1-foundation`, `m2-home-farm`, … PRs merge into `develop` one at a time, with merge commits: update from `develop` by merge, regenerate, layer-1 suite. A pushed branch is never rebased (user ruling 2026-12-07). Lane branches (`m2-backend`, `claude/m2-art-efa1a3` and play's) merge into `m2-home-farm` the same way, through the coordinating session |
 | Tags | `market-mayhem-final` → 8a39775 (the old trading game, never lost); `phase0-baseline` → 6dc1e65 (pre-overhaul baseline); `mN-done` when an island milestone is approved |
 | Previews | Every push builds an automatic Vercel preview. M0 fact: Deployment Protection is on (Vercel Authentication, Standard Protection, `all_except_custom_domains`): previews and generated deployment URLs need a Vercel login; reach them with `vercel curl <path> --deployment <url>` |
 | Production | **Only on the user's explicit go-ahead.** Fast-forward `main` to the approved tag; Vercel then deploys production from `main`. Planned asks: end of M1 (real code execution), end of M2 (new world), M9 (full SL), M16 (final) |
@@ -597,7 +606,7 @@ The start tier comes from memory, cores and GPU string, plus a 3 s probe. Perfor
 
 ## 8. Milestones
 
-Order: M0 → M1 foundation → M2 playable Home Farm slice → one milestone per island. No hard deadline. After M2, independent islands run as parallel sessions in separate worktrees, each proposed as a card the user starts; merges into `develop` stay serial.
+Order: M0 → M1 foundation → M2 playable Home Farm slice → one milestone per island. No hard deadline. **Since 2026-12-07 (user ruling, §2):** M2 runs in 3 lanes (backend, art, play) while M1 finishes. M1 reaches `develop` first, by merge at M1 step 12; `develop` then merges into `m2-home-farm` (the reconciliation), and later backend work continues on `m2-backend`. After M2, independent islands run as parallel sessions in separate worktrees, each proposed as a card the user starts; merges into `develop` stay serial.
 
 | M | Scope | Level | Objectives | Drills | Depends on | Done when |
 |---|---|---|---|---|---|---|
@@ -629,7 +638,7 @@ Order: M0 → M1 foundation → M2 playable Home Farm slice → one milestone pe
 **Parallel sessions** (each in its own worktree, touching only its `content/islands/<id>/`, `engine/src/farmbots/islands/<id>/` and `art/islands/<id>/`):
 - After M2: M3, M5, M6 and M7 in parallel; M4 after M3, then M8.
 - After M9: M10, M11, M13 and M14 in parallel; M12 after M10 and M11; then M15.
-- Shared platform files change only in a single serial platform session.
+- Each shared platform file has a single owner: today the backend lane or the play lane (CLAUDE.md, "Lanes"). Island sessions never edit platform files.
 
 ### M0: Relocate and baseline
 

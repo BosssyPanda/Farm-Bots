@@ -68,7 +68,7 @@ Target (AGENTS.md §5.1): routes per screen; `components/{cockpit,world,screens,
 2. **Untrusted code runs only in Vercel Sandbox.** Never execute player code on the Vercel function host. LocalRunner is for development on this machine only.
 3. **No silent fallbacks.** DemoRunner and every silent fallback are removed in M1: runner misconfiguration throws and failures surface as typed statuses. Never add a fallback that hides a failure.
 4. **Objectives must be passable only with the concept.** Rules R1-R5 (AGENTS.md §5.3): the starter fails, ≥ 10 hidden cases decide, and structure facts or operation counts prove the concept. Grade engine-owned state, return values and operation counters; `watch()` is display-only.
-5. **Generated registries, no hand-kept shared lists.** Catalog, registries, codec order and research tree are generated. Island sessions touch only `content/islands/<id>/`, `engine/src/farmbots/islands/<id>/` and `art/islands/<id>/`; shared platform files change only in one serial platform session.
+5. **Generated registries, no hand-kept shared lists.** Catalog, registries, codec order and research tree are generated. Island sessions touch only `content/islands/<id>/`, `engine/src/farmbots/islands/<id>/` and `art/islands/<id>/`. Each shared platform file has exactly one owner lane ("Lanes" below), never two writers.
 6. **Content follows [docs/content/STYLE.md](docs/content/STYLE.md):** IB-style Java 17 (no `var`, records, lambdas, streams), features unlocked by concept, drill answer keys from execution, never hand-traced.
 7. **Blender: scripts are the source of truth.** Build headless from `art/blender/`. The MCP bridge is for inspection only (the user starts it); copy any tuning found there back into the scripts. Its generation tools (which can cost credits) are not planned: ask first.
 8. **Forensic bug protocol:** reproduce, failing test, one root cause, minimal fix, re-run plus a regression check.
@@ -78,7 +78,7 @@ Target (AGENTS.md §5.1): routes per screen; `components/{cockpit,world,screens,
 
 ## Branch and deploy
 
-- `develop` is the integration branch. Work on a milestone branch (`m1-foundation`, `m2-home-farm`, …) and merge into `develop` one PR at a time (rebase, regenerate, layer-1 suite).
+- `develop` is the integration branch. Work on a milestone branch (`m1-foundation`, `m2-home-farm`, …) and merge it into `develop` one PR at a time, with a merge commit: update from `develop` by merge, regenerate, layer-1 suite. **Never rebase or force-push a pushed branch** (user ruling 2026-12-07). Lane PRs merge into `m2-home-farm` with merge commits through the coordinating session; `m1-foundation` reaches `develop` at M1 step 12.
 - **NEVER push `main`.** `main` (235e2e6) is what production serves. The only exception: after the user's explicit production go-ahead, fast-forward `main` to the approved tag. Planned asks: end of M1, end of M2, M9, M16.
 - Tags: `market-mayhem-final` → 8a39775 (old trading game); `phase0-baseline` → 6dc1e65 (pre-overhaul baseline); `mN-done` when an island milestone is approved.
 - Push over HTTPS with the `gh` credential helper (account BosssyPanda). Non-interactive SSH is denied, although a key is registered.
@@ -86,6 +86,28 @@ Target (AGENTS.md §5.1): routes per screen; `components/{cockpit,world,screens,
 - Vercel: project `farm-bots` (`prj_VWWClxuFFxNJYLR9d7ehUnfDyKFZ`), team `dtang1934-9203s-projects` (`team_fhWrbtDRYDfy6ezJHaUPki1f`), Hobby plan, Node 24.x, production branch `main`. This folder is linked (`.vercel/`, gitignored). Config is `vercel.ts` (`framework: "nextjs"`), which replaced `vercel.json`.
 - Every push builds a Vercel preview. Deployment Protection is on (Vercel Authentication, Standard Protection, `all_except_custom_domains`): previews and generated deployment URLs need a Vercel login, so use `vercel curl`. The production domain `marketmayhem-indol.vercel.app` stays public.
 - Never change Deployment Protection, firewall rules, aliases or production settings (including environment variables) without the user's go-ahead. The one pre-approved change is the WAF rate-limit rule, applied via CLI after showing the user the exact rule.
+
+## Lanes and the shared machine (user ruling 2026-12-07)
+
+M2 work runs in parallel with the rest of M1, in 3 lanes plus in-session helpers. Each path has exactly one owner. The full lists arrive in `docs/lanes.md` (play lane, with `m2-home-farm`). In short:
+
+| Lane | Branch | Owns |
+|---|---|---|
+| backend | `m1-foundation`, then `m2-backend` (cut from `m2-home-farm` after the reconciliation merge) | `engine/**`, `spikes/**`, `runner/**`; `content/**` except `content/islands/*/world.json`; `lib/{runner,save,game,content,client}/**`, `lib/types.ts`; `app/api/**`, `app/error.tsx` (logic), `instrumentation-client.ts`; `scripts/engine-*.mjs`, `scripts/java-env.mjs`, `scripts/{lib,content,runner}/**`; `tests/engine/**`, `tests/backend/**` and today's `tests/*` files; `docs/**` except `docs/lanes.md` and `docs/art/**`; `proof/M0/**`, `proof/M1/**`; AGENTS, CLAUDE, MEMORY and OUTLINE.md; `next.config.ts`, `vercel.ts`, `tsconfig.json`, the Vitest config, the root `.gitignore`; package.json scripts (its only new dependencies: `botid` and the exact `@vercel/sandbox` pin) |
+| art | `claude/m2-art-efa1a3` | `art/**`, `docs/art/**`: Bossy and the world asset kit. Blender runs only here |
+| play | `m2-home-farm` lanes | `components/{cockpit,screens,ui,icons,world,cinematics}/**`, the app routes, layout and CSS, `lib/{sim,stores,design,editor,ui,audio,assets}/**`, `content/islands/*/world.json`, `e2e/**`, `playwright.config.ts`, `docs/lanes.md` |
+
+The coordinating session merges lane PRs into `m2-home-farm` after CI and an ownership check. Nobody edits `eslint.config.mjs`.
+
+**Machine rules (one 8 GB fanless Mac):**
+- **One heavy job at a time, machine-wide.** Heavy means engine build, test and verify; `content:verify`; vitest; tsc; `next build`; Playwright; `blender -b`. Run each as `lockf -k -t 1800 ~/Developer/.farm-bots-heavy.lock <command>`.
+- **Memory gate before a heavy job:** `sysctl -n kern.memorystatus_vm_pressure_level` must read 1. Level 2 is allowed only while `vm_stat` shows swap-ins under 20 MB/s; otherwise wait.
+- **Vitest:** `VITEST_MAX_WORKERS=2`. While iterating, run only the touched test files; run the full suite before a commit, under the lock.
+- **Servers and browsers:** at most one `next dev` on the machine, stopped when not checking pixels. At most one Playwright Chromium (headless, 1 worker).
+- **Memory caps:** engine JVMs keep `-Xmx384m`; javac in `engine:build` is capped at `-J-Xmx512m`.
+- **Quiet windows:** before engine timing tests or a live sandbox smoke, tell the coordinator and the other lanes 10 minutes ahead; they pause Blender, Playwright, `next` and vitest.
+- **Lane worktrees:** they live under `.claude/worktrees/`. Never run `npm ci` in a lane; clone `node_modules` with `cp -cR`, then install only the new packages.
+- **Disk:** free space stays at or above 40 GB.
 
 ## Approvals and tripwires
 

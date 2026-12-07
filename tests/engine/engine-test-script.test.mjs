@@ -1,7 +1,8 @@
 // @vitest-environment node
 // scripts/engine-test.mjs (M1 step 2): compiles engine/test/** against farmbots.jar with test-only
 // --add-exports, runs farmbots.test.AllTests and exits 1 on any FAIL; with --coverage it runs under
-// JaCoCo and enforces 80% line coverage on farmbots.core, farmbots.verify and farmbots.cli (blueprint D6).
+// JaCoCo and enforces 80% line coverage on farmbots.core, farmbots.verify, farmbots.cli and farmbots.harness
+// (blueprint D6; the harness package arrived in M1 step 4).
 // The JDK 17 tests run (and fail) when no JDK 17 is installed; ALLOW_NO_JDK=1 skips them instead.
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -30,6 +31,7 @@ const CSV = [
   "engine,farmbots.core,Watchdog,10,30,2,2,4,8,2,3,1,3",
   "engine,farmbots.cli,Main,30,10,4,0,9,3,4,1,2,1",
   "engine,farmbots.verify,PlayerCompiler,5,95,1,9,1,19,1,9,0,6",
+  "engine,farmbots.harness,Harness,2,98,0,10,1,9,0,9,0,5",
 ].join("\n");
 
 describe("lineCoverage", () => {
@@ -38,6 +40,7 @@ describe("lineCoverage", () => {
       "farmbots.core": { missed: 4, covered: 20, ratio: 20 / 24 },
       "farmbots.cli": { missed: 9, covered: 3, ratio: 3 / 12 },
       "farmbots.verify": { missed: 1, covered: 19, ratio: 19 / 20 },
+      "farmbots.harness": { missed: 1, covered: 9, ratio: 9 / 10 },
     });
   });
 
@@ -47,9 +50,9 @@ describe("lineCoverage", () => {
 });
 
 describe("checkCoverage", () => {
-  it("targets 80% on farmbots.core, farmbots.verify and farmbots.cli", () => {
+  it("targets 80% on farmbots.core, farmbots.verify, farmbots.cli and farmbots.harness", () => {
     expect(COVERAGE_TARGET).toBe(0.8);
-    expect(COVERAGE_PACKAGES).toEqual(["farmbots.core", "farmbots.verify", "farmbots.cli"]);
+    expect(COVERAGE_PACKAGES).toEqual(["farmbots.core", "farmbots.verify", "farmbots.cli", "farmbots.harness"]);
   });
 
   it("names every package below the target and every package with no data", () => {
@@ -58,6 +61,7 @@ describe("checkCoverage", () => {
     expect(checkCoverage({ "farmbots.core": coverage["farmbots.core"] })).toEqual([
       "farmbots.verify: no coverage data",
       "farmbots.cli: no coverage data",
+      "farmbots.harness: no coverage data",
     ]);
   });
 });

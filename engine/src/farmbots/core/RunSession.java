@@ -1,6 +1,5 @@
 package farmbots.core;
 
-import farmbots.api.Drone;
 import java.util.Optional;
 
 /**
@@ -17,6 +16,11 @@ import java.util.Optional;
  *   <li>what the program threw: an OutOfMemoryError is memory_limit, anything else runtime_error;</li>
  *   <li>else ok.</li>
  * </ol>
+ *
+ * <p>The hidden harness (M1 step 4) runs one session per case on the case's {@link Plot}, without stored
+ * frames, and every case of a run writes to the run's one OutputCap. So a torn write counts for the session
+ * in which it happened: the session notes the cap's last torn write when it starts and looks only for a
+ * newer one.
  */
 public final class RunSession {
     /** The run's status, and for runtime_error the throwable that ended it (null otherwise). */
@@ -32,12 +36,21 @@ public final class RunSession {
     private final FarmWorld world;
     private final FrameRecorder recorder;
     private final DroneImpl drone;
+    /** The cap's last torn write before this session started (a harness case before this one), or null. */
+    private final StackOverflowError tornBefore;
 
+    /** A run on an empty plot of this size, recording frames. */
     public RunSession(Budget budget, OutputCap output, int width, int height) {
+        this(budget, output, Plot.of(width, height), true);
+    }
+
+    /** A run on the plot; recordFrames false keeps no frames (a hidden case: nothing replays it). */
+    public RunSession(Budget budget, OutputCap output, Plot plot, boolean recordFrames) {
         this.budget = budget;
         this.output = output;
-        this.world = new FarmWorld(width, height, budget);
-        this.recorder = new FrameRecorder(width, height, START_X, START_Y, START_TICK);
+        this.tornBefore = output.tornWrite().orElse(null);
+        this.world = new FarmWorld(plot, budget);
+        this.recorder = new FrameRecorder(plot.width(), plot.height(), START_X, START_Y, START_TICK, recordFrames);
         this.drone = new DroneImpl(world, budget, recorder, START_X, START_Y);
     }
 
@@ -60,7 +73,7 @@ public final class RunSession {
         }
         Optional<StackOverflowError> torn = budget.tornCall();
         if (torn.isEmpty()) {
-            torn = output.tornWrite();
+            torn = output.tornWrite().filter(write -> write != tornBefore);
         }
         if (torn.isPresent()) {
             return new Outcome(Status.RUNTIME_ERROR, torn.get());
@@ -97,7 +110,7 @@ public final class RunSession {
         return new Envelope.RunPart(recorder.snapshot(), budget.ticks(), budget.tickLimit(), output.text(), output.truncated(), null);
     }
 
-    public Drone drone() {
+    public DroneImpl drone() {
         return drone;
     }
 

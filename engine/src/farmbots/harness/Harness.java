@@ -1,0 +1,655 @@
+package farmbots.harness;
+
+import farmbots.api.Drone;
+import farmbots.api.Farm;
+import farmbots.api.Ledger;
+import farmbots.api.Shelf;
+import farmbots.core.Budget;
+import farmbots.core.BudgetStop;
+import farmbots.core.Clock;
+import farmbots.core.Diagnostic;
+import farmbots.core.JsonOut;
+import farmbots.core.Limits;
+import farmbots.core.OpCounter;
+import farmbots.core.OutputCap;
+import farmbots.core.PlayerProgram;
+import farmbots.core.RunSession;
+import farmbots.core.StackProbe;
+import farmbots.core.Status;
+import farmbots.core.Watchdog;
+import farmbots.verify.AllowList;
+import farmbots.verify.CaseLoader;
+import farmbots.verify.EntryPoint;
+import farmbots.verify.FeatureSet;
+import farmbots.verify.Gate;
+import farmbots.verify.PlayerClassLoader;
+import farmbots.verify.PlayerCompiler;
+import farmbots.verify.PlayerMethod;
+import farmbots.verify.SourceMap;
+import farmbots.verify.StructureRules;
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
+import java.util.regex.Pattern;
+
+/**
+ * The hidden harness (AGENTS.md §5.3; M1 step 4; blueprint A6 and D10): runs a program that passed the
+ * objective's Gate on the objective's hidden cases and returns the verdict.
+ *
+ * <p>When it is built it makes every case (case i from CaseRng.forCase(seed, objective id, i)) and checks
+ * the objective, before any player code runs; an objective it cannot run is a {@link SpecError}. Then
+ * {@link #run()} runs the cases in order on the calling thread, which must have run the rehearsal
+ * (core/Rehearsal) first. Each case gets a new class loader (static fields start over), its own budget
+ * with Limits.CASE_STEP_LIMIT engine calls as the primary limit and Limits.CASE_DEADLINE_MILLIS of wall
+ * time as a safety net (A6), and a StackProbe for runtime evidence. A case's status comes from its
+ * budget's sticky state, as in run mode (RunSession): a step or time limit, then a torn engine call or
+ * write, then the tick limit, then what the call threw.
+ *
+ * <p>The verdict lists the harness's own check, {@link #COMPLETES} (every case finished: no runtime
+ * error, no limit), then the objective's checks in declaration order. Each failed check reports its first
+ * failing case in plain words: the category and the counterexample (rule R5). A check judges only the
+ * cases that completed; a check that could not judge a case does not pass. No player-defined method runs
+ * while the verdict is written: values come from the engine and the objective, and an exception's message
+ * and stack are read only when no player class overrides the method that reads them.
+ *
+ * <p>Two endings stop the run early with the cases done so far, the rest failed: an out-of-memory case
+ * (memory_limit), and the run's own deadline (D10): {@link #expire()} ends the running case at its next
+ * engine call and the run is time_limit. A case that never calls the engine cannot be stopped; the
+ * command's watchdog then writes {@link #timeLimitVerdict()} itself and halts the JVM.
+ */
+public final class Harness {
+    /** The harness's own check, first in every verdict: every case finished without an error or a limit. */
+    public static final String COMPLETES = "completes";
+
+    /** How the run ended: ok, time_limit or memory_limit with a verdict, or compile_error with a diagnostic and no verdict. */
+    public record Result(Status status, List<Diagnostic> diagnostics, Verdict verdict) {
+        public Result {
+            Objects.requireNonNull(status, "status");
+            diagnostics = List.copyOf(diagnostics);
+        }
+    }
+
+    /** The return types the harness reads without calling player code. */
+    private static final List<String> RETURN_TYPES = List.of("void", "int", "long", "boolean", "double", "String", "int[]");
+    private static final Runnable NOTHING = () -> { };
+    private static final long NANOS_PER_MILLI = 1_000_000L;
+    private static final int MILLIS_SCALE = 3;
+    private static final String GET_MESSAGE = "getMessage";
+    private static final String GET_STACK_TRACE = "getStackTrace";
+
+    private final ObjectiveSpec spec;
+    private final PlayerCompiler.Compilation compilation;
+    private final CaseLoader classes;
+    private final OutputCap output;
+    private final Clock clock;
+    private final long seed;
+    private final String codeHash;
+    private final long caseDeadlineMillis;
+    private final List<Check> checks;
+    private final List<Case> cases;
+
+    /** Guards the progress below: the watchdog's thread reads it for timeLimitVerdict(). */
+    private final Object lock = new Object();
+    /** Per check (index 0: completes), the message of its first failing case, or null. */
+    private final String[] failures;
+    /** Per check (index 0 unused), why it could not judge its first unjudged case, or null. */
+    private final String[] unjudged;
+    private long compares;
+    private long swaps;
+    private long probes;
+    /** The case running, or -1. */
+    private int running = -1;
+    /** How many cases have ended. */
+    private int ended;
+    private volatile boolean expired;
+    private volatile Budget current;
+
+    /**
+     * spec: the objective; compilation: the player's program, compiled through {@link #gate(ObjectiveSpec,
+     * FeatureSet)} and ok; output: the run's one output cap; seed: the run's seed (0 to Limits.MAX_SEED);
+     * codeHash: the graded code's hash (Hashes.codeHash); caseDeadlineMillis: each case's wall-time safety
+     * net (Limits.CASE_DEADLINE_MILLIS). Throws SpecError for an objective it cannot run.
+     */
+    public Harness(ObjectiveSpec spec, PlayerCompiler.Compilation compilation, OutputCap output, Clock clock, long seed, String codeHash,
+            long caseDeadlineMillis) {
+        this.spec = Objects.requireNonNull(spec, "spec");
+        this.compilation = Objects.requireNonNull(compilation, "compilation");
+        this.output = Objects.requireNonNull(output, "output");
+        this.clock = Objects.requireNonNull(clock, "clock");
+        this.codeHash = Objects.requireNonNull(codeHash, "codeHash");
+        if (!compilation.ok() || compilation.structure() == null) {
+            throw new IllegalArgumentException("the harness runs only a program that passed Harness.gate(...)");
+        }
+        if (seed < 0 || seed > Limits.MAX_SEED) {
+            throw new IllegalArgumentException("a seed runs from 0 to " + Limits.MAX_SEED + ", not " + seed);
+        }
+        if (caseDeadlineMillis < 1) {
+            throw new IllegalArgumentException("a case's deadline must be positive, got " + caseDeadlineMillis);
+        }
+        this.seed = seed;
+        this.caseDeadlineMillis = caseDeadlineMillis;
+        String id = spec.id();
+        if (id == null || id.length() > Limits.MAX_OBJECTIVE_ID_CHARS || !Pattern.matches(Limits.OBJECTIVE_ID_PATTERN, id)) {
+            throw new SpecError("an objective id must match " + Limits.OBJECTIVE_ID_PATTERN + ", not " + id);
+        }
+        this.checks = checks(spec);
+        this.cases = cases(spec, seed);
+        this.classes = new CaseLoader(compilation.classes());
+        this.failures = new String[checks.size() + 1];
+        this.unjudged = new String[checks.size() + 1];
+    }
+
+    /** The Gate for the objective: the standard allowlist, these features, its rules and roots; it hands back structure facts. */
+    public static Gate gate(ObjectiveSpec spec, FeatureSet features) {
+        return new Gate(AllowList.STANDARD, features, spec.structureRules(), roots(spec)).summarizing();
+    }
+
+    /**
+     * The structure-fact roots of the objective: its own roots() first, in order, then each method the
+     * harness calls (each HARNESS requiresMethod rule's, or Strategy.run when there is none) not listed yet.
+     */
+    public static List<StructureRules.Root> roots(ObjectiveSpec spec) {
+        List<StructureRules.Root> called = StructureRules.harnessRoots(spec.structureRules());
+        List<StructureRules.Root> roots = new ArrayList<>(spec.roots());
+        for (StructureRules.Root root : called.isEmpty() ? List.of(StructureRules.RUN) : called) {
+            if (!roots.contains(root)) {
+                roots.add(root);
+            }
+        }
+        return List.copyOf(roots);
+    }
+
+    /**
+     * Runs every case on this thread and returns the verdict: ok, or time_limit (D10) or memory_limit with
+     * the cases done so far. compile_error, with no verdict, when Strategy lacks a method the cases call.
+     */
+    public Result run() {
+        Optional<Diagnostic> missing = missingMethod();
+        if (missing.isPresent()) {
+            return new Result(Status.COMPILE_ERROR, List.of(missing.get()), null);
+        }
+        for (int index = 0; index < cases.size(); index++) {
+            if (expired) {
+                synchronized (lock) {
+                    stopped(failures, unjudged, cases.get(index), false);
+                }
+                return new Result(Status.TIME_LIMIT, List.of(), verdict());
+            }
+            Status stop = runCase(index);
+            if (stop != null) {
+                return new Result(stop, List.of(), verdict());
+            }
+        }
+        return new Result(Status.OK, List.of(), verdict());
+    }
+
+    /**
+     * The run's deadline has passed (D10), from the command's watchdog: the running case stops at its next
+     * engine call, no later case starts, and the run ends as time_limit.
+     */
+    public void expire() {
+        expired = true;
+        Budget budget = current;
+        if (budget != null) {
+            budget.expire();
+        }
+    }
+
+    /**
+     * The verdict as it stands, for the watchdog's time_limit envelope (D10): the cases that ended; the
+     * case running (or the next one) fails completes; checks that have not failed yet did not judge it.
+     * Safe from any thread; runs no player code.
+     */
+    public Verdict timeLimitVerdict() {
+        synchronized (lock) {
+            String[] failed = failures.clone();
+            String[] skipped = unjudged.clone();
+            if (running >= 0) {
+                stopped(failed, skipped, cases.get(running), true);
+            } else if (ended < cases.size()) {
+                stopped(failed, skipped, cases.get(ended), false);
+            }
+            return render(failed, skipped);
+        }
+    }
+
+    private static List<Check> checks(ObjectiveSpec spec) {
+        List<Check> checks = spec.checks();
+        if (checks == null || checks.isEmpty()) {
+            throw new SpecError("the objective " + spec.id() + " has no checks: every objective needs at least one check");
+        }
+        Set<String> ids = new HashSet<>();
+        for (Check check : checks) {
+            if (check == null) {
+                throw new SpecError("the objective " + spec.id() + " lists a null check");
+            }
+            if (!ids.add(check.id())) {
+                throw new SpecError("the objective " + spec.id() + " has two checks with the id " + check.id());
+            }
+        }
+        return List.copyOf(checks);
+    }
+
+    private static List<Case> cases(ObjectiveSpec spec, long seed) {
+        int count = spec.caseCount();
+        if (count < Limits.MIN_CASES || count > Limits.MAX_CASES) {
+            throw new SpecError("the objective " + spec.id() + " has " + count + " cases; it needs " + Limits.MIN_CASES + " to " + Limits.MAX_CASES
+                    + " (rule R2)");
+        }
+        List<StructureRules.Root> roots = roots(spec);
+        List<Case> made = new ArrayList<>(count);
+        for (int index = 0; index < count; index++) {
+            Case kase;
+            try {
+                kase = spec.makeCase(CaseRng.forCase(seed, spec.id(), index), index);
+            } catch (RuntimeException e) {
+                throw new SpecError("the objective " + spec.id() + " could not make case " + index + ": " + e, e);
+            }
+            if (kase == null) {
+                throw new SpecError("the objective " + spec.id() + " made no case " + index);
+            }
+            validate(spec, roots, kase, index);
+            made.add(kase);
+        }
+        return List.copyOf(made);
+    }
+
+    /** The case's call must be one the harness can make and read back, with the API objects its plot has. */
+    private static void validate(ObjectiveSpec spec, List<StructureRules.Root> roots, Case kase, int index) {
+        Call call = kase.call();
+        String where = "case " + index + " of " + spec.id();
+        if (call.isRun()) {
+            if (!roots.contains(StructureRules.RUN)) {
+                throw new SpecError(where + " calls Strategy.run, but the harness calls " + roots + ": list StructureRules.RUN in roots() to call both");
+            }
+        } else {
+            StructureRules.Rule rule = harnessRule(spec, call);
+            if (rule == null) {
+                throw new SpecError(where + " calls " + call.signature() + ", which no HARNESS requiresMethod rule declares");
+            }
+            if (!RETURN_TYPES.contains(rule.returns())) {
+                throw new SpecError(where + " calls " + call.signature() + ", which returns " + rule.returns() + "; the harness reads only "
+                        + String.join(", ", RETURN_TYPES) + " without calling player code");
+            }
+        }
+        for (Call.Arg arg : call.args()) {
+            if (arg.kind() == Call.Kind.SHELF && !kase.plot().hasShelf()) {
+                throw new SpecError(where + " passes a shelf, but its plot has none");
+            }
+            if (arg.kind() == Call.Kind.LEDGER && !kase.plot().hasLedger()) {
+                throw new SpecError(where + " passes a ledger, but its plot has none");
+            }
+        }
+    }
+
+    /** The HARNESS requiresMethod rule that declares the call's name and parameter types, or null. */
+    private static StructureRules.Rule harnessRule(ObjectiveSpec spec, Call call) {
+        for (StructureRules.Rule rule : spec.structureRules()) {
+            if (rule.caller() == StructureRules.Caller.HARNESS && rule.target().equals(call.name()) && rule.params().equals(call.paramTypes())) {
+                return rule;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Strategy.run or the called methods, each looked up once on a scratch loader (classes are loaded, not
+     * initialized: no player code runs): the compile_error diagnostic for the first one missing.
+     */
+    private Optional<Diagnostic> missingMethod() {
+        PlayerClassLoader loader = classes.newLoader();
+        Set<String> seen = new HashSet<>();
+        for (Case kase : cases) {
+            Call call = kase.call();
+            if (!seen.add(call.signature())) {
+                continue;
+            }
+            if (call.isRun()) {
+                if (EntryPoint.find(loader).isEmpty()) {
+                    return Optional.of(EntryPoint.missing());
+                }
+            } else if (method(loader, call).isEmpty()) {
+                return Optional.of(PlayerMethod.missing(harnessRule(spec, call).returns() + " " + call.signature()));
+            }
+        }
+        return Optional.empty();
+    }
+
+    private Optional<PlayerMethod> method(PlayerClassLoader loader, Call call) {
+        List<Class<?>> params = new ArrayList<>();
+        for (Call.Arg arg : call.args()) {
+            params.add(parameterClass(arg.kind()));
+        }
+        return PlayerMethod.find(loader, call.name(), params, returnClass(harnessRule(spec, call).returns()));
+    }
+
+    private static Class<?> parameterClass(Call.Kind kind) {
+        switch (kind) {
+            case SHELF:
+                return Shelf.class;
+            case LEDGER:
+                return Ledger.class;
+            case FARM:
+                return Farm.class;
+            case DRONE:
+                return Drone.class;
+            case INT:
+                return int.class;
+            case LONG:
+                return long.class;
+            case BOOLEAN:
+                return boolean.class;
+            case DOUBLE:
+                return double.class;
+            case STRING:
+                return String.class;
+            case INT_ARRAY:
+                return int[].class;
+            default:
+                throw new IllegalStateException("no parameter class for " + kind);
+        }
+    }
+
+    private static Class<?> returnClass(String type) {
+        switch (type) {
+            case "void":
+                return void.class;
+            case "int":
+                return int.class;
+            case "long":
+                return long.class;
+            case "boolean":
+                return boolean.class;
+            case "double":
+                return double.class;
+            case "String":
+                return String.class;
+            case "int[]":
+                return int[].class;
+            default:
+                throw new IllegalStateException("the harness cannot read a " + type);
+        }
+    }
+
+    /** Runs case index; returns the run's status when this case ends the run (time_limit, memory_limit), else null. */
+    private Status runCase(int index) {
+        Case kase = cases.get(index);
+        PlayerClassLoader loader = classes.newLoader();
+        StackProbe probe = new StackProbe(loader);
+        Budget budget = new Budget(kase.tickLimit(), Limits.CASE_STEP_LIMIT, probe);
+        RunSession session = new RunSession(budget, output, kase.plot(), false);
+        Invocation invocation = invocation(kase.call(), loader, session);
+        synchronized (lock) {
+            running = index;
+        }
+        current = budget;
+        if (expired) {
+            // expire() came after this case was announced but may have missed its budget.
+            budget.expire();
+        }
+        long deadline = clock.nanoTime() + caseDeadlineMillis * NANOS_PER_MILLI;
+        Watchdog timer = Watchdog.start(clock, deadline, deadline, budget::expire, NOTHING);
+        RunSession.Outcome outcome;
+        try {
+            outcome = session.run(invocation);
+        } finally {
+            timer.cancel();
+        }
+        Optional<BudgetStop.Reason> limit = budget.limitReached();
+        session.seal();
+        current = null;
+        return judge(index, kase, session, budget, probe, invocation, outcome, limit);
+    }
+
+    /** Whether the case completed; if so, what each check says; then the case's part of the progress. */
+    private Status judge(int index, Case kase, RunSession session, Budget budget, StackProbe probe, Invocation invocation, RunSession.Outcome outcome,
+            Optional<BudgetStop.Reason> limit) {
+        String label = kase.label();
+        String failure = null;
+        Status stop = null;
+        CaseState.Thrown judged = null;
+        switch (outcome.status()) {
+            case TIME_LIMIT:
+                if (expired) {
+                    failure = stillRunning(label);
+                    stop = Status.TIME_LIMIT;
+                } else if (limit.isPresent() && limit.get() == BudgetStop.Reason.STEPS) {
+                    failure = "Too slow. For " + label + " your code made more than " + grouped(Limits.CASE_STEP_LIMIT) + " engine calls.";
+                } else {
+                    failure = "Too slow. For " + label + " your code ran longer than " + seconds(caseDeadlineMillis) + " seconds.";
+                }
+                break;
+            case MEMORY_LIMIT:
+                failure = "Out of memory. For " + label + " your code used more memory than a run may.";
+                stop = Status.MEMORY_LIMIT;
+                break;
+            case RUNTIME_ERROR:
+                CaseState.Thrown thrown = describe(outcome.thrown());
+                if (spec.judgesThrows() && outcome.thrown() instanceof Exception) {
+                    judged = thrown;
+                } else {
+                    failure = "Runtime error. For " + label + " your code threw " + thrown.type()
+                            + (thrown.message() == null || thrown.message().isEmpty() ? "" : " (" + thrown.message() + ")")
+                            + (thrown.file() == null ? "" : " at line " + thrown.line() + " of " + thrown.file()) + ".";
+                }
+                break;
+            case OK:
+                if (!kase.call().isRun() && !invocation.returned) {
+                    failure = "Out of ticks. For " + label + " your code used all " + grouped(kase.tickLimit()) + " ticks before " + kase.call().name()
+                            + " returned.";
+                }
+                break;
+            default:
+                throw new IllegalStateException("a case cannot end as " + outcome.status());
+        }
+        String[] messages = new String[checks.size() + 1];
+        if (failure == null) {
+            CaseState state = new CaseState(kase, session.world(), session.drone(), budget, probe, compilation.structure(), invocation.returned,
+                    invocation.value, judged);
+            for (int k = 0; k < checks.size(); k++) {
+                Check check = checks.get(k);
+                CheckResult result = new CheckResult();
+                try {
+                    check.body().judge(state, result);
+                } catch (RuntimeException e) {
+                    throw new SpecError("the check " + check.id() + " of " + spec.id() + " failed on case " + index + ": " + e, e);
+                }
+                if (!result.passed()) {
+                    messages[k + 1] = message(check.category(), label, result.detail());
+                }
+            }
+        }
+        synchronized (lock) {
+            running = -1;
+            ended = index + 1;
+            OpCounter ops = session.world().ops();
+            compares += ops.compares();
+            swaps += ops.swaps();
+            probes += ops.probes();
+            if (failure != null) {
+                if (failures[0] == null) {
+                    failures[0] = failure;
+                }
+                skip(unjudged, notChecked(label));
+            } else {
+                for (int k = 1; k < messages.length; k++) {
+                    if (messages[k] != null && failures[k] == null) {
+                        failures[k] = messages[k];
+                    }
+                }
+            }
+        }
+        return stop;
+    }
+
+    /** The run stopped at this case: it fails completes, and every check that has not failed did not judge it. */
+    private static void stopped(String[] failed, String[] skipped, Case kase, boolean wasRunning) {
+        String label = kase.label();
+        if (failed[0] == null) {
+            failed[0] = wasRunning ? stillRunning(label) : "Too slow. Time ran out before " + label + " could be tested.";
+        }
+        skip(skipped, wasRunning ? notChecked(label) : "Not checked. Time ran out before " + label + " could be tested.");
+    }
+
+    private static void skip(String[] skipped, String reason) {
+        for (int k = 1; k < skipped.length; k++) {
+            if (skipped[k] == null) {
+                skipped[k] = reason;
+            }
+        }
+    }
+
+    private static String stillRunning(String label) {
+        return "Too slow. For " + label + " your code was still running when time ran out.";
+    }
+
+    private static String notChecked(String label) {
+        return "Not checked. For " + label + " your code did not finish, so this check could not judge it.";
+    }
+
+    /** "Wrong result. For the ledger [2, 5] and target 5 your method returned 0; the right answer is 1." */
+    private static String message(String category, String label, String detail) {
+        return category + ". For " + label + " " + detail + (detail.endsWith(".") ? "" : ".");
+    }
+
+    private Verdict verdict() {
+        synchronized (lock) {
+            return render(failures, unjudged);
+        }
+    }
+
+    /** The verdict from these failures and unjudged reasons, with the ops so far. Call holding the lock. */
+    private Verdict render(String[] failed, String[] skipped) {
+        List<Verdict.CheckVerdict> list = new ArrayList<>(checks.size() + 1);
+        list.add(new Verdict.CheckVerdict(COMPLETES, failed[0] == null, cut(failed[0])));
+        for (int k = 1; k <= checks.size(); k++) {
+            String message = failed[k] != null ? failed[k] : skipped[k];
+            list.add(new Verdict.CheckVerdict(checks.get(k - 1).id(), message == null, cut(message)));
+        }
+        return Verdict.of(list, seed, codeHash, new Verdict.Ops(compares, swaps, probes));
+    }
+
+    private static String cut(String message) {
+        return message == null ? null : JsonOut.cut(message, Limits.MAX_MESSAGE_CHARS);
+    }
+
+    /** 200,000: grouped by the engine, not by the host's locale. */
+    private static String grouped(int value) {
+        return String.format(Locale.ROOT, "%,d", value);
+    }
+
+    /** 250 milliseconds as "0.25". */
+    private static String seconds(long millis) {
+        return BigDecimal.valueOf(millis, MILLIS_SCALE).stripTrailingZeros().toPlainString();
+    }
+
+    /**
+     * The exception, described without running player code: its class's simple name (final); its message
+     * only when no player class overrides getMessage(), without the player loader's identity hash (a JDK
+     * ClassCastException names the loader with it, and it differs between runs); its player file and
+     * editor line only when none overrides getStackTrace().
+     */
+    private CaseState.Thrown describe(Throwable thrown) {
+        Class<?> type = thrown.getClass();
+        String message = overrides(type, GET_MESSAGE) ? null : PlayerClassLoader.withoutIdentity(thrown.getMessage());
+        String file = null;
+        Integer line = null;
+        if (!overrides(type, GET_STACK_TRACE)) {
+            Optional<StackTraceElement> frame = EntryPoint.playerFrame(thrown, classes.classNames());
+            SourceMap map = frame.isEmpty() ? null : compilation.sourceMaps().get(frame.get().getFileName());
+            if (map != null) {
+                file = frame.get().getFileName();
+                line = map.editorLine(frame.get().getLineNumber());
+            }
+        }
+        return new CaseState.Thrown(type.getSimpleName(), message == null ? null : JsonOut.cut(message, Limits.MAX_MESSAGE_CHARS), file, line);
+    }
+
+    /** Whether a player class between type and Throwable declares the no-argument method name. */
+    private static boolean overrides(Class<?> type, String name) {
+        for (Class<?> c = type; c != null && c != Throwable.class; c = c.getSuperclass()) {
+            if (!(c.getClassLoader() instanceof PlayerClassLoader)) {
+                continue;
+            }
+            try {
+                c.getDeclaredMethod(name);
+                return true;
+            } catch (NoSuchMethodException e) {
+                // This player class does not declare it; look further up.
+            }
+        }
+        return false;
+    }
+
+    /** What the case calls, on its own loader, with its arguments built from the case's session. */
+    private Invocation invocation(Call call, PlayerClassLoader loader, RunSession session) {
+        if (call.isRun()) {
+            return new Invocation(EntryPoint.find(loader).orElseThrow(() -> new IllegalStateException("Strategy.run vanished between cases")), null,
+                    null);
+        }
+        PlayerMethod method = method(loader, call).orElseThrow(() -> new IllegalStateException(call.signature() + " vanished between cases"));
+        List<Call.Arg> args = call.args();
+        Object[] values = new Object[args.size()];
+        for (int i = 0; i < values.length; i++) {
+            values[i] = argument(args.get(i), session);
+        }
+        return new Invocation(null, method, values);
+    }
+
+    private static Object argument(Call.Arg arg, RunSession session) {
+        switch (arg.kind()) {
+            case SHELF:
+                return session.world().shelfHandle();
+            case LEDGER:
+                return session.world().ledgerHandle();
+            case FARM:
+                return session.world();
+            case DRONE:
+                return session.drone();
+            case INT:
+                return arg.intValue();
+            case LONG:
+                return arg.longValue();
+            case BOOLEAN:
+                return arg.booleanValue();
+            case DOUBLE:
+                return arg.doubleValue();
+            case STRING:
+                return arg.stringValue();
+            case INT_ARRAY:
+                return arg.intArray();
+            default:
+                throw new IllegalStateException("no argument for " + arg.kind());
+        }
+    }
+
+    /** The case's call as the session's program; it notes whether the call returned and what. */
+    private static final class Invocation implements PlayerProgram {
+        private final EntryPoint entry;
+        private final PlayerMethod method;
+        private final Object[] args;
+        private boolean returned;
+        private Object value;
+
+        Invocation(EntryPoint entry, PlayerMethod method, Object[] args) {
+            this.entry = entry;
+            this.method = method;
+            this.args = args;
+        }
+
+        @Override
+        public void run(Drone drone, Farm farm) throws Throwable {
+            if (entry != null) {
+                entry.run(drone, farm);
+            } else {
+                value = method.invoke(args);
+            }
+            returned = true;
+        }
+    }
+}

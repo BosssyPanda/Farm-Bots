@@ -15,10 +15,24 @@ import java.util.Optional;
  * code then swallows, {@link #limitReached()} still tells which limit the run reached. An engine entry
  * point that sees a StackOverflowError records it in {@link #torn} with one field store and rethrows it
  * (outcome A2): that engine call may have stopped halfway.
+ *
+ * <p>A hidden case's budget (M1 step 4) carries a {@link Probe}: step() calls it at sampled engine calls,
+ * after counting the step, to gather runtime evidence (rule R3). A StackOverflowError inside the probe is
+ * swallowed there: the probe only reads the stack and publishes what it found with one field store, so a
+ * sample that has no room is simply skipped and changes no outcome.
  */
 public final class Budget {
+    /** Runtime evidence taken at sampled engine calls, on the player's thread (the harness's StackProbe). */
+    @FunctionalInterface
+    public interface Probe {
+        /** Must not call player code; publishes what it found with one field store (see the class comment). */
+        void sample();
+    }
+
     private final int tickLimit;
     private final int stepLimit;
+    /** null: no runtime evidence (run mode). */
+    private final Probe probe;
     private final BudgetStop ticksStop;
     private final BudgetStop stepsStop;
     private final BudgetStop timeStop;
@@ -35,6 +49,11 @@ public final class Budget {
     StackOverflowError torn;
 
     public Budget(int tickLimit, int stepLimit) {
+        this(tickLimit, stepLimit, null);
+    }
+
+    /** A budget whose step() calls probe at the sampled engine calls (Limits.PROBE_EVERY_STEP_UNTIL, PROBE_INTERVAL). */
+    public Budget(int tickLimit, int stepLimit, Probe probe) {
         if (tickLimit < 1 || stepLimit < 1) {
             throw new IllegalArgumentException("budget limits must be positive, got ticks " + tickLimit + " and steps " + stepLimit);
         }
@@ -43,11 +62,13 @@ public final class Budget {
         this.ticksStop = new BudgetStop(BudgetStop.Reason.TICKS, "The run reached its limit of " + tickLimit + " ticks.");
         this.stepsStop = new BudgetStop(BudgetStop.Reason.STEPS, "The run reached its limit of " + stepLimit + " engine calls.");
         this.timeStop = new BudgetStop(BudgetStop.Reason.TIME, "The run reached its time limit.");
+        this.probe = probe;
     }
 
     /**
      * Counts one engine call. Throws the run's BudgetStop once it has stopped, expired or used its steps.
-     * Makes no method call: nothing in here can overflow the stack.
+     * Makes no method call until the step is counted and checked, so nothing before that can overflow the
+     * stack; then, at a sampled call, the probe runs (see the class comment).
      */
     public void step() {
         BudgetStop stopped = stop;
@@ -62,6 +83,13 @@ public final class Budget {
         if (steps > stepLimit) {
             stop = stepsStop;
             throw stepsStop;
+        }
+        if (probe != null && (steps <= Limits.PROBE_EVERY_STEP_UNTIL || (steps & (Limits.PROBE_INTERVAL - 1)) == 0)) {
+            try {
+                probe.sample();
+            } catch (StackOverflowError e) {
+                // No room on the stack for this sample: it is skipped. The probe changed nothing it had published.
+            }
         }
     }
 

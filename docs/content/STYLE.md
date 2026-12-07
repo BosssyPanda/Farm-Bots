@@ -1,6 +1,6 @@
 # Content style guide
 
-Rules for all player-facing content: lessons, objective briefings, starters, hints, worked solutions, drills, codex entries, story lines and failure messages. Sources: untagged rules come from the approved plan, as recorded in [AGENTS.md](../../AGENTS.md) §5.3 and §5.8. Rules tagged **(proposed)** were drafted for this guide and are not in the plan: they are user-visible copy rules, so they await the user's ruling (§11 Q7) and the style reviewer treats them as advisory until then. `content:lint` (planned) enforces the measurable rules; the style reviewer ([docs/agents/style-reviewer.md](../agents/style-reviewer.md)) checks the rest. §11 lists open questions that need a user ruling: Q2 and Q7 before M1 step 5 (the 33 ported objectives), the rest before M2 step 12. Q1 was ruled on 2026-12-06.
+Rules for all player-facing content: lessons, objective briefings, starters, hints, worked solutions, drills, codex entries, story lines and failure messages. Sources: untagged rules come from the approved plan, as recorded in [AGENTS.md](../../AGENTS.md) §5.3 and §5.8. Rules drafted for this guide beyond the plan were approved by the user on 2026-12-07 (§11 Q7) and bind like the rest. `content:lint` (planned) enforces the measurable rules; the style reviewer ([docs/agents/style-reviewer.md](../agents/style-reviewer.md)) checks the rest. §11 lists the open questions: Q1 was ruled on 2026-12-06, Q2 and Q7 on 2026-12-07; the rest need a user ruling before M2 step 12.
 
 ## 1. Java: IB-style Java 17
 
@@ -13,7 +13,7 @@ Rules for all player-facing content: lessons, objective briefings, starters, hin
 | Taught algorithms by hand | Where a code teaches implementing an algorithm or structure (search, sort, stack, queue, linked list, BST), the player writes it. Library structures the syllabus names (`ArrayList`, `HashMap`, `HashSet`) are used, not reimplemented. Structure rules and operation counting (`Shelf.compare/swap`, `Ledger.probe`) prove it (rule R3) |
 | Engine import | The runner adds `import farmbots.api.*;` on line 1 with no line shift. Content never shows or imports engine internals |
 | Library imports | In `strategy-body` mode, line 1 also imports every `java.util` type the game teaches, locked or not (user ruling 2026-12-07, AGENTS.md §2). Content writes `ArrayList<Integer>`, never `java.util.ArrayList<Integer>`, and never shows import lines in method-body starters. With wrapper `none`, files carry their own imports |
-| Formatting (proposed) | As in the existing reference solutions (`engine/solutions/*.java`): 4-space indent, opening brace on the same line, camelCase variables and methods, PascalCase types |
+| Formatting | As in the existing reference solutions (`engine/solutions/*.java`): 4-space indent, opening brace on the same line, camelCase variables and methods, PascalCase types |
 | Not applicable | Generic modern-Java advice that recommends records, `var` or streams does not apply to player-facing content, and neither does advice that recommends the newer syntax banned above |
 
 Beginner islands show only the method body (`wrapper: "strategy-body"`); OOP islands show one tab per file, one top-level type per file, at most 12 files.
@@ -21,7 +21,7 @@ Beginner islands show only the method body (`wrapper: "strategy-body"`); OOP isl
 ## 2. IB command terms
 
 - Every prompt uses the command term of its primary code's understanding (as recorded in `content/ib/syllabus.ts`), in the meaning the guide's glossary gives it.
-- Default terms per drill slot (proposed):
+- Default terms per drill slot:
 
 | Slot | Default term | The player must |
 |---|---|---|
@@ -36,7 +36,7 @@ Beginner islands show only the method body (`wrapper: "strategy-body"`); OOP isl
 
 ## 3. Lessons
 
-One lesson per in-scope code (77 in total), with a worked example that runs. Layout (proposed):
+One lesson per in-scope code (77 in total), with a worked example that runs. Layout:
 
 1. **Title:** the concept in plain words. Lessons may name the technique; story lines may not (§8).
 2. **Why here:** 1-2 sentences tying the concept to the island's task.
@@ -73,14 +73,14 @@ Results are locked in `verify.lock.json`, and CI re-runs every key. Never edit `
 
 | Rule | Limit |
 |---|---|
-| Program length | ≤ 25 lines |
+| Program length | ≤ 25 lines, for drill programs and lesson examples only (§11 Q2); objective starters and reference solutions may be longer |
 | Choices (multiple-choice prompts only) | Exactly 4, all unique |
 | Correct-answer position | ≤ 40% in any one position, per slot |
 | Java used | Only Java unlocked by that point |
 | Reading grade | ≤ 8 |
 | Duplicates | None (duplicate detection) |
 
-(Proposed) Distractors are real mistakes a learner makes (off-by-one, integer division, wrong comparison, missed update), never jokes or impossible values.
+Distractors are real mistakes a learner makes (off-by-one, integer division, wrong comparison, missed update), never jokes or impossible values.
 
 ## 5. Objectives
 
@@ -97,21 +97,21 @@ Each objective is designed so the intended concept is the realistic way to pass.
 - Objectives run on seeded scenario plots. The hidden harness runs 20–40 cases per objective from a server seed, each on a fresh loader with 250 ms and 200k steps.
 - Grading observes only engine-owned state, return values and operation counters. `watch()` is display-only: never grade it.
 - Structure rules available to checks: `requiresMethod`, `requiresRecursion`, `requiresNestedLoop`, `forbidsSymbol`.
-- At least 2 fakes per objective: the plan sets this floor for the 33 objectives ported in M1; extending it to every objective is proposed. The `three-peeks` exemplar carries 4.
+- At least 2 fakes per objective, for every objective (the plan set this floor for the 33 objectives ported in M1; the user extended it to all on 2026-12-07). The `three-peeks` exemplar carries 4.
 - Terms: `variants/` holds alternative correct solutions that must pass (R4). A "fresh variant" is the same objective on new seeds, which a player solves after an assisted pass.
 - The first pass pays resources; amounts are balance calls in `content/economy/params.ts`, decided by the user at checkpoints C1-C4.
 
 ## 6. Messages
 
-- Failure messages name the category and show one counterexample (R5), in plain words. Example shape (proposed): "Wrong result. For prices [3, 8, 12, 20] and target 12 your method returned 1; the right answer is 2."
+- Failure messages name the category and show one counterexample (R5), in plain words. Example shape: "Wrong result. For prices [3, 8, 12, 20] and target 12 your method returned 1; the right answer is 2."
 - The first failing case is the one shown.
 - stderr is never shown as a player error; each status (`gate_error`, `compile_error`, `runtime_error`, `time_limit`, `memory_limit`, `objective_locked`, `runner_busy`, `quota_exhausted`, `infra_error`) has its own friendly text.
 - Locked features: "unlocks at <island>", plus the unlocking objective's name.
-- (Proposed) Say what happened, why, and what to try next. Reading grade ≤ 8. No blame.
+- Say what happened, why, and what to try next. Reading grade ≤ 8. No blame.
 
 ## 7. Hints and worked solutions
 
-- Exactly 3 hints per objective, in this order (the order is proposed):
+- Exactly 3 hints per objective, in this order:
   1. What to look at: the relevant data, API or rule. No method yet.
   2. The approach in plain words and the shape of the code.
   3. A partial skeleton with blanks. Never the full solution.
@@ -121,8 +121,8 @@ Each objective is designed so the intended concept is the realistic way to pass.
 
 ## 8. Story lines and Bossy's voice
 
-- Each story line is ≤ 2 lines of ≤ 140 characters each, in Bossy's voice: a confident foreman panda. (Proposed) Short, direct, dry.
-- **Never name the technique:** no algorithm, data-structure or Java-construct names ("binary search", "for loop", "recursion", "ArrayList"). (Proposed) Everyday verbs are fine: the approved Market Town goal is "Stalls are chaos. Sort them."
+- Each story line is ≤ 2 lines of ≤ 140 characters each, in Bossy's voice: a confident foreman panda. Short, direct, dry.
+- **Never name the technique:** no algorithm, data-structure or Java-construct names ("binary search", "for loop", "recursion", "ArrayList"). Everyday verbs are fine: the approved Market Town goal is "Stalls are chaos. Sort them."
 - The 9 island goal lines are fixed ([AGENTS.md](../../AGENTS.md) §3).
 - In-game lines are event-keyed, at most one per 8 s, and mirrored to a screen-reader live region. Bossy's voice is gibberish blips, so the text carries all the meaning.
 - No emoji anywhere in content.
@@ -151,10 +151,10 @@ Non-coding codes still get runnable objectives:
 | # | Question | Recommendation |
 |---|---|---|
 | 1 | The plan bans `var`, records, lambdas and streams. Are method references (`::`), switch expressions and arrow labels, text blocks, `instanceof` pattern matching and sealed types also banned? | **Ruled 2026-12-06:** ban all five in player-facing content (§1) |
-| 2 | Does the 25-line limit cover objective starters and reference solutions, or only drills and lesson examples? | Drills and lesson examples only: `crate-ledger`'s BST removal cannot fit in 25 lines |
+| 2 | Does the 25-line limit cover objective starters and reference solutions, or only drills and lesson examples? | **Ruled 2026-12-07:** drills and lesson examples only (`crate-ledger`'s BST removal cannot fit in 25 lines) |
 | 3 | Which reading-grade formula does `content:lint` use? | Flesch-Kincaid grade level, measured on prose only (code excluded) |
 | 4 | Over what set is "correct position ≤ 40% per slot" measured? | Across all drills of the same slot within one island |
 | 5 | The plan counts 77 lessons (one per code) but places a `lesson.md` in every objective folder. Which objective holds a code's lesson? | The code's primary objective holds the full lesson; other objectives' `lesson.md` is a short briefing that links to it |
 | 6 | When does the blind solver count an objective as solved ([blind-solver.md](../agents/blind-solver.md))? The plan sets only "100% solved" and "median ≤ 6 runs" | Solved only if passed without the worked solution, or, after viewing it, a fresh variant is then passed unaided (the game's own rule for mastery credit) |
-| 7 | Approve the rules tagged (proposed) in §1-§8: formatting, per-slot command terms, lesson layout, distractor policy, fakes floor for every objective, message shape, hint order, tone, the everyday-verb carve-out | Approve as written |
+| 7 | Approve the rules drafted for this guide in §1-§8: formatting, per-slot command terms, lesson layout, distractor policy, fakes floor for every objective, message shape, hint order, tone, the everyday-verb carve-out | **Ruled 2026-12-07:** approved as written |
 | 8 | Who creates `content/ib/syllabus.ts` (77 codes, each confirmed by ≥ 2 sources, plus subskills)? No step or role owns it yet | The serial platform session, through a reviewed PR, before M2 step 12 |

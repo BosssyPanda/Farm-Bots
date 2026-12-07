@@ -22,11 +22,17 @@ import javax.lang.model.type.TypeMirror;
  * requiresNestedLoop (a loop inside a loop of one method) and forbidsSymbol.
  *
  * <p>requiresMethod, requiresRecursion and requiresNestedLoop count only code reachable from the roots
- * (step 3 review outcome B4, see StructureFacts): the methods the engine calls (Strategy.run; step 4 adds
- * the methods its harness calls) and what they reach. A known limit, closed at run time rather than here:
- * the facts are static, so a branch that never runs still counts ({@code if (n < 0) return sumTo(n);}
- * passes requiresRecursion), and so does an inner loop that never iterates. Rule R4's fake solutions and
- * the harness's runtime counts catch those (steps 4 and 5).
+ * (step 3 review outcome B4, see StructureFacts): the methods the engine calls (Strategy.run, or the
+ * methods the hidden harness calls: M1 step 4) and what they reach. A known limit, closed at run time
+ * rather than here: the facts are static, so a branch that never runs still counts
+ * ({@code if (n < 0) return sumTo(n);} passes requiresRecursion), and so does an inner loop that never
+ * iterates. Rule R4's fake solutions and the harness's runtime evidence (operation counts, engine calls,
+ * player frames on the stack) catch those (steps 4 and 5).
+ *
+ * <p>A requiresMethod rule says who calls the method (lead decision, M1 step 4): PLAYER (the default)
+ * means declared and called from player code that runs; HARNESS means declared in Strategy with exactly
+ * the rule's signature, because the harness's own call proves its use. The methods of HARNESS rules are
+ * the roots of the harness's objective ({@link #harnessRoots(List)}).
  */
 public final class StructureRules {
     /** What a rule checks. */
@@ -37,14 +43,32 @@ public final class StructureRules {
         FORBIDS_SYMBOL
     }
 
+    /** Who calls a required method: code the player wrote, or the hidden harness. */
+    public enum Caller {
+        /** Declared and called from player code that runs. */
+        PLAYER,
+        /** Declared in Strategy with the rule's exact signature; the harness calls it with each hidden case. */
+        HARNESS
+    }
+
     /**
      * One rule. target: the method name, or for FORBIDS_SYMBOL "pkg.Type" or "pkg.Type#member"; params and
-     * returns: the required signature of REQUIRES_METHOD, or null for any.
+     * returns: the required signature of REQUIRES_METHOD, or null for any; caller: who calls a required
+     * method (PLAYER for every other kind).
      */
-    public record Rule(Kind kind, String target, List<String> params, String returns) {
+    public record Rule(Kind kind, String target, List<String> params, String returns, Caller caller) {
         public Rule {
             Objects.requireNonNull(kind, "kind");
+            Objects.requireNonNull(caller, "caller");
             params = params == null ? null : List.copyOf(params);
+            if (caller == Caller.HARNESS && (kind != Kind.REQUIRES_METHOD || params == null || returns == null)) {
+                throw new IllegalArgumentException("only a requiresMethod rule with a full signature can name the harness as its caller");
+            }
+        }
+
+        /** A rule whose method, if any, the player's code calls. */
+        public Rule(Kind kind, String target, List<String> params, String returns) {
+            this(kind, target, params, returns, Caller.PLAYER);
         }
     }
 
@@ -87,13 +111,40 @@ public final class StructureRules {
      * names, primitives and [] suffixes (generic arguments are not part of the match).
      */
     public static Rule requiresMethod(String name, List<String> params, String returns) {
+        return requiresMethod(name, params, returns, Caller.PLAYER);
+    }
+
+    /**
+     * The overload with this signature, called by caller: PLAYER as above; HARNESS when the hidden harness
+     * calls it, so it must be declared in Strategy with exactly this signature and needs no call in player
+     * code.
+     */
+    public static Rule requiresMethod(String name, List<String> params, String returns, Caller caller) {
         Objects.requireNonNull(params, "params");
         Objects.requireNonNull(returns, "returns");
+        Objects.requireNonNull(caller, "caller");
         for (String param : params) {
             typeName(param, false);
         }
         typeName(returns, true);
-        return new Rule(Kind.REQUIRES_METHOD, identifier(name), params, returns);
+        return new Rule(Kind.REQUIRES_METHOD, identifier(name), params, returns, caller);
+    }
+
+    /**
+     * The roots the harness calls: Strategy's method of each HARNESS requiresMethod rule, in rule order
+     * (empty when there is none: the harness then calls Strategy.run).
+     */
+    public static List<Root> harnessRoots(List<Rule> rules) {
+        List<Root> roots = new ArrayList<>();
+        for (Rule rule : rules) {
+            if (rule.caller() == Caller.HARNESS) {
+                Root root = new Root(EntryPoint.CLASS_NAME, rule.target(), rule.params());
+                if (!roots.contains(root)) {
+                    roots.add(root);
+                }
+            }
+        }
+        return List.copyOf(roots);
     }
 
     /** A method of this name must lie on a cycle of calls between player methods (D7). */
@@ -118,17 +169,13 @@ public final class StructureRules {
     }
 
     /**
-     * Checks the rules in order against the program; roots are the methods the engine calls, and uses the
-     * allowed JDK and API uses the allowlist phase recorded. A forbidsSymbol rule naming a type or member
-     * JDK 17 does not have is a content bug and throws IllegalArgumentException instead of passing
-     * silently; so does a rule kind without a check here.
+     * Checks the rules in order against the program; facts are its structure facts from the roots the
+     * engine calls, and uses the allowed JDK and API uses the allowlist phase recorded. A forbidsSymbol
+     * rule naming a type or member JDK 17 does not have is a content bug and throws
+     * IllegalArgumentException instead of passing silently; so does a rule kind without a check here.
      */
-    static List<Finding> check(Program program, List<Rule> rules, List<Root> roots, List<FeatureDetector.Use> uses) {
+    static List<Finding> check(Program program, List<Rule> rules, StructureFacts facts, List<FeatureDetector.Use> uses) {
         List<Finding> findings = new ArrayList<>();
-        if (rules.isEmpty()) {
-            return findings;
-        }
-        StructureFacts facts = StructureFacts.of(program, roots);
         for (Rule rule : rules) {
             switch (rule.kind()) {
                 case REQUIRES_METHOD:
@@ -154,6 +201,10 @@ public final class StructureRules {
     }
 
     private static void requiredMethod(Program program, StructureFacts facts, Rule rule, List<Finding> findings) {
+        if (rule.caller() == Caller.HARNESS) {
+            harnessMethod(program, facts, rule, findings);
+            return;
+        }
         List<StructureFacts.Declared> matching = new ArrayList<>();
         for (StructureFacts.Declared declared : facts.declared()) {
             if (declared.method().getSimpleName().contentEquals(rule.target()) && signatureMatches(program, declared.method(), rule)) {
@@ -171,6 +222,23 @@ public final class StructureRules {
         }
         StructureFacts.Declared first = matching.get(0);
         findings.add(at(program, first, "requires-method", rule.target() + " is declared but never called from code that runs. Call it from your code."));
+    }
+
+    /** A HARNESS rule: Strategy (the top-level class) declares the method with the rule's exact signature. */
+    private static void harnessMethod(Program program, StructureFacts facts, Rule rule, List<Finding> findings) {
+        for (StructureFacts.Declared declared : facts.declared()) {
+            ExecutableElement method = declared.method();
+            Element owner = method.getEnclosingElement();
+            boolean inStrategy = owner.getSimpleName().contentEquals(EntryPoint.CLASS_NAME) && owner.getEnclosingElement() != null
+                    && owner.getEnclosingElement().getKind() == ElementKind.PACKAGE;
+            if (inStrategy && method.getKind() == ElementKind.METHOD && method.getSimpleName().contentEquals(rule.target())
+                    && signatureMatches(program, method, rule)) {
+                return;
+            }
+        }
+        findings.add(Finding.atStart(program, "requires-method", "This objective needs the method " + rule.target() + "("
+                + String.join(", ", rule.params()) + ") that returns " + rule.returns() + " in public class " + EntryPoint.CLASS_NAME
+                + ": the farm calls it with every test case."));
     }
 
     private static void recursion(Program program, StructureFacts facts, Rule rule, List<Finding> findings) {

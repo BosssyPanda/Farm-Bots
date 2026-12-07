@@ -18,12 +18,21 @@ import javax.lang.model.element.TypeElement;
  * something: language rules (LanguageRules), the symbol allowlist (FeatureDetector over AllowList),
  * feature gates (FeatureSet) and structure rules (StructureRules). Findings become diagnostics in editor
  * coordinates, sorted by file (request order) and position, at most Limits.MAX_DIAGNOSTICS.
+ *
+ * <p>A summarizing Gate (the hidden harness's, M1 step 4) also hands back the structure facts of a program
+ * that passes (StructureSummary), which the harness's checks may read. Run mode's Gate does not: it pays
+ * for the structure facts only when it has structure rules.
  */
 public final class Gate {
+    /** What a check found: the denials (empty when the program passes) and, from a summarizing Gate, the passing program's structure facts (else null). */
+    record Result(List<Diagnostic> denied, StructureSummary structure) {
+    }
+
     private final AllowList allowList;
     private final FeatureSet features;
     private final List<StructureRules.Rule> rules;
     private final List<StructureRules.Root> roots;
+    private final boolean summarizing;
 
     /** A Gate whose structure facts count the code reachable from Strategy.run(Drone, Farm) (StructureRules.RUN). */
     public Gate(AllowList allowList, FeatureSet features, List<StructureRules.Rule> rules) {
@@ -36,10 +45,15 @@ public final class Gate {
      * must be one the allowlist gates: a misspelt id would otherwise lock or unlock nothing, silently.
      */
     public Gate(AllowList allowList, FeatureSet features, List<StructureRules.Rule> rules, List<StructureRules.Root> roots) {
+        this(allowList, features, rules, roots, false);
+    }
+
+    private Gate(AllowList allowList, FeatureSet features, List<StructureRules.Rule> rules, List<StructureRules.Root> roots, boolean summarizing) {
         this.allowList = Objects.requireNonNull(allowList, "allowList");
         this.features = Objects.requireNonNull(features, "features");
         this.rules = List.copyOf(rules);
         this.roots = List.copyOf(roots);
+        this.summarizing = summarizing;
         Set<String> gated = allowList.features();
         for (String id : features.registered()) {
             if (!gated.contains(id)) {
@@ -53,25 +67,33 @@ public final class Gate {
         }
     }
 
+    /** The same Gate, which also hands back the structure facts of a program that passes (for the hidden harness). */
+    public Gate summarizing() {
+        return new Gate(allowList, features, rules, roots, true);
+    }
+
     /** The java.util types a strategy body imports on line 1 (PlayerCompiler.bodyPrefix). */
     List<String> autoImports() {
         return allowList.javaUtilImports();
     }
 
-    /** The program's denials; empty when it passes. */
-    List<Diagnostic> check(Program program) {
+    /** The program's denials (empty when it passes) and, from a summarizing Gate, a passing program's structure facts. */
+    Result check(Program program) {
         List<Finding> findings = LanguageRules.check(program);
+        StructureFacts facts = null;
         if (findings.isEmpty()) {
             FeatureDetector.Result symbols = FeatureDetector.scan(program, allowList);
             findings = symbols.denied();
             if (findings.isEmpty()) {
                 findings = locked(symbols.uses());
             }
-            if (findings.isEmpty()) {
-                findings = StructureRules.check(program, rules, roots, symbols.uses());
+            if (findings.isEmpty() && (summarizing || !rules.isEmpty())) {
+                facts = StructureFacts.of(program, roots);
+                findings = StructureRules.check(program, rules, facts, symbols.uses());
             }
         }
-        return diagnostics(findings);
+        List<Diagnostic> denied = diagnostics(findings);
+        return new Result(denied, summarizing && denied.isEmpty() ? facts.summary() : null);
     }
 
     /**

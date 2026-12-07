@@ -31,6 +31,10 @@ import java.util.Objects;
  *
  * <p>Thread-safe: the player's thread records, and the watchdog may take a {@link #snapshot()} at any
  * moment. After {@link #finish()} it ignores further calls.
+ *
+ * <p>A recorder that does not store frames (a hidden harness case, M1 step 4: nothing replays it) starts
+ * as if its storage were full: it still tracks the drone, the changed tiles and the watches, and counts
+ * frames, but never builds an action frame's JSON.
  */
 public final class FrameRecorder {
     /** A run's frames, the end frame last. frameCount counts every frame produced, stored or not. */
@@ -67,6 +71,11 @@ public final class FrameRecorder {
 
     /** width and height are the plot's (the end frame orders its tiles by row); the rest is the start state. */
     public FrameRecorder(int width, int height, int startX, int startY, int startTick) {
+        this(width, height, startX, startY, startTick, true);
+    }
+
+    /** As above; storeFrames false keeps no action frames (frameCount still counts them). */
+    public FrameRecorder(int width, int height, int startX, int startY, int startTick, boolean storeFrames) {
         if (width < 1 || height < 1) {
             throw new IllegalArgumentException("a plot needs at least 1x1 tiles, got " + width + "x" + height);
         }
@@ -75,6 +84,7 @@ public final class FrameRecorder {
         this.x = startX;
         this.y = startY;
         this.tick = startTick;
+        this.dropping = !storeFrames;
     }
 
     /** Records one action. change is the tile it changed, or null. */

@@ -20,6 +20,8 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.SortedSet;
+import java.util.TreeSet;
 import javax.lang.model.element.Element;
 import javax.lang.model.element.ElementKind;
 import javax.lang.model.element.ExecutableElement;
@@ -185,6 +187,31 @@ final class StructureFacts {
             }
         }
         return false;
+    }
+
+    /**
+     * The facts the harness's checks may read (StructureSummary): every declared method, the reachable
+     * ones, the reachable recursive ones (named "Type.method"), and whether reachable code holds a nested loop.
+     */
+    StructureSummary summary() {
+        SortedSet<String> names = new TreeSet<>();
+        SortedSet<String> reached = new TreeSet<>();
+        SortedSet<String> recursive = new TreeSet<>();
+        for (Declared entry : declared) {
+            ExecutableElement method = entry.method();
+            if (method.getKind() != ElementKind.METHOD) {
+                continue;
+            }
+            String name = method.getEnclosingElement().getSimpleName() + "." + method.getSimpleName();
+            names.add(name);
+            if (isReachable(method)) {
+                reached.add(name);
+                if (isRecursive(method)) {
+                    recursive.add(name);
+                }
+            }
+        }
+        return new StructureSummary(names, reached, recursive, hasReachableNestedLoop());
     }
 
     private Set<Object> successors(Object node) {

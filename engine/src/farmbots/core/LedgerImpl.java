@@ -1,0 +1,71 @@
+package farmbots.core;
+
+import farmbots.api.Ledger;
+import java.util.Objects;
+
+/**
+ * The plot's ledger (AGENTS.md §5.3 operation counting, M1 step 4): player code reads it one entry at a
+ * time, so a search's cost is its probe count (binary search: at most ceil(log2(n + 1)) probes). Every
+ * call counts one engine step; probe also pays {@link Limits#PROBE_TICKS} ticks, advances the world's clock
+ * by as much and counts one op in the world's {@link OpCounter}. An index outside the ledger is refused
+ * with IllegalArgumentException before anything is paid or counted. Probes record no replay frame.
+ *
+ * <p>Every method player code can call is an engine entry point (step 3 review outcome A2): a
+ * StackOverflowError inside it is recorded in the budget with one field store and rethrown.
+ */
+public final class LedgerImpl implements Ledger {
+    private static final String NAME = "Ledger";
+
+    private final int[] values;
+    private final Budget budget;
+    private final FarmWorld world;
+    private final OpCounter ops;
+
+    /** values: the ledger's own array, which nothing else holds (FarmWorld passes the plot's fresh copy). */
+    LedgerImpl(int[] values, Budget budget, FarmWorld world, OpCounter ops) {
+        this.values = Objects.requireNonNull(values, "values");
+        this.budget = Objects.requireNonNull(budget, "budget");
+        this.world = Objects.requireNonNull(world, "world");
+        this.ops = Objects.requireNonNull(ops, "ops");
+    }
+
+    @Override
+    public int size() {
+        try {
+            budget.step();
+            return values.length;
+        } catch (StackOverflowError e) {
+            budget.torn = e;
+            throw e;
+        }
+    }
+
+    @Override
+    public int probe(int i) {
+        try {
+            budget.step();
+            if (i < 0 || i >= values.length) {
+                String where = values.length == 0 ? "the ledger is empty." : "the ledger's indexes run from 0 to " + (values.length - 1) + ".";
+                throw new IllegalArgumentException("probe(" + i + "): " + where);
+            }
+            budget.spendTicks(Limits.PROBE_TICKS);
+            world.advance(Limits.PROBE_TICKS);
+            ops.probes++;
+            return values[i];
+        } catch (StackOverflowError e) {
+            budget.torn = e;
+            throw e;
+        }
+    }
+
+    /** The API type's name: no engine class name and no identity hash reach player output (outcome C1). */
+    @Override
+    public String toString() {
+        return NAME;
+    }
+
+    /** Engine side, no step: a copy of the entries. */
+    int[] values() {
+        return values.clone();
+    }
+}

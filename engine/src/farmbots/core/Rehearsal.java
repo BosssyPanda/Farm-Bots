@@ -24,15 +24,22 @@ import java.util.StringJoiner;
  *
  * <p>The rehearsal is a scratch run with its own budget, plot and output. It calls every method of every
  * farmbots.api object a run hands out (the drone, the farm, and what their methods return, such as
- * tiles) with sample arguments, valid and refused, so a new API method is rehearsed without a hand-kept
- * list. Then it fills the watch caps past their limit, prints past the output cap, throws each budget
- * stop, runs a program and renders envelopes.
+ * tiles, the shelf and the ledger: its plot has both) with sample arguments, valid and refused, so a new
+ * API method is rehearsed without a hand-kept list. Its budget carries a StackProbe that counts the
+ * engine's own frames, so the hidden harness's sampling path (M1 step 4) has run too. Then it fills the
+ * watch caps past their limit, prints past the output cap, throws each budget stop, runs a program and
+ * renders envelopes.
  */
 public final class Rehearsal {
     private static final String API_PACKAGE = "farmbots.api";
     private static final int PLOT_SIDE = 2;
+    /** Shelf and ledger values: two items each, so the int samples 0 and 1 are valid indexes and -1 is refused. */
+    private static final int LOW = 0;
+    private static final int HIGH = 1;
     private static final int OUTPUT_BYTES = 8;
     private static final String SAMPLE = "rehearsal";
+    /** A rendered verdict's shape, for the envelope a drill run writes. */
+    private static final String VERDICT = "{\"passed\":true,\"checks\":[],\"seed\":0,\"codeHash\":\"rehearsal\",\"ops\":{}}";
     private static final int ONE_BYTE = 1;
     private static final int CONTROL_CHARACTER = 0x01;
     private static final int LONE_SURROGATE = 0xD800;
@@ -49,9 +56,9 @@ public final class Rehearsal {
      * unrehearsed.
      */
     public static List<String> run() {
-        Budget budget = new Budget(Limits.RUN_TICK_LIMIT, Limits.RUN_STEP_LIMIT);
+        Budget budget = new Budget(Limits.RUN_TICK_LIMIT, Limits.RUN_STEP_LIMIT, new StackProbe(Rehearsal.class.getClassLoader()));
         OutputCap output = new OutputCap(OUTPUT_BYTES);
-        RunSession session = new RunSession(budget, output, PLOT_SIDE, PLOT_SIDE);
+        RunSession session = new RunSession(budget, output, Plot.of(PLOT_SIDE, PLOT_SIDE).withShelf(HIGH, LOW).withLedger(LOW, HIGH), true);
         List<String> called = callApi(session);
         for (int i = 0; i <= Limits.MAX_WATCH_NAMES; i++) {
             session.drone().watch(SAMPLE + i, i);
@@ -217,12 +224,13 @@ public final class Rehearsal {
         }
     }
 
-    /** What runs after a run: the snapshot, seal, the run part and both envelope shapes, rendered. */
+    /** What runs after a run: the snapshot, seal, the run part and the envelope shapes, rendered. */
     private static void envelopes(RunSession session) {
         Envelope.RunPart snapshot = session.snapshotPart();
         session.seal();
         Envelope.RunPart part = session.runPart(new Envelope.RuntimeError(SAMPLE, SAMPLE, null, null));
         new Envelope(Status.TIME_LIMIT, SAMPLE, SAMPLE, List.of(), snapshot, SAMPLE, 0).toJson();
         new Envelope(Status.RUNTIME_ERROR, SAMPLE, SAMPLE, List.of(Diagnostic.engine(SAMPLE, SAMPLE)), part, SAMPLE, 0).toJson();
+        new Envelope(Status.OK, SAMPLE, SAMPLE, List.of(), null, VERDICT, SAMPLE, 0).toJson();
     }
 }

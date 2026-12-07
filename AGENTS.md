@@ -114,6 +114,8 @@ Rulings made after plan approval (same rules: final until the user changes them)
 | 2026-12-07 | Devices | A website for laptops and desktops only: windows ≥ 1024 px and a short notice below that; no phone layout, phone testing, native app, Xcode or simulators. Browser tests run at 1024, 1440 and 1920 px (§6.4, §9) |
 | 2026-12-07 | `watch()` name length | Each name is cut the same way to 40 characters; names that match in their first 40 characters are one watch. Stops a computed name from pushing frames out of the envelope (§5.3) |
 | 2026-12-07 | Library imports on beginner islands | Auto-import. In `strategy-body` mode the hidden line-1 prefix adds a single-type import for every `java.util` type the game teaches, locked or not, derived from the Gate's allowlist. Players write `ArrayList<Integer> list = new ArrayList<>();`, and a still-locked type gets the Gate's "unlocks at" message. Line numbers stay exact. Wrapper `none`: players write their own imports (STYLE.md §1) |
+| 2026-12-07 | 25-line program limit | Applies to drill programs and lesson worked examples only. Objective starters and reference solutions may be longer (STYLE.md §11 Q2) |
+| 2026-12-07 | Content style rules | The rules drafted in STYLE.md §1-§8 are approved as written. They cover formatting, per-slot command terms, lesson layout, distractors, at least 2 fakes for every objective, message shape, hint order, and Bossy's tone with its everyday-verb carve-out (STYLE.md §11 Q7) |
 | 2026-12-06 | Test coverage | Dev-only coverage tools approved: `@vitest/coverage-v8` 4.1.9 (web app) and JaCoCo 0.8.16 (engine; agent and CLI jars from Maven Central, checksum-pinned, never committed). Milestone proof packs report coverage against the 80% target |
 | 2026-12-06 | Run request size | At most 12 files and 40 KB in total across all files (UTF-8 bytes), inside the 256 KB body cap (§5.5) |
 | 2026-12-06 | Mastery, one-objective concepts | A concept with a single objective (all 13 Observatory concepts) earns its 3 credits from passes on 3 different randomized variants of that objective (§5.6) |
@@ -256,7 +258,7 @@ Fate of the v1 files:
   - Structure rules: `requiresMethod`, `requiresRecursion`, `requiresNestedLoop`, `forbidsSymbol`.
   - The v1 regex precheck becomes advisory only.
 - **Hidden harness:**
-  - 20–40 cases per objective from a server seed, each on a fresh loader with 250 ms and 200k steps. The first failing case is shown in plain words.
+  - 20–40 cases per objective from a server seed (`content:lint` enforces 20–40; the engine itself accepts 10–40, the R2 floor), each on a fresh loader with 250 ms and 200k steps. The first failing case is shown in plain words.
   - Grading observes only engine-owned state, return values and operation counters. **`watch()` is display-only** (at most 32 names per run, names cut to 40 characters and values to 120; §2).
 - **Operation counting:** `Shelf.compare/swap` and `Ledger.probe` cost ticks and are the only way to read values (e.g. binary search ≤ ⌈log₂(n+1)⌉ probes).
 - **`BudgetStop extends Error`**, so `catch (Exception e)` cannot swallow the budget stop.
@@ -284,9 +286,15 @@ Fate of the v1 files:
 RunRequest  {v: 2, runId, mode: "run" | "debug" | "drill", objectiveId,
              wrapper: "strategy-body" | "none", files[≤ 12, ≤ 40 KB in total], save}
 RunResponse {v: 2, runId, objectiveId, status, diagnostics[] (editor coordinates),
-             run?, verdict? {passed, checks[], seed, codeHash, ops}, delta?, trace?, meta}
+             run?, verdict? {passed, checks[{id, passed, message}], seed, codeHash,
+             ops{compares, swaps, probes}}, delta?, trace?, meta}
 ```
 
+- **Verdict** (M1 step 4):
+  - `checks` are in the objective's declaration order. A failed check's `message` names the category and shows its first failing case (R5); a passed check's `message` is null.
+  - The verdict never calls player-defined methods, and timing lives only in `meta`. The same seed and code give byte-identical verdict bytes.
+- **A run passes only when `status` is `ok` and `verdict.passed` is true.** A `time_limit` envelope can carry a verdict whose finished cases all passed; it is still not a pass.
+- **The harness seed derives from the `runId` the engine receives (SHA-256).** So the server mints that `runId` with a cryptographically random value for every run, and a client-chosen value never reaches the engine. Otherwise a player could replay known cases.
 - Beginner islands send only the method body (`wrapper: "strategy-body"`).
 - OOP islands send one tab per file: names match `^[A-Z]\w{0,40}\.java$`, one top-level type each. Read-only starter files are replaced on the server with their canonical content.
 
@@ -646,7 +654,7 @@ The step table also cites bug IDs from the plan's audit. [docs/bugs.md](docs/bug
 | 0 | Spikes S1-S3 | Pass/fail recorded in `docs/spikes.md` |
 | 1 | Toolchain: `engine:build` produces `farmbots.jar` plus `engineHash` | Clean build ≤ 30 s; a non-17 JDK gives a named error (`tests/engine/toolchain.test.mjs`) |
 | 2 | Port the engine to the `farmbots` module: BudgetStop, Watchdog, envelope, caps | `farm.setSignal(...)` fails to compile; `catch(Exception)` can't swallow the budget stop; a tick-free `while(true)` returns `time_limit` with partial frames within 6.5 s; a 50k-frame attempt still yields an envelope ≤ 2 MB (fixes bug S1 together with steps 3 and 4) |
-| 3 | Gate + FeatureSet + StructureRules + source map | An 80-case allow/deny corpus is 100% correct, including `System.exit` spelled with a unicode escape (backslash-u-0053 for the "S"), `Class.forName`, and a banned word inside a comment (allowed). Diagnostics land on the exact editor line/column (fixes C11, C12, bug S5) |
+| 3 | Gate + FeatureSet + StructureRules + source map | An allow/deny corpus of at least 80 cases (90 built) is 100% correct, including `System.exit` spelled with a unicode escape (backslash-u-0053 for the "S"), `Class.forName`, and a banned word inside a comment (allowed). Diagnostics land on the exact editor line/column (fixes C11, C12, bug S5) |
 | 4 | Harness, CaseRng, Shelf/Ledger, CheckDsl | Same seed gives a byte-identical verdict; a fresh loader resets static fields |
 | 5 | Registry + `content:gen`; port the existing 33 objectives onto R1-R5 (Home Farm / Market scenarios). Fix `yield`→`cropYield` (done in M0), the First Sprout starter, harvest-til-done deltas and nested-loop rules | 33/33 solutions pass on 50 seeds (R4; user ruling 2026-12-06); 33/33 starters compile and fail; ≥ 2 fakes per objective fail; drift test green |
 | 6 | Contract v2, runner selection, LocalRunner, test-only MockRunner; **delete DemoRunner** | Typos and forbidden combinations throw; malformed or oversized envelope gives `infra_error` (fixes C1, C2, C3, C8, C13, C14, bugs S2 and S3; C15 together with steps 9 and 10) |

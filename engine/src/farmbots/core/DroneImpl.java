@@ -224,6 +224,16 @@ public final class DroneImpl implements Drone {
         return NAME;
     }
 
+    /** Engine side, no step: the drone's column (x), for the hidden harness's checks. */
+    public int column() {
+        return x;
+    }
+
+    /** Engine side, no step: the drone's row (y). */
+    public int row() {
+        return y;
+    }
+
     /** The watch's name, cut to {@link Limits#MAX_WATCH_NAME_CHARS}; the recorder keys watches by the cut name. */
     private static String checkName(String name) {
         if (name == null || name.isEmpty()) {

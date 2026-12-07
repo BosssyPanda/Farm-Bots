@@ -70,15 +70,22 @@ public final class PlayerCompiler {
     /**
      * ok with bytecode by binary class name, or compile_error / gate_error with the diagnostics; each
      * player file's SourceMap by file name, to place runtime errors in editor coordinates; the time the
-     * Gate took (0 when javac stopped before it); and when javac or the Gate crashed, the crash for
-     * developers (the throwable's line), else null. The player's diagnostic never shows that detail.
+     * Gate took (0 when javac stopped before it); when javac or the Gate crashed, the crash for developers
+     * (the throwable's line), else null (the player's diagnostic never shows that detail); and from a
+     * summarizing Gate (the hidden harness's), the structure facts of an ok program, else null.
      */
     public record Compilation(Status status, List<Diagnostic> diagnostics, Map<String, byte[]> classes, Map<String, SourceMap> sourceMaps,
-            long gateNanos, String crashDetail) {
-        /** A compilation in which neither javac nor the Gate crashed. */
+            long gateNanos, String crashDetail, StructureSummary structure) {
+        /** A compilation in which neither javac nor the Gate crashed, without structure facts. */
         public Compilation(Status status, List<Diagnostic> diagnostics, Map<String, byte[]> classes, Map<String, SourceMap> sourceMaps,
                 long gateNanos) {
-            this(status, diagnostics, classes, sourceMaps, gateNanos, null);
+            this(status, diagnostics, classes, sourceMaps, gateNanos, null, null);
+        }
+
+        /** A compilation without structure facts. */
+        public Compilation(Status status, List<Diagnostic> diagnostics, Map<String, byte[]> classes, Map<String, SourceMap> sourceMaps,
+                long gateNanos, String crashDetail) {
+            this(status, diagnostics, classes, sourceMaps, gateNanos, crashDetail, null);
         }
 
         public Compilation {
@@ -87,6 +94,9 @@ public final class PlayerCompiler {
             }
             if ((status == Status.OK) != diagnostics.isEmpty()) {
                 throw new IllegalArgumentException(status + " with " + diagnostics.size() + " diagnostics");
+            }
+            if (structure != null && status != Status.OK) {
+                throw new IllegalArgumentException("only an ok compilation has structure facts, not " + status);
             }
             diagnostics = List.copyOf(diagnostics);
             classes = Collections.unmodifiableMap(new LinkedHashMap<>(classes));
@@ -173,14 +183,18 @@ public final class PlayerCompiler {
                 return crashed(sources, e.toString());
             }
             Compilation failed = failure(collector, sources, notes, checked.gateNanos());
-            return failed != null ? failed : new Compilation(Status.OK, List.of(), memory.classes(), maps(sources), checked.gateNanos());
+            return failed != null ? failed
+                    : new Compilation(Status.OK, List.of(), memory.classes(), maps(sources), checked.gateNanos(), null, checked.structure());
         } catch (IOException e) {
             throw new UncheckedIOException("could not set up the player compiler", e);
         }
     }
 
-    /** What analyzeAndGate decided: the compile_error or gate_error that ends the compile (else null), and the Gate's time. */
-    private record Checked(Compilation stopped, long gateNanos) {
+    /**
+     * What analyzeAndGate decided: the compile_error or gate_error that ends the compile (else null), the
+     * Gate's time, and a passing program's structure facts from a summarizing Gate (else null).
+     */
+    private record Checked(Compilation stopped, long gateNanos, StructureSummary structure) {
     }
 
     /**
@@ -196,24 +210,24 @@ public final class PlayerCompiler {
             task.analyze();
         } catch (RuntimeException | StackOverflowError e) {
             // javac can fail on pathological input: deep nesting overflows its recursive parser and attributor.
-            return new Checked(crashed(sources, e.toString()), 0);
+            return new Checked(crashed(sources, e.toString()), 0, null);
         }
         Compilation failed = failure(collector, sources, notes, 0);
         if (failed != null) {
-            return new Checked(failed, 0);
+            return new Checked(failed, 0, null);
         }
         long gateStart = System.nanoTime();
-        List<Diagnostic> denied;
+        Gate.Result checked;
         try {
-            denied = gate.check(new Program(task, wrapper, units(trees, sources)));
+            checked = gate.check(new Program(task, wrapper, units(trees, sources)));
         } catch (StackOverflowError e) {
-            return new Checked(crashed(sources, e.toString()), 0);
+            return new Checked(crashed(sources, e.toString()), 0, null);
         }
         long gateNanos = System.nanoTime() - gateStart;
-        if (!denied.isEmpty()) {
-            return new Checked(new Compilation(Status.GATE_ERROR, denied, Map.of(), maps(sources), gateNanos), gateNanos);
+        if (!checked.denied().isEmpty()) {
+            return new Checked(new Compilation(Status.GATE_ERROR, checked.denied(), Map.of(), maps(sources), gateNanos), gateNanos, null);
         }
-        return new Checked(null, gateNanos);
+        return new Checked(null, gateNanos, checked.structure());
     }
 
     /**

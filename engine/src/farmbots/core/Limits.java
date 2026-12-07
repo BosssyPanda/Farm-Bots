@@ -33,10 +33,39 @@ public final class Limits {
     /** After deadline + grace the watchdog writes the time_limit envelope itself and halts the JVM. */
     public static final long WATCHDOG_GRACE_MILLIS = 250;
 
+    // The hidden harness (AGENTS.md \u00A75.3; blueprint A6 and D10; M1 step 4).
+    /** Hidden cases per objective: at least 10 (rule R2) and at most 40; AGENTS.md \u00A75.3 sets 20 to 40 as the norm. */
+    public static final int MIN_CASES = 10;
+    public static final int MAX_CASES = 40;
+    /** Engine calls per case: the deterministic, primary per-case limit (A6). */
+    public static final int CASE_STEP_LIMIT = 200_000;
+    /** Wall-clock time per case, from the case's start: a safety net behind the step limit (A6). */
+    public static final long CASE_DEADLINE_MILLIS = 250;
+    /** A case's ticks unless its objective sets its own: one day, as in run mode. */
+    public static final int CASE_TICK_LIMIT = 5_000;
+    /** The largest run seed: 2^53 - 1, so the verdict's seed survives a JavaScript number. */
+    public static final long MAX_SEED = (1L << 53) - 1;
+    /**
+     * Runtime evidence for rule R3: the player frames on the stack are sampled at each of a case's first
+     * PROBE_EVERY_STEP_UNTIL engine calls, then at every PROBE_INTERVAL-th (a power of 2), reading at most
+     * PROBE_MAX_FRAMES frames from the top of the stack.
+     */
+    public static final int PROBE_EVERY_STEP_UNTIL = 64;
+    public static final int PROBE_INTERVAL = 256;
+    public static final int PROBE_MAX_FRAMES = 128;
+
+    // Drill mode (AGENTS.md \u00A75.2 budgets: the watchdog at 3 s, the runner's kill at 6 s).
+    /** Wall-clock deadline of a drill run, counted from the engine's main(); the grace period is run mode's. */
+    public static final long DRILL_DEADLINE_MILLIS = 3_000;
+
     // Tick costs (AGENTS.md \u00A75.3; blueprint Budget row). Reads, scans and watches cost no ticks.
     public static final int MOVE_TICKS = 1;
     public static final int PLANT_TICKS = 2;
     public static final int HARVEST_TICKS = 2;
+    /** Shelf.compare, Shelf.swap and Ledger.probe: 1 tick and 1 counted op each (AGENTS.md \u00A75.3; M1 step 4). */
+    public static final int COMPARE_TICKS = 1;
+    public static final int SWAP_TICKS = 1;
+    public static final int PROBE_TICKS = 1;
 
     // Output caps (AGENTS.md \u00A75.2; blueprint D9 for watch()).
     /** Frames per run: the first MAX_FRAMES - 1 plus the final frame. */

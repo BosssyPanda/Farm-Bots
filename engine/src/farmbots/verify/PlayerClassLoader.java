@@ -9,11 +9,25 @@ import java.util.Set;
  * the engine's own loader.
  */
 public final class PlayerClassLoader extends ClassLoader {
+    private static final String NAME = "player";
+    /** How JDK messages name this loader: "loader 'player' @4044fb95", the number being its identity hash. */
+    private static final String DESCRIBED = "(loader '" + NAME + "') @[0-9a-f]+";
+
     private final Map<String, byte[]> classes;
 
     public PlayerClassLoader(Map<String, byte[]> classes) {
-        super("player", PlayerClassLoader.class.getClassLoader());
+        super(NAME, PlayerClassLoader.class.getClassLoader());
         this.classes = Map.copyOf(classes);
+    }
+
+    /**
+     * message (from a JDK exception such as ClassCastException) without the identity hash the JDK appends
+     * to this loader's name: "of loader 'player' @4044fb95" becomes "of loader 'player'". The hash differs
+     * from run to run and from case to case, so it would make verdict bytes differ (M1 step 4 item 7) and
+     * put an identity hash in player output. Null stays null.
+     */
+    public static String withoutIdentity(String message) {
+        return message == null ? null : message.replaceAll(DESCRIBED, "$1");
     }
 
     /** Binary names of the player's classes. */

@@ -10,6 +10,7 @@ import farmbots.core.FrameRecorder;
 import farmbots.core.JsonOut;
 import farmbots.core.Limits;
 import farmbots.core.Status;
+import farmbots.harness.Verdict;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
@@ -47,6 +48,18 @@ final class EnvelopeTests {
             String json = text(new Envelope(Status.COMPILE_ERROR, "r1", "free-plot", List.of(error), null, HASH, 12));
             equal("{\"v\":2,\"runId\":\"r1\",\"objectiveId\":\"free-plot\",\"status\":\"compile_error\",\"diagnostics\":[" + error.json()
                     + "],\"run\":null,\"verdict\":null,\"meta\":{\"engineHash\":\"" + HASH + "\",\"elapsedMs\":12,\"frameBytes\":0}}", json, "envelope");
+        });
+
+        kit.test("envelope: a drill envelope has no run and carries the verdict's JSON in its place, after run and before meta", () -> {
+            Verdict verdict = new Verdict(false, List.of(new Verdict.CheckVerdict("completes", true, null),
+                    new Verdict.CheckVerdict("sorted", false, "Not sorted. For the shelf [2, 1] the shelf ended as [2, 1].")), 42L, HASH,
+                    new Verdict.Ops(3, 1, 0));
+            String json = text(new Envelope(Status.OK, "r1", "fixture-shelf-sort", List.of(), null, verdict.toJson(), HASH, 7));
+            equal("{\"v\":2,\"runId\":\"r1\",\"objectiveId\":\"fixture-shelf-sort\",\"status\":\"ok\",\"diagnostics\":[],\"run\":null,"
+                    + "\"verdict\":{\"passed\":false,\"checks\":[{\"id\":\"completes\",\"passed\":true,\"message\":null},{\"id\":\"sorted\","
+                    + "\"passed\":false,\"message\":\"Not sorted. For the shelf [2, 1] the shelf ended as [2, 1].\"}],\"seed\":42,\"codeHash\":\""
+                    + HASH + "\",\"ops\":{\"compares\":3,\"swaps\":1,\"probes\":0}},\"meta\":{\"engineHash\":\"" + HASH
+                    + "\",\"elapsedMs\":7,\"frameBytes\":0}}", json, "envelope");
         });
 
         kit.test("envelope: an infra error before the request was read has null ids", () -> {

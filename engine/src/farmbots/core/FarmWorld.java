@@ -16,6 +16,9 @@ import java.util.Objects;
  * <p>Every Farm method is an engine entry point (step 3 review outcome A2): a StackOverflowError inside
  * it is recorded in the budget with one field store and no method call, then rethrown, as in
  * {@link DroneImpl}. toString() makes no call and needs no handler.
+ *
+ * <p>The plot may hold a shelf and a ledger (M1 step 4): farm.shelf() and farm.ledger() hand out the same
+ * ShelfImpl and LedgerImpl every time; their counted operations go to this world's {@link #ops()}.
  */
 public final class FarmWorld implements Farm {
     private static final int NOT_PLANTED = -1;
@@ -31,16 +34,25 @@ public final class FarmWorld implements Farm {
     private final String[] cropNames = new String[0];
     private final int[] moistureReadings = new int[0];
     private final int[][] grid = new int[0][];
+    private final OpCounter ops = new OpCounter();
+    /** null: the plot has no shelf. */
+    private final ShelfImpl shelf;
+    /** null: the plot has no ledger. */
+    private final LedgerImpl ledger;
     private int tick;
 
     /** An empty plot at tick 0: no crops, moisture 0, no data arrays, no shelf and no ledger. */
     public FarmWorld(int width, int height, Budget budget) {
-        if (width < 1 || height < 1) {
-            throw new IllegalArgumentException("a plot needs at least 1x1 tiles, got " + width + "x" + height);
-        }
-        this.width = width;
-        this.height = height;
+        this(Plot.of(width, height), budget);
+    }
+
+    /** The plot's field, empty at tick 0, with the plot's shelf and ledger, if it has them. */
+    public FarmWorld(Plot plot, Budget budget) {
+        this.width = plot.width();
+        this.height = plot.height();
         this.budget = Objects.requireNonNull(budget, "budget");
+        this.shelf = plot.hasShelf() ? new ShelfImpl(plot.shelf(), budget, this, ops) : null;
+        this.ledger = plot.hasLedger() ? new LedgerImpl(plot.ledger(), budget, this, ops) : null;
         this.crops = new Crop[width * height];
         this.plantedAt = new int[width * height];
         this.moisture = new int[width * height];
@@ -151,7 +163,10 @@ public final class FarmWorld implements Farm {
     public Shelf shelf() {
         try {
             budget.step();
-            throw new IllegalStateException("This plot has no shelf.");
+            if (shelf == null) {
+                throw new IllegalStateException("This plot has no shelf.");
+            }
+            return shelf;
         } catch (StackOverflowError e) {
             budget.torn = e;
             throw e;
@@ -162,7 +177,10 @@ public final class FarmWorld implements Farm {
     public Ledger ledger() {
         try {
             budget.step();
-            throw new IllegalStateException("This plot has no ledger.");
+            if (ledger == null) {
+                throw new IllegalStateException("This plot has no ledger.");
+            }
+            return ledger;
         } catch (StackOverflowError e) {
             budget.torn = e;
             throw e;
@@ -187,6 +205,54 @@ public final class FarmWorld implements Farm {
 
     public int currentTick() {
         return tick;
+    }
+
+    /** The counted shelf and ledger operations so far. */
+    public OpCounter ops() {
+        return ops;
+    }
+
+    public boolean hasShelf() {
+        return shelf != null;
+    }
+
+    public boolean hasLedger() {
+        return ledger != null;
+    }
+
+    /**
+     * The Shelf farm.shelf() hands out, without a step: what the hidden harness passes to a player method
+     * (M1 step 4). IllegalStateException when the plot has no shelf.
+     */
+    public Shelf shelfHandle() {
+        if (shelf == null) {
+            throw new IllegalStateException("this plot has no shelf");
+        }
+        return shelf;
+    }
+
+    /** The Ledger farm.ledger() hands out, without a step; IllegalStateException when the plot has no ledger. */
+    public Ledger ledgerHandle() {
+        if (ledger == null) {
+            throw new IllegalStateException("this plot has no ledger");
+        }
+        return ledger;
+    }
+
+    /** A copy of the shelf's items in their current order; IllegalStateException when the plot has no shelf. */
+    public int[] shelfValues() {
+        if (shelf == null) {
+            throw new IllegalStateException("this plot has no shelf");
+        }
+        return shelf.values();
+    }
+
+    /** A copy of the ledger's entries; IllegalStateException when the plot has no ledger. */
+    public int[] ledgerValues() {
+        if (ledger == null) {
+            throw new IllegalStateException("this plot has no ledger");
+        }
+        return ledger.values();
     }
 
     public boolean contains(int x, int y) {

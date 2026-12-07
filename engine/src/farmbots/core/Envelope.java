@@ -11,20 +11,21 @@ import java.util.List;
  * {"v":2,"runId","objectiveId","status","diagnostics":[...],
  *  "run":{"frames","frameCount","framesTruncated","ticks","tickLimit","stdout","stdoutTruncated",
  *         "runtimeError":null|{"type","message","file","line"},"watchNamesDropped"} | null,
- *  "verdict":null,
+ *  "verdict":null|{"passed","checks":[{"id","passed","message"}],"seed","codeHash","ops":{"compares","swaps","probes"}},
  *  "meta":{"engineHash","elapsedMs","frameBytes"}}
  * </pre>
  *
  * The JSON text is at most {@link Limits#MAX_ENVELOPE_BYTES} UTF-8 bytes: when the frames do not fit,
  * it keeps the longest prefix of them that does plus the end frame (a keyframe, see FrameRecorder),
- * and as a last resort no frames. Every other part is already capped. The verdict arrives with the
- * harness (M1 step 4).
+ * and as a last resort no frames. Every other part is already capped. The verdict comes from the hidden
+ * harness (M1 step 4) already rendered (Verdict.toJson(): deterministic bytes, its messages capped), or
+ * is null when no harness ran.
  *
  * <p>meta.elapsedMs counts from the JVM's start (the OS's process start time, which also anchors the
  * run deadline), so it includes JVM boot; it is 0 when that start is unknown (an infra_error envelope).
  */
-public record Envelope(Status status, String runId, String objectiveId, List<Diagnostic> diagnostics, RunPart run, String engineHash,
-        long elapsedMs) {
+public record Envelope(Status status, String runId, String objectiveId, List<Diagnostic> diagnostics, RunPart run, String verdict,
+        String engineHash, long elapsedMs) {
     public static final int VERSION = 2;
     private static final int MAX_FRAME_BYTES_DIGITS = Integer.toString(Limits.MAX_ENVELOPE_BYTES).length();
 
@@ -53,6 +54,12 @@ public record Envelope(Status status, String runId, String objectiveId, List<Dia
 
     public Envelope {
         diagnostics = List.copyOf(diagnostics.size() > Limits.MAX_DIAGNOSTICS ? diagnostics.subList(0, Limits.MAX_DIAGNOSTICS) : diagnostics);
+    }
+
+    /** An envelope without a verdict (no harness ran). */
+    public Envelope(Status status, String runId, String objectiveId, List<Diagnostic> diagnostics, RunPart run, String engineHash,
+            long elapsedMs) {
+        this(status, runId, objectiveId, diagnostics, run, null, engineHash, elapsedMs);
     }
 
     /** The envelope's JSON text as UTF-8 bytes, at most {@link Limits#MAX_ENVELOPE_BYTES}. */
@@ -144,7 +151,7 @@ public record Envelope(Status status, String runId, String objectiveId, List<Dia
 
     private String tail(int frameBytes) {
         StringBuilder out = new StringBuilder(96);
-        out.append(",\"verdict\":null,\"meta\":{\"engineHash\":");
+        out.append(",\"verdict\":").append(verdict == null ? "null" : verdict).append(",\"meta\":{\"engineHash\":");
         JsonOut.string(out, engineHash).append(",\"elapsedMs\":").append(elapsedMs).append(",\"frameBytes\":").append(frameBytes).append("}}");
         return out.toString();
     }

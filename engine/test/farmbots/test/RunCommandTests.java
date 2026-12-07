@@ -3,6 +3,7 @@ package farmbots.test;
 import static farmbots.test.TestKit.check;
 import static farmbots.test.TestKit.equal;
 
+import farmbots.cli.EngineCommand;
 import farmbots.cli.JvmStart;
 import farmbots.cli.MiniJson;
 import farmbots.cli.RunCommand;
@@ -91,6 +92,17 @@ final class RunCommandTests {
 
     static Result runWith(String path, Clock clock, JvmStart start, UnaryOperator<OutputStream> fd1, long deadlineMillis,
             long graceMillis, Gate gate) {
+        return execute(path, fd1, (sink, errors, halter) -> new RunCommand(clock, start, sink, errors, halter, deadlineMillis, graceMillis, gate));
+    }
+
+    /** Builds an engine command around the test's fake fd 1 (sink), stderr and halter. */
+    @FunctionalInterface
+    interface CommandMaker {
+        EngineCommand make(EnvelopeSink sink, PrintStream errors, Halter halter);
+    }
+
+    /** Executes the command on the request at path, then gives the test JVM its streams, locale and time zone back. */
+    static Result execute(String path, UnaryOperator<OutputStream> fd1, CommandMaker maker) {
         ByteArrayOutputStream stdout = new ByteArrayOutputStream();
         ByteArrayOutputStream stderr = new ByteArrayOutputStream();
         List<Integer> halts = new ArrayList<>();
@@ -100,8 +112,7 @@ final class RunCommandTests {
             }
         };
         PrintStream errors = new PrintStream(stderr, true, StandardCharsets.UTF_8);
-        RunCommand command = new RunCommand(clock, start, new EnvelopeSink(fd1.apply(stdout), errors), errors, halter, deadlineMillis, graceMillis,
-                gate);
+        EngineCommand command = maker.make(new EnvelopeSink(fd1.apply(stdout), errors), errors, halter);
         PrintStream savedOut = System.out;
         PrintStream savedErr = System.err;
         Locale savedLocale = Locale.getDefault();
@@ -452,6 +463,13 @@ final class RunCommandTests {
                     + "System.out.println(farm.tileAt(0, 0).toString());\n")).envelope();
             equal("ok", envelope.get("status"), "status");
             equal("Drone\nFarm\nTile\nTile\n", at(envelope, "run", "stdout"), "stdout");
+        });
+
+        kit.test("run command: a ClassCastException's message names the player's loader without its identity hash", () -> {
+            Map<?, ?> envelope = run(body("Object text = \"text\";\nStrategy strategy = (Strategy) text;\n")).envelope();
+            equal("runtime_error", envelope.get("status"), "status");
+            String message = (String) at(envelope, "run", "runtimeError", "message");
+            check(message.contains("of loader 'player')") && !message.matches("(?s).*@[0-9a-f]+.*"), "message: " + message);
         });
 
         kit.test("run command: a runtime error reports type, message and line, keeping earlier frames", () -> {

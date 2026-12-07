@@ -87,17 +87,17 @@ describe.runIf(runJdkTests)("farmbots.jar run mode", () => {
    * Returns the exit code, raw stdout/stderr, wall time from spawn to exit, and the parsed envelope
    * when stdout holds exactly one JSON line.
    */
-  function runEngine(payload) {
+  function runEngine(payload, mode = "run") {
     const file = join(scratch, `request-${++requestCounter}.json`);
     const bytes = typeof payload === "object" && !(payload instanceof Uint8Array) ? JSON.stringify(payload) : payload;
     writeFileSync(file, bytes);
-    return runEngineOnPath(file);
+    return runEngineOnPath(file, mode);
   }
 
-  function runEngineOnPath(file) {
+  function runEngineOnPath(file, mode = "run") {
     const java = join(resolveJava17(), "bin", "java");
     const started = performance.now();
-    const child = spawnSync(java, [...PRODUCTION_FLAGS, "-p", jar, "-m", "farmbots/farmbots.cli.Main", "run", file], {
+    const child = spawnSync(java, [...PRODUCTION_FLAGS, "-p", jar, "-m", "farmbots/farmbots.cli.Main", mode, file], {
       encoding: "buffer",
       maxBuffer: 64 * 1024 * 1024,
       timeout: 30_000,
@@ -396,6 +396,29 @@ describe.runIf(runJdkTests)("farmbots.jar run mode", () => {
       const result = runEngineOnPath(pathOf(dir));
       expect(result.code).toBe(EXIT_INFRA);
       expect(envelopeOf(result)).toMatchObject({ status: "infra_error", run: null });
+    }, SLOW_TEST_MS);
+  });
+
+  // M1 step 4 stub: Main's drill registry stays empty until step 5 generates it, so the real jar can
+  // only refuse drills here; the Java suite (DrillCommandTests) runs drills on a fixture registry.
+  describe("drill mode", () => {
+    it("answers a drill for an objective the engine has no spec for with infra_error: exit 2, one stderr line, no id echoed", () => {
+      const result = runEngine(request("drone.moveEast();\n", { mode: "drill", objectiveId: "fixture-shelf-sort" }), "drill");
+      expect(result.code, result.stderr).toBe(EXIT_INFRA);
+      const envelope = envelopeOf(result);
+      expect(Object.keys(envelope)).toEqual(ENVELOPE_KEYS);
+      expect(envelope).toMatchObject({ v: 2, status: "infra_error", run: null, verdict: null, runId: null, objectiveId: null });
+      expect(envelope.diagnostics[0].code).toBe("infra-request");
+      expect(result.stderr.trim().split("\n")).toHaveLength(1);
+      expect(result.stderr).not.toContain("fixture-shelf-sort");
+      expect(result.stderr).not.toContain(PLAYER_CODE_MARKER_LINE.trim());
+    }, SLOW_TEST_MS);
+
+    it("refuses a run request in drill mode with infra_error", () => {
+      const result = runEngine(request("drone.moveEast();\n"), "drill");
+      expect(result.code, result.stderr).toBe(EXIT_INFRA);
+      expect(envelopeOf(result)).toMatchObject({ status: "infra_error", run: null, verdict: null });
+      expect(result.stderr.trim().split("\n")).toHaveLength(1);
     }, SLOW_TEST_MS);
   });
 });

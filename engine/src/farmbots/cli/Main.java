@@ -10,12 +10,14 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
+import java.util.Map;
 
 /**
  * Engine entry point: {@code java -m farmbots/farmbots.cli.Main <mode>} (AGENTS.md \u00A75.2).
  * {@code --version} prints the engine identity; {@code run <request.json>} runs a request and writes one
- * envelope to fd 1 (RunCommand). The drill and debug modes arrive in steps 4 and 11. Unknown arguments
- * print one line to stderr and exit 2.
+ * envelope to fd 1 (RunCommand); {@code drill <request.json>} runs a drill's hidden cases and writes one
+ * envelope with the verdict (DrillCommand; its objective registry is empty until step 5 generates it).
+ * The debug mode arrives in step 11. Unknown arguments print one line to stderr and exit 2.
  */
 public final class Main {
     private static final String HASH_RESOURCE = "engine-hash.txt";
@@ -26,11 +28,14 @@ public final class Main {
     }
 
     public static void main(String[] args) {
-        if (args.length == 2 && RunCommand.MODE.equals(args[0])) {
+        if (args.length == 2 && (RunCommand.MODE.equals(args[0]) || DrillCommand.MODE.equals(args[0]))) {
             PrintStream stderr = new PrintStream(new FileOutputStream(FileDescriptor.err), true, StandardCharsets.UTF_8);
             EnvelopeSink sink = new EnvelopeSink(new FileOutputStream(FileDescriptor.out), stderr);
-            RunCommand command = new RunCommand(Clock.SYSTEM, JvmStart.RUNTIME, sink, stderr, Halter.RUNTIME, Limits.RUN_DEADLINE_MILLIS,
-                    Limits.WATCHDOG_GRACE_MILLIS, RunCommand.RUN_GATE);
+            EngineCommand command = RunCommand.MODE.equals(args[0])
+                    ? new RunCommand(Clock.SYSTEM, JvmStart.RUNTIME, sink, stderr, Halter.RUNTIME, Limits.RUN_DEADLINE_MILLIS,
+                            Limits.WATCHDOG_GRACE_MILLIS, RunCommand.RUN_GATE)
+                    : new DrillCommand(Clock.SYSTEM, JvmStart.RUNTIME, sink, stderr, Halter.RUNTIME, Limits.DRILL_DEADLINE_MILLIS,
+                            Limits.WATCHDOG_GRACE_MILLIS, Map.of());
             // halt, not exit: player shutdown hooks and threads must not delay or change the exit.
             Halter.RUNTIME.halt(command.execute(args[1]));
             return;
@@ -47,7 +52,7 @@ public final class Main {
                     + "\",\"java\":\"" + System.getProperty("java.version") + "\"}");
             return;
         }
-        fail("unsupported arguments; use --version or run <request.json>");
+        fail("unsupported arguments; use --version, run <request.json> or drill <request.json>");
     }
 
     /** Prints one line to stderr and exits with the infrastructure code. */

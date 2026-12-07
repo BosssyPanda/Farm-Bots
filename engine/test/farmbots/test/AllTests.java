@@ -25,6 +25,14 @@ public final class AllTests {
         StructureRulesTests.register(kit);
         CorpusTests.register(kit);
         RunCommandTests.register(kit);
+        CaseRngTests.register(kit);
+        CaseLoaderTests.register(kit);
+        ShelfLedgerTests.register(kit);
+        CheckDslTests.register(kit);
+        ObjectiveSpecTests.register(kit);
+        HarnessTests.register(kit);
+        DrillCommandTests.register(kit);
+        DeterminismTests.register(kit);
         EngineRulesTests.register(kit);
         System.out.println("AllTests: " + kit.passed() + " passed, " + kit.failed() + " failed");
         System.exit(kit.failed() == 0 ? 0 : 1);

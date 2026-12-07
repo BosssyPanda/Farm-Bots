@@ -5,7 +5,7 @@
 // Usage: npm run engine:test [-- --coverage]
 // --coverage runs the tests under the JaCoCo agent (scripts/lib/jacoco.mjs, blueprint D6), writes
 // build/farmbots/jacoco.csv and the HTML report in coverage/engine/, prints line coverage per
-// package and exits 1 when farmbots.core, farmbots.verify or farmbots.cli is below 80%.
+// package and exits 1 when farmbots.core, farmbots.verify, farmbots.cli or farmbots.harness is below 80%.
 //
 // The --add-exports flags exist only here: the tests live in the unnamed module and need the
 // engine's internal packages. The test JVM also gets --add-opens for every engine package, so
@@ -23,10 +23,10 @@ import { ensureJacoco } from "./lib/jacoco.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 export const TEST_MAIN = "farmbots.test.AllTests";
-export const TEST_EXPORTS = ["farmbots.core", "farmbots.verify", "farmbots.cli"];
+export const TEST_EXPORTS = ["farmbots.core", "farmbots.verify", "farmbots.cli", "farmbots.harness"];
 // Opened to the test JVM only (javac has no --add-opens).
-export const TEST_OPENS = ["farmbots.api", "farmbots.core", "farmbots.verify", "farmbots.cli"];
-export const COVERAGE_PACKAGES = ["farmbots.core", "farmbots.verify", "farmbots.cli"];
+export const TEST_OPENS = ["farmbots.api", "farmbots.core", "farmbots.verify", "farmbots.cli", "farmbots.harness"];
+export const COVERAGE_PACKAGES = ["farmbots.core", "farmbots.verify", "farmbots.cli", "farmbots.harness"];
 export const COVERAGE_TARGET = 0.8;
 // The sandbox's run flags (AGENTS.md §5.2) without -XX:+ExitOnOutOfMemoryError, so that the
 // in-process memory_limit test can observe the error instead of the JVM exiting.

@@ -169,7 +169,13 @@ final class EngineRulesTests {
             check(!only.isQualified(), "unqualified");
         });
 
-        kit.test("engine rules: every static field in farmbots.api, core, verify and cli is final and deeply immutable, or allowlisted", () -> {
+        kit.test("engine rules: every static field in every farmbots package (api, core, verify, cli, harness) is final and deeply immutable, or allowlisted", () -> {
+            Set<String> packages = new TreeSet<>();
+            for (String name : engineClassNames()) {
+                packages.add(name.substring(0, name.lastIndexOf('.')));
+            }
+            check(packages.containsAll(List.of("farmbots.api", "farmbots.core", "farmbots.verify", "farmbots.cli", "farmbots.harness")),
+                    "the check reads every package: " + packages);
             List<String> violations = new ArrayList<>();
             for (Field field : engineStaticFields()) {
                 String name = field.getDeclaringClass().getName() + "." + field.getName();

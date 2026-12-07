@@ -1,0 +1,3 @@
+# Python bytecode written when Blender imports the build scripts
+__pycache__/
+*.pyc

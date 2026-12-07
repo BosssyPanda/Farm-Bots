@@ -30,7 +30,10 @@ import { openV1 } from "./lib/v1Page";
  * (git-ignored), three-bump.json and screens/v1-1440-three-bump.jpg
  * (baseline | same seed | best shift | best-shift diff in red).
  * scripts/qa/three-bump-mask.mjs analyses the saved captures further (post-hoc).
- * Run after `next build`, under the heavy-job lock: npx playwright test e2e/qa/three-bump.pw.ts
+ * Run after `next build`, under the heavy-job lock:
+ *   FB_THREE_BUMP=1 npx playwright test e2e/qa/three-bump.pw.ts
+ * It is a one-off record that fails by design (see proof/M2/baseline/README.md),
+ * so it is skipped unless FB_THREE_BUMP=1 is set.
  */
 
 const OUT = path.join(process.cwd(), "proof", "M2", "baseline");
@@ -131,6 +134,7 @@ test("v1 at 1440 px on the new three.js matches the baseline once the random seq
   baseURL,
 }) => {
   test.setTimeout(900_000);
+  test.skip(process.env.FB_THREE_BUMP !== "1", "one-off three 0.184.0 -> 0.187.0 record: set FB_THREE_BUMP=1 to re-run it");
   test.skip(!existsSync(BEFORE), "work/v1-1440-run1.png is missing: run e2e/qa/baseline.pw.ts first");
   const baseline = JSON.parse(readFileSync(path.join(OUT, "baseline.json"), "utf8")) as BaselineFile;
   const floor = baseline.viewports.find((v) => v.width === 1440)?.noise;

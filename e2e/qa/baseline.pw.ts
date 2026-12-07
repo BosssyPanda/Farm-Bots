@@ -13,9 +13,13 @@ import { openV1 as openV1Page, type OpenedV1, type OpenV1Options } from "./lib/v
  * work/*.png (raw pairs, gitignored, reused by the three-bump diff).
  *
  * Run after `next build`, under the heavy-job lock:
- *   FB_QUIET_WINDOW=1 npx playwright test e2e/qa/baseline.pw.ts
+ *   FB_RECORD_BASELINE=1 FB_QUIET_WINDOW=1 npx playwright test e2e/qa/baseline.pw.ts
  * FB_QUIET_WINDOW=1 only when the other lanes were told; perf numbers taken
  * outside a quiet window or above pressure level 1 are marked provisional.
+ *
+ * The baseline is recorded once, on three 0.184.0. Any rerun overwrites it, and
+ * the 0.184.0 captures in work/ cannot be regenerated after the bump, so the
+ * spec is skipped unless FB_RECORD_BASELINE=1 is set on purpose.
  */
 
 const OUT = path.join(process.cwd(), "proof", "M2", "baseline");
@@ -27,6 +31,9 @@ const VIEWPORTS = [
   { width: 1920, height: 1080 },
 ] as const;
 const QUIET = process.env.FB_QUIET_WINDOW === "1";
+const RECORD = process.env.FB_RECORD_BASELINE === "1";
+
+test.skip(!RECORD, "historical M2.1 baseline on three 0.184.0: set FB_RECORD_BASELINE=1 to re-record it");
 
 interface ViewportResult {
   width: number;
@@ -105,11 +112,13 @@ const round1 = (n: number): number => Math.round(n * 10) / 10;
 test.describe.configure({ mode: "serial" });
 
 test.beforeAll(() => {
+  if (!RECORD) return;
   mkdirSync(WORK, { recursive: true });
   mkdirSync(SCREENS, { recursive: true });
 });
 
 test.afterAll(() => {
+  if (!RECORD) return;
   const file = path.join(OUT, "baseline.json");
   baseline.machineEnd = sampleMachine(QUIET);
   baseline.thirdPartyOrigins = [...thirdParty].sort();

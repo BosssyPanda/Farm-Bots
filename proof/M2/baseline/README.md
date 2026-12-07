@@ -208,18 +208,21 @@ needs the founder's yes.
 
 ```bash
 npm run build
-lockf -k -t 1800 /Users/ps/Developer/.farm-bots-heavy.lock npx playwright test e2e/qa/baseline.pw.ts
+FB_RECORD_BASELINE=1 lockf -k -t 1800 /Users/ps/Developer/.farm-bots-heavy.lock npx playwright test e2e/qa/baseline.pw.ts
 ```
 
 The bootstrap commit 2 check, on 0.187.0, with the baseline's `work/` captures in place:
 
 ```bash
 npm run build
-lockf -k -t 1800 /Users/ps/Developer/.farm-bots-heavy.lock npx playwright test e2e/qa/three-bump.pw.ts
+FB_THREE_BUMP=1 lockf -k -t 1800 /Users/ps/Developer/.farm-bots-heavy.lock npx playwright test e2e/qa/three-bump.pw.ts
 node scripts/qa/three-bump-mask.mjs
 ```
 
-The spec writes its files and then fails by design, because the rule is not met.
+The spec writes its files and then fails by design, because the rule is not met. Both
+specs are skipped unless their flag is set (`FB_RECORD_BASELINE=1`, `FB_THREE_BUMP=1`), so
+`npm run qa:e2e` never overwrites this record: a rerun after the bump would replace the
+0.184.0 captures, which cannot be regenerated.
 
 Check the memory gate first (pressure level 1, or 2 with swap-ins under 20 MB/s). Set
 `FB_QUIET_WINDOW=1` only during a quiet window the other lanes were told about. A partial

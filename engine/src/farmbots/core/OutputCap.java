@@ -3,12 +3,21 @@ package farmbots.core;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
+import java.util.Optional;
 
 /**
  * Captures what player code prints (blueprint A4). Before player code runs, System.out and System.err
  * both point at one PrintStream over one OutputCap, so player text never reaches fd 1 and the two
  * streams keep their order. It keeps the first maxBytes bytes and discards the rest, setting
  * {@link #truncated()}. Thread-safe on a private lock, which player code cannot hold.
+ *
+ * <p>Tear safety (step 3 review outcome A2): player code reaches the writes through System.out and
+ * System.err. The cap is a fixed buffer, the room left is checked before anything is copied, and the
+ * new size is published by one store after the copy, so an overflow anywhere cannot push the output past
+ * the cap. write(byte[], int, int) calls System.arraycopy, so a StackOverflowError can strike inside it:
+ * the handler records it with one field store and no method call, then rethrows it, and the run ends as
+ * runtime_error. write(int) makes no call and needs no handler. A tear inside the JDK's PrintStream,
+ * before it reaches this class, is not seen here; it can only garble the player's own output.
  */
 public final class OutputCap extends OutputStream {
     private static final int CONTINUATION_MASK = 0xC0;
@@ -19,6 +28,8 @@ public final class OutputCap extends OutputStream {
     private final byte[] buffer;
     private int size;
     private boolean truncated;
+    /** The StackOverflowError a write saw last, or null; one field store in the handler. */
+    private StackOverflowError torn;
 
     public OutputCap(int maxBytes) {
         if (maxBytes < 1) {
@@ -40,14 +51,25 @@ public final class OutputCap extends OutputStream {
 
     @Override
     public void write(byte[] bytes, int offset, int length) {
-        synchronized (lock) {
-            int kept = Math.min(length, buffer.length - size);
-            System.arraycopy(bytes, offset, buffer, size, kept);
-            size += kept;
-            if (kept < length) {
-                truncated = true;
+        try {
+            synchronized (lock) {
+                int room = buffer.length - size;
+                int kept = length < room ? length : room;
+                System.arraycopy(bytes, offset, buffer, size, kept);
+                size += kept;
+                if (kept < length) {
+                    truncated = true;
+                }
             }
+        } catch (StackOverflowError e) {
+            torn = e;
+            throw e;
         }
+    }
+
+    /** The StackOverflowError a write recorded (a torn write), if any. */
+    public Optional<StackOverflowError> tornWrite() {
+        return Optional.ofNullable(torn);
     }
 
     public boolean truncated() {

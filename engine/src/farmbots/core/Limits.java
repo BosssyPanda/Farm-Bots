@@ -56,6 +56,10 @@ public final class Limits {
     /** Diagnostic and runtime-error messages are cut to this many characters, ending in an ellipsis. */
     public static final int MAX_MESSAGE_CHARS = 1_000;
 
+    // Gate language rules (step 3 review outcome A3).
+    /** try ... finally nests at most this deep: javac copies each finally block into every way out of its try. */
+    public static final int MAX_FINALLY_DEPTH = 4;
+
     // The plot a run uses until M1 step 5 selects the objective's scenario from the registry.
     // Placeholder: 12 x 8 is the Home Farm field socket (AGENTS.md \u00A76.6), empty, drone at (0, 0).
     public static final int FREE_PLOT_WIDTH = 12;

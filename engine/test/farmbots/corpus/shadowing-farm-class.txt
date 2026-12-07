@@ -1,0 +1,16 @@
+# A player class named Farm shadows farmbots.api.Farm, so Strategy.run no longer takes the engine's Farm
+# and the program has no usable entry point: player classes cannot replace engine classes (bug S1).
+group: shadowing
+wrapper: none
+expect: compile_error
+code: entry-point
+at: 1:1
+--- Strategy.java
+public class Strategy {
+    public void run(Drone drone, Farm farm) {
+        drone.plant(Crop.WHEAT);
+    }
+}
+--- Farm.java
+public class Farm {
+}

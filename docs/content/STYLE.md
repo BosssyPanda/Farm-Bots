@@ -12,6 +12,7 @@ Rules for all player-facing content: lessons, objective briefings, starters, hin
 | Safety denylist (never, anywhere) | I/O outside the Archive's virtual folder; reflection; threads; `System.exit`, `System.getenv` and similar `System` calls; `native`; catching `Throwable` or `Error` |
 | Taught algorithms by hand | Where a code teaches implementing an algorithm or structure (search, sort, stack, queue, linked list, BST), the player writes it. Library structures the syllabus names (`ArrayList`, `HashMap`, `HashSet`) are used, not reimplemented. Structure rules and operation counting (`Shelf.compare/swap`, `Ledger.probe`) prove it (rule R3) |
 | Engine import | The runner adds `import farmbots.api.*;` on line 1 with no line shift. Content never shows or imports engine internals |
+| Library imports | In `strategy-body` mode, line 1 also imports every `java.util` type the game teaches, locked or not (user ruling 2026-12-07, AGENTS.md §2). Content writes `ArrayList<Integer>`, never `java.util.ArrayList<Integer>`, and never shows import lines in method-body starters. With wrapper `none`, files carry their own imports |
 | Formatting (proposed) | As in the existing reference solutions (`engine/solutions/*.java`): 4-space indent, opening brace on the same line, camelCase variables and methods, PascalCase types |
 | Not applicable | Generic modern-Java advice that recommends records, `var` or streams does not apply to player-facing content, and neither does advice that recommends the newer syntax banned above |
 

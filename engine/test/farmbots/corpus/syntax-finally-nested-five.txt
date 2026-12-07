@@ -1,0 +1,20 @@
+# try ... finally nests at most 4 deep (review outcome, 2026-12-07): javac copies every finally block
+# into each exit path, so deep nesting multiplies compile time. The 5th level is denied before javac
+# generates any code.
+group: syntax
+expect: deny:nested-finally
+at: 6:1
+--- Strategy.java
+int k = 0;
+try { k++; } finally {
+try { k++; } finally {
+try { k++; } finally {
+try { k++; } finally {
+try { k++; } finally {
+k++;
+}
+}
+}
+}
+}
+drone.watch("k", k);

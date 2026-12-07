@@ -1,0 +1,9 @@
+# With no registry entry (run mode until step 5's content:gen), a feature is still locked; the message
+# names the feature instead of an island.
+group: features
+expect: deny:feature-locked
+at: 1:1
+message: java.arraylist
+--- Strategy.java
+java.util.ArrayList<String> names = new java.util.ArrayList<String>();
+names.add("Bossy");

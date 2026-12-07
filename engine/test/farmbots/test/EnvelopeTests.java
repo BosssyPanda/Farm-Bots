@@ -32,7 +32,7 @@ final class EnvelopeTests {
             frames.add("{\"t\":" + i + ",\"a\":\"scan\",\"x\":0,\"y\":0,\"d\":{},\"w\":{\"pad\":\"" + "p".repeat(padChars) + "\"}}");
         }
         frames.add("{\"t\":" + count + ",\"a\":\"end\",\"x\":0,\"y\":0,\"d\":{},\"w\":{\"pad\":\"" + "e".repeat(endPadChars) + "\"}}");
-        return new FrameRecorder.Recording(frames, count + 1, false, 0, 0);
+        return new FrameRecorder.Recording(frames, count + 1, false, 0);
     }
 
     static String framesArray(String json) {
@@ -57,7 +57,7 @@ final class EnvelopeTests {
         kit.test("envelope: the run section carries the recording, the limits, the output and the runtime error", () -> {
             Fixture f = Fixture.plot(3, 1);
             f.drone.moveEast();
-            Envelope.RunPart run = new Envelope.RunPart(f.recorder.finish(), 5_000, "hi\n", false,
+            Envelope.RunPart run = new Envelope.RunPart(f.recorder.finish(), f.budget.ticks(), 5_000, "hi\n", false,
                     new Envelope.RuntimeError("ArithmeticException", "/ by zero", "Strategy.java", 3));
             String json = text(new Envelope(Status.RUNTIME_ERROR, "r1", "free-plot", List.of(), run, HASH, 40));
             String frames = framesArray(json);
@@ -68,10 +68,10 @@ final class EnvelopeTests {
         });
 
         kit.test("envelope: a runtime error without a player line has file and line null; no runtime error is null", () -> {
-            Envelope.RunPart withoutLine = new Envelope.RunPart(recording(0, 1, 1), 5_000, "", false,
+            Envelope.RunPart withoutLine = new Envelope.RunPart(recording(0, 1, 1), 0, 5_000, "", false,
                     new Envelope.RuntimeError("StackOverflowError", "", null, null));
             check(text(new Envelope(Status.RUNTIME_ERROR, "r", "o", List.of(), withoutLine, HASH, 1)).contains("\"file\":null,\"line\":null}"), "null file and line");
-            Envelope.RunPart clean = new Envelope.RunPart(recording(0, 1, 1), 5_000, "", true, null);
+            Envelope.RunPart clean = new Envelope.RunPart(recording(0, 1, 1), 0, 5_000, "", true, null);
             check(text(new Envelope(Status.OK, "r", "o", List.of(), clean, HASH, 1)).contains("\"stdoutTruncated\":true,\"runtimeError\":null,"), "null error");
         });
 
@@ -87,7 +87,7 @@ final class EnvelopeTests {
 
         kit.test("envelope: drops frames from the end of the prefix to fit 2,000,000 bytes and keeps the end frame", () -> {
             FrameRecorder.Recording big = recording(Limits.MAX_FRAMES - 1, 1_000, 500);
-            Envelope.RunPart run = new Envelope.RunPart(big, 5_000, "", false, null);
+            Envelope.RunPart run = new Envelope.RunPart(big, 0, 5_000, "", false, null);
             byte[] bytes = new Envelope(Status.OK, "r", "o", List.of(), run, HASH, 1).toJson();
             check(bytes.length <= Limits.MAX_ENVELOPE_BYTES, "envelope bytes " + bytes.length);
             String json = new String(bytes, StandardCharsets.UTF_8);
@@ -106,7 +106,7 @@ final class EnvelopeTests {
 
         kit.test("envelope: an end frame that cannot fit leaves frames [] and flags truncation", () -> {
             FrameRecorder.Recording huge = recording(3, 10, Limits.MAX_ENVELOPE_BYTES);
-            String json = text(new Envelope(Status.OK, "r", "o", List.of(), new Envelope.RunPart(huge, 5_000, "", false, null), HASH, 1));
+            String json = text(new Envelope(Status.OK, "r", "o", List.of(), new Envelope.RunPart(huge, 0, 5_000, "", false, null), HASH, 1));
             check(json.contains("\"run\":{\"frames\":[],\"frameCount\":4,\"framesTruncated\":true,"), "json: " + json.substring(0, 200));
             check(json.endsWith("\"frameBytes\":2}}"), "frameBytes of []");
         });

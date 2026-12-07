@@ -1,0 +1,15 @@
+# A fully qualified engine-internal type fails the same way, mid-line. The spike's module had a class
+# farmbots.core.Secret; the engine's real farmbots.core.Budget plays its part here (javac reports a
+# missing class in a hidden package as "does not exist" instead).
+group: positions
+spike: compile-error-qualified-engine-internals
+wrapper: none
+expect: compile_error
+code: compiler.err.package.not.visible
+at: 3:17
+--- Strategy.java
+public class Strategy {
+    public void run(Drone drone, Farm farm) {
+        farmbots.core.Budget secret = null;
+    }
+}

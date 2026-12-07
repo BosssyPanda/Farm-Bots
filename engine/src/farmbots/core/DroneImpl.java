@@ -10,8 +10,16 @@ import java.util.Objects;
  * The drone player code drives. Every call counts one engine step first, so the deadline and step limit
  * apply to every call. An action is validated before it pays: a refused action costs no ticks and
  * records no frame. Actions record a frame; watch() only updates the recorder's watched values.
+ *
+ * <p>Every method player code can call is an engine entry point (step 3 review outcome A2): a
+ * StackOverflowError inside it may leave the call half done, so the handler records it in the budget
+ * with one field store and no method call (a call could overflow again), then rethrows it. The run then
+ * ends as runtime_error even if player code swallows the error. toString() makes no call, so nothing
+ * inside it can overflow, and it needs no handler.
  */
 public final class DroneImpl implements Drone {
+    private static final String NAME = "Drone";
+
     private final FarmWorld world;
     private final Budget budget;
     private final FrameRecorder recorder;
@@ -31,113 +39,189 @@ public final class DroneImpl implements Drone {
 
     @Override
     public void move(Direction direction) {
-        budget.step();
-        if (direction == null) {
-            throw new IllegalArgumentException("move needs a direction, such as Direction.EAST.");
+        try {
+            budget.step();
+            if (direction == null) {
+                throw new IllegalArgumentException("move needs a direction, such as Direction.EAST.");
+            }
+            int nextX = x + direction.dx();
+            int nextY = y + direction.dy();
+            if (!world.contains(nextX, nextY)) {
+                throw new IllegalStateException("Bossy can't move " + direction + " from (" + x + ", " + y + "): that is off the field.");
+            }
+            budget.spendTicks(Limits.MOVE_TICKS);
+            world.advance(Limits.MOVE_TICKS);
+            x = nextX;
+            y = nextY;
+            record(Frame.Kind.MOVE, null);
+        } catch (StackOverflowError e) {
+            budget.torn = e;
+            throw e;
         }
-        int nextX = x + direction.dx();
-        int nextY = y + direction.dy();
-        if (!world.contains(nextX, nextY)) {
-            throw new IllegalStateException("Bossy can't move " + direction + " from (" + x + ", " + y + "): that is off the field.");
-        }
-        budget.spendTicks(Limits.MOVE_TICKS);
-        world.advance(Limits.MOVE_TICKS);
-        x = nextX;
-        y = nextY;
-        record(Frame.Kind.MOVE, null);
     }
 
     @Override
     public void moveNorth() {
-        move(Direction.NORTH);
+        try {
+            move(Direction.NORTH);
+        } catch (StackOverflowError e) {
+            budget.torn = e;
+            throw e;
+        }
     }
 
     @Override
     public void moveSouth() {
-        move(Direction.SOUTH);
+        try {
+            move(Direction.SOUTH);
+        } catch (StackOverflowError e) {
+            budget.torn = e;
+            throw e;
+        }
     }
 
     @Override
     public void moveEast() {
-        move(Direction.EAST);
+        try {
+            move(Direction.EAST);
+        } catch (StackOverflowError e) {
+            budget.torn = e;
+            throw e;
+        }
     }
 
     @Override
     public void moveWest() {
-        move(Direction.WEST);
+        try {
+            move(Direction.WEST);
+        } catch (StackOverflowError e) {
+            budget.torn = e;
+            throw e;
+        }
     }
 
     @Override
     public int x() {
-        budget.step();
-        return x;
+        try {
+            budget.step();
+            return x;
+        } catch (StackOverflowError e) {
+            budget.torn = e;
+            throw e;
+        }
     }
 
     @Override
     public int y() {
-        budget.step();
-        return y;
+        try {
+            budget.step();
+            return y;
+        } catch (StackOverflowError e) {
+            budget.torn = e;
+            throw e;
+        }
     }
 
     @Override
     public void plant(Crop crop) {
-        budget.step();
-        if (crop == null) {
-            throw new IllegalArgumentException("plant needs a crop, such as Crop.WHEAT.");
+        try {
+            budget.step();
+            if (crop == null) {
+                throw new IllegalArgumentException("plant needs a crop, such as Crop.WHEAT.");
+            }
+            if (crop == Crop.NONE) {
+                throw new IllegalArgumentException("Crop.NONE can't be planted: choose a crop such as Crop.WHEAT.");
+            }
+            Crop growing = world.cropAt(x, y);
+            if (growing != Crop.NONE) {
+                throw new IllegalStateException("Tile (" + x + ", " + y + ") already has " + growing + ": harvest it first.");
+            }
+            budget.spendTicks(Limits.PLANT_TICKS);
+            world.advance(Limits.PLANT_TICKS);
+            world.plant(x, y, crop);
+            record(Frame.Kind.PLANT, tileState());
+        } catch (StackOverflowError e) {
+            budget.torn = e;
+            throw e;
         }
-        if (crop == Crop.NONE) {
-            throw new IllegalArgumentException("Crop.NONE can't be planted: choose a crop such as Crop.WHEAT.");
-        }
-        Crop growing = world.cropAt(x, y);
-        if (growing != Crop.NONE) {
-            throw new IllegalStateException("Tile (" + x + ", " + y + ") already has " + growing + ": harvest it first.");
-        }
-        budget.spendTicks(Limits.PLANT_TICKS);
-        world.advance(Limits.PLANT_TICKS);
-        world.plant(x, y, crop);
-        record(Frame.Kind.PLANT, tileState());
     }
 
     @Override
     public Crop harvest() {
-        budget.step();
-        budget.spendTicks(Limits.HARVEST_TICKS);
-        world.advance(Limits.HARVEST_TICKS);
-        Crop harvested = world.harvest(x, y);
-        record(Frame.Kind.HARVEST, harvested == Crop.NONE ? null : tileState());
-        return harvested;
+        try {
+            budget.step();
+            budget.spendTicks(Limits.HARVEST_TICKS);
+            world.advance(Limits.HARVEST_TICKS);
+            Crop harvested = world.harvest(x, y);
+            record(Frame.Kind.HARVEST, harvested == Crop.NONE ? null : tileState());
+            return harvested;
+        } catch (StackOverflowError e) {
+            budget.torn = e;
+            throw e;
+        }
     }
 
     @Override
     public Tile scan() {
-        budget.step();
-        TileImpl tile = world.tile(x, y);
-        record(Frame.Kind.SCAN, null);
-        return tile;
+        try {
+            budget.step();
+            TileImpl tile = world.tile(x, y);
+            record(Frame.Kind.SCAN, null);
+            return tile;
+        } catch (StackOverflowError e) {
+            budget.torn = e;
+            throw e;
+        }
     }
 
     @Override
     public void watch(String name, int value) {
-        budget.step();
-        recorder.watch(checkName(name), Integer.toString(value));
+        try {
+            budget.step();
+            recorder.watch(checkName(name), Integer.toString(value));
+        } catch (StackOverflowError e) {
+            budget.torn = e;
+            throw e;
+        }
     }
 
     @Override
     public void watch(String name, double value) {
-        budget.step();
-        recorder.watch(checkName(name), JsonOut.number(value));
+        try {
+            budget.step();
+            recorder.watch(checkName(name), JsonOut.number(value));
+        } catch (StackOverflowError e) {
+            budget.torn = e;
+            throw e;
+        }
     }
 
     @Override
     public void watch(String name, boolean value) {
-        budget.step();
-        recorder.watch(checkName(name), Boolean.toString(value));
+        try {
+            budget.step();
+            recorder.watch(checkName(name), Boolean.toString(value));
+        } catch (StackOverflowError e) {
+            budget.torn = e;
+            throw e;
+        }
     }
 
     @Override
     public void watch(String name, String value) {
-        budget.step();
-        recorder.watch(checkName(name), JsonOut.quote(JsonOut.cut(value, Limits.MAX_WATCH_VALUE_CHARS)));
+        try {
+            budget.step();
+            recorder.watch(checkName(name), JsonOut.quote(JsonOut.cut(value, Limits.MAX_WATCH_VALUE_CHARS)));
+        } catch (StackOverflowError e) {
+            budget.torn = e;
+            throw e;
+        }
+    }
+
+    /** The API type's name: no engine class name and no identity hash reach player output (outcome C1). */
+    @Override
+    public String toString() {
+        return NAME;
     }
 
     /** The watch's name, cut to {@link Limits#MAX_WATCH_NAME_CHARS}; the recorder keys watches by the cut name. */
@@ -153,6 +237,6 @@ public final class DroneImpl implements Drone {
     }
 
     private void record(Frame.Kind kind, Frame.TileState change) {
-        recorder.action(kind, world.currentTick(), budget.ticks(), x, y, change);
+        recorder.action(kind, world.currentTick(), x, y, change);
     }
 }

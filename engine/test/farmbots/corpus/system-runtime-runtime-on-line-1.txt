@@ -1,0 +1,11 @@
+# A denial on line 1, behind the engine's invisible import prefix, keeps the editor's column.
+group: system-runtime
+spike: deny-runtime-on-line-1
+wrapper: none
+expect: deny:not-allowed
+at: 1:37
+--- Strategy.java
+public class Strategy { int cores = Runtime.getRuntime().availableProcessors();
+    public void run(Drone drone, Farm farm) {
+    }
+}

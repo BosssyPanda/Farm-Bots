@@ -9,6 +9,9 @@ import farmbots.cli.RunCommand;
 import farmbots.core.Clock;
 import farmbots.core.EnvelopeSink;
 import farmbots.core.Halter;
+import farmbots.verify.AllowList;
+import farmbots.verify.FeatureSet;
+import farmbots.verify.Gate;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
@@ -18,7 +21,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.TimeZone;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -60,10 +65,15 @@ final class RunCommandTests {
 
     static Result run(String requestJson, Clock clock, JvmStart start, UnaryOperator<OutputStream> fd1, long deadlineMillis,
             long graceMillis) throws Exception {
+        return run(requestJson, clock, start, fd1, deadlineMillis, graceMillis, RunCommand.RUN_GATE);
+    }
+
+    static Result run(String requestJson, Clock clock, JvmStart start, UnaryOperator<OutputStream> fd1, long deadlineMillis,
+            long graceMillis, Gate gate) throws Exception {
         Path file = Files.createTempFile("farmbots-run-", ".json");
         try {
             Files.writeString(file, requestJson, StandardCharsets.UTF_8);
-            return runWith(file.toString(), clock, start, fd1, deadlineMillis, graceMillis);
+            return runWith(file.toString(), clock, start, fd1, deadlineMillis, graceMillis, gate);
         } finally {
             Files.deleteIfExists(file);
         }
@@ -76,6 +86,11 @@ final class RunCommandTests {
     /** fd1 wraps the buffer that collects what the engine writes to fd 1. */
     static Result runWith(String path, Clock clock, JvmStart start, UnaryOperator<OutputStream> fd1, long deadlineMillis,
             long graceMillis) {
+        return runWith(path, clock, start, fd1, deadlineMillis, graceMillis, RunCommand.RUN_GATE);
+    }
+
+    static Result runWith(String path, Clock clock, JvmStart start, UnaryOperator<OutputStream> fd1, long deadlineMillis,
+            long graceMillis, Gate gate) {
         ByteArrayOutputStream stdout = new ByteArrayOutputStream();
         ByteArrayOutputStream stderr = new ByteArrayOutputStream();
         List<Integer> halts = new ArrayList<>();
@@ -85,18 +100,28 @@ final class RunCommandTests {
             }
         };
         PrintStream errors = new PrintStream(stderr, true, StandardCharsets.UTF_8);
-        RunCommand command = new RunCommand(clock, start, new EnvelopeSink(fd1.apply(stdout), errors), errors, halter, deadlineMillis, graceMillis);
+        RunCommand command = new RunCommand(clock, start, new EnvelopeSink(fd1.apply(stdout), errors), errors, halter, deadlineMillis, graceMillis,
+                gate);
         PrintStream savedOut = System.out;
         PrintStream savedErr = System.err;
+        Locale savedLocale = Locale.getDefault();
+        Locale savedDisplay = Locale.getDefault(Locale.Category.DISPLAY);
+        Locale savedFormat = Locale.getDefault(Locale.Category.FORMAT);
+        TimeZone savedZone = TimeZone.getDefault();
         int code;
         boolean captured;
         try {
             code = command.execute(path);
             captured = System.out != savedOut && System.err == System.out;
         } finally {
-            // A real run never gives the streams back (late player output must not reach fd 1); the test JVM must.
+            // A real run never gives the streams back (late player output must not reach fd 1), and it pins
+            // the locale and time zone for good; the test JVM gets all of them back.
             System.setOut(savedOut);
             System.setErr(savedErr);
+            Locale.setDefault(savedLocale);
+            Locale.setDefault(Locale.Category.DISPLAY, savedDisplay);
+            Locale.setDefault(Locale.Category.FORMAT, savedFormat);
+            TimeZone.setDefault(savedZone);
         }
         synchronized (halts) {
             return new Result(code, stdout.toString(StandardCharsets.UTF_8), stderr.toString(StandardCharsets.UTF_8), List.copyOf(halts), captured);
@@ -159,6 +184,11 @@ final class RunCommandTests {
     }
 
     static final String UNREADABLE = "(its message could not be read)";
+    /** The one stderr line run mode writes just before player code starts (A4), so a runner can tell exit 3 at compile time from exit 3 at run time. */
+    static final String MARKER_LINE = "farmbots-marker: player code starts\n";
+    /** An exception class that overrides getStackTrace() to throw. */
+    static final String HIDDEN = "public class Hidden extends RuntimeException {\n    public Hidden() {\n        super(\"hidden\");\n    }\n\n"
+            + "    public StackTraceElement[] getStackTrace() {\n        throw new IllegalStateException();\n    }\n}\n";
     /** A Strategy that moves once and then throws EXCEPTION on line 4. */
     static final String STRATEGY_THROWING = "public class Strategy {\n    public void run(Drone drone, Farm farm) {\n        drone.moveEast();\n"
             + "        throw EXCEPTION;\n    }\n}\n";
@@ -170,7 +200,12 @@ final class RunCommandTests {
     }
 
     static Map<?, ?> runtimeErrorOf(String strategy, String className, String classSource) throws Exception {
-        Map<?, ?> envelope = run(files(strategy, className, classSource)).envelope();
+        return runtimeErrorOf(strategy, className, classSource, RunCommand.RUN_GATE);
+    }
+
+    static Map<?, ?> runtimeErrorOf(String strategy, String className, String classSource, Gate gate) throws Exception {
+        Map<?, ?> envelope = run(files(strategy, className, classSource), Clock.SYSTEM, STARTED_NOW, out -> out, PRODUCTION_DEADLINE_MILLIS,
+                PRODUCTION_GRACE_MILLIS, gate).envelope();
         equal("runtime_error", envelope.get("status"), "status");
         return (Map<?, ?>) at(envelope, "run", "runtimeError");
     }
@@ -196,7 +231,7 @@ final class RunCommandTests {
             Result result = run(body("System.out.println(\"hello\");\nSystem.err.println(\"note\");\ndrone.moveEast();\n"));
             check(result.streamsStayCaptured(), "System.out and System.err stay on the capture after the run");
             equal(0, result.code(), "exit code");
-            equal("", result.stderr(), "stderr");
+            equal(MARKER_LINE, result.stderr(), "stderr: only the marker line, written before player code started");
             equal(List.of(), result.halts(), "halts");
             Map<?, ?> envelope = result.envelope();
             equal(List.of("v", "runId", "objectiveId", "status", "diagnostics", "run", "verdict", "meta"), List.copyOf(envelope.keySet()), "keys");
@@ -285,6 +320,45 @@ final class RunCommandTests {
             equal("Strategy.java", at(envelope, "diagnostics", 0, "file"), "file");
         });
 
+        kit.test("run command: a compiler crash is a plain compile_error; the crash itself goes to one stderr line, with no marker", () -> {
+            Result result = run(body("int x = " + "(".repeat(20_000) + "1" + ")".repeat(20_000) + ";\n"));
+            equal(0, result.code(), "exit code");
+            Map<?, ?> envelope = result.envelope();
+            equal("compile_error", envelope.get("status"), "status");
+            equal(null, envelope.get("run"), "run");
+            equal("compiler.crash", at(envelope, "diagnostics", 0, "code"), "code");
+            check(!String.valueOf(at(envelope, "diagnostics", 0, "message")).contains("Error"), "a plain sentence for the player");
+            check(result.stderr().startsWith("farmbots: the compiler crashed: ") && result.stderr().contains("StackOverflowError")
+                    && result.stderr().indexOf('\n') == result.stderr().length() - 1, "one stderr line for developers, no marker: " + result.stderr());
+        });
+
+        kit.test("run command: a Gate denial is gate_error with no run, on the editor's line and column", () -> {
+            Result result = run(body("drone.moveEast();\nSystem.exit(0);\n"));
+            equal(0, result.code(), "exit code");
+            equal("", result.stderr(), "stderr: no marker, since no player code ran");
+            Map<?, ?> envelope = result.envelope();
+            equal("gate_error", envelope.get("status"), "status");
+            equal(null, envelope.get("run"), "run");
+            equal("not-allowed", at(envelope, "diagnostics", 0, "code"), "code");
+            equal("Strategy.java", at(envelope, "diagnostics", 0, "file"), "file");
+            equal(List.of(2L, 1L), List.of(at(envelope, "diagnostics", 0, "line"), at(envelope, "diagnostics", 0, "col")), "position");
+        });
+
+        kit.test("run command: the run-mode Gate has no feature registry yet, so feature-gated Java is locked", () -> {
+            Map<?, ?> envelope = run(body("java.util.ArrayList<Integer> rows = new java.util.ArrayList<Integer>();\n")).envelope();
+            equal("gate_error", envelope.get("status"), "status");
+            equal("feature-locked", at(envelope, "diagnostics", 0, "code"), "code");
+            equal("java.arraylist", at(envelope, "diagnostics", 0, "feature"), "feature");
+            check(!((Map<?, ?>) at(envelope, "diagnostics", 0)).containsKey("unlockedBy"), "no unlocking objective without a registry");
+        });
+
+        kit.test("run command: the standard Gate denies naming StackTraceElement", () -> {
+            Map<?, ?> envelope = run(files(STRATEGY_THROWING.replace("EXCEPTION", "new Hidden()"), "Hidden", HIDDEN)).envelope();
+            equal("gate_error", envelope.get("status"), "status");
+            equal("Hidden.java", at(envelope, "diagnostics", 0, "file"), "file");
+            check(((String) at(envelope, "diagnostics", 0, "message")).contains("java.lang.StackTraceElement"), "names the type");
+        });
+
         kit.test("run command: files without a usable Strategy are compile_error entry-point", () -> {
             Map<?, ?> envelope = run(request("none", "[{\"name\":\"Helper.java\",\"content\":\"public class Helper {\\n}\\n\"}]")).envelope();
             equal("compile_error", envelope.get("status"), "status");
@@ -317,9 +391,11 @@ final class RunCommandTests {
         });
 
         kit.test("run command: a getStackTrace() that throws leaves the location unknown and the message intact", () -> {
-            Map<?, ?> error = runtimeErrorOf(STRATEGY_THROWING.replace("EXCEPTION", "new Hidden()"), "Hidden",
-                    "public class Hidden extends RuntimeException {\n    public Hidden() {\n        super(\"hidden\");\n    }\n\n"
-                            + "    public StackTraceElement[] getStackTrace() {\n        throw new IllegalStateException();\n    }\n}\n");
+            // The standard Gate denies StackTraceElement (see the next test); the engine must still cope if a
+            // future allowlist lets a player override getStackTrace(), so this run widens the allowlist.
+            Gate widened = new Gate(AllowList.STANDARD.with(AllowList.TypeRule.allExcept("java.lang.StackTraceElement")),
+                    FeatureSet.of(Map.of(), java.util.Set.of()), List.of());
+            Map<?, ?> error = runtimeErrorOf(STRATEGY_THROWING.replace("EXCEPTION", "new Hidden()"), "Hidden", HIDDEN, widened);
             java.util.Map<String, Object> expected = new java.util.HashMap<>();
             expected.put("type", "Hidden");
             expected.put("message", "hidden");
@@ -346,6 +422,36 @@ final class RunCommandTests {
             equal("ArrayIndexOutOfBoundsException", at(envelope, "run", "runtimeError", "type"), "type");
             equal("Helper.java", at(envelope, "run", "runtimeError", "file"), "file");
             equal(4L, at(envelope, "run", "runtimeError", "line"), "line");
+        });
+
+        kit.test("run command: run mode pins Locale.ROOT and UTC, whatever the JVM's defaults", () -> {
+            Locale savedLocale = Locale.getDefault();
+            Locale savedDisplay = Locale.getDefault(Locale.Category.DISPLAY);
+            Locale savedFormat = Locale.getDefault(Locale.Category.FORMAT);
+            TimeZone savedZone = TimeZone.getDefault();
+            Result result;
+            try {
+                // Turkish lower-cases I to a dotless i and groups digits with dots; Auckland is 12 or 13 hours ahead of UTC.
+                Locale.setDefault(Locale.forLanguageTag("tr-TR"));
+                TimeZone.setDefault(TimeZone.getTimeZone("Pacific/Auckland"));
+                result = run(body("System.out.println(String.format(\"%tZ\", 0L));\nSystem.out.println(\"TITLE\".toLowerCase());\n"
+                        + "System.out.println(String.format(\"%,d\", 1234567));\n"));
+            } finally {
+                Locale.setDefault(savedLocale);
+                Locale.setDefault(Locale.Category.DISPLAY, savedDisplay);
+                Locale.setDefault(Locale.Category.FORMAT, savedFormat);
+                TimeZone.setDefault(savedZone);
+            }
+            Map<?, ?> envelope = result.envelope();
+            equal("ok", envelope.get("status"), "status");
+            equal("UTC\ntitle\n1,234,567\n", at(envelope, "run", "stdout"), "time zone, case mapping and number format");
+        });
+
+        kit.test("run command: engine objects print a constant text, never an identity hash", () -> {
+            Map<?, ?> envelope = run(body("System.out.println(drone);\nSystem.out.println(farm);\nSystem.out.println(drone.scan());\n"
+                    + "System.out.println(farm.tileAt(0, 0).toString());\n")).envelope();
+            equal("ok", envelope.get("status"), "status");
+            equal("Drone\nFarm\nTile\nTile\n", at(envelope, "run", "stdout"), "stdout");
         });
 
         kit.test("run command: a runtime error reports type, message and line, keeping earlier frames", () -> {

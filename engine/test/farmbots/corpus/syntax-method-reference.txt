@@ -1,0 +1,12 @@
+# Method references are banned syntax (STYLE.md section 1); spike S2 used one to reach System.exit.
+group: syntax
+spike: deny-system-exit-method-reference
+wrapper: none
+expect: deny:method-reference
+at: 3:47
+--- Strategy.java
+public class Strategy {
+    public void run(Drone drone, Farm farm) {
+        java.util.function.IntConsumer stop = System::exit;
+    }
+}

@@ -1,0 +1,8 @@
+# The fully qualified form names the same symbols: Runtime.halt through java.lang.Runtime.
+group: system-runtime
+expect: deny:not-allowed
+at: 2:1
+message: java.lang.Runtime
+--- Strategy.java
+drone.plant(Crop.WHEAT);
+java.lang.Runtime.getRuntime().halt(0);

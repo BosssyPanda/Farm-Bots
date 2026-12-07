@@ -1,0 +1,11 @@
+# Class.forName reached through getClass() on the drone (bug S5: the v1 precheck missed this form).
+group: reflection
+expect: deny:not-allowed
+at: 2:19
+message: java.lang.Class.forName
+--- Strategy.java
+try {
+    Object type = drone.getClass().forName("Strategy");
+} catch (Exception e) {
+    drone.plant(Crop.WHEAT);
+}

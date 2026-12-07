@@ -1,0 +1,9 @@
+# instanceof pattern matching is banned syntax; plain instanceof plus a cast is fine.
+group: syntax
+expect: deny:instanceof-pattern
+at: 2:5
+--- Strategy.java
+Object thing = drone.scan();
+if (thing instanceof Tile tile) {
+    System.out.println(tile.crop());
+}

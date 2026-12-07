@@ -152,7 +152,8 @@ export async function engineTest({
     const agentFlags = coverage ? [`-javaagent:${agent}=destfile=${exec},append=false`] : [];
     const tests = run(
       join(javaHome, "bin", "java"),
-      [...TEST_JVM_FLAGS, ...agentFlags, ...moduleFlags(jar), ...openFlags(), "-cp", testClasses, TEST_MAIN],
+      // farmbots.test.root tells the tests where their data lives (the Gate corpus under farmbots/corpus).
+      [...TEST_JVM_FLAGS, ...agentFlags, ...moduleFlags(jar), ...openFlags(), `-Dfarmbots.test.root=${testRoot}`, "-cp", testClasses, TEST_MAIN],
       toolEnv,
     );
     const output = `${tests.stdout}${tests.stderr}`;

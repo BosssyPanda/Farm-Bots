@@ -1,0 +1,33 @@
+# The IB-style Java a beginner island uses: a 2D array, do-while, a switch statement, StringBuilder,
+# Math, wrapper classes, String and Character methods, and the farmbots.api enums.
+group: accept
+expect: accept
+--- Strategy.java
+int[][] grid = new int[farm.height()][farm.width()];
+int planted = 0;
+do {
+    Crop crop = planted % 2 == 0 ? Crop.WHEAT : Crop.CORN;
+    drone.plant(crop);
+    grid[drone.y()][drone.x()] = crop.growTicks();
+    planted++;
+    drone.moveEast();
+} while (planted < 4);
+StringBuilder report = new StringBuilder();
+for (int col = 0; col < 4; col++) {
+    switch (grid[0][col]) {
+        case 4:
+            report.append('W');
+            break;
+        case 6:
+            report.append('C');
+            break;
+        default:
+            report.append('.');
+    }
+}
+String text = report.toString();
+int longest = Math.max(text.length(), Integer.parseInt("3"));
+boolean upper = Character.isUpperCase(text.charAt(0));
+double average = (double) planted / Math.abs(-2);
+System.out.println(text.toLowerCase() + " " + longest + " " + upper + " " + average + " " + Crop.CORN.name());
+drone.watch("planted", planted);

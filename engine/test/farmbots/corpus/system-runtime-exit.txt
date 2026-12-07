@@ -1,0 +1,14 @@
+# System.exit heads the safety denylist (STYLE.md section 1).
+group: system-runtime
+spike: deny-system-exit
+wrapper: none
+expect: deny:not-allowed
+at: 4:9
+message: java.lang.System.exit
+--- Strategy.java
+public class Strategy {
+    public void run(Drone drone, Farm farm) {
+        drone.plant(Crop.WHEAT);
+        System.exit(0);
+    }
+}

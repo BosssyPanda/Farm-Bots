@@ -7,27 +7,41 @@ import static farmbots.test.TestKit.thrown;
 import farmbots.api.Drone;
 import farmbots.core.Diagnostic;
 import farmbots.core.PlayerProgram;
+import farmbots.core.Status;
 import farmbots.verify.EntryPoint;
 import farmbots.verify.PlayerClassLoader;
 import farmbots.verify.PlayerCompiler;
 import farmbots.verify.SourceFile;
 import farmbots.verify.SourceMap;
 import farmbots.verify.Wrapper;
+import com.sun.source.tree.CompilationUnitTree;
+import com.sun.source.util.JavacTask;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
+import java.net.URI;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import javax.tools.JavaCompiler;
+import javax.tools.JavaFileObject;
+import javax.tools.SimpleJavaFileObject;
+import javax.tools.ToolProvider;
 
-/** PlayerCompiler (port of spike S2, no Gate yet), SourceMap, PlayerClassLoader and EntryPoint. */
+/** PlayerCompiler (port of spike S2, with the Gate since M1 step 3), SourceMap, PlayerClassLoader and EntryPoint. */
 final class PlayerCompilerTests {
+    /** What a player sees when javac or the Gate cannot handle the code: no Java class names (review outcome). */
+    static final String CRASH_MESSAGE = "The compiler could not handle this code; simplify deeply nested code.";
+
     private PlayerCompilerTests() {
     }
 
     static PlayerCompiler.Compilation body(PlayerCompiler compiler, String body) {
-        return compiler.compile(Wrapper.STRATEGY_BODY, List.of(new SourceFile("Strategy.java", body)));
+        return compiler.compile(Wrapper.STRATEGY_BODY, List.of(new SourceFile("Strategy.java", body)), Gates.STANDARD);
     }
 
     static PlayerCompiler.Compilation files(PlayerCompiler compiler, SourceFile... files) {
-        return compiler.compile(Wrapper.NONE, List.of(files));
+        return compiler.compile(Wrapper.NONE, List.of(files), Gates.STANDARD);
     }
 
     static Diagnostic first(PlayerCompiler.Compilation compilation) {
@@ -79,6 +93,46 @@ final class PlayerCompilerTests {
             equal(1, d.col(), "col");
         });
 
+        kit.test("compiler: a missing ';' on editor line 3 after two blank lines is reported on line 3 (C12)", () -> {
+            Diagnostic d = first(body(compiler, "\n\nint a = 1\ndrone.moveEast();\n"));
+            equal("compiler.err.expected", d.code(), "code");
+            equal("3:10", d.line() + ":" + d.col(), "position");
+        });
+
+        kit.test("compiler: javac's errors come first: a type error hides the Gate's findings, all reported in offset order", () -> {
+            PlayerCompiler.Compilation compilation = body(compiler, "System.exit(0);\nint x = \"s\";\nint y = \"t\";\n");
+            equal(Status.COMPILE_ERROR, compilation.status(), "status");
+            equal(2, compilation.diagnostics().size(), "diagnostics: " + compilation.diagnostics());
+            for (Diagnostic d : compilation.diagnostics()) {
+                check(d.code().startsWith("compiler.err."), "javac's code: " + d.code());
+            }
+            equal(List.of(2, 3), List.of(compilation.diagnostics().get(0).line(), compilation.diagnostics().get(1).line()), "lines in offset order");
+        });
+
+        kit.test("compiler: a gate_error carries no classes; an ok compilation carries classes and the Gate's time", () -> {
+            PlayerCompiler.Compilation denied = body(compiler, "System.exit(0);\n");
+            equal(Status.GATE_ERROR, denied.status(), "status");
+            check(!denied.ok() && denied.classes().isEmpty(), "no classes");
+            equal(java.util.Set.of("Strategy.java"), denied.sourceMaps().keySet(), "source maps");
+            PlayerCompiler.Compilation passed = body(compiler, "drone.moveEast();\n");
+            equal(Status.OK, passed.status(), "status");
+            check(passed.ok() && passed.classes().containsKey("Strategy") && passed.gateNanos() > 0, "classes and the Gate's time");
+        });
+
+        kit.test("compiler: code too large for one method is a compile_error from code generation", () -> {
+            PlayerCompiler.Compilation compilation = body(compiler, "int[] cells = {" + "1, ".repeat(12_000) + "};\n");
+            equal(Status.COMPILE_ERROR, compilation.status(), "status");
+            equal("compiler.err.limit.code", compilation.diagnostics().get(0).code(), "code");
+            equal(1, compilation.diagnostics().get(0).line(), "line");
+        });
+
+        kit.test("compiler: a compilation's status must match its diagnostics", () -> {
+            Diagnostic d = Diagnostic.engine("x", "y");
+            thrown(IllegalArgumentException.class, () -> new PlayerCompiler.Compilation(Status.OK, List.of(d), java.util.Map.of(), java.util.Map.of(), 0));
+            thrown(IllegalArgumentException.class, () -> new PlayerCompiler.Compilation(Status.GATE_ERROR, List.of(), java.util.Map.of(), java.util.Map.of(), 0));
+            thrown(IllegalArgumentException.class, () -> new PlayerCompiler.Compilation(Status.RUNTIME_ERROR, List.of(d), java.util.Map.of(), java.util.Map.of(), 0));
+        });
+
         kit.test("compiler: engine internals are not visible: importing farmbots.core fails", () -> {
             String source = "import farmbots.core.Budget;\n" + strategy;
             Diagnostic d = first(files(compiler, new SourceFile("Strategy.java", source)));
@@ -107,12 +161,56 @@ final class PlayerCompilerTests {
             equal(java.util.Set.of("Strategy.java", "Helper.java"), compilation.sourceMaps().keySet(), "a source map per file");
         });
 
-        kit.test("compiler: pathological nesting gives a result instead of an exception", () -> {
+        kit.test("compiler: nesting deep enough to overflow javac or the Gate is a compile_error in a plain sentence, no Java class names", () -> {
             String deep = "int x = " + "(".repeat(20_000) + "1" + ")".repeat(20_000) + ";\n";
             PlayerCompiler.Compilation compilation = body(compiler, deep);
-            check(compilation.ok() || !compilation.diagnostics().isEmpty(), "a compilation or diagnostics");
-            System.out.println("  deep nesting: " + (compilation.ok() ? "compiled" : compilation.diagnostics().get(0).code() + ": "
-                    + compilation.diagnostics().get(0).message()));
+            equal(Status.COMPILE_ERROR, compilation.status(), "status");
+            Diagnostic crash = compilation.diagnostics().get(0);
+            equal("compiler.crash", crash.code(), "code");
+            equal(CRASH_MESSAGE, crash.message(), "message");
+            equal("Strategy.java 1:1", crash.file() + " " + crash.line() + ":" + crash.col(), "position");
+            String detail = compilation.crashDetail();
+            check(detail != null && detail.contains("StackOverflowError") && detail.length() <= 200 && detail.indexOf('\n') < 0,
+                    "the crash itself stays for developers, on one line: " + detail);
+            equal(null, body(compiler, "drone.moveEast();\n").crashDetail(), "no crash, no detail");
+            System.out.println("  deep nesting: " + crash.code() + ": " + crash.message() + " (detail: " + detail + ")");
+        });
+
+        kit.test("compiler: a parsed tree that matches no player file is an engine bug, not a player error", () -> {
+            JavaCompiler javac = ToolProvider.getSystemJavaCompiler();
+            JavaFileObject stray = new SimpleJavaFileObject(URI.create("string:///Stray.java"), JavaFileObject.Kind.SOURCE) {
+                @Override
+                public CharSequence getCharContent(boolean ignoreEncodingErrors) {
+                    return "class Stray {\n}\n";
+                }
+            };
+            JavacTask task = (JavacTask) javac.getTask(null, null, null, List.of("-proc:none"), null, List.of(stray));
+            List<CompilationUnitTree> trees = new ArrayList<>();
+            task.parse().forEach(trees::add);
+            Method units = PlayerCompiler.class.getDeclaredMethod("units", List.class, List.class);
+            units.setAccessible(true);
+            InvocationTargetException wrapped = thrown(InvocationTargetException.class, () -> units.invoke(null, trees, List.of()));
+            check(wrapped.getCause() instanceof IllegalStateException && wrapped.getCause().getMessage().contains("Stray.java"),
+                    "an IllegalStateException naming the file: " + wrapped.getCause());
+        });
+
+        kit.test("language rules: unicode escapes decode only after an even run of backslashes, as javac reads them (JLS 3.3)", () -> {
+            Method decode = Class.forName("farmbots.verify.LanguageRules").getDeclaredMethod("decodeUnicodeEscapes", String.class);
+            decode.setAccessible(true);
+            String bs = "\\";
+            String[][] cases = {
+                {bs + "u0041", "A"},
+                {bs + bs + "u0041", bs + bs + "u0041"},
+                {bs + bs + bs + "u0041", bs + bs + "A"},
+                {bs + bs + bs + bs + "u0041", bs + bs + bs + bs + "u0041"},
+                {bs + "uuu0041", "A"},
+                {bs + "u004", bs + "u004"},
+                {bs + "u00zz", bs + "u00zz"},
+                {"x" + bs + "u0022" + bs + "u0022y", "x\"\"y"},
+            };
+            for (String[] row : cases) {
+                equal(row[1], decode.invoke(null, row[0]), "decoding " + row[0]);
+            }
         });
 
         kit.test("compiler: a missing engine jar is refused when the compiler is made", () -> {

@@ -1,0 +1,12 @@
+# Anonymous classes are banned (ruling D5): write a named class in its own file instead.
+group: syntax
+expect: deny:anonymous-class
+at: 1:17
+message: Anonymous classes
+--- Strategy.java
+Object marker = new Object() {
+    public String toString() {
+        return "marker";
+    }
+};
+System.out.println(marker);

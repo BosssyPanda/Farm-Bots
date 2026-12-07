@@ -1,0 +1,19 @@
+# The player's own class named System shadows java.lang.System, so calling its exit runs the player's
+# code. Spike S2 nested it inside Strategy; nested classes are banned now (ruling D5), so it gets its
+# own file.
+group: accept
+spike: accept-own-class-named-system
+wrapper: none
+expect: accept
+--- Strategy.java
+public class Strategy {
+    public void run(Drone drone, Farm farm) {
+        System.exit(0);
+        drone.plant(Crop.WHEAT);
+    }
+}
+--- System.java
+public class System {
+    public static void exit(int code) {
+    }
+}

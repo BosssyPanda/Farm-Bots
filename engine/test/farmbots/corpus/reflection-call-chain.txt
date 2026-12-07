@@ -1,0 +1,12 @@
+# Reflection reached through a call chain that never names a reflection type.
+group: reflection
+spike: deny-reflection-through-call-chain
+wrapper: none
+expect: deny:not-allowed
+at: 3:23
+--- Strategy.java
+public class Strategy {
+    public void run(Drone drone, Farm farm) {
+        String name = "".getClass().getMethods()[0].getName();
+    }
+}

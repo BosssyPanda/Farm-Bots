@@ -1,0 +1,14 @@
+# Nested classes are banned (user ruling 2026-12-06, ruling D5): one top-level class per file.
+group: syntax
+wrapper: none
+expect: deny:nested-class
+at: 2:5
+--- Strategy.java
+public class Strategy {
+    static class Helper {
+    }
+
+    public void run(Drone drone, Farm farm) {
+        drone.plant(Crop.WHEAT);
+    }
+}

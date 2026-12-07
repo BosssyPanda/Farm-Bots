@@ -1,0 +1,11 @@
+# Object.wait, notify and notifyAll coordinate threads; the drone inherits them from Object.
+group: threads
+expect: deny:not-allowed
+at: 2:5
+message: java.lang.Object.wait
+--- Strategy.java
+try {
+    drone.wait();
+} catch (InterruptedException e) {
+    drone.plant(Crop.WHEAT);
+}

@@ -1,0 +1,7 @@
+# java.util.Timer runs its tasks on a thread of its own.
+group: threads
+expect: deny:not-allowed
+at: 1:1
+message: java.util.Timer
+--- Strategy.java
+java.util.Timer timer = new java.util.Timer();

@@ -1,0 +1,23 @@
+# Plain loops over the field: for, while and a counter, as a beginner writes them.
+group: accept
+spike: accept-plain-loops
+wrapper: none
+expect: accept
+--- Strategy.java
+public class Strategy {
+    public void run(Drone drone, Farm farm) {
+        for (int x = 0; x < farm.width(); x++) {
+            int y = 0;
+            while (y < farm.height()) {
+                drone.plant(Crop.CORN);
+                if (y < farm.height() - 1) {
+                    drone.move(x % 2 == 0 ? Direction.SOUTH : Direction.NORTH);
+                }
+                y++;
+            }
+            if (x < farm.width() - 1) {
+                drone.move(Direction.EAST);
+            }
+        }
+    }
+}

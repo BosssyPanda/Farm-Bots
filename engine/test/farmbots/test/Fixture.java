@@ -23,7 +23,7 @@ final class Fixture {
     Fixture(int width, int height, int tickLimit, int stepLimit) {
         budget = new Budget(tickLimit, stepLimit);
         world = new FarmWorld(width, height, budget);
-        recorder = new FrameRecorder(width, 0, 0, 0);
+        recorder = new FrameRecorder(width, height, 0, 0, 0);
         drone = new DroneImpl(world, budget, recorder, 0, 0);
     }
 

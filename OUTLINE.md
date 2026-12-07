@@ -65,7 +65,7 @@ The v1 code today runs Next.js 15, three 0.184, Motion 12, GSAP 3 and `@monaco-e
 | M | What | Status |
 |---|---|---|
 | M0 | Relocate out of iCloud, JDK 17, baseline, docs | Done: approved 2026-12-06 (the Blender bridge start is pending) |
-| M1 | Foundation: sealed engine, Sandbox execution, hidden tests, saves; fix the known bugs | In progress: spikes S1 and S2 done, S3 running |
+| M1 | Foundation: sealed engine, Sandbox execution, hidden tests, saves; fix the known bugs | In progress: spikes done; engine module, run mode and the player-code Gate built (steps 1-3 of 12) |
 | M2 | Home Farm slice: new 3D world, Bossy, cockpit, screens, 20 objectives | Planned |
 | M3-M8 | SL islands: Market Town, Harbor Warehouse, Clockwork Workshop, Archive Tower, Signal Lighthouse, Windmill Works | Planned |
 | M9 | SL gate: four-layer check, then the production ask | Planned |

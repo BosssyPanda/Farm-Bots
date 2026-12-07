@@ -9,10 +9,14 @@ import farmbots.core.Halter;
 import farmbots.core.Limits;
 import farmbots.core.OutputCap;
 import farmbots.core.PlayerProgram;
+import farmbots.core.Rehearsal;
 import farmbots.core.RunSession;
 import farmbots.core.Status;
 import farmbots.core.Watchdog;
+import farmbots.verify.AllowList;
 import farmbots.verify.EntryPoint;
+import farmbots.verify.FeatureSet;
+import farmbots.verify.Gate;
 import farmbots.verify.PlayerClassLoader;
 import farmbots.verify.PlayerCompiler;
 import farmbots.verify.SourceMap;
@@ -20,7 +24,12 @@ import java.io.IOException;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
+import java.util.TimeZone;
 
 /**
  * {@code Main run <request.json>}: read the request, compile, run the program on the free plot, and
@@ -29,9 +38,27 @@ import java.util.Optional;
  * time_limit); at the deadline plus the grace period the watchdog writes the time_limit envelope from
  * the frames recorded so far and halts. Player output is captured in the envelope and never reaches
  * fd 1. Request and engine failures are infra_error: one stderr line and exit code 2.
+ *
+ * <p>Step 3 review outcomes: run mode pins Locale.ROOT and UTC before it compiles anything (C2), so
+ * javac's messages and player output never follow the host. Just before player code starts, the engine
+ * rehearses every path player code can reach (A2, see Rehearsal) and writes {@link #PLAYER_CODE_MARKER}
+ * as one line to stderr (A4). With -XX:+ExitOnOutOfMemoryError the JVM exits 3 on any heap exhaustion;
+ * the runner reads exit 3 without the marker as compile_error (javac ran out of memory on the player's
+ * source) and exit 3 after it as memory_limit. When javac or the Gate crashes, the player sees a plain
+ * sentence and stderr gets one "farmbots: the compiler crashed: ..." line with the detail (B7).
  */
 public final class RunCommand {
     static final String MODE = "run";
+    /** The line written to stderr just before player code starts running (review outcome A4). */
+    public static final String PLAYER_CODE_MARKER = "farmbots-marker: player code starts";
+    private static final String UTC = "UTC";
+    /**
+     * The Gate run mode uses: the standard allowlist, no structure rules, and an empty feature registry
+     * with nothing unlocked, so feature-gated Java (ArrayList, HashMap, HashSet) is locked here. There is
+     * no hand-kept feature list (golden rule 5): step 5's content:gen generates the registry
+     * (ContentIndex.java), and requests then say which features the player has unlocked.
+     */
+    public static final Gate RUN_GATE = new Gate(AllowList.STANDARD, FeatureSet.of(Map.of(), Set.of()), List.of());
     private static final String REQUEST_CODE = "infra-request";
     private static final String ENGINE_CODE = "infra-engine";
     /** The message of a runtime error whose getMessage() failed; it names no engine class. */
@@ -47,6 +74,7 @@ public final class RunCommand {
     private final Halter halter;
     private final long deadlineMillis;
     private final long graceMillis;
+    private final Gate gate;
     private final Budget budget = new Budget(Limits.RUN_TICK_LIMIT, Limits.RUN_STEP_LIMIT);
     private final OutputCap output = new OutputCap(Limits.MAX_STDOUT_BYTES);
     private volatile long startNanos = START_UNKNOWN;
@@ -56,10 +84,11 @@ public final class RunCommand {
 
     /**
      * jvmStart anchors the deadline (Main: the JVM's own uptime); sink holds the real stdout; errors is
-     * the real stderr; halter ends the JVM when the watchdog writes the envelope.
+     * the real stderr; halter ends the JVM when the watchdog writes the envelope; gate checks the player's
+     * code after javac's analysis (Main passes RUN_GATE).
      */
     public RunCommand(Clock clock, JvmStart jvmStart, EnvelopeSink sink, PrintStream errors, Halter halter, long deadlineMillis,
-            long graceMillis) {
+            long graceMillis, Gate gate) {
         this.clock = clock;
         this.jvmStart = jvmStart;
         this.sink = sink;
@@ -67,12 +96,16 @@ public final class RunCommand {
         this.halter = halter;
         this.deadlineMillis = deadlineMillis;
         this.graceMillis = graceMillis;
+        this.gate = Objects.requireNonNull(gate, "gate");
     }
 
     /** Runs the request at requestPath; returns the exit code of the envelope that was written. */
     public int execute(String requestPath) {
         Watchdog watchdog = null;
         try {
+            // Before javac or player code runs: no message, case mapping, number format or time may follow the host.
+            Locale.setDefault(Locale.ROOT);
+            TimeZone.setDefault(TimeZone.getTimeZone(UTC));
             try {
                 engineHash = Main.engineHashFull().substring(0, Main.ENGINE_HASH_LENGTH);
             } catch (IOException e) {
@@ -101,9 +134,14 @@ public final class RunCommand {
             return infra(REQUEST_CODE, e.getMessage());
         }
         request = parsed;
-        PlayerCompiler.Compilation compilation = new PlayerCompiler().compile(parsed.wrapper(), parsed.files());
+        PlayerCompiler.Compilation compilation = new PlayerCompiler().compile(parsed.wrapper(), parsed.files(), gate);
+        if (compilation.crashDetail() != null) {
+            // The player's diagnostic is a plain sentence; the detail is for developers, as one stderr line.
+            errors.println("farmbots: the compiler crashed: " + oneLine(compilation.crashDetail()));
+        }
         if (!compilation.ok()) {
-            return finished(Status.COMPILE_ERROR, compilation.diagnostics(), null);
+            // gate_error or compile_error, with its diagnostics; no run.
+            return finished(compilation.status(), compilation.diagnostics(), null);
         }
         Optional<EntryPoint> entry = EntryPoint.find(new PlayerClassLoader(compilation.classes()));
         if (entry.isEmpty()) {
@@ -121,12 +159,16 @@ public final class RunCommand {
      * Runs the program with System.out and System.err on the output cap. They are never given back: player
      * code can still run after the program returns (an overridden getMessage(), a thread it started), and
      * its output must not reach fd 1. The PrintStream writes straight through to the cap, so nothing needs
-     * flushing (a flush would wait on a lock player code can hold).
+     * flushing (a flush would wait on a lock player code can hold). First the rehearsal, at this shallow
+     * depth and on this thread, then the marker line, written and flushed before any player code runs.
      */
     private RunSession.Outcome captured(RunSession run, PlayerProgram program) {
+        Rehearsal.run();
         PrintStream capture = new PrintStream(output, true, StandardCharsets.UTF_8);
         System.setOut(capture);
         System.setErr(capture);
+        errors.println(PLAYER_CODE_MARKER);
+        errors.flush();
         return run.run(program);
     }
 
@@ -204,8 +246,12 @@ public final class RunCommand {
     /** The one stderr line of an infra_error envelope; a failed write has printed its own line instead. */
     private void reportInfra(Envelope envelope) {
         if (envelope.status() == Status.INFRA_ERROR && !sink.writeFailed()) {
-            errors.println("farmbots: " + envelope.diagnostics().get(0).message().replace('\n', ' ').replace('\r', ' '));
+            errors.println("farmbots: " + oneLine(envelope.diagnostics().get(0).message()));
         }
+    }
+
+    private static String oneLine(String text) {
+        return text.replace('\n', ' ').replace('\r', ' ');
     }
 
 

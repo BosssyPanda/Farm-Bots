@@ -1,0 +1,12 @@
+# An enhanced for over a List calls iterator() on it, and Arrays.asList builds a List: both need
+# java.arraylist (review outcome, 2026-12-07).
+group: features
+expect: deny:feature-locked
+at: 2:22
+message: java.arraylist
+--- Strategy.java
+int total = 0;
+for (Integer value : java.util.Arrays.asList(3, 1, 2)) {
+    total += value;
+}
+drone.watch("total", total);

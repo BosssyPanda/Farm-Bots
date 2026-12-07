@@ -1,0 +1,12 @@
+# A tab is one column (javac's getColumnNumber() would expand it to the next tab stop).
+group: positions
+spike: compile-error-type-mismatch-line-1-after-tab
+wrapper: none
+expect: compile_error
+code: compiler.err.prob.found.req
+at: 1:37
+--- Strategy.java
+public class Strategy {	int count = "five";
+    public void run(Drone drone, Farm farm) {
+    }
+}

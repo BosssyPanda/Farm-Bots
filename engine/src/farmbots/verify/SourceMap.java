@@ -51,6 +51,11 @@ public final class SourceMap {
         return Math.max(1, Math.min(javacLine, lineStarts.length));
     }
 
+    /** Whether the compiled offset lies in the engine's line-1 prefix, before the player's first character. */
+    public boolean inPrefix(long compiledOffset) {
+        return compiledOffset >= 0 && compiledOffset < prefixLength;
+    }
+
     public Position position(long compiledOffset) {
         if (compiledOffset == javax.tools.Diagnostic.NOPOS) {
             return new Position(0, 0);

@@ -12,9 +12,14 @@ import java.util.Objects;
  * engine step and only reads. The mutators are package-private and used by {@link DroneImpl}, so no
  * public method changes the field (bug F2: v1's public mutators such as setSignal). The public
  * engine-side reads (cropAt, plantedAt, ...) cost no step; the harness reads state through them.
+ *
+ * <p>Every Farm method is an engine entry point (step 3 review outcome A2): a StackOverflowError inside
+ * it is recorded in the budget with one field store and no method call, then rethrown, as in
+ * {@link DroneImpl}. toString() makes no call and needs no handler.
  */
 public final class FarmWorld implements Farm {
     private static final int NOT_PLANTED = -1;
+    private static final String NAME = "Farm";
 
     private final int width;
     private final int height;
@@ -49,69 +54,125 @@ public final class FarmWorld implements Farm {
 
     @Override
     public int width() {
-        budget.step();
-        return width;
+        try {
+            budget.step();
+            return width;
+        } catch (StackOverflowError e) {
+            budget.torn = e;
+            throw e;
+        }
     }
 
     @Override
     public int height() {
-        budget.step();
-        return height;
+        try {
+            budget.step();
+            return height;
+        } catch (StackOverflowError e) {
+            budget.torn = e;
+            throw e;
+        }
     }
 
     @Override
     public int tick() {
-        budget.step();
-        return tick;
+        try {
+            budget.step();
+            return tick;
+        } catch (StackOverflowError e) {
+            budget.torn = e;
+            throw e;
+        }
     }
 
     @Override
     public Tile tileAt(int x, int y) {
-        budget.step();
-        if (!contains(x, y)) {
-            throw new IllegalArgumentException("tileAt(" + x + ", " + y + ") is outside the " + width + "x" + height + " field.");
+        try {
+            budget.step();
+            if (!contains(x, y)) {
+                throw new IllegalArgumentException("tileAt(" + x + ", " + y + ") is outside the " + width + "x" + height + " field.");
+            }
+            return tile(x, y);
+        } catch (StackOverflowError e) {
+            budget.torn = e;
+            throw e;
         }
-        return tile(x, y);
     }
 
     @Override
     public int[] prices() {
-        budget.step();
-        return prices.clone();
+        try {
+            budget.step();
+            return prices.clone();
+        } catch (StackOverflowError e) {
+            budget.torn = e;
+            throw e;
+        }
     }
 
     @Override
     public String[] crops() {
-        budget.step();
-        return cropNames.clone();
+        try {
+            budget.step();
+            return cropNames.clone();
+        } catch (StackOverflowError e) {
+            budget.torn = e;
+            throw e;
+        }
     }
 
     @Override
     public int[] moisture() {
-        budget.step();
-        return moistureReadings.clone();
+        try {
+            budget.step();
+            return moistureReadings.clone();
+        } catch (StackOverflowError e) {
+            budget.torn = e;
+            throw e;
+        }
     }
 
     @Override
     public int[][] grid() {
-        budget.step();
-        int[][] copy = new int[grid.length][];
-        for (int row = 0; row < grid.length; row++) {
-            copy[row] = grid[row].clone();
+        try {
+            budget.step();
+            int[][] copy = new int[grid.length][];
+            for (int row = 0; row < grid.length; row++) {
+                copy[row] = grid[row].clone();
+            }
+            return copy;
+        } catch (StackOverflowError e) {
+            budget.torn = e;
+            throw e;
         }
-        return copy;
     }
 
     @Override
     public Shelf shelf() {
-        budget.step();
-        throw new IllegalStateException("This plot has no shelf.");
+        try {
+            budget.step();
+            throw new IllegalStateException("This plot has no shelf.");
+        } catch (StackOverflowError e) {
+            budget.torn = e;
+            throw e;
+        }
     }
 
     @Override
     public Ledger ledger() {
-        budget.step();
-        throw new IllegalStateException("This plot has no ledger.");
+        try {
+            budget.step();
+            throw new IllegalStateException("This plot has no ledger.");
+        } catch (StackOverflowError e) {
+            budget.torn = e;
+            throw e;
+        }
+    }
+
+    /** The API type's name: no engine class name and no identity hash reach player output (outcome C1). */
+    @Override
+    public String toString() {
+        return NAME;
     }
 
     // Engine-side reads: no step charge.

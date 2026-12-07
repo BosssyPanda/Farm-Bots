@@ -1,0 +1,11 @@
+# Throwable's members are limited to getMessage and toString; a stack trace would name engine classes.
+group: throwable
+expect: deny:not-allowed
+at: 4:5
+message: java.lang.Throwable.printStackTrace
+--- Strategy.java
+try {
+    drone.moveNorth();
+} catch (Exception e) {
+    e.printStackTrace();
+}

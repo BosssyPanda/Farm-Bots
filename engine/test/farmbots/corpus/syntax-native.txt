@@ -1,0 +1,13 @@
+# native methods are on the safety denylist.
+group: syntax
+spike: deny-native-method
+wrapper: none
+expect: deny:native
+at: 2:5
+--- Strategy.java
+public class Strategy {
+    native void escape();
+
+    public void run(Drone drone, Farm farm) {
+    }
+}

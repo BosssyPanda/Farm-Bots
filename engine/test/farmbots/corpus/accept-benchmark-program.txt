@@ -1,0 +1,58 @@
+# A realistic beginner program: nested loops, an array, helper methods and a hand-written sort.
+group: accept
+spike: accept-benchmark-program
+wrapper: none
+expect: accept
+--- Strategy.java
+public class Strategy {
+    public void run(Drone drone, Farm farm) {
+        int[] harvests = new int[farm.width()];
+        for (int pass = 0; pass < 2; pass++) {
+            for (int column = 0; column < farm.width(); column++) {
+                for (int row = 0; row < farm.height(); row++) {
+                    if (drone.harvest() != Crop.NONE) {
+                        harvests[column] += 1;
+                    }
+                    if (drone.scan().crop() == Crop.NONE) {
+                        drone.plant(Crop.WHEAT);
+                    }
+                    if (row < farm.height() - 1) {
+                        drone.move(column % 2 == 0 ? Direction.SOUTH : Direction.NORTH);
+                    }
+                }
+                if (column < farm.width() - 1) {
+                    drone.move(pass % 2 == 0 ? Direction.EAST : Direction.WEST);
+                }
+            }
+        }
+        sortDescending(harvests);
+        int total = sum(harvests);
+        if (harvests[0] * farm.width() > total) {
+            System.out.println("uneven field: best column " + harvests[0] + " of " + total);
+        } else {
+            System.out.println("even field: " + total + " harvested");
+        }
+    }
+
+    private static void sortDescending(int[] values) {
+        for (int i = 0; i < values.length - 1; i++) {
+            int largest = i;
+            for (int j = i + 1; j < values.length; j++) {
+                if (values[j] > values[largest]) {
+                    largest = j;
+                }
+            }
+            int swap = values[i];
+            values[i] = values[largest];
+            values[largest] = swap;
+        }
+    }
+
+    private static int sum(int[] values) {
+        int total = 0;
+        for (int value : values) {
+            total += value;
+        }
+        return total;
+    }
+}

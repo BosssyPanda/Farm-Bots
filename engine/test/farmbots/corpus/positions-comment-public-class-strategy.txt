@@ -1,0 +1,6 @@
+# "// public class Strategy" in a strategy body is a comment, not a second class (bug C11).
+group: positions
+expect: accept
+--- Strategy.java
+// public class Strategy
+drone.plant(Crop.WHEAT);

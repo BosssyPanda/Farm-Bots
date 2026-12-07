@@ -1,0 +1,13 @@
+# Static imports are not IB-style Java; this one would make exit(0) call System.exit.
+group: system-runtime
+spike: deny-system-exit-static-import
+wrapper: none
+expect: deny:import
+at: 1:1
+--- Strategy.java
+import static java.lang.System.exit;
+public class Strategy {
+    public void run(Drone drone, Farm farm) {
+        exit(0);
+    }
+}

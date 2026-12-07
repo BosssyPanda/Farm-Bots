@@ -1,0 +1,7 @@
+# java.sql connects to databases.
+group: io
+expect: deny:not-allowed
+at: 1:1
+message: java.sql.Connection
+--- Strategy.java
+java.sql.Connection connection = null;

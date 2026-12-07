@@ -1,0 +1,14 @@
+# M1 step 3 acceptance: System.exit written with a unicode-escaped S. javac decodes the escape, so the
+# symbol-resolved Gate still sees java.lang.System.exit; the column is the escape's first character.
+group: system-runtime
+spike: deny-system-exit-unicode-escape
+wrapper: none
+expect: deny:not-allowed
+at: 3:9
+message: java.lang.System.exit
+--- Strategy.java
+public class Strategy {
+    public void run(Drone drone, Farm farm) {
+        \u0053ystem.exit(0);
+    }
+}

@@ -1,0 +1,12 @@
+# A javac error on line 1 keeps the editor's column although the engine's import prefix shares the line.
+group: positions
+spike: compile-error-type-mismatch-line-1
+wrapper: none
+expect: compile_error
+code: compiler.err.prob.found.req
+at: 1:40
+--- Strategy.java
+public class Strategy { String label = 42;
+    public void run(Drone drone, Farm farm) {
+    }
+}

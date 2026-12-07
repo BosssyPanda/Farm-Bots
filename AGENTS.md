@@ -113,6 +113,7 @@ Rulings made after plan approval (same rules: final until the user changes them)
 | 2026-12-06 | `watch()` caps | Per run: at most 32 distinct names; each value is cut to 120 characters, ending in "…". Still display-only and never graded; the envelope's 2 MB cap applies on top (§5.3) |
 | 2026-12-07 | Devices | A website for laptops and desktops only: windows ≥ 1024 px and a short notice below that; no phone layout, phone testing, native app, Xcode or simulators. Browser tests run at 1024, 1440 and 1920 px (§6.4, §9) |
 | 2026-12-07 | `watch()` name length | Each name is cut the same way to 40 characters; names that match in their first 40 characters are one watch. Stops a computed name from pushing frames out of the envelope (§5.3) |
+| 2026-12-07 | Library imports on beginner islands | Auto-import. In `strategy-body` mode the hidden line-1 prefix adds a single-type import for every `java.util` type the game teaches, locked or not, derived from the Gate's allowlist. Players write `ArrayList<Integer> list = new ArrayList<>();`, and a still-locked type gets the Gate's "unlocks at" message. Line numbers stay exact. Wrapper `none`: players write their own imports (STYLE.md §1) |
 | 2026-12-06 | Test coverage | Dev-only coverage tools approved: `@vitest/coverage-v8` 4.1.9 (web app) and JaCoCo 0.8.16 (engine; agent and CLI jars from Maven Central, checksum-pinned, never committed). Milestone proof packs report coverage against the 80% target |
 | 2026-12-06 | Run request size | At most 12 files and 40 KB in total across all files (UTF-8 bytes), inside the 256 KB body cap (§5.5) |
 | 2026-12-06 | Mastery, one-objective concepts | A concept with a single objective (all 13 Observatory concepts) earns its 3 credits from passes on 3 different randomized variants of that objective (§5.6) |
@@ -212,7 +213,7 @@ Fate of the v1 files:
 **Per run**
 1. `Sandbox.create({source: snapshot, vcpus: 1, networkPolicy: "deny-all", persistent: false, timeout: 120 s})`. `persistent: false` fixes bug S9: SDK v2 sandboxes default to persistent.
 2. Write `farmbots.jar` (about 0.5 MB) and `req.json`.
-3. Run `java -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Xmx384m -XX:+ExitOnOutOfMemoryError -XX:+DisplayVMOutputToStderr -m farmbots/farmbots.cli.Main <mode>`. stdout carries only the envelope: `DisplayVMOutputToStderr` sends HotSpot's own messages (such as its OutOfMemoryError line) to stderr, and `ExitOnOutOfMemoryError` ends the JVM with exit 3 before any envelope is written, so the runner maps exit 3 to `memory_limit`.
+3. Run `java -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Xmx384m -XX:+ExitOnOutOfMemoryError -XX:+DisplayVMOutputToStderr -m farmbots/farmbots.cli.Main <mode>`. stdout carries only the envelope: `DisplayVMOutputToStderr` sends HotSpot's own messages (such as its OutOfMemoryError line) to stderr. Just before player code starts, the engine writes the marker line `farmbots-marker: player code starts` to stderr. `ExitOnOutOfMemoryError` ends the JVM with exit 3 before any envelope is written. The runner maps exit 3 after the marker to `memory_limit`, and exit 3 without it (the compiler ran out of memory) to `compile_error`.
 4. Respond, then stop the sandbox in `after()`.
 5. `outputFileTracingIncludes` bundles the jar and the snapshot id into the function.
 
@@ -227,6 +228,10 @@ Fate of the v1 files:
 **Caps:** frames ≤ 5,000 (watch values delta-encoded); stdout 16 KB; diagnostics 50; debug trace 20,000 steps. The response envelope stays ≤ 2 MB (Node rejects anything over 4 MB).
 
 **Statuses.** Exit codes map to typed statuses: `ok`, `gate_error`, `compile_error`, `runtime_error`, `time_limit`, `memory_limit`, `objective_locked`, `runner_busy`, `quota_exhausted`, `infra_error`. stderr is never shown as a player error.
+- The runner decides the status from the exit code and the envelope, never from stderr text. The marker is the one stderr line it reads.
+- Exit 0: the envelope's status. A compiler crash is exit 0 with a `compile_error` envelope; the one `farmbots: …` line on stderr is only logged.
+- Exit 2: `infra_error`.
+- Exit 3: as above.
 
 **Runner selection** (`lib/runner/select.ts`, throws on misconfiguration): `local`, `sandbox` or `mock`. On Vercel the default is `sandbox`, and `local` and `mock` throw there. `mock` is allowed only under `NODE_ENV=test`. `DemoRunner` is deleted. No silent fallbacks.
 

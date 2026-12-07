@@ -1,0 +1,16 @@
+# A javac error on line 5 of a file with CRLF line endings: each CRLF ends one line.
+group: positions
+spike: compile-error-type-mismatch-line-5
+wrapper: none
+eol: crlf
+expect: compile_error
+code: compiler.err.prob.found.req
+at: 5:21
+--- Strategy.java
+public class Strategy {
+    public void run(Drone drone, Farm farm) {
+        int rows = farm.height();
+        drone.plant(Crop.WHEAT);
+        int count = "five";
+    }
+}

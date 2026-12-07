@@ -26,10 +26,10 @@ app/          page.tsx (single-page cockpit), layout.tsx, globals.css, api/run, 
 components/   cockpit panels, FarmView (2D grid), IslandFarm.tsx (3D island), Editor (Monaco), Celebration (GSAP)
 lib/          runner/ (index, local, sandbox, demo, mock, precheck, stateCodec, response), drills, curriculum, persist, motion
 engine/       flat Java engine (Farm, Drone, Objective, Objectives, Progress, Runner, ...) + solutions/ (33 reference solutions)
-engine/src/   the sealed farmbots module (M1, in progress; exports only farmbots.api): api, core (budgets, watchdog, frames, envelope), verify (in-process compile), cli (run mode)
-engine/test/  the module's Java test suite (farmbots.test.AllTests), run by engine:test
+engine/src/   the sealed farmbots module (M1, in progress; exports only farmbots.api): api, core (budgets, watchdog, frames, envelope), verify (in-process compile, then the Gate: language rules, symbol allowlist, feature gates, structure rules), cli (run mode)
+engine/test/  the module's Java test suite (farmbots.test.AllTests) and the Gate corpus (farmbots/corpus/, 90 fixtures), run by engine:test
 scripts/      java-env.mjs (JDK 17 pin), engine-build.mjs + lib/engine-hash.mjs (module jar + engineHash), engine-test.mjs (Java tests; JaCoCo with --coverage), lib/jacoco.mjs (pinned JaCoCo jars), engine-verify.mjs
-tests/        Vitest suites (tests/engine/ runs the real jar)
+tests/        Vitest suites (tests/engine/ runs the real jar, including Gate fixtures)
 public/       models/ (Quaternius GLBs), music/ (21 MP3 tracks)
 proof/M0/     baseline logs
 ```

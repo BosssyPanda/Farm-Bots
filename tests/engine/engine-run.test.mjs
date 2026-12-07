@@ -3,8 +3,8 @@
 // starts it (production JVM flags, `-m farmbots/farmbots.cli.Main run <request>`), with no
 // --add-exports. Proves: engine mutators do not compile; catch (Exception) cannot swallow the budget
 // stop; a tick-free loop ends as time_limit with partial frames within 6.5 s; a 50,000-frame attempt
-// still yields a valid envelope of at most 2 MB; player output never reaches fd 1; the envelope is
-// written exactly once; malformed requests give infra_error.
+// still yields a valid envelope of at most 2 MB; player output never reaches fd 1 (stderr carries only
+// the player-code marker); the envelope is written exactly once; malformed requests give infra_error.
 // The JDK 17 tests run (and fail) when no JDK 17 is installed; ALLOW_NO_JDK=1 skips them instead.
 import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -13,15 +13,9 @@ import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { buildEngine } from "../../scripts/engine-build.mjs";
 import { resolveJava17 } from "../../scripts/java-env.mjs";
+// The sandbox's run flags; the "production flags" test below keeps them equal to AGENTS.md §5.2 step 3.
+import { PLAYER_CODE_MARKER_LINE, PRODUCTION_FLAGS, jdk17Available } from "./production-flags.mjs";
 
-// The sandbox's run flags (AGENTS.md §5.2 step 3; the "production flags" test below keeps them equal).
-const PRODUCTION_FLAGS = [
-  "-XX:+UseSerialGC",
-  "-XX:TieredStopAtLevel=1",
-  "-Xmx384m",
-  "-XX:+ExitOnOutOfMemoryError",
-  "-XX:+DisplayVMOutputToStderr",
-];
 const ENVELOPE_KEYS = ["v", "runId", "objectiveId", "status", "diagnostics", "run", "verdict", "meta"];
 const RUN_KEYS = [
   "frames",
@@ -53,15 +47,6 @@ const SLOW_TEST_MS = 60_000;
 
 const scratch = mkdtempSync(join(tmpdir(), "farm-bots-engine-run-"));
 afterAll(() => rmSync(scratch, { recursive: true, force: true }));
-
-function jdk17Available() {
-  try {
-    resolveJava17();
-    return true;
-  } catch {
-    return false;
-  }
-}
 
 const runJdkTests = jdk17Available() || process.env.ALLOW_NO_JDK !== "1";
 
@@ -132,7 +117,7 @@ describe.runIf(runJdkTests)("farmbots.jar run mode", () => {
   it("runs a strategy body and answers with envelope v2", () => {
     const result = runEngine(request("drone.moveEast();\ndrone.plant(Crop.WHEAT);\ndrone.watch(\"planted\", 1);\n"));
     expect(result.code, result.stderr).toBe(EXIT_OK);
-    expect(result.stderr).toBe("");
+    expect(result.stderr).toBe(PLAYER_CODE_MARKER_LINE);
     const envelope = envelopeOf(result);
     expect(Object.keys(envelope)).toEqual(ENVELOPE_KEYS);
     expect(envelope).toMatchObject({ v: 2, runId: "run-test-1", objectiveId: "free-plot", status: "ok", diagnostics: [], verdict: null });
@@ -187,8 +172,9 @@ describe.runIf(runJdkTests)("farmbots.jar run mode", () => {
         "    }",
         "}",
       ].join("\n");
-      const envelope = envelopeOf(runEngine(request(body)));
-      expect(envelope.status).toBe("ok");
+      const result = runEngine(request(body));
+      const envelope = envelopeOf(result);
+      expect(envelope.status, timingNote(result)).toBe("ok");
       expect(envelope.run.ticks).toBe(5_000);
       expect(envelope.run.stdout).not.toMatch(/swallowed/);
       expect(envelope.run.runtimeError).toBeNull();
@@ -196,8 +182,9 @@ describe.runIf(runJdkTests)("farmbots.jar run mode", () => {
 
     it("ends a tick-free engine-call loop at the step limit although it catches RuntimeException", () => {
       const body = "while (true) {\n    try {\n        drone.x();\n    } catch (RuntimeException e) {\n        System.out.println(\"swallowed\");\n    }\n}\n";
-      const envelope = envelopeOf(runEngine(request(body)));
-      expect(envelope.status).toBe("time_limit");
+      const result = runEngine(request(body));
+      const envelope = envelopeOf(result);
+      expect(envelope.status, timingNote(result)).toBe("time_limit");
       expect(envelope.run.stdout).toBe("");
     }, SLOW_TEST_MS);
   });
@@ -210,7 +197,7 @@ describe.runIf(runJdkTests)("farmbots.jar run mode", () => {
       expect(result.code, result.stderr).toBe(EXIT_OK);
       expect(result.wallMs, timingNote(result)).toBeLessThanOrEqual(TIME_LIMIT_WALL_MS);
       const envelope = envelopeOf(result);
-      expect(envelope.status).toBe("time_limit");
+      expect(envelope.status, timingNote(result)).toBe("time_limit");
       expect(envelope.run.frames.map((frame) => frame.a)).toEqual(["move", "move", "end"]);
       expect(envelope.run.frames.at(-1)).toMatchObject({ x: 2, y: 0, w: { before: 2 } });
       expect(envelope.run.ticks).toBe(2);
@@ -223,7 +210,7 @@ describe.runIf(runJdkTests)("farmbots.jar run mode", () => {
       console.log(`cooperative deadline: wall ${result.wallMs} ms`);
       expect(result.wallMs, timingNote(result)).toBeLessThanOrEqual(TIME_LIMIT_WALL_MS);
       const envelope = envelopeOf(result);
-      expect(envelope.status).toBe("time_limit");
+      expect(envelope.status, timingNote(result)).toBe("time_limit");
       expect(envelope.run.frames.map((frame) => frame.a)).toEqual(["end"]);
     }, SLOW_TEST_MS);
 
@@ -233,7 +220,7 @@ describe.runIf(runJdkTests)("farmbots.jar run mode", () => {
       console.log(`finally spin after deadline: wall ${result.wallMs} ms`);
       expect(result.wallMs, timingNote(result)).toBeLessThanOrEqual(TIME_LIMIT_WALL_MS);
       const envelope = envelopeOf(result);
-      expect(envelope.status).toBe("time_limit");
+      expect(envelope.status, timingNote(result)).toBe("time_limit");
       expect(envelope.run.frames.length).toBeGreaterThan(1);
       expect(envelope.run.frames.at(-1).a).toBe("end");
     }, SLOW_TEST_MS);
@@ -241,8 +228,9 @@ describe.runIf(runJdkTests)("farmbots.jar run mode", () => {
 
   describe("envelope size", () => {
     it("keeps the first 4,999 frames plus the final one when a program attempts 50,000 frames", () => {
-      const envelope = envelopeOf(runEngine(request("for (int i = 0; i < 50000; i++) {\n    drone.scan();\n}\n")));
-      expect(envelope.status).toBe("ok");
+      const result = runEngine(request("for (int i = 0; i < 50000; i++) {\n    drone.scan();\n}\n"));
+      const envelope = envelopeOf(result);
+      expect(envelope.status, timingNote(result)).toBe("ok");
       expect(envelope.run.frameCount).toBe(50_001);
       expect(envelope.run.frames).toHaveLength(5_000);
       expect(envelope.run.framesTruncated).toBe(true);
@@ -267,7 +255,7 @@ describe.runIf(runJdkTests)("farmbots.jar run mode", () => {
       expect(result.code, result.stderr).toBe(EXIT_OK);
       expect(result.stdoutBytes - 1).toBeLessThanOrEqual(MAX_ENVELOPE_BYTES);
       const envelope = envelopeOf(result);
-      expect(envelope.status).toBe("ok");
+      expect(envelope.status, timingNote(result)).toBe("ok");
       expect(envelope.run.frameCount).toBe(50_001);
       expect(envelope.run.framesTruncated).toBe(true);
       expect(envelope.run.frames.length).toBeLessThan(5_000);
@@ -292,11 +280,11 @@ describe.runIf(runJdkTests)("farmbots.jar run mode", () => {
       ].join("\n");
       const result = runEngine(request(body));
       const envelope = envelopeOf(result);
-      expect(envelope.status).toBe("ok");
+      expect(envelope.status, timingNote(result)).toBe("ok");
       expect(envelope.run.stdout.startsWith("out line 0\nerr line 0\nout line 1\n")).toBe(true);
       expect(Buffer.byteLength(envelope.run.stdout)).toBeLessThanOrEqual(MAX_STDOUT_BYTES);
       expect(envelope.run.stdoutTruncated).toBe(true);
-      expect(result.stderr).toBe("");
+      expect(result.stderr).toBe(PLAYER_CODE_MARKER_LINE);
     }, SLOW_TEST_MS);
 
     it("treats System.err output from a passing program as output, not as a runtime error (bug C8)", () => {
@@ -328,8 +316,10 @@ describe.runIf(runJdkTests)("farmbots.jar run mode", () => {
       expect(result.code).toBe(EXIT_OUT_OF_MEMORY);
       // -XX:+ExitOnOutOfMemoryError ends the JVM before any envelope exists, and
       // -XX:+DisplayVMOutputToStderr sends HotSpot's "Terminating due to java.lang.OutOfMemoryError" line
-      // to stderr, so stdout stays empty (AGENTS.md §5.2 step 3).
+      // to stderr, so stdout stays empty (AGENTS.md §5.2 step 3). The marker comes first: the heap ran out
+      // while player code ran, so the runner keeps this exit 3 as memory_limit.
       expect(result.stdout).toBe("");
+      expect(result.stderr.startsWith(PLAYER_CODE_MARKER_LINE), result.stderr).toBe(true);
       expect(result.stderr).toContain("OutOfMemoryError");
     }, SLOW_TEST_MS);
   });

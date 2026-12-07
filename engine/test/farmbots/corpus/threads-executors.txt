@@ -1,0 +1,7 @@
+# java.util.concurrent starts threads through executors.
+group: threads
+expect: deny:not-allowed
+at: 1:1
+message: java.util.concurrent.ExecutorService
+--- Strategy.java
+java.util.concurrent.ExecutorService pool = java.util.concurrent.Executors.newFixedThreadPool(2);

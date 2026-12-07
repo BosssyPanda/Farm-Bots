@@ -1,0 +1,72 @@
+# OOP across files: an interface, an abstract class, inheritance, super calls, an exception subclass,
+# instanceof with a cast, and an overridden toString.
+group: accept
+wrapper: none
+expect: accept
+--- Strategy.java
+public class Strategy {
+    public void run(Drone drone, Farm farm) {
+        Task[] tasks = {new PlantTask(Crop.WHEAT), new MoveTask(Direction.EAST), new PlantTask(Crop.CORN)};
+        for (int i = 0; i < tasks.length; i++) {
+            try {
+                tasks[i].perform(drone);
+            } catch (TaskFailed e) {
+                System.out.println("skipped: " + e.getMessage());
+            }
+            if (tasks[i] instanceof PlantTask) {
+                PlantTask plant = (PlantTask) tasks[i];
+                System.out.println(plant.toString());
+            }
+        }
+    }
+}
+--- Task.java
+public interface Task {
+    void perform(Drone drone) throws TaskFailed;
+}
+--- CropTask.java
+public abstract class CropTask implements Task {
+    protected final Crop crop;
+
+    protected CropTask(Crop crop) {
+        this.crop = crop;
+    }
+
+    @Override
+    public String toString() {
+        return "task for " + crop;
+    }
+}
+--- PlantTask.java
+public class PlantTask extends CropTask {
+    public PlantTask(Crop crop) {
+        super(crop);
+    }
+
+    @Override
+    public void perform(Drone drone) throws TaskFailed {
+        if (drone.scan().crop() != Crop.NONE) {
+            throw new TaskFailed("tile " + drone.x() + " is taken");
+        }
+        drone.plant(crop);
+    }
+}
+--- MoveTask.java
+public class MoveTask implements Task {
+    private final Direction direction;
+
+    public MoveTask(Direction direction) {
+        this.direction = direction;
+    }
+
+    @Override
+    public void perform(Drone drone) {
+        drone.move(direction);
+    }
+}
+--- TaskFailed.java
+public class TaskFailed extends Exception {
+    public TaskFailed(String message) {
+        super(message);
+    }
+}

@@ -20,6 +20,10 @@ public final class AllTests {
         WatchdogTests.register(kit);
         RunSessionTests.register(kit);
         PlayerCompilerTests.register(kit);
+        AllowListTests.register(kit);
+        GateTests.register(kit);
+        StructureRulesTests.register(kit);
+        CorpusTests.register(kit);
         RunCommandTests.register(kit);
         EngineRulesTests.register(kit);
         System.out.println("AllTests: " + kit.passed() + " passed, " + kit.failed() + " failed");

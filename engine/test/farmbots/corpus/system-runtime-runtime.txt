@@ -1,0 +1,13 @@
+# java.lang.Runtime is not on the allowlist; the chained call is reported once, from its start.
+group: system-runtime
+spike: deny-runtime
+wrapper: none
+expect: deny:not-allowed
+at: 3:21
+message: java.lang.Runtime
+--- Strategy.java
+public class Strategy {
+    public void run(Drone drone, Farm farm) {
+        int cores = Runtime.getRuntime().availableProcessors();
+    }
+}

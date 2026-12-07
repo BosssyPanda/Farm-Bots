@@ -1,0 +1,16 @@
+# Records are banned syntax (STYLE.md section 1).
+group: syntax
+wrapper: none
+expect: deny:record
+at: 1:1
+file: Point.java
+--- Strategy.java
+public class Strategy {
+    public void run(Drone drone, Farm farm) {
+        Point start = new Point(0, 0);
+        drone.plant(Crop.WHEAT);
+    }
+}
+--- Point.java
+public record Point(int x, int y) {
+}

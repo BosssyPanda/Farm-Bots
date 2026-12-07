@@ -1,0 +1,18 @@
+# A player method named hashCode is denied (ruling A8): declared in a player interface, it would let
+# code call Object.hashCode, an identity hash, through the player's own type.
+group: syntax
+wrapper: none
+expect: deny:hash-code
+at: 2:5
+file: Hashed.java
+--- Strategy.java
+public class Strategy implements Hashed {
+    public void run(Drone drone, Farm farm) {
+        Hashed self = this;
+        System.out.println(self.hashCode());
+    }
+}
+--- Hashed.java
+public interface Hashed {
+    int hashCode();
+}

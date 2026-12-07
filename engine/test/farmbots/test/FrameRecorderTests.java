@@ -150,7 +150,6 @@ final class FrameRecorderTests {
             FrameRecorder.Recording snapshot = f.recorder.snapshot();
             equal(List.of("move", "move", "end"), Fixture.kinds(snapshot.frames()), "snapshot frames");
             equal(3, snapshot.frameCount(), "snapshot frame count");
-            equal(2, snapshot.ticksUsed(), "snapshot ticks");
             f.drone.moveEast();
             equal(List.of("move", "move", "move", "end"), Fixture.kinds(f.recorder.finish().frames()), "final frames");
         });

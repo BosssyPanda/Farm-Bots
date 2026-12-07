@@ -1,0 +1,14 @@
+# A unicode-escaped line break ends the comment early, so the call after it is code. Columns count the
+# characters the player typed, the escape's six included.
+group: system-runtime
+spike: deny-system-exit-smuggled-out-of-a-comment
+wrapper: none
+expect: deny:not-allowed
+at: 3:35
+message: java.lang.System.exit
+--- Strategy.java
+public class Strategy {
+    public void run(Drone drone, Farm farm) {
+        // only a comment? \u000a System.exit(0);
+    }
+}

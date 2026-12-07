@@ -1,0 +1,18 @@
+# A player class named Runner (v1's engine entry point, bug S1) is just another player class now.
+group: shadowing
+wrapper: none
+expect: accept
+--- Strategy.java
+public class Strategy {
+    public void run(Drone drone, Farm farm) {
+        for (int i = 0; i < Runner.steps(); i++) {
+            drone.moveEast();
+        }
+    }
+}
+--- Runner.java
+public class Runner {
+    public static int steps() {
+        return 3;
+    }
+}

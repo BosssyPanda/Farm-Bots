@@ -1,0 +1,11 @@
+# Catching Error is on the safety denylist.
+group: throwable
+expect: deny:catch-throwable
+at: 3:10
+message: Error
+--- Strategy.java
+try {
+    drone.plant(Crop.WHEAT);
+} catch (Error e) {
+    drone.moveEast();
+}

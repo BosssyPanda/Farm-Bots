@@ -1,0 +1,9 @@
+# A strategy body indented with tabs (a tab is one editor column).
+group: accept
+expect: accept
+--- Strategy.java
+for (int i = 0; i < 3; i++) {
+	drone.plant(Crop.WHEAT);
+	drone.moveEast();
+}
+System.out.println("planted " + drone.x() + " tiles");

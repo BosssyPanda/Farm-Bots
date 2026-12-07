@@ -1,0 +1,7 @@
+# java.util.Scanner reads input streams (the blueprint denies Random and Scanner by name).
+group: io
+expect: deny:not-allowed
+at: 1:1
+message: java.util.Scanner
+--- Strategy.java
+java.util.Scanner in = new java.util.Scanner(System.in);

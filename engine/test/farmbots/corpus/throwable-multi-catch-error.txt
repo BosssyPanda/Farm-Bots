@@ -1,0 +1,17 @@
+# Each multi-catch alternative must be an Exception; Error is not.
+group: throwable
+spike: deny-multi-catch-with-error
+wrapper: none
+expect: deny:catch-throwable
+at: 5:18
+message: Error
+--- Strategy.java
+public class Strategy {
+    public void run(Drone drone, Farm farm) {
+        try {
+            drone.plant(Crop.WHEAT);
+        } catch (Error | RuntimeException e) {
+            drone.moveEast();
+        }
+    }
+}

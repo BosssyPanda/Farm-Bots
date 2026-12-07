@@ -1,0 +1,9 @@
+# A feature covers its interface too: java.util.Set belongs to java.hashset.
+group: features
+feature: java.hashset harbor-3 Harbor
+expect: deny:feature-locked
+at: 1:1
+message: unlocks at Harbor (objective harbor-3)
+--- Strategy.java
+java.util.Set<String> seen = new java.util.HashSet<String>();
+seen.add("wheat");

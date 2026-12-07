@@ -1,0 +1,16 @@
+# Once java.arraylist is unlocked, a strategy body uses ArrayList by its simple name, with no import
+# line (user ruling 2026-12-07).
+group: features
+feature: java.arraylist market-1 Market Town
+unlocked: java.arraylist
+expect: accept
+--- Strategy.java
+ArrayList<Integer> columns = new ArrayList<>();
+for (int x = 0; x < 3; x++) {
+    columns.add(x);
+}
+for (int i = 0; i < columns.size(); i++) {
+    drone.plant(Crop.WHEAT);
+    drone.moveEast();
+}
+System.out.println(columns);

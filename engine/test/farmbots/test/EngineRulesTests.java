@@ -3,10 +3,12 @@ package farmbots.test;
 import static farmbots.test.TestKit.check;
 import static farmbots.test.TestKit.equal;
 
+import farmbots.core.Rehearsal;
 import java.lang.module.ModuleDescriptor;
 import java.lang.module.ModuleReader;
 import java.lang.module.ResolvedModule;
 import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -15,6 +17,8 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.StringJoiner;
+import java.util.TreeSet;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -203,5 +207,39 @@ final class EngineRulesTests {
                 equal(null, mutability(value, identitySet()), "accepts " + value.getClass().getName());
             }
         });
+
+        kit.test("engine rules: the rehearsal calls every method of every API type the engine implements, before any player code", () -> {
+            ClassLoader loader = ModuleLayer.boot().findModule("farmbots").orElseThrow().getClassLoader();
+            Set<String> implemented = new TreeSet<>();
+            Set<String> expected = new TreeSet<>();
+            for (String name : engineClassNames()) {
+                for (Class<?> api : Class.forName(name, false, loader).getInterfaces()) {
+                    if (!api.getPackageName().equals(API_PACKAGE)) {
+                        continue;
+                    }
+                    implemented.add(api.getSimpleName());
+                    expected.add(api.getSimpleName() + ".toString()");
+                    for (Method method : api.getMethods()) {
+                        if (!Modifier.isStatic(method.getModifiers())) {
+                            expected.add(signature(method));
+                        }
+                    }
+                }
+            }
+            check(implemented.containsAll(List.of("Drone", "Farm", "Tile")), "API types the engine implements: " + implemented);
+            check(expected.contains("Drone.watch(String, double)"), "every overload counts: " + expected);
+            equal(expected, new TreeSet<>(Rehearsal.run()), "API methods the rehearsal called");
+        });
+    }
+
+    private static final String API_PACKAGE = "farmbots.api";
+
+    /** Drone.watch(String, double), the way the rehearsal names what it called. */
+    private static String signature(Method method) {
+        StringJoiner params = new StringJoiner(", ", "(", ")");
+        for (Class<?> param : method.getParameterTypes()) {
+            params.add(param.getSimpleName());
+        }
+        return method.getDeclaringClass().getSimpleName() + "." + method.getName() + params;
     }
 }

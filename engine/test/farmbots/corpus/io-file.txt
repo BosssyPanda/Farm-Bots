@@ -1,0 +1,13 @@
+# File I/O outside the Archive's virtual folder is on the safety denylist (STYLE.md section 1).
+group: io
+spike: deny-file
+wrapper: none
+expect: deny:not-allowed
+at: 3:25
+message: java.io.File
+--- Strategy.java
+public class Strategy {
+    public void run(Drone drone, Farm farm) {
+        boolean saved = new java.io.File("farm.txt").exists();
+    }
+}

@@ -1,0 +1,13 @@
+# Engine internals are not exported: javac rejects the import, at the editor column of ".core".
+group: positions
+spike: compile-error-import-engine-internals
+wrapper: none
+expect: compile_error
+code: compiler.err.package.not.visible
+at: 1:16
+--- Strategy.java
+import farmbots.core.*;
+public class Strategy {
+    public void run(Drone drone, Farm farm) {
+    }
+}

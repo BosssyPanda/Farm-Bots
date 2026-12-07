@@ -28,8 +28,12 @@ public record Envelope(Status status, String runId, String objectiveId, List<Dia
     public static final int VERSION = 2;
     private static final int MAX_FRAME_BYTES_DIGITS = Integer.toString(Limits.MAX_ENVELOPE_BYTES).length();
 
-    /** What ran: the recording plus the run's limits and output. runtimeError is null unless status is runtime_error. */
-    public record RunPart(FrameRecorder.Recording recording, int tickLimit, String stdout, boolean stdoutTruncated,
+    /**
+     * What ran: the recording plus the ticks the budget counted (never the recorder's, which a torn engine
+     * call can leave behind: step 3 review outcome A2), the run's limits and output. runtimeError is null
+     * unless status is runtime_error.
+     */
+    public record RunPart(FrameRecorder.Recording recording, int ticks, int tickLimit, String stdout, boolean stdoutTruncated,
             RuntimeError runtimeError) {
     }
 
@@ -116,7 +120,7 @@ public record Envelope(Status status, String runId, String objectiveId, List<Dia
         StringBuilder out = new StringBuilder(256);
         out.append(",\"frameCount\":").append(recording.frameCount())
                 .append(",\"framesTruncated\":").append(framesTruncated)
-                .append(",\"ticks\":").append(recording.ticksUsed())
+                .append(",\"ticks\":").append(run.ticks())
                 .append(",\"tickLimit\":").append(run.tickLimit())
                 .append(",\"stdout\":");
         JsonOut.string(out, run.stdout()).append(",\"stdoutTruncated\":").append(run.stdoutTruncated()).append(",\"runtimeError\":");

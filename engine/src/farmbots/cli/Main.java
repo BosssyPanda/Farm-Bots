@@ -30,7 +30,7 @@ public final class Main {
             PrintStream stderr = new PrintStream(new FileOutputStream(FileDescriptor.err), true, StandardCharsets.UTF_8);
             EnvelopeSink sink = new EnvelopeSink(new FileOutputStream(FileDescriptor.out), stderr);
             RunCommand command = new RunCommand(Clock.SYSTEM, JvmStart.RUNTIME, sink, stderr, Halter.RUNTIME, Limits.RUN_DEADLINE_MILLIS,
-                    Limits.WATCHDOG_GRACE_MILLIS);
+                    Limits.WATCHDOG_GRACE_MILLIS, RunCommand.RUN_GATE);
             // halt, not exit: player shutdown hooks and threads must not delay or change the exit.
             Halter.RUNTIME.halt(command.execute(args[1]));
             return;

@@ -1,0 +1,25 @@
+# requiresMethod needs the method declared with the required signature and called.
+group: structure
+rule: requiresMethod countRipe(Farm) int
+wrapper: none
+expect: deny:requires-method
+at: 6:5
+message: never called
+--- Strategy.java
+public class Strategy {
+    public void run(Drone drone, Farm farm) {
+        drone.plant(Crop.WHEAT);
+    }
+
+    private int countRipe(Farm farm) {
+        int ripe = 0;
+        for (int y = 0; y < farm.height(); y++) {
+            for (int x = 0; x < farm.width(); x++) {
+                if (farm.tileAt(x, y).ripe()) {
+                    ripe++;
+                }
+            }
+        }
+        return ripe;
+    }
+}

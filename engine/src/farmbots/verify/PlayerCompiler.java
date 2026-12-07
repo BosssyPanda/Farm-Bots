@@ -2,6 +2,7 @@ package farmbots.verify;
 
 import farmbots.core.Diagnostic;
 import farmbots.core.JsonOut;
+import farmbots.core.Status;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
@@ -19,7 +20,10 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.regex.Pattern;
+import com.sun.source.tree.CompilationUnitTree;
+import com.sun.source.util.JavacTask;
 import javax.tools.DiagnosticCollector;
 import javax.tools.FileObject;
 import javax.tools.ForwardingJavaFileManager;
@@ -31,18 +35,26 @@ import javax.tools.StandardLocation;
 import javax.tools.ToolProvider;
 
 /**
- * Compiles the player's files in-process (port of spike S2; the Gate arrives in M1 step 3). Player
- * code is compiled in the unnamed module against the engine module, so it sees the JDK plus exactly
- * what {@code farmbots} exports; the class path is empty and annotation processing is off. Every file
- * gets {@code import farmbots.api.*; } on line 1 without a newline, and a strategy body is wrapped on
- * line 1 too, so javac's line numbers are the editor's. Diagnostics are in editor coordinates, errors
- * only, sorted by file (request order) and then position.
+ * Compiles the player's files in-process (port of spike S2) with the Gate between javac's analysis and
+ * code generation (M1 step 3). Player code is compiled in the unnamed module against the engine module,
+ * so it sees the JDK plus exactly what {@code farmbots} exports; the class path is empty and annotation
+ * processing is off. Every file gets {@code import farmbots.api.*; } on line 1 without a newline, and a
+ * strategy body is wrapped on line 1 too, so javac's line numbers are the editor's. A strategy body's
+ * line 1 also imports, one by one, every java.util type the Gate's allowlist teaches, locked or not (user
+ * ruling 2026-12-07): players write ArrayList without an import, and a locked type reaches the Gate's
+ * feature lock instead of javac's "cannot find symbol". Complete files (wrapper none) import their own.
+ *
+ * <p>Order: javac parses and analyzes; any javac error makes a compile_error (all errors, sorted by file
+ * in request order and then offset, so the first is the primary one, C12). Then the Gate checks the
+ * symbol-resolved trees; any denial makes a gate_error with no classes. Only then does javac generate
+ * bytecode (which can still fail, as with code too large: compile_error). Diagnostics are in editor
+ * coordinates.
  */
 public final class PlayerCompiler {
     /** Prepended to line 1 of every player file, without a newline. */
     public static final String IMPORT_PREFIX = "import farmbots.api.*; ";
-    /** A strategy body sits between these two (blueprint "SourceMap"). */
-    public static final String BODY_PREFIX = IMPORT_PREFIX + "public class Strategy { public void run(Drone drone, Farm farm) { ";
+    /** A strategy body sits between bodyPrefix(gate) and BODY_SUFFIX (blueprint "SourceMap"); this opens the wrapper. */
+    private static final String BODY_OPEN = "public class Strategy { public void run(Drone drone, Farm farm) { ";
     public static final String BODY_SUFFIX = "\n} }";
 
     private static final String ENGINE_MODULE = "farmbots";
@@ -50,22 +62,39 @@ public final class PlayerCompiler {
     // -proc:none: no annotation-processor discovery, which costs time and would run foreign code.
     private static final List<String> OPTIONS = List.of("-g", "-proc:none", "--add-modules", ENGINE_MODULE);
     private static final String CRASH_CODE = "compiler.crash";
+    /** What the player sees when javac or the Gate crashes: a plain sentence, never a Java class name (outcome B7). */
+    private static final String CRASH_MESSAGE = "The compiler could not handle this code; simplify deeply nested code.";
     private static final int MAX_CRASH_DETAIL_CHARS = 200;
     private static final Pattern CRASH_CAUSE = Pattern.compile("[A-Za-z_$][\\w.$]*(Error|Exception)(: .*)?");
 
     /**
-     * Bytecode by binary class name when there are no diagnostics, otherwise the diagnostics; and each
-     * player file's SourceMap by file name, to place runtime errors in editor coordinates.
+     * ok with bytecode by binary class name, or compile_error / gate_error with the diagnostics; each
+     * player file's SourceMap by file name, to place runtime errors in editor coordinates; the time the
+     * Gate took (0 when javac stopped before it); and when javac or the Gate crashed, the crash for
+     * developers (the throwable's line), else null. The player's diagnostic never shows that detail.
      */
-    public record Compilation(List<Diagnostic> diagnostics, Map<String, byte[]> classes, Map<String, SourceMap> sourceMaps) {
+    public record Compilation(Status status, List<Diagnostic> diagnostics, Map<String, byte[]> classes, Map<String, SourceMap> sourceMaps,
+            long gateNanos, String crashDetail) {
+        /** A compilation in which neither javac nor the Gate crashed. */
+        public Compilation(Status status, List<Diagnostic> diagnostics, Map<String, byte[]> classes, Map<String, SourceMap> sourceMaps,
+                long gateNanos) {
+            this(status, diagnostics, classes, sourceMaps, gateNanos, null);
+        }
+
         public Compilation {
+            if (status != Status.OK && status != Status.COMPILE_ERROR && status != Status.GATE_ERROR) {
+                throw new IllegalArgumentException("a compilation is ok, compile_error or gate_error, not " + status);
+            }
+            if ((status == Status.OK) != diagnostics.isEmpty()) {
+                throw new IllegalArgumentException(status + " with " + diagnostics.size() + " diagnostics");
+            }
             diagnostics = List.copyOf(diagnostics);
             classes = Collections.unmodifiableMap(new LinkedHashMap<>(classes));
             sourceMaps = Map.copyOf(sourceMaps);
         }
 
         public boolean ok() {
-            return diagnostics.isEmpty();
+            return status == Status.OK;
         }
     }
 
@@ -95,19 +124,33 @@ public final class PlayerCompiler {
         return Path.of(location);
     }
 
-    public Compilation compile(Wrapper wrapper, List<SourceFile> files) {
+    public Compilation compile(Wrapper wrapper, List<SourceFile> files, Gate gate) {
+        Objects.requireNonNull(gate, "gate");
+        boolean body = wrapper == Wrapper.STRATEGY_BODY;
+        String prefix = body ? bodyPrefix(gate) : IMPORT_PREFIX;
         List<PlayerSource> sources = new ArrayList<>();
         for (int i = 0; i < files.size(); i++) {
             SourceFile file = files.get(i);
-            boolean body = wrapper == Wrapper.STRATEGY_BODY;
-            String prefix = body ? BODY_PREFIX : IMPORT_PREFIX;
             String text = prefix + file.content() + (body ? BODY_SUFFIX : "");
             sources.add(new PlayerSource(i, file.name(), text, new SourceMap(file.content(), prefix.length())));
         }
-        return javac(sources);
+        return javac(wrapper, sources, gate);
     }
 
-    private Compilation javac(List<PlayerSource> sources) {
+    /**
+     * A strategy body's line-1 prefix: the API import, a single-type import of each java.util type the
+     * Gate's allowlist teaches (AllowList.javaUtilImports(): derived, never hand-kept), then the wrapper's
+     * opening. Single-type imports would shadow a farmbots.api type of the same name; a test guards that.
+     */
+    static String bodyPrefix(Gate gate) {
+        StringBuilder prefix = new StringBuilder(IMPORT_PREFIX);
+        for (String type : gate.autoImports()) {
+            prefix.append("import ").append(type).append("; ");
+        }
+        return prefix.append(BODY_OPEN).toString();
+    }
+
+    private Compilation javac(Wrapper wrapper, List<PlayerSource> sources, Gate gate) {
         DiagnosticCollector<JavaFileObject> collector = new DiagnosticCollector<>();
         try (StandardJavaFileManager standard = compiler.getStandardFileManager(collector, Locale.ENGLISH, StandardCharsets.UTF_8)) {
             standard.setLocationFromPaths(StandardLocation.MODULE_PATH, List.of(engineJar));
@@ -119,23 +162,89 @@ public final class PlayerCompiler {
             // crash) would otherwise go to System.err. Errors are reported through the collector; the
             // output is read only to explain a crash.
             StringWriter notes = new StringWriter();
-            boolean success;
+            JavacTask task = (JavacTask) compiler.getTask(notes, memory, collector, OPTIONS, null, sources);
+            Checked checked = analyzeAndGate(task, wrapper, sources, gate, collector, notes);
+            if (checked.stopped() != null) {
+                return checked.stopped();
+            }
             try {
-                success = compiler.getTask(notes, memory, collector, OPTIONS, null, sources).call();
+                task.generate();
             } catch (RuntimeException | StackOverflowError e) {
-                // javac can fail on pathological input: deep nesting overflows its recursive parser and attributor.
                 return crashed(sources, e.toString());
             }
-            List<Diagnostic> errors = errors(collector, sources);
-            if (!success && errors.isEmpty()) {
-                // javac reported an internal failure (for example a StackOverflowError on very deep nesting)
-                // to its output instead of as a diagnostic.
-                return crashed(sources, crashCause(notes.toString()));
-            }
-            return errors.isEmpty() ? new Compilation(List.of(), memory.classes(), maps(sources)) : new Compilation(errors, Map.of(), maps(sources));
+            Compilation failed = failure(collector, sources, notes, checked.gateNanos());
+            return failed != null ? failed : new Compilation(Status.OK, List.of(), memory.classes(), maps(sources), checked.gateNanos());
         } catch (IOException e) {
             throw new UncheckedIOException("could not set up the player compiler", e);
         }
+    }
+
+    /** What analyzeAndGate decided: the compile_error or gate_error that ends the compile (else null), and the Gate's time. */
+    private record Checked(Compilation stopped, long gateNanos) {
+    }
+
+    /**
+     * javac parses and analyzes the sources; any javac error, or a crash, ends the compile as
+     * compile_error. Then the Gate checks the symbol-resolved trees; any denial ends it as gate_error, with
+     * no classes. Otherwise code generation may go ahead.
+     */
+    private static Checked analyzeAndGate(JavacTask task, Wrapper wrapper, List<PlayerSource> sources, Gate gate,
+            DiagnosticCollector<JavaFileObject> collector, StringWriter notes) throws IOException {
+        List<CompilationUnitTree> trees = new ArrayList<>();
+        try {
+            task.parse().forEach(trees::add);
+            task.analyze();
+        } catch (RuntimeException | StackOverflowError e) {
+            // javac can fail on pathological input: deep nesting overflows its recursive parser and attributor.
+            return new Checked(crashed(sources, e.toString()), 0);
+        }
+        Compilation failed = failure(collector, sources, notes, 0);
+        if (failed != null) {
+            return new Checked(failed, 0);
+        }
+        long gateStart = System.nanoTime();
+        List<Diagnostic> denied;
+        try {
+            denied = gate.check(new Program(task, wrapper, units(trees, sources)));
+        } catch (StackOverflowError e) {
+            return new Checked(crashed(sources, e.toString()), 0);
+        }
+        long gateNanos = System.nanoTime() - gateStart;
+        if (!denied.isEmpty()) {
+            return new Checked(new Compilation(Status.GATE_ERROR, denied, Map.of(), maps(sources), gateNanos), gateNanos);
+        }
+        return new Checked(null, gateNanos);
+    }
+
+    /**
+     * javac's errors as a compile_error; or, when javac reported an internal failure (such as a
+     * StackOverflowError on very deep nesting) to its output instead of as a diagnostic, a crash; else null.
+     */
+    private static Compilation failure(DiagnosticCollector<JavaFileObject> collector, List<PlayerSource> sources, StringWriter notes, long gateNanos) {
+        List<Diagnostic> errors = errors(collector, sources);
+        if (!errors.isEmpty()) {
+            return new Compilation(Status.COMPILE_ERROR, errors, Map.of(), maps(sources), gateNanos);
+        }
+        String report = notes.toString();
+        return report.isBlank() ? null : crashed(sources, crashCause(report));
+    }
+
+    /** The parsed trees as the Gate's units, matched to their sources by URI (javac may wrap the file objects). */
+    private static List<Program.Unit> units(List<CompilationUnitTree> trees, List<PlayerSource> sources) {
+        Map<URI, PlayerSource> byUri = new HashMap<>();
+        for (PlayerSource source : sources) {
+            byUri.put(source.toUri(), source);
+        }
+        List<Program.Unit> units = new ArrayList<>();
+        for (CompilationUnitTree tree : trees) {
+            PlayerSource source = byUri.get(tree.getSourceFile().toUri());
+            if (source == null) {
+                throw new IllegalStateException("javac parsed a file the player did not send: " + tree.getSourceFile().toUri());
+            }
+            units.add(new Program.Unit(source.index(), source.fileName(), tree, source.text(), source.map()));
+        }
+        units.sort(Comparator.comparingInt(Program.Unit::index));
+        return units;
     }
 
     private static List<Diagnostic> errors(DiagnosticCollector<JavaFileObject> collector, List<PlayerSource> sources) {
@@ -170,9 +279,10 @@ public final class PlayerCompiler {
         return errors;
     }
 
+    /** compile_error with the plain crash sentence for the player; the detail stays in crashDetail for developers. */
     private static Compilation crashed(List<PlayerSource> sources, String detail) {
-        return new Compilation(List.of(new Diagnostic(CRASH_CODE, sources.get(0).fileName(), 1, 1, 1, 1,
-                "The compiler could not handle this code; simplify deeply nested code. (" + detail + ")", null, null)), Map.of(), maps(sources));
+        return new Compilation(Status.COMPILE_ERROR, List.of(new Diagnostic(CRASH_CODE, sources.get(0).fileName(), 1, 1, 1, 1, CRASH_MESSAGE, null,
+                null)), Map.of(), maps(sources), 0, JsonOut.cut(detail, MAX_CRASH_DETAIL_CHARS));
     }
 
     private static Map<String, SourceMap> maps(List<PlayerSource> sources) {
@@ -267,6 +377,10 @@ public final class PlayerCompiler {
 
         SourceMap map() {
             return map;
+        }
+
+        String text() {
+            return text;
         }
 
         @Override

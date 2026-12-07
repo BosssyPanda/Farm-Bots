@@ -1,0 +1,7 @@
+# ServiceLoader finds and instantiates classes from the module and class paths.
+group: reflection
+expect: deny:not-allowed
+at: 1:1
+message: java.util.ServiceLoader
+--- Strategy.java
+java.util.ServiceLoader<Object> loader = java.util.ServiceLoader.load(Object.class);

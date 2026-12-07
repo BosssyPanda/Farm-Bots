@@ -97,7 +97,11 @@ M2 work runs in parallel with the rest of M1, in 3 lanes plus in-session helpers
 | art | `claude/m2-art-efa1a3` | `art/**`, `docs/art/**`: Bossy and the world asset kit. Blender runs only here |
 | play | `m2-home-farm` lanes | `components/{cockpit,screens,ui,icons,world,cinematics}/**`, the app routes, layout and CSS, `lib/{sim,stores,design,editor,ui,audio,assets}/**`, `content/islands/*/world.json`, `e2e/**`, `playwright.config.ts`, `docs/lanes.md` |
 
-The coordinating session merges lane PRs into `m2-home-farm` after CI and an ownership check. Nobody edits `eslint.config.mjs`.
+Shared config files have one writer per branch lineage:
+- **On `m1-foundation`:** backend owns `package.json` and `package-lock.json`, and `eslint.config.mjs` stays unchanged.
+- **On the m2 lineage** (`m2-home-farm` and its lanes), play is the sole writer, until the reconciliation merge, of `package.json`, `package-lock.json`, `eslint.config.mjs`, `postcss.config.mjs`, `playwright.config.ts`, `.claude/launch.json` and `.github/workflows/layer1.yml`. Backend takes `layer1.yml` over after reconciliation.
+
+The coordinating session merges lane PRs into `m2-home-farm` after CI and an ownership check.
 
 **Machine rules (one 8 GB fanless Mac):**
 - **One heavy job at a time, machine-wide.** Heavy means engine build, test and verify; `content:verify`; vitest; tsc; `next build`; Playwright; `blender -b`. Run each as `lockf -k -t 1800 ~/Developer/.farm-bots-heavy.lock <command>`.

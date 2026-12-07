@@ -25,7 +25,8 @@ export default defineConfig({
         extends: true,
         test: {
           name: "app",
-          exclude: ["tests/engine/**"],
+          // Spelled out rather than relying on how `extends` merges arrays with the root exclude.
+          exclude: [...configDefaults.exclude, ".claude/**", "tests/engine/**"],
         },
       },
       {
@@ -35,6 +36,7 @@ export default defineConfig({
         test: {
           name: "engine",
           include: ["tests/engine/**/*.test.mjs"],
+          exclude: [...configDefaults.exclude, ".claude/**"],
           fileParallelism: false,
         },
       },

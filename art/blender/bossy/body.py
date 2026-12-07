@@ -131,18 +131,23 @@ class BodyShape:
         self.tail = ellipsoid(A.TAIL)
         joint = np.asarray(A.SHOULDER_JOINT)
 
-        def body(P):
-            d = smin(torso(P), self.neck(P), A.K_NECK)
-            d = smin(d, self.head(P), A.K_HEAD)
-            q = P.copy()
-            q[:, 0] = np.abs(q[:, 0])
-            k = A.K_ARM * (1.0 - smoothstep(0.08, 0.20, sdf.length(q - joint)))
-            d = smin_var(d, self.arms(P), k)
-            d = smin(d, self.legs(P), A.K_LEG)
-            d = smin(d, self.tail(P), A.K_TAIL)
-            return smax(d, -P[:, 2], 0.006)
+        def with_head(head):
+            def body(P):
+                d = smin(torso(P), self.neck(P), A.K_NECK)
+                d = smin(d, head(P), A.K_HEAD)
+                q = P.copy()
+                q[:, 0] = np.abs(q[:, 0])
+                k = A.K_ARM * (1.0 - smoothstep(0.08, 0.20, sdf.length(q - joint)))
+                d = smin_var(d, self.arms(P), k)
+                d = smin(d, self.legs(P), A.K_LEG)
+                d = smin(d, self.tail(P), A.K_TAIL)
+                return smax(d, -P[:, 2], 0.006)
+            return body
 
-        self.body = body
+        self.body = with_head(self.head)
+        # The game mesh keeps the head closed over the eyes: coarse triangles across a
+        # concave socket would cut into the eyeballs, and the lids hide where they meet.
+        self.body_closed = with_head(self.head_core)
 
     # ------------------------------------------------------- markings
     def _build_markings(self) -> None:
@@ -158,13 +163,17 @@ class BodyShape:
         self.mouth_line = np.vstack([mirrored[:-1], half])
         self.philtrum = np.array([on_face(p) for p in A.PHILTRUM])
 
-    def mask(self, P: np.ndarray) -> np.ndarray:
+    def mask(self, P: np.ndarray, mouth: bool = True) -> np.ndarray:
+        """Black-fur mask. ``mouth=False`` leaves out the lip line (the game mesh draws
+        the mouth with its own morphing decal) and keeps the philtrum."""
         torso = self.torso(P)
         head = self.head_core(P)
         m = smoothstep(0.012, 0.003, self.ears(P))
         m = np.maximum(m, smoothstep(0.003, -0.003, self.patch(P)) * (head < 0.02))
         m = np.maximum(m, smoothstep(0.004, 0.0005, self.nose(P)))
-        lips = np.minimum(polyline_distance(P, self.mouth_line), polyline_distance(P, self.philtrum))
+        lips = polyline_distance(P, self.philtrum)
+        if mouth:
+            lips = np.minimum(lips, polyline_distance(P, self.mouth_line))
         m = np.maximum(m, smoothstep(A.MOUTH_LINE_WIDTH, A.MOUTH_LINE_WIDTH * 0.45, lips))
         m = np.maximum(m, smoothstep(0.006, -0.006, self.arms(P) - torso))
         band_z = np.interp(P[:, 1], [-0.20, 0.20], [A.BAND_Z_FRONT, A.BAND_Z_BACK])

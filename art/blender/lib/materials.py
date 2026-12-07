@@ -108,3 +108,61 @@ def image_from_array(name: str, rgba: np.ndarray) -> bpy.types.Image:
     img.pixels.foreach_set(out.astype(np.float32).ravel())
     img.pack()
     return img
+
+
+GLTF_OUTPUT = "glTF Material Output"   # io_scene_gltf2 reads occlusion from a group of this name
+
+
+def gltf_output_group() -> bpy.types.NodeTree:
+    """The node group the glTF exporter takes ambient occlusion from (same sockets as its own)."""
+    group = bpy.data.node_groups.get(GLTF_OUTPUT)
+    if group is not None:
+        return group
+    group = bpy.data.node_groups.new(GLTF_OUTPUT, "ShaderNodeTree")
+    group.interface.new_socket("Occlusion", socket_type="NodeSocketFloat")
+    group.interface.new_socket("Thickness", socket_type="NodeSocketFloat").default_value = 0.0
+    group.nodes.new("NodeGroupOutput")
+    group.nodes.new("NodeGroupInput")
+    return group
+
+
+def atlas(name: str, images: dict, sheen: tuple | None = None, sheen_roughness: float = 0.35,
+          coat_roughness: float | None = None) -> bpy.types.Material:
+    """PBR material over the shared atlas: images "Base", "Normal" (tangent space) and "ORM".
+
+    ``sheen`` is the linear sheen colour. Blender's sheen weight stays 1, so Blender
+    renders match glTF's sheenColorFactor (KHR_materials_sheen). ``coat_roughness``
+    adds a full clear coat (KHR_materials_clearcoat). ORM red goes to the glTF output
+    group as occlusion; Eevee ignores it and computes its own.
+    """
+    mat, nt, bsdf = _new(name)
+    base = nt.nodes.new("ShaderNodeTexImage")
+    base.image = images["Base"]
+    nt.links.new(base.outputs["Color"], bsdf.inputs["Base Color"])
+
+    normal_tex = nt.nodes.new("ShaderNodeTexImage")
+    normal_tex.image = images["Normal"]
+    normal_map = nt.nodes.new("ShaderNodeNormalMap")
+    normal_map.space = "TANGENT"
+    normal_map.uv_map = "UVMap"
+    nt.links.new(normal_tex.outputs["Color"], normal_map.inputs["Color"])
+    nt.links.new(normal_map.outputs["Normal"], bsdf.inputs["Normal"])
+
+    orm = nt.nodes.new("ShaderNodeTexImage")
+    orm.image = images["ORM"]
+    split = nt.nodes.new("ShaderNodeSeparateColor")
+    nt.links.new(orm.outputs["Color"], split.inputs["Color"])
+    nt.links.new(split.outputs["Green"], bsdf.inputs["Roughness"])
+    nt.links.new(split.outputs["Blue"], bsdf.inputs["Metallic"])
+    group = nt.nodes.new("ShaderNodeGroup")
+    group.node_tree = gltf_output_group()
+    nt.links.new(split.outputs["Red"], group.inputs["Occlusion"])
+
+    if sheen is not None:
+        bsdf.inputs["Sheen Weight"].default_value = 1.0
+        bsdf.inputs["Sheen Tint"].default_value = tuple(sheen[:3]) + (1.0,)
+        bsdf.inputs["Sheen Roughness"].default_value = sheen_roughness
+    if coat_roughness is not None:
+        bsdf.inputs["Coat Weight"].default_value = 1.0
+        bsdf.inputs["Coat Roughness"].default_value = coat_roughness
+    return mat

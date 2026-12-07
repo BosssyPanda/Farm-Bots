@@ -36,7 +36,7 @@ HAT_STYLE = "ears_through"     # or "between_ears"
 HAT = {
     "ears_through": {
         "dome": ((0.0, 0.020, 1.115), (0.158, 0.178, 0.118)),
-        "base_z": 1.118,
+        "base_z": 1.124,                                          # the crown is cut on the brim's mid-plane
         "brim": ((0.0, 0.020, 1.124), (0.171, 0.191, 0.011)),
         "peak": ((0.0, -0.135, 1.122), (0.112, 0.060, 0.010)),   # visor ends 6 cm past the dome
         "ear_holes": True,
@@ -52,6 +52,8 @@ HAT = {
 RIDGE_RADIUS = 0.013
 RIDGE_SPAN = 62.0              # ridge runs this many degrees each side of the crown
 EAR_HOLE_GAP = 0.007
+BRIM_HALF = 0.004              # brim and visor are one plate 8 mm thick, its edge a half-round of this radius
+VISOR_BLEND = 0.020            # smooth union of the brim and visor outlines
 HAT_VOXEL = 0.003
 
 # ------------------------------------------------------------- drone-pack
@@ -100,8 +102,12 @@ PAPER_PIXELS = (192, 256)
 
 
 def ribbon(points: np.ndarray, normals: np.ndarray, width: float, thickness: float,
-           sink: float = 0.001) -> tuple:
-    """Rectangular section swept along ``points``, base on the surface, outward winding."""
+           sink: float = 0.001, sides: tuple = (0, 1, 2, 3)) -> tuple:
+    """Rectangular section swept along ``points``, base on the surface, outward winding.
+
+    ``sides`` picks the faces kept: 0 base (against the surface), 1 and 3 the
+    edges, 2 the top. The game mesh drops the hidden base.
+    """
     t = np.gradient(points, axis=0)
     t /= sdf.length(t)[:, None]
     side = np.cross(normals, t)
@@ -112,7 +118,7 @@ def ribbon(points: np.ndarray, normals: np.ndarray, width: float, thickness: flo
     half = side * (0.5 * width)
     ring = np.stack([base - half, base + half, base + half + top, base - half + top], axis=1)
     quads = [(4 * i + k, 4 * i + (k + 1) % 4, 4 * i + 4 + (k + 1) % 4, 4 * i + 4 + k)
-             for i in range(len(points) - 1) for k in range(4)]
+             for i in range(len(points) - 1) for k in sides]
     return ring.reshape(-1, 3), np.array(quads)
 
 
@@ -120,6 +126,34 @@ def disc(name: str, center: np.ndarray, radius: float, segments: int) -> bpy.typ
     a = np.linspace(0.0, 2.0 * math.pi, segments, endpoint=False)
     v = np.stack([np.cos(a), np.sin(a), np.zeros_like(a)], axis=1) * radius + center
     return meshing.to_mesh(name, v, np.arange(segments)[None, :])
+
+
+def ellipse_outline(center, radii):
+    """Signed distance in plan (x, y) to an ellipse's outline (IQ's bound: exact on
+    the axes and close near the outline, which is all the brim needs)."""
+    c, r = np.asarray(center[:2], dtype=np.float64), np.asarray(radii[:2], dtype=np.float64)
+
+    def f(P):
+        q = P[:, :2] - c
+        k0 = np.linalg.norm(q / r, axis=1)
+        k1 = np.linalg.norm(q / (r * r), axis=1)
+        return k0 * (k0 - 1.0) / np.maximum(k1, 1e-12)
+    return f
+
+
+def brim_outline(spec: dict):
+    """Signed distance in plan to the brim's outline: brim and visor ellipses, blended."""
+    brim, peak = ellipse_outline(*spec["brim"]), ellipse_outline(*spec["peak"])
+    return lambda P: smin(brim(P), peak(P), VISOR_BLEND)
+
+
+def brim_plate(spec: dict):
+    """Brim and visor: a flat plate 2 * BRIM_HALF thick on the brim's mid-plane whose
+    edge is a half-round. Not an offset ellipsoid: offsetting a flat ellipsoid's
+    approximate distance flared its rim into two lips and grew the brim 17 mm and
+    the visor 34 mm past their radii (measured 2026-12-07)."""
+    outline, z = brim_outline(spec), spec["brim"][0][2]
+    return lambda P: np.hypot(np.maximum(outline(P) + BRIM_HALF, 0.0), P[:, 2] - z) - BRIM_HALF
 
 
 class Kit:
@@ -167,23 +201,37 @@ class Kit:
 
     # ------------------------------------------------------------- hat
     def hat_sdf(self, style: str = HAT_STYLE):
+        """Crown and brim meeting in a crease, as the game mesh builds them (apart)."""
+        crown, brim = self.crown_sdf(style), self.brim_sdf(style)
+        return lambda P: np.minimum(crown(P), brim(P))
+
+    def crown_sdf(self, style: str = HAT_STYLE):
+        """The crown with its ear holes."""
+        shell = self.crown_shell(style)
+        if not HAT[style]["ear_holes"]:
+            return shell
+        ears = self.shape.ears
+        return lambda P: smax(shell(P), -(ears(P) - EAR_HOLE_GAP), 0.004)
+
+    def brim_sdf(self, style: str = HAT_STYLE):
+        """The brim plate with the ear notches cut square: an ear passes through
+        the side brim too (16.7 mm deep, gap included, 2026-12-07)."""
+        plate = brim_plate(HAT[style])
+        if not HAT[style]["ear_holes"]:
+            return plate
+        ears = self.shape.ears
+        return lambda P: np.maximum(plate(P), -(ears(P) - EAR_HOLE_GAP))
+
+    def crown_shell(self, style: str = HAT_STYLE):
+        """The hat's crown: dome cut flat at its base and the front-to-back ridge."""
         spec = HAT[style]
-        dome, brim, peak = (sdf.ellipsoid(*spec[k]) for k in ("dome", "brim", "peak"))
+        dome = sdf.ellipsoid(*spec["dome"])
         (_, cy, cz), (_, ry, rz) = spec["dome"]
         a = np.radians(np.linspace(-RIDGE_SPAN, RIDGE_SPAN, 9))
         pts = np.stack([np.zeros_like(a), cy + 0.98 * ry * np.sin(a), cz + 0.98 * rz * np.cos(a)], axis=1)
         ridge = sdf.union([sdf.capsule(p, q, RIDGE_RADIUS) for p, q in zip(pts[:-1], pts[1:])])
-        base, ears = spec["base_z"], self.shape.ears
-
-        def f(P):
-            d = smax(dome(P), base - P[:, 2], 0.004)
-            d = smin(d, brim(P), 0.012)
-            d = smin(d, peak(P), 0.020)
-            d = smin(d, ridge(P), 0.010)
-            if spec["ear_holes"]:
-                d = smax(d, -(ears(P) - EAR_HOLE_GAP), 0.004)
-            return d
-        return f
+        base = spec["base_z"]
+        return lambda P: smin(smax(dome(P), base - P[:, 2], 0.004), ridge(P), 0.010)
 
     def build_hat(self, pal, style: str = HAT_STYLE) -> list:
         (_, cy, cz), (rx, ry, rz) = HAT[style]["dome"]

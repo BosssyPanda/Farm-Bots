@@ -2,13 +2,13 @@
 
 Bossy is the panda foreman mascot (AGENTS.md 6.5, asset table 6.7). This page records how the art lane builds him, the numbers behind the model, and where the build departs from the plan's wording. AGENTS.md wins any conflict.
 
-## Status (2026-12-07)
+## Status (2026-12-08)
 
 | Step | State |
 |---|---|
 | Deliverable 1: blockout turntable (8 angles, 1920×1080) + in-game frame (~100 px tall) | Done, `art/review/bossy/v2-r1/`; style questions answered (below) |
-| Deliverable 2: expression sheet (9 morphs) + 4 poses | Not started |
-| Deliverable 3: V2 technical pass (≤ 12k triangles, ≤ 4 influences, 38 bones, UVs, baked masks, GLB) | Not started |
+| Deliverable 2: expression sheet (rest + 9 morphs) + 4 poses | Done; rendered from the game model in `art/review/bossy/v2-r3/` |
+| Deliverable 3: V2 technical pass (≤ 12k triangles, ≤ 4 influences, 38 bones, UVs, baked masks, GLB) | Built inside every budget (numbers below); waiting on the founder's V2 decision |
 | V2 approval in `art/review/approvals.json` | Only after the founder approves |
 
 ## Founder rulings (2026-12-07)
@@ -17,7 +17,7 @@ Bossy is the panda foreman mascot (AGENTS.md 6.5, asset table 6.7). This page re
 - Head about 33% of total height. Eyes about 20% larger than life, so expressions read when Bossy is about 100 px tall in play.
 - The foreman kit stays: hard hat, work vest, clipboard, drone-pack.
 
-## Founder style answers (2026-12-07, after round 1)
+## Founder style answers
 
 | Question | Answer |
 |---|---|
@@ -28,6 +28,9 @@ Bossy is the panda foreman mascot (AGENTS.md 6.5, asset table 6.7). This page re
 | Rotors | Open propellers on an X frame; blur discs when spinning |
 | Clipboard sheet | Field printed as a 12 × 8 grid with planted cells, plus note lines |
 | Eyes | Brown iris #6B4528 with a thin white rim |
+| Brim edge (2026-12-08) | Crisp ring brim: the brim is its own ring of geometry, the ear notches cut where they were (+about 120 triangles) |
+
+The first seven answers date from 2026-12-07, after round 1.
 
 ## Dimensions
 
@@ -39,11 +42,12 @@ Meters, Z up, Bossy faces -Y, his left is +X. Source of truth: `art/blender/boss
 | Head, chin (z 0.80) to crown (z 1.20) | 0.40 = 33% of height |
 | Eyeball diameter | 0.033 (radius 0.0165), front 6 mm proud of the face |
 | Eyelid shell radius | eyeball + 2.2 mm; opening 104° wide, edges at +30° / -26° |
-| Hard hat ("ears through" fit) | dome radii 0.158 × 0.178 × 0.118, brim 0.171 × 0.191, visor reaching 6 cm past the dome, ear holes 7 mm clear of the ears |
+| Hard hat ("ears through" fit) | dome radii 0.158 × 0.178 × 0.118, brim 0.171 × 0.191, visor reaching 6 cm past the dome, brim plate 8 mm thick with a 4 mm half-round edge, ear holes 7 mm clear of the ears |
 | Vest | 12 mm outside the fur, hem at z 0.47; reflective bands 32 mm wide at z 0.530-0.562 and 0.612-0.644, shoulder bands at x ±0.068-0.098 |
 | Drone-pack | 0.27 × 0.124 × 0.28 box, tilted 12° to follow the back, front carved to a 6 mm gap over the vest |
 | Rotors | 4, radius 0.112, motor pods at z 0.835 (chin and shoulder height), at (±0.27, 0.22) and (±0.27, 0.54) |
 | Clipboard | 0.22 × 0.30 × 0.008 board in the left paw; paper 0.192 × 0.256 printed with a 12 × 8 grid |
+| Mouth | lip line 0.10 wide at z 0.884-0.889; lips 1.8 mm thick at the center, 1.0 mm at the corners |
 
 ## Colors
 
@@ -60,21 +64,97 @@ Meters, Z up, Bossy faces -Y, his left is +X. Source of truth: `art/blender/boss
 | led | #6CC56A (plan ok) | run-state LED |
 | board / paper / ink | #8A5A3C / #F4ECDD / #5A3B28 | clipboard |
 
+## Game model (V2 technical pass)
+
+### Numbers
+
+Build of sourceHash `c9ddf9e5d624…` (2026-12-08, before the docs and review files of that day; any script edit changes the hash).
+
+| Check | Budget | Built |
+|---|---|---|
+| Triangles | ≤ 12,000 | 11,854 |
+| Bone influences per vertex | ≤ 4 | body 4, face 3, kit 4 |
+| Deform bones | the plan's 38 | 38 |
+| Morphs | 9 | 9, every default weight 0 |
+| Textures | base 1024², normal 1024², ORM 512² | same, WebP quality 90 |
+| GLB from the headless export (before meshopt) | ≤ 1,600,000 B | 1,115,528 B |
+| Build time / peak memory (M2, 8 GB) | - | 48.8 s / 431 MB |
+
+| Object | Parts | Triangles |
+|---|---|---|
+| GEO_Bossy_Body | fur body | 6,600 |
+| GEO_Bossy_Face | eyelids 520, brows 118, mouth decal 72 | 710 |
+| GEO_Bossy_Eye.L / .R | eyeballs | 2 × 224 |
+| GEO_Bossy_Kit | hard hat 1,242, vest 982, drone-pack 796, rotor arms 318, straps + clipboard 338 | 3,676 |
+| GEO_Bossy_LED | run-state LED | 64 |
+| GEO_Bossy_Rotor.FL / FR / BL / BR | propellers | 236 |
+| FX_Bossy_Blur.FL / FR / BL / BR | spin-blur discs | 4 × 30 |
+| **Total** | | **11,854** |
+
+Materials: M_Bossy_Fur (sheen), M_Bossy_Kit, M_Bossy_Eye (clearcoat), M_Bossy_LED (emissive), M_Bossy_RotorBlur. All but the blur share one texture atlas.
+
+### Pipeline (`art/blender/bossy/game.py`)
+
+1. **Shapes.** Signed-distance functions in numpy for the body, face and kit (`anatomy.py`, `body.py`, `face.py`, `kit.py`), the same shapes the review renders use.
+2. **Decimated parts** (`lowpoly.py`): OpenVDB isosurface → Decimate (collapse, keeping triangles) to the part's budget → every vertex snapped back onto the exact surface → fold repair (collapses that keep the mesh manifold, then relaxation; faces buried inside another part are not judged) → gate: no turned-over faces, no loose or shared edges. Kept triangles matter: a quad the decimator joins back can come out concave in UV, and its two triangles then overlap there.
+3. **Parametric parts**, built at game resolution: eyelids, eyeballs, straps, clipboard, rotor blur discs, the hat's brim ring and the mouth decal.
+4. **UVs** (`lib/uvmap.py`): smart projection, then SLIM minimum stretch, then up to 4 rounds of cutting folded faces free. Texel size per part: fur, face and hat 3.07 mm; vest 3.07 mm; straps, pack and board 3.84 mm; eyes 0.77 mm; mouth 0.61 mm; paper 1.54 mm; rotors 5.12 mm. One atlas, checked so that no texel lies under two triangles (2048² test grid).
+5. **Baked masks** (`atlas.py`, `lib/texture.py`): every atlas texel is painted from the exact shapes (fur markings, vest and bands, irises, mouth, clipboard print), giving base 1024², a normal map 1024² from the exact surfaces, and ORM 512².
+6. **Rig and skin** (`rig.py`, `skin.py`): 38 deform bones; bone-heat weights, then confinement (jaw, ears, arms by geometry), the shoulder girdle under the vest, garments copying torso-side weights, at most 4 influences.
+7. **Morphs** (`morphs.py`): Basis + 9 on the face mesh (eyelids, brows, mouth decal). Each must move something and turn no face over. Each loads at weight 0.
+8. **Export** (`art/blender/build.py`, below).
+
+### Hard hat: decimated crown, ring brim
+
+Decimating the whole hat left 2-3 mm saw teeth along the brim's edge at title close-up; three fixes inside that method failed (2026-12-07). The founder's ruling (2026-12-08) splits the hat:
+
+- **Crown:** decimated to 540 triangles from its own shape: dome, ridge and smooth ear holes (4 mm blend).
+- **Brim:** a ring of 48 corners spaced evenly along the outline, 7 loops deep (2 hidden inside the crown, a support loop, the start, apex and underside of the 4 mm half-round edge, and a support loop below), lying exactly on the 8 mm plate.
+- **Ear notches:** an exact boolean cut against a cutter decimated to 500 triangles from the ears' shape (7 mm clearance, ±20 mm slab).
+- Crown and brim meet in a crease with no fillet; creases sharper than 60° stay sharp. 1,242 triangles in all.
+
+### Skinning: arms, vest and girdle
+
+| Problem (Celebrate pose, arms raised) | Fix | Measure |
+|---|---|---|
+| The vest copied weights from the hanging arm and rode up the raised arms | Garments (vest, straps) copy weights only from torso-side body triangles (every corner's arm share < 0.5) | Worst vest edge stretch 23.6× → 10.5× |
+| Body fur poked through the vest's armholes | Shoulder girdle: under the vest's cover, the arm chain's weight moves to the shoulder bone, fading over 30 mm from the armholes, collar, leg openings and hem; Celebrate adds a 12° shoulder shrug | Worst stretch 10.5× → 4.9×; vest edges stretched over 2×: 73 → 7 |
+
+Known residual: in Celebrate, a white sliver a few pixels wide shows at Bossy's right armpit between vest and arm at full resolution.
+
+### Morph default weights
+
+Blender 5.1 starts every new shape key at 1.0. Left there, the rest face showed all nine morphs at once (the mouth squeezed into a 4 × 58 mm vertical slit), and the GLB would have loaded with every morph on. `morphs.py` sets each new key to 0; `build.py` fails any GLB whose morphs load switched on (found and fixed 2026-12-08).
+
+### Export, contract and report
+
+```
+blender -b --factory-startup --python-exit-code 1 -P art/blender/build.py -- --asset bossy
+```
+
+- Exports `art/build/bossy.glb` (git-ignored): modifiers applied, deform bones only, morphs with normals, tangents, extras, actions, WebP images; no cameras or lights.
+- Checks it against `art/blender/bossy/contract.json`: budgets (triangles, influences, bytes, texture sizes per role), the 15 nodes, 38 bones, 9 morphs, 5 materials, clips (none yet), WebP only, no external URIs, no cameras or lights, every morph loading at 0. Any breach deletes the GLB and exits 1.
+- Writes `art/build/bossy.report.json`: asset, sourceHash, GLB path, size and sha256, budgets, facts. No timestamps, so an unchanged source gives an unchanged report.
+- `lib/glb.py` reads any GLB without Blender, for the same checks outside it.
+- Optimisation (meshopt, WebP re-encode, hashed names) and `npm run art:build` are the platform's.
+
 ## How the build departs from the plan's wording
 
-| Plan (AGENTS.md 6.5) | Build | Why |
+| Plan | Build | Why |
 |---|---|---|
-| Skin-modifier skeleton → subdivision → voxel remesh | Signed-distance shapes in numpy, meshed with Blender's bundled OpenVDB, vertices snapped onto the exact surface | Same intent (a smooth closed volume grown from a skeleton of simple shapes), but every proportion is a number in a script, the result is the same on every run, and the panda markings come from the same shapes (crisp edges that follow the creases) |
-| QuadriFlow "about 8k quads" | Target about 3,500 quads (7,000 triangles) for the body | 8k quads = 16k triangles, more than the whole 12k budget. Draft split: body 7,000; eyes 2 × 290; lids 520; brows 120; hat 900; vest 1,200; clipboard 250; pack 900; rotor arms 4 × 80; rotors 4 × 60; blur discs 4 × 32 ≈ 11.5k |
+| Skin-modifier skeleton → subdivision → voxel remesh (6.5) | Signed-distance shapes in numpy, meshed with Blender's bundled OpenVDB, vertices snapped onto the exact surface | Same intent (a smooth closed volume grown from a skeleton of simple shapes), but every proportion is a number in a script, the result is the same on every run, and the panda markings come from the same shapes |
+| QuadriFlow "about 8k quads" (6.5) | Decimated to 6,600 triangles for the body; 11,854 for the whole model | 8k quads = 16k triangles, more than the whole 12k budget |
+| V2 gate: "seamless loops" (9) | No clips yet: the contract's clip list is empty | The art lane's brief covers poses, not the animation clips |
+| V2 gate: "in-engine frames" (9) | Blender frames through the game camera (`--mode ingame`) | In-engine frames need the game's renderer (platform) |
 
-Both lines of AGENTS.md 6.5 need the coordinating session's update; the art lane does not edit AGENTS.md.
+These rows need the coordinating session's update; the art lane does not edit AGENTS.md.
 
 ## Review renders
 
 Command (headless, from the repo root):
 
 ```
-blender -b --factory-startup --python-exit-code 1 -P art/blender/fb_render.py -- --mode <mode> --out <folder>
+blender -b --factory-startup --python-exit-code 1 -P art/blender/fb_render.py -- --mode <mode> --out <folder> [--build game] [--save-blend <file> | --blend <file>]
 ```
 
 | Mode | Output |
@@ -83,11 +163,11 @@ blender -b --factory-startup --python-exit-code 1 -P art/blender/fb_render.py --
 | `closeup` | head, front and 3/4, 800×800 (face, hat and the title close-up) |
 | `turntable` | 8 views 45° apart at 1920×1080; the model turns under fixed lights |
 | `ingame` | 1920×1080 through the game camera: vertical FOV 30°, tilted 45°, 23.5 m away, Bossy about 100 px tall |
+| `expressions` | the rest face and each morph at full weight, one sheet |
+| `poses` | Idle, Celebrate, Sulk, TakeOff, one sheet |
 
-Lighting is the plan's golden hour: sun #FFD27A at 20° elevation, sky gradient #8FB8DE → #F4D9B0, Khronos PBR Neutral view transform. The turntable adds a warm rim light (sun color, 260 W). `--hat between_ears` swaps the hard-hat fit; `--parts body,face,hat` builds a subset.
+`--build game` renders the game model (default: the dense review model, about 650k triangles). `--save-blend` keeps the built scene; `--blend` renders a kept scene without rebuilding. Lighting is the plan's golden hour: sun #FFD27A at 20° elevation, sky gradient #8FB8DE → #F4D9B0, Khronos PBR Neutral view transform. The turntable adds a warm rim light (sun color, 260 W).
 
-Review meshes are dense (about 650k triangles in all). The V2 technical pass rebuilds every part inside the 12k budget.
+## sourceHash
 
-## sourceHash (deliverable 3)
-
-sha256 over the files under `art/blender/lib/`, `art/blender/bossy/`, `art/blender/build.py` and `art/palette.json`, sorted by path. Each file contributes its repo-relative path, a NUL byte, its bytes, and a NUL byte. `__pycache__` and `fb_render.py` (review only) are excluded. The founder's approval is recorded against this hash in `art/review/approvals.json`.
+`art/blender/lib/source_hash.py`. sha256 over these files, as repo-relative POSIX paths sorted by their UTF-8 bytes: `art/blender/build.py`, `art/palette.json`, `art/blender/lib/**/*.py`, and every `.py` and `.json` file under `art/blender/<asset>/`. Each file contributes its path, a NUL byte, its bytes and a NUL byte; the digest is 64 lowercase hex digits. `__pycache__` and the review-only `fb_render.py` are left out. If `palette.py` later reads `lib/design/tokens.json#diorama`, that file joins the inputs. The founder's approval is recorded against this hash in `art/review/approvals.json`.

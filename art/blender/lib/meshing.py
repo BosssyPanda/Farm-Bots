@@ -23,6 +23,107 @@ def to_mesh(name: str, verts: np.ndarray, faces: np.ndarray) -> bpy.types.Mesh:
     return me
 
 
+def polygons_mesh(name: str, verts: np.ndarray, polys: list, loop_uvs: np.ndarray | None = None) -> bpy.types.Mesh:
+    """Mesh from vertices and polygons of any size. ``loop_uvs`` holds one (u, v) row
+    per polygon corner, in polygon order, and becomes the UV map "UVMap"."""
+    verts = np.asarray(verts, dtype=np.float32)
+    sizes = np.array([len(p) for p in polys], dtype=np.int32)
+    loops = np.concatenate([np.asarray(p, dtype=np.int32) for p in polys])
+    me = bpy.data.meshes.new(name)
+    me.vertices.add(len(verts))
+    me.vertices.foreach_set("co", verts.ravel())
+    me.loops.add(len(loops))
+    me.loops.foreach_set("vertex_index", loops)
+    me.polygons.add(len(polys))
+    me.polygons.foreach_set("loop_start", np.concatenate([[0], np.cumsum(sizes)[:-1]]).astype(np.int32))
+    me.update(calc_edges=True)
+    if loop_uvs is not None:
+        uv = me.uv_layers.new(name="UVMap")
+        uv.data.foreach_set("uv", np.asarray(loop_uvs, dtype=np.float32).ravel())
+    if me.validate(verbose=False):
+        raise ValueError(f"meshing: {name} has invalid polygons")
+    return me
+
+
+def mesh_polygons(me: bpy.types.Mesh) -> list:
+    """Each polygon's vertex indices, in polygon order."""
+    loop_vert = np.empty(len(me.loops), dtype=np.int64)
+    me.loops.foreach_get("vertex_index", loop_vert)
+    starts = np.empty(len(me.polygons), dtype=np.int64)
+    totals = np.empty(len(me.polygons), dtype=np.int64)
+    me.polygons.foreach_get("loop_start", starts)
+    me.polygons.foreach_get("loop_total", totals)
+    return [loop_vert[s:s + t] for s, t in zip(starts, totals)]
+
+
+def loop_uvs(me: bpy.types.Mesh, name: str = "UVMap") -> np.ndarray:
+    """UVs of every polygon corner, in polygon order (the order ``polygons_mesh`` takes)."""
+    uv = np.empty(len(me.loops) * 2, dtype=np.float32)
+    me.uv_layers[name].data.foreach_get("uv", uv)
+    uv = uv.reshape(-1, 2)
+    starts = np.empty(len(me.polygons), dtype=np.int64)
+    totals = np.empty(len(me.polygons), dtype=np.int64)
+    me.polygons.foreach_get("loop_start", starts)
+    me.polygons.foreach_get("loop_total", totals)
+    return np.concatenate([uv[s:s + t] for s, t in zip(starts, totals)])
+
+
+def sharp_pairs(me: bpy.types.Mesh) -> np.ndarray:
+    """Vertex index pairs of the edges marked sharp, (k, 2)."""
+    attr = me.attributes.get("sharp_edge")
+    if attr is None or len(me.edges) == 0:
+        return np.zeros((0, 2), dtype=np.int64)
+    flags = np.zeros(len(me.edges), dtype=bool)
+    attr.data.foreach_get("value", flags)
+    ev = np.empty(len(me.edges) * 2, dtype=np.int64)
+    me.edges.foreach_get("vertices", ev)
+    return ev.reshape(-1, 2)[flags]
+
+
+def mark_sharp(me: bpy.types.Mesh, pairs: np.ndarray) -> None:
+    """Mark the edges between the given vertex pairs sharp."""
+    if len(pairs) == 0:
+        return
+    ev = np.empty(len(me.edges) * 2, dtype=np.int64)
+    me.edges.foreach_get("vertices", ev)
+    lookup = {(min(a, b), max(a, b)): i for i, (a, b) in enumerate(ev.reshape(-1, 2).tolist())}
+    flags = np.zeros(len(me.edges), dtype=bool)
+    for a, b in np.asarray(pairs).tolist():
+        flags[lookup[(min(a, b), max(a, b))]] = True
+    attr = me.attributes.get("sharp_edge") or me.attributes.new("sharp_edge", "BOOLEAN", "EDGE")
+    attr.data.foreach_set("value", flags)
+
+
+def join(name: str, objs: list) -> bpy.types.Object:
+    """One object from ``objs`` in the given order: world-space vertices, polygons,
+    UVMap, smooth flags, sharp edges and the first object's material. The sources
+    are removed."""
+    verts, polys, uvs, smooth, sharp, offset = [], [], [], [], [], 0
+    for obj in objs:
+        me = obj.data
+        mw = np.array(obj.matrix_world)
+        verts.append(vertices(me) @ mw[:3, :3].T + mw[:3, 3])
+        polys += [p + offset for p in mesh_polygons(me)]
+        uvs.append(loop_uvs(me))
+        flags = np.empty(len(me.polygons), dtype=bool)
+        me.polygons.foreach_get("use_smooth", flags)
+        smooth.append(flags)
+        sharp.append(sharp_pairs(me) + offset)
+        offset += len(me.vertices)
+    me = polygons_mesh(name, np.concatenate(verts), polys, np.concatenate(uvs))
+    me.polygons.foreach_set("use_smooth", np.concatenate(smooth))
+    mark_sharp(me, np.concatenate(sharp))
+    me.update()
+    joined = new_object(name, me)
+    joined.data.materials.append(objs[0].data.materials[0])
+    for obj in objs:
+        old = obj.data
+        bpy.data.objects.remove(obj, do_unlink=True)
+        if old.users == 0:
+            bpy.data.meshes.remove(old)
+    return joined
+
+
 def link(obj: bpy.types.Object, collection: bpy.types.Collection | None = None) -> bpy.types.Object:
     (collection or bpy.context.scene.collection).objects.link(obj)
     return obj

@@ -8,8 +8,8 @@ Bossy is the panda foreman mascot (AGENTS.md 6.5, asset table 6.7). This page re
 |---|---|
 | Deliverable 1: blockout turntable (8 angles, 1920×1080) + in-game frame (~100 px tall) | Done, `art/review/bossy/v2-r1/`; style questions answered (below) |
 | Deliverable 2: expression sheet (rest + 9 morphs) + 4 poses | Done; rendered from the game model in `art/review/bossy/v2-r3/` |
-| Deliverable 3: V2 technical pass (≤ 12k triangles, ≤ 4 influences, 38 bones, UVs, baked masks, GLB) | Built inside every budget (numbers below); waiting on the founder's V2 decision |
-| V2 approval in `art/review/approvals.json` | Only after the founder approves |
+| Deliverable 3: V2 technical pass (≤ 12k triangles, ≤ 4 influences, 38 bones, UVs, baked masks, GLB) | Built inside every budget (numbers below) |
+| V2 approval in `art/review/approvals.json` | Approved by the founder 2026-12-08, recorded against sourceHash `c9ddf9e5d624…` |
 
 ## Founder rulings (2026-12-07)
 
@@ -68,7 +68,7 @@ Meters, Z up, Bossy faces -Y, his left is +X. Source of truth: `art/blender/boss
 
 ### Numbers
 
-Build of sourceHash `c9ddf9e5d624…` (2026-12-08, before the docs and review files of that day; any script edit changes the hash).
+Build of sourceHash `c9ddf9e5d624…`, approved for V2 on 2026-12-08. Any edit to a hashed input (below) changes the hash and needs a rebuild and a new approval.
 
 | Check | Budget | Built |
 |---|---|---|

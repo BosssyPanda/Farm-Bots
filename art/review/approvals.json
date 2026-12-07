@@ -1,0 +1,16 @@
+{
+  "bossy": [
+    {
+      "gate": "V2",
+      "sourceHash": "c9ddf9e5d624ca14a46097481b58b2ecb78da5c965777bfe9b752700e8c86a82",
+      "glb": {
+        "sha256": "4b43f34ebff77db9f0ac3653231e3062ab24d3568d855ee16be869d5a4ec49c5",
+        "bytes": 1115528
+      },
+      "approvedBy": "founder",
+      "date": "2026-12-08",
+      "review": "art/review/bossy/v2-r3",
+      "notes": "Approved with the residual shown in the review: a small white sliver at Bossy's right armpit in the Celebrate pose, visible only at 1:1."
+    }
+  ]
+}

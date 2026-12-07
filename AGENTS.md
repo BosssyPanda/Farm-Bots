@@ -111,6 +111,7 @@ Rulings made after plan approval (same rules: final until the user changes them)
 | 2026-12-06 | Player Java | Also never in player-facing code: method references (`::`), switch expressions and arrow labels, text blocks, `instanceof` pattern matching, sealed types ([STYLE.md](docs/content/STYLE.md) §1, §11 Q1) |
 | 2026-12-06 | Player Java | No nested, local or anonymous classes: one top-level type per file, at most 12 files ([STYLE.md](docs/content/STYLE.md) §1). The Gate rejects each with a message naming the feature |
 | 2026-12-06 | `watch()` caps | Per run: at most 32 distinct names; each value is cut to 120 characters, ending in "…". Still display-only and never graded; the envelope's 2 MB cap applies on top (§5.3) |
+| 2026-12-07 | `watch()` name length | Each name is cut the same way to 40 characters; names that match in their first 40 characters are one watch. Stops a computed name from pushing frames out of the envelope (§5.3) |
 | 2026-12-06 | Test coverage | Dev-only coverage tools approved: `@vitest/coverage-v8` 4.1.9 (web app) and JaCoCo 0.8.16 (engine; agent and CLI jars from Maven Central, checksum-pinned, never committed). Milestone proof packs report coverage against the 80% target |
 | 2026-12-06 | Run request size | At most 12 files and 40 KB in total across all files (UTF-8 bytes), inside the 256 KB body cap (§5.5) |
 | 2026-12-06 | Mastery, one-objective concepts | A concept with a single objective (all 13 Observatory concepts) earns its 3 credits from passes on 3 different randomized variants of that objective (§5.6) |
@@ -210,7 +211,7 @@ Fate of the v1 files:
 **Per run**
 1. `Sandbox.create({source: snapshot, vcpus: 1, networkPolicy: "deny-all", persistent: false, timeout: 120 s})`. `persistent: false` fixes bug S9: SDK v2 sandboxes default to persistent.
 2. Write `farmbots.jar` (about 0.5 MB) and `req.json`.
-3. Run `java -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Xmx384m -XX:+ExitOnOutOfMemoryError -m farmbots/farmbots.cli.Main <mode>`.
+3. Run `java -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Xmx384m -XX:+ExitOnOutOfMemoryError -XX:+DisplayVMOutputToStderr -m farmbots/farmbots.cli.Main <mode>`. stdout carries only the envelope: `DisplayVMOutputToStderr` sends HotSpot's own messages (such as its OutOfMemoryError line) to stderr, and `ExitOnOutOfMemoryError` ends the JVM with exit 3 before any envelope is written, so the runner maps exit 3 to `memory_limit`.
 4. Respond, then stop the sandbox in `after()`.
 5. `outputFileTracingIncludes` bundles the jar and the snapshot id into the function.
 
@@ -250,7 +251,7 @@ Fate of the v1 files:
   - The v1 regex precheck becomes advisory only.
 - **Hidden harness:**
   - 20–40 cases per objective from a server seed, each on a fresh loader with 250 ms and 200k steps. The first failing case is shown in plain words.
-  - Grading observes only engine-owned state, return values and operation counters. **`watch()` is display-only** (at most 32 names per run, values cut to 120 characters; §2).
+  - Grading observes only engine-owned state, return values and operation counters. **`watch()` is display-only** (at most 32 names per run, names cut to 40 characters and values to 120; §2).
 - **Operation counting:** `Shelf.compare/swap` and `Ledger.probe` cost ticks and are the only way to read values (e.g. binary search ≤ ⌈log₂(n+1)⌉ probes).
 - **`BudgetStop extends Error`**, so `catch (Exception e)` cannot swallow the budget stop.
 

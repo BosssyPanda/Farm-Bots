@@ -1,0 +1,407 @@
+// @vitest-environment node
+// M1 step 2 acceptance (AGENTS.md §8 row 2): the real farmbots.jar, started the way the sandbox
+// starts it (production JVM flags, `-m farmbots/farmbots.cli.Main run <request>`), with no
+// --add-exports. Proves: engine mutators do not compile; catch (Exception) cannot swallow the budget
+// stop; a tick-free loop ends as time_limit with partial frames within 6.5 s; a 50,000-frame attempt
+// still yields a valid envelope of at most 2 MB; player output never reaches fd 1; the envelope is
+// written exactly once; malformed requests give infra_error.
+// The JDK 17 tests run (and fail) when no JDK 17 is installed; ALLOW_NO_JDK=1 skips them instead.
+import { spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { buildEngine } from "../../scripts/engine-build.mjs";
+import { resolveJava17 } from "../../scripts/java-env.mjs";
+
+// The sandbox's run flags (AGENTS.md §5.2 step 3; the "production flags" test below keeps them equal).
+const PRODUCTION_FLAGS = [
+  "-XX:+UseSerialGC",
+  "-XX:TieredStopAtLevel=1",
+  "-Xmx384m",
+  "-XX:+ExitOnOutOfMemoryError",
+  "-XX:+DisplayVMOutputToStderr",
+];
+const ENVELOPE_KEYS = ["v", "runId", "objectiveId", "status", "diagnostics", "run", "verdict", "meta"];
+const RUN_KEYS = [
+  "frames",
+  "frameCount",
+  "framesTruncated",
+  "ticks",
+  "tickLimit",
+  "stdout",
+  "stdoutTruncated",
+  "runtimeError",
+  "watchNamesDropped",
+];
+const MAX_ENVELOPE_BYTES = 2_000_000;
+const MAX_STDOUT_BYTES = 16 * 1024;
+const TIME_LIMIT_WALL_MS = 6_500;
+const RUN_DEADLINE_MS = 6_000;
+const EXIT_OK = 0;
+const EXIT_INFRA = 2;
+const EXIT_OUT_OF_MEMORY = 3; // -XX:+ExitOnOutOfMemoryError
+const SLOW_TEST_MS = 60_000;
+
+const scratch = mkdtempSync(join(tmpdir(), "farm-bots-engine-run-"));
+afterAll(() => rmSync(scratch, { recursive: true, force: true }));
+
+function jdk17Available() {
+  try {
+    resolveJava17();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+const runJdkTests = jdk17Available() || process.env.ALLOW_NO_JDK !== "1";
+
+/** A valid v2 run request for a strategy body; `overrides` replace top-level fields. */
+function request(body, overrides = {}) {
+  return {
+    v: 2,
+    runId: "run-test-1",
+    mode: "run",
+    objectiveId: "free-plot",
+    wrapper: "strategy-body",
+    files: [{ name: "Strategy.java", content: body }],
+    save: null,
+    ...overrides,
+  };
+}
+
+let requestCounter = 0;
+
+describe("production flags", () => {
+  it("equal the java command in AGENTS.md §5.2 step 3, so spec and tests cannot drift", () => {
+    const agents = readFileSync(new URL("../../AGENTS.md", import.meta.url), "utf8");
+    const section = agents.slice(agents.indexOf("### 5.2 "), agents.indexOf("### 5.3 "));
+    const command = /^3\. Run `java ((?:-\S+ )+)-m farmbots\/farmbots\.cli\.Main <mode>`/m.exec(section);
+    expect(command, "AGENTS.md §5.2 step 3 names the java command").not.toBeNull();
+    expect(command[1].trim().split(/\s+/)).toEqual(PRODUCTION_FLAGS);
+  });
+});
+
+describe.runIf(runJdkTests)("farmbots.jar run mode", () => {
+  let jar;
+  beforeAll(() => {
+    jar = buildEngine({ outDir: join(scratch, "build") }).jar;
+  }, 90_000);
+
+  /**
+   * Writes the request (an object, a string or raw bytes) to its own file and runs the engine on it.
+   * Returns the exit code, raw stdout/stderr, wall time from spawn to exit, and the parsed envelope
+   * when stdout holds exactly one JSON line.
+   */
+  function runEngine(payload) {
+    const file = join(scratch, `request-${++requestCounter}.json`);
+    const bytes = typeof payload === "object" && !(payload instanceof Uint8Array) ? JSON.stringify(payload) : payload;
+    writeFileSync(file, bytes);
+    return runEngineOnPath(file);
+  }
+
+  function runEngineOnPath(file) {
+    const java = join(resolveJava17(), "bin", "java");
+    const started = performance.now();
+    const child = spawnSync(java, [...PRODUCTION_FLAGS, "-p", jar, "-m", "farmbots/farmbots.cli.Main", "run", file], {
+      encoding: "buffer",
+      maxBuffer: 64 * 1024 * 1024,
+      timeout: 30_000,
+    });
+    const wallMs = Math.round(performance.now() - started);
+    const stdout = child.stdout.toString("utf8");
+    return { code: child.status, signal: child.signal, stdout, stdoutBytes: child.stdout.length, stderr: child.stderr.toString("utf8"), wallMs };
+  }
+
+  /** stdout must be exactly one JSON document on one line: the envelope, written once. */
+  function envelopeOf(result) {
+    expect(result.stdout.endsWith("\n"), `stdout: ${result.stdout.slice(0, 300)} stderr: ${result.stderr}`).toBe(true);
+    expect(result.stdout.indexOf("\n")).toBe(result.stdout.length - 1);
+    return JSON.parse(result.stdout);
+  }
+
+  it("runs a strategy body and answers with envelope v2", () => {
+    const result = runEngine(request("drone.moveEast();\ndrone.plant(Crop.WHEAT);\ndrone.watch(\"planted\", 1);\n"));
+    expect(result.code, result.stderr).toBe(EXIT_OK);
+    expect(result.stderr).toBe("");
+    const envelope = envelopeOf(result);
+    expect(Object.keys(envelope)).toEqual(ENVELOPE_KEYS);
+    expect(envelope).toMatchObject({ v: 2, runId: "run-test-1", objectiveId: "free-plot", status: "ok", diagnostics: [], verdict: null });
+    expect(Object.keys(envelope.run)).toEqual(RUN_KEYS);
+    expect(envelope.run).toMatchObject({ ticks: 3, tickLimit: 5_000, framesTruncated: false, runtimeError: null, watchNamesDropped: 0 });
+    expect(envelope.run.frames.map((frame) => frame.a)).toEqual(["move", "plant", "end"]);
+    expect(envelope.run.frameCount).toBe(3);
+    expect(envelope.run.frames[0]).toEqual({ t: 1, a: "move", x: 1, y: 0, d: {}, w: {} });
+    expect(envelope.run.frames[1]).toEqual({ t: 3, a: "plant", x: 1, y: 0, d: { "1,0": { crop: "WHEAT", plantedAt: 3, moisture: 0 } }, w: {} });
+    expect(envelope.run.frames[2]).toMatchObject({ a: "end", x: 1, y: 0, w: { planted: 1 } });
+    expect(envelope.meta.engineHash).toMatch(/^[0-9a-f]{16}$/);
+    expect(Object.keys(envelope.meta)).toEqual(["engineHash", "elapsedMs", "frameBytes"]);
+  }, SLOW_TEST_MS);
+
+  describe("sealed module: engine mutators do not compile", () => {
+    it("rejects farm.setSignal(...) as a compile error on the editor line", () => {
+      const result = runEngine(request("int[] tokens = {1, 2, 3};\nfarm.setSignal(tokens);\n"));
+      expect(result.code, result.stderr).toBe(EXIT_OK);
+      const envelope = envelopeOf(result);
+      expect(envelope.status).toBe("compile_error");
+      expect(envelope.run).toBeNull();
+      expect(envelope.diagnostics[0]).toMatchObject({ file: "Strategy.java", line: 2, col: 5 });
+      expect(envelope.diagnostics[0].code).toMatch(/^compiler\.err\.cant\.resolve/);
+      expect(envelope.diagnostics[0].message).toMatch(/setSignal/);
+    }, SLOW_TEST_MS);
+
+    it("rejects a cast to the engine's FarmWorld: package farmbots.core is not visible", () => {
+      const result = runEngine(request("((farmbots.core.FarmWorld) farm).advance(10);\n"));
+      const envelope = envelopeOf(result);
+      expect(envelope.status).toBe("compile_error");
+      expect(envelope.diagnostics[0]).toMatchObject({ code: "compiler.err.package.not.visible", line: 1 });
+    }, SLOW_TEST_MS);
+
+    it("rejects importing engine internals in a full source file", () => {
+      const source = "import farmbots.core.Budget;\npublic class Strategy {\n    public void run(Drone drone, Farm farm) {\n    }\n}\n";
+      const result = runEngine(request("", { wrapper: "none", files: [{ name: "Strategy.java", content: source }] }));
+      const envelope = envelopeOf(result);
+      expect(envelope.status).toBe("compile_error");
+      expect(envelope.diagnostics[0]).toMatchObject({ code: "compiler.err.package.not.visible", file: "Strategy.java", line: 1 });
+    }, SLOW_TEST_MS);
+  });
+
+  describe("catch (Exception) cannot swallow the budget stop", () => {
+    it("ends a tick-spending loop at the 5,000-tick budget although every call is wrapped in catch (Exception)", () => {
+      const body = [
+        "while (true) {",
+        "    try {",
+        "        drone.moveEast();",
+        "        drone.moveWest();",
+        "    } catch (Exception e) {",
+        "        System.out.println(\"swallowed \" + e);",
+        "    }",
+        "}",
+      ].join("\n");
+      const envelope = envelopeOf(runEngine(request(body)));
+      expect(envelope.status).toBe("ok");
+      expect(envelope.run.ticks).toBe(5_000);
+      expect(envelope.run.stdout).not.toMatch(/swallowed/);
+      expect(envelope.run.runtimeError).toBeNull();
+    }, SLOW_TEST_MS);
+
+    it("ends a tick-free engine-call loop at the step limit although it catches RuntimeException", () => {
+      const body = "while (true) {\n    try {\n        drone.x();\n    } catch (RuntimeException e) {\n        System.out.println(\"swallowed\");\n    }\n}\n";
+      const envelope = envelopeOf(runEngine(request(body)));
+      expect(envelope.status).toBe("time_limit");
+      expect(envelope.run.stdout).toBe("");
+    }, SLOW_TEST_MS);
+  });
+
+  describe("time limit", () => {
+    it("ends a tick-free while (true) as time_limit with partial frames within 6.5 s, end to end", () => {
+      const body = "drone.moveEast();\ndrone.moveEast();\ndrone.watch(\"before\", 2);\nwhile (true) {\n}\n";
+      const result = runEngine(request(body));
+      console.log(`tick-free while (true): wall ${result.wallMs} ms (limit ${TIME_LIMIT_WALL_MS} ms)`);
+      expect(result.code, result.stderr).toBe(EXIT_OK);
+      expect(result.wallMs).toBeLessThanOrEqual(TIME_LIMIT_WALL_MS);
+      const envelope = envelopeOf(result);
+      expect(envelope.status).toBe("time_limit");
+      expect(envelope.run.frames.map((frame) => frame.a)).toEqual(["move", "move", "end"]);
+      expect(envelope.run.frames.at(-1)).toMatchObject({ x: 2, y: 0, w: { before: 2 } });
+      expect(envelope.run.ticks).toBe(2);
+      expect(envelope.meta.elapsedMs).toBeGreaterThanOrEqual(RUN_DEADLINE_MS);
+    }, SLOW_TEST_MS);
+
+    it("stops a loop that still calls the engine at the deadline, before the watchdog has to", () => {
+      const body = "while (true) {\n    for (int i = 0; i < 2000000; i++) {\n    }\n    drone.x();\n}\n";
+      const result = runEngine(request(body));
+      console.log(`cooperative deadline: wall ${result.wallMs} ms`);
+      expect(result.wallMs).toBeLessThanOrEqual(TIME_LIMIT_WALL_MS);
+      const envelope = envelopeOf(result);
+      expect(envelope.status).toBe("time_limit");
+      expect(envelope.run.frames.map((frame) => frame.a)).toEqual(["end"]);
+    }, SLOW_TEST_MS);
+
+    it("writes one envelope when a finally block spins after the deadline stop", () => {
+      const body = "try {\n    while (true) {\n        drone.scan();\n        for (int i = 0; i < 2000000; i++) {\n        }\n    }\n} finally {\n    while (true) {\n    }\n}\n";
+      const result = runEngine(request(body));
+      console.log(`finally spin after deadline: wall ${result.wallMs} ms`);
+      expect(result.wallMs).toBeLessThanOrEqual(TIME_LIMIT_WALL_MS);
+      const envelope = envelopeOf(result);
+      expect(envelope.status).toBe("time_limit");
+      expect(envelope.run.frames.length).toBeGreaterThan(1);
+      expect(envelope.run.frames.at(-1).a).toBe("end");
+    }, SLOW_TEST_MS);
+  });
+
+  describe("envelope size", () => {
+    it("keeps the first 4,999 frames plus the final one when a program attempts 50,000 frames", () => {
+      const envelope = envelopeOf(runEngine(request("for (int i = 0; i < 50000; i++) {\n    drone.scan();\n}\n")));
+      expect(envelope.status).toBe("ok");
+      expect(envelope.run.frameCount).toBe(50_001);
+      expect(envelope.run.frames).toHaveLength(5_000);
+      expect(envelope.run.framesTruncated).toBe(true);
+      expect(envelope.run.frames.at(-1).a).toBe("end");
+    }, SLOW_TEST_MS);
+
+    it("stays a valid envelope of at most 2 MB when 50,000 frames each carry 6 changed 120-character watches", () => {
+      const body = [
+        "String big = \"\";",
+        "for (int i = 0; i < 200; i++) {",
+        "    big = big + \"x\";",
+        "}",
+        "for (int i = 0; i < 50000; i++) {",
+        "    for (int k = 0; k < 6; k++) {",
+        "        drone.watch(\"w\" + ((i * 6 + k) % 40), i + big);",
+        "    }",
+        "    drone.scan();",
+        "}",
+      ].join("\n");
+      const result = runEngine(request(body));
+      console.log(`50,000-frame attempt: envelope ${result.stdoutBytes - 1} bytes, wall ${result.wallMs} ms`);
+      expect(result.code, result.stderr).toBe(EXIT_OK);
+      expect(result.stdoutBytes - 1).toBeLessThanOrEqual(MAX_ENVELOPE_BYTES);
+      const envelope = envelopeOf(result);
+      expect(envelope.status).toBe("ok");
+      expect(envelope.run.frameCount).toBe(50_001);
+      expect(envelope.run.framesTruncated).toBe(true);
+      expect(envelope.run.frames.length).toBeLessThan(5_000);
+      expect(envelope.run.watchNamesDropped).toBe(8);
+      const last = envelope.run.frames.at(-1);
+      expect(last.a).toBe("end");
+      expect(Object.keys(last.w)).toHaveLength(32);
+      for (const value of Object.values(last.w)) {
+        expect([...value]).toHaveLength(120);
+        expect(value.endsWith("…")).toBe(true);
+      }
+    }, SLOW_TEST_MS);
+  });
+
+  describe("output isolation", () => {
+    it("captures System.out and System.err in run.stdout, capped at 16 KB, and never writes them to fd 1", () => {
+      const body = [
+        "for (int i = 0; i < 2000; i++) {",
+        "    System.out.println(\"out line \" + i);",
+        "    System.err.println(\"err line \" + i);",
+        "}",
+      ].join("\n");
+      const result = runEngine(request(body));
+      const envelope = envelopeOf(result);
+      expect(envelope.status).toBe("ok");
+      expect(envelope.run.stdout.startsWith("out line 0\nerr line 0\nout line 1\n")).toBe(true);
+      expect(Buffer.byteLength(envelope.run.stdout)).toBeLessThanOrEqual(MAX_STDOUT_BYTES);
+      expect(envelope.run.stdoutTruncated).toBe(true);
+      expect(result.stderr).toBe("");
+    }, SLOW_TEST_MS);
+
+    it("treats System.err output from a passing program as output, not as a runtime error (bug C8)", () => {
+      const envelope = envelopeOf(runEngine(request("System.err.println(\"just a note\");\ndrone.moveEast();\n")));
+      expect(envelope.status).toBe("ok");
+      expect(envelope.run.runtimeError).toBeNull();
+      expect(envelope.run.stdout).toBe("just a note\n");
+    }, SLOW_TEST_MS);
+  });
+
+  describe("runtime errors and memory", () => {
+    it("reports an exception's type, message and editor line, with the frames before it", () => {
+      const body = "drone.moveEast();\nint zero = 0;\nint result = 5 / zero;\ndrone.moveEast();\n";
+      const envelope = envelopeOf(runEngine(request(body)));
+      expect(envelope.status).toBe("runtime_error");
+      expect(envelope.run.runtimeError).toEqual({ type: "ArithmeticException", message: "/ by zero", file: "Strategy.java", line: 3 });
+      expect(envelope.run.frames.map((frame) => frame.a)).toEqual(["move", "end"]);
+    }, SLOW_TEST_MS);
+
+    it("reports an illegal drone move as a runtime error on the player's line", () => {
+      const envelope = envelopeOf(runEngine(request("drone.moveNorth();\n")));
+      expect(envelope.status).toBe("runtime_error");
+      expect(envelope.run.runtimeError).toMatchObject({ type: "IllegalStateException", file: "Strategy.java", line: 1 });
+    }, SLOW_TEST_MS);
+
+    it("exits 3 with no envelope when the heap runs out under -XX:+ExitOnOutOfMemoryError (the runner maps it to memory_limit)", () => {
+      const body = "int[][] hog = new int[100000][];\nfor (int i = 0; i < hog.length; i++) {\n    hog[i] = new int[100000];\n}\n";
+      const result = runEngine(request(body));
+      expect(result.code).toBe(EXIT_OUT_OF_MEMORY);
+      // -XX:+ExitOnOutOfMemoryError ends the JVM before any envelope exists, and
+      // -XX:+DisplayVMOutputToStderr sends HotSpot's "Terminating due to java.lang.OutOfMemoryError" line
+      // to stderr, so stdout stays empty (AGENTS.md §5.2 step 3).
+      expect(result.stdout).toBe("");
+      expect(result.stderr).toContain("OutOfMemoryError");
+    }, SLOW_TEST_MS);
+  });
+
+  describe("malformed requests give infra_error", () => {
+    const valid = JSON.stringify(request("drone.moveEast();\n"));
+    const withFiles = (files, extra = {}) => JSON.stringify(request("", { files, ...extra }));
+    const nested = "[".repeat(1_000) + "]".repeat(1_000);
+    const cases = [
+      ["an empty file", ""],
+      ["only whitespace", " \n\t "],
+      ["text that is not JSON", "hello"],
+      ["a truncated object", '{"v":2,'],
+      ["a top-level array", "[]"],
+      ["a top-level string", '"run"'],
+      ["trailing garbage", `${valid}x`],
+      ["two documents", `${valid}${valid}`],
+      ["invalid UTF-8", Buffer.from([0x7b, 0x22, 0xc3, 0x28, 0x22, 0x3a, 0x31, 0x7d])],
+      ["a byte order mark", Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), Buffer.from(valid)])],
+      ["a duplicate key", valid.replace('"v":2', '"v":2,"v":2')],
+      ["an unknown key", valid.replace('"v":2', '"v":2,"extra":1')],
+      ["a missing key", JSON.stringify({ ...request(""), files: undefined })],
+      ["version 1", valid.replace('"v":2', '"v":1')],
+      ["version as a string", valid.replace('"v":2', '"v":"2"')],
+      ["version 2.0", valid.replace('"v":2', '"v":2.0')],
+      ["a debug request sent to run mode", valid.replace('"mode":"run"', '"mode":"debug"')],
+      ["an unknown mode", valid.replace('"mode":"run"', '"mode":"sprint"')],
+      ["an unknown wrapper", valid.replace('"wrapper":"strategy-body"', '"wrapper":"full"')],
+      ["no files", withFiles([])],
+      ["13 files", withFiles(Array.from({ length: 13 }, (_, i) => ({ name: `F${i}.java`, content: "" })), { wrapper: "none" })],
+      ["a lowercase file name", withFiles([{ name: "strategy.java", content: "" }])],
+      ["a path in the file name", withFiles([{ name: "../Strategy.java", content: "" }], { wrapper: "none" })],
+      ["a non-Java file name", withFiles([{ name: "Strategy.txt", content: "" }], { wrapper: "none" })],
+      ["two files for a strategy body", withFiles([{ name: "Strategy.java", content: "" }, { name: "Helper.java", content: "" }])],
+      ["a strategy body not named Strategy.java", withFiles([{ name: "Main.java", content: "" }])],
+      ["duplicate file names", withFiles([{ name: "A.java", content: "" }, { name: "A.java", content: "" }], { wrapper: "none" })],
+      ["file content that is not a string", withFiles([{ name: "Strategy.java", content: 42 }])],
+      ["a file with an extra key", withFiles([{ name: "Strategy.java", content: "", path: "x" }])],
+      ["40 KB + 1 byte of sources in total", withFiles([{ name: "A.java", content: "a".repeat(20_480) }, { name: "B.java", content: "b".repeat(20_481) }], { wrapper: "none" })],
+      ["a run id with a space", valid.replace('"runId":"run-test-1"', '"runId":"run test"')],
+      ["an uppercase objective id", valid.replace('"objectiveId":"free-plot"', '"objectiveId":"Free-Plot"')],
+      ["a save that is a number", valid.replace('"save":null', '"save":42')],
+      ["nesting 1,000 levels deep", valid.replace('"save":null', `"save":{"deep":${nested}}`)],
+      ["an unterminated string", '{"v":2,"runId":"abc'],
+      ["a raw newline inside a string", valid.replace("drone.moveEast();\\n", "drone.moveEast();\n")],
+      ["a bad escape", valid.replace("drone.moveEast();\\n", "drone.moveEast();\\x")],
+      ["a bad unicode escape", valid.replace("drone.moveEast();\\n", "drone.moveEast();\\u12G4")],
+      ["a number with a leading zero", valid.replace('"v":2', '"v":02')],
+      ["a NaN literal", valid.replace('"save":null', '"save":NaN')],
+      ["a 250,000-digit number", valid.replace('"save":null', `"save":{"n":${"7".repeat(250_000)}}`)],
+      ["a request over 256 KB", valid.replace('"save":null', `"save":{"pad":"${"p".repeat(256 * 1024)}"}`)],
+    ];
+
+    it("covers at least 20 malformed inputs", () => {
+      expect(cases.length).toBeGreaterThanOrEqual(20);
+    });
+
+    it.each(cases)("%s", (_label, payload) => {
+      const result = runEngine(payload);
+      expect(result.code, result.stderr).toBe(EXIT_INFRA);
+      const envelope = envelopeOf(result);
+      expect(Object.keys(envelope)).toEqual(ENVELOPE_KEYS);
+      expect(envelope).toMatchObject({ v: 2, status: "infra_error", run: null, verdict: null, runId: null, objectiveId: null });
+      expect(envelope.diagnostics[0].code).toBe("infra-request");
+      expect(result.stderr.trim().split("\n")).toHaveLength(1);
+    }, SLOW_TEST_MS);
+
+    it.each([
+      ["a request path that does not exist", (dir) => join(dir, "missing.json")],
+      ["a request path that is a folder", (dir) => dir],
+    ])("%s", (_label, pathOf) => {
+      const dir = join(scratch, `paths-${++requestCounter}`);
+      mkdirSync(dir, { recursive: true });
+      const result = runEngineOnPath(pathOf(dir));
+      expect(result.code).toBe(EXIT_INFRA);
+      expect(envelopeOf(result)).toMatchObject({ status: "infra_error", run: null });
+    }, SLOW_TEST_MS);
+  });
+});
+
+describe.skipIf(runJdkTests)("farmbots.jar run mode", () => {
+  it("SKIPPED: no JDK 17 on this machine and ALLOW_NO_JDK=1", () => {});
+});

@@ -1,23 +1,40 @@
 package farmbots.cli;
 
+import farmbots.core.Clock;
+import farmbots.core.EnvelopeSink;
+import farmbots.core.Halter;
+import farmbots.core.Limits;
+import java.io.FileDescriptor;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 
 /**
- * Engine entry point: {@code java -m farmbots/farmbots.cli.Main <mode>} (AGENTS.md §5.2).
- * M1 step 1 implements {@code --version}; the run, drill and debug modes arrive in steps 2, 4 and 11.
- * Infrastructure errors print one line to stderr and exit 2.
+ * Engine entry point: {@code java -m farmbots/farmbots.cli.Main <mode>} (AGENTS.md \u00A75.2).
+ * {@code --version} prints the engine identity; {@code run <request.json>} runs a request and writes one
+ * envelope to fd 1 (RunCommand). The drill and debug modes arrive in steps 4 and 11. Unknown arguments
+ * print one line to stderr and exit 2.
  */
 public final class Main {
     private static final String HASH_RESOURCE = "engine-hash.txt";
-    private static final int ENGINE_HASH_LENGTH = 16;
+    static final int ENGINE_HASH_LENGTH = 16;
     private static final int EXIT_INFRA = 2;
 
     private Main() {
     }
 
     public static void main(String[] args) {
+        if (args.length == 2 && RunCommand.MODE.equals(args[0])) {
+            PrintStream stderr = new PrintStream(new FileOutputStream(FileDescriptor.err), true, StandardCharsets.UTF_8);
+            EnvelopeSink sink = new EnvelopeSink(new FileOutputStream(FileDescriptor.out), stderr);
+            RunCommand command = new RunCommand(Clock.SYSTEM, JvmStart.RUNTIME, sink, stderr, Halter.RUNTIME, Limits.RUN_DEADLINE_MILLIS,
+                    Limits.WATCHDOG_GRACE_MILLIS);
+            // halt, not exit: player shutdown hooks and threads must not delay or change the exit.
+            Halter.RUNTIME.halt(command.execute(args[1]));
+            return;
+        }
         if (args.length == 1 && "--version".equals(args[0])) {
             String engineHash;
             try {
@@ -30,7 +47,7 @@ public final class Main {
                     + "\",\"java\":\"" + System.getProperty("java.version") + "\"}");
             return;
         }
-        fail("unsupported arguments; only --version exists before M1 step 2");
+        fail("unsupported arguments; use --version or run <request.json>");
     }
 
     /** Prints one line to stderr and exits with the infrastructure code. */

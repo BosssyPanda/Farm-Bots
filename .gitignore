@@ -28,3 +28,6 @@ coverage/
 
 # Spike build outputs (spikes/s2-compile-gate/run.mjs rebuilds them)
 spikes/**/*.jar
+
+# Scratch logs written during milestone steps; the committed proof pack lives in proof/<M>/<date>-<sha>/
+proof/*/work/

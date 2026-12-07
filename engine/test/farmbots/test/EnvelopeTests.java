@@ -1,0 +1,119 @@
+package farmbots.test;
+
+import static farmbots.test.TestKit.check;
+import static farmbots.test.TestKit.equal;
+import static farmbots.test.TestKit.thrown;
+
+import farmbots.core.Diagnostic;
+import farmbots.core.Envelope;
+import farmbots.core.FrameRecorder;
+import farmbots.core.JsonOut;
+import farmbots.core.Limits;
+import farmbots.core.Status;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+
+/** Envelope v2: field order, the run section, the diagnostics cap and the 2 MB cap (blueprint "Envelope v2"). */
+final class EnvelopeTests {
+    private static final String HASH = "0123456789abcdef";
+
+    private EnvelopeTests() {
+    }
+
+    static String text(Envelope envelope) {
+        return new String(envelope.toJson(), StandardCharsets.UTF_8);
+    }
+
+    /** frames 0..count-1 of about padChars bytes each, then an end frame of about endPadChars bytes. */
+    static FrameRecorder.Recording recording(int count, int padChars, int endPadChars) {
+        List<String> frames = new ArrayList<>();
+        for (int i = 0; i < count; i++) {
+            frames.add("{\"t\":" + i + ",\"a\":\"scan\",\"x\":0,\"y\":0,\"d\":{},\"w\":{\"pad\":\"" + "p".repeat(padChars) + "\"}}");
+        }
+        frames.add("{\"t\":" + count + ",\"a\":\"end\",\"x\":0,\"y\":0,\"d\":{},\"w\":{\"pad\":\"" + "e".repeat(endPadChars) + "\"}}");
+        return new FrameRecorder.Recording(frames, count + 1, false, 0, 0);
+    }
+
+    static String framesArray(String json) {
+        int start = json.indexOf("\"frames\":") + "\"frames\":".length();
+        int end = json.indexOf(",\"frameCount\":");
+        return json.substring(start, end);
+    }
+
+    static void register(TestKit kit) {
+        kit.test("envelope: a compile error has the v2 keys in order and a null run", () -> {
+            Diagnostic error = new Diagnostic("compiler.err.expected", "Strategy.java", 1, 3, 1, 3, "';' expected", null, null);
+            String json = text(new Envelope(Status.COMPILE_ERROR, "r1", "free-plot", List.of(error), null, HASH, 12));
+            equal("{\"v\":2,\"runId\":\"r1\",\"objectiveId\":\"free-plot\",\"status\":\"compile_error\",\"diagnostics\":[" + error.json()
+                    + "],\"run\":null,\"verdict\":null,\"meta\":{\"engineHash\":\"" + HASH + "\",\"elapsedMs\":12,\"frameBytes\":0}}", json, "envelope");
+        });
+
+        kit.test("envelope: an infra error before the request was read has null ids", () -> {
+            String json = text(new Envelope(Status.INFRA_ERROR, null, null, List.of(Diagnostic.engine("infra-request", "bad")), null, HASH, 1));
+            check(json.startsWith("{\"v\":2,\"runId\":null,\"objectiveId\":null,\"status\":\"infra_error\","), "json: " + json);
+        });
+
+        kit.test("envelope: the run section carries the recording, the limits, the output and the runtime error", () -> {
+            Fixture f = Fixture.plot(3, 1);
+            f.drone.moveEast();
+            Envelope.RunPart run = new Envelope.RunPart(f.recorder.finish(), 5_000, "hi\n", false,
+                    new Envelope.RuntimeError("ArithmeticException", "/ by zero", "Strategy.java", 3));
+            String json = text(new Envelope(Status.RUNTIME_ERROR, "r1", "free-plot", List.of(), run, HASH, 40));
+            String frames = framesArray(json);
+            check(json.contains("\"run\":{\"frames\":" + frames + ",\"frameCount\":2,\"framesTruncated\":false,\"ticks\":1,\"tickLimit\":5000,"
+                    + "\"stdout\":\"hi\\n\",\"stdoutTruncated\":false,\"runtimeError\":{\"type\":\"ArithmeticException\",\"message\":\"/ by zero\","
+                    + "\"file\":\"Strategy.java\",\"line\":3},\"watchNamesDropped\":0},\"verdict\":null,"), "run section: " + json);
+            check(json.endsWith("\"frameBytes\":" + JsonOut.utf8Length(frames) + "}}"), "frameBytes: " + json);
+        });
+
+        kit.test("envelope: a runtime error without a player line has file and line null; no runtime error is null", () -> {
+            Envelope.RunPart withoutLine = new Envelope.RunPart(recording(0, 1, 1), 5_000, "", false,
+                    new Envelope.RuntimeError("StackOverflowError", "", null, null));
+            check(text(new Envelope(Status.RUNTIME_ERROR, "r", "o", List.of(), withoutLine, HASH, 1)).contains("\"file\":null,\"line\":null}"), "null file and line");
+            Envelope.RunPart clean = new Envelope.RunPart(recording(0, 1, 1), 5_000, "", true, null);
+            check(text(new Envelope(Status.OK, "r", "o", List.of(), clean, HASH, 1)).contains("\"stdoutTruncated\":true,\"runtimeError\":null,"), "null error");
+        });
+
+        kit.test("envelope: keeps at most 50 diagnostics", () -> {
+            List<Diagnostic> many = new ArrayList<>();
+            for (int i = 0; i < 80; i++) {
+                many.add(Diagnostic.engine("d" + i, "m"));
+            }
+            Envelope envelope = new Envelope(Status.COMPILE_ERROR, "r", "o", many, null, HASH, 1);
+            equal(Limits.MAX_DIAGNOSTICS, envelope.diagnostics().size(), "diagnostics");
+            check(text(envelope).contains("\"code\":\"d49\"") && !text(envelope).contains("\"code\":\"d50\""), "first 50 kept");
+        });
+
+        kit.test("envelope: drops frames from the end of the prefix to fit 2,000,000 bytes and keeps the end frame", () -> {
+            FrameRecorder.Recording big = recording(Limits.MAX_FRAMES - 1, 1_000, 500);
+            Envelope.RunPart run = new Envelope.RunPart(big, 5_000, "", false, null);
+            byte[] bytes = new Envelope(Status.OK, "r", "o", List.of(), run, HASH, 1).toJson();
+            check(bytes.length <= Limits.MAX_ENVELOPE_BYTES, "envelope bytes " + bytes.length);
+            String json = new String(bytes, StandardCharsets.UTF_8);
+            check(json.contains("\"framesTruncated\":true"), "framesTruncated");
+            check(json.contains("\"frameCount\":5000"), "frameCount counts every frame");
+            String frames = framesArray(json);
+            check(frames.endsWith("\"e\"}}]") || frames.contains("\"a\":\"end\""), "end frame kept");
+            int kept = frames.split("\"a\":\"scan\"", -1).length - 1;
+            check(kept > 1_000 && kept < Limits.MAX_FRAMES - 1, "kept a prefix of " + kept);
+            check(frames.contains("{\"t\":" + (kept - 1) + ",\"a\":\"scan\"") && !frames.contains("{\"t\":" + kept + ",\"a\":\"scan\""),
+                    "the kept frames are a prefix");
+            int nextFrame = JsonOut.utf8Length(big.frames().get(kept)) + 1;
+            check(bytes.length + nextFrame > Limits.MAX_ENVELOPE_BYTES, "no room for one more frame");
+            check(json.endsWith("\"frameBytes\":" + JsonOut.utf8Length(frames) + "}}"), "frameBytes");
+        });
+
+        kit.test("envelope: an end frame that cannot fit leaves frames [] and flags truncation", () -> {
+            FrameRecorder.Recording huge = recording(3, 10, Limits.MAX_ENVELOPE_BYTES);
+            String json = text(new Envelope(Status.OK, "r", "o", List.of(), new Envelope.RunPart(huge, 5_000, "", false, null), HASH, 1));
+            check(json.contains("\"run\":{\"frames\":[],\"frameCount\":4,\"framesTruncated\":true,"), "json: " + json.substring(0, 200));
+            check(json.endsWith("\"frameBytes\":2}}"), "frameBytes of []");
+        });
+
+        kit.test("envelope: refuses an envelope whose fixed parts alone pass the cap", () -> {
+            String hugeId = "r".repeat(Limits.MAX_ENVELOPE_BYTES);
+            thrown(IllegalStateException.class, () -> new Envelope(Status.OK, hugeId, "o", List.of(), null, HASH, 1).toJson());
+        });
+    }
+}

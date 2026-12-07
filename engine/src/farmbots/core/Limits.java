@@ -1,0 +1,66 @@
+package farmbots.core;
+
+/**
+ * Every number the engine enforces, in one place (AGENTS.md \u00A75.2, \u00A75.3, \u00A75.5; blueprint D2, D9; user
+ * ruling 2026-12-06 on request limits). The run API (M1 step 6) checks the same request limits before
+ * a run starts and mirrors these values. KB means 1,024 bytes; byte counts are UTF-8.
+ */
+public final class Limits {
+    // Run request, contract v2 (AGENTS.md \u00A75.5; user ruling 2026-12-06).
+    /** The whole request file: the HTTP request body cap. */
+    public static final int MAX_REQUEST_BYTES = 256 * 1024;
+    /** Player source files per request. */
+    public static final int MAX_FILES = 12;
+    /** All files' contents together, counted in UTF-8 bytes (not per file). */
+    public static final int MAX_SOURCE_BYTES = 40 * 1024;
+    /** A player file name: one top-level type per file. */
+    public static final String FILE_NAME_PATTERN = "[A-Z]\\w{0,40}\\.java";
+    /** A run id chosen by the run API. */
+    public static final String RUN_ID_PATTERN = "[A-Za-z0-9_-]{1,64}";
+    /** An objective id: lowercase words joined by hyphens, at most MAX_OBJECTIVE_ID_CHARS. */
+    public static final String OBJECTIVE_ID_PATTERN = "[a-z0-9]+(-[a-z0-9]+)*";
+    public static final int MAX_OBJECTIVE_ID_CHARS = 64;
+    /** Nesting depth the request parser accepts. */
+    public static final int MAX_JSON_DEPTH = 64;
+    /** Longest JSON number token the request parser reads; longer ones are refused before any numeric parsing. */
+    public static final int MAX_NUMBER_CHARS = 32;
+
+    // Run mode budgets (AGENTS.md \u00A75.2 and \u00A75.3; blueprint D2).
+    public static final int RUN_TICK_LIMIT = 5_000;
+    public static final int RUN_STEP_LIMIT = 1_000_000;
+    /** Wall-clock deadline, counted from the engine's main(); after it every engine call stops the run. */
+    public static final long RUN_DEADLINE_MILLIS = 6_000;
+    /** After deadline + grace the watchdog writes the time_limit envelope itself and halts the JVM. */
+    public static final long WATCHDOG_GRACE_MILLIS = 250;
+
+    // Tick costs (AGENTS.md \u00A75.3; blueprint Budget row). Reads, scans and watches cost no ticks.
+    public static final int MOVE_TICKS = 1;
+    public static final int PLANT_TICKS = 2;
+    public static final int HARVEST_TICKS = 2;
+
+    // Output caps (AGENTS.md \u00A75.2; blueprint D9 for watch()).
+    /** Frames per run: the first MAX_FRAMES - 1 plus the final frame. */
+    public static final int MAX_FRAMES = 5_000;
+    /** Captured player System.out plus System.err. */
+    public static final int MAX_STDOUT_BYTES = 16 * 1024;
+    /** The envelope's JSON text: 2 MB read as 2,000,000 bytes, which also satisfies 2 x 1,048,576. */
+    public static final int MAX_ENVELOPE_BYTES = 2_000_000;
+    public static final int MAX_DIAGNOSTICS = 50;
+    public static final int MAX_WATCH_NAMES = 32;
+    /** A watched String value longer than this is cut to this many characters, ending in an ellipsis. */
+    public static final int MAX_WATCH_VALUE_CHARS = 120;
+    /** Watch names are cut to this many characters (provisional, awaiting the user's confirmation); cut names that match are one watch. */
+    public static final int MAX_WATCH_NAME_CHARS = 40;
+    /** watchNamesDropped counts distinct ignored names up to this number. */
+    public static final int MAX_DROPPED_WATCH_NAMES_COUNTED = 1_000;
+    /** Diagnostic and runtime-error messages are cut to this many characters, ending in an ellipsis. */
+    public static final int MAX_MESSAGE_CHARS = 1_000;
+
+    // The plot a run uses until M1 step 5 selects the objective's scenario from the registry.
+    // Placeholder: 12 x 8 is the Home Farm field socket (AGENTS.md \u00A76.6), empty, drone at (0, 0).
+    public static final int FREE_PLOT_WIDTH = 12;
+    public static final int FREE_PLOT_HEIGHT = 8;
+
+    private Limits() {
+    }
+}

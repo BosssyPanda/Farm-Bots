@@ -1,0 +1,156 @@
+package farmbots.core;
+
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+
+/**
+ * The engine's answer, envelope v2 (blueprint "Envelope v2"; AGENTS.md \u00A75.5 RunResponse, which also
+ * carries runId and objectiveId):
+ *
+ * <pre>
+ * {"v":2,"runId","objectiveId","status","diagnostics":[...],
+ *  "run":{"frames","frameCount","framesTruncated","ticks","tickLimit","stdout","stdoutTruncated",
+ *         "runtimeError":null|{"type","message","file","line"},"watchNamesDropped"} | null,
+ *  "verdict":null,
+ *  "meta":{"engineHash","elapsedMs","frameBytes"}}
+ * </pre>
+ *
+ * The JSON text is at most {@link Limits#MAX_ENVELOPE_BYTES} UTF-8 bytes: when the frames do not fit,
+ * it keeps the longest prefix of them that does plus the end frame (a keyframe, see FrameRecorder),
+ * and as a last resort no frames. Every other part is already capped. The verdict arrives with the
+ * harness (M1 step 4).
+ *
+ * <p>meta.elapsedMs counts from the JVM's start (the OS's process start time, which also anchors the
+ * run deadline), so it includes JVM boot; it is 0 when that start is unknown (an infra_error envelope).
+ */
+public record Envelope(Status status, String runId, String objectiveId, List<Diagnostic> diagnostics, RunPart run, String engineHash,
+        long elapsedMs) {
+    public static final int VERSION = 2;
+    private static final int MAX_FRAME_BYTES_DIGITS = Integer.toString(Limits.MAX_ENVELOPE_BYTES).length();
+
+    /** What ran: the recording plus the run's limits and output. runtimeError is null unless status is runtime_error. */
+    public record RunPart(FrameRecorder.Recording recording, int tickLimit, String stdout, boolean stdoutTruncated,
+            RuntimeError runtimeError) {
+    }
+
+    /**
+     * An exception that ended the run: its class's simple name, its message, and the player file and editor
+     * line it was thrown from (both null when no player frame is known).
+     */
+    public record RuntimeError(String type, String message, String file, Integer line) {
+        public RuntimeError {
+            if ((file == null) != (line == null)) {
+                throw new IllegalArgumentException("a runtime error's file and line are both known or both null");
+            }
+            type = JsonOut.cut(type, Limits.MAX_MESSAGE_CHARS);
+            message = JsonOut.cut(message == null ? "" : message, Limits.MAX_MESSAGE_CHARS);
+        }
+    }
+
+    public Envelope {
+        diagnostics = List.copyOf(diagnostics.size() > Limits.MAX_DIAGNOSTICS ? diagnostics.subList(0, Limits.MAX_DIAGNOSTICS) : diagnostics);
+    }
+
+    /** The envelope's JSON text as UTF-8 bytes, at most {@link Limits#MAX_ENVELOPE_BYTES}. */
+    public byte[] toJson() {
+        StringBuilder before = new StringBuilder(256);
+        before.append("{\"v\":").append(VERSION).append(",\"runId\":");
+        JsonOut.string(before, runId).append(",\"objectiveId\":");
+        JsonOut.string(before, objectiveId).append(",\"status\":\"").append(status.wire()).append("\",\"diagnostics\":[");
+        for (int i = 0; i < diagnostics.size(); i++) {
+            before.append(i == 0 ? "" : ",").append(diagnostics.get(i).json());
+        }
+        before.append("],\"run\":");
+        if (run == null) {
+            return checked(before.append("null").append(tail(0)).toString());
+        }
+        before.append("{\"frames\":");
+        return checked(withFrames(before.toString()));
+    }
+
+    /** Picks the frames that fit and renders the whole envelope around them. */
+    private String withFrames(String before) {
+        List<String> frames = run.recording().frames();
+        int count = frames.size();
+        int[] sizes = new int[count];
+        int all = 2 + Math.max(0, count - 1);
+        for (int i = 0; i < count; i++) {
+            sizes[i] = JsonOut.utf8Length(frames.get(i));
+            all += sizes[i];
+        }
+        int beforeBytes = JsonOut.utf8Length(before);
+        boolean recordedTruncated = run.recording().truncated();
+        if (beforeBytes + all + afterBytes(recordedTruncated) <= Limits.MAX_ENVELOPE_BYTES) {
+            return render(before, frames, count - 1, recordedTruncated);
+        }
+        int available = Limits.MAX_ENVELOPE_BYTES - beforeBytes - afterBytes(true);
+        int content = 2 + sizes[count - 1];
+        if (content > available) {
+            return render(before, List.of(), 0, true);
+        }
+        int kept = 0;
+        while (kept < count - 1 && content + sizes[kept] + 1 <= available) {
+            content += sizes[kept] + 1;
+            kept++;
+        }
+        return render(before, frames, kept, true);
+    }
+
+    /** Renders the first `kept` frames plus the last one (or no frames when the list is empty). */
+    private String render(String before, List<String> frames, int kept, boolean framesTruncated) {
+        StringBuilder array = new StringBuilder();
+        array.append('[');
+        if (!frames.isEmpty()) {
+            for (int i = 0; i < kept; i++) {
+                array.append(frames.get(i)).append(',');
+            }
+            array.append(frames.get(frames.size() - 1));
+        }
+        array.append(']');
+        int frameBytes = JsonOut.utf8Length(array);
+        return before + array + after(framesTruncated, frameBytes);
+    }
+
+    private String after(boolean framesTruncated, int frameBytes) {
+        FrameRecorder.Recording recording = run.recording();
+        StringBuilder out = new StringBuilder(256);
+        out.append(",\"frameCount\":").append(recording.frameCount())
+                .append(",\"framesTruncated\":").append(framesTruncated)
+                .append(",\"ticks\":").append(recording.ticksUsed())
+                .append(",\"tickLimit\":").append(run.tickLimit())
+                .append(",\"stdout\":");
+        JsonOut.string(out, run.stdout()).append(",\"stdoutTruncated\":").append(run.stdoutTruncated()).append(",\"runtimeError\":");
+        RuntimeError error = run.runtimeError();
+        if (error == null) {
+            out.append("null");
+        } else {
+            out.append("{\"type\":");
+            JsonOut.string(out, error.type()).append(",\"message\":");
+            JsonOut.string(out, error.message()).append(",\"file\":");
+            JsonOut.string(out, error.file()).append(",\"line\":").append(error.line()).append('}');
+        }
+        out.append(",\"watchNamesDropped\":").append(recording.watchNamesDropped()).append('}');
+        return out.append(tail(frameBytes)).toString();
+    }
+
+    /** The bytes after the frames array, counting frameBytes at its widest (the cap's digit count). */
+    private int afterBytes(boolean framesTruncated) {
+        return JsonOut.utf8Length(after(framesTruncated, 0)) - 1 + MAX_FRAME_BYTES_DIGITS;
+    }
+
+    private String tail(int frameBytes) {
+        StringBuilder out = new StringBuilder(96);
+        out.append(",\"verdict\":null,\"meta\":{\"engineHash\":");
+        JsonOut.string(out, engineHash).append(",\"elapsedMs\":").append(elapsedMs).append(",\"frameBytes\":").append(frameBytes).append("}}");
+        return out.toString();
+    }
+
+    private static byte[] checked(String json) {
+        byte[] bytes = json.getBytes(StandardCharsets.UTF_8);
+        if (bytes.length > Limits.MAX_ENVELOPE_BYTES) {
+            throw new IllegalStateException("envelope is " + bytes.length + " bytes even without frames, over the "
+                    + Limits.MAX_ENVELOPE_BYTES + "-byte cap");
+        }
+        return bytes;
+    }
+}

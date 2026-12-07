@@ -26,9 +26,10 @@ app/          page.tsx (single-page cockpit), layout.tsx, globals.css, api/run, 
 components/   cockpit panels, FarmView (2D grid), IslandFarm.tsx (3D island), Editor (Monaco), Celebration (GSAP)
 lib/          runner/ (index, local, sandbox, demo, mock, precheck, stateCodec, response), drills, curriculum, persist, motion
 engine/       flat Java engine (Farm, Drone, Objective, Objectives, Progress, Runner, ...) + solutions/ (33 reference solutions)
-engine/src/   the sealed farmbots module (M1, in progress; exports only farmbots.api)
-scripts/      java-env.mjs (JDK 17 pin), engine-build.mjs + lib/engine-hash.mjs (module jar + engineHash), lib/jacoco.mjs (pinned JaCoCo jars), engine-verify.mjs
-tests/        Vitest suites
+engine/src/   the sealed farmbots module (M1, in progress; exports only farmbots.api): api, core (budgets, watchdog, frames, envelope), verify (in-process compile), cli (run mode)
+engine/test/  the module's Java test suite (farmbots.test.AllTests), run by engine:test
+scripts/      java-env.mjs (JDK 17 pin), engine-build.mjs + lib/engine-hash.mjs (module jar + engineHash), engine-test.mjs (Java tests; JaCoCo with --coverage), lib/jacoco.mjs (pinned JaCoCo jars), engine-verify.mjs
+tests/        Vitest suites (tests/engine/ runs the real jar)
 public/       models/ (Quaternius GLBs), music/ (21 MP3 tracks)
 proof/M0/     baseline logs
 ```
@@ -42,11 +43,12 @@ Target (AGENTS.md §5.1): routes per screen; `components/{cockpit,world,screens,
 | `npm ci` | Install exact dependencies from the lockfile |
 | `npm run dev` | Next.js dev server on port 3000 (`.claude/launch.json` config `farm-bots`) |
 | `npm run build` / `npm run start` | Production build / serve it |
-| `npm run lint` | ESLint, zero warnings allowed |
+| `npm run lint` | ESLint, zero warnings allowed; skips session worktrees under `.claude/` (Vitest and tsc skip them too) |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run test` | Vitest (`vitest run`) |
-| `npm run test:coverage` | Vitest with V8 coverage; reports in `coverage/` (gitignored). JaCoCo for the engine comes via `scripts/lib/jacoco.mjs` |
+| `npm run test:coverage` | Vitest with V8 coverage; reports in `coverage/` (gitignored). Engine coverage: `npm run engine:test -- --coverage` |
 | `npm run engine:build` | Build the `farmbots` module (`engine/src`) into `build/farmbots/farmbots.jar`; its engineHash goes to `build/farmbots/engine-hash.json` and into the jar |
+| `npm run engine:test` | Build the module, compile `engine/test` against it and run `farmbots.test.AllTests`; `-- --coverage` adds JaCoCo (HTML in `coverage/engine/`) and fails below 80% lines in core, verify or cli |
 | `npm run engine:build:v1` | Compile the v1 flat engine (`engine/*.java`) into `build/engine` (until M1 step 5) |
 | `npm run engine:run` | Run the v1 engine `Runner` (run `engine:build:v1` first) |
 | `npm run engine:catalog` | Print the v1 objective catalog (`Runner --catalog`; run `engine:build:v1` first) |

@@ -3,10 +3,13 @@
 
 Every fixture under `fixtures/engine/`, `tests/ui/fixtures/`, `tests/qa/fixtures/`, read from its `<file>.meta.json` sidecar. Mock data never poses as real: whatever a fixture drives on screen carries a visible FIXTURE label, and each row leaves this register in the change named under "Removed by". `tests/qa/mocks-register.test.ts` fails when a fixture has no valid sidecar, a hash differs or this file is stale.
 
-8 fixtures.
+11 fixtures.
 
 | Path | Label | Removed by | Provenance | sha256 | Bytes |
 |---|---|---|---|---|---:|
+| `fixtures/engine/first-pass/islands.json` | fixture: the 9 catalog islands (id, name, order, goal, HL), no objectives | integration PR: lib/content catalog + lib/game/progress (M1 steps 9-10) | hand-made from AGENTS.md §3 at origin/m1-foundation 35538f6; backend's catalog does not exist yet | `a1e0b6e2b819` | 1,519 |
+| `fixtures/engine/first-pass/progress.json` | fixture: new-player progress (0 of 77 concepts done, every island open) | integration PR: lib/content catalog + lib/game/progress (M1 steps 9-10) | hand-made from AGENTS.md §3 at origin/m1-foundation 35538f6 and handoff 1b's first-pass rule (every island open, next suggested); no save exists yet | `894cf7e71062` | 13,700 |
+| `fixtures/engine/first-pass/types.ts` | types: first-pass contract, backend handoff 1b (types only, @unstable parts may change) | integration PR: lib/content catalog + lib/game/progress (M1 steps 9-10) | backend handoff 1b types/first-pass.ts (sha256 e70d675f9d94a6f0811b1ef622eab6ffa3569bd3efaecb2388b724d3f1a33bc5), 2026-12-08 | `c062add6e048` | 15,415 |
 | `fixtures/engine/handoff1/1-ok-mix.json` | fixture: real engine envelope 6b123dcf32b97d19 | chore/m2-reconcile (real runs replace handoff fixtures) | engine 7d4b440 · engineHash 6b123dcf32b97d19 · Corretto 17.0.21.1 · contract handoff 1 · 2026-12-07 | `d888fe54d116` | 1,775 |
 | `fixtures/engine/handoff1/2-watch-heavy.json` | fixture: real engine envelope 6b123dcf32b97d19 | chore/m2-reconcile (real runs replace handoff fixtures) | engine 7d4b440 · engineHash 6b123dcf32b97d19 · Corretto 17.0.21.1 · contract handoff 1 · 2026-12-07 | `c662e2d59988` | 1,954 |
 | `fixtures/engine/handoff1/3-runtime-error.json` | fixture: real engine envelope 6b123dcf32b97d19 | chore/m2-reconcile (real runs replace handoff fixtures) | engine 7d4b440 · engineHash 6b123dcf32b97d19 · Corretto 17.0.21.1 · contract handoff 1 · 2026-12-07 | `45b5f30269b1` | 945 |

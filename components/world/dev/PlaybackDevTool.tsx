@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState, type CSSProperties, type ReactElement } from "react";
 import type { DevEnvelope } from "@/app/dev/playback/envelopes";
 import { ui } from "@/lib/design/tokens";
-import { FarmModel, START_INDEX, viewAt, type FarmView } from "@/lib/sim/farmModel";
+import { START_INDEX, viewAt, type FarmView } from "@/lib/sim/farmModel";
 import { PLAYBACK_SPEEDS, type PlaybackSpeed } from "@/lib/sim/playbackController";
 import { FREE_PLOT } from "@/lib/sim/types";
 import {
@@ -22,18 +22,12 @@ import {
   stepPlayback,
   usePlaybackPage,
 } from "@/lib/stores/playback";
+import { createDevReplay, findEnvelope, firstEnvelope } from "./devReplay";
 import { FieldGrid } from "./FieldGrid";
 import styles from "./PlaybackDevTool.module.css";
 import { PLAYBACK_DEV_STRINGS as S, envelopeOptionText, speedText, storedFramesText } from "./strings";
 import { useAnimationFrameLoop } from "./useAnimationFrameLoop";
 import { WatchList } from "./WatchList";
-
-/** One envelope's replay: `clock` is what the playback store moves, `display` follows the page's frame. */
-interface DevReplay {
-  readonly envelope: DevEnvelope;
-  readonly clock: FarmModel;
-  readonly display: FarmModel;
-}
 
 const THEME = {
   "--pb-bg": ui.bg,
@@ -46,20 +40,6 @@ const THEME = {
   "--pb-err": ui["err-text"],
   "--pb-focus": ui.focus,
 } as CSSProperties;
-
-function createReplay(envelope: DevEnvelope): DevReplay {
-  return {
-    envelope,
-    clock: new FarmModel(envelope.run.frames, FREE_PLOT),
-    display: new FarmModel(envelope.run.frames, FREE_PLOT),
-  };
-}
-
-function firstEnvelope(envelopes: ReadonlyArray<DevEnvelope>): DevEnvelope {
-  const first = envelopes[0];
-  if (first === undefined) throw new Error("the playback dev page needs at least one envelope");
-  return first;
-}
 
 interface TransportProps {
   readonly index: number;
@@ -142,7 +122,7 @@ function StatePanel({ view, envelope }: { readonly view: FarmView; readonly enve
 
 /** /dev/playback: replays handoff envelopes 1-5 through FarmModel and the playback store, DOM only. */
 export function PlaybackDevTool({ envelopes }: { readonly envelopes: ReadonlyArray<DevEnvelope> }): ReactElement {
-  const [replay, setReplay] = useState(() => createReplay(firstEnvelope(envelopes)));
+  const [replay, setReplay] = useState(() => createDevReplay(firstEnvelope(envelopes)));
   const attached = usePlaybackPage(selectTarget) === replay.clock;
   const frameIndex = usePlaybackPage(selectFrameIndex);
   const playing = usePlaybackPage(selectPlaying);
@@ -157,11 +137,7 @@ export function PlaybackDevTool({ envelopes }: { readonly envelopes: ReadonlyArr
   }, [replay]);
   useAnimationFrameLoop(attached && playing, advancePlayback);
 
-  const chooseEnvelope = (name: string): void => {
-    const next = envelopes.find((envelope) => envelope.name === name);
-    if (next === undefined) throw new Error(`no envelope is named ${name}`);
-    setReplay(createReplay(next));
-  };
+  const chooseEnvelope = (name: string): void => setReplay(createDevReplay(findEnvelope(envelopes, name)));
 
   return (
     <main className={styles.root} style={THEME}>

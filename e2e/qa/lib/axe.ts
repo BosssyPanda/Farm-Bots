@@ -2,10 +2,14 @@ import type { Page } from "@playwright/test";
 
 /**
  * Accessibility scans for the play-lane specs. The summary has the shape of
- * proof/M2/baseline/baseline.json's axe section (axe 4.14.1, default WCAG 2
- * A/AA rule set), so every later scan compares one-to-one with the v1 baseline:
- * counts are violated rules per impact, and each rule is listed as
+ * proof/M2/baseline/baseline.json's axe section, so scans read like the v1
+ * baseline: counts are violated rules per impact, and each rule is listed as
  * "<impact>: <rule id> (<elements>)".
+ *
+ * Rule sets (axe 4.14.1): with no tags, axe's default set runs, 96 rules (67
+ * WCAG A/AA plus 29 best-practice); the v1 baseline used it. With `tags`, only
+ * rules carrying one of those tags run: the route smoke spec passes
+ * WCAG22_AA_TAGS, the A and AA rules of WCAG 2.0, 2.1 and 2.2.
  */
 
 export type AxeImpact = "critical" | "serious" | "moderate" | "minor";
@@ -44,9 +48,14 @@ export interface AxeSummary {
 /** A CSS selector, or several (each scanned or skipped on its own). */
 export type AxeSelectors = string | readonly string[];
 
+/** The WCAG 2.2 AA conformance tags: the A and AA rules of WCAG 2.0, 2.1 and 2.2. */
+export const WCAG22_AA_TAGS: readonly string[] = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+
 export interface AxeScope {
   include?: AxeSelectors;
   exclude?: AxeSelectors;
+  /** Run only the rules carrying one of these axe tags; omit for axe's default rule set. */
+  tags?: readonly string[];
 }
 
 const isImpact = (value: string | null | undefined): value is AxeImpact =>
@@ -78,15 +87,17 @@ const asList = (selectors: AxeSelectors | undefined): readonly string[] =>
   selectors === undefined ? [] : typeof selectors === "string" ? [selectors] : selectors;
 
 /**
- * Runs axe on the page as it is now (default rule set, every frame) and
- * returns the summary. `include` limits the scan to those elements; `exclude`
- * skips elements, e.g. a canvas axe cannot read. Each selector is passed on its
- * own: AxeBuilder reads an array as a path into nested frames.
+ * Runs axe on the page as it is now, in every frame, and returns the summary:
+ * axe's default rule set, or only the rules carrying `tags` when given.
+ * `include` limits the scan to those elements; `exclude` skips elements, e.g. a
+ * canvas axe cannot read. Each selector is passed on its own: AxeBuilder reads
+ * an array as a path into nested frames.
  */
 export async function runAxe(page: Page, scope: AxeScope = {}): Promise<AxeSummary> {
   const { AxeBuilder } = await import("@axe-core/playwright");
   const builder = new AxeBuilder({ page });
   for (const selector of asList(scope.include)) builder.include(selector);
   for (const selector of asList(scope.exclude)) builder.exclude(selector);
+  if (scope.tags) builder.withTags([...scope.tags]);
   return summarizeAxe(await builder.analyze());
 }

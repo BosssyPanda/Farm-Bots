@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { summarizeAxe, type AxeResultsLike } from "@/e2e/qa/lib/axe";
+import { WCAG22_AA_TAGS, summarizeAxe, type AxeResultsLike } from "@/e2e/qa/lib/axe";
 
 /**
  * runAxe's summary has the shape of proof/M2/baseline/baseline.json's axe
@@ -44,5 +44,11 @@ describe("axe summary", () => {
 
   it("refuses a violation without an impact instead of leaving it uncounted", () => {
     expect(() => summarizeAxe({ ...results, violations: [rule("mystery", null, 1)] })).toThrow(/mystery/);
+  });
+});
+
+describe("WCAG 2.2 AA tags", () => {
+  it("are the A and AA tags of WCAG 2.0, 2.1 and 2.2, the set the route smoke spec scans", () => {
+    expect(WCAG22_AA_TAGS).toEqual(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]);
   });
 });

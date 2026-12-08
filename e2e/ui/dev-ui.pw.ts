@@ -10,7 +10,7 @@ import { runAxe, type AxeSummary } from "../qa/lib/axe";
  * - a full-page screenshot at 1024, 1440 and 1920 px, where the gallery shows
  *   and the narrow-window notice does not;
  * - one at 800 px, where only the notice shows;
- * - an axe scan of each (default WCAG 2 A/AA rules) with 0 serious and 0
+ * - an axe scan of each (axe's default rule set) with 0 serious and 0
  *   critical violations, no page errors, and no sideways scrolling.
  * Screenshots and axe summaries go to proof/M2/play/ui/. Pixel comparison is
  * deferred (founder ruling 2026-12-08): this is a smoke check.

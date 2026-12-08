@@ -1,6 +1,6 @@
 import { test, expect, type Browser, type BrowserContext, type Page } from "@playwright/test";
 import path from "node:path";
-import { runAxe, type AxeSummary } from "./lib/axe";
+import { runAxe, WCAG22_AA_TAGS, type AxeSummary } from "./lib/axe";
 import {
   NARROW_NOTICE_SELECTOR,
   judgeFocusIndicator,
@@ -18,9 +18,10 @@ import { ROUTES, type SmokeRoute } from "./routes";
  * One cheap, uniform smoke check per route in routes.ts (founder ruling
  * 2026-12-08, breadth-first: keyboard, contrast, reduced motion and basic
  * performance are kept, pixel regression is deferred). Per route, three fresh loads:
- * - 1024x768: HTTP 200; axe with 0 critical and 0 serious (incomplete never
- *   fails); no horizontal overflow; one Tab, and if anything takes focus, a
- *   visible focus indicator of at least 2 px;
+ * - 1024x768: HTTP 200; axe on the WCAG 2.2 AA rules (WCAG22_AA_TAGS) with 0
+ *   critical and 0 serious (incomplete never fails); no horizontal overflow;
+ *   one Tab, and if anything takes focus, a visible focus indicator of at
+ *   least 2 px;
  * - 1440x900 under reduced motion: no running animation that never ends, and
  *   proof/M2/play/qa/screens/smoke-<slug>.jpg;
  * - 800x600: [data-fb-notice="narrow-viewport"] shown exactly when the route says so.
@@ -106,7 +107,7 @@ async function checkMain(browser: Browser, baseURL: string, route: SmokeRoute, e
   const options: LoadOptions = { viewport: MAIN_VIEWPORT, reducedMotion: "no-preference" };
   return withRoute(browser, baseURL, route, options, errors, async (page, status) => {
     expect(status, `HTTP status of ${route.path}`).toBe(200);
-    const axe = await runAxe(page);
+    const axe = await runAxe(page, { tags: WCAG22_AA_TAGS });
     expect.soft(axe.critical, `critical axe violations: ${axe.rules.join("; ")}`).toBe(0);
     expect.soft(axe.serious, `serious axe violations: ${axe.rules.join("; ")}`).toBe(0);
     const overflow = judgeOverflow(

@@ -1,0 +1,6 @@
+{
+  "label": "fixture: SQL result, syntax error",
+  "removedBy": "integration PR: backend's lib/runtimes/sql and lib/runtimes/logic",
+  "provenance": "backend handoff 1b fixtures/sql.result.error.json (sha256 668c0c404d7da5bdb1650a97b23948ab79fc2a7de292d85b529078838b16f8f1), unwrapped; its fixture label: FIXTURE (hand-made by the backend lane for handoff 1b, 2026-12-08): shapes are real, values are examples",
+  "sha256": "315ff50872eefd39d627956bf987446b20362bb2bf82c6c4e485629fda3addb8"
+}

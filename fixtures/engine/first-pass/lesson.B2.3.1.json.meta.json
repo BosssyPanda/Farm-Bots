@@ -1,0 +1,6 @@
+{
+  "label": "fixture: one lesson (B2.3.1 Steps in order), STYLE.md §3 layout",
+  "removedBy": "integration PR: lib/content catalog + lib/game/progress (M1 steps 9-10)",
+  "provenance": "backend handoff 1b fixtures/lesson.B2.3.1.json (sha256 754a8ee102006f7273e8af2dc8ec90e77a8d46db85c422a265aa3b8763a79c05), unwrapped; its fixture label: FIXTURE (hand-made by the backend lane for handoff 1b, 2026-12-08): shapes are real, values are examples. The real lesson is written in the breadth pass; its example output will come from execution",
+  "sha256": "9c43b094569dbc63602bc37159326a5aaee843d04d39732ae7b6b848888283e8"
+}

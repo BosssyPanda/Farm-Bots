@@ -1,0 +1,6 @@
+{
+  "label": "fixture: gate result, pass",
+  "removedBy": "integration PR: backend's lib/runtimes/sql and lib/runtimes/logic",
+  "provenance": "backend handoff 1b fixtures/gates.result.pass.json (sha256 9ee436974e4df800240e30545ed0214a107203c3d170837dda05832123b6f2ea), unwrapped; its fixture label: FIXTURE (hand-made by the backend lane for handoff 1b, 2026-12-08): shapes are real, values are examples",
+  "sha256": "b591f0c0e21ba5e6e3c2ee821c2d9cae09844c0808c149047854b436e0f24b08"
+}

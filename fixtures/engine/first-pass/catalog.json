@@ -1,0 +1,196 @@
+{
+  "catalogVersion": 1,
+  "islands": [
+    {
+      "id": "home-farm",
+      "name": "Home Farm",
+      "order": 1,
+      "goal": "Fields won't plant themselves.",
+      "hlOnly": false,
+      "objectives": [
+        "first-sprout",
+        "sweep-the-field",
+        "harvest-til-done"
+      ]
+    },
+    {
+      "id": "market-town",
+      "name": "Market Town",
+      "order": 2,
+      "goal": "Stalls are chaos. Sort them.",
+      "hlOnly": false,
+      "objectives": []
+    },
+    {
+      "id": "harbor-warehouse",
+      "name": "Harbor Warehouse",
+      "order": 3,
+      "goal": "Crates in, crates out.",
+      "hlOnly": false,
+      "objectives": []
+    },
+    {
+      "id": "clockwork-workshop",
+      "name": "Clockwork Workshop",
+      "order": 4,
+      "goal": "Machines need blueprints.",
+      "hlOnly": false,
+      "objectives": []
+    },
+    {
+      "id": "archive-tower",
+      "name": "Archive Tower",
+      "order": 5,
+      "goal": "Every harvest gets recorded.",
+      "hlOnly": false,
+      "objectives": []
+    },
+    {
+      "id": "signal-lighthouse",
+      "name": "Signal Lighthouse",
+      "order": 6,
+      "goal": "Talk to ships in ones and zeros.",
+      "hlOnly": false,
+      "objectives": []
+    },
+    {
+      "id": "windmill-works",
+      "name": "Windmill Works",
+      "order": 7,
+      "goal": "Keep the mill turning.",
+      "hlOnly": false,
+      "objectives": []
+    },
+    {
+      "id": "hedge-maze",
+      "name": "Hedge Maze",
+      "order": 8,
+      "goal": "Find the way out. Then find it faster.",
+      "hlOnly": true,
+      "objectives": []
+    },
+    {
+      "id": "observatory",
+      "name": "Observatory",
+      "order": 9,
+      "goal": "Predict the harvest before it happens.",
+      "hlOnly": true,
+      "objectives": []
+    }
+  ],
+  "objectives": [
+    {
+      "id": "first-sprout",
+      "island": "home-farm",
+      "title": "First Sprout",
+      "ib": {
+        "primary": "B2.3.1",
+        "secondary": [],
+        "subskills": [
+          "run instructions one after another",
+          "call a method on an object"
+        ]
+      },
+      "wrapper": "strategy-body",
+      "featuresUnlocked": [],
+      "unlocks": [],
+      "caseCount": 20,
+      "briefing": "# First Sprout\n\nBossy needs wheat on three tiles of the top row: (1, 0), (2, 0) and (3, 0). Bossy starts on (0, 0), the top-left tile.\n\nWrite the drone's instructions in order. The drone runs them one after another, from the top line down.\n\nLesson: [Sequence](lesson:B2.3.1)\n",
+      "hints": [
+        "Bossy starts on (0, 0), the top-left tile. The three targets are (1, 0), (2, 0) and (3, 0): one, two and three tiles east of the start.",
+        "The drone runs your lines one after another, from the top. Move one tile east, then plant. Do that once for each target.",
+        "drone.moveEast();\ndrone.plant(Crop.WHEAT);\ndrone.________();\ndrone.plant(Crop.________);\n// one more move and plant for (3, 0)"
+      ],
+      "starter": [
+        {
+          "name": "Strategy.java",
+          "content": "// Plant wheat on (1, 0), (2, 0) and (3, 0).\n// Bossy starts on (0, 0): move east, then plant.\ndrone.moveEast();\ndrone.plant(Crop.WHEAT);\n",
+          "readOnly": false
+        }
+      ]
+    },
+    {
+      "id": "sweep-the-field",
+      "island": "home-farm",
+      "title": "Sweep the Field",
+      "ib": {
+        "primary": "B2.3.3",
+        "secondary": [],
+        "subskills": [
+          "put a loop inside a loop",
+          "visit every cell of a grid row by row"
+        ]
+      },
+      "wrapper": "strategy-body",
+      "featuresUnlocked": [],
+      "unlocks": [],
+      "caseCount": 20,
+      "briefing": "# Sweep the Field\n\nPlant wheat on every tile of the field. Every tile starts empty, and Bossy starts on (0, 0), the top-left tile. Fields come in different sizes, from 3 by 2 up to 8 by 6.\n\nWork row by row: plant a whole row, then go to the start of the next one.\n\nLesson: [Loops](lesson:B2.3.3)\n",
+      "hints": [
+        "The field is farm.width() tiles wide and farm.height() rows tall, and every tile starts empty. Bossy starts on (0, 0), the top-left tile.",
+        "Use two loops, one inside the other. The inner loop plants one row, moving east between tiles. After each row, walk back to the west edge and move south, unless it was the last row.",
+        "for (int y = 0; y < farm.height(); y++) {\n    for (int x = 0; x < farm.________(); x++) {\n        drone.plant(Crop.WHEAT);\n        // move east unless this is the last tile of the row\n    }\n    // walk back west, then move south unless this is the last row\n}"
+      ],
+      "starter": [
+        {
+          "name": "Strategy.java",
+          "content": "// Plant wheat on every tile, row by row.\n// This plants only the tile Bossy starts on.\ndrone.plant(Crop.WHEAT);\n",
+          "readOnly": false
+        }
+      ]
+    },
+    {
+      "id": "harvest-til-done",
+      "island": "home-farm",
+      "title": "Harvest til Done",
+      "ib": {
+        "primary": "B2.3.3",
+        "secondary": [],
+        "subskills": [
+          "repeat while a condition holds",
+          "stop a loop when the data says so"
+        ]
+      },
+      "wrapper": "strategy-body",
+      "featuresUnlocked": [],
+      "unlocks": [],
+      "caseCount": 24,
+      "briefing": "# Harvest til Done\n\nA run of ripe crops starts on Bossy's tile, (0, 0), and goes east. The first empty tile ends it. Every field is different: a run can be as short as 1 crop, or fill every tile of the row except the last one.\n\nHarvest every crop of the run, and stop on the empty tile. Leave the crops past it alone.\n\nLesson: [Loops](lesson:B2.3.3)\n",
+      "hints": [
+        "Bossy starts on (0, 0). Ripe crops run east from there, and the first empty tile ends the run. drone.scan() reads the tile under the drone, and its ripe() says whether there is something to harvest.",
+        "You do not know how long the run is, so repeat while the tile under the drone is ripe: harvest it, then move one tile east. The loop stops by itself on the empty tile.",
+        "while (drone.scan().________()) {\n    drone.harvest();\n    drone.________();\n}"
+      ],
+      "starter": [
+        {
+          "name": "Strategy.java",
+          "content": "// Harvest the ripe crops east of (0, 0), and stop on the first empty tile.\n// This harvests one tile. The run can be longer: repeat until the tile is empty.\ndrone.harvest();\n",
+          "readOnly": false
+        }
+      ]
+    }
+  ],
+  "features": [],
+  "crops": [
+    {
+      "id": "NONE",
+      "growTicks": 0
+    },
+    {
+      "id": "WHEAT",
+      "growTicks": 4
+    },
+    {
+      "id": "CORN",
+      "growTicks": 6
+    },
+    {
+      "id": "PUMPKIN",
+      "growTicks": 10
+    },
+    {
+      "id": "CARROT",
+      "growTicks": 5
+    }
+  ]
+}

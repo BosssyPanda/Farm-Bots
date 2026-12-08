@@ -1,0 +1,6 @@
+{
+  "label": "fixture: mid-game progress (5 Home Farm concepts passed, 1 tried)",
+  "removedBy": "integration PR: lib/content catalog + lib/game/progress (M1 steps 9-10)",
+  "provenance": "backend handoff 1b fixtures/progress.mid.json (sha256 6006532359e826d9b3070144e60a17d7d43bf28d84cbe3fdc5ab76c9f9a75676), unwrapped; its fixture label: FIXTURE (hand-made by the backend lane for handoff 1b, 2026-12-08): shapes are real, values are examples. Mid-game: 5 Home Farm concepts passed and 1 tried; the learner jumped ahead to Market Town (all islands are open)",
+  "sha256": "513c448581203429084a6f5121034d6bc73147076fc5d9e3c95c82987c86e453"
+}

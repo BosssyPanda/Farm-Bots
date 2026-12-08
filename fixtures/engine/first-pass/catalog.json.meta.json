@@ -1,0 +1,6 @@
+{
+  "label": "fixture: real catalog copy (9 islands, 3 Home Farm objectives)",
+  "removedBy": "integration PR: lib/content catalog + lib/game/progress (M1 steps 9-10)",
+  "provenance": "backend handoff 1b catalog/home-farm.real.json (sha256 fd646a91ed4abddb4d86d93ae7fd4245e48942ef2b37860f554d6549c92590ff), unwrapped; its real label: lib/content/catalog.generated.json from content:gen at m1-foundation b102371: all 9 islands and the Home Farm objectives",
+  "sha256": "5b0b9948767d65228664031075398e83f48fd90815e816f2baaf01a56c4d0542"
+}

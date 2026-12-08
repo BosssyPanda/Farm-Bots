@@ -1,0 +1,6 @@
+{
+  "label": "fixture: the 77 concepts with working titles",
+  "removedBy": "integration PR: lib/content catalog + lib/game/progress (M1 steps 9-10)",
+  "provenance": "backend handoff 1b fixtures/concepts.json (sha256 7af56f19cd61724806d8c0353495adb8a3ff365402c5a883f07fb7be7accdfdc), unwrapped; its fixture label: FIXTURE (hand-made by the backend lane for handoff 1b, 2026-12-08): shapes are real, values are examples. The 77 codes follow AGENTS.md §3; titles are working titles. challenges lists v1 objectives being ported (only first-sprout, sweep-the-field and harvest-til-done exist in catalog/home-farm.real.json today); an empty list means the challenge comes with the breadth pass",
+  "sha256": "67fd0f1d104840f89efc2248fa21038932b2200699d309527f5ffe21daa3b013"
+}

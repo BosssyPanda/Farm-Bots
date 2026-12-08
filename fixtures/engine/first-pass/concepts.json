@@ -1,0 +1,584 @@
+[
+  {
+    "code": "B1.1.1",
+    "island": "home-farm",
+    "title": "Problem specification",
+    "hl": false,
+    "challenges": []
+  },
+  {
+    "code": "B1.1.2",
+    "island": "home-farm",
+    "title": "Decomposition and abstraction",
+    "hl": false,
+    "challenges": []
+  },
+  {
+    "code": "B1.1.3",
+    "island": "home-farm",
+    "title": "Thinking like a computer scientist",
+    "hl": false,
+    "challenges": []
+  },
+  {
+    "code": "B1.1.4",
+    "island": "home-farm",
+    "title": "Flowcharts",
+    "hl": false,
+    "challenges": []
+  },
+  {
+    "code": "B2.1.1",
+    "island": "home-farm",
+    "title": "Variables, types and scope",
+    "hl": false,
+    "challenges": [
+      "store-the-reading",
+      "split-the-harvest",
+      "valve-check",
+      "decode-the-code"
+    ]
+  },
+  {
+    "code": "B2.1.2",
+    "island": "home-farm",
+    "title": "Substrings",
+    "hl": false,
+    "challenges": [
+      "name-scan"
+    ]
+  },
+  {
+    "code": "B2.1.3",
+    "island": "home-farm",
+    "title": "Exceptions",
+    "hl": false,
+    "challenges": []
+  },
+  {
+    "code": "B2.1.4",
+    "island": "home-farm",
+    "title": "Debugging",
+    "hl": false,
+    "challenges": []
+  },
+  {
+    "code": "B2.3.1",
+    "island": "home-farm",
+    "title": "Sequence",
+    "hl": false,
+    "challenges": [
+      "first-sprout"
+    ]
+  },
+  {
+    "code": "B2.3.2",
+    "island": "home-farm",
+    "title": "Selection",
+    "hl": false,
+    "challenges": [
+      "ripeness-check",
+      "threshold-flag",
+      "classify-moisture",
+      "field-grader"
+    ]
+  },
+  {
+    "code": "B2.3.3",
+    "island": "home-farm",
+    "title": "Loops",
+    "hl": false,
+    "challenges": [
+      "the-long-rows",
+      "sum-the-row",
+      "sweep-the-field",
+      "field-pattern",
+      "harvest-til-done",
+      "count-the-digits"
+    ]
+  },
+  {
+    "code": "B2.3.4",
+    "island": "home-farm",
+    "title": "Methods",
+    "hl": false,
+    "challenges": [
+      "write-a-helper",
+      "boolean-helper",
+      "compose-helpers"
+    ]
+  },
+  {
+    "code": "B2.2.1",
+    "island": "market-town",
+    "title": "Static and dynamic structures",
+    "hl": false,
+    "challenges": []
+  },
+  {
+    "code": "B2.2.2",
+    "island": "market-town",
+    "title": "Arrays and lists",
+    "hl": false,
+    "challenges": [
+      "stock-the-stall",
+      "field-stats",
+      "threshold-count",
+      "improving-scores",
+      "clamp-the-signal",
+      "pass-the-tokens",
+      "grid-totals"
+    ]
+  },
+  {
+    "code": "B2.4.1",
+    "island": "market-town",
+    "title": "Big-O",
+    "hl": false,
+    "challenges": []
+  },
+  {
+    "code": "B2.4.2",
+    "island": "market-town",
+    "title": "Searching",
+    "hl": false,
+    "challenges": [
+      "find-the-crop",
+      "fast-market"
+    ]
+  },
+  {
+    "code": "B2.4.3",
+    "island": "market-town",
+    "title": "Sorting",
+    "hl": false,
+    "challenges": [
+      "tidy-the-stalls",
+      "pick-the-best"
+    ]
+  },
+  {
+    "code": "B2.2.3",
+    "island": "harbor-warehouse",
+    "title": "Stacks",
+    "hl": false,
+    "challenges": []
+  },
+  {
+    "code": "B2.2.4",
+    "island": "harbor-warehouse",
+    "title": "Queues",
+    "hl": false,
+    "challenges": []
+  },
+  {
+    "code": "B4.1.1",
+    "island": "harbor-warehouse",
+    "title": "Abstract data types",
+    "hl": true,
+    "challenges": []
+  },
+  {
+    "code": "B4.1.2",
+    "island": "harbor-warehouse",
+    "title": "Linked lists",
+    "hl": true,
+    "challenges": []
+  },
+  {
+    "code": "B4.1.3",
+    "island": "harbor-warehouse",
+    "title": "More linked lists",
+    "hl": true,
+    "challenges": []
+  },
+  {
+    "code": "B4.1.4",
+    "island": "harbor-warehouse",
+    "title": "Binary search trees",
+    "hl": true,
+    "challenges": []
+  },
+  {
+    "code": "B4.1.5",
+    "island": "harbor-warehouse",
+    "title": "Sets",
+    "hl": true,
+    "challenges": []
+  },
+  {
+    "code": "B4.1.6",
+    "island": "harbor-warehouse",
+    "title": "Hash tables",
+    "hl": true,
+    "challenges": []
+  },
+  {
+    "code": "B3.1.1",
+    "island": "clockwork-workshop",
+    "title": "Why objects",
+    "hl": false,
+    "challenges": []
+  },
+  {
+    "code": "B3.1.2",
+    "island": "clockwork-workshop",
+    "title": "UML class diagrams",
+    "hl": false,
+    "challenges": []
+  },
+  {
+    "code": "B3.1.3",
+    "island": "clockwork-workshop",
+    "title": "Static and instance",
+    "hl": false,
+    "challenges": []
+  },
+  {
+    "code": "B3.1.4",
+    "island": "clockwork-workshop",
+    "title": "Classes and constructors",
+    "hl": false,
+    "challenges": []
+  },
+  {
+    "code": "B3.1.5",
+    "island": "clockwork-workshop",
+    "title": "Encapsulation",
+    "hl": false,
+    "challenges": []
+  },
+  {
+    "code": "B3.2.1",
+    "island": "clockwork-workshop",
+    "title": "Inheritance",
+    "hl": true,
+    "challenges": []
+  },
+  {
+    "code": "B3.2.2",
+    "island": "clockwork-workshop",
+    "title": "Polymorphism",
+    "hl": true,
+    "challenges": []
+  },
+  {
+    "code": "B3.2.3",
+    "island": "clockwork-workshop",
+    "title": "Abstract classes",
+    "hl": true,
+    "challenges": []
+  },
+  {
+    "code": "B3.2.4",
+    "island": "clockwork-workshop",
+    "title": "Composition and aggregation",
+    "hl": true,
+    "challenges": []
+  },
+  {
+    "code": "B3.2.5",
+    "island": "clockwork-workshop",
+    "title": "Design patterns",
+    "hl": true,
+    "challenges": []
+  },
+  {
+    "code": "B2.5.1",
+    "island": "archive-tower",
+    "title": "Files",
+    "hl": false,
+    "challenges": []
+  },
+  {
+    "code": "A3.1.1",
+    "island": "archive-tower",
+    "title": "Databases",
+    "hl": false,
+    "challenges": []
+  },
+  {
+    "code": "A3.2.1",
+    "island": "archive-tower",
+    "title": "Schemas",
+    "hl": false,
+    "challenges": []
+  },
+  {
+    "code": "A3.2.2",
+    "island": "archive-tower",
+    "title": "Entity relationships",
+    "hl": false,
+    "challenges": []
+  },
+  {
+    "code": "A3.2.3",
+    "island": "archive-tower",
+    "title": "Keys",
+    "hl": false,
+    "challenges": []
+  },
+  {
+    "code": "A3.2.4",
+    "island": "archive-tower",
+    "title": "First normal form",
+    "hl": false,
+    "challenges": []
+  },
+  {
+    "code": "A3.2.5",
+    "island": "archive-tower",
+    "title": "Second normal form",
+    "hl": false,
+    "challenges": []
+  },
+  {
+    "code": "A3.2.6",
+    "island": "archive-tower",
+    "title": "Third normal form",
+    "hl": false,
+    "challenges": []
+  },
+  {
+    "code": "A3.2.7",
+    "island": "archive-tower",
+    "title": "Denormalisation",
+    "hl": false,
+    "challenges": []
+  },
+  {
+    "code": "A3.3.1",
+    "island": "archive-tower",
+    "title": "Defining tables",
+    "hl": false,
+    "challenges": []
+  },
+  {
+    "code": "A3.3.2",
+    "island": "archive-tower",
+    "title": "Queries and joins",
+    "hl": false,
+    "challenges": []
+  },
+  {
+    "code": "A3.3.3",
+    "island": "archive-tower",
+    "title": "Changing data",
+    "hl": false,
+    "challenges": []
+  },
+  {
+    "code": "A3.3.4",
+    "island": "archive-tower",
+    "title": "Aggregates",
+    "hl": true,
+    "challenges": []
+  },
+  {
+    "code": "A3.3.5",
+    "island": "archive-tower",
+    "title": "Views",
+    "hl": true,
+    "challenges": []
+  },
+  {
+    "code": "A3.3.6",
+    "island": "archive-tower",
+    "title": "Transactions",
+    "hl": true,
+    "challenges": []
+  },
+  {
+    "code": "A1.2.1",
+    "island": "signal-lighthouse",
+    "title": "Binary and hex",
+    "hl": false,
+    "challenges": []
+  },
+  {
+    "code": "A1.2.2",
+    "island": "signal-lighthouse",
+    "title": "Representing data",
+    "hl": false,
+    "challenges": []
+  },
+  {
+    "code": "A1.2.3",
+    "island": "signal-lighthouse",
+    "title": "Logic gates",
+    "hl": false,
+    "challenges": []
+  },
+  {
+    "code": "A1.2.4",
+    "island": "signal-lighthouse",
+    "title": "Truth tables",
+    "hl": false,
+    "challenges": []
+  },
+  {
+    "code": "A1.2.5",
+    "island": "signal-lighthouse",
+    "title": "Logic diagrams",
+    "hl": false,
+    "challenges": []
+  },
+  {
+    "code": "A1.1.8",
+    "island": "windmill-works",
+    "title": "Run-length encoding",
+    "hl": false,
+    "challenges": []
+  },
+  {
+    "code": "A1.3.3",
+    "island": "windmill-works",
+    "title": "Scheduling",
+    "hl": false,
+    "challenges": []
+  },
+  {
+    "code": "A2.4.4",
+    "island": "windmill-works",
+    "title": "Encryption",
+    "hl": false,
+    "challenges": []
+  },
+  {
+    "code": "A1.3.6",
+    "island": "windmill-works",
+    "title": "Control loops",
+    "hl": true,
+    "challenges": []
+  },
+  {
+    "code": "A1.3.7",
+    "island": "windmill-works",
+    "title": "Control systems",
+    "hl": true,
+    "challenges": []
+  },
+  {
+    "code": "A2.4.2",
+    "island": "windmill-works",
+    "title": "Injection attacks",
+    "hl": true,
+    "challenges": []
+  },
+  {
+    "code": "A2.4.3",
+    "island": "windmill-works",
+    "title": "Input validation",
+    "hl": true,
+    "challenges": []
+  },
+  {
+    "code": "B2.4.4",
+    "island": "hedge-maze",
+    "title": "Recursion",
+    "hl": true,
+    "challenges": []
+  },
+  {
+    "code": "B2.4.5",
+    "island": "hedge-maze",
+    "title": "Tracing recursion",
+    "hl": true,
+    "challenges": [
+      "mastery-garden",
+      "recursive-factorial",
+      "recursive-power"
+    ]
+  },
+  {
+    "code": "A4.2.1",
+    "island": "observatory",
+    "title": "Cleaning data",
+    "hl": true,
+    "challenges": []
+  },
+  {
+    "code": "A4.2.2",
+    "island": "observatory",
+    "title": "Choosing features",
+    "hl": true,
+    "challenges": []
+  },
+  {
+    "code": "A4.2.3",
+    "island": "observatory",
+    "title": "Fewer dimensions",
+    "hl": true,
+    "challenges": []
+  },
+  {
+    "code": "A4.3.1",
+    "island": "observatory",
+    "title": "Regression",
+    "hl": true,
+    "challenges": []
+  },
+  {
+    "code": "A4.3.2",
+    "island": "observatory",
+    "title": "Nearest neighbours",
+    "hl": true,
+    "challenges": []
+  },
+  {
+    "code": "A4.3.3",
+    "island": "observatory",
+    "title": "Decision trees",
+    "hl": true,
+    "challenges": []
+  },
+  {
+    "code": "A4.3.4",
+    "island": "observatory",
+    "title": "Measuring models",
+    "hl": true,
+    "challenges": []
+  },
+  {
+    "code": "A4.3.5",
+    "island": "observatory",
+    "title": "Clustering",
+    "hl": true,
+    "challenges": []
+  },
+  {
+    "code": "A4.3.6",
+    "island": "observatory",
+    "title": "Association rules",
+    "hl": true,
+    "challenges": []
+  },
+  {
+    "code": "A4.3.7",
+    "island": "observatory",
+    "title": "Learning by reward",
+    "hl": true,
+    "challenges": []
+  },
+  {
+    "code": "A4.3.8",
+    "island": "observatory",
+    "title": "Genetic algorithms",
+    "hl": true,
+    "challenges": []
+  },
+  {
+    "code": "A4.3.9",
+    "island": "observatory",
+    "title": "Neural networks",
+    "hl": true,
+    "challenges": []
+  },
+  {
+    "code": "A4.3.10",
+    "island": "observatory",
+    "title": "Convolution",
+    "hl": true,
+    "challenges": []
+  }
+]

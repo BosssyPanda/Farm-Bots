@@ -1,0 +1,55 @@
+{
+  "v": 1,
+  "objectiveId": "harvest-totals",
+  "status": "ok",
+  "verdict": {
+    "passed": true,
+    "checks": [
+      {
+        "id": "same-columns",
+        "passed": true,
+        "message": null
+      },
+      {
+        "id": "same-rows",
+        "passed": true,
+        "message": null
+      },
+      {
+        "id": "row-order",
+        "passed": true,
+        "message": null
+      }
+    ],
+    "cases": {
+      "passed": 4,
+      "total": 4
+    },
+    "codeHash": "bbd6533c1a89d904ece63b0f26ebd784dde3dea748add2b56e829becdfba09c1",
+    "seed": 4127003518
+  },
+  "preview": {
+    "columns": [
+      "crop",
+      "total"
+    ],
+    "rows": [
+      [
+        "PUMPKIN",
+        31
+      ],
+      [
+        "CORN",
+        24
+      ],
+      [
+        "WHEAT",
+        17
+      ]
+    ],
+    "rowCount": 3,
+    "truncated": false
+  },
+  "error": null,
+  "elapsedMs": 38
+}

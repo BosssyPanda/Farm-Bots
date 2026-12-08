@@ -7,8 +7,10 @@ import { defineConfig } from "@playwright/test";
  *   so Playwright never downloads a browser.
  * - The server is `next start` on a prior `next build` (79 MB) rather than
  *   `next dev` (1.4 GB); run the build first, under the heavy-job lock.
+ * - Its own port, 3002 (3000 and 3001 are dev servers), and never a server
+ *   that is already running, so screenshots and timings come from the build.
  */
-const PORT = Number(process.env.PLAYWRIGHT_PORT ?? 3001);
+const PORT = Number(process.env.PLAYWRIGHT_PORT ?? 3002);
 
 export default defineConfig({
   testDir: "e2e",
@@ -29,7 +31,7 @@ export default defineConfig({
   webServer: {
     command: `npx next start -p ${PORT}`,
     url: `http://localhost:${PORT}`,
-    reuseExistingServer: true,
+    reuseExistingServer: false,
     timeout: 60_000,
   },
 });

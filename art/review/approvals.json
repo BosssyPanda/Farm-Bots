@@ -1,0 +1,46 @@
+{
+  "bossy": [
+    {
+      "gate": "V2",
+      "sourceHash": "c9ddf9e5d624ca14a46097481b58b2ecb78da5c965777bfe9b752700e8c86a82",
+      "glb": {
+        "sha256": "4b43f34ebff77db9f0ac3653231e3062ab24d3568d855ee16be869d5a4ec49c5",
+        "bytes": 1115528
+      },
+      "approvedBy": "founder",
+      "date": "2026-12-08",
+      "review": "art/review/bossy/v2-r3",
+      "notes": "Approved with the residual shown in the review: a small white sliver at Bossy's right armpit in the Celebrate pose, visible only at 1:1."
+    },
+    {
+      "gate": "palette",
+      "colours": {
+        "furWhite": "#ECE5D8",
+        "furBlack": "#2A2421",
+        "nose": "#1C1816",
+        "mouth": "#4A2628",
+        "eyeSclera": "#EFE8DC",
+        "eyeIris": "#6B4528",
+        "eyePupil": "#120E0C",
+        "hat": "#FFD27A",
+        "vest": "#E0653C",
+        "reflective": "#F4D9B0",
+        "strap": "#5A3B28",
+        "board": "#8A5A3C",
+        "paper": "#F4ECDD",
+        "ink": "#5A3B28",
+        "metal": "#8A7F73",
+        "pack": "#8A7F73",
+        "packDark": "#3B3532",
+        "rotor": "#3B3532",
+        "led": "#6CC56A"
+      },
+      "approvedBy": "founder",
+      "date": "2026-12-08",
+      "review": "art/review/bossy/v2-r3",
+      "question": "Lock Bossy's 19 material colours exactly as they appear in the V2 renders you approved? Fur, hat, vest and eyes follow your 2026-12-07 answers; the other 12 have not had a ruling yet.",
+      "answer": "Lock all 19 (rec)",
+      "notes": "Later changes need the founder's OK, recorded as a new palette entry; art/blender/tests/test_approvals.py fails while art/palette.json departs from the latest one."
+    }
+  ]
+}

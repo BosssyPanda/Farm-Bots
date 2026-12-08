@@ -63,6 +63,7 @@ export declare function routeChunks(
 ): { pages: RouteChunks[]; handlers: string[] };
 export declare function gzipSize(data: Buffer): number;
 export declare function measureBuild(distDir: string): MeasuredBuild;
+export declare function notEnforcedReason(route: string, notEnforced?: Readonly<Record<string, string>>): string | null;
 export declare function evaluateBudgets(
   measured: { routes: readonly { route: string; jsBytes: number }[]; cssBytes: number },
   budgets?: Budgets,

@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 /**
  * `npm run budget`, after `next build` (AGENTS.md 6.3): first-load JS per page
- * route at most 300 KB gz, total CSS at most 35 KB gz. v1's "/" is printed but
- * not enforced until cutover. Method and definitions: scripts/qa/lib/budget.mjs.
+ * route at most 300 KB gz, total CSS at most 35 KB gz. v1's "/" (until cutover)
+ * and the /dev/** tools (404 in production) are printed but not enforced.
+ * Method and definitions: scripts/qa/lib/budget.mjs.
  * Exit 0: every enforced budget met. Exit 1: an enforced budget is over.
  * Exit 2: the build could not be measured (no .next, or an unreadable manifest).
  */

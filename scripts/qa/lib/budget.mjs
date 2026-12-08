@@ -8,6 +8,8 @@
  * loads them with the page). Next's own "First Load JS" column counts the page
  * entry alone, so these figures are higher by the layout and boundary chunks.
  * Route handlers serve no HTML and load no JS: listed, never budgeted.
+ * v1's "/" (until cutover) and the /dev/** tools (404 in production) are measured
+ * and printed but never fail the check (NOT_ENFORCED).
  * Total CSS = every file under .next/static/css. Sizes are gzip level 9, as in
  * Next's build table; 1 kB = 1,000 bytes. Types: budget.d.mts.
  */
@@ -17,8 +19,13 @@ import { gzipSync } from "node:zlib";
 
 export const KB = 1000;
 export const BUDGETS = Object.freeze({ jsPerRouteBytes: 300 * KB, cssTotalBytes: 35 * KB });
-/** Routes that are measured and printed but never fail the check, with the reason. */
-export const NOT_ENFORCED = Object.freeze({ "/": "v1 page until cutover" });
+/**
+ * Routes that are measured and printed but never fail the check, with the reason.
+ * A key ending in "/**" covers that path and every route below it, by whole
+ * segments ("/dev/**" covers /dev and /dev/ui, not /devtools); any other key is one route.
+ */
+export const NOT_ENFORCED = Object.freeze({ "/": "v1 page until cutover", "/dev/**": "dev tool, 404 in production" });
+const SUBTREE = "/**";
 /** App Router files whose client entries load with every page below their folder. */
 export const SEGMENT_FILES = Object.freeze([
   "layout",
@@ -144,9 +151,24 @@ export function measureBuild(distDir) {
   };
 }
 
-function budgetRow(name, bytes, limit, notEnforcedReason) {
+function budgetRow(name, bytes, limit, reason) {
   if (!Number.isInteger(bytes) || bytes < 0) throw new RangeError(`${name}: size must be a whole number of bytes`);
-  return { name, bytes, limit, enforced: notEnforcedReason === null, over: bytes > limit, note: notEnforcedReason ?? "" };
+  return { name, bytes, limit, enforced: reason === null, over: bytes > limit, note: reason ?? "" };
+}
+
+/**
+ * Why `route` is reported but not enforced, or null when it is enforced.
+ * @param {string} route
+ * @param {Readonly<Record<string, string>>} [notEnforced]
+ */
+export function notEnforcedReason(route, notEnforced = NOT_ENFORCED) {
+  if (Object.hasOwn(notEnforced, route)) return notEnforced[route];
+  const subtree = Object.keys(notEnforced).find((key) => {
+    if (!key.endsWith(SUBTREE)) return false;
+    const base = key.slice(0, -SUBTREE.length);
+    return route === base || route.startsWith(`${base}/`);
+  });
+  return subtree === undefined ? null : notEnforced[subtree];
 }
 
 /**
@@ -157,9 +179,7 @@ function budgetRow(name, bytes, limit, notEnforcedReason) {
 export function evaluateBudgets(measured, budgets = BUDGETS, notEnforced = NOT_ENFORCED) {
   const rows = [...measured.routes]
     .sort((a, b) => byText(a.route, b.route))
-    .map((r) =>
-      budgetRow(r.route, r.jsBytes, budgets.jsPerRouteBytes, Object.hasOwn(notEnforced, r.route) ? notEnforced[r.route] : null),
-    );
+    .map((r) => budgetRow(r.route, r.jsBytes, budgets.jsPerRouteBytes, notEnforcedReason(r.route, notEnforced)));
   const css = budgetRow(CSS_TOTAL, measured.cssBytes, budgets.cssTotalBytes, null);
   const failures = [...rows, css].filter((row) => row.enforced && row.over).map((row) => row.name);
   return { rows, css, failures, pass: failures.length === 0 };

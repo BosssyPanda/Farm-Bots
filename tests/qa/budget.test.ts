@@ -12,6 +12,7 @@ import {
   formatReport,
   gzipSize,
   measureBuild,
+  notEnforcedReason,
   parseAppBuildManifest,
   parseAppPathRoutes,
   routeChunks,
@@ -19,7 +20,8 @@ import {
 
 /**
  * scripts/budget.mjs (AGENTS.md 6.3): first-load JS per route at most 300 KB gz,
- * total CSS at most 35 KB gz, v1's "/" reported but not enforced until cutover.
+ * total CSS at most 35 KB gz. v1's "/" (until cutover) and the /dev/** tools (404 in
+ * production) are reported but never enforced.
  * The manifest fixtures are hand-made in the shape Next 15.5 writes to .next/.
  */
 
@@ -99,7 +101,7 @@ describe("budgets", () => {
   it("are 300 KB of JS per route and 35 KB of CSS in total, with 1 KB = 1,000 bytes", () => {
     expect(KB).toBe(1000);
     expect(BUDGETS).toEqual({ jsPerRouteBytes: 300_000, cssTotalBytes: 35_000 });
-    expect(Object.keys(NOT_ENFORCED)).toEqual(["/"]);
+    expect(NOT_ENFORCED).toEqual({ "/": "v1 page until cutover", "/dev/**": "dev tool, 404 in production" });
   });
 
   it("passes at the limit and fails one byte over it", () => {
@@ -114,6 +116,41 @@ describe("budgets", () => {
     const result = evaluateBudgets({ routes: [{ route: "/", jsBytes: limit * 2 }], cssBytes: 0 });
     expect(result.pass).toBe(true);
     expect(result.rows[0]).toMatchObject({ name: "/", enforced: false, over: true });
+  });
+
+  it("matches /dev/** by whole path segments and every other key exactly", () => {
+    expect(notEnforcedReason("/dev/x")).toBe("dev tool, 404 in production");
+    expect(notEnforcedReason("/dev/ui/nested")).toBe("dev tool, 404 in production");
+    expect(notEnforcedReason("/dev")).toBe("dev tool, 404 in production");
+    expect(notEnforcedReason("/")).toBe("v1 page until cutover");
+    expect(notEnforcedReason("/devtools")).toBeNull();
+    expect(notEnforcedReason("/map")).toBeNull();
+  });
+
+  it("reports a /dev/x route over budget without failing the run", () => {
+    const result = evaluateBudgets({
+      routes: [
+        { route: "/dev/x", jsBytes: limit * 2 },
+        { route: "/map", jsBytes: limit },
+      ],
+      cssBytes: 0,
+    });
+    expect(result.pass).toBe(true);
+    expect(result.failures).toEqual([]);
+    expect(result.rows[0]).toMatchObject({
+      name: "/dev/x",
+      enforced: false,
+      over: true,
+      note: "dev tool, 404 in production",
+    });
+    const text = formatReport(result, { buildId: "test-build", handlers: [] });
+    expect(text).toMatch(/\/dev\/x\s.*OVER by 300\.0 kB; reported, not enforced: dev tool, 404 in production/);
+    expect(text).toContain("PASS: every enforced budget is met.");
+  });
+
+  it("still enforces a route that only starts with the same letters as /dev", () => {
+    const result = evaluateBudgets({ routes: [{ route: "/devtools", jsBytes: limit + 1 }], cssBytes: 0 });
+    expect(result.failures).toEqual(["/devtools"]);
   });
 
   it("fails when the CSS total is over budget", () => {

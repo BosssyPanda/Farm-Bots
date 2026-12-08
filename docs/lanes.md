@@ -22,7 +22,8 @@ lane's globs below. The play lane owns this file; other lanes propose edits by m
 ### play
 
 Platform files on the m2 lineage (sole writer): `package.json`, `package-lock.json`,
-`eslint.config.mjs`, `postcss.config.mjs`, `playwright.config.ts`, `.claude/launch.json`,
+`eslint.config.mjs`, `postcss.config.mjs`, `playwright.config.ts`, `.claude/launch.json`
+(frozen after the bootstrap),
 `.github/workflows/layer1.yml` (until reconciliation, then backend), `docs/lanes.md`,
 `proof/M2/.gitignore`.
 
@@ -31,15 +32,16 @@ their own globs; the play lead reviews and commits.
 
 | Helper | Globs |
 |---|---|
-| [ui] | `app/layout.tsx`, `app/globals.css`, `app/legacy.css`, `app/not-found.tsx`, `app/global-error.tsx`, `app/error.tsx` (styling only, after reconciliation), `app/{map,island,research,codex,settings}/**`, `app/dev/ui/**`, `components/{cockpit,screens,ui,icons}/**`, `components/cinematics/ui/**`, `lib/design/**`, `lib/editor/**`, `lib/ui/**`, `lib/audio/**`, `lib/stores/{session,settings,cockpit}.ts`, `scripts/ui/**`, `public/monaco/**`, `public/favicon.svg`, `e2e/ui/**`, `tests/ui/**`, `tests/frontend-css.test.ts`, `types/ui-*.d.ts`, `proof/M2/play/ui/**` |
-| [world] | `components/world/**`, `components/cinematics/world/**`, `lib/sim/**`, `lib/stores/{playback,selection,bossy,quality}.ts`, `app/dev/{bench,asset-viewer,playback}/**`, `fixtures/engine/**`, `content/islands/*/world.json`, `scripts/world/**`, `e2e/world/**`, `tests/world/**`, `types/world-*.d.ts`, `proof/M2/play/world/**` |
+| [ui] | `app/layout.tsx`, `app/globals.css`, `app/legacy.css`, `app/not-found.tsx`, `app/global-error.tsx`, `app/error.tsx` (styling only, after reconciliation), `app/{title,map,island,research,codex,settings}/**`, `app/dev/ui/**`, `components/{cockpit,screens,ui,icons}/**`, `components/cinematics/ui/**`, `lib/design/**`, `lib/editor/**`, `lib/ui/**`, `lib/audio/**`, `lib/stores/{session,settings,cockpit}.ts`, `scripts/ui/**`, `public/monaco/**`, `public/favicon.svg`, `e2e/ui/**`, `tests/ui/**`, `tests/frontend-css.test.ts`, `types/ui-*.d.ts`, `proof/M2/play/ui/**` |
+| [world] | `components/world/**`, `components/cinematics/world/**`, `lib/sim/**`, `lib/stores/{playback,selection,bossy,quality}.ts`, `app/dev/{bench,asset-viewer,playback,world}/**`, `fixtures/engine/**`, `content/islands/*/world.json`, `scripts/world/**`, `e2e/world/**`, `tests/world/**`, `types/world-*.d.ts`, `proof/M2/play/world/**` |
 | [qa] | `e2e/qa/**`, `e2e/.gitignore`, `tests/qa/**`, `scripts/qa/**`, `scripts/budget.mjs`, `fixtures/MOCKS.generated.md`, `proof/M2/baseline/**`, `proof/M2/play/**` except `proof/M2/play/ui/**` and `proof/M2/play/world/**` |
 | lead | The platform files above, `app/dev/layout.tsx`, and the final pack `proof/M2/<date>-<sha>/` |
 
 The screens (M2.11) are shared by [ui] and [world]; the lead splits each screen's files
 between them before work starts. At cutover only, play deletes the v1 files it inherits:
 `app/page.tsx`, every v1 `components/*.tsx`, `lib/{animate,sampleFrames,motion,music,sfx,farmPalette,explainCode,explainError}.ts`,
-`lib/sim/legacy.ts`, `types/three-examples.d.ts`, `public/models/**` and their v1 tests.
+`lib/sim/legacy.ts`, `types/three-examples.d.ts`, `public/models/**` and their v1 tests,
+`tests/animate.test.ts` and `tests/frontend-display.test.ts`.
 Each deletion is confirmed by the founder.
 
 ### art
@@ -54,7 +56,8 @@ Each deletion is confirmed by the founder.
 `lib/drills.ts`, `lib/curriculum.ts`, `lib/objectiveCatalog.generated.json`, `app/api/**`,
 `app/error.tsx` (logic), `instrumentation-client.ts`, `scripts/engine-*.mjs`,
 `scripts/java-env.mjs`, `scripts/{lib,content,runner}/**`, the `tests/*` files that exist
-today (except `tests/frontend-css.test.ts`), `tests/{engine,backend}/**`, `docs/**` (except
+at `cd23123` (except `tests/frontend-css.test.ts`, `tests/animate.test.ts` and
+`tests/frontend-display.test.ts`), `tests/{engine,backend}/**`, `docs/**` (except
 this file and `docs/art/**`), `proof/{M0,M1}/**`, `proof/M2/backend/**`, `AGENTS.md`,
 `CLAUDE.md`, `MEMORY.md`, `OUTLINE.md`, `next.config.ts`, `vercel.ts`, `tsconfig.json`,
 `vitest.config.ts`, `vitest.setup.ts`, the root `.gitignore`, and
@@ -65,7 +68,8 @@ this file and `docs/art/**`), `proof/{M0,M1}/**`, `proof/M2/backend/**`, `AGENTS
 | File | Rule |
 |---|---|
 | `package.json`, `package-lock.json` | Play writes them on the m2 lineage; art and backend ask by message. New packages come only from the approved list (AGENTS.md §10), pinned exact. The lockfile is never hand-merged: take the target's copy, run `npm install --package-lock-only --ignore-scripts`, then an incremental `npm install` under the heavy lock, then `npm ls --all`. Never `npm ci` in a lane; CI runs it. |
-| `tsconfig.json`, `vitest.config.ts`, `vitest.setup.ts`, `next.config.ts`, `vercel.ts` | Backend only, frozen for M2. Ambient types go in lane-owned `types/<lane>-*.d.ts` files. Change requests go to backend with the exact diff. |
+| `tsconfig.json`, `vitest.config.ts`, `vitest.setup.ts`, `next.config.ts`, `vercel.ts` | Backend only, frozen for M2. Ambient types go in lane-owned `types/<lane>-*.d.ts` files. Change requests go to backend with the exact diff. One exception (coordinator, 2026-12-08): the line `oxc: { jsx: { runtime: "automatic" } },` in `vitest.config.ts`, added in its own commit on `m2-play` and identically on `m1-foundation`; the glob check is waived for that line. |
+| v1 files: `app/page.tsx`, the v1 `components/*.tsx`, the v1 `lib/*.ts` in the cutover list, `public/models/**`, `tests/animate.test.ts`, `tests/frontend-display.test.ts` | Read-only. Replaced or deleted after reconciliation, never patched. |
 | `eslint.config.mjs` | Play on the m2 lineage, unchanged on `m1-foundation`. Founder ruling 2026-12-07: the file stays as it is, and two checks carry the policy instead. `npm run lint` passes `--ignore-pattern` for the generated folders (`public/monaco/**`, `e2e/test-results/**`, `e2e/report/**`), so lint through the npm script, never a bare `eslint .`. `tests/qa/gsap-boundary.test.ts` fails on any `gsap` or `@gsap/*` import outside `components/cinematics/**`; v1's `components/Celebration.tsx` is exempt until cutover. |
 | `AGENTS.md`, `CLAUDE.md`, `MEMORY.md`, `OUTLINE.md` | Backend only; the newest copies are on `m1-foundation`. Lanes read them with `git show origin/m1-foundation:<file>` and send doc changes by message. |
 | Root `.gitignore` | Backend only. Lanes use nested files: `art/.gitignore`, `e2e/.gitignore`, `public/monaco/.gitignore`, `proof/M2/.gitignore`. |
@@ -81,6 +85,8 @@ this file and `docs/art/**`), `proof/{M0,M1}/**`, `proof/M2/backend/**`, `AGENTS
    next build) must pass.
 3. Message the coordinating session with the PR link. It checks ownership and merges with
    "Create a merge commit", never squash or rebase-merge, because lane branches keep going.
+4. Exception: the reconciliation PR (`chore/m2-reconcile`) is reviewed by backend and
+   merged with a merge commit; the glob check is waived for it.
 
 ## Machine rules
 
@@ -103,7 +109,8 @@ The machine is an 8 GB fanless M2 shared by every lane.
   CPU slowdown. Lighthouse is not used.
 - **Disk.** Keep at least 40 GB free.
 - **Ports.** 3000: the main checkout (`farm-bots` in `.claude/launch.json`). 3001: the play
-  worktree (`farm-bots-play`), also used by Playwright's `next start`.
+  worktree's dev server (`farm-bots-play`). 3002: Playwright's own `next start`, never
+  reused (`reuseExistingServer: false`), so a run never tests a dev server.
 
 ## Handoff folder
 

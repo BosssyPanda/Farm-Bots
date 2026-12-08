@@ -1,0 +1,8 @@
+{
+  "id": "harbor-warehouse",
+  "name": "Harbor Warehouse",
+  "order": 3,
+  "goal": "Crates in, crates out.",
+  "hlOnly": false,
+  "objectives": []
+}

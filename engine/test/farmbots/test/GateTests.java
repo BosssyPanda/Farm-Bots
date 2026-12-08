@@ -370,15 +370,16 @@ final class GateTests {
 
     private static void features(TestKit kit) {
         Map<String, FeatureSet.Unlock> registry = Map.of(
-                "java.arraylist", new FeatureSet.Unlock("market-1", "Market Town"),
-                "java.hashmap", new FeatureSet.Unlock("harbor-2", "Harbor"));
+                "java.arraylist", new FeatureSet.Unlock("market-1", "Stock the Stall", "Market Town"),
+                "java.hashmap", new FeatureSet.Unlock("harbor-2", "Count the Crates", "Harbor"));
 
         kit.test("gate: a feature gate locks members too: List.size() through Arrays.asList(...) until java.arraylist unlocks", () -> {
             String viaMember = "int n = java.util.Arrays.asList(1, 2).size();\n";
             Diagnostic locked = Gates.denied(Gates.body(Gates.unlocking(registry, Set.of()), viaMember), "feature-locked", 1, 9);
             equal("java.arraylist", locked.feature(), "feature");
             equal("market-1", locked.unlockedBy(), "unlockedBy");
-            check(locked.message().contains("unlocks at Market Town (objective market-1)"), "message: " + locked.message());
+            // Q8 (fix round 1): the message names the unlocking objective by its title; the id stays in unlockedBy.
+            equal("List unlocks at Market Town, in the objective \"Stock the Stall\".", locked.message(), "message");
             Gates.passes(Gates.body(Gates.unlocking(registry, Set.of("java.arraylist")), viaMember));
             Diagnostic unknown = Gates.denied(Gates.body(Gates.unlocking(Map.of(), Set.of()), viaMember), "feature-locked", 1, 9);
             equal(null, unknown.unlockedBy(), "no registry entry, no unlocking objective");
@@ -444,7 +445,7 @@ final class GateTests {
 
         kit.test("gate: the constructor refuses registry and unlocked ids the allowlist never names", () -> {
             IllegalArgumentException registered = thrown(IllegalArgumentException.class, () -> new Gate(AllowList.STANDARD,
-                    FeatureSet.of(Map.of("java.arraylists", new FeatureSet.Unlock("market-1", "Market Town")), Set.of()), List.of()));
+                    FeatureSet.of(Map.of("java.arraylists", new FeatureSet.Unlock("market-1", "Stock the Stall", "Market Town")), Set.of()), List.of()));
             check(registered.getMessage().contains("java.arraylists"), "names the id: " + registered.getMessage());
             IllegalArgumentException unlocked = thrown(IllegalArgumentException.class,
                     () -> new Gate(AllowList.STANDARD, FeatureSet.of(Map.of(), Set.of("java.treemap")), List.of()));
@@ -456,19 +457,20 @@ final class GateTests {
 
         kit.test("feature set: lookups, defensive copies and null checks", () -> {
             Map<String, FeatureSet.Unlock> source = new HashMap<>();
-            source.put("java.arraylist", new FeatureSet.Unlock("market-1", "Market Town"));
+            source.put("java.arraylist", new FeatureSet.Unlock("market-1", "Stock the Stall", "Market Town"));
             Set<String> unlocked = new HashSet<>(Set.of("java.hashmap"));
             FeatureSet set = FeatureSet.of(source, unlocked);
             source.clear();
             unlocked.clear();
             check(set.isUnlocked("java.hashmap"), "unlocked");
             check(!set.isUnlocked("java.arraylist"), "locked");
-            equal(Optional.of(new FeatureSet.Unlock("market-1", "Market Town")), set.unlock("java.arraylist"), "unlock");
+            equal(Optional.of(new FeatureSet.Unlock("market-1", "Stock the Stall", "Market Town")), set.unlock("java.arraylist"), "unlock");
             equal(Optional.empty(), set.unlock("java.hashset"), "no unlock");
             thrown(NullPointerException.class, () -> FeatureSet.of(null, Set.of()));
             thrown(NullPointerException.class, () -> FeatureSet.of(Map.of(), null));
-            thrown(NullPointerException.class, () -> new FeatureSet.Unlock(null, "Harbor"));
-            thrown(NullPointerException.class, () -> new FeatureSet.Unlock("harbor-2", null));
+            thrown(NullPointerException.class, () -> new FeatureSet.Unlock(null, "Count the Crates", "Harbor"));
+            thrown(NullPointerException.class, () -> new FeatureSet.Unlock("harbor-2", null, "Harbor"));
+            thrown(NullPointerException.class, () -> new FeatureSet.Unlock("harbor-2", "Count the Crates", null));
         });
     }
 
@@ -477,7 +479,7 @@ final class GateTests {
         kit.test("gate: a strategy body auto-imports java.util: a locked ArrayList gets the feature lock at its line and column", () -> {
             String body = "drone.moveEast();\nArrayList<Integer> rows = new ArrayList<>();\nrows.add(1);\n";
             Diagnostic locked = Gates.denied(Gates.body(Gates.unlocking(registry, Set.of()), body), "feature-locked", 2, 1);
-            check(locked.message().startsWith("ArrayList unlocks at Market Town (objective market-1)"), "message: " + locked.message());
+            equal("ArrayList unlocks at Market Town, in the objective \"Stock the Stall\".", locked.message(), "message");
             Gates.passes(Gates.body(Gates.unlocking(registry, Set.of("java.arraylist")), body));
         });
 

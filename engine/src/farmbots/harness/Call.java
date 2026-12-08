@@ -10,7 +10,8 @@ import javax.lang.model.SourceVersion;
  * What the harness calls for one case (M1 step 4): Strategy.run(Drone, Farm), or a Strategy method that a
  * HARNESS requiresMethod rule declares, with typed arguments. An argument is one of the case's API objects
  * (its plot's shelf or ledger, the farm, the drone) or a value the engine copies in: an int, long, boolean,
- * double, String or int[]. Immutable.
+ * double, String, int[], String[] or int[][] (the last two since M1 step 5a). The called method may change
+ * an array argument; checks read it back with CaseState.argumentIntArray and its kin. Immutable.
  */
 public final class Call {
     /** An argument's kind, and the parameter type it fills (as a requiresMethod rule names it). */
@@ -24,7 +25,9 @@ public final class Call {
         BOOLEAN("boolean"),
         DOUBLE("double"),
         STRING("String"),
-        INT_ARRAY("int[]");
+        INT_ARRAY("int[]"),
+        STRING_ARRAY("String[]"),
+        INT_GRID("int[][]");
 
         private final String type;
 
@@ -45,13 +48,21 @@ public final class Call {
         private final double real;
         private final String text;
         private final int[] array;
+        private final String[] texts;
+        private final int[][] rows;
 
         private Arg(Kind kind, long whole, double real, String text, int[] array) {
+            this(kind, whole, real, text, array, null, null);
+        }
+
+        private Arg(Kind kind, long whole, double real, String text, int[] array, String[] texts, int[][] rows) {
             this.kind = kind;
             this.whole = whole;
             this.real = real;
             this.text = text;
             this.array = array;
+            this.texts = texts;
+            this.rows = rows;
         }
 
         public Kind kind() {
@@ -91,6 +102,18 @@ public final class Call {
         public int[] intArray() {
             expect(Kind.INT_ARRAY);
             return array.clone();
+        }
+
+        /** A copy of a String[] argument. */
+        public String[] stringArray() {
+            expect(Kind.STRING_ARRAY);
+            return texts.clone();
+        }
+
+        /** A copy of an int[][] argument, row by row. */
+        public int[][] intGrid() {
+            expect(Kind.INT_GRID);
+            return Values.copy(rows);
         }
 
         private void expect(Kind wanted) {
@@ -175,6 +198,24 @@ public final class Call {
     /** An int[] argument, copied in: later changes to the caller's array change nothing here. */
     public static Arg of(int[] value) {
         return new Arg(Kind.INT_ARRAY, 0, 0, null, Arrays.copyOf(Objects.requireNonNull(value, "value"), value.length));
+    }
+
+    /** A String[] argument, copied in; no element may be null. */
+    public static Arg of(String[] value) {
+        Objects.requireNonNull(value, "value");
+        for (String element : value) {
+            Objects.requireNonNull(element, "a String[] argument's element");
+        }
+        return new Arg(Kind.STRING_ARRAY, 0, 0, null, null, value.clone(), null);
+    }
+
+    /** An int[][] argument, copied in row by row; no row may be null (rows may differ in length). */
+    public static Arg of(int[][] value) {
+        Objects.requireNonNull(value, "value");
+        for (int[] row : value) {
+            Objects.requireNonNull(row, "an int[][] argument's row");
+        }
+        return new Arg(Kind.INT_GRID, 0, 0, null, null, null, Values.copy(value));
     }
 
     public boolean isRun() {

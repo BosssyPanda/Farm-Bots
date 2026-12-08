@@ -95,7 +95,9 @@ final class DrillCommandTests {
             equal(FixtureSpecs.SHELF_SORT_ID, envelope.get("objectiveId"), "objectiveId");
             equal(null, envelope.get("run"), "a drill has no replay");
             equal(true, at(envelope, "verdict", "passed"), "passed: " + envelope.get("verdict"));
-            equal(List.of("passed", "checks", "seed", "codeHash", "ops"), List.copyOf(((Map<?, ?>) envelope.get("verdict")).keySet()), "verdict keys");
+            equal(List.of("passed", "checks", "seed", "codeHash", "ops", "cases"), List.copyOf(((Map<?, ?>) envelope.get("verdict")).keySet()), "verdict keys");
+            equal(20L, at(envelope, "verdict", "cases", "passed"), "every case passed");
+            equal(20L, at(envelope, "verdict", "cases", "total"), "total: the objective's case count");
             equal(Hashes.seedFor(RUN_ID), at(envelope, "verdict", "seed"), "the seed comes from the run id");
             equal(Hashes.codeHash(Wrapper.STRATEGY_BODY, List.of(new SourceFile(Wrapper.STRATEGY_FILE, FixtureSpecs.SORT_REFERENCE))),
                     at(envelope, "verdict", "codeHash"), "codeHash");
@@ -110,6 +112,8 @@ final class DrillCommandTests {
             equal(false, at(envelope, "verdict", "passed"), "passed");
             check(message(envelope, "finds-target").startsWith("Wrong result. For the ledger ["), "message: " + message(envelope, "finds-target"));
             equal(null, message(envelope, "completes"), "every case completed");
+            equal(24L, at(envelope, "verdict", "cases", "total"), "total: the objective's case count");
+            check((Long) at(envelope, "verdict", "cases", "passed") < 24L, "some cases failed: " + envelope.get("verdict"));
         });
 
         kit.test("drill command: an unknown objective is infra_error: exit 2, one stderr line, no request value echoed, no player code", () -> {

@@ -4,7 +4,7 @@ import java.util.Optional;
 
 /**
  * Counts a run's ticks and engine calls (steps) and enforces their limits and the wall-clock deadline.
- * Every engine call starts with {@link #step()}; actions then pay with {@link #spendTicks(int)}. The
+ * Every engine call starts with {@link #step(int)}; actions then pay with {@link #spendTicks(int)}. The
  * first stop is sticky: every later engine call rethrows it, so player code that swallows it (a
  * {@code finally} block that returns) still cannot go on driving the farm. The watchdog thread calls
  * {@link #expire()}; everything else runs on the player's thread.
@@ -20,6 +20,11 @@ import java.util.Optional;
  * after counting the step, to gather runtime evidence (rule R3). A StackOverflowError inside the probe is
  * swallowed there: the probe only reads the stack and publishes what it found with one field store, so a
  * sample that has no room is simply skipped and changes no outcome.
+ *
+ * <p>Sampled calls (fix round 1 item 8): the first Limits.PROBE_EVERY_STEP_UNTIL engine calls, every
+ * PROBE_INTERVAL-th after them, and every call of an API method in the budget's always-sampled mask (an
+ * {@link ApiMethod} id per bit: the methods the objective's checks count). Each entry point passes its id to
+ * {@link #step(int)}, so the mask costs a shift and a mask test, and no call.
  */
 public final class Budget {
     /** Runtime evidence taken at sampled engine calls, on the player's thread (the harness's StackProbe). */
@@ -33,6 +38,8 @@ public final class Budget {
     private final int stepLimit;
     /** null: no runtime evidence (run mode). */
     private final Probe probe;
+    /** The ApiMethod ids whose every call is sampled, one bit each; 0 without a probe. */
+    private final long alwaysSampled;
     private final BudgetStop ticksStop;
     private final BudgetStop stepsStop;
     private final BudgetStop timeStop;
@@ -49,13 +56,27 @@ public final class Budget {
     StackOverflowError torn;
 
     public Budget(int tickLimit, int stepLimit) {
-        this(tickLimit, stepLimit, null);
+        this(tickLimit, stepLimit, null, 0L);
     }
 
     /** A budget whose step() calls probe at the sampled engine calls (Limits.PROBE_EVERY_STEP_UNTIL, PROBE_INTERVAL). */
     public Budget(int tickLimit, int stepLimit, Probe probe) {
+        this(tickLimit, stepLimit, probe, 0L);
+    }
+
+    /**
+     * A budget whose step(api) also calls probe at every call of an API method in alwaysSampled (ApiMethod.mask).
+     * A mask needs a probe, and never holds ApiMethod.NONE.
+     */
+    public Budget(int tickLimit, int stepLimit, Probe probe, long alwaysSampled) {
         if (tickLimit < 1 || stepLimit < 1) {
             throw new IllegalArgumentException("budget limits must be positive, got ticks " + tickLimit + " and steps " + stepLimit);
+        }
+        if (alwaysSampled != 0L && probe == null) {
+            throw new IllegalArgumentException("a budget that samples API methods needs a probe");
+        }
+        if ((alwaysSampled & 1L << ApiMethod.NONE) != 0L) {
+            throw new IllegalArgumentException("ApiMethod.NONE names no API method, so it cannot be always sampled");
         }
         this.tickLimit = tickLimit;
         this.stepLimit = stepLimit;
@@ -63,14 +84,21 @@ public final class Budget {
         this.stepsStop = new BudgetStop(BudgetStop.Reason.STEPS, "The run reached its limit of " + stepLimit + " engine calls.");
         this.timeStop = new BudgetStop(BudgetStop.Reason.TIME, "The run reached its time limit.");
         this.probe = probe;
+        this.alwaysSampled = alwaysSampled;
+    }
+
+    /** Counts one engine call that names no API method: {@link #step(int)} with ApiMethod.NONE. */
+    public void step() {
+        step(ApiMethod.NONE);
     }
 
     /**
-     * Counts one engine call. Throws the run's BudgetStop once it has stopped, expired or used its steps.
-     * Makes no method call until the step is counted and checked, so nothing before that can overflow the
-     * stack; then, at a sampled call, the probe runs (see the class comment).
+     * Counts one engine call of the API method api (an ApiMethod id). Throws the run's BudgetStop once it has
+     * stopped, expired or used its steps. Makes no method call until the step is counted and checked, so
+     * nothing before that can overflow the stack; then, at a sampled call, the probe runs (see the class
+     * comment).
      */
-    public void step() {
+    public void step(int api) {
         BudgetStop stopped = stop;
         if (stopped != null) {
             throw stopped;
@@ -84,7 +112,7 @@ public final class Budget {
             stop = stepsStop;
             throw stepsStop;
         }
-        if (probe != null && (steps <= Limits.PROBE_EVERY_STEP_UNTIL || (steps & (Limits.PROBE_INTERVAL - 1)) == 0)) {
+        if (probe != null && (steps <= Limits.PROBE_EVERY_STEP_UNTIL || (steps & (Limits.PROBE_INTERVAL - 1)) == 0 || (alwaysSampled >>> api & 1L) != 0L)) {
             try {
                 probe.sample();
             } catch (StackOverflowError e) {

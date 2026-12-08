@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "prebuild": "node scripts/content/gen.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint . --max-warnings=0 --ignore-pattern '.claude/**'",
@@ -15,7 +16,10 @@
     "engine:build:v1": "mkdir -p build/engine && node scripts/java-env.mjs javac -d build/engine engine/*.java",
     "engine:run": "node scripts/java-env.mjs java -cp build/engine Runner",
     "engine:catalog": "node scripts/java-env.mjs java -cp build/engine Runner --catalog",
-    "engine:verify": "node scripts/java-env.mjs node scripts/engine-verify.mjs"
+    "engine:verify": "node scripts/java-env.mjs node scripts/engine-verify.mjs",
+    "content:gen": "node scripts/content/gen.mjs",
+    "content:lint": "node scripts/content/lint.mjs",
+    "content:verify": "node scripts/content/verify.mjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

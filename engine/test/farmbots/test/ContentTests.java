@@ -1,0 +1,165 @@
+package farmbots.test;
+
+import static farmbots.test.TestKit.check;
+import static farmbots.test.TestKit.equal;
+import static farmbots.test.TestKit.thrown;
+
+import farmbots.content.Content;
+import farmbots.content.ContentObjective;
+import farmbots.core.Status;
+import farmbots.harness.Case;
+import farmbots.harness.CaseRng;
+import farmbots.harness.Check;
+import farmbots.harness.Harness;
+import farmbots.harness.ObjectiveChecks;
+import farmbots.harness.ObjectiveSpec;
+import farmbots.verify.PlayerCompiler;
+import farmbots.verify.StructureRules;
+import farmbots.verify.Wrapper;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+
+/**
+ * The generated content registry as the engine uses it (M1 step 5a): ContentIndex (content:gen's Java half)
+ * agrees with farmbots.api.Crop, lists the ported objectives in curriculum order, and each objective pairs
+ * its spec.json data with its island's Checks class; drill mode and run mode's Gate read it through Content.
+ * The real content lives under the farmbots.content.root system property (scripts/engine-test.mjs sets it).
+ */
+final class ContentTests {
+    private ContentTests() {
+    }
+
+    /** The content root (the repo's content/ folder). */
+    static Path contentRoot() {
+        String root = System.getProperty("farmbots.content.root");
+        if (root == null) {
+            throw new IllegalStateException("farmbots.content.root is not set; scripts/engine-test.mjs sets it");
+        }
+        return Path.of(root);
+    }
+
+    /** A program file of an objective, such as solution/Strategy.java. */
+    static String program(ContentObjective objective, String folder) {
+        Path file = contentRoot().resolve("islands").resolve(objective.island()).resolve("objectives").resolve(objective.id()).resolve(folder)
+                .resolve("Strategy.java");
+        try {
+            return Files.readString(file, StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            throw new IllegalStateException("cannot read " + file, e);
+        }
+    }
+
+    static ContentObjective objective(String id) {
+        for (ContentObjective objective : Content.objectives()) {
+            if (objective.id().equals(id)) {
+                return objective;
+            }
+        }
+        throw new IllegalStateException("no objective " + id + " in ContentIndex");
+    }
+
+    static void register(TestKit kit) {
+        kit.test("content: ContentIndex's crops are farmbots.api.Crop's, names and grow ticks in order (content:gen read Crop.java)", () -> {
+            equal(List.of(), Content.problems(), "problems between the generated index and the engine");
+        });
+
+        kit.test("content: the registry holds the exemplars in curriculum order, with their islands and spec data", () -> {
+            List<String> ids = new ArrayList<>();
+            for (ContentObjective objective : Content.objectives()) {
+                ids.add(objective.island() + "/" + objective.id());
+            }
+            check(ids.containsAll(List.of("home-farm/first-sprout", "home-farm/sweep-the-field", "home-farm/harvest-til-done")), "ids: " + ids);
+            check(ids.indexOf("home-farm/first-sprout") < ids.indexOf("home-farm/sweep-the-field"), "first-sprout comes first: " + ids);
+            ContentObjective sweep = objective("sweep-the-field");
+            equal(20, sweep.caseCount(), "caseCount from spec.json");
+            equal(List.of(StructureRules.requiresNestedLoop()), sweep.structureRules(), "structure rules from spec.json");
+            equal(Set.of(), sweep.featuresUnlocked(), "Home Farm unlocks no Java feature");
+            equal(false, sweep.judgesThrows(), "judgesThrows");
+            equal(List.of(), sweep.roots(), "roots");
+            equal(List.of("completes", "every-tile-planted", "nested-loops-used"), checkIds(sweep), "checks from SweepTheFieldChecks");
+            // Fix round 1 item 8: each checks class declares the API methods whose calls its checks count, so every call is sampled.
+            equal(Set.of("Drone.plant"), sweep.sampledApis(), "sweep-the-field counts its plants");
+            equal(Set.of("Drone.harvest"), objective("harvest-til-done").sampledApis(), "harvest-til-done counts its harvests");
+            equal(Set.of(), objective("first-sprout").sampledApis(), "first-sprout counts no calls");
+            equal(Content.objectives().size(), Content.registry().size(), "one registry entry per objective");
+        });
+
+        kit.test("content: each exemplar's reference passes its hidden cases, and its starter fails", () -> {
+            for (String id : List.of("first-sprout", "harvest-til-done", "sweep-the-field")) {
+                ContentObjective objective = objective(id);
+                Harness.Result reference = HarnessRuns.body(objective, program(objective, "solution"));
+                equal(Status.OK, reference.status(), id + " reference status");
+                check(reference.verdict().passed(), id + " reference passes: " + reference.verdict().toJson());
+            }
+            ContentObjective sprout = objective("first-sprout");
+            check(!HarnessRuns.body(sprout, program(sprout, "starter")).verdict().passed(), "first-sprout's starter fails");
+            ContentObjective sweep = objective("sweep-the-field");
+            PlayerCompiler.Compilation starter = HarnessRuns.compile(sweep, Wrapper.STRATEGY_BODY, program(sweep, "starter"));
+            equal(Status.GATE_ERROR, starter.status(), "sweep-the-field's starter fails the nested-loop rule");
+            equal("requires-nested-loop", starter.diagnostics().get(0).code(), "its finding");
+        });
+
+        kit.test("content: sweep-the-field pins its extremes on every seed: case 0 is the 3 by 2 field, case 1 the 8 by 6", () -> {
+            // Fix round 1 item 5 (finding 11): with every size random, a run could miss the largest field, where a fake that
+            // plants its first rows from nested loops and the rest from one flat loop shows most.
+            ContentObjective sweep = objective("sweep-the-field");
+            for (long seed : new long[] {1L, 987_654_321L}) {
+                equal("the 3 by 2 field", sweep.makeCase(CaseRng.forCase(seed, sweep.id(), 0), 0).label(), "case 0 on seed " + seed);
+                equal("the 8 by 6 field", sweep.makeCase(CaseRng.forCase(seed, sweep.id(), 1), 1).label(), "case 1 on seed " + seed);
+            }
+        });
+
+        kit.test("content: a ContentObjective hands over its spec data and its checks class's cases and checks", () -> {
+            Check only = new Check("only", "Only", (state, result) -> result.pass());
+            ObjectiveChecks checks = new ObjectiveChecks() {
+                @Override
+                public Case makeCase(CaseRng rng, int index) {
+                    return new Case("case " + index, farmbots.core.Plot.of(1, 1), farmbots.harness.Call.run());
+                }
+
+                @Override
+                public List<Check> checks() {
+                    return List.of(only);
+                }
+
+                @Override
+                public Set<String> sampledApis() {
+                    return Set.of("Farm.tileAt");
+                }
+            };
+            ContentObjective objective = new ContentObjective("tiny", "home-farm", 12, Set.of("java.arraylist"), List.of(), List.of(), true, checks);
+            equal("tiny", objective.id(), "id");
+            equal("home-farm", objective.island(), "island");
+            equal(12, objective.caseCount(), "caseCount");
+            equal(Set.of("java.arraylist"), objective.featuresUnlocked(), "features");
+            equal(true, objective.judgesThrows(), "judgesThrows");
+            equal(List.of(only), objective.checks(), "checks");
+            equal(Set.of("Farm.tileAt"), objective.sampledApis(), "sampled API methods");
+            equal("case 3", objective.makeCase(CaseRng.forCase(1, "tiny", 3), 3).label(), "cases");
+            thrown(NullPointerException.class, () -> new ContentObjective("tiny", "home-farm", 12, Set.of(), List.of(), List.of(), false, null));
+            thrown(IllegalStateException.class, () -> Content.registry(List.of(objective, objective)));
+        });
+
+        kit.test("content: run mode's Gate for an objective uses its unlocked features; an unknown objective unlocks nothing", () -> {
+            String usesList = "ArrayList<Integer> seen = new ArrayList<Integer>();\nseen.add(drone.x());\n";
+            for (String id : List.of("first-sprout", "no-such-objective")) {
+                PlayerCompiler.Compilation compiled = Gates.body(Content.runGate(id), usesList);
+                equal(Status.GATE_ERROR, compiled.status(), id + ": ArrayList is locked on Home Farm and for unknown objectives");
+            }
+            check(Content.catalogHash().matches("[0-9a-f]{64}"), "catalogHash is a SHA-256: " + Content.catalogHash());
+        });
+    }
+
+    static List<String> checkIds(ObjectiveSpec spec) {
+        List<String> ids = new ArrayList<>(List.of(Harness.COMPLETES));
+        for (Check check : spec.checks()) {
+            ids.add(check.id());
+        }
+        return ids;
+    }
+}

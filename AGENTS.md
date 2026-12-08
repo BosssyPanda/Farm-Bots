@@ -33,7 +33,7 @@ Sections: 1 Product · 2 Decisions · 3 IB coverage map · 4 Play loop · 5 Arch
 2. **Player-facing Java follows [docs/content/STYLE.md](docs/content/STYLE.md):** IB-style Java 17 with no `var`, records, lambdas or streams, and none of the newer syntax STYLE.md §1 bans.
 3. **The player edits only player files:** the method body on beginner islands (`wrapper: "strategy-body"`), one tab per file on OOP islands (at most 12 files). Never the engine, checks, objectives or infrastructure.
 4. **Untrusted code never runs on the Vercel function host.** Production runs player code only in Vercel Sandbox. `LocalRunner` exists for development on the developer's machine; `local` and `mock` throw on Vercel.
-5. **Every objective is passable only with its concept** (rules R1-R5, §5.3). Grading never reads `watch()`.
+5. **Every objective is passable only with its concept** (rules R1-R5, §5.3). Grading never reads `watch()`. In the first full pass (user ruling 2026-12-08, §8), hidden random tests decide; the anti-shortcut guards (fakes, structure rules, the cheater gate) are enforced in the deeper pass.
 6. **Zero API renames:** `drone.*` and `farm.*` keep their names; Bossy wears the drone-pack that `drone.*` controls.
 7. **Generated, not hand-kept:** registries, catalog, codec order and research tree are generated, so island sessions can work in parallel without editing a shared file.
 8. **No silent fallbacks:** runner misconfiguration throws, and every failure surfaces as a typed status (§5.2). `DemoRunner` is deleted in M1.
@@ -125,6 +125,10 @@ Rulings made after plan approval (same rules: final until the user changes them)
 | 2026-12-07 | Bossy body | Stylized real: real panda anatomy, fur and markings. The head is about 33% of the height, and the eyes are about 20% larger than life, so expressions read at about 100 px tall (§6.5) |
 | 2026-12-07 | Click feel | Tactile. A press sinks 2 px with a soft 40 ms click sound and springs back in 150 ms; hover lifts 1 px with a warm `#FFD27A` glow. Reduced motion and mute always override (§6.4) |
 | 2026-12-07 | Updates | Report each piece as it lands: screenshots or renders plus a two-line note the moment it works, with its style questions asked right then |
+| 2026-12-07 | Play bootstrap | three stays 0.187.0, accepted although v1 renders 1.0-1.5% darker on it. `eslint.config.mjs` stays untouched: the GSAP boundary is enforced by flags plus the guard test `tests/qa/gsap-boundary.test.ts`. Load speed is measured with web-vitals 6.2.3 plus summed long-task TBT (headless Chrome, 4x CPU slowdown), not Lighthouse. `eslint-config-next` stays 16.2.9 |
+| 2026-12-08 | Recursion objectives | The 3 v1 recursion objectives (Mastery Garden, Recursive Factorial, Recursive Power) are ported in M1 to Hedge Maze, following the coverage map (§3). They stay in M1's objective list; once islands unlock in order (from M2), they arrive with Hedge Maze in M10 |
+| 2026-12-08 | Island access (first pass) | Every island is open from the start, and the map highlights the next island in §3's order: Home Farm, Market Town, Harbor Warehouse, Clockwork Workshop, Archive Tower, Signal Lighthouse, Windmill Works, then the HL Hedge Maze and Observatory. IB classes teach topics in their own order, so a student can go straight to this week's topic. Gating (bridges, research) waits for the deeper pass |
+| 2026-12-08 | Breadth-first | The first full pass covers all 9 islands as simple playable scenes, and every in-scope IB concept with a short lesson plus one challenge checked by hidden random tests. Drills, worked solutions, the anti-shortcut guards (fakes, structure rules, the cheater gate) and detailed art move to the deeper pass; the IB correctness review stays. The 50-seed check on every reference stays in the first pass. Go live after the first full pass, which takes over M1 step 12's production ask. This overrides the M2 vertical-slice order (§8) |
 | 2026-12-06 | Test coverage | Dev-only coverage tools approved: `@vitest/coverage-v8` 4.1.9 (web app) and JaCoCo 0.8.16 (engine; agent and CLI jars from Maven Central, checksum-pinned, never committed). Milestone proof packs report coverage against the 80% target |
 | 2026-12-06 | Run request size | At most 12 files and 40 KB in total across all files (UTF-8 bytes), inside the 256 KB body cap (§5.5) |
 | 2026-12-06 | Mastery, one-objective concepts | A concept with a single objective (all 13 Observatory concepts) earns its 3 credits from passes on 3 different randomized variants of that objective (§5.6) |
@@ -189,7 +193,10 @@ content/islands/<island>/ island.json, targets.json, research.ts,
                           objectives/<id>/{spec.json, lesson.md, starter/, solution/, variants/, fakes/},
                           drills/<ib-code>.ts, verify.lock.json
 content/economy/params.ts
-engine/src/farmbots/      JPMS module: api/ core/ verify/ islands/<island>/ debug/ cli/
+engine/src/farmbots/      JPMS module: api/ core/ verify/ harness/ content/ islands/<island>/ debug/ cli/
+                          (islands/<island>/ drops the hyphens: home-farm → islands/homefarm/)
+engine/tools/             the content tool behind content:lint and content:verify; outside the module, never in the jar
+scripts/content/          lib.mjs (spec.json schema), gen.mjs (content:gen), lint.mjs, verify.mjs, tool.mjs
 lib/game/progress.ts      the single progress reducer (every runtime's verdicts)
 lib/save/                 SaveV2 schema, migrations, export/import
 lib/runner/               select.ts, local.ts, sandbox.ts, contract.ts (v2)
@@ -282,6 +289,11 @@ Fate of the v1 files:
 | R4 | The reference passes 50 seeds; every fake fails its expected check; variants pass |
 | R5 | Failure messages name the category and show one counterexample |
 
+**First full pass (user ruling 2026-12-08):**
+- **Apply now:** R1, R2, R4 for the reference (50 seeds, twice each with identical verdicts) and for variants, R5, and any fake that exists.
+- **Move to the deeper pass:** R3's structure facts, and R4's requirement of ≥ 2 fakes per objective. Today's exemplars keep theirs.
+- `content:lint` switches by `CONTENT_PASS` (`scripts/content/lib.mjs`, "first" now, "deep" later).
+
 ### 5.4 Step debugger (IB B2.1.4)
 
 - `mode: "debug"` compiles the player program with engine-inserted statement probes (source level, through the javac Tree API; no new dependency) and runs it like a normal run, so a 20,000-step trace costs about as much as a run (user ruling 2026-12-06, after spike S3 failed on speed). The UI labels traces "approximate": they advance statement by statement and cannot pause inside one expression.
@@ -296,11 +308,12 @@ RunRequest  {v: 2, runId, mode: "run" | "debug" | "drill", objectiveId,
              wrapper: "strategy-body" | "none", files[≤ 12, ≤ 40 KB in total], save}
 RunResponse {v: 2, runId, objectiveId, status, diagnostics[] (editor coordinates),
              run?, verdict? {passed, checks[{id, passed, message}], seed, codeHash,
-             ops{compares, swaps, probes}}, delta?, trace?, meta}
+             ops{compares, swaps, probes}, cases{passed, total}}, delta?, trace?, meta}
 ```
 
-- **Verdict** (M1 step 4):
+- **Verdict** (M1 step 4; `cases` since step 5a):
   - `checks` are in the objective's declaration order. A failed check's `message` names the category and shows its first failing case (R5); a passed check's `message` is null.
+  - `cases.total` counts every hidden case the harness made; `cases.passed` counts those on which every check passed. A case cut short by a time limit counts in `total` and never in `passed`.
   - The verdict never calls player-defined methods, and timing lives only in `meta`. The same seed and code give byte-identical verdict bytes.
 - **A run passes only when `status` is `ok` and `verdict.passed` is true.** A `time_limit` envelope can carry a verdict whose finished cases all passed; it is still not a pass.
 - **The harness seed derives from the `runId` the engine receives (SHA-256).** So the server mints that `runId` with a cryptographically random value for every run, and a client-chosen value never reaches the engine. Otherwise a player could replay known cases.
@@ -367,7 +380,28 @@ RunResponse {v: 2, runId, objectiveId, status, diagnostics[] (editor coordinates
   | gates / K-maps | Full truth tables plus brute-force minimality |
 
   Results are locked in `verify.lock.json`, and CI re-runs every key.
-- **`content:lint`:** programs ≤ 25 lines; 4 unique choices, with the correct position ≤ 40% per slot; only Java unlocked by that point; reading grade ≤ 8; duplicate detection.
+- **`content:gen`** (M1 step 5a): writes `ContentIndex.java` (the objective and feature registries) and `lib/content/catalog.generated.json`, byte-identical across runs. `engine:build` runs it first and `prebuild` runs it before `next build`; it needs no JDK.
+- **`content:lint`:**
+  - Objectives (M1 step 5a), in both passes:
+    - 20–40 cases;
+    - exactly 3 hints, whose blanks are 8 underscores each;
+    - each fake's expected check exists;
+    - every program compiles through its objective's Gate (a fake that expects a Gate code must raise it);
+    - every `forbidsSymbol` resolves;
+    - each `unlocks` id is a feature the AllowList knows, and no allowlisted member available with the objective's unlocked features returns a type that unlocks later.
+    - An objective's unlocked features are derived from the `unlocks` of every earlier objective, in curriculum order, plus its own; spec.json holds only `unlocks`.
+  - Objectives, deep pass only:
+    - ≥ 2 fakes;
+    - every check is the expected failure of the starter or of some fake;
+    - specs with `requiresNestedLoop` ship `dead-branch` and `empty-inner-loop` fakes, and specs with `requiresRecursion` ship `dead-branch` and `never-recurses`.
+  - Drills and lessons (M2): programs ≤ 25 lines; 4 unique choices, with the correct position ≤ 40% per slot; only Java unlocked by that point; reading grade ≤ 8; duplicate detection.
+- **`content:verify`** (M1 step 5a; replaces `engine:verify` for ported objectives):
+  - R1: the starter fails on all 50 seeds.
+  - R4: the reference passes 50 seeds, each run twice in one JVM with byte-identical verdicts; every fake that exists fails its named check and every variant passes, on all 50 seeds.
+  - Timing: the reference's cases take ≤ 1 s for each seed on the dev Mac (the slowest seed is gated). Cases run with a 2 s wall-time safety net instead of production's 250 ms, so load on the shared Mac cannot flip a verdict; the reference timing rule judges speed.
+  - Checks that count engine calls declare those API methods in `sampledApis()`; every call of a declared method is sampled.
+  - Determinism across JVMs: a second JVM, in another locale and time zone, re-runs every program on 3 seeds and must give byte-identical verdicts.
+  - `--objective <id>` and `--island <id>` filters. A whole-repo run takes ≤ 5 min on the dev Mac.
 - **Style:** [docs/content/STYLE.md](docs/content/STYLE.md) sets IB-style Java 17 (no `var`, records, lambdas, streams or the newer syntax it lists) and IB command terms.
 - **Story:** each story line is ≤ 2 lines of ≤ 140 characters in Bossy's voice and never names the technique.
 - **Agent pipeline per island** (role prompts in [docs/agents/](docs/agents/)):
@@ -436,7 +470,7 @@ The start tier comes from memory, cores and GPU string, plus a 3 s probe. Perfor
 
 ### 6.3 Rendering stack, loading and budgets
 
-- **Stack (versions checked by the planner):** WebGL2 via React Three Fiber 9.8 + drei 10.7 + @react-three/postprocessing 3.2 / postprocessing 6.39 (N8AO included). **three pinned to 0.187.x** (postprocessing's peer range ends below 0.188). Next patched to 15.5.29. React and react-dom pinned inside R3F 9.8's peer range (≥ 19, < 19.4); check the installed version at M2 step 3 before adding R3F. No WebGPU yet; all shaders live in `components/world/shaders/` so a later port stays contained.
+- **Stack (versions checked by the planner):** WebGL2 via React Three Fiber 9.8 + drei 10.7 + @react-three/postprocessing 3.2 / postprocessing 6.39 (N8AO included). **three pinned to 0.187.0** (postprocessing's peer range ends below 0.188; user ruling 2026-12-07: kept although the v1 pixel check failed, see `proof/M2/baseline/README.md`). Next patched to 15.5.29. React and react-dom pinned inside R3F 9.8's peer range (≥ 19, < 19.4); check the installed version at M2 step 3 before adding R3F. No WebGPU yet; all shaders live in `components/world/shaders/` so a later port stays contained.
 - **Render loop:** `frameloop="demand"` with a **RenderGovernor**: 60 fps during purposeful motion, 30 fps when ambient, **0 when the tab is hidden, the canvas is off-screen, the context is lost, or reduced motion is on and nothing is changing**.
 - **Loading:** `/` server-renders an AVIF poster (the LCP element) plus Motion's LazyMotion (about 5 KB). The 3D chunk (about 300–350 KB gz) loads through `next/dynamic` once the browser is idle after LCP. Monaco loads only on island routes.
 - **Budgets:** initial JS ≤ 300 KB gz on every route (`scripts/budget.mjs` fails CI); CSS ≤ 35 KB gz; at High ≤ 250k triangles and ≤ 150 draw calls per frame; first load about 7.5 MB; LCP < 2.5 s, INP < 200 ms, CLS < 0.1, TBT < 200 ms.
@@ -492,7 +526,7 @@ The start tier comes from memory, cores and GPU string, plus a 3 s probe. Perfor
 - The canvas gets a label, a run-end live summary, and the Field table as its text alternative.
 - Focus-trapped dialogs, a skip link, 200% text resize.
 
-**Motion:** Motion for UI; GSAP only in `components/cinematics/` (ESLint rule); frame-rate-independent damping for 3D. `useMotionPolicy()` combines the OS setting with the in-game override. Every animation documents its reduced-motion version.
+**Motion:** Motion for UI; GSAP only in `components/cinematics/` (guard test `tests/qa/gsap-boundary.test.ts`; user ruling 2026-12-07); frame-rate-independent damping for 3D. `useMotionPolicy()` combines the OS setting with the in-game override. Every animation documents its reduced-motion version.
 
 **Audio juice pass**
 - Buses, with music ducked 6 dB under cinematics and Bossy's lines.
@@ -598,7 +632,7 @@ The start tier comes from memory, cores and GPU string, plus a 3 s probe. Perfor
 | Milestone branches | `m1-foundation`, `m2-home-farm`, … PRs merge into `develop` one at a time, with merge commits: update from `develop` by merge, regenerate, layer-1 suite. A pushed branch is never rebased (user ruling 2026-12-07). Lane branches (`m2-backend`, `claude/m2-art-efa1a3` and play's) merge into `m2-home-farm` the same way, through the coordinating session |
 | Tags | `market-mayhem-final` → 8a39775 (the old trading game, never lost); `phase0-baseline` → 6dc1e65 (pre-overhaul baseline); `mN-done` when an island milestone is approved |
 | Previews | Every push builds an automatic Vercel preview. M0 fact: Deployment Protection is on (Vercel Authentication, Standard Protection, `all_except_custom_domains`): previews and generated deployment URLs need a Vercel login; reach them with `vercel curl <path> --deployment <url>` |
-| Production | **Only on the user's explicit go-ahead.** Fast-forward `main` to the approved tag; Vercel then deploys production from `main`. Planned asks: end of M1 (real code execution), end of M2 (new world), M9 (full SL), M16 (final) |
+| Production | **Only on the user's explicit go-ahead.** Fast-forward `main` to the approved tag; Vercel then deploys production from `main`. Planned asks (user ruling 2026-12-08): the live link keeps the old game until the first full pass is playable on a preview the user has checked; then one switch. Later asks follow the deeper pass |
 | Vercel project | M0 fact: `farm-bots` (`prj_VWWClxuFFxNJYLR9d7ehUnfDyKFZ`), team `dtang1934-9203s-projects` (`team_fhWrbtDRYDfy6ezJHaUPki1f`), Hobby plan, Node 24.x, production branch `main`, config in `vercel.ts` |
 | Domains | Production `marketmayhem-indol.vercel.app` is public and keeps working. A free `farm-bots-*.vercel.app` alias is added at the production ship |
 
@@ -606,12 +640,26 @@ The start tier comes from memory, cores and GPU string, plus a 3 s probe. Perfor
 
 ## 8. Milestones
 
-Order: M0 → M1 foundation → M2 playable Home Farm slice → one milestone per island. No hard deadline. **Since 2026-12-07 (user ruling, §2):** M2 runs in 3 lanes (backend, art, play) while M1 finishes. M1 reaches `develop` first, by merge at M1 step 12; `develop` then merges into `m2-home-farm` (the reconciliation), and later backend work continues on `m2-backend`. After M2, independent islands run as parallel sessions in separate worktrees, each proposed as a card the user starts; merges into `develop` stay serial.
+**Breadth-first since 2026-12-08 (user ruling, §2): the first full pass comes before any deeper island work.**
+- **First full pass:**
+  - The world map with all 9 islands, each a simple playable scene: low-detail shapes in the Golden Hour colours, laid out where things will finally go; Bossy uses the current model.
+  - Every in-scope IB concept gets a short lesson and one playable challenge checked by hidden random tests. Front end and concepts are built at the same time, across the lanes.
+  - Kept: tactile clicks, the design tokens, keyboard, contrast and reduced-motion support, basic performance, and the IB correctness review.
+- **Deeper pass:** the 5 drills per concept, worked solutions, anti-shortcut guards (fakes, structure rules, the cheater gate), detailed Blender art, Bossy V2/V3, and the juice and audio pass. The island milestones below describe the full depth; the deeper pass works through them.
+- **Go live:** the live link keeps the old game until the first full pass is playable on a preview the user has checked; then one switch (M1 step 12's production ask moves there).
+- **Backend order in the first pass:**
+  1. M1 step 5: port the 33 v1 objectives with hidden tests.
+  2. Steps 6 (contract and runner selection), 9 (saves) and 10 (client wiring).
+  3. Step 7 (sandbox runner), so previews run Java.
+  4. Step 8 (route hardening), any time before go-live.
+  5. Then, island by island, SL before HL: a lesson and one challenge for every in-scope IB code, plus the SQL and logic-gate checkers (§5.7) for Archive Tower and Signal Lighthouse.
+
+Original order (now the deeper pass): M0 → M1 foundation → M2 playable Home Farm slice → one milestone per island. No hard deadline. **Since 2026-12-07 (user ruling, §2):** M2 runs in 3 lanes (backend, art, play) while M1 finishes. M1 reaches `develop` first, by merge at M1 step 12; `develop` then merges into `m2-home-farm` (the reconciliation), and later backend work continues on `m2-backend`. After M2, independent islands run as parallel sessions in separate worktrees, each proposed as a card the user starts; merges into `develop` stay serial.
 
 | M | Scope | Level | Objectives | Drills | Depends on | Done when |
 |---|---|---|---|---|---|---|
 | M0 | Relocate and baseline | – | – | – | – | The clone builds; the baseline is green with a JDK; disk is back at or above the floor (or the user accepts otherwise); the Blender bridge is connected; the docs reflect the new design |
-| M1 | Foundation: engine, execution, bugs; port the 33 v1 objectives onto R1-R5 | – | – | – | M0 | Every confirmed bug is fixed or made obsolete; steps 0-12 pass; layer 1 green; preview walkthrough; production ask; layer-4 smoke after go-ahead |
+| M1 | Foundation: engine, execution, bugs; port the 33 v1 objectives onto R1-R5 | – | – | – | M0 | Every confirmed bug is fixed or made obsolete; steps 0-12 pass; layer 1 green; preview walkthrough. The production ask and the layer-4 smoke move to the end of the first full pass (user ruling 2026-12-08) |
 | M2 | Home Farm vertical slice: new world, Bossy, cockpit, screens, Home Farm curriculum | SL | 20 | 80 | M1 | All steps pass; layers 1-2 green; the user approves Bossy (V2), balance C1 and the preview; then the production ask |
 | M3 | Market Town (B2.2.1-2, B2.4.1-3) + melons puzzle crop | SL | 11 | 40 | M2 | Island done-when (below); balance checkpoint C2 |
 | M4 | Harbor Warehouse (B2.2.3-4) | SL | 4 | 12 | M3 | Island done-when |
@@ -665,14 +713,14 @@ The step table also cites bug IDs from the plan's audit. [docs/bugs.md](docs/bug
 | 2 | Port the engine to the `farmbots` module: BudgetStop, Watchdog, envelope, caps | `farm.setSignal(...)` fails to compile; `catch(Exception)` can't swallow the budget stop; a tick-free `while(true)` returns `time_limit` with partial frames within 6.5 s; a 50k-frame attempt still yields an envelope ≤ 2 MB (fixes bug S1 together with steps 3 and 4) |
 | 3 | Gate + FeatureSet + StructureRules + source map | An allow/deny corpus of at least 80 cases (90 built) is 100% correct, including `System.exit` spelled with a unicode escape (backslash-u-0053 for the "S"), `Class.forName`, and a banned word inside a comment (allowed). Diagnostics land on the exact editor line/column (fixes C11, C12, bug S5) |
 | 4 | Harness, CaseRng, Shelf/Ledger, CheckDsl | Same seed gives a byte-identical verdict; a fresh loader resets static fields |
-| 5 | Registry + `content:gen`; port the existing 33 objectives onto R1-R5 (Home Farm / Market scenarios). Fix `yield`→`cropYield` (done in M0), the First Sprout starter, harvest-til-done deltas and nested-loop rules | 33/33 solutions pass on 50 seeds (R4; user ruling 2026-12-06); 33/33 starters compile and fail; ≥ 2 fakes per objective fail; drift test green |
+| 5 | Registry + `content:gen`; port the existing 33 objectives onto R1-R5 (Home Farm / Market Town scenarios; the 3 recursion objectives go to Hedge Maze, user ruling 2026-12-08). Fix `yield`→`cropYield` (done in M0), the First Sprout starter, harvest-til-done deltas and nested-loop rules | 33/33 solutions pass on 50 seeds (R4; user ruling 2026-12-06, kept for the first pass on 2026-12-08); 33/33 starters compile and fail; drift test green. The ≥ 2 failing fakes per objective move to the deeper pass (user ruling 2026-12-08) |
 | 6 | Contract v2, runner selection, LocalRunner, test-only MockRunner; **delete DemoRunner** | Typos and forbidden combinations throw; malformed or oversized envelope gives `infra_error` (fixes C1, C2, C3, C8, C13, C14, bugs S2 and S3; C15 together with steps 9 and 10) |
 | 7 | `runner:snapshot` + SandboxRunner (`persistent:false`, deny-all, exit-code map) | Mocked unit tests, plus a live 10-run smoke with p50 ≤ 4.5 s (`npm run test:sandbox`) (fixes bugs S4 and S9) |
 | 8 | Route hardening: BotID, 400/403/409/413/429/503 mapping, `app/error.tsx` | A production-mode `curl` without BotID gets 403. Then **show the exact WAF rule and apply it via CLI** (fixes bug S6, C9) |
 | 9 | SaveV2, migration notice, reducer, world simulation, export/import | Identical code run 3 times earns 1 credit; export→import round-trips exactly; bad checksum or newer schema rejected; 2d-arrays stall impossible (fixes the mastery bugs and moisture 0; bug S8 is refuted, so only SaveV2's `long` tick is needed) |
 | 10 | Client wiring: single-flight RunController, save committed when the response arrives, playback ≤ 20 s with skip, `objectiveId` echoed, catalog bundled at build | C1-C7 regression tests pass (`tests/frontend-state.test.ts`), and C15's: a non-ok result leaves the save unchanged (its failing test is written before step 6) |
 | 11 | Debug-run backend: **moved to M2 step 5** (spike S3 failed; instrumentation tracer per §5.4) | 10 golden traces match their expected trace tables and the JDI oracle |
-| 12 | Proof pack plus **production ask**: enable the sandbox runner in production, BotID, WAF rule, fast-forward `main` | Layer-1 suite green; preview walkthrough; then the live smoke test (layer 4) after go-ahead |
+| 12 | Proof pack. The **production ask** (enable the sandbox runner in production, BotID, WAF rule, fast-forward `main`) moves to the end of the first full pass (user ruling 2026-12-08) | Layer-1 suite green; preview walkthrough; the live smoke test (layer 4) follows the go-ahead at the end of the first full pass |
 
 | Spike | Pass | Fail → fallback |
 |---|---|---|
@@ -686,7 +734,7 @@ Content: **20 objectives / 80 drills** covering B1.1.1-4, B2.1.1-4 and B2.3.1-4,
 
 | # | Step | Acceptance (proof) |
 |---|---|---|
-| 1 | Baseline capture: current screens at 3 viewports (1024, 1440, 1920 px), benchmark, bundle, Lighthouse | PNGs + JSON in `proof/M2/baseline` |
+| 1 | Baseline capture: current screens at 3 viewports (1024, 1440, 1920 px), benchmark, bundle, load metrics (web-vitals 6.2.3 + long-task TBT, 4x CPU) | PNGs + JSON in `proof/M2/baseline` |
 | 2 | **Ask:** HDRI download batch 1 (§6.7); write `art/LICENSES.md` | Approval logged |
 | 3 | FarmModel, PlaybackController, zustand stores | Matches the old `deriveState` on every fixture; seek ≤ 64 steps; page re-renders ≤ 2/s during playback (profiler trace) |
 | 4 | Tailwind, tokens, fonts, SVG icons | Contrast and undefined-variable tests pass; no emoji glyphs |
@@ -735,7 +783,7 @@ Content: **20 objectives / 80 drills** covering B1.1.1-4, B2.1.1-4 and B2.3.1-4,
 | ~2:1 muted text | 6.6:1 |
 | Mobile collisions and faded farm | Phones are unsupported (§2, 2026-12-07): below 1024 px a notice replaces the game |
 
-Also fixed: playback recomputing from frame 0; the Monaco CDN dependency and font-name mismatch; emoji toolbar glyphs; the celebration hidden from screen readers; tabs without arrow keys; `eslint-config-next` 16 alongside Next 15 (aligned to 15).
+Also fixed: playback recomputing from frame 0; the Monaco CDN dependency and font-name mismatch; emoji toolbar glyphs; the celebration hidden from screen readers; tabs without arrow keys. `eslint-config-next` stays 16.2.9 with Next 15 (user ruling 2026-12-07).
 
 ---
 
@@ -755,7 +803,7 @@ Every milestone runs layers 1-2; M9 and M16 run all four.
 - Flows: onboarding; the help ladder (fail → hints → 5 fails → solution → assisted → variant → mastered); every drill type; breakpoints and trace table; research purchase and island travel; export/import; reload; reduced motion; keyboard-only.
 - Visual regression: frozen clock, seeded scene, fixed camera; one pinned baseline OS; ≤ 0.5% pixel difference; DOM overflow checks.
 - Scripted full playthrough with reference solutions: a screenshot per objective, a video per island, 0 console errors, 0 failed requests.
-- Performance: Lighthouse on the title and cockpit (LCP < 2.5 s, INP < 200 ms, CLS < 0.1, TBT < 200 ms); initial JS < 300 KB gzipped; High-tier p95 frame ≤ 12 ms on the M2 (the M1-floor gate), with the scripted camera benchmark at `/dev/bench`.
+- Performance: web-vitals 6.2.3 (LCP, INP, CLS) and summed long-task TBT in headless Chrome with a 4x CPU slowdown, on the title and cockpit (LCP < 2.5 s, INP < 200 ms, CLS < 0.1, TBT < 200 ms); no Lighthouse (user ruling 2026-12-07); initial JS < 300 KB gzipped; High-tier p95 frame ≤ 12 ms on the M2 (the M1-floor gate), with the scripted camera benchmark at `/dev/bench`.
 
 **Layer 3: adversarial audit** (fresh agents, shared defect template)
 - Curriculum: every code vs the transcriptions; all objectives and lessons; ≥ 30% of drills sampled.

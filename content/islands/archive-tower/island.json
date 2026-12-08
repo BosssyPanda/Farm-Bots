@@ -1,0 +1,8 @@
+{
+  "id": "archive-tower",
+  "name": "Archive Tower",
+  "order": 5,
+  "goal": "Every harvest gets recorded.",
+  "hlOnly": false,
+  "objectives": []
+}

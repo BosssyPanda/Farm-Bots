@@ -3,6 +3,7 @@ package farmbots.verify;
 import com.sun.source.tree.BlockTree;
 import com.sun.source.tree.ClassTree;
 import com.sun.source.tree.IdentifierTree;
+import com.sun.source.tree.LineMap;
 import com.sun.source.tree.MemberSelectTree;
 import com.sun.source.tree.MethodInvocationTree;
 import com.sun.source.tree.MethodTree;
@@ -11,6 +12,7 @@ import com.sun.source.tree.Tree;
 import com.sun.source.tree.VariableTree;
 import com.sun.source.util.TreePath;
 import com.sun.source.util.TreePathScanner;
+import farmbots.core.LoopRange;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -35,7 +37,8 @@ import javax.lang.model.util.ElementFilter;
 /**
  * What the structure rules read from the player's program: the methods it declares (with their trees),
  * a call graph between methods, constructors and initializers, which of them hold a loop inside a loop,
- * and which are reachable from the roots (step 3 review outcome B4). Graph nodes are methods and
+ * and which are reachable from the roots (step 3 review outcome B4); also every loop's lines and depth,
+ * for the harness's runtime loop evidence (M1 step 5a). Graph nodes are methods and
  * constructors (javac's elements) and Init nodes for a type's field initializers and initializer blocks.
  *
  * <p>Reachable: each root method; the root type's static initialization, and its constructors (with the
@@ -46,6 +49,9 @@ import javax.lang.model.util.ElementFilter;
  * (toString while printing, compareTo while sorting) counts only where player code calls it itself.
  */
 final class StructureFacts {
+    private static final String INSTANCE_INIT = "<init>";
+    private static final String STATIC_INIT = "<clinit>";
+
     /** A type's instance or static initialization code (field initializers and initializer blocks). */
     record Init(TypeElement type, boolean isStatic) {
     }
@@ -61,6 +67,8 @@ final class StructureFacts {
     private final Map<Object, Set<Object>> staticInits = new LinkedHashMap<>();
     private final List<Declared> declared = new ArrayList<>();
     private final Set<Object> nestedLoops = new HashSet<>();
+    /** Every loop of the program, in source order per file (M1 step 5a: runtime loop evidence). */
+    private final List<LoopRange> loops = new ArrayList<>();
     private final Set<Object> reachable = new HashSet<>();
 
     private StructureFacts() {
@@ -211,7 +219,24 @@ final class StructureFacts {
                 }
             }
         }
-        return new StructureSummary(names, reached, recursive, hasReachableNestedLoop());
+        return new StructureSummary(names, reached, recursive, hasReachableNestedLoop(), loops);
+    }
+
+    /**
+     * The name a stack frame gives the code of a graph node: a method's own name, "&lt;init&gt;" for a
+     * constructor or instance initialization, "&lt;clinit&gt;" for static initialization.
+     */
+    private static String frameMethod(Object node) {
+        if (node instanceof Init) {
+            return ((Init) node).isStatic() ? STATIC_INIT : INSTANCE_INIT;
+        }
+        return ((ExecutableElement) node).getSimpleName().toString();
+    }
+
+    /** The binary name of the class a node's code is compiled into, as a stack frame names it. */
+    private static String frameClass(Program program, Object node) {
+        TypeElement type = node instanceof Init ? ((Init) node).type() : (TypeElement) ((ExecutableElement) node).getEnclosingElement();
+        return program.elements().getBinaryName(type).toString();
     }
 
     private Set<Object> successors(Object node) {
@@ -316,6 +341,22 @@ final class StructureFacts {
             }
         }
 
+        /**
+         * Records a loop of the current method, constructor or initializer: its first and last compiled lines
+         * (javac's, which are the editor's), its class and frame method name, and its depth in that code.
+         */
+        private void record(Tree loop) {
+            long start = program.start(unit, loop);
+            long end = program.end(unit, loop);
+            if (start < 0 || end <= start) {
+                return;
+            }
+            LineMap lines = unit.tree().getLineMap();
+            int first = (int) lines.getLineNumber(start);
+            int last = (int) lines.getLineNumber(end - 1);
+            loops.add(new LoopRange(frameClass(program, current), frameMethod(current), first, last, loopDepth));
+        }
+
         /** Using a player type's field, method or constructor starts that type's static initialization. */
         private void uses(Element element) {
             if (current == null || element == null) {
@@ -330,7 +371,10 @@ final class StructureFacts {
             }
         }
 
-        /** Every loop kind in one place: the depth counts loops per method, and a loop at depth 2 marks its method. */
+        /**
+         * Every loop kind in one place: the depth counts loops per method, a loop at depth 2 marks its method,
+         * and each loop's lines are recorded for the harness's runtime loop evidence.
+         */
         @Override
         public Void scan(Tree tree, Void unused) {
             if (tree == null || !isLoop(tree)) {
@@ -339,6 +383,9 @@ final class StructureFacts {
             loopDepth++;
             if (loopDepth >= 2 && current != null) {
                 nestedLoops.add(current);
+            }
+            if (current != null) {
+                record(tree);
             }
             try {
                 return super.scan(tree, unused);

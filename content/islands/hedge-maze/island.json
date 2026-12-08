@@ -1,0 +1,8 @@
+{
+  "id": "hedge-maze",
+  "name": "Hedge Maze",
+  "order": 8,
+  "goal": "Find the way out. Then find it faster.",
+  "hlOnly": true,
+  "objectives": []
+}

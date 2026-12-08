@@ -4,7 +4,7 @@ How to work here. **[AGENTS.md](AGENTS.md) is the source of truth** for what we 
 
 ## What this is
 
-Farm Bots: Archipelago is a browser game (Next.js 15 on Vercel) in which a solo learner writes real Java 17 to automate Bossy, a foreman panda with a drone-pack, across a 3D archipelago that covers the 77 in-scope understandings of the IB DP Computer Science guide (SL + HL: every programming-related one plus the Theme A extras). Player Java runs in Vercel Sandbox, where hidden randomized tests plus structure checks and operation counts decide a pass, and the browser replays the returned frame stream; SQL and logic-gate tasks run in the browser. The repo is mid-overhaul (M0 approved 2026-12-06; M1 in progress on branch `m1-foundation`): AGENTS.md describes the target; the code is still v1.
+Farm Bots: Archipelago is a browser game (Next.js 15 on Vercel) in which a solo learner writes real Java 17 to automate Bossy, a foreman panda with a drone-pack, across a 3D archipelago that covers the 77 in-scope understandings of the IB DP Computer Science guide (SL + HL: every programming-related one plus the Theme A extras). Player Java runs in Vercel Sandbox, where hidden randomized tests plus structure checks and operation counts decide a pass, and the browser replays the returned frame stream; SQL and logic-gate tasks run in the browser. The repo is mid-overhaul (M0 approved 2026-12-06; M1 in progress on branch `m1-foundation`): AGENTS.md describes the target; the code is still v1. **Build order (user ruling 2026-12-08): breadth-first.** The first full pass comes first: all 9 islands as simple playable scenes, and every in-scope IB concept with a short lesson plus one challenge checked by hidden random tests. Drills, worked solutions, anti-shortcut guards and detailed art come in the deeper pass, and go-live follows the first full pass (AGENTS.md §8).
 
 ## Where things live
 
@@ -26,10 +26,12 @@ app/          page.tsx (single-page cockpit), layout.tsx, globals.css, api/run, 
 components/   cockpit panels, FarmView (2D grid), IslandFarm.tsx (3D island), Editor (Monaco), Celebration (GSAP)
 lib/          runner/ (index, local, sandbox, demo, mock, precheck, stateCodec, response), drills, curriculum, persist, motion
 engine/       flat Java engine (Farm, Drone, Objective, Objectives, Progress, Runner, ...) + solutions/ (33 reference solutions)
-engine/src/   the sealed farmbots module (M1, in progress; exports only farmbots.api): api, core (budgets, watchdog, frames, envelope, Shelf/Ledger operation counting), verify (in-process compile, then the Gate: language rules, symbol allowlist, feature gates, structure rules; a fresh class loader per case), harness (hidden cases: CaseRng, checks, verdict), cli (run and drill modes)
+engine/src/   the sealed farmbots module (M1, in progress; exports only farmbots.api): api, core (budgets, watchdog, frames, envelope, Shelf/Ledger operation counting, loop evidence), verify (in-process compile, then the Gate: language rules, symbol allowlist, feature gates, structure rules; a fresh class loader per case), harness (hidden cases: CaseRng, checks, verdict), content (the registry; ContentIndex.java is generated), islands/<island>/ (each objective's <Id>Checks.java; the package drops hyphens: islands/homefarm/), cli (run and drill modes)
 engine/test/  the module's Java test suite (farmbots.test.AllTests) and the Gate corpus (farmbots/corpus/, 90 fixtures), run by engine:test
-scripts/      java-env.mjs (JDK 17 pin), engine-build.mjs + lib/engine-hash.mjs (module jar + engineHash), engine-test.mjs (Java tests; JaCoCo with --coverage), lib/jacoco.mjs (pinned JaCoCo jars), engine-verify.mjs
-tests/        Vitest suites (tests/engine/ runs the real jar, including Gate fixtures)
+engine/tools/ the content tool behind content:lint and content:verify (outside the module, never in the jar)
+content/islands/  9 island.json files; objectives/<id>/{spec.json, lesson.md, starter/, solution/, variants/, fakes/} (ported objectives so far: home-farm first-sprout, harvest-til-done, sweep-the-field)
+scripts/      java-env.mjs (JDK 17 pin), engine-build.mjs + lib/engine-hash.mjs (module jar + engineHash), engine-test.mjs (Java tests; JaCoCo with --coverage), lib/jacoco.mjs (pinned JaCoCo jars), engine-verify.mjs (v1 objectives not yet ported), content/ (spec.json schema in lib.mjs; gen, lint, verify)
+tests/        Vitest suites (tests/engine/ runs the real jar, including Gate fixtures, content generation, drift and cross-JVM determinism)
 public/       models/ (Quaternius GLBs), music/ (21 MP3 tracks)
 proof/M0/     baseline logs
 ```
@@ -42,24 +44,27 @@ Target (AGENTS.md §5.1): routes per screen; `components/{cockpit,world,screens,
 |---|---|
 | `npm ci` | Install exact dependencies from the lockfile |
 | `npm run dev` | Next.js dev server on port 3000 (`.claude/launch.json` config `farm-bots`) |
-| `npm run build` / `npm run start` | Production build / serve it |
+| `npm run build` / `npm run start` | Production build / serve it (`prebuild` runs `content:gen` first) |
 | `npm run lint` | ESLint, zero warnings allowed; skips session worktrees under `.claude/` (Vitest and tsc skip them too) |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run test` | Vitest (`vitest run`), two projects: `app` and `engine` (`tests/engine/`, one file at a time). The engine's 6.5 s timing bounds need the machine's load average below its core count |
 | `npm run test:coverage` | Vitest with V8 coverage; reports in `coverage/` (gitignored). Engine coverage: `npm run engine:test -- --coverage` |
 | `npm run engine:build` | Build the `farmbots` module (`engine/src`) into `build/farmbots/farmbots.jar`; its engineHash goes to `build/farmbots/engine-hash.json` and into the jar |
-| `npm run engine:test` | Build the module, compile `engine/test` against it and run `farmbots.test.AllTests`; `-- --coverage` adds JaCoCo (HTML in `coverage/engine/`) and fails below 80% lines in core, verify or cli |
-| `npm run engine:build:v1` | Compile the v1 flat engine (`engine/*.java`) into `build/engine` (until M1 step 5) |
+| `npm run engine:test` | Build the module, compile `engine/test` against it and run `farmbots.test.AllTests`; `-- --coverage` adds JaCoCo (HTML in `coverage/engine/`) and fails below 80% lines in any engine package (the list is derived from `engine/src`); `-- --only <Class>[,<Class>]` runs a subset (not with `--coverage`) |
+| `npm run content:gen` | Generate `ContentIndex.java` and `lib/content/catalog.generated.json` from `content/islands/` (pure Node, no JDK; byte-identical across runs; `engine:build` runs it first) |
+| `npm run content:lint` | Check every objective's spec and programs (AGENTS.md §5.8); `-- --island <id>` or `-- --objective <id>` narrows it |
+| `npm run content:verify` | Run every objective's programs on 50 seeds: R1, R4, reference timing, determinism in one JVM and across 2 JVMs (AGENTS.md §5.8); same filters as `content:lint` |
+| `npm run engine:build:v1` | Compile the v1 flat engine (`engine/*.java`) into `build/engine` (until the 33 objectives are ported) |
 | `npm run engine:run` | Run the v1 engine `Runner` (run `engine:build:v1` first) |
 | `npm run engine:catalog` | Print the v1 objective catalog (`Runner --catalog`; run `engine:build:v1` first) |
-| `npm run engine:verify` | Compile and check every reference solution (`scripts/engine-verify.mjs`) |
+| `npm run engine:verify` | Compile and check every v1 reference solution (`scripts/engine-verify.mjs`); `content:verify` replaces it objective by objective |
 | `node scripts/java-env.mjs --print` | Print the pinned JAVA_HOME |
 | `node scripts/java-env.mjs <cmd> [args...]` | Run any command with JAVA_HOME and PATH pinned to JDK 17 |
 | `vercel curl <path> --deployment <url>` | Request a protected preview; curl options go after `--` (e.g. `-- --request POST`). Its first use may create a protection-bypass secret: check `vercel project protection` and ask the user before relying on it |
 
 - **JDK pin:** every `engine:*` script pins JDK 17 through `scripts/java-env.mjs` (`engine:build` imports it and also checks that `javac` is 17). It uses `$JAVA_HOME` if that is a JDK 17, else `/usr/libexec/java_home -v 17`, else it exits 1 with a named `JavaToolchainError`. `npm run dev` is not pinned: the v1 LocalRunner tries `JAVA_HOME`, then `/Library/Java/JavaVirtualMachines` (empty here), then `java`/`javac` on PATH (the `/usr/bin` shims, which resolve to Corretto 17); M1 makes it assert Java 17.
 - **Runner today** (`lib/runner/index.ts` on `develop`, env `FARM_BOTS_RUNNER` = `mock`, `sandbox`, `demo` or `local`): unset means `local` in development and `DemoRunner` on Vercel or under `NODE_ENV=production`, which runs no player code; `local` throws on Vercel. Live production is older code (a 2026-06-22 CLI deploy of 235e2e6, no env vars set) whose default is `SandboxRunner`. M1 replaces all of this with `lib/runner/select.ts` (AGENTS.md §5.2).
-- **Planned scripts** (not in package.json yet): `verify:all`, `content:gen`, `content:lint`, `content:verify`, `coverage:ib --island <id>`, `economy:sim`, `runner:snapshot`, `test:sandbox`, `art:build -- <asset>`.
+- **Planned scripts** (not in package.json yet): `verify:all`, `coverage:ib --island <id>`, `economy:sim`, `runner:snapshot`, `test:sandbox`, `art:build -- <asset>`.
 - **Toolchain (M0):** Amazon Corretto 17.0.21.1, user install at `~/Library/Java/JavaVirtualMachines/amazon-corretto-17.jdk`; Vercel CLI 68.6.0; Blender 5.1.2 at `/Applications/Blender.app` with the MCP for Blender add-on (protocol 18).
 
 ## Golden rules
@@ -67,7 +72,7 @@ Target (AGENTS.md §5.1): routes per screen; `components/{cockpit,world,screens,
 1. **AGENTS.md is the source of truth.** When the spec changes (curriculum, API, contract, rules), update CLAUDE.md, OUTLINE.md and MEMORY.md in the same change.
 2. **Untrusted code runs only in Vercel Sandbox.** Never execute player code on the Vercel function host. LocalRunner is for development on this machine only.
 3. **No silent fallbacks.** DemoRunner and every silent fallback are removed in M1: runner misconfiguration throws and failures surface as typed statuses. Never add a fallback that hides a failure.
-4. **Objectives must be passable only with the concept.** Rules R1-R5 (AGENTS.md §5.3): the starter fails, ≥ 10 hidden cases decide, and structure facts or operation counts prove the concept. Grade engine-owned state, return values and operation counters; `watch()` is display-only.
+4. **Objectives must be passable only with the concept.** Rules R1-R5 (AGENTS.md §5.3): the starter fails, ≥ 10 hidden cases decide, and structure facts or operation counts prove the concept. Grade engine-owned state, return values and operation counters; `watch()` is display-only. In the first full pass, hidden random tests decide: the reference passes 50 seeds and the starter fails. Fakes, structure rules and the cheater gate come in the deeper pass (`CONTENT_PASS` in `scripts/content/lib.mjs`; user ruling 2026-12-08).
 5. **Generated registries, no hand-kept shared lists.** Catalog, registries, codec order and research tree are generated. Island sessions touch only `content/islands/<id>/`, `engine/src/farmbots/islands/<id>/` and `art/islands/<id>/`. Each shared platform file has exactly one owner lane ("Lanes" below), never two writers.
 6. **Content follows [docs/content/STYLE.md](docs/content/STYLE.md):** IB-style Java 17 (no `var`, records, lambdas, streams), features unlocked by concept, drill answer keys from execution, never hand-traced.
 7. **Blender: scripts are the source of truth.** Build headless from `art/blender/`. The MCP bridge is for inspection only (the user starts it); copy any tuning found there back into the scripts. Its generation tools (which can cost credits) are not planned: ask first.
@@ -79,7 +84,7 @@ Target (AGENTS.md §5.1): routes per screen; `components/{cockpit,world,screens,
 ## Branch and deploy
 
 - `develop` is the integration branch. Work on a milestone branch (`m1-foundation`, `m2-home-farm`, …) and merge it into `develop` one PR at a time, with a merge commit: update from `develop` by merge, regenerate, layer-1 suite. **Never rebase or force-push a pushed branch** (user ruling 2026-12-07). Lane PRs merge into `m2-home-farm` with merge commits through the coordinating session; `m1-foundation` reaches `develop` at M1 step 12.
-- **NEVER push `main`.** `main` (235e2e6) is what production serves. The only exception: after the user's explicit production go-ahead, fast-forward `main` to the approved tag. Planned asks: end of M1, end of M2, M9, M16.
+- **NEVER push `main`.** `main` (235e2e6) is what production serves. The only exception: after the user's explicit production go-ahead, fast-forward `main` to the approved tag. Planned ask (user ruling 2026-12-08): one switch after the first full pass is playable on a preview the user has checked; the live link keeps the old game until then.
 - Tags: `market-mayhem-final` → 8a39775 (old trading game); `phase0-baseline` → 6dc1e65 (pre-overhaul baseline); `mN-done` when an island milestone is approved.
 - Push over HTTPS with the `gh` credential helper (account BosssyPanda). Non-interactive SSH is denied, although a key is registered.
 - Commits: `<type>: <description>`, types `feat`, `fix`, `refactor`, `docs`, `test`, `chore`, `perf`, `ci`. No Co-Authored-By lines.
@@ -104,7 +109,7 @@ Shared config files have one writer per branch lineage:
 The coordinating session merges lane PRs into `m2-home-farm` after CI and an ownership check.
 
 **Machine rules (one 8 GB fanless Mac):**
-- **One heavy job at a time, machine-wide.** Heavy means engine build, test and verify; `content:verify`; vitest; tsc; `next build`; Playwright; `blender -b`. Run each as `lockf -k -t 1800 ~/Developer/.farm-bots-heavy.lock <command>`.
+- **One heavy job at a time, machine-wide.** Heavy means engine build, test and verify; `content:lint` and `content:verify` (both build the engine and start a JVM); vitest; tsc; `next build`; Playwright; `blender -b`. Run each as `lockf -k -t 1800 ~/Developer/.farm-bots-heavy.lock <command>`.
 - **Memory gate before a heavy job:** `sysctl -n kern.memorystatus_vm_pressure_level` must read 1. Level 2 is allowed only while `vm_stat` shows swap-ins under 20 MB/s; otherwise wait.
 - **Vitest:** `VITEST_MAX_WORKERS=2`. While iterating, run only the touched test files; run the full suite before a commit, under the lock.
 - **Servers and browsers:** at most one `next dev` on the machine, stopped when not checking pixels. At most one Playwright Chromium (headless, 1 worker).
@@ -123,7 +128,7 @@ Full table: AGENTS.md §10. In short:
 ## Motion
 
 - Motion (`motion/react`) for UI animation; shared tokens live in `lib/motion.ts`.
-- GSAP only in `components/cinematics/` (an ESLint rule enforces it from M2; today GSAP is used only in `components/Celebration.tsx`). Never animate the same element or property with both.
+- GSAP only in `components/cinematics/` (the guard test `tests/qa/gsap-boundary.test.ts` enforces it from M2, user ruling 2026-12-07; today GSAP is used only in `components/Celebration.tsx`). Never animate the same element or property with both.
 - 3D motion uses frame-rate-independent damping. The RenderGovernor (M2; today's render loop never pauses) runs 60 fps for purposeful motion, 30 when ambient, and 0 when hidden, off-screen, context-lost, or under reduced motion with nothing changing (AGENTS.md §6.3).
 - Every animation has a documented reduced-motion version. `useMotionPolicy()` (M2) combines the OS setting with the in-game override (System / Reduce / Full).
 - Load the motion-design skill (`.claude/skills/motion-design`) before building a major animated feature.

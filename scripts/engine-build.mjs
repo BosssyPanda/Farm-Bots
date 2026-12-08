@@ -6,15 +6,19 @@
 // Pins JDK 17 itself (scripts/java-env.mjs) and also checks that the JDK has javac and jar and that
 // its javac is 17, so a bare runtime or a JDK whose java and javac differ fails with a named
 // JavaToolchainError instead of a confusing or mixed build. javac runs with -Xlint:all -Werror,
-// which is safe only because the JDK is pinned. The v1 flat engine (engine/*.java) still builds
-// with `npm run engine:build:v1` until M1 step 5.
+// which is safe only because the JDK is pinned, and with its heap capped at 512 MB (machine rule).
+// Before compiling it runs content:gen (scripts/content/gen.mjs, M1 step 5a), so the jar always holds
+// the ContentIndex of the content it was built from; content that breaks the schema stops the build
+// before the output folder is touched. The v1 flat engine (engine/*.java) still builds with
+// `npm run engine:build:v1` for the objectives not yet ported.
 
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { generateContent } from "./content/gen.mjs";
 import { JavaToolchainError, REQUIRED_JAVA_MAJOR, pinnedEnv, resolveJava17 } from "./java-env.mjs";
-import { ENGINE_RELEASE, computeEngineHash } from "./lib/engine-hash.mjs";
+import { ENGINE_RELEASE, computeEngineHash, listJavaSources } from "./lib/engine-hash.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const MAIN_CLASS = "farmbots.cli.Main";
@@ -23,6 +27,33 @@ const HASH_RESOURCE = "farmbots/cli/engine-hash.txt";
 const MAX_TOOL_OUTPUT_BYTES = 64 * 1024 * 1024;
 // Fixed entry timestamps, so the same sources and javac always give the same jar bytes.
 export const JAR_DATE = "2000-01-01T00:00:00Z";
+// javac's own heap cap (machine rule, 2026-12-07): builds share the machine with other lanes.
+export const JAVAC_HEAP = "-J-Xmx512m";
+/** The one package the module exports; every other engine package needs --add-exports in tests and tools. */
+export const API_PACKAGE = "farmbots.api";
+
+/** The javac arguments that compile sources into classes: release 17, every lint an error, no annotation processing. */
+export function javacArgs(classes, sources) {
+  return [JAVAC_HEAP, "--release", ENGINE_RELEASE, "-encoding", "UTF-8", "-Xlint:all", "-Werror", "-proc:none", "-d", classes, ...sources];
+}
+
+/**
+ * The farmbots module's packages, from the folders of engine/src that hold .java files, sorted: tests and the
+ * content tool derive their --add-exports and --add-opens from this, so a new package needs no hand-kept list.
+ */
+export function enginePackages(root = ROOT) {
+  const packages = new Set(listJavaSources(join(root, "engine", "src")).map((file) => file.split("/").slice(0, -1).join(".")));
+  // module-info.java sits at the root of engine/src, in no package.
+  packages.delete("");
+  return [...packages].sort();
+}
+
+/** --add-exports for every engine package but the exported API, to the unnamed module (tests and tools only). */
+export function addExports(root = ROOT) {
+  return enginePackages(root)
+    .filter((pkg) => pkg !== API_PACKAGE)
+    .flatMap((pkg) => ["--add-exports", `farmbots/${pkg}=ALL-UNNAMED`]);
+}
 
 /** Major version from `javac -version` output: "javac 17.0.21" -> 17, "javac 1.8.0_392" -> 8. */
 export function parseJavacMajor(output) {
@@ -93,6 +124,9 @@ export function buildEngine({ root = ROOT, outDir, env = process.env, resolveJav
     );
   }
 
+  // ContentIndex.java is generated into engine/src, so it is part of engineHash.
+  generateContent({ root });
+
   const srcRoot = join(root, "engine", "src");
   const classes = join(out, "classes");
   const hash = computeEngineHash({ srcRoot, javacVersion, release: ENGINE_RELEASE });
@@ -101,11 +135,7 @@ export function buildEngine({ root = ROOT, outDir, env = process.env, resolveJav
   mkdirSync(classes, { recursive: true });
 
   const sources = hash.files.map((file) => join(srcRoot, file));
-  const compile = run(
-    javac,
-    ["--release", ENGINE_RELEASE, "-encoding", "UTF-8", "-Xlint:all", "-Werror", "-proc:none", "-d", classes, ...sources],
-    toolEnv,
-  );
+  const compile = run(javac, javacArgs(classes, sources), toolEnv);
   if (compile.status !== 0) {
     throw new Error(`engine-build: javac failed (${outcome(compile)})\n${compile.stdout}${compile.stderr}`);
   }

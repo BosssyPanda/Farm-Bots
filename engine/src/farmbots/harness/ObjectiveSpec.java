@@ -46,4 +46,14 @@ public interface ObjectiveSpec {
     default boolean judgesThrows() {
         return false;
     }
+
+    /**
+     * The API methods whose calls the checks count through CaseState.sampledCalls and sampledCallsInLoops, named
+     * as StackProbe names them ("Drone.plant"; farmbots.core.ApiMethod lists them). The harness samples every call
+     * of these, however many calls a case makes (fix round 1 item 8), so their counts are exact; a check that
+     * counts another method's calls fails with IllegalStateException, and a name the API lacks is a SpecError.
+     */
+    default Set<String> sampledApis() {
+        return Set.of();
+    }
 }

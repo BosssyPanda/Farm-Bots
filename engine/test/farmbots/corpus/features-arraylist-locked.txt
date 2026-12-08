@@ -1,9 +1,9 @@
 # A locked feature names the island and the objective that unlock it (AGENTS.md section 2, ruling A1).
 group: features
-feature: java.arraylist market-1 Market Town
+feature: java.arraylist | market-1 | Stock the Stall | Market Town
 expect: deny:feature-locked
 at: 1:1
-message: unlocks at Market Town (objective market-1)
+message: unlocks at Market Town, in the objective "Stock the Stall".
 --- Strategy.java
 java.util.ArrayList<Integer> rows = new java.util.ArrayList<Integer>();
 rows.add(1);

@@ -1,0 +1,8 @@
+{
+  "id": "market-town",
+  "name": "Market Town",
+  "order": 2,
+  "goal": "Stalls are chaos. Sort them.",
+  "hlOnly": false,
+  "objectives": []
+}

@@ -1,10 +1,10 @@
 # Importing a locked type is already a use of the feature, so the import is reported.
 group: features
-feature: java.hashmap harbor-2 Harbor
+feature: java.hashmap | harbor-2 | Count the Crates | Harbor
 wrapper: none
 expect: deny:feature-locked
 at: 1:8
-message: unlocks at Harbor (objective harbor-2)
+message: unlocks at Harbor, in the objective "Count the Crates".
 --- Strategy.java
 import java.util.HashMap;
 

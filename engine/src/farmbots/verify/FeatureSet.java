@@ -13,10 +13,14 @@ import java.util.Set;
  * so a feature missing from the registry is still locked (fail closed).
  */
 public final class FeatureSet {
-    /** Where a feature unlocks: the objective's id and its island's name. */
-    public record Unlock(String objectiveId, String island) {
+    /**
+     * Where a feature unlocks: the objective's id (the diagnostic's unlockedBy), its title (what the Gate's
+     * message names, STYLE.md §6) and its island's name.
+     */
+    public record Unlock(String objectiveId, String objectiveTitle, String island) {
         public Unlock {
             Objects.requireNonNull(objectiveId, "objectiveId");
+            Objects.requireNonNull(objectiveTitle, "objectiveTitle");
             Objects.requireNonNull(island, "island");
         }
     }

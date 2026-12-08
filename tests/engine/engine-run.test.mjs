@@ -399,9 +399,19 @@ describe.runIf(runJdkTests)("farmbots.jar run mode", () => {
     }, SLOW_TEST_MS);
   });
 
-  // M1 step 4 stub: Main's drill registry stays empty until step 5 generates it, so the real jar can
-  // only refuse drills here; the Java suite (DrillCommandTests) runs drills on a fixture registry.
+  // Main drills the generated content registry (M1 step 5a); the Java suite (DrillCommandTests) also runs
+  // drills on a fixture registry, and content:verify runs every objective's programs on 50 seeds.
   describe("drill mode", () => {
+    it("drills a real objective: first-sprout's reference passes all 20 cases", () => {
+      const reference = readFileSync(new URL("../../content/islands/home-farm/objectives/first-sprout/solution/Strategy.java", import.meta.url), "utf8");
+      const result = runEngine(request(reference, { mode: "drill", objectiveId: "first-sprout" }), "drill");
+      expect(result.code, result.stderr).toBe(EXIT_OK);
+      const envelope = envelopeOf(result);
+      expect(envelope).toMatchObject({ status: "ok", objectiveId: "first-sprout", run: null });
+      expect(envelope.verdict).toMatchObject({ passed: true, cases: { passed: 20, total: 20 } });
+      expect(envelope.verdict.checks.map((check) => check.id)).toEqual(["completes", "targets-planted", "nothing-else-planted"]);
+    }, SLOW_TEST_MS);
+
     it("answers a drill for an objective the engine has no spec for with infra_error: exit 2, one stderr line, no id echoed", () => {
       const result = runEngine(request("drone.moveEast();\n", { mode: "drill", objectiveId: "fixture-shelf-sort" }), "drill");
       expect(result.code, result.stderr).toBe(EXIT_INFRA);

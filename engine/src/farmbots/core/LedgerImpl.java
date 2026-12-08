@@ -32,7 +32,7 @@ public final class LedgerImpl implements Ledger {
     @Override
     public int size() {
         try {
-            budget.step();
+            budget.step(ApiMethod.LEDGER_SIZE);
             return values.length;
         } catch (StackOverflowError e) {
             budget.torn = e;
@@ -43,7 +43,7 @@ public final class LedgerImpl implements Ledger {
     @Override
     public int probe(int i) {
         try {
-            budget.step();
+            budget.step(ApiMethod.LEDGER_PROBE);
             if (i < 0 || i >= values.length) {
                 String where = values.length == 0 ? "the ledger is empty." : "the ledger's indexes run from 0 to " + (values.length - 1) + ".";
                 throw new IllegalArgumentException("probe(" + i + "): " + where);

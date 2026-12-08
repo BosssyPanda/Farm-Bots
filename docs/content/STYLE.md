@@ -1,6 +1,6 @@
 # Content style guide
 
-Rules for all player-facing content: lessons, objective briefings, starters, hints, worked solutions, drills, codex entries, story lines and failure messages. Sources: untagged rules come from the approved plan, as recorded in [AGENTS.md](../../AGENTS.md) §5.3 and §5.8. Rules drafted for this guide beyond the plan were approved by the user on 2026-12-07 (§11 Q7) and bind like the rest. `content:lint` (planned) enforces the measurable rules; the style reviewer ([docs/agents/style-reviewer.md](../agents/style-reviewer.md)) checks the rest. §11 lists the open questions: Q1 was ruled on 2026-12-06, Q2 and Q7 on 2026-12-07; the rest need a user ruling before M2 step 12.
+Rules for all player-facing content: lessons, objective briefings, starters, hints, worked solutions, drills, codex entries, story lines and failure messages. Sources: untagged rules come from the approved plan, as recorded in [AGENTS.md](../../AGENTS.md) §5.3 and §5.8. Rules drafted for this guide beyond the plan were approved by the user on 2026-12-07 (§11 Q7) and bind like the rest. `content:lint` enforces the measurable rules (the objective rules since M1 step 5a, the drill and lesson rules from M2); the style reviewer ([docs/agents/style-reviewer.md](../agents/style-reviewer.md)) checks the rest. §11 lists the open questions: Q1 was ruled on 2026-12-06, Q2 and Q7 on 2026-12-07; the rest need a user ruling before M2 step 12.
 
 ## 1. Java: IB-style Java 17
 
@@ -46,6 +46,8 @@ One lesson per in-scope code (77 in total), with a worked example that runs. Lay
 6. **Watch out:** 1-3 common mistakes, each mirrored by a find-bug drill where possible.
 
 ## 4. Drills
+
+Drills belong to the deeper pass. The first full pass gives each in-scope code a short lesson and one challenge (user ruling 2026-12-08).
 
 Every in-scope code gets 5 drill slots:
 
@@ -98,6 +100,8 @@ Each objective is designed so the intended concept is the realistic way to pass.
 - Grading observes only engine-owned state, return values and operation counters. `watch()` is display-only: never grade it.
 - Structure rules available to checks: `requiresMethod`, `requiresRecursion`, `requiresNestedLoop`, `forbidsSymbol`.
 - At least 2 fakes per objective, for every objective (the plan set this floor for the 33 objectives ported in M1; the user extended it to all on 2026-12-07). The `three-peeks` exemplar carries 4.
+  - **Deeper pass only (user ruling 2026-12-08):** this floor, the rule that every check is some fake's or the starter's expected failure, and the required fake names (`dead-branch` plus `empty-inner-loop` with `requiresNestedLoop`; `dead-branch` plus `never-recurses` with `requiresRecursion`).
+  - **First full pass:** fakes are optional, but any fake that exists must fail its named check. `content:lint` switches by `CONTENT_PASS`.
 - Terms: `variants/` holds alternative correct solutions that must pass (R4). A "fresh variant" is the same objective on new seeds, which a player solves after an assisted pass.
 - The first pass pays resources; amounts are balance calls in `content/economy/params.ts`, decided by the user at checkpoints C1-C4.
 
@@ -114,8 +118,8 @@ Each objective is designed so the intended concept is the realistic way to pass.
 - Exactly 3 hints per objective, in this order:
   1. What to look at: the relevant data, API or rule. No method yet.
   2. The approach in plain words and the shape of the code.
-  3. A partial skeleton with blanks. Never the full solution.
-- **Worked solution:** line by line; it unlocks after 5 failed runs. A failed run compiles, fails a case, and changed the code since the previous run.
+  3. A partial skeleton with blanks, each exactly 8 underscores (`________`) so a blank never shows its answer's length. Never the full solution.
+- **Worked solution** (deeper pass, user ruling 2026-12-08): line by line; it unlocks after 5 failed runs. A failed run compiles, fails a case, and changed the code since the previous run.
 - Viewing the worked solution makes the next pass **assisted**: no mastery credit until the player solves a fresh randomized variant on new seeds.
 - Hints and worked solutions use only Java unlocked at that point and follow every rule above.
 

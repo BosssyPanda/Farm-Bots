@@ -1,0 +1,26 @@
+{
+  "id": "first-sprout",
+  "title": "First Sprout",
+  "ib": {
+    "primary": "B2.3.1",
+    "subskills": ["run instructions one after another", "call a method on an object"]
+  },
+  "wrapper": "strategy-body",
+  "unlocks": [],
+  "caseCount": 20,
+  "structureRules": [],
+  "roots": [],
+  "hints": [
+    "Bossy starts on (0, 0), the top-left tile. The three targets are (1, 0), (2, 0) and (3, 0): one, two and three tiles east of the start.",
+    "The drone runs your lines one after another, from the top. Move one tile east, then plant. Do that once for each target.",
+    "drone.moveEast();\ndrone.plant(Crop.WHEAT);\ndrone.________();\ndrone.plant(Crop.________);\n// one more move and plant for (3, 0)"
+  ],
+  "starter": { "fails": "targets-planted" },
+  "fakes": [
+    { "name": "two-tiles", "fails": "targets-planted", "why": "Stops after (2, 0): the sequence is one move and plant short." },
+    { "name": "plant-before-move", "fails": "targets-planted", "why": "Plants before it moves, so it plants (0, 0) to (2, 0) instead of (1, 0) to (3, 0)." },
+    { "name": "wrong-crop", "fails": "targets-planted", "why": "Plants corn where the task asks for wheat." },
+    { "name": "one-too-many", "fails": "nothing-else-planted", "why": "Plants a fourth tile, (4, 0), which is not a target." },
+    { "name": "watch-only", "fails": "targets-planted", "why": "Shows a count with watch() and plants nothing: watched values are never graded." }
+  ]
+}

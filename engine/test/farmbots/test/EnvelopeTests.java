@@ -53,13 +53,26 @@ final class EnvelopeTests {
         kit.test("envelope: a drill envelope has no run and carries the verdict's JSON in its place, after run and before meta", () -> {
             Verdict verdict = new Verdict(false, List.of(new Verdict.CheckVerdict("completes", true, null),
                     new Verdict.CheckVerdict("sorted", false, "Not sorted. For the shelf [2, 1] the shelf ended as [2, 1].")), 42L, HASH,
-                    new Verdict.Ops(3, 1, 0));
+                    new Verdict.Ops(3, 1, 0), new Verdict.Cases(19, 20));
             String json = text(new Envelope(Status.OK, "r1", "fixture-shelf-sort", List.of(), null, verdict.toJson(), HASH, 7));
             equal("{\"v\":2,\"runId\":\"r1\",\"objectiveId\":\"fixture-shelf-sort\",\"status\":\"ok\",\"diagnostics\":[],\"run\":null,"
                     + "\"verdict\":{\"passed\":false,\"checks\":[{\"id\":\"completes\",\"passed\":true,\"message\":null},{\"id\":\"sorted\","
                     + "\"passed\":false,\"message\":\"Not sorted. For the shelf [2, 1] the shelf ended as [2, 1].\"}],\"seed\":42,\"codeHash\":\""
-                    + HASH + "\",\"ops\":{\"compares\":3,\"swaps\":1,\"probes\":0}},\"meta\":{\"engineHash\":\"" + HASH
-                    + "\",\"elapsedMs\":7,\"frameBytes\":0}}", json, "envelope");
+                    + HASH + "\",\"ops\":{\"compares\":3,\"swaps\":1,\"probes\":0},\"cases\":{\"passed\":19,\"total\":20}},\"meta\":{\"engineHash\":\""
+                    + HASH + "\",\"elapsedMs\":7,\"frameBytes\":0}}", json, "envelope");
+        });
+
+        kit.test("verdict: cases runs from 0 to total, and a verdict passes exactly when every case passed", () -> {
+            List<Verdict.CheckVerdict> passing = List.of(new Verdict.CheckVerdict("completes", true, null));
+            List<Verdict.CheckVerdict> failing = List.of(new Verdict.CheckVerdict("completes", false, "Too slow. For case 0 it ran on."));
+            Verdict.Ops none = new Verdict.Ops(0, 0, 0);
+            thrown(IllegalArgumentException.class, () -> new Verdict.Cases(-1, 10));
+            thrown(IllegalArgumentException.class, () -> new Verdict.Cases(11, 10));
+            thrown(IllegalArgumentException.class, () -> new Verdict.Cases(0, 0));
+            thrown(IllegalArgumentException.class, () -> new Verdict(true, passing, 1L, HASH, none, new Verdict.Cases(9, 10)));
+            thrown(IllegalArgumentException.class, () -> new Verdict(false, failing, 1L, HASH, none, new Verdict.Cases(10, 10)));
+            thrown(NullPointerException.class, () -> new Verdict(false, failing, 1L, HASH, none, null));
+            equal(new Verdict.Cases(10, 10), new Verdict(true, passing, 1L, HASH, none, new Verdict.Cases(10, 10)).cases(), "a passing verdict");
         });
 
         kit.test("envelope: an infra error before the request was read has null ids", () -> {

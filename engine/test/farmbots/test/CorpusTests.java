@@ -45,7 +45,7 @@ import java.util.stream.Stream;
  * player file. Keys: group, spike (the spike S2 case it carries), wrapper (none; default strategy-body),
  * eol (crlf or cr; default lf), expect (accept, deny:rule or compile_error), code (compile_error's javac
  * key), at (line:col of the first diagnostic), file (its file; default the first), message (a substring
- * of its message), feature (registry entry: id objectiveId island), unlocked (a feature id) and rule (a
+ * of its message), feature (registry entry: id | objectiveId | objective title | island), unlocked (a feature id) and rule (a
  * structure rule: requiresMethod name[(types) return], requiresRecursion name, requiresNestedLoop or
  * forbidsSymbol symbol).
  */
@@ -139,11 +139,11 @@ final class CorpusTests {
         List<SourceFile> files = sections(name, text.substring(filesStart), optional(header, "eol", "lf"));
         Map<String, FeatureSet.Unlock> registry = new LinkedHashMap<>();
         for (String entry : all(header, "feature")) {
-            String[] parts = entry.split(" ", 3);
-            if (parts.length != 3) {
-                throw new IllegalArgumentException(name + ": feature needs 'id objectiveId island': " + entry);
+            String[] parts = entry.split(" \\| ", -1);
+            if (parts.length != 4) {
+                throw new IllegalArgumentException(name + ": feature needs 'id | objectiveId | objective title | island': " + entry);
             }
-            registry.put(parts[0], new FeatureSet.Unlock(parts[1], parts[2]));
+            registry.put(parts[0], new FeatureSet.Unlock(parts[1], parts[2], parts[3]));
         }
         List<StructureRules.Rule> rules = new ArrayList<>();
         for (String spec : all(header, "rule")) {

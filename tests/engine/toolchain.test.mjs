@@ -20,7 +20,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, describe, expect, it } from "vitest";
-import { buildEngine, parseJavacMajor } from "../../scripts/engine-build.mjs";
+import { addExports, buildEngine, enginePackages, javacArgs, parseJavacMajor } from "../../scripts/engine-build.mjs";
 import { JavaToolchainError, resolveJava17 } from "../../scripts/java-env.mjs";
 import { computeEngineHash, listJavaSources } from "../../scripts/lib/engine-hash.mjs";
 
@@ -65,6 +65,44 @@ function jdk17Available() {
 }
 
 const runJdkTests = jdk17Available() || process.env.ALLOW_NO_JDK !== "1";
+
+describe("javacArgs", () => {
+  it("caps javac's heap at 512 MB (machine rule) and compiles release 17 with every lint as an error", () => {
+    expect(javacArgs("/out/classes", ["/src/a.java", "/src/b.java"])).toEqual([
+      "-J-Xmx512m",
+      "--release",
+      "17",
+      "-encoding",
+      "UTF-8",
+      "-Xlint:all",
+      "-Werror",
+      "-proc:none",
+      "-d",
+      "/out/classes",
+      "/src/a.java",
+      "/src/b.java",
+    ]);
+  });
+});
+
+describe("enginePackages and addExports", () => {
+  it("lists the packages of engine/src's .java files, sorted, without module-info's root; exports all but farmbots.api", () => {
+    const root = join(scratch, "packages-root");
+    for (const [dir, name] of [["farmbots/api", "A"], ["farmbots/islands/homefarm", "B"], ["farmbots/core", "C"], ["farmbots/core", "D"]]) {
+      mkdirSync(join(root, "engine", "src", dir), { recursive: true });
+      writeFileSync(join(root, "engine", "src", dir, `${name}.java`), `package ${dir.replaceAll("/", ".")};\n`);
+    }
+    writeFileSync(join(root, "engine", "src", "module-info.java"), "module farmbots { exports farmbots.api; }\n");
+    expect(enginePackages(root)).toEqual(["farmbots.api", "farmbots.core", "farmbots.islands.homefarm"]);
+    expect(addExports(root)).toEqual([
+      "--add-exports",
+      "farmbots/farmbots.core=ALL-UNNAMED",
+      "--add-exports",
+      "farmbots/farmbots.islands.homefarm=ALL-UNNAMED",
+    ]);
+    expect(enginePackages()).toEqual(expect.arrayContaining(["farmbots.api", "farmbots.cli", "farmbots.content", "farmbots.core", "farmbots.harness"]));
+  });
+});
 
 describe("parseJavacMajor", () => {
   it.each([
@@ -201,10 +239,11 @@ describe.runIf(runJdkTests)("buildEngine with the pinned JDK 17", () => {
     expect(lines).toContain("main-class farmbots.cli.Main");
   }, 60_000);
 
-  it("gives a byte-identical jar from a copy of the sources with newer timestamps", () => {
+  it("gives a byte-identical jar from a copy of the sources and content with newer timestamps", () => {
     const original = getBuilt();
     const copySrc = join(scratch, "copy", "engine", "src");
     cpSync(join(REPO_ROOT, "engine", "src"), copySrc, { recursive: true });
+    cpSync(join(REPO_ROOT, "content"), join(scratch, "copy", "content"), { recursive: true });
     const later = new Date(Date.now() + ONE_DAY_MS);
     for (const file of listJavaSources(copySrc)) utimesSync(join(copySrc, file), later, later);
 
@@ -212,6 +251,25 @@ describe.runIf(runJdkTests)("buildEngine with the pinned JDK 17", () => {
     expect(rebuilt.engineHashFull).toBe(original.engineHashFull);
     expect(sha256(rebuilt.jar)).toBe(sha256(original.jar));
   }, 90_000);
+
+  it("generates the content registry first: the jar holds ContentIndex, built from the content it was given", () => {
+    const listed = spawnSync(tool("jar"), ["--list", "--file", getBuilt().jar], { encoding: "utf8" });
+    expect(listed.status, listed.stderr).toBe(0);
+    expect(listed.stdout.split("\n")).toContain("farmbots/content/ContentIndex.class");
+  }, 60_000);
+
+  it("refuses content that breaks the schema before it empties the output folder, naming the file", () => {
+    const root = join(scratch, "bad-content");
+    cpSync(join(REPO_ROOT, "engine", "src"), join(root, "engine", "src"), { recursive: true });
+    cpSync(join(REPO_ROOT, "content"), join(root, "content"), { recursive: true });
+    const spec = join(root, "content", "islands", "home-farm", "objectives", "first-sprout", "spec.json");
+    writeFileSync(spec, readFileSync(spec, "utf8").replace('"caseCount": 20', '"caseCount": 41'));
+    const outDir = join(scratch, "out-bad-content");
+    mkdirSync(outDir, { recursive: true });
+    writeFileSync(join(outDir, "keep.txt"), "an earlier build");
+    expect(() => buildEngine({ root, outDir })).toThrow(/first-sprout\/spec\.json.*caseCount/);
+    expect(existsSync(join(outDir, "keep.txt"))).toBe(true);
+  }, 60_000);
 
   it("runs as the farmbots module and reports the same engineHash", () => {
     const { jar, engineHash } = getBuilt();

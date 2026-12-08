@@ -1,7 +1,7 @@
 # Once java.arraylist is unlocked, a strategy body uses ArrayList by its simple name, with no import
 # line (user ruling 2026-12-07).
 group: features
-feature: java.arraylist market-1 Market Town
+feature: java.arraylist | market-1 | Stock the Stall | Market Town
 unlocked: java.arraylist
 expect: accept
 --- Strategy.java

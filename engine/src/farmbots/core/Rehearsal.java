@@ -1,5 +1,6 @@
 package farmbots.core;
 
+import farmbots.api.Crop;
 import java.io.PrintStream;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
@@ -39,7 +40,7 @@ public final class Rehearsal {
     private static final int OUTPUT_BYTES = 8;
     private static final String SAMPLE = "rehearsal";
     /** A rendered verdict's shape, for the envelope a drill run writes. */
-    private static final String VERDICT = "{\"passed\":true,\"checks\":[],\"seed\":0,\"codeHash\":\"rehearsal\",\"ops\":{}}";
+    private static final String VERDICT = "{\"passed\":true,\"checks\":[],\"seed\":0,\"codeHash\":\"rehearsal\",\"ops\":{},\"cases\":{}}";
     private static final int ONE_BYTE = 1;
     private static final int CONTROL_CHARACTER = 0x01;
     private static final int LONE_SURROGATE = 0xD800;
@@ -56,9 +57,17 @@ public final class Rehearsal {
      * unrehearsed.
      */
     public static List<String> run() {
-        Budget budget = new Budget(Limits.RUN_TICK_LIMIT, Limits.RUN_STEP_LIMIT, new StackProbe(Rehearsal.class.getClassLoader()));
+        // The probe counts the rehearsal's own frames as player frames, and these loops cover the rehearsal's
+        // methods that call the API, so its loop lookup (line numbers included) has run too.
+        List<LoopRange> loops = List.of(new LoopRange(Rehearsal.class.getName(), "invoke", 1, Integer.MAX_VALUE, 1),
+                new LoopRange(Rehearsal.class.getName(), "callApi", 1, Integer.MAX_VALUE, 2));
+        Budget budget = new Budget(Limits.RUN_TICK_LIMIT, Limits.RUN_STEP_LIMIT, new StackProbe(Rehearsal.class.getClassLoader(), loops));
         OutputCap output = new OutputCap(OUTPUT_BYTES);
-        RunSession session = new RunSession(budget, output, Plot.of(PLOT_SIDE, PLOT_SIDE).withShelf(HIGH, LOW).withLedger(LOW, HIGH), true);
+        // Every data array holds values, so each read path that copies them has run; a ripe crop under the
+        // drone's start makes the first harvest a successful one.
+        Plot plot = Plot.of(PLOT_SIDE, PLOT_SIDE).withShelf(HIGH, LOW).withLedger(LOW, HIGH).withCrop(LOW, LOW, Crop.WHEAT, -Crop.WHEAT.growTicks())
+                .withMoisture(LOW, HIGH, HIGH).withPrices(LOW, HIGH).withCropNames(SAMPLE).withMoistureReadings(HIGH).withGrid(new int[][] {{LOW, HIGH}});
+        RunSession session = new RunSession(budget, output, plot, true);
         List<String> called = callApi(session);
         for (int i = 0; i <= Limits.MAX_WATCH_NAMES; i++) {
             session.drone().watch(SAMPLE + i, i);

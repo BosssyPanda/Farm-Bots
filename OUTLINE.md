@@ -53,7 +53,7 @@ The v1 code today runs Next.js 15, three 0.184, Motion 12, GSAP 3 and `@monaco-e
 |---|---|
 | App | Next.js 15 (App Router) + TypeScript on Vercel (Hobby plan, $0) |
 | Code execution | Vercel Sandbox (free tier) with a trimmed (jlink + CDS) Amazon Corretto 17 runtime; local JDK 17 for development |
-| 3D | React Three Fiber 9.8, drei 10.7, postprocessing 6.39, three 0.187.x (WebGL2) |
+| 3D | React Three Fiber 9.8, drei 10.7, postprocessing 6.39, three 0.187.0 (WebGL2) |
 | UI | Tailwind v4, warm-dark solid panels, self-hosted Monaco, zustand |
 | Motion | Motion for UI; GSAP for cinematics only |
 | Art | Blender 5.1 build scripts → GLB (meshopt, WebP) |
@@ -65,14 +65,20 @@ The v1 code today runs Next.js 15, three 0.184, Motion 12, GSAP 3 and `@monaco-e
 | M | What | Status |
 |---|---|---|
 | M0 | Relocate out of iCloud, JDK 17, baseline, docs | Done: approved 2026-12-06 (the Blender bridge start is pending) |
-| M1 | Foundation: sealed engine, Sandbox execution, hidden tests, saves; fix the known bugs | In progress: spikes done; engine module, run mode, the player-code Gate and the hidden-test harness built (steps 1-4 of 12) |
-| M2 | Home Farm slice: new 3D world, Bossy, cockpit, screens, 20 objectives | In progress: the art and play lanes started 2026-12-07, while M1 finishes |
+| M1 | Foundation: sealed engine, Sandbox execution, hidden tests, saves; fix the known bugs | In progress: spikes done; engine module, run mode, Gate, hidden-test harness and the content platform with 3 ported objectives built (steps 1-4 and 5a of 12) |
+| M2 | Home Farm slice: new 3D world, Bossy, cockpit, screens, 20 objectives | In progress: the art and play lanes started 2026-12-07, while M1 finishes. Since 2026-12-08 the first full pass replaces the slice order (below) |
 | M3-M8 | SL islands: Market Town, Harbor Warehouse, Clockwork Workshop, Archive Tower, Signal Lighthouse, Windmill Works | Planned |
 | M9 | SL gate: four-layer check, then the production ask | Planned |
 | M10-M15 | HL: Hedge Maze, the Workshop, Harbor, Archive and Windmill wings, Observatory | Planned |
 | M16 | Final four-layer check, then the production ask | Planned |
 
-Production changes only on the user's explicit go-ahead (planned asks: end of M1, end of M2, M9, M16).
+**Breadth-first since 2026-12-08 (user ruling).** The first full pass comes before any deeper island work:
+- all 9 islands as simple playable scenes;
+- every in-scope IB concept with a short lesson and one challenge checked by hidden random tests.
+
+Drills, worked solutions, anti-shortcut guards (fakes, structure rules, the cheater gate) and detailed art move to the deeper pass, which works through the milestones above.
+
+Production changes only on the user's explicit go-ahead. The live link keeps the old game until the first full pass is playable on a preview the user has checked; then one switch.
 
 Since 2026-12-07, M2 runs in three parallel lanes while M1 finishes: backend, art and play. Each lane owns its own files and branch; pushed branches are merged, never rebased, and one heavy job runs at a time on the dev Mac ([CLAUDE.md](CLAUDE.md), "Lanes").
 

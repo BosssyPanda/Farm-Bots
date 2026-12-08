@@ -1,0 +1,354 @@
+#!/usr/bin/env node
+// content:gen (M1 step 5a; AGENTS.md §5.1, §5.8; golden rule 5: generated registries, no hand-kept
+// shared lists). Pure Node, no JDK: Vercel builds have none.
+//
+// From content/islands/ it writes two gitignored files, byte-identical for the same content:
+// - engine/src/farmbots/content/ContentIndex.java: every objective's spec data with its checks class,
+//   the feature registry for FeatureSet.of (feature id -> unlocking objective's id and title, island name), the crop
+//   grow ticks it read, and CATALOG_HASH, the SHA-256 of the catalog below;
+// - lib/content/catalog.generated.json: the islands (island.json plus world.json, merged as data when
+//   present), the objectives (title, IB tag, wrapper, features, case count, briefing, hints, starter
+//   files with read-only flags; never solutions or fakes), the feature registry, the crop grow ticks,
+//   the editor API catalog and a reserved, empty research list.
+//
+// One source of truth for grow ticks: farmbots.api.Crop (Java) -> the catalog and ContentIndex. The
+// engine's tests compare ContentIndex.cropGrowTicks() with Crop.values(), so a parser slip fails there.
+// The API catalog comes from the farmbots.api sources: each type's and method's signature and Javadoc.
+//
+// Usage: npm run content:gen [-- --check] [-- --root <dir>]. --check writes nothing and exits 1 when
+// either file is missing or differs from what the content generates. engine:build runs the generator
+// itself, so the jar always holds the ContentIndex of the content it was built from.
+
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { basename, dirname, join, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { checksClass, islandPackage, loadContent } from "./lib.mjs";
+
+export { loadContent };
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
+export const INDEX_PATH = "engine/src/farmbots/content/ContentIndex.java";
+export const CATALOG_PATH = "lib/content/catalog.generated.json";
+export const API_DIR = "engine/src/farmbots/api";
+export const CROP_FILE = `${API_DIR}/Crop.java`;
+export const CATALOG_VERSION = 1;
+const HASH_PREFIX_CHARS = 16;
+
+/** The content's problems, one per line, as one error. */
+export class ContentError extends Error {
+  constructor(problems) {
+    super(`content:gen: the content has ${problems.length} problem${problems.length === 1 ? "" : "s"}:\n  ${problems.join("\n  ")}`);
+    this.name = "ContentError";
+    this.problems = problems;
+  }
+}
+
+function sha256(text) {
+  return createHash("sha256").update(text, "utf8").digest("hex");
+}
+
+/** A Javadoc comment's text on one line: no leading stars, no block tags, {@code x} and {@link #x()} as plain text. */
+export function docText(comment) {
+  const lines = comment.split("\n").map((line) => line.replace(/^\s*\*?\s?/, ""));
+  const tag = lines.findIndex((line) => line.trimStart().startsWith("@"));
+  return (tag < 0 ? lines : lines.slice(0, tag))
+    .join(" ")
+    .replace(/\{@(?:code|literal)\s+([^}]*)\}/g, "$1")
+    .replace(/\{@link(?:plain)?\s+#?([^}\s]*)[^}]*\}/g, (_match, target) => target.replace("#", "."))
+    .replace(/<\/?p>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function squash(text) {
+  return text.replace(/\s+/g, " ").trim();
+}
+
+/** The enum constants at the start of an enum body, with their argument text: [{name, args}]. */
+function enumConstants(body, rel) {
+  const start = body.indexOf("{");
+  let depth = 0;
+  let end = start + 1;
+  for (; end < body.length; end++) {
+    const char = body[end];
+    if (char === "(") depth++;
+    else if (char === ")") depth--;
+    else if (depth === 0 && (char === ";" || char === "}")) break;
+  }
+  const constants = [];
+  let current = "";
+  depth = 0;
+  for (const char of body.slice(start + 1, end)) {
+    if (char === "(") depth++;
+    if (char === ")") depth--;
+    if (char === "," && depth === 0) {
+      constants.push(current);
+      current = "";
+    } else {
+      current += char;
+    }
+  }
+  constants.push(current);
+  return constants
+    .map((text) => text.replace(/\/\*[\s\S]*?\*\//g, "").trim())
+    .filter((text) => text.length > 0)
+    .map((text) => {
+      const match = /^([A-Z][A-Z0-9_]*)\s*(?:\(([^)]*)\))?$/.exec(text);
+      if (!match) throw new Error(`content:gen: ${rel}: cannot read the enum constant "${text}"`);
+      return { name: match[1], args: match[2] === undefined ? [] : match[2].split(",").map((arg) => arg.trim()) };
+    });
+}
+
+/** A Javadoc comment that cannot run past its own end into the next comment. */
+const JAVADOC = String.raw`\/\*\*((?:(?!\*\/)[\s\S])*)\*\/`;
+
+/** One farmbots.api source as an API catalog entry: {type, kind, doc, constants?, methods[{name, signature, doc}]}. */
+export function parseApiType(source, rel) {
+  const declaration = new RegExp(`${JAVADOC}\\s*public\\s+(?:final\\s+)?(interface|enum|class)\\s+(\\w+)[^{]*`).exec(source);
+  if (!declaration) throw new Error(`content:gen: ${rel}: no documented public type`);
+  const [, typeDoc, kind, type] = declaration;
+  const body = source.slice(declaration.index + declaration[0].length);
+  const methods = [];
+  const method = new RegExp(`${JAVADOC}\\s*(?:public\\s+)?(?:default\\s+|static\\s+)?([\\w<>[\\],.? ]+?)\\s+(\\w+)\\s*\\(([^)]*)\\)\\s*[;{]`, "g");
+  for (const match of body.matchAll(method)) {
+    methods.push({ name: match[3], signature: `${squash(match[2])} ${match[3]}(${squash(match[4])})`, doc: docText(match[1]) });
+  }
+  const entry = { type, kind, doc: docText(typeDoc) };
+  if (kind === "enum") entry.constants = enumConstants(body, rel).map((constant) => constant.name);
+  entry.methods = methods;
+  return entry;
+}
+
+/** The editor API catalog: every farmbots.api type, sorted by file name. */
+export function parseApi(root) {
+  const dir = join(root, API_DIR);
+  return readdirSync(dir)
+    .filter((name) => name.endsWith(".java"))
+    .sort()
+    .map((name) => parseApiType(readFileSync(join(dir, name), "utf8"), `${API_DIR}/${name}`));
+}
+
+/** Crop.java's constants and grow ticks, in declaration order: [{id, growTicks}]. */
+export function parseCropGrowTicks(root) {
+  const source = readFileSync(join(root, CROP_FILE), "utf8");
+  const declaration = /public\s+enum\s+Crop\b/.exec(source);
+  if (!declaration) throw new Error(`content:gen: ${CROP_FILE}: no public enum Crop`);
+  return enumConstants(source.slice(declaration.index), CROP_FILE).map(({ name, args }) => {
+    if (args.length !== 1 || !/^\d+$/.test(args[0])) {
+      throw new Error(`content:gen: ${CROP_FILE}: ${name} must give its grow ticks as one whole number`);
+    }
+    return { id: name, growTicks: Number(args[0]) };
+  });
+}
+
+function islandEntry(island) {
+  const { id, name, order, goal, hlOnly, objectives } = island.data;
+  const entry = { id, name, order, goal, hlOnly, objectives: [...objectives] };
+  if (island.world !== undefined) entry.world = island.world;
+  return entry;
+}
+
+function objectiveEntry(objective) {
+  const { spec } = objective;
+  const readOnly = spec.readOnly ?? [];
+  return {
+    id: spec.id,
+    island: objective.island,
+    title: spec.title,
+    ib: { primary: spec.ib.primary, secondary: [...(spec.ib.secondary ?? [])], subskills: [...spec.ib.subskills] },
+    wrapper: spec.wrapper,
+    featuresUnlocked: [...objective.featuresUnlocked],
+    unlocks: [...spec.unlocks].sort(),
+    caseCount: spec.caseCount,
+    briefing: objective.briefing,
+    hints: [...spec.hints],
+    starter: objective.starter.map((file) => ({ name: file.name, content: file.content, readOnly: readOnly.includes(file.name) })),
+  };
+}
+
+/** The feature registry: each feature an objective unlocks, in curriculum order, with that objective's title for the Gate's message. */
+function featureEntries(content) {
+  const features = [];
+  for (const objective of content.objectives) {
+    for (const feature of [...objective.spec.unlocks].sort()) {
+      features.push({ id: feature, objective: objective.id, title: objective.spec.title, island: objective.island, islandName: objective.islandName });
+    }
+  }
+  return features;
+}
+
+/** The catalog object, keys in a fixed order. */
+export function buildCatalog(root, content) {
+  return {
+    catalogVersion: CATALOG_VERSION,
+    islands: content.islands.map(islandEntry),
+    objectives: content.objectives.map(objectiveEntry),
+    features: featureEntries(content),
+    crops: parseCropGrowTicks(root),
+    api: parseApi(root),
+    research: [],
+  };
+}
+
+export function renderCatalog(catalog) {
+  return `${JSON.stringify(catalog, null, 2)}\n`;
+}
+
+/** A Java string literal (ids, names and symbols are validated, so JSON's escapes are Java's). */
+function javaString(value) {
+  return JSON.stringify(value);
+}
+
+function javaList(items) {
+  return `List.of(${items.join(", ")})`;
+}
+
+function javaRule(rule) {
+  switch (rule.kind) {
+    case "requiresNestedLoop":
+      return "StructureRules.requiresNestedLoop()";
+    case "requiresRecursion":
+      return `StructureRules.requiresRecursion(${javaString(rule.method)})`;
+    case "forbidsSymbol":
+      return `StructureRules.forbidsSymbol(${javaString(rule.symbol)})`;
+    case "requiresMethod": {
+      if (rule.params === undefined) return `StructureRules.requiresMethod(${javaString(rule.method)})`;
+      const caller = rule.caller === "harness" ? ", StructureRules.Caller.HARNESS" : "";
+      return `StructureRules.requiresMethod(${javaString(rule.method)}, ${javaList(rule.params.map(javaString))}, ${javaString(rule.returns)}${caller})`;
+    }
+    default:
+      throw new Error(`content:gen: no Java form for the structure rule kind ${rule.kind}`);
+  }
+}
+
+function javaObjective(objective) {
+  const { spec } = objective;
+  const features = `Set.of(${objective.featuresUnlocked.map(javaString).join(", ")})`;
+  const rules = javaList(spec.structureRules.map(javaRule));
+  const roots = javaList(
+    spec.roots.map((root) => `new StructureRules.Root(${javaString(root.type)}, ${javaString(root.method)}, ${javaList(root.params.map(javaString))})`),
+  );
+  const checks = `new farmbots.islands.${islandPackage(objective.island)}.${checksClass(spec.id)}()`;
+  return `                new ContentObjective(${javaString(spec.id)}, ${javaString(objective.island)}, ${spec.caseCount}, ${features}, ${rules}, ${roots}, `
+    + `${spec.judgesThrows === true},\n                        ${checks})`;
+}
+
+/** ContentIndex.java for the content, the crops it read and the catalog's hash. */
+export function renderContentIndex(content, crops, catalogHash) {
+  const objectives = content.objectives.map(javaObjective);
+  const features = featureEntries(content).map(
+    (feature) => `                Map.entry(${javaString(feature.id)}, new FeatureSet.Unlock(${javaString(feature.objective)}, ${javaString(feature.title)}, `
+      + `${javaString(feature.islandName)}))`,
+  );
+  return `// Generated by scripts/content/gen.mjs from content/islands/: do not edit. Run npm run content:gen.
+package farmbots.content;
+
+import farmbots.verify.FeatureSet;
+import farmbots.verify.StructureRules;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * The content registry content:gen generates (M1 step 5; AGENTS.md §5.1): every objective's spec data with
+ * its checks class, in curriculum order; the feature registry for FeatureSet.of (each feature id to the
+ * objective and island that unlock it); and the crop grow ticks content:gen read from farmbots.api.Crop.
+ * CATALOG_HASH is the SHA-256 of the lib/content/catalog.generated.json written in the same run, so the jar
+ * names the catalog it matches (Main --version prints it as contentHash).
+ */
+public final class ContentIndex {
+    /** SHA-256 (hex) of lib/content/catalog.generated.json from the same content:gen run. */
+    public static final String CATALOG_HASH = ${javaString(catalogHash)};
+
+    private ContentIndex() {
+    }
+
+    /** Every objective in curriculum order: islands by their order, then each island.json's list. */
+    public static List<ContentObjective> objectives() {
+        return List.of(${objectives.length === 0 ? "" : `\n${objectives.join(",\n")}`});
+    }
+
+    /** Each feature id an objective unlocks, with that objective's id and title and its island's name. */
+    public static Map<String, FeatureSet.Unlock> features() {
+        return Map.ofEntries(${features.length === 0 ? "" : `\n${features.join(",\n")}`});
+    }
+
+    /** The crops of farmbots.api.Crop in declaration order, as content:gen read them. */
+    public static List<String> cropNames() {
+        return ${javaList(crops.map((crop) => javaString(crop.id)))};
+    }
+
+    /** Each crop's grow ticks, in cropNames() order, as content:gen read them from Crop.java. */
+    public static List<Integer> cropGrowTicks() {
+        return ${javaList(crops.map((crop) => String(crop.growTicks)))};
+    }
+}
+`;
+}
+
+function sameText(file, text) {
+  return existsSync(file) && readFileSync(file, "utf8") === text;
+}
+
+/** Writes beside the target under a dotfile name, then renames: a reader never sees half a file. */
+function writeAtomic(file, text) {
+  mkdirSync(dirname(file), { recursive: true });
+  const temp = join(dirname(file), `.${basename(file)}.${process.pid}.tmp`);
+  try {
+    writeFileSync(temp, text);
+    renameSync(temp, file);
+  } finally {
+    rmSync(temp, { force: true });
+  }
+}
+
+/**
+ * Generates both files for the content under root. Writes only what changed (never with check: true,
+ * which throws when either file is stale). Returns {changed, catalogHash}; changed lists the paths written.
+ * Throws ContentError, naming every problem, when the content breaks the schema.
+ */
+export function generateContent({ root = ROOT, check = false } = {}) {
+  const content = loadContent(root);
+  if (content.errors.length > 0) throw new ContentError(content.errors);
+  const catalogText = renderCatalog(buildCatalog(root, content));
+  const catalogHash = sha256(catalogText);
+  const indexText = renderContentIndex(content, parseCropGrowTicks(root), catalogHash);
+  const stale = [
+    [INDEX_PATH, indexText],
+    [CATALOG_PATH, catalogText],
+  ].filter(([rel, text]) => !sameText(join(root, rel), text));
+  if (check) {
+    if (stale.length > 0) throw new Error(stale.map(([rel]) => `content:gen: ${rel} is stale: run npm run content:gen`).join("\n"));
+    return { changed: [], catalogHash };
+  }
+  for (const [rel, text] of stale) writeAtomic(join(root, rel), text);
+  return { changed: stale.map(([rel]) => rel), catalogHash };
+}
+
+function main(argv) {
+  let root = ROOT;
+  let check = false;
+  for (let i = 0; i < argv.length; i++) {
+    if (argv[i] === "--check") check = true;
+    else if (argv[i] === "--root" && argv[i + 1]) root = resolve(argv[++i]);
+    else {
+      console.error(`content:gen: unknown argument ${argv[i]}; usage: gen.mjs [--check] [--root <dir>]`);
+      process.exit(1);
+    }
+  }
+  try {
+    const result = generateContent({ root, check });
+    const hash = result.catalogHash.slice(0, HASH_PREFIX_CHARS);
+    if (check) console.log(`content:gen: up to date (catalog ${hash})`);
+    else if (result.changed.length === 0) console.log(`content:gen: up to date (catalog ${hash})`);
+    else console.log(`content:gen: ${result.changed.length} file${result.changed.length === 1 ? "" : "s"} written (catalog ${hash})`);
+  } catch (error) {
+    console.error(error.message);
+    process.exit(1);
+  }
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main(process.argv.slice(2));
+}

@@ -40,7 +40,17 @@ public final class DroneImpl implements Drone {
     @Override
     public void move(Direction direction) {
         try {
-            budget.step();
+            move(direction, ApiMethod.DRONE_MOVE);
+        } catch (StackOverflowError e) {
+            budget.torn = e;
+            throw e;
+        }
+    }
+
+    /** One move, counted as the API method api (fix round 1 item 8: moveEast counts as Drone.moveEast). */
+    private void move(Direction direction, int api) {
+        try {
+            budget.step(api);
             if (direction == null) {
                 throw new IllegalArgumentException("move needs a direction, such as Direction.EAST.");
             }
@@ -63,7 +73,7 @@ public final class DroneImpl implements Drone {
     @Override
     public void moveNorth() {
         try {
-            move(Direction.NORTH);
+            move(Direction.NORTH, ApiMethod.DRONE_MOVE_NORTH);
         } catch (StackOverflowError e) {
             budget.torn = e;
             throw e;
@@ -73,7 +83,7 @@ public final class DroneImpl implements Drone {
     @Override
     public void moveSouth() {
         try {
-            move(Direction.SOUTH);
+            move(Direction.SOUTH, ApiMethod.DRONE_MOVE_SOUTH);
         } catch (StackOverflowError e) {
             budget.torn = e;
             throw e;
@@ -83,7 +93,7 @@ public final class DroneImpl implements Drone {
     @Override
     public void moveEast() {
         try {
-            move(Direction.EAST);
+            move(Direction.EAST, ApiMethod.DRONE_MOVE_EAST);
         } catch (StackOverflowError e) {
             budget.torn = e;
             throw e;
@@ -93,7 +103,7 @@ public final class DroneImpl implements Drone {
     @Override
     public void moveWest() {
         try {
-            move(Direction.WEST);
+            move(Direction.WEST, ApiMethod.DRONE_MOVE_WEST);
         } catch (StackOverflowError e) {
             budget.torn = e;
             throw e;
@@ -103,7 +113,7 @@ public final class DroneImpl implements Drone {
     @Override
     public int x() {
         try {
-            budget.step();
+            budget.step(ApiMethod.DRONE_X);
             return x;
         } catch (StackOverflowError e) {
             budget.torn = e;
@@ -114,7 +124,7 @@ public final class DroneImpl implements Drone {
     @Override
     public int y() {
         try {
-            budget.step();
+            budget.step(ApiMethod.DRONE_Y);
             return y;
         } catch (StackOverflowError e) {
             budget.torn = e;
@@ -125,7 +135,7 @@ public final class DroneImpl implements Drone {
     @Override
     public void plant(Crop crop) {
         try {
-            budget.step();
+            budget.step(ApiMethod.DRONE_PLANT);
             if (crop == null) {
                 throw new IllegalArgumentException("plant needs a crop, such as Crop.WHEAT.");
             }
@@ -149,7 +159,7 @@ public final class DroneImpl implements Drone {
     @Override
     public Crop harvest() {
         try {
-            budget.step();
+            budget.step(ApiMethod.DRONE_HARVEST);
             budget.spendTicks(Limits.HARVEST_TICKS);
             world.advance(Limits.HARVEST_TICKS);
             Crop harvested = world.harvest(x, y);
@@ -164,7 +174,7 @@ public final class DroneImpl implements Drone {
     @Override
     public Tile scan() {
         try {
-            budget.step();
+            budget.step(ApiMethod.DRONE_SCAN);
             TileImpl tile = world.tile(x, y);
             record(Frame.Kind.SCAN, null);
             return tile;
@@ -177,7 +187,7 @@ public final class DroneImpl implements Drone {
     @Override
     public void watch(String name, int value) {
         try {
-            budget.step();
+            budget.step(ApiMethod.DRONE_WATCH);
             recorder.watch(checkName(name), Integer.toString(value));
         } catch (StackOverflowError e) {
             budget.torn = e;
@@ -188,7 +198,7 @@ public final class DroneImpl implements Drone {
     @Override
     public void watch(String name, double value) {
         try {
-            budget.step();
+            budget.step(ApiMethod.DRONE_WATCH);
             recorder.watch(checkName(name), JsonOut.number(value));
         } catch (StackOverflowError e) {
             budget.torn = e;
@@ -199,7 +209,7 @@ public final class DroneImpl implements Drone {
     @Override
     public void watch(String name, boolean value) {
         try {
-            budget.step();
+            budget.step(ApiMethod.DRONE_WATCH);
             recorder.watch(checkName(name), Boolean.toString(value));
         } catch (StackOverflowError e) {
             budget.torn = e;
@@ -210,7 +220,7 @@ public final class DroneImpl implements Drone {
     @Override
     public void watch(String name, String value) {
         try {
-            budget.step();
+            budget.step(ApiMethod.DRONE_WATCH);
             recorder.watch(checkName(name), JsonOut.quote(JsonOut.cut(value, Limits.MAX_WATCH_VALUE_CHARS)));
         } catch (StackOverflowError e) {
             budget.torn = e;

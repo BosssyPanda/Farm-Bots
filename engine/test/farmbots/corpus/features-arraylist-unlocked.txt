@@ -1,6 +1,6 @@
 # Once java.arraylist is unlocked, the same feature compiles, imported by name.
 group: features
-feature: java.arraylist market-1 Market Town
+feature: java.arraylist | market-1 | Stock the Stall | Market Town
 unlocked: java.arraylist
 wrapper: none
 expect: accept

@@ -113,6 +113,26 @@ final class HarnessTests {
             equal(new Verdict.Ops(compares.get(), swaps.get(), 0), verdict.ops(), "ops");
         });
 
+        kit.test("harness: verdict.cases counts the cases that passed every check, out of the objective's case count", () -> {
+            Verdict all = HarnessRuns.body(singling(3, PASS), "drone.moveEast();\n").verdict();
+            equal(new Verdict.Cases(10, 10), all.cases(), "every case passes");
+            check(all.toJson().endsWith(",\"cases\":{\"passed\":10,\"total\":10}}"), "cases comes last in the JSON: " + all.toJson());
+
+            Check wide = new Check("wide", "Too narrow", (state, result) -> {
+                if (state.width() == 4) {
+                    result.pass();
+                } else {
+                    result.fail("the field is " + state.width() + " wide");
+                }
+            });
+            Verdict one = HarnessRuns.body(singling(3, PASS, wide), "drone.moveEast();\n").verdict();
+            equal(new Verdict.Cases(9, 10), one.cases(), "case 3 fails one check");
+
+            Verdict crashed = HarnessRuns.body(singling(5, PASS), "int zero = farm.width() - 3;\nint q = 6 / zero;\n").verdict();
+            equal(new Verdict.Cases(9, 10), crashed.cases(), "a case that did not complete did not pass");
+            check(!crashed.passed(), "the verdict fails");
+        });
+
         kit.test("harness: a runtime error fails completes with its type, message and line; the other cases still run", () -> {
             AtomicLong evaluated = new AtomicLong();
             Check count = new Check("count", "Count", (state, result) -> {
@@ -146,8 +166,13 @@ final class HarnessTests {
         });
 
         kit.test("harness: an out-of-memory case ends the run as memory_limit with the cases done so far", () -> {
-            Harness.Result result = HarnessRuns.body(singling(1, PASS), "if (farm.width() == 3) {\n    int[][] hog = new int[100000][];\n"
-                    + "    for (int i = 0; i < hog.length; i++) {\n        hog[i] = new int[1000000];\n    }\n}\n");
+            // A 60 s case deadline: under load the allocations can take longer than the 250 ms safety net,
+            // which then classifies the case as Too slow first (a race, and only in tests: production
+            // runs with -XX:+ExitOnOutOfMemoryError, so an out-of-memory run exits with code 3).
+            Harness harness = HarnessRuns.harness(singling(1, PASS), Wrapper.STRATEGY_BODY, "if (farm.width() == 3) {\n    int[][] hog = new int[100000][];\n"
+                    + "    for (int i = 0; i < hog.length; i++) {\n        hog[i] = new int[1000000];\n    }\n}\n", HarnessRuns.SEED, 60_000);
+            Rehearsal.run();
+            Harness.Result result = harness.run();
             equal(Status.MEMORY_LIMIT, result.status(), "status");
             equal("Out of memory. For case 1 your code used more memory than a run may.", ObjectiveSpecTests.named(result.verdict(), Harness.COMPLETES)
                     .message(), "message");
@@ -181,6 +206,8 @@ final class HarnessTests {
             equal(Status.TIME_LIMIT, result.status(), "status (" + loadNote(millis) + ")");
             equal(tooSlow, ObjectiveSpecTests.named(result.verdict(), Harness.COMPLETES).message(), "the main thread's verdict");
             equal(1L, evaluated.get(), "only case 0 was judged: the rest never ran");
+            equal(new Verdict.Cases(1, 10), hanging.cases(), "the watchdog's verdict: case 1 was cut off and 2-9 never ran");
+            equal(new Verdict.Cases(1, 10), result.verdict().cases(), "the main thread's verdict counts the same");
         });
 
         kit.test("harness: R3 runtime evidence: deepest() counts a method's frames at sampled engine calls; a dead recursive branch shows 1", () -> {

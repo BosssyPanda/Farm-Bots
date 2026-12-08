@@ -2,7 +2,7 @@
 
 Short and current. Spec: [AGENTS.md](AGENTS.md). How to work: [CLAUDE.md](CLAUDE.md). Update this file whenever a milestone step lands.
 
-## Now (2026-12-07)
+## Now (2026-12-08)
 
 - The overhaul plan was approved on 2026-12-06; the user's rulings are AGENTS.md §2. Plan file (outside the repo): `~/.claude/plans/as-you-may-know-eager-sunset-of-e7fe6818-1289-4005-a3e1-5796e392569c.md`.
 - Milestone: **M1 (foundation), in progress** on branch `m1-foundation` (from `develop`). **M0 was approved by the user on 2026-12-06** with one item open: the user starts the Blender MCP server (nothing needs it before M2). M1 step 0: spikes S1 and S2 are measured; S3 failed on speed (exact traces, but 20,000 steps take 10-13 s at p95 against 3 s), so step 11 moves to M2 step 5. The user ruled the fallback: a fast "approximate" statement tracer, with the S3 JDI recorder as its test oracle, after a short instrumentation spike ([docs/spikes.md](docs/spikes.md) and `spikes/`, on `m1-foundation`). M1 step 1 is done: `npm run engine:build` builds the sealed `farmbots` module (`engine/src/`) into `build/farmbots/farmbots.jar` with its engineHash (`tests/engine/toolchain.test.mjs`); the v1 engine now builds with `npm run engine:build:v1`. M1 step 2 is done: the module runs player Java with tick and step budgets, a watchdog that ends tick-free loops as `time_limit` (deadline counted from JVM start), capped frames and output, and exactly one envelope on stdout (`npm run engine:test`: Java suite with JaCoCo; `tests/engine/engine-run.test.mjs`: the real jar under the production JVM flags). M1 step 3 is done:
@@ -15,6 +15,18 @@ Short and current. Spec: [AGENTS.md](AGENTS.md). How to work: [CLAUDE.md](CLAUDE
   - **Grading:** checks start failed and pass only explicitly. Grading reads engine state, return values and Shelf/Ledger operation counts, never `watch()`. The first failing case is reported in plain words.
   - **Determinism:** the same seed gives byte-identical verdict bytes, in one JVM and across JVMs.
   - **Drill mode:** `Main drill` exists with an empty objective registry until step 5. Projected sandbox CPU for a 40-case drill is 2.33-2.56 CPU-s, under the 3 CPU-s flag.
+  M1 step 5a is done; it lands with the next commit:
+  - **The content platform:** `content/islands/<island>/objectives/<id>/` folders; `content:gen`, `content:lint` and `content:verify`; drill and run modes read the generated registry. Unlocked features are derived from earlier objectives' `unlocks`.
+  - **Ported:** 3 objectives (Home Farm: first-sprout, harvest-til-done, sweep-the-field). Verdicts now carry `cases {passed, total}`.
+  - **Fix round:** an independent review found 4 loop-evidence cheats. Fix round 1 closed the cheap ones: `replant`, and the sampling gap (checks declare `sampledApis()`, and every call of those methods is sampled).
+  - **Deferred to the deeper pass:** the loop-pass hooks (source instrumentation) that close the rest.
+- **Breadth-first (user ruling 2026-12-08):**
+  - **First pass:** all 9 islands as simple playable scenes, and every in-scope IB concept with a short lesson and one challenge checked by hidden random tests.
+  - **Deeper pass:** drills, worked solutions, anti-shortcut guards (fakes, structure rules, the cheater gate) and detailed art. `content:lint` switches by `CONTENT_PASS`. The 50-seed reference check stays now.
+  - **Go-live:** after the first full pass; M1 step 12's production ask moves there.
+  - **Backend order:** step 5 (33 ports), then 6, 9, 10, 7 and 8, then lessons and challenges island by island, SL first, plus the SQL and logic-gate checkers.
+  - **Island access in the first pass:** every island is open from the start, and the map suggests the next one in §3's order.
+  - **Same day:** the recursion trio goes to Hedge Maze. Recorded the play rulings of 2026-12-07: three stays 0.187.0; a GSAP guard test replaces the ESLint rule; web-vitals 6.2.3 plus long-task TBT replace Lighthouse; eslint-config-next stays 16.2.9.
 - User rulings of 2026-12-06 after the plan: the golden snapshot uses a jlink + CDS runtime (AGENTS.md §2, §5.2); five more syntax forms are banned in player Java (STYLE.md §1); production stays unchanged until the M1 step 12 go-ahead. Later the same day: nested, local and anonymous classes are banned in player Java (STYLE.md §1); `watch()` is capped at 32 names per run and 120 characters per value; the coverage tools `@vitest/coverage-v8` 4.1.9 and JaCoCo 0.8.16 are approved (AGENTS.md §2, §10). On 2026-12-07: `watch()` names are cut to 40 characters; the game is a website for laptops and desktops only (windows ≥ 1024 px; no phone layout or phone testing; AGENTS.md §2); in strategy-body mode the hidden line 1 auto-imports every `java.util` type the game teaches, locked or not (AGENTS.md §2, STYLE.md §1); the 25-line limit covers only drills and lesson examples; and the drafted content-style rules are approved as written (STYLE.md §11 Q2 and Q7).
 - **Lanes (user ruling 2026-12-07):** M2 runs in parallel with the rest of M1, in 3 lanes:
   - backend: this M1 executor, on `m1-foundation`, then `m2-backend`;

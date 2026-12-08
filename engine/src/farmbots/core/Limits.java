@@ -47,7 +47,8 @@ public final class Limits {
     public static final long MAX_SEED = (1L << 53) - 1;
     /**
      * Runtime evidence for rule R3: the player frames on the stack are sampled at each of a case's first
-     * PROBE_EVERY_STEP_UNTIL engine calls, then at every PROBE_INTERVAL-th (a power of 2), reading at most
+     * PROBE_EVERY_STEP_UNTIL engine calls, then at every PROBE_INTERVAL-th (a power of 2), and at every call of
+     * an API method the objective declares (ObjectiveSpec.sampledApis; fix round 1), reading at most
      * PROBE_MAX_FRAMES frames from the top of the stack.
      */
     public static final int PROBE_EVERY_STEP_UNTIL = 64;

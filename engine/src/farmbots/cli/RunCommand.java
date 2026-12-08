@@ -22,6 +22,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Function;
 
 /**
  * {@code Main run <request.json>}: read the request, compile, run the program on the free plot, and
@@ -33,33 +34,43 @@ import java.util.Set;
 public final class RunCommand extends EngineCommand {
     static final String MODE = "run";
     /**
-     * The Gate run mode uses: the standard allowlist, no structure rules, and an empty feature registry
-     * with nothing unlocked, so feature-gated Java (ArrayList, HashMap, HashSet) is locked here. There is
-     * no hand-kept feature list (golden rule 5): step 5's content:gen generates the registry
-     * (ContentIndex.java), and requests then say which features the player has unlocked.
+     * A Gate with the standard allowlist, no structure rules, and an empty feature registry with nothing
+     * unlocked, so feature-gated Java (ArrayList, HashMap, HashSet) is locked. Main runs requests through
+     * Content.runGate instead (M1 step 5, deferred item (c)): the request's objective unlocks its features.
      */
     public static final Gate RUN_GATE = new Gate(AllowList.STANDARD, FeatureSet.of(Map.of(), Set.of()), List.of());
     /** The message of a runtime error whose getMessage() failed; it names no engine class. */
     private static final String UNREADABLE_MESSAGE = "(its message could not be read)";
 
-    private final Gate gate;
+    private final Function<String, Gate> gates;
     private final Budget budget = new Budget(Limits.RUN_TICK_LIMIT, Limits.RUN_STEP_LIMIT);
     private volatile RunSession session;
 
     /**
      * jvmStart anchors the deadline (Main: the JVM's own uptime); sink holds the real stdout; errors is
      * the real stderr; halter ends the JVM when the watchdog writes the envelope; gate checks the player's
-     * code after javac's analysis (Main passes RUN_GATE).
+     * code after javac's analysis, whatever the request's objective.
      */
     public RunCommand(Clock clock, JvmStart jvmStart, EnvelopeSink sink, PrintStream errors, Halter halter, long deadlineMillis,
             long graceMillis, Gate gate) {
+        this(clock, jvmStart, sink, errors, halter, deadlineMillis, graceMillis, fixed(gate));
+    }
+
+    /** As above, but gates gives the Gate for the request's objective id (Main passes Content::runGate). */
+    public RunCommand(Clock clock, JvmStart jvmStart, EnvelopeSink sink, PrintStream errors, Halter halter, long deadlineMillis,
+            long graceMillis, Function<String, Gate> gates) {
         super(MODE, clock, jvmStart, sink, errors, halter, deadlineMillis, graceMillis);
-        this.gate = Objects.requireNonNull(gate, "gate");
+        this.gates = Objects.requireNonNull(gates, "gates");
+    }
+
+    private static Function<String, Gate> fixed(Gate gate) {
+        Objects.requireNonNull(gate, "gate");
+        return objectiveId -> gate;
     }
 
     @Override
     Envelope run(RunRequest parsed) {
-        PlayerCompiler.Compilation compilation = compile(parsed, gate);
+        PlayerCompiler.Compilation compilation = compile(parsed, gates.apply(parsed.objectiveId()));
         if (!compilation.ok()) {
             // gate_error or compile_error, with its diagnostics; no run.
             return finished(compilation.status(), compilation.diagnostics(), null, null);

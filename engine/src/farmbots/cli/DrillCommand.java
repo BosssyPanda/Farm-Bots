@@ -29,21 +29,32 @@ import java.util.Map;
  * its next engine call and the run is time_limit with the cases done so far; at the deadline plus the
  * grace the watchdog writes the harness's partial verdict itself and halts (D10). An objective missing
  * from the registry is a request error; an objective the harness cannot run (SpecError) is an engine
- * error. Main passes an empty registry until step 5 generates the real one.
+ * error. Main passes the generated content registry (Content.registry() and Content.features(), M1 step 5).
  */
 public final class DrillCommand extends EngineCommand {
     static final String MODE = "drill";
 
     private final Map<String, ObjectiveSpec> registry;
+    private final Map<String, FeatureSet.Unlock> features;
     /** Set by the watchdog at the deadline; a harness built after it starts expired. */
     private volatile boolean expired;
     private volatile Harness harness;
 
-    /** As RunCommand's constructor; registry maps each objective id the engine can drill to its spec. */
+    /** As RunCommand's constructor; registry maps each objective id the engine can drill to its spec; no feature registry. */
     public DrillCommand(Clock clock, JvmStart jvmStart, EnvelopeSink sink, PrintStream errors, Halter halter, long deadlineMillis,
             long graceMillis, Map<String, ObjectiveSpec> registry) {
+        this(clock, jvmStart, sink, errors, halter, deadlineMillis, graceMillis, registry, Map.of());
+    }
+
+    /**
+     * As above, with the feature registry (Content.features()): a locked feature's Gate message names the
+     * objective and island that unlock it.
+     */
+    public DrillCommand(Clock clock, JvmStart jvmStart, EnvelopeSink sink, PrintStream errors, Halter halter, long deadlineMillis,
+            long graceMillis, Map<String, ObjectiveSpec> registry, Map<String, FeatureSet.Unlock> features) {
         super(MODE, clock, jvmStart, sink, errors, halter, deadlineMillis, graceMillis);
         this.registry = Map.copyOf(registry);
+        this.features = Map.copyOf(features);
     }
 
     @Override
@@ -52,7 +63,7 @@ public final class DrillCommand extends EngineCommand {
         if (spec == null) {
             return infra(REQUEST_CODE, "the request names an objective this engine has no drill for");
         }
-        PlayerCompiler.Compilation compilation = compile(parsed, Harness.gate(spec, FeatureSet.of(Map.of(), spec.featuresUnlocked())));
+        PlayerCompiler.Compilation compilation = compile(parsed, Harness.gate(spec, FeatureSet.of(features, spec.featuresUnlocked())));
         if (!compilation.ok()) {
             // gate_error or compile_error, with its diagnostics; no cases run.
             return finished(compilation.status(), compilation.diagnostics(), null, null);

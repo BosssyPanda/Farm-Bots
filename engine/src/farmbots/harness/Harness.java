@@ -4,6 +4,7 @@ import farmbots.api.Drone;
 import farmbots.api.Farm;
 import farmbots.api.Ledger;
 import farmbots.api.Shelf;
+import farmbots.core.ApiMethod;
 import farmbots.core.Budget;
 import farmbots.core.BudgetStop;
 import farmbots.core.Clock;
@@ -75,7 +76,7 @@ public final class Harness {
     }
 
     /** The return types the harness reads without calling player code. */
-    private static final List<String> RETURN_TYPES = List.of("void", "int", "long", "boolean", "double", "String", "int[]");
+    private static final List<String> RETURN_TYPES = List.of("void", "int", "long", "boolean", "double", "String", "int[]", "String[]", "int[][]");
     private static final Runnable NOTHING = () -> { };
     private static final long NANOS_PER_MILLI = 1_000_000L;
     private static final int MILLIS_SCALE = 3;
@@ -91,6 +92,9 @@ public final class Harness {
     private final String codeHash;
     private final long caseDeadlineMillis;
     private final List<Check> checks;
+    /** The API methods the checks count (ObjectiveSpec.sampledApis), and their ApiMethod mask: every call of them is sampled. */
+    private final Set<String> sampledApis;
+    private final long sampledMask;
     private final List<Case> cases;
 
     /** Guards the progress below: the watchdog's thread reads it for timeLimitVerdict(). */
@@ -102,6 +106,8 @@ public final class Harness {
     private long compares;
     private long swaps;
     private long probes;
+    /** How many ended cases completed and passed every check (verdict.cases). */
+    private int passedCases;
     /** The case running, or -1. */
     private int running = -1;
     /** How many cases have ended. */
@@ -138,6 +144,8 @@ public final class Harness {
             throw new SpecError("an objective id must match " + Limits.OBJECTIVE_ID_PATTERN + ", not " + id);
         }
         this.checks = checks(spec);
+        this.sampledApis = sampledApis(spec);
+        this.sampledMask = ApiMethod.mask(sampledApis);
         this.cases = cases(spec, seed);
         this.classes = new CaseLoader(compilation.classes());
         this.failures = new String[checks.size() + 1];
@@ -233,6 +241,21 @@ public final class Harness {
             }
         }
         return List.copyOf(checks);
+    }
+
+    /** The API methods the checks count (ObjectiveSpec.sampledApis); SpecError for null or a name the API lacks. */
+    private static Set<String> sampledApis(ObjectiveSpec spec) {
+        Set<String> names = spec.sampledApis();
+        if (names == null) {
+            throw new SpecError("the objective " + spec.id() + " has no sampledApis(): return Set.of() when its checks count no calls");
+        }
+        try {
+            Set<String> copy = Set.copyOf(names);
+            ApiMethod.mask(copy);
+            return copy;
+        } catch (IllegalArgumentException | NullPointerException e) {
+            throw new SpecError("the objective " + spec.id() + " samples an API method it cannot: " + e.getMessage(), e);
+        }
     }
 
     private static List<Case> cases(ObjectiveSpec spec, long seed) {
@@ -350,6 +373,10 @@ public final class Harness {
                 return String.class;
             case INT_ARRAY:
                 return int[].class;
+            case STRING_ARRAY:
+                return String[].class;
+            case INT_GRID:
+                return int[][].class;
             default:
                 throw new IllegalStateException("no parameter class for " + kind);
         }
@@ -371,6 +398,10 @@ public final class Harness {
                 return String.class;
             case "int[]":
                 return int[].class;
+            case "String[]":
+                return String[].class;
+            case "int[][]":
+                return int[][].class;
             default:
                 throw new IllegalStateException("the harness cannot read a " + type);
         }
@@ -380,8 +411,8 @@ public final class Harness {
     private Status runCase(int index) {
         Case kase = cases.get(index);
         PlayerClassLoader loader = classes.newLoader();
-        StackProbe probe = new StackProbe(loader);
-        Budget budget = new Budget(kase.tickLimit(), Limits.CASE_STEP_LIMIT, probe);
+        StackProbe probe = new StackProbe(loader, compilation.structure().loops());
+        Budget budget = new Budget(kase.tickLimit(), Limits.CASE_STEP_LIMIT, probe, sampledMask);
         RunSession session = new RunSession(budget, output, kase.plot(), false);
         Invocation invocation = invocation(kase.call(), loader, session);
         synchronized (lock) {
@@ -449,8 +480,8 @@ public final class Harness {
         }
         String[] messages = new String[checks.size() + 1];
         if (failure == null) {
-            CaseState state = new CaseState(kase, session.world(), session.drone(), budget, probe, compilation.structure(), invocation.returned,
-                    invocation.value, judged);
+            CaseState state = new CaseState(kase, session.world(), session.drone(), budget, probe, sampledApis, compilation.structure(),
+                    invocation.returned, invocation.value, judged, invocation.args);
             for (int k = 0; k < checks.size(); k++) {
                 Check check = checks.get(k);
                 CheckResult result = new CheckResult();
@@ -477,10 +508,17 @@ public final class Harness {
                 }
                 skip(unjudged, notChecked(label));
             } else {
+                boolean clean = true;
                 for (int k = 1; k < messages.length; k++) {
-                    if (messages[k] != null && failures[k] == null) {
-                        failures[k] = messages[k];
+                    if (messages[k] != null) {
+                        clean = false;
+                        if (failures[k] == null) {
+                            failures[k] = messages[k];
+                        }
                     }
+                }
+                if (clean) {
+                    passedCases++;
                 }
             }
         }
@@ -531,7 +569,7 @@ public final class Harness {
             String message = failed[k] != null ? failed[k] : skipped[k];
             list.add(new Verdict.CheckVerdict(checks.get(k - 1).id(), message == null, cut(message)));
         }
-        return Verdict.of(list, seed, codeHash, new Verdict.Ops(compares, swaps, probes));
+        return Verdict.of(list, seed, codeHash, new Verdict.Ops(compares, swaps, probes), new Verdict.Cases(passedCases, cases.size()));
     }
 
     private static String cut(String message) {
@@ -623,6 +661,10 @@ public final class Harness {
                 return arg.stringValue();
             case INT_ARRAY:
                 return arg.intArray();
+            case STRING_ARRAY:
+                return arg.stringArray();
+            case INT_GRID:
+                return arg.intGrid();
             default:
                 throw new IllegalStateException("no argument for " + arg.kind());
         }

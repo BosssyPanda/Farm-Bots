@@ -35,7 +35,7 @@ public final class ShelfImpl implements Shelf {
     @Override
     public int size() {
         try {
-            budget.step();
+            budget.step(ApiMethod.SHELF_SIZE);
             return values.length;
         } catch (StackOverflowError e) {
             budget.torn = e;
@@ -46,7 +46,7 @@ public final class ShelfImpl implements Shelf {
     @Override
     public int compare(int i, int j) {
         try {
-            budget.step();
+            budget.step(ApiMethod.SHELF_COMPARE);
             if (i < 0 || i >= values.length || j < 0 || j >= values.length) {
                 throw new IllegalArgumentException(refusal("compare", i, j));
             }
@@ -65,7 +65,7 @@ public final class ShelfImpl implements Shelf {
     @Override
     public void swap(int i, int j) {
         try {
-            budget.step();
+            budget.step(ApiMethod.SHELF_SWAP);
             if (i < 0 || i >= values.length || j < 0 || j >= values.length) {
                 throw new IllegalArgumentException(refusal("swap", i, j));
             }

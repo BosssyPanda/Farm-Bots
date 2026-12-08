@@ -8,6 +8,7 @@ import farmbots.core.Plot;
 import farmbots.core.StackProbe;
 import farmbots.verify.StructureSummary;
 import java.util.Objects;
+import java.util.Set;
 
 /**
  * What a check may read about one finished case (M1 step 4; AGENTS.md §5.3): engine-owned state (the
@@ -36,22 +37,28 @@ public final class CaseState {
     private final DroneImpl drone;
     private final Budget budget;
     private final StackProbe probe;
+    /** The API methods whose calls the checks may count (ObjectiveSpec.sampledApis): every call of these is sampled. */
+    private final Set<String> sampledApis;
     private final StructureSummary structure;
     private final boolean returned;
     private final Object value;
     private final Thrown thrown;
+    /** The values the harness passed to the called method, as they are after the call; empty for Strategy.run. */
+    private final Object[] arguments;
 
-    CaseState(Case kase, FarmWorld world, DroneImpl drone, Budget budget, StackProbe probe, StructureSummary structure, boolean returned,
-            Object value, Thrown thrown) {
+    CaseState(Case kase, FarmWorld world, DroneImpl drone, Budget budget, StackProbe probe, Set<String> sampledApis, StructureSummary structure,
+            boolean returned, Object value, Thrown thrown, Object[] arguments) {
         this.kase = kase;
         this.world = world;
         this.drone = drone;
         this.budget = budget;
         this.probe = probe;
+        this.sampledApis = Set.copyOf(sampledApis);
         this.structure = structure;
         this.returned = returned;
         this.value = value;
         this.thrown = thrown;
+        this.arguments = arguments == null ? new Object[0] : arguments;
     }
 
     public String label() {
@@ -173,6 +180,48 @@ public final class CaseState {
         return value == null ? null : ((int[]) value).clone();
     }
 
+    /** A copy of the returned String[] (null if the method returned null; its elements may be null). */
+    public String[] returnedStringArray() {
+        if (!returned || value != null && !(value instanceof String[])) {
+            throw new IllegalStateException("the call returned no String[]");
+        }
+        return value == null ? null : ((String[]) value).clone();
+    }
+
+    /** A copy of the returned int[][] (null if the method returned null; a row may be null). */
+    public int[][] returnedIntGrid() {
+        if (!returned || value != null && !(value instanceof int[][])) {
+            throw new IllegalStateException("the call returned no int[][]");
+        }
+        return value == null ? null : Values.copy((int[][]) value);
+    }
+
+    /**
+     * A copy of the int[] the harness passed as argument index, as the called method left it: the method may
+     * change the array's elements (bubble a list in place, clamp readings). IllegalStateException when that
+     * argument is not an int[].
+     */
+    public int[] argumentIntArray(int index) {
+        return ((int[]) argument(index, int[].class, "int[]")).clone();
+    }
+
+    /** A copy of the String[] argument index as the called method left it (elements may be null). */
+    public String[] argumentStringArray(int index) {
+        return ((String[]) argument(index, String[].class, "String[]")).clone();
+    }
+
+    /** A copy of the int[][] argument index as the called method left it (a row it replaced with null stays null). */
+    public int[][] argumentIntGrid(int index) {
+        return Values.copy((int[][]) argument(index, int[][].class, "int[][]"));
+    }
+
+    private Object argument(int index, Class<?> type, String name) {
+        if (index < 0 || index >= arguments.length || !type.isInstance(arguments[index])) {
+            throw new IllegalStateException("argument " + index + " of the call is not a " + name);
+        }
+        return arguments[index];
+    }
+
     /** Whether the call threw an Exception the objective judges (ObjectiveSpec.judgesThrows()). */
     public boolean threw() {
         return thrown != null;
@@ -193,6 +242,34 @@ public final class CaseState {
      */
     public int deepest(String method) {
         return probe.deepest(method);
+    }
+
+    /**
+     * Runtime evidence (rule R3): how many times the case called this API method ("Drone.plant", "Farm.tileAt":
+     * the method the player's code called, so moveEast counts as Drone.moveEast). The method must be one the
+     * objective declares (ObjectiveSpec.sampledApis), whose every call the harness samples, so the count is
+     * exact (fix round 1 item 8); any other throws IllegalStateException, because its calls are sampled only
+     * at the first Limits.PROBE_EVERY_STEP_UNTIL engine calls and every PROBE_INTERVAL-th.
+     */
+    public int sampledCalls(String api) {
+        return probe.calls(declared(api));
+    }
+
+    /**
+     * Runtime evidence (rule R3): how many calls of the declared API method ran at least minDepth loops deep,
+     * counting the loops around the call in every player frame (a helper's loop that a loop calls makes 2).
+     * A nested loop that holds no work, or sits in a branch that never runs, adds no depth.
+     */
+    public int sampledCallsInLoops(String api, int minDepth) {
+        return probe.callsInLoops(declared(api), minDepth);
+    }
+
+    private String declared(String api) {
+        if (!sampledApis.contains(Objects.requireNonNull(api, "api"))) {
+            throw new IllegalStateException("a check read the calls of " + api + ", which the objective's sampledApis() does not list; list it there "
+                    + "so that every call of it is sampled");
+        }
+        return api;
     }
 
     /** The program's structure facts from the Gate (the same for every case). */

@@ -1,0 +1,8 @@
+{
+  "id": "home-farm",
+  "name": "Home Farm",
+  "order": 1,
+  "goal": "Fields won't plant themselves.",
+  "hlOnly": false,
+  "objectives": ["first-sprout", "sweep-the-field", "harvest-til-done"]
+}

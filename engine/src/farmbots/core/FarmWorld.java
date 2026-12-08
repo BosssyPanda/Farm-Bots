@@ -21,7 +21,7 @@ import java.util.Objects;
  * ShelfImpl and LedgerImpl every time; their counted operations go to this world's {@link #ops()}.
  */
 public final class FarmWorld implements Farm {
-    private static final int NOT_PLANTED = -1;
+    private static final int NOT_PLANTED = Plot.NOT_PLANTED;
     private static final String NAME = "Farm";
 
     private final int width;
@@ -30,10 +30,10 @@ public final class FarmWorld implements Farm {
     private final Crop[] crops;
     private final int[] plantedAt;
     private final int[] moisture;
-    private final int[] prices = new int[0];
-    private final String[] cropNames = new String[0];
-    private final int[] moistureReadings = new int[0];
-    private final int[][] grid = new int[0][];
+    private final int[] prices;
+    private final String[] cropNames;
+    private final int[] moistureReadings;
+    private final int[][] grid;
     private final OpCounter ops = new OpCounter();
     /** null: the plot has no shelf. */
     private final ShelfImpl shelf;
@@ -46,7 +46,10 @@ public final class FarmWorld implements Farm {
         this(Plot.of(width, height), budget);
     }
 
-    /** The plot's field, empty at tick 0, with the plot's shelf and ledger, if it has them. */
+    /**
+     * The plot's field at tick 0: its crops (with the ticks they were planted) and moisture, its data
+     * arrays, and its shelf and ledger, if it has them.
+     */
     public FarmWorld(Plot plot, Budget budget) {
         this.width = plot.width();
         this.height = plot.height();
@@ -56,10 +59,18 @@ public final class FarmWorld implements Farm {
         this.crops = new Crop[width * height];
         this.plantedAt = new int[width * height];
         this.moisture = new int[width * height];
-        for (int i = 0; i < crops.length; i++) {
-            crops[i] = Crop.NONE;
-            plantedAt[i] = NOT_PLANTED;
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                int i = y * width + x;
+                crops[i] = plot.cropAt(x, y);
+                plantedAt[i] = plot.plantedAt(x, y);
+                moisture[i] = plot.moistureAt(x, y);
+            }
         }
+        this.prices = plot.prices();
+        this.cropNames = plot.cropNames();
+        this.moistureReadings = plot.moistureReadings();
+        this.grid = plot.grid();
     }
 
     // Player API: one step each, reads only.
@@ -67,7 +78,7 @@ public final class FarmWorld implements Farm {
     @Override
     public int width() {
         try {
-            budget.step();
+            budget.step(ApiMethod.FARM_WIDTH);
             return width;
         } catch (StackOverflowError e) {
             budget.torn = e;
@@ -78,7 +89,7 @@ public final class FarmWorld implements Farm {
     @Override
     public int height() {
         try {
-            budget.step();
+            budget.step(ApiMethod.FARM_HEIGHT);
             return height;
         } catch (StackOverflowError e) {
             budget.torn = e;
@@ -89,7 +100,7 @@ public final class FarmWorld implements Farm {
     @Override
     public int tick() {
         try {
-            budget.step();
+            budget.step(ApiMethod.FARM_TICK);
             return tick;
         } catch (StackOverflowError e) {
             budget.torn = e;
@@ -100,7 +111,7 @@ public final class FarmWorld implements Farm {
     @Override
     public Tile tileAt(int x, int y) {
         try {
-            budget.step();
+            budget.step(ApiMethod.FARM_TILE_AT);
             if (!contains(x, y)) {
                 throw new IllegalArgumentException("tileAt(" + x + ", " + y + ") is outside the " + width + "x" + height + " field.");
             }
@@ -114,7 +125,7 @@ public final class FarmWorld implements Farm {
     @Override
     public int[] prices() {
         try {
-            budget.step();
+            budget.step(ApiMethod.FARM_PRICES);
             return prices.clone();
         } catch (StackOverflowError e) {
             budget.torn = e;
@@ -125,7 +136,7 @@ public final class FarmWorld implements Farm {
     @Override
     public String[] crops() {
         try {
-            budget.step();
+            budget.step(ApiMethod.FARM_CROPS);
             return cropNames.clone();
         } catch (StackOverflowError e) {
             budget.torn = e;
@@ -136,7 +147,7 @@ public final class FarmWorld implements Farm {
     @Override
     public int[] moisture() {
         try {
-            budget.step();
+            budget.step(ApiMethod.FARM_MOISTURE);
             return moistureReadings.clone();
         } catch (StackOverflowError e) {
             budget.torn = e;
@@ -147,7 +158,7 @@ public final class FarmWorld implements Farm {
     @Override
     public int[][] grid() {
         try {
-            budget.step();
+            budget.step(ApiMethod.FARM_GRID);
             int[][] copy = new int[grid.length][];
             for (int row = 0; row < grid.length; row++) {
                 copy[row] = grid[row].clone();
@@ -162,7 +173,7 @@ public final class FarmWorld implements Farm {
     @Override
     public Shelf shelf() {
         try {
-            budget.step();
+            budget.step(ApiMethod.FARM_SHELF);
             if (shelf == null) {
                 throw new IllegalStateException("This plot has no shelf.");
             }
@@ -176,7 +187,7 @@ public final class FarmWorld implements Farm {
     @Override
     public Ledger ledger() {
         try {
-            budget.step();
+            budget.step(ApiMethod.FARM_LEDGER);
             if (ledger == null) {
                 throw new IllegalStateException("This plot has no ledger.");
             }
@@ -263,7 +274,10 @@ public final class FarmWorld implements Farm {
         return crops[index(x, y)];
     }
 
-    /** The tick the crop at (x, y) was planted, or -1 when the tile is empty. */
+    /**
+     * The tick the crop at (x, y) was planted (before tick 0 for a crop the plot started with), or -1 when
+     * the tile is empty. A crop planted at tick -1 reports -1 too: cropAt tells whether a tile is empty.
+     */
     public int plantedAt(int x, int y) {
         return plantedAt[index(x, y)];
     }

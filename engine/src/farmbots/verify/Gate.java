@@ -110,8 +110,9 @@ public final class Gate {
             }
             String name = displayName(use.type()) + (use.memberFeature() ? "." + use.member() : "");
             Optional<FeatureSet.Unlock> unlock = features.unlock(feature);
+            // STYLE.md §6: "unlocks at <island>" plus the unlocking objective's name, its title (lead ruling Q8).
             String message = unlock.isPresent()
-                    ? name + " unlocks at " + unlock.get().island() + " (objective " + unlock.get().objectiveId() + ")."
+                    ? name + " unlocks at " + unlock.get().island() + ", in the objective \"" + unlock.get().objectiveTitle() + "\"."
                     : name + " is locked: feature " + feature + " is not unlocked yet.";
             findings.add(new Finding(use.unit(), use.start(), use.end(), "feature-locked", message, feature,
                     unlock.map(FeatureSet.Unlock::objectiveId).orElse(null)));

@@ -24,6 +24,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.TimeZone;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
@@ -238,6 +239,25 @@ final class RunCommandTests {
     }
 
     static void register(TestKit kit) {
+        kit.test("run command: the Gate comes from the request's objective (deferred (c)): ArrayList passes only where it is unlocked", () -> {
+            Map<String, FeatureSet.Unlock> registry = Map.of("java.arraylist", new FeatureSet.Unlock("count-stalls", "Count Stalls", "Market Town"));
+            Gate unlocked = Gates.unlocking(registry, Set.of("java.arraylist"));
+            Gate locked = Gates.unlocking(registry, Set.of());
+            java.util.function.Function<String, Gate> gates = id -> id.equals("count-stalls") ? unlocked : locked;
+            String program = body("ArrayList<Integer> seen = new ArrayList<Integer>();\nseen.add(drone.x());\n");
+            for (String objective : List.of("count-stalls", "free-plot")) {
+                Path file = Files.createTempFile("farmbots-run-", ".json");
+                try {
+                    Files.writeString(file, program.replace("\"objectiveId\":\"free-plot\"", "\"objectiveId\":\"" + objective + "\""), StandardCharsets.UTF_8);
+                    Result result = execute(file.toString(), out -> out, (sink, errors, halter) -> new RunCommand(Clock.SYSTEM, STARTED_NOW, sink, errors, halter,
+                            PRODUCTION_DEADLINE_MILLIS, PRODUCTION_GRACE_MILLIS, gates));
+                    equal(objective.equals("count-stalls") ? "ok" : "gate_error", result.envelope().get("status"), objective);
+                } finally {
+                    Files.deleteIfExists(file);
+                }
+            }
+        });
+
         kit.test("run command: a strategy body runs into one ok envelope; player output stays inside it, even after the run", () -> {
             Result result = run(body("System.out.println(\"hello\");\nSystem.err.println(\"note\");\ndrone.moveEast();\n"));
             check(result.streamsStayCaptured(), "System.out and System.err stay on the capture after the run");

@@ -1,0 +1,27 @@
+{
+  "id": "sweep-the-field",
+  "title": "Sweep the Field",
+  "ib": {
+    "primary": "B2.3.3",
+    "subskills": ["put a loop inside a loop", "visit every cell of a grid row by row"]
+  },
+  "wrapper": "strategy-body",
+  "unlocks": [],
+  "caseCount": 20,
+  "structureRules": [{ "kind": "requiresNestedLoop" }],
+  "roots": [],
+  "hints": [
+    "The field is farm.width() tiles wide and farm.height() rows tall, and every tile starts empty. Bossy starts on (0, 0), the top-left tile.",
+    "Use two loops, one inside the other. The inner loop plants one row, moving east between tiles. After each row, walk back to the west edge and move south, unless it was the last row.",
+    "for (int y = 0; y < farm.height(); y++) {\n    for (int x = 0; x < farm.________(); x++) {\n        drone.plant(Crop.WHEAT);\n        // move east unless this is the last tile of the row\n    }\n    // walk back west, then move south unless this is the last row\n}"
+  ],
+  "starter": { "fails": "gate:requires-nested-loop" },
+  "fakes": [
+    { "name": "empty-inner-loop", "fails": "nested-loops-used", "why": "Has a loop inside a loop, but the inner loop never runs; one flat loop plants every tile." },
+    { "name": "dead-branch", "fails": "nested-loops-used", "why": "Hides the nested loops in a branch that never runs; one flat loop plants every tile." },
+    { "name": "single-loop", "fails": "gate:requires-nested-loop", "why": "Plants every tile from one flat loop, with no loop inside a loop." },
+    { "name": "first-row-only", "fails": "every-tile-planted", "why": "Its outer loop stops after the first row." },
+    { "name": "watch-count", "fails": "every-tile-planted", "why": "v1's answer: counts the cells with watch() and plants nothing." },
+    { "name": "nested-first-rows", "fails": "nested-loops-used", "why": "Plants its first 16 tiles from nested loops and the rest from one flat loop: on the 8 by 6 field, 32 of its 48 plants run one loop deep." }
+  ]
+}

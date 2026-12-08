@@ -1,0 +1,182 @@
+{
+  "checkedAt": "2026-12-07T15:06:47.167Z",
+  "threeBefore": "0.184.0",
+  "threeAfter": "0.187.0",
+  "rule": "Pass when the unshifted diff is within the noise floor, or when the best-aligned diff (new build, sequence shifted 0-12 draws) is within max(noise floor, 2 x period floor). Period floor: the largest same-build diff among shifts that change less than 10 % of the median same-build shift diff. Fixed before the first sweep.",
+  "noiseFloor": {
+    "tolerantDiff": 0,
+    "tolerantPct": 0,
+    "threshold": 16
+  },
+  "sweep": [
+    {
+      "skipDraws": 0,
+      "vsBaseline": {
+        "tolerantDiff": 75896,
+        "tolerantPct": 5.856
+      },
+      "vsSameBuild": null
+    },
+    {
+      "skipDraws": 1,
+      "vsBaseline": {
+        "tolerantDiff": 76532,
+        "tolerantPct": 5.905
+      },
+      "vsSameBuild": {
+        "tolerantDiff": 76085,
+        "tolerantPct": 5.871
+      }
+    },
+    {
+      "skipDraws": 2,
+      "vsBaseline": {
+        "tolerantDiff": 75288,
+        "tolerantPct": 5.809
+      },
+      "vsSameBuild": {
+        "tolerantDiff": 75249,
+        "tolerantPct": 5.806
+      }
+    },
+    {
+      "skipDraws": 3,
+      "vsBaseline": {
+        "tolerantDiff": 74249,
+        "tolerantPct": 5.729
+      },
+      "vsSameBuild": {
+        "tolerantDiff": 4364,
+        "tolerantPct": 0.337
+      }
+    },
+    {
+      "skipDraws": 4,
+      "vsBaseline": {
+        "tolerantDiff": 75622,
+        "tolerantPct": 5.835
+      },
+      "vsSameBuild": {
+        "tolerantDiff": 75242,
+        "tolerantPct": 5.806
+      }
+    },
+    {
+      "skipDraws": 5,
+      "vsBaseline": {
+        "tolerantDiff": 75187,
+        "tolerantPct": 5.801
+      },
+      "vsSameBuild": {
+        "tolerantDiff": 76598,
+        "tolerantPct": 5.91
+      }
+    },
+    {
+      "skipDraws": 6,
+      "vsBaseline": {
+        "tolerantDiff": 74379,
+        "tolerantPct": 5.739
+      },
+      "vsSameBuild": {
+        "tolerantDiff": 76051,
+        "tolerantPct": 5.868
+      }
+    },
+    {
+      "skipDraws": 7,
+      "vsBaseline": {
+        "tolerantDiff": 76323,
+        "tolerantPct": 5.889
+      },
+      "vsSameBuild": {
+        "tolerantDiff": 74784,
+        "tolerantPct": 5.77
+      }
+    },
+    {
+      "skipDraws": 8,
+      "vsBaseline": {
+        "tolerantDiff": 76312,
+        "tolerantPct": 5.888
+      },
+      "vsSameBuild": {
+        "tolerantDiff": 75149,
+        "tolerantPct": 5.799
+      }
+    },
+    {
+      "skipDraws": 9,
+      "vsBaseline": {
+        "tolerantDiff": 76628,
+        "tolerantPct": 5.913
+      },
+      "vsSameBuild": {
+        "tolerantDiff": 74315,
+        "tolerantPct": 5.734
+      }
+    },
+    {
+      "skipDraws": 10,
+      "vsBaseline": {
+        "tolerantDiff": 77963,
+        "tolerantPct": 6.016
+      },
+      "vsSameBuild": {
+        "tolerantDiff": 73779,
+        "tolerantPct": 5.693
+      }
+    },
+    {
+      "skipDraws": 11,
+      "vsBaseline": {
+        "tolerantDiff": 78231,
+        "tolerantPct": 6.036
+      },
+      "vsSameBuild": {
+        "tolerantDiff": 72905,
+        "tolerantPct": 5.625
+      }
+    },
+    {
+      "skipDraws": 12,
+      "vsBaseline": {
+        "tolerantDiff": 75825,
+        "tolerantPct": 5.851
+      },
+      "vsSameBuild": {
+        "tolerantDiff": 1488,
+        "tolerantPct": 0.115
+      }
+    }
+  ],
+  "reshuffleLevel": 74966.5,
+  "wholeGroupShifts": [
+    3,
+    12
+  ],
+  "periodFloor": 4364,
+  "alignedLimit": 8728,
+  "bestAlignment": {
+    "skipDraws": 3,
+    "tolerantDiff": 74249,
+    "tolerantPct": 5.729
+  },
+  "consoleErrors": [],
+  "withinNoiseFloor": false,
+  "withinAlignedFloor": false,
+  "machineStart": {
+    "pressureLevel": 1,
+    "swapUsedMB": 6549.69,
+    "swapInsMBps": 17.3,
+    "quietWindow": false,
+    "sampledAt": "2026-12-07T15:04:10.405Z"
+  },
+  "machineEnd": {
+    "pressureLevel": 2,
+    "swapUsedMB": 6517.94,
+    "swapInsMBps": 6.2,
+    "quietWindow": false,
+    "sampledAt": "2026-12-07T15:06:57.211Z"
+  }
+}

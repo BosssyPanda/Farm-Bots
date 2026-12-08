@@ -1,0 +1,42 @@
+# Layer 1 checks for the M2 lineage (AGENTS.md section 9): lint, typecheck,
+# Vitest and a production build on every PR into m2-home-farm.
+# Owner: play lane until the reconciliation merge, then backend (which adds the
+# engine job with setup-java / Corretto 17). No JDK is needed before then:
+# develop's app tests mock child_process.
+name: layer1
+
+on:
+  pull_request:
+    branches: [m2-home-farm]
+  push:
+    branches: [m2-home-farm]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: layer1-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  layer1:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      VITEST_MAX_WORKERS: "2"
+      # Browsers are never fetched in CI: Playwright runs locally against the installed Chrome.
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+    steps:
+      # Actions pinned to full commit SHAs (supply-chain hygiene).
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          # Matches the Vercel project's Node 24.x build image.
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build

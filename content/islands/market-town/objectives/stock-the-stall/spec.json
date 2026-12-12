@@ -1,0 +1,27 @@
+{
+  "id": "stock-the-stall",
+  "title": "Stock the Stall",
+  "ib": {
+    "primary": "B2.2.2",
+    "subskills": ["read an array element by its index", "visit every element of an array with a loop", "keep a running total, a lowest value and a highest value"]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    { "kind": "requiresMethod", "method": "total", "params": ["int[]"], "returns": "int", "caller": "harness" },
+    { "kind": "requiresMethod", "method": "lowest", "params": ["int[]"], "returns": "int", "caller": "harness" },
+    { "kind": "requiresMethod", "method": "highest", "params": ["int[]"], "returns": "int", "caller": "harness" }
+  ],
+  "roots": [],
+  "hints": [
+    "Each method gets one stall's prices as an int[]. prices[0] is the first price, prices.length says how many there are, and the last price is prices[prices.length - 1]. Every stall has at least one price.",
+    "Visit every index with a for loop that starts i at 0 and runs while i < prices.length. For total, add each price to a sum. For lowest, start from prices[0] and keep a price when it is smaller than the one you kept. highest works the same way, with larger.",
+    "public int lowest(int[] prices) {\n    int lowest = prices[0];\n    for (int i = 1; i < prices.________; i++) {\n        if (prices[i] ________ lowest) {\n            lowest = ________;\n        }\n    }\n    return lowest;\n}"
+  ],
+  "starter": { "fails": "total-adds-up" },
+  "fakes": [
+    { "name": "lowest-from-zero", "fails": "lowest-found", "why": "Starts the lowest price at 0 instead of prices[0], so it returns 0 for every stall: every price is above 0." },
+    { "name": "skip-the-last", "fails": "highest-found", "why": "Every loop stops one index early, so it never looks at the last price; the highest price sits last on one stall of every run." }
+  ]
+}

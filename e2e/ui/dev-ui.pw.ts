@@ -12,18 +12,21 @@ import { runAxe, type AxeSummary } from "../qa/lib/axe";
  * - one at 800 px, where only the notice shows;
  * - an axe scan of each (axe's default rule set) with 0 serious and 0
  *   critical violations, no page errors, and no sideways scrolling.
- * Screenshots and axe summaries go to proof/M2/play/ui/. Pixel comparison is
- * deferred (founder ruling 2026-12-08): this is a smoke check.
+ * Axe summaries go to proof/M2/play/ui/; screenshots to proof/M2/play/ui/work/,
+ * which stays local (one contact sheet per round is committed). Pixel
+ * comparison is deferred (founder ruling 2026-12-08): this is a smoke check.
  *
  * Needs phase 2 (app/globals.css importing lib/design/system.css, plus
  * postcss.config.mjs). Without it the page is unstyled, the gallery and the
  * notice both render at every width, and the visibility checks fail.
  * Run after `next build`, under the heavy-job lock:
- *   lockf -k -t 1800 /Users/ps/Developer/.farm-bots-heavy.lock npx playwright test e2e/ui/dev-ui.pw.ts
+ *   lockf -k -t 1800 ~/Developer/.farm-bots-heavy.lock npx playwright test e2e/ui/dev-ui.pw.ts
  */
 
 const ROUTE = "/dev/ui";
 const PROOF_DIR = path.join(process.cwd(), "proof", "M2", "play", "ui");
+/** Raw screenshots: ignored by proof/M2/.gitignore (**\/work/). */
+const SHOTS_DIR = path.join(PROOF_DIR, "work");
 const HEIGHT_PX = 900;
 const SUPPORTED_WIDTHS_PX = [1024, 1440, 1920] as const;
 const NARROW_WIDTH_PX = 800;
@@ -60,9 +63,9 @@ const noticeHeading = (page: Page) => page.getByRole("heading", { level: 1, name
 const sidewaysOverflowPx = (page: Page): Promise<number> =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
-/** Saves the screenshot and the axe summary under proof/M2/play/ui/ and attaches the summary. */
+/** Saves the screenshot under proof/M2/play/ui/work/ and the axe summary under proof/M2/play/ui/, and attaches the summary. */
 async function record(page: Page, name: string): Promise<AxeSummary> {
-  await page.screenshot({ path: path.join(PROOF_DIR, `${name}.png`), fullPage: true, animations: "disabled" });
+  await page.screenshot({ path: path.join(SHOTS_DIR, `${name}.png`), fullPage: true, animations: "disabled" });
   const axe = await runAxe(page);
   const body = JSON.stringify(axe, null, 2);
   writeFileSync(path.join(PROOF_DIR, `${name}-axe.json`), `${body}\n`);

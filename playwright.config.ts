@@ -9,8 +9,14 @@ import { defineConfig } from "@playwright/test";
  *   `next dev` (1.4 GB); run the build first, under the heavy-job lock.
  * - Its own port, 3002 (3000 and 3001 are dev servers), and never a server
  *   that is already running, so screenshots and timings come from the build.
+ * - Projects at the proof gate's desktop widths, 1024, 1440 and 1920 px (founder
+ *   ruling 2026-12-12; no 320 or 768 px). Width-agnostic gate specs run in all
+ *   three; specs that set their own widths run once, in w1440.
  */
 const PORT = Number(process.env.PLAYWRIGHT_PORT ?? 3002);
+
+/** Specs that take their main width from the project. */
+const EVERY_WIDTH = ["**/qa/smoke.pw.ts"];
 
 export default defineConfig({
   testDir: "e2e",
@@ -28,6 +34,11 @@ export default defineConfig({
     baseURL: `http://localhost:${PORT}`,
     trace: "retain-on-failure",
   },
+  projects: [
+    { name: "w1024", testMatch: EVERY_WIDTH, use: { viewport: { width: 1024, height: 768 } } },
+    { name: "w1440", use: { viewport: { width: 1440, height: 900 } } },
+    { name: "w1920", testMatch: EVERY_WIDTH, use: { viewport: { width: 1920, height: 1080 } } },
+  ],
   webServer: {
     command: `npx next start -p ${PORT}`,
     url: `http://localhost:${PORT}`,

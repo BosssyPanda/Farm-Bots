@@ -21,4 +21,9 @@ export const ROUTES: readonly SmokeRoute[] = [
   { path: "/dev/playback", kind: "dev", narrowNotice: false, note: "[world] playback harness" },
   { path: "/dev/ui", kind: "dev", narrowNotice: false, note: "[ui] component gallery" },
   { path: "/dev/world", kind: "dev", narrowNotice: false, note: "[world] Home Farm scene" },
+  { path: "/title", kind: "app", narrowNotice: true, note: "[ui] title, the landing route" },
+  { path: "/map", kind: "app", narrowNotice: true, note: "[ui] World Map overlay on [world]'s map scene" },
+  { path: "/island/home-farm", kind: "app", narrowNotice: true, note: "[ui] island view, first SL island" },
+  { path: "/island/observatory", kind: "app", narrowNotice: true, note: "[ui] island view, an HL island" },
+  { path: "/settings", kind: "app", narrowNotice: true, note: "[ui] settings" },
 ];

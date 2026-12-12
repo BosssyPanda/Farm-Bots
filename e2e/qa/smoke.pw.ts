@@ -17,28 +17,39 @@ import { ROUTES, type SmokeRoute } from "./routes";
 /**
  * One cheap, uniform smoke check per route in routes.ts (founder ruling
  * 2026-12-08, breadth-first: keyboard, contrast, reduced motion and basic
- * performance are kept, pixel regression is deferred). Per route, three fresh loads:
- * - 1024x768: HTTP 200; axe on the WCAG 2.2 AA rules (WCAG22_AA_TAGS) with 0
- *   critical and 0 serious (incomplete never fails); no horizontal overflow;
- *   one Tab, and if anything takes focus, a visible focus indicator of at
- *   least 2 px;
- * - 1440x900 under reduced motion: no running animation that never ends, and
- *   proof/M2/play/qa/screens/smoke-<slug>.jpg;
- * - 800x600: [data-fb-notice="narrow-viewport"] shown exactly when the route says so.
+ * performance are kept, pixel regression is deferred). Per route, fresh loads:
+ * - at the Playwright project's width (1024x768, 1440x900 or 1920x1080, the
+ *   desktop widths of the proof gate, founder ruling 2026-12-12): HTTP 200; axe
+ *   on the WCAG 2.2 AA rules (WCAG22_AA_TAGS) with 0 critical and 0 serious
+ *   (incomplete never fails); no horizontal overflow; one Tab, and if anything
+ *   takes focus, a visible focus indicator of at least 2 px;
+ * - in the w1440 project only, 1440x900 under reduced motion: no running
+ *   animation that never ends, and proof/M2/play/qa/work/screens/smoke-<slug>.jpg
+ *   (local only; one contact sheet per round is committed);
+ * - in the w1440 project only, 800x600: [data-fb-notice="narrow-viewport"] shown
+ *   exactly when the route says so.
  * Each load idles 2 s after `load`. Console errors and page errors count from
- * navigation until the context closes, on all three loads, and must be 0.
+ * navigation until the context closes, on every load, and must be 0.
  * Run after `next build`, under the heavy-job lock:
- *   lockf -k -t 1800 /Users/ps/Developer/.farm-bots-heavy.lock npx playwright test e2e/qa/smoke.pw.ts
+ *   lockf -k -t 1800 ~/Developer/.farm-bots-heavy.lock npx playwright test e2e/qa/smoke.pw.ts
  */
 
-const MAIN_VIEWPORT = { width: 1024, height: 768 };
+/** The main load's viewport when a run sets no project viewport. */
+const DEFAULT_MAIN_VIEWPORT = { width: 1024, height: 768 };
+/** The project that also runs the fixed-width checks (the reduced-motion screenshot and the 800 px notice). */
+const FIXED_WIDTH_PROJECT = "w1440";
 const SCREENSHOT_VIEWPORT = { width: 1440, height: 900 };
 const NARROW_VIEWPORT = { width: 800, height: 600 };
 const IDLE_MS = 2_000;
 /** Lets a focus ring finish its transition (the click-feel spring is 150 ms) before it is measured. */
 const FOCUS_SETTLE_MS = 300;
 const JPEG_QUALITY = 80;
-const SCREENS = path.join(process.cwd(), "proof", "M2", "play", "qa", "screens");
+const SCREENS = path.join(process.cwd(), "proof", "M2", "play", "qa", "work", "screens");
+
+/** The Playwright project's viewport (playwright.config.ts projects), else 1024x768. */
+function mainViewport(): { width: number; height: number } {
+  return test.info().project.use.viewport ?? DEFAULT_MAIN_VIEWPORT;
+}
 
 interface LoadOptions {
   viewport: { width: number; height: number };
@@ -102,9 +113,10 @@ interface MainResult {
   focus: (FocusJudgement & { element: string }) | null;
 }
 
-/** 1024x768: status, axe, overflow and the focus indicator. */
+/** At the project's width: status, axe, overflow and the focus indicator. */
 async function checkMain(browser: Browser, baseURL: string, route: SmokeRoute, errors: string[]): Promise<MainResult> {
-  const options: LoadOptions = { viewport: MAIN_VIEWPORT, reducedMotion: "no-preference" };
+  const viewport = mainViewport();
+  const options: LoadOptions = { viewport, reducedMotion: "no-preference" };
   return withRoute(browser, baseURL, route, options, errors, async (page, status) => {
     expect(status, `HTTP status of ${route.path}`).toBe(200);
     const axe = await runAxe(page, { tags: WCAG22_AA_TAGS });
@@ -116,7 +128,8 @@ async function checkMain(browser: Browser, baseURL: string, route: SmokeRoute, e
         return { scrollWidth: scroller.scrollWidth, clientWidth: scroller.clientWidth };
       }),
     );
-    expect.soft(overflow.pass, `horizontal overflow of ${overflow.overflowPx} px at 1024x768`).toBe(true);
+    const where = `${viewport.width}x${viewport.height}`;
+    expect.soft(overflow.pass, `horizontal overflow of ${overflow.overflowPx} px at ${where}`).toBe(true);
     const focused = await tabFocus(page);
     const focus = focused ? { element: focused.element, ...judgeFocusIndicator(focused.style) } : null;
     if (focus) {
@@ -171,9 +184,10 @@ for (const route of ROUTES) {
     if (!baseURL) throw new Error("playwright.config.ts sets no baseURL");
     const errors: string[] = [];
     const main = await checkMain(browser, baseURL, route, errors);
-    const motion = await checkReducedMotion(browser, baseURL, route, errors);
-    const narrowNoticeShown = await checkNarrow(browser, baseURL, route, errors);
-    const result = { route, ...main, ...motion, narrowNoticeShown, errors };
+    const fixedWidth = test.info().project.name === FIXED_WIDTH_PROJECT;
+    const motion = fixedWidth ? await checkReducedMotion(browser, baseURL, route, errors) : null;
+    const narrowNoticeShown = fixedWidth ? await checkNarrow(browser, baseURL, route, errors) : null;
+    const result = { route, project: test.info().project.name, ...main, motion, narrowNoticeShown, errors };
     await test.info().attach(`smoke-${slugFromPath(route.path)}.json`, {
       body: JSON.stringify(result, null, 2),
       contentType: "application/json",

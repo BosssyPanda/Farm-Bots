@@ -22,8 +22,8 @@ lane's globs below. The play lane owns this file; other lanes propose edits by m
 ### play
 
 Platform files on the m2 lineage (sole writer): `package.json`, `package-lock.json`,
-`eslint.config.mjs`, `postcss.config.mjs`, `playwright.config.ts`, `.claude/launch.json`
-(frozen after the bootstrap),
+`eslint.config.mjs`, `postcss.config.mjs`, `playwright.config.ts`, `lighthouserc.json`,
+`.claude/launch.json` (frozen after the bootstrap),
 `.github/workflows/layer1.yml` (until reconciliation, then backend), `docs/lanes.md`,
 `proof/M2/.gitignore`.
 
@@ -95,7 +95,7 @@ The machine is an 8 GB fanless M2 shared by every lane.
 - **Heavy-job lock.** One heavy job at a time on the whole machine: `next build` or a cold
   `next dev` compile, `vitest run`, `tsc`, the engine scripts, `blender -b`, Playwright and
   `npm install`. Wrap each one:
-  `lockf -k -t 1800 /Users/ps/Developer/.farm-bots-heavy.lock <command>`.
+  `lockf -k -t 1800 ~/Developer/.farm-bots-heavy.lock <command>`.
 - **Memory gate.** Before a heavy job, `sysctl -n kern.memorystatus_vm_pressure_level` must
   read 1. At 2, start only if swap-ins measured with `vm_stat 5` stay under 20 MB/s;
   otherwise wait. Measure the first run of each new kind of job with `/usr/bin/time -l`.
@@ -106,11 +106,17 @@ The machine is an 8 GB fanless M2 shared by every lane.
   announced quiet window; otherwise they are marked provisional.
 - **Load metrics.** Founder ruling 2026-12-07: LCP, INP and CLS come from `web-vitals`
   6.2.3 in the page, and TBT from the summed long-task time, in headless Chrome with a 4×
-  CPU slowdown. Lighthouse is not used.
+  CPU slowdown. Founder ruling 2026-12-12 adds Lighthouse CI on top: `npm run perf:budget`
+  (`next build`, then `npm run perf:lhci` on that build) with `lighthouserc.json`, Lighthouse's
+  desktop preset, median of 3 runs: LCP < 2.5 s, CLS < 0.1, TBT < 200 ms, scripts ≤ 150 KB
+  transferred on `/title` (the landing route) and ≤ 300 KB on the app routes. Its reports
+  stay local in `proof/M2/play/qa/work/lighthouse/`. Playwright runs at 1024, 1440 and 1920
+  px only (no 320 or 768) with axe on the WCAG 2.2 AA rules.
 - **Disk.** Keep at least 40 GB free.
 - **Ports.** 3000: the main checkout (`farm-bots` in `.claude/launch.json`). 3001: the play
   worktree's dev server (`farm-bots-play`). 3002: Playwright's own `next start`, never
-  reused (`reuseExistingServer: false`), so a run never tests a dev server.
+  reused (`reuseExistingServer: false`), so a run never tests a dev server; Lighthouse CI
+  starts its own `next start` there too (both run under the heavy-job lock, never together).
 
 ## Handoff folder
 
@@ -136,10 +142,12 @@ owner adds the file.
 |---|---|---|
 | `ui:copy-monaco` | `node scripts/ui/copy-monaco.mjs` (also from `predev` and `prebuild`) | play [ui] |
 | `ui:tokens` | `node scripts/ui/tokens.mjs` | play [ui] |
-| `world:*` | Added with the first world script | play [world] |
+| `world:registry` | `node scripts/world/registry.mjs` (regenerates `components/world/islands/registry.generated.json`) | play [world] |
 | `e2e` | `playwright test` | play |
 | `qa:e2e` | `playwright test e2e/qa` | play [qa] |
 | `budget` | `node scripts/budget.mjs` | play [qa] |
+| `perf:budget` | `next build`, then `npm run perf:lhci` | play |
+| `perf:lhci` | Lighthouse CI on the last build with `lighthouserc.json`; reports stay in `proof/M2/play/qa/work/lighthouse/` | play |
 | `mocks:report` | `node scripts/qa/mocks-report.mjs` | play [qa] |
 | `art:build` | `blender -b --factory-startup --threads 4 --python-exit-code 1 -P art/blender/build.py -- --asset` | art |
 | `assets:optimize` | `node scripts/assets/optimize.mjs` | art |

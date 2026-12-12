@@ -1,0 +1,25 @@
+{
+  "id": "ripeness-check",
+  "title": "Ripeness Check",
+  "ib": {
+    "primary": "B2.3.2",
+    "subskills": ["compare values to get true or false", "join two conditions with &&", "run a statement only when a condition holds"]
+  },
+  "wrapper": "strategy-body",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [],
+  "roots": [],
+  "hints": [
+    "drone.scan() reads the tile under the drone. Its ripe() says whether the crop is ready to pick, and its moisture() gives the tile's moisture as a whole number.",
+    "Each test gives true or false: tile.ripe() is one, and tile.moisture() < 50 is another. Join them with &&, which is true only when both sides are, and harvest inside an if that checks the result.",
+    "Tile tile = drone.scan();\nboolean mature = tile.________();\nboolean dryEnough = tile.moisture() ________ 50;\nif (mature ________ dryEnough) {\n    drone.harvest();\n}"
+  ],
+  "starter": { "fails": "left-when-not-ready" },
+  "fakes": [
+    { "name": "or-instead-of-and", "fails": "left-when-not-ready", "why": "Joins the two tests with ||, so it also harvests a ripe crop on wet soil and calls harvest on an unripe one." },
+    { "name": "skips-ripeness", "fails": "left-when-not-ready", "why": "Tests only the moisture, so it calls harvest on an unripe crop." },
+    { "name": "off-by-one", "fails": "left-when-not-ready", "why": "Tests moisture <= 50, so it harvests at moisture 50, which is not below 50." },
+    { "name": "watch-only", "fails": "harvested-when-ready", "why": "Works out the decision and shows it with watch(), but never harvests: watched values are never graded." }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "threshold-flag",
+  "title": "Threshold Flag",
+  "ib": {
+    "primary": "B2.3.2",
+    "subskills": ["join conditions with || and &&", "turn a condition around with !", "decide each action with if"]
+  },
+  "wrapper": "strategy-body",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [],
+  "roots": [],
+  "hints": [
+    "farm.moisture() holds the day's two readings: [0] is the moisture and [1] is the temperature. The flags stand on (0, 0), (1, 0) and (2, 0), and wheat on a flag's tile means that flag is up.",
+    "Work out each flag as a boolean first. || is true when either side is, && only when both sides are, and ! turns true into false. Then, on each flag's tile, plant wheat only if its boolean is true, and move east to the next flag.",
+    "boolean needsWater = moisture < 30 ________ temperature > 35;\nboolean inRange = moisture >= 30 ________ moisture <= 60;\nboolean notHot = ________(temperature > 35);\nif (needsWater) {\n    drone.plant(Crop.WHEAT);\n}\ndrone.moveEast();\n// the same for inRange, then for notHot"
+  ],
+  "starter": { "fails": "water-flag" },
+  "fakes": [
+    { "name": "and-instead-of-or", "fails": "water-flag", "why": "Joins the water tests with &&, so a dry day that is not hot keeps the water flag down." },
+    { "name": "range-exclusive", "fails": "range-flag", "why": "Tests moisture > 30 && moisture < 60, so moisture 30 and 60 fall outside the range." },
+    { "name": "cool-off-by-one", "fails": "cool-flag", "why": "Tests temperature < 35, so a day at exactly 35 keeps the cool flag down." },
+    { "name": "extra-flag", "fails": "nothing-else-planted", "why": "Sets all three flags right, then plants wheat below the cool flag wherever the field has a second row." }
+  ]
+}

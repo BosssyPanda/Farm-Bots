@@ -11,7 +11,7 @@
  * Additions to the §5.6 sketch (each is state the credit and help rules need and cannot re-derive once
  * history is capped):
  * - PassRecord.credited: whether that pass earned a credit.
- * - ObjectiveProgress.failedRuns, lastCodeHash, solutionUnlocked, assistNext: the help flow.
+ * - ObjectiveProgress.failedRuns, lastRunHash, solutionUnlocked, assistNext: the help flow.
  * - ConceptProgress.mastered: the stored result of the mastery rule.
  */
 
@@ -82,8 +82,8 @@ export interface ObjectiveProgress {
   readonly passes: ReadonlyArray<PassRecord>;
   /** Failed runs counted so far (see progress.ts for what counts). */
   readonly failedRuns: number;
-  /** The codeHash of the objective's previous `ok` run; null before the first. */
-  readonly lastCodeHash: string | null;
+  /** runHash (game/progress.ts) of the files of the objective's previous counted or `ok` run; null before the first. */
+  readonly lastRunHash: string | null;
   /** True once failedRuns reached SOLUTION_UNLOCK_FAILS; never reset. */
   readonly solutionUnlocked: boolean;
   /** True after the solution was viewed, until the next pass: that pass is `assisted`. */

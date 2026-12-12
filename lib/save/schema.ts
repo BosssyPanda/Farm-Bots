@@ -167,7 +167,7 @@ function readPass(value: unknown, path: string): PassRecord {
 }
 
 function readObjective(value: unknown, path: string): ObjectiveProgress {
-  const o = exact(value, path, ["status", "passes", "failedRuns", "lastCodeHash", "solutionUnlocked", "assistNext"]);
+  const o = exact(value, path, ["status", "passes", "failedRuns", "lastRunHash", "solutionUnlocked", "assistNext"]);
   if (o.status !== "open" && o.status !== "passed") {
     bad(`${path}.status`, 'is not "open" or "passed"');
   }
@@ -183,7 +183,7 @@ function readObjective(value: unknown, path: string): ObjectiveProgress {
     status,
     passes,
     failedRuns: int(o.failedRuns, `${path}.failedRuns`),
-    lastCodeHash: o.lastCodeHash === null ? null : str(o.lastCodeHash, `${path}.lastCodeHash`, HEX16),
+    lastRunHash: o.lastRunHash === null ? null : str(o.lastRunHash, `${path}.lastRunHash`, HEX16),
     solutionUnlocked: bool(o.solutionUnlocked, `${path}.solutionUnlocked`),
     assistNext: bool(o.assistNext, `${path}.assistNext`),
   };

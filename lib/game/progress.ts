@@ -11,22 +11,25 @@
  *   the v1 "2d-arrays stall" (bug F3) cannot happen.
  *
  * What counts as a "failed run" (AGENTS.md §5.6: it compiles, fails a case, and changed the code since the
- * previous run of that objective). Only a reply that the contract says changes the save can count (C15,
- * RunDone.saveCommitted): status `ok`, a verdict that did not pass, `mode` "run", the objective the request
- * named. That makes the counting statuses exactly one: `ok` with a failing verdict. These never count:
- * compile_error, gate_error (nothing compiled and ran), infra_error, objective_locked, runner_busy,
- * quota_exhausted (not the player's code), and also runtime_error, time_limit and memory_limit, because the
- * contract leaves the save unchanged for every non-ok reply (a hidden case that throws still ends `ok` with a
- * failing verdict in drill mode, and in run mode only the visible case's throw yields runtime_error).
- * "Changed the code" is verdict.codeHash differing from the objective's previous `ok` run's; the first run of
- * an objective counts as changed.
+ * previous run of that objective; user ruling 2026-12-12 extends it to crashes and endless loops). In mode
+ * "run", for the objective the request named, these count: status `ok` with a failing verdict, and
+ * `runtime_error`, `time_limit` and `memory_limit` (the code compiled and ran). Runs that do not compile or
+ * are not the player's code never count: compile_error, gate_error, infra_error, objective_locked,
+ * runner_busy, quota_exhausted, and any malformed reply.
+ * "Changed the code" is {@link runHash} (a hash of the request's own files) differing from the objective's
+ * last run hash, so a reply without a verdict (memory_limit) still counts; the first run of an objective
+ * counts as changed. The credit rule keeps the engine's verdict.codeHash.
+ * A counted `ok` failure also stores the submitted code, as before. A counted runtime_error, time_limit or
+ * memory_limit changes only the objective's failedRuns, solutionUnlocked and lastRunHash, and each of its
+ * concepts' failStreak and recapDue (plus updatedAt): no passes, credits, mastery, status, code, world,
+ * practice or settings, so a crash can never wipe progress. Re-running the same crashing code counts once.
  *
  * Help flow: 3 counted failures in a row on a concept set its recapDue (any pass resets failStreak, and the
  * player dismisses a recap with dismissRecap); the 5th counted failure on an objective unlocks its worked
  * solution; viewing it makes that objective's next pass `assisted`, which earns nothing.
  *
- * Bug C15: a response that is not a well-formed passing-or-failing `ok` result for the request's objective
- * returns the save unchanged (the same object, so byte for byte).
+ * Bug C15: a response that is not a well-formed result for the request's objective (an `ok` verdict, or one of
+ * the 3 crash statuses above) returns the save unchanged (the same object, so byte for byte).
  */
 
 import { OBJECTIVE_ID_PATTERN, type RunSubmissionV2 } from "@/lib/runner/contract";
@@ -46,6 +49,27 @@ import {
 import type { ConceptRegistry } from "./registry";
 
 const HEX16 = /^[0-9a-f]{16}$/;
+/** Statuses where the code compiled and ran but did not finish well: they move the help counters only. */
+const CRASH_STATUSES: ReadonlyArray<string> = ["runtime_error", "time_limit", "memory_limit"];
+
+const FNV_OFFSET = 0xcbf29ce484222325n;
+const FNV_PRIME = 0x100000001b3n;
+const FNV_MASK = 0xffffffffffffffffn;
+
+/**
+ * A pure, synchronous fingerprint of what the player submitted, for "the code changed since the previous
+ * run": FNV-1a 64 (16 lowercase hex characters) over the UTF-8 bytes of the canonical JSON of the files,
+ * sorted by name, as `[{"name":...,"content":...}, ...]`. Not a security hash. It exists beside the engine's
+ * verdict.codeHash because a reply without a verdict (memory_limit) has none.
+ */
+export function runHash(files: ReadonlyArray<{ readonly name: string; readonly content: string }>): string {
+  const canonical = JSON.stringify([...files].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0)).map((f) => ({ name: f.name, content: f.content })));
+  let hash = FNV_OFFSET;
+  for (const byte of new TextEncoder().encode(canonical)) {
+    hash = ((hash ^ BigInt(byte)) * FNV_PRIME) & FNV_MASK;
+  }
+  return hash.toString(16).padStart(16, "0");
+}
 
 /** What a run did to the save. */
 export type RunChange =
@@ -123,7 +147,7 @@ const EMPTY_OBJECTIVE: ObjectiveProgress = {
   status: "open",
   passes: [],
   failedRuns: 0,
-  lastCodeHash: null,
+  lastRunHash: null,
   solutionUnlocked: false,
   assistNext: false,
 };
@@ -169,6 +193,16 @@ export function applyRun(
   if (request.mode !== "run") {
     return ignored("not-run-mode");
   }
+  if (isRecord(response) && response.v === 2 && typeof response.status === "string" && CRASH_STATUSES.includes(response.status)) {
+    const crashConcepts = registry.conceptsOf.get(request.objectiveId);
+    if (response.objectiveId !== request.objectiveId) {
+      return ignored("objective-mismatch");
+    }
+    if (crashConcepts === undefined) {
+      return ignored("unknown-objective");
+    }
+    return applyFailure(save, request.objectiveId, crashConcepts, save.progress.objectives[request.objectiveId] ?? EMPTY_OBJECTIVE, runHash(request.files), null, now);
+  }
   const result = readOkResult(response);
   if (typeof result === "string") {
     return ignored(result);
@@ -185,7 +219,7 @@ export function applyRun(
   const code = { ...save.code, [request.objectiveId]: { wrapper: request.wrapper, files: request.files.map((f) => ({ name: f.name, content: f.content })) } };
 
   if (!result.passed) {
-    return applyFailure(save, request.objectiveId, concepts, previous, result, code, now);
+    return applyFailure(save, request.objectiveId, concepts, previous, runHash(request.files), code, now);
   }
 
   const assisted = previous.assistNext;
@@ -196,7 +230,7 @@ export function applyRun(
     ...previous,
     status: "passed",
     passes: room ? [...previous.passes, record] : previous.passes,
-    lastCodeHash: result.codeHash,
+    lastRunHash: runHash(request.files),
     assistNext: false,
   };
   const objectives = { ...save.progress.objectives, [request.objectiveId]: objective };
@@ -222,14 +256,14 @@ function applyFailure(
   objectiveId: string,
   concepts: ReadonlyArray<string>,
   previous: ObjectiveProgress,
-  result: OkResult,
-  code: SaveV2["code"],
+  hash: string,
+  code: SaveV2["code"] | null,
   now: number,
 ): ApplyRunResult {
-  const counted = previous.lastCodeHash !== result.codeHash;
+  const counted = previous.lastRunHash !== hash;
   const failedRuns = previous.failedRuns + (counted ? 1 : 0);
   const solutionUnlocked = previous.solutionUnlocked || failedRuns >= SOLUTION_UNLOCK_FAILS;
-  const objective: ObjectiveProgress = { ...previous, failedRuns, solutionUnlocked, lastCodeHash: result.codeHash };
+  const objective: ObjectiveProgress = { ...previous, failedRuns, solutionUnlocked, lastRunHash: hash };
   const conceptMap = { ...save.progress.concepts };
   const newRecaps: string[] = [];
   if (counted) {
@@ -244,8 +278,11 @@ function applyFailure(
     }
   }
   const objectives = { ...save.progress.objectives, [objectiveId]: objective };
+  if (code === null && !counted) {
+    return { save, change: { kind: "fail", counted: false, newRecaps, solutionJustUnlocked: false } };
+  }
   return {
-    save: withUpdate(save, now, { code, progress: { ...save.progress, objectives, concepts: conceptMap } }),
+    save: withUpdate(save, now, { code: code ?? save.code, progress: { ...save.progress, objectives, concepts: conceptMap } }),
     change: { kind: "fail", counted, newRecaps, solutionJustUnlocked: solutionUnlocked && !previous.solutionUnlocked },
   };
 }

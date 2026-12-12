@@ -4,7 +4,7 @@
 import { describe, expect, it } from "vitest";
 import catalog from "@/lib/content/catalog.generated.json";
 import { catalogRegistry } from "@/lib/game/catalogRegistry";
-import { applyRun, dismissRecap, masteredConcepts, setCurrentObjective, viewSolution } from "@/lib/game/progress";
+import { applyRun, dismissRecap, masteredConcepts, runHash, setCurrentObjective, viewSolution } from "@/lib/game/progress";
 import { buildRegistry } from "@/lib/game/registry";
 import type { RunResponseV2, RunStatus } from "@/lib/runner/contract";
 import { createEmptySave, parseSaveV2 } from "@/lib/save/schema";
@@ -210,9 +210,6 @@ describe("what never changes the save (bug C15)", () => {
   const statuses: ReadonlyArray<RunStatus> = [
     "compile_error",
     "gate_error",
-    "runtime_error",
-    "time_limit",
-    "memory_limit",
     "objective_locked",
     "infra_error",
     "runner_busy",
@@ -284,6 +281,137 @@ describe("what never changes the save (bug C15)", () => {
     run(save, "name-scan", { passed: true, hash: 5, seed: 5 });
     run(save, "name-scan", { passed: false, hash: 6, seed: 6 });
     expect(JSON.stringify(save)).toBe(before);
+  });
+});
+
+describe("crashes and endless loops (user ruling 2026-12-12)", () => {
+  const crashStatuses = ["runtime_error", "time_limit", "memory_limit"] as const;
+
+  function crashReply(objectiveId: string, status: (typeof crashStatuses)[number]): RunResponseV2 {
+    return { ...response(objectiveId, { passed: false, hash: 0, seed: 0 }), status, verdict: null };
+  }
+
+  function crash(save: SaveV2, objectiveId: string, n: number, status: (typeof crashStatuses)[number] = "runtime_error") {
+    return applyRun(save, registry, request(objectiveId, `crash${n}`), crashReply(objectiveId, status), NOW + n);
+  }
+
+  function seeded(): SaveV2 {
+    let save = empty();
+    save = run(save, "first-sprout", { passed: true, hash: 1, seed: 1 }).save;
+    save = run(save, "name-scan", { passed: false, hash: 2, seed: 2 }).save;
+    return save;
+  }
+
+  /** Everything the ruling forbids a crash to change, with the help fields of the run's objective and concepts blanked. */
+  function withoutHelpFields(save: SaveV2, objectiveId: string): unknown {
+    const copy = JSON.parse(JSON.stringify(save)) as SaveV2 & Record<string, unknown>;
+    const progress = copy.progress as unknown as { objectives: Record<string, Record<string, unknown>>; concepts: Record<string, Record<string, unknown>> };
+    const objective = progress.objectives[objectiveId];
+    delete objective.failedRuns;
+    delete objective.solutionUnlocked;
+    delete objective.lastRunHash;
+    for (const concept of registry.conceptsOf.get(objectiveId) ?? []) {
+      delete progress.concepts[concept]?.failStreak;
+      delete progress.concepts[concept]?.recapDue;
+    }
+    delete (copy as Record<string, unknown>).updatedAt;
+    return copy;
+  }
+
+  it.each(crashStatuses)("counts a %s run with changed code", (status) => {
+    const result = crash(seeded(), "name-scan", 1, status);
+    expect(result.change).toMatchObject({ kind: "fail", counted: true });
+    expect(result.save.progress.objectives["name-scan"]).toMatchObject({ failedRuns: 2, lastRunHash: runHash(request("name-scan", "crash1").files) });
+    expect(result.save.progress.concepts["B2.1.2"].failStreak).toBe(2);
+  });
+
+  it("counts the first run of an objective, even a crash with no verdict", () => {
+    const result = crash(empty(), "name-scan", 1, "memory_limit");
+    expect(result.change).toMatchObject({ kind: "fail", counted: true });
+    expect(result.save.progress.objectives["name-scan"]).toMatchObject({ status: "open", failedRuns: 1 });
+  });
+
+  it("counts the same crashing code sent twice once", () => {
+    const first = crash(empty(), "name-scan", 1);
+    const again = crash(first.save, "name-scan", 1, "time_limit");
+    expect(again.change).toMatchObject({ kind: "fail", counted: false });
+    expect(again.save).toBe(first.save);
+    expect(again.save.progress.objectives["name-scan"].failedRuns).toBe(1);
+  });
+
+  it("does not count a crash whose code equals the previous ok run's", () => {
+    const failed = run(empty(), "name-scan", { passed: false, hash: 2, seed: 2 }).save;
+    const crashed = applyRun(failed, registry, request("name-scan", "code2"), crashReply("name-scan", "time_limit"), NOW);
+    expect(crashed.change).toMatchObject({ kind: "fail", counted: false });
+    expect(crashed.save).toBe(failed);
+  });
+
+  it("sets recapDue after 3 crashes in a row and unlocks the solution after 5", () => {
+    let save = empty();
+    for (let n = 1; n <= 2; n++) {
+      save = crash(save, "name-scan", n).save;
+    }
+    expect(save.progress.concepts["B2.1.2"].recapDue).toBe(false);
+    const third = crash(save, "name-scan", 3, "time_limit");
+    expect(third.change).toMatchObject({ kind: "fail", newRecaps: ["B2.1.2"] });
+    expect(third.save.progress.concepts["B2.1.2"]).toMatchObject({ failStreak: 3, recapDue: true });
+    save = crash(third.save, "name-scan", 4, "memory_limit").save;
+    expect(save.progress.objectives["name-scan"].solutionUnlocked).toBe(false);
+    const fifth = crash(save, "name-scan", 5);
+    expect(fifth.change).toMatchObject({ kind: "fail", solutionJustUnlocked: true });
+    expect(fifth.save.progress.objectives["name-scan"]).toMatchObject({ failedRuns: 5, solutionUnlocked: true });
+    expect(viewSolution(fifth.save, registry, "name-scan", NOW).ok).toBe(true);
+  });
+
+  it("mixes crashes and failing verdicts in one streak", () => {
+    let save = run(empty(), "name-scan", { passed: false, hash: 1, seed: 1 }).save;
+    save = crash(save, "name-scan", 2).save;
+    save = run(save, "name-scan", { passed: false, hash: 3, seed: 3 }).save;
+    expect(save.progress.concepts["B2.1.2"]).toMatchObject({ failStreak: 3, recapDue: true });
+  });
+
+  it.each(crashStatuses)("a %s run leaves every non-help field deep-equal", (status) => {
+    const save = seeded();
+    const result = crash(save, "name-scan", 1, status);
+    expect(result.save).not.toBe(save);
+    expect(withoutHelpFields(result.save, "name-scan")).toEqual(withoutHelpFields(save, "name-scan"));
+    // Passes, credits, mastery, status, saved code, world, practice and settings in particular.
+    expect(result.save.progress.objectives["name-scan"].passes).toBe(save.progress.objectives["name-scan"].passes);
+    expect(result.save.progress.objectives["first-sprout"]).toBe(save.progress.objectives["first-sprout"]);
+    expect(result.save.code).toBe(save.code);
+    expect(result.save.world).toBe(save.world);
+    expect(result.save.practice).toBe(save.practice);
+    expect(result.save.settings).toBe(save.settings);
+  });
+
+  it("never wipes progress: a crash after passes keeps them", () => {
+    let save = run(empty(), "name-scan", { passed: true, hash: 1, seed: 1 }).save;
+    save = crash(save, "name-scan", 2).save;
+    expect(save.progress.objectives["name-scan"]).toMatchObject({ status: "passed" });
+    expect(save.progress.concepts["B2.1.2"].credits).toBe(1);
+  });
+
+  it("ignores a crash reply for another objective, with null ids, or in drill mode", () => {
+    const save = seeded();
+    const other = applyRun(save, registry, request("name-scan"), crashReply("first-sprout", "runtime_error"), NOW);
+    expect(other).toEqual({ save, change: { kind: "ignored", reason: "objective-mismatch" } });
+    const nulls = applyRun(save, registry, request("name-scan"), { ...crashReply("name-scan", "time_limit"), objectiveId: null, runId: null }, NOW);
+    expect(nulls.save).toBe(save);
+    const drill = applyRun(save, registry, request("name-scan", "c", "drill"), crashReply("name-scan", "runtime_error"), NOW);
+    expect(drill.save).toBe(save);
+    const unknown = applyRun(save, registry, request("no-such-thing"), crashReply("no-such-thing", "runtime_error"), NOW);
+    expect(unknown.change).toEqual({ kind: "ignored", reason: "unknown-objective" });
+  });
+
+  it("hashes files by content and name, independent of order", () => {
+    const a = { name: "A.java", content: "x" };
+    const b = { name: "B.java", content: "y" };
+    expect(runHash([a, b])).toBe(runHash([b, a]));
+    expect(runHash([a, b])).toMatch(/^[0-9a-f]{16}$/);
+    expect(runHash([a])).not.toBe(runHash([{ ...a, content: "x " }]));
+    expect(runHash([a])).not.toBe(runHash([{ ...a, name: "C.java" }]));
+    // FNV-1a 64 over the UTF-8 bytes of "[]", the canonical text of no files.
+    expect(runHash([])).toBe("09612b07b5ecb5a5");
   });
 });
 

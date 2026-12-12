@@ -1,0 +1,27 @@
+{
+  "id": "split-the-harvest",
+  "title": "Split the Harvest",
+  "ib": {
+    "primary": "B2.1.1",
+    "subskills": ["divide two ints and keep only the whole part", "turn an int into a double to keep the decimal"]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    { "kind": "requiresMethod", "method": "fullBaskets", "params": ["int", "int"], "returns": "int", "caller": "harness" },
+    { "kind": "requiresMethod", "method": "exactBaskets", "params": ["int", "int"], "returns": "double", "caller": "harness" }
+  ],
+  "roots": [],
+  "hints": [
+    "The farm calls both methods with a number of crops, from 0 to 999, and a basket size, from 1 to 12. 18 crops in baskets of 4 fill 4 baskets completely, with 2 crops over: 4.5 baskets in all.",
+    "Dividing an int by an int gives an int and drops the remainder: 18 / 4 is 4, which is the full baskets. To keep the decimal, make one side a double before you divide: (double) crops is crops as a double.",
+    "public int fullBaskets(int crops, int basketSize) {\n    return crops ________ basketSize;\n}\n\npublic double exactBaskets(int crops, int basketSize) {\n    return (________) crops / basketSize;\n}"
+  ],
+  "starter": { "fails": "full-baskets-right" },
+  "fakes": [
+    { "name": "remainder", "fails": "full-baskets-right", "why": "Returns crops % basketSize, the crops left over, instead of the full baskets." },
+    { "name": "rounds-up", "fails": "full-baskets-right", "why": "Counts a part-filled basket as a full one: (crops + basketSize - 1) / basketSize." },
+    { "name": "casts-too-late", "fails": "exact-baskets-right", "why": "Divides the ints first and turns the result into a double afterwards, so the decimal is already lost: 3 crops in baskets of 4 give 0.0." }
+  ]
+}

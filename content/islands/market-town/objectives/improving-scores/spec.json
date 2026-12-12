@@ -1,0 +1,26 @@
+{
+  "id": "improving-scores",
+  "title": "Improving Scores",
+  "ib": {
+    "primary": "B2.2.2",
+    "subskills": ["compare each element with the one before it", "loop over part of an array, from a start index to the end"]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    { "kind": "requiresMethod", "method": "improved", "params": ["int[]"], "returns": "boolean", "caller": "harness" },
+    { "kind": "requiresMethod", "method": "finalAverage", "params": ["int[]"], "returns": "int", "caller": "harness" }
+  ],
+  "roots": [],
+  "hints": [
+    "Compare each score with the one just before it: scores[i] and scores[i - 1]. Start i at 1, because index 0 has nothing before it. The back half starts at index scores.length / 2, and whole-number division drops the remainder.",
+    "In improved, return false as soon as scores[i] < scores[i - 1], and return true if the loop ends without finding one. In finalAverage, call improved(scores) to pick the start index, then add the scores from there to the end and divide by how many you added.",
+    "public int finalAverage(int[] scores) {\n    int start = 0;\n    if (improved(scores)) {\n        start = ________;\n    }\n    int sum = 0;\n    for (int i = start; i < scores.length; i++) {\n        sum = sum + scores[i];\n    }\n    return sum / (________);\n}"
+  ],
+  "starter": { "fails": "improvement-spotted" },
+  "fakes": [
+    { "name": "strictly-rising", "fails": "improvement-spotted", "why": "Treats two equal scores side by side as a drop, but equal scores still count as improved; every run has an equal pair." },
+    { "name": "front-half", "fails": "final-average-found", "why": "Averages the front half instead of the back half when the scores improved." }
+  ]
+}

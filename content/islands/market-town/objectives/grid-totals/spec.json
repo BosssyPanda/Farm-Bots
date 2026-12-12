@@ -1,0 +1,26 @@
+{
+  "id": "grid-totals",
+  "title": "Grid Totals",
+  "ib": {
+    "primary": "B2.2.2",
+    "subskills": ["read a two-dimensional array by row and column", "visit every element of a two-dimensional array"]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    { "kind": "requiresMethod", "method": "gridSum", "params": ["int[][]"], "returns": "int", "caller": "harness" },
+    { "kind": "requiresMethod", "method": "gridMax", "params": ["int[][]"], "returns": "int", "caller": "harness" }
+  ],
+  "roots": [],
+  "hints": [
+    "grid[0] is the first row, and grid[0][2] is the number in row 0, column 2. grid.length counts the rows, and grid[r].length counts the columns of row r. Some grids are wide and some are tall, so keep the two apart.",
+    "Use a loop inside a loop: the outer loop goes through the rows, and the inner loop goes through the columns of that row. For gridMax, start from grid[0][0], not from 0, because a grid can hold only numbers below zero.",
+    "int sum = 0;\nfor (int r = 0; r < grid.________; r++) {\n    for (int c = 0; c < grid[r].________; c++) {\n        sum = sum + grid[________][________];\n    }\n}\nreturn sum;"
+  ],
+  "starter": { "fails": "grid-sum-found" },
+  "fakes": [
+    { "name": "max-from-zero", "fails": "grid-max-found", "why": "Starts the largest number at 0, so a grid of numbers below zero gives 0; every run has one." },
+    { "name": "rows-for-columns", "fails": "grid-sum-found", "why": "Uses grid.length as the number of columns too, so it misses cells on wide grids and runs off the rows of tall ones." }
+  ]
+}

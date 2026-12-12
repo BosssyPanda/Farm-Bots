@@ -1,0 +1,26 @@
+{
+  "id": "field-stats",
+  "title": "Field Stats",
+  "ib": {
+    "primary": "B2.2.2",
+    "subskills": ["total the elements of an array and divide by its length", "find the index of the largest element"]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    { "kind": "requiresMethod", "method": "average", "params": ["int[]"], "returns": "int", "caller": "harness" },
+    { "kind": "requiresMethod", "method": "bestIndex", "params": ["int[]"], "returns": "int", "caller": "harness" }
+  ],
+  "roots": [],
+  "hints": [
+    "Each method gets the scores as an int[], and scores.length says how many there are. An index is a position in the array: scores[0] is at index 0. bestIndex returns a position, not a score.",
+    "For average, add every score in a loop, then divide the total by scores.length. An int divided by an int gives a whole number. For bestIndex, keep the index of the best score so far, starting at 0, and change it only when a later score is higher, not when it is equal.",
+    "public int bestIndex(int[] scores) {\n    int best = 0;\n    for (int i = 1; i < scores.length; i++) {\n        if (scores[i] ________ scores[best]) {\n            best = ________;\n        }\n    }\n    return ________;\n}"
+  ],
+  "starter": { "fails": "average-found" },
+  "fakes": [
+    { "name": "last-of-a-tie", "fails": "best-index-found", "why": "Compares with >=, so when two scores tie for highest it returns the later index; every run has a tie." },
+    { "name": "rounded-average", "fails": "average-found", "why": "Rounds the exact average instead of using whole-number division; every run has a total that rounds up." }
+  ]
+}

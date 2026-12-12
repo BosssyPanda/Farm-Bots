@@ -4,5 +4,5 @@
   "order": 2,
   "goal": "Stalls are chaos. Sort them.",
   "hlOnly": false,
-  "objectives": []
+  "objectives": ["stock-the-stall", "field-stats", "threshold-count", "improving-scores", "clamp-the-signal", "pass-the-tokens", "grid-totals"]
 }

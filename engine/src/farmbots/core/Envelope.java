@@ -9,15 +9,16 @@ import java.util.List;
  *
  * <pre>
  * {"v":2,"runId","objectiveId","status","diagnostics":[...],
- *  "run":{"frames","frameCount","framesTruncated","ticks","tickLimit","stdout","stdoutTruncated",
- *         "runtimeError":null|{"type","message","file","line"},"watchNamesDropped"} | null,
- *  "verdict":null|{"passed","checks":[{"id","passed","message"}],"seed","codeHash","ops":{"compares","swaps","probes"}},
+ *  "run":{"start":{"width","height","x","y","d","shelf","ledger"},"frames","frameCount","framesTruncated","ticks",
+ *         "tickLimit","stdout","stdoutTruncated","runtimeError":null|{"type","message","file","line"},"watchNamesDropped"} | null,
+ *  "verdict":null|{"passed","checks":[{"id","passed","message"}],"seed","codeHash","ops":{"compares","swaps","probes"},"cases"},
  *  "meta":{"engineHash","elapsedMs","frameBytes"}}
  * </pre>
  *
- * The JSON text is at most {@link Limits#MAX_ENVELOPE_BYTES} UTF-8 bytes: when the frames do not fit,
- * it keeps the longest prefix of them that does plus the end frame (a keyframe, see FrameRecorder),
- * and as a last resort no frames. Every other part is already capped. The verdict comes from the hidden
+ * The JSON text is at most {@link Limits#MAX_ENVELOPE_BYTES} UTF-8 bytes, the start keyframe (M1 step 6: the
+ * plot before the first action) counted: when the frames do not fit, it keeps the longest prefix of them that
+ * does plus the end frame (a keyframe, see FrameRecorder), and as a last resort no frames; the start is always
+ * kept, since a replay begins there. Every other part is already capped. The verdict comes from the hidden
  * harness (M1 step 4) already rendered (Verdict.toJson(): deterministic bytes, its messages capped), or
  * is null when no harness ran.
  *
@@ -75,7 +76,7 @@ public record Envelope(Status status, String runId, String objectiveId, List<Dia
         if (run == null) {
             return checked(before.append("null").append(tail(0)).toString());
         }
-        before.append("{\"frames\":");
+        before.append("{\"start\":").append(run.recording().start()).append(",\"frames\":");
         return checked(withFrames(before.toString()));
     }
 

@@ -164,7 +164,10 @@ public abstract sealed class EngineCommand permits RunCommand, DrillCommand {
         return clock;
     }
 
-    /** The envelope of a request that ran to an end on the main thread. */
+    /**
+     * The envelope of a request that ran to an end on the main thread; also the watchdog's, for an objective
+     * run whose visible run had already ended other than ok (RunCommand). The request must have been read.
+     */
     final Envelope finished(Status status, List<Diagnostic> diagnostics, Envelope.RunPart run, String verdict) {
         return new Envelope(status, request.runId(), request.objectiveId(), diagnostics, run, verdict, engineHash, elapsedMillis());
     }

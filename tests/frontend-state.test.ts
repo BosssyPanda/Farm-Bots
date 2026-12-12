@@ -87,8 +87,51 @@ describe("frontend run-state helpers", async () => {
 
     expect(resolve(current, successful, false)).toBe(current);
     expect(resolve(current, compileFailure, true)).toBe(current);
+    // v1 behaviour: a runtime failure commits its farm state. C15's rule (the test below) ends that in M1 step 10.
     expect(resolve(current, runtimeFailure, true)).toBe(runtimeFailure.farmState);
     expect(resolve(current, successful, true)).toBe(successful.farmState);
+  });
+
+  // C15 (docs/bugs.md): a run timeout or malformed runner output came back as compiled: true with a blank farm
+  // state, and the page committed it, wiping the save to a blank First Sprout. The rule: a result that is not ok
+  // never changes the save. Written before M1 step 6 (AGENTS.md §8, M1 step 10 row); step 10's RunController
+  // makes it pass, and then `it.fails` becomes `it` and the v1 runtime-failure assertion above goes.
+  it.fails("C15: a non-ok run result leaves the save unchanged (red until M1 step 10)", () => {
+    const current = createDefaultFarmState("harvest-til-done");
+    current.tick = 40;
+    current.tiles = [{ x: 0, y: 0, crop: "WHEAT", plantedTick: 3, ripe: true, moisture: 2 }];
+    current.unlocked = ["basic-planting", "bigger-field"];
+    // The blank state the v1 runner attached to every failure (lib/runner/response.ts emptyFarmState()).
+    const blank: FarmState = {
+      version: 1,
+      currentObjectiveId: "first-sprout",
+      width: 6,
+      height: 4,
+      tick: 0,
+      tiles: [],
+      resources: {},
+      unlocked: [],
+      concepts: {},
+    };
+    const failure = (runtimeError: string): RunResponse =>
+      response({
+        ok: false,
+        compiled: true,
+        runtimeError,
+        ticks: 0,
+        farmState: blank,
+        objective: { id: "", concept: "", checks: [], passed: false },
+        unlocked: [],
+        concepts: {},
+      });
+    const timedOut = failure("Your code kept running without spending ticks. Add a drone action or a condition so the run can finish safely.");
+    const malformed = failure("Runner returned malformed JSON. The Java engine result could not be read.");
+    const resolve =
+      helpers.resolveCommittedFarmStateAfterPlayback ??
+      ((_: FarmState, run: RunResponse | null) => run?.farmState ?? current);
+
+    expect(resolve(current, timedOut, true)).toBe(current);
+    expect(resolve(current, malformed, true)).toBe(current);
   });
 
   it("computes newly unlocked abilities from the submitted farm state", () => {

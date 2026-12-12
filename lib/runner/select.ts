@@ -1,0 +1,83 @@
+/*
+ * Runner selection (AGENTS.md §5.2, M1 step 6): FARM_BOTS_RUNNER picks where player code runs, and every
+ * misconfiguration throws a typed RunnerConfigError. There is no silent default: a deployment that does not say
+ * where code runs runs nothing, and the run API answers infra_error.
+ *
+ * | FARM_BOTS_RUNNER | Off Vercel                                   | On Vercel (VERCEL set)                       |
+ * |------------------|----------------------------------------------|----------------------------------------------|
+ * | unset            | local in development (NODE_ENV=development); | throws                                       |
+ * |                  | throws otherwise                             |                                              |
+ * | local            | LocalRunner (this machine's JDK 17)          | throws: untrusted code never runs on the     |
+ * |                  |                                              | function host                                |
+ * | sandbox          | throws until M1 step 7 brings SandboxRunner  | throws until M1 step 7                       |
+ * | mock             | MockRunner, only under NODE_ENV=test         | throws                                       |
+ * | anything else    | throws (a typo is never read as a default)   | throws                                       |
+ */
+import type { Runner, RunnerKind } from "./contract";
+import { LocalRunner } from "./local";
+import { MockRunner } from "./mock";
+
+/** The values FARM_BOTS_RUNNER accepts, exactly as written. */
+export const RUNNER_KINDS: ReadonlyArray<RunnerKind> = ["local", "sandbox", "mock"];
+
+/** The runner configuration is missing, misspelled or forbidden here. The run API answers infra_error. */
+export class RunnerConfigError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "RunnerConfigError";
+  }
+}
+
+/** The environment the selection reads. */
+export interface RunnerEnv {
+  readonly FARM_BOTS_RUNNER?: string;
+  readonly VERCEL?: string;
+  readonly NODE_ENV?: string;
+}
+
+/** Which runner this environment selects; throws RunnerConfigError for every misconfiguration (table above). */
+export function runnerKind(env: RunnerEnv = process.env): RunnerKind {
+  const value = env.FARM_BOTS_RUNNER;
+  const onVercel = Boolean(env.VERCEL);
+  if (value !== undefined && !(RUNNER_KINDS as ReadonlyArray<string>).includes(value)) {
+    throw new RunnerConfigError(`FARM_BOTS_RUNNER must be exactly local, sandbox or mock; it is ${JSON.stringify(value)}.`);
+  }
+  if (value === "sandbox") {
+    throw new RunnerConfigError("FARM_BOTS_RUNNER=sandbox needs SandboxRunner, which arrives in M1 step 7.");
+  }
+  if (onVercel) {
+    if (value === undefined) {
+      throw new RunnerConfigError("FARM_BOTS_RUNNER is unset on Vercel: set it to sandbox (from M1 step 7). Nothing runs until then.");
+    }
+    throw new RunnerConfigError(
+      value === "local"
+        ? "FARM_BOTS_RUNNER=local is refused on Vercel: untrusted code never runs on the function host."
+        : "FARM_BOTS_RUNNER=mock is refused on Vercel: the mock runs no player code.",
+    );
+  }
+  if (value === "mock") {
+    if (env.NODE_ENV !== "test") {
+      throw new RunnerConfigError("FARM_BOTS_RUNNER=mock is for tests only (NODE_ENV=test): the mock runs no player code.");
+    }
+    return "mock";
+  }
+  if (value === "local") {
+    return "local";
+  }
+  if (env.NODE_ENV === "development") {
+    return "local";
+  }
+  throw new RunnerConfigError("FARM_BOTS_RUNNER is unset: set it to local to run code on this machine (only development defaults to local).");
+}
+
+/** One LocalRunner per server process: it finds the JDK once and sweeps stale run folders once. */
+let localRunner: LocalRunner | null = null;
+
+/** The runner this environment selects (throws RunnerConfigError as {@link runnerKind} does). */
+export function selectRunner(env: RunnerEnv = process.env): Runner {
+  if (runnerKind(env) === "mock") {
+    return new MockRunner();
+  }
+  localRunner ??= new LocalRunner();
+  return localRunner;
+}

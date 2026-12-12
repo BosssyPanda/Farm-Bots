@@ -8,38 +8,45 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Records a run's replay frames: one per drone action plus a final "end" frame (blueprint step 2).
+ * Records a run's replay: the start keyframe, one frame per drone action and per shelf or ledger operation, plus
+ * a final "end" frame (blueprint step 2; the start and the shelf and ledger frames since M1 step 6).
  *
  * <ul>
+ *   <li>The start keyframe is the plot before the first action (Frame.startJson): its size, the drone's start,
+ *       the tiles that are not empty at tick 0, the shelf and the ledger.</li>
  *   <li>Frames carry deltas: the tile the action changed and the watched values that changed since the
- *       previous frame. watch() records no frame; its changes ride on the next one.</li>
+ *       previous frame. watch() records no frame; its changes ride on the next one. Every call that costs
+ *       ticks records a frame once it has happened (a refused call records nothing), so the end frame's tick
+ *       equals the run's ticks unless the run ended inside an action.</li>
  *   <li>At most {@link Limits#MAX_FRAMES} - 1 action frames are stored, and storing stops before their
  *       bytes would pass {@link Limits#MAX_ENVELOPE_BYTES}. Later actions are counted, not stored.</li>
- *   <li>The end frame is a keyframe: it repeats the final state of every tile changed during the run and
- *       every watched value. So any prefix of the frames plus the end frame replays to the right final
- *       state, which lets the envelope drop frames to fit its byte cap.</li>
+ *   <li>The end frame is a keyframe: it repeats the final state of every tile changed during the run, every
+ *       watched value and the shelf's final order. So the start, any prefix of the frames and the end frame
+ *       replay to the right final state, which lets the envelope drop frames to fit its byte cap.</li>
  *   <li>watch() caps (blueprint D9): at most {@link Limits#MAX_WATCH_NAMES} names; a later new name is
  *       ignored and counted in watchNamesDropped (distinct names, up to
  *       {@link Limits#MAX_DROPPED_WATCH_NAMES_COUNTED}).</li>
  * </ul>
  *
- * <p>Tear safety (step 3 review outcome A2): player code reaches the recorder through drone calls, so a
- * StackOverflowError can strike at any call made in here. Every cap lives in a fixed-capacity array,
- * each check comes before its write, and each change is published by plain stores with no call between
- * them. So a cap holds whichever statement an overflow interrupts; a torn call can at worst lose its own
- * frame or watch, and the drone records the overflow, so the run ends as runtime_error.
+ * <p>Tear safety (step 3 review outcome A2): player code reaches the recorder through drone, shelf and ledger
+ * calls, so a StackOverflowError can strike at any call made in here. Every cap lives in a fixed-capacity array,
+ * each check comes before its write, and each change is published by plain stores with no call between them.
+ * The recorder keeps its own copy of the shelf's order, swapped with plain stores under its lock, so a snapshot
+ * always matches the frames it holds. So a cap holds whichever statement an overflow interrupts; a torn call can
+ * at worst lose its own frame or watch, and the engine records the overflow, so the run ends as runtime_error.
  *
  * <p>Thread-safe: the player's thread records, and the watchdog may take a {@link #snapshot()} at any
  * moment. After {@link #finish()} it ignores further calls.
  *
  * <p>A recorder that does not store frames (a hidden harness case, M1 step 4: nothing replays it) starts
- * as if its storage were full: it still tracks the drone, the changed tiles and the watches, and counts
- * frames, but never builds an action frame's JSON.
+ * as if its storage were full: it still tracks the drone, the changed tiles, the shelf and the watches, and
+ * counts frames, but never builds an action frame's JSON.
  */
 public final class FrameRecorder {
-    /** A run's frames, the end frame last. frameCount counts every frame produced, stored or not. */
-    public record Recording(List<String> frames, int frameCount, boolean truncated, int watchNamesDropped) {
+    /** A run's replay: the start keyframe and the frames, the end frame last. frameCount counts every frame produced, stored or not. */
+    public record Recording(String start, List<String> frames, int frameCount, boolean truncated, int watchNamesDropped) {
         public Recording {
+            Objects.requireNonNull(start, "start");
             frames = List.copyOf(frames);
         }
     }
@@ -50,6 +57,11 @@ public final class FrameRecorder {
 
     private final Object lock = new Object();
     private final int width;
+    private final String start;
+    /** The shelf's order as the frames replay it (null: the plot has no shelf); only swaps change it. */
+    private final int[] shelf;
+    /** The ledger's size (-1: the plot has no ledger), to check a probe's index. */
+    private final int ledgerSize;
     private final String[] stored = new String[Limits.MAX_FRAMES - 1];
     /** The last state of each changed tile, by y * width + x: row order. */
     private final Frame.TileState[] changedTiles;
@@ -69,28 +81,38 @@ public final class FrameRecorder {
     private int y;
     private Recording finished;
 
-    /** width and height are the plot's (the end frame orders its tiles by row); the rest is the start state. */
+    /** An empty plot of this size (no crops, no shelf, no ledger); the rest is the start state. */
     public FrameRecorder(int width, int height, int startX, int startY, int startTick) {
         this(width, height, startX, startY, startTick, true);
     }
 
     /** As above; storeFrames false keeps no action frames (frameCount still counts them). */
     public FrameRecorder(int width, int height, int startX, int startY, int startTick, boolean storeFrames) {
-        if (width < 1 || height < 1) {
-            throw new IllegalArgumentException("a plot needs at least 1x1 tiles, got " + width + "x" + height);
-        }
-        this.width = width;
-        this.changedTiles = new Frame.TileState[width * height];
+        this(Plot.of(width, height), startX, startY, startTick, storeFrames);
+    }
+
+    /**
+     * The plot's replay: the end frame orders its tiles by the plot's rows, the start keyframe shows its tiles,
+     * shelf and ledger, and the recorder follows the shelf's order from the plot's. The drone starts at (startX,
+     * startY) at startTick. storeFrames false keeps no action frames (frameCount still counts them).
+     */
+    public FrameRecorder(Plot plot, int startX, int startY, int startTick, boolean storeFrames) {
+        Objects.requireNonNull(plot, "plot");
+        this.width = plot.width();
+        this.changedTiles = new Frame.TileState[plot.width() * plot.height()];
+        this.shelf = plot.hasShelf() ? plot.shelf() : null;
+        this.ledgerSize = plot.hasLedger() ? plot.ledger().length : -1;
+        this.start = Frame.startJson(plot, startX, startY);
         this.x = startX;
         this.y = startY;
         this.tick = startTick;
         this.dropping = !storeFrames;
     }
 
-    /** Records one action. change is the tile it changed, or null. */
+    /** Records one drone action. change is the tile it changed, or null. */
     public void action(Frame.Kind kind, int tick, int x, int y, Frame.TileState change) {
-        if (kind == Frame.Kind.END) {
-            throw new IllegalArgumentException("the end frame comes from finish() or snapshot()");
+        if (kind == Frame.Kind.END || kind == Frame.Kind.COMPARE || kind == Frame.Kind.SWAP || kind == Frame.Kind.PROBE) {
+            throw new IllegalArgumentException("a drone action is a move, plant, harvest or scan, not " + kind);
         }
         synchronized (lock) {
             if (finished != null) {
@@ -107,18 +129,54 @@ public final class FrameRecorder {
             if (dropping) {
                 return;
             }
-            String json = Frame.json(kind, tick, x, y, change == null ? List.of() : List.of(change), watches(true));
-            int bytes = JsonOut.utf8Length(json) + 1;
-            if (storedCount == stored.length || storedBytes + bytes > Limits.MAX_ENVELOPE_BYTES) {
-                dropping = true;
+            store(Frame.json(kind, tick, x, y, change == null ? List.of() : List.of(change), watches(true)));
+        }
+    }
+
+    /**
+     * Records a shelf operation that has happened: kind is COMPARE or SWAP of the items at i and j, tick the world's
+     * tick after its cost. A swap also swaps the recorder's copy of the shelf. The drone stays where it is.
+     */
+    public void shelf(Frame.Kind kind, int tick, int i, int j) {
+        if (kind != Frame.Kind.COMPARE && kind != Frame.Kind.SWAP) {
+            throw new IllegalArgumentException("a shelf operation is a compare or a swap, not " + kind);
+        }
+        synchronized (lock) {
+            if (finished != null) {
                 return;
             }
-            stored[storedCount] = json;
-            storedBytes += bytes;
-            storedCount++;
-            for (int i = 0; i < watchCount; i++) {
-                watchPending[i] = false;
+            if (shelf == null || i < 0 || i >= shelf.length || j < 0 || j >= shelf.length) {
+                throw new IllegalStateException("the recorder's shelf has no items " + i + " and " + j);
             }
+            produced++;
+            this.tick = tick;
+            if (kind == Frame.Kind.SWAP) {
+                int held = shelf[i];
+                shelf[i] = shelf[j];
+                shelf[j] = held;
+            }
+            if (dropping) {
+                return;
+            }
+            store(Frame.shelfJson(kind, tick, x, y, i, j, watches(true)));
+        }
+    }
+
+    /** Records a ledger probe of entry i that has happened, tick being the world's tick after its cost. */
+    public void probe(int tick, int i) {
+        synchronized (lock) {
+            if (finished != null) {
+                return;
+            }
+            if (i < 0 || i >= ledgerSize) {
+                throw new IllegalStateException("the recorder's ledger has no entry " + i);
+            }
+            produced++;
+            this.tick = tick;
+            if (dropping) {
+                return;
+            }
+            store(Frame.ledgerJson(tick, x, y, i, watches(true)));
         }
     }
 
@@ -172,6 +230,21 @@ public final class FrameRecorder {
         }
     }
 
+    /** Stores a built frame unless the caps are reached; then storing stops for good. Call holding the lock. */
+    private void store(String json) {
+        int bytes = JsonOut.utf8Length(json) + 1;
+        if (storedCount == stored.length || storedBytes + bytes > Limits.MAX_ENVELOPE_BYTES) {
+            dropping = true;
+            return;
+        }
+        stored[storedCount] = json;
+        storedBytes += bytes;
+        storedCount++;
+        for (int i = 0; i < watchCount; i++) {
+            watchPending[i] = false;
+        }
+    }
+
     private int tileIndex(Frame.TileState change) {
         int index = change.y() * width + change.x();
         if (change.x() < 0 || change.x() >= width || index < 0 || index >= changedTiles.length) {
@@ -217,7 +290,7 @@ public final class FrameRecorder {
                 tiles.add(tile);
             }
         }
-        frames.add(Frame.json(Frame.Kind.END, tick, x, y, tiles, watches(false)));
-        return new Recording(frames, frameCount, dropping, droppedCount);
+        frames.add(Frame.endJson(tick, x, y, tiles, watches(false), shelf));
+        return new Recording(start, frames, frameCount, dropping, droppedCount);
     }
 }

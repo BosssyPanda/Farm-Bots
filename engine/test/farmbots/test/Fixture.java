@@ -4,6 +4,7 @@ import farmbots.core.Budget;
 import farmbots.core.DroneImpl;
 import farmbots.core.FarmWorld;
 import farmbots.core.FrameRecorder;
+import farmbots.core.Plot;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;
@@ -22,8 +23,8 @@ final class Fixture {
 
     Fixture(int width, int height, int tickLimit, int stepLimit) {
         budget = new Budget(tickLimit, stepLimit);
-        world = new FarmWorld(width, height, budget);
         recorder = new FrameRecorder(width, height, 0, 0, 0);
+        world = new FarmWorld(Plot.of(width, height), budget, recorder);
         drone = new DroneImpl(world, budget, recorder, 0, 0);
     }
 

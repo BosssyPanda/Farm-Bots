@@ -1,47 +1,87 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+// @vitest-environment node
+// Runner selection (lib/runner/select.ts, M1 step 6): FARM_BOTS_RUNNER picks where player code runs, and every
+// typo or forbidden combination throws a typed RunnerConfigError (bugs C1 and C14). There is no silent default.
+import { readFileSync } from "node:fs";
+import { describe, expect, it, vi } from "vitest";
+import { LocalRunner } from "@/lib/runner/local";
+import { MockRunner } from "@/lib/runner/mock";
+import { RUNNER_KINDS, RunnerConfigError, type RunnerEnv, runnerKind, selectRunner } from "@/lib/runner/select";
 
-async function loadGetRunner() {
-  vi.resetModules();
-  return import("@/lib/runner");
+const VERCEL = { VERCEL: "1" } as const;
+
+function refusal(env: RunnerEnv): RunnerConfigError {
+  try {
+    runnerKind(env);
+  } catch (error) {
+    expect(error).toBeInstanceOf(RunnerConfigError);
+    return error as RunnerConfigError;
+  }
+  throw new Error(`runnerKind accepted ${JSON.stringify(env)}`);
 }
 
-describe("getRunner", () => {
-  afterEach(() => {
-    vi.unstubAllEnvs();
-    vi.resetModules();
+describe("runner selection", () => {
+  it("C1: on Vercel with FARM_BOTS_RUNNER unset it throws instead of picking a runner that runs no player code", () => {
+    for (const NODE_ENV of ["production", "development", "test"]) {
+      expect(refusal({ ...VERCEL, NODE_ENV }).message).toMatch(/unset on Vercel/);
+    }
   });
 
-  it("rejects the local runner on Vercel (no untrusted Java on the function host)", async () => {
+  it("C1: no environment selects DemoRunner: the selection, the run API and the runner index never import it", () => {
+    const importsDemo = /import[^;]*["'](\.\/demo|@\/lib\/runner\/demo|@\/lib\/runner)["']/;
+    for (const file of ["lib/runner/select.ts", "app/api/run/route.ts", "app/api/objectives/route.ts", "lib/runner/index.ts"]) {
+      expect(readFileSync(file, "utf8"), file).not.toMatch(importsDemo);
+    }
+  });
+
+  it("C14: FARM_BOTS_RUNNER=mock is refused on Vercel and outside tests", () => {
+    expect(refusal({ ...VERCEL, NODE_ENV: "production", FARM_BOTS_RUNNER: "mock" }).message).toMatch(/refused on Vercel/);
+    expect(refusal({ ...VERCEL, NODE_ENV: "test", FARM_BOTS_RUNNER: "mock" }).message).toMatch(/refused on Vercel/);
+    expect(refusal({ NODE_ENV: "production", FARM_BOTS_RUNNER: "mock" }).message).toMatch(/tests only/);
+    expect(refusal({ NODE_ENV: "development", FARM_BOTS_RUNNER: "mock" }).message).toMatch(/tests only/);
+  });
+
+  it("C14: MockRunner cannot even be constructed outside NODE_ENV=test", () => {
     vi.stubEnv("NODE_ENV", "production");
-    vi.stubEnv("VERCEL", "1");
-    vi.stubEnv("FARM_BOTS_RUNNER", "local");
-    await expect(async () => (await loadGetRunner()).getRunner()).rejects.toThrow(/FARM_BOTS_RUNNER=local/i);
+    try {
+      expect(() => new MockRunner()).toThrow(/tests only/);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+    expect(new MockRunner().kind).toBe("mock");
   });
 
-  it("allows the explicit local runner for local production verification", async () => {
-    vi.stubEnv("NODE_ENV", "production");
-    vi.stubEnv("VERCEL", undefined);
-    vi.stubEnv("FARM_BOTS_RUNNER", "local");
-
-    const { getRunner } = await loadGetRunner();
-    expect(getRunner().constructor.name).toBe("LocalRunner");
+  it("refuses local on Vercel: untrusted code never runs on the function host", () => {
+    expect(refusal({ ...VERCEL, NODE_ENV: "production", FARM_BOTS_RUNNER: "local" }).message).toMatch(/function host/);
   });
 
-  it("defaults the deployed app to the demo runner (code runs locally only)", async () => {
-    vi.stubEnv("NODE_ENV", "production");
-    vi.stubEnv("VERCEL", "1");
-    vi.stubEnv("FARM_BOTS_RUNNER", undefined);
-
-    const { getRunner } = await loadGetRunner();
-    expect(getRunner().constructor.name).toBe("DemoRunner");
+  it("refuses sandbox everywhere until SandboxRunner arrives in M1 step 7", () => {
+    expect(refusal({ ...VERCEL, NODE_ENV: "production", FARM_BOTS_RUNNER: "sandbox" }).message).toMatch(/M1 step 7/);
+    expect(refusal({ NODE_ENV: "development", FARM_BOTS_RUNNER: "sandbox" }).message).toMatch(/M1 step 7/);
   });
 
-  it("defaults dev to the local runner", async () => {
-    vi.stubEnv("NODE_ENV", "development");
-    vi.stubEnv("VERCEL", undefined);
-    vi.stubEnv("FARM_BOTS_RUNNER", undefined);
+  it.each(["Local", "local ", "", "demo", "docker", "LOCAL", "mock\n"])("throws on the typo %j, naming the allowed values", (value) => {
+    const error = refusal({ NODE_ENV: "development", FARM_BOTS_RUNNER: value });
+    expect(error.message).toMatch(/exactly local, sandbox or mock/);
+    expect(error.message).toContain(JSON.stringify(value));
+  });
 
-    const { getRunner } = await loadGetRunner();
-    expect(getRunner().constructor.name).toBe("LocalRunner");
+  it("off Vercel, unset means local only in development", () => {
+    expect(runnerKind({ NODE_ENV: "development" })).toBe("local");
+    expect(refusal({ NODE_ENV: "production" }).message).toMatch(/unset/);
+    expect(refusal({ NODE_ENV: "test" }).message).toMatch(/unset/);
+    expect(refusal({}).message).toMatch(/unset/);
+  });
+
+  it("off Vercel, an explicit local works in any mode (a local production check) and mock works under test", () => {
+    expect(runnerKind({ NODE_ENV: "production", FARM_BOTS_RUNNER: "local" })).toBe("local");
+    expect(runnerKind({ NODE_ENV: "test", FARM_BOTS_RUNNER: "local" })).toBe("local");
+    expect(runnerKind({ NODE_ENV: "test", FARM_BOTS_RUNNER: "mock" })).toBe("mock");
+  });
+
+  it("selectRunner builds the selected runner and throws what runnerKind throws", () => {
+    expect(selectRunner({ NODE_ENV: "development" })).toBeInstanceOf(LocalRunner);
+    expect(selectRunner({ NODE_ENV: "test", FARM_BOTS_RUNNER: "mock" })).toBeInstanceOf(MockRunner);
+    expect(() => selectRunner({ ...VERCEL })).toThrow(RunnerConfigError);
+    expect(RUNNER_KINDS).toEqual(["local", "sandbox", "mock"]);
   });
 });

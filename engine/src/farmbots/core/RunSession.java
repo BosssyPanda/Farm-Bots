@@ -44,13 +44,16 @@ public final class RunSession {
         this(budget, output, Plot.of(width, height), true);
     }
 
-    /** A run on the plot; recordFrames false keeps no frames (a hidden case: nothing replays it). */
+    /**
+     * A run on the plot; recordFrames false keeps no frames (a hidden case: nothing replays it). The drone, the
+     * shelf and the ledger record in one recorder, whose start keyframe is the plot.
+     */
     public RunSession(Budget budget, OutputCap output, Plot plot, boolean recordFrames) {
         this.budget = budget;
         this.output = output;
         this.tornBefore = output.tornWrite().orElse(null);
-        this.world = new FarmWorld(plot, budget);
-        this.recorder = new FrameRecorder(plot.width(), plot.height(), START_X, START_Y, START_TICK, recordFrames);
+        this.recorder = new FrameRecorder(plot, START_X, START_Y, START_TICK, recordFrames);
+        this.world = new FarmWorld(plot, budget, recorder);
         this.drone = new DroneImpl(world, budget, recorder, START_X, START_Y);
     }
 

@@ -8,7 +8,9 @@ import java.util.Objects;
  * time, so a search's cost is its probe count (binary search: at most ceil(log2(n + 1)) probes). Every
  * call counts one engine step; probe also pays {@link Limits#PROBE_TICKS} ticks, advances the world's clock
  * by as much and counts one op in the world's {@link OpCounter}. An index outside the ledger is refused
- * with IllegalArgumentException before anything is paid or counted. Probes record no replay frame.
+ * with IllegalArgumentException before anything is paid or counted. Once a probe has happened it records a
+ * replay frame (M1 step 6): "probe" with i, at the world's tick after the cost; size() and a refused probe
+ * record nothing. The replay reads the value from the start keyframe's ledger, which never changes.
  *
  * <p>Every method player code can call is an engine entry point (step 3 review outcome A2): a
  * StackOverflowError inside it is recorded in the budget with one field store and rethrown.
@@ -20,13 +22,15 @@ public final class LedgerImpl implements Ledger {
     private final Budget budget;
     private final FarmWorld world;
     private final OpCounter ops;
+    private final FrameRecorder recorder;
 
     /** values: the ledger's own array, which nothing else holds (FarmWorld passes the plot's fresh copy). */
-    LedgerImpl(int[] values, Budget budget, FarmWorld world, OpCounter ops) {
+    LedgerImpl(int[] values, Budget budget, FarmWorld world, OpCounter ops, FrameRecorder recorder) {
         this.values = Objects.requireNonNull(values, "values");
         this.budget = Objects.requireNonNull(budget, "budget");
         this.world = Objects.requireNonNull(world, "world");
         this.ops = Objects.requireNonNull(ops, "ops");
+        this.recorder = Objects.requireNonNull(recorder, "recorder");
     }
 
     @Override
@@ -51,7 +55,9 @@ public final class LedgerImpl implements Ledger {
             budget.spendTicks(Limits.PROBE_TICKS);
             world.advance(Limits.PROBE_TICKS);
             ops.probes++;
-            return values[i];
+            int value = values[i];
+            recorder.probe(world.currentTick(), i);
+            return value;
         } catch (StackOverflowError e) {
             budget.torn = e;
             throw e;

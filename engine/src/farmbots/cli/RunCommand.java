@@ -9,6 +9,11 @@ import farmbots.core.Halter;
 import farmbots.core.Limits;
 import farmbots.core.RunSession;
 import farmbots.core.Status;
+import farmbots.harness.CaseState;
+import farmbots.harness.Harness;
+import farmbots.harness.Hashes;
+import farmbots.harness.ObjectiveSpec;
+import farmbots.harness.SpecError;
 import farmbots.verify.AllowList;
 import farmbots.verify.EntryPoint;
 import farmbots.verify.FeatureSet;
@@ -25,11 +30,26 @@ import java.util.Set;
 import java.util.function.Function;
 
 /**
- * {@code Main run <request.json>}: read the request, compile, run the program on the free plot, and
- * write exactly one envelope (blueprint D2, A4; the shared parts are in {@link EngineCommand}). At the
- * deadline the budget expires (the next engine call ends the run as time_limit); at the deadline plus
- * the grace period the watchdog writes the time_limit envelope from the frames recorded so far and
- * halts. Player output is captured in the envelope and never reaches fd 1.
+ * {@code Main run <request.json>}: read the request, compile, run, and write exactly one envelope (blueprint D2,
+ * A4; the shared parts are in {@link EngineCommand}). Player output is captured in the envelope and never reaches
+ * fd 1. Two kinds of run:
+ *
+ * <ul>
+ *   <li><b>Objective run</b> (M1 step 6): the registry knows the request's objectiveId. The files compile through
+ *       the objective's Gate (Harness.gate: its structure rules and unlocked features, as in drill mode). The
+ *       harness's visible case (case 0 of the objective's fixed visible seed) runs first, exactly as a hidden case
+ *       runs (Strategy.run for a strategy body; the case's call for a method the harness calls, so wrapper-none
+ *       objectives need no run()), recording frames: its replay, start keyframe and output become the envelope's
+ *       run part. Then the hidden cases, seeded by the run id, give the verdict. The status is the visible run's
+ *       when it did not end ok (so a runtime error in the run part always comes with runtime_error), else the
+ *       harness's.</li>
+ *   <li><b>Free-plot run</b>: any other objectiveId. The program's Strategy.run runs on the empty 12 x 8 free
+ *       plot through the request's Gate, with no verdict.</li>
+ * </ul>
+ *
+ * At the deadline the running program stops at its next engine call (time_limit); at the deadline plus the grace
+ * period the watchdog writes the time_limit envelope from what has run so far (an objective run adds the
+ * harness's partial verdict) and halts.
  */
 public final class RunCommand extends EngineCommand {
     static final String MODE = "run";
@@ -42,25 +62,46 @@ public final class RunCommand extends EngineCommand {
     /** The message of a runtime error whose getMessage() failed; it names no engine class. */
     private static final String UNREADABLE_MESSAGE = "(its message could not be read)";
 
+    /** How the visible run of an objective run ended, and its run part: published together for the watchdog. */
+    private record Visible(Status status, Envelope.RunPart part) {
+    }
+
     private final Function<String, Gate> gates;
+    private final Map<String, ObjectiveSpec> registry;
+    private final Map<String, FeatureSet.Unlock> features;
     private final Budget budget = new Budget(Limits.RUN_TICK_LIMIT, Limits.RUN_STEP_LIMIT);
     private volatile RunSession session;
+    /** Set by the watchdog at the deadline; a harness built after it starts expired. */
+    private volatile boolean expired;
+    private volatile Harness harness;
+    private volatile Visible visible;
 
     /**
      * jvmStart anchors the deadline (Main: the JVM's own uptime); sink holds the real stdout; errors is
      * the real stderr; halter ends the JVM when the watchdog writes the envelope; gate checks the player's
-     * code after javac's analysis, whatever the request's objective.
+     * code after javac's analysis, whatever the request's objective. No registry: every run is a free-plot run.
      */
     public RunCommand(Clock clock, JvmStart jvmStart, EnvelopeSink sink, PrintStream errors, Halter halter, long deadlineMillis,
             long graceMillis, Gate gate) {
         this(clock, jvmStart, sink, errors, halter, deadlineMillis, graceMillis, fixed(gate));
     }
 
-    /** As above, but gates gives the Gate for the request's objective id (Main passes Content::runGate). */
+    /** As above, but gates gives the free-plot Gate for the request's objective id. No registry. */
     public RunCommand(Clock clock, JvmStart jvmStart, EnvelopeSink sink, PrintStream errors, Halter halter, long deadlineMillis,
             long graceMillis, Function<String, Gate> gates) {
+        this(clock, jvmStart, sink, errors, halter, deadlineMillis, graceMillis, gates, Map.of(), Map.of());
+    }
+
+    /**
+     * As above, with the objectives a run can be checked against (Main: Content.registry()) and the feature
+     * registry their Gates name unlocking objectives from (Content.features()).
+     */
+    public RunCommand(Clock clock, JvmStart jvmStart, EnvelopeSink sink, PrintStream errors, Halter halter, long deadlineMillis,
+            long graceMillis, Function<String, Gate> gates, Map<String, ObjectiveSpec> registry, Map<String, FeatureSet.Unlock> features) {
         super(MODE, clock, jvmStart, sink, errors, halter, deadlineMillis, graceMillis);
         this.gates = Objects.requireNonNull(gates, "gates");
+        this.registry = Map.copyOf(registry);
+        this.features = Map.copyOf(features);
     }
 
     private static Function<String, Gate> fixed(Gate gate) {
@@ -70,6 +111,11 @@ public final class RunCommand extends EngineCommand {
 
     @Override
     Envelope run(RunRequest parsed) {
+        ObjectiveSpec spec = registry.get(parsed.objectiveId());
+        return spec == null ? freePlot(parsed) : objective(parsed, spec);
+    }
+
+    private Envelope freePlot(RunRequest parsed) {
         PlayerCompiler.Compilation compilation = compile(parsed, gates.apply(parsed.objectiveId()));
         if (!compilation.ok()) {
             // gate_error or compile_error, with its diagnostics; no run.
@@ -87,19 +133,96 @@ public final class RunCommand extends EngineCommand {
         return finished(outcome.status(), List.of(), run.runPart(error), null);
     }
 
-    @Override
-    void expire() {
-        budget.expire();
+    private Envelope objective(RunRequest parsed, ObjectiveSpec spec) {
+        PlayerCompiler.Compilation compilation = compile(parsed, Harness.gate(spec, FeatureSet.of(features, spec.featuresUnlocked())));
+        if (!compilation.ok()) {
+            // gate_error or compile_error, with its diagnostics; nothing runs.
+            return finished(compilation.status(), compilation.diagnostics(), null, null);
+        }
+        Harness created;
+        try {
+            created = new Harness(spec, compilation, output(), clock(), Hashes.seedFor(parsed.runId()), Hashes.codeHash(parsed.wrapper(), parsed.files()),
+                    Limits.CASE_DEADLINE_MILLIS);
+        } catch (SpecError e) {
+            return infra(ENGINE_CODE, "the objective cannot be run: " + e.getMessage());
+        }
+        Optional<Diagnostic> missing = created.missingMethod();
+        if (missing.isPresent()) {
+            // Strategy lacks run() or a method the cases call: nothing runs.
+            return finished(Status.COMPILE_ERROR, List.of(missing.get()), null, null);
+        }
+        harness = created;
+        if (expired) {
+            // The deadline passed while the program compiled: nothing starts.
+            created.expire();
+        }
+        try {
+            return captured(() -> objectiveRun(created));
+        } catch (SpecError e) {
+            return infra(ENGINE_CODE, "the objective cannot judge the program: " + e.getMessage());
+        }
     }
 
-    /** The time_limit envelope with the frames recorded so far. */
+    /** The visible run, then the hidden cases; on the main thread, after the rehearsal and the marker. */
+    private Envelope objectiveRun(Harness running) {
+        RunSession shown = running.visibleSession();
+        session = shown;
+        Harness.VisibleOutcome outcome = running.runVisible();
+        Envelope.RunPart part = shown.runPart(outcome.thrown() == null ? null : runtimeError(outcome.thrown()));
+        visible = new Visible(outcome.status(), part);
+        Harness.Result result = running.run();
+        if (result.status() == Status.COMPILE_ERROR) {
+            return finished(Status.COMPILE_ERROR, result.diagnostics(), null, null);
+        }
+        Status status = outcome.status() != Status.OK ? outcome.status() : result.status();
+        return finished(status, List.of(), part, result.verdict() == null ? null : result.verdict().toJson());
+    }
+
+    @Override
+    void expire() {
+        expired = true;
+        budget.expire();
+        Harness running = harness;
+        if (running != null) {
+            running.expire();
+        }
+    }
+
+    /**
+     * The time_limit envelope from what has run so far. A free-plot run: its frames. An objective run: the visible
+     * run's part (its frames so far while it runs) and the harness's partial verdict; when the visible run ended
+     * other than ok (a runtime error, say), its status stands, as it would on the main thread.
+     */
     @Override
     Envelope timeLimit() {
+        Harness running = harness;
+        if (running != null) {
+            String verdict = running.timeLimitVerdict().toJson();
+            Visible done = visible;
+            if (done != null && done.status() != Status.OK) {
+                // The visible run's own ending stands, as on the main thread, so a runtime error in the run part
+                // comes with runtime_error. The request was read before the harness existed.
+                return finished(done.status(), List.of(), done.part(), verdict);
+            }
+            if (done != null) {
+                return timedOut(List.of(), done.part(), verdict);
+            }
+            RunSession shown = session;
+            if (shown == null) {
+                return timedOut(List.of(Diagnostic.engine("time-limit", NOT_STARTED)), null, verdict);
+            }
+            return timedOut(List.of(), shown.snapshotPart(), verdict);
+        }
         RunSession run = session;
         if (run == null) {
             return timedOut(List.of(Diagnostic.engine("time-limit", NOT_STARTED)), null, null);
         }
         return timedOut(List.of(), run.snapshotPart(), null);
+    }
+
+    /** The visible run's exception, as the harness described it without running player code. */
+    private static Envelope.RuntimeError runtimeError(CaseState.Thrown thrown) {
+        return new Envelope.RuntimeError(thrown.type(), thrown.message() == null ? "" : thrown.message(), thrown.file(), thrown.line());
     }
 
     /**

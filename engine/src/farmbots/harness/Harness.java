@@ -62,16 +62,41 @@ import java.util.regex.Pattern;
  * (memory_limit), and the run's own deadline (D10): {@link #expire()} ends the running case at its next
  * engine call and the run is time_limit. A case that never calls the engine cannot be stopped; the
  * command's watchdog then writes {@link #timeLimitVerdict()} itself and halts the JVM.
+ *
+ * <p>An objective run (run mode with a registered objective, M1 step 6) also runs the visible case first: case 0
+ * of the objective's fixed {@link #VISIBLE_SEED}, so the player sees the same small field on every Run. It runs
+ * exactly as a hidden case runs (its own loader and budget, Strategy.run or the case's call), except that its
+ * session records frames for the replay, and it never counts toward the verdict. The harness only runs it: the
+ * command reads the replay from {@link #visibleSession()}, so grading never touches the replay.
  */
 public final class Harness {
     /** The harness's own check, first in every verdict: every case finished without an error or a limit. */
     public static final String COMPLETES = "completes";
+    /**
+     * The run seed of the visible field (M1 step 6): the visible case is case 0 of CaseRng.forCase(VISIBLE_SEED,
+     * objective id, 0), a stream fixed per objective, independent of the run id that seeds the hidden cases.
+     */
+    public static final long VISIBLE_SEED = 0L;
 
     /** How the run ended: ok, time_limit or memory_limit with a verdict, or compile_error with a diagnostic and no verdict. */
     public record Result(Status status, List<Diagnostic> diagnostics, Verdict verdict) {
         public Result {
             Objects.requireNonNull(status, "status");
             diagnostics = List.copyOf(diagnostics);
+        }
+    }
+
+    /**
+     * How the visible run ended (M1 step 6): ok (the call returned, or the day's ticks ran out; an Exception the
+     * objective judges is an answer, so ok too), time_limit, memory_limit, or runtime_error with what was thrown,
+     * described without running player code.
+     */
+    public record VisibleOutcome(Status status, CaseState.Thrown thrown) {
+        public VisibleOutcome {
+            Objects.requireNonNull(status, "status");
+            if ((status == Status.RUNTIME_ERROR) != (thrown != null)) {
+                throw new IllegalArgumentException("a visible run's thrown exception comes exactly with runtime_error");
+            }
         }
     }
 
@@ -96,6 +121,12 @@ public final class Harness {
     private final Set<String> sampledApis;
     private final long sampledMask;
     private final List<Case> cases;
+    /** The visible field's case (M1 step 6): case 0 of VISIBLE_SEED. */
+    private final Case visibleCase;
+    /** The visible run's session, budget and call, made by visibleSession(). */
+    private volatile RunSession visibleSession;
+    private Budget visibleBudget;
+    private Invocation visibleInvocation;
 
     /** Guards the progress below: the watchdog's thread reads it for timeLimitVerdict(). */
     private final Object lock = new Object();
@@ -147,6 +178,7 @@ public final class Harness {
         this.sampledApis = sampledApis(spec);
         this.sampledMask = ApiMethod.mask(sampledApis);
         this.cases = cases(spec, seed);
+        this.visibleCase = visibleCase(spec);
         this.classes = new CaseLoader(compilation.classes());
         this.failures = new String[checks.size() + 1];
         this.unjudged = new String[checks.size() + 1];
@@ -194,6 +226,58 @@ public final class Harness {
             }
         }
         return new Result(Status.OK, List.of(), verdict());
+    }
+
+    /**
+     * The visible run's session (M1 step 6): the visible case on its plot, recording frames, with its own class
+     * loader, budget (the case's ticks and Limits.CASE_STEP_LIMIT engine calls) and runtime evidence, as a hidden
+     * case gets. Made on the first call, after {@link #missingMethod()} found nothing missing; run it with {@link
+     * #runVisible()}. The command reads the replay from it; the harness never does.
+     */
+    public RunSession visibleSession() {
+        if (visibleSession == null) {
+            PlayerClassLoader loader = classes.newLoader();
+            StackProbe probe = new StackProbe(loader, compilation.structure().loops());
+            Budget budget = new Budget(visibleCase.tickLimit(), Limits.CASE_STEP_LIMIT, probe, sampledMask);
+            RunSession session = new RunSession(budget, output, visibleCase.plot(), true);
+            visibleInvocation = invocation(visibleCase.call(), loader, session);
+            visibleBudget = budget;
+            visibleSession = session;
+        }
+        return visibleSession;
+    }
+
+    /**
+     * Runs the visible case on this thread, which must have run the rehearsal, exactly as a hidden case runs: its
+     * call on its session, its budget, the case deadline as a safety net and the run's deadline through {@link
+     * #expire()}. Seals the session afterwards. It never counts toward the verdict.
+     */
+    public VisibleOutcome runVisible() {
+        RunSession session = visibleSession();
+        Budget budget = visibleBudget;
+        current = budget;
+        if (expired) {
+            // expire() came before the visible run was announced, or raced with it.
+            budget.expire();
+        }
+        long deadline = clock.nanoTime() + caseDeadlineMillis * NANOS_PER_MILLI;
+        Watchdog timer = Watchdog.start(clock, deadline, deadline, budget::expire, NOTHING);
+        RunSession.Outcome outcome;
+        try {
+            outcome = session.run(visibleInvocation);
+        } finally {
+            timer.cancel();
+        }
+        session.seal();
+        current = null;
+        if (outcome.status() != Status.RUNTIME_ERROR) {
+            return new VisibleOutcome(outcome.status(), null);
+        }
+        if (spec.judgesThrows() && outcome.thrown() instanceof Exception) {
+            // The objective judges a thrown Exception as the method's answer, as it does on a hidden case.
+            return new VisibleOutcome(Status.OK, null);
+        }
+        return new VisibleOutcome(Status.RUNTIME_ERROR, describe(outcome.thrown()));
     }
 
     /**
@@ -282,6 +366,21 @@ public final class Harness {
         return List.copyOf(made);
     }
 
+    /** The visible case (M1 step 6), made and checked as the hidden cases are; SpecError when the objective cannot make it. */
+    private static Case visibleCase(ObjectiveSpec spec) {
+        Case kase;
+        try {
+            kase = spec.makeCase(CaseRng.forCase(VISIBLE_SEED, spec.id(), 0), 0);
+        } catch (RuntimeException e) {
+            throw new SpecError("the objective " + spec.id() + " could not make its visible case: " + e, e);
+        }
+        if (kase == null) {
+            throw new SpecError("the objective " + spec.id() + " made no visible case");
+        }
+        validate(spec, roots(spec), kase, 0);
+        return kase;
+    }
+
     /** The case's call must be one the harness can make and read back, with the API objects its plot has. */
     private static void validate(ObjectiveSpec spec, List<StructureRules.Root> roots, Case kase, int index) {
         Call call = kase.call();
@@ -321,13 +420,16 @@ public final class Harness {
     }
 
     /**
-     * Strategy.run or the called methods, each looked up once on a scratch loader (classes are loaded, not
-     * initialized: no player code runs): the compile_error diagnostic for the first one missing.
+     * Strategy.run or the called methods of the hidden cases and the visible case, each looked up once on a scratch
+     * loader (classes are loaded, not initialized: no player code runs): the compile_error diagnostic for the first
+     * one missing.
      */
-    private Optional<Diagnostic> missingMethod() {
+    public Optional<Diagnostic> missingMethod() {
         PlayerClassLoader loader = classes.newLoader();
         Set<String> seen = new HashSet<>();
-        for (Case kase : cases) {
+        List<Case> called = new ArrayList<>(cases);
+        called.add(visibleCase);
+        for (Case kase : called) {
             Call call = kase.call();
             if (!seen.add(call.signature())) {
                 continue;

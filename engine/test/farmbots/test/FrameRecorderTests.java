@@ -61,8 +61,8 @@ final class FrameRecorderTests {
             f.drone.watch("done", true);
             List<String> frames = f.recorder.finish().frames();
             equal("{\"t\":7,\"a\":\"end\",\"x\":1,\"y\":0,\"d\":{\"1,0\":{\"crop\":\"WHEAT\",\"plantedAt\":7,\"moisture\":0},"
-                    + "\"0,1\":{\"crop\":\"CORN\",\"plantedAt\":3,\"moisture\":0}},\"w\":{\"planted\":2,\"done\":true}}",
-                    frames.get(frames.size() - 1), "end frame");
+                    + "\"0,1\":{\"crop\":\"CORN\",\"plantedAt\":3,\"moisture\":0}},\"w\":{\"planted\":2,\"done\":true},\"shelf\":null}",
+                    frames.get(frames.size() - 1), "end frame: shelf last, null without a shelf (M1 step 6)");
         });
 
         kit.test("frames: keeps the first 4,999 frames plus the end frame and counts every attempted frame", () -> {
@@ -140,7 +140,7 @@ final class FrameRecorderTests {
             f.drone.watch("inf", Double.NEGATIVE_INFINITY);
             f.drone.watch("b", false);
             String end = f.recorder.finish().frames().get(0);
-            check(end.endsWith("\"w\":{\"i\":-7,\"d\":2.5,\"nan\":\"NaN\",\"inf\":\"-Infinity\",\"b\":false}}"), "values: " + end);
+            check(end.endsWith("\"w\":{\"i\":-7,\"d\":2.5,\"nan\":\"NaN\",\"inf\":\"-Infinity\",\"b\":false},\"shelf\":null}"), "values: " + end);
         });
 
         kit.test("frames: snapshot() returns the frames so far plus an end frame, without finishing", () -> {

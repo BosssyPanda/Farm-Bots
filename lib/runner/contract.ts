@@ -665,7 +665,7 @@ export type SubmitResult =
   | { readonly accepted: false; readonly reason: "already-running" };
 
 /**
- * The client side of a run (M1 step 10). Interface only: M1 step 10 implements it.
+ * The client side of a run (M1 step 10), implemented by `createRunController` in lib/client/runController.ts.
  *
  * - Single flight: at most one run is in flight. submit() while running is refused and changes
  *   nothing; it never queues.

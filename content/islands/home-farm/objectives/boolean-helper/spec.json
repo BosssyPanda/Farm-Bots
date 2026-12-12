@@ -1,0 +1,24 @@
+{
+  "id": "boolean-helper",
+  "title": "Boolean Helper",
+  "ib": {
+    "primary": "B2.3.4",
+    "subskills": ["write a method that returns true or false", "return the result of a comparison"]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 20,
+  "structureRules": [
+    { "kind": "requiresMethod", "method": "isRipe", "params": ["int"], "returns": "boolean", "caller": "harness" }
+  ],
+  "roots": [],
+  "hints": [
+    "The farm calls isRipe with a crop's growth, from 0 to 20, and reads the true or false it returns. A crop is ripe when its growth is 5 or more, so growth 5 is ripe.",
+    "Compare growth with 5. A comparison such as growth >= 5 is already true or false, so you can return it as it is.",
+    "public boolean isRipe(int growth) {\n    return growth ________ 5;\n}"
+  ],
+  "starter": { "fails": "ripe-right" },
+  "fakes": [
+    { "name": "greater-than", "fails": "ripe-right", "why": "Tests growth > 5, so a crop with growth 5 counts as not ripe." }
+  ]
+}

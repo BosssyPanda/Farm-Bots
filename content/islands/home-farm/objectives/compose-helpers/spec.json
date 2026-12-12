@@ -1,0 +1,25 @@
+{
+  "id": "compose-helpers",
+  "title": "Compose Helpers",
+  "ib": {
+    "primary": "B2.3.4",
+    "subskills": ["call one method from another", "use a method inside a loop"]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    { "kind": "requiresMethod", "method": "cropYield", "params": ["int"], "returns": "int", "caller": "harness" },
+    { "kind": "requiresMethod", "method": "totalYield", "params": ["int"], "returns": "int", "caller": "harness" }
+  ],
+  "roots": [],
+  "hints": [
+    "The farm calls both methods. cropYield gets one water level: cropYield(3) is 3 * 2 + 1 = 7. totalYield gets the highest level, maxWater, and adds up the yields of every level from 0 to maxWater.",
+    "cropYield needs just one return line. In totalYield, keep a running total: loop the level from 0 up to and including maxWater, and add cropYield(level) each time round. Then return the total.",
+    "public int totalYield(int maxWater) {\n    int total = 0;\n    for (int level = 0; level ________ maxWater; level++) {\n        total = total + ________(level);\n    }\n    return total;\n}"
+  ],
+  "starter": { "fails": "crop-yield-right" },
+  "fakes": [
+    { "name": "misses-last-level", "fails": "total-yield-right", "why": "Its loop stops before maxWater, so it leaves out the last level's yield." }
+  ]
+}

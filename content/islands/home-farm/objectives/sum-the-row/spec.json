@@ -1,0 +1,25 @@
+{
+  "id": "sum-the-row",
+  "title": "Sum the Row",
+  "ib": {
+    "primary": "B2.3.3",
+    "subskills": ["keep a running total inside a loop", "use the total after the loop ends"]
+  },
+  "wrapper": "strategy-body",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [],
+  "roots": [],
+  "hints": [
+    "drone.scan().moisture() reads the moisture of the tile under Bossy, a number from 0 to 9. Bossy starts on (0, 0), and row 0 is farm.width() tiles long.",
+    "Make an int called total that starts at 0. In a for loop over the row, add the reading of the tile under Bossy to total, then move east unless it is the last tile. After the loop, an if statement picks the crop.",
+    "int total = 0;\nfor (int x = 0; x < farm.width(); x++) {\n    total = total + drone.scan().________();\n    // move east unless this is the last tile\n}\nif (total ________ 30) {\n    drone.plant(Crop.WHEAT);\n} else {\n    drone.plant(Crop.________);\n}"
+  ],
+  "starter": { "fails": "right-crop" },
+  "fakes": [
+    { "name": "skips-first-tile", "fails": "right-crop", "why": "Moves east before it reads, so it never adds the reading of (0, 0)." },
+    { "name": "greater-than", "fails": "right-crop", "why": "Plants wheat only when the total is more than 30, so a total of exactly 30 gets carrot." },
+    { "name": "decides-inside-the-loop", "fails": "nothing-else-planted", "why": "Picks and plants a crop inside the loop instead of once after it, so every tile of the row gets a crop." },
+    { "name": "no-loop", "fails": "read-in-a-loop", "why": "Writes out one read for each tile a row can have, behind ifs on farm.width(), with no loop." }
+  ]
+}

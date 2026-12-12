@@ -20,28 +20,42 @@ const TONE_MAPPINGS: Readonly<Record<ToneMappingMode, ToneMapping>> = {
 /** Device pixel ratio between 1 and 2: sharp on HiDPI screens, never 3x. */
 const DPR_RANGE: [number, number] = [1, 2];
 
-/** The rig places the camera on mount; this only sets the lens (FOV 30°) and clip range. */
-const CAMERA = { fov: CAMERA_FOV_DEG, near: 0.5, far: 400 } as const;
+/** An island scene's clip range; the World Map passes its own, far wider one. */
+const ISLAND_CLIP = Object.freeze({ near: 0.5, far: 400 });
+
+export interface CanvasClip {
+  readonly near: number;
+  readonly far: number;
+}
 
 interface WorldCanvasProps {
   readonly activity: SceneActivity;
   readonly reducedMotion: boolean;
   readonly toneMapping?: ToneMappingMode;
   readonly onRendererStats?: (stats: RendererStats) => void;
+  /** Near and far clip planes in metres. */
+  readonly clip?: CanvasClip;
+  /** Shadow maps on (island scenes) or off (the World Map draws no shadow pass). */
+  readonly shadows?: boolean;
+  /** When set, the canvas region is an image with this accessible name (the World Map). */
+  readonly label?: string;
   readonly children: ReactNode;
 }
 
 /**
  * The world's WebGL canvas: frames on demand only (the render governor decides when), sRGB output,
- * AgX or Neutral tone mapping, DPR at most 2, default PCF shadows. Loads nothing from the network.
- * A lost WebGL context shows a DOM message instead of a silently frozen picture.
+ * AgX tone mapping (founder ruling 2026-12-08; Neutral only for the /dev/world comparison toggle),
+ * DPR at most 2, default PCF shadows unless turned off. The rig places the camera; this sets only the
+ * lens (FOV 30°) and clip range. Loads nothing from the network. A lost WebGL context shows a DOM
+ * message instead of a silently frozen picture.
  */
 export function WorldCanvas(props: WorldCanvasProps): ReactElement {
-  const { activity, reducedMotion, toneMapping = "agx", onRendererStats, children } = props;
+  const { activity, reducedMotion, toneMapping = "agx", onRendererStats, clip = ISLAND_CLIP, shadows = true, label, children } = props;
   const frameRef = useRef<HTMLDivElement>(null);
   const [contextLost, setContextLost] = useState(false);
   const [onScreen, setOnScreen] = useState(true);
   const gl = useMemo(() => ({ toneMapping: TONE_MAPPINGS[toneMapping], outputColorSpace: SRGBColorSpace }), [toneMapping]);
+  const camera = useMemo(() => ({ fov: CAMERA_FOV_DEG, near: clip.near, far: clip.far }), [clip.near, clip.far]);
 
   useEffect(() => {
     const frame = frameRef.current;
@@ -55,7 +69,16 @@ export function WorldCanvas(props: WorldCanvasProps): ReactElement {
 
   return (
     <div ref={frameRef} className={styles.canvasFrame}>
-      <Canvas frameloop="demand" dpr={DPR_RANGE} gl={gl} shadows="percentage" camera={CAMERA}>
+      {/* The image role sits on the canvas's own wrapper, so the context-lost alert beside it stays announced. */}
+      <Canvas
+        frameloop="demand"
+        dpr={DPR_RANGE}
+        gl={gl}
+        shadows={shadows ? "percentage" : false}
+        camera={camera}
+        role={label === undefined ? undefined : "img"}
+        aria-label={label}
+      >
         <GovernorDriver activity={activity} reducedMotion={reducedMotion} onScreen={onScreen} contextLost={contextLost} />
         <ContextLossWatch onChange={setContextLost} />
         <ToneMappingInvalidate mode={toneMapping} />

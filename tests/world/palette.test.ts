@@ -21,4 +21,8 @@ describe("WORLD_COLORS", () => {
     ]);
     expect([WORLD_COLORS.wheat, WORLD_COLORS.pumpkin, WORLD_COLORS.cursor]).toEqual(["#D8A84E", "#E0653C", "#E0653C"]);
   });
+
+  it("draws the World Map's suggested ring in sun and its highlighted ring in accent, as the brief names", () => {
+    expect([WORLD_COLORS.suggestedRing, WORLD_COLORS.highlightRing]).toEqual(["#FFD27A", "#E0653C"]);
+  });
 });

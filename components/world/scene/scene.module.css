@@ -120,3 +120,12 @@
   white-space: nowrap;
   border: 0;
 }
+
+/* The World Map fills whatever box its page gives it; [ui]'s labels sit over it. */
+.mapRoot {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--scene-sky);
+}

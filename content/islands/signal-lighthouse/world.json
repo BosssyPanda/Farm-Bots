@@ -1,0 +1,14 @@
+{
+  "v": 1,
+  "id": "signal-lighthouse",
+  "anchor": {
+    "x": 35,
+    "z": -37
+  },
+  "radius": 12.5,
+  "model": null,
+  "mapProxy": null,
+  "approach": [],
+  "music": null,
+  "unlock": null
+}

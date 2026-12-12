@@ -4,7 +4,7 @@ import { CameraControls, type CameraControlsImpl } from "@react-three/drei";
 import { useThree } from "@react-three/fiber";
 import { useEffect, useLayoutEffect, useRef, type ReactElement, type RefObject } from "react";
 import { tileCenter, type FieldPlacement } from "@/components/world/cursor/pick";
-import { SOIL_HEIGHT_M } from "@/components/world/islands/home-farm/layout";
+import { SOIL_HEIGHT_M } from "@/components/world/islands/base/layout";
 import type { SceneActivity, SceneBridge } from "@/components/world/scene/sceneBridge";
 import type { FarmModel } from "@/lib/sim/farmModel";
 import {

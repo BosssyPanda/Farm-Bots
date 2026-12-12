@@ -1,0 +1,14 @@
+{
+  "v": 1,
+  "id": "hedge-maze",
+  "anchor": {
+    "x": -18,
+    "z": -96
+  },
+  "radius": 12.5,
+  "model": null,
+  "mapProxy": null,
+  "approach": [],
+  "music": null,
+  "unlock": null
+}

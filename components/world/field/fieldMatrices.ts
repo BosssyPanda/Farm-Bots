@@ -5,7 +5,7 @@
  */
 import { Matrix4, Quaternion, Vector3 } from "three";
 import { tileCenter, type FieldPlacement } from "@/components/world/cursor/pick";
-import { SOIL_HEIGHT_M } from "@/components/world/islands/home-farm/layout";
+import { SOIL_HEIGHT_M } from "@/components/world/islands/base/layout";
 import type { PlotSize } from "@/lib/sim/types";
 import type { TileRef } from "@/lib/stores/selection";
 

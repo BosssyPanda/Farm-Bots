@@ -5,11 +5,12 @@ import { createSceneActivity, createSceneBridge } from "@/components/world/scene
 describe("createSceneActivity", () => {
   it("starts still and reports what the scene parts set", () => {
     const activity = createSceneActivity();
-    expect(activity.read()).toEqual({ bossyMoving: false, cameraMoving: false, ambient: false });
+    expect(activity.read()).toEqual({ bossyMoving: false, cameraMoving: false, liftMoving: false, ambient: false });
     activity.setBossyMoving(true);
     activity.setCameraMoving(true);
+    activity.setLiftMoving(true);
     activity.setAmbient(true);
-    expect(activity.read()).toEqual({ bossyMoving: true, cameraMoving: true, ambient: true });
+    expect(activity.read()).toEqual({ bossyMoving: true, cameraMoving: true, liftMoving: true, ambient: true });
     activity.setCameraMoving(false);
     expect(activity.read().cameraMoving).toBe(false);
   });

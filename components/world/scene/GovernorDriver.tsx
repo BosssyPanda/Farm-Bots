@@ -40,6 +40,7 @@ function inputFor(now: Shown, shown: Shown, props: GovernorDriverProps): Governo
     playing: usePlaybackStore.getState().playing,
     cameraMoving: motion.cameraMoving,
     bossyMoving: motion.bossyMoving,
+    liftMoving: motion.liftMoving,
     hoverChanged: now.hover !== shown.hover,
     frameChanged: now.target !== shown.target || now.frameIndex !== shown.frameIndex,
     ambient: motion.ambient,

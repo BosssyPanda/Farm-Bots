@@ -1,6 +1,6 @@
 {
-  "label": "fixture: real catalog copy (9 islands, 3 Home Farm objectives)",
+  "label": "fixture: real catalog copy (9 islands, 33 objectives)",
   "removedBy": "integration PR: lib/content catalog + lib/game/progress (M1 steps 9-10)",
-  "provenance": "backend handoff 1b catalog/home-farm.real.json (sha256 fd646a91ed4abddb4d86d93ae7fd4245e48942ef2b37860f554d6549c92590ff), unwrapped; its real label: lib/content/catalog.generated.json from content:gen at m1-foundation b102371: all 9 islands and the Home Farm objectives",
-  "sha256": "5b0b9948767d65228664031075398e83f48fd90815e816f2baaf01a56c4d0542"
+  "provenance": "backend handoff catalog-5b/catalog.real.json (sha256 440b380e5e05ee69df458aa621513ef9ff2611751c1ae2d9bac96070089334d0), unwrapped, 2026-12-12; its real label: lib/content/catalog.generated.json from content:gen at m1-foundation 07fff0c (pushed): all 9 islands and all 33 ported objectives",
+  "sha256": "63dac24943fc47a241941eeb97ddd87c6e428e22b967170e703f83ef0e96a0f5"
 }

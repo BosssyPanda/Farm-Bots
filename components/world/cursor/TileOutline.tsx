@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactElement } from "react";
-import { SOIL_HEIGHT_M } from "@/components/world/islands/home-farm/layout";
+import { SOIL_HEIGHT_M } from "@/components/world/islands/base/layout";
 import { WORLD_COLORS } from "@/components/world/palette";
 import { useSelectionStore, type SelectionState } from "@/lib/stores/selection";
 import { tileCenter, type FieldPlacement } from "./pick";

@@ -2,7 +2,7 @@
 
 import type { ThreeEvent } from "@react-three/fiber";
 import type { ReactElement } from "react";
-import { SOIL_HEIGHT_M } from "@/components/world/islands/home-farm/layout";
+import { SOIL_HEIGHT_M } from "@/components/world/islands/base/layout";
 import { hoverTile, useSelectionStore, type TileRef } from "@/lib/stores/selection";
 import { placementRect, worldPointToTile, type FieldPlacement } from "./pick";
 

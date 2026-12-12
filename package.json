@@ -19,6 +19,7 @@
     "qa:e2e": "playwright test e2e/qa",
     "budget": "node scripts/budget.mjs",
     "mocks:report": "node scripts/qa/mocks-report.mjs",
+    "world:registry": "node scripts/world/registry.mjs",
     "ui:copy-monaco": "node scripts/ui/copy-monaco.mjs",
     "ui:tokens": "node scripts/ui/tokens.mjs",
     "art:build": "blender -b --factory-startup --threads 4 --python-exit-code 1 -P art/blender/build.py -- --asset",

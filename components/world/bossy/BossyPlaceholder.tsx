@@ -4,7 +4,7 @@ import { useFrame } from "@react-three/fiber";
 import { useEffect, useLayoutEffect, useMemo, useRef, type ReactElement } from "react";
 import { MathUtils, type Group } from "three";
 import { tileCenter, type FieldPlacement } from "@/components/world/cursor/pick";
-import { SOIL_HEIGHT_M } from "@/components/world/islands/home-farm/layout";
+import { SOIL_HEIGHT_M } from "@/components/world/islands/base/layout";
 import { WORLD_COLORS } from "@/components/world/palette";
 import type { SceneActivity } from "@/components/world/scene/sceneBridge";
 import type { FarmModel } from "@/lib/sim/farmModel";

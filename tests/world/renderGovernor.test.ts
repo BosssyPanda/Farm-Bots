@@ -16,14 +16,24 @@ const still: GovernorInput = {
   playing: false,
   cameraMoving: false,
   bossyMoving: false,
+  liftMoving: false,
   hoverChanged: false,
   frameChanged: false,
   ambient: false,
 };
 
-const motionInputs = ["playing", "cameraMoving", "bossyMoving", "hoverChanged", "frameChanged"] as const;
-const changeInputs = ["cameraMoving", "bossyMoving", "hoverChanged", "frameChanged"] as const;
-const everything: GovernorInput = { ...still, playing: true, cameraMoving: true, bossyMoving: true, hoverChanged: true, frameChanged: true, ambient: true };
+const motionInputs = ["playing", "cameraMoving", "bossyMoving", "liftMoving", "hoverChanged", "frameChanged"] as const;
+const changeInputs = ["cameraMoving", "bossyMoving", "liftMoving", "hoverChanged", "frameChanged"] as const;
+const everything: GovernorInput = {
+  ...still,
+  playing: true,
+  cameraMoving: true,
+  bossyMoving: true,
+  liftMoving: true,
+  hoverChanged: true,
+  frameChanged: true,
+  ambient: true,
+};
 
 describe("decideFrameRate", () => {
   it("draws nothing when nothing moves and nothing is ambient", () => {

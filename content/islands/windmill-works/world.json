@@ -1,0 +1,14 @@
+{
+  "v": 1,
+  "id": "windmill-works",
+  "anchor": {
+    "x": 52,
+    "z": -18
+  },
+  "radius": 12.5,
+  "model": null,
+  "mapProxy": null,
+  "approach": [],
+  "music": null,
+  "unlock": null
+}

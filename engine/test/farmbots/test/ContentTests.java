@@ -104,6 +104,20 @@ final class ContentTests {
             equal("requires-nested-loop", starter.diagnostics().get(0).code(), "its finding");
         });
 
+        kit.test("content: every objective makes its visible case one past its hidden cases, so never a pinned edge case", () -> {
+            for (ObjectiveSpec spec : Content.registry().values()) {
+                int index = spec.caseCount();
+                equal(index, Harness.visibleIndex(spec), spec.id() + ": the visible index");
+                equal(spec.makeCase(CaseRng.forCase(Harness.VISIBLE_SEED, spec.id(), index), index).label(), Harness.visibleCase(spec).label(),
+                        spec.id() + ": the visible case is case " + index + " of the visible seed");
+            }
+            // Both sort objectives pin a one-stall shelf at case 0; the visible shelf always has stalls to sort.
+            for (String id : List.of("tidy-the-stalls", "pick-the-best")) {
+                int stalls = Harness.visibleCase(objective(id)).plot().shelf().length;
+                check(stalls >= 2, id + ": the visible shelf holds " + stalls + " stalls");
+            }
+        });
+
         kit.test("content: sweep-the-field pins its extremes on every seed: case 0 is the 3 by 2 field, case 1 the 8 by 6", () -> {
             // Fix round 1 item 5 (finding 11): with every size random, a run could miss the largest field, where a fake that
             // plants its first rows from nested loops and the rest from one flat loop shows most.

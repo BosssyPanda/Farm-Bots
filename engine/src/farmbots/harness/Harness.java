@@ -63,8 +63,9 @@ import java.util.regex.Pattern;
  * engine call and the run is time_limit. A case that never calls the engine cannot be stopped; the
  * command's watchdog then writes {@link #timeLimitVerdict()} itself and halts the JVM.
  *
- * <p>An objective run (run mode with a registered objective, M1 step 6) also runs the visible case first: case 0
- * of the objective's fixed {@link #VISIBLE_SEED}, so the player sees the same small field on every Run. It runs
+ * <p>An objective run (run mode with a registered objective, M1 step 6) also runs the visible case first: a typical
+ * case, one past the hidden cases ({@link #visibleIndex}), from the objective's fixed {@link #VISIBLE_SEED}, so the
+ * player sees the same field on every Run and never a pinned edge case. It runs
  * exactly as a hidden case runs (its own loader and budget, Strategy.run or the case's call), except that its
  * session records frames for the replay, and it never counts toward the verdict. The harness only runs it: the
  * command reads the replay from {@link #visibleSession()}, so grading never touches the replay.
@@ -73,8 +74,9 @@ public final class Harness {
     /** The harness's own check, first in every verdict: every case finished without an error or a limit. */
     public static final String COMPLETES = "completes";
     /**
-     * The run seed of the visible field (M1 step 6): the visible case is case 0 of CaseRng.forCase(VISIBLE_SEED,
-     * objective id, 0), a stream fixed per objective, independent of the run id that seeds the hidden cases.
+     * The run seed of the visible field (M1 step 6): the visible case is case n of CaseRng.forCase(VISIBLE_SEED,
+     * objective id, n), with n = {@link #visibleIndex}, a stream fixed per objective, independent of the run id that
+     * seeds the hidden cases.
      */
     public static final long VISIBLE_SEED = 0L;
 
@@ -121,7 +123,7 @@ public final class Harness {
     private final Set<String> sampledApis;
     private final long sampledMask;
     private final List<Case> cases;
-    /** The visible field's case (M1 step 6): case 0 of VISIBLE_SEED. */
+    /** The visible field's case (M1 step 6): {@link #visibleCase(ObjectiveSpec)}. */
     private final Case visibleCase;
     /** The visible run's session, budget and call, made by visibleSession(). */
     private volatile RunSession visibleSession;
@@ -366,18 +368,27 @@ public final class Harness {
         return List.copyOf(made);
     }
 
+    /**
+     * The visible case's index (M1 step 6): one past the hidden cases. Objectives pin their edge cases (one stall, no
+     * crops, the shortest run) among the hidden indexes, so this index always makes a typical case.
+     */
+    public static int visibleIndex(ObjectiveSpec spec) {
+        return spec.caseCount();
+    }
+
     /** The visible case (M1 step 6), made and checked as the hidden cases are; SpecError when the objective cannot make it. */
-    private static Case visibleCase(ObjectiveSpec spec) {
+    public static Case visibleCase(ObjectiveSpec spec) {
+        int index = visibleIndex(spec);
         Case kase;
         try {
-            kase = spec.makeCase(CaseRng.forCase(VISIBLE_SEED, spec.id(), 0), 0);
+            kase = spec.makeCase(CaseRng.forCase(VISIBLE_SEED, spec.id(), index), index);
         } catch (RuntimeException e) {
             throw new SpecError("the objective " + spec.id() + " could not make its visible case: " + e, e);
         }
         if (kase == null) {
             throw new SpecError("the objective " + spec.id() + " made no visible case");
         }
-        validate(spec, roots(spec), kase, 0);
+        validate(spec, roots(spec), kase, index);
         return kase;
     }
 

@@ -484,8 +484,9 @@ describe.runIf(runJdkTests)("farmbots.jar run mode", () => {
     }, SLOW_TEST_MS);
   });
 
-  // M1 step 6: a run request for a registered objective answers the visible field's replay (case 0 of the
-  // objective's fixed visible seed, from its start keyframe) plus the hidden cases' verdict, in one JVM.
+  // M1 step 6: a run request for a registered objective answers the visible field's replay (a typical case one
+  // past the hidden ones, from the objective's fixed visible seed and its start keyframe) plus the hidden cases'
+  // verdict, in one JVM.
   describe("objective runs", () => {
     const harvestReference = () =>
       readFileSync(new URL("../../content/islands/home-farm/objectives/harvest-til-done/solution/Strategy.java", import.meta.url), "utf8");

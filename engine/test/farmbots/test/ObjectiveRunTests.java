@@ -104,9 +104,10 @@ final class ObjectiveRunTests {
         return run(requestJson, registry(), DEADLINE_MILLIS, GRACE_MILLIS).envelope();
     }
 
-    /** The visible case: case 0 of the objective's fixed visible seed. */
+    /** The visible case: case caseCount (one past the hidden cases) of the objective's fixed visible seed. */
     static Case visible(ObjectiveSpec spec) {
-        return spec.makeCase(CaseRng.forCase(Harness.VISIBLE_SEED, spec.id(), 0), 0);
+        int index = spec.caseCount();
+        return spec.makeCase(CaseRng.forCase(Harness.VISIBLE_SEED, spec.id(), index), index);
     }
 
     static List<Long> longs(int[] values) {

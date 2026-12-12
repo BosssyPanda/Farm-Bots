@@ -37,7 +37,7 @@ import java.util.function.Function;
  * <ul>
  *   <li><b>Objective run</b> (M1 step 6): the registry knows the request's objectiveId. The files compile through
  *       the objective's Gate (Harness.gate: its structure rules and unlocked features, as in drill mode). The
- *       harness's visible case (case 0 of the objective's fixed visible seed) runs first, exactly as a hidden case
+ *       harness's visible case (a typical case one past the hidden ones, from the objective's fixed visible seed) runs first, exactly as a hidden case
  *       runs (Strategy.run for a strategy body; the case's call for a method the harness calls, so wrapper-none
  *       objectives need no run()), recording frames: its replay, start keyframe and output become the envelope's
  *       run part. Then the hidden cases, seeded by the run id, give the verdict. The status is the visible run's

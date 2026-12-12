@@ -184,7 +184,8 @@ export interface RunResponseV2 {
   readonly diagnostics: ReadonlyArray<Diagnostic>;
   /**
    * What ran on the field: the replay, its ticks and the program's output. On an objective run it is the
-   * visible case (case 0 from the objective's fixed visible seed, the same on every run), run exactly as
+   * visible case (a typical case, one past the hidden ones, from the objective's fixed visible seed: the
+   * same on every run and never a pinned edge case), run exactly as
    * the harness runs a hidden case: display only, the verdict decides. null when nothing ran on the field:
    * gate_error, compile_error, infra_error, a time_limit before player code started, drill mode, and the
    * statuses built without an engine envelope (memory_limit, objective_locked, runner_busy,

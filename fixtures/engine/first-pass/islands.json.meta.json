@@ -1,0 +1,6 @@
+{
+  "label": "fixture: the 9 catalog islands (id, name, order, goal, HL), no objectives",
+  "removedBy": "integration PR: lib/content catalog + lib/game/progress (M1 steps 9-10)",
+  "provenance": "hand-made from AGENTS.md §3 at origin/m1-foundation 35538f6; backend's catalog does not exist yet",
+  "sha256": "a1e0b6e2b819f894b4a0834274cd86c0aede87cd5ab542e1a224bf9e4a5e37d6"
+}

@@ -1,0 +1,7 @@
+{
+  "/(game)/map/page": "/map",
+  "/_not-found/page": "/_not-found",
+  "/api/run/route": "/api/run",
+  "/dev/ui/page": "/dev/ui",
+  "/page": "/"
+}

@@ -1,0 +1,34 @@
+/*
+ * The M2 design system stylesheet (M2.4). app/globals.css imports it after
+ * app/legacy.css, which keeps v1's page exactly as it was until the cutover.
+ *
+ * - No preflight: v1's page keeps its own reset. lib/design/base.css resets only
+ *   inside `.ds` roots.
+ * - Theme variables sit in layer(theme); none of their names is a v1 variable.
+ * - Utilities are unlayered and come after legacy.css, so a design-system class
+ *   beats a v1 element rule. They are generated only from the folders listed
+ *   below, never from v1 files: source(none) turns automatic detection off.
+ *   A folder that does not exist yet is skipped.
+ */
+@import "tailwindcss/theme.css" layer(theme);
+@import "./theme.generated.css";
+@import "./base.css";
+@import "tailwindcss/utilities.css" source(none);
+
+@source "../../components/ui";
+@source "../../components/icons";
+@source "../../components/cockpit";
+@source "../../components/screens";
+@source "../../components/cinematics";
+@source "../../components/world";
+@source "../../lib/ui";
+@source "../../lib/editor";
+@source "../../app/dev";
+@source "../../app/title";
+@source "../../app/map";
+@source "../../app/island";
+@source "../../app/research";
+@source "../../app/codex";
+@source "../../app/settings";
+@source "../../app/not-found.tsx";
+@source "../../app/global-error.tsx";

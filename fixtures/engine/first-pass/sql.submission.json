@@ -1,0 +1,5 @@
+{
+  "v": 1,
+  "objectiveId": "harvest-totals",
+  "query": "SELECT crop, SUM(amount) AS total\nFROM harvests\nGROUP BY crop\nORDER BY total DESC;"
+}

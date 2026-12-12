@@ -1,0 +1,116 @@
+/**
+ * The frame of every new screen (brief-ui-w2 step 2): the skip link, an optional
+ * top bar (wordmark, a slot for the screen, Map and Settings), and <main id="main">.
+ *
+ * Laptops and desktops only (founder, 2026-12-07), in CSS alone so the server
+ * render is right before hydration: below 1024 px main stays (one main landmark,
+ * every bit of content inside a landmark) and shows the narrow-window notice,
+ * while the skip link, the top bar and the game content are display: none.
+ * From 1024 px the notice is display: none.
+ *
+ * A server component; the text-size effect is a small client child. Static: no motion.
+ */
+import Link from "next/link";
+import type { ReactElement, ReactNode } from "react";
+import { Icon } from "@/components/icons/Icon";
+import { DsRoot } from "@/components/ui/DsRoot";
+import { PressableLink } from "@/components/ui/PressableLink";
+import { cx } from "@/lib/ui/cx";
+import { SHELL_COPY } from "./copy";
+import { TextScaleSync } from "./TextScaleSync";
+
+export const SHELL_ROUTES = ["map", "settings"] as const;
+export type ShellRoute = (typeof SHELL_ROUTES)[number];
+
+const HREFS: Readonly<Record<ShellRoute, string>> = { map: "/map", settings: "/settings" };
+const MAIN_ID = "main";
+const NOTICE_HEADING_ID = "fb-narrow-notice";
+
+/** Parked above the window until focused, then shown at the top left. */
+const SKIP_LINK =
+  "fixed top-3 left-3 z-50 inline-flex h-10 -translate-y-16 items-center rounded-md bg-surface-3 px-4 font-ui " +
+  "text-ui-md font-semibold text-ink shadow-overlay focus:translate-y-0 focus-visible:focus-ring max-laptop:hidden";
+const WORDMARK = "shrink-0 rounded-sm font-display text-display-sm text-ink focus-visible:focus-ring";
+
+export interface AppShellProps {
+  readonly children: ReactNode;
+  /** The top bar; the title poster has none. */
+  readonly topBar?: boolean;
+  /** The nav link marked aria-current="page". */
+  readonly current?: ShellRoute;
+  /** The screen's own part of the top bar, e.g. the island name and its ring. */
+  readonly barContent?: ReactNode;
+  /** Locks the page to the window height (the map and island views); otherwise the page scrolls. */
+  readonly fullHeight?: boolean;
+  /**
+   * Classes for the box around the game content, e.g. the title poster. It is a
+   * flex box; give the direction here (default "flex-col"), so two direction
+   * classes never compete.
+   */
+  readonly contentClassName?: string;
+}
+
+function TopBar({ current, children }: { readonly current?: ShellRoute; readonly children?: ReactNode }): ReactElement {
+  return (
+    <header className="flex min-h-14 shrink-0 flex-wrap items-center gap-x-6 gap-y-2 border-b border-surface-3 bg-surface px-5 py-2 max-laptop:hidden">
+      <Link href={HREFS.map} className={WORDMARK}>
+        {SHELL_COPY.wordmark}
+      </Link>
+      <div className="flex min-w-0 flex-1 items-center gap-4">{children}</div>
+      <nav aria-label={SHELL_COPY.navLabel}>
+        <ul className="flex items-center gap-2">
+          {SHELL_ROUTES.map((route) => (
+            <li key={route}>
+              <PressableLink
+                href={HREFS[route]}
+                variant={route === current ? "secondary" : "ghost"}
+                size="sm"
+                aria-current={route === current ? "page" : undefined}
+              >
+                {SHELL_COPY.nav[route]}
+              </PressableLink>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </header>
+  );
+}
+
+function NarrowNotice(): ReactElement {
+  return (
+    <section
+      data-fb-notice="narrow-viewport"
+      aria-labelledby={NOTICE_HEADING_ID}
+      className="flex flex-1 items-center justify-center p-6 laptop:hidden"
+    >
+      <div className="flex max-w-md flex-col items-center gap-4 rounded-xl bg-surface-2 px-8 py-10 text-center shadow-overlay">
+        <Icon name="info" className="text-focus" />
+        <h1 id={NOTICE_HEADING_ID} className="font-display text-display-md text-ink">
+          {SHELL_COPY.notice}
+        </h1>
+      </div>
+    </section>
+  );
+}
+
+export function AppShell(props: AppShellProps): ReactElement {
+  const { children, topBar = true, current, barContent, fullHeight = false, contentClassName } = props;
+  return (
+    <DsRoot className={cx("flex flex-col", fullHeight ? "h-dvh overflow-hidden" : "min-h-dvh")}>
+      <TextScaleSync />
+      <a href={`#${MAIN_ID}`} className={SKIP_LINK}>
+        {SHELL_COPY.skipLink}
+      </a>
+      {topBar && <TopBar current={current}>{barContent}</TopBar>}
+      <main
+        id={MAIN_ID}
+        tabIndex={-1}
+        className="flex min-h-0 flex-1 flex-col focus-visible:outline-none focus-visible:[box-shadow:none]"
+      >
+        <NarrowNotice />
+        <div className={cx("flex min-h-0 flex-1 max-laptop:hidden", contentClassName ?? "flex-col")}>{children}</div>
+      </main>
+    </DsRoot>
+  );
+}

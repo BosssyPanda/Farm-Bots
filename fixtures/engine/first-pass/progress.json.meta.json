@@ -1,0 +1,6 @@
+{
+  "label": "fixture: new-player progress (0 of 77 concepts done, every island open)",
+  "removedBy": "integration PR: lib/content catalog + lib/game/progress (M1 steps 9-10)",
+  "provenance": "hand-made from AGENTS.md §3 at origin/m1-foundation 35538f6 and handoff 1b's first-pass rule (every island open, next suggested); no save exists yet",
+  "sha256": "894cf7e710626ae911af76089ac5eb9bfe0e4d4a64fb2e72250b1cc7cf5984b3"
+}

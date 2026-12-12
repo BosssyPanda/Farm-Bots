@@ -1,3 +1,4 @@
-# Local-only intermediates (raw PNG pairs, traces). Mirrors m1's proof/*/work/ rule,
-# which lives in the root .gitignore that the play lane does not edit.
-*/work/
+# Local-only intermediates (raw PNG pairs, traces) at any depth, such as
+# proof/M2/play/ui/work/. Mirrors m1's proof/*/work/ rule, which lives in the root
+# .gitignore that the play lane does not edit.
+**/work/

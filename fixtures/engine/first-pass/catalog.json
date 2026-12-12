@@ -1,0 +1,1376 @@
+{
+  "catalogVersion": 1,
+  "islands": [
+    {
+      "id": "home-farm",
+      "name": "Home Farm",
+      "order": 1,
+      "goal": "Fields won't plant themselves.",
+      "hlOnly": false,
+      "objectives": [
+        "first-sprout",
+        "store-the-reading",
+        "split-the-harvest",
+        "valve-check",
+        "decode-the-code",
+        "ripeness-check",
+        "threshold-flag",
+        "classify-moisture",
+        "field-grader",
+        "the-long-rows",
+        "sum-the-row",
+        "sweep-the-field",
+        "field-pattern",
+        "harvest-til-done",
+        "count-the-digits",
+        "write-a-helper",
+        "boolean-helper",
+        "compose-helpers",
+        "name-scan"
+      ]
+    },
+    {
+      "id": "market-town",
+      "name": "Market Town",
+      "order": 2,
+      "goal": "Stalls are chaos. Sort them.",
+      "hlOnly": false,
+      "objectives": [
+        "stock-the-stall",
+        "field-stats",
+        "threshold-count",
+        "improving-scores",
+        "clamp-the-signal",
+        "pass-the-tokens",
+        "find-the-crop",
+        "fast-market",
+        "tidy-the-stalls",
+        "pick-the-best",
+        "grid-totals"
+      ]
+    },
+    {
+      "id": "harbor-warehouse",
+      "name": "Harbor Warehouse",
+      "order": 3,
+      "goal": "Crates in, crates out.",
+      "hlOnly": false,
+      "objectives": []
+    },
+    {
+      "id": "clockwork-workshop",
+      "name": "Clockwork Workshop",
+      "order": 4,
+      "goal": "Machines need blueprints.",
+      "hlOnly": false,
+      "objectives": []
+    },
+    {
+      "id": "archive-tower",
+      "name": "Archive Tower",
+      "order": 5,
+      "goal": "Every harvest gets recorded.",
+      "hlOnly": false,
+      "objectives": []
+    },
+    {
+      "id": "signal-lighthouse",
+      "name": "Signal Lighthouse",
+      "order": 6,
+      "goal": "Talk to ships in ones and zeros.",
+      "hlOnly": false,
+      "objectives": []
+    },
+    {
+      "id": "windmill-works",
+      "name": "Windmill Works",
+      "order": 7,
+      "goal": "Keep the mill turning.",
+      "hlOnly": false,
+      "objectives": []
+    },
+    {
+      "id": "hedge-maze",
+      "name": "Hedge Maze",
+      "order": 8,
+      "goal": "Find the way out. Then find it faster.",
+      "hlOnly": true,
+      "objectives": [
+        "mastery-garden",
+        "recursive-factorial",
+        "recursive-power"
+      ]
+    },
+    {
+      "id": "observatory",
+      "name": "Observatory",
+      "order": 9,
+      "goal": "Predict the harvest before it happens.",
+      "hlOnly": true,
+      "objectives": []
+    }
+  ],
+  "objectives": [
+    {
+      "id": "first-sprout",
+      "island": "home-farm",
+      "title": "First Sprout",
+      "ib": {
+        "primary": "B2.3.1",
+        "secondary": [],
+        "subskills": [
+          "run instructions one after another",
+          "call a method on an object"
+        ]
+      },
+      "wrapper": "strategy-body",
+      "featuresUnlocked": [],
+      "unlocks": [],
+      "caseCount": 20,
+      "briefing": "# First Sprout\n\nBossy needs wheat on three tiles of the top row: (1, 0), (2, 0) and (3, 0). Bossy starts on (0, 0), the top-left tile.\n\nWrite the drone's instructions in order. The drone runs them one after another, from the top line down.\n\nLesson: [Sequence](lesson:B2.3.1)\n",
+      "hints": [
+        "Bossy starts on (0, 0), the top-left tile. The three targets are (1, 0), (2, 0) and (3, 0): one, two and three tiles east of the start.",
+        "The drone runs your lines one after another, from the top. Move one tile east, then plant. Do that once for each target.",
+        "drone.moveEast();\ndrone.plant(Crop.WHEAT);\ndrone.________();\ndrone.plant(Crop.________);\n// one more move and plant for (3, 0)"
+      ],
+      "starter": [
+        {
+          "name": "Strategy.java",
+          "content": "// Plant wheat on (1, 0), (2, 0) and (3, 0).\n// Bossy starts on (0, 0): move east, then plant.\ndrone.moveEast();\ndrone.plant(Crop.WHEAT);\n",
+          "readOnly": false
+        }
+      ]
+    },
+    {
+      "id": "store-the-reading",
+      "island": "home-farm",
+      "title": "Store the Reading",
+      "ib": {
+        "primary": "B2.1.1",
+        "secondary": [],
+        "subskills": [
+          "declare a variable with a type",
+          "store a value in a variable and use it later"
+        ]
+      },
+      "wrapper": "strategy-body",
+      "featuresUnlocked": [],
+      "unlocks": [],
+      "caseCount": 24,
+      "briefing": "# Store the Reading\n\nTwo ripe crops grow side by side: one on Bossy's tile, (0, 0), and one on (1, 0). Swap them. The crop from (0, 0) goes to (1, 0), and the crop from (1, 0) goes to (0, 0). Every field grows a different pair.\n\ndrone.harvest() hands back the crop it picked. Store each one in a variable of type Crop, so you still have it when it is time to plant.\n\nLesson: [Variables and types](lesson:B2.1.1)\n",
+      "hints": [
+        "Bossy starts on (0, 0), and the other crop grows on (1, 0), one tile east. drone.harvest() picks the crop under the drone and hands it back as a Crop value. drone.plant(crop) plants whatever Crop you give it.",
+        "Once a crop is picked, its tile is empty and forgets it. Keep each harvest in its own Crop variable: pick both crops first, then plant each one on the other tile.",
+        "Crop first = drone.harvest();\ndrone.moveEast();\nCrop second = drone.________();\ndrone.plant(________);\ndrone.moveWest();\ndrone.plant(________);"
+      ],
+      "starter": [
+        {
+          "name": "Strategy.java",
+          "content": "// Swap the crops on (0, 0) and (1, 0).\n// This stores the first harvest in a variable. Pick the second crop too,\n// then plant each crop on the other tile.\nCrop first = drone.harvest();\n",
+          "readOnly": false
+        }
+      ]
+    },
+    {
+      "id": "split-the-harvest",
+      "island": "home-farm",
+      "title": "Split the Harvest",
+      "ib": {
+        "primary": "B2.1.1",
+        "secondary": [],
+        "subskills": [
+          "divide two ints and keep only the whole part",
+          "turn an int into a double to keep the decimal"
+        ]
+      },
+      "wrapper": "none",
+      "featuresUnlocked": [],
+      "unlocks": [],
+      "caseCount": 24,
+      "briefing": "# Split the Harvest\n\nThe harvest goes into baskets. The farm calls your two methods with different numbers of crops and basket sizes. Each method has one line to finish: you fill in the line after return.\n\n- fullBaskets: how many baskets the crops fill completely. 18 crops in baskets of 4 fill 4 full baskets.\n- exactBaskets: the same division with the decimal kept. 18 crops in baskets of 4 fill 4.5 baskets.\n\nAn int holds whole numbers only, so dividing one int by another drops the remainder. A double keeps the decimal.\n\nLesson: [Variables and types](lesson:B2.1.1)\n",
+      "hints": [
+        "The farm calls both methods with a number of crops, from 0 to 999, and a basket size, from 1 to 12. 18 crops in baskets of 4 fill 4 baskets completely, with 2 crops over: 4.5 baskets in all.",
+        "Dividing an int by an int gives an int and drops the remainder: 18 / 4 is 4, which is the full baskets. To keep the decimal, make one side a double before you divide: (double) crops is crops as a double.",
+        "public int fullBaskets(int crops, int basketSize) {\n    return crops ________ basketSize;\n}\n\npublic double exactBaskets(int crops, int basketSize) {\n    return (________) crops / basketSize;\n}"
+      ],
+      "starter": [
+        {
+          "name": "Strategy.java",
+          "content": "public class Strategy {\n    // Return how many baskets the crops fill completely: fullBaskets(18, 4) is 4.\n    public int fullBaskets(int crops, int basketSize) {\n        return 0;\n    }\n\n    // Return how many baskets the crops fill, decimal kept: exactBaskets(18, 4) is 4.5.\n    public double exactBaskets(int crops, int basketSize) {\n        return 0.0;\n    }\n}\n",
+          "readOnly": false
+        }
+      ]
+    },
+    {
+      "id": "valve-check",
+      "island": "home-farm",
+      "title": "Valve Check",
+      "ib": {
+        "primary": "B2.1.1",
+        "secondary": [],
+        "subskills": [
+          "find a remainder with %",
+          "find a whole quotient with /",
+          "test whether a number is even with % and =="
+        ]
+      },
+      "wrapper": "none",
+      "featuresUnlocked": [],
+      "unlocks": [],
+      "caseCount": 24,
+      "briefing": "# Valve Check\n\nThe irrigation valve runs in cycles of 5 ticks. The farm calls your three methods with different ticks, from 0 up to 999. Each method has one line to finish: you fill in the line after return.\n\n- remainder: how many ticks into the current cycle the valve is. At tick 17 that is 2.\n- cycles: how many full cycles have passed. At tick 17 that is 3.\n- isEven: true when the tick is even. isEven(17) is false.\n\nLesson: [Variables and types](lesson:B2.1.1)\n",
+      "hints": [
+        "The farm calls each method with a tick, from 0 to 999. The valve's cycle is 5 ticks long, so at tick 17 it has finished 3 cycles and is 2 ticks into the next one.",
+        "Two operators split a division: / gives how many whole times 5 fits (17 / 5 is 3), and % gives what is left over (17 % 5 is 2). A tick is even when dividing it by 2 leaves nothing over, and a comparison such as x == 0 is already true or false.",
+        "public int remainder(int tick) {\n    return tick ________ 5;\n}\n\npublic int cycles(int tick) {\n    return tick ________ 5;\n}\n\npublic boolean isEven(int tick) {\n    return tick % 2 ________ 0;\n}"
+      ],
+      "starter": [
+        {
+          "name": "Strategy.java",
+          "content": "public class Strategy {\n    // Return how many ticks into its 5-tick cycle the valve is: remainder(17) is 2.\n    public int remainder(int tick) {\n        return 0;\n    }\n\n    // Return how many full 5-tick cycles have passed: cycles(17) is 3.\n    public int cycles(int tick) {\n        return 0;\n    }\n\n    // Return true when the tick is even: isEven(17) is false.\n    public boolean isEven(int tick) {\n        return false;\n    }\n}\n",
+          "readOnly": false
+        }
+      ]
+    },
+    {
+      "id": "decode-the-code",
+      "island": "home-farm",
+      "title": "Decode the Code",
+      "ib": {
+        "primary": "B2.1.1",
+        "secondary": [],
+        "subskills": [
+          "keep the last digit of a number with % 10",
+          "drop digits from the right with /",
+          "combine / and % to read any digit"
+        ]
+      },
+      "wrapper": "none",
+      "featuresUnlocked": [],
+      "unlocks": [],
+      "caseCount": 24,
+      "briefing": "# Decode the Code\n\nThe gate controller shows a 4-digit code. The farm calls your three methods with different codes, from 1000 to 9999, and each method reads one digit. Each method has one line to finish: you fill in the line after return.\n\n- ones: the last digit. ones(5238) is 8.\n- tens: the second digit from the right. tens(5238) is 3.\n- thousands: the first digit. thousands(5238) is 5.\n\nLesson: [Variables and types](lesson:B2.1.1)\n",
+      "hints": [
+        "The farm calls each method with a 4-digit code, from 1000 to 9999. In 5238 the thousands digit is 5, the tens digit is 3 and the ones digit is 8.",
+        "% 10 keeps only the last digit: 5238 % 10 is 8. / 10 drops the last digit: 5238 / 10 is 523. Drop digits until the one you want is last, then keep it with % 10. For the thousands digit, one division is enough.",
+        "public int ones(int code) {\n    return code ________ 10;\n}\n\npublic int tens(int code) {\n    return (code / ________) % 10;\n}\n\npublic int thousands(int code) {\n    return code / ________;\n}"
+      ],
+      "starter": [
+        {
+          "name": "Strategy.java",
+          "content": "public class Strategy {\n    // Return the code's last digit: ones(5238) is 8.\n    public int ones(int code) {\n        return 0;\n    }\n\n    // Return the code's second digit from the right: tens(5238) is 3.\n    public int tens(int code) {\n        return 0;\n    }\n\n    // Return the code's first digit: thousands(5238) is 5.\n    public int thousands(int code) {\n        return 0;\n    }\n}\n",
+          "readOnly": false
+        }
+      ]
+    },
+    {
+      "id": "ripeness-check",
+      "island": "home-farm",
+      "title": "Ripeness Check",
+      "ib": {
+        "primary": "B2.3.2",
+        "secondary": [],
+        "subskills": [
+          "compare values to get true or false",
+          "join two conditions with &&",
+          "run a statement only when a condition holds"
+        ]
+      },
+      "wrapper": "strategy-body",
+      "featuresUnlocked": [],
+      "unlocks": [],
+      "caseCount": 24,
+      "briefing": "# Ripeness Check\n\nOne crop grows on Bossy's tile, (0, 0). Harvest it only when both of these are true: the crop is ripe, and the tile's moisture is below 50. Otherwise, leave it to grow.\n\ndrone.scan() reads the tile under the drone. Each test you make on it gives true or false, and && is true only when both sides are.\n\nLesson: [Selection](lesson:B2.3.2)\n",
+      "hints": [
+        "drone.scan() reads the tile under the drone. Its ripe() says whether the crop is ready to pick, and its moisture() gives the tile's moisture as a whole number.",
+        "Each test gives true or false: tile.ripe() is one, and tile.moisture() < 50 is another. Join them with &&, which is true only when both sides are, and harvest inside an if that checks the result.",
+        "Tile tile = drone.scan();\nboolean mature = tile.________();\nboolean dryEnough = tile.moisture() ________ 50;\nif (mature ________ dryEnough) {\n    drone.harvest();\n}"
+      ],
+      "starter": [
+        {
+          "name": "Strategy.java",
+          "content": "// Harvest the crop on (0, 0) only when it is ripe and its moisture is below 50.\n// Right now this harvests every time. Scan the tile first, then decide.\ndrone.harvest();\n",
+          "readOnly": false
+        }
+      ]
+    },
+    {
+      "id": "threshold-flag",
+      "island": "home-farm",
+      "title": "Threshold Flag",
+      "ib": {
+        "primary": "B2.3.2",
+        "secondary": [],
+        "subskills": [
+          "join conditions with || and &&",
+          "turn a condition around with !",
+          "decide each action with if"
+        ]
+      },
+      "wrapper": "strategy-body",
+      "featuresUnlocked": [],
+      "unlocks": [],
+      "caseCount": 24,
+      "briefing": "# Threshold Flag\n\nThree flags stand in the top row: the water flag on (0, 0), the range flag on (1, 0) and the cool flag on (2, 0). Raise a flag by planting wheat on its tile. Leave the tile empty to keep the flag down.\n\nfarm.moisture() holds the day's readings: [0] is the moisture and [1] is the temperature.\n\n- Water flag: up when the moisture is below 30 or the temperature is above 35.\n- Range flag: up when the moisture is from 30 to 60.\n- Cool flag: up when the temperature is not above 35.\n\nLesson: [Selection](lesson:B2.3.2)\n",
+      "hints": [
+        "farm.moisture() holds the day's two readings: [0] is the moisture and [1] is the temperature. The flags stand on (0, 0), (1, 0) and (2, 0), and wheat on a flag's tile means that flag is up.",
+        "Work out each flag as a boolean first. || is true when either side is, && only when both sides are, and ! turns true into false. Then, on each flag's tile, plant wheat only if its boolean is true, and move east to the next flag.",
+        "boolean needsWater = moisture < 30 ________ temperature > 35;\nboolean inRange = moisture >= 30 ________ moisture <= 60;\nboolean notHot = ________(temperature > 35);\nif (needsWater) {\n    drone.plant(Crop.WHEAT);\n}\ndrone.moveEast();\n// the same for inRange, then for notHot"
+      ],
+      "starter": [
+        {
+          "name": "Strategy.java",
+          "content": "// Raise a flag by planting wheat on its tile; leave the tile empty to keep it down.\n// (0, 0) water flag: moisture below 30 or temperature above 35.\n// (1, 0) range flag: moisture from 30 to 60.\n// (2, 0) cool flag: temperature not above 35.\n// Right now this raises all three. Decide each flag from the readings.\nint moisture = farm.moisture()[0];\nint temperature = farm.moisture()[1];\ndrone.plant(Crop.WHEAT);\ndrone.moveEast();\ndrone.plant(Crop.WHEAT);\ndrone.moveEast();\ndrone.plant(Crop.WHEAT);\n",
+          "readOnly": false
+        }
+      ]
+    },
+    {
+      "id": "classify-moisture",
+      "island": "home-farm",
+      "title": "Classify the Moisture",
+      "ib": {
+        "primary": "B2.3.2",
+        "secondary": [],
+        "subskills": [
+          "pick exactly one branch with if, else if and else",
+          "test number ranges in order"
+        ]
+      },
+      "wrapper": "strategy-body",
+      "featuresUnlocked": [],
+      "unlocks": [],
+      "caseCount": 24,
+      "briefing": "# Classify the Moisture\n\nThree empty tiles wait in the top row: (0, 0), (1, 0) and (2, 0). Each one has its own moisture, and each needs exactly one crop:\n\n- below 30: a carrot\n- from 30 to 69: wheat\n- 70 or more: corn\n\nLesson: [Selection](lesson:B2.3.2)\n",
+      "hints": [
+        "drone.scan().moisture() reads the moisture of the tile under the drone. The three tiles are (0, 0), (1, 0) and (2, 0), and each one has its own reading.",
+        "On each tile, read the moisture, then pick exactly one crop with if, else if and else: test below 30 first, then below 70, and let else catch the rest. Move east and do the same for the next tile.",
+        "int moisture = drone.scan().moisture();\nif (moisture < 30) {\n    drone.plant(Crop.CARROT);\n} else if (moisture ________ 70) {\n    drone.plant(Crop.________);\n} ________ {\n    drone.plant(Crop.CORN);\n}\ndrone.moveEast();\n// read the next tile's moisture and decide again"
+      ],
+      "starter": [
+        {
+          "name": "Strategy.java",
+          "content": "// Plant on (0, 0), (1, 0) and (2, 0), each by its own moisture:\n// below 30 a carrot, from 30 to 69 wheat, 70 or more corn.\n// Right now this plants wheat on (0, 0) whatever the moisture.\n// Decide by the reading, then do the same for the next two tiles.\nint moisture = drone.scan().moisture();\ndrone.plant(Crop.WHEAT);\n",
+          "readOnly": false
+        }
+      ]
+    },
+    {
+      "id": "field-grader",
+      "island": "home-farm",
+      "title": "The Field Grader",
+      "ib": {
+        "primary": "B2.3.2",
+        "secondary": [],
+        "subskills": [
+          "chain decisions: work out a grade, then act on it",
+          "test the highest grade first in an else-if ladder",
+          "compare Strings with equals"
+        ]
+      },
+      "wrapper": "strategy-body",
+      "featuresUnlocked": [],
+      "unlocks": [],
+      "caseCount": 24,
+      "briefing": "# The Field Grader\n\nEvery field gets a score from 0 to 100, in farm.moisture()[0]. Grade it: 90 or more is an A, 80 or more a B, 70 or more a C, and anything lower an F.\n\nThen act on the grade:\n\n- Plant on Bossy's tile, (0, 0): a pumpkin for an A, corn for a B, wheat for a C. An F field gets nothing.\n- For an A or a B, move east and harvest the ripe crop on (1, 0). For a C or an F, leave it.\n\nLesson: [Selection](lesson:B2.3.2)\n",
+      "hints": [
+        "farm.moisture()[0] holds the field's score, from 0 to 100. The grade decides two things: the crop for (0, 0), and whether to harvest the ripe crop on (1, 0).",
+        "Grade first, with an if, else if, else ladder that tests the highest grade first, and keep the grade in a String. Then plant by grade, and harvest (1, 0) only when the grade is an A or a B: || joins those two tests.",
+        "String grade;\nif (score >= 90) {\n    grade = \"A\";\n} else if (score >= ________) {\n    grade = \"B\";\n} else if (score >= 70) {\n    grade = \"C\";\n} ________ {\n    grade = \"F\";\n}\n// plant by grade, then:\nif (grade.equals(\"A\") ________ grade.equals(\"B\")) {\n    drone.moveEast();\n    drone.harvest();\n}"
+      ],
+      "starter": [
+        {
+          "name": "Strategy.java",
+          "content": "// Grade the score: 90 or more is an A, 80 or more a B, 70 or more a C, anything lower an F.\n// Plant on (0, 0) by grade: a pumpkin for an A, corn for a B, wheat for a C, nothing for an F.\n// Then, for an A or a B only, move east and harvest the crop on (1, 0).\nint score = farm.moisture()[0];\nString grade = \"F\";\n",
+          "readOnly": false
+        }
+      ]
+    },
+    {
+      "id": "the-long-rows",
+      "island": "home-farm",
+      "title": "The Long Rows",
+      "ib": {
+        "primary": "B2.3.3",
+        "secondary": [],
+        "subskills": [
+          "repeat the same steps with a for loop",
+          "use the field's width as the loop's limit"
+        ]
+      },
+      "wrapper": "strategy-body",
+      "featuresUnlocked": [],
+      "unlocks": [],
+      "caseCount": 24,
+      "briefing": "# The Long Rows\n\nPlant wheat on every tile of row 0, from (0, 0) to the east edge, and nowhere else. Bossy starts on (0, 0), and every tile starts empty. The rows are long now, and each field has its own width: from 3 tiles up to 12.\n\nWriting the same two lines twelve times is slow and easy to get wrong. Write them once, and repeat them once for each tile of the row.\n\nLesson: [Loops](lesson:B2.3.3)\n",
+      "hints": [
+        "Row 0 runs from (0, 0), where Bossy starts, to the east edge of the field. farm.width() says how many tiles the row has, and every tile starts empty.",
+        "Use a for loop that runs once for each tile: plant wheat, then move one tile east. Skip the move on the last tile, or Bossy flies off the field.",
+        "for (int x = 0; x < farm.________(); x++) {\n    drone.plant(Crop.WHEAT);\n    if (x < farm.width() - 1) {\n        drone.________();\n    }\n}"
+      ],
+      "starter": [
+        {
+          "name": "Strategy.java",
+          "content": "// Plant wheat on every tile of row 0, from (0, 0) to the east edge.\n// This plants only the tile Bossy starts on: repeat it for every tile of the row.\ndrone.plant(Crop.WHEAT);\n",
+          "readOnly": false
+        }
+      ]
+    },
+    {
+      "id": "sum-the-row",
+      "island": "home-farm",
+      "title": "Sum the Row",
+      "ib": {
+        "primary": "B2.3.3",
+        "secondary": [],
+        "subskills": [
+          "keep a running total inside a loop",
+          "use the total after the loop ends"
+        ]
+      },
+      "wrapper": "strategy-body",
+      "featuresUnlocked": [],
+      "unlocks": [],
+      "caseCount": 24,
+      "briefing": "# Sum the Row\n\nEvery tile of row 0 has a moisture reading from 0 to 9, and drone.scan().moisture() reads the tile under Bossy. Walk along row 0 from (0, 0) and add up all of its readings.\n\nWhen Bossy reaches the last tile of the row, plant on it: wheat if the readings add up to 30 or more, or carrot if they add up to less. Plant nothing else. Rows are 3 to 12 tiles long.\n\nLesson: [Loops](lesson:B2.3.3)\n",
+      "hints": [
+        "drone.scan().moisture() reads the moisture of the tile under Bossy, a number from 0 to 9. Bossy starts on (0, 0), and row 0 is farm.width() tiles long.",
+        "Make an int called total that starts at 0. In a for loop over the row, add the reading of the tile under Bossy to total, then move east unless it is the last tile. After the loop, an if statement picks the crop.",
+        "int total = 0;\nfor (int x = 0; x < farm.width(); x++) {\n    total = total + drone.scan().________();\n    // move east unless this is the last tile\n}\nif (total ________ 30) {\n    drone.plant(Crop.WHEAT);\n} else {\n    drone.plant(Crop.________);\n}"
+      ],
+      "starter": [
+        {
+          "name": "Strategy.java",
+          "content": "// Walk along row 0 and add up the moisture of every tile.\n// On the last tile, plant wheat if the total is 30 or more, or carrot if it is less.\n// This reads only the tile Bossy starts on, and plants nothing yet.\nint total = drone.scan().moisture();\n",
+          "readOnly": false
+        }
+      ]
+    },
+    {
+      "id": "sweep-the-field",
+      "island": "home-farm",
+      "title": "Sweep the Field",
+      "ib": {
+        "primary": "B2.3.3",
+        "secondary": [],
+        "subskills": [
+          "put a loop inside a loop",
+          "visit every cell of a grid row by row"
+        ]
+      },
+      "wrapper": "strategy-body",
+      "featuresUnlocked": [],
+      "unlocks": [],
+      "caseCount": 20,
+      "briefing": "# Sweep the Field\n\nPlant wheat on every tile of the field. Every tile starts empty, and Bossy starts on (0, 0), the top-left tile. Fields come in different sizes, from 3 by 2 up to 8 by 6.\n\nWork row by row: plant a whole row, then go to the start of the next one.\n\nLesson: [Loops](lesson:B2.3.3)\n",
+      "hints": [
+        "The field is farm.width() tiles wide and farm.height() rows tall, and every tile starts empty. Bossy starts on (0, 0), the top-left tile.",
+        "Use two loops, one inside the other. The inner loop plants one row, moving east between tiles. After each row, walk back to the west edge and move south, unless it was the last row.",
+        "for (int y = 0; y < farm.height(); y++) {\n    for (int x = 0; x < farm.________(); x++) {\n        drone.plant(Crop.WHEAT);\n        // move east unless this is the last tile of the row\n    }\n    // walk back west, then move south unless this is the last row\n}"
+      ],
+      "starter": [
+        {
+          "name": "Strategy.java",
+          "content": "// Plant wheat on every tile, row by row.\n// This plants only the tile Bossy starts on.\ndrone.plant(Crop.WHEAT);\n",
+          "readOnly": false
+        }
+      ]
+    },
+    {
+      "id": "field-pattern",
+      "island": "home-farm",
+      "title": "Triangular Nursery",
+      "ib": {
+        "primary": "B2.3.3",
+        "secondary": [],
+        "subskills": [
+          "put a loop inside a loop",
+          "make the inner loop's limit depend on the outer loop's counter"
+        ]
+      },
+      "wrapper": "strategy-body",
+      "featuresUnlocked": [],
+      "unlocks": [],
+      "caseCount": 20,
+      "briefing": "# Triangular Nursery\n\nPlant a triangle of wheat seedlings. Row 0 gets 1 seedling, row 1 gets 2, row 2 gets 3, and so on down every row of the field. Each row starts at the west edge, so the seedlings of row y go on (0, y) to (y, y). Plant nothing else.\n\nBossy starts on (0, 0). Fields have 3 to 8 rows, and each field is at least as wide as it is tall.\n\nLesson: [Loops](lesson:B2.3.3)\n",
+      "hints": [
+        "The field has farm.height() rows, and every tile starts empty. Row 0 needs 1 seedling, on (0, 0). Row 1 needs 2, on (0, 1) and (1, 1). Row y needs y + 1, from (0, y) to (y, y).",
+        "Use two loops, one inside the other. The outer loop goes through the rows. The inner loop plants one row, so it runs y + 1 times: its limit uses the outer loop's counter. After each row, walk back west to x = 0, then move south unless it was the last row.",
+        "for (int y = 0; y < farm.height(); y++) {\n    for (int x = 0; x <= ________; x++) {\n        drone.plant(Crop.WHEAT);\n        if (x < y) {\n            drone.________();\n        }\n    }\n    // walk back west to x = 0, then move south unless this is the last row\n}"
+      ],
+      "starter": [
+        {
+          "name": "Strategy.java",
+          "content": "// Plant a triangle of wheat: row 0 gets 1 seedling, row 1 gets 2, row 2 gets 3,\n// and so on down every row of the field, each row starting at the west edge.\n// This plants only row 0.\ndrone.plant(Crop.WHEAT);\n",
+          "readOnly": false
+        }
+      ]
+    },
+    {
+      "id": "harvest-til-done",
+      "island": "home-farm",
+      "title": "Harvest til Done",
+      "ib": {
+        "primary": "B2.3.3",
+        "secondary": [],
+        "subskills": [
+          "repeat while a condition holds",
+          "stop a loop when the data says so"
+        ]
+      },
+      "wrapper": "strategy-body",
+      "featuresUnlocked": [],
+      "unlocks": [],
+      "caseCount": 24,
+      "briefing": "# Harvest til Done\n\nA run of ripe crops starts on Bossy's tile, (0, 0), and goes east. The first empty tile ends it. Every field is different: a run can be as short as 1 crop, or fill every tile of the row except the last one.\n\nHarvest every crop of the run, and stop on the empty tile. Leave the crops past it alone.\n\nLesson: [Loops](lesson:B2.3.3)\n",
+      "hints": [
+        "Bossy starts on (0, 0). Ripe crops run east from there, and the first empty tile ends the run. drone.scan() reads the tile under the drone, and its ripe() says whether there is something to harvest.",
+        "You do not know how long the run is, so repeat while the tile under the drone is ripe: harvest it, then move one tile east. The loop stops by itself on the empty tile.",
+        "while (drone.scan().________()) {\n    drone.harvest();\n    drone.________();\n}"
+      ],
+      "starter": [
+        {
+          "name": "Strategy.java",
+          "content": "// Harvest the ripe crops east of (0, 0), and stop on the first empty tile.\n// This harvests one tile. The run can be longer: repeat until the tile is empty.\ndrone.harvest();\n",
+          "readOnly": false
+        }
+      ]
+    },
+    {
+      "id": "count-the-digits",
+      "island": "home-farm",
+      "title": "Count the Digits",
+      "ib": {
+        "primary": "B2.3.3",
+        "secondary": [],
+        "subskills": [
+          "repeat while a condition holds",
+          "shrink a number with / 10 until nothing is left"
+        ]
+      },
+      "wrapper": "strategy-body",
+      "featuresUnlocked": [],
+      "unlocks": [],
+      "caseCount": 24,
+      "briefing": "# Count the Digits\n\nThe sensor on Bossy's tile, (0, 0), shows a number, and drone.scan().moisture() reads it. The number is a whole number from 1 up to 2147483647, so it has 1 to 10 digits.\n\nPlant one wheat for each digit of the number, in row 0 from (0, 0) east, and nothing else. The number 80435 has 5 digits, so it needs wheat on (0, 0) to (4, 0). You can't see how many digits a number has before you start: take digits off its end until none are left.\n\nLesson: [Loops](lesson:B2.3.3)\n",
+      "hints": [
+        "drone.scan().moisture() on (0, 0) reads the number. For a whole number n, n / 10 drops its last digit: 80435 / 10 is 8043, and 7 / 10 is 0.",
+        "You can't know how many digits the number has before you start, so repeat while it is above 0. Each time round, plant one wheat, drop the last digit with / 10, and move east if digits are left.",
+        "int number = drone.scan().moisture();\nwhile (number ________ 0) {\n    drone.plant(Crop.WHEAT);\n    number = number / ________;\n    if (number > 0) {\n        drone.moveEast();\n    }\n}"
+      ],
+      "starter": [
+        {
+          "name": "Strategy.java",
+          "content": "// The sensor on (0, 0) shows a number. Plant one wheat for each of its digits,\n// in row 0 from (0, 0) east.\n// This plants one wheat, whatever the number: repeat while digits are left.\nint number = drone.scan().moisture();\ndrone.plant(Crop.WHEAT);\n",
+          "readOnly": false
+        }
+      ]
+    },
+    {
+      "id": "write-a-helper",
+      "island": "home-farm",
+      "title": "Write a Helper",
+      "ib": {
+        "primary": "B2.3.4",
+        "secondary": [],
+        "subskills": [
+          "write a method with a parameter and a return value",
+          "return the answer instead of printing it"
+        ]
+      },
+      "wrapper": "none",
+      "featuresUnlocked": [],
+      "unlocks": [],
+      "caseCount": 24,
+      "briefing": "# Write a Helper\n\nSeeds ship in packs of 6. Write the method packs: the farm calls it with a number of crops, and it returns how many full packs of 6 those crops fill. Leftover crops don't make a pack, so packs(20) is 3.\n\nThe farm tests packs with many numbers of crops, from 0 up to 999.\n\nLesson: [Methods](lesson:B2.3.4)\n",
+      "hints": [
+        "The farm calls packs with a number of crops and reads the number it returns. A pack holds exactly 6 crops. Crops left over that can't fill a pack don't count.",
+        "Dividing one int by another in Java drops the remainder: 20 / 6 is 3. That is exactly the number of full packs. Hand it back with return.",
+        "public int packs(int crops) {\n    return ________ / ________;\n}"
+      ],
+      "starter": [
+        {
+          "name": "Strategy.java",
+          "content": "public class Strategy {\n    // The farm calls packs with a number of crops.\n    // Return how many full packs of 6 they fill: packs(20) is 3.\n    public int packs(int crops) {\n        return 0;\n    }\n}\n",
+          "readOnly": false
+        }
+      ]
+    },
+    {
+      "id": "boolean-helper",
+      "island": "home-farm",
+      "title": "Boolean Helper",
+      "ib": {
+        "primary": "B2.3.4",
+        "secondary": [],
+        "subskills": [
+          "write a method that returns true or false",
+          "return the result of a comparison"
+        ]
+      },
+      "wrapper": "none",
+      "featuresUnlocked": [],
+      "unlocks": [],
+      "caseCount": 20,
+      "briefing": "# Boolean Helper\n\nA crop is ripe when its growth is 5 or more. Write the method isRipe: the farm calls it with a crop's growth, from 0 to 20, and it returns true when the crop is ripe and false when it is not.\n\nLesson: [Methods](lesson:B2.3.4)\n",
+      "hints": [
+        "The farm calls isRipe with a crop's growth, from 0 to 20, and reads the true or false it returns. A crop is ripe when its growth is 5 or more, so growth 5 is ripe.",
+        "Compare growth with 5. A comparison such as growth >= 5 is already true or false, so you can return it as it is.",
+        "public boolean isRipe(int growth) {\n    return growth ________ 5;\n}"
+      ],
+      "starter": [
+        {
+          "name": "Strategy.java",
+          "content": "public class Strategy {\n    // The farm calls isRipe with a crop's growth.\n    // Return true when the growth is 5 or more, and false when it is less.\n    public boolean isRipe(int growth) {\n        return false;\n    }\n}\n",
+          "readOnly": false
+        }
+      ]
+    },
+    {
+      "id": "compose-helpers",
+      "island": "home-farm",
+      "title": "Compose Helpers",
+      "ib": {
+        "primary": "B2.3.4",
+        "secondary": [],
+        "subskills": [
+          "call one method from another",
+          "use a method inside a loop"
+        ]
+      },
+      "wrapper": "none",
+      "featuresUnlocked": [],
+      "unlocks": [],
+      "caseCount": 24,
+      "briefing": "# Compose Helpers\n\nA field watered to level water gives water * 2 + 1 crops. Write cropYield(water) to work that out for one level. Then write totalYield(maxWater): the crops of levels 0, 1, 2 and so on up to maxWater, added together. totalYield(4) is 1 + 3 + 5 + 7 + 9 = 25.\n\nThe farm calls both methods. Let totalYield call cropYield for each level, so the rule for one level lives in one place.\n\nLesson: [Methods](lesson:B2.3.4)\n",
+      "hints": [
+        "The farm calls both methods. cropYield gets one water level: cropYield(3) is 3 * 2 + 1 = 7. totalYield gets the highest level, maxWater, and adds up the yields of every level from 0 to maxWater.",
+        "cropYield needs just one return line. In totalYield, keep a running total: loop the level from 0 up to and including maxWater, and add cropYield(level) each time round. Then return the total.",
+        "public int totalYield(int maxWater) {\n    int total = 0;\n    for (int level = 0; level ________ maxWater; level++) {\n        total = total + ________(level);\n    }\n    return total;\n}"
+      ],
+      "starter": [
+        {
+          "name": "Strategy.java",
+          "content": "public class Strategy {\n    // The farm calls both methods.\n    // Return the crops one field gives at this water level: water * 2 + 1.\n    public int cropYield(int water) {\n        return 0;\n    }\n\n    // Return cropYield(0) + cropYield(1) + ... + cropYield(maxWater).\n    public int totalYield(int maxWater) {\n        return 0;\n    }\n}\n",
+          "readOnly": false
+        }
+      ]
+    },
+    {
+      "id": "name-scan",
+      "island": "home-farm",
+      "title": "Scan the Names",
+      "ib": {
+        "primary": "B2.1.2",
+        "secondary": [],
+        "subskills": [
+          "take out a one-letter substring with substring(i, i + 1)",
+          "go through a String index by index",
+          "compare Strings with equals(), not =="
+        ]
+      },
+      "wrapper": "none",
+      "featuresUnlocked": [],
+      "unlocks": [],
+      "caseCount": 24,
+      "briefing": "# Scan the Names\n\nBossy sorts the seed bags by their letters. Write the method countLetter: the farm calls it with a crop's name, such as \"CARROT\", and one letter, such as \"R\", both in capitals. It returns how many times the letter appears in the name, so countLetter(\"CARROT\", \"R\") is 2.\n\nNames run from 3 letters, such as \"PEA\", up to 11, \"CAULIFLOWER\". Some letters are not in the name at all: then the answer is 0.\n\nLesson: [Substrings](lesson:B2.1.2)\n",
+      "hints": [
+        "The farm calls countLetter with a crop's name, such as \"CARROT\", and a one-letter String, such as \"R\". name.length() is the number of letters. The first letter is at index 0, and the last at index name.length() - 1.",
+        "Go through the name one index at a time. name.substring(i, i + 1) is the one-letter String at index i. Compare it with letter using equals(), not ==, and count each match. Then return the count.",
+        "int count = 0;\nfor (int i = 0; i < name.________(); i++) {\n    if (name.substring(i, i + 1).________(letter)) {\n        count++;\n    }\n}\nreturn count;"
+      ],
+      "starter": [
+        {
+          "name": "Strategy.java",
+          "content": "public class Strategy {\n    // The farm calls countLetter with a crop's name and a one-letter String.\n    // Return how many times the letter appears in the name:\n    // countLetter(\"CARROT\", \"R\") is 2.\n    public int countLetter(String name, String letter) {\n        return 0;\n    }\n}\n",
+          "readOnly": false
+        }
+      ]
+    },
+    {
+      "id": "stock-the-stall",
+      "island": "market-town",
+      "title": "Stock the Stall",
+      "ib": {
+        "primary": "B2.2.2",
+        "secondary": [],
+        "subskills": [
+          "read an array element by its index",
+          "visit every element of an array with a loop",
+          "keep a running total, a lowest value and a highest value"
+        ]
+      },
+      "wrapper": "none",
+      "featuresUnlocked": [],
+      "unlocks": [],
+      "caseCount": 24,
+      "briefing": "# Stock the Stall\n\nEach market stall keeps its prices in an int[] array, one price for each crop it sells. Write three methods. The farm calls them with a different stall each time, from 1 price up to 12.\n\n- total(prices) returns all the prices added together.\n- lowest(prices) returns the lowest price.\n- highest(prices) returns the highest price.\n\nprices[0] is the first price, and prices[prices.length - 1] is the last. Every stall has at least one price.\n\nLesson: [Arrays](lesson:B2.2.2)\n",
+      "hints": [
+        "Each method gets one stall's prices as an int[]. prices[0] is the first price, prices.length says how many there are, and the last price is prices[prices.length - 1]. Every stall has at least one price.",
+        "Visit every index with a for loop that starts i at 0 and runs while i < prices.length. For total, add each price to a sum. For lowest, start from prices[0] and keep a price when it is smaller than the one you kept. highest works the same way, with larger.",
+        "public int lowest(int[] prices) {\n    int lowest = prices[0];\n    for (int i = 1; i < prices.________; i++) {\n        if (prices[i] ________ lowest) {\n            lowest = ________;\n        }\n    }\n    return lowest;\n}"
+      ],
+      "starter": [
+        {
+          "name": "Strategy.java",
+          "content": "// The farm calls each method with one stall's prices: at least 1 price, at most 12.\npublic class Strategy {\n    // Return all the prices added together.\n    public int total(int[] prices) {\n        return 0;\n    }\n\n    // Return the lowest price.\n    public int lowest(int[] prices) {\n        return 0;\n    }\n\n    // Return the highest price.\n    public int highest(int[] prices) {\n        return 0;\n    }\n}\n",
+          "readOnly": false
+        }
+      ]
+    },
+    {
+      "id": "field-stats",
+      "island": "market-town",
+      "title": "Field Stats",
+      "ib": {
+        "primary": "B2.2.2",
+        "secondary": [],
+        "subskills": [
+          "total the elements of an array and divide by its length",
+          "find the index of the largest element"
+        ]
+      },
+      "wrapper": "none",
+      "featuresUnlocked": [],
+      "unlocks": [],
+      "caseCount": 24,
+      "briefing": "# Field Stats\n\nThis season's harvest scores come in an int[] array, one score for each field. Write two methods. The farm calls them with a different list each time, from 1 score up to 12.\n\n- average(scores) returns the average as a whole number: the total of the scores divided by scores.length. Whole-number division drops the remainder, so 433 / 5 is 86.\n- bestIndex(scores) returns the index of the highest score. If two or more scores tie for highest, it returns the index of the first one.\n\nLesson: [Arrays](lesson:B2.2.2)\n",
+      "hints": [
+        "Each method gets the scores as an int[], and scores.length says how many there are. An index is a position in the array: scores[0] is at index 0. bestIndex returns a position, not a score.",
+        "For average, add every score in a loop, then divide the total by scores.length. An int divided by an int gives a whole number. For bestIndex, keep the index of the best score so far, starting at 0, and change it only when a later score is higher, not when it is equal.",
+        "public int bestIndex(int[] scores) {\n    int best = 0;\n    for (int i = 1; i < scores.length; i++) {\n        if (scores[i] ________ scores[best]) {\n            best = ________;\n        }\n    }\n    return ________;\n}"
+      ],
+      "starter": [
+        {
+          "name": "Strategy.java",
+          "content": "// The farm calls each method with a list of harvest scores: at least 1 score, at most 12.\npublic class Strategy {\n    // Return the average score: the total divided by scores.length, as a whole number.\n    public int average(int[] scores) {\n        return 0;\n    }\n\n    // Return the index of the highest score (the first one if there is a tie).\n    public int bestIndex(int[] scores) {\n        return 0;\n    }\n}\n",
+          "readOnly": false
+        }
+      ]
+    },
+    {
+      "id": "threshold-count",
+      "island": "market-town",
+      "title": "Threshold Count",
+      "ib": {
+        "primary": "B2.2.2",
+        "secondary": [],
+        "subskills": [
+          "count the elements of an array that pass a test",
+          "add up only the elements that pass a test",
+          "decide whether every element passes a test"
+        ]
+      },
+      "wrapper": "none",
+      "featuresUnlocked": [],
+      "unlocks": [],
+      "caseCount": 24,
+      "briefing": "# Threshold Count\n\nThe drones' battery levels come in an int[] array, each from 0 to 100. A level below 50 needs charging. A level of 50 or more is charged. Write three methods. The farm calls them with a different list each time, from 1 level up to 12.\n\n- needCharge(levels) returns how many levels are below 50.\n- chargedTotal(levels) returns the levels of 50 or more, added together.\n- allCharged(levels) returns true when no level is below 50, and false when at least one is.\n\nLesson: [Arrays](lesson:B2.2.2)\n",
+      "hints": [
+        "Each method gets the battery levels as an int[]. The line is 50: a level below 50 needs charging, and a level of exactly 50 counts as charged.",
+        "Loop over every index. In needCharge, add 1 to a count when levels[i] < 50. In chargedTotal, add levels[i] to a total when it is 50 or more. allCharged can call needCharge(levels) and check whether the answer is 0.",
+        "public int needCharge(int[] levels) {\n    int count = 0;\n    for (int i = 0; i < levels.length; i++) {\n        if (levels[i] ________ 50) {\n            count++;\n        }\n    }\n    return ________;\n}"
+      ],
+      "starter": [
+        {
+          "name": "Strategy.java",
+          "content": "// The farm calls each method with a list of battery levels: at least 1 level, at most 12.\n// A level below 50 needs charging. A level of 50 or more is charged.\npublic class Strategy {\n    // Return how many levels are below 50.\n    public int needCharge(int[] levels) {\n        return 0;\n    }\n\n    // Return the levels of 50 or more, added together.\n    public int chargedTotal(int[] levels) {\n        return 0;\n    }\n\n    // Return true when no level is below 50.\n    public boolean allCharged(int[] levels) {\n        return false;\n    }\n}\n",
+          "readOnly": false
+        }
+      ]
+    },
+    {
+      "id": "improving-scores",
+      "island": "market-town",
+      "title": "Improving Scores",
+      "ib": {
+        "primary": "B2.2.2",
+        "secondary": [],
+        "subskills": [
+          "compare each element with the one before it",
+          "loop over part of an array, from a start index to the end"
+        ]
+      },
+      "wrapper": "none",
+      "featuresUnlocked": [],
+      "unlocks": [],
+      "caseCount": 24,
+      "briefing": "# Improving Scores\n\nA field's scores improved if no score is lower than the one before it. Two equal scores in a row still count as improved. Write two methods. The farm calls them with a different list of scores each time, from 1 score up to 12.\n\n- improved(scores) returns true when the scores improved, and false when some score is lower than the one before it.\n- finalAverage(scores) returns a whole-number average. If the scores improved, it averages only the back half: the scores from index scores.length / 2 to the end. If not, it averages every score.\n\nFor the scores [20, 50, 50, 53, 80], improved returns true, and finalAverage returns (50 + 53 + 80) / 3 = 61.\n\nLesson: [Arrays](lesson:B2.2.2)\n",
+      "hints": [
+        "Compare each score with the one just before it: scores[i] and scores[i - 1]. Start i at 1, because index 0 has nothing before it. The back half starts at index scores.length / 2, and whole-number division drops the remainder.",
+        "In improved, return false as soon as scores[i] < scores[i - 1], and return true if the loop ends without finding one. In finalAverage, call improved(scores) to pick the start index, then add the scores from there to the end and divide by how many you added.",
+        "public int finalAverage(int[] scores) {\n    int start = 0;\n    if (improved(scores)) {\n        start = ________;\n    }\n    int sum = 0;\n    for (int i = start; i < scores.length; i++) {\n        sum = sum + scores[i];\n    }\n    return sum / (________);\n}"
+      ],
+      "starter": [
+        {
+          "name": "Strategy.java",
+          "content": "// The farm calls each method with a list of scores: at least 1 score, at most 12.\npublic class Strategy {\n    // Return true when no score is lower than the one before it.\n    public boolean improved(int[] scores) {\n        return false;\n    }\n\n    // If the scores improved, return the average of the back half (from index scores.length / 2).\n    // If not, return the average of every score. Use whole-number division.\n    public int finalAverage(int[] scores) {\n        return 0;\n    }\n}\n",
+          "readOnly": false
+        }
+      ]
+    },
+    {
+      "id": "clamp-the-signal",
+      "island": "market-town",
+      "title": "Clamp the Signal",
+      "ib": {
+        "primary": "B2.2.2",
+        "secondary": [],
+        "subskills": [
+          "change an array's elements in place",
+          "count the elements you change"
+        ]
+      },
+      "wrapper": "none",
+      "featuresUnlocked": [],
+      "unlocks": [],
+      "caseCount": 20,
+      "briefing": "# Clamp the Signal\n\nA sound signal comes in an int[] array, and some of its values are too loud. Write clamp(signal), which changes the array it is given: a value above 2000 becomes 2000, and a value below -2000 becomes -2000. Values from -2000 to 2000, those two included, stay as they are. clamp returns how many values it changed.\n\nThe farm reads the same array after your method ends, so write the new values into signal itself. A signal holds from 1 to 12 values.\n\nLesson: [Arrays](lesson:B2.2.2)\n",
+      "hints": [
+        "signal[i] = 2000; puts a new value into the array at index i. Your method gets the farm's own array, so the farm sees every value you change. 2000 and -2000 are allowed and stay as they are.",
+        "Loop over every index. If signal[i] is above 2000, set it to 2000 and add 1 to a count. Else, if it is below -2000, set it to -2000 and add 1. Return the count after the loop.",
+        "int changed = 0;\nfor (int i = 0; i < signal.length; i++) {\n    if (signal[i] > 2000) {\n        signal[i] = ________;\n        changed++;\n    } else if (signal[i] ________ -2000) {\n        signal[i] = ________;\n        changed++;\n    }\n}\nreturn changed;"
+      ],
+      "starter": [
+        {
+          "name": "Strategy.java",
+          "content": "// The farm calls clamp with a signal of 1 to 12 values, then reads the same array back.\npublic class Strategy {\n    // Change each value above 2000 to 2000, and each value below -2000 to -2000.\n    // Return how many values you changed.\n    public int clamp(int[] signal) {\n        int changed = 0;\n        return changed;\n    }\n}\n",
+          "readOnly": false
+        }
+      ]
+    },
+    {
+      "id": "pass-the-tokens",
+      "island": "market-town",
+      "title": "Pass the Tokens",
+      "ib": {
+        "primary": "B2.2.2",
+        "secondary": [],
+        "subskills": [
+          "move every element of an array one place along, in place",
+          "save an element before it is written over"
+        ]
+      },
+      "wrapper": "none",
+      "featuresUnlocked": [],
+      "unlocks": [],
+      "caseCount": 20,
+      "briefing": "# Pass the Tokens\n\nEach tile in a row holds some tokens, and the row is an int[] array. When the bell rings, every tile passes its tokens one place to the right, and the last tile passes its tokens around to the front. So [1, 2, 3, 4, 5] becomes [5, 1, 2, 3, 4].\n\nWrite passTokens(tokens), which changes the array it is given. The farm reads the same array after your method ends. A row holds from 1 to 12 tiles.\n\nLesson: [Arrays](lesson:B2.2.2)\n",
+      "hints": [
+        "tokens[tokens.length - 1] is the last tile. After the pass, index 0 holds what the last tile held, and every other index i holds what index i - 1 held before.",
+        "Save the last value in a variable first. Then copy each value one place right, starting from the end: tokens[i] = tokens[i - 1], with i going down to 1. Going down means you copy each value before you write over it. Last, put the saved value into tokens[0].",
+        "int last = tokens[________];\nfor (int i = tokens.length - 1; i > 0; i--) {\n    tokens[i] = tokens[________];\n}\ntokens[0] = ________;"
+      ],
+      "starter": [
+        {
+          "name": "Strategy.java",
+          "content": "// The farm calls passTokens with a row of 1 to 12 tiles, then reads the same array back.\npublic class Strategy {\n    // Move every value one place to the right. The last value wraps around to index 0.\n    public void passTokens(int[] tokens) {\n    }\n}\n",
+          "readOnly": false
+        }
+      ]
+    },
+    {
+      "id": "find-the-crop",
+      "island": "market-town",
+      "title": "Find the Crop",
+      "ib": {
+        "primary": "B2.4.2",
+        "secondary": [],
+        "subskills": [
+          "check each item in turn until one matches",
+          "return -1 when no item matches"
+        ]
+      },
+      "wrapper": "none",
+      "featuresUnlocked": [],
+      "unlocks": [],
+      "caseCount": 24,
+      "briefing": "# Find the Crop\n\nBossy needs one crop from the market. Your method foundIndex gets two things: crops, the crop each stall sells, from stall 0 on the left, and target, the crop to find.\n\nReturn the index of the first stall that sells target. Some crops are on more than one stall: the first one counts. If no stall sells target, return -1.\n\nLesson: [Searching](lesson:B2.4.2)\n",
+      "hints": [
+        "crops[i] is the crop that stall i sells, from stall 0 on the left to stall crops.length - 1. Compare two names with equals(): crops[i].equals(target) is true when stall i sells the target. == only tells you whether two names are the same object, so it can miss a match.",
+        "Check the stalls one at a time, starting at index 0. As soon as a stall sells the target, return its index: that is the first one. If the loop ends without a match, no stall sells the target, so return -1.",
+        "for (int i = 0; i < crops.________; i++) {\n    if (crops[i].________(target)) {\n        return ________;\n    }\n}\nreturn ________;"
+      ],
+      "starter": [
+        {
+          "name": "Strategy.java",
+          "content": "public class Strategy {\n    // Return the index of the first stall that sells target,\n    // or -1 if no stall sells it.\n    public int foundIndex(String[] crops, String target) {\n        // Check each stall in turn, from index 0.\n        return -1;\n    }\n}\n",
+          "readOnly": false
+        }
+      ]
+    },
+    {
+      "id": "fast-market",
+      "island": "market-town",
+      "title": "Fast Market",
+      "ib": {
+        "primary": "B2.4.2",
+        "secondary": [],
+        "subskills": [
+          "halve a sorted search range with each read",
+          "stop when the range is empty and report a miss"
+        ]
+      },
+      "wrapper": "none",
+      "featuresUnlocked": [],
+      "unlocks": [],
+      "caseCount": 24,
+      "briefing": "# Fast Market\n\nThe price board lists every price on sale, from lowest to highest, and no two prices are the same. Your method foundIndex gets the board, prices, and the price to look for, target.\n\nReturn the index of target on the board, or -1 if the board does not list it. Each probe takes time, so the market allows only a few:\n\n- 1 price: 1 probe\n- 2 or 3 prices: 2 probes\n- 4 to 7 prices: 3 probes\n- 8 to 15 prices: 4 probes\n- 16 to 31 prices: 5 probes\n\nThe starter reads every price in turn. It finds the right answer, but it is too slow on a big board.\n\nLesson: [Searching](lesson:B2.4.2)\n",
+      "hints": [
+        "prices.size() is how many prices the board lists, and prices.probe(i) reads the price at index i. Every probe counts. The prices run from lowest to highest and no two are the same, so one probe tells you which side of that index the target must be on.",
+        "Keep a range, low to high, that could still hold the target: at first the whole board. Probe the middle of the range. If it is the target, return that index. If it is lower than the target, the target can only be to its right, so move low past the middle; if it is higher, move high below the middle. When low passes high the range is empty: return -1.",
+        "int low = 0;\nint high = prices.size() - 1;\nwhile (low <= ________) {\n    int mid = (low + high) / 2;\n    int price = prices.probe(mid);\n    if (price == target) {\n        return ________;\n    }\n    if (price < target) {\n        low = ________;\n    } else {\n        high = ________;\n    }\n}\nreturn -1;"
+      ],
+      "starter": [
+        {
+          "name": "Strategy.java",
+          "content": "public class Strategy {\n    // Return the index of target on the board, or -1 if the board does not list it.\n    // The prices run from lowest to highest, and no two are the same.\n    // This reads every price in turn: the answers are right, but it makes too many probes.\n    public int foundIndex(Ledger prices, int target) {\n        for (int i = 0; i < prices.size(); i++) {\n            if (prices.probe(i) == target) {\n                return i;\n            }\n        }\n        return -1;\n    }\n}\n",
+          "readOnly": false
+        }
+      ]
+    },
+    {
+      "id": "tidy-the-stalls",
+      "island": "market-town",
+      "title": "Tidy the Stalls",
+      "ib": {
+        "primary": "B2.4.3",
+        "secondary": [],
+        "subskills": [
+          "compare neighbours and swap them when they are out of order",
+          "repeat passes until the whole list is in order"
+        ]
+      },
+      "wrapper": "none",
+      "featuresUnlocked": [],
+      "unlocks": [],
+      "caseCount": 24,
+      "briefing": "# Tidy the Stalls\n\nThe stalls stand in a row, and their prices are all over the place. Your method tidy gets prices, the row of stall prices. Put the prices in order from lowest to highest.\n\nYou cannot read a price: you can only compare two stalls and swap two stalls. Swap only neighbours, stall i and stall i + 1, and only when the left price is higher.\n\nTwo stalls are out of order when the higher price stands to the left of the lower one. Each swap of two neighbours that are out of order fixes exactly one such pair. So sorting the row takes exactly one swap for each pair that starts out of order, and the farm counts your swaps.\n\nLesson: [Sorting](lesson:B2.4.3)\n",
+      "hints": [
+        "prices.size() is how many stalls stand in the row. You cannot read a price, but prices.compare(i, j) is positive when stall i's price is higher than stall j's, and prices.swap(i, j) swaps the two stalls' prices. Stalls i and i + 1 are neighbours.",
+        "Walk along the row and compare each pair of neighbours, i and i + 1. Swap them when the left price is higher. After one walk the highest price has reached the end of the row, so the next walk can stop one stall earlier. Walk n - 1 times and the whole row is in order.",
+        "int n = prices.size();\nfor (int pass = 0; pass < n - 1; pass++) {\n    for (int i = 0; i < n - 1 - pass; i++) {\n        if (prices.compare(i, ________) > 0) {\n            prices.swap(________, ________);\n        }\n    }\n}"
+      ],
+      "starter": [
+        {
+          "name": "Strategy.java",
+          "content": "public class Strategy {\n    // Put the prices in order from lowest to highest.\n    // prices.compare(i, j) is positive when stall i's price is higher than stall j's,\n    // and prices.swap(i, j) swaps them. Swap only neighbours: stall i and stall i + 1.\n    public void tidy(Shelf prices) {\n        // Compare each pair of neighbours, and swap them when the left price is higher.\n    }\n}\n",
+          "readOnly": false
+        }
+      ]
+    },
+    {
+      "id": "pick-the-best",
+      "island": "market-town",
+      "title": "Pick the Best",
+      "ib": {
+        "primary": "B2.4.3",
+        "secondary": [],
+        "subskills": [
+          "find the largest item in the unsorted part",
+          "swap it into the next place, keeping parallel data together"
+        ]
+      },
+      "wrapper": "none",
+      "featuresUnlocked": [],
+      "unlocks": [],
+      "caseCount": 24,
+      "briefing": "# Pick the Best\n\nBossy wants the best stalls first. Your method rank gets prices, the row of stall prices, and crops, the crop each stall sells: stall i sells crops[i]. Put the prices in order from highest to lowest, and keep each crop with its price. No two prices are the same.\n\nFill the places from the left: find the highest price that is left and swap it into the next place, together with its crop. That takes at most one swap for each place, and the farm counts your swaps.\n\nLesson: [Sorting](lesson:B2.4.3)\n",
+      "hints": [
+        "prices.size() is how many stalls stand in the row. prices.compare(i, j) is positive when stall i's price is higher than stall j's, and prices.swap(i, j) swaps the two prices. crops[i] is the crop stall i sells: whenever you swap two prices, swap the same two crops.",
+        "Fill the places from the left. For each place, look at it and at every stall to its right, keeping the index of the highest price so far. Then swap that stall into the place: its price, and its crop too. Each place takes at most one swap.",
+        "int n = prices.size();\nfor (int place = 0; place < n - 1; place++) {\n    int best = place;\n    for (int i = place + 1; i < n; i++) {\n        if (prices.compare(i, ________) > 0) {\n            best = ________;\n        }\n    }\n    prices.swap(place, best);\n    String held = crops[place];\n    crops[place] = crops[________];\n    crops[best] = ________;\n}"
+      ],
+      "starter": [
+        {
+          "name": "Strategy.java",
+          "content": "public class Strategy {\n    // Put the prices in order from highest to lowest, and keep each crop with its price:\n    // whenever you swap two prices, swap the same two crops.\n    // prices.compare(i, j) is positive when stall i's price is higher than stall j's.\n    public void rank(Shelf prices, String[] crops) {\n        // For each place from the left, find the highest price left and swap it into the place.\n    }\n}\n",
+          "readOnly": false
+        }
+      ]
+    },
+    {
+      "id": "grid-totals",
+      "island": "market-town",
+      "title": "Grid Totals",
+      "ib": {
+        "primary": "B2.2.2",
+        "secondary": [],
+        "subskills": [
+          "read a two-dimensional array by row and column",
+          "visit every element of a two-dimensional array"
+        ]
+      },
+      "wrapper": "none",
+      "featuresUnlocked": [],
+      "unlocks": [],
+      "caseCount": 24,
+      "briefing": "# Grid Totals\n\nThe field's numbers come in an int[][] array: a grid made of rows. grid[r][c] is the number in row r, column c. grid.length is the number of rows, and grid[r].length is the number of columns in row r. Every row of a grid has the same length.\n\nWrite two methods. The farm calls them with a different grid each time, from 1 row of 1 up to 6 rows of 8.\n\n- gridSum(grid) returns every number in the grid, added together.\n- gridMax(grid) returns the largest number in the grid. Some grids hold only numbers below zero.\n\nLesson: [Arrays](lesson:B2.2.2)\n",
+      "hints": [
+        "grid[0] is the first row, and grid[0][2] is the number in row 0, column 2. grid.length counts the rows, and grid[r].length counts the columns of row r. Some grids are wide and some are tall, so keep the two apart.",
+        "Use a loop inside a loop: the outer loop goes through the rows, and the inner loop goes through the columns of that row. For gridMax, start from grid[0][0], not from 0, because a grid can hold only numbers below zero.",
+        "int sum = 0;\nfor (int r = 0; r < grid.________; r++) {\n    for (int c = 0; c < grid[r].________; c++) {\n        sum = sum + grid[________][________];\n    }\n}\nreturn sum;"
+      ],
+      "starter": [
+        {
+          "name": "Strategy.java",
+          "content": "// The farm calls each method with a grid of numbers: from 1 row of 1 up to 6 rows of 8.\npublic class Strategy {\n    // Return every number in the grid, added together.\n    public int gridSum(int[][] grid) {\n        return 0;\n    }\n\n    // Return the largest number in the grid.\n    public int gridMax(int[][] grid) {\n        return 0;\n    }\n}\n",
+          "readOnly": false
+        }
+      ]
+    },
+    {
+      "id": "mastery-garden",
+      "island": "hedge-maze",
+      "title": "Mastery Garden",
+      "ib": {
+        "primary": "B2.4.5",
+        "secondary": [],
+        "subskills": [
+          "write a base case that stops the calls",
+          "solve a problem from a smaller copy of itself"
+        ]
+      },
+      "wrapper": "none",
+      "featuresUnlocked": [],
+      "unlocks": [],
+      "caseCount": 20,
+      "briefing": "# Mastery Garden\n\nThe garden at the gate of the maze grows in rows: row 1 has 1 flower, row 2 has 2, and so on. Your method sumTo gets n and returns how many flowers rows 1 to n hold together: 1 + 2 + ... + n. A garden with no rows, n = 0, has 0 flowers. n goes up to 100.\n\nWrite it as a method that calls itself with a smaller n.\n\nLesson: [Recursion](lesson:B2.4.5)\n",
+      "hints": [
+        "sumTo(n) is 1 + 2 + ... + n, and sumTo(0) is 0. Look at how each answer holds the next smaller one: sumTo(4) is 4 + sumTo(3), and sumTo(3) is 3 + sumTo(2).",
+        "A method can call itself with a smaller n. Start with the base case: when n is 0 there is nothing to add, so return 0 without calling again. For any other n, return n plus sumTo(n - 1). Each call is one smaller, so the calls always reach 0.",
+        "if (n == ________) {\n    return 0;\n}\nreturn n + sumTo(________);"
+      ],
+      "starter": [
+        {
+          "name": "Strategy.java",
+          "content": "public class Strategy {\n    // Return 1 + 2 + ... + n. sumTo(0) is 0.\n    public int sumTo(int n) {\n        return 0;\n    }\n}\n",
+          "readOnly": false
+        }
+      ]
+    },
+    {
+      "id": "recursive-factorial",
+      "island": "hedge-maze",
+      "title": "Recursive Factorial",
+      "ib": {
+        "primary": "B2.4.5",
+        "secondary": [],
+        "subskills": [
+          "write a base case that stops the calls",
+          "combine n with the answer for n - 1"
+        ]
+      },
+      "wrapper": "none",
+      "featuresUnlocked": [],
+      "unlocks": [],
+      "caseCount": 20,
+      "briefing": "# Recursive Factorial\n\nfactorial(n) multiplies every whole number from 1 to n: factorial(5) is 1 * 2 * 3 * 4 * 5 = 120. factorial(0) is 1. Your method factorial gets n, from 0 to 12, and returns factorial(n).\n\nWrite it as a method that calls itself: factorial(n) is n * factorial(n - 1).\n\nLesson: [Recursion](lesson:B2.4.5)\n",
+      "hints": [
+        "factorial(n) is 1 * 2 * ... * n, and factorial(0) is 1. Each answer holds the next smaller one: factorial(5) is 5 * factorial(4), and factorial(4) is 4 * factorial(3).",
+        "Write the base case first: when n is 0, return 1 without calling again. For any other n, return n times factorial(n - 1). Each call is one smaller, so the calls always reach 0.",
+        "if (n == 0) {\n    return ________;\n}\nreturn n * ________(n - 1);"
+      ],
+      "starter": [
+        {
+          "name": "Strategy.java",
+          "content": "public class Strategy {\n    // Return 1 * 2 * ... * n. factorial(0) is 1.\n    public int factorial(int n) {\n        // Base case: when n is 0, return 1. Otherwise return n * factorial(n - 1).\n        return 0;\n    }\n}\n",
+          "readOnly": false
+        }
+      ]
+    },
+    {
+      "id": "recursive-power",
+      "island": "hedge-maze",
+      "title": "Recursive Power",
+      "ib": {
+        "primary": "B2.4.5",
+        "secondary": [],
+        "subskills": [
+          "write a base case that stops the calls",
+          "shrink one argument while the other stays the same"
+        ]
+      },
+      "wrapper": "none",
+      "featuresUnlocked": [],
+      "unlocks": [],
+      "caseCount": 20,
+      "briefing": "# Recursive Power\n\npower(base, exp) multiplies base by itself exp times: power(2, 6) is 2 * 2 * 2 * 2 * 2 * 2 = 64. power(base, 0) is 1 for any base. Your method power gets base, which can be negative, and exp, which is 0 or more. The answer always fits in an int.\n\nWrite it as a method that calls itself: power(base, exp) is base * power(base, exp - 1).\n\nLesson: [Recursion](lesson:B2.4.5)\n",
+      "hints": [
+        "power(base, exp) is base multiplied by itself exp times, and power(base, 0) is 1 for any base. Each answer holds the next smaller one: power(2, 6) is 2 * power(2, 5).",
+        "Base case first: when exp is 0, return 1. For any other exp, return base times power(base, exp - 1). base stays the same in every call and only exp gets smaller, so the calls always reach 0.",
+        "if (exp == ________) {\n    return 1;\n}\nreturn ________ * power(base, ________);"
+      ],
+      "starter": [
+        {
+          "name": "Strategy.java",
+          "content": "public class Strategy {\n    // Return base multiplied by itself exp times. power(base, 0) is 1.\n    public int power(int base, int exp) {\n        // Base case: when exp is 0, return 1. Otherwise return base * power(base, exp - 1).\n        return 0;\n    }\n}\n",
+          "readOnly": false
+        }
+      ]
+    }
+  ],
+  "features": [],
+  "crops": [
+    {
+      "id": "NONE",
+      "growTicks": 0
+    },
+    {
+      "id": "WHEAT",
+      "growTicks": 4
+    },
+    {
+      "id": "CORN",
+      "growTicks": 6
+    },
+    {
+      "id": "PUMPKIN",
+      "growTicks": 10
+    },
+    {
+      "id": "CARROT",
+      "growTicks": 5
+    }
+  ],
+  "api": [
+    {
+      "type": "Crop",
+      "kind": "enum",
+      "doc": "Crops the drone can plant and harvest. A crop is ripe growTicks() world ticks after it was planted. NONE marks an empty tile; it cannot be planted.",
+      "constants": [
+        "NONE",
+        "WHEAT",
+        "CORN",
+        "PUMPKIN",
+        "CARROT"
+      ],
+      "methods": [
+        {
+          "name": "growTicks",
+          "signature": "int growTicks()",
+          "doc": "World ticks from planting until this crop is ripe."
+        }
+      ]
+    },
+    {
+      "type": "Direction",
+      "kind": "enum",
+      "doc": "Compass directions the drone can move. Coordinates: x = column (left to right), y = row (top to bottom), both 0-based. NORTH decreases y; SOUTH increases y.",
+      "constants": [
+        "NORTH",
+        "SOUTH",
+        "EAST",
+        "WEST"
+      ],
+      "methods": [
+        {
+          "name": "dx",
+          "signature": "int dx()",
+          "doc": "Change in x for one step in this direction."
+        },
+        {
+          "name": "dy",
+          "signature": "int dy()",
+          "doc": "Change in y for one step in this direction."
+        }
+      ]
+    },
+    {
+      "type": "Drone",
+      "kind": "interface",
+      "doc": "The drone-pack Bossy wears. Actions cost world ticks: a move 1, planting 2, harvesting 2. Reading the position, scanning and watching cost no ticks. Every call counts toward the run's limits. Coordinates: x is the column (left to right), y is the row (top to bottom), both from 0.",
+      "methods": [
+        {
+          "name": "move",
+          "signature": "void move(Direction direction)",
+          "doc": "Moves one tile; moving off the field throws IllegalStateException. Costs 1 tick."
+        },
+        {
+          "name": "moveNorth",
+          "signature": "void moveNorth()",
+          "doc": "Moves one tile north (y - 1). Costs 1 tick."
+        },
+        {
+          "name": "moveSouth",
+          "signature": "void moveSouth()",
+          "doc": "Moves one tile south (y + 1). Costs 1 tick."
+        },
+        {
+          "name": "moveEast",
+          "signature": "void moveEast()",
+          "doc": "Moves one tile east (x + 1). Costs 1 tick."
+        },
+        {
+          "name": "moveWest",
+          "signature": "void moveWest()",
+          "doc": "Moves one tile west (x - 1). Costs 1 tick."
+        },
+        {
+          "name": "x",
+          "signature": "int x()",
+          "doc": "The drone's column."
+        },
+        {
+          "name": "y",
+          "signature": "int y()",
+          "doc": "The drone's row."
+        },
+        {
+          "name": "plant",
+          "signature": "void plant(Crop crop)",
+          "doc": "Plants a crop on the tile below; the tile must be empty. Costs 2 ticks."
+        },
+        {
+          "name": "harvest",
+          "signature": "Crop harvest()",
+          "doc": "Harvests the tile below and returns its crop, or Crop.NONE if nothing was ripe. Costs 2 ticks."
+        },
+        {
+          "name": "scan",
+          "signature": "Tile scan()",
+          "doc": "Reads the tile below. Costs no ticks."
+        },
+        {
+          "name": "watch",
+          "signature": "void watch(String name, int value)",
+          "doc": "Shows a value in the inspector under name. Display only: watched values are never graded."
+        },
+        {
+          "name": "watch",
+          "signature": "void watch(String name, double value)",
+          "doc": "Shows a value in the inspector under name. Display only: watched values are never graded."
+        },
+        {
+          "name": "watch",
+          "signature": "void watch(String name, boolean value)",
+          "doc": "Shows a value in the inspector under name. Display only: watched values are never graded."
+        },
+        {
+          "name": "watch",
+          "signature": "void watch(String name, String value)",
+          "doc": "Shows a value in the inspector under name; text longer than 120 characters is cut. Display only: watched values are never graded."
+        }
+      ]
+    },
+    {
+      "type": "Farm",
+      "kind": "interface",
+      "doc": "The field and the data an objective provides. Everything here only reads: the drone is the only way to change the field. Arrays are fresh copies, so changing one changes nothing on the farm.",
+      "methods": [
+        {
+          "name": "width",
+          "signature": "int width()",
+          "doc": "Number of columns."
+        },
+        {
+          "name": "height",
+          "signature": "int height()",
+          "doc": "Number of rows."
+        },
+        {
+          "name": "tick",
+          "signature": "int tick()",
+          "doc": "The current world tick."
+        },
+        {
+          "name": "tileAt",
+          "signature": "Tile tileAt(int x, int y)",
+          "doc": "The tile at column x, row y; outside the field this throws IllegalArgumentException."
+        },
+        {
+          "name": "prices",
+          "signature": "int[] prices()",
+          "doc": "A copy of today's crop prices."
+        },
+        {
+          "name": "crops",
+          "signature": "String[] crops()",
+          "doc": "A copy of the crop names on the board."
+        },
+        {
+          "name": "moisture",
+          "signature": "int[] moisture()",
+          "doc": "A copy of the moisture readings."
+        },
+        {
+          "name": "grid",
+          "signature": "int[][] grid()",
+          "doc": "A copy of the field's number grid, indexed [row][column]."
+        },
+        {
+          "name": "shelf",
+          "signature": "Shelf shelf()",
+          "doc": "The shelf of items to compare and swap; throws IllegalStateException when this plot has none."
+        },
+        {
+          "name": "ledger",
+          "signature": "Ledger ledger()",
+          "doc": "The ledger of values to probe; throws IllegalStateException when this plot has none."
+        }
+      ]
+    },
+    {
+      "type": "Ledger",
+      "kind": "interface",
+      "doc": "A list of values you read one entry at a time. Each probe costs 1 tick and is counted. An index outside 0 to size() - 1 throws IllegalArgumentException.",
+      "methods": [
+        {
+          "name": "size",
+          "signature": "int size()",
+          "doc": "Number of entries."
+        },
+        {
+          "name": "probe",
+          "signature": "int probe(int i)",
+          "doc": "The value at index i."
+        }
+      ]
+    },
+    {
+      "type": "Shelf",
+      "kind": "interface",
+      "doc": "A row of items you can compare and swap but never read directly. Each compare or swap costs 1 tick and is counted. An index outside 0 to size() - 1 throws IllegalArgumentException.",
+      "methods": [
+        {
+          "name": "size",
+          "signature": "int size()",
+          "doc": "Number of items on the shelf."
+        },
+        {
+          "name": "compare",
+          "signature": "int compare(int i, int j)",
+          "doc": "Negative if item i is smaller than item j, 0 if they are equal, positive if it is larger."
+        },
+        {
+          "name": "swap",
+          "signature": "void swap(int i, int j)",
+          "doc": "Swaps items i and j."
+        }
+      ]
+    },
+    {
+      "type": "Tile",
+      "kind": "interface",
+      "doc": "What one field tile held at the moment it was read, from drone.scan() or farm.tileAt(x, y). It does not change afterwards: read the tile again to see later changes.",
+      "methods": [
+        {
+          "name": "crop",
+          "signature": "Crop crop()",
+          "doc": "The crop growing here, or Crop.NONE when the tile is empty."
+        },
+        {
+          "name": "ripe",
+          "signature": "boolean ripe()",
+          "doc": "True when the crop here can be harvested. An empty tile is never ripe."
+        },
+        {
+          "name": "moisture",
+          "signature": "int moisture()",
+          "doc": "How wet the soil is."
+        }
+      ]
+    }
+  ],
+  "research": []
+}

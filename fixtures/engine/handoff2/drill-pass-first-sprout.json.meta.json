@@ -1,0 +1,6 @@
+{
+  "label": "fixture: real drill envelope 279e6838e402fda9 (verdict, run null)",
+  "removedBy": "chore/m2-reconcile (real runs replace handoff fixtures)",
+  "provenance": "engine m1-foundation b102371 · engineHash 279e6838e402fda9 · Corretto 17.0.21.1 · contract handoff 2 · 2026-12-08",
+  "sha256": "8af1d70dda67eac14772cc8499443cb573f20ff15399f075d5df433ea2877436"
+}

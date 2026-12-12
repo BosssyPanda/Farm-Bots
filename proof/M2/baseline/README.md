@@ -19,7 +19,7 @@ which adds only test devDependencies, so the page is exactly `develop` at `cd231
 | Screens | `npx playwright test e2e/qa/baseline.pw.ts` | Pass. 1024×768, 1440×900 and 1920×1080, each captured twice with motion frozen, plus one natural capture | [screens/](screens/) |
 | Noise floor | same | Pass. Two captures differ in at most 0.001 % of pixels (budget ≤ 0.5 %) | table below; `baseline.json` → `viewports[].noise` |
 | Console | same | 0 errors and 0 uncaught exceptions at all three widths | `baseline.json` → `viewports[].consoleErrors` |
-| Accessibility | same, `-g accessibility` (axe 4.14.1, default WCAG 2 A/AA rule set) | 0 violations. 33 rules pass. 3 rules (74 elements) axe could not decide | `baseline.json` → `axe` |
+| Accessibility | same, `-g accessibility` (axe 4.14.1, default rule set: 96 rules, 67 WCAG A/AA plus 29 best-practice) | 0 violations. 33 rules pass. 3 rules (74 elements) axe could not decide | `baseline.json` → `axe` |
 | Network | same | One third-party origin: `cdn.jsdelivr.net` (v1 loads the Monaco editor from it) | `baseline.json` → `thirdPartyOrigins` |
 | Load metrics (provisional) | same, 1440×900, 4× CPU slowdown | FCP 1,100 ms · LCP 1,740 ms · CLS 0 · TBT 4,052 ms · worst interaction 744 ms (2 interactions) | `baseline.json` → `cwv` |
 | Frame time (provisional) | same, 1440×900 at 2× pixel ratio, 5 s | p50 33.3 ms (30 fps) · p95 50.0 ms · max 50.1 ms over 156 frames | `baseline.json` → `frameTime` |
@@ -208,14 +208,14 @@ needs the founder's yes.
 
 ```bash
 npm run build
-FB_RECORD_BASELINE=1 lockf -k -t 1800 /Users/ps/Developer/.farm-bots-heavy.lock npx playwright test e2e/qa/baseline.pw.ts
+FB_RECORD_BASELINE=1 lockf -k -t 1800 ~/Developer/.farm-bots-heavy.lock npx playwright test e2e/qa/baseline.pw.ts
 ```
 
 The bootstrap commit 2 check, on 0.187.0, with the baseline's `work/` captures in place:
 
 ```bash
 npm run build
-FB_THREE_BUMP=1 lockf -k -t 1800 /Users/ps/Developer/.farm-bots-heavy.lock npx playwright test e2e/qa/three-bump.pw.ts
+FB_THREE_BUMP=1 lockf -k -t 1800 ~/Developer/.farm-bots-heavy.lock npx playwright test e2e/qa/three-bump.pw.ts
 node scripts/qa/three-bump-mask.mjs
 ```
 

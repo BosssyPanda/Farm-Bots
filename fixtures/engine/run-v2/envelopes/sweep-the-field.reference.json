@@ -1,0 +1,610 @@
+{
+  "v": 2,
+  "runId": "WxDsPLpfi5D-OWQ4dF3ANTk1",
+  "objectiveId": "sweep-the-field",
+  "status": "ok",
+  "diagnostics": [],
+  "run": {
+    "start": {
+      "width": 8,
+      "height": 2,
+      "x": 0,
+      "y": 0,
+      "d": {},
+      "shelf": null,
+      "ledger": null
+    },
+    "frames": [
+      {
+        "t": 2,
+        "a": "plant",
+        "x": 0,
+        "y": 0,
+        "d": {
+          "0,0": {
+            "crop": "WHEAT",
+            "plantedAt": 2,
+            "moisture": 0
+          }
+        },
+        "w": {}
+      },
+      {
+        "t": 3,
+        "a": "move",
+        "x": 1,
+        "y": 0,
+        "d": {},
+        "w": {}
+      },
+      {
+        "t": 5,
+        "a": "plant",
+        "x": 1,
+        "y": 0,
+        "d": {
+          "1,0": {
+            "crop": "WHEAT",
+            "plantedAt": 5,
+            "moisture": 0
+          }
+        },
+        "w": {}
+      },
+      {
+        "t": 6,
+        "a": "move",
+        "x": 2,
+        "y": 0,
+        "d": {},
+        "w": {}
+      },
+      {
+        "t": 8,
+        "a": "plant",
+        "x": 2,
+        "y": 0,
+        "d": {
+          "2,0": {
+            "crop": "WHEAT",
+            "plantedAt": 8,
+            "moisture": 0
+          }
+        },
+        "w": {}
+      },
+      {
+        "t": 9,
+        "a": "move",
+        "x": 3,
+        "y": 0,
+        "d": {},
+        "w": {}
+      },
+      {
+        "t": 11,
+        "a": "plant",
+        "x": 3,
+        "y": 0,
+        "d": {
+          "3,0": {
+            "crop": "WHEAT",
+            "plantedAt": 11,
+            "moisture": 0
+          }
+        },
+        "w": {}
+      },
+      {
+        "t": 12,
+        "a": "move",
+        "x": 4,
+        "y": 0,
+        "d": {},
+        "w": {}
+      },
+      {
+        "t": 14,
+        "a": "plant",
+        "x": 4,
+        "y": 0,
+        "d": {
+          "4,0": {
+            "crop": "WHEAT",
+            "plantedAt": 14,
+            "moisture": 0
+          }
+        },
+        "w": {}
+      },
+      {
+        "t": 15,
+        "a": "move",
+        "x": 5,
+        "y": 0,
+        "d": {},
+        "w": {}
+      },
+      {
+        "t": 17,
+        "a": "plant",
+        "x": 5,
+        "y": 0,
+        "d": {
+          "5,0": {
+            "crop": "WHEAT",
+            "plantedAt": 17,
+            "moisture": 0
+          }
+        },
+        "w": {}
+      },
+      {
+        "t": 18,
+        "a": "move",
+        "x": 6,
+        "y": 0,
+        "d": {},
+        "w": {}
+      },
+      {
+        "t": 20,
+        "a": "plant",
+        "x": 6,
+        "y": 0,
+        "d": {
+          "6,0": {
+            "crop": "WHEAT",
+            "plantedAt": 20,
+            "moisture": 0
+          }
+        },
+        "w": {}
+      },
+      {
+        "t": 21,
+        "a": "move",
+        "x": 7,
+        "y": 0,
+        "d": {},
+        "w": {}
+      },
+      {
+        "t": 23,
+        "a": "plant",
+        "x": 7,
+        "y": 0,
+        "d": {
+          "7,0": {
+            "crop": "WHEAT",
+            "plantedAt": 23,
+            "moisture": 0
+          }
+        },
+        "w": {}
+      },
+      {
+        "t": 24,
+        "a": "move",
+        "x": 6,
+        "y": 0,
+        "d": {},
+        "w": {}
+      },
+      {
+        "t": 25,
+        "a": "move",
+        "x": 5,
+        "y": 0,
+        "d": {},
+        "w": {}
+      },
+      {
+        "t": 26,
+        "a": "move",
+        "x": 4,
+        "y": 0,
+        "d": {},
+        "w": {}
+      },
+      {
+        "t": 27,
+        "a": "move",
+        "x": 3,
+        "y": 0,
+        "d": {},
+        "w": {}
+      },
+      {
+        "t": 28,
+        "a": "move",
+        "x": 2,
+        "y": 0,
+        "d": {},
+        "w": {}
+      },
+      {
+        "t": 29,
+        "a": "move",
+        "x": 1,
+        "y": 0,
+        "d": {},
+        "w": {}
+      },
+      {
+        "t": 30,
+        "a": "move",
+        "x": 0,
+        "y": 0,
+        "d": {},
+        "w": {}
+      },
+      {
+        "t": 31,
+        "a": "move",
+        "x": 0,
+        "y": 1,
+        "d": {},
+        "w": {}
+      },
+      {
+        "t": 33,
+        "a": "plant",
+        "x": 0,
+        "y": 1,
+        "d": {
+          "0,1": {
+            "crop": "WHEAT",
+            "plantedAt": 33,
+            "moisture": 0
+          }
+        },
+        "w": {}
+      },
+      {
+        "t": 34,
+        "a": "move",
+        "x": 1,
+        "y": 1,
+        "d": {},
+        "w": {}
+      },
+      {
+        "t": 36,
+        "a": "plant",
+        "x": 1,
+        "y": 1,
+        "d": {
+          "1,1": {
+            "crop": "WHEAT",
+            "plantedAt": 36,
+            "moisture": 0
+          }
+        },
+        "w": {}
+      },
+      {
+        "t": 37,
+        "a": "move",
+        "x": 2,
+        "y": 1,
+        "d": {},
+        "w": {}
+      },
+      {
+        "t": 39,
+        "a": "plant",
+        "x": 2,
+        "y": 1,
+        "d": {
+          "2,1": {
+            "crop": "WHEAT",
+            "plantedAt": 39,
+            "moisture": 0
+          }
+        },
+        "w": {}
+      },
+      {
+        "t": 40,
+        "a": "move",
+        "x": 3,
+        "y": 1,
+        "d": {},
+        "w": {}
+      },
+      {
+        "t": 42,
+        "a": "plant",
+        "x": 3,
+        "y": 1,
+        "d": {
+          "3,1": {
+            "crop": "WHEAT",
+            "plantedAt": 42,
+            "moisture": 0
+          }
+        },
+        "w": {}
+      },
+      {
+        "t": 43,
+        "a": "move",
+        "x": 4,
+        "y": 1,
+        "d": {},
+        "w": {}
+      },
+      {
+        "t": 45,
+        "a": "plant",
+        "x": 4,
+        "y": 1,
+        "d": {
+          "4,1": {
+            "crop": "WHEAT",
+            "plantedAt": 45,
+            "moisture": 0
+          }
+        },
+        "w": {}
+      },
+      {
+        "t": 46,
+        "a": "move",
+        "x": 5,
+        "y": 1,
+        "d": {},
+        "w": {}
+      },
+      {
+        "t": 48,
+        "a": "plant",
+        "x": 5,
+        "y": 1,
+        "d": {
+          "5,1": {
+            "crop": "WHEAT",
+            "plantedAt": 48,
+            "moisture": 0
+          }
+        },
+        "w": {}
+      },
+      {
+        "t": 49,
+        "a": "move",
+        "x": 6,
+        "y": 1,
+        "d": {},
+        "w": {}
+      },
+      {
+        "t": 51,
+        "a": "plant",
+        "x": 6,
+        "y": 1,
+        "d": {
+          "6,1": {
+            "crop": "WHEAT",
+            "plantedAt": 51,
+            "moisture": 0
+          }
+        },
+        "w": {}
+      },
+      {
+        "t": 52,
+        "a": "move",
+        "x": 7,
+        "y": 1,
+        "d": {},
+        "w": {}
+      },
+      {
+        "t": 54,
+        "a": "plant",
+        "x": 7,
+        "y": 1,
+        "d": {
+          "7,1": {
+            "crop": "WHEAT",
+            "plantedAt": 54,
+            "moisture": 0
+          }
+        },
+        "w": {}
+      },
+      {
+        "t": 55,
+        "a": "move",
+        "x": 6,
+        "y": 1,
+        "d": {},
+        "w": {}
+      },
+      {
+        "t": 56,
+        "a": "move",
+        "x": 5,
+        "y": 1,
+        "d": {},
+        "w": {}
+      },
+      {
+        "t": 57,
+        "a": "move",
+        "x": 4,
+        "y": 1,
+        "d": {},
+        "w": {}
+      },
+      {
+        "t": 58,
+        "a": "move",
+        "x": 3,
+        "y": 1,
+        "d": {},
+        "w": {}
+      },
+      {
+        "t": 59,
+        "a": "move",
+        "x": 2,
+        "y": 1,
+        "d": {},
+        "w": {}
+      },
+      {
+        "t": 60,
+        "a": "move",
+        "x": 1,
+        "y": 1,
+        "d": {},
+        "w": {}
+      },
+      {
+        "t": 61,
+        "a": "move",
+        "x": 0,
+        "y": 1,
+        "d": {},
+        "w": {}
+      },
+      {
+        "t": 61,
+        "a": "end",
+        "x": 0,
+        "y": 1,
+        "d": {
+          "0,0": {
+            "crop": "WHEAT",
+            "plantedAt": 2,
+            "moisture": 0
+          },
+          "1,0": {
+            "crop": "WHEAT",
+            "plantedAt": 5,
+            "moisture": 0
+          },
+          "2,0": {
+            "crop": "WHEAT",
+            "plantedAt": 8,
+            "moisture": 0
+          },
+          "3,0": {
+            "crop": "WHEAT",
+            "plantedAt": 11,
+            "moisture": 0
+          },
+          "4,0": {
+            "crop": "WHEAT",
+            "plantedAt": 14,
+            "moisture": 0
+          },
+          "5,0": {
+            "crop": "WHEAT",
+            "plantedAt": 17,
+            "moisture": 0
+          },
+          "6,0": {
+            "crop": "WHEAT",
+            "plantedAt": 20,
+            "moisture": 0
+          },
+          "7,0": {
+            "crop": "WHEAT",
+            "plantedAt": 23,
+            "moisture": 0
+          },
+          "0,1": {
+            "crop": "WHEAT",
+            "plantedAt": 33,
+            "moisture": 0
+          },
+          "1,1": {
+            "crop": "WHEAT",
+            "plantedAt": 36,
+            "moisture": 0
+          },
+          "2,1": {
+            "crop": "WHEAT",
+            "plantedAt": 39,
+            "moisture": 0
+          },
+          "3,1": {
+            "crop": "WHEAT",
+            "plantedAt": 42,
+            "moisture": 0
+          },
+          "4,1": {
+            "crop": "WHEAT",
+            "plantedAt": 45,
+            "moisture": 0
+          },
+          "5,1": {
+            "crop": "WHEAT",
+            "plantedAt": 48,
+            "moisture": 0
+          },
+          "6,1": {
+            "crop": "WHEAT",
+            "plantedAt": 51,
+            "moisture": 0
+          },
+          "7,1": {
+            "crop": "WHEAT",
+            "plantedAt": 54,
+            "moisture": 0
+          }
+        },
+        "w": {},
+        "shelf": null
+      }
+    ],
+    "frameCount": 46,
+    "framesTruncated": false,
+    "ticks": 61,
+    "tickLimit": 5000,
+    "stdout": "",
+    "stdoutTruncated": false,
+    "runtimeError": null,
+    "watchNamesDropped": 0
+  },
+  "verdict": {
+    "passed": true,
+    "checks": [
+      {
+        "id": "completes",
+        "passed": true,
+        "message": null
+      },
+      {
+        "id": "every-tile-planted",
+        "passed": true,
+        "message": null
+      },
+      {
+        "id": "nested-loops-used",
+        "passed": true,
+        "message": null
+      }
+    ],
+    "seed": 1481350768813212,
+    "codeHash": "0177f2c769fa67a7",
+    "ops": {
+      "compares": 0,
+      "swaps": 0,
+      "probes": 0
+    },
+    "cases": {
+      "passed": 20,
+      "total": 20
+    }
+  },
+  "meta": {
+    "engineHash": "0b914161f70ce0fa",
+    "elapsedMs": 266,
+    "frameBytes": 3748
+  }
+}

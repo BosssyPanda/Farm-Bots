@@ -1531,3 +1531,91 @@ export function interpretEngineExit(exit: EngineExit, context: EngineRunContext)
 export function isPassingRunResponse(response: RunResponseV2): response is PassingRunResponse {
   return response.status === "ok" && response.verdict !== null && response.verdict.passed;
 }
+
+// ---------------------------------------------------------------------------------------------------
+// The client's reading of the run API's reply (M1 step 10, lib/client/runController.ts)
+// ---------------------------------------------------------------------------------------------------
+
+/** Diagnostic code the client builds when the request never got an answer (offline, DNS, connection reset). */
+export const INFRA_NETWORK = "infra-network";
+/** Diagnostic code the client builds when an answer is not a contract v2 response (not JSON, wrong shape, an HTML page). */
+export const INFRA_REPLY = "infra-reply";
+
+/** The runId a reply without one is checked against: only a null runId (infra_error, an early time_limit) uses it. */
+const NO_RUN_ID = "no-run-id";
+const REPLY_INFRA_CODES: ReadonlyArray<string> = [INFRA_REQUEST, INFRA_ENGINE, INFRA_RUNNER];
+
+/**
+ * An infra_error reply the run API built itself (400, 413, 503, 500) or an engine passed through: ids null, no
+ * run, no verdict, one diagnostic with an infra code, and an engineHash that is "" (no engine known) or 16 hex
+ * characters. {@link parseEnvelope} accepts only the engine's own form of it, so the client checks this one.
+ */
+function checkInfraReply(value: unknown): RunResponseV2 {
+  const envelope = record(value, "the reply", ENVELOPE_KEYS);
+  if (envelope.v !== CONTRACT_VERSION) {
+    shape("v", "is not 2");
+  }
+  if (envelope.runId !== null || envelope.objectiveId !== null) {
+    shape("status", "is infra_error but the reply echoes ids");
+  }
+  const diagnostics = array(envelope.diagnostics, "diagnostics", 1);
+  if (diagnostics.length !== 1) {
+    shape("diagnostics", "is not exactly one entry");
+  }
+  checkDiagnostic(diagnostics[0], "diagnostics[0]");
+  if (!REPLY_INFRA_CODES.includes((diagnostics[0] as Diagnostic).code)) {
+    shape("diagnostics[0].code", "is not an infra code");
+  }
+  if (envelope.run !== null || envelope.verdict !== null) {
+    shape("status", "is infra_error with a run or a verdict");
+  }
+  const meta = record(envelope.meta, "meta", META_KEYS);
+  if (typeof meta.engineHash !== "string" || !(meta.engineHash === "" || HEX16.test(meta.engineHash))) {
+    shape("meta.engineHash", "is neither empty nor 16 lowercase hex characters");
+  }
+  integer(meta.elapsedMs, "meta.elapsedMs");
+  if (integer(meta.frameBytes, "meta.frameBytes") !== 0) {
+    shape("meta.frameBytes", "is not 0 without a run");
+  }
+  return envelope as unknown as RunResponseV2;
+}
+
+/**
+ * Reads the run API's reply to `submission` (M1 step 10): the HTTP status and the body text. The reply is
+ * accepted when it is
+ * - a typed infra_error the route builds itself (any HTTP status), or
+ * - an engine envelope that {@link parseEnvelope} accepts for the submission's mode and objectiveId with the
+ *   runId the reply carries (HTTP 200 only).
+ * Everything else is refused: not JSON, the wrong shape, a runId outside {@link RUN_ID_PATTERN}, an
+ * objectiveId that is not the submission's, a non-200 status without an infra_error body.
+ * @unstable runner_busy and quota_exhausted replies are refused here until M1 step 8 defines them.
+ */
+export function parseRunReply(httpStatus: number, bodyText: string, submission: RunSubmissionV2): Parsed<RunResponseV2> {
+  let value: unknown;
+  try {
+    value = JSON.parse(bodyText);
+  } catch {
+    return refuse(`the reply (HTTP ${httpStatus}) is not JSON`);
+  }
+  if (!isRecord(value)) {
+    return refuse(`the reply (HTTP ${httpStatus}) is not a JSON object`);
+  }
+  if (value.status === "infra_error") {
+    try {
+      return accept(checkInfraReply(value));
+    } catch (error) {
+      if (error instanceof ShapeError) {
+        return refuse(`the reply's ${error.message}`);
+      }
+      throw error;
+    }
+  }
+  if (httpStatus !== 200) {
+    return refuse(`the reply has HTTP status ${httpStatus} and no infra_error body`);
+  }
+  const runId = value.runId === null ? NO_RUN_ID : value.runId;
+  if (typeof runId !== "string" || !RUN_ID_PATTERN.test(runId)) {
+    return refuse("the reply's runId is not a valid run id");
+  }
+  return parseEnvelope(`${JSON.stringify(value)}\n`, toRunRequest(submission, runId));
+}

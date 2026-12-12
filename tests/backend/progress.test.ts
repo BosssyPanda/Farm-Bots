@@ -145,6 +145,25 @@ describe("failed runs, recaps and the worked solution", () => {
     expect(changed.save.progress.objectives["name-scan"].failedRuns).toBe(2);
   });
 
+  it("returns the same save object for a repeated failing ok run of the stored code", () => {
+    const first = failRun(empty(), "name-scan", 1);
+    const again = run(first.save, "name-scan", { passed: false, hash: 1, seed: 99 }, NOW + 5000);
+    expect(again.change).toMatchObject({ kind: "fail", counted: false });
+    expect(again.save).toBe(first.save);
+    expect(again.save.updatedAt).toBe(NOW);
+  });
+
+  it("still stores the code of an uncounted failing ok run when it differs from the stored code", () => {
+    const stored = failRun(empty(), "name-scan", 1).save; // stores code1
+    const crashed = applyRun(stored, registry, request("name-scan", "code2"), response("name-scan", { passed: false, hash: 2, seed: 2, status: "runtime_error" }), NOW + 1);
+    expect(crashed.save.code["name-scan"].files[0].content).toBe("code1"); // a crash never stores code
+    const next = applyRun(crashed.save, registry, request("name-scan", "code2"), response("name-scan", { passed: false, hash: 2, seed: 3 }), NOW + 2);
+    expect(next.change).toMatchObject({ kind: "fail", counted: false });
+    expect(next.save).not.toBe(crashed.save);
+    expect(next.save.code["name-scan"].files[0].content).toBe("code2");
+    expect(next.save.progress.objectives["name-scan"].failedRuns).toBe(crashed.save.progress.objectives["name-scan"].failedRuns);
+  });
+
   it("sets recapDue after 3 failed runs in a row on a concept, and any pass resets the streak", () => {
     let save = empty();
     save = failRun(save, "name-scan", 1).save;

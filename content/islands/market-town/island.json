@@ -4,5 +4,17 @@
   "order": 2,
   "goal": "Stalls are chaos. Sort them.",
   "hlOnly": false,
-  "objectives": ["stock-the-stall", "field-stats", "threshold-count", "improving-scores", "clamp-the-signal", "pass-the-tokens", "grid-totals"]
+  "objectives": [
+    "stock-the-stall",
+    "field-stats",
+    "threshold-count",
+    "improving-scores",
+    "clamp-the-signal",
+    "pass-the-tokens",
+    "find-the-crop",
+    "fast-market",
+    "tidy-the-stalls",
+    "pick-the-best",
+    "grid-totals"
+  ]
 }

@@ -1,0 +1,24 @@
+{
+  "id": "recursive-power",
+  "title": "Recursive Power",
+  "ib": {
+    "primary": "B2.4.5",
+    "subskills": ["write a base case that stops the calls", "shrink one argument while the other stays the same"]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 20,
+  "structureRules": [
+    { "kind": "requiresMethod", "method": "power", "params": ["int", "int"], "returns": "int", "caller": "harness" }
+  ],
+  "roots": [],
+  "hints": [
+    "power(base, exp) is base multiplied by itself exp times, and power(base, 0) is 1 for any base. Each answer holds the next smaller one: power(2, 6) is 2 * power(2, 5).",
+    "Base case first: when exp is 0, return 1. For any other exp, return base times power(base, exp - 1). base stays the same in every call and only exp gets smaller, so the calls always reach 0.",
+    "if (exp == ________) {\n    return 1;\n}\nreturn ________ * power(base, ________);"
+  ],
+  "starter": { "fails": "right-answer" },
+  "fakes": [
+    { "name": "stops-at-one", "fails": "right-answer", "why": "Its base case (exp <= 1 returns base) is wrong for exp 0: power(base, 0) gives base instead of 1." }
+  ]
+}

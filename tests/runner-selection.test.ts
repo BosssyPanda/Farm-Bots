@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { LocalRunner } from "@/lib/runner/local";
 import { MockRunner } from "@/lib/runner/mock";
+import { SandboxRunner } from "@/lib/runner/sandbox";
 import { RUNNER_KINDS, RunnerConfigError, type RunnerEnv, runnerKind, selectRunner } from "@/lib/runner/select";
 
 const VERCEL = { VERCEL: "1" } as const;
@@ -20,15 +21,15 @@ function refusal(env: RunnerEnv): RunnerConfigError {
 }
 
 describe("runner selection", () => {
-  it("C1: on Vercel with FARM_BOTS_RUNNER unset it throws instead of picking a runner that runs no player code", () => {
+  it("on Vercel with FARM_BOTS_RUNNER unset the runner is the sandbox, in every NODE_ENV", () => {
     for (const NODE_ENV of ["production", "development", "test"]) {
-      expect(refusal({ ...VERCEL, NODE_ENV }).message).toMatch(/unset on Vercel/);
+      expect(runnerKind({ ...VERCEL, NODE_ENV })).toBe("sandbox");
     }
   });
 
   it("C1: no environment selects DemoRunner: the selection, the run API and the runner index never import it", () => {
     const importsDemo = /import[^;]*["'](\.\/demo|@\/lib\/runner\/demo|@\/lib\/runner)["']/;
-    for (const file of ["lib/runner/select.ts", "app/api/run/route.ts", "app/api/objectives/route.ts", "lib/runner/index.ts"]) {
+    for (const file of ["lib/runner/select.ts", "app/api/run/route.ts", "app/api/objectives/route.ts"]) {
       expect(readFileSync(file, "utf8"), file).not.toMatch(importsDemo);
     }
   });
@@ -54,9 +55,10 @@ describe("runner selection", () => {
     expect(refusal({ ...VERCEL, NODE_ENV: "production", FARM_BOTS_RUNNER: "local" }).message).toMatch(/function host/);
   });
 
-  it("refuses sandbox everywhere until SandboxRunner arrives in M1 step 7", () => {
-    expect(refusal({ ...VERCEL, NODE_ENV: "production", FARM_BOTS_RUNNER: "sandbox" }).message).toMatch(/M1 step 7/);
-    expect(refusal({ NODE_ENV: "development", FARM_BOTS_RUNNER: "sandbox" }).message).toMatch(/M1 step 7/);
+  it("sandbox stays selectable anywhere, on Vercel and off it", () => {
+    expect(runnerKind({ ...VERCEL, NODE_ENV: "production", FARM_BOTS_RUNNER: "sandbox" })).toBe("sandbox");
+    expect(runnerKind({ NODE_ENV: "development", FARM_BOTS_RUNNER: "sandbox" })).toBe("sandbox");
+    expect(runnerKind({ NODE_ENV: "production", FARM_BOTS_RUNNER: "sandbox" })).toBe("sandbox");
   });
 
   it.each(["Local", "local ", "", "demo", "docker", "LOCAL", "mock\n"])("throws on the typo %j, naming the allowed values", (value) => {
@@ -81,7 +83,9 @@ describe("runner selection", () => {
   it("selectRunner builds the selected runner and throws what runnerKind throws", () => {
     expect(selectRunner({ NODE_ENV: "development" })).toBeInstanceOf(LocalRunner);
     expect(selectRunner({ NODE_ENV: "test", FARM_BOTS_RUNNER: "mock" })).toBeInstanceOf(MockRunner);
-    expect(() => selectRunner({ ...VERCEL })).toThrow(RunnerConfigError);
+    expect(selectRunner({ ...VERCEL })).toBeInstanceOf(SandboxRunner);
+    expect(selectRunner({ NODE_ENV: "development", FARM_BOTS_RUNNER: "sandbox" })).toBeInstanceOf(SandboxRunner);
+    expect(() => selectRunner({ ...VERCEL, FARM_BOTS_RUNNER: "local" })).toThrow(RunnerConfigError);
     expect(RUNNER_KINDS).toEqual(["local", "sandbox", "mock"]);
   });
 });

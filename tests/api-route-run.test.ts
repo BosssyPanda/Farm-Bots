@@ -139,8 +139,9 @@ describe("POST /api/run", () => {
   it("C1: with no runner configured it answers a typed infra_error (503) naming the problem, never a demo response", async () => {
     vi.stubEnv("FARM_BOTS_RUNNER", undefined);
     expectInfra(await post(JSON.stringify(SUBMISSION)), 503, "infra-runner", /FARM_BOTS_RUNNER is unset/);
+    // On Vercel an unset FARM_BOTS_RUNNER selects the sandbox (M1 step 7; tests/runner-selection.test.ts), so the
+    // typed 503 here comes from a forbidden runner.
     vi.stubEnv("VERCEL", "1");
-    expectInfra(await post(JSON.stringify(SUBMISSION)), 503, "infra-runner", /unset on Vercel/);
     vi.stubEnv("FARM_BOTS_RUNNER", "local");
     expectInfra(await post(JSON.stringify(SUBMISSION)), 503, "infra-runner", /function host/);
     vi.stubEnv("VERCEL", undefined);

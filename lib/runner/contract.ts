@@ -1442,6 +1442,13 @@ export type RunnerKind = "local" | "sandbox" | "mock";
 export interface RunOptions {
   /** Cancels the run: the runner stops the engine and answers infra_error. */
   readonly signal?: AbortSignal;
+  /**
+   * Hands work that must not delay the reply to the host, which runs it after the response is sent (the run
+   * API passes Next's `after`). SandboxRunner defers stopping its sandbox here; without it the runner awaits
+   * the stop before it returns. The task never throws: a failure is reported in one line and changes nothing.
+   * LocalRunner has nothing to defer and ignores it.
+   */
+  readonly defer?: (task: () => Promise<void>) => void;
 }
 
 /**

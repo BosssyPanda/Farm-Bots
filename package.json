@@ -21,6 +21,7 @@
     "engine:run": "node scripts/java-env.mjs java -cp build/engine Runner",
     "engine:catalog": "node scripts/java-env.mjs java -cp build/engine Runner --catalog",
     "engine:verify": "node scripts/java-env.mjs node scripts/engine-verify.mjs",
+    "runner:snapshot": "node scripts/runner/snapshot.mjs",
     "content:gen": "node scripts/content/gen.mjs",
     "content:lint": "node scripts/content/lint.mjs",
     "content:verify": "node scripts/content/verify.mjs"
@@ -28,7 +29,7 @@
   "dependencies": {
     "@gsap/react": "^2.1.2",
     "@monaco-editor/react": "^4.7.0",
-    "@vercel/sandbox": "^2.2.1",
+    "@vercel/sandbox": "2.2.1",
     "gsap": "^3.15.0",
     "motion": "^12.40.0",
     "next": "^15.5.29",

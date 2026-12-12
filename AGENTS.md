@@ -138,6 +138,7 @@ Rulings made after plan approval (same rules: final until the user changes them)
 | 2026-12-12 | Setting | All 9 islands float in the sky above the clouds. Given in the coordinating session at 13:16Z |
 | 2026-12-12 | Motion | A living world, a cinematic camera, big reactions to the player's code, and a changing sky and weather. Reopens the Time of day row (2026-12-06). Given in the coordinating session at 13:16Z |
 | 2026-12-12 | Save scope (first pass) | Progress first. M1 step 9's SaveV2 carries passes, mastery credits, recaps, the worked-solution unlock, saved code per challenge, drill progress, settings, export/import and the old-save notice. Its schema keeps the slots for crops, research and the persistent home farm, which arrive with the deeper pass and balance checkpoint C1, so no save migration is needed later; the top bar shows no crop counts until then. Given in the backend session |
+| 2026-12-12 | Crash runs | Runs that crash (`runtime_error`, `memory_limit`) or loop forever (`time_limit`) count as failed runs for the help flow when the code changed, so a stuck player still gets the recap and the worked-solution unlock. They move only the help counters (`failedRuns`, the solution unlock, `failStreak`, `recapDue`); passes, mastery, saved code and the world stay untouched, so nothing can be wiped (bug C15). Runs that do not compile never count. Given in the backend session |
 | 2026-12-12 | Island build order | Every island from now on: (1) an exact brief the user approves; (2) the island built alone as its own live page, at full effort; (3) the user looks at it live; (4) only then it goes into the game. This replaces the island concept renders gate (§10). The order of the passes stays (row "Breadth-first"). Given in the coordinating session at 13:50-13:59Z |
 | 2026-12-06 | Test coverage | Dev-only coverage tools approved: `@vitest/coverage-v8` 4.1.9 (web app) and JaCoCo 0.8.16 (engine; agent and CLI jars from Maven Central, checksum-pinned, never committed). Milestone proof packs report coverage against the 80% target |
 | 2026-12-06 | Run request size | At most 12 files and 40 KB in total across all files (UTF-8 bytes), inside the 256 KB body cap (§5.5) |
@@ -338,13 +339,16 @@ RunResponse {v: 2, runId, objectiveId, status, diagnostics[] (editor coordinates
 **SaveV2** (`farmbots.save.v2`):
 
 ```
-{schema, saveId, updatedAt,
+{schema: 2, saveId, updatedAt,
  world{tick, islands{w, h, drone, tiles[crop, plantedAt, growth, moisture]}},
  economy{resources}, research{completed},
- progress{objectives{status, passes[at, codeHash, seed, assisted]},
-          concepts{credits, failStreak, recapDue}, current},
- code, practice, settings}
+ progress{objectives{status: "open" | "passed", passes[at, codeHash, seed, assisted, credited],
+                     failedRuns, lastRunHash, solutionUnlocked, assistNext},
+          concepts{credits, failStreak, recapDue, mastered}, current},
+ code{wrapper, files}, practice{attempts, correct, solved, lastAt}, settings}
 ```
+
+M1 step 9 builds it in `lib/save/` (schema, storage, export/import) and `lib/game/progress.ts` (the reducer). In the first pass `world`, `economy` and `research` stay empty slots (§2 "Save scope"). The parser rejects unknown keys and keeps at most 200 passes per objective. `lastRunHash` hashes the submitted files, so the help flow can tell changed code from a re-run; credit uses the engine's `codeHash`.
 
 **Credit rules**
 - A pass earns credit only if it is unassisted and has a new `codeHash`.
@@ -353,7 +357,7 @@ RunResponse {v: 2, runId, objectiveId, status, diagnostics[] (editor coordinates
 - Per-concept recap state (`failStreak`, `recapDue`) is part of the save. 3 failed runs in a row on a concept set `recapDue`, and the game offers that concept's lesson as a skippable recap; any pass resets `failStreak` (user ruling 2026-12-06).
 
 **Help flow**
-- A "failed run" compiles, fails a case, and changed the code since the previous run.
+- A "failed run" compiles, fails a case, and changed the code since the previous run. Runs that crash or loop forever count too, and move only the help counters (user ruling 2026-12-12, §2 "Crash runs").
 - After 5 failed runs the worked solution unlocks. Viewing it makes the next pass `assisted`; credit then needs a fresh variant on new seeds.
 
 **World simulation:** the world advances only during runs. Moisture decays 1 per 10 ticks; `drone.water()` adds 40; the growth rate depends on the moisture band.
@@ -734,7 +738,7 @@ The step table also cites bug IDs from the plan's audit. [docs/bugs.md](docs/bug
 | 7 | `runner:snapshot` + SandboxRunner (`persistent:false`, deny-all, exit-code map) | Mocked unit tests, plus a live 10-run smoke with p50 ≤ 4.5 s (`npm run test:sandbox`) (fixes bugs S4 and S9) |
 | 8 | Route hardening: BotID, 400/403/409/413/429/503 mapping, `app/error.tsx` | A production-mode `curl` without BotID gets 403. Then **show the exact WAF rule and apply it via CLI** (fixes bug S6, C9) |
 | 9 | SaveV2, migration notice, reducer, export/import; the world simulation, crops and research wait for the deeper pass (§2 "Save scope") | Identical code run 3 times earns 1 credit; export→import round-trips exactly; bad checksum or newer schema rejected; 2d-arrays stall impossible (fixes the mastery bugs; the moisture-0 fix comes with the world simulation; bug S8 is refuted, so only SaveV2's `long` tick is needed) |
-| 10 | Client wiring: single-flight RunController, save committed when the response arrives, playback ≤ 20 s with skip, `objectiveId` echoed, catalog bundled at build | C1-C7 regression tests pass (`tests/frontend-state.test.ts`), and C15's: a non-ok result leaves the save unchanged (its failing test is written before step 6) |
+| 10 | Client wiring: single-flight RunController, save committed when the response arrives, playback ≤ 20 s with skip, `objectiveId` echoed, catalog bundled at build | C1-C7 regression tests pass (`tests/frontend-state.test.ts`), and C15's: a non-ok result never changes passes, mastery, saved code or the world (its failing test is written before step 6); crash and endless-loop runs move only the help counters (§2 "Crash runs") |
 | 11 | Debug-run backend: **moved to M2 step 5** (spike S3 failed; instrumentation tracer per §5.4) | 10 golden traces match their expected trace tables and the JDI oracle |
 | 12 | Proof pack. The **production ask** (enable the sandbox runner in production, BotID, WAF rule, fast-forward `main`) moves to the end of the first full pass (user ruling 2026-12-08) | Layer-1 suite green; preview walkthrough; the live smoke test (layer 4) follows the go-ahead at the end of the first full pass |
 

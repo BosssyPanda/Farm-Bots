@@ -1,25 +1,25 @@
 /**
- * Narrows a handoff envelope (untyped imported JSON) to RunResponseV2 and returns a copy built field by
- * field, so the fixture replies never hold or change the imported objects. Throws EnvelopeError naming
- * the source and the path of the first value that breaks contract v2. FIXTURE support code: it leaves
- * with the fixture replies at chore/m2-reconcile.
+ * Narrows a handoff 1 envelope (untyped imported JSON) to the handoff 1 contract stub's RunResponseV2 and
+ * returns a copy built field by field. Throws EnvelopeError naming the source and the path of the first
+ * value that breaks that stub. Unused since handoff 3: the fixture replies now go through the real
+ * contract's parseEnvelope. A deletion candidate, with its test and fixtures/engine/contract-v2/types.ts.
  */
-import {
-  RUN_STATUSES,
-  type CropName,
-  type Diagnostic,
-  type Frame,
-  type FrameAction,
-  type RunMeta,
-  type RunPart,
-  type RunResponseV2,
-  type RuntimeError,
-  type TileKey,
-  type TileState,
-  type Verdict,
-  type VerdictCheck,
-  type WatchValue,
-} from "@/lib/ui/runTypes";
+import type {
+  CropName,
+  Diagnostic,
+  Frame,
+  FrameAction,
+  RunMeta,
+  RunPart,
+  RunResponseV2,
+  RuntimeError,
+  TileKey,
+  TileState,
+  Verdict,
+  VerdictCheck,
+  WatchValue,
+} from "@/fixtures/engine/contract-v2/types";
+import { RUN_STATUSES } from "@/lib/ui/runTypes";
 
 export class EnvelopeError extends Error {
   constructor(source: string, path: string, expected: string) {

@@ -13,7 +13,15 @@ import {
   setCurrentIsland,
   type FixtureProgressState,
 } from "@/lib/ui/run/fixtureProgress";
-import type { RunDone, RunResponseV2, RunStatus, RunSubmissionV2, Verdict } from "@/lib/ui/runTypes";
+import {
+  FREE_PLOT_START,
+  type RunDone,
+  type RunPart,
+  type RunResponseV2,
+  type RunStatus,
+  type RunSubmissionV2,
+  type Verdict,
+} from "@/lib/ui/runTypes";
 
 /**
  * lib/ui/run/fixtureProgress.ts: the labelled stand-in for backend's progress reducer
@@ -103,6 +111,27 @@ function done(objectiveId: string, passedCases: number | null, status: RunStatus
   return { phase: "done", submission, response, saveCommitted: status === "ok" && replyId === objectiveId };
 }
 
+const RUN: RunPart = {
+  start: FREE_PLOT_START,
+  frames: [],
+  frameCount: 0,
+  framesTruncated: false,
+  ticks: 0,
+  tickLimit: 5000,
+  stdout: "",
+  stdoutTruncated: false,
+  runtimeError: null,
+  watchNamesDropped: 0,
+};
+const THROWN = { type: "IllegalStateException", message: "Off the field.", file: "Strategy.java", line: 1 };
+
+/** A crash (runtime_error) or an endless loop (time_limit) of first-sprout: it never commits (C15). */
+function crash(status: "runtime_error" | "time_limit", replyId = "first-sprout", run: RunPart | null = RUN): RunDone {
+  const base = done("first-sprout", null, status, replyId);
+  const withError = run === null ? null : { ...run, runtimeError: status === "runtime_error" ? THROWN : null };
+  return { ...base, response: { ...base.response, run: withError } };
+}
+
 const pass = (objectiveId: string): RunDone => done(objectiveId, TOTAL_CASES);
 const fail = (objectiveId: string, passedCases = 0): RunDone => done(objectiveId, passedCases);
 const apply = (state: FixtureProgressState, run: RunDone, conceptCode: IbCode, hash: string): FixtureProgressState =>
@@ -137,7 +166,7 @@ describe("openObjective", () => {
 });
 
 describe("applyRun", () => {
-  it("returns the same state when the reply did not commit (C15)", () => {
+  it("returns the same state for a reply that neither commits (C15) nor counts as a crash run", () => {
     expect(apply(OPENED, done("first-sprout", TOTAL_CASES, "time_limit"), "B2.3.1", "h1")).toBe(OPENED);
     expect(apply(OPENED, done("first-sprout", null, "runtime_error"), "B2.3.1", "h1")).toBe(OPENED);
     expect(apply(OPENED, done("first-sprout", TOTAL_CASES, "ok", "sweep-the-field"), "B2.3.1", "h1")).toBe(OPENED);
@@ -234,6 +263,44 @@ describe("applyRun", () => {
     const next = apply(OPENED, pass("first-sprout"), "B2.3.1", "h1");
     expect(OPENED).toEqual(before);
     expect(next.progress.islands[1]).toBe(OPENED.progress.islands[1]);
+  });
+});
+
+describe("crash runs (founder, 2026-12-12): a crash or an endless loop counts like a failed run", () => {
+  it("advances the streak for a crash and for an endless loop when the code changed, and offers the recap at 3", () => {
+    const first = apply(OPENED, crash("runtime_error"), "B2.3.1", "h1");
+    expect(failStreak(first, "B2.3.1")).toBe(1);
+    const second = apply(first, crash("time_limit"), "B2.3.1", "h2");
+    expect(failStreak(second, "B2.3.1")).toBe(2);
+    expect(concept(second, "B2.3.1").recapDue).toBe(false);
+    const third = apply(second, crash("runtime_error"), "B2.3.1", "h3");
+    expect(failStreak(third, "B2.3.1")).toBe(3);
+    expect(concept(third, "B2.3.1").recapDue).toBe(true);
+  });
+
+  it("commits nothing else: the challenge, its best cases and the credits stay as they were (C15)", () => {
+    const crashed = apply(OPENED, crash("runtime_error"), "B2.3.1", "h1");
+    expect(concept(crashed, "B2.3.1")).toEqual(concept(OPENED, "B2.3.1"));
+    expect(crashed.ledger.objectives["first-sprout"]).toEqual({ lastCodeHash: "h1", passCodeHashes: [] });
+  });
+
+  it("counts nothing for unchanged code: a rerun of a crash, or the untouched starter", () => {
+    const first = apply(OPENED, crash("runtime_error"), "B2.3.1", "h1");
+    expect(apply(first, crash("runtime_error"), "B2.3.1", "h1")).toBe(first);
+    expect(apply(first, crash("time_limit"), "B2.3.1", "h1")).toBe(first);
+    expect(apply(OPENED, crash("time_limit"), "B2.3.1", STARTER)).toBe(OPENED);
+  });
+
+  it("is reset by a pass, like any failed run", () => {
+    const crashed = apply(apply(OPENED, crash("runtime_error"), "B2.3.1", "h1"), crash("time_limit"), "B2.3.1", "h2");
+    const passed = apply(crashed, pass("first-sprout"), "B2.3.1", "h3");
+    expect(failStreak(passed, "B2.3.1")).toBe(0);
+    expect(concept(passed, "B2.3.1").recapDue).toBe(false);
+  });
+
+  it("counts nothing for another objective's reply, or a time limit that struck before player code ran", () => {
+    expect(apply(OPENED, crash("runtime_error", "sweep-the-field"), "B2.3.1", "h1")).toBe(OPENED);
+    expect(apply(OPENED, crash("time_limit", "first-sprout", null), "B2.3.1", "h1")).toBe(OPENED);
   });
 });
 

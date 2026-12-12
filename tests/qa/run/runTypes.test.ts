@@ -1,14 +1,19 @@
 // @vitest-environment node
 import { describe, expect, expectTypeOf, it } from "vitest";
+import type * as Contract from "@/fixtures/engine/run-v2/contract";
 import {
   FREE_PLOT_START,
   RUN_STATUSES,
   hasReplayStart,
   isPassing,
+  isPassingRunResponse,
   type ReplayRunPart,
+  type RunController,
+  type RunDone,
   type RunPart,
   type RunResponseV2,
   type RunStatus,
+  type RunSubmissionV2,
   type StartFrame,
 } from "@/lib/ui/runTypes";
 
@@ -41,6 +46,27 @@ function reply(status: RunStatus, passed: boolean | null): RunResponseV2 {
     meta: { engineHash: "test", elapsedMs: 0, frameBytes: 0 },
   };
 }
+
+describe("the real contract (backend handoff 3)", () => {
+  it("re-exports the contract's own types, with start as a RunPart key", () => {
+    expectTypeOf<RunResponseV2>().toEqualTypeOf<Contract.RunResponseV2>();
+    expectTypeOf<RunPart>().toEqualTypeOf<Contract.RunPart>();
+    expectTypeOf<RunPart["start"]>().toEqualTypeOf<StartFrame>();
+    expectTypeOf<RunSubmissionV2>().toEqualTypeOf<Contract.RunSubmissionV2>();
+    expectTypeOf<RunController>().toEqualTypeOf<Contract.RunController>();
+    expectTypeOf<RunDone>().toEqualTypeOf<Contract.RunDone>();
+    expectTypeOf<RunStatus>().toEqualTypeOf<Contract.RunStatus>();
+  });
+
+  it("isPassing is the contract's isPassingRunResponse for every status, verdict or none", () => {
+    for (const status of RUN_STATUSES) {
+      for (const passed of [true, false, null]) {
+        const response = reply(status, passed);
+        expect(isPassing(response), `${status} ${String(passed)}`).toBe(isPassingRunResponse(response));
+      }
+    }
+  });
+});
 
 describe("RUN_STATUSES", () => {
   it("holds the 10 statuses of AGENTS.md 5.2 once each, exactly the RunStatus union", () => {
@@ -85,7 +111,7 @@ describe("the replay start", () => {
 });
 
 describe("hasReplayStart", () => {
-  const RUN: RunPart = {
+  const RUN: Omit<RunPart, "start"> = {
     frames: [],
     frameCount: 0,
     framesTruncated: false,

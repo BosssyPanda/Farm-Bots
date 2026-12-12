@@ -1,0 +1,6 @@
+{
+  "label": "fixture: real run envelope (split-the-harvest, reference: ok, verdict passed 24/24, 1 frame, call fullBaskets(401, 1) returned 401)",
+  "removedBy": "cutover (replies come from /api/run through the real RunController)",
+  "provenance": "backend handoff 4 step10/envelopes/split-the-harvest.reference.real.json (sha256 001a2f95acdf18aca34f444b9c5895baba7e9628713f87309196dcba643200e3), unwrapped, 2026-12-13; its real label: engine run mode at m1-foundation 0a1403e (farmbots.jar, engineHash 8291dc1719ff0b6d; engine sources unchanged through 8b037fd) on content/islands/home-farm/objectives/split-the-harvest/solution/Strategy.java: the envelope /api/run returns through LocalRunner, with a runId in the server format",
+  "sha256": "c64c3ed9de493ff973497b1a500870aaa36888d91bf1472f7ac10c57427f23c2"
+}

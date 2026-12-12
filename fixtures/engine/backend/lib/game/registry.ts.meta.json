@@ -1,0 +1,11 @@
+{
+  "label": "code: real backend module, copy of lib/game/registry.ts with its @/lib/ import prefix rewritten to @/fixtures/engine/backend/lib/ (0 occurrences; reversing it restores the source bytes)",
+  "removedBy": "chore/m2-reconcile (import lib/game/registry.ts instead)",
+  "provenance": "backend handoff 4 step10/lib/game/registry.ts (sha256 236ef071a3f8ee635ecbe6f04dc3285385233bd200cbf8e087d8007518af1bda), m1-foundation 8b037fd, engineHash 8291dc1719ff0b6d, 2026-12-13",
+  "sourceSha256": "236ef071a3f8ee635ecbe6f04dc3285385233bd200cbf8e087d8007518af1bda",
+  "rewrite": {
+    "from": "@/lib/",
+    "to": "@/fixtures/engine/backend/lib/"
+  },
+  "sha256": "236ef071a3f8ee635ecbe6f04dc3285385233bd200cbf8e087d8007518af1bda"
+}

@@ -1,0 +1,11 @@
+{
+  "label": "code: real backend module, copy of lib/client/runController.ts with its @/lib/ import prefix rewritten to @/fixtures/engine/backend/lib/ (3 occurrences; reversing it restores the source bytes)",
+  "removedBy": "chore/m2-reconcile (import lib/client/runController.ts instead)",
+  "provenance": "backend handoff 4 step10/lib/client/runController.ts (sha256 d900e1135d26e891c53b5b2df868381328f1f04ecef17bf9dcfe425ac1972ba5), m1-foundation 8b037fd, engineHash 8291dc1719ff0b6d, 2026-12-13",
+  "sourceSha256": "d900e1135d26e891c53b5b2df868381328f1f04ecef17bf9dcfe425ac1972ba5",
+  "rewrite": {
+    "from": "@/lib/",
+    "to": "@/fixtures/engine/backend/lib/"
+  },
+  "sha256": "2211d251c3eba060264682ffcea6dc489d36bc185446c09b043bde3da48fe941"
+}

@@ -1,0 +1,81 @@
+{
+  "v": 2,
+  "runId": "i388n9FeY9Jj6TQlLJr2Vayw",
+  "objectiveId": "split-the-harvest",
+  "status": "ok",
+  "diagnostics": [],
+  "run": {
+    "start": {
+      "width": 1,
+      "height": 1,
+      "x": 0,
+      "y": 0,
+      "d": {},
+      "shelf": null,
+      "ledger": null
+    },
+    "frames": [
+      {
+        "t": 0,
+        "a": "end",
+        "x": 0,
+        "y": 0,
+        "d": {},
+        "w": {},
+        "shelf": null
+      }
+    ],
+    "frameCount": 1,
+    "framesTruncated": false,
+    "ticks": 0,
+    "tickLimit": 5000,
+    "stdout": "",
+    "stdoutTruncated": false,
+    "runtimeError": null,
+    "watchNamesDropped": 0,
+    "call": {
+      "method": "fullBaskets",
+      "args": [
+        "401",
+        "1"
+      ],
+      "returned": "401"
+    }
+  },
+  "verdict": {
+    "passed": true,
+    "checks": [
+      {
+        "id": "completes",
+        "passed": true,
+        "message": null
+      },
+      {
+        "id": "full-baskets-right",
+        "passed": true,
+        "message": null
+      },
+      {
+        "id": "exact-baskets-right",
+        "passed": true,
+        "message": null
+      }
+    ],
+    "seed": 2109378012212189,
+    "codeHash": "2d2bed9c2ac476fa",
+    "ops": {
+      "compares": 0,
+      "swaps": 0,
+      "probes": 0
+    },
+    "cases": {
+      "passed": 24,
+      "total": 24
+    }
+  },
+  "meta": {
+    "engineHash": "8291dc1719ff0b6d",
+    "elapsedMs": 270,
+    "frameBytes": 58
+  }
+}

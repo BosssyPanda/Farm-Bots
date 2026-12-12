@@ -1,0 +1,11 @@
+{
+  "label": "code: real backend module, copy of lib/save/actions.ts with its @/lib/ import prefix rewritten to @/fixtures/engine/backend/lib/ (1 occurrence; reversing it restores the source bytes)",
+  "removedBy": "chore/m2-reconcile (import lib/save/actions.ts instead)",
+  "provenance": "backend handoff 4 step10/lib/save/actions.ts (sha256 2cc577a680f1adb2a89a3b5409fe347bc184f7fbfe9ff6be1d906965d6af549c), m1-foundation 8b037fd, engineHash 8291dc1719ff0b6d, 2026-12-13",
+  "sourceSha256": "2cc577a680f1adb2a89a3b5409fe347bc184f7fbfe9ff6be1d906965d6af549c",
+  "rewrite": {
+    "from": "@/lib/",
+    "to": "@/fixtures/engine/backend/lib/"
+  },
+  "sha256": "a610267837b6218ce3877f75c825affc5beca6f592567c915092e0aa9aa78b6b"
+}

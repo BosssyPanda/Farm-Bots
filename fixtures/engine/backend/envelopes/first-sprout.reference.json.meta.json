@@ -1,0 +1,6 @@
+{
+  "label": "fixture: real run envelope (first-sprout, reference: ok, verdict passed 20/20, 7 frames, call null)",
+  "removedBy": "cutover (replies come from /api/run through the real RunController)",
+  "provenance": "backend handoff 4 step10/envelopes/first-sprout.reference.real.json (sha256 d2a664cec8efcc1e198e9a739a55ab874ea12e5ece6b76e6cb737f5989c78f47), unwrapped, 2026-12-13; its real label: engine run mode at m1-foundation 0a1403e (farmbots.jar, engineHash 8291dc1719ff0b6d; engine sources unchanged through 8b037fd) on content/islands/home-farm/objectives/first-sprout/solution/Strategy.java: the envelope /api/run returns through LocalRunner, with a runId in the server format",
+  "sha256": "a0de0a94bb43740c1e2c19eeeff99e38162a260b0347cd1816e765e95cc09381"
+}

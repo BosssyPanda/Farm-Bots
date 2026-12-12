@@ -1,0 +1,11 @@
+{
+  "label": "code: real backend module, copy of lib/save/types.ts with its @/lib/ import prefix rewritten to @/fixtures/engine/backend/lib/ (1 occurrence; reversing it restores the source bytes)",
+  "removedBy": "chore/m2-reconcile (import lib/save/types.ts instead)",
+  "provenance": "backend handoff 4 step10/lib/save/types.ts (sha256 9cdb346e4e0f36db4f963901f21f9b6631ed3f2c6a9e78462bb536e599c0a79f), m1-foundation 8b037fd, engineHash 8291dc1719ff0b6d, 2026-12-13",
+  "sourceSha256": "9cdb346e4e0f36db4f963901f21f9b6631ed3f2c6a9e78462bb536e599c0a79f",
+  "rewrite": {
+    "from": "@/lib/",
+    "to": "@/fixtures/engine/backend/lib/"
+  },
+  "sha256": "d7a9c2dda4db8b9488fcc6da22cae7e6dd2dea37eb6f6528e961ae353dd5f3fc"
+}

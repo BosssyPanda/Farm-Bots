@@ -1,0 +1,24 @@
+{
+  "id": "store-the-reading",
+  "title": "Store the Reading",
+  "ib": {
+    "primary": "B2.1.1",
+    "subskills": ["declare a variable with a type", "store a value in a variable and use it later"]
+  },
+  "wrapper": "strategy-body",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [],
+  "roots": [],
+  "hints": [
+    "Bossy starts on (0, 0), and the other crop grows on (1, 0), one tile east. drone.harvest() picks the crop under the drone and hands it back as a Crop value. drone.plant(crop) plants whatever Crop you give it.",
+    "Once a crop is picked, its tile is empty and forgets it. Keep each harvest in its own Crop variable: pick both crops first, then plant each one on the other tile.",
+    "Crop first = drone.harvest();\ndrone.moveEast();\nCrop second = drone.________();\ndrone.plant(________);\ndrone.moveWest();\ndrone.plant(________);"
+  ],
+  "starter": { "fails": "crops-swapped" },
+  "fakes": [
+    { "name": "hard-coded-crops", "fails": "crops-swapped", "why": "Plants corn and wheat by name instead of the crops it picked, so it swaps only a field with corn on (0, 0) and wheat on (1, 0)." },
+    { "name": "plant-back", "fails": "crops-swapped", "why": "Plants each crop back on the tile it came from, so nothing moves." },
+    { "name": "extra-planting", "fails": "nothing-else-planted", "why": "Swaps the pair, then plants a third crop on (2, 0) wherever the field is wide enough." }
+  ]
+}

@@ -6,6 +6,11 @@
   "hlOnly": false,
   "objectives": [
     "first-sprout",
+    "store-the-reading",
+    "ripeness-check",
+    "threshold-flag",
+    "classify-moisture",
+    "field-grader",
     "the-long-rows",
     "sum-the-row",
     "sweep-the-field",

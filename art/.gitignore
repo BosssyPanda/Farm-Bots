@@ -1,0 +1,24 @@
+# Python bytecode written when Blender imports the build scripts
+__pycache__/
+*.pyc
+
+# Blender scenes are build intermediates: the scripts in art/blender are the source
+# of truth (CLAUDE.md rule 7). Builds and bakes go to art/build/, which the root
+# .gitignore already ignores.
+*.blend
+*.blend1
+*.exr
+
+# Raw review renders stay on this machine; the repo is public and its history
+# permanent. Each review round commits one compressed contact sheet of at most
+# 1 MB, named contact_sheet.<png|jpg|webp>, next to approvals.json entries that
+# point at its folder. Renders committed before this rule (bossy/v2-r1 to v2-r3)
+# stay tracked.
+review/**/*.png
+review/**/*.jpg
+review/**/*.jpeg
+review/**/*.webp
+review/**/*.avif
+!review/**/contact_sheet.png
+!review/**/contact_sheet.jpg
+!review/**/contact_sheet.webp

@@ -47,7 +47,7 @@ describe("the island view", () => {
 
   it("lists the island's concepts with code, working title and status, under the FIXTURE chip", async () => {
     render(await IslandPage(paramsOf("home-farm")));
-    const column = screen.getByRole("complementary", { name: ISLAND_COPY.concepts });
+    const column = screen.getByRole("region", { name: ISLAND_COPY.concepts });
     const rows = within(column).getAllByRole("listitem");
     expect(rows).toHaveLength(12);
     expect(rows[0]).toHaveTextContent("B1.1.1");
@@ -56,10 +56,20 @@ describe("the island view", () => {
     expect(within(column).getByText(SHELL_COPY.fixtureChip)).toBeInTheDocument();
   });
 
+  it("lets the keyboard scroll the column: a focusable region named by its heading, with the focus ring", async () => {
+    render(await IslandPage(paramsOf("home-farm")));
+    const column = screen.getByRole("region", { name: ISLAND_COPY.concepts });
+    expect(column).toHaveAttribute("tabindex", "0");
+    expect(column.className).toContain("overflow-y-auto");
+    expect(column.className).toContain("focus-visible:focus-ring");
+    column.focus();
+    expect(column).toHaveFocus();
+  });
+
   it("opens the column as a drawer below 1440 px with the Concepts button, and Escape closes it", async () => {
     render(await IslandPage(paramsOf("market-town")));
     const toggle = screen.getByRole("button", { name: ISLAND_COPY.concepts });
-    const column = screen.getByRole("complementary", { name: ISLAND_COPY.concepts });
+    const column = screen.getByRole("region", { name: ISLAND_COPY.concepts });
     expect(toggle).toHaveAttribute("aria-expanded", "false");
     expect(toggle).toHaveAttribute("aria-controls", column.id);
     expect(column.className).toContain("max-wide:hidden");

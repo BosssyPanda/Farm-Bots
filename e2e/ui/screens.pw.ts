@@ -184,7 +184,7 @@ test("/island/home-farm shows the island name and its scene", async ({ browser, 
   const opened = await open(browser, baseUrlOf(baseURL), "/island/home-farm");
   const { page } = opened;
   await expect(page.getByRole("heading", { level: 1, name: "Home Farm" })).toBeVisible();
-  await expect(page.getByRole("complementary", { name: ISLAND_COPY.concepts })).toBeVisible();
+  await expect(page.getByRole("region", { name: ISLAND_COPY.concepts })).toBeVisible();
   await expect(page.locator("canvas").first()).toBeVisible({ timeout: CANVAS_TIMEOUT_MS });
   await finish(opened, "/island/home-farm");
 });

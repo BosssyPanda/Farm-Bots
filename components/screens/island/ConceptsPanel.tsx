@@ -25,8 +25,9 @@ export interface ConceptRow {
 
 const PANEL_ID = "fb-concepts";
 const HEADING_ID = "fb-concepts-heading";
+/** The column scrolls, so it takes keyboard focus itself (axe scrollable-region-focusable). */
 const COLUMN =
-  "flex w-80 shrink-0 flex-col gap-4 overflow-y-auto border-r border-surface-3 bg-surface p-5 " +
+  "flex w-80 shrink-0 flex-col gap-4 overflow-y-auto border-r border-surface-3 bg-surface p-5 focus-visible:focus-ring " +
   "max-wide:absolute max-wide:inset-y-0 max-wide:left-0 max-wide:z-20 max-wide:shadow-overlay";
 
 function ConceptList({ rows }: { readonly rows: readonly ConceptRow[] }): ReactElement {
@@ -69,7 +70,14 @@ export function ConceptsPanel({ rows }: { readonly rows: readonly ConceptRow[] }
           {ISLAND_COPY.concepts}
         </Button>
       </div>
-      <aside id={PANEL_ID} aria-labelledby={HEADING_ID} onKeyDown={handleKeyDown} className={cx(COLUMN, !open && "max-wide:hidden")}>
+      <aside
+        id={PANEL_ID}
+        role="region"
+        aria-labelledby={HEADING_ID}
+        tabIndex={0}
+        onKeyDown={handleKeyDown}
+        className={cx(COLUMN, !open && "max-wide:hidden")}
+      >
         <div className="flex items-center justify-between gap-3">
           <h2 id={HEADING_ID} className="font-display text-display-sm text-ink">
             {ISLAND_COPY.concepts}

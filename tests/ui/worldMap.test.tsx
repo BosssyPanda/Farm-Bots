@@ -56,11 +56,21 @@ describe("/map", () => {
     render(<MapPage />);
     const links = islandLinks();
     expect(links.map((link) => link.getAttribute("href"))).toEqual(ISLAND_IDS.map((id) => `/island/${id}`));
-    expect(links[0]).toHaveAccessibleName("Home Farm, 0 of 12 concepts done, suggested next");
+    expect(links[0]).toHaveAccessibleName("Home Farm, Next, 0 of 12 concepts done, suggested next");
     expect(links[1]).toHaveAccessibleName("Market Town, 0 of 5 concepts done");
-    expect(links[7]).toHaveAccessibleName("Hedge Maze, 0 of 2 concepts done, higher level");
-    expect(links[8]).toHaveAccessibleName("Observatory, 0 of 13 concepts done, higher level");
+    expect(links[7]).toHaveAccessibleName("Hedge Maze, HL, 0 of 2 concepts done, higher level");
+    expect(links[8]).toHaveAccessibleName("Observatory, HL, 0 of 13 concepts done, higher level");
     expect(metadata.title).toBe(MAP_COPY.pageTitle);
+  });
+
+  it("starts every label's accessible name with the words it shows, in display order (WCAG 2.5.3)", () => {
+    render(<MapPage />);
+    const words = (text: string): string[] => text.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+    for (const link of islandLinks()) {
+      const shown = words(link.textContent ?? "");
+      expect(shown.length).toBeGreaterThan(0);
+      expect(words(link.getAttribute("aria-label") ?? "").slice(0, shown.length)).toEqual(shown);
+    }
   });
 
   it("marks the suggested island Next, tags the HL islands, and shows the FIXTURE chip", () => {
@@ -117,7 +127,7 @@ describe("a locked island label", () => {
     expect(locked).toHaveAttribute("aria-disabled", "true");
     expect(locked).not.toHaveAttribute("href");
     expect(locked.querySelector('svg[data-icon="lock"]')).not.toBeNull();
-    expect(screen.getByRole("link", { name: "Home Farm, 2 of 12 concepts done, suggested next" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Home Farm, Next, 2 of 12 concepts done, suggested next" })).toHaveAttribute(
       "href",
       "/island/home-farm",
     );

@@ -18,11 +18,18 @@ export interface IslandLabelFacts {
   readonly locked: boolean;
 }
 
-/** "Hedge Maze, 0 of 2 concepts done, higher level": a label's accessible name. */
+/**
+ * A label's accessible name: first the words the label shows, in display order (WCAG 2.5.3
+ * Label in Name: the name, "Next", "HL"), then the words only the name carries. For example
+ * "Hedge Maze, HL, 0 of 2 concepts done, higher level".
+ */
 export function islandLinkName({ name, done, total, suggested, hlOnly, locked }: IslandLabelFacts): string {
-  const parts = [name, conceptsDoneText(done, total)];
-  if (suggested) parts.push("suggested next");
-  if (hlOnly) parts.push("higher level");
-  if (locked) parts.push("locked");
-  return parts.join(", ");
+  const shown = [name, ...(suggested ? [MAP_COPY.nextTag] : []), ...(hlOnly ? [MAP_COPY.hlTag] : [])];
+  const told = [
+    conceptsDoneText(done, total),
+    ...(suggested ? ["suggested next"] : []),
+    ...(hlOnly ? ["higher level"] : []),
+    ...(locked ? ["locked"] : []),
+  ];
+  return [...shown, ...told].join(", ");
 }

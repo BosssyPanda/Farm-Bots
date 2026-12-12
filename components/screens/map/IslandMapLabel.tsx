@@ -59,13 +59,19 @@ function LabelContent({ island, suggested }: Pick<LabelProps, "island" | "sugges
       ) : (
         <ProgressRing done={island.done} total={island.total} className="relative shrink-0" />
       )}
+      {/* The " " between the visible words makes them read "Home Farm Next", not "Home FarmNext"
+          (Label in Name); white space between flex items is not rendered. */}
       <span className={cx("relative flex min-w-0 flex-1 flex-col justify-center", styles.text)}>
         <span className={NAME}>{island.name}</span>
         {(suggested || island.hlOnly) && (
-          <span className={cx("flex", styles.tags)}>
-            {suggested && <span className={cx(TAG, "bg-accent text-accent-ink")}>{MAP_COPY.nextTag}</span>}
-            {island.hlOnly && <span className={cx(TAG, "bg-surface text-ink-dim")}>{MAP_COPY.hlTag}</span>}
-          </span>
+          <>
+            {" "}
+            <span className={cx("flex", styles.tags)}>
+              {suggested && <span className={cx(TAG, "bg-accent text-accent-ink")}>{MAP_COPY.nextTag}</span>}
+              {suggested && island.hlOnly && " "}
+              {island.hlOnly && <span className={cx(TAG, "bg-surface text-ink-dim")}>{MAP_COPY.hlTag}</span>}
+            </span>
+          </>
         )}
       </span>
     </>

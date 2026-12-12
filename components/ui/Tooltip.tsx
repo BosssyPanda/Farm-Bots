@@ -8,7 +8,8 @@
  * The trigger is rendered by the caller with the props it is handed, so any
  * element (usually an IconButton) can carry aria-describedby.
  */
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence } from "motion/react";
+import * as m from "motion/react-m";
 import { useCallback, useEffect, useId, useState, type ReactElement, type ReactNode } from "react";
 import { cx } from "@/lib/ui/cx";
 import { useMotionPolicy } from "@/lib/ui/motionPolicy";
@@ -76,7 +77,7 @@ export function Tooltip({ content, children, forceOpen = false, className }: Too
       {children({ "aria-describedby": open ? id : undefined, onFocus: () => setShown(true), onBlur: hide })}
       <AnimatePresence>
         {open && (
-          <motion.span
+          <m.span
             id={id}
             role="tooltip"
             className={BUBBLE}
@@ -85,7 +86,7 @@ export function Tooltip({ content, children, forceOpen = false, className }: Too
             exit={{ opacity: 0, y: offset, transition: { duration: DURATION.quick, ease: EASE.exit } }}
           >
             {content}
-          </motion.span>
+          </m.span>
         )}
       </AnimatePresence>
     </span>

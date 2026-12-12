@@ -7,7 +7,7 @@
  * directly and is never animated, so a drag stays under the pointer; under
  * reduced motion only the glow and shadow fades remain, as everywhere.
  */
-import { motion } from "motion/react";
+import * as m from "motion/react-m";
 import { useId, useRef, type KeyboardEvent, type PointerEvent, type ReactElement, type Ref } from "react";
 import { cx } from "@/lib/ui/cx";
 import { glowVariants, sunkVariants, type FaceState } from "@/lib/ui/feel";
@@ -73,8 +73,8 @@ function Knob({ value, range, labelId, text, disabled, forceState, state, knobRe
       style={{ left: `${fractionOf(value, range) * PERCENT}%` }}
       onKeyDown={handleKeyDown}
     >
-      {!disabled && <motion.span className={cx(OVERLAY, "shadow-glow")} variants={glowVariants} initial={false} animate={state} />}
-      {!disabled && <motion.span className={cx(OVERLAY, "shadow-sunk")} variants={sunkVariants} initial={false} animate={state} />}
+      {!disabled && <m.span className={cx(OVERLAY, "shadow-glow")} variants={glowVariants} initial={false} animate={state} />}
+      {!disabled && <m.span className={cx(OVERLAY, "shadow-sunk")} variants={sunkVariants} initial={false} animate={state} />}
     </span>
   );
 }

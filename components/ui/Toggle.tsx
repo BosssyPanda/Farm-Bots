@@ -5,7 +5,7 @@
  * lights the track's warm glow. Reduced motion: the thumb jumps (DsRoot sets
  * Motion's reducedMotion to "always"), the glow and shadow still fade.
  */
-import { motion } from "motion/react";
+import * as m from "motion/react-m";
 import type { ReactElement } from "react";
 import { cx } from "@/lib/ui/cx";
 import { SPRING_BACK, glowVariants, sunkVariants } from "@/lib/ui/feel";
@@ -57,16 +57,16 @@ export function Toggle(props: ToggleProps): ReactElement {
       <span className={cx(hideLabel && "sr-only")}>{label}</span>
       <span aria-hidden="true" className={cx(TRACK, trackLook(checked, disabled))}>
         {!disabled && (
-          <motion.span className={cx(OVERLAY, "shadow-glow")} variants={glowVariants} initial={false} animate={state} />
+          <m.span className={cx(OVERLAY, "shadow-glow")} variants={glowVariants} initial={false} animate={state} />
         )}
-        <motion.span
+        <m.span
           className={cx(THUMB, disabled ? "bg-muted" : "bg-ink shadow-raised")}
           initial={false}
           animate={{ x: checked ? THUMB_TRAVEL_PX : 0 }}
           transition={SPRING_BACK}
         >
-          <motion.span className={cx(OVERLAY, "shadow-sunk")} variants={sunkVariants} initial={false} animate={state} />
-        </motion.span>
+          <m.span className={cx(OVERLAY, "shadow-sunk")} variants={sunkVariants} initial={false} animate={state} />
+        </m.span>
       </span>
     </button>
   );

@@ -5,7 +5,7 @@
  * are labelled by their tab and hidden when not selected. The accent underline
  * slides with a shared-layout spring; under reduced motion it jumps.
  */
-import { motion } from "motion/react";
+import * as m from "motion/react-m";
 import { useId, useRef, type KeyboardEvent, type ReactElement, type ReactNode } from "react";
 import { cx } from "@/lib/ui/cx";
 import { SPRING_BACK } from "@/lib/ui/feel";
@@ -71,7 +71,7 @@ export function Tabs({ label, items, value, onChange, forceStates, className }: 
             className={TAB}
             onClick={() => onChange(item.id)}
           >
-            {index === selected && <motion.span layoutId={`${base}-underline`} aria-hidden="true" className={UNDERLINE} transition={SPRING_BACK} />}
+            {index === selected && <m.span layoutId={`${base}-underline`} aria-hidden="true" className={UNDERLINE} transition={SPRING_BACK} />}
             {item.label}
           </button>
         ))}

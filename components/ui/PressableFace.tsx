@@ -8,7 +8,7 @@
  *
  * Reduced motion: the face never moves; glow and sunk shadow still fade.
  */
-import { motion } from "motion/react";
+import * as m from "motion/react-m";
 import type { ReactElement, ReactNode } from "react";
 import { cx } from "@/lib/ui/cx";
 import { faceVariants, glowVariants, sunkVariants, type FaceState } from "@/lib/ui/feel";
@@ -39,17 +39,17 @@ export function PressableFace({ state, look, className, lit = true, children }: 
   return (
     <>
       <span aria-hidden="true" className={cx(LIP, look.lip)} />
-      <motion.span
+      <m.span
         className={cx(FACE, look.face, className)}
         data-state={state}
         variants={faceVariants(reduce)}
         initial={false}
         animate={state}
       >
-        {lit && <motion.span aria-hidden="true" className={cx(OVERLAY, "shadow-glow")} variants={glowVariants} />}
-        {lit && <motion.span aria-hidden="true" className={cx(OVERLAY, "shadow-sunk")} variants={sunkVariants} />}
+        {lit && <m.span aria-hidden="true" className={cx(OVERLAY, "shadow-glow")} variants={glowVariants} />}
+        {lit && <m.span aria-hidden="true" className={cx(OVERLAY, "shadow-sunk")} variants={sunkVariants} />}
         {children}
-      </motion.span>
+      </m.span>
     </>
   );
 }

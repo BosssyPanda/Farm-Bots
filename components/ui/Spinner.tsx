@@ -5,7 +5,8 @@
  * movement. With a label it is a polite live region (role="status"); without one
  * it is decorative and the busy control says aria-busy instead.
  */
-import { motion, type TargetAndTransition, type Transition } from "motion/react";
+import type { TargetAndTransition, Transition } from "motion/react";
+import * as m from "motion/react-m";
 import type { ReactElement } from "react";
 import { cx } from "@/lib/ui/cx";
 import { useMotionPolicy } from "@/lib/ui/motionPolicy";
@@ -35,7 +36,7 @@ export interface SpinnerProps {
 export function Spinner({ size = DEFAULT_SIZE_PX, label, className }: SpinnerProps): ReactElement {
   const motionStyle = useMotionPolicy() === "reduce" ? BREATHE : TURN;
   const ring = (
-    <motion.svg
+    <m.svg
       viewBox="0 0 24 24"
       width={size}
       height={size}
@@ -48,7 +49,7 @@ export function Spinner({ size = DEFAULT_SIZE_PX, label, className }: SpinnerPro
     >
       <circle cx="12" cy="12" r="9" stroke="currentColor" strokeOpacity="0.3" strokeWidth="2.5" />
       <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-    </motion.svg>
+    </m.svg>
   );
   if (!label) return <span className={cx("inline-flex", className)}>{ring}</span>;
   return (

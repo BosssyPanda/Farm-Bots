@@ -9,7 +9,7 @@
  * Reduced motion: the pill jumps (Motion's reducedMotion "always" skips layout
  * animation); glow and sunk shadow still fade.
  */
-import { motion } from "motion/react";
+import * as m from "motion/react-m";
 import { useId, useRef, type KeyboardEvent, type ReactElement } from "react";
 import { Icon } from "@/components/icons/Icon";
 import type { IconName } from "@/components/icons/paths";
@@ -76,12 +76,12 @@ function Segment<V extends string>(props: SegmentProps<V>): ReactElement {
       onClick={() => onSelect(option.value)}
     >
       {checked && (
-        <motion.span layoutId={pillId} aria-hidden="true" className={PILL} transition={SPRING_BACK}>
+        <m.span layoutId={pillId} aria-hidden="true" className={PILL} transition={SPRING_BACK}>
           <span className={BAR} />
-        </motion.span>
+        </m.span>
       )}
-      <motion.span aria-hidden="true" className={cx(OVERLAY, "shadow-glow")} variants={glowVariants} initial={false} animate={state} />
-      <motion.span aria-hidden="true" className={cx(OVERLAY, "shadow-sunk")} variants={sunkVariants} initial={false} animate={state} />
+      <m.span aria-hidden="true" className={cx(OVERLAY, "shadow-glow")} variants={glowVariants} initial={false} animate={state} />
+      <m.span aria-hidden="true" className={cx(OVERLAY, "shadow-sunk")} variants={sunkVariants} initial={false} animate={state} />
       <span className="relative inline-flex items-center gap-1.5">
         {option.icon && <Icon name={option.icon} size={ICON_PX} />}
         {option.label}

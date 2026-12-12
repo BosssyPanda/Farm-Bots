@@ -22,6 +22,7 @@
     "engine:catalog": "node scripts/java-env.mjs java -cp build/engine Runner --catalog",
     "engine:verify": "node scripts/java-env.mjs node scripts/engine-verify.mjs",
     "runner:snapshot": "node scripts/runner/snapshot.mjs",
+    "test:sandbox": "FARM_BOTS_SANDBOX_SMOKE=1 vitest run --project sandbox",
     "content:gen": "node scripts/content/gen.mjs",
     "content:lint": "node scripts/content/lint.mjs",
     "content:verify": "node scripts/content/verify.mjs"

@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 // @ts-expect-error plain .mjs script without types
 import { CORRETTO, Sha256MismatchError, matchesSha256, sha256File, verifySha256 } from "../../scripts/runner/corretto.mjs";
 // @ts-expect-error plain .mjs script without types
-import { JLINK_MODULES, SnapshotExistsError, buildScript, checkWritable, parseDotenv, snapshotRecord, writeSnapshotFile } from "../../scripts/runner/snapshot.mjs";
+import { JLINK_MODULES, SnapshotExistsError, buildScript, checkWritable, loadCredentials, parseDotenv, snapshotRecord, writeSnapshotFile } from "../../scripts/runner/snapshot.mjs";
 // @ts-expect-error plain .mjs script without types
 import { JDK_CACHE_DIR, provisionJdk, runVercelBuild } from "../../scripts/runner/vercel-build.mjs";
 // @ts-expect-error plain .mjs script without types
@@ -104,6 +104,14 @@ describe("snapshot.json writer", () => {
 
   it("parses dotenv text without logging it", () => {
     expect(parseDotenv('# c\nA=1\nexport B="two words"\nC=\'x\'\n')).toEqual({ A: "1", B: "two words", C: "x" });
+  });
+
+  it("takes the token from the environment before .env.local, like dotenv", () => {
+    writeFileSync(join(dir, ".env.local"), 'VERCEL_OIDC_TOKEN="file-token"\n');
+    mkdirSync(join(dir, ".vercel"));
+    writeFileSync(join(dir, ".vercel", "project.json"), JSON.stringify({ projectId: "prj_test", orgId: "team_test" }));
+    expect(loadCredentials(dir, { VERCEL_OIDC_TOKEN: "env-token" })).toEqual({ token: "env-token", teamId: "team_test", projectId: "prj_test" });
+    expect(loadCredentials(dir, {}).token).toBe("file-token");
   });
 });
 

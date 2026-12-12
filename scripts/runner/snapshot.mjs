@@ -109,12 +109,15 @@ export function parseDotenv(text) {
   return out;
 }
 
-/** token from .env.local (or the environment), team and project ids from .vercel/project.json. Throws without printing values. */
+/**
+ * token from the environment, else from .env.local (an explicitly set variable wins, as with dotenv); team and
+ * project ids from .vercel/project.json. Throws without printing values.
+ */
 export function loadCredentials(root = ROOT, env = process.env) {
   const envFile = join(root, ".env.local");
   const fromFile = existsSync(envFile) ? parseDotenv(readFileSync(envFile, "utf8")) : {};
-  const token = fromFile.VERCEL_OIDC_TOKEN || env.VERCEL_OIDC_TOKEN;
-  if (!token) throw new Error("VERCEL_OIDC_TOKEN not found in .env.local or the environment (run `vercel env pull`).");
+  const token = env.VERCEL_OIDC_TOKEN || fromFile.VERCEL_OIDC_TOKEN;
+  if (!token) throw new Error("VERCEL_OIDC_TOKEN not found in the environment or .env.local (run `vercel env pull`).");
   const projectFile = join(root, ".vercel", "project.json");
   if (!existsSync(projectFile)) throw new Error(".vercel/project.json not found (run `vercel link`).");
   const project = JSON.parse(readFileSync(projectFile, "utf8"));

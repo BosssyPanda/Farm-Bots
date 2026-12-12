@@ -601,8 +601,11 @@ export interface RunDone {
    */
   readonly response: RunResponseV2;
   /**
-   * True exactly when this reply changed the save: status `ok` and `response.objectiveId` equal to
-   * `submission.objectiveId`. Any other reply, time_limit included, leaves the save as it was
+   * True exactly when this reply changed the save (lib/game/progress.ts applyRun), always for
+   * `submission.objectiveId` in mode `run`: a status `ok` reply, or a runtime_error, time_limit or
+   * memory_limit reply whose code changed since the objective's previous run, which moves only the help
+   * counters (AGENTS.md §2 "Crash runs", user ruling 2026-12-12). Every other reply leaves the save as
+   * it was, and no reply ever changes passes, mastery, saved code or the world unless it is `ok`
    * (regression C15). The controller makes the change; UI code never writes the save from a response.
    * Stable.
    */
@@ -631,8 +634,8 @@ export type SubmitResult =
  * - One server reply per run, no streaming (AGENTS.md §2, "Run wait", user ruling 2026-12-07):
  *   nothing arrives before the reply. The UI shows Bossy's prep animation and the timer from
  *   RunRunning.elapsedMs(), then replays `response.run.frames` from `response.run.start`.
- * - The save changes only on an `ok` response for the same objectiveId (C15): see
- *   RunDone.saveCommitted.
+ * - The save changes only on an `ok` response for the same objectiveId, or on a crash reply that
+ *   moves the help counters (C15 and AGENTS.md §2 "Crash runs"): see RunDone.saveCommitted.
  * - The server mints `runId`; the client never sends one (RunSubmissionV2).
  * - An outcome never throws or rejects: transport and HTTP failures become a RunResponseV2 the
  *   controller builds (infra_error, runner_busy or quota_exhausted).

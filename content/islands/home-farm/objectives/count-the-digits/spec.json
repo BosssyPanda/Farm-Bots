@@ -1,0 +1,24 @@
+{
+  "id": "count-the-digits",
+  "title": "Count the Digits",
+  "ib": {
+    "primary": "B2.3.3",
+    "subskills": ["repeat while a condition holds", "shrink a number with / 10 until nothing is left"]
+  },
+  "wrapper": "strategy-body",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [],
+  "roots": [],
+  "hints": [
+    "drone.scan().moisture() on (0, 0) reads the number. For a whole number n, n / 10 drops its last digit: 80435 / 10 is 8043, and 7 / 10 is 0.",
+    "You can't know how many digits the number has before you start, so repeat while it is above 0. Each time round, plant one wheat, drop the last digit with / 10, and move east if digits are left.",
+    "int number = drone.scan().moisture();\nwhile (number ________ 0) {\n    drone.plant(Crop.WHEAT);\n    number = number / ________;\n    if (number > 0) {\n        drone.moveEast();\n    }\n}"
+  ],
+  "starter": { "fails": "planted-every-digit" },
+  "fakes": [
+    { "name": "stops-at-zero", "fails": "planted-every-digit", "why": "Repeats while the last digit is not 0, so it stops at the first 0: a number that ends in 0 gets no wheat at all." },
+    { "name": "one-digit-short", "fails": "planted-every-digit", "why": "Repeats while the number is 10 or more, so it plants one wheat too few." },
+    { "name": "plants-one-extra", "fails": "nothing-else-planted", "why": "Plants once before its loop and once more on every pass, so it plants one wheat more than the number has digits." }
+  ]
+}

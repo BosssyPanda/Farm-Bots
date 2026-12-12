@@ -1,0 +1,25 @@
+{
+  "id": "write-a-helper",
+  "title": "Write a Helper",
+  "ib": {
+    "primary": "B2.3.4",
+    "subskills": ["write a method with a parameter and a return value", "return the answer instead of printing it"]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    { "kind": "requiresMethod", "method": "packs", "params": ["int"], "returns": "int", "caller": "harness" }
+  ],
+  "roots": [],
+  "hints": [
+    "The farm calls packs with a number of crops and reads the number it returns. A pack holds exactly 6 crops. Crops left over that can't fill a pack don't count.",
+    "Dividing one int by another in Java drops the remainder: 20 / 6 is 3. That is exactly the number of full packs. Hand it back with return.",
+    "public int packs(int crops) {\n    return ________ / ________;\n}"
+  ],
+  "starter": { "fails": "packs-right" },
+  "fakes": [
+    { "name": "rounds-up", "fails": "packs-right", "why": "Counts a part-filled pack as a whole one: (crops + 5) / 6." },
+    { "name": "remainder", "fails": "packs-right", "why": "Returns crops % 6, the crops left over, instead of the full packs." }
+  ]
+}

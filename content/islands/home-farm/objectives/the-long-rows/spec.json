@@ -1,0 +1,25 @@
+{
+  "id": "the-long-rows",
+  "title": "The Long Rows",
+  "ib": {
+    "primary": "B2.3.3",
+    "subskills": ["repeat the same steps with a for loop", "use the field's width as the loop's limit"]
+  },
+  "wrapper": "strategy-body",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [],
+  "roots": [],
+  "hints": [
+    "Row 0 runs from (0, 0), where Bossy starts, to the east edge of the field. farm.width() says how many tiles the row has, and every tile starts empty.",
+    "Use a for loop that runs once for each tile: plant wheat, then move one tile east. Skip the move on the last tile, or Bossy flies off the field.",
+    "for (int x = 0; x < farm.________(); x++) {\n    drone.plant(Crop.WHEAT);\n    if (x < farm.width() - 1) {\n        drone.________();\n    }\n}"
+  ],
+  "starter": { "fails": "row-planted" },
+  "fakes": [
+    { "name": "one-short", "fails": "row-planted", "why": "Its loop stops one tile early, so the last tile of the row stays empty." },
+    { "name": "moves-off-the-edge", "fails": "completes", "why": "Moves east after every tile, the last one too, so Bossy flies off the east edge." },
+    { "name": "whole-field", "fails": "nothing-else-planted", "why": "Plants every row of the field, not just row 0." },
+    { "name": "no-loop", "fails": "planted-in-a-loop", "why": "Writes plant and move out once for each tile a row can have, behind ifs on farm.width(), with no loop." }
+  ]
+}

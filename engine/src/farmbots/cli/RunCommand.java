@@ -168,7 +168,7 @@ public final class RunCommand extends EngineCommand {
         RunSession shown = running.visibleSession();
         session = shown;
         Harness.VisibleOutcome outcome = running.runVisible();
-        Envelope.RunPart part = shown.runPart(outcome.thrown() == null ? null : runtimeError(outcome.thrown()));
+        Envelope.RunPart part = shown.runPart(outcome.thrown() == null ? null : runtimeError(outcome.thrown())).withCall(running.visibleCall());
         visible = new Visible(outcome.status(), part);
         Harness.Result result = running.run();
         if (result.status() == Status.COMPILE_ERROR) {
@@ -211,7 +211,7 @@ public final class RunCommand extends EngineCommand {
             if (shown == null) {
                 return timedOut(List.of(Diagnostic.engine("time-limit", NOT_STARTED)), null, verdict);
             }
-            return timedOut(List.of(), shown.snapshotPart(), verdict);
+            return timedOut(List.of(), shown.snapshotPart().withCall(running.visibleCall()), verdict);
         }
         RunSession run = session;
         if (run == null) {

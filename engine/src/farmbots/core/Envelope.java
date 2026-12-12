@@ -2,6 +2,7 @@ package farmbots.core;
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * The engine's answer, envelope v2 (blueprint "Envelope v2"; AGENTS.md \u00A75.5 RunResponse, which also
@@ -10,7 +11,7 @@ import java.util.List;
  * <pre>
  * {"v":2,"runId","objectiveId","status","diagnostics":[...],
  *  "run":{"start":{"width","height","x","y","d","shelf","ledger"},"frames","frameCount","framesTruncated","ticks",
- *         "tickLimit","stdout","stdoutTruncated","runtimeError":null|{"type","message","file","line"},"watchNamesDropped"} | null,
+ *         "tickLimit","stdout","stdoutTruncated","runtimeError":null|{"type","message","file","line"},"watchNamesDropped","call":null|{"method","args":[...],"returned":null|string}} | null,
  *  "verdict":null|{"passed","checks":[{"id","passed","message"}],"seed","codeHash","ops":{"compares","swaps","probes"},"cases"},
  *  "meta":{"engineHash","elapsedMs","frameBytes"}}
  * </pre>
@@ -36,7 +37,30 @@ public record Envelope(Status status, String runId, String objectiveId, List<Dia
      * unless status is runtime_error.
      */
     public record RunPart(FrameRecorder.Recording recording, int ticks, int tickLimit, String stdout, boolean stdoutTruncated,
-            RuntimeError runtimeError) {
+            RuntimeError runtimeError, VisibleCall call) {
+        /** A part with no visible call (the free plot, a strategy-body objective). */
+        public RunPart(FrameRecorder.Recording recording, int ticks, int tickLimit, String stdout, boolean stdoutTruncated,
+                RuntimeError runtimeError) {
+            this(recording, ticks, tickLimit, stdout, stdoutTruncated, runtimeError, null);
+        }
+
+        /** This part with the visible call (null: none). */
+        public RunPart withCall(VisibleCall visible) {
+            return new RunPart(recording, ticks, tickLimit, stdout, stdoutTruncated, runtimeError, visible);
+        }
+    }
+
+    /**
+     * The visible case's call of a method challenge (M1 step 10): the method's name, each argument as a Java
+     * source literal (an engine object as its lowercase type name), and the return value as a literal, or null
+     * when the method is void or did not return. The harness writes the literals (harness/Literals), never
+     * player code.
+     */
+    public record VisibleCall(String method, List<String> args, String returned) {
+        public VisibleCall {
+            Objects.requireNonNull(method, "method");
+            args = List.copyOf(args);
+        }
     }
 
     /**
@@ -141,7 +165,21 @@ public record Envelope(Status status, String runId, String objectiveId, List<Dia
             JsonOut.string(out, error.message()).append(",\"file\":");
             JsonOut.string(out, error.file()).append(",\"line\":").append(error.line()).append('}');
         }
-        out.append(",\"watchNamesDropped\":").append(recording.watchNamesDropped()).append('}');
+        out.append(",\"watchNamesDropped\":").append(recording.watchNamesDropped()).append(",\"call\":");
+        VisibleCall call = run.call();
+        if (call == null) {
+            out.append("null");
+        } else {
+            out.append("{\"method\":");
+            JsonOut.string(out, call.method()).append(",\"args\":[");
+            for (int i = 0; i < call.args().size(); i++) {
+                out.append(i == 0 ? "" : ",");
+                JsonOut.string(out, call.args().get(i));
+            }
+            out.append("],\"returned\":");
+            JsonOut.string(out, call.returned()).append('}');
+        }
+        out.append('}');
         return out.append(tail(frameBytes)).toString();
     }
 

@@ -350,6 +350,44 @@ export interface RunPart {
   readonly runtimeError: RuntimeError | null;
   /** Distinct watch names ignored because 32 names were already watched, counted up to 1,000. Stable. */
   readonly watchNamesDropped: number;
+  /**
+   * The visible call of a method challenge, such as `splitHarvest(12, 5) returned 2`: non-null exactly when
+   * the visible case calls a Strategy method that the objective's structure rules declare (a HARNESS
+   * requiresMethod rule), whatever the run's status, so a runtime_error inside the call still shows it.
+   * Null on a strategy-body objective (the visible case calls Strategy.run) and on the free plot. Only the
+   * visible case appears; hidden cases never reach the envelope. The key is always written. Stable (M1 step 10).
+   */
+  readonly call: VisibleCall | null;
+}
+
+/**
+ * The visible case's call of a method challenge (Envelope.VisibleCall). Every argument and the return value
+ * is a Java source literal, written by the engine from the value (never by player code):
+ * - int `12`, `-3`; long `12L`; boolean `true`, `false`; null `null`.
+ * - double: Java's Double.toString (`3.5`, `-0.0`, `1.0E-5`); `Double.NaN`, `Double.POSITIVE_INFINITY` and
+ *   `Double.NEGATIVE_INFINITY` when not finite.
+ * - String: double-quoted with Java escapes `\"`, `\\`, `\n`, `\t`, `\r`; every other control character and every
+ *   non-ASCII character (each UTF-16 unit) as `\uXXXX` with uppercase hex digits. A String is therefore pure ASCII.
+ * - arrays as initializers: `{3, 1, 2}`, `{}`, `{"a", "b"}`, `{{1, 2}, {3}}`.
+ * Stable (M1 step 10).
+ */
+export interface VisibleCall {
+  /** The Strategy method's name, such as `splitHarvest`. */
+  readonly method: string;
+  /**
+   * One literal per argument, in order, as the case passed them (an array argument shows its contents before the
+   * call, even if the method changed it). An engine object appears as its lowercase type name: `shelf`, `ledger`,
+   * `farm` or `drone`; its contents are in `run.start`. Never capped.
+   */
+  readonly args: ReadonlyArray<string>;
+  /**
+   * The return value as a literal, by the method's declared return type; null when the method is void, and also
+   * when it did not return (it threw, or the run hit time_limit or memory_limit inside it: the status says
+   * which). The return value is player-made, so a literal longer than 1,000 characters is cut at 1,000 characters,
+   * never inside an escape sequence, and "…" (U+2026) is appended: at most 1,001 characters. The formatter
+   * escapes every non-ASCII character, so a raw "…" only ever appears as this marker.
+   */
+  readonly returned: string | null;
 }
 
 /**
@@ -720,6 +758,8 @@ export const MAX_DIAGNOSTICS = 50;
 export const MAX_FRAMES = 5_000;
 export const MAX_OBJECTIVE_ID_CHARS = 64;
 export const MAX_WATCH_NAMES_DROPPED = 1_000;
+/** run.call.returned is cut at this many characters before its "…" marker. */
+export const MAX_CALL_RETURNED_CHARS = 1_000;
 export const MIN_CASES = 10;
 export const MAX_CASES = 40;
 export const MAX_SEED = Number.MAX_SAFE_INTEGER;
@@ -765,7 +805,9 @@ const RUN_KEYS = [
   "stdoutTruncated",
   "runtimeError",
   "watchNamesDropped",
+  "call",
 ] as const;
+const CALL_KEYS = ["method", "args", "returned"] as const;
 const START_KEYS = ["width", "height", "x", "y", "d", "shelf", "ledger"] as const;
 const FRAME_KEYS = ["t", "a", "x", "y", "d", "w"] as const;
 const TILE_KEYS = ["crop", "plantedAt", "moisture"] as const;
@@ -1207,7 +1249,21 @@ function checkRunPart(value: unknown, path: string): RunPart {
   boolean(part.stdoutTruncated, `${path}.stdoutTruncated`);
   checkRuntimeError(part.runtimeError, `${path}.runtimeError`);
   integer(part.watchNamesDropped, `${path}.watchNamesDropped`, 0, MAX_WATCH_NAMES_DROPPED);
+  checkVisibleCall(part.call, `${path}.call`);
   return part as unknown as RunPart;
+}
+
+function checkVisibleCall(value: unknown, path: string): void {
+  if (value === null) {
+    return;
+  }
+  const call = record(value, path, CALL_KEYS);
+  string(call.method, `${path}.method`);
+  array(call.args, `${path}.args`).forEach((entry, index) => string(entry, `${path}.args[${index}]`));
+  const returned = stringOrNull(call.returned, `${path}.returned`);
+  if (returned !== null && returned.length > MAX_CALL_RETURNED_CHARS + 1) {
+    shape(`${path}.returned`, `is longer than ${MAX_CALL_RETURNED_CHARS} characters and its marker`);
+  }
 }
 
 function checkVerdict(value: unknown, path: string): Verdict {

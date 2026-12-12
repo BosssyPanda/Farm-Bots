@@ -94,6 +94,7 @@ function okEnvelope(request: RunRequestV2 = REQUEST): RunResponseV2 {
       stdoutTruncated: false,
       runtimeError: null,
       watchNamesDropped: 0,
+      call: null,
     },
     verdict: null,
     meta: { engineHash: HASH, elapsedMs: 412, frameBytes: utf8Length(JSON.stringify(frames)) },

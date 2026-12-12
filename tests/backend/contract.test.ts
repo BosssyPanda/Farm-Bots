@@ -3,6 +3,7 @@
 // envelope it accepts (start keyframe, drone, shelf and ledger frames), the engine-exit mapping and the pass rule.
 import { describe, expect, it } from "vitest";
 import {
+  MAX_CALL_RETURNED_CHARS,
   MAX_ENVELOPE_BYTES,
   MAX_SOURCE_BYTES,
   PLAYER_CODE_MARKER,
@@ -71,6 +72,7 @@ function envelope(overrides: Record<string, unknown> = {}, runPart: Record<strin
       stdoutTruncated: false,
       runtimeError: null,
       watchNamesDropped: 0,
+      call: null,
       ...runPart,
     },
     verdict: null,
@@ -222,6 +224,52 @@ describe("engine envelope", () => {
     expect(end.a === "end" && end.shelf).toEqual([3, 5, 9]);
     const swap = frames[1];
     expect(swap.a === "swap" && [swap.i, swap.j]).toEqual([0, 1]);
+  });
+
+  describe("run.call, the visible call of a method challenge", () => {
+    const call = (extra: Record<string, unknown> = {}): Record<string, unknown> => ({
+      method: "fullBaskets",
+      args: ["18", "4"],
+      returned: "4",
+      ...extra,
+    });
+    const parsedCall = (value: unknown) => parseEnvelope(line(envelope({}, { call: value })), request());
+
+    it("accepts null, a call with a return value, a void or unreturned call, and the engine objects' names", () => {
+      expect(parsedCall(null).ok).toBe(true);
+      const parsed = parsedCall(call());
+      expect(parsed.ok && parsed.value.run?.call).toEqual({ method: "fullBaskets", args: ["18", "4"], returned: "4" });
+      expect(parsedCall(call({ returned: null })).ok).toBe(true);
+      expect(parsedCall(call({ method: "find", args: ["ledger", "{1, 2}", "\"a\\n\"", "Double.NaN"], returned: "-1" })).ok).toBe(true);
+      expect(parsedCall(call({ args: [] })).ok).toBe(true);
+    });
+
+    it("accepts a return value of 1,000 characters plus the marker and refuses a longer one", () => {
+      expect(parsedCall(call({ returned: `${"1".repeat(MAX_CALL_RETURNED_CHARS)}\u2026` })).ok).toBe(true);
+      expect(parsedCall(call({ returned: "1".repeat(MAX_CALL_RETURNED_CHARS + 2) })).ok).toBe(false);
+    });
+
+    it("refuses a missing call key, a missing member, wrong types and extra keys", () => {
+      const noCall = envelope();
+      const part = noCall.run as Record<string, unknown>;
+      expect(parseEnvelope(line({ ...noCall, run: without(part, "call") }), request()).ok).toBe(false);
+      for (const bad of [
+        without(call(), "method"),
+        without(call(), "args"),
+        without(call(), "returned"),
+        call({ method: 5 }),
+        call({ args: "18" }),
+        call({ args: [18, 4] }),
+        call({ args: [null] }),
+        call({ returned: 4 }),
+        call({ returned: undefined }),
+        call({ extra: 1 }),
+        "fullBaskets(18, 4)",
+        [],
+      ]) {
+        expect(parsedCall(bad).ok, JSON.stringify(bad)).toBe(false);
+      }
+    });
   });
 
   it("accepts a drill envelope with a verdict and no run, and an objective run with both", () => {

@@ -1,70 +1,99 @@
-import type { NextRequest } from "next/server";
-import { getRunner } from "@/lib/runner";
-import { contractError, errorMessage } from "@/lib/runner/response";
-import type { FarmState, RunRequest } from "@/lib/types";
+import {
+  INFRA_REQUEST,
+  INFRA_RUNNER,
+  MAX_REQUEST_BYTES,
+  type RunResponseV2,
+  infraError,
+  mintRunId,
+  parseRunSubmission,
+  requestBytes,
+  toRunRequest,
+} from "@/lib/runner/contract";
+import { RunnerConfigError, selectRunner } from "@/lib/runner/select";
 
-// Node runtime: the real runner will spawn javac/java (LocalRunner) or call
-// Vercel Sandbox (SandboxRunner). The skeleton returns mock frames.
+// Contract v2 run API (AGENTS.md §5.5, M1 step 6). The body is a RunSubmissionV2; the server mints the runId,
+// the selected runner runs the request, and the answer is one RunResponseV2. Every failure is a typed
+// infra_error: a body that is not a contract v2 submission (400), one over 256 KB (413), no runner configured
+// for this deployment (503), an unexpected failure (500). There is no fallback runner (golden rule 3). BotID and
+// the full status mapping arrive in M1 step 8.
 export const runtime = "nodejs";
+export const maxDuration = 60;
 
-const MAX_BODY_CHARS = 300_000;
-const MAX_CODE_CHARS = 140_000;
-const MAX_STATE_CHARS = 160_000;
+const TOO_LARGE = `The request is over the ${MAX_REQUEST_BYTES}-byte limit.`;
 
-export async function POST(req: NextRequest) {
-  try {
-    const raw = await req.text();
-    if (raw.length > MAX_BODY_CHARS) {
-      return Response.json(contractError({ compileErrors: "Request body is too large." }), { status: 413 });
-    }
-
-    let body: unknown;
-    try {
-      body = JSON.parse(raw) as unknown;
-    } catch {
-      return Response.json(contractError({ compileErrors: "Invalid JSON body." }), { status: 400 });
-    }
-
-    const validation = validateRunRequest(body);
-    if (!validation.ok) {
-      return Response.json(contractError({ compileErrors: validation.message }), { status: validation.status });
-    }
-
-    const runner = getRunner();
-    const result = await runner.run(validation.request);
-    return Response.json(result);
-  } catch (error) {
-    return Response.json(contractError({
-      runtimeError: errorMessage(error),
-      compiled: false,
-    }), { status: 500 });
-  }
+/** An infra_error the route builds itself, before any engine ran: the engine is unknown, so engineHash is "". */
+function failure(httpStatus: number, code: string, message: string, started: number): Response {
+  return Response.json(infraError(code, message, { engineHash: "", elapsedMs: Math.round(performance.now() - started) }), { status: httpStatus });
 }
 
-function validateRunRequest(body: unknown): { ok: true; request: RunRequest } | { ok: false; status: number; message: string } {
-  if (!body || typeof body !== "object" || Array.isArray(body)) {
-    return { ok: false, status: 400, message: "Request body must be an object with code and optional farmState." };
+/** The body's bytes, or null once they pass the cap: the rest is never read into memory. */
+async function readCapped(request: Request, cap: number): Promise<Uint8Array | null> {
+  if (request.body === null) {
+    return new Uint8Array(0);
   }
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) {
+      break;
+    }
+    total += value.byteLength;
+    if (total > cap) {
+      await reader.cancel().catch(() => undefined);
+      return null;
+    }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return bytes;
+}
 
-  const value = body as { code?: unknown; farmState?: unknown };
-  if (typeof value.code !== "string") {
-    return { ok: false, status: 400, message: "code must be a string." };
+export async function POST(request: Request): Promise<Response> {
+  const started = performance.now();
+  if (Number(request.headers.get("content-length") ?? "0") > MAX_REQUEST_BYTES) {
+    return failure(413, INFRA_REQUEST, TOO_LARGE, started);
   }
-  if (value.code.length > MAX_CODE_CHARS) {
-    return { ok: false, status: 413, message: "Strategy.java code is too large." };
+  let bytes: Uint8Array | null;
+  try {
+    bytes = await readCapped(request, MAX_REQUEST_BYTES);
+  } catch {
+    return failure(400, INFRA_REQUEST, "The request body could not be read.", started);
   }
-  if (value.farmState !== undefined && value.farmState !== null && (typeof value.farmState !== "object" || Array.isArray(value.farmState))) {
-    return { ok: false, status: 400, message: "farmState must be an object or null." };
+  if (bytes === null) {
+    return failure(413, INFRA_REQUEST, TOO_LARGE, started);
   }
-  if (value.farmState !== undefined && value.farmState !== null && JSON.stringify(value.farmState).length > MAX_STATE_CHARS) {
-    return { ok: false, status: 413, message: "farmState is too large." };
+  let body: unknown;
+  try {
+    body = JSON.parse(new TextDecoder().decode(bytes));
+  } catch {
+    // Bug C2: a body that is not JSON is a typed request failure, never a compile error.
+    return failure(400, INFRA_REQUEST, "The request body is not valid JSON.", started);
   }
-
-  return {
-    ok: true,
-    request: {
-      code: value.code,
-      farmState: (value.farmState ?? null) as FarmState | null,
-    },
-  };
+  const submission = parseRunSubmission(body);
+  if (!submission.ok) {
+    return failure(400, INFRA_REQUEST, `The request does not follow contract v2: ${submission.message}.`, started);
+  }
+  // The server mints every runId: the hidden-test seed derives from it, so the client never chooses one.
+  const runRequest = toRunRequest(submission.value, mintRunId());
+  if (requestBytes(runRequest) > MAX_REQUEST_BYTES) {
+    return failure(413, INFRA_REQUEST, TOO_LARGE, started);
+  }
+  let response: RunResponseV2;
+  try {
+    response = await selectRunner().run(runRequest, { signal: request.signal });
+  } catch (error) {
+    if (error instanceof RunnerConfigError) {
+      // Bug C1: an unset or forbidden runner is a typed failure, never a runner that runs no player code.
+      return failure(503, INFRA_RUNNER, error.message, started);
+    }
+    return failure(500, INFRA_RUNNER, `The run API failed: ${error instanceof Error ? error.message : String(error)}.`, started);
+  }
+  return Response.json(response);
 }

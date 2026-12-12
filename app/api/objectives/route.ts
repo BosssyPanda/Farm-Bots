@@ -1,20 +1,10 @@
-import { getRunner } from "@/lib/runner";
 import prebuiltCatalog from "@/lib/objectiveCatalog.generated.json";
-import { FALLBACK_CATALOG, type ObjectiveCatalog } from "@/lib/types";
+import type { ObjectiveCatalog } from "@/lib/types";
 
+// The v1 objective catalog for the v1 page, from the prebuilt JSON: no runner and no JVM (M1 step 6; the v2
+// runners have no catalog command). M1 step 10 bundles the v2 catalog (lib/content) into the client instead.
 export const runtime = "nodejs";
 
-export async function GET() {
-  try {
-    const catalog = await getRunner().catalog();
-    return Response.json(catalog);
-  } catch (error) {
-    // The runner (local JVM) failed — serve the full prebuilt catalog so the UI
-    // still gets every objective, not the 1-entry hard fallback.
-    const catalog = (prebuiltCatalog as ObjectiveCatalog) ?? FALLBACK_CATALOG;
-    return Response.json({
-      ...catalog,
-      error: error instanceof Error ? error.message : String(error),
-    });
-  }
+export async function GET(): Promise<Response> {
+  return Response.json(prebuiltCatalog as ObjectiveCatalog);
 }

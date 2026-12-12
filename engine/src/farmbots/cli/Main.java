@@ -16,7 +16,8 @@ import java.nio.charset.StandardCharsets;
  * Engine entry point: {@code java -m farmbots/farmbots.cli.Main <mode>} (AGENTS.md \u00A75.2).
  * {@code --version} prints the engine identity: engineHash, and contentHash, the first 16 hex characters
  * of the SHA-256 of the lib/content/catalog.generated.json that content:gen wrote with this jar's
- * ContentIndex; {@code run <request.json>} runs a request and writes one envelope to fd 1 (RunCommand,
+ * ContentIndex; {@code run <request.json>} runs a request and writes one envelope to fd 1 (RunCommand: a
+ * registered objective's visible field and hidden-case verdict through its Gate, M1 step 6, else the free plot
  * through the Gate of the request's objective); {@code drill <request.json>} runs a drill's hidden cases
  * and writes one envelope with the verdict (DrillCommand, with the generated content registry). The debug
  * mode arrives in step 11. Unknown arguments print one line to stderr and exit 2.
@@ -35,7 +36,7 @@ public final class Main {
             EnvelopeSink sink = new EnvelopeSink(new FileOutputStream(FileDescriptor.out), stderr);
             EngineCommand command = RunCommand.MODE.equals(args[0])
                     ? new RunCommand(Clock.SYSTEM, JvmStart.RUNTIME, sink, stderr, Halter.RUNTIME, Limits.RUN_DEADLINE_MILLIS,
-                            Limits.WATCHDOG_GRACE_MILLIS, Content::runGate)
+                            Limits.WATCHDOG_GRACE_MILLIS, Content::runGate, Content.registry(), Content.features())
                     : new DrillCommand(Clock.SYSTEM, JvmStart.RUNTIME, sink, stderr, Halter.RUNTIME, Limits.DRILL_DEADLINE_MILLIS,
                             Limits.WATCHDOG_GRACE_MILLIS, Content.registry(), Content.features());
             // halt, not exit: player shutdown hooks and threads must not delay or change the exit.

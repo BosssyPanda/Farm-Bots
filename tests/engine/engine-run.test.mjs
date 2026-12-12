@@ -18,6 +18,7 @@ import { PLAYER_CODE_MARKER_LINE, PRODUCTION_FLAGS, jdk17Available } from "./pro
 
 const ENVELOPE_KEYS = ["v", "runId", "objectiveId", "status", "diagnostics", "run", "verdict", "meta"];
 const RUN_KEYS = [
+  "start",
   "frames",
   "frameCount",
   "framesTruncated",
@@ -65,6 +66,53 @@ function request(body, overrides = {}) {
 }
 
 let requestCounter = 0;
+
+/** The free plot's start keyframe (M1 step 6): 12 x 8, drone at (0, 0), no tiles, no shelf, no ledger. */
+const FREE_PLOT_START = { width: 12, height: 8, x: 0, y: 0, d: {}, shelf: null, ledger: null };
+
+function isEmptyTile(tile) {
+  return tile.crop === "NONE" && tile.plantedAt === -1 && tile.moisture === 0;
+}
+
+/**
+ * Replays a run part the way the browser does (contract v2): the start keyframe, then each frame in order. A
+ * tile entry sets that tile (an empty state clears it), the drone goes to the frame's x and y, a swap reorders
+ * the shelf, and the end frame (a keyframe) sets the shelf's final order. Returns the end state.
+ */
+function replay(start, frames) {
+  const tiles = new Map(Object.entries(start.d));
+  let shelf = start.shelf === null ? null : [...start.shelf];
+  let at = { x: start.x, y: start.y };
+  for (const frame of frames) {
+    for (const [key, tile] of Object.entries(frame.d)) {
+      if (isEmptyTile(tile)) {
+        tiles.delete(key);
+      } else {
+        tiles.set(key, tile);
+      }
+    }
+    at = { x: frame.x, y: frame.y };
+    if (frame.a === "swap") {
+      [shelf[frame.i], shelf[frame.j]] = [shelf[frame.j], shelf[frame.i]];
+    }
+    if (frame.a === "end") {
+      shelf = frame.shelf === null ? null : [...frame.shelf];
+    }
+  }
+  return { tiles: Object.fromEntries(tiles), ...at, shelf };
+}
+
+/** The replay oracle: the start, any prefix of the stored frames and the end frame give the full replay's end state. */
+function expectReplayOracle(run) {
+  const frames = run.frames;
+  const end = frames[frames.length - 1];
+  expect(end.a).toBe("end");
+  const full = replay(run.start, frames);
+  for (let kept = 0; kept < frames.length - 1; kept++) {
+    expect(replay(run.start, [...frames.slice(0, kept), end]), `start + ${kept} frames + end`).toEqual(full);
+  }
+  return full;
+}
 
 describe("production flags", () => {
   it("equal the java command in AGENTS.md §5.2 step 3, so spec and tests cannot drift", () => {
@@ -122,12 +170,16 @@ describe.runIf(runJdkTests)("farmbots.jar run mode", () => {
     expect(Object.keys(envelope)).toEqual(ENVELOPE_KEYS);
     expect(envelope).toMatchObject({ v: 2, runId: "run-test-1", objectiveId: "free-plot", status: "ok", diagnostics: [], verdict: null });
     expect(Object.keys(envelope.run)).toEqual(RUN_KEYS);
+    expect(envelope.run.start).toEqual(FREE_PLOT_START);
+    expect(Object.keys(envelope.run.start)).toEqual(["width", "height", "x", "y", "d", "shelf", "ledger"]);
     expect(envelope.run).toMatchObject({ ticks: 3, tickLimit: 5_000, framesTruncated: false, runtimeError: null, watchNamesDropped: 0 });
     expect(envelope.run.frames.map((frame) => frame.a)).toEqual(["move", "plant", "end"]);
     expect(envelope.run.frameCount).toBe(3);
     expect(envelope.run.frames[0]).toEqual({ t: 1, a: "move", x: 1, y: 0, d: {}, w: {} });
     expect(envelope.run.frames[1]).toEqual({ t: 3, a: "plant", x: 1, y: 0, d: { "1,0": { crop: "WHEAT", plantedAt: 3, moisture: 0 } }, w: {} });
-    expect(envelope.run.frames[2]).toMatchObject({ a: "end", x: 1, y: 0, w: { planted: 1 } });
+    expect(envelope.run.frames[2]).toMatchObject({ a: "end", x: 1, y: 0, w: { planted: 1 }, shelf: null });
+    expect(Object.keys(envelope.run.frames[2])).toEqual(["t", "a", "x", "y", "d", "w", "shelf"]);
+    expect(expectReplayOracle(envelope.run)).toEqual({ tiles: { "1,0": { crop: "WHEAT", plantedAt: 3, moisture: 0 } }, x: 1, y: 0, shelf: null });
     expect(envelope.meta.engineHash).toMatch(/^[0-9a-f]{16}$/);
     expect(Object.keys(envelope.meta)).toEqual(["engineHash", "elapsedMs", "frameBytes"]);
   }, SLOW_TEST_MS);
@@ -429,6 +481,53 @@ describe.runIf(runJdkTests)("farmbots.jar run mode", () => {
       expect(result.code, result.stderr).toBe(EXIT_INFRA);
       expect(envelopeOf(result)).toMatchObject({ status: "infra_error", run: null, verdict: null });
       expect(result.stderr.trim().split("\n")).toHaveLength(1);
+    }, SLOW_TEST_MS);
+  });
+
+  // M1 step 6: a run request for a registered objective answers the visible field's replay (case 0 of the
+  // objective's fixed visible seed, from its start keyframe) plus the hidden cases' verdict, in one JVM.
+  describe("objective runs", () => {
+    const harvestReference = () =>
+      readFileSync(new URL("../../content/islands/home-farm/objectives/harvest-til-done/solution/Strategy.java", import.meta.url), "utf8");
+
+    it("runs harvest-til-done's reference on the visible field from its start keyframe and returns the hidden verdict", () => {
+      const result = runEngine(request(harvestReference(), { objectiveId: "harvest-til-done" }));
+      expect(result.code, result.stderr).toBe(EXIT_OK);
+      expect(result.stderr).toBe(PLAYER_CODE_MARKER_LINE);
+      const envelope = envelopeOf(result);
+      expect(envelope).toMatchObject({ v: 2, runId: "run-test-1", objectiveId: "harvest-til-done", status: "ok", diagnostics: [] });
+      expect(Object.keys(envelope.run)).toEqual(RUN_KEYS);
+      expect(envelope.verdict).toMatchObject({ passed: true, cases: { passed: 24, total: 24 } });
+      const start = envelope.run.start;
+      expect(start).toMatchObject({ x: 0, y: 0, shelf: null, ledger: null });
+      expect(start.width).toBeGreaterThanOrEqual(5);
+      expect(start.height).toBeGreaterThanOrEqual(1);
+      const tiles = Object.entries(start.d);
+      expect(tiles.length, "the visible field starts with ripe crops").toBeGreaterThan(0);
+      for (const [, tile] of tiles) {
+        expect(tile.crop).not.toBe("NONE");
+        expect(tile.plantedAt, "planted before tick 0").toBeLessThan(0);
+      }
+      expect(envelope.run.frames.map((frame) => frame.a)).toContain("harvest");
+      const end = expectReplayOracle(envelope.run);
+      expect(end.tiles["0,0"], "the first ripe crop was harvested").toBeUndefined();
+      expect(envelope.run.frames.at(-1).t).toBe(envelope.run.ticks);
+    }, SLOW_TEST_MS);
+
+    it("shows the same visible field on every run; the run id changes only the hidden seed", () => {
+      const first = envelopeOf(runEngine(request(harvestReference(), { objectiveId: "harvest-til-done", runId: "run-visible-a" })));
+      const second = envelopeOf(runEngine(request(harvestReference(), { objectiveId: "harvest-til-done", runId: "run-visible-b" })));
+      expect(second.run.start).toEqual(first.run.start);
+      expect(second.run.frames).toEqual(first.run.frames);
+      expect(second.verdict.seed).not.toBe(first.verdict.seed);
+    }, SLOW_TEST_MS);
+
+    it("answers the starter on the visible field with a failing verdict, not a pass", () => {
+      const starter = readFileSync(new URL("../../content/islands/home-farm/objectives/harvest-til-done/starter/Strategy.java", import.meta.url), "utf8");
+      const envelope = envelopeOf(runEngine(request(starter, { objectiveId: "harvest-til-done" })));
+      expect(envelope.status).toBe("ok");
+      expect(envelope.verdict.passed).toBe(false);
+      expect(envelope.run.start.d).not.toEqual({});
     }, SLOW_TEST_MS);
   });
 });

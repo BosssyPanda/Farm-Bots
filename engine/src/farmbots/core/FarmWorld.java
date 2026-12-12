@@ -47,15 +47,25 @@ public final class FarmWorld implements Farm {
     }
 
     /**
-     * The plot's field at tick 0: its crops (with the ticks they were planted) and moisture, its data
-     * arrays, and its shelf and ledger, if it has them.
+     * The plot's field with no replay following it: its shelf and ledger operations go to a recorder of its own
+     * that stores no frames (engine-side tests of the world alone). A run wires its own recorder (RunSession).
      */
     public FarmWorld(Plot plot, Budget budget) {
+        this(plot, budget, new FrameRecorder(plot, 0, 0, 0, false));
+    }
+
+    /**
+     * The plot's field at tick 0: its crops (with the ticks they were planted) and moisture, its data
+     * arrays, and its shelf and ledger, if it has them, whose operations record their frames in recorder (the
+     * run's, which the drone records in too).
+     */
+    public FarmWorld(Plot plot, Budget budget, FrameRecorder recorder) {
         this.width = plot.width();
         this.height = plot.height();
         this.budget = Objects.requireNonNull(budget, "budget");
-        this.shelf = plot.hasShelf() ? new ShelfImpl(plot.shelf(), budget, this, ops) : null;
-        this.ledger = plot.hasLedger() ? new LedgerImpl(plot.ledger(), budget, this, ops) : null;
+        Objects.requireNonNull(recorder, "recorder");
+        this.shelf = plot.hasShelf() ? new ShelfImpl(plot.shelf(), budget, this, ops, recorder) : null;
+        this.ledger = plot.hasLedger() ? new LedgerImpl(plot.ledger(), budget, this, ops, recorder) : null;
         this.crops = new Crop[width * height];
         this.plantedAt = new int[width * height];
         this.moisture = new int[width * height];

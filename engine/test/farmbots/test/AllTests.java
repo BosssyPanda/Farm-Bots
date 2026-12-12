@@ -19,9 +19,9 @@ public final class AllTests {
     private static final List<Class<?>> SUITES = List.of(BudgetTests.class, WorldTests.class, FrameRecorderTests.class, OutputTests.class,
             EnvelopeTests.class, MiniJsonTests.class, RunRequestTests.class, WatchdogTests.class, RunSessionTests.class, PlayerCompilerTests.class,
             AllowListTests.class, GateTests.class, StructureRulesTests.class, CorpusTests.class, RunCommandTests.class, CaseRngTests.class,
-            CaseLoaderTests.class, ShelfLedgerTests.class, CheckDslTests.class, ObjectiveSpecTests.class, HarnessTests.class, LoopEvidenceTests.class,
-            PlotDataTests.class, ContentTests.class, ContentToolTests.class, DrillCommandTests.class, DeterminismTests.class, RunnerTests.class,
-            EngineRulesTests.class);
+            CaseLoaderTests.class, ShelfLedgerTests.class, ReplayFrameTests.class, CheckDslTests.class, ObjectiveSpecTests.class, HarnessTests.class,
+            LoopEvidenceTests.class, PlotDataTests.class, ContentTests.class, ContentToolTests.class, DrillCommandTests.class, ObjectiveRunTests.class,
+            DeterminismTests.class, RunnerTests.class, EngineRulesTests.class);
 
     private AllTests() {
     }

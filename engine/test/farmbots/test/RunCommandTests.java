@@ -273,6 +273,16 @@ final class RunCommandTests {
             check(((String) at(envelope, "meta", "engineHash")).matches("[0-9a-f]{16}"), "engine hash");
         });
 
+        kit.test("run command: a free-plot run's run part starts with the free plot's start keyframe (M1 step 6)", () -> {
+            Result result = run(body("drone.moveEast();\n"));
+            check(result.stdout().contains("\"run\":{\"start\":{\"width\":12,\"height\":8,\"x\":0,\"y\":0,\"d\":{},\"shelf\":null,\"ledger\":null},\"frames\":["),
+                    "start keyframe first: " + result.stdout());
+            Map<?, ?> envelope = result.envelope();
+            Map<?, ?> end = (Map<?, ?>) at(envelope, "run", "frames", 1);
+            equal(List.of("t", "a", "x", "y", "d", "w", "shelf"), List.copyOf(end.keySet()), "end frame keys: shelf last");
+            check(end.containsKey("shelf") && end.get("shelf") == null, "no shelf on the free plot");
+        });
+
         kit.test("run command: a 70,000-character watch name built at runtime keeps every frame within the envelope cap", () -> {
             String program = "StringBuilder sb = new StringBuilder();\nfor (int i = 0; i < 70000; i++) {\n    sb.append('n');\n}\n"
                     + "String name = sb.toString();\nfor (int i = 0; i < 100; i++) {\n    drone.watch(name, i);\n    drone.scan();\n}\n";

@@ -26,14 +26,22 @@ final class EnvelopeTests {
         return new String(envelope.toJson(), StandardCharsets.UTF_8);
     }
 
-    /** frames 0..count-1 of about padChars bytes each, then an end frame of about endPadChars bytes. */
+    /** The start keyframe of an empty 1 x 1 plot (M1 step 6). */
+    static final String START = "{\"width\":1,\"height\":1,\"x\":0,\"y\":0,\"d\":{},\"shelf\":null,\"ledger\":null}";
+
+    /** frames 0..count-1 of about padChars bytes each, then an end frame of about endPadChars bytes, after the start keyframe. */
     static FrameRecorder.Recording recording(int count, int padChars, int endPadChars) {
+        return recording(START, count, padChars, endPadChars);
+    }
+
+    /** As above, with this start keyframe. */
+    static FrameRecorder.Recording recording(String start, int count, int padChars, int endPadChars) {
         List<String> frames = new ArrayList<>();
         for (int i = 0; i < count; i++) {
             frames.add("{\"t\":" + i + ",\"a\":\"scan\",\"x\":0,\"y\":0,\"d\":{},\"w\":{\"pad\":\"" + "p".repeat(padChars) + "\"}}");
         }
-        frames.add("{\"t\":" + count + ",\"a\":\"end\",\"x\":0,\"y\":0,\"d\":{},\"w\":{\"pad\":\"" + "e".repeat(endPadChars) + "\"}}");
-        return new FrameRecorder.Recording(frames, count + 1, false, 0);
+        frames.add("{\"t\":" + count + ",\"a\":\"end\",\"x\":0,\"y\":0,\"d\":{},\"w\":{\"pad\":\"" + "e".repeat(endPadChars) + "\"},\"shelf\":null}");
+        return new FrameRecorder.Recording(start, frames, count + 1, false, 0);
     }
 
     static String framesArray(String json) {
@@ -87,7 +95,8 @@ final class EnvelopeTests {
                     new Envelope.RuntimeError("ArithmeticException", "/ by zero", "Strategy.java", 3));
             String json = text(new Envelope(Status.RUNTIME_ERROR, "r1", "free-plot", List.of(), run, HASH, 40));
             String frames = framesArray(json);
-            check(json.contains("\"run\":{\"frames\":" + frames + ",\"frameCount\":2,\"framesTruncated\":false,\"ticks\":1,\"tickLimit\":5000,"
+            check(json.contains("\"run\":{\"start\":{\"width\":3,\"height\":1,\"x\":0,\"y\":0,\"d\":{},\"shelf\":null,\"ledger\":null},"
+                    + "\"frames\":" + frames + ",\"frameCount\":2,\"framesTruncated\":false,\"ticks\":1,\"tickLimit\":5000,"
                     + "\"stdout\":\"hi\\n\",\"stdoutTruncated\":false,\"runtimeError\":{\"type\":\"ArithmeticException\",\"message\":\"/ by zero\","
                     + "\"file\":\"Strategy.java\",\"line\":3},\"watchNamesDropped\":0},\"verdict\":null,"), "run section: " + json);
             check(json.endsWith("\"frameBytes\":" + JsonOut.utf8Length(frames) + "}}"), "frameBytes: " + json);
@@ -120,7 +129,7 @@ final class EnvelopeTests {
             check(json.contains("\"framesTruncated\":true"), "framesTruncated");
             check(json.contains("\"frameCount\":5000"), "frameCount counts every frame");
             String frames = framesArray(json);
-            check(frames.endsWith("\"e\"}}]") || frames.contains("\"a\":\"end\""), "end frame kept");
+            check(frames.endsWith("e\"},\"shelf\":null}]") && frames.contains("\"a\":\"end\""), "end frame kept");
             int kept = frames.split("\"a\":\"scan\"", -1).length - 1;
             check(kept > 1_000 && kept < Limits.MAX_FRAMES - 1, "kept a prefix of " + kept);
             check(frames.contains("{\"t\":" + (kept - 1) + ",\"a\":\"scan\"") && !frames.contains("{\"t\":" + kept + ",\"a\":\"scan\""),
@@ -133,8 +142,27 @@ final class EnvelopeTests {
         kit.test("envelope: an end frame that cannot fit leaves frames [] and flags truncation", () -> {
             FrameRecorder.Recording huge = recording(3, 10, Limits.MAX_ENVELOPE_BYTES);
             String json = text(new Envelope(Status.OK, "r", "o", List.of(), new Envelope.RunPart(huge, 0, 5_000, "", false, null), HASH, 1));
-            check(json.contains("\"run\":{\"frames\":[],\"frameCount\":4,\"framesTruncated\":true,"), "json: " + json.substring(0, 200));
+            check(json.contains("\"run\":{\"start\":" + START + ",\"frames\":[],\"frameCount\":4,\"framesTruncated\":true,"), "json: " + json.substring(0, 200));
             check(json.endsWith("\"frameBytes\":2}}"), "frameBytes of []");
+        });
+
+        kit.test("envelope: the start keyframe comes first in the run part and counts toward the cap; frames give way to it", () -> {
+            StringBuilder shelf = new StringBuilder();
+            for (int i = 0; i < 100_000; i++) {
+                shelf.append(i == 0 ? "" : ",").append(1_000_000 + i);
+            }
+            String start = "{\"width\":1,\"height\":1,\"x\":0,\"y\":0,\"d\":{},\"shelf\":[" + shelf + "],\"ledger\":null}";
+            FrameRecorder.Recording withStart = recording(start, Limits.MAX_FRAMES - 1, 300, 10);
+            byte[] bytes = new Envelope(Status.OK, "r", "o", List.of(), new Envelope.RunPart(withStart, 0, 5_000, "", false, null), HASH, 1).toJson();
+            check(bytes.length <= Limits.MAX_ENVELOPE_BYTES, "envelope bytes " + bytes.length);
+            String json = new String(bytes, StandardCharsets.UTF_8);
+            check(json.contains("\"run\":{\"start\":" + start + ",\"frames\":["), "the start keyframe whole and first");
+            int withStartKept = framesArray(json).split("\"a\":\"scan\"", -1).length - 1;
+            String plain = text(new Envelope(Status.OK, "r", "o", List.of(), new Envelope.RunPart(recording(Limits.MAX_FRAMES - 1, 300, 10), 0, 5_000, "", false,
+                    null), HASH, 1));
+            int plainKept = framesArray(plain).split("\"a\":\"scan\"", -1).length - 1;
+            check(withStartKept < plainKept, "the start's bytes cost frames: " + withStartKept + " kept with it, " + plainKept + " without");
+            check(json.contains("\"framesTruncated\":true"), "truncated");
         });
 
         kit.test("envelope: refuses an envelope whose fixed parts alone pass the cap", () -> {

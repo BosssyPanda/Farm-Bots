@@ -46,6 +46,10 @@ Each was graded only through `watch()` in v1, and another objective covers its c
 | tidy-the-stalls, pick-the-best | watched loop counters, swap counts and result names | the engine's swap count and the shelf the method leaves |
 | mastery-garden | the "all eight concepts mastered" premise | – |
 
+## Visible cases
+
+Since M1 step 6 the visible run is a typical case, one past the hidden cases (AGENTS.md §5.5), never a pinned edge case. A typical case can still land on a dull branch: field-grader's visible score is below 70, so Bossy does nothing; ripeness-check's crop is unripe; fast-market's board holds 1 or 2 prices, so one probe finds the answer. The deeper pass can add an optional per-objective hook that picks an illustrative visible case.
+
 ## Content questions for the deeper pass
 
 - threshold-flag and field-grader carry a temperature and a score in `farm.moisture()`, as v1 did; a proper readings data kind is a platform change.

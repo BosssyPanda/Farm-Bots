@@ -258,9 +258,10 @@ Fate of the v1 files:
 - The runner decides the status from the exit code and the envelope, never from stderr text. The marker is the one stderr line it reads.
 - Exit 0: the envelope's status. A compiler crash is exit 0 with a `compile_error` envelope; the one `farmbots: …` line on stderr is only logged.
 - Exit 2: `infra_error`.
-- Exit 3: as above.
+- Exit 3: as above. The runner builds that envelope itself: `memory_limit` (diagnostic `memory-limit`) after the marker, `compile_error` (`compiler.crash`) before it.
+- A JVM the runner stops (kill timeout, cancel, output past the envelope cap) or cannot start, and an envelope that does not parse or does not echo the request, give `infra_error` (diagnostic `infra-runner`) with the reason (M1 step 6).
 
-**Runner selection** (`lib/runner/select.ts`, throws on misconfiguration): `local`, `sandbox` or `mock`. On Vercel the default is `sandbox`, and `local` and `mock` throw there. `mock` is allowed only under `NODE_ENV=test`. `DemoRunner` is deleted. No silent fallbacks.
+**Runner selection** (`lib/runner/select.ts`, M1 step 6): `FARM_BOTS_RUNNER` is exactly `local`, `sandbox` or `mock`; any other value throws `RunnerConfigError`, and the run API answers `infra_error` (503). Unset means `local` only under `NODE_ENV=development` and throws elsewhere. On Vercel the default is `sandbox` from M1 step 7; until then every run there answers `infra_error`. `local` and `mock` throw on Vercel. `mock` is allowed only under `NODE_ENV=test`, and `MockRunner` cannot be constructed outside it. `DemoRunner` is no longer selected anywhere. No silent fallbacks.
 
 **Abuse protection**
 - BotID Basic: `initBotId` in `instrumentation-client.ts` plus `checkBotId()` in the route.
@@ -271,7 +272,7 @@ Fate of the v1 files:
 
 **Capacity on Hobby:** about 5,000 runs per month (the creation quota binds first), with bursts of about 20 runs per minute. Beyond the quota, runs pause; nothing is billed. Hobby Sandbox quota as cited in the plan: 5 Active CPU-hours, 420 GB-hours of memory and 5,000 sandbox creations per month, never billed beyond that (creation pauses until the next cycle); 10 concurrent sandboxes; 45 min maximum; snapshots supported. Sources: [Sandbox pricing](https://vercel.com/docs/sandbox/pricing), [snapshots](https://vercel.com/docs/sandbox/concepts/snapshots).
 
-**Development:** `LocalRunner` runs the same jar through `$JAVA_HOME/bin/java` and asserts Java 17. Per-run temp folders are removed in `finally`, with a startup sweep of folders older than 1 h.
+**Development:** `LocalRunner` (M1 step 6) runs the same jar with the production flags on this machine's JDK 17: `$JAVA_HOME` when it is a JDK 17, else the one `/usr/libexec/java_home -v 17` names; a JRE or another version is refused. The engine gets an empty environment (PATH, TMPDIR set to its run folder, LANG). Each run's `farm-bots-run-*` folder is removed in `finally`, and the first run sweeps such folders older than 1 h. The runner kills the JVM after 12 s (6 s for a drill), on cancel, or when its output passes the envelope cap, and says why.
 
 ### 5.3 Verification inside the JVM (authoritative)
 
@@ -285,7 +286,7 @@ Fate of the v1 files:
 - **Hidden harness:**
   - 20–40 cases per objective from a server seed (`content:lint` enforces 20–40; the engine itself accepts 10–40, the R2 floor), each on a fresh loader with 250 ms and 200k steps. The first failing case is shown in plain words.
   - Grading observes only engine-owned state, return values and operation counters. **`watch()` is display-only** (at most 32 names per run, names cut to 40 characters and values to 120; §2).
-- **Operation counting:** `Shelf.compare/swap` and `Ledger.probe` cost ticks and are the only way to read values (e.g. binary search ≤ ⌈log₂(n+1)⌉ probes).
+- **Operation counting:** `Shelf.compare/swap` and `Ledger.probe` cost ticks and are the only way to read values (e.g. binary search ≤ ⌈log₂(n+1)⌉ probes). Each one that succeeds also records a replay frame; a refused call and `size()` record none, and the end frame carries the final shelf order (§5.5).
 - **`BudgetStop extends Error`**, so `catch (Exception e)` cannot swallow the budget stop.
 
 **Objective rules R1-R5**
@@ -326,6 +327,8 @@ RunResponse {v: 2, runId, objectiveId, status, diagnostics[] (editor coordinates
   - The verdict never calls player-defined methods, and timing lives only in `meta`. The same seed and code give byte-identical verdict bytes.
 - **A run passes only when `status` is `ok` and `verdict.passed` is true.** A `time_limit` envelope can carry a verdict whose finished cases all passed; it is still not a pass.
 - **The harness seed derives from the `runId` the engine receives (SHA-256).** So the server mints that `runId` with a cryptographically random value for every run, and a client-chosen value never reaches the engine. Otherwise a player could replay known cases.
+- **Replay** (M1 step 6): `run.start` is the field before the first frame, `{width, height, x, y, d, shelf, ledger}`; a free-plot run starts as `{12, 8, 0, 0, {}, null, null}`. Frames are drone frames (`move`, `plant`, `harvest`, `scan`), shelf frames (`compare`, `swap`, with indexes `i` and `j`), ledger frames (`probe`, with index `i`) and one `end` frame, which also carries `shelf`: the final order, or null. Replaying `start`, every stored frame and then the end frame gives the end state. A compare means sign(shelf[i] − shelf[j]) on the replayed shelf; a probe reads `start.ledger[i]`; the end frame's `t` equals `run.ticks` unless the run ended inside an action. Contract types: `lib/runner/contract.ts`.
+- **Objective runs** (M1 step 6): a request whose `objectiveId` is registered compiles with that objective's Gate and features, then runs in one JVM the visible case (frames and output recorded, never graded) and the hidden cases (the verdict). The visible case is a typical case from a seed fixed per objective: case number `caseCount`, one past the hidden cases, so it is never a pinned edge case and the field is the same on every Run. Under `wrapper: "none"` it makes the case's method call, so no `run()` is needed. The status is the visible case's when that is not `ok`, else the harness's, and the 6 s deadline covers both. Any other `objectiveId` runs on the free plot and needs `run(Drone, Farm)`; M1 step 8 makes the route refuse ids that are neither registered nor `free-plot`.
 - Challenges graded on Bossy's actions send only the run() body (`wrapper: "strategy-body"`); method challenges send the whole Strategy file (`wrapper: "none"`), whose methods the harness calls with each case's arguments.
 - OOP islands send one tab per file: names match `^[A-Z]\w{0,40}\.java$`, one top-level type each. Read-only starter files are replaced on the server with their canonical content.
 

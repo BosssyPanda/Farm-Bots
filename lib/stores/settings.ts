@@ -6,8 +6,8 @@
  * Those four groups persist in this browser (brief-ui-w3b step 7): lib/ui/prefsSync.ts loads
  * them when a new screen mounts and saves every change through lib/ui/prefsStorage.ts.
  * prefsStatus says where they came from; "unreadable" means a saved value exists that this
- * version cannot read (or this browser refused storage), so the defaults are in use until the
- * player's next change replaces it.
+ * version cannot read, so the defaults are in use until the player's next change replaces it;
+ * "unavailable" means this browser refuses storage, so changes last until reload.
  */
 import { create } from "zustand";
 import {
@@ -27,11 +27,14 @@ import {
 export { AUDIO_BUSES, MOTION_OVERRIDES, TEXT_SCALES };
 export type { AudioBusName, BusVolumes, MotionOverride, PlayerPrefs, TextScale };
 
-export const PREFS_STATUSES = ["stored", "default", "unreadable"] as const;
+export const PREFS_STATUSES = ["stored", "default", "unreadable", "unavailable"] as const;
 export type PrefsStatus = (typeof PREFS_STATUSES)[number];
 
 export interface SettingsState extends PlayerPrefs {
-  /** "stored": read from this browser; "default": nothing saved yet; "unreadable": see the file comment. */
+  /**
+   * "stored": read from or saved to this browser; "default": nothing saved yet; "unreadable": see the
+   * file comment; "unavailable": the browser refuses storage, so changes last until reload.
+   */
   readonly prefsStatus: PrefsStatus;
 }
 

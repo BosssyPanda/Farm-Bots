@@ -1,18 +1,18 @@
 /**
- * The full island screen (brief-ui-w2 step 6; brief-ui-w3b step 5): the island bar and the
- * Concepts column as panels in the AppShell's left slot, over [world]'s stage. No scene of its
- * own. /island/<id> shows it for a playable island and /dev/island/<id> for any island.
- * Progress and concept titles are FIXTURES (lib/ui/progress.ts, lib/ui/concepts.ts), so the
- * column shows the FIXTURE chip.
+ * The full island screen (brief-ui-w2 step 6; brief-ui-w3b step 5; brief-ui-w3d step 3): the island
+ * bar and the Concepts column as panels in the AppShell's left slot, over [world]'s stage. No scene of
+ * its own. /island/<id> shows it for a playable island and /dev/island/<id> for any island. The
+ * concept list and titles are FIXTURES (lib/ui/concepts.ts) rendered on the server; the count and
+ * the statuses come from the save in the browser (IslandPanelsFromSave), the FIXTURE kit's memory
+ * store, so the column shows the FIXTURE chip and the top bar the save store's notices.
  */
 import type { ReactElement, ReactNode } from "react";
 import type { IslandEntry } from "@/components/world/islands/registry";
 import type { ShellArrangement } from "@/lib/design/theme.mjs";
-import { conceptTitle } from "@/lib/ui/concepts";
-import { conceptStatus, islandProgress } from "@/lib/ui/progress";
+import { conceptTitle, islandConceptCodes } from "@/lib/ui/concepts";
 import { AppShell } from "../AppShell";
-import { ConceptsPanel, type ConceptRow } from "./ConceptsPanel";
-import { IslandBar } from "./IslandBar";
+import { SaveNotices } from "../save/SaveNotices";
+import { IslandPanelsFromSave, type ConceptFacts } from "./IslandPanelsFromSave";
 
 export interface IslandScreenProps {
   readonly island: IslandEntry;
@@ -23,17 +23,13 @@ export interface IslandScreenProps {
 }
 
 export function IslandScreen({ island, barContent, arrangement }: IslandScreenProps): ReactElement {
-  const progress = islandProgress(island.id);
-  const rows: readonly ConceptRow[] = progress.concepts.map((concept) => ({
-    code: concept.code,
-    title: conceptTitle(concept.code),
-    status: conceptStatus(concept),
-  }));
-  const panels = (
+  const concepts: readonly ConceptFacts[] = islandConceptCodes(island.id).map((code) => ({ code, title: conceptTitle(code) }));
+  const bar = (
     <>
-      <IslandBar name={island.name} goal={island.goal} done={progress.conceptsDone} total={progress.conceptsTotal} />
-      <ConceptsPanel rows={rows} />
+      {barContent}
+      <SaveNotices />
     </>
   );
-  return <AppShell world barContent={barContent} left={panels} arrangement={arrangement} />;
+  const panels = <IslandPanelsFromSave name={island.name} goal={island.goal} concepts={concepts} />;
+  return <AppShell world barContent={bar} left={panels} arrangement={arrangement} />;
 }

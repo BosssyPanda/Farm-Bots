@@ -55,6 +55,26 @@ describe("/settings", () => {
     expect(screen.getByRole("status")).toHaveTextContent(SETTINGS_COPY.savedNote);
   });
 
+  it("says changes last until reload where the browser refuses storage, and still applies them", () => {
+    const denied = (): never => {
+      throw new DOMException("denied", "SecurityError");
+    };
+    const reads = vi.spyOn(Storage.prototype, "getItem").mockImplementation(denied);
+    const writes = vi.spyOn(Storage.prototype, "setItem").mockImplementation(denied);
+    try {
+      render(<SettingsPage />);
+      expect(getSettings().prefsStatus).toBe("unavailable");
+      expect(screen.getByRole("status")).toHaveTextContent(SETTINGS_COPY.unavailableNote);
+      expect(SETTINGS_COPY.unavailableNote).toBe("This browser does not allow saving settings, so changes last until you reload.");
+      fireEvent.click(screen.getByRole("switch", { name: SETTINGS_COPY.mute }));
+      expect(getSettings()).toMatchObject({ muted: true, prefsStatus: "unavailable" });
+      expect(screen.getByRole("status")).toHaveTextContent(SETTINGS_COPY.unavailableNote);
+    } finally {
+      reads.mockRestore();
+      writes.mockRestore();
+    }
+  });
+
   it("saves a change in this browser at once", () => {
     render(<SettingsPage />);
     fireEvent.click(screen.getByRole("switch", { name: SETTINGS_COPY.mute }));

@@ -40,7 +40,8 @@ export interface MapIsland {
   readonly locked: boolean;
   /** [world]'s registry: "coming-soon" islands show on the map but cannot be entered. */
   readonly availability: IslandAvailability;
-  readonly done: number;
+  /** Concepts done, from the save; null while it is not read or would not load. */
+  readonly done: number | null;
   readonly total: number;
 }
 

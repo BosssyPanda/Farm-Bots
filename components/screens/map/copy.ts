@@ -13,7 +13,8 @@ export const MAP_COPY = {
 
 export interface IslandLabelFacts {
   readonly name: string;
-  readonly done: number;
+  /** null while the save is not read or would not load: the name then claims no count. */
+  readonly done: number | null;
   readonly total: number;
   readonly suggested: boolean;
   readonly hlOnly: boolean;
@@ -32,7 +33,7 @@ export function islandLinkName({ name, done, total, suggested, hlOnly, locked, c
   const status = comingSoon ? [MAP_COPY.comingSoonTag] : next ? [MAP_COPY.nextTag] : [];
   const shown = [name, ...status, ...(hlOnly ? [MAP_COPY.hlTag] : [])];
   const told = [
-    conceptsDoneText(done, total),
+    ...(done === null ? [] : [conceptsDoneText(done, total)]),
     ...(next ? ["suggested next"] : []),
     ...(hlOnly ? ["higher level"] : []),
     ...(locked && !comingSoon ? ["locked"] : []),

@@ -28,6 +28,7 @@ import {
   useSettingsStore,
   type AudioBusName,
   type MotionOverride,
+  type PrefsStatus,
 } from "@/lib/stores/settings";
 
 const PERCENT = 100;
@@ -96,12 +97,20 @@ function SoundSettings(): ReactElement {
   );
 }
 
+/** What the status line says for each prefsStatus. */
+const SAVED_NOTES: Readonly<Record<PrefsStatus, string>> = {
+  stored: SETTINGS_COPY.savedNote,
+  default: SETTINGS_COPY.savedNote,
+  unreadable: SETTINGS_COPY.unreadableNote,
+  unavailable: SETTINGS_COPY.unavailableNote,
+};
+
 /** A status region, so a save that fails mid-visit is announced, not only shown. */
 function SavedNote(): ReactElement {
   const status = useSettingsStore(selectPrefsStatus);
   return (
     <p role="status" className="font-ui text-ui-md text-ink-dim">
-      {status === "unreadable" ? SETTINGS_COPY.unreadableNote : SETTINGS_COPY.savedNote}
+      {SAVED_NOTES[status]}
     </p>
   );
 }

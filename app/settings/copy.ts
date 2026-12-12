@@ -8,6 +8,8 @@ export const SETTINGS_COPY = {
   savedNote: "Settings are saved in this browser.",
   /** prefsStatus "unreadable": said before the player's next change, which replaces the unreadable value. */
   unreadableNote: "Your saved settings could not be read. Your next change will replace them.",
+  /** prefsStatus "unavailable": the browser refuses storage (lead ruling, wave 3d). */
+  unavailableNote: "This browser does not allow saving settings, so changes last until you reload.",
   motion: {
     label: "Motion",
     hint: "System follows your computer's reduce-motion setting.",

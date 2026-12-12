@@ -9,6 +9,8 @@ export const SHELL_COPY = {
   nav: { map: "Map", settings: "Settings" },
   notice: "Farm Bots needs a laptop or desktop window at least 1024 px wide.",
   fixtureChip: "FIXTURE: island list and progress",
+  /** Beside the chip where progress shows: the FIXTURE save is a memory store (brief-ui-w3d step 3). */
+  fixtureTabOnly: "FIXTURE progress lasts for this tab only.",
 } as const;
 
 /** "3 of 12 concepts done": the words beside a progress ring, for the map and the island view. */

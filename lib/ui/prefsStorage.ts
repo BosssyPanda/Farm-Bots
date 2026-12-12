@@ -7,8 +7,9 @@
  *
  * A value that is not JSON, breaks a rule, or comes from a newer version reads as "unreadable":
  * the caller keeps the defaults and writes over it only when the player next changes a setting
- * (prefsSync.ts). Pure apart from the storage it is handed, so the server-side root layout can
- * build the pre-paint script from it.
+ * (prefsSync.ts). A browser that refuses storage (no localStorage, or reading it throws) reads as
+ * "unavailable" (lead ruling, wave 3d): changes then last until reload. Pure apart from the storage
+ * it is handed, so the server-side root layout can build the pre-paint script from it.
  */
 import {
   AUDIO_BUSES,
@@ -36,7 +37,8 @@ export type PrefsStorage = Pick<Storage, "getItem" | "setItem">;
 export type PrefsRead =
   | { readonly status: "stored"; readonly prefs: PlayerPrefs }
   | { readonly status: "default" }
-  | { readonly status: "unreadable"; readonly reason: string };
+  | { readonly status: "unreadable"; readonly reason: string }
+  | { readonly status: "unavailable"; readonly reason: string };
 
 type Fields = Readonly<Record<string, unknown>>;
 
@@ -46,6 +48,7 @@ function isFields(value: unknown): value is Fields {
 
 const fieldNames = (fields: Fields): string => Object.keys(fields).sort().join();
 const unreadable = (reason: string): PrefsRead => ({ status: "unreadable", reason });
+const unavailable = (reason: string): PrefsRead => ({ status: "unavailable", reason });
 
 function readVolumes(value: unknown): BusVolumes | null {
   if (!isFields(value) || fieldNames(value) !== SORTED_BUSES) return null;
@@ -84,14 +87,14 @@ export function serializePrefs(prefs: PlayerPrefs): string {
   return JSON.stringify({ v: PREFS_VERSION, motion: prefs.motion, textScale: prefs.textScale, volumes, muted: prefs.muted });
 }
 
-/** null storage means the browser refused it (blocked cookies and site data): unreadable. */
+/** null storage, or a read that throws, means the browser refused it (blocked cookies and site data): unavailable. */
 export function readPrefs(storage: PrefsStorage | null): PrefsRead {
-  if (storage === null) return unreadable("this browser does not allow local storage");
+  if (storage === null) return unavailable("this browser does not allow local storage");
   let raw: string | null;
   try {
     raw = storage.getItem(PREFS_KEY);
   } catch (error) {
-    return unreadable(`reading failed: ${error instanceof Error ? error.message : String(error)}`);
+    return unavailable(`reading failed: ${error instanceof Error ? error.message : String(error)}`);
   }
   return raw === null ? { status: "default" } : parsePrefs(raw);
 }

@@ -1,27 +1,29 @@
 "use client";
 /**
  * The island view's "Concepts" column (brief-ui-w2 step 6), a panel in the AppShell's left slot
- * under the island bar: each IB code with its working title and status, under the FIXTURE chip.
+ * under the island bar: each IB code with its working title and its status from the save (none while
+ * the save is not read or would not load), under the FIXTURE chip and its tab-only line.
  * From 1440 px it fills the slot below the bar; from 1024 to 1439 px it is a drawer over the
  * slot, opened by the "Concepts" button (cockpit store drawerOpen). Opening moves focus to the
  * drawer's close button; closing (button or Escape) returns it to "Concepts". Leaving the island
  * closes the drawer. It shows and hides at once: no motion.
  */
 import { useEffect, useRef, type KeyboardEvent, type ReactElement } from "react";
-import { FixtureChip } from "@/components/screens/FixtureChip";
+import { FixtureChip, FixtureTabLine } from "@/components/screens/FixtureChip";
 import { Button } from "@/components/ui/Button";
 import { IconButton } from "@/components/ui/IconButton";
 import type { IbCode } from "@/fixtures/engine/first-pass/types";
 import { selectDrawerOpen, setDrawerOpen, toggleDrawer, useCockpitStore } from "@/lib/stores/cockpit";
 import { cx } from "@/lib/ui/cx";
-import type { ConceptStatus } from "@/lib/ui/progress";
+import type { ConceptStatus } from "@/lib/ui/saveProgress";
 import shell from "../shell.module.css";
 import { ISLAND_COPY } from "./copy";
 
 export interface ConceptRow {
   readonly code: IbCode;
   readonly title: string;
-  readonly status: ConceptStatus;
+  /** null while the save is not read or would not load. */
+  readonly status: ConceptStatus | null;
 }
 
 const PANEL_ID = "fb-concepts";
@@ -46,7 +48,9 @@ function ConceptList({ rows }: { readonly rows: readonly ConceptRow[] }): ReactE
             <code className="font-code text-code-sm text-ink">{row.code}</code>
             <span className="font-ui text-ui-sm text-ink-dim">{row.title}</span>
           </span>
-          <span className="shrink-0 pt-0.5 font-ui text-ui-xs text-muted">{ISLAND_COPY.status[row.status]}</span>
+          <span data-status={row.status ?? undefined} className="shrink-0 pt-0.5 font-ui text-ui-xs text-muted">
+            {row.status === null ? null : ISLAND_COPY.status[row.status]}
+          </span>
         </li>
       ))}
     </ol>
@@ -92,6 +96,7 @@ export function ConceptsPanel({ rows }: { readonly rows: readonly ConceptRow[] }
           <IconButton ref={closeRef} icon="close" label={ISLAND_COPY.closeConcepts} size="sm" onClick={close} className="wide:hidden" />
         </div>
         <FixtureChip className="self-start" />
+        <FixtureTabLine />
         <ConceptList rows={rows} />
       </aside>
     </>

@@ -66,6 +66,8 @@ export {
 } from "@/fixtures/engine/backend/lib/runner/contract";
 export type { SaveSnapshot, SaveStore, UpdateResult } from "@/fixtures/engine/backend/lib/client/saveStore";
 export type { SaveError, SaveV2 } from "@/fixtures/engine/backend/lib/save/types";
+export type { ReplaceResult } from "@/fixtures/engine/backend/lib/client/saveStore";
+export type { ConceptRegistry } from "@/fixtures/engine/backend/lib/game/registry";
 
 /** The 10 statuses of AGENTS.md §5.2, in the contract's order: the engine's 8, then the run API's 2. */
 export const RUN_STATUSES = [

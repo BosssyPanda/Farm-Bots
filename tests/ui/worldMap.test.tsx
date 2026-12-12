@@ -6,10 +6,17 @@ import { SHELL_COPY } from "@/components/screens/copy";
 import { MAP_COPY } from "@/components/screens/map/copy";
 import { placeLabel } from "@/components/screens/map/placeLabel";
 import { WorldMapScreen, type MapIsland } from "@/components/screens/map/WorldMapScreen";
+import { SAVE_COPY } from "@/components/screens/save/copy";
 import styles from "@/components/screens/shell.module.css";
 import { selectMapHighlight, useCockpitStore } from "@/lib/stores/cockpit";
+import { openChallenge } from "@/lib/stores/session";
+import { islandConceptCodes } from "@/lib/ui/concepts";
+import { pageLoop } from "@/lib/ui/loop";
+import { createFixtureKit } from "@/lib/ui/run/kit";
 import { FakeResizeObserver } from "./lib/fakeResizeObserver";
+import { setTestKit } from "./lib/kitMock";
 import { ISLAND_IDS, resetAvailability, setPlayable } from "./lib/registryMock";
+import { fakeSaveStore, freshSave, kitWithStore, snapshotOf, withConcept, withObjective } from "./lib/runFixtures";
 import { resetShellState, stubShellGlobals } from "./lib/shellEnv";
 
 interface Viewport {
@@ -24,6 +31,7 @@ const anchorOf = (index: number): { x: number; y: number } => ({ x: 100 + index 
 vi.mock("@/lib/audio/bus", () => ({ getAudioBus: () => ({ playSfx: () => undefined, unlock: async () => "running" }) }));
 vi.mock("@/components/screens/worldStage", () => import("./lib/worldStageMock"));
 vi.mock("@/components/world/islands/registry", () => import("./lib/registryMock"));
+vi.mock("@/lib/ui/run/kit", async (importOriginal) => (await import("./lib/kitMock")).kitModule(importOriginal));
 vi.mock("@/components/world/map/mapCamera", async () => {
   const { ISLAND_IDS: ids } = await import("./lib/registryMock");
   return {
@@ -88,7 +96,52 @@ describe("/map, with every island coming soon (today's ruling)", () => {
     expect(container.querySelectorAll('[data-testid="world-stage"]')).toHaveLength(1);
     expect(screen.getByTestId("world-stage").closest('[data-layer="world"]')).not.toBeNull();
     expect(worldView().className).toBe(styles.worldView);
-    expect(within(screen.getByRole("banner")).getByText(SHELL_COPY.fixtureChip)).toBeVisible();
+    const banner = within(screen.getByRole("banner"));
+    expect(banner.getByText(SHELL_COPY.fixtureChip)).toBeVisible();
+    expect(banner.getByText(SHELL_COPY.fixtureTabOnly)).toBeVisible();
+  });
+});
+
+describe("/map progress, read from the save store", () => {
+  it("shows each island's count and the suggested island from the save, and follows the save", () => {
+    setPlayable(...ISLAND_IDS);
+    let save = withObjective(freshSave(), "first-sprout", { status: "passed" });
+    save = withConcept(save, "B2.3.4", { credits: 3, mastered: true });
+    const store = fakeSaveStore(snapshotOf(save));
+    setTestKit(kitWithStore(store));
+    render(<MapPage />);
+    const [home, market] = islandLinks();
+    expect(home).toHaveAccessibleName("Home Farm, Next, 2 of 12 concepts done, suggested next");
+    expect(home.querySelector('svg[data-progress="2/12"]')).not.toBeNull();
+    const homeMastered = islandConceptCodes("home-farm").reduce((next, code) => withConcept(next, code, { mastered: true }), save);
+    act(() => store.set(snapshotOf(homeMastered)));
+    expect(home).toHaveAccessibleName("Home Farm, 12 of 12 concepts done");
+    expect(market).toHaveAccessibleName("Market Town, Next, 0 of 5 concepts done, suggested next");
+  });
+
+  it("shows a run the controller commits at once", async () => {
+    setPlayable("home-farm");
+    setTestKit(createFixtureKit({ delayMs: 0 }));
+    render(<MapPage />);
+    expect(islandLinks()[0]).toHaveAccessibleName("Home Farm, Next, 0 of 12 concepts done, suggested next");
+    openChallenge("first-sprout");
+    await act(async () => {
+      await pageLoop().run("first-sprout");
+    });
+    expect(islandLinks()[0]).toHaveAccessibleName("Home Farm, Next, 1 of 12 concepts done, suggested next");
+  });
+
+  it("claims no count and no Next while the save would not load, and the top bar offers a fresh start", () => {
+    setPlayable("home-farm");
+    const corrupt = { error: { code: "bad-checksum" as const, message: "the checksum does not match the save" }, backupKey: null };
+    setTestKit(kitWithStore(fakeSaveStore(snapshotOf(null, { corrupt }))));
+    render(<MapPage />);
+    const home = islandLinks()[0];
+    expect(home).toHaveAccessibleName("Home Farm");
+    expect(home.querySelector('svg[data-progress="unknown"]')).not.toBeNull();
+    const alert = within(screen.getByRole("banner")).getByRole("alert");
+    expect(alert).toHaveTextContent(SAVE_COPY.corrupt);
+    expect(within(alert).getByRole("button", { name: SAVE_COPY.startOver })).toBeVisible();
   });
 });
 

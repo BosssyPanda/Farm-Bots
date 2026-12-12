@@ -235,6 +235,10 @@ test("/map: 9 coming-soon labels in unlock order, reachable by Tab, highlighting
   expect(states).toEqual(ISLANDS.map((id) => [id, null, "true"]));
   await expect(links.filter({ hasText: MAP_COPY.comingSoonTag })).toHaveCount(ISLANDS.length);
   await expect(page.getByText(SHELL_COPY.fixtureChip)).toBeVisible();
+  await expect(page.getByText(SHELL_COPY.fixtureTabOnly)).toBeVisible();
+  // The counts come from the FIXTURE kit's save, read in the browser (brief-ui-w3d): a new player's.
+  await expect(links.first()).toHaveAccessibleName("Home Farm, Coming soon, 0 of 12 concepts done");
+  await expect(page.locator("[data-save-notices]")).toHaveCount(0);
   await expectOneCanvas(page);
 
   const reached: string[] = [];
@@ -312,7 +316,10 @@ test("/dev/island/home-farm shows the full island screen over its scene, and an 
   const { page } = opened;
   await expect(page.getByText(ISLAND_COPY.devPage)).toBeVisible();
   await expect(page.getByRole("heading", { level: 1, name: "Home Farm" })).toBeVisible();
-  await expect(page.getByRole("region", { name: ISLAND_COPY.concepts })).toBeVisible();
+  const concepts = page.getByRole("region", { name: ISLAND_COPY.concepts });
+  await expect(concepts).toBeVisible();
+  await expect(concepts.getByText(ISLAND_COPY.status["not-started"])).toHaveCount(12);
+  await expect(page.getByText("0 of 12 concepts done")).toBeAttached();
   await expectOneCanvas(page);
   await expect(stageView(page)).toHaveAttribute("data-stage-view", "island");
   const size = MAIN_VIEWPORT;

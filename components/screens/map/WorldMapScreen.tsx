@@ -23,7 +23,7 @@ export type { MapIsland } from "./IslandMapLabel";
 export interface WorldMapScreenProps {
   /** In unlock order: the DOM order is the tab order. */
   readonly islands: readonly MapIsland[];
-  /** The progress data's next island; only a playable one shows "Next". */
+  /** The save's suggested island (WorldMapFromSave), null while it is not read; only a playable one shows "Next". */
   readonly suggested: IslandId | null;
 }
 

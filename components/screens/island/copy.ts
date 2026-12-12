@@ -1,4 +1,4 @@
-import type { ConceptStatus } from "@/lib/ui/progress";
+import type { ConceptStatus } from "@/lib/ui/saveProgress";
 
 /** DRAFT copy for the island view (brief-common rule 8): not founder-approved yet. */
 export const ISLAND_COPY = {

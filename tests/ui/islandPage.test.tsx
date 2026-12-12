@@ -5,12 +5,15 @@ import { SHELL_COPY } from "@/components/screens/copy";
 import { ISLAND_COPY } from "@/components/screens/island/copy";
 import styles from "@/components/screens/shell.module.css";
 import { useCockpitStore } from "@/lib/stores/cockpit";
+import { setTestKit } from "./lib/kitMock";
 import { ISLAND_IDS, resetAvailability, setPlayable } from "./lib/registryMock";
+import { fakeSaveStore, freshSave, kitWithStore, snapshotOf, withConcept, withObjective } from "./lib/runFixtures";
 import { resetShellState, stubShellGlobals } from "./lib/shellEnv";
 
 vi.mock("@/lib/audio/bus", () => ({ getAudioBus: () => ({ playSfx: () => undefined, unlock: async () => "running" }) }));
 vi.mock("@/components/screens/worldStage", () => import("./lib/worldStageMock"));
 vi.mock("@/components/world/islands/registry", () => import("./lib/registryMock"));
+vi.mock("@/lib/ui/run/kit", async (importOriginal) => (await import("./lib/kitMock")).kitModule(importOriginal));
 
 beforeEach(() => {
   stubShellGlobals();
@@ -90,6 +93,35 @@ describe("a playable island", () => {
     expect(rows[0]).toHaveTextContent("Problem specification");
     expect(rows[0]).toHaveTextContent(ISLAND_COPY.status["not-started"]);
     expect(within(column).getByText(SHELL_COPY.fixtureChip)).toBeInTheDocument();
+    expect(within(column).getByText(SHELL_COPY.fixtureTabOnly)).toBeInTheDocument();
+  });
+
+  it("reads each concept's status and the bar's count from the save store", async () => {
+    setPlayable("home-farm");
+    let save = withObjective(freshSave(), "first-sprout", { status: "passed" });
+    save = withObjective(save, "sweep-the-field", {});
+    save = withConcept(save, "B2.3.4", { credits: 3, mastered: true });
+    setTestKit(kitWithStore(fakeSaveStore(snapshotOf(save))));
+    const { container } = render(await IslandPage(paramsOf("home-farm")));
+    const rows = within(screen.getByRole("region", { name: ISLAND_COPY.concepts })).getAllByRole("listitem");
+    const status = (code: string): string | null =>
+      rows.find((row) => row.textContent?.includes(code))?.querySelector("[data-status]")?.getAttribute("data-status") ?? null;
+    expect(["B1.1.1", "B2.1.2", "B2.3.1", "B2.3.3", "B2.3.4"].map(status)).toEqual(["not-started", "not-started", "done", "in-progress", "mastered"]);
+    expect(rows.find((row) => row.textContent?.includes("B2.3.4"))).toHaveTextContent(ISLAND_COPY.status.mastered);
+    expect(container.querySelector('svg[data-progress="2/12"]')).not.toBeNull();
+    expect(screen.getByText("2 of 12 concepts done")).toBeInTheDocument();
+  });
+
+  it("claims no status and no count while the save would not load", async () => {
+    setPlayable("home-farm");
+    const corrupt = { error: { code: "bad-json" as const, message: "the save is not JSON" }, backupKey: null };
+    setTestKit(kitWithStore(fakeSaveStore(snapshotOf(null, { corrupt }))));
+    const { container } = render(await IslandPage(paramsOf("home-farm")));
+    const column = screen.getByRole("region", { name: ISLAND_COPY.concepts });
+    for (const word of Object.values(ISLAND_COPY.status)) expect(within(column).queryByText(word)).toBeNull();
+    expect(container.querySelector('svg[data-progress="unknown"]')).not.toBeNull();
+    expect(screen.queryByText(/concepts done/)).toBeNull();
+    expect(within(screen.getByRole("banner")).getByRole("alert")).toBeInTheDocument();
   });
 
   it("lets the keyboard scroll the column: a focusable region named by its heading, with the inset focus ring", async () => {

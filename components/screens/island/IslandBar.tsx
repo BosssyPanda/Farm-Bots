@@ -14,7 +14,8 @@ import { ISLAND_COPY, quotedGoal } from "./copy";
 export interface IslandBarProps {
   readonly name: string;
   readonly goal: string;
-  readonly done: number;
+  /** Concepts done, from the save; null while it is not read or would not load: then no count is claimed. */
+  readonly done: number | null;
   readonly total: number;
 }
 
@@ -27,7 +28,7 @@ export function IslandBar({ name, goal, done, total }: IslandBarProps): ReactEle
         {ISLAND_COPY.back}
       </PressableLink>
       <ProgressRing done={done} total={total} className="shrink-0" />
-      <span className="sr-only">{conceptsDoneText(done, total)}</span>
+      {done !== null && <span className="sr-only">{conceptsDoneText(done, total)}</span>}
       <div className="flex min-w-0 flex-col">
         <h1 className="font-display text-display-sm text-ink">{name}</h1>
         <p className="font-ui text-ui-sm text-ink-dim">{quotedGoal(goal)}</p>

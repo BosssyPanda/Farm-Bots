@@ -99,15 +99,15 @@ describe("farmbots.prefs.v1 format", () => {
     }
   });
 
-  it("treats a browser that refuses storage as unreadable", () => {
-    expect(readPrefs(null).status).toBe("unreadable");
+  it("treats a browser that refuses storage as unavailable, not as a bad saved value (lead ruling, wave 3d)", () => {
+    expect(readPrefs(null)).toEqual({ status: "unavailable", reason: "this browser does not allow local storage" });
     const throwing: PrefsStorage = {
       getItem: () => {
         throw new DOMException("denied", "SecurityError");
       },
       setItem: () => undefined,
     };
-    expect(readPrefs(throwing)).toMatchObject({ status: "unreadable", reason: expect.stringMatching(/denied/) });
+    expect(readPrefs(throwing)).toMatchObject({ status: "unavailable", reason: expect.stringMatching(/denied/) });
   });
 });
 
@@ -148,12 +148,12 @@ describe("loading and saving through the settings store", () => {
     expect(storage.writes).toHaveLength(2);
   });
 
-  it("reports unreadable when a write throws, and saves again on the next change that succeeds", () => {
+  it("reports unavailable when a write throws, and saves again on the next change that succeeds", () => {
     const storage = new MemoryStorage();
     start(storage);
     storage.failWrites = true;
     setMuted(true);
-    expect(getSettings().prefsStatus).toBe("unreadable");
+    expect(getSettings()).toMatchObject({ muted: true, prefsStatus: "unavailable" });
     expect(storage.writes).toEqual([]);
     storage.failWrites = false;
     setMuted(false);
@@ -161,11 +161,11 @@ describe("loading and saving through the settings store", () => {
     expect(getSettings().prefsStatus).toBe("stored");
   });
 
-  it("stays unreadable where the browser refuses storage, writing nothing", () => {
+  it("stays unavailable where the browser refuses storage: changes apply until reload, nothing is written", () => {
     start(null);
-    expect(getSettings().prefsStatus).toBe("unreadable");
+    expect(getSettings().prefsStatus).toBe("unavailable");
     setMuted(true);
-    expect(getSettings()).toMatchObject({ muted: true, prefsStatus: "unreadable" });
+    expect(getSettings()).toMatchObject({ muted: true, prefsStatus: "unavailable" });
   });
 
   it("reads this browser's storage once per page, however many screens mount", () => {

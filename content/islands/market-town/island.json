@@ -4,5 +4,5 @@
   "order": 2,
   "goal": "Stalls are chaos. Sort them.",
   "hlOnly": false,
-  "objectives": []
+  "objectives": ["find-the-crop", "fast-market", "tidy-the-stalls", "pick-the-best"]
 }

@@ -4,5 +4,5 @@
   "order": 8,
   "goal": "Find the way out. Then find it faster.",
   "hlOnly": true,
-  "objectives": []
+  "objectives": ["mastery-garden", "recursive-factorial", "recursive-power"]
 }

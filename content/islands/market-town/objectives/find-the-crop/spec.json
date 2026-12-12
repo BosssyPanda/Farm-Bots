@@ -1,0 +1,27 @@
+{
+  "id": "find-the-crop",
+  "title": "Find the Crop",
+  "ib": {
+    "primary": "B2.4.2",
+    "subskills": ["check each item in turn until one matches", "return -1 when no item matches"]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    { "kind": "requiresMethod", "method": "foundIndex", "params": ["String[]", "String"], "returns": "int", "caller": "harness" }
+  ],
+  "roots": [],
+  "hints": [
+    "crops[i] is the crop that stall i sells, from stall 0 on the left to stall crops.length - 1. Compare two names with equals(): crops[i].equals(target) is true when stall i sells the target. == only tells you whether two names are the same object, so it can miss a match.",
+    "Check the stalls one at a time, starting at index 0. As soon as a stall sells the target, return its index: that is the first one. If the loop ends without a match, no stall sells the target, so return -1.",
+    "for (int i = 0; i < crops.________; i++) {\n    if (crops[i].________(target)) {\n        return ________;\n    }\n}\nreturn ________;"
+  ],
+  "starter": { "fails": "found-the-first-stall" },
+  "fakes": [
+    { "name": "zero-when-missing", "fails": "minus-one-when-missing", "why": "Returns 0 instead of -1 when no stall sells the target." },
+    { "name": "keeps-last-match", "fails": "found-the-first-stall", "why": "Checks every stall and keeps the last match, so a crop sold on several stalls gives the wrong one." },
+    { "name": "stops-one-short", "fails": "found-the-first-stall", "why": "Its loop stops before the last stall, so it misses a target sold only there." },
+    { "name": "double-equals", "fails": "found-the-first-stall", "why": "Compares names with == instead of equals(), so it never finds a match." }
+  ]
+}

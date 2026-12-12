@@ -1,0 +1,25 @@
+{
+  "id": "tidy-the-stalls",
+  "title": "Tidy the Stalls",
+  "ib": {
+    "primary": "B2.4.3",
+    "subskills": ["compare neighbours and swap them when they are out of order", "repeat passes until the whole list is in order"]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    { "kind": "requiresMethod", "method": "tidy", "params": ["Shelf"], "returns": "void", "caller": "harness" }
+  ],
+  "roots": [],
+  "hints": [
+    "prices.size() is how many stalls stand in the row. You cannot read a price, but prices.compare(i, j) is positive when stall i's price is higher than stall j's, and prices.swap(i, j) swaps the two stalls' prices. Stalls i and i + 1 are neighbours.",
+    "Walk along the row and compare each pair of neighbours, i and i + 1. Swap them when the left price is higher. After one walk the highest price has reached the end of the row, so the next walk can stop one stall earlier. Walk n - 1 times and the whole row is in order.",
+    "int n = prices.size();\nfor (int pass = 0; pass < n - 1; pass++) {\n    for (int i = 0; i < n - 1 - pass; i++) {\n        if (prices.compare(i, ________) > 0) {\n            prices.swap(________, ________);\n        }\n    }\n}"
+  ],
+  "starter": { "fails": "sorted" },
+  "fakes": [
+    { "name": "selection-sort", "fails": "neighbour-swaps", "why": "Sorts by swapping the lowest price left straight into place, so its swaps move stalls that are not neighbours." },
+    { "name": "swaps-ties", "fails": "neighbour-swaps", "why": "Swaps neighbours whose prices are equal (compare >= 0), so it makes swaps that fix nothing." }
+  ]
+}

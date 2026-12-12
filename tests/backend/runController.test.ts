@@ -317,4 +317,28 @@ describe("a hand-written RunTransport", () => {
     const transport: import("@/lib/client/runController").RunTransport = fetch;
     expect(typeof transport).toBe("function");
   });
+
+  it("is called unbound, so a browser's fetch works when passed as is", async () => {
+    const { createRunController } = await import("@/lib/client/runController");
+    const { createSaveStore } = await import("@/lib/client/saveStore");
+    const { createMemoryStore } = await import("@/lib/save/storage");
+    const { NOW, registry } = await import("./fixtures/runReplies");
+    const sub = submission();
+    // Like a browser's fetch, it rejects any receiver but the global object, such as the options object it
+    // was passed in (Chrome 156: "Failed to execute 'fetch' on 'Window': Illegal invocation").
+    const browserLikeFetch = function (this: unknown): Promise<Response> {
+      if (this !== undefined && this !== globalThis) {
+        return Promise.reject(new TypeError("Failed to execute 'fetch' on 'Window': Illegal invocation"));
+      }
+      return Promise.resolve(new Response(JSON.stringify(envelope(sub)), { status: 200 }));
+    };
+    const saveStore = createSaveStore({ kv: createMemoryStore(), now: () => NOW });
+    const controller = createRunController({ fetch: browserLikeFetch, clock: () => 0, now: () => NOW, saveStore, registry });
+    const result = controller.submit(sub);
+    if (!result.accepted) {
+      throw new Error("expected the run to be accepted");
+    }
+    const end = await result.ended;
+    expect(end.kind === "done" && end.state.response.status).toBe("ok");
+  });
 });

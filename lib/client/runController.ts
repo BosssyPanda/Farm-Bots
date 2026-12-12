@@ -32,8 +32,9 @@ import {
 import type { SaveStore } from "./saveStore";
 
 /**
- * How the controller reaches the run API: the global `fetch` satisfies it. The controller passes the
- * AbortSignal that abort() fires; a transport must reject (or ignore it) when it fires.
+ * How the controller reaches the run API: pass the global `fetch` as is. The controller calls the transport
+ * unbound, because a browser's fetch rejects any other receiver ("Illegal invocation"). The controller passes
+ * the AbortSignal that abort() fires; a transport must reject (or ignore it) when it fires.
  */
 export type RunTransport = (
   url: string,
@@ -42,7 +43,7 @@ export type RunTransport = (
 
 export interface RunControllerOptions {
   readonly fetch: RunTransport;
-  /** A monotonic clock in milliseconds (performance.now). */
+  /** A monotonic clock in milliseconds: pass `() => performance.now()`. A bare `performance.now` throws "Illegal invocation" when called. */
   readonly clock: () => number;
   /** Epoch milliseconds (Date.now), for the save. */
   readonly now: () => number;
@@ -89,7 +90,9 @@ export function createRunController(deps: RunControllerOptions): RunController {
     let status: number;
     let text: string;
     try {
-      const reply = await deps.fetch(RUN_ENDPOINT, {
+      // Unbound: called as deps.fetch(...), a browser's fetch would reject deps as its receiver.
+      const transport = deps.fetch;
+      const reply = await transport(RUN_ENDPOINT, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(submission),

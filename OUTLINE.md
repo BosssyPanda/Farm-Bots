@@ -78,6 +78,8 @@ The v1 code today runs Next.js 15, three 0.184, Motion 12, GSAP 3 and `@monaco-e
 
 Drills, worked solutions, anti-shortcut guards (fakes, structure rules, the cheater gate) and detailed art move to the deeper pass, which works through the milestones above.
 
+Browser proof runs at desktop widths only (user ruling 2026-12-12): Playwright at 1024, 1440 and 1920 px, axe at WCAG 2.2 AA, and Lighthouse CI budgets on top of web-vitals.
+
 Production changes only on the user's explicit go-ahead. The live link keeps the old game until the first full pass is playable on a preview the user has checked; then one switch.
 
 Since 2026-12-07, M2 runs in three parallel lanes while M1 finishes: backend, art and play. Each lane owns its own files and branch; pushed branches are merged, never rebased, and one heavy job runs at a time on the dev Mac ([CLAUDE.md](CLAUDE.md), "Lanes").

@@ -2,8 +2,10 @@
 
 Short and current. Spec: [AGENTS.md](AGENTS.md). How to work: [CLAUDE.md](CLAUDE.md). Update this file whenever a milestone step lands.
 
-## Now (2026-12-08)
+## Now (2026-12-12)
 
+- **Rulings of 2026-12-12** (given in the coordinating session at 11:49Z and 12:00Z, confirmed by the user in the backend session; AGENTS.md §2): browser proof at 1024, 1440 and 1920 px with Playwright, axe WCAG 2.2 AA and Lighthouse CI on top of web-vitals (no 320 or 768 px); 3 lanes with lighter checks (one quick reviewer per PR, no multi-agent review workflows); the Dec 11 `.mcp.json` (MCP for Blender only in this project) and Lighthouse config are folded in; the Dec 11 v1-fix card is dropped.
+- **Step 5b in progress:** four helpers port the remaining 30 objectives, and a fifth builds step 6 (contract v2, runners, objective runs, Shelf/Ledger replay frames). The weekly usage limit stopped them from 2026-12-08 until the reset; they resumed on 2026-12-12.
 - The overhaul plan was approved on 2026-12-06; the user's rulings are AGENTS.md §2. Plan file (outside the repo): `~/.claude/plans/as-you-may-know-eager-sunset-of-e7fe6818-1289-4005-a3e1-5796e392569c.md`.
 - Milestone: **M1 (foundation), in progress** on branch `m1-foundation` (from `develop`). **M0 was approved by the user on 2026-12-06** with one item open: the user starts the Blender MCP server (nothing needs it before M2). M1 step 0: spikes S1 and S2 are measured; S3 failed on speed (exact traces, but 20,000 steps take 10-13 s at p95 against 3 s), so step 11 moves to M2 step 5. The user ruled the fallback: a fast "approximate" statement tracer, with the S3 JDI recorder as its test oracle, after a short instrumentation spike ([docs/spikes.md](docs/spikes.md) and `spikes/`, on `m1-foundation`). M1 step 1 is done: `npm run engine:build` builds the sealed `farmbots` module (`engine/src/`) into `build/farmbots/farmbots.jar` with its engineHash (`tests/engine/toolchain.test.mjs`); the v1 engine now builds with `npm run engine:build:v1`. M1 step 2 is done: the module runs player Java with tick and step budgets, a watchdog that ends tick-free loops as `time_limit` (deadline counted from JVM start), capped frames and output, and exactly one envelope on stdout (`npm run engine:test`: Java suite with JaCoCo; `tests/engine/engine-run.test.mjs`: the real jar under the production JVM flags). M1 step 3 is done:
   - **The Gate:** language rules, symbol allowlist, feature gates and structure rules check player code after javac's analysis, before any bytecode exists. Evidence: a corpus of 90 fixtures (`engine/test/farmbots/corpus/`, `tests/engine/gate-corpus.test.mjs`).
@@ -15,7 +17,7 @@ Short and current. Spec: [AGENTS.md](AGENTS.md). How to work: [CLAUDE.md](CLAUDE
   - **Grading:** checks start failed and pass only explicitly. Grading reads engine state, return values and Shelf/Ledger operation counts, never `watch()`. The first failing case is reported in plain words.
   - **Determinism:** the same seed gives byte-identical verdict bytes, in one JVM and across JVMs.
   - **Drill mode:** `Main drill` exists with an empty objective registry until step 5. Projected sandbox CPU for a 40-case drill is 2.33-2.56 CPU-s, under the 3 CPU-s flag.
-  M1 step 5a is done; it lands with the next commit:
+  M1 step 5a is done (commit b102371):
   - **The content platform:** `content/islands/<island>/objectives/<id>/` folders; `content:gen`, `content:lint` and `content:verify`; drill and run modes read the generated registry. Unlocked features are derived from earlier objectives' `unlocks`.
   - **Ported:** 3 objectives (Home Farm: first-sprout, harvest-til-done, sweep-the-field). Verdicts now carry `cases {passed, total}`.
   - **Fix round:** an independent review found 4 loop-evidence cheats. Fix round 1 closed the cheap ones: `replant`, and the sampling gap (checks declare `sampledApis()`, and every call of those methods is sampled).

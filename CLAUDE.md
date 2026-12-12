@@ -64,8 +64,8 @@ Target (AGENTS.md §5.1): routes per screen; `components/{cockpit,world,screens,
 
 - **JDK pin:** every `engine:*` script pins JDK 17 through `scripts/java-env.mjs` (`engine:build` imports it and also checks that `javac` is 17). It uses `$JAVA_HOME` if that is a JDK 17, else `/usr/libexec/java_home -v 17`, else it exits 1 with a named `JavaToolchainError`. `npm run dev` is not pinned: the v1 LocalRunner tries `JAVA_HOME`, then `/Library/Java/JavaVirtualMachines` (empty here), then `java`/`javac` on PATH (the `/usr/bin` shims, which resolve to Corretto 17); M1 makes it assert Java 17.
 - **Runner today** (`lib/runner/index.ts` on `develop`, env `FARM_BOTS_RUNNER` = `mock`, `sandbox`, `demo` or `local`): unset means `local` in development and `DemoRunner` on Vercel or under `NODE_ENV=production`, which runs no player code; `local` throws on Vercel. Live production is older code (a 2026-06-22 CLI deploy of 235e2e6, no env vars set) whose default is `SandboxRunner`. M1 replaces all of this with `lib/runner/select.ts` (AGENTS.md §5.2).
-- **Planned scripts** (not in package.json yet): `verify:all`, `coverage:ib --island <id>`, `economy:sim`, `runner:snapshot`, `test:sandbox`, `art:build -- <asset>`.
-- **Toolchain (M0):** Amazon Corretto 17.0.21.1, user install at `~/Library/Java/JavaVirtualMachines/amazon-corretto-17.jdk`; Vercel CLI 68.6.0; Blender 5.1.2 at `/Applications/Blender.app` with the MCP for Blender add-on (protocol 18).
+- **Planned scripts** (not in package.json yet): `verify:all`, `coverage:ib --island <id>`, `economy:sim`, `runner:snapshot`, `test:sandbox`, `art:build -- <asset>`, and play's `perf:budget` (Lighthouse CI, desktop preset).
+- **Toolchain (M0):** Amazon Corretto 17.0.21.1, user install at `~/Library/Java/JavaVirtualMachines/amazon-corretto-17.jdk`; Vercel CLI 68.6.0; Blender 5.1.2 at `/Applications/Blender.app` with the MCP for Blender add-on (protocol 18). The MCP for Blender server starts only in this project, from `.mcp.json` (mcp-for-blender 2.5.2, telemetry off; user ruling 2026-12-12).
 
 ## Golden rules
 
@@ -106,7 +106,7 @@ Shared config files have one writer per branch lineage:
 - **On `m1-foundation`:** backend owns `package.json` and `package-lock.json`, and `eslint.config.mjs` stays unchanged.
 - **On the m2 lineage** (`m2-home-farm` and its lanes), play is the sole writer, until the reconciliation merge, of `package.json`, `package-lock.json`, `eslint.config.mjs`, `postcss.config.mjs`, `playwright.config.ts`, `.claude/launch.json` and `.github/workflows/layer1.yml`. Backend takes `layer1.yml` over after reconciliation.
 
-The coordinating session merges lane PRs into `m2-home-farm` after CI and an ownership check.
+The coordinating session merges lane PRs into `m2-home-farm` after CI and an ownership check. **Pace (user ruling 2026-12-12):** each PR gets one quick, blocker-only reviewer, run as a single agent; never a multi-agent review workflow.
 
 **Machine rules (one 8 GB fanless Mac):**
 - **One heavy job at a time, machine-wide.** Heavy means engine build, test and verify; `content:lint` and `content:verify` (both build the engine and start a JVM); vitest; tsc; `next build`; Playwright; `blender -b`. Run each as `lockf -k -t 1800 ~/Developer/.farm-bots-heavy.lock <command>`.
@@ -160,3 +160,5 @@ Getting any of these means a new account or service: ask the user first.
 ## Definition of done (per milestone)
 
 A milestone is done when its "done when" criteria in AGENTS.md §8 pass and its proof pack exists: `proof/<M>/<date>-<sha>/README.md`, a table of layer / command / result / evidence (screenshots at key states, real test output, live URL plus step walkthrough, metrics). Heavy artefacts are zipped onto that milestone's GitHub Release. Every milestone runs check layers 1-2; M9 and M16 run all four (AGENTS.md §9). No "works" claim without the proof pack.
+
+**Browser proof (user ruling 2026-12-12):** Playwright at 1024, 1440 and 1920 px, axe at WCAG 2.2 AA, and Lighthouse CI budgets (desktop preset) on top of web-vitals 6.2.3 and long-task TBT. No 320 or 768 px: for this project that overrides the widths in the user's global rules.

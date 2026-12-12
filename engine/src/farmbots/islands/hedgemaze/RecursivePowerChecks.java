@@ -20,8 +20,6 @@ import java.util.List;
  */
 public final class RecursivePowerChecks implements ObjectiveChecks {
     private static final String METHOD = "power";
-    /** The method reads only its two numbers; the harness still runs it on a field, the smallest one. */
-    private static final Plot FIELD = Plot.of(1, 1);
     private static final int BASE_CASE = 0;
     private static final int DEEPEST_CASE = 1;
     private static final int ZERO_BASE_CASE = 2;
@@ -65,7 +63,7 @@ public final class RecursivePowerChecks implements ObjectiveChecks {
                 exp = rng.nextInt(1, maxExp(base) + 1);
                 break;
         }
-        return new Case("the call power(" + base + ", " + exp + ")", FIELD, Call.method(METHOD, Call.of(base), Call.of(exp)));
+        return new Case("the call power(" + base + ", " + exp + ")", field(), Call.method(METHOD, Call.of(base), Call.of(exp)));
     }
 
     /** The largest exp for which base to the power exp fits in an int (SMALL_BASE_MAX_EXP for -1, 0 and 1). */
@@ -81,6 +79,11 @@ public final class RecursivePowerChecks implements ObjectiveChecks {
             exp++;
         }
         return exp;
+    }
+
+    /** The method reads only its two numbers; the harness still runs it on a field, the smallest one, built per case. */
+    private static Plot field() {
+        return Plot.of(1, 1);
     }
 
     @Override

@@ -25,9 +25,7 @@ import java.util.List;
  */
 public final class FindTheCropChecks implements ObjectiveChecks {
     private static final String METHOD = "foundIndex";
-    private static final String[] NAMES = {"wheat", "corn", "pumpkin", "carrot", "beet", "melon", "onion", "kale"};
-    /** The search reads only its arguments; the harness still runs it on a field, the smallest one. */
-    private static final Plot FIELD = Plot.of(1, 1);
+    private static final List<String> NAMES = List.of("wheat", "corn", "pumpkin", "carrot", "beet", "melon", "onion", "kale");
     private static final int MIN_STALLS = 2;
     private static final int MAX_STALLS = 12;
     private static final int MIN_REPEATS = 2;
@@ -46,27 +44,27 @@ public final class FindTheCropChecks implements ObjectiveChecks {
 
     @Override
     public Case makeCase(CaseRng rng, int index) {
-        int target = rng.nextInt(NAMES.length);
+        int target = rng.nextInt(NAMES.size());
         int size = index == ONE_STALL_CASE ? 1 : index == LARGEST_CASE ? MAX_STALLS : rng.nextInt(MIN_STALLS, MAX_STALLS + 1);
         int kind = kind(index, rng);
         String[] stalls = new String[size];
         for (int i = 0; i < size; i++) {
-            stalls[i] = NAMES[otherThan(target, rng)];
+            stalls[i] = NAMES.get(otherThan(target, rng));
         }
         if (kind == ONCE) {
             int at = index == ONE_STALL_CASE ? 0 : index == LARGEST_CASE ? size - 1 : rng.nextInt(size);
-            stalls[at] = NAMES[target];
+            stalls[at] = NAMES.get(target);
         } else if (kind == REPEATED) {
             int[] order = rng.shuffle(positions(size));
             int repeats = Math.min(size, rng.nextInt(MIN_REPEATS, MAX_REPEATS + 1));
             for (int k = 0; k < repeats; k++) {
-                stalls[order[k]] = NAMES[target];
+                stalls[order[k]] = NAMES.get(target);
             }
         }
         // Equal to the stall names but never the same object: == finds no stall, equals() does.
-        String asked = new String(NAMES[target]);
+        String asked = new String(NAMES.get(target));
         String label = "the stalls " + Values.strings(stalls) + " and target \"" + asked + "\"";
-        return new Case(label, FIELD, Call.method(METHOD, Call.of(stalls), Call.of(asked)));
+        return new Case(label, field(), Call.method(METHOD, Call.of(stalls), Call.of(asked)));
     }
 
     /** Whether case index lacks the target, holds it once or holds it on several stalls: pinned for cases 0 to 3. */
@@ -82,7 +80,7 @@ public final class FindTheCropChecks implements ObjectiveChecks {
 
     /** A random name's index, never target's. */
     private static int otherThan(int target, CaseRng rng) {
-        int other = rng.nextInt(NAMES.length - 1);
+        int other = rng.nextInt(NAMES.size() - 1);
         return other >= target ? other + 1 : other;
     }
 
@@ -93,6 +91,11 @@ public final class FindTheCropChecks implements ObjectiveChecks {
             positions[i] = i;
         }
         return positions;
+    }
+
+    /** The search reads only its arguments; the harness still runs it on a field, the smallest one, built per case. */
+    private static Plot field() {
+        return Plot.of(1, 1);
     }
 
     @Override

@@ -23,8 +23,6 @@ import java.util.List;
  */
 public final class FastMarketChecks implements ObjectiveChecks {
     private static final String METHOD = "foundIndex";
-    /** The search reads only the ledger and its target; the harness still runs it on a field, the smallest one. */
-    private static final Plot FIELD = Plot.of(1, 1);
     private static final int MIN_PRICES = 1;
     private static final int MAX_PRICES = 31;
     /** The fewest prices a gap between two of them needs. */
@@ -61,7 +59,7 @@ public final class FastMarketChecks implements ObjectiveChecks {
         }
         int target = target(index, prices, rng);
         String label = "the prices " + Values.list(prices) + " and target " + target;
-        return new Case(label, FIELD.withLedger(prices), Call.method(METHOD, Call.ledger(), Call.of(target)));
+        return new Case(label, field().withLedger(prices), Call.method(METHOD, Call.ledger(), Call.of(target)));
     }
 
     /** Case 0 has 1 price and case 1 has 31; the cases that look between two prices, or at the first, have at least 2. */
@@ -109,6 +107,11 @@ public final class FastMarketChecks implements ObjectiveChecks {
         }
         int left = rng.nextInt(last);
         return rng.nextInt(prices[left] + 1, prices[left + 1]);
+    }
+
+    /** The search reads only the ledger and its target; the harness still runs it on a field, the smallest one, built per case. */
+    private static Plot field() {
+        return Plot.of(1, 1);
     }
 
     @Override

@@ -18,8 +18,6 @@ import java.util.List;
  */
 public final class MasteryGardenChecks implements ObjectiveChecks {
     private static final String METHOD = "sumTo";
-    /** The method reads only n; the harness still runs it on a field, the smallest one. */
-    private static final Plot FIELD = Plot.of(1, 1);
     private static final int BASE_CASE = 0;
     private static final int DEEPEST_CASE = 1;
     private static final int ONE_ROW_CASE = 2;
@@ -39,7 +37,12 @@ public final class MasteryGardenChecks implements ObjectiveChecks {
         } else {
             n = rng.nextInt(MIN_RANDOM, MAX_ROWS);
         }
-        return new Case("the call sumTo(" + n + ")", FIELD, Call.method(METHOD, Call.of(n)));
+        return new Case("the call sumTo(" + n + ")", field(), Call.method(METHOD, Call.of(n)));
+    }
+
+    /** The method reads only n; the harness still runs it on a field, the smallest one, built per case. */
+    private static Plot field() {
+        return Plot.of(1, 1);
     }
 
     @Override

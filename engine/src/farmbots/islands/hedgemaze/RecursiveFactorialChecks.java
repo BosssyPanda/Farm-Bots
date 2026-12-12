@@ -18,8 +18,6 @@ import java.util.List;
  */
 public final class RecursiveFactorialChecks implements ObjectiveChecks {
     private static final String METHOD = "factorial";
-    /** The method reads only n; the harness still runs it on a field, the smallest one. */
-    private static final Plot FIELD = Plot.of(1, 1);
     private static final int BASE_CASE = 0;
     private static final int DEEPEST_CASE = 1;
     private static final int ONE_CASE = 2;
@@ -39,7 +37,12 @@ public final class RecursiveFactorialChecks implements ObjectiveChecks {
         } else {
             n = rng.nextInt(MIN_RANDOM, MAX_N);
         }
-        return new Case("the call factorial(" + n + ")", FIELD, Call.method(METHOD, Call.of(n)));
+        return new Case("the call factorial(" + n + ")", field(), Call.method(METHOD, Call.of(n)));
+    }
+
+    /** The method reads only n; the harness still runs it on a field, the smallest one, built per case. */
+    private static Plot field() {
+        return Plot.of(1, 1);
     }
 
     @Override

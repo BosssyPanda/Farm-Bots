@@ -66,7 +66,9 @@ describe("the plan the content tool reads", () => {
   it("selects every objective by default, or those named by --objective or on an --island; an unknown name throws", () => {
     expect(selectObjectives(content).map((item) => item.id)).toEqual(content.objectives.map((item) => item.id));
     expect(selectObjectives(content, { objectives: ["harvest-til-done"] }).map((item) => item.id)).toEqual(["harvest-til-done"]);
-    expect(selectObjectives(content, { islands: ["home-farm"] }).map((item) => item.id)).toEqual(["first-sprout", "sweep-the-field", "harvest-til-done"]);
+    const homeFarm = content.islands.find((island) => island.id === "home-farm").data.objectives;
+    expect(homeFarm.slice(0, 2)).toEqual(["first-sprout", "store-the-reading"]);
+    expect(selectObjectives(content, { islands: ["home-farm"] }).map((item) => item.id)).toEqual(homeFarm);
     expect(() => selectObjectives(content, { objectives: ["no-such"], islands: ["nowhere"] })).toThrow("no objective no-such; no island nowhere");
   });
 

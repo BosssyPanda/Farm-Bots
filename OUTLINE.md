@@ -65,16 +65,14 @@ The v1 code today runs Next.js 15, three 0.184, Motion 12, GSAP 3 and `@monaco-e
 | M | What | Status |
 |---|---|---|
 | M0 | Relocate out of iCloud, JDK 17, baseline, docs | Done: approved 2026-12-06 (the Blender bridge start is pending) |
-| M1 | Foundation: sealed engine, Sandbox execution, hidden tests, saves; fix the known bugs | In progress: spikes done; engine module, run mode, Gate, hidden-test harness and the content platform built, with all 33 v1 objectives ported onto hidden tests; contract v2, runner selection and objective runs (steps 1-6 of 12) |
+| M1 | Foundation: sealed engine, Sandbox execution, hidden tests, saves; fix the known bugs | In progress: spikes done; engine module, run mode, Gate, hidden-test harness and the content platform built, with all 33 v1 objectives ported onto hidden tests; contract v2, runner selection and objective runs; SaveV2 and the progress reducer (steps 1-6 and 9 of 12) |
 | M2 | Home Farm slice: new 3D world, Bossy, cockpit, screens, 20 objectives | In progress: the art and play lanes started 2026-12-07, while M1 finishes. Since 2026-12-08 the first full pass replaces the slice order (below) |
 | M3-M8 | SL islands: Market Town, Harbor Warehouse, Clockwork Workshop, Archive Tower, Signal Lighthouse, Windmill Works | Planned |
 | M9 | SL gate: four-layer check, then the production ask | Planned |
 | M10-M15 | HL: Hedge Maze, the Workshop, Harbor, Archive and Windmill wings, Observatory | Planned |
 | M16 | Final four-layer check, then the production ask | Planned |
 
-**Breadth-first since 2026-12-08 (user ruling).** The first full pass comes before any deeper island work:
-- all 9 islands as simple playable scenes;
-- every in-scope IB concept with a short lesson and one challenge checked by hidden random tests.
+**Breadth-first since 2026-12-08 (user ruling).** The first full pass comes before any deeper island work: every in-scope IB concept with a short lesson and one challenge checked by hidden random tests. Since 2026-12-12 an island is shown only with its real look; until then it is locked, "coming soon", lessons included.
 
 Drills, worked solutions, anti-shortcut guards (fakes, structure rules, the cheater gate) and detailed art move to the deeper pass, which works through the milestones above.
 
@@ -82,7 +80,7 @@ Browser proof runs at desktop widths only (user ruling 2026-12-12): Playwright a
 
 Look (user rulings 2026-12-12): the bar is the best professional real-time 3D web work. Blocky or realistic stays open until the user picks from two live Home Farm samples, and look work waits for the pick. The islands float in the sky above the clouds. Each island goes from an approved brief to its own live page, then the user's live check, then the game.
 
-Production changes only on the user's explicit go-ahead. The live link keeps the old game until the first full pass is playable on a preview the user has checked; then one switch.
+Production changes only on the user's explicit go-ahead. Go-live is Home Farm first, then grow (user ruling 2026-12-12): the live link keeps the old game until Home Farm has its real look and its lessons work on a preview the user has checked, then each island goes live as its real look is finished.
 
 Since 2026-12-07, M2 runs in three parallel lanes while M1 finishes: backend, art and play. Each lane owns its own files and branch; pushed branches are merged, never rebased, and one heavy job runs at a time on the dev Mac ([CLAUDE.md](CLAUDE.md), "Lanes").
 

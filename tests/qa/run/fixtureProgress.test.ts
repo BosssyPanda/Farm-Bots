@@ -122,6 +122,7 @@ const RUN: RunPart = {
   stdoutTruncated: false,
   runtimeError: null,
   watchNamesDropped: 0,
+  call: null,
 };
 const THROWN = { type: "IllegalStateException", message: "Off the field.", file: "Strategy.java", line: 1 };
 

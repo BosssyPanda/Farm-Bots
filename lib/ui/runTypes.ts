@@ -1,7 +1,9 @@
 /**
- * The play lane's single import point for the run contract: backend's real contract v2
- * (fixtures/engine/run-v2/contract.ts, handoff 3's byte copy of lib/runner/contract.ts), its types plus
- * the parsers and rules the FIXTURE run kit uses. Replaced by lib/runner/contract.ts at chore/m2-reconcile.
+ * The play lane's single import point for the run contract and the save store's types: backend's real
+ * contract v2 (fixtures/engine/backend/lib/runner/contract.ts, handoff 4's copy of lib/runner/contract.ts,
+ * with run.call and the client side) and its save store (handoff 4's lib/client/saveStore.ts and
+ * lib/save/types.ts), plus the parsers and rules the FIXTURE run kit uses. Replaced by lib/runner/contract.ts,
+ * lib/client/saveStore.ts and lib/save/types.ts at chore/m2-reconcile.
  */
 import {
   isPassingRunResponse,
@@ -11,7 +13,7 @@ import {
   type RunResponseV2,
   type RunStatus,
   type StartFrame,
-} from "@/fixtures/engine/run-v2/contract";
+} from "@/fixtures/engine/backend/lib/runner/contract";
 
 export type {
   CropName,
@@ -42,18 +44,28 @@ export type {
   Verdict,
   VerdictCases,
   VerdictCheck,
+  VisibleCall,
   WatchValue,
   Wrapper,
-} from "@/fixtures/engine/run-v2/contract";
+} from "@/fixtures/engine/backend/lib/runner/contract";
 export {
+  ENGINE_EXIT,
+  INFRA_NETWORK,
+  INFRA_REPLY,
+  INFRA_REQUEST,
   INFRA_RUNNER,
   infraError,
+  interpretEngineExit,
   isPassingRunResponse,
   mintRunId,
   parseEnvelope,
+  parseRunReply,
+  parseRunSubmission,
   toRunRequest,
   utf8Length,
-} from "@/fixtures/engine/run-v2/contract";
+} from "@/fixtures/engine/backend/lib/runner/contract";
+export type { SaveSnapshot, SaveStore, UpdateResult } from "@/fixtures/engine/backend/lib/client/saveStore";
+export type { SaveError, SaveV2 } from "@/fixtures/engine/backend/lib/save/types";
 
 /** The 10 statuses of AGENTS.md §5.2, in the contract's order: the engine's 8, then the run API's 2. */
 export const RUN_STATUSES = [

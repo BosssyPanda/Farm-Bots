@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, expectTypeOf, it, vi } from "vitest";
-import firstSproutReference from "@/fixtures/engine/run-v2/envelopes/first-sprout.reference.json";
+import firstSproutReference from "@/fixtures/engine/backend/envelopes/first-sprout.reference.json";
 import { FixtureReplyError, type FixtureOutcome } from "@/lib/ui/run/fixtureReplies";
 import { FIXTURE_DELAY_MS, FixtureRunController } from "@/lib/ui/run/fixtureRunController";
 import { INFRA_ERROR_MESSAGE } from "@/lib/ui/run/strings";

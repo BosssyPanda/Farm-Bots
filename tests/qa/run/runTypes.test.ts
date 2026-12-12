@@ -1,12 +1,20 @@
 // @vitest-environment node
 import { describe, expect, expectTypeOf, it } from "vitest";
-import type * as Contract from "@/fixtures/engine/run-v2/contract";
+import type * as Store from "@/fixtures/engine/backend/lib/client/saveStore";
+import type * as Contract from "@/fixtures/engine/backend/lib/runner/contract";
+import type * as Save from "@/fixtures/engine/backend/lib/save/types";
+import splitReference from "@/fixtures/engine/backend/envelopes/split-the-harvest.reference.json";
 import {
   FREE_PLOT_START,
+  INFRA_NETWORK,
+  INFRA_REPLY,
   RUN_STATUSES,
   hasReplayStart,
   isPassing,
   isPassingRunResponse,
+  parseEnvelope,
+  parseRunReply,
+  toRunRequest,
   type ReplayRunPart,
   type RunController,
   type RunDone,
@@ -14,13 +22,29 @@ import {
   type RunResponseV2,
   type RunStatus,
   type RunSubmissionV2,
+  type SaveError,
+  type SaveSnapshot,
+  type SaveStore,
+  type SaveV2,
   type StartFrame,
+  type UpdateResult,
+  type VisibleCall,
 } from "@/lib/ui/runTypes";
 
 /**
- * lib/ui/runTypes.ts, the play lane's one import point for contract v2 until
- * lib/runner/contract.ts replaces it at chore/m2-reconcile.
+ * lib/ui/runTypes.ts, the play lane's one import point for contract v2 and the save store's types: backend's
+ * handoff 4 copies until lib/runner/contract.ts and lib/client/saveStore.ts replace them at chore/m2-reconcile.
  */
+
+/** split-the-harvest's reference reply as /api/run returns it, the body of a whole-file run. */
+const SPLIT_SUBMISSION: RunSubmissionV2 = {
+  v: 2,
+  mode: "run",
+  objectiveId: "split-the-harvest",
+  wrapper: "none",
+  files: [{ name: "Strategy.java", content: "" }],
+  save: null,
+};
 
 function reply(status: RunStatus, passed: boolean | null): RunResponseV2 {
   return {
@@ -47,15 +71,42 @@ function reply(status: RunStatus, passed: boolean | null): RunResponseV2 {
   };
 }
 
-describe("the real contract (backend handoff 3)", () => {
-  it("re-exports the contract's own types, with start as a RunPart key", () => {
+describe("the real contract (backend handoff 4)", () => {
+  it("re-exports the contract's own types, with start and call as RunPart keys", () => {
     expectTypeOf<RunResponseV2>().toEqualTypeOf<Contract.RunResponseV2>();
     expectTypeOf<RunPart>().toEqualTypeOf<Contract.RunPart>();
     expectTypeOf<RunPart["start"]>().toEqualTypeOf<StartFrame>();
+    expectTypeOf<RunPart["call"]>().toEqualTypeOf<VisibleCall | null>();
+    expectTypeOf<VisibleCall>().toEqualTypeOf<Contract.VisibleCall>();
     expectTypeOf<RunSubmissionV2>().toEqualTypeOf<Contract.RunSubmissionV2>();
     expectTypeOf<RunController>().toEqualTypeOf<Contract.RunController>();
     expectTypeOf<RunDone>().toEqualTypeOf<Contract.RunDone>();
     expectTypeOf<RunStatus>().toEqualTypeOf<Contract.RunStatus>();
+  });
+
+  it("re-exports the save store's types for the screens", () => {
+    expectTypeOf<SaveStore>().toEqualTypeOf<Store.SaveStore>();
+    expectTypeOf<SaveSnapshot>().toEqualTypeOf<Store.SaveSnapshot>();
+    expectTypeOf<UpdateResult>().toEqualTypeOf<Store.UpdateResult>();
+    expectTypeOf<SaveV2>().toEqualTypeOf<Save.SaveV2>();
+    expectTypeOf<SaveError>().toEqualTypeOf<Save.SaveError>();
+  });
+
+  it("parses with handoff 4's rules: a run part needs its call key, which handoff 3 replies lack", () => {
+    const request = toRunRequest(SPLIT_SUBMISSION, splitReference.runId);
+    const accepted = parseEnvelope(`${JSON.stringify(splitReference)}\n`, request);
+    expect(accepted.ok && accepted.value.run?.call).toEqual({ method: "fullBaskets", args: ["401", "1"], returned: "401" });
+    const withoutCall = Object.fromEntries(Object.entries(splitReference.run).filter(([key]) => key !== "call"));
+    const refused = parseEnvelope(`${JSON.stringify({ ...splitReference, run: withoutCall })}\n`, request);
+    expect(refused.ok ? null : refused.message).toMatch(/lacks the key "call"/);
+  });
+
+  it("re-exports the client side: parseRunReply and the codes the RunController builds", () => {
+    expect(INFRA_NETWORK).toBe("infra-network");
+    expect(INFRA_REPLY).toBe("infra-reply");
+    const reply = parseRunReply(200, JSON.stringify(splitReference), SPLIT_SUBMISSION);
+    expect(reply.ok && reply.value.runId).toBe(splitReference.runId);
+    expect(parseRunReply(503, "<html>", SPLIT_SUBMISSION).ok).toBe(false);
   });
 
   it("isPassing is the contract's isPassingRunResponse for every status, verdict or none", () => {
@@ -121,6 +172,7 @@ describe("hasReplayStart", () => {
     stdoutTruncated: false,
     runtimeError: null,
     watchNamesDropped: 0,
+    call: null,
   };
   const START = { width: 12, height: 8, x: 0, y: 0, d: {}, shelf: null, ledger: null };
 

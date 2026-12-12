@@ -1,14 +1,16 @@
 /**
  * FIXTURE replies for the FixtureRunController, each canned and labelled: the run bar's FIXTURE control
- * picks the outcome, never the player's code. first-sprout, harvest-til-done and sweep-the-field answer
- * "pass" and "fail" with backend's real handoff 3 envelopes (reference and starter solutions, engineHash
- * 0b914161f70ce0fa), byte for byte but for the runId. Every other reply is built from the handoff 1 run
- * envelopes (engineHash 6b123dcf32b97d19) and handoff 2 drill verdicts in the real contract's shape: the
- * start first, an end frame that carries the shelf, and only the end frame for a method challenge
- * (wrapper "none"); only the first file's name and line lengths place its gate diagnostics and runtime
- * error, and pairing a run with a drill verdict is a mock (contract-v2-drill README). Every reply an
- * engine would write passes the contract's parseEnvelope first; runner-busy and infra-error are the run
- * API's own answers, which no engine writes. Removed at chore/m2-reconcile.
+ * picks the outcome, never the player's code. first-sprout, harvest-til-done, split-the-harvest and
+ * sweep-the-field answer "pass" and "fail" with backend's real handoff 4 envelopes (reference and starter
+ * solutions, engineHash 8291dc1719ff0b6d), byte for byte but for the runId. Every other reply is built
+ * from the handoff 1 run envelopes (engineHash 6b123dcf32b97d19) and handoff 2 drill verdicts in the real
+ * contract's shape: the start first, an end frame that carries the shelf, a null call last, and only the
+ * end frame for a method challenge (wrapper "none"); only the first file's name and line lengths place
+ * its gate diagnostics and runtime error, and pairing a run with a drill verdict is a mock
+ * (contract-v2-drill README). Every reply an engine would write passes the contract's parseEnvelope
+ * first; runner-busy and infra-error are the run API's own answers, which no engine writes. The FIXTURE
+ * transport (fixtureTransport.ts) reuses the real envelopes and the canned engine replies. Removed at
+ * chore/m2-reconcile.
  */
 import {
   FREE_PLOT_START,
@@ -59,7 +61,10 @@ const HARVEST_TIL_DONE = "harvest-til-done";
 
 type JsonObject = Readonly<Record<string, unknown>>;
 type Source = () => Promise<{ readonly default: unknown }>;
-type RealOutcome = "pass" | "fail";
+/** The outcomes backend's real envelopes answer: the reference solution passes, the starter fails. */
+export type RealOutcome = "pass" | "fail";
+/** The canned replies an engine would write, built from handoff 1 runs and handoff 2 verdicts. */
+export type CannedEngineOutcome = "pass" | "fail" | "runtime-error" | "time-limit" | "gate-error" | "frames-truncated";
 /** A reply before its final check; a drill verdict rides along unchecked until then. */
 type Candidate = Omit<RunResponseV2, "verdict"> & { readonly verdict: unknown };
 
@@ -68,22 +73,29 @@ const REAL_ENVELOPES = new Map<string, Readonly<Record<RealOutcome, Source>>>([
   [
     "first-sprout",
     {
-      pass: () => import("@/fixtures/engine/run-v2/envelopes/first-sprout.reference.json"),
-      fail: () => import("@/fixtures/engine/run-v2/envelopes/first-sprout.starter.json"),
+      pass: () => import("@/fixtures/engine/backend/envelopes/first-sprout.reference.json"),
+      fail: () => import("@/fixtures/engine/backend/envelopes/first-sprout.starter.json"),
     },
   ],
   [
     "harvest-til-done",
     {
-      pass: () => import("@/fixtures/engine/run-v2/envelopes/harvest-til-done.reference.json"),
-      fail: () => import("@/fixtures/engine/run-v2/envelopes/harvest-til-done.starter.json"),
+      pass: () => import("@/fixtures/engine/backend/envelopes/harvest-til-done.reference.json"),
+      fail: () => import("@/fixtures/engine/backend/envelopes/harvest-til-done.starter.json"),
+    },
+  ],
+  [
+    "split-the-harvest",
+    {
+      pass: () => import("@/fixtures/engine/backend/envelopes/split-the-harvest.reference.json"),
+      fail: () => import("@/fixtures/engine/backend/envelopes/split-the-harvest.starter.json"),
     },
   ],
   [
     "sweep-the-field",
     {
-      pass: () => import("@/fixtures/engine/run-v2/envelopes/sweep-the-field.reference.json"),
-      fail: () => import("@/fixtures/engine/run-v2/envelopes/sweep-the-field.starter.json"),
+      pass: () => import("@/fixtures/engine/backend/envelopes/sweep-the-field.reference.json"),
+      fail: () => import("@/fixtures/engine/backend/envelopes/sweep-the-field.starter.json"),
     },
   ],
 ]);
@@ -110,19 +122,27 @@ async function loadObject(source: Source, name: string): Promise<JsonObject> {
   return loaded.default;
 }
 
-/** The server's check of an engine's stdout: one line of JSON against the request it ran. */
-function checked(candidate: unknown, submission: RunSubmissionV2, runId: string, name: string): RunResponseV2 {
+/**
+ * The server's check of an engine's stdout: one line of JSON against the request it ran. Throws a
+ * FixtureReplyError naming `name` when parseEnvelope refuses it.
+ */
+export function checked(candidate: unknown, submission: RunSubmissionV2, runId: string, name: string): RunResponseV2 {
   const parsed = parseEnvelope(`${JSON.stringify(candidate)}\n`, toRunRequest(submission, runId));
   if (!parsed.ok) throw new FixtureReplyError(name, parsed.message);
   return parsed.value;
 }
 
-function realSource(objectiveId: string, outcome: FixtureOutcome): Source | null {
-  if (outcome !== "pass" && outcome !== "fail") return null;
-  return REAL_ENVELOPES.get(objectiveId)?.[outcome] ?? null;
-}
-
-async function realReply(source: Source, submission: RunSubmissionV2, runId: string): Promise<RunResponseV2> {
+/**
+ * Backend's real envelope for this run, byte for byte but for the minted runId, checked by parseEnvelope:
+ * the reference solution's for "pass", the starter's for "fail". null when the objective has none.
+ */
+export async function realEnvelopeReply(
+  outcome: RealOutcome,
+  submission: RunSubmissionV2,
+  runId: string,
+): Promise<RunResponseV2 | null> {
+  const source = REAL_ENVELOPES.get(submission.objectiveId)?.[outcome];
+  if (source === undefined) return null;
   const name = `${submission.objectiveId} real envelope`;
   const envelope = await loadObject(source, name);
   return checked({ ...envelope, runId }, submission, runId, name);
@@ -133,9 +153,9 @@ function freePlotStart(): StartFrame {
 }
 
 /**
- * A handoff 1 run in the real shape: the free plot's start first (handoff 1 ran every program there) and
- * an end frame that carries the shelf (null: the free plot has none). Anything else passes through
- * unchanged, for parseEnvelope to refuse.
+ * A handoff 1 run in the real shape: the free plot's start first (handoff 1 ran every program there), an
+ * end frame that carries the shelf (null: the free plot has none) and a null call last (handoff 1's runs
+ * call `run`). Anything else passes through unchanged, for parseEnvelope to refuse.
  */
 function upgradedRun(run: unknown): unknown {
   const frames = isJsonObject(run) ? run.frames : undefined;
@@ -143,7 +163,7 @@ function upgradedRun(run: unknown): unknown {
   const withShelf = frames.map((frame: unknown) =>
     isJsonObject(frame) && frame.a === "end" && !("shelf" in frame) ? { ...frame, shelf: null } : frame,
   );
-  return { start: freePlotStart(), ...run, frames: withShelf };
+  return { start: freePlotStart(), ...run, frames: withShelf, call: null };
 }
 
 /** A handoff 1 envelope in the real shape, echoing this run's ids, checked by parseEnvelope. */
@@ -255,16 +275,14 @@ function unknownOutcome(outcome: never): never {
 }
 
 /**
- * The reply for `outcome`, a new object every call. Rejects with FixtureReplyError when a source is
- * broken or parseEnvelope refuses the reply; the controller then answers infra_error.
+ * The canned reply an engine would write for `outcome`, never a real envelope, checked by parseEnvelope.
+ * Rejects with FixtureReplyError when a source is broken or parseEnvelope refuses the reply.
  */
-export async function buildFixtureReply(
-  outcome: FixtureOutcome,
+export async function cannedEngineReply(
+  outcome: CannedEngineOutcome,
   submission: RunSubmissionV2,
   runId: string,
 ): Promise<RunResponseV2> {
-  const real = realSource(submission.objectiveId, outcome);
-  if (real !== null) return realReply(real, submission, runId);
   switch (outcome) {
     case "pass":
       return withVerdict("okMix", passVerdictSource(submission.objectiveId), submission, runId);
@@ -278,11 +296,26 @@ export async function buildFixtureReply(
       return gateReply(submission, runId);
     case "frames-truncated":
       return withVerdict("framesTruncated", passVerdictSource(submission.objectiveId), submission, runId);
-    case "runner-busy":
-      return cannedServerReply("runner_busy");
-    case "infra-error":
-      return cannedServerReply("infra_error");
     default:
       return unknownOutcome(outcome);
   }
+}
+
+/**
+ * The reply for `outcome`, a new object every call: a real envelope where the objective has one, else the
+ * canned reply. Rejects with FixtureReplyError when a source is broken or parseEnvelope refuses the reply;
+ * the controller then answers infra_error.
+ */
+export async function buildFixtureReply(
+  outcome: FixtureOutcome,
+  submission: RunSubmissionV2,
+  runId: string,
+): Promise<RunResponseV2> {
+  if (outcome === "pass" || outcome === "fail") {
+    const real = await realEnvelopeReply(outcome, submission, runId);
+    if (real !== null) return real;
+  }
+  if (outcome === "runner-busy") return cannedServerReply("runner_busy");
+  if (outcome === "infra-error") return cannedServerReply("infra_error");
+  return cannedEngineReply(outcome, submission, runId);
 }

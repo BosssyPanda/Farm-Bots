@@ -1,4 +1,4 @@
-import harvestReference from "@/fixtures/engine/run-v2/envelopes/harvest-til-done.reference.json";
+import harvestReference from "@/fixtures/engine/backend/envelopes/harvest-til-done.reference.json";
 import { hasReplayStart, parseEnvelope, toRunRequest, type ReplayRunPart, type RunSubmissionV2 } from "@/lib/ui/runTypes";
 
 /**

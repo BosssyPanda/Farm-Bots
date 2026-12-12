@@ -8,12 +8,14 @@ import gateError from "@/fixtures/engine/handoff1/6-gate-error.json";
 import drillFail from "@/fixtures/engine/handoff2/drill-fail-first-sprout-starter.json";
 import drillPass from "@/fixtures/engine/handoff2/drill-pass-first-sprout.json";
 import drillPassHarvest from "@/fixtures/engine/handoff2/drill-pass-harvest-til-done.json";
-import firstSproutReference from "@/fixtures/engine/run-v2/envelopes/first-sprout.reference.json";
-import firstSproutStarter from "@/fixtures/engine/run-v2/envelopes/first-sprout.starter.json";
-import harvestReference from "@/fixtures/engine/run-v2/envelopes/harvest-til-done.reference.json";
-import harvestStarter from "@/fixtures/engine/run-v2/envelopes/harvest-til-done.starter.json";
-import sweepReference from "@/fixtures/engine/run-v2/envelopes/sweep-the-field.reference.json";
-import sweepStarter from "@/fixtures/engine/run-v2/envelopes/sweep-the-field.starter.json";
+import firstSproutReference from "@/fixtures/engine/backend/envelopes/first-sprout.reference.json";
+import firstSproutStarter from "@/fixtures/engine/backend/envelopes/first-sprout.starter.json";
+import harvestReference from "@/fixtures/engine/backend/envelopes/harvest-til-done.reference.json";
+import harvestStarter from "@/fixtures/engine/backend/envelopes/harvest-til-done.starter.json";
+import splitReference from "@/fixtures/engine/backend/envelopes/split-the-harvest.reference.json";
+import splitStarter from "@/fixtures/engine/backend/envelopes/split-the-harvest.starter.json";
+import sweepReference from "@/fixtures/engine/backend/envelopes/sweep-the-field.reference.json";
+import sweepStarter from "@/fixtures/engine/backend/envelopes/sweep-the-field.starter.json";
 import {
   FIXTURE_OUTCOMES,
   FixtureReplyError,
@@ -36,8 +38,9 @@ import {
 
 /**
  * lib/ui/run/fixtureReplies.ts: one labelled reply per FIXTURE outcome in the real contract's shape.
- * first-sprout, harvest-til-done and sweep-the-field answer pass and fail with backend's handoff 3
- * envelopes; every other reply is built from the handoff 1 run envelopes and handoff 2 drill verdicts.
+ * first-sprout, harvest-til-done, split-the-harvest and sweep-the-field answer pass and fail with backend's
+ * handoff 4 envelopes; every other reply is built from the handoff 1 run envelopes and handoff 2 drill
+ * verdicts, its run part ending with a null call.
  */
 
 /** Two lines, of 17 and 24 characters. */
@@ -69,6 +72,7 @@ const RUN_KEY_ORDER = [
   "stdoutTruncated",
   "runtimeError",
   "watchNamesDropped",
+  "call",
 ];
 const build = (outcome: FixtureOutcome, submission: RunSubmissionV2 = SUBMISSION) =>
   buildFixtureReply(outcome, submission, RUN_ID);
@@ -78,12 +82,13 @@ function engineCheck(reply: RunResponseV2, submission: RunSubmissionV2 = SUBMISS
   return parseEnvelope(`${JSON.stringify(reply)}\n`, toRunRequest(submission, RUN_ID)).ok;
 }
 
-/** A handoff 1 run in the real shape: the free plot's start first, and an end frame that carries the shelf. */
+/** A handoff 1 run in the real shape: the free plot's start first, an end frame with the shelf, a null call last. */
 function upgraded<R extends { readonly frames: ReadonlyArray<{ readonly a: string }> }>(run: R) {
   return {
     start: FREE_PLOT_START,
     ...run,
     frames: run.frames.map((frame) => (frame.a === "end" ? { ...frame, shelf: null } : frame)),
+    call: null,
   };
 }
 
@@ -152,16 +157,19 @@ describe("every outcome follows the contract rules", () => {
   });
 });
 
-describe("the real envelopes (backend handoff 3)", () => {
+describe("the real envelopes (backend handoff 4)", () => {
   it.each([
     ["first-sprout", "pass", firstSproutReference],
     ["first-sprout", "fail", firstSproutStarter],
     ["harvest-til-done", "pass", harvestReference],
     ["harvest-til-done", "fail", harvestStarter],
+    ["split-the-harvest", "pass", splitReference],
+    ["split-the-harvest", "fail", splitStarter],
     ["sweep-the-field", "pass", sweepReference],
     ["sweep-the-field", "fail", sweepStarter],
   ] as const)("%s %s: the envelope byte for byte, with the minted runId", async (objectiveId, outcome, envelope) => {
-    const reply = await build(outcome, { ...SUBMISSION, objectiveId });
+    const wrapper = objectiveId === "split-the-harvest" ? "none" : "strategy-body";
+    const reply = await build(outcome, { ...SUBMISSION, objectiveId, wrapper });
     expect(JSON.stringify(reply)).toBe(JSON.stringify({ ...envelope, runId: RUN_ID }));
     expect(envelope.runId).not.toBe(RUN_ID);
   });
@@ -271,7 +279,16 @@ describe("gate-error", () => {
 describe("immutability", () => {
   it("never changes the imported envelopes and returns new objects every time", async () => {
     const imported = [okMix, runtimeError, timeLimit, framesTruncated, gateError, drillFail, drillPass, drillPassHarvest];
-    const real = [firstSproutReference, firstSproutStarter, harvestReference, harvestStarter, sweepReference, sweepStarter];
+    const real = [
+      firstSproutReference,
+      firstSproutStarter,
+      harvestReference,
+      harvestStarter,
+      splitReference,
+      splitStarter,
+      sweepReference,
+      sweepStarter,
+    ];
     const before = structuredClone([...imported, ...real]);
     await Promise.all(FIXTURE_OUTCOMES.map((outcome) => build(outcome)));
     const realRun = { ...SUBMISSION, objectiveId: "first-sprout" };

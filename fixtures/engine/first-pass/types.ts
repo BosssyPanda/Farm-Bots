@@ -1,5 +1,5 @@
 // Play lane copy of backend's handoff 1b types (first-pass contract), byte-identical below this header.
-// Source: ~/Developer/farm-bots-handoff/first-pass-1b/types/first-pass.ts, sha256 e70d675f9d94a6f0811b1ef622eab6ffa3569bd3efaecb2388b724d3f1a33bc5, copied 2026-12-08.
+// Source: ~/Developer/farm-bots-handoff/first-pass-1b/types/first-pass.ts, sha256 03336c049981cb919777f9c6f901bfcea0a862d3c2418a5b110c4e28f4d5299d, copied 2026-12-12 (adds StartFrame, RunPartStart).
 // Replaced by backend's lib/content and lib/game/progress types in the integration PR; never edit by hand.
 
 // Farm Bots: first-pass contract types, handoff 1b (backend lane, 2026-12-08).
@@ -212,6 +212,50 @@ export interface ChallengeProgress {
   readonly status: "new" | "tried" | "passed";
   /** The best hidden-test count so far, for "hidden tests 18/20"; null before the first run that got a verdict. */
   readonly bestCases: VerdictCases | null;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Run start keyframe (@unstable until handoff 3, which brings real objective-run envelopes; M1 step 6)
+// ---------------------------------------------------------------------------------------------------------------
+
+/** The same type as handoff 1's contract.ts TileKey: "x,y", such as "3,0". */
+export type StartTileKey = `${number},${number}`;
+
+/** The same fields as handoff 1's contract.ts TileState. */
+export interface StartTileState {
+  readonly crop: "NONE" | "WHEAT" | "CORN" | "PUMPKIN" | "CARROT";
+  /** The tick the crop was planted; -1 for an empty tile. May be negative at the start: a crop planted before tick 0. */
+  readonly plantedAt: number;
+  readonly moisture: number;
+}
+
+/**
+ * The field before the first action, so a replay starts from the right state: from M1 step 6 every RunPart
+ * carries it as `start` (handoff 1's RunPart & RunPartStart), objective runs and free-plot runs alike. A free-
+ * plot run starts as {width: 12, height: 8, x: 0, y: 0, d: {}, shelf: null, ledger: null}. Replay oracle:
+ * start, then any prefix of the action frames, then the end frame, gives the end state.
+ */
+export interface StartFrame {
+  readonly width: number;
+  readonly height: number;
+  /** The drone before its first action; (0, 0) today. */
+  readonly x: number;
+  readonly y: number;
+  /**
+   * Every tile that is not empty at tick 0 (anything other than {crop: "NONE", plantedAt: -1, moisture: 0}), by
+   * "x,y" in row order (y, then x). A tile not listed is empty. harvest-til-done, for example, starts with ripe
+   * crops whose plantedAt is minus their grow ticks.
+   */
+  readonly d: Readonly<Record<StartTileKey, StartTileState>>;
+  /** The shelf's items, left to right, when the scenario has a shelf; null otherwise. */
+  readonly shelf: ReadonlyArray<number> | null;
+  /** The ledger's entries, in order, when the scenario has a ledger; null otherwise. */
+  readonly ledger: ReadonlyArray<number> | null;
+}
+
+/** What M1 step 6 adds to handoff 1's RunPart: use `RunPart & RunPartStart`. */
+export interface RunPartStart {
+  readonly start: StartFrame;
 }
 
 // ---------------------------------------------------------------------------------------------------------------

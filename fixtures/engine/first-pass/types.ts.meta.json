@@ -1,6 +1,6 @@
 {
   "label": "types: first-pass contract, backend handoff 1b (types only, @unstable parts may change)",
   "removedBy": "integration PR: lib/content catalog + lib/game/progress (M1 steps 9-10)",
-  "provenance": "backend handoff 1b types/first-pass.ts (sha256 e70d675f9d94a6f0811b1ef622eab6ffa3569bd3efaecb2388b724d3f1a33bc5), 2026-12-08",
-  "sha256": "c062add6e048c2a0a92b9cb5ce2ee318c5898ab241d6f5bcea0efc466d1cffb4"
+  "provenance": "backend handoff 1b types/first-pass.ts (sha256 03336c049981cb919777f9c6f901bfcea0a862d3c2418a5b110c4e28f4d5299d), refreshed 2026-12-12 with StartFrame and RunPartStart",
+  "sha256": "c781aa61f24fc448d5ac91a2c003ac602ce744c0c830f10a7b4a374c5e07273a"
 }

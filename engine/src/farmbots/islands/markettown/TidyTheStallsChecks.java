@@ -29,8 +29,6 @@ import java.util.List;
  */
 public final class TidyTheStallsChecks implements ObjectiveChecks {
     private static final String METHOD = "tidy";
-    /** The sort reads only the shelf; the harness still runs it on a field, the smallest one. */
-    private static final Plot FIELD = Plot.of(1, 1);
     private static final int MIN_STALLS = 2;
     private static final int MAX_STALLS = 12;
     private static final int MIN_PRICE = 1;
@@ -63,7 +61,7 @@ public final class TidyTheStallsChecks implements ObjectiveChecks {
                 prices = random(rng.nextInt(MIN_STALLS, MAX_STALLS + 1), rng);
                 break;
         }
-        return new Case("the prices " + Values.list(prices), FIELD.withShelf(prices), Call.method(METHOD, Call.shelf()));
+        return new Case("the prices " + Values.list(prices), field().withShelf(prices), Call.method(METHOD, Call.shelf()));
     }
 
     /** size prices from MIN_PRICE to MAX_PRICE; equal prices may repeat. */
@@ -125,6 +123,11 @@ public final class TidyTheStallsChecks implements ObjectiveChecks {
             }
         }
         return pairs;
+    }
+
+    /** The sort reads only the shelf; the harness still runs it on a field, the smallest one, built per case. */
+    private static Plot field() {
+        return Plot.of(1, 1);
     }
 
     @Override

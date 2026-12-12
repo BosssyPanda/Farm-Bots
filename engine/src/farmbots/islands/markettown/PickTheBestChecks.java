@@ -25,12 +25,11 @@ import java.util.List;
  */
 public final class PickTheBestChecks implements ObjectiveChecks {
     private static final String METHOD = "rank";
-    private static final String[] NAMES = {"wheat", "corn", "pumpkin", "carrot", "beet", "melon", "onion", "kale", "leek", "pea", "bean", "radish"};
-    /** The sort reads only its arguments; the harness still runs it on a field, the smallest one. */
-    private static final Plot FIELD = Plot.of(1, 1);
+    private static final List<String> NAMES = List.of("wheat", "corn", "pumpkin", "carrot", "beet", "melon", "onion", "kale", "leek", "pea", "bean",
+            "radish");
     private static final int MIN_STALLS = 2;
     /** One stall per crop name, so every crop in a row differs. */
-    private static final int MAX_STALLS = NAMES.length;
+    private static final int MAX_STALLS = NAMES.size();
     private static final int MIN_PRICE = 1;
     private static final int MAX_PRICE = 40;
     private static final int MIN_ASCENDING = 4;
@@ -51,13 +50,13 @@ public final class PickTheBestChecks implements ObjectiveChecks {
         } else if (index == LARGEST_CASE) {
             prices = notRanked(prices);
         }
-        int[] picks = different(0, NAMES.length - 1, size, rng);
+        int[] picks = different(0, NAMES.size() - 1, size, rng);
         String[] crops = new String[size];
         for (int i = 0; i < size; i++) {
-            crops[i] = NAMES[picks[i]];
+            crops[i] = NAMES.get(picks[i]);
         }
         String label = "the prices " + Values.list(prices) + " and crops " + Values.strings(crops);
-        return new Case(label, FIELD.withShelf(prices), Call.method(METHOD, Call.shelf(), Call.of(crops)));
+        return new Case(label, field().withShelf(prices), Call.method(METHOD, Call.shelf(), Call.of(crops)));
     }
 
     private static int size(int index, CaseRng rng) {
@@ -102,6 +101,11 @@ public final class PickTheBestChecks implements ObjectiveChecks {
             row[1] = prices[0];
         }
         return row;
+    }
+
+    /** The sort reads only its arguments; the harness still runs it on a field, the smallest one, built per case. */
+    private static Plot field() {
+        return Plot.of(1, 1);
     }
 
     @Override

@@ -26,14 +26,17 @@ import {
 } from "@/lib/stores/session";
 import {
   DEFAULT_SETTINGS,
+  TEXT_SCALES,
   getSettings,
   resetSettings,
   selectBusVolume,
   selectMotionOverride,
   selectMuted,
+  selectTextScale,
   setBusVolume,
   setMotionOverride,
   setMuted,
+  setTextScale,
   subscribeSettings,
   toggleMuted,
   useSettingsStore,
@@ -73,6 +76,21 @@ describe("settings store", () => {
     expect(before.volumes).toEqual(DEFAULT_SETTINGS.volumes);
     expect(() => setBusVolume("ambient", Number.NaN)).toThrow(RangeError);
     expect(() => setBusVolume("ambient", Number.POSITIVE_INFINITY)).toThrow(RangeError);
+  });
+
+  it("sets the text size from 100 to 150 percent in 10 percent steps and rejects anything else", () => {
+    expect(DEFAULT_SETTINGS.textScale).toBe(100);
+    expect(TEXT_SCALES).toEqual([100, 110, 120, 130, 140, 150]);
+    for (const scale of TEXT_SCALES) {
+      setTextScale(scale);
+      expect(selectTextScale(getSettings())).toBe(scale);
+    }
+    for (const bad of [90, 105, 160, 1.2, Number.NaN, Number.POSITIVE_INFINITY]) {
+      expect(() => setTextScale(bad)).toThrow(RangeError);
+    }
+    expect(selectTextScale(getSettings())).toBe(150);
+    resetSettings();
+    expect(selectTextScale(getSettings())).toBe(100);
   });
 
   it("mutes, toggles, and notifies subscribers", () => {

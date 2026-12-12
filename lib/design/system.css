@@ -24,6 +24,7 @@
 @source "../../lib/ui";
 @source "../../lib/editor";
 @source "../../app/dev";
+@source "../../app/title";
 @source "../../app/map";
 @source "../../app/island";
 @source "../../app/research";

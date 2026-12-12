@@ -23,7 +23,7 @@ const TONES: Readonly<Record<BadgeTone, string>> = {
 
 const BASE =
   "inline-flex h-6 shrink-0 items-center gap-1 rounded-sm px-2 font-ui text-ui-xs font-semibold " +
-  "tracking-[0.06em] whitespace-nowrap uppercase";
+  "tracking-[0.06em] whitespace-nowrap";
 const ICON_PX = 14;
 
 export interface BadgeProps {
@@ -31,11 +31,13 @@ export interface BadgeProps {
   readonly icon?: IconName;
   readonly children: ReactNode;
   readonly className?: string;
+  /** Upper-case letters (the default); false keeps the text as written, for longer labels. */
+  readonly caps?: boolean;
 }
 
-export function Badge({ tone = "neutral", icon, children, className }: BadgeProps): ReactElement {
+export function Badge({ tone = "neutral", icon, children, className, caps = true }: BadgeProps): ReactElement {
   return (
-    <span data-tone={tone} className={cx(BASE, TONES[tone], className)}>
+    <span data-tone={tone} className={cx(BASE, caps && "uppercase", TONES[tone], className)}>
       {icon && <Icon name={icon} size={ICON_PX} />}
       {children}
     </span>

@@ -1,0 +1,40 @@
+/* World map label metrics: the map screen's one CSS module (founder ruling 2026-12-12: screen
+   values live in tokens or one CSS module per screen). Colours, radii, weights and the type family
+   stay token utilities in IslandMapLabel.tsx.
+
+   CSS px on purpose: [world]'s map camera reserves a fixed 148 x 64 px box per label
+   (MAP_LABEL_BOX in components/world/map/mapCamera.ts), so the text-size setting must not grow a
+   label out of it. The sizes are the ui-sm (13 px) and ui-xs (12 px) type tokens at 100 %, with
+   16 px lines so two name lines and a tag row fit: 2 + 6 + 16 + 2 + 16 + 2 + 16 + 6 = 64 px.
+   No transitions or animations. */
+
+/* The pressable root: 2 px under the face for the lip. */
+.label {
+  padding-bottom: 2px;
+}
+
+.face {
+  gap: 8px;
+  padding: 6px 8px;
+}
+
+.text {
+  gap: 2px;
+}
+
+.name {
+  font-size: 13px;
+  line-height: 16px;
+}
+
+.tags {
+  gap: 4px;
+}
+
+.tag {
+  height: 16px;
+  padding-inline: 4px;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.04em;
+}

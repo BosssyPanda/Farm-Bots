@@ -14,7 +14,10 @@ import type { FaceState } from "@/lib/ui/feel";
 
 export type ForceState = "hover" | "focus" | "pressed";
 
-const PRESS_KEYS: ReadonlySet<string> = new Set(["Enter", " "]);
+/** Keys that press a button. */
+export const BUTTON_PRESS_KEYS: ReadonlySet<string> = new Set(["Enter", " "]);
+/** Keys that press a link: Enter only, because Space scrolls the page instead of following a link. */
+export const LINK_PRESS_KEYS: ReadonlySet<string> = new Set(["Enter"]);
 const PRIMARY_BUTTON = 0;
 
 export interface PressHandlers<E extends Element> {
@@ -48,11 +51,15 @@ function resolveState(inert: boolean, forced: ForceState | undefined, pressed: b
   return hovered ? "hover" : "rest";
 }
 
-/** `inert`: disabled or loading, so no hover, press or sound (releases still apply). */
+/**
+ * `inert`: disabled or loading, so no hover, press or sound (releases still apply).
+ * `pressKeys`: the keys that press it, BUTTON_PRESS_KEYS unless it is a link.
+ */
 export function usePressable<E extends Element>(
   inert: boolean,
   forceState: ForceState | undefined,
   own: PressHandlers<E> = {},
+  pressKeys: ReadonlySet<string> = BUTTON_PRESS_KEYS,
 ): Pressable<E> {
   const [hovered, setHovered] = useState(false);
   const [pressed, setPressed] = useState(false);
@@ -83,11 +90,11 @@ export function usePressable<E extends Element>(
       own.onPointerCancel?.(event);
     },
     onKeyDown: (event) => {
-      if (!inert && !event.repeat && PRESS_KEYS.has(event.key)) press();
+      if (!inert && !event.repeat && pressKeys.has(event.key)) press();
       own.onKeyDown?.(event);
     },
     onKeyUp: (event) => {
-      if (PRESS_KEYS.has(event.key)) setPressed(false);
+      if (pressKeys.has(event.key)) setPressed(false);
       own.onKeyUp?.(event);
     },
     onBlur: (event) => {

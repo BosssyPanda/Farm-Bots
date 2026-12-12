@@ -124,6 +124,10 @@ const USAGE: readonly Usage[] = [
   ["accent", "surface-3", "selected segment bar, slider fill on its rail", WCAG_AA_NON_TEXT],
   ["focus", "surface-2", "narrow-window notice icon", WCAG_AA_NON_TEXT],
   ["ink", "accent", "toggle thumb on the accent track", WCAG_AA_NON_TEXT],
+  ["bg", "diorama-sky-top", "title text and the focus halo on the light sky (top)", WCAG_AA_TEXT],
+  ["bg", "diorama-sky-horizon", "title text and the focus halo on the light sky (horizon)", WCAG_AA_TEXT],
+  ["ok", "surface-3", "progress ring arc on a map label", WCAG_AA_NON_TEXT],
+  ["ok", "surface", "progress ring arc in the top bar", WCAG_AA_NON_TEXT],
 ];
 
 function themeHexes(): ReadonlyMap<string, string> {

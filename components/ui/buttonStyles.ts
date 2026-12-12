@@ -1,6 +1,7 @@
 /**
- * Looks for the pressable button anatomy (PressableButton.tsx): a static lip
- * under a moving face. Colour pairs are in lib/design/contrast.ts USAGE.
+ * Looks for the pressable anatomy (PressableFace.tsx, used by PressableButton,
+ * PressableLink and the map's island labels): a static lip under a moving face.
+ * Colour pairs are in lib/design/contrast.ts USAGE.
  */
 export const BUTTON_VARIANTS = ["primary", "secondary", "ghost", "danger"] as const;
 export type ButtonVariant = (typeof BUTTON_VARIANTS)[number];
@@ -10,7 +11,7 @@ export type ButtonSize = (typeof BUTTON_SIZES)[number];
 
 export type ButtonShape = "label" | "square";
 
-interface Look {
+export interface Look {
   /** The face: colour, label colour, bevel. */
   readonly face: string;
   /** The edge the face sinks onto; "hidden" for flat looks. */

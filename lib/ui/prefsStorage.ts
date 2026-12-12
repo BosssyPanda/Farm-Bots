@@ -6,8 +6,9 @@
  * progress, no editor files, no fixture data.
  *
  * A value that is not JSON, breaks a rule, or comes from a newer version reads as "unreadable":
- * the caller keeps the defaults and must not write over it. Pure apart from the storage it is
- * handed, so the server-side root layout can build the pre-paint script from it.
+ * the caller keeps the defaults and writes over it only when the player next changes a setting
+ * (prefsSync.ts). Pure apart from the storage it is handed, so the server-side root layout can
+ * build the pre-paint script from it.
  */
 import {
   AUDIO_BUSES,

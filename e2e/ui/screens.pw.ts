@@ -89,11 +89,18 @@ const islandLinks = (page: Page): Locator => islandNav(page).getByRole("link");
 const sceneRoot = (page: Page): Locator => page.locator("[data-highlighted]").first();
 const stageView = (page: Page): Locator => page.locator("[data-stage-view]");
 
-/** Once the stage has loaded, exactly one canvas: the shell's world layer, never a page's own scene. */
-async function expectOneCanvas(page: Page): Promise<void> {
+/**
+ * Once the stage has loaded, exactly one canvas: the shell's world layer, never a page's own scene,
+ * sized to the whole window. React Three Fiber inserts the canvas at the default 300 x 150 and sizes
+ * it after its first measure, so a hit test before that lands on R3F's wrapper div (wave 3c).
+ */
+async function expectOneCanvas(page: Page, viewport: Viewport = MAIN_VIEWPORT): Promise<void> {
+  const canvas = page.locator('[data-layer="world"] canvas');
   await expect(page.locator("canvas").first()).toBeVisible({ timeout: CANVAS_TIMEOUT_MS });
   await expect(page.locator("canvas")).toHaveCount(1);
-  await expect(page.locator('[data-layer="world"] canvas')).toHaveCount(1);
+  await expect(canvas).toHaveCount(1);
+  const windowBox = { x: 0, y: 0, width: viewport.width, height: viewport.height };
+  await expect.poll(async () => canvas.boundingBox(), { timeout: CANVAS_TIMEOUT_MS }).toEqual(windowBox);
 }
 
 /** Clicks at (x, y) and returns the tag of the element the pointer landed on. */
@@ -106,6 +113,65 @@ async function clickTarget(page: Page, x: number, y: number): Promise<string> {
   });
   await page.mouse.click(x, y);
   return (await page.locator("html").getAttribute("data-e2e-click-target")) ?? "none";
+}
+
+/** What may take the pointer over the world: the top bar, panel slots and panels, map labels, the coming-soon card. */
+const TAKES_POINTER = "header, [data-slot], [data-panel], li[data-island], section[data-island]";
+/** Spacing of the pointer probe's grid, which starts below the 56 px top bar. */
+const PROBE_STEP_PX = 96;
+/** Covered points quoted in a failure message. */
+const QUOTED_SPOTS = 3;
+
+interface Point {
+  readonly x: number;
+  readonly y: number;
+}
+
+interface Hit extends Point {
+  readonly tag: string;
+  /** Inside something allowed to take the pointer (TAKES_POINTER). */
+  readonly allowed: boolean;
+  /** The element under the point, then its ancestors up to <body>. */
+  readonly chain: string;
+}
+
+/** document.elementFromPoint at each point, named with its ancestors, so a failure says what covers the world. */
+async function hitsAt(page: Page, points: readonly Point[]): Promise<readonly Hit[]> {
+  return page.evaluate(
+    ({ spots, allowed }) =>
+      spots.map(({ x, y }) => {
+        const hit = document.elementFromPoint(x, y);
+        const chain: string[] = [];
+        for (let node: Element | null = hit; node !== null && node !== document.body; node = node.parentElement) {
+          const marks = [...node.attributes].filter((mark) => mark.name.startsWith("data-") || mark.name === "role");
+          const classes = typeof node.className === "string" ? node.className.split(/\s+/).filter(Boolean).slice(0, 4) : [];
+          const id = node.id === "" ? "" : `#${node.id}`;
+          chain.push(`${node.tagName.toLowerCase()}${id}${marks.map((mark) => `[${mark.name}="${mark.value}"]`).join("")}${classes.map((name) => `.${name}`).join("")}`);
+        }
+        const tag = hit === null ? "none" : hit.tagName.toLowerCase();
+        return { x, y, tag, allowed: hit !== null && hit.closest(allowed) !== null, chain: chain.join(" < ") };
+      }),
+    { spots: points, allowed: TAKES_POINTER },
+  );
+}
+
+/** Grid points where something other than the canvas or a panel takes the pointer: none on a world screen. */
+async function expectWorldUncovered(page: Page, viewport: Viewport = MAIN_VIEWPORT): Promise<void> {
+  const points: Point[] = [];
+  for (let y = PROBE_STEP_PX; y < viewport.height; y += PROBE_STEP_PX) {
+    for (let x = PROBE_STEP_PX / 2; x < viewport.width; x += PROBE_STEP_PX) points.push({ x, y });
+  }
+  const covered = (await hitsAt(page, points)).filter((hit) => hit.tag !== "canvas" && !hit.allowed);
+  const quoted = covered.slice(0, QUOTED_SPOTS).map((hit) => `(${hit.x}, ${hit.y}) ${hit.chain}`);
+  expect.soft(covered.length, `${covered.length} of ${points.length} points covered, e.g.\n${quoted.join("\n")}`).toBe(0);
+}
+
+/** A real click on an empty spot lands on the canvas; a failure names the element that took it. */
+async function expectClickReachesCanvas(page: Page, spot: Point): Promise<void> {
+  const [hit] = await hitsAt(page, [spot]);
+  const box = await page.locator('[data-layer="world"] canvas').boundingBox();
+  const where = `the click at (${spot.x}, ${spot.y}) landed on ${hit?.chain}; the canvas box was ${JSON.stringify(box)}`;
+  expect.soft(await clickTarget(page, spot.x, spot.y), where).toBe("canvas");
 }
 
 async function expectCleanAxe(page: Page, name: string): Promise<AxeSummary> {
@@ -184,6 +250,7 @@ test("/map: 9 coming-soon labels in unlock order, reachable by Tab, highlighting
   await page.mouse.move(0, 0);
   await links.nth(5).focus();
   await expect(sceneRoot(page)).toHaveAttribute("data-highlighted", ISLANDS[5]);
+  await expectWorldUncovered(page);
   await finish(opened, "/map");
 });
 
@@ -232,7 +299,8 @@ test("/island/home-farm is coming soon: name, goal, Coming soon and the way back
   await expectOneCanvas(page);
   await expect(stageView(page)).toHaveAttribute("data-stage-view", "map");
   const size = MAIN_VIEWPORT;
-  expect(await clickTarget(page, size.width - EMPTY_SPOT_INSET_PX, size.height - EMPTY_SPOT_INSET_PX)).toBe("canvas");
+  await expectClickReachesCanvas(page, { x: size.width - EMPTY_SPOT_INSET_PX, y: size.height - EMPTY_SPOT_INSET_PX });
+  await expectWorldUncovered(page);
   await finish(opened, "/island/home-farm");
 });
 
@@ -248,9 +316,19 @@ test("/dev/island/home-farm shows the full island screen over its scene, and an 
   await expectOneCanvas(page);
   await expect(stageView(page)).toHaveAttribute("data-stage-view", "island");
   const size = MAIN_VIEWPORT;
-  expect(await clickTarget(page, size.width - EMPTY_SPOT_INSET_PX, size.height / 2)).toBe("canvas");
+  await expectClickReachesCanvas(page, { x: size.width - EMPTY_SPOT_INSET_PX, y: size.height / 2 });
   expect(await clickTarget(page, EMPTY_SPOT_INSET_PX, size.height / 2)).not.toBe("canvas");
+  await expectWorldUncovered(page);
   await finish(opened, "/dev/island/home-farm");
+});
+
+test("/dev/island/home-farm?arrangement=floating floats the panels; the default is docked", async ({ browser, baseURL }) => {
+  const opened = await open(browser, baseUrlOf(baseURL), "/dev/island/home-farm?arrangement=floating");
+  const { page } = opened;
+  await expect(page.locator(".ds").first()).toHaveAttribute("data-arrangement", "floating");
+  await page.goto("/dev/island/home-farm", { waitUntil: "load" });
+  await expect(page.locator(".ds").first()).toHaveAttribute("data-arrangement", "docked");
+  await finish(opened, "/dev/island/home-farm?arrangement=floating");
 });
 
 test("/island/not-an-island answers 404", async ({ browser, baseURL }) => {

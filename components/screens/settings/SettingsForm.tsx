@@ -3,7 +3,8 @@
  * The settings that work today, wired straight to the settings store: motion
  * (System / Reduce / Full), text size (100-150 %, applied by the AppShell), mute
  * and the four bus volumes. Every change applies at once and is saved in this
- * browser; when the saved value cannot be read, one line says changes will not last.
+ * browser; when the saved value cannot be read, one line says the next change
+ * will replace it.
  */
 import type { ReactElement } from "react";
 import { Panel } from "@/components/ui/Panel";

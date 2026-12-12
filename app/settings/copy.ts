@@ -6,8 +6,8 @@ export const SETTINGS_COPY = {
   heading: "Settings",
   /** The four preference groups persist in this browser (lib/ui/prefsStorage.ts). */
   savedNote: "Settings are saved in this browser.",
-  /** prefsStatus "unreadable": a saved value this version cannot read, so nothing is written over it. */
-  unreadableNote: "Your saved settings could not be read, so changes last until you reload.",
+  /** prefsStatus "unreadable": said before the player's next change, which replaces the unreadable value. */
+  unreadableNote: "Your saved settings could not be read. Your next change will replace them.",
   motion: {
     label: "Motion",
     hint: "System follows your computer's reduce-motion setting.",

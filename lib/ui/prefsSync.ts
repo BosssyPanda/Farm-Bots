@@ -5,9 +5,11 @@
  *
  * - Stored and valid: applied to the store, prefsStatus "stored".
  * - Nothing stored: the defaults stay, prefsStatus "default"; the first change writes.
- * - Unreadable (bad, newer or blocked): the defaults stay, prefsStatus "unreadable", and nothing
- *   is ever written, so the saved value is neither overwritten nor dropped. A write that throws
- *   (quota, blocked storage) turns the status to "unreadable" too, and writing stops.
+ * - Unreadable (bad or newer): the defaults stay and prefsStatus is "unreadable". Loading never
+ *   writes, so the saved value stays until the player's first settings change replaces it; the
+ *   Settings status line says so beforehand (lead ruling, wave 3c: no reset button).
+ * - A write that throws (quota, blocked storage) reads "unreadable" too; the next change tries
+ *   again. Where the browser refuses storage outright, nothing is ever written.
  */
 import {
   applyStoredPrefs,
@@ -25,9 +27,9 @@ export function startPrefs(storage: PrefsStorage | null): () => void {
   const read = readPrefs(storage);
   if (read.status === "stored") applyStoredPrefs(read.prefs);
   else setPrefsStatus(read.status);
-  if (read.status === "unreadable" || storage === null) return () => undefined;
+  if (storage === null) return () => undefined;
   return subscribeSettings((state, previous) => {
-    if (state.prefsStatus === "unreadable" || samePrefs(state, previous)) return;
+    if (samePrefs(state, previous)) return;
     const next: PrefsStatus = saved(storage, state) ? "stored" : "unreadable";
     if (state.prefsStatus !== next) setPrefsStatus(next);
   });

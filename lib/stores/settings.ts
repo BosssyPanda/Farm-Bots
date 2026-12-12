@@ -6,7 +6,8 @@
  * Those four groups persist in this browser (brief-ui-w3b step 7): lib/ui/prefsSync.ts loads
  * them when a new screen mounts and saves every change through lib/ui/prefsStorage.ts.
  * prefsStatus says where they came from; "unreadable" means a saved value exists that this
- * version cannot read, so the defaults are in use and nothing is written over it.
+ * version cannot read (or this browser refused storage), so the defaults are in use until the
+ * player's next change replaces it.
  */
 import { create } from "zustand";
 import {

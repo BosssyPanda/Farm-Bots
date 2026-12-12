@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import SettingsPage, { metadata as settingsMetadata } from "@/app/settings/page";
 import { SETTINGS_COPY } from "@/app/settings/copy";
@@ -6,7 +6,7 @@ import TitlePage, { metadata as titleMetadata } from "@/app/title/page";
 import { TITLE_COPY } from "@/app/title/copy";
 import { SHELL_COPY } from "@/components/screens/copy";
 import styles from "@/components/screens/shell.module.css";
-import { getSettings, setPrefsStatus } from "@/lib/stores/settings";
+import { getSettings } from "@/lib/stores/settings";
 import { PREFS_KEY } from "@/lib/ui/prefsStorage";
 import { resetShellState, stubShellGlobals } from "./lib/shellEnv";
 
@@ -44,13 +44,14 @@ describe("/settings", () => {
     expect(settingsMetadata.title).toBe(SETTINGS_COPY.pageTitle);
   });
 
-  it("says in one line when the saved settings could not be read", () => {
+  it("says beforehand that the next change replaces unreadable saved settings, then saves that change", () => {
     window.localStorage.setItem(PREFS_KEY, "{not json");
     render(<SettingsPage />);
     expect(getSettings().prefsStatus).toBe("unreadable");
     expect(screen.getByRole("status")).toHaveTextContent(SETTINGS_COPY.unreadableNote);
     expect(window.localStorage.getItem(PREFS_KEY)).toBe("{not json");
-    act(() => setPrefsStatus("stored"));
+    fireEvent.click(screen.getByRole("switch", { name: SETTINGS_COPY.mute }));
+    expect(JSON.parse(window.localStorage.getItem(PREFS_KEY) ?? "null")).toMatchObject({ v: 1, muted: true });
     expect(screen.getByRole("status")).toHaveTextContent(SETTINGS_COPY.savedNote);
   });
 

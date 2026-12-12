@@ -133,26 +133,39 @@ describe("loading and saving through the settings store", () => {
     expect(getSettings().prefsStatus).toBe("stored");
   });
 
-  it("never overwrites or drops an unreadable value: defaults stay and no change is written", () => {
+  it("keeps an unreadable value through loading, then the player's first change replaces it (wave 3c ruling)", () => {
     const storage = new MemoryStorage();
     storage.values.set(PREFS_KEY, stored({ v: 3 }));
     start(storage);
     expect(getSettings()).toEqual({ ...DEFAULT_SETTINGS, prefsStatus: "unreadable" });
-    setMotionOverride("full");
-    setBusVolume("music", 0.1);
     expect(storage.writes).toEqual([]);
     expect(storage.values.get(PREFS_KEY)).toBe(stored({ v: 3 }));
+    setMotionOverride("full");
+    expect(storage.writes).toHaveLength(1);
+    expect(parsePrefs(storage.values.get(PREFS_KEY) ?? "")).toEqual({ status: "stored", prefs: { ...pickPrefs(DEFAULT_SETTINGS), motion: "full" } });
+    expect(getSettings().prefsStatus).toBe("stored");
+    setBusVolume("music", 0.1);
+    expect(storage.writes).toHaveLength(2);
   });
 
-  it("stops saving and reports unreadable when a write throws", () => {
+  it("reports unreadable when a write throws, and saves again on the next change that succeeds", () => {
     const storage = new MemoryStorage();
     start(storage);
     storage.failWrites = true;
     setMuted(true);
     expect(getSettings().prefsStatus).toBe("unreadable");
+    expect(storage.writes).toEqual([]);
     storage.failWrites = false;
     setMuted(false);
-    expect(storage.writes).toEqual([]);
+    expect(storage.writes).toHaveLength(1);
+    expect(getSettings().prefsStatus).toBe("stored");
+  });
+
+  it("stays unreadable where the browser refuses storage, writing nothing", () => {
+    start(null);
+    expect(getSettings().prefsStatus).toBe("unreadable");
+    setMuted(true);
+    expect(getSettings()).toMatchObject({ muted: true, prefsStatus: "unreadable" });
   });
 
   it("reads this browser's storage once per page, however many screens mount", () => {

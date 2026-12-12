@@ -13,7 +13,7 @@
  * breadth-first ruling defers. A GLB over its contract's byte budget is refused.
  * Publishing an asset again replaces its previous hashed file, which git history keeps.
  *
- * Node builtins only.
+ * Node builtins, plus three through gen.mjs.
  */
 import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";

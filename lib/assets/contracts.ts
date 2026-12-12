@@ -4,8 +4,8 @@
  * `npm run assets:optimize -- <asset>` (GLB + manifest); tests/assets/contract.test.ts fails while
  * either is stale.
  *
- * Names are glTF names. three.js drops . : / [ ] from node names on load (GLTFLoader keeps the
- * original in userData.name), so look up dotted names through each contract's threeNames.
+ * Node, bone, socket and proxy names are spelled as three.js loads them (object.name), and every list
+ * is keyed by meaning (ASSET_CONTRACTS.bossy.runtime.rotors.FL), so code never writes a name literal.
  */
 import manifestJson from "./manifest.generated.json";
 import type { AssetName } from "./contracts.generated";

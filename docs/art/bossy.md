@@ -142,17 +142,19 @@ blender -b --factory-startup --python-exit-code 1 -P art/blender/build.py -- --a
 - Exports `art/build/bossy.glb` (git-ignored): modifiers applied, deform bones only, morphs with normals, tangents, extras, actions, WebP images; no cameras or lights.
 - Checks it against `art/blender/bossy/contract.json` with `lib/contract.py`: budgets (triangles, influences, bytes, texture sizes per role), the 15 nodes, 38 bones, 9 morphs, 5 materials, every clip, socket and proxy marked built, none marked planned, WebP only, no external URIs, no cameras or lights, every morph loading at 0. Any breach deletes the GLB and exits 1.
 - Writes `art/build/bossy.report.json`: asset, sourceHash, GLB path, size and sha256, budgets, facts, and the contract's planned names. No timestamps, so an unchanged source gives an unchanged report.
-- `lib/glb.py` and `lib/contract.py` need no Blender. Their tests, and the palette lock in `tests/test_approvals.py`, run with plain Python 3 (stdlib only):
+- `lib/glb.py` and `lib/contract.py` need no Blender. Only `lib/contract.py` has tests (`lib/glb.py` has none); they, and the palette lock in `tests/test_approvals.py`, run with plain Python 3 (stdlib only):
 
 ```
 python3 -I -m unittest discover -s art/blender/tests -t art/blender
 ```
 
-- Optimisation (meshopt, WebP re-encode, hashed names) and `npm run art:build` are the platform's.
+- Art owns the whole chain: `npm run art:build`, `npm run assets:optimize` (hashed names today; meshopt and WebP re-encode later), `npm run assets:gen`, `lib/assets/**` and `public/assets/**`. Play only reads `lib/assets`.
 
 ### The contract play codes against (schema 2)
 
 `art/blender/bossy/contract.json` names everything play's code may rely on in `bossy.glb`. A copy with provenance goes to `~/Developer/farm-bots-handoff/art/bossy/` for play's placeholder Bossy.
+
+Play imports these names from `lib/assets/contracts.ts`, not from the JSON. three.js drops `.` from node and bone names on load (`GEO_Bossy_Rotor.FL` arrives as `GEO_Bossy_RotorFL`), so the generated names are spelled that way and keyed by meaning: `runtime.rotors.FL`, `runtime.eyes.L`, `bones.upper_armL`, `sockets.HandL`. Code never writes a name literal.
 
 - **Built today** (plain lists): 15 nodes, 38 `DEF-*` bones, 9 morphs, 5 `M_Bossy_*` materials.
 - **Planned** (each entry carries `"status": "planned"` until the GLB has it; `build.py` fails a GLB that has a planned name, or lacks a built one):

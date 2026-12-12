@@ -2,16 +2,19 @@
 /**
  * Assets in sync (AGENTS.md 6.7). For every GLB in lib/assets/manifest.generated.json:
  * the generated contract module and manifest are current, the file matches its entry,
- * its contract's built names are in it and its planned names are not, it stays within
- * budget with embedded WebP images only, its sourceHash still matches the scripts that
- * built it, and Bossy's shipped bytes or sources carry the founder's approval.
+ * three.js loads it with every built generated name in it and no planned one, it stays
+ * within budget with embedded WebP images only, its sourceHash still matches the scripts
+ * that built it, and Bossy's shipped bytes or sources carry the founder's approval.
  */
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join, relative, sep } from "node:path";
-import { describe, expect, it } from "vitest";
+import { type Bone, type Mesh, PropertyBinding } from "three";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { describe, expect, it, vi } from "vitest";
 import { ASSET_CONTRACTS, ASSET_MANIFEST, type AssetName, type ManifestEntry } from "@/lib/assets/contracts";
+import { compile } from "../../scripts/assets/gen.mjs";
 
 const ROOT = process.cwd();
 const JSON_CHUNK = 0x4e4f534a;
@@ -85,11 +88,58 @@ function sourceHash(assetDir: string): string {
 
 const missing = (want: Iterable<string>, have: ReadonlySet<string>) => [...want].filter((name) => !have.has(name));
 const present = (unwanted: Iterable<string>, have: ReadonlySet<string>) => [...unwanted].filter((name) => have.has(name));
-const named = (list: ReadonlyArray<{ readonly name?: string }> | undefined) => new Set((list ?? []).map((item) => item.name ?? ""));
+
+/** The GLB as play gets it, from three's GLTFLoader. Node cannot decode images, so decoding is stubbed. */
+async function loadScene(path: string) {
+  vi.stubGlobal("self", globalThis);
+  vi.stubGlobal("createImageBitmap", async () => ({ width: 1, height: 1, close() {} }));
+  try {
+    const data = readFileSync(path);
+    const buffer = data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength) as ArrayBuffer;
+    return await new GLTFLoader().parseAsync(buffer, "");
+  } finally {
+    vi.unstubAllGlobals();
+  }
+}
 
 describe("generated asset files", () => {
   it.each(["gen.mjs", "optimize.mjs"])("scripts/assets/%s --check passes", (script) => {
     expect(() => execFileSync(process.execPath, [join("scripts", "assets", script), "--check"], { cwd: ROOT, stdio: "pipe" })).not.toThrow();
+  });
+});
+
+describe("scripts/assets/gen.mjs", () => {
+  const source = join(ROOT, "art", "blender", "test_isle", "contract.json");
+
+  it("refuses two names that three.js loads as one", () => {
+    const contract = { asset: "test_isle", nodes: ["GEO_TestIsle_Rotor.FL", "GEO_TestIsle_RotorFL"] };
+    expect(() => compile(contract, source)).toThrow(/GEO_TestIsle_Rotor\.FL and GEO_TestIsle_RotorFL/);
+  });
+
+  it("keys an LOD1 node apart from its full-detail twin", () => {
+    const contract = { asset: "test_isle", nodes: ["GEO_TestIsle_Wheat", "LOD1_TestIsle_Wheat"] };
+    expect(compile(contract, source).nodes).toEqual({ Wheat: "GEO_TestIsle_Wheat", LOD1_Wheat: "LOD1_TestIsle_Wheat" });
+  });
+
+  it("refuses two names that share a key", () => {
+    const contract = { asset: "test_isle", nodes: ["GEO_TestIsle_Static", "FX_TestIsle_Static"] };
+    expect(() => compile(contract, source)).toThrow(/share the key "Static"/);
+  });
+});
+
+describe("Bossy's names for play", () => {
+  it("are keyed by meaning and spelled as three.js loads them", () => {
+    const { nodes, bones, sockets, morphs, runtime } = ASSET_CONTRACTS.bossy;
+    expect(nodes.Body).toBe("GEO_Bossy_Body");
+    expect(bones.upper_armL).toBe("DEF-upper_armL");
+    expect(sockets.HandL).toMatchObject({ name: "SOCK_Bossy_HandL", bone: "DEF-handL" });
+    expect(runtime.rotors.FL).toBe("GEO_Bossy_RotorFL");
+    expect(runtime.rotors.blurDiscs.BR).toBe("FX_Bossy_BlurBR");
+    expect(runtime.eyes.L).toBe("GEO_Bossy_EyeL");
+    expect(runtime.eyes.bones.R).toBe("DEF-eyeR");
+    expect(runtime.lookAt.bones.neck).toBe("DEF-neck");
+    expect(runtime.led.node).toBe("GEO_Bossy_LED");
+    expect(morphs.BlinkL).toBe("Blink.L"); // three keeps morph target names as authored
   });
 });
 
@@ -100,12 +150,8 @@ describe.each(shipped)("%s", (asset, entry) => {
   const source = JSON.parse(readFileSync(join(ROOT, contract.source), "utf8")) as { budgets?: { triangles?: number; bytes?: number } };
   const path = join(ROOT, "public", entry.file);
   const gltf = readGltf(path);
-  const nodes = named(gltf.nodes);
-  const clips = named(gltf.animations);
-  const bones = new Set((gltf.skins ?? []).flatMap((skin) => skin.joints.map((j) => gltf.nodes?.[j]?.name ?? "")));
-  const morphs = new Set((gltf.meshes ?? []).flatMap((mesh) => mesh.extras?.targetNames ?? []));
-  const byStatus = (list: ReadonlyArray<{ readonly name: string; readonly status: string }>, status: string) =>
-    list.filter((item) => item.status === status).map((item) => item.name);
+  const byStatus = (list: Readonly<Record<string, { readonly name: string; readonly status: string }>>, status: string) =>
+    Object.values(list).filter((item) => item.status === status).map((item) => item.name);
 
   it("matches its manifest entry", () => {
     const data = readFileSync(path);
@@ -113,14 +159,35 @@ describe.each(shipped)("%s", (asset, entry) => {
     expect(createHash("sha256").update(data).digest("hex")).toBe(entry.sha256);
   });
 
-  it("holds every built name and no planned one", () => {
-    expect(missing([...contract.nodes, ...byStatus(contract.sockets, "built"), ...byStatus(contract.proxies, "built")], nodes)).toEqual([]);
-    expect(missing(contract.bones, bones)).toEqual([]);
-    expect(missing(contract.morphs, morphs)).toEqual([]);
-    expect(missing(contract.materials, named(gltf.materials))).toEqual([]);
+  it("loads in three.js with every built name and no planned one", async () => {
+    const { scene, animations } = await loadScene(path);
+    const objects = new Set<string>();
+    const bones = new Set<string>();
+    const morphs = new Set<string>();
+    const materials = new Set<string>();
+    scene.traverse((object) => {
+      objects.add(object.name);
+      if ((object as Bone).isBone) bones.add(object.name);
+      const mesh = object as Mesh;
+      if (!mesh.isMesh) return;
+      Object.keys(mesh.morphTargetDictionary ?? {}).forEach((morph) => morphs.add(morph));
+      [mesh.material].flat().forEach((material) => materials.add(material.name));
+    });
+    const clips = new Set(animations.map((clip) => clip.name));
+    const nodeNames = [...Object.values(contract.nodes), ...byStatus(contract.sockets, "built"), ...byStatus(contract.proxies, "built")];
+
+    expect(missing(nodeNames, objects)).toEqual([]);
+    expect(missing(Object.values(contract.bones), bones)).toEqual([]);
+    expect(missing(Object.values(contract.morphs), morphs)).toEqual([]);
+    expect(missing(Object.values(contract.materials), materials)).toEqual([]);
     expect(missing(byStatus(contract.clips, "built"), clips)).toEqual([]);
     expect(present(byStatus(contract.clips, "planned"), clips)).toEqual([]);
-    expect(present([...byStatus(contract.sockets, "planned"), ...byStatus(contract.proxies, "planned")], nodes)).toEqual([]);
+    expect(present([...byStatus(contract.sockets, "planned"), ...byStatus(contract.proxies, "planned")], objects)).toEqual([]);
+  });
+
+  it("loads each node under a name of its own", () => {
+    const loaded = (gltf.nodes ?? []).flatMap((node) => (node.name ? [PropertyBinding.sanitizeNodeName(node.name)] : []));
+    expect(loaded.filter((name, index) => loaded.indexOf(name) !== index)).toEqual([]);
   });
 
   it("stays within budget with embedded WebP images only", () => {

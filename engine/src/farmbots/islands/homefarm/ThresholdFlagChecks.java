@@ -43,7 +43,9 @@ public final class ThresholdFlagChecks implements ObjectiveChecks {
     private static final int MAX_HEIGHT = 3;
     private static final int SMALLEST_CASE = 0;
     private static final int LARGEST_CASE = 1;
-    private static final int[][] PINNED = {{30, 35}, {29, 36}, {60, 20}, {61, 36}, {10, 20}, {80, 40}, {45, 30}};
+    /** The readings of cases 0 to 6, each [moisture, temperature]. */
+    private static final List<List<Integer>> PINNED = List.of(List.of(30, 35), List.of(29, 36), List.of(60, 20), List.of(61, 36), List.of(10, 20),
+            List.of(80, 40), List.of(45, 30));
     private static final String WATER_RULE = "the moisture is below 30 or the temperature is above 35";
     private static final String RANGE_RULE = "the moisture is from 30 to 60";
     private static final String COOL_RULE = "the temperature is not above 35";
@@ -52,8 +54,8 @@ public final class ThresholdFlagChecks implements ObjectiveChecks {
     public Case makeCase(CaseRng rng, int index) {
         int width = index == SMALLEST_CASE ? MIN_WIDTH : index == LARGEST_CASE ? MAX_WIDTH : rng.nextInt(MIN_WIDTH, MAX_WIDTH + 1);
         int height = index == SMALLEST_CASE ? MIN_HEIGHT : index == LARGEST_CASE ? MAX_HEIGHT : rng.nextInt(MIN_HEIGHT, MAX_HEIGHT + 1);
-        int moisture = index < PINNED.length ? PINNED[index][0] : rng.nextInt(MOISTURE_BOUND);
-        int temperature = index < PINNED.length ? PINNED[index][1] : rng.nextInt(MIN_TEMPERATURE, MAX_TEMPERATURE + 1);
+        int moisture = index < PINNED.size() ? PINNED.get(index).get(0) : rng.nextInt(MOISTURE_BOUND);
+        int temperature = index < PINNED.size() ? PINNED.get(index).get(1) : rng.nextInt(MIN_TEMPERATURE, MAX_TEMPERATURE + 1);
         Plot plot = Plot.of(width, height).withMoistureReadings(moisture, temperature);
         return new Case("the day with moisture " + moisture + " and temperature " + temperature, plot, Call.run());
     }

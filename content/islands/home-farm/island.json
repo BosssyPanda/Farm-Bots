@@ -4,5 +4,5 @@
   "order": 1,
   "goal": "Fields won't plant themselves.",
   "hlOnly": false,
-  "objectives": ["first-sprout", "store-the-reading", "ripeness-check", "threshold-flag", "classify-moisture", "field-grader", "sweep-the-field", "harvest-til-done"]
+  "objectives": ["first-sprout", "store-the-reading", "split-the-harvest", "valve-check", "decode-the-code", "ripeness-check", "threshold-flag", "classify-moisture", "field-grader", "sweep-the-field", "harvest-til-done"]
 }

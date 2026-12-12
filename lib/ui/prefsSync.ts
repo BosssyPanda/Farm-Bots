@@ -1,0 +1,56 @@
+/**
+ * Connects the settings store to this browser's saved preferences (brief-ui-w3b step 7): one read
+ * when the first new screen mounts, then a write of the four groups on every change. Storage
+ * access itself lives in prefsStorage.ts.
+ *
+ * - Stored and valid: applied to the store, prefsStatus "stored".
+ * - Nothing stored: the defaults stay, prefsStatus "default"; the first change writes.
+ * - Unreadable (bad, newer or blocked): the defaults stay, prefsStatus "unreadable", and nothing
+ *   is ever written, so the saved value is neither overwritten nor dropped. A write that throws
+ *   (quota, blocked storage) turns the status to "unreadable" too, and writing stops.
+ */
+import {
+  applyStoredPrefs,
+  pickPrefs,
+  samePrefs,
+  setPrefsStatus,
+  subscribeSettings,
+  type PlayerPrefs,
+  type PrefsStatus,
+} from "@/lib/stores/settings";
+import { browserPrefsStorage, readPrefs, writePrefs, type PrefsStorage } from "./prefsStorage";
+
+/** Loads, then saves every change until the returned function stops it. */
+export function startPrefs(storage: PrefsStorage | null): () => void {
+  const read = readPrefs(storage);
+  if (read.status === "stored") applyStoredPrefs(read.prefs);
+  else setPrefsStatus(read.status);
+  if (read.status === "unreadable" || storage === null) return () => undefined;
+  return subscribeSettings((state, previous) => {
+    if (state.prefsStatus === "unreadable" || samePrefs(state, previous)) return;
+    const next: PrefsStatus = saved(storage, state) ? "stored" : "unreadable";
+    if (state.prefsStatus !== next) setPrefsStatus(next);
+  });
+}
+
+function saved(storage: PrefsStorage, state: PlayerPrefs): boolean {
+  try {
+    writePrefs(storage, pickPrefs(state));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+let stop: (() => void) | null = null;
+
+/** Once per page: later screens share the store, so a second read could undo unsaved changes. */
+export function connectPrefs(storage: PrefsStorage | null = browserPrefsStorage()): void {
+  if (stop === null) stop = startPrefs(storage);
+}
+
+/** For tests: forgets the connection so the next connectPrefs reads again. */
+export function disconnectPrefs(): void {
+  stop?.();
+  stop = null;
+}

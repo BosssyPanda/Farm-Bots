@@ -5,14 +5,27 @@ import { createSceneActivity, createSceneBridge } from "@/components/world/scene
 describe("createSceneActivity", () => {
   it("starts still and reports what the scene parts set", () => {
     const activity = createSceneActivity();
-    expect(activity.read()).toEqual({ bossyMoving: false, cameraMoving: false, liftMoving: false, ambient: false });
+    expect(activity.read()).toEqual({ bossyMoving: false, cameraMoving: false, liftMoving: false, ambient: false, waiting: false, held: false });
     activity.setBossyMoving(true);
     activity.setCameraMoving(true);
     activity.setLiftMoving(true);
     activity.setAmbient(true);
-    expect(activity.read()).toEqual({ bossyMoving: true, cameraMoving: true, liftMoving: true, ambient: true });
+    activity.setWaiting(true);
+    expect(activity.read()).toEqual({ bossyMoving: true, cameraMoving: true, liftMoving: true, ambient: true, waiting: true, held: false });
     activity.setCameraMoving(false);
     expect(activity.read().cameraMoving).toBe(false);
+  });
+
+  it("holds the frames until every hold is released, and a second release of one hold changes nothing", () => {
+    const activity = createSceneActivity();
+    const releaseMap = activity.hold();
+    const releaseIsland = activity.hold();
+    expect(activity.read().held).toBe(true);
+    releaseMap();
+    releaseMap();
+    expect(activity.read().held).toBe(true);
+    releaseIsland();
+    expect(activity.read().held).toBe(false);
   });
 
   it("keeps each scene's activity apart", () => {

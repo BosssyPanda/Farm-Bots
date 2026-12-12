@@ -58,6 +58,25 @@ describe("generated theme (npm run ui:tokens)", () => {
     expect(result.stderr).toContain('ui.ink: "ivory" is not #RRGGBB');
     expect(() => readFileSync(out)).toThrow(/ENOENT/);
   });
+
+  it("refuses an unknown arrangement and layers whose z-indexes do not rise", () => {
+    const shellOf = (copy: Record<string, unknown>): Record<string, unknown> =>
+      (copy.layout as Record<string, Record<string, unknown>>).shell;
+    const stacked = writeTokens("stacked.json", (copy) => {
+      shellOf(copy).arrangement = "stacked";
+    });
+    const unordered = writeTokens("unordered.json", (copy) => {
+      shellOf(copy).zIndex = { world: 0, panels: 20, chrome: 20, overlay: 30 };
+    });
+    const out = path.join(scratch, "never-written-shell.css");
+    const first = runTokens(["--tokens", stacked, "--out", out]);
+    expect(first.status).toBe(2);
+    expect(first.stderr).toContain('layout.shell.arrangement: "stacked" is not one of docked, floating');
+    const second = runTokens(["--tokens", unordered, "--out", out]);
+    expect(second.status).toBe(2);
+    expect(second.stderr).toContain("layout.shell.zIndex must rise world < panels < chrome < overlay, got 0, 20, 20, 30");
+    expect(() => readFileSync(out)).toThrow(/ENOENT/);
+  });
 });
 
 describe("theme content", () => {
@@ -134,7 +153,7 @@ describe("theme content", () => {
 
   it("draws the focus ring from tokens.json focus: the ring, the gap inside it and the dark halo", () => {
     expect(tokens.focus.ringPx).toBe(tokens.layout.focusRingPx);
-    expect(theme.focusRing).toEqual({ width: 2, offset: 2, haloPx: 6, haloColor: tokens.focus.haloColor });
+    expect(theme.focusRing).toEqual({ width: 2, offset: 2, haloPx: 6, haloColor: tokens.focus.haloColor, insetOffset: -4 });
     expect(css).toMatch(/@utility focus-ring \{\n {2}outline: 2px solid var\(--color-focus\);/);
     expect(css).toContain(`  outline-offset: 2px;\n  box-shadow: 0 0 0 6px ${tokens.focus.haloColor};`);
   });
@@ -142,17 +161,44 @@ describe("theme content", () => {
   it("uses the page background as the focus halo colour", () => {
     expect(tokens.focus.haloColor).toBe(tokens.ui.bg);
   });
+
+  it("mirrors the focus ring inside the box for edge-flush scroll panels: halo at the edge, then the ring, then the gap", () => {
+    const { ringPx, haloPx, offsetPx } = tokens.focus;
+    expect(theme.focusRing.insetOffset).toBe(-(haloPx + ringPx));
+    expect(css).toContain(
+      "@utility focus-ring-inset {\n" +
+        `  outline: ${ringPx}px solid var(--color-focus);\n` +
+        `  outline-offset: -${haloPx + ringPx}px;\n` +
+        `  box-shadow: inset 0 0 0 ${haloPx + ringPx + offsetPx}px ${tokens.focus.haloColor};\n}`,
+    );
+  });
+
+  it("emits the app shell from layout.shell: lengths in rem, one z-index per layer, rising world to overlay", () => {
+    const { shell } = tokens.layout;
+    expect(theme.shell.arrangement).toBe(shell.arrangement);
+    expect(css).toContain(`  --fb-chrome-height: ${shell.chromeHeightPx / 16}rem; /* ${shell.chromeHeightPx} px */`);
+    expect(css).toContain(`  --fb-panel-inset: ${shell.panelInsetPx / 16}rem; /* ${shell.panelInsetPx} px */`);
+    expect(css).toContain(`  --fb-panel-gap: ${shell.panelGapPx / 16}rem; /* ${shell.panelGapPx} px */`);
+    const layers = ["world", "panels", "chrome", "overlay"] as const;
+    for (const layer of layers) expect(css).toContain(`  --fb-z-${layer}: ${shell.zIndex[layer]};`);
+    const order = layers.map((layer) => shell.zIndex[layer]);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+    expect(new Set(order).size).toBe(layers.length);
+  });
 });
 
 describe("token provenance", () => {
-  it("marks the lane's own shadow and focus picks provisional in the data", () => {
+  it("marks the lane's own shadow, focus and app-shell picks provisional in the data", () => {
     expect(tokens.shadow.status).toMatch(/^provisional: /);
     expect(tokens.focus.status).toMatch(/^provisional: /);
+    expect(tokens.layout.shell.status).toBe("provisional: the founder rules on mockups");
+    expect(tokens.layout.shell).toMatchObject({ arrangement: "docked", chromeHeightPx: 56, panelInsetPx: 16, panelGapPx: 12 });
+    expect(tokens.layout.shell.zIndex).toEqual({ world: 0, panels: 10, chrome: 20, overlay: 30 });
   });
 
   it("names its AGENTS.md sources and lists the lane's picks, claiming nothing verbatim", () => {
     for (const section of ["§2", "§6.1", "§6.4"]) expect(tokens.source).toContain(section);
-    for (const pick of ["JetBrains Mono weight 400", "shadow", "focus"]) expect(tokens.source).toContain(pick);
+    for (const pick of ["JetBrains Mono weight 400", "shadow", "focus", "layout.shell"]) expect(tokens.source).toContain(pick);
     expect(tokens.source).not.toMatch(/verbatim/i);
   });
 

@@ -19,9 +19,24 @@ export const REGISTRY_INPUTS = Object.freeze({
   output: "components/world/islands/registry.generated.json",
 });
 
+/**
+ * An island's look (founder ruling 2026-12-12, "Locked, 'coming soon'"). "placeholder": today's stand-in
+ * primitives, for testing mechanics only. It changes to "approved" only after the founder approves that
+ * island's real look at the end of the island build order (approved brief, island built alone as its own
+ * page, founder looks at it live); only then is the island playable.
+ */
+export const ISLAND_LOOKS = Object.freeze(["placeholder", "approved"]);
+/** Per island in the registry: "coming-soon" until its look is approved, then "playable". */
+export const ISLAND_AVAILABILITIES = Object.freeze(["coming-soon", "playable"]);
+
+/** What a look means for the player: only an approved look is playable. */
+export function availabilityOf(look) {
+  return look === "approved" ? "playable" : "coming-soon";
+}
+
 const ROOT_FIELD = "(root)";
 const DEFAULT_WORLD_FILE = "world.json";
-const WORLD_KEYS = ["v", "id", "anchor", "radius", "model", "mapProxy", "approach", "music", "unlock"];
+const WORLD_KEYS = ["v", "id", "look", "anchor", "radius", "model", "mapProxy", "approach", "music", "unlock"];
 const ANCHOR_KEYS = ["x", "z"];
 const POINT_KEYS = ["x", "y", "z"];
 const CATALOG_ISLAND_KEYS = ["id", "name", "order", "goal", "hlOnly", "objectives"];
@@ -98,6 +113,13 @@ function optionalKey(value, file, field) {
   throw new IslandWorldError(file, field, `must be a non-empty string or null, got ${describe(value)}`);
 }
 
+function oneOf(value, choices, file, field) {
+  if (!choices.includes(value)) {
+    throw new IslandWorldError(file, field, `must be one of ${choices.map((choice) => JSON.stringify(choice)).join(", ")}, got ${describe(value)}`);
+  }
+  return value;
+}
+
 function listAt(value, file, field) {
   if (!Array.isArray(value)) throw new IslandWorldError(file, field, `must be an array, got ${describe(value)}`);
   return value;
@@ -122,6 +144,7 @@ export function parseIslandWorld(value, file = DEFAULT_WORLD_FILE, at = "") {
   return Object.freeze({
     v: WORLD_FIELDS_VERSION,
     id: islandId(record.id, file, fieldPath(at, "id")),
+    look: oneOf(record.look, ISLAND_LOOKS, file, fieldPath(at, "look")),
     anchor: parsePoint(record.anchor, ANCHOR_KEYS, file, fieldPath(at, "anchor")),
     radius,
     model: optionalKey(record.model, file, fieldPath(at, "model")),
@@ -181,7 +204,10 @@ function checkUnique(islands, source) {
 
 const listOrNone = (ids) => (ids.length === 0 ? "none" : [...ids].sort().join(", "));
 
-/** Joins world fields with catalog islands by id. The two id sets must be equal; the result is in unlock order. */
+/**
+ * Joins world fields with catalog islands by id. The two id sets must be equal; the result is in unlock
+ * order, and each island carries its availability, from its look.
+ */
 export function joinIslands(worlds, islands) {
   checkUnique(islands, "the catalog");
   const [twiceWorld] = repeated(worlds.map((world) => world.id));
@@ -196,7 +222,12 @@ export function joinIslands(worlds, islands) {
     );
   }
   const sorted = [...islands].sort((a, b) => a.order - b.order);
-  return Object.freeze(sorted.map((island) => Object.freeze({ ...island, world: worlds.find((world) => world.id === island.id) })));
+  return Object.freeze(
+    sorted.map((island) => {
+      const world = worlds.find((candidate) => candidate.id === island.id);
+      return Object.freeze({ ...island, availability: availabilityOf(world.look), world });
+    }),
+  );
 }
 
 /** The generator's pure core: parsed, checked and joined, ready for renderRegistry. */
@@ -225,12 +256,17 @@ export function renderRegistry(registry) {
 }
 
 function parseRegistryIsland(value, file, at) {
-  const island = parseCatalogIsland(value, file, at, ["world"]);
+  const island = parseCatalogIsland(value, file, at, ["availability", "world"]);
   const world = parseIslandWorld(value.world, file, `${at}.world`);
   if (world.id !== island.id) {
     throw new IslandWorldError(file, `${at}.world.id`, `must match the island id ${JSON.stringify(island.id)}, got ${JSON.stringify(world.id)}`);
   }
-  return Object.freeze({ ...island, world });
+  const availability = oneOf(value.availability, ISLAND_AVAILABILITIES, file, `${at}.availability`);
+  const expected = availabilityOf(world.look);
+  if (availability !== expected) {
+    throw new IslandWorldError(file, `${at}.availability`, `must be ${JSON.stringify(expected)} for the look ${JSON.stringify(world.look)}, got ${JSON.stringify(availability)}`);
+  }
+  return Object.freeze({ ...island, availability, world });
 }
 
 /** Validates the generated registry as the app loads it. */

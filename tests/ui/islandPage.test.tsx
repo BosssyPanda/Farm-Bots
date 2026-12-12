@@ -1,19 +1,24 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import IslandPage, { dynamicParams, generateMetadata, generateStaticParams } from "@/app/island/[id]/page";
 import { SHELL_COPY } from "@/components/screens/copy";
 import { ISLAND_COPY } from "@/components/screens/island/copy";
-import { resetCockpit, useCockpitStore } from "@/lib/stores/cockpit";
-import { ISLAND_IDS } from "./lib/registryMock";
+import styles from "@/components/screens/shell.module.css";
+import { useCockpitStore } from "@/lib/stores/cockpit";
+import { ISLAND_IDS, resetAvailability, setPlayable } from "./lib/registryMock";
+import { resetShellState, stubShellGlobals } from "./lib/shellEnv";
 
 vi.mock("@/lib/audio/bus", () => ({ getAudioBus: () => ({ playSfx: () => undefined, unlock: async () => "running" }) }));
+vi.mock("@/components/screens/worldStage", () => import("./lib/worldStageMock"));
 vi.mock("@/components/world/islands/registry", () => import("./lib/registryMock"));
-vi.mock("@/components/screens/island/worldScene", () => ({
-  LazyIslandScene: ({ islandId }: { islandId: string }) => <div data-testid="island-scene" data-island={islandId} />,
-}));
+
+beforeEach(() => {
+  stubShellGlobals();
+});
 
 afterEach(() => {
-  resetCockpit();
+  resetShellState();
+  resetAvailability();
 });
 
 const paramsOf = (id: string): { params: Promise<{ id: string }> } => ({ params: Promise.resolve({ id }) });
@@ -33,19 +38,50 @@ describe("/island/[id] routing", () => {
   });
 });
 
-describe("the island view", () => {
-  it("puts the back link, the island name, its goal in quotes and the ring in the top bar", async () => {
+describe("a coming-soon island (every island today)", () => {
+  it("shows only its name, its goal in quotes, Coming soon and a link back to the map, under the FIXTURE chip", async () => {
     render(await IslandPage(paramsOf("home-farm")));
-    const banner = screen.getByRole("banner");
-    expect(within(banner).getByRole("link", { name: ISLAND_COPY.backLabel })).toHaveAttribute("href", "/map");
-    expect(within(banner).getByRole("heading", { level: 1, name: "Home Farm" })).toBeInTheDocument();
-    expect(within(banner).getByText("“Fields won't plant themselves.”")).toBeInTheDocument();
-    expect(banner.querySelector('svg[data-progress="0/12"]')).not.toBeNull();
-    expect(within(banner).getByText("0 of 12 concepts done")).toBeInTheDocument();
-    expect(screen.getByTestId("island-scene")).toHaveAttribute("data-island", "home-farm");
+    const main = screen.getByRole("main");
+    const card = within(main).getByRole("region", { name: "Home Farm" });
+    expect(within(card).getByRole("heading", { level: 1, name: "Home Farm" })).toBeInTheDocument();
+    expect(within(card).getByText("“Fields won't plant themselves.”")).toBeInTheDocument();
+    expect(within(card).getByText(ISLAND_COPY.comingSoon)).toBeInTheDocument();
+    expect(within(card).getByRole("link", { name: ISLAND_COPY.backLabel })).toHaveAttribute("href", "/map");
+    expect(card.className).toContain(styles.interactive);
+    expect(within(screen.getByRole("banner")).getByText(SHELL_COPY.fixtureChip)).toBeInTheDocument();
+  });
+
+  it("has no concepts, no cockpit slots and no scene of its own: the stage behind it shows the map", async () => {
+    const { container } = render(await IslandPage(paramsOf("observatory")));
+    expect(screen.queryByRole("region", { name: ISLAND_COPY.concepts })).toBeNull();
+    expect(screen.queryByRole("button", { name: ISLAND_COPY.concepts })).toBeNull();
+    expect(container.querySelector("[data-slot]")).toBeNull();
+    expect(container.querySelectorAll('[data-testid="world-stage"]')).toHaveLength(1);
+    expect(screen.getByRole("main").className).toContain(styles.panels);
+  });
+});
+
+describe("a playable island", () => {
+  it("puts the island bar and the Concepts column in the left slot as panels, with no scene of its own", async () => {
+    setPlayable("home-farm");
+    const { container } = render(await IslandPage(paramsOf("home-farm")));
+    const slot = container.querySelector<HTMLElement>('[data-slot="left"]');
+    if (!slot) throw new Error("no left slot");
+    const bar = slot.querySelector<HTMLElement>('[data-panel="island-bar"]');
+    expect(bar?.className).toContain(styles.panel);
+    expect(within(slot).getByRole("link", { name: ISLAND_COPY.backLabel })).toHaveAttribute("href", "/map");
+    expect(within(slot).getByRole("heading", { level: 1, name: "Home Farm" })).toBeInTheDocument();
+    expect(within(slot).getByText("“Fields won't plant themselves.”")).toBeInTheDocument();
+    expect(slot.querySelector('svg[data-progress="0/12"]')).not.toBeNull();
+    expect(within(slot).getByText("0 of 12 concepts done")).toBeInTheDocument();
+    const column = within(slot).getByRole("region", { name: ISLAND_COPY.concepts });
+    expect(column.className).toContain(styles.panel);
+    expect(within(screen.getByRole("banner")).queryByRole("heading")).toBeNull();
+    expect(container.querySelectorAll('[data-testid="world-stage"]')).toHaveLength(1);
   });
 
   it("lists the island's concepts with code, working title and status, under the FIXTURE chip", async () => {
+    setPlayable("home-farm");
     render(await IslandPage(paramsOf("home-farm")));
     const column = screen.getByRole("region", { name: ISLAND_COPY.concepts });
     const rows = within(column).getAllByRole("listitem");
@@ -56,24 +92,29 @@ describe("the island view", () => {
     expect(within(column).getByText(SHELL_COPY.fixtureChip)).toBeInTheDocument();
   });
 
-  it("lets the keyboard scroll the column: a focusable region named by its heading, with the focus ring", async () => {
+  it("lets the keyboard scroll the column: a focusable region named by its heading, with the inset focus ring", async () => {
+    setPlayable("home-farm");
     render(await IslandPage(paramsOf("home-farm")));
     const column = screen.getByRole("region", { name: ISLAND_COPY.concepts });
     expect(column).toHaveAttribute("tabindex", "0");
     expect(column.className).toContain("overflow-y-auto");
-    expect(column.className).toContain("focus-visible:focus-ring");
+    expect(column.className).toContain("focus-visible:focus-ring-inset");
+    expect(column.className).not.toMatch(/focus-visible:focus-ring(\s|$)/);
     column.focus();
     expect(column).toHaveFocus();
   });
 
   it("opens the column as a drawer below 1440 px with the Concepts button, and Escape closes it", async () => {
+    setPlayable("market-town");
     render(await IslandPage(paramsOf("market-town")));
     const toggle = screen.getByRole("button", { name: ISLAND_COPY.concepts });
     const column = screen.getByRole("region", { name: ISLAND_COPY.concepts });
     expect(toggle).toHaveAttribute("aria-expanded", "false");
     expect(toggle).toHaveAttribute("aria-controls", column.id);
     expect(column.className).toContain("max-wide:hidden");
+    expect(column.className).toContain("max-wide:z-(--fb-z-overlay)");
     expect(toggle.parentElement?.className).toContain("wide:hidden");
+    expect(toggle.parentElement?.className).toContain(styles.interactive);
     fireEvent.click(toggle);
     expect(useCockpitStore.getState().drawerOpen).toBe(true);
     expect(toggle).toHaveAttribute("aria-expanded", "true");
@@ -85,6 +126,7 @@ describe("the island view", () => {
   });
 
   it("closes the drawer when the player leaves the island", async () => {
+    setPlayable("home-farm");
     const { unmount } = render(await IslandPage(paramsOf("home-farm")));
     act(() => useCockpitStore.setState({ drawerOpen: true }));
     unmount();

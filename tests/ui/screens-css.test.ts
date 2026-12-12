@@ -31,7 +31,10 @@ describe("screen stylesheet", () => {
       "app/map/page.tsx",
       "app/settings/page.tsx",
       "app/island/[id]/page.tsx",
+      "app/dev/island/[id]/page.tsx",
       "components/screens/AppShell.tsx",
+      "components/screens/ShellLayers.tsx",
+      "components/screens/island/ComingSoonView.tsx",
     ]) {
       expect(files).toContain(file);
     }
@@ -42,5 +45,14 @@ describe("screen stylesheet", () => {
     expect(mediaOf(String.raw`.laptop\:hidden`)).toEqual(["@media (width >= 1024px)"]);
     expect(mediaOf(String.raw`.max-wide\:hidden`)).toEqual(["@media (width < 1440px)"]);
     expect(mediaOf(String.raw`.wide\:hidden`)).toEqual(["@media (width >= 1440px)"]);
+  });
+
+  it("generates the inset focus ring for keyboard focus on scroll regions", () => {
+    const rule = walkCss(css).find((candidate) =>
+      [...candidate.context, candidate.prelude].join(" ").includes(String.raw`.focus-visible\:focus-ring-inset`),
+    );
+    expect(rule?.body).toContain("outline-offset: -4px");
+    expect(rule?.body).toMatch(/box-shadow: inset 0 0 0 6px/);
+    expect([...(rule?.context ?? []), rule?.prelude].join(" ")).toContain(":focus-visible");
   });
 });

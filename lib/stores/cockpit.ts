@@ -1,9 +1,13 @@
 /**
  * Cockpit layout store (AGENTS.md 6.4): splitter widths of the left and right
- * columns, focus mode, and the drawer. Widths stay inside tokens.json
- * layout.cockpitColumnsPx. In memory until lib/save (M1.9) persists it.
+ * columns, focus mode, the drawer, the code card's fold, the island the World Map
+ * highlights, and the world insets: how many px of the world each window edge's
+ * docked chrome and panels cover, measured by the AppShell for [world]'s stage.
+ * Widths stay inside tokens.json layout.cockpitColumnsPx. In memory until lib/save
+ * (M1.9) persists it.
  */
 import { create } from "zustand";
+import type { IslandId } from "@/fixtures/engine/first-pass/types";
 import tokens from "@/lib/design/tokens.json";
 
 export const COCKPIT_COLUMNS = ["left", "right"] as const;
@@ -25,10 +29,26 @@ export const COLUMN_LIMITS: Readonly<Record<CockpitColumn, ColumnLimits>> = {
   right: limitsFrom(tokens.layout.cockpitColumnsPx.right, "right"),
 };
 
+/** CSS px of the world covered at each window edge: docked chrome and panels; all zero when the panels float. */
+export interface WorldInsets {
+  readonly top: number;
+  readonly right: number;
+  readonly bottom: number;
+  readonly left: number;
+}
+
+export const WORLD_INSET_SIDES = ["top", "right", "bottom", "left"] as const;
+export const NO_WORLD_INSETS: WorldInsets = Object.freeze({ top: 0, right: 0, bottom: 0, left: 0 });
+
 export interface CockpitState {
   readonly columns: Readonly<Record<CockpitColumn, number>>;
   readonly focusMode: boolean;
   readonly drawerOpen: boolean;
+  /** The page-direction code card (brief-ui-w3b addendum 3): folded away or open. */
+  readonly codeCardFolded: boolean;
+  /** The World Map island under the pointer, else under keyboard focus; null for none. */
+  readonly mapHighlight: IslandId | null;
+  readonly worldInsets: WorldInsets;
 }
 
 /** DRAFT defaults: both columns at their narrowest, leaving the most room for the world. */
@@ -36,6 +56,9 @@ const INITIAL_COCKPIT: CockpitState = {
   columns: { left: COLUMN_LIMITS.left.min, right: COLUMN_LIMITS.right.min },
   focusMode: false,
   drawerOpen: false,
+  codeCardFolded: false,
+  mapHighlight: null,
+  worldInsets: NO_WORLD_INSETS,
 };
 
 export const useCockpitStore = create<CockpitState>()(() => INITIAL_COCKPIT);
@@ -72,6 +95,32 @@ export function toggleDrawer(): void {
   useCockpitStore.setState((state) => ({ drawerOpen: !state.drawerOpen }));
 }
 
+export function setCodeCardFolded(codeCardFolded: boolean): void {
+  useCockpitStore.setState({ codeCardFolded });
+}
+
+export function toggleCodeCard(): void {
+  useCockpitStore.setState((state) => ({ codeCardFolded: !state.codeCardFolded }));
+}
+
+export function setMapHighlight(mapHighlight: IslandId | null): void {
+  useCockpitStore.setState({ mapHighlight });
+}
+
+function sameInsets(a: WorldInsets, b: WorldInsets): boolean {
+  return WORLD_INSET_SIDES.every((side) => a[side] === b[side]);
+}
+
+/** Keeps the stored object when nothing changed, so the stage does not re-render on every measure. */
+export function setWorldInsets(insets: WorldInsets): void {
+  for (const side of WORLD_INSET_SIDES) {
+    const px = insets[side];
+    if (!Number.isFinite(px) || px < 0) throw new RangeError(`world inset ${side} must be a finite px value from 0, got ${px}`);
+  }
+  const next: WorldInsets = { top: insets.top, right: insets.right, bottom: insets.bottom, left: insets.left };
+  useCockpitStore.setState((state) => (sameInsets(state.worldInsets, next) ? state : { worldInsets: next }));
+}
+
 export function resetCockpit(): void {
   useCockpitStore.setState(INITIAL_COCKPIT, true);
 }
@@ -82,3 +131,14 @@ export function selectColumnWidth(column: CockpitColumn): (state: CockpitState) 
 
 export const selectFocusMode = (state: CockpitState): boolean => state.focusMode;
 export const selectDrawerOpen = (state: CockpitState): boolean => state.drawerOpen;
+export const selectCodeCardFolded = (state: CockpitState): boolean => state.codeCardFolded;
+
+/** For [world]'s stage: the island to lift and ring on the World Map. */
+export function selectMapHighlight(state: CockpitState): IslandId | null {
+  return state.mapHighlight;
+}
+
+/** For [world]'s stage: frame the world inside the window minus these px (all zero when the panels float). */
+export function selectWorldInsets(state: CockpitState): WorldInsets {
+  return state.worldInsets;
+}

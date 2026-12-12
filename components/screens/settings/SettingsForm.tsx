@@ -2,7 +2,8 @@
 /**
  * The settings that work today, wired straight to the settings store: motion
  * (System / Reduce / Full), text size (100-150 %, applied by the AppShell), mute
- * and the four bus volumes. Every change applies at once; nothing is saved yet.
+ * and the four bus volumes. Every change applies at once and is saved in this
+ * browser; when the saved value cannot be read, one line says changes will not last.
  */
 import type { ReactElement } from "react";
 import { Panel } from "@/components/ui/Panel";
@@ -16,6 +17,7 @@ import {
   TEXT_SCALES,
   selectMotionOverride,
   selectMuted,
+  selectPrefsStatus,
   selectTextScale,
   selectVolumes,
   setBusVolume,
@@ -93,12 +95,22 @@ function SoundSettings(): ReactElement {
   );
 }
 
+/** A status region, so a save that fails mid-visit is announced, not only shown. */
+function SavedNote(): ReactElement {
+  const status = useSettingsStore(selectPrefsStatus);
+  return (
+    <p role="status" className="font-ui text-ui-md text-ink-dim">
+      {status === "unreadable" ? SETTINGS_COPY.unreadableNote : SETTINGS_COPY.savedNote}
+    </p>
+  );
+}
+
 export function SettingsForm(): ReactElement {
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-8 py-10">
       <div className="flex flex-col gap-2">
         <h1 className="font-display text-display-lg text-ink">{SETTINGS_COPY.heading}</h1>
-        <p className="font-ui text-ui-md text-ink-dim">{SETTINGS_COPY.resetNote}</p>
+        <SavedNote />
       </div>
       <MotionSetting />
       <TextSizeSetting />

@@ -6,6 +6,8 @@
    (MAP_LABEL_BOX in components/world/map/mapCamera.ts), so the text-size setting must not grow a
    label out of it. The sizes are the ui-sm (13 px) and ui-xs (12 px) type tokens at 100 %, with
    16 px lines so two name lines and a tag row fit: 2 + 6 + 16 + 2 + 16 + 2 + 16 + 6 = 64 px.
+   A one-line name leaves room for a second tag row, which "Coming soon" beside "HL" needs:
+   2 + 6 + 16 + 2 + 16 + 2 + 16 + 6 = 64 px again, with the 2 px row gap below.
    No transitions or animations. */
 
 /* The pressable root: 2 px under the face for the lip. */
@@ -28,7 +30,7 @@
 }
 
 .tags {
-  gap: 4px;
+  gap: 2px 4px;
 }
 
 .tag {

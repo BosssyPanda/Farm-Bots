@@ -1,11 +1,11 @@
 "use client";
 /**
- * The island view's "Concepts" column (brief-ui-w2 step 6): each IB code with
- * its working title and status, under the FIXTURE chip. From 1440 px it is a
- * 320 px column (w-80, so it grows with the text size); from 1024 to 1439 px it is a drawer over the scene, opened
- * by the "Concepts" button (cockpit store drawerOpen). Opening moves focus to the
- * drawer's close button; closing (button or Escape) returns it to "Concepts".
- * Leaving the island closes the drawer. It shows and hides at once: no motion.
+ * The island view's "Concepts" column (brief-ui-w2 step 6), a panel in the AppShell's left slot
+ * under the island bar: each IB code with its working title and status, under the FIXTURE chip.
+ * From 1440 px it fills the slot below the bar; from 1024 to 1439 px it is a drawer over the
+ * slot, opened by the "Concepts" button (cockpit store drawerOpen). Opening moves focus to the
+ * drawer's close button; closing (button or Escape) returns it to "Concepts". Leaving the island
+ * closes the drawer. It shows and hides at once: no motion.
  */
 import { useEffect, useRef, type KeyboardEvent, type ReactElement } from "react";
 import { FixtureChip } from "@/components/screens/FixtureChip";
@@ -15,6 +15,7 @@ import type { IbCode } from "@/fixtures/engine/first-pass/types";
 import { selectDrawerOpen, setDrawerOpen, toggleDrawer, useCockpitStore } from "@/lib/stores/cockpit";
 import { cx } from "@/lib/ui/cx";
 import type { ConceptStatus } from "@/lib/ui/progress";
+import shell from "../shell.module.css";
 import { ISLAND_COPY } from "./copy";
 
 export interface ConceptRow {
@@ -25,10 +26,16 @@ export interface ConceptRow {
 
 const PANEL_ID = "fb-concepts";
 const HEADING_ID = "fb-concepts-heading";
-/** The column scrolls, so it takes keyboard focus itself (axe scrollable-region-focusable). */
-const COLUMN =
-  "flex w-80 shrink-0 flex-col gap-4 overflow-y-auto border-r border-surface-3 bg-surface p-5 focus-visible:focus-ring " +
-  "max-wide:absolute max-wide:inset-y-0 max-wide:left-0 max-wide:z-20 max-wide:shadow-overlay";
+/**
+ * The column scrolls, so it takes keyboard focus itself (axe scrollable-region-focusable), with
+ * the inset ring: flush with the window edge, an outer ring would be clipped. The open drawer
+ * covers the slot at the overlay layer.
+ */
+const COLUMN = cx(
+  shell.panel,
+  "flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto border-r border-surface-3 bg-surface p-5 focus-visible:focus-ring-inset",
+  "max-wide:absolute max-wide:inset-0 max-wide:z-(--fb-z-overlay) max-wide:shadow-overlay",
+);
 
 function ConceptList({ rows }: { readonly rows: readonly ConceptRow[] }): ReactElement {
   return (
@@ -65,7 +72,7 @@ export function ConceptsPanel({ rows }: { readonly rows: readonly ConceptRow[] }
   };
   return (
     <>
-      <div className="absolute top-4 left-4 z-10 wide:hidden">
+      <div className={cx(shell.interactive, "m-4 self-start wide:hidden")}>
         <Button ref={toggleRef} size="sm" onClick={toggleDrawer} aria-expanded={open} aria-controls={PANEL_ID}>
           {ISLAND_COPY.concepts}
         </Button>

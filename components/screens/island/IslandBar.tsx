@@ -1,12 +1,14 @@
 /**
- * The island view's part of the top bar: back to the map, the island's progress
- * ring, its name (the page's h1) and its goal in Bossy's words. Static: no motion
- * of its own.
+ * The island view's first panel in the AppShell's left slot (brief-ui-w3b step 5; it was the
+ * top bar's slot): back to the map, the island's progress ring, its name (the page's h1) and its
+ * goal in Bossy's words, on the Concepts column's surface. Static: no motion of its own.
  */
 import type { ReactElement } from "react";
 import { PressableLink } from "@/components/ui/PressableLink";
 import { ProgressRing } from "@/components/ui/ProgressRing";
 import { conceptsDoneText } from "@/components/screens/copy";
+import { cx } from "@/lib/ui/cx";
+import shell from "../shell.module.css";
 import { ISLAND_COPY, quotedGoal } from "./copy";
 
 export interface IslandBarProps {
@@ -16,9 +18,11 @@ export interface IslandBarProps {
   readonly total: number;
 }
 
+const BAR = "flex min-w-0 items-center gap-4 border-r border-b border-surface-3 bg-surface p-5";
+
 export function IslandBar({ name, goal, done, total }: IslandBarProps): ReactElement {
   return (
-    <div className="flex min-w-0 flex-1 items-center gap-4">
+    <div data-panel="island-bar" className={cx(shell.panel, BAR)}>
       <PressableLink href="/map" variant="ghost" size="sm" icon="chevron" iconClassName="rotate-180" aria-label={ISLAND_COPY.backLabel}>
         {ISLAND_COPY.back}
       </PressableLink>

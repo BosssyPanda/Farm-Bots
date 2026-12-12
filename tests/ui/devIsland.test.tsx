@@ -1,0 +1,64 @@
+import { render, screen, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import DevIslandPage, { dynamicParams, generateMetadata, generateStaticParams } from "@/app/dev/island/[id]/page";
+import { arrangementParam } from "@/components/screens/arrangement";
+import { SHELL_COPY } from "@/components/screens/copy";
+import { ISLAND_COPY } from "@/components/screens/island/copy";
+import { islandAvailability } from "@/lib/ui/availability";
+import { ISLAND_IDS, getIsland, resetAvailability } from "./lib/registryMock";
+import { resetShellState, stubShellGlobals } from "./lib/shellEnv";
+
+vi.mock("@/lib/audio/bus", () => ({ getAudioBus: () => ({ playSfx: () => undefined, unlock: async () => "running" }) }));
+vi.mock("@/components/screens/worldStage", () => import("./lib/worldStageMock"));
+vi.mock("@/components/world/islands/registry", () => import("./lib/registryMock"));
+
+beforeEach(() => {
+  stubShellGlobals();
+});
+
+afterEach(() => {
+  resetShellState();
+  resetAvailability();
+});
+
+type Search = Readonly<Record<string, string | string[] | undefined>>;
+
+function propsOf(id: string, search: Search = {}): { params: Promise<{ id: string }>; searchParams: Promise<Search> } {
+  return { params: Promise.resolve({ id }), searchParams: Promise.resolve(search) };
+}
+
+describe("/dev/island/[id], the private full island screen", () => {
+  it("exists for the 9 registry islands only and is labelled a dev page, kept out of search", async () => {
+    expect(generateStaticParams()).toEqual(ISLAND_IDS.map((id) => ({ id })));
+    expect(dynamicParams).toBe(false);
+    await expect(generateMetadata(propsOf("home-farm"))).resolves.toEqual({
+      title: "Home Farm | Farm Bots dev",
+      robots: { index: false, follow: false },
+    });
+    await expect(DevIslandPage(propsOf("not-an-island"))).rejects.toMatchObject({ digest: expect.stringMatching(/;404$/) });
+  });
+
+  it("shows the full screen for a coming-soon island: the bar and the Concepts column in the left slot", async () => {
+    expect(islandAvailability(getIsland("home-farm"))).toBe("coming-soon");
+    const { container } = render(await DevIslandPage(propsOf("home-farm")));
+    const banner = screen.getByRole("banner");
+    expect(within(banner).getByText(ISLAND_COPY.devPage)).toBeInTheDocument();
+    expect(within(banner).getByText(SHELL_COPY.fixtureChip)).toBeInTheDocument();
+    const slot = container.querySelector<HTMLElement>('[data-slot="left"]');
+    if (!slot) throw new Error("no left slot");
+    expect(within(slot).getByRole("heading", { level: 1, name: "Home Farm" })).toBeInTheDocument();
+    expect(within(slot).getByRole("region", { name: ISLAND_COPY.concepts })).toBeInTheDocument();
+    expect(screen.queryByText(ISLAND_COPY.comingSoon)).toBeNull();
+    expect(container.querySelector(".ds")).toHaveAttribute("data-arrangement", "docked");
+  });
+
+  it("takes ?arrangement=floating or docked, and refuses anything else instead of ignoring it", async () => {
+    const { container } = render(await DevIslandPage(propsOf("market-town", { arrangement: "floating" })));
+    expect(container.querySelector(".ds")).toHaveAttribute("data-arrangement", "floating");
+    expect(arrangementParam(undefined)).toBeUndefined();
+    expect(arrangementParam("docked")).toBe("docked");
+    expect(() => arrangementParam("stacked")).toThrow(RangeError);
+    expect(() => arrangementParam(["floating", "docked"])).toThrow(RangeError);
+    await expect(DevIslandPage(propsOf("market-town", { arrangement: "sideways" }))).rejects.toThrow(RangeError);
+  });
+});

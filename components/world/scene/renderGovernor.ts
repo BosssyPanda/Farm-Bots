@@ -24,7 +24,7 @@ export interface GovernorInput {
   readonly playing: boolean;
   /** CameraControls is damping or running a transition. */
   readonly cameraMoving: boolean;
-  /** Bossy is still gliding to the drone's tile. */
+  /** Bossy is still gliding to the drone's tile, or his prep (lift, bob, rotors) is still moving. */
   readonly bossyMoving: boolean;
   /** A World Map island is still rising to or settling from its highlight lift. */
   readonly liftMoving: boolean;
@@ -34,13 +34,15 @@ export interface GovernorInput {
   readonly frameChanged: boolean;
   /** Ambient scenery animates (the windmill); never true under reduced motion. */
   readonly ambient: boolean;
+  /** A run waits for its reply: Bossy's prep animates (a still pose under reduced motion, so no frames then). */
+  readonly waiting: boolean;
 }
 
 export function decideFrameRate(input: GovernorInput): GovernorFps {
   if (input.documentHidden || !input.canvasOnScreen || input.contextLost) return STILL_FPS;
   const changing = input.cameraMoving || input.bossyMoving || input.liftMoving || input.hoverChanged || input.frameChanged;
   if (input.reducedMotion) return changing ? MOTION_FPS : STILL_FPS;
-  if (changing || input.playing) return MOTION_FPS;
+  if (changing || input.playing || input.waiting) return MOTION_FPS;
   return input.ambient ? AMBIENT_FPS : STILL_FPS;
 }
 

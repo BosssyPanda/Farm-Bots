@@ -4,8 +4,10 @@ import type { AudioBusName, MotionOverride } from "@/lib/stores/settings";
 export const SETTINGS_COPY = {
   pageTitle: "Settings · Farm Bots",
   heading: "Settings",
-  /** True until saves arrive: the settings store lives in memory (lib/stores/settings.ts). */
-  resetNote: "Settings reset when you reload the page, until saves arrive.",
+  /** The four preference groups persist in this browser (lib/ui/prefsStorage.ts). */
+  savedNote: "Settings are saved in this browser.",
+  /** prefsStatus "unreadable": a saved value this version cannot read, so nothing is written over it. */
+  unreadableNote: "Your saved settings could not be read, so changes last until you reload.",
   motion: {
     label: "Motion",
     hint: "System follows your computer's reduce-motion setting.",

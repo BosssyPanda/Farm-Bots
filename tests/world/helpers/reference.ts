@@ -1,5 +1,5 @@
 import type { FarmModel } from "@/lib/sim/farmModel";
-import { EMPTY_TILE, type Frame, type PlotSize, type TileState, type WatchValue } from "@/lib/sim/types";
+import { EMPTY_TILE, emptyStart, type Frame, type PlotSize, type StartFrame, type TileState, type WatchValue } from "@/lib/sim/types";
 
 /** A replay state as plain data, so FarmModel can be compared with an independent fold. */
 export interface PlainState {
@@ -15,26 +15,37 @@ function tileIndex(key: string, plot: PlotSize): number {
 }
 
 /**
- * Reference replay for the tests: an empty plot (contract handoff 1, rule 1), then each frame's
- * `d` and `w` merged in order (rule 3). Deliberately naive: no typed arrays, no snapshots.
+ * Reference replay for the tests: the start frame (M1 step 6: its plot, drone and non-empty tiles), then
+ * each frame's `d` and `w` merged in order (handoff rule 3). Deliberately naive: no typed arrays, no snapshots.
  */
-export function referenceReplay(frames: ReadonlyArray<Frame>, count: number, plot: PlotSize): PlainState {
-  const tiles: TileState[] = Array.from({ length: plot.width * plot.height }, () => EMPTY_TILE);
+export function referenceFromStart(start: StartFrame, frames: ReadonlyArray<Frame>, count: number): PlainState {
+  const tiles: TileState[] = Array.from({ length: start.width * start.height }, () => EMPTY_TILE);
+  for (const [key, tile] of Object.entries(start.d)) tiles[tileIndex(key, start)] = tile;
   let watches: Record<string, WatchValue> = {};
   let tick = 0;
-  let drone = { x: 0, y: 0 };
+  let drone = { x: start.x, y: start.y };
   for (const frame of frames.slice(0, count)) {
     tick = frame.t;
     drone = { x: frame.x, y: frame.y };
-    for (const [key, tile] of Object.entries(frame.d)) tiles[tileIndex(key, plot)] = tile;
+    for (const [key, tile] of Object.entries(frame.d)) tiles[tileIndex(key, start)] = tile;
     watches = { ...watches, ...frame.w };
   }
   return { tick, drone, tiles, watches };
 }
 
+/** The reference replay from an empty plot (contract handoff 1, rule 1). */
+export function referenceReplay(frames: ReadonlyArray<Frame>, count: number, plot: PlotSize): PlainState {
+  return referenceFromStart(emptyStart(plot), frames, count);
+}
+
+/** The state an end keyframe describes on top of a start: the start's tiles plus every tile and watch it lists. */
+export function keyframeFromStart(start: StartFrame, end: Frame): PlainState {
+  return referenceFromStart(start, [end], 1);
+}
+
 /** The state an end keyframe describes on its own: an empty plot plus every tile and watch it lists. */
 export function keyframeState(end: Frame, plot: PlotSize): PlainState {
-  return referenceReplay([end], 1, plot);
+  return keyframeFromStart(emptyStart(plot), end);
 }
 
 /** FarmModel's current state as plain data. */

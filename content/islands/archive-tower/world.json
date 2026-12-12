@@ -1,6 +1,7 @@
 {
   "v": 1,
   "id": "archive-tower",
+  "look": "placeholder",
   "anchor": {
     "x": 12.5,
     "z": -47

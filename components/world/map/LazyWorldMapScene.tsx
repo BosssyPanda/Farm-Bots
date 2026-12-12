@@ -12,6 +12,8 @@ export interface WorldMapSceneProps {
   readonly className?: string;
   /** /dev/world's renderer readout only (draw calls, triangles); outside the [ui] contract, which never sets it. */
   readonly onRendererStats?: (stats: RendererStats) => void;
+  /** /dev/world's `?nowebgl=1` only: show the sky as if WebGL were off. Outside the [ui] contract. */
+  readonly forceNoWebGL?: boolean;
 }
 
 /** The World Map scene, loaded on the client only. While it loads, an empty busy box holds its place. */

@@ -8,10 +8,11 @@
  */
 import { useSyncExternalStore } from "react";
 import { selectMotionOverride, useSettingsStore, type MotionOverride } from "@/lib/stores/settings";
+import { REDUCED_MOTION_QUERY } from "./prefsSchema";
 
 export type MotionPolicy = "reduce" | "full";
 
-export const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
+export { REDUCED_MOTION_QUERY };
 
 export function resolveMotionPolicy(override: MotionOverride, systemPrefersReduced: boolean): MotionPolicy {
   if (override === "reduce" || override === "full") return override;
@@ -23,7 +24,7 @@ export function resolveMotionPolicy(override: MotionOverride, systemPrefersReduc
  * engines). No matchMedia means the OS preference cannot be expressed, which
  * prefers-reduced-motion itself defines as "no-preference".
  */
-function reducedMotionQuery(): MediaQueryList | null {
+export function reducedMotionQuery(): MediaQueryList | null {
   if (typeof window === "undefined" || typeof window.matchMedia !== "function") return null;
   return window.matchMedia(REDUCED_MOTION_QUERY);
 }

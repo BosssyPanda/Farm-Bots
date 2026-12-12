@@ -1,0 +1,6 @@
+{
+  "label": "fixture: hand-made start frame with crops planted before tick 0",
+  "removedBy": "backend M1 step 6 real envelopes",
+  "provenance": "hand-made by the play lane's [world] helper, 2026-12-12, to the StartFrame shape of fixtures/engine/first-pass/types.ts (M1 step 6); not engine output",
+  "sha256": "8f8fa6947e21c736d39e9f254b12fe62f5136ba55605daadd078fda98d764af5"
+}

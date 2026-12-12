@@ -1,6 +1,7 @@
 {
   "v": 1,
   "id": "home-farm",
+  "look": "placeholder",
   "anchor": {
     "x": 0,
     "z": 0

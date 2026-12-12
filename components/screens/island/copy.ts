@@ -4,6 +4,10 @@ import type { ConceptStatus } from "@/lib/ui/progress";
 export const ISLAND_COPY = {
   back: "Map",
   backLabel: "Back to the map",
+  /** Founder ruling 2026-12-12 ("Locked, 'coming soon'"): the island's whole view until its look is approved live. */
+  comingSoon: "Coming soon",
+  /** The dev route's label (brief-ui-w3b addendum 2): the full island screen, never shown to the founder. */
+  devPage: "Dev page: full island screen",
   concepts: "Concepts",
   closeConcepts: "Close concepts",
   status: {
@@ -17,6 +21,11 @@ export const ISLAND_COPY = {
 /** "Home Farm · Farm Bots": the browser tab title. */
 export function islandPageTitle(name: string): string {
   return `${name} · Farm Bots`;
+}
+
+/** "Home Farm | Farm Bots dev": the dev route's tab title, named like /dev/ui's. */
+export function devIslandPageTitle(name: string): string {
+  return `${name} | Farm Bots dev`;
 }
 
 /** The island's goal is Bossy speaking, so it shows in quotes. */

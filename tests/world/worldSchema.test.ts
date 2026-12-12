@@ -8,6 +8,7 @@ const FILE = "content/islands/market-town/world.json";
 const VALID = {
   v: 1,
   id: "market-town",
+  look: "placeholder",
   anchor: { x: -52, z: -18 },
   radius: 12.5,
   model: null,
@@ -55,6 +56,10 @@ describe("parseIslandWorld (content/islands/<id>/world.json)", () => {
     expect(Object.isFrozen(world.approach)).toBe(true);
   });
 
+  it("accepts an approved look", () => {
+    expect(parseIslandWorld(withField("look", "approved"), FILE).look).toBe("approved");
+  });
+
   it("accepts asset, music and unlock keys plus finite approach points", () => {
     const filled = {
       ...VALID,
@@ -80,6 +85,8 @@ describe("parseIslandWorld (content/islands/<id>/world.json)", () => {
     ["an infinite radius", withField("radius", Number.POSITIVE_INFINITY), "radius", "must be a finite number, got Infinity"],
     ["a zero radius", withField("radius", 0), "radius", "must be above 0, got 0"],
     ["a display name as id", withField("id", "Market Town"), "id", 'must be a lowercase kebab-case island id, got "Market Town"'],
+    ["no look", without("look"), "look", "is missing"],
+    ["a look that is not one of the two", withField("look", "final"), "look", 'must be one of "placeholder", "approved", got "final"'],
     ["an empty model key", withField("model", ""), "model", 'must be a non-empty string or null, got ""'],
     ["an approach that is not a list", withField("approach", {}), "approach", "must be an array, got an object"],
     [
@@ -105,6 +112,8 @@ describe("the nine world.json files", () => {
     expect(world.anchor).toEqual({ x, z });
     expect(world.radius).toBeGreaterThanOrEqual(PLATEAU_HALF_DIAGONAL_M);
     expect([world.model, world.mapProxy, world.music, world.unlock]).toEqual([null, null, null, null]);
+    // Founder ruling 2026-12-12: every island stays a placeholder until its real look is approved.
+    expect(world.look).toBe("placeholder");
     expect(world.approach).toEqual([]);
   });
 });

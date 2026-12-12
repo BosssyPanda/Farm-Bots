@@ -7,14 +7,19 @@ import { MAP_COPY } from "../../components/screens/map/copy";
 import { WCAG22_AA_TAGS, runAxe, type AxeSummary } from "../qa/lib/axe";
 
 /**
- * The wave-2 screens in a real browser (brief-ui-w2 step 8): /title, /map,
- * /island/[id] and /settings. Desktop widths only (founder ruling 2026-12-12):
- * the label-box checks run at 1024 x 768, 1440 x 900 and 1920 x 1080; the rest
- * at 1440 x 900. Every page: axe with the WCAG 2.2 AA rules has 0 serious and
- * 0 critical findings, and no page or console errors.
+ * The new screens in a real browser (brief-ui-w2 step 8, brief-ui-w3b step 8): /title, /map,
+ * /island/[id], /settings and the private /dev/island/[id]. Desktop widths only (founder ruling
+ * 2026-12-12): the label-box checks run at 1024 x 768, 1440 x 900 and 1920 x 1080; the rest at
+ * 1440 x 900. Every page: axe with the WCAG 2.2 AA rules has 0 serious and 0 critical findings,
+ * and no page or console errors.
  *
- * Needs [world]'s registry, map camera and scenes (components/world/islands,
- * components/world/map). Run after `next build`, under the heavy-job lock:
+ * The world fills the window (founder ruling 2026-12-12): one stage in the AppShell's world layer,
+ * so /map and /island/<id> have exactly one canvas and /title and /settings none. Every island is
+ * coming soon today, so /island/home-farm is its coming-soon page over the map.
+ *
+ * Needs [world]'s registry, map camera and stage (components/world/islands, components/world/map,
+ * components/world/stage). /dev/ answers 404 only on Vercel production, so `next start` serves it.
+ * Run after `next build`, under the heavy-job lock:
  *   lockf -k -t 1800 ~/Developer/.farm-bots-heavy.lock npx playwright test e2e/ui/screens.pw.ts
  */
 
@@ -42,6 +47,8 @@ const HTTP_NOT_FOUND = 404;
 const MAX_TABS = 30;
 /** WebGL start-up on a cold page; the scene is lazy-loaded. */
 const CANVAS_TIMEOUT_MS = 20_000;
+/** An empty spot for a click: inside the window, clear of the header, the left slot and centred cards. */
+const EMPTY_SPOT_INSET_PX = 40;
 
 interface OpenedPage {
   readonly context: BrowserContext;
@@ -80,6 +87,26 @@ function baseUrlOf(baseURL: string | undefined): string {
 const islandNav = (page: Page): Locator => page.getByRole("navigation", { name: MAP_COPY.islandsLabel });
 const islandLinks = (page: Page): Locator => islandNav(page).getByRole("link");
 const sceneRoot = (page: Page): Locator => page.locator("[data-highlighted]").first();
+const stageView = (page: Page): Locator => page.locator("[data-stage-view]");
+
+/** Once the stage has loaded, exactly one canvas: the shell's world layer, never a page's own scene. */
+async function expectOneCanvas(page: Page): Promise<void> {
+  await expect(page.locator("canvas").first()).toBeVisible({ timeout: CANVAS_TIMEOUT_MS });
+  await expect(page.locator("canvas")).toHaveCount(1);
+  await expect(page.locator('[data-layer="world"] canvas')).toHaveCount(1);
+}
+
+/** Clicks at (x, y) and returns the tag of the element the pointer landed on. */
+async function clickTarget(page: Page, x: number, y: number): Promise<string> {
+  await page.evaluate(() => {
+    const record = (event: Event): void => {
+      document.documentElement.dataset.e2eClickTarget = event.target instanceof Element ? event.target.tagName.toLowerCase() : "none";
+    };
+    document.addEventListener("pointerdown", record, { once: true, capture: true });
+  });
+  await page.mouse.click(x, y);
+  return (await page.locator("html").getAttribute("data-e2e-click-target")) ?? "none";
+}
 
 async function expectCleanAxe(page: Page, name: string): Promise<AxeSummary> {
   const axe = await runAxe(page, { tags: WCAG22_AA_TAGS });
@@ -131,23 +158,26 @@ test("/title: Play reaches the World Map", async ({ browser, baseURL }) => {
   await finish(opened, "/title then /map");
 });
 
-test("/map: 9 island links in unlock order, reachable by Tab, highlighting the scene", async ({ browser, baseURL }) => {
+test("/map: 9 coming-soon labels in unlock order, reachable by Tab, highlighting the stage", async ({ browser, baseURL }) => {
   const opened = await open(browser, baseUrlOf(baseURL), "/map");
   const { page } = opened;
   const links = islandLinks(page);
   await expect(links).toHaveCount(ISLANDS.length);
-  expect(await links.evaluateAll((elements) => elements.map((element) => element.getAttribute("href")))).toEqual(
-    ISLANDS.map((id) => `/island/${id}`),
+  const states = await links.evaluateAll((elements) =>
+    elements.map((element) => [element.closest("li")?.getAttribute("data-island"), element.getAttribute("href"), element.getAttribute("aria-disabled")]),
   );
+  expect(states).toEqual(ISLANDS.map((id) => [id, null, "true"]));
+  await expect(links.filter({ hasText: MAP_COPY.comingSoonTag })).toHaveCount(ISLANDS.length);
   await expect(page.getByText(SHELL_COPY.fixtureChip)).toBeVisible();
+  await expectOneCanvas(page);
 
   const reached: string[] = [];
   for (let tab = 0; tab < MAX_TABS && reached.length < ISLANDS.length; tab += 1) {
     await page.keyboard.press("Tab");
-    const href = await page.evaluate(() => document.activeElement?.getAttribute("href") ?? "");
-    if (href.startsWith("/island/")) reached.push(href);
+    const island = await page.evaluate(() => document.activeElement?.closest("li[data-island]")?.getAttribute("data-island") ?? "");
+    if (island !== "" && !reached.includes(island)) reached.push(island);
   }
-  expect(reached).toEqual(ISLANDS.map((id) => `/island/${id}`));
+  expect(reached).toEqual([...ISLANDS]);
 
   await links.nth(1).hover();
   await expect(sceneRoot(page)).toHaveAttribute("data-highlighted", ISLANDS[1]);
@@ -180,13 +210,47 @@ for (const viewport of LABEL_VIEWPORTS) {
   });
 }
 
-test("/island/home-farm shows the island name and its scene", async ({ browser, baseURL }) => {
+for (const route of ["/title", "/settings"]) {
+  test(`${route} mounts no canvas`, async ({ browser, baseURL }) => {
+    const opened = await open(browser, baseUrlOf(baseURL), route);
+    const { page } = opened;
+    await page.waitForLoadState("networkidle");
+    await expect(page.locator("canvas")).toHaveCount(0);
+    await expect(stageView(page)).toHaveCount(0);
+    await finish(opened, route);
+  });
+}
+
+test("/island/home-farm is coming soon: name, goal, Coming soon and the way back, over the map", async ({ browser, baseURL }) => {
   const opened = await open(browser, baseUrlOf(baseURL), "/island/home-farm");
   const { page } = opened;
+  const card = page.getByRole("region", { name: "Home Farm" });
+  await expect(card.getByRole("heading", { level: 1, name: "Home Farm" })).toBeVisible();
+  await expect(card.getByText(ISLAND_COPY.comingSoon)).toBeVisible();
+  await expect(card.getByRole("link", { name: ISLAND_COPY.backLabel })).toHaveAttribute("href", "/map");
+  await expect(page.getByRole("region", { name: ISLAND_COPY.concepts })).toHaveCount(0);
+  await expectOneCanvas(page);
+  await expect(stageView(page)).toHaveAttribute("data-stage-view", "map");
+  const size = MAIN_VIEWPORT;
+  expect(await clickTarget(page, size.width - EMPTY_SPOT_INSET_PX, size.height - EMPTY_SPOT_INSET_PX)).toBe("canvas");
+  await finish(opened, "/island/home-farm");
+});
+
+test("/dev/island/home-farm shows the full island screen over its scene, and an empty spot reaches the canvas", async ({
+  browser,
+  baseURL,
+}) => {
+  const opened = await open(browser, baseUrlOf(baseURL), "/dev/island/home-farm");
+  const { page } = opened;
+  await expect(page.getByText(ISLAND_COPY.devPage)).toBeVisible();
   await expect(page.getByRole("heading", { level: 1, name: "Home Farm" })).toBeVisible();
   await expect(page.getByRole("region", { name: ISLAND_COPY.concepts })).toBeVisible();
-  await expect(page.locator("canvas").first()).toBeVisible({ timeout: CANVAS_TIMEOUT_MS });
-  await finish(opened, "/island/home-farm");
+  await expectOneCanvas(page);
+  await expect(stageView(page)).toHaveAttribute("data-stage-view", "island");
+  const size = MAIN_VIEWPORT;
+  expect(await clickTarget(page, size.width - EMPTY_SPOT_INSET_PX, size.height / 2)).toBe("canvas");
+  expect(await clickTarget(page, EMPTY_SPOT_INSET_PX, size.height / 2)).not.toBe("canvas");
+  await finish(opened, "/dev/island/home-farm");
 });
 
 test("/island/not-an-island answers 404", async ({ browser, baseURL }) => {
@@ -212,4 +276,23 @@ test("/settings: Reduce survives a client-side move to the map", async ({ browse
   await expect(islandLinks(page)).toHaveCount(ISLANDS.length);
   await expect(page.locator("[data-motion]").first()).toHaveAttribute("data-motion", "reduce");
   await finish(opened, "/settings then /map");
+});
+
+test("/settings: saved motion and text size apply on reload before any app code runs", async ({ browser, baseURL }) => {
+  const opened = await open(browser, baseUrlOf(baseURL), "/settings");
+  const { page, context } = opened;
+  try {
+    const motion = page.getByRole("radiogroup", { name: SETTINGS_COPY.motion.label });
+    await motion.getByRole("radio", { name: SETTINGS_COPY.motion.options.reduce }).click();
+    await page.getByRole("slider", { name: SETTINGS_COPY.textSize }).focus();
+    await page.keyboard.press("End");
+    await expect(page.getByRole("status")).toHaveText(SETTINGS_COPY.savedNote);
+    // With the app's scripts refused, only the root layout's inline pre-paint script can set these.
+    await context.route("**/_next/static/chunks/**", (route) => route.abort());
+    await page.reload({ waitUntil: "load" });
+    await expect(page.locator("html")).toHaveAttribute("data-motion", "reduce");
+    expect(await page.evaluate(() => document.documentElement.style.fontSize)).toBe("150%");
+  } finally {
+    await context.close();
+  }
 });

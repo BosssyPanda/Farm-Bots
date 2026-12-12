@@ -1,0 +1,139 @@
+"use client";
+/**
+ * The AppShell's layers (brief-ui-w3b steps 2-5), in DOM order: the top bar, main#main (the
+ * panels layer) and the world layer with [world]'s stage. Stacking comes from the tokens.json
+ * z-indexes in shell.module.css (world < panels < chrome < overlay), never from this order.
+ *
+ * main holds the narrow-window notice and the game: the content box, the left and right panel
+ * slots, and the named slots the approved page brief will position (addendum 3: the HUD layer,
+ * the slim control bar, the foldable code card, run progress, the results card). Each named
+ * slot renders only when a screen fills it, unstyled until that brief; none is filled today,
+ * and the HUD counters stay empty (save scope: no crop or resource counts yet).
+ *
+ * The slot widths are the cockpit store's column widths (tokens.json cockpitColumnsPx), as
+ * custom properties shared with the world view, and useWorldInsets reports what the docked
+ * chrome and panels cover for the stage. Static: no motion.
+ */
+import { useMemo, useRef, type CSSProperties, type ReactElement, type ReactNode } from "react";
+import type { ShellArrangement } from "@/lib/design/theme.mjs";
+import { selectColumnWidth, useCockpitStore } from "@/lib/stores/cockpit";
+import { cx } from "@/lib/ui/cx";
+import styles from "./shell.module.css";
+import { useWorldInsets, type InsetTargets } from "./useWorldInsets";
+import { LazyWorldStage } from "./worldStage";
+
+/** The page brief's HUD pieces (founder asks 2026-12-12: "Game HUD pieces"). */
+export interface HudSlots {
+  readonly nameBadge?: ReactNode;
+  readonly objectiveChip?: ReactNode;
+  /** Stays empty until the deeper pass: the save-scope ruling shows no crop or resource counts. */
+  readonly counters?: ReactNode;
+  readonly hint?: ReactNode;
+}
+
+export interface ShellSlots {
+  /** Docked flush to the left window edge below the chrome, or floating; each panel inside takes the pointer. */
+  readonly left?: ReactNode;
+  readonly right?: ReactNode;
+  readonly hud?: HudSlots;
+  readonly controlBar?: ReactNode;
+  /** Folds away; its fold state is the cockpit store's codeCardFolded. */
+  readonly codeCard?: ReactNode;
+  readonly runProgress?: ReactNode;
+  readonly resultsCard?: ReactNode;
+}
+
+export interface ShellLayersProps extends ShellSlots {
+  readonly arrangement: ShellArrangement;
+  readonly mainId: string;
+  /** The top bar's contents; null for none (the title poster). */
+  readonly header: ReactNode;
+  readonly notice: ReactNode;
+  readonly world: boolean;
+  readonly contentClassName?: string;
+  readonly children?: ReactNode;
+}
+
+const HEADER = "flex items-center gap-x-6 border-b border-surface-3 bg-surface px-5 py-2 max-laptop:hidden";
+const MAIN = "flex min-h-0 flex-1 flex-col focus-visible:outline-none focus-visible:[box-shadow:none]";
+const HUD_PARTS = [
+  ["nameBadge", "hud-name-badge"],
+  ["objectiveChip", "hud-objective-chip"],
+  ["counters", "hud-counters"],
+  ["hint", "hud-hint"],
+] as const;
+
+function filled(node: ReactNode): boolean {
+  return node !== undefined && node !== null && node !== false;
+}
+
+function Hud({ hud }: { readonly hud: HudSlots }): ReactElement | null {
+  const parts = HUD_PARTS.filter(([key]) => filled(hud[key]));
+  if (parts.length === 0) return null;
+  return (
+    <div data-layer="hud">
+      {parts.map(([key, slot]) => (
+        <div key={slot} data-slot={slot}>
+          {hud[key]}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function NamedSlot({ name, children }: { readonly name: string; readonly children: ReactNode }): ReactElement | null {
+  return filled(children) ? <div data-slot={name}>{children}</div> : null;
+}
+
+function slotWidths(left: number | null, right: number | null): CSSProperties {
+  const px = (width: number | null): string => `${width ?? 0}px`;
+  return { "--fb-slot-left": px(left), "--fb-slot-right": px(right) } as CSSProperties;
+}
+
+export function ShellLayers(props: ShellLayersProps): ReactElement {
+  const { arrangement, mainId, header, notice, world, contentClassName, children, left, right, hud } = props;
+  const headerRef = useRef<HTMLElement>(null);
+  const leftRef = useRef<HTMLDivElement>(null);
+  const rightRef = useRef<HTMLDivElement>(null);
+  const targets = useMemo<InsetTargets>(() => ({ header: headerRef, left: leftRef, right: rightRef }), []);
+  const leftWidth = useCockpitStore(selectColumnWidth("left"));
+  const rightWidth = useCockpitStore(selectColumnWidth("right"));
+  const hasHeader = filled(header);
+  const hasLeft = filled(left);
+  const hasRight = filled(right);
+  useWorldInsets(arrangement, targets, [hasHeader && "header", hasLeft && "left", hasRight && "right"].filter(Boolean).join());
+  const content = cx("flex min-h-0 flex-1", world && "absolute inset-0", contentClassName ?? "flex-col");
+  return (
+    <>
+      {hasHeader && (
+        <header ref={headerRef} className={cx(HEADER, styles.chrome)}>
+          {header}
+        </header>
+      )}
+      <main id={mainId} tabIndex={-1} className={cx(MAIN, world ? styles.panels : styles.flow, !hasHeader && styles.noChrome)}>
+        {notice}
+        <div data-game className={styles.game} style={slotWidths(hasLeft ? leftWidth : null, hasRight ? rightWidth : null)}>
+          <div className={content}>{children}</div>
+          {hasLeft && (
+            <div ref={leftRef} data-slot="left" className={cx(styles.slot, styles.left)}>
+              {left}
+            </div>
+          )}
+          {hasRight && (
+            <div ref={rightRef} data-slot="right" className={cx(styles.slot, styles.right)}>
+              {right}
+            </div>
+          )}
+          {hud && <Hud hud={hud} />}
+          <NamedSlot name="control-bar">{props.controlBar}</NamedSlot>
+          <NamedSlot name="code-card">{props.codeCard}</NamedSlot>
+          <NamedSlot name="run-progress">{props.runProgress}</NamedSlot>
+          <NamedSlot name="results-card">{props.resultsCard}</NamedSlot>
+        </div>
+      </main>
+      <div data-layer="world" className={styles.world}>
+        <LazyWorldStage />
+      </div>
+    </>
+  );
+}

@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it } from "vitest";
 import type { ConceptProgress } from "@/fixtures/engine/first-pass/types";
-import type { RunDone } from "@/lib/ui/runTypes";
+import type { RunDone, RunSubmissionV2 } from "@/lib/ui/runTypes";
 import {
   SESSION_PHASES,
   endStageAutoplay,
@@ -23,7 +23,7 @@ import {
   type RunPhase,
   type SessionPhase,
 } from "@/lib/stores/session";
-import { getObjective } from "@/lib/ui/content";
+import { getObjective, objectivesFor } from "@/lib/ui/content";
 import { buildSubmission } from "@/lib/ui/loop";
 import { getProgress } from "@/lib/ui/progress";
 import { codeHash } from "@/lib/ui/run/fixtureProgress";
@@ -32,10 +32,10 @@ import { fixtureDone } from "./lib/runFixtures";
 
 const OBJECTIVE = "first-sprout";
 const FILE = "Strategy.java";
-/** Ticks of the canned pass (handoff 1 envelope 1-ok-mix) and of the long pass (5-frames-truncated). */
-const PASS_TICKS = 22;
+/** Ticks of backend's real first-sprout pass (handoff 3, af7c0d1) and of the long pass (5-frames-truncated). */
+const PASS_TICKS = 9;
 const LONG_PASS_TICKS = 2885;
-const FASTER_TICKS = 10;
+const FASTER_TICKS = 5;
 
 const state = () => useSessionStore.getState();
 const homeFarm = () => selectIslandProgress("home-farm")(state());
@@ -155,7 +155,7 @@ describe("session store: what the loop keeps for this visit", () => {
 
   it("keeps the latest reply's replay for the stage: a new key per reply, fresh until it ends", async () => {
     await openChallenge(OBJECTIVE);
-    expect(selectStageReplay(state())).toEqual({ run: null, key: "none", autoplay: false });
+    expect(selectStageReplay(state())).toEqual({ run: null, islandId: null, key: "none", autoplay: false });
     const passed = await ran("pass");
     recordRun(passed, "hash-pass");
     const first = selectStageReplay(state());
@@ -172,6 +172,24 @@ describe("session store: what the loop keeps for this visit", () => {
     recordRun(crashed, "hash-crash");
     expect(selectStageReplay(state()).run).toBe(crashed.response.run);
     expect(selectStageReplay(state()).key).not.toBe(second.key);
+  });
+
+  it("names the island of the objective each reply answers, so the stage replays it there only", async () => {
+    await openChallenge(OBJECTIVE);
+    recordRun(await ran("pass"), "hash-home");
+    expect(selectStageReplay(state()).islandId).toBe("home-farm");
+    // A refused run on Market Town: no save, so the challenge need not be open there.
+    const market = objectivesFor("market-town")[0];
+    const submission: RunSubmissionV2 = {
+      v: 2,
+      mode: "run",
+      objectiveId: market.id,
+      wrapper: market.wrapper,
+      files: market.starter.map(({ name, content }) => ({ name, content })),
+      save: null,
+    };
+    recordRun(await fixtureDone("gate-error", submission), "hash-market");
+    expect(selectStageReplay(state())).toMatchObject({ islandId: "market-town", run: null, autoplay: true });
   });
 
   it("takes only fixture outcomes for the run bar's FIXTURE control", () => {

@@ -3,28 +3,35 @@
  * one volume per audio bus, mute, and the text size. Read by useMotionPolicy(),
  * lib/audio/bus.ts and the AppShell (components/screens/TextScaleSync.tsx).
  *
- * In memory only: lib/save (M1.9) will persist it. Until then a reload resets
- * every setting to DEFAULT_SETTINGS.
+ * Those four groups persist in this browser (brief-ui-w3b step 7): lib/ui/prefsSync.ts loads
+ * them when a new screen mounts and saves every change through lib/ui/prefsStorage.ts.
+ * prefsStatus says where they came from; "unreadable" means a saved value exists that this
+ * version cannot read, so the defaults are in use and nothing is written over it.
  */
 import { create } from "zustand";
+import {
+  AUDIO_BUSES,
+  MOTION_OVERRIDES,
+  TEXT_SCALES,
+  isMotionOverride,
+  isTextScale,
+  isVolume,
+  type AudioBusName,
+  type BusVolumes,
+  type MotionOverride,
+  type PlayerPrefs,
+  type TextScale,
+} from "@/lib/ui/prefsSchema";
 
-export const MOTION_OVERRIDES = ["system", "reduce", "full"] as const;
-export type MotionOverride = (typeof MOTION_OVERRIDES)[number];
+export { AUDIO_BUSES, MOTION_OVERRIDES, TEXT_SCALES };
+export type { AudioBusName, BusVolumes, MotionOverride, PlayerPrefs, TextScale };
 
-export const AUDIO_BUSES = ["music", "sfx", "voice", "ambient"] as const;
-export type AudioBusName = (typeof AUDIO_BUSES)[number];
-export type BusVolumes = Readonly<Record<AudioBusName, number>>;
+export const PREFS_STATUSES = ["stored", "default", "unreadable"] as const;
+export type PrefsStatus = (typeof PREFS_STATUSES)[number];
 
-/** Text size in percent of the browser's base size: 100-150 % in 10 % steps (AGENTS.md 6.4). */
-export const TEXT_SCALES = [100, 110, 120, 130, 140, 150] as const;
-export type TextScale = (typeof TEXT_SCALES)[number];
-
-export interface SettingsState {
-  readonly motion: MotionOverride;
-  /** 0 (silent) to 1 (full), per bus. */
-  readonly volumes: BusVolumes;
-  readonly muted: boolean;
-  readonly textScale: TextScale;
+export interface SettingsState extends PlayerPrefs {
+  /** "stored": read from this browser; "default": nothing saved yet; "unreadable": see the file comment. */
+  readonly prefsStatus: PrefsStatus;
 }
 
 /** DRAFT defaults (not a founder ruling): voice loudest, ambient quietest. */
@@ -33,12 +40,13 @@ export const DEFAULT_SETTINGS: SettingsState = {
   volumes: { music: 0.6, sfx: 0.8, voice: 1, ambient: 0.5 },
   muted: false,
   textScale: 100,
+  prefsStatus: "default",
 };
 
 export const useSettingsStore = create<SettingsState>()(() => DEFAULT_SETTINGS);
 
 export function setMotionOverride(motion: MotionOverride): void {
-  if (!MOTION_OVERRIDES.includes(motion)) {
+  if (!isMotionOverride(motion)) {
     throw new RangeError(`motion override "${motion}" is not one of ${MOTION_OVERRIDES.join(", ")}`);
   }
   useSettingsStore.setState({ motion });
@@ -59,13 +67,39 @@ export function toggleMuted(): void {
   useSettingsStore.setState((state) => ({ muted: !state.muted }));
 }
 
-function isTextScale(percent: number): percent is TextScale {
-  return TEXT_SCALES.some((scale) => scale === percent);
-}
-
 export function setTextScale(percent: number): void {
   if (!isTextScale(percent)) throw new RangeError(`text size ${percent}% is not one of ${TEXT_SCALES.join(", ")}`);
   useSettingsStore.setState({ textScale: percent });
+}
+
+/** Just the four persisted groups, copied: what prefsStorage writes. */
+export function pickPrefs(state: PlayerPrefs): PlayerPrefs {
+  return { motion: state.motion, volumes: { ...state.volumes }, muted: state.muted, textScale: state.textScale };
+}
+
+export function samePrefs(a: PlayerPrefs, b: PlayerPrefs): boolean {
+  return (
+    a.motion === b.motion &&
+    a.muted === b.muted &&
+    a.textScale === b.textScale &&
+    AUDIO_BUSES.every((bus) => a.volumes[bus] === b.volumes[bus])
+  );
+}
+
+/** Applies preferences read from this browser, all at once, and marks them stored. */
+export function applyStoredPrefs(prefs: PlayerPrefs): void {
+  if (!isMotionOverride(prefs.motion)) throw new RangeError(`stored motion "${prefs.motion}" is not an override`);
+  if (!isTextScale(prefs.textScale)) throw new RangeError(`stored text size ${prefs.textScale} is not a text size`);
+  if (typeof prefs.muted !== "boolean") throw new RangeError("stored mute must be true or false");
+  for (const bus of AUDIO_BUSES) {
+    if (!isVolume(prefs.volumes[bus])) throw new RangeError(`stored ${bus} volume ${prefs.volumes[bus]} is not between 0 and 1`);
+  }
+  useSettingsStore.setState({ ...pickPrefs(prefs), prefsStatus: "stored" });
+}
+
+export function setPrefsStatus(prefsStatus: PrefsStatus): void {
+  if (!PREFS_STATUSES.includes(prefsStatus)) throw new RangeError(`"${prefsStatus}" is not a preferences status`);
+  useSettingsStore.setState({ prefsStatus });
 }
 
 export function resetSettings(): void {
@@ -84,6 +118,7 @@ export const selectMotionOverride = (state: SettingsState): MotionOverride => st
 export const selectMuted = (state: SettingsState): boolean => state.muted;
 export const selectVolumes = (state: SettingsState): BusVolumes => state.volumes;
 export const selectTextScale = (state: SettingsState): TextScale => state.textScale;
+export const selectPrefsStatus = (state: SettingsState): PrefsStatus => state.prefsStatus;
 
 export function selectBusVolume(bus: AudioBusName): (state: SettingsState) => number {
   return (state) => state.volumes[bus];

@@ -1,21 +1,15 @@
 "use client";
 /**
- * Applies the player's text size (settings store, 100-150 %) as the root font
- * size while a new screen is mounted, and removes it on unmount, so v1's page at
- * / never sees it. Every rem in the design system scales with it. A layout
+ * Applies the player's text size (settings store, 100-150 %) as the root font size, and the
+ * motion policy as <html data-motion>, while a new screen is mounted, and removes both on
+ * unmount, so v1's page at / never sees them (lib/ui/rootPrefs.ts). The root layout's
+ * pre-paint script sets the same two from the saved preferences before hydration. A layout
  * effect, so a client-side move between screens never paints at the old size.
  */
 import { useLayoutEffect } from "react";
-import { selectTextScale, useSettingsStore } from "@/lib/stores/settings";
+import { applyRootPrefs } from "@/lib/ui/rootPrefs";
 
 export function TextScaleSync(): null {
-  const percent = useSettingsStore(selectTextScale);
-  useLayoutEffect(() => {
-    const root = document.documentElement;
-    root.style.setProperty("font-size", `${percent}%`);
-    return () => {
-      root.style.removeProperty("font-size");
-    };
-  }, [percent]);
+  useLayoutEffect(() => applyRootPrefs(), []);
   return null;
 }

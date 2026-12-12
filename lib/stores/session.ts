@@ -46,6 +46,8 @@ const TRANSITIONS: Readonly<Record<SessionPhase, readonly SessionPhase[]>> = {
 export interface StageReplay {
   /** The latest reply's run when it carries a replay start, else null. */
   readonly run: ReplayRunPart | null;
+  /** The island of the objective the reply answers, so the stage replays it on that island only; null for no reply. */
+  readonly islandId: IslandId | null;
   /** Changes with every new reply, so the stage can tell a new replay from a re-render. */
   readonly key: string;
   /** True from a reply's arrival until its replay ends or stops, or the next run is submitted. */
@@ -71,7 +73,7 @@ export interface SessionState {
 }
 
 const DEFAULT_FIXTURE_OUTCOME: FixtureOutcome = "pass";
-const NO_REPLAY: StageReplay = Object.freeze({ run: null, key: "none", autoplay: false });
+const NO_REPLAY: StageReplay = Object.freeze({ run: null, islandId: null, key: "none", autoplay: false });
 /** Replies recorded on this page, for the stage key; never reset, so no key is reused. */
 let replies = 0;
 
@@ -187,7 +189,12 @@ function replayPart(run: RunPart | null): ReplayRunPart | null {
  */
 export function recordRun(done: RunDone, runCodeHash: string): void {
   replies += 1;
-  const stageReplay: StageReplay = { run: replayPart(done.response.run), key: `reply-${replies}`, autoplay: true };
+  const stageReplay: StageReplay = {
+    run: replayPart(done.response.run),
+    islandId: getObjective(done.submission.objectiveId).island,
+    key: `reply-${replies}`,
+    autoplay: true,
+  };
   if (!done.saveCommitted) {
     useSessionStore.setState({ stageReplay });
     return;

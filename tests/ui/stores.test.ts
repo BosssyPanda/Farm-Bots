@@ -2,16 +2,26 @@ import { act, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   COLUMN_LIMITS,
+  NO_WORLD_INSETS,
   nudgeColumn,
   resetCockpit,
+  selectCodeCardFolded,
   selectColumnWidth,
   selectDrawerOpen,
   selectFocusMode,
+  selectMapHighlight,
+  selectWorldInsets,
+  setCodeCardFolded,
   setColumnWidth,
   setDrawerOpen,
+  setMapHighlight,
+  setWorldInsets,
+  toggleCodeCard,
   toggleDrawer,
   toggleFocusMode,
   useCockpitStore,
+  type CockpitState,
+  type WorldInsets,
 } from "@/lib/stores/cockpit";
 import {
   SessionTransitionError,
@@ -27,7 +37,14 @@ import {
 import {
   DEFAULT_SETTINGS,
   TEXT_SCALES,
+  applyStoredPrefs,
   getSettings,
+  pickPrefs,
+  samePrefs,
+  selectPrefsStatus,
+  setPrefsStatus,
+  type PlayerPrefs,
+  type PrefsStatus,
   resetSettings,
   selectBusVolume,
   selectMotionOverride,
@@ -104,6 +121,27 @@ describe("settings store", () => {
     unsubscribe();
     toggleMuted();
     expect(listener).toHaveBeenCalledTimes(2);
+  });
+
+  it("starts with prefsStatus default and takes stored preferences in one step, marked stored", () => {
+    expect(selectPrefsStatus(getSettings())).toBe("default");
+    const stored: PlayerPrefs = { motion: "reduce", textScale: 130, muted: true, volumes: { music: 0, sfx: 0.25, voice: 0.5, ambient: 1 } };
+    applyStoredPrefs(stored);
+    expect(pickPrefs(getSettings())).toEqual(stored);
+    expect(selectPrefsStatus(getSettings())).toBe("stored");
+    expect(samePrefs(getSettings(), stored)).toBe(true);
+    expect(samePrefs(getSettings(), { ...stored, volumes: { ...stored.volumes, ambient: 0.9 } })).toBe(false);
+    expect(Object.keys(pickPrefs(getSettings())).sort()).toEqual(["motion", "muted", "textScale", "volumes"]);
+  });
+
+  it("refuses stored preferences that break a rule, and an unknown status", () => {
+    const valid: PlayerPrefs = pickPrefs(DEFAULT_SETTINGS);
+    expect(() => applyStoredPrefs({ ...valid, textScale: 125 as PlayerPrefs["textScale"] })).toThrow(RangeError);
+    expect(() => applyStoredPrefs({ ...valid, volumes: { ...valid.volumes, sfx: 2 } })).toThrow(RangeError);
+    expect(() => setPrefsStatus("lost" as PrefsStatus)).toThrow(RangeError);
+    setPrefsStatus("unreadable");
+    expect(selectPrefsStatus(getSettings())).toBe("unreadable");
+    expect(pickPrefs(getSettings())).toEqual(valid);
   });
 
   it("re-renders a component that selects a setting", () => {
@@ -213,5 +251,37 @@ describe("cockpit store", () => {
     expect(selectDrawerOpen(useCockpitStore.getState())).toBe(true);
     setDrawerOpen(false);
     expect(selectDrawerOpen(useCockpitStore.getState())).toBe(false);
+  });
+
+  it("folds and unfolds the code card, open by default", () => {
+    expect(selectCodeCardFolded(useCockpitStore.getState())).toBe(false);
+    toggleCodeCard();
+    expect(selectCodeCardFolded(useCockpitStore.getState())).toBe(true);
+    setCodeCardFolded(false);
+    expect(selectCodeCardFolded(useCockpitStore.getState())).toBe(false);
+  });
+
+  it("gives [world]'s stage the contract's selectors: the map highlight and the world insets", () => {
+    const highlight: (state: CockpitState) => string | null = selectMapHighlight;
+    const insets: (state: CockpitState) => WorldInsets = selectWorldInsets;
+    expect(highlight(useCockpitStore.getState())).toBeNull();
+    expect(insets(useCockpitStore.getState())).toEqual({ top: 0, right: 0, bottom: 0, left: 0 });
+    expect(Object.keys(NO_WORLD_INSETS)).toEqual(["top", "right", "bottom", "left"]);
+    setMapHighlight("market-town");
+    expect(selectMapHighlight(useCockpitStore.getState())).toBe("market-town");
+    setMapHighlight(null);
+    expect(selectMapHighlight(useCockpitStore.getState())).toBeNull();
+  });
+
+  it("keeps the stored insets object when a measure changes nothing, and refuses negative or non-finite px", () => {
+    setWorldInsets({ top: 56, right: 440, bottom: 0, left: 320 });
+    const first = selectWorldInsets(useCockpitStore.getState());
+    expect(first).toEqual({ top: 56, right: 440, bottom: 0, left: 320 });
+    setWorldInsets({ top: 56, right: 440, bottom: 0, left: 320 });
+    expect(selectWorldInsets(useCockpitStore.getState())).toBe(first);
+    setWorldInsets({ ...first, top: 61.6 });
+    expect(selectWorldInsets(useCockpitStore.getState())).toEqual({ ...first, top: 61.6 });
+    expect(() => setWorldInsets({ ...first, left: -1 })).toThrow(RangeError);
+    expect(() => setWorldInsets({ ...first, bottom: Number.POSITIVE_INFINITY })).toThrow(RangeError);
   });
 });

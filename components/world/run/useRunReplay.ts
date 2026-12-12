@@ -1,0 +1,67 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { FarmModel, START_INDEX, farmModelOf } from "@/lib/sim/farmModel";
+import { FREE_PLOT_START, type ReplayRun, type StartFrame } from "@/lib/sim/types";
+import {
+  advancePlayback,
+  attachPlayback,
+  detachPlayback,
+  playPlayback,
+  seekPlayback,
+  selectPlaying,
+  selectTarget,
+  usePlaybackStore,
+} from "@/lib/stores/playback";
+import { useAnimationFrameLoop } from "./useAnimationFrameLoop";
+
+/** A run's two replays: `clock` is what the playback store moves, `display` follows the page's frame. */
+export interface RunReplay {
+  readonly clock: FarmModel;
+  readonly display: FarmModel;
+  readonly start: StartFrame;
+  readonly key: string;
+}
+
+/**
+ * Both replays of `run` from its own start frame, or of the untouched free plot when nothing ran. A run
+ * outside the contract throws its typed FarmModelError; nothing is repaired or skipped.
+ */
+export function buildRunReplay(run: ReplayRun | null, key: string): RunReplay {
+  if (run === null) {
+    return { clock: new FarmModel([], FREE_PLOT_START), display: new FarmModel([], FREE_PLOT_START), start: FREE_PLOT_START, key };
+  }
+  return { clock: farmModelOf(run), display: farmModelOf(run), start: run.start, key };
+}
+
+/**
+ * The replay of `run` from `run.start` (the free-plot start when run is null). Attaches the playback store
+ * to `clock` while mounted; plays from the start when `autoplay` is true and `key` changes. The same key
+ * keeps the same models: a re-render, or a new copy of the same run, rebuilds nothing. Owns the animation-
+ * frame loop that moves the clock while it plays, and detaches on unmount. [qa]'s ReplayRunPart is a
+ * ReplayRun, so the cockpit passes it as is.
+ */
+export function useRunReplay(run: ReplayRun | null, key: string, autoplay: boolean): RunReplay {
+  const [built, setBuilt] = useState(() => buildRunReplay(run, key));
+  let replay = built;
+  if (built.key !== key) {
+    replay = buildRunReplay(run, key);
+    setBuilt(replay);
+  }
+  const { clock } = replay;
+
+  useEffect(() => {
+    attachPlayback(clock);
+    return () => detachPlayback();
+  }, [clock]);
+  useEffect(() => {
+    if (!autoplay) return;
+    seekPlayback(START_INDEX);
+    playPlayback();
+  }, [autoplay, clock]);
+
+  const attached = usePlaybackStore(selectTarget) === clock;
+  const playing = usePlaybackStore(selectPlaying);
+  useAnimationFrameLoop(attached && playing, advancePlayback);
+  return replay;
+}

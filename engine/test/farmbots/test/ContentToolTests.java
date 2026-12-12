@@ -37,6 +37,8 @@ import java.util.stream.Stream;
  */
 final class ContentToolTests {
     private static final String SPROUT = "first-sprout";
+    /** The step 5a exemplars: they keep their deep-pass fakes, while first-pass ports may have none (user ruling 2026-12-08). */
+    private static final List<String> EXEMPLARS = List.of(SPROUT, "harvest-til-done", "sweep-the-field");
     private static final Check ALWAYS = new Check("always", "Always", (state, result) -> result.pass());
     private static final String MOVE_AND_PLANT_TWICE = "drone.moveEast();\ndrone.plant(Crop.WHEAT);\ndrone.moveEast();\ndrone.plant(Crop.WHEAT);\n";
 
@@ -66,6 +68,17 @@ final class ContentToolTests {
     /** The same plan in another content pass. */
     static Plan inPass(Plan.Pass pass, Plan plan) {
         return new Plan(pass, plan.seeds(), plan.otherSeeds(), plan.jvmSeeds(), plan.objectives());
+    }
+
+    /** The same plan with only the named objectives, in the plan's order. */
+    static Plan only(Plan plan, List<String> ids) {
+        List<Plan.Objective> kept = new ArrayList<>();
+        for (Plan.Objective objective : plan.objectives()) {
+            if (ids.contains(objective.id())) {
+                kept.add(objective);
+            }
+        }
+        return new Plan(plan.pass(), plan.seeds(), plan.otherSeeds(), plan.jvmSeeds(), kept);
     }
 
     static String sproutSolution() {
@@ -137,7 +150,10 @@ final class ContentToolTests {
         kit.test("content tool: lint and verify find no problem in the real content; verify times each reference and prints jvmSeeds verdicts", () -> {
             Plan plan = contentPlan();
             equal(List.of(), problems(report(ContentTool.LINT, inPass(Plan.Pass.FIRST, plan))), "lint in the first pass");
-            equal(List.of(), problems(report(ContentTool.LINT, inPass(Plan.Pass.DEEP, plan))), "lint in the deep pass: the exemplars keep their fakes");
+            // First-pass ports may have no fakes (user ruling 2026-12-08), so the deep pass is checked on the exemplars only.
+            Plan exemplars = only(plan, EXEMPLARS);
+            equal(EXEMPLARS.size(), exemplars.objectives().size(), "the real content holds the 3 exemplars");
+            equal(List.of(), problems(report(ContentTool.LINT, inPass(Plan.Pass.DEEP, exemplars))), "lint in the deep pass: the exemplars keep their fakes");
             ToolReport verify = report(ContentTool.VERIFY, plan);
             equal(List.of(), problems(verify), "verify");
             equal(plan.objectives().size(), verify.timings().size(), "one timing per objective");

@@ -21,6 +21,8 @@ const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const LINT = join(REPO_ROOT, "scripts", "content", "lint.mjs");
 const VERIFY = join(REPO_ROOT, "scripts", "content", "verify.mjs");
 const content = loadContent(REPO_ROOT);
+// The step 5a exemplars, which keep their deep-pass fakes (first-pass ports may have none).
+const EXEMPLARS = ["first-sprout", "harvest-til-done", "sweep-the-field"];
 
 function jdk17Available() {
   try {
@@ -216,14 +218,15 @@ describe("content:verify's checks between JVMs and its time budget", () => {
 describe.runIf(runJdkTests)("content:lint and content:verify on the real content with the pinned JDK 17", () => {
   const node = (script, args) => spawnSync(process.execPath, [script, ...args], { cwd: REPO_ROOT, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
 
-  it("lint finds no problem in the 3 exemplars, in the CLI's pass (CONTENT_PASS) and in the deep pass", async () => {
+  it("lint finds no problem in the real content in the CLI's pass (CONTENT_PASS), nor in the 3 exemplars in the deep pass", async () => {
     const run = node(LINT, []);
     expect(run.stderr).toBe("");
     expect(run.status).toBe(0);
-    expect(run.stdout).toMatch(/content:lint: 3 objectives, 0 problems\n$/);
-    // The exemplars keep their fakes and structure rules, so they meet the deep pass's rules too.
+    expect(run.stdout).toMatch(new RegExp(`content:lint: ${content.objectives.length} objectives, 0 problems\\n$`));
+    // The exemplars keep their fakes and structure rules, so they meet the deep pass's rules too. First-pass ports
+    // may have no fakes (user ruling 2026-12-08), so the deep pass is checked on the exemplars only.
     const lines = [];
-    const deep = await lint({ pass: "deep", log: (line) => lines.push(line) });
+    const deep = await lint({ objectives: EXEMPLARS, pass: "deep", log: (line) => lines.push(line) });
     expect(deep).toEqual({ exitCode: 0, problems: [] });
     expect(lines).toEqual(["content:lint: 3 objectives, 0 problems"]);
   }, 300_000);

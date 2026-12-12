@@ -30,6 +30,21 @@ export interface DesignTokens {
     readonly runPulseMs: number;
     readonly runPulseColor: string;
   };
+  /** The lane's provisional elevation shadows (CSS box-shadow values). */
+  readonly shadow: {
+    readonly status: string;
+    readonly raised: string;
+    readonly panel: string;
+    readonly overlay: string;
+  };
+  /** The lane's provisional focus ring numbers around the ruled 2 px ring. */
+  readonly focus: {
+    readonly status: string;
+    readonly ringPx: number;
+    readonly offsetPx: number;
+    readonly haloPx: number;
+    readonly haloColor: string;
+  };
 }
 
 export interface ThemeColor {
@@ -93,9 +108,7 @@ export interface DerivedTheme {
   readonly spacing: { readonly px: number; readonly value: string };
   readonly radii: readonly { readonly name: string; readonly px: number }[];
   readonly shadows: {
-    /** The shadow colour every elevation uses, derived from ui accent-ink. */
-    readonly shade: string;
-    /** raised, panel, overlay: surfaces at rest. */
+    /** raised, panel, overlay: surfaces at rest, as tokens.json shadow gives them. */
     readonly elevation: readonly ThemeShadow[];
     /** bevel, sunk, glow: state effects on pressable faces. */
     readonly effects: readonly ThemeShadow[];
@@ -107,8 +120,9 @@ export interface DerivedTheme {
   readonly focusRing: {
     readonly width: number;
     readonly offset: number;
-    /** Spread of the bg-coloured box-shadow: covers the offset gap, the ring and 2 px beyond. */
+    /** Spread of the halo box-shadow: covers the offset gap, the ring and focus.haloPx beyond. */
     readonly haloPx: number;
+    readonly haloColor: string;
   };
 }
 

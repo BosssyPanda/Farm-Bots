@@ -8,8 +8,9 @@ import { deriveTheme } from "@/lib/design/theme.mjs";
 import tokens from "@/lib/design/tokens.json";
 
 /**
- * M2.4 step 1: the Tailwind @theme is generated from tokens.json (founder rulings)
- * by scripts/ui/tokens.mjs, and this drift test regenerates it and compares.
+ * M2.4 step 1: the Tailwind @theme is generated from tokens.json (AGENTS.md rulings
+ * plus the lane's provisional picks) by scripts/ui/tokens.mjs, and this drift test
+ * regenerates it and compares.
  */
 
 const ROOT = path.resolve(__dirname, "..", "..");
@@ -105,14 +106,19 @@ describe("theme content", () => {
     for (const step of theme.typeScale) expect(step.lineHeightPx % tokens.layout.spacingStepPx).toBe(0);
   });
 
-  it("derives exactly three elevation shadows, all tinted with the warm shade", () => {
-    expect(theme.shadows.elevation.map((shadow) => shadow.name)).toEqual(["raised", "panel", "overlay"]);
-    expect(theme.shadows.shade).toBe("rgb(13 8 5)");
-    for (const shadow of theme.shadows.elevation) expect(shadow.value).toContain("rgb(13 8 5 /");
+  it("reads the three elevation shadows from tokens.json unchanged, with no derived shade left", () => {
+    expect(theme.shadows.elevation.map((shadow) => [shadow.name, shadow.value])).toEqual([
+      ["raised", tokens.shadow.raised],
+      ["panel", tokens.shadow.panel],
+      ["overlay", tokens.shadow.overlay],
+    ]);
+    for (const shadow of theme.shadows.elevation) expect(css).toContain(`  --shadow-${shadow.name}: ${shadow.value};`);
+    expect(css).not.toContain("rgb(13 8 5");
   });
 
   it("derives the press effects, the hover glow in the ruled glow colour, and darker lips", () => {
     expect(theme.shadows.effects.map((shadow) => shadow.name)).toEqual(["bevel", "sunk", "glow"]);
+    expect(css).toContain(`  --shadow-sunk: inset ${tokens.shadow.raised};`);
     expect(css).toContain("  --shadow-glow: 0 0 0 1px rgb(255 210 122 / 0.5)");
     expect(tokens.feel.hoverGlow).toBe("#FFD27A");
     expect(theme.lips.map((lip) => [lip.name, lip.hex])).toEqual([
@@ -126,8 +132,32 @@ describe("theme content", () => {
     expect(css).toContain(`  --breakpoint-wide: ${tokens.layout.breakpointsPx.fullCockpitFrom}px;`);
   });
 
-  it("draws the 2 px focus ring in the focus colour with a dark halo", () => {
+  it("draws the focus ring from tokens.json focus: the ring, the gap inside it and the dark halo", () => {
+    expect(tokens.focus.ringPx).toBe(tokens.layout.focusRingPx);
+    expect(theme.focusRing).toEqual({ width: 2, offset: 2, haloPx: 6, haloColor: tokens.focus.haloColor });
     expect(css).toMatch(/@utility focus-ring \{\n {2}outline: 2px solid var\(--color-focus\);/);
-    expect(css).toContain("  outline-offset: 2px;\n  box-shadow: 0 0 0 6px var(--color-bg);");
+    expect(css).toContain(`  outline-offset: 2px;\n  box-shadow: 0 0 0 6px ${tokens.focus.haloColor};`);
+  });
+
+  it("uses the page background as the focus halo colour", () => {
+    expect(tokens.focus.haloColor).toBe(tokens.ui.bg);
+  });
+});
+
+describe("token provenance", () => {
+  it("marks the lane's own shadow and focus picks provisional in the data", () => {
+    expect(tokens.shadow.status).toMatch(/^provisional: /);
+    expect(tokens.focus.status).toMatch(/^provisional: /);
+  });
+
+  it("names its AGENTS.md sources and lists the lane's picks, claiming nothing verbatim", () => {
+    for (const section of ["§2", "§6.1", "§6.4"]) expect(tokens.source).toContain(section);
+    for (const pick of ["JetBrains Mono weight 400", "shadow", "focus"]) expect(tokens.source).toContain(pick);
+    expect(tokens.source).not.toMatch(/verbatim/i);
+  });
+
+  it("has no touch-target token: laptops and desktops only", () => {
+    expect(JSON.stringify(tokens)).not.toMatch(/touch/i);
+    expect(tokens.layout.minTargetPx).toBe(32);
   });
 });

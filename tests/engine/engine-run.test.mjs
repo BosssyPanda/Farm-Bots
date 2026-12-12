@@ -28,6 +28,7 @@ const RUN_KEYS = [
   "stdoutTruncated",
   "runtimeError",
   "watchNamesDropped",
+  "call",
 ];
 const MAX_ENVELOPE_BYTES = 2_000_000;
 const MAX_STDOUT_BYTES = 16 * 1024;
@@ -513,6 +514,35 @@ describe.runIf(runJdkTests)("farmbots.jar run mode", () => {
       const end = expectReplayOracle(envelope.run);
       expect(end.tiles["0,0"], "the first ripe crop was harvested").toBeUndefined();
       expect(envelope.run.frames.at(-1).t).toBe(envelope.run.ticks);
+    }, SLOW_TEST_MS);
+
+    // M1 step 10: run.call is the visible call of a method challenge, null for a strategy body.
+    it("carries the visible call of a method challenge: split-the-harvest's reference shows fullBaskets and its return value", () => {
+      const reference = readFileSync(new URL("../../content/islands/home-farm/objectives/split-the-harvest/solution/Strategy.java", import.meta.url), "utf8");
+      const result = runEngine(request(reference, { objectiveId: "split-the-harvest", wrapper: "none" }));
+      expect(result.code, result.stderr).toBe(EXIT_OK);
+      const envelope = envelopeOf(result);
+      expect(envelope).toMatchObject({ status: "ok", verdict: { passed: true } });
+      expect(Object.keys(envelope.run)).toEqual(RUN_KEYS);
+      const { call } = envelope.run;
+      expect(Object.keys(call)).toEqual(["method", "args", "returned"]);
+      expect(call.method).toBe("fullBaskets");
+      expect(call.args).toHaveLength(2);
+      for (const arg of call.args) {
+        expect(arg).toMatch(/^\d+$/);
+      }
+      const [crops, size] = call.args.map(Number);
+      expect(call.returned).toBe(String(Math.floor(crops / size)));
+    }, SLOW_TEST_MS);
+
+    it("has a null call for a strategy-body objective and for the free plot", () => {
+      const reference = readFileSync(new URL("../../content/islands/home-farm/objectives/first-sprout/solution/Strategy.java", import.meta.url), "utf8");
+      const sprout = envelopeOf(runEngine(request(reference, { objectiveId: "first-sprout" })));
+      expect(sprout.status).toBe("ok");
+      expect(Object.keys(sprout.run)).toEqual(RUN_KEYS);
+      expect(sprout.run.call).toBeNull();
+      const free = envelopeOf(runEngine(request("drone.moveEast();\n")));
+      expect(free.run.call).toBeNull();
     }, SLOW_TEST_MS);
 
     it("shows the same visible field on every run; the run id changes only the hidden seed", () => {

@@ -32,6 +32,7 @@ export function mockOkResponse(request: RunRequestV2): RunResponseV2 {
       stdoutTruncated: false,
       runtimeError: null,
       watchNamesDropped: 0,
+      call: null,
     },
     verdict: null,
     meta: { engineHash: MOCK_ENGINE_HASH, elapsedMs: 0, frameBytes: utf8Length(JSON.stringify(frames)) },

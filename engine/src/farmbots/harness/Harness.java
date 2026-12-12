@@ -8,6 +8,7 @@ import farmbots.core.ApiMethod;
 import farmbots.core.Budget;
 import farmbots.core.BudgetStop;
 import farmbots.core.Clock;
+import farmbots.core.Envelope;
 import farmbots.core.Diagnostic;
 import farmbots.core.JsonOut;
 import farmbots.core.Limits;
@@ -280,6 +281,30 @@ public final class Harness {
             return new VisibleOutcome(Status.OK, null);
         }
         return new VisibleOutcome(Status.RUNTIME_ERROR, describe(outcome.thrown()));
+    }
+
+    /**
+     * The visible call of a method challenge (M1 step 10): the method, its arguments as written in the case and,
+     * once the call returned, its return value; null when the visible case calls Strategy.run. Safe from any thread
+     * and before, during or after the visible run; runs no player code.
+     */
+    public Envelope.VisibleCall visibleCall() {
+        Call call = visibleCase.call();
+        if (call.isRun()) {
+            return null;
+        }
+        List<String> args = new ArrayList<>();
+        for (Call.Arg arg : call.args()) {
+            args.add(Literals.argument(arg));
+        }
+        String type = harnessRule(spec, call).returns();
+        String returned = null;
+        RunSession started = visibleSession;
+        Invocation invocation = started == null ? null : visibleInvocation;
+        if (invocation != null && invocation.returned && !type.equals("void")) {
+            returned = Literals.returned(type, invocation.value);
+        }
+        return new Envelope.VisibleCall(call.name(), args, returned);
     }
 
     /**
@@ -788,8 +813,9 @@ public final class Harness {
         private final EntryPoint entry;
         private final PlayerMethod method;
         private final Object[] args;
-        private boolean returned;
-        private Object value;
+        /** Written by the run's thread, read by the watchdog's (visibleCall): value first, then returned. */
+        private volatile boolean returned;
+        private volatile Object value;
 
         Invocation(EntryPoint entry, PlayerMethod method, Object[] args) {
             this.entry = entry;

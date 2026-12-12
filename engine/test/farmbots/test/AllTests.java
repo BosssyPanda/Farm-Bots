@@ -21,7 +21,7 @@ public final class AllTests {
             AllowListTests.class, GateTests.class, StructureRulesTests.class, CorpusTests.class, RunCommandTests.class, CaseRngTests.class,
             CaseLoaderTests.class, ShelfLedgerTests.class, ReplayFrameTests.class, CheckDslTests.class, ObjectiveSpecTests.class, HarnessTests.class,
             LoopEvidenceTests.class, PlotDataTests.class, ContentTests.class, ContentToolTests.class, DrillCommandTests.class, ObjectiveRunTests.class,
-            DeterminismTests.class, RunnerTests.class, EngineRulesTests.class);
+            DeterminismTests.class, RunnerTests.class, VisibleCallTests.class, EngineRulesTests.class);
 
     private AllTests() {
     }

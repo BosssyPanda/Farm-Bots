@@ -34,12 +34,19 @@ export interface SaveSnapshot {
   readonly oldSaveNotice: boolean;
   /** Set while no save is loaded: why, and where the unreadable text was kept (null when it could not be kept). */
   readonly corrupt: { readonly error: SaveError; readonly backupKey: string | null } | null;
+  /**
+   * True while storage holds a save this store did not write and cannot read (for example a newer deploy's
+   * schema in another tab). Updates are refused, so nothing is overwritten; screens ask the player to reload.
+   */
+  readonly conflict: boolean;
+  /** True after storage refused a write (the progress lives in memory only); false again after a write succeeds. */
+  readonly writeFailed: boolean;
 }
 
 export type UpdateResult =
   /** `changed` is false when the action returned the same object: nothing was written. `persisted` is false when storage refused the write (the change is kept in memory). */
   | { readonly ok: true; readonly changed: boolean; readonly persisted: boolean; readonly save: SaveV2 }
-  | { readonly ok: false; readonly reason: "no-save" };
+  | { readonly ok: false; readonly reason: "no-save" | "storage-conflict" | "action-failed" };
 
 export type ReplaceResult = { readonly ok: true } | { readonly ok: false; readonly error: SaveError };
 
@@ -60,24 +67,33 @@ export interface SaveStoreOptions {
   readonly now: () => number;
   /** A saveId for a fresh save; defaults to a random one. */
   readonly newId?: () => string;
+  /** Receives every error the store catches (a throwing action, listener or storage call). Default: rethrow in a microtask. */
+  readonly onError?: (error: unknown) => void;
 }
 
 export function createSaveStore(options: SaveStoreOptions): SaveStore {
   const { kv, now } = options;
   const newId = options.newId ?? newSaveId;
+  const onError =
+    options.onError ??
+    ((error: unknown): void => {
+      queueMicrotask(() => {
+        throw error;
+      });
+    });
   const listeners = new Set<() => void>();
   let lastText: string | null = null;
 
   const loaded = loadSave(kv, now(), newId);
   let snapshot: SaveSnapshot;
   if (loaded.kind === "error") {
-    snapshot = { save: null, oldSaveNotice: hasMigrationNotice(kv), corrupt: { error: loaded.error, backupKey: loaded.backupKey } };
+    snapshot = { save: null, oldSaveNotice: hasMigrationNotice(kv), corrupt: { error: loaded.error, backupKey: loaded.backupKey }, conflict: false, writeFailed: false };
   } else {
     if (loaded.kind === "loaded" && loaded.migratedFrom !== null) {
       writeSave(kv, loaded.save);
     }
     lastText = JSON.stringify(loaded.save);
-    snapshot = { save: loaded.save, oldSaveNotice: hasMigrationNotice(kv), corrupt: null };
+    snapshot = { save: loaded.save, oldSaveNotice: hasMigrationNotice(kv), corrupt: null, conflict: false, writeFailed: false };
   }
 
   function publish(next: SaveSnapshot): void {
@@ -85,8 +101,8 @@ export function createSaveStore(options: SaveStoreOptions): SaveStore {
     for (const listener of [...listeners]) {
       try {
         listener();
-      } catch {
-        // A subscriber's failure must not stop the others or the save.
+      } catch (error) {
+        onError(error); // a subscriber's failure must not stop the others or the save
       }
     }
   }
@@ -99,24 +115,32 @@ export function createSaveStore(options: SaveStoreOptions): SaveStore {
     }
   }
 
-  function refresh(): boolean {
+  /** Compares storage with what this store last wrote. "conflict": it holds text this store cannot read. */
+  function sync(): "same" | "adopted" | "conflict" {
     if (snapshot.save === null) {
-      return false;
+      return "same";
     }
     const stored = readStored();
     if (stored === null || stored === lastText) {
-      return false;
+      return "same";
     }
     const parsed = parseSaveText(stored);
     if (!parsed.ok) {
-      return false;
+      if (!snapshot.conflict) {
+        publish({ ...snapshot, conflict: true });
+      }
+      return "conflict";
     }
     lastText = stored;
-    if (JSON.stringify(parsed.value.save) === JSON.stringify(snapshot.save)) {
-      return false;
+    const changed = JSON.stringify(parsed.value.save) !== JSON.stringify(snapshot.save);
+    if (changed || snapshot.conflict) {
+      publish({ ...snapshot, save: parsed.value.save, conflict: false });
     }
-    publish({ ...snapshot, save: parsed.value.save });
-    return true;
+    return changed ? "adopted" : "same";
+  }
+
+  function refresh(): boolean {
+    return sync() === "adopted";
   }
 
   return {
@@ -132,7 +156,9 @@ export function createSaveStore(options: SaveStoreOptions): SaveStore {
       if (snapshot.save === null) {
         return { ok: false, reason: "no-save" };
       }
-      refresh();
+      if (sync() === "conflict") {
+        return { ok: false, reason: "storage-conflict" };
+      }
       const before = snapshot.save;
       if (before === null) {
         return { ok: false, reason: "no-save" };
@@ -140,9 +166,9 @@ export function createSaveStore(options: SaveStoreOptions): SaveStore {
       let next: SaveV2;
       try {
         next = action(before);
-      } catch {
-        // An action that throws is a bug in the caller; the save stays as it was.
-        return { ok: true, changed: false, persisted: true, save: before };
+      } catch (error) {
+        onError(error);
+        return { ok: false, reason: "action-failed" };
       }
       if (next === before) {
         return { ok: true, changed: false, persisted: true, save: before };
@@ -151,7 +177,7 @@ export function createSaveStore(options: SaveStoreOptions): SaveStore {
       if (written.ok) {
         lastText = JSON.stringify(next);
       }
-      publish({ ...snapshot, save: next });
+      publish({ ...snapshot, save: next, writeFailed: !written.ok });
       return { ok: true, changed: true, persisted: written.ok, save: next };
     },
     dismissOldSaveNotice() {
@@ -160,8 +186,8 @@ export function createSaveStore(options: SaveStoreOptions): SaveStore {
       }
       try {
         clearMigrationNotice(kv);
-      } catch {
-        // The notice only hides for this page load.
+      } catch (error) {
+        onError(error); // the notice only hides for this page load
       }
       publish({ ...snapshot, oldSaveNotice: false });
     },
@@ -174,7 +200,7 @@ export function createSaveStore(options: SaveStoreOptions): SaveStore {
         return { ok: false, error: replaced.error };
       }
       lastText = JSON.stringify(replaced.value);
-      publish({ ...snapshot, save: replaced.value, corrupt: null });
+      publish({ ...snapshot, save: replaced.value, corrupt: null, conflict: false, writeFailed: false });
       return { ok: true };
     },
   };

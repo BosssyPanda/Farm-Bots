@@ -19,7 +19,8 @@
  * "Changed the code" is {@link runHash} (a hash of the request's own files) differing from the objective's
  * last run hash, so a reply without a verdict (memory_limit) still counts; the first run of an objective
  * counts as changed. The credit rule keeps the engine's verdict.codeHash.
- * A counted `ok` failure also stores the submitted code, as before. A counted runtime_error, time_limit or
+ * A counted `ok` failure also stores the submitted code, as before. An uncounted one (the same code as the
+ * previous run) returns the same save object when that code is already the stored code: no write, no updatedAt. A counted runtime_error, time_limit or
  * memory_limit changes only the objective's failedRuns, solutionUnlocked and lastRunHash, and each of its
  * concepts' failStreak and recapDue (plus updatedAt): no passes, credits, mastery, status, code, world,
  * practice or settings, so a crash can never wipe progress. Re-running the same crashing code counts once.
@@ -278,7 +279,16 @@ function applyFailure(
     }
   }
   const objectives = { ...save.progress.objectives, [objectiveId]: objective };
-  if (code === null && !counted) {
+  const stored = save.code[objectiveId];
+  const submitted = code?.[objectiveId];
+  const sameCode =
+    code === null ||
+    (stored !== undefined &&
+      submitted !== undefined &&
+      stored.wrapper === submitted.wrapper &&
+      stored.files.length === submitted.files.length &&
+      stored.files.every((file, index) => file.name === submitted.files[index].name && file.content === submitted.files[index].content));
+  if (!counted && sameCode) {
     return { save, change: { kind: "fail", counted: false, newRecaps, solutionJustUnlocked: false } };
   }
   return {

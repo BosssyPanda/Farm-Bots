@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { RunControllerState, RunDone } from "@/lib/runner/contract";
 import { INFRA_NETWORK, INFRA_REPLY } from "@/lib/runner/contract";
 import { runHash } from "@/lib/game/progress";
-import { HASH, envelope, reply, rig, routeInfraError, submission } from "./fixtures/runReplies";
+import { envelope, reply, rig, routeInfraError, submission } from "./fixtures/runReplies";
 
 async function settle(): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, 0));
@@ -64,12 +64,13 @@ describe("phases", () => {
   });
 
   it("stops notifying an unsubscribed listener and survives a listener that throws", async () => {
-    const { controller, net } = rig();
+    const { controller, net, errors } = rig();
     const quiet = vi.fn();
     const off = controller.subscribe(quiet);
     off();
+    const failure = new Error("bad listener");
     controller.subscribe(() => {
-      throw new Error("bad listener");
+      throw failure;
     });
     const later = vi.fn();
     controller.subscribe(later);
@@ -81,6 +82,7 @@ describe("phases", () => {
     }
     expect(quiet).not.toHaveBeenCalled();
     expect(later).toHaveBeenCalledTimes(2);
+    expect(errors).toEqual([failure, failure]); // reported, never swallowed: running and done
   });
 });
 
@@ -253,6 +255,20 @@ describe("what a reply does to the save", () => {
     expect(saveStore.getSnapshot().save?.progress.objectives["first-sprout"].lastRunHash).toBe(runHash(sub.files));
   });
 
+  it("a rerun of unchanged failing ok code reports saveCommitted false the second time", async () => {
+    const { controller, net, saveStore } = rig();
+    const sub = submission({}, "same failing code");
+    const seen: boolean[] = [];
+    for (const seed of [1, 2]) {
+      const result = controller.submit(sub);
+      net.answer(reply(200, envelope(sub, { passed: false, seed })));
+      const end = result.accepted ? await result.ended : null;
+      seen.push(end?.kind === "done" && end.state.saveCommitted);
+    }
+    expect(seen).toEqual([true, false]);
+    expect(saveStore.getSnapshot().save?.progress.objectives["first-sprout"].failedRuns).toBe(1);
+  });
+
   it("saveCommitted is false while no save is loaded (corrupt and not replaced)", async () => {
     const { controller, net, saveStore, kv } = rig();
     expect(saveStore.getSnapshot().save).not.toBeNull();
@@ -270,7 +286,6 @@ describe("what a reply does to the save", () => {
     const end = result.accepted ? await result.ended : null;
     expect(end?.kind === "done" && end.state.saveCommitted).toBe(false);
     expect(controller.getState().phase).toBe("idle");
-    expect(HASH).toHaveLength(16);
   });
 });
 

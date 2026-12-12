@@ -6,6 +6,7 @@ import { createSaveStore } from "@/lib/client/saveStore";
 import { setSetting } from "@/lib/save/actions";
 import { createEmptySave } from "@/lib/save/schema";
 import { createMemoryStore, writeSave, type KeyValueStore } from "@/lib/save/storage";
+import type { SaveV2 } from "@/lib/save/types";
 import { CORRUPT_BACKUP_PREFIX, NOTICE_KEY, SAVE_KEY, V1_BACKUP_PREFIX } from "@/lib/save/types";
 
 const NOW = 1_800_000_000_000;
@@ -136,13 +137,76 @@ describe("createSaveStore", () => {
   it("ignores another tab's write that does not parse", () => {
     const shared = createMemoryStore();
     const store = createSaveStore({ kv: shared, now: () => NOW, newId });
-    const before = store.getSnapshot();
     shared.setItem(SAVE_KEY, "garbage");
     expect(store.refresh()).toBe(false);
-    expect(store.getSnapshot()).toBe(before);
+    expect(store.getSnapshot().conflict).toBe(true);
     const save = createEmptySave("other", NOW);
     writeSave(shared, save);
     expect(store.refresh()).toBe(true);
     expect(store.getSnapshot().save?.saveId).toBe("other");
+    expect(store.getSnapshot().conflict).toBe(false);
+  });
+
+  it("storage conflict: another tab's newer-schema save is never overwritten", () => {
+    const shared = createMemoryStore();
+    const store = createSaveStore({ kv: shared, now: () => NOW, newId });
+    const newer = JSON.stringify({ ...createEmptySave("future", NOW), schema: 3, extra: "from a newer deploy" });
+    shared.setItem(SAVE_KEY, newer);
+    const listener = vi.fn();
+    store.subscribe(listener);
+    const action = vi.fn((save: SaveV2) => ({ ...save, updatedAt: NOW + 1 }));
+    expect(store.update(action)).toEqual({ ok: false, reason: "storage-conflict" });
+    expect(action).not.toHaveBeenCalled();
+    expect(shared.getItem(SAVE_KEY)).toBe(newer);
+    expect(store.getSnapshot().conflict).toBe(true);
+    expect(listener).toHaveBeenCalledTimes(1); // the flag, once
+    expect(store.update(action)).toEqual({ ok: false, reason: "storage-conflict" });
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect(shared.getItem(SAVE_KEY)).toBe(newer);
+  });
+
+  it("writeFailed is true after a refused write and false again after a successful one", () => {
+    const memory = createMemoryStore();
+    let refuse = false;
+    const kv: KeyValueStore = { ...memory, setItem: (key, value) => { if (refuse) { throw new Error("quota"); } memory.setItem(key, value); } };
+    const store = createSaveStore({ kv, now: () => NOW, newId });
+    expect(store.getSnapshot().writeFailed).toBe(false);
+    refuse = true;
+    store.update((save) => ({ ...save, updatedAt: NOW + 1 }));
+    expect(store.getSnapshot().writeFailed).toBe(true);
+    refuse = false;
+    store.update((save) => ({ ...save, updatedAt: NOW + 2 }));
+    expect(store.getSnapshot().writeFailed).toBe(false);
+  });
+
+  it("reports a throwing action as action-failed and a throwing listener to onError, never swallowing", () => {
+    const onError = vi.fn();
+    const store = createSaveStore({ kv: createMemoryStore(), now: () => NOW, newId, onError });
+    const before = store.getSnapshot();
+    const boom = new Error("action bug");
+    expect(store.update(() => { throw boom; })).toEqual({ ok: false, reason: "action-failed" });
+    expect(onError).toHaveBeenCalledWith(boom);
+    expect(store.getSnapshot()).toBe(before);
+    const bad = new Error("listener bug");
+    const later = vi.fn();
+    store.subscribe(() => { throw bad; });
+    store.subscribe(later);
+    store.update((save) => ({ ...save, updatedAt: NOW + 1 }));
+    expect(onError).toHaveBeenCalledWith(bad);
+    expect(later).toHaveBeenCalledTimes(1);
+  });
+
+  it("the default reporter rethrows in a microtask", () => {
+    const queued: Array<() => void> = [];
+    const spy = vi.spyOn(globalThis, "queueMicrotask").mockImplementation((callback) => void queued.push(callback));
+    try {
+      const store = createSaveStore({ kv: createMemoryStore(), now: () => NOW, newId });
+      const boom = new Error("action bug");
+      store.update(() => { throw boom; });
+      expect(queued).toHaveLength(1);
+      expect(queued[0]).toThrow(boom);
+    } finally {
+      spy.mockRestore();
+    }
   });
 });

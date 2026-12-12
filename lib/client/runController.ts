@@ -48,6 +48,8 @@ export interface RunControllerOptions {
   readonly now: () => number;
   readonly saveStore: SaveStore;
   readonly registry: ConceptRegistry;
+  /** Receives every error the controller catches (a throwing listener or save update). Default: rethrow in a microtask. */
+  readonly onError?: (error: unknown) => void;
 }
 
 export const RUN_ENDPOINT = "/api/run";
@@ -55,6 +57,13 @@ export const RUN_ENDPOINT = "/api/run";
 const IDLE: RunControllerState = { phase: "idle" };
 
 export function createRunController(deps: RunControllerOptions): RunController {
+  const onError =
+    deps.onError ??
+    ((error: unknown): void => {
+      queueMicrotask(() => {
+        throw error;
+      });
+    });
   const listeners = new Set<(state: RunControllerState) => void>();
   let state: RunControllerState = IDLE;
   /** The run in flight: its abort handle and the settle function of its `ended` promise. */
@@ -65,8 +74,8 @@ export function createRunController(deps: RunControllerOptions): RunController {
     for (const listener of [...listeners]) {
       try {
         listener(next);
-      } catch {
-        // A subscriber's failure must not stop the others or the run.
+      } catch (error) {
+        onError(error); // a subscriber's failure must not stop the others or the run
       }
     }
   }
@@ -132,8 +141,8 @@ export function createRunController(deps: RunControllerOptions): RunController {
       try {
         const result = deps.saveStore.update((save) => applyRun(save, deps.registry, submission, response, deps.now()).save);
         saveCommitted = result.ok && result.changed;
-      } catch {
-        saveCommitted = false;
+      } catch (error) {
+        onError(error);
       }
       flight = null;
       const done: RunDone = { phase: "done", submission, response, saveCommitted };

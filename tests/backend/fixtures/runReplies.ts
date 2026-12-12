@@ -145,9 +145,11 @@ export function fakeFetch(ignoreAbort = false): FakeFetch {
 /** A controller over a fake fetch and an in-memory store. */
 export function rig(ignoreAbort = false) {
   const kv = createMemoryStore();
-  const saveStore = createSaveStore({ kv, now: () => NOW, newId: () => "test-save-id" });
+  const errors: unknown[] = [];
+  const onError = (error: unknown): void => void errors.push(error);
+  const saveStore = createSaveStore({ kv, now: () => NOW, newId: () => "test-save-id", onError });
   const net = fakeFetch(ignoreAbort);
   let clock = 0;
-  const controller = createRunController({ fetch: net.fetch, clock: () => clock, now: () => NOW, saveStore, registry });
-  return { kv, saveStore, net, controller, tick: (ms: number) => void (clock += ms) };
+  const controller = createRunController({ fetch: net.fetch, clock: () => clock, now: () => NOW, saveStore, registry, onError });
+  return { kv, saveStore, net, controller, errors, tick: (ms: number) => void (clock += ms) };
 }

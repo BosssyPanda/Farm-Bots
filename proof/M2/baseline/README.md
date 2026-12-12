@@ -208,14 +208,14 @@ needs the founder's yes.
 
 ```bash
 npm run build
-FB_RECORD_BASELINE=1 lockf -k -t 1800 /Users/ps/Developer/.farm-bots-heavy.lock npx playwright test e2e/qa/baseline.pw.ts
+FB_RECORD_BASELINE=1 lockf -k -t 1800 ~/Developer/.farm-bots-heavy.lock npx playwright test e2e/qa/baseline.pw.ts
 ```
 
 The bootstrap commit 2 check, on 0.187.0, with the baseline's `work/` captures in place:
 
 ```bash
 npm run build
-FB_THREE_BUMP=1 lockf -k -t 1800 /Users/ps/Developer/.farm-bots-heavy.lock npx playwright test e2e/qa/three-bump.pw.ts
+FB_THREE_BUMP=1 lockf -k -t 1800 ~/Developer/.farm-bots-heavy.lock npx playwright test e2e/qa/three-bump.pw.ts
 node scripts/qa/three-bump-mask.mjs
 ```
 

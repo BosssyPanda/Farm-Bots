@@ -13,7 +13,7 @@ import { CPU_SLOWDOWN, WEB_VITALS_VERSION, collectVitals, installVitals, throttl
  *   method (web-vitals 6.2.3, TBT, 4x CPU slowdown) after two interactions.
  * Load numbers from this run are provisional (docs/lanes.md): it checks that
  * each metric arrives, not its size. Run after `next build`, under the heavy-job lock:
- *   lockf -k -t 1800 /Users/ps/Developer/.farm-bots-heavy.lock npx playwright test e2e/qa/helpers.pw.ts
+ *   lockf -k -t 1800 ~/Developer/.farm-bots-heavy.lock npx playwright test e2e/qa/helpers.pw.ts
  */
 
 const VIEWPORT = { width: 1440, height: 900 };

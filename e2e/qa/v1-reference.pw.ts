@@ -41,7 +41,7 @@ import {
  *
  * Record it once, after `next build` and BEFORE the [ui] helper's phase-2 files
  * (app/legacy.css, postcss.config.mjs and the rest) are applied, under the heavy-job lock:
- *   FB_RECORD_REF0187=1 lockf -k -t 1800 /Users/ps/Developer/.farm-bots-heavy.lock npx playwright test e2e/qa/v1-reference.pw.ts
+ *   FB_RECORD_REF0187=1 lockf -k -t 1800 ~/Developer/.farm-bots-heavy.lock npx playwright test e2e/qa/v1-reference.pw.ts
  * Skipped unless FB_RECORD_REF0187=1, so `npm run qa:e2e` never re-records it: a
  * rerun after the move would record the moved styles as the reference. With the
  * flag set it still refuses when a phase-2 file exists or three is not 0.187.0.

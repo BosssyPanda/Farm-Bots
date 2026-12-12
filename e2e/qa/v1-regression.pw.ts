@@ -25,7 +25,7 @@ import { BASELINE_DIR, REFERENCE_JSON, VIEWPORTS, captureV1, installedThree, sha
  * (closest reference | this capture | changed pixels in red) and the raw capture
  * proof/M2/play/work/v1-regression-<width>.png (git-ignored).
  * Run after `next build`, under the heavy-job lock:
- *   FB_V1_REGRESSION=1 lockf -k -t 1800 /Users/ps/Developer/.farm-bots-heavy.lock npx playwright test e2e/qa/v1-regression.pw.ts
+ *   FB_V1_REGRESSION=1 lockf -k -t 1800 ~/Developer/.farm-bots-heavy.lock npx playwright test e2e/qa/v1-regression.pw.ts
  * With the flag set it fails, never skips, while the reference is missing,
  * changed or recorded on another three version. Retire it at cutover, when v1
  * leaves "/".

@@ -2,6 +2,189 @@
 // Node, bone, socket and proxy names are spelled as three.js loads them; morph, material and clip
 // names as authored. Lists are keyed by meaning, so code reads names here and never writes them.
 
+export const archipelago_proxies = {
+  "asset": "archipelago_proxies",
+  "source": "art/blender/archipelago_proxies/contract.json",
+  "nodes": {
+    "Map": "RIG_Map",
+    "Map_HomeFarm": "GEO_Map_HomeFarm",
+    "Map_MarketTown": "GEO_Map_MarketTown",
+    "Map_HarborWarehouse": "GEO_Map_HarborWarehouse",
+    "Map_ClockworkWorkshop": "GEO_Map_ClockworkWorkshop",
+    "Map_ArchiveTower": "GEO_Map_ArchiveTower",
+    "Map_SignalLighthouse": "GEO_Map_SignalLighthouse",
+    "Map_WindmillWorks": "GEO_Map_WindmillWorks",
+    "Map_HedgeMaze": "GEO_Map_HedgeMaze",
+    "Map_Observatory": "GEO_Map_Observatory",
+    "Map_Islets": "GEO_Map_Islets"
+  },
+  "bones": {},
+  "morphs": {},
+  "materials": {
+    "Accent": "M_Accent",
+    "Grass": "M_Grass",
+    "Rock": "M_Rock",
+    "SkyHorizon": "M_SkyHorizon",
+    "Soil": "M_Soil",
+    "Sun": "M_Sun",
+    "Water": "M_Water",
+    "Wheat": "M_Wheat"
+  },
+  "clips": {},
+  "sockets": {
+    "Map_HomeFarm_Landing": {
+      "name": "SOCK_Map_HomeFarm_Landing",
+      "status": "built",
+      "parent": "GEO_Map_HomeFarm"
+    },
+    "Map_MarketTown_Landing": {
+      "name": "SOCK_Map_MarketTown_Landing",
+      "status": "built",
+      "parent": "GEO_Map_MarketTown"
+    },
+    "Map_HarborWarehouse_Landing": {
+      "name": "SOCK_Map_HarborWarehouse_Landing",
+      "status": "built",
+      "parent": "GEO_Map_HarborWarehouse"
+    },
+    "Map_ClockworkWorkshop_Landing": {
+      "name": "SOCK_Map_ClockworkWorkshop_Landing",
+      "status": "built",
+      "parent": "GEO_Map_ClockworkWorkshop"
+    },
+    "Map_ArchiveTower_Landing": {
+      "name": "SOCK_Map_ArchiveTower_Landing",
+      "status": "built",
+      "parent": "GEO_Map_ArchiveTower"
+    },
+    "Map_SignalLighthouse_Landing": {
+      "name": "SOCK_Map_SignalLighthouse_Landing",
+      "status": "built",
+      "parent": "GEO_Map_SignalLighthouse"
+    },
+    "Map_WindmillWorks_Landing": {
+      "name": "SOCK_Map_WindmillWorks_Landing",
+      "status": "built",
+      "parent": "GEO_Map_WindmillWorks"
+    },
+    "Map_HedgeMaze_Landing": {
+      "name": "SOCK_Map_HedgeMaze_Landing",
+      "status": "built",
+      "parent": "GEO_Map_HedgeMaze"
+    },
+    "Map_Observatory_Landing": {
+      "name": "SOCK_Map_Observatory_Landing",
+      "status": "built",
+      "parent": "GEO_Map_Observatory"
+    }
+  },
+  "proxies": {},
+  "runtime": {
+    "islands": {
+      "home-farm": {
+        "proxy": "GEO_Map_HomeFarm",
+        "landing": "SOCK_Map_HomeFarm_Landing",
+        "x": 0,
+        "z": 0
+      },
+      "market-town": {
+        "proxy": "GEO_Map_MarketTown",
+        "landing": "SOCK_Map_MarketTown_Landing",
+        "x": -52,
+        "z": -18
+      },
+      "harbor-warehouse": {
+        "proxy": "GEO_Map_HarborWarehouse",
+        "landing": "SOCK_Map_HarborWarehouse_Landing",
+        "x": -35,
+        "z": -37
+      },
+      "clockwork-workshop": {
+        "proxy": "GEO_Map_ClockworkWorkshop",
+        "landing": "SOCK_Map_ClockworkWorkshop_Landing",
+        "x": -12.5,
+        "z": -47
+      },
+      "archive-tower": {
+        "proxy": "GEO_Map_ArchiveTower",
+        "landing": "SOCK_Map_ArchiveTower_Landing",
+        "x": 12.5,
+        "z": -47
+      },
+      "signal-lighthouse": {
+        "proxy": "GEO_Map_SignalLighthouse",
+        "landing": "SOCK_Map_SignalLighthouse_Landing",
+        "x": 35,
+        "z": -37
+      },
+      "windmill-works": {
+        "proxy": "GEO_Map_WindmillWorks",
+        "landing": "SOCK_Map_WindmillWorks_Landing",
+        "x": 52,
+        "z": -18
+      },
+      "hedge-maze": {
+        "proxy": "GEO_Map_HedgeMaze",
+        "landing": "SOCK_Map_HedgeMaze_Landing",
+        "x": -18,
+        "z": -96
+      },
+      "observatory": {
+        "proxy": "GEO_Map_Observatory",
+        "landing": "SOCK_Map_Observatory_Landing",
+        "x": 18,
+        "z": -96
+      }
+    }
+  }
+} as const;
+
+export const archive_tower = {
+  "asset": "archive_tower",
+  "source": "art/islands/archive-tower/contract.json",
+  "nodes": {
+    "ArchiveTower": "RIG_ArchiveTower",
+    "Static": "GEO_ArchiveTower_Static"
+  },
+  "bones": {},
+  "morphs": {},
+  "materials": {
+    "Accent": "M_Accent",
+    "Grass": "M_Grass",
+    "Rock": "M_Rock",
+    "SkyHorizon": "M_SkyHorizon",
+    "SkyTop": "M_SkyTop",
+    "Soil": "M_Soil",
+    "Sun": "M_Sun",
+    "Wheat": "M_Wheat"
+  },
+  "clips": {},
+  "sockets": {
+    "Field": {
+      "name": "SOCK_ArchiveTower_Field",
+      "status": "built",
+      "parent": "RIG_ArchiveTower"
+    },
+    "Pad": {
+      "name": "SOCK_ArchiveTower_Pad",
+      "status": "built",
+      "parent": "RIG_ArchiveTower"
+    }
+  },
+  "proxies": {},
+  "runtime": {
+    "field": {
+      "socket": "SOCK_ArchiveTower_Field",
+      "tilesX": 12,
+      "tilesY": 8,
+      "tileM": 1
+    },
+    "pad": {
+      "socket": "SOCK_ArchiveTower_Pad"
+    }
+  }
+} as const;
+
 export const bossy = {
   "asset": "bossy",
   "source": "art/blender/bossy/contract.json",
@@ -241,6 +424,425 @@ export const bossy = {
   }
 } as const;
 
-export const ASSET_CONTRACTS = { bossy } as const;
+export const clockwork_workshop = {
+  "asset": "clockwork_workshop",
+  "source": "art/islands/clockwork-workshop/contract.json",
+  "nodes": {
+    "ClockworkWorkshop": "RIG_ClockworkWorkshop",
+    "Static": "GEO_ClockworkWorkshop_Static",
+    "Gear": "GEO_ClockworkWorkshop_Gear"
+  },
+  "bones": {},
+  "morphs": {},
+  "materials": {
+    "Accent": "M_Accent",
+    "Grass": "M_Grass",
+    "Rock": "M_Rock",
+    "SkyHorizon": "M_SkyHorizon",
+    "SkyTop": "M_SkyTop",
+    "Soil": "M_Soil",
+    "Sun": "M_Sun",
+    "Wheat": "M_Wheat"
+  },
+  "clips": {},
+  "sockets": {
+    "Field": {
+      "name": "SOCK_ClockworkWorkshop_Field",
+      "status": "built",
+      "parent": "RIG_ClockworkWorkshop"
+    },
+    "Pad": {
+      "name": "SOCK_ClockworkWorkshop_Pad",
+      "status": "built",
+      "parent": "RIG_ClockworkWorkshop"
+    }
+  },
+  "proxies": {},
+  "runtime": {
+    "field": {
+      "socket": "SOCK_ClockworkWorkshop_Field",
+      "tilesX": 12,
+      "tilesY": 8,
+      "tileM": 1
+    },
+    "pad": {
+      "socket": "SOCK_ClockworkWorkshop_Pad"
+    },
+    "spinners": {
+      "Gear": {
+        "node": "GEO_ClockworkWorkshop_Gear",
+        "axis": "+Z"
+      }
+    }
+  }
+} as const;
+
+export const harbor_warehouse = {
+  "asset": "harbor_warehouse",
+  "source": "art/islands/harbor-warehouse/contract.json",
+  "nodes": {
+    "HarborWarehouse": "RIG_HarborWarehouse",
+    "Static": "GEO_HarborWarehouse_Static",
+    "Boat": "GEO_HarborWarehouse_Boat"
+  },
+  "bones": {},
+  "morphs": {},
+  "materials": {
+    "Accent": "M_Accent",
+    "Rock": "M_Rock",
+    "SkyHorizon": "M_SkyHorizon",
+    "Soil": "M_Soil",
+    "Sun": "M_Sun",
+    "Wheat": "M_Wheat"
+  },
+  "clips": {},
+  "sockets": {
+    "Field": {
+      "name": "SOCK_HarborWarehouse_Field",
+      "status": "built",
+      "parent": "RIG_HarborWarehouse"
+    },
+    "Pad": {
+      "name": "SOCK_HarborWarehouse_Pad",
+      "status": "built",
+      "parent": "RIG_HarborWarehouse"
+    }
+  },
+  "proxies": {},
+  "runtime": {
+    "field": {
+      "socket": "SOCK_HarborWarehouse_Field",
+      "tilesX": 12,
+      "tilesY": 8,
+      "tileM": 1
+    },
+    "pad": {
+      "socket": "SOCK_HarborWarehouse_Pad"
+    },
+    "floats": {
+      "Boat": {
+        "node": "GEO_HarborWarehouse_Boat"
+      }
+    }
+  }
+} as const;
+
+export const hedge_maze = {
+  "asset": "hedge_maze",
+  "source": "art/islands/hedge-maze/contract.json",
+  "nodes": {
+    "HedgeMaze": "RIG_HedgeMaze",
+    "Static": "GEO_HedgeMaze_Static"
+  },
+  "bones": {},
+  "morphs": {},
+  "materials": {
+    "Accent": "M_Accent",
+    "Grass": "M_Grass",
+    "Rock": "M_Rock",
+    "SkyHorizon": "M_SkyHorizon",
+    "Soil": "M_Soil",
+    "Sun": "M_Sun",
+    "Wheat": "M_Wheat"
+  },
+  "clips": {},
+  "sockets": {
+    "Field": {
+      "name": "SOCK_HedgeMaze_Field",
+      "status": "built",
+      "parent": "RIG_HedgeMaze"
+    },
+    "Pad": {
+      "name": "SOCK_HedgeMaze_Pad",
+      "status": "built",
+      "parent": "RIG_HedgeMaze"
+    }
+  },
+  "proxies": {},
+  "runtime": {
+    "field": {
+      "socket": "SOCK_HedgeMaze_Field",
+      "tilesX": 12,
+      "tilesY": 8,
+      "tileM": 1
+    },
+    "pad": {
+      "socket": "SOCK_HedgeMaze_Pad"
+    }
+  }
+} as const;
+
+export const home_farm = {
+  "asset": "home_farm",
+  "source": "art/islands/home-farm/contract.json",
+  "nodes": {
+    "HomeFarm": "RIG_HomeFarm",
+    "Static": "GEO_HomeFarm_Static",
+    "WindmillBlades": "GEO_HomeFarm_WindmillBlades",
+    "Pond": "GEO_HomeFarm_Pond",
+    "Waterfall": "GEO_HomeFarm_Waterfall"
+  },
+  "bones": {},
+  "morphs": {},
+  "materials": {
+    "Accent": "M_Accent",
+    "Grass": "M_Grass",
+    "Rock": "M_Rock",
+    "SkyHorizon": "M_SkyHorizon",
+    "Soil": "M_Soil",
+    "Sun": "M_Sun",
+    "Water": "M_Water",
+    "Wheat": "M_Wheat"
+  },
+  "clips": {},
+  "sockets": {
+    "Field": {
+      "name": "SOCK_HomeFarm_Field",
+      "status": "built",
+      "parent": "RIG_HomeFarm"
+    },
+    "Pad": {
+      "name": "SOCK_HomeFarm_Pad",
+      "status": "built",
+      "parent": "RIG_HomeFarm"
+    }
+  },
+  "proxies": {
+    "Pond": {
+      "name": "COL_HomeFarm_Pond",
+      "status": "built",
+      "parent": "RIG_HomeFarm"
+    }
+  },
+  "runtime": {
+    "field": {
+      "socket": "SOCK_HomeFarm_Field",
+      "tilesX": 12,
+      "tilesY": 8,
+      "tileM": 1
+    },
+    "pad": {
+      "socket": "SOCK_HomeFarm_Pad"
+    },
+    "spinners": {
+      "WindmillBlades": {
+        "node": "GEO_HomeFarm_WindmillBlades",
+        "axis": "+Z"
+      }
+    },
+    "water": {
+      "Pond": "GEO_HomeFarm_Pond",
+      "Waterfall": "GEO_HomeFarm_Waterfall",
+      "material": "M_Water"
+    }
+  }
+} as const;
+
+export const market_town = {
+  "asset": "market_town",
+  "source": "art/islands/market-town/contract.json",
+  "nodes": {
+    "MarketTown": "RIG_MarketTown",
+    "Static": "GEO_MarketTown_Static"
+  },
+  "bones": {},
+  "morphs": {},
+  "materials": {
+    "Accent": "M_Accent",
+    "Grass": "M_Grass",
+    "Rock": "M_Rock",
+    "SkyHorizon": "M_SkyHorizon",
+    "Soil": "M_Soil",
+    "Sun": "M_Sun",
+    "Water": "M_Water",
+    "Wheat": "M_Wheat"
+  },
+  "clips": {},
+  "sockets": {
+    "Field": {
+      "name": "SOCK_MarketTown_Field",
+      "status": "built",
+      "parent": "RIG_MarketTown"
+    },
+    "Pad": {
+      "name": "SOCK_MarketTown_Pad",
+      "status": "built",
+      "parent": "RIG_MarketTown"
+    }
+  },
+  "proxies": {},
+  "runtime": {
+    "field": {
+      "socket": "SOCK_MarketTown_Field",
+      "tilesX": 12,
+      "tilesY": 8,
+      "tileM": 1
+    },
+    "pad": {
+      "socket": "SOCK_MarketTown_Pad"
+    },
+    "water": {
+      "Static": "GEO_MarketTown_Static",
+      "material": "M_Water"
+    }
+  }
+} as const;
+
+export const observatory = {
+  "asset": "observatory",
+  "source": "art/islands/observatory/contract.json",
+  "nodes": {
+    "Observatory": "RIG_Observatory",
+    "Static": "GEO_Observatory_Static"
+  },
+  "bones": {},
+  "morphs": {},
+  "materials": {
+    "Accent": "M_Accent",
+    "Grass": "M_Grass",
+    "Rock": "M_Rock",
+    "SkyHorizon": "M_SkyHorizon",
+    "SkyTop": "M_SkyTop",
+    "Soil": "M_Soil",
+    "Sun": "M_Sun",
+    "Wheat": "M_Wheat"
+  },
+  "clips": {},
+  "sockets": {
+    "Field": {
+      "name": "SOCK_Observatory_Field",
+      "status": "built",
+      "parent": "RIG_Observatory"
+    },
+    "Pad": {
+      "name": "SOCK_Observatory_Pad",
+      "status": "built",
+      "parent": "RIG_Observatory"
+    }
+  },
+  "proxies": {},
+  "runtime": {
+    "field": {
+      "socket": "SOCK_Observatory_Field",
+      "tilesX": 12,
+      "tilesY": 8,
+      "tileM": 1
+    },
+    "pad": {
+      "socket": "SOCK_Observatory_Pad"
+    }
+  }
+} as const;
+
+export const signal_lighthouse = {
+  "asset": "signal_lighthouse",
+  "source": "art/islands/signal-lighthouse/contract.json",
+  "nodes": {
+    "SignalLighthouse": "RIG_SignalLighthouse",
+    "Static": "GEO_SignalLighthouse_Static",
+    "Lamp": "GEO_SignalLighthouse_Lamp"
+  },
+  "bones": {},
+  "morphs": {},
+  "materials": {
+    "Accent": "M_Accent",
+    "Grass": "M_Grass",
+    "Rock": "M_Rock",
+    "SkyHorizon": "M_SkyHorizon",
+    "Soil": "M_Soil",
+    "Sun": "M_Sun",
+    "Wheat": "M_Wheat"
+  },
+  "clips": {},
+  "sockets": {
+    "Field": {
+      "name": "SOCK_SignalLighthouse_Field",
+      "status": "built",
+      "parent": "RIG_SignalLighthouse"
+    },
+    "Pad": {
+      "name": "SOCK_SignalLighthouse_Pad",
+      "status": "built",
+      "parent": "RIG_SignalLighthouse"
+    }
+  },
+  "proxies": {},
+  "runtime": {
+    "field": {
+      "socket": "SOCK_SignalLighthouse_Field",
+      "tilesX": 12,
+      "tilesY": 8,
+      "tileM": 1
+    },
+    "pad": {
+      "socket": "SOCK_SignalLighthouse_Pad"
+    },
+    "spinners": {
+      "Lamp": {
+        "node": "GEO_SignalLighthouse_Lamp",
+        "axis": "+Y"
+      }
+    }
+  }
+} as const;
+
+export const windmill_works = {
+  "asset": "windmill_works",
+  "source": "art/islands/windmill-works/contract.json",
+  "nodes": {
+    "WindmillWorks": "RIG_WindmillWorks",
+    "Static": "GEO_WindmillWorks_Static",
+    "Blades": "GEO_WindmillWorks_Blades"
+  },
+  "bones": {},
+  "morphs": {},
+  "materials": {
+    "Accent": "M_Accent",
+    "Grass": "M_Grass",
+    "Rock": "M_Rock",
+    "SkyHorizon": "M_SkyHorizon",
+    "Soil": "M_Soil",
+    "Sun": "M_Sun",
+    "Water": "M_Water",
+    "Wheat": "M_Wheat"
+  },
+  "clips": {},
+  "sockets": {
+    "Field": {
+      "name": "SOCK_WindmillWorks_Field",
+      "status": "built",
+      "parent": "RIG_WindmillWorks"
+    },
+    "Pad": {
+      "name": "SOCK_WindmillWorks_Pad",
+      "status": "built",
+      "parent": "RIG_WindmillWorks"
+    }
+  },
+  "proxies": {},
+  "runtime": {
+    "field": {
+      "socket": "SOCK_WindmillWorks_Field",
+      "tilesX": 12,
+      "tilesY": 8,
+      "tileM": 1
+    },
+    "pad": {
+      "socket": "SOCK_WindmillWorks_Pad"
+    },
+    "spinners": {
+      "Blades": {
+        "node": "GEO_WindmillWorks_Blades",
+        "axis": "+Z"
+      }
+    },
+    "water": {
+      "Static": "GEO_WindmillWorks_Static",
+      "material": "M_Water"
+    }
+  }
+} as const;
+
+export const ASSET_CONTRACTS = { archipelago_proxies, archive_tower, bossy, clockwork_workshop, harbor_warehouse, hedge_maze, home_farm, market_town, observatory, signal_lighthouse, windmill_works } as const;
 
 export type AssetName = keyof typeof ASSET_CONTRACTS;

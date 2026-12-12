@@ -16,6 +16,8 @@ export interface ManifestEntry {
   /** URL path under public/, e.g. "/assets/models/bossy.4b43f34e.glb"; the name holds the hash, so cache it forever. */
   readonly file: string;
   readonly bytes: number;
+  /** Triangles across the mesh nodes, counted at build time. */
+  readonly triangles: number;
   readonly sha256: string;
   /** sha256 of the scripts and palette that built the GLB (art/blender/lib/source_hash.py). */
   readonly sourceHash: string;

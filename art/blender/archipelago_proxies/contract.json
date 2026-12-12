@@ -1,0 +1,83 @@
+{
+  "asset": "archipelago_proxies",
+  "schema": 2,
+  "about": "Every name and number play's code may rely on in archipelago_proxies.glb, the world map: a low-poly proxy of each island at its place in the Hub and arc layout (founder, 2026-12-08), a landing socket on each island's layout point, and a few decorative islets. Flat palette colours, no textures. art/blender/build.py checks every build against this file. A name changes here and in art/blender/archipelago_proxies/kit.py in one PR; ask the art lane by message for new names.",
+  "sources": ["art/islands"],
+  "budgets": {
+    "triangles": 30000,
+    "influences": 0,
+    "bytes": 500000,
+    "primitives": 72,
+    "textures": {}
+  },
+  "naming": {
+    "nodePrefixes": {
+      "GEO_": "Rendered mesh",
+      "RIG_": "The map's root: an empty, the scene's one root node",
+      "SOCK_": "Attachment point: an empty under the root or a listed node",
+      "COL_": "Picking proxy; never rendered (none here: raycast the island meshes)",
+      "FX_": "Effect mesh that code shows or hides (none yet)"
+    },
+    "materials": "M_<Colour>: one per art/palette.json plan colour, shared by every node",
+    "threeSafe": true
+  },
+  "frame": {
+    "up": "+Y",
+    "north": "-Z",
+    "east": "+X",
+    "units": "metres",
+    "origin": "Home Farm's plateau top (y = 0) at its centre; the camera looks north from the south"
+  },
+  "nodes": [
+    "RIG_Map",
+    "GEO_Map_HomeFarm",
+    "GEO_Map_MarketTown",
+    "GEO_Map_HarborWarehouse",
+    "GEO_Map_ClockworkWorkshop",
+    "GEO_Map_ArchiveTower",
+    "GEO_Map_SignalLighthouse",
+    "GEO_Map_WindmillWorks",
+    "GEO_Map_HedgeMaze",
+    "GEO_Map_Observatory",
+    "GEO_Map_Islets"
+  ],
+  "bones": [],
+  "morphs": [],
+  "materials": [
+    "M_Accent",
+    "M_Grass",
+    "M_Rock",
+    "M_SkyHorizon",
+    "M_Soil",
+    "M_Sun",
+    "M_Water",
+    "M_Wheat"
+  ],
+  "sockets": [
+    {"name": "SOCK_Map_HomeFarm_Landing", "parent": "GEO_Map_HomeFarm", "status": "built", "use": "Home Farm's point on the map (its Hub and arc x, z at plateau height); play's world.json uses the same numbers"},
+    {"name": "SOCK_Map_MarketTown_Landing", "parent": "GEO_Map_MarketTown", "status": "built", "use": "Market Town's point on the map (its Hub and arc x, z at plateau height); play's world.json uses the same numbers"},
+    {"name": "SOCK_Map_HarborWarehouse_Landing", "parent": "GEO_Map_HarborWarehouse", "status": "built", "use": "Harbor Warehouse's point on the map (its Hub and arc x, z at plateau height); play's world.json uses the same numbers"},
+    {"name": "SOCK_Map_ClockworkWorkshop_Landing", "parent": "GEO_Map_ClockworkWorkshop", "status": "built", "use": "Clockwork Workshop's point on the map (its Hub and arc x, z at plateau height); play's world.json uses the same numbers"},
+    {"name": "SOCK_Map_ArchiveTower_Landing", "parent": "GEO_Map_ArchiveTower", "status": "built", "use": "Archive Tower's point on the map (its Hub and arc x, z at plateau height); play's world.json uses the same numbers"},
+    {"name": "SOCK_Map_SignalLighthouse_Landing", "parent": "GEO_Map_SignalLighthouse", "status": "built", "use": "Signal Lighthouse's point on the map (its Hub and arc x, z at plateau height); play's world.json uses the same numbers"},
+    {"name": "SOCK_Map_WindmillWorks_Landing", "parent": "GEO_Map_WindmillWorks", "status": "built", "use": "Windmill Works's point on the map (its Hub and arc x, z at plateau height); play's world.json uses the same numbers"},
+    {"name": "SOCK_Map_HedgeMaze_Landing", "parent": "GEO_Map_HedgeMaze", "status": "built", "use": "Hedge Maze's point on the map (its Hub and arc x, z at plateau height); play's world.json uses the same numbers"},
+    {"name": "SOCK_Map_Observatory_Landing", "parent": "GEO_Map_Observatory", "status": "built", "use": "Observatory's point on the map (its Hub and arc x, z at plateau height); play's world.json uses the same numbers"}
+  ],
+  "proxies": [],
+  "clips": [],
+  "runtime": {
+    "islands": {
+      "home-farm": {"proxy": "GEO_Map_HomeFarm", "landing": "SOCK_Map_HomeFarm_Landing", "x": 0, "z": 0},
+      "market-town": {"proxy": "GEO_Map_MarketTown", "landing": "SOCK_Map_MarketTown_Landing", "x": -52, "z": -18},
+      "harbor-warehouse": {"proxy": "GEO_Map_HarborWarehouse", "landing": "SOCK_Map_HarborWarehouse_Landing", "x": -35, "z": -37},
+      "clockwork-workshop": {"proxy": "GEO_Map_ClockworkWorkshop", "landing": "SOCK_Map_ClockworkWorkshop_Landing", "x": -12.5, "z": -47},
+      "archive-tower": {"proxy": "GEO_Map_ArchiveTower", "landing": "SOCK_Map_ArchiveTower_Landing", "x": 12.5, "z": -47},
+      "signal-lighthouse": {"proxy": "GEO_Map_SignalLighthouse", "landing": "SOCK_Map_SignalLighthouse_Landing", "x": 35, "z": -37},
+      "windmill-works": {"proxy": "GEO_Map_WindmillWorks", "landing": "SOCK_Map_WindmillWorks_Landing", "x": 52, "z": -18},
+      "hedge-maze": {"proxy": "GEO_Map_HedgeMaze", "landing": "SOCK_Map_HedgeMaze_Landing", "x": -18, "z": -96},
+      "observatory": {"proxy": "GEO_Map_Observatory", "landing": "SOCK_Map_Observatory_Landing", "x": 18, "z": -96}
+    },
+    "note": "x and z are each island's place in game space (metres, x east, z south); its proxy sits there with y 0. Key order is unlock order. GEO_Map_Islets is decoration."
+  }
+}

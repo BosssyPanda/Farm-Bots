@@ -271,4 +271,5 @@ def main() -> None:
     modes[args.mode](args, pal, root, out)
 
 
-main()
+if __name__ == "__main__":   # island_render.py imports sheet() and stamp()
+    main()

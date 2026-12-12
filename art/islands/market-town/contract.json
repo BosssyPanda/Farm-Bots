@@ -1,0 +1,81 @@
+{
+  "asset": "market_town",
+  "schema": 2,
+  "about": "Every name and number play's code may rely on in market_town.glb, the breadth-first simple kit (founder ruling 2026-12-08): flat palette colours, no textures. The plain lists (nodes, bones, morphs, materials) are built. Each socket and proxy has a status: built means it is in the GLB, planned means it is coming and is not in the GLB yet. art/blender/build.py checks every build against this file. A name changes here and in art/islands/market-town/kit.py in one PR; ask the art lane by message for new names.",
+  "budgets": {
+    "triangles": 90000,
+    "influences": 0,
+    "bytes": 3000000,
+    "primitives": 24,
+    "textures": {}
+  },
+  "naming": {
+    "nodePrefixes": {
+      "GEO_": "Rendered mesh",
+      "RIG_": "The kit's root: an empty, the scene's one root node",
+      "SOCK_": "Attachment point: an empty under the root or a listed node",
+      "COL_": "Picking proxy; never rendered (none yet)",
+      "FX_": "Effect mesh that code shows or hides (none yet)"
+    },
+    "materials": "M_<Colour>: one per art/palette.json plan colour, shared by every node",
+    "threeSafe": true
+  },
+  "frame": {
+    "up": "+Y",
+    "north": "-Z",
+    "east": "+X",
+    "units": "metres",
+    "origin": "the plateau's top (y = 0) at its centre"
+  },
+  "nodes": [
+    "RIG_MarketTown",
+    "GEO_MarketTown_Static"
+  ],
+  "bones": [],
+  "morphs": [],
+  "materials": [
+    "M_Accent",
+    "M_Grass",
+    "M_Rock",
+    "M_SkyHorizon",
+    "M_Soil",
+    "M_Sun",
+    "M_Water",
+    "M_Wheat"
+  ],
+  "sockets": [
+    {
+      "name": "SOCK_MarketTown_Field",
+      "parent": "RIG_MarketTown",
+      "status": "built",
+      "use": "Tile (0, 0)'s north-west corner on the plateau top (x -5.5, z -5): the field's 12 x 8 tiles of 1 m run east (+X) and south (+Z) from it. Play draws the tiles and crops; the kit draws only the bed and edging."
+    },
+    {
+      "name": "SOCK_MarketTown_Pad",
+      "parent": "RIG_MarketTown",
+      "status": "built",
+      "use": "Top centre of Bossy's charging pad (x -6.15, z -4.5), beside tile (0, 0): where Bossy lands and charges"
+    }
+  ],
+  "proxies": [],
+  "clips": [],
+  "runtime": {
+    "field": {
+      "socket": "SOCK_MarketTown_Field",
+      "tilesX": 12,
+      "tilesY": 8,
+      "tileM": 1.0
+    },
+    "pad": {
+      "socket": "SOCK_MarketTown_Pad"
+    },
+    "water": {
+      "nodes": [
+        "GEO_MarketTown_Static"
+      ],
+      "material": "M_Water",
+      "note": "The fountain's two pools are the static node's M_Water primitive; code may give it a moving water material."
+    },
+    "note": "One static mesh: six stalls whose melons are out of size order, the clock tower, the fountain, two houses and the south-edge props."
+  }
+}

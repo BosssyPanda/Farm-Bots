@@ -2,8 +2,9 @@
   "bossy": {
     "file": "/assets/models/bossy.4b43f34e.glb",
     "bytes": 1115528,
+    "triangles": 11854,
     "sha256": "4b43f34ebff77db9f0ac3653231e3062ab24d3568d855ee16be869d5a4ec49c5",
-    "sourceHash": "7d9fb520e24823de18057db72a8d9f4366df6d901b9e2679a74cc58b8a7a64ec",
+    "sourceHash": "13d08ea215fc27a433fa8823b3d43634283f9ccf53fbe7bbb0dc77ba8414ee78",
     "transforms": []
   }
 }

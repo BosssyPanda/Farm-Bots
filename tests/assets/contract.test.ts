@@ -4,7 +4,8 @@
  * the generated contract module and manifest are current, the file matches its entry,
  * three.js loads it with every built generated name in it and no planned one, it stays
  * within budget with embedded WebP images only, its sourceHash still matches the scripts
- * that built it, and Bossy's shipped bytes or sources carry the founder's approval.
+ * that built it (a contract's "sources" folders included), and Bossy's shipped bytes or
+ * sources carry the founder's approval.
  */
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -74,7 +75,10 @@ function files(dir: string, suffixes: readonly string[]): string[] {
 /** art/blender/lib/source_hash.py, line for line: path, NUL, bytes, NUL over the sorted inputs. */
 function sourceHash(assetDir: string): string {
   const blender = join(ROOT, "art", "blender");
-  const inputs = [join(blender, "build.py"), join(ROOT, "art", "palette.json"), ...files(join(blender, "lib"), [".py"]), ...files(assetDir, [".py", ".json"])]
+  const contract = JSON.parse(readFileSync(join(assetDir, "contract.json"), "utf8")) as { readonly sources?: readonly string[] };
+  const folders = [assetDir, ...(contract.sources ?? []).map((folder) => join(ROOT, folder))];
+  const found = [join(blender, "build.py"), join(ROOT, "art", "palette.json"), ...files(join(blender, "lib"), [".py"]), ...folders.flatMap((folder) => files(folder, [".py", ".json"]))];
+  const inputs = [...new Set(found)]
     .map((path) => relative(ROOT, path).split(sep).join("/"))
     .sort((a, b) => Buffer.compare(Buffer.from(a, "utf8"), Buffer.from(b, "utf8")));
   const digest = createHash("sha256");
@@ -114,6 +118,20 @@ describe("scripts/assets/gen.mjs", () => {
   it("refuses two names that three.js loads as one", () => {
     const contract = { asset: "test_isle", nodes: ["GEO_TestIsle_Rotor.FL", "GEO_TestIsle_RotorFL"] };
     expect(() => compile(contract, source)).toThrow(/GEO_TestIsle_Rotor\.FL and GEO_TestIsle_RotorFL/);
+  });
+
+  it("keeps the parent of a rig-less socket or proxy", () => {
+    const contract = {
+      asset: "test_isle",
+      nodes: ["RIG_TestIsle"],
+      sockets: [{ name: "SOCK_TestIsle_Field", parent: "RIG_TestIsle", status: "built", use: "prose" }],
+    };
+    expect(compile(contract, source).sockets).toEqual({ Field: { name: "SOCK_TestIsle_Field", parent: "RIG_TestIsle", status: "built" } });
+  });
+
+  it("keeps the runtime's own keys as written, such as island ids", () => {
+    const contract = { asset: "test_isle", nodes: ["GEO_TestIsle_Static"], runtime: { islands: { "home-farm": { proxy: "GEO_TestIsle_Static" } } } };
+    expect(compile(contract, source).runtime).toEqual({ islands: { "home-farm": { proxy: "GEO_TestIsle_Static" } } });
   });
 
   it("keys an LOD1 node apart from its full-detail twin", () => {
@@ -157,6 +175,7 @@ describe.each(shipped)("%s", (asset, entry) => {
     const data = readFileSync(path);
     expect(data.length).toBe(entry.bytes);
     expect(createHash("sha256").update(data).digest("hex")).toBe(entry.sha256);
+    expect(triangles(gltf)).toBe(entry.triangles);
   });
 
   it("loads in three.js with every built name and no planned one", async () => {

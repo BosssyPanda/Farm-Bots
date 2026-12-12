@@ -7,8 +7,9 @@
  *
  * Sources: art/blender/<asset>/contract.json and art/islands/<id>/contract.json
  * (AGENTS.md 6.7). The output keeps what play's code needs: every name, each tracked
- * entry's status ("built" or "planned"), clip loops, socket bones and the runtime
- * hooks without their prose. Long text (triggers, uses, notes) stays in the JSON.
+ * entry's status ("built" or "planned"), clip loops, the bone (Bossy) or parent node (island
+ * kits, map) of sockets and proxies, and the runtime hooks without their prose. Long text
+ * (triggers, uses, notes) stays in the JSON.
  *
  * Names. GLTFLoader (three 0.187.0) passes every node name, bones included, through
  * PropertyBinding.sanitizeNodeName, which drops . : / [ ] and turns whitespace into _:
@@ -71,12 +72,15 @@ function semanticKey(name, asset) {
   return lod + loadedName(rest.startsWith(`${owner}_`) ? rest.slice(owner.length + 1) : rest);
 }
 
-/** { keyOf(item): valueOf(item) }. A key that is not an identifier, or is shared, stops the build. */
-function keyed(items, keyOf, valueOf, where) {
+/**
+ * { keyOf(item): valueOf(item) }. A shared key stops the build, and so does a key that is not
+ * an identifier, unless it is one the contract wrote itself (an island id such as "home-farm").
+ */
+function keyed(items, keyOf, valueOf, where, { asWritten = false } = {}) {
   const out = {};
   for (const item of items) {
     const key = keyOf(item);
-    if (!KEY.test(key)) throw new Error(`assets:gen: ${where}: ${JSON.stringify(key)} cannot be a key`);
+    if (!asWritten && !KEY.test(key)) throw new Error(`assets:gen: ${where}: ${JSON.stringify(key)} cannot be a key`);
     if (Object.hasOwn(out, key)) throw new Error(`assets:gen: ${where}: two names share the key ${JSON.stringify(key)}`);
     out[key] = valueOf(item);
   }
@@ -118,7 +122,7 @@ function compileRuntime(value, asset, isNode) {
       .flatMap(([field, inner]) =>
         field === "nodes" && isNameList(inner, isNode) ? Object.entries(compile(inner)) : [[field, compile(inner)]],
       );
-    return keyed(pairs, ([field]) => field, ([, inner]) => inner, where);
+    return keyed(pairs, ([field]) => field, ([, inner]) => inner, where, { asWritten: true });
   }
   return value;
 }
@@ -131,15 +135,16 @@ export function compile(contract, file) {
   }
   const nodes = contract.nodes ?? [];
   const bones = contract.bones ?? [];
-  const sockets = tracked(contract.sockets, ["bone"]);
-  const proxies = tracked(contract.proxies, ["bone"]);
+  const sockets = tracked(contract.sockets, ["bone", "parent"]);
+  const proxies = tracked(contract.proxies, ["bone", "parent"]);
   const nodeNames = [...nodes, ...bones, ...sockets.map((s) => s.name), ...proxies.map((p) => p.name)];
   assertDistinctWhenLoaded(nodeNames, asset);
   const known = new Set(nodeNames);
 
   const names = (list, valueOf, what) => keyed(list, (name) => semanticKey(name, asset), valueOf, `${asset} ${what}`);
   const entries = (list, valueOf, what) => keyed(list, (e) => semanticKey(e.name, asset), valueOf, `${asset} ${what}`);
-  const loaded = (e) => ({ ...e, name: loadedName(e.name), ...(e.bone ? { bone: loadedName(e.bone) } : {}) });
+  const loaded = (e) =>
+    Object.fromEntries(Object.entries(e).map(([field, v]) => [field, ["name", "bone", "parent"].includes(field) ? loadedName(v) : v]));
 
   return {
     asset,

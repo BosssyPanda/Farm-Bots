@@ -61,7 +61,8 @@ export function publish(asset, previous) {
   copyFileSync(join(BUILD, `${asset}.glb`), join(MODELS, name));
   const old = previous?.file?.startsWith(URL_PREFIX) ? join(MODELS, previous.file.slice(URL_PREFIX.length)) : null;
   if (old && old !== join(MODELS, name) && existsSync(old)) rmSync(old);
-  return { file: `${URL_PREFIX}${name}`, bytes: data.length, sha256: digest, sourceHash: report.sourceHash, transforms: [] };
+  const { triangles } = report.facts;
+  return { file: `${URL_PREFIX}${name}`, bytes: data.length, triangles, sha256: digest, sourceHash: report.sourceHash, transforms: [] };
 }
 
 /** Every disagreement between the manifest, the files and the contracts. */

@@ -36,6 +36,7 @@ def honouring(contract: dict) -> dict:
         "animations": sorted(C.names(contract, "clips", "built")),
         "nodes": [*contract["nodes"], *contract["bones"],
                   *C.names(contract, "sockets", "built"), *C.names(contract, "proxies", "built")],
+        "parents": {e["name"]: e["bone"] for key in ("sockets", "proxies") for e in contract[key]},
         "images": [{"name": role, "roles": [role], "width": size, "height": size, "mime": "image/webp"}
                    for role, size in contract["budgets"]["textures"].items()],
         "external_uris": [], "cameras": 0, "lights": 0,

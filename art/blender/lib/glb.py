@@ -75,14 +75,22 @@ def image_size(data: bytes) -> tuple:
 
 
 def facts(glb: Glb) -> dict:
+    """What the contract checks: names, parents (child -> parent node), local
+    translations, draw calls (primitives over the mesh nodes), triangles, morphs,
+    bones, influences, materials, images and what the file must not carry."""
     doc = glb.doc
     nodes = doc.get("nodes", [])
     by_node = {n.get("name", f"node{i}"): triangles(doc, doc["meshes"][n["mesh"]])
                for i, n in enumerate(nodes) if "mesh" in n}
     meshes = doc.get("meshes", [])
+    names = [n.get("name", f"node{i}") for i, n in enumerate(nodes)]
     return {
         "bytes": glb.size,
-        "nodes": [n.get("name", f"node{i}") for i, n in enumerate(nodes)],
+        "nodes": names,
+        "parents": {names[child]: names[i] for i, n in enumerate(nodes) for child in n.get("children", [])},
+        "translations": {names[i]: [float(v) for v in n.get("translation", (0.0, 0.0, 0.0))]
+                         for i, n in enumerate(nodes)},
+        "primitives": sum(len(meshes[n["mesh"]]["primitives"]) for n in nodes if "mesh" in n),
         "triangles": sum(by_node.values()),
         "triangles_by_node": by_node,
         "morphs": unique(name for m in meshes for name in m.get("extras", {}).get("targetNames", [])),

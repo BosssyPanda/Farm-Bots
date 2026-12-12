@@ -1,0 +1,73 @@
+{
+  "asset": "hedge_maze",
+  "schema": 2,
+  "about": "Every name and number play's code may rely on in hedge_maze.glb, the breadth-first simple kit (founder ruling 2026-12-08): flat palette colours, no textures. The plain lists (nodes, bones, morphs, materials) are built. Each socket and proxy has a status: built means it is in the GLB, planned means it is coming and is not in the GLB yet. art/blender/build.py checks every build against this file. A name changes here and in art/islands/hedge-maze/kit.py in one PR; ask the art lane by message for new names.",
+  "budgets": {
+    "triangles": 90000,
+    "influences": 0,
+    "bytes": 3000000,
+    "primitives": 24,
+    "textures": {}
+  },
+  "naming": {
+    "nodePrefixes": {
+      "GEO_": "Rendered mesh",
+      "RIG_": "The kit's root: an empty, the scene's one root node",
+      "SOCK_": "Attachment point: an empty under the root or a listed node",
+      "COL_": "Picking proxy; never rendered (none yet)",
+      "FX_": "Effect mesh that code shows or hides (none yet)"
+    },
+    "materials": "M_<Colour>: one per art/palette.json plan colour, shared by every node",
+    "threeSafe": true
+  },
+  "frame": {
+    "up": "+Y",
+    "north": "-Z",
+    "east": "+X",
+    "units": "metres",
+    "origin": "the plateau's top (y = 0) at its centre"
+  },
+  "nodes": [
+    "RIG_HedgeMaze",
+    "GEO_HedgeMaze_Static"
+  ],
+  "bones": [],
+  "morphs": [],
+  "materials": [
+    "M_Accent",
+    "M_Grass",
+    "M_Rock",
+    "M_SkyHorizon",
+    "M_Soil",
+    "M_Sun",
+    "M_Wheat"
+  ],
+  "sockets": [
+    {
+      "name": "SOCK_HedgeMaze_Field",
+      "parent": "RIG_HedgeMaze",
+      "status": "built",
+      "use": "Tile (0, 0)'s north-west corner on the plateau top (x -5.5, z -5): the field's 12 x 8 tiles of 1 m run east (+X) and south (+Z) from it. Play draws the tiles and crops; the kit draws only the bed and edging."
+    },
+    {
+      "name": "SOCK_HedgeMaze_Pad",
+      "parent": "RIG_HedgeMaze",
+      "status": "built",
+      "use": "Top centre of Bossy's charging pad (x -6.15, z -4.5), beside tile (0, 0): where Bossy lands and charges"
+    }
+  ],
+  "proxies": [],
+  "clips": [],
+  "runtime": {
+    "field": {
+      "socket": "SOCK_HedgeMaze_Field",
+      "tilesX": 12,
+      "tilesY": 8,
+      "tileM": 1.0
+    },
+    "pad": {
+      "socket": "SOCK_HedgeMaze_Pad"
+    },
+    "note": "The hedge maze along the south edge is decoration in the static mesh: 14 x 3 cells of 1.2 m from (x -8.4, z 4.0), hedges 1 m high, carved once from seed 8. Its walls are not a puzzle play can read; the puzzle mazes are play's."
+  }
+}

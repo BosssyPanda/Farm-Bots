@@ -2,9 +2,9 @@
 __pycache__/
 *.pyc
 
-# Blender scenes are build intermediates: the scripts in art/blender are the source
-# of truth (CLAUDE.md rule 7). Builds and bakes go to art/build/, which the root
-# .gitignore already ignores.
+# Blender scenes are build intermediates: the scripts in art/blender and art/islands
+# are the source of truth (CLAUDE.md rule 7). Builds and bakes go to art/build/,
+# which the root .gitignore already ignores.
 *.blend
 *.blend1
 *.exr

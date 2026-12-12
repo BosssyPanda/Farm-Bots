@@ -5,17 +5,18 @@
  *
  * | FARM_BOTS_RUNNER | Off Vercel                                   | On Vercel (VERCEL set)                       |
  * |------------------|----------------------------------------------|----------------------------------------------|
- * | unset            | local in development (NODE_ENV=development); | throws                                       |
+ * | unset            | local in development (NODE_ENV=development); | sandbox                                      |
  * |                  | throws otherwise                             |                                              |
  * | local            | LocalRunner (this machine's JDK 17)          | throws: untrusted code never runs on the     |
  * |                  |                                              | function host                                |
- * | sandbox          | throws until M1 step 7 brings SandboxRunner  | throws until M1 step 7                       |
+ * | sandbox          | SandboxRunner (needs Vercel credentials)     | SandboxRunner                                |
  * | mock             | MockRunner, only under NODE_ENV=test         | throws                                       |
  * | anything else    | throws (a typo is never read as a default)   | throws                                       |
  */
 import type { Runner, RunnerKind } from "./contract";
 import { LocalRunner } from "./local";
 import { MockRunner } from "./mock";
+import { SandboxRunner } from "./sandbox";
 
 /** The values FARM_BOTS_RUNNER accepts, exactly as written. */
 export const RUNNER_KINDS: ReadonlyArray<RunnerKind> = ["local", "sandbox", "mock"];
@@ -43,11 +44,11 @@ export function runnerKind(env: RunnerEnv = process.env): RunnerKind {
     throw new RunnerConfigError(`FARM_BOTS_RUNNER must be exactly local, sandbox or mock; it is ${JSON.stringify(value)}.`);
   }
   if (value === "sandbox") {
-    throw new RunnerConfigError("FARM_BOTS_RUNNER=sandbox needs SandboxRunner, which arrives in M1 step 7.");
+    return "sandbox";
   }
   if (onVercel) {
     if (value === undefined) {
-      throw new RunnerConfigError("FARM_BOTS_RUNNER is unset on Vercel: set it to sandbox (from M1 step 7). Nothing runs until then.");
+      return "sandbox";
     }
     throw new RunnerConfigError(
       value === "local"
@@ -73,10 +74,18 @@ export function runnerKind(env: RunnerEnv = process.env): RunnerKind {
 /** One LocalRunner per server process: it finds the JDK once and sweeps stale run folders once. */
 let localRunner: LocalRunner | null = null;
 
+/** One SandboxRunner per server process: it reads the snapshot id and the jar once. */
+let sandboxRunner: SandboxRunner | null = null;
+
 /** The runner this environment selects (throws RunnerConfigError as {@link runnerKind} does). */
 export function selectRunner(env: RunnerEnv = process.env): Runner {
-  if (runnerKind(env) === "mock") {
+  const kind = runnerKind(env);
+  if (kind === "mock") {
     return new MockRunner();
+  }
+  if (kind === "sandbox") {
+    sandboxRunner ??= new SandboxRunner();
+    return sandboxRunner;
   }
   localRunner ??= new LocalRunner();
   return localRunner;

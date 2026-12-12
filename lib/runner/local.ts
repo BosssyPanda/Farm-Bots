@@ -8,7 +8,7 @@
  * once per process, run folders an earlier process left behind more than an hour ago are removed too.
  */
 import { execFileSync, spawn, spawnSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { mkdtemp, readdir, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -16,7 +16,6 @@ import {
   INFRA_RUNNER,
   MAX_ENVELOPE_BYTES,
   MAX_REQUEST_BYTES,
-  PLAYER_CODE_MARKER,
   type RunOptions,
   type RunRequestV2,
   type RunResponseV2,
@@ -25,28 +24,30 @@ import {
   interpretEngineExit,
   requestBytes,
 } from "./contract";
+import {
+  CANCELLED_BEFORE_START_REASON,
+  CANCELLED_REASON,
+  DRILL_KILL_MS,
+  ENGINE_MODULE,
+  PRODUCTION_FLAGS,
+  RUN_KILL_MS,
+  STDERR_KEEP_BYTES,
+  hasPlayerCodeMarker,
+  killMsFor,
+  outputCapReason,
+  readEngineHash as readSharedEngineHash,
+  timeoutReason,
+} from "./engine";
 
-/** The production JVM flags (AGENTS.md §5.2 step 3; tests/api-run.test.ts checks them against the spec). */
-export const PRODUCTION_FLAGS: ReadonlyArray<string> = [
-  "-XX:+UseSerialGC",
-  "-XX:TieredStopAtLevel=1",
-  "-Xmx384m",
-  "-XX:+ExitOnOutOfMemoryError",
-  "-XX:+DisplayVMOutputToStderr",
-];
-export const ENGINE_MODULE = "farmbots/farmbots.cli.Main";
+// The shared engine constants stay importable from here (tests and callers predate lib/runner/engine.ts).
+export { DRILL_KILL_MS, ENGINE_MODULE, PRODUCTION_FLAGS, RUN_KILL_MS };
+
 /** The JDK the engine is built and run with. */
 export const REQUIRED_JAVA_MAJOR = 17;
 /** Per-run temp folders: `farm-bots-run-<random>`. Test scratch folders (`farm-bots-engine-run-*`) never match. */
 export const RUN_FOLDER_PREFIX = "farm-bots-run-";
 /** A run folder older than this belongs to a process that died mid-run: the startup sweep removes it. */
 export const STALE_RUN_FOLDER_MS = 60 * 60 * 1000;
-/** The runner stops a JVM still running this long after its start: run mode's 6 s deadline + grace + JVM start and exit. */
-export const RUN_KILL_MS = 12_000;
-/** The same for drill mode (3 s deadline). */
-export const DRILL_KILL_MS = 6_000;
-/** stderr is read only for the marker line, which comes early; past this much the rest is dropped. */
-const STDERR_KEEP_BYTES = 64 * 1024;
 const PROBE_TIMEOUT_MS = 10_000;
 
 /** The machine is not set up to run the engine: no JDK 17, or no built jar. The run answers infra_error. */
@@ -162,21 +163,6 @@ export function resolveJdk17(
   );
 }
 
-/** The engine build's 16-character hash, from engine-hash.json. */
-function readEngineHash(hashPath: string): string {
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(readFileSync(hashPath, "utf8"));
-  } catch {
-    throw new LocalRunnerSetupError(`The engine is not built: ${hashPath} is missing or unreadable. Run npm run engine:build.`);
-  }
-  const hash = (parsed as { engineHash?: unknown }).engineHash;
-  if (typeof hash !== "string" || !/^[0-9a-f]{16}$/.test(hash)) {
-    throw new LocalRunnerSetupError(`${hashPath} holds no engineHash. Run npm run engine:build.`);
-  }
-  return hash;
-}
-
 const sweptRoots = new Set<string>();
 
 /**
@@ -270,7 +256,7 @@ export class LocalRunner implements Runner {
     try {
       const requestPath = path.join(folder, "request.json");
       await writeFile(requestPath, JSON.stringify(request), "utf8");
-      const killMs = request.mode === "drill" ? (this.options.drillKillMs ?? DRILL_KILL_MS) : (this.options.runKillMs ?? RUN_KILL_MS);
+      const killMs = killMsFor(request.mode, this.options);
       const env = engineEnv(folder, this.options.env ?? process.env);
       const exit = await runJvm(setup, [request.mode, requestPath], folder, env, killMs, options.signal);
       const context = { request, engineHash: setup.engineHash, elapsedMs: elapsed() };
@@ -294,7 +280,7 @@ export class LocalRunner implements Runner {
     if (!existsSync(jar)) {
       throw new LocalRunnerSetupError(`The engine is not built: ${jar} is missing. Run npm run engine:build.`);
     }
-    const engineHash = readEngineHash(this.options.hashPath ?? path.join(path.dirname(jar), "engine-hash.json"));
+    const engineHash = readSharedEngineHash(this.options.hashPath ?? path.join(path.dirname(jar), "engine-hash.json"), (message) => new LocalRunnerSetupError(message));
     return { java: path.join(this.javaHome, "bin", "java"), jar, engineHash };
   }
 }
@@ -320,7 +306,7 @@ function runJvm(
 ): Promise<JvmExit> {
   return new Promise((resolve) => {
     if (signal?.aborted) {
-      resolve({ code: null, signal: null, stdout: "", markerSeen: false, stopped: "The run was cancelled before the engine started." });
+      resolve({ code: null, signal: null, stdout: "", markerSeen: false, stopped: CANCELLED_BEFORE_START_REASON });
       return;
     }
     const child = spawn(setup.java, [...PRODUCTION_FLAGS, "-p", setup.jar, "-m", ENGINE_MODULE, ...commandArgs], {
@@ -340,13 +326,13 @@ function runJvm(
         child.kill("SIGKILL");
       }
     };
-    const timer = setTimeout(() => stop(`The engine was still running after ${killMs / 1000} s, so the runner stopped it.`), killMs);
-    const onAbort = (): void => stop("The run was cancelled.");
+    const timer = setTimeout(() => stop(timeoutReason(killMs)), killMs);
+    const onAbort = (): void => stop(CANCELLED_REASON);
     signal?.addEventListener("abort", onAbort, { once: true });
     child.stdout.on("data", (chunk: Buffer) => {
       outBytes += chunk.length;
       if (outBytes > MAX_ENVELOPE_BYTES + 1) {
-        stop(`The engine wrote more than ${MAX_ENVELOPE_BYTES} bytes, so the runner stopped it.`);
+        stop(outputCapReason());
         return;
       }
       out.push(chunk);
@@ -370,7 +356,7 @@ function runJvm(
         signal: exitSignal,
         stdout: Buffer.concat(out).toString("utf8"),
         // The marker is the one stderr fact the runner reads (AGENTS.md §5.2); the rest of stderr decides nothing.
-        markerSeen: stderr.split("\n").some((line) => line === PLAYER_CODE_MARKER),
+        markerSeen: hasPlayerCodeMarker(stderr),
         stopped,
       });
     };

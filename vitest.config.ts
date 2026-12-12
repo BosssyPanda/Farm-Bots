@@ -27,7 +27,7 @@ export default defineConfig({
         test: {
           name: "app",
           // Spelled out rather than relying on how `extends` merges arrays with the root exclude.
-          exclude: [...configDefaults.exclude, ".claude/**", "tests/engine/**"],
+          exclude: [...configDefaults.exclude, ".claude/**", "tests/engine/**", "tests/sandbox/**"],
         },
       },
       {
@@ -39,6 +39,19 @@ export default defineConfig({
           include: ["tests/engine/**/*.test.mjs"],
           exclude: [...configDefaults.exclude, ".claude/**"],
           fileParallelism: false,
+        },
+      },
+      {
+        // The live sandbox smoke (M1 step 7): real Vercel Sandbox runs, so it is skipped unless
+        // FARM_BOTS_SANDBOX_SMOKE=1 and never part of `vitest run --project app`.
+        extends: true,
+        test: {
+          name: "sandbox",
+          environment: "node",
+          include: ["tests/sandbox/**/*.live.test.ts"],
+          exclude: [...configDefaults.exclude, ".claude/**"],
+          fileParallelism: false,
+          testTimeout: 600_000,
         },
       },
     ],

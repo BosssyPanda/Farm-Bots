@@ -1,114 +1,413 @@
-import type { JavaRunner } from "./index";
-import type { ObjectiveCatalog, RunRequest, RunResponse } from "../types";
-import { Sandbox } from "@vercel/sandbox";
-import { readEngineFiles, readSampleStrategy } from "./engineFiles";
-import { precheckStrategyCode } from "./precheck";
-import { compileFailure, errorMessage, parseRunnerJson, runtimeFailure } from "./response";
-import { encodeFarmState } from "./stateCodec";
+/*
+ * SandboxRunner (AGENTS.md §5.2, M1 step 7): runs the engine jar in a fresh Vercel Sandbox, the only place player
+ * code runs in production. One run: create a sandbox from the golden snapshot (1 vCPU, no network, not
+ * persistent: bug S9), write farmbots.jar and request.json, start `java <production flags> -p farmbots.jar -m
+ * farmbots/farmbots.cli.Main <mode> request.json`, read stdout (at most one envelope's worth) and stderr (only
+ * for the marker line), map the exit with interpretEngineExit, then stop the sandbox (deferred past the reply
+ * when the host offers `defer`).
+ *
+ * The SDK sits behind the injected SandboxApi, so tests never touch the network. Bug S4: the SDK reports a
+ * killed or lost command as exit 137 or as exit 0 (`exitCode ?? 0`); this runner starts the command detached,
+ * kills it itself and answers infra_error with the reason, so a stopped run never reads as exit 0 or as
+ * "did not return JSON".
+ */
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import {
+  INFRA_RUNNER,
+  MAX_ENVELOPE_BYTES,
+  MAX_REQUEST_BYTES,
+  type RunOptions,
+  type RunRequestV2,
+  type RunResponseV2,
+  type Runner,
+  infraError,
+  interpretEngineExit,
+  requestBytes,
+} from "./contract";
+import {
+  CANCELLED_BEFORE_START_REASON,
+  CANCELLED_REASON,
+  ENGINE_MODULE,
+  type KillTimeouts,
+  PRODUCTION_FLAGS,
+  STDERR_KEEP_BYTES,
+  hasPlayerCodeMarker,
+  killMsFor,
+  outputCapReason,
+  readEngineHash,
+  timeoutReason,
+} from "./engine";
 
-export class SandboxRunner implements JavaRunner {
-  async run(req: RunRequest): Promise<RunResponse> {
-    const precheck = precheckStrategyCode(req.code);
-    if (!precheck.ok) {
-      return compileFailure(precheck.message);
+/** The sandbox's lifetime limit in milliseconds: the SDK stops it on its own if this runner never does. */
+export const SANDBOX_TIMEOUT_MS = 120_000;
+/** Where the golden snapshot's id lives, relative to the working folder (written by npm run runner:snapshot). */
+export const SNAPSHOT_FILE = path.join("runner", "snapshot.json");
+/** The java binary in the golden snapshot (AGENTS.md §5.2). */
+export const SANDBOX_JAVA = "/usr/local/bin/java";
+/** The file names inside the sandbox, relative to its working folder. */
+export const SANDBOX_JAR = "farmbots.jar";
+export const SANDBOX_REQUEST = "request.json";
+
+/** The parameters SandboxRunner gives Sandbox.create (the exact names of @vercel/sandbox 2.2.1). */
+export interface SandboxCreateParams {
+  readonly source: { readonly type: "snapshot"; readonly snapshotId: string };
+  readonly resources: { readonly vcpus: number };
+  readonly networkPolicy: "deny-all";
+  /** Bug S9: SDK v2 sandboxes default to persistent, which leaves a snapshot behind after every run. */
+  readonly persistent: false;
+  readonly timeout: number;
+}
+
+/** One command to start in the sandbox. Output arrives through the callbacks, in order. */
+export interface SandboxStartParams {
+  readonly cmd: string;
+  readonly args: ReadonlyArray<string>;
+  readonly env: Readonly<Record<string, string>>;
+  /** A backstop the sandbox enforces on its own side; the runner's own kill comes first. */
+  readonly timeoutMs: number;
+  readonly onStdout: (chunk: string) => void;
+  readonly onStderr: (chunk: string) => void;
+}
+
+/** A started command. `wait` resolves after the command ended and all its output was delivered. */
+export interface SandboxCommand {
+  /** exitCode is null when the sandbox reported none: never read as 0 (bug S4). */
+  wait(): Promise<{ readonly exitCode: number | null }>;
+  /** SIGKILL. */
+  kill(): Promise<void>;
+}
+
+/** What the sandbox reports about itself once stopped (billing facts; any may be absent). */
+export interface SandboxStopInfo {
+  readonly activeCpuMs?: number;
+  readonly durationMs?: number;
+}
+
+/** One sandbox. */
+export interface SandboxHandle {
+  writeFiles(files: ReadonlyArray<{ readonly path: string; readonly content: Uint8Array | string }>): Promise<void>;
+  start(params: SandboxStartParams): Promise<SandboxCommand>;
+  stop(): Promise<SandboxStopInfo>;
+}
+
+/** The SDK, as far as the runner uses it. */
+export interface SandboxApi {
+  create(params: SandboxCreateParams): Promise<SandboxHandle>;
+}
+
+/** What one run cost, handed to `onRunStats` after the sandbox stopped (the live smoke prints it). */
+export interface SandboxRunStats {
+  readonly createMs: number;
+  readonly activeCpuMs?: number;
+  readonly durationMs?: number;
+}
+
+/** The runner is not set up to run the engine: no snapshot id, or no built jar. The run answers infra_error. */
+export class SandboxRunnerSetupError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "SandboxRunnerSetupError";
+  }
+}
+
+/** Where SandboxRunner finds its snapshot id, jar and SDK; every field has a default (tests point them elsewhere). */
+export interface SandboxRunnerOptions extends KillTimeouts {
+  /** The SDK facade: the real @vercel/sandbox 2.2.1 by default. */
+  readonly api?: SandboxApi;
+  /** runner/snapshot.json under the working folder. */
+  readonly snapshotPath?: string;
+  /** build/farmbots/farmbots.jar under the working folder. */
+  readonly jarPath?: string;
+  /** engine-hash.json beside the jar. */
+  readonly hashPath?: string;
+  /** One-line reports of failures that change no response (a failed stop). Default: console.warn. */
+  readonly report?: (line: string) => void;
+  /** Called after each run's sandbox stopped, with what the run cost. */
+  readonly onRunStats?: (stats: SandboxRunStats) => void;
+}
+
+interface Setup {
+  readonly snapshotId: string;
+  readonly jar: Uint8Array;
+  readonly engineHash: string;
+}
+
+/** A plain one-line reason for an SDK failure: the error's name and message, no stack, long token-like strings removed. */
+export function plainReason(error: unknown): string {
+  const name = error instanceof Error && error.name ? error.name : "Error";
+  const raw = error instanceof Error ? error.message : String(error);
+  const message = raw
+    .replace(/\s+/g, " ")
+    .replace(/Bearer\s+\S+/gi, "Bearer [redacted]")
+    .replace(/[A-Za-z0-9_.\-+/=]{32,}/g, "[redacted]")
+    .trim()
+    .slice(0, 200);
+  return message ? `${name}: ${message}` : name;
+}
+
+/** The real SDK behind the SandboxApi facade. It reads its own credentials from the environment. */
+export const vercelSandboxApi: SandboxApi = {
+  async create(params) {
+    const { Sandbox } = await import("@vercel/sandbox");
+    const sandbox = await Sandbox.create({
+      source: params.source,
+      resources: params.resources,
+      networkPolicy: params.networkPolicy,
+      persistent: params.persistent,
+      timeout: params.timeout,
+    });
+    return {
+      async writeFiles(files) {
+        await sandbox.writeFiles(files.map((file) => ({ path: file.path, content: file.content })));
+      },
+      async start(start) {
+        // Detached: the non-detached path maps a missing exit code to 0 (bug S4). Logs are read here, so wait()
+        // can hold back until the last chunk has arrived.
+        const command = await sandbox.runCommand({
+          cmd: start.cmd,
+          args: [...start.args],
+          env: { ...start.env },
+          detached: true,
+          timeoutMs: start.timeoutMs,
+        });
+        const logs = command.logs();
+        const pumped = (async () => {
+          for await (const log of logs) {
+            (log.stream === "stdout" ? start.onStdout : start.onStderr)(log.data);
+          }
+        })().then(
+          () => undefined,
+          () => undefined,
+        );
+        return {
+          async wait() {
+            const [finished] = await Promise.all([command.wait(), pumped]);
+            const code: unknown = finished.exitCode;
+            return { exitCode: typeof code === "number" ? code : null };
+          },
+          async kill() {
+            logs.close();
+            await command.kill("SIGKILL");
+          },
+        };
+      },
+      async stop() {
+        await sandbox.stop();
+        return { activeCpuMs: sandbox.activeCpuUsageMs, durationMs: sandbox.totalDurationMs };
+      },
+    };
+  },
+};
+
+/** Runs requests through the engine jar in Vercel Sandbox. */
+export class SandboxRunner implements Runner {
+  readonly kind = "sandbox" as const;
+  private readonly options: SandboxRunnerOptions;
+  /** Read once, on the first run that finds everything: a setup error is retried, so a fix needs no restart. */
+  private setup: Setup | null = null;
+
+  constructor(options: SandboxRunnerOptions = {}) {
+    this.options = options;
+  }
+
+  async run(request: RunRequestV2, options: RunOptions = {}): Promise<RunResponseV2> {
+    const started = performance.now();
+    const elapsed = (): number => Math.round(performance.now() - started);
+    let setup: Setup;
+    try {
+      setup = this.resolveSetup();
+    } catch (error) {
+      if (error instanceof SandboxRunnerSetupError) {
+        return infraError(INFRA_RUNNER, error.message, { engineHash: "", elapsedMs: elapsed() });
+      }
+      throw error;
+    }
+    const failure = (message: string): RunResponseV2 => infraError(INFRA_RUNNER, message, { engineHash: setup.engineHash, elapsedMs: elapsed() });
+    if (request.mode === "debug") {
+      return failure("Debug runs arrive in M2 step 5: the engine has no debug mode yet.");
+    }
+    if (requestBytes(request) > MAX_REQUEST_BYTES) {
+      return failure(`The request is over the ${MAX_REQUEST_BYTES}-byte limit.`);
+    }
+    if (options.signal?.aborted) {
+      return failure(CANCELLED_BEFORE_START_REASON);
     }
 
+    const api = this.options.api ?? vercelSandboxApi;
+    const createStarted = performance.now();
+    let handle: SandboxHandle;
     try {
-      return await this.withSandbox(req.code, async (sandbox) => {
-        const files = await readEngineFiles(req.code);
-        const javaFiles = files.map((file) => file.path).filter((file) => file.endsWith(".java"));
-        await sandbox.writeFiles([
-          ...files,
-          { path: "state.txt", content: Buffer.from(encodeFarmState(req.farmState), "utf8") },
-        ]);
-
-        const jdk = await ensureJdk(sandbox);
-        if (!jdk.ok) return runtimeFailure(jdk.message, false);
-
-        await sandbox.updateNetworkPolicy("deny-all");
-        const compile = await sandbox.runCommand("javac", javaFiles, { timeoutMs: 8_000 });
-        const compileErr = await compile.stderr();
-        if (compile.exitCode !== 0) return compileFailure(compileErr);
-
-        const run = await runJava(sandbox);
-        if (!run.ok) return run.response;
-
-        const parsed = parseRunnerJson(run.stdout);
-        if (!parsed.ok) return runtimeFailure(parsed.message);
-
-        return {
-          ok: !parsed.value.runtimeError && run.exitCode === 0,
-          compiled: true,
-          compileErrors: "",
-          ...parsed.value,
-          runtimeError: parsed.value.runtimeError || (run.exitCode !== 0 ? run.stderr : ""),
-        };
+      handle = await api.create({
+        source: { type: "snapshot", snapshotId: setup.snapshotId },
+        resources: { vcpus: 1 },
+        networkPolicy: "deny-all",
+        persistent: false,
+        timeout: SANDBOX_TIMEOUT_MS,
       });
     } catch (error) {
-      return runtimeFailure(errorMessage(error), false);
+      // @unstable M1 step 8 maps quota and rate errors to runner_busy and quota_exhausted; until then they are infra_error.
+      return failure(`The sandbox could not be created (${plainReason(error)}).`);
     }
-  }
-
-  async catalog(): Promise<ObjectiveCatalog> {
-    const strategy = await readSampleStrategy();
-    return this.withSandbox(strategy, async (sandbox) => {
-      const files = await readEngineFiles(strategy);
-      const javaFiles = files.map((file) => file.path).filter((file) => file.endsWith(".java"));
-      await sandbox.writeFiles(files);
-      await ensureJdk(sandbox);
-      const compile = await sandbox.runCommand("javac", javaFiles, { timeoutMs: 8_000 });
-      if (compile.exitCode !== 0) throw new Error(await compile.stderr());
-      const run = await sandbox.runCommand("java", ["Runner", "--catalog"], { timeoutMs: 10_000 });
-      return JSON.parse(await run.stdout()) as ObjectiveCatalog;
-    });
-  }
-
-  private async withSandbox<T>(strategyCode: string, fn: (sandbox: Sandbox) => Promise<T>): Promise<T> {
-    void strategyCode;
-    const sandbox = await Sandbox.create({ runtime: "node24" });
+    const createMs = Math.round(performance.now() - createStarted);
     try {
-      return await fn(sandbox);
+      return await this.runIn(handle, request, setup, options, failure, elapsed);
     } finally {
-      await sandbox.stop().catch(() => undefined);
+      await this.stopSandbox(handle, createMs, options);
     }
   }
-}
 
-async function ensureJdk(sandbox: Sandbox): Promise<{ ok: true } | { ok: false; message: string }> {
-  const check = await sandbox.runCommand("bash", ["-lc", "command -v javac"], { timeoutMs: 3_000 });
-  if (check.exitCode === 0) return { ok: true };
-  const install = await sandbox.runCommand({
-    cmd: "sudo",
-    args: ["dnf", "install", "-y", "java-17-amazon-corretto-devel"],
-    timeoutMs: 60_000,
-  });
-  if (install.exitCode !== 0) {
-    return { ok: false, message: `Could not prepare the Java runtime in Sandbox: ${await install.stderr()}` };
+  /** Stops the sandbox: handed to `defer` when the host has one, else awaited here. Never throws. */
+  private async stopSandbox(handle: SandboxHandle, createMs: number, options: RunOptions): Promise<void> {
+    const report = this.options.report ?? ((line: string): void => console.warn(line));
+    const task = async (): Promise<void> => {
+      try {
+        const info = await handle.stop();
+        this.options.onRunStats?.({ createMs, activeCpuMs: info.activeCpuMs, durationMs: info.durationMs });
+      } catch (error) {
+        // The reply is already decided: a stop that fails only gets one line, and the SDK's own timeout reaps the sandbox.
+        report(`farm-bots: the sandbox stop failed (${plainReason(error)}).`);
+      }
+    };
+    if (options.defer) {
+      options.defer(task);
+    } else {
+      await task();
+    }
   }
-  const recheck = await sandbox.runCommand("bash", ["-lc", "command -v javac"], { timeoutMs: 3_000 });
-  if (recheck.exitCode !== 0) {
-    return { ok: false, message: "Could not prepare the Java runtime in Sandbox: javac was still unavailable after JDK installation." };
-  }
-  return { ok: true };
-}
 
-async function runJava(sandbox: Sandbox): Promise<{ ok: true; exitCode: number; stdout: string; stderr: string } | { ok: false; response: RunResponse }> {
-  try {
-    const run = await sandbox.runCommand("java", ["Runner", "--state", "state.txt"], { timeoutMs: 10_000 });
-    return {
-      ok: true,
-      exitCode: run.exitCode,
-      stdout: await run.stdout(),
-      stderr: await run.stderr(),
+  private async runIn(
+    handle: SandboxHandle,
+    request: RunRequestV2,
+    setup: Setup,
+    options: RunOptions,
+    failure: (message: string) => RunResponseV2,
+    elapsed: () => number,
+  ): Promise<RunResponseV2> {
+    try {
+      await handle.writeFiles([
+        { path: SANDBOX_JAR, content: setup.jar },
+        { path: SANDBOX_REQUEST, content: JSON.stringify(request) },
+      ]);
+    } catch (error) {
+      return failure(`The engine could not be written into the sandbox (${plainReason(error)}).`);
+    }
+    const killMs = killMsFor(request.mode, this.options);
+    const out: string[] = [];
+    let outBytes = 0;
+    const err: string[] = [];
+    let errBytes = 0;
+    let stopped: string | null = null;
+    let release: () => void = () => undefined;
+    const killed = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    let command: SandboxCommand | null = null;
+    const stop = (reason: string): void => {
+      if (stopped !== null) {
+        return;
+      }
+      stopped = reason;
+      release();
+      // The run is answered now; the kill is best effort, and stopping the sandbox ends the process anyway.
+      command?.kill().catch(() => undefined);
     };
-  } catch (error) {
-    const message = errorMessage(error);
-    const timedOut = /time/i.test(message) || (error instanceof Error && /timeout/i.test(error.name));
-    return {
-      ok: false,
-      response: runtimeFailure(timedOut
-        ? "Your code kept running without spending ticks. Add a drone action or a condition so the run can finish safely."
-        : message),
-    };
+    const timer = setTimeout(() => stop(timeoutReason(killMs)), killMs);
+    const onAbort = (): void => stop(CANCELLED_REASON);
+    options.signal?.addEventListener("abort", onAbort, { once: true });
+    try {
+      try {
+        command = await handle.start({
+          cmd: SANDBOX_JAVA,
+          args: [...PRODUCTION_FLAGS, "-p", SANDBOX_JAR, "-m", ENGINE_MODULE, request.mode, SANDBOX_REQUEST],
+          env: { PATH: "/usr/local/bin:/usr/bin:/bin", TMPDIR: "/tmp" },
+          timeoutMs: killMs + 3_000,
+          onStdout: (chunk) => {
+            if (stopped !== null) {
+              return;
+            }
+            outBytes += Buffer.byteLength(chunk);
+            if (outBytes > MAX_ENVELOPE_BYTES + 1) {
+              stop(outputCapReason());
+              return;
+            }
+            out.push(chunk);
+          },
+          onStderr: (chunk) => {
+            if (errBytes < STDERR_KEEP_BYTES) {
+              err.push(chunk);
+              errBytes += Buffer.byteLength(chunk);
+            }
+          },
+        });
+      } catch (error) {
+        return failure(`The engine could not be started in the sandbox (${plainReason(error)}).`);
+      }
+      if (stopped !== null) {
+        // A kill that fired while the command was starting had nothing to kill yet.
+        command.kill().catch(() => undefined);
+      }
+      let waited: { readonly exitCode: number | null } | Error | undefined;
+      const finished = command.wait().then(
+        (result) => {
+          waited = result;
+        },
+        (error: unknown) => {
+          waited = error instanceof Error ? error : new Error(String(error));
+        },
+      );
+      await Promise.race([finished, killed]);
+      if (stopped !== null) {
+        // Bug S4: a killed run says why, never "did not return JSON" and never exit 0.
+        return failure(stopped);
+      }
+      if (waited instanceof Error) {
+        return failure(`The sandbox lost the engine's command (${plainReason(waited)}).`);
+      }
+      if (waited === undefined || waited.exitCode === null) {
+        return failure("The sandbox reported no exit code for the engine.");
+      }
+      return interpretEngineExit(
+        {
+          code: waited.exitCode,
+          signal: null,
+          stdout: out.join(""),
+          // The marker is the one stderr fact the runner reads (AGENTS.md §5.2); the rest of stderr decides nothing.
+          markerSeen: hasPlayerCodeMarker(err.join("")),
+        },
+        { request, engineHash: setup.engineHash, elapsedMs: elapsed() },
+      );
+    } finally {
+      clearTimeout(timer);
+      options.signal?.removeEventListener("abort", onAbort);
+    }
+  }
+
+  /** The snapshot id, the jar's bytes and the engine hash, read once. */
+  private resolveSetup(): Setup {
+    if (this.setup !== null) {
+      return this.setup;
+    }
+    const snapshotPath = this.options.snapshotPath ?? path.join(process.cwd(), SNAPSHOT_FILE);
+    let snapshot: unknown;
+    try {
+      snapshot = JSON.parse(readFileSync(snapshotPath, "utf8"));
+    } catch {
+      throw new SandboxRunnerSetupError(`The sandbox snapshot is not set up: ${snapshotPath} is missing or not valid JSON. Run npm run runner:snapshot.`);
+    }
+    const snapshotId = (snapshot as { snapshotId?: unknown } | null)?.snapshotId;
+    if (typeof snapshotId !== "string" || snapshotId === "") {
+      throw new SandboxRunnerSetupError(`${snapshotPath} holds no snapshotId. Run npm run runner:snapshot.`);
+    }
+    const jarPath = this.options.jarPath ?? path.join(process.cwd(), "build", "farmbots", "farmbots.jar");
+    let jar: Uint8Array;
+    try {
+      jar = readFileSync(jarPath);
+    } catch {
+      throw new SandboxRunnerSetupError(`The engine is not built: ${jarPath} is missing. Run npm run engine:build.`);
+    }
+    const engineHash = readEngineHash(this.options.hashPath ?? path.join(path.dirname(jarPath), "engine-hash.json"), (message) => new SandboxRunnerSetupError(message));
+    this.setup = { snapshotId, jar, engineHash };
+    return this.setup;
   }
 }

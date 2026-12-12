@@ -6,7 +6,8 @@
 //   node scripts/java-env.mjs <command> [args...]  run <command> with JAVA_HOME and PATH pinned to JDK 17
 //   node scripts/java-env.mjs --print              print the resolved JAVA_HOME
 //
-// Resolution order: $JAVA_HOME when it is a JDK 17, then `/usr/libexec/java_home -v 17` on macOS.
+// Resolution order: $JAVA_HOME when it is a JDK 17 (any platform, including the Linux Vercel build image),
+// then `/usr/libexec/java_home -v 17` on macOS only.
 // Anything else exits 1 with a named JavaToolchainError message.
 
 import { execFileSync, spawnSync } from "node:child_process";
@@ -66,7 +67,7 @@ export function resolveJava17({ env = process.env, findMacHome = macJavaHome17, 
   }
   const macHome = findMacHome();
   if (macHome && majorAt(macHome) === REQUIRED_JAVA_MAJOR) return macHome;
-  tried.push(macHome ? `java_home -v 17 -> ${macHome} (not Java 17)` : "java_home -v 17 (no JDK 17 found)");
+  tried.push(macHome ? `java_home -v 17 -> ${macHome} (not Java 17)` : process.platform === "darwin" ? "java_home -v 17 (no JDK 17 found)" : "java_home -v 17 (not available on this platform; no JDK 17 found)");
   throw new JavaToolchainError(
     `Farm Bots needs JDK ${REQUIRED_JAVA_MAJOR} (Amazon Corretto 17, the same JDK as the Vercel Sandbox). ` +
       `Tried: ${tried.join("; ")}. Install Corretto 17 into ~/Library/Java/JavaVirtualMachines ` +

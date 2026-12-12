@@ -4,7 +4,7 @@ One page. The spec is [AGENTS.md](AGENTS.md); how to work here is [CLAUDE.md](CL
 
 ## The game
 
-You write real Java 17 to run **Bossy**, a confident-foreman panda with a drone-pack, across a 3D archipelago in golden-hour light. Every island teaches part of the IB Diploma Programme Computer Science guide (first examined May 2027): all 77 in-scope understandings (every programming-related one plus the Theme A extras), SL first, then the HL wings. Your code runs in a server sandbox against hidden randomized tests plus structure checks and operation counts, so only code that really uses the concept passes. The browser then replays the run: Bossy flies, plants, harvests and reacts.
+You write real Java 17 to run **Bossy**, a confident-foreman panda with a drone-pack, across a 3D archipelago of islands floating above the clouds. Every island teaches part of the IB Diploma Programme Computer Science guide (first examined May 2027): all 77 in-scope understandings (every programming-related one plus the Theme A extras), SL first, then the HL wings. Your code runs in a server sandbox against hidden randomized tests plus structure checks and operation counts, so only code that really uses the concept passes. The browser then replays the run: Bossy flies, plants, harvests and reacts.
 
 - Free public link, no accounts. Progress stays in your browser, with an export/import save file.
 - A website for laptops and desktops (windows at least 1024 px wide); no phone layout and no app.
@@ -79,6 +79,8 @@ The v1 code today runs Next.js 15, three 0.184, Motion 12, GSAP 3 and `@monaco-e
 Drills, worked solutions, anti-shortcut guards (fakes, structure rules, the cheater gate) and detailed art move to the deeper pass, which works through the milestones above.
 
 Browser proof runs at desktop widths only (user ruling 2026-12-12): Playwright at 1024, 1440 and 1920 px, axe at WCAG 2.2 AA, and Lighthouse CI budgets on top of web-vitals.
+
+Look (user rulings 2026-12-12): the bar is the best professional real-time 3D web work. Blocky or realistic stays open until the user picks from two live Home Farm samples, and look work waits for the pick. The islands float in the sky above the clouds. Each island goes from an approved brief to its own live page, then the user's live check, then the game.
 
 Production changes only on the user's explicit go-ahead. The live link keeps the old game until the first full pass is playable on a preview the user has checked; then one switch.
 

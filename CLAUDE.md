@@ -6,6 +6,8 @@ How to work here. **[AGENTS.md](AGENTS.md) is the source of truth** for what we 
 
 Farm Bots: Archipelago is a browser game (Next.js 15 on Vercel) in which a solo learner writes real Java 17 to automate Bossy, a foreman panda with a drone-pack, across a 3D archipelago that covers the 77 in-scope understandings of the IB DP Computer Science guide (SL + HL: every programming-related one plus the Theme A extras). Player Java runs in Vercel Sandbox, where hidden randomized tests plus structure checks and operation counts decide a pass, and the browser replays the returned frame stream; SQL and logic-gate tasks run in the browser. The repo is mid-overhaul (M0 approved 2026-12-06; M1 in progress on branch `m1-foundation`): AGENTS.md describes the target; the code is still v1. **Build order (user ruling 2026-12-08): breadth-first.** The first full pass comes first: all 9 islands as simple playable scenes, and every in-scope IB concept with a short lesson plus one challenge checked by hidden random tests. Drills, worked solutions, anti-shortcut guards and detailed art come in the deeper pass, and go-live follows the first full pass (AGENTS.md §8).
 
+**Look (user rulings 2026-12-12, AGENTS.md §2):** the remake's look is not good enough yet; the bar is the best professional real-time 3D web work, researched, never guessed. Blocky or realistic is open until the user picks from two live browser samples of Home Farm, and look work in the lanes waits for that pick. The 9 islands float in the sky above the clouds, with a living world, a cinematic camera, big reactions to the player's code and a changing sky and weather. Every island goes: an exact brief the user approves, the island alone as its own live page, the user's live check, then the game.
+
 ## Where things live
 
 | What | Where |
@@ -123,7 +125,7 @@ The coordinating session merges lane PRs into `m2-home-farm` after CI and an own
 Full table: AGENTS.md §10. In short:
 - **Hard stop, ask first:** money, paid tiers, new services or accounts; production deploys, alias changes, enabling Sandbox in production; anything destructive (each deletion asked individually); asset downloads (per batch, with filename, source and size); dependencies outside the approved list.
 - **Approved:** GitHub push + private preview per milestone (never `main`); the plan's dependency list; re-encoding the 21 music tracks; the WAF rule, applied via CLI after showing the user the exact rule.
-- **User gates:** every milestone end (preview + proof pack); Bossy V2/V3; island concept renders; balance checkpoints C1-C4.
+- **User gates:** every milestone end (preview + proof pack); Bossy V2/V3; each island's brief and its live standalone page; balance checkpoints C1-C4.
 
 ## Motion
 

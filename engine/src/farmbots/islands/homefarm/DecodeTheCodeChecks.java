@@ -27,20 +27,20 @@ public final class DecodeTheCodeChecks implements ObjectiveChecks {
     private static final String ONES = "ones";
     private static final String TENS = "tens";
     private static final String THOUSANDS = "thousands";
-    private static final String[] METHODS = {ONES, TENS, THOUSANDS};
+    private static final List<String> METHODS = List.of(ONES, TENS, THOUSANDS);
     private static final int MIN_CODE = 1000;
     private static final int MAX_CODE = 9999;
     /** The codes of cases 0 to 5: the smallest and the largest code for each method. */
-    private static final int[] PINNED_CODES = {MIN_CODE, MAX_CODE, MAX_CODE, MAX_CODE, MIN_CODE, MIN_CODE};
+    private static final List<Integer> PINNED_CODES = List.of(MIN_CODE, MAX_CODE, MAX_CODE, MAX_CODE, MIN_CODE, MIN_CODE);
     private static final int ENDS_IN_ZERO_CASE = 6;
     private static final int TENS_ZERO_CASE = 7;
 
     @Override
     public Case makeCase(CaseRng rng, int index) {
-        String method = METHODS[index % METHODS.length];
+        String method = METHODS.get(index % METHODS.size());
         int code;
-        if (index < PINNED_CODES.length) {
-            code = PINNED_CODES[index];
+        if (index < PINNED_CODES.size()) {
+            code = PINNED_CODES.get(index);
         } else if (index == ENDS_IN_ZERO_CASE) {
             code = 10 * rng.nextInt(MIN_CODE / 10, MAX_CODE / 10 + 1);
         } else if (index == TENS_ZERO_CASE) {

@@ -28,21 +28,21 @@ public final class ValveCheckChecks implements ObjectiveChecks {
     private static final String REMAINDER = "remainder";
     private static final String CYCLES = "cycles";
     private static final String EVEN = "isEven";
-    private static final String[] METHODS = {REMAINDER, CYCLES, EVEN};
+    private static final List<String> METHODS = List.of(REMAINDER, CYCLES, EVEN);
     private static final int CYCLE = 5;
     private static final int MAX_TICK = 999;
     /** The ticks of cases 0 to 5: 0, the largest tick for each method, and 4 for cycles. */
-    private static final int[] PINNED_TICKS = {0, MAX_TICK, 0, MAX_TICK, CYCLE - 1, MAX_TICK};
+    private static final List<Integer> PINNED_TICKS = List.of(0, MAX_TICK, 0, MAX_TICK, CYCLE - 1, MAX_TICK);
     private static final int REMAINDER_ZERO_CASE = 6;
     private static final int CYCLES_EXACT_CASE = 7;
     private static final int EVEN_CASE = 8;
 
     @Override
     public Case makeCase(CaseRng rng, int index) {
-        String method = METHODS[index % METHODS.length];
+        String method = METHODS.get(index % METHODS.size());
         int tick;
-        if (index < PINNED_TICKS.length) {
-            tick = PINNED_TICKS[index];
+        if (index < PINNED_TICKS.size()) {
+            tick = PINNED_TICKS.get(index);
         } else if (index == REMAINDER_ZERO_CASE || index == CYCLES_EXACT_CASE) {
             tick = CYCLE * rng.nextInt(1, MAX_TICK / CYCLE + 1);
         } else if (index == EVEN_CASE) {

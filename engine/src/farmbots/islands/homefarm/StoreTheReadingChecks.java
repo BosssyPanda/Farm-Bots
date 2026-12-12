@@ -32,7 +32,7 @@ public final class StoreTheReadingChecks implements ObjectiveChecks {
     private static final int SMALLEST_CASE = 0;
     private static final int LARGEST_CASE = 1;
     private static final int SAME_CROP_CASE = 2;
-    private static final Crop[] CROPS = {Crop.WHEAT, Crop.CORN, Crop.PUMPKIN, Crop.CARROT};
+    private static final List<Crop> CROPS = List.of(Crop.WHEAT, Crop.CORN, Crop.PUMPKIN, Crop.CARROT);
 
     @Override
     public Case makeCase(CaseRng rng, int index) {
@@ -53,8 +53,8 @@ public final class StoreTheReadingChecks implements ObjectiveChecks {
         } else {
             width = rng.nextInt(MIN_WIDTH, MAX_WIDTH + 1);
             height = rng.nextInt(MIN_HEIGHT, MAX_HEIGHT + 1);
-            left = CROPS[rng.nextInt(CROPS.length)];
-            right = index == SAME_CROP_CASE ? left : CROPS[rng.nextInt(CROPS.length)];
+            left = CROPS.get(rng.nextInt(CROPS.size()));
+            right = index == SAME_CROP_CASE ? left : CROPS.get(rng.nextInt(CROPS.size()));
         }
         Plot plot = Plot.of(width, height).withCrop(LEFT, ROW, left, -left.growTicks()).withCrop(RIGHT, ROW, right, -right.growTicks());
         String label = "the " + width + " by " + height + " field with " + Values.crop(left) + " on " + Values.tile(LEFT, ROW) + " and "

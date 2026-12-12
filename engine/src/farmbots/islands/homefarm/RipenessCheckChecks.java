@@ -34,9 +34,9 @@ public final class RipenessCheckChecks implements ObjectiveChecks {
     private static final int MAX_WIDTH = 6;
     private static final int MIN_HEIGHT = 1;
     private static final int MAX_HEIGHT = 3;
-    private static final boolean[] PINNED_RIPE = {true, true, false, false, true, true};
-    private static final int[] PINNED_MOISTURE = {49, 50, 10, 50, 0, 99};
-    private static final Crop[] CROPS = {Crop.WHEAT, Crop.CORN, Crop.PUMPKIN, Crop.CARROT};
+    private static final List<Boolean> PINNED_RIPE = List.of(true, true, false, false, true, true);
+    private static final List<Integer> PINNED_MOISTURE = List.of(49, 50, 10, 50, 0, 99);
+    private static final List<Crop> CROPS = List.of(Crop.WHEAT, Crop.CORN, Crop.PUMPKIN, Crop.CARROT);
     private static final String HARVEST = "Drone.harvest";
     private static final String RULE = "the crop is ripe and the moisture is below " + DRY_BELOW;
 
@@ -44,9 +44,9 @@ public final class RipenessCheckChecks implements ObjectiveChecks {
     public Case makeCase(CaseRng rng, int index) {
         int width = rng.nextInt(MIN_WIDTH, MAX_WIDTH + 1);
         int height = rng.nextInt(MIN_HEIGHT, MAX_HEIGHT + 1);
-        Crop crop = CROPS[rng.nextInt(CROPS.length)];
-        boolean ripe = index < PINNED_RIPE.length ? PINNED_RIPE[index] : rng.nextBoolean();
-        int moisture = index < PINNED_MOISTURE.length ? PINNED_MOISTURE[index] : rng.nextInt(MOISTURE_BOUND);
+        Crop crop = CROPS.get(rng.nextInt(CROPS.size()));
+        boolean ripe = index < PINNED_RIPE.size() ? PINNED_RIPE.get(index) : rng.nextBoolean();
+        int moisture = index < PINNED_MOISTURE.size() ? PINNED_MOISTURE.get(index) : rng.nextInt(MOISTURE_BOUND);
         Plot plot = Plot.of(width, height).withCrop(X, Y, crop, ripe ? -crop.growTicks() : 0).withMoisture(X, Y, moisture);
         String label = "the " + (ripe ? "ripe " : "unripe ") + Values.crop(crop) + " with moisture " + moisture;
         return new Case(label, plot, Call.run());

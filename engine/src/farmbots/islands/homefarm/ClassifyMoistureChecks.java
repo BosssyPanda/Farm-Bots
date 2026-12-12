@@ -33,7 +33,9 @@ public final class ClassifyMoistureChecks implements ObjectiveChecks {
     private static final int MAX_HEIGHT = 3;
     private static final int SMALLEST_CASE = 0;
     private static final int LARGEST_CASE = 1;
-    private static final int[][] PINNED = {{30, 29, 70}, {69, 99, 0}, {5, 12, 28}, {85, 70, 99}, {30, 50, 69}};
+    /** The readings of (0, 0), (1, 0) and (2, 0) in cases 0 to 4. */
+    private static final List<List<Integer>> PINNED = List.of(List.of(30, 29, 70), List.of(69, 99, 0), List.of(5, 12, 28), List.of(85, 70, 99),
+            List.of(30, 50, 69));
 
     @Override
     public Case makeCase(CaseRng rng, int index) {
@@ -41,7 +43,7 @@ public final class ClassifyMoistureChecks implements ObjectiveChecks {
         int height = index == SMALLEST_CASE ? MIN_HEIGHT : index == LARGEST_CASE ? MAX_HEIGHT : rng.nextInt(MIN_HEIGHT, MAX_HEIGHT + 1);
         int[] readings = new int[TILES];
         for (int x = 0; x < TILES; x++) {
-            readings[x] = index < PINNED.length ? PINNED[index][x] : rng.nextInt(MOISTURE_BOUND);
+            readings[x] = index < PINNED.size() ? PINNED.get(index).get(x) : rng.nextInt(MOISTURE_BOUND);
         }
         Plot plot = Plot.of(width, height);
         for (int y = 0; y < height; y++) {

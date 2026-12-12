@@ -38,15 +38,15 @@ public final class FieldGraderChecks implements ObjectiveChecks {
     private static final int MAX_HEIGHT = 3;
     private static final int SMALLEST_CASE = 0;
     private static final int LARGEST_CASE = 1;
-    private static final int[] PINNED_SCORES = {100, 0, 90, 89, 80, 79, 70, 69};
-    private static final Crop[] CROPS = {Crop.WHEAT, Crop.CORN, Crop.PUMPKIN, Crop.CARROT};
+    private static final List<Integer> PINNED_SCORES = List.of(100, 0, 90, 89, 80, 79, 70, 69);
+    private static final List<Crop> CROPS = List.of(Crop.WHEAT, Crop.CORN, Crop.PUMPKIN, Crop.CARROT);
 
     @Override
     public Case makeCase(CaseRng rng, int index) {
         int width = index == SMALLEST_CASE ? MIN_WIDTH : index == LARGEST_CASE ? MAX_WIDTH : rng.nextInt(MIN_WIDTH, MAX_WIDTH + 1);
         int height = index == SMALLEST_CASE ? MIN_HEIGHT : index == LARGEST_CASE ? MAX_HEIGHT : rng.nextInt(MIN_HEIGHT, MAX_HEIGHT + 1);
-        int score = index < PINNED_SCORES.length ? PINNED_SCORES[index] : rng.nextInt(0, MAX_SCORE + 1);
-        Crop ripe = CROPS[rng.nextInt(CROPS.length)];
+        int score = index < PINNED_SCORES.size() ? PINNED_SCORES.get(index) : rng.nextInt(0, MAX_SCORE + 1);
+        Crop ripe = CROPS.get(rng.nextInt(CROPS.size()));
         Plot plot = Plot.of(width, height).withMoistureReadings(score).withCrop(HARVEST_X, ROW, ripe, -ripe.growTicks());
         return new Case("the field with score " + score, plot, Call.run());
     }

@@ -53,7 +53,7 @@ Target (AGENTS.md §5.1): routes per screen; `components/{cockpit,world,screens,
 | `npm run test:coverage` | Vitest with V8 coverage; reports in `coverage/` (gitignored). Engine coverage: `npm run engine:test -- --coverage` |
 | `npm run engine:build` | Build the `farmbots` module (`engine/src`) into `build/farmbots/farmbots.jar`; its engineHash goes to `build/farmbots/engine-hash.json` and into the jar |
 | `npm run engine:test` | Build the module, compile `engine/test` against it and run `farmbots.test.AllTests`; `-- --coverage` adds JaCoCo (HTML in `coverage/engine/`) and fails below 80% lines in any engine package (the list is derived from `engine/src`); `-- --only <Class>[,<Class>]` runs a subset (not with `--coverage`) |
-| `npm run content:gen` | Generate `ContentIndex.java` and `lib/content/catalog.generated.json` from `content/islands/` (pure Node, no JDK; byte-identical across runs; `engine:build` runs it first) |
+| `npm run content:gen` | Generate `ContentIndex.java` and `lib/content/catalog.generated.json` from `content/islands/` (pure Node, no JDK; byte-identical across runs; `engine:build`, `build`, `lint`, `typecheck`, `test` and `test:coverage` run it first, since `lib/game/` imports the generated catalog) |
 | `npm run content:lint` | Check every objective's spec and programs (AGENTS.md §5.8); `-- --island <id>` or `-- --objective <id>` narrows it |
 | `npm run content:verify` | Run every objective's programs on 50 seeds: R1, R4, reference timing, determinism in one JVM and across 2 JVMs (AGENTS.md §5.8); same filters as `content:lint` |
 | `npm run engine:build:v1` | Compile the v1 flat engine (`engine/*.java`) into `build/engine` (until the 33 objectives are ported) |

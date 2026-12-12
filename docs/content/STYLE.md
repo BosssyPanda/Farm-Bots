@@ -16,7 +16,7 @@ Rules for all player-facing content: lessons, objective briefings, starters, hin
 | Formatting | As in the existing reference solutions (`engine/solutions/*.java`): 4-space indent, opening brace on the same line, camelCase variables and methods, PascalCase types |
 | Not applicable | Generic modern-Java advice that recommends records, `var` or streams does not apply to player-facing content, and neither does advice that recommends the newer syntax banned above |
 
-Beginner islands show only the method body (`wrapper: "strategy-body"`); OOP islands show one tab per file, one top-level type per file, at most 12 files.
+Challenges graded on Bossy's actions show only the run() body (`wrapper: "strategy-body"`). Challenges graded on what a method returns show the Strategy file with its method shells (`wrapper: "none"`, harness-called `requiresMethod` rules): from write-a-helper on, all of Market Town, and early number challenges, where the player fills in the return line (user ruling 2026-12-12). OOP islands show one tab per file, one top-level type per file, at most 12 files.
 
 ## 2. IB command terms
 

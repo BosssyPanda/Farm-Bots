@@ -7,6 +7,9 @@
  * Simplifications against §5.6: credits count per objective (a pass earns one only with a codeHash new to
  * that objective), there is no "assisted" pass and no worked-solution unlock, and a challenge the view
  * does not list yet (progress.json lists none) is added on its first committed run.
+ *
+ * The session opens each objective (openObjective) before its first run: the starter's codeHash then
+ * stands for the previous run, so running the untouched starter adds no failed run.
  */
 import type {
   ChallengeProgress,
@@ -19,7 +22,7 @@ import type {
 import { isPassing, type RunDone, type SourceFileV2, type Wrapper } from "@/lib/ui/runTypes";
 
 export interface FixtureObjectiveLedger {
-  /** The codeHash of the objective's last committed run. */
+  /** The codeHash of the objective's previous run: its last committed run, else its starter's. */
   readonly lastCodeHash: string;
   /** The codeHashes of its passes, oldest first, each once. */
   readonly passCodeHashes: readonly string[];
@@ -45,6 +48,17 @@ export interface FixtureRunContext {
 }
 
 export const EMPTY_FIXTURE_LEDGER: FixtureLedger = { failStreak: {}, objectives: {} };
+
+/** A run landed for an objective the session never opened, so there is no previous run to compare with. */
+export class ObjectiveNotOpenError extends Error {
+  readonly objectiveId: string;
+
+  constructor(objectiveId: string) {
+    super(`objective ${objectiveId} was never opened: call openObjective with its starter's codeHash first`);
+    this.name = "ObjectiveNotOpenError";
+    this.objectiveId = objectiveId;
+  }
+}
 
 /** §5.6: 3 credits mean mastered; 3 failed runs in a row offer the lesson as a recap. */
 const CREDIT_LEVELS = [0, 1, 2, 3] as const;
@@ -114,27 +128,43 @@ function addCredit(credits: ConceptProgress["credits"]): ConceptProgress["credit
   return CREDIT_LEVELS[Math.min(credits + 1, MAX_CREDITS)];
 }
 
-/** §5.6: a failed run changed the code since the objective's previous run; a first run counts as changed. */
-function nextFailStreak(streak: number, passed: boolean, codeHash: string, lastCodeHash: string | undefined): number {
+/** §5.6: a failed run changed the code since the objective's previous run (the starter, before the first). */
+function nextFailStreak(streak: number, passed: boolean, codeHash: string, lastCodeHash: string): number {
   if (passed) return 0;
   return codeHash === lastCodeHash ? streak : streak + 1;
 }
 
 /**
- * Applies one finished fixture run. A reply that did not commit (saveCommitted false) changes nothing
- * (C15). A pass marks the challenge passed, resets the concept's fail streak and recap, and earns a credit
- * (at most 3) only with a codeHash new to the objective's passes. Any other committed reply marks it tried
- * (a passed challenge stays passed) and, when the code changed since the objective's previous run (or it is
- * the first), adds a failed run; 3 in a row set recapDue. Throws for a concept the view does not hold.
+ * Opens an objective before its first run: its starter's codeHash becomes the previous run. Reopening
+ * returns the same state, so the previous run stays the last real one.
+ */
+export function openObjective(
+  state: FixtureProgressState,
+  objectiveId: string,
+  starterHash: string,
+): FixtureProgressState {
+  if (state.ledger.objectives[objectiveId] !== undefined) return state;
+  const opened: FixtureObjectiveLedger = { lastCodeHash: starterHash, passCodeHashes: [] };
+  return { ...state, ledger: { ...state.ledger, objectives: { ...state.ledger.objectives, [objectiveId]: opened } } };
+}
+
+/**
+ * Applies one finished fixture run. Throws ObjectiveNotOpenError for an objective never opened, whatever
+ * the reply. A reply that did not commit (saveCommitted false) changes nothing (C15). A pass marks the
+ * challenge passed, resets the concept's fail streak and recap, and earns a credit (at most 3) only with a
+ * codeHash new to the objective's passes. Any other committed reply marks it tried (a passed challenge
+ * stays passed) and, when the code changed since the objective's previous run, adds a failed run; 3 in a
+ * row set recapDue. Throws for a concept the view does not hold.
  */
 export function applyRun(state: FixtureProgressState, done: RunDone, ctx: FixtureRunContext): FixtureProgressState {
-  if (!done.saveCommitted) return state;
   const objectiveId = done.submission.objectiveId;
-  const passed = isPassing(done.response);
   const previous = state.ledger.objectives[objectiveId];
+  if (previous === undefined) throw new ObjectiveNotOpenError(objectiveId);
+  if (!done.saveCommitted) return state;
+  const passed = isPassing(done.response);
   const streak = state.ledger.failStreak[ctx.conceptCode] ?? 0;
-  const failStreak = nextFailStreak(streak, passed, ctx.codeHash, previous?.lastCodeHash);
-  const passes = previous?.passCodeHashes ?? [];
+  const failStreak = nextFailStreak(streak, passed, ctx.codeHash, previous.lastCodeHash);
+  const passes = previous.passCodeHashes;
   const newPass = passed && !passes.includes(ctx.codeHash);
   const progress = updateConcept(state.progress, ctx.conceptCode, (concept) => ({
     ...concept,

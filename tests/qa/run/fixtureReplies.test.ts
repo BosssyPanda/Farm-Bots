@@ -12,6 +12,7 @@ import {
   FIXTURE_OUTCOMES,
   buildFixtureReply,
   reanchorDiagnostic,
+  reanchorRuntimeError,
   type FixtureOutcome,
 } from "@/lib/ui/run/fixtureReplies";
 import { INFRA_ERROR_MESSAGE, RUNNER_BUSY_MESSAGE } from "@/lib/ui/run/strings";
@@ -32,6 +33,10 @@ const SUBMISSION: RunSubmissionV2 = {
   files: [{ name: "Strategy.java", content: TWO_LINES }],
   save: null,
 };
+const TWO_FILES = [
+  { name: "Farmer.java", content: TWO_LINES },
+  { name: "Strategy.java", content: "public class Strategy {}" },
+];
 const RUN_ID = "fixture-7";
 const build = (outcome: FixtureOutcome, submission: RunSubmissionV2 = SUBMISSION) =>
   buildFixtureReply(outcome, submission, RUN_ID);
@@ -112,14 +117,27 @@ describe("the source envelopes", () => {
     expect(reply.verdict).toEqual(drillFail.verdict);
   });
 
-  it("runtime-error and time-limit: envelopes 3 and 4 as they are", async () => {
-    const echo = { runId: RUN_ID, objectiveId: "first-sprout" };
-    expect(await build("runtime-error")).toEqual({
-      ...runtimeError,
-      ...echo,
-      run: { ...runtimeError.run, start: FREE_PLOT_START },
+  it("time-limit: envelope 4 as it is", async () => {
+    expect(await build("time-limit")).toEqual({
+      ...timeLimit,
+      runId: RUN_ID,
+      objectiveId: "first-sprout",
+      run: { ...timeLimit.run, start: FREE_PLOT_START },
     });
-    expect(await build("time-limit")).toEqual({ ...timeLimit, ...echo, run: { ...timeLimit.run, start: FREE_PLOT_START } });
+  });
+
+  it("runtime-error: envelope 3 with its exception moved onto the first file, line 7 clamped to 2", async () => {
+    const reply = await build("runtime-error", { ...SUBMISSION, wrapper: "none", files: TWO_FILES });
+    expect(reply).toEqual({
+      ...runtimeError,
+      runId: RUN_ID,
+      objectiveId: "first-sprout",
+      run: {
+        ...runtimeError.run,
+        start: FREE_PLOT_START,
+        runtimeError: { ...runtimeError.run.runtimeError, file: "Farmer.java", line: 2 },
+      },
+    });
   });
 
   it("frames-truncated: envelope 5's 5,000 of 5,754 frames and its meta, with the pass verdict", async () => {
@@ -134,14 +152,7 @@ describe("the source envelopes", () => {
 
 describe("gate-error", () => {
   it("re-anchors each diagnostic to the first file and clamps it inside a 2-line file", async () => {
-    const reply = await build("gate-error", {
-      ...SUBMISSION,
-      wrapper: "none",
-      files: [
-        { name: "Farmer.java", content: TWO_LINES },
-        { name: "Strategy.java", content: "public class Strategy {}" },
-      ],
-    });
+    const reply = await build("gate-error", { ...SUBMISSION, wrapper: "none", files: TWO_FILES });
     expect(reply.diagnostics).toEqual([
       { ...gateError.diagnostics[0], file: "Farmer.java", line: 1, col: 16, endLine: 1, endCol: 18 },
       { ...gateError.diagnostics[1], file: "Farmer.java", line: 2, col: 5, endLine: 2, endCol: 16 },
@@ -160,6 +171,16 @@ describe("gate-error", () => {
 
   it("refuses a submission without files instead of guessing a file", async () => {
     await expect(build("gate-error", { ...SUBMISSION, files: [] })).rejects.toThrow(/first file/);
+    await expect(build("runtime-error", { ...SUBMISSION, files: [] })).rejects.toThrow(/first file/);
+  });
+
+  it("moves a runtime error's known line into the file and leaves an unknown position unknown", () => {
+    const file = { name: "Farmer.java", content: "x\ny\nz" };
+    const error = { type: "IllegalStateException", message: "m", file: "Strategy.java", line: 7 };
+    expect(reanchorRuntimeError(error, file)).toEqual({ ...error, file: "Farmer.java", line: 3 });
+    expect(reanchorRuntimeError({ ...error, line: 2 }, file)).toEqual({ ...error, file: "Farmer.java", line: 2 });
+    const unknown = { ...error, file: null, line: null };
+    expect(reanchorRuntimeError(unknown, file)).toEqual(unknown);
   });
 });
 

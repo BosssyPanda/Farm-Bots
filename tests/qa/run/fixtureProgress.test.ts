@@ -2,11 +2,14 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import type { ConceptProgress, IbCode, IslandId, ProgressView } from "@/fixtures/engine/first-pass/types";
+import { getProgress } from "@/lib/ui/progress";
 import {
   EMPTY_FIXTURE_LEDGER,
+  ObjectiveNotOpenError,
   applyRun,
   codeHash,
   markLessonSeen,
+  openObjective,
   setCurrentIsland,
   type FixtureProgressState,
 } from "@/lib/ui/run/fixtureProgress";
@@ -15,7 +18,8 @@ import type { RunDone, RunResponseV2, RunStatus, RunSubmissionV2, Verdict } from
 /**
  * lib/ui/run/fixtureProgress.ts: the labelled stand-in for backend's progress reducer
  * (AGENTS.md 5.6, simplified). A small hand-made view: Home Farm with B2.3.1 (first-sprout listed)
- * and B2.3.3 (no challenge listed yet), and Market Town with B2.4.2.
+ * and B2.3.3 (no challenge listed yet), and Market Town with B2.4.2. Every objective is opened with
+ * its starter's codeHash before it runs, as the session does.
  */
 
 const VIEW: ProgressView = {
@@ -56,6 +60,11 @@ const VIEW: ProgressView = {
   ],
 };
 const START: FixtureProgressState = { progress: VIEW, ledger: EMPTY_FIXTURE_LEDGER };
+const STARTER = "starter-hash";
+const OPENED = ["first-sprout", "harvest-til-done", "find-the-crop"].reduce(
+  (state, objectiveId) => openObjective(state, objectiveId, STARTER),
+  START,
+);
 const TOTAL_CASES = 20;
 
 function verdict(passedCases: number): Verdict {
@@ -108,16 +117,34 @@ const challenge = (state: FixtureProgressState, code: IbCode, objectiveId: strin
   concept(state, code).challenges.find((c) => c.objectiveId === objectiveId);
 const conceptsDone = (state: FixtureProgressState, id: IslandId) =>
   state.progress.islands.find((island) => island.id === id)?.conceptsDone;
+const failStreak = (state: FixtureProgressState, code: IbCode) => state.ledger.failStreak[code];
+
+describe("openObjective", () => {
+  it("takes the starter's codeHash as the previous run, and reopening keeps the last real run's", () => {
+    const opened = openObjective(START, "first-sprout", STARTER);
+    expect(opened.ledger.objectives["first-sprout"]).toEqual({ lastCodeHash: STARTER, passCodeHashes: [] });
+    expect(opened.progress).toBe(START.progress);
+    const ran = apply(opened, fail("first-sprout"), "B2.3.1", "h1");
+    const reopened = openObjective(ran, "first-sprout", STARTER);
+    expect(reopened).toBe(ran);
+    expect(failStreak(apply(reopened, fail("first-sprout"), "B2.3.1", "h1"), "B2.3.1")).toBe(1);
+  });
+
+  it("is required: a run of an objective that was never opened throws ObjectiveNotOpenError", () => {
+    expect(() => apply(START, pass("first-sprout"), "B2.3.1", "h1")).toThrow(ObjectiveNotOpenError);
+    expect(() => apply(START, done("first-sprout", null, "runtime_error"), "B2.3.1", "h1")).toThrow(/first-sprout/);
+  });
+});
 
 describe("applyRun", () => {
   it("returns the same state when the reply did not commit (C15)", () => {
-    expect(apply(START, done("first-sprout", TOTAL_CASES, "time_limit"), "B2.3.1", "h1")).toBe(START);
-    expect(apply(START, done("first-sprout", null, "runtime_error"), "B2.3.1", "h1")).toBe(START);
-    expect(apply(START, done("first-sprout", TOTAL_CASES, "ok", "sweep-the-field"), "B2.3.1", "h1")).toBe(START);
+    expect(apply(OPENED, done("first-sprout", TOTAL_CASES, "time_limit"), "B2.3.1", "h1")).toBe(OPENED);
+    expect(apply(OPENED, done("first-sprout", null, "runtime_error"), "B2.3.1", "h1")).toBe(OPENED);
+    expect(apply(OPENED, done("first-sprout", TOTAL_CASES, "ok", "sweep-the-field"), "B2.3.1", "h1")).toBe(OPENED);
   });
 
   it("marks a pass: passed, best cases, a credit, and the counts", () => {
-    const next = apply(START, pass("first-sprout"), "B2.3.1", "h1");
+    const next = apply(OPENED, pass("first-sprout"), "B2.3.1", "h1");
     expect(challenge(next, "B2.3.1", "first-sprout")).toEqual({
       objectiveId: "first-sprout",
       status: "passed",
@@ -136,28 +163,27 @@ describe("applyRun", () => {
         const next = apply(state, pass("first-sprout"), "B2.3.1", hash);
         return { state: next, seen: [...seen, concept(next, "B2.3.1").credits] };
       },
-      { state: START, seen: [] },
+      { state: OPENED, seen: [] },
     );
     expect(credits.seen).toEqual([1, 1, 2, 3, 3]);
   });
 
-  it("counts failed runs only when the code changed, and offers the recap at 3", () => {
-    const first = apply(START, fail("first-sprout", 13), "B2.3.1", "h1");
-    expect(challenge(first, "B2.3.1", "first-sprout")).toEqual({
-      objectiveId: "first-sprout",
-      status: "tried",
-      bestCases: { passed: 13, total: 20 },
-    });
-    expect(first.ledger.failStreak["B2.3.1"]).toBe(1);
+  it("counts a failed run only when the code changed since the previous run, the starter included", () => {
+    const starter = apply(OPENED, fail("first-sprout"), "B2.3.1", STARTER);
+    expect(challenge(starter, "B2.3.1", "first-sprout")?.status).toBe("tried");
+    expect(failStreak(starter, "B2.3.1")).toBe(0);
+    const first = apply(starter, fail("first-sprout", 13), "B2.3.1", "h1");
+    expect(challenge(first, "B2.3.1", "first-sprout")?.bestCases).toEqual({ passed: 13, total: 20 });
+    expect(failStreak(first, "B2.3.1")).toBe(1);
     const same = apply(first, fail("first-sprout"), "B2.3.1", "h1");
-    expect(same.ledger.failStreak["B2.3.1"]).toBe(1);
+    expect(failStreak(same, "B2.3.1")).toBe(1);
     const second = apply(same, fail("first-sprout"), "B2.3.1", "h2");
     expect(concept(second, "B2.3.1").recapDue).toBe(false);
     const third = apply(second, fail("first-sprout"), "B2.3.1", "h3");
-    expect(third.ledger.failStreak["B2.3.1"]).toBe(3);
+    expect(failStreak(third, "B2.3.1")).toBe(3);
     expect(concept(third, "B2.3.1").recapDue).toBe(true);
     const passed = apply(third, pass("first-sprout"), "B2.3.1", "h4");
-    expect(passed.ledger.failStreak["B2.3.1"]).toBe(0);
+    expect(failStreak(passed, "B2.3.1")).toBe(0);
     expect(concept(passed, "B2.3.1").recapDue).toBe(false);
   });
 
@@ -174,14 +200,14 @@ describe("applyRun", () => {
         const next = apply(state, run, "B2.3.1", hash);
         return { state: next, seen: [...seen, challenge(next, "B2.3.1", "first-sprout")?.bestCases?.passed] };
       },
-      { state: START, seen: [] },
+      { state: OPENED, seen: [] },
     );
     expect(best.seen).toEqual([13, 13, 15, 20, 20]);
     expect(challenge(best.state, "B2.3.1", "first-sprout")?.status).toBe("passed");
   });
 
   it("adds a challenge the view does not list yet, and moves suggestedNext along unlock order", () => {
-    const farm = apply(apply(START, pass("first-sprout"), "B2.3.1", "h1"), pass("harvest-til-done"), "B2.3.3", "h2");
+    const farm = apply(apply(OPENED, pass("first-sprout"), "B2.3.1", "h1"), pass("harvest-til-done"), "B2.3.3", "h2");
     expect(concept(farm, "B2.3.3").challenges).toEqual([
       { objectiveId: "harvest-til-done", status: "passed", bestCases: { passed: 20, total: 20 } },
     ]);
@@ -191,15 +217,23 @@ describe("applyRun", () => {
     expect(all.progress.suggestedNext).toBeNull();
   });
 
+  it("works on the real new-player fixture, which lists no challenge yet", () => {
+    const fresh = openObjective({ progress: getProgress(), ledger: EMPTY_FIXTURE_LEDGER }, "first-sprout", STARTER);
+    const next = apply(fresh, pass("first-sprout"), "B2.3.1", "h1");
+    expect(challenge(next, "B2.3.1", "first-sprout")?.status).toBe("passed");
+    expect(conceptsDone(next, "home-farm")).toBe(1);
+    expect(next.progress.suggestedNext).toBe("home-farm");
+  });
+
   it("throws for a concept the view does not hold", () => {
-    expect(() => apply(START, pass("first-sprout"), "Z9.9.9", "h1")).toThrow(/Z9\.9\.9/);
+    expect(() => apply(OPENED, pass("first-sprout"), "Z9.9.9", "h1")).toThrow(/Z9\.9\.9/);
   });
 
   it("never changes its input and reuses untouched islands", () => {
-    const before = structuredClone(START);
-    const next = apply(START, pass("first-sprout"), "B2.3.1", "h1");
-    expect(START).toEqual(before);
-    expect(next.progress.islands[1]).toBe(START.progress.islands[1]);
+    const before = structuredClone(OPENED);
+    const next = apply(OPENED, pass("first-sprout"), "B2.3.1", "h1");
+    expect(OPENED).toEqual(before);
+    expect(next.progress.islands[1]).toBe(OPENED.progress.islands[1]);
   });
 });
 

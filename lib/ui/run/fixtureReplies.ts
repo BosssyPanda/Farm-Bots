@@ -3,8 +3,9 @@
  * handoff envelopes (handoff 1 run envelopes, engineHash 6b123dcf32b97d19; handoff 2 drill verdicts,
  * 279e6838e402fda9), with the outcome chosen explicitly on the run bar's FIXTURE control. The player's
  * code is never inspected or graded: only the first file's name and line lengths place gate
- * diagnostics. Pairing a run envelope with a drill verdict is a mock (contract-v2-drill README).
- * Removed at chore/m2-reconcile, when backend's RunController replaces the fixture one.
+ * diagnostics and the runtime error. Pairing a run envelope with a drill verdict is a mock
+ * (contract-v2-drill README). Removed at chore/m2-reconcile, when backend's RunController replaces the
+ * fixture one.
  */
 import {
   FREE_PLOT_START,
@@ -13,6 +14,7 @@ import {
   type RunPart,
   type RunResponseV2,
   type RunSubmissionV2,
+  type RuntimeError,
   type SourceFileV2,
   type StartFrame,
   type Verdict,
@@ -87,15 +89,18 @@ async function runWithVerdict(
   return { ...echoed(envelope, submission, runId), status: "ok", diagnostics: [], verdict };
 }
 
+/** A 1-based line moved inside a file of `lineCount` lines; 0 kept as "no position". */
+function clampLine(line: number, lineCount: number): number {
+  return line === NO_POSITION ? NO_POSITION : Math.min(Math.max(line, 1), lineCount);
+}
+
 /** A diagnostic moved onto `file`: coordinates clamped inside it, 0 kept as "no position". */
 export function reanchorDiagnostic(diagnostic: Diagnostic, file: SourceFileV2): Diagnostic {
   const lines = file.content.split(LINE_BREAK);
-  const clampLine = (line: number): number =>
-    line === NO_POSITION ? NO_POSITION : Math.min(Math.max(line, 1), lines.length);
   const clampCol = (col: number, line: number): number =>
     col === NO_POSITION || line === NO_POSITION ? col : Math.min(Math.max(col, 1), lines[line - 1].length + 1);
-  const line = clampLine(diagnostic.line);
-  const endLine = clampLine(diagnostic.endLine);
+  const line = clampLine(diagnostic.line, lines.length);
+  const endLine = clampLine(diagnostic.endLine, lines.length);
   return {
     ...diagnostic,
     file: file.name,
@@ -106,12 +111,34 @@ export function reanchorDiagnostic(diagnostic: Diagnostic, file: SourceFileV2): 
   };
 }
 
-async function gateReply(submission: RunSubmissionV2, runId: string): Promise<RunResponseV2> {
+/**
+ * A runtime error moved onto `file` the same way: a known line clamped inside it. RuntimeError has no
+ * columns, and an unknown position (file and line both null) stays unknown.
+ */
+export function reanchorRuntimeError(error: RuntimeError, file: SourceFileV2): RuntimeError {
+  if (error.line === null) return error;
+  return { ...error, file: file.name, line: clampLine(error.line, file.content.split(LINE_BREAK).length) };
+}
+
+function firstFile(submission: RunSubmissionV2, outcome: FixtureOutcome): SourceFileV2 {
   const file = submission.files[0];
-  if (file === undefined) throw new Error("a gate-error fixture needs the submission's first file, and it has none");
+  if (file === undefined) throw new Error(`a ${outcome} fixture needs the submission's first file, and it has none`);
+  return file;
+}
+
+async function gateReply(submission: RunSubmissionV2, runId: string): Promise<RunResponseV2> {
+  const file = firstFile(submission, "gate-error");
   const envelope = await load("gateError");
   const diagnostics = envelope.diagnostics.map((diagnostic) => reanchorDiagnostic(diagnostic, file));
   return { ...echoed(envelope, submission, runId), diagnostics };
+}
+
+async function runtimeErrorReply(submission: RunSubmissionV2, runId: string): Promise<RunResponseV2> {
+  const file = firstFile(submission, "runtime-error");
+  const reply = echoed(await load("runtimeError"), submission, runId);
+  const { run } = reply;
+  if (run === null || run.runtimeError === null) throw new Error("fixture envelope runtimeError has no runtime error");
+  return { ...reply, run: { ...run, runtimeError: reanchorRuntimeError(run.runtimeError, file) } };
 }
 
 /** The reply the run API builds without an engine: no runId, no objectiveId, one positionless diagnostic. */
@@ -146,7 +173,7 @@ export async function buildFixtureReply(
     case "fail":
       return runWithVerdict("okMix", "failFirstSproutStarter", submission, runId);
     case "runtime-error":
-      return echoed(await load("runtimeError"), submission, runId);
+      return runtimeErrorReply(submission, runId);
     case "time-limit":
       return echoed(await load("timeLimit"), submission, runId);
     case "gate-error":

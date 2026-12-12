@@ -73,3 +73,25 @@ export const FREE_PLOT_START: StartFrame = Object.freeze<StartFrame>({
 export function isPassing(response: RunResponseV2): response is PassingRunResponse {
   return response.status === "ok" && response.verdict?.passed === true;
 }
+
+const isObject = (value: unknown): value is Readonly<Record<string, unknown>> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+const isNumberListOrNull = (value: unknown): boolean =>
+  value === null || (Array.isArray(value) && value.every((item: unknown) => Number.isFinite(item)));
+
+/**
+ * Whether a run carries a usable start: finite width, height, x and y, an object `d`, and a shelf and a
+ * ledger that are each null or a list of numbers. The tiles inside `d` are not checked.
+ */
+export function hasReplayStart(run: RunPart): run is ReplayRunPart {
+  const start: unknown = "start" in run ? run.start : undefined;
+  if (!isObject(start)) return false;
+  const { width, height, x, y, d, shelf, ledger } = start;
+  return (
+    [width, height, x, y].every((value) => Number.isFinite(value)) &&
+    isObject(d) &&
+    isNumberListOrNull(shelf) &&
+    isNumberListOrNull(ledger)
+  );
+}

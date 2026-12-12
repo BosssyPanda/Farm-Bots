@@ -1,0 +1,40 @@
+{
+  "plan": {
+    "skyTop": "#8FB8DE",
+    "skyHorizon": "#F4D9B0",
+    "sun": "#FFD27A",
+    "wheat": "#D8A84E",
+    "soil": "#5A3B28",
+    "grass": "#6E9F45",
+    "water": "#3E8FB0",
+    "rock": "#8A7F73",
+    "accent": "#E0653C",
+    "ok": "#6CC56A",
+    "err": "#E5484D"
+  },
+  "bossy": {
+    "furWhite": "#ECE5D8",
+    "furBlack": "#2A2421",
+    "nose": "#1C1816",
+    "mouth": "#4A2628",
+    "eyeSclera": "#EFE8DC",
+    "eyeIris": "#6B4528",
+    "eyePupil": "#120E0C",
+    "hat": "#FFD27A",
+    "vest": "#E0653C",
+    "reflective": "#F4D9B0",
+    "strap": "#5A3B28",
+    "board": "#8A5A3C",
+    "paper": "#F4ECDD",
+    "ink": "#5A3B28",
+    "metal": "#8A7F73",
+    "pack": "#8A7F73",
+    "packDark": "#3B3532",
+    "rotor": "#3B3532",
+    "led": "#6CC56A"
+  },
+  "notes": {
+    "plan": "Golden Hour Diorama palette, AGENTS.md section 6.1. Do not edit here without a spec change.",
+    "bossy": "Bossy material colours. Founder answers 2026-12-07: fur ivory #ECE5D8 + brown-black #2A2421 kept; hat sun yellow #FFD27A (was wheat, which matched the wheat crop); vest accent orange with cream bands; brown iris with a thin white rim. Change only on the founder's answers."
+  }
+}

@@ -1,0 +1,164 @@
+{
+  "asset": "bossy",
+  "schema": 2,
+  "about": "Every name and number play's code may rely on in bossy.glb (AGENTS.md 6.5, 6.7). The plain lists (nodes, bones, morphs, materials) are built. Each clip, proxy and socket has a status: built means it is in the GLB, planned means it is coming and is not in the GLB yet. art/blender/build.py checks every build against this file. A name changes here and in the Blender script in one PR; ask the art lane by message for new names.",
+  "budgets": {
+    "triangles": 12000,
+    "influences": 4,
+    "bytes": 1600000,
+    "textures": { "base": 1024, "normal": 1024, "orm": 512 }
+  },
+  "naming": {
+    "nodePrefixes": {
+      "GEO_": "Rendered mesh",
+      "RIG_": "Armature root; the scene's one root node",
+      "SOCK_": "Attachment point: an empty parented to a bone",
+      "COL_": "Picking proxy; never rendered",
+      "LOD1_": "Second level of detail (Bossy has none)",
+      "FX_": "Effect mesh that code shows or hides"
+    },
+    "bones": "DEF-<part>, with .L / .R for Bossy's own left and right",
+    "clips": "Bossy_<Verb>",
+    "materials": "M_Bossy_<Part>"
+  },
+  "frame": {
+    "up": "+Y",
+    "forward": "+Z",
+    "left": "+X",
+    "units": "metres",
+    "origin": "on the ground (y = 0), between the feet",
+    "heightToHatTop": 1.24
+  },
+  "nodes": [
+    "RIG_Bossy",
+    "GEO_Bossy_Body",
+    "GEO_Bossy_Face",
+    "GEO_Bossy_Kit",
+    "GEO_Bossy_Eye.L",
+    "GEO_Bossy_Eye.R",
+    "GEO_Bossy_LED",
+    "GEO_Bossy_Rotor.FL",
+    "GEO_Bossy_Rotor.FR",
+    "GEO_Bossy_Rotor.BL",
+    "GEO_Bossy_Rotor.BR",
+    "FX_Bossy_Blur.FL",
+    "FX_Bossy_Blur.FR",
+    "FX_Bossy_Blur.BL",
+    "FX_Bossy_Blur.BR"
+  ],
+  "bones": [
+    "DEF-root",
+    "DEF-hips",
+    "DEF-spine.01",
+    "DEF-spine.02",
+    "DEF-neck",
+    "DEF-head",
+    "DEF-jaw",
+    "DEF-tail",
+    "DEF-belly",
+    "DEF-eye.L",
+    "DEF-brow.L",
+    "DEF-ear.L",
+    "DEF-shoulder.L",
+    "DEF-upper_arm.L",
+    "DEF-forearm.L",
+    "DEF-hand.L",
+    "DEF-fingers.L",
+    "DEF-thigh.L",
+    "DEF-shin.L",
+    "DEF-foot.L",
+    "DEF-toe.L",
+    "DEF-eye.R",
+    "DEF-brow.R",
+    "DEF-ear.R",
+    "DEF-shoulder.R",
+    "DEF-upper_arm.R",
+    "DEF-forearm.R",
+    "DEF-hand.R",
+    "DEF-fingers.R",
+    "DEF-thigh.R",
+    "DEF-shin.R",
+    "DEF-foot.R",
+    "DEF-toe.R",
+    "DEF-pack",
+    "DEF-rotor_arm.BL",
+    "DEF-rotor_arm.BR",
+    "DEF-rotor_arm.FL",
+    "DEF-rotor_arm.FR"
+  ],
+  "morphs": [
+    "Blink",
+    "Blink.L",
+    "Blink.R",
+    "Happy",
+    "Sulk",
+    "Surprised",
+    "Talk_A",
+    "Talk_O",
+    "BrowFurrow"
+  ],
+  "materials": [
+    "M_Bossy_Fur",
+    "M_Bossy_Kit",
+    "M_Bossy_Eye",
+    "M_Bossy_LED",
+    "M_Bossy_RotorBlur"
+  ],
+  "sockets": [
+    { "name": "SOCK_Bossy_Head", "bone": "DEF-head", "status": "planned", "use": "Top of the hard hat: HUD-line anchor, camera focus target (F key), Petted effects" },
+    { "name": "SOCK_Bossy_Hand.L", "bone": "DEF-hand.L", "status": "planned", "use": "Left palm, the clipboard hand" },
+    { "name": "SOCK_Bossy_Hand.R", "bone": "DEF-hand.R", "status": "planned", "use": "Right palm: held props such as a seed or a picked crop" },
+    { "name": "SOCK_Bossy_Clipboard", "bone": "DEF-hand.L", "status": "planned", "use": "Centre of the clipboard's paper: where Scan effects start" },
+    { "name": "SOCK_Bossy_Pack", "bone": "DEF-pack", "status": "planned", "use": "Under the drone-pack: rotor-hum sound source, TakeOff and Land dust" }
+  ],
+  "proxies": [
+    { "name": "COL_Bossy", "bone": "DEF-hips", "status": "planned", "use": "Click and hover target for Petted: a box of at most 12 triangles; never rendered" }
+  ],
+  "clips": [
+    { "name": "Bossy_Idle", "loop": true, "status": "planned", "trigger": "Rest loop on the ground when nothing else plays" },
+    { "name": "Bossy_Trick1", "loop": false, "status": "planned", "trigger": "No input for 12-25 s: one of the 3 tricks, then back to Idle" },
+    { "name": "Bossy_Trick2", "loop": false, "status": "planned", "trigger": "No input for 12-25 s: one of the 3 tricks, then back to Idle" },
+    { "name": "Bossy_Trick3", "loop": false, "status": "planned", "trigger": "No input for 12-25 s: one of the 3 tricks, then back to Idle" },
+    { "name": "Bossy_Hover", "loop": true, "status": "planned", "trigger": "move frames, blended with Fly by speed (Hover at low speed); also the airborne rest between frame actions" },
+    { "name": "Bossy_Fly", "loop": true, "status": "planned", "trigger": "move frames, blended with Hover by speed (Fly at high speed); island travel" },
+    { "name": "Bossy_TakeOff", "loop": false, "status": "planned", "trigger": "Run start, after the run wait; island travel" },
+    { "name": "Bossy_Land", "loop": false, "status": "planned", "trigger": "Run end; arrival at an island" },
+    { "name": "Bossy_Plant", "loop": false, "status": "planned", "trigger": "plant frame" },
+    { "name": "Bossy_Harvest", "loop": false, "status": "planned", "trigger": "harvest frame that takes a crop" },
+    { "name": "Bossy_HarvestEmpty", "loop": false, "status": "planned", "trigger": "harvest frame on a tile with no crop (NONE), with the soft thud" },
+    { "name": "Bossy_Scan", "loop": true, "status": "planned", "trigger": "scan frame (AGENTS.md 6.5 calls it inspect), one cycle per frame. Also loops through the run wait until the one server reply, while the rotors spin up and the pack light pulses #FFD27A once per 1,000 ms (steady under reduced motion)" },
+    { "name": "Bossy_Bump", "loop": false, "status": "planned", "trigger": "Illegal move" },
+    { "name": "Bossy_Tired", "loop": false, "status": "planned", "trigger": "Budget used up" },
+    { "name": "Bossy_Sulk", "loop": false, "status": "planned", "trigger": "Fail or compile error; 5 clicks within 3 s" },
+    { "name": "Bossy_Celebrate", "loop": false, "status": "planned", "trigger": "Pass" },
+    { "name": "Bossy_Petted", "loop": false, "status": "planned", "trigger": "Click on Bossy, with the Happy morph and a short line" }
+  ],
+  "runtime": {
+    "rotors": {
+      "nodes": ["GEO_Bossy_Rotor.FL", "GEO_Bossy_Rotor.FR", "GEO_Bossy_Rotor.BL", "GEO_Bossy_Rotor.BR"],
+      "blurDiscs": ["FX_Bossy_Blur.FL", "FX_Bossy_Blur.FR", "FX_Bossy_Blur.BL", "FX_Bossy_Blur.BR"],
+      "spinAxis": "local +Y of each rotor node (vertical at rest)",
+      "blurAboveRevPerSecond": 8,
+      "note": "Code spins the rotors; the diagonal pairs FL + BR and FR + BL turn opposite ways, as on a real quadcopter. Above 8 rev/s code hides each rotor and shows the blur disc with the same suffix. The blur discs load visible (M_Bossy_RotorBlur, alpha 0.22), so hide them at load."
+    },
+    "led": {
+      "node": "GEO_Bossy_LED",
+      "material": "M_Bossy_LED",
+      "loadsAs": "#6CC56A",
+      "note": "Code sets the emissive colour to show run state. Run wait: pulse #FFD27A once per 1,000 ms; steady under reduced motion."
+    },
+    "eyes": {
+      "nodes": ["GEO_Bossy_Eye.L", "GEO_Bossy_Eye.R"],
+      "bones": ["DEF-eye.L", "DEF-eye.R"],
+      "note": "Each eye is a sphere parented to its bone: turn the bone, up to 25 degrees of yaw and 15 of pitch (AGENTS.md 6.5)."
+    },
+    "lookAt": {
+      "bones": ["DEF-neck", "DEF-head"],
+      "note": "Head yaw up to 70 degrees either way, pitch -30 to +35 degrees, split 40% neck and 60% head (AGENTS.md 6.5)."
+    },
+    "face": {
+      "node": "GEO_Bossy_Face",
+      "note": "The 9 morphs live on this node. Every weight loads at 0."
+    }
+  }
+}

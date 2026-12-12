@@ -238,16 +238,16 @@ Fate of the v1 files:
 **Golden snapshot G**
 - `node24` runtime plus a jlink runtime of Amazon Corretto 17 (user ruling 2026-12-06, §2), installed at `/opt/farmbots-jre` and linked as `/usr/local/bin/java`.
 - Built from the Corretto 17 Linux x64 archive, sha256-checked, unpacked in RAM (tmpfs) so only the runtime reaches the snapshot: `jlink --add-modules java.se,jdk.compiler,jdk.jdi,jdk.jdwp.agent,jdk.zipfs,jdk.unsupported --strip-java-debug-attributes --no-man-pages --no-header-files --generate-cds-archive`. Spike S1 measured 0.31 GB and a mean 2.18 CPU-s per run ([docs/spikes.md](docs/spikes.md)).
-- Created with `snapshot({expiration: 0})` by `npm run runner:snapshot`; the id is stored in `runner/snapshot.json`.
+- Created with `snapshot({expiration: 0})` by `npm run runner:snapshot` (M1 step 7, `scripts/runner/snapshot.mjs`); the id, the Corretto pin, the jlink modules and the `java -version` line are stored in `runner/snapshot.json`. The archive is pinned to Corretto 17.0.21.1.2 linux-x64 with its sha256 (`scripts/runner/corretto.mjs`), the same build as the development JDK; the build sandbox may reach only `corretto.aws`, `*.corretto.aws` and `*.cloudfront.net` (where the downloads are served). The script refuses to overwrite `runner/snapshot.json` without `--replace` and never deletes a snapshot. First G: `snap_WTPLfnjIn4coCIMDFahuZN58nVOm`, 0.308 GB, built in 17 s.
 - The engine jar is uploaded per run, so content changes never need a new snapshot.
-- Refresh G monthly from the latest Corretto 17 archive; delete superseded snapshots.
+- Refresh G monthly from the latest Corretto 17 archive (a new pin in `corretto.mjs`, then `runner:snapshot -- --replace`); deleting a superseded snapshot is asked of the user, each time.
 
 **Per run**
 1. `Sandbox.create({source: snapshot, vcpus: 1, networkPolicy: "deny-all", persistent: false, timeout: 120 s})`. `persistent: false` fixes bug S9: SDK v2 sandboxes default to persistent.
-2. Write `farmbots.jar` (about 0.5 MB) and `req.json`.
+2. Write `farmbots.jar` (about 0.5 MB) and `request.json`.
 3. Run `java -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Xmx384m -XX:+ExitOnOutOfMemoryError -XX:+DisplayVMOutputToStderr -m farmbots/farmbots.cli.Main <mode>`. stdout carries only the envelope: `DisplayVMOutputToStderr` sends HotSpot's own messages (such as its OutOfMemoryError line) to stderr. Just before player code starts, the engine writes the marker line `farmbots-marker: player code starts` to stderr. `ExitOnOutOfMemoryError` ends the JVM with exit 3 before any envelope is written. The runner maps exit 3 after the marker to `memory_limit`, and exit 3 without it (the compiler ran out of memory) to `compile_error`.
-4. Respond, then stop the sandbox in `after()`.
-5. `outputFileTracingIncludes` bundles the jar and the snapshot id into the function.
+4. Respond, then stop the sandbox in `after()`: the route passes `defer` in RunOptions and SandboxRunner hands it the stop (M1 step 7). A failed stop is logged in one line and never changes the response; the sandbox's own 120 s timeout is the backstop. The command is started detached and the runner kills it itself, so a killed or lost command never reads as exit 0 (bug S4).
+5. `outputFileTracingIncludes` bundles the jar, its `engine-hash.json` and `runner/snapshot.json` into the `/api/run` function. Vercel's build makes the jar first: `vercel.ts` sets `buildCommand` to `scripts/runner/vercel-build.mjs`, which on a build image without a JDK 17 downloads the pinned Corretto archive into `node_modules/.cache/farmbots-jdk/` (sha256-checked, reused while it matches), then runs `npm run engine:build` and `npm run build`.
 
 **Budgets and targets**
 
@@ -266,7 +266,7 @@ Fate of the v1 files:
 - Exit 3: as above. The runner builds that envelope itself: `memory_limit` (diagnostic `memory-limit`) after the marker, `compile_error` (`compiler.crash`) before it.
 - A JVM the runner stops (kill timeout, cancel, output past the envelope cap) or cannot start, and an envelope that does not parse or does not echo the request, give `infra_error` (diagnostic `infra-runner`) with the reason (M1 step 6). The client builds its own `infra_error` when the request never reached the server (`infra-network`) or the reply is not a contract v2 response (`infra-reply`, a 429 included until M1 step 8 maps it) (M1 step 10).
 
-**Runner selection** (`lib/runner/select.ts`, M1 step 6): `FARM_BOTS_RUNNER` is exactly `local`, `sandbox` or `mock`; any other value throws `RunnerConfigError`, and the run API answers `infra_error` (503). Unset means `local` only under `NODE_ENV=development` and throws elsewhere. On Vercel the default is `sandbox` from M1 step 7; until then every run there answers `infra_error`. `local` and `mock` throw on Vercel. `mock` is allowed only under `NODE_ENV=test`, and `MockRunner` cannot be constructed outside it. `DemoRunner` is no longer selected anywhere. No silent fallbacks.
+**Runner selection** (`lib/runner/select.ts`, M1 step 6): `FARM_BOTS_RUNNER` is exactly `local`, `sandbox` or `mock`; any other value throws `RunnerConfigError`, and the run API answers `infra_error` (503). Off Vercel, unset means `local` only under `NODE_ENV=development` and throws otherwise; on Vercel, unset means `sandbox` (M1 step 7). `sandbox` may be chosen anywhere, given Vercel credentials (the live smoke runs it from the development machine). `local` and `mock` throw on Vercel. `mock` is allowed only under `NODE_ENV=test`, and `MockRunner` cannot be constructed outside it. `DemoRunner` is no longer selected anywhere. No silent fallbacks.
 
 **Abuse protection**
 - BotID Basic: `initBotId` in `instrumentation-client.ts` plus `checkBotId()` in the route.
@@ -276,6 +276,8 @@ Fate of the v1 files:
 - `runner_busy` and `quota_exhausted` show friendly UI.
 
 **Capacity on Hobby:** about 5,000 runs per month (the creation quota binds first), with bursts of about 20 runs per minute. Beyond the quota, runs pause; nothing is billed. Hobby Sandbox quota as cited in the plan: 5 Active CPU-hours, 420 GB-hours of memory and 5,000 sandbox creations per month, never billed beyond that (creation pauses until the next cycle); 10 concurrent sandboxes; 45 min maximum; snapshots supported. Sources: [Sandbox pricing](https://vercel.com/docs/sandbox/pricing), [snapshots](https://vercel.com/docs/sandbox/concepts/snapshots).
+
+**Measured** (M1 step 7 live smoke, 2026-12-13, 10 runs of the real engine on G from the spike S1 laptop, so every SDK call crosses to iad1 and the awaited stop is inside the timing: an upper bound for a function in iad1): end-to-end p50 4.45 s, p95 5.78 s; create p50 0.54 s; Active CPU mean 2.50 s, p95 3.38 s (the 3 CPU-s budget holds on the mean). Memory is billed in 1-minute minimum increments, so each run bills at least 2 GB × 1 min. Per month the CPU quota allows about 7,200 runs and the memory quota about 12,600, so creations bind first. At Pro rates (iad1, pricing page as updated 2026-09-10: $0.128 per Active CPU-hour, $0.0212 per GB-hour, $0.60 per million creations) a run costs about $0.0008: $0.80 per 1,000 runs, 89% of it the memory minimum. Pro's $20 monthly usage credit would cover about 25,000 runs.
 
 **Development:** `LocalRunner` (M1 step 6) runs the same jar with the production flags on this machine's JDK 17: `$JAVA_HOME` when it is a JDK 17, else the one `/usr/libexec/java_home -v 17` names; a JRE or another version is refused. The engine gets an empty environment (PATH, TMPDIR set to its run folder, LANG). Each run's `farm-bots-run-*` folder is removed in `finally`, and the first run sweeps such folders older than 1 h. The runner kills the JVM after 12 s (6 s for a drill), on cancel, or when its output passes the envelope cap, and says why.
 

@@ -63,6 +63,7 @@ export function envelope(sub: RunSubmissionV2, options: EnvelopeOptions = {}): R
       stdoutTruncated: false,
       runtimeError: crashed ? { type: "IllegalStateException", message: "boom", file: "Strategy.java", line: 1 } : null,
       watchNamesDropped: 0,
+      call: null,
       ...options.runPart,
     },
     verdict: {

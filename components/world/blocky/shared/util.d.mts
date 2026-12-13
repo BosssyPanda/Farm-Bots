@@ -41,6 +41,8 @@ export interface Cancelable {
 }
 
 export class Tweens {
+  /** Live and just-finished tweens; finished ones are dropped on the next update. */
+  readonly items: ReadonlyArray<{ readonly dead: boolean }>;
   to(obj: object, props: Record<string, number>, opts?: TweenOptions): Cancelable;
   update(dt: number): void;
   clear(): void;
@@ -48,6 +50,8 @@ export class Tweens {
 
 export class Timeline {
   t: number;
+  /** Scheduled callbacks; run or cancelled ones are dead until dropped. */
+  readonly items: ReadonlyArray<{ readonly dead: boolean }>;
   at(delay: number, fn: () => void): Cancelable;
   update(dt: number): void;
   clear(): void;

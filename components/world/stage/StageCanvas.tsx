@@ -18,14 +18,18 @@ import { SCENE_THEME } from "@/components/world/scene/sceneTheme";
 import { useReducedMotion } from "@/components/world/scene/useReducedMotion";
 import { WorldCanvas } from "@/components/world/scene/WorldCanvas";
 import { WORLD_STRINGS as S, islandSceneLabel } from "@/components/world/worldStrings";
+import type { CameraRequest } from "@/lib/stores/cockpit";
+import type { SkyValues } from "@/lib/stores/sky";
 import type { WorldInsets } from "./insets";
 import { BLOCKY_CANVAS } from "@/components/world/host/blockyCanvas";
 import { LazyBlockyContents, LazyIslandContents, LazyMapContents } from "./lazyContents";
 import {
+  useStageCameraRequest,
   useStageMapHighlight,
   useStageReplay,
   useStageReplyPassed,
   useStageRunPhase,
+  useStageSky,
   useStageSuggestedNext,
   useStageWorldInsets,
 } from "./stageInputs";
@@ -49,6 +53,10 @@ interface StageState {
   readonly runPhase: RunPhase;
   /** The latest reply passed: the block island's win moment at its replay's end. */
   readonly passed: boolean;
+  /** The kit's latest Tour or Reset view request, for the block island's rig. */
+  readonly cameraRequest: CameraRequest | null;
+  /** The kit's Sky popover values, for the block island's light. */
+  readonly sky: SkyValues;
   readonly replay: IslandReplay;
   readonly island: IslandViewState;
   readonly mapReady: boolean;
@@ -76,7 +84,9 @@ function useStageState(view: StageShown): StageState {
   const suggested = useStageSuggestedNext();
   const runPhase = useStageRunPhase();
   const passed = useStageReplyPassed();
-  return { islandId, look, activity, reducedMotion, webgl, insets, highlighted, suggested, runPhase, passed, replay, island, mapReady, onMapReady: setMapReady };
+  const cameraRequest = useStageCameraRequest();
+  const sky = useStageSky();
+  return { islandId, look, activity, reducedMotion, webgl, insets, highlighted, suggested, runPhase, passed, cameraRequest, sky, replay, island, mapReady, onMapReady: setMapReady };
 }
 
 /** The area the docked panels leave visible; the 2D board and the pin note sit inside it. */
@@ -100,6 +110,8 @@ function BlockyContents({ stage, islandId }: { readonly stage: StageState; reado
       plot={stage.replay.field.plot}
       clock={stage.replay.clock}
       replyPassed={stage.passed}
+      cameraRequest={stage.cameraRequest}
+      sky={stage.sky}
       onReady={stage.island.onReady}
     />
   );

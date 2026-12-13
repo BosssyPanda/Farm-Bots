@@ -13,6 +13,8 @@ const HEMI_LIGHT = Object.freeze({ sky: 0xffffff, ground: 0x888888, intensity: 1
 const FOG = Object.freeze({ color: 0xffffff, near: 150, far: 620 });
 const PRESET_BLEND_SECONDS = 3;
 const CYCLE_PERIOD_SECONDS = 120;
+/** main.js ui:cycle: where each preset sits in the 120 s cycle, so the cycle starts from the sky on show. */
+const CYCLE_OFFSET_SECONDS: Readonly<Record<SkyTime, number>> = Object.freeze({ golden: 0, dusk: 30, night: 60, day: 90 });
 const START_WIND = 0.5;
 const RAIN = Object.freeze({ grey: 0x8f9bb0, easePerSecond: 0.9, settle: 0.003 });
 
@@ -23,9 +25,12 @@ export interface ExposureTarget {
 
 export interface BlockyEnv {
   readonly env: Env;
-  setPreset(preset: SkyTime): void;
+  /** Blends to the preset over 3 s; `instant` cuts to it (reduced motion, and the sky chosen before the island opened). */
+  setPreset(preset: SkyTime, instant?: boolean): void;
+  /** On: the cycle starts from the preset on show. Off: the sky stays on the cycle's nearest preset (main.js ui:cycle). */
   setCycle(on: boolean, now: number): void;
-  setWeather(weather: SkyWeather): void;
+  /** Eases the rain in or out; `instant` sets it at once. */
+  setWeather(weather: SkyWeather, instant?: boolean): void;
   /** Per frame, before the world updates: blends or cycles the presets, eases the rain, sets lights and fog. */
   apply(t: number, dt: number): void;
   /** Removes the lights (and their shadow map) and the fog. */
@@ -40,6 +45,8 @@ interface SkyBlend {
   cycleStart: number;
   rainGoal: number;
   blend: Cancelable | null;
+  /** The preset on show: the blend's target, or the cycle's nearest preset while it cycles. */
+  shown: SkyTime;
 }
 
 function createLights(scene: Scene): { key: DirectionalLight; hemi: HemisphereLight } {
@@ -61,7 +68,7 @@ export function createBlockyEnv(scene: Scene, renderer: ExposureTarget, tweens: 
   scene.fog = new Fog(FOG.color, FOG.near, FOG.far);
   const fog = scene.fog;
   const { key, hemi } = createLights(scene);
-  const sky: SkyBlend = { from: opening, to: opening, k: 1, cycle: false, cycleStart: 0, rainGoal: 0, blend: null };
+  const sky: SkyBlend = { from: opening, to: opening, k: 1, cycle: false, cycleStart: 0, rainGoal: 0, blend: null, shown: opening };
   const rainGrey = new Color(RAIN.grey);
   blendEnv(env, opening, opening, 1);
 
@@ -85,7 +92,16 @@ export function createBlockyEnv(scene: Scene, renderer: ExposureTarget, tweens: 
 
   return {
     env,
-    setPreset(preset) {
+    setPreset(preset, instant = false) {
+      if (instant) {
+        sky.blend?.cancel();
+        sky.blend = null;
+        sky.from = preset;
+        sky.to = preset;
+        sky.k = 1;
+        sky.shown = preset;
+        return;
+      }
       if (preset === sky.to) return;
       sky.from = sky.k > 0.5 ? sky.to : sky.from;
       sky.to = preset;
@@ -94,15 +110,28 @@ export function createBlockyEnv(scene: Scene, renderer: ExposureTarget, tweens: 
       sky.blend = tweens.to(sky, { k: 1 }, { duration: PRESET_BLEND_SECONDS, ease: ease.inOutSine });
     },
     setCycle(on, now) {
+      if (on === sky.cycle) return;
       sky.cycle = on;
-      sky.cycleStart = now;
+      if (on) {
+        sky.cycleStart = now - CYCLE_OFFSET_SECONDS[sky.shown];
+        return;
+      }
+      sky.blend?.cancel();
+      sky.blend = null;
+      sky.from = sky.shown;
+      sky.to = sky.shown;
+      sky.k = 1;
     },
-    setWeather(weather) {
+    setWeather(weather, instant = false) {
       sky.rainGoal = weather === "rain" ? 1 : 0;
+      if (instant) env.rain = sky.rainGoal;
     },
     apply(t, dt) {
-      if (sky.cycle) cycleEnv(env, t - sky.cycleStart, CYCLE_PERIOD_SECONDS);
-      else blendEnv(env, sky.from, sky.to, sky.k);
+      if (sky.cycle) sky.shown = cycleEnv(env, t - sky.cycleStart, CYCLE_PERIOD_SECONDS);
+      else {
+        blendEnv(env, sky.from, sky.to, sky.k);
+        sky.shown = sky.to;
+      }
       env.rain += (sky.rainGoal - env.rain) * Math.min(1, dt * RAIN.easePerSecond);
       if (Math.abs(sky.rainGoal - env.rain) < RAIN.settle) env.rain = sky.rainGoal;
       env.wind = clamp(0.32 + noise2(t * 0.11, 4.2) * 0.5 + env.rain * 0.3, 0, 1);

@@ -13,6 +13,7 @@ import type { RunPhase, StageReplay } from "@/lib/stores/session";
 import { REAL_HARVEST_FRAMES, realHarvestRun } from "./helpers/realRuns";
 
 /** What the mocks below read and record; reset before every test. */
+const STAGE_SKY = vi.hoisted(() => Object.freeze({ time: "golden", cycle: false, weather: "clear" } as const));
 const probe = vi.hoisted(() => ({
   pathname: "/map",
   webgl: true as boolean,
@@ -42,6 +43,8 @@ vi.mock("@/components/world/stage/stageInputs", () => ({
   useStageRunPhase: () => probe.runPhase,
   useStageReplay: () => probe.replay,
   useStageReplyPassed: () => false,
+  useStageCameraRequest: () => null,
+  useStageSky: () => STAGE_SKY,
 }));
 vi.mock("@/components/world/scene/WorldCanvas", async () => {
   const react = await import("react");

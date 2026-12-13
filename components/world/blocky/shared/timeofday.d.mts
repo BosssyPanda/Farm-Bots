@@ -79,4 +79,5 @@ export interface Env {
 export function makeEnv(): Env;
 export function blendEnv(env: Env, a: string, b: string, t: number): Env;
 /** Returns the name of the nearer preset. */
-export function cycleEnv(env: Env, seconds: number, period?: number): string;
+/** Returns the cycle's nearest preset. */
+export function cycleEnv(env: Env, seconds: number, period?: number): PresetName;

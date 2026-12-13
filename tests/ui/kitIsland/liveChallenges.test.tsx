@@ -15,14 +15,19 @@ import { RunKitContext } from "@/lib/ui/run/runKitContext";
 import { fakeSaveStore, freshSave, kitWithStore, snapshotOf, withObjective } from "../lib/runFixtures";
 import { resetShellState, stubShellGlobals } from "../lib/shellEnv";
 
-vi.mock("next/font/google", () => {
-  const font = (slug: string) => () => ({ className: `nf-${slug}`, variable: `nf-var-${slug}`, style: { fontFamily: slug } });
+vi.mock("next/font/local", () => {
+  const slugs: Readonly<Record<string, string>> = {
+    "--font-display": "pixelify-sans",
+    "--font-mono": "jetbrains-mono",
+    "--font-fraunces": "fraunces",
+    "--font-instrument-sans": "instrument-sans",
+    "--font-fredoka": "fredoka",
+  };
   return {
-    Fraunces: font("fraunces"),
-    Fredoka: font("fredoka"),
-    Instrument_Sans: font("instrument-sans"),
-    JetBrains_Mono: font("jetbrains-mono"),
-    Pixelify_Sans: font("pixelify-sans"),
+    default: (options: { readonly variable?: string }) => {
+      const slug = slugs[options.variable ?? ""] ?? "font";
+      return { className: `nf-${slug}`, variable: `nf-var-${slug}`, style: { fontFamily: slug } };
+    },
   };
 });
 vi.mock("@/lib/audio/bus", () => ({ getAudioBus: () => ({ playSfx: () => undefined, unlock: async () => "running" }) }));

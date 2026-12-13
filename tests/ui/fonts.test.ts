@@ -6,10 +6,25 @@ import tokens from "@/lib/design/tokens.json";
 import { codeFontFamily, fontVariables } from "@/lib/ui/fonts";
 
 /**
- * M2.4 step 3: fonts come from next/font/google (downloaded at build time, served
- * from our own origin). next/font cannot run under Vitest, so the loaders are
- * replaced by recorders and the test checks the options lib/ui/fonts.ts passes.
+ * M2.4 step 3, then 2026-12-13: every font ships with the app (lib/ui/font-files/) and loads through
+ * next/font/local, served from our own origin, so neither the browser nor a build ever fetches a font. next/font
+ * cannot run under Vitest, so the loader is replaced by a recorder; it reads each call back into the shape the
+ * Google loaders took (family, subsets, weights, variable, display), and the test checks the options
+ * lib/ui/fonts.ts passes.
  */
+interface LocalFace {
+  readonly path: string;
+  readonly weight: string;
+  readonly style: string;
+}
+
+interface LocalOptions {
+  readonly src: readonly LocalFace[];
+  readonly variable?: string;
+  readonly display?: string;
+  readonly adjustFontFallback?: string | false;
+  readonly declarations?: readonly { readonly prop: string; readonly value: string }[];
+}
 
 interface LoaderCall {
   readonly family: string;
@@ -19,21 +34,32 @@ interface LoaderCall {
     readonly variable?: string;
     readonly display?: string;
   };
+  readonly local: LocalOptions;
 }
 
 const calls = vi.hoisted((): LoaderCall[] => []);
 
-vi.mock("next/font/google", () => {
-  const loader = (family: string) => (options: LoaderCall["options"]) => {
-    calls.push({ family, options });
-    const slug = family.replace(/\s+/g, "-");
-    return { className: `font-class-${slug}`, variable: `font-variable-${slug}`, style: { fontFamily: family } };
+vi.mock("next/font/local", () => {
+  const families: Readonly<Record<string, string>> = {
+    "fraunces-latin.woff2": "Fraunces",
+    "instrument-sans-latin.woff2": "Instrument Sans",
+    "jetbrains-mono-latin.woff2": "JetBrains Mono",
+    "pixelify-sans-latin.woff2": "Pixelify Sans",
   };
   return {
-    Fraunces: loader("Fraunces"),
-    Instrument_Sans: loader("Instrument Sans"),
-    JetBrains_Mono: loader("JetBrains Mono"),
-    Pixelify_Sans: loader("Pixelify Sans"),
+    default: (local: LocalOptions) => {
+      const files = [...new Set(local.src.map((face) => face.path.split("/").pop() ?? ""))];
+      if (files.length !== 1) throw new Error(`one file per family, got ${files.join(", ")}`);
+      const file = files[0] ?? "";
+      const family = families[file] ?? file;
+      calls.push({
+        family,
+        options: { subsets: file.endsWith("-latin.woff2") ? ["latin"] : [], weight: local.src.map((face) => face.weight), variable: local.variable, display: local.display },
+        local,
+      });
+      const slug = family.replace(/\s+/g, "-");
+      return { className: `font-class-${slug}`, variable: `font-variable-${slug}`, style: { fontFamily: family } };
+    },
   };
 });
 
@@ -95,9 +121,24 @@ describe("lib/ui/fonts.ts", () => {
     expect(codeFontFamily).toBe("JetBrains Mono");
   });
 
-  it("never asks a font CDN for anything at runtime", () => {
-    const source = readFileSync(path.resolve(__dirname, "..", "..", "lib", "ui", "fonts.ts"), "utf8");
-    expect(source).not.toMatch(/https?:\/\//);
-    expect(source).toMatch(/from "next\/font\/google"/);
+  it("never asks a font CDN for anything, at runtime or at build time", () => {
+    for (const name of ["fonts.ts", "kitFont.ts"]) {
+      const source = readFileSync(path.resolve(__dirname, "..", "..", "lib", "ui", name), "utf8");
+      expect(source).not.toMatch(/https?:\/\//);
+      expect(source).not.toMatch(/from "next\/font\/google"/);
+      expect(source).toMatch(/from "next\/font\/local"/);
+    }
+  });
+
+  it("ships every face's file with the app: a WOFF2 file per family, normal style, the family's own name, Fraunces's fallback a serif", () => {
+    for (const call of calls) {
+      for (const face of call.local.src) {
+        const file = readFileSync(path.resolve(__dirname, "..", "..", "lib", "ui", face.path));
+        expect(file.subarray(0, 4).toString("latin1")).toBe("wOF2");
+        expect(face.style).toBe("normal");
+      }
+      expect(call.local.adjustFontFallback).toBe(call.family === "Fraunces" ? "Times New Roman" : "Arial");
+      expect(call.local.declarations, `${call.family} keeps the family name next/font/google gave it`).toEqual([{ prop: "font-family", value: call.family }]);
+    }
   });
 });

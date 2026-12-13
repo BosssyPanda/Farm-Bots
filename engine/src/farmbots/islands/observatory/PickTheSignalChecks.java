@@ -174,6 +174,20 @@ public final class PickTheSignalChecks implements ObjectiveChecks {
         return best;
     }
 
+    /** run.call.expected: the column's score (a long), or the best column, the lower on a tie, as the checks judge. */
+    @Override
+    public Object expected(Case kase) {
+        int[][] rows = kase.call().args().get(0).intGrid();
+        int[] harvest = kase.call().args().get(1).intArray();
+        if (kase.call().name().equals(SCORE)) {
+            return scoreOf(rows, harvest, kase.call().args().get(2).intValue());
+        }
+        if (kase.call().name().equals(BEST)) {
+            return bestOf(rows, harvest);
+        }
+        return null;
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("score-right", "Wrong score", PickTheSignalChecks::scoreRight),

@@ -14,6 +14,11 @@ public interface ObjectiveChecks {
     /** Case index, drawn only from rng (see ObjectiveSpec.makeCase). */
     Case makeCase(CaseRng rng, int index);
 
+    /** The visible case, the field the island replays (see ObjectiveSpec.makeVisibleCase); by default made like any case. */
+    default Case makeVisibleCase(CaseRng rng, int index) {
+        return makeCase(rng, index);
+    }
+
     /** The checks, in the order the verdict lists them; at least one. */
     List<Check> checks();
 

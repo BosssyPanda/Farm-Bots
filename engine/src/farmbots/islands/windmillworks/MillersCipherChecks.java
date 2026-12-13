@@ -218,6 +218,22 @@ public final class MillersCipherChecks implements ObjectiveChecks {
         return result;
     }
 
+    /** run.call.expected: the message shifted key places on or back, or message to the power key modulo modulus (a long), as the checks judge. */
+    @Override
+    public Object expected(Case kase) {
+        String method = kase.call().name();
+        if (method.equals(LOCK)) {
+            return shift(kase.call().args().get(0).stringValue(), kase.call().args().get(1).intValue());
+        }
+        if (method.equals(UNLOCK)) {
+            return shift(kase.call().args().get(0).stringValue(), -kase.call().args().get(1).intValue());
+        }
+        if (method.equals(SEAL)) {
+            return power(kase.call().args().get(0).longValue(), kase.call().args().get(1).longValue(), kase.call().args().get(2).longValue());
+        }
+        return null;
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("lock-right", "Wrong locked message", MillersCipherChecks::lockRight),

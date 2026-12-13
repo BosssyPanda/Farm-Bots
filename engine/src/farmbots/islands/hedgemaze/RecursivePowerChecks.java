@@ -86,6 +86,22 @@ public final class RecursivePowerChecks implements ObjectiveChecks {
         return Plot.of(1, 1);
     }
 
+    /** base multiplied by itself exp times (1 for exp 0), in a long so a value past int's range shows whole. */
+    private static long power(int base, int exp) {
+        long product = 1;
+        for (int k = 0; k < exp; k++) {
+            product *= base;
+        }
+        return product;
+    }
+
+    /** run.call.expected: base to the power exp, as rightAnswer judges; null when it does not fit the method's int. */
+    @Override
+    public Object expected(Case kase) {
+        long right = power(kase.call().args().get(BASE_ARG).intValue(), kase.call().args().get(EXP_ARG).intValue());
+        return right == (int) right ? Integer.valueOf((int) right) : null;
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("right-answer", "Wrong result", RecursivePowerChecks::rightAnswer));
@@ -95,10 +111,7 @@ public final class RecursivePowerChecks implements ObjectiveChecks {
     private static void rightAnswer(CaseState state, CheckResult result) {
         int base = state.call().args().get(BASE_ARG).intValue();
         int exp = state.call().args().get(EXP_ARG).intValue();
-        long expected = 1;
-        for (int k = 0; k < exp; k++) {
-            expected *= base;
-        }
+        long expected = power(base, exp);
         int answer = state.returnedInt();
         if (answer == expected) {
             result.pass();

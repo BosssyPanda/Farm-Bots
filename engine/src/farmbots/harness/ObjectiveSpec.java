@@ -22,6 +22,15 @@ public interface ObjectiveSpec {
     /** Case index, drawn only from rng. */
     Case makeCase(CaseRng rng, int index);
 
+    /**
+     * The visible case (Harness.visibleCase), drawn only from rng: by default made like any case. An objective whose
+     * typical cases include ones where a correct program does nothing overrides it, so the field the island replays
+     * shows Bossy acting (founder ruling 2026-12-13, "A field where Bossy acts"); its hidden cases keep every edge.
+     */
+    default Case makeVisibleCase(CaseRng rng, int index) {
+        return makeCase(rng, index);
+    }
+
     /** The checks, in the order the verdict lists them (after the harness's own "completes"); at least one. */
     List<Check> checks();
 

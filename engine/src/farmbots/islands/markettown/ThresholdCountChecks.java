@@ -115,6 +115,32 @@ public final class ThresholdCountChecks implements ObjectiveChecks {
         return levels;
     }
 
+    /** run.call.expected: the count below 50, the total of 50 or more, or whether none is below 50, by method, as the checks judge. */
+    @Override
+    public Object expected(Case kase) {
+        int[] levels = kase.call().args().get(0).intArray();
+        int low = 0;
+        int total = 0;
+        for (int level : levels) {
+            if (level < CHARGED) {
+                low++;
+            } else {
+                total += level;
+            }
+        }
+        String method = kase.call().name();
+        if (method.equals(NEED_CHARGE)) {
+            return low;
+        }
+        if (method.equals(CHARGED_TOTAL)) {
+            return total;
+        }
+        if (method.equals(ALL_CHARGED)) {
+            return low == 0;
+        }
+        return null;
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("low-levels-counted", "Wrong count", ThresholdCountChecks::lowLevelsCounted),

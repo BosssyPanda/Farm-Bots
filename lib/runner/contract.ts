@@ -409,8 +409,9 @@ export interface VisibleCall {
    * for the results board's "what was expected" (founder ruling 2026-12-13). Null when the objective's checks name
    * no single right value: today every method challenge that returns an array or nothing (void), and an answer
    * many values satisfy, such as test-the-packer's test plans. The engine writes it from the checks, never from
-   * player code, and the content tests hold it equal to what the reference solution returns. The key is always
-   * written. Stable (2026-12-13).
+   * player code, and the content tests hold it equal to what the reference solution returns. A double may differ
+   * from a passing `returned` in its last digits, since the checks allow a relative tolerance of 1e-6. The key is
+   * always written. Stable (2026-12-13).
    */
   readonly expected: string | null;
 }

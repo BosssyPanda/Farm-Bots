@@ -99,6 +99,31 @@ public final class GridTotalsChecks implements ObjectiveChecks {
         return grid;
     }
 
+    /** run.call.expected: the grid's sum or its largest number, by method, as the checks judge. */
+    @Override
+    public Object expected(Case kase) {
+        int[][] grid = kase.call().args().get(0).intGrid();
+        if (kase.call().name().equals(GRID_SUM)) {
+            int sum = 0;
+            for (int[] row : grid) {
+                for (int value : row) {
+                    sum += value;
+                }
+            }
+            return sum;
+        }
+        if (kase.call().name().equals(GRID_MAX)) {
+            int max = grid[0][0];
+            for (int[] row : grid) {
+                for (int value : row) {
+                    max = Math.max(max, value);
+                }
+            }
+            return max;
+        }
+        return null;
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("grid-sum-found", "Wrong sum", GridTotalsChecks::gridSumFound),

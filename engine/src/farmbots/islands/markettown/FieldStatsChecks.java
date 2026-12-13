@@ -96,6 +96,29 @@ public final class FieldStatsChecks implements ObjectiveChecks {
         return random(rng, length(rng, round, 2), LOW_SCORE, TOP_SCORE);
     }
 
+    /** run.call.expected: the whole-number average, or the first index of the highest score, by method, as the checks judge. */
+    @Override
+    public Object expected(Case kase) {
+        int[] scores = kase.call().args().get(0).intArray();
+        if (kase.call().name().equals(AVERAGE)) {
+            int total = 0;
+            for (int score : scores) {
+                total += score;
+            }
+            return total / scores.length;
+        }
+        if (kase.call().name().equals(BEST_INDEX)) {
+            int best = 0;
+            for (int i = 1; i < scores.length; i++) {
+                if (scores[i] > scores[best]) {
+                    best = i;
+                }
+            }
+            return best;
+        }
+        return null;
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("average-found", "Wrong average", FieldStatsChecks::averageFound),

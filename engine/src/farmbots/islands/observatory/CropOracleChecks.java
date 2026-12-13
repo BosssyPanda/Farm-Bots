@@ -137,6 +137,27 @@ public final class CropOracleChecks implements ObjectiveChecks {
         return ((double) sumY - slopeOf(rain, harvest) * sumX) / rain.length;
     }
 
+    /**
+     * run.call.expected: the least-squares slope, intercept or prediction, each a double, as the checks compute it; a
+     * passing answer may differ in its last digits, since the checks allow a relative tolerance of 1e-6.
+     */
+    @Override
+    public Object expected(Case kase) {
+        int[] rain = kase.call().args().get(0).intArray();
+        int[] harvest = kase.call().args().get(1).intArray();
+        String method = kase.call().name();
+        if (method.equals(SLOPE)) {
+            return slopeOf(rain, harvest);
+        }
+        if (method.equals(INTERCEPT)) {
+            return interceptOf(rain, harvest);
+        }
+        if (method.equals(PREDICT)) {
+            return slopeOf(rain, harvest) * kase.call().args().get(2).intValue() + interceptOf(rain, harvest);
+        }
+        return null;
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("slope-right", "Wrong slope", CropOracleChecks::slopeRight),

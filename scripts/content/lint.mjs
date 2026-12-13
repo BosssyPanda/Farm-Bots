@@ -29,6 +29,8 @@ import {
   MAX_GOAL_WORDS,
   MAX_PAYLOAD_BYTES,
   MAX_SCAFFOLD_LINES,
+  MAX_HINT_WORDS,
+  MAX_TITLE_CHARS,
   MAX_WRITE_LINES,
   bugLinesOf,
   codeLines,
@@ -36,6 +38,7 @@ import {
   isSingleToken,
   stepEnginePayload,
 } from "./steps.mjs";
+import { browserCrossProblems, browserStepStyleProblems, keyProblems } from "./browser-steps.mjs";
 import { buildPlan, parseArgs, prepareTool, renderProblem, runTool, selectObjectives, toolFailure, writePlan } from "./tool.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -137,6 +140,10 @@ export function stepStyleProblems(step) {
   const hints = HINTS_BY_KIND[step.kind];
   if (spec.hints.length !== hints) problems.push(`has ${plural(spec.hints.length, "hint")}; a ${step.kind} step has exactly ${hints}`);
   problems.push(...hintBlankProblems(spec.hints));
+  spec.hints.forEach((hint, index) => {
+    if (words(hint) > MAX_HINT_WORDS) problems.push(`hint ${index + 1} is ${words(hint)} words; the limit is ${MAX_HINT_WORDS}`);
+  });
+  if (spec.title.length > MAX_TITLE_CHARS) problems.push(`the title is ${spec.title.length} characters; the limit is ${MAX_TITLE_CHARS}`);
   if (words(spec.goal) > MAX_GOAL_WORDS) problems.push(`the goal is ${words(spec.goal)} words; the limit is ${MAX_GOAL_WORDS} (a step screen holds at most ${MAX_GOAL_WORDS} words of Bossy text)`);
   if (spec.symptom && words(spec.symptom) > MAX_GOAL_WORDS) problems.push(`the symptom is ${words(spec.symptom)} words; the limit is ${MAX_GOAL_WORDS}`);
   const lines = lineTotal(step.scaffold.files);
@@ -148,6 +155,10 @@ export function stepStyleProblems(step) {
     const answer = step.reference.region.given;
     if (!isSingleToken(given)) problems.push(`the highlighted token "${given}" is not one Java token (a name, a number or one sign)`);
     if (!isSingleToken(answer)) problems.push(`the reference's token "${answer}" is not one Java token`);
+    for (const [who, token] of [["the highlighted token", given], ["the reference's token", answer]]) {
+      if (/^-?0\d/.test(token.trim())) problems.push(`${who} "${token}" has a leading zero (010 is octal 8): write the number plainly`);
+      if (/^-?\d+(\.\d+)?[LlDd]$/.test(token.trim())) problems.push(`${who} "${token}" has a type suffix: write the number plainly, no L`);
+    }
     if (given.trim() === answer.trim()) problems.push("the reference's token equals the given one, so the step is already solved");
     for (const variant of step.variants) {
       if (!isSingleToken(variant.region.given)) problems.push(`variant ${variant.name}: "${variant.region.given}" is not one Java token`);
@@ -182,10 +193,20 @@ export function selectSteps(content, { objectives = [], islands = [] } = {}) {
   return content.steps.filter((step) => objectives.includes(step.gate) || islands.includes(step.island));
 }
 
-/** Lints the selected objectives in a content pass; resolves to {exitCode, problems}. Throws when the tool cannot run. */
-export async function lint({ root = ROOT, objectives = [], islands = [], pass = CONTENT_PASS, env = process.env, log = console.log } = {}) {
+/** The browser-checked steps (watch, predict, fill) the options select, as selectSteps selects the server-run ones. */
+export function selectBrowserSteps(content, { objectives = [], islands = [] } = {}) {
+  if (objectives.length === 0 && islands.length === 0) return content.browserSteps;
+  return content.browserSteps.filter((step) => objectives.includes(step.gate) || islands.includes(step.island));
+}
+
+/**
+ * Lints the selected objectives in a content pass; resolves to {exitCode, problems}. Throws when the tool cannot run.
+ * Lint refuses a listed browser step with no folder (the whole walk must exist: requireBrowserSteps, default true here;
+ * content:gen still tolerates it so a concept can be built up). requireKeys overrides BROWSER_KEYS_REQUIRED.
+ */
+export async function lint({ root = ROOT, objectives = [], islands = [], pass = CONTENT_PASS, env = process.env, log = console.log, requireBrowserSteps = true, requireKeys } = {}) {
   contentPass(pass);
-  const content = loadContent(root);
+  const content = loadContent(root, { requireBrowserSteps });
   if (content.errors.length > 0) {
     for (const error of content.errors) log(`${NAME}: ${error}`);
     log(`${NAME}: the content breaks its schema: ${plural(content.errors.length, "problem")}`);
@@ -195,6 +216,12 @@ export async function lint({ root = ROOT, objectives = [], islands = [], pass = 
   const problems = selected.flatMap((objective) => styleProblems(objective, pass).map((message) => `${objective.id}: ${message}`));
   const steps = selectSteps(content, { objectives, islands });
   const stepProblems = steps.flatMap((step) => stepStyleProblems(step).map((message) => `${step.id}: ${message}`));
+  const browser = selectBrowserSteps(content, { objectives, islands });
+  const browserProblems = browser.flatMap((step) => browserStepStyleProblems(step).map((message) => `${step.id}: ${message}`));
+  if (objectives.length === 0 && islands.length === 0) {
+    // Across-step and answer-key checks need the whole repo: a selection would see half of an island.
+    browserProblems.push(...browserCrossProblems(browser), ...keyProblems(content, { requireKeys }));
+  }
   const tool = prepareTool({ root, env });
   const planFile = join(root, "build", "content-tool", "plan-lint.json");
   writePlan(planFile, buildPlan(selected, LINT_SEEDS, pass));
@@ -206,8 +233,13 @@ export async function lint({ root = ROOT, objectives = [], islands = [], pass = 
   }
   for (const problem of problems) log(`${NAME}: ${problem}`);
   for (const problem of stepProblems) log(`${NAME}: ${problem}`);
+  for (const problem of browserProblems) log(`${NAME}: ${problem}`);
   if (content.steps.length > 0) log(`${NAME}: ${plural(steps.length, "step")}, ${plural(stepProblems.length, "problem")}`);
-  problems.push(...stepProblems);
+  if (content.browserSteps.length > 0 || content.pendingBrowserSteps.length > 0) {
+    const pending = content.pendingBrowserSteps.length > 0 ? `, ${plural(content.pendingBrowserSteps.length, "listed step")} not written yet` : "";
+    log(`${NAME}: ${plural(browser.length, "browser step")}, ${plural(browserProblems.length, "problem")}${pending}`);
+  }
+  problems.push(...stepProblems, ...browserProblems);
   log(`${NAME}: ${plural(selected.length, "objective")}, ${plural(problems.length, "problem")}`);
   return { exitCode: problems.length === 0 ? 0 : 1, problems };
 }

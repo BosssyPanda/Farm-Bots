@@ -46,7 +46,23 @@ public final class FieldGraderChecks implements ObjectiveChecks {
         int width = index == SMALLEST_CASE ? MIN_WIDTH : index == LARGEST_CASE ? MAX_WIDTH : rng.nextInt(MIN_WIDTH, MAX_WIDTH + 1);
         int height = index == SMALLEST_CASE ? MIN_HEIGHT : index == LARGEST_CASE ? MAX_HEIGHT : rng.nextInt(MIN_HEIGHT, MAX_HEIGHT + 1);
         int score = index < PINNED_SCORES.size() ? PINNED_SCORES.get(index) : rng.nextInt(0, MAX_SCORE + 1);
-        Crop ripe = CROPS.get(rng.nextInt(CROPS.size()));
+        return kase(width, height, score, CROPS.get(rng.nextInt(CROPS.size())));
+    }
+
+    /**
+     * The field the island replays: always a score of 80 or more (an A or a B), so a correct program plants on (0, 0),
+     * moves east and harvests (1, 0), and the player watches Bossy act (founder ruling 2026-12-13). The hidden cases
+     * keep the F scores, where a correct program does nothing.
+     */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int width = rng.nextInt(MIN_WIDTH, MAX_WIDTH + 1);
+        int height = rng.nextInt(MIN_HEIGHT, MAX_HEIGHT + 1);
+        int score = rng.nextInt(B_FROM, MAX_SCORE + 1);
+        return kase(width, height, score, CROPS.get(rng.nextInt(CROPS.size())));
+    }
+
+    private static Case kase(int width, int height, int score, Crop ripe) {
         Plot plot = Plot.of(width, height).withMoistureReadings(score).withCrop(HARVEST_X, ROW, ripe, -ripe.growTicks());
         return new Case("the field with score " + score, plot, Call.run());
     }

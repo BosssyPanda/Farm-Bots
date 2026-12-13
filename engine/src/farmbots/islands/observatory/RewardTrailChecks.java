@@ -186,6 +186,26 @@ public final class RewardTrailChecks implements ObjectiveChecks {
         return greedyReference(values);
     }
 
+    /**
+     * run.call.expected: the updated value (a double; a passing answer may differ in its last digits, since the check allows
+     * a relative tolerance of 1e-6), the greedy index (lowest on a tie) or the chosen move, as the checks judge.
+     */
+    @Override
+    public Object expected(Case kase) {
+        String method = kase.call().name();
+        if (method.equals(LEARN)) {
+            return learnReference(kase.call().args().get(0).doubleValue(), kase.call().args().get(1).doubleValue(),
+                    kase.call().args().get(2).doubleValue(), kase.call().args().get(3).doubleValue(), kase.call().args().get(4).doubleValue());
+        }
+        if (method.equals(GREEDY)) {
+            return greedyReference(kase.call().args().get(0).intArray());
+        }
+        if (method.equals(CHOOSE)) {
+            return chooseReference(kase.call().args().get(0).intArray(), kase.call().args().get(1).intValue(), kase.call().args().get(2).intValue());
+        }
+        return null;
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("learn-right", "Wrong learned value", RewardTrailChecks::learnRight),

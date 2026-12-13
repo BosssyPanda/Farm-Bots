@@ -69,6 +69,19 @@ public final class HedgeCutterChecks implements ObjectiveChecks {
         return 1 + Math.max(layersOf(length / 2), layersOf(length - length / 2));
     }
 
+    /** run.call.expected: cutCost is cost(length), a long; layers is layersOf(length), as the checks judge. */
+    @Override
+    public Object expected(Case kase) {
+        int length = kase.call().args().get(0).intValue();
+        if (kase.call().name().equals(CUT_COST)) {
+            return cost(length);
+        }
+        if (kase.call().name().equals(LAYERS)) {
+            return layersOf(length);
+        }
+        return null;
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("cost-right", "Wrong cutting cost", HedgeCutterChecks::costRight),

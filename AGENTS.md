@@ -197,6 +197,8 @@ Rulings made after plan approval (same rules: final until the user changes them)
 | 2026-12-13 | Merge pull request 7 | "Yes, merge it (rec)": pull request 7 merged into m2-home-farm with a merge commit (b5a87ea) |
 | 2026-12-13 | This week's allowance | "Run to 95% (rec)": the lanes may use the weekly allowance up to 95% this week (replacing the 85% stop); paid extra usage stays off |
 | 2026-12-13 | Lane pushes | "Yes, standing rule (rec)": lanes push their own work branches and open pull requests into m2-home-farm without asking each time, each push scanned first for home-folder paths, emails and keys; never develop or main, never a merge or a deployment without her yes |
+| 2026-12-13 | Shown field on ripeness-check and field-grader | "A field where Bossy acts (rec)": the field the player sees on these two challenges is one where a correct program harvests or plants; the hidden tests keep their do-nothing cases, so neither challenge gets easier |
+| 2026-12-13 | Measuring sql.js | "Yes, download to measure (rec)": the engine lane may download sql.js 1.17.0's two files (sql-wasm.js and sql-wasm.wasm) from jsDelivr into a scratch folder, only to measure their compressed size; not installed, not run, not added to the repository |
 | 2026-12-06 | Step debugger | Spike S3 failed on speed (20,000 JDI steps: p95 10-13 s against 3 s). Debug runs use a fast statement-level tracer instead: the engine inserts probes into the player's source before compiling, labelled "approximate" in the UI. The exact JDI recorder from spike S3 stays as the test oracle that every tracer trace must match. A short instrumentation spike runs before M2's debugger work; if the tracer cannot match the oracle, the fallback is exact JDI capped at about 4,000 steps (§5.4) |
 
 ---
@@ -264,7 +266,8 @@ content/economy/params.ts
 engine/src/farmbots/      JPMS module: api/ core/ verify/ harness/ content/ islands/<island>/ debug/ cli/
                           (islands/<island>/ drops the hyphens: home-farm → islands/homefarm/)
 engine/tools/             the content tool behind content:lint and content:verify; outside the module, never in the jar
-scripts/content/          lib.mjs (spec.json schema), gen.mjs (content:gen), lint.mjs, verify.mjs, tool.mjs
+scripts/content/          lib.mjs (spec.json schema), gen.mjs (content:gen), lint.mjs, verify.mjs, tool.mjs; steps.mjs (Tweak/Fix/Write steps, U2) and browser-steps.mjs (Watch/Predict/Fill steps, U3/U4 authoring half)
+content/islands/<island>/step-keys.lock.json   the Watch/Predict/Fill answer keys, made by content:verify running the engine (never authored; U3/U4 engine half, not built yet)
 lib/game/progress.ts      the single progress reducer (every runtime's verdicts)
 lib/save/                 save schema 3 (U1), migrations from schema 2, export/import
 lib/runner/               select.ts, local.ts, sandbox.ts, contract.ts (v2)
@@ -497,6 +500,7 @@ M1 step 9 built SaveV2 (schema 2) in `lib/save/` and `lib/game/progress.ts`. U1 
     - every check is the expected failure of the starter or of some fake;
     - specs with `requiresNestedLoop` ship `dead-branch` and `empty-inner-loop` fakes, and specs with `requiresRecursion` ship `dead-branch` and `never-recurses`. The static rule cannot reject a `dead-branch` recursion fake (a self-call that never runs); the run-time recursion check, U12's first slice, does (§2 "Recursion"). Until it lands, recursion specs ship only fakes the static rule rejects, such as a plain loop.
   - Drills and lessons (M2): programs ≤ 25 lines; 4 unique choices, with the correct position ≤ 40% per slot; only Java unlocked by that point; reading grade ≤ 8; duplicate detection.
+  - Lesson steps (2026-12-13, docs/content/steps.md), all six kinds: the whole walk (every step a `concept.json` lists must exist); a title ≤ 30 characters, the goal (Bossy's line) ≤ 40 words, each hint ≤ 40 words; Tweak tokens one plain Java token (no leading zero, no type suffix); every step fake names how it must fail (`fails`: matches-goal, compile, too-long or gate). Watch/Predict/Fill: programs ≤ 25 lines and IB-style; Predict has 4 distinct choices, exactly 3 with a slip, the right position ≤ 40% across an island; Fill has 2-3 blanks of 8 underscores, 1-6 accepted forms and at most 4 wrong ones with reasons; feedback lines ≤ 25 words. Their answer keys come from `step-keys.lock.json`; lint reports stale or orphan keys, and missing keys once `BROWSER_KEYS_REQUIRED` is on.
 - **`content:verify`** (M1 step 5a; replaces `engine:verify` for ported objectives):
   - R1: the starter fails on all 50 seeds.
   - R4: the reference passes 50 seeds, each run twice in one JVM with byte-identical verdicts; every fake that exists fails its named check and every variant passes, on all 50 seeds.

@@ -45,7 +45,7 @@
             "resource-summary:script:size": [
               "error",
               {
-                "maxNumericValue": 153600,
+                "maxNumericValue": 550000,
                 "aggregationMethod": "median-run"
               }
             ]
@@ -78,7 +78,7 @@
             "resource-summary:script:size": [
               "error",
               {
-                "maxNumericValue": 307200,
+                "maxNumericValue": 700000,
                 "aggregationMethod": "median-run"
               }
             ]

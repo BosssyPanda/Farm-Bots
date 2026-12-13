@@ -418,3 +418,42 @@ Engineering choices (recommended, not asked): a step run is a drill run reusing 
 - U3 and U4 adopt the `concept.json` and `steps/<kind>/` skeleton of 1.1. If they do not, only 1.1 and the `registry.steps` generation change.
 - No measurement of any step-drill latency exists; every latency statement above is a hypothesis with a decision rule, not a result.
 - The line diff behind `bugLines` is a longest-common-subsequence diff over at most 25 lines; a pure insertion is reported on the scaffold line that follows it (or the last line).
+
+## Where stage 2 stopped (2026-12-13)
+
+Stage 2 is paused by the founder's "Play lane first" ruling until the allowance resets on Thu 18 Dec. Nothing below has been compiled or tested yet: the last build and test runs are stage 1's.
+
+### Measured: the second compile (D2 rule)
+
+Measured 2026-12-13 12:46 to 12:47 on the development Mac (8 cores), 20 fresh JVMs, one after another under the heavy lock, with the production flags `-XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Xmx384m -XX:+ExitOnOutOfMemoryError`, the engine jar built from `m1-foundation` at `3509cb8`. Each JVM compiled one small Home Farm strategy body through `PlayerCompiler` (standard Gate), then a different one in the same JVM. Load average: 4.83 before, 4.60 after (below the 8 cores). The one-off program lived outside the repo; it is not committed.
+
+| Compile | p50 | p95 | min | max |
+|---|---|---|---|---|
+| First (cold javac) | 148.0 ms | 155.6 ms | 145.4 ms | 156.2 ms |
+| Second (a different file set, warm) | 19.3 ms | 20.6 ms | 18.7 ms | 25.5 ms |
+| Whole JVM, start to exit (both compiles, nothing run) | 245 ms | 260 ms | 241 ms | 260 ms |
+
+Decision under the agreed rule (second compile at most 0.3 s at p50 means build as designed): **build as designed, the reference compiled at run time; option (a) precompiled references is not needed.** The second compile is about 15 times under the threshold, so even a sandbox vCPU 5 times slower leaves it near 0.1 s. Caveats: the reference in a real step goes through the summarizing Gate (`Harness.gate`) and a larger program, which costs somewhat more; and these are laptop numbers, not sandbox numbers. The live smoke of stage 3 confirms the drill p50 against the AGENTS.md section 5.2 target (4 s) and decides whether the watchdog moves; if a step drill cannot meet 4 s either way, that is a founder question, never a silent miss.
+
+### Done (in the wip commit, uncompiled and untested)
+
+- `Limits.STEP_CASES`, `STEP_RUN_ID_PATTERN`, `MAX_STEP_RUN_ID_CHARS`.
+- `ObjectiveSpec.minCases()` (default `Limits.MIN_CASES`; R2 stays 10 for objectives) and `Harness.cases()` reading it.
+- `CheckResult.failWhole()` and `Harness.judge` using it: a failure message shown whole, with no "category. For label" frame (the Fix step's authored symptom). This replaces the earlier "same Wrong result frame" line in section 2.2.
+- `RunRequest`: a drill's `objectiveId` is a step id (the step pattern, up to 128 characters) and a drill's `save` must be null.
+- New package `farmbots.step`: `StepError`, `StepDef` (parses StepIndex's JSON), `Splice` (file names, read-only prefix and suffix check, the one-token rule, the code-line cap with comment-only and blank lines free; refusals are `gate_error` diagnostics `step-locked-part`, `step-one-token`, `step-too-long` in the player's line numbers), `CaseSpecs` (the Home Farm vocabulary: run or method call with int, boolean, String, int[] and int[][] arguments; plot width, height, crops, moisture, moistureReadings; tickLimit; cases pinned at 1 and 2).
+
+### Left
+
+1. `StepSpec` (`ObjectiveSpec` of 3 cases: index 0 and the visible slot 3 draw from `CaseRng.forCase(Harness.VISIBLE_SEED, id, 0)`, 1 and 2 from the run seed; one `matches-goal` check with a record mode and a compare mode; reference fingerprints keyed by a signature of the case's plot and call, not its label, so two cases with one label cannot clash).
+2. `Fingerprint` (field crops, moisture, shelf, ledger, returned value, changed array arguments, counted ops under `compare.ops`, optional position and ticks) and its plain-words diff; the message is the counterexample for Tweak and Write and `failWhole(symptom)` for Fix.
+3. `DrillCommand` rewritten as the step run: look the step up (`StepIndex::json`, `Main` passes it), refuse an unknown step or mismatched files (`infra-request`), `Splice`, compile the player's files through the step Gate, compile the reference (a failure is `infra_error`), run the harness on the reference to record, then on the player's program with the visible session first, as `RunCommand.objectiveRun` does, so the reply carries the case-0 `run` part. The objective-drill stub and its callers go.
+4. Tests to rewrite or replace, because they exercise the objective-drill stub: `DrillCommandTests`, `DrillMain`, `DeterminismTests` (the second-JVM test), `tests/engine/engine-run.test.mjs` (drill section), `tests/engine/local-runner.test.mjs` (the drill test), `tests/engine/determinism.test.mjs` (switch to run-mode objective runs and compare the verdict bytes). New: `Splice`, `CaseSpecs`, `Fingerprint` and step-drill tests with fixture steps built in test code; `RunRequestTests` for the drill id and `save` rules; per-package coverage of 80% for `farmbots.step`. The Gate corpus is a fixed 95-fixture set of Gate findings and is not the place for step refusals; they get a table of fixture steps instead.
+5. `contract.ts`: a drill envelope may carry a `run` (the case-0 part); today `parseEnvelope` refuses it. Minimal change: allow a drill `run` and `runtime_error`/`time_limit` with a run, then update the three tests that pin "a drill envelope has no run" (`tests/backend/contract.test.ts` lines for the drill envelope, `tests/backend/runReply.test.ts` near line 81).
+6. Proof: `npm run engine:test` (with `-- --coverage`), `npm run content:lint`, the touched vitest files, `npx tsc --noEmit`, `npm run lint`.
+
+### Next step
+
+Run `npm run engine:build` once to see what the wip commit does not yet compile, then write `StepSpec` and `Fingerprint`, then the `DrillCommand` rewrite, then the tests in item 4.
+
+Stage 3 is unchanged: availability's drill branch, `runNote`'s `matches-goal` line, the client session, `content:verify` for steps, the live latency smoke.

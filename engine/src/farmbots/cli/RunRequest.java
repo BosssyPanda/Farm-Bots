@@ -36,6 +36,8 @@ public record RunRequest(String runId, String mode, String objectiveId, Wrapper 
     private static final Set<String> MODES = Set.of("run", "debug", "drill");
     private static final Pattern RUN_ID = Pattern.compile(Limits.RUN_ID_PATTERN);
     private static final Pattern OBJECTIVE_ID = Pattern.compile(Limits.OBJECTIVE_ID_PATTERN);
+    private static final Pattern STEP_RUN_ID = Pattern.compile(Limits.STEP_RUN_ID_PATTERN);
+    private static final String DRILL_MODE = "drill";
     private static final Pattern FILE_NAME = Pattern.compile(Limits.FILE_NAME_PATTERN);
     private static final int MAX_ECHO_CHARS = 40;
 
@@ -82,7 +84,13 @@ public record RunRequest(String runId, String mode, String objectiveId, Wrapper 
             throw new RequestException("a " + mode + " request cannot run in " + expectedMode + " mode");
         }
         String objectiveId = string(fields, "objectiveId");
-        if (objectiveId.length() > Limits.MAX_OBJECTIVE_ID_CHARS || !OBJECTIVE_ID.matcher(objectiveId).matches()) {
+        if (mode.equals(DRILL_MODE)) {
+            // A drill is a lesson step's run (backend item U2): its id is a step id, never an objective's.
+            if (objectiveId.length() > Limits.MAX_STEP_RUN_ID_CHARS || !STEP_RUN_ID.matcher(objectiveId).matches()) {
+                throw new RequestException("a drill's objectiveId must be a step id matching " + Limits.STEP_RUN_ID_PATTERN + " and have at most "
+                        + Limits.MAX_STEP_RUN_ID_CHARS + " characters");
+            }
+        } else if (objectiveId.length() > Limits.MAX_OBJECTIVE_ID_CHARS || !OBJECTIVE_ID.matcher(objectiveId).matches()) {
             throw new RequestException("objectiveId must match " + Limits.OBJECTIVE_ID_PATTERN + " and have at most "
                     + Limits.MAX_OBJECTIVE_ID_CHARS + " characters");
         }
@@ -93,6 +101,9 @@ public record RunRequest(String runId, String mode, String objectiveId, Wrapper 
         Object save = fields.get("save");
         if (save != null && !(save instanceof Map)) {
             throw new RequestException("save must be an object or null");
+        }
+        if (mode.equals(DRILL_MODE) && save != null) {
+            throw new RequestException("a drill request carries save: null (a step run never reads the save)");
         }
         return new RunRequest(runId, mode, objectiveId, wrapper, files, (Map<?, ?>) save);
     }

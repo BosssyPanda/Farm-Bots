@@ -14,6 +14,7 @@ public final class CheckResult {
     private boolean passed;
     private boolean failed;
     private String detail;
+    private boolean whole;
 
     public void pass() {
         passed = true;
@@ -29,6 +30,23 @@ public final class CheckResult {
             failed = true;
             this.detail = detail;
         }
+    }
+
+    /**
+     * Fails the case with a whole message that the verdict shows as it is, with no "category. For label" frame: a
+     * lesson step's authored symptom (backend item U2). The first failure's text stays.
+     */
+    public void failWhole(String message) {
+        boolean first = !failed;
+        fail(message);
+        if (first) {
+            whole = true;
+        }
+    }
+
+    /** Whether the failure is a whole message ({@link #failWhole(String)}). */
+    boolean whole() {
+        return whole;
     }
 
     public boolean passed() {

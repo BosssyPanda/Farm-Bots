@@ -6,7 +6,8 @@
  * clipboard carry the "Fixture run" stamp. The page says which kit it expects (kitKind); a provider that hands
  * out the other kind throws RunKitKindMismatchError, so a FIXTURE run never shows unstamped. The sign shows
  * content's goal line (the page reads it on the server). The pieces are wired to the app:
- * Run and Run again to the page's loop, Close and Escape to the end of the result, the Sky plate to the sky
+ * Run and Run again to the page's loop (on a pass the results card opens after the celebration, and the plank
+ * stays busy until then: useResultsDelay), Close and Escape to the end of the result, the Sky plate to the sky
  * store, the sound plate to the settings store's mute (the audio bus follows it), Tour and Reset view to
  * camera requests for [world]'s camera, the code to the session's editor files through the kit editor,
  * and what the clipboard covers to the world insets. The single-letter keys stay on until the Settings
@@ -29,12 +30,14 @@ import { codeFontFamily } from "@/lib/ui/fonts";
 import { useClipboardFold, type ClipboardFold } from "@/lib/ui/kit/useClipboardFold";
 import { useScreenKeys } from "@/lib/ui/kit/useScreenKeys";
 import type { KitIsland, KitViewModel } from "@/lib/ui/kit/viewModel";
+import { useMotionPolicy } from "@/lib/ui/motionPolicy";
 import type { RunKitKind } from "@/lib/ui/run/runKit";
 import { useRunKitGetter } from "@/lib/ui/run/runKitContext";
 import { KIT_ISLAND_COPY } from "./copy";
-import { markedLinesOf, plankOf, printoutOf, resultRows, statusOf } from "./kitProps";
+import { CELEBRATION_PLANK, markedLinesOf, plankOf, printoutOf, resultRows, statusOf } from "./kitProps";
 import { useClipboardInsets } from "./useClipboardInsets";
 import { useKitRun, type KitRun } from "./useKitRun";
+import { useResultsDelay } from "./useResultsDelay";
 
 export interface KitIslandScreenProps {
   readonly island: KitIsland;
@@ -111,15 +114,21 @@ function useSky(panels: Panels): SkyPlateProps {
   return { open: panels.skyOpen, onToggle: panels.toggleSky, time, onTime: setTime, cycle, onCycle: setCycle, weather, onWeather: setWeather };
 }
 
-function useKitKeys(model: KitViewModel, run: KitRun, panels: Panels, fold: ClipboardFold, resultsOpen: boolean): void {
+/** Where the results card is: none, a pass celebrating before its card opens, or the card open. */
+interface ResultsState {
+  readonly open: boolean;
+  readonly celebrating: boolean;
+}
+
+function useKitKeys(model: KitViewModel, run: KitRun, panels: Panels, fold: ClipboardFold, results: ResultsState): void {
   useScreenKeys(
     {
       letters: true,
       blocked: false,
       hasHint: model.objective !== null && model.objective.hint !== null,
       popoverOpen: panels.hintOpen || panels.skyOpen,
-      resultsOpen,
-      canRun: model.runBlock === null,
+      resultsOpen: results.open,
+      canRun: model.runBlock === null && !results.celebrating,
     },
     {
       onRun: run.run,
@@ -170,13 +179,13 @@ interface ScreenParts {
   readonly code: CodeClipboardProps;
   readonly sky: SkyPlateProps;
   readonly muted: boolean;
-  readonly resultsOpen: boolean;
+  readonly results: ResultsState;
 }
 
-function screenProps({ model, run, panels, code, sky, muted, resultsOpen }: ScreenParts): KitScreenProps {
+function screenProps({ model, run, panels, code, sky, muted, results }: ScreenParts): KitScreenProps {
   const ticket = model.objective;
   if (ticket === null) throw new Error("the island kit screen has no objective to show");
-  const plank = plankOf(model);
+  const plank = results.celebrating ? CELEBRATION_PLANK : plankOf(model);
   return {
     island: { kicker: KIT_COPY.islandKicker, name: model.island.name },
     objective: { objective: ticket.sign, hint: ticket.hint, hintOpen: panels.hintOpen, onHintToggle: panels.toggleHint },
@@ -187,7 +196,7 @@ function screenProps({ model, run, panels, code, sky, muted, resultsOpen }: Scre
     sound: { muted, onToggle: toggleMuted },
     code,
     run: { ...plank, onRun: run.run },
-    results: { open: resultsOpen, rows: resultRows(model.results), xp: null, againDisabled: plank.disabled, onAgain: run.run, onClose: run.closeResults },
+    results: { open: results.open, rows: resultRows(model.results), xp: null, againDisabled: plank.disabled, onAgain: run.run, onClose: run.closeResults },
     view: { onTour: () => requestCamera("tour"), onReset: () => requestCamera("reset") },
     veil: null,
   };
@@ -204,18 +213,20 @@ export function KitIslandScreen({ island, objectiveId, goal, kitKind }: KitIslan
   const root = useRef<HTMLDivElement>(null);
   const run = useKitRun(island, objective);
   const { model } = run;
-  const resultsOpen = model.results !== null;
+  const open = useResultsDelay(run.passedRun, useMotionPolicy() === "reduce");
+  const results: ResultsState = { open, celebrating: model.results !== null && !open };
   const panels = usePanels();
-  const fold = useClipboardFold({ busy: model.run.kind === "running" || resultsOpen, root });
+  // A pass keeps the fold it had while running through the celebration, and while its card is open.
+  const fold = useClipboardFold({ busy: model.run.kind === "running" || model.results !== null, root });
   useClipboardInsets(root, fold.folded);
-  useKitKeys(model, run, panels, fold, resultsOpen);
+  useKitKeys(model, run, panels, fold, results);
   const file = useEditorFile(objective.id, objective.starter);
   const code = useClipboard(model, file, panels, fold, stampOf(kitKind));
   const sky = useSky(panels);
   const muted = useSettingsStore(selectMuted);
   return (
     <div ref={root} data-kit-island={island.id}>
-      <KitScreen {...screenProps({ model, run, panels, code, sky, muted, resultsOpen })} />
+      <KitScreen {...screenProps({ model, run, panels, code, sky, muted, results })} />
     </div>
   );
 }

@@ -1,9 +1,11 @@
-import { expect, test, type Page } from "@playwright/test";
-import { mkdirSync, readFileSync } from "node:fs";
+import { expect, test, type Page, type Request } from "@playwright/test";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { KIT_COPY } from "../../components/screens/kit/copy";
 import { KIT_ISLAND_COPY } from "../../components/screens/kitIsland/copy";
 import { islandSceneLabel } from "../../components/world/worldStrings";
+import { runNote } from "../../lib/client/runNote";
+import type { RunResponseV2 } from "../../lib/runner/contract";
 import { runAxe, WCAG22_AA_TAGS } from "../qa/lib/axe";
 
 /**
@@ -11,9 +13,12 @@ import { runAxe, WCAG22_AA_TAGS } from "../qa/lib/axe";
  * Run posting to /api/run, which runs the code on this machine's JDK 17 (LocalRunner, build/farmbots/farmbots.jar).
  * 1. First Sprout's reference solution (content/islands/home-farm/objectives/first-sprout/solution/Strategy.java),
  *    typed into the editor with the keyboard, passes: Ready, Running, Passed, each shot; the request carries the
- *    typed code, the save lands in browser storage, and no FIXTURE wording shows.
+ *    typed code, the save lands in browser storage, and no FIXTURE wording shows. The results card opens once
+ *    the celebration has played (2.8 s after the result; at once under reduced motion), and the step waits for it.
  * 2. The starter with one ; removed does not compile: the clipboard shows backend runNote's real line and marks
  *    the line.
+ * 3. The starter as given runs and fails its hidden tests: the clipboard reads "Not yet" with backend runNote's
+ *    line for the reply the server sent (the words go to <width>-4-not-passed.txt beside the shot); no card.
  * Needs FARM_BOTS_RUNNER=local in the server's environment (Playwright's webServer inherits it). After `next build`:
  *   FARM_BOTS_RUNNER=local heavy.sh 1800 npx playwright test e2e/ui/realRun.pw.ts --project=w1440
  */
@@ -34,8 +39,6 @@ const GLIDE_SETTLE_MS = 5_000;
 const EDITOR_TIMEOUT_MS = 30_000;
 /** A real run: the JVM starts, compiles and runs 20 hidden cases, then the island replays the reply at 1x. */
 const RUN_TIMEOUT_MS = 90_000;
-/** The results card staggers its rows, then counts up (about 2.4 s). */
-const RESULTS_SETTLE_MS = 2800;
 
 function collectErrors(page: Page): string[] {
   const errors: string[] = [];
@@ -101,9 +104,11 @@ async function typeCode(page: Page, code: string): Promise<void> {
   await page.keyboard.press("Delete");
 }
 
+const isRunPost = (request: Request): boolean => request.url().endsWith("/api/run") && request.method() === "POST";
+
 /** Presses Run and answers what the page posted to /api/run. */
 async function runAndCapture(page: Page): Promise<{ readonly files: readonly { readonly name: string; readonly content: string }[] }> {
-  const posted = page.waitForRequest((request) => request.url().endsWith("/api/run") && request.method() === "POST");
+  const posted = page.waitForRequest(isRunPost);
   await page.getByRole("button", { name: KIT_COPY.run }).click();
   return (await posted).postDataJSON() as { files: { name: string; content: string }[] };
 }
@@ -136,9 +141,11 @@ test("the reference solution, typed in, passes on a real run: Ready, Running, Pa
   expect(sent.files.map((file) => file.name)).toEqual(["Strategy.java"]);
   expect(normalized(sent.files[0]?.content ?? "")).toBe(normalized(SOLUTION));
 
+  // The card opens once the celebration has played; its rows stagger in, and the shot waits for the last one.
   await expect(results(page)).not.toHaveAttribute("inert", { timeout: RUN_TIMEOUT_MS });
+  await expect(results(page).getByText(KIT_COPY.resultsTitle, { exact: true })).toBeVisible();
   await expect(status(page)).toHaveText(KIT_ISLAND_COPY.statusPassed);
-  await page.waitForTimeout(RESULTS_SETTLE_MS);
+  await expect(results(page).locator("li").last()).toHaveClass(/is-in/);
   await shot(page, "3-passed");
   await expectCleanAxe(page, "passed");
 
@@ -162,6 +169,29 @@ test("the starter missing a ; does not compile: backend's real line on the clipb
   await page.mouse.move(720, 120);
   await shot(page, "4-compile-error");
   await expectCleanAxe(page, "compile error");
+  expect(errors, "page or console errors").toEqual([]);
+});
+
+test("the starter as given runs and fails its hidden tests: the clipboard reads Not yet with backend's note", async ({ page }) => {
+  test.setTimeout(240_000);
+  const errors = collectErrors(page);
+  await openIsland(page);
+  const replied = page.waitForResponse((response) => isRunPost(response.request()), { timeout: RUN_TIMEOUT_MS });
+  const sent = await runAndCapture(page);
+  expect(normalized(sent.files[0]?.content ?? "")).toBe(normalized(STARTER));
+  // The words are backend's runNote for the reply this run got, never written out here.
+  const note = runNote((await (await replied).json()) as RunResponseV2);
+  expect(note.kind === "not-yet" ? note.reason : note.kind).toBe("checks-failed");
+  const line = note.kind === "not-yet" ? note.line : "";
+  await expect(status(page)).toHaveAttribute("data-kind", "fail", { timeout: RUN_TIMEOUT_MS });
+  await expect(status(page)).toContainText(KIT_COPY.notYet);
+  await expect(status(page).getByText(line, { exact: true })).toBeVisible();
+  await expect(results(page)).toHaveAttribute("inert");
+  const width = page.viewportSize()?.width ?? 0;
+  writeFileSync(path.join(SHOTS_DIR, `${width}-4-not-passed.txt`), `${KIT_COPY.notYet}: ${line}\n`);
+  await page.mouse.move(720, 120);
+  await shot(page, "4-not-passed");
+  await expectCleanAxe(page, "not passed");
   expect(errors, "page or console errors").toEqual([]);
 });
 

@@ -15,10 +15,16 @@ import { selectSessionPhase, useSessionStore } from "@/lib/stores/session";
 import { buildKitViewModel, type KitIsland, type KitObjectiveSource, type KitViewModel } from "@/lib/ui/kit/viewModel";
 import { pageLoop, usePageRunState } from "@/lib/ui/loop";
 import { useRunKitGetter } from "@/lib/ui/run/runKitContext";
+import type { RunDone } from "@/lib/ui/runTypes";
 import { useSaveSnapshot } from "@/lib/ui/saveHooks";
 
 export interface KitRun {
   readonly model: KitViewModel;
+  /**
+   * The passed run whose results the card shows: the controller's settled run, one object for the whole result
+   * (the model's results are rebuilt whenever the model is), so the card's delay keys on it. Null otherwise.
+   */
+  readonly passedRun: RunDone | null;
   /** Run, Run again and Mod+Enter. */
   readonly run: () => void;
   /** Close and Escape on the results sheet. */
@@ -74,5 +80,6 @@ export function useKitRun(island: KitIsland, objective: KitObjectiveSource): Kit
   }, [getKit, objective.id]);
   const closeResults = useCallback((): void => pageLoop(getKit).dismissResult(), [getKit]);
   if (failure !== null) throw failure;
-  return { model, run, closeResults };
+  const passedRun = model.results !== null && controller.phase === "done" ? controller : null;
+  return { model, passedRun, run, closeResults };
 }

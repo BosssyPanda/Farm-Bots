@@ -1,15 +1,15 @@
 # Home Farm goal lines
 
-DRAFT until the founder has seen them on the sign (asked 2026-12-13). Cap: 48 characters (play lane measurement).
+APPROVED by the founder on 2026-12-13 ("Approve, fix number 4 (rec)"): all 25 lines below, with number 4, `valve-check`, reworded to the line she chose. Cap: 48 characters (play lane measurement).
 
-Drafted by a helper from each challenge's lesson, starter and checks. The backend lead then reworded six: counts are written as digits, as in the sample sign line the founder approved ("Plant 3 rows of wheat, then harvest them."), and three cryptic lines are now plain. One stays vague but true and is flagged for the founder's check: `valve-check`. Each line says what to do, never how, so no line names the loop or method that the challenge teaches.
+Drafted by a helper from each challenge's lesson, starter and checks. The backend lead then reworded six: counts are written as digits, as in the sample sign line the founder approved ("Plant 3 rows of wheat, then harvest them."), and three cryptic lines are now plain. One was vague but true and went to the founder flagged: `valve-check`, then "Answer 3 questions about the valve tick.", now reworded as she approved. Each line says what to do, never how, so no line names the loop or method that the challenge teaches.
 
 | objective id | title | goal | characters | what the checks require |
 |---|---|---|---|---|
 | first-sprout | First Sprout | Plant wheat on just the 3 tiles east of Bossy. | 46 | wheat on (1,0),(2,0),(3,0); nothing else planted |
 | store-the-reading | Store the Reading | Swap the crops on the first 2 tiles. | 36 | crops on (0,0),(1,0) swapped; random pairs defeat naming crops |
 | split-the-harvest | Split the Harvest | Count the full baskets, then the exact number. | 46 | fullBaskets (int) and exactBaskets (double) of crops/basketSize |
-| valve-check | Valve Check | Answer 3 questions about the valve tick. | 40 | remainder, cycles (5-tick) and isEven for tick 0-999; the line is vague: founder to check |
+| valve-check | Valve Check | Find a tick's remainder, cycles and odd or even. | 48 | remainder, cycles (5-tick) and isEven for tick 0-999 |
 | decode-the-code | Decode the Code | Read 3 digits out of a 4-digit code. | 36 | ones, tens, thousands digit of a code 1000-9999 |
 | ripeness-check | Ripeness Check | Harvest only a ripe crop with moisture under 50. | 48 | harvest on (0,0) only if ripe and moisture < 50; unneeded harvests fail |
 | threshold-flag | Threshold Flag | Raise the 3 flags that match the readings. | 42 | wheat on flag tiles by water, range, cool rules |

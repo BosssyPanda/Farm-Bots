@@ -1,32 +1,40 @@
-import { useId, type ReactElement } from "react";
+import { useId, useRef, type CSSProperties, type ReactElement } from "react";
 import { cx } from "@/lib/ui/cx";
 import { ChevronIcon } from "./icons";
 import { tokenizeLine } from "./highlight";
 import { KIT_COPY } from "./copy";
+import { PrintoutStrip, type PrintoutStripProps } from "./PrintoutStrip";
+import { usePrintoutFit } from "./usePrintoutFit";
 import styles from "./kit.module.css";
 
 const s = styles;
 
-export type StatusKind = "idle" | "running" | "pass";
+export type StatusKind = "idle" | "running" | "pass" | "fail";
 
 export interface CodeClipboardProps {
   readonly fileName: string;
   /** The red stamp tag in the header; null for none. */
   readonly tag: string | null;
   readonly code: string;
-  readonly status: { readonly text: string; readonly kind: StatusKind };
+  /** kind `fail` shows the red "Not yet" tag and `reason` (text is then unused). */
+  readonly status: { readonly text: string; readonly kind: StatusKind; readonly reason?: string };
+  /** 1-based lines to mark as a compile problem. */
+  readonly markedLines?: readonly number[];
+  /** The printout strip under the board; null or omitted for none. Folds with the clipboard. */
+  readonly printout?: PrintoutStripProps | null;
   readonly folded: boolean;
   readonly onFoldChange: (folded: boolean) => void;
 }
 
-function CodeView({ code, label }: { readonly code: string; readonly label: string }): ReactElement {
+function CodeView({ code, label, marked }: { readonly code: string; readonly label: string; readonly marked: readonly number[] }): ReactElement {
   const lines = code.split("\n");
   return (
     <div className={s["code-wrap"]} data-kit="code-wrap" role="region" aria-label={label} tabIndex={0}>
       <ol className={s.code} role="list" aria-label={`${KIT_COPY.codeLines}, ${lines.length} lines`}>
         {lines.map((line, index) => (
-          <li className={s.ln} key={index} data-line={index + 1}>
+          <li className={cx(s.ln, marked.includes(index + 1) && s["ln-marked"])} key={index} data-line={index + 1} data-marked={marked.includes(index + 1) ? "true" : undefined}>
             <span className={s.no} aria-hidden="true">{index + 1}</span>
+            {marked.includes(index + 1) && <span className="sr-only">{KIT_COPY.markedLine}</span>}
             <code className={s.tx}>
               {tokenizeLine(line).map((token, k) =>
                 token.kind === null ? token.text : <span key={k} className={s[token.kind]}>{token.text}</span>,
@@ -40,11 +48,14 @@ function CodeView({ code, label }: { readonly code: string; readonly label: stri
 }
 
 /** Bossy's clipboard: header, ruled code, status footer. It folds to a "Code" tab on the right edge. */
-export function CodeClipboard({ fileName, tag, code, status, folded, onFoldChange }: CodeClipboardProps): ReactElement {
+export function CodeClipboard({ fileName, tag, code, status, markedLines = [], printout = null, folded, onFoldChange }: CodeClipboardProps): ReactElement {
   const cardId = useId();
   const titleId = `${cardId}-title`;
+  const stack = useRef<HTMLDivElement | null>(null);
+  const fit = usePrintoutFit(stack, printout !== null, printout?.expanded ?? false);
   return (
     <div className={cx(s.dock, folded && s["is-folded"])}>
+      <div ref={stack} className={s.stack} style={fit.shift > 0 ? ({ "--stack-shift": `${-fit.shift}px` } as CSSProperties) : undefined}>
       <aside id={cardId} className={cx(s.card, s.glass)} aria-labelledby={titleId} inert={folded} data-kit-part="card">
         <div className={s["card-head"]}>
           <span className={s["card-dot"]} aria-hidden="true" />
@@ -54,14 +65,25 @@ export function CodeClipboard({ fileName, tag, code, status, folded, onFoldChang
             <ChevronIcon direction="right" />
           </button>
         </div>
-        <CodeView code={code} label={fileName} />
-        <div className={s["card-foot"]}>
-          <p className={s.status} role="status" aria-live="polite" data-kind={status.kind}>
-            <span className={s["status-dot"]} aria-hidden="true" />
-            <span>{status.text}</span>
+        <CodeView code={code} label={fileName} marked={markedLines} />
+        <div className={cx(s["card-foot"], status.kind === "fail" && s["card-foot-fail"])}>
+          <p className={cx(s.status, status.kind === "fail" && s["status-fail"])} role="status" aria-live="polite" data-kind={status.kind}>
+            {status.kind === "fail" ? (
+              <>
+                <span className={s["not-yet"]}>{KIT_COPY.notYet}</span>
+                <span className={s["fail-reason"]}>{status.reason ?? status.text}</span>
+              </>
+            ) : (
+              <>
+                <span className={s["status-dot"]} aria-hidden="true" />
+                <span>{status.text}</span>
+              </>
+            )}
           </p>
         </div>
       </aside>
+      {printout !== null && <PrintoutStrip {...printout} bodyMax={fit.bodyMax} />}
+      </div>
       <button type="button" className={cx(s["card-tab"], s.glass)} aria-expanded={!folded} aria-controls={cardId} aria-keyshortcuts="C" inert={!folded} onClick={() => onFoldChange(false)} data-kit-part="cardTab">
         <ChevronIcon direction="left" />
         <span className={s["card-tab-text"]}>{KIT_COPY.tabLabel}</span>

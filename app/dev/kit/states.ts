@@ -4,7 +4,7 @@
  */
 import type { TimePreset } from "@/components/screens/kit/copy";
 
-export const KIT_STATES = ["ready", "running", "winding", "passed", "hint", "sky", "night", "reduced", "veil"] as const;
+export const KIT_STATES = ["ready", "running", "winding", "passed", "hint", "sky", "night", "reduced", "veil", "fail-checks", "fail-compile", "fail-timeout", "fail-too-many-runs"] as const;
 export type KitState = (typeof KIT_STATES)[number];
 
 export function parseKitState(value: string | undefined): KitState {
@@ -55,7 +55,7 @@ export function startFor(state: KitState): DemoStart {
     veil: state === "veil",
     passed: state === "passed" || state === "reduced",
     // The approved pictures fold the clipboard while a run is going and while the results card is up.
-    folded: state !== "ready" && state !== "hint" && state !== "sky" && state !== "veil",
+    folded: ["running", "winding", "passed", "night", "reduced"].includes(state),
     reduce: state === "reduced",
     night,
   };

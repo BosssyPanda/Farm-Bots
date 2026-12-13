@@ -5,6 +5,7 @@ import { cx } from "@/lib/ui/cx";
 import { EASE_OUT, playFrames, type Frame } from "./kitMotion";
 import { useKitReduced } from "./useKitReduced";
 import { usePop } from "./usePop";
+import { useCountUp } from "./useCountUp";
 import { useXpDisplay } from "./useXpDisplay";
 import { BulbIcon, CoinIcon, HexIcon, IslandIcon, TargetIcon, WheatIcon } from "./icons";
 import { DASH, KIT_COPY } from "./copy";
@@ -144,11 +145,13 @@ export function CoinsSign({ value, reduced = false }: CountSignProps): ReactElem
 
 /** The crops sign. The world flies harvest sparkles to the element marked data-kit-target="crops". */
 export function CropsSign({ value, reduced = false }: CountSignProps): ReactElement {
-  const ref = usePop<HTMLDivElement>(value, useKitReduced(reduced), false);
+  const noMotion = useKitReduced(reduced);
+  const ref = usePop<HTMLDivElement>(value, noMotion, true);
+  const counted = useCountUp(value, noMotion);
   return (
     <div ref={ref} className={cx(s.pill, s.stat)} role="group" aria-label={spoken(KIT_COPY.crops, value)} data-kit-target="crops" data-kit-part="crops">
       <WheatIcon />
-      <span className={s["stat-num"]} aria-hidden="true">{shown(value)}</span>
+      <span className={s["stat-num"]} aria-hidden="true">{shown(counted)}</span>
     </div>
   );
 }

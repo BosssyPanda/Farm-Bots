@@ -26,7 +26,7 @@ export interface ScreenAudit {
 export function auditScreen(page: Page): Promise<ScreenAudit> {
   return page.evaluate((): ScreenAudit => {
     type Rgb = [number, number, number];
-    const PARTS = ["island", "objective", "level", "coins", "crops", "sky", "sound", "card", "cardTab", "runPhase", "run", "results", "tour", "reset", "help"];
+    const PARTS = ["island", "objective", "level", "coins", "crops", "sky", "sound", "card", "printout", "cardTab", "runPhase", "run", "results", "tour", "reset", "help"];
     const root = document.querySelector("[data-kit-root]");
     if (root === null) throw new Error("no [data-kit-root] on the page");
 
@@ -76,7 +76,7 @@ export function auditScreen(page: Page): Promise<ScreenAudit> {
       }
       for (let n: Element | null = el; n !== null; n = n.parentElement) {
         const cs = getComputedStyle(n);
-        if (cs.backgroundImage.includes("gradient") && !n.matches("[data-kit=code-wrap]")) {
+        if (cs.backgroundImage.includes("gradient") && !n.matches("[data-kit=code-wrap], [data-kit=rules]")) {
           const stops = solids(cs.backgroundImage);
           const base = parse(cs.backgroundColor);
           if (base !== null && base.a > 0.99) stops.push(base.rgb);

@@ -1313,3 +1313,75 @@
 .reduce .run[data-state='running'] .run-dot { animation: none; }
 
 .reduce .run:active:not([aria-disabled='true']) { transform: none; filter: brightness(0.88); }
+
+/* ================= wave 3: the not-passed note and the printout strip (lead design, 2026-12-13) =================
+   New to the kit, not in the sample. Same palette, 3 px / 2 px #2B1D14 outlines, hard edges, no blur, no soft shadow. */
+
+/* the clipboard and its printout strip share one box, so the strip can hang from the board's bottom edge */
+.stack { position: relative; grid-area: 1 / 1; width: var(--card-w); margin-right: var(--edge-pad); transform: translateY(var(--stack-shift, 0px)); transition: transform 200ms var(--out); }
+.stack .card { width: 100%; margin-right: 0; }
+
+/* footer, not-passed variant: a red "Not yet" tag and one plain reason line */
+.card-foot-fail { height: auto; min-height: 42px; padding: 8px 14px 10px; align-items: flex-start; }
+.status-fail { flex-direction: column; align-items: flex-start; gap: 6px; white-space: normal; }
+.not-yet { flex: none; margin-left: 2px; padding: 4px 7px; border: 2px solid #B4401F; border-radius: 3px; background: #B4401F; font: 700 12px/14px var(--display); letter-spacing: 0.06em; text-transform: uppercase; color: #FFF6E3; transform: rotate(-3deg); }
+.fail-reason { font: 600 14px/20px var(--sans); color: #2B1D14; overflow-wrap: anywhere; }
+
+/* a compile error marks its line: bold red digits and a 4 px bar inside the ruled line */
+.ln-marked::before { content: ''; position: absolute; left: 0; top: 1px; bottom: 2px; width: 4px; background: #B4401F; }
+.ln-marked .no { color: #B4401F; font-weight: 700; }
+
+/* the printout strip: printed paper hanging from the board, torn along the bottom (8 px teeth, clip-path) */
+.strip {
+  position: absolute;
+  z-index: 2;
+  top: 100%;
+  left: 27px;
+  width: calc(var(--card-w) - 54px);
+  padding-bottom: 8px;
+  background: #FAF4E6;
+  border: solid #2B1D14;
+  border-width: 0 2px;
+  color: #2B1D14;
+  pointer-events: auto;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 6px), 356px 100%, 352px calc(100% - 6px), 348px 100%, 344px calc(100% - 6px), 340px 100%, 336px calc(100% - 6px), 332px 100%, 328px calc(100% - 6px), 324px 100%, 320px calc(100% - 6px), 316px 100%, 312px calc(100% - 6px), 308px 100%, 304px calc(100% - 6px), 300px 100%, 296px calc(100% - 6px), 292px 100%, 288px calc(100% - 6px), 284px 100%, 280px calc(100% - 6px), 276px 100%, 272px calc(100% - 6px), 268px 100%, 264px calc(100% - 6px), 260px 100%, 256px calc(100% - 6px), 252px 100%, 248px calc(100% - 6px), 244px 100%, 240px calc(100% - 6px), 236px 100%, 232px calc(100% - 6px), 228px 100%, 224px calc(100% - 6px), 220px 100%, 216px calc(100% - 6px), 212px 100%, 208px calc(100% - 6px), 204px 100%, 200px calc(100% - 6px), 196px 100%, 192px calc(100% - 6px), 188px 100%, 184px calc(100% - 6px), 180px 100%, 176px calc(100% - 6px), 172px 100%, 168px calc(100% - 6px), 164px 100%, 160px calc(100% - 6px), 156px 100%, 152px calc(100% - 6px), 148px 100%, 144px calc(100% - 6px), 140px 100%, 136px calc(100% - 6px), 132px 100%, 128px calc(100% - 6px), 124px 100%, 120px calc(100% - 6px), 116px 100%, 112px calc(100% - 6px), 108px 100%, 104px calc(100% - 6px), 100px 100%, 96px calc(100% - 6px), 92px 100%, 88px calc(100% - 6px), 84px 100%, 80px calc(100% - 6px), 76px 100%, 72px calc(100% - 6px), 68px 100%, 64px calc(100% - 6px), 60px 100%, 56px calc(100% - 6px), 52px 100%, 48px calc(100% - 6px), 44px 100%, 40px calc(100% - 6px), 36px 100%, 32px calc(100% - 6px), 28px 100%, 24px calc(100% - 6px), 20px 100%, 16px calc(100% - 6px), 12px 100%, 8px calc(100% - 6px), 4px 100%, 0px calc(100% - 6px));
+  transition: transform 240ms var(--out), opacity 240ms var(--out), visibility 0s;
+}
+.dock.is-folded .strip {
+  transform: translateX(calc(100% + var(--edge-pad) + 27px));
+  opacity: 0;
+  visibility: hidden;
+  transition: transform 240ms var(--out), opacity 240ms var(--out), visibility 0s linear 240ms;
+}
+.strip-head { display: flex; align-items: center; justify-content: space-between; height: 28px; padding: 0 10px; border-bottom: 2px dashed #CFC4AE; }
+.strip-rolled .strip-head { border-bottom: 0; }
+.strip-title { font: 600 14px/1 var(--display); color: #2B1D14; }
+.strip-toggle { height: 24px; padding: 0 8px; border: 2px solid #2B1D14; border-radius: 3px; background-color: #FAF4E6; font: 600 12px/1 var(--display); color: #2B1D14; cursor: pointer; pointer-events: auto; }
+.strip-toggle:hover { background-color: #EADFC8; }
+.strip-body {
+  max-height: var(--strip-body-max, 160px);
+  padding: 6px 12px;
+  overflow-y: auto;
+  background-color: #FAF4E6;
+  background-image: linear-gradient(transparent 19px, #DDD3BE 19px 20px);
+  background-size: 100% 20px;
+  background-position: 0 6px;
+  background-attachment: local;
+  font: 400 13px/20px var(--mono);
+  color: #2B1D14;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.strip-print { margin: 0; font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
+.strip-note { font: 400 13px/20px var(--sans); }
+.strip-detail { margin-top: 0; border-top: 2px dashed #CFC4AE; }
+.strip-detail-heading { font: 700 13px/20px var(--sans); }
+
+@media (prefers-reduced-motion: reduce) {
+  .stack { transition: none; }
+  .strip { transition: opacity 120ms linear, visibility 0s; }
+  .dock.is-folded .strip { transform: none; transition: opacity 120ms linear, visibility 0s linear 120ms; }
+}
+.reduce .stack { transition: none; }
+.reduce .strip { transition: opacity 120ms linear, visibility 0s; }
+.reduce .dock.is-folded .strip, .reduce.dock.is-folded .strip { transform: none; transition: opacity 120ms linear, visibility 0s linear 120ms; }

@@ -44,6 +44,13 @@ export const KIT_COPY = {
   crops: "Crops harvested",
   viewGroup: "View",
   codeLines: "Java source",
+  // DRAFT: the not-passed note and the printout strip (brief-kit-notpassed.md)
+  notYet: "Not yet",
+  markedLine: "Problem on this line",
+  printout: "Printout",
+  rollUp: "Roll up",
+  unroll: "Unroll",
+  truncatedNote: "Only the first 16 KB is shown.",
 } as const;
 
 /** SAMPLE: the four time-of-day presets and two weather presets, in the sample's order. */

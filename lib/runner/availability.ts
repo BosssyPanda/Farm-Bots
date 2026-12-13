@@ -7,6 +7,9 @@
  *   false: then it is locked. Previews and development run every registered objective, so the lanes can test
  *   islands that have not gone live. This is a release lock, not a security boundary: it does not look at the
  *   player's save, which is local.
+ * - A drill is a lesson step's run (U2): its id must be a registered server-run step (an id in the catalog's `steps`),
+ *   locked in production by its island's `live` flag exactly as an objective is. `free-plot` and objective ids have no
+ *   drill, and a step id has no run or debug.
  * - Any other id is unknown.
  */
 import { FREE_PLOT_ID, type RunMode } from "./contract";
@@ -15,6 +18,8 @@ import { FREE_PLOT_ID, type RunMode } from "./contract";
 export interface AvailabilityCatalog {
   readonly islands: ReadonlyArray<{ readonly id: string; readonly name: string; readonly live: boolean }>;
   readonly objectives: ReadonlyArray<{ readonly id: string; readonly island: string }>;
+  /** The server-run lesson steps (Tweak, Fix, Write): the ids a drill may name. */
+  readonly steps: ReadonlyArray<{ readonly id: string; readonly island: string }>;
 }
 
 /** The environment the lock reads. */
@@ -32,10 +37,10 @@ export function objectiveAvailability(
   catalog: AvailabilityCatalog,
   env: AvailabilityEnv = process.env,
 ): Availability {
+  if (mode === "drill") {
+    return stepAvailability(objectiveId, catalog, env);
+  }
   if (objectiveId === FREE_PLOT_ID) {
-    if (mode === "drill") {
-      return { kind: "unknown", message: `objectiveId "${FREE_PLOT_ID}" has no drill: a drill needs a registered objective.` };
-    }
     return { kind: "open" };
   }
   const objective = catalog.objectives.find((entry) => entry.id === objectiveId);
@@ -47,6 +52,22 @@ export function objectiveAvailability(
     if (island === undefined || !island.live) {
       const islandName = island?.name ?? objective.island;
       return { kind: "locked", islandName, message: `${islandName} is coming soon: its objectives cannot run yet.` };
+    }
+  }
+  return { kind: "open" };
+}
+
+/** A drill's id must be a registered step; on the production deployment its island must be live. */
+function stepAvailability(stepId: string, catalog: AvailabilityCatalog, env: AvailabilityEnv): Availability {
+  const step = catalog.steps.find((entry) => entry.id === stepId);
+  if (step === undefined) {
+    return { kind: "unknown", message: `objectiveId "${stepId}" is not a registered step: a drill runs only a lesson step.` };
+  }
+  if (env.VERCEL_ENV === "production") {
+    const island = catalog.islands.find((entry) => entry.id === step.island);
+    if (island === undefined || !island.live) {
+      const islandName = island?.name ?? step.island;
+      return { kind: "locked", islandName, message: `${islandName} is coming soon: its steps cannot run yet.` };
     }
   }
   return { kind: "open" };

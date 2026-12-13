@@ -405,9 +405,9 @@ public final class Harness {
 
     private static List<Case> cases(ObjectiveSpec spec, long seed) {
         int count = spec.caseCount();
-        if (count < Limits.MIN_CASES || count > Limits.MAX_CASES) {
-            throw new SpecError("the objective " + spec.id() + " has " + count + " cases; it needs " + Limits.MIN_CASES + " to " + Limits.MAX_CASES
-                    + " (rule R2)");
+        if (count < spec.minCases() || count > Limits.MAX_CASES) {
+            throw new SpecError("the objective " + spec.id() + " has " + count + " cases; it needs " + spec.minCases() + " to " + Limits.MAX_CASES
+                    + (spec.minCases() == Limits.MIN_CASES ? " (rule R2)" : ""));
         }
         List<StructureRules.Root> roots = roots(spec);
         List<Case> made = new ArrayList<>(count);
@@ -710,7 +710,7 @@ public final class Harness {
                     throw new SpecError("the check " + check.id() + " of " + spec.id() + " failed on " + name + ": " + e, e);
                 }
                 if (!result.passed()) {
-                    failed[k + 1] = message(check.category(), label, result.detail(), hidden);
+                    failed[k + 1] = result.whole() ? result.detail() : message(check.category(), label, result.detail(), hidden);
                 }
             }
         }

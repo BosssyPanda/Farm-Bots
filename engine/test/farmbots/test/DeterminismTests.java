@@ -39,11 +39,23 @@ final class DeterminismTests {
         ObjectiveSpec spec() {
             return FixtureSpecs.registry().get(objectiveId);
         }
+    }
 
+    /** A program for one of the fixture steps (StepFixtures), run as a drill. */
+    record StepProgram(String name, String stepId, Wrapper wrapper, String source) {
         String request(String runId) {
-            return "{\"v\":2,\"runId\":\"" + runId + "\",\"mode\":\"drill\",\"objectiveId\":\"" + objectiveId + "\",\"wrapper\":\""
+            return "{\"v\":2,\"runId\":\"" + runId + "\",\"mode\":\"drill\",\"objectiveId\":\"" + stepId + "\",\"wrapper\":\""
                     + wrapper.wire() + "\",\"files\":[{\"name\":\"Strategy.java\",\"content\":" + JsonOut.quote(source) + "}],\"save\":null}";
         }
+    }
+
+    static List<StepProgram> stepPrograms() {
+        return List.of(new StepProgram("tweak, the answer", StepFixtures.TWEAK_ID, Wrapper.STRATEGY_BODY, DrillCommandTests.tweak("WHEAT")),
+                new StepProgram("tweak, wrong crop", StepFixtures.TWEAK_ID, Wrapper.STRATEGY_BODY, DrillCommandTests.tweak("CORN")),
+                new StepProgram("fix, the bug still there", StepFixtures.FIX_ID, Wrapper.STRATEGY_BODY, StepFixtures.FIX_SCAFFOLD),
+                new StepProgram("write, wrong answer", StepFixtures.WRITE_ID, Wrapper.NONE, DrillCommandTests.write("        return n * 3;\n")),
+                new StepProgram("write, a class cast the JDK describes with the class loader", StepFixtures.WRITE_ID, Wrapper.NONE,
+                        DrillCommandTests.write("        Object text = \"text\";\n        Strategy strategy = (Strategy) text;\n        return n;\n")));
     }
 
     static List<Program> programs() {
@@ -67,14 +79,14 @@ final class DeterminismTests {
     }
 
     /** One drill in this JVM, through DrillCommand: the verdict's bytes as text. */
-    static String drillHere(Program program, String runId) throws Exception {
+    static String drillHere(StepProgram program, String runId) throws Exception {
         RunCommandTests.Result result = DrillCommandTests.drill(program.request(runId));
         equal(0, result.code(), "exit code of " + program.name());
         return verdictOf(result.stdout().strip());
     }
 
     /** Every program once in a second JVM (DrillMain): one verdict per program, in order. */
-    static List<String> drillInSecondJvm(List<Program> programs, String runId) throws Exception {
+    static List<String> drillInSecondJvm(List<StepProgram> programs, String runId) throws Exception {
         Path folder = Files.createTempDirectory("farmbots-determinism-");
         List<Path> files = new ArrayList<>();
         try {
@@ -126,23 +138,23 @@ final class DeterminismTests {
             }
         });
 
-        kit.test("determinism: a drill's verdict bytes are the same twice in this JVM and once in a second JVM with Turkish and Kathmandu defaults", () -> {
-            List<Program> programs = programs();
+        kit.test("determinism: a step drill's verdict bytes are the same twice in this JVM and once in a second JVM with Turkish and Kathmandu defaults", () -> {
+            List<StepProgram> programs = stepPrograms();
             List<String> second = drillInSecondJvm(programs, RUN_ID);
             for (int i = 0; i < programs.size(); i++) {
-                Program program = programs.get(i);
+                StepProgram program = programs.get(i);
                 String first = drillHere(program, RUN_ID);
                 equal(first, drillHere(program, RUN_ID), program.name() + ": twice in this JVM");
                 equal(first, second.get(i), program.name() + ": in a second JVM");
             }
-            check(second.get(0).startsWith("{\"passed\":true,"), "the reference passes: " + second.get(0));
+            check(second.get(0).startsWith("{\"passed\":true,"), "the answer passes: " + second.get(0));
             for (int i = 1; i < programs.size(); i++) {
                 check(second.get(i).startsWith("{\"passed\":false,"), programs.get(i).name() + " fails: " + second.get(i));
             }
         });
 
         kit.test("determinism: the seed comes from the run id: another run id draws another seed, the same code the same codeHash", () -> {
-            Program reference = programs().get(0);
+            StepProgram reference = stepPrograms().get(0);
             Map<?, ?> first = (Map<?, ?>) MiniJson.parse(drillHere(reference, "determinism-a"));
             Map<?, ?> second = (Map<?, ?>) MiniJson.parse(drillHere(reference, "determinism-b"));
             equal(Hashes.seedFor("determinism-a"), first.get("seed"), "seed a");

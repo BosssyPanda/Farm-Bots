@@ -50,6 +50,8 @@ const MARKET_SPEC = {
   wrapper: "none",
 };
 
+const MARKET_STARTER = "public class Strategy {\n    // public int count(int[] ignored)\n    public int count(int [] stalls) {\n        return 0;\n    }\n}\n";
+
 const WORLD = { model: "island-home", landing: { x: 3, z: -2 }, approach: [[0, 0], [1, 2]], unlock: null };
 
 function writeJson(file, value) {
@@ -101,7 +103,8 @@ function fixture(name, { spec = SPEC, world = WORLD } = {}) {
   const stall = join(market, "objectives", MARKET_SPEC.id);
   writeJson(join(stall, "spec.json"), MARKET_SPEC);
   writeText(join(stall, "lesson.md"), "# Count Stalls\n");
-  writeText(join(stall, "starter", "Strategy.java"), "public class Strategy {\n}\n");
+  // The visible test calls count, the first HARNESS method: the starter declares it, so the board can name it.
+  writeText(join(stall, "starter", "Strategy.java"), MARKET_STARTER);
   writeText(join(stall, "starter", "Helper.java"), "public class Helper {\n}\n");
   writeText(join(stall, "solution", "Strategy.java"), "public class Strategy {\n}\n");
   writeText(join(stall, "solution", "Helper.java"), "public class Helper {\n}\n");
@@ -131,6 +134,20 @@ describe("content:gen", () => {
     const parsed = JSON.parse(catalog.toString("utf8"));
     parsed.islands = parsed.islands.map((island) => Object.fromEntries(Object.entries(island).filter(([key]) => key !== "live")));
     expect(second.catalogHash).toBe(sha256(`${JSON.stringify(parsed, null, 2)}\n`));
+  });
+
+  it("names the method a method challenge's visible test calls and its parameter names, read from the starter's declaration", () => {
+    const root = fixture("visible-call");
+    generateContent({ root });
+    const entries = JSON.parse(read(root, CHALLENGES_PATH).toString("utf8")).islands.flatMap((island) => island.challenges);
+    // The commented declaration does not count, and "int []" is the rule's int[].
+    expect(entries.find((entry) => entry.id === MARKET_SPEC.id).visibleCall).toEqual({ method: "count", params: ["stalls"] });
+    expect(entries.find((entry) => entry.id === SPEC.id).visibleCall).toBeNull();
+    const starter = join(root, "content", "islands", "market-town", "objectives", MARKET_SPEC.id, "starter", "Strategy.java");
+    writeText(starter, "public class Strategy {\n    // public int count(int[] stalls)\n    public int count(String stalls) {\n        return 0;\n    }\n}\n");
+    expect(() => generateContent({ root })).toThrow(
+      /count-stalls: the starter must declare int count\(int\[\]\), the method the visible test calls; it declares count\(String stalls\)/,
+    );
   });
 
   it("puts every required key in the catalog: islands with world.json, objectives, features, crops, API, research", () => {
@@ -169,7 +186,7 @@ describe("content:gen", () => {
     });
     expect(countStalls.starter).toEqual([
       { name: "Helper.java", content: "public class Helper {\n}\n", readOnly: true },
-      { name: "Strategy.java", content: "public class Strategy {\n}\n", readOnly: false },
+      { name: "Strategy.java", content: MARKET_STARTER, readOnly: false },
     ]);
     expect(JSON.stringify(catalog)).not.toContain("drone.plant(Crop.WHEAT)");
 

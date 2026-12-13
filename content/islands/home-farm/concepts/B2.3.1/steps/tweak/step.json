@@ -1,0 +1,21 @@
+{
+  "id": "B2.3.1/tweak",
+  "kind": "tweak",
+  "concept": "B2.3.1",
+  "title": "Change 1 Word",
+  "wrapper": "strategy-body",
+  "goal": "This code plants wheat on 2 tiles. Change 1 word so the second one gets corn.",
+  "hints": [
+    "Look at the last line. The word after Crop. picks what gets planted. Crop names are written in capitals, like WHEAT."
+  ],
+  "features": [],
+  "compare": { "ops": "equal", "position": false, "ticks": false },
+  "cases": {
+    "call": { "run": true },
+    "plot": { "width": [5, 8], "height": [1, 3] },
+    "tickLimit": 600
+  },
+  "fakes": [
+    { "name": "wrong-crop", "why": "Plants carrot on (2, 0): a real crop name, but not the corn the goal asks for.", "fails": "matches-goal" }
+  ]
+}

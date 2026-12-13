@@ -74,10 +74,10 @@ describe.runIf(runJdkTests)("LocalRunner on the real JDK 17 and farmbots.jar", (
     expect(isPassingRunResponse(response)).toBe(false);
   }, SLOW_TEST_MS);
 
-  it("drills harvest-til-done's reference: only the verdict, no run", async () => {
-    const response = await runner.run(request(objectiveSource("harvest-til-done", "solution"), { objectiveId: "harvest-til-done", mode: "drill" }));
-    expect(response).toMatchObject({ status: "ok", run: null, verdict: { passed: true } });
-    expect(response.meta.frameBytes).toBe(0);
+  it("answers a drill for a step the engine does not have with infra_error (no step exists in content/ yet)", async () => {
+    const response = await runner.run(request("drone.moveEast();\n", { objectiveId: "Z9.9/tweak", mode: "drill" }));
+    expect(response).toMatchObject({ status: "infra_error", run: null, verdict: null });
+    expect(response.diagnostics[0].code).toBe("infra-request");
   }, SLOW_TEST_MS);
 
   it("runs a free-plot program from the empty 12 x 8 field, with output and no verdict", async () => {

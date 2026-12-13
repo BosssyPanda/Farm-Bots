@@ -20,6 +20,7 @@ import {
   FIXTURE_OUTCOMES,
   FixtureReplyError,
   buildFixtureReply,
+  checked,
   reanchorDiagnostic,
   reanchorRuntimeError,
   type FixtureOutcome,
@@ -185,10 +186,14 @@ describe("the real envelopes (backend handoff 4)", () => {
     );
   });
 
-  it("refuses a reply that fails parseEnvelope with a FixtureReplyError: a drill request gets no run", async () => {
-    const drill: RunSubmissionV2 = { ...SUBMISSION, mode: "drill" };
-    await expect(build("pass", drill)).rejects.toThrow(FixtureReplyError);
-    await expect(build("pass", { ...drill, objectiveId: "first-sprout" })).rejects.toThrow(/drill/);
+  it("refuses a reply that fails parseEnvelope with a FixtureReplyError naming its source", async () => {
+    // A key outside the contract. (A drill reply with a run was the old example; since backend ed6c7bf a drill is a
+    // lesson step's run and carries one.)
+    const reply = await build("pass");
+    const drifted = { ...reply, extra: true };
+    const check = (): unknown => checked(drifted, SUBMISSION, reply.runId ?? RUN_ID, "test-source.json");
+    expect(check).toThrow(FixtureReplyError);
+    expect(check).toThrow(/^fixture reply test-source\.json: .*extra/);
   });
 });
 

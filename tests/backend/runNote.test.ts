@@ -40,6 +40,47 @@ describe("runNote", () => {
     expect(runNote(asResponse(envelope(sub, { passed: false })))).toEqual(notYet("checks-failed", "16 of 20 hidden tests passed"));
   });
 
+  it("a step run: the matches-goal message is the line, whole (the counterexample, or a Fix step's symptom)", () => {
+    const counterexample = "Wrong result. For the 5 by 2 field your code left corn at (1, 0); the goal has wheat there.";
+    const response = withVerdict({
+      cases: { passed: 0, total: 3 },
+      checks: [
+        { id: "completes", passed: true, message: null },
+        { id: "matches-goal", passed: false, message: counterexample },
+      ],
+    });
+    expect(runNote(response)).toEqual(notYet("checks-failed", counterexample));
+    const symptom = withVerdict({
+      cases: { passed: 1, total: 3 },
+      checks: [
+        { id: "completes", passed: true, message: null },
+        { id: "matches-goal", passed: false, message: "Bossy leaves the last tile bare." },
+      ],
+    });
+    expect(runNote(symptom)).toEqual(notYet("checks-failed", "Bossy leaves the last tile bare."));
+  });
+
+  it("a step run whose case did not finish shows why it did not finish, not the unjudged goal check", () => {
+    const response = withVerdict({
+      cases: { passed: 0, total: 3 },
+      checks: [
+        { id: "completes", passed: false, message: "Too slow. For the 5 by 2 field your code ran longer than 0.25 seconds." },
+        { id: "matches-goal", passed: false, message: "Not checked. For the 5 by 2 field your code did not finish, so this check could not judge it." },
+      ],
+    });
+    expect(runNote(response)).toEqual(notYet("checks-failed", "Too slow. For the 5 by 2 field your code ran longer than 0.25 seconds."));
+  });
+
+  it("a step run that ran out of ticks is still out-of-moves", () => {
+    const response = withVerdict({
+      checks: [
+        { id: "completes", passed: false, message: "Out of ticks. For the 5 by 2 field your code used all 600 ticks before doubleIt returned." },
+        { id: "matches-goal", passed: false, message: "Not checked. x" },
+      ],
+    });
+    expect(runNote(response)).toEqual(notYet("out-of-moves", "Bossy ran out of moves before finishing"));
+  });
+
   it("structure-check: all cases passed, the first failing check's own message", () => {
     const response = withVerdict({
       cases: { passed: 20, total: 20 },

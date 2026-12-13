@@ -2,7 +2,7 @@
 
 For content authors (backend item U8) and reviewers. Design and reasons: [docs/design/u2-step-runs.md](../design/u2-step-runs.md). Brief rules: universe brief v2 section 3.1. Style rules (IB-style Java 17, reading grade, Bossy's voice): [STYLE.md](STYLE.md).
 
-Stage 1 of U2 is built: the format, `content:gen` and `content:lint`. The engine does not run steps yet (stages 2 and 3), so `content:verify` does not check them yet: do not call a step "verified" until it does.
+The engine runs Tweak, Fix and Write steps (U2 stages 1 to 3), and `content:verify` checks them: the reference passes 50 seeds twice, the program the player first sees fails (the visible case too), variants pass, and each fake fails exactly the way its `fails` says. Call a step verified only when `content:verify` passes it.
 
 ## What a step is
 
@@ -15,6 +15,8 @@ A concept's lesson is a walk of steps. Three kinds run on the server in the sand
 | write | one line, or a block of at most 3 code lines, where a comment sits | 3 |
 
 Watch, Predict and Fill are checked in the browser: their format is the second half of this page, "Browser-checked steps". They sit in the same concept folder and the same `concept.json` walk.
+
+**Voice and writing rules (founder rulings 2026-12-13).** Every step's text reads like the challenge signs: no "I", numbers as digits, titles in Title Case ("This code plants wheat on 2 tiles. Change 1 word so the second one gets corn."). This overrides the wording of the brief's scripts where they differ. Three teaching rules apply to every step: one small win per step; recall over recognition; answer choices of about equal length, with the right one moved around. Tailored notes for each likely mistake come in the second pass: the first pass has no field for them.
 
 ## Layout
 
@@ -69,9 +71,9 @@ The reference file carries the same markers around its answer. Outside the marke
   "id": "B2.3.3/tweak",
   "kind": "tweak",
   "concept": "B2.3.3",
-  "title": "Pick the crop",
+  "title": "Pick the Crop",
   "wrapper": "strategy-body",
-  "goal": "Plant wheat on all three tiles.",
+  "goal": "Plant wheat on all 3 tiles.",
   "hints": ["Look at the crop on the last plant line."],
   "features": [],
   "compare": { "ops": "equal", "position": false, "ticks": false },
@@ -86,8 +88,8 @@ The reference file carries the same markers around its answer. Outside the marke
 | Field | Rule |
 |---|---|
 | `id`, `kind`, `concept` | must agree with the folders (`B2.3.3/tweak` in `concepts/B2.3.3/steps/tweak/`) |
-| `title` | plain words, at most 30 characters |
-| `goal` | one field: Bossy's line for the step (first person allowed, as Script A of the brief writes it). It must state what success looks like. At most 40 words (the step screen holds at most 40 words of Bossy text) |
+| `title` | plain words in Title Case, like the challenge titles, at most 30 characters |
+| `goal` | one field: the step's instruction, in the challenge signs' voice (no "I", numbers as digits). It must state what success looks like. At most 40 words (the step screen holds at most 40 words of step text) |
 | `wrapper` | `strategy-body` (the files hold only `Strategy.java`, the body of `run`) or `none` (whole files, as for method challenges) |
 | `hints` | tweak 1, fix 3, write 3; each at most 40 words; each blank is exactly 8 underscores (`________`). Tweak's one hint follows STYLE section 7's hint 1 rule: what to look at, no answer |
 | `symptom` | fix only, required: what the player sees going wrong now, in plain words (at most 40 words); never the fix or the faulty line. A Fix's goal states what right looks like; the symptom states what goes wrong |
@@ -124,7 +126,7 @@ A step needs one observable answer under its `compare` rules. If "plant at least
 
 `npm run content:gen` stops on a schema or marker problem and names the file. `npm run content:lint` adds the content rules: hint counts and blanks (and, for browser steps, that a listed step has its folder: lint refuses a walk that is not whole; `content:gen` still builds a partial one); the goal and symptom word limits; the scaffold at most 25 lines and the step's engine payload at most 16 KB; the title at most 30 characters and each hint at most 40 words; the tweak token and the reference token are each one Java token and differ, and a number token is written plainly (no leading zero, since 010 is octal 8, and no `L` suffix); the write placeholder is comments only and the reference fits `maxLines`; the fix `bugLines` equal the line diff. Output: `content:lint: <step id>: <problem>` and a `N steps, M problems` line.
 
-Not checked yet (stages 2 and 3, then `content:verify`): the reference passes all 3 mini-cases on every seed, the program as given fails (the token for a Tweak, the bug for a Fix, the placeholder for a Write), variants pass, fakes fail, and verdicts match across 2 JVMs.
+`npm run content:verify` (U2 stage 3, 2026-12-13) then runs the programs: the reference passes all 3 mini-cases on every seed, twice with byte-identical verdicts and within 1 s; the program as given fails (the token for a Tweak and the placeholder for a Write fail the visible case too; a Fix, whose symptom hides which case failed, is checked to fail on every seed); variants pass; each fake fails exactly as its `fails` says; and verdicts match across 2 JVMs.
 
 # Browser-checked steps (Watch, Predict, Fill)
 
@@ -158,8 +160,8 @@ The step id is `<code>/<kind>`, such as `B2.3.1/predict`. A step folder holds on
 | Field | Rule |
 |---|---|
 | `id`, `kind`, `concept` | must agree with the folders (`B2.3.1/watch` in `concepts/B2.3.1/steps/watch/`) |
-| `title` | plain words |
-| `goal` | Bossy's line: at most 40 words. For a Predict the goal and the question text together stay within 40 words, since both show on one screen |
+| `title` | plain words in Title Case, like the challenge titles |
+| `goal` | the step's instruction, in the challenge signs' voice (no "I", numbers as digits): at most 40 words. For a Predict the goal and the question text together stay within 40 words, since both show on one screen, and the goal describes the code without giving away what the question asks the player to work out (founder ruling 2026-12-13): "This code moves Bossy, then plants corn.", not "This code moves Bossy 2 times, then plants corn." |
 | `wrapper` | `strategy-body` or `none`, as for the server-run steps |
 | `field` | the one fixed field the program runs on (below). Required |
 | `call` | optional. `{ "run": true }` (the default), or a method the engine calls with literal values: `{ "method": "factorial", "params": ["int"], "returns": "int", "args": [3] }`. A method call needs `wrapper: "none"`. `params` and `returns` use the types of the server steps' `cases.call` |
@@ -194,9 +196,9 @@ Bossy acts out the program; the line behind each move lights up as Bossy acts, a
   "id": "B2.3.1/watch",
   "kind": "watch",
   "concept": "B2.3.1",
-  "title": "Lines run in order",
+  "title": "Lines Run in Order",
   "wrapper": "strategy-body",
-  "goal": "Watch me. I do each line in order, top to bottom.",
+  "goal": "Watch Bossy run each line in order, top to bottom.",
   "field": { "width": 5, "height": 1 }
 }
 ```
@@ -214,16 +216,16 @@ One program per Watch. Two programs side by side (the binary-search Watch of Scr
 
 The player picks an answer before the run. Two forms:
 
-**choices**: exactly 4 choices. Each has the `text` shown, a machine `value` (the answer that choice claims) and, on the 3 wrong choices, a `slip`: the one line naming the exact mistake ("You counted one move."). The right choice has no `slip`. You do not say which choice is right in any other way: the engine reads the finished run and picks the choice whose `value` equals it, and the build stops if none does, or if the choice you left without a slip is not that one. Choices keep the order you write them.
+**choices**: exactly 4 choices. Each has the `text` shown, a machine `value` (the answer that choice claims) and, on the 3 wrong choices, a `slip`: the one line naming the exact mistake ("You counted 1 move."). The right choice has no `slip`. You do not say which choice is right in any other way: the engine reads the finished run and picks the choice whose `value` equals it, and the build stops if none does, or if the choice you left without a slip is not that one. Choices keep the order you write them, so move the right one around yourself: rising order ("1 short, right, 1 over" plus one more) puts it third every time, and lint's 40% rule speaks only from an island's fifth Predict on. A tile choice must be a tile on the field, so make the field wide enough to offer the tile 1 past the answer.
 
 ```json
 {
   "id": "B2.3.1/predict",
   "kind": "predict",
   "concept": "B2.3.1",
-  "title": "Count the moves",
+  "title": "Count the Moves",
   "wrapper": "strategy-body",
-  "goal": "Two moves, then a plant.",
+  "goal": "This code moves Bossy, then plants corn.",
   "field": { "width": 5, "height": 1 },
   "question": {
     "text": "Where does the corn land?",
@@ -231,9 +233,9 @@ The player picks an answer before the run. Two forms:
     "measure": { "kind": "tile-with", "crop": "CORN" },
     "choices": [
       { "text": "(0, 0)", "value": { "x": 0, "y": 0 }, "slip": "plant runs after the moves, not before." },
-      { "text": "(1, 0)", "value": { "x": 1, "y": 0 }, "slip": "You counted one move. Count both moveEast lines." },
+      { "text": "(1, 0)", "value": { "x": 1, "y": 0 }, "slip": "You counted 1 move. Count both moveEast lines." },
       { "text": "(2, 0)", "value": { "x": 2, "y": 0 } },
-      { "text": "(3, 0)", "value": { "x": 3, "y": 0 }, "slip": "That is one move too many." }
+      { "text": "(3, 0)", "value": { "x": 3, "y": 0 }, "slip": "That is 1 move too many." }
     ]
   }
 }
@@ -275,26 +277,26 @@ Not supported yet (refused): how many times a method was called (`calls`), count
 
 ## Fill
 
-2 or 3 blanks, each exactly 8 underscores (`________`), standing alone (not touching a letter or digit). `blanks` has one entry per blank, in program order. The browser matches what the player typed against `accepted`, ignoring all spaces (`mid+1` equals `mid + 1`), so list real alternatives (`1 + mid`), not spacing variants.
+2 or 3 blanks, each exactly 8 underscores (`________`), standing alone (not touching a letter or digit). `blanks` has one entry per blank, in program order. The browser matches what the player typed against `accepted`, ignoring all spaces (`mid+1` equals `mid + 1`) but not case (Java is case-sensitive: `carrot` is not `CARROT`), so list real alternatives (`1 + mid`), not spacing variants. Each blank is judged on its own, with the other blanks at their first accepted form, so pick blanks whose answers stand alone: two answers that only work as a pair (start at 1 and stop at 5) cannot both be accepted.
 
 ```json
 {
   "id": "B2.3.1/fill",
   "kind": "fill",
   "concept": "B2.3.1",
-  "title": "Plant carrot",
+  "title": "Plant Carrot",
   "wrapper": "strategy-body",
   "goal": "Plant carrot on (2, 0). Fill the blanks.",
   "field": { "width": 5, "height": 1 },
   "blanks": [
     {
       "accepted": ["moveEast"],
-      "wrong": [ { "form": "moveSouth", "reason": "South goes down a row. We want to stay in row 0." } ],
+      "wrong": [ { "form": "moveSouth", "reason": "South goes down a row. Stay in row 0." } ],
       "otherwise": "Bossy needs a move here. Which way is (2, 0)?"
     },
     {
       "accepted": ["CARROT"],
-      "wrong": [ { "form": "WHEAT", "reason": "That is the crop we already planted." } ],
+      "wrong": [ { "form": "WHEAT", "reason": "Wheat is planted already. The goal asks for carrot." } ],
       "otherwise": "Name the crop the goal asks for."
     }
   ]
@@ -317,7 +319,7 @@ drone.plant(Crop.________);
 | `otherwise` | required: the one line for any wrong text you did not list |
 | every form | at most 40 characters, one expression or name: no line break, `;`, `{` or `}`, no blank inside; no two forms equal once spaces are removed |
 
-At build time the engine half runs the program with every accepted form in each blank (the others at their first form) and requires the same end state as the canonical program, and runs every wrong form and requires a different one (a form that does not compile counts as different). So an accepted form that is really wrong, or a "wrong" form that works, stops the build.
+At build time the engine half runs the program with every accepted form in each blank (the others at their first form) and requires the same end state as the canonical program, and runs every wrong form and requires a different one (a form that does not compile, stops with a runtime error or runs out of ticks counts as different). So an accepted form that is really wrong, or a "wrong" form that works, stops the build.
 
 ## Answer keys (generated, never authored)
 

@@ -603,10 +603,12 @@ describe("content:lint's step rules", () => {
 });
 
 describe("the repo's own content", () => {
-  it("has no step yet and loads without errors", () => {
+  // The pilot (B2.3.1 and B2.3.3 on Home Farm) landed on 2026-12-13; later concepts add steps, so this lists only its own.
+  it("loads without errors, the pilot's server-run steps included", () => {
     const content = loadContent(REPO_ROOT);
     expect(content.errors).toEqual([]);
-    expect(content.steps).toEqual([]);
-    expect(content.concepts).toEqual([]);
+    expect(content.steps.map((step) => step.id)).toEqual(
+      expect.arrayContaining(["B2.3.1/tweak", "B2.3.1/write", "B2.3.3/tweak", "B2.3.3/fix", "B2.3.3/write"]),
+    );
   });
 });

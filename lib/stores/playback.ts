@@ -10,6 +10,8 @@
  */
 import { create, createStore, useStore } from "zustand";
 import { START_INDEX } from "@/lib/sim/farmModel";
+import { cropsAt, phaseAt, tallyRun, type RunPhaseWord, type RunTally } from "@/lib/sim/runTally";
+import type { Frame } from "@/lib/sim/types";
 import {
   PlaybackController,
   type PlaybackBudget,
@@ -29,6 +31,8 @@ export interface PlaybackView extends PlaybackSnapshot {
 }
 
 export interface PlaybackState extends PlaybackView {
+  /** The attached run's verdict: true passed, false not passed, null not known (or no run). */
+  readonly passed: boolean | null;
   readonly play: () => void;
   readonly pause: () => void;
   readonly seek: (index: number) => void;
@@ -40,6 +44,8 @@ export interface PlaybackState extends PlaybackView {
 export interface AttachPlaybackOptions {
   /** Backend's playback budget (M1 step 10), once it exists. */
   readonly budget?: PlaybackBudget;
+  /** The run's verdict, when the caller knows it: true makes the phase word "win" at the last frame. */
+  readonly passed?: boolean;
 }
 
 /** Stands in for "no replay attached": zero frames, so play() does nothing and any seek but START_INDEX throws. */
@@ -86,6 +92,7 @@ export function advancePlayback(elapsedMs: number): number {
 export const usePlaybackStore = create<PlaybackState>()(() => ({
   ...controller.snapshot(),
   target: NO_FRAMES,
+  passed: null,
   play: playPlayback,
   pause: pausePlayback,
   seek: seekPlayback,
@@ -94,16 +101,16 @@ export const usePlaybackStore = create<PlaybackState>()(() => ({
   setSpeed: setPlaybackSpeed,
 }));
 
-function mirror(next: PlaybackController, target: Seekable): void {
+function mirror(next: PlaybackController, target: Seekable, passed: boolean | null): void {
   stopMirroring();
   controller = next;
   stopMirroring = next.subscribe((snapshot) => usePlaybackStore.setState(snapshot));
-  usePlaybackStore.setState({ ...next.snapshot("user"), target });
+  usePlaybackStore.setState({ ...next.snapshot("user"), target, passed });
 }
 
 /** Puts a replay (a FarmModel) under the clock, paused at its current frame, keeping the chosen speed. */
 export function attachPlayback(target: Seekable, options: AttachPlaybackOptions = {}): void {
-  mirror(new PlaybackController(target, { budget: options.budget, speed: controller.speed }), target);
+  mirror(new PlaybackController(target, { budget: options.budget, speed: controller.speed }), target, options.passed ?? null);
 }
 
 /** Detaches the replay: no frames, paused at START_INDEX, same speed. */
@@ -111,13 +118,60 @@ export function detachPlayback(): void {
   attachPlayback(NO_FRAMES);
 }
 
-mirror(controller, NO_FRAMES);
+mirror(controller, NO_FRAMES, null);
 
 export const selectFrameIndex = (state: PlaybackView): number => state.frameIndex;
 export const selectFrameCount = (state: PlaybackView): number => state.frameCount;
 export const selectPlaying = (state: PlaybackView): boolean => state.playing;
 export const selectSpeed = (state: PlaybackView): PlaybackSpeed => state.speed;
 export const selectTarget = (state: PlaybackView): Seekable => state.target;
+
+/** A replay that carries its frames (a FarmModel); the stand-in for "no replay" does not. */
+interface FramedTarget extends Seekable {
+  readonly frames: ReadonlyArray<Frame>;
+}
+
+function hasFrames(target: Seekable): target is FramedTarget {
+  return Array.isArray((target as Partial<FramedTarget>).frames);
+}
+
+const tallies = new WeakMap<Seekable, RunTally>();
+
+/** The attached run's tally, built once per replay; null when no run is attached (no frames). */
+function runTallyOf(target: Seekable): RunTally | null {
+  if (!hasFrames(target) || target.frames.length === 0) return null;
+  const known = tallies.get(target);
+  if (known !== undefined) return known;
+  const tally = tallyRun(target.frames);
+  tallies.set(target, tally);
+  return tally;
+}
+
+/** Crops harvested by the clock's frame; null while no run is attached. Reads in constant time. */
+export const selectCropsThisRun = (state: PlaybackState): number | null => {
+  const tally = runTallyOf(state.target);
+  return tally === null ? null : cropsAt(tally, state.frameIndex);
+};
+
+/**
+ * The Run plank's phase word at the clock's frame (the sample's words: "plant", "harvest", "win"). Null when
+ * there is no word to show: no run attached, before the run's first plant or harvest, or once a run that did
+ * not pass (or whose verdict is not known) has ended.
+ */
+export const selectRunPhase = (state: PlaybackState): RunPhaseWord | null => {
+  const tally = runTallyOf(state.target);
+  return tally === null ? null : phaseAt(tally, state.frameIndex, state.passed);
+};
+
+/** [ui]'s Run plank tag. Re-renders only when the word changes. */
+export function useRunPhase(): RunPhaseWord | null {
+  return usePlaybackStore(selectRunPhase);
+}
+
+/** [ui]'s crops sign, "this run". Re-renders only when the count changes. */
+export function useCropsThisRun(): number | null {
+  return usePlaybackStore(selectCropsThisRun);
+}
 
 function viewOf(state: PlaybackView): PlaybackView {
   return {

@@ -1,0 +1,45 @@
+// @vitest-environment node
+import { describe, expect, it } from "vitest";
+import { IslandSceneError, checkIslandScene, type IslandScene } from "@/components/world/host/islandScene";
+import { BLOCKY_BUILDERS } from "@/components/world/islands/blockyBuilders";
+import { BLOCKY_SCENES, blockySceneOf } from "@/components/world/islands/blockyScenes";
+import { HOME_FARM_SCENE } from "@/components/world/islands/home-farm/blockyScene";
+import { ISLAND_IDS } from "@/components/world/islands/registry";
+import type { SkyTime } from "@/lib/stores/sky";
+
+const withSky = (sky: Partial<IslandScene["sky"]>): IslandScene => ({ ...HOME_FARM_SCENE, sky: { ...HOME_FARM_SCENE.sky, ...sky } });
+
+const BAD_SCENES: ReadonlyArray<readonly [string, IslandScene, RegExp]> = [
+  ["a fractional seed", { ...HOME_FARM_SCENE, seed: 1.5 }, /seed 1.5/],
+  ["an empty day cycle", withSky({ order: [] }), /no presets/],
+  ["a repeated preset", withSky({ order: ["golden", "golden"] }), /repeats/],
+  ["an opening the cycle never reaches", withSky({ opening: "night", order: ["golden", "day"] }), /never reaches/],
+  ["an unknown time of day", withSky({ order: ["golden", "noon" as SkyTime] }), /unknown times of day noon/],
+];
+
+describe("island scenes: islands as data for the blocky host", () => {
+  it("holds Home Farm's sample values: seed 20261212, opens on golden hour, cycles golden, dusk, night, day", () => {
+    expect(HOME_FARM_SCENE).toEqual({ id: "home-farm", seed: 20261212, sky: { opening: "golden", order: ["golden", "dusk", "night", "day"] } });
+    expect(checkIslandScene(HOME_FARM_SCENE)).toBe(HOME_FARM_SCENE);
+  });
+
+  it("looks islands up by id and refuses one without an approved block look", () => {
+    expect(blockySceneOf("home-farm")).toBe(HOME_FARM_SCENE);
+    expect(() => blockySceneOf("market-town")).toThrow(/market-town/);
+  });
+
+  it("keeps the page's scenes and the worker's builds in step, each under a real island id", () => {
+    const scenes = Object.keys(BLOCKY_SCENES).sort();
+    expect(Object.keys(BLOCKY_BUILDERS).sort()).toEqual(scenes);
+    for (const id of scenes) {
+      expect(ISLAND_IDS).toContain(id);
+      expect(blockySceneOf(id).id).toBe(id);
+    }
+  });
+
+  it.each(BAD_SCENES)("refuses %s, naming the island", (_case, scene, problem) => {
+    expect(() => checkIslandScene(scene)).toThrow(IslandSceneError);
+    expect(() => checkIslandScene(scene)).toThrow(problem);
+    expect(() => checkIslandScene(scene)).toThrow(/island "home-farm"/);
+  });
+});

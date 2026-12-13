@@ -1,0 +1,81 @@
+{
+  "v": 2,
+  "runId": "qwSD-IQwTPDlxwsQbjNLb0P4",
+  "objectiveId": "split-the-harvest",
+  "status": "ok",
+  "diagnostics": [],
+  "run": {
+    "start": {
+      "width": 1,
+      "height": 1,
+      "x": 0,
+      "y": 0,
+      "d": {},
+      "shelf": null,
+      "ledger": null
+    },
+    "frames": [
+      {
+        "t": 0,
+        "a": "end",
+        "x": 0,
+        "y": 0,
+        "d": {},
+        "w": {},
+        "shelf": null
+      }
+    ],
+    "frameCount": 1,
+    "framesTruncated": false,
+    "ticks": 0,
+    "tickLimit": 5000,
+    "stdout": "",
+    "stdoutTruncated": false,
+    "runtimeError": null,
+    "watchNamesDropped": 0,
+    "call": {
+      "method": "fullBaskets",
+      "args": [
+        "401",
+        "1"
+      ],
+      "returned": "0"
+    }
+  },
+  "verdict": {
+    "passed": false,
+    "checks": [
+      {
+        "id": "completes",
+        "passed": true,
+        "message": null
+      },
+      {
+        "id": "full-baskets-right",
+        "passed": false,
+        "message": "Wrong full baskets. For fullBaskets(999, 12) your method returned 0; the right answer is 83: 999 crops fill 83 full baskets of 12, with 3 left over."
+      },
+      {
+        "id": "exact-baskets-right",
+        "passed": false,
+        "message": "Wrong exact baskets. For exactBaskets(999, 12) your method returned 0.0; the right answer is 83.25: 999 / 12 is 83.25 when the division keeps its decimal."
+      }
+    ],
+    "seed": 1575160083480086,
+    "codeHash": "ca2e7e89b7f04cf8",
+    "ops": {
+      "compares": 0,
+      "swaps": 0,
+      "probes": 0
+    },
+    "cases": {
+      "passed": 3,
+      "total": 24
+    }
+  },
+  "meta": {
+    "engineHash": "8291dc1719ff0b6d",
+    "elapsedMs": 272,
+    "frameBytes": 58
+  }
+}

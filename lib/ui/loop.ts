@@ -1,10 +1,16 @@
 /**
- * The loop service (brief-ui-w3a step 3), without React: it turns an objective's editor files into
- * one RunSubmissionV2, submits it to the page's RunController and moves the session store through its
- * phases from the reply. The cockpit wires its controls to run(), abort() and finishReplay() later.
- * Until backend's RunController lands, the page's controller is the FIXTURE one, whose canned reply
- * the run bar's FIXTURE control picks (createFixtureRunController).
+ * The run loop (brief-ui-w3a step 3; on the FIXTURE kit since brief-ui-w3d step 1). It turns an
+ * objective's editor files into one RunSubmissionV2, submits it through the page's RunController
+ * (getFixtureKit().controller: backend's real controller over the FIXTURE transport) and moves the
+ * session store through its phases from the reply. The controller commits the save before the reply
+ * lands; nothing here writes it. Play is blocked while the save would not load (backend README).
+ * The cockpit wires its controls to run(), abort() and finishReplay() later.
+ *
+ * The hooks at the end read the controller with useSyncExternalStore. While a run is in flight the
+ * timer (and Bossy's prep) reads RunRunning.elapsedMs() from its own frame loop, because the
+ * controller does not notify as time passes (founder ruling "Bossy prep + timer").
  */
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import {
   canTransition,
   endStageAutoplay,
@@ -14,43 +20,68 @@ import {
   useSessionStore,
 } from "@/lib/stores/session";
 import { getObjective } from "@/lib/ui/content";
-import { codeHash } from "@/lib/ui/run/fixtureProgress";
-import { FixtureRunController, type FixtureRunControllerOptions } from "@/lib/ui/run/fixtureRunController";
+import { getFixtureKit, type FixtureKit } from "@/lib/ui/run/kit";
 import { INFRA_ERROR_MESSAGE, RUNNER_BUSY_MESSAGE } from "@/lib/ui/run/strings";
 import {
   hasReplayStart,
   type RunController,
+  type RunControllerState,
   type RunDone,
   type RunPart,
+  type RunRunning,
   type RunStatus,
   type RunSubmissionV2,
+  type SaveStore,
 } from "@/lib/ui/runTypes";
 
 /** Where the session went once the reply was handled. */
 export type SettledPhase = "playing" | "result" | "error";
 
 export type LoopRunEnd =
-  /** A run was pending or in flight, or the session was replaying: nothing changed. */
+  /** A run was in flight, or the session was replaying: nothing changed. */
   | { readonly kind: "refused" }
-  /** abort() stopped it; a reply that still arrives is dropped. */
+  /** The save would not load: nothing was sent, and play waits until the player starts over. */
+  | { readonly kind: "blocked" }
+  /** abort() stopped it; the controller drops a reply that still arrives. */
   | { readonly kind: "aborted" }
   | { readonly kind: "settled"; readonly phase: SettledPhase };
 
 export interface Loop {
   /** Runs the objective's editor files once. Settles when the reply is handled; rejects only on a bug. */
   readonly run: (objectiveId: string) => Promise<LoopRunEnd>;
-  /** Stops the pending run, the run in flight or the replay: back to editing, the late reply dropped. */
+  /** Stops the run in flight or the replay: back to editing, the late reply dropped. */
   readonly abort: () => void;
   /** The replay reached its end: playing -> result. Does nothing in any other phase. */
   readonly finishReplay: () => void;
 }
 
+/** What the loop needs from the page: the run controller, and the save store to block play on. */
+export interface LoopDeps {
+  readonly controller: RunController;
+  readonly saveStore: Pick<SaveStore, "getSnapshot">;
+}
+
+/** Runs read their timer from a frame loop: the browser's requestAnimationFrame, or a test's. */
+export interface FrameScheduler {
+  readonly request: (callback: () => void) => number;
+  readonly cancel: (handle: number) => void;
+}
+
+/** The run timer's step: it shows tenths of a second, so it re-renders only when the tenth changes. */
+export const RUN_TIMER_STEP_MS = 100;
+
 const REFUSED: LoopRunEnd = Object.freeze({ kind: "refused" });
+const BLOCKED: LoopRunEnd = Object.freeze({ kind: "blocked" });
 const ABORTED: LoopRunEnd = Object.freeze({ kind: "aborted" });
 const CONTRACT_VERSION = 2;
 const RUN_MODE = "run";
-/** No SaveV2 before M1 step 9: the contract takes an object or null, and the engine only checks that. */
+/** The contract's save field is @unstable and the engine does not read it yet: the run sends none. */
 const NO_SAVE = null;
+const SERVER_RUN_STATE: RunControllerState = Object.freeze({ phase: "idle" });
+const BROWSER_FRAMES: FrameScheduler = {
+  request: (callback) => window.requestAnimationFrame(callback),
+  cancel: (handle) => window.cancelAnimationFrame(handle),
+};
 
 /** The two server-side failures with their own message; every other reply shows its result. */
 const SERVER_ERROR_MESSAGES: Readonly<Partial<Record<RunStatus, string>>> = {
@@ -75,9 +106,9 @@ function isReplayable(run: RunPart | null): boolean {
 }
 
 /** Records the reply, then moves the session; a recording bug still leaves the session in a phase the player can act on. */
-function settle(done: RunDone, runCodeHash: string): SettledPhase {
+function settle(done: RunDone): SettledPhase {
   try {
-    recordRun(done, runCodeHash);
+    recordRun(done);
   } catch (error: unknown) {
     transitionSession("error", INFRA_ERROR_MESSAGE);
     throw error;
@@ -92,39 +123,21 @@ function settle(done: RunDone, runCodeHash: string): SettledPhase {
   return next;
 }
 
-export function createLoop(controller: RunController): Loop {
-  /** Set while run() hashes the files, before it submits; abort() clears it. */
-  let pending: symbol | null = null;
+export function createLoop({ controller, saveStore }: LoopDeps): Loop {
   const canSubmit = (): boolean => canTransition(useSessionStore.getState().sessionPhase, "submitting");
 
-  /** The files' codeHash, or null when abort() came first. Never leaves `pending` set. */
-  async function hashUnlessAborted(token: symbol, submission: RunSubmissionV2): Promise<string | null> {
-    try {
-      const hash = await codeHash(submission.wrapper, submission.files);
-      return pending === token ? hash : null;
-    } finally {
-      if (pending === token) pending = null;
-    }
-  }
-
   async function run(objectiveId: string): Promise<LoopRunEnd> {
-    if (pending !== null || !canSubmit()) return REFUSED;
-    const submission = buildSubmission(objectiveId);
-    const token = Symbol(objectiveId);
-    pending = token;
-    const runCodeHash = await hashUnlessAborted(token, submission);
-    if (runCodeHash === null) return ABORTED;
     if (!canSubmit()) return REFUSED;
-    const submitted = controller.submit(submission);
+    if (saveStore.getSnapshot().save === null) return BLOCKED;
+    const submitted = controller.submit(buildSubmission(objectiveId));
     if (!submitted.accepted) return REFUSED;
     endStageAutoplay();
     transitionSession("submitting");
     const end = await submitted.ended;
-    return end.kind === "aborted" ? ABORTED : { kind: "settled", phase: settle(end.state, runCodeHash) };
+    return end.kind === "aborted" ? ABORTED : { kind: "settled", phase: settle(end.state) };
   }
 
   function abort(): void {
-    pending = null;
     controller.abort();
     endStageAutoplay();
     const phase = useSessionStore.getState().sessionPhase;
@@ -140,9 +153,50 @@ export function createLoop(controller: RunController): Loop {
   return { run, abort, finishReplay };
 }
 
-/** The page's one FIXTURE controller: its canned reply follows the store's fixtureOutcome. */
-export function createFixtureRunController(
-  options: Omit<FixtureRunControllerOptions, "outcome"> = {},
-): FixtureRunController {
-  return new FixtureRunController({ ...options, outcome: () => useSessionStore.getState().fixtureOutcome });
+const pageLoops = new WeakMap<FixtureKit, Loop>();
+
+/** The page's loop, on the app's kit. Browser only, as getFixtureKit is. */
+export function pageLoop(): Loop {
+  const kit = getFixtureKit();
+  const known = pageLoops.get(kit);
+  if (known !== undefined) return known;
+  const loop = createLoop(kit);
+  pageLoops.set(kit, loop);
+  return loop;
+}
+
+const serverRunState = (): RunControllerState => SERVER_RUN_STATE;
+
+/** The controller's state, re-read on every change it reports; idle in the server render. */
+export function useRunState(controller: RunController): RunControllerState {
+  const subscribe = useCallback((listener: () => void) => controller.subscribe(listener), [controller]);
+  const read = useCallback(() => controller.getState(), [controller]);
+  return useSyncExternalStore(subscribe, read, serverRunState);
+}
+
+interface TimerTick {
+  readonly run: RunRunning;
+  readonly ms: number;
+}
+
+/**
+ * Milliseconds the run in flight has taken, in RUN_TIMER_STEP_MS steps, read from `frames` each frame
+ * (the controller does not notify as time passes); null when no run is in flight.
+ */
+export function useRunElapsedMs(state: RunControllerState, frames: FrameScheduler = BROWSER_FRAMES): number | null {
+  const running = state.phase === "running" ? state : null;
+  const [tick, setTick] = useState<TimerTick | null>(null);
+  useEffect(() => {
+    if (running === null) return undefined;
+    let handle = 0;
+    const step = (): void => {
+      const ms = Math.floor(running.elapsedMs() / RUN_TIMER_STEP_MS) * RUN_TIMER_STEP_MS;
+      setTick((current) => (current !== null && current.run === running && current.ms === ms ? current : { run: running, ms }));
+      handle = frames.request(step);
+    };
+    handle = frames.request(step);
+    return () => frames.cancel(handle);
+  }, [running, frames]);
+  if (running === null) return null;
+  return tick !== null && tick.run === running ? tick.ms : 0;
 }

@@ -7,6 +7,7 @@ import { CAMERA_FOV_DEG } from "@/components/world/camera/frame";
 import { WORLD_STRINGS as S } from "@/components/world/worldStrings";
 import { ContextLossWatch, RendererInfoProbe, ToneMappingInvalidate, type RendererStats } from "./canvasProbes";
 import { GovernorDriver } from "./GovernorDriver";
+import { RenderGate } from "./SceneReveal";
 import type { SceneActivity } from "./sceneBridge";
 import styles from "./scene.module.css";
 
@@ -21,7 +22,7 @@ const TONE_MAPPINGS: Readonly<Record<ToneMappingMode, ToneMapping>> = {
 const DPR_RANGE: [number, number] = [1, 2];
 
 /** An island scene's clip range; the World Map passes its own, far wider one. */
-const ISLAND_CLIP = Object.freeze({ near: 0.5, far: 400 });
+export const ISLAND_CLIP = Object.freeze({ near: 0.5, far: 400 });
 
 export interface CanvasClip {
   readonly near: number;
@@ -39,18 +40,25 @@ interface WorldCanvasProps {
   readonly shadows?: boolean;
   /** When set, the canvas region is an image with this accessible name (the World Map). */
   readonly label?: string;
+  /**
+   * Shown over the canvas while the WebGL context is lost, instead of the default notice: the island's 2D
+   * board or the map's sky. The canvas stays mounted, so the scene comes back when the context is restored.
+   */
+  readonly whenLost?: ReactNode;
   readonly children: ReactNode;
 }
 
 /**
- * The world's WebGL canvas: frames on demand only (the render governor decides when), sRGB output,
+ * The world's WebGL canvas: frames on demand only (the render governor decides when, and nothing is drawn
+ * while a view holds the frames during its setup: SceneReveal.tsx), sRGB output,
  * AgX tone mapping (founder ruling 2026-12-08; Neutral only for the /dev/world comparison toggle),
  * DPR at most 2, default PCF shadows unless turned off. The rig places the camera; this sets only the
- * lens (FOV 30°) and clip range. Loads nothing from the network. A lost WebGL context shows a DOM
- * message instead of a silently frozen picture.
+ * lens (FOV 30°) and the clip range it mounts with (views on the shared stage set their own with InsetLens).
+ * Loads nothing from the network. A lost WebGL context shows `whenLost`, or a DOM message, instead of a
+ * silently frozen picture, until the context is restored.
  */
 export function WorldCanvas(props: WorldCanvasProps): ReactElement {
-  const { activity, reducedMotion, toneMapping = "agx", onRendererStats, clip = ISLAND_CLIP, shadows = true, label, children } = props;
+  const { activity, reducedMotion, toneMapping = "agx", onRendererStats, clip = ISLAND_CLIP, shadows = true, label, whenLost, children } = props;
   const frameRef = useRef<HTMLDivElement>(null);
   const [contextLost, setContextLost] = useState(false);
   const [onScreen, setOnScreen] = useState(true);
@@ -80,12 +88,14 @@ export function WorldCanvas(props: WorldCanvasProps): ReactElement {
         aria-label={label}
       >
         <GovernorDriver activity={activity} reducedMotion={reducedMotion} onScreen={onScreen} contextLost={contextLost} />
+        <RenderGate activity={activity} />
         <ContextLossWatch onChange={setContextLost} />
         <ToneMappingInvalidate mode={toneMapping} />
         {onRendererStats === undefined ? null : <RendererInfoProbe onStats={onRendererStats} />}
         {children}
       </Canvas>
-      {contextLost ? (
+      {contextLost && whenLost !== undefined ? whenLost : null}
+      {contextLost && whenLost === undefined ? (
         <p role="alert" className={styles.contextLost}>
           {S.contextLost}
         </p>

@@ -6,6 +6,8 @@ import { ISLAND_IDS, isIslandId, type IslandId } from "@/components/world/island
 
 export const ISLAND_PARAM = "island";
 export const MAP_VIEW = "map";
+/** `?nowebgl=1` forces the 2D fallbacks on the dev pages, as if WebGL were off. */
+export const NO_WEBGL_PARAM = "nowebgl";
 
 export type DevView =
   | { readonly kind: "island"; readonly id: IslandId }

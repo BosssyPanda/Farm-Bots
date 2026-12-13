@@ -1,0 +1,147 @@
+/* The AppShell's layers and panel slots (brief-ui-w3b steps 2-3). Every length and z-index is a
+   tokens.json layout.shell value through the --fb-* custom properties that
+   lib/design/theme.generated.css declares; radius and shadow are the existing tokens. The one
+   literal is the 1024 px of the media query, because CSS cannot read a custom property there:
+   tests/ui/shellCss.test.ts pins it to layout.breakpointsPx.noticeBelow.
+
+   Below 1024 px nothing here applies: main shows the narrow-window notice in the normal flow, and
+   the chrome, the world layer and the game content are display: none.
+
+   World screens (map, island): main is the panels layer, fixed below the chrome; it lets the
+   pointer through to the world, and panels and controls take it back. Page screens (settings,
+   title): main stays in the normal flow and the page scrolls.
+
+   No transitions or animations, so nothing to reduce. */
+
+.root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.world {
+  display: none;
+}
+
+/* The slot widths come from the cockpit store (inline, from tokens.json cockpitColumnsPx); 0px when
+   a slot is empty, so the world view never falls back to auto. */
+.game {
+  display: none;
+  --fb-slot-left: 0px;
+  --fb-slot-right: 0px;
+}
+
+.panel,
+.interactive {
+  pointer-events: auto;
+}
+
+@media (width >= 1024px) {
+  .world {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: var(--fb-z-world);
+  }
+
+  .chrome {
+    position: fixed;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: var(--fb-chrome-height);
+    z-index: var(--fb-z-chrome);
+  }
+
+  .panels {
+    position: fixed;
+    top: var(--fb-chrome-height);
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: var(--fb-z-panels);
+    pointer-events: none;
+  }
+
+  .flow {
+    position: relative;
+    z-index: var(--fb-z-panels);
+    padding-top: var(--fb-chrome-height);
+  }
+
+  .panels.noChrome {
+    top: 0;
+  }
+
+  .flow.noChrome {
+    padding-top: 0;
+  }
+
+  .panels .game {
+    display: block;
+    position: absolute;
+    inset: 0;
+  }
+
+  .flow .game {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .slot {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .left {
+    left: 0;
+    width: var(--fb-slot-left);
+  }
+
+  .right {
+    right: 0;
+    width: var(--fb-slot-right);
+  }
+
+  /* What the world shows between the docked chrome and panels: [world]'s stage frames the same
+     box (the world insets), so overlays placed in it line up with the scene. */
+  .worldView {
+    position: absolute;
+    top: 0;
+    right: var(--fb-slot-right);
+    bottom: 0;
+    left: var(--fb-slot-left);
+  }
+
+  [data-arrangement="docked"] .slot {
+    top: 0;
+    bottom: 0;
+  }
+
+  [data-arrangement="floating"] .slot {
+    top: var(--fb-panel-inset);
+    bottom: var(--fb-panel-inset);
+    gap: var(--fb-panel-gap);
+  }
+
+  [data-arrangement="floating"] .left {
+    left: var(--fb-panel-inset);
+  }
+
+  [data-arrangement="floating"] .right {
+    right: var(--fb-panel-inset);
+  }
+
+  [data-arrangement="floating"] .panel {
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-panel);
+  }
+
+  /* Floating panels leave the whole window to the world: the insets are zero. */
+  [data-arrangement="floating"] .worldView {
+    position: fixed;
+    inset: 0;
+  }
+}

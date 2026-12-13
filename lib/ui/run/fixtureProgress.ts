@@ -9,7 +9,9 @@
  * does not list yet (progress.json lists none) is added on its first committed run.
  *
  * The session opens each objective (openObjective) before its first run: the starter's codeHash then
- * stands for the previous run, so running the untouched starter adds no failed run.
+ * stands for the previous run, so running the untouched starter adds no failed run. Crash runs (founder,
+ * 2026-12-12): a crash (runtime_error) or an endless loop (time_limit) counts toward the recap like a
+ * failed run, though it commits nothing else (C15).
  */
 import type {
   ChallengeProgress,
@@ -19,7 +21,7 @@ import type {
   ProgressView,
   VerdictCases,
 } from "@/fixtures/engine/first-pass/types";
-import { isPassing, type RunDone, type SourceFileV2, type Wrapper } from "@/lib/ui/runTypes";
+import { isPassing, type RunDone, type RunStatus, type SourceFileV2, type Wrapper } from "@/lib/ui/runTypes";
 
 export interface FixtureObjectiveLedger {
   /** The codeHash of the objective's previous run: its last committed run, else its starter's. */
@@ -64,6 +66,8 @@ export class ObjectiveNotOpenError extends Error {
 const CREDIT_LEVELS = [0, 1, 2, 3] as const;
 const MAX_CREDITS = 3;
 const RECAP_AFTER_FAILED_RUNS = 3;
+/** The statuses of a crash run: the program threw, or it ran out of time. */
+const CRASH_STATUSES: ReadonlySet<RunStatus> = new Set<RunStatus>(["runtime_error", "time_limit"]);
 const CODE_HASH_HEX_CHARS = 16;
 const PIECE_END = "\u0000";
 const HEX_RADIX = 16;
@@ -149,17 +153,49 @@ export function openObjective(
 }
 
 /**
+ * A crash run: a runtime_error or time_limit reply to the submitted objective whose program ran (a
+ * time_limit that struck before player code started has no run, and counts nothing).
+ */
+function isCrashRun(done: RunDone): boolean {
+  const { response, submission } = done;
+  return CRASH_STATUSES.has(response.status) && response.objectiveId === submission.objectiveId && response.run !== null;
+}
+
+/** A crash run moves only the fail streak, the recap and the previous run; unchanged code counts nothing. */
+function applyCrash(
+  state: FixtureProgressState,
+  previous: FixtureObjectiveLedger,
+  objectiveId: string,
+  ctx: FixtureRunContext,
+): FixtureProgressState {
+  findConcept(state.progress, ctx.conceptCode);
+  if (ctx.codeHash === previous.lastCodeHash) return state;
+  const failStreak = (state.ledger.failStreak[ctx.conceptCode] ?? 0) + 1;
+  const progress = updateConcept(state.progress, ctx.conceptCode, (concept) => ({
+    ...concept,
+    recapDue: concept.recapDue || failStreak >= RECAP_AFTER_FAILED_RUNS,
+  }));
+  const ledger: FixtureLedger = {
+    failStreak: { ...state.ledger.failStreak, [ctx.conceptCode]: failStreak },
+    objectives: { ...state.ledger.objectives, [objectiveId]: { ...previous, lastCodeHash: ctx.codeHash } },
+  };
+  return { progress, ledger };
+}
+
+/**
  * Applies one finished fixture run. Throws ObjectiveNotOpenError for an objective never opened, whatever
- * the reply. A reply that did not commit (saveCommitted false) changes nothing (C15). A pass marks the
- * challenge passed, resets the concept's fail streak and recap, and earns a credit (at most 3) only with a
- * codeHash new to the objective's passes. Any other committed reply marks it tried (a passed challenge
- * stays passed) and, when the code changed since the objective's previous run, adds a failed run; 3 in a
- * row set recapDue. Throws for a concept the view does not hold.
+ * the reply. A crash run counts toward the recap like a failed run (applyCrash). Any other reply that did
+ * not commit (saveCommitted false) changes nothing (C15). A pass marks the challenge passed, resets the
+ * concept's fail streak and recap, and earns a credit (at most 3) only with a codeHash new to the
+ * objective's passes. Any other committed reply marks it tried (a passed challenge stays passed) and, when
+ * the code changed since the objective's previous run, adds a failed run; 3 in a row set recapDue. Throws
+ * for a concept the view does not hold.
  */
 export function applyRun(state: FixtureProgressState, done: RunDone, ctx: FixtureRunContext): FixtureProgressState {
   const objectiveId = done.submission.objectiveId;
   const previous = state.ledger.objectives[objectiveId];
   if (previous === undefined) throw new ObjectiveNotOpenError(objectiveId);
+  if (isCrashRun(done)) return applyCrash(state, previous, objectiveId, ctx);
   if (!done.saveCommitted) return state;
   const passed = isPassing(done.response);
   const streak = state.ledger.failStreak[ctx.conceptCode] ?? 0;

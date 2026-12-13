@@ -6,7 +6,7 @@ import { createDefaultFarmState } from "@/lib/persist";
 import { sampleFrames } from "@/lib/sampleFrames";
 import { FarmModel, START_INDEX } from "@/lib/sim/farmModel";
 import { LegacyAdapterError, toDerivedState } from "@/lib/sim/legacy";
-import { FREE_PLOT, type Frame } from "@/lib/sim/types";
+import { FREE_PLOT_START, emptyStart, type Frame } from "@/lib/sim/types";
 import { FARM_HEIGHT, FARM_WIDTH, type FarmState, type Frame as V1Frame } from "@/lib/types";
 import { diffDerived, toV2Frames } from "./helpers/v1Frames";
 
@@ -78,7 +78,7 @@ const PARITY_CASES: ReadonlyArray<ParityCase> = [
 
 describe("legacy adapter: FarmModel state matches v1 deriveState field by field", () => {
   it.each(PARITY_CASES.map((parity) => [parity.name, parity]))("%s, at every index", (_name, parity) => {
-    const model = new FarmModel(toV2Frames(parity.frames), V1_PLOT);
+    const model = new FarmModel(toV2Frames(parity.frames), emptyStart(V1_PLOT));
     for (let index = START_INDEX; index < parity.frames.length; index += 1) {
       model.seek(index);
       const differences = diffDerived(deriveState(parity.farmState, [...parity.frames], index), toDerivedState(model));
@@ -101,7 +101,7 @@ describe("legacy adapter: v2-only frames", () => {
   it("maps scan to v1 inspect, and the end keyframe to the action before it", () => {
     const run = readHandoffEnvelope("1-ok-mix").run;
     if (run === null) throw new Error("envelope 1 has a run");
-    const model = new FarmModel(run.frames, FREE_PLOT);
+    const model = new FarmModel(run.frames, FREE_PLOT_START);
     model.seek(14);
     expect(toDerivedState(model).lastAction).toEqual({ type: "inspect", reason: "scan", at: [0, 0] });
     model.seek(15);
@@ -115,7 +115,7 @@ describe("legacy adapter: v2-only frames", () => {
   it("gives an unknown action no v1 action, and shows a null watch as the text null", () => {
     const model = new FarmModel(
       [frame(1, "move", 1, 0), frame(2, "water", 1, 0, { w: { note: null, wet: true } })],
-      FREE_PLOT,
+      FREE_PLOT_START,
     );
     model.seek(1);
     const state = toDerivedState(model);
@@ -128,7 +128,7 @@ describe("legacy adapter: v2-only frames", () => {
   });
 
   it("throws a typed error for a move it cannot name a direction for", () => {
-    const model = new FarmModel([frame(1, "move", 2, 0)], FREE_PLOT);
+    const model = new FarmModel([frame(1, "move", 2, 0)], FREE_PLOT_START);
     model.seek(0);
     expect(() => toDerivedState(model)).toThrow(LegacyAdapterError);
   });

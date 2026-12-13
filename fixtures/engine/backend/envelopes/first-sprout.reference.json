@@ -1,0 +1,156 @@
+{
+  "v": 2,
+  "runId": "ol7v8jxZ-LLg3KcZCXs5bVe9",
+  "objectiveId": "first-sprout",
+  "status": "ok",
+  "diagnostics": [],
+  "run": {
+    "start": {
+      "width": 7,
+      "height": 1,
+      "x": 0,
+      "y": 0,
+      "d": {},
+      "shelf": null,
+      "ledger": null
+    },
+    "frames": [
+      {
+        "t": 1,
+        "a": "move",
+        "x": 1,
+        "y": 0,
+        "d": {},
+        "w": {}
+      },
+      {
+        "t": 3,
+        "a": "plant",
+        "x": 1,
+        "y": 0,
+        "d": {
+          "1,0": {
+            "crop": "WHEAT",
+            "plantedAt": 3,
+            "moisture": 0
+          }
+        },
+        "w": {}
+      },
+      {
+        "t": 4,
+        "a": "move",
+        "x": 2,
+        "y": 0,
+        "d": {},
+        "w": {}
+      },
+      {
+        "t": 6,
+        "a": "plant",
+        "x": 2,
+        "y": 0,
+        "d": {
+          "2,0": {
+            "crop": "WHEAT",
+            "plantedAt": 6,
+            "moisture": 0
+          }
+        },
+        "w": {}
+      },
+      {
+        "t": 7,
+        "a": "move",
+        "x": 3,
+        "y": 0,
+        "d": {},
+        "w": {}
+      },
+      {
+        "t": 9,
+        "a": "plant",
+        "x": 3,
+        "y": 0,
+        "d": {
+          "3,0": {
+            "crop": "WHEAT",
+            "plantedAt": 9,
+            "moisture": 0
+          }
+        },
+        "w": {}
+      },
+      {
+        "t": 9,
+        "a": "end",
+        "x": 3,
+        "y": 0,
+        "d": {
+          "1,0": {
+            "crop": "WHEAT",
+            "plantedAt": 3,
+            "moisture": 0
+          },
+          "2,0": {
+            "crop": "WHEAT",
+            "plantedAt": 6,
+            "moisture": 0
+          },
+          "3,0": {
+            "crop": "WHEAT",
+            "plantedAt": 9,
+            "moisture": 0
+          }
+        },
+        "w": {},
+        "shelf": null
+      }
+    ],
+    "frameCount": 7,
+    "framesTruncated": false,
+    "ticks": 9,
+    "tickLimit": 5000,
+    "stdout": "",
+    "stdoutTruncated": false,
+    "runtimeError": null,
+    "watchNamesDropped": 0,
+    "call": null
+  },
+  "verdict": {
+    "passed": true,
+    "checks": [
+      {
+        "id": "completes",
+        "passed": true,
+        "message": null
+      },
+      {
+        "id": "targets-planted",
+        "passed": true,
+        "message": null
+      },
+      {
+        "id": "nothing-else-planted",
+        "passed": true,
+        "message": null
+      }
+    ],
+    "seed": 1309127256646947,
+    "codeHash": "76cbb59fc67153cf",
+    "ops": {
+      "compares": 0,
+      "swaps": 0,
+      "probes": 0
+    },
+    "cases": {
+      "passed": 20,
+      "total": 20
+    }
+  },
+  "meta": {
+    "engineHash": "8291dc1719ff0b6d",
+    "elapsedMs": 528,
+    "frameBytes": 627
+  }
+}

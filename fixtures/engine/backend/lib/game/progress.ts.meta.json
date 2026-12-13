@@ -1,0 +1,11 @@
+{
+  "label": "code: real backend module, copy of lib/game/progress.ts with its @/lib/ import prefix rewritten to @/fixtures/engine/backend/lib/ (2 occurrences; reversing it restores the source bytes)",
+  "removedBy": "chore/m2-reconcile (import lib/game/progress.ts instead)",
+  "provenance": "backend handoff 4 step10/lib/game/progress.ts (sha256 68cd52b6a05749ce4025cd02bb0d1c1e9bc8705a21b22dffe5113768e0507411), m1-foundation 8b037fd, engineHash 8291dc1719ff0b6d, 2026-12-13",
+  "sourceSha256": "68cd52b6a05749ce4025cd02bb0d1c1e9bc8705a21b22dffe5113768e0507411",
+  "rewrite": {
+    "from": "@/lib/",
+    "to": "@/fixtures/engine/backend/lib/"
+  },
+  "sha256": "24d3493b567e5d99294b40ffdb1eb49910cfe3b9e89ac66153fc6f5783e62fd4"
+}

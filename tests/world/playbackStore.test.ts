@@ -3,7 +3,7 @@ import { Fragment, Profiler, createElement, type ProfilerOnRenderCallback, type 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readHandoffEnvelope, type HandoffEnvelopeName } from "@/app/dev/playback/envelopes";
 import { FarmModel, START_INDEX } from "@/lib/sim/farmModel";
-import { FREE_PLOT } from "@/lib/sim/types";
+import { FREE_PLOT_START } from "@/lib/sim/types";
 import {
   PAGE_RENDER_INTERVAL_MS,
   advancePlayback,
@@ -31,7 +31,7 @@ const SECOND_MS = 1_000;
 function modelOf(name: HandoffEnvelopeName): FarmModel {
   const run = readHandoffEnvelope(name).run;
   if (run === null) throw new Error(`${name} has no run`);
-  return new FarmModel(run.frames, FREE_PLOT);
+  return new FarmModel(run.frames, FREE_PLOT_START);
 }
 
 // No JSX in tests/world: tsconfig sets "jsx": "preserve" and Vitest's transform follows it.

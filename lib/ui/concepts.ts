@@ -1,5 +1,5 @@
 /**
- * Working titles of the 77 concepts, from the FIXTURE
+ * Working titles of the 77 concepts and the island each belongs to, from the FIXTURE
  * fixtures/engine/first-pass/concepts.json (backend handoff 1b; titles are
  * working titles) until lib/content's catalog carries them. Validated once, on
  * first use: a broken fixture throws naming the field.
@@ -8,7 +8,9 @@ import conceptsJson from "@/fixtures/engine/first-pass/concepts.json";
 import type { IbCode, IslandId } from "@/fixtures/engine/first-pass/types";
 import { catalogIslandOrder } from "./catalog";
 import { fieldReader } from "./fixtureFields";
-import { IB_CODE } from "./progress";
+
+/** An IB DP CS understanding code (types.ts IbCode). */
+export const IB_CODE = /^[AB][1-4]\.\d\.\d+$/;
 
 export interface ConceptEntry {
   readonly code: IbCode;
@@ -60,4 +62,16 @@ export function getConcept(code: IbCode): ConceptEntry {
 
 export function conceptTitle(code: IbCode): string {
   return getConcept(code).title;
+}
+
+let byIsland: ReadonlyMap<IslandId, readonly IbCode[]> | null = null;
+
+/** The island's concept codes in concepts.json order; throws a RangeError for an island the catalog does not hold. */
+export function islandConceptCodes(id: IslandId): readonly IbCode[] {
+  byIsland ??= new Map(
+    catalogIslandOrder().map((island) => [island, [...conceptMap().values()].filter((entry) => entry.island === island).map((entry) => entry.code)]),
+  );
+  const codes = byIsland.get(id);
+  if (codes === undefined) throw new RangeError(`the catalog has no island "${id}"`);
+  return codes;
 }

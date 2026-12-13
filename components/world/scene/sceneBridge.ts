@@ -2,8 +2,9 @@
  * Small hand-offs between the R3F canvas and the DOM around it, kept outside React state so the
  * render loop reads them without re-rendering anything.
  *
- * - Activity: scene parts (camera rig, Bossy, windmill, the map's highlight lift) report whether they
- *   are moving, and the render governor reads it each frame.
+ * - Activity: scene parts (camera rig, Bossy, windmill, the map's highlight lift, the run phase) report
+ *   whether they are moving, and the render governor reads it each frame. A view that is still being set
+ *   up holds the frames (hold()): nothing is drawn until every hold is released (SceneReveal.tsx).
  * - Bridge: the canvas registers its camera commands and a world-to-screen projector; the DOM side
  *   (keyboard handler, tooltip) calls them. Both are null until the canvas mounts.
  */
@@ -13,6 +14,10 @@ export interface SceneActivityState {
   readonly cameraMoving: boolean;
   readonly liftMoving: boolean;
   readonly ambient: boolean;
+  /** The island's run waits for its reply (run phase "waiting"). */
+  readonly waiting: boolean;
+  /** A view is still being set up (mounting, compiling shaders): draw nothing yet. */
+  readonly held: boolean;
 }
 
 export interface SceneActivity {
@@ -21,6 +26,9 @@ export interface SceneActivity {
   setCameraMoving(moving: boolean): void;
   setLiftMoving(moving: boolean): void;
   setAmbient(ambient: boolean): void;
+  setWaiting(waiting: boolean): void;
+  /** Holds the frames until the returned release runs; releasing twice is harmless. */
+  hold(): () => void;
 }
 
 export interface CameraCommands {
@@ -45,10 +53,22 @@ export interface SceneBridge {
   setProjector(projector: GroundProjector | null): void;
 }
 
-const STILL: SceneActivityState = Object.freeze({ bossyMoving: false, cameraMoving: false, liftMoving: false, ambient: false });
+const STILL: SceneActivityState = Object.freeze({
+  bossyMoving: false,
+  cameraMoving: false,
+  liftMoving: false,
+  ambient: false,
+  waiting: false,
+  held: false,
+});
 
 export function createSceneActivity(): SceneActivity {
   let state = STILL;
+  let holds = 0;
+  const setHolds = (count: number): void => {
+    holds = count;
+    if (state.held !== holds > 0) state = { ...state, held: holds > 0 };
+  };
   return {
     read: () => state,
     setBossyMoving: (moving) => {
@@ -62,6 +82,18 @@ export function createSceneActivity(): SceneActivity {
     },
     setAmbient: (ambient) => {
       if (state.ambient !== ambient) state = { ...state, ambient };
+    },
+    setWaiting: (waiting) => {
+      if (state.waiting !== waiting) state = { ...state, waiting };
+    },
+    hold: () => {
+      setHolds(holds + 1);
+      let released = false;
+      return () => {
+        if (released) return;
+        released = true;
+        setHolds(holds - 1);
+      };
     },
   };
 }

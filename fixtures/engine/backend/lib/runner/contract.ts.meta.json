@@ -1,0 +1,11 @@
+{
+  "label": "code: real backend module, copy of lib/runner/contract.ts with its @/lib/ import prefix rewritten to @/fixtures/engine/backend/lib/ (0 occurrences; reversing it restores the source bytes)",
+  "removedBy": "chore/m2-reconcile (import lib/runner/contract.ts instead)",
+  "provenance": "backend handoff 4 step10/lib/runner/contract.ts (sha256 5290f704bf7a2d9b2b941b03850ab151794b2a78c492fd3639e25b0cab1f45d4), m1-foundation 8b037fd, engineHash 8291dc1719ff0b6d, 2026-12-13",
+  "sourceSha256": "5290f704bf7a2d9b2b941b03850ab151794b2a78c492fd3639e25b0cab1f45d4",
+  "rewrite": {
+    "from": "@/lib/",
+    "to": "@/fixtures/engine/backend/lib/"
+  },
+  "sha256": "5290f704bf7a2d9b2b941b03850ab151794b2a78c492fd3639e25b0cab1f45d4"
+}

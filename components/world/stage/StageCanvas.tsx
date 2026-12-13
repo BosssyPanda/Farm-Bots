@@ -1,0 +1,172 @@
+"use client";
+
+import { Suspense, useMemo, useState, type HTMLAttributes, type ReactElement, type ReactNode } from "react";
+import type { RunPhase } from "@/components/world/bossy/prep";
+import { PinNote } from "@/components/world/cursor/PinNote";
+import { TileTooltip } from "@/components/world/cursor/TileTooltip";
+import { FieldBoard } from "@/components/world/fallback/FieldBoard";
+import { useWebGL } from "@/components/world/fallback/webgl";
+import { islandReplayOf, type IslandReplay } from "@/components/world/islands/islandReplay";
+import { getIsland, type IslandId } from "@/components/world/islands/registry";
+import { useIslandView, type IslandViewState } from "@/components/world/islands/useIslandView";
+import { MapSky } from "@/components/world/map/MapSky";
+import { useRunReplay } from "@/components/world/run/useRunReplay";
+import styles from "@/components/world/scene/scene.module.css";
+import { createSceneActivity, type SceneActivity } from "@/components/world/scene/sceneBridge";
+import { FrameHold } from "@/components/world/scene/SceneReveal";
+import { SCENE_THEME } from "@/components/world/scene/sceneTheme";
+import { useReducedMotion } from "@/components/world/scene/useReducedMotion";
+import { WorldCanvas } from "@/components/world/scene/WorldCanvas";
+import { WORLD_STRINGS as S, islandSceneLabel } from "@/components/world/worldStrings";
+import type { WorldInsets } from "./insets";
+import { LazyIslandContents, LazyMapContents } from "./lazyContents";
+import {
+  useStageMapHighlight,
+  useStageReplay,
+  useStageRunPhase,
+  useStageSuggestedNext,
+  useStageWorldInsets,
+} from "./stageInputs";
+import { stageRunFor } from "./stageRun";
+import type { StageShown } from "./stageView";
+
+export interface StageCanvasProps {
+  readonly view: StageShown;
+}
+
+interface StageState {
+  readonly islandId: IslandId | null;
+  readonly activity: SceneActivity;
+  readonly reducedMotion: boolean;
+  /** Null until the WebGL probe has run. */
+  readonly webgl: boolean | null;
+  readonly insets: WorldInsets;
+  readonly highlighted: IslandId | null;
+  readonly suggested: IslandId | null;
+  readonly runPhase: RunPhase;
+  readonly replay: IslandReplay;
+  readonly island: IslandViewState;
+  readonly mapReady: boolean;
+  readonly onMapReady: (ready: boolean) => void;
+}
+
+/**
+ * The stage's inputs and replay. The reply replays only on its own island (stageRun.ts), and it autoplays
+ * once that island is drawn, never unseen while the scene is still being set up.
+ */
+function useStageState(view: StageShown): StageState {
+  const islandId = view.kind === "island" ? view.id : null;
+  const [activity] = useState(createSceneActivity);
+  const [mapReady, setMapReady] = useState(false);
+  const stageReplay = useStageReplay();
+  const island = useIslandView(islandId);
+  const stageRun = stageRunFor(islandId, stageReplay);
+  const run = useRunReplay(stageRun.run, stageRun.key, stageRun.autoplay && island.ready);
+  const replay = useMemo(() => islandReplayOf(run.clock, run.display), [run]);
+  const reducedMotion = useReducedMotion();
+  const webgl = useWebGL(false);
+  const insets = useStageWorldInsets();
+  const highlighted = useStageMapHighlight();
+  const suggested = useStageSuggestedNext();
+  const runPhase = useStageRunPhase();
+  return { islandId, activity, reducedMotion, webgl, insets, highlighted, suggested, runPhase, replay, island, mapReady, onMapReady: setMapReady };
+}
+
+/** The area the docked panels leave visible; the 2D board and the pin note sit inside it. */
+function VisibleArea({ insets, children }: { readonly insets: WorldInsets; readonly children: ReactNode }): ReactElement {
+  return (
+    <div className={styles.visibleArea} style={{ top: insets.top, right: insets.right, bottom: insets.bottom, left: insets.left }}>
+      {children}
+    </div>
+  );
+}
+
+/** Inside the canvas: the view's contents, each loaded on first use; frames hold while that code loads. */
+function StageContents({ stage }: { readonly stage: StageState }): ReactElement {
+  const { islandId, activity, reducedMotion, insets } = stage;
+  return (
+    <Suspense fallback={<FrameHold activity={activity} />}>
+      {islandId === null ? (
+        <LazyMapContents
+          highlighted={stage.highlighted}
+          suggested={stage.suggested}
+          activity={activity}
+          reducedMotion={reducedMotion}
+          insets={insets}
+          onPlaced={stage.onMapReady}
+        />
+      ) : (
+        <LazyIslandContents
+          key={islandId}
+          islandId={islandId}
+          replay={stage.replay}
+          activity={activity}
+          bridge={stage.island.bridge}
+          reducedMotion={reducedMotion}
+          runPhase={stage.runPhase}
+          insets={insets}
+          pin={stage.island.pin}
+          onReady={stage.island.onReady}
+        />
+      )}
+    </Suspense>
+  );
+}
+
+type RegionProps = HTMLAttributes<HTMLDivElement> & { readonly "data-island"?: IslandId; readonly "data-highlighted"?: string };
+
+/**
+ * The root's role and state: an island with WebGL is a focusable application (sceneKeys.ts); the map, and an
+ * island drawn as the 2D board, are pictures (their canvas or board carries the image role and name).
+ */
+function regionProps(stage: StageState, label: string): RegionProps {
+  const { islandId, webgl, island } = stage;
+  if (islandId === null) return { "aria-busy": webgl !== false && !stage.mapReady, "data-highlighted": stage.highlighted ?? "" };
+  if (webgl === false) return { "aria-busy": false, "data-island": islandId };
+  return {
+    role: "application",
+    tabIndex: 0,
+    "aria-label": label,
+    "aria-busy": !island.ready,
+    "data-island": islandId,
+    onKeyDown: (event) => island.onKeyDown(event, stage.replay.field),
+  };
+}
+
+/**
+ * The stage's one canvas (brief-world-w4 step 0): it stays mounted while the view moves between the map
+ * and the islands, and only its contents change. The camera centres the scene in the area the docked panels
+ * leave (insets.ts). Without WebGL, or while the context is lost, the island shows the 2D board and the map
+ * its sky.
+ */
+export function StageCanvas({ view }: StageCanvasProps): ReactElement {
+  const stage = useStageState(view);
+  const { islandId, webgl, replay, insets } = stage;
+  const label = islandId === null ? S.mapLabel : islandSceneLabel(getIsland(islandId).name);
+  const fallback =
+    islandId === null ? (
+      <MapSky />
+    ) : (
+      <VisibleArea insets={insets}>
+        <FieldBoard display={replay.display} clock={replay.clock} label={label} />
+      </VisibleArea>
+    );
+  return (
+    <div className={styles.stageRoot} style={SCENE_THEME} data-stage-view={view.kind} {...regionProps(stage, label)}>
+      {webgl === true ? (
+        <WorldCanvas activity={stage.activity} reducedMotion={stage.reducedMotion} label={islandId === null ? label : undefined} whenLost={fallback}>
+          <StageContents stage={stage} />
+        </WorldCanvas>
+      ) : null}
+      {webgl === false ? fallback : null}
+      {islandId === null ? null : (
+        <>
+          <TileTooltip display={replay.display} clock={replay.clock} plot={replay.field.plot} />
+          <VisibleArea insets={insets}>
+            <PinNote refused={stage.island.refused} />
+          </VisibleArea>
+        </>
+      )}
+    </div>
+  );
+}

@@ -1,6 +1,8 @@
 /**
  * Concept progress as a ring: the arc covers done of total. Decorative
  * (aria-hidden): the text beside it carries the numbers. Static: no motion.
+ * done is null while the count is not known (the save not read yet, or not
+ * loadable): the track alone, claiming nothing.
  */
 import type { ReactElement } from "react";
 
@@ -11,14 +13,18 @@ const STROKE_PX = 4;
 const START_DEG = -90;
 
 export interface ProgressRingProps {
-  readonly done: number;
+  /** null: not known yet. */
+  readonly done: number | null;
   readonly total: number;
   readonly className?: string;
 }
 
-function checkCounts(done: number, total: number): void {
+/** data-progress while the count is not known. */
+export const UNKNOWN_PROGRESS = "unknown";
+
+function checkCounts(done: number | null, total: number): void {
   if (!Number.isInteger(total) || total < 1) throw new RangeError(`progress total must be a positive integer, got ${total}`);
-  if (!Number.isInteger(done) || done < 0 || done > total) {
+  if (done !== null && (!Number.isInteger(done) || done < 0 || done > total)) {
     throw new RangeError(`progress done must be an integer from 0 to ${total}, got ${done}`);
   }
 }
@@ -36,11 +42,11 @@ export function ProgressRing({ done, total, className }: ProgressRingProps): Rea
       fill="none"
       aria-hidden="true"
       focusable="false"
-      data-progress={`${done}/${total}`}
+      data-progress={done === null ? UNKNOWN_PROGRESS : `${done}/${total}`}
       className={className}
     >
       <circle cx={center} cy={center} r={radius} stroke="currentColor" strokeWidth={STROKE_PX} className="text-ink/20" />
-      {done > 0 && (
+      {done !== null && done > 0 && (
         <circle
           cx={center}
           cy={center}

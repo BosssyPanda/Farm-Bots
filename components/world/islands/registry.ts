@@ -9,9 +9,18 @@ import { REGISTRY_INPUTS, parseRegistry } from "./worldFields.mjs";
 
 export type { IslandId } from "@/fixtures/engine/first-pass/types";
 
+/**
+ * "placeholder": stand-in primitives for testing mechanics. Changes to "approved" only after the founder
+ * approves the island's real look (founder ruling 2026-12-12; worldFields.mjs ISLAND_LOOKS).
+ */
+export type IslandLook = "placeholder" | "approved";
+/** "coming-soon" until the island's look is approved; then "playable". Progression locks are separate. */
+export type IslandAvailability = "coming-soon" | "playable";
+
 export interface IslandWorld {
   readonly v: 1;
   readonly id: IslandId;
+  readonly look: IslandLook;
   readonly anchor: { readonly x: number; readonly z: number };
   readonly radius: number;
   readonly model: string | null;
@@ -22,6 +31,7 @@ export interface IslandWorld {
 }
 
 export interface IslandEntry extends CatalogIsland {
+  readonly availability: IslandAvailability;
   readonly world: IslandWorld;
 }
 
@@ -46,4 +56,9 @@ export function getIsland(id: IslandId): IslandEntry {
 
 export function isIslandId(value: string): value is IslandId {
   return BY_ID.has(value);
+}
+
+/** Whether the island's real look is approved, so its scene may show outside /dev/. */
+export function isPlayable(id: IslandId): boolean {
+  return getIsland(id).availability === "playable";
 }

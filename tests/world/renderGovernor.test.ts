@@ -20,9 +20,10 @@ const still: GovernorInput = {
   hoverChanged: false,
   frameChanged: false,
   ambient: false,
+  waiting: false,
 };
 
-const motionInputs = ["playing", "cameraMoving", "bossyMoving", "liftMoving", "hoverChanged", "frameChanged"] as const;
+const motionInputs = ["playing", "waiting", "cameraMoving", "bossyMoving", "liftMoving", "hoverChanged", "frameChanged"] as const;
 const changeInputs = ["cameraMoving", "bossyMoving", "liftMoving", "hoverChanged", "frameChanged"] as const;
 const everything: GovernorInput = {
   ...still,
@@ -33,6 +34,7 @@ const everything: GovernorInput = {
   hoverChanged: true,
   frameChanged: true,
   ambient: true,
+  waiting: true,
 };
 
 describe("decideFrameRate", () => {
@@ -60,6 +62,11 @@ describe("decideFrameRate", () => {
   it("stops under reduced motion while nothing changes, even during playback and with ambient scenery", () => {
     expect(decideFrameRate({ ...still, reducedMotion: true })).toBe(0);
     expect(decideFrameRate({ ...still, reducedMotion: true, playing: true, ambient: true })).toBe(0);
+  });
+
+  it("keeps a waiting run's still prep pose at 0 fps under reduced motion, and idle stays at 0 with nothing changing", () => {
+    expect(decideFrameRate({ ...still, reducedMotion: true, waiting: true })).toBe(0);
+    expect(decideFrameRate({ ...still, waiting: false })).toBe(0);
   });
 
   it.each(changeInputs)("draws under reduced motion when %s", (input) => {

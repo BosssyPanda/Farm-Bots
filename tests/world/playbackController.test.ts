@@ -11,12 +11,12 @@ import {
   type PlaybackSpeed,
   type Seekable,
 } from "@/lib/sim/playbackController";
-import { FREE_PLOT } from "@/lib/sim/types";
+import { FREE_PLOT_START } from "@/lib/sim/types";
 
 function modelOf(name: HandoffEnvelopeName): FarmModel {
   const run = readHandoffEnvelope(name).run;
   if (run === null) throw new Error(`${name} has no run`);
-  return new FarmModel(run.frames, FREE_PLOT);
+  return new FarmModel(run.frames, FREE_PLOT_START);
 }
 
 /** A Seekable with no farm behind it, for timing tests. */

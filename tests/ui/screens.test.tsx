@@ -1,16 +1,24 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import SettingsPage, { metadata as settingsMetadata } from "@/app/settings/page";
 import { SETTINGS_COPY } from "@/app/settings/copy";
 import TitlePage, { metadata as titleMetadata } from "@/app/title/page";
 import { TITLE_COPY } from "@/app/title/copy";
 import { SHELL_COPY } from "@/components/screens/copy";
-import { getSettings, resetSettings } from "@/lib/stores/settings";
+import styles from "@/components/screens/shell.module.css";
+import { getSettings } from "@/lib/stores/settings";
+import { PREFS_KEY } from "@/lib/ui/prefsStorage";
+import { resetShellState, stubShellGlobals } from "./lib/shellEnv";
 
 vi.mock("@/lib/audio/bus", () => ({ getAudioBus: () => ({ playSfx: () => undefined, unlock: async () => "running" }) }));
+vi.mock("@/components/screens/worldStage", () => import("./lib/worldStageMock"));
+
+beforeEach(() => {
+  stubShellGlobals();
+});
 
 afterEach(() => {
-  resetSettings();
+  resetShellState();
 });
 
 describe("/title", () => {
@@ -21,17 +29,57 @@ describe("/title", () => {
     expect(within(main).getByRole("link", { name: TITLE_COPY.play })).toHaveAttribute("href", "/map");
     expect(within(main).getByRole("link", { name: TITLE_COPY.settings })).toHaveAttribute("href", "/settings");
     expect(screen.queryByRole("banner")).toBeNull();
+    expect(main.className).toContain(styles.flow);
     expect(titleMetadata.title).toBe(TITLE_COPY.pageTitle);
   });
 });
 
 describe("/settings", () => {
-  it("marks Settings as the current page and says settings reset on reload", () => {
+  it("marks Settings as the current page and says settings are saved in this browser", () => {
     render(<SettingsPage />);
     expect(screen.getByRole("heading", { level: 1, name: SETTINGS_COPY.heading })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: SHELL_COPY.nav.settings })).toHaveAttribute("aria-current", "page");
-    expect(screen.getByText(SETTINGS_COPY.resetNote)).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent(SETTINGS_COPY.savedNote);
+    expect(screen.getByRole("main").className).toContain(styles.flow);
     expect(settingsMetadata.title).toBe(SETTINGS_COPY.pageTitle);
+  });
+
+  it("says beforehand that the next change replaces unreadable saved settings, then saves that change", () => {
+    window.localStorage.setItem(PREFS_KEY, "{not json");
+    render(<SettingsPage />);
+    expect(getSettings().prefsStatus).toBe("unreadable");
+    expect(screen.getByRole("status")).toHaveTextContent(SETTINGS_COPY.unreadableNote);
+    expect(window.localStorage.getItem(PREFS_KEY)).toBe("{not json");
+    fireEvent.click(screen.getByRole("switch", { name: SETTINGS_COPY.mute }));
+    expect(JSON.parse(window.localStorage.getItem(PREFS_KEY) ?? "null")).toMatchObject({ v: 1, muted: true });
+    expect(screen.getByRole("status")).toHaveTextContent(SETTINGS_COPY.savedNote);
+  });
+
+  it("says changes last until reload where the browser refuses storage, and still applies them", () => {
+    const denied = (): never => {
+      throw new DOMException("denied", "SecurityError");
+    };
+    const reads = vi.spyOn(Storage.prototype, "getItem").mockImplementation(denied);
+    const writes = vi.spyOn(Storage.prototype, "setItem").mockImplementation(denied);
+    try {
+      render(<SettingsPage />);
+      expect(getSettings().prefsStatus).toBe("unavailable");
+      expect(screen.getByRole("status")).toHaveTextContent(SETTINGS_COPY.unavailableNote);
+      expect(SETTINGS_COPY.unavailableNote).toBe("This browser does not allow saving settings, so changes last until you reload.");
+      fireEvent.click(screen.getByRole("switch", { name: SETTINGS_COPY.mute }));
+      expect(getSettings()).toMatchObject({ muted: true, prefsStatus: "unavailable" });
+      expect(screen.getByRole("status")).toHaveTextContent(SETTINGS_COPY.unavailableNote);
+    } finally {
+      reads.mockRestore();
+      writes.mockRestore();
+    }
+  });
+
+  it("saves a change in this browser at once", () => {
+    render(<SettingsPage />);
+    fireEvent.click(screen.getByRole("switch", { name: SETTINGS_COPY.mute }));
+    expect(JSON.parse(window.localStorage.getItem(PREFS_KEY) ?? "null")).toMatchObject({ v: 1, muted: true });
+    expect(getSettings().prefsStatus).toBe("stored");
   });
 
   it("switches the motion override", () => {

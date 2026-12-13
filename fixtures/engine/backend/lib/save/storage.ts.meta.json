@@ -1,0 +1,11 @@
+{
+  "label": "code: real backend module, copy of lib/save/storage.ts with its @/lib/ import prefix rewritten to @/fixtures/engine/backend/lib/ (0 occurrences; reversing it restores the source bytes)",
+  "removedBy": "chore/m2-reconcile (import lib/save/storage.ts instead)",
+  "provenance": "backend handoff 4 step10/lib/save/storage.ts (sha256 661ce761a99f4d5705348525d8d2e512aa0b250c6dcb29d49af6feffca4e6aaf), m1-foundation 8b037fd, engineHash 8291dc1719ff0b6d, 2026-12-13",
+  "sourceSha256": "661ce761a99f4d5705348525d8d2e512aa0b250c6dcb29d49af6feffca4e6aaf",
+  "rewrite": {
+    "from": "@/lib/",
+    "to": "@/fixtures/engine/backend/lib/"
+  },
+  "sha256": "661ce761a99f4d5705348525d8d2e512aa0b250c6dcb29d49af6feffca4e6aaf"
+}

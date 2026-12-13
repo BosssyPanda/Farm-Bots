@@ -2,6 +2,36 @@
 
 export type TypeRole = "display" | "ui" | "code";
 
+/** How the shell places its panels: flush to the window edges, or inset as cards. */
+export type ShellArrangement = "docked" | "floating";
+/** The shell's layers, bottom to top. */
+export type ShellLayer = "world" | "panels" | "chrome" | "overlay";
+
+/** tokens.json layout.shell: the lane's provisional app-shell numbers (the founder rules on mockups). */
+export interface ShellTokens {
+  readonly status: string;
+  /** One of SHELL_ARRANGEMENTS; deriveShell refuses anything else. */
+  readonly arrangement: string;
+  readonly chromeHeightPx: number;
+  readonly panelInsetPx: number;
+  readonly panelGapPx: number;
+  readonly zIndex: Readonly<Record<ShellLayer, number>>;
+}
+
+export interface ShellLength {
+  readonly px: number;
+  /** The same length in rem, so it follows the text size. */
+  readonly value: string;
+}
+
+export interface DerivedShell {
+  readonly arrangement: ShellArrangement;
+  readonly chromeHeight: ShellLength;
+  readonly panelInset: ShellLength;
+  readonly panelGap: ShellLength;
+  readonly zIndex: Readonly<Record<ShellLayer, number>>;
+}
+
 export interface TypeTokens {
   readonly family: string;
   readonly weights: readonly number[];
@@ -20,6 +50,7 @@ export interface DesignTokens {
     readonly cockpitColumnsPx: { readonly left: readonly number[]; readonly right: readonly number[] };
     readonly focusRingPx: number;
     readonly minTargetPx: number;
+    readonly shell: ShellTokens;
   };
   readonly feel: {
     readonly pressSinkPx: number;
@@ -122,9 +153,15 @@ export interface DerivedTheme {
     readonly offset: number;
     /** Spread of the halo box-shadow: covers the offset gap, the ring and focus.haloPx beyond. */
     readonly haloPx: number;
+    /** outline-offset of the inset ring (negative): the ring sits focus.haloPx inside the edge. */
+    readonly insetOffset: number;
     readonly haloColor: string;
   };
+  readonly shell: DerivedShell;
 }
 
+export const SHELL_ARRANGEMENTS: readonly ShellArrangement[];
+export const SHELL_LAYERS: readonly ShellLayer[];
+export function deriveShell(layout: DesignTokens["layout"]): DerivedShell;
 export function deriveTheme(tokens: DesignTokens): DerivedTheme;
 export function renderThemeCss(theme: DerivedTheme): string;

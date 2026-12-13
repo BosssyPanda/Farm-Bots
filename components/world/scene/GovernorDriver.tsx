@@ -44,6 +44,7 @@ function inputFor(now: Shown, shown: Shown, props: GovernorDriverProps): Governo
     hoverChanged: now.hover !== shown.hover,
     frameChanged: now.target !== shown.target || now.frameIndex !== shown.frameIndex,
     ambient: motion.ambient,
+    waiting: motion.waiting,
   };
 }
 

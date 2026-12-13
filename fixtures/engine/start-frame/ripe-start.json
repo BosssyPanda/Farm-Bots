@@ -1,0 +1,139 @@
+{
+  "frames": [
+    {
+      "t": 1,
+      "a": "move",
+      "x": 1,
+      "y": 0,
+      "d": {},
+      "w": {}
+    },
+    {
+      "t": 2,
+      "a": "harvest",
+      "x": 1,
+      "y": 0,
+      "d": {
+        "1,0": {
+          "crop": "NONE",
+          "plantedAt": -1,
+          "moisture": 0
+        }
+      },
+      "w": {
+        "harvested": 1
+      }
+    },
+    {
+      "t": 3,
+      "a": "move",
+      "x": 2,
+      "y": 0,
+      "d": {},
+      "w": {}
+    },
+    {
+      "t": 4,
+      "a": "harvest",
+      "x": 2,
+      "y": 0,
+      "d": {
+        "2,0": {
+          "crop": "NONE",
+          "plantedAt": -1,
+          "moisture": 0
+        }
+      },
+      "w": {
+        "harvested": 2
+      }
+    },
+    {
+      "t": 5,
+      "a": "move",
+      "x": 2,
+      "y": 1,
+      "d": {},
+      "w": {}
+    },
+    {
+      "t": 7,
+      "a": "plant",
+      "x": 2,
+      "y": 1,
+      "d": {
+        "2,1": {
+          "crop": "WHEAT",
+          "plantedAt": 7,
+          "moisture": 0
+        }
+      },
+      "w": {}
+    },
+    {
+      "t": 7,
+      "a": "end",
+      "x": 2,
+      "y": 1,
+      "d": {
+        "1,0": {
+          "crop": "NONE",
+          "plantedAt": -1,
+          "moisture": 0
+        },
+        "2,0": {
+          "crop": "NONE",
+          "plantedAt": -1,
+          "moisture": 0
+        },
+        "2,1": {
+          "crop": "WHEAT",
+          "plantedAt": 7,
+          "moisture": 0
+        }
+      },
+      "w": {
+        "harvested": 2
+      },
+      "shelf": null
+    }
+  ],
+  "frameCount": 7,
+  "framesTruncated": false,
+  "ticks": 7,
+  "tickLimit": 10000,
+  "stdout": "",
+  "stdoutTruncated": false,
+  "runtimeError": null,
+  "watchNamesDropped": 0,
+  "start": {
+    "width": 5,
+    "height": 3,
+    "x": 0,
+    "y": 0,
+    "d": {
+      "1,0": {
+        "crop": "WHEAT",
+        "plantedAt": -4,
+        "moisture": 0
+      },
+      "2,0": {
+        "crop": "CORN",
+        "plantedAt": -6,
+        "moisture": 0
+      },
+      "4,0": {
+        "crop": "PUMPKIN",
+        "plantedAt": -3,
+        "moisture": 0
+      },
+      "0,2": {
+        "crop": "CARROT",
+        "plantedAt": -5,
+        "moisture": 0
+      }
+    },
+    "shelf": null,
+    "ledger": null
+  }
+}

@@ -2,24 +2,25 @@
  * FIXTURE RunController: the contract's exact RunController semantics (contract v2, RunController
  * section) over canned replies, until backend's lib/client/runController.ts (M1 step 10) replaces it at
  * chore/m2-reconcile. Every run it answers must show FIXTURE_RUN_LABEL: the run bar's FIXTURE control
- * picks the reply, never the player's code.
+ * picks the reply, never the player's code. A reply build that fails (a broken source, or a reply the
+ * contract's parseEnvelope refuses) lands as the run API's infra_error, with the error kept in lastError.
  */
 import { buildFixtureReply, cannedServerReply, type FixtureOutcome } from "./fixtureReplies";
-import type {
-  RunController,
-  RunControllerState,
-  RunDone,
-  RunEnd,
-  RunIdle,
-  RunResponseV2,
-  RunRunning,
-  RunSubmissionV2,
-  SubmitResult,
+import {
+  mintRunId as mintServerRunId,
+  type RunController,
+  type RunControllerState,
+  type RunDone,
+  type RunEnd,
+  type RunIdle,
+  type RunResponseV2,
+  type RunRunning,
+  type RunSubmissionV2,
+  type SubmitResult,
 } from "@/lib/ui/runTypes";
 
 /** DRAFT feel value: the shortest wait, long enough for Bossy's prep and the run bar timer to read. */
 export const FIXTURE_DELAY_MS = 2400;
-const RUN_ID_PREFIX = "fixture-";
 
 /** What setTimer returns: a number in browsers, a Timeout object in Node (whichever setTimeout overload applies). */
 export type TimerHandle = number | NodeJS.Timeout;
@@ -40,7 +41,7 @@ export interface FixtureRunControllerOptions {
   readonly setTimer?: (callback: () => void, ms: number) => TimerHandle;
   /** Default clearTimeout. */
   readonly clearTimer?: (handle: TimerHandle) => void;
-  /** Default `fixture-<n>`, n counting from 1 per controller. */
+  /** Default: the contract's mintRunId, 24 base64url characters as the server mints them. */
   readonly mintRunId?: () => string;
   /** Default buildFixtureReply. Tests inject failures here. */
   readonly buildReply?: FixtureReplyBuilder;
@@ -68,7 +69,6 @@ export class FixtureRunController implements RunController {
   private state: RunControllerState = IDLE;
   private flight: Flight | null = null;
   private flights = 0;
-  private minted = 0;
   private error: unknown = null;
   private readonly listeners = new Set<(state: RunControllerState) => void>();
   private readonly outcome: () => FixtureOutcome;
@@ -89,7 +89,7 @@ export class FixtureRunController implements RunController {
     this.now = options.now ?? (() => performance.now());
     this.setTimer = options.setTimer ?? ((callback, ms) => setTimeout(callback, ms));
     this.clearTimer = options.clearTimer ?? ((handle) => clearTimeout(handle));
-    this.mintRunId = options.mintRunId ?? (() => `${RUN_ID_PREFIX}${++this.minted}`);
+    this.mintRunId = options.mintRunId ?? mintServerRunId;
     this.buildReply = options.buildReply ?? buildFixtureReply;
   }
 

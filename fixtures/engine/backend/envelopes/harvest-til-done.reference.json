@@ -1,0 +1,334 @@
+{
+  "v": 2,
+  "runId": "9gGQKGYZSQ5sUo65z_6_oSOZ",
+  "objectiveId": "harvest-til-done",
+  "status": "ok",
+  "diagnostics": [],
+  "run": {
+    "start": {
+      "width": 8,
+      "height": 3,
+      "x": 0,
+      "y": 0,
+      "d": {
+        "0,0": {
+          "crop": "CARROT",
+          "plantedAt": -5,
+          "moisture": 0
+        },
+        "1,0": {
+          "crop": "CORN",
+          "plantedAt": -6,
+          "moisture": 0
+        },
+        "2,0": {
+          "crop": "CARROT",
+          "plantedAt": -5,
+          "moisture": 0
+        },
+        "3,0": {
+          "crop": "CARROT",
+          "plantedAt": -5,
+          "moisture": 0
+        },
+        "4,0": {
+          "crop": "PUMPKIN",
+          "plantedAt": -10,
+          "moisture": 0
+        },
+        "5,0": {
+          "crop": "WHEAT",
+          "plantedAt": -4,
+          "moisture": 0
+        },
+        "7,0": {
+          "crop": "PUMPKIN",
+          "plantedAt": -10,
+          "moisture": 0
+        }
+      },
+      "shelf": null,
+      "ledger": null
+    },
+    "frames": [
+      {
+        "t": 0,
+        "a": "scan",
+        "x": 0,
+        "y": 0,
+        "d": {},
+        "w": {}
+      },
+      {
+        "t": 2,
+        "a": "harvest",
+        "x": 0,
+        "y": 0,
+        "d": {
+          "0,0": {
+            "crop": "NONE",
+            "plantedAt": -1,
+            "moisture": 0
+          }
+        },
+        "w": {}
+      },
+      {
+        "t": 3,
+        "a": "move",
+        "x": 1,
+        "y": 0,
+        "d": {},
+        "w": {}
+      },
+      {
+        "t": 3,
+        "a": "scan",
+        "x": 1,
+        "y": 0,
+        "d": {},
+        "w": {}
+      },
+      {
+        "t": 5,
+        "a": "harvest",
+        "x": 1,
+        "y": 0,
+        "d": {
+          "1,0": {
+            "crop": "NONE",
+            "plantedAt": -1,
+            "moisture": 0
+          }
+        },
+        "w": {}
+      },
+      {
+        "t": 6,
+        "a": "move",
+        "x": 2,
+        "y": 0,
+        "d": {},
+        "w": {}
+      },
+      {
+        "t": 6,
+        "a": "scan",
+        "x": 2,
+        "y": 0,
+        "d": {},
+        "w": {}
+      },
+      {
+        "t": 8,
+        "a": "harvest",
+        "x": 2,
+        "y": 0,
+        "d": {
+          "2,0": {
+            "crop": "NONE",
+            "plantedAt": -1,
+            "moisture": 0
+          }
+        },
+        "w": {}
+      },
+      {
+        "t": 9,
+        "a": "move",
+        "x": 3,
+        "y": 0,
+        "d": {},
+        "w": {}
+      },
+      {
+        "t": 9,
+        "a": "scan",
+        "x": 3,
+        "y": 0,
+        "d": {},
+        "w": {}
+      },
+      {
+        "t": 11,
+        "a": "harvest",
+        "x": 3,
+        "y": 0,
+        "d": {
+          "3,0": {
+            "crop": "NONE",
+            "plantedAt": -1,
+            "moisture": 0
+          }
+        },
+        "w": {}
+      },
+      {
+        "t": 12,
+        "a": "move",
+        "x": 4,
+        "y": 0,
+        "d": {},
+        "w": {}
+      },
+      {
+        "t": 12,
+        "a": "scan",
+        "x": 4,
+        "y": 0,
+        "d": {},
+        "w": {}
+      },
+      {
+        "t": 14,
+        "a": "harvest",
+        "x": 4,
+        "y": 0,
+        "d": {
+          "4,0": {
+            "crop": "NONE",
+            "plantedAt": -1,
+            "moisture": 0
+          }
+        },
+        "w": {}
+      },
+      {
+        "t": 15,
+        "a": "move",
+        "x": 5,
+        "y": 0,
+        "d": {},
+        "w": {}
+      },
+      {
+        "t": 15,
+        "a": "scan",
+        "x": 5,
+        "y": 0,
+        "d": {},
+        "w": {}
+      },
+      {
+        "t": 17,
+        "a": "harvest",
+        "x": 5,
+        "y": 0,
+        "d": {
+          "5,0": {
+            "crop": "NONE",
+            "plantedAt": -1,
+            "moisture": 0
+          }
+        },
+        "w": {}
+      },
+      {
+        "t": 18,
+        "a": "move",
+        "x": 6,
+        "y": 0,
+        "d": {},
+        "w": {}
+      },
+      {
+        "t": 18,
+        "a": "scan",
+        "x": 6,
+        "y": 0,
+        "d": {},
+        "w": {}
+      },
+      {
+        "t": 18,
+        "a": "end",
+        "x": 6,
+        "y": 0,
+        "d": {
+          "0,0": {
+            "crop": "NONE",
+            "plantedAt": -1,
+            "moisture": 0
+          },
+          "1,0": {
+            "crop": "NONE",
+            "plantedAt": -1,
+            "moisture": 0
+          },
+          "2,0": {
+            "crop": "NONE",
+            "plantedAt": -1,
+            "moisture": 0
+          },
+          "3,0": {
+            "crop": "NONE",
+            "plantedAt": -1,
+            "moisture": 0
+          },
+          "4,0": {
+            "crop": "NONE",
+            "plantedAt": -1,
+            "moisture": 0
+          },
+          "5,0": {
+            "crop": "NONE",
+            "plantedAt": -1,
+            "moisture": 0
+          }
+        },
+        "w": {},
+        "shelf": null
+      }
+    ],
+    "frameCount": 20,
+    "framesTruncated": false,
+    "ticks": 18,
+    "tickLimit": 5000,
+    "stdout": "",
+    "stdoutTruncated": false,
+    "runtimeError": null,
+    "watchNamesDropped": 0,
+    "call": null
+  },
+  "verdict": {
+    "passed": true,
+    "checks": [
+      {
+        "id": "completes",
+        "passed": true,
+        "message": null
+      },
+      {
+        "id": "harvested-the-run",
+        "passed": true,
+        "message": null
+      },
+      {
+        "id": "stopped-at-the-gap",
+        "passed": true,
+        "message": null
+      },
+      {
+        "id": "harvested-in-a-loop",
+        "passed": true,
+        "message": null
+      }
+    ],
+    "seed": 2771440944952816,
+    "codeHash": "45e40c9c0e20a51e",
+    "ops": {
+      "compares": 0,
+      "swaps": 0,
+      "probes": 0
+    },
+    "cases": {
+      "passed": 24,
+      "total": 24
+    }
+  },
+  "meta": {
+    "engineHash": "8291dc1719ff0b6d",
+    "elapsedMs": 328,
+    "frameBytes": 1534
+  }
+}

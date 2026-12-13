@@ -1,67 +1,124 @@
 /**
- * Run helpers for the loop tests: [qa]'s canned FIXTURE replies, committed exactly as the
- * FixtureRunController commits them, and a fake RunController the test lands replies on by hand.
+ * Run and save helpers for the [ui] tests, on [qa]'s FIXTURE kit (lib/ui/run/kit.ts: backend's real run
+ * controller, save store and reducer): a kit whose replies wait until release(), one run to its RunDone,
+ * saves built from a fresh one, and a fake save store for the snapshots the memory store never produces
+ * (an old-save notice, a save that would not load, a conflict, a refused write).
  */
-import { buildFixtureReply, type FixtureOutcome } from "@/lib/ui/run/fixtureReplies";
-import type { RunController, RunControllerState, RunDone, RunEnd, RunSubmissionV2, SubmitResult } from "@/lib/ui/runTypes";
+import { vi, type Mock } from "vitest";
+import { createFixtureKit, type FixtureKit, type FixtureRunOutcome, type TimerHandle } from "@/lib/ui/run/kit";
+import type { ReplaceResult, RunDone, RunSubmissionV2, SaveSnapshot, SaveStore, SaveV2, UpdateResult } from "@/lib/ui/runTypes";
 
-/** `outcome`'s canned reply to `submission`: saveCommitted on status ok for the same objective (C15). */
-export async function fixtureDone(outcome: FixtureOutcome, submission: RunSubmissionV2): Promise<RunDone> {
-  const response = await buildFixtureReply(outcome, submission, `fixture-${outcome}`);
-  const saveCommitted = response.status === "ok" && response.objectiveId === submission.objectiveId;
-  return { phase: "done", submission, response, saveCommitted };
+type ObjectiveProgress = SaveV2["progress"]["objectives"][string];
+type ConceptProgress = SaveV2["progress"]["concepts"][string];
+
+export interface ManualKit {
+  readonly kit: FixtureKit;
+  /** Lands every reply whose timer is waiting. */
+  readonly release: () => void;
+  /** Replies waiting on their timer. */
+  readonly waiting: () => number;
 }
 
-interface Flight {
-  readonly submission: RunSubmissionV2;
-  readonly settle: (end: RunEnd) => void;
+/** A fresh kit whose FIXTURE replies wait until release(); `clock` is its run timer's (default performance.now). */
+export function manualKit(clock?: () => number): ManualKit {
+  const timers = new Map<number, () => void>();
+  let last = 0;
+  const kit = createFixtureKit({
+    clock,
+    setTimer: (callback) => {
+      last += 1;
+      timers.set(last, callback);
+      return last as unknown as TimerHandle;
+    },
+    clearTimer: (handle) => {
+      timers.delete(handle as unknown as number);
+    },
+  });
+  const release = (): void => {
+    const due = [...timers.values()];
+    timers.clear();
+    due.forEach((callback) => callback());
+  };
+  return { kit, release, waiting: () => timers.size };
 }
 
-/** The contract's single-flight RunController, with replies landed by reply(). */
-export class FakeRunController implements RunController {
-  readonly submissions: RunSubmissionV2[] = [];
-  aborts = 0;
-  private state: RunControllerState = { phase: "idle" };
-  private flight: Flight | null = null;
+/** One run of `submission` on `kit` with `outcome`'s reply, to its RunDone; throws when refused or aborted. */
+export async function kitDone(kit: FixtureKit, outcome: FixtureRunOutcome, submission: RunSubmissionV2): Promise<RunDone> {
+  kit.setOutcome(outcome);
+  const submitted = kit.controller.submit(submission);
+  if (!submitted.accepted) throw new Error(`the run was refused: ${submitted.reason}`);
+  const end = await submitted.ended;
+  if (end.kind !== "done") throw new Error("the run was aborted");
+  return end.state;
+}
 
-  getState(): RunControllerState {
-    return this.state;
-  }
+/** The save a new player starts with: the memory store's fresh save. */
+export function freshSave(): SaveV2 {
+  const save = createFixtureKit({ delayMs: 0 }).saveStore.getSnapshot().save;
+  if (save === null) throw new Error("a fresh kit has no save");
+  return save;
+}
 
-  subscribe(): () => void {
-    return () => undefined;
-  }
+export function snapshotOf(save: SaveV2 | null, flags: Partial<Omit<SaveSnapshot, "save">> = {}): SaveSnapshot {
+  return { save, oldSaveNotice: false, corrupt: null, conflict: false, writeFailed: false, ...flags };
+}
 
-  submit(submission: RunSubmissionV2): SubmitResult {
-    if (this.flight !== null) return { accepted: false, reason: "already-running" };
-    this.submissions.push(submission);
-    let settle: (end: RunEnd) => void = () => undefined;
-    const ended = new Promise<RunEnd>((resolve) => {
-      settle = resolve;
-    });
-    this.flight = { submission, settle };
-    this.state = { phase: "running", submission, startedAt: 0, elapsedMs: () => 0 };
-    return { accepted: true, ended };
-  }
+const ATTEMPTED: ObjectiveProgress = {
+  status: "open",
+  passes: [],
+  failedRuns: 1,
+  lastRunHash: "fixture-run-hash",
+  solutionUnlocked: false,
+  assistNext: false,
+};
+const UNTOUCHED: ConceptProgress = { credits: 0, failStreak: 0, recapDue: false, mastered: false };
 
-  abort(): void {
-    this.aborts += 1;
-    const flight = this.flight;
-    if (flight === null) return;
-    this.flight = null;
-    this.state = { phase: "idle" };
-    flight.settle({ kind: "aborted" });
-  }
+/** `save` with the objective's progress patched (an attempted objective by default). */
+export function withObjective(save: SaveV2, objectiveId: string, patch: Partial<ObjectiveProgress>): SaveV2 {
+  const objective: ObjectiveProgress = { ...ATTEMPTED, ...save.progress.objectives[objectiveId], ...patch };
+  return { ...save, progress: { ...save.progress, objectives: { ...save.progress.objectives, [objectiveId]: objective } } };
+}
 
-  /** Lands `outcome`'s reply on the run in flight; "dropped" when abort() came while it was built. */
-  async reply(outcome: FixtureOutcome): Promise<"landed" | "dropped"> {
-    const flight = this.flight;
-    if (flight === null) throw new Error("no run in flight");
-    const done = await fixtureDone(outcome, flight.submission);
-    if (this.flight !== flight) return "dropped";
-    this.flight = null;
-    this.state = done;
-    flight.settle({ kind: "done", state: done });
-    return "landed";
-  }
+/** `save` with the concept's progress patched. */
+export function withConcept(save: SaveV2, code: string, patch: Partial<ConceptProgress>): SaveV2 {
+  const concept: ConceptProgress = { ...UNTOUCHED, ...save.progress.concepts[code], ...patch };
+  return { ...save, progress: { ...save.progress, concepts: { ...save.progress.concepts, [code]: concept } } };
+}
+
+export interface FakeSaveStore extends SaveStore {
+  /** Replaces the snapshot and tells the subscribers, as the real store does on a change. */
+  readonly set: (next: SaveSnapshot) => void;
+  readonly update: Mock<SaveStore["update"]>;
+  readonly refresh: Mock<SaveStore["refresh"]>;
+  readonly dismissOldSaveNotice: Mock<SaveStore["dismissOldSaveNotice"]>;
+  readonly replaceWithFresh: Mock<SaveStore["replaceWithFresh"]>;
+}
+
+/** A save store over `initial` that records what the screens ask of it; updates are refused (no-save). */
+export function fakeSaveStore(initial: SaveSnapshot): FakeSaveStore {
+  let snapshot = initial;
+  const listeners = new Set<() => void>();
+  const set = (next: SaveSnapshot): void => {
+    snapshot = next;
+    [...listeners].forEach((listener) => listener());
+  };
+  return {
+    getSnapshot: () => snapshot,
+    subscribe: (listener) => {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+    set,
+    update: vi.fn<SaveStore["update"]>((): UpdateResult => ({ ok: false, reason: "no-save" })),
+    refresh: vi.fn<SaveStore["refresh"]>(() => false),
+    dismissOldSaveNotice: vi.fn<SaveStore["dismissOldSaveNotice"]>(() => set({ ...snapshot, oldSaveNotice: false })),
+    replaceWithFresh: vi.fn<SaveStore["replaceWithFresh"]>((): ReplaceResult => ({ ok: true })),
+  };
+}
+
+/** A fresh kit whose save store is `store` (its controller still commits to its own memory store). */
+export function kitWithStore(store: SaveStore): FixtureKit {
+  return { ...createFixtureKit({ delayMs: 0 }), saveStore: store };
 }

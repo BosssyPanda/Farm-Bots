@@ -6,6 +6,7 @@ import { useEffect, useLayoutEffect, useRef, type ReactElement, type RefObject }
 import { tileCenter, type FieldPlacement } from "@/components/world/cursor/pick";
 import { SOIL_HEIGHT_M } from "@/components/world/islands/base/layout";
 import type { SceneActivity, SceneBridge } from "@/components/world/scene/sceneBridge";
+import { NO_INSETS, visibleViewport, type WorldInsets } from "@/components/world/stage/insets";
 import type { FarmModel } from "@/lib/sim/farmModel";
 import {
   MAX_DISTANCE_M,
@@ -34,6 +35,8 @@ interface CameraRigProps {
   readonly activity: SceneActivity;
   readonly bridge: SceneBridge;
   readonly reducedMotion: boolean;
+  /** Docked panels: the Home view frames the field for the area they leave visible. */
+  readonly insets?: WorldInsets;
 }
 
 function placeAt(rig: CameraControlsImpl, pose: CameraPose, animate: boolean): void {
@@ -49,24 +52,33 @@ function mountedRig(controls: RefObject<CameraControlsImpl | null>): CameraContr
 
 /**
  * The orbit camera (drei CameraControls): FOV 30° looking north, tilt 25-65°, distance 12-42 m. It opens
- * on the Home view (the field plus 1 m at tilt 50° for the current aspect) and registers the F and Home
- * commands with the scene bridge. Moves are instant under reduced motion.
+ * on the Home view (the field plus 1 m at tilt 50° for the visible area's aspect) and registers the F and
+ * Home commands with the scene bridge. Moves are instant under reduced motion.
  */
-export function CameraRig({ field, placement, model, activity, bridge, reducedMotion }: CameraRigProps): ReactElement {
+export function CameraRig({ field, placement, model, activity, bridge, reducedMotion, insets = NO_INSETS }: CameraRigProps): ReactElement {
   const controls = useRef<CameraControlsImpl>(null);
-  const homed = useRef(false);
-  const aspect = useThree((state) => state.size.width / state.size.height);
+  const homedFor = useRef<string | null>(null);
+  const width = useThree((state) => state.size.width);
+  const height = useThree((state) => state.size.height);
+  const visible = visibleViewport({ width, height }, insets);
+  // Nothing visible (panels cover the canvas while they reflow): keep the camera where it is.
+  const aspect = visible === null ? null : visible.width / visible.height;
 
+  // Home once per field: a new run on a plot of another size re-frames; a resize does not.
+  const fieldKey = `${field.centerX},${field.centerZ},${field.width},${field.depth}`;
   useLayoutEffect(() => {
-    if (homed.current) return;
-    homed.current = true;
+    if (aspect === null || homedFor.current === fieldKey) return;
+    homedFor.current = fieldKey;
     placeAt(mountedRig(controls), homePose(field, aspect), false);
-  }, [aspect, field]);
+  }, [aspect, field, fieldKey]);
+  useEffect(() => () => activity.setCameraMoving(false), [activity]);
 
   useEffect(() => {
     const animate = !reducedMotion;
     bridge.setCamera({
-      home: () => placeAt(mountedRig(controls), homePose(field, aspect), animate),
+      home: () => {
+        if (aspect !== null) placeAt(mountedRig(controls), homePose(field, aspect), animate);
+      },
       focusBossy: () => {
         const rig = mountedRig(controls);
         const spot = tileCenter(placement, { x: model.droneX, y: model.droneY });

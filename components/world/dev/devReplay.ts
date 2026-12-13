@@ -1,7 +1,10 @@
-/** Shared by the dev replay pages (/dev/playback, /dev/world): one envelope, two replays of its run. */
+/**
+ * /dev/playback's replay: one envelope, two replays of its run from the free-plot start. /dev/world now uses
+ * useRunReplay; createDevReplay goes once /dev/playback does too (deletion candidate, brief-world-w4 step 5).
+ */
 import type { DevEnvelope } from "@/app/dev/playback/envelopes";
 import { FarmModel } from "@/lib/sim/farmModel";
-import { FREE_PLOT } from "@/lib/sim/types";
+import { FREE_PLOT_START } from "@/lib/sim/types";
 
 /** One envelope's replay: `clock` is what the playback store moves, `display` follows the page's frame. */
 export interface DevReplay {
@@ -13,8 +16,8 @@ export interface DevReplay {
 export function createDevReplay(envelope: DevEnvelope): DevReplay {
   return {
     envelope,
-    clock: new FarmModel(envelope.run.frames, FREE_PLOT),
-    display: new FarmModel(envelope.run.frames, FREE_PLOT),
+    clock: new FarmModel(envelope.run.frames, FREE_PLOT_START),
+    display: new FarmModel(envelope.run.frames, FREE_PLOT_START),
   };
 }
 

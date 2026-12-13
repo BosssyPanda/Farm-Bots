@@ -1,0 +1,181 @@
+/*
+ * The RunController (M1 step 10, AGENTS.md §5.5): the client side of one run. Implements the contract's
+ * RunController interface (lib/runner/contract.ts) with plain TypeScript and no React import.
+ *
+ * - One flight: submit() while a run is in flight is refused and changes nothing; it never queues.
+ * - One server reply per run. It is read with parseRunReply; a transport or HTTP failure becomes an
+ *   infra_error response the controller builds (`infra-network`, `infra-reply`), never an exception.
+ * - The save commits when the reply arrives, before the state turns "done" and so before any playback
+ *   (bug C6): saveStore.update(applyRun(...)). A reply for another objective, a non-ok reply and a malformed
+ *   one leave the save alone (bugs C3, C15); a crash reply moves only the help counters.
+ * - abort() returns to idle at once and settles that run's `ended` with "aborted"; a reply that still arrives
+ *   is dropped and the save does not change.
+ * - Nothing here throws to its caller and `ended` never rejects.
+ */
+
+import { applyRun } from "@/fixtures/engine/backend/lib/game/progress";
+import type { ConceptRegistry } from "@/fixtures/engine/backend/lib/game/registry";
+import {
+  INFRA_NETWORK,
+  INFRA_REPLY,
+  type RunController,
+  type RunControllerState,
+  type RunDone,
+  type RunEnd,
+  type RunResponseV2,
+  type RunRunning,
+  type RunSubmissionV2,
+  type SubmitResult,
+  infraError,
+  parseRunReply,
+} from "@/fixtures/engine/backend/lib/runner/contract";
+import type { SaveStore } from "./saveStore";
+
+/**
+ * How the controller reaches the run API: pass the global `fetch` as is. The controller calls the transport
+ * unbound, because a browser's fetch rejects any other receiver ("Illegal invocation"). The controller passes
+ * the AbortSignal that abort() fires; a transport must reject (or ignore it) when it fires.
+ */
+export type RunTransport = (
+  url: string,
+  init: { method: "POST"; headers: Record<string, string>; body: string; signal: AbortSignal },
+) => Promise<Response>;
+
+export interface RunControllerOptions {
+  readonly fetch: RunTransport;
+  /** A monotonic clock in milliseconds: pass `() => performance.now()`. A bare `performance.now` throws "Illegal invocation" when called. */
+  readonly clock: () => number;
+  /** Epoch milliseconds (Date.now), for the save. */
+  readonly now: () => number;
+  readonly saveStore: SaveStore;
+  readonly registry: ConceptRegistry;
+  /** Receives every error the controller catches (a throwing listener or save update). Default: rethrow in a microtask. */
+  readonly onError?: (error: unknown) => void;
+}
+
+export const RUN_ENDPOINT = "/api/run";
+
+const IDLE: RunControllerState = { phase: "idle" };
+
+export function createRunController(deps: RunControllerOptions): RunController {
+  const onError =
+    deps.onError ??
+    ((error: unknown): void => {
+      queueMicrotask(() => {
+        throw error;
+      });
+    });
+  const listeners = new Set<(state: RunControllerState) => void>();
+  let state: RunControllerState = IDLE;
+  /** The run in flight: its abort handle and the settle function of its `ended` promise. */
+  let flight: { readonly abort: AbortController; readonly settle: (end: RunEnd) => void } | null = null;
+
+  function setState(next: RunControllerState): void {
+    state = next;
+    for (const listener of [...listeners]) {
+      try {
+        listener(next);
+      } catch (error) {
+        onError(error); // a subscriber's failure must not stop the others or the run
+      }
+    }
+  }
+
+  function failure(code: string, message: string, startedAt: number): RunResponseV2 {
+    return infraError(code, message, { engineHash: "", elapsedMs: Math.max(0, Math.round(deps.clock() - startedAt)) });
+  }
+
+  /** The run API's reply, or the infra_error the controller builds. Never throws. */
+  async function requestReply(submission: RunSubmissionV2, signal: AbortSignal, startedAt: number): Promise<RunResponseV2> {
+    let status: number;
+    let text: string;
+    try {
+      // Unbound: called as deps.fetch(...), a browser's fetch would reject deps as its receiver.
+      const transport = deps.fetch;
+      const reply = await transport(RUN_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(submission),
+        signal,
+      });
+      status = reply.status;
+      text = await reply.text();
+    } catch {
+      return failure(INFRA_NETWORK, "The game could not reach the server. Check your connection and run again.", startedAt);
+    }
+    const parsed = parseRunReply(status, text, submission);
+    if (!parsed.ok) {
+      return failure(INFRA_REPLY, `The server's answer could not be read (HTTP ${status}): ${parsed.message}.`, startedAt);
+    }
+    return parsed.value;
+  }
+
+  function submit(submission: RunSubmissionV2): SubmitResult {
+    if (flight !== null) {
+      return { accepted: false, reason: "already-running" };
+    }
+    const startedAt = deps.clock();
+    const abort = new AbortController();
+    let settle: (end: RunEnd) => void = () => undefined;
+    const ended = new Promise<RunEnd>((resolve) => {
+      settle = resolve;
+    });
+    const mine = { abort, settle };
+    flight = mine;
+    const running: RunRunning = {
+      phase: "running",
+      submission,
+      startedAt,
+      elapsedMs: () => Math.max(0, deps.clock() - startedAt),
+    };
+    setState(running);
+
+    void (async () => {
+      let response: RunResponseV2;
+      try {
+        response = await requestReply(submission, abort.signal, startedAt);
+      } catch {
+        response = failure(INFRA_REPLY, "The game could not read the server's answer.", startedAt);
+      }
+      if (flight !== mine) {
+        return; // aborted while the reply was on its way: dropped
+      }
+      let saveCommitted = false;
+      try {
+        const result = deps.saveStore.update((save) => applyRun(save, deps.registry, submission, response, deps.now()).save);
+        saveCommitted = result.ok && result.changed;
+      } catch (error) {
+        onError(error);
+      }
+      flight = null;
+      const done: RunDone = { phase: "done", submission, response, saveCommitted };
+      setState(done);
+      settle({ kind: "done", state: done });
+    })();
+
+    return { accepted: true, ended };
+  }
+
+  function abort(): void {
+    const current = flight;
+    if (current === null) {
+      return;
+    }
+    flight = null;
+    current.abort.abort();
+    setState(IDLE);
+    current.settle({ kind: "aborted" });
+  }
+
+  return {
+    getState: () => state,
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+    submit,
+    abort,
+  };
+}

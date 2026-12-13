@@ -64,6 +64,19 @@ describe("generated island registry", () => {
     );
   });
 
+  it("emits each island's availability from its look: coming soon for a placeholder, playable once approved", () => {
+    const inputs = readRegistryInputs(ROOT);
+    const approved = inputs.worldFiles.map((world) =>
+      world.folder === "home-farm" ? { ...world, value: { ...(world.value as Record<string, unknown>), look: "approved" } } : world,
+    );
+    const registry = buildRegistry({ ...inputs, worldFiles: approved });
+    const availability = Object.fromEntries(registry.islands.map((island) => [island.id, island.availability]));
+    expect(availability["home-farm"]).toBe("playable");
+    expect(Object.values(availability).filter((value) => value === "coming-soon")).toHaveLength(8);
+    expect(committed()).toContain('"availability": "coming-soon"');
+    expect(committed()).not.toContain('"availability": "playable"');
+  });
+
   it("refuses a world.json whose id is not its folder name", () => {
     const inputs = readRegistryInputs(ROOT);
     const moved = inputs.worldFiles.map((world) => (world.folder === "market-town" ? { ...world, folder: "market" } : world));

@@ -5,11 +5,12 @@ import {
   ISLAND_IDS,
   getIsland,
   isIslandId,
+  isPlayable,
   listIslands,
   type IslandId,
 } from "@/components/world/islands/registry";
 import registryJson from "@/components/world/islands/registry.generated.json";
-import { parseRegistry } from "@/components/world/islands/worldFields.mjs";
+import { availabilityOf, parseRegistry } from "@/components/world/islands/worldFields.mjs";
 import catalog from "@/fixtures/engine/first-pass/catalog.json";
 
 const UNLOCK_ORDER = [1, 2, 3, 4, 5, 6, 7, 8, 9];
@@ -24,9 +25,10 @@ describe("island registry (generated from world.json + the catalog)", () => {
 
   it("joins each catalog island, field for field, with its own world fields", () => {
     for (const island of catalog.islands) {
-      const { world, ...catalogFields } = getIsland(island.id as IslandId);
+      const { world, availability, ...catalogFields } = getIsland(island.id as IslandId);
       expect(catalogFields).toEqual(island);
       expect(world.id).toBe(island.id);
+      expect(availability).toBe(availabilityOf(world.look));
     }
   });
 
@@ -49,6 +51,12 @@ describe("island registry (generated from world.json + the catalog)", () => {
     expect(Object.isFrozen(getIsland("market-town").world.anchor)).toBe(true);
   });
 
+  it("keeps every island coming soon while its look is a placeholder (founder ruling 2026-12-12)", () => {
+    expect(listIslands().map((island) => island.availability)).toEqual(ISLAND_IDS.map(() => "coming-soon"));
+    expect(ISLAND_IDS.some(isPlayable)).toBe(false);
+    expect([availabilityOf("placeholder"), availabilityOf("approved")]).toEqual(["coming-soon", "playable"]);
+  });
+
   it("names the catalog it was joined with, so screens can label the fixture", () => {
     expect(ISLAND_CATALOG_SOURCE).toBe("fixtures/engine/first-pass/catalog.json");
   });
@@ -69,6 +77,13 @@ describe("parseRegistry (the check registry.ts runs once at module load)", () =>
     ["an entry whose world fields name another island", withIslands([{ ...islands[0], world: islands[1].world }, ...islands.slice(1)]), "islands[0].world.id must match the island id"],
     ["an unknown entry field", withIslands([{ ...islands[0], colour: "red" }, ...islands.slice(1)]), "islands[0].colour is not a known field"],
     ["a broken world field", withIslands([{ ...islands[0], world: { ...islands[0].world, radius: -1 } }, ...islands.slice(1)]), "islands[0].world.radius must be above 0"],
+    [
+      "a placeholder island marked playable",
+      withIslands([{ ...islands[0], availability: "playable" }, ...islands.slice(1)]),
+      'islands[0].availability must be "coming-soon" for the look "placeholder", got "playable"',
+    ],
+    ["an unknown availability", withIslands([{ ...islands[0], availability: "soon" }, ...islands.slice(1)]), 'islands[0].availability must be one of "coming-soon", "playable", got "soon"'],
+    ["a missing availability", withIslands([{ ...islands[0], availability: undefined }, ...islands.slice(1)]), "islands[0].availability"],
   ])("throws on %s instead of falling back", (_label, value, message) => {
     expect(() => parseRegistry(value, FILE)).toThrow(`${FILE}: ${message}`);
   });

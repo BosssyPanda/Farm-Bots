@@ -1,0 +1,6 @@
+{
+  "label": "fixture: real run envelope (harvest-til-done, starter: ok, verdict failed 0/24, 2 frames)",
+  "removedBy": "M1 step 10 client wiring (replies come from /api/run)",
+  "provenance": "backend handoff 3 run-v2/envelopes/harvest-til-done.starter.real.json (sha256 01bedd63e5cf88bbfa89cca1adabd9b69903d373a0409e8eb3d318a57c5b5e09), unwrapped, 2026-12-12; its real label: engine run mode at m1-foundation c3716ef (farmbots.jar, engineHash 0b914161f70ce0fa) on content/islands/home-farm/objectives/harvest-til-done/starter/Strategy.java: the envelope /api/run returns through LocalRunner, with a runId in the server format",
+  "sha256": "ae298128e0ab27860f420f0f4675533e762dd0f10d9596ccd968f3057d3217f4"
+}

@@ -7,29 +7,36 @@ export const MAP_COPY = {
   islandsLabel: "Islands",
   nextTag: "Next",
   hlTag: "HL",
+  /** Founder ruling 2026-12-12 ("Locked, 'coming soon'"): every island until its look is approved live. */
+  comingSoonTag: "Coming soon",
 } as const;
 
 export interface IslandLabelFacts {
   readonly name: string;
-  readonly done: number;
+  /** null while the save is not read or would not load: the name then claims no count. */
+  readonly done: number | null;
   readonly total: number;
   readonly suggested: boolean;
   readonly hlOnly: boolean;
   readonly locked: boolean;
+  /** Not enterable yet; it outranks Next and locked, which it never shows. */
+  readonly comingSoon: boolean;
 }
 
 /**
  * A label's accessible name: first the words the label shows, in display order (WCAG 2.5.3
- * Label in Name: the name, "Next", "HL"), then the words only the name carries. For example
- * "Hedge Maze, HL, 0 of 2 concepts done, higher level".
+ * Label in Name: the name, then "Coming soon" or "Next", then "HL"), then the words only the
+ * name carries. For example "Hedge Maze, Coming soon, HL, 0 of 2 concepts done, higher level".
  */
-export function islandLinkName({ name, done, total, suggested, hlOnly, locked }: IslandLabelFacts): string {
-  const shown = [name, ...(suggested ? [MAP_COPY.nextTag] : []), ...(hlOnly ? [MAP_COPY.hlTag] : [])];
+export function islandLinkName({ name, done, total, suggested, hlOnly, locked, comingSoon }: IslandLabelFacts): string {
+  const next = suggested && !comingSoon;
+  const status = comingSoon ? [MAP_COPY.comingSoonTag] : next ? [MAP_COPY.nextTag] : [];
+  const shown = [name, ...status, ...(hlOnly ? [MAP_COPY.hlTag] : [])];
   const told = [
-    conceptsDoneText(done, total),
-    ...(suggested ? ["suggested next"] : []),
+    ...(done === null ? [] : [conceptsDoneText(done, total)]),
+    ...(next ? ["suggested next"] : []),
     ...(hlOnly ? ["higher level"] : []),
-    ...(locked ? ["locked"] : []),
+    ...(locked && !comingSoon ? ["locked"] : []),
   ];
   return [...shown, ...told].join(", ");
 }

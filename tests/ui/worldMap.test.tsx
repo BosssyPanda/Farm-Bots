@@ -6,20 +6,32 @@ import { SHELL_COPY } from "@/components/screens/copy";
 import { MAP_COPY } from "@/components/screens/map/copy";
 import { placeLabel } from "@/components/screens/map/placeLabel";
 import { WorldMapScreen, type MapIsland } from "@/components/screens/map/WorldMapScreen";
+import { SAVE_COPY } from "@/components/screens/save/copy";
+import styles from "@/components/screens/shell.module.css";
+import { selectMapHighlight, useCockpitStore } from "@/lib/stores/cockpit";
+import { openChallenge } from "@/lib/stores/session";
+import { islandConceptCodes } from "@/lib/ui/concepts";
+import { pageLoop } from "@/lib/ui/loop";
+import { createFixtureKit } from "@/lib/ui/run/kit";
 import { FakeResizeObserver } from "./lib/fakeResizeObserver";
-import { ISLAND_IDS } from "./lib/registryMock";
+import { setTestKit } from "./lib/kitMock";
+import { ISLAND_IDS, resetAvailability, setPlayable } from "./lib/registryMock";
+import { fakeSaveStore, freshSave, kitWithStore, snapshotOf, withConcept, withObjective } from "./lib/runFixtures";
+import { resetShellState, stubShellGlobals } from "./lib/shellEnv";
 
 interface Viewport {
   readonly width: number;
   readonly height: number;
 }
 
-/** Spread-out anchors well inside a 1280 x 640 container, so no label is clamped. */
+/** Spread-out anchors well inside a 1280 x 640 world view, so no label is clamped. */
 const camera = vi.hoisted(() => ({ calls: [] as Viewport[] }));
 const anchorOf = (index: number): { x: number; y: number } => ({ x: 100 + index * 120, y: 200 + (index % 2) * 100 });
 
 vi.mock("@/lib/audio/bus", () => ({ getAudioBus: () => ({ playSfx: () => undefined, unlock: async () => "running" }) }));
+vi.mock("@/components/screens/worldStage", () => import("./lib/worldStageMock"));
 vi.mock("@/components/world/islands/registry", () => import("./lib/registryMock"));
+vi.mock("@/lib/ui/run/kit", async (importOriginal) => (await import("./lib/kitMock")).kitModule(importOriginal));
 vi.mock("@/components/world/map/mapCamera", async () => {
   const { ISLAND_IDS: ids } = await import("./lib/registryMock");
   return {
@@ -31,35 +43,41 @@ vi.mock("@/components/world/map/mapCamera", async () => {
     },
   };
 });
-vi.mock("@/components/screens/map/worldScene", () => ({
-  LazyWorldMapScene: ({ highlighted, suggested, className }: { highlighted: string | null; suggested: string | null; className?: string }) => (
-    <div data-testid="map-scene" data-highlighted={highlighted ?? ""} data-suggested={suggested ?? ""} className={className} />
-  ),
-}));
 
 beforeEach(() => {
-  vi.stubGlobal("ResizeObserver", FakeResizeObserver);
+  stubShellGlobals();
 });
 
 afterEach(() => {
-  vi.unstubAllGlobals();
-  FakeResizeObserver.reset();
+  resetShellState();
+  resetAvailability();
   camera.calls.length = 0;
 });
 
 const islandLinks = (): HTMLElement[] =>
   within(screen.getByRole("navigation", { name: MAP_COPY.islandsLabel })).getAllByRole("link");
-const scene = (): HTMLElement => screen.getByTestId("map-scene");
+const highlighted = (): string | null => selectMapHighlight(useCockpitStore.getState());
+const worldView = (): HTMLElement => {
+  const view = document.querySelector<HTMLElement>("[data-world-view]");
+  if (!view) throw new Error("the map has no world view");
+  return view;
+};
 
-describe("/map", () => {
-  it("lists the 9 islands as links in unlock order, each to its island view", () => {
+describe("/map, with every island coming soon (today's ruling)", () => {
+  it("lists the 9 islands in unlock order, none enterable: a lock, a Coming soon tag, no href", () => {
     render(<MapPage />);
     const links = islandLinks();
-    expect(links.map((link) => link.getAttribute("href"))).toEqual(ISLAND_IDS.map((id) => `/island/${id}`));
-    expect(links[0]).toHaveAccessibleName("Home Farm, Next, 0 of 12 concepts done, suggested next");
-    expect(links[1]).toHaveAccessibleName("Market Town, 0 of 5 concepts done");
-    expect(links[7]).toHaveAccessibleName("Hedge Maze, HL, 0 of 2 concepts done, higher level");
-    expect(links[8]).toHaveAccessibleName("Observatory, HL, 0 of 13 concepts done, higher level");
+    expect(links.map((link) => link.closest("li")?.getAttribute("data-island"))).toEqual(ISLAND_IDS);
+    for (const link of links) {
+      expect(link).not.toHaveAttribute("href");
+      expect(link).toHaveAttribute("aria-disabled", "true");
+      expect(link).toHaveAttribute("tabindex", "0");
+      expect(within(link).getByText(MAP_COPY.comingSoonTag)).toBeInTheDocument();
+      expect(link.querySelector('svg[data-icon="lock"]')).not.toBeNull();
+      expect(within(link).queryByText(MAP_COPY.nextTag)).toBeNull();
+    }
+    expect(links[0]).toHaveAccessibleName("Home Farm, Coming soon, 0 of 12 concepts done");
+    expect(links[7]).toHaveAccessibleName("Hedge Maze, Coming soon, HL, 0 of 2 concepts done, higher level");
     expect(metadata.title).toBe(MAP_COPY.pageTitle);
   });
 
@@ -73,25 +91,93 @@ describe("/map", () => {
     }
   });
 
-  it("marks the suggested island Next, tags the HL islands, and shows the FIXTURE chip", () => {
+  it("mounts no scene of its own: the AppShell's world layer holds [world]'s stage", () => {
+    const { container } = render(<MapPage />);
+    expect(container.querySelectorAll('[data-testid="world-stage"]')).toHaveLength(1);
+    expect(screen.getByTestId("world-stage").closest('[data-layer="world"]')).not.toBeNull();
+    expect(worldView().className).toBe(styles.worldView);
+    const banner = within(screen.getByRole("banner"));
+    expect(banner.getByText(SHELL_COPY.fixtureChip)).toBeVisible();
+    expect(banner.getByText(SHELL_COPY.fixtureTabOnly)).toBeVisible();
+  });
+});
+
+describe("/map progress, read from the save store", () => {
+  it("shows each island's count and the suggested island from the save, and follows the save", () => {
+    setPlayable(...ISLAND_IDS);
+    let save = withObjective(freshSave(), "first-sprout", { status: "passed" });
+    save = withConcept(save, "B2.3.4", { credits: 3, mastered: true });
+    const store = fakeSaveStore(snapshotOf(save));
+    setTestKit(kitWithStore(store));
+    render(<MapPage />);
+    const [home, market] = islandLinks();
+    expect(home).toHaveAccessibleName("Home Farm, Next, 2 of 12 concepts done, suggested next");
+    expect(home.querySelector('svg[data-progress="2/12"]')).not.toBeNull();
+    const homeMastered = islandConceptCodes("home-farm").reduce((next, code) => withConcept(next, code, { mastered: true }), save);
+    act(() => store.set(snapshotOf(homeMastered)));
+    expect(home).toHaveAccessibleName("Home Farm, 12 of 12 concepts done");
+    expect(market).toHaveAccessibleName("Market Town, Next, 0 of 5 concepts done, suggested next");
+  });
+
+  it("shows a run the controller commits at once", async () => {
+    setPlayable("home-farm");
+    setTestKit(createFixtureKit({ delayMs: 0 }));
+    render(<MapPage />);
+    expect(islandLinks()[0]).toHaveAccessibleName("Home Farm, Next, 0 of 12 concepts done, suggested next");
+    openChallenge("first-sprout");
+    await act(async () => {
+      await pageLoop().run("first-sprout");
+    });
+    expect(islandLinks()[0]).toHaveAccessibleName("Home Farm, Next, 1 of 12 concepts done, suggested next");
+  });
+
+  it("claims no count and no Next while the save would not load, and the top bar offers a fresh start", () => {
+    setPlayable("home-farm");
+    const corrupt = { error: { code: "bad-checksum" as const, message: "the checksum does not match the save" }, backupKey: null };
+    setTestKit(kitWithStore(fakeSaveStore(snapshotOf(null, { corrupt }))));
+    render(<MapPage />);
+    const home = islandLinks()[0];
+    expect(home).toHaveAccessibleName("Home Farm");
+    expect(home.querySelector('svg[data-progress="unknown"]')).not.toBeNull();
+    const alert = within(screen.getByRole("banner")).getByRole("alert");
+    expect(alert).toHaveTextContent(SAVE_COPY.corrupt);
+    expect(within(alert).getByRole("button", { name: SAVE_COPY.startOver })).toBeVisible();
+  });
+});
+
+describe("/map with playable islands", () => {
+  it("links each to its island view, marks the suggested one Next and tags the HL ones", () => {
+    setPlayable(...ISLAND_IDS);
     render(<MapPage />);
     const links = islandLinks();
-    expect(within(links[0]).getByText(MAP_COPY.nextTag)).toBeInTheDocument();
+    expect(links.map((link) => link.getAttribute("href"))).toEqual(ISLAND_IDS.map((id) => `/island/${id}`));
+    expect(links[0]).toHaveAccessibleName("Home Farm, Next, 0 of 12 concepts done, suggested next");
+    expect(links[1]).toHaveAccessibleName("Market Town, 0 of 5 concepts done");
+    expect(links[8]).toHaveAccessibleName("Observatory, HL, 0 of 13 concepts done, higher level");
     expect(links.filter((link) => within(link).queryByText(MAP_COPY.nextTag))).toHaveLength(1);
     expect(links.filter((link) => within(link).queryByText(MAP_COPY.hlTag)).map((link) => link.getAttribute("href"))).toEqual([
       "/island/hedge-maze",
       "/island/observatory",
     ]);
     expect(links[0].querySelector('svg[data-progress="0/12"]')).not.toBeNull();
-    expect(within(screen.getByRole("banner")).getByText(SHELL_COPY.fixtureChip)).toBeVisible();
-    expect(scene()).toHaveAttribute("data-suggested", "home-farm");
   });
 
-  it("keeps labels hidden until the container is measured, then places each in its box", () => {
+  it("never marks a coming-soon island Next, even when the progress suggests it", () => {
+    setPlayable("market-town");
+    render(<MapPage />);
+    const [home, market] = islandLinks();
+    expect(home).toHaveAccessibleName("Home Farm, Coming soon, 0 of 12 concepts done");
+    expect(market).toHaveAttribute("href", "/island/market-town");
+    expect(screen.queryByText(MAP_COPY.nextTag)).toBeNull();
+  });
+});
+
+describe("/map labels and highlight", () => {
+  it("keeps labels hidden until the world view is measured, then places each in its box", () => {
     render(<MapPage />);
     const items = islandLinks().map((link) => link.closest("li"));
     for (const item of items) expect(item?.className).toContain("invisible");
-    act(() => FakeResizeObserver.latest().resize(1280, 640));
+    act(() => FakeResizeObserver.of(worldView()).resize(1280, 640));
     expect(camera.calls.at(-1)).toEqual({ width: 1280, height: 640 });
     items.forEach((item, index) => {
       const { x, y } = anchorOf(index);
@@ -100,26 +186,29 @@ describe("/map", () => {
     });
   });
 
-  it("highlights the island under the pointer or keyboard focus, the pointer first", () => {
-    render(<MapPage />);
+  it("writes the island under the pointer or keyboard focus to the cockpit store, the pointer first", () => {
+    const { unmount } = render(<MapPage />);
     const links = islandLinks();
-    expect(scene()).toHaveAttribute("data-highlighted", "");
+    expect(highlighted()).toBeNull();
     fireEvent.focus(links[4]);
-    expect(scene()).toHaveAttribute("data-highlighted", ISLAND_IDS[4]);
+    expect(highlighted()).toBe(ISLAND_IDS[4]);
     fireEvent.pointerEnter(links[2]);
-    expect(scene()).toHaveAttribute("data-highlighted", ISLAND_IDS[2]);
+    expect(highlighted()).toBe(ISLAND_IDS[2]);
     fireEvent.pointerLeave(links[2]);
-    expect(scene()).toHaveAttribute("data-highlighted", ISLAND_IDS[4]);
+    expect(highlighted()).toBe(ISLAND_IDS[4]);
     fireEvent.blur(links[4]);
-    expect(scene()).toHaveAttribute("data-highlighted", "");
+    expect(highlighted()).toBeNull();
+    fireEvent.pointerEnter(links[6]);
+    unmount();
+    expect(highlighted()).toBeNull();
   });
 });
 
 describe("a locked island label", () => {
   it("shows a lock, has no href and is aria-disabled", () => {
     const islands: readonly MapIsland[] = [
-      { id: "home-farm", name: "Home Farm", hlOnly: false, locked: false, done: 2, total: 12 },
-      { id: "market-town", name: "Market Town", hlOnly: false, locked: true, done: 0, total: 5 },
+      { id: "home-farm", name: "Home Farm", hlOnly: false, locked: false, availability: "playable", done: 2, total: 12 },
+      { id: "market-town", name: "Market Town", hlOnly: false, locked: true, availability: "playable", done: 0, total: 5 },
     ];
     const page: ReactElement = <WorldMapScreen islands={islands} suggested="home-farm" />;
     render(page);

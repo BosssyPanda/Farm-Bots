@@ -1,46 +1,40 @@
 /**
- * FarmModel replays contract v2 frames on a plot, one frame at a time (contract handoff 1, rules 1-3):
- * it starts from the rule 1 plot start, takes each frame's tick, drone position, tile deltas and watch
- * deltas as given (ticks jump, so it never assumes t + 1), and replays an action it does not know as a
- * plain delta. The end frame is a keyframe and replays like any other frame.
+ * FarmModel replays contract v2 frames from a run's start frame, one frame at a time (contract handoff 1,
+ * rules 1-3; M1 step 6): it opens on the start (plot size, non-empty tiles, the drone, the shelf and the
+ * ledger), takes each frame's tick, drone position, tile deltas and watch deltas as given (ticks jump, so
+ * it never assumes t + 1), and replays an action it does not know as a plain delta. A free-plot run is just
+ * another start, so free-plot and objective runs share one code path. The end frame is a keyframe for the
+ * tiles, the watches and the shelf.
+ *
+ * Shelf and ledger (backend's design, relayed 2026-12-12): a swap exchanges two shelf items, a compare's
+ * result is sign(shelf[i] - shelf[j]) on the tracked shelf, a probe reads the read-only ledger. When frames
+ * were not truncated, a tracked shelf that differs from the end frame's is a malformed stream.
  *
  * Seeking is bounded: a snapshot is kept every SNAPSHOT_INTERVAL frames, and seek() either continues
  * from the current position or restores the nearest snapshot at or below the target, so one seek
  * replays at most SNAPSHOT_INTERVAL - 1 frames (lastSeekReplayed reports the count).
  */
 import {
-  CROP_NAMES,
-  type CropName,
-  type Frame,
-  type FrameAction,
-  type PlotSize,
-  type RunPart,
-  type TileState,
-  type WatchValue,
-} from "./types";
+  FarmModelError,
+  compileFrames,
+  compileStart,
+  cropName,
+  isOnPlot,
+  type CompiledFrame,
+  type CompiledOp,
+  type CompiledStart,
+  type CompiledTile,
+  type WatchEntry,
+} from "./farmFrames";
+import type { CropName, Frame, FrameAction, PlotSize, ReplayRun, RunPart, StartFrame, TileState, WatchValue } from "./types";
+
+export { FarmModelError, type FarmModelErrorCode, type WatchEntry } from "./farmFrames";
 
 /** Frames between snapshots. */
 export const SNAPSHOT_INTERVAL = 64;
 
-/** The index of the plot start, before the first frame. Index i is the state after frames 0..i. */
+/** The index of the start, before the first frame. Index i is the state after frames 0..i. */
 export const START_INDEX = -1;
-
-export type FarmModelErrorCode = "bad-plot" | "off-plot" | "bad-tile-key" | "unknown-crop" | "tick-decreased" | "bad-index";
-
-/** Frames or a request outside the contract. `frameIndex` names the offending frame, when there is one. */
-export class FarmModelError extends Error {
-  readonly code: FarmModelErrorCode;
-  readonly frameIndex: number | null;
-
-  constructor(code: FarmModelErrorCode, message: string, frameIndex: number | null = null) {
-    super(frameIndex === null ? message : `frame ${frameIndex}: ${message}`);
-    this.name = "FarmModelError";
-    this.code = code;
-    this.frameIndex = frameIndex;
-  }
-}
-
-export type WatchEntry = readonly [name: string, value: WatchValue];
 
 /** The replay state at one index, as plain data. Allocates; the frame loop reads the getters instead. */
 export interface FarmView {
@@ -53,6 +47,8 @@ export interface FarmView {
   readonly tiles: ReadonlyArray<TileState>;
   /** Watched values in first-watched order. */
   readonly watches: ReadonlyArray<WatchEntry>;
+  /** The shelf's order, left to right, or null when the plot has no shelf. */
+  readonly shelf: ReadonlyArray<number> | null;
 }
 
 /** What a run gives the replay: frames to play, or a typed reason there are none. */
@@ -60,19 +56,12 @@ export type ReplayState =
   | { readonly kind: "no-frames"; readonly reason: "run-null" | "frames-empty" }
   | { readonly kind: "frames"; readonly model: FarmModel };
 
-interface CompiledTile {
-  readonly index: number;
-  readonly crop: number;
-  readonly plantedAt: number;
-  readonly moisture: number;
-}
-
-interface CompiledFrame {
-  readonly t: number;
-  readonly x: number;
-  readonly y: number;
-  readonly tiles: ReadonlyArray<CompiledTile>;
-  readonly watches: ReadonlyArray<WatchEntry>;
+export interface FarmModelOptions {
+  /**
+   * RunPart.framesTruncated: frames were cut at the 5,000-frame or 2,000,000-byte cap, so the end frame's
+   * shelf is the final state and is not checked against the tracked one.
+   */
+  readonly framesTruncated?: boolean;
 }
 
 interface Snapshot {
@@ -84,77 +73,31 @@ interface Snapshot {
   readonly droneX: number;
   readonly droneY: number;
   readonly watches: ReadonlyArray<WatchEntry>;
+  readonly shelf: Float64Array | null;
 }
 
-const TILE_KEY = /^(\d+),(\d+)$/;
 const NO_CROP_CODE = -1;
 const EMPTY_PLANTED_AT = -1;
-const CROP_CODES: ReadonlyMap<string, number> = new Map(CROP_NAMES.map((name, code) => [name, code]));
+const shelfText = (shelf: ArrayLike<number> | null): string => (shelf === null ? "none" : `[${Array.from(shelf).join(", ")}]`);
 
-function cropName(code: number): CropName {
-  const name: CropName | undefined = CROP_NAMES[code];
-  if (name === undefined) throw new FarmModelError("unknown-crop", `no crop has code ${code}`);
-  return name;
-}
-
-function checkPlot(plot: PlotSize): void {
-  const valid = (side: number): boolean => Number.isSafeInteger(side) && side > 0;
-  if (!valid(plot.width) || !valid(plot.height)) {
-    throw new FarmModelError("bad-plot", `plot ${plot.width}x${plot.height} needs positive integer sides`);
-  }
-}
-
-function isOnPlot(x: number, y: number, plot: PlotSize): boolean {
-  return Number.isInteger(x) && Number.isInteger(y) && x >= 0 && y >= 0 && x < plot.width && y < plot.height;
-}
-
-function compileTile(key: string, tile: TileState, plot: PlotSize, frameIndex: number): CompiledTile {
-  const match = TILE_KEY.exec(key);
-  if (match === null) throw new FarmModelError("bad-tile-key", `tile key "${key}" is not "x,y"`, frameIndex);
-  const x = Number(match[1]);
-  const y = Number(match[2]);
-  if (!isOnPlot(x, y, plot)) {
-    throw new FarmModelError("off-plot", `tile (${x}, ${y}) is off the ${plot.width}x${plot.height} plot`, frameIndex);
-  }
-  const crop = CROP_CODES.get(tile.crop);
-  if (crop === undefined) throw new FarmModelError("unknown-crop", `crop "${tile.crop}" is not in the contract`, frameIndex);
-  return { index: y * plot.width + x, crop, plantedAt: tile.plantedAt, moisture: tile.moisture };
-}
-
-function compileFrame(frame: Frame, frameIndex: number, plot: PlotSize, previousTick: number): CompiledFrame {
-  if (!isOnPlot(frame.x, frame.y, plot)) {
-    throw new FarmModelError("off-plot", `drone (${frame.x}, ${frame.y}) is off the plot`, frameIndex);
-  }
-  if (!(frame.t >= previousTick)) {
-    throw new FarmModelError("tick-decreased", `tick ${frame.t} is below the previous tick ${previousTick}`, frameIndex);
-  }
-  return {
-    t: frame.t,
-    x: frame.x,
-    y: frame.y,
-    tiles: Object.entries(frame.d).map(([key, tile]) => compileTile(key, tile, plot, frameIndex)),
-    watches: Object.entries(frame.w),
-  };
-}
-
-function compileFrames(frames: ReadonlyArray<Frame>, plot: PlotSize): ReadonlyArray<CompiledFrame> {
-  const compiled: CompiledFrame[] = [];
-  let previousTick = 0;
-  frames.forEach((frame, index) => {
-    compiled.push(compileFrame(frame, index, plot, previousTick));
-    previousTick = frame.t;
-  });
-  return compiled;
+function sameShelf(tracked: Float64Array | null, end: ReadonlyArray<number> | null): boolean {
+  if (tracked === null || end === null) return tracked === end;
+  return tracked.length === end.length && end.every((item, index) => tracked[index] === item);
 }
 
 export class FarmModel {
   readonly plot: PlotSize;
   readonly frames: ReadonlyArray<Frame>;
+  /** The start's ledger, read-only for the whole run; null when the plot has none. */
+  readonly ledger: ReadonlyArray<number> | null;
   private readonly compiled: ReadonlyArray<CompiledFrame>;
   private readonly crops: Uint8Array;
   private readonly planted: Int32Array;
   private readonly moist: Float32Array;
   private readonly replaced: Int16Array;
+  /** Each compare frame's result, sign(shelf[i] - shelf[j]) on the tracked shelf; 0 for other frames. */
+  private readonly compares: Int8Array;
+  private readonly shelfItems: Float64Array | null;
   private readonly snapshots: ReadonlyArray<Snapshot>;
   private watchMap = new Map<string, WatchValue>();
   private tickValue = 0;
@@ -164,17 +107,21 @@ export class FarmModel {
   private cursor = 0;
   private replayedOnLastSeek = 0;
 
-  constructor(frames: ReadonlyArray<Frame>, plot: PlotSize) {
-    checkPlot(plot);
-    this.plot = Object.freeze({ width: plot.width, height: plot.height });
+  constructor(frames: ReadonlyArray<Frame>, start: StartFrame, options: FarmModelOptions = {}) {
+    const opened = compileStart(start);
+    this.plot = Object.freeze({ width: opened.plot.width, height: opened.plot.height });
     this.frames = frames;
-    this.compiled = compileFrames(frames, this.plot);
-    const tiles = plot.width * plot.height;
+    this.ledger = opened.ledger;
+    this.compiled = compileFrames(frames, opened);
+    const tiles = this.plot.width * this.plot.height;
     this.crops = new Uint8Array(tiles);
     this.planted = new Int32Array(tiles).fill(EMPTY_PLANTED_AT);
     this.moist = new Float32Array(tiles);
     this.replaced = new Int16Array(frames.length).fill(NO_CROP_CODE);
-    this.snapshots = this.recordPass();
+    this.compares = new Int8Array(frames.length);
+    this.shelfItems = opened.shelf === null ? null : Float64Array.from(opened.shelf);
+    this.seed(opened);
+    this.snapshots = this.recordPass(options.framesTruncated === true);
     this.restore(this.snapshots[0]);
   }
 
@@ -204,12 +151,17 @@ export class FarmModel {
     return Array.from(this.watchMap.entries());
   }
 
+  /** The shelf's order at the current index, left to right; null when the plot has no shelf. */
+  get shelf(): ReadonlyArray<number> | null {
+    return this.shelfItems === null ? null : Array.from(this.shelfItems);
+  }
+
   /** Frames the last seek() replayed. */
   get lastSeekReplayed(): number {
     return this.replayedOnLastSeek;
   }
 
-  /** Moves to the state after frame `index` (START_INDEX for the plot start). */
+  /** Moves to the state after frame `index` (START_INDEX for the start). */
   seek(index: number): void {
     this.checkIndex(index, START_INDEX);
     const target = index + 1;
@@ -234,6 +186,21 @@ export class FarmModel {
     return code === NO_CROP_CODE ? null : cropName(code);
   }
 
+  /** A compare frame's result on the shelf as it was then: sign(shelf[i] - shelf[j]). */
+  compareResult(index: number): -1 | 0 | 1 {
+    this.opAt(index, "compare");
+    const result = this.compares[index];
+    if (result === 0) return 0;
+    return result < 0 ? -1 : 1;
+  }
+
+  /** A probe frame's value: entry i of the ledger. */
+  probeValue(index: number): number {
+    const op = this.opAt(index, "probe");
+    if (op.kind !== "probe") throw new FarmModelError("bad-index", `frame ${index} is not a probe`);
+    return op.value;
+  }
+
   cropAt(x: number, y: number): CropName {
     return cropName(this.crops[this.tileIndex(x, y)]);
   }
@@ -256,33 +223,73 @@ export class FarmModel {
       action: this.action(this.index),
       tiles,
       watches: this.watches,
+      shelf: this.shelf,
     };
   }
 
-  /** Replays every frame once: records the snapshots and the crop each single-tile frame replaced. */
-  private recordPass(): ReadonlyArray<Snapshot> {
+  /** Puts the start's tiles and drone on the empty plot; the shelf was copied from the start already. */
+  private seed(opened: CompiledStart): void {
+    this.applyTiles(opened.tiles);
+    this.droneXValue = opened.droneX;
+    this.droneYValue = opened.droneY;
+  }
+
+  /**
+   * Replays every frame once: records the snapshots, the crop each single-tile frame replaced and each
+   * compare's result, and checks the end frame's shelf when no frames were cut.
+   */
+  private recordPass(framesTruncated: boolean): ReadonlyArray<Snapshot> {
     const snapshots: Snapshot[] = [];
     for (let cursor = 0; cursor <= this.compiled.length; cursor += 1) {
       if (cursor % SNAPSHOT_INTERVAL === 0) snapshots.push(this.snapshot());
       if (cursor === this.compiled.length) break;
       const frame = this.compiled[cursor];
       if (frame.tiles.length === 1) this.replaced[cursor] = this.crops[frame.tiles[0].index];
+      this.record(frame.op, cursor, framesTruncated);
       this.apply(frame);
     }
     return snapshots;
+  }
+
+  private record(op: CompiledOp, cursor: number, framesTruncated: boolean): void {
+    const shelf = this.shelfItems;
+    if (op.kind === "compare" && shelf !== null) this.compares[cursor] = Math.sign(shelf[op.i] - shelf[op.j]);
+    if (op.kind === "end" && !framesTruncated && !sameShelf(shelf, op.shelf)) {
+      throw new FarmModelError(
+        "shelf-mismatch",
+        `the replayed shelf ${shelfText(shelf)} differs from the end frame's ${shelfText(op.shelf)}`,
+        cursor,
+      );
+    }
   }
 
   private apply(frame: CompiledFrame): void {
     this.tickValue = frame.t;
     this.droneXValue = frame.x;
     this.droneYValue = frame.y;
-    for (const tile of frame.tiles) {
+    this.applyTiles(frame.tiles);
+    for (const [name, value] of frame.watches) this.watchMap.set(name, value);
+    this.applyOp(frame.op);
+    this.cursor += 1;
+  }
+
+  private applyTiles(tiles: ReadonlyArray<CompiledTile>): void {
+    for (const tile of tiles) {
       this.crops[tile.index] = tile.crop;
       this.planted[tile.index] = tile.plantedAt;
       this.moist[tile.index] = tile.moisture;
     }
-    for (const [name, value] of frame.watches) this.watchMap.set(name, value);
-    this.cursor += 1;
+  }
+
+  private applyOp(op: CompiledOp): void {
+    const shelf = this.shelfItems;
+    if (shelf === null) return;
+    if (op.kind === "swap") {
+      const held = shelf[op.i];
+      shelf[op.i] = shelf[op.j];
+      shelf[op.j] = held;
+    }
+    if (op.kind === "end" && op.shelf !== null) shelf.set(op.shelf);
   }
 
   private snapshot(): Snapshot {
@@ -295,6 +302,7 @@ export class FarmModel {
       droneX: this.droneXValue,
       droneY: this.droneYValue,
       watches: Array.from(this.watchMap.entries()),
+      shelf: this.shelfItems === null ? null : this.shelfItems.slice(),
     };
   }
 
@@ -306,7 +314,15 @@ export class FarmModel {
     this.droneXValue = snapshot.droneX;
     this.droneYValue = snapshot.droneY;
     this.watchMap = new Map(snapshot.watches);
+    if (this.shelfItems !== null && snapshot.shelf !== null) this.shelfItems.set(snapshot.shelf);
     this.cursor = snapshot.cursor;
+  }
+
+  private opAt(index: number, kind: "compare" | "probe"): CompiledOp {
+    this.checkIndex(index, 0);
+    const op = this.compiled[index].op;
+    if (op.kind !== kind) throw new FarmModelError("bad-index", `frame ${index} is a ${this.frames[index].a}, not a ${kind}`);
+    return op;
   }
 
   private checkIndex(index: number, lowest: number): void {
@@ -327,9 +343,14 @@ export function viewAt(model: FarmModel, index: number): FarmView {
   return model.view();
 }
 
+/** A run's replay from its own start frame. */
+export function farmModelOf(run: ReplayRun): FarmModel {
+  return new FarmModel(run.frames, run.start, { framesTruncated: run.framesTruncated });
+}
+
 /** Opens a run for replay. A null run (nothing ran) and a run without frames are typed states, not errors. */
-export function openReplay(run: RunPart | null, plot: PlotSize): ReplayState {
+export function openReplay(run: RunPart | null, start: StartFrame): ReplayState {
   if (run === null) return { kind: "no-frames", reason: "run-null" };
   if (run.frames.length === 0) return { kind: "no-frames", reason: "frames-empty" };
-  return { kind: "frames", model: new FarmModel(run.frames, plot) };
+  return { kind: "frames", model: new FarmModel(run.frames, start, { framesTruncated: run.framesTruncated }) };
 }

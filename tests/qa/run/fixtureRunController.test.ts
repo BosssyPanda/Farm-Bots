@@ -1,10 +1,10 @@
 // @vitest-environment node
 import { describe, expect, expectTypeOf, it, vi } from "vitest";
-import type { FixtureOutcome } from "@/lib/ui/run/fixtureReplies";
+import firstSproutReference from "@/fixtures/engine/backend/envelopes/first-sprout.reference.json";
+import { FixtureReplyError, type FixtureOutcome } from "@/lib/ui/run/fixtureReplies";
 import { FIXTURE_DELAY_MS, FixtureRunController } from "@/lib/ui/run/fixtureRunController";
 import { INFRA_ERROR_MESSAGE } from "@/lib/ui/run/strings";
 import {
-  FREE_PLOT_START,
   isPassing,
   type RunController,
   type RunControllerState,
@@ -19,6 +19,8 @@ import {
  * the reply is ready.
  */
 
+/** The server's runId format: 24 base64url characters (contract mintRunId). */
+const SERVER_RUN_ID = /^[A-Za-z0-9_-]{24}$/;
 const SUBMISSION: RunSubmissionV2 = {
   v: 2,
   mode: "run",
@@ -263,7 +265,7 @@ describe("FixtureRunController", () => {
     expect(h.builds).toHaveLength(0);
   });
 
-  it("reads the outcome and mints the runId at submit, counting per controller", async () => {
+  it("reads the outcome and mints a fresh runId in the server's format at each submit", async () => {
     let choice: FixtureOutcome = "fail";
     const outcome = vi.fn(() => choice);
     const h = harness(outcome);
@@ -274,13 +276,11 @@ describe("FixtureRunController", () => {
     await flush();
     choice = "pass";
     h.controller.submit(SUBMISSION);
-    expect(h.builds.map((build) => [build.outcome, build.runId])).toEqual([
-      ["fail", "fixture-1"],
-      ["pass", "fixture-2"],
-    ]);
-    const other = harness();
-    other.controller.submit(SUBMISSION);
-    expect(other.builds[0].runId).toBe("fixture-1");
+    expect(h.builds.map((build) => build.outcome)).toEqual(["fail", "pass"]);
+    const [first, second] = h.builds.map((build) => build.runId);
+    expect(first).toMatch(SERVER_RUN_ID);
+    expect(second).toMatch(SERVER_RUN_ID);
+    expect(second).not.toBe(first);
   });
 
   it("stops notifying after unsubscribe and rejects an invalid delay", () => {
@@ -293,13 +293,23 @@ describe("FixtureRunController", () => {
     expect(() => new FixtureRunController({ outcome: () => "pass", delayMs: -1 })).toThrow(RangeError);
   });
 
-  it("answers with a real canned reply through the default builder, timers and clock", async () => {
+  it("answers first-sprout's pass with the real reference envelope through the defaults", async () => {
     const controller = new FixtureRunController({ outcome: () => "pass", delayMs: 0 });
     const end = await accepted(controller.submit(SUBMISSION)).ended;
     if (end.kind !== "done") throw new Error("aborted");
+    const { response } = end.state;
     expect(end.state.saveCommitted).toBe(true);
-    expect(isPassing(end.state.response)).toBe(true);
-    expect(end.state.response.runId).toBe("fixture-1");
-    expect(end.state.response.run).toHaveProperty("start", FREE_PLOT_START);
+    expect(isPassing(response)).toBe(true);
+    expect(response.runId).toMatch(SERVER_RUN_ID);
+    expect(JSON.stringify(response)).toBe(JSON.stringify({ ...firstSproutReference, runId: response.runId }));
+  });
+
+  it("lands a reply that fails parseEnvelope as infra_error and keeps the FixtureReplyError", async () => {
+    const controller = new FixtureRunController({ outcome: () => "pass", delayMs: 0 });
+    const end = await accepted(controller.submit({ ...SUBMISSION, mode: "drill" })).ended;
+    if (end.kind !== "done") throw new Error("aborted");
+    expect(end.state.saveCommitted).toBe(false);
+    expect(end.state.response).toMatchObject({ status: "infra_error", runId: null, objectiveId: null, run: null });
+    expect(controller.lastError).toBeInstanceOf(FixtureReplyError);
   });
 });

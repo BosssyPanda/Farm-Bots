@@ -8,27 +8,49 @@ import gateError from "@/fixtures/engine/handoff1/6-gate-error.json";
 import drillFail from "@/fixtures/engine/handoff2/drill-fail-first-sprout-starter.json";
 import drillPass from "@/fixtures/engine/handoff2/drill-pass-first-sprout.json";
 import drillPassHarvest from "@/fixtures/engine/handoff2/drill-pass-harvest-til-done.json";
+import firstSproutReference from "@/fixtures/engine/backend/envelopes/first-sprout.reference.json";
+import firstSproutStarter from "@/fixtures/engine/backend/envelopes/first-sprout.starter.json";
+import harvestReference from "@/fixtures/engine/backend/envelopes/harvest-til-done.reference.json";
+import harvestStarter from "@/fixtures/engine/backend/envelopes/harvest-til-done.starter.json";
+import splitReference from "@/fixtures/engine/backend/envelopes/split-the-harvest.reference.json";
+import splitStarter from "@/fixtures/engine/backend/envelopes/split-the-harvest.starter.json";
+import sweepReference from "@/fixtures/engine/backend/envelopes/sweep-the-field.reference.json";
+import sweepStarter from "@/fixtures/engine/backend/envelopes/sweep-the-field.starter.json";
 import {
   FIXTURE_OUTCOMES,
+  FixtureReplyError,
   buildFixtureReply,
   reanchorDiagnostic,
   reanchorRuntimeError,
   type FixtureOutcome,
 } from "@/lib/ui/run/fixtureReplies";
 import { INFRA_ERROR_MESSAGE, RUNNER_BUSY_MESSAGE } from "@/lib/ui/run/strings";
-import { FREE_PLOT_START, isPassing, type RunStatus, type RunSubmissionV2 } from "@/lib/ui/runTypes";
+import {
+  FREE_PLOT_START,
+  isPassing,
+  parseEnvelope,
+  toRunRequest,
+  utf8Length,
+  type RunResponseV2,
+  type RunStatus,
+  type RunSubmissionV2,
+} from "@/lib/ui/runTypes";
 
 /**
- * lib/ui/run/fixtureReplies.ts: one canned, labelled reply per FIXTURE outcome, built from the real
- * handoff 1 run envelopes and handoff 2 drill verdicts, shaped by the contract v2 rules.
+ * lib/ui/run/fixtureReplies.ts: one labelled reply per FIXTURE outcome in the real contract's shape.
+ * first-sprout, harvest-til-done, split-the-harvest and sweep-the-field answer pass and fail with backend's
+ * handoff 4 envelopes; every other reply is built from the handoff 1 run envelopes and handoff 2 drill
+ * verdicts, its run part ending with a null call.
  */
 
 /** Two lines, of 17 and 24 characters. */
 const TWO_LINES = "drone.moveEast();\ndrone.plant(Crop.WHEAT);";
+/** An objective without real envelopes, so every outcome gets its canned reply. */
+const CANNED = "find-the-crop";
 const SUBMISSION: RunSubmissionV2 = {
   v: 2,
   mode: "run",
-  objectiveId: "first-sprout",
+  objectiveId: CANNED,
   wrapper: "strategy-body",
   files: [{ name: "Strategy.java", content: TWO_LINES }],
   save: null,
@@ -37,9 +59,38 @@ const TWO_FILES = [
   { name: "Farmer.java", content: TWO_LINES },
   { name: "Strategy.java", content: "public class Strategy {}" },
 ];
-const RUN_ID = "fixture-7";
+/** A runId in the server's format: 24 base64url characters. */
+const RUN_ID = "FIXTUREfixtureFIXTURE_07";
+const RUN_KEY_ORDER = [
+  "start",
+  "frames",
+  "frameCount",
+  "framesTruncated",
+  "ticks",
+  "tickLimit",
+  "stdout",
+  "stdoutTruncated",
+  "runtimeError",
+  "watchNamesDropped",
+  "call",
+];
 const build = (outcome: FixtureOutcome, submission: RunSubmissionV2 = SUBMISSION) =>
   buildFixtureReply(outcome, submission, RUN_ID);
+
+/** The server's check of an engine's stdout, run again on a reply. */
+function engineCheck(reply: RunResponseV2, submission: RunSubmissionV2 = SUBMISSION): boolean {
+  return parseEnvelope(`${JSON.stringify(reply)}\n`, toRunRequest(submission, RUN_ID)).ok;
+}
+
+/** A handoff 1 run in the real shape: the free plot's start first, an end frame with the shelf, a null call last. */
+function upgraded<R extends { readonly frames: ReadonlyArray<{ readonly a: string }> }>(run: R) {
+  return {
+    start: FREE_PLOT_START,
+    ...run,
+    frames: run.frames.map((frame) => (frame.a === "end" ? { ...frame, shelf: null } : frame)),
+    call: null,
+  };
+}
 
 const EXPECTED: Readonly<Record<FixtureOutcome, { status: RunStatus; hasRun: boolean; verdict: "pass" | "fail" | null }>> =
   {
@@ -52,6 +103,7 @@ const EXPECTED: Readonly<Record<FixtureOutcome, { status: RunStatus; hasRun: boo
     "runner-busy": { status: "runner_busy", hasRun: false, verdict: null },
     "infra-error": { status: "infra_error", hasRun: false, verdict: null },
   };
+const ENGINE_OUTCOMES = FIXTURE_OUTCOMES.filter((outcome) => outcome !== "runner-busy" && outcome !== "infra-error");
 
 describe("every outcome follows the contract rules", () => {
   it.each(FIXTURE_OUTCOMES)("%s: status, run, verdict and diagnostics", async (outcome) => {
@@ -66,87 +118,127 @@ describe("every outcome follows the contract rules", () => {
     expect(reply.diagnostics.length > 0).toBe(reply.run === null);
   });
 
-  it.each(FIXTURE_OUTCOMES.filter((outcome) => outcome !== "runner-busy" && outcome !== "infra-error"))(
-    "%s echoes the minted runId and the objectiveId, and starts a run on the free plot",
-    async (outcome) => {
-      const reply = await build(outcome, { ...SUBMISSION, objectiveId: "sweep-the-field" });
-      expect(reply.runId).toBe(RUN_ID);
-      expect(reply.objectiveId).toBe("sweep-the-field");
-      if (reply.run === null) return;
-      expect(reply.run).toHaveProperty("start", FREE_PLOT_START);
-      expect("start" in reply.run && reply.run.start).not.toBe(FREE_PLOT_START);
-    },
-  );
+  it.each(ENGINE_OUTCOMES)("%s echoes the runId and objectiveId, starts on the free plot, and passes parseEnvelope", async (outcome) => {
+    const reply = await build(outcome);
+    expect(reply.runId).toBe(RUN_ID);
+    expect(reply.objectiveId).toBe(CANNED);
+    expect(engineCheck(reply)).toBe(true);
+    if (reply.run === null) return;
+    expect(Object.keys(reply.run)).toEqual(RUN_KEY_ORDER);
+    expect(reply.run.start).toEqual(FREE_PLOT_START);
+    expect(reply.run.start).not.toBe(FREE_PLOT_START);
+    expect(reply.meta.frameBytes).toBe(utf8Length(JSON.stringify(reply.run.frames)));
+  });
 
-  it.each([
-    ["runner-busy", "runner_busy", RUNNER_BUSY_MESSAGE],
-    ["infra-error", "infra_error", INFRA_ERROR_MESSAGE],
-  ] as const)("%s is the run API's canned reply, with no runId or objectiveId", async (outcome, status, message) => {
-    expect(await build(outcome)).toEqual({
+  it("infra-error is the run API's own answer: the contract's infra_error shape, code infra-runner", async () => {
+    expect(await build("infra-error")).toEqual({
       v: 2,
       runId: null,
       objectiveId: null,
-      status,
-      diagnostics: [{ code: "fixture", file: null, line: 0, col: 0, endLine: 0, endCol: 0, message }],
+      status: "infra_error",
+      diagnostics: [{ code: "infra-runner", file: null, line: 0, col: 0, endLine: 0, endCol: 0, message: INFRA_ERROR_MESSAGE }],
       run: null,
       verdict: null,
-      meta: { engineHash: "fixture", elapsedMs: 0, frameBytes: 0 },
+      meta: { engineHash: "", elapsedMs: 0, frameBytes: 0 },
+    });
+  });
+
+  it("runner-busy is the run API's own answer too; its diagnostic code stays a labelled fixture", async () => {
+    expect(await build("runner-busy")).toEqual({
+      v: 2,
+      runId: null,
+      objectiveId: null,
+      status: "runner_busy",
+      diagnostics: [{ code: "fixture", file: null, line: 0, col: 0, endLine: 0, endCol: 0, message: RUNNER_BUSY_MESSAGE }],
+      run: null,
+      verdict: null,
+      meta: { engineHash: "", elapsedMs: 0, frameBytes: 0 },
     });
   });
 });
 
-describe("the source envelopes", () => {
-  it("pass: 1-ok-mix's run and meta with drill-pass-first-sprout's verdict", async () => {
+describe("the real envelopes (backend handoff 4)", () => {
+  it.each([
+    ["first-sprout", "pass", firstSproutReference],
+    ["first-sprout", "fail", firstSproutStarter],
+    ["harvest-til-done", "pass", harvestReference],
+    ["harvest-til-done", "fail", harvestStarter],
+    ["split-the-harvest", "pass", splitReference],
+    ["split-the-harvest", "fail", splitStarter],
+    ["sweep-the-field", "pass", sweepReference],
+    ["sweep-the-field", "fail", sweepStarter],
+  ] as const)("%s %s: the envelope byte for byte, with the minted runId", async (objectiveId, outcome, envelope) => {
+    const wrapper = objectiveId === "split-the-harvest" ? "none" : "strategy-body";
+    const reply = await build(outcome, { ...SUBMISSION, objectiveId, wrapper });
+    expect(JSON.stringify(reply)).toBe(JSON.stringify({ ...envelope, runId: RUN_ID }));
+    expect(envelope.runId).not.toBe(RUN_ID);
+  });
+
+  it("other outcomes for those objectives keep their canned replies on the free plot", async () => {
+    const crash = await build("runtime-error", { ...SUBMISSION, objectiveId: "first-sprout" });
+    expect(crash.status).toBe("runtime_error");
+    expect(crash.run?.start).toEqual(FREE_PLOT_START);
+    expect((await build("gate-error", { ...SUBMISSION, objectiveId: "sweep-the-field" })).diagnostics[0].code).toBe(
+      gateError.diagnostics[0].code,
+    );
+  });
+
+  it("refuses a reply that fails parseEnvelope with a FixtureReplyError: a drill request gets no run", async () => {
+    const drill: RunSubmissionV2 = { ...SUBMISSION, mode: "drill" };
+    await expect(build("pass", drill)).rejects.toThrow(FixtureReplyError);
+    await expect(build("pass", { ...drill, objectiveId: "first-sprout" })).rejects.toThrow(/drill/);
+  });
+});
+
+describe("the canned replies", () => {
+  it("pass: 1-ok-mix's run in the real shape with drill-pass-first-sprout's verdict", async () => {
     const reply = await build("pass");
-    expect(reply.run).toEqual({ ...okMix.run, start: FREE_PLOT_START });
+    expect(reply.run).toEqual(upgraded(okMix.run));
     expect(reply.verdict).toEqual(drillPass.verdict);
-    expect(reply.meta).toEqual(okMix.meta);
+    expect(reply.meta).toEqual({ ...okMix.meta, frameBytes: utf8Length(JSON.stringify(reply.run?.frames)) });
     expect(reply.diagnostics).toEqual([]);
   });
 
-  it("pass and frames-truncated carry harvest-til-done's own verdict for that objective", async () => {
-    const submission = { ...SUBMISSION, objectiveId: "harvest-til-done" };
-    expect((await build("pass", submission)).verdict).toEqual(drillPassHarvest.verdict);
-    expect((await build("frames-truncated", submission)).verdict).toEqual(drillPassHarvest.verdict);
-    expect((await build("fail", submission)).verdict).toEqual(drillFail.verdict);
+  it("frames-truncated carries harvest-til-done's own verdict; fail carries the starter's, 0 of 20", async () => {
+    const harvest = { ...SUBMISSION, objectiveId: "harvest-til-done" };
+    expect((await build("frames-truncated", harvest)).verdict).toEqual(drillPassHarvest.verdict);
+    const failed = await build("fail");
+    expect(failed.run).toEqual(upgraded(okMix.run));
+    expect(failed.verdict).toEqual(drillFail.verdict);
   });
 
-  it("fail: 1-ok-mix's run with the starter's failing verdict, 0 of 20 cases", async () => {
-    const reply = await build("fail");
-    expect(reply.run).toEqual({ ...okMix.run, start: FREE_PLOT_START });
-    expect(reply.verdict).toEqual(drillFail.verdict);
+  it("time-limit: envelope 4 in the real shape", async () => {
+    const reply = await build("time-limit");
+    expect(reply.run).toEqual(upgraded(timeLimit.run));
+    expect(reply.diagnostics).toEqual(timeLimit.diagnostics);
   });
 
-  it("time-limit: envelope 4 as it is", async () => {
-    expect(await build("time-limit")).toEqual({
-      ...timeLimit,
-      runId: RUN_ID,
-      objectiveId: "first-sprout",
-      run: { ...timeLimit.run, start: FREE_PLOT_START },
-    });
-  });
-
-  it("runtime-error: envelope 3 with its exception moved onto the first file, line 7 clamped to 2", async () => {
-    const reply = await build("runtime-error", { ...SUBMISSION, wrapper: "none", files: TWO_FILES });
-    expect(reply).toEqual({
-      ...runtimeError,
-      runId: RUN_ID,
-      objectiveId: "first-sprout",
-      run: {
-        ...runtimeError.run,
-        start: FREE_PLOT_START,
-        runtimeError: { ...runtimeError.run.runtimeError, file: "Farmer.java", line: 2 },
-      },
-    });
-  });
-
-  it("frames-truncated: envelope 5's 5,000 of 5,754 frames and its meta, with the pass verdict", async () => {
+  it("frames-truncated: envelope 5's 5,000 of 5,754 frames with the pass verdict", async () => {
     const reply = await build("frames-truncated");
     expect(reply.run?.frames).toHaveLength(5000);
     expect(reply.run?.frameCount).toBe(5754);
     expect(reply.run?.framesTruncated).toBe(true);
-    expect(reply.meta).toEqual(framesTruncated.meta);
+    expect(reply.meta.engineHash).toBe(framesTruncated.meta.engineHash);
     expect(reply.verdict).toEqual(drillPass.verdict);
+  });
+
+  it.each(["pass", "fail", "runtime-error", "time-limit", "frames-truncated"] as const)(
+    "%s for a method challenge (wrapper none) shows only the end frame",
+    async (outcome) => {
+      const method: RunSubmissionV2 = { ...SUBMISSION, wrapper: "none" };
+      const reply = await build(outcome, method);
+      expect(reply.run?.frames.map((frame) => frame.a)).toEqual(["end"]);
+      expect(reply.run?.frameCount).toBe(1);
+      expect(reply.run?.framesTruncated).toBe(false);
+      expect(reply.meta.frameBytes).toBe(utf8Length(JSON.stringify(reply.run?.frames)));
+      expect(engineCheck(reply, method)).toBe(true);
+    },
+  );
+
+  it("runtime-error: envelope 3's exception moved onto the first file, line 7 clamped to 2", async () => {
+    const reply = await build("runtime-error", { ...SUBMISSION, wrapper: "none", files: TWO_FILES });
+    expect(reply.run?.runtimeError).toEqual({ ...runtimeError.run.runtimeError, file: "Farmer.java", line: 2 });
+    expect(reply.run?.stdout).toBe(runtimeError.run.stdout);
   });
 });
 
@@ -187,13 +279,24 @@ describe("gate-error", () => {
 describe("immutability", () => {
   it("never changes the imported envelopes and returns new objects every time", async () => {
     const imported = [okMix, runtimeError, timeLimit, framesTruncated, gateError, drillFail, drillPass, drillPassHarvest];
-    const before = structuredClone(imported);
+    const real = [
+      firstSproutReference,
+      firstSproutStarter,
+      harvestReference,
+      harvestStarter,
+      splitReference,
+      splitStarter,
+      sweepReference,
+      sweepStarter,
+    ];
+    const before = structuredClone([...imported, ...real]);
     await Promise.all(FIXTURE_OUTCOMES.map((outcome) => build(outcome)));
-    expect(imported).toEqual(before);
+    const realRun = { ...SUBMISSION, objectiveId: "first-sprout" };
+    await Promise.all((["pass", "fail"] as const).map((outcome) => build(outcome, realRun)));
+    expect([...imported, ...real]).toEqual(before);
     const [first, second] = await Promise.all([build("pass"), build("pass")]);
     expect(first).toEqual(second);
     expect(first).not.toBe(second);
-    expect(first.run).not.toBe(okMix.run);
     expect(first.run?.frames).not.toBe(second.run?.frames);
     expect(first.verdict).not.toBe(drillPass.verdict);
   });

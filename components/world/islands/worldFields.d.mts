@@ -1,10 +1,13 @@
 import type { CatalogIsland } from "@/fixtures/engine/first-pass/types";
-import type { IslandEntry, IslandWorld } from "./registry";
+import type { IslandAvailability, IslandEntry, IslandLook, IslandWorld } from "./registry";
 
 export declare const WORLD_FIELDS_VERSION: 1;
 export declare const REGISTRY_VERSION: 1;
 export declare const SUPPORTED_CATALOG_VERSION: 1;
 export declare const GENERATED_BY: string;
+export declare const ISLAND_LOOKS: readonly IslandLook[];
+export declare const ISLAND_AVAILABILITIES: readonly IslandAvailability[];
+export declare function availabilityOf(look: IslandLook): IslandAvailability;
 
 /** Repo-relative paths: the catalog the registry joins with, the world.json files, the generated output. */
 export interface RegistryPaths {

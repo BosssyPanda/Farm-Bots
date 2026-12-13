@@ -1,0 +1,209 @@
+import { act, render, screen } from "@testing-library/react";
+import { createElement, type ReactElement, type ReactNode } from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { IslandContentsProps } from "@/components/world/islands/IslandContents";
+import type { MapContentsProps } from "@/components/world/map/MapContents";
+import { WorldStage } from "@/components/world/stage/WorldStage";
+import { NO_INSETS, type WorldInsets } from "@/components/world/stage/insets";
+import { WORLD_STRINGS, islandSceneLabel } from "@/components/world/worldStrings";
+import { FREE_PLOT_START } from "@/lib/sim/types";
+import { detachPlayback, pausePlayback, usePlaybackStore } from "@/lib/stores/playback";
+import type { RunPhase, StageReplay } from "@/lib/stores/session";
+import { REAL_HARVEST_FRAMES, realHarvestRun } from "./helpers/realRuns";
+
+/** What the mocks below read and record; reset before every test. */
+const probe = vi.hoisted(() => ({
+  pathname: "/map",
+  webgl: true as boolean,
+  canvasMounts: 0,
+  islandMounts: [] as string[],
+  islandProps: null as unknown,
+  mapProps: null as unknown,
+  insets: null as unknown,
+  runPhase: "idle" as string,
+  replay: { run: null, islandId: null, key: "none", autoplay: false } as unknown,
+}));
+
+vi.mock("next/navigation", () => ({ usePathname: () => probe.pathname }));
+vi.mock("@/components/world/stage/LazyStageCanvas", async () => ({
+  LazyStageCanvas: (await import("@/components/world/stage/StageCanvas")).StageCanvas,
+}));
+vi.mock("@/components/world/fallback/webgl", () => ({
+  useWebGL: () => probe.webgl,
+  probeWebGL2: () => Promise.resolve(probe.webgl),
+}));
+vi.mock("@/components/world/scene/useReducedMotion", () => ({ useReducedMotion: () => false }));
+vi.mock("@/components/world/stage/stageInputs", () => ({
+  useStageMapHighlight: () => "archive-tower",
+  useStageWorldInsets: () => probe.insets,
+  useStageSuggestedNext: () => "market-town",
+  useStageRunPhase: () => probe.runPhase,
+  useStageReplay: () => probe.replay,
+}));
+vi.mock("@/components/world/scene/WorldCanvas", async () => {
+  const react = await import("react");
+  function WorldCanvas({ children }: { readonly children: ReactNode }): ReactElement {
+    react.useEffect(() => {
+      probe.canvasMounts += 1;
+    }, []);
+    return react.createElement("div", { "data-canvas": "" }, children);
+  }
+  return { WorldCanvas, ISLAND_CLIP: { near: 0.5, far: 400 } };
+});
+vi.mock("@/components/world/stage/lazyContents", async () => {
+  const react = await import("react");
+  function LazyIslandContents(props: IslandContentsProps): ReactElement {
+    probe.islandProps = props;
+    const { islandId, onReady } = props;
+    react.useEffect(() => {
+      probe.islandMounts.push(islandId);
+      onReady(true);
+      return () => onReady(false);
+    }, [islandId, onReady]);
+    return react.createElement("div", { "data-contents": `island:${islandId}` });
+  }
+  function LazyMapContents(props: MapContentsProps): ReactElement {
+    probe.mapProps = props;
+    const { onPlaced } = props;
+    react.useEffect(() => {
+      onPlaced(true);
+      return () => onPlaced(false);
+    }, [onPlaced]);
+    return react.createElement("div", { "data-contents": "map" });
+  }
+  return { LazyIslandContents, LazyMapContents };
+});
+
+/** Renders the stage on `pathname`; `go` moves it to another route in place, as a client navigation does. */
+function stageAt(pathname: string): { readonly container: HTMLElement; readonly go: (next: string) => void } {
+  probe.pathname = pathname;
+  const view = render(createElement(WorldStage));
+  return {
+    container: view.container,
+    go: (next) => {
+      probe.pathname = next;
+      view.rerender(createElement(WorldStage));
+    },
+  };
+}
+
+const contents = (container: HTMLElement): string | null => container.querySelector("[data-contents]")?.getAttribute("data-contents") ?? null;
+const islandProps = (): IslandContentsProps => probe.islandProps as IslandContentsProps;
+const mapProps = (): MapContentsProps => probe.mapProps as MapContentsProps;
+
+beforeEach(() => {
+  Object.assign(probe, {
+    pathname: "/map",
+    webgl: true,
+    canvasMounts: 0,
+    islandMounts: [],
+    islandProps: null,
+    mapProps: null,
+    insets: NO_INSETS,
+    runPhase: "idle",
+    replay: { run: null, islandId: null, key: "reply-0", autoplay: false } satisfies StageReplay,
+  });
+  vi.stubGlobal("requestAnimationFrame", () => 0);
+  vi.stubGlobal("cancelAnimationFrame", () => undefined);
+});
+
+afterEach(() => {
+  pausePlayback();
+  detachPlayback();
+  vi.unstubAllGlobals();
+});
+
+describe("WorldStage: one canvas for the World Map and the islands", () => {
+  it.each(["/", "/settings", "/dev/world", "/island/atlantis"])("draws nothing and mounts no canvas on %s", (pathname) => {
+    const { container } = stageAt(pathname);
+    expect(container).toBeEmptyDOMElement();
+    expect(probe.canvasMounts).toBe(0);
+  });
+
+  it("keeps one canvas mounted from the map to an island and back, swapping only its contents", () => {
+    const { container, go } = stageAt("/map");
+    expect(contents(container)).toBe("map");
+    go("/dev/island/home-farm");
+    expect(contents(container)).toBe("island:home-farm");
+    go("/map");
+    expect(contents(container)).toBe("map");
+    expect(probe.canvasMounts).toBe(1);
+  });
+
+  it("mounts each island's contents fresh, in the same canvas", () => {
+    const { go } = stageAt("/dev/island/home-farm");
+    go("/dev/island/market-town");
+    expect(probe.islandMounts).toEqual(["home-farm", "market-town"]);
+    expect(probe.canvasMounts).toBe(1);
+  });
+
+  it("never mounts a coming-soon island's scene outside /dev/: /island/<id> gets the map", () => {
+    const { container } = stageAt("/island/home-farm");
+    expect(contents(container)).toBe("map");
+    expect(probe.islandMounts).toEqual([]);
+    expect(container.querySelector("[data-stage-view]")).toHaveAttribute("data-stage-view", "map");
+  });
+
+  it("gives the map its highlight, suggestion and insets, and names it as one image", () => {
+    const insets: WorldInsets = { top: 56, right: 420, bottom: 120, left: 360 };
+    probe.insets = insets;
+    const { container } = stageAt("/map");
+    expect(mapProps()).toMatchObject({ highlighted: "archive-tower", suggested: "market-town", insets });
+    const root = container.querySelector("[data-stage-view]");
+    expect(root).toHaveAttribute("data-highlighted", "archive-tower");
+    expect(root).toHaveAttribute("aria-busy", "false");
+  });
+
+  it("makes an island a focusable application, busy until it is drawn, with the run phase and insets", () => {
+    probe.runPhase = "waiting" satisfies RunPhase;
+    stageAt("/dev/island/home-farm");
+    const region = screen.getByRole("application", { name: islandSceneLabel("Home Farm") });
+    expect(region).toHaveAttribute("tabindex", "0");
+    expect(region).toHaveAttribute("aria-busy", "false");
+    expect(islandProps()).toMatchObject({ islandId: "home-farm", runPhase: "waiting", insets: NO_INSETS });
+  });
+});
+
+describe("WorldStage replays a reply only on its own island", () => {
+  it("replays the reply on its island and autoplays it once the island is drawn", () => {
+    probe.replay = { run: realHarvestRun(), islandId: "home-farm", key: "reply-1", autoplay: true } satisfies StageReplay;
+    stageAt("/dev/island/home-farm");
+    const { clock } = islandProps().replay;
+    expect(clock.frameCount).toBe(REAL_HARVEST_FRAMES);
+    expect(clock.plot).toEqual({ width: 8, height: 3 });
+    expect(usePlaybackStore.getState().target).toBe(clock);
+    expect(usePlaybackStore.getState().playing).toBe(true);
+  });
+
+  it("shows another island's empty start, and the map's, without playing anything", () => {
+    probe.replay = { run: realHarvestRun(), islandId: "home-farm", key: "reply-1", autoplay: true } satisfies StageReplay;
+    const { go } = stageAt("/dev/island/market-town");
+    expect(islandProps().replay.clock.frameCount).toBe(0);
+    expect(islandProps().replay.clock.plot).toEqual({ width: FREE_PLOT_START.width, height: FREE_PLOT_START.height });
+    expect(usePlaybackStore.getState().playing).toBe(false);
+    act(() => go("/map"));
+    expect(usePlaybackStore.getState().frameCount).toBe(0);
+    expect(usePlaybackStore.getState().playing).toBe(false);
+  });
+});
+
+describe("WorldStage without WebGL", () => {
+  beforeEach(() => {
+    probe.webgl = false;
+  });
+
+  it("draws an island as the 2D board, a picture and not an application, and mounts no canvas", () => {
+    const { container } = stageAt("/dev/island/home-farm");
+    expect(container.querySelectorAll("[data-tile]")).toHaveLength(96);
+    expect(screen.getByRole("img", { name: islandSceneLabel("Home Farm") })).toBeInTheDocument();
+    expect(screen.queryByRole("application")).toBeNull();
+    expect(probe.canvasMounts).toBe(0);
+  });
+
+  it("draws the map as its sky only", () => {
+    const { container } = stageAt("/map");
+    expect(screen.getByRole("img", { name: WORLD_STRINGS.mapLabel })).toBeInTheDocument();
+    expect(container.querySelector("[data-tile]")).toBeNull();
+    expect(probe.canvasMounts).toBe(0);
+  });
+});

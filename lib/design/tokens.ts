@@ -1,9 +1,9 @@
 /**
  * The one palette source (docs/lanes.md). Values live in tokens.json; this module
  * only gives them types. Most are copied from AGENTS.md (§2, §6.1, §6.4; changing
- * one needs founder approval). The `shadow` and `focus` sections, and the JetBrains
- * Mono weight 400, are the lane's own picks, marked provisional in the data until
- * the founder reviews them at the first-pass preview.
+ * one needs founder approval). The `shadow` and `focus` sections, `layout.shell`
+ * and the JetBrains Mono weight 400 are the lane's own picks, marked provisional in
+ * the data until the founder reviews them.
  *
  * scripts/ui/tokens.mjs (npm run ui:tokens) generates the Tailwind @theme,
  * lib/design/theme.generated.css, from the same JSON; tests/ui/tokens-drift.test.ts

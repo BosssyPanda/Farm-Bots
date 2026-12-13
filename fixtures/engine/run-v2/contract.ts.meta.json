@@ -1,0 +1,6 @@
+{
+  "label": "types: real contract v2, byte copy of lib/runner/contract.ts (types, parsers and rules)",
+  "removedBy": "chore/m2-reconcile (import lib/runner/contract.ts instead)",
+  "provenance": "backend handoff 3 run-v2/types/contract.ts (sha256 c065dae5deb0b679b17994eca60c782e2d819c26c76ffb5c07b5c0660f84d215), m1-foundation c3716ef, engineHash 0b914161f70ce0fa, 2026-12-12",
+  "sha256": "c065dae5deb0b679b17994eca60c782e2d819c26c76ffb5c07b5c0660f84d215"
+}

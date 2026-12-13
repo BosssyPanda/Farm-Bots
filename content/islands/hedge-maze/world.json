@@ -1,6 +1,7 @@
 {
   "v": 1,
   "id": "hedge-maze",
+  "look": "placeholder",
   "anchor": {
     "x": -18,
     "z": -96

@@ -1,0 +1,6 @@
+{
+  "label": "fixture: real run envelope (sweep-the-field, starter: gate_error, no run (requires-nested-loop))",
+  "removedBy": "cutover (replies come from /api/run through the real RunController)",
+  "provenance": "backend handoff 4 step10/envelopes/sweep-the-field.starter.real.json (sha256 34fc97abae0adb9ef9fc2deac044871b60c60b56dddc190494a05922242d166a), unwrapped, 2026-12-13; its real label: engine run mode at m1-foundation 0a1403e (farmbots.jar, engineHash 8291dc1719ff0b6d; engine sources unchanged through 8b037fd) on content/islands/home-farm/objectives/sweep-the-field/starter/Strategy.java: the envelope /api/run returns through LocalRunner, with a runId in the server format",
+  "sha256": "ada9f70fdb9b8e35430c5c2fa35575c01eee9a70c4bcbb460ad944efcfd0672e"
+}

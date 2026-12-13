@@ -29,6 +29,13 @@ export class FakeResizeObserver {
     this.callback(entries, this as unknown as ResizeObserver);
   }
 
+  /** The observer watching this element; throws when none or several do. */
+  static of(target: Element): FakeResizeObserver {
+    const watching = FakeResizeObserver.instances.filter((observer) => observer.targets.has(target));
+    if (watching.length !== 1) throw new Error(`${watching.length} ResizeObservers watch this element, expected 1`);
+    return watching[0];
+  }
+
   static latest(): FakeResizeObserver {
     const last = FakeResizeObserver.instances.at(-1);
     if (!last) throw new Error("no ResizeObserver was created");

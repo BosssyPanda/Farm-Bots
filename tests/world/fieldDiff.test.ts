@@ -12,14 +12,14 @@ import {
   type TileVisual,
 } from "@/components/world/field/fieldDiff";
 import { FarmModel } from "@/lib/sim/farmModel";
-import { FREE_PLOT, type CropName, type PlotSize, type TileState } from "@/lib/sim/types";
+import { FREE_PLOT, FREE_PLOT_START, type CropName, type PlotSize, type TileState } from "@/lib/sim/types";
 
 const tile = (crop: CropName, plantedAt: number): TileState => ({ crop, plantedAt, moisture: 0 });
 
 function modelOf(name: HandoffEnvelopeName): FarmModel {
   const run = readHandoffEnvelope(name).run;
   if (run === null) throw new Error(`${name} has no run`);
-  return new FarmModel(run.frames, FREE_PLOT);
+  return new FarmModel(run.frames, FREE_PLOT_START);
 }
 
 const visualsOf = (model: FarmModel): TileVisual[] =>

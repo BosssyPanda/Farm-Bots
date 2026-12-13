@@ -1,34 +1,18 @@
 /**
- * Session store (AGENTS.md 6.4): where the player is in the edit, run, replay loop,
- * plus what the loop keeps in memory for this visit (brief-ui-w3a step 2): the
- * FIXTURE progress, the run bar's FIXTURE outcome, each opened objective's editor
- * files, the personal bests and the latest reply's replay for [world]'s stage. The
- * loop service (lib/ui/loop.ts) drives it. No network calls live here; everything
- * resets on reload until saves arrive.
+ * Session store (AGENTS.md 6.4): where the player is in the edit, run, replay loop, plus the UI state
+ * the loop keeps for this visit (brief-ui-w3d step 3): each opened challenge's editor files, the latest
+ * reply's replay for [world]'s stage and the latest reply itself for the results card. Progress is not
+ * here: the screens read it from the save store (lib/ui/saveProgress.ts), which backend's run
+ * controller commits, and the FIXTURE outcome lives in the kit (lib/ui/run/kit.ts). The loop service
+ * (lib/ui/loop.ts) drives this store; nothing here calls the network or writes the save.
  *
  *   editing -> submitting -> playing -> result -> editing
  *   Stop: submitting | playing -> editing. Failures: submitting | playing -> error.
  */
 import { create } from "zustand";
-import type { IslandId, IslandProgress, PlayerFile, ProgressView } from "@/fixtures/engine/first-pass/types";
-import { challengeConcept, getObjective } from "@/lib/ui/content";
-import { getProgress } from "@/lib/ui/progress";
-import {
-  EMPTY_FIXTURE_LEDGER,
-  applyRun,
-  codeHash,
-  openObjective,
-  type FixtureProgressState,
-} from "@/lib/ui/run/fixtureProgress";
-import { FIXTURE_OUTCOMES, type FixtureOutcome } from "@/lib/ui/run/fixtureReplies";
-import {
-  hasReplayStart,
-  isPassing,
-  type ReplayRunPart,
-  type RunDone,
-  type RunPart,
-  type SourceFileV2,
-} from "@/lib/ui/runTypes";
+import type { IslandId, PlayerFile } from "@/fixtures/engine/first-pass/types";
+import { getObjective } from "@/lib/ui/content";
+import { hasReplayStart, type ReplayRunPart, type RunDone, type RunPart, type SourceFileV2, type VisibleCall } from "@/lib/ui/runTypes";
 
 export const SESSION_PHASES = ["editing", "submitting", "playing", "result", "error"] as const;
 export type SessionPhase = (typeof SESSION_PHASES)[number];
@@ -46,6 +30,8 @@ const TRANSITIONS: Readonly<Record<SessionPhase, readonly SessionPhase[]>> = {
 export interface StageReplay {
   /** The latest reply's run when it carries a replay start, else null. */
   readonly run: ReplayRunPart | null;
+  /** The island of the objective the reply answers, so the stage replays it on that island only; null for no reply. */
+  readonly islandId: IslandId | null;
   /** Changes with every new reply, so the stage can tell a new replay from a re-render. */
   readonly key: string;
   /** True from a reply's arrival until its replay ends or stops, or the next run is submitted. */
@@ -59,32 +45,26 @@ export interface SessionState {
   readonly sessionPhase: SessionPhase;
   /** Set only in the error phase. */
   readonly errorMessage: string | null;
-  /** FIXTURE progress plus the ledger the fixture reducer needs (lib/ui/run/fixtureProgress.ts). */
-  readonly progress: FixtureProgressState;
-  /** The run bar's FIXTURE choice: which canned reply the next run gets. */
-  readonly fixtureOutcome: FixtureOutcome;
-  /** Each opened objective's editor files, by objective id. */
+  /** Each opened challenge's editor files, by objective id. */
   readonly editorFiles: Readonly<Partial<Record<string, readonly PlayerFile[]>>>;
-  /** The fewest run.ticks of a committed pass, by objective id. */
-  readonly personalBests: Readonly<Partial<Record<string, number>>>;
   readonly stageReplay: StageReplay;
+  /** The latest reply, for the results card; null before the first. */
+  readonly lastRun: RunDone | null;
+  /**
+   * The save's suggested island for [world]'s stage, which reads this store
+   * (components/world/stage/stageInputs.ts): a copy that connectSave (lib/ui/saveHooks.ts) keeps
+   * equal to suggestedIsland over the save store; null until the save is read or while it would not
+   * load. Once the stage reads the save store itself, this copy can go.
+   */
+  readonly suggestedNext: IslandId | null;
 }
 
-const DEFAULT_FIXTURE_OUTCOME: FixtureOutcome = "pass";
-const NO_REPLAY: StageReplay = Object.freeze({ run: null, key: "none", autoplay: false });
+const NO_REPLAY: StageReplay = Object.freeze({ run: null, islandId: null, key: "none", autoplay: false });
 /** Replies recorded on this page, for the stage key; never reset, so no key is reused. */
 let replies = 0;
 
 function initialSession(): SessionState {
-  return {
-    sessionPhase: "editing",
-    errorMessage: null,
-    progress: { progress: getProgress(), ledger: EMPTY_FIXTURE_LEDGER },
-    fixtureOutcome: DEFAULT_FIXTURE_OUTCOME,
-    editorFiles: {},
-    personalBests: {},
-    stageReplay: NO_REPLAY,
-  };
+  return { sessionPhase: "editing", errorMessage: null, editorFiles: {}, stageReplay: NO_REPLAY, lastRun: null, suggestedNext: null };
 }
 
 export class SessionTransitionError extends Error {
@@ -117,15 +97,9 @@ export function transitionSession(to: SessionPhase, errorMessage?: string): void
   useSessionStore.setState({ sessionPhase: to, errorMessage: null });
 }
 
-/** A new session: the phase, progress, FIXTURE outcome, editor files, bests and stage replay all start over. */
+/** A new session: the phase, editor files, stage replay, last reply and stage suggestion all start over. */
 export function resetSession(): void {
   useSessionStore.setState(initialSession(), true);
-}
-
-/** The run bar's FIXTURE control; throws a RangeError for anything but a fixture outcome. */
-export function setFixtureOutcome(outcome: FixtureOutcome): void {
-  if (!FIXTURE_OUTCOMES.includes(outcome)) throw new RangeError(`unknown fixture outcome "${String(outcome)}"`);
-  useSessionStore.setState({ fixtureOutcome: outcome });
 }
 
 /** What a run sends for editor files: each file's name and text, read-only files included. */
@@ -134,22 +108,13 @@ export function sourceFiles(files: readonly PlayerFile[]): readonly SourceFileV2
 }
 
 /**
- * Opens an objective's challenge. The first time, the editor gets the catalog starter and the
- * fixture ledger takes the starter's codeHash as the previous run ([qa]'s openObjective), so
- * running the untouched starter adds no failed run. Afterwards the learner's edits stay as they
- * were left. Throws a RangeError for an objective the catalog does not hold.
+ * Opens an objective's challenge: the first time, the editor gets the catalog starter; afterwards the
+ * learner's edits stay as they were left. Throws a RangeError for an objective the catalog does not hold.
  */
-export async function openChallenge(objectiveId: string): Promise<void> {
+export function openChallenge(objectiveId: string): void {
   const objective = getObjective(objectiveId);
-  if (useSessionStore.getState().editorFiles[objectiveId] !== undefined) return;
-  const starterHash = await codeHash(objective.wrapper, sourceFiles(objective.starter));
   useSessionStore.setState((state) =>
-    state.editorFiles[objectiveId] !== undefined
-      ? state
-      : {
-          editorFiles: { ...state.editorFiles, [objectiveId]: objective.starter },
-          progress: openObjective(state.progress, objectiveId, starterHash),
-        },
+    state.editorFiles[objectiveId] !== undefined ? state : { editorFiles: { ...state.editorFiles, [objectiveId]: objective.starter } },
   );
 }
 
@@ -164,42 +129,24 @@ export function setEditorFile(objectiveId: string, name: string, content: string
   useSessionStore.setState((state) => ({ editorFiles: { ...state.editorFiles, [objectiveId]: edited } }));
 }
 
-function passTicks(done: RunDone): number {
-  const run = done.response.run;
-  if (run === null) throw new Error(`the passing reply for "${done.submission.objectiveId}" has no run; status ok always carries one`);
-  return run.ticks;
-}
-
-function lowerBest(bests: SessionState["personalBests"], objectiveId: string, ticks: number): SessionState["personalBests"] {
-  const best = bests[objectiveId];
-  return best !== undefined && best <= ticks ? bests : { ...bests, [objectiveId]: ticks };
-}
-
 function replayPart(run: RunPart | null): ReplayRunPart | null {
   return run !== null && hasReplayStart(run) ? run : null;
 }
 
 /**
- * Records a finished run. Every reply becomes the stage's fresh replay. Only a reply that
- * committed the save changes progress (C15), through [qa]'s fixture reducer (AGENTS.md §5.6):
- * the challenge, credits and recap; a pass also lowers the objective's personal best to its
- * run.ticks when that is fewer.
+ * Records a finished run for the screens: the reply becomes the stage's fresh replay and the results
+ * card's last reply. It never touches progress: the run controller committed the save, or chose not
+ * to, before the reply arrived (contract: UI code never writes the save from a reply).
  */
-export function recordRun(done: RunDone, runCodeHash: string): void {
+export function recordRun(done: RunDone): void {
   replies += 1;
-  const stageReplay: StageReplay = { run: replayPart(done.response.run), key: `reply-${replies}`, autoplay: true };
-  if (!done.saveCommitted) {
-    useSessionStore.setState({ stageReplay });
-    return;
-  }
-  const objectiveId = done.submission.objectiveId;
-  const conceptCode = challengeConcept(objectiveId);
-  const best = isPassing(done.response) ? passTicks(done) : null;
-  useSessionStore.setState((state) => ({
-    stageReplay,
-    progress: applyRun(state.progress, done, { conceptCode, codeHash: runCodeHash }),
-    personalBests: best === null ? state.personalBests : lowerBest(state.personalBests, objectiveId, best),
-  }));
+  const stageReplay: StageReplay = {
+    run: replayPart(done.response.run),
+    islandId: getObjective(done.submission.objectiveId).island,
+    key: `reply-${replies}`,
+    autoplay: true,
+  };
+  useSessionStore.setState({ stageReplay, lastRun: done });
 }
 
 /** The stage replay is no longer fresh (it ended, it stopped, or the next run went out): it does not autoplay again. */
@@ -208,15 +155,21 @@ export function endStageAutoplay(): void {
   if (stageReplay.autoplay) useSessionStore.setState({ stageReplay: { ...stageReplay, autoplay: false } });
 }
 
+/** connectSave's copy of the save's suggested island (see SessionState.suggestedNext). */
+export function setSuggestedNext(id: IslandId | null): void {
+  if (useSessionStore.getState().suggestedNext !== id) useSessionStore.setState({ suggestedNext: id });
+}
+
 export const selectSessionPhase = (state: SessionState): SessionPhase => state.sessionPhase;
 export const selectSessionError = (state: SessionState): string | null => state.errorMessage;
 export const selectIsBusy = (state: SessionState): boolean =>
   state.sessionPhase === "submitting" || state.sessionPhase === "playing";
-export const selectProgressView = (state: SessionState): ProgressView => state.progress.progress;
-export const selectFixtureOutcome = (state: SessionState): FixtureOutcome => state.fixtureOutcome;
-export const selectSuggestedNext = (state: SessionState): IslandId | null => state.progress.progress.suggestedNext;
+export const selectSuggestedNext = (state: SessionState): IslandId | null => state.suggestedNext;
 /** The same object until the next reply or autoplay change, so React can read it as is. */
 export const selectStageReplay = (state: SessionState): StageReplay => state.stageReplay;
+export const selectLastRun = (state: SessionState): RunDone | null => state.lastRun;
+/** The latest reply's visible call, for the results card slot (brief-ui-w3d step 5): null without one. */
+export const selectLastRunCall = (state: SessionState): VisibleCall | null => state.lastRun?.response.run?.call ?? null;
 
 export function selectRunPhase(state: SessionState): RunPhase {
   if (state.sessionPhase === "submitting") return "waiting";
@@ -224,21 +177,7 @@ export function selectRunPhase(state: SessionState): RunPhase {
   return "idle";
 }
 
-/** The island's progress in this session, so a pass shows on the map and the island view. */
-export function selectIslandProgress(id: IslandId): (state: SessionState) => IslandProgress {
-  return (state) => {
-    const island = state.progress.progress.islands.find((candidate) => candidate.id === id);
-    if (island === undefined) throw new RangeError(`progress has no island "${id}"`);
-    return island;
-  };
-}
-
 /** The objective's editor files, or null before its first open. */
 export function selectEditorFiles(objectiveId: string): (state: SessionState) => readonly PlayerFile[] | null {
   return (state) => state.editorFiles[objectiveId] ?? null;
-}
-
-/** The fewest ticks of a committed pass, or null before the first. */
-export function selectPersonalBest(objectiveId: string): (state: SessionState) => number | null {
-  return (state) => state.personalBests[objectiveId] ?? null;
 }

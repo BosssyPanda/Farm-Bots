@@ -30,8 +30,9 @@ function checkTick(tick: number): void {
 /** Ticks since planting; throws when the tile breaks the contract (a crop with no plant tick, or planted later). */
 function elapsedTicks(tile: TileState, tick: number): number {
   checkTick(tick);
-  if (!Number.isSafeInteger(tile.plantedAt) || tile.plantedAt < 0) {
-    throw new RangeError(`a ${tile.crop} tile needs a plant tick of at least 0, not ${tile.plantedAt}`);
+  // A start frame's crop may be planted before tick 0 (M1 step 6), so the plant tick may be negative.
+  if (!Number.isSafeInteger(tile.plantedAt)) {
+    throw new RangeError(`a ${tile.crop} tile needs a whole-number plant tick, not ${tile.plantedAt}`);
   }
   if (tick < tile.plantedAt) throw new RangeError(`tick ${tick} comes before the plant tick ${tile.plantedAt}`);
   return tick - tile.plantedAt;

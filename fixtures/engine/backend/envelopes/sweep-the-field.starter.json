@@ -1,0 +1,24 @@
+{
+  "v": 2,
+  "runId": "Y46MVk4FOfAPAFviTRtMJeAo",
+  "objectiveId": "sweep-the-field",
+  "status": "gate_error",
+  "diagnostics": [
+    {
+      "code": "requires-nested-loop",
+      "file": "Strategy.java",
+      "line": 1,
+      "col": 1,
+      "endLine": 1,
+      "endCol": 1,
+      "message": "This objective needs a loop inside another loop in the same method, in code that runs."
+    }
+  ],
+  "run": null,
+  "verdict": null,
+  "meta": {
+    "engineHash": "8291dc1719ff0b6d",
+    "elapsedMs": 350,
+    "frameBytes": 0
+  }
+}

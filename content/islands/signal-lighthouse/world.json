@@ -1,6 +1,7 @@
 {
   "v": 1,
   "id": "signal-lighthouse",
+  "look": "placeholder",
   "anchor": {
     "x": 35,
     "z": -37

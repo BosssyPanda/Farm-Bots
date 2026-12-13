@@ -1,6 +1,7 @@
 {
   "v": 1,
   "id": "market-town",
+  "look": "placeholder",
   "anchor": {
     "x": -52,
     "z": -18

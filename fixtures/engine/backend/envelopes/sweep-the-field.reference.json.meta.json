@@ -1,0 +1,6 @@
+{
+  "label": "fixture: real run envelope (sweep-the-field, reference: ok, verdict passed 20/20, 46 frames, call null)",
+  "removedBy": "cutover (replies come from /api/run through the real RunController)",
+  "provenance": "backend handoff 4 step10/envelopes/sweep-the-field.reference.real.json (sha256 dc7f85fed7076198637a7aae23ce9de698b02ed46880a26c1ea0cc4782caea8e), unwrapped, 2026-12-13; its real label: engine run mode at m1-foundation 0a1403e (farmbots.jar, engineHash 8291dc1719ff0b6d; engine sources unchanged through 8b037fd) on content/islands/home-farm/objectives/sweep-the-field/solution/Strategy.java: the envelope /api/run returns through LocalRunner, with a runId in the server format",
+  "sha256": "44fed5ab26a95c66837fb850e1225d642b314ad7ffab0d8ac07df336b71212a5"
+}

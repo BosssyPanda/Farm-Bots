@@ -43,9 +43,16 @@ describe("crops: growth and stage", () => {
     expect(stage(tile("CARROT", 0), 400)).toBe("ripe");
   });
 
-  it("rejects a tick before planting, a crop without a plant tick and ticks that are not whole numbers", () => {
+  it("grows a crop planted before tick 0 (a start frame's crop) from its negative plant tick", () => {
+    expect(growth(tile("WHEAT", -4), 0)).toBe(1);
+    expect(stage(tile("WHEAT", -4), 0)).toBe("ripe");
+    expect(growth(tile("CORN", -3), 0)).toBe(0.5);
+    expect(stage(tile("CORN", -3), 0)).toBe("growing");
+  });
+
+  it("rejects a tick before planting, plant ticks and ticks that are not whole numbers", () => {
     expect(() => growth(tile("WHEAT", 5), 4)).toThrow(RangeError);
-    expect(() => growth(tile("WHEAT", -1), 4)).toThrow(RangeError);
+    expect(() => growth(tile("WHEAT", 0.5), 4)).toThrow(RangeError);
     expect(() => growth(tile("WHEAT", 0), 1.5)).toThrow(RangeError);
     expect(() => stage(tile("CORN", 0), -1)).toThrow(RangeError);
   });

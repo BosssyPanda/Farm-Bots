@@ -15,10 +15,10 @@ import type {
   VerdictCases,
 } from "@/fixtures/engine/first-pass/types";
 import { catalogIslandOrder } from "./catalog";
+import { IB_CODE } from "./concepts";
 import { fieldReader, type FieldReader } from "./fixtureFields";
 
-/** An IB DP CS understanding code (types.ts IbCode). */
-export const IB_CODE = /^[AB][1-4]\.\d\.\d+$/;
+export { IB_CODE } from "./concepts";
 const CHALLENGE_STATUSES = ["new", "tried", "passed"] as const;
 const CREDITS = [0, 1, 2, 3] as const;
 const MASTERED_CREDITS = 3;

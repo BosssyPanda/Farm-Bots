@@ -36,3 +36,8 @@ export function useStageRunPhase(): RunPhase {
 export function useStageReplay(): StageReplay {
   return useSessionStore(selectStageReplay);
 }
+
+/** Whether the latest reply passed its objective (its verdict); false without a reply or a verdict. */
+export function useStageReplyPassed(): boolean {
+  return useSessionStore((state) => state.lastRun?.response.verdict?.passed === true);
+}

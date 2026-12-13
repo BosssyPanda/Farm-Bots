@@ -6,7 +6,8 @@
  * nothing, so those routes never load the 3D code. Decided from the path and the registry only.
  */
 import { BLOCKY_SCENES } from "@/components/world/islands/blockyScenes";
-import { isIslandId, isPlayable, type IslandId } from "@/components/world/islands/registry";
+import { getIsland, isIslandId, type IslandId } from "@/components/world/islands/registry";
+import { islandAvailability } from "@/lib/ui/availability";
 
 /** "blocky": the approved block world (components/world/host); "placeholder": the stand-in primitives. */
 export type IslandLook = "blocky" | "placeholder";
@@ -23,11 +24,11 @@ export const ISLAND_ROUTE_PREFIX = "/island/";
 export const DEV_ISLAND_ROUTE_PREFIX = "/dev/island/";
 
 /**
- * STEP 3 GATE (brief-world-w6 item 9; lead, 2026-12-13): the approved block world shows on the private
- * /dev/island/<id> route only, for islands with a block look. /island/<id> keeps the placeholder world until
- * the lead's step 3, which removes this constant and its one use in lookOf.
+ * PLAYER-ROUTE GATE (brief-world-w6 item 9): on since step 4 (lead, 2026-12-13, after the reconcile merge).
+ * Islands with a block scene (today Home Farm) show the approved block world on /dev/island/<id> and, once
+ * playable, on /island/<id>; every other island keeps the stand-in. False puts /island/<id> back on the stand-in.
  */
-export const BLOCKY_ON_PLAYER_ROUTES = false;
+export const BLOCKY_ON_PLAYER_ROUTES = true;
 
 function lookOf(id: IslandId, devRoute: boolean): IslandLook {
   const approved = BLOCKY_SCENES[id] !== undefined;
@@ -44,8 +45,14 @@ function islandAfter(pathname: string, prefix: string): IslandId | null {
   return isIslandId(id) ? id : null;
 }
 
-/** `playable` defaults to the registry's availability; tests pass their own to reach the playable case. */
-export function stageViewFor(pathname: string, playable: (id: IslandId) => boolean = isPlayable): StageView {
+/**
+ * The play side's gate (lib/ui/availability.ts): an island whose kit screen runs real code (today Home Farm) opens
+ * while the registry still says coming-soon; the registry's look and availability stay as they are.
+ */
+const playableOnPlayerRoutes = (id: IslandId): boolean => islandAvailability(getIsland(id)) === "playable";
+
+/** `playable` defaults to the play side's gate; tests pass their own to reach other cases. */
+export function stageViewFor(pathname: string, playable: (id: IslandId) => boolean = playableOnPlayerRoutes): StageView {
   if (pathname === MAP_ROUTE) return MAP_STAGE;
   const devIsland = islandAfter(pathname, DEV_ISLAND_ROUTE_PREFIX);
   if (devIsland !== null) return { kind: "island", id: devIsland, look: lookOf(devIsland, true) };

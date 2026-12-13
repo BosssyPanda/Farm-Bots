@@ -41,6 +41,7 @@ vi.mock("@/components/world/stage/stageInputs", () => ({
   useStageSuggestedNext: () => "market-town",
   useStageRunPhase: () => probe.runPhase,
   useStageReplay: () => probe.replay,
+  useStageReplyPassed: () => false,
 }));
 vi.mock("@/components/world/scene/WorldCanvas", async () => {
   const react = await import("react");
@@ -152,11 +153,17 @@ describe("WorldStage: one canvas for the World Map and the islands", () => {
     expect(probe.canvasMounts).toBe(1);
   });
 
-  it("never mounts a coming-soon island's scene outside /dev/: /island/<id> gets the map", () => {
-    const { container } = stageAt("/island/home-farm");
+  it("never mounts a coming-soon island's scene outside /dev/: /island/market-town gets the map", () => {
+    const { container } = stageAt("/island/market-town");
     expect(contents(container)).toBe("map");
     expect(probe.islandMounts).toEqual([]);
     expect(container.querySelector("[data-stage-view]")).toHaveAttribute("data-stage-view", "map");
+  });
+
+  it("mounts Home Farm's block island on /island/home-farm, opened by the play side's gate (its kit screen runs real code)", () => {
+    const { container } = stageAt("/island/home-farm");
+    expect(contents(container)).toBe("blocky:home-farm");
+    expect(probe.islandMounts).toEqual(["blocky:home-farm"]);
   });
 
   it("gives the map its highlight, suggestion and insets, and names it as one image", () => {

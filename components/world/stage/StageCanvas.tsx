@@ -24,6 +24,7 @@ import { LazyBlockyContents, LazyIslandContents, LazyMapContents } from "./lazyC
 import {
   useStageMapHighlight,
   useStageReplay,
+  useStageReplyPassed,
   useStageRunPhase,
   useStageSuggestedNext,
   useStageWorldInsets,
@@ -46,6 +47,8 @@ interface StageState {
   readonly highlighted: IslandId | null;
   readonly suggested: IslandId | null;
   readonly runPhase: RunPhase;
+  /** The latest reply passed: the block island's win moment at its replay's end. */
+  readonly passed: boolean;
   readonly replay: IslandReplay;
   readonly island: IslandViewState;
   readonly mapReady: boolean;
@@ -72,7 +75,8 @@ function useStageState(view: StageShown): StageState {
   const highlighted = useStageMapHighlight();
   const suggested = useStageSuggestedNext();
   const runPhase = useStageRunPhase();
-  return { islandId, look, activity, reducedMotion, webgl, insets, highlighted, suggested, runPhase, replay, island, mapReady, onMapReady: setMapReady };
+  const passed = useStageReplyPassed();
+  return { islandId, look, activity, reducedMotion, webgl, insets, highlighted, suggested, runPhase, passed, replay, island, mapReady, onMapReady: setMapReady };
 }
 
 /** The area the docked panels leave visible; the 2D board and the pin note sit inside it. */
@@ -95,6 +99,7 @@ function BlockyContents({ stage, islandId }: { readonly stage: StageState; reado
       reserve={stage.insets.right}
       plot={stage.replay.field.plot}
       clock={stage.replay.clock}
+      replyPassed={stage.passed}
       onReady={stage.island.onReady}
     />
   );

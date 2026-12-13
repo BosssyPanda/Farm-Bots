@@ -12,6 +12,7 @@ import { blockySceneOf } from "@/components/world/islands/blockyScenes";
 import type { PlotSize } from "@/lib/sim/types";
 import { createBlockyEnv, type BlockyEnv } from "./blockyEnv";
 import { replayWorldOf } from "./blockyReplay";
+import { createVictory, type Victory } from "./blockyVictory";
 import { createListenerLedger, freeWorldResources, type FreeReport } from "./disposeWorld";
 import type { IslandPayload } from "./islandPayload";
 import type { IslandScene, IslandWorldModule } from "./islandScene";
@@ -46,6 +47,8 @@ export interface BlockyRuntime {
   pose(name: PoseName): boolean;
   /** Each drawn frame on the stage: brings the world to the playback clock's frame (replayDriver.ts). */
   syncReplay(clock: ReplayClock, reduced: boolean): void;
+  /** A passed run's end: the sample's win (blockyVictory.ts): win pose, fireworks, Bossy's loop and cheer. */
+  win(reduced: boolean): void;
   /** Advances everything but the drawing, in the sample's order. */
   tick(dt: number): void;
   free(): FreeReport;
@@ -111,7 +114,12 @@ export function startBlockyRuntime(three: BlockyThree, scene: IslandScene, paylo
   const world = module.createIslandWorld(ctx, payload, { plot: start.plot, pointer });
   const rig = createRig(ctx);
   ctx.rig = rig;
-  const unwire = [ctx.bus.on("run:start", () => rig.focusField()), ctx.bus.on("run:win", () => rig.pullBackWin())];
+  const victory = createVictory({ bus: ctx.bus, timeline: ctx.timeline, bossy: world.bossy, rig });
+  const unwire = [
+    ctx.bus.on("run:start", () => rig.focusField()),
+    ctx.bus.on("run:start", () => victory.reset()),
+    ctx.bus.on("run:win", () => rig.pullBackWin()),
+  ];
   const replay = replayDriverFor(ctx, world, (plot) => module.fieldOf(payload, plot));
   const tick = (dt: number): void => {
     time.dt = dt;
@@ -128,7 +136,7 @@ export function startBlockyRuntime(three: BlockyThree, scene: IslandScene, paylo
   for (let i = 0; i < WARM_UP.ticks; i += 1) tick(WARM_UP.dt);
   time.frame = 0;
   const free = (): FreeReport => freeRuntime({ ctx, world, rig, env, listeners, unwire });
-  const handle = runtimeHandle({ islandId: payload.islandId, ctx, world, rig, env, time, tick, replay, free });
+  const handle = runtimeHandle({ islandId: payload.islandId, ctx, world, rig, env, time, tick, replay, victory, free });
   handle.openView(start.instantView);
   return handle;
 }
@@ -152,6 +160,7 @@ interface RuntimeParts {
   readonly time: { t: number; dt: number; frame: number };
   readonly tick: (dt: number) => void;
   readonly replay: ReplayDriver;
+  readonly victory: Victory;
   readonly free: () => FreeReport;
 }
 
@@ -182,6 +191,7 @@ function runtimeHandle(parts: RuntimeParts): BlockyRuntime {
     },
     pose: (name) => rig.pose(name, { instant: true }),
     syncReplay: (clock, reduced) => parts.replay.sync(clock, parts.time.t, reduced),
+    win: (reduced) => parts.victory.win(reduced),
     tick: parts.tick,
     free: parts.free,
   };

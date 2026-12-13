@@ -29,6 +29,8 @@ export interface BlockyIslandProps {
   readonly plot: PlotSize | null;
   /** The playback store's clock: the world follows its frames (the stage). Omitted, the world keeps its own field (dev pages). */
   readonly clock?: ReplayClock | null;
+  /** The reply behind `clock` passed: at its last frame the island has its win moment (win pose, fireworks). */
+  readonly replyPassed?: boolean;
   /** The hero pose at once instead of the glide-in (dev pictures). */
   readonly instantView?: boolean;
   /** Holds the clock: frames draw only when asked and the world does not advance (dev pictures step it). */
@@ -178,12 +180,15 @@ function useRuntimeCallbacks(runtime: BlockyRuntime | null, onRuntime: BlockyIsl
   }, [runtime, onRuntime, onReady]);
 }
 
+const atLastFrame = (clock: ReplayClock): boolean => clock.frameCount > 0 && clock.index === clock.frameCount - 1;
+
 /**
  * The approved block island inside the one R3F canvas (brief-world-w6 item 8): built in the island worker,
  * lit, fogged and post-processed like the sample, framed by the sample's rig with the kit's reserve kept clear.
  */
 export function BlockyIsland(props: BlockyIslandProps): null {
-  const { islandId, activity, reducedMotion, reserve, plot, clock = null, instantView = false, frozen = false, onRuntime, onReady } = props;
+  const { islandId, activity, reducedMotion, reserve, plot, clock = null, replyPassed = false, instantView = false, frozen = false, onRuntime, onReady } = props;
+  const wonFor = useRef<ReplayClock | null>(null);
   const size = useThree((state) => state.size);
   const camera = useBlockyCamera();
   useBlockyRenderer();
@@ -197,7 +202,13 @@ export function BlockyIsland(props: BlockyIslandProps): null {
   useEffect(() => runtime?.rig.setSideReserve(reserve), [runtime, reserve]);
   useFrame((_, delta) => {
     if (runtime === null) return;
-    if (clock !== null) runtime.syncReplay(clock, reducedMotion);
+    if (clock !== null) {
+      runtime.syncReplay(clock, reducedMotion);
+      if (replyPassed && wonFor.current !== clock && atLastFrame(clock)) {
+        wonFor.current = clock;
+        runtime.win(reducedMotion);
+      }
+    }
     runtime.tick(frozen ? 0 : Math.min(Math.max(delta, 0), MAX_STEP_SECONDS));
     activity.setCameraMoving(!frozen && (runtime.rig.busy || runtime.rig.userActive));
     activity.setBossyMoving(!frozen && runtime.demoRunning);

@@ -57,7 +57,7 @@ describe("kitProps: the island kit screen's pieces from the view model", () => {
     expect(rows).toEqual([
       { label: KIT_ISLAND_COPY.hiddenTests, value: "12 of 12" },
       { label: KIT_ISLAND_COPY.cropsHarvested, value: "3" },
-      { label: KIT_ISLAND_COPY.movesUsed, value: "41 of 200" },
+      { label: "Time", value: "41 ticks" },
       { label: KIT_ISLAND_COPY.linesOfCode, value: "5" },
     ]);
     expect(resultRows(null)).toEqual([]);

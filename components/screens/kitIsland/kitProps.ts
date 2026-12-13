@@ -9,7 +9,7 @@ import type { RunPlankProps } from "@/components/screens/kit/RunPlank";
 import type { KitPrintoutDetail } from "@/lib/ui/kit/printoutDetail";
 import type { ResultRow, RunResults } from "@/lib/ui/kit/results";
 import type { KitMarkedLine, KitPrintout, KitRunState, KitViewModel } from "@/lib/ui/kit/viewModel";
-import { KIT_ISLAND_COPY, PHASE_LABELS, ofTotal, placedMessage } from "./copy";
+import { KIT_ISLAND_COPY, PHASE_LABELS, ofTotal, placedMessage, tickCount } from "./copy";
 
 export type KitStatus = CodeClipboardProps["status"];
 export type KitPlank = Required<Pick<RunPlankProps, "state" | "disabled" | "progress" | "phase">>;
@@ -55,7 +55,7 @@ function sheetRow(row: ResultRow): SheetRow {
     case "crops":
       return { label: KIT_ISLAND_COPY.cropsHarvested, value: String(row.harvested) };
     case "ticks":
-      return { label: KIT_ISLAND_COPY.movesUsed, value: ofTotal(row.ticks, row.limit) };
+      return { label: KIT_ISLAND_COPY.time, value: tickCount(row.ticks) };
     case "lines":
       return { label: KIT_ISLAND_COPY.linesOfCode, value: String(row.lines) };
   }

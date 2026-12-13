@@ -1,4 +1,5 @@
-import { render, screen, within } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
+import { renderWithKit as render } from "./lib/fixtureKitProvider";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import DevIslandPage, { dynamicParams, generateMetadata, generateStaticParams } from "@/app/dev/island/[id]/page";
 import { arrangementParam } from "@/components/screens/arrangement";

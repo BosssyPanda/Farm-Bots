@@ -16,9 +16,10 @@ import { WCAG22_AA_TAGS, runAxe, type AxeSummary } from "../qa/lib/axe";
  * and no page or console errors.
  *
  * The world fills the window (founder ruling 2026-12-12): one stage in the AppShell's world layer,
- * so /map and /island/<id> have exactly one canvas and /title and /settings none. Every island is
- * coming soon today, so /island/home-farm is its coming-soon page over the map. /dev/island/home-farm is
- * the Foreman's kit over the island (brief-ui-w5-kitprep item 4); the other dev islands keep the old screen.
+ * so /map and /island/<id> have exactly one canvas and /title and /settings none. Every island but Home
+ * Farm is coming soon today, so /island/market-town is its coming-soon page over the map; /island/home-farm
+ * is the Foreman's kit on the live kit (brief-ui-w5-kitprep Update 5; real runs: e2e/ui/realRun.pw.ts).
+ * /dev/island/home-farm is the kit on the FIXTURE kit (item 4); the other dev islands keep the old screen.
  *
  * Needs [world]'s registry, map camera and stage (components/world/islands, components/world/map,
  * components/world/stage). /dev/ answers 404 only on Vercel production, so `next start` serves it.
@@ -227,7 +228,7 @@ test("/title: Play reaches the World Map", async ({ browser, baseURL }) => {
   await finish(opened, "/title then /map");
 });
 
-test("/map: 9 coming-soon labels in unlock order, reachable by Tab, highlighting the stage", async ({ browser, baseURL }) => {
+test("/map: Home Farm open and 8 coming-soon labels in unlock order, reachable by Tab, highlighting the stage", async ({ browser, baseURL }) => {
   const opened = await open(browser, baseUrlOf(baseURL), "/map");
   const { page } = opened;
   const links = islandLinks(page);
@@ -235,12 +236,13 @@ test("/map: 9 coming-soon labels in unlock order, reachable by Tab, highlighting
   const states = await links.evaluateAll((elements) =>
     elements.map((element) => [element.closest("li")?.getAttribute("data-island"), element.getAttribute("href"), element.getAttribute("aria-disabled")]),
   );
-  expect(states).toEqual(ISLANDS.map((id) => [id, null, "true"]));
-  await expect(links.filter({ hasText: MAP_COPY.comingSoonTag })).toHaveCount(ISLANDS.length);
-  await expect(page.getByText(SHELL_COPY.fixtureChip)).toBeVisible();
-  await expect(page.getByText(SHELL_COPY.fixtureTabOnly)).toBeVisible();
-  // The counts come from the FIXTURE kit's save, read in the browser (brief-ui-w3d): a new player's.
-  await expect(links.first()).toHaveAccessibleName("Home Farm, Coming soon, 0 of 12 concepts done");
+  expect(states).toEqual(ISLANDS.map((id) => (id === "home-farm" ? [id, "/island/home-farm", null] : [id, null, "true"])));
+  await expect(links.filter({ hasText: MAP_COPY.comingSoonTag })).toHaveCount(ISLANDS.length - 1);
+  // The save is the live kit's, in browser storage: no FIXTURE wording on a player route (Update 5).
+  await expect(page.getByText(SHELL_COPY.fixtureChip)).toHaveCount(0);
+  await expect(page.getByText(SHELL_COPY.fixtureTabOnly)).toHaveCount(0);
+  // The counts come from the live kit's save, read in the browser: a new player's (a fresh browser context).
+  await expect(links.first()).toHaveAccessibleName("Home Farm, Next, 0 of 12 concepts done, suggested next");
   await expect(page.locator("[data-save-notices]")).toHaveCount(0);
   await expectOneCanvas(page);
 
@@ -295,11 +297,11 @@ for (const route of ["/title", "/settings"]) {
   });
 }
 
-test("/island/home-farm is coming soon: name, goal, Coming soon and the way back, over the map", async ({ browser, baseURL }) => {
-  const opened = await open(browser, baseUrlOf(baseURL), "/island/home-farm");
+test("/island/market-town is coming soon: name, goal, Coming soon and the way back, over the map", async ({ browser, baseURL }) => {
+  const opened = await open(browser, baseUrlOf(baseURL), "/island/market-town");
   const { page } = opened;
-  const card = page.getByRole("region", { name: "Home Farm" });
-  await expect(card.getByRole("heading", { level: 1, name: "Home Farm" })).toBeVisible();
+  const card = page.getByRole("region", { name: "Market Town" });
+  await expect(card.getByRole("heading", { level: 1, name: "Market Town" })).toBeVisible();
   await expect(card.getByText(ISLAND_COPY.comingSoon)).toBeVisible();
   await expect(card.getByRole("link", { name: ISLAND_COPY.backLabel })).toHaveAttribute("href", "/map");
   await expect(page.getByRole("region", { name: ISLAND_COPY.concepts })).toHaveCount(0);
@@ -308,7 +310,7 @@ test("/island/home-farm is coming soon: name, goal, Coming soon and the way back
   const size = MAIN_VIEWPORT;
   await expectClickReachesCanvas(page, { x: size.width - EMPTY_SPOT_INSET_PX, y: size.height - EMPTY_SPOT_INSET_PX });
   await expectWorldUncovered(page);
-  await finish(opened, "/island/home-farm");
+  await finish(opened, "/island/market-town");
 });
 
 test("/dev/island/home-farm shows the Foreman's kit over its scene, and an empty spot reaches the canvas", async ({ browser, baseURL }) => {

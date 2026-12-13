@@ -11,7 +11,7 @@ import {
 } from "@/lib/stores/session";
 import { getObjective } from "@/lib/ui/content";
 import { createLoop, pageLoop, type Loop } from "@/lib/ui/loop";
-import { FIXTURE_RUN_OUTCOMES, getFixtureKit, type FixtureRunOutcome } from "@/lib/ui/run/kit";
+import { FIXTURE_RUN_OUTCOMES, createFixtureKit, type FixtureRunOutcome } from "@/lib/ui/run/kit";
 import { INFRA_ERROR_MESSAGE } from "@/lib/ui/run/strings";
 import { resetTestKit } from "./lib/kitMock";
 import { fakeSaveStore, manualKit, snapshotOf, type ManualKit } from "./lib/runFixtures";
@@ -168,13 +168,16 @@ describe("loop service on the FIXTURE kit's real run controller", () => {
     expect(phases).toEqual([]);
   });
 
-  it("the page's loop runs on the app's kit, whose FIXTURE outcome picks the reply", async () => {
-    const kit = getFixtureKit();
-    expect(pageLoop()).toBe(pageLoop());
+  it("the page's loop runs on the kit its provider's getter hands out, one loop per kit", async () => {
+    const kit = createFixtureKit({ delayMs: 0 });
+    const getKit = () => kit;
+    const other = createFixtureKit({ delayMs: 0 });
+    expect(pageLoop(getKit)).toBe(pageLoop(() => kit));
+    expect(pageLoop(() => other)).not.toBe(pageLoop(getKit));
     kit.setOutcome("gate-error");
-    await expect(pageLoop().run(OBJECTIVE)).resolves.toEqual({ kind: "settled", phase: "result" });
+    await expect(pageLoop(getKit).run(OBJECTIVE)).resolves.toEqual({ kind: "settled", phase: "result" });
     kit.setOutcome("server-error");
-    await expect(pageLoop().run(OBJECTIVE)).resolves.toEqual({ kind: "settled", phase: "error" });
+    await expect(pageLoop(getKit).run(OBJECTIVE)).resolves.toEqual({ kind: "settled", phase: "error" });
     expect(state().errorMessage).toBe(INFRA_ERROR_MESSAGE);
     expect(kit.getSnapshot().outcome).toBe("server-error");
   });

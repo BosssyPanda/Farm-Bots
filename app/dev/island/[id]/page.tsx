@@ -39,7 +39,7 @@ export async function generateMetadata({ params }: Pick<DevIslandPageProps, "par
 export default async function DevIslandPage({ params, searchParams }: DevIslandPageProps): Promise<ReactElement> {
   const island = await islandFromParams(params);
   const arrangement = arrangementParam((await searchParams).arrangement);
-  if (hasKitScreen(island.id)) return <KitIslandPage island={island} arrangement={arrangement} />;
+  if (hasKitScreen(island.id)) return <KitIslandPage island={island} kitKind="fixture" arrangement={arrangement} />;
   const chips = (
     <>
       <Badge caps={false}>{ISLAND_COPY.devPage}</Badge>

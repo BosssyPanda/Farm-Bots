@@ -1,0 +1,195 @@
+import { expect, test, type Page } from "@playwright/test";
+import { mkdirSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { KIT_COPY } from "../../components/screens/kit/copy";
+import { KIT_ISLAND_COPY } from "../../components/screens/kitIsland/copy";
+import { islandSceneLabel } from "../../components/world/worldStrings";
+import { runAxe, WCAG22_AA_TAGS } from "../qa/lib/axe";
+
+/**
+ * /island/home-farm with real runs (brief-ui-w5-kitprep Update 5 item 4): the player's route on the live kit,
+ * Run posting to /api/run, which runs the code on this machine's JDK 17 (LocalRunner, build/farmbots/farmbots.jar).
+ * 1. First Sprout's reference solution (content/islands/home-farm/objectives/first-sprout/solution/Strategy.java),
+ *    typed into the editor with the keyboard, passes: Ready, Running, Passed, each shot; the request carries the
+ *    typed code, the save lands in browser storage, and no FIXTURE wording shows.
+ * 2. The starter with one ; removed does not compile: the clipboard shows backend runNote's real line and marks
+ *    the line.
+ * Needs FARM_BOTS_RUNNER=local in the server's environment (Playwright's webServer inherits it). After `next build`:
+ *   FARM_BOTS_RUNNER=local heavy.sh 1800 npx playwright test e2e/ui/realRun.pw.ts --project=w1440
+ */
+const ROUTE = "/island/home-farm";
+const SHOTS_DIR = path.join(process.cwd(), "proof", "M2", "play", "ui", "work", "real");
+const OBJECTIVE_DIR = path.join(process.cwd(), "content", "islands", "home-farm", "objectives", "first-sprout");
+const SOLUTION = readFileSync(path.join(OBJECTIVE_DIR, "solution", "Strategy.java"), "utf8");
+const STARTER = readFileSync(path.join(OBJECTIVE_DIR, "starter", "Strategy.java"), "utf8");
+/** The starter's last line loses its ;, so javac reports "';' expected" on line 4. */
+const BROKEN_STARTER = STARTER.replace("drone.plant(Crop.WHEAT);\n", "drone.plant(Crop.WHEAT)\n");
+const BROKEN_LINE = 4;
+const SAVE_KEY = "farmbots.save.v2";
+/** The block island builds in its worker and draws its first frame (e2e/world/blocky.pw.ts READY_TIMEOUT_MS). */
+const WORLD_TIMEOUT_MS = 90_000;
+/** The camera's opening glide and the clipboard reserve settle (e2e/world/blocky.pw.ts GLIDE_SETTLE_MS). */
+const GLIDE_SETTLE_MS = 5_000;
+/** Monaco loads when the pointer first reaches the clipboard. */
+const EDITOR_TIMEOUT_MS = 30_000;
+/** A real run: the JVM starts, compiles and runs 20 hidden cases, then the island replays the reply at 1x. */
+const RUN_TIMEOUT_MS = 90_000;
+/** The results card staggers its rows, then counts up (about 2.4 s). */
+const RESULTS_SETTLE_MS = 2800;
+
+function collectErrors(page: Page): string[] {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(`pageerror: ${error.message}`));
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(`console: ${message.text()}`);
+  });
+  return errors;
+}
+
+const status = (page: Page) => page.locator('[data-kit-part="card"] [role="status"]');
+const results = (page: Page) => page.locator('[data-kit-part="results"]');
+const editorHost = (page: Page) => page.locator('[data-kit-part="card"] [data-kit="code-wrap"]');
+
+async function shot(page: Page, name: string): Promise<void> {
+  const width = page.viewportSize()?.width ?? 0;
+  await page.screenshot({ path: path.join(SHOTS_DIR, `${width}-${name}.png`) });
+}
+
+async function expectCleanAxe(page: Page, name: string): Promise<void> {
+  const axe = await runAxe(page, { tags: WCAG22_AA_TAGS });
+  const found = axe.rules.join("; ") || "none";
+  expect.soft(axe.critical, `${name}: critical axe findings: ${found}`).toBe(0);
+  expect.soft(axe.serious, `${name}: serious axe findings: ${found}`).toBe(0);
+}
+
+/** The code as compared: each line without its edge spaces (Monaco indents as it likes), no blank lines at the end. */
+function normalized(code: string): string {
+  return code
+    .split("\n")
+    .map((line) => line.trim())
+    .join("\n")
+    .replace(/\n+$/, "");
+}
+
+async function openIsland(page: Page): Promise<void> {
+  await page.goto(ROUTE);
+  await expect(page.getByRole("application", { name: islandSceneLabel("Home Farm") })).toHaveAttribute("aria-busy", "false", {
+    timeout: WORLD_TIMEOUT_MS,
+  });
+  await page.waitForTimeout(GLIDE_SETTLE_MS);
+  await expect(status(page)).toHaveText(KIT_ISLAND_COPY.statusReady);
+}
+
+/**
+ * Types `code` into the clipboard's editor with the keyboard, as a player would: select all, delete, then each
+ * line with its indentation left to Monaco. Monaco closes ( and " as they are typed and the typed closer steps
+ * over them; anything it closed that was not stepped over sits after the caret, so the end deletes it.
+ */
+async function typeCode(page: Page, code: string): Promise<void> {
+  await editorHost(page).hover();
+  const editor = editorHost(page).locator(".monaco-editor");
+  await expect(editor).toBeVisible({ timeout: EDITOR_TIMEOUT_MS });
+  await editor.locator(".view-lines").click();
+  await page.keyboard.press("ControlOrMeta+A");
+  await page.keyboard.press("Backspace");
+  const lines = code.replace(/\n+$/, "").split("\n");
+  for (const [index, line] of lines.entries()) {
+    if (index > 0) await page.keyboard.press("Enter");
+    await page.keyboard.type(line.trimStart());
+  }
+  await page.keyboard.press(process.platform === "darwin" ? "Meta+Shift+ArrowDown" : "Control+Shift+End");
+  await page.keyboard.press("Delete");
+}
+
+/** Presses Run and answers what the page posted to /api/run. */
+async function runAndCapture(page: Page): Promise<{ readonly files: readonly { readonly name: string; readonly content: string }[] }> {
+  const posted = page.waitForRequest((request) => request.url().endsWith("/api/run") && request.method() === "POST");
+  await page.getByRole("button", { name: KIT_COPY.run }).click();
+  return (await posted).postDataJSON() as { files: { name: string; content: string }[] };
+}
+
+test.beforeAll(() => {
+  if (process.env.FARM_BOTS_RUNNER !== "local") {
+    throw new Error("e2e/ui/realRun.pw.ts runs real code: start it with FARM_BOTS_RUNNER=local so next start uses the LocalRunner.");
+  }
+  mkdirSync(SHOTS_DIR, { recursive: true });
+});
+
+test("the reference solution, typed in, passes on a real run: Ready, Running, Passed, saved in browser storage", async ({ page }) => {
+  test.setTimeout(240_000);
+  const errors = collectErrors(page);
+  await openIsland(page);
+  const clipboard = page.getByRole("complementary", { name: "Strategy.java" });
+  await expect(clipboard.getByText(KIT_ISLAND_COPY.fixtureTag)).toHaveCount(0);
+  await expect(page.getByText(/fixture/i)).toHaveCount(0);
+  await expect(page.getByText("Plant wheat on just the 3 tiles east of Bossy.").first()).toBeVisible();
+
+  await typeCode(page, SOLUTION);
+  await expect(status(page)).toHaveText(KIT_ISLAND_COPY.statusReady);
+  await page.mouse.move(720, 120);
+  await shot(page, "1-ready");
+  await expectCleanAxe(page, "ready");
+
+  const sent = await runAndCapture(page);
+  await expect(status(page)).toHaveText(KIT_ISLAND_COPY.statusRunning);
+  await shot(page, "2-running");
+  expect(sent.files.map((file) => file.name)).toEqual(["Strategy.java"]);
+  expect(normalized(sent.files[0]?.content ?? "")).toBe(normalized(SOLUTION));
+
+  await expect(results(page)).not.toHaveAttribute("inert", { timeout: RUN_TIMEOUT_MS });
+  await expect(status(page)).toHaveText(KIT_ISLAND_COPY.statusPassed);
+  await page.waitForTimeout(RESULTS_SETTLE_MS);
+  await shot(page, "3-passed");
+  await expectCleanAxe(page, "passed");
+
+  const stored = await page.evaluate((key) => window.localStorage.getItem(key), SAVE_KEY);
+  const save = JSON.parse(stored ?? "null") as { progress: { objectives: Record<string, { status: string }> } } | null;
+  expect(save?.progress.objectives["first-sprout"]?.status).toBe("passed");
+  expect(errors, "page or console errors").toEqual([]);
+});
+
+test("the starter missing a ; does not compile: backend's real line on the clipboard, the line marked", async ({ page }) => {
+  test.setTimeout(240_000);
+  const errors = collectErrors(page);
+  await openIsland(page);
+  await typeCode(page, BROKEN_STARTER);
+  const sent = await runAndCapture(page);
+  expect(normalized(sent.files[0]?.content ?? "")).toBe(normalized(BROKEN_STARTER));
+  const card = page.locator('[data-kit-part="card"]');
+  await expect(card.getByText(`Line ${BROKEN_LINE} is missing a ; at the end`)).toBeVisible({ timeout: RUN_TIMEOUT_MS });
+  // The static view marks the <li>; Monaco puts the kit's marked-number class on the line number.
+  await expect(card.locator(`[data-line="${BROKEN_LINE}"][data-marked="true"], [class*="markedNumber"]`).first()).toBeAttached();
+  await page.mouse.move(720, 120);
+  await shot(page, "4-compile-error");
+  await expectCleanAxe(page, "compile error");
+  expect(errors, "page or console errors").toEqual([]);
+});
+
+/** Pixels each code line's text reaches past the code area's right edge; 0 when nothing is clipped. */
+async function clippedPx(page: Page, textSelector: string): Promise<number> {
+  return editorHost(page).evaluate((host, selector) => {
+    const right = host.getBoundingClientRect().right;
+    const reach = [...host.querySelectorAll(selector)].map((element) => element.getBoundingClientRect().right - right);
+    return Math.max(0, host.scrollWidth - host.clientWidth, ...reach);
+  }, textSelector);
+}
+
+for (const viewport of [
+  { width: 1440, height: 900 },
+  { width: 1024, height: 768 },
+]) {
+  test(`no code is clipped at ${viewport.width} x ${viewport.height}: the static view and the editor wrap long lines`, async ({ page }) => {
+    test.setTimeout(180_000);
+    await page.setViewportSize(viewport);
+    await openIsland(page);
+    // Before the pointer reaches the clipboard, the static view shows the starter, one <li> per line.
+    await expect(editorHost(page).locator("li[data-line]")).toHaveCount(STARTER.split("\n").length);
+    expect(await clippedPx(page, "li[data-line] code")).toBe(0);
+    await page.screenshot({ path: path.join(SHOTS_DIR, `${viewport.width}-5-wrap-static.png`) });
+    await editorHost(page).hover();
+    await expect(editorHost(page).locator(".monaco-editor")).toBeVisible({ timeout: EDITOR_TIMEOUT_MS });
+    await expect(editorHost(page).locator(".view-line").first()).toBeVisible();
+    expect(await clippedPx(page, ".view-line > span")).toBe(0);
+    await page.screenshot({ path: path.join(SHOTS_DIR, `${viewport.width}-6-wrap-editor.png`) });
+  });
+}

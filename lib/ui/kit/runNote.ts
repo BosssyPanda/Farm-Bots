@@ -1,11 +1,8 @@
 /**
- * mirror of backend's runNote; replaced at the reconcile.
- *
- * Backend's lib/client/runNote.ts (brief-kit-notpassed.md, "Backend's contract") turns a run reply into the
- * one note the clipboard shows. The kit's reason line and its code mark read only this shape, so the
- * reconcile swaps the source (FIXTURE strings in fixtures/ui/ until then) for runNote with no screen change.
- * Assumed here, to confirm at the reconcile: `file` and `codeLine` are null when the note has no place in
- * the code.
+ * The run note's shape as the kit reads it. Backend's lib/client/runNote.ts (pin 24ead1e) turns a run reply into
+ * the one note the clipboard shows, and the kit calls it directly on both kits (useKitRun); backend's RunNote has
+ * this same shape, which the type check holds the kit to. The kit's reason line and its code mark read only
+ * this shape. `file` and `codeLine` are null when the note has no place in the code.
  */
 import type { RunResponseV2 } from "@/lib/ui/runTypes";
 
@@ -40,5 +37,5 @@ export type RunNote =
   | { readonly kind: "ran" }
   | NotYetNote;
 
-/** runNote's signature: the FIXTURE source until the reconcile, then backend's function. */
+/** runNote's signature: backend's function, or a test's stand-in. */
 export type RunNoteSource = (response: RunResponseV2) => RunNote;

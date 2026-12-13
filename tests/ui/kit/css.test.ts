@@ -21,6 +21,13 @@ function shadowLengths(css: string): number[][] {
 }
 
 describe("kit.module.css", () => {
+  it("wraps long code lines in the static code view instead of clipping them (coordinator note, Update 5)", () => {
+    expect(CSS).toMatch(/\.ln \{[^}]*min-height: var\(--lh\)/);
+    expect(CSS).not.toMatch(/\.ln \{[^}]*[^-]height: var\(--lh\)/);
+    expect(CSS).toMatch(/\.tx \{[^}]*white-space: pre-wrap/);
+    expect(CSS).toMatch(/\.tx \{[^}]*overflow-wrap: anywhere/);
+  });
+
   it("has no backdrop-filter and no blur", () => {
     expect(CSS).not.toMatch(/backdrop-filter/);
     expect(CSS).not.toMatch(/blur\(/);

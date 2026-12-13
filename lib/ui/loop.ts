@@ -1,8 +1,8 @@
 /**
- * The run loop (brief-ui-w3a step 3; on the FIXTURE kit since brief-ui-w3d step 1). It turns an
- * objective's editor files into one RunSubmissionV2, submits it through the page's RunController
- * (getFixtureKit().controller: backend's real controller over the FIXTURE transport) and moves the
- * session store through its phases from the reply. The controller commits the save before the reply
+ * The run loop (brief-ui-w3a step 3; on the page's run kit since brief-ui-w5-kitprep Update 5). It turns
+ * an objective's editor files into one RunSubmissionV2, submits it through the page's RunController
+ * (backend's real controller: over /api/run on the live kit, the FIXTURE transport on the dev pages' kit)
+ * and moves the session store through its phases from the reply. The controller commits the save before the reply
  * lands; nothing here writes it. Play is blocked while the save would not load (backend README).
  * The kit's Run and Run again call run(); Close and Escape on the results call dismissResult(); the
  * island screen calls finishReplay() when the replay clock stops on the last frame.
@@ -21,7 +21,8 @@ import {
   useSessionStore,
 } from "@/lib/stores/session";
 import { getObjective } from "@/lib/ui/content";
-import { getFixtureKit, type FixtureKit } from "@/lib/ui/run/kit";
+import type { RunKit } from "@/lib/ui/run/runKit";
+import { useRunKitGetter } from "@/lib/ui/run/runKitContext";
 import { INFRA_ERROR_MESSAGE, RUNNER_BUSY_MESSAGE } from "@/lib/ui/run/strings";
 import {
   hasReplayStart,
@@ -161,11 +162,11 @@ export function createLoop({ controller, saveStore }: LoopDeps): Loop {
   return { run, abort, finishReplay, dismissResult };
 }
 
-const pageLoops = new WeakMap<FixtureKit, Loop>();
+const pageLoops = new WeakMap<RunKit, Loop>();
 
-/** The page's loop, on the app's kit. Browser only, as getFixtureKit is. */
-export function pageLoop(): Loop {
-  const kit = getFixtureKit();
+/** The page's loop, on the kit its provider hands out (useRunKitGetter). Browser only, as the kits are. */
+export function pageLoop(getKit: () => RunKit): Loop {
+  const kit = getKit();
   const known = pageLoops.get(kit);
   if (known !== undefined) return known;
   const loop = createLoop(kit);
@@ -182,12 +183,12 @@ export function useRunState(controller: RunController): RunControllerState {
   return useSyncExternalStore(subscribe, read, serverRunState);
 }
 
-const subscribePageRun = (listener: () => void): (() => void) => getFixtureKit().controller.subscribe(listener);
-const readPageRun = (): RunControllerState => getFixtureKit().controller.getState();
-
-/** The page's run controller state (the app's kit), without touching the kit in the server render: idle there. */
+/** The page's run controller state (its provider's kit), without touching the kit in the server render: idle there. */
 export function usePageRunState(): RunControllerState {
-  return useSyncExternalStore(subscribePageRun, readPageRun, serverRunState);
+  const getKit = useRunKitGetter();
+  const subscribe = useCallback((listener: () => void) => getKit().controller.subscribe(listener), [getKit]);
+  const read = useCallback((): RunControllerState => getKit().controller.getState(), [getKit]);
+  return useSyncExternalStore(subscribe, read, serverRunState);
 }
 
 interface TimerTick {

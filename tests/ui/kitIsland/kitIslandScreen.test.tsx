@@ -1,4 +1,5 @@
-import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { renderWithKit as render } from "../lib/fixtureKitProvider";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import DevIslandPage from "@/app/dev/island/[id]/page";
 import { KIT_COPY } from "@/components/screens/kit/copy";

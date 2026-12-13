@@ -1,8 +1,11 @@
 "use client";
 /**
- * The Foreman's kit over the island (brief-ui-w5-kitprep item 4): the kit screen in place of the old island
- * bar and Concepts column, on the world the AppShell draws behind it. Runs answer from the FIXTURE transport
- * until /api/run, so the clipboard carries the "Fixture run" stamp. The pieces are wired to the app:
+ * The Foreman's kit over the island (brief-ui-w5-kitprep item 4; Update 5): the kit screen in place of the old
+ * island bar and Concepts column, on the world the AppShell draws behind it. On /island/home-farm runs go to
+ * /api/run on the live kit; on /dev/island/home-farm they answer from the FIXTURE kit, and only there does the
+ * clipboard carry the "Fixture run" stamp. The page says which kit it expects (kitKind); a provider that hands
+ * out the other kind throws RunKitKindMismatchError, so a FIXTURE run never shows unstamped. The sign shows
+ * content's goal line (the page reads it on the server). The pieces are wired to the app:
  * Run and Run again to the page's loop, Close and Escape to the end of the result, the Sky plate to the sky
  * store, the sound plate to the settings store's mute (the audio bus follows it), Tour and Reset view to
  * camera requests for [world]'s camera, the code to the session's editor files through the kit editor,
@@ -26,6 +29,8 @@ import { codeFontFamily } from "@/lib/ui/fonts";
 import { useClipboardFold, type ClipboardFold } from "@/lib/ui/kit/useClipboardFold";
 import { useScreenKeys } from "@/lib/ui/kit/useScreenKeys";
 import type { KitIsland, KitViewModel } from "@/lib/ui/kit/viewModel";
+import type { RunKitKind } from "@/lib/ui/run/runKit";
+import { useRunKitGetter } from "@/lib/ui/run/runKitContext";
 import { KIT_ISLAND_COPY } from "./copy";
 import { markedLinesOf, plankOf, printoutOf, resultRows, statusOf } from "./kitProps";
 import { useClipboardInsets } from "./useClipboardInsets";
@@ -35,6 +40,23 @@ export interface KitIslandScreenProps {
   readonly island: KitIsland;
   /** The objective the clipboard holds; one of the island's. */
   readonly objectiveId: string;
+  /** Content's goal line for the sign (lib/ui/objectiveGoal.ts), or null for the briefing fallback. */
+  readonly goal: string | null;
+  /** The kit the page's provider must hand out: "live" on the player route, "fixture" on the dev page. */
+  readonly kitKind: RunKitKind;
+}
+
+/** The page expected one kit and its provider handed out the other. */
+export class RunKitKindMismatchError extends Error {
+  constructor(expected: RunKitKind, actual: RunKitKind) {
+    super(`The island kit screen expected the ${expected} run kit, and the page's provider handed out the ${actual} kit.`);
+    this.name = "RunKitKindMismatchError";
+  }
+}
+
+/** The clipboard's stamp: "Fixture run" on the FIXTURE kit only, never on a player route. */
+function stampOf(kind: RunKitKind): string | null {
+  return kind === "fixture" ? KIT_ISLAND_COPY.fixtureTag : null;
 }
 
 interface EditorFile {
@@ -111,7 +133,7 @@ function useKitKeys(model: KitViewModel, run: KitRun, panels: Panels, fold: Clip
   );
 }
 
-function useClipboard(model: KitViewModel, file: EditorFile, panels: Panels, fold: ClipboardFold): CodeClipboardProps {
+function useClipboard(model: KitViewModel, file: EditorFile, panels: Panels, fold: ClipboardFold, tag: string | null): CodeClipboardProps {
   const marked = markedLinesOf(model.markedLine, file.name);
   const printout = printoutOf(model.printout);
   const editor = (
@@ -129,7 +151,7 @@ function useClipboard(model: KitViewModel, file: EditorFile, panels: Panels, fol
   );
   return {
     fileName: file.name,
-    tag: KIT_ISLAND_COPY.fixtureTag,
+    tag,
     code: file.code,
     status: statusOf(model.run),
     markedLines: marked,
@@ -171,8 +193,13 @@ function screenProps({ model, run, panels, code, sky, muted, resultsOpen }: Scre
   };
 }
 
-export function KitIslandScreen({ island, objectiveId }: KitIslandScreenProps): ReactElement {
-  const objective = useMemo(() => getObjective(objectiveId), [objectiveId]);
+export function KitIslandScreen({ island, objectiveId, goal, kitKind }: KitIslandScreenProps): ReactElement {
+  const getKit = useRunKitGetter();
+  const objective = useMemo(() => ({ ...getObjective(objectiveId), goal }), [objectiveId, goal]);
+  useEffect(() => {
+    const actual = getKit().kind;
+    if (actual !== kitKind) throw new RunKitKindMismatchError(kitKind, actual);
+  }, [getKit, kitKind]);
   useEffect(() => openChallenge(objective.id), [objective.id]);
   const root = useRef<HTMLDivElement>(null);
   const run = useKitRun(island, objective);
@@ -183,7 +210,7 @@ export function KitIslandScreen({ island, objectiveId }: KitIslandScreenProps): 
   useClipboardInsets(root, fold.folded);
   useKitKeys(model, run, panels, fold, resultsOpen);
   const file = useEditorFile(objective.id, objective.starter);
-  const code = useClipboard(model, file, panels, fold);
+  const code = useClipboard(model, file, panels, fold, stampOf(kitKind));
   const sky = useSky(panels);
   const muted = useSettingsStore(selectMuted);
   return (

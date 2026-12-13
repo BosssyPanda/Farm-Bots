@@ -53,7 +53,9 @@ const LAYOUT_OPTIONS: editor.IStandaloneEditorConstructionOptions = {
   lineDecorationsWidth: LINE_DECORATIONS_WIDTH_PX,
   glyphMargin: false,
   folding: false,
-  wordWrap: "off",
+  // A line longer than the clipboard wraps at word breaks, as the static view does (kit.module.css .tx): no code is clipped.
+  wordWrap: "on",
+  wrappingIndent: "same",
   scrollBeyondLastLine: false,
   scrollBeyondLastColumn: 0,
   automaticLayout: true,

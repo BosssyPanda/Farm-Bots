@@ -5,12 +5,14 @@
  * start over offered; import comes later), a conflict (reload; nothing is overwritten), a refused
  * write (a warning) and the old-save notice until the player dismisses it. While mounted it also
  * connects the page to its save (connectSave: another tab's write is adopted on a `storage` event, and
- * the stage's suggested island is kept). None of these states happens on the FIXTURE memory store.
+ * the stage's suggested island is kept), on the kit the page's provider hands out: the live kit's
+ * browser storage on the player routes, where all four can happen; none happens on the dev pages'
+ * FIXTURE memory store.
  * Structure only, unstyled until the page brief places it; DRAFT copy. Static: no motion.
  */
 import { useEffect, useState, type ReactElement } from "react";
 import { Button } from "@/components/ui/Button";
-import { getFixtureKit } from "@/lib/ui/run/kit";
+import { useRunKitGetter } from "@/lib/ui/run/runKitContext";
 import { connectSave, useSaveSnapshot } from "@/lib/ui/saveHooks";
 import { saveNotices, type SaveNotice } from "@/lib/ui/saveStatus";
 import { SAVE_COPY } from "./copy";
@@ -25,9 +27,10 @@ type CorruptSave = Extract<SaveNotice, { readonly kind: "corrupt" }>;
 const reloadPage = (): void => window.location.reload();
 
 function CorruptNotice({ notice }: { readonly notice: CorruptSave }): ReactElement {
+  const getKit = useRunKitGetter();
   const [failure, setFailure] = useState<string | null>(null);
   const startOver = (): void => {
-    const result = getFixtureKit().saveStore.replaceWithFresh();
+    const result = getKit().saveStore.replaceWithFresh();
     setFailure(result.ok ? null : result.error.message);
   };
   return (
@@ -44,6 +47,7 @@ function CorruptNotice({ notice }: { readonly notice: CorruptSave }): ReactEleme
 }
 
 function Notice({ notice, reload }: { readonly notice: SaveNotice; readonly reload: () => void }): ReactElement {
+  const getKit = useRunKitGetter();
   switch (notice.kind) {
     case "corrupt":
       return <CorruptNotice notice={notice} />;
@@ -66,7 +70,7 @@ function Notice({ notice, reload }: { readonly notice: SaveNotice; readonly relo
       return (
         <section role="status" data-save-notice="old-save">
           <p>{SAVE_COPY.oldSave}</p>
-          <Button size="sm" onClick={() => getFixtureKit().saveStore.dismissOldSaveNotice()}>
+          <Button size="sm" onClick={() => getKit().saveStore.dismissOldSaveNotice()}>
             {SAVE_COPY.dismiss}
           </Button>
         </section>
@@ -75,8 +79,9 @@ function Notice({ notice, reload }: { readonly notice: SaveNotice; readonly relo
 }
 
 export function SaveNotices({ reload = reloadPage }: SaveNoticesProps): ReactElement | null {
+  const getKit = useRunKitGetter();
   const snapshot = useSaveSnapshot();
-  useEffect(() => connectSave(window), []);
+  useEffect(() => connectSave(getKit(), window), [getKit]);
   const notices = snapshot === null ? [] : saveNotices(snapshot);
   if (notices.length === 0) return null;
   return (

@@ -41,6 +41,12 @@ describe("the clipboard editor's options", () => {
     expect(kitEditorOptions(INPUT).scrollBeyondLastLine).toBe(false);
   });
 
+  it("wraps a line longer than the clipboard at word breaks, as the static view does, so no code is clipped", () => {
+    const options = kitEditorOptions(INPUT);
+    expect(options.wordWrap).toBe("on");
+    expect(options.wrappingIndent).toBe("same");
+  });
+
   it("uses the kit theme and the kit's Java colouring", () => {
     const options = kitEditorOptions(INPUT);
     expect(options.theme).toBe(KIT_THEME_NAME);

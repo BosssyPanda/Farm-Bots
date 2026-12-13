@@ -1,4 +1,4 @@
-import { act, fireEvent, render, renderHook, screen } from "@testing-library/react";
+import { act, fireEvent, renderHook, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { SAVE_COPY, saveActionMessage } from "@/components/screens/save/copy";
 import { SaveNotices } from "@/components/screens/save/SaveNotices";
@@ -8,6 +8,7 @@ import { createFixtureKit } from "@/lib/ui/run/kit";
 import type { SaveError, SaveSnapshot } from "@/lib/ui/runTypes";
 import { kitErrors, useKitSnapshot } from "@/lib/ui/saveHooks";
 import { saveActionStatus, saveGate, saveNotices } from "@/lib/ui/saveStatus";
+import { FixtureKitWrapper, renderWithKit as render } from "./lib/fixtureKitProvider";
 import { resetTestKit, setTestKit } from "./lib/kitMock";
 import { fakeSaveStore, freshSave, kitWithStore, snapshotOf, withConcept, type FakeSaveStore } from "./lib/runFixtures";
 
@@ -149,13 +150,15 @@ describe("SaveNotices: the save's part of the top bar", () => {
 });
 
 describe("the kit's own state: the FIXTURE outcome for dev controls, the errors for the results card", () => {
-  it("dev controls pick the outcome with setOutcome and read it back from the kit's snapshot", () => {
+  it("useKitSnapshot follows the page's kit: a FIXTURE outcome picked with setOutcome shows in the next snapshot", () => {
     const kit = createFixtureKit({ delayMs: 0 });
     setTestKit(kit);
-    const { result } = renderHook(() => useKitSnapshot());
-    expect(result.current?.outcome).toBe("pass");
+    const { result } = renderHook(() => useKitSnapshot(), { wrapper: FixtureKitWrapper });
+    expect(result.current).toBe(kit.getSnapshot());
+    expect(kit.getSnapshot().outcome).toBe("pass");
     act(() => kit.setOutcome("memory-limit"));
-    expect(result.current?.outcome).toBe("memory-limit");
+    expect(result.current).toBe(kit.getSnapshot());
+    expect(kit.getSnapshot().outcome).toBe("memory-limit");
     expect(() => kit.setOutcome("crash" as never)).toThrow(RangeError);
   });
 

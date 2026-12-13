@@ -1,6 +1,6 @@
 {
-  "label": "FIXTURE: the not-passed note lines (backend runNote() word for word, DRAFT) and the four sample notes",
-  "removedBy": "chore/m2-reconcile: the kit imports backend lib/client/runNote.ts; the samples go with the dev sample pages",
-  "provenance": "backend lib/client/runNote.ts at ce289ee (git show, read 2026-12-13), with backend's two later lines from the coordinator's correction to brief-ui-w5-kitprep.md Update 3 (2026-12-13): time-limit, and the missing-semicolon compile line for javac's ';' expected",
-  "sha256": "4f6fb2b2e2d229d4b3179c71ee87ef0ac3efc6c5d4ce8f28927726038cfcbd34"
+  "label": "FIXTURE: the four not-passed sample notes /dev/kit shows (backend runNote's words with sample numbers, DRAFT)",
+  "removedBy": "the dev sample pages: they go when /dev/kit's not-passed pictures are retired",
+  "provenance": "backend lib/client/runNote.ts at pin 24ead1e (merged into m2-play-port as 6f68a04, read 2026-12-13): checks-failed, compile-error (javac's ';' expected), time-limit and too-many-runs (runner_busy), each checked against runNote by tests/ui/kitState/fixtureRunNote.test.ts. The mirrored lines and crash reasons were removed when the kit switched to runNote.",
+  "sha256": "fc9a2d970dd9791995a6487307e69c7dc43a3ed467ae5294932af5785fa5d6ac"
 }

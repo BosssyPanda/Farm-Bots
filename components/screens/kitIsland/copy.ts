@@ -18,7 +18,8 @@ export const KIT_ISLAND_COPY = {
   // DRAFT: the results sheet's rows
   hiddenTests: "Hidden tests passed",
   cropsHarvested: "Crops harvested",
-  movesUsed: "Moves used",
+  /** The run's length in engine ticks (coordinator note, Update 5; was "Moves used {ticks} of {limit}"). */
+  time: "Time",
   linesOfCode: "Lines of code",
   // DRAFT: the printout's detail block
   javaHeading: "Java's message",
@@ -33,6 +34,11 @@ export const PHASE_LABELS: Readonly<Record<RunPhaseWord, string | null>> = {
   harvest: "Harvesting",
   win: null,
 };
+
+/** DRAFT: the Time row's value, "{ticks} ticks". */
+export function tickCount(ticks: number): string {
+  return `${ticks} ${ticks === 1 ? "tick" : "ticks"}`;
+}
 
 /** DRAFT: "{done} of {total}". */
 export function ofTotal(done: number, total: number): string {

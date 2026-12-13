@@ -1,6 +1,7 @@
 /**
- * GATE (brief-ui-w5-kitprep item 4): the islands whose /dev/island page shows the Foreman's kit over the
- * world in place of the old island screen. Home Farm only until its availability flips (step 3).
+ * GATE (brief-ui-w5-kitprep item 4; Update 5 item 3): the islands whose page shows the Foreman's kit over the
+ * world in place of the old island screen, on the live kit at /island/<id> and on the FIXTURE kit at
+ * /dev/island/<id>. lib/ui/availability.ts opens these islands on the map. Home Farm only.
  */
 import type { IslandId } from "@/fixtures/engine/first-pass/types";
 

@@ -1,8 +1,10 @@
 /**
- * /island/[id] (brief-ui-w2 step 6; brief-ui-w3b addendum 1): a coming-soon island, which today
- * is every island, gets the coming-soon view over the map; a playable one gets the full island
- * screen. Prerendered for the 9 registry islands only; any other id answers 404. The full screen
- * for any island lives at /dev/island/[id], never shown to the founder.
+ * /island/[id] (brief-ui-w2 step 6; brief-ui-w3b addendum 1; brief-ui-w5-kitprep Update 5 item 3): Home
+ * Farm shows the Foreman's kit over its world, with real runs through /api/run on the live kit (the gate
+ * is components/screens/kitIsland/kitIslands.ts); a coming-soon island, every other island today, gets
+ * the coming-soon view over the map; a playable one would get the full island screen. Prerendered for the
+ * 9 registry islands only; any other id answers 404. The full screen for any island lives at
+ * /dev/island/[id], never shown to the founder.
  */
 import type { Metadata } from "next";
 import type { ReactElement } from "react";
@@ -10,6 +12,8 @@ import { ComingSoonView } from "@/components/screens/island/ComingSoonView";
 import { islandPageTitle } from "@/components/screens/island/copy";
 import { IslandScreen } from "@/components/screens/island/IslandScreen";
 import { islandFromParams, type IslandParams } from "@/components/screens/island/route";
+import { KitIslandPage } from "@/components/screens/kitIsland/KitIslandPage";
+import { hasKitScreen } from "@/components/screens/kitIsland/kitIslands";
 import { ISLAND_IDS } from "@/components/world/islands/registry";
 import type { IslandId } from "@/fixtures/engine/first-pass/types";
 import { isComingSoon } from "@/lib/ui/availability";
@@ -32,5 +36,6 @@ export async function generateMetadata({ params }: IslandPageProps): Promise<Met
 
 export default async function IslandPage({ params }: IslandPageProps): Promise<ReactElement> {
   const island = await islandFromParams(params);
+  if (hasKitScreen(island.id)) return <KitIslandPage island={island} kitKind="live" />;
   return isComingSoon(island) ? <ComingSoonView island={island} /> : <IslandScreen island={island} />;
 }

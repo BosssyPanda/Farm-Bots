@@ -174,13 +174,13 @@ describe("every objective and engine outcome", () => {
 
 describe("the canned call of a whole-file objective", () => {
   it.each([
-    ["valve-check", "pass", { method: "remainder", args: ["1"], returned: "1" }],
-    ["boolean-helper", "fail", { method: "isRipe", args: ["1"], returned: "true" }],
-    ["find-the-crop", "pass", { method: "foundIndex", args: ['{"wheat", "corn"}', '"wheat"'], returned: "1" }],
-    ["fast-market", "pass", { method: "foundIndex", args: ["ledger", "1"], returned: "1" }],
-    ["pass-the-tokens", "pass", { method: "passTokens", args: ["{1, 2, 3}"], returned: null }],
-    ["tidy-the-stalls", "runtime-error", { method: "tidy", args: ["shelf"], returned: null }],
-    ["grid-totals", "time-limit", { method: "gridSum", args: ["{{1, 2}, {3}}"], returned: null }],
+    ["valve-check", "pass", { method: "remainder", args: ["1"], returned: "1", expected: null }],
+    ["boolean-helper", "fail", { method: "isRipe", args: ["1"], returned: "true", expected: null }],
+    ["find-the-crop", "pass", { method: "foundIndex", args: ['{"wheat", "corn"}', '"wheat"'], returned: "1", expected: null }],
+    ["fast-market", "pass", { method: "foundIndex", args: ["ledger", "1"], returned: "1", expected: null }],
+    ["pass-the-tokens", "pass", { method: "passTokens", args: ["{1, 2, 3}"], returned: null, expected: null }],
+    ["tidy-the-stalls", "runtime-error", { method: "tidy", args: ["shelf"], returned: null, expected: null }],
+    ["grid-totals", "time-limit", { method: "gridSum", args: ["{{1, 2}, {3}}"], returned: null, expected: null }],
   ] as const)("%s %s: the starter's first public method, placeholder values", async (objectiveId, outcome, call: VisibleCall) => {
     const { body } = await send(outcome, submissionFor(objectiveId));
     expect(body.run?.call).toEqual(call);

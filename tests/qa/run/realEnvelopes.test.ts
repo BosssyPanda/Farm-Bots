@@ -31,7 +31,7 @@ interface Echo {
 }
 
 const ENGINE_HASH = "8291dc1719ff0b6d";
-const SPLIT_CALL: VisibleCall = { method: "fullBaskets", args: ["401", "1"], returned: "401" };
+const SPLIT_CALL: VisibleCall = { method: "fullBaskets", args: ["401", "1"], returned: "401", expected: "401" };
 
 const REAL = [
   { name: "first-sprout.reference", envelope: firstSproutReference, passed: true, cases: [20, 20], frames: 7, call: null },

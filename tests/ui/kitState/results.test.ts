@@ -43,7 +43,7 @@ describe("runResults: rows only from fields the reply carries", () => {
 
   it("carries the visible call of a method challenge, which moves no one: no ticks row", () => {
     const results = runResults(realDone("splitReference"), getObjective("split-the-harvest"));
-    expect(results.call).toEqual({ method: "fullBaskets", args: ["401", "1"], returned: "401" });
+    expect(results.call).toEqual({ method: "fullBaskets", args: ["401", "1"], returned: "401", expected: "401" });
     expect(results.rows.map((row) => row.kind)).toEqual(["hidden-tests", "lines"]);
   });
 

@@ -73,7 +73,8 @@ function placeholder(objectiveId: string, type: string): string {
 
 /**
  * A whole-file objective's FIXTURE call: the first public method of its catalog starter, one placeholder
- * per argument, and a placeholder return value unless the method is void or did not return.
+ * per argument, and a placeholder return value unless the method is void or did not return. No expected
+ * value: a FIXTURE reply has no right answer to show (contract VisibleCall.expected, null).
  */
 export function fixtureCall(objective: CatalogObjective, returned: boolean): VisibleCall {
   const match = SIGNATURE.exec(objective.starter.map((file) => file.content).join("\n"));
@@ -84,6 +85,7 @@ export function fixtureCall(objective: CatalogObjective, returned: boolean): Vis
     method,
     args: types.map((type) => placeholder(objective.id, type)),
     returned: returned && returnType !== VOID ? placeholder(objective.id, returnType) : null,
+    expected: null,
   };
 }
 

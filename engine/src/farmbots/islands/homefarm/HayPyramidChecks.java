@@ -98,6 +98,19 @@ public final class HayPyramidChecks implements ObjectiveChecks {
         return n;
     }
 
+    /** run.call.expected: balesNeeded is triangle(layers), fullLayers layersIn(bales), as the checks judge. */
+    @Override
+    public Object expected(Case kase) {
+        int n = kase.call().args().get(0).intValue();
+        if (kase.call().name().equals(BALES)) {
+            return triangle(n);
+        }
+        if (kase.call().name().equals(LAYERS)) {
+            return layersIn(n);
+        }
+        return null;
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("bales-right", "Wrong bale count", HayPyramidChecks::balesRight),

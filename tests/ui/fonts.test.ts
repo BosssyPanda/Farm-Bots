@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { deriveTheme } from "@/lib/design/theme.mjs";
 import tokens from "@/lib/design/tokens.json";
-import { fontVariables } from "@/lib/ui/fonts";
+import { codeFontFamily, fontVariables } from "@/lib/ui/fonts";
 
 /**
  * M2.4 step 3: fonts come from next/font/google (downloaded at build time, served
@@ -89,6 +89,10 @@ describe("lib/ui/fonts.ts", () => {
       "font-variable-JetBrains-Mono",
       "font-variable-Pixelify-Sans",
     ]);
+  });
+
+  it("names the code font by the family next/font generated for --font-mono, for the clipboard editor", () => {
+    expect(codeFontFamily).toBe("JetBrains Mono");
   });
 
   it("never asks a font CDN for anything at runtime", () => {

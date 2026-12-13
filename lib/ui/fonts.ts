@@ -45,6 +45,12 @@ const instrumentSans = Instrument_Sans({
   display: "swap",
 });
 
+/**
+ * JetBrains Mono's family name as next/font hashed it (the --font-mono family): the clipboard's Monaco
+ * takes it as its fontFamily, so the editor and the static code view use the very same font face.
+ */
+export const codeFontFamily: string = jetbrainsMono.style.fontFamily;
+
 /** Class names that define all four font variables; put them on <html> or a .ds root. */
 export const fontVariables: string = [pixelify, jetbrainsMono, fraunces, instrumentSans]
   .map((font) => font.variable)

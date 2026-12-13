@@ -1,0 +1,282 @@
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import type { ReactElement } from "react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { EDITOR_COPY } from "@/lib/editor/copy";
+import { KIT_JAVA_LANGUAGE_ID } from "@/lib/editor/kitJava";
+import { KIT_THEME_NAME } from "@/lib/editor/kitTheme";
+import { isTypingTarget } from "@/lib/ui/kit/keys";
+import type { Diagnostic } from "@/lib/ui/runTypes";
+
+/** The loader @monaco-editor/react re-exports; it hands back the fake Monaco below, so nothing downloads. */
+const loader = vi.hoisted(() => ({ config: vi.fn(), init: vi.fn() }));
+vi.mock("@monaco-editor/react", () => ({ loader }));
+
+const LINE_HEIGHT = 22;
+
+interface FakeModel {
+  value: string;
+  disposed: boolean;
+  readonly listeners: Set<() => void>;
+  readonly options: Record<string, unknown>;
+  getValue(): string;
+  getFullModelRange(): { startLineNumber: number; startColumn: number; endLineNumber: number; endColumn: number };
+  pushEditOperations(before: unknown, edits: readonly { readonly text: string }[]): null;
+  onDidChangeContent(listener: () => void): { dispose(): void };
+  updateOptions(patch: Record<string, unknown>): void;
+  dispose(): void;
+}
+
+interface FakeEditor {
+  readonly options: Record<string, unknown>;
+  readonly input: HTMLTextAreaElement;
+  disposed: boolean;
+  position: { lineNumber: number; column: number } | null;
+  onDidContentSizeChange(listener: (event: { contentHeight: number }) => void): { dispose(): void };
+  getContentHeight(): number;
+  updateOptions(patch: Record<string, unknown>): void;
+  focus(): void;
+  setPosition(position: { lineNumber: number; column: number }): void;
+  getTargetAtClientPoint(x: number, y: number): { position: { lineNumber: number; column: number } } | null;
+  dispose(): void;
+}
+
+function fakeModel(initial: string): FakeModel {
+  const model: FakeModel = {
+    value: initial,
+    disposed: false,
+    listeners: new Set(),
+    options: {},
+    getValue: () => model.value,
+    getFullModelRange: () => ({ startLineNumber: 1, startColumn: 1, endLineNumber: 99, endColumn: 1 }),
+    pushEditOperations: (_before, edits) => {
+      model.value = edits.map((edit) => edit.text).join("");
+      model.listeners.forEach((listener) => listener());
+      return null;
+    },
+    onDidChangeContent: (listener) => {
+      model.listeners.add(listener);
+      return { dispose: () => model.listeners.delete(listener) };
+    },
+    updateOptions: (patch) => Object.assign(model.options, patch),
+    dispose: () => {
+      model.disposed = true;
+    },
+  };
+  return model;
+}
+
+/** What Monaco does when the player types: the model changes, then it tells its listeners. */
+function typeInto(model: FakeModel, value: string): void {
+  model.value = value;
+  model.listeners.forEach((listener) => listener());
+}
+
+function fakeMonaco() {
+  const editors: FakeEditor[] = [];
+  const models: FakeModel[] = [];
+  const createEditor = (element: HTMLElement, options: Record<string, unknown> & { readonly model: FakeModel }): FakeEditor => {
+    const model = options.model;
+    const input = document.createElement("textarea");
+    input.setAttribute("aria-label", String(options.ariaLabel));
+    element.append(input);
+    const editor: FakeEditor = {
+      options: { ...options },
+      input,
+      disposed: false,
+      position: null,
+      onDidContentSizeChange: () => ({ dispose: () => undefined }),
+      getContentHeight: () => model.getValue().split("\n").length * LINE_HEIGHT,
+      updateOptions: (patch) => Object.assign(editor.options, patch),
+      focus: () => input.focus(),
+      setPosition: (position) => {
+        editor.position = position;
+      },
+      getTargetAtClientPoint: () => ({ position: { lineNumber: 2, column: 5 } }),
+      dispose: () => {
+        editor.disposed = true;
+        input.remove();
+      },
+    };
+    editors.push(editor);
+    return editor;
+  };
+  const monaco = {
+    editor: {
+      create: vi.fn(createEditor),
+      createModel: vi.fn((value: string) => {
+        const model = fakeModel(value);
+        models.push(model);
+        return model;
+      }),
+      defineTheme: vi.fn(),
+      setModelMarkers: vi.fn(),
+    },
+    languages: { register: vi.fn(), setLanguageConfiguration: vi.fn(), setTokensProvider: vi.fn() },
+    MarkerSeverity: { Error: 8 },
+  };
+  return { monaco, editors, models };
+}
+
+type KitEditorModule = typeof import("@/lib/editor/KitEditor");
+type SettingsModule = typeof import("@/lib/stores/settings");
+
+let kit: KitEditorModule;
+let settings: SettingsModule;
+let fake: ReturnType<typeof fakeMonaco>;
+
+beforeEach(async () => {
+  vi.resetModules();
+  kit = await import("@/lib/editor/KitEditor");
+  settings = await import("@/lib/stores/settings");
+  fake = fakeMonaco();
+  loader.config.mockReset();
+  loader.init.mockReset().mockResolvedValue(fake.monaco);
+});
+
+const CODE = "drone.harvest();\nwhile (drone.harvest()) {\n}\n";
+const FONT = "'__JetBrains_Mono_a1b2c3', '__JetBrains_Mono_Fallback_a1b2c3'";
+
+function Fallback(): ReactElement {
+  return (
+    <ol aria-label="Strategy.java" tabIndex={0}>
+      <li>drone.harvest();</li>
+    </ol>
+  );
+}
+
+function renderEditor(patch: Partial<Parameters<KitEditorModule["KitEditor"]>[0]> = {}) {
+  const onChange = vi.fn();
+  const props = {
+    code: CODE,
+    fileName: "Strategy.java",
+    onChange,
+    diagnostics: [],
+    label: "Strategy.java code",
+    fontFamily: FONT,
+    fallback: <Fallback />,
+    ...patch,
+  };
+  const view = render(<kit.KitEditor {...props} />);
+  const rerenderWith = (next: Partial<typeof props>): void => view.rerender(<kit.KitEditor {...props} {...next} />);
+  return { ...view, onChange, rerenderWith };
+}
+
+function staticCode(): HTMLElement {
+  return screen.getByRole("list", { name: "Strategy.java" });
+}
+
+async function reachForTheCode(): Promise<HTMLElement> {
+  fireEvent.pointerEnter(staticCode());
+  return screen.findByRole("textbox", { name: "Strategy.java code" });
+}
+
+describe("KitEditor: Monaco in the clipboard, loaded when the player reaches for the code", () => {
+  it("shows the coloured text until then, and downloads nothing before", () => {
+    renderEditor();
+    expect(staticCode()).toBeInTheDocument();
+    expect(screen.queryByRole("textbox")).toBeNull();
+    expect(loader.init).not.toHaveBeenCalled();
+  });
+
+  it("downloads Monaco when the pointer moves onto the code, then swaps in the kit editor holding the code", async () => {
+    renderEditor();
+    expect(await reachForTheCode()).toBeInTheDocument();
+    expect(screen.queryByRole("list", { name: "Strategy.java" })).toBeNull();
+    expect(fake.models[0].value).toBe(CODE);
+    expect(fake.editors[0].options).toMatchObject({
+      theme: KIT_THEME_NAME,
+      fontFamily: FONT,
+      fontSize: 12.5,
+      lineHeight: LINE_HEIGHT,
+      ariaLabel: "Strategy.java code",
+      readOnly: false,
+    });
+    expect(fake.models[0].options).toMatchObject({ tabSize: 4, insertSpaces: true });
+  });
+
+  it("registers the kit theme and the kit's Java colouring before the editor is made", async () => {
+    renderEditor();
+    await reachForTheCode();
+    const { createModel, defineTheme } = fake.monaco.editor;
+    const { register, setTokensProvider } = fake.monaco.languages;
+    expect(register).toHaveBeenCalledWith({ id: KIT_JAVA_LANGUAGE_ID });
+    expect(setTokensProvider).toHaveBeenCalledWith(KIT_JAVA_LANGUAGE_ID, expect.objectContaining({ tokenize: expect.any(Function) }));
+    expect(defineTheme).toHaveBeenCalledWith(KIT_THEME_NAME, expect.objectContaining({ inherit: false }));
+    expect(createModel).toHaveBeenCalledWith(CODE, KIT_JAVA_LANGUAGE_ID);
+  });
+
+  it("downloads Monaco when the code takes keyboard focus, and hands the focus to the editor", async () => {
+    renderEditor();
+    act(() => staticCode().focus());
+    const input = await screen.findByRole("textbox", { name: "Strategy.java code" });
+    expect(input).toHaveFocus();
+  });
+
+  it("puts the caret where the player clicked while Monaco was still on its way", async () => {
+    renderEditor();
+    fireEvent.pointerEnter(staticCode());
+    fireEvent.pointerDown(staticCode(), { clientX: 120, clientY: 40 });
+    const input = await screen.findByRole("textbox", { name: "Strategy.java code" });
+    expect(fake.editors[0].position).toEqual({ lineNumber: 2, column: 5 });
+    expect(input).toHaveFocus();
+  });
+
+  it("marks its host, so the screen keys leave typing in it alone", async () => {
+    renderEditor();
+    expect(isTypingTarget(await reachForTheCode())).toBe(true);
+  });
+
+  it("reports each edit, and takes the screen's own changes without echoing them back", async () => {
+    const { onChange, rerenderWith } = renderEditor();
+    await reachForTheCode();
+    const model = fake.models[0];
+    act(() => typeInto(model, "drone.plant();\n"));
+    expect(onChange).toHaveBeenCalledWith("drone.plant();\n");
+    onChange.mockClear();
+    rerenderWith({ code: "reset();\n" });
+    expect(model.value).toBe("reset();\n");
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("marks a refused run's diagnostics on the code, and clears them for the next run", async () => {
+    const { rerenderWith } = renderEditor();
+    await reachForTheCode();
+    const { setModelMarkers } = fake.monaco.editor;
+    const diagnostic: Diagnostic = { code: "compiler.err.expected", file: "Strategy.java", line: 2, col: 3, endLine: 2, endCol: 4, message: "';' expected" };
+    rerenderWith({ diagnostics: [diagnostic] });
+    expect(setModelMarkers).toHaveBeenLastCalledWith(fake.models[0], "farmbots-run", [
+      { severity: 8, message: "';' expected", startLineNumber: 2, startColumn: 3, endLineNumber: 2, endColumn: 4 },
+    ]);
+    rerenderWith({ diagnostics: [] });
+    expect(setModelMarkers).toHaveBeenLastCalledWith(fake.models[0], "farmbots-run", []);
+  });
+
+  it("keeps the caret steady under reduced motion, following the in-game setting, and follows read-only", async () => {
+    const { rerenderWith } = renderEditor();
+    await reachForTheCode();
+    expect(fake.editors[0].options.cursorBlinking).toBe("blink");
+    act(() => settings.setMotionOverride("reduce"));
+    expect(fake.editors[0].options.cursorBlinking).toBe("solid");
+    rerenderWith({ readOnly: true });
+    expect(fake.editors[0].options.readOnly).toBe(true);
+  });
+
+  it("says so when the download fails, keeps the coloured text, and tries again on request", async () => {
+    loader.init.mockReset().mockRejectedValueOnce(new Error("script load failed")).mockResolvedValueOnce(fake.monaco);
+    renderEditor();
+    fireEvent.pointerEnter(staticCode());
+    expect(await screen.findByRole("alert")).toHaveTextContent(EDITOR_COPY.loadFailed);
+    expect(staticCode()).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: EDITOR_COPY.retry }));
+    expect(await screen.findByRole("textbox", { name: "Strategy.java code" })).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("lets go of the editor and its model when the screen goes", async () => {
+    const { unmount } = renderEditor();
+    await reachForTheCode();
+    unmount();
+    expect(fake.editors[0].disposed).toBe(true);
+    expect(fake.models[0].disposed).toBe(true);
+  });
+});

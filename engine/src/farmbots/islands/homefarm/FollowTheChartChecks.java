@@ -91,6 +91,12 @@ public final class FollowTheChartChecks implements ObjectiveChecks {
         return out.toString();
     }
 
+    /** run.call.expected: what the flowchart outputs for the moisture, as minutesRight judges. */
+    @Override
+    public Object expected(Case kase) {
+        return minutes(kase.call().args().get(0).intValue());
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("minutes-right", "Wrong minutes", FollowTheChartChecks::minutesRight));

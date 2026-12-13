@@ -404,6 +404,16 @@ export interface VisibleCall {
    * escapes every non-ASCII character, so a raw "…" only ever appears as this marker.
    */
   readonly returned: string | null;
+  /**
+   * The one right return value for this call, as a literal of the same kind as `returned` (same rules, same cap),
+   * for the results board's "what was expected" (founder ruling 2026-12-13). Null when the objective's checks name
+   * no single right value: today every method challenge that returns an array or nothing (void), and an answer
+   * many values satisfy, such as test-the-packer's test plans. The engine writes it from the checks, never from
+   * player code, and the content tests hold it equal to what the reference solution returns. A double may differ
+   * from a passing `returned` in its last digits, since the checks allow a relative tolerance of 1e-6. The key is
+   * always written. Stable (2026-12-13).
+   */
+  readonly expected: string | null;
 }
 
 /**
@@ -848,7 +858,7 @@ const RUN_KEYS = [
   "call",
 ] as const;
 const OPS_KEYS = ["compares", "swaps", "probes"] as const;
-const CALL_KEYS = ["method", "args", "returned"] as const;
+const CALL_KEYS = ["method", "args", "returned", "expected"] as const;
 const START_KEYS = ["width", "height", "x", "y", "d", "shelf", "ledger"] as const;
 const FRAME_KEYS = ["t", "a", "x", "y", "d", "w"] as const;
 const TILE_KEYS = ["crop", "plantedAt", "moisture"] as const;
@@ -1309,9 +1319,11 @@ function checkVisibleCall(value: unknown, path: string): void {
   const call = record(value, path, CALL_KEYS);
   string(call.method, `${path}.method`);
   array(call.args, `${path}.args`).forEach((entry, index) => string(entry, `${path}.args[${index}]`));
-  const returned = stringOrNull(call.returned, `${path}.returned`);
-  if (returned !== null && returned.length > MAX_CALL_RETURNED_CHARS + 1) {
-    shape(`${path}.returned`, `is longer than ${MAX_CALL_RETURNED_CHARS} characters and its marker`);
+  for (const key of ["returned", "expected"] as const) {
+    const literal = stringOrNull(call[key], `${path}.${key}`);
+    if (literal !== null && literal.length > MAX_CALL_RETURNED_CHARS + 1) {
+      shape(`${path}.${key}`, `is longer than ${MAX_CALL_RETURNED_CHARS} characters and its marker`);
+    }
   }
 }
 

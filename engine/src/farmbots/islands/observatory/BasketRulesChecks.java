@@ -230,6 +230,22 @@ public final class BasketRulesChecks implements ObjectiveChecks {
         return count;
     }
 
+    /** run.call.expected: how many baskets hold both items, or that count * 100 / the baskets holding a (0 when none do), as the checks judge. */
+    @Override
+    public Object expected(Case kase) {
+        int[][] baskets = kase.call().args().get(0).intGrid();
+        int a = kase.call().args().get(1).intValue();
+        int b = kase.call().args().get(2).intValue();
+        if (kase.call().name().equals(TOGETHER)) {
+            return both(baskets, a, b);
+        }
+        if (kase.call().name().equals(CONFIDENCE)) {
+            int withA = holding(baskets, a);
+            return withA == 0 ? 0 : both(baskets, a, b) * PERCENT / withA;
+        }
+        return null;
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("together-right", "Wrong basket count", BasketRulesChecks::togetherRight),

@@ -195,6 +195,26 @@ public final class SeedSorterChecks implements ObjectiveChecks {
         return picked;
     }
 
+    /** run.call.expected: the squared distance, or the label most of the k nearest seeds carry (1 only on a strict majority), as the checks judge. */
+    @Override
+    public Object expected(Case kase) {
+        if (kase.call().name().equals(DISTANCE)) {
+            return squared(kase.call().args().get(0).intValue(), kase.call().args().get(1).intValue(), kase.call().args().get(2).intValue(),
+                    kase.call().args().get(3).intValue());
+        }
+        if (kase.call().name().equals(CLASSIFY)) {
+            int[] labels = kase.call().args().get(2).intArray();
+            int k = kase.call().args().get(5).intValue();
+            int ones = 0;
+            for (int seed : nearest(kase.call().args().get(0).intArray(), kase.call().args().get(1).intArray(), kase.call().args().get(3).intValue(),
+                    kase.call().args().get(4).intValue(), k)) {
+                ones += labels[seed];
+            }
+            return ones * 2 > k ? 1 : 0;
+        }
+        return null;
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("distance-right", "Wrong distance", SeedSorterChecks::distanceRight),

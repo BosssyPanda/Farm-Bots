@@ -182,6 +182,23 @@ public final class GuardTheGateChecks implements ObjectiveChecks {
         return false;
     }
 
+    /** run.call.expected: whether the name is valid, the text with its five characters escaped, or whether the password is strong, as the checks judge. */
+    @Override
+    public Object expected(Case kase) {
+        String text = kase.call().args().get(0).stringValue();
+        String method = kase.call().name();
+        if (method.equals(VALID_NAME)) {
+            return text.length() >= SHORTEST_NAME && text.length() <= LONGEST_NAME && firstBad(text) < 0;
+        }
+        if (method.equals(ESCAPE)) {
+            return escaped(text);
+        }
+        if (method.equals(STRONG_PASSWORD)) {
+            return text.length() >= MIN_PASSWORD && has(text, false, false, true) && has(text, true, false, false) && has(text, false, true, false);
+        }
+        return null;
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("name-right", "Wrong name answer", GuardTheGateChecks::nameRight),

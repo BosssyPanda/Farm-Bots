@@ -44,6 +44,12 @@ public final class BooleanHelperChecks implements ObjectiveChecks {
         return new Case(METHOD + "(" + growth + ")", Plot.of(1, 1), Call.method(METHOD, Call.of(growth)));
     }
 
+    /** run.call.expected: whether the growth reaches RIPE_AT, as ripeRight judges. */
+    @Override
+    public Object expected(Case kase) {
+        return kase.call().args().get(0).intValue() >= RIPE_AT;
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("ripe-right", "Wrong answer", BooleanHelperChecks::ripeRight));

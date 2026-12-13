@@ -69,6 +69,21 @@ public final class SignalLampChecks implements ObjectiveChecks {
         return a == b;
     }
 
+    /** run.call.expected: the gate's output for its two inputs, or (dark AND ship) OR fog for lampOn, as the checks judge. */
+    @Override
+    public Object expected(Case kase) {
+        String method = kase.call().name();
+        boolean a = kase.call().args().get(0).booleanValue();
+        boolean b = kase.call().args().get(1).booleanValue();
+        if (method.equals(LAMP_ON)) {
+            return (a && b) || kase.call().args().get(2).booleanValue();
+        }
+        if (method.equals(NAND) || method.equals(NOR) || method.equals(XOR) || method.equals(XNOR)) {
+            return gate(method, a, b);
+        }
+        return null;
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("nand-right", "Wrong NAND output", SignalLampChecks::nandRight),

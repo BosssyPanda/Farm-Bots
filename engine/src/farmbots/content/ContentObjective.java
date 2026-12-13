@@ -64,6 +64,11 @@ public final class ContentObjective implements ObjectiveSpec {
     }
 
     @Override
+    public Object expected(Case kase) {
+        return checks.expected(kase);
+    }
+
+    @Override
     public List<StructureRules.Rule> structureRules() {
         return structureRules;
     }

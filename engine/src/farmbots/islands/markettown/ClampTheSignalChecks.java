@@ -107,6 +107,18 @@ public final class ClampTheSignalChecks implements ObjectiveChecks {
         return signal;
     }
 
+    /** run.call.expected: how many values lie outside -2000 to 2000, the count changesCounted judges. */
+    @Override
+    public Object expected(Case kase) {
+        int loud = 0;
+        for (int value : kase.call().args().get(0).intArray()) {
+            if (value > LIMIT || value < -LIMIT) {
+                loud++;
+            }
+        }
+        return loud;
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("signal-clamped", "Not clamped", ClampTheSignalChecks::signalClamped),

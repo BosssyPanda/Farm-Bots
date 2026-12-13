@@ -11,7 +11,7 @@ import java.util.Objects;
  * <pre>
  * {"v":2,"runId","objectiveId","status","diagnostics":[...],
  *  "run":{"start":{"width","height","x","y","d","shelf","ledger"},"frames","frameCount","framesTruncated","ticks",
- *         "ops":{"compares","swaps","probes"},"tickLimit","stdout","stdoutTruncated","runtimeError":null|{"type","message","file","line"},"watchNamesDropped","call":null|{"method","args":[...],"returned":null|string}} | null,
+ *         "ops":{"compares","swaps","probes"},"tickLimit","stdout","stdoutTruncated","runtimeError":null|{"type","message","file","line"},"watchNamesDropped","call":null|{"method","args":[...],"returned":null|string,"expected":null|string}} | null,
  *  "verdict":null|{"passed","checks":[{"id","passed","message"}],"seed","codeHash","ops":{"compares","swaps","probes"},"cases"},
  *  "meta":{"engineHash","elapsedMs","frameBytes"}}
  * </pre>
@@ -69,10 +69,11 @@ public record Envelope(Status status, String runId, String objectiveId, List<Dia
     /**
      * The visible case's call of a method challenge (M1 step 10): the method's name, each argument as a Java
      * source literal (an engine object as its lowercase type name), and the return value as a literal, or null
-     * when the method is void or did not return. The harness writes the literals (harness/Literals), never
-     * player code.
+     * when the method is void or did not return; and the one right return value as a literal of the same kind, or
+     * null when the objective's checks name none (2026-12-13, the results board). The harness writes the
+     * literals (harness/Literals), never player code.
      */
-    public record VisibleCall(String method, List<String> args, String returned) {
+    public record VisibleCall(String method, List<String> args, String returned, String expected) {
         public VisibleCall {
             Objects.requireNonNull(method, "method");
             args = List.copyOf(args);
@@ -195,7 +196,8 @@ public record Envelope(Status status, String runId, String objectiveId, List<Dia
                 JsonOut.string(out, call.args().get(i));
             }
             out.append("],\"returned\":");
-            JsonOut.string(out, call.returned()).append('}');
+            JsonOut.string(out, call.returned()).append(",\"expected\":");
+            JsonOut.string(out, call.expected()).append('}');
         }
         out.append('}');
         return out.append(tail(frameBytes)).toString();

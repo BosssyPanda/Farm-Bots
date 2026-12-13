@@ -1,0 +1,252 @@
+{
+  "sandboxes": [
+    {
+      "name": "blue-round-junglefowl-tvUvEg",
+      "snapshotId": "snap_v3HCVLzivQQYhP3ShamWpyMyG0HM",
+      "label": "cal-g",
+      "createdAt": "2026-12-06T15:13:40.867Z",
+      "cpuMs": 27491,
+      "cpuSource": "stop"
+    },
+    {
+      "name": "amaranth-agreed-octopus-y6qNEr",
+      "snapshotId": "snap_fpBhez3LAXp9OVkDfs6ZML0jmA1d",
+      "label": "cal-jlink",
+      "createdAt": "2026-12-06T15:17:14.386Z",
+      "cpuMs": 30194,
+      "cpuSource": "stop"
+    },
+    {
+      "name": "crimson-resident-mollusk-8FkBGg",
+      "snapshotId": "snap_v3HCVLzivQQYhP3ShamWpyMyG0HM",
+      "label": "main-g-a",
+      "createdAt": "2026-12-06T15:22:54.919Z",
+      "cpuMs": 12614,
+      "cpuSource": "stop"
+    },
+    {
+      "name": "beige-clumsy-wombat-sJQ59y",
+      "snapshotId": "snap_fpBhez3LAXp9OVkDfs6ZML0jmA1d",
+      "label": "main-j-a",
+      "createdAt": "2026-12-06T15:23:10.897Z",
+      "cpuMs": 11033,
+      "cpuSource": "stop"
+    },
+    {
+      "name": "teal-philosophical-piranha-4iStse",
+      "snapshotId": "snap_v3HCVLzivQQYhP3ShamWpyMyG0HM",
+      "label": "main-g-b",
+      "createdAt": "2026-12-06T15:23:25.561Z",
+      "cpuMs": 2985,
+      "cpuSource": "stop"
+    },
+    {
+      "name": "turquoise-theoretical-wombat-qtMM6D",
+      "snapshotId": "snap_v3HCVLzivQQYhP3ShamWpyMyG0HM",
+      "label": "main-g-b",
+      "createdAt": "2026-12-06T15:23:31.844Z",
+      "cpuMs": 4718,
+      "cpuSource": "stop"
+    },
+    {
+      "name": "sapphire-lovely-crayfish-Pj2itQ",
+      "snapshotId": "snap_fpBhez3LAXp9OVkDfs6ZML0jmA1d",
+      "label": "main-j-b",
+      "createdAt": "2026-12-06T15:23:39.584Z",
+      "cpuMs": 3503,
+      "cpuSource": "stop"
+    },
+    {
+      "name": "blush-foolish-moth-tw2nzN",
+      "snapshotId": "snap_fpBhez3LAXp9OVkDfs6ZML0jmA1d",
+      "label": "main-j-b",
+      "createdAt": "2026-12-06T15:23:45.790Z",
+      "cpuMs": 3649,
+      "cpuSource": "stop"
+    },
+    {
+      "name": "fuchsia-adorable-leech-54cLQD",
+      "snapshotId": "snap_v3HCVLzivQQYhP3ShamWpyMyG0HM",
+      "label": "main-g-a",
+      "createdAt": "2026-12-06T15:23:54.680Z",
+      "cpuMs": 18477,
+      "cpuSource": "stop"
+    },
+    {
+      "name": "amaranth-creepy-weasel-62oF26",
+      "snapshotId": "snap_fpBhez3LAXp9OVkDfs6ZML0jmA1d",
+      "label": "main-j-a",
+      "createdAt": "2026-12-06T15:24:15.639Z",
+      "cpuMs": 21087,
+      "cpuSource": "stop"
+    },
+    {
+      "name": "lime-front-hoverfly-8JoQZh",
+      "snapshotId": "snap_v3HCVLzivQQYhP3ShamWpyMyG0HM",
+      "label": "main-g-b",
+      "createdAt": "2026-12-06T15:24:40.640Z",
+      "cpuMs": 7382,
+      "cpuSource": "stop"
+    },
+    {
+      "name": "harlequin-aggregate-junglefowl-x8wBfR",
+      "snapshotId": "snap_v3HCVLzivQQYhP3ShamWpyMyG0HM",
+      "label": "main-g-b",
+      "createdAt": "2026-12-06T15:24:49.032Z",
+      "cpuMs": 6024,
+      "cpuSource": "stop"
+    },
+    {
+      "name": "olive-monthly-wildebeest-LWra9B",
+      "snapshotId": "snap_fpBhez3LAXp9OVkDfs6ZML0jmA1d",
+      "label": "main-j-b",
+      "createdAt": "2026-12-06T15:24:56.864Z",
+      "cpuMs": 3367,
+      "cpuSource": "stop"
+    },
+    {
+      "name": "crimson-breakable-aardwolf-qWJbLY",
+      "snapshotId": "snap_fpBhez3LAXp9OVkDfs6ZML0jmA1d",
+      "label": "main-j-b",
+      "createdAt": "2026-12-06T15:25:02.917Z",
+      "cpuMs": 3568,
+      "cpuSource": "stop"
+    },
+    {
+      "name": "black-delicious-rhinoceros-KrY7T9",
+      "snapshotId": "snap_v3HCVLzivQQYhP3ShamWpyMyG0HM",
+      "label": "main-g-a",
+      "createdAt": "2026-12-06T15:25:09.250Z",
+      "cpuMs": 12201,
+      "cpuSource": "stop"
+    },
+    {
+      "name": "blue-geographical-slug-HBQhsQ",
+      "snapshotId": "snap_fpBhez3LAXp9OVkDfs6ZML0jmA1d",
+      "label": "main-j-a",
+      "createdAt": "2026-12-06T15:25:24.382Z",
+      "cpuMs": 10309,
+      "cpuSource": "stop"
+    },
+    {
+      "name": "scarlet-binding-parrotfish-8nHFTg",
+      "snapshotId": "snap_v3HCVLzivQQYhP3ShamWpyMyG0HM",
+      "label": "main-g-b",
+      "createdAt": "2026-12-06T15:25:38.896Z",
+      "cpuMs": 4705,
+      "cpuSource": "stop"
+    },
+    {
+      "name": "peach-royal-silverfish-xhsm6b",
+      "snapshotId": "snap_v3HCVLzivQQYhP3ShamWpyMyG0HM",
+      "label": "main-g-b",
+      "createdAt": "2026-12-06T15:25:46.065Z",
+      "cpuMs": 7387,
+      "cpuSource": "stop"
+    },
+    {
+      "name": "silver-combined-hedgehog-nto8Pj",
+      "snapshotId": "snap_fpBhez3LAXp9OVkDfs6ZML0jmA1d",
+      "label": "main-j-b",
+      "createdAt": "2026-12-06T15:25:55.583Z",
+      "cpuMs": 3504,
+      "cpuSource": "stop"
+    },
+    {
+      "name": "coffee-repulsive-beaver-fAK9z3",
+      "snapshotId": "snap_fpBhez3LAXp9OVkDfs6ZML0jmA1d",
+      "label": "main-j-b",
+      "createdAt": "2026-12-06T15:26:02.328Z",
+      "cpuMs": 3650,
+      "cpuSource": "stop"
+    },
+    {
+      "name": "teal-thorough-mouse-9cpuNj",
+      "snapshotId": "snap_v3HCVLzivQQYhP3ShamWpyMyG0HM",
+      "label": "main-g-a",
+      "createdAt": "2026-12-06T15:26:10.186Z",
+      "cpuMs": 17833,
+      "cpuSource": "stop"
+    },
+    {
+      "name": "lime-outrageous-chameleon-WxjcAF",
+      "snapshotId": "snap_fpBhez3LAXp9OVkDfs6ZML0jmA1d",
+      "label": "main-j-a",
+      "createdAt": "2026-12-06T15:26:31.268Z",
+      "cpuMs": 21801,
+      "cpuSource": "stop"
+    },
+    {
+      "name": "green-satisfied-finch-TUNQ4h",
+      "snapshotId": "snap_v3HCVLzivQQYhP3ShamWpyMyG0HM",
+      "label": "main-g-b",
+      "createdAt": "2026-12-06T15:26:58.438Z",
+      "cpuMs": 8012,
+      "cpuSource": "stop"
+    },
+    {
+      "name": "purple-slim-squirrel-5yGEJt",
+      "snapshotId": "snap_v3HCVLzivQQYhP3ShamWpyMyG0HM",
+      "label": "main-g-b",
+      "createdAt": "2026-12-06T15:27:07.647Z",
+      "cpuMs": 4546,
+      "cpuSource": "stop"
+    },
+    {
+      "name": "coffee-able-lynx-L91tEA",
+      "snapshotId": "snap_fpBhez3LAXp9OVkDfs6ZML0jmA1d",
+      "label": "main-j-b",
+      "createdAt": "2026-12-06T15:27:15.289Z",
+      "cpuMs": 3585,
+      "cpuSource": "stop"
+    },
+    {
+      "name": "lime-yawning-centipede-vXm8Gp",
+      "snapshotId": "snap_fpBhez3LAXp9OVkDfs6ZML0jmA1d",
+      "label": "main-j-b",
+      "createdAt": "2026-12-06T15:27:21.476Z",
+      "cpuMs": 3734,
+      "cpuSource": "stop"
+    },
+    {
+      "name": "cyan-cuddly-coyote-Fp9L2p",
+      "snapshotId": "snap_v3HCVLzivQQYhP3ShamWpyMyG0HM",
+      "label": "main-g-a",
+      "createdAt": "2026-12-06T15:27:28.088Z",
+      "cpuMs": 11898,
+      "cpuSource": "stop"
+    },
+    {
+      "name": "teal-frequent-finch-G821D4",
+      "snapshotId": "snap_fpBhez3LAXp9OVkDfs6ZML0jmA1d",
+      "label": "main-j-a",
+      "createdAt": "2026-12-06T15:27:43.522Z",
+      "cpuMs": 11107,
+      "cpuSource": "stop"
+    },
+    {
+      "name": "harlequin-natural-lion-Cs2sKA",
+      "snapshotId": "snap_v3HCVLzivQQYhP3ShamWpyMyG0HM",
+      "label": "main-g-b",
+      "createdAt": "2026-12-06T15:27:58.601Z",
+      "cpuMs": 3072,
+      "cpuSource": "stop"
+    },
+    {
+      "name": "silver-glad-boa-U5JHYj",
+      "snapshotId": "snap_v3HCVLzivQQYhP3ShamWpyMyG0HM",
+      "label": "main-g-b",
+      "createdAt": "2026-12-06T15:28:05.301Z",
+      "cpuMs": 6080,
+      "cpuSource": "stop"
+    },
+    {
+      "name": "lavender-ethnic-barnacle-VsM1Qa",
+      "snapshotId": "snap_fpBhez3LAXp9OVkDfs6ZML0jmA1d",
+      "label": "main-j-b",
+      "createdAt": "2026-12-06T15:28:15.834Z",
+      "cpuMs": 3547,
+      "cpuSource": "stop"
+    }
+  ]
+}

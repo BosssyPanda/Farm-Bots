@@ -1,0 +1,203 @@
+{
+  "tag": {
+    "purpose": "farm-bots-spike-s3"
+  },
+  "creations": 31,
+  "billedCpuMs": 293063,
+  "billedCpuSeconds": 293.1,
+  "withoutCpu": [],
+  "checkedAt": "2026-12-06T15:28:57.508Z",
+  "ledger": {
+    "creations": 31,
+    "cpuMs": 293063,
+    "unknownCpu": 0
+  },
+  "sandboxes": [
+    {
+      "name": "lavender-ethnic-barnacle-VsM1Qa",
+      "createdAt": 1796570895589,
+      "status": "stopped",
+      "totalActiveCpuDurationMs": 3547
+    },
+    {
+      "name": "silver-glad-boa-U5JHYj",
+      "createdAt": 1796570884842,
+      "status": "stopped",
+      "totalActiveCpuDurationMs": 6080
+    },
+    {
+      "name": "harlequin-natural-lion-Cs2sKA",
+      "createdAt": 1796570878425,
+      "status": "stopped",
+      "totalActiveCpuDurationMs": 3072
+    },
+    {
+      "name": "teal-frequent-finch-G821D4",
+      "createdAt": 1796570863234,
+      "status": "stopped",
+      "totalActiveCpuDurationMs": 11107
+    },
+    {
+      "name": "cyan-cuddly-coyote-Fp9L2p",
+      "createdAt": 1796570847707,
+      "status": "stopped",
+      "totalActiveCpuDurationMs": 11898
+    },
+    {
+      "name": "lime-yawning-centipede-vXm8Gp",
+      "createdAt": 1796570841189,
+      "status": "stopped",
+      "totalActiveCpuDurationMs": 3734
+    },
+    {
+      "name": "coffee-able-lynx-L91tEA",
+      "createdAt": 1796570835020,
+      "status": "stopped",
+      "totalActiveCpuDurationMs": 3585
+    },
+    {
+      "name": "purple-slim-squirrel-5yGEJt",
+      "createdAt": 1796570827280,
+      "status": "stopped",
+      "totalActiveCpuDurationMs": 4546
+    },
+    {
+      "name": "green-satisfied-finch-TUNQ4h",
+      "createdAt": 1796570817854,
+      "status": "stopped",
+      "totalActiveCpuDurationMs": 8012
+    },
+    {
+      "name": "lime-outrageous-chameleon-WxjcAF",
+      "createdAt": 1796570790706,
+      "status": "stopped",
+      "totalActiveCpuDurationMs": 21801
+    },
+    {
+      "name": "teal-thorough-mouse-9cpuNj",
+      "createdAt": 1796570769668,
+      "status": "stopped",
+      "totalActiveCpuDurationMs": 17833
+    },
+    {
+      "name": "coffee-repulsive-beaver-fAK9z3",
+      "createdAt": 1796570761892,
+      "status": "stopped",
+      "totalActiveCpuDurationMs": 3650
+    },
+    {
+      "name": "silver-combined-hedgehog-nto8Pj",
+      "createdAt": 1796570755311,
+      "status": "stopped",
+      "totalActiveCpuDurationMs": 3504
+    },
+    {
+      "name": "peach-royal-silverfish-xhsm6b",
+      "createdAt": 1796570745482,
+      "status": "stopped",
+      "totalActiveCpuDurationMs": 7387
+    },
+    {
+      "name": "scarlet-binding-parrotfish-8nHFTg",
+      "createdAt": 1796570738457,
+      "status": "stopped",
+      "totalActiveCpuDurationMs": 4705
+    },
+    {
+      "name": "blue-geographical-slug-HBQhsQ",
+      "createdAt": 1796570724204,
+      "status": "stopped",
+      "totalActiveCpuDurationMs": 10309
+    },
+    {
+      "name": "black-delicious-rhinoceros-KrY7T9",
+      "createdAt": 1796570708831,
+      "status": "stopped",
+      "totalActiveCpuDurationMs": 12201
+    },
+    {
+      "name": "crimson-breakable-aardwolf-qWJbLY",
+      "createdAt": 1796570702685,
+      "status": "stopped",
+      "totalActiveCpuDurationMs": 3568
+    },
+    {
+      "name": "olive-monthly-wildebeest-LWra9B",
+      "createdAt": 1796570696623,
+      "status": "stopped",
+      "totalActiveCpuDurationMs": 3367
+    },
+    {
+      "name": "harlequin-aggregate-junglefowl-x8wBfR",
+      "createdAt": 1796570688648,
+      "status": "stopped",
+      "totalActiveCpuDurationMs": 6024
+    },
+    {
+      "name": "lime-front-hoverfly-8JoQZh",
+      "createdAt": 1796570680032,
+      "status": "stopped",
+      "totalActiveCpuDurationMs": 7382
+    },
+    {
+      "name": "amaranth-creepy-weasel-62oF26",
+      "createdAt": 1796570655304,
+      "status": "stopped",
+      "totalActiveCpuDurationMs": 21087
+    },
+    {
+      "name": "fuchsia-adorable-leech-54cLQD",
+      "createdAt": 1796570633751,
+      "status": "stopped",
+      "totalActiveCpuDurationMs": 18477
+    },
+    {
+      "name": "blush-foolish-moth-tw2nzN",
+      "createdAt": 1796570625523,
+      "status": "stopped",
+      "totalActiveCpuDurationMs": 3649
+    },
+    {
+      "name": "sapphire-lovely-crayfish-Pj2itQ",
+      "createdAt": 1796570619312,
+      "status": "stopped",
+      "totalActiveCpuDurationMs": 3503
+    },
+    {
+      "name": "turquoise-theoretical-wombat-qtMM6D",
+      "createdAt": 1796570611377,
+      "status": "stopped",
+      "totalActiveCpuDurationMs": 4718
+    },
+    {
+      "name": "teal-philosophical-piranha-4iStse",
+      "createdAt": 1796570605380,
+      "status": "stopped",
+      "totalActiveCpuDurationMs": 2985
+    },
+    {
+      "name": "beige-clumsy-wombat-sJQ59y",
+      "createdAt": 1796570590522,
+      "status": "stopped",
+      "totalActiveCpuDurationMs": 11033
+    },
+    {
+      "name": "crimson-resident-mollusk-8FkBGg",
+      "createdAt": 1796570574633,
+      "status": "stopped",
+      "totalActiveCpuDurationMs": 12614
+    },
+    {
+      "name": "amaranth-agreed-octopus-y6qNEr",
+      "createdAt": 1796570234034,
+      "status": "stopped",
+      "totalActiveCpuDurationMs": 30194
+    },
+    {
+      "name": "blue-round-junglefowl-tvUvEg",
+      "createdAt": 1796570020303,
+      "status": "stopped",
+      "totalActiveCpuDurationMs": 27491
+    }
+  ]
+}

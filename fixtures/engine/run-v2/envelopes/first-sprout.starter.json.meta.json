@@ -1,6 +1,6 @@
 {
   "label": "fixture: real run envelope (first-sprout, starter: ok, verdict failed 0/20, 3 frames)",
   "removedBy": "M1 step 10 client wiring (replies come from /api/run)",
-  "provenance": "backend handoff 3 run-v2/envelopes/first-sprout.starter.real.json (sha256 302a085747ae41bd7bd8a7826bc715f4241dfbb41118d8bde2e70cb8e045303c), unwrapped, 2026-12-12; its real label: engine run mode at m1-foundation c3716ef (farmbots.jar, engineHash 0b914161f70ce0fa) on content/islands/home-farm/objectives/first-sprout/starter/Strategy.java: the envelope /api/run returns through LocalRunner, with a runId in the server format",
-  "sha256": "e71d84c1d6397274bf1b357cd6b54e88c38199c22451ebe38bc04f2e66394f96"
+  "provenance": "backend handoff 3 run-v2/envelopes/first-sprout.starter.real.json (sha256 302a085747ae41bd7bd8a7826bc715f4241dfbb41118d8bde2e70cb8e045303c), unwrapped, 2026-12-12; its real label: engine run mode at m1-foundation c3716ef (farmbots.jar, engineHash 0b914161f70ce0fa) on content/islands/home-farm/objectives/first-sprout/starter/Strategy.java: the envelope /api/run returns through LocalRunner, with a runId in the server format; run.ops added at chore/m2-reconcile, 2026-12-13, between ticks and tickLimit, as the U1 engine (engine/src/farmbots/core/Envelope.java) writes it: {compares: 0, swaps: 0, probes: 0} counted from this run's start (no shelf, no ledger); no other byte changed",
+  "sha256": "0e2e7339175d16eada2a9b7d5cefc274fcfc417f3d4051bc70c7f7c55fba52db"
 }

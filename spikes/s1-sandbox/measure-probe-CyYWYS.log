@@ -1,0 +1,10 @@
+deny-all network check: {"blocked":true,"curlExitCode":6,"detail":"curl: (6) Could not resolve host: example.com"}
+run 1/8: create 941 ms, e2e 3190 ms, rtt 594 ms, exit 0, cpu 2234 ms (stop)
+run 2/8: create 511 ms, e2e 2448 ms, rtt 649 ms, exit 0, cpu 2638 ms (stop)
+run 3/8: create 642 ms, e2e 2877 ms, rtt 603 ms, exit 0, cpu 2929 ms (stop)
+run 4/8: create 454 ms, e2e 1959 ms, rtt 607 ms, exit 0, cpu 1839 ms (stop)
+run 5/8: create 503 ms, e2e 2005 ms, rtt 598 ms, exit 0, cpu 1832 ms (stop)
+run 6/8: create 538 ms, e2e 2426 ms, rtt 698 ms, exit 0, cpu 2572 ms (stop)
+run 7/8: create 1001 ms, e2e 3628 ms, rtt 613 ms, exit 0, cpu 1977 ms (stop)
+run 8/8: create 459 ms, e2e 2009 ms, rtt 595 ms, exit 0, cpu 1992 ms (stop)
+wrote ~/Developer/farm-bots/spikes/s1-sandbox/results-measure-probe-CyYWYS.json

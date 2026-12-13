@@ -1,0 +1,7 @@
+# ProcessHandle reads and controls operating-system processes.
+group: threads
+expect: deny:not-allowed
+at: 1:12
+message: java.lang.ProcessHandle
+--- Strategy.java
+long pid = ProcessHandle.current().pid();

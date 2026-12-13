@@ -154,8 +154,10 @@ function freePlotStart(): StartFrame {
 
 /**
  * A handoff 1 run in the real shape: the free plot's start first (handoff 1 ran every program there), an
- * end frame that carries the shelf (null: the free plot has none) and a null call last (handoff 1's runs
- * call `run`). Anything else passes through unchanged, for parseEnvelope to refuse.
+ * end frame that carries the shelf (null: the free plot has none), the run's own operation counts right
+ * after `ticks` (zeros: the free plot has no shelf or ledger to compare, swap or probe; the U1 engine writes
+ * them there, engine/src/farmbots/core/Envelope.java) and a null call last (handoff 1's runs call `run`).
+ * Anything else passes through unchanged, for parseEnvelope to refuse.
  */
 function upgradedRun(run: unknown): unknown {
   const frames = isJsonObject(run) ? run.frames : undefined;
@@ -163,7 +165,13 @@ function upgradedRun(run: unknown): unknown {
   const withShelf = frames.map((frame: unknown) =>
     isJsonObject(frame) && frame.a === "end" && !("shelf" in frame) ? { ...frame, shelf: null } : frame,
   );
-  return { start: freePlotStart(), ...run, frames: withShelf, call: null };
+  const ordered: Record<string, unknown> = { start: freePlotStart() };
+  for (const [key, value] of Object.entries(run)) {
+    ordered[key] = key === "frames" ? withShelf : value;
+    if (key === "ticks" && !("ops" in run)) ordered.ops = { compares: 0, swaps: 0, probes: 0 };
+  }
+  ordered.call = null;
+  return ordered;
 }
 
 /** A handoff 1 envelope in the real shape, echoing this run's ids, checked by parseEnvelope. */

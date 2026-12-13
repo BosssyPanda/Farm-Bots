@@ -1,17 +1,17 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 import firstSproutReference from "@/fixtures/engine/backend/envelopes/first-sprout.reference.json";
-import { createRunController, type RunTransport } from "@/fixtures/engine/backend/lib/client/runController";
-import { createSaveStore } from "@/fixtures/engine/backend/lib/client/saveStore";
-import { buildRegistry } from "@/fixtures/engine/backend/lib/game/registry";
-import { createMemoryStore } from "@/fixtures/engine/backend/lib/save/storage";
-import { RECAP_STREAK, SOLUTION_UNLOCK_FAILS } from "@/fixtures/engine/backend/lib/save/types";
+import { createRunController, type RunTransport } from "@/lib/client/runController";
+import { createSaveStore } from "@/lib/client/saveStore";
+import { catalogRegistry } from "@/lib/game/catalogRegistry";
+import { createMemoryStore } from "@/lib/save/storage";
+import { RECAP_STREAK, SOLUTION_UNLOCK_FAILS } from "@/lib/save/types";
 import { catalogData } from "@/lib/ui/catalog";
 import { cannedServerReply } from "@/lib/ui/run/fixtureReplies";
 import { createFixtureTransport } from "@/lib/ui/run/fixtureTransport";
 import { createFixtureKit, type FixtureKit, type FixtureRunOutcome, type TimerHandle } from "@/lib/ui/run/kit";
 import { INFRA_ERROR_MESSAGE } from "@/lib/ui/run/strings";
-import { INFRA_NETWORK, INFRA_REPLY, type RunController, type RunDone, type RunSubmissionV2, type SaveV2 } from "@/lib/ui/runTypes";
+import { INFRA_NETWORK, INFRA_REPLY, type RunController, type RunDone, type RunSubmissionV2, type Save } from "@/lib/ui/runTypes";
 
 /**
  * Backend's counting rules (handoff 4 README, "What a reply does to the save"), end to end: the real
@@ -20,7 +20,7 @@ import { INFRA_NETWORK, INFRA_REPLY, type RunController, type RunDone, type RunS
  */
 
 const OBJECTIVES = catalogData().objectives;
-const REGISTRY = buildRegistry([...OBJECTIVES.values()]);
+const REGISTRY = catalogRegistry;
 const FIRST_SPROUT = "first-sprout";
 const START_MS = 1_000_000;
 const CRASHES = [
@@ -61,7 +61,7 @@ function run(kit: FixtureKit, objectiveId: string, outcome: FixtureRunOutcome, c
   return runVia(kit.controller, submissionFor(objectiveId, code));
 }
 
-function saveOf(kit: FixtureKit): SaveV2 {
+function saveOf(kit: FixtureKit): Save {
   const { save } = kit.saveStore.getSnapshot();
   if (save === null) throw new Error("the kit has no save");
   return save;
@@ -89,8 +89,16 @@ const flush = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 
 
 function controllerOver(transport: RunTransport) {
   const errors: unknown[] = [];
-  const saveStore = createSaveStore({ kv: createMemoryStore(), now: () => START_MS, onError: (error) => errors.push(error) });
-  const controller = createRunController({ fetch: transport, clock: () => 0, now: () => START_MS, saveStore, registry: REGISTRY, onError: (error) => errors.push(error) });
+  const saveStore = createSaveStore({ kv: createMemoryStore(), now: () => START_MS, registry: REGISTRY, onError: (error) => errors.push(error) });
+  const controller = createRunController({
+    fetch: transport,
+    clock: () => 0,
+    now: () => START_MS,
+    offsetMinutes: () => 0,
+    saveStore,
+    registry: REGISTRY,
+    onError: (error) => errors.push(error),
+  });
   return { controller, saveStore, errors };
 }
 

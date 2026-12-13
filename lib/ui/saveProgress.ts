@@ -1,6 +1,6 @@
 /**
  * The learner's progress for the new screens, read from the save (brief-ui-w3d step 3): pure
- * selectors over backend's SaveV2 and concept registry. Screens take the save from the save store
+ * selectors over backend's Save and concept registry. Screens take the save from the save store
  * (useSaveSnapshot, saveHooks.ts) and keep no copy of it; backend's run controller commits every
  * change. Today the save lives in the FIXTURE kit's memory store (lib/ui/run/kit.ts), so it lasts
  * for this tab only.
@@ -10,7 +10,7 @@
  * objectives that have one); else not started. Lessons seen are not in the save, so they do not count.
  */
 import type { IbCode, IslandId } from "@/fixtures/engine/first-pass/types";
-import type { ConceptRegistry, SaveV2 } from "@/lib/ui/runTypes";
+import type { ConceptRegistry, Save } from "@/lib/ui/runTypes";
 import { catalogIslandOrder } from "./catalog";
 import { islandConceptCodes } from "./concepts";
 
@@ -31,7 +31,7 @@ export interface IslandCounts {
 
 const isDone = (status: ConceptStatus): boolean => status === "done" || status === "mastered";
 
-export function conceptStatus(save: SaveV2, registry: ConceptRegistry, code: IbCode): ConceptStatus {
+export function conceptStatus(save: Save, registry: ConceptRegistry, code: IbCode): ConceptStatus {
   if (save.progress.concepts[code]?.mastered === true) return "mastered";
   const tried = (registry.objectivesOf.get(code) ?? []).flatMap((id) => {
     const objective = save.progress.objectives[id];
@@ -41,12 +41,12 @@ export function conceptStatus(save: SaveV2, registry: ConceptRegistry, code: IbC
   return tried.length > 0 ? "in-progress" : "not-started";
 }
 
-export function islandCounts(save: SaveV2, registry: ConceptRegistry, codes: readonly IbCode[]): IslandCounts {
+export function islandCounts(save: Save, registry: ConceptRegistry, codes: readonly IbCode[]): IslandCounts {
   return { done: codes.filter((code) => isDone(conceptStatus(save, registry, code))).length, total: codes.length };
 }
 
 /** The first island, in the given (unlock) order, with a concept not done yet; null once every concept is done. */
-export function suggestedIsland(save: SaveV2, registry: ConceptRegistry, islands: readonly IslandConcepts[]): IslandId | null {
+export function suggestedIsland(save: Save, registry: ConceptRegistry, islands: readonly IslandConcepts[]): IslandId | null {
   const next = islands.find(({ codes }) => codes.some((code) => !isDone(conceptStatus(save, registry, code))));
   return next?.id ?? null;
 }
@@ -66,12 +66,12 @@ function conceptsOf(registry: ConceptRegistry, objectiveId: string): readonly st
  * Help flow, for the results card slot (brief-ui-w3d step 5; nothing renders it yet): the objective's
  * concepts whose recap is due after 3 counted failures in a row, primary first.
  */
-export function recapsDue(save: SaveV2, registry: ConceptRegistry, objectiveId: string): readonly IbCode[] {
+export function recapsDue(save: Save, registry: ConceptRegistry, objectiveId: string): readonly IbCode[] {
   return conceptsOf(registry, objectiveId).filter((code) => save.progress.concepts[code]?.recapDue === true);
 }
 
 /** Help flow: true once the objective's worked solution unlocked (5 counted failures); it never locks again. */
-export function solutionUnlocked(save: SaveV2, registry: ConceptRegistry, objectiveId: string): boolean {
+export function solutionUnlocked(save: Save, registry: ConceptRegistry, objectiveId: string): boolean {
   conceptsOf(registry, objectiveId);
   return save.progress.objectives[objectiveId]?.solutionUnlocked === true;
 }

@@ -1,0 +1,15 @@
+# System.getenv is one of the "similar System calls" (STYLE.md section 1). The file uses lone CR line
+# endings: each CR ends one editor line.
+group: system-runtime
+spike: deny-system-getenv
+wrapper: none
+eol: cr
+expect: deny:not-allowed
+at: 3:23
+message: java.lang.System.getenv
+--- Strategy.java
+public class Strategy {
+    public void run(Drone drone, Farm farm) {
+        String home = System.getenv("HOME");
+    }
+}

@@ -1,0 +1,11 @@
+# try-with-resources calls close() on its resource, and closing System.out would cut the engine's
+# output capture: the resource counts as a use of PrintStream.close, which is denied.
+group: io
+expect: deny:not-allowed
+at: 2:6
+message: java.io.PrintStream.close
+--- Strategy.java
+System.out.println("before");
+try (System.out) {
+    System.out.println("inside");
+}

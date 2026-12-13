@@ -1,0 +1,28 @@
+{
+  "id": "valve-check",
+  "title": "Valve Check",
+  "ib": {
+    "primary": "B2.1.1",
+    "subskills": ["find a remainder with %", "find a whole quotient with /", "test whether a number is even with % and =="]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    { "kind": "requiresMethod", "method": "remainder", "params": ["int"], "returns": "int", "caller": "harness" },
+    { "kind": "requiresMethod", "method": "cycles", "params": ["int"], "returns": "int", "caller": "harness" },
+    { "kind": "requiresMethod", "method": "isEven", "params": ["int"], "returns": "boolean", "caller": "harness" }
+  ],
+  "roots": [],
+  "hints": [
+    "The farm calls each method with a tick, from 0 to 999. The valve's cycle is 5 ticks long, so at tick 17 it has finished 3 cycles and is 2 ticks into the next one.",
+    "Two operators split a division: / gives how many whole times 5 fits (17 / 5 is 3), and % gives what is left over (17 % 5 is 2). A tick is even when dividing it by 2 leaves nothing over, and a comparison such as x == 0 is already true or false.",
+    "public int remainder(int tick) {\n    return tick ________ 5;\n}\n\npublic int cycles(int tick) {\n    return tick ________ 5;\n}\n\npublic boolean isEven(int tick) {\n    return tick % 2 ________ 0;\n}"
+  ],
+  "starter": { "fails": "remainder-right" },
+  "fakes": [
+    { "name": "swapped", "fails": "cycles-right", "why": "Mixes up the operators: remainder returns tick / 5 and cycles returns tick % 5." },
+    { "name": "rounds-cycles-up", "fails": "cycles-right", "why": "Counts a cycle that has only started as full: (tick + 4) / 5." },
+    { "name": "odd-test", "fails": "even-right", "why": "Tests tick % 2 == 1, which is true for odd ticks." }
+  ]
+}

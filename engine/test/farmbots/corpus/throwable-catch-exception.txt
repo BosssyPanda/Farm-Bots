@@ -1,0 +1,10 @@
+# catch (Exception e) is allowed: the engine's BudgetStop is an Error, so it still gets through.
+group: throwable
+expect: accept
+--- Strategy.java
+try {
+    drone.moveNorth();
+} catch (Exception e) {
+    System.out.println("blocked: " + e.getMessage());
+    drone.plant(Crop.WHEAT);
+}

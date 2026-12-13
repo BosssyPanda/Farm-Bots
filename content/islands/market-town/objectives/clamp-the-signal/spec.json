@@ -1,0 +1,25 @@
+{
+  "id": "clamp-the-signal",
+  "title": "Clamp the Signal",
+  "ib": {
+    "primary": "B2.2.2",
+    "subskills": ["change an array's elements in place", "count the elements you change"]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 20,
+  "structureRules": [
+    { "kind": "requiresMethod", "method": "clamp", "params": ["int[]"], "returns": "int", "caller": "harness" }
+  ],
+  "roots": [],
+  "hints": [
+    "signal[i] = 2000; puts a new value into the array at index i. Your method gets the farm's own array, so the farm sees every value you change. 2000 and -2000 are allowed and stay as they are.",
+    "Loop over every index. If signal[i] is above 2000, set it to 2000 and add 1 to a count. Else, if it is below -2000, set it to -2000 and add 1. Return the count after the loop.",
+    "int changed = 0;\nfor (int i = 0; i < signal.length; i++) {\n    if (signal[i] > 2000) {\n        signal[i] = ________;\n        changed++;\n    } else if (signal[i] ________ -2000) {\n        signal[i] = ________;\n        changed++;\n    }\n}\nreturn changed;"
+  ],
+  "starter": { "fails": "signal-clamped" },
+  "fakes": [
+    { "name": "new-array", "fails": "signal-clamped", "why": "Clamps a copy of the signal and counts right, but the array the farm passed in never changes." },
+    { "name": "counts-the-limit", "fails": "changes-counted", "why": "Tests >= 2000 and <= -2000, so it counts 2000 and -2000 as changed; every run has both." }
+  ]
+}

@@ -1,0 +1,214 @@
+{
+  "measuredAt": "2026-12-06T13:17:24.267Z",
+  "summary": {
+    "snapshotId": "snap_v3HCVLzivQQYhP3ShamWpyMyG0HM",
+    "probe": "java -version",
+    "uploadedJars": [],
+    "networkDenyAll": {
+      "blocked": true,
+      "curlExitCode": 6,
+      "detail": "curl: (6) Could not resolve host: example.com"
+    },
+    "succeeded": "10/10",
+    "createMs": {
+      "p50": 763,
+      "p95": 1055,
+      "max": 1055,
+      "n": 10
+    },
+    "e2eMs": {
+      "p50": 1675,
+      "p95": 2018,
+      "max": 2018,
+      "n": 10
+    },
+    "execMs": {
+      "p50": 830,
+      "p95": 1153,
+      "max": 1153,
+      "n": 10
+    },
+    "rttMs": {
+      "p50": 657,
+      "p95": 1165,
+      "max": 1165,
+      "n": 10
+    },
+    "cpuMs": {
+      "p50": 2391,
+      "p95": 3448,
+      "max": 3448,
+      "n": 10
+    },
+    "pass": {
+      "allRunsSucceeded": true,
+      "createP50": true,
+      "e2eP50": true,
+      "e2eP95": true,
+      "cpuPerRun": false,
+      "networkBlocked": true
+    }
+  },
+  "runs": [
+    {
+      "createMs": 687,
+      "writeMs": 0,
+      "execMs": 988,
+      "e2eMs": 1675,
+      "exitCode": 0,
+      "output": "openjdk version \"17.0.21.1\" 2026-11-17 LTS | OpenJDK Runtime Environment Corretto-17.0.21.1.2 (build 17.0.21.1+2-LTS) | OpenJDK 64-Bit Server VM Corretto-17.0.21.1.2 (build 17.0.21.1+2-LTS, mixed mode, sharing)",
+      "rttMs": 593,
+      "stopMs": 1778,
+      "cpuMs": 2243,
+      "cpuSource": "stop",
+      "networkTransfer": {
+        "ingress": 5232,
+        "egress": 3962
+      }
+    },
+    {
+      "createMs": 772,
+      "writeMs": 0,
+      "execMs": 1142,
+      "e2eMs": 1913,
+      "exitCode": 0,
+      "output": "openjdk version \"17.0.21.1\" 2026-11-17 LTS | OpenJDK Runtime Environment Corretto-17.0.21.1.2 (build 17.0.21.1+2-LTS) | OpenJDK 64-Bit Server VM Corretto-17.0.21.1.2 (build 17.0.21.1+2-LTS, mixed mode, sharing)",
+      "rttMs": 1165,
+      "stopMs": 1821,
+      "cpuMs": 3278,
+      "cpuSource": "stop",
+      "networkTransfer": {
+        "ingress": 5183,
+        "egress": 3962
+      }
+    },
+    {
+      "createMs": 1055,
+      "writeMs": 0,
+      "execMs": 757,
+      "e2eMs": 1812,
+      "exitCode": 0,
+      "output": "openjdk version \"17.0.21.1\" 2026-11-17 LTS | OpenJDK Runtime Environment Corretto-17.0.21.1.2 (build 17.0.21.1+2-LTS) | OpenJDK 64-Bit Server VM Corretto-17.0.21.1.2 (build 17.0.21.1+2-LTS, mixed mode, sharing)",
+      "rttMs": 987,
+      "stopMs": 1675,
+      "cpuMs": 2512,
+      "cpuSource": "stop",
+      "networkTransfer": {
+        "ingress": 5387,
+        "egress": 4118
+      }
+    },
+    {
+      "createMs": 763,
+      "writeMs": 0,
+      "execMs": 836,
+      "e2eMs": 1599,
+      "exitCode": 0,
+      "output": "openjdk version \"17.0.21.1\" 2026-11-17 LTS | OpenJDK Runtime Environment Corretto-17.0.21.1.2 (build 17.0.21.1+2-LTS) | OpenJDK 64-Bit Server VM Corretto-17.0.21.1.2 (build 17.0.21.1+2-LTS, mixed mode, sharing)",
+      "rttMs": 703,
+      "stopMs": 1332,
+      "cpuMs": 2305,
+      "cpuSource": "stop",
+      "networkTransfer": {
+        "ingress": 5288,
+        "egress": 4014
+      }
+    },
+    {
+      "createMs": 611,
+      "writeMs": 0,
+      "execMs": 810,
+      "e2eMs": 1420,
+      "exitCode": 0,
+      "output": "openjdk version \"17.0.21.1\" 2026-11-17 LTS | OpenJDK Runtime Environment Corretto-17.0.21.1.2 (build 17.0.21.1+2-LTS) | OpenJDK 64-Bit Server VM Corretto-17.0.21.1.2 (build 17.0.21.1+2-LTS, mixed mode, sharing)",
+      "rttMs": 660,
+      "stopMs": 1832,
+      "cpuMs": 2393,
+      "cpuSource": "stop",
+      "networkTransfer": {
+        "ingress": 5388,
+        "egress": 4118
+      }
+    },
+    {
+      "createMs": 1045,
+      "writeMs": 0,
+      "execMs": 830,
+      "e2eMs": 1875,
+      "exitCode": 0,
+      "output": "openjdk version \"17.0.21.1\" 2026-11-17 LTS | OpenJDK Runtime Environment Corretto-17.0.21.1.2 (build 17.0.21.1+2-LTS) | OpenJDK 64-Bit Server VM Corretto-17.0.21.1.2 (build 17.0.21.1+2-LTS, mixed mode, sharing)",
+      "rttMs": 744,
+      "stopMs": 1376,
+      "cpuMs": 2391,
+      "cpuSource": "stop",
+      "networkTransfer": {
+        "ingress": 5382,
+        "egress": 4066
+      }
+    },
+    {
+      "createMs": 864,
+      "writeMs": 0,
+      "execMs": 1153,
+      "e2eMs": 2018,
+      "exitCode": 0,
+      "output": "openjdk version \"17.0.21.1\" 2026-11-17 LTS | OpenJDK Runtime Environment Corretto-17.0.21.1.2 (build 17.0.21.1+2-LTS) | OpenJDK 64-Bit Server VM Corretto-17.0.21.1.2 (build 17.0.21.1+2-LTS, mixed mode, sharing)",
+      "rttMs": 580,
+      "stopMs": 1458,
+      "cpuMs": 3083,
+      "cpuSource": "stop",
+      "networkTransfer": {
+        "ingress": 5236,
+        "egress": 4014
+      }
+    },
+    {
+      "createMs": 749,
+      "writeMs": 0,
+      "execMs": 848,
+      "e2eMs": 1597,
+      "exitCode": 0,
+      "output": "openjdk version \"17.0.21.1\" 2026-11-17 LTS | OpenJDK Runtime Environment Corretto-17.0.21.1.2 (build 17.0.21.1+2-LTS) | OpenJDK 64-Bit Server VM Corretto-17.0.21.1.2 (build 17.0.21.1+2-LTS, mixed mode, sharing)",
+      "rttMs": 611,
+      "stopMs": 1352,
+      "cpuMs": 859,
+      "cpuSource": "stop",
+      "networkTransfer": {
+        "ingress": 5225,
+        "egress": 3962
+      }
+    },
+    {
+      "createMs": 627,
+      "writeMs": 0,
+      "execMs": 734,
+      "e2eMs": 1361,
+      "exitCode": 0,
+      "output": "openjdk version \"17.0.21.1\" 2026-11-17 LTS | OpenJDK Runtime Environment Corretto-17.0.21.1.2 (build 17.0.21.1+2-LTS) | OpenJDK 64-Bit Server VM Corretto-17.0.21.1.2 (build 17.0.21.1+2-LTS, mixed mode, sharing)",
+      "rttMs": 657,
+      "stopMs": 1762,
+      "cpuMs": 2286,
+      "cpuSource": "stop",
+      "networkTransfer": {
+        "ingress": 5288,
+        "egress": 4014
+      }
+    },
+    {
+      "createMs": 959,
+      "writeMs": 0,
+      "execMs": 818,
+      "e2eMs": 1777,
+      "exitCode": 0,
+      "output": "openjdk version \"17.0.21.1\" 2026-11-17 LTS | OpenJDK Runtime Environment Corretto-17.0.21.1.2 (build 17.0.21.1+2-LTS) | OpenJDK 64-Bit Server VM Corretto-17.0.21.1.2 (build 17.0.21.1+2-LTS, mixed mode, sharing)",
+      "rttMs": 649,
+      "stopMs": 1396,
+      "cpuMs": 3448,
+      "cpuSource": "stop",
+      "networkTransfer": {
+        "ingress": 5278,
+        "egress": 3962
+      }
+    }
+  ]
+}

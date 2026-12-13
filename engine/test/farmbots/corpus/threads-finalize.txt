@@ -1,0 +1,16 @@
+# A finalizer runs on the JVM's Finalizer thread, outside the run's budget and output capture
+# (blueprint, step 2 fix round): declaring a method named finalize is denied.
+group: threads
+wrapper: none
+expect: deny:finalize
+at: 6:5
+--- Strategy.java
+public class Strategy {
+    public void run(Drone drone, Farm farm) {
+        drone.plant(Crop.WHEAT);
+    }
+
+    protected void finalize() {
+        System.out.println("too late");
+    }
+}

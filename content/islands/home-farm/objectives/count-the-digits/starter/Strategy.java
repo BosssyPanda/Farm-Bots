@@ -1,0 +1,5 @@
+// The sensor on (0, 0) shows a number. Plant one wheat for each of its digits,
+// in row 0 from (0, 0) east.
+// This plants one wheat, whatever the number: repeat while digits are left.
+int number = drone.scan().moisture();
+drone.plant(Crop.WHEAT);

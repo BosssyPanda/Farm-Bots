@@ -67,6 +67,7 @@ const RUN_KEY_ORDER = [
   "frameCount",
   "framesTruncated",
   "ticks",
+  "ops",
   "tickLimit",
   "stdout",
   "stdoutTruncated",
@@ -82,12 +83,13 @@ function engineCheck(reply: RunResponseV2, submission: RunSubmissionV2 = SUBMISS
   return parseEnvelope(`${JSON.stringify(reply)}\n`, toRunRequest(submission, RUN_ID)).ok;
 }
 
-/** A handoff 1 run in the real shape: the free plot's start first, an end frame with the shelf, a null call last. */
+/** A handoff 1 run in the real shape: the free plot's start first, an end frame with the shelf, zero ops (the free plot has no shelf or ledger), a null call last. */
 function upgraded<R extends { readonly frames: ReadonlyArray<{ readonly a: string }> }>(run: R) {
   return {
     start: FREE_PLOT_START,
     ...run,
     frames: run.frames.map((frame) => (frame.a === "end" ? { ...frame, shelf: null } : frame)),
+    ops: { compares: 0, swaps: 0, probes: 0 },
     call: null,
   };
 }

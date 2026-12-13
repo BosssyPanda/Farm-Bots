@@ -1,0 +1,543 @@
+{
+  "measuredAt": "2026-12-06T13:59:31.677Z",
+  "summary": {
+    "snapshotId": "snap_v3HCVLzivQQYhP3ShamWpyMyG0HM",
+    "probe": "java -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Xmx384m -XX:+ExitOnOutOfMemoryError -p /vercel/sandbox -m s2spike measure",
+    "uploadedJars": [
+      {
+        "path": "/vercel/sandbox/farmbots.jar",
+        "bytes": 3773
+      },
+      {
+        "path": "/vercel/sandbox/s2-spike.jar",
+        "bytes": 38263
+      }
+    ],
+    "networkDenyAll": {
+      "blocked": true,
+      "curlExitCode": 6,
+      "detail": "curl: (6) Could not resolve host: example.com"
+    },
+    "succeeded": "30/30",
+    "createMs": {
+      "p50": 726,
+      "p95": 935,
+      "max": 1773,
+      "n": 30
+    },
+    "e2eMs": {
+      "p50": 2800,
+      "p95": 4065,
+      "max": 4168,
+      "n": 30
+    },
+    "execMs": {
+      "p50": 1538,
+      "p95": 2072,
+      "max": 2158,
+      "n": 30
+    },
+    "rttMs": {
+      "p50": 656,
+      "p95": 1087,
+      "max": 1150,
+      "n": 30
+    },
+    "cpuMs": {
+      "p50": 3046,
+      "p95": 4326,
+      "max": 4512,
+      "n": 30
+    },
+    "pass": {
+      "allRunsSucceeded": true,
+      "createP50": true,
+      "e2eP50": true,
+      "e2eP95": true,
+      "cpuPerRun": false,
+      "networkBlocked": true
+    }
+  },
+  "runs": [
+    {
+      "createMs": 742,
+      "writeMs": 554,
+      "execMs": 2028,
+      "e2eMs": 3324,
+      "exitCode": 0,
+      "output": "{\"mode\":\"measure\",\"iteration\":1,\"phasesMs\":{\"setup\":122.81,\"parse\":184.69,\"analyze\":256.36,\"gate\":4.79,\"generate\":29.77,\"defineRun\":2.24},\"playerOutput\":\"even field: 25 harvested\",\"mainEpochMs\":1796565409154,\"jvmStartToMainMs\":66,\"mxbeanMs\":12.92,\"cpuMs\":640}",
+      "rttMs": 632,
+      "stopMs": 1405,
+      "cpuMs": 3165,
+      "cpuSource": "stop",
+      "networkTransfer": {
+        "ingress": 46450,
+        "egress": 5767
+      }
+    },
+    {
+      "createMs": 736,
+      "writeMs": 1153,
+      "execMs": 1412,
+      "e2eMs": 3301,
+      "exitCode": 0,
+      "output": "{\"mode\":\"measure\",\"iteration\":1,\"phasesMs\":{\"setup\":111.62,\"parse\":140.78,\"analyze\":234.13,\"gate\":4.8,\"generate\":28.53,\"defineRun\":2.96},\"playerOutput\":\"even field: 25 harvested\",\"mainEpochMs\":1796565414626,\"jvmStartToMainMs\":51,\"mxbeanMs\":13.16,\"cpuMs\":550}",
+      "rttMs": 1020,
+      "stopMs": 1785,
+      "cpuMs": 3046,
+      "cpuSource": "stop",
+      "networkTransfer": {
+        "ingress": 46349,
+        "egress": 5662
+      }
+    },
+    {
+      "createMs": 631,
+      "writeMs": 444,
+      "execMs": 1726,
+      "e2eMs": 2800,
+      "exitCode": 0,
+      "output": "{\"mode\":\"measure\",\"iteration\":1,\"phasesMs\":{\"setup\":110.31,\"parse\":145.66,\"analyze\":252.14,\"gate\":6.53,\"generate\":33.44,\"defineRun\":3.19},\"playerOutput\":\"even field: 25 harvested\",\"mainEpochMs\":1796565420044,\"jvmStartToMainMs\":65,\"mxbeanMs\":10.29,\"cpuMs\":620}",
+      "rttMs": 1087,
+      "stopMs": 1854,
+      "cpuMs": 2998,
+      "cpuSource": "stop",
+      "networkTransfer": {
+        "ingress": 46457,
+        "egress": 5715
+      }
+    },
+    {
+      "createMs": 1773,
+      "writeMs": 362,
+      "execMs": 1930,
+      "e2eMs": 4065,
+      "exitCode": 0,
+      "output": "{\"mode\":\"measure\",\"iteration\":1,\"phasesMs\":{\"setup\":201.62,\"parse\":201.11,\"analyze\":359.65,\"gate\":8.51,\"generate\":42.6,\"defineRun\":3.6},\"playerOutput\":\"even field: 25 harvested\",\"mainEpochMs\":1796565426969,\"jvmStartToMainMs\":135,\"mxbeanMs\":18.46,\"cpuMs\":860}",
+      "rttMs": 651,
+      "stopMs": 1375,
+      "cpuMs": 4512,
+      "cpuSource": "stop",
+      "networkTransfer": {
+        "ingress": 46504,
+        "egress": 5767
+      }
+    },
+    {
+      "createMs": 726,
+      "writeMs": 377,
+      "execMs": 1747,
+      "e2eMs": 2850,
+      "exitCode": 0,
+      "output": "{\"mode\":\"measure\",\"iteration\":1,\"phasesMs\":{\"setup\":175.06,\"parse\":192.05,\"analyze\":320.95,\"gate\":6.43,\"generate\":38.67,\"defineRun\":2.91},\"playerOutput\":\"even field: 25 harvested\",\"mainEpochMs\":1796565431795,\"jvmStartToMainMs\":123,\"mxbeanMs\":13.63,\"cpuMs\":760}",
+      "rttMs": 705,
+      "stopMs": 1414,
+      "cpuMs": 3947,
+      "cpuSource": "stop",
+      "networkTransfer": {
+        "ingress": 46562,
+        "egress": 5820
+      }
+    },
+    {
+      "createMs": 805,
+      "writeMs": 1268,
+      "execMs": 1848,
+      "e2eMs": 3920,
+      "exitCode": 0,
+      "output": "{\"mode\":\"measure\",\"iteration\":1,\"phasesMs\":{\"setup\":112.99,\"parse\":156.67,\"analyze\":277.76,\"gate\":5.24,\"generate\":32.66,\"defineRun\":2.57},\"playerOutput\":\"even field: 25 harvested\",\"mainEpochMs\":1796565438093,\"jvmStartToMainMs\":54,\"mxbeanMs\":18.48,\"cpuMs\":610}",
+      "rttMs": 754,
+      "stopMs": 1398,
+      "cpuMs": 2990,
+      "cpuSource": "stop",
+      "networkTransfer": {
+        "ingress": 46510,
+        "egress": 5663
+      }
+    },
+    {
+      "createMs": 696,
+      "writeMs": 363,
+      "execMs": 1314,
+      "e2eMs": 2373,
+      "exitCode": 0,
+      "output": "{\"mode\":\"measure\",\"iteration\":1,\"phasesMs\":{\"setup\":109.46,\"parse\":146.61,\"analyze\":227.87,\"gate\":4.55,\"generate\":29.13,\"defineRun\":2.15},\"playerOutput\":\"even field: 25 harvested\",\"mainEpochMs\":1796565442723,\"jvmStartToMainMs\":52,\"mxbeanMs\":13.81,\"cpuMs\":540}",
+      "rttMs": 717,
+      "stopMs": 1354,
+      "cpuMs": 2806,
+      "cpuSource": "stop",
+      "networkTransfer": {
+        "ingress": 45712,
+        "egress": 5184
+      }
+    },
+    {
+      "createMs": 682,
+      "writeMs": 542,
+      "execMs": 1315,
+      "e2eMs": 2539,
+      "exitCode": 0,
+      "output": "{\"mode\":\"measure\",\"iteration\":1,\"phasesMs\":{\"setup\":109.39,\"parse\":135.61,\"analyze\":227.75,\"gate\":4.38,\"generate\":27.56,\"defineRun\":2.12},\"playerOutput\":\"even field: 25 harvested\",\"mainEpochMs\":1796565447274,\"jvmStartToMainMs\":63,\"mxbeanMs\":13.9,\"cpuMs\":540}",
+      "rttMs": 670,
+      "stopMs": 2277,
+      "cpuMs": 2660,
+      "cpuSource": "stop",
+      "networkTransfer": {
+        "ingress": 45712,
+        "egress": 5235
+      }
+    },
+    {
+      "createMs": 621,
+      "writeMs": 645,
+      "execMs": 1405,
+      "e2eMs": 2671,
+      "exitCode": 0,
+      "output": "{\"mode\":\"measure\",\"iteration\":1,\"phasesMs\":{\"setup\":103.47,\"parse\":137.36,\"analyze\":227.61,\"gate\":4.59,\"generate\":29.72,\"defineRun\":2.17},\"playerOutput\":\"even field: 25 harvested\",\"mainEpochMs\":1796565452978,\"jvmStartToMainMs\":50,\"mxbeanMs\":9.58,\"cpuMs\":540}",
+      "rttMs": 673,
+      "stopMs": 1334,
+      "cpuMs": 2779,
+      "cpuSource": "stop",
+      "networkTransfer": {
+        "ingress": 46704,
+        "egress": 5870
+      }
+    },
+    {
+      "createMs": 761,
+      "writeMs": 344,
+      "execMs": 1760,
+      "e2eMs": 2865,
+      "exitCode": 0,
+      "output": "{\"mode\":\"measure\",\"iteration\":1,\"phasesMs\":{\"setup\":242.99,\"parse\":256.54,\"analyze\":343.4,\"gate\":6.68,\"generate\":46.67,\"defineRun\":2.99},\"playerOutput\":\"even field: 25 harvested\",\"mainEpochMs\":1796565457430,\"jvmStartToMainMs\":121,\"mxbeanMs\":16.57,\"cpuMs\":830}",
+      "rttMs": 595,
+      "stopMs": 1365,
+      "cpuMs": 4061,
+      "cpuSource": "stop",
+      "networkTransfer": {
+        "ingress": 46287,
+        "egress": 5612
+      }
+    },
+    {
+      "createMs": 424,
+      "writeMs": 325,
+      "execMs": 1387,
+      "e2eMs": 2136,
+      "exitCode": 0,
+      "output": "{\"mode\":\"measure\",\"iteration\":1,\"phasesMs\":{\"setup\":143.08,\"parse\":189.58,\"analyze\":292.13,\"gate\":4.27,\"generate\":32.99,\"defineRun\":3.39},\"playerOutput\":\"even field: 25 harvested\",\"mainEpochMs\":1796565461789,\"jvmStartToMainMs\":58,\"mxbeanMs\":15.27,\"cpuMs\":690}",
+      "rttMs": 656,
+      "stopMs": 1761,
+      "cpuMs": 1619,
+      "cpuSource": "stop",
+      "networkTransfer": {
+        "ingress": 46510,
+        "egress": 5767
+      }
+    },
+    {
+      "createMs": 819,
+      "writeMs": 333,
+      "execMs": 1264,
+      "e2eMs": 2415,
+      "exitCode": 0,
+      "output": "{\"mode\":\"measure\",\"iteration\":1,\"phasesMs\":{\"setup\":117.04,\"parse\":167.58,\"analyze\":232.1,\"gate\":4.99,\"generate\":31.58,\"defineRun\":2.23},\"playerOutput\":\"even field: 25 harvested\",\"mainEpochMs\":1796565466728,\"jvmStartToMainMs\":52,\"mxbeanMs\":9.94,\"cpuMs\":590}",
+      "rttMs": 606,
+      "stopMs": 1367,
+      "cpuMs": 3163,
+      "cpuSource": "stop",
+      "networkTransfer": {
+        "ingress": 46602,
+        "egress": 5817
+      }
+    },
+    {
+      "createMs": 748,
+      "writeMs": 589,
+      "execMs": 1640,
+      "e2eMs": 2977,
+      "exitCode": 0,
+      "output": "{\"mode\":\"measure\",\"iteration\":1,\"phasesMs\":{\"setup\":107.78,\"parse\":150.34,\"analyze\":232.68,\"gate\":4.83,\"generate\":30.8,\"defineRun\":2.23},\"playerOutput\":\"even field: 25 harvested\",\"mainEpochMs\":1796565471294,\"jvmStartToMainMs\":51,\"mxbeanMs\":9.57,\"cpuMs\":570}",
+      "rttMs": 602,
+      "stopMs": 1395,
+      "cpuMs": 3277,
+      "cpuSource": "stop",
+      "networkTransfer": {
+        "ingress": 46400,
+        "egress": 5609
+      }
+    },
+    {
+      "createMs": 669,
+      "writeMs": 363,
+      "execMs": 1258,
+      "e2eMs": 2290,
+      "exitCode": 0,
+      "output": "{\"mode\":\"measure\",\"iteration\":1,\"phasesMs\":{\"setup\":107.8,\"parse\":147.03,\"analyze\":230.84,\"gate\":4.64,\"generate\":28.95,\"defineRun\":2.89},\"playerOutput\":\"even field: 25 harvested\",\"mainEpochMs\":1796565475996,\"jvmStartToMainMs\":55,\"mxbeanMs\":9.98,\"cpuMs\":570}",
+      "rttMs": 596,
+      "stopMs": 1349,
+      "cpuMs": 2862,
+      "cpuSource": "stop",
+      "networkTransfer": {
+        "ingress": 46394,
+        "egress": 5765
+      }
+    },
+    {
+      "createMs": 597,
+      "writeMs": 515,
+      "execMs": 1187,
+      "e2eMs": 2299,
+      "exitCode": 0,
+      "output": "{\"mode\":\"measure\",\"iteration\":1,\"phasesMs\":{\"setup\":97.52,\"parse\":135.99,\"analyze\":220.91,\"gate\":4.73,\"generate\":29.05,\"defineRun\":2.19},\"playerOutput\":\"even field: 25 harvested\",\"mainEpochMs\":1796565480279,\"jvmStartToMainMs\":48,\"mxbeanMs\":9.46,\"cpuMs\":530}",
+      "rttMs": 858,
+      "stopMs": 1368,
+      "cpuMs": 2765,
+      "cpuSource": "stop",
+      "networkTransfer": {
+        "ingress": 45924,
+        "egress": 5390
+      }
+    },
+    {
+      "createMs": 531,
+      "writeMs": 411,
+      "execMs": 1255,
+      "e2eMs": 2196,
+      "exitCode": 0,
+      "output": "{\"mode\":\"measure\",\"iteration\":1,\"phasesMs\":{\"setup\":105.21,\"parse\":150.04,\"analyze\":235.12,\"gate\":4.04,\"generate\":30.17,\"defineRun\":2.54},\"playerOutput\":\"even field: 25 harvested\",\"mainEpochMs\":1796565484656,\"jvmStartToMainMs\":51,\"mxbeanMs\":10.06,\"cpuMs\":570}",
+      "rttMs": 620,
+      "stopMs": 1705,
+      "cpuMs": 1416,
+      "cpuSource": "stop",
+      "networkTransfer": {
+        "ingress": 46500,
+        "egress": 5767
+      }
+    },
+    {
+      "createMs": 720,
+      "writeMs": 533,
+      "execMs": 1445,
+      "e2eMs": 2698,
+      "exitCode": 0,
+      "output": "{\"mode\":\"measure\",\"iteration\":1,\"phasesMs\":{\"setup\":125.76,\"parse\":173.23,\"analyze\":266.24,\"gate\":5.31,\"generate\":36.26,\"defineRun\":3.6},\"playerOutput\":\"even field: 25 harvested\",\"mainEpochMs\":1796565489578,\"jvmStartToMainMs\":72,\"mxbeanMs\":16.86,\"cpuMs\":660}",
+      "rttMs": 645,
+      "stopMs": 1352,
+      "cpuMs": 3097,
+      "cpuSource": "stop",
+      "networkTransfer": {
+        "ingress": 46236,
+        "egress": 5610
+      }
+    },
+    {
+      "createMs": 863,
+      "writeMs": 407,
+      "execMs": 1574,
+      "e2eMs": 2844,
+      "exitCode": 0,
+      "output": "{\"mode\":\"measure\",\"iteration\":1,\"phasesMs\":{\"setup\":130.88,\"parse\":171.87,\"analyze\":289.57,\"gate\":5.34,\"generate\":38.57,\"defineRun\":2.79},\"playerOutput\":\"even field: 25 harvested\",\"mainEpochMs\":1796565494293,\"jvmStartToMainMs\":112,\"mxbeanMs\":12.82,\"cpuMs\":690}",
+      "rttMs": 585,
+      "stopMs": 1367,
+      "cpuMs": 3729,
+      "cpuSource": "stop",
+      "networkTransfer": {
+        "ingress": 46715,
+        "egress": 5768
+      }
+    },
+    {
+      "createMs": 663,
+      "writeMs": 317,
+      "execMs": 1317,
+      "e2eMs": 2297,
+      "exitCode": 0,
+      "output": "{\"mode\":\"measure\",\"iteration\":1,\"phasesMs\":{\"setup\":109.77,\"parse\":136.42,\"analyze\":295.9,\"gate\":6.22,\"generate\":31.62,\"defineRun\":2.82},\"playerOutput\":\"even field: 25 harvested\",\"mainEpochMs\":1796565498723,\"jvmStartToMainMs\":53,\"mxbeanMs\":12.99,\"cpuMs\":610}",
+      "rttMs": 580,
+      "stopMs": 1368,
+      "cpuMs": 3124,
+      "cpuSource": "stop",
+      "networkTransfer": {
+        "ingress": 46402,
+        "egress": 5714
+      }
+    },
+    {
+      "createMs": 745,
+      "writeMs": 397,
+      "execMs": 1637,
+      "e2eMs": 2778,
+      "exitCode": 0,
+      "output": "{\"mode\":\"measure\",\"iteration\":1,\"phasesMs\":{\"setup\":134.69,\"parse\":172.7,\"analyze\":295.18,\"gate\":6.18,\"generate\":37.07,\"defineRun\":3.55},\"playerOutput\":\"even field: 25 harvested\",\"mainEpochMs\":1796565503281,\"jvmStartToMainMs\":91,\"mxbeanMs\":14.66,\"cpuMs\":710}",
+      "rttMs": 633,
+      "stopMs": 3495,
+      "cpuMs": 3750,
+      "cpuSource": "stop",
+      "networkTransfer": {
+        "ingress": 46454,
+        "egress": 5766
+      }
+    },
+    {
+      "createMs": 755,
+      "writeMs": 342,
+      "execMs": 2158,
+      "e2eMs": 3255,
+      "exitCode": 0,
+      "output": "{\"mode\":\"measure\",\"iteration\":1,\"phasesMs\":{\"setup\":219.19,\"parse\":186.28,\"analyze\":314.03,\"gate\":6.56,\"generate\":35.56,\"defineRun\":2.9},\"playerOutput\":\"even field: 25 harvested\",\"mainEpochMs\":1796565510176,\"jvmStartToMainMs\":121,\"mxbeanMs\":12.9,\"cpuMs\":760}",
+      "rttMs": 775,
+      "stopMs": 7548,
+      "cpuMs": 3933,
+      "cpuSource": "stop",
+      "networkTransfer": {
+        "ingress": 46446,
+        "egress": 5715
+      }
+    },
+    {
+      "createMs": 620,
+      "writeMs": 548,
+      "execMs": 1420,
+      "e2eMs": 2588,
+      "exitCode": 0,
+      "output": "{\"mode\":\"measure\",\"iteration\":1,\"phasesMs\":{\"setup\":105.44,\"parse\":130.53,\"analyze\":230.46,\"gate\":4.32,\"generate\":30.39,\"defineRun\":2.7},\"playerOutput\":\"even field: 25 harvested\",\"mainEpochMs\":1796565521686,\"jvmStartToMainMs\":49,\"mxbeanMs\":14.03,\"cpuMs\":530}",
+      "rttMs": 1064,
+      "stopMs": 4396,
+      "cpuMs": 2921,
+      "cpuSource": "stop",
+      "networkTransfer": {
+        "ingress": 46288,
+        "egress": 5610
+      }
+    },
+    {
+      "createMs": 935,
+      "writeMs": 427,
+      "execMs": 1857,
+      "e2eMs": 3219,
+      "exitCode": 0,
+      "output": "{\"mode\":\"measure\",\"iteration\":1,\"phasesMs\":{\"setup\":138.71,\"parse\":201.37,\"analyze\":309.41,\"gate\":6.91,\"generate\":39.14,\"defineRun\":4.16},\"playerOutput\":\"even field: 25 harvested\",\"mainEpochMs\":1796565530120,\"jvmStartToMainMs\":71,\"mxbeanMs\":13.78,\"cpuMs\":760}",
+      "rttMs": 834,
+      "stopMs": 2023,
+      "cpuMs": 4292,
+      "cpuSource": "stop",
+      "networkTransfer": {
+        "ingress": 46348,
+        "egress": 5767
+      }
+    },
+    {
+      "createMs": 513,
+      "writeMs": 865,
+      "execMs": 1753,
+      "e2eMs": 3131,
+      "exitCode": 0,
+      "output": "{\"mode\":\"measure\",\"iteration\":1,\"phasesMs\":{\"setup\":137.9,\"parse\":181.35,\"analyze\":290.41,\"gate\":6.33,\"generate\":36.93,\"defineRun\":4.07},\"playerOutput\":\"even field: 25 harvested\",\"mainEpochMs\":1796565536304,\"jvmStartToMainMs\":76,\"mxbeanMs\":12.74,\"cpuMs\":730}",
+      "rttMs": 704,
+      "stopMs": 1396,
+      "cpuMs": 1961,
+      "cpuSource": "stop",
+      "networkTransfer": {
+        "ingress": 46509,
+        "egress": 5610
+      }
+    },
+    {
+      "createMs": 779,
+      "writeMs": 415,
+      "execMs": 1303,
+      "e2eMs": 2497,
+      "exitCode": 0,
+      "output": "{\"mode\":\"measure\",\"iteration\":1,\"phasesMs\":{\"setup\":107.12,\"parse\":137.52,\"analyze\":256.22,\"gate\":5.23,\"generate\":31.37,\"defineRun\":2.42},\"playerOutput\":\"even field: 25 harvested\",\"mainEpochMs\":1796565541014,\"jvmStartToMainMs\":55,\"mxbeanMs\":14.37,\"cpuMs\":580}",
+      "rttMs": 654,
+      "stopMs": 1584,
+      "cpuMs": 2821,
+      "cpuSource": "stop",
+      "networkTransfer": {
+        "ingress": 46381,
+        "egress": 5663
+      }
+    },
+    {
+      "createMs": 811,
+      "writeMs": 332,
+      "execMs": 2072,
+      "e2eMs": 3214,
+      "exitCode": 0,
+      "output": "{\"mode\":\"measure\",\"iteration\":1,\"phasesMs\":{\"setup\":256.87,\"parse\":359.48,\"analyze\":371.97,\"gate\":14.1,\"generate\":51.75,\"defineRun\":3.19},\"playerOutput\":\"even field: 25 harvested\",\"mainEpochMs\":1796565545931,\"jvmStartToMainMs\":193,\"mxbeanMs\":23.55,\"cpuMs\":850}",
+      "rttMs": 1150,
+      "stopMs": 1481,
+      "cpuMs": 4326,
+      "cpuSource": "stop",
+      "networkTransfer": {
+        "ingress": 46244,
+        "egress": 5666
+      }
+    },
+    {
+      "createMs": 523,
+      "writeMs": 1730,
+      "execMs": 1914,
+      "e2eMs": 4168,
+      "exitCode": 0,
+      "output": "{\"mode\":\"measure\",\"iteration\":1,\"phasesMs\":{\"setup\":129.54,\"parse\":174.63,\"analyze\":288.36,\"gate\":5.97,\"generate\":37.6,\"defineRun\":2.82},\"playerOutput\":\"even field: 25 harvested\",\"mainEpochMs\":1796565553155,\"jvmStartToMainMs\":61,\"mxbeanMs\":12.36,\"cpuMs\":700}",
+      "rttMs": 608,
+      "stopMs": 1415,
+      "cpuMs": 1863,
+      "cpuSource": "stop",
+      "networkTransfer": {
+        "ingress": 46455,
+        "egress": 5766
+      }
+    },
+    {
+      "createMs": 795,
+      "writeMs": 891,
+      "execMs": 1515,
+      "e2eMs": 3201,
+      "exitCode": 0,
+      "output": "{\"mode\":\"measure\",\"iteration\":1,\"phasesMs\":{\"setup\":134.63,\"parse\":180.27,\"analyze\":232.55,\"gate\":4.55,\"generate\":26.24,\"defineRun\":3.66},\"playerOutput\":\"even field: 25 harvested\",\"mainEpochMs\":1796565558412,\"jvmStartToMainMs\":55,\"mxbeanMs\":13.04,\"cpuMs\":610}",
+      "rttMs": 609,
+      "stopMs": 1435,
+      "cpuMs": 3058,
+      "cpuSource": "stop",
+      "networkTransfer": {
+        "ingress": 46511,
+        "egress": 5780
+      }
+    },
+    {
+      "createMs": 527,
+      "writeMs": 355,
+      "execMs": 1547,
+      "e2eMs": 2430,
+      "exitCode": 0,
+      "output": "{\"mode\":\"measure\",\"iteration\":1,\"phasesMs\":{\"setup\":129.35,\"parse\":169.16,\"analyze\":279.66,\"gate\":6.22,\"generate\":36.99,\"defineRun\":2.27},\"playerOutput\":\"even field: 25 harvested\",\"mainEpochMs\":1796565562792,\"jvmStartToMainMs\":93,\"mxbeanMs\":13.2,\"cpuMs\":690}",
+      "rttMs": 720,
+      "stopMs": 1367,
+      "cpuMs": 1895,
+      "cpuSource": "stop",
+      "networkTransfer": {
+        "ingress": 46505,
+        "egress": 5766
+      }
+    },
+    {
+      "createMs": 854,
+      "writeMs": 980,
+      "execMs": 1538,
+      "e2eMs": 3372,
+      "exitCode": 0,
+      "output": "{\"mode\":\"measure\",\"iteration\":1,\"phasesMs\":{\"setup\":144.28,\"parse\":242.06,\"analyze\":347.23,\"gate\":6.23,\"generate\":40.45,\"defineRun\":2.99},\"playerOutput\":\"even field: 25 harvested\",\"mainEpochMs\":1796565568198,\"jvmStartToMainMs\":70,\"mxbeanMs\":14.03,\"cpuMs\":840}",
+      "rttMs": 715,
+      "stopMs": 1524,
+      "cpuMs": 4138,
+      "cpuSource": "stop",
+      "networkTransfer": {
+        "ingress": 46603,
+        "egress": 5871
+      }
+    }
+  ]
+}

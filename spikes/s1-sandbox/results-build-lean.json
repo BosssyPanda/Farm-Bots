@@ -1,0 +1,41 @@
+{
+  "variant": "lean",
+  "sandboxName": "pink-small-chickadee-pA9oUw",
+  "createMs": 737,
+  "os": "\"Amazon Linux 2023.12.20261127\"",
+  "arch": "x86_64",
+  "install": {
+    "method": "dnf java-17-amazon-corretto-devel",
+    "ms": 20465
+  },
+  "sizesAfterInstall": [
+    "200M\t/var/cache/dnf",
+    "238M\t/usr/lib/jvm",
+    "30M\t/usr/share/doc",
+    "8.5M\t/usr/share/man",
+    "/dev/vdb         64G  2.4G   62G   4% /",
+    "233"
+  ],
+  "sizesAfterClean": [
+    "0\t/var/cache/dnf",
+    "238M\t/usr/lib/jvm",
+    "30M\t/usr/share/doc",
+    "8.5M\t/usr/share/man",
+    "/dev/vdb         64G  2.2G   62G   4% /",
+    "233"
+  ],
+  "fstrim": {
+    "exitCode": 1,
+    "output": "fstrim: /: the discard operation is not supported"
+  },
+  "javaVersion": "openjdk version \"17.0.21.1\" 2026-11-17 LTS",
+  "hasJdkCompiler": true,
+  "hasJdkJdi": true,
+  "rootDisk": "/dev/vdb         64G  2.2G   62G   4% /",
+  "snapshotMs": 3490,
+  "snapshotId": "snap_i4bYd9jjft7N7pTCNhk2UHAxVkNb",
+  "snapshotSizeBytes": 635642119,
+  "snapshotSizeGB": 0.636,
+  "snapshotExpiresInDays": 1,
+  "passSnapshotSize": true
+}

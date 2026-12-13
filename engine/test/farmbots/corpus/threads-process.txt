@@ -1,0 +1,11 @@
+# Processes (Process, ProcessBuilder) run other programs.
+group: threads
+expect: deny:not-allowed
+at: 2:5
+message: java.lang.Process
+--- Strategy.java
+try {
+    Process process = new ProcessBuilder("ls").start();
+} catch (Exception e) {
+    drone.plant(Crop.WHEAT);
+}

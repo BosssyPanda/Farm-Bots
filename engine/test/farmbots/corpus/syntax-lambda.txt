@@ -1,0 +1,13 @@
+# Lambdas are banned syntax (STYLE.md section 1). The language rules run before the allowlist, so the
+# lambda is reported, not the System.exit inside it.
+group: syntax
+spike: deny-system-exit-in-lambda
+wrapper: none
+expect: deny:lambda
+at: 3:25
+--- Strategy.java
+public class Strategy {
+    public void run(Drone drone, Farm farm) {
+        Runnable stop = () -> System.exit(1);
+    }
+}

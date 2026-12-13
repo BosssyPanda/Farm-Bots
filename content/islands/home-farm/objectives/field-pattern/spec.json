@@ -1,0 +1,24 @@
+{
+  "id": "field-pattern",
+  "title": "Triangular Nursery",
+  "ib": {
+    "primary": "B2.3.3",
+    "subskills": ["put a loop inside a loop", "make the inner loop's limit depend on the outer loop's counter"]
+  },
+  "wrapper": "strategy-body",
+  "unlocks": [],
+  "caseCount": 20,
+  "structureRules": [],
+  "roots": [],
+  "hints": [
+    "The field has farm.height() rows, and every tile starts empty. Row 0 needs 1 seedling, on (0, 0). Row 1 needs 2, on (0, 1) and (1, 1). Row y needs y + 1, from (0, y) to (y, y).",
+    "Use two loops, one inside the other. The outer loop goes through the rows. The inner loop plants one row, so it runs y + 1 times: its limit uses the outer loop's counter. After each row, walk back west to x = 0, then move south unless it was the last row.",
+    "for (int y = 0; y < farm.height(); y++) {\n    for (int x = 0; x <= ________; x++) {\n        drone.plant(Crop.WHEAT);\n        if (x < y) {\n            drone.________();\n        }\n    }\n    // walk back west to x = 0, then move south unless this is the last row\n}"
+  ],
+  "starter": { "fails": "triangle-planted" },
+  "fakes": [
+    { "name": "square", "fails": "nothing-else-planted", "why": "Its inner loop ignores the row and plants farm.height() seedlings in every row: a square, not a triangle." },
+    { "name": "one-short-rows", "fails": "triangle-planted", "why": "Its inner loop stops at x < y, so every row gets one seedling too few and row 0 gets none." },
+    { "name": "one-loop", "fails": "nested-loops-used", "why": "Plants each row with a row of ifs, one for each tile a row can have, inside a single loop, so no plant runs in a loop inside a loop." }
+  ]
+}

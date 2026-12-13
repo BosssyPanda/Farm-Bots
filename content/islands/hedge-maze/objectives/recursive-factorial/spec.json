@@ -1,0 +1,24 @@
+{
+  "id": "recursive-factorial",
+  "title": "Recursive Factorial",
+  "ib": {
+    "primary": "B2.4.5",
+    "subskills": ["write a base case that stops the calls", "combine n with the answer for n - 1"]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 20,
+  "structureRules": [
+    { "kind": "requiresMethod", "method": "factorial", "params": ["int"], "returns": "int", "caller": "harness" }
+  ],
+  "roots": [],
+  "hints": [
+    "factorial(n) is 1 * 2 * ... * n, and factorial(0) is 1. Each answer holds the next smaller one: factorial(5) is 5 * factorial(4), and factorial(4) is 4 * factorial(3).",
+    "Write the base case first: when n is 0, return 1 without calling again. For any other n, return n times factorial(n - 1). Each call is one smaller, so the calls always reach 0.",
+    "if (n == 0) {\n    return ________;\n}\nreturn n * ________(n - 1);"
+  ],
+  "starter": { "fails": "right-answer" },
+  "fakes": [
+    { "name": "zero-gives-zero", "fails": "right-answer", "why": "Its base case (n <= 1 returns n) is wrong for 0: factorial(0) gives 0 instead of 1." }
+  ]
+}

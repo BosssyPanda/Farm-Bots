@@ -1,0 +1,13 @@
+# java.lang.reflect is reflection: naming one of its types is denied.
+group: reflection
+spike: deny-reflection-type
+wrapper: none
+expect: deny:not-allowed
+at: 3:9
+message: java.lang.reflect.Method
+--- Strategy.java
+public class Strategy {
+    public void run(Drone drone, Farm farm) {
+        java.lang.reflect.Method m = null;
+    }
+}

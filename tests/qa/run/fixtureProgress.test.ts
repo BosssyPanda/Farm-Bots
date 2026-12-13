@@ -112,6 +112,7 @@ function done(objectiveId: string, passedCases: number | null, status: RunStatus
 }
 
 const RUN: RunPart = {
+    ops: { compares: 0, swaps: 0, probes: 0 },
   start: FREE_PLOT_START,
   frames: [],
   frameCount: 0,

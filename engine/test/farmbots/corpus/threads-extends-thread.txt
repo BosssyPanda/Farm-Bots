@@ -1,0 +1,18 @@
+# A player class that extends Thread. Spike S2 nested it in Strategy; nested classes are banned now
+# (ruling D5), so it has its own file and the diagnostic names that file.
+group: threads
+spike: deny-class-extending-thread
+wrapper: none
+expect: deny:not-allowed
+at: 1:29
+file: Worker.java
+message: java.lang.Thread
+--- Strategy.java
+public class Strategy {
+    public void run(Drone drone, Farm farm) {
+        drone.plant(Crop.WHEAT);
+    }
+}
+--- Worker.java
+public class Worker extends Thread {
+}

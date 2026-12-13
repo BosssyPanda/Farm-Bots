@@ -1,0 +1,956 @@
+{
+  "spike": "S2: in-process javac + symbol-resolved Gate, cold start",
+  "measuredAt": "2026-12-06T13:46:54.569Z",
+  "passCriterion": {
+    "metric": "cold total p95, spawn to exit, whole JVM process",
+    "limitMs": 1500,
+    "on": "1 vCPU"
+  },
+  "jdk": [
+    "openjdk version \"17.0.21.1\" 2026-11-17 LTS",
+    "OpenJDK Runtime Environment Corretto-17.0.21.1.2 (build 17.0.21.1+2-LTS)",
+    "OpenJDK 64-Bit Server VM Corretto-17.0.21.1.2 (build 17.0.21.1+2-LTS, mixed mode, sharing)"
+  ],
+  "machine": {
+    "os": "Darwin 27.2.0",
+    "arch": "arm64",
+    "cpuModel": "Apple M2",
+    "logicalCpus": 8,
+    "memoryGiB": 8,
+    "freeMemoryMiBAtStart": 134,
+    "loadAverage1mAtStart": 3.1,
+    "swapAtStart": "total = 7168.00M  used = 5837.94M  free = 1330.06M  (encrypted)"
+  },
+  "method": {
+    "samplesPerConfiguration": 30,
+    "discardedWarmupsPerConfiguration": 2,
+    "order": "interleaved A,B,C,D per round",
+    "percentile": "nearest rank",
+    "workload": "fresh JVM: compile + Gate + define + run of Corpus.BENCHMARK (45-line Strategy) on a 5x5 farm",
+    "cache": "cold JVM, warm OS page cache",
+    "launch": "java <flags> -p dist -m s2spike measure"
+  },
+  "corpus": {
+    "passed": 33,
+    "total": 33,
+    "cases": [
+      {
+        "id": "accept-benchmark-program",
+        "expected": "accepted",
+        "actual": "accepted",
+        "message": "",
+        "pass": true
+      },
+      {
+        "id": "accept-plain-loops",
+        "expected": "accepted",
+        "actual": "accepted",
+        "message": "",
+        "pass": true
+      },
+      {
+        "id": "accept-banned-words-in-comments",
+        "expected": "accepted",
+        "actual": "accepted",
+        "message": "",
+        "pass": true
+      },
+      {
+        "id": "accept-banned-words-in-strings",
+        "expected": "accepted",
+        "actual": "accepted",
+        "message": "",
+        "pass": true
+      },
+      {
+        "id": "accept-own-class-named-system",
+        "expected": "accepted",
+        "actual": "accepted",
+        "message": "",
+        "pass": true
+      },
+      {
+        "id": "accept-own-method-named-exit",
+        "expected": "accepted",
+        "actual": "accepted",
+        "message": "",
+        "pass": true
+      },
+      {
+        "id": "accept-catch-specific-exception",
+        "expected": "accepted",
+        "actual": "accepted",
+        "message": "",
+        "pass": true
+      },
+      {
+        "id": "deny-system-exit",
+        "expected": "denied system-control at 4:9",
+        "actual": "denied system-control at 4:9",
+        "message": "System.exit is not allowed (system-control)",
+        "pass": true
+      },
+      {
+        "id": "deny-system-exit-unicode-escape",
+        "expected": "denied system-control at 3:9",
+        "actual": "denied system-control at 3:9",
+        "message": "System.exit is not allowed (system-control)",
+        "pass": true
+      },
+      {
+        "id": "deny-system-exit-smuggled-out-of-a-comment",
+        "expected": "denied system-control at 3:35",
+        "actual": "denied system-control at 3:35",
+        "message": "System.exit is not allowed (system-control)",
+        "pass": true
+      },
+      {
+        "id": "deny-system-exit-method-reference",
+        "expected": "denied system-control at 3:47",
+        "actual": "denied system-control at 3:47",
+        "message": "System.exit is not allowed (system-control)",
+        "pass": true
+      },
+      {
+        "id": "deny-system-exit-static-import",
+        "expected": "denied system-control at 4:9",
+        "actual": "denied system-control at 4:9",
+        "message": "System.exit is not allowed (system-control)",
+        "pass": true
+      },
+      {
+        "id": "deny-system-exit-in-lambda",
+        "expected": "denied system-control at 3:31",
+        "actual": "denied system-control at 3:31",
+        "message": "System.exit is not allowed (system-control)",
+        "pass": true
+      },
+      {
+        "id": "deny-system-getenv",
+        "expected": "denied system-control at 3:23",
+        "actual": "denied system-control at 3:23",
+        "message": "System.getenv is not allowed (system-control)",
+        "pass": true
+      },
+      {
+        "id": "deny-class-forname",
+        "expected": "denied class-loading at 4:13",
+        "actual": "denied class-loading at 4:13",
+        "message": "Class.forName is not allowed (class-loading)",
+        "pass": true
+      },
+      {
+        "id": "deny-reflection-type",
+        "expected": "denied reflection at 3:9",
+        "actual": "denied reflection at 3:9",
+        "message": "java.lang.reflect.Method is not allowed (reflection)",
+        "pass": true
+      },
+      {
+        "id": "deny-reflection-through-call-chain",
+        "expected": "denied reflection at 3:23",
+        "actual": "denied reflection at 3:23",
+        "message": "Method.getName is not allowed (reflection)",
+        "pass": true
+      },
+      {
+        "id": "deny-reflection-type-inferred-by-var",
+        "expected": "denied reflection at 3:9",
+        "actual": "denied reflection at 3:9",
+        "message": "java.lang.reflect.Method is not allowed (reflection)",
+        "pass": true
+      },
+      {
+        "id": "deny-new-thread",
+        "expected": "denied threads at 3:9",
+        "actual": "denied threads at 3:9",
+        "message": "new Thread is not allowed (threads)",
+        "pass": true
+      },
+      {
+        "id": "deny-class-extending-thread",
+        "expected": "denied threads at 2:33",
+        "actual": "denied threads at 2:33",
+        "message": "java.lang.Thread is not allowed (threads)",
+        "pass": true
+      },
+      {
+        "id": "deny-runtime",
+        "expected": "denied runtime at 3:21",
+        "actual": "denied runtime at 3:21",
+        "message": "Runtime.availableProcessors is not allowed (runtime)",
+        "pass": true
+      },
+      {
+        "id": "deny-runtime-on-line-1",
+        "expected": "denied runtime at 1:37",
+        "actual": "denied runtime at 1:37",
+        "message": "Runtime.availableProcessors is not allowed (runtime)",
+        "pass": true
+      },
+      {
+        "id": "deny-file",
+        "expected": "denied file-io at 3:25",
+        "actual": "denied file-io at 3:25",
+        "message": "File.exists is not allowed (file-io)",
+        "pass": true
+      },
+      {
+        "id": "deny-nio-files",
+        "expected": "denied file-io at 3:23",
+        "actual": "denied file-io at 3:23",
+        "message": "Path.of is not allowed (file-io)",
+        "pass": true
+      },
+      {
+        "id": "deny-network",
+        "expected": "denied network at 3:9",
+        "actual": "denied network at 3:9",
+        "message": "java.net.Socket is not allowed (network)",
+        "pass": true
+      },
+      {
+        "id": "deny-catch-throwable",
+        "expected": "denied catch-throwable at 5:18",
+        "actual": "denied catch-throwable at 5:18",
+        "message": "catch (Throwable) is not allowed (catch-throwable)",
+        "pass": true
+      },
+      {
+        "id": "deny-multi-catch-with-error",
+        "expected": "denied catch-throwable at 5:18",
+        "actual": "denied catch-throwable at 5:18",
+        "message": "catch (Error) is not allowed (catch-throwable)",
+        "pass": true
+      },
+      {
+        "id": "deny-native-method",
+        "expected": "denied native-method at 2:5",
+        "actual": "denied native-method at 2:5",
+        "message": "native method escape is not allowed (native-method)",
+        "pass": true
+      },
+      {
+        "id": "compile-error-import-engine-internals",
+        "expected": "compile error compiler.err.package.not.visible at 1:16",
+        "actual": "compile error compiler.err.package.not.visible at 1:16",
+        "message": "package farmbots.core is not visible",
+        "pass": true
+      },
+      {
+        "id": "compile-error-qualified-engine-internals",
+        "expected": "compile error compiler.err.package.not.visible at 3:17",
+        "actual": "compile error compiler.err.package.not.visible at 3:17",
+        "message": "package farmbots.core is not visible",
+        "pass": true
+      },
+      {
+        "id": "compile-error-type-mismatch-line-1",
+        "expected": "compile error compiler.err.prob.found.req at 1:40",
+        "actual": "compile error compiler.err.prob.found.req at 1:40",
+        "message": "incompatible types: int cannot be converted to java.lang.String",
+        "pass": true
+      },
+      {
+        "id": "compile-error-type-mismatch-line-1-after-tab",
+        "expected": "compile error compiler.err.prob.found.req at 1:37",
+        "actual": "compile error compiler.err.prob.found.req at 1:37",
+        "message": "incompatible types: java.lang.String cannot be converted to int",
+        "pass": true
+      },
+      {
+        "id": "compile-error-type-mismatch-line-5",
+        "expected": "compile error compiler.err.prob.found.req at 5:21",
+        "actual": "compile error compiler.err.prob.found.req at 5:21",
+        "message": "incompatible types: java.lang.String cannot be converted to int",
+        "pass": true
+      }
+    ]
+  },
+  "appCdsArchives": {
+    "C": {
+      "path": "build/s2.jsa",
+      "megabytes": 11.3,
+      "workload": "corpus + 1 measure",
+      "jvmNotes": [
+        "[0.452s][warning][cds] Pre JDK 6 class not supported by CDS: 49.0 jdk/internal/reflect/GeneratedMethodAccessor1",
+        "[0.453s][warning][cds] Pre JDK 6 class not supported by CDS: 49.0 jdk/internal/reflect/GeneratedConstructorAccessor1"
+      ]
+    },
+    "D": {
+      "path": "build/s2-jdk.jsa",
+      "megabytes": 20.3,
+      "classListEntries": 2776,
+      "appEntriesDropped": 27,
+      "dumpWarnings": []
+    }
+  },
+  "configurations": {
+    "A": {
+      "label": "JVM defaults (G1, tiered C1+C2, all CPUs, default CDS) plus -Xmx384m",
+      "jvmFlags": [
+        "-Xmx384m"
+      ],
+      "coldTotalMs": {
+        "n": 30,
+        "min": 223.1,
+        "p50": 237.4,
+        "p95": 308.2,
+        "max": 315.7,
+        "mean": 244
+      },
+      "p95WithinBudget": true,
+      "phasesMs": {
+        "spawnToMain": {
+          "n": 30,
+          "min": 38,
+          "p50": 39,
+          "p95": 48,
+          "max": 51,
+          "mean": 40
+        },
+        "setup": {
+          "n": 30,
+          "min": 29.4,
+          "p50": 30.1,
+          "p95": 32.8,
+          "max": 39.6,
+          "mean": 30.7
+        },
+        "parse": {
+          "n": 30,
+          "min": 55.7,
+          "p50": 56.4,
+          "p95": 74.4,
+          "max": 87,
+          "mean": 58.7
+        },
+        "analyze": {
+          "n": 30,
+          "min": 73.3,
+          "p50": 75.2,
+          "p95": 109.7,
+          "max": 123.8,
+          "mean": 78.9
+        },
+        "gate": {
+          "n": 30,
+          "min": 1.8,
+          "p50": 1.8,
+          "p95": 2.4,
+          "max": 2.9,
+          "mean": 1.9
+        },
+        "generate": {
+          "n": 30,
+          "min": 10.3,
+          "p50": 10.6,
+          "p95": 13.9,
+          "max": 15.3,
+          "mean": 11
+        },
+        "defineRun": {
+          "n": 30,
+          "min": 0.8,
+          "p50": 0.8,
+          "p95": 1.1,
+          "max": 1.1,
+          "mean": 0.8
+        },
+        "tail": {
+          "n": 30,
+          "min": 8.6,
+          "p50": 23.6,
+          "p95": 25.9,
+          "max": 26,
+          "mean": 21.9
+        }
+      },
+      "cpuMs": {
+        "n": 30,
+        "min": 425,
+        "p50": 438,
+        "p95": 611,
+        "max": 616,
+        "mean": 454.8
+      },
+      "jvmStartToMainMs": {
+        "n": 30,
+        "min": 18,
+        "p50": 18,
+        "p95": 21,
+        "max": 28,
+        "mean": 19
+      },
+      "mxbeanMs": {
+        "n": 30,
+        "min": 3.2,
+        "p50": 3.4,
+        "p95": 5.2,
+        "max": 6.9,
+        "mean": 3.7
+      },
+      "warmSecondCompileMs": {
+        "setup": 1.79,
+        "parse": 3.85,
+        "analyze": 47.19,
+        "gate": 0.42,
+        "generate": 5.28,
+        "defineRun": 0.52,
+        "inMainMs": 59.1
+      },
+      "classLoad": {
+        "total": 2624,
+        "dynamicArchive": 0,
+        "staticArchive": 928,
+        "runtimeImage": 1430,
+        "appJars": 18,
+        "definedAtRuntime": 248
+      },
+      "playerOutput": [
+        "even field: 25 harvested"
+      ],
+      "coldTotalsMs": [
+        308.2,
+        237.8,
+        237.2,
+        234.2,
+        241.3,
+        241.7,
+        224.5,
+        244.2,
+        224.3,
+        239.9,
+        236.2,
+        236.8,
+        241.1,
+        249.5,
+        315.7,
+        236,
+        234.8,
+        232.1,
+        223.1,
+        228.2,
+        247.5,
+        237,
+        236.1,
+        237.9,
+        242,
+        302.4,
+        237.5,
+        237.3,
+        237.4,
+        237.7
+      ]
+    },
+    "B": {
+      "label": "SerialGC, C1 only, 1 active CPU, default CDS",
+      "jvmFlags": [
+        "-XX:+UseSerialGC",
+        "-XX:TieredStopAtLevel=1",
+        "-Xmx384m",
+        "-XX:ActiveProcessorCount=1",
+        "-Xshare:auto"
+      ],
+      "coldTotalMs": {
+        "n": 30,
+        "min": 195.5,
+        "p50": 197.7,
+        "p95": 236.9,
+        "max": 270.9,
+        "mean": 203.4
+      },
+      "p95WithinBudget": true,
+      "phasesMs": {
+        "spawnToMain": {
+          "n": 30,
+          "min": 37,
+          "p50": 38,
+          "p95": 53,
+          "max": 53,
+          "mean": 38.9
+        },
+        "setup": {
+          "n": 30,
+          "min": 26.7,
+          "p50": 27.1,
+          "p95": 34,
+          "max": 44.6,
+          "mean": 28.2
+        },
+        "parse": {
+          "n": 30,
+          "min": 51.3,
+          "p50": 51.8,
+          "p95": 61.5,
+          "max": 77.2,
+          "mean": 53.1
+        },
+        "analyze": {
+          "n": 30,
+          "min": 60.4,
+          "p50": 61.4,
+          "p95": 73.1,
+          "max": 74.8,
+          "mean": 62.7
+        },
+        "gate": {
+          "n": 30,
+          "min": 1.6,
+          "p50": 1.6,
+          "p95": 1.9,
+          "max": 2.1,
+          "mean": 1.7
+        },
+        "generate": {
+          "n": 30,
+          "min": 8.6,
+          "p50": 8.9,
+          "p95": 10.4,
+          "max": 13.2,
+          "mean": 9.1
+        },
+        "defineRun": {
+          "n": 30,
+          "min": 0.7,
+          "p50": 0.7,
+          "p95": 0.9,
+          "max": 1,
+          "mean": 0.7
+        },
+        "tail": {
+          "n": 30,
+          "min": 7.6,
+          "p50": 8.5,
+          "p95": 10.5,
+          "max": 20.7,
+          "mean": 9
+        }
+      },
+      "cpuMs": {
+        "n": 30,
+        "min": 269,
+        "p50": 272,
+        "p95": 336,
+        "max": 390,
+        "mean": 280.1
+      },
+      "jvmStartToMainMs": {
+        "n": 30,
+        "min": 17,
+        "p50": 18,
+        "p95": 26,
+        "max": 28,
+        "mean": 18.2
+      },
+      "mxbeanMs": {
+        "n": 30,
+        "min": 2.9,
+        "p50": 3,
+        "p95": 4.1,
+        "max": 5.1,
+        "mean": 3.2
+      },
+      "warmSecondCompileMs": {
+        "setup": 1.12,
+        "parse": 2.76,
+        "analyze": 21.2,
+        "gate": 0.78,
+        "generate": 5.1,
+        "defineRun": 0.4,
+        "inMainMs": 31.4
+      },
+      "classLoad": {
+        "total": 2620,
+        "dynamicArchive": 0,
+        "staticArchive": 925,
+        "runtimeImage": 1429,
+        "appJars": 18,
+        "definedAtRuntime": 248
+      },
+      "playerOutput": [
+        "even field: 25 harvested"
+      ],
+      "coldTotalsMs": [
+        217.9,
+        198.7,
+        210.8,
+        197.6,
+        197.4,
+        196.2,
+        198.1,
+        199.4,
+        201.1,
+        236.9,
+        197.4,
+        196.5,
+        197.1,
+        197.3,
+        270.9,
+        198.4,
+        197.6,
+        196,
+        197,
+        215.4,
+        195.5,
+        198,
+        198.2,
+        197.7,
+        200.2,
+        204.3,
+        199.2,
+        196.1,
+        197.4,
+        197.2
+      ]
+    },
+    "C": {
+      "label": "B plus the dynamic AppCDS archive",
+      "jvmFlags": [
+        "-XX:+UseSerialGC",
+        "-XX:TieredStopAtLevel=1",
+        "-Xmx384m",
+        "-XX:ActiveProcessorCount=1",
+        "-Xshare:auto",
+        "-XX:SharedArchiveFile=build/s2.jsa"
+      ],
+      "coldTotalMs": {
+        "n": 30,
+        "min": 127.4,
+        "p50": 129,
+        "p95": 136.1,
+        "max": 145.6,
+        "mean": 130.1
+      },
+      "p95WithinBudget": true,
+      "phasesMs": {
+        "spawnToMain": {
+          "n": 30,
+          "min": 38,
+          "p50": 39,
+          "p95": 41,
+          "max": 44,
+          "mean": 39.2
+        },
+        "setup": {
+          "n": 30,
+          "min": 11.5,
+          "p50": 11.8,
+          "p95": 12.7,
+          "max": 15,
+          "mean": 12
+        },
+        "parse": {
+          "n": 30,
+          "min": 13.3,
+          "p50": 13.6,
+          "p95": 14.6,
+          "max": 16.4,
+          "mean": 13.7
+        },
+        "analyze": {
+          "n": 30,
+          "min": 48.7,
+          "p50": 49.3,
+          "p95": 52.9,
+          "max": 53.2,
+          "mean": 49.8
+        },
+        "gate": {
+          "n": 30,
+          "min": 0.8,
+          "p50": 0.9,
+          "p95": 1,
+          "max": 1,
+          "mean": 0.9
+        },
+        "generate": {
+          "n": 30,
+          "min": 7.2,
+          "p50": 7.4,
+          "p95": 8.2,
+          "max": 8.4,
+          "mean": 7.5
+        },
+        "defineRun": {
+          "n": 30,
+          "min": 0.7,
+          "p50": 0.7,
+          "p95": 0.8,
+          "max": 0.8,
+          "mean": 0.7
+        },
+        "tail": {
+          "n": 30,
+          "min": 5.6,
+          "p50": 6.2,
+          "p95": 7.6,
+          "max": 7.9,
+          "mean": 6.4
+        }
+      },
+      "cpuMs": {
+        "n": 30,
+        "min": 186,
+        "p50": 188,
+        "p95": 200,
+        "max": 220,
+        "mean": 190.2
+      },
+      "jvmStartToMainMs": {
+        "n": 30,
+        "min": 16,
+        "p50": 16,
+        "p95": 17,
+        "max": 20,
+        "mean": 16.5
+      },
+      "mxbeanMs": {
+        "n": 30,
+        "min": 1.8,
+        "p50": 1.9,
+        "p95": 2.1,
+        "max": 2.6,
+        "mean": 1.9
+      },
+      "warmSecondCompileMs": {
+        "setup": 0.54,
+        "parse": 1.35,
+        "analyze": 14.06,
+        "gate": 0.3,
+        "generate": 2.82,
+        "defineRun": 0.26,
+        "inMainMs": 19.3
+      },
+      "classLoad": {
+        "total": 2591,
+        "dynamicArchive": 1644,
+        "staticArchive": 923,
+        "runtimeImage": 0,
+        "appJars": 0,
+        "definedAtRuntime": 24
+      },
+      "playerOutput": [
+        "even field: 25 harvested"
+      ],
+      "coldTotalsMs": [
+        129.7,
+        129.7,
+        127.6,
+        129.6,
+        131.2,
+        127.9,
+        129.2,
+        128.3,
+        128.2,
+        136.1,
+        128.2,
+        129,
+        128.7,
+        128.7,
+        134.8,
+        128.6,
+        128.6,
+        128,
+        134.7,
+        145.6,
+        130.2,
+        128.3,
+        127.6,
+        130.3,
+        128.3,
+        130.2,
+        130.4,
+        130,
+        129.2,
+        127.4
+      ]
+    },
+    "D": {
+      "label": "B plus a static AppCDS archive of JDK classes only (not in the brief)",
+      "jvmFlags": [
+        "-XX:+UseSerialGC",
+        "-XX:TieredStopAtLevel=1",
+        "-Xmx384m",
+        "-XX:ActiveProcessorCount=1",
+        "-Xshare:auto",
+        "-XX:SharedArchiveFile=build/s2-jdk.jsa"
+      ],
+      "coldTotalMs": {
+        "n": 30,
+        "min": 126.8,
+        "p50": 128.9,
+        "p95": 161.9,
+        "max": 224.3,
+        "mean": 133.9
+      },
+      "p95WithinBudget": true,
+      "phasesMs": {
+        "spawnToMain": {
+          "n": 30,
+          "min": 38,
+          "p50": 39,
+          "p95": 43,
+          "max": 56,
+          "mean": 39.8
+        },
+        "setup": {
+          "n": 30,
+          "min": 11.6,
+          "p50": 11.8,
+          "p95": 15.5,
+          "max": 15.7,
+          "mean": 12.1
+        },
+        "parse": {
+          "n": 30,
+          "min": 13.2,
+          "p50": 13.4,
+          "p95": 14.5,
+          "max": 18,
+          "mean": 13.7
+        },
+        "analyze": {
+          "n": 30,
+          "min": 47.3,
+          "p50": 49,
+          "p95": 75.7,
+          "max": 110.4,
+          "mean": 52.1
+        },
+        "gate": {
+          "n": 30,
+          "min": 1.3,
+          "p50": 1.3,
+          "p95": 1.5,
+          "max": 1.7,
+          "mean": 1.3
+        },
+        "generate": {
+          "n": 30,
+          "min": 7.4,
+          "p50": 7.5,
+          "p95": 9.6,
+          "max": 12.8,
+          "mean": 7.8
+        },
+        "defineRun": {
+          "n": 30,
+          "min": 0.8,
+          "p50": 0.8,
+          "p95": 1,
+          "max": 1,
+          "mean": 0.8
+        },
+        "tail": {
+          "n": 30,
+          "min": 5.3,
+          "p50": 6.1,
+          "p95": 8.9,
+          "max": 9.9,
+          "mean": 6.3
+        }
+      },
+      "cpuMs": {
+        "n": 30,
+        "min": 185,
+        "p50": 188,
+        "p95": 241,
+        "max": 305,
+        "mean": 195.1
+      },
+      "jvmStartToMainMs": {
+        "n": 30,
+        "min": 16,
+        "p50": 17,
+        "p95": 20,
+        "max": 25,
+        "mean": 17.5
+      },
+      "mxbeanMs": {
+        "n": 30,
+        "min": 1.9,
+        "p50": 1.9,
+        "p95": 2.1,
+        "max": 2.3,
+        "mean": 1.9
+      },
+      "warmSecondCompileMs": {
+        "setup": 0.52,
+        "parse": 1.36,
+        "analyze": 14.06,
+        "gate": 0.32,
+        "generate": 2.76,
+        "defineRun": 0.25,
+        "inMainMs": 19.3
+      },
+      "classLoad": {
+        "total": 2586,
+        "dynamicArchive": 0,
+        "staticArchive": 2547,
+        "runtimeImage": 0,
+        "appJars": 18,
+        "definedAtRuntime": 21
+      },
+      "playerOutput": [
+        "even field: 25 harvested"
+      ],
+      "coldTotalsMs": [
+        129.5,
+        128.9,
+        126.8,
+        131.1,
+        128.3,
+        128.7,
+        129,
+        128.9,
+        129.5,
+        136.2,
+        128.5,
+        129,
+        161.9,
+        128.3,
+        132.7,
+        128.4,
+        127.8,
+        128.6,
+        132.3,
+        137.8,
+        128.6,
+        128.3,
+        127.1,
+        129.9,
+        224.3,
+        126.8,
+        135.9,
+        128.9,
+        128.4,
+        127.8
+      ]
+    }
+  },
+  "appCdsAfterEngineJarTouch": {
+    "C": {
+      "census": {
+        "total": 2620,
+        "dynamicArchive": 0,
+        "staticArchive": 925,
+        "runtimeImage": 1429,
+        "appJars": 18,
+        "definedAtRuntime": 248
+      },
+      "rejection": "UseSharedSpaces: A jar file is not the one used while building the shared archive file: dist/farmbots.jar"
+    },
+    "D": {
+      "census": {
+        "total": 2586,
+        "dynamicArchive": 0,
+        "staticArchive": 2547,
+        "runtimeImage": 0,
+        "appJars": 18,
+        "definedAtRuntime": 21
+      },
+      "rejection": null
+    }
+  }
+}

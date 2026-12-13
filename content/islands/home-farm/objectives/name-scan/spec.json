@@ -1,0 +1,25 @@
+{
+  "id": "name-scan",
+  "title": "Scan the Names",
+  "ib": {
+    "primary": "B2.1.2",
+    "subskills": ["take out a one-letter substring with substring(i, i + 1)", "go through a String index by index", "compare Strings with equals(), not =="]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    { "kind": "requiresMethod", "method": "countLetter", "params": ["String", "String"], "returns": "int", "caller": "harness" }
+  ],
+  "roots": [],
+  "hints": [
+    "The farm calls countLetter with a crop's name, such as \"CARROT\", and a one-letter String, such as \"R\". name.length() is the number of letters. The first letter is at index 0, and the last at index name.length() - 1.",
+    "Go through the name one index at a time. name.substring(i, i + 1) is the one-letter String at index i. Compare it with letter using equals(), not ==, and count each match. Then return the count.",
+    "int count = 0;\nfor (int i = 0; i < name.________(); i++) {\n    if (name.substring(i, i + 1).________(letter)) {\n        count++;\n    }\n}\nreturn count;"
+  ],
+  "starter": { "fails": "count-right" },
+  "fakes": [
+    { "name": "double-equals", "fails": "count-right", "why": "Compares the letters with ==, which asks whether two Strings are the same object, not the same text, so it never finds a match." },
+    { "name": "skips-last-letter", "fails": "count-right", "why": "Its loop stops one index early, so it never looks at the name's last letter." }
+  ]
+}

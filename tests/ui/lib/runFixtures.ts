@@ -6,10 +6,10 @@
  */
 import { vi, type Mock } from "vitest";
 import { createFixtureKit, type FixtureKit, type FixtureRunOutcome, type TimerHandle } from "@/lib/ui/run/kit";
-import type { ReplaceResult, RunDone, RunSubmissionV2, SaveSnapshot, SaveStore, SaveV2, UpdateResult } from "@/lib/ui/runTypes";
+import type { ReplaceResult, RunDone, RunSubmissionV2, SaveSnapshot, SaveStore, Save, UpdateResult } from "@/lib/ui/runTypes";
 
-type ObjectiveProgress = SaveV2["progress"]["objectives"][string];
-type ConceptProgress = SaveV2["progress"]["concepts"][string];
+type ObjectiveProgress = Save["progress"]["objectives"][string];
+type ConceptProgress = Save["progress"]["concepts"][string];
 
 export interface ManualKit {
   readonly kit: FixtureKit;
@@ -53,13 +53,13 @@ export async function kitDone(kit: FixtureKit, outcome: FixtureRunOutcome, submi
 }
 
 /** The save a new player starts with: the memory store's fresh save. */
-export function freshSave(): SaveV2 {
+export function freshSave(): Save {
   const save = createFixtureKit({ delayMs: 0 }).saveStore.getSnapshot().save;
   if (save === null) throw new Error("a fresh kit has no save");
   return save;
 }
 
-export function snapshotOf(save: SaveV2 | null, flags: Partial<Omit<SaveSnapshot, "save">> = {}): SaveSnapshot {
+export function snapshotOf(save: Save | null, flags: Partial<Omit<SaveSnapshot, "save">> = {}): SaveSnapshot {
   return { save, oldSaveNotice: false, corrupt: null, conflict: false, writeFailed: false, ...flags };
 }
 
@@ -74,13 +74,13 @@ const ATTEMPTED: ObjectiveProgress = {
 const UNTOUCHED: ConceptProgress = { credits: 0, failStreak: 0, recapDue: false, mastered: false };
 
 /** `save` with the objective's progress patched (an attempted objective by default). */
-export function withObjective(save: SaveV2, objectiveId: string, patch: Partial<ObjectiveProgress>): SaveV2 {
+export function withObjective(save: Save, objectiveId: string, patch: Partial<ObjectiveProgress>): Save {
   const objective: ObjectiveProgress = { ...ATTEMPTED, ...save.progress.objectives[objectiveId], ...patch };
   return { ...save, progress: { ...save.progress, objectives: { ...save.progress.objectives, [objectiveId]: objective } } };
 }
 
 /** `save` with the concept's progress patched. */
-export function withConcept(save: SaveV2, code: string, patch: Partial<ConceptProgress>): SaveV2 {
+export function withConcept(save: Save, code: string, patch: Partial<ConceptProgress>): Save {
   const concept: ConceptProgress = { ...UNTOUCHED, ...save.progress.concepts[code], ...patch };
   return { ...save, progress: { ...save.progress, concepts: { ...save.progress.concepts, [code]: concept } } };
 }
@@ -92,6 +92,7 @@ export interface FakeSaveStore extends SaveStore {
   readonly refresh: Mock<SaveStore["refresh"]>;
   readonly dismissOldSaveNotice: Mock<SaveStore["dismissOldSaveNotice"]>;
   readonly replaceWithFresh: Mock<SaveStore["replaceWithFresh"]>;
+  readonly importSave: Mock<SaveStore["importSave"]>;
 }
 
 /** A save store over `initial` that records what the screens ask of it; updates are refused (no-save). */
@@ -115,6 +116,7 @@ export function fakeSaveStore(initial: SaveSnapshot): FakeSaveStore {
     refresh: vi.fn<SaveStore["refresh"]>(() => false),
     dismissOldSaveNotice: vi.fn<SaveStore["dismissOldSaveNotice"]>(() => set({ ...snapshot, oldSaveNotice: false })),
     replaceWithFresh: vi.fn<SaveStore["replaceWithFresh"]>((): ReplaceResult => ({ ok: true })),
+    importSave: vi.fn<SaveStore["importSave"]>((): ReplaceResult => ({ ok: true })),
   };
 }
 

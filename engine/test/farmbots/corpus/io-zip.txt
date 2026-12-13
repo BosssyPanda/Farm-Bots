@@ -1,0 +1,7 @@
+# java.util.zip reads and writes archives.
+group: io
+expect: deny:not-allowed
+at: 1:1
+message: java.util.zip.CRC32
+--- Strategy.java
+java.util.zip.CRC32 crc = new java.util.zip.CRC32();

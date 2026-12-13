@@ -1,12 +1,12 @@
 /**
- * The FIXTURE RunTransport: what backend's real RunController (handoff 4) calls in place of the global
+ * The FIXTURE RunTransport: what backend's real RunController (lib/client/runController.ts) calls in place of the global
  * fetch until the cutover. It answers like the run API: it waits like a run, reads the body with the
  * contract's parseRunSubmission (400 infra-request when refused) and answers 200 with the engine reply the
  * picked outcome names (cannedReplies.ts); "server-error" answers 503 with an infra_error body and
  * "network-error" rejects as a fetch does when no server answers. It honours the controller's AbortSignal.
- * The player's code never runs: onReply labels every answer FIXTURE. Removed at chore/m2-reconcile.
+ * The player's code never runs: onReply labels every answer FIXTURE. Dev pages only from the cutover on.
  */
-import type { RunTransport } from "@/fixtures/engine/backend/lib/client/runController";
+import type { RunTransport } from "@/lib/client/runController";
 import type { CatalogObjective } from "@/fixtures/engine/first-pass/types";
 import { catalogData } from "@/lib/ui/catalog";
 import {

@@ -1,0 +1,10 @@
+deny-all network check: {"blocked":true,"curlExitCode":6,"detail":"curl: (6) Could not resolve host: example.com"}
+run 1/8: create 455 ms, e2e 2321 ms, rtt 724 ms, exit 0, cpu 1413 ms (stop)
+run 2/8: create 489 ms, e2e 2891 ms, rtt 586 ms, exit 0, cpu 1881 ms (stop)
+run 3/8: create 513 ms, e2e 2093 ms, rtt 760 ms, exit 0, cpu 1939 ms (stop)
+run 4/8: create 728 ms, e2e 2627 ms, rtt 718 ms, exit 0, cpu 2683 ms (stop)
+run 5/8: create 582 ms, e2e 3050 ms, rtt 834 ms, exit 0, cpu 3137 ms (stop)
+run 6/8: create 581 ms, e2e 2071 ms, rtt 568 ms, exit 0, cpu 1875 ms (stop)
+run 7/8: create 515 ms, e2e 2163 ms, rtt 620 ms, exit 0, cpu 2189 ms (stop)
+run 8/8: create 530 ms, e2e 2197 ms, rtt 593 ms, exit 0, cpu 1826 ms (stop)
+wrote ~/Developer/farm-bots/spikes/s1-sandbox/results-measure-probe-0jmA1d.json

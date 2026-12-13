@@ -1,0 +1,187 @@
+{
+  "measuredAt": "2026-12-06T13:31:34.309Z",
+  "summary": {
+    "snapshotId": "snap_fpBhez3LAXp9OVkDfs6ZML0jmA1d",
+    "probe": "java -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Xmx384m -XX:+ExitOnOutOfMemoryError Probe.java",
+    "uploadedJars": [
+      {
+        "path": "/vercel/sandbox/Probe.java",
+        "bytes": 1889
+      }
+    ],
+    "networkDenyAll": {
+      "blocked": true,
+      "curlExitCode": 6,
+      "detail": "curl: (6) Could not resolve host: example.com"
+    },
+    "succeeded": "8/8",
+    "createMs": {
+      "p50": 515,
+      "p95": 728,
+      "max": 728,
+      "n": 8
+    },
+    "e2eMs": {
+      "p50": 2197,
+      "p95": 3050,
+      "max": 3050,
+      "n": 8
+    },
+    "execMs": {
+      "p50": 1356,
+      "p95": 2134,
+      "max": 2134,
+      "n": 8
+    },
+    "rttMs": {
+      "p50": 620,
+      "p95": 834,
+      "max": 834,
+      "n": 8
+    },
+    "cpuMs": {
+      "p50": 1881,
+      "p95": 3137,
+      "max": 3137,
+      "n": 8
+    },
+    "pass": {
+      "allRunsSucceeded": true,
+      "createP50": true,
+      "e2eP50": true,
+      "e2eP95": true,
+      "cpuPerRun": false,
+      "networkBlocked": true
+    }
+  },
+  "runs": [
+    {
+      "createMs": 455,
+      "writeMs": 319,
+      "execMs": 1547,
+      "e2eMs": 2321,
+      "exitCode": 0,
+      "output": "harvested=9999 found=87 runMs=1",
+      "rttMs": 724,
+      "stopMs": 2358,
+      "cpuMs": 1413,
+      "cpuSource": "stop",
+      "networkTransfer": {
+        "ingress": 8265,
+        "egress": 5161
+      }
+    },
+    {
+      "createMs": 489,
+      "writeMs": 351,
+      "execMs": 2051,
+      "e2eMs": 2891,
+      "exitCode": 0,
+      "output": "harvested=9999 found=87 runMs=1",
+      "rttMs": 586,
+      "stopMs": 4484,
+      "cpuMs": 1881,
+      "cpuSource": "stop",
+      "networkTransfer": {
+        "ingress": 8160,
+        "egress": 5109
+      }
+    },
+    {
+      "createMs": 513,
+      "writeMs": 314,
+      "execMs": 1265,
+      "e2eMs": 2093,
+      "exitCode": 0,
+      "output": "harvested=9999 found=87 runMs=1",
+      "rttMs": 760,
+      "stopMs": 3401,
+      "cpuMs": 1939,
+      "cpuSource": "stop",
+      "networkTransfer": {
+        "ingress": 8224,
+        "egress": 4976
+      }
+    },
+    {
+      "createMs": 728,
+      "writeMs": 389,
+      "execMs": 1510,
+      "e2eMs": 2627,
+      "exitCode": 0,
+      "output": "harvested=9999 found=87 runMs=1",
+      "rttMs": 718,
+      "stopMs": 1360,
+      "cpuMs": 2683,
+      "cpuSource": "stop",
+      "networkTransfer": {
+        "ingress": 8105,
+        "egress": 5109
+      }
+    },
+    {
+      "createMs": 582,
+      "writeMs": 334,
+      "execMs": 2134,
+      "e2eMs": 3050,
+      "exitCode": 0,
+      "output": "harvested=9999 found=87 runMs=1",
+      "rttMs": 834,
+      "stopMs": 1358,
+      "cpuMs": 3137,
+      "cpuSource": "stop",
+      "networkTransfer": {
+        "ingress": 8051,
+        "egress": 5135
+      }
+    },
+    {
+      "createMs": 581,
+      "writeMs": 323,
+      "execMs": 1166,
+      "e2eMs": 2071,
+      "exitCode": 0,
+      "output": "harvested=9999 found=87 runMs=1",
+      "rttMs": 568,
+      "stopMs": 1783,
+      "cpuMs": 1875,
+      "cpuSource": "stop",
+      "networkTransfer": {
+        "ingress": 8159,
+        "egress": 5213
+      }
+    },
+    {
+      "createMs": 515,
+      "writeMs": 328,
+      "execMs": 1319,
+      "e2eMs": 2163,
+      "exitCode": 0,
+      "output": "harvested=9999 found=87 runMs=1",
+      "rttMs": 620,
+      "stopMs": 1394,
+      "cpuMs": 2189,
+      "cpuSource": "stop",
+      "networkTransfer": {
+        "ingress": 8423,
+        "egress": 5265
+      }
+    },
+    {
+      "createMs": 530,
+      "writeMs": 311,
+      "execMs": 1356,
+      "e2eMs": 2197,
+      "exitCode": 0,
+      "output": "harvested=9999 found=87 runMs=1",
+      "rttMs": 593,
+      "stopMs": 1426,
+      "cpuMs": 1826,
+      "cpuSource": "stop",
+      "networkTransfer": {
+        "ingress": 8526,
+        "egress": 5317
+      }
+    }
+  ]
+}

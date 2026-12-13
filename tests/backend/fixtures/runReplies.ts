@@ -1,7 +1,7 @@
 // Test fixtures for the client side of a run (M1 step 10): the replies the run API sends, a fake fetch and a
 // controller rig. Every envelope is built by envelope() below, so a field added to the contract is a one-line
 // change here.
-import catalog from "@/lib/content/catalog.generated.json";
+import registryData from "@/lib/content/registry.generated.json";
 import { buildRegistry } from "@/lib/game/registry";
 import { createRunController, type RunTransport } from "@/lib/client/runController";
 import { createSaveStore } from "@/lib/client/saveStore";
@@ -11,7 +11,7 @@ import { createMemoryStore } from "@/lib/save/storage";
 export const NOW = 1_800_000_000_000;
 export const RUN_ID = "run-id-from-the-server-1";
 export const HASH = "0123456789abcdef";
-export const registry = buildRegistry(catalog.objectives);
+export const registry = buildRegistry(registryData);
 
 export function submission(overrides: Partial<RunSubmissionV2> = {}, code = "drone.moveEast();\n"): RunSubmissionV2 {
   return {
@@ -148,9 +148,9 @@ export function rig(ignoreAbort = false) {
   const kv = createMemoryStore();
   const errors: unknown[] = [];
   const onError = (error: unknown): void => void errors.push(error);
-  const saveStore = createSaveStore({ kv, now: () => NOW, newId: () => "test-save-id", onError });
+  const saveStore = createSaveStore({ registry, kv, now: () => NOW, newId: () => "test-save-id", onError });
   const net = fakeFetch(ignoreAbort);
   let clock = 0;
-  const controller = createRunController({ fetch: net.fetch, clock: () => clock, now: () => NOW, saveStore, registry, onError });
+  const controller = createRunController({ fetch: net.fetch, clock: () => clock, now: () => NOW, offsetMinutes: () => 0, saveStore, registry, onError });
   return { kv, saveStore, net, controller, errors, tick: (ms: number) => void (clock += ms) };
 }

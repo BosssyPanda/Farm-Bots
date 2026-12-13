@@ -314,9 +314,9 @@ describe("what a reply does to the save", () => {
     const { createRunController } = await import("@/lib/client/runController");
     const { registry } = await import("./fixtures/runReplies");
     kv.setItem("farmbots.save.v2", "garbage");
-    const broken = createSaveStore({ kv, now: () => 1 });
+    const broken = createSaveStore({ registry, kv, now: () => 1 });
     expect(broken.getSnapshot().save).toBeNull();
-    const own = createRunController({ fetch: net.fetch, clock: () => 0, now: () => 1, saveStore: broken, registry });
+    const own = createRunController({ fetch: net.fetch, clock: () => 0, now: () => 1, offsetMinutes: () => 0, saveStore: broken, registry });
     const sub = submission();
     const result = own.submit(sub);
     net.answer(reply(200, envelope(sub)));
@@ -338,8 +338,8 @@ describe("a hand-written RunTransport", () => {
       seen.push({ url, method: init.method, aborted: init.signal.aborted });
       return new Response(JSON.stringify(envelope(sub)), { status: 200 });
     };
-    const saveStore = createSaveStore({ kv: createMemoryStore(), now: () => NOW });
-    const controller = createRunController({ fetch: transport, clock: () => 0, now: () => NOW, saveStore, registry });
+    const saveStore = createSaveStore({ registry, kv: createMemoryStore(), now: () => NOW });
+    const controller = createRunController({ fetch: transport, clock: () => 0, now: () => NOW, offsetMinutes: () => 0, saveStore, registry });
     const result = controller.submit(sub);
     if (!result.accepted) {
       throw new Error("expected the run to be accepted");
@@ -369,8 +369,8 @@ describe("a hand-written RunTransport", () => {
       }
       return Promise.resolve(new Response(JSON.stringify(envelope(sub)), { status: 200 }));
     };
-    const saveStore = createSaveStore({ kv: createMemoryStore(), now: () => NOW });
-    const controller = createRunController({ fetch: browserLikeFetch, clock: () => 0, now: () => NOW, saveStore, registry });
+    const saveStore = createSaveStore({ registry, kv: createMemoryStore(), now: () => NOW });
+    const controller = createRunController({ fetch: browserLikeFetch, clock: () => 0, now: () => NOW, offsetMinutes: () => 0, saveStore, registry });
     const result = controller.submit(sub);
     if (!result.accepted) {
       throw new Error("expected the run to be accepted");

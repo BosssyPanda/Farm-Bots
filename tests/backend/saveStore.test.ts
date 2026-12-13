@@ -3,6 +3,7 @@
 // a corrupt save that refuses updates until the player starts over, and two tabs sharing one stored save.
 import { describe, expect, it, vi } from "vitest";
 import { createSaveStore } from "@/lib/client/saveStore";
+import { catalogRegistry as registry } from "@/lib/game/catalogRegistry";
 import { setSetting } from "@/lib/save/actions";
 import { createEmptySave } from "@/lib/save/schema";
 import { createMemoryStore, writeSave, type KeyValueStore } from "@/lib/save/storage";
@@ -22,7 +23,7 @@ function counting(kv: KeyValueStore): { kv: KeyValueStore; writes: () => number 
 
 describe("createSaveStore", () => {
   it("loads a fresh save and keeps one snapshot object until something changes", () => {
-    const store = createSaveStore({ kv: createMemoryStore(), now: () => NOW, newId });
+    const store = createSaveStore({ registry, kv: createMemoryStore(), now: () => NOW, newId });
     const first = store.getSnapshot();
     expect(first.save?.saveId).toBe("store-test-id");
     expect(first.corrupt).toBeNull();
@@ -36,7 +37,7 @@ describe("createSaveStore", () => {
   it("notifies and writes only for a new object; a no-op update does neither", () => {
     const memory = createMemoryStore();
     const spy = counting(memory);
-    const store = createSaveStore({ kv: spy.kv, now: () => NOW, newId });
+    const store = createSaveStore({ registry, kv: spy.kv, now: () => NOW, newId });
     const listener = vi.fn();
     const unsubscribe = store.subscribe(listener);
     const writesAfterLoad = spy.writes();
@@ -60,7 +61,7 @@ describe("createSaveStore", () => {
     const memory = createMemoryStore();
     let refuse = false;
     const kv: KeyValueStore = { ...memory, setItem: (key, value) => { if (refuse) { throw new Error("quota"); } memory.setItem(key, value); } };
-    const store = createSaveStore({ kv, now: () => NOW, newId });
+    const store = createSaveStore({ registry, kv, now: () => NOW, newId });
     refuse = true;
     const result = store.update((save) => ({ ...save, updatedAt: NOW + 5 }));
     expect(result).toMatchObject({ ok: true, changed: true, persisted: false });
@@ -69,7 +70,7 @@ describe("createSaveStore", () => {
 
   it("refuses updates while the stored save will not load, until replaceWithFresh", () => {
     const memory = createMemoryStore({ [SAVE_KEY]: "{not json" });
-    const store = createSaveStore({ kv: memory, now: () => NOW, newId });
+    const store = createSaveStore({ registry, kv: memory, now: () => NOW, newId });
     const snapshot = store.getSnapshot();
     expect(snapshot.save).toBeNull();
     expect(snapshot.corrupt?.error.code).toBe("bad-json");
@@ -87,7 +88,7 @@ describe("createSaveStore", () => {
   });
 
   it("will not replace a save that loaded", () => {
-    const store = createSaveStore({ kv: createMemoryStore(), now: () => NOW, newId });
+    const store = createSaveStore({ registry, kv: createMemoryStore(), now: () => NOW, newId });
     const before = store.getSnapshot();
     expect(store.replaceWithFresh()).toMatchObject({ ok: false, error: { code: "rejected" } });
     expect(store.getSnapshot()).toBe(before);
@@ -95,7 +96,7 @@ describe("createSaveStore", () => {
 
   it("exposes the old-save notice until it is dismissed", () => {
     const memory = createMemoryStore({ "mm-farm-state": "{}" });
-    const store = createSaveStore({ kv: memory, now: () => NOW, newId });
+    const store = createSaveStore({ registry, kv: memory, now: () => NOW, newId });
     expect(store.getSnapshot().oldSaveNotice).toBe(true);
     expect(memory.getItem(NOTICE_KEY)).toBe("v1-reset");
     expect(memory.getItem(`${V1_BACKUP_PREFIX}mm-farm-state`)).toBe("{}");
@@ -111,8 +112,8 @@ describe("createSaveStore", () => {
 
   it("two tabs: an update applies on top of what the other tab wrote", () => {
     const shared = createMemoryStore();
-    const tabA = createSaveStore({ kv: shared, now: () => NOW, newId });
-    const tabB = createSaveStore({ kv: shared, now: () => NOW, newId });
+    const tabA = createSaveStore({ registry, kv: shared, now: () => NOW, newId });
+    const tabB = createSaveStore({ registry, kv: shared, now: () => NOW, newId });
     tabA.update((save) => {
       const next = setSetting(save, "music", true, NOW + 1);
       return next.ok ? next.value : save;
@@ -136,7 +137,7 @@ describe("createSaveStore", () => {
 
   it("ignores another tab's write that does not parse", () => {
     const shared = createMemoryStore();
-    const store = createSaveStore({ kv: shared, now: () => NOW, newId });
+    const store = createSaveStore({ registry, kv: shared, now: () => NOW, newId });
     shared.setItem(SAVE_KEY, "garbage");
     expect(store.refresh()).toBe(false);
     expect(store.getSnapshot().conflict).toBe(true);
@@ -149,7 +150,7 @@ describe("createSaveStore", () => {
 
   it("storage conflict: another tab's newer-schema save is never overwritten", () => {
     const shared = createMemoryStore();
-    const store = createSaveStore({ kv: shared, now: () => NOW, newId });
+    const store = createSaveStore({ registry, kv: shared, now: () => NOW, newId });
     const newer = JSON.stringify({ ...createEmptySave("future", NOW), schema: 4, extra: "from a newer deploy" });
     shared.setItem(SAVE_KEY, newer);
     const listener = vi.fn();
@@ -169,7 +170,7 @@ describe("createSaveStore", () => {
     const memory = createMemoryStore();
     let refuse = false;
     const kv: KeyValueStore = { ...memory, setItem: (key, value) => { if (refuse) { throw new Error("quota"); } memory.setItem(key, value); } };
-    const store = createSaveStore({ kv, now: () => NOW, newId });
+    const store = createSaveStore({ registry, kv, now: () => NOW, newId });
     expect(store.getSnapshot().writeFailed).toBe(false);
     refuse = true;
     store.update((save) => ({ ...save, updatedAt: NOW + 1 }));
@@ -181,7 +182,7 @@ describe("createSaveStore", () => {
 
   it("reports a throwing action as action-failed and a throwing listener to onError, never swallowing", () => {
     const onError = vi.fn();
-    const store = createSaveStore({ kv: createMemoryStore(), now: () => NOW, newId, onError });
+    const store = createSaveStore({ registry, kv: createMemoryStore(), now: () => NOW, newId, onError });
     const before = store.getSnapshot();
     const boom = new Error("action bug");
     expect(store.update(() => { throw boom; })).toEqual({ ok: false, reason: "action-failed" });
@@ -200,7 +201,7 @@ describe("createSaveStore", () => {
     const queued: Array<() => void> = [];
     const spy = vi.spyOn(globalThis, "queueMicrotask").mockImplementation((callback) => void queued.push(callback));
     try {
-      const store = createSaveStore({ kv: createMemoryStore(), now: () => NOW, newId });
+      const store = createSaveStore({ registry, kv: createMemoryStore(), now: () => NOW, newId });
       const boom = new Error("action bug");
       store.update(() => { throw boom; });
       expect(queued).toHaveLength(1);
@@ -208,5 +209,60 @@ describe("createSaveStore", () => {
     } finally {
       spy.mockRestore();
     }
+  });
+});
+
+describe("reconcile in the store (item U1)", () => {
+  /** A stored schema 2 save with a passed gate challenge and no XP: what the previous build left behind. */
+  function storedV2(): string {
+    const pass = { at: NOW - 5, codeHash: "0123456789abcdef", seed: 11, assisted: false, credited: true };
+    return JSON.stringify({
+      schema: 2,
+      saveId: "old-save",
+      updatedAt: NOW - 1000,
+      world: { tick: 0, islands: {} },
+      economy: { resources: {} },
+      research: { completed: [] },
+      progress: {
+        objectives: { "first-sprout": { status: "passed", passes: [pass], failedRuns: 0, lastRunHash: null, solutionUnlocked: false, assistNext: false } },
+        concepts: { "B2.3.1": { credits: 1, failStreak: 0, recapDue: false, mastered: false } },
+        current: null,
+      },
+      code: {},
+      practice: {},
+      settings: {},
+    });
+  }
+
+  it("migrates a stored schema 2 save on load, pays what it owes and writes schema 3 back", () => {
+    const kv = createMemoryStore({ [SAVE_KEY]: storedV2() });
+    const store = createSaveStore({ registry, kv, now: () => NOW, newId });
+    const save = store.getSnapshot().save;
+    expect(save).toMatchObject({ schema: 3, saveId: "old-save", xp: { total: 60, paid: { "challenge:first-sprout": 60 } }, daily: { xp: 0 } });
+    expect(JSON.parse(kv.getItem(SAVE_KEY) ?? "{}")).toMatchObject({ schema: 3, xp: { total: 60 } });
+  });
+
+  it("does not rewrite a settled save on load", () => {
+    const kv = createMemoryStore();
+    createSaveStore({ registry, kv, now: () => NOW, newId });
+    const spy = vi.spyOn(kv, "setItem");
+    createSaveStore({ registry, kv, now: () => NOW + 1, newId });
+    expect(spy).not.toHaveBeenCalled();
+  });
+
+  it("reconciles an import and writes it as the live save", async () => {
+    const { exportSave, previewImport } = await import("@/lib/save/transfer");
+    const { sha256Hex } = await import("@/lib/save/transfer");
+    const text = storedV2();
+    const file = { format: "farmbots-save", schema: 2, exportedAt: "2026-12-13T00:00:00.000Z", sha256: await sha256Hex(JSON.stringify(JSON.parse(text))), save: JSON.parse(text) };
+    const preview = await previewImport(JSON.stringify(file), null);
+    expect(preview.ok).toBe(true);
+    if (!preview.ok) return;
+    const kv = createMemoryStore();
+    const store = createSaveStore({ registry, kv, now: () => NOW, newId });
+    expect(store.importSave(preview.value)).toEqual({ ok: true });
+    expect(store.getSnapshot().save).toMatchObject({ saveId: "old-save", xp: { total: 60 } });
+    expect(JSON.parse(kv.getItem(SAVE_KEY) ?? "{}")).toMatchObject({ saveId: "old-save", xp: { total: 60 } });
+    expect(exportSave).toBeTypeOf("function");
   });
 });

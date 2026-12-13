@@ -20,6 +20,7 @@ build/
 # and app build; deterministic, never committed (tests/engine/content-drift.test.mjs)
 engine/src/farmbots/content/ContentIndex.java
 lib/content/catalog.generated.json
+lib/content/registry.generated.json
 
 # Test coverage reports (npm run test:coverage)
 coverage/

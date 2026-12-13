@@ -51,7 +51,7 @@ function played(): Save {
       },
       meta: { engineHash: "", elapsedMs: 1, frameBytes: 0 },
     };
-    save = applyRun(save, catalogRegistry, req, reply, NOW + n).save;
+    save = applyRun(save, catalogRegistry, req, reply, NOW + n, 0).save;
   }
   const withDrill = recordDrill(save, "methods-p1", true, NOW + 10);
   const withSetting = withDrill.ok ? setSetting(withDrill.value, "audio.volume", 0.5, NOW + 11) : withDrill;

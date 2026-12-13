@@ -44,10 +44,11 @@ function response(objectiveId: string, opts: { passed: boolean; hash: number; se
 }
 
 function run(save: Save, objectiveId: string, opts: { passed: boolean; hash: number; seed: number }, at = NOW) {
-  return applyRun(save, registry, request(objectiveId, `code${opts.hash}`), response(objectiveId, opts), at);
+  return applyRun(save, registry, request(objectiveId, `code${opts.hash}`), response(objectiveId, opts), at, 0);
 }
 
-const empty = (): Save => createEmptySave("test-save", NOW);
+/** A save with every island open: these tests are about credit and help, not the island chain (islands.test.ts). */
+const empty = (): Save => ({ ...createEmptySave("test-save", NOW), unlocks: { ids: [], fieldLevel: 0, islands: registry.islands.map((island) => island.id) } });
 
 describe("the catalog registry", () => {
   it("reads concepts from the generated catalog, primary and secondary, without duplicates", () => {
@@ -155,9 +156,9 @@ describe("failed runs, recaps and the worked solution", () => {
 
   it("still stores the code of an uncounted failing ok run when it differs from the stored code", () => {
     const stored = failRun(empty(), "name-scan", 1).save; // stores code1
-    const crashed = applyRun(stored, registry, request("name-scan", "code2"), response("name-scan", { passed: false, hash: 2, seed: 2, status: "runtime_error" }), NOW + 1);
+    const crashed = applyRun(stored, registry, request("name-scan", "code2"), response("name-scan", { passed: false, hash: 2, seed: 2, status: "runtime_error" }), NOW + 1, 0);
     expect(crashed.save.code["name-scan"].files[0].content).toBe("code1"); // a crash never stores code
-    const next = applyRun(crashed.save, registry, request("name-scan", "code2"), response("name-scan", { passed: false, hash: 2, seed: 3 }), NOW + 2);
+    const next = applyRun(crashed.save, registry, request("name-scan", "code2"), response("name-scan", { passed: false, hash: 2, seed: 3 }), NOW + 2, 0);
     expect(next.change).toMatchObject({ kind: "fail", counted: false });
     expect(next.save).not.toBe(crashed.save);
     expect(next.save.code["name-scan"].files[0].content).toBe("code2");
@@ -247,7 +248,7 @@ describe("what never changes the save (bug C15)", () => {
     const before = JSON.stringify(save);
     // A non-ok reply may still carry a verdict that looks like a pass: it must not count.
     const reply = response("name-scan", { passed: true, hash: 3, seed: 3, status });
-    const result = applyRun(save, registry, request("name-scan", "code3"), reply, NOW + 5);
+    const result = applyRun(save, registry, request("name-scan", "code3"), reply, NOW + 5, 0);
     expect(result.change).toMatchObject({ kind: "ignored" });
     expect(result.save).toBe(save);
     expect(JSON.stringify(result.save)).toBe(before);
@@ -274,7 +275,7 @@ describe("what never changes the save (bug C15)", () => {
       { ...good, verdict: { ...good.verdict, checks: undefined } },
     ];
     for (const reply of malformed) {
-      const result = applyRun(save, registry, request("name-scan", "code3"), reply, NOW + 5);
+      const result = applyRun(save, registry, request("name-scan", "code3"), reply, NOW + 5, 0);
       expect(result.change.kind).toBe("ignored");
       expect(result.save).toBe(save);
       expect(JSON.stringify(result.save)).toBe(before);
@@ -283,12 +284,12 @@ describe("what never changes the save (bug C15)", () => {
 
   it("ignores a reply for another objective, an unknown objective and a drill or debug run", () => {
     const save = someProgress();
-    const wrong = applyRun(save, registry, request("name-scan"), response("first-sprout", { passed: true, hash: 3, seed: 3 }), NOW);
+    const wrong = applyRun(save, registry, request("name-scan"), response("first-sprout", { passed: true, hash: 3, seed: 3 }), NOW, 0);
     expect(wrong.change).toEqual({ kind: "ignored", reason: "objective-mismatch" });
-    const unknown = applyRun(save, registry, request("no-such-thing"), response("no-such-thing", { passed: true, hash: 3, seed: 3 }), NOW);
+    const unknown = applyRun(save, registry, request("no-such-thing"), response("no-such-thing", { passed: true, hash: 3, seed: 3 }), NOW, 0);
     expect(unknown.change).toEqual({ kind: "ignored", reason: "unknown-objective" });
     for (const mode of ["drill", "debug"] as const) {
-      const result = applyRun(save, registry, request("name-scan", "c", mode), response("name-scan", { passed: true, hash: 3, seed: 3 }), NOW);
+      const result = applyRun(save, registry, request("name-scan", "c", mode), response("name-scan", { passed: true, hash: 3, seed: 3 }), NOW, 0);
       expect(result.change).toEqual({ kind: "ignored", reason: "not-run-mode" });
       expect(result.save).toBe(save);
     }
@@ -311,7 +312,7 @@ describe("crashes and endless loops (user ruling 2026-12-12)", () => {
   }
 
   function crash(save: Save, objectiveId: string, n: number, status: (typeof crashStatuses)[number] = "runtime_error") {
-    return applyRun(save, registry, request(objectiveId, `crash${n}`), crashReply(objectiveId, status), NOW + n);
+    return applyRun(save, registry, request(objectiveId, `crash${n}`), crashReply(objectiveId, status), NOW + n, 0);
   }
 
   function seeded(): Save {
@@ -360,7 +361,7 @@ describe("crashes and endless loops (user ruling 2026-12-12)", () => {
 
   it("does not count a crash whose code equals the previous ok run's", () => {
     const failed = run(empty(), "name-scan", { passed: false, hash: 2, seed: 2 }).save;
-    const crashed = applyRun(failed, registry, request("name-scan", "code2"), crashReply("name-scan", "time_limit"), NOW);
+    const crashed = applyRun(failed, registry, request("name-scan", "code2"), crashReply("name-scan", "time_limit"), NOW, 0);
     expect(crashed.change).toMatchObject({ kind: "fail", counted: false });
     expect(crashed.save).toBe(failed);
   });
@@ -412,13 +413,13 @@ describe("crashes and endless loops (user ruling 2026-12-12)", () => {
 
   it("ignores a crash reply for another objective, with null ids, or in drill mode", () => {
     const save = seeded();
-    const other = applyRun(save, registry, request("name-scan"), crashReply("first-sprout", "runtime_error"), NOW);
+    const other = applyRun(save, registry, request("name-scan"), crashReply("first-sprout", "runtime_error"), NOW, 0);
     expect(other).toEqual({ save, change: { kind: "ignored", reason: "objective-mismatch" } });
-    const nulls = applyRun(save, registry, request("name-scan"), { ...crashReply("name-scan", "time_limit"), objectiveId: null, runId: null }, NOW);
+    const nulls = applyRun(save, registry, request("name-scan"), { ...crashReply("name-scan", "time_limit"), objectiveId: null, runId: null }, NOW, 0);
     expect(nulls.save).toBe(save);
-    const drill = applyRun(save, registry, request("name-scan", "c", "drill"), crashReply("name-scan", "runtime_error"), NOW);
+    const drill = applyRun(save, registry, request("name-scan", "c", "drill"), crashReply("name-scan", "runtime_error"), NOW, 0);
     expect(drill.save).toBe(save);
-    const unknown = applyRun(save, registry, request("no-such-thing"), crashReply("no-such-thing", "runtime_error"), NOW);
+    const unknown = applyRun(save, registry, request("no-such-thing"), crashReply("no-such-thing", "runtime_error"), NOW, 0);
     expect(unknown.change).toEqual({ kind: "ignored", reason: "unknown-objective" });
   });
 
@@ -458,13 +459,16 @@ describe("saved code and the current objective", () => {
 
 describe("a custom registry", () => {
   it("masters a concept from the objectives it is given", () => {
-    const custom = buildRegistry([
-      { id: "a-one", island: "x", ib: { primary: "Z1", secondary: ["Z2"] } },
-      { id: "b-two", island: "x", ib: { primary: "Z1", secondary: [] } },
-    ]);
-    let save = empty();
+    const custom = buildRegistry({
+      islands: [{ id: "x", order: 1, objectives: ["a-one", "b-two"] }],
+      objectives: [
+        { id: "a-one", island: "x", ib: { primary: "Z1", secondary: ["Z2"] } },
+        { id: "b-two", island: "x", ib: { primary: "Z1", secondary: [] } },
+      ],
+    });
+    let save: Save = { ...empty(), unlocks: { ids: [], fieldLevel: 0, islands: ["x"] } };
     const go = (id: string, n: number) => {
-      save = applyRun(save, custom, request(id, `c${n}`), response(id, { passed: true, hash: n, seed: n }), NOW).save;
+      save = applyRun(save, custom, request(id, `c${n}`), response(id, { passed: true, hash: n, seed: n }), NOW, 0).save;
     };
     go("a-one", 1);
     go("a-one", 2);

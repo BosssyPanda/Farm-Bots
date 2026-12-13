@@ -273,6 +273,50 @@ describe("KitEditor: Monaco in the clipboard, loaded when the player reaches for
     expect(fake.editors[0].selection).toEqual({ selectionStartLineNumber: 2, selectionStartColumn: 6, positionLineNumber: 2, positionColumn: 1 });
   });
 
+  it("selects all on Mod+A itself, so bare key events with no editing command select too, and the hand-over keeps it", async () => {
+    render(<Stateful initial={CODE} onChange={vi.fn()} fileName="Strategy.java" diagnostics={[]} label="Strategy.java code" fontFamily={FONT} fallback={<Fallback />} />);
+    const input = typeAhead();
+    act(() => input.focus());
+    input.setSelectionRange(3, 3);
+    expect(fireEvent.keyDown(input, { key: "a", code: "KeyA", ctrlKey: true })).toBe(false);
+    expect([input.selectionStart, input.selectionEnd]).toEqual([0, CODE.length]);
+    fireEvent.focus(input);
+    await editorInput();
+    const lines = CODE.split("\n");
+    expect(fake.editors[0].selection).toEqual({
+      selectionStartLineNumber: 1,
+      selectionStartColumn: 1,
+      positionLineNumber: lines.length,
+      positionColumn: (lines[lines.length - 1] ?? "").length + 1,
+    });
+  });
+
+  it("reads Mod+A as Cmd+A on a Mac and leaves the Mac's Ctrl+A to the textarea", () => {
+    vi.spyOn(navigator, "platform", "get").mockReturnValue("MacIntel");
+    render(<Stateful initial={CODE} onChange={vi.fn()} fileName="Strategy.java" diagnostics={[]} label="Strategy.java code" fontFamily={FONT} fallback={<Fallback />} />);
+    const input = typeAhead();
+    act(() => input.focus());
+    input.setSelectionRange(3, 3);
+    expect(fireEvent.keyDown(input, { key: "a", code: "KeyA", ctrlKey: true })).toBe(true);
+    expect([input.selectionStart, input.selectionEnd]).toEqual([3, 3]);
+    expect(fireEvent.keyDown(input, { key: "a", code: "KeyA", metaKey: true })).toBe(false);
+    expect([input.selectionStart, input.selectionEnd]).toEqual([0, CODE.length]);
+  });
+
+  it("keeps Tab in the code, as the full editor does: it indents to the next stop instead of leaving", () => {
+    const onChange = vi.fn();
+    render(<Stateful initial={CODE} onChange={onChange} fileName="Strategy.java" diagnostics={[]} label="Strategy.java code" fontFamily={FONT} fallback={<Fallback />} />);
+    const input = typeAhead();
+    act(() => input.focus());
+    input.setSelectionRange(0, 0);
+    expect(fireEvent.keyDown(input, { key: "Tab", code: "Tab" })).toBe(false);
+    expect(onChange).toHaveBeenLastCalledWith(`    ${CODE}`);
+    expect(typeAhead()).toHaveValue(`    ${CODE}`);
+    expect([input.selectionStart, input.selectionEnd]).toEqual([4, 4]);
+    expect(input).toHaveFocus();
+    expect(fireEvent.keyDown(input, { key: "Tab", code: "Tab", shiftKey: true })).toBe(true);
+  });
+
   it("downloads Monaco when the pointer moves onto the code, then swaps in the kit editor holding the code", async () => {
     renderEditor();
     expect(await reachForTheCode()).toBeInTheDocument();

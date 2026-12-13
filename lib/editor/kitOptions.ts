@@ -20,8 +20,11 @@ export const KIT_CODE_METRICS = Object.freeze({
   numberMinChars: 3,
 });
 
+/** Spaces per indent stop, in the full editor and in the textarea standing in for it. */
+export const KIT_TAB_SIZE = 4;
+
 /** The model's indentation: 4 spaces, as the starters and the static view have it. */
-export const KIT_MODEL_OPTIONS: editor.ITextModelUpdateOptions = { tabSize: 4, indentSize: 4, insertSpaces: true };
+export const KIT_MODEL_OPTIONS: editor.ITextModelUpdateOptions = { tabSize: KIT_TAB_SIZE, indentSize: KIT_TAB_SIZE, insertSpaces: true };
 
 export interface KitEditorOptionInput {
   /** next/font's hashed family for JetBrains Mono (lib/ui/fonts.ts codeFontFamily). */

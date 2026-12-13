@@ -25,6 +25,7 @@ import {
   type ChangeEvent,
   type CSSProperties,
   type FocusEvent,
+  type KeyboardEvent,
   type ReactElement,
   type ReactNode,
   type RefObject,
@@ -37,7 +38,7 @@ import { EDITOR_COPY } from "./copy";
 import marks from "./kitEditor.module.css";
 import { KIT_JAVA_LANGUAGE_ID } from "./kitJava";
 import { registerKitMonaco } from "./kitMonaco";
-import { KIT_CODE_METRICS, KIT_MODEL_OPTIONS, kitEditorOptions } from "./kitOptions";
+import { KIT_CODE_METRICS, KIT_MODEL_OPTIONS, KIT_TAB_SIZE, kitEditorOptions } from "./kitOptions";
 import { MARKER_OWNER, diagnosticsToMarkers } from "./markers";
 import { requestMonaco, useMonacoLoad, type Monaco } from "./monacoLoad";
 
@@ -276,6 +277,40 @@ interface TypeAheadProps {
 }
 
 /**
+ * Mod+A as the full editor reads it: Cmd+A on Apple platforms (their Ctrl+A keeps its own meaning), Ctrl+A
+ * elsewhere. A textarea's own Cmd+A on macOS is an editing command the OS sends with the key, which key events
+ * sent by automation or a browser pane do not carry, so the stand-in selects for itself.
+ */
+function isSelectAll(event: KeyboardEvent<HTMLTextAreaElement>): boolean {
+  const apple = /Mac|iPhone|iPad|iPod/.test(navigator.platform);
+  const mod = apple ? event.metaKey && !event.ctrlKey : event.ctrlKey && !event.metaKey;
+  return mod && !event.altKey && !event.shiftKey && event.key.toLowerCase() === "a";
+}
+
+function isPlainTab(event: KeyboardEvent<HTMLTextAreaElement>): boolean {
+  return event.key === "Tab" && !event.shiftKey && !event.altKey && !event.ctrlKey && !event.metaKey;
+}
+
+/** Spaces to the next indent stop in place of the selection, told to React as typing (an input event). */
+function indentAtCaret(input: HTMLTextAreaElement): void {
+  const { selectionStart, selectionEnd, value } = input;
+  const column = selectionStart - (value.lastIndexOf("\n", selectionStart - 1) + 1);
+  input.setRangeText(" ".repeat(KIT_TAB_SIZE - (column % KIT_TAB_SIZE)), selectionStart, selectionEnd, "end");
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+}
+
+/** The stand-in's keys that must behave as in the full editor: Mod+A selects all, Tab indents and stays in the code. */
+function onTypeAheadKey(event: KeyboardEvent<HTMLTextAreaElement>): void {
+  if (isSelectAll(event)) {
+    event.preventDefault();
+    event.currentTarget.select();
+  } else if (isPlainTab(event) && !event.currentTarget.readOnly) {
+    event.preventDefault();
+    indentAtCaret(event.currentTarget);
+  }
+}
+
+/**
  * The coloured static code with a plain textarea laid exactly over it, its own text unseen: the caret, the
  * selection and every key are the textarea's until Monaco takes over.
  */
@@ -289,6 +324,7 @@ function TypeAhead({ props, input }: TypeAheadProps): ReactElement {
         className={marks.typeInput}
         value={code}
         onChange={(event: ChangeEvent<HTMLTextAreaElement>) => onChange(event.target.value)}
+        onKeyDown={onTypeAheadKey}
         aria-label={label}
         readOnly={readOnly}
         rows={1}

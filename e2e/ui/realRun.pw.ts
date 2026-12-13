@@ -21,6 +21,11 @@ import { runAxe, WCAG22_AA_TAGS } from "../qa/lib/axe";
  *    line for the reply the server sent (the words go to <width>-4-not-passed.txt beside the shot); no card.
  * 4. The first click goes straight into the code: on a fresh page a marker typed at once, before the editor has
  *    loaded, lands in the editor once, on the clicked line, and the run posts it.
+ * 5. A select-all made before the full editor takes over replaces the code (coordinator's walkthrough of d668df1,
+ *    finding 1): on a fresh page, with Monaco's files held back until the keys are done, click the code, select all,
+ *    type First Sprout's solution at once; the editor holds exactly the solution and the run passes. Both key paths:
+ *    Playwright's press (which adds the selectAll editing command on macOS) and a raw CDP Meta+A with no commands
+ *    (what automation and a browser pane send).
  * Needs FARM_BOTS_RUNNER=local in the server's environment (Playwright's webServer inherits it). After `next build`:
  *   FARM_BOTS_RUNNER=local heavy.sh 1800 npx playwright test e2e/ui/realRun.pw.ts --project=w1440
  */
@@ -49,6 +54,11 @@ const RUN_TIMEOUT_MS = 90_000;
 const RUNNING_SHOT_AFTER_REPLY_MS = 450;
 /** Typed at the end of line 1 (a comment) at the first click, so the code still runs as the starter does. */
 const FIRST_CLICK_MARKER = "FIRSTCLICK";
+/** Monaco's self-hosted files (lib/editor/monacoLoad.ts MONACO_VS_PATH): held back so the full editor cannot take over early. */
+const MONACO_FILES = "**/monaco/vs/**";
+/** CDP Input.dispatchKeyEvent modifier bits. */
+const CDP_CTRL = 2;
+const CDP_META = 4;
 
 function collectErrors(page: Page): string[] {
   const errors: string[] = [];
@@ -254,6 +264,71 @@ test("the first click goes straight into the code: a marker typed at once lands 
   await expect(status(page).getByText(note.kind === "not-yet" ? note.line : "", { exact: true })).toBeVisible();
   expect(errors, "page or console errors").toEqual([]);
 });
+
+/** Holds Monaco's files until the returned release is called, so the code stays the textarea's until then. */
+async function holdEditor(page: Page): Promise<() => void> {
+  let release = (): void => undefined;
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route(MONACO_FILES, async (route) => {
+    await held;
+    await route.continue();
+  });
+  return release;
+}
+
+type SelectAllPath = "press" | "cdp";
+
+/**
+ * Mod+A. "press" is Playwright's, which on macOS also sends the selectAll editing command; "cdp" is the bare key
+ * events with no commands, as automation and a browser pane send them: on macOS nothing then selects for you.
+ */
+async function selectAll(page: Page, path: SelectAllPath): Promise<void> {
+  if (path === "press") {
+    await page.keyboard.press("ControlOrMeta+A");
+    return;
+  }
+  const mac = process.platform === "darwin";
+  const modifier = mac ? { key: "Meta", code: "MetaLeft", windowsVirtualKeyCode: 91 } : { key: "Control", code: "ControlLeft", windowsVirtualKeyCode: 17 };
+  const bit = mac ? CDP_META : CDP_CTRL;
+  const letter = { key: "a", code: "KeyA", windowsVirtualKeyCode: 65 };
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Input.dispatchKeyEvent", { type: "rawKeyDown", modifiers: bit, ...modifier });
+  await cdp.send("Input.dispatchKeyEvent", { type: "rawKeyDown", modifiers: bit, ...letter });
+  await cdp.send("Input.dispatchKeyEvent", { type: "keyUp", modifiers: bit, ...letter });
+  await cdp.send("Input.dispatchKeyEvent", { type: "keyUp", modifiers: 0, ...modifier });
+  await cdp.detach();
+}
+
+for (const path of ["press", "cdp"] as const) {
+  test(`a select-all made before the full editor takes over replaces the code (${path}): the editor holds exactly the typed solution and it passes`, async ({ page }) => {
+    test.setTimeout(240_000);
+    const errors = collectErrors(page);
+    const release = await holdEditor(page);
+    await openIsland(page);
+    await expect(editorHost(page).locator(".monaco-editor")).toHaveCount(0);
+    const line = editorHost(page).locator('li[data-line="3"]');
+    const box = await line.boundingBox();
+    if (box === null) throw new Error("the code's third line has no box");
+    await page.mouse.click(box.x + box.width - 4, box.y + Math.min(box.height, 22) / 2);
+    await selectAll(page, path);
+    await page.keyboard.type(SOLUTION.replace(/\n+$/, ""));
+    release();
+    await expect(editorHost(page).locator(".monaco-editor")).toBeVisible({ timeout: EDITOR_TIMEOUT_MS });
+    await expect(editorHost(page).locator('textarea[class*="typeInput"]')).toHaveCount(0);
+    expect(await editorText(page)).toBe(SOLUTION.replace(/\n+$/, "").split("\n").join(""));
+    await page.mouse.move(720, 120);
+    await shot(page, `8-select-all-${path}`);
+
+    const replied = page.waitForResponse((response) => isRunPost(response.request()), { timeout: RUN_TIMEOUT_MS });
+    const sent = await runAndCapture(page);
+    expect(sent.files[0]?.content.replace(/\n+$/, "")).toBe(SOLUTION.replace(/\n+$/, ""));
+    const note = runNote((await (await replied).json()) as RunResponseV2);
+    expect(note.kind, note.kind === "not-yet" ? note.line : note.kind).toBe("passed");
+    expect(errors, "page or console errors").toEqual([]);
+  });
+}
 
 /** Pixels each code line's text reaches past the code area's right edge; 0 when nothing is clipped. */
 async function clippedPx(page: Page, textSelector: string): Promise<number> {

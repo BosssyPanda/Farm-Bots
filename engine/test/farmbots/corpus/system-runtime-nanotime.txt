@@ -1,0 +1,8 @@
+# Timing APIs are denied so that runs stay deterministic (ruling D8).
+group: system-runtime
+expect: deny:not-allowed
+at: 1:14
+message: java.lang.System.nanoTime
+--- Strategy.java
+long start = System.nanoTime();
+drone.plant(Crop.WHEAT);

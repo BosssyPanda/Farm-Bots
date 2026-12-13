@@ -142,7 +142,7 @@ describe("fixture checks", () => {
   });
 
   it("covers the folders the lane rules name, plus the [qa] test fixtures", () => {
-    expect(FIXTURE_ROOTS).toEqual(["fixtures/engine", "tests/ui/fixtures", "tests/qa/fixtures"]);
+    expect(FIXTURE_ROOTS).toEqual(["fixtures/engine", "fixtures/ui", "tests/ui/fixtures", "tests/qa/fixtures"]);
     expect(REGISTER_PATH).toBe("fixtures/MOCKS.generated.md");
   });
 });

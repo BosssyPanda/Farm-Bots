@@ -1,0 +1,17 @@
+{
+  "id": "windmill-works",
+  "name": "Windmill Works",
+  "order": 7,
+  "goal": "Keep the mill turning.",
+  "hlOnly": false,
+  "live": false,
+  "objectives": [
+    "squeeze-the-sacks",
+    "mill-schedule",
+    "millers-cipher",
+    "mill-governor",
+    "greenhouse-thermostat",
+    "spot-the-attack",
+    "guard-the-gate"
+  ]
+}

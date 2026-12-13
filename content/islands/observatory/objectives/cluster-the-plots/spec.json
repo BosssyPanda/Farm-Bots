@@ -1,0 +1,23 @@
+{
+  "id": "cluster-the-plots",
+  "title": "Cluster the Plots",
+  "ib": {
+    "primary": "A4.3.4",
+    "subskills": ["assign each item to its nearest centre", "move each centre to the mean of its group", "run one round of k-means"]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    { "kind": "requiresMethod", "method": "assign", "params": ["int[]", "int[]"], "returns": "int[]", "caller": "harness" },
+    { "kind": "requiresMethod", "method": "update", "params": ["int[]", "int[]", "int"], "returns": "int[]", "caller": "harness" }
+  ],
+  "roots": [],
+  "hints": [
+    "points[i] is where plot i sits on the road. In assign you return one group number for each point, so the result has the same length as points. In update you return one new centre for each group, so the result has length k.",
+    "In assign, for each point go through the centres and remember the index of the one with the smallest Math.abs(point - centre); a strict less-than keeps the lower index on a tie. In update, for each group g loop over all the points, add up the ones whose group is g, count them, and divide the sum by the count.",
+    "public int[] assign(int[] points, int[] centres) {\n    int[] groups = new int[points.length];\n    for (int i = 0; i < points.length; i++) {\n        int best = 0;\n        for (int c = 1; c < centres.length; c++) {\n            if (Math.abs(points[i] - centres[c]) ________ Math.abs(points[i] - ________)) {\n                best = c;\n            }\n        }\n        groups[i] = ________;\n    }\n    return groups;\n}"
+  ],
+  "starter": { "fails": "assign-right" },
+  "fakes": []
+}

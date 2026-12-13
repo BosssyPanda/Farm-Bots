@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import { readHandoffEnvelope } from "@/app/dev/playback/envelopes";
 import { deriveState } from "@/lib/animate";
 import { createDefaultFarmState } from "@/lib/persist";
-import { sampleFrames } from "@/lib/sampleFrames";
 import { FarmModel, START_INDEX } from "@/lib/sim/farmModel";
 import { LegacyAdapterError, toDerivedState } from "@/lib/sim/legacy";
 import { FREE_PLOT_START, emptyStart, type Frame } from "@/lib/sim/types";
@@ -19,6 +18,19 @@ interface ParityCase {
 }
 
 const V1_PLOT = { width: FARM_WIDTH, height: FARM_HEIGHT };
+/**
+ * The six frames v1's DemoRunner returned from lib/sampleFrames.ts. Backend deleted that file with the founder's
+ * go-ahead (41679b4, "delete DemoRunner and its canned frames"); they live on here only as one legacy-adapter case.
+ */
+const V1_DEMO_FRAMES: ReadonlyArray<V1Frame> = [
+  { tick: 1, action: { type: "move", dir: "EAST", to: [1, 0] }, drone: { x: 1, y: 0, carrying: "NONE" } },
+  { tick: 3, action: { type: "plant", at: [1, 0], crop: "WHEAT" }, drone: { x: 1, y: 0, carrying: "NONE" }, watch: { planted: 1 } },
+  { tick: 4, action: { type: "move", dir: "EAST", to: [2, 0] }, drone: { x: 2, y: 0, carrying: "NONE" }, watch: { planted: 1 } },
+  { tick: 6, action: { type: "plant", at: [2, 0], crop: "WHEAT" }, drone: { x: 2, y: 0, carrying: "NONE" }, watch: { planted: 2 } },
+  { tick: 7, action: { type: "move", dir: "EAST", to: [3, 0] }, drone: { x: 3, y: 0, carrying: "NONE" }, watch: { planted: 2 } },
+  { tick: 9, action: { type: "plant", at: [3, 0], crop: "WHEAT" }, drone: { x: 3, y: 0, carrying: "NONE" }, watch: { planted: 3 } },
+];
+
 const defaultState = (): FarmState => createDefaultFarmState("first-sprout");
 
 // The four fixtures below are copied verbatim from tests/animate.test.ts (v1, read-only).
@@ -26,7 +38,7 @@ const SEEDED_A_DIFFERENCES = ['planted["0,0"]', "resources.WHEAT", 'tileStates["
 const SEEDED_C_DIFFERENCES = ['planted["0,0"]', 'tileStates["0,0"]'];
 
 const PARITY_CASES: ReadonlyArray<ParityCase> = [
-  { name: "lib/sampleFrames.ts", farmState: defaultState(), frames: sampleFrames, differences: {} },
+  { name: "v1 DemoRunner frames (lib/sampleFrames.ts, deleted in 41679b4)", farmState: defaultState(), frames: V1_DEMO_FRAMES, differences: {} },
   {
     name: "animate test 1 (seeded tile, tick 12 and resources; carrying)",
     farmState: {

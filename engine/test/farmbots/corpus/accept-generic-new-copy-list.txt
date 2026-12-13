@@ -1,0 +1,19 @@
+# new of a generic class with a constructor argument: the Gate used to throw a NullPointerException here.
+group: accept
+feature: java.arraylist | market-1 | Stock the Stall | Market Town
+unlocked: java.arraylist
+wrapper: none
+expect: accept
+--- Strategy.java
+import java.util.ArrayList;
+
+public class Strategy {
+    public void run(Drone drone, Farm farm) {
+        ArrayList<Integer> list = new ArrayList<Integer>();
+        list.add(3);
+        ArrayList<Integer> copy = new ArrayList<Integer>(list);
+        for (int i = 0; i < copy.size(); i++) {
+            drone.plant(Crop.WHEAT);
+        }
+    }
+}

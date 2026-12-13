@@ -20,8 +20,15 @@ export interface SceneActivityState {
   readonly held: boolean;
 }
 
+/** Draws one frame in place of the plain render (the blocky island's composer); `delta` is R3F's, in seconds. */
+export type ScenePainter = (delta: number) => void;
+
 export interface SceneActivity {
   read(): SceneActivityState;
+  /** The view's own painter, or null for the plain render. */
+  painter(): ScenePainter | null;
+  /** A view takes over drawing (null hands it back); the view clears it when it unmounts. */
+  setPainter(painter: ScenePainter | null): void;
   setBossyMoving(moving: boolean): void;
   setCameraMoving(moving: boolean): void;
   setLiftMoving(moving: boolean): void;
@@ -65,12 +72,17 @@ const STILL: SceneActivityState = Object.freeze({
 export function createSceneActivity(): SceneActivity {
   let state = STILL;
   let holds = 0;
+  let painter: ScenePainter | null = null;
   const setHolds = (count: number): void => {
     holds = count;
     if (state.held !== holds > 0) state = { ...state, held: holds > 0 };
   };
   return {
     read: () => state,
+    painter: () => painter,
+    setPainter: (next) => {
+      painter = next;
+    },
     setBossyMoving: (moving) => {
       if (state.bossyMoving !== moving) state = { ...state, bossyMoving: moving };
     },

@@ -1,0 +1,7 @@
+jdk-snapshot 1/6: create 1001 ms, cpu 2270 ms (stop)
+jdk-snapshot 2/6: create 726 ms, cpu 2377 ms (stop)
+jdk-snapshot 3/6: create 460 ms, cpu 1150 ms (stop)
+jdk-snapshot 4/6: create 623 ms, cpu 2150 ms (stop)
+jdk-snapshot 5/6: create 1022 ms, cpu 749 ms (stop)
+jdk-snapshot 6/6: create 694 ms, cpu 2449 ms (stop)
+wrote ~/Developer/farm-bots/spikes/s1-sandbox/results-cpu-jdk-snapshot.json

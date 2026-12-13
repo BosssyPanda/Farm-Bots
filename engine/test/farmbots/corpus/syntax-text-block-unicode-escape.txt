@@ -1,0 +1,10 @@
+# A text block whose quotes are unicode escapes is still a text block: javac decodes the escapes before
+# it reads the code, and so does the Gate (JLS 3.3).
+group: syntax
+expect: deny:text-block
+at: 1:15
+--- Strategy.java
+String poem = \u0022\u0022\u0022
+    Wheat grows
+    \u0022\u0022\u0022;
+System.out.println(poem);

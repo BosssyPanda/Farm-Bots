@@ -1,0 +1,85 @@
+"use client";
+/**
+ * The island kit screen's run: the kit view model from the page's run controller (the live kit on
+ * /island/home-farm, the FIXTURE kit on the dev page), the session phase, the save, [world]'s playback and
+ * backend's run note (lib/client/runNote.ts), plus the actions.
+ * Run and Run again go through the page's loop; Close and Escape on the results end the result. Nobody else
+ * ends a replay, so this hook calls the loop's finishReplay when the replay clock stops on its last frame.
+ * A loop that rejects (a bug, never a run outcome) is thrown in render, for the error page.
+ */
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { runNote } from "@/lib/client/runNote";
+import type { PlaybackSnapshot } from "@/lib/sim/playbackController";
+import { selectFrameCount, selectFrameIndex, useCropsThisRun, usePlaybackPage, usePlaybackStore, useRunPhase } from "@/lib/stores/playback";
+import { selectSessionPhase, useSessionStore } from "@/lib/stores/session";
+import { buildKitViewModel, type KitIsland, type KitObjectiveSource, type KitViewModel } from "@/lib/ui/kit/viewModel";
+import { pageLoop, usePageRunState } from "@/lib/ui/loop";
+import { useRunKitGetter } from "@/lib/ui/run/runKitContext";
+import type { RunDone } from "@/lib/ui/runTypes";
+import { useSaveSnapshot } from "@/lib/ui/saveHooks";
+
+export interface KitRun {
+  readonly model: KitViewModel;
+  /**
+   * The passed run whose results the card shows: the controller's settled run, one object for the whole result
+   * (the model's results are rebuilt whenever the model is), so the card's delay keys on it. Null otherwise.
+   */
+  readonly passedRun: RunDone | null;
+  /** Run, Run again and Mod+Enter. */
+  readonly run: () => void;
+  /** Close and Escape on the results sheet. */
+  readonly closeResults: () => void;
+}
+
+/** The replay clock stopped by itself on the last frame (a player's pause or seek is not the end). */
+export function endedOnLastFrame(state: PlaybackSnapshot, previous: PlaybackSnapshot): boolean {
+  const last = state.frameCount - 1;
+  return previous.playing && !state.playing && state.cause === "clock" && state.frameCount > 0 && state.frameIndex === last;
+}
+
+function asError(error: unknown): Error {
+  return error instanceof Error ? error : new Error(String(error));
+}
+
+export function useKitRun(island: KitIsland, objective: KitObjectiveSource): KitRun {
+  const getKit = useRunKitGetter();
+  const controller = usePageRunState();
+  const sessionPhase = useSessionStore(selectSessionPhase);
+  const save = useSaveSnapshot();
+  const runPhase = useRunPhase();
+  const cropsThisRun = useCropsThisRun();
+  const frameIndex = usePlaybackPage(selectFrameIndex);
+  const frameCount = usePlaybackPage(selectFrameCount);
+  const [failure, setFailure] = useState<Error | null>(null);
+  const model = useMemo(
+    () =>
+      buildKitViewModel({
+        island,
+        objective,
+        controller,
+        sessionPhase,
+        save,
+        runPhase,
+        cropsThisRun,
+        playback: { frameIndex, frameCount },
+        note: runNote,
+      }),
+    [island, objective, controller, sessionPhase, save, runPhase, cropsThisRun, frameIndex, frameCount],
+  );
+  useEffect(
+    () =>
+      usePlaybackStore.subscribe((state, previous) => {
+        if (endedOnLastFrame(state, previous)) pageLoop(getKit).finishReplay();
+      }),
+    [getKit],
+  );
+  const run = useCallback((): void => {
+    pageLoop(getKit)
+      .run(objective)
+      .catch((error: unknown) => setFailure(asError(error)));
+  }, [getKit, objective]);
+  const closeResults = useCallback((): void => pageLoop(getKit).dismissResult(), [getKit]);
+  if (failure !== null) throw failure;
+  const passedRun = model.results !== null && controller.phase === "done" ? controller : null;
+  return { model, passedRun, run, closeResults };
+}

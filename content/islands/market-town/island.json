@@ -1,0 +1,23 @@
+{
+  "id": "market-town",
+  "name": "Market Town",
+  "order": 2,
+  "goal": "Stalls are chaos. Sort them.",
+  "hlOnly": false,
+  "live": false,
+  "objectives": [
+    "stock-the-stall",
+    "field-stats",
+    "threshold-count",
+    "improving-scores",
+    "clamp-the-signal",
+    "pass-the-tokens",
+    "fast-market",
+    "find-the-crop",
+    "tidy-the-stalls",
+    "pick-the-best",
+    "grid-totals",
+    "growing-list",
+    "count-the-steps"
+  ]
+}

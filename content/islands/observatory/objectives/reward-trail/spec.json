@@ -1,0 +1,24 @@
+{
+  "id": "reward-trail",
+  "title": "Reward Trail",
+  "ib": {
+    "primary": "A4.3.6",
+    "subskills": ["update a value from a reward and the best next value", "pick the best known action", "balance exploring against exploiting"]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    { "kind": "requiresMethod", "method": "learn", "params": ["double", "double", "double", "double", "double"], "returns": "double", "caller": "harness" },
+    { "kind": "requiresMethod", "method": "greedy", "params": ["int[]"], "returns": "int", "caller": "harness" },
+    { "kind": "requiresMethod", "method": "choose", "params": ["int[]", "int", "int"], "returns": "int", "caller": "harness" }
+  ],
+  "roots": [],
+  "hints": [
+    "The learning rule has five numbers: the old value, the reward, the best value of the next state, the learning rate and the discount. For the best move, you need the index of the largest number in a list, and a tie has a rule.",
+    "In learn, add rate times the gap to the old value, where the gap is (reward + discount * bestNext) minus old. In greedy, keep the index of the best value so far and replace it only when a later value is strictly larger, so a tie keeps the lowest index. In choose, explore when roll is below explorePercent, and otherwise return what greedy gives.",
+    "public int greedy(int[] values) {\n    int best = 0;\n    for (int i = 1; i < values.length; i++) {\n        if (values[i] ________ values[best]) {\n            best = ________;\n        }\n    }\n    return best;\n}"
+  ],
+  "starter": { "fails": "learn-right" },
+  "fakes": []
+}

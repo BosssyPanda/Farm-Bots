@@ -1,0 +1,18 @@
+# The required method exists only in a comment, so it is missing (bug C11: the v1 precheck counted it). A missing method
+# has no place.
+group: structure
+rule: requiresMethod countRipe
+wrapper: none
+expect: deny:requires-method
+at: none
+message: countRipe
+--- Strategy.java
+public class Strategy {
+    public void run(Drone drone, Farm farm) {
+        drone.plant(Crop.WHEAT);
+    }
+
+    // private int countRipe(Farm farm) {
+    //     return 0;
+    // }
+}

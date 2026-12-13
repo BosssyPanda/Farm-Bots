@@ -1,0 +1,28 @@
+{
+  "id": "threshold-count",
+  "title": "Threshold Count",
+  "ib": {
+    "primary": "B2.2.2",
+    "subskills": ["count the elements of an array that pass a test", "add up only the elements that pass a test", "decide whether every element passes a test"]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    { "kind": "requiresMethod", "method": "needCharge", "params": ["int[]"], "returns": "int", "caller": "harness" },
+    { "kind": "requiresMethod", "method": "chargedTotal", "params": ["int[]"], "returns": "int", "caller": "harness" },
+    { "kind": "requiresMethod", "method": "allCharged", "params": ["int[]"], "returns": "boolean", "caller": "harness" }
+  ],
+  "roots": [],
+  "hints": [
+    "Each method gets the battery levels as an int[]. The line is 50: a level below 50 needs charging, and a level of exactly 50 counts as charged.",
+    "Loop over every index. In needCharge, add 1 to a count when levels[i] < 50. In chargedTotal, add levels[i] to a total when it is 50 or more. allCharged can call needCharge(levels) and check whether the answer is 0.",
+    "public int needCharge(int[] levels) {\n    int count = 0;\n    for (int i = 0; i < levels.length; i++) {\n        if (levels[i] ________ 50) {\n            count++;\n        }\n    }\n    return ________;\n}"
+  ],
+  "starter": { "fails": "low-levels-counted" },
+  "fakes": [
+    { "name": "fifty-needs-charge", "fails": "low-levels-counted", "why": "Tests levels[i] <= 50, so a level of exactly 50 counts as needing a charge; every run has a 50." },
+    { "name": "skip-the-first", "fails": "charged-levels-added", "why": "Every loop starts at index 1, so it never looks at the first level; every run puts a charged level first for chargedTotal." },
+    { "name": "skip-the-last", "fails": "all-charged-answered", "why": "Every loop stops one index early, so it never looks at the last level; every run has a list whose only low level is the last one." }
+  ]
+}

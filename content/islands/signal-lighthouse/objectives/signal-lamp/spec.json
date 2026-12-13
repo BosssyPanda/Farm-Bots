@@ -1,0 +1,26 @@
+{
+  "id": "signal-lamp",
+  "title": "Signal Lamp",
+  "ib": {
+    "primary": "A1.2.3",
+    "subskills": ["build NAND, NOR, XOR and XNOR from AND, OR and NOT", "combine gates into one decision", "read a truth table of a gate"]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 40,
+  "structureRules": [
+    { "kind": "requiresMethod", "method": "nand", "params": ["boolean", "boolean"], "returns": "boolean", "caller": "harness" },
+    { "kind": "requiresMethod", "method": "nor", "params": ["boolean", "boolean"], "returns": "boolean", "caller": "harness" },
+    { "kind": "requiresMethod", "method": "xor", "params": ["boolean", "boolean"], "returns": "boolean", "caller": "harness" },
+    { "kind": "requiresMethod", "method": "xnor", "params": ["boolean", "boolean"], "returns": "boolean", "caller": "harness" },
+    { "kind": "requiresMethod", "method": "lampOn", "params": ["boolean", "boolean", "boolean"], "returns": "boolean", "caller": "harness" }
+  ],
+  "roots": [],
+  "hints": [
+    "A gate takes two inputs, each true or false, and gives one output. Write the four rows of each gate on paper first: false false, false true, true false, true true. Java has three building blocks for them: && is AND, || is OR and ! is NOT.",
+    "NAND is NOT of AND. NOR is NOT of OR. XOR is true when at least one input is true but not both, so join (a OR b) with NOT (a AND b). XNOR is true when both are true or both are false. For lampOn, join dark and ship with AND, then join that result with fog using OR.",
+    "public boolean xor(boolean a, boolean b) {\n    return (a ________ b) && !(a ________ b);\n}\n\npublic boolean lampOn(boolean dark, boolean ship, boolean fog) {\n    return (dark ________ ship) ________ fog;\n}"
+  ],
+  "starter": { "fails": "nand-right" },
+  "fakes": []
+}

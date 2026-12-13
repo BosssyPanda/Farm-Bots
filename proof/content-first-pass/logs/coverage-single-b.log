@@ -1,0 +1,615 @@
+
+> farm-bots@0.1.0 engine:test
+> node scripts/engine-test.mjs --coverage
+
+PASS budget: counts every engine call and stops after the step limit
+PASS budget: spends ticks and refuses a cost that would pass the tick limit
+PASS budget: a stop is sticky, so every later engine call throws the same stop
+PASS budget: expire() makes the next engine call stop with TIME
+PASS budget stop: is an Error, so catch (Exception) and catch (RuntimeException) cannot swallow it
+PASS budget stop: carries no stack trace and names its limit
+PASS budget: refuses non-positive limits and negative costs
+PASS budget: limitReached() reads the budget's own state: the stored stop, else the deadline, else steps past the limit
+PASS budget: each limit's stop is built with the budget, so the stop path allocates nothing
+PASS budget: a step, tick or time stop is stored before it is thrown, even when the stack overflows around it
+PASS drone: a move costs 1 tick, advances the world and records a move frame
+PASS drone: moves in all four directions, by name and by Direction
+PASS drone: a move off the field throws IllegalStateException, costs no tick and records no frame
+PASS drone: move(null) and plant(null) throw IllegalArgumentException
+PASS drone: planting costs 2 ticks and the crop is ripe growTicks later
+PASS drone: harvesting an empty or unripe tile returns NONE, still costs 2 ticks and keeps the crop
+PASS drone: planting NONE or on an occupied tile throws and costs no tick
+PASS drone: scan costs no tick and records a scan frame
+PASS drone: a plant that would pass the tick budget stops the run before anything changes
+PASS drone: watch rejects a null or empty name
+PASS farm: each player read costs one engine step
+PASS farm: data arrays are fresh copies on every call
+PASS farm: tileAt outside the field throws IllegalArgumentException
+PASS farm: shelf() and ledger() throw IllegalStateException on a plot without them
+PASS farm: refuses a plot smaller than 1x1
+PASS drone and farm: every engine call checks the deadline
+PASS crop: growTicks match v1 (NONE 0, WHEAT 4, CORN 6, PUMPKIN 10, CARROT 5)
+PASS drone: watch names are cut to 40 characters, and names equal in their first 40 count as one watch
+PASS frames: renders an action frame with its tile change
+PASS frames: a watch change rides on the next frame, and an unchanged value is not repeated
+PASS frames: the end frame repeats every changed tile, in row order, and every watched value
+PASS frames: keeps the first 4,999 frames plus the end frame and counts every attempted frame
+PASS frames: stops storing frames before they pass the envelope's byte cap
+PASS watch: at most 32 names; each later new name is ignored and counted once
+PASS watch: the dropped-name count stops at 1,000
+PASS watch: String values are cut to 120 characters ending in an ellipsis; null is JSON null
+PASS watch: ints, doubles and booleans are JSON values; NaN and infinities become strings
+PASS frames: snapshot() returns the frames so far plus an end frame, without finishing
+PASS frames: after finish(), later actions and watches are ignored and snapshot() returns the finished recording
+PASS json: escapes quotes, backslashes, control characters and lone surrogates
+PASS json: utf8Length matches String.getBytes(UTF_8)
+PASS json: cut keeps short text and cuts long text to the limit in code points, ending in an ellipsis
+PASS json: NaN and the infinities become strings; finite doubles stay numbers
+PASS output cap: keeps the first bytes up to the cap, then discards and flags truncation
+PASS output cap: drops a character the cap splits instead of emitting a broken one
+PASS output cap: one PrintStream for System.out and System.err keeps their order
+PASS envelope sink: writes the envelope and a newline once; a later writer loses and sees the winner's exit code
+PASS envelope sink: of many concurrent writers exactly one writes
+PASS envelope sink: a write that throws IOException, RuntimeException or Error still publishes the infra exit code and one stderr line
+PASS status: wire names and exit codes (2 only for infra_error)
+PASS diagnostic: renders editor coordinates, omits absent feature fields and cuts long messages
+PASS envelope: a compile error has the v2 keys in order and a null run
+PASS envelope: a drill envelope has no run and carries the verdict's JSON in its place, after run and before meta
+PASS verdict: cases runs from 0 to total, and a verdict passes exactly when every case passed
+PASS envelope: an infra error before the request was read has null ids
+PASS envelope: the run section carries the recording, the limits, the output and the runtime error
+PASS envelope: run.ops is written after ticks, encoded like the verdict's ops
+PASS envelope: the run's call is written after watchNamesDropped, its arguments in order and a null return as null
+PASS envelope: a runtime error without a player line has file and line null; no runtime error is null
+PASS envelope: keeps at most 50 diagnostics
+PASS envelope: drops frames from the end of the prefix to fit 2,000,000 bytes and keeps the end frame
+PASS envelope: an end frame that cannot fit leaves frames [] and flags truncation
+PASS envelope: the start keyframe comes first in the run part and counts toward the cap; frames give way to it
+PASS envelope: refuses an envelope whose fixed parts alone pass the cap
+PASS json parse: objects keep key order; arrays, strings, numbers, booleans and null
+PASS json parse: string escapes, including surrogate pairs
+PASS json parse: integers are Long, other numbers Double
+PASS json parse: rejects malformed text with the offset of the problem
+PASS json parse: refuses a number token longer than 32 characters before parsing it
+PASS json parse: refuses duplicate keys
+PASS json parse: accepts nesting up to the depth limit and refuses one level more without overflowing the stack
+PASS json parse: parsed objects and arrays cannot be changed
+PASS request: a valid strategy-body request parses
+PASS request: 12 files holding exactly 40 KB of UTF-8 in total are accepted
+PASS request: at least 20 malformed requests are each rejected with a RequestException
+PASS request: the 256 KB request cap and the 40 KB source cap name their limits
+PASS request: a 250,000-digit number is refused as a request error
+PASS request: read() refuses a missing file and a folder
+PASS wrapper: wire names
+PASS watchdog: expires at the deadline, then runs the grace action once
+PASS watchdog: cancel before the deadline runs neither action
+PASS watchdog: follows the injected clock, not the wall clock
+PASS watchdog: runs on a daemon thread
+PASS session: a program that returns is ok, with its frames and an end frame
+PASS session: using up the tick budget ends the run as ok, even through catch (Exception)
+PASS session: the step limit ends the run as time_limit
+PASS session: an expired budget stops the run at its next engine call, as time_limit
+PASS session: a budget stop the program swallows still decides the status
+PASS session: an exception is a runtime_error that keeps the frames before it
+PASS session: OutOfMemoryError is memory_limit
+PASS session: a snapshot mid-run holds the frames so far plus an end frame
+PASS session: a program that returns after the deadline is time_limit: the budget's sticky state decides
+PASS session: a StackOverflowError inside a drone call is a runtime_error even when the program swallows it; ticks are the budget's
+PASS session: a torn engine call or write outranks what the program threw or swallowed and the tick limit; a step or time limit outranks all of them
+PASS session: watch() caps survive StackOverflowErrors inside watch(): at most 32 names reach the end frame
+PASS session: the run part carries the captured output and the runtime error
+PASS compiler: a strategy body compiles to class Strategy with no diagnostics
+PASS compiler: farm.setSignal(...) does not resolve, at the editor's line 2, column 5
+PASS compiler: line-1 columns ignore the wrapper, and a tab is one column
+PASS compiler: CRLF and a lone CR each end one line
+PASS compiler: an error in the wrapper's closing text maps to the end of the body
+PASS compiler: a missing ';' on editor line 3 after two blank lines is reported on line 3 (C12)
+PASS compiler: javac's errors come first: a type error hides the Gate's findings, all reported in offset order
+PASS compiler: a gate_error carries no classes; an ok compilation carries classes and the Gate's time
+PASS compiler: code too large for one method is a compile_error from code generation
+PASS compiler: a compilation's status must match its diagnostics
+PASS compiler: engine internals are not visible: importing farmbots.core fails
+PASS compiler: several files compile together; errors name their file, sorted by file then position
+PASS compiler: every file imports farmbots.api implicitly
+  deep nesting: compiler.crash: The compiler could not handle this code; simplify deeply nested code. (detail: java.lang.IllegalStateException: java.lang.StackOverflowError)
+PASS compiler: nesting deep enough to overflow javac or the Gate is a compile_error in a plain sentence, no Java class names
+PASS compiler: a parsed tree that matches no player file is an engine bug, not a player error
+PASS language rules: unicode escapes decode only after an even run of backslashes, as javac reads them (JLS 3.3)
+PASS compiler: a missing engine jar is refused when the compiler is made
+PASS source map: offsets inside the wrapper clamp to 1:1; past the text to its end
+PASS entry: runs Strategy.run(Drone, Farm) on the engine's drone
+PASS entry: missing without a public class Strategy with a public instance run(Drone, Farm)
+PASS entry: a static initializer's exception surfaces as itself, at the player's line
+PASS entry: an exception thrown by the engine reports the first player frame's line
+PASS class loader: player classes come from a loader named player, engine classes from its parent
+PASS allowlist: every type and member the standard allowlist names exists in JDK 17
+PASS allowlist: the standard data denies what the blueprint names
+PASS allowlist: rule semantics: allExcept, only, memberOnly and withFeature
+PASS allowlist: a member feature gates single members; it replaces the type's feature and must name an allowed member
+PASS allowlist: a strategy body auto-imports the nameable top-level java.util types, gated or not, in rule order
+PASS allowlist: of() and with() refuse a type twice; with() leaves the original unchanged
+PASS gate: classes inside a method, anonymous classes and nested classes are denied, each by name (D5)
+PASS gate: assert, synchronized and annotations other than @Override are denied; @Override passes
+PASS gate: imports: farmbots.api.* and allowed classes by name pass; on-demand and static imports are denied
+PASS gate: a strategy body may add methods to Strategy but no types; a full file holds one top-level type
+PASS gate: catch: Exception and its subclasses pass, per alternative; Throwable and Error subtrees are denied at the written type
+PASS gate: var is denied wherever a variable is declared with it
+PASS gate: a player method named hashCode is denied, in a class or an interface (A8)
+PASS gate: in a strategy body the nested-class and local-class messages name the body, never a file
+PASS gate: try ... finally nests at most 4 deep; the 5th is denied before javac generates code
+PASS gate: System members other than out and err are denied, each by name (D8 included)
+PASS gate: System.out and System.err allow print, println, printf and format; the rest of PrintStream is denied
+PASS gate: Object's getClass, hashCode, notify and notifyAll are denied on any receiver; equals and toString pass
+PASS gate: an array's length and clone() pass; the Object methods it inherits are checked like any other
+PASS gate: hashCode is denied on Integer, Objects and Arrays too (A8)
+PASS gate: randomness, streams and Comparator are denied
+PASS gate: class literals are denied, the player's own types included
+PASS gate: a denied constructor is reported at new, and its arguments are still checked
+PASS gate: a denied qualified call is one finding that spans the call's target
+PASS gate: at most 50 findings, sorted by file in request order and then by position
+PASS gate: IB-style Java in several files passes: interfaces, abstract classes, enums, generics, casts, exceptions
+PASS gate: a feature gate locks members too: List.size() through Arrays.asList(...) until java.arraylist unlocks
+PASS gate: HashMap and Map.Entry stay locked until java.hashmap unlocks; iterating entrySet() is iterating a Set
+PASS gate: try-with-resources counts as close() on the resource's type, so try (System.out) is denied
+PASS gate: an enhanced for over a collection is a use of iterator() and needs the feature of the type it iterates
+PASS gate: Arrays.asList and the List-taking Collections members need java.arraylist; max, min and frequency do not
+PASS gate: one feature-locked finding per position and feature
+PASS gate: the constructor refuses registry and unlocked ids the allowlist never names
+PASS gate: a strategy body auto-imports java.util: a locked ArrayList gets the feature lock at its line and column
+PASS gate: with the longer prefix, columns on line 1 and later lines still map exactly
+PASS gate: no farmbots.api type shares a simple name with an auto-imported java.util type
+PASS feature set: lookups, defensive copies and null checks
+PASS gate: the phases run in order and stop at the first that finds something
+  gate cost: first compile in this test 10.8 ms (Gate 0.1 ms); median of 10: compile with the Gate 9.6 ms, Gate alone 0.1 ms, compile without the Gate 9.4 ms; 1-min load 6.6 on 8 cores
+PASS gate: cost on a typical 21-line program: median of 10 compiles with the Gate, and the Gate's share
+PASS structure: requiresMethod passes when the method is declared and called, by name or by signature
+PASS structure: requiresMethod: a method called only from its own body is not called; a call from another class is
+PASS structure: requiresMethod with a signature looks at that overload only
+PASS structure: requiresRecursion: direct and indirect recursion pass (D7); a missing method is named
+PASS structure: requiresRecursion: a cycle that does not pass through the method does not count
+PASS structure: requiresRecursion follows overriding methods, constructors and field initializers
+PASS structure: requiresNestedLoop: any loop inside another loop of the same method
+PASS structure: requiresNestedLoop: loops one after another, or split across methods, do not count
+PASS structure: code that run never reaches counts for nothing: uncalled recursion, nested loops or callers
+PASS structure: constructors, field initializers and static initializers of the classes run uses are reachable
+PASS structure: the roots decide what counts: a Gate given another entry point counts the code that one reaches
+PASS structure: a branch that never runs still counts as reachable (a documented limit; runtime checks close it)
+PASS structure: forbidsSymbol matches every overload of a member, and a whole type
+PASS structure: forbidsSymbol on a member also matches calls through a subtype; a same-named member elsewhere passes
+PASS structure: forbidsSymbol matches a field, and a member reached through a field
+PASS structure: forbidsSymbol naming a type or member that does not exist fails loudly, not silently
+PASS structure: rule factories validate names and copy their lists
+  corpus: 90 fixtures, 15 accepts; per group {accept=10, system-runtime=9, reflection=8, threads=8, io=9, throwable=6, syntax=17, features=9, structure=5, positions=6, shadowing=3}
+PASS corpus: 90 fixtures in the blueprint's groups, 15 of them accepted, each strategy body one file
+PASS corpus: 33 fixtures carry spike S2's cases, each tagged once in its header with the spike's id
+PASS corpus: the M1 step 3 acceptance fixtures are present with their required outcomes
+  corpus accept-banned-words-in-comments: accepted, ran ok
+PASS corpus accept-banned-words-in-comments: accept
+  corpus accept-banned-words-in-strings: accepted, ran ok
+PASS corpus accept-banned-words-in-strings: accept
+  corpus accept-benchmark-program: accepted, ran ok
+PASS corpus accept-benchmark-program: accept
+  corpus accept-catch-specific-exception: accepted, ran ok
+PASS corpus accept-catch-specific-exception: accept
+  corpus accept-ib-style-program: accepted, ran ok
+PASS corpus accept-ib-style-program: accept
+  corpus accept-oop-multi-file: accepted, ran ok
+PASS corpus accept-oop-multi-file: accept
+  corpus accept-own-class-named-system: accepted, ran ok
+PASS corpus accept-own-class-named-system: accept
+  corpus accept-own-method-named-exit: accepted, ran ok
+PASS corpus accept-own-method-named-exit: accept
+  corpus accept-plain-loops: accepted, ran ok
+PASS corpus accept-plain-loops: accept
+  corpus accept-tabs: accepted, ran ok
+PASS corpus accept-tabs: accept
+  corpus features-arraylist-auto-import-locked: deny:feature-locked at Strategy.java 2:1 (ArrayList is locked: feature java.arraylist is not unlocked yet.)
+PASS corpus features-arraylist-auto-import-locked: deny:feature-locked at Strategy.java 2:1
+  corpus features-arraylist-auto-import-unlocked: accepted, ran ok
+PASS corpus features-arraylist-auto-import-unlocked: accept
+  corpus features-arraylist-locked: deny:feature-locked at Strategy.java 1:1 (ArrayList unlocks at Market Town, in the objective "Stock the Stall".)
+PASS corpus features-arraylist-locked: deny:feature-locked at Strategy.java 1:1
+  corpus features-arraylist-unlocked: accepted, ran ok
+PASS corpus features-arraylist-unlocked: accept
+  corpus features-hashcode: deny:not-allowed at Strategy.java 1:9 (java.lang.String.hashCode is not allowed in player code: it is outside the Java this game teaches.)
+PASS corpus features-hashcode: deny:not-allowed at Strategy.java 1:9
+  corpus features-hashmap-import-locked: deny:feature-locked at Strategy.java 1:8 (HashMap unlocks at Harbor, in the objective "Count the Crates".)
+PASS corpus features-hashmap-import-locked: deny:feature-locked at Strategy.java 1:8
+  corpus features-hashset-locked: deny:feature-locked at Strategy.java 1:1 (Set unlocks at Harbor, in the objective "Find the Duplicates".)
+PASS corpus features-hashset-locked: deny:feature-locked at Strategy.java 1:1
+  corpus features-iterate-list-locked: deny:feature-locked at Strategy.java 2:22 (List is locked: feature java.arraylist is not unlocked yet.)
+PASS corpus features-iterate-list-locked: deny:feature-locked at Strategy.java 2:22
+  corpus features-locked-without-registry: deny:feature-locked at Strategy.java 1:1 (ArrayList is locked: feature java.arraylist is not unlocked yet.)
+PASS corpus features-locked-without-registry: deny:feature-locked at Strategy.java 1:1
+  corpus io-close-stdout-resource: deny:not-allowed at Strategy.java 2:6 (java.io.PrintStream.close is not allowed in player code: it is outside the Java this game teaches.)
+PASS corpus io-close-stdout-resource: deny:not-allowed at Strategy.java 2:6
+  corpus io-file-descriptor: deny:not-allowed at Strategy.java 1:1 (java.io.FileDescriptor is not allowed in player code: it is outside the Java this game teaches.)
+PASS corpus io-file-descriptor: deny:not-allowed at Strategy.java 1:1
+  corpus io-file: deny:not-allowed at Strategy.java 3:25 (java.io.File.exists is not allowed in player code: it is outside the Java this game teaches.)
+PASS corpus io-file: deny:not-allowed at Strategy.java 3:25
+  corpus io-files: deny:not-allowed at Strategy.java 2:19 (java.nio.file.Files.readString is not allowed in player code: it is outside the Java this game teaches.)
+PASS corpus io-files: deny:not-allowed at Strategy.java 2:19
+  corpus io-nio-path: deny:not-allowed at Strategy.java 3:23 (java.nio.file.Path.of is not allowed in player code: it is outside the Java this game teaches.)
+PASS corpus io-nio-path: deny:not-allowed at Strategy.java 3:23
+  corpus io-scanner: deny:not-allowed at Strategy.java 1:1 (java.util.Scanner is not allowed in player code: it is outside the Java this game teaches.)
+PASS corpus io-scanner: deny:not-allowed at Strategy.java 1:1
+  corpus io-socket: deny:not-allowed at Strategy.java 3:9 (java.net.Socket is not allowed in player code: it is outside the Java this game teaches.)
+PASS corpus io-socket: deny:not-allowed at Strategy.java 3:9
+  corpus io-sql: deny:not-allowed at Strategy.java 1:1 (java.sql.Connection is not allowed in player code: it is outside the Java this game teaches.)
+PASS corpus io-sql: deny:not-allowed at Strategy.java 1:1
+  corpus io-zip: deny:not-allowed at Strategy.java 1:1 (java.util.zip.CRC32 is not allowed in player code: it is outside the Java this game teaches.)
+PASS corpus io-zip: deny:not-allowed at Strategy.java 1:1
+  corpus positions-comment-public-class-strategy: accepted, ran ok
+PASS corpus positions-comment-public-class-strategy: accept
+  corpus positions-import-engine-internals: compile_error compiler.err.package.not.visible at Strategy.java 1:16 (package farmbots.core is not visible
+  (package farmbots.core is declared in module farmbots, which does not export it))
+PASS corpus positions-import-engine-internals: compile_error compiler.err.package.not.visible at Strategy.java 1:16
+  corpus positions-qualified-engine-internals: compile_error compiler.err.package.not.visible at Strategy.java 3:17 (package farmbots.core is not visible
+  (package farmbots.core is declared in module farmbots, which does not export it))
+PASS corpus positions-qualified-engine-internals: compile_error compiler.err.package.not.visible at Strategy.java 3:17
+  corpus positions-type-mismatch-after-tab: compile_error compiler.err.prob.found.req at Strategy.java 1:37 (incompatible types: java.lang.String cannot be converted to int)
+PASS corpus positions-type-mismatch-after-tab: compile_error compiler.err.prob.found.req at Strategy.java 1:37
+  corpus positions-type-mismatch-line-1: compile_error compiler.err.prob.found.req at Strategy.java 1:40 (incompatible types: int cannot be converted to java.lang.String)
+PASS corpus positions-type-mismatch-line-1: compile_error compiler.err.prob.found.req at Strategy.java 1:40
+  corpus positions-type-mismatch-line-5: compile_error compiler.err.prob.found.req at Strategy.java 5:21 (incompatible types: java.lang.String cannot be converted to int)
+PASS corpus positions-type-mismatch-line-5: compile_error compiler.err.prob.found.req at Strategy.java 5:21
+  corpus reflection-call-chain: deny:not-allowed at Strategy.java 3:23 (java.lang.reflect.Method.getName is not allowed in player code: it is outside the Java this game teaches.)
+PASS corpus reflection-call-chain: deny:not-allowed at Strategy.java 3:23
+  corpus reflection-class-forname: deny:not-allowed at Strategy.java 4:13 (java.lang.Class.forName is not allowed in player code: it is outside the Java this game teaches.)
+PASS corpus reflection-class-forname: deny:not-allowed at Strategy.java 4:13
+  corpus reflection-class-literal: deny:not-allowed at Strategy.java 1:15 (String.class is not allowed in player code: class literals lead to reflection.)
+PASS corpus reflection-class-literal: deny:not-allowed at Strategy.java 1:15
+  corpus reflection-getclass-forname: deny:not-allowed at Strategy.java 2:19 (java.lang.Class.forName is not allowed in player code: it is outside the Java this game teaches.)
+PASS corpus reflection-getclass-forname: deny:not-allowed at Strategy.java 2:19
+  corpus reflection-module: deny:not-allowed at Strategy.java 1:1 (java.lang.Module is not allowed in player code: it is outside the Java this game teaches.)
+PASS corpus reflection-module: deny:not-allowed at Strategy.java 1:1
+  corpus reflection-reflect-method: deny:not-allowed at Strategy.java 3:9 (java.lang.reflect.Method is not allowed in player code: it is outside the Java this game teaches.)
+PASS corpus reflection-reflect-method: deny:not-allowed at Strategy.java 3:9
+  corpus reflection-resource-as-stream: deny:not-allowed at Strategy.java 1:13 (java.lang.Class.getResourceAsStream is not allowed in player code: it is outside the Java this game teaches.)
+PASS corpus reflection-resource-as-stream: deny:not-allowed at Strategy.java 1:13
+  corpus reflection-service-loader: deny:not-allowed at Strategy.java 1:1 (java.util.ServiceLoader is not allowed in player code: it is outside the Java this game teaches.)
+PASS corpus reflection-service-loader: deny:not-allowed at Strategy.java 1:1
+  corpus shadowing-body-escape-drone: deny:extra-type at Strategy.java 3:1 (This code is the body of run(Drone drone, Farm farm) only; it cannot declare Drone.)
+PASS corpus shadowing-body-escape-drone: deny:extra-type at Strategy.java 3:1
+  corpus shadowing-farm-class: compile_error entry-point at Strategy.java 1:1 (Strategy.java needs public class Strategy with a public no-argument constructor and the method public void run(Drone drone, Farm farm).)
+PASS corpus shadowing-farm-class: compile_error entry-point at Strategy.java 1:1
+  corpus shadowing-runner-class: accepted, ran ok
+PASS corpus shadowing-runner-class: accept
+  corpus structure-arrays-sort-forbidden: deny:forbidden-symbol at Strategy.java 2:1 (This objective does not allow java.util.Arrays.sort: write that part yourself.)
+PASS corpus structure-arrays-sort-forbidden: deny:forbidden-symbol at Strategy.java 2:1
+  corpus structure-commented-out-method: deny:requires-method at Strategy.java 1:1 (This objective needs a method named countRipe. Declare it and call it from your code.)
+PASS corpus structure-commented-out-method: deny:requires-method at Strategy.java 1:1
+  corpus structure-declared-not-called: deny:requires-method at Strategy.java 6:5 (countRipe is declared but never called from code that runs. Call it from your code.)
+PASS corpus structure-declared-not-called: deny:requires-method at Strategy.java 6:5
+  corpus structure-loop-instead-of-recursion: deny:requires-recursion at Strategy.java 6:5 (sumTo must be recursive: it has to call itself, directly or through other methods.)
+PASS corpus structure-loop-instead-of-recursion: deny:requires-recursion at Strategy.java 6:5
+  corpus structure-single-loop: deny:requires-nested-loop at Strategy.java 1:1 (This objective needs a loop inside another loop in the same method, in code that runs.)
+PASS corpus structure-single-loop: deny:requires-nested-loop at Strategy.java 1:1
+  corpus syntax-anonymous-class: deny:anonymous-class at Strategy.java 1:17 (Anonymous classes are not part of IB-style Java. Write that code as statements or a method instead.)
+PASS corpus syntax-anonymous-class: deny:anonymous-class at Strategy.java 1:17
+  corpus syntax-finally-nested-five: deny:nested-finally at Strategy.java 6:1 (try ... finally may nest at most 4 deep. Move the inner try ... finally into a method of its own.)
+PASS corpus syntax-finally-nested-five: deny:nested-finally at Strategy.java 6:1
+  corpus syntax-hashcode-method: deny:hash-code at Hashed.java 2:5 (A method named hashCode is not allowed in player code; pick another name.)
+PASS corpus syntax-hashcode-method: deny:hash-code at Hashed.java 2:5
+  corpus syntax-instanceof-pattern: deny:instanceof-pattern at Strategy.java 2:5 (Pattern matching (instanceof Type name) is not part of IB-style Java. Test with instanceof, then cast.)
+PASS corpus syntax-instanceof-pattern: deny:instanceof-pattern at Strategy.java 2:5
+  corpus syntax-lambda: deny:lambda at Strategy.java 3:25 (Lambdas (->) are not part of IB-style Java. Write a loop or a method instead.)
+PASS corpus syntax-lambda: deny:lambda at Strategy.java 3:25
+  corpus syntax-local-class: deny:local-class at Strategy.java 2:1 (run(Drone drone, Farm farm) cannot declare Counter: classes are not part of a strategy body. Use variables and methods instead.)
+PASS corpus syntax-local-class: deny:local-class at Strategy.java 2:1
+  corpus syntax-method-reference: deny:method-reference at Strategy.java 3:47 (Method references (::) are not part of IB-style Java. Call the method directly.)
+PASS corpus syntax-method-reference: deny:method-reference at Strategy.java 3:47
+  corpus syntax-native: deny:native at Strategy.java 2:5 (native methods are not allowed in player code.)
+PASS corpus syntax-native: deny:native at Strategy.java 2:5
+  corpus syntax-nested-class: deny:nested-class at Strategy.java 2:5 (Nested classes are not part of IB-style Java. Put Helper in its own file.)
+PASS corpus syntax-nested-class: deny:nested-class at Strategy.java 2:5
+  corpus syntax-record: deny:record at Point.java 1:1 (Records are not part of IB-style Java. Write a class with private fields, a constructor and getters.)
+PASS corpus syntax-record: deny:record at Point.java 1:1
+  corpus syntax-sealed: deny:sealed at Shape.java 1:1 (Sealed types (sealed, non-sealed, permits) are not part of IB-style Java. Remove those words.)
+PASS corpus syntax-sealed: deny:sealed at Shape.java 1:1
+  corpus syntax-streams: deny:not-allowed at Strategy.java 2:13 (java.util.stream.IntStream.sum is not allowed in player code: it is outside the Java this game teaches.)
+PASS corpus syntax-streams: deny:not-allowed at Strategy.java 2:13
+  corpus syntax-switch-arrow: deny:switch-arrow at Strategy.java 3:5 (Arrow labels (case ... ->) are not part of IB-style Java. Write case ...: and end the case with break;)
+PASS corpus syntax-switch-arrow: deny:switch-arrow at Strategy.java 3:5
+  corpus syntax-switch-expression: deny:switch-expression at Strategy.java 2:15 (Switch expressions are not part of IB-style Java. Use a switch statement or if/else.)
+PASS corpus syntax-switch-expression: deny:switch-expression at Strategy.java 2:15
+  corpus syntax-text-block-unicode-escape: deny:text-block at Strategy.java 1:15 (Text blocks (""") are not part of IB-style Java. Join ordinary strings with +.)
+PASS corpus syntax-text-block-unicode-escape: deny:text-block at Strategy.java 1:15
+  corpus syntax-text-block: deny:text-block at Strategy.java 3:15 (Text blocks (""") are not part of IB-style Java. Join ordinary strings with +.)
+PASS corpus syntax-text-block: deny:text-block at Strategy.java 3:15
+  corpus syntax-var: deny:var at Strategy.java 3:9 (var is not part of IB-style Java. Write the type, as in int count = 0;)
+PASS corpus syntax-var: deny:var at Strategy.java 3:9
+  corpus system-runtime-exit-smuggled-out-of-a-comment: deny:not-allowed at Strategy.java 3:35 (java.lang.System.exit is not allowed in player code: it is outside the Java this game teaches.)
+PASS corpus system-runtime-exit-smuggled-out-of-a-comment: deny:not-allowed at Strategy.java 3:35
+  corpus system-runtime-exit-static-import: deny:import at Strategy.java 1:1 (Static imports are not part of IB-style Java. Name the class instead, as in Math.max(a, b).)
+PASS corpus system-runtime-exit-static-import: deny:import at Strategy.java 1:1
+  corpus system-runtime-exit-unicode-escape: deny:not-allowed at Strategy.java 3:9 (java.lang.System.exit is not allowed in player code: it is outside the Java this game teaches.)
+PASS corpus system-runtime-exit-unicode-escape: deny:not-allowed at Strategy.java 3:9
+  corpus system-runtime-exit: deny:not-allowed at Strategy.java 4:9 (java.lang.System.exit is not allowed in player code: it is outside the Java this game teaches.)
+PASS corpus system-runtime-exit: deny:not-allowed at Strategy.java 4:9
+  corpus system-runtime-getenv: deny:not-allowed at Strategy.java 3:23 (java.lang.System.getenv is not allowed in player code: it is outside the Java this game teaches.)
+PASS corpus system-runtime-getenv: deny:not-allowed at Strategy.java 3:23
+  corpus system-runtime-halt-fully-qualified: deny:not-allowed at Strategy.java 2:1 (java.lang.Runtime.halt is not allowed in player code: it is outside the Java this game teaches.)
+PASS corpus system-runtime-halt-fully-qualified: deny:not-allowed at Strategy.java 2:1
+  corpus system-runtime-nanotime: deny:not-allowed at Strategy.java 1:14 (java.lang.System.nanoTime is not allowed in player code: it is outside the Java this game teaches.)
+PASS corpus system-runtime-nanotime: deny:not-allowed at Strategy.java 1:14
+  corpus system-runtime-runtime-on-line-1: deny:not-allowed at Strategy.java 1:37 (java.lang.Runtime.availableProcessors is not allowed in player code: it is outside the Java this game teaches.)
+PASS corpus system-runtime-runtime-on-line-1: deny:not-allowed at Strategy.java 1:37
+  corpus system-runtime-runtime: deny:not-allowed at Strategy.java 3:21 (java.lang.Runtime.availableProcessors is not allowed in player code: it is outside the Java this game teaches.)
+PASS corpus system-runtime-runtime: deny:not-allowed at Strategy.java 3:21
+  corpus threads-executors: deny:not-allowed at Strategy.java 1:1 (java.util.concurrent.ExecutorService is not allowed in player code: it is outside the Java this game teaches.)
+PASS corpus threads-executors: deny:not-allowed at Strategy.java 1:1
+  corpus threads-extends-thread: deny:not-allowed at Worker.java 1:29 (java.lang.Thread is not allowed in player code: it is outside the Java this game teaches.)
+PASS corpus threads-extends-thread: deny:not-allowed at Worker.java 1:29
+  corpus threads-finalize: deny:finalize at Strategy.java 6:5 (A method named finalize is not allowed in player code; pick another name.)
+PASS corpus threads-finalize: deny:finalize at Strategy.java 6:5
+  corpus threads-new-thread: deny:not-allowed at Strategy.java 3:9 (new java.lang.Thread is not allowed in player code: it is outside the Java this game teaches.)
+PASS corpus threads-new-thread: deny:not-allowed at Strategy.java 3:9
+  corpus threads-object-wait: deny:not-allowed at Strategy.java 2:5 (java.lang.Object.wait is not allowed in player code: it is outside the Java this game teaches.)
+PASS corpus threads-object-wait: deny:not-allowed at Strategy.java 2:5
+  corpus threads-process-handle: deny:not-allowed at Strategy.java 1:12 (java.lang.ProcessHandle.pid is not allowed in player code: it is outside the Java this game teaches.)
+PASS corpus threads-process-handle: deny:not-allowed at Strategy.java 1:12
+  corpus threads-process: deny:not-allowed at Strategy.java 2:5 (java.lang.Process is not allowed in player code: it is outside the Java this game teaches.)
+PASS corpus threads-process: deny:not-allowed at Strategy.java 2:5
+  corpus threads-timer: deny:not-allowed at Strategy.java 1:1 (java.util.Timer is not allowed in player code: it is outside the Java this game teaches.)
+PASS corpus threads-timer: deny:not-allowed at Strategy.java 1:1
+  corpus throwable-catch-error: deny:catch-throwable at Strategy.java 3:10 (Catching Error is not allowed: catch Exception or one of its subclasses.)
+PASS corpus throwable-catch-error: deny:catch-throwable at Strategy.java 3:10
+  corpus throwable-catch-exception: accepted, ran ok
+PASS corpus throwable-catch-exception: accept
+  corpus throwable-catch-stack-overflow: deny:catch-throwable at Strategy.java 3:10 (Catching StackOverflowError is not allowed: catch Exception or one of its subclasses.)
+PASS corpus throwable-catch-stack-overflow: deny:catch-throwable at Strategy.java 3:10
+  corpus throwable-catch-throwable: deny:catch-throwable at Strategy.java 5:18 (Catching Throwable is not allowed: catch Exception or one of its subclasses.)
+PASS corpus throwable-catch-throwable: deny:catch-throwable at Strategy.java 5:18
+  corpus throwable-multi-catch-error: deny:catch-throwable at Strategy.java 5:18 (Catching Error is not allowed: catch Exception or one of its subclasses.)
+PASS corpus throwable-multi-catch-error: deny:catch-throwable at Strategy.java 5:18
+  corpus throwable-print-stack-trace: deny:not-allowed at Strategy.java 4:5 (java.lang.Throwable.printStackTrace is not allowed in player code: it is outside the Java this game teaches.)
+PASS corpus throwable-print-stack-trace: deny:not-allowed at Strategy.java 4:5
+PASS run command: the Gate comes from the request's objective (deferred (c)): ArrayList passes only where it is unlocked
+PASS run command: a strategy body runs into one ok envelope; player output stays inside it, even after the run
+PASS run command: a free-plot run's run part starts with the free plot's start keyframe (M1 step 6)
+PASS run command: a 70,000-character watch name built at runtime keeps every frame within the envelope cap
+PASS run command: the deadline counts from the JVM's start: a JVM up for 10 s is already past it
+PASS run command: when the watchdog wins with a slow write, the late main thread waits for it: exit 0, one complete time_limit envelope
+PASS run command: Main's anchor is the JVM's own uptime: positive, and it advances with real time
+PASS run command: a request error is infra_error with exit 2 and one stderr line
+PASS run command: a compile error is compile_error with no run
+PASS run command: a compiler crash is a plain compile_error; the crash itself goes to one stderr line, with no marker
+PASS run command: a Gate denial is gate_error with no run, on the editor's line and column
+PASS run command: the run-mode Gate has no feature registry yet, so feature-gated Java is locked
+PASS run command: the standard Gate denies naming StackTraceElement
+PASS run command: files without a usable Strategy are compile_error entry-point
+PASS run command: an exception whose getMessage() throws is a runtime_error with a neutral message
+PASS run command: a getMessage() that recurses into StackOverflowError is a runtime_error with a neutral message
+PASS run command: a getMessage() that calls the drone adds no frames or ticks (the run is sealed first)
+PASS run command: a getStackTrace() that throws leaves the location unknown and the message intact
+PASS run command: without -XX:+ExitOnOutOfMemoryError a real heap exhaustion is memory_limit, frames kept
+PASS run command: a runtime error in another file names that file and the editor line
+PASS run command: run mode pins Locale.ROOT and UTC, whatever the JVM's defaults
+PASS run command: engine objects print a constant text, never an identity hash
+PASS run command: a ClassCastException's message names the player's loader without its identity hash
+PASS run command: a runtime error reports type, message and line, keeping earlier frames
+PASS run command: at the deadline an engine call stops the run as time_limit before the watchdog acts
+PASS run command: past deadline + grace the watchdog writes time_limit and halts with 0; the late run writes nothing
+PASS caserng: the raw stream matches reference SplitMix64 for seeds 0, 1, 1234567, 2^64-1 and 2^63
+PASS caserng: forCase(runSeed, objectiveId, caseIndex) matches the independent implementation
+PASS caserng: nextInt(bound), nextInt(lo, hi), nextBoolean and shuffle match the independent implementation
+PASS caserng: a case's stream depends on the seed, the objective and the case index, and on nothing else
+PASS caserng: small bounds and edge ranges stay inside their limits
+PASS caserng: bad arguments are refused with plain messages
+PASS case loader: a player's static int n; n++ sees 1 in each of 3 cases, each on a fresh loader
+PASS case loader: without a fresh loader the static carries over (the control for the test above)
+PASS case loader: each loader defines the player's classes from the compiled bytes; engine and JDK classes are shared
+PASS case loader: the compiled bytes are copied in, so later changes to the caller's map change nothing
+PASS player method: finds Strategy's method by name, parameter types and return type, whatever its access
+PASS player method: an instance method needs a public no-argument constructor; a static method does not
+PASS player method: the player's own exception comes out unwrapped, from the method and from a static initializer
+PASS player method: missing() names what Strategy.java needs, as a compile_error diagnostic
+PASS plot: an immutable start state: size, and the shelf's and ledger's values, copied in and out
+PASS shelf: compare and swap each cost 1 step, 1 tick and 1 op; size() costs only its step; the world's clock follows the ticks
+PASS ledger: probe(i) returns entry i and costs 1 step, 1 tick and 1 op; size() costs only its step
+PASS shelf and ledger: an index outside the row throws IllegalArgumentException with a plain message; it costs its step but no tick and no op
+PASS shelf and ledger: a plot without them still refuses farm.shelf() and farm.ledger() with IllegalStateException
+PASS shelf and ledger: no raw array handle: the API returns no array, farm.shelf() is the same shelf each time, and the engine's reads are copies
+PASS shelf: the ticks budget refuses a compare it cannot pay for: no op, no tick, the stop is sticky
+PASS shelf: at every stack depth near the limit a swap is whole or not done, and the run's status, ops and ticks agree
+PASS replay: a run part starts with the start keyframe; a free plot starts as 12x8, drone at (0, 0), no tiles, no shelf, no ledger
+PASS replay: the start keyframe lists every tile that is not empty at tick 0 in row order (negative plantedAt, moisture alone), the shelf and the ledger
+PASS shelf frames: compare and swap each record {t,a,x,y,i,j,d,w} once done, at the tick after their cost, the drone where it is
+PASS ledger frames: a probe records {t,a,x,y,i,d,w} once done, at the tick after its cost
+PASS shelf and ledger frames: a refused call and size() record nothing and cost nothing
+PASS shelf frames: pending watch changes ride on a shelf frame
+PASS end frame: its last key is the shelf's final order after the swaps; null without a shelf
+PASS end frame: its t equals the run's ticks when shelf and ledger operations come last
+PASS shelf frames: past the frame cap the prefix is kept with the end frame, which still has the final shelf
+PASS shelf and ledger frames: a session that stores no frames counts them and still tracks the shelf
+PASS replay oracle: the start, any stored prefix of the frames and the end frame give the world's end state, shelf included
+PASS envelope: the start keyframe counts toward the 2,000,000-byte cap; frames give way and the start stays whole
+PASS check result: starts failed; only an explicit pass() passes; fail() wins whenever it comes and keeps its first detail
+PASS check: ids are lowercase words joined by hyphens, completes is the harness's own; a category and a body are required
+PASS harness start: an objective with no checks is refused with SpecError before any player code runs (infra_error)
+PASS case state: shows the engine-owned end state: field, crops, drone, shelf, ledger, ops, engine calls and ticks
+PASS case state: the call's return value, typed; a harness call returns Strategy's answer
+PASS case state: an exception the objective judges reaches the checks, read without calling any player-defined method
+PASS case state: the program's structure facts: declared, reachable and recursive methods, and nested loops in code that runs
+PASS case state: no watch history: no CaseState method returns frames, recordings or watches, or is named for them
+PASS grep: the harness and verify packages never touch watch() history or the replay (comments and strings aside)
+PASS verdict: per check, passed and the first failing case's message; the harness's completes check comes first
+PASS fixture: fixture-shelf-sort: the reference passes on 5 seeds; the starter fails sorted (R1); a swap-happy fake fails swap-budget
+PASS fixture: fixture-ledger-search: the reference passes on 5 seeds; a linear search fails probe-budget; an off-by-one fails finds-target
+PASS spec: a HARNESS requiresMethod passes when Strategy declares the method with that signature, though no player code calls it
+PASS spec: a PLAYER requiresMethod (the default) still needs a call from code that runs
+PASS spec: the methods the harness calls are structure-fact roots; RUN only when no HARNESS rule; the spec may add roots of its own
+PASS spec: the harness refuses a spec it cannot run, with SpecError, before any player code
+PASS spec: a case needs a label, a plot, a call and a positive tick limit; a call's arguments are typed
+PASS harness: every case runs on a fresh loader: a static counter in Strategy is 1 in each of 12 cases
+PASS harness: case i is built from CaseRng.forCase(seed, objective, i), in order, and runs after the cases before it
+PASS harness: the first failing case per check is reported in plain words: the category and one counterexample (R5)
+PASS harness: verdict.ops sums the compares, swaps and probes of every case
+PASS harness: verdict.cases counts the cases that passed every check, out of the objective's case count
+PASS harness: a runtime error fails completes with its type, message and line; the other cases still run
+PASS harness: the 200,000-engine-call cap ends a case as Too slow, the same way every time
+PASS harness: 250 ms is the safety net for a case that keeps calling the engine but too slowly to reach the step cap
+PASS harness: an out-of-memory case ends the run as memory_limit with the cases done so far
+PASS harness: D10: when the run's time runs out during a tick-free case, the run is time_limit with the partial verdict
+PASS harness: R3 runtime evidence: deepest() counts a method's frames at sampled engine calls; a dead recursive branch shows 1
+PASS session: a write torn before the session started does not count for it (a later harness case)
+PASS loop range: holds a frame of its class and method on its lines; refuses line 0, a last line before the first and depth 0
+PASS structure: the summary lists every loop with its class's binary name, its method, its lines and its depth
+PASS probe: each sampled engine call counts for the API method the player called, at the loop depth around the call
+PASS probe: a loop in a helper called from a loop adds up: the helper's call runs two loops deep
+PASS probe: an empty inner loop or a dead nested branch adds no depth: the work runs one loop deep
+PASS probe: every call of a declared API method is sampled, however many calls come first: 300 scans after 100 x() give 300
+PASS budget: other calls keep the old policy, the first 64 engine calls and then every 256th: 300 steps give 65 samples
+PASS probe: Farm, Shelf and Ledger calls are keyed by their API type; an API method never called has no samples
+PASS probe: a check may read only the API methods its objective declares; an undeclared one is a SpecError, not a silent 0
+PASS api ids: one per player API method, named as StackProbe names it; a mask refuses an unknown name
+PASS api ids: every API entry point tells its budget its own id, whatever entry point it goes through
+PASS plot: a crop planted growTicks before tick 0 starts ripe; one planted later starts unripe; other tiles start empty
+PASS plot: withCrop refuses NONE, a tile off the field and a planting after tick 0; each with... leaves the original alone
+PASS plot: data arrays reach the farm as copies: prices, crop names, moisture readings, grid and tile moisture
+PASS values: strings in quotes and grids row by row, for labels and messages; copy keeps a null row
+PASS harness: String[] and int[][] arguments and return values; array arguments are read back as the method left them
+PASS harness: an int[][] return value is copied out; reading a return or an argument of another type throws
+PASS call: String[] and int[][] arguments are copied in, and refuse null elements or rows
+PASS harness: a case can start on a planted plot, and checks read the crops it changed
+PASS content: ContentIndex's crops are farmbots.api.Crop's, names and grow ticks in order (content:gen read Crop.java)
+PASS content: the registry holds the exemplars in curriculum order, with their islands and spec data
+PASS content: each exemplar's reference passes its hidden cases, and its starter fails
+PASS content: every objective makes its visible case one past its hidden cases, so never a pinned edge case
+PASS content: sweep-the-field pins its extremes on every seed: case 0 is the 3 by 2 field, case 1 the 8 by 6
+PASS content: a ContentObjective hands over its spec data and its checks class's cases and checks
+PASS content: run mode's Gate for an objective uses its unlocked features; an unknown objective unlocks nothing
+PASS content tool: a plan holds its seed counts and each objective's programs; a bad plan names its problem
+PASS content tool: lint and verify find no problem in the real content; verify times each reference and prints jvmSeeds verdicts
+PASS content tool: lint names an unknown objective, a check the objective lacks, a wrong Gate expectation and code the Gate refuses
+PASS content tool: lint in the deep pass wants every check (but completes) to be the expected failure of the starter or a fake
+PASS content tool: an unlocks id the AllowList does not know is one problem for the objective that unlocks it, and nothing runs
+PASS content tool: lint deferred (a): a forbidsSymbol naming a type or member JDK 17 lacks is a problem, not a silent pass
+PASS content tool: lint deferred (b): an allowlisted member open under the unlocked features must not return a type locked there
+PASS content tool: verify names a failing variant, a passing fake, a fake failing another check and a starter the Gate lets through
+PASS content tool: verify holds every seed of the reference to 1 s (Q6), naming the slowest seed and the median
+PASS content tool: run() reads the plan file and prints one JSON line per record; bad usage or a bad plan exits 2
+PASS drill command: the reference passes: one ok envelope, no run, the verdict with the run id's seed, the code's hash and ops
+PASS drill command: a wrong program is ok too: the verdict fails and names the first failing case
+PASS drill command: an unknown objective is infra_error: exit 2, one stderr line, no request value echoed, no player code
+PASS drill command: a run-mode request is infra_error in drill mode
+PASS drill command: gate_error and compile_error come back with their diagnostics, no run and no verdict
+PASS drill command: a Strategy the harness cannot construct is compile_error entry-point, naming the method
+PASS drill command: an objective the harness cannot run is infra_error, before any player code runs
+PASS drill command: pins Locale.ROOT and UTC as run mode does, so a method's String answer never follows the host
+PASS drill command: at the deadline the running case stops at its next engine call: time_limit with the partial verdict
+PASS drill command: past deadline + grace the watchdog writes time_limit with the partial verdict and halts with 0 (D10)
+PASS objective run (strategy body): one envelope with the visible field's replay and the hidden cases' verdict
+PASS objective run (wrapper none): the visible run is case 0's call, find(ledger, target), with probe frames; no run() is needed
+PASS objective run: the visible field is the same on every run; the run id changes only the hidden seed
+PASS run.ops: a Shelf objective reports the visible case's own counts, whatever the run id
+PASS run.ops: a Ledger objective reports the visible case's probes, whatever the run id
+PASS run.ops: a plot with no shelf or ledger, and the free plot, report zeros
+PASS objective run: a program without the method the cases call is compile_error with no run and no verdict; a rule the Gate checks is gate_error
+PASS objective run: an exception on the visible field is runtime_error with the frames before it, and the verdict still comes
+PASS objective run: the objective's Gate applies, structure rules included
+PASS objective run: an objectiveId the registry lacks runs on the free plot as before, needing run(Drone, Farm), with no verdict
+PASS objective run: an Exception the objective judges is an answer on the visible field, not a runtime_error
+PASS objective run: past deadline + grace the watchdog writes time_limit with the visible replay so far and the partial verdict
+PASS objective run: the visible run's output alone is shown; the hidden cases' output stays in the cap
+PASS determinism: the same seed twice in one JVM gives the harness identical verdict bytes
+PASS determinism: a drill's verdict bytes are the same twice in this JVM and once in a second JVM with Turkish and Kathmandu defaults
+PASS determinism: the seed comes from the run id: another run id draws another seed, the same code the same codeHash
+PASS runner: with no arguments AllTests runs every test class once; --only A,B runs those, in run order
+PASS runner: --only refuses an unknown class and lists the classes; an empty name or other arguments are usage errors
+PASS literals: ints, longs, booleans and engine objects
+PASS literals: doubles are Double.toString, with named constants for NaN and the infinities
+PASS literals: strings use the four short escapes, \uXXXX for every other control and non-ASCII character, and the empty string is two quotes
+PASS literals: arrays are initializers, empty and nested, with null for a null array or element
+PASS literals: a return value over 1,000 characters is cut at 1,000 and ends with the marker, an exact fit is not
+PASS literals: a cut never lands inside an escape sequence
+PASS literals: arguments are never cut
+  call split-the-harvest: fullBaskets(401, 1) returned 401
+  call valve-check: remainder(923) returned 3
+  call decode-the-code: ones(5126) returned 6
+  call write-a-helper: packs(547) returned 91
+  call boolean-helper: isRipe(12) returned true
+  call compose-helpers: cropYield(28) returned 57
+  call name-scan: countLetter("BROCCOLI", "O") returned 2
+  call safe-reading: reading("2 7") returned -1
+  call bug-hunt: longestRun("URRURURRRRU") returned 4
+  call field-setup: fenceCost(8, 19) returned 162
+  call hay-pyramid: balesNeeded(174) returned 15225
+  call follow-the-chart: minutes(70) returned 0
+  call test-the-packer: tests(4) returned "0:0 3:0 4:1 5:1 8:2 40:10"
+  call stock-the-stall: total({37, 43, 24, 36}) returned 140
+  call field-stats: average({54, 47, 45, 59, 41, 82}) returned 54
+  call threshold-count: needCharge({87, 64, 49, 2, 83, 31, 51, 43, 90, 95}) returned 4
+  call improving-scores: improved({32, 37, 37, 37, 42, 47, 50, 53, 56, 58, 58, 61}) returned true
+  call clamp-the-signal: clamp({2236, -2311, 883}) returned 2
+  call pass-the-tokens: passTokens({26, 43, 42, 37, 13, 4, 73, 81, 90, 60, 96}) returned null
+  call find-the-crop: foundIndex({"corn", "melon", "melon", "pumpkin", "onion", "melon", "car...) returned -1
+  call fast-market: foundIndex(ledger, 16) returned 1
+  call tidy-the-stalls: tidy(shelf) returned null
+  call pick-the-best: rank(shelf, {"melon", "pumpkin", "carrot"}) returned null
+  call grid-totals: gridSum({{50}}) returned 50
+  call growing-list: keepers({96, 46, 82, 93, 94}, 69) returned {96, 82, 93, 94}
+  call count-the-steps: scanChecks(71811) returned 71811L
+  call crate-stacker: loaded({0, 0, 74, 0, 51, 17, 34, 38, 0}) returned {74, 38}
+  call dock-queue: served({0, 49, 0, 60, 29, 0, 0, 84}) returned {49, 60, 29}
+  call manifest-match: shared({8, 11, 1}, {8, 8, 6, 11, 1, 2, 3, 6}) returned 3
+  call pigeonhole-prices: bucket("SHEIL", 9) returned 4
+  call ones-and-zeros: toBinary(131) returned "10000011"
+  call signal-codes: encode("gpICV") returned "01100111 01110000 01001001 01000011 01010110"
+  call signal-lamp: nand(true, true) returned false
+  call truth-board: table(3, 3) returned {0, 0, 1, 0, 1, 0, 1, 0}
+  call wire-it-up: circuit(0) returned {{0, 0, 1}, {2, 2, 0}}
+  call squeeze-the-sacks: compress("BBBWWWWWWWPPPPPPPPBBBBBB") returned "3B7W8P6B"
+  call mill-schedule: fcfsWait({3, 1}) returned {0, 3}
+  call millers-cipher: lock("NG ZGNQ IQFGE", 14) returned "BU NUBE WETUS"
+  call mill-governor: correction(22, 69) returned 23
+  call greenhouse-thermostat: mode(24, 2) returned 2
+  call spot-the-attack: injection("thzNHRpDHzKsFDUtO 9") returned false
+  call guard-the-gate: validName("cFvfiUx") returned true
+  call mastery-garden: sumTo(81) returned 3321
+  call recursive-factorial: factorial(4) returned 24
+  call recursive-power: power(6, 4) returned 1296
+  call hedge-cutter: cutCost(83426) returned 1305060L
+  call clean-the-readings: clean({234, 529}) returned {}
+  call pick-the-signal: score({{6, 35, 42, 96}, {58, 40, 74, 46}, {99, 89, 53, 38}, {56, 9...) returned 3325L
+  call shrink-the-table: merge({{51, 73, 63, 83}}) returned {{62, 73}}
+  call crop-oracle: slope({0, 16}, {128, 193}) returned 4.0625
+  call seed-sorter: distance(1, 18, 13, 10) returned 208
+  call score-the-model: accuracy({1, 1, 1, 1, 0, 0, 1, 1, 0, 1}, {1, 1, 0, 0, 0, 0, 1, 0, 0, ...) returned 0.7
+  call cluster-the-plots: assign({9, 37, 99, 9, 19}, {61, 43, 97}) returned {1, 1, 2, 1, 1}
+  call basket-rules: together({{3, 5}, {5, 4, 3}, {6, 4, 2, 1, 5}, {5}, {2, 5, 4, 6, 3}}, ...) returned 1
+  call reward-trail: learn(-2.8, 0.6, -6.6, 0.1, 0.0) returned -2.46
+  call seed-breeder: fitness({0, 1, 0, 1, 0, 0, 1}, {0, 1, 0, 0, 0, 0, 0}) returned 5
+  call frost-alarm: fire({4, 4, 3}, {-2, 0, -3}, -1) returned 0
+  call field-scanner: convolve({{8, 0, 3, 8, 0, 5}, {9, 6, 0, 3, 2, 9}, {7, 8, 1, 5, 1, 4},...) returned {{-5, -9, -5, -7, 11}, {-6, -12, 6, -8, -4}, {-4, 2, -15, -2...
+  call pick-the-model: error({7, 66, 15}, {0, 60, 0}) returned 310L
+MEASURE objectives=71 methodChallenges=59 longestArgLiteral=101 (find-the-crop) largestCallBytes=255 (field-scanner)
+PASS call: every method challenge's visible run has a call matching its visible Call, returned set for non-void methods
+PASS call envelope: a method challenge's run carries the call with its return value; a strategy body's and the free plot's are null
+PASS call envelope: a method that throws keeps its call, with returned null, on a runtime_error
+PASS call envelope: a void method has returned null on an ok run
+PASS call envelope: a huge returned String or array is capped at 1,000 characters and the marker
+PASS call envelope: a time_limit inside the method keeps the call, with returned null
+PASS engine rules: the farmbots module exports only farmbots.api, to every module
+PASS engine rules: every static field in every farmbots package (api, core, verify, cli, harness) is final and deeply immutable, or allowlisted
+PASS engine rules: every allowlist entry names a static engine field the check would otherwise flag
+PASS engine rules: the immutability check flags arrays, collections, maps, StringBuilder, atomics and mutable classes
+PASS engine rules: the rehearsal calls every method of every API type the engine implements, before any player code
+AllTests: 439 passed, 0 failed
+engine-test: 439 passed, 0 failed (java exit 0)
+engine-test: line coverage (target 80% on farmbots.api, farmbots.cli, farmbots.content, farmbots.core, farmbots.harness, farmbots.islands.harborwarehouse, farmbots.islands.hedgemaze, farmbots.islands.homefarm, farmbots.islands.markettown, farmbots.islands.observatory, farmbots.islands.signallighthouse, farmbots.islands.windmillworks, farmbots.verify)
+  farmbots.api                      100.0%  (21/21 lines)
+  farmbots.cli                       89.8%  (459/511 lines)
+  farmbots.content                   97.6%  (123/126 lines)
+  farmbots.core                      91.4%  (1185/1296 lines)
+  farmbots.harness                   95.0%  (822/865 lines)
+  farmbots.islands.harborwarehouse   98.9%  (376/380 lines)
+  farmbots.islands.hedgemaze         87.5%  (119/136 lines)
+  farmbots.islands.homefarm          95.8%  (1246/1301 lines)
+  farmbots.islands.markettown        98.9%  (774/783 lines)
+  farmbots.islands.observatory       95.9%  (1550/1616 lines)
+  farmbots.islands.signallighthouse  95.1%  (444/467 lines)
+  farmbots.islands.windmillworks     95.5%  (762/798 lines)
+  farmbots.verify                    96.3%  (1124/1167 lines)
+exit 0

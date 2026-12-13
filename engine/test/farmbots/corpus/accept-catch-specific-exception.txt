@@ -1,0 +1,16 @@
+# Catching a specific unchecked exception is plain IB-style Java.
+group: accept
+spike: accept-catch-specific-exception
+wrapper: none
+expect: accept
+--- Strategy.java
+public class Strategy {
+    public void run(Drone drone, Farm farm) {
+        int[] rows = new int[farm.height()];
+        try {
+            rows[rows.length] = 1;
+        } catch (ArrayIndexOutOfBoundsException e) {
+            drone.plant(Crop.WHEAT);
+        }
+    }
+}

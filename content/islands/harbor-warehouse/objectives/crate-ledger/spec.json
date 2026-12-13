@@ -1,0 +1,24 @@
+{
+  "id": "crate-ledger",
+  "title": "Crate Ledger",
+  "ib": {
+    "primary": "B4.1.4",
+    "subskills": ["insert a value into a binary search tree", "search a tree along one path", "delete a leaf, a node with one child and a node with two", "read a tree in pre-order"]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    { "kind": "requiresMethod", "method": "shape", "params": ["int[]", "int[]"], "returns": "int[]", "caller": "harness" },
+    { "kind": "requiresMethod", "method": "lookups", "params": ["int[]", "int[]"], "returns": "int[]", "caller": "harness" }
+  ],
+  "roots": [],
+  "readOnly": ["Strategy.java", "TreeNode.java"],
+  "hints": [
+    "In a binary search tree every node has smaller values in its left subtree and larger values in its right subtree. An empty tree is null. insert and contains follow one path down from the root: compare the value with the node's value and go left or right. insert and remove return the root, because the root can change.",
+    "Let each method call itself on root.left or root.right. insert: an empty spot gets a new node; a smaller value goes left, a larger one goes right, an equal one changes nothing; return the root. contains: a null tree is false, an equal value is true, otherwise search one side. remove: find the node first. A leaf goes away, and a node with one child is replaced by that child. A node with two children takes the smallest value of its right subtree (walk left until there is no more left), and then that value is removed from the right subtree.",
+    "public TreeNode insert(TreeNode root, int value) {\n    if (root == null) {\n        return new TreeNode(value);\n    }\n    if (value < root.value) {\n        root.left = insert(________, value);\n    } else if (value > root.value) {\n        root.right = insert(________, value);\n    }\n    return root;\n}"
+  ],
+  "starter": { "fails": "shape-right" },
+  "fakes": []
+}

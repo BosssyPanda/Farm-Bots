@@ -18,17 +18,23 @@ import { SCENE_THEME } from "@/components/world/scene/sceneTheme";
 import { useReducedMotion } from "@/components/world/scene/useReducedMotion";
 import { WorldCanvas } from "@/components/world/scene/WorldCanvas";
 import { WORLD_STRINGS as S, islandSceneLabel } from "@/components/world/worldStrings";
+import type { CameraRequest } from "@/lib/stores/cockpit";
+import type { SkyValues } from "@/lib/stores/sky";
 import type { WorldInsets } from "./insets";
-import { LazyIslandContents, LazyMapContents } from "./lazyContents";
+import { BLOCKY_CANVAS } from "@/components/world/host/blockyCanvas";
+import { LazyBlockyContents, LazyIslandContents, LazyMapContents } from "./lazyContents";
 import {
+  useStageCameraRequest,
   useStageMapHighlight,
   useStageReplay,
+  useStageReplyPassed,
   useStageRunPhase,
+  useStageSky,
   useStageSuggestedNext,
   useStageWorldInsets,
 } from "./stageInputs";
 import { stageRunFor } from "./stageRun";
-import type { StageShown } from "./stageView";
+import type { IslandLook, StageShown } from "./stageView";
 
 export interface StageCanvasProps {
   readonly view: StageShown;
@@ -36,6 +42,7 @@ export interface StageCanvasProps {
 
 interface StageState {
   readonly islandId: IslandId | null;
+  readonly look: IslandLook | null;
   readonly activity: SceneActivity;
   readonly reducedMotion: boolean;
   /** Null until the WebGL probe has run. */
@@ -44,6 +51,14 @@ interface StageState {
   readonly highlighted: IslandId | null;
   readonly suggested: IslandId | null;
   readonly runPhase: RunPhase;
+  /** The latest reply passed: the block island's win moment at its replay's end. */
+  readonly passed: boolean;
+  /** The reply is a method challenge's (run.call set): the block island moves nothing for it. */
+  readonly callReply: boolean;
+  /** The kit's latest Tour or Reset view request, for the block island's rig. */
+  readonly cameraRequest: CameraRequest | null;
+  /** The kit's Sky popover values, for the block island's light. */
+  readonly sky: SkyValues;
   readonly replay: IslandReplay;
   readonly island: IslandViewState;
   readonly mapReady: boolean;
@@ -56,6 +71,7 @@ interface StageState {
  */
 function useStageState(view: StageShown): StageState {
   const islandId = view.kind === "island" ? view.id : null;
+  const look = view.kind === "island" ? view.look : null;
   const [activity] = useState(createSceneActivity);
   const [mapReady, setMapReady] = useState(false);
   const stageReplay = useStageReplay();
@@ -69,7 +85,11 @@ function useStageState(view: StageShown): StageState {
   const highlighted = useStageMapHighlight();
   const suggested = useStageSuggestedNext();
   const runPhase = useStageRunPhase();
-  return { islandId, activity, reducedMotion, webgl, insets, highlighted, suggested, runPhase, replay, island, mapReady, onMapReady: setMapReady };
+  const passed = useStageReplyPassed();
+  const cameraRequest = useStageCameraRequest();
+  const sky = useStageSky();
+  const callReply = (stageRun.run?.call ?? null) !== null;
+  return { islandId, look, activity, reducedMotion, webgl, insets, highlighted, suggested, runPhase, passed, callReply, cameraRequest, sky, replay, island, mapReady, onMapReady: setMapReady };
 }
 
 /** The area the docked panels leave visible; the 2D board and the pin note sit inside it. */
@@ -81,9 +101,36 @@ function VisibleArea({ insets, children }: { readonly insets: WorldInsets; reado
   );
 }
 
+/** The island in its approved block look: the kit's right-hand reserve frames it as in the sample. */
+function BlockyContents({ stage, islandId }: { readonly stage: StageState; readonly islandId: IslandId }): ReactElement {
+  return (
+    <LazyBlockyContents
+      key={islandId}
+      islandId={islandId}
+      activity={stage.activity}
+      reducedMotion={stage.reducedMotion}
+      reserve={stage.insets.right}
+      plot={stage.replay.field.plot}
+      clock={stage.replay.clock}
+      replyPassed={stage.passed}
+      callReply={stage.callReply}
+      cameraRequest={stage.cameraRequest}
+      sky={stage.sky}
+      onReady={stage.island.onReady}
+    />
+  );
+}
+
 /** Inside the canvas: the view's contents, each loaded on first use; frames hold while that code loads. */
 function StageContents({ stage }: { readonly stage: StageState }): ReactElement {
   const { islandId, activity, reducedMotion, insets } = stage;
+  if (islandId !== null && stage.look === "blocky") {
+    return (
+      <Suspense fallback={<FrameHold activity={activity} />}>
+        <BlockyContents stage={stage} islandId={islandId} />
+      </Suspense>
+    );
+  }
   return (
     <Suspense fallback={<FrameHold activity={activity} />}>
       {islandId === null ? (
@@ -154,7 +201,13 @@ export function StageCanvas({ view }: StageCanvasProps): ReactElement {
   return (
     <div className={styles.stageRoot} style={SCENE_THEME} data-stage-view={view.kind} {...regionProps(stage, label)}>
       {webgl === true ? (
-        <WorldCanvas activity={stage.activity} reducedMotion={stage.reducedMotion} label={islandId === null ? label : undefined} whenLost={fallback}>
+        <WorldCanvas
+          activity={stage.activity}
+          reducedMotion={stage.reducedMotion}
+          maxDpr={stage.look === "blocky" ? BLOCKY_CANVAS.maxDpr : undefined}
+          label={islandId === null ? label : undefined}
+          whenLost={fallback}
+        >
           <StageContents stage={stage} />
         </WorldCanvas>
       ) : null}

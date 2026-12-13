@@ -1,0 +1,10 @@
+# forbidsSymbol: an objective that teaches sorting forbids the library sort (STYLE.md section 1).
+group: structure
+rule: forbidsSymbol java.util.Arrays#sort
+expect: deny:forbidden-symbol
+at: 2:1
+message: java.util.Arrays.sort
+--- Strategy.java
+int[] values = {3, 1, 2};
+java.util.Arrays.sort(values);
+drone.watch("smallest", values[0]);

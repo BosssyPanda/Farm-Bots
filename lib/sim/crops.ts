@@ -57,3 +57,37 @@ export function stage(tile: TileState, tick: number): GrowthStage {
   if (elapsed >= CROP_GROW_TICKS[tile.crop]) return "ripe";
   return elapsed === 0 ? "sprout" : "growing";
 }
+
+/**
+ * The block field's look for a tile (look-samples commit 6362a5d, blocky/bits.js STAGE): 0 empty, 1 sprout
+ * (4 small plants), 2 growing (6 taller plants), 3 ripe (9 full plants).
+ */
+export type CropStage = 0 | 1 | 2 | 3;
+
+export interface CropStageTable {
+  /** Ticks after planting from which the tile shows stage 2. Stage 1 shows before it; stage 3 from the grow ticks. */
+  readonly growingFrom: number;
+}
+
+/**
+ * Stage tables per crop (port plan D6). The sample has wheat only and ripens it by script; real crops ripen
+ * by tick, so each crop shows its sprout for the first half of its grow time, rounded up. Tuning, not
+ * contract: the founder's look check (f) on the block looks may move these.
+ */
+export const CROP_STAGE_TABLES: Readonly<Record<GrowingCrop, CropStageTable>> = Object.freeze({
+  WHEAT: Object.freeze({ growingFrom: 2 }),
+  CORN: Object.freeze({ growingFrom: 3 }),
+  PUMPKIN: Object.freeze({ growingFrom: 5 }),
+  CARROT: Object.freeze({ growingFrom: 3 }),
+});
+
+/** The tile's look in the block field at the tick. Throws, like growth(), on a tile that breaks the contract. */
+export function cropStage(tile: TileState, tick: number): CropStage {
+  if (tile.crop === "NONE") {
+    checkTick(tick);
+    return 0;
+  }
+  const elapsed = elapsedTicks(tile, tick);
+  if (elapsed >= CROP_GROW_TICKS[tile.crop]) return 3;
+  return elapsed >= CROP_STAGE_TABLES[tile.crop].growingFrom ? 2 : 1;
+}

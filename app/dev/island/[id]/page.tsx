@@ -1,8 +1,9 @@
 /**
  * /dev/island/[id] (brief-ui-w3b addendum 2): the full island screen for any registry island,
- * whatever its availability: the top bar, the Concepts column and, later, the cockpit. The run
- * loop is tested here from now on; it is never shown to the founder, and app/dev/layout.tsx
- * answers 404 in production. Named and labelled as a dev page, like /dev/ui.
+ * whatever its availability. Home Farm shows the Foreman's kit over its world, with runs from the
+ * FIXTURE transport (brief-ui-w5-kitprep item 4; the gate is components/screens/kitIsland/kitIslands.ts);
+ * the other islands keep the top bar and the Concepts column. app/dev/layout.tsx answers 404 in
+ * production. Named and labelled as a dev page, like /dev/ui.
  *
  * ?arrangement=docked|floating overrides the tokens.json panel arrangement: dev pages only.
  */
@@ -13,8 +14,11 @@ import { FixtureChip } from "@/components/screens/FixtureChip";
 import { ISLAND_COPY, devIslandPageTitle } from "@/components/screens/island/copy";
 import { IslandScreen } from "@/components/screens/island/IslandScreen";
 import { islandFromParams, type IslandParams } from "@/components/screens/island/route";
+import { KitIslandPage } from "@/components/screens/kitIsland/KitIslandPage";
+import { hasKitScreen } from "@/components/screens/kitIsland/kitIslands";
 import { Badge } from "@/components/ui/Badge";
 import { ISLAND_IDS } from "@/components/world/islands/registry";
+import { challengeParamOf } from "@/lib/ui/kit/challengeParam";
 import type { IslandId } from "@/fixtures/engine/first-pass/types";
 
 interface DevIslandPageProps {
@@ -35,7 +39,9 @@ export async function generateMetadata({ params }: Pick<DevIslandPageProps, "par
 
 export default async function DevIslandPage({ params, searchParams }: DevIslandPageProps): Promise<ReactElement> {
   const island = await islandFromParams(params);
-  const arrangement = arrangementParam((await searchParams).arrangement);
+  const query = await searchParams;
+  const arrangement = arrangementParam(query.arrangement);
+  if (hasKitScreen(island.id)) return <KitIslandPage island={island} kitKind="fixture" challengeParam={challengeParamOf(query)} arrangement={arrangement} />;
   const chips = (
     <>
       <Badge caps={false}>{ISLAND_COPY.devPage}</Badge>

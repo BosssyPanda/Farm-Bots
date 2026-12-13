@@ -1,0 +1,24 @@
+{
+  "id": "assembly-bench",
+  "title": "Assembly Bench",
+  "ib": {
+    "primary": "B3.1.4",
+    "subskills": ["define a class with private variables", "write a constructor that sets the starting state", "write two constructors with different parameters", "create objects with new"]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    { "kind": "requiresMethod", "method": "trips", "params": ["int", "int[]"], "returns": "int[]", "caller": "harness" },
+    { "kind": "requiresMethod", "method": "label", "params": ["String", "int"], "returns": "String", "caller": "harness" }
+  ],
+  "roots": [],
+  "readOnly": ["Strategy.java"],
+  "hints": [
+    "A constructor has the same name as its class and no return type. The class needs two of them: one takes a name and a fuel amount, the other takes only a name. Look at what each tractor must remember: its name, its fuel and the tiles it has driven.",
+    "Make three private variables. The first constructor stores both arguments with this.name = name and this.fuel = fuel. The second stores the name and sets the fuel to 10. drive works out how many tiles it can do (the smaller of the tiles asked for and the fuel left), takes that from the fuel, adds it to the tiles driven and returns it. describe joins the name, a space and (fuel N).",
+    "public Tractor(String name) {\n    this.name = name;\n    this.fuel = ________;\n}\n\npublic int drive(int tiles) {\n    int driven = tiles;\n    if (driven > ________) {\n        driven = ________;\n    }\n    fuel = fuel - driven;\n    tilesDriven = tilesDriven + driven;\n    return driven;\n}"
+  ],
+  "starter": { "fails": "trips-right" },
+  "fakes": []
+}

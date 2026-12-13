@@ -1,0 +1,17 @@
+# M1 step 3 acceptance: Class.forName loads a class by name.
+group: reflection
+spike: deny-class-forname
+wrapper: none
+expect: deny:not-allowed
+at: 4:13
+message: java.lang.Class.forName
+--- Strategy.java
+public class Strategy {
+    public void run(Drone drone, Farm farm) {
+        try {
+            Class.forName("x");
+        } catch (ClassNotFoundException e) {
+            drone.plant(Crop.WHEAT);
+        }
+    }
+}

@@ -1,0 +1,280 @@
+"use client";
+/**
+ * The Foreman's kit over the island (brief-ui-w5-kitprep item 4; Update 5): the kit screen in place of the old
+ * island bar and Concepts column, on the world the AppShell draws behind it. On /island/home-farm runs go to
+ * /api/run on the live kit; on /dev/island/home-farm they answer from the FIXTURE kit, and only there does the
+ * clipboard carry the "Fixture run" stamp. The page says which kit it expects (kitKind); a provider that hands
+ * out the other kind throws RunKitKindMismatchError, so a FIXTURE run never shows unstamped. The sign shows
+ * content's goal line (the page reads it on the server). The pieces are wired to the app:
+ * Run and Run again to the page's loop (on a pass the results card opens after the celebration, and the plank
+ * stays busy until then: useResultsDelay), Next challenge to the island's next challenge in place
+ * (useNextChallenge; the island's last has none), Close and Escape to the end of the result, the Sky plate to the sky
+ * store, the sound plate to the settings store's mute (the audio bus follows it), Tour and Reset view to
+ * camera requests for [world]'s camera, the code to the session's editor files through the kit editor (a
+ * challenge opens on its last submitted code from the save, else its starter), the level, XP and coins to the save,
+ * and what the clipboard covers to the world insets. The single-letter keys stay on until the Settings
+ * switch lands (cut until after the reset).
+ */
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from "react";
+import { CODE_AREA_CLASS, CodeLines, type CodeClipboardProps } from "@/components/screens/kit/CodeClipboard";
+import { KIT_COPY } from "@/components/screens/kit/copy";
+import { KitScreen, type KitScreenProps } from "@/components/screens/kit/KitScreen";
+import type { SkyPlateProps } from "@/components/screens/kit/Plates";
+import type { PlayerFile } from "@/fixtures/engine/first-pass/types";
+import { KitEditor } from "@/lib/editor/KitEditor";
+import { requestMonaco } from "@/lib/editor/monacoLoad";
+import { requestCamera } from "@/lib/stores/cockpit";
+import { openChallenge, selectEditorFiles, setEditorFile, useSessionStore } from "@/lib/stores/session";
+import { selectMuted, toggleMuted, useSettingsStore } from "@/lib/stores/settings";
+import { selectSkyCycle, selectSkyTime, selectSkyWeather, setCycle, setTime, setWeather, useSkyStore, type SkyTime } from "@/lib/stores/sky";
+import { codeFontFamily } from "@/lib/ui/fonts";
+import type { KitChallenge } from "@/lib/ui/kit/challenge";
+import { openingFiles } from "@/lib/ui/kit/openingCode";
+import { useClipboardFold, type ClipboardFold } from "@/lib/ui/kit/useClipboardFold";
+import { useScreenKeys } from "@/lib/ui/kit/useScreenKeys";
+import type { KitIsland, KitViewModel } from "@/lib/ui/kit/viewModel";
+import { useMotionPolicy } from "@/lib/ui/motionPolicy";
+import type { RunKitKind } from "@/lib/ui/run/runKit";
+import { useRunKitGetter } from "@/lib/ui/run/runKitContext";
+import { useSaveSnapshot } from "@/lib/ui/saveHooks";
+import { KIT_ISLAND_COPY } from "./copy";
+import { CELEBRATION_PLANK, markedLinesOf, plankOf, printoutOf, resultRows, statusOf } from "./kitProps";
+import { useClipboardInsets } from "./useClipboardInsets";
+import { useKitRun, type KitRun } from "./useKitRun";
+import { useNextChallenge } from "./useNextChallenge";
+import { useOpenChallenge } from "./useOpenChallenge";
+import { useResultsDelay } from "./useResultsDelay";
+
+export interface KitIslandScreenProps {
+  readonly island: KitIsland;
+  /** The island's challenges in island order; the clipboard holds one (useOpenChallenge picks which). */
+  readonly challenges: readonly KitChallenge[];
+  /** The page's ?challenge= value, or null when there is none. */
+  readonly challengeParam: string | null;
+  /** The kit the page's provider must hand out: "live" on the player route, "fixture" on the dev page. */
+  readonly kitKind: RunKitKind;
+}
+
+/** The page expected one kit and its provider handed out the other. */
+export class RunKitKindMismatchError extends Error {
+  constructor(expected: RunKitKind, actual: RunKitKind) {
+    super(`The island kit screen expected the ${expected} run kit, and the page's provider handed out the ${actual} kit.`);
+    this.name = "RunKitKindMismatchError";
+  }
+}
+
+/** The clipboard's stamp: "Fixture run" on the FIXTURE kit only, never on a player route. */
+function stampOf(kind: RunKitKind): string | null {
+  return kind === "fixture" ? KIT_ISLAND_COPY.fixtureTag : null;
+}
+
+interface EditorFile {
+  /** The challenge the file belongs to: the editor starts a fresh history when it changes (Next challenge). */
+  readonly document: string;
+  readonly name: string;
+  readonly code: string;
+  readonly onChange: (code: string) => void;
+}
+
+interface Panels {
+  readonly hintOpen: boolean;
+  readonly skyOpen: boolean;
+  readonly printoutOpen: boolean;
+  readonly toggleHint: () => void;
+  readonly toggleSky: () => void;
+  readonly togglePrintout: () => void;
+  readonly closePopovers: () => void;
+}
+
+/** The clipboard shows the objective's first file the player can edit (every Home Farm objective has one: Strategy.java). */
+function editableFile(files: readonly PlayerFile[], objectiveId: string): PlayerFile {
+  const file = files.find((candidate) => candidate.readOnly !== true);
+  if (file === undefined) throw new Error(`objective "${objectiveId}" has no file the player can edit`);
+  return file;
+}
+
+/**
+ * Opens the challenge in the session once the save is read, on its last submitted code, else its starter
+ * (openingFiles), and gives those files for the clipboard to show until the session holds them. A challenge
+ * this session has edits for keeps them (openChallenge). While the save is read: null (the clipboard shows the
+ * starter, and Run waits for the save anyway).
+ */
+function useOpenInSession(challenge: KitChallenge): readonly PlayerFile[] | null {
+  const snapshot = useSaveSnapshot();
+  const opening = useMemo(() => openingFiles(challenge, snapshot), [challenge, snapshot]);
+  const { id } = challenge;
+  useEffect(() => {
+    if (opening !== null) openChallenge({ id, starter: opening });
+  }, [id, opening]);
+  return opening;
+}
+
+/** The session's files for the challenge, or `opening` (what it opens on) until the session holds them. */
+function useEditorFile(objectiveId: string, opening: readonly PlayerFile[]): EditorFile {
+  const files = useSessionStore(selectEditorFiles(objectiveId)) ?? opening;
+  const file = editableFile(files, objectiveId);
+  const name = file.name;
+  const onChange = useCallback((code: string): void => setEditorFile(objectiveId, name, code), [objectiveId, name]);
+  return { document: objectiveId, name, code: file.content, onChange };
+}
+
+function usePanels(): Panels {
+  const [hintOpen, setHintOpen] = useState(false);
+  const [skyOpen, setSkyOpen] = useState(false);
+  const [printoutOpen, setPrintoutOpen] = useState(true);
+  const toggleHint = useCallback((): void => setHintOpen((open) => !open), []);
+  const toggleSky = useCallback((): void => setSkyOpen((open) => !open), []);
+  const togglePrintout = useCallback((): void => setPrintoutOpen((open) => !open), []);
+  const closePopovers = useCallback((): void => {
+    setHintOpen(false);
+    setSkyOpen(false);
+  }, []);
+  return { hintOpen, skyOpen, printoutOpen, toggleHint, toggleSky, togglePrintout, closePopovers };
+}
+
+/**
+ * Picking a time stops the day cycle first, as the approved sample's popover does (its ui:time handler turns
+ * the cycle off, then sets the preset). Otherwise the Day cycle switch would still read "on" while the island,
+ * which follows the same rule, has stopped cycling.
+ */
+function pickTime(time: SkyTime): void {
+  setCycle(false);
+  setTime(time);
+}
+
+function useSky(panels: Panels): SkyPlateProps {
+  const time = useSkyStore(selectSkyTime);
+  const cycle = useSkyStore(selectSkyCycle);
+  const weather = useSkyStore(selectSkyWeather);
+  return { open: panels.skyOpen, onToggle: panels.toggleSky, time, onTime: pickTime, cycle, onCycle: setCycle, weather, onWeather: setWeather };
+}
+
+/** Where the results card is: none, a pass celebrating before its card opens, or the card open. */
+interface ResultsState {
+  readonly open: boolean;
+  readonly celebrating: boolean;
+}
+
+function useKitKeys(model: KitViewModel, run: KitRun, panels: Panels, fold: ClipboardFold, results: ResultsState): void {
+  useScreenKeys(
+    {
+      letters: true,
+      blocked: false,
+      hasHint: model.objective !== null && model.objective.hint !== null,
+      popoverOpen: panels.hintOpen || panels.skyOpen,
+      resultsOpen: results.open,
+      canRun: model.runBlock === null && !results.celebrating,
+    },
+    {
+      onRun: run.run,
+      onClosePopover: panels.closePopovers,
+      onCloseResults: run.closeResults,
+      onMute: toggleMuted,
+      onToggleHint: panels.toggleHint,
+      onFoldClipboard: fold.toggleByPlayer,
+      onResetView: () => requestCamera("reset"),
+    },
+  );
+}
+
+function useClipboard(model: KitViewModel, file: EditorFile, panels: Panels, fold: ClipboardFold, tag: string | null): CodeClipboardProps {
+  const marked = markedLinesOf(model.markedLine, file.name);
+  const printout = printoutOf(model.printout);
+  const editor = (
+    <KitEditor
+      code={file.code}
+      fileName={file.name}
+      onChange={file.onChange}
+      diagnostics={model.diagnostics}
+      label={`${file.name} ${KIT_ISLAND_COPY.editorLabel}`}
+      fontFamily={codeFontFamily}
+      fallback={<CodeLines code={file.code} marked={marked} />}
+      className={CODE_AREA_CLASS}
+      markedLine={marked[0] ?? null}
+      documentKey={file.document}
+    />
+  );
+  return {
+    fileName: file.name,
+    tag,
+    code: file.code,
+    status: statusOf(model.run),
+    markedLines: marked,
+    printout: printout === null ? null : { ...printout, expanded: panels.printoutOpen, onToggle: panels.togglePrintout },
+    folded: fold.folded,
+    onFoldChange: fold.setByPlayer,
+    editor,
+    onReach: requestMonaco,
+  };
+}
+
+interface ScreenParts {
+  readonly model: KitViewModel;
+  readonly run: KitRun;
+  readonly panels: Panels;
+  readonly code: CodeClipboardProps;
+  readonly sky: SkyPlateProps;
+  readonly muted: boolean;
+  readonly results: ResultsState;
+  /** Next challenge on the results sheet; null on the island's last challenge. */
+  readonly onNext: (() => void) | null;
+}
+
+function screenProps({ model, run, panels, code, sky, muted, results, onNext }: ScreenParts): KitScreenProps {
+  const ticket = model.objective;
+  if (ticket === null) throw new Error("the island kit screen has no objective to show");
+  const plank = results.celebrating ? CELEBRATION_PLANK : plankOf(model);
+  return {
+    island: { kicker: KIT_COPY.islandKicker, name: model.island.name },
+    objective: { objective: ticket.sign, hint: ticket.hint, hintOpen: panels.hintOpen, onHintToggle: panels.toggleHint },
+    level: model.level,
+    coins: model.coins,
+    crops: model.cropsThisRun,
+    sky,
+    sound: { muted, onToggle: toggleMuted },
+    code,
+    run: { ...plank, onRun: run.run },
+    results: {
+      open: results.open,
+      rows: resultRows(model.results),
+      xp: model.results?.xp ?? null,
+      next: onNext === null ? null : { label: KIT_ISLAND_COPY.nextChallenge, onNext },
+      againDisabled: plank.disabled,
+      onAgain: run.run,
+      onClose: run.closeResults,
+    },
+    view: { onTour: () => requestCamera("tour"), onReset: () => requestCamera("reset") },
+    veil: null,
+  };
+}
+
+export function KitIslandScreen({ island, challenges, challengeParam, kitKind }: KitIslandScreenProps): ReactElement {
+  const getKit = useRunKitGetter();
+  const opened = useOpenChallenge(challenges, challengeParam);
+  const objective = opened.challenge;
+  useEffect(() => {
+    const actual = getKit().kind;
+    if (actual !== kitKind) throw new RunKitKindMismatchError(kitKind, actual);
+  }, [getKit, kitKind]);
+  const opening = useOpenInSession(objective);
+  const root = useRef<HTMLDivElement>(null);
+  const onNext = useNextChallenge(opened, getKit, root);
+  const run = useKitRun(island, objective);
+  const { model } = run;
+  const open = useResultsDelay(run.passedRun, useMotionPolicy() === "reduce");
+  const results: ResultsState = { open, celebrating: model.results !== null && !open };
+  const panels = usePanels();
+  // A pass keeps the fold it had while running through the celebration, and while its card is open.
+  const fold = useClipboardFold({ busy: model.run.kind === "running" || model.results !== null, root });
+  useClipboardInsets(root, fold.folded);
+  useKitKeys(model, run, panels, fold, results);
+  const file = useEditorFile(objective.id, opening ?? objective.starter);
+  const code = useClipboard(model, file, panels, fold, stampOf(kitKind));
+  const sky = useSky(panels);
+  const muted = useSettingsStore(selectMuted);
+  return (
+    <div ref={root} data-kit-island={island.id}>
+      <KitScreen {...screenProps({ model, run, panels, code, sky, muted, results, onNext })} />
+    </div>
+  );
+}

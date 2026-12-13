@@ -1,0 +1,50 @@
+/* The world-only dev page: the canvas fills the window, as on the stage (the sample's counter math assumes it). */
+.world {
+  position: fixed;
+  inset: 0;
+  background: #f3c9a4;
+}
+
+.badge {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: #3b2416;
+  color: #fff4e6;
+  font: 700 14px/1.2 system-ui, sans-serif;
+  letter-spacing: 0.08em;
+}
+
+.note {
+  display: block;
+  margin-top: 2px;
+  font-weight: 400;
+  letter-spacing: 0;
+  font-size: 12px;
+}
+
+.controls {
+  position: fixed;
+  bottom: 16px;
+  left: 16px;
+  display: flex;
+  gap: 8px;
+}
+
+.controls button {
+  padding: 8px 12px;
+  border: 2px solid #3b2416;
+  border-radius: 6px;
+  background: #fff4e6;
+  color: #3b2416;
+  font: 600 14px/1.2 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.controls button:focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 2px;
+}

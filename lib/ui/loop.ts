@@ -1,10 +1,11 @@
 /**
- * The run loop (brief-ui-w3a step 3; on the FIXTURE kit since brief-ui-w3d step 1). It turns an
- * objective's editor files into one RunSubmissionV2, submits it through the page's RunController
- * (getFixtureKit().controller: backend's real controller over the FIXTURE transport) and moves the
- * session store through its phases from the reply. The controller commits the save before the reply
+ * The run loop (brief-ui-w3a step 3; on the page's run kit since brief-ui-w5-kitprep Update 5). It turns
+ * an objective's editor files into one RunSubmissionV2, submits it through the page's RunController
+ * (backend's real controller: over /api/run on the live kit, the FIXTURE transport on the dev pages' kit)
+ * and moves the session store through its phases from the reply. The controller commits the save before the reply
  * lands; nothing here writes it. Play is blocked while the save would not load (backend README).
- * The cockpit wires its controls to run(), abort() and finishReplay() later.
+ * The kit's Run and Run again call run(); Close and Escape on the results call dismissResult(); the
+ * island screen calls finishReplay() when the replay clock stops on the last frame.
  *
  * The hooks at the end read the controller with useSyncExternalStore. While a run is in flight the
  * timer (and Bossy's prep) reads RunRunning.elapsedMs() from its own frame loop, because the
@@ -19,8 +20,9 @@ import {
   transitionSession,
   useSessionStore,
 } from "@/lib/stores/session";
-import { getObjective } from "@/lib/ui/content";
-import { getFixtureKit, type FixtureKit } from "@/lib/ui/run/kit";
+import type { KitChallenge } from "@/lib/ui/kit/challenge";
+import type { RunKit } from "@/lib/ui/run/runKit";
+import { useRunKitGetter } from "@/lib/ui/run/runKitContext";
 import { INFRA_ERROR_MESSAGE, RUNNER_BUSY_MESSAGE } from "@/lib/ui/run/strings";
 import {
   hasReplayStart,
@@ -46,13 +48,18 @@ export type LoopRunEnd =
   | { readonly kind: "aborted" }
   | { readonly kind: "settled"; readonly phase: SettledPhase };
 
+/** What a run needs of the open challenge: its id (its editor files), its wrapper and its island (the replay's). */
+export type LoopChallenge = Pick<KitChallenge, "id" | "wrapper" | "island">;
+
 export interface Loop {
-  /** Runs the objective's editor files once. Settles when the reply is handled; rejects only on a bug. */
-  readonly run: (objectiveId: string) => Promise<LoopRunEnd>;
+  /** Runs the challenge's editor files once. Settles when the reply is handled; rejects only on a bug. */
+  readonly run: (challenge: LoopChallenge) => Promise<LoopRunEnd>;
   /** Stops the run in flight or the replay: back to editing, the late reply dropped. */
   readonly abort: () => void;
   /** The replay reached its end: playing -> result. Does nothing in any other phase. */
   readonly finishReplay: () => void;
+  /** The player closed the results: result -> editing. Does nothing in any other phase. */
+  readonly dismissResult: () => void;
 }
 
 /** What the loop needs from the page: the run controller, and the save store to block play on. */
@@ -90,14 +97,14 @@ const SERVER_ERROR_MESSAGES: Readonly<Partial<Record<RunStatus, string>>> = {
 };
 
 /**
- * The run for the objective's editor files, with the objective's own wrapper: "strategy-body" sends
+ * The run for the challenge's editor files, with the challenge's own wrapper: "strategy-body" sends
  * only the run() body, "none" the whole files with their method shells. Throws when it is not open.
  */
-export function buildSubmission(objectiveId: string): RunSubmissionV2 {
-  const objective = getObjective(objectiveId);
+export function buildSubmission(challenge: Pick<KitChallenge, "id" | "wrapper">): RunSubmissionV2 {
+  const objectiveId = challenge.id;
   const files = useSessionStore.getState().editorFiles[objectiveId];
   if (files === undefined) throw new Error(`objective "${objectiveId}" is not open: call openChallenge first`);
-  return { v: CONTRACT_VERSION, mode: RUN_MODE, objectiveId, wrapper: objective.wrapper, files: sourceFiles(files), save: NO_SAVE };
+  return { v: CONTRACT_VERSION, mode: RUN_MODE, objectiveId, wrapper: challenge.wrapper, files: sourceFiles(files), save: NO_SAVE };
 }
 
 /** A reply is replayed when its run has a start and at least one frame. */
@@ -106,9 +113,9 @@ function isReplayable(run: RunPart | null): boolean {
 }
 
 /** Records the reply, then moves the session; a recording bug still leaves the session in a phase the player can act on. */
-function settle(done: RunDone): SettledPhase {
+function settle(done: RunDone, islandId: LoopChallenge["island"]): SettledPhase {
   try {
-    recordRun(done);
+    recordRun(done, islandId);
   } catch (error: unknown) {
     transitionSession("error", INFRA_ERROR_MESSAGE);
     throw error;
@@ -126,15 +133,15 @@ function settle(done: RunDone): SettledPhase {
 export function createLoop({ controller, saveStore }: LoopDeps): Loop {
   const canSubmit = (): boolean => canTransition(useSessionStore.getState().sessionPhase, "submitting");
 
-  async function run(objectiveId: string): Promise<LoopRunEnd> {
+  async function run(challenge: LoopChallenge): Promise<LoopRunEnd> {
     if (!canSubmit()) return REFUSED;
     if (saveStore.getSnapshot().save === null) return BLOCKED;
-    const submitted = controller.submit(buildSubmission(objectiveId));
+    const submitted = controller.submit(buildSubmission(challenge));
     if (!submitted.accepted) return REFUSED;
     endStageAutoplay();
     transitionSession("submitting");
     const end = await submitted.ended;
-    return end.kind === "aborted" ? ABORTED : { kind: "settled", phase: settle(end.state) };
+    return end.kind === "aborted" ? ABORTED : { kind: "settled", phase: settle(end.state, challenge.island) };
   }
 
   function abort(): void {
@@ -150,14 +157,19 @@ export function createLoop({ controller, saveStore }: LoopDeps): Loop {
     transitionSession("result");
   }
 
-  return { run, abort, finishReplay };
+  function dismissResult(): void {
+    if (useSessionStore.getState().sessionPhase !== "result") return;
+    transitionSession("editing");
+  }
+
+  return { run, abort, finishReplay, dismissResult };
 }
 
-const pageLoops = new WeakMap<FixtureKit, Loop>();
+const pageLoops = new WeakMap<RunKit, Loop>();
 
-/** The page's loop, on the app's kit. Browser only, as getFixtureKit is. */
-export function pageLoop(): Loop {
-  const kit = getFixtureKit();
+/** The page's loop, on the kit its provider hands out (useRunKitGetter). Browser only, as the kits are. */
+export function pageLoop(getKit: () => RunKit): Loop {
+  const kit = getKit();
   const known = pageLoops.get(kit);
   if (known !== undefined) return known;
   const loop = createLoop(kit);
@@ -171,6 +183,14 @@ const serverRunState = (): RunControllerState => SERVER_RUN_STATE;
 export function useRunState(controller: RunController): RunControllerState {
   const subscribe = useCallback((listener: () => void) => controller.subscribe(listener), [controller]);
   const read = useCallback(() => controller.getState(), [controller]);
+  return useSyncExternalStore(subscribe, read, serverRunState);
+}
+
+/** The page's run controller state (its provider's kit), without touching the kit in the server render: idle there. */
+export function usePageRunState(): RunControllerState {
+  const getKit = useRunKitGetter();
+  const subscribe = useCallback((listener: () => void) => getKit().controller.subscribe(listener), [getKit]);
+  const read = useCallback((): RunControllerState => getKit().controller.getState(), [getKit]);
   return useSyncExternalStore(subscribe, read, serverRunState);
 }
 

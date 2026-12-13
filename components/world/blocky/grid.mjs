@@ -1,0 +1,319 @@
+// Ported as written from the founder-approved look sample (look-samples commit 6362a5d, blocky/grid.js). Changes: D0. To re-sync: copy the file again and re-apply the named changes.
+// The block world, without any drawing code (it runs in the browser and in the Node preview tool).
+// One block is HALF A METRE. Every block is one plain colour; neighbours differ by a shade, and patterns
+// (roof courses, wall boards, field furrows) come from which shade each block picks.
+
+import { hash3, mulberry32 } from './shared/util.mjs';
+
+// ---------------------------------------------------------------- palette
+// c: shades (sRGB hex). mode: how a block picks its shade. vary: random brightness spread (+/-).
+//   mix     any shade, at random
+//   rows    alternate by height (roof courses, horizontal planks)
+//   boards  alternate along the wall (vertical boards)
+//   checker alternate in all three directions (brick)
+//   furrow  alternate north-south (field rows running east-west)
+//   layers  change every two blocks of height (rock strata)
+//   bands   every fourth block of height is the second shade (metal hoops)
+export const PALETTE = {
+  // ground
+  grass: { c: [0x6e9f45, 0x79aa4c, 0x63933e, 0x74a549], mode: 'mix', vary: 0.05 },
+  grass_dry: { c: [0x8fae52, 0x9bb85c, 0x84a34a], mode: 'mix', vary: 0.05 },
+  dirt: { c: [0x7a5236, 0x86603f, 0x6e482e], mode: 'mix', vary: 0.05 },
+  soil: { c: [0x5a3b28, 0x4a2f1f], mode: 'furrow', vary: 0.05 },
+  path: { c: [0xc7b291, 0xb9a583, 0xd2be9c, 0xad9876], mode: 'mix', vary: 0.04 },
+  sand: { c: [0xe2cfa0, 0xd8c492, 0xe9d8ad], mode: 'mix', vary: 0.04 },
+  stone: { c: [0x8a7f73, 0x968b7f, 0x7d7368], mode: 'mix', vary: 0.05 },
+  cobble: { c: [0x7d7368, 0x8f857a, 0x6c635a, 0x9a9085], mode: 'mix', vary: 0.06 },
+  moss: { c: [0x6f8f4a, 0x7d7368, 0x7fa256, 0x8a7f73], mode: 'mix', vary: 0.05 },
+  rock: { c: [0x5e564e, 0x6a6159, 0x534c45], mode: 'mix', vary: 0.05 },
+  deep: { c: [0x4a4550, 0x54505c, 0x403c46], mode: 'mix', vary: 0.05 },
+  strata: { c: [0x9a6a4a, 0x8a5a3e, 0xa87a56, 0x7a6a5e], mode: 'layers', vary: 0.05 },
+  crystal: { c: [0x7fe3f0, 0xb8f4fa, 0x4fc3d6], mode: 'mix', vary: 0.04, emissive: 1, cool: 12 },
+  // wood and walls
+  plank: { c: [0xb88a55, 0xc4955e], mode: 'rows', vary: 0.04 },
+  plank_dark: { c: [0x6b4a2f, 0x77542f], mode: 'rows', vary: 0.04 },
+  timber: { c: [0x4a3323, 0x533a28], mode: 'mix', vary: 0.04 },
+  log: { c: [0x5c4030, 0x664838], mode: 'boards', vary: 0.05 },
+  log_end: { c: [0xc79a63, 0xb88a55], mode: 'mix', vary: 0.03 },
+  barn_red: { c: [0xb4483a, 0xa64034], mode: 'boards', vary: 0.04 },
+  cream: { c: [0xf1e3c6, 0xeadbbb], mode: 'mix', vary: 0.025 },
+  plaster: { c: [0xe9dfcc, 0xe3d8c2], mode: 'mix', vary: 0.025 },
+  brick: { c: [0x9c4a38, 0xab5846, 0x8e3f30], mode: 'mix', vary: 0.05 },
+  door: { c: [0x5b3a24, 0x67432a], mode: 'boards', vary: 0.03 },
+  shutter_green: { c: [0x4f7a5a], mode: 'mix', vary: 0.03 },
+  shutter_blue: { c: [0x4a6b8f], mode: 'mix', vary: 0.03 },
+  // roofs, metal
+  roof_terra: { c: [0xb4583a, 0xc46646], mode: 'rows', vary: 0.05 },
+  roof_terra_cap: { c: [0x98452d], mode: 'mix', vary: 0.03 },
+  roof_slate: { c: [0x46536b, 0x525f79], mode: 'rows', vary: 0.05 },
+  roof_slate_cap: { c: [0x343e52], mode: 'mix', vary: 0.03 },
+  thatch: { c: [0xd8a84e, 0xcd9c44, 0xe2b45a], mode: 'mix', vary: 0.05 },
+  metal: { c: [0xb9c0c4, 0x9fa8ad], mode: 'bands', vary: 0.03 },
+  silo_red: { c: [0x9e3b30, 0xab463a], mode: 'rows', vary: 0.04 },
+  iron: { c: [0x3a3d42, 0x44474d], mode: 'mix', vary: 0.03 },
+  // light
+  window: { c: [0xffe2a0, 0xffd58a], mode: 'mix', vary: 0.02, emissive: 1, warm: 11 },
+  lantern: { c: [0xffe9b0], mode: 'mix', vary: 0, emissive: 1, warm: 14 },
+  // plants
+  leaf: { c: [0x5e9440, 0x6ba648, 0x528538, 0x76b052], mode: 'mix', vary: 0.06 },
+  leaf_dark: { c: [0x4f7f3a, 0x5a8c42, 0x446f32], mode: 'mix', vary: 0.06 },
+  leaf_light: { c: [0x86b85a, 0x94c466, 0x7aac50], mode: 'mix', vary: 0.05 },
+  blossom: { c: [0xf4b6c8, 0xfad0dc, 0xe88fae, 0xfff0f4], mode: 'mix', vary: 0.04 },
+  hedge: { c: [0x4b7c33, 0x558a3a], mode: 'mix', vary: 0.05 },
+  stem: { c: [0x4f8a3c, 0x5a9644], mode: 'mix', vary: 0.04 },
+  flower_red: { c: [0xe0653c, 0xd9482e], mode: 'mix', vary: 0.04 },
+  flower_yellow: { c: [0xffd27a, 0xf5bd4a], mode: 'mix', vary: 0.04 },
+  flower_cream: { c: [0xf6efe2, 0xfffaf0], mode: 'mix', vary: 0.03 },
+  flower_pink: { c: [0xf4b6c8, 0xe88fae], mode: 'mix', vary: 0.04 },
+  wheat: { c: [0xd8a84e, 0xe7bc62, 0xc89a40], mode: 'mix', vary: 0.05 },
+  // things
+  hay: { c: [0xd8a84e, 0xe7bc62, 0xc89a40], mode: 'mix', vary: 0.05 },
+  pumpkin: { c: [0xe08a2e, 0xea963a], mode: 'mix', vary: 0.04 },
+  cloth: { c: [0xf3e9d2, 0xeadfc6], mode: 'mix', vary: 0.02 },
+  cloth_red: { c: [0xc9503c], mode: 'mix', vary: 0.03 },
+  cloth_blue: { c: [0x5b7fb0], mode: 'mix', vary: 0.03 },
+  rope: { c: [0xb89a6a], mode: 'mix', vary: 0.03 },
+  white: { c: [0xf7f4ee], mode: 'mix', vary: 0.02 },
+  ink: { c: [0x2a2421], mode: 'mix', vary: 0.03 },
+  fur: { c: [0xece5d8], mode: 'mix', vary: 0.02 },
+  hat: { c: [0xffd27a], mode: 'mix', vary: 0.02 },
+  hat_dark: { c: [0xe5b55a], mode: 'mix', vary: 0.02 },
+  vest_dark: { c: [0xc2522d], mode: 'mix', vary: 0.02 },
+  iris: { c: [0x3d2817], mode: 'mix', vary: 0.02 },
+  steel: { c: [0x9aa1a8], mode: 'mix', vary: 0.02 },
+  blush: { c: [0xf2b8a8], mode: 'mix', vary: 0.02 },
+  pack: { c: [0x3a3d42], mode: 'mix', vary: 0.03 },
+  paper: { c: [0xfaf4e6], mode: 'mix', vary: 0.02 },
+  vest: { c: [0xe0653c], mode: 'mix', vary: 0.02 },
+  water: { c: [0x3e8fb0], mode: 'mix', vary: 0, liquid: true },
+};
+
+export const BLOCK_NAMES = ['air', ...Object.keys(PALETTE)];
+export const B = {};
+BLOCK_NAMES.forEach((n, i) => {
+  B[n] = i;
+});
+
+export const TABLE = BLOCK_NAMES.map((name) => {
+  const p = PALETTE[name] || {};
+  return {
+    name,
+    solid: name !== 'air' && !p.liquid,
+    opaque: name !== 'air' && !p.liquid,
+    liquid: !!p.liquid,
+    emissive: p.emissive || 0,
+    warm: p.warm || 0,
+    cool: p.cool || 0,
+  };
+});
+
+// The colour of one block, as sRGB bytes. Stable for a given position.
+export function blockColor(name, x, y, z, out = [0, 0, 0]) {
+  const p = PALETTE[name];
+  const n = p.c.length;
+  let i = 0;
+  switch (p.mode) {
+    case 'rows': i = ((y % n) + n) % n; break;
+    case 'boards': i = (((x + z) % n) + n) % n; break;
+    case 'checker': i = (((x + y + z) % n) + n) % n; break;
+    case 'furrow': i = ((z % n) + n) % n; break;
+    case 'layers': i = (((y >> 1) % n) + n) % n; break;
+    case 'bands': i = ((y % 4) + 4) % 4 === 0 ? 1 % n : 0; break;
+    default: i = Math.floor(hash3(x * 3 + 1, y * 5 + 2, z * 7 + 3) * n) % n;
+  }
+  const hex = p.c[i];
+  const f = 1 + (hash3(x, y, z) - 0.5) * 2 * (p.vary || 0);
+  out[0] = Math.min(255, ((hex >> 16) & 255) * f);
+  out[1] = Math.min(255, ((hex >> 8) & 255) * f);
+  out[2] = Math.min(255, (hex & 255) * f);
+  return out;
+}
+
+// ---------------------------------------------------------------- storage
+export class VoxelWorld {
+  constructor(min, max) {
+    this.ox = min[0];
+    this.oy = min[1];
+    this.oz = min[2];
+    this.nx = max[0] - min[0] + 1;
+    this.ny = max[1] - min[1] + 1;
+    this.nz = max[2] - min[2] + 1;
+    const n = this.nx * this.ny * this.nz;
+    this.cells = new Uint8Array(n);
+    this.warm = new Uint8Array(n);
+    this.cool = new Uint8Array(n);
+    this.extraLights = [];
+  }
+  inside(x, y, z) {
+    const i = x - this.ox;
+    const j = y - this.oy;
+    const k = z - this.oz;
+    return i >= 0 && j >= 0 && k >= 0 && i < this.nx && j < this.ny && k < this.nz;
+  }
+  index(x, y, z) {
+    return (x - this.ox) + this.nx * ((z - this.oz) + this.nz * (y - this.oy));
+  }
+  get(x, y, z) {
+    return this.inside(x, y, z) ? this.cells[this.index(x, y, z)] : 0;
+  }
+  set(x, y, z, id) {
+    if (this.inside(x, y, z)) this.cells[this.index(x, y, z)] = id;
+  }
+  addLight(x, y, z, level, channel = 'warm') {
+    this.extraLights.push({ x: Math.floor(x), y: Math.floor(y), z: Math.floor(z), level, channel });
+  }
+  lightAt(x, y, z) {
+    x = Math.floor(x);
+    y = Math.floor(y);
+    z = Math.floor(z);
+    if (!this.inside(x, y, z)) return [0, 0];
+    const i = this.index(x, y, z);
+    return [this.warm[i] / 15, this.cool[i] / 15];
+  }
+}
+
+// Lantern light: floods outward through open cells, losing one level per block.
+const NB = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
+export function bakeLight(world) {
+  for (const channel of ['warm', 'cool']) {
+    const field = world[channel];
+    field.fill(0);
+    const queue = [];
+    const seed = (x, y, z, level) => {
+      if (!world.inside(x, y, z)) return;
+      if (TABLE[world.get(x, y, z)].opaque) return;
+      const i = world.index(x, y, z);
+      if (field[i] >= level) return;
+      field[i] = level;
+      queue.push(x, y, z, level);
+    };
+    const { ox, oy, oz, nx, ny, nz } = world;
+    for (let y = oy; y < oy + ny; y++)
+      for (let z = oz; z < oz + nz; z++)
+        for (let x = ox; x < ox + nx; x++) {
+          const level = TABLE[world.get(x, y, z)][channel];
+          if (level > 0) for (const [dx, dy, dz] of NB) seed(x + dx, y + dy, z + dz, level - 1);
+        }
+    for (const l of world.extraLights) if (l.channel === channel) seed(l.x, l.y, l.z, l.level);
+    let head = 0;
+    while (head < queue.length) {
+      const x = queue[head++];
+      const y = queue[head++];
+      const z = queue[head++];
+      const level = queue[head++];
+      if (level <= 1) continue;
+      for (const [dx, dy, dz] of NB) seed(x + dx, y + dy, z + dz, level - 1);
+    }
+  }
+}
+
+// ---------------------------------------------------------------- the building kit
+// Everything a building script needs. Coordinates are in BLOCKS (half metres). The ground's top surface is
+// y = 0: ground blocks sit at y = -1 and below, and a building's first course is y = 0.
+// North is -z, south is +z (the camera looks from the south), east is +x.
+export function createKit(world, seed = 1) {
+  const rnd = mulberry32(seed);
+  const details = []; // free boxes: [x0, y0, z0, x1, y1, z1, colourName, opts]
+  const bits = []; // tiny plant cubes: { x, y, z, sx, sy, sz, color, sway }
+  const anchors = {};
+  const inventory = {};
+  const glows = [];
+  const id = (name) => {
+    const v = B[name];
+    if (v === undefined) throw new Error(`unknown block "${name}"`);
+    return v;
+  };
+  const kit = {
+    world,
+    details,
+    bits,
+    anchors,
+    inventory,
+    glows,
+    rnd,
+    set(x, y, z, name) {
+      world.set(x, y, z, id(name));
+    },
+    // Only where nothing stands yet.
+    add(x, y, z, name) {
+      if (world.inside(x, y, z) && world.get(x, y, z) === 0) world.set(x, y, z, id(name));
+    },
+    get(x, y, z) {
+      const v = world.get(x, y, z);
+      return v === 0 ? null : BLOCK_NAMES[v];
+    },
+    clear(x0, y0, z0, x1, y1, z1) {
+      kit.fill(x0, y0, z0, x1, y1, z1, 'air');
+    },
+    // Inclusive on both ends.
+    fill(x0, y0, z0, x1, y1, z1, name) {
+      const v = id(name);
+      for (let y = Math.min(y0, y1); y <= Math.max(y0, y1); y++)
+        for (let z = Math.min(z0, z1); z <= Math.max(z0, z1); z++)
+          for (let x = Math.min(x0, x1); x <= Math.max(x0, x1); x++) world.set(x, y, z, v);
+    },
+    // Four walls, no floor or ceiling.
+    walls(x0, y0, z0, x1, y1, z1, name) {
+      const v = id(name);
+      for (let y = y0; y <= y1; y++)
+        for (let z = z0; z <= z1; z++)
+          for (let x = x0; x <= x1; x++) if (x === x0 || x === x1 || z === z0 || z === z1) world.set(x, y, z, v);
+    },
+    // A vertical cylinder. cx, cz may end in .5 to sit on a block edge. hollow keeps only the shell.
+    cyl(cx, cz, y0, y1, r, name, { hollow = false } = {}) {
+      const v = id(name);
+      const R = Math.ceil(r) + 1;
+      for (let y = y0; y <= y1; y++)
+        for (let z = Math.floor(cz) - R; z <= Math.floor(cz) + R; z++)
+          for (let x = Math.floor(cx) - R; x <= Math.floor(cx) + R; x++) {
+            const d = Math.hypot(x + 0.5 - cx, z + 0.5 - cz);
+            if (d < r && (!hollow || d >= r - 1.2)) world.set(x, y, z, v);
+          }
+    },
+    // A ball or ellipsoid. ry defaults to r. add: only fill empty cells (good for tree crowns).
+    blob(cx, cy, cz, r, name, { ry = r, add = false } = {}) {
+      const v = id(name);
+      const R = Math.ceil(Math.max(r, ry)) + 1;
+      for (let y = Math.floor(cy) - R; y <= Math.floor(cy) + R; y++)
+        for (let z = Math.floor(cz) - R; z <= Math.floor(cz) + R; z++)
+          for (let x = Math.floor(cx) - R; x <= Math.floor(cx) + R; x++) {
+            const q = ((x + 0.5 - cx) / r) ** 2 + ((y + 0.5 - cy) / ry) ** 2 + ((z + 0.5 - cz) / r) ** 2;
+            if (q < 1 && world.inside(x, y, z) && (!add || world.get(x, y, z) === 0)) world.set(x, y, z, v);
+          }
+    },
+    // A straight run of blocks between two points.
+    line(x0, y0, z0, x1, y1, z1, name) {
+      const v = id(name);
+      const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), Math.abs(z1 - z0), 1);
+      for (let i = 0; i <= n; i++) world.set(Math.round(x0 + ((x1 - x0) * i) / n), Math.round(y0 + ((y1 - y0) * i) / n), Math.round(z0 + ((z1 - z0) * i) / n), v);
+    },
+    // A free box, for things thinner than a block (rails, frames, ropes, signs). Coordinates may be fractions.
+    detail(x0, y0, z0, x1, y1, z1, color, opts = {}) {
+      if (!PALETTE[color]) throw new Error(`unknown colour "${color}"`);
+      details.push([Math.min(x0, x1), Math.min(y0, y1), Math.min(z0, z1), Math.max(x0, x1), Math.max(y0, y1), Math.max(z0, z1), color, opts]);
+    },
+    // A tiny cube that sways in the wind (flower heads, grass blades, reeds). Sizes in blocks.
+    bit(x, y, z, sx, sy, sz, color, sway = 1) {
+      if (!PALETTE[color]) throw new Error(`unknown colour "${color}"`);
+      bits.push({ x, y, z, sx, sy, sz, color, sway });
+    },
+    // Light without a block (0..15), and a ready-made lantern: a glowing cube under a small cap.
+    light(x, y, z, level = 13) {
+      world.addLight(x, y, z, level);
+    },
+    lantern(x, y, z) {
+      kit.detail(x - 0.4, y - 0.45, z - 0.4, x + 0.4, y + 0.45, z + 0.4, 'lantern', { emissive: 1 });
+      kit.detail(x - 0.5, y + 0.45, z - 0.5, x + 0.5, y + 0.65, z + 0.5, 'iron');
+      world.addLight(x, y, z, 13);
+      glows.push([x, y, z]);
+      kit.count('lanterns');
+    },
+    anchor(name, x, y, z) {
+      anchors[name] = [x, y, z];
+    },
+    count(name, n = 1) {
+      inventory[name] = (inventory[name] || 0) + n;
+    },
+  };
+  return kit;
+}

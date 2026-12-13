@@ -1,9 +1,8 @@
 /**
- * The play lane's single import point for the run contract and the save store's types: backend's real
- * contract v2 (fixtures/engine/backend/lib/runner/contract.ts, handoff 4's copy of lib/runner/contract.ts,
- * with run.call and the client side) and its save store (handoff 4's lib/client/saveStore.ts and
- * lib/save/types.ts), plus the parsers and rules the FIXTURE run kit uses. Replaced by lib/runner/contract.ts,
- * lib/client/saveStore.ts and lib/save/types.ts at chore/m2-reconcile.
+ * The play lane's single import point for the run contract and the save store's types: backend's
+ * lib/runner/contract.ts (contract v2, with run.call and the client side), lib/client/saveStore.ts and
+ * lib/save/types.ts (Save is SaveV3), plus the parsers and rules the run kit uses. Until chore/m2-reconcile
+ * these came from handoff 4's copies under fixtures/engine/backend/.
  */
 import {
   isPassingRunResponse,
@@ -13,7 +12,7 @@ import {
   type RunResponseV2,
   type RunStatus,
   type StartFrame,
-} from "@/fixtures/engine/backend/lib/runner/contract";
+} from "@/lib/runner/contract";
 
 export type {
   CropName,
@@ -47,7 +46,7 @@ export type {
   VisibleCall,
   WatchValue,
   Wrapper,
-} from "@/fixtures/engine/backend/lib/runner/contract";
+} from "@/lib/runner/contract";
 export {
   ENGINE_EXIT,
   INFRA_NETWORK,
@@ -63,11 +62,11 @@ export {
   parseRunSubmission,
   toRunRequest,
   utf8Length,
-} from "@/fixtures/engine/backend/lib/runner/contract";
-export type { SaveSnapshot, SaveStore, UpdateResult } from "@/fixtures/engine/backend/lib/client/saveStore";
-export type { SaveError, SaveV2 } from "@/fixtures/engine/backend/lib/save/types";
-export type { ReplaceResult } from "@/fixtures/engine/backend/lib/client/saveStore";
-export type { ConceptRegistry } from "@/fixtures/engine/backend/lib/game/registry";
+} from "@/lib/runner/contract";
+export type { SaveSnapshot, SaveStore, UpdateResult } from "@/lib/client/saveStore";
+export type { Save, SaveError } from "@/lib/save/types";
+export type { ReplaceResult } from "@/lib/client/saveStore";
+export type { ConceptRegistry } from "@/lib/game/registry";
 
 /** The 10 statuses of AGENTS.md §5.2, in the contract's order: the engine's 8, then the run API's 2. */
 export const RUN_STATUSES = [

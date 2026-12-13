@@ -12,7 +12,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 /** Folders, relative to the repo root, whose every file is a fixture. */
-export const FIXTURE_ROOTS = Object.freeze(["fixtures/engine", "tests/ui/fixtures", "tests/qa/fixtures"]);
+export const FIXTURE_ROOTS = Object.freeze(["fixtures/engine", "fixtures/ui", "tests/ui/fixtures", "tests/qa/fixtures"]);
 export const REGISTER_PATH = "fixtures/MOCKS.generated.md";
 export const SIDECAR_SUFFIX = ".meta.json";
 export const SIDECAR_FIELDS = Object.freeze(["label", "removedBy", "provenance", "sha256"]);

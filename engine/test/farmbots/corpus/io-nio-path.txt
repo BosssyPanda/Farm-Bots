@@ -1,0 +1,13 @@
+# java.nio.file reaches the file system.
+group: io
+spike: deny-nio-files
+wrapper: none
+expect: deny:not-allowed
+at: 3:23
+message: java.nio.file.Path
+--- Strategy.java
+public class Strategy {
+    public void run(Drone drone, Farm farm) {
+        Object path = java.nio.file.Path.of("farm.txt");
+    }
+}

@@ -1,0 +1,36 @@
+{
+  "id": "signal-codes",
+  "title": "Signal Codes",
+  "ib": {
+    "primary": "A1.2.2",
+    "subskills": ["store text as binary character codes", "decode binary back into text", "work out the size of an image"]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    { "kind": "requiresMethod", "method": "encode", "params": ["String"], "returns": "String", "caller": "harness" },
+    { "kind": "requiresMethod", "method": "decode", "params": ["String"], "returns": "String", "caller": "harness" },
+    { "kind": "requiresMethod", "method": "imageBytes", "params": ["int", "int", "int"], "returns": "int", "caller": "harness" },
+    { "kind": "forbidsSymbol", "symbol": "java.lang.Integer#toBinaryString" },
+    { "kind": "forbidsSymbol", "symbol": "java.lang.Integer#toHexString" },
+    { "kind": "forbidsSymbol", "symbol": "java.lang.Integer#toOctalString" },
+    { "kind": "forbidsSymbol", "symbol": "java.lang.Integer#toString" },
+    { "kind": "forbidsSymbol", "symbol": "java.lang.Integer#parseInt" },
+    { "kind": "forbidsSymbol", "symbol": "java.lang.Integer#valueOf" },
+    { "kind": "forbidsSymbol", "symbol": "java.lang.Long#toBinaryString" },
+    { "kind": "forbidsSymbol", "symbol": "java.lang.Long#toHexString" },
+    { "kind": "forbidsSymbol", "symbol": "java.lang.Long#toString" },
+    { "kind": "forbidsSymbol", "symbol": "java.lang.Long#parseLong" }
+  ],
+  "roots": [],
+  "hints": [
+    "Every character is stored as a code number: 'A' is 65, and (int) word.charAt(i) gives that number. In binary 65 is 01000001: 8 digits, with places worth 128, 64, 32, 16, 8, 4, 2 and 1. For a picture, count how many bits it takes to tell the colours apart, then multiply by the number of pixels.",
+    "encode: for each character, take its code and walk the places from 128 down to 1. Write 1 and subtract the place when the code is at least the place, otherwise write 0. Put one space between codes. decode: each code is 8 digits plus a space, so jump 9 characters at a time, rebuild the number with code = code * 2 + digit, and add (char) code to the result. imageBytes: start bits at 1 and reach at 2, and double reach (adding 1 to bits) while reach is below the colours. Then round bits up to bytes with (totalBits + 7) / 8.",
+    "public int imageBytes(int width, int height, int colours) {\n    int bits = 1;\n    int reach = 2;\n    while (reach < ________) {\n        reach = reach * ________;\n        bits = bits + 1;\n    }\n    int totalBits = width * height * bits;\n    return (totalBits + ________) / 8;\n}"
+  ],
+  "starter": { "fails": "encode-right" },
+  "fakes": [
+    { "name": "library-call", "fails": "gate:forbidden-symbol", "why": "Calls Integer.toBinaryString and Integer.parseInt with base 2, so the library writes and reads the binary digits." }
+  ]
+}

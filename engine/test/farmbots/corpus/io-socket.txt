@@ -1,0 +1,13 @@
+# Sockets reach the network. The sandbox denies the network too; the Gate is the first layer.
+group: io
+spike: deny-network
+wrapper: none
+expect: deny:not-allowed
+at: 3:9
+message: java.net.Socket
+--- Strategy.java
+public class Strategy {
+    public void run(Drone drone, Farm farm) {
+        java.net.Socket socket = new java.net.Socket();
+    }
+}

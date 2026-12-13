@@ -1,0 +1,384 @@
+"use client";
+
+/**
+ * Monaco in the clipboard (brief-ui-w5-kitprep item 2). The page opens with the code as coloured text, the
+ * static view passed in as `fallback`. The first pointerenter, pointerdown or focusin on the editor's host asks
+ * for Monaco (monacoLoad.ts); the kit's wrapper around the whole clipboard asks the same way. Never on idle.
+ *
+ * Until Monaco is ready, a plain textarea lies exactly over the coloured code (same type, same 22 px lines,
+ * the code at the same 32 px, the same wrapping), its own text unseen: the first click puts the caret where
+ * the player clicked and every key goes into the code at once (the screen's Mod+Enter runs it, as the code is
+ * the session's). Once Monaco has loaded, one task takes the textarea's text and selection into the editor,
+ * swaps the editor in (laid out over the static view at the same size, so nothing moves) and gives it the
+ * focus if the textarea had it. Diagnostics become markers.
+ *
+ * The host is the clipboard's code area (className, a region named for the file); the textarea, then the
+ * editor's own input, is its tab stop. The run note's line (markedLine) gets the static view's mark: a 4 px
+ * red bar in the margin and a bold red number (kitEditor.module.css).
+ */
+import type { IDisposable, ISelection, editor } from "monaco-editor";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type CSSProperties,
+  type FocusEvent,
+  type KeyboardEvent,
+  type ReactElement,
+  type ReactNode,
+  type RefObject,
+} from "react";
+import { flushSync } from "react-dom";
+import { useMotionPolicy } from "@/lib/ui/motionPolicy";
+import { useLatestCallback } from "@/lib/ui/useLatestCallback";
+import type { Diagnostic } from "@/lib/ui/runTypes";
+import { EDITOR_COPY } from "./copy";
+import marks from "./kitEditor.module.css";
+import { KIT_JAVA_LANGUAGE_ID } from "./kitJava";
+import { registerKitMonaco } from "./kitMonaco";
+import { KIT_CODE_METRICS, KIT_MODEL_OPTIONS, KIT_TAB_SIZE, kitEditorOptions } from "./kitOptions";
+import { MARKER_OWNER, diagnosticsToMarkers } from "./markers";
+import { requestMonaco, useMonacoLoad, type Monaco } from "./monacoLoad";
+
+export interface KitEditorProps {
+  readonly code: string;
+  /** The file in the clipboard; only its diagnostics become markers. */
+  readonly fileName: string;
+  readonly onChange: (code: string) => void;
+  readonly diagnostics: readonly Diagnostic[];
+  /** The editor's accessible name. */
+  readonly label: string;
+  /** next/font's hashed JetBrains Mono family (lib/ui/fonts.ts codeFontFamily). */
+  readonly fontFamily: string;
+  readonly readOnly?: boolean;
+  /** The static coloured code, shown until the editor is ready. */
+  readonly fallback: ReactNode;
+  /** The code area's class (CodeClipboard CODE_AREA_CLASS): the editor's host is the clipboard's code area. */
+  readonly className?: string;
+  /** The 1-based line the run note points at: a red bar in the margin and a bold red number; null for none. */
+  readonly markedLine?: number | null;
+  /**
+   * Which document the code is (the screen passes the open challenge's id). When it changes, the editor takes
+   * the new code with a fresh history, so Undo never brings the last document's text back into this one; a
+   * change of code alone is an edit Undo can take back.
+   */
+  readonly documentKey?: string;
+}
+
+interface LiveEditor {
+  readonly monaco: Monaco;
+  readonly editor: editor.IStandaloneCodeEditor;
+  readonly model: editor.ITextModel;
+  readonly dispose: () => void;
+}
+
+interface EditorListeners {
+  readonly onContent: () => void;
+  readonly onHeight: (height: number) => void;
+}
+
+/** What the player typed into the textarea before Monaco was ready, and where the caret was. */
+interface Typed {
+  readonly text: string;
+  readonly start: number;
+  readonly end: number;
+  readonly backward: boolean;
+  readonly focused: boolean;
+}
+
+const HOST_STYLE: CSSProperties = { position: "relative" };
+
+interface LineMarks {
+  readonly editor: editor.IStandaloneCodeEditor;
+  readonly collection: editor.IEditorDecorationsCollection;
+}
+
+function markedLineDecoration(line: number): editor.IModelDeltaDecoration {
+  return {
+    range: { startLineNumber: line, startColumn: 1, endLineNumber: line, endColumn: 1 },
+    options: {
+      isWholeLine: true,
+      lineNumberClassName: marks.markedNumber,
+      marginClassName: marks.markedMargin,
+    },
+  };
+}
+/** Laid out over the static view at its size, unseen, until the editor is ready. */
+const WAITING_MOUNT_STYLE: CSSProperties = { position: "absolute", inset: 0, visibility: "hidden" };
+
+/** Monaco measures the font when it is made, so it waits for JetBrains Mono (already loaded for the static view). */
+function fontsReady(fontFamily: string): Promise<unknown> {
+  const fonts: FontFaceSet | undefined = document.fonts;
+  return fonts === undefined ? Promise.resolve() : fonts.load(`${KIT_CODE_METRICS.fontSizePx}px ${fontFamily}`);
+}
+
+function createLiveEditor(
+  monaco: Monaco,
+  element: HTMLElement,
+  code: string,
+  options: editor.IStandaloneEditorConstructionOptions,
+  listeners: EditorListeners,
+): LiveEditor {
+  registerKitMonaco(monaco);
+  const model = monaco.editor.createModel(code, KIT_JAVA_LANGUAGE_ID);
+  model.updateOptions(KIT_MODEL_OPTIONS);
+  const created = monaco.editor.create(element, { ...options, model });
+  const subscriptions: readonly IDisposable[] = [
+    model.onDidChangeContent(() => listeners.onContent()),
+    created.onDidContentSizeChange((event) => listeners.onHeight(event.contentHeight)),
+  ];
+  const dispose = (): void => {
+    subscriptions.forEach((subscription) => subscription.dispose());
+    created.dispose();
+    model.dispose();
+  };
+  return { monaco, editor: created, model, dispose };
+}
+
+function typedIn(input: HTMLTextAreaElement | null): Typed | null {
+  if (input === null) return null;
+  const { value, selectionStart, selectionEnd, selectionDirection } = input;
+  return { text: value, start: selectionStart, end: selectionEnd, backward: selectionDirection === "backward", focused: document.activeElement === input };
+}
+
+function selectionFor(model: editor.ITextModel, typed: Typed): ISelection {
+  const anchor = model.getPositionAt(typed.backward ? typed.end : typed.start);
+  const caret = model.getPositionAt(typed.backward ? typed.start : typed.end);
+  return { selectionStartLineNumber: anchor.lineNumber, selectionStartColumn: anchor.column, positionLineNumber: caret.lineNumber, positionColumn: caret.column };
+}
+
+/** Takes the textarea's text and selection into the editor's model, before the swap. */
+function takeTyped(created: LiveEditor, typed: Typed | null): void {
+  if (typed === null) return;
+  if (created.model.getValue() !== typed.text) created.model.setValue(typed.text);
+  created.editor.setSelection(selectionFor(created.model, typed));
+}
+
+interface LiveEditorArgs {
+  readonly props: KitEditorProps;
+  readonly reduced: boolean;
+  readonly monaco: Monaco | null;
+  readonly host: RefObject<HTMLDivElement | null>;
+  readonly mount: RefObject<HTMLDivElement | null>;
+  /** The textarea standing in for the editor until it is ready. */
+  readonly input: RefObject<HTMLTextAreaElement | null>;
+}
+
+interface LiveEditorState {
+  readonly live: RefObject<LiveEditor | null>;
+  /** Turns true once, when the editor is made; never back. */
+  readonly ready: boolean;
+  readonly height: number | null;
+}
+
+function useLiveEditor({ props, reduced, monaco, host, mount, input }: LiveEditorArgs): LiveEditorState {
+  const live = useRef<LiveEditor | null>(null);
+  const [ready, setReady] = useState(false);
+  const [height, setHeight] = useState<number | null>(null);
+  const [failure, setFailure] = useState<Error | null>(null);
+  const fontFamily = useLatestCallback((): string => props.fontFamily);
+  const onContent = useLatestCallback((): void => {
+    const value = live.current?.model.getValue();
+    if (value !== undefined && value !== props.code) props.onChange(value);
+  });
+  const create = useLatestCallback((loaded: Monaco, element: HTMLElement): LiveEditor => {
+    const options = kitEditorOptions({ fontFamily: props.fontFamily, ariaLabel: props.label, readOnly: props.readOnly ?? false, reduced });
+    return createLiveEditor(loaded, element, props.code, options, { onContent: () => onContent(), onHeight: setHeight });
+  });
+
+  useEffect(() => {
+    if (monaco === null) return;
+    let cancelled = false;
+    fontsReady(fontFamily())
+      .then(() => {
+        if (cancelled) return;
+        if (mount.current === null) throw new Error("the code editor's mount element is missing");
+        // One task, so no key lands between: the typed text and selection, the swap, then the focus.
+        const created = create(monaco, mount.current);
+        const typed = typedIn(input.current);
+        const focusWasInside = typed?.focused === true || (host.current?.contains(document.activeElement) ?? false);
+        takeTyped(created, typed);
+        live.current = created;
+        flushSync(() => {
+          setHeight(created.editor.getContentHeight());
+          setReady(true);
+        });
+        if (focusWasInside) created.editor.focus();
+      })
+      .catch((error: unknown) => {
+        if (!cancelled) setFailure(error instanceof Error ? error : new Error(String(error)));
+      });
+    return () => {
+      cancelled = true;
+      live.current?.dispose();
+      live.current = null;
+    };
+  }, [monaco, host, mount, input, fontFamily, create]);
+
+  if (failure !== null) throw failure;
+  return { live, ready, height };
+}
+
+/** Keeps the live editor in step with the screen: the code, the run's markers and the options. */
+function useEditorSync(live: RefObject<LiveEditor | null>, ready: boolean, props: KitEditorProps, reduced: boolean): void {
+  const { code, diagnostics, fileName, fontFamily, label, readOnly = false, documentKey } = props;
+  /** The document the live model holds; an editor made later starts on the document of its day, with no history. */
+  const shownDocument = useRef(documentKey);
+  useEffect(() => {
+    const current = live.current;
+    const otherDocument = shownDocument.current !== documentKey;
+    shownDocument.current = documentKey;
+    if (!ready || current === null) return;
+    if (otherDocument) current.model.setValue(code);
+    else if (current.model.getValue() !== code) current.model.pushEditOperations([], [{ range: current.model.getFullModelRange(), text: code }], () => null);
+  }, [live, ready, code, documentKey]);
+  useEffect(() => {
+    const current = live.current;
+    if (!ready || current === null) return;
+    const markers = diagnosticsToMarkers(diagnostics, fileName, current.monaco.MarkerSeverity.Error);
+    current.monaco.editor.setModelMarkers(current.model, MARKER_OWNER, markers);
+  }, [live, ready, diagnostics, fileName]);
+  useEffect(() => {
+    if (!ready || live.current === null) return;
+    live.current.editor.updateOptions(kitEditorOptions({ fontFamily, ariaLabel: label, readOnly, reduced }));
+  }, [live, ready, fontFamily, label, readOnly, reduced]);
+}
+
+/** The run note's line, marked in the editor as on the static view; a line the code no longer has is not marked. */
+function useMarkedLine(live: RefObject<LiveEditor | null>, ready: boolean, markedLine: number | null, code: string): void {
+  const lineMarks = useRef<LineMarks | null>(null);
+  useEffect(() => {
+    const current = live.current;
+    if (!ready || current === null) return;
+    if (lineMarks.current === null || lineMarks.current.editor !== current.editor) {
+      lineMarks.current = { editor: current.editor, collection: current.editor.createDecorationsCollection() };
+    }
+    const inCode = markedLine !== null && Number.isInteger(markedLine) && markedLine >= 1 && markedLine <= current.model.getLineCount();
+    lineMarks.current.collection.set(inCode ? [markedLineDecoration(markedLine)] : []);
+  }, [live, ready, markedLine, code]);
+}
+
+function LoadFailed(): ReactElement {
+  return (
+    <div>
+      <p role="alert">{EDITOR_COPY.loadFailed}</p>
+      <button type="button" onClick={requestMonaco}>
+        {EDITOR_COPY.retry}
+      </button>
+    </div>
+  );
+}
+
+interface TypeAheadProps {
+  readonly props: KitEditorProps;
+  readonly input: RefObject<HTMLTextAreaElement | null>;
+}
+
+/**
+ * Mod+A as the full editor reads it: Cmd+A on Apple platforms (their Ctrl+A keeps its own meaning), Ctrl+A
+ * elsewhere. A textarea's own Cmd+A on macOS is an editing command the OS sends with the key, which key events
+ * sent by automation or a browser pane do not carry, so the stand-in selects for itself.
+ */
+function isSelectAll(event: KeyboardEvent<HTMLTextAreaElement>): boolean {
+  const apple = /Mac|iPhone|iPad|iPod/.test(navigator.platform);
+  const mod = apple ? event.metaKey && !event.ctrlKey : event.ctrlKey && !event.metaKey;
+  return mod && !event.altKey && !event.shiftKey && event.key.toLowerCase() === "a";
+}
+
+function isPlainTab(event: KeyboardEvent<HTMLTextAreaElement>): boolean {
+  return event.key === "Tab" && !event.shiftKey && !event.altKey && !event.ctrlKey && !event.metaKey;
+}
+
+/** Spaces to the next indent stop in place of the selection, told to React as typing (an input event). */
+function indentAtCaret(input: HTMLTextAreaElement): void {
+  const { selectionStart, selectionEnd, value } = input;
+  const column = selectionStart - (value.lastIndexOf("\n", selectionStart - 1) + 1);
+  input.setRangeText(" ".repeat(KIT_TAB_SIZE - (column % KIT_TAB_SIZE)), selectionStart, selectionEnd, "end");
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+}
+
+/** The stand-in's keys that must behave as in the full editor: Mod+A selects all, Tab indents and stays in the code. */
+function onTypeAheadKey(event: KeyboardEvent<HTMLTextAreaElement>): void {
+  if (isSelectAll(event)) {
+    event.preventDefault();
+    event.currentTarget.select();
+  } else if (isPlainTab(event) && !event.currentTarget.readOnly) {
+    event.preventDefault();
+    indentAtCaret(event.currentTarget);
+  }
+}
+
+/**
+ * The coloured static code with a plain textarea laid exactly over it, its own text unseen: the caret, the
+ * selection and every key are the textarea's until Monaco takes over.
+ */
+function TypeAhead({ props, input }: TypeAheadProps): ReactElement {
+  const { code, label, onChange, readOnly = false, fallback } = props;
+  return (
+    <div className={marks.typeStack}>
+      <div aria-hidden="true">{fallback}</div>
+      <textarea
+        ref={input}
+        className={marks.typeInput}
+        value={code}
+        onChange={(event: ChangeEvent<HTMLTextAreaElement>) => onChange(event.target.value)}
+        onKeyDown={onTypeAheadKey}
+        aria-label={label}
+        readOnly={readOnly}
+        rows={1}
+        wrap="soft"
+        spellCheck={false}
+        autoCorrect="off"
+        autoCapitalize="off"
+        autoComplete="off"
+      />
+    </div>
+  );
+}
+
+export function KitEditor(props: KitEditorProps): ReactElement {
+  const load = useMonacoLoad();
+  const reduced = useMotionPolicy() === "reduce";
+  const host = useRef<HTMLDivElement>(null);
+  const mount = useRef<HTMLDivElement>(null);
+  const input = useRef<HTMLTextAreaElement>(null);
+  const monaco = load.status === "ready" ? load.monaco : null;
+  const { live, ready, height } = useLiveEditor({ props, reduced, monaco, host, mount, input });
+  useEditorSync(live, ready, props, reduced);
+  useMarkedLine(live, ready, props.markedLine ?? null, props.code);
+  // The textarea never scrolls by itself: the code area grows with the code, so its text stays on the coloured text.
+  useLayoutEffect(() => {
+    const element = input.current;
+    if (element !== null) element.scrollTop = 0;
+  }, [props.code]);
+
+  // A focus on the area itself (a click on its padding) goes on to the textarea, which takes the typing.
+  const onFocus = (event: FocusEvent<HTMLDivElement>): void => {
+    requestMonaco();
+    if (!ready && event.target === event.currentTarget) input.current?.focus();
+  };
+  const mountStyle: CSSProperties = ready ? { height: height ?? undefined } : WAITING_MOUNT_STYLE;
+
+  // data-kit-editor is lib/ui/kit/keys.ts EDITOR_HOST_ATTRIBUTE: the screen keys treat keys typed here as typing.
+  return (
+    <div
+      ref={host}
+      className={props.className}
+      data-kit-editor=""
+      data-kit="code-wrap"
+      role="region"
+      aria-label={props.fileName}
+      tabIndex={-1}
+      style={HOST_STYLE}
+      onPointerEnter={requestMonaco}
+      onPointerDown={requestMonaco}
+      onFocus={onFocus}
+    >
+      {ready ? null : <TypeAhead props={props} input={input} />}
+      {load.status === "failed" ? <LoadFailed /> : null}
+      <div ref={mount} style={mountStyle} />
+    </div>
+  );
+}

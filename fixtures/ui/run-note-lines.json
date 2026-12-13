@@ -1,0 +1,34 @@
+{
+  "label": "FIXTURE",
+  "about": "The four not-passed sample notes that /dev/kit shows without a run, keyed by backend runNote's reason: backend's words (lib/client/runNote.ts at pin 7913e8d, DRAFT) with each sample's numbers. Real runs take their note from runNote itself; tests/ui/kitState/fixtureRunNote.test.ts checks each sample against it.",
+  "samples": {
+    "checks-failed": {
+      "kind": "not-yet",
+      "reason": "checks-failed",
+      "line": "3 of 10 hidden tests passed",
+      "file": null,
+      "codeLine": null
+    },
+    "compile-error": {
+      "kind": "not-yet",
+      "reason": "compile-error",
+      "line": "Line 4 is missing a ; at the end",
+      "file": "Strategy.java",
+      "codeLine": 4
+    },
+    "time-limit": {
+      "kind": "not-yet",
+      "reason": "time-limit",
+      "line": "The code took too long. A loop may never end",
+      "file": null,
+      "codeLine": null
+    },
+    "too-many-runs": {
+      "kind": "not-yet",
+      "reason": "too-many-runs",
+      "line": "Too many runs in a short time. Wait a moment and run again.",
+      "file": null,
+      "codeLine": null
+    }
+  }
+}

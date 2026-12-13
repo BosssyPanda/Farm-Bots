@@ -1,0 +1,23 @@
+{
+  "id": "greenhouse-thermostat",
+  "title": "Greenhouse Thermostat",
+  "ib": {
+    "primary": "A1.3.7",
+    "subskills": ["pick an output from a sensor reading with a rule chain", "use the last mode to make a dead band", "feed each output back into the next reading"]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    { "kind": "requiresMethod", "method": "mode", "params": ["int", "int"], "returns": "int", "caller": "harness" },
+    { "kind": "requiresMethod", "method": "simulate", "params": ["int", "int[]"], "returns": "int[]", "caller": "harness" }
+  ],
+  "roots": [],
+  "hints": [
+    "The thermostat reads one number, the temperature, and also remembers its last mode. Two limits start the heater or the vent: below 18 and above 26. The middle value 22 decides when a running heater or vent may stop. Order matters: the first rule that fits wins.",
+    "In mode, write the rules from the brief in order with if and else if (or separate if statements that each return). Check the two outer limits first, then the keep-going rules that use lastMode, and return 0 last. In simulate, keep two variables, the temperature and the mode. Each hour, call mode, change the temperature for the heater or vent, add the weather, and store the result.",
+    "public int mode(int temperature, int lastMode) {\n    if (________ < 18) {\n        return 1;\n    }\n    if (temperature > 26) {\n        return 2;\n    }\n    if (lastMode == 1 && ________) {\n        return 1;\n    }\n    if (lastMode == 2 && ________) {\n        return 2;\n    }\n    return 0;\n}"
+  ],
+  "starter": { "fails": "mode-right" },
+  "fakes": []
+}

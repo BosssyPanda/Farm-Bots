@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-06-17 (finalization pass)  
 **OS:** macOS Darwin / zsh  
-**Repo root:** `/Users/ps/Desktop/The Farmer Was Replaced`  
+**Repo root:** `<repo root>`  
 **Claude Code version:** 2.1.104  
 **Node:** v22.22.0 ✅ · **npm:** 10.9.4  
 

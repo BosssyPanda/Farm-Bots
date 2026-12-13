@@ -1,0 +1,23 @@
+{
+  "id": "serial-numbers",
+  "title": "Serial Numbers",
+  "ib": {
+    "primary": "B3.1.3",
+    "subskills": ["tell a static variable from an instance variable", "write a static method called on the class", "count objects with a class-wide variable"]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    { "kind": "requiresMethod", "method": "report", "params": ["int[]", "int[]"], "returns": "int[]", "caller": "harness" }
+  ],
+  "roots": [],
+  "readOnly": ["Strategy.java"],
+  "hints": [
+    "Some data belongs to every robot together: how many have been built. Some belongs to one robot only: its serial number and its charge. The word static marks data that the whole class shares. built and costOf need no robot to answer, so they are static methods.",
+    "Keep a private static int for the count of robots built. In the constructor add 1 to it, then copy it into this robot's own private serial variable, and store the charge. work takes the cost off the charge and stops at 0. costOf returns the jobs times 3, and built() returns the count.",
+    "public class Robot {\n    private ________ int built = 0;\n    private int serial;\n    private int charge;\n\n    public Robot(int charge) {\n        built = built + 1;\n        serial = ________;\n        this.charge = charge;\n    }\n\n    public static int costOf(int jobs) {\n        return jobs * ________;\n    }\n}"
+  ],
+  "starter": { "fails": "robots-right" },
+  "fakes": []
+}

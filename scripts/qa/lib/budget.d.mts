@@ -1,8 +1,11 @@
 /** Types for budget.mjs (bundle budgets, AGENTS.md 6.3). Keep in step with the implementation. */
 
 export interface Budgets {
-  jsPerRouteBytes: number;
+  /** First-load JS per route; "default" covers every route not named. */
+  jsFirstLoadBytes: Readonly<Record<string, number> & { default: number }>;
   cssTotalBytes: number;
+  /** The Monaco files a first use loads, gzip. */
+  editorBytes: number;
 }
 
 export interface RouteChunks {
@@ -43,6 +46,8 @@ export interface BudgetRow {
 export interface BudgetResult {
   rows: BudgetRow[];
   css: BudgetRow;
+  /** The editor row; null when the editor was not measured. */
+  editor: BudgetRow | null;
   /** Names of enforced rows over their budget. */
   failures: string[];
   pass: boolean;
@@ -54,6 +59,14 @@ export declare const NOT_ENFORCED: Readonly<Record<string, string>>;
 export declare const SEGMENT_FILES: readonly string[];
 export declare const GZIP_LEVEL: number;
 export declare const CSS_TOTAL: string;
+export declare const EDITOR_ROW: string;
+export declare const EDITOR_FILES: readonly string[];
+
+export declare function jsLimitFor(route: string, limits?: Budgets["jsFirstLoadBytes"]): number;
+export declare function measureEditor(
+  publicDir: string,
+  patterns?: readonly string[],
+): { files: string[]; bytes: number };
 
 export declare function parseAppBuildManifest(json: unknown): Record<string, string[]>;
 export declare function parseAppPathRoutes(json: unknown): Record<string, string>;
@@ -65,7 +78,7 @@ export declare function gzipSize(data: Buffer): number;
 export declare function measureBuild(distDir: string): MeasuredBuild;
 export declare function notEnforcedReason(route: string, notEnforced?: Readonly<Record<string, string>>): string | null;
 export declare function evaluateBudgets(
-  measured: { routes: readonly { route: string; jsBytes: number }[]; cssBytes: number },
+  measured: { routes: readonly { route: string; jsBytes: number }[]; cssBytes: number; editorBytes?: number },
   budgets?: Budgets,
   notEnforced?: Readonly<Record<string, string>>,
 ): BudgetResult;

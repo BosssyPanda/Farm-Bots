@@ -1,0 +1,23 @@
+{
+  "id": "test-the-packer",
+  "title": "Test the Packer",
+  "goal": "Write tests that catch a buggy packer.",
+  "ib": {
+    "primary": "B1.1.1",
+    "subskills": ["write the inputs, outputs and limits of a problem", "turn success criteria into test cases", "test the smallest, the largest and each side of an edge"]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    { "kind": "requiresMethod", "method": "tests", "params": ["int"], "returns": "String", "caller": "harness" }
+  ],
+  "roots": [],
+  "hints": [
+    "Each hidden packer is wrong only for some crops, so one lucky test is not enough. Think about where a packer could slip: no crops at all, just under a full pack, exactly a full pack, just over a full pack, several packs, and the largest load the spec allows.",
+    "Build the plan from size so it fits any pack size from 2 to 9. Write each test as crops, a colon, then packs, and join the numbers and the text with +. Work out the packs for each crops value by the spec: crops / size, dropping the remainder.",
+    "public String tests(int size) {\n    return \"0:0 \" + (size - 1) + \":0 \" + ________ + \":1 \" + (size + 1) + \":1 \" + ________ + \":2 \" + ________ + \":10\";\n}"
+  ],
+  "starter": { "fails": "bug-caught" },
+  "fakes": []
+}

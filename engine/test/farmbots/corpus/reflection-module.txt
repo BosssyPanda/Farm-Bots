@@ -1,0 +1,7 @@
+# java.lang.Module opens the module system to reflection.
+group: reflection
+expect: deny:not-allowed
+at: 1:1
+message: java.lang.Module
+--- Strategy.java
+Module engine = drone.getClass().getModule();

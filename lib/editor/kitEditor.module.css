@@ -1,0 +1,57 @@
+/* The run note's line in the kit editor, as the static view marks it (kit.module.css .ln-marked):
+   a 4 px red bar at the left of the line, inside the rule, and the line number bold and red.
+   Monaco puts marginClassName on the line's margin box and lineNumberClassName on its number. */
+.markedMargin::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 1px;
+  bottom: 2px;
+  width: 4px;
+  background: #B4401F;
+}
+
+/* Monaco colours line numbers from its theme with more specific rules; the mark has to win them. */
+.markedNumber {
+  color: #B4401F !important;
+  font-weight: 700;
+}
+
+/* Until Monaco is ready (KitEditor TypeAhead): the coloured static code shows, and a plain textarea laid
+   exactly over it takes the caret and the typing. Its own text is unseen; the caret and the selection show.
+   Same type, lines and wrapping as the static view (kit.module.css .code, .no 32 px, .tx), so its text sits
+   on the coloured text; above the lines (.ln z-index 1) so a click lands in it. */
+.typeStack {
+  position: relative;
+}
+
+.typeInput {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border: 0;
+  padding: 0 8px 0 32px;
+  background: transparent;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  caret-color: #2B1D14;
+  font: 400 12.5px / 22px var(--mono, monospace);
+  letter-spacing: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow: hidden;
+  resize: none;
+  appearance: none;
+  /* Monaco shows no ring around the code either: the caret marks the focus. */
+  outline: none;
+}
+
+/* The kit's highlighter yellow (kitTheme highlight #FFE9A8), see-through so the coloured code under it shows. */
+.typeInput::selection {
+  background: rgba(255, 233, 168, 0.55);
+}

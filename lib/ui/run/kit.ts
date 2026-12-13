@@ -1,20 +1,18 @@
 /**
  * The FIXTURE run kit: the one runtime boundary play code uses until the cutover. It wires backend's real
- * RunController, save store and progress reducer (handoff 4 copies) to the FIXTURE transport, over a save
+ * RunController, save store and progress reducer (lib/client, lib/game) to the FIXTURE transport, over a save
  * held in memory that never touches browser storage (coordinator ruling: never persist fixture progress),
  * with the concept registry built from the catalog. The kit owns the FIXTURE outcome pick, the last
  * reply's label and a typed error list (every onError of the controller, the store and the transport),
- * behind one snapshot for useSyncExternalStore. getFixtureKit() is the app's lazy singleton, browser
- * only; createFixtureKit() builds a fresh kit for tests. At the cutover the transport becomes the global
- * fetch and the memory store browserStore(). Removed at chore/m2-reconcile.
+ * behind one snapshot for useSyncExternalStore. getFixtureKit() is the dev pages' lazy singleton, browser
+ * only, handed to them by FixtureRunKitProvider (app/dev/layout.tsx); createFixtureKit() builds a fresh kit
+ * for tests. The player routes run on the live kit (liveKit.ts), over /api/run and browser storage.
  */
-import { createRunController } from "@/fixtures/engine/backend/lib/client/runController";
-import { createSaveStore } from "@/fixtures/engine/backend/lib/client/saveStore";
-import { dismissRecap, viewSolution } from "@/fixtures/engine/backend/lib/game/progress";
-import { buildRegistry, type ConceptRegistry } from "@/fixtures/engine/backend/lib/game/registry";
-import { createMemoryStore } from "@/fixtures/engine/backend/lib/save/storage";
-import { catalogData } from "@/lib/ui/catalog";
-import type { RunController, SaveError, SaveStore, SaveV2 } from "@/lib/ui/runTypes";
+import { createRunController } from "@/lib/client/runController";
+import { createSaveStore } from "@/lib/client/saveStore";
+import { dismissRecap, viewSolution } from "@/lib/game/progress";
+import { catalogRegistry } from "@/lib/game/catalogRegistry";
+import { createMemoryStore } from "@/lib/save/storage";
 import {
   FIXTURE_RUN_OUTCOMES,
   createFixtureTransport,
@@ -22,54 +20,28 @@ import {
   type FixtureRunOutcome,
   type TimerHandle,
 } from "./fixtureTransport";
+import { act, kitState, subscribeTo, type RunKit, type RunKitSnapshot } from "./runKit";
 
 export { FIXTURE_REPLY_DELAY_MS, FIXTURE_RUN_OUTCOMES } from "./fixtureTransport";
 export type { FixtureReplyRecord, FixtureReplySource, FixtureRunOutcome, TimerHandle } from "./fixtureTransport";
+export { MAX_KIT_ERRORS, act, kitState } from "./runKit";
+export type { KitActionResult, KitError, KitErrorSource, RunKit, RunKitKind, RunKitSnapshot } from "./runKit";
 
-/** The newest errors the kit keeps. */
-export const MAX_KIT_ERRORS = 20;
 const DEFAULT_OUTCOME: FixtureRunOutcome = "pass";
 
-export type KitErrorSource = "save-store" | "run-controller" | "transport" | "kit-listener";
-
-export interface KitError {
-  readonly source: KitErrorSource;
-  readonly message: string;
-  readonly error: unknown;
-  /** Epoch milliseconds. */
-  readonly at: number;
-}
-
 /** Replaced, never mutated, on every change. */
-export interface FixtureKitSnapshot {
+export interface FixtureKitSnapshot extends RunKitSnapshot {
   /** The outcome the next run's reply follows. */
   readonly outcome: FixtureRunOutcome;
   /** The last answer's FIXTURE label, or null before the first. */
   readonly lastReply: FixtureReplyRecord | null;
-  /** Oldest first, at most MAX_KIT_ERRORS. */
-  readonly errors: ReadonlyArray<KitError>;
 }
 
-export type KitActionResult =
-  | { readonly ok: true; readonly changed: boolean }
-  | { readonly ok: false; readonly reason: "no-save" | "storage-conflict" | "action-failed" }
-  | { readonly ok: false; readonly reason: "rejected"; readonly error: SaveError };
-
-export interface FixtureKit {
-  /** Read with useSyncExternalStore(controller.subscribe, controller.getState). */
-  readonly controller: RunController;
-  /** Read with useSyncExternalStore(saveStore.subscribe, saveStore.getSnapshot). */
-  readonly saveStore: SaveStore;
-  readonly registry: ConceptRegistry;
-  subscribe(listener: () => void): () => void;
+export interface FixtureKit extends RunKit {
+  readonly kind: "fixture";
   getSnapshot(): FixtureKitSnapshot;
   /** Picks the next reply's outcome. Throws RangeError on an outcome outside FIXTURE_RUN_OUTCOMES. */
   setOutcome(outcome: FixtureRunOutcome): void;
-  /** The player opens the worked solution: allowed once unlocked; the objective's next pass is assisted. */
-  viewSolution(objectiveId: string): KitActionResult;
-  /** The player closes a concept's recap offer. */
-  dismissRecap(concept: string): KitActionResult;
-  clearErrors(): void;
 }
 
 export interface FixtureKitOptions {
@@ -92,56 +64,12 @@ export class FixtureKitServerError extends Error {
   }
 }
 
-const messageOf = (error: unknown): string => (error instanceof Error ? error.message : String(error));
-
-/** The kit's snapshot and its subscribers. */
-function kitState(now: () => number) {
-  const listeners = new Set<() => void>();
-  let snapshot: FixtureKitSnapshot = { outcome: DEFAULT_OUTCOME, lastReply: null, errors: [] };
-  const withError = (source: KitErrorSource, error: unknown): FixtureKitSnapshot => ({
-    ...snapshot,
-    errors: [...snapshot.errors, { source, message: messageOf(error), error, at: now() }].slice(-MAX_KIT_ERRORS),
-  });
-  function publish(next: FixtureKitSnapshot): void {
-    snapshot = next;
-    for (const listener of [...listeners]) {
-      try {
-        listener();
-      } catch (error) {
-        // Kept in the list without a new round of notices, which a throwing listener would repeat forever.
-        snapshot = withError("kit-listener", error);
-      }
-    }
-  }
-  return {
-    listeners,
-    get: (): FixtureKitSnapshot => snapshot,
-    publish,
-    report: (source: KitErrorSource) => (error: unknown): void => publish(withError(source, error)),
-  };
-}
-
-type Reduced = { readonly ok: true; readonly value: SaveV2 } | { readonly ok: false; readonly error: SaveError };
-
-/** Applies one player action through the store; a refusal by the reducer writes nothing. */
-function act(saveStore: SaveStore, reduce: (save: SaveV2) => Reduced): KitActionResult {
-  const refusal: { error: SaveError | null } = { error: null };
-  const result = saveStore.update((save) => {
-    const reduced = reduce(save);
-    if (reduced.ok) return reduced.value;
-    refusal.error = reduced.error;
-    return save;
-  });
-  if (refusal.error !== null) return { ok: false, reason: "rejected", error: refusal.error };
-  return result.ok ? { ok: true, changed: result.changed } : { ok: false, reason: result.reason };
-}
-
 export function createFixtureKit(options: FixtureKitOptions = {}): FixtureKit {
   const now = options.now ?? ((): number => Date.now());
   const clock = options.clock ?? ((): number => performance.now());
-  const state = kitState(now);
-  const registry = buildRegistry([...catalogData().objectives.values()]);
-  const saveStore = createSaveStore({ kv: createMemoryStore(), now, onError: state.report("save-store") });
+  const state = kitState<FixtureKitSnapshot>({ outcome: DEFAULT_OUTCOME, lastReply: null, errors: [] }, now);
+  const registry = catalogRegistry;
+  const saveStore = createSaveStore({ kv: createMemoryStore(), now, registry, onError: state.report("save-store") });
   const transport = createFixtureTransport({
     outcome: () => state.get().outcome,
     delayMs: options.delayMs,
@@ -151,17 +79,21 @@ export function createFixtureKit(options: FixtureKitOptions = {}): FixtureKit {
     onReply: (record) => state.publish({ ...state.get(), lastReply: record }),
     onError: state.report("transport"),
   });
-  const controller = createRunController({ fetch: transport, clock, now, saveStore, registry, onError: state.report("run-controller") });
+  const controller = createRunController({
+    fetch: transport,
+    clock,
+    now,
+    offsetMinutes: (): number => -new Date().getTimezoneOffset(),
+    saveStore,
+    registry,
+    onError: state.report("run-controller"),
+  });
   return {
+    kind: "fixture",
     controller,
     saveStore,
     registry,
-    subscribe(listener) {
-      state.listeners.add(listener);
-      return () => {
-        state.listeners.delete(listener);
-      };
-    },
+    subscribe: subscribeTo(state),
     getSnapshot: state.get,
     setOutcome(outcome) {
       if (!FIXTURE_RUN_OUTCOMES.includes(outcome)) throw new RangeError(`unknown FIXTURE outcome "${String(outcome)}"`);

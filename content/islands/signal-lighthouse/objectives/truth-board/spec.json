@@ -1,0 +1,23 @@
+{
+  "id": "truth-board",
+  "title": "Truth Board",
+  "ib": {
+    "primary": "A1.2.4",
+    "subskills": ["build a truth table for a circuit", "list every input row in counting order", "compare two circuits by their tables"]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    { "kind": "requiresMethod", "method": "table", "params": ["int", "int"], "returns": "int[]", "caller": "harness" },
+    { "kind": "requiresMethod", "method": "same", "params": ["int", "int", "int", "int"], "returns": "boolean", "caller": "harness" }
+  ],
+  "roots": [],
+  "hints": [
+    "A circuit with 3 inputs has 2 x 2 x 2 = 8 rows. The rows are in counting order with A as the left-most bit: row 0 is A B C = 000, row 1 is 001, row 5 is 101 and row 7 is 111. A gate code names a rule that joins two true or false values.",
+    "Write a helper that takes a gate code and two booleans and returns the gate's output. For each row, work out A first B, then join that result and C with second, and store 1 or 0 in the column. For same, build both columns with table and compare them number by number: any difference means false.",
+    "public int[] table(int first, int second) {\n    int[] column = new int[8];\n    for (int row = 0; row < ________; row++) {\n        boolean a = row / ________ == 1;\n        boolean b = row / 2 % 2 == 1;\n        boolean c = row % 2 == 1;\n        boolean out = gate(second, gate(first, a, b), c);\n        if (out) {\n            column[row] = ________;\n        }\n    }\n    return column;\n}"
+  ],
+  "starter": { "fails": "table-right" },
+  "fakes": []
+}

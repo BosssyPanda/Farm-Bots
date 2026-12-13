@@ -4,7 +4,7 @@ import type { IbCode } from "@/fixtures/engine/first-pass/types";
 import { catalogIslandOrder } from "@/lib/ui/catalog";
 import { islandConceptCodes } from "@/lib/ui/concepts";
 import { createFixtureKit } from "@/lib/ui/run/kit";
-import type { SaveV2 } from "@/lib/ui/runTypes";
+import type { Save } from "@/lib/ui/runTypes";
 import {
   CONCEPT_STATUSES,
   catalogIslands,
@@ -20,7 +20,7 @@ const { registry } = createFixtureKit({ delayMs: 0 });
 const HOME = islandConceptCodes("home-farm");
 const PASSED = { status: "passed" } as const;
 
-const masterAll = (codes: readonly IbCode[]): SaveV2 =>
+const masterAll = (codes: readonly IbCode[]): Save =>
   codes.reduce((save, code) => withConcept(save, code, { credits: 3, mastered: true }), freshSave());
 
 describe("progress from the save (lib/ui/saveProgress.ts)", () => {

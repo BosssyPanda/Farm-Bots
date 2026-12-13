@@ -15,7 +15,8 @@ import { SaveNotices } from "../save/SaveNotices";
 import { IslandPanelsFromSave, type ConceptFacts } from "./IslandPanelsFromSave";
 
 export interface IslandScreenProps {
-  readonly island: IslandEntry;
+  /** The registry entry's id, name and goal: all the screen reads. */
+  readonly island: Pick<IslandEntry, "id" | "name" | "goal">;
   /** Extra chips for the top bar, e.g. the dev route's label. */
   readonly barContent?: ReactNode;
   /** Dev route only (?arrangement=). */

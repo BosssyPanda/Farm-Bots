@@ -1,0 +1,23 @@
+{
+  "id": "crate-stacker",
+  "title": "Crate Stacker",
+  "ib": {
+    "primary": "B2.2.3",
+    "subskills": ["push a crate onto a stack kept in an array", "pop the top crate and peek at it", "check for an empty stack before popping"]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    { "kind": "requiresMethod", "method": "loaded", "params": ["int[]"], "returns": "int[]", "caller": "harness" },
+    { "kind": "requiresMethod", "method": "top", "params": ["int[]"], "returns": "int", "caller": "harness" }
+  ],
+  "roots": [],
+  "hints": [
+    "A stack is an array plus a number, size, that says how many crates are on it. The crate on top sits at index size - 1. A 0 in moves lifts that crate, and a 0 when size is 0 does nothing.",
+    "Make int[] stack = new int[moves.length] and int size = 0. For a label, write it at stack[size] and add 1 to size (push). For a 0 while size is above 0, take 1 off size and read stack[size] (pop). In loaded, put each popped label in a second array and keep a count of them; at the end copy that many into a new array and return it.",
+    "public int top(int[] moves) {\n    int[] stack = new int[moves.length];\n    int size = 0;\n    for (int i = 0; i < moves.length; i++) {\n        if (moves[i] == 0) {\n            if (size > 0) {\n                size = size - 1;\n            }\n        } else {\n            stack[________] = moves[i];\n            size = ________;\n        }\n    }\n    if (size == 0) {\n        return -1;\n    }\n    return stack[________];\n}"
+  ],
+  "starter": { "fails": "loaded-right" },
+  "fakes": []
+}

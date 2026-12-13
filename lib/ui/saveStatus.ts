@@ -5,12 +5,12 @@
  * silently. The words live in components/screens/save/copy.ts.
  */
 import type { KitActionResult } from "@/lib/ui/run/kit";
-import type { SaveError, SaveSnapshot, SaveV2, UpdateResult } from "@/lib/ui/runTypes";
+import type { SaveError, SaveSnapshot, Save, UpdateResult } from "@/lib/ui/runTypes";
 
 /** Whether play can use the save: not read yet (the server render and hydration), loaded, or not loadable. */
 export type SaveGate =
   | { readonly kind: "reading" }
-  | { readonly kind: "ready"; readonly save: SaveV2 }
+  | { readonly kind: "ready"; readonly save: Save }
   /** The stored save would not load: play waits until the player starts over. `error` is null only if the store gave no reason. */
   | { readonly kind: "blocked"; readonly error: SaveError | null; readonly backupKey: string | null };
 

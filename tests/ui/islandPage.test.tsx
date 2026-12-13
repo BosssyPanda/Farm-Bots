@@ -1,15 +1,34 @@
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, screen, within } from "@testing-library/react";
+import { renderWithKit as render, renderWithLiveKit } from "./lib/fixtureKitProvider";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import IslandPage, { dynamicParams, generateMetadata, generateStaticParams } from "@/app/island/[id]/page";
 import { SHELL_COPY } from "@/components/screens/copy";
 import { ISLAND_COPY } from "@/components/screens/island/copy";
+import { IslandScreen } from "@/components/screens/island/IslandScreen";
+import { KIT_COPY } from "@/components/screens/kit/copy";
+import { KIT_ISLAND_COPY } from "@/components/screens/kitIsland/copy";
 import styles from "@/components/screens/shell.module.css";
 import { useCockpitStore } from "@/lib/stores/cockpit";
 import { setTestKit } from "./lib/kitMock";
-import { ISLAND_IDS, resetAvailability, setPlayable } from "./lib/registryMock";
+import { ISLAND_IDS, getIsland, resetAvailability, setPlayable } from "./lib/registryMock";
 import { fakeSaveStore, freshSave, kitWithStore, snapshotOf, withConcept, withObjective } from "./lib/runFixtures";
 import { resetShellState, stubShellGlobals } from "./lib/shellEnv";
 
+vi.mock("next/font/local", () => {
+  const slugs: Readonly<Record<string, string>> = {
+    "--font-display": "pixelify-sans",
+    "--font-mono": "jetbrains-mono",
+    "--font-fraunces": "fraunces",
+    "--font-instrument-sans": "instrument-sans",
+    "--font-fredoka": "fredoka",
+  };
+  return {
+    default: (options: { readonly variable?: string }) => {
+      const slug = slugs[options.variable ?? ""] ?? "font";
+      return { className: `nf-${slug}`, variable: `nf-var-${slug}`, style: { fontFamily: slug } };
+    },
+  };
+});
 vi.mock("@/lib/audio/bus", () => ({ getAudioBus: () => ({ playSfx: () => undefined, unlock: async () => "running" }) }));
 vi.mock("@/components/screens/worldStage", () => import("./lib/worldStageMock"));
 vi.mock("@/components/world/islands/registry", () => import("./lib/registryMock"));
@@ -41,13 +60,31 @@ describe("/island/[id] routing", () => {
   });
 });
 
-describe("a coming-soon island (every island today)", () => {
+describe("/island/home-farm: the Foreman's kit on the live kit (Update 5)", () => {
+  it("shows the kit over the world with real runs: Home Farm is not coming soon, and no FIXTURE wording anywhere", async () => {
+    const { container } = renderWithLiveKit(await IslandPage(paramsOf("home-farm")));
+    expect(screen.queryByText(ISLAND_COPY.comingSoon)).toBeNull();
+    expect(screen.queryByRole("navigation", { name: SHELL_COPY.navLabel })).toBeNull();
+    const kit = container.querySelector<HTMLElement>('[data-kit-island="home-farm"] [data-kit-root]');
+    if (kit === null) throw new Error("no kit over the island");
+    expect(within(kit).getByText("Home Farm")).toBeInTheDocument();
+    expect(within(kit).getAllByText("Plant wheat on just the 3 tiles east of Bossy.").length).toBeGreaterThan(0);
+    const clipboard = screen.getByRole("complementary", { name: "Strategy.java" });
+    expect(within(clipboard).queryByText(KIT_ISLAND_COPY.fixtureTag)).toBeNull();
+    expect(within(clipboard).getByRole("status")).toHaveTextContent(KIT_ISLAND_COPY.statusReady);
+    expect(screen.getByRole("button", { name: KIT_COPY.run })).toBeInTheDocument();
+    expect(container.textContent ?? "").not.toMatch(/fixture/i);
+    expect(screen.getByTestId("world-stage")).toBeInTheDocument();
+  });
+});
+
+describe("a coming-soon island (every island but Home Farm today)", () => {
   it("shows only its name, its goal in quotes, Coming soon and a link back to the map, under the FIXTURE chip", async () => {
-    render(await IslandPage(paramsOf("home-farm")));
+    render(await IslandPage(paramsOf("market-town")));
     const main = screen.getByRole("main");
-    const card = within(main).getByRole("region", { name: "Home Farm" });
-    expect(within(card).getByRole("heading", { level: 1, name: "Home Farm" })).toBeInTheDocument();
-    expect(within(card).getByText("“Fields won't plant themselves.”")).toBeInTheDocument();
+    const card = within(main).getByRole("region", { name: "Market Town" });
+    expect(within(card).getByRole("heading", { level: 1, name: "Market Town" })).toBeInTheDocument();
+    expect(within(card).getByText("“Stalls are chaos. Sort them.”")).toBeInTheDocument();
     expect(within(card).getByText(ISLAND_COPY.comingSoon)).toBeInTheDocument();
     expect(within(card).getByRole("link", { name: ISLAND_COPY.backLabel })).toHaveAttribute("href", "/map");
     expect(card.className).toContain(styles.interactive);
@@ -64,10 +101,17 @@ describe("a coming-soon island (every island today)", () => {
   });
 });
 
-describe("a playable island", () => {
+describe("the full island screen, as a playable island without a kit screen shows it", () => {
+  it("is what /island/<id> shows for a playable island the kit gate does not hold", async () => {
+    setPlayable("market-town");
+    render(await IslandPage(paramsOf("market-town")));
+    expect(screen.getByRole("region", { name: ISLAND_COPY.concepts })).toBeInTheDocument();
+    expect(screen.queryByText(ISLAND_COPY.comingSoon)).toBeNull();
+  });
+
   it("puts the island bar and the Concepts column in the left slot as panels, with no scene of its own", async () => {
     setPlayable("home-farm");
-    const { container } = render(await IslandPage(paramsOf("home-farm")));
+    const { container } = render(<IslandScreen island={getIsland("home-farm")} />);
     const slot = container.querySelector<HTMLElement>('[data-slot="left"]');
     if (!slot) throw new Error("no left slot");
     const bar = slot.querySelector<HTMLElement>('[data-panel="island-bar"]');
@@ -85,7 +129,7 @@ describe("a playable island", () => {
 
   it("lists the island's concepts with code, working title and status, under the FIXTURE chip", async () => {
     setPlayable("home-farm");
-    render(await IslandPage(paramsOf("home-farm")));
+    render(<IslandScreen island={getIsland("home-farm")} />);
     const column = screen.getByRole("region", { name: ISLAND_COPY.concepts });
     const rows = within(column).getAllByRole("listitem");
     expect(rows).toHaveLength(12);
@@ -102,7 +146,7 @@ describe("a playable island", () => {
     save = withObjective(save, "sweep-the-field", {});
     save = withConcept(save, "B2.3.4", { credits: 3, mastered: true });
     setTestKit(kitWithStore(fakeSaveStore(snapshotOf(save))));
-    const { container } = render(await IslandPage(paramsOf("home-farm")));
+    const { container } = render(<IslandScreen island={getIsland("home-farm")} />);
     const rows = within(screen.getByRole("region", { name: ISLAND_COPY.concepts })).getAllByRole("listitem");
     const status = (code: string): string | null =>
       rows.find((row) => row.textContent?.includes(code))?.querySelector("[data-status]")?.getAttribute("data-status") ?? null;
@@ -116,7 +160,7 @@ describe("a playable island", () => {
     setPlayable("home-farm");
     const corrupt = { error: { code: "bad-json" as const, message: "the save is not JSON" }, backupKey: null };
     setTestKit(kitWithStore(fakeSaveStore(snapshotOf(null, { corrupt }))));
-    const { container } = render(await IslandPage(paramsOf("home-farm")));
+    const { container } = render(<IslandScreen island={getIsland("home-farm")} />);
     const column = screen.getByRole("region", { name: ISLAND_COPY.concepts });
     for (const word of Object.values(ISLAND_COPY.status)) expect(within(column).queryByText(word)).toBeNull();
     expect(container.querySelector('svg[data-progress="unknown"]')).not.toBeNull();
@@ -126,7 +170,7 @@ describe("a playable island", () => {
 
   it("lets the keyboard scroll the column: a focusable region named by its heading, with the inset focus ring", async () => {
     setPlayable("home-farm");
-    render(await IslandPage(paramsOf("home-farm")));
+    render(<IslandScreen island={getIsland("home-farm")} />);
     const column = screen.getByRole("region", { name: ISLAND_COPY.concepts });
     expect(column).toHaveAttribute("tabindex", "0");
     expect(column.className).toContain("overflow-y-auto");
@@ -159,7 +203,7 @@ describe("a playable island", () => {
 
   it("closes the drawer when the player leaves the island", async () => {
     setPlayable("home-farm");
-    const { unmount } = render(await IslandPage(paramsOf("home-farm")));
+    const { unmount } = render(<IslandScreen island={getIsland("home-farm")} />);
     act(() => useCockpitStore.setState({ drawerOpen: true }));
     unmount();
     expect(useCockpitStore.getState().drawerOpen).toBe(false);

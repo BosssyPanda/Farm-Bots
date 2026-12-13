@@ -1,0 +1,86 @@
+{
+  "source": "snap_v3HCVLzivQQYhP3ShamWpyMyG0HM",
+  "measuredAt": "2026-12-06T13:21:47.992Z",
+  "summary": {
+    "createMs": {
+      "p50": 694,
+      "p95": 1022,
+      "max": 1022,
+      "n": 6
+    },
+    "cpuMs": {
+      "p50": 2150,
+      "p95": 2449,
+      "max": 2449,
+      "n": 6
+    }
+  },
+  "runs": [
+    {
+      "createMs": 1001,
+      "trueMs": 700,
+      "stopMs": 1359,
+      "cpuMs": 2270,
+      "cpuSource": "stop",
+      "networkTransfer": {
+        "ingress": 3087,
+        "egress": 2116
+      }
+    },
+    {
+      "createMs": 726,
+      "trueMs": 603,
+      "stopMs": 1333,
+      "cpuMs": 2377,
+      "cpuSource": "stop",
+      "networkTransfer": {
+        "ingress": 3089,
+        "egress": 2064
+      }
+    },
+    {
+      "createMs": 460,
+      "trueMs": 993,
+      "stopMs": 1388,
+      "cpuMs": 1150,
+      "cpuSource": "stop",
+      "networkTransfer": {
+        "ingress": 3091,
+        "egress": 2116
+      }
+    },
+    {
+      "createMs": 623,
+      "trueMs": 642,
+      "stopMs": 1390,
+      "cpuMs": 2150,
+      "cpuSource": "stop",
+      "networkTransfer": {
+        "ingress": 3141,
+        "egress": 2168
+      }
+    },
+    {
+      "createMs": 1022,
+      "trueMs": 1153,
+      "stopMs": 1757,
+      "cpuMs": 749,
+      "cpuSource": "stop",
+      "networkTransfer": {
+        "ingress": 3085,
+        "egress": 2116
+      }
+    },
+    {
+      "createMs": 694,
+      "trueMs": 615,
+      "stopMs": 2365,
+      "cpuMs": 2449,
+      "cpuSource": "stop",
+      "networkTransfer": {
+        "ingress": 3145,
+        "egress": 2116
+      }
+    }
+  ]
+}

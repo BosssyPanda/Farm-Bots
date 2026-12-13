@@ -12,3 +12,6 @@ export const LazyMapContents = lazy(() => import("@/components/world/map/MapCont
 export const LazyIslandContents = lazy(() =>
   import("@/components/world/islands/IslandContents").then((module) => ({ default: module.IslandContents })),
 );
+
+/** The approved block island (stageView.ts decides where it shows). */
+export const LazyBlockyContents = lazy(() => import("@/components/world/host/BlockyIsland").then((module) => ({ default: module.BlockyIsland })));

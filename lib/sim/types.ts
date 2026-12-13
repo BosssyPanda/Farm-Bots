@@ -145,6 +145,17 @@ export interface RunPart {
   /** Non-null exactly when status is runtime_error. */
   readonly runtimeError: RuntimeError | null;
   readonly watchNamesDropped: number;
+  /**
+   * A method challenge's visible call (contract v2 run.call): set when the hidden cases call a Strategy method. Its
+   * reply has one frame and no drone run to show. Optional: older fixtures carry none.
+   */
+  readonly call?: RunCall | null;
+}
+
+/** Contract v2 VisibleCall, as far as the stage needs it: which method ran, with which literal arguments. */
+export interface RunCall {
+  readonly method: string;
+  readonly args: ReadonlyArray<string>;
 }
 
 /** A plot's size. The envelope carries none: the scenario defines it (handoff rule 1). */

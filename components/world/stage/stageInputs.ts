@@ -2,8 +2,9 @@
  * Everything the world stage reads from [ui]'s stores, in one place (brief-world-w4 step 0), so the tests
  * mock one module.
  */
+import { useMemo } from "react";
 import type { IslandId } from "@/components/world/islands/registry";
-import { selectMapHighlight, selectWorldInsets, useCockpitStore } from "@/lib/stores/cockpit";
+import { selectCameraRequest, selectMapHighlight, selectWorldInsets, useCockpitStore, type CameraRequest } from "@/lib/stores/cockpit";
 import {
   selectRunPhase,
   selectStageReplay,
@@ -12,6 +13,7 @@ import {
   type RunPhase,
   type StageReplay,
 } from "@/lib/stores/session";
+import { selectSkyCycle, selectSkyTime, selectSkyWeather, useSkyStore, type SkyValues } from "@/lib/stores/sky";
 import type { WorldInsets } from "./insets";
 
 /** The island the World Map lifts and rings. */
@@ -35,4 +37,22 @@ export function useStageRunPhase(): RunPhase {
 /** The latest reply, with the island it belongs to (StageReplay.islandId): it replays there only. */
 export function useStageReplay(): StageReplay {
   return useSessionStore(selectStageReplay);
+}
+
+/** The kit's latest Tour or Reset view request (and the R key); null before the first. */
+export function useStageCameraRequest(): CameraRequest | null {
+  return useCockpitStore(selectCameraRequest);
+}
+
+/** The kit's Sky popover values, one object while they stay the same. */
+export function useStageSky(): SkyValues {
+  const time = useSkyStore(selectSkyTime);
+  const cycle = useSkyStore(selectSkyCycle);
+  const weather = useSkyStore(selectSkyWeather);
+  return useMemo(() => ({ time, cycle, weather }), [time, cycle, weather]);
+}
+
+/** Whether the latest reply passed its objective (its verdict); false without a reply or a verdict. */
+export function useStageReplyPassed(): boolean {
+  return useSessionStore((state) => state.lastRun?.response.verdict?.passed === true);
 }

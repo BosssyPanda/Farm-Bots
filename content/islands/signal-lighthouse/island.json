@@ -1,0 +1,15 @@
+{
+  "id": "signal-lighthouse",
+  "name": "Signal Lighthouse",
+  "order": 6,
+  "goal": "Talk to ships in ones and zeros.",
+  "hlOnly": false,
+  "live": false,
+  "objectives": [
+    "ones-and-zeros",
+    "signal-codes",
+    "signal-lamp",
+    "truth-board",
+    "wire-it-up"
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "id": "follow-the-chart",
+  "title": "Follow the Chart",
+  "goal": "Work out the minutes the sprinkler chart gives.",
+  "ib": {
+    "primary": "B1.1.4",
+    "subskills": ["trace a flowchart step by step", "read the standard flowchart symbols", "turn a flowchart loop into code"]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    { "kind": "requiresMethod", "method": "minutes", "params": ["int"], "returns": "int", "caller": "harness" }
+  ],
+  "roots": [],
+  "hints": [
+    "Do not start with code. Walk the chart with a pencil: start at step 1 and follow the arrows, writing down moisture and minutes each time a process box changes them. Step 4 sends you back around, so something repeats.",
+    "The chart loops while moisture is below 60, so it is a while loop. Inside it, decision 5 picks between adding 12 and adding 7, so it is an if and an else. Step 8 adds 1 to minutes on every pass. Return minutes at the end.",
+    "public int minutes(int moisture) {\n    int minutes = 0;\n    while (moisture < ________) {\n        if (moisture < ________) {\n            moisture = moisture + 12;\n        } else {\n            moisture = moisture + 7;\n        }\n        minutes = ________;\n    }\n    return minutes;\n}"
+  ],
+  "starter": { "fails": "minutes-right" },
+  "fakes": []
+}

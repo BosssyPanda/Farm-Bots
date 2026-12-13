@@ -1,0 +1,23 @@
+{
+  "id": "shared-depot",
+  "title": "Shared Depot",
+  "ib": {
+    "primary": "B3.2.4",
+    "subskills": ["tell composition from aggregation", "keep an object that was handed in", "build an object a class owns", "use the parts through their methods"]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    { "kind": "requiresMethod", "method": "workDay", "params": ["int", "int[]", "int[]"], "returns": "int[]", "caller": "harness" }
+  ],
+  "readOnly": ["Strategy.java", "Depot.java", "Meter.java"],
+  "roots": [],
+  "hints": [
+    "Read Depot.java and Meter.java, and see how Strategy builds the loaders. One Depot is made and handed to both loaders. Each loader must count only what it moved itself. Ask which part is shared and which part belongs to one loader alone.",
+    "The depot is handed to the constructor, so keep that same object in a field and do not build a new one. The meter is made inside the Loader with new, so every loader gets its own. run takes from the depot with take and adds the result to the meter. moved asks the meter for its total.",
+    "public class Loader {\n    private Depot depot;\n    private Meter meter;\n\n    public Loader(Depot depot) {\n        this.depot = ________;\n        this.meter = ________ Meter();\n    }\n\n    public void run(int units) {\n        meter.add(depot.________(units));\n    }\n}"
+  ],
+  "starter": { "fails": "depot-right" },
+  "fakes": []
+}

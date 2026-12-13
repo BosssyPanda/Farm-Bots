@@ -1,0 +1,19 @@
+1 Main.main:11 d1 | args=String[]#1[]
+2 Main.sumTo:3 d2 | n=3
+3 Main.sumTo:6 d2 | n=3
+4 Main.sumTo:3 d3 | n=2
+5 Main.sumTo:6 d3 | n=2
+6 Main.sumTo:3 d4 | n=1
+7 Main.sumTo:6 d4 | n=1
+8 Main.sumTo:3 d5 | n=0
+9 Main.sumTo:4 d5 | n=0
+10 Main.sumTo:6 d4 | n=1
+11 Main.sumTo:7 d4 | n=1; rest=0
+12 Main.sumTo:6 d3 | n=2
+13 Main.sumTo:7 d3 | n=2; rest=1
+14 Main.sumTo:6 d2 | n=3
+15 Main.sumTo:7 d2 | n=3; rest=3
+16 Main.main:11 d1 | args=String[]#1[]
+17 Main.main:12 d1 | args=String[]#1[]; total=6
+out "6\n"
+18 Main.main:13 d1 | args=String[]#1[]; total=6

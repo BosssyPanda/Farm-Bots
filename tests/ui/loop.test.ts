@@ -11,7 +11,7 @@ import {
 } from "@/lib/stores/session";
 import { getObjective } from "@/lib/ui/content";
 import { createLoop, pageLoop, type Loop } from "@/lib/ui/loop";
-import { FIXTURE_RUN_OUTCOMES, getFixtureKit, type FixtureRunOutcome } from "@/lib/ui/run/kit";
+import { FIXTURE_RUN_OUTCOMES, createFixtureKit, type FixtureRunOutcome } from "@/lib/ui/run/kit";
 import { INFRA_ERROR_MESSAGE } from "@/lib/ui/run/strings";
 import { resetTestKit } from "./lib/kitMock";
 import { fakeSaveStore, manualKit, snapshotOf, type ManualKit } from "./lib/runFixtures";
@@ -50,7 +50,7 @@ async function landReply(): Promise<void> {
 
 beforeEach(() => {
   resetSession();
-  openChallenge(OBJECTIVE);
+  openChallenge(getObjective(OBJECTIVE));
   phases = [];
   unsubscribe = useSessionStore.subscribe((next, previous) => {
     if (next.sessionPhase !== previous.sessionPhase) phases.push(next.sessionPhase);
@@ -66,7 +66,7 @@ afterEach(() => {
 
 describe("loop service on the FIXTURE kit's real run controller", () => {
   it("submits the objective's editor files once, with its own wrapper, through the controller", async () => {
-    const running = loop.run(OBJECTIVE);
+    const running = loop.run(getObjective(OBJECTIVE));
     const flight = manual.kit.controller.getState();
     expect(flight.phase === "running" ? flight.submission : null).toEqual({
       v: 2,
@@ -85,7 +85,7 @@ describe("loop service on the FIXTURE kit's real run controller", () => {
     async (outcome) => {
       const before = manual.kit.saveStore.getSnapshot().save;
       manual.kit.setOutcome(outcome);
-      const running = loop.run(OBJECTIVE);
+      const running = loop.run(getObjective(OBJECTIVE));
       await landReply();
       const end = await running;
       if (end.kind === "settled" && end.phase === "playing") loop.finishReplay();
@@ -99,7 +99,7 @@ describe("loop service on the FIXTURE kit's real run controller", () => {
   );
 
   it("keeps the stage replay fresh from the reply until finishReplay, and stale once the next run goes out", async () => {
-    const first = loop.run(OBJECTIVE);
+    const first = loop.run(getObjective(OBJECTIVE));
     expect(selectRunPhase(state())).toBe("waiting");
     await landReply();
     await first;
@@ -111,12 +111,12 @@ describe("loop service on the FIXTURE kit's real run controller", () => {
     expect(selectStageReplay(state())).toEqual({ ...replay, autoplay: false });
     expect(selectRunPhase(state())).toBe("idle");
     manual.kit.setOutcome("gate-error");
-    const second = loop.run(OBJECTIVE);
+    const second = loop.run(getObjective(OBJECTIVE));
     await landReply();
     await second;
     expect(selectStageReplay(state())).toMatchObject({ run: null, autoplay: true });
     expect(selectStageReplay(state()).key).not.toBe(replay.key);
-    const third = loop.run(OBJECTIVE);
+    const third = loop.run(getObjective(OBJECTIVE));
     expect(selectStageReplay(state()).autoplay).toBe(false);
     loop.abort();
     await expect(third).resolves.toEqual({ kind: "aborted" });
@@ -124,7 +124,7 @@ describe("loop service on the FIXTURE kit's real run controller", () => {
 
   it("abort() in flight returns to editing: the reply never lands and the save stays as it was", async () => {
     const before = manual.kit.saveStore.getSnapshot();
-    const running = loop.run(OBJECTIVE);
+    const running = loop.run(getObjective(OBJECTIVE));
     loop.abort();
     await expect(running).resolves.toEqual({ kind: "aborted" });
     expect(manual.waiting()).toBe(0);
@@ -135,7 +135,7 @@ describe("loop service on the FIXTURE kit's real run controller", () => {
   });
 
   it("abort() during the replay stops it", async () => {
-    const running = loop.run(OBJECTIVE);
+    const running = loop.run(getObjective(OBJECTIVE));
     await landReply();
     await running;
     loop.abort();
@@ -144,11 +144,11 @@ describe("loop service on the FIXTURE kit's real run controller", () => {
   });
 
   it("refuses a second run while one is in flight or replaying", async () => {
-    const first = loop.run(OBJECTIVE);
-    await expect(loop.run(OBJECTIVE)).resolves.toEqual({ kind: "refused" });
+    const first = loop.run(getObjective(OBJECTIVE));
+    await expect(loop.run(getObjective(OBJECTIVE))).resolves.toEqual({ kind: "refused" });
     await landReply();
     await first;
-    await expect(loop.run(OBJECTIVE)).resolves.toEqual({ kind: "refused" });
+    await expect(loop.run(getObjective(OBJECTIVE))).resolves.toEqual({ kind: "refused" });
     expect(phases).toEqual(["submitting", "playing"]);
     loop.finishReplay();
     loop.finishReplay();
@@ -156,26 +156,45 @@ describe("loop service on the FIXTURE kit's real run controller", () => {
   });
 
   it("runs an objective only once it is open", async () => {
-    await expect(loop.run("sweep-the-field")).rejects.toThrow(/not open/);
+    await expect(loop.run(getObjective("sweep-the-field"))).rejects.toThrow(/not open/);
     expect(manual.kit.controller.getState()).toEqual({ phase: "idle" });
   });
 
   it("blocks play while the save would not load: nothing is sent and the session stays put", async () => {
     const unreadable = snapshotOf(null, { corrupt: { error: { code: "bad-json", message: "the save is not JSON" }, backupKey: null } });
     const blocked = createLoop({ controller: manual.kit.controller, saveStore: fakeSaveStore(unreadable) });
-    await expect(blocked.run(OBJECTIVE)).resolves.toEqual({ kind: "blocked" });
+    await expect(blocked.run(getObjective(OBJECTIVE))).resolves.toEqual({ kind: "blocked" });
     expect(manual.kit.controller.getState()).toEqual({ phase: "idle" });
     expect(phases).toEqual([]);
   });
 
-  it("the page's loop runs on the app's kit, whose FIXTURE outcome picks the reply", async () => {
-    const kit = getFixtureKit();
-    expect(pageLoop()).toBe(pageLoop());
+  it("the page's loop runs on the kit its provider's getter hands out, one loop per kit", async () => {
+    const kit = createFixtureKit({ delayMs: 0 });
+    const getKit = () => kit;
+    const other = createFixtureKit({ delayMs: 0 });
+    expect(pageLoop(getKit)).toBe(pageLoop(() => kit));
+    expect(pageLoop(() => other)).not.toBe(pageLoop(getKit));
     kit.setOutcome("gate-error");
-    await expect(pageLoop().run(OBJECTIVE)).resolves.toEqual({ kind: "settled", phase: "result" });
+    await expect(pageLoop(getKit).run(getObjective(OBJECTIVE))).resolves.toEqual({ kind: "settled", phase: "result" });
     kit.setOutcome("server-error");
-    await expect(pageLoop().run(OBJECTIVE)).resolves.toEqual({ kind: "settled", phase: "error" });
+    await expect(pageLoop(getKit).run(getObjective(OBJECTIVE))).resolves.toEqual({ kind: "settled", phase: "error" });
     expect(state().errorMessage).toBe(INFRA_ERROR_MESSAGE);
     expect(kit.getSnapshot().outcome).toBe("server-error");
+  });
+});
+
+describe("loop service: closing the results", () => {
+  it("dismissResult goes from a result back to editing, and does nothing in any other phase", async () => {
+    loop.dismissResult();
+    expect(phases).toEqual([]);
+    const running = loop.run(getObjective(OBJECTIVE));
+    loop.dismissResult();
+    await landReply();
+    await running;
+    loop.dismissResult();
+    expect(phases).toEqual(["submitting", "playing"]);
+    loop.finishReplay();
+    loop.dismissResult();
+    expect(phases).toEqual([...REPLAYED, "editing"]);
   });
 });

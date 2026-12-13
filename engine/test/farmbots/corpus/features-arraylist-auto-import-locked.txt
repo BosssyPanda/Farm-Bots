@@ -1,0 +1,10 @@
+# A strategy body auto-imports the java.util types the game teaches (user ruling 2026-12-07), so a
+# still-locked ArrayList reaches the Gate's feature lock instead of javac's "cannot find symbol".
+group: features
+expect: deny:feature-locked
+at: 2:1
+message: ArrayList is locked: feature java.arraylist is not unlocked yet.
+--- Strategy.java
+drone.moveEast();
+ArrayList<Integer> rows = new ArrayList<>();
+rows.add(1);

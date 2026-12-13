@@ -1,4 +1,5 @@
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, screen, within } from "@testing-library/react";
+import { renderWithKit as render } from "./lib/fixtureKitProvider";
 import type { ReactElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import MapPage, { metadata } from "@/app/map/page";
@@ -11,6 +12,7 @@ import styles from "@/components/screens/shell.module.css";
 import { selectMapHighlight, useCockpitStore } from "@/lib/stores/cockpit";
 import { openChallenge } from "@/lib/stores/session";
 import { islandConceptCodes } from "@/lib/ui/concepts";
+import { getObjective } from "@/lib/ui/content";
 import { pageLoop } from "@/lib/ui/loop";
 import { createFixtureKit } from "@/lib/ui/run/kit";
 import { FakeResizeObserver } from "./lib/fakeResizeObserver";
@@ -63,12 +65,17 @@ const worldView = (): HTMLElement => {
   return view;
 };
 
-describe("/map, with every island coming soon (today's ruling)", () => {
-  it("lists the 9 islands in unlock order, none enterable: a lock, a Coming soon tag, no href", () => {
+describe("/map, with every island but Home Farm coming soon (today's ruling; Home Farm opened by Update 5)", () => {
+  it("lists the 9 islands in unlock order; only Home Farm is enterable, the rest show a lock, a Coming soon tag and no href", () => {
     render(<MapPage />);
     const links = islandLinks();
     expect(links.map((link) => link.closest("li")?.getAttribute("data-island"))).toEqual(ISLAND_IDS);
-    for (const link of links) {
+    const [home, ...rest] = links;
+    expect(home).toHaveAttribute("href", "/island/home-farm");
+    expect(within(home).queryByText(MAP_COPY.comingSoonTag)).toBeNull();
+    expect(home.querySelector('svg[data-icon="lock"]')).toBeNull();
+    expect(home).toHaveAccessibleName("Home Farm, Next, 0 of 12 concepts done, suggested next");
+    for (const link of rest) {
       expect(link).not.toHaveAttribute("href");
       expect(link).toHaveAttribute("aria-disabled", "true");
       expect(link).toHaveAttribute("tabindex", "0");
@@ -76,7 +83,6 @@ describe("/map, with every island coming soon (today's ruling)", () => {
       expect(link.querySelector('svg[data-icon="lock"]')).not.toBeNull();
       expect(within(link).queryByText(MAP_COPY.nextTag)).toBeNull();
     }
-    expect(links[0]).toHaveAccessibleName("Home Farm, Coming soon, 0 of 12 concepts done");
     expect(links[7]).toHaveAccessibleName("Hedge Maze, Coming soon, HL, 0 of 2 concepts done, higher level");
     expect(metadata.title).toBe(MAP_COPY.pageTitle);
   });
@@ -96,9 +102,10 @@ describe("/map, with every island coming soon (today's ruling)", () => {
     expect(container.querySelectorAll('[data-testid="world-stage"]')).toHaveLength(1);
     expect(screen.getByTestId("world-stage").closest('[data-layer="world"]')).not.toBeNull();
     expect(worldView().className).toBe(styles.worldView);
+    // The save is the live kit's, kept in browser storage: no FIXTURE wording on a player route (Update 5).
     const banner = within(screen.getByRole("banner"));
-    expect(banner.getByText(SHELL_COPY.fixtureChip)).toBeVisible();
-    expect(banner.getByText(SHELL_COPY.fixtureTabOnly)).toBeVisible();
+    expect(banner.queryByText(SHELL_COPY.fixtureChip)).toBeNull();
+    expect(banner.queryByText(SHELL_COPY.fixtureTabOnly)).toBeNull();
   });
 });
 
@@ -121,12 +128,13 @@ describe("/map progress, read from the save store", () => {
 
   it("shows a run the controller commits at once", async () => {
     setPlayable("home-farm");
-    setTestKit(createFixtureKit({ delayMs: 0 }));
+    const kit = createFixtureKit({ delayMs: 0 });
+    setTestKit(kit);
     render(<MapPage />);
     expect(islandLinks()[0]).toHaveAccessibleName("Home Farm, Next, 0 of 12 concepts done, suggested next");
-    openChallenge("first-sprout");
+    openChallenge(getObjective("first-sprout"));
     await act(async () => {
-      await pageLoop().run("first-sprout");
+      await pageLoop(() => kit).run(getObjective("first-sprout"));
     });
     expect(islandLinks()[0]).toHaveAccessibleName("Home Farm, Next, 1 of 12 concepts done, suggested next");
   });
@@ -163,11 +171,13 @@ describe("/map with playable islands", () => {
   });
 
   it("never marks a coming-soon island Next, even when the progress suggests it", () => {
-    setPlayable("market-town");
+    const homeMastered = islandConceptCodes("home-farm").reduce((next, code) => withConcept(next, code, { mastered: true }), freshSave());
+    setTestKit(kitWithStore(fakeSaveStore(snapshotOf(homeMastered))));
     render(<MapPage />);
     const [home, market] = islandLinks();
-    expect(home).toHaveAccessibleName("Home Farm, Coming soon, 0 of 12 concepts done");
-    expect(market).toHaveAttribute("href", "/island/market-town");
+    expect(home).toHaveAttribute("href", "/island/home-farm");
+    expect(market).toHaveAccessibleName("Market Town, Coming soon, 0 of 5 concepts done");
+    expect(market).not.toHaveAttribute("href");
     expect(screen.queryByText(MAP_COPY.nextTag)).toBeNull();
   });
 });

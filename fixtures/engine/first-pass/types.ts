@@ -72,6 +72,8 @@ export interface CatalogObjective {
   readonly id: string;
   readonly island: IslandId;
   readonly title: string;
+  /** The sign's short goal: one sentence, at most 48 characters (AGENTS.md §5.8); null where content has none yet. */
+  readonly goal: string | null;
   readonly ib: IbTag;
   /** "strategy-body": the player writes a method body; "none": whole files, the harness calls a method. */
   readonly wrapper: "strategy-body" | "none";

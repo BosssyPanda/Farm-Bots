@@ -1,0 +1,18 @@
+{
+  "id": "harbor-warehouse",
+  "name": "Harbor Warehouse",
+  "order": 3,
+  "goal": "Crates in, crates out.",
+  "hlOnly": false,
+  "live": false,
+  "objectives": [
+    "crate-stacker",
+    "dock-queue",
+    "crate-bag",
+    "chain-of-crates",
+    "crate-carousel",
+    "crate-ledger",
+    "manifest-match",
+    "pigeonhole-prices"
+  ]
+}

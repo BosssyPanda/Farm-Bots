@@ -124,6 +124,7 @@ function readObjective(read: FieldReader, value: unknown, path: string, order: r
     id,
     island: read.oneOf(objective.island, order, `${path}.island`),
     title: read.string(objective.title, `${path}.title`),
+    goal: objective.goal === null ? null : read.string(objective.goal, `${path}.goal`),
     ib: readIbTag(read, objective.ib, `${path}.ib`),
     wrapper,
     featuresUnlocked: readStrings(read, objective.featuresUnlocked, `${path}.featuresUnlocked`),

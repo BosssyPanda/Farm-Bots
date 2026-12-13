@@ -1,8 +1,8 @@
 // @vitest-environment node
 import { describe, expect, expectTypeOf, it } from "vitest";
-import type * as Store from "@/fixtures/engine/backend/lib/client/saveStore";
-import type * as Contract from "@/fixtures/engine/backend/lib/runner/contract";
-import type * as Save from "@/fixtures/engine/backend/lib/save/types";
+import type * as Store from "@/lib/client/saveStore";
+import type * as Contract from "@/lib/runner/contract";
+import type * as SaveTypes from "@/lib/save/types";
 import splitReference from "@/fixtures/engine/backend/envelopes/split-the-harvest.reference.json";
 import {
   FREE_PLOT_START,
@@ -25,7 +25,7 @@ import {
   type SaveError,
   type SaveSnapshot,
   type SaveStore,
-  type SaveV2,
+  type Save,
   type StartFrame,
   type UpdateResult,
   type VisibleCall,
@@ -88,8 +88,8 @@ describe("the real contract (backend handoff 4)", () => {
     expectTypeOf<SaveStore>().toEqualTypeOf<Store.SaveStore>();
     expectTypeOf<SaveSnapshot>().toEqualTypeOf<Store.SaveSnapshot>();
     expectTypeOf<UpdateResult>().toEqualTypeOf<Store.UpdateResult>();
-    expectTypeOf<SaveV2>().toEqualTypeOf<Save.SaveV2>();
-    expectTypeOf<SaveError>().toEqualTypeOf<Save.SaveError>();
+    expectTypeOf<Save>().toEqualTypeOf<SaveTypes.Save>();
+    expectTypeOf<SaveError>().toEqualTypeOf<SaveTypes.SaveError>();
   });
 
   it("parses with handoff 4's rules: a run part needs its call key, which handoff 3 replies lack", () => {
@@ -163,6 +163,7 @@ describe("the replay start", () => {
 
 describe("hasReplayStart", () => {
   const RUN: Omit<RunPart, "start"> = {
+    ops: { compares: 0, swaps: 0, probes: 0 },
     frames: [],
     frameCount: 0,
     framesTruncated: false,

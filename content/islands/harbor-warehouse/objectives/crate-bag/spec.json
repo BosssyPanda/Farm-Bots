@@ -1,0 +1,23 @@
+{
+  "id": "crate-bag",
+  "title": "Crate Bag",
+  "ib": {
+    "primary": "B4.1.1",
+    "subskills": ["describe a data type by its operations", "keep the contents in a private variable", "give the same answers with a different inside"]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    { "kind": "requiresMethod", "method": "useBag", "params": ["int[]", "int[]"], "returns": "int[]", "caller": "harness" }
+  ],
+  "roots": [],
+  "readOnly": ["Strategy.java"],
+  "hints": [
+    "The bag has four operations: add, remove, count and size. The farm calls them through a driver that never sees how you store the crates, so the inside is your choice. Read what each operation must answer, then decide what private data CrateBag must keep between calls.",
+    "One way: keep the labels in a private ArrayList of Integer. add puts the label in the list. count walks the list and counts the labels that match. size is the size of the list. remove finds the first matching label, takes it out and returns true, or returns false when there is none. On a list of Integer, remove(label) with an int would remove by position, not by label, so use indexOf to find the position first.",
+    "public boolean remove(int label) {\n    int index = crates.________(label);\n    if (index == -1) {\n        return false;\n    }\n    crates.remove(________);\n    return true;\n}"
+  ],
+  "starter": { "fails": "bag-right" },
+  "fakes": []
+}

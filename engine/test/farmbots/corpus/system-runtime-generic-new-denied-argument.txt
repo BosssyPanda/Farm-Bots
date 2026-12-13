@@ -1,0 +1,16 @@
+# A generic new with constructor arguments still checks them: Runtime is denied inside the argument.
+group: system-runtime
+feature: java.arraylist | market-1 | Stock the Stall | Market Town
+unlocked: java.arraylist
+wrapper: none
+expect: deny:not-allowed
+at: 5:58
+message: java.lang.Runtime.availableProcessors
+--- Strategy.java
+import java.util.ArrayList;
+
+public class Strategy {
+    public void run(Drone drone, Farm farm) {
+        ArrayList<Integer> list = new ArrayList<Integer>(Runtime.getRuntime().availableProcessors());
+    }
+}

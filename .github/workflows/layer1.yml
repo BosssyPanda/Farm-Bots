@@ -1,8 +1,10 @@
 # Layer 1 checks for the M2 lineage (AGENTS.md section 9): lint, typecheck,
 # Vitest and a production build on every PR into m2-home-farm.
-# Owner: play lane until the reconciliation merge, then backend (which adds the
-# engine job with setup-java / Corretto 17). No JDK is needed before then:
-# develop's app tests mock child_process.
+# Owner: play lane until the reconciliation merge, backend since. The merge brought
+# in the engine tests (tests/engine), which build the farmbots jar and run player
+# Java, so Vitest needs a JDK 17: the runner image's own JDK 17 serves, which adds
+# no action. Development and the sandbox use Corretto 17; the tests need only a
+# JDK 17 (scripts/java-env.mjs).
 name: layer1
 
 on:
@@ -38,5 +40,14 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
+      # scripts/java-env.mjs reads JAVA_HOME. A runner without a JDK 17 fails here, so the
+      # engine tests never skip quietly.
+      - name: Use the runner's JDK 17
+        run: |
+          test -n "${JAVA_HOME_17_X64:-}" || { echo "::error::this runner image has no JDK 17 (JAVA_HOME_17_X64 is unset)"; exit 1; }
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME_17_X64/bin" >> "$GITHUB_PATH"
       - run: npm test
       - run: npm run build
+      # Bundle budgets (AGENTS.md 6.3): first-load JS per route, the CSS total, the editor's own limit.
+      - run: npm run budget

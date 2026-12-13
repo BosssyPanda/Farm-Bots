@@ -6,10 +6,16 @@
  * nothing by contract: all zeros. A ResizeObserver re-measures on every size change (window
  * resize, text size, the 1024 px switch); the arrangement and the slots re-run the effect.
  * Leaving the screen resets the insets to zero.
+ *
+ * A screen that draws its own HUD over the world (the kit island screen, AppShell worldInsets="screen")
+ * publishes what it covers itself with usePublishWorldInsets; the shell then measures nothing.
  */
 import { useLayoutEffect, type RefObject } from "react";
 import type { ShellArrangement } from "@/lib/design/theme.mjs";
 import { NO_WORLD_INSETS, setWorldInsets, type WorldInsets } from "@/lib/stores/cockpit";
+
+/** Who reports the world insets: the shell, from its docked chrome and panels, or the screen, from its own HUD. */
+export type WorldInsetSource = "panels" | "screen";
 
 export interface InsetTargets {
   /** The fixed top bar; the chrome is docked in both arrangements, but counts only when docked. */
@@ -32,9 +38,13 @@ export function measureWorldInsets(arrangement: ShellArrangement, targets: Inset
   };
 }
 
-/** `layout` names which of the targets exist, e.g. "header,left", so a slot appearing re-observes. */
-export function useWorldInsets(arrangement: ShellArrangement, targets: InsetTargets, layout: string): void {
+/**
+ * `layout` names which of the targets exist, e.g. "header,left", so a slot appearing re-observes.
+ * Under source "screen" the shell measures and writes nothing: the screen publishes its own.
+ */
+export function useWorldInsets(arrangement: ShellArrangement, targets: InsetTargets, layout: string, source: WorldInsetSource = "panels"): void {
   useLayoutEffect(() => {
+    if (source === "screen") return undefined;
     const update = (): void => setWorldInsets(measureWorldInsets(arrangement, targets));
     update();
     const observer = new ResizeObserver(update);
@@ -45,5 +55,17 @@ export function useWorldInsets(arrangement: ShellArrangement, targets: InsetTarg
       observer.disconnect();
       setWorldInsets(NO_WORLD_INSETS);
     };
-  }, [arrangement, targets, layout]);
+  }, [arrangement, targets, layout, source]);
+}
+
+/** A screen's own insets: written while mounted (null writes zeros), reset to zero when it goes. */
+export function usePublishWorldInsets(insets: WorldInsets | null): void {
+  const top = insets?.top ?? 0;
+  const right = insets?.right ?? 0;
+  const bottom = insets?.bottom ?? 0;
+  const left = insets?.left ?? 0;
+  useLayoutEffect(() => {
+    setWorldInsets({ top, right, bottom, left });
+  }, [top, right, bottom, left]);
+  useLayoutEffect(() => () => setWorldInsets(NO_WORLD_INSETS), []);
 }

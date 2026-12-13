@@ -1,0 +1,23 @@
+{
+  "id": "dock-queue",
+  "title": "Dock Queue",
+  "ib": {
+    "primary": "B2.2.4",
+    "subskills": ["enqueue at the tail of a queue kept in an array", "dequeue from the head and look at the front", "check for an empty queue before serving"]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    { "kind": "requiresMethod", "method": "served", "params": ["int[]"], "returns": "int[]", "caller": "harness" },
+    { "kind": "requiresMethod", "method": "nextUp", "params": ["int[]"], "returns": "int", "caller": "harness" }
+  ],
+  "roots": [],
+  "hints": [
+    "A queue is an array plus two numbers: head is the index of the front boat and tail is the index where the next boat will be written. The queue holds head to tail - 1, and it is empty when head equals tail.",
+    "Make int[] queue = new int[events.length], int head = 0 and int tail = 0. For an id, write it at queue[tail] and add 1 to tail (enqueue). For a 0 while head is not equal to tail, read queue[head] and add 1 to head (dequeue). In served, put each dequeued id in a second array and keep a count of them; at the end copy that many into a new array and return it.",
+    "public int nextUp(int[] events) {\n    int[] queue = new int[events.length];\n    int head = 0;\n    int tail = 0;\n    for (int i = 0; i < events.length; i++) {\n        if (events[i] == 0) {\n            if (head != tail) {\n                head = ________;\n            }\n        } else {\n            queue[tail] = events[i];\n            tail = tail + 1;\n        }\n    }\n    if (head == tail) {\n        return -1;\n    }\n    return queue[________];\n}"
+  ],
+  "starter": { "fails": "served-right" },
+  "fakes": []
+}

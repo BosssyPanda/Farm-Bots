@@ -1,0 +1,14 @@
+{
+  "id": "hedge-maze",
+  "name": "Hedge Maze",
+  "order": 8,
+  "goal": "Find the way out. Then find it faster.",
+  "hlOnly": true,
+  "live": false,
+  "objectives": [
+    "recursive-factorial",
+    "mastery-garden",
+    "recursive-power",
+    "hedge-cutter"
+  ]
+}

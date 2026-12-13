@@ -38,6 +38,20 @@ import { ROUTES, type SmokeRoute } from "./routes";
 const DEFAULT_MAIN_VIEWPORT = { width: 1024, height: 768 };
 /** The project that also runs the fixed-width checks (the reduced-motion screenshot and the 800 px notice). */
 const FIXED_WIDTH_PROJECT = "w1440";
+
+/**
+ * Known-red axe violations (coordinator ruling 2026-12-13), never a skip. Every check still runs, and the route
+ * still fails on any other critical or serious violation. When the known one appears, it is excused and recorded
+ * as a "known-red" annotation with its reason. It does not appear on every load: v1's Run button counts only once
+ * the objective list has loaded and enabled it.
+ */
+const KNOWN_RED: Readonly<Record<string, { readonly rule: string; readonly reason: string }>> = {
+  "/": {
+    rule: "serious: color-contrast (1)",
+    reason:
+      "v1's Run button is white on #E0653C, 3.44:1 against the 4.5:1 that axe's color-contrast rule needs. v1 is replaced at the cutover, so it gets no fix (coordinator ruling 2026-12-13).",
+  },
+};
 const SCREENSHOT_VIEWPORT = { width: 1440, height: 900 };
 const NARROW_VIEWPORT = { width: 800, height: 600 };
 const IDLE_MS = 2_000;
@@ -120,8 +134,13 @@ async function checkMain(browser: Browser, baseURL: string, route: SmokeRoute, e
   return withRoute(browser, baseURL, route, options, errors, async (page, status) => {
     expect(status, `HTTP status of ${route.path}`).toBe(200);
     const axe = await runAxe(page, { tags: WCAG22_AA_TAGS });
+    const knownRed = KNOWN_RED[route.path];
+    const excused = knownRed !== undefined && axe.rules.includes(knownRed.rule) ? 1 : 0;
+    if (excused > 0 && knownRed !== undefined) {
+      test.info().annotations.push({ type: "known-red", description: `${knownRed.rule}: ${knownRed.reason}` });
+    }
     expect.soft(axe.critical, `critical axe violations: ${axe.rules.join("; ")}`).toBe(0);
-    expect.soft(axe.serious, `serious axe violations: ${axe.rules.join("; ")}`).toBe(0);
+    expect.soft(axe.serious - excused, `serious axe violations: ${axe.rules.join("; ")}`).toBe(0);
     const overflow = judgeOverflow(
       await page.evaluate(() => {
         const scroller = document.scrollingElement ?? document.documentElement;

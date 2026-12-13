@@ -163,7 +163,7 @@ export class FixtureRunController implements RunController {
     if (flight === null || flight.id !== id) return;
     this.flight = null;
     const saveCommitted = response.status === "ok" && response.objectiveId === submission.objectiveId;
-    const done: RunDone = { phase: "done", submission, response, saveCommitted };
+    const done: RunDone = { phase: "done", submission, response, saveCommitted, reward: null };
     this.state = done;
     flight.settle({ kind: "done", state: done });
     this.notify();

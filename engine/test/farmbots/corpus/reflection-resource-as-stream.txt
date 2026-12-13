@@ -1,0 +1,6 @@
+# Class.getResourceAsStream reads files from the module path, here the engine's own jar.
+group: reflection
+expect: deny:not-allowed
+at: 1:13
+--- Strategy.java
+Object in = farm.getClass().getResourceAsStream("/farmbots/cli/engine-hash.txt");

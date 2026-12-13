@@ -1,0 +1,11 @@
+# Subclasses of Error are denied too: catching StackOverflowError would hide runaway recursion.
+group: throwable
+expect: deny:catch-throwable
+at: 3:10
+message: StackOverflowError
+--- Strategy.java
+try {
+    drone.plant(Crop.WHEAT);
+} catch (StackOverflowError e) {
+    drone.moveEast();
+}

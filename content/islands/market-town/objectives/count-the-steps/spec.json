@@ -1,0 +1,24 @@
+{
+  "id": "count-the-steps",
+  "title": "Count the Steps",
+  "ib": {
+    "primary": "B2.4.1",
+    "subskills": ["count how many times a loop body runs", "write the count as a formula in n", "spot when a count needs long"]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    { "kind": "requiresMethod", "method": "scanChecks", "params": ["int"], "returns": "long", "caller": "harness" },
+    { "kind": "requiresMethod", "method": "halvingChecks", "params": ["int"], "returns": "long", "caller": "harness" },
+    { "kind": "requiresMethod", "method": "pairChecks", "params": ["int"], "returns": "long", "caller": "harness" }
+  ],
+  "roots": [],
+  "hints": [
+    "Count how many times the innermost line, the one that makes a check, runs. Write that count as a formula in n, then try it for n = 1, n = 2 and n = 4 before you trust it.",
+    "One loop over n items makes n checks. Halving loses half the items each turn, so count the turns until nothing is left. For pairs, the first stall meets n - 1 others, the next meets n - 2, and so on down to 0. Add that up with a formula, not a loop, and keep the sum in a long.",
+    "public long pairChecks(int n) {\n    long stalls = n;\n    return stalls * (________) / ________;\n}"
+  ],
+  "starter": { "fails": "scan-right" },
+  "fakes": []
+}

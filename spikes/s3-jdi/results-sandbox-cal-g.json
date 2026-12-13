@@ -1,0 +1,288 @@
+{
+  "label": "cal-g",
+  "snapshotId": "snap_v3HCVLzivQQYhP3ShamWpyMyG0HM",
+  "plan": [
+    20000,
+    20000,
+    10000,
+    5000
+  ],
+  "recorderArgs": [],
+  "runJvmFlags": [
+    "-XX:+UseSerialGC",
+    "-XX:TieredStopAtLevel=1",
+    "-Xmx384m",
+    "-XX:+ExitOnOutOfMemoryError"
+  ],
+  "startedAt": "2026-12-06T15:13:39.815Z",
+  "sandboxes": [
+    {
+      "name": "blue-round-junglefowl-tvUvEg",
+      "createMs": 1048,
+      "recordings": [
+        {
+          "n": 20000,
+          "cold": true,
+          "execMs": 7395,
+          "exitCode": 0,
+          "summary": {
+            "ok": true,
+            "mode": "workload",
+            "steps": 20000,
+            "a": 6596.7,
+            "b": 5549.1,
+            "jvm": 79,
+            "compile": 499.2,
+            "launch": 99.9,
+            "toFirst": 16.7,
+            "stops": 5531.5,
+            "exitWait": 316.8,
+            "inWait": 1621,
+            "inStep": 2839,
+            "inResume": 1297.4,
+            "inDrain": 47.8,
+            "write": 8,
+            "raw": 515979,
+            "gz": 47020,
+            "gzMs": 7.6,
+            "cpuRec": 3970,
+            "reads": "lazy",
+            "rFrames": 13238,
+            "rLocals": 13237,
+            "rSlots": 13237,
+            "rArrays": 19896,
+            "rObjects": 0,
+            "cpuDbg": 2130,
+            "end": "exit",
+            "exit": 0,
+            "sha": "c72742255261e232"
+          },
+          "stderr": "",
+          "e2eMs": 8883
+        },
+        {
+          "n": 20000,
+          "cold": false,
+          "execMs": 7364,
+          "exitCode": 0,
+          "summary": {
+            "ok": true,
+            "mode": "workload",
+            "steps": 20000,
+            "a": 6736.8,
+            "b": 5824.7,
+            "jvm": 42.5,
+            "compile": 432.3,
+            "launch": 84.8,
+            "toFirst": 14.8,
+            "stops": 5808.9,
+            "exitWait": 317.2,
+            "inWait": 1675.4,
+            "inStep": 2963.1,
+            "inResume": 1388.2,
+            "inDrain": 50.2,
+            "write": 7.5,
+            "raw": 515979,
+            "gz": 47020,
+            "gzMs": 6.6,
+            "cpuRec": 4100,
+            "reads": "lazy",
+            "rFrames": 13238,
+            "rLocals": 13237,
+            "rSlots": 13237,
+            "rArrays": 19896,
+            "rObjects": 0,
+            "cpuDbg": 2240,
+            "end": "exit",
+            "exit": 0,
+            "sha": "c72742255261e232"
+          },
+          "stderr": ""
+        },
+        {
+          "n": 10000,
+          "cold": false,
+          "execMs": 4446,
+          "exitCode": 0,
+          "summary": {
+            "ok": true,
+            "mode": "workload",
+            "steps": 10000,
+            "a": 3831,
+            "b": 2910.9,
+            "jvm": 43.9,
+            "compile": 439.1,
+            "launch": 87.6,
+            "toFirst": 17.4,
+            "stops": 2892.6,
+            "exitWait": 316.5,
+            "inWait": 998.8,
+            "inStep": 1477.8,
+            "inResume": 676.6,
+            "inDrain": 23.5,
+            "write": 6.7,
+            "raw": 253913,
+            "gz": 22810,
+            "gzMs": 3.3,
+            "cpuRec": 2350,
+            "reads": "lazy",
+            "rFrames": 6618,
+            "rLocals": 6617,
+            "rSlots": 6617,
+            "rArrays": 9951,
+            "rObjects": 0,
+            "cpuDbg": 1110,
+            "end": "exit",
+            "exit": 0,
+            "sha": "e0992c6fd74d3284"
+          },
+          "stderr": ""
+        },
+        {
+          "n": 5000,
+          "cold": false,
+          "execMs": 3420,
+          "exitCode": 0,
+          "summary": {
+            "ok": true,
+            "mode": "workload",
+            "steps": 5000,
+            "a": 2306.4,
+            "b": 1422.3,
+            "jvm": 43.4,
+            "compile": 410.7,
+            "launch": 82.8,
+            "toFirst": 13.2,
+            "stops": 1408.2,
+            "exitWait": 315.5,
+            "inWait": 632,
+            "inStep": 716.6,
+            "inResume": 340.4,
+            "inDrain": 11.6,
+            "write": 5.9,
+            "raw": 123563,
+            "gz": 11148,
+            "gzMs": 1.9,
+            "cpuRec": 1410,
+            "reads": "lazy",
+            "rFrames": 3334,
+            "rLocals": 3333,
+            "rSlots": 3333,
+            "rArrays": 4902,
+            "rObjects": 0,
+            "cpuDbg": 550,
+            "end": "exit",
+            "exit": 0,
+            "sha": "92203bdfaf8d4fc9"
+          },
+          "stderr": ""
+        }
+      ],
+      "writeMs": 440,
+      "calibration": {
+        "facts": [
+          "openjdk version \"17.0.21.1\" 2026-11-17 LTS",
+          "OpenJDK Runtime Environment Corretto-17.0.21.1.2 (build 17.0.21.1+2-LTS)",
+          "OpenJDK 64-Bit Server VM Corretto-17.0.21.1.2 (build 17.0.21.1+2-LTS, mixed mode, sharing)",
+          "/usr/lib/jvm/java-17-amazon-corretto.x86_64/bin/java",
+          "Linux 6.18.56 x86_64",
+          "1",
+          "model name\t: Intel(R) Xeon(R) Processor @ 2.90GHz",
+          "MemTotal:        2341848 kB",
+          "1.05 0.24 0.08 1/95 38639"
+        ],
+        "golden": {
+          "exitCode": 0,
+          "ms": 10898,
+          "stderr": "",
+          "exact": 10,
+          "total": 10,
+          "results": [
+            {
+              "program": "g01-loops",
+              "exact": true,
+              "sameBytesAsLocal": false,
+              "steps": 21,
+              "bytes": 646
+            },
+            {
+              "program": "g02-nested",
+              "exact": true,
+              "sameBytesAsLocal": false,
+              "steps": 21,
+              "bytes": 763
+            },
+            {
+              "program": "g03-branches",
+              "exact": true,
+              "sameBytesAsLocal": false,
+              "steps": 21,
+              "bytes": 919
+            },
+            {
+              "program": "g04-switch",
+              "exact": true,
+              "sameBytesAsLocal": false,
+              "steps": 17,
+              "bytes": 545
+            },
+            {
+              "program": "g05-methods",
+              "exact": true,
+              "sameBytesAsLocal": false,
+              "steps": 15,
+              "bytes": 740
+            },
+            {
+              "program": "g06-recursion",
+              "exact": true,
+              "sameBytesAsLocal": false,
+              "steps": 18,
+              "bytes": 586
+            },
+            {
+              "program": "g07-arrays",
+              "exact": true,
+              "sameBytesAsLocal": false,
+              "steps": 20,
+              "bytes": 1049
+            },
+            {
+              "program": "g08-strings",
+              "exact": true,
+              "sameBytesAsLocal": false,
+              "steps": 24,
+              "bytes": 1186
+            },
+            {
+              "program": "g09-exceptions",
+              "exact": true,
+              "sameBytesAsLocal": false,
+              "steps": 21,
+              "bytes": 941
+            },
+            {
+              "program": "g10-class",
+              "exact": true,
+              "sameBytesAsLocal": false,
+              "steps": 31,
+              "bytes": 1591
+            }
+          ]
+        },
+        "crossCheck": {
+          "n": 20000,
+          "bytes": 515979,
+          "local": "build/rec/local-20000.json",
+          "sameBytes": false,
+          "sameTable": true
+        }
+      },
+      "rttMs": 600,
+      "stopMs": 1355,
+      "cpuMs": 27491,
+      "cpuSource": "stop"
+    }
+  ],
+  "updatedAt": "2026-12-06T15:14:18.617Z"
+}

@@ -1,0 +1,7 @@
+# FileDescriptor is the raw handle behind fd 1, which only the engine may write (ruling A4).
+group: io
+expect: deny:not-allowed
+at: 1:1
+message: java.io.FileDescriptor
+--- Strategy.java
+java.io.FileDescriptor out = java.io.FileDescriptor.out;

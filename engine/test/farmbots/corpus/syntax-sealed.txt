@@ -1,0 +1,18 @@
+# Sealed types are banned syntax.
+group: syntax
+wrapper: none
+expect: deny:sealed
+at: 1:1
+file: Shape.java
+--- Strategy.java
+public class Strategy {
+    public void run(Drone drone, Farm farm) {
+        drone.plant(Crop.WHEAT);
+    }
+}
+--- Shape.java
+public sealed interface Shape permits Circle {
+}
+--- Circle.java
+public final class Circle implements Shape {
+}

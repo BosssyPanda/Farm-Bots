@@ -1,0 +1,16 @@
+1 Main.main:17 d1 | args=String[]#1[]
+2 Main.main:18 d1 | args=String[]#1[]; a=3
+3 Main.square:3 d2 | x=3
+4 Main.square:4 d2 | x=3; result=9
+5 Main.main:18 d1 | args=String[]#1[]; a=3
+6 Main.main:19 d1 | args=String[]#1[]; a=3; b=10
+7 Main.main:20 d1 | args=String[]#1[]; a=3; b=10; data=int[]#2[4, -2, 7]
+8 Main.firstNegative:8 d2 | values=int[]#2[4, -2, 7]
+9 Main.firstNegative:9 d2 | values=int[]#2[4, -2, 7]; i=0
+10 Main.firstNegative:8 d2 | values=int[]#2[4, -2, 7]; i=0
+11 Main.firstNegative:9 d2 | values=int[]#2[4, -2, 7]; i=1
+12 Main.firstNegative:10 d2 | values=int[]#2[4, -2, 7]; i=1
+13 Main.main:20 d1 | args=String[]#1[]; a=3; b=10; data=int[]#2[4, -2, 7]
+14 Main.main:21 d1 | args=String[]#1[]; a=3; b=10; data=int[]#2[4, -2, 7]; where=1
+out "10 1\n"
+15 Main.main:22 d1 | args=String[]#1[]; a=3; b=10; data=int[]#2[4, -2, 7]; where=1

@@ -1,0 +1,10 @@
+# Arrow labels in a switch statement are banned syntax too; the switch's first arrow case is reported.
+group: syntax
+expect: deny:switch-arrow
+at: 3:5
+--- Strategy.java
+int day = 3;
+switch (day) {
+    case 1 -> System.out.println("one");
+    default -> System.out.println("many");
+}

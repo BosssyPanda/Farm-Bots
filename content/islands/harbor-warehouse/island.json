@@ -4,5 +4,6 @@
   "order": 3,
   "goal": "Crates in, crates out.",
   "hlOnly": false,
+  "live": false,
   "objectives": []
 }

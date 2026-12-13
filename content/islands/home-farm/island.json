@@ -4,6 +4,7 @@
   "order": 1,
   "goal": "Fields won't plant themselves.",
   "hlOnly": false,
+  "live": false,
   "objectives": [
     "first-sprout",
     "store-the-reading",

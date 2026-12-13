@@ -4,5 +4,6 @@
   "order": 9,
   "goal": "Predict the harvest before it happens.",
   "hlOnly": true,
+  "live": false,
   "objectives": []
 }

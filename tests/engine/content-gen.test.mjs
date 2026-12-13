@@ -76,6 +76,7 @@ function fixture(name, { spec = SPEC, world = WORLD } = {}) {
     order: 1,
     goal: "Fields won't plant themselves.",
     hlOnly: false,
+    live: false,
     objectives: [spec.id],
   });
   if (world) writeJson(join(home, "world.json"), world);
@@ -94,6 +95,7 @@ function fixture(name, { spec = SPEC, world = WORLD } = {}) {
     order: 2,
     goal: "Stalls are chaos. Sort them.",
     hlOnly: false,
+    live: false,
     objectives: [MARKET_SPEC.id],
   });
   const stall = join(market, "objectives", MARKET_SPEC.id);
@@ -121,7 +123,10 @@ describe("content:gen", () => {
     expect(second.changed).toEqual([]);
     expect(read(root, INDEX_PATH).equals(index)).toBe(true);
     expect(read(root, CATALOG_PATH).equals(catalog)).toBe(true);
-    expect(second.catalogHash).toBe(sha256(catalog));
+    // The hash in ContentIndex.java is over the catalog without each island's `live` flag (M1 step 8).
+    const parsed = JSON.parse(catalog.toString("utf8"));
+    parsed.islands = parsed.islands.map((island) => Object.fromEntries(Object.entries(island).filter(([key]) => key !== "live")));
+    expect(second.catalogHash).toBe(sha256(`${JSON.stringify(parsed, null, 2)}\n`));
   });
 
   it("puts every required key in the catalog: islands with world.json, objectives, features, crops, API, research", () => {
@@ -137,6 +142,7 @@ describe("content:gen", () => {
       order: 1,
       goal: "Fields won't plant themselves.",
       hlOnly: false,
+      live: false,
       objectives: ["plant-two"],
       world: WORLD,
     });
@@ -260,6 +266,29 @@ describe("content:gen", () => {
     expect(stale.status).toBe(1);
     expect(stale.stderr).toMatch(/lib\/content\/catalog\.generated\.json is stale: run npm run content:gen/);
     expect(read(root, CATALOG_PATH).equals(before)).toBe(true);
+  });
+
+  it("requires island.json to say whether the island is live (M1 step 8)", () => {
+    const root = fixture("island-live");
+    const island = join(root, "content", "islands", "home-farm", "island.json");
+    const withoutLive = Object.fromEntries(Object.entries(JSON.parse(readFileSync(island, "utf8"))).filter(([key]) => key !== "live"));
+    writeJson(island, withoutLive);
+    expect(() => generateContent({ root })).toThrow(/island\.json: live must be true or false/);
+    writeJson(island, { ...withoutLive, live: "yes" });
+    expect(() => generateContent({ root })).toThrow(/island\.json: live must be true or false/);
+  });
+
+  it("carries live into the catalog and leaves ContentIndex.java unchanged by it", () => {
+    const root = fixture("island-live-catalog");
+    const before = generateContent({ root });
+    const island = join(root, "content", "islands", "home-farm", "island.json");
+    writeJson(island, { ...JSON.parse(readFileSync(island, "utf8")), live: true });
+    const after = generateContent({ root });
+    const catalog = JSON.parse(read(root, CATALOG_PATH).toString("utf8"));
+    expect(catalog.islands.map((entry) => entry.live)).toEqual([true, false]);
+    // The catalog changed, ContentIndex.java did not: the engineHash does not move when an island goes live.
+    expect(after.changed).toEqual([CATALOG_PATH]);
+    expect(after.catalogHash).toBe(before.catalogHash);
   });
 
   it("refuses a root without island folders instead of generating an empty registry", () => {

@@ -4,5 +4,6 @@
   "order": 7,
   "goal": "Keep the mill turning.",
   "hlOnly": false,
+  "live": false,
   "objectives": []
 }

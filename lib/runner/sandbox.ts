@@ -17,6 +17,7 @@ import {
   INFRA_RUNNER,
   MAX_ENVELOPE_BYTES,
   MAX_REQUEST_BYTES,
+  RUNNER_BUSY_MESSAGE,
   type RunOptions,
   type RunRequestV2,
   type RunResponseV2,
@@ -24,6 +25,7 @@ import {
   infraError,
   interpretEngineExit,
   requestBytes,
+  runApiResponse,
 } from "./contract";
 import {
   CANCELLED_BEFORE_START_REASON,
@@ -146,6 +148,28 @@ export function plainReason(error: unknown): string {
   return message ? `${name}: ${message}` : name;
 }
 
+/**
+ * Whether Sandbox.create failed because Vercel rate-limited or capped the account: an HTTP 429 from the Sandbox API.
+ *
+ * Evidence (M1 step 8, @vercel/sandbox 2.2.1, node_modules/@vercel/sandbox/dist/api-client/): every API failure
+ * reaches the caller as an `APIError` that holds the `response`. with-retry.js treats 429 as the rate-limit
+ * signal: it retries up to 5 times (waiting Retry-After seconds when that is 20 or less) and then throws an
+ * APIError whose `response.status` is 429, or, when Retry-After is over 20 s, returns that 429 response to
+ * base-client.js, which throws an APIError with message "Status code 429 is not ok". Vercel's REST error
+ * reference gives a rate limit as `rate_limited`. Nothing in the SDK, its types or the Sandbox documentation says
+ * which status a spent plan quota (Hobby: creation pauses until the 30-day window resets) or a full concurrency cap
+ * (Hobby: 10 sandboxes) uses; so only 429 is mapped, to runner_busy, and no error maps to quota_exhausted. Any other
+ * failure stays infra_error with its reason, where the HTTP status shows ("Status code 402 is not ok").
+ * The check is by shape, not `instanceof`, so the facade's fakes and a second copy of the SDK behave the same.
+ */
+export function isSandboxRateLimit(error: unknown): boolean {
+  if (typeof error !== "object" || error === null) {
+    return false;
+  }
+  const response = (error as { response?: unknown }).response;
+  return typeof response === "object" && response !== null && (response as { status?: unknown }).status === 429;
+}
+
 /** The real SDK behind the SandboxApi facade. It reads its own credentials from the environment. */
 export const vercelSandboxApi: SandboxApi = {
   async create(params) {
@@ -246,7 +270,10 @@ export class SandboxRunner implements Runner {
         timeout: SANDBOX_TIMEOUT_MS,
       });
     } catch (error) {
-      // @unstable M1 step 8 maps quota and rate errors to runner_busy and quota_exhausted; until then they are infra_error.
+      if (isSandboxRateLimit(error)) {
+        // The run never started: the player runs again (isSandboxRateLimit holds the evidence for this mapping).
+        return runApiResponse("runner_busy", request.objectiveId, RUNNER_BUSY_MESSAGE, elapsed());
+      }
       return failure(`The sandbox could not be created (${plainReason(error)}).`);
     }
     const createMs = Math.round(performance.now() - createStarted);

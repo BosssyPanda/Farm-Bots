@@ -40,8 +40,8 @@ export type EngineStatus =
   | "infra_error";
 
 /**
- * The 2 statuses only the run API produces: no engine runs for them. Stable names.
- * @unstable The response the run API builds for them (diagnostics, meta) is defined in M1 steps 7-8.
+ * The 2 statuses only the run API and the runners produce: no engine runs for them. Stable names. Their
+ * response is built by {@link runApiResponse}; the HTTP status that carries each is {@link RUN_API_HTTP_STATUS}.
  */
 export type RunnerStatus = "runner_busy" | "quota_exhausted";
 
@@ -67,11 +67,18 @@ export type RunnerStatus = "runner_busy" | "quota_exhausted";
  * - `memory_limit`: the 384 MB heap ran out after player code started (exit 3, no envelope). The runner
  *   builds this response: runId and objectiveId echoed, `run` and `verdict` null, one `memory-limit`
  *   diagnostic.
- * - `objective_locked`: the objective is not open to this player. The run API checks it before any
- *   engine runs; the engine never writes it. @unstable Response contents (M1 step 8).
- * - `runner_busy`: every run slot of the server instance is busy (8 per instance). Run API only.
- * - `quota_exhausted`: the month's Vercel Sandbox quota is spent; runs pause until the next cycle.
- *   Run API only.
+ * - `objective_locked`: the objective's island is not live yet. The run API answers it (HTTP 409) before
+ *   any engine runs, only on the production deployment (`VERCEL_ENV` is `production`; previews and
+ *   development run every registered objective); the engine never writes it. The response is built by
+ *   {@link runApiResponse}: `runId` null, `objectiveId` the submission's, `run` and `verdict` null, one
+ *   diagnostic with code `objective-locked`, `engineHash` "".
+ * - `runner_busy`: no run slot is free (8 per server instance, no queue), or Vercel Sandbox refused to
+ *   create a sandbox for rate or concurrency reasons. HTTP 429. Same shape, diagnostic code `runner-busy`.
+ *   The RunController also builds it for a 429 that carries no contract body (a firewall rate-limit page).
+ * - `quota_exhausted`: the month's Vercel Sandbox quota is spent; runs pause until the next cycle. HTTP
+ *   429. Same shape, diagnostic code `quota-exhausted`. Reserved: no runner produces it until the Sandbox
+ *   API's quota error is identified (M1 step 8 found no evidence of how it reports a spent quota).
+ * - None of the three counts as a run: they never change the save (lib/game/progress.ts).
  * - `infra_error`: a request, runner or engine failure, never the player's code. `runId` and
  *   `objectiveId` null, `run` and `verdict` null, one diagnostic: `infra-request` (the request, from the
  *   engine's exit 2 or the run API), `infra-engine` (the engine's exit 2) or `infra-runner` (the runner:
@@ -134,8 +141,10 @@ export interface RunRequestV2 {
   /**
    * The objective: lowercase words joined by hyphens (`^[a-z0-9]+(-[a-z0-9]+)*$`), at most 64
    * characters. In run mode a registered objective runs its visible case and its hidden cases (M1 step 6);
-   * any other id runs on the free plot (12 x 8, empty, no shelf, no ledger) and is echoed. Stable.
-   * @unstable From M1 step 8 the run API answers objective_locked for an objective not open to the player.
+   * exactly {@link FREE_PLOT_ID} runs on the free plot (12 x 8, empty, no shelf, no ledger) and is echoed.
+   * The run API refuses every other id with HTTP 400 and `infra-request` (M1 step 8), in every mode; drill
+   * mode needs a registered objective, so `free-plot` is refused there too. On the production deployment a
+   * registered objective of an island that is not live answers objective_locked. Stable.
    */
   readonly objectiveId: string;
   /** How the files become a program. See {@link Wrapper}. Stable. */
@@ -676,8 +685,10 @@ export type SubmitResult =
  *   moves the help counters (C15 and AGENTS.md §2 "Crash runs"): see RunDone.saveCommitted.
  * - The server mints `runId`; the client never sends one (RunSubmissionV2).
  * - An outcome never throws or rejects: transport and HTTP failures become a RunResponseV2 the
- *   controller builds (infra_error, runner_busy or quota_exhausted).
- *   @unstable That mapping is defined in M1 step 8.
+ *   controller builds. A contract reply (infra_error, objective_locked, runner_busy, quota_exhausted) passes
+ *   through as it is. Without a contract body: no answer at all is `infra-network`; HTTP 429 is a
+ *   controller-built runner_busy (code `runner-busy`, {@link RUNNER_BUSY_MESSAGE}), because Vercel's
+ *   firewall rate limit answers with its own page; every other unreadable reply is `infra-reply`.
  */
 export interface RunController {
   /** The current state. Stable. */
@@ -775,6 +786,8 @@ export const ENGINE_EXIT = { ENVELOPE: 0, INFRA: 2, OUT_OF_MEMORY: 3 } as const;
 export const INFRA_REQUEST = "infra-request";
 export const INFRA_ENGINE = "infra-engine";
 export const INFRA_RUNNER = "infra-runner";
+/** The objective id that runs on the free plot: the only id besides the registered ones the run API accepts (M1 step 8). */
+export const FREE_PLOT_ID = "free-plot";
 
 export const RUN_MODES: ReadonlyArray<RunMode> = ["run", "debug", "drill"];
 export const WRAPPERS: ReadonlyArray<Wrapper> = ["strategy-body", "none"];
@@ -1481,6 +1494,51 @@ export interface EngineRunContext {
   readonly elapsedMs: number;
 }
 
+/** The 3 statuses the run API and the runners build without an engine (objective_locked, runner_busy, quota_exhausted). */
+export type RunApiStatus = "objective_locked" | "runner_busy" | "quota_exhausted";
+
+/** The diagnostic code of each {@link RunApiStatus} response. Stable. */
+export const RUN_API_CODE: Readonly<Record<RunApiStatus, string>> = {
+  objective_locked: "objective-locked",
+  runner_busy: "runner-busy",
+  quota_exhausted: "quota-exhausted",
+};
+
+/**
+ * The HTTP status that carries each {@link RunApiStatus} response, as a pair: the run API answers exactly this,
+ * and {@link parseRunReply} accepts the status with exactly this HTTP status (a mismatch is a bug and is
+ * refused, so it shows). Stable.
+ */
+export const RUN_API_HTTP_STATUS: Readonly<Record<RunApiStatus, number>> = {
+  objective_locked: 409,
+  runner_busy: 429,
+  quota_exhausted: 429,
+};
+
+/** The message of a runner_busy response when no one has a more specific one. Also what the RunController says for a bare HTTP 429. */
+export const RUNNER_BUSY_MESSAGE = "Too many runs in a short time. Wait a moment and run again.";
+/** The message of a quota_exhausted response. */
+export const QUOTA_EXHAUSTED_MESSAGE = "Runs are paused until the next monthly cycle. Try again later.";
+
+/**
+ * An objective_locked, runner_busy or quota_exhausted response, the one builder the run API, the runners and
+ * the RunController share (M1 step 8). Stable shape: `runId` null; `objectiveId` the submission's, echoed;
+ * `run` and `verdict` null; exactly one diagnostic with {@link RUN_API_CODE}'s code and no place; `meta`
+ * with `engineHash` "" (no engine ran), the caller's elapsedMs and `frameBytes` 0.
+ */
+export function runApiResponse(status: RunApiStatus, objectiveId: string, message: string, elapsedMs: number): RunResponseV2 {
+  return {
+    v: CONTRACT_VERSION,
+    runId: null,
+    objectiveId,
+    status,
+    diagnostics: [noPlace(RUN_API_CODE[status], message)],
+    run: null,
+    verdict: null,
+    meta: { engineHash: "", elapsedMs, frameBytes: 0 },
+  };
+}
+
 /** An infra_error response: never the player's code. ids null, no run, no verdict, one diagnostic with this code. */
 export function infraError(code: string, message: string, meta: Omit<RunMeta, "frameBytes">): RunResponseV2 {
   return {
@@ -1587,15 +1645,51 @@ function checkInfraReply(value: unknown): RunResponseV2 {
   return envelope as unknown as RunResponseV2;
 }
 
+/** An objective_locked, runner_busy or quota_exhausted reply, in exactly the shape {@link runApiResponse} builds. */
+function checkRunApiReply(value: unknown, status: RunApiStatus, objectiveId: string): RunResponseV2 {
+  const envelope = record(value, "the reply", ENVELOPE_KEYS);
+  if (envelope.v !== CONTRACT_VERSION) {
+    shape("v", "is not 2");
+  }
+  if (envelope.runId !== null) {
+    shape("runId", `is not null on ${status}`);
+  }
+  if (envelope.objectiveId !== objectiveId) {
+    shape("objectiveId", "is not the submission's");
+  }
+  const diagnostics = array(envelope.diagnostics, "diagnostics", 1);
+  if (diagnostics.length !== 1) {
+    shape("diagnostics", "is not exactly one entry");
+  }
+  checkDiagnostic(diagnostics[0], "diagnostics[0]");
+  if ((diagnostics[0] as Diagnostic).code !== RUN_API_CODE[status]) {
+    shape("diagnostics[0].code", `is not ${RUN_API_CODE[status]}`);
+  }
+  if (envelope.run !== null || envelope.verdict !== null) {
+    shape("status", `is ${status} with a run or a verdict`);
+  }
+  const meta = record(envelope.meta, "meta", META_KEYS);
+  if (meta.engineHash !== "") {
+    shape("meta.engineHash", `is not empty on ${status}`);
+  }
+  integer(meta.elapsedMs, "meta.elapsedMs");
+  if (integer(meta.frameBytes, "meta.frameBytes") !== 0) {
+    shape("meta.frameBytes", "is not 0 without a run");
+  }
+  return envelope as unknown as RunResponseV2;
+}
+
 /**
  * Reads the run API's reply to `submission` (M1 step 10): the HTTP status and the body text. The reply is
  * accepted when it is
  * - a typed infra_error the route builds itself (any HTTP status), or
+ * - an objective_locked reply (HTTP 409 only), or a runner_busy or quota_exhausted reply (HTTP 429 only),
+ *   in the shape {@link runApiResponse} builds, echoing the submission's objectiveId, or
  * - an engine envelope that {@link parseEnvelope} accepts for the submission's mode and objectiveId with the
  *   runId the reply carries (HTTP 200 only).
  * Everything else is refused: not JSON, the wrong shape, a runId outside {@link RUN_ID_PATTERN}, an
- * objectiveId that is not the submission's, a non-200 status without an infra_error body.
- * @unstable runner_busy and quota_exhausted replies are refused here until M1 step 8 defines them.
+ * objectiveId that is not the submission's, a non-200 status without an infra_error body, a status paired
+ * with the wrong HTTP status.
  */
 export function parseRunReply(httpStatus: number, bodyText: string, submission: RunSubmissionV2): Parsed<RunResponseV2> {
   let value: unknown;
@@ -1610,6 +1704,20 @@ export function parseRunReply(httpStatus: number, bodyText: string, submission: 
   if (value.status === "infra_error") {
     try {
       return accept(checkInfraReply(value));
+    } catch (error) {
+      if (error instanceof ShapeError) {
+        return refuse(`the reply's ${error.message}`);
+      }
+      throw error;
+    }
+  }
+  if (value.status === "objective_locked" || value.status === "runner_busy" || value.status === "quota_exhausted") {
+    const status: RunApiStatus = value.status;
+    if (httpStatus !== RUN_API_HTTP_STATUS[status]) {
+      return refuse(`the reply is ${status} with HTTP status ${httpStatus}, not ${RUN_API_HTTP_STATUS[status]}`);
+    }
+    try {
+      return accept(checkRunApiReply(value, status, submission.objectiveId));
     } catch (error) {
       if (error instanceof ShapeError) {
         return refuse(`the reply's ${error.message}`);

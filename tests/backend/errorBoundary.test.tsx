@@ -1,0 +1,25 @@
+// The route error boundary (app/error.tsx, bug S6 second half, M1 step 8): structure and copy only.
+import { fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import ErrorBoundary from "@/app/error";
+
+describe("app/error.tsx", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("shows the heading and a Try again button that calls reset, and prints nothing to the console", () => {
+    const spies = (["log", "info", "warn", "error", "debug"] as const).map((method) => vi.spyOn(console, method).mockImplementation(() => undefined));
+    const reset = vi.fn();
+    render(<ErrorBoundary error={new Error("a render threw")} reset={reset} />);
+    expect(screen.getByRole("heading", { level: 1, name: "Something went wrong." })).toBeInTheDocument();
+    const button = screen.getByRole("button", { name: "Try again" });
+    expect(button).toHaveAttribute("type", "button");
+    expect(reset).not.toHaveBeenCalled();
+    fireEvent.click(button);
+    expect(reset).toHaveBeenCalledTimes(1);
+    for (const spy of spies) {
+      expect(spy).not.toHaveBeenCalled();
+    }
+  });
+});

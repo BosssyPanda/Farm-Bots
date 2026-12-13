@@ -54,7 +54,7 @@ Each deletion is confirmed by the founder.
 ### backend
 
 `engine/**`, `spikes/**`, `runner/**`, `content/**` (except `content/islands/*/world.json`),
-`lib/{runner,save,game,content,client}/**`, `lib/types.ts`, `lib/persist.ts`,
+`lib/{runner,save,game,content,client,runtimes}/**` (`lib/runtimes/**`: the in-browser circuit simulator, later the SQL runtime; coordinator 2026-12-13), `lib/types.ts`, `lib/persist.ts`,
 `lib/drills.ts`, `lib/curriculum.ts`, `lib/objectiveCatalog.generated.json`, `app/api/**`,
 `app/error.tsx` (logic), `instrumentation-client.ts`, `scripts/engine-*.mjs`,
 `scripts/java-env.mjs`, `scripts/{lib,content,runner}/**`, the `tests/*` files that exist

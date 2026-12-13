@@ -9,6 +9,7 @@ import { selectCameraRequest, selectWorldInsets, useCockpitStore } from "@/lib/s
 import { detachPlayback, usePlaybackStore } from "@/lib/stores/playback";
 import { selectSessionPhase, useSessionStore } from "@/lib/stores/session";
 import { selectMuted, setMotionOverride, useSettingsStore } from "@/lib/stores/settings";
+import { SKY_START, setCycle, useSkyStore } from "@/lib/stores/sky";
 import { FakeResizeObserver } from "../lib/fakeResizeObserver";
 import { resetShellState, stubShellGlobals } from "../lib/shellEnv";
 
@@ -85,6 +86,19 @@ describe("the island kit screen on /dev/island/home-farm", () => {
     expect(selectCameraRequest(useCockpitStore.getState())).toEqual({ kind: "reset", id: 2 });
     fireEvent.keyDown(document.body, { key: "r" });
     expect(selectCameraRequest(useCockpitStore.getState())).toEqual({ kind: "reset", id: 3 });
+  });
+
+  it("picking a time in the Sky popover stops the day cycle, as the sample does", async () => {
+    try {
+      setCycle(true);
+      render(await DevIslandPage(props));
+      fireEvent.click(screen.getByRole("button", { name: "Sky" }));
+      fireEvent.click(screen.getByRole("radio", { name: "Night" }));
+      expect(useSkyStore.getState()).toMatchObject({ time: "night", cycle: false });
+      expect(screen.getByRole("switch", { name: "Day cycle" })).toHaveAttribute("aria-checked", "false");
+    } finally {
+      useSkyStore.setState(SKY_START);
+    }
   });
 
   it("mutes the game from the sound plate and with M", async () => {

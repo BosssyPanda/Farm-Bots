@@ -24,7 +24,7 @@ import { requestMonaco } from "@/lib/editor/monacoLoad";
 import { requestCamera } from "@/lib/stores/cockpit";
 import { openChallenge, selectEditorFiles, setEditorFile, useSessionStore } from "@/lib/stores/session";
 import { selectMuted, toggleMuted, useSettingsStore } from "@/lib/stores/settings";
-import { selectSkyCycle, selectSkyTime, selectSkyWeather, setCycle, setTime, setWeather, useSkyStore } from "@/lib/stores/sky";
+import { selectSkyCycle, selectSkyTime, selectSkyWeather, setCycle, setTime, setWeather, useSkyStore, type SkyTime } from "@/lib/stores/sky";
 import { getObjective } from "@/lib/ui/content";
 import { codeFontFamily } from "@/lib/ui/fonts";
 import { useClipboardFold, type ClipboardFold } from "@/lib/ui/kit/useClipboardFold";
@@ -107,11 +107,21 @@ function usePanels(): Panels {
   return { hintOpen, skyOpen, printoutOpen, toggleHint, toggleSky, togglePrintout, closePopovers };
 }
 
+/**
+ * Picking a time stops the day cycle first, as the approved sample's popover does (its ui:time handler turns
+ * the cycle off, then sets the preset). Otherwise the Day cycle switch would still read "on" while the island,
+ * which follows the same rule, has stopped cycling.
+ */
+function pickTime(time: SkyTime): void {
+  setCycle(false);
+  setTime(time);
+}
+
 function useSky(panels: Panels): SkyPlateProps {
   const time = useSkyStore(selectSkyTime);
   const cycle = useSkyStore(selectSkyCycle);
   const weather = useSkyStore(selectSkyWeather);
-  return { open: panels.skyOpen, onToggle: panels.toggleSky, time, onTime: setTime, cycle, onCycle: setCycle, weather, onWeather: setWeather };
+  return { open: panels.skyOpen, onToggle: panels.toggleSky, time, onTime: pickTime, cycle, onCycle: setCycle, weather, onWeather: setWeather };
 }
 
 /** Where the results card is: none, a pass celebrating before its card opens, or the card open. */

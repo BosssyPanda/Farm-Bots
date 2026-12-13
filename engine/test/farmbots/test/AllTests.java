@@ -20,7 +20,7 @@ public final class AllTests {
             EnvelopeTests.class, MiniJsonTests.class, RunRequestTests.class, WatchdogTests.class, RunSessionTests.class, PlayerCompilerTests.class,
             AllowListTests.class, GateTests.class, StructureRulesTests.class, CorpusTests.class, RunCommandTests.class, CaseRngTests.class,
             CaseLoaderTests.class, ShelfLedgerTests.class, ReplayFrameTests.class, CheckDslTests.class, ObjectiveSpecTests.class, HarnessTests.class,
-            LoopEvidenceTests.class, PlotDataTests.class, ContentTests.class, ContentToolTests.class, DrillCommandTests.class, StepTests.class, ObjectiveRunTests.class,
+            LoopEvidenceTests.class, PlotDataTests.class, ContentTests.class, ContentToolTests.class, StepToolTests.class, DrillCommandTests.class, StepTests.class, ObjectiveRunTests.class,
             DeterminismTests.class, RunnerTests.class, VisibleCallTests.class, EngineRulesTests.class);
 
     private AllTests() {

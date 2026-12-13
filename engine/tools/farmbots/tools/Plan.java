@@ -26,7 +26,7 @@ import java.util.Objects;
  * which content rules apply (scripts/content/lib.mjs CONTENT_PASS; user ruling 2026-12-08): the deep pass adds
  * the coverage rule, under which every check must be some starter's or fake's expected failure.
  */
-public record Plan(Pass pass, int seeds, int otherSeeds, int jvmSeeds, List<Objective> objectives) {
+public record Plan(Pass pass, int seeds, int otherSeeds, int jvmSeeds, List<Objective> objectives, List<Step> steps) {
     static final int MAX_SEEDS = 1000;
 
     public Plan {
@@ -39,6 +39,12 @@ public record Plan(Pass pass, int seeds, int otherSeeds, int jvmSeeds, List<Obje
                     + otherSeeds + " and jvmSeeds " + jvmSeeds);
         }
         objectives = List.copyOf(objectives);
+        steps = List.copyOf(steps);
+    }
+
+    /** A plan with no lesson steps. */
+    public Plan(Pass pass, int seeds, int otherSeeds, int jvmSeeds, List<Objective> objectives) {
+        this(pass, seeds, otherSeeds, jvmSeeds, objectives, List.of());
     }
 
     /** The content passes: the first full pass, and the deeper pass with the anti-shortcut rules (user ruling 2026-12-08). */
@@ -127,6 +133,45 @@ public record Plan(Pass pass, int seeds, int otherSeeds, int jvmSeeds, List<Obje
         }
     }
 
+    /** The kinds of program a step folder holds besides its reference (which the engine's StepIndex carries): what the player first sees, other right answers, wrong ones. */
+    public enum StepRole {
+        GIVEN, VARIANT, FAKE;
+
+        public static StepRole parse(String text) {
+            for (StepRole role : values()) {
+                if (role.name().toLowerCase(Locale.ROOT).equals(text)) {
+                    return role;
+                }
+            }
+            throw new IllegalArgumentException("a step program's role must be given, variant or fake, not " + text);
+        }
+
+        /** Whether the program must pass: a variant does; the given program and a fake must not. */
+        public boolean mustPass() {
+            return this == VARIANT;
+        }
+    }
+
+    /** One step program: its name (given, variants/x, fakes/y), role and files (the whole program as the player would submit it). */
+    public record StepProgram(String name, StepRole role, List<SourceFile> files) {
+        public StepProgram {
+            Objects.requireNonNull(name, "name");
+            Objects.requireNonNull(role, "role");
+            files = List.copyOf(files);
+            if (files.isEmpty()) {
+                throw new IllegalArgumentException(name + " has no files");
+            }
+        }
+    }
+
+    /** A lesson step to check: its id (the engine's StepIndex holds the rest, reference included) and its programs. */
+    public record Step(String id, List<StepProgram> programs) {
+        public Step {
+            Objects.requireNonNull(id, "id");
+            programs = List.copyOf(programs);
+        }
+    }
+
     public record Objective(String id, Wrapper wrapper, List<Program> programs) {
         public Objective {
             Objects.requireNonNull(id, "id");
@@ -171,7 +216,25 @@ public record Plan(Pass pass, int seeds, int otherSeeds, int jvmSeeds, List<Obje
             }
             objectives.add(new Objective(id, wrapper, programs));
         }
-        return new Plan(pass, count(plan, "seeds"), count(plan, "otherSeeds"), count(plan, "jvmSeeds"), objectives);
+        List<Step> steps = new ArrayList<>();
+        if (plan.containsKey("steps")) {
+            for (Object item : list(plan.get("steps"), "steps")) {
+                Map<?, ?> step = object(item, "a step");
+                String id = string(step, "id");
+                List<StepProgram> programs = new ArrayList<>();
+                for (Object entry : list(step.get("programs"), id + ": programs")) {
+                    Map<?, ?> program = object(entry, id + ": a program");
+                    List<SourceFile> files = new ArrayList<>();
+                    for (Object file : list(program.get("files"), id + ": files")) {
+                        Map<?, ?> source = object(file, id + ": a file");
+                        files.add(new SourceFile(string(source, "name"), string(source, "content")));
+                    }
+                    programs.add(new StepProgram(string(program, "name"), StepRole.parse(string(program, "role")), files));
+                }
+                steps.add(new Step(id, programs));
+            }
+        }
+        return new Plan(pass, count(plan, "seeds"), count(plan, "otherSeeds"), count(plan, "jvmSeeds"), objectives, steps);
     }
 
     private static Map<?, ?> object(Object value, String what) {

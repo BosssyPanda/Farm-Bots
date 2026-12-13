@@ -54,9 +54,26 @@ export function objectivePlan(objective) {
   };
 }
 
-/** The tool's plan for these objectives in a content pass (see engine/tools/farmbots/tools/Plan.java). */
-export function buildPlan(objectives, { seeds, otherSeeds, jvmSeeds }, pass) {
-  return { pass: contentPass(pass), seeds, otherSeeds, jvmSeeds, objectives: objectives.map(objectivePlan) };
+/**
+ * One step's part of the plan: the program the player first sees (given), its variants and its fakes, each as the
+ * whole program a player would submit (markers stripped). The reference is not in the plan: the engine's StepIndex
+ * holds it, and the tool judges the engine's own copy.
+ */
+export function stepPlan(step) {
+  const files = (list) => list.map((file) => ({ name: file.name, content: file.text }));
+  return {
+    id: step.id,
+    programs: [
+      { name: "given", role: "given", files: files(step.scaffold.files) },
+      ...step.variants.map((variant) => ({ name: `variants/${variant.name}`, role: "variant", files: files(variant.files) })),
+      ...step.fakes.map((fake) => ({ name: `fakes/${fake.name}`, role: "fake", files: files(fake.files) })),
+    ],
+  };
+}
+
+/** The tool's plan for these objectives (and lesson steps) in a content pass (see engine/tools/farmbots/tools/Plan.java). */
+export function buildPlan(objectives, { seeds, otherSeeds, jvmSeeds }, pass, steps = []) {
+  return { pass: contentPass(pass), seeds, otherSeeds, jvmSeeds, objectives: objectives.map(objectivePlan), steps: steps.map(stepPlan) };
 }
 
 export function writePlan(file, plan) {

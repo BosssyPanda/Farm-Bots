@@ -197,7 +197,7 @@ export async function lint({ root = ROOT, objectives = [], islands = [], pass = 
   const stepProblems = steps.flatMap((step) => stepStyleProblems(step).map((message) => `${step.id}: ${message}`));
   const tool = prepareTool({ root, env });
   const planFile = join(root, "build", "content-tool", "plan-lint.json");
-  writePlan(planFile, buildPlan(selected, LINT_SEEDS, pass));
+  writePlan(planFile, buildPlan(selected, LINT_SEEDS, pass, steps));
   const result = await runTool(tool, "lint", planFile);
   const failure = toolFailure(result);
   if (failure) throw new Error(failure);

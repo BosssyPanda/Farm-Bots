@@ -12,6 +12,7 @@ import { cpus, loadavg, tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { buildEngine } from "../../scripts/engine-build.mjs";
+import { loadContent } from "../../scripts/content/gen.mjs";
 import { resolveJava17 } from "../../scripts/java-env.mjs";
 // The sandbox's run flags; the "production flags" test below keeps them equal to AGENTS.md §5.2 step 3.
 import { PLAYER_CODE_MARKER_LINE, PRODUCTION_FLAGS, jdk17Available } from "./production-flags.mjs";
@@ -471,6 +472,23 @@ describe.runIf(runJdkTests)("farmbots.jar run mode", () => {
       expect(result.stderr.trim().split("\n")).toHaveLength(1);
       expect(result.stderr).not.toContain(objectiveId);
       expect(result.stderr).not.toContain(PLAYER_CODE_MARKER_LINE.trim());
+    }, SLOW_TEST_MS);
+
+    // The repo's own steps, when it has any: each step's reference passes its own drill and the program the player first
+    // sees does not (the Java suite runs the same on fixture steps; content:verify runs 50 seeds).
+    it.each(loadContent(process.cwd()).steps.map((step) => [step.id, step]))("drills %s: the reference passes, the given program fails, both with the case 0 replay", (_id, step) => {
+      const submit = (files) => {
+        const body = { ...request("x"), mode: "drill", objectiveId: step.id, wrapper: step.spec.wrapper, files: files.map((file) => ({ name: file.name, content: file.text })) };
+        const result = runEngine(body, "drill");
+        expect(result.code, result.stderr).toBe(EXIT_OK);
+        return envelopeOf(result);
+      };
+      const reference = submit(step.reference.files);
+      expect(reference).toMatchObject({ status: "ok", objectiveId: step.id, verdict: { passed: true, cases: { passed: 3, total: 3 } } });
+      expect(reference.run).not.toBeNull();
+      const given = submit(step.scaffold.files);
+      expect(given.verdict.passed).toBe(false);
+      expect(given.run).not.toBeNull();
     }, SLOW_TEST_MS);
 
     it("refuses a run request in drill mode with infra_error", () => {

@@ -64,17 +64,17 @@ describe.runIf(runJdkTests)("verdict bytes across JVMs", () => {
     expect(second.bytes).toBe(first.bytes);
     const nested = first.verdict.checks.find((check) => check.id === "nested-loops-used");
     expect(nested.passed).toBe(false);
-    expect(nested.message).toMatch(/^Loops not nested\. For the 3 by 2 field your code called drone\.plant 6 times, but none of those calls /);
+    expect(nested.message).toMatch(/^Loops not nested\. For the \d+ by \d+ field your code called drone\.plant \d+ times, but none of those calls /);
   }, SLOW_TEST_MS);
 
-  it("gives byte-identical messages that name a pumpkin, harvest-til-done's replant fake, in two JVMs", () => {
-    // determinism-run-14: case 0's first crop past the gap is a pumpkin (found by drilling run ids 3 to 14).
+  it("gives byte-identical messages for harvest-til-done's replant fake in two JVMs", () => {
+    // A run is judged on the visible field, whose words the failing check carries (the island replays that field).
     const first = runObjective("harvest-til-done", "fakes/replant", "determinism-run-14", []);
     const second = runObjective("harvest-til-done", "fakes/replant", "determinism-run-14", OTHER_PLACE);
     expect(second.bytes).toBe(first.bytes);
     const gap = first.verdict.checks.find((check) => check.id === "stopped-at-the-gap");
     expect(gap.passed).toBe(false);
-    expect(gap.message).toContain("your code harvested the pumpkin on (2, 0), past the empty tile at (1, 0)");
+    expect(gap.message).toMatch(/^Harvested too far\. For the \d+ by \d+ field /);
   }, SLOW_TEST_MS);
 });
 

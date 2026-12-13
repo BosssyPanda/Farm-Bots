@@ -238,18 +238,20 @@ describe("POST /api/run: BotID is the first check on Vercel (M1 step 8)", () => 
 describe("POST /api/run: the objective check (M1 step 8)", () => {
   it("refuses an id that is neither registered nor free-plot (400 infra-request), in every mode, before any runner", async () => {
     const { calls } = await withRunner(OK_ANSWER);
-    for (const mode of ["run", "debug", "drill"] as const) {
+    for (const mode of ["run", "debug"] as const) {
       const reply = await post(JSON.stringify({ ...SUBMISSION, mode, objectiveId: "not-an-objective" }));
       expectInfra(reply, 400, "infra-request", /^objectiveId "not-an-objective" is neither a registered objective nor free-plot\.$/);
     }
+    const drill = await post(JSON.stringify({ ...SUBMISSION, mode: "drill", objectiveId: "Z9.9/tweak" }));
+    expectInfra(drill, 400, "infra-request", /^objectiveId "Z9\.9\/tweak" is not a registered step: a drill runs only a lesson step\.$/);
     expect(calls).toHaveLength(0);
   });
 
-  it("runs free-plot in run and debug mode, and refuses it in drill mode, which needs hidden cases", async () => {
+  it("runs free-plot in run and debug mode, and refuses it in drill mode, which takes only a step id", async () => {
     const { calls } = await withRunner(OK_ANSWER);
     expect((await post(JSON.stringify({ ...SUBMISSION, objectiveId: "free-plot" }))).status).toBe(200);
     expect((await post(JSON.stringify({ ...SUBMISSION, mode: "debug", objectiveId: "free-plot" }))).status).toBe(200);
-    expectInfra(await post(JSON.stringify({ ...SUBMISSION, mode: "drill", objectiveId: "free-plot" })), 400, "infra-request", /no drill/);
+    expectInfra(await post(JSON.stringify({ ...SUBMISSION, mode: "drill", objectiveId: "free-plot" })), 400, "infra-request", /a drill's objectiveId must be a step id/);
     expect(calls).toHaveLength(2);
   });
 

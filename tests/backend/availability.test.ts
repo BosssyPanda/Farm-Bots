@@ -14,6 +14,10 @@ const small: AvailabilityCatalog = {
     { id: "first-sprout", island: "home-farm" },
     { id: "count-stalls", island: "market-town" },
   ],
+  steps: [
+    { id: "B2.3.1/tweak", island: "home-farm" },
+    { id: "B2.1.1/write", island: "market-town" },
+  ],
 };
 
 describe("objectiveAvailability", () => {
@@ -26,7 +30,7 @@ describe("objectiveAvailability", () => {
   });
 
   it("an id that is neither registered nor free-plot is unknown, with the exact message, in every mode and environment", () => {
-    for (const mode of ["run", "debug", "drill"] as const) {
+    for (const mode of ["run", "debug"] as const) {
       for (const env of [{}, { VERCEL_ENV: "production" }, { VERCEL_ENV: "preview" }]) {
         expect(objectiveAvailability("x", mode, small, env)).toEqual({
           kind: "unknown",
@@ -36,6 +40,33 @@ describe("objectiveAvailability", () => {
     }
   });
 
+  it("a drill runs only a registered step: an unknown step, an objective id and a step id in run mode are unknown", () => {
+    for (const env of [{}, { VERCEL_ENV: "production" }]) {
+      expect(objectiveAvailability("Z9.9/tweak", "drill", small, env)).toEqual({
+        kind: "unknown",
+        message: 'objectiveId "Z9.9/tweak" is not a registered step: a drill runs only a lesson step.',
+      });
+      expect(objectiveAvailability("first-sprout", "drill", small, env).kind).toBe("unknown");
+      expect(objectiveAvailability("B2.3.1/tweak", "run", small, env).kind).toBe("unknown");
+      expect(objectiveAvailability("B2.3.1/tweak", "debug", small, env).kind).toBe("unknown");
+    }
+  });
+
+  it("a step is open everywhere except production, and there only when its island is live", () => {
+    for (const env of [{}, { VERCEL_ENV: "development" }, { VERCEL_ENV: "preview" }]) {
+      expect(objectiveAvailability("B2.1.1/write", "drill", small, env)).toEqual({ kind: "open" });
+    }
+    const production = { VERCEL_ENV: "production" };
+    expect(objectiveAvailability("B2.3.1/tweak", "drill", small, production)).toEqual({ kind: "open" });
+    expect(objectiveAvailability("B2.1.1/write", "drill", small, production)).toEqual({
+      kind: "locked",
+      islandName: "Market Town",
+      message: "Market Town is coming soon: its steps cannot run yet.",
+    });
+    const orphan: AvailabilityCatalog = { ...small, steps: [{ id: "A1.1.1/write", island: "nowhere" }] };
+    expect(objectiveAvailability("A1.1.1/write", "drill", orphan, production).kind).toBe("locked");
+  });
+
   it("a registered objective is open everywhere except production, and there only when its island is live", () => {
     for (const env of [{}, { VERCEL_ENV: "development" }, { VERCEL_ENV: "preview" }]) {
       expect(objectiveAvailability("count-stalls", "run", small, env)).toEqual({ kind: "open" });
@@ -43,7 +74,6 @@ describe("objectiveAvailability", () => {
     const production = { VERCEL_ENV: "production" };
     expect(objectiveAvailability("first-sprout", "run", small, production)).toEqual({ kind: "open" });
     expect(objectiveAvailability("count-stalls", "run", small, production)).toMatchObject({ kind: "locked", islandName: "Market Town" });
-    expect(objectiveAvailability("count-stalls", "drill", small, production).kind).toBe("locked");
   });
 
   it("only the exact value production locks (a typo is not production)", () => {
@@ -51,7 +81,7 @@ describe("objectiveAvailability", () => {
   });
 
   it("an objective whose island is missing from the catalog is locked on production, never open", () => {
-    const broken: AvailabilityCatalog = { islands: [], objectives: [{ id: "orphan", island: "nowhere" }] };
+    const broken: AvailabilityCatalog = { islands: [], objectives: [{ id: "orphan", island: "nowhere" }], steps: [] };
     expect(objectiveAvailability("orphan", "run", broken, { VERCEL_ENV: "production" }).kind).toBe("locked");
   });
 });

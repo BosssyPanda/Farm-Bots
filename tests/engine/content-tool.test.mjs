@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { CONTENT_PASS, CONTENT_PASSES, HINT_BLANK, REQUIRED_FAKES, loadContent } from "../../scripts/content/lib.mjs";
 import { STYLE, hintBlankProblems, lint, styleProblems } from "../../scripts/content/lint.mjs";
-import { buildPlan, objectivePlan, parseArgs, parseRecord, renderProblem, selectObjectives, toolFailure } from "../../scripts/content/tool.mjs";
+import { buildPlan, objectivePlan, parseArgs, parseRecord, renderProblem, selectObjectives, stepPlan, toolFailure } from "../../scripts/content/tool.mjs";
 import { DEFAULT_SEEDS, SECOND_JVM_ARGS, compareVerdicts, projectMillis, verify } from "../../scripts/content/verify.mjs";
 import { resolveJava17 } from "../../scripts/java-env.mjs";
 
@@ -252,4 +252,32 @@ describe.runIf(runJdkTests)("content:lint and content:verify on the real content
 
 describe.skipIf(runJdkTests)("content:lint and content:verify with the pinned JDK 17", () => {
   it("SKIPPED: no JDK 17 on this machine and ALLOW_NO_JDK=1", () => {});
+});
+
+describe("stepPlan (lesson steps in the content tool's plan)", () => {
+  const text = (name, body) => ({ name, text: body });
+  const step = {
+    id: "B2.3.1/tweak",
+    scaffold: { files: [text("Strategy.java", "given")] },
+    variants: [{ name: "spaced", files: [text("Strategy.java", "variant")] }],
+    fakes: [{ name: "wrong-crop", fails: "matches-goal", files: [text("Strategy.java", "fake")] }, { name: "free", files: [text("Strategy.java", "fake2")] }],
+  };
+
+  it("lists the given program, the variants and the fakes with how each fake must fail, and no reference", () => {
+    expect(stepPlan(step)).toEqual({
+      id: "B2.3.1/tweak",
+      programs: [
+        { name: "given", role: "given", files: [{ name: "Strategy.java", content: "given" }] },
+        { name: "variants/spaced", role: "variant", files: [{ name: "Strategy.java", content: "variant" }] },
+        { name: "fakes/wrong-crop", role: "fake", files: [{ name: "Strategy.java", content: "fake" }], fails: "matches-goal" },
+        { name: "fakes/free", role: "fake", files: [{ name: "Strategy.java", content: "fake2" }], fails: null },
+      ],
+    });
+  });
+
+  it("buildPlan carries the steps, and none by default", () => {
+    const seeds = { seeds: 5, otherSeeds: 5, jvmSeeds: 1 };
+    expect(buildPlan([], seeds, "first").steps).toEqual([]);
+    expect(buildPlan([], seeds, "first", [step]).steps.map((entry) => entry.id)).toEqual(["B2.3.1/tweak"]);
+  });
 });

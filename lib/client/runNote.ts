@@ -41,6 +41,8 @@ export type RunNote =
 
 // "Out of ticks." on the visible field, "Out of ticks on another hidden test." on a hidden one (Harness.java).
 const OUT_OF_TICKS_PREFIX = "Out of ticks";
+/** The one check of a step run (engine StepSpec.CHECK_ID). */
+const STEP_GOAL_CHECK = "matches-goal";
 const ENTRY_POINT = "entry-point";
 const COMPILER_CRASH = "compiler.crash";
 const ENTRY_POINT_METHOD = /the method (.+)\.$/;
@@ -168,6 +170,14 @@ function okNote(response: RunResponseV2): RunNote {
   const completes = verdict.checks.find((check) => check.id === "completes");
   if (completes !== undefined && !completes.passed && completes.message.startsWith(OUT_OF_TICKS_PREFIX)) {
     return notYet("out-of-moves", "Bossy ran out of moves before finishing");
+  }
+  // A step run (Tweak, Fix, Write) carries the engine's own words: the counterexample, or the Fix step's symptom.
+  const goal = verdict.checks.find((check) => check.id === STEP_GOAL_CHECK);
+  if (goal !== undefined) {
+    const stopped = completes !== undefined && !completes.passed ? completes : goal;
+    if (!stopped.passed && stopped.message.length > 0) {
+      return notYet("checks-failed", stopped.message);
+    }
   }
   if (verdict.cases.passed >= verdict.cases.total) {
     const failing = verdict.checks.find((check) => !check.passed);

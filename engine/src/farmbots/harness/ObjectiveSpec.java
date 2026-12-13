@@ -1,5 +1,6 @@
 package farmbots.harness;
 
+import farmbots.core.Limits;
 import farmbots.verify.StructureRules;
 import java.util.List;
 import java.util.Set;
@@ -18,6 +19,14 @@ public interface ObjectiveSpec {
 
     /** How many hidden cases decide the verdict: Limits.MIN_CASES (rule R2) to Limits.MAX_CASES. */
     int caseCount();
+
+    /**
+     * The fewest cases the harness accepts for this spec: rule R2's Limits.MIN_CASES for an objective, Limits.STEP_CASES
+     * for a lesson step's 3 mini-cases.
+     */
+    default int minCases() {
+        return Limits.MIN_CASES;
+    }
 
     /** Case index, drawn only from rng. */
     Case makeCase(CaseRng rng, int index);

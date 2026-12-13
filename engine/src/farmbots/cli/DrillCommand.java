@@ -6,87 +6,173 @@ import farmbots.core.Envelope;
 import farmbots.core.EnvelopeSink;
 import farmbots.core.Halter;
 import farmbots.core.Limits;
+import farmbots.core.OutputCap;
+import farmbots.core.RunSession;
+import farmbots.core.Status;
+import farmbots.harness.CaseState;
 import farmbots.harness.Harness;
 import farmbots.harness.Hashes;
-import farmbots.harness.ObjectiveSpec;
 import farmbots.harness.SpecError;
+import farmbots.step.Splice;
+import farmbots.step.StepDef;
+import farmbots.step.StepError;
+import farmbots.step.StepSpec;
 import farmbots.verify.FeatureSet;
+import farmbots.verify.Gate;
 import farmbots.verify.PlayerCompiler;
 import java.io.PrintStream;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.function.Function;
 
 /**
- * {@code Main drill <request.json>}, the M1 step 4 stub (AGENTS.md §5.2 drill budget 3 s / 6 s, §5.3,
- * §5.5): looks the request's objectiveId up in the registry of objective specs, compiles the files
- * through that objective's Gate (Harness.gate: its structure rules and roots, its unlocked features), runs
- * its hidden cases (Harness) and writes one envelope with the verdict and no run part: a drill shows a
- * verdict, not a replay, so player output stays in the cap. Everything else is as in run mode
- * (EngineCommand): the pins, the watchdog, the rehearsal and marker line, infra_error.
+ * {@code Main drill <request.json>}: a lesson step's run (backend item U2; docs/design/u2-step-runs.md section 3.2;
+ * AGENTS.md section 5.2 drill budget 3 s / 6 s). The request's objectiveId is a step id, looked up through the step
+ * registry (Main: StepIndex::json). In order: an unknown step, another wrapper or other file names than the step's
+ * scaffold are request errors (infra_error); the edit is checked on the text ({@link Splice}: only the marked part,
+ * one token, the line cap), a refusal being gate_error; the player's files compile through the step's Gate; the
+ * author's reference program compiles through the same Gate (a failure is the content's, infra_error); the harness
+ * runs the reference on the step's 3 mini-cases to record a fingerprint per case, then runs the player's program
+ * with the visible case first, as an objective run does, so the reply carries the case 0 replay as its run part,
+ * and judges it against the recording. Everything else is as in run mode (EngineCommand): the pins, the watchdog,
+ * the rehearsal and marker line, infra_error.
  *
- * <p>The seed comes from the run id (Hashes.seedFor): the runner gets fresh cases with each new run id,
- * and the same run id gives the same verdict bytes. At the deadline the harness stops the running case at
- * its next engine call and the run is time_limit with the cases done so far; at the deadline plus the
- * grace the watchdog writes the harness's partial verdict itself and halts (D10). An objective missing
- * from the registry is a request error; an objective the harness cannot run (SpecError) is an engine
- * error. Main passes the generated content registry (Content.registry() and Content.features(), M1 step 5).
+ * <p>The seed comes from the run id (Hashes.seedFor): cases 1 and 2 are fresh with each new run id, case 0 is fixed
+ * per step, and the same run id gives the same reply bytes. At the deadline the running harness stops at its next
+ * engine call and the run is time_limit with the cases done so far; at the deadline plus the grace the watchdog
+ * writes the partial reply itself and halts (D10). During the reference phase there is nothing to show yet: the
+ * watchdog's reply is time_limit with no run and no verdict.
  */
 public final class DrillCommand extends EngineCommand {
     static final String MODE = "drill";
+    /** The code hash the reference run's harness carries; it is never shown. */
+    private static final String REFERENCE_HASH = "reference";
+    /** The reference's output cap: a reference program writes nothing, and whatever it wrote is dropped. */
+    private static final int REFERENCE_STDOUT_BYTES = 1024;
 
-    private final Map<String, ObjectiveSpec> registry;
-    private final Map<String, FeatureSet.Unlock> features;
-    /** Set by the watchdog at the deadline; a harness built after it starts expired. */
-    private volatile boolean expired;
-    private volatile Harness harness;
-
-    /** As RunCommand's constructor; registry maps each objective id the engine can drill to its spec; no feature registry. */
-    public DrillCommand(Clock clock, JvmStart jvmStart, EnvelopeSink sink, PrintStream errors, Halter halter, long deadlineMillis,
-            long graceMillis, Map<String, ObjectiveSpec> registry) {
-        this(clock, jvmStart, sink, errors, halter, deadlineMillis, graceMillis, registry, Map.of());
+    /** How the visible run of a step ended, and its run part: published together for the watchdog. */
+    private record Visible(Status status, Envelope.RunPart part) {
     }
 
-    /**
-     * As above, with the feature registry (Content.features()): a locked feature's Gate message names the
-     * objective and island that unlock it.
-     */
+    private final Function<String, String> steps;
+    private final Map<String, FeatureSet.Unlock> features;
+    private volatile RunSession session;
+    /** Set by the watchdog at the deadline; a harness built after it starts expired. */
+    private volatile boolean expired;
+    /** The running harness: the reference's, then the player's. */
+    private volatile Harness harness;
+    /** Whether the running harness is the reference's. */
+    private volatile boolean referencing;
+    private volatile Visible visible;
+
+    /** steps maps a step id to its JSON (StepIndex.json), null for an unknown id; no feature registry. */
     public DrillCommand(Clock clock, JvmStart jvmStart, EnvelopeSink sink, PrintStream errors, Halter halter, long deadlineMillis,
-            long graceMillis, Map<String, ObjectiveSpec> registry, Map<String, FeatureSet.Unlock> features) {
+            long graceMillis, Function<String, String> steps) {
+        this(clock, jvmStart, sink, errors, halter, deadlineMillis, graceMillis, steps, Map.of());
+    }
+
+    /** As above, with the feature registry (Content.features()): a locked feature's Gate message names the objective and island that unlock it. */
+    public DrillCommand(Clock clock, JvmStart jvmStart, EnvelopeSink sink, PrintStream errors, Halter halter, long deadlineMillis,
+            long graceMillis, Function<String, String> steps, Map<String, FeatureSet.Unlock> features) {
         super(MODE, clock, jvmStart, sink, errors, halter, deadlineMillis, graceMillis);
-        this.registry = Map.copyOf(registry);
+        this.steps = Objects.requireNonNull(steps, "steps");
         this.features = Map.copyOf(features);
     }
 
     @Override
     Envelope run(RunRequest parsed) {
-        ObjectiveSpec spec = registry.get(parsed.objectiveId());
-        if (spec == null) {
-            return infra(REQUEST_CODE, "the request names an objective this engine has no drill for");
+        String json = steps.apply(parsed.objectiveId());
+        if (json == null) {
+            return infra(REQUEST_CODE, "the request names a step this engine has no run for");
         }
-        PlayerCompiler.Compilation compilation = compile(parsed, Harness.gate(spec, FeatureSet.of(features, spec.featuresUnlocked())));
-        if (!compilation.ok()) {
-            // gate_error or compile_error, with its diagnostics; no cases run.
-            return finished(compilation.status(), compilation.diagnostics(), null, null);
-        }
-        Harness created;
+        StepDef def;
+        StepSpec recording;
         try {
-            created = new Harness(spec, compilation, output(), clock(), Hashes.seedFor(parsed.runId()),
-                    Hashes.codeHash(parsed.wrapper(), parsed.files()), Limits.CASE_DEADLINE_MILLIS);
-        } catch (SpecError e) {
-            return infra(ENGINE_CODE, "the objective cannot be run: " + e.getMessage());
+            def = StepDef.parse(json);
+            recording = StepSpec.recording(def);
+        } catch (StepError e) {
+            return infra(ENGINE_CODE, "the step cannot be run: " + e.getMessage());
         }
-        harness = created;
+        if (parsed.wrapper() != def.wrapper() || !Splice.sameFiles(def, parsed.files())) {
+            return infra(REQUEST_CODE, "the request's wrapper or files are not this step's");
+        }
+        Optional<Diagnostic> refused = Splice.check(def, parsed.files());
+        if (refused.isPresent()) {
+            return finished(Status.GATE_ERROR, List.of(refused.get()), null, null);
+        }
+        Gate gate = Harness.gate(recording, FeatureSet.of(features, recording.featuresUnlocked()));
+        PlayerCompiler.Compilation player = compile(parsed, gate);
+        if (!player.ok()) {
+            // gate_error or compile_error, with its diagnostics; nothing runs.
+            return finished(player.status(), player.diagnostics(), null, null);
+        }
+        PlayerCompiler.Compilation reference = new PlayerCompiler().compile(def.wrapper(), def.reference(),
+                Harness.gate(recording, FeatureSet.of(features, recording.featuresUnlocked())));
+        if (!reference.ok()) {
+            return infra(ENGINE_CODE, "the step's reference program does not compile: " + firstMessage(reference));
+        }
+        long seed = Hashes.seedFor(parsed.runId());
+        Harness goal;
+        Harness mine;
+        try {
+            goal = new Harness(recording, reference, new OutputCap(REFERENCE_STDOUT_BYTES), clock(), seed, REFERENCE_HASH, Limits.CASE_DEADLINE_MILLIS);
+            mine = new Harness(StepSpec.comparing(recording), player, output(), clock(), seed, Hashes.codeHash(parsed.wrapper(), parsed.files()),
+                    Limits.CASE_DEADLINE_MILLIS);
+        } catch (SpecError | StepError e) {
+            return infra(ENGINE_CODE, "the step cannot be run: " + e.getMessage());
+        }
+        if (goal.missingMethod().isPresent()) {
+            return infra(ENGINE_CODE, "the step's reference program lacks what the step calls");
+        }
+        Optional<Diagnostic> missing = mine.missingMethod();
+        if (missing.isPresent()) {
+            // The player's Strategy lacks run() or the method the cases call: nothing runs.
+            return finished(Status.COMPILE_ERROR, List.of(missing.get()), null, null);
+        }
+        try {
+            return captured(() -> stepRun(goal, mine));
+        } catch (SpecError | StepError e) {
+            return infra(ENGINE_CODE, "the step cannot judge the program: " + e.getMessage());
+        }
+    }
+
+    /** The reference's recording, then the player's visible run and judged cases; on the main thread, after the rehearsal and the marker. */
+    private Envelope stepRun(Harness goal, Harness mine) {
+        referencing = true;
+        harness = goal;
         if (expired) {
-            // The deadline passed while the program compiled: no case starts.
-            created.expire();
+            goal.expire();
         }
-        Harness.Result result;
-        try {
-            result = captured(created::run);
-        } catch (SpecError e) {
-            return infra(ENGINE_CODE, "the objective cannot judge the program: " + e.getMessage());
+        Harness.Result recorded = goal.run();
+        if (recorded.status() == Status.TIME_LIMIT) {
+            return timedOut(List.of(), null, null);
         }
-        return finished(result.status(), result.diagnostics(), null, result.verdict() == null ? null : result.verdict().toJson());
+        if (recorded.status() != Status.OK || recorded.verdict() == null || !recorded.verdict().passed()) {
+            return infra(ENGINE_CODE, "the step's reference program does not complete on its own cases");
+        }
+        referencing = false;
+        harness = mine;
+        if (expired) {
+            mine.expire();
+        }
+        RunSession shown = mine.visibleSession();
+        session = shown;
+        Harness.VisibleOutcome outcome = mine.runVisible();
+        Envelope.RunPart part = shown.runPart(outcome.thrown() == null ? null : runtimeError(outcome.thrown())).withCall(mine.visibleCall());
+        visible = new Visible(outcome.status(), part);
+        Harness.Result result = mine.run();
+        Status status = outcome.status() != Status.OK ? outcome.status() : result.status();
+        return finished(status, List.of(), part, result.verdict() == null ? null : result.verdict().toJson());
+    }
+
+    private static String firstMessage(PlayerCompiler.Compilation compilation) {
+        return compilation.diagnostics().isEmpty() ? compilation.status().wire() : compilation.diagnostics().get(0).message();
+    }
+
+    private static Envelope.RuntimeError runtimeError(CaseState.Thrown thrown) {
+        return new Envelope.RuntimeError(thrown.type(), thrown.message() == null ? "" : thrown.message(), thrown.file(), thrown.line());
     }
 
     @Override
@@ -98,13 +184,29 @@ public final class DrillCommand extends EngineCommand {
         }
     }
 
-    /** The harness's partial verdict (D10); before the harness exists, no verdict. */
+    /**
+     * The time_limit reply from what has run so far: the visible run's part and the harness's partial verdict, as in an
+     * objective run; before the player's harness runs (the reference phase, or before any harness exists) there is
+     * neither.
+     */
     @Override
     Envelope timeLimit() {
         Harness running = harness;
-        if (running == null) {
+        if (running == null || referencing) {
             return timedOut(List.of(Diagnostic.engine("time-limit", NOT_STARTED)), null, null);
         }
-        return timedOut(List.of(), null, running.timeLimitVerdict().toJson());
+        String verdict = running.timeLimitVerdict().toJson();
+        Visible done = visible;
+        if (done != null && done.status() != Status.OK) {
+            return finished(done.status(), List.of(), done.part(), verdict);
+        }
+        if (done != null) {
+            return timedOut(List.of(), done.part(), verdict);
+        }
+        RunSession shown = session;
+        if (shown == null) {
+            return timedOut(List.of(Diagnostic.engine("time-limit", NOT_STARTED)), null, verdict);
+        }
+        return timedOut(List.of(), shown.snapshotPart().withCall(running.visibleCall()), verdict);
     }
 }

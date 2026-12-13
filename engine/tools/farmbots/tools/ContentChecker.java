@@ -1,5 +1,6 @@
 package farmbots.tools;
 
+import farmbots.content.StepIndex;
 import farmbots.core.Clock;
 import farmbots.core.Diagnostic;
 import farmbots.core.Limits;
@@ -27,6 +28,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.SortedSet;
 import java.util.TreeSet;
+import java.util.function.Function;
 
 /** One content tool run over a plan (see {@link ContentTool}): compiles, runs and judges each objective's programs in plan order. */
 final class ContentChecker {
@@ -52,12 +54,20 @@ final class ContentChecker {
     private final Plan plan;
     private final Map<String, ObjectiveSpec> registry;
     private final Map<String, FeatureSet.Unlock> features;
+    private final Function<String, String> steps;
     private final ToolReport report;
     private final PlayerCompiler compiler = new PlayerCompiler();
     private int programs;
     private int runs;
 
     ContentChecker(String mode, Plan plan, Map<String, ObjectiveSpec> registry, Map<String, FeatureSet.Unlock> features, ToolReport report) {
+        this(mode, plan, registry, features, StepIndex::json, report);
+    }
+
+    /** steps maps a step id to the engine's JSON for it (StepIndex::json), null for an id it lacks. */
+    ContentChecker(String mode, Plan plan, Map<String, ObjectiveSpec> registry, Map<String, FeatureSet.Unlock> features, Function<String, String> steps,
+            ToolReport report) {
+        this.steps = steps;
         this.mode = mode;
         this.plan = plan;
         this.registry = Map.copyOf(registry);
@@ -95,6 +105,12 @@ final class ContentChecker {
             for (Plan.Objective objective : plan.objectives()) {
                 checkObjective(objective);
             }
+        }
+        if (!plan.steps().isEmpty()) {
+            StepChecker stepChecker = new StepChecker(mode, plan, steps, features, report);
+            stepChecker.run();
+            programs += stepChecker.programs();
+            runs += stepChecker.runs();
         }
         report.done(mode, plan.objectives().size(), programs, runs, (System.nanoTime() - started) / NANOS_PER_MILLI);
     }

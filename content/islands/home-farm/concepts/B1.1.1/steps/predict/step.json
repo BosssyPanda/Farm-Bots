@@ -1,0 +1,50 @@
+{
+  "id": "B1.1.1/predict",
+  "kind": "predict",
+  "concept": "B1.1.1",
+  "title": "Does It Meet the Spec?",
+  "wrapper": "none",
+  "goal": "The spec: packs hands back how many full packs of 4 the crops fill. This test sits on the edge: exactly 4 crops. Trace the code, not the spec.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "packs",
+    "params": [
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      4
+    ]
+  },
+  "question": {
+    "text": "What does packs(4) return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "4",
+        "value": 4,
+        "slip": "The method hands back a number of packs, not the crops that went in."
+      },
+      {
+        "text": "1",
+        "value": 1,
+        "slip": "The spec asks for 1, but 4 > 4 is false in this code. The test has found a bug."
+      },
+      {
+        "text": "0",
+        "value": 0
+      },
+      {
+        "text": "2",
+        "value": 2,
+        "slip": "Trace the if line with crops as 4: 4 > 4 is false, so the division never runs."
+      }
+    ]
+  }
+}

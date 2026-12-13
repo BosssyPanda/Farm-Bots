@@ -1,0 +1,40 @@
+{
+  "id": "B1.1.1/write",
+  "kind": "write",
+  "concept": "B1.1.1",
+  "title": "Test Both Sides",
+  "wrapper": "none",
+  "goal": "tests hands back 2 tests, each crops:packs, with 1 space between them: 1 crop short of a full pack, then exactly a full pack. tests(4) is \"3:0 4:1\". Write the 1 line.",
+  "hints": [
+    "Work out the 2 tests for packs of 4 first: 3 crops make 0 packs and 4 crops make 1. Then see which numbers change with the size.",
+    "Join the parts with +. Put size - 1 in brackets, so it is worked out before it is joined to the text.",
+    "return (size - ________) + \":0 \" + ________ + \":1\";"
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "tests",
+      "params": [
+        "int"
+      ],
+      "returns": "String",
+      "args": [
+        {
+          "kind": "int",
+          "min": 2,
+          "max": 9
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  }
+}

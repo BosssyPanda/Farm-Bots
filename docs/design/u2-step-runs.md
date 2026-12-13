@@ -1,6 +1,6 @@
 # U2 design: step runs (Tweak, Fix, Write)
 
-Status: revised 2026-12-13 after the lead's review (decisions D1 to D5 below, each marked "lead decision 2026-12-13"). Stage 1 (format and tooling) is built on this branch; stages 2 and 3 are design only. Base: `ce289ee` (`m1-foundation`).
+Status: stages 1 to 3 are built (see "What is built" at the end); the live latency smoke is not. Base: `ce289ee` (`m1-foundation`).
 Sources: universe brief v2 (coordinator's handoff folder) §3.1, §7.2, §9.1, §12; AGENTS.md §2 (2026-12-13 rows), §5.2, §5.3, §5.5, §5.6, §5.8; STYLE.md §4.
 
 Markers: **[R]** = ruled by the user (brief or AGENTS.md); **[E]** = engineering choice; **[L]** = lead decision 2026-12-13; **[Q]** = needs the user (section 8).
@@ -419,41 +419,33 @@ Engineering choices (recommended, not asked): a step run is a drill run reusing 
 - No measurement of any step-drill latency exists; every latency statement above is a hypothesis with a decision rule, not a result.
 - The line diff behind `bugLines` is a longest-common-subsequence diff over at most 25 lines; a pure insertion is reported on the scaffold line that follows it (or the last line).
 
-## Where stage 2 stopped (2026-12-13)
+## What is built (stages 1 to 3, 2026-12-13)
 
-Stage 2 is paused by the founder's "Play lane first" ruling until the allowance resets on Thu 18 Dec. Nothing below has been compiled or tested yet: the last build and test runs are stage 1's.
+Stage 1: the format, `content:gen`, `content:lint`. Stage 2: the engine's step run. Stage 3 except the live latency smoke: contract, availability, the content tool's step checks, `runNote`, the client step session. Not built: the live latency smoke (needs a Vercel token and a quiet window; the D2 decision below stays as measured locally).
 
 ### Measured: the second compile (D2 rule)
 
-Measured 2026-12-13 12:46 to 12:47 on the development Mac (8 cores), 20 fresh JVMs, one after another under the heavy lock, with the production flags `-XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Xmx384m -XX:+ExitOnOutOfMemoryError`, the engine jar built from `m1-foundation` at `3509cb8`. Each JVM compiled one small Home Farm strategy body through `PlayerCompiler` (standard Gate), then a different one in the same JVM. Load average: 4.83 before, 4.60 after (below the 8 cores). The one-off program lived outside the repo; it is not committed.
+Measured 2026-12-13 on the development Mac (8 cores), 20 fresh JVMs, production flags `-XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Xmx384m -XX:+ExitOnOutOfMemoryError`: first compile of a small Home Farm strategy p50 148.0 ms, second (a different file set, warm) p50 19.3 ms, whole JVM start to exit 245 ms. Decision under the rule (second compile at most 0.3 s): reference compiled at run time, option (a) not needed. A drill of the pilot's 5 steps through the real jar takes 370 to 780 ms wall on the laptop (JVM start, 2 compiles, 3 + 1 cases).
 
-| Compile | p50 | p95 | min | max |
-|---|---|---|---|---|
-| First (cold javac) | 148.0 ms | 155.6 ms | 145.4 ms | 156.2 ms |
-| Second (a different file set, warm) | 19.3 ms | 20.6 ms | 18.7 ms | 25.5 ms |
-| Whole JVM, start to exit (both compiles, nothing run) | 245 ms | 260 ms | 241 ms | 260 ms |
+### Engine (package `farmbots.step`, `cli/DrillCommand`)
 
-Decision under the agreed rule (second compile at most 0.3 s at p50 means build as designed): **build as designed, the reference compiled at run time; option (a) precompiled references is not needed.** The second compile is about 15 times under the threshold, so even a sandbox vCPU 5 times slower leaves it near 0.1 s. Caveats: the reference in a real step goes through the summarizing Gate (`Harness.gate`) and a larger program, which costs somewhat more; and these are laptop numbers, not sandbox numbers. The live smoke of stage 3 confirms the drill p50 against the AGENTS.md section 5.2 target (4 s) and decides whether the watchdog moves; if a step drill cannot meet 4 s either way, that is a founder question, never a silent miss.
+- `Limits.STEP_CASES` (3), `STEP_RUN_ID_PATTERN`; `ObjectiveSpec.minCases()`; `CheckResult.failWhole(message)` (a message shown whole, no "category. For label" frame: the Fix step's symptom). `RunRequest`: a drill's objectiveId is a step id, its `save` is null.
+- `StepDef` (parses StepIndex's JSON), `Splice` (names, read-only prefix and suffix, one token, code-line cap named in the refusal: "That is more than N lines"), `CaseSpecs` (the Home Farm vocabulary), `StepSpec` (an `ObjectiveSpec` of 3 cases; case 0 and the visible index 3 both draw from `CaseRng.forCase(VISIBLE_SEED, id, 0)`; one check `matches-goal`, category "Wrong result"; `recording(def)` stores the reference's `Fingerprint` per case signature, `comparing(recorded)` judges), `Fingerprint` (return value, crops, moisture, shelf, ledger, array arguments after the call, counted ops under `compare.ops`, position and ticks when asked; `diff` words the first difference; the case signature is the plot's content and the call, not its label).
+- `DrillCommand`: step lookup through `StepIndex::json` (unknown step, wrong wrapper or file names: `infra-request`), `Splice` refusals as `gate_error` (`step-locked-part`, `step-one-token`, `step-too-long`), the player's files through the step Gate, the reference through the same Gate (a failure is `infra-engine`), the reference run on the 3 cases to record, then the player's run with the visible case first (the reply's `run` is the case 0 replay), judged against the recording. At the deadline during the reference phase the watchdog's reply is `time_limit` with no run and no verdict. Tweak and Write fail with the counterexample (first difference in the fixed order, row-major for tiles); Fix fails with the authored symptom, whole.
+- Reply: `run` = case 0 replay (also with `runtime_error`), `verdict` = `completes` + `matches-goal`, `cases.total` 3.
 
-### Done (in the wip commit, uncompiled and untested)
+### Contract, route, content tool, client
 
-- `Limits.STEP_CASES`, `STEP_RUN_ID_PATTERN`, `MAX_STEP_RUN_ID_CHARS`.
-- `ObjectiveSpec.minCases()` (default `Limits.MIN_CASES`; R2 stays 10 for objectives) and `Harness.cases()` reading it.
-- `CheckResult.failWhole()` and `Harness.judge` using it: a failure message shown whole, with no "category. For label" frame (the Fix step's authored symptom). This replaces the earlier "same Wrong result frame" line in section 2.2.
-- `RunRequest`: a drill's `objectiveId` is a step id (the step pattern, up to 128 characters) and a drill's `save` must be null.
-- New package `farmbots.step`: `StepError`, `StepDef` (parses StepIndex's JSON), `Splice` (file names, read-only prefix and suffix check, the one-token rule, the code-line cap with comment-only and blank lines free; refusals are `gate_error` diagnostics `step-locked-part`, `step-one-token`, `step-too-long` in the player's line numbers), `CaseSpecs` (the Home Farm vocabulary: run or method call with int, boolean, String, int[] and int[][] arguments; plot width, height, crops, moisture, moistureReadings; tickLimit; cases pinned at 1 and 2).
+- `contract.ts`: `STEP_ID_PATTERN`, `MAX_STEP_ID_CHARS` (128); a drill submission takes only a step id and `save: null`; a drill envelope carries `run` (and `runtime_error` with `run.runtimeError`) and a verdict; a `time_limit` before the player's run has neither.
+- `availability.ts`: a drill must name a step in `catalog.steps`; production locks by the island's `live`, message "<Island> is coming soon: its steps cannot run yet."; free-plot and objective ids have no drill; a step id has no run or debug.
+- `ContentTool` (plan gains `steps`; `Plan.Step`, `Plan.StepProgram` with `fails`), `StepChecker`: lint compiles the reference, given program, variants and fakes through the step's Gate; verify records the reference on every seed, runs it twice (identical bytes, at most 1 s per seed), checks the given program fails (the visible case too, for Tweak and Write), variants pass, fakes fail exactly as `fails` says (`matches-goal`: every case finished and the end state differs; `compile`, `gate`, `too-long`: refused before any run, by that rule); the 2-JVM verdict comparison covers steps. `scripts/content/tool.mjs` builds the step plan; `lint.mjs` and `verify.mjs` pass the selected steps (`--objective` selects a concept's steps by its gate challenge, `--island` by island).
+- `lib/client/runNote.ts`: a verdict with a `matches-goal` check shows that check's message, whole, as the `checks-failed` line (or the `completes` message when a case did not finish; `Out of ticks` stays `out-of-moves`).
+- `lib/client/stepSession.ts`: `createStepSession({controller, saveStore, now, offsetMinutes})` with `run(step, files)`, `showMe(step)`, `view(step)`, `subscribe`. Wrong-run counting, hint levels and Show me as section 6; wrong-run counts in memory only (Q3 recommendation).
 
-### Left
+### Decisions this build made
 
-1. `StepSpec` (`ObjectiveSpec` of 3 cases: index 0 and the visible slot 3 draw from `CaseRng.forCase(Harness.VISIBLE_SEED, id, 0)`, 1 and 2 from the run seed; one `matches-goal` check with a record mode and a compare mode; reference fingerprints keyed by a signature of the case's plot and call, not its label, so two cases with one label cannot clash).
-2. `Fingerprint` (field crops, moisture, shelf, ledger, returned value, changed array arguments, counted ops under `compare.ops`, optional position and ticks) and its plain-words diff; the message is the counterexample for Tweak and Write and `failWhole(symptom)` for Fix.
-3. `DrillCommand` rewritten as the step run: look the step up (`StepIndex::json`, `Main` passes it), refuse an unknown step or mismatched files (`infra-request`), `Splice`, compile the player's files through the step Gate, compile the reference (a failure is `infra_error`), run the harness on the reference to record, then on the player's program with the visible session first, as `RunCommand.objectiveRun` does, so the reply carries the case-0 `run` part. The objective-drill stub and its callers go.
-4. Tests to rewrite or replace, because they exercise the objective-drill stub: `DrillCommandTests`, `DrillMain`, `DeterminismTests` (the second-JVM test), `tests/engine/engine-run.test.mjs` (drill section), `tests/engine/local-runner.test.mjs` (the drill test), `tests/engine/determinism.test.mjs` (switch to run-mode objective runs and compare the verdict bytes). New: `Splice`, `CaseSpecs`, `Fingerprint` and step-drill tests with fixture steps built in test code; `RunRequestTests` for the drill id and `save` rules; per-package coverage of 80% for `farmbots.step`. The Gate corpus is a fixed 95-fixture set of Gate findings and is not the place for step refusals; they get a table of fixture steps instead.
-5. `contract.ts`: a drill envelope may carry a `run` (the case-0 part); today `parseEnvelope` refuses it. Minimal change: allow a drill `run` and `runtime_error`/`time_limit` with a run, then update the three tests that pin "a drill envelope has no run" (`tests/backend/contract.test.ts` lines for the drill envelope, `tests/backend/runReply.test.ts` near line 81).
-6. Proof: `npm run engine:test` (with `-- --coverage`), `npm run content:lint`, the touched vitest files, `npx tsc --noEmit`, `npm run lint`.
+- Reference compiled at run time, not precompiled (measured).
+- Fix shows its one authored symptom for every wrong program, including one that overshoots (the pilot's `runs-five-times` fake plants one tile too many and still reads "Bossy plants one tile too few."). Content question for the author, not an engine one.
+- The first difference is row-major and may be an extra crop ("your code left pumpkin at (0, 0); the goal leaves it empty") before the missing one. Kept: the words are drafts.
+- `Fingerprint`, `StepSpec` and `StepDef` are public in a package the module does not export, so the content tool and tests reach them.
 
-### Next step
-
-Run `npm run engine:build` once to see what the wip commit does not yet compile, then write `StepSpec` and `Fingerprint`, then the `DrillCommand` rewrite, then the tests in item 4.
-
-Stage 3 is unchanged: availability's drill branch, `runNote`'s `matches-goal` line, the client session, `content:verify` for steps, the live latency smoke.

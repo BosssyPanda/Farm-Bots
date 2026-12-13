@@ -260,8 +260,7 @@ describe("stepPlan (lesson steps in the content tool's plan)", () => {
     id: "B2.3.1/tweak",
     scaffold: { files: [text("Strategy.java", "given")] },
     variants: [{ name: "spaced", files: [text("Strategy.java", "variant")] }],
-    fakes: [{ name: "wrong-crop", files: [text("Strategy.java", "fake")] }, { name: "free", files: [text("Strategy.java", "fake2")] }],
-    spec: { fakes: [{ name: "wrong-crop", why: "x", fails: "matches-goal" }, { name: "free", why: "y" }] },
+    fakes: [{ name: "wrong-crop", fails: "matches-goal", files: [text("Strategy.java", "fake")] }, { name: "free", files: [text("Strategy.java", "fake2")] }],
   };
 
   it("lists the given program, the variants and the fakes with how each fake must fail, and no reference", () => {

@@ -2,7 +2,7 @@
 
 For content authors (backend item U8) and reviewers. Design and reasons: [docs/design/u2-step-runs.md](../design/u2-step-runs.md). Brief rules: universe brief v2 section 3.1. Style rules (IB-style Java 17, reading grade, Bossy's voice): [STYLE.md](STYLE.md).
 
-Stage 1 of U2 is built: the format, `content:gen` and `content:lint`. The engine does not run steps yet (stages 2 and 3), so `content:verify` does not check them yet: do not call a step "verified" until it does.
+The engine runs Tweak, Fix and Write steps (U2 stages 1 to 3), and `content:verify` checks them: the reference passes 50 seeds twice, the program the player first sees fails (the visible case too), variants pass, and each fake fails exactly the way its `fails` says. Call a step verified only when `content:verify` passes it.
 
 ## What a step is
 

@@ -61,14 +61,13 @@ export function objectivePlan(objective) {
  */
 export function stepPlan(step) {
   const files = (list) => list.map((file) => ({ name: file.name, content: file.text }));
-  // step.json's fakes[].fails (matches-goal, compile, too-long or gate) says how the fake must fail; absent: any way.
-  const failsOf = new Map((step.spec.fakes ?? []).map((fake) => [fake.name, fake.fails ?? null]));
+  // A fake's `fails` (matches-goal, compile, too-long or gate; required in step.json) says how it must fail.
   return {
     id: step.id,
     programs: [
       { name: "given", role: "given", files: files(step.scaffold.files) },
       ...step.variants.map((variant) => ({ name: `variants/${variant.name}`, role: "variant", files: files(variant.files) })),
-      ...step.fakes.map((fake) => ({ name: `fakes/${fake.name}`, role: "fake", files: files(fake.files), fails: failsOf.get(fake.name) ?? null })),
+      ...step.fakes.map((fake) => ({ name: `fakes/${fake.name}`, role: "fake", files: files(fake.files), fails: fake.fails ?? null })),
     ],
   };
 }

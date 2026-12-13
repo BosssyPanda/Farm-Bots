@@ -54,7 +54,10 @@ import java.util.regex.Pattern;
  *
  * <p>The verdict lists the harness's own check, {@link #COMPLETES} (every case finished: no runtime
  * error, no limit), then the objective's checks in declaration order. Each failed check reports its first
- * failing case in plain words: the category and the counterexample (rule R5). A check judges only the
+ * failing case in plain words: the category and the counterexample (rule R5). In an objective run the island replays
+ * the visible case, never a hidden one (coordinator ruling 2026-12-13), so the visible case is judged too, for the
+ * words only: a check (completes included) the visible case also failed reports the visible case's words, and every
+ * other failure says it comes from another hidden test ("Wrong result on another hidden test. For ..."). A check judges only the
  * cases that completed; a check that could not judge a case does not pass. No player-defined method runs
  * while the verdict is written: values come from the engine and the objective, and an exception's message
  * and stack are read only when no player class overrides the method that reads them.
@@ -128,6 +131,13 @@ public final class Harness {
     private final Case visibleCase;
     /** The visible run's session, budget and call, made by visibleSession(). */
     private volatile RunSession visibleSession;
+    /** The visible case's stack probe (its runtime evidence), kept to judge the case after its run. */
+    private StackProbe visibleProbe;
+    /**
+     * What the visible case showed, once {@link #runVisible()} judged it, for the words only: [0] its completes failure,
+     * [k] check k's failure, null where it did not fail. Null before, and in a run with no visible case.
+     */
+    private volatile String[] visibleFailures;
     private Budget visibleBudget;
     private Invocation visibleInvocation;
 
@@ -245,6 +255,7 @@ public final class Harness {
             RunSession session = new RunSession(budget, output, visibleCase.plot(), true);
             visibleInvocation = invocation(visibleCase.call(), loader, session);
             visibleBudget = budget;
+            visibleProbe = probe;
             visibleSession = session;
         }
         return visibleSession;
@@ -271,8 +282,11 @@ public final class Harness {
         } finally {
             timer.cancel();
         }
+        Optional<BudgetStop.Reason> limit = budget.limitReached();
         session.seal();
         current = null;
+        // Judged as a hidden case is, for the words only: the visible case never counts toward the verdict.
+        visibleFailures = findings("the visible case", visibleCase, session, budget, visibleProbe, visibleInvocation, outcome, limit, false).failed();
         if (outcome.status() != Status.RUNTIME_ERROR) {
             return new VisibleOutcome(outcome.status(), null);
         }
@@ -575,9 +589,52 @@ public final class Harness {
         return judge(index, kase, session, budget, probe, invocation, outcome, limit);
     }
 
-    /** Whether the case completed; if so, what each check says; then the case's part of the progress. */
+    /** What a case showed: [0] its completes failure, [k] check k's failure, null where it did not fail; stop: see judge. */
+    private record Findings(String[] failed, Status stop) {
+    }
+
+    /** Whether the hidden case completed; if so, what each check says; then the case's part of the progress. */
     private Status judge(int index, Case kase, RunSession session, Budget budget, StackProbe probe, Invocation invocation, RunSession.Outcome outcome,
             Optional<BudgetStop.Reason> limit) {
+        Findings found = findings("case " + index, kase, session, budget, probe, invocation, outcome, limit, true);
+        String[] failed = found.failed();
+        synchronized (lock) {
+            running = -1;
+            ended = index + 1;
+            OpCounter ops = session.world().ops();
+            compares += ops.compares();
+            swaps += ops.swaps();
+            probes += ops.probes();
+            if (failed[0] != null) {
+                if (failures[0] == null) {
+                    failures[0] = failed[0];
+                }
+                skip(unjudged, notChecked(kase.label()));
+            } else {
+                boolean clean = true;
+                for (int k = 1; k < failed.length; k++) {
+                    if (failed[k] != null) {
+                        clean = false;
+                        if (failures[k] == null) {
+                            failures[k] = failed[k];
+                        }
+                    }
+                }
+                if (clean) {
+                    passedCases++;
+                }
+            }
+        }
+        return found.stop();
+    }
+
+    /**
+     * Whether a case completed and, if so, what each check says, in plain words (rule R5); stop is the run's status
+     * when the case ends the run (time_limit, memory_limit), else null. name: the case in a SpecError; hidden: whether
+     * it is a hidden case, whose words then say so once the visible case was judged ({@link #lead}).
+     */
+    private Findings findings(String name, Case kase, RunSession session, Budget budget, StackProbe probe, Invocation invocation,
+            RunSession.Outcome outcome, Optional<BudgetStop.Reason> limit, boolean hidden) {
         String label = kase.label();
         String failure = null;
         Status stop = null;
@@ -585,16 +642,16 @@ public final class Harness {
         switch (outcome.status()) {
             case TIME_LIMIT:
                 if (expired) {
-                    failure = stillRunning(label);
+                    failure = stillRunning(label, hidden);
                     stop = Status.TIME_LIMIT;
                 } else if (limit.isPresent() && limit.get() == BudgetStop.Reason.STEPS) {
-                    failure = "Too slow. For " + label + " your code made more than " + grouped(Limits.CASE_STEP_LIMIT) + " engine calls.";
+                    failure = lead("Too slow", hidden) + " For " + label + " your code made more than " + grouped(Limits.CASE_STEP_LIMIT) + " engine calls.";
                 } else {
-                    failure = "Too slow. For " + label + " your code ran longer than " + seconds(caseDeadlineMillis) + " seconds.";
+                    failure = lead("Too slow", hidden) + " For " + label + " your code ran longer than " + seconds(caseDeadlineMillis) + " seconds.";
                 }
                 break;
             case MEMORY_LIMIT:
-                failure = "Out of memory. For " + label + " your code used more memory than a run may.";
+                failure = lead("Out of memory", hidden) + " For " + label + " your code used more memory than a run may.";
                 stop = Status.MEMORY_LIMIT;
                 break;
             case RUNTIME_ERROR:
@@ -602,21 +659,22 @@ public final class Harness {
                 if (spec.judgesThrows() && outcome.thrown() instanceof Exception) {
                     judged = thrown;
                 } else {
-                    failure = "Runtime error. For " + label + " your code threw " + thrown.type()
+                    failure = lead("Runtime error", hidden) + " For " + label + " your code threw " + thrown.type()
                             + (thrown.message() == null || thrown.message().isEmpty() ? "" : " (" + thrown.message() + ")")
                             + (thrown.file() == null ? "" : " at line " + thrown.line() + " of " + thrown.file()) + ".";
                 }
                 break;
             case OK:
                 if (!kase.call().isRun() && !invocation.returned) {
-                    failure = "Out of ticks. For " + label + " your code used all " + grouped(kase.tickLimit()) + " ticks before " + kase.call().name()
+                    failure = lead("Out of ticks", hidden) + " For " + label + " your code used all " + grouped(kase.tickLimit()) + " ticks before " + kase.call().name()
                             + " returned.";
                 }
                 break;
             default:
                 throw new IllegalStateException("a case cannot end as " + outcome.status());
         }
-        String[] messages = new String[checks.size() + 1];
+        String[] failed = new String[checks.size() + 1];
+        failed[0] = failure;
         if (failure == null) {
             CaseState state = new CaseState(kase, session.world(), session.drone(), budget, probe, sampledApis, compilation.structure(),
                     invocation.returned, invocation.value, judged, invocation.args);
@@ -626,50 +684,23 @@ public final class Harness {
                 try {
                     check.body().judge(state, result);
                 } catch (RuntimeException e) {
-                    throw new SpecError("the check " + check.id() + " of " + spec.id() + " failed on case " + index + ": " + e, e);
+                    throw new SpecError("the check " + check.id() + " of " + spec.id() + " failed on " + name + ": " + e, e);
                 }
                 if (!result.passed()) {
-                    messages[k + 1] = message(check.category(), label, result.detail());
+                    failed[k + 1] = message(check.category(), label, result.detail(), hidden);
                 }
             }
         }
-        synchronized (lock) {
-            running = -1;
-            ended = index + 1;
-            OpCounter ops = session.world().ops();
-            compares += ops.compares();
-            swaps += ops.swaps();
-            probes += ops.probes();
-            if (failure != null) {
-                if (failures[0] == null) {
-                    failures[0] = failure;
-                }
-                skip(unjudged, notChecked(label));
-            } else {
-                boolean clean = true;
-                for (int k = 1; k < messages.length; k++) {
-                    if (messages[k] != null) {
-                        clean = false;
-                        if (failures[k] == null) {
-                            failures[k] = messages[k];
-                        }
-                    }
-                }
-                if (clean) {
-                    passedCases++;
-                }
-            }
-        }
-        return stop;
+        return new Findings(failed, stop);
     }
 
-    /** The run stopped at this case: it fails completes, and every check that has not failed did not judge it. */
-    private static void stopped(String[] failed, String[] skipped, Case kase, boolean wasRunning) {
+    /** The run stopped at this hidden case: it fails completes, and every check that has not failed did not judge it. */
+    private void stopped(String[] failed, String[] skipped, Case kase, boolean wasRunning) {
         String label = kase.label();
         if (failed[0] == null) {
-            failed[0] = wasRunning ? stillRunning(label) : "Too slow. Time ran out before " + label + " could be tested.";
+            failed[0] = wasRunning ? stillRunning(label, true) : lead("Too slow", true) + " Time ran out before " + label + " could be tested.";
         }
-        skip(skipped, wasRunning ? notChecked(label) : "Not checked. Time ran out before " + label + " could be tested.");
+        skip(skipped, wasRunning ? notChecked(label) : lead("Not checked", true) + " Time ran out before " + label + " could be tested.");
     }
 
     private static void skip(String[] skipped, String reason) {
@@ -680,17 +711,31 @@ public final class Harness {
         }
     }
 
-    private static String stillRunning(String label) {
-        return "Too slow. For " + label + " your code was still running when time ran out.";
+    /**
+     * A failure's first sentence: "Too slow." for the visible case or in a run with no visible case; "Too slow on another
+     * hidden test." for a hidden case once the visible case was judged, since the island replays only the visible field.
+     */
+    private String lead(String category, boolean hidden) {
+        return category + (hidden && visibleFailures != null ? " on another hidden test." : ".");
     }
 
-    private static String notChecked(String label) {
-        return "Not checked. For " + label + " your code did not finish, so this check could not judge it.";
+    private String stillRunning(String label, boolean hidden) {
+        return lead("Too slow", hidden) + " For " + label + " your code was still running when time ran out.";
+    }
+
+    /** Why a check could not judge a hidden case that did not finish. */
+    private String notChecked(String label) {
+        return lead("Not checked", true) + " For " + label + " your code did not finish, so this check could not judge it.";
     }
 
     /** "Wrong result. For the ledger [2, 5] and target 5 your method returned 0; the right answer is 1." */
-    private static String message(String category, String label, String detail) {
-        return category + ". For " + label + " " + detail + (detail.endsWith(".") ? "" : ".");
+    private String message(String category, String label, String detail, boolean hidden) {
+        return lead(category, hidden) + " For " + label + " " + detail + (detail.endsWith(".") ? "" : ".");
+    }
+
+    /** A failing check's message: the visible case's when it failed that check too, so the words match the replay. */
+    private static String shownFirst(String[] shown, int k, String message) {
+        return message == null || shown == null || shown[k] == null ? message : shown[k];
     }
 
     private Verdict verdict() {
@@ -702,10 +747,11 @@ public final class Harness {
     /** The verdict from these failures and unjudged reasons, with the ops so far. Call holding the lock. */
     private Verdict render(String[] failed, String[] skipped) {
         List<Verdict.CheckVerdict> list = new ArrayList<>(checks.size() + 1);
-        list.add(new Verdict.CheckVerdict(COMPLETES, failed[0] == null, cut(failed[0])));
+        String[] shown = visibleFailures;
+        list.add(new Verdict.CheckVerdict(COMPLETES, failed[0] == null, cut(shownFirst(shown, 0, failed[0]))));
         for (int k = 1; k <= checks.size(); k++) {
             String message = failed[k] != null ? failed[k] : skipped[k];
-            list.add(new Verdict.CheckVerdict(checks.get(k - 1).id(), message == null, cut(message)));
+            list.add(new Verdict.CheckVerdict(checks.get(k - 1).id(), message == null, cut(shownFirst(shown, k, message))));
         }
         return Verdict.of(list, seed, codeHash, new Verdict.Ops(compares, swaps, probes), new Verdict.Cases(passedCases, cases.size()));
     }

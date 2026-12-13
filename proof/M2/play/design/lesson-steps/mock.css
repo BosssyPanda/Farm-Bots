@@ -103,7 +103,7 @@ button { font: inherit; color: inherit; }
 .choice.is-wrong { color: #8A7B6B; background: #F1E9DA; text-decoration: line-through 2px var(--red); }
 .choice.is-right { border-color: var(--green); box-shadow: 0 4px 0 var(--green); background: #E4F0DA; }
 .choice .mark { position: absolute; top: -9px; right: -6px; padding: 1px 5px; white-space: nowrap; border-radius: 3px; font: 700 11px/14px var(--display); letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; color: var(--paper); transform: rotate(4deg); }
-.mark.no { background: var(--red); border: 2px solid var(--red); }
+.mark.bad { background: var(--red); border: 2px solid var(--red); }
 .mark.ok { background: var(--green); border: 2px solid var(--green); }
 
 /* the result lines: the newest last; a red "Not yet" tag or a green "Right" tag, one plain line, the XP chip */
@@ -111,7 +111,7 @@ button { font: inherit; color: inherit; }
 .fb { display: flex; align-items: flex-start; gap: 9px; }
 .fb + .fb { margin-top: 9px; padding-top: 9px; border-top: 2px solid #ECE3D2; }
 .tag { flex: none; margin-top: 1px; padding: 3px 7px; white-space: nowrap; border-radius: 3px; font: 700 12px/14px var(--display); letter-spacing: 0.06em; text-transform: uppercase; color: var(--paper); }
-.tag.no { background: var(--red); border: 2px solid var(--red); }
+.tag.bad { background: var(--red); border: 2px solid var(--red); }
 .tag.ok { background: var(--green); border: 2px solid var(--green); }
 .tag.info { background: var(--paper); border: 2px solid var(--muted); color: var(--muted); }
 .fb-text { flex: 1; font: 600 14px/20px var(--sans); overflow-wrap: anywhere; }

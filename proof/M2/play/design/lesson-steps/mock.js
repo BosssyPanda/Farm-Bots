@@ -80,7 +80,7 @@
   }
   function choices() {
     const cells = step.choices.map((text, i) => {
-      if (i === step.picked) return `<button class="choice is-wrong">${text}<span class="mark no">Not yet</span></button>`;
+      if (i === step.picked) return `<button class="choice is-wrong">${text}<span class="mark bad">Not yet</span></button>`;
       if (i === step.right) return `<button class="choice is-right">${text}<span class="mark ok">Right</span></button>`;
       return `<button class="choice">${text}</button>`;
     });
@@ -94,13 +94,13 @@
       case "watch":
         return `<div class="fb"><span class="tag info">Not graded</span><span class="fb-text">Line 2 is running: Bossy plants wheat on (1, 0). Press Got it when the order is clear.</span></div>${inspector()}`;
       case "predict":
-        return `<div class="fb"><span class="tag no">Not yet</span><span class="fb-text"><b>(1, 0)</b> ${step.slip}</span></div>` +
+        return `<div class="fb"><span class="tag bad">Not yet</span><span class="fb-text"><b>(1, 0)</b> ${step.slip}</span></div>` +
           '<div class="fb"><span class="tag ok">Right</span><span class="fb-text">Bossy planted the corn on (2, 0).</span><span class="xp">+2 XP</span></div>';
       case "fill":
-        return `<div class="fb"><span class="tag no">Not yet</span><span class="fb-text"><b>WHEAT</b> in blank 2: ${step.reason}</span></div>` +
+        return `<div class="fb"><span class="tag bad">Not yet</span><span class="fb-text"><b>WHEAT</b> in blank 2: ${step.reason}</span></div>` +
           '<div class="fb"><span class="tag ok">Right</span><span class="fb-text">Both blanks fit. Bossy planted carrot on (2, 0).</span><span class="xp">+8 XP</span></div>';
       default:
-        return '<div class="fb"><span class="tag no">Not yet</span><span class="fb-text">(3, 0) holds wheat. The goal asks for pumpkin.</span></div>' +
+        return '<div class="fb"><span class="tag bad">Not yet</span><span class="fb-text">(3, 0) holds wheat. The goal asks for pumpkin.</span></div>' +
           '<div class="fb"><span class="tag ok">Right</span><span class="fb-text">All 3 test fields match: pumpkin on (3, 0).</span><span class="xp">+12 XP</span></div>';
     }
   }
@@ -125,9 +125,8 @@
       codeBlock(false) + (kind === "predict" ? `<div class="sheet-q">${choices()}</div>` : "") +
       `<div class="sheet-foot">${feedback()}</div></div>`;
   } else {
-    const middle = {
+    const middle = kind === "predict" ? choices() : {
       watch: `<p class="lnote">Not graded. Watch the lit line on the clipboard and Bossy on the field.</p>${inspector()}`,
-      predict: choices(),
       fill: '<p class="lnote">Fill the 2 blanks on the clipboard, then press Check.</p>',
       write: '<p class="lnote">Write your line on line 5 of the clipboard, then press Run.</p>',
     }[kind];

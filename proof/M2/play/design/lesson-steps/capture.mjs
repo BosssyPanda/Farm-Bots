@@ -1,6 +1,6 @@
 /*
  * Takes the lesson step MOCK-UP pictures. Run it behind the machine's heavy lock (one Chrome, headless):
- *   node proof/M2/play/design/lesson-steps/capture.mjs [backdrops|pictures]
+ *   node proof/M2/play/design/lesson-steps/capture.mjs [backdrops|pictures] [filter, e.g. B,1024: shots of option B or 1024 px]
  * 1. Backdrops: the real island from the running game on port 3100 (Home Farm, first-sprout, golden hour, reduced
  *    motion), with every kit part hidden except the top signs, Tour, Reset view and the help label. No build.
  * 2. Pictures: option-a.html and option-b.html for each step kind, over that backdrop, at 2x pixel density.
@@ -22,6 +22,7 @@ const SHOTS = [
   ["A", "predict", 1024],
 ];
 const only = process.argv[2];
+const filter = process.argv[3] ? process.argv[3].split(",") : null;
 mkdirSync(OUT, { recursive: true });
 
 const browser = await chromium.launch({ channel: "chrome", headless: true, args: ["--allow-file-access-from-files"] });
@@ -48,6 +49,7 @@ try {
   }
   if (only !== "backdrops") {
     for (const [option, kind, w] of SHOTS) {
+      if (filter && !filter.includes(option) && !filter.includes(String(w))) continue;
       const context = await browser.newContext({ viewport: SIZES[w], deviceScaleFactor: 2 });
       const page = await context.newPage();
       await page.goto(`${pathToFileURL(resolve(here, `option-${option.toLowerCase()}.html`)).href}?kind=${kind}&w=${w}`);

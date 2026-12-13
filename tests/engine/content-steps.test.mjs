@@ -268,7 +268,7 @@ describe("validateStep: the schema", () => {
     ["a tick limit of 0", (s) => { s.cases.tickLimit = 0; }, "cases.tickLimit must be a whole number from 1 to 5000"],
     ["a call that is neither run nor a method", (s) => { s.cases.call = {}; }, "cases.call.method must be a Java method name"],
     ["no cases", (s) => { delete s.cases; }, 'missing key "cases"'],
-    ["a fake without a reason", (s) => { s.fakes = [{ name: "x" }]; }, "fakes must list {name, why}"],
+    ["a fake without a reason", (s) => { s.fakes = [{ name: "x", why: "y" }]; }, "fakes must list {name, why, fails}"],
   ])("refuses %s", (_name, change, expected) => {
     const errors = validateStep(mutate(TWEAK, change), "s", CTX);
     expect(errors.some((error) => error.includes(expected)), `${expected} in ${JSON.stringify(errors)}`).toBe(true);

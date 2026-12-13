@@ -7,4 +7,5 @@
 import registryData from "@/lib/content/registry.generated.json";
 import { type ConceptRegistry, buildRegistry } from "./registry";
 
-export const catalogRegistry: ConceptRegistry = buildRegistry(registryData);
+// `steps` is each concept's step ids in walk order (content/islands/<island>/concepts/<code>/concept.json), which feeds stepsOf.
+export const catalogRegistry: ConceptRegistry = buildRegistry(registryData, registryData.steps);

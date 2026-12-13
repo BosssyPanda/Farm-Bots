@@ -16,7 +16,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, describe, expect, it } from "vitest";
-import { CATALOG_PATH, INDEX_PATH, REGISTRY_PATH, engineCatalogHash, generateContent } from "../../scripts/content/gen.mjs";
+import { CATALOG_PATH, INDEX_PATH, REGISTRY_PATH, STEP_INDEX_PATH, engineCatalogHash, generateContent } from "../../scripts/content/gen.mjs";
 import { buildEngine } from "../../scripts/engine-build.mjs";
 import { resolveJava17 } from "../../scripts/java-env.mjs";
 import { jdk17Available } from "./production-flags.mjs";
@@ -48,9 +48,9 @@ describe("content:gen determinism", () => {
     const second = copyInputs("second");
     const later = new Date(Date.now() + ONE_DAY_MS);
     utimesSync(join(second, "content"), later, later);
-    expect(generateContent({ root: first }).changed).toEqual([INDEX_PATH, CATALOG_PATH, REGISTRY_PATH]);
-    expect(generateContent({ root: second }).changed).toEqual([INDEX_PATH, CATALOG_PATH, REGISTRY_PATH]);
-    for (const rel of [INDEX_PATH, CATALOG_PATH, REGISTRY_PATH]) {
+    expect(generateContent({ root: first }).changed).toEqual([INDEX_PATH, CATALOG_PATH, REGISTRY_PATH, STEP_INDEX_PATH]);
+    expect(generateContent({ root: second }).changed).toEqual([INDEX_PATH, CATALOG_PATH, REGISTRY_PATH, STEP_INDEX_PATH]);
+    for (const rel of [INDEX_PATH, CATALOG_PATH, REGISTRY_PATH, STEP_INDEX_PATH]) {
       expect(readFileSync(join(second, rel)).equals(readFileSync(join(first, rel))), rel).toBe(true);
     }
   });

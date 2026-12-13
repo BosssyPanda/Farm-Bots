@@ -198,6 +198,37 @@ final class StructureFacts {
     }
 
     /**
+     * Whether the method, or a player method reachable from it through calls, overrides and initializations
+     * (itself included), lies on a cycle of calls (D7): a wrapper around a recursive helper counts.
+     */
+    boolean reachesRecursion(ExecutableElement method) {
+        Deque<Object> pending = new ArrayDeque<>();
+        Set<Object> seen = new HashSet<>();
+        pending.add(method);
+        while (!pending.isEmpty()) {
+            Object node = pending.pop();
+            if (!seen.add(node)) {
+                continue;
+            }
+            if (node instanceof ExecutableElement candidate && candidate.getKind() == ElementKind.METHOD && isDeclared(candidate)
+                    && isRecursive(candidate)) {
+                return true;
+            }
+            pending.addAll(successors(node));
+        }
+        return false;
+    }
+
+    private boolean isDeclared(ExecutableElement method) {
+        for (Declared entry : declared) {
+            if (entry.method() == method) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
      * The facts the harness's checks may read (StructureSummary): every declared method, the reachable
      * ones, the reachable recursive ones (named "Type.method"), and whether reachable code holds a nested loop.
      */

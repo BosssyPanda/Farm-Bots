@@ -264,6 +264,27 @@ final class StepTests {
             equal("step-locked-part", shortFile.code(), "a file shorter than its locked parts");
         });
 
+        kit.test("splice: an edit on line 1 has an empty prefix: refusals are placed on line 1 and the cap is the step's own", () -> {
+            String suffix = "drone.plant(Crop.PUMPKIN);\n";
+            String given = "// Write a loop here.\n";
+            String top = StepFixtures.json("T3.1/write", "write", "strategy-body", StepFixtures.RUN_CASES, StepFixtures.COMPARE_DEFAULT, "2", null, given + suffix,
+                    StepFixtures.region("lines", "", given, suffix), "drone.moveEast();\n" + suffix);
+            StepDef def = StepDef.parse(top);
+            equal("", def.region().prefix(), "no prefix");
+            check(Splice.check(def, List.of(new SourceFile("Strategy.java", given + suffix))).isEmpty(), "the scaffold is allowed");
+            check(Splice.check(def, List.of(new SourceFile("Strategy.java", suffix))).isEmpty(), "an empty edit is allowed");
+            check(Splice.check(def, List.of(new SourceFile("Strategy.java", "drone.moveEast();\ndrone.moveEast();\n" + suffix))).isEmpty(), "two code lines fit a cap of 2");
+            Diagnostic three = Splice.check(def, List.of(new SourceFile("Strategy.java", "a();\nb();\nc();\n" + suffix))).get();
+            equal("step-too-long", three.code(), "code");
+            equal(1, three.line(), "the refusal starts on line 1");
+            equal("That is more than 2 lines. One short block is enough here.", three.message(), "the step's own cap in the words");
+            Diagnostic changed = Splice.check(def, List.of(new SourceFile("Strategy.java", "drone.moveEast();\ndrone.plant(Crop.CORN);\n"))).get();
+            equal("step-locked-part", changed.code(), "the locked line after the edit");
+            equal(2, changed.line(), "line 2 was changed");
+            Diagnostic open = Splice.check(def, List.of(new SourceFile("Strategy.java", "drone.moveEast(); " + suffix))).get();
+            equal("step-locked-part", open.code(), "an edit that does not end its line runs into the locked one");
+        });
+
         kit.test("fingerprint: crops and the drone are compared and worded as the goal's field, the position and ticks only when asked", () -> {
             Plot plot = Plot.of(4, 2);
             Print wheat = drone(plot, "drone.plant(Crop.WHEAT);\n");

@@ -153,7 +153,10 @@ public record Plan(Pass pass, int seeds, int otherSeeds, int jvmSeeds, List<Obje
     }
 
     /** One step program: its name (given, variants/x, fakes/y), role and files (the whole program as the player would submit it). */
-    public record StepProgram(String name, StepRole role, List<SourceFile> files) {
+    public record StepProgram(String name, StepRole role, List<SourceFile> files, String fails) {
+        /** How a fake may be meant to fail (step.json's fakes[].fails): by end state, or refused before the program runs. */
+        public static final List<String> FAILS = List.of("matches-goal", "compile", "too-long", "gate");
+
         public StepProgram {
             Objects.requireNonNull(name, "name");
             Objects.requireNonNull(role, "role");
@@ -161,6 +164,14 @@ public record Plan(Pass pass, int seeds, int otherSeeds, int jvmSeeds, List<Obje
             if (files.isEmpty()) {
                 throw new IllegalArgumentException(name + " has no files");
             }
+            if (fails != null && (role != StepRole.FAKE || !FAILS.contains(fails))) {
+                throw new IllegalArgumentException(name + ": fails is for a fake and is one of " + String.join(", ", FAILS) + ", not " + fails);
+            }
+        }
+
+        /** A program whose failure may be any: the given program, a variant, or a fake with no stated way to fail. */
+        public StepProgram(String name, StepRole role, List<SourceFile> files) {
+            this(name, role, files, null);
         }
     }
 
@@ -229,7 +240,11 @@ public record Plan(Pass pass, int seeds, int otherSeeds, int jvmSeeds, List<Obje
                         Map<?, ?> source = object(file, id + ": a file");
                         files.add(new SourceFile(string(source, "name"), string(source, "content")));
                     }
-                    programs.add(new StepProgram(string(program, "name"), StepRole.parse(string(program, "role")), files));
+                    Object fails = program.get("fails");
+                    if (fails != null && !(fails instanceof String)) {
+                        throw new IllegalArgumentException(id + ": fails must be a string");
+                    }
+                    programs.add(new StepProgram(string(program, "name"), StepRole.parse(string(program, "role")), files, (String) fails));
                 }
                 steps.add(new Step(id, programs));
             }

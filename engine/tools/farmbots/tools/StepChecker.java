@@ -119,6 +119,11 @@ final class StepChecker {
                 continue;
             }
             Optional<Diagnostic> refused = Splice.check(def, program.files());
+            String fails = program.fails();
+            if (fails != null && !fails.equals("matches-goal")) {
+                checkRefusedFake(id, program, def, gate, refused);
+                continue;
+            }
             if (refused.isPresent() && program.role() != Plan.StepRole.GIVEN) {
                 report.problem(id, program.name(), "breaks the step's edit rules (" + refused.get().code() + "): " + refused.get().message());
                 continue;
@@ -143,6 +148,38 @@ final class StepChecker {
     }
 
     private record Compiled(Plan.StepProgram program, PlayerCompiler.Compilation compilation) {
+    }
+
+    /**
+     * A fake that says how it fails before it runs (fails: too-long, compile or gate) must fail exactly that way: the
+     * step's own edit rule, javac, or the Gate. Anything else, and passing all three, is a problem: a fake meant to
+     * fail by end state must not "pass" by a compile error.
+     */
+    private void checkRefusedFake(String id, Plan.StepProgram program, StepDef def, Gate gate, Optional<Diagnostic> refused) {
+        String fails = program.fails();
+        String name = program.name();
+        if (fails.equals("too-long")) {
+            if (refused.isEmpty()) {
+                report.problem(id, name, "should be refused as too long (step-too-long), but the step's edit rules let it through");
+            } else if (!refused.get().code().equals(Splice.TOO_LONG)) {
+                report.problem(id, name, "should be refused as too long (step-too-long), but the edit rules refuse it with " + refused.get().code());
+            }
+            return;
+        }
+        if (refused.isPresent()) {
+            report.problem(id, name, "should fail by " + fails + ", but the step's edit rules refuse it first (" + refused.get().code() + "): " + refused.get().message());
+            return;
+        }
+        PlayerCompiler.Compilation compilation = compile(id, name, def, program.files(), gate);
+        if (compilation == null) {
+            return;
+        }
+        Status wanted = fails.equals("gate") ? Status.GATE_ERROR : Status.COMPILE_ERROR;
+        if (compilation.ok()) {
+            report.problem(id, name, "should fail by " + fails + ", but it compiles and the Gate lets it through");
+        } else if (compilation.status() != wanted) {
+            report.problem(id, name, "should fail by " + fails + ", but it ends as " + compilation.status().wire() + ": " + first(compilation));
+        }
     }
 
     private PlayerCompiler.Compilation compile(String id, String name, StepDef def, List<farmbots.verify.SourceFile> files, Gate gate) {
@@ -262,7 +299,28 @@ final class StepChecker {
         if (!program.role().mustPass() && passes) {
             return "should fail, but on seed " + seed + " it passes every case" + (program.role() == Plan.StepRole.GIVEN ? ": the program the player first sees already solves the step" : "");
         }
+        if ("matches-goal".equals(program.fails()) && !failsByEndState(result)) {
+            return "should fail by end state (matches-goal), but on seed " + seed + " it " + why(result);
+        }
         return null;
+    }
+
+    /** Whether every case finished and the end state, not a crash or a limit, is what failed: completes passed, matches-goal did not. */
+    private static boolean failsByEndState(Harness.Result result) {
+        Verdict verdict = result.verdict();
+        if (result.status() != Status.OK || verdict == null) {
+            return false;
+        }
+        boolean completed = false;
+        boolean wrong = false;
+        for (Verdict.CheckVerdict check : verdict.checks()) {
+            if (check.id().equals(Harness.COMPLETES)) {
+                completed = check.passed();
+            } else if (check.id().equals(StepSpec.CHECK_ID)) {
+                wrong = !check.passed();
+            }
+        }
+        return completed && wrong;
     }
 
     private static boolean passed(Harness.Result result) {

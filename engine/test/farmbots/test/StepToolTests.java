@@ -27,6 +27,11 @@ final class StepToolTests {
                 + "}]}";
     }
 
+    static String fake(String name, String fails, String text) {
+        return "{\"name\":" + JsonOut.quote(name) + ",\"role\":\"fake\",\"fails\":" + JsonOut.quote(fails) + ",\"files\":[{\"name\":\"Strategy.java\",\"content\":" + JsonOut.quote(text)
+                + "}]}";
+    }
+
     static String step(String id, String... programs) {
         return "{\"id\":" + JsonOut.quote(id) + ",\"programs\":[" + String.join(",", programs) + "]}";
     }
@@ -100,6 +105,33 @@ final class StepToolTests {
             check(problems.stream().anyMatch(p -> p.startsWith(StepFixtures.FIX_ID + " fakes/exit: the Gate refuses it")), "gate: " + problems);
             check(problems.stream().anyMatch(p -> p.startsWith(StepFixtures.WRITE_ID + " fakes/other: has other files")), "files: " + problems);
             equal(0, run(ContentTool.LINT, plan).verdicts().size(), "lint runs nothing");
+        });
+
+        kit.test("step tool: a fake that says how it fails must fail exactly that way", () -> {
+            String write = step(StepFixtures.WRITE_ID, program("given", "given", StepFixtures.WRITE_SCAFFOLD),
+                    fake("fakes/triple", "matches-goal", DrillCommandTests.write("        return n * 3;\n")),
+                    fake("fakes/long", "too-long", DrillCommandTests.write("        int a = n;\n        int b = a;\n        int c = b;\n        return c * 2;\n")),
+                    fake("fakes/syntax", "compile", DrillCommandTests.write("        return;\n")),
+                    fake("fakes/exit", "gate", DrillCommandTests.write("        System.exit(0);\n        return n;\n")));
+            equal(List.of(), problems(run(ContentTool.VERIFY, plan(3, 3, 1, write))), "each fake fails as it says");
+            String wrong = step(StepFixtures.WRITE_ID,
+                    fake("fakes/a", "matches-goal", DrillCommandTests.write("        return;\n")),
+                    fake("fakes/b", "matches-goal", DrillCommandTests.write("        return n / 0;\n")),
+                    fake("fakes/c", "compile", DrillCommandTests.write("        return n * 3;\n")),
+                    fake("fakes/d", "gate", DrillCommandTests.write("        return;\n")),
+                    fake("fakes/e", "too-long", DrillCommandTests.write("        return n * 3;\n")),
+                    fake("fakes/f", "too-long", DrillCommandTests.write("        return n * 3;\n").replace("public int", "public long")),
+                    fake("fakes/g", "gate", DrillCommandTests.write("        return n * 3;\n").replace("public int", "public long")),
+                    fake("fakes/h", "gate", DrillCommandTests.write("        return n * 3;\n")));
+            List<String> problems = problems(run(ContentTool.VERIFY, plan(3, 3, 1, wrong)));
+            check(problems.stream().anyMatch(p -> p.startsWith(StepFixtures.WRITE_ID + " fakes/a: should fail by end state (matches-goal)") || p.startsWith(StepFixtures.WRITE_ID + " fakes/a:")), "a: " + problems);
+            check(problems.stream().anyMatch(p -> p.startsWith(StepFixtures.WRITE_ID + " fakes/b: should fail by end state (matches-goal), but on seed")), "b: " + problems);
+            check(problems.stream().anyMatch(p -> p.startsWith(StepFixtures.WRITE_ID + " fakes/c: should fail by compile, but it compiles")), "c: " + problems);
+            check(problems.stream().anyMatch(p -> p.startsWith(StepFixtures.WRITE_ID + " fakes/d: should fail by gate, but it ends as compile_error")), "d: " + problems);
+            check(problems.stream().anyMatch(p -> p.startsWith(StepFixtures.WRITE_ID + " fakes/e: should be refused as too long (step-too-long), but the step's edit rules let it through")), "e: " + problems);
+            check(problems.stream().anyMatch(p -> p.startsWith(StepFixtures.WRITE_ID + " fakes/f: should be refused as too long") && p.contains("step-locked-part")), "f: " + problems);
+            check(problems.stream().anyMatch(p -> p.startsWith(StepFixtures.WRITE_ID + " fakes/g: should fail by gate, but the step's edit rules refuse it first")), "g: " + problems);
+            check(problems.stream().anyMatch(p -> p.startsWith(StepFixtures.WRITE_ID + " fakes/h: should fail by gate, but it compiles")), "h: " + problems);
         });
 
         kit.test("step tool: a reference that does not pass its own cases is a problem on the reference, and a reference that does not compile stops the step", () -> {

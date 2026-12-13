@@ -1,0 +1,36 @@
+{
+  "id": "B2.3.4/fill",
+  "kind": "fill",
+  "concept": "B2.3.4",
+  "title": "Finish the Method",
+  "wrapper": "none",
+  "goal": "The method boots hands back how many boots the pairs hold: 2 boots in each pair. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "boots",
+    "params": [
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      3
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "return"
+      ],
+      "otherwise": "A method hands back its answer with 1 word. Type that word."
+    },
+    {
+      "accepted": [
+        "2"
+      ],
+      "otherwise": "Each pair has 2 boots. Type the number to multiply by."
+    }
+  ]
+}

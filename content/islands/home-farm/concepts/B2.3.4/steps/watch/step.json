@@ -1,0 +1,12 @@
+{
+  "id": "B2.3.4/watch",
+  "kind": "watch",
+  "concept": "B2.3.4",
+  "title": "A Call Runs a Method",
+  "wrapper": "none",
+  "goal": "Watch Bossy. Line 3 calls the method half with 6. The method works out 6 / 2 and hands back 3, so Bossy moves 3 tiles.",
+  "field": {
+    "width": 8,
+    "height": 1
+  }
+}

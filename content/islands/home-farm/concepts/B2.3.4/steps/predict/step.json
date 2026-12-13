@@ -1,0 +1,50 @@
+{
+  "id": "B2.3.4/predict",
+  "kind": "predict",
+  "concept": "B2.3.4",
+  "title": "What Comes Back?",
+  "wrapper": "none",
+  "goal": "The farm calls the method seeds with 10, so rows holds 10.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "seeds",
+    "params": [
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      10
+    ]
+  },
+  "question": {
+    "text": "What does seeds(10) return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "20",
+        "value": 20,
+        "slip": "That is 10 * 2. The line also adds 5."
+      },
+      {
+        "text": "70",
+        "value": 70,
+        "slip": "Multiply first: 10 * 2 is 20. Then add 5."
+      },
+      {
+        "text": "10",
+        "value": 10,
+        "slip": "That is the number that went in. The method hands back what the return line works out."
+      },
+      {
+        "text": "25",
+        "value": 25
+      }
+    ]
+  }
+}

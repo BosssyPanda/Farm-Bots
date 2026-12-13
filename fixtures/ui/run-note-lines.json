@@ -1,11 +1,11 @@
 {
   "label": "FIXTURE",
-  "about": "The four not-passed sample notes that /dev/kit shows without a run, keyed by backend runNote's reason: backend's words (lib/client/runNote.ts at pin 24ead1e, DRAFT) with each sample's numbers. Real runs take their note from runNote itself; tests/ui/kitState/fixtureRunNote.test.ts checks each sample against it.",
+  "about": "The four not-passed sample notes that /dev/kit shows without a run, keyed by backend runNote's reason: backend's words (lib/client/runNote.ts at pin 7913e8d, DRAFT) with each sample's numbers. Real runs take their note from runNote itself; tests/ui/kitState/fixtureRunNote.test.ts checks each sample against it.",
   "samples": {
     "checks-failed": {
       "kind": "not-yet",
       "reason": "checks-failed",
-      "line": "3 of 10 checks passed",
+      "line": "3 of 10 hidden tests passed",
       "file": null,
       "codeLine": null
     },

@@ -11,7 +11,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, describe, expect, it } from "vitest";
-import { CATALOG_PATH, INDEX_PATH, REGISTRY_PATH, STEP_INDEX_PATH, generateContent, loadContent } from "../../scripts/content/gen.mjs";
+import { CATALOG_PATH, CHALLENGES_PATH, INDEX_PATH, REGISTRY_PATH, STEP_INDEX_PATH, generateContent, loadContent } from "../../scripts/content/gen.mjs";
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const GEN_SCRIPT = join(REPO_ROOT, "scripts", "content", "gen.mjs");
@@ -115,16 +115,18 @@ describe("content:gen", () => {
   it("writes ContentIndex.java and the catalog, byte-identical on a second run", () => {
     const root = fixture("twice");
     const first = generateContent({ root });
-    expect(first.changed).toEqual([INDEX_PATH, CATALOG_PATH, REGISTRY_PATH, STEP_INDEX_PATH]);
+    expect(first.changed).toEqual([INDEX_PATH, CATALOG_PATH, REGISTRY_PATH, CHALLENGES_PATH, STEP_INDEX_PATH]);
     const index = read(root, INDEX_PATH);
     const catalog = read(root, CATALOG_PATH);
     const registry = read(root, REGISTRY_PATH);
+    const challenges = read(root, CHALLENGES_PATH);
 
     const second = generateContent({ root });
     expect(second.changed).toEqual([]);
     expect(read(root, INDEX_PATH).equals(index)).toBe(true);
     expect(read(root, CATALOG_PATH).equals(catalog)).toBe(true);
     expect(read(root, REGISTRY_PATH).equals(registry)).toBe(true);
+    expect(read(root, CHALLENGES_PATH).equals(challenges)).toBe(true);
     // The hash in ContentIndex.java is over the catalog without each island's `live` flag (M1 step 8).
     const parsed = JSON.parse(catalog.toString("utf8"));
     parsed.islands = parsed.islands.map((island) => Object.fromEntries(Object.entries(island).filter(([key]) => key !== "live")));
@@ -258,7 +260,7 @@ describe("content:gen", () => {
     const bare = { PATH: "", HOME: process.env.HOME ?? "" };
     const generated = spawnSync(process.execPath, [GEN_SCRIPT, "--root", root], { encoding: "utf8", env: bare });
     expect(generated.status, generated.stderr).toBe(0);
-    expect(generated.stdout).toMatch(/content:gen: 4 files written/);
+    expect(generated.stdout).toMatch(/content:gen: 5 files written/);
 
     const fresh = spawnSync(process.execPath, [GEN_SCRIPT, "--root", root, "--check"], { encoding: "utf8", env: bare });
     expect(fresh.status, fresh.stderr).toBe(0);

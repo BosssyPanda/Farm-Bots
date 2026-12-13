@@ -110,6 +110,37 @@ final class ObjectiveRunTests {
         return spec.makeCase(CaseRng.forCase(Harness.VISIBLE_SEED, spec.id(), index), index);
     }
 
+    /** check(int) returns twice its argument; the hidden cases call it with 0 to 9, the visible case with 10. */
+    static ObjectiveSpec doublingSpec() {
+        Check doubles = new Check("doubles", "Wrong result", (state, result) -> {
+            int value = state.call().args().get(0).intValue();
+            if (state.returnedInt() == 2 * value) {
+                result.pass();
+            } else {
+                result.fail("your method returned " + state.returnedInt() + "; the right answer is " + 2 * value);
+            }
+        });
+        return AdHocSpec.of(doubles).withCases(10, (rng, index) -> new Case("the value " + index, Plot.of(2, 2), Call.method("check", Call.of(index))))
+                .withRules(StructureRules.requiresMethod("check", List.of("int"), "int", StructureRules.Caller.HARNESS));
+    }
+
+    /** The envelope of a run of the doubling objective whose check(int) has this body (its first line is line 3). */
+    static Map<?, ?> doubling(String body) throws Exception {
+        String source = "public class Strategy {\n    public int check(int value) {\n        " + body + "\n    }\n}\n";
+        return run(request(RUN_ID, "ad-hoc", Wrapper.NONE.wire(), source), Map.of("ad-hoc", doublingSpec()), DEADLINE_MILLIS, GRACE_MILLIS).envelope();
+    }
+
+    /** The verdict's message for the check with this id (null when it passed). */
+    static Object message(Map<?, ?> envelope, String checkId) {
+        for (Object item : (List<?>) RunCommandTests.at(envelope, "verdict", "checks")) {
+            Map<?, ?> check = (Map<?, ?>) item;
+            if (checkId.equals(check.get("id"))) {
+                return check.get("message");
+            }
+        }
+        throw new AssertionError("the verdict has no check " + checkId);
+    }
+
     static List<Long> longs(int[] values) {
         List<Long> list = new ArrayList<>();
         for (int value : values) {
@@ -293,6 +324,48 @@ final class ObjectiveRunTests {
             Map<?, ?> envelope = envelope(request(RUN_ID, SORT_ID, Wrapper.STRATEGY_BODY.wire(), body));
             equal("size " + visible(new VisibleShelfSort()).plot().shelf().length + "\n", RunCommandTests.at(envelope, "run", "stdout"), "the visible run's line only");
             check(Limits.MAX_CASES >= 10, "sanity");
+        });
+
+        // The island replays the visible field, never a hidden one (coordinator ruling 2026-12-13): a failure the visible
+        // field shares speaks of that field; one only hidden tests have says it comes from another hidden test.
+        kit.test("failure words: a check the visible field fails too speaks of the visible field the island replays", () -> {
+            Map<?, ?> envelope = doubling("return 0;");
+            equal(false, RunCommandTests.at(envelope, "verdict", "passed"), "verdict");
+            equal("Wrong result. For the value 10 your method returned 0; the right answer is 20.", message(envelope, "doubles"),
+                    "the visible case (10) failed as the first failing hidden case (1) did: the visible case's words");
+        });
+
+        kit.test("failure words: a check only hidden tests fail says it comes from another hidden test", () -> {
+            Map<?, ?> envelope = doubling("if (value == 10) {\n            return 20;\n        }\n        return 0;");
+            equal(false, RunCommandTests.at(envelope, "verdict", "passed"), "verdict");
+            equal("Wrong result on another hidden test. For the value 1 your method returned 0; the right answer is 2.", message(envelope, "doubles"),
+                    "the visible case passed; the first failing hidden case's words, marked as another hidden test");
+        });
+
+        kit.test("failure words: completes follows the same rule, and the checks it left unjudged say so too", () -> {
+            Map<?, ?> hidden = doubling("if (value == 10) {\n            return 20;\n        }\n        throw new IllegalStateException(\"no\");");
+            equal("ok", hidden.get("status"), "the visible case completed");
+            equal("Runtime error on another hidden test. For the value 0 your code threw IllegalStateException (no) at line 6 of Strategy.java.",
+                    message(hidden, "completes"), "only hidden cases threw");
+            equal("Not checked on another hidden test. For the value 0 your code did not finish, so this check could not judge it.",
+                    message(hidden, "doubles"), "the unjudged check names the hidden case too");
+            Map<?, ?> shown = doubling("int zero = 0;\n        return value / zero;");
+            equal("runtime_error", shown.get("status"), "the visible case threw");
+            equal("Runtime error. For the value 10 your code threw ArithmeticException (/ by zero) at line 4 of Strategy.java.", message(shown, "completes"),
+                    "the visible case threw as the hidden ones did: the visible case's words");
+        });
+
+        kit.test("failure words: a passing program's verdict carries no message, whatever the visible field shows", () -> {
+            Map<?, ?> envelope = doubling("return value * 2;");
+            equal(true, RunCommandTests.at(envelope, "verdict", "passed"), "verdict");
+            equal(null, message(envelope, "doubles"), "doubles passed");
+            equal(null, message(envelope, "completes"), "completes passed");
+            Map<?, ?> wrongOnShown = doubling("if (value == 10) {\n            return 0;\n        }\n        return value * 2;");
+            equal("ok", wrongOnShown.get("status"), "status");
+            equal(true, RunCommandTests.at(wrongOnShown, "verdict", "passed"), "every hidden test passed: a pass, though the visible field (10) failed");
+            equal(10L, RunCommandTests.at(wrongOnShown, "verdict", "cases", "passed"), "10 of 10 hidden tests passed");
+            equal(null, message(wrongOnShown, "doubles"), "no failure message: the visible case never decides");
+            equal(null, message(wrongOnShown, "completes"), "completes passed");
         });
     }
 }

@@ -209,7 +209,7 @@ Shape and the 13 reason names stay frozen; the lead tells the play lane. Mapping
 | Reply | `runNote` reason | Line shown |
 |---|---|---|
 | ok and passed | (kind `passed`) | n/a |
-| ok, `matches-goal` failed | `checks-failed` | stage 3 change: the `matches-goal` check's message when the verdict has that check; otherwise today's "N of M checks passed" |
+| ok, `matches-goal` failed | `checks-failed` | stage 3 change: the `matches-goal` check's message when the verdict has that check; otherwise today's "N of M hidden tests passed" |
 | ok, a case ran out of ticks | `out-of-moves` | as today |
 | `gate_error` from a step region code | `not-allowed` | the diagnostic message, with its file and line |
 | `compile_error`, `runtime_error`, `time_limit`, `memory_limit`, `objective_locked`, `runner_busy`, `quota_exhausted`, `infra_error` | `compile-error`, `crash`, `time-limit`, `memory-limit`, `locked`, `too-many-runs`, `runs-used-up`, `offline` or `server-error` | as today |

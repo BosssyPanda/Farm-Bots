@@ -667,6 +667,22 @@ export interface RunDone {
    * Stable.
    */
   readonly saveCommitted: boolean;
+  /**
+   * What this reply's pass paid, when the reply committed a pass to the save; null for every other reply, a
+   * failed run included. The pass sheet's "+N XP" and level-up read it. Stable.
+   */
+  readonly reward: RunReward | null;
+}
+
+/**
+ * What a committed pass paid (lib/game/progress.ts applyRun): the XP it added to the save (the challenge's XP on its
+ * first pass, plus mastery XP for each concept the pass mastered, so 0 on a repeat pass that masters nothing), the
+ * levels it crossed as [from, to] or null, and whether it was the challenge's first pass. Stable.
+ */
+export interface RunReward {
+  readonly xp: number;
+  readonly levelUp: readonly [number, number] | null;
+  readonly firstPass: boolean;
 }
 
 /** The controller's state: idle, running or done. Stable. */

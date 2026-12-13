@@ -39,7 +39,8 @@ export type RunNote =
       readonly codeLine: number | null;
     };
 
-const OUT_OF_TICKS_PREFIX = "Out of ticks.";
+// "Out of ticks." on the visible field, "Out of ticks on another hidden test." on a hidden one (Harness.java).
+const OUT_OF_TICKS_PREFIX = "Out of ticks";
 const ENTRY_POINT = "entry-point";
 const COMPILER_CRASH = "compiler.crash";
 const ENTRY_POINT_METHOD = /the method (.+)\.$/;
@@ -162,7 +163,7 @@ function okNote(response: RunResponseV2): RunNote {
     return { kind: "passed" };
   }
   // The engine encodes an exhausted tick budget in a hidden case as a failed `completes` check whose message
-  // starts "Out of ticks." (Harness.java). That message is the only signal: a visible run that used all its
+  // starts "Out of ticks" (Harness.java). That message is the only signal: a visible run that used all its
   // ticks proves nothing, since a passing run can end that way and `completes` also fails for other causes.
   const completes = verdict.checks.find((check) => check.id === "completes");
   if (completes !== undefined && !completes.passed && completes.message.startsWith(OUT_OF_TICKS_PREFIX)) {
@@ -174,7 +175,8 @@ function okNote(response: RunResponseV2): RunNote {
       return notYet("structure-check", failing.message);
     }
   }
-  return notYet("checks-failed", `${verdict.cases.passed} of ${verdict.cases.total} checks passed`);
+  // "Hidden tests", the pass sheet's word for the same count (founder ruling 2026-12-13); the reason id stays.
+  return notYet("checks-failed", `${verdict.cases.passed} of ${verdict.cases.total} hidden tests passed`);
 }
 
 export function runNote(response: RunResponseV2): RunNote {

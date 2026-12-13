@@ -16,7 +16,7 @@
  * - Nothing here throws to its caller and `ended` never rejects.
  */
 
-import { applyRun } from "@/lib/game/progress";
+import { applyRun, type RunChange } from "@/lib/game/progress";
 import type { ConceptRegistry } from "@/lib/game/registry";
 import {
   INFRA_NETWORK,
@@ -27,6 +27,7 @@ import {
   type RunDone,
   type RunEnd,
   type RunResponseV2,
+  type RunReward,
   type RunRunning,
   type RunSubmissionV2,
   type SubmitResult,
@@ -73,6 +74,14 @@ function claimsContractV2(text: string): boolean {
 }
 
 const IDLE: RunControllerState = { phase: "idle" };
+
+/** What a committed pass paid, or null when the change was not a pass (a failure, a crash or an ignored reply). */
+function rewardOf(change: RunChange | null): RunReward | null {
+  if (change === null || change.kind !== "pass") {
+    return null;
+  }
+  return { xp: change.xp, levelUp: change.levelUp, firstPass: change.firstPass };
+}
 
 export function createRunController(deps: RunControllerOptions): RunController {
   const onError =
@@ -164,14 +173,20 @@ export function createRunController(deps: RunControllerOptions): RunController {
         return; // aborted while the reply was on its way: dropped
       }
       let saveCommitted = false;
+      // applyRun's change, read back after the store commits it: the pass sheet's reward comes from it.
+      const applied: { change: RunChange | null } = { change: null };
       try {
-        const result = deps.saveStore.update((save) => applyRun(save, deps.registry, submission, response, deps.now(), deps.offsetMinutes()).save);
+        const result = deps.saveStore.update((save) => {
+          const outcome = applyRun(save, deps.registry, submission, response, deps.now(), deps.offsetMinutes());
+          applied.change = outcome.change;
+          return outcome.save;
+        });
         saveCommitted = result.ok && result.changed;
       } catch (error) {
         onError(error);
       }
       flight = null;
-      const done: RunDone = { phase: "done", submission, response, saveCommitted };
+      const done: RunDone = { phase: "done", submission, response, saveCommitted, reward: saveCommitted ? rewardOf(applied.change) : null };
       setState(done);
       settle({ kind: "done", state: done });
     })();

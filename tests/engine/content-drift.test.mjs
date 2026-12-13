@@ -16,7 +16,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, describe, expect, it } from "vitest";
-import { CATALOG_PATH, INDEX_PATH, REGISTRY_PATH, STEP_INDEX_PATH, engineCatalogHash, generateContent } from "../../scripts/content/gen.mjs";
+import { CATALOG_PATH, CHALLENGES_PATH, INDEX_PATH, REGISTRY_PATH, STEP_INDEX_PATH, engineCatalogHash, generateContent } from "../../scripts/content/gen.mjs";
 import { buildEngine } from "../../scripts/engine-build.mjs";
 import { resolveJava17 } from "../../scripts/java-env.mjs";
 import { jdk17Available } from "./production-flags.mjs";
@@ -48,9 +48,10 @@ describe("content:gen determinism", () => {
     const second = copyInputs("second");
     const later = new Date(Date.now() + ONE_DAY_MS);
     utimesSync(join(second, "content"), later, later);
-    expect(generateContent({ root: first }).changed).toEqual([INDEX_PATH, CATALOG_PATH, REGISTRY_PATH, STEP_INDEX_PATH]);
-    expect(generateContent({ root: second }).changed).toEqual([INDEX_PATH, CATALOG_PATH, REGISTRY_PATH, STEP_INDEX_PATH]);
-    for (const rel of [INDEX_PATH, CATALOG_PATH, REGISTRY_PATH, STEP_INDEX_PATH]) {
+    const outputs = [INDEX_PATH, CATALOG_PATH, REGISTRY_PATH, CHALLENGES_PATH, STEP_INDEX_PATH];
+    expect(generateContent({ root: first }).changed).toEqual(outputs);
+    expect(generateContent({ root: second }).changed).toEqual(outputs);
+    for (const rel of outputs) {
       expect(readFileSync(join(second, rel)).equals(readFileSync(join(first, rel))), rel).toBe(true);
     }
   });
@@ -81,10 +82,11 @@ describe.runIf(runJdkTests)("the jar and the catalog", () => {
     writeFileSync(spec, before.replace('"title": "First Sprout"', '"title": "First Sprouts"'));
     expect(readFileSync(spec, "utf8")).not.toBe(before);
     expect(() => generateContent({ root, check: true })).toThrow(
-      `content:gen: ${INDEX_PATH} is stale: run npm run content:gen\ncontent:gen: ${CATALOG_PATH} is stale: run npm run content:gen`,
+      `content:gen: ${INDEX_PATH} is stale: run npm run content:gen\ncontent:gen: ${CATALOG_PATH} is stale: run npm run content:gen\n` +
+        `content:gen: ${CHALLENGES_PATH} is stale: run npm run content:gen`,
     );
     const regenerated = generateContent({ root });
-    expect(regenerated.changed).toEqual([INDEX_PATH, CATALOG_PATH]);
+    expect(regenerated.changed).toEqual([INDEX_PATH, CATALOG_PATH, CHALLENGES_PATH]);
     expect(regenerated.catalogHash).not.toBe(catalogHash);
     expect(jarContentHash()).not.toBe(regenerated.catalogHash.slice(0, HASH_PREFIX_CHARS));
   }, 180_000);

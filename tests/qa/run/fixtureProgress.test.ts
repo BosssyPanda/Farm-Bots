@@ -108,7 +108,7 @@ function done(objectiveId: string, passedCases: number | null, status: RunStatus
     files: [{ name: "Strategy.java", content: "drone.plant(Crop.WHEAT);" }],
     save: null,
   };
-  return { phase: "done", submission, response, saveCommitted: status === "ok" && replyId === objectiveId };
+  return { phase: "done", submission, response, saveCommitted: status === "ok" && replyId === objectiveId, reward: null };
 }
 
 const RUN: RunPart = {

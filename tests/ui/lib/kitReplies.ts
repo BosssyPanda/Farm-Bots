@@ -53,7 +53,7 @@ export function realResponse(name: RealReplyName): RunResponseV2 {
 }
 
 export function doneWith(response: RunResponseV2, submission: RunSubmissionV2): RunDone {
-  return { phase: "done", submission, response, saveCommitted: response.status === "ok" };
+  return { phase: "done", submission, response, saveCommitted: response.status === "ok", reward: null };
 }
 
 /** The controller's done state for a real envelope, as if `files` had been sent. */

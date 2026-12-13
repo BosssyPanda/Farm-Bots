@@ -218,7 +218,7 @@ describe("FixtureRunController", () => {
     h.fireTimers();
     await expect(result.ended).resolves.toEqual({
       kind: "done",
-      state: { phase: "done", submission: SUBMISSION, response, saveCommitted: committed },
+      state: { phase: "done", submission: SUBMISSION, response, saveCommitted: committed, reward: null },
     });
   });
 

@@ -36,8 +36,8 @@ describe("runNote", () => {
     expect(runNote(asResponse(envelope(sub, { overrides: { verdict: null } })))).toEqual({ kind: "ran" });
   });
 
-  it("checks-failed: counts the hidden cases", () => {
-    expect(runNote(asResponse(envelope(sub, { passed: false })))).toEqual(notYet("checks-failed", "16 of 20 checks passed"));
+  it("checks-failed: counts the hidden tests, in the pass sheet's word (founder ruling 2026-12-13)", () => {
+    expect(runNote(asResponse(envelope(sub, { passed: false })))).toEqual(notYet("checks-failed", "16 of 20 hidden tests passed"));
   });
 
   it("structure-check: all cases passed, the first failing check's own message", () => {
@@ -60,9 +60,22 @@ describe("runNote", () => {
     expect(runNote(response)).toEqual(notYet("out-of-moves", "Bossy ran out of moves before finishing"));
   });
 
+  it("out-of-moves: also when only a hidden test ran out, which the engine words as another hidden test", () => {
+    const response = withVerdict({
+      checks: [
+        {
+          id: "completes",
+          passed: false,
+          message: "Out of ticks on another hidden test. For the 9 by 1 field your code used all 500 ticks before count returned.",
+        },
+      ],
+    });
+    expect(runNote(response)).toEqual(notYet("out-of-moves", "Bossy ran out of moves before finishing"));
+  });
+
   it("a visible run that used all its ticks is not out-of-moves when completes failed for another cause", () => {
     const response = withVerdict({}, { ticks: 5000, tickLimit: 5000 });
-    expect(runNote(response)).toEqual(notYet("checks-failed", "16 of 20 checks passed"));
+    expect(runNote(response)).toEqual(notYet("checks-failed", "16 of 20 hidden tests passed"));
   });
 
   it("compile-error with a line", () => {

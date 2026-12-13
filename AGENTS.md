@@ -71,10 +71,10 @@ v1 is the 2026-06 game, preserved at tag `phase0-baseline` (6dc1e65).
 | World | **Archipelago**: Home Farm hub plus themed islands loaded on demand. Island order: **SL first, then HL wings** (§3) |
 | Story | Light: one-line island goals |
 | Mascot | **"Bossy"**, a confident-foreman panda (from the GitHub handle BosssyPanda). **Wears a drone-pack that `drone.*` controls**, so there are zero API renames |
-| Art | **Reopened 2026-12-12:** blocky or realistic, the user's pick from two live browser samples of Home Farm (row "Art style" below). Until 2026-12-12: **Golden Hour Diorama** (stylized realism). Refs: Tiny Glade, Townscaper, Islanders, Dorfromantik. Palette: sky `#8FB8DE`→`#F4D9B0`, sun `#FFD27A`, wheat `#D8A84E`, soil `#5A3B28`, grass `#6E9F45`, water `#3E8FB0`, rock `#8A7F73`, accent `#E0653C`, ok `#6CC56A`, err `#E5484D`. Fonts: Fraunces 600 / Instrument Sans 400-600 / JetBrains Mono |
+| Art | **Blocky golden hour**, settled 2026-12-13 (row "Screen look": "Approved, build it in (rec)"). The island, its buildings, the crops and Bossy are built in code from blocks (look-samples commit 6362a5d, ported under `components/world/blocky/`). Block colours come from `PALETTE` in `components/world/blocky/grid.mjs`; sky and light colours come from the presets in `components/world/blocky/shared/timeofday.mjs`. Screen colours and fonts: §6.1 and §6.4. Until 2026-12-12: **Golden Hour Diorama** (stylized realism) |
 | Panda build | **Blender by script** (headless `blender -b -P`, reproducible). The user approves turntable renders before Bossy ships |
-| Cursor | Tile hover + click-inspect (`[x][y]`, crop, growth %, moisture; pin with `farm.tileAt(x, y)`). Bossy looks at the cursor and reacts to pets. Living world (sway, birds, ripples). Orbit/zoom/pan + click-to-focus + keyboard. **No click-to-plant** |
-| UI | **Docked cockpit + focus mode**. New screens: Title, World Map, Results/unlock reveal, Research tree, Settings, Java codex. **Tailwind v4** (replaces 1,835 lines of plain CSS). Since 2026-12-13: there is no research tree screen (the growth tree takes its place, row "Coins and power"), and the code clipboard stays open on Run; the player folds it with C or its tab, with no automatic focus mode ("Stays open, fold it yourself (rec)") |
+| Cursor | Tile hover + click-inspect (`[x][y]`, crop, growth %, moisture; pin with `farm.tileAt(x, y)`). Bossy looks at the cursor and reacts to pets. Living world (sway, birds, ripples). Orbit/zoom/pan + click-to-focus + keyboard. **No click-to-plant**. Status: not in the first port slice; built after it; each feature with a founder look check. "Pets" in her 2026-12-06 answer means the player petting Bossy with the cursor; his blips follow the sound setting only, never reduced motion |
+| UI | **Foreman's kit** (row "Screen look", 2026-12-13: "Foreman's kit"): Bossy the foreman's own things, over a world that fills the window (§6.4). The kit and the Fredoka lettering are the look of the whole game; warm-dark and Fraunces are retired (row "Panels"). New screens: Title, World Map, Results/unlock reveal, Growth tree (skill map; there is no research tree screen, row "Coins and power"), Settings, Java codex. **Tailwind v4** (replaces 1,835 lines of plain CSS); the kit's own CSS module copies `kit.css` and `ui.css` exactly. The code clipboard stays open on Run; the player folds it with C or its tab, with no automatic focus mode ("Stays open, fold it yourself (rec)"). Until 2026-12-13: docked cockpit + focus mode |
 | Devices | **A website for laptops and desktops only** (user ruling 2026-12-07; replaces "desktop-first, phone-lite"). Windows at least 1024 px wide; a narrower window shows a short notice asking for a laptop or desktop. No phone layout, phone testing, native app, Xcode or simulators |
 | Code execution | **Vercel Sandbox, free Hobby tier.** Snapshot image, bot protection, rate limits. $0 by construction |
 | Local dev | **Amazon Corretto 17** (matches the sandbox) |
@@ -86,7 +86,7 @@ v1 is the 2026-06 game, preserved at tag `phase0-baseline` (6dc1e65).
 | Syllabus source | Cross-checked transcriptions (official PDF unavailable) |
 | Title / URL | **"Farm Bots: Archipelago"**. Add a free `farm-bots-*.vercel.app` alias at the production ship; the old `marketmayhem-indol` link keeps working |
 | Bossy voice | **Synthesized gibberish blips** (Web Audio, no files). Pitch rises on success, grumbles on error. Mutable |
-| Time of day | **Reopened 2026-12-12:** a changing sky and weather (row "Motion" below). Until 2026-12-12: fixed golden hour by default. An optional slow day/night cycle (lanterns, fireflies at night) can be switched on in Settings |
+| Time of day | Opens at golden hour (row "Screen look": the approved look). On the island screen, the Sky plate:<br>- picks golden hour, day, dusk or night;<br>- switches the day cycle on or off (golden → dusk → night → day over 120 s);<br>- sets the weather to clear or rain.<br>Until 2026-12-12: fixed golden hour by default, with an optional slow day/night cycle in Settings |
 | Editor | **Autocomplete for `drone.*`, `farm.*`, island APIs and unlocked Java**, with hover docs linking to the codex. Locked features stay hidden |
 | Onboarding | **About 3 min Bossy-guided first run**: panel tour, first line of Java, first plant, first unlock. Skippable and replayable |
 | Repo visibility | **Stays public** (accepted: reference solutions and hidden tests are readable on GitHub) |
@@ -96,7 +96,7 @@ v1 is the 2026-06 game, preserved at tag `phase0-baseline` (6dc1e65).
 | Rate limit | Hobby's single WAF rule: 60 requests per 60 s per IP on `POST /api/run`, applied via CLI **after showing the user the exact rule** |
 | Save integrity | Editable browser saves accepted (no server signing) |
 | Bossy outfit | **Foreman kit**: hard hat, work vest, clipboard, plus the drone-pack |
-| Panels | **Warm-dark solid surfaces** (not glass): `#211B16`; text contrast 14.9:1, muted 6.6:1. Accent buttons use dark `#1A0F0A` text (white on `#E0653C` measures only 3.02:1) |
+| Panels | **Solid surfaces, never glass or blur.** The Foreman's kit is the look of the whole game:<br>- paper `#FAF4E6` with ink `#2B1D14` (14.86:1) and muted `#6B5A4A` (6.01:1);<br>- cream `#FFF6E3` on plank wood `#95623A` / `#8D5C36` / `#855631` (4.78 / 5.26 / 5.79:1);<br>- ink on steel `#B7BDC4` (8.61:1) and on gold `#FFD27A` (11.45:1);<br>- stamp green `#2F7D3A` and red tag `#B4401F` on paper (4.65 / 5.18:1).<br>Warm-dark `#211B16` and Fraunces are retired. Title, World Map and Settings are not yet converted to the kit, stay private until they are, and each conversion gets a founder look check. Until then their accent buttons keep dark `#1A0F0A` text (white on `#E0653C` measures only 3.02:1) |
 | Hardware floor | **Apple Silicon M1 and newer** (dev machine: M2, 8 GB). Gate the High tier at p95 ≤ 12 ms per frame on the M2 (M1 headroom estimate). Lite/Medium tiers ship but are tested by emulation only |
 | Superseded files | **Delete** (recoverable from git): 2D pixel-art handoff folder + zip, `island*.html` prototypes, `PixelFarm.tsx`, unused Rive dependency, the 4 unused Quaternius GLBs (after M2 replaces them), the two AI reference MP4s |
 | Music | **Re-encode** the 21 tracks from 192 kbps MP3 to about 112 kbps AAC (about 40% smaller); originals stay in git history |
@@ -482,36 +482,40 @@ M1 step 9 builds it in `lib/save/` (schema, storage, export/import) and `lib/gam
 
 ## 6. Visual and UI spec
 
-### 6.1 Golden Hour Diorama
+### 6.1 Blocky golden hour
 
-**Under review since 2026-12-12** (§2 rows "Look bar", "Art style", "Setting", "Motion"): the user picks blocky or realistic from two live browser samples of Home Farm, and this section is rewritten after the pick. Already decided: the 9 islands float in the sky above the clouds; the world is alive, with a cinematic camera, big reactions to the player's code and a changing sky and weather; the bar is the best professional real-time 3D web work. Look work waits for the pick. The text below is the 2026-12-06 direction.
+**Settled 2026-12-13** (§2 row "Screen look"): blocky, from the approved look sample (look-samples commit 6362a5d), with the Foreman's kit screen. Still in force from 2026-12-12: the 9 islands float in the sky above the clouds; the world is alive, with a cinematic camera, big reactions to the player's code, and a changing sky and weather; the bar is the best professional real-time 3D web work. The Foreman's kit and the Fredoka lettering are the look of the whole game; warm-dark and Fraunces are retired, and Title, World Map and Settings, not yet converted, stay private until they are, each conversion with a founder look check. The text below describes the approved look.
 
-Stylized realism. References: Tiny Glade, Townscaper, Islanders, Dorfromantik. Fixed golden hour by default; an optional slow day/night cycle (lanterns, fireflies at night) can be switched on in Settings.
+Blocks, built in code: the founder-approved look sample (look-samples commit 6362a5d), ported as written under `components/world/blocky/` with type declarations. The island opens at golden hour. On the island screen, the Sky plate:
+- picks golden hour, day, dusk or night;
+- switches the day cycle on or off (golden → dusk → night → day over 120 s);
+- sets the weather to clear or rain.
 
-| Palette role | Hex |
+At night the lanterns light up and fireflies and stars come out.
+
+| Colour source | Where |
 |---|---|
-| Sky (gradient) | `#8FB8DE` → `#F4D9B0` |
-| Sun | `#FFD27A` |
-| Wheat | `#D8A84E` |
-| Soil | `#5A3B28` |
-| Grass | `#6E9F45` |
-| Water | `#3E8FB0` |
-| Rock | `#8A7F73` |
-| Accent | `#E0653C` |
-| OK | `#6CC56A` |
-| Error | `#E5484D` |
+| Blocks (island, buildings, crops, Bossy) | `PALETTE` in `components/world/blocky/grid.mjs` |
+| Sky, sun, fog and lights for each preset | `PRESETS` in `components/world/blocky/shared/timeofday.mjs` |
+| Screens | the Foreman's kit, §6.4 (exact values from `kit.css`) |
+| Screens not yet converted (private until converted) | `lib/design/tokens.json` (warm-dark, retired) |
 
-**Fonts:** Fraunces 600 (display, 40 / 32 / 24 / 20 px); Instrument Sans 400 and 600 (UI, 16 / 14 / 13 / 12 px); JetBrains Mono (code, 13–14 px). Monaco must use next/font's hashed family name.
+**Fonts:**
+- The whole game (the Foreman's kit): Fredoka 500 / 600 / 700 (display; founder: "A · Fredoka"), Instrument Sans 400 and 600 (UI), JetBrains Mono 400 and 600 (code).
+- Fraunces is retired. Screens not yet converted keep it privately until they are converted (UI sizes 16 / 14 / 13 / 12 px, code 13–14 px).
+
+All fonts load through next/font, which self-hosts them; the sample's Google Fonts link is not used. Monaco must use next/font's hashed family name.
 
 | Scene layer | Spec |
 |---|---|
-| Output | sRGB; tone mapping (AgX or Neutral, decided in spike V1) applied once, as the last HDR step |
-| Sun | Directional `#FFD27A` at about 3.0, 20° elevation, from behind the field to the north-west (rim-lit crops, long shadows toward the camera). Shadow frustum fitted to the active island |
-| Fill | HDRI for lighting only (about 0.6), hemisphere light `#8FB8DE` / `#6E9F45`, unshadowed bounce `#F4D9B0` |
-| Sky | Gradient dome `#8FB8DE` → `#F4D9B0` with a sun halo; FogExp2 in the horizon colour; a sunlit cloud sea plus 40 instanced puffs that hide island streaming |
-| Post | N8AO → Bloom (mipmap, threshold 1) → TiltShift2 (focus band follows Bossy or the pinned tile) → tone mapping → warm lift/gain split-tone grade → Vignette → film grain at 0.03 (static under reduced motion) |
-| Water | Pond: depth tint `#3E8FB0`, fresnel, baked `_SHORE` foam, 4 click-ripple slots. Waterfall: scrolling streaks, foam at the lip, 40 mist quads |
-| Wind | One shared material per crop: `_SWAY`-weighted tips, per-instance phase, gusts, cursor push. Shadows sway too |
+| Output | sRGB. The renderer applies no tone mapping; AgX runs once inside the post stack (postprocessing's `ToneMappingEffect`) |
+| Sun | Directional key light at 3.0, coloured and aimed by the sky preset. 2048 shadow map, orthographic ±36 m, near 20, far 260, bias −0.0004, normal bias 0.035. The shadow map refreshes on a cadence that keeps every frame inside the triangle budget (§6.3; engineering decision, coordinator, 2026-12-13) |
+| Fill | Hemisphere light, set by the sky preset. No HDRI |
+| Sky | Code-built gradient dome, a square sun and moon, stars at night, and chunky separate block clouds: three depths under the island, plus tall ones on the horizon (founder: "Chunky separate clouds"). `Fog(#fff, 150, 620)`, coloured and ranged by the preset |
+| Post | HalfFloat composer: Bloom (threshold 1.0, smoothing 0.25, intensity 0.9, radius 0.74, 7 mip levels) → AgX → hue/saturation 0.34, easing to 0.10 at night → brightness/contrast 0.02 / 0.16 → vignette 0.3 / 0.46 → noise 0.05 → FXAA. No N8AO, no tilt-shift (engineering decision, coordinator, 2026-12-13: FXAA; the proof pictures show it side by side with the sample, and if the edges visibly differ the founder decides) |
+| Water | Block pond and waterfall with mist, and a turning water wheel (`life.mjs`) |
+| Wind | Crops, flowers, grass and reeds are instanced block bits that bend in the wind, as in the sample (`bits.mjs`) |
+| Moving details | Windmill sails, water wheel, waterfall mist, chimney smoke, petals, birds, hens, lantern glows, fireflies, sun motes, rain and a rainbow (`life.mjs`). Under reduced motion they hold still, and rendering stops when nothing changes |
 
 ### 6.2 Quality tiers
 
@@ -519,22 +523,39 @@ The start tier comes from memory, cores and GPU string, plus a 3 s probe. Perfor
 
 | | Lite | Medium | High |
 |---|---|---|---|
-| Pixel-ratio cap | 1.0 | 1.5 | 2.0 |
-| AO | baked vertex AO | N8AO half-res | N8AO medium |
-| Tilt-shift | off | 6 samples | 10 samples |
-| Shadows | 1024 @ 15 Hz | 2048 PCF, radius 3 | 2048 PCF, radius 4 |
-| AA | none | SMAA | MSAA ×4 |
-| Crops | LOD1, 4 clumps/tile | LOD0 near the camera | LOD0, 9 clumps/tile |
+| Pixel-ratio cap | 1.0 | 1.5 | 1.75 |
+| Render-scale floor (−0.25 after 2 s of frames over 20 ms, only while the governor targets 60 fps) | 1.0 | 1.25 | 1.25 |
+| AO | baked block AO (the mesher) | same | same |
+| Shadows | 1024, refreshed every 4th rendered frame | 2048, every 2nd | 2048, every 2nd |
+| Bloom mip levels | 5 | 7 | 7 |
+| AA | none | FXAA | FXAA |
+
+The tier figures are an engineering decision (coordinator, 2026-12-13) on play's measured port plan: the sample measured MSAA ×4 at about 10 ms a frame and DPR 2.0 at about twice the GPU time. N8AO and tilt-shift are not in the approved look. The shadow cadence is final once the world lane measures it in the port.
 
 ### 6.3 Rendering stack, loading and budgets
 
-- **Stack (versions checked by the planner):** WebGL2 via React Three Fiber 9.8 + drei 10.7 + @react-three/postprocessing 3.2 / postprocessing 6.39 (N8AO included). **three pinned to 0.187.0** (postprocessing's peer range ends below 0.188; user ruling 2026-12-07: kept although the v1 pixel check failed, see `proof/M2/baseline/README.md`). Next patched to 15.5.29. React and react-dom pinned inside R3F 9.8's peer range (≥ 19, < 19.4); check the installed version at M2 step 3 before adding R3F. No WebGPU yet; all shaders live in `components/world/shaders/` so a later port stays contained.
+- **Stack (versions checked by the planner):**
+  - WebGL2 via React Three Fiber 9.8. The canvas hosts the block world as plain three.js modules, ported as written under `components/world/blocky/` (`.mjs` with `.d.mts` declarations). The 400-line file and 50-line function limits are waived for that folder only (engineering decision, coordinator, 2026-12-13).
+  - postprocessing 6.39, used directly.
+  - **three pinned to 0.187.0** (postprocessing's peer range ends below 0.188; user ruling 2026-12-07: kept although the v1 pixel check failed, see `proof/M2/baseline/README.md`).
+  - Next patched to 15.5.29. React and react-dom pinned inside R3F 9.8's peer range (≥ 19, < 19.4).
+  - No WebGPU yet. The ported modules keep their shader code where they have it; new shaders go in `components/world/shaders/`.
+- **How the world is built** (engineering decision, coordinator, 2026-12-13, on play's port plan):
+  - the island's blocks build in a Web Worker;
+  - each challenge plot is its own field piece;
+  - a built world is cached per island and freed exactly once.
+- After the port, drei and @react-three/postprocessing are unused. They are deletion candidates; the founder decides.
 - **Render loop:** `frameloop="demand"` with a **RenderGovernor**: 60 fps during purposeful motion, 30 fps when ambient, **0 when the tab is hidden, the canvas is off-screen, the context is lost, or reduced motion is on and nothing is changing**.
 - **Loading:** `/` server-renders an AVIF poster (the LCP element) plus Motion's LazyMotion (about 5 KB). The 3D chunk (about 300–350 KB gz) loads through `next/dynamic` once the browser is idle after LCP. Monaco loads only on island routes, and there only "When you reach for the code (rec)" (user ruling 2026-12-13): the island page opens with the code as highlighted text, and Monaco (about 1,130 KB gzipped, measured) downloads when the pointer first moves onto the clipboard, or when it takes keyboard focus, the keyboard equivalent. Monaco has its own limit of 1,200 KB gzipped; the 400 KB later-load limit (§2 "Script limits") covers everything else.
-- **Budgets:** initial JS ≤ 300 KB gz on every route (`scripts/budget.mjs` fails CI); CSS ≤ 35 KB gz; at High ≤ 250k triangles and ≤ 150 draw calls per frame; first load about 7.5 MB; LCP < 2.5 s, INP < 200 ms, CLS < 0.1, TBT < 200 ms.
+- **Budgets:**
+  - first-load JS ≤ 150 KB gz on `/title` and ≤ 300 KB gz on every other route (`scripts/budget.mjs` fails CI);
+  - everything loaded after first load ≤ 400 KB gz on any page (founder 2026-12-13, "Two limits (rec)"); the code editor has its own limit of 1,200 KB gzipped, loaded when the player first reaches for the code;
+  - CSS ≤ 35 KB gz;
+  - at High, ≤ 250k triangles and ≤ 150 draw calls per frame, counting the shadow pass on frames where it refreshes;
+  - LCP < 2.5 s, INP < 200 ms, CLS < 0.1, TBT < 200 ms.
 - **Fallbacks:** playable with WebGL off (SVG fallback board); WebGL context-loss recovery.
 
-### 6.4 UI (Tailwind v4, warm-dark solid)
+### 6.4 UI (Tailwind v4; the Foreman's kit)
 
 | Token | Hex |
 |---|---|
@@ -555,11 +576,25 @@ The start tier comes from memory, cores and GPU string, plus a 3 s probe. Perfor
 
 - **Spacing, radii, shadows:** 4-pt spacing scale; radii 6 / 10 / 14 / 20 / 999 px; three warm shadows; `--color-*: initial` removes Tailwind's stock palette.
 - **Tailwind migration:** the old CSS becomes `legacy.css` and is deleted component by component, only after screenshot baselines exist. Tests: token contrast, no undefined CSS variables, CSS ≤ 35 KB gz. Toolbar emoji glyphs are replaced with SVG icons.
-- **Docked cockpit:**
-  - Grid `[320–360 px | 3D | 440–640 px]` with keyboard-resizable splitters and one top bar (island, goal, resources, tick). Floating windows are removed.
-  - Left: Objective / Learn / Codex tabs above the Inspector (watches, pinned tiles, and a Field table with `role=grid`).
-  - Right: file tabs, Monaco, a run bar (Mod+Enter, Stop, Step, Step back, 0.5–8× speed), Console / Trace.
-- **Focus mode:** `Mod+Shift+F` (also inside Monaco). A HUD keeps a 3-line code peek, watches, playback controls and Bossy's line. Never automatic on Run: the code clipboard stays open during a run, and C or its tab folds it (user ruling 2026-12-13, "Stays open, fold it yourself (rec)").
+- **Island screen (the Foreman's kit; replaces the docked cockpit):**
+  - The world fills the window, and the kit's pieces sit over it. Positions and sizes are exactly as `kit.css` and `ui.css` at look-samples commit 6362a5d.
+  - The pieces: the island sign on ropes; the paper objective ticket with its hint note; the level, coins and crops signs; the sky and sound plates; the code clipboard that folds; the painted plank Run button with its running state and phase tag; the stamped work-sheet results card with "Run again"; the paper help label; Tour and Reset view.
+  - Under 1280 px the objective ticket hangs under the island sign.
+  - The camera's field fit keeps the run's plot clear of the pieces.
+  - The objective is the paper ticket and its hint note. Learn, Codex, the Inspector (watches, pinned tiles, the Field table with `role=grid`) each get a kit-styled place in their own milestone, and each placement is a founder look check.
+  - Code: the clipboard holds Monaco. M2 has one file; file tabs come with the first objective that needs several files. Run with the plank, Mod+Enter, or Enter on the focused plank. Stop, Step, Step back, the 0.5–8× speed, Console and Trace get kit-styled places with the step debugger (founder: "In the launch (rec)"), and each placement is a founder look check. The place for program output and error text is designed together with the not-passed state (a founder question open today), not in a later milestone.
+- **Focus mode:**
+  - `Mod+Shift+F` (also inside Monaco) folds the code clipboard to its tab, like C or the tab itself.
+  - Never automatic on Run: the code clipboard stays open during a run (user ruling 2026-12-13, "Stays open, fold it yourself (rec)").
+  - The focus HUD's parts (a 3-line code peek, watches, playback controls, Bossy's line) get kit-styled places with the step debugger and the Watch steps. Each placement is a founder look check.
+- **Screen keys:**
+  - Escape closes the open popover, then the results;
+  - H toggles the hint;
+  - M mutes;
+  - C folds the clipboard;
+  - Mod+Enter runs.
+
+  None of them fire while the player is typing, except Mod+Enter; Mod+Shift+F also folds the clipboard.
 - **Self-hosted Monaco:** `scripts/copy-monaco.mjs` copies the editor into `public/monaco/vs`; `loader.config({paths: {vs: '/monaco/vs'}})`, so there are zero third-party requests. One model per file. ARIA tabs with arrow keys. Read-only files supported. Autocomplete provider for `drone.*`, `farm.*`, island APIs and unlocked Java, with hover docs linking to the codex.
 - **Debugger UI:** replays the debug-run recording (§5.4) and shows the "approximate" label. Gutter breakpoints pause playback; step-back is free; a virtualized trace table seeks to a frame on click.
 
@@ -574,7 +609,7 @@ The start tier comes from memory, cores and GPU string, plus a 3 s probe. Perfor
 - **World Map:** islands as real DOM buttons with lock state and IB progress rings.
 - **Results:** hidden tests x/y, ticks against budget, operations, mastery change, personal best, then a GSAP unlock reveal.
 - **Research:** SVG connectors over nested lists, so it stays keyboard and screen-reader friendly.
-- **Settings:** audio buses, quality tier, depth blur, AO, pixel-ratio cap, FPS readout, motion (System / Reduce / Full), text size 100–150%, colour-blind crop markers, captions, save export/import, optional day/night cycle, replay onboarding.
+- **Settings:** audio buses, quality tier, pixel-ratio cap, FPS readout, motion (System / Reduce / Full), text size 100–150%, colour-blind crop markers, captions, save export/import, replay onboarding. Time of day, the day cycle and weather live on the island screen's Sky plate.
 - **Codex:** API and Java reference.
 - **Onboarding:** an about-3-minute Bossy-guided first run.
 
@@ -597,14 +632,11 @@ The start tier comes from memory, cores and GPU string, plus a 3 s probe. Perfor
 | Item | Spec |
 |---|---|
 | Character | Confident-foreman panda. **Foreman kit:** hard hat, work vest, clipboard, plus the drone-pack that `drone.*` controls |
-| Build | Blender by script (§6.7); user approval at gates V2 (quality) and V3 (fur) before Bossy ships |
-| Budget | ≤ 12k triangles; ≤ 4 influences per vertex; textures 1024² base + normal, 512² ORM; ≤ 1.6 MB |
-| Bones (38) | Body: root, hips, spine ×2, neck, head, jaw, eyes/brows/ears L/R, tail, belly. Arms ×2 (5 bones each). Legs ×2 (4 each). Pack + 4 rotor arms |
-| Morphs (9) | Blink, Blink.L, Blink.R, Happy, Sulk, Surprised, Talk_A, Talk_O, BrowFurrow |
-| Materials | Fur is MeshPhysical with sheen (fur approach chosen in V3). Vest, hat, clipboard and pack use standard materials |
-| Drone-pack | Rotors spin in code and swap to a blur disc above 8 rev/s; an LED shows run state |
-
-**Build order:** skin-modifier skeleton → subdivision → voxel remesh → QuadriFlow (about 8k quads) → lattice shaping → scripted UVs → baked masks (1024²) → generated armature with automatic weights (≤ 4 influences per vertex) → scripted morph offsets. Eyes are separate spheres turned by eye bones.
+| Build | Built in code from boxes: `blocky/buildings/bossy-model.mjs` (data, in metres) and `blocky/bossy.mjs` (meshes and motion). The founder approved big-head Bossy in the look sample on 2026-12-13 ("Approved, build it in (rec)"). The GLB is archived, not deleted |
+| Budget | Counted inside the frame budget (§6.3); the world lane reports his triangle count in the port |
+| Moving parts | Groups, no bones:<br>- body (legs, belly, vest, tail, pack, rotor frame);<br>- head (skull, face, ears, hard hat);<br>- armL (holds the clipboard) and armR;<br>- 4 rotors spinning about y |
+| Colours | Ivory and brown-black fur, a sun-yellow hard hat with the ears through it, an orange work vest, the clipboard and the drone-pack. One named colour table; the 16 skins are data in it, never geometry edits |
+| Drone-pack | Four rotors spin in code (`bossy.mjs`) |
 
 **17 clips mapped to events**
 
@@ -637,7 +669,7 @@ The start tier comes from memory, cores and GPU string, plus a 3 s probe. Perfor
 
 **Crops and tiles**
 - `lib/sim/farmModel`: typed arrays seeded from the save, updated frame by frame, with a snapshot every 64 frames for seeking. Grow ticks are generated from the engine catalog, replacing the two duplicate v1 tables.
-- Instancing: one InstancedMesh per crop × stage × LOD, with shared materials and only changed tiles updated. That takes 1,280 meshes down to about 30 draw calls.
+- Crops, flowers, grass and reeds are instanced block bits (`bits.mjs`). Each challenge plot is its own field piece: a block chunk tilled from the north-west corner inside the sample's fence, with the rest of the fenced area grass (the coordinator's default until the founder has seen pictures). M2 plots go up to 12 × 8.
 - Real state: empty tiles are tilled soil. Harvested tiles show stubble, then soil, and stay empty until replanted. Moisture darkens the soil. A test checks every catalog objective fits the socket.
 - Puzzle-crop render contracts `{kind, value, regionId}`: melons scale with value and carry a number tag (M3); gourd regions merge into larger prefabs with vine connectors, and hover highlights the whole region (M10); flowers are built from N petals with a "best so far" flag (M2); companion pairs get connecting arcs (M12).
 
@@ -645,8 +677,15 @@ The start tier comes from memory, cores and GPU string, plus a 3 s probe. Perfor
 - Picking: the field is one invisible plane, so the hovered tile is computed directly (empty tiles work, and nothing raycasts against 864 instances). Bossy and the pond have simple proxy shapes.
 - Hover: accent outline, 2 cm tile lift, and a DOM tooltip showing `farm.tileAt(3, 2)`, crop, growth % and moisture.
 - Pinning: click pins up to 3 tiles to the Inspector as `Tile t = farm.tileAt(3, 2);` with live `crop()`, `ripe()`, `moisture()` and a copy button.
-- Living world: crops bend away from the cursor within 1.2 tiles; 12 sparrows scatter within 2 m; clicking the pond ripples it. Under reduced motion: no bending or scattering, and a ripple becomes a brief highlight.
-- Camera (drei CameraControls): target kept inside the island, tilt 25–65° (default and Home view 50°, framing the active field plus a 1 m border; user ruling 2026-12-07), distance 12–42 m, dolly toward the cursor, click-to-focus. Keys: F focuses Bossy, Home resets, Q/E rotate 45°, +/− zoom, arrows move a tile cursor, Enter pins. Transitions are instant under reduced motion. No click-to-plant.
+- Living world: crops bend away from the cursor within 1.2 tiles; 12 sparrows scatter within 2 m; clicking the pond ripples it. Under reduced motion: no bending or scattering, and a ripple becomes a brief highlight. Status: not in the first port slice; built after it; each feature with a founder look check. "Pets" in her 2026-12-06 answer means the player petting Bossy with the cursor; his blips follow the sound setting only, never reduced motion.
+- Camera: the sample's rig (`blocky/shared/camera.mjs`). Founder 2026-12-13: "The approved sample's camera (rec)"; it replaces the 2026-12-07 range of 25° to 65° and the 12–42 m distance.
+  - Mouse: drag, zoom, double-click to fly.
+  - Tour (with the underside stop) and Reset view.
+  - Free tilt, elevation −20° to 80° (the underside can be seen); distance 18–140 m.
+  - The default and Reset view is the whole-island view of the approved pictures.
+  - During a run the camera frames the run's plot inside the kit's insets. The sample's field pose: 50° elevation, the field filling 78% of the free width and 70% of the height.
+  - Keys on the focused scene region: F focuses Bossy, Home or R resets, Q/E rotate 45°, +/− zoom, arrows move a tile cursor, Enter pins.
+  - Transitions are instant under reduced motion. No click-to-plant.
 
 **Archipelago**
 - `components/world/islands/registry.ts` holds per island: model, map proxy, landing point, approach path, music cue and unlock rule.
@@ -657,16 +696,12 @@ The start tier comes from memory, cores and GPU string, plus a 3 s probe. Perfor
 
 ### 6.7 Assets and the Blender pipeline
 
-**M2 asset list** (frame budget at High: ≤ 250k triangles, ≤ 150 draw calls; first load ≈ 7.5 MB)
+**M2 asset list** (frame budget at High: ≤ 250k triangles and ≤ 150 draw calls, counting the shadow pass)
 
-| Asset | Contents | Triangles | Textures (WebP) | File size |
+| Asset | Contents | Triangles | Textures | File size |
 |---|---|---|---|---|
-| `bossy` | Body, eyes, brows, hard hat, vest, clipboard, drone-pack + 4 rotors and blur discs; 38 bones, 9 morphs, 17 clips | ≤ 12k | 1024² base + normal, 512² ORM | ≤ 1.6 MB |
-| `home_farm` | Keel, plateau, field edging, barn + pad, pond, waterfall, windmill, fence, 3 trees, stake, `COL_`/`SOCK_` nodes | ≤ 90k | 2048² base + normal, 1024² ORM | ≤ 3.0 MB |
-| `crops` | 2 soil tiles; wheat 4 stages + stubble, corn 4, pumpkin 4, carrot 3; LOD0 and LOD1; petal flowers (M2 puzzle crop) | ≤ 120 per clump, ≤ 600 per plant | 512² atlas | ≤ 0.6 MB |
-| `sparrow` | Flap and perch clips | ≤ 400 | vertex colour | ≤ 60 KB |
+| Home Farm in blocks | Island, buildings, crops, Bossy, birds, hens, clouds and sky: built in code (`components/world/blocky/`) | measured in the port | none | no file |
 | `archipelago_proxies` | 9 islands + islets | ≤ 30k | 512² | ≤ 0.5 MB |
-| HDRI (download batch 1; ask first) | Poly Haven CC0 `belfast_sunset_puresky_1k.hdr` (1,190,247 B); alternate `citrus_orchard_road_puresky_1k.hdr` (1,317,344 B) | – | – | 1.2 MB |
 | Renders | Title poster (AVIF 1920/960), 5 Bossy portraits | – | – | ≤ 220 KB |
 
 **Pipeline** (Blender at `/Applications/Blender.app`; M0 fact: version 5.1.2). **The scripts are the source of truth.**
@@ -795,7 +830,7 @@ Content: **20 objectives / 80 drills** covering B1.1.1-4, B2.1.1-4 and B2.3.1-4,
 | # | Step | Acceptance (proof) |
 |---|---|---|
 | 1 | Baseline capture: current screens at 3 viewports (1024, 1440, 1920 px), benchmark, bundle, load metrics (web-vitals 6.2.3 + long-task TBT, 4x CPU) | PNGs + JSON in `proof/M2/baseline` |
-| 2 | **Ask:** HDRI download batch 1 (§6.7); write `art/LICENSES.md` | Approval logged |
+| 2 | **Ask:** HDRI download batch 1 (§6.7); write `art/LICENSES.md`. Note (2026-12-13): no HDRI is used; the two downloaded files are deletion candidates, and the founder decides | Approval logged |
 | 3 | FarmModel, PlaybackController, zustand stores | Matches the old `deriveState` on every fixture; seek ≤ 64 steps; page re-renders ≤ 2/s during playback (profiler trace) |
 | 4 | Tailwind, tokens, fonts, SVG icons | Contrast and undefined-variable tests pass; no emoji glyphs |
 | 5 | Cockpit, focus mode, responsive layout, Monaco (self-hosted, tabs, autocomplete), debugger UI; old scene still mounted. Also the debug-run backend moved from M1 step 11: instrumentation spike first, then the tracer (§5.4) | Zero third-party requests; full run keyboard-only; axe clean; 10 golden traces match the JDI oracle |
@@ -811,7 +846,7 @@ Content: **20 objectives / 80 drills** covering B1.1.1-4, B2.1.1-4 and B2.3.1-4,
 
 | Spike | Pass | Fallback |
 |---|---|---|
-| V1 Performance and look: greybox Home Farm at 60k triangles, a full 12×8 field, a 12k-triangle skinned placeholder | High p95 ≤ 12 ms on the M2 at 1440×900 @2×; Lite p95 ≤ 33 ms under emulated mid-range mobile throttling; scene ready ≤ 4 s on Fast 4G. Also decides AgX vs Neutral tone mapping and the HDRI | Drop AO, use 4 clumps per tile, cache shadows, SMAA, cap pixel ratio at 1.25 |
+| V1 Performance and look: greybox Home Farm at 60k triangles, a full 12×8 field, a 12k-triangle skinned placeholder | High p95 ≤ 12 ms on the M2 at 1440×900 @2× (note 2026-12-13: High's pixel-ratio cap is now 1.75, not 2×; the world lane re-measures this 12 ms gate in the port, and the sample measured 13–15 ms of GPU time at 1440 × 900 × 1.5); Lite p95 ≤ 33 ms under emulated mid-range mobile throttling; scene ready ≤ 4 s on Fast 4G. Also decides AgX vs Neutral tone mapping and the HDRI | Drop AO, use 4 clumps per tile, cache shadows, SMAA, cap pixel ratio at 1.25 |
 | V2 Bossy quality: turntable, expression sheet, 4 poses, in-engine frames at about 100 px tall and at title close-up | ≤ 12k triangles, ≤ 4 influences per vertex, seamless loops, ≤ 1.6 MB; **the user's approval** | After 3 rejected rounds: (1) author a cage through the bridge and store it as data the build script loads; (2) a CC0 base mesh (download approval needed); (3) last resort: an improved code-built panda behind a flag. Paid AI generation only if the user asks |
 | V3 Fur: A = sculpted clumps + strand normal + sheen; B = A + 8–12 shells (High only); C = A + silhouette fins | The user picks from side-by-side frames; B/C cost ≤ 1.5 ms on the M2 | A everywhere |
 | V4 Export fidelity | Sheen, morph names, `_SWAY` and actions survive export | Set them in code by name |

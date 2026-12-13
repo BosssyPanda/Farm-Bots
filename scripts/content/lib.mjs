@@ -12,6 +12,9 @@
 
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { crossStepProblems, loadIslandSteps } from "./steps.mjs";
+
+export { validateStep } from "./steps.mjs";
 
 export const ISLANDS_DIR = "content/islands";
 export const CHECKS_DIR = "engine/src/farmbots/islands";
@@ -347,7 +350,9 @@ function validateIsland(data, rel, folder, errors) {
  * {id, dir, data (island.json), world (world.json or undefined)}; objectives in curriculum order (island
  * order, then each island.json's list), each {id, island, islandName, dir, spec, briefing, starter,
  * solution, variants, fakes, featuresUnlocked}. featuresUnlocked is derived, never hand-kept (golden rule
- * 5): the features every objective before it in curriculum order unlocks, plus its own, sorted.
+ * 5): the features every objective before it in curriculum order unlocks, plus its own, sorted. concepts and steps
+ * come from content/islands/<island>/concepts/ (scripts/content/steps.mjs, backend item U2): the concept walks and the
+ * server-run (tweak, fix, write) steps.
  */
 export function loadContent(root) {
   const errors = [];
@@ -409,5 +414,30 @@ export function loadContent(root) {
     }
     derived.push({ ...objective, featuresUnlocked: [...unlockedBy.keys()].sort() });
   }
-  return { islands, objectives: derived, errors };
+  const crops = readCropNames(root);
+  const concepts = [];
+  const steps = [];
+  for (const island of islands) {
+    const loaded = loadIslandSteps(root, island, derived, crops, errors);
+    for (const concept of loaded.concepts) {
+      if (concepts.some((have) => have.code === concept.code)) errors.push(`${island.dir}/concepts/${concept.code}/: the concept is also on another island`);
+      else concepts.push(concept);
+    }
+    steps.push(...loaded.steps);
+  }
+  errors.push(...crossStepProblems(steps));
+  return { islands, objectives: derived, concepts, steps, errors };
+}
+
+/** The crop names (not NONE) of farmbots.api.Crop, read from its source: the crops a step's cases may plant. */
+function readCropNames(root) {
+  const file = join(root, "engine", "src", "farmbots", "api", "Crop.java");
+  if (!existsSync(file)) return new Set();
+  const source = readFileSync(file, "utf8");
+  const at = source.search(/\benum\s+Crop\b/);
+  const names = new Set();
+  for (const match of source.slice(at < 0 ? 0 : at).matchAll(/\b([A-Z][A-Z0-9_]*)\s*\(\s*\d+\s*\)/g)) {
+    if (match[1] !== "NONE") names.add(match[1]);
+  }
+  return names;
 }

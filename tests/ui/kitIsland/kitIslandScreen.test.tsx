@@ -9,6 +9,7 @@ import { selectCameraRequest, selectWorldInsets, useCockpitStore } from "@/lib/s
 import { detachPlayback, usePlaybackStore } from "@/lib/stores/playback";
 import { selectSessionPhase, useSessionStore } from "@/lib/stores/session";
 import { selectMuted, setMotionOverride, useSettingsStore } from "@/lib/stores/settings";
+import { getFixtureKit } from "@/lib/ui/run/kit";
 import { SKY_START, setCycle, useSkyStore } from "@/lib/stores/sky";
 import { FakeResizeObserver } from "../lib/fakeResizeObserver";
 import { resetShellState, stubShellGlobals } from "../lib/shellEnv";
@@ -125,6 +126,25 @@ describe("the island kit screen on /dev/island/home-farm", () => {
     fireEvent.click(within(results).getByRole("button", { name: KIT_COPY.close }));
     expect(phase()).toBe("editing");
     expect(within(clipboard()).getByRole("status")).toHaveTextContent(KIT_ISLAND_COPY.statusReady);
+  });
+});
+
+describe("the island kit screen's code before the editor has loaded", () => {
+  it("takes typing at once, and Mod+Enter runs exactly what is in the code at that moment", async () => {
+    render(await DevIslandPage(props));
+    const run = screen.getByRole("button", { name: KIT_COPY.run });
+    await waitFor(() => expect(run).toHaveAttribute("aria-disabled", "false"));
+    // Monaco never loads in this file: the textarea over the coloured code is the code.
+    const code = within(clipboard()).getByRole("textbox", { name: `Strategy.java ${KIT_ISLAND_COPY.editorLabel}` });
+    if (!(code instanceof HTMLTextAreaElement)) throw new Error("the code is not a textarea before the editor loads");
+    act(() => code.focus());
+    const typed = `${code.value}// typed before the editor loaded\n`;
+    fireEvent.change(code, { target: { value: typed } });
+    fireEvent.keyDown(code, { key: "Enter", ctrlKey: true });
+    await waitFor(() => expect(phase()).toBe("playing"));
+    const state = getFixtureKit().controller.getState();
+    const sent = state.phase === "done" ? state.submission.files.find((file) => file.name === "Strategy.java")?.content : null;
+    expect(sent).toBe(typed);
   });
 });
 

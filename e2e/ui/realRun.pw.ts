@@ -19,6 +19,8 @@ import { runAxe, WCAG22_AA_TAGS } from "../qa/lib/axe";
  *    the line.
  * 3. The starter as given runs and fails its hidden tests: the clipboard reads "Not yet" with backend runNote's
  *    line for the reply the server sent (the words go to <width>-4-not-passed.txt beside the shot); no card.
+ * 4. The first click goes straight into the code: on a fresh page a marker typed at once, before the editor has
+ *    loaded, lands in the editor once, on the clicked line, and the run posts it.
  * Needs FARM_BOTS_RUNNER=local in the server's environment (Playwright's webServer inherits it). After `next build`:
  *   FARM_BOTS_RUNNER=local heavy.sh 1800 npx playwright test e2e/ui/realRun.pw.ts --project=w1440
  */
@@ -39,6 +41,14 @@ const GLIDE_SETTLE_MS = 5_000;
 const EDITOR_TIMEOUT_MS = 30_000;
 /** A real run: the JVM starts, compiles and runs 20 hidden cases, then the island replays the reply at 1x. */
 const RUN_TIMEOUT_MS = 90_000;
+/**
+ * The running shot is taken mid-replay, while Bossy is on the field (coordinator, 2026-12-13). It is timed from
+ * the reply's arrival, not from the click: a local run returns in about a second and first-sprout's replay is
+ * 7 frames at 150 ms, so a fixed 3 s after Run already reads Passed.
+ */
+const RUNNING_SHOT_AFTER_REPLY_MS = 450;
+/** Typed at the end of line 1 (a comment) at the first click, so the code still runs as the starter does. */
+const FIRST_CLICK_MARKER = "FIRSTCLICK";
 
 function collectErrors(page: Page): string[] {
   const errors: string[] = [];
@@ -135,7 +145,10 @@ test("the reference solution, typed in, passes on a real run: Ready, Running, Pa
   await shot(page, "1-ready");
   await expectCleanAxe(page, "ready");
 
+  const replied = page.waitForResponse((response) => isRunPost(response.request()), { timeout: RUN_TIMEOUT_MS });
   const sent = await runAndCapture(page);
+  await replied;
+  await page.waitForTimeout(RUNNING_SHOT_AFTER_REPLY_MS);
   await expect(status(page)).toHaveText(KIT_ISLAND_COPY.statusRunning);
   await shot(page, "2-running");
   expect(sent.files.map((file) => file.name)).toEqual(["Strategy.java"]);
@@ -192,6 +205,53 @@ test("the starter as given runs and fails its hidden tests: the clipboard reads 
   await page.mouse.move(720, 120);
   await shot(page, "4-not-passed");
   await expectCleanAxe(page, "not passed");
+  expect(errors, "page or console errors").toEqual([]);
+});
+
+/** The editor's text as it shows: its view lines top to bottom, joined (a wrapped line's parts join up again). */
+async function editorText(page: Page): Promise<string> {
+  return editorHost(page)
+    .locator(".view-line")
+    .evaluateAll((nodes) =>
+      nodes
+        .map((node) => ({ top: Number.parseFloat((node as HTMLElement).style.top), text: (node.textContent ?? "").replace(/\u00a0/g, " ") }))
+        .sort((a, b) => a.top - b.top)
+        .map((line) => line.text)
+        .join(""),
+    );
+}
+
+const occurrences = (text: string, part: string): number => text.split(part).length - 1;
+
+test("the first click goes straight into the code: a marker typed at once lands in the editor once, on the clicked line", async ({ page }) => {
+  test.setTimeout(240_000);
+  const errors = collectErrors(page);
+  await openIsland(page);
+  await expect(editorHost(page).locator(".monaco-editor")).toHaveCount(0);
+  const firstLine = editorHost(page).locator('li[data-line="1"]');
+  const box = await firstLine.boundingBox();
+  if (box === null) throw new Error("the code's first line has no box");
+  // Click at the right end of line 1, then type at once: no wait for the editor.
+  await page.mouse.click(box.x + box.width - 4, box.y + Math.min(box.height, 22) / 2);
+  await page.keyboard.type(` ${FIRST_CLICK_MARKER}`);
+  await expect(editorHost(page).locator(".monaco-editor")).toBeVisible({ timeout: EDITOR_TIMEOUT_MS });
+  // The textarea that took the typing (KitEditor TypeAhead) has handed over and gone.
+  await expect(editorHost(page).locator('textarea[class*="typeInput"]')).toHaveCount(0);
+  expect(occurrences(await editorText(page), FIRST_CLICK_MARKER)).toBe(1);
+  await page.mouse.move(720, 120);
+  await shot(page, "7-first-click");
+
+  const replied = page.waitForResponse((response) => isRunPost(response.request()), { timeout: RUN_TIMEOUT_MS });
+  const sent = await runAndCapture(page);
+  const content = sent.files[0]?.content ?? "";
+  expect(occurrences(content, FIRST_CLICK_MARKER)).toBe(1);
+  expect(content.split("\n")[0]).toContain(FIRST_CLICK_MARKER);
+  expect(normalized(content.replace(` ${FIRST_CLICK_MARKER}`, ""))).toBe(normalized(STARTER));
+  // A comment more changes nothing: the run fails its hidden tests as the starter does.
+  const note = runNote((await (await replied).json()) as RunResponseV2);
+  expect(note.kind === "not-yet" ? note.reason : note.kind).toBe("checks-failed");
+  await expect(status(page)).toHaveAttribute("data-kind", "fail", { timeout: RUN_TIMEOUT_MS });
+  await expect(status(page).getByText(note.kind === "not-yet" ? note.line : "", { exact: true })).toBeVisible();
   expect(errors, "page or console errors").toEqual([]);
 });
 

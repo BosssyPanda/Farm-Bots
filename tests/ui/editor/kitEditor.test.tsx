@@ -1,5 +1,5 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
-import type { ReactElement } from "react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { useState, type ReactElement } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { EDITOR_COPY } from "@/lib/editor/copy";
 import { KIT_JAVA_LANGUAGE_ID } from "@/lib/editor/kitJava";
@@ -19,6 +19,8 @@ interface FakeModel {
   readonly listeners: Set<() => void>;
   readonly options: Record<string, unknown>;
   getValue(): string;
+  setValue(value: string): void;
+  getPositionAt(offset: number): { lineNumber: number; column: number };
   getLineCount(): number;
   getFullModelRange(): { startLineNumber: number; startColumn: number; endLineNumber: number; endColumn: number };
   pushEditOperations(before: unknown, edits: readonly { readonly text: string }[]): null;
@@ -32,6 +34,7 @@ interface FakeEditor {
   readonly input: HTMLTextAreaElement;
   disposed: boolean;
   position: { lineNumber: number; column: number } | null;
+  selection: Record<string, number> | null;
   decorations: readonly unknown[];
   createDecorationsCollection(): { set(decorations: readonly unknown[]): void; clear(): void };
   onDidContentSizeChange(listener: (event: { contentHeight: number }) => void): { dispose(): void };
@@ -39,6 +42,7 @@ interface FakeEditor {
   updateOptions(patch: Record<string, unknown>): void;
   focus(): void;
   setPosition(position: { lineNumber: number; column: number }): void;
+  setSelection(selection: Record<string, number>): void;
   getTargetAtClientPoint(x: number, y: number): { position: { lineNumber: number; column: number } } | null;
   dispose(): void;
 }
@@ -50,6 +54,15 @@ function fakeModel(initial: string): FakeModel {
     listeners: new Set(),
     options: {},
     getValue: () => model.value,
+    setValue: (value) => {
+      model.value = value;
+      model.listeners.forEach((listener) => listener());
+    },
+    /** Monaco's 1-based line and column for a character offset. */
+    getPositionAt: (offset) => {
+      const before = model.value.slice(0, offset).split("\n");
+      return { lineNumber: before.length, column: (before[before.length - 1] ?? "").length + 1 };
+    },
     getLineCount: () => model.value.split("\n").length,
     getFullModelRange: () => ({ startLineNumber: 1, startColumn: 1, endLineNumber: 99, endColumn: 1 }),
     pushEditOperations: (_before, edits) => {
@@ -88,6 +101,7 @@ function fakeMonaco() {
       input,
       disposed: false,
       position: null,
+      selection: null,
       decorations: [],
       createDecorationsCollection: () => ({
         set: (decorations) => {
@@ -103,6 +117,9 @@ function fakeMonaco() {
       focus: () => input.focus(),
       setPosition: (position) => {
         editor.position = position;
+      },
+      setSelection: (selection) => {
+        editor.selection = selection;
       },
       getTargetAtClientPoint: () => ({ position: { lineNumber: 2, column: 5 } }),
       dispose: () => {
@@ -174,21 +191,86 @@ function renderEditor(patch: Partial<Parameters<KitEditorModule["KitEditor"]>[0]
   return { ...view, onChange, rerenderWith };
 }
 
+/** The coloured static code: on screen, hidden from assistive tech while the textarea over it holds the code. */
 function staticCode(): HTMLElement {
-  return screen.getByRole("list", { name: "Strategy.java" });
+  return screen.getByRole("list", { name: "Strategy.java", hidden: true });
+}
+
+/** The textarea laid over the static code until Monaco is ready (the editor's own input has the same name). */
+function typeAhead(): HTMLTextAreaElement {
+  const input = screen.getByRole("textbox", { name: "Strategy.java code" });
+  if (!(input instanceof HTMLTextAreaElement) || fake.editors.some((editor) => editor.input === input)) {
+    throw new Error("the type-ahead textarea is not on the page");
+  }
+  return input;
+}
+
+/** Waits for the kit editor and answers its input. */
+async function editorInput(): Promise<HTMLTextAreaElement> {
+  await waitFor(() => expect(fake.editors).toHaveLength(1));
+  return fake.editors[0].input;
 }
 
 async function reachForTheCode(): Promise<HTMLElement> {
   fireEvent.pointerEnter(staticCode());
-  return screen.findByRole("textbox", { name: "Strategy.java code" });
+  return editorInput();
+}
+
+/** The screen's side: the code follows each edit, as the session store does. */
+function Stateful(props: Omit<Parameters<KitEditorModule["KitEditor"]>[0], "code" | "onChange"> & { readonly initial: string; readonly onChange: (code: string) => void }): ReactElement {
+  const { initial, onChange, ...rest } = props;
+  const [code, setCode] = useState(initial);
+  return (
+    <kit.KitEditor
+      {...rest}
+      code={code}
+      onChange={(next) => {
+        setCode(next);
+        onChange(next);
+      }}
+    />
+  );
 }
 
 describe("KitEditor: Monaco in the clipboard, loaded when the player reaches for the code", () => {
-  it("shows the coloured text until then, and downloads nothing before", () => {
+  it("shows the coloured text until then, with a plain textarea over it holding the code, and downloads nothing before", () => {
     renderEditor();
     expect(staticCode()).toBeInTheDocument();
-    expect(screen.queryByRole("textbox")).toBeNull();
+    expect(typeAhead()).toHaveValue(CODE);
+    expect(typeAhead()).toHaveAttribute("spellcheck", "false");
+    expect(typeAhead()).toHaveAttribute("autocorrect", "off");
+    expect(typeAhead()).toHaveAttribute("autocapitalize", "off");
     expect(loader.init).not.toHaveBeenCalled();
+  });
+
+  it("takes every key typed before Monaco is ready, then moves the text and the selection into the editor, focus included", async () => {
+    const onChange = vi.fn();
+    render(<Stateful initial={CODE} onChange={onChange} fileName="Strategy.java" diagnostics={[]} label="Strategy.java code" fontFamily={FONT} fallback={<Fallback />} />);
+    const input = typeAhead();
+    act(() => input.focus());
+    const typed = "drone.harvest(); // first\nwhile (drone.harvest()) {\n}\n";
+    fireEvent.change(input, { target: { value: typed } });
+    expect(onChange).toHaveBeenLastCalledWith(typed);
+    expect(typeAhead()).toHaveValue(typed);
+    input.setSelectionRange(20, 25, "forward");
+    loader.init.mockClear();
+    fireEvent.pointerDown(input);
+    const editorBox = await editorInput();
+    expect(fake.models[0].value).toBe(typed);
+    expect(fake.editors[0].selection).toEqual({ selectionStartLineNumber: 1, selectionStartColumn: 21, positionLineNumber: 1, positionColumn: 26 });
+    expect(editorBox).toHaveFocus();
+    expect(screen.queryByRole("list", { name: "Strategy.java", hidden: true })).toBeNull();
+    expect(screen.getAllByRole("textbox", { name: "Strategy.java code" })).toEqual([editorBox]);
+  });
+
+  it("keeps a backward selection's caret at its start", async () => {
+    render(<Stateful initial={CODE} onChange={vi.fn()} fileName="Strategy.java" diagnostics={[]} label="Strategy.java code" fontFamily={FONT} fallback={<Fallback />} />);
+    const input = typeAhead();
+    act(() => input.focus());
+    input.setSelectionRange(17, 22, "backward");
+    fireEvent.focus(input);
+    await editorInput();
+    expect(fake.editors[0].selection).toEqual({ selectionStartLineNumber: 2, selectionStartColumn: 6, positionLineNumber: 2, positionColumn: 1 });
   });
 
   it("downloads Monaco when the pointer moves onto the code, then swaps in the kit editor holding the code", async () => {
@@ -220,18 +302,15 @@ describe("KitEditor: Monaco in the clipboard, loaded when the player reaches for
 
   it("downloads Monaco when the code takes keyboard focus, and hands the focus to the editor", async () => {
     renderEditor();
-    act(() => staticCode().focus());
-    const input = await screen.findByRole("textbox", { name: "Strategy.java code" });
-    expect(input).toHaveFocus();
+    act(() => typeAhead().focus());
+    expect(await editorInput()).toHaveFocus();
   });
 
-  it("puts the caret where the player clicked while Monaco was still on its way", async () => {
+  it("downloads Monaco on the first press on the code, and not before the player reaches for it", async () => {
     renderEditor();
-    fireEvent.pointerEnter(staticCode());
-    fireEvent.pointerDown(staticCode(), { clientX: 120, clientY: 40 });
-    const input = await screen.findByRole("textbox", { name: "Strategy.java code" });
-    expect(fake.editors[0].position).toEqual({ lineNumber: 2, column: 5 });
-    expect(input).toHaveFocus();
+    expect(loader.init).not.toHaveBeenCalled();
+    fireEvent.pointerDown(typeAhead());
+    expect(await editorInput()).toBeInTheDocument();
   });
 
   it("marks its host, so the screen keys leave typing in it alone", async () => {
@@ -280,8 +359,9 @@ describe("KitEditor: Monaco in the clipboard, loaded when the player reaches for
     fireEvent.pointerEnter(staticCode());
     expect(await screen.findByRole("alert")).toHaveTextContent(EDITOR_COPY.loadFailed);
     expect(staticCode()).toBeInTheDocument();
+    expect(typeAhead()).toHaveValue(CODE);
     fireEvent.click(screen.getByRole("button", { name: EDITOR_COPY.retry }));
-    expect(await screen.findByRole("textbox", { name: "Strategy.java code" })).toBeInTheDocument();
+    expect(await editorInput()).toBeInTheDocument();
     expect(screen.queryByRole("alert")).toBeNull();
   });
 
@@ -295,20 +375,22 @@ describe("KitEditor: Monaco in the clipboard, loaded when the player reaches for
 });
 
 describe("KitEditor: the kit's code area", () => {
-  it("is a region named for its file, with the area's class, and a tab stop until the editor takes over", async () => {
+  it("is a region named for its file, with the area's class; its tab stop is the textarea, then the editor", async () => {
     renderEditor({ className: "code-area" });
     const area = screen.getByRole("region", { name: "Strategy.java" });
     expect(area).toHaveClass("code-area");
     expect(area).toHaveAttribute("data-kit", "code-wrap");
-    expect(area).toHaveAttribute("tabindex", "0");
+    expect(area).toHaveAttribute("tabindex", "-1");
+    expect(typeAhead()).not.toHaveAttribute("tabindex");
     await reachForTheCode();
     expect(area).toHaveAttribute("tabindex", "-1");
   });
 
-  it("loads Monaco when the area itself takes the focus, and hands the focus to the editor", async () => {
+  it("sends a focus on the area itself on to the textarea, loads Monaco, and hands the focus to the editor", async () => {
     renderEditor();
     act(() => screen.getByRole("region", { name: "Strategy.java" }).focus());
-    expect(await screen.findByRole("textbox", { name: "Strategy.java code" })).toHaveFocus();
+    expect(typeAhead()).toHaveFocus();
+    expect(await editorInput()).toHaveFocus();
   });
 
   it("marks the note's line on its number and margin, and clears the mark when the note goes", async () => {

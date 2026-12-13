@@ -96,10 +96,18 @@ final class EnvelopeTests {
             String json = text(new Envelope(Status.RUNTIME_ERROR, "r1", "free-plot", List.of(), run, HASH, 40));
             String frames = framesArray(json);
             check(json.contains("\"run\":{\"start\":{\"width\":3,\"height\":1,\"x\":0,\"y\":0,\"d\":{},\"shelf\":null,\"ledger\":null},"
-                    + "\"frames\":" + frames + ",\"frameCount\":2,\"framesTruncated\":false,\"ticks\":1,\"tickLimit\":5000,"
+                    + "\"frames\":" + frames + ",\"frameCount\":2,\"framesTruncated\":false,\"ticks\":1,"
+                    + "\"ops\":{\"compares\":0,\"swaps\":0,\"probes\":0},\"tickLimit\":5000,"
                     + "\"stdout\":\"hi\\n\",\"stdoutTruncated\":false,\"runtimeError\":{\"type\":\"ArithmeticException\",\"message\":\"/ by zero\","
                     + "\"file\":\"Strategy.java\",\"line\":3},\"watchNamesDropped\":0,\"call\":null},\"verdict\":null,"), "run section: " + json);
             check(json.endsWith("\"frameBytes\":" + JsonOut.utf8Length(frames) + "}}"), "frameBytes: " + json);
+        });
+
+        kit.test("envelope: run.ops is written after ticks, encoded like the verdict's ops", () -> {
+            Envelope.RunPart counted = new Envelope.RunPart(recording(0, 1, 1), 7, 5_000, "", false, null).withOps(new Envelope.Ops(3, 2, 1));
+            check(text(new Envelope(Status.OK, "r", "o", List.of(), counted, HASH, 1))
+                    .contains("\"ticks\":7,\"ops\":{\"compares\":3,\"swaps\":2,\"probes\":1},\"tickLimit\":5000,"), "ops written");
+            check(counted.withCall(null).ops().equals(new Envelope.Ops(3, 2, 1)), "withCall keeps ops");
         });
 
         kit.test("envelope: the run's call is written after watchNamesDropped, its arguments in order and a null return as null", () -> {

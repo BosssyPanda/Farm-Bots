@@ -184,7 +184,7 @@ final class ReplayFrameTests {
                     (drone, farm) -> drone.moveEast());
             check(run.json().contains("\"run\":{\"start\":{\"width\":12,\"height\":8,\"x\":0,\"y\":0,\"d\":{},\"shelf\":null,\"ledger\":null},\"frames\":["),
                     "start first in the run part: " + run.json());
-            equal(List.of("start", "frames", "frameCount", "framesTruncated", "ticks", "tickLimit", "stdout", "stdoutTruncated", "runtimeError",
+            equal(List.of("start", "frames", "frameCount", "framesTruncated", "ticks", "ops", "tickLimit", "stdout", "stdoutTruncated", "runtimeError",
                     "watchNamesDropped", "call"), List.copyOf(run.part().keySet()), "run part keys");
         });
 

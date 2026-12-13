@@ -343,6 +343,13 @@ export interface RunPart {
   /** World ticks the run spent: the authoritative count. Never above tickLimit. Stable. */
   readonly ticks: number;
   /**
+   * The counted operations of the run on the field: on an objective run, the visible case's, on the
+   * objective's fixed visible seed, so one program counts the same whatever the runId (this is the number a
+   * personal best compares; `verdict.ops` sums the hidden cases and changes with every run); on a free-plot
+   * run, the run's own (zeros: the free plot has no shelf or ledger). Stable.
+   */
+  readonly ops: VerdictOps;
+  /**
    * The day's tick budget; reaching it ends the run as ok. 5,000 on the free plot; an objective run has its
    * visible case's own. Read it, never hard-code it. Stable.
    */
@@ -551,7 +558,10 @@ export type VerdictCheck =
   | { readonly id: string; readonly passed: true; readonly message: null }
   | { readonly id: string; readonly passed: false; readonly message: string };
 
-/** Counted operations, summed over the hidden cases that ran (Verdict.Ops). Stable. */
+/**
+ * Counted operations (Verdict.Ops): summed over the hidden cases that ran in `verdict.ops`, the visible
+ * case's own in `run.ops`. Stable.
+ */
 export interface VerdictOps {
   /** Shelf.compare calls. Stable. */
   readonly compares: number;
@@ -813,6 +823,7 @@ const RUN_KEYS = [
   "frameCount",
   "framesTruncated",
   "ticks",
+  "ops",
   "tickLimit",
   "stdout",
   "stdoutTruncated",
@@ -820,6 +831,7 @@ const RUN_KEYS = [
   "watchNamesDropped",
   "call",
 ] as const;
+const OPS_KEYS = ["compares", "swaps", "probes"] as const;
 const CALL_KEYS = ["method", "args", "returned"] as const;
 const START_KEYS = ["width", "height", "x", "y", "d", "shelf", "ledger"] as const;
 const FRAME_KEYS = ["t", "a", "x", "y", "d", "w"] as const;
@@ -1252,6 +1264,7 @@ function checkRunPart(value: unknown, path: string): RunPart {
   const start = checkStart(part.start, `${path}.start`);
   const tickLimit = integer(part.tickLimit, `${path}.tickLimit`, 1);
   const ticks = integer(part.ticks, `${path}.ticks`, 0, tickLimit);
+  checkOps(part.ops, `${path}.ops`);
   checkFrames(part.frames, `${path}.frames`, start, ticks);
   const stored = (part.frames as ReadonlyArray<unknown>).length;
   const frameCount = integer(part.frameCount, `${path}.frameCount`, stored);
@@ -1264,6 +1277,13 @@ function checkRunPart(value: unknown, path: string): RunPart {
   integer(part.watchNamesDropped, `${path}.watchNamesDropped`, 0, MAX_WATCH_NAMES_DROPPED);
   checkVisibleCall(part.call, `${path}.call`);
   return part as unknown as RunPart;
+}
+
+function checkOps(value: unknown, path: string): void {
+  const ops = record(value, path, OPS_KEYS);
+  for (const key of OPS_KEYS) {
+    integer(ops[key], `${path}.${key}`);
+  }
 }
 
 function checkVisibleCall(value: unknown, path: string): void {
@@ -1310,10 +1330,7 @@ function checkVerdict(value: unknown, path: string): Verdict {
   if (typeof verdict.codeHash !== "string" || !HEX16.test(verdict.codeHash)) {
     shape(`${path}.codeHash`, "is not 16 lowercase hex characters");
   }
-  const ops = record(verdict.ops, `${path}.ops`, ["compares", "swaps", "probes"]);
-  for (const key of ["compares", "swaps", "probes"]) {
-    integer(ops[key], `${path}.ops.${key}`);
-  }
+  checkOps(verdict.ops, `${path}.ops`);
   const cases = record(verdict.cases, `${path}.cases`, ["passed", "total"]);
   const total = integer(cases.total, `${path}.cases.total`, MIN_CASES, MAX_CASES);
   const casesPassed = integer(cases.passed, `${path}.cases.passed`, 0, total);

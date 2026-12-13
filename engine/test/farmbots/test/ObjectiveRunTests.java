@@ -166,6 +166,51 @@ final class ObjectiveRunTests {
             check(!RunCommandTests.at(first, "verdict", "seed").equals(RunCommandTests.at(second, "verdict", "seed")), "different hidden seeds");
         });
 
+        kit.test("run.ops: a Shelf objective reports the visible case's own counts, whatever the run id", () -> {
+            Map<?, ?> first = envelope(request("run-ops-a", SORT_ID, Wrapper.STRATEGY_BODY.wire(), FixtureSpecs.SORT_REFERENCE));
+            Map<?, ?> second = envelope(request("run-ops-b", SORT_ID, Wrapper.STRATEGY_BODY.wire(), FixtureSpecs.SORT_REFERENCE));
+            Map<?, ?> ops = (Map<?, ?>) RunCommandTests.at(first, "run", "ops");
+            check(ops != null, "run.ops is present");
+            equal(List.of("compares", "swaps", "probes"), List.copyOf(ops.keySet()), "run.ops keys, in order");
+            // Bubble sort without an early exit: n(n-1)/2 compares, one swap per inversion, no probes.
+            int[] items = visible(new VisibleShelfSort()).plot().shelf();
+            long compares = (long) items.length * (items.length - 1) / 2;
+            long swaps = 0;
+            for (int i = 0; i < items.length; i++) {
+                for (int j = i + 1; j < items.length; j++) {
+                    swaps += items[i] > items[j] ? 1 : 0;
+                }
+            }
+            equal(Map.of("compares", compares, "swaps", swaps, "probes", 0L), ops, "the visible shelf's own counts");
+            long shown = RunCommandTests.kinds(first).stream().filter("compare"::equals).count();
+            equal(compares, shown, "compares equal the compare frames the replay shows");
+            equal(ops, RunCommandTests.at(second, "run", "ops"), "the run id does not change run.ops");
+            check(!RunCommandTests.at(first, "verdict", "seed").equals(RunCommandTests.at(second, "verdict", "seed")), "the hidden seeds did differ");
+        });
+
+        kit.test("run.ops: a Ledger objective reports the visible case's probes, whatever the run id", () -> {
+            Map<?, ?> first = envelope(request("run-ops-a", FixtureSpecs.LEDGER_SEARCH_ID, Wrapper.NONE.wire(), FixtureSpecs.SEARCH_REFERENCE));
+            Map<?, ?> second = envelope(request("run-ops-b", FixtureSpecs.LEDGER_SEARCH_ID, Wrapper.NONE.wire(), FixtureSpecs.SEARCH_REFERENCE));
+            Map<?, ?> ops = (Map<?, ?>) RunCommandTests.at(first, "run", "ops");
+            long probeFrames = RunCommandTests.kinds(first).stream().filter("probe"::equals).count();
+            check(probeFrames > 0, "the visible run probes");
+            equal(Map.of("compares", 0L, "swaps", 0L, "probes", probeFrames), ops, "the visible probes");
+            equal(ops, RunCommandTests.at(second, "run", "ops"), "the run id does not change run.ops");
+            Map<?, ?> verdictOps = (Map<?, ?>) RunCommandTests.at(first, "verdict", "ops");
+            check((Long) verdictOps.get("probes") > probeFrames, "the hidden cases' summed probes are a different number");
+        });
+
+        kit.test("run.ops: a plot with no shelf or ledger, and the free plot, report zeros", () -> {
+            Map<?, ?> free = envelope(request(RUN_ID, "free-plot", Wrapper.STRATEGY_BODY.wire(), "drone.moveEast();\n"));
+            equal(Map.of("compares", 0L, "swaps", 0L, "probes", 0L), RunCommandTests.at(free, "run", "ops"), "free plot");
+            Check passes = new Check("passes", "Failed", (state, result) -> result.pass());
+            ObjectiveSpec bare = AdHocSpec.of(passes).withCases(10, (rng, index) -> new Case("the call", Plot.of(2, 2), Call.method("check", Call.of(1))))
+                    .withRules(StructureRules.requiresMethod("check", List.of("int"), "int", StructureRules.Caller.HARNESS));
+            String source = "public class Strategy {\n    public int check(int value) {\n        return value;\n    }\n}\n";
+            Map<?, ?> envelope = run(request(RUN_ID, "ad-hoc", Wrapper.NONE.wire(), source), Map.of("ad-hoc", bare), DEADLINE_MILLIS, GRACE_MILLIS).envelope();
+            equal(Map.of("compares", 0L, "swaps", 0L, "probes", 0L), RunCommandTests.at(envelope, "run", "ops"), "a plot with no shelf or ledger");
+        });
+
         kit.test("objective run: a program without the method the cases call is compile_error with no run and no verdict; a rule the Gate checks is gate_error", () -> {
             RunCommandTests.Result result = run(request(RUN_ID, SORT_ID, Wrapper.NONE.wire(), "public class Strategy {\n}\n"), registry(), DEADLINE_MILLIS,
                     GRACE_MILLIS);

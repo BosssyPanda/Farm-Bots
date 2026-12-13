@@ -29,6 +29,7 @@ import {
   type SandboxStartParams,
   plainReason,
 } from "@/lib/runner/sandbox";
+import { NO_OPS } from "./fixtures/runOps";
 
 const root = mkdtempSync(join(tmpdir(), "farm-bots-sandbox-runner-test-"));
 afterAll(() => rmSync(root, { recursive: true, force: true }));
@@ -88,6 +89,7 @@ function envelope(overrides: Record<string, unknown> = {}): Record<string, unkno
       frameCount: 2,
       framesTruncated: false,
       ticks: 1,
+      ops: NO_OPS,
       tickLimit: 5000,
       stdout: "",
       stdoutTruncated: false,

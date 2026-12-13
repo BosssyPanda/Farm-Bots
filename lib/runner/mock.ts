@@ -27,6 +27,7 @@ export function mockOkResponse(request: RunRequestV2): RunResponseV2 {
       frameCount: 1,
       framesTruncated: false,
       ticks: 0,
+      ops: { compares: 0, swaps: 0, probes: 0 },
       tickLimit: 5_000,
       stdout: "",
       stdoutTruncated: false,

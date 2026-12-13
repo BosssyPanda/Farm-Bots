@@ -7,6 +7,7 @@ import { createRunController, type RunTransport } from "@/lib/client/runControll
 import { createSaveStore } from "@/lib/client/saveStore";
 import type { RunSubmissionV2 } from "@/lib/runner/contract";
 import { createMemoryStore } from "@/lib/save/storage";
+import { NO_OPS } from "./runOps";
 
 export const NOW = 1_800_000_000_000;
 export const RUN_ID = "run-id-from-the-server-1";
@@ -58,6 +59,7 @@ export function envelope(sub: RunSubmissionV2, options: EnvelopeOptions = {}): R
       frameCount: 2,
       framesTruncated: false,
       ticks: 1,
+      ops: NO_OPS,
       tickLimit: 5000,
       stdout: "",
       stdoutTruncated: false,

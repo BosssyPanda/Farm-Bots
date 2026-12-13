@@ -1,14 +1,14 @@
 /* Foreman's kit: the Home Farm game screen, ported from look-samples commit 6362a5d.
    ui.css (layout and behaviour) first, then kit.css (the look), in the sample's cascade order.
    Left out on purpose: the moving line highlight (the founder ruled a normal run lights no line, 2026-12-13),
-   spark particles, banner, loading veil, stats readout, narrow-window notice (the app shell owns those).
+   banner, stats readout, narrow-window notice (the app shell owns those).
    Dropped because kit.css overrides them: every blur, backdrop-filter and soft shadow. The kit has none.
    `#ui` is `.root`; `.reduce` applies the reduced-motion rules for the in-game motion setting. */
 
-.root, .root *, .root *::before, .root *::after { box-sizing: border-box; }
+.root, .root *, .root *::before, .root *::after, .veil, .veil *, .veil *::before, .veil *::after { box-sizing: border-box; }
 .root [hidden] { display: none !important; }
 :where(.root) button { font: inherit; color: inherit; }
-:where(.root) :where(p, h1, h2, ul, ol) { margin: 0; padding: 0; }
+:where(.root, .veil) :where(p, h1, h2, ul, ol) { margin: 0; padding: 0; }
 .root {
   position: fixed;
   inset: 0;
@@ -25,7 +25,7 @@
 }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-.root {
+.root, .veil {
   --bg: #1A1410;
   --panel: rgba(28, 22, 18, 0.72);
   --panel-solid: rgba(28, 22, 18, 0.95);
@@ -767,6 +767,29 @@
 
 .run-bar.is-snap { transition: none; }
 
+.run-fx {
+  position: absolute;
+  left: 50%;
+  bottom: 38px;
+  width: 0;
+  height: 0;
+}
+
+.spark {
+  position: absolute;
+  top: -4px;
+  left: -4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  opacity: 0;
+}
+
+.spark--0 { background: var(--gold); }
+.spark--1 { background: var(--amber); }
+.spark--2 { background: var(--text); }
+.spark--3 { background: var(--accent); }
+
 /* ---- Results card ------------------------------------------------------------------- */
 
 .results {
@@ -895,6 +918,65 @@
   color: var(--text);
 }
 
+.veil {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  background: var(--bg);
+  opacity: 1;
+  transition: opacity 500ms ease-out, visibility 0s linear 0s;
+}
+
+.veil.is-done {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 500ms ease-out, visibility 0s linear 500ms;
+}
+
+.veil-title {
+  font: 700 clamp(44px, 4vw, 72px) / 1 var(--display);
+  letter-spacing: 0.005em;
+  color: var(--text);
+  text-shadow: 0 4px 0 rgba(224, 101, 60, 0.4);
+}
+
+.veil-bar {
+  position: relative;
+  width: 200px;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.veil-bar i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 40%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--gold), var(--amber));
+  animation: veil-run 1.3s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes veil-run {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(250%); }
+}
+
+.veil-text {
+  font: 500 14px/1 var(--display);
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
 @media (max-width: 1100px) {
   .xp-label { display: none; }
 }
@@ -902,6 +984,9 @@
 .pill { font-weight: 700; font-size: 18px; }
 .pill-btn:hover, .mini:hover, .icon-btn:hover, .text-btn:hover, .quiet-btn:hover, .card-tab:hover { background-color: var(--hover, transparent); }
 .pill-btn[aria-expanded='true'] { background-color: var(--open, transparent); border-color: var(--ink); }
+.veil-title { color: #FAF4E6; }
+.veil-text { color: #CDBE9F; }
+.spark--2 { background: #FFFFFF; }
 .help { width: fit-content; padding: 0 9px; background: #FAF4E6; border: 2px solid var(--ink); border-radius: 3px; font: 600 13px/22px var(--display); color: var(--ink); text-shadow: none; }
 .xp-track { position: relative; box-shadow: none; }
 .xp-fill { background: var(--xp, #FFD27A); border-radius: 0; }
@@ -918,7 +1003,7 @@
 .code-wrap { scrollbar-width: none; }
 .results-row { border-bottom-width: 2px; }
 
-.root {
+.root, .veil {
   --ink: #2B1D14;
   --text: #2B1D14;
   --muted: #6B5A4A;
@@ -1157,6 +1242,10 @@
   .card-tab { transform: none; transition: opacity 120ms linear, background-color 120ms linear, visibility 0s linear 120ms; }
   .dock.is-folded .card-tab { transform: none; transition: opacity 120ms linear, background-color 120ms linear, visibility 0s; }
 
+  .veil { transition: opacity 120ms linear, visibility 0s linear 0s; }
+  .veil.is-done { transition: opacity 120ms linear, visibility 0s linear 120ms; }
+
+  .veil-bar i { animation: none; transform: none; width: 100%; opacity: 0.5; }
   .status[data-kind='running'] .status-dot,
   .run[data-state='running'] .run-dot { animation: none; }
   .run:active:not([aria-disabled='true']) { transform: none; filter: brightness(0.88); }
@@ -1213,6 +1302,12 @@
 .reduce .card-tab { transform: none; transition: opacity 120ms linear, background-color 120ms linear, visibility 0s linear 120ms; }
 
 .reduce .dock.is-folded .card-tab { transform: none; transition: opacity 120ms linear, background-color 120ms linear, visibility 0s; }
+
+.veil.reduce { transition: opacity 120ms linear, visibility 0s linear 0s; }
+
+.veil.reduce.is-done { transition: opacity 120ms linear, visibility 0s linear 120ms; }
+
+.reduce .veil-bar i { animation: none; transform: none; width: 100%; opacity: 0.5; }
 
 .reduce .status[data-kind='running'] .status-dot,
 .reduce .run[data-state='running'] .run-dot { animation: none; }

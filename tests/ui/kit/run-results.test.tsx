@@ -7,7 +7,7 @@ import { HelpLabel, ViewControls } from "@/components/screens/kit/ViewControls";
 describe("run plank", () => {
   it("idle: Run is enabled and calls onRun", () => {
     const onRun = vi.fn();
-    render(<RunPlank state="idle" onRun={onRun} />);
+    render(<RunPlank state="idle" reduced onRun={onRun} />);
     const button = screen.getByRole("button", { name: "Run" });
     expect(button).toHaveAttribute("aria-disabled", "false");
     fireEvent.click(button);
@@ -46,7 +46,7 @@ describe("results sheet", () => {
   it("open: stamp, rows, XP chip and both buttons", () => {
     const onAgain = vi.fn();
     const onClose = vi.fn();
-    render(<ResultsSheet open rows={rows} xp={60} onAgain={onAgain} onClose={onClose} />);
+    render(<ResultsSheet open rows={rows} xp={60} reduced onAgain={onAgain} onClose={onClose} />);
     expect(screen.getByRole("dialog", { name: "Challenge passed" })).toBeInTheDocument();
     expect(screen.getByText("Wheat harvested")).toBeInTheDocument();
     expect(screen.getByText("13.6 s")).toBeInTheDocument();

@@ -1,6 +1,13 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import * as motion from "@/components/screens/kit/kitMotion";
 import { CoinsSign, CropsSign, IslandSign, LevelSign, ObjectiveTicket } from "@/components/screens/kit/Signs";
+
+vi.mock("@/components/screens/kit/kitMotion", async (original) => ({
+  ...(await original<typeof import("@/components/screens/kit/kitMotion")>()),
+  playFrames: vi.fn(() => () => undefined),
+  pop: vi.fn(() => () => undefined),
+}));
 
 describe("kit signs", () => {
   it("renders the island sign", () => {
@@ -32,7 +39,7 @@ describe("kit signs", () => {
   });
 
   it("names the level sign with level and XP", () => {
-    render(<LevelSign level={4} xp={22} xpForNext={100} />);
+    render(<LevelSign level={{ level: 4, xp: 22, xpForNext: 100 }} />);
     expect(screen.getByRole("group", { name: "Level 4, 22 of 100 XP" })).toBeInTheDocument();
     const bar = screen.getByRole("progressbar", { name: "Experience" });
     expect(bar).toHaveAttribute("aria-valuenow", "22");
@@ -55,16 +62,15 @@ describe("kit signs", () => {
   });
 
   it("marks the crops sign as the harvest target and pops on change", () => {
-    const animate = vi.fn();
-    Object.defineProperty(HTMLElement.prototype, "animate", { value: animate, configurable: true });
+    const pop = vi.mocked(motion.pop);
+    pop.mockClear();
     const { rerender } = render(<CropsSign value={0} />);
     const sign = screen.getByRole("group", { name: /Crops harvested/ });
     expect(sign).toHaveAttribute("data-kit-target", "crops");
-    expect(animate).not.toHaveBeenCalled();
+    expect(pop).not.toHaveBeenCalled();
     rerender(<CropsSign value={3} />);
-    expect(animate).toHaveBeenCalledTimes(1);
+    expect(pop).toHaveBeenCalledTimes(1);
     rerender(<CropsSign value={4} reduced />);
-    expect(animate).toHaveBeenCalledTimes(1);
-    Reflect.deleteProperty(HTMLElement.prototype, "animate");
+    expect(pop).toHaveBeenCalledTimes(1);
   });
 });

@@ -1,13 +1,25 @@
 "use client";
 
-import { useId, type CSSProperties, type ReactElement } from "react";
+import { useEffect, useId, useRef, type CSSProperties, type ReactElement } from "react";
 import { cx } from "@/lib/ui/cx";
+import { EASE_OUT, playFrames, type Frame } from "./kitMotion";
+import { useKitReduced } from "./useKitReduced";
 import { usePop } from "./usePop";
+import { useXpDisplay } from "./useXpDisplay";
 import { BulbIcon, CoinIcon, HexIcon, IslandIcon, TargetIcon, WheatIcon } from "./icons";
 import { DASH, KIT_COPY } from "./copy";
 import styles from "./kit.module.css";
 
 const s = styles;
+
+/** shared/ui.js bounceBadge: keyframes, offsets, easings and duration unchanged. */
+const BOUNCE_MS = 520;
+const BOUNCE_FRAMES: readonly Frame[] = [
+  { offset: 0, scaleX: 1, scaleY: 1, rotate: 0 },
+  { offset: 0.35, scaleX: 1.32, scaleY: 1.32, rotate: -8, ease: [0.42, 0, 0.58, 1] },
+  { offset: 0.65, scaleX: 0.94, scaleY: 0.94, rotate: 3, ease: [0.42, 0, 0.58, 1] },
+  { offset: 1, scaleX: 1, scaleY: 1, rotate: 0 },
+];
 
 export interface IslandSignProps {
   readonly kicker: string;
@@ -61,25 +73,44 @@ export function ObjectiveTicket({ objective, hint, hintOpen, onHintToggle }: Obj
 }
 
 export interface LevelSignProps {
-  readonly level: number;
-  readonly xp: number;
-  readonly xpForNext: number;
+  /** null: not counted yet. The badge shows a dash and the bar is empty. */
+  readonly level: { readonly level: number; readonly xp: number; readonly xpForNext: number } | null;
+  /** The in-game motion setting is Reduce (the OS setting also counts). */
+  readonly reduced?: boolean;
 }
 
-/** The level sign with its XP bar. */
-export function LevelSign({ level, xp, xpForNext }: LevelSignProps): ReactElement {
-  const fill = Math.min(1, Math.max(0, xp / xpForNext));
-  const text = `${xp} of ${xpForNext} XP`;
+/** The level sign with its XP bar. A gain fills the bar; a level-up bounces the badge. */
+export function LevelSign({ level, reduced = false }: LevelSignProps): ReactElement {
+  const noMotion = useKitReduced(reduced);
+  const shown = useXpDisplay(level, noMotion);
+  const badge = useRef<HTMLDivElement | null>(null);
+  const bounce = shown?.bounce ?? 0;
+  const lastBounce = useRef(bounce);
+  useEffect(() => {
+    const node = badge.current;
+    const changed = bounce !== lastBounce.current;
+    lastBounce.current = bounce;
+    if (!changed || noMotion || node === null) return;
+    return playFrames(node, BOUNCE_FRAMES, { duration: BOUNCE_MS, ease: EASE_OUT });
+  }, [bounce, noMotion]);
+  const text = shown === null ? null : `${shown.xp} of ${shown.xpForNext} XP`;
+  const fill = shown === null ? 0 : Math.min(1, Math.max(0, shown.xp / shown.xpForNext));
+  const name = shown === null || text === null ? `Level: ${KIT_COPY.notCounted}` : `Level ${shown.level}, ${text}`;
   return (
-    <div className={cx(s.pill, s.level)} role="group" aria-label={`Level ${level}, ${text}`} data-kit-part="level">
-      <div className={s.hex} data-kit="hex" aria-hidden="true">
+    <div className={cx(s.pill, s.level)} role="group" aria-label={name} data-kit-part="level">
+      <div ref={badge} className={s.hex} data-kit="hex" aria-hidden="true">
         <HexIcon />
-        <span className={s["hex-num"]}>{level}</span>
+        <span className={s["hex-num"]}>{shown === null ? DASH : shown.level}</span>
       </div>
       <div className={s.xp}>
-        <p className={s["xp-label"]} aria-hidden="true">{`${xp} / ${xpForNext} XP`}</p>
-        <div className={s["xp-track"]} role="progressbar" aria-label={KIT_COPY.experience} aria-valuemin={0} aria-valuemax={xpForNext} aria-valuenow={xp} aria-valuetext={text}>
-          <i className={s["xp-fill"]} style={{ "--k": fill } as CSSProperties} />
+        <p className={s["xp-label"]} aria-hidden="true">{shown === null ? DASH : `${shown.xp} / ${shown.xpForNext} XP`}</p>
+        <div
+          className={s["xp-track"]}
+          {...(shown === null || text === null
+            ? { "aria-hidden": true }
+            : { role: "progressbar", "aria-label": KIT_COPY.experience, "aria-valuemin": 0, "aria-valuemax": shown.xpForNext, "aria-valuenow": shown.xp, "aria-valuetext": text })}
+        >
+          <i className={cx(s["xp-fill"], shown?.snap === true && s["is-snap"])} style={{ "--k": fill } as CSSProperties} />
         </div>
       </div>
     </div>
@@ -102,7 +133,7 @@ function spoken(label: string, value: number | null): string {
 
 /** The coins sign. */
 export function CoinsSign({ value, reduced = false }: CountSignProps): ReactElement {
-  const ref = usePop<HTMLDivElement>(value, reduced, true);
+  const ref = usePop<HTMLDivElement>(value, useKitReduced(reduced), true);
   return (
     <div ref={ref} className={cx(s.pill, s.stat, s["coin-chip"])} role="group" aria-label={spoken(KIT_COPY.coins, value)} data-kit-part="coins">
       <CoinIcon />
@@ -113,7 +144,7 @@ export function CoinsSign({ value, reduced = false }: CountSignProps): ReactElem
 
 /** The crops sign. The world flies harvest sparkles to the element marked data-kit-target="crops". */
 export function CropsSign({ value, reduced = false }: CountSignProps): ReactElement {
-  const ref = usePop<HTMLDivElement>(value, reduced, false);
+  const ref = usePop<HTMLDivElement>(value, useKitReduced(reduced), false);
   return (
     <div ref={ref} className={cx(s.pill, s.stat)} role="group" aria-label={spoken(KIT_COPY.crops, value)} data-kit-target="crops" data-kit-part="crops">
       <WheatIcon />

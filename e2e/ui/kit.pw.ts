@@ -13,6 +13,8 @@ import { auditScreen } from "./helpers/screenAudit";
  */
 const SHOTS_DIR = path.join(process.cwd(), "proof", "M2", "play", "ui", "work", "kit");
 const SETTLE_MS = 700;
+/** The results card staggers its rows, then counts up and shows the XP chip (about 2.4 s). */
+const RESULTS_SETTLE_MS = 2800;
 
 async function open(page: Page, state: KitState): Promise<string[]> {
   const errors: string[] = [];
@@ -25,7 +27,7 @@ async function open(page: Page, state: KitState): Promise<string[]> {
   await page.evaluate(async () => {
     await document.fonts.ready;
   });
-  await page.waitForTimeout(SETTLE_MS);
+  await page.waitForTimeout(state === "passed" ? RESULTS_SETTLE_MS : SETTLE_MS);
   if (state === "night") await page.keyboard.press("Tab");
   return errors;
 }
@@ -69,4 +71,11 @@ test("keyboard focus shows the two-tone ring on a control", async ({ page }) => 
   expect(style.outline).toBe("solid");
   expect(style.width).toBe("3px");
   expect(style.shadow).toContain("255, 246, 227");
+});
+
+test("the loading veil shows its status and makes the screen inert", async ({ page }) => {
+  await open(page, "veil");
+  await expect(page.getByRole("status").filter({ hasText: "Loading the island" })).toBeVisible();
+  const inert = await page.locator("[data-kit-root]").evaluate((el) => el.hasAttribute("inert"));
+  expect(inert).toBe(true);
 });

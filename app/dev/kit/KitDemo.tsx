@@ -39,6 +39,7 @@ export function KitDemo({ state }: { readonly state: KitState }): ReactElement {
   const [folded, setFolded] = useState(start.folded);
   const [resultsOpen, setResultsOpen] = useState(start.passed);
   const [running, setRunning] = useState(start.running);
+  const [winding, setWinding] = useState(start.winding);
   const status = running ? { text: "Running…", kind: "running" as const } : start.passed ? { text: "Passed", kind: "pass" as const } : { text: "Ready", kind: "idle" as const };
   return (
     <div style={{ position: "fixed", inset: 0, background: start.night ? SKY_COLOUR.night : SKY_COLOUR.golden }}>
@@ -53,8 +54,9 @@ export function KitDemo({ state }: { readonly state: KitState }): ReactElement {
         sky={{ open: skyOpen, onToggle: () => setSkyOpen((open) => !open), time, onTime: setTime, cycle, onCycle: setCycle, weather, onWeather: setWeather }}
         sound={{ muted, onToggle: () => setMuted((value) => !value) }}
         code={{ fileName: "Strategy.java", tag: "Scripted demo", code: SAMPLE_CODE, status, folded, onFoldChange: setFolded }}
-        run={{ state: running ? "running" : "idle", progress: 0.45, phase: running ? "Planting" : null, onRun: () => { setRunning(true); setFolded(true); } }}
+        run={{ state: running ? "running" : winding ? "winding" : "idle", progress: 0.45, phase: running ? "Planting" : null, onRun: () => { setWinding(false); setRunning(true); setFolded(true); } }}
         results={{ open: resultsOpen, rows: PASSED_ROWS, xp: 60, onAgain: () => setResultsOpen(false), onClose: () => setResultsOpen(false) }}
+        veil={start.veil ? { text: "Loading the island\u2026" } : null}
         view={{ onTour: () => undefined, onReset: () => undefined }}
       />
     </div>

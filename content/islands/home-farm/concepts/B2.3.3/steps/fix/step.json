@@ -1,0 +1,25 @@
+{
+  "id": "B2.3.3/fix",
+  "kind": "fix",
+  "concept": "B2.3.3",
+  "title": "One Tile Short",
+  "wrapper": "strategy-body",
+  "goal": "This loop should plant corn on 4 tiles: (0, 0) to (3, 0). It has 1 bug. Find it and fix it.",
+  "symptom": "Bossy plants one tile too few.",
+  "hints": [
+    "Count how many times the loop runs. It runs once for each value of i, from the start value until i < 4 is false.",
+    "The loop starts i at 1, so i is 1, then 2, then 3: only 3 runs. The loop needs 4 runs.",
+    "for (int i = ________; i < 4; i++) {"
+  ],
+  "bugLines": [1],
+  "features": [],
+  "compare": { "ops": "equal", "position": false, "ticks": false },
+  "cases": {
+    "call": { "run": true },
+    "plot": { "width": [8, 10], "height": [1, 3] },
+    "tickLimit": 600
+  },
+  "fakes": [
+    { "name": "runs-five-times", "why": "Starts i at 0 but also changes the test to i <= 4, so the loop runs 5 times and plants (4, 0) too." }
+  ]
+}

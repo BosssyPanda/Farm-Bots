@@ -1,0 +1,25 @@
+{
+  "id": "B2.3.3/write",
+  "kind": "write",
+  "concept": "B2.3.3",
+  "title": "Write the Loop",
+  "wrapper": "strategy-body",
+  "goal": "The pumpkin belongs on (5, 0). Write a loop, 3 lines at most, that moves Bossy east 5 times.",
+  "hints": [
+    "The plant line runs after your loop, on the tile where Bossy stops. Bossy starts on (0, 0), so 5 moves east end on (5, 0).",
+    "A for loop repeats the lines between its braces. Put 1 move east between the braces, and make the loop run 5 times.",
+    "for (int i = 0; i < ________; i++) {\n    drone.________();\n}"
+  ],
+  "features": [],
+  "maxLines": 3,
+  "compare": { "ops": "equal", "position": false, "ticks": false },
+  "cases": {
+    "call": { "run": true },
+    "plot": { "width": [8, 10], "height": [1, 3] },
+    "tickLimit": 600
+  },
+  "fakes": [
+    { "name": "four-moves", "why": "The loop runs 4 times, so the pumpkin lands one tile short, on (4, 0)." },
+    { "name": "three-plain-moves", "why": "No loop: 3 plain moves are all that fit in 3 lines, so the pumpkin lands on (3, 0)." }
+  ]
+}

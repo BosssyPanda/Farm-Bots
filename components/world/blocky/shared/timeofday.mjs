@@ -1,0 +1,103 @@
+// Ported as written from the founder-approved look sample (look-samples commit 6362a5d, shared/timeofday.js). Changes: D0. To re-sync: copy the file again and re-apply the named changes.
+// Time-of-day presets (BRIEF.md section 5) and blending between them.
+// Angles in degrees. Azimuth 0 = the light sits due south (+z); positive swings east (+x), negative west.
+// "key" is the light that casts shadows. "disc" is where the painted sun or moon sits in the sky:
+// kept low and in frame while the key light stays high enough to leave the crop field readable.
+
+import * as THREE from 'three';
+import { lerp, smoothstep } from './util.mjs';
+
+export const PRESETS = {
+  golden: {
+    keyAz: -67, keyEl: 30, discAz: -148, discEl: 4.2, moon: 0,
+    sun: 0xffb56e, sunPower: 4.6,
+    hemiSky: 0xaab4ff, hemiGround: 0xd88e6c, hemiPower: 1.7,
+    skyTop: 0x2e3f8f, skyMid: 0xc4628f, skyHorizon: 0xff9d58, skyDeep: 0x5d4388, skyGlow: 0xffa64d, glowPower: 0.8,
+    fog: 0xd97e86, fogNear: 220, fogFar: 900,
+    cloud: 0xfff0e0, cloudGlow: 0x6a4468,
+    emissive: 1.15, lamps: 0.3, stars: 0, night: 0,
+    water: 0xfff0e0, exposure: 1.0, disc: 0xffe2a8, discPower: 9.0,
+  },
+  day: {
+    keyAz: -42, keyEl: 56, discAz: -148, discEl: 5.2, moon: 0,
+    sun: 0xfff1d8, sunPower: 4.2,
+    hemiSky: 0xc9deff, hemiGround: 0xa9b78e, hemiPower: 1.8,
+    skyTop: 0x1f6fe0, skyMid: 0x4f9ff0, skyHorizon: 0x9fd2fb, skyDeep: 0x2f7ad8, skyGlow: 0xffffff, glowPower: 0.32,
+    fog: 0x6fb4f4, fogNear: 240, fogFar: 950,
+    cloud: 0xffffff, cloudGlow: 0x86a8e0,
+    emissive: 0.15, lamps: 0.0, stars: 0, night: 0,
+    water: 0xffffff, exposure: 1.0, disc: 0xfff6dc, discPower: 6.0,
+  },
+  dusk: {
+    keyAz: -112, keyEl: 14, discAz: -148, discEl: 1.2, moon: 0,
+    sun: 0xff9a78, sunPower: 2.0,
+    hemiSky: 0x9a86e0, hemiGround: 0x7a5270, hemiPower: 1.45,
+    skyTop: 0x2f2670, skyMid: 0xb45e98, skyHorizon: 0xff8f68, skyDeep: 0x4a3474, skyGlow: 0xff9a6a, glowPower: 1.3,
+    fog: 0x9c6791, fogNear: 170, fogFar: 720,
+    cloud: 0xf2aebe, cloudGlow: 0x5c3d72,
+    emissive: 2.6, lamps: 1.05, stars: 0.35, night: 0.55,
+    water: 0xe0b0c8, exposure: 1.05, disc: 0xff9e70, discPower: 5.0,
+  },
+  night: {
+    keyAz: 38, keyEl: 42, discAz: -148, discEl: 4.6, moon: 1,
+    sun: 0x9db7ff, sunPower: 1.5,
+    hemiSky: 0x3d4a78, hemiGround: 0x20253c, hemiPower: 1.2,
+    skyTop: 0x090e20, skyMid: 0x121a36, skyHorizon: 0x1b2647, skyDeep: 0x080b18, skyGlow: 0x7f9be0, glowPower: 0.5,
+    fog: 0x11172a, fogNear: 160, fogFar: 700,
+    cloud: 0x343946, cloudGlow: 0x0d101b,
+    emissive: 3.4, lamps: 1.7, stars: 1, night: 1,
+    water: 0x7088cc, exposure: 1.1, disc: 0xdfe8ff, discPower: 3.2,
+  },
+};
+
+const COLOR_KEYS = ['sun', 'hemiSky', 'hemiGround', 'skyTop', 'skyMid', 'skyHorizon', 'skyDeep', 'skyGlow', 'fog', 'cloud', 'cloudGlow', 'water', 'disc'];
+const NUMBER_KEYS = ['keyEl', 'discEl', 'moon', 'sunPower', 'hemiPower', 'glowPower', 'fogNear', 'fogFar', 'emissive', 'lamps', 'stars', 'night', 'exposure', 'discPower'];
+const ANGLE_KEYS = ['keyAz', 'discAz'];
+
+const _a = new THREE.Color();
+const _b = new THREE.Color();
+
+export function makeEnv() {
+  const env = {};
+  for (const k of COLOR_KEYS) env[k] = new THREE.Color();
+  for (const k of NUMBER_KEYS) env[k] = 0;
+  for (const k of ANGLE_KEYS) env[k] = 0;
+  env.keyDir = new THREE.Vector3();
+  env.discDir = new THREE.Vector3();
+  return env;
+}
+
+function dir(out, azDeg, elDeg) {
+  const az = THREE.MathUtils.degToRad(azDeg);
+  const el = THREE.MathUtils.degToRad(elDeg);
+  return out.set(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
+}
+
+function lerpAngle(a, b, t) {
+  let d = ((b - a + 540) % 360) - 180;
+  return a + d * t;
+}
+
+// Writes the blend of presets a and b (0 = a, 1 = b) into env.
+export function blendEnv(env, a, b, t) {
+  const A = PRESETS[a];
+  const B = PRESETS[b];
+  for (const k of COLOR_KEYS) env[k].copy(_a.setHex(A[k])).lerp(_b.setHex(B[k]), t);
+  for (const k of NUMBER_KEYS) env[k] = lerp(A[k], B[k], t);
+  for (const k of ANGLE_KEYS) env[k] = lerpAngle(A[k], B[k], t);
+  dir(env.keyDir, env.keyAz, env.keyEl);
+  dir(env.discDir, env.discAz, env.discEl);
+  return env;
+}
+
+// The optional day cycle: golden -> dusk -> night -> day -> golden over `period` seconds.
+const CYCLE = ['golden', 'dusk', 'night', 'day'];
+export function cycleEnv(env, seconds, period = 120) {
+  const u = ((seconds % period) + period) % period / period * CYCLE.length;
+  const i = Math.floor(u);
+  const a = CYCLE[i % CYCLE.length];
+  const b = CYCLE[(i + 1) % CYCLE.length];
+  const t = smoothstep(0.3, 0.9, u - i);
+  blendEnv(env, a, b, t);
+  return t < 0.5 ? a : b;
+}

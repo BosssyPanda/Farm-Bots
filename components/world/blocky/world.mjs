@@ -1,0 +1,272 @@
+// Ported as written from the founder-approved look sample (look-samples commit 6362a5d, blocky/index.js). Changes: D0. To re-sync: copy the file again and re-apply the named changes.
+// Sample A, BLOCKY: assembles the block island, its sky and everything living on it, and reacts to the demo run.
+// The island is built in half-metre blocks; the `land` group scales it to metres.
+
+import * as THREE from 'three';
+import { createMaterials } from './materials.mjs';
+import { buildIsland, buildIslet } from './island.mjs';
+import { createGrowth, createField } from './bits.mjs';
+import { createSky } from './sky.mjs';
+import { createLife } from './life.mjs';
+import { createBossy } from './bossy.mjs';
+import { sailArm } from './buildings/windmill.mjs';
+import { wheelSegment } from './buildings/smalls.mjs';
+import { BLOCK_NAMES } from './grid.mjs';
+import { Particles, launchFirework, FIREWORK_PALETTES, srgb } from './shared/fx.mjs';
+import { mulberry32, ease } from './shared/util.mjs';
+
+const BLOCK = 0.5;
+
+export function createWorld(ctx) {
+  const { scene, bus, tweens, timeline, camera } = ctx;
+  const rnd = mulberry32(20261212 ^ 0x5bd1);
+  const materials = createMaterials();
+  const island = buildIsland();
+  const F = island.field;
+  ctx.field = { x0: F.bx0 * BLOCK, z0: F.bz0 * BLOCK, cols: F.cols, rows: F.rows };
+
+  const land = new THREE.Group();
+  land.name = 'island';
+  land.scale.setScalar(BLOCK);
+  scene.add(land);
+  const addMeshes = (mesh, parent) => {
+    for (const [builder, material, shadows] of [
+      [mesh.solid, materials.block, true],
+      [mesh.water, materials.water, false],
+    ]) {
+      if (builder.empty) continue;
+      const m = new THREE.Mesh(builder.build(), material);
+      m.castShadow = shadows;
+      m.receiveShadow = shadows;
+      if (!shadows) {
+        m.renderOrder = 3;
+        m.userData.noPick = true;
+      }
+      parent.add(m);
+    }
+  };
+  addMeshes(island.mesh, land);
+  land.add(createGrowth(materials.bit, island.kit.bits, island.world));
+
+  const pools = {
+    solid: new Particles(scene, 700),
+    soft: new Particles(scene, 320, { opacity: 0.5 }),
+    glow: new Particles(scene, 3000, { glow: true }),
+  };
+  const field = createField(materials.bit, F, tweens);
+  land.add(field.mesh);
+  const life = createLife({ scene, land, materials, island, parts: { sailArm, wheelSegment }, pools, tweens, audio: ctx.audio });
+  const sky = createSky(scene, 77, { fallAt: life.fallPoint });
+  const A = island.kit.anchors;
+  const metres = (p) => new THREE.Vector3(p[0] * BLOCK, p[1] * BLOCK, p[2] * BLOCK);
+  const bossy = createBossy({ scene, materials, tweens, pools, start: [A.bossy[0] * BLOCK, 0, A.bossy[2] * BLOCK] });
+
+  // Two islets floating beside the island; they bob a little.
+  const islets = [
+    { at: [-30, 4, -6], opts: { radius: 6, seed: 11 } },
+    { at: [29, -3, -14], opts: { radius: 4.6, seed: 29, blossom: true, fall: true } },
+  ].map(({ at, opts }, i) => {
+    const built = buildIslet(opts);
+    const g = new THREE.Group();
+    g.position.set(at[0], at[1], at[2]);
+    const inner = new THREE.Group();
+    inner.scale.setScalar(BLOCK);
+    addMeshes(built.mesh, inner);
+    if (built.kit.bits.length) inner.add(createGrowth(materials.bit, built.kit.bits, built.world));
+    g.add(inner);
+    if (built.fallBox) {
+      const b = built.fallBox;
+      life.addFall(b.x0 * BLOCK, b.x1 * BLOCK, b.z0 * BLOCK, b.z1 * BLOCK, -0.15, 11, g, at[1]);
+    }
+    scene.add(g);
+    return { g, baseY: at[1], phase: i * 2.1 };
+  });
+
+  Object.assign(ctx.points, {
+    waterfall: life.fallPoint,
+    windmillHub: metres(A.hub),
+    barnRoof: metres(A.barnRoof),
+    bossy: bossy.position,
+  });
+
+  // ------------------------------------------------------------ Bossy watches the cursor
+  const pointer = new THREE.Vector2(0, 0);
+  let pointerSeen = false;
+  const ray = new THREE.Raycaster();
+  const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.6);
+  const lookPoint = new THREE.Vector3();
+  window.addEventListener('pointermove', (e) => {
+    pointer.set((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
+    pointerSeen = true;
+  }, { passive: true });
+
+  // ------------------------------------------------------------ the wheat counter, as a point in the world
+  const counterTarget = new THREE.Vector3();
+  const _v = new THREE.Vector3();
+  function updateCounterTarget() {
+    const p = ctx.ui.counterScreenPos();
+    _v.set((p.x / window.innerWidth) * 2 - 1, -(p.y / window.innerHeight) * 2 + 1, 0.5).unproject(camera);
+    _v.sub(camera.position).normalize();
+    counterTarget.copy(camera.position).addScaledVector(_v, 14);
+  }
+
+  // ------------------------------------------------------------ reactions to the run
+  const soil = srgb(0x6b4630);
+  const soilLight = srgb(0x8b6142);
+  const straw = srgb(0xe7bc62);
+  const sparkle = srgb(0xffd27a, 3.6);
+  const sparkleHot = srgb(0xfff2c4, 4.6);
+  const sprout = srgb(0xb8f08a, 1.6);
+  const wave = materials.shared.uWave.value;
+  const f = ctx.field;
+  let flash = 1;
+
+  bus.on('run:start', () => field.clear());
+  bus.on('tile:plant', ({ c, r, x, z }) => {
+    field.plant(c, r);
+    for (let i = 0; i < 6; i++) {
+      pools.solid.spawn({
+        x: x + (rnd() - 0.5) * 0.4, y: 0.08, z: z + (rnd() - 0.5) * 0.4,
+        vx: (rnd() - 0.5) * 2.4, vy: 1.6 + rnd() * 1.6, vz: (rnd() - 0.5) * 2.4,
+        life: 0.5, size: 0.1, endSize: 0.04, gravity: 9.5, spin: 6, color: i % 2 ? soil : soilLight,
+      });
+    }
+    pools.glow.spawn({ x, y: 0.3, z, vy: 0.6, life: 0.3, size: 0.34, endSize: 0.02, color: sprout });
+  });
+  bus.on('run:phase', ({ phase }) => {
+    if (phase !== 'grow') return;
+    // A golden wave crosses the field from the west; each tile ripens as it passes.
+    wave.set(-60, f.z0 + f.rows / 2, 60 + f.x0 - 5, 1);
+    tweens.to(wave, { z: 60 + f.x0 + f.cols + 5 }, { duration: 1.6, ease: ease.linear, onDone: () => (wave.w = 0) });
+    for (let r = 0; r < f.rows; r++) {
+      for (let c = 0; c < f.cols; c++) {
+        if (field.tile(c, r).stage === 0) continue;
+        const when = ((c + 5.5) / (f.cols + 10)) * 1.6;
+        timeline.at(when, () => {
+          field.grow(c, r, 2);
+          pools.glow.spawn({ x: f.x0 + c + 0.5, y: 0.5, z: f.z0 + r + 0.5, vy: 1.2, life: 0.5, size: 0.2, endSize: 0.02, color: sparkle });
+        });
+        timeline.at(when + 0.24, () => field.grow(c, r, 3));
+      }
+    }
+  });
+  bus.on('tile:harvest', ({ c, r, x, z }) => {
+    if (!field.harvest(c, r)) return;
+    for (let i = 0; i < 8; i++) {
+      pools.glow.spawn({
+        x: x + (rnd() - 0.5) * 0.5, y: 0.5 + rnd() * 0.5, z: z + (rnd() - 0.5) * 0.5,
+        life: 0.55 + rnd() * 0.3, size: 0.17, endSize: 0.05, delay: i * 0.012,
+        target: counterTarget, arc: 1.2 + rnd() * 1.6, color: i % 3 === 0 ? sparkleHot : sparkle,
+      });
+    }
+    for (let i = 0; i < 4; i++) {
+      pools.solid.spawn({
+        x, y: 0.5, z, vx: (rnd() - 0.5) * 3, vy: 2 + rnd() * 2, vz: (rnd() - 0.5) * 3,
+        life: 0.55, size: 0.09, endSize: 0.03, gravity: 9, spin: 9, color: straw,
+      });
+    }
+  });
+  bus.on('run:win', () => {
+    // Fireworks from the barn roof: seven over four seconds.
+    const from = ctx.points.barnRoof;
+    for (let i = 0; i < 7; i++) {
+      const apex = new THREE.Vector3(-20 + rnd() * 36, 13 + rnd() * 8, -10 + rnd() * 14);
+      timeline.at(0.3 + i * 0.57, () => {
+        ctx.audio.play('firework');
+        launchFirework({
+          glow: pools.glow,
+          at: (d, fn) => timeline.at(d, fn),
+          from,
+          apex,
+          palette: FIREWORK_PALETTES[i % FIREWORK_PALETTES.length],
+          rnd,
+          onBurst: () => {
+            ctx.rig.addTrauma(0.22);
+            life.startle();
+            flash = Math.max(flash, 1.5);
+          },
+        });
+      });
+    }
+    // The golden wave, this time across the whole island, from the middle of the field.
+    timeline.at(0.2, () => {
+      wave.set(f.x0 + f.cols / 2, f.z0 + f.rows / 2, 0, 1);
+      tweens.to(wave, { z: 52 }, { duration: 2.6, ease: ease.outCubic });
+      tweens.to(wave, { w: 0 }, { duration: 0.9, delay: 1.9, ease: ease.linear });
+    });
+    life.celebrate();
+    // Every window flashes on.
+    const o = { v: 1 };
+    tweens.to(o, { v: 2.6 }, { duration: 0.25, ease: ease.outCubic, onUpdate: () => (flash = o.v) });
+    tweens.to(o, { v: 1 }, { duration: 1.6, delay: 0.3, ease: ease.inOutSine, onUpdate: () => (flash = o.v) });
+  });
+
+  // ------------------------------------------------------------ frame
+  let envRef = null;
+  function applyEnv(env) {
+    envRef = env;
+    sky.apply(env);
+    materials.shared.uBlockGain.value = env.lamps;
+    materials.shared.uWet.value = env.rain;
+    materials.shared.uWind.value = env.wind;
+    const w = materials.water.uniforms;
+    w.uLight.value.copy(env.water).multiplyScalar(0.55 + 0.45 * (1 - env.night));
+    w.uGlow.value = env.night;
+  }
+
+  function update(dt, t) {
+    materials.shared.uTime.value = t;
+    if (envRef) {
+      flash = Math.max(1, flash - dt * 1.2);
+      materials.shared.uEmissiveGain.value = (envRef.emissive + 0.6 * (flash - 1)) * flash;
+    }
+    if (pointerSeen && !ctx.demo?.running) {
+      ray.setFromCamera(pointer, camera);
+      if (ray.ray.intersectPlane(groundPlane, lookPoint)) bossy.lookAt(lookPoint);
+    } else {
+      bossy.lookAt(null);
+    }
+    updateCounterTarget();
+    field.update();
+    bossy.update(dt, t);
+    life.update(dt, t, ctx.env, bossy.position);
+    for (const pool of Object.values(pools)) pool.update(dt);
+    sky.update(t, ctx.renderer.getPixelRatio());
+    for (const it of islets) it.g.position.y = it.baseY + Math.sin(t * 0.45 + it.phase) * 0.28;
+  }
+
+  return {
+    name: 'A · Blocky',
+    bossy,
+    field,
+    life,
+    island,
+    materials,
+    applyEnv,
+    update,
+    // For still pictures: fill the field without playing the run.
+    presetField(kind) {
+      if (kind === 'ripe') field.preset(() => 3);
+      else if (kind === 'sprout') field.preset(() => 1);
+      else if (kind === 'mixed') field.preset((c, r) => (r < 3 ? 3 : r < 5 ? 2 : r < 7 ? 1 : 0));
+      else field.clear();
+    },
+    inventory() {
+      return {
+        ...island.kit.inventory,
+        islets: islets.length,
+        birds: life.counts.birds,
+        chickens: life.counts.hens,
+        'lantern glows': life.counts.glows,
+        fireflies: life.counts.fireflies,
+        'rain streaks': life.counts.rain,
+        clouds: sky.clouds,
+        'cloud blocks': sky.cloudCount,
+        stars: 1800,
+        bossy: 1,
+        'block colours': BLOCK_NAMES.length - 1,
+        'small plant cubes': island.kit.bits.length,
+      };
+    },
+  };
+}

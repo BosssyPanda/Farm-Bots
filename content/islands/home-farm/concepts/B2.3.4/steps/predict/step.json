@@ -39,7 +39,7 @@
       {
         "text": "10",
         "value": 10,
-        "slip": "That is the number that went in. The method hands back what the return line works out."
+        "slip": "That is the number that went in. The method returns what the return line works out."
       },
       {
         "text": "25",

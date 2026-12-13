@@ -4,7 +4,7 @@
   "concept": "B1.1.3",
   "title": "Write the Rule",
   "wrapper": "none",
-  "goal": "border hands back how many tiles lie on the edge of a square field: border(2) is 4, border(3) is 8 and border(4) is 12. Write the 1 line that works for any side of 2 or more.",
+  "goal": "border returns how many tiles lie on the edge of a square field: border(2) is 4, border(3) is 8 and border(4) is 12. Write the 1 line that works for any side of 2 or more.",
   "hints": [
     "See how the answer changes when the side grows by 1. The side is multiplied by that number.",
     "The answer grows by 4 each time, so start from 4 * side. Check that against border(2), then take away what is too much.",

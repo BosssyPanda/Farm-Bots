@@ -4,7 +4,7 @@
   "concept": "B2.1.3",
   "title": "Try and Catch",
   "wrapper": "none",
-  "goal": "The method seeds hands back the number in the text, or 0 when the text is not a number. Fill the blanks.",
+  "goal": "The method seeds returns the number in the text, or 0 when the text is not a number. Fill the blanks.",
   "field": {
     "width": 5,
     "height": 1

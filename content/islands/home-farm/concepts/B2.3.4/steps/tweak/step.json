@@ -6,7 +6,7 @@
   "wrapper": "none",
   "goal": "This code plants corn on (2, 0). Change 1 number so the corn lands on (4, 0).",
   "hints": [
-    "The method half hands back its number divided by 2. Look at the number the call on line 3 gives it."
+    "The method half returns its number divided by 2. Look at the number the call on line 3 gives it."
   ],
   "features": [],
   "compare": {

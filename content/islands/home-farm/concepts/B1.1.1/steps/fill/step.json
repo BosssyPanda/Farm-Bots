@@ -4,7 +4,7 @@
   "concept": "B1.1.1",
   "title": "Write a Test",
   "wrapper": "none",
-  "goal": "A test is written crops:packs. Exactly size crops make 1 pack. Fill the blanks so test(4) hands back 4:1.",
+  "goal": "A test is written crops:packs. Exactly size crops make 1 pack. Fill the blanks so test(4) returns 4:1.",
   "field": {
     "width": 5,
     "height": 1

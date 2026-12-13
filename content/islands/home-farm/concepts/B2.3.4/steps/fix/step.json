@@ -4,11 +4,11 @@
   "concept": "B2.3.4",
   "title": "The Wrong Number Comes Back",
   "wrapper": "none",
-  "goal": "The method crates should hand back how many full crates of 8 the apples fill: crates(20) is 2. It has 1 bug. Find it and fix it.",
-  "symptom": "The method hands back the wrong number.",
+  "goal": "The method crates should return how many full crates of 8 the apples fill: crates(20) is 2. It has 1 bug. Find it and fix it.",
+  "symptom": "The method returns the wrong number.",
   "hints": [
-    "Read the method line by line with apples as 20. Which value does the last line hand back?",
-    "Line 3 works out the answer and keeps it in full. Line 4 hands back apples, the number that came in.",
+    "Read the method line by line with apples as 20. Which value does the last line return?",
+    "Line 3 works out the answer and keeps it in full. Line 4 returns apples, the number that came in.",
     "return ________;"
   ],
   "bugLines": [

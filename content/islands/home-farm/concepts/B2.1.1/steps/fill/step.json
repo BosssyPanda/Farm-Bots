@@ -22,7 +22,7 @@
       "accepted": [
         "Crop"
       ],
-      "otherwise": "A variable line starts with its type. harvest hands back a Crop."
+      "otherwise": "A variable line starts with its type. harvest returns a Crop."
     },
     {
       "accepted": [

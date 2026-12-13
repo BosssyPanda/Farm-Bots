@@ -4,7 +4,7 @@
   "concept": "B1.1.1",
   "title": "Test Both Sides",
   "wrapper": "none",
-  "goal": "tests hands back 2 tests, each crops:packs, with 1 space between them: 1 crop short of a full pack, then exactly a full pack. tests(4) is \"3:0 4:1\". Write the 1 line.",
+  "goal": "tests returns 2 tests, each crops:packs, with 1 space between them: 1 crop short of a full pack, then exactly a full pack. tests(4) is \"3:0 4:1\". Write the 1 line.",
   "hints": [
     "Work out the 2 tests for packs of 4 first: 3 crops make 0 packs and 4 crops make 1. Then see which numbers change with the size.",
     "Join the parts with +. Put size - 1 in brackets, so it is worked out before it is joined to the text.",

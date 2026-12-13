@@ -4,10 +4,10 @@
   "concept": "B1.1.2",
   "title": "Reuse a Part",
   "wrapper": "none",
-  "goal": "Each tile needs 4 litres of water, and the method tiles already counts the tiles. Write the 1 line of waterNeeded that hands back the litres. Call tiles in it.",
+  "goal": "Each tile needs 4 litres of water, and the method tiles already counts the tiles. Write the 1 line of waterNeeded that returns the litres. Call tiles in it.",
   "hints": [
-    "The method tiles already works out how many tiles the field has. A call to tiles gives that number, so the sum is not written again.",
-    "Call tiles with rows and columns, multiply the answer by 4, and hand the result back.",
+    "The method tiles already works out how many tiles the field has. A call to tiles returns that number, so the sum is not written again.",
+    "Call tiles with rows and columns, multiply the answer by 4, and return the result.",
     "return 4 * ________(rows, ________);"
   ],
   "features": [],

@@ -4,7 +4,7 @@
   "concept": "B2.1.4",
   "title": "The Missing Line",
   "wrapper": "none",
-  "goal": "lastRun should hand back how many R tiles end the row: lastRun(\"RUR\") is 1, but it gives 2. Trace run, then write the 1 missing line in the else block.",
+  "goal": "lastRun should return how many R tiles end the row: lastRun(\"RUR\") is 1, but it returns 2. Trace run, then write the 1 missing line in the else block.",
   "hints": [
     "Trace the row RUR. Write down run after each letter. What should happen to run when the letter is U?",
     "A U breaks the run, so the count must start again from 0. The else block runs for every U.",

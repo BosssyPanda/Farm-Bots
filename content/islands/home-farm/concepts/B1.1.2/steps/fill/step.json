@@ -4,7 +4,7 @@
   "concept": "B1.1.2",
   "title": "Build It From Parts",
   "wrapper": "none",
-  "goal": "The method profit hands back the coins earned minus the coins spent. It is built from 2 smaller methods. Fill the blanks.",
+  "goal": "The method profit returns the coins earned minus the coins spent. It is built from 2 smaller methods. Fill the blanks.",
   "field": {
     "width": 5,
     "height": 1

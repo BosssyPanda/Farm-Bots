@@ -4,7 +4,7 @@
   "concept": "B1.1.1",
   "title": "Just Below the Edge",
   "wrapper": "none",
-  "goal": "Packs hold size crops. edgeTest should hand back the largest number of crops that still makes 0 full packs: edgeTest(4) is 3. Change 1 sign.",
+  "goal": "Packs hold size crops. edgeTest should return the largest number of crops that still makes 0 full packs: edgeTest(4) is 3. Change 1 sign.",
   "hints": [
     "A full pack needs size crops. Look at whether the code goes above that number or below it."
   ],

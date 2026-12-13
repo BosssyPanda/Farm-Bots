@@ -4,7 +4,7 @@
   "concept": "B1.1.1",
   "title": "Does It Meet the Spec?",
   "wrapper": "none",
-  "goal": "The spec: packs hands back how many full packs of 4 the crops fill. This test sits on the edge: exactly 4 crops. Trace the code, not the spec.",
+  "goal": "The spec: packs returns how many full packs of 4 the crops fill. This test sits on the edge: exactly 4 crops. Trace the code, not the spec.",
   "field": {
     "width": 5,
     "height": 1
@@ -29,7 +29,7 @@
       {
         "text": "4",
         "value": 4,
-        "slip": "The method hands back a number of packs, not the crops that went in."
+        "slip": "The method returns a number of packs, not the crops that went in."
       },
       {
         "text": "1",

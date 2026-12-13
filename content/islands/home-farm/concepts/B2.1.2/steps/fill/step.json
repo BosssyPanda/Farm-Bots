@@ -4,7 +4,7 @@
   "concept": "B2.1.2",
   "title": "Read the First Letter",
   "wrapper": "none",
-  "goal": "The method startsWithC hands back true when the name starts with C. Fill the blanks.",
+  "goal": "The method startsWithC returns true when the name starts with C. Fill the blanks.",
   "field": {
     "width": 5,
     "height": 1

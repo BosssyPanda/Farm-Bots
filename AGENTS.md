@@ -273,7 +273,7 @@ Fate of the v1 files:
 
 **Abuse protection**
 - BotID Basic (`botid`, M1 step 8): `initBotId` in `instrumentation-client.ts` wraps `window.fetch` before any app code runs, and `checkBotId()` is the route's first check, on Vercel only (`VERCEL` set, the switch runner selection reads). Off Vercel (`next dev`, and `next start` for the browser tests) BotID cannot classify, so the check is skipped; on Vercel a `checkBotId` failure is a 500, never a pass. The project's BotID setting is Basic (free).
-- Hobby's single WAF rate-limit rule: 60 requests per 60 s per IP on `POST /api/run`.
+- Hobby's single WAF rate-limit rule: 60 requests per 60 s per IP on `POST /api/run`. Live since 2026-12-13 as custom rule "Rate limit run API" (path equals `/api/run` and method `POST`, fixed window, keyed by IP, answering 429), published after the user approved the exact rule; it covers production and every preview.
 - Request body ≤ 256 KB.
 - 8 run slots per server instance (`lib/runner/slots.ts`; Hobby's sandbox concurrency limit is 10): the 9th concurrent run gets 429 `runner_busy` at once, with no queue.
 - A 429 from `Sandbox.create`, after the SDK's own retries (up to about 15 s), answers `runner_busy` and is logged in one line with its Retry-After. `quota_exhausted` is defined but not produced yet: no source says which error a spent quota gives, so until one is seen in the logs a spent quota shows as `runner_busy` (if Vercel answers 429) or as `infra_error` with its HTTP status.
@@ -751,7 +751,7 @@ The step table also cites bug IDs from the plan's audit. [docs/bugs.md](docs/bug
 | 9 | SaveV2, migration notice, reducer, export/import; the world simulation, crops and research wait for the deeper pass (§2 "Save scope") | Identical code run 3 times earns 1 credit; export→import round-trips exactly; bad checksum or newer schema rejected; 2d-arrays stall impossible (fixes the mastery bugs; the moisture-0 fix comes with the world simulation; bug S8 is refuted, so only SaveV2's `long` tick is needed) |
 | 10 | Client wiring: single-flight RunController that commits the SaveV2 change when the reply arrives, the client save store, `run.call` (the visible call of a method challenge, at the play lane's request), `objectiveId` echoed, catalog bundled at build. Playback ≤ 20 s with skip is the play lane's (M2). The v1 page and its write-the-line drills are not rewired: the page runs v1 content and leaves at play's cutover, and drills come in the deeper pass (§2 "Breadth-first") | C3, C5, C6 and C15's rules pass as RunController tests (`tests/backend/`, `tests/frontend-state.test.ts`): one run at a time; the save commits when the reply arrives, never from a reply for another objective; a non-ok result never changes passes, mastery, saved code or the world (its failing test is written before step 6); crash and endless-loop runs move only the help counters (§2 "Crash runs"). C1, C2, C4 and C7 live in the v1 page and drills and leave with them at cutover |
 | 11 | Debug-run backend: **moved to M2 step 5** (spike S3 failed; instrumentation tracer per §5.4) | 10 golden traces match their expected trace tables and the JDI oracle |
-| 12 | Proof pack. The **production ask** (enable the sandbox runner in production, BotID, WAF rule, fast-forward `main`) moves to the first go-live: Home Farm first (user rulings 2026-12-08 and 2026-12-12) | Layer-1 suite green; preview walkthrough; the live smoke test (layer 4) follows the go-ahead at the first go-live |
+| 12 | Proof pack. The **production ask** (enable the sandbox runner in production, BotID, fast-forward `main`; the WAF rule is already live since 2026-12-13) moves to the first go-live: Home Farm first (user rulings 2026-12-08 and 2026-12-12) | Layer-1 suite green; preview walkthrough; the live smoke test (layer 4) follows the go-ahead at the first go-live |
 
 | Spike | Pass | Fail → fallback |
 |---|---|---|
@@ -868,7 +868,7 @@ Every milestone runs layers 1-2; M9 and M16 run all four.
 | Any dependency not on the list | Ask |
 | Asset downloads (Poly Haven CC0 HDRIs/textures) | Ask per batch, listing filename, source and size |
 | GitHub push + private Vercel preview per milestone | Approved (never `main`) |
-| Hobby WAF rate-limit rule | Approved to apply via CLI after showing the user the exact rule (M1 step 8; also listed in the step-12 production ask) |
+| Hobby WAF rate-limit rule | Approved to apply via CLI after showing the user the exact rule (M1 step 8). Applied 2026-12-13 after the user's yes ("Apply it now"), so the step-12 production ask no longer includes it |
 | Production deploy, alias rename, enabling Sandbox in production, fast-forwarding `main` | **Explicit go-ahead each time** |
 | Changing Deployment Protection | Ask first |
 | Any paid tier, new external service or account (e.g. a rate-limit store if Hobby WAF lacks rate limits) | **Hard stop, ask** |

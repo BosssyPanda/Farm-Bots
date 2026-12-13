@@ -1,0 +1,16 @@
+# A generic new with constructor arguments still checks its type arguments: Thread is denied.
+group: threads
+feature: java.arraylist | market-1 | Stock the Stall | Market Town
+unlocked: java.arraylist
+wrapper: none
+expect: deny:not-allowed
+at: 5:40
+message: java.lang.Thread
+--- Strategy.java
+import java.util.ArrayList;
+
+public class Strategy {
+    public void run(Drone drone, Farm farm) {
+        Object threads = new ArrayList<Thread>(10);
+    }
+}

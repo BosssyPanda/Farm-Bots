@@ -34,7 +34,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 /**
- * The Gate corpus (M1 step 3, blueprint "Gate (step 3)" and "Step 3 review outcomes"): 90 fixtures in
+ * The Gate corpus (M1 step 3, blueprint "Gate (step 3)" and "Step 3 review outcomes"): 95 fixtures in
  * engine/test/farmbots/corpus, 33 of them carried from spike S2 and tagged with the spike's case id. Each runs in process through PlayerCompiler with the standard
  * allowlist and the fixture's own feature registry, unlocked features and structure rules. A denial or a
  * compile error must name the fixture's rule (or javac key) at its file, line and column; an accepted
@@ -52,8 +52,8 @@ import java.util.stream.Stream;
 final class CorpusTests {
     /** Fixtures per group, as the blueprint plans the corpus. */
     static final Map<String, Integer> GROUPS = groups();
-    static final int FIXTURES = 90;
-    static final int ACCEPTS = 15;
+    static final int FIXTURES = 95;
+    static final int ACCEPTS = 18;
     static final int SPIKE_FIXTURES = 33;
     /** AGENTS.md section 8, M1 row 3: these three must pass, with these outcomes. */
     static final Map<String, String> ACCEPTANCE = Map.of(
@@ -71,10 +71,10 @@ final class CorpusTests {
 
     private static Map<String, Integer> groups() {
         Map<String, Integer> groups = new LinkedHashMap<>();
-        groups.put("accept", 10);
-        groups.put("system-runtime", 9);
+        groups.put("accept", 13);
+        groups.put("system-runtime", 10);
         groups.put("reflection", 8);
-        groups.put("threads", 8);
+        groups.put("threads", 9);
         groups.put("io", 9);
         groups.put("throwable", 6);
         groups.put("syntax", 17);
@@ -382,7 +382,7 @@ final class CorpusTests {
             });
             return;
         }
-        kit.test("corpus: 90 fixtures in the blueprint's groups, 15 of them accepted, each strategy body one file", () -> shape(fixtures));
+        kit.test("corpus: 95 fixtures in the blueprint's groups, 18 of them accepted, each strategy body one file", () -> shape(fixtures));
         kit.test("corpus: 33 fixtures carry spike S2's cases, each tagged once in its header with the spike's id", () -> spikeCarried(fixtures));
         kit.test("corpus: the M1 step 3 acceptance fixtures are present with their required outcomes", () -> {
             for (Map.Entry<String, String> required : ACCEPTANCE.entrySet()) {

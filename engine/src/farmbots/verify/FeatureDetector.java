@@ -179,16 +179,21 @@ final class FeatureDetector extends TreePathScanner<Void, Void> {
         scan(node.getEnclosingExpression(), unused);
         scan(node.getTypeArguments(), unused);
         if (node.getIdentifier() instanceof ParameterizedTypeTree) {
-            scanChildren(new TreePath(getCurrentPath(), node.getIdentifier()), ((ParameterizedTypeTree) node.getIdentifier()).getTypeArguments());
+            // Scanned through the path-keeping scan(Tree): scan(TreePath, ...) resets the current path to null when it
+            // returns, which crashed the scans of the constructor arguments below.
+            scan(node.getIdentifier(), unused);
         }
         scan(node.getArguments(), unused);
         return scan(node.getClassBody(), unused);
     }
 
-    private void scanChildren(TreePath parent, List<? extends Tree> trees) {
-        for (Tree tree : trees) {
-            scan(new TreePath(parent, tree), null);
+    @Override
+    public Void visitParameterizedType(ParameterizedTypeTree node, Void unused) {
+        if (getCurrentPath().getParentPath().getLeaf() instanceof NewClassTree creation && creation.getIdentifier() == node) {
+            // The class being created: its constructor check covers the name, so only the type arguments are scanned.
+            return scan(node.getTypeArguments(), unused);
         }
+        return super.visitParameterizedType(node, unused);
     }
 
     @Override

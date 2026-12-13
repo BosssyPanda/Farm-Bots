@@ -1,0 +1,19 @@
+# new HashSet<Integer>(other): a generic new copying another collection.
+group: accept
+feature: java.hashset | harbor-3 | Find the Duplicates | Harbor
+unlocked: java.hashset
+wrapper: none
+expect: accept
+--- Strategy.java
+import java.util.HashSet;
+
+public class Strategy {
+    public void run(Drone drone, Farm farm) {
+        HashSet<Integer> other = new HashSet<Integer>();
+        other.add(2);
+        HashSet<Integer> copy = new HashSet<Integer>(other);
+        if (copy.contains(2)) {
+            drone.plant(Crop.WHEAT);
+        }
+    }
+}

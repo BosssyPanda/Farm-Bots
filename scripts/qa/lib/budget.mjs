@@ -1,6 +1,9 @@
 /**
- * Bundle budgets (AGENTS.md 6.3): initial JS at most 300 KB gz per route, CSS
- * at most 35 KB gz in total. Read from a Next 15.5 App Router build (.next/).
+ * Bundle budgets (AGENTS.md 6.3; founder rulings 2026-12-13): initial JS at most 150 KB gz on
+ * /title and 300 KB gz on every other route, CSS at most 35 KB gz in total, and the code editor
+ * (Monaco files a first use loads, from public/monaco/vs/) at most 1,200 KB gz. Loads after the
+ * first (400 KB) are checked in a browser: e2e/qa/scripts.pw.ts. Read from a Next 15.5 App Router
+ * build (.next/).
  *
  * First-load JS of a page route = the unique JS files of its page entry in
  * app-build-manifest.json plus every layout, template and boundary entry on its
@@ -18,7 +21,19 @@ import path from "node:path";
 import { gzipSync } from "node:zlib";
 
 export const KB = 1000;
-export const BUDGETS = Object.freeze({ jsPerRouteBytes: 300 * KB, cssTotalBytes: 35 * KB });
+export const BUDGETS = Object.freeze({
+  /** Per-route first-load JS; "default" covers every route not named. */
+  jsFirstLoadBytes: Object.freeze({ "/title": 150 * KB, default: 300 * KB }),
+  cssTotalBytes: 35 * KB,
+  editorBytes: 1200 * KB,
+});
+/** Row name of the editor check in the report. */
+export const EDITOR_ROW = "Editor (on first use)";
+/**
+ * The Monaco files a first use loads, relative to public/monaco/vs: one glob per file, "*" = any
+ * characters but "/". Each must match exactly one file.
+ */
+export const EDITOR_FILES = Object.freeze(["editor-*.js", "toggleHighContrast-*.js", "assets/editorWebWorkerMain-*.js"]);
 /**
  * Routes that are measured and printed but never fail the check, with the reason.
  * A key ending in "/**" covers that path and every route below it, by whole
@@ -151,6 +166,45 @@ export function measureBuild(distDir) {
   };
 }
 
+/**
+ * First-load JS limit of a route.
+ * @param {string} route
+ * @param {Readonly<Record<string, number> & { default: number }>} [limits]
+ */
+export function jsLimitFor(route, limits = BUDGETS.jsFirstLoadBytes) {
+  return Object.hasOwn(limits, route) && route !== "default" ? limits[route] : limits.default;
+}
+
+const REGEX_SPECIAL = /[.+?^${}()|[\]\\]/g;
+/** A file-name glob where "*" is any run of characters, as an anchored RegExp. */
+function globToRegExp(glob) {
+  return new RegExp(`^${glob.split("*").map((part) => part.replace(REGEX_SPECIAL, "\\$&")).join("[^/]*")}$`);
+}
+
+/**
+ * Gzip size of the editor files under `<publicDir>/monaco/vs`. Throws when a pattern matches no file.
+ * @param {string} publicDir
+ * @param {readonly string[]} [patterns]
+ */
+export function measureEditor(publicDir, patterns = EDITOR_FILES) {
+  const base = path.join(publicDir, "monaco", "vs");
+  const files = patterns.map((pattern) => {
+    const slash = pattern.lastIndexOf("/");
+    const dir = slash === -1 ? "" : pattern.slice(0, slash);
+    const name = slash === -1 ? pattern : pattern.slice(slash + 1);
+    const regex = globToRegExp(name);
+    const absDir = path.join(base, dir);
+    const hits = existsSync(absDir)
+      ? readdirSync(absDir, { withFileTypes: true }).filter((entry) => entry.isFile() && regex.test(entry.name))
+      : [];
+    if (hits.length === 0) throw new Error(`editor files: "${pattern}" matches no file under ${absDir}: run npm run build first`);
+    if (hits.length > 1) throw new Error(`editor files: "${pattern}" matches ${hits.length} files under ${absDir}, expected one`);
+    return path.posix.join(dir, hits[0].name);
+  });
+  const bytes = sum(files.map((file) => gzipSize(readFileSync(path.join(base, file)))));
+  return { files, bytes };
+}
+
 function budgetRow(name, bytes, limit, reason) {
   if (!Number.isInteger(bytes) || bytes < 0) throw new RangeError(`${name}: size must be a whole number of bytes`);
   return { name, bytes, limit, enforced: reason === null, over: bytes > limit, note: reason ?? "" };
@@ -172,17 +226,19 @@ export function notEnforcedReason(route, notEnforced = NOT_ENFORCED) {
 }
 
 /**
- * @param {{ routes: readonly { route: string, jsBytes: number }[], cssBytes: number }} measured
- * @param {{ jsPerRouteBytes: number, cssTotalBytes: number }} [budgets]
+ * @param {{ routes: readonly { route: string, jsBytes: number }[], cssBytes: number, editorBytes?: number }} measured
+ * @param {typeof BUDGETS} [budgets]
  * @param {Readonly<Record<string, string>>} [notEnforced]
  */
 export function evaluateBudgets(measured, budgets = BUDGETS, notEnforced = NOT_ENFORCED) {
   const rows = [...measured.routes]
     .sort((a, b) => byText(a.route, b.route))
-    .map((r) => budgetRow(r.route, r.jsBytes, budgets.jsPerRouteBytes, notEnforcedReason(r.route, notEnforced)));
+    .map((r) => budgetRow(r.route, r.jsBytes, jsLimitFor(r.route, budgets.jsFirstLoadBytes), notEnforcedReason(r.route, notEnforced)));
   const css = budgetRow(CSS_TOTAL, measured.cssBytes, budgets.cssTotalBytes, null);
-  const failures = [...rows, css].filter((row) => row.enforced && row.over).map((row) => row.name);
-  return { rows, css, failures, pass: failures.length === 0 };
+  const editor =
+    measured.editorBytes === undefined ? null : budgetRow(EDITOR_ROW, measured.editorBytes, budgets.editorBytes, null);
+  const failures = [...rows, css, ...(editor ? [editor] : [])].filter((row) => row.enforced && row.over).map((row) => row.name);
+  return { rows, css, editor, failures, pass: failures.length === 0 };
 }
 
 const kB = (bytes) => `${(bytes / KB).toFixed(1)} kB`;
@@ -200,7 +256,7 @@ function status(row) {
  */
 export function formatReport(result, meta) {
   const table = [["Route", "First-load JS (gzip)", "Budget", "Status"]].concat(
-    [...result.rows, result.css].map((row) => [row.name, `${kB(row.bytes)} (${grouped(row.bytes)} B)`, kB(row.limit), status(row)]),
+    [...result.rows, result.css, ...(result.editor ? [result.editor] : [])].map((row) => [row.name, `${kB(row.bytes)} (${grouped(row.bytes)} B)`, kB(row.limit), status(row)]),
   );
   const widths = table[0].map((_, col) => Math.max(...table.map((cells) => cells[col].length)));
   const lines = table.map((cells) => cells.map((c, col) => (col === cells.length - 1 ? c : c.padEnd(widths[col]))).join("  "));

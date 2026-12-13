@@ -6,12 +6,16 @@ import { gzipSync } from "node:zlib";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   BUDGETS,
+  EDITOR_FILES,
+  EDITOR_ROW,
   KB,
   NOT_ENFORCED,
   evaluateBudgets,
   formatReport,
   gzipSize,
+  jsLimitFor,
   measureBuild,
+  measureEditor,
   notEnforcedReason,
   parseAppBuildManifest,
   parseAppPathRoutes,
@@ -19,8 +23,8 @@ import {
 } from "@/scripts/qa/lib/budget.mjs";
 
 /**
- * scripts/budget.mjs (AGENTS.md 6.3): first-load JS per route at most 300 KB gz,
- * total CSS at most 35 KB gz. v1's "/" (until cutover) and the /dev/** tools (404 in
+ * scripts/budget.mjs (AGENTS.md 6.3): first-load JS at most 150 KB gz on /title and 300 KB gz
+ * on every other route, total CSS at most 35 KB gz, the editor files at most 1,200 KB gz. v1's "/" (until cutover) and the /dev/** tools (404 in
  * production) are reported but never enforced.
  * The manifest fixtures are hand-made in the shape Next 15.5 writes to .next/.
  */
@@ -96,12 +100,34 @@ describe("route chunks", () => {
 });
 
 describe("budgets", () => {
-  const limit = BUDGETS.jsPerRouteBytes;
+  const limit = BUDGETS.jsFirstLoadBytes.default;
 
-  it("are 300 KB of JS per route and 35 KB of CSS in total, with 1 KB = 1,000 bytes", () => {
+  it("are 150 KB on /title, 300 KB elsewhere, 35 KB of CSS and 1,200 KB of editor, with 1 KB = 1,000 bytes", () => {
     expect(KB).toBe(1000);
-    expect(BUDGETS).toEqual({ jsPerRouteBytes: 300_000, cssTotalBytes: 35_000 });
+    expect(BUDGETS).toEqual({
+      jsFirstLoadBytes: { "/title": 150_000, default: 300_000 },
+      cssTotalBytes: 35_000,
+      editorBytes: 1_200_000,
+    });
+    expect(jsLimitFor("/title")).toBe(150_000);
+    expect(jsLimitFor("/map")).toBe(300_000);
+    expect(jsLimitFor("default")).toBe(300_000);
     expect(NOT_ENFORCED).toEqual({ "/": "v1 page until cutover", "/dev/**": "dev tool, 404 in production" });
+  });
+
+  it("holds /title to 150 KB: passes at the limit, fails one byte over, and /map keeps 300 KB", () => {
+    const title = BUDGETS.jsFirstLoadBytes["/title"];
+    expect(evaluateBudgets({ routes: [{ route: "/title", jsBytes: title }], cssBytes: 0 }).pass).toBe(true);
+    const over = evaluateBudgets({
+      routes: [
+        { route: "/title", jsBytes: title + 1 },
+        { route: "/map", jsBytes: title + 1 },
+      ],
+      cssBytes: 0,
+    });
+    expect(over.failures).toEqual(["/title"]);
+    expect(over.rows[0]).toMatchObject({ name: "/map", limit: 300_000, over: false });
+    expect(over.rows[1]).toMatchObject({ name: "/title", limit: 150_000, over: true });
   });
 
   it("passes at the limit and fails one byte over it", () => {
@@ -213,5 +239,55 @@ describe("gzip sizes from a build folder", () => {
   it("explains a missing build instead of reporting zero", () => {
     scratch = mkdtempSync(path.join(os.tmpdir(), "fb-qa-budget-"));
     expect(() => measureBuild(scratch ?? "")).toThrow(/next build/);
+  });
+});
+
+describe("editor check", () => {
+  const monaco = (): string => path.join(scratch ?? "", "monaco", "vs");
+  const makeMonaco = (skip: readonly string[] = []): Map<string, Buffer> => {
+    scratch = mkdtempSync(path.join(os.tmpdir(), "fb-qa-editor-"));
+    const written = new Map<string, Buffer>();
+    const files = ["editor-AbC12.js", "toggleHighContrast-XyZ.js", "assets/editorWebWorkerMain-Q9.js", "editor.js", "assets/ts.worker-Z.js"];
+    for (const file of files.filter((f) => !skip.includes(f))) {
+      const data = Buffer.from(`/* ${file} */ ${Math.random().toString(36).repeat(300)}`);
+      mkdirSync(path.dirname(path.join(monaco(), file)), { recursive: true });
+      writeFileSync(path.join(monaco(), file), data);
+      written.set(file, data);
+    }
+    return written;
+  };
+
+  it("sums the gzip size of the three first-use files and ignores every other Monaco file", () => {
+    const written = makeMonaco();
+    const result = measureEditor(scratch ?? "");
+    const names = ["editor-AbC12.js", "toggleHighContrast-XyZ.js", "assets/editorWebWorkerMain-Q9.js"];
+    expect(EDITOR_FILES).toHaveLength(3);
+    expect(result.files).toEqual(names);
+    expect(result.bytes).toBe(names.reduce((total, n) => total + gzipSize(written.get(n) ?? Buffer.alloc(0)), 0));
+  });
+
+  it("fails loudly, naming the pattern, when a pattern finds no file", () => {
+    makeMonaco(["toggleHighContrast-XyZ.js"]);
+    expect(() => measureEditor(scratch ?? "")).toThrow(/toggleHighContrast-\*\.js.*matches no file/);
+    makeMonaco(["assets/editorWebWorkerMain-Q9.js"]);
+    expect(() => measureEditor(scratch ?? "")).toThrow(/editorWebWorkerMain-\*\.js/);
+  });
+
+  it("fails when a pattern matches two files, so a stale copy cannot hide", () => {
+    makeMonaco();
+    writeFileSync(path.join(monaco(), "editor-OLD.js"), "x");
+    expect(() => measureEditor(scratch ?? "")).toThrow(/matches 2 files/);
+  });
+
+  it("passes at 1,200,000 B and fails one byte over, as its own row in the report", () => {
+    const limit = BUDGETS.editorBytes;
+    const at = evaluateBudgets({ routes: [], cssBytes: 0, editorBytes: limit });
+    expect(at.pass).toBe(true);
+    expect(at.editor).toMatchObject({ name: EDITOR_ROW, limit, over: false });
+    const over = evaluateBudgets({ routes: [], cssBytes: 0, editorBytes: limit + 1 });
+    expect(over.failures).toEqual([EDITOR_ROW]);
+    const text = formatReport(over, { buildId: "test-build", handlers: [] });
+    expect(text).toMatch(/Editor \(on first use\)\s+1200\.0 kB \(1,200,001 B\)\s+1200\.0 kB\s+OVER by 0\.0 kB/);
+    expect(evaluateBudgets({ routes: [], cssBytes: 0 }).editor).toBeNull();
   });
 });

@@ -11,7 +11,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, describe, expect, it } from "vitest";
-import { CATALOG_PATH, INDEX_PATH, REGISTRY_PATH, generateContent, loadContent } from "../../scripts/content/gen.mjs";
+import { CATALOG_PATH, INDEX_PATH, REGISTRY_PATH, STEP_INDEX_PATH, generateContent, loadContent } from "../../scripts/content/gen.mjs";
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const GEN_SCRIPT = join(REPO_ROOT, "scripts", "content", "gen.mjs");
@@ -115,7 +115,7 @@ describe("content:gen", () => {
   it("writes ContentIndex.java and the catalog, byte-identical on a second run", () => {
     const root = fixture("twice");
     const first = generateContent({ root });
-    expect(first.changed).toEqual([INDEX_PATH, CATALOG_PATH, REGISTRY_PATH]);
+    expect(first.changed).toEqual([INDEX_PATH, CATALOG_PATH, REGISTRY_PATH, STEP_INDEX_PATH]);
     const index = read(root, INDEX_PATH);
     const catalog = read(root, CATALOG_PATH);
     const registry = read(root, REGISTRY_PATH);
@@ -135,7 +135,7 @@ describe("content:gen", () => {
     const root = fixture("keys");
     generateContent({ root });
     const catalog = JSON.parse(read(root, CATALOG_PATH).toString("utf8"));
-    expect(Object.keys(catalog)).toEqual(["catalogVersion", "islands", "objectives", "features", "crops", "api", "research"]);
+    expect(Object.keys(catalog)).toEqual(["catalogVersion", "islands", "objectives", "steps", "concepts", "features", "crops", "api", "research"]);
 
     expect(catalog.islands.map((island) => island.id)).toEqual(["home-farm", "market-town"]);
     expect(catalog.islands[0]).toEqual({
@@ -257,7 +257,7 @@ describe("content:gen", () => {
     const bare = { PATH: "", HOME: process.env.HOME ?? "" };
     const generated = spawnSync(process.execPath, [GEN_SCRIPT, "--root", root], { encoding: "utf8", env: bare });
     expect(generated.status, generated.stderr).toBe(0);
-    expect(generated.stdout).toMatch(/content:gen: 3 files written/);
+    expect(generated.stdout).toMatch(/content:gen: 4 files written/);
 
     const fresh = spawnSync(process.execPath, [GEN_SCRIPT, "--root", root, "--check"], { encoding: "utf8", env: bare });
     expect(fresh.status, fresh.stderr).toBe(0);
@@ -275,7 +275,7 @@ describe("content:gen", () => {
     generateContent({ root });
     const registry = JSON.parse(read(root, REGISTRY_PATH).toString("utf8"));
     const catalog = JSON.parse(read(root, CATALOG_PATH).toString("utf8"));
-    expect(Object.keys(registry)).toEqual(["registryVersion", "islands", "objectives"]);
+    expect(Object.keys(registry)).toEqual(["registryVersion", "islands", "objectives", "steps"]);
     expect(registry.islands.map((i) => Object.keys(i))).toEqual(registry.islands.map(() => ["id", "order", "live", "objectives"]));
     expect(registry.objectives.map((o) => o.id)).toEqual(catalog.objectives.map((o) => o.id));
     for (const objective of registry.objectives) expect(Object.keys(objective)).toEqual(["id", "island", "ib", "unlocks"]);

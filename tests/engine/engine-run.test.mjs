@@ -453,28 +453,23 @@ describe.runIf(runJdkTests)("farmbots.jar run mode", () => {
     }, SLOW_TEST_MS);
   });
 
-  // Main drills the generated content registry (M1 step 5a); the Java suite (DrillCommandTests) also runs
-  // drills on a fixture registry, and content:verify runs every objective's programs on 50 seeds.
+  // Main's drill mode is a lesson step's run (U2 stage 2): it looks the id up in the generated StepIndex. No step
+  // exists in content/ yet, so the real jar answers every drill with a request error; the Java suite
+  // (DrillCommandTests, StepTests) runs the whole step run on fixture steps.
   describe("drill mode", () => {
-    it("drills a real objective: first-sprout's reference passes all 20 cases", () => {
-      const reference = readFileSync(new URL("../../content/islands/home-farm/objectives/first-sprout/solution/Strategy.java", import.meta.url), "utf8");
-      const result = runEngine(request(reference, { mode: "drill", objectiveId: "first-sprout" }), "drill");
-      expect(result.code, result.stderr).toBe(EXIT_OK);
-      const envelope = envelopeOf(result);
-      expect(envelope).toMatchObject({ status: "ok", objectiveId: "first-sprout", run: null });
-      expect(envelope.verdict).toMatchObject({ passed: true, cases: { passed: 20, total: 20 } });
-      expect(envelope.verdict.checks.map((check) => check.id)).toEqual(["completes", "targets-planted", "nothing-else-planted"]);
-    }, SLOW_TEST_MS);
-
-    it("answers a drill for an objective the engine has no spec for with infra_error: exit 2, one stderr line, no id echoed", () => {
-      const result = runEngine(request("drone.moveEast();\n", { mode: "drill", objectiveId: "fixture-shelf-sort" }), "drill");
+    it.each([
+      ["a step id the engine has no run for", "Z9.9/tweak"],
+      ["an objective id, which a drill never takes", "first-sprout"],
+      ["free-plot, which a drill never takes", "free-plot"],
+    ])("answers a drill for %s with infra_error: exit 2, one stderr line, no id echoed", (_label, objectiveId) => {
+      const result = runEngine(request("drone.moveEast();\n", { mode: "drill", objectiveId }), "drill");
       expect(result.code, result.stderr).toBe(EXIT_INFRA);
       const envelope = envelopeOf(result);
       expect(Object.keys(envelope)).toEqual(ENVELOPE_KEYS);
       expect(envelope).toMatchObject({ v: 2, status: "infra_error", run: null, verdict: null, runId: null, objectiveId: null });
       expect(envelope.diagnostics[0].code).toBe("infra-request");
       expect(result.stderr.trim().split("\n")).toHaveLength(1);
-      expect(result.stderr).not.toContain("fixture-shelf-sort");
+      expect(result.stderr).not.toContain(objectiveId);
       expect(result.stderr).not.toContain(PLAYER_CODE_MARKER_LINE.trim());
     }, SLOW_TEST_MS);
 

@@ -367,6 +367,7 @@ RunResponse {v: 2, runId, objectiveId, status, diagnostics[] (editor coordinates
              ops{compares, swaps, probes}, cases{passed, total}}, delta?, trace?, meta}
 ```
 
+- **Diagnostics** are in editor coordinates: 1-based line and column of the text the player typed. `line` 0 with `file` null means no place: engine and request problems, and (since 2026-12-13) a Gate refusal about the whole program, which is something missing: a loop inside a loop (`requires-nested-loop`), a required method (`requires-method`) or a recursive method that is not declared at all (`requires-recursion`). A rule broken by code that is there keeps its place, such as a declared method that does not recurse. `runNote()` gives `file` and `codeLine` together, both null when there is no place.
 - **Verdict** (M1 step 4; `cases` since step 5a):
   - `checks` are in the objective's declaration order. A failed check's `message` names the category and shows its first failing case (R5); a passed check's `message` is null.
   - `cases.total` counts every hidden case the harness made; `cases.passed` counts those on which every check passed. A case cut short by a time limit counts in `total` and never in `passed`.

@@ -98,14 +98,16 @@ function parseFixture(name, text) {
     const ending = i < files.length - 1 || finalNewline ? "\n" : "";
     return { name: file.name, content: (file.lines.join("\n") + ending).split("\n").join(eol) };
   });
-  const [line, col] = (header.at?.[0] ?? "0:0").split(":").map(Number);
+  // "at: none" is a refusal about the whole program (something missing): no file, line and column 0.
+  const nowhere = header.at?.[0] === "none";
+  const [line, col] = nowhere ? [0, 0] : (header.at?.[0] ?? "0:0").split(":").map(Number);
   return {
     name,
     group: header.group?.[0],
     wrapper: header.wrapper?.[0] ?? "strategy-body",
     expect: header.expect?.[0],
     code: header.code?.[0],
-    file: header.file?.[0] ?? contents[0].name,
+    file: nowhere ? null : (header.file?.[0] ?? contents[0].name),
     message: header.message?.[0],
     line,
     col,

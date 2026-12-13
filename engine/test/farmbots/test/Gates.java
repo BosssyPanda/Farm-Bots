@@ -65,11 +65,17 @@ final class Gates {
         return compilation.diagnostics().get(0);
     }
 
-    /** The compilation's first diagnostic must be the rule at line:col of Strategy.java. */
+    /**
+     * The compilation's first diagnostic must be the rule at line:col of Strategy.java; line and col 0 mean a refusal about the
+     * whole program (something missing), which has no place and so no file.
+     */
     static Diagnostic denied(PlayerCompiler.Compilation compilation, String rule, int line, int col) {
         Diagnostic first = denied(compilation);
         equal(rule, first.code(), "rule (" + first + ")");
         equal(line + ":" + col, first.line() + ":" + first.col(), "position (" + first + ")");
+        if (line == 0) {
+            check(first.file() == null && first.endLine() == 0 && first.endCol() == 0, "a refusal without a place has no file and no end (" + first + ")");
+        }
         return first;
     }
 

@@ -83,6 +83,15 @@ describe("runNote", () => {
     expect(runNote(response)).toEqual(notYet("not-allowed", "ArrayList is not unlocked yet.", "Strategy.java", 3));
   });
 
+  it("not-allowed without a place: a whole-program refusal has a null file and a null codeLine, together", () => {
+    // The engine gives a refusal about the whole program (a missing loop inside a loop, a missing method) no file and line 0.
+    const message = "This objective needs a loop inside another loop in the same method, in code that runs.";
+    const whole = diagnostic({ code: "requires-nested-loop", file: null, line: 0, col: 0, endLine: 0, endCol: 0, message });
+    expect(runNote(bare("gate_error", [whole]))).toEqual(notYet("not-allowed", message, null, null));
+    // A file without a line is not a place either: both fields stay null.
+    expect(runNote(bare("gate_error", [{ ...whole, file: "Strategy.java" }]))).toEqual(notYet("not-allowed", message, null, null));
+  });
+
   describe("crash", () => {
     const crash = (type: string, file: string | null = "Strategy.java", line: number | null = 5) =>
       runNote(asResponse(envelope(sub, { status: "runtime_error", runPart: { runtimeError: { type, message: "", file, line } } })));

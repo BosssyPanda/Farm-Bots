@@ -135,6 +135,11 @@ public final class Gate {
         sorted.sort(Comparator.comparingInt((Finding finding) -> finding.unit().index()).thenComparingLong(Finding::start));
         List<Diagnostic> diagnostics = new ArrayList<>();
         for (Finding finding : sorted.subList(0, Math.min(sorted.size(), Limits.MAX_DIAGNOSTICS))) {
+            if (!finding.placed()) {
+                // About the program as a whole: no file and no position (Diagnostic's "line 0"), so no line is marked.
+                diagnostics.add(new Diagnostic(finding.code(), null, 0, 0, 0, 0, finding.message(), finding.feature(), finding.unlockedBy()));
+                continue;
+            }
             SourceMap.Position start = finding.unit().map().position(finding.start());
             SourceMap.Position end = finding.unit().map().position(Math.max(finding.start(), finding.end()));
             diagnostics.add(new Diagnostic(finding.code(), finding.unit().fileName(), start.line(), start.col(), end.line(), end.col(),

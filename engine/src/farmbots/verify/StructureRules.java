@@ -191,7 +191,7 @@ public final class StructureRules {
                     break;
                 case REQUIRES_NESTED_LOOP:
                     if (!facts.hasReachableNestedLoop()) {
-                        findings.add(Finding.atStart(program, "requires-nested-loop",
+                        findings.add(Finding.wholeProgram(program, "requires-nested-loop",
                                 "This objective needs a loop inside another loop in the same method, in code that runs."));
                     }
                     break;
@@ -222,7 +222,7 @@ public final class StructureRules {
         if (matching.isEmpty()) {
             String wanted = rule.params() == null ? "a method named " + rule.target()
                     : "a method " + rule.target() + "(" + String.join(", ", rule.params()) + ") that returns " + rule.returns();
-            findings.add(Finding.atStart(program, "requires-method", "This objective needs " + wanted + ". Declare it and call it from your code."));
+            findings.add(Finding.wholeProgram(program, "requires-method", "This objective needs " + wanted + ". Declare it and call it from your code."));
             return;
         }
         StructureFacts.Declared first = matching.get(0);
@@ -241,7 +241,7 @@ public final class StructureRules {
                 return;
             }
         }
-        findings.add(Finding.atStart(program, "requires-method", "This objective needs the method " + rule.target() + "("
+        findings.add(Finding.wholeProgram(program, "requires-method", "This objective needs the method " + rule.target() + "("
                 + String.join(", ", rule.params()) + ") that returns " + rule.returns() + " in public class " + EntryPoint.CLASS_NAME
                 + ": the farm calls it with every test case."));
     }
@@ -260,7 +260,7 @@ public final class StructureRules {
             }
         }
         if (first == null) {
-            findings.add(Finding.atStart(program, "requires-recursion",
+            findings.add(Finding.wholeProgram(program, "requires-recursion",
                     "This objective needs a recursive method named " + rule.target() + ": a method that calls itself, or that calls one that does."));
             return;
         }

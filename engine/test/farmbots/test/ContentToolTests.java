@@ -82,7 +82,7 @@ final class ContentToolTests {
     }
 
     static String sproutSolution() {
-        return ContentTests.program(ContentTests.objective(SPROUT), "solution");
+        return ContentTests.single(ContentTests.program(ContentTests.objective(SPROUT), "solution"));
     }
 
     /** The plan of the real content (every exemplar's programs), as content:verify writes it with 2 seeds. */

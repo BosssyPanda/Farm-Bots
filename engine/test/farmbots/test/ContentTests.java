@@ -14,6 +14,7 @@ import farmbots.harness.Harness;
 import farmbots.harness.ObjectiveChecks;
 import farmbots.harness.ObjectiveSpec;
 import farmbots.verify.PlayerCompiler;
+import farmbots.verify.SourceFile;
 import farmbots.verify.StructureRules;
 import farmbots.verify.Wrapper;
 import java.io.IOException;
@@ -23,6 +24,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Stream;
 
 /**
  * The generated content registry as the engine uses it (M1 step 5a): ContentIndex (content:gen's Java half)
@@ -43,15 +45,34 @@ final class ContentTests {
         return Path.of(root);
     }
 
-    /** A program file of an objective, such as solution/Strategy.java. */
-    static String program(ContentObjective objective, String folder) {
-        Path file = contentRoot().resolve("islands").resolve(objective.island()).resolve("objectives").resolve(objective.id()).resolve(folder)
-                .resolve("Strategy.java");
-        try {
-            return Files.readString(file, StandardCharsets.UTF_8);
+    /** Every .java file of an objective's program folder (such as solution/), in file-name order: a driver Strategy.java and the player's own classes. */
+    static List<SourceFile> program(ContentObjective objective, String folder) {
+        Path directory = contentRoot().resolve("islands").resolve(objective.island()).resolve("objectives").resolve(objective.id()).resolve(folder);
+        return programFiles(directory);
+    }
+
+    /** Every .java file directly in the directory, sorted by file name; at least one is required. */
+    static List<SourceFile> programFiles(Path directory) {
+        List<SourceFile> files = new ArrayList<>();
+        try (Stream<Path> listing = Files.list(directory)) {
+            for (Path file : listing.filter(path -> path.getFileName().toString().endsWith(".java")).sorted().toList()) {
+                files.add(new SourceFile(file.getFileName().toString(), Files.readString(file, StandardCharsets.UTF_8)));
+            }
         } catch (IOException e) {
-            throw new IllegalStateException("cannot read " + file, e);
+            throw new IllegalStateException("cannot read " + directory, e);
         }
+        if (files.isEmpty()) {
+            throw new IllegalStateException("no .java file in " + directory);
+        }
+        return List.copyOf(files);
+    }
+
+    /** The text of the program's only file (Strategy.java), for the single-file strategy-body objectives. */
+    static String single(List<SourceFile> files) {
+        if (files.size() != 1) {
+            throw new IllegalStateException("expected one file, found " + files.stream().map(SourceFile::name).toList());
+        }
+        return files.get(0).content();
     }
 
     static ContentObjective objective(String id) {
@@ -92,16 +113,44 @@ final class ContentTests {
         kit.test("content: each exemplar's reference passes its hidden cases, and its starter fails", () -> {
             for (String id : List.of("first-sprout", "harvest-til-done", "sweep-the-field")) {
                 ContentObjective objective = objective(id);
-                Harness.Result reference = HarnessRuns.body(objective, program(objective, "solution"));
+                Harness.Result reference = HarnessRuns.body(objective, single(program(objective, "solution")));
                 equal(Status.OK, reference.status(), id + " reference status");
                 check(reference.verdict().passed(), id + " reference passes: " + reference.verdict().toJson());
             }
             ContentObjective sprout = objective("first-sprout");
-            check(!HarnessRuns.body(sprout, program(sprout, "starter")).verdict().passed(), "first-sprout's starter fails");
+            check(!HarnessRuns.body(sprout, single(program(sprout, "starter"))).verdict().passed(), "first-sprout's starter fails");
             ContentObjective sweep = objective("sweep-the-field");
-            PlayerCompiler.Compilation starter = HarnessRuns.compile(sweep, Wrapper.STRATEGY_BODY, program(sweep, "starter"));
+            PlayerCompiler.Compilation starter = HarnessRuns.compile(sweep, Wrapper.STRATEGY_BODY, single(program(sweep, "starter")));
             equal(Status.GATE_ERROR, starter.status(), "sweep-the-field's starter fails the nested-loop rule");
             equal("requires-nested-loop", starter.diagnostics().get(0).code(), "its finding");
+        });
+
+        kit.test("content: program loads every .java file of a folder in file-name order, and the harness runs the several files", () -> {
+            ContentObjective factorial = objective("recursive-factorial");
+            List<SourceFile> shipped = program(factorial, "solution");
+            equal(List.of("Strategy.java"), shipped.stream().map(SourceFile::name).toList(), "a single-file objective loads its one file");
+            Path folder = Files.createTempDirectory("farmbots-multi-file-");
+            try {
+                Files.writeString(folder.resolve("Strategy.java"), "public class Strategy {\n    public int factorial(int n) {\n"
+                        + "        return Helper.factorial(n);\n    }\n}\n", StandardCharsets.UTF_8);
+                Files.writeString(folder.resolve("Helper.java"), "public class Helper {\n    public static int factorial(int n) {\n        if (n == 0) {\n"
+                        + "            return 1;\n        }\n        return n * factorial(n - 1);\n    }\n}\n", StandardCharsets.UTF_8);
+                Files.writeString(folder.resolve("notes.txt"), "not Java", StandardCharsets.UTF_8);
+                List<SourceFile> files = programFiles(folder);
+                equal(List.of("Helper.java", "Strategy.java"), files.stream().map(SourceFile::name).toList(), "both files, by file name, nothing else");
+                Harness.Result result = HarnessRuns.run(factorial, Wrapper.NONE, files, HarnessRuns.SEED);
+                equal(Status.OK, result.status(), "two-file status");
+                check(result.verdict().passed(), "the split reference passes: " + result.verdict().toJson());
+                Harness.Result reference = HarnessRuns.run(factorial, Wrapper.NONE, shipped, HarnessRuns.SEED);
+                check(reference.verdict().passed(), "the shipped single-file reference still passes: " + reference.verdict().toJson());
+            } finally {
+                try (Stream<Path> leftovers = Files.list(folder)) {
+                    for (Path file : leftovers.toList()) {
+                        Files.deleteIfExists(file);
+                    }
+                }
+                Files.deleteIfExists(folder);
+            }
         });
 
         kit.test("content: every objective makes its visible case one past its hidden cases, so never a pinned edge case", () -> {

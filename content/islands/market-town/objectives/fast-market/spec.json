@@ -1,0 +1,25 @@
+{
+  "id": "fast-market",
+  "title": "Fast Market",
+  "ib": {
+    "primary": "B2.4.2",
+    "subskills": ["halve a sorted search range with each read", "stop when the range is empty and report a miss"]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    { "kind": "requiresMethod", "method": "foundIndex", "params": ["Ledger", "int"], "returns": "int", "caller": "harness" }
+  ],
+  "roots": [],
+  "hints": [
+    "prices.size() is how many prices the board lists, and prices.probe(i) reads the price at index i. Every probe counts. The prices run from lowest to highest and no two are the same, so one probe tells you which side of that index the target must be on.",
+    "Keep a range, low to high, that could still hold the target: at first the whole board. Probe the middle of the range. If it is the target, return that index. If it is lower than the target, the target can only be to its right, so move low past the middle; if it is higher, move high below the middle. When low passes high the range is empty: return -1.",
+    "int low = 0;\nint high = prices.size() - 1;\nwhile (low <= ________) {\n    int mid = (low + high) / 2;\n    int price = prices.probe(mid);\n    if (price == target) {\n        return ________;\n    }\n    if (price < target) {\n        low = ________;\n    } else {\n        high = ________;\n    }\n}\nreturn -1;"
+  ],
+  "starter": { "fails": "probe-budget" },
+  "fakes": [
+    { "name": "low-less-than-high", "fails": "found-the-price", "why": "Loops only while low < high, so it never probes a range of one price and misses a target there." },
+    { "name": "probes-twice", "fails": "probe-budget", "why": "A binary search that probes the middle price twice per step, once to test for the target and again to pick a side." }
+  ]
+}

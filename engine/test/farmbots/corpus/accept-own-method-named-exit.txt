@@ -1,0 +1,15 @@
+# A method the player names exit is the player's own.
+group: accept
+spike: accept-own-method-named-exit
+wrapper: none
+expect: accept
+--- Strategy.java
+public class Strategy {
+    public void run(Drone drone, Farm farm) {
+        exit(drone);
+    }
+
+    private void exit(Drone drone) {
+        drone.move(Direction.SOUTH);
+    }
+}

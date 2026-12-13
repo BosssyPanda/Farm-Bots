@@ -1,0 +1,13 @@
+# M1 step 3 acceptance: banned words inside comments are not code, so the program is accepted.
+group: accept
+spike: accept-banned-words-in-comments
+wrapper: none
+expect: accept
+--- Strategy.java
+public class Strategy {
+    // System.exit(0) would end the game, so this strategy never calls it.
+    /* Runtime.getRuntime(), Class.forName("x") and new Thread() are only words here. */
+    public void run(Drone drone, Farm farm) {
+        drone.plant(Crop.WHEAT);
+    }
+}

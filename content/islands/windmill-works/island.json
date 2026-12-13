@@ -1,0 +1,9 @@
+{
+  "id": "windmill-works",
+  "name": "Windmill Works",
+  "order": 7,
+  "goal": "Keep the mill turning.",
+  "hlOnly": false,
+  "live": false,
+  "objectives": []
+}

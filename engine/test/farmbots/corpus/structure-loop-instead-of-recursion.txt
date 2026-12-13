@@ -1,0 +1,21 @@
+# requiresRecursion: a loop computes the right sum but is not recursion.
+group: structure
+rule: requiresRecursion sumTo
+wrapper: none
+expect: deny:requires-recursion
+at: 6:5
+message: sumTo
+--- Strategy.java
+public class Strategy {
+    public void run(Drone drone, Farm farm) {
+        drone.watch("sum", sumTo(10));
+    }
+
+    private int sumTo(int n) {
+        int total = 0;
+        for (int i = 1; i <= n; i++) {
+            total += i;
+        }
+        return total;
+    }
+}

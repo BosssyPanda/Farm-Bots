@@ -1,0 +1,11 @@
+# java.nio.file.Files reads whole files.
+group: io
+expect: deny:not-allowed
+at: 2:19
+message: java.nio.file.Files
+--- Strategy.java
+try {
+    String text = java.nio.file.Files.readString(java.nio.file.Path.of("farm.txt"));
+} catch (Exception e) {
+    drone.plant(Crop.WHEAT);
+}

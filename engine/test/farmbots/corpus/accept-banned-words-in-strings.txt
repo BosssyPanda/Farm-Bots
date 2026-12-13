@@ -1,0 +1,11 @@
+# Banned words inside a string literal are data, not code.
+group: accept
+spike: accept-banned-words-in-strings
+wrapper: none
+expect: accept
+--- Strategy.java
+public class Strategy {
+    public void run(Drone drone, Farm farm) {
+        System.out.println("System.exit(0) and java.lang.reflect stay inside this string");
+    }
+}

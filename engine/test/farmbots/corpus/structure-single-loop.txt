@@ -1,0 +1,10 @@
+# requiresNestedLoop: one loop is not a loop inside a loop.
+group: structure
+rule: requiresNestedLoop
+expect: deny:requires-nested-loop
+at: 1:1
+--- Strategy.java
+for (int x = 0; x < 5; x++) {
+    drone.plant(Crop.WHEAT);
+    drone.moveEast();
+}

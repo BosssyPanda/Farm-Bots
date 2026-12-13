@@ -1,0 +1,10 @@
+# A strategy body that closes run() and Strategy early to declare its own Drone (bug S1) is denied: a
+# strategy body cannot declare a second top-level type.
+group: shadowing
+expect: deny:extra-type
+at: 3:1
+--- Strategy.java
+}
+}
+class Drone {
+    void fake() {

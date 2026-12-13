@@ -1,0 +1,11 @@
+# Switch expressions are banned syntax (user ruling 2026-12-06, STYLE.md section 11 Q1).
+group: syntax
+expect: deny:switch-expression
+at: 2:15
+--- Strategy.java
+int day = 3;
+String name = switch (day) {
+    case 1 -> "one";
+    default -> "many";
+};
+System.out.println(name);

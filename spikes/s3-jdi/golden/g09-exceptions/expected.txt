@@ -1,0 +1,25 @@
+1 Main.main:10 d1 | args=String[]#1[]
+2 Main.main:11 d1 | args=String[]#1[]; divisors=int[]#2[2, 0]
+3 Main.main:12 d1 | args=String[]#1[]; divisors=int[]#2[2, 0]; total=0
+4 Main.main:14 d1 | args=String[]#1[]; divisors=int[]#2[2, 0]; total=0; i=0
+5 Main.divide:3 d2 | a=10; b=2
+6 Main.divide:6 d2 | a=10; b=2
+7 Main.main:14 d1 | args=String[]#1[]; divisors=int[]#2[2, 0]; total=0; i=0
+8 Main.main:19 d1 | args=String[]#1[]; divisors=int[]#2[2, 0]; total=5; i=0
+out "done 0\n"
+9 Main.main:20 d1 | args=String[]#1[]; divisors=int[]#2[2, 0]; total=5; i=0
+10 Main.main:12 d1 | args=String[]#1[]; divisors=int[]#2[2, 0]; total=5; i=0
+11 Main.main:14 d1 | args=String[]#1[]; divisors=int[]#2[2, 0]; total=5; i=1
+12 Main.divide:3 d2 | a=10; b=0
+13 Main.divide:4 d2 | a=10; b=0
+14 Main.main:15 d1 | args=String[]#1[]; divisors=int[]#2[2, 0]; total=5; i=1
+15 Main.main:16 d1 | args=String[]#1[]; divisors=int[]#2[2, 0]; total=5; i=1; e=IllegalArgumentException#3
+out "caught: b is zero\n"
+16 Main.main:17 d1 | args=String[]#1[]; divisors=int[]#2[2, 0]; total=5; i=1; e=IllegalArgumentException#3
+17 Main.main:19 d1 | args=String[]#1[]; divisors=int[]#2[2, 0]; total=-1; i=1
+out "done 1\n"
+18 Main.main:20 d1 | args=String[]#1[]; divisors=int[]#2[2, 0]; total=-1; i=1
+19 Main.main:12 d1 | args=String[]#1[]; divisors=int[]#2[2, 0]; total=-1; i=1
+20 Main.main:22 d1 | args=String[]#1[]; divisors=int[]#2[2, 0]; total=-1
+out "-1\n"
+21 Main.main:23 d1 | args=String[]#1[]; divisors=int[]#2[2, 0]; total=-1

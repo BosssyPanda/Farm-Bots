@@ -1,0 +1,25 @@
+{
+  "id": "pass-the-tokens",
+  "title": "Pass the Tokens",
+  "ib": {
+    "primary": "B2.2.2",
+    "subskills": ["move every element of an array one place along, in place", "save an element before it is written over"]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 20,
+  "structureRules": [
+    { "kind": "requiresMethod", "method": "passTokens", "params": ["int[]"], "returns": "void", "caller": "harness" }
+  ],
+  "roots": [],
+  "hints": [
+    "tokens[tokens.length - 1] is the last tile. After the pass, index 0 holds what the last tile held, and every other index i holds what index i - 1 held before.",
+    "Save the last value in a variable first. Then copy each value one place right, starting from the end: tokens[i] = tokens[i - 1], with i going down to 1. Going down means you copy each value before you write over it. Last, put the saved value into tokens[0].",
+    "int last = tokens[________];\nfor (int i = tokens.length - 1; i > 0; i--) {\n    tokens[i] = tokens[________];\n}\ntokens[0] = ________;"
+  ],
+  "starter": { "fails": "tokens-shifted" },
+  "fakes": [
+    { "name": "front-to-back", "fails": "tokens-shifted", "why": "Copies from the front of the row to the back, so the first token is copied down the whole row before the others can move." },
+    { "name": "lost-last", "fails": "last-token-wrapped", "why": "Moves the tokens right but never saves the last one, so index 0 keeps its old token." }
+  ]
+}

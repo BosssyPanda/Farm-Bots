@@ -1,0 +1,6 @@
+# A class literal is a Class object, the entry point to reflection.
+group: reflection
+expect: deny:not-allowed
+at: 1:15
+--- Strategy.java
+Object type = String.class;

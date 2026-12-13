@@ -1,0 +1,25 @@
+{
+  "id": "field-grader",
+  "title": "The Field Grader",
+  "ib": {
+    "primary": "B2.3.2",
+    "subskills": ["chain decisions: work out a grade, then act on it", "test the highest grade first in an else-if ladder", "compare Strings with equals"]
+  },
+  "wrapper": "strategy-body",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [],
+  "roots": [],
+  "hints": [
+    "farm.moisture()[0] holds the field's score, from 0 to 100. The grade decides two things: the crop for (0, 0), and whether to harvest the ripe crop on (1, 0).",
+    "Grade first, with an if, else if, else ladder that tests the highest grade first, and keep the grade in a String. Then plant by grade, and harvest (1, 0) only when the grade is an A or a B: || joins those two tests.",
+    "String grade;\nif (score >= 90) {\n    grade = \"A\";\n} else if (score >= ________) {\n    grade = \"B\";\n} else if (score >= 70) {\n    grade = \"C\";\n} ________ {\n    grade = \"F\";\n}\n// plant by grade, then:\nif (grade.equals(\"A\") ________ grade.equals(\"B\")) {\n    drone.moveEast();\n    drone.harvest();\n}"
+  ],
+  "starter": { "fails": "planted-for-the-grade" },
+  "fakes": [
+    { "name": "off-by-one", "fails": "planted-for-the-grade", "why": "Tests score > 90, > 80 and > 70, so a score of exactly 90 grades as a B." },
+    { "name": "low-first", "fails": "planted-for-the-grade", "why": "Tests 70 or more first, so every passing score grades as a C." },
+    { "name": "always-harvests", "fails": "harvested-for-a-or-b", "why": "Plants by grade, but harvests (1, 0) for every grade." },
+    { "name": "extra-planting", "fails": "nothing-else-planted", "why": "Plants wheat on (0, 1) wherever the field has a second row, then does the task." }
+  ]
+}

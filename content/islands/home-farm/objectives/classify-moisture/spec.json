@@ -1,0 +1,24 @@
+{
+  "id": "classify-moisture",
+  "title": "Classify the Moisture",
+  "ib": {
+    "primary": "B2.3.2",
+    "subskills": ["pick exactly one branch with if, else if and else", "test number ranges in order"]
+  },
+  "wrapper": "strategy-body",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [],
+  "roots": [],
+  "hints": [
+    "drone.scan().moisture() reads the moisture of the tile under the drone. The three tiles are (0, 0), (1, 0) and (2, 0), and each one has its own reading.",
+    "On each tile, read the moisture, then pick exactly one crop with if, else if and else: test below 30 first, then below 70, and let else catch the rest. Move east and do the same for the next tile.",
+    "int moisture = drone.scan().moisture();\nif (moisture < 30) {\n    drone.plant(Crop.CARROT);\n} else if (moisture ________ 70) {\n    drone.plant(Crop.________);\n} ________ {\n    drone.plant(Crop.CORN);\n}\ndrone.moveEast();\n// read the next tile's moisture and decide again"
+  ],
+  "starter": { "fails": "planted-by-moisture" },
+  "fakes": [
+    { "name": "by-position", "fails": "planted-by-moisture", "why": "Plants carrot, wheat and corn by position and never reads the moisture." },
+    { "name": "off-by-one", "fails": "planted-by-moisture", "why": "Tests moisture <= 30 and moisture <= 70, so a tile at exactly 30 gets a carrot and one at 70 gets wheat." },
+    { "name": "extra-tile", "fails": "nothing-else-planted", "why": "Plants the three tiles right, then plants wheat on (3, 0) wherever the field is wide enough." }
+  ]
+}

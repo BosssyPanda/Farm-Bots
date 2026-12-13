@@ -1,0 +1,12 @@
+# Text blocks are banned syntax. The body starts with two blank lines and the editor line stays 3
+# (bug C12: v1 trimmed the body and counted the wrapper line).
+group: syntax
+expect: deny:text-block
+at: 3:15
+--- Strategy.java
+
+
+String poem = """
+    Wheat grows
+    """;
+System.out.println(poem);

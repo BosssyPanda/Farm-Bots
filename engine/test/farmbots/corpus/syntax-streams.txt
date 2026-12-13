@@ -1,0 +1,10 @@
+# Streams are outside the Java this game teaches (STYLE.md section 1); the allowlist denies them by
+# name, and one denied call is one finding.
+group: syntax
+expect: deny:not-allowed
+at: 2:13
+message: java.util.stream.IntStream.sum
+--- Strategy.java
+int[] yields = {3, 1, 2};
+int total = java.util.Arrays.stream(yields).sum();
+drone.watch("total", total);

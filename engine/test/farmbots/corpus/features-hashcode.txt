@@ -1,0 +1,7 @@
+# hashCode is denied in the M1 allowlist (ruling A8); a later feature gate can unlock hashing.
+group: features
+expect: deny:not-allowed
+at: 1:9
+message: java.lang.String.hashCode
+--- Strategy.java
+int h = "wheat".hashCode();

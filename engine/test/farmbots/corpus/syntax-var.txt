@@ -1,0 +1,12 @@
+# var is banned syntax (STYLE.md section 1); spike S2 used it to hide a reflection type.
+group: syntax
+spike: deny-reflection-type-inferred-by-var
+wrapper: none
+expect: deny:var
+at: 3:9
+--- Strategy.java
+public class Strategy {
+    public void run(Drone drone, Farm farm) {
+        var methods = "".getClass().getMethods();
+    }
+}

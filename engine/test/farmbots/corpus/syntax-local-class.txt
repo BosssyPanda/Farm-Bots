@@ -1,0 +1,11 @@
+# A class inside a method is banned (ruling D5). In a strategy body the player edits only the body
+# of run, so the message names the body and never asks for a new file (review outcome, 2026-12-07).
+group: syntax
+expect: deny:local-class
+at: 2:1
+message: run(Drone drone, Farm farm) cannot declare Counter
+--- Strategy.java
+drone.moveEast();
+class Counter {
+    int count;
+}

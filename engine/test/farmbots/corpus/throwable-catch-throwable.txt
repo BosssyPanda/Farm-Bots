@@ -1,0 +1,17 @@
+# Catching Throwable is on the safety denylist: it would also catch the engine's BudgetStop.
+group: throwable
+spike: deny-catch-throwable
+wrapper: none
+expect: deny:catch-throwable
+at: 5:18
+message: Throwable
+--- Strategy.java
+public class Strategy {
+    public void run(Drone drone, Farm farm) {
+        try {
+            drone.plant(Crop.WHEAT);
+        } catch (Throwable t) {
+            drone.plant(Crop.WHEAT);
+        }
+    }
+}

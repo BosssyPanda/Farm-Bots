@@ -1,0 +1,28 @@
+{
+  "id": "decode-the-code",
+  "title": "Decode the Code",
+  "ib": {
+    "primary": "B2.1.1",
+    "subskills": ["keep the last digit of a number with % 10", "drop digits from the right with /", "combine / and % to read any digit"]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    { "kind": "requiresMethod", "method": "ones", "params": ["int"], "returns": "int", "caller": "harness" },
+    { "kind": "requiresMethod", "method": "tens", "params": ["int"], "returns": "int", "caller": "harness" },
+    { "kind": "requiresMethod", "method": "thousands", "params": ["int"], "returns": "int", "caller": "harness" }
+  ],
+  "roots": [],
+  "hints": [
+    "The farm calls each method with a 4-digit code, from 1000 to 9999. In 5238 the thousands digit is 5, the tens digit is 3 and the ones digit is 8.",
+    "% 10 keeps only the last digit: 5238 % 10 is 8. / 10 drops the last digit: 5238 / 10 is 523. Drop digits until the one you want is last, then keep it with % 10. For the thousands digit, one division is enough.",
+    "public int ones(int code) {\n    return code ________ 10;\n}\n\npublic int tens(int code) {\n    return (code / ________) % 10;\n}\n\npublic int thousands(int code) {\n    return code / ________;\n}"
+  ],
+  "starter": { "fails": "ones-right" },
+  "fakes": [
+    { "name": "tens-without-remainder", "fails": "tens-right", "why": "Returns code / 10, which drops the ones digit but keeps every digit to its left." },
+    { "name": "hundreds-for-tens", "fails": "tens-right", "why": "Drops two digits instead of one, (code / 100) % 10, so it reads the hundreds digit." },
+    { "name": "thousands-remainder", "fails": "thousands-right", "why": "Returns code % 1000, the last three digits, instead of code / 1000." }
+  ]
+}

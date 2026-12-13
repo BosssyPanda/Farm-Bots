@@ -1,0 +1,13 @@
+# Threads are on the safety denylist (STYLE.md section 1).
+group: threads
+spike: deny-new-thread
+wrapper: none
+expect: deny:not-allowed
+at: 3:9
+message: java.lang.Thread
+--- Strategy.java
+public class Strategy {
+    public void run(Drone drone, Farm farm) {
+        new Thread();
+    }
+}

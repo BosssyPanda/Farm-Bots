@@ -1,0 +1,26 @@
+{
+  "id": "harvest-til-done",
+  "title": "Harvest til Done",
+  "ib": {
+    "primary": "B2.3.3",
+    "subskills": ["repeat while a condition holds", "stop a loop when the data says so"]
+  },
+  "wrapper": "strategy-body",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [],
+  "roots": [],
+  "hints": [
+    "Bossy starts on (0, 0). Ripe crops run east from there, and the first empty tile ends the run. drone.scan() reads the tile under the drone, and its ripe() says whether there is something to harvest.",
+    "You do not know how long the run is, so repeat while the tile under the drone is ripe: harvest it, then move one tile east. The loop stops by itself on the empty tile.",
+    "while (drone.scan().________()) {\n    drone.harvest();\n    drone.________();\n}"
+  ],
+  "starter": { "fails": "harvested-the-run" },
+  "fakes": [
+    { "name": "fixed-count", "fails": "harvested-the-run", "why": "Harvests exactly 3 tiles, but the run is longer on most fields." },
+    { "name": "harvest-whole-row", "fails": "stopped-at-the-gap", "why": "Walks the whole row and harvests past the empty tile." },
+    { "name": "replant", "fails": "stopped-at-the-gap", "why": "Harvests past the empty tile too, then plants each crop back: the crop types match the start, but those crops were harvested." },
+    { "name": "unrolled", "fails": "harvested-in-a-loop", "why": "Repeats the same if statement 9 times instead of looping; it passes the field but never repeats a loop." },
+    { "name": "watch-only", "fails": "harvested-the-run", "why": "Shows a count with watch() and harvests nothing: watched values are never graded." }
+  ]
+}

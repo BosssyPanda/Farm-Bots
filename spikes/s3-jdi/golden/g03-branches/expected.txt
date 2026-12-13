@@ -1,0 +1,24 @@
+1 Main.main:3 d1 | args=String[]#1[]
+2 Main.main:4 d1 | args=String[]#1[]; scores=int[]#2[95, 72, 40]
+3 Main.main:5 d1 | args=String[]#1[]; scores=int[]#2[95, 72, 40]; i=0
+4 Main.main:7 d1 | args=String[]#1[]; scores=int[]#2[95, 72, 40]; i=0; s=95
+5 Main.main:8 d1 | args=String[]#1[]; scores=int[]#2[95, 72, 40]; i=0; s=95
+6 Main.main:16 d1 | args=String[]#1[]; scores=int[]#2[95, 72, 40]; i=0; s=95; grade="A"
+out "95 A\n"
+7 Main.main:4 d1 | args=String[]#1[]; scores=int[]#2[95, 72, 40]; i=0
+8 Main.main:5 d1 | args=String[]#1[]; scores=int[]#2[95, 72, 40]; i=1
+9 Main.main:7 d1 | args=String[]#1[]; scores=int[]#2[95, 72, 40]; i=1; s=72
+10 Main.main:9 d1 | args=String[]#1[]; scores=int[]#2[95, 72, 40]; i=1; s=72
+11 Main.main:10 d1 | args=String[]#1[]; scores=int[]#2[95, 72, 40]; i=1; s=72
+12 Main.main:16 d1 | args=String[]#1[]; scores=int[]#2[95, 72, 40]; i=1; s=72; grade="B"
+out "72 B\n"
+13 Main.main:4 d1 | args=String[]#1[]; scores=int[]#2[95, 72, 40]; i=1
+14 Main.main:5 d1 | args=String[]#1[]; scores=int[]#2[95, 72, 40]; i=2
+15 Main.main:7 d1 | args=String[]#1[]; scores=int[]#2[95, 72, 40]; i=2; s=40
+16 Main.main:9 d1 | args=String[]#1[]; scores=int[]#2[95, 72, 40]; i=2; s=40
+17 Main.main:11 d1 | args=String[]#1[]; scores=int[]#2[95, 72, 40]; i=2; s=40
+18 Main.main:14 d1 | args=String[]#1[]; scores=int[]#2[95, 72, 40]; i=2; s=40
+19 Main.main:16 d1 | args=String[]#1[]; scores=int[]#2[95, 72, 40]; i=2; s=40; grade="F"
+out "40 F\n"
+20 Main.main:4 d1 | args=String[]#1[]; scores=int[]#2[95, 72, 40]; i=2
+21 Main.main:18 d1 | args=String[]#1[]; scores=int[]#2[95, 72, 40]

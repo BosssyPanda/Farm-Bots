@@ -80,33 +80,46 @@ describe("the island gate on the real registry", () => {
     const gate = realRegistry.gateOf.get(concept) as string;
     return pass(save, realRegistry, gate, n).save;
   };
-  const HOME_GATES = ["B2.3.1", "B2.1.1", "B2.3.2", "B2.3.3", "B2.3.4", "B2.1.2"];
-  const MARKET_GATES = ["B2.2.2", "B2.4.2", "B2.4.3"];
+  // The gate concepts of each island come from the generated catalog (concepts in catalog order), never a hand-kept list.
+  const gatesOf = (island: string): string[] => [...(realRegistry.gateConceptsOf.get(island) ?? [])];
+  const HOME_GATES = gatesOf("home-farm");
+  const MARKET_GATES = gatesOf("market-town");
+  const HARBOR_GATES = gatesOf("harbor-warehouse");
+  /** Gate challenges an island needs for the next one: 75 percent rounded up, at least 1 (AGENTS.md section 2). */
+  const required = (gates: string[]) => Math.max(1, Math.ceil(0.75 * gates.length));
+  const passGates = (save: Save, concepts: string[], from: number): Save => {
+    let next = save;
+    for (const [i, concept] of concepts.entries()) next = passGate(next, concept, from + i);
+    return next;
+  };
 
   it("derives the gate challenge of each concept from catalog order", () => {
     expect(realRegistry.islands.map((island) => island.id)).toEqual(["home-farm", "market-town", "harbor-warehouse", "clockwork-workshop", "archive-tower", "signal-lighthouse", "windmill-works", "hedge-maze", "observatory"]);
     expect(realRegistry.gateOf.get("B2.1.1")).toBe("store-the-reading");
     expect(realRegistry.gateOf.get("B2.2.2")).toBe("stock-the-stall");
-    expect(realRegistry.gateOf.get("B2.4.2")).toBe("find-the-crop");
-    expect(realRegistry.gateOf.get("B2.4.5")).toBe("mastery-garden");
-    expect(realRegistry.gateConceptsOf.get("home-farm")).toEqual(HOME_GATES);
-    expect(realRegistry.gateConceptsOf.get("market-town")).toEqual(MARKET_GATES);
+    // island.json lists fast-market before find-the-crop (both teach B2.4.2), and recursive-factorial before mastery-garden.
+    expect(realRegistry.gateOf.get("B2.4.2")).toBe("fast-market");
+    expect(realRegistry.gateOf.get("B2.4.5")).toBe("recursive-factorial");
+    expect(HOME_GATES).toHaveLength(12);
+    expect(MARKET_GATES).toEqual(["B2.2.2", "B2.4.2", "B2.4.3", "B2.2.1", "B2.4.1"]);
   });
   it("counts gates and what the next island needs", () => {
     const need = (id: string) => [gateCount(realRegistry, id), gateRequired(realRegistry, id)];
-    expect(need("home-farm")).toEqual([6, 5]);
-    expect(need("market-town")).toEqual([3, 3]);
-    expect(need("harbor-warehouse")).toEqual([0, 1]);
-    expect(need("hedge-maze")).toEqual([1, 1]);
-  });
-  it("opens Market Town at 5 of 6 Home Farm gates and not at 4", () => {
-    let save = saveWith(["home-farm"]);
-    for (const [i, concept] of HOME_GATES.slice(0, 4).entries()) {
-      save = passGate(save, concept, i + 1);
+    expect(need("home-farm")).toEqual([12, 9]);
+    expect(need("market-town")).toEqual([5, 4]);
+    expect(need("harbor-warehouse")).toEqual([8, 6]);
+    expect(need("archive-tower")).toEqual([0, 1]);
+    expect(need("hedge-maze")).toEqual([2, 2]);
+    for (const island of realRegistry.islands) {
+      expect(gateRequired(realRegistry, island.id)).toBe(required(gatesOf(island.id)));
     }
-    expect(gatesPassed(save, realRegistry, "home-farm")).toBe(4);
+  });
+  it("opens Market Town at 75 percent of the Home Farm gates (9 of 12) and not one fewer", () => {
+    const need = required(HOME_GATES);
+    let save = passGates(saveWith(["home-farm"]), HOME_GATES.slice(0, need - 1), 1);
+    expect(gatesPassed(save, realRegistry, "home-farm")).toBe(need - 1);
     expect(isIslandOpen(save, "market-town")).toBe(false);
-    save = passGate(save, HOME_GATES[4], 5);
+    save = passGate(save, HOME_GATES[need - 1], need);
     expect(isIslandOpen(save, "market-town")).toBe(true);
     expect(save.unlocks.islands).toEqual(["home-farm", "market-town"]);
   });
@@ -115,17 +128,24 @@ describe("the island gate on the real registry", () => {
     save = pass(save, realRegistry, "split-the-harvest", 1).save; // an extra challenge of B2.1.1, not its gate
     expect(gatesPassed(save, realRegistry, "home-farm")).toBe(0);
   });
-  it("opens Harbor Warehouse at 3 of 3 Market Town gates, and no island opens past a gate-less island", () => {
-    let save = saveWith(["home-farm", "market-town"]);
-    for (const [i, concept] of MARKET_GATES.slice(0, 2).entries()) {
-      save = passGate(save, concept, i + 1);
-    }
+  it("opens Harbor Warehouse at 4 of 5 Market Town gates, and Clockwork Workshop only after Harbor Warehouse's", () => {
+    const need = required(MARKET_GATES);
+    let save = passGates(saveWith(["home-farm", "market-town"]), MARKET_GATES.slice(0, need - 1), 1);
     expect(isIslandOpen(save, "harbor-warehouse")).toBe(false);
-    save = passGate(save, MARKET_GATES[2], 3);
+    save = passGate(save, MARKET_GATES[need - 1], need);
     expect(save.unlocks.islands).toEqual(["home-farm", "market-town", "harbor-warehouse"]);
-    // Harbor Warehouse has no challenges yet, so Clockwork Workshop stays shut.
     expect(islandsToOpen(save, realRegistry)).toEqual([]);
     expect(isIslandOpen(save, "clockwork-workshop")).toBe(false);
+    save = passGates(save, HARBOR_GATES.slice(0, required(HARBOR_GATES)), 50);
+    expect(isIslandOpen(save, "clockwork-workshop")).toBe(true);
+  });
+  it("opens no island past a gate-less island (Archive Tower has no challenges yet)", () => {
+    const before = ["home-farm", "market-town", "harbor-warehouse", "clockwork-workshop", "archive-tower"];
+    expect(gatesOf("archive-tower")).toEqual([]);
+    let save = saveWith(before);
+    for (const [i, concept] of realRegistry.islands.flatMap((island) => gatesOf(island.id)).entries()) save = passGate(save, concept, i + 1);
+    expect(islandsToOpen(save, realRegistry)).toEqual([]);
+    expect(isIslandOpen(save, "signal-lighthouse")).toBe(false);
   });
   it("never closes an island and returns the same save when nothing opens", () => {
     const save = allOpen();
@@ -383,7 +403,9 @@ describe("reconcile", () => {
   function migratedLike(): Save {
     let save = allOpen();
     for (let n = 1; n <= 3; n++) save = pass(save, realRegistry, "name-scan", n).save;
-    for (const [n, concept] of ["B2.3.1", "B2.1.1", "B2.3.2", "B2.3.3", "B2.3.4"].entries()) {
+    // The first 9 Home Farm gates (75 percent of 12) are passed; B2.1.2's gate (name-scan) was passed three times above.
+    const homeGates = (realRegistry.gateConceptsOf.get("home-farm") ?? []).slice(0, 9).filter((concept) => concept !== "B2.1.2");
+    for (const [n, concept] of homeGates.entries()) {
       save = pass(save, realRegistry, realRegistry.gateOf.get(concept) as string, 10 + n).save;
     }
     save = pass(save, realRegistry, "split-the-harvest", 30).save;
@@ -393,8 +415,8 @@ describe("reconcile", () => {
 
   it("pays the XP owed into total and paid only, never into the day or the streak", () => {
     const save = reconcile(migratedLike(), realRegistry, NOW);
-    // 6 gates x 60 + 1 extra x 20 + mastery of B2.1.2 (100).
-    expect(save.xp.total).toBe(6 * 60 + 20 + 100);
+    // 9 gates x 60 + 1 extra x 20 + mastery of B2.1.2 (100).
+    expect(save.xp.total).toBe(9 * 60 + 20 + 100);
     expect(save.xp.paid["challenge:name-scan"]).toBe(60);
     expect(save.xp.paid["challenge:split-the-harvest"]).toBe(20);
     expect(save.xp.paid["mastery:B2.1.2"]).toBe(100);

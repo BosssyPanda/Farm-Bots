@@ -9,7 +9,8 @@
   "unlocks": [],
   "caseCount": 20,
   "structureRules": [
-    { "kind": "requiresMethod", "method": "power", "params": ["int", "int"], "returns": "int", "caller": "harness" }
+    { "kind": "requiresMethod", "method": "power", "params": ["int", "int"], "returns": "int", "caller": "harness" },
+    { "kind": "requiresRecursion", "method": "power" }
   ],
   "roots": [],
   "hints": [
@@ -17,8 +18,9 @@
     "Base case first: when exp is 0, return 1. For any other exp, return base times power(base, exp - 1). base stays the same in every call and only exp gets smaller, so the calls always reach 0.",
     "if (exp == ________) {\n    return 1;\n}\nreturn ________ * power(base, ________);"
   ],
-  "starter": { "fails": "right-answer" },
+  "starter": { "fails": "gate:requires-recursion" },
   "fakes": [
+    { "name": "plain-loop", "fails": "gate:requires-recursion", "why": "Gets the right answer with a loop that multiplies base exp times, so power never calls itself." },
     { "name": "stops-at-one", "fails": "right-answer", "why": "Its base case (exp <= 1 returns base) is wrong for exp 0: power(base, 0) gives base instead of 1." }
   ]
 }

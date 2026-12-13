@@ -5,5 +5,10 @@
   "goal": "Find the way out. Then find it faster.",
   "hlOnly": true,
   "live": false,
-  "objectives": ["mastery-garden", "recursive-factorial", "recursive-power"]
+  "objectives": [
+    "recursive-factorial",
+    "mastery-garden",
+    "recursive-power",
+    "hedge-cutter"
+  ]
 }

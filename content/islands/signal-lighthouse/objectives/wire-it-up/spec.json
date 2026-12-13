@@ -1,0 +1,22 @@
+{
+  "id": "wire-it-up",
+  "title": "Wire It Up",
+  "ib": {
+    "primary": "A1.2.5",
+    "subskills": ["describe a logic diagram as a wiring list", "build a circuit from AND, OR and NOT", "trace signals through gates"]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    { "kind": "requiresMethod", "method": "circuit", "params": ["int"], "returns": "int[][]", "caller": "harness" }
+  ],
+  "roots": [],
+  "hints": [
+    "A wiring list is a logic diagram written as numbers. Wires 0 and 1 carry inputs A and B. Row i is one gate, {code, in1, in2}, and its output becomes wire 2 + i. Codes: 0 AND, 1 OR, 2 NOT. A NOT gate reads only in1, so write 0 for in2. The last row is the circuit's output.",
+    "Draw the diagram first, then number the wires. Build each target from AND, OR and NOT: NAND is NOT of AND, NOR is NOT of OR, and XOR is (A OR B) AND NOT (A AND B). Return a literal list for each target number with one if for each. Each row may only read wires that already exist.",
+    "public int[][] circuit(int target) {\n    if (target == 0) {\n        return new int[][] {{0, 0, 1}, {________, 2, 0}};\n    }\n    if (target == 4) {\n        return new int[][] {{________, 1, 0}, {0, 0, ________}};\n    }\n    return new int[0][0];\n}"
+  ],
+  "starter": { "fails": "wiring-valid" },
+  "fakes": []
+}

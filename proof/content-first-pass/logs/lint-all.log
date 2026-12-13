@@ -1,0 +1,6 @@
+
+> farm-bots@0.1.0 content:lint
+> node scripts/content/lint.mjs
+
+content:lint: 85 objectives, 0 problems
+exit 0

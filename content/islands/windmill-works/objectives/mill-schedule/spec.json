@@ -1,0 +1,24 @@
+{
+  "id": "mill-schedule",
+  "title": "Mill Schedule",
+  "ib": {
+    "primary": "A1.3.3",
+    "subskills": ["first come first served with a running clock", "round robin with time slices", "pick the highest priority first"]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    { "kind": "requiresMethod", "method": "fcfsWait", "params": ["int[]"], "returns": "int[]", "caller": "harness" },
+    { "kind": "requiresMethod", "method": "roundRobinFinish", "params": ["int[]", "int"], "returns": "int[]", "caller": "harness" },
+    { "kind": "requiresMethod", "method": "priorityOrder", "params": ["int[]"], "returns": "int[]", "caller": "harness" }
+  ],
+  "roots": [],
+  "hints": [
+    "Keep a clock that says how many minutes have passed since time 0. In fcfsWait a job starts when the clock reaches it, so its wait is the clock value at that moment. In roundRobinFinish a job may need several turns, so remember how many minutes each job still needs.",
+    "fcfsWait: go through the jobs in order, store the clock as the job's wait, then add the job's minutes to the clock. roundRobinFinish: copy the minutes into an array left, then keep looping round all the jobs while any is unfinished. A turn runs for Math.min(slice, left[i]) minutes. When left[i] reaches 0, the clock is that job's finish time. priorityOrder: repeat n times, each time pick the unused job with the highest priority, and mark it used.",
+    "public int[] roundRobinFinish(int[] minutes, int slice) {\n    int[] left = new int[minutes.length];\n    for (int i = 0; i < minutes.length; i++) {\n        left[i] = minutes[i];\n    }\n    int[] finish = new int[minutes.length];\n    int clock = 0;\n    int unfinished = minutes.length;\n    while (unfinished > 0) {\n        for (int i = 0; i < minutes.length; i++) {\n            if (left[i] > 0) {\n                int run = Math.min(________, ________);\n                clock = clock + run;\n                left[i] = left[i] - run;\n                if (left[i] == 0) {\n                    finish[i] = ________;\n                    unfinished--;\n                }\n            }\n        }\n    }\n    return finish;\n}"
+  ],
+  "starter": { "fails": "fcfs-right" },
+  "fakes": []
+}

@@ -1,0 +1,19 @@
+
+> farm-bots@0.1.0 content:verify
+> node scripts/content/verify.mjs --objective crate-bag --objective crate-carousel --objective wind-up-carts --objective blueprint-gear --objective serial-numbers --objective pressure-tank --objective shared-depot --objective greenhouse-thermostat --objective manifest-match --objective safe-reading --objective bug-hunt
+
+content:verify: safe-reading: reference median 1 ms per seed (slowest 5 ms) over 50 seeds
+content:verify: bug-hunt: reference median 1 ms per seed (slowest 11 ms) over 50 seeds
+content:verify: crate-bag: reference median 1 ms per seed (slowest 13 ms) over 50 seeds
+content:verify: crate-carousel: reference median 2 ms per seed (slowest 3 ms) over 50 seeds
+content:verify: manifest-match: reference median 1 ms per seed (slowest 1 ms) over 50 seeds
+content:verify: wind-up-carts: reference median 1 ms per seed (slowest 1 ms) over 50 seeds
+content:verify: blueprint-gear: reference median 1 ms per seed (slowest 16 ms) over 50 seeds
+content:verify: serial-numbers: reference median 1 ms per seed (slowest 16 ms) over 50 seeds
+content:verify: pressure-tank: reference median 1 ms per seed (slowest 17 ms) over 50 seeds
+content:verify: shared-depot: reference median 2 ms per seed (slowest 17 ms) over 50 seeds
+content:verify: greenhouse-thermostat: reference median 1 ms per seed (slowest 2 ms) over 50 seeds
+content:verify: 132 verdicts match between 2 JVMs
+content:verify: 11 objectives in 12.4 s (engine build and tool compile 2.5 s, first JVM 8.6 s, second JVM 1.1 s)
+content:verify: 11 objectives, 0 problems
+exit 0

@@ -1,0 +1,23 @@
+{
+  "id": "crate-carousel",
+  "title": "Crate Carousel",
+  "ib": {
+    "primary": "B4.1.3",
+    "subskills": ["insert a node into a circular doubly linked list", "unlink a node by fixing its neighbours", "walk forward or backward along the links"]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    { "kind": "requiresMethod", "method": "turnRing", "params": ["int[]", "int[]"], "returns": "int[]", "caller": "harness" }
+  ],
+  "roots": [],
+  "readOnly": ["Strategy.java", "DNode.java"],
+  "hints": [
+    "Every DNode has a value, a next link and a prev link. In a circular ring no link is ever null; only an empty ring is null. A ring with one node points both of its links at itself. Draw the nodes as boxes with arrows, before and after each change, then write down which links changed.",
+    "insertAfter: a null current means the new node is alone, with both links to itself. Otherwise the new node goes between current and current.next, and four links change: the new node's two links, and the two neighbours' links that now point to the new node. remove: join current.prev and current.next to each other and return the node that was after current; a ring of one returns null. step: follow next that many times when steps is positive, or prev that many times when it is negative.",
+    "public DNode insertAfter(DNode current, int value) {\n    DNode node = new DNode(value);\n    if (current == null) {\n        node.next = ________;\n        node.prev = node;\n        return node;\n    }\n    node.prev = current;\n    node.next = current.next;\n    current.next.prev = ________;\n    current.next = node;\n    return node;\n}"
+  ],
+  "starter": { "fails": "ring-right" },
+  "fakes": []
+}

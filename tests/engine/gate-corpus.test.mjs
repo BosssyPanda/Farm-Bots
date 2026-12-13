@@ -22,7 +22,17 @@ const FIXTURES = 95;
 const KEYS = new Set(["group", "spike", "wrapper", "eol", "expect", "code", "at", "file", "message", "feature", "unlocked", "rule"]);
 /** AGENTS.md §8, M1 row 3 names these three. */
 const ACCEPTANCE = ["system-runtime-exit-unicode-escape", "reflection-class-forname", "accept-banned-words-in-comments"];
-/** One or more per group, all on the run-mode Gate (no feature registry, nothing unlocked, no structure rules). */
+/**
+ * The three feature fixtures are written for an empty feature registry (the in-JVM corpus run, which still asserts their own
+ * wording). Run mode reads the real registry, where content unlocks java.arraylist at Market Town (growing-list), so the Gate
+ * names the island and the objective instead. Same denial, same position; only the message differs here.
+ */
+const REGISTRY_MESSAGES = new Map([
+  ["features-locked-without-registry", 'ArrayList unlocks at Market Town, in the objective "The Growing List".'],
+  ["features-arraylist-auto-import-locked", 'ArrayList unlocks at Market Town, in the objective "The Growing List".'],
+  ["features-iterate-list-locked", 'List unlocks at Market Town, in the objective "The Growing List".'],
+]);
+/** One or more per group, all on the run-mode Gate (nothing unlocked, no structure rules; the real feature registry). */
 const REPRESENTATIVE = [
   ...ACCEPTANCE,
   "accept-benchmark-program",
@@ -188,7 +198,8 @@ describe.runIf(runJdkTests)("farmbots.jar run mode applies the Gate", () => {
         expect(first.code).toBe(denied ? fixture.expect.slice("deny:".length) : fixture.code);
         expect(first.file).toBe(fixture.file);
         expect([first.line, first.col]).toEqual([fixture.line, fixture.col]);
-        if (fixture.message) expect(first.message).toContain(fixture.message);
+        const message = REGISTRY_MESSAGES.get(name) ?? fixture.message;
+        if (message) expect(first.message).toContain(message);
       },
       SLOW_TEST_MS,
     );

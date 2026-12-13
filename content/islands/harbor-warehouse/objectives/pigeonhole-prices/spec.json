@@ -1,0 +1,23 @@
+{
+  "id": "pigeonhole-prices",
+  "title": "Pigeonhole Prices",
+  "ib": {
+    "primary": "B4.1.6",
+    "subskills": ["write a simple hash function with a remainder", "spot a collision between two keys", "look up a key's value in a HashMap"]
+  },
+  "wrapper": "none",
+  "unlocks": ["java.hashmap"],
+  "caseCount": 24,
+  "structureRules": [
+    { "kind": "requiresMethod", "method": "bucket", "params": ["String", "int"], "returns": "int", "caller": "harness" },
+    { "kind": "requiresMethod", "method": "orderTotal", "params": ["String[]", "int[]", "String[]"], "returns": "int", "caller": "harness" }
+  ],
+  "roots": [],
+  "hints": [
+    "Each letter of the label is also a number (its character code), and adding a letter to an int adds that code. The remainder operator % gives a number from 0 up to one less than the divisor. For orderTotal, a HashMap<String, Integer> keeps each name with its price.",
+    "bucket: start sum at 0, loop over every letter of the label adding its code, and return sum % buckets. orderTotal: loop over names and call map.put(name, price); then loop over order, and when map.containsKey(name) is true add map.get(name) to the total. A name that is not in the map adds nothing.",
+    "public int orderTotal(String[] names, int[] prices, String[] order) {\n    HashMap<String, Integer> map = new HashMap<String, Integer>();\n    for (int i = 0; i < names.length; i++) {\n        map.put(________, ________);\n    }\n    int total = 0;\n    for (int i = 0; i < order.length; i++) {\n        if (map.containsKey(order[i])) {\n            total = total + ________;\n        }\n    }\n    return total;\n}"
+  ],
+  "starter": { "fails": "bucket-right" },
+  "fakes": []
+}

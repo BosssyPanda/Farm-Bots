@@ -5,5 +5,11 @@
   "goal": "Talk to ships in ones and zeros.",
   "hlOnly": false,
   "live": false,
-  "objectives": []
+  "objectives": [
+    "ones-and-zeros",
+    "signal-codes",
+    "signal-lamp",
+    "truth-board",
+    "wire-it-up"
+  ]
 }

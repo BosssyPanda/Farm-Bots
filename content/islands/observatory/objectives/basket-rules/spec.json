@@ -1,0 +1,23 @@
+{
+  "id": "basket-rules",
+  "title": "Basket Rules",
+  "ib": {
+    "primary": "A4.3.5",
+    "subskills": ["count the baskets that hold two items", "work out the confidence of a rule", "see that a rule runs one way"]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    { "kind": "requiresMethod", "method": "together", "params": ["int[][]", "int", "int"], "returns": "int", "caller": "harness" },
+    { "kind": "requiresMethod", "method": "confidence", "params": ["int[][]", "int", "int"], "returns": "int", "caller": "harness" }
+  ],
+  "roots": [],
+  "hints": [
+    "baskets[i] is one basket: a row of item numbers. baskets[i][j] is one item in it. To ask whether a basket holds an item, you must look through the whole row. Do that check once, in a place you can reuse.",
+    "Write a small method that says whether one basket holds one item. In together, loop over the baskets and count those that hold both a and b. In confidence, count the baskets that hold a, and among them count the ones that also hold b. Then work out both * 100 / withA, using whole-number division.",
+    "public int confidence(int[][] baskets, int a, int b) {\n    int withA = 0;\n    int both = 0;\n    for (int i = 0; i < baskets.length; i++) {\n        if (holds(baskets[i], ________)) {\n            withA++;\n            if (holds(baskets[i], ________)) {\n                both++;\n            }\n        }\n    }\n    return ________;\n}"
+  ],
+  "starter": { "fails": "together-right" },
+  "fakes": []
+}

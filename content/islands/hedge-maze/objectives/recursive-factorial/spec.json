@@ -9,7 +9,8 @@
   "unlocks": [],
   "caseCount": 20,
   "structureRules": [
-    { "kind": "requiresMethod", "method": "factorial", "params": ["int"], "returns": "int", "caller": "harness" }
+    { "kind": "requiresMethod", "method": "factorial", "params": ["int"], "returns": "int", "caller": "harness" },
+    { "kind": "requiresRecursion", "method": "factorial" }
   ],
   "roots": [],
   "hints": [
@@ -17,8 +18,9 @@
     "Write the base case first: when n is 0, return 1 without calling again. For any other n, return n times factorial(n - 1). Each call is one smaller, so the calls always reach 0.",
     "if (n == 0) {\n    return ________;\n}\nreturn n * ________(n - 1);"
   ],
-  "starter": { "fails": "right-answer" },
+  "starter": { "fails": "gate:requires-recursion" },
   "fakes": [
+    { "name": "plain-loop", "fails": "gate:requires-recursion", "why": "Gets the right answer with a loop that multiplies 1 up to n, so factorial never calls itself." },
     { "name": "zero-gives-zero", "fails": "right-answer", "why": "Its base case (n <= 1 returns n) is wrong for 0: factorial(0) gives 0 instead of 1." }
   ]
 }

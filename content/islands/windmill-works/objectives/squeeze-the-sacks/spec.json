@@ -1,0 +1,23 @@
+{
+  "id": "squeeze-the-sacks",
+  "title": "Squeeze the Sacks",
+  "ib": {
+    "primary": "A1.1.8",
+    "subskills": ["count the length of each run of equal letters", "build the packed text with a StringBuilder", "read a number made of several digits"]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    { "kind": "requiresMethod", "method": "compress", "params": ["String"], "returns": "String", "caller": "harness" },
+    { "kind": "requiresMethod", "method": "expand", "params": ["String"], "returns": "String", "caller": "harness" }
+  ],
+  "roots": [],
+  "hints": [
+    "A run is a stretch of the same letter. In \"WWWWCCP\" the runs are WWWW, CC and P. Look at each letter and compare it with the one before it: a change means a run just ended. For expand, a length can have two digits, as in \"12W\".",
+    "compress: walk the row, count the length of the current run, and when the letter changes append the count and the letter to a StringBuilder, then reset the count. Do not forget the last run, which ends when the loop does. expand: build a number from the digits (count = count * 10 + digit), and when a letter comes, append it count times and reset count to 0.",
+    "public String compress(String row) {\n    StringBuilder packed = new StringBuilder();\n    int count = 0;\n    for (int i = 0; i < row.length(); i++) {\n        count++;\n        if (i == row.length() - 1 || row.charAt(i + 1) != ________) {\n            packed.append(count);\n            packed.append(________);\n            count = ________;\n        }\n    }\n    return packed.toString();\n}"
+  ],
+  "starter": { "fails": "compress-right" },
+  "fakes": []
+}

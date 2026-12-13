@@ -1,0 +1,25 @@
+{
+  "id": "manifest-match",
+  "title": "Manifest Match",
+  "ib": {
+    "primary": "B4.1.5",
+    "subskills": ["count each different value once with a set", "find what two sets share or only one has", "test whether one set is part of another"]
+  },
+  "wrapper": "none",
+  "unlocks": ["java.hashset"],
+  "caseCount": 24,
+  "structureRules": [
+    { "kind": "requiresMethod", "method": "shared", "params": ["int[]", "int[]"], "returns": "int", "caller": "harness" },
+    { "kind": "requiresMethod", "method": "either", "params": ["int[]", "int[]"], "returns": "int", "caller": "harness" },
+    { "kind": "requiresMethod", "method": "onlyFirst", "params": ["int[]", "int[]"], "returns": "int", "caller": "harness" },
+    { "kind": "requiresMethod", "method": "covers", "params": ["int[]", "int[]"], "returns": "boolean", "caller": "harness" }
+  ],
+  "roots": [],
+  "hints": [
+    "A list may name the same label twice, but a set keeps each value once. Put each list into its own HashSet<Integer> with add, and let the set do the counting: size() gives how many different labels it holds. contains(label) asks whether a label is in the set.",
+    "shared: put first into a set, then add each label of second to a new set called both when the first set contains it, and return both.size(). either: add every label of both lists to one set. onlyFirst: add a label of first to a new set when the second set does not contain it. covers: return false as soon as a label of second is missing from the first set, and true after the loop.",
+    "public int shared(int[] first, int[] second) {\n    HashSet<Integer> firstSet = new HashSet<Integer>();\n    for (int i = 0; i < first.length; i++) {\n        firstSet.add(first[i]);\n    }\n    HashSet<Integer> both = new HashSet<Integer>();\n    for (int i = 0; i < ________; i++) {\n        if (firstSet.contains(________)) {\n            both.add(________);\n        }\n    }\n    return both.size();\n}"
+  ],
+  "starter": { "fails": "shared-right" },
+  "fakes": []
+}

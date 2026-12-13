@@ -1,0 +1,23 @@
+{
+  "id": "pick-the-signal",
+  "title": "Pick the Signal",
+  "ib": {
+    "primary": "A4.2.2",
+    "subskills": ["score each feature against the target", "make a score positive", "pick the best feature and break ties"]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    { "kind": "requiresMethod", "method": "score", "params": ["int[][]", "int[]", "int"], "returns": "long", "caller": "harness" },
+    { "kind": "requiresMethod", "method": "bestFeature", "params": ["int[][]", "int[]"], "returns": "int", "caller": "harness" }
+  ],
+  "roots": [],
+  "hints": [
+    "rows[r][column] is the column's value in season r, and harvest[r] is that season's harvest. Both lists have the same length n. The score needs three sums over all seasons: the sum of x, the sum of y and the sum of x times y. Use long for the sums.",
+    "In score, loop over the seasons once and add to the three sums. Then work out n times the sum of x times y, minus the sum of x times the sum of y. If the result is negative, flip its sign. In bestFeature, call score for each column from 0 up, and replace the best column only when a score is strictly larger, so the lower column wins a tie.",
+    "public long score(int[][] rows, int[] harvest, int column) {\n    long sumX = 0;\n    long sumY = 0;\n    long sumXY = 0;\n    for (int r = 0; r < rows.length; r++) {\n        long x = rows[r][column];\n        long y = harvest[r];\n        sumX = sumX + x;\n        sumY = sumY + y;\n        sumXY = sumXY + ________;\n    }\n    long score = ________ * sumXY - sumX * sumY;\n    if (score < 0) {\n        score = ________;\n    }\n    return score;\n}"
+  ],
+  "starter": { "fails": "score-right" },
+  "fakes": []
+}

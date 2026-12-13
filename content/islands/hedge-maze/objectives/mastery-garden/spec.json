@@ -9,7 +9,8 @@
   "unlocks": [],
   "caseCount": 20,
   "structureRules": [
-    { "kind": "requiresMethod", "method": "sumTo", "params": ["int"], "returns": "int", "caller": "harness" }
+    { "kind": "requiresMethod", "method": "sumTo", "params": ["int"], "returns": "int", "caller": "harness" },
+    { "kind": "requiresRecursion", "method": "sumTo" }
   ],
   "roots": [],
   "hints": [
@@ -17,8 +18,9 @@
     "A method can call itself with a smaller n. Start with the base case: when n is 0 there is nothing to add, so return 0 without calling again. For any other n, return n plus sumTo(n - 1). Each call is one smaller, so the calls always reach 0.",
     "if (n == ________) {\n    return 0;\n}\nreturn n + sumTo(________);"
   ],
-  "starter": { "fails": "right-total" },
+  "starter": { "fails": "gate:requires-recursion" },
   "fakes": [
+    { "name": "plain-loop", "fails": "gate:requires-recursion", "why": "Gets the right total with a loop that adds 1 up to n, so sumTo never calls itself." },
     { "name": "zero-gives-one", "fails": "right-total", "why": "Its base case (n <= 1 returns 1) is wrong for a garden with no rows: sumTo(0) gives 1 instead of 0." }
   ]
 }

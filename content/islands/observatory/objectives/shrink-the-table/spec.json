@@ -1,0 +1,23 @@
+{
+  "id": "shrink-the-table",
+  "title": "Shrink the Table",
+  "ib": {
+    "primary": "A4.2.3",
+    "subskills": ["merge neighbouring features into one", "keep an odd column as it is", "count the cells a space of features has"]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    { "kind": "requiresMethod", "method": "merge", "params": ["int[][]"], "returns": "int[][]", "caller": "harness" },
+    { "kind": "requiresMethod", "method": "gridCells", "params": ["int", "int"], "returns": "long", "caller": "harness" }
+  ],
+  "roots": [],
+  "hints": [
+    "In merge, every row gets about half as many columns. New column j comes from old columns 2 * j and 2 * j + 1. With an odd number of columns, the last old column has no partner. In gridCells, the answer is steps multiplied by itself features times, and it can be very large.",
+    "merge: make the new table with the same number of rows and (columns + 1) / 2 columns. For each row, loop j from 0 up to columns / 2 and store the whole-number average of the pair. When columns is odd, copy the last old column into the last new column. gridCells: start a long at 1 and multiply it by steps, features times.",
+    "public long gridCells(int steps, int features) {\n    long cells = ________;\n    for (int i = 0; i < ________; i++) {\n        cells = cells * ________;\n    }\n    return cells;\n}"
+  ],
+  "starter": { "fails": "merge-right" },
+  "fakes": []
+}

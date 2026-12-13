@@ -5,5 +5,19 @@
   "goal": "Predict the harvest before it happens.",
   "hlOnly": true,
   "live": false,
-  "objectives": []
+  "objectives": [
+    "clean-the-readings",
+    "pick-the-signal",
+    "shrink-the-table",
+    "crop-oracle",
+    "seed-sorter",
+    "score-the-model",
+    "cluster-the-plots",
+    "basket-rules",
+    "reward-trail",
+    "seed-breeder",
+    "frost-alarm",
+    "field-scanner",
+    "pick-the-model"
+  ]
 }

@@ -1,0 +1,27 @@
+{
+  "id": "hedge-cutter",
+  "title": "Hedge Cutter",
+  "ib": {
+    "primary": "B2.4.4",
+    "subskills": ["write a base case that stops the recursion", "call the method on smaller pieces of the same problem", "work out two recursive results and combine them"]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    { "kind": "requiresMethod", "method": "cutCost", "params": ["int"], "returns": "long", "caller": "harness" },
+    { "kind": "requiresMethod", "method": "layers", "params": ["int"], "returns": "int", "caller": "harness" },
+    { "kind": "requiresRecursion", "method": "cutCost" },
+    { "kind": "requiresRecursion", "method": "layers" }
+  ],
+  "roots": [],
+  "hints": [
+    "A hedge of length 2 or less is the base case: nothing to cut. A longer hedge splits into two smaller hedges, the left of length / 2 and the right of length - length / 2, and each one is trimmed in just the same way. Draw the pieces for length 5 on paper first.",
+    "Write the base case first and return 0 there. Then, in the recursive case, call your own method once for each piece. For cutCost, add the cost of this cut (the length) to the cost of both pieces. For layers, count this round as 1 and add the larger of the two pieces' layers.",
+    "public long cutCost(int length) {\n    if (length <= ________) {\n        return 0;\n    }\n    return ________ + cutCost(length / 2) + cutCost(________);\n}"
+  ],
+  "starter": { "fails": "gate:requires-recursion" },
+  "fakes": [
+    { "name": "loop-instead", "fails": "gate:requires-recursion", "why": "Gets the right numbers with a loop and a to-do list of pieces, so neither method calls itself." }
+  ]
+}

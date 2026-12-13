@@ -1,0 +1,23 @@
+{
+  "id": "frost-alarm",
+  "title": "Frost Alarm",
+  "ib": {
+    "primary": "A4.3.8",
+    "subskills": ["add up weighted inputs and a bias", "apply a step activation", "adjust weights after a mistake"]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    { "kind": "requiresMethod", "method": "fire", "params": ["int[]", "int[]", "int"], "returns": "int", "caller": "harness" },
+    { "kind": "requiresMethod", "method": "learn", "params": ["int[]", "int[]", "int", "int"], "returns": "int[]", "caller": "harness" }
+  ],
+  "roots": [],
+  "hints": [
+    "A neuron has one weight for each input, and one bias. Pair them up: inputs[i] goes with weights[i]. The activation is a step: the total must be above 0 to give 1, and a total of exactly 0 gives 0.",
+    "In fire, start the total at the bias, then add inputs[i] times weights[i] for every i, then return 1 when the total is above 0 and 0 otherwise. In learn, call fire to get the output, work out error as wanted minus output, build a new array one longer than weights, set each new weight to weight plus error times its input, and put bias plus error in the last place.",
+    "public int fire(int[] inputs, int[] weights, int bias) {\n    int total = ________;\n    for (int i = 0; i < inputs.length; i++) {\n        total = total + inputs[i] * ________[i];\n    }\n    if (total > 0) {\n        return 1;\n    }\n    return 0;\n}"
+  ],
+  "starter": { "fails": "fire-right" },
+  "fakes": []
+}

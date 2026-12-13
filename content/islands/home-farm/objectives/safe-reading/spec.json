@@ -1,0 +1,23 @@
+{
+  "id": "safe-reading",
+  "title": "Safe Reading",
+  "ib": {
+    "primary": "B2.1.3",
+    "subskills": ["catch the exception a risky call throws", "give a fallback value when input is bad", "handle two kinds of exception with two catch blocks"]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    { "kind": "requiresMethod", "method": "reading", "params": ["String"], "returns": "int", "caller": "harness" },
+    { "kind": "requiresMethod", "method": "share", "params": ["String", "String"], "returns": "int", "caller": "harness" }
+  ],
+  "roots": [],
+  "hints": [
+    "Integer.parseInt(text) turns the text \"42\" into the number 42. When the text is not a whole number, such as \"4x\" or \"\", it throws a NumberFormatException and your method stops. Dividing a whole number by 0 throws an ArithmeticException.",
+    "Put the risky lines inside try { }. Straight after it, write catch (NumberFormatException e) { } with the fallback return inside: the catch block runs only when the try block throws that exception. In share, parse both texts and divide inside one try, then add a second catch block for ArithmeticException.",
+    "public int share(String crops, String baskets) {\n    try {\n        int total = Integer.parseInt(crops);\n        int count = Integer.parseInt(baskets);\n        return total / count;\n    } catch (________ e) {\n        return -1;\n    } catch (________ e) {\n        return -2;\n    }\n}"
+  ],
+  "starter": { "fails": "completes" },
+  "fakes": []
+}

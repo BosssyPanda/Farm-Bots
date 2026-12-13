@@ -4,7 +4,7 @@
  */
 
 import { OBJECTIVE_ID_PATTERN, type SourceFileV2, type Wrapper, parseRunSubmission } from "@/lib/runner/contract";
-import { type Result, type SaveV2, type SettingValue, MAX_DRILLS, MAX_OBJECTIVES, MAX_SETTING_STRING_CHARS, MAX_SETTINGS, fail, ok } from "./types";
+import { type Result, type Save, type SettingValue, MAX_DRILLS, MAX_OBJECTIVES, MAX_SETTING_STRING_CHARS, MAX_SETTINGS, fail, ok } from "./types";
 
 function hasOwn(target: object, key: string): boolean {
   return Object.prototype.hasOwnProperty.call(target, key);
@@ -14,7 +14,7 @@ const DRILL_ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
 const SETTING_KEY = /^[A-Za-z0-9._:-]{1,64}$/;
 
 /** Saves the editor's current files for an objective (autosave). Checked with the contract's submission rules. */
-export function saveCode(save: SaveV2, objectiveId: string, wrapper: Wrapper, files: ReadonlyArray<SourceFileV2>, now: number): Result<SaveV2> {
+export function saveCode(save: Save, objectiveId: string, wrapper: Wrapper, files: ReadonlyArray<SourceFileV2>, now: number): Result<Save> {
   if (!OBJECTIVE_ID_PATTERN.test(objectiveId) || objectiveId === "__proto__") {
     return fail("rejected", "That is not an objective id.");
   }
@@ -29,7 +29,7 @@ export function saveCode(save: SaveV2, objectiveId: string, wrapper: Wrapper, fi
 }
 
 /** Records one drill answer. Drills never feed mastery. */
-export function recordDrill(save: SaveV2, drillId: string, correct: boolean, now: number): Result<SaveV2> {
+export function recordDrill(save: Save, drillId: string, correct: boolean, now: number): Result<Save> {
   if (!DRILL_ID.test(drillId)) {
     return fail("rejected", "That is not a drill id.");
   }
@@ -43,7 +43,7 @@ export function recordDrill(save: SaveV2, drillId: string, correct: boolean, now
 }
 
 /** Sets one setting: at most 64 keys, a JSON primitive value. The play lane owns the keys. */
-export function setSetting(save: SaveV2, key: string, value: SettingValue, now: number): Result<SaveV2> {
+export function setSetting(save: Save, key: string, value: SettingValue, now: number): Result<Save> {
   if (!SETTING_KEY.test(key) || key === "__proto__") {
     return fail("rejected", "That is not a setting key.");
   }
@@ -58,7 +58,7 @@ export function setSetting(save: SaveV2, key: string, value: SettingValue, now: 
 }
 
 /** Removes one setting. */
-export function removeSetting(save: SaveV2, key: string, now: number): SaveV2 {
+export function removeSetting(save: Save, key: string, now: number): Save {
   if (!hasOwn(save.settings, key)) {
     return save;
   }

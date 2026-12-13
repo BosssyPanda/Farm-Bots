@@ -1,12 +1,12 @@
 // @vitest-environment node
-// The client save store (M1 step 10): one SaveV2 per browser, a stable snapshot, writes only on a real change,
+// The client save store (M1 step 10): one Save per browser, a stable snapshot, writes only on a real change,
 // a corrupt save that refuses updates until the player starts over, and two tabs sharing one stored save.
 import { describe, expect, it, vi } from "vitest";
 import { createSaveStore } from "@/lib/client/saveStore";
 import { setSetting } from "@/lib/save/actions";
 import { createEmptySave } from "@/lib/save/schema";
 import { createMemoryStore, writeSave, type KeyValueStore } from "@/lib/save/storage";
-import type { SaveV2 } from "@/lib/save/types";
+import type { Save } from "@/lib/save/types";
 import { CORRUPT_BACKUP_PREFIX, NOTICE_KEY, SAVE_KEY, V1_BACKUP_PREFIX } from "@/lib/save/types";
 
 const NOW = 1_800_000_000_000;
@@ -150,11 +150,11 @@ describe("createSaveStore", () => {
   it("storage conflict: another tab's newer-schema save is never overwritten", () => {
     const shared = createMemoryStore();
     const store = createSaveStore({ kv: shared, now: () => NOW, newId });
-    const newer = JSON.stringify({ ...createEmptySave("future", NOW), schema: 3, extra: "from a newer deploy" });
+    const newer = JSON.stringify({ ...createEmptySave("future", NOW), schema: 4, extra: "from a newer deploy" });
     shared.setItem(SAVE_KEY, newer);
     const listener = vi.fn();
     store.subscribe(listener);
-    const action = vi.fn((save: SaveV2) => ({ ...save, updatedAt: NOW + 1 }));
+    const action = vi.fn((save: Save) => ({ ...save, updatedAt: NOW + 1 }));
     expect(store.update(action)).toEqual({ ok: false, reason: "storage-conflict" });
     expect(action).not.toHaveBeenCalled();
     expect(shared.getItem(SAVE_KEY)).toBe(newer);

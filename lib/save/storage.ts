@@ -1,5 +1,5 @@
 /*
- * SaveV2 storage (AGENTS.md §5.6): the live save in localStorage under `farmbots.save.v2`, read and written
+ * Save storage (AGENTS.md §5.6): the live save in localStorage under `farmbots.save.v2`, read and written
  * through a small interface so tests run without a browser.
  *
  * - First load with v1 keys and no v2 save: a fresh save, a one-time notice flag (NOTICE_KEY) the UI reads
@@ -9,11 +9,14 @@
  *   or dropped: loadSave answers a typed error and keeps the text in a corrupt-backup key. The live key stays
  *   as it was until the UI calls replaceWithFresh (the player chose to start over).
  * - Migration: `migrate` walks `MIGRATIONS` one schema at a time up to SAVE_SCHEMA; a newer schema is refused.
- *   No schema before 2 existed in this format, so the table is empty and an older schema is unsupported.
+ *   Schema 2 migrates to 3 (MIGRATIONS[2]); no schema before 2 existed in this format, so it is unsupported.
+ *   The storage key stays `farmbots.save.v2`: the `schema` field is the version. The game (lib/client/saveStore.ts)
+ *   runs reconcile (lib/game/reconcile.ts) on what loads.
  */
 
-import { type Result, type SaveError, type SaveV2, CORRUPT_BACKUP_PREFIX, NOTICE_KEY, SAVE_KEY, SAVE_SCHEMA, V1_BACKUP_PREFIX, V1_CODE_PREFIX, V1_KEYS, fail, ok } from "./types";
-import { createEmptySave, parseSaveV2 } from "./schema";
+import { type Result, type Save, type SaveError, CORRUPT_BACKUP_PREFIX, NOTICE_KEY, SAVE_KEY, SAVE_SCHEMA, V1_BACKUP_PREFIX, V1_CODE_PREFIX, V1_KEYS, fail, ok } from "./types";
+import { createEmptySave, defaultGroups, parseSave } from "./schema";
+import { parseSaveV2 } from "./schemaV2";
 
 /** The slice of localStorage the save layer uses. */
 export interface KeyValueStore {
@@ -64,11 +67,26 @@ export function browserStore(): KeyValueStore | null {
 /** One step: schema N to N + 1, on the unvalidated JSON value. */
 export type Migration = (value: Readonly<Record<string, unknown>>) => unknown;
 
-/** Empty today: SaveV2 is the first schema of this format. Add `[2]: ...` when schema 3 ships. */
-export const MIGRATIONS: Readonly<Record<number, Migration>> = {};
+/**
+ * Schema 2 to 3 (universe brief v2, item U1). Carries saveId, updatedAt, progress, code, practice and
+ * settings; drops world, economy and research (empty slots no build ever wrote to); every new group starts at
+ * its default (Home Farm open, goal 60) and `openedAt` is `updatedAt`. The input is checked with the schema 2
+ * parser first, so a damaged schema 2 save fails here instead of migrating garbage. The game's reconcile pass
+ * (opening islands, paying XP owed for passes already made) runs after the load.
+ */
+function migrate2to3(value: Readonly<Record<string, unknown>>): unknown {
+  const old = parseSaveV2(value);
+  if (!old.ok) {
+    throw new Error(old.error.message);
+  }
+  const { saveId, updatedAt, progress, code, practice, settings } = old.value;
+  return { schema: 3, saveId, updatedAt, openedAt: updatedAt, progress, code, practice, settings, ...defaultGroups() };
+}
+
+export const MIGRATIONS: Readonly<Record<number, Migration>> = { 2: migrate2to3 };
 
 export interface Migrated {
-  readonly save: SaveV2;
+  readonly save: Save;
   /** The schema the value had before migration; equal to SAVE_SCHEMA when none ran. */
   readonly fromSchema: number;
 }
@@ -100,7 +118,7 @@ export function migrate(value: unknown, migrations: Readonly<Record<number, Migr
       return fail("invalid", `Migrating from schema ${from} did not produce schema ${from + 1}.`, "save.schema");
     }
   }
-  const parsed = parseSaveV2(current);
+  const parsed = parseSave(current);
   return parsed.ok ? ok({ save: parsed.value, fromSchema: schema }) : parsed;
 }
 
@@ -121,9 +139,9 @@ export function parseSaveText(text: string): Result<Migrated> {
 
 export type LoadResult =
   /** A valid save was stored. `migratedFrom` is set when an older schema was migrated (the caller writes it back). */
-  | { readonly kind: "loaded"; readonly save: SaveV2; readonly migratedFrom: number | null }
+  | { readonly kind: "loaded"; readonly save: Save; readonly migratedFrom: number | null }
   /** Nothing was stored: a fresh save was written. `v1Found` is true when v1 keys existed (the notice flag is set). */
-  | { readonly kind: "fresh"; readonly save: SaveV2; readonly v1Found: boolean }
+  | { readonly kind: "fresh"; readonly save: Save; readonly v1Found: boolean }
   /** The stored save would not load. Its text is kept in `backupKey`; the live key is untouched. */
   | { readonly kind: "error"; readonly error: SaveError; readonly backupKey: string | null };
 
@@ -145,7 +163,7 @@ function copyV1Keys(store: KeyValueStore): void {
 }
 
 /** Writes the save under SAVE_KEY. A store that refuses the write (quota) gives a typed error. */
-export function writeSave(store: KeyValueStore, save: SaveV2): Result<SaveV2> {
+export function writeSave(store: KeyValueStore, save: Save): Result<Save> {
   try {
     store.setItem(SAVE_KEY, JSON.stringify(save));
     return ok(save);
@@ -209,7 +227,7 @@ function startFresh(store: KeyValueStore, now: number, newId: () => string): Loa
  * The player chose to start over after a load error: writes a fresh save over the live key. The corrupt text
  * is already in its backup key (loadSave kept it); this copies it again if it is not, then replaces it.
  */
-export function replaceWithFresh(store: KeyValueStore, now: number, newId: () => string = newSaveId): Result<SaveV2> {
+export function replaceWithFresh(store: KeyValueStore, now: number, newId: () => string = newSaveId): Result<Save> {
   const text = store.getItem(SAVE_KEY);
   if (text !== null) {
     backupCorrupt(store, text, now);

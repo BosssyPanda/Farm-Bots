@@ -7,14 +7,14 @@
 
 import { utf8Length } from "@/lib/runner/contract";
 import { type KeyValueStore, migrate, writeSave } from "./storage";
-import { type Result, type SaveV2, EXPORT_FORMAT, MAX_EXPORT_BYTES, PRE_IMPORT_BACKUP_KEY, SAVE_KEY, fail, ok } from "./types";
+import { type Result, type Save, EXPORT_FORMAT, MAX_EXPORT_BYTES, PRE_IMPORT_BACKUP_KEY, SAVE_KEY, fail, ok } from "./types";
 
 export interface ExportFile {
   readonly format: typeof EXPORT_FORMAT;
   readonly schema: number;
   readonly exportedAt: string;
   readonly sha256: string;
-  readonly save: SaveV2;
+  readonly save: Save;
 }
 
 const HEX64 = /^[0-9a-f]{64}$/;
@@ -31,7 +31,7 @@ function checksumText(save: unknown): string {
 }
 
 /** The export file's text for a save. Refused when it would pass the 2 MB cap. */
-export async function exportSave(save: SaveV2, now: Date): Promise<Result<string>> {
+export async function exportSave(save: Save, now: Date): Promise<Result<string>> {
   const file: ExportFile = {
     format: EXPORT_FORMAT,
     schema: save.schema,
@@ -56,7 +56,7 @@ export interface SaveSummary {
   readonly codeSlots: number;
 }
 
-export function summarize(save: SaveV2): SaveSummary {
+export function summarize(save: Save): SaveSummary {
   return {
     saveId: save.saveId,
     updatedAt: save.updatedAt,
@@ -69,7 +69,7 @@ export function summarize(save: SaveV2): SaveSummary {
 
 export interface ImportPreview {
   /** The save that would replace the current one, migrated to the current schema. */
-  readonly incoming: SaveV2;
+  readonly incoming: Save;
   /** The schema the file had: differs from the current one when a migration ran. */
   readonly fromSchema: number;
   readonly exportedAt: string;
@@ -84,7 +84,7 @@ export interface ImportPreview {
   readonly sameSaveNewer: boolean;
 }
 
-function passedIds(save: SaveV2): ReadonlySet<string> {
+function passedIds(save: Save): ReadonlySet<string> {
   return new Set(Object.keys(save.progress.objectives).filter((id) => save.progress.objectives[id].status === "passed"));
 }
 
@@ -92,7 +92,7 @@ function passedIds(save: SaveV2): ReadonlySet<string> {
  * Checks an export file's text and answers what importing it would change. Order: size, JSON, format,
  * checksum, schema (newer refused, older migrated), save validation. Nothing is written.
  */
-export async function previewImport(text: string, current: SaveV2 | null): Promise<Result<ImportPreview>> {
+export async function previewImport(text: string, current: Save | null): Promise<Result<ImportPreview>> {
   if (utf8Length(text) > MAX_EXPORT_BYTES) {
     return fail("too-large", "That file is larger than 2 MB, so it is not a save this game exported.");
   }
@@ -146,7 +146,7 @@ export async function previewImport(text: string, current: SaveV2 | null): Promi
  * Writes a confirmed preview as the live save. The save it replaces is first copied to
  * PRE_IMPORT_BACKUP_KEY, so a wrong import can be undone by hand.
  */
-export function commitImport(store: KeyValueStore, preview: ImportPreview): Result<SaveV2> {
+export function commitImport(store: KeyValueStore, preview: ImportPreview): Result<Save> {
   try {
     const existing = store.getItem(SAVE_KEY);
     if (existing !== null) {

@@ -1,5 +1,5 @@
 /*
- * The browser's one SaveV2 (M1 step 10, AGENTS.md §5.6): loads it once through loadSave, holds it in memory,
+ * The browser's one save (M1 step 10, AGENTS.md §5.6): loads it once through loadSave, holds it in memory,
  * writes every change back to storage and tells subscribers. Plain TypeScript with no React import: a screen
  * reads it with useSyncExternalStore(store.subscribe, store.getSnapshot).
  *
@@ -24,12 +24,12 @@ import {
   replaceWithFresh as storageReplaceWithFresh,
   writeSave,
 } from "@/lib/save/storage";
-import { type SaveError, type SaveV2, SAVE_KEY } from "@/lib/save/types";
+import { type SaveError, type Save, SAVE_KEY } from "@/lib/save/types";
 
 /** What a screen reads. Replaced (never mutated) on every change. */
 export interface SaveSnapshot {
   /** The loaded save, or null while the stored one would not load. */
-  readonly save: SaveV2 | null;
+  readonly save: Save | null;
   /** True while the one-time "your old save was not carried over" notice has not been dismissed. */
   readonly oldSaveNotice: boolean;
   /** Set while no save is loaded: why, and where the unreadable text was kept (null when it could not be kept). */
@@ -45,7 +45,7 @@ export interface SaveSnapshot {
 
 export type UpdateResult =
   /** `changed` is false when the action returned the same object: nothing was written. `persisted` is false when storage refused the write (the change is kept in memory). */
-  | { readonly ok: true; readonly changed: boolean; readonly persisted: boolean; readonly save: SaveV2 }
+  | { readonly ok: true; readonly changed: boolean; readonly persisted: boolean; readonly save: Save }
   | { readonly ok: false; readonly reason: "no-save" | "storage-conflict" | "action-failed" };
 
 export type ReplaceResult = { readonly ok: true } | { readonly ok: false; readonly error: SaveError };
@@ -53,7 +53,7 @@ export type ReplaceResult = { readonly ok: true } | { readonly ok: false; readon
 export interface SaveStore {
   getSnapshot(): SaveSnapshot;
   subscribe(listener: () => void): () => void;
-  update(action: (save: SaveV2) => SaveV2): UpdateResult;
+  update(action: (save: Save) => Save): UpdateResult;
   /** Adopts another tab's newer write, if any. Returns true when the snapshot changed. */
   refresh(): boolean;
   /** Clears the old-save notice flag and the snapshot's notice. */
@@ -163,7 +163,7 @@ export function createSaveStore(options: SaveStoreOptions): SaveStore {
       if (before === null) {
         return { ok: false, reason: "no-save" };
       }
-      let next: SaveV2;
+      let next: Save;
       try {
         next = action(before);
       } catch (error) {

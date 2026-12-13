@@ -7,8 +7,8 @@ import { catalogRegistry } from "@/lib/game/catalogRegistry";
 import { applyRun, dismissRecap, masteredConcepts, runHash, setCurrentObjective, viewSolution } from "@/lib/game/progress";
 import { buildRegistry } from "@/lib/game/registry";
 import type { RunResponseV2, RunStatus } from "@/lib/runner/contract";
-import { createEmptySave, parseSaveV2 } from "@/lib/save/schema";
-import type { SaveV2 } from "@/lib/save/types";
+import { createEmptySave, parseSave } from "@/lib/save/schema";
+import type { Save } from "@/lib/save/types";
 
 const NOW = 1_800_000_000_000;
 const registry = catalogRegistry;
@@ -43,11 +43,11 @@ function response(objectiveId: string, opts: { passed: boolean; hash: number; se
   };
 }
 
-function run(save: SaveV2, objectiveId: string, opts: { passed: boolean; hash: number; seed: number }, at = NOW) {
+function run(save: Save, objectiveId: string, opts: { passed: boolean; hash: number; seed: number }, at = NOW) {
   return applyRun(save, registry, request(objectiveId, `code${opts.hash}`), response(objectiveId, opts), at);
 }
 
-const empty = (): SaveV2 => createEmptySave("test-save", NOW);
+const empty = (): Save => createEmptySave("test-save", NOW);
 
 describe("the catalog registry", () => {
   it("reads concepts from the generated catalog, primary and secondary, without duplicates", () => {
@@ -115,7 +115,7 @@ describe("credit", () => {
         save = run(save, objectiveId, { passed: true, hash: n, seed: n }).save;
         n += 1;
         // The save goes through JSON and the strict parser between runs, as a reload would.
-        const reloaded = parseSaveV2(JSON.parse(JSON.stringify(save)));
+        const reloaded = parseSave(JSON.parse(JSON.stringify(save)));
         expect(reloaded.ok).toBe(true);
         save = reloaded.ok ? reloaded.value : save;
       }
@@ -133,7 +133,7 @@ describe("credit", () => {
 });
 
 describe("failed runs, recaps and the worked solution", () => {
-  const failRun = (save: SaveV2, objectiveId: string, n: number) => run(save, objectiveId, { passed: false, hash: n, seed: n });
+  const failRun = (save: Save, objectiveId: string, n: number) => run(save, objectiveId, { passed: false, hash: n, seed: n });
 
   it("counts a failed run only when the code changed since the previous run", () => {
     const first = failRun(empty(), "name-scan", 1);
@@ -235,7 +235,7 @@ describe("what never changes the save (bug C15)", () => {
     "quota_exhausted",
   ];
 
-  function someProgress(): SaveV2 {
+  function someProgress(): Save {
     let save = empty();
     save = run(save, "first-sprout", { passed: true, hash: 1, seed: 1 }).save;
     save = run(save, "name-scan", { passed: false, hash: 2, seed: 2 }).save;
@@ -310,11 +310,11 @@ describe("crashes and endless loops (user ruling 2026-12-12)", () => {
     return { ...response(objectiveId, { passed: false, hash: 0, seed: 0 }), status, verdict: null };
   }
 
-  function crash(save: SaveV2, objectiveId: string, n: number, status: (typeof crashStatuses)[number] = "runtime_error") {
+  function crash(save: Save, objectiveId: string, n: number, status: (typeof crashStatuses)[number] = "runtime_error") {
     return applyRun(save, registry, request(objectiveId, `crash${n}`), crashReply(objectiveId, status), NOW + n);
   }
 
-  function seeded(): SaveV2 {
+  function seeded(): Save {
     let save = empty();
     save = run(save, "first-sprout", { passed: true, hash: 1, seed: 1 }).save;
     save = run(save, "name-scan", { passed: false, hash: 2, seed: 2 }).save;
@@ -322,8 +322,8 @@ describe("crashes and endless loops (user ruling 2026-12-12)", () => {
   }
 
   /** Everything the ruling forbids a crash to change, with the help fields of the run's objective and concepts blanked. */
-  function withoutHelpFields(save: SaveV2, objectiveId: string): unknown {
-    const copy = JSON.parse(JSON.stringify(save)) as SaveV2 & Record<string, unknown>;
+  function withoutHelpFields(save: Save, objectiveId: string): unknown {
+    const copy = JSON.parse(JSON.stringify(save)) as Save & Record<string, unknown>;
     const progress = copy.progress as unknown as { objectives: Record<string, Record<string, unknown>>; concepts: Record<string, Record<string, unknown>> };
     const objective = progress.objectives[objectiveId];
     delete objective.failedRuns;
@@ -398,7 +398,7 @@ describe("crashes and endless loops (user ruling 2026-12-12)", () => {
     expect(result.save.progress.objectives["name-scan"].passes).toBe(save.progress.objectives["name-scan"].passes);
     expect(result.save.progress.objectives["first-sprout"]).toBe(save.progress.objectives["first-sprout"]);
     expect(result.save.code).toBe(save.code);
-    expect(result.save.world).toBe(save.world);
+    expect(result.save.xp).toBe(save.xp);
     expect(result.save.practice).toBe(save.practice);
     expect(result.save.settings).toBe(save.settings);
   });
@@ -452,7 +452,7 @@ describe("saved code and the current objective", () => {
     for (let i = 1; i <= 6; i++) {
       save = run(save, "name-scan", { passed: i % 2 === 0, hash: i, seed: i }).save;
     }
-    expect(parseSaveV2(JSON.parse(JSON.stringify(save))).ok).toBe(true);
+    expect(parseSave(JSON.parse(JSON.stringify(save))).ok).toBe(true);
   });
 });
 

@@ -39,7 +39,7 @@ import {
   type ObjectiveProgress,
   type PassRecord,
   type Result,
-  type SaveV2,
+  type Save,
   MASTERY_CREDITS,
   MAX_PASSES_PER_OBJECTIVE,
   RECAP_STREAK,
@@ -95,7 +95,7 @@ export type IgnoredReason = "not-run-mode" | "malformed-response" | "status-not-
 
 export interface ApplyRunResult {
   /** The same object as the input when the run was ignored. */
-  readonly save: SaveV2;
+  readonly save: Save;
   readonly change: RunChange;
 }
 
@@ -157,7 +157,7 @@ const EMPTY_CONCEPT: ConceptProgress = { credits: 0, failStreak: 0, recapDue: fa
 
 /** The credited passes of the objectives covering a concept: how the mastery rule reads the save. */
 function masteryOf(
-  objectives: SaveV2["progress"]["objectives"],
+  objectives: Save["progress"]["objectives"],
   covering: ReadonlyArray<string>,
 ): { readonly credits: number; readonly mastered: boolean } {
   let credits = 0;
@@ -174,7 +174,7 @@ function masteryOf(
   return { credits, mastered };
 }
 
-function withUpdate(save: SaveV2, now: number, parts: { readonly code: SaveV2["code"]; readonly progress: SaveV2["progress"] }): SaveV2 {
+function withUpdate(save: Save, now: number, parts: { readonly code: Save["code"]; readonly progress: Save["progress"] }): Save {
   return { ...save, updatedAt: now, code: parts.code, progress: parts.progress };
 }
 
@@ -184,7 +184,7 @@ function withUpdate(save: SaveV2, now: number, parts: { readonly code: SaveV2["c
  * result for the request's objective leaves the save unchanged (bug C15).
  */
 export function applyRun(
-  save: SaveV2,
+  save: Save,
   registry: ConceptRegistry,
   request: Pick<RunSubmissionV2, "mode" | "objectiveId" | "wrapper" | "files">,
   response: unknown,
@@ -253,12 +253,12 @@ export function applyRun(
 }
 
 function applyFailure(
-  save: SaveV2,
+  save: Save,
   objectiveId: string,
   concepts: ReadonlyArray<string>,
   previous: ObjectiveProgress,
   hash: string,
-  code: SaveV2["code"] | null,
+  code: Save["code"] | null,
   now: number,
 ): ApplyRunResult {
   const counted = previous.lastRunHash !== hash;
@@ -301,7 +301,7 @@ function applyFailure(
  * The player views the objective's worked solution: allowed once it is unlocked. The objective's next pass
  * is then `assisted` (no credit), and credit needs a pass on a fresh variant with new code afterwards.
  */
-export function viewSolution(save: SaveV2, registry: ConceptRegistry, objectiveId: string, now: number): Result<SaveV2> {
+export function viewSolution(save: Save, registry: ConceptRegistry, objectiveId: string, now: number): Result<Save> {
   if (!registry.conceptsOf.has(objectiveId)) {
     return fail("rejected", "That objective is not in the catalog.");
   }
@@ -317,7 +317,7 @@ export function viewSolution(save: SaveV2, registry: ConceptRegistry, objectiveI
 }
 
 /** The player closes or skips a concept's recap offer. */
-export function dismissRecap(save: SaveV2, concept: string, now: number): SaveV2 {
+export function dismissRecap(save: Save, concept: string, now: number): Save {
   const entry = save.progress.concepts[concept];
   if (entry === undefined || !entry.recapDue) {
     return save;
@@ -327,7 +327,7 @@ export function dismissRecap(save: SaveV2, concept: string, now: number): SaveV2
 }
 
 /** Sets the objective the player is on (null for none). Unknown ids are refused. */
-export function setCurrentObjective(save: SaveV2, registry: ConceptRegistry, objectiveId: string | null, now: number): Result<SaveV2> {
+export function setCurrentObjective(save: Save, registry: ConceptRegistry, objectiveId: string | null, now: number): Result<Save> {
   if (objectiveId !== null && !registry.conceptsOf.has(objectiveId)) {
     return fail("rejected", "That objective is not in the catalog.");
   }
@@ -338,7 +338,7 @@ export function setCurrentObjective(save: SaveV2, registry: ConceptRegistry, obj
 }
 
 /** The mastered concept codes, sorted. */
-export function masteredConcepts(save: SaveV2): ReadonlyArray<string> {
+export function masteredConcepts(save: Save): ReadonlyArray<string> {
   return Object.keys(save.progress.concepts)
     .filter((code) => save.progress.concepts[code].mastered)
     .sort();

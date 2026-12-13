@@ -22,12 +22,24 @@ export interface ResultRow {
   readonly value: string;
 }
 
+/** The sheet's way on to the island's next challenge. */
+export interface ResultsNext {
+  /** The plank's words (the island kit's copy). */
+  readonly label: string;
+  readonly onNext: () => void;
+}
+
 export interface ResultsSheetProps {
   readonly open: boolean;
   /** May be empty. */
   readonly rows: readonly ResultRow[];
   /** XP earned; null or 0 shows no XP chip. */
   readonly xp: number | null;
+  /**
+   * Set: its plank is the main one and Run again and Close sit beside it as secondary buttons. Null or absent
+   * (the island's last challenge): Run again is the main plank, as before.
+   */
+  readonly next?: ResultsNext | null;
   readonly againDisabled?: boolean;
   /** The in-game motion setting is Reduce (the OS setting also counts): everything shows at once. */
   readonly reduced?: boolean;
@@ -94,7 +106,7 @@ function useReveal(open: boolean, rowCount: number, hasXp: boolean, reduced: boo
 }
 
 /** The signed-off work sheet on a clipboard, with the green "CHALLENGE PASSED" stamp. */
-export function ResultsSheet({ open, rows, xp, againDisabled = false, reduced = false, onAgain, onClose }: ResultsSheetProps): ReactElement {
+export function ResultsSheet({ open, rows, xp, next = null, againDisabled = false, reduced = false, onAgain, onClose }: ResultsSheetProps): ReactElement {
   const titleId = useId();
   const noMotion = useKitReduced(reduced);
   const gain = xp ?? 0;
@@ -121,8 +133,9 @@ export function ResultsSheet({ open, rows, xp, againDisabled = false, reduced = 
         <StarIcon />
         <span>{`+${gain} XP`}</span>
       </p>
-      <div className={s["results-actions"]}>
-        <button type="button" className={s["big-btn"]} aria-disabled={againDisabled} onClick={() => !againDisabled && onAgain()}>{KIT_COPY.runAgain}</button>
+      <div className={cx(s["results-actions"], next !== null && s["has-next"])}>
+        {next !== null && <button type="button" className={s["big-btn"]} onClick={next.onNext}>{next.label}</button>}
+        <button type="button" className={s[next === null ? "big-btn" : "quiet-btn"]} aria-disabled={againDisabled} onClick={() => !againDisabled && onAgain()}>{KIT_COPY.runAgain}</button>
         <button type="button" className={s["quiet-btn"]} onClick={onClose}>{KIT_COPY.close}</button>
       </div>
     </section>

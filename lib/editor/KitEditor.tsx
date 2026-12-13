@@ -58,6 +58,12 @@ export interface KitEditorProps {
   readonly className?: string;
   /** The 1-based line the run note points at: a red bar in the margin and a bold red number; null for none. */
   readonly markedLine?: number | null;
+  /**
+   * Which document the code is (the screen passes the open challenge's id). When it changes, the editor takes
+   * the new code with a fresh history, so Undo never brings the last document's text back into this one; a
+   * change of code alone is an edit Undo can take back.
+   */
+  readonly documentKey?: string;
 }
 
 interface LiveEditor {
@@ -216,12 +222,17 @@ function useLiveEditor({ props, reduced, monaco, host, mount, input }: LiveEdito
 
 /** Keeps the live editor in step with the screen: the code, the run's markers and the options. */
 function useEditorSync(live: RefObject<LiveEditor | null>, ready: boolean, props: KitEditorProps, reduced: boolean): void {
-  const { code, diagnostics, fileName, fontFamily, label, readOnly = false } = props;
+  const { code, diagnostics, fileName, fontFamily, label, readOnly = false, documentKey } = props;
+  /** The document the live model holds; an editor made later starts on the document of its day, with no history. */
+  const shownDocument = useRef(documentKey);
   useEffect(() => {
     const current = live.current;
-    if (!ready || current === null || current.model.getValue() === code) return;
-    current.model.pushEditOperations([], [{ range: current.model.getFullModelRange(), text: code }], () => null);
-  }, [live, ready, code]);
+    const otherDocument = shownDocument.current !== documentKey;
+    shownDocument.current = documentKey;
+    if (!ready || current === null) return;
+    if (otherDocument) current.model.setValue(code);
+    else if (current.model.getValue() !== code) current.model.pushEditOperations([], [{ range: current.model.getFullModelRange(), text: code }], () => null);
+  }, [live, ready, code, documentKey]);
   useEffect(() => {
     const current = live.current;
     if (!ready || current === null) return;

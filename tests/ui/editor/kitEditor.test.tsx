@@ -330,6 +330,20 @@ describe("KitEditor: Monaco in the clipboard, loaded when the player reaches for
     expect(onChange).not.toHaveBeenCalled();
   });
 
+  it("takes another document's code with a fresh history (setValue), so Undo cannot bring the last one back", async () => {
+    const { rerenderWith } = renderEditor({ documentKey: "first-sprout" });
+    await reachForTheCode();
+    const model = fake.models[0];
+    const edit = vi.spyOn(model, "pushEditOperations");
+    const replace = vi.spyOn(model, "setValue");
+    rerenderWith({ documentKey: "first-sprout", code: "reset();\n" });
+    expect(edit).toHaveBeenCalledTimes(1);
+    rerenderWith({ documentKey: "store-the-reading", code: "Crop first = drone.harvest();\n" });
+    expect(replace).toHaveBeenCalledWith("Crop first = drone.harvest();\n");
+    expect(edit).toHaveBeenCalledTimes(1);
+    expect(model.value).toBe("Crop first = drone.harvest();\n");
+  });
+
   it("marks a refused run's diagnostics on the code, and clears them for the next run", async () => {
     const { rerenderWith } = renderEditor();
     await reachForTheCode();

@@ -110,7 +110,7 @@ describe("useOpenChallenge: the save decides when ?challenge= names none", () =>
     const replace = vi.spyOn(window.history, "replaceState");
     const save = withObjective(freshSave(), "first-sprout", { status: "passed" });
     const { result } = renderHook(() => useOpenChallenge(HOME, null), { wrapper: wrapperFor(save) });
-    expect(result.current.id).toBe("store-the-reading");
+    expect(result.current.challenge.id).toBe("store-the-reading");
     expect(replace).not.toHaveBeenCalled();
   });
 
@@ -118,7 +118,7 @@ describe("useOpenChallenge: the save decides when ?challenge= names none", () =>
     const replace = vi.spyOn(window.history, "replaceState");
     const save = withObjective(freshSave(), "first-sprout", { status: "passed" });
     const { result } = renderHook(() => useOpenChallenge(HOME, "not-a-challenge"), { wrapper: wrapperFor(save) });
-    expect(result.current.id).toBe("store-the-reading");
+    expect(result.current.challenge.id).toBe("store-the-reading");
     expect(replace).toHaveBeenLastCalledWith(null, "", expect.stringMatching(/\?challenge=store-the-reading$/));
   });
 
@@ -128,11 +128,11 @@ describe("useOpenChallenge: the save decides when ?challenge= names none", () =>
     const getKit = () => kit;
     const Wrapper = ({ children }: { readonly children: ReactNode }) => <RunKitContext.Provider value={getKit}>{children}</RunKitContext.Provider>;
     const named = renderHook(() => useOpenChallenge(HOME, "hay-pyramid"), { wrapper: Wrapper });
-    expect(named.result.current.id).toBe("hay-pyramid");
+    expect(named.result.current.challenge.id).toBe("hay-pyramid");
     const bare = renderHook(() => useOpenChallenge(HOME, null), { wrapper: Wrapper });
-    expect(bare.result.current.id).toBe("first-sprout");
+    expect(bare.result.current.challenge.id).toBe("first-sprout");
     act(() => store.set(snapshotOf(withObjective(freshSave(), "first-sprout", { status: "passed" }))));
-    expect(bare.result.current.id).toBe("first-sprout");
-    expect(named.result.current.id).toBe("hay-pyramid");
+    expect(bare.result.current.challenge.id).toBe("first-sprout");
+    expect(named.result.current.challenge.id).toBe("hay-pyramid");
   });
 });

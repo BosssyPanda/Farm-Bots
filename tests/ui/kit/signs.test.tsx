@@ -35,7 +35,7 @@ describe("kit signs", () => {
   it("has no Hint button when there is no hint", () => {
     render(<ObjectiveTicket objective="Plant 3 rows" hint={null} hintOpen={false} onHintToggle={() => undefined} />);
     expect(screen.queryByRole("button", { name: "Hint" })).toBeNull();
-    expect(screen.getByRole("group", { name: "Objective" })).toHaveTextContent("Plant 3 rows");
+    expect(screen.getByRole("group", { name: "Goal: Plant 3 rows" })).toHaveTextContent("Plant 3 rows");
   });
 
   it("names the level sign with level and XP", () => {

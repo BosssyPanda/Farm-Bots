@@ -8,7 +8,7 @@ import { usePop } from "./usePop";
 import { useCountUp } from "./useCountUp";
 import { useXpDisplay } from "./useXpDisplay";
 import { BulbIcon, CoinIcon, HexIcon, IslandIcon, TargetIcon, WheatIcon } from "./icons";
-import { DASH, KIT_COPY } from "./copy";
+import { DASH, KIT_COPY, goalName } from "./copy";
 import styles from "./kit.module.css";
 
 const s = styles;
@@ -52,7 +52,7 @@ export interface ObjectiveTicketProps {
 export function ObjectiveTicket({ objective, hint, hintOpen, onHintToggle }: ObjectiveTicketProps): ReactElement {
   const popId = useId();
   return (
-    <div className={cx(s.pill, s["chip-objective"])} role="group" aria-label={KIT_COPY.objectiveGroup} data-kit-part="objective">
+    <div className={cx(s.pill, s["chip-objective"])} role="group" aria-label={goalName(objective)} tabIndex={-1} data-kit-part="objective">
       <TargetIcon />
       <p className={s["objective-text"]}>{objective}</p>
       {hint !== null && (

@@ -10,7 +10,6 @@ export const KIT_COPY = {
   hintDialog: "Hint",
   hintObjectiveKicker: "Objective",
   hintKicker: "Hint",
-  objectiveGroup: "Objective",
   skyButton: "Sky",
   skyDialog: "Sky and weather",
   timeLabel: "Time of day",
@@ -71,3 +70,8 @@ export type WeatherPreset = (typeof WEATHER_OPTIONS)[number]["value"];
 
 /** DRAFT: the dash a null value shows. */
 export const DASH = "—";
+
+/** DRAFT: the goal sign's accessible name, "Goal: {goal line}"; Next challenge moves the focus to the sign. */
+export function goalName(goal: string): string {
+  return `Goal: ${goal}`;
+}

@@ -152,6 +152,16 @@ export function recordRun(done: RunDone, islandId: IslandId): void {
   useSessionStore.setState({ stageReplay, lastRun: done });
 }
 
+/**
+ * The player left the finished run for another challenge (Next challenge): the stage has no replay to show and
+ * the card no reply. The stage key goes back to "none", which is [world]'s signal to set the island back to ready.
+ * Throws while a run is in flight or replaying: stop it first.
+ */
+export function clearRun(): void {
+  if (selectIsBusy(useSessionStore.getState())) throw new Error("a run is in flight or replaying: stop it before leaving it");
+  useSessionStore.setState({ stageReplay: NO_REPLAY, lastRun: null });
+}
+
 /** The stage replay is no longer fresh (it ended, it stopped, or the next run went out): it does not autoplay again. */
 export function endStageAutoplay(): void {
   const { stageReplay } = useSessionStore.getState();

@@ -7,7 +7,8 @@
  * out the other kind throws RunKitKindMismatchError, so a FIXTURE run never shows unstamped. The sign shows
  * content's goal line (the page reads it on the server). The pieces are wired to the app:
  * Run and Run again to the page's loop (on a pass the results card opens after the celebration, and the plank
- * stays busy until then: useResultsDelay), Close and Escape to the end of the result, the Sky plate to the sky
+ * stays busy until then: useResultsDelay), Next challenge to the island's next challenge in place
+ * (useNextChallenge; the island's last has none), Close and Escape to the end of the result, the Sky plate to the sky
  * store, the sound plate to the settings store's mute (the audio bus follows it), Tour and Reset view to
  * camera requests for [world]'s camera, the code to the session's editor files through the kit editor,
  * and what the clipboard covers to the world insets. The single-letter keys stay on until the Settings
@@ -37,6 +38,7 @@ import { KIT_ISLAND_COPY } from "./copy";
 import { CELEBRATION_PLANK, markedLinesOf, plankOf, printoutOf, resultRows, statusOf } from "./kitProps";
 import { useClipboardInsets } from "./useClipboardInsets";
 import { useKitRun, type KitRun } from "./useKitRun";
+import { useNextChallenge } from "./useNextChallenge";
 import { useOpenChallenge } from "./useOpenChallenge";
 import { useResultsDelay } from "./useResultsDelay";
 
@@ -64,6 +66,8 @@ function stampOf(kind: RunKitKind): string | null {
 }
 
 interface EditorFile {
+  /** The challenge the file belongs to: the editor starts a fresh history when it changes (Next challenge). */
+  readonly document: string;
   readonly name: string;
   readonly code: string;
   readonly onChange: (code: string) => void;
@@ -91,7 +95,7 @@ function useEditorFile(objectiveId: string, starter: readonly PlayerFile[]): Edi
   const file = editableFile(files, objectiveId);
   const name = file.name;
   const onChange = useCallback((code: string): void => setEditorFile(objectiveId, name, code), [objectiveId, name]);
-  return { name, code: file.content, onChange };
+  return { document: objectiveId, name, code: file.content, onChange };
 }
 
 function usePanels(): Panels {
@@ -167,6 +171,7 @@ function useClipboard(model: KitViewModel, file: EditorFile, panels: Panels, fol
       fallback={<CodeLines code={file.code} marked={marked} />}
       className={CODE_AREA_CLASS}
       markedLine={marked[0] ?? null}
+      documentKey={file.document}
     />
   );
   return {
@@ -191,9 +196,11 @@ interface ScreenParts {
   readonly sky: SkyPlateProps;
   readonly muted: boolean;
   readonly results: ResultsState;
+  /** Next challenge on the results sheet; null on the island's last challenge. */
+  readonly onNext: (() => void) | null;
 }
 
-function screenProps({ model, run, panels, code, sky, muted, results }: ScreenParts): KitScreenProps {
+function screenProps({ model, run, panels, code, sky, muted, results, onNext }: ScreenParts): KitScreenProps {
   const ticket = model.objective;
   if (ticket === null) throw new Error("the island kit screen has no objective to show");
   const plank = results.celebrating ? CELEBRATION_PLANK : plankOf(model);
@@ -207,7 +214,15 @@ function screenProps({ model, run, panels, code, sky, muted, results }: ScreenPa
     sound: { muted, onToggle: toggleMuted },
     code,
     run: { ...plank, onRun: run.run },
-    results: { open: results.open, rows: resultRows(model.results), xp: null, againDisabled: plank.disabled, onAgain: run.run, onClose: run.closeResults },
+    results: {
+      open: results.open,
+      rows: resultRows(model.results),
+      xp: null,
+      next: onNext === null ? null : { label: KIT_ISLAND_COPY.nextChallenge, onNext },
+      againDisabled: plank.disabled,
+      onAgain: run.run,
+      onClose: run.closeResults,
+    },
     view: { onTour: () => requestCamera("tour"), onReset: () => requestCamera("reset") },
     veil: null,
   };
@@ -215,13 +230,15 @@ function screenProps({ model, run, panels, code, sky, muted, results }: ScreenPa
 
 export function KitIslandScreen({ island, challenges, challengeParam, kitKind }: KitIslandScreenProps): ReactElement {
   const getKit = useRunKitGetter();
-  const objective = useOpenChallenge(challenges, challengeParam);
+  const opened = useOpenChallenge(challenges, challengeParam);
+  const objective = opened.challenge;
   useEffect(() => {
     const actual = getKit().kind;
     if (actual !== kitKind) throw new RunKitKindMismatchError(kitKind, actual);
   }, [getKit, kitKind]);
   useEffect(() => openChallenge(objective), [objective]);
   const root = useRef<HTMLDivElement>(null);
+  const onNext = useNextChallenge(opened, getKit, root);
   const run = useKitRun(island, objective);
   const { model } = run;
   const open = useResultsDelay(run.passedRun, useMotionPolicy() === "reduce");
@@ -237,7 +254,7 @@ export function KitIslandScreen({ island, challenges, challengeParam, kitKind }:
   const muted = useSettingsStore(selectMuted);
   return (
     <div ref={root} data-kit-island={island.id}>
-      <KitScreen {...screenProps({ model, run, panels, code, sky, muted, results })} />
+      <KitScreen {...screenProps({ model, run, panels, code, sky, muted, results, onNext })} />
     </div>
   );
 }

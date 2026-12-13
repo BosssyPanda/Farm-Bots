@@ -97,6 +97,21 @@ final class RunRequestTests {
     }
 
     static void register(TestKit kit) {
+        kit.test("request: a drill's objectiveId is a step id and its save is null; run and debug keep the objective id pattern", () -> {
+            String drill = VALID.replace("\"mode\":\"run\"", "\"mode\":\"drill\"");
+            RunRequest ok = RunRequest.parse(utf8(drill.replace("free-plot", "B2.3.1/tweak")), "drill");
+            equal("B2.3.1/tweak", ok.objectiveId(), "a step id");
+            equal("B2.3.4/write-2", RunRequest.parse(utf8(drill.replace("free-plot", "B2.3.4/write-2")), "drill").objectiveId(), "a suffixed step id");
+            for (String id : List.of("free-plot", "fixture-shelf-sort", "B2.3.1", "B2.3.1/Tweak", "B2.3.1/tweak/x", "/tweak", "B2.3.1/", "B 2/tweak")) {
+                thrown(RequestException.class, () -> RunRequest.parse(utf8(drill.replace("free-plot", id)), "drill"));
+            }
+            thrown(RequestException.class, () -> RunRequest.parse(utf8(drill.replace("free-plot", "B2.3.1/" + "a".repeat(129))), "drill"));
+            thrown(RequestException.class, () -> RunRequest.parse(utf8(drill.replace("free-plot", "B2.3.1/tweak").replace("\"save\":null", "\"save\":{}")), "drill"));
+            thrown(RequestException.class, () -> RunRequest.parse(utf8(VALID.replace("free-plot", "B2.3.1/tweak")), "run"));
+            thrown(RequestException.class, () -> RunRequest.parse(utf8(drill.replace("free-plot", "B2.3.1/tweak")), "run"));
+            equal("free-plot", RunRequest.parse(utf8(VALID.replace("\"save\":null", "\"save\":{}")), "run").objectiveId(), "a run may carry a save");
+        });
+
         kit.test("request: a valid strategy-body request parses", () -> {
             RunRequest request = RunRequest.parse(utf8(VALID), "run");
             equal("run-test-1", request.runId(), "runId");

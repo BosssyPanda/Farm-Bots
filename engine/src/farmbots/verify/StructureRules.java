@@ -18,7 +18,8 @@ import javax.lang.model.type.TypeMirror;
 
 /**
  * Objective structure rules, the Gate's last phase (AGENTS.md 5.3, blueprint "Gate (step 3)"):
- * requiresMethod (declared and called), requiresRecursion (direct, or through other player methods: D7),
+ * requiresMethod (declared and called), requiresRecursion (the method, or a player method reachable from it, lies on
+ * a cycle of calls between player methods: D7),
  * requiresNestedLoop (a loop inside a loop of one method) and forbidsSymbol.
  *
  * <p>requiresMethod, requiresRecursion and requiresNestedLoop count only code reachable from the roots
@@ -147,7 +148,11 @@ public final class StructureRules {
         return List.copyOf(roots);
     }
 
-    /** A method of this name must lie on a cycle of calls between player methods (D7). */
+    /**
+     * A method of this name must be reachable from the roots, and it or a player method reachable from it must lie
+     * on a cycle of calls between player methods (D7): direct or mutual recursion, or a wrapper around a recursive helper.
+     * Static: a self-call in a branch that never runs still counts.
+     */
     public static Rule requiresRecursion(String name) {
         return new Rule(Kind.REQUIRES_RECURSION, identifier(name), null, null);
     }
@@ -246,7 +251,7 @@ public final class StructureRules {
         StructureFacts.Declared unreached = null;
         for (StructureFacts.Declared declared : facts.declared()) {
             if (declared.method().getSimpleName().contentEquals(rule.target()) && declared.method().getKind() == ElementKind.METHOD) {
-                boolean recursive = facts.isRecursive(declared.method());
+                boolean recursive = facts.reachesRecursion(declared.method());
                 if (recursive && facts.isReachable(declared.method())) {
                     return;
                 }
@@ -256,16 +261,16 @@ public final class StructureRules {
         }
         if (first == null) {
             findings.add(Finding.atStart(program, "requires-recursion",
-                    "This objective needs a recursive method named " + rule.target() + ": a method that calls itself."));
+                    "This objective needs a recursive method named " + rule.target() + ": a method that calls itself, or that calls one that does."));
             return;
         }
         if (unreached != null) {
             findings.add(at(program, unreached, "requires-recursion",
-                    rule.target() + " calls itself, but it is never called from code that runs. Call it from your code."));
+                    rule.target() + " is recursive, but it is never called from code that runs. Call it from your code."));
             return;
         }
         findings.add(at(program, first, "requires-recursion",
-                rule.target() + " must be recursive: it has to call itself, directly or through other methods."));
+                rule.target() + " must be recursive: it, or a method it calls, has to call itself, directly or through other methods."));
     }
 
     private static Finding at(Program program, StructureFacts.Declared declared, String code, String message) {

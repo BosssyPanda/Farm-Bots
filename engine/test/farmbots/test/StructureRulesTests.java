@@ -10,6 +10,11 @@ import farmbots.verify.FeatureSet;
 import farmbots.verify.Gate;
 import farmbots.verify.SourceFile;
 import farmbots.verify.StructureRules;
+import farmbots.verify.Wrapper;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -136,6 +141,33 @@ final class StructureRulesTests {
         });
     }
 
+    private static String[] gradedSpec(String[][] graded, String objective) {
+        for (String[] spec : graded) {
+            if (spec[0].equals(objective)) {
+                return spec;
+            }
+        }
+        throw new IllegalStateException("no graded method for " + objective);
+    }
+
+    /** The objective's harness method rule plus requiresRecursion on it: what another lane will add to the Hedge Maze specs. */
+    private static Gate hedgeMazeGate(String[] spec) {
+        List<String> params = new ArrayList<>(List.of(spec[2].split(",")));
+        List<StructureRules.Rule> hedge = List.of(StructureRules.requiresMethod(spec[1], params, "int", StructureRules.Caller.HARNESS),
+                StructureRules.requiresRecursion(spec[1]));
+        return new Gate(AllowList.STANDARD, Gates.NOTHING_UNLOCKED, hedge, StructureRules.harnessRoots(hedge));
+    }
+
+    private static String hedgeMaze(String objective, String folder) {
+        Path file = ContentTests.contentRoot().resolve("islands").resolve("hedge-maze").resolve("objectives").resolve(objective).resolve(folder)
+                .resolve("Strategy.java");
+        try {
+            return Files.readString(file, StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            throw new IllegalStateException("cannot read " + file, e);
+        }
+    }
+
     private static void requiresRecursion(TestKit kit) {
         kit.test("structure: requiresRecursion: direct and indirect recursion pass (D7); a missing method is named", () -> {
             Gates.passes(Gates.files(rules(StructureRules.requiresRecursion("sumTo")), Gates.strategy("        drone.watch(\"sum\", sumTo(4));\n",
@@ -147,11 +179,56 @@ final class StructureRulesTests {
             check(missing.message().contains("sumTo"), "names the method: " + missing.message());
         });
 
-        kit.test("structure: requiresRecursion: a cycle that does not pass through the method does not count", () -> {
-            SourceFile elsewhere = Gates.strategy("        drone.watch(\"sum\", sumTo(4));\n",
+        kit.test("structure: requiresRecursion: a wrapper that calls a recursive helper passes; a helper cycle the method never reaches does not", () -> {
+            SourceFile wrapper = Gates.strategy("        drone.watch(\"sum\", sumTo(4));\n",
                     "\n    private int sumTo(int n) {\n        return helper(n);\n    }\n\n"
                             + "    private int helper(int n) {\n        return n <= 0 ? 0 : n + helper(n - 1);\n    }\n");
-            Gates.denied(Gates.files(rules(StructureRules.requiresRecursion("sumTo")), elsewhere), "requires-recursion", 6, 5);
+            Gates.passes(Gates.files(rules(StructureRules.requiresRecursion("sumTo")), wrapper));
+            SourceFile apart = Gates.strategy("        drone.watch(\"sum\", sumTo(4));\n        drone.watch(\"other\", helper(4));\n",
+                    "\n    private int sumTo(int n) {\n        return n * 2;\n    }\n\n"
+                            + "    private int helper(int n) {\n        return n <= 0 ? 0 : n + helper(n - 1);\n    }\n");
+            Diagnostic refused = Gates.denied(Gates.files(rules(StructureRules.requiresRecursion("sumTo")), apart), "requires-recursion", 7, 5);
+            check(refused.message().contains("must be recursive"), "message: " + refused.message());
+            SourceFile loop = Gates.strategy("        drone.watch(\"sum\", sumTo(4));\n",
+                    "\n    private int sumTo(int n) {\n        int total = 0;\n        for (int i = 1; i <= n; i++) {\n            total += i;\n        }\n"
+                            + "        return total;\n    }\n");
+            Gates.denied(Gates.files(rules(StructureRules.requiresRecursion("sumTo")), loop), "requires-recursion", 6, 5);
+        });
+
+        kit.test("structure: requiresRecursion: a recursive helper the named method reaches only through a second helper passes; unreached from the roots it does not", () -> {
+            SourceFile chain = Gates.strategy("        drone.watch(\"sum\", sumTo(4));\n",
+                    "\n    private int sumTo(int n) {\n        return first(n);\n    }\n\n    private int first(int n) {\n        return second(n);\n    }\n\n"
+                            + "    private int second(int n) {\n        return n <= 0 ? 0 : n + second(n - 1);\n    }\n");
+            Gates.passes(Gates.files(rules(StructureRules.requiresRecursion("sumTo")), chain));
+            SourceFile uncalled = Gates.strategy("        drone.moveEast();\n",
+                    "\n    private int sumTo(int n) {\n        return helper(n);\n    }\n\n"
+                            + "    private int helper(int n) {\n        return n <= 0 ? 0 : n + helper(n - 1);\n    }\n");
+            Diagnostic unreached = Gates.denied(Gates.files(rules(StructureRules.requiresRecursion("sumTo")), uncalled), "requires-recursion", 6, 5);
+            check(unreached.message().contains("never called"), "message: " + unreached.message());
+        });
+
+        kit.test("structure: requiresRecursion on the Hedge Maze: the shipped accumulator and count-up variants and the references pass, plain loops do not", () -> {
+            String[][] graded = {{"mastery-garden", "sumTo", "int", "i"}, {"recursive-factorial", "factorial", "int", "i"}, {"recursive-power", "power", "int,int", "ii"}};
+            String[][] variants = {{"mastery-garden", "accumulator"}, {"recursive-factorial", "accumulator"}, {"recursive-power", "accumulator"},
+                    {"recursive-factorial", "count-up"}, {"mastery-garden", "count-up"}};
+            for (String[] variant : variants) {
+                String[] spec = gradedSpec(graded, variant[0]);
+                Gates.passes(Gates.files(hedgeMazeGate(spec), new SourceFile(Wrapper.STRATEGY_FILE, hedgeMaze(variant[0], "variants/" + variant[1]))));
+            }
+            for (String[] spec : graded) {
+                Gates.passes(Gates.files(hedgeMazeGate(spec), new SourceFile(Wrapper.STRATEGY_FILE, hedgeMaze(spec[0], "solution"))));
+            }
+            String sumLoop = "public class Strategy {\n    public int sumTo(int n) {\n        int total = 0;\n        for (int i = 1; i <= n; i++) {\n"
+                    + "            total += i;\n        }\n        return total;\n    }\n}\n";
+            String factorialLoop = "public class Strategy {\n    public int factorial(int n) {\n        int product = 1;\n        for (int i = 2; i <= n; i++) {\n"
+                    + "            product *= i;\n        }\n        return product;\n    }\n}\n";
+            String powerLoop = "public class Strategy {\n    public int power(int base, int exponent) {\n        int result = 1;\n"
+                    + "        for (int i = 0; i < exponent; i++) {\n            result *= base;\n        }\n        return result;\n    }\n}\n";
+            String[] loops = {sumLoop, factorialLoop, powerLoop};
+            for (int i = 0; i < graded.length; i++) {
+                Diagnostic refused = Gates.denied(Gates.files(hedgeMazeGate(graded[i]), new SourceFile(Wrapper.STRATEGY_FILE, loops[i])));
+                equal("requires-recursion", refused.code(), "plain loop " + graded[i][1] + " (" + refused + ")");
+            }
         });
 
         kit.test("structure: requiresRecursion follows overriding methods, constructors and field initializers", () -> {

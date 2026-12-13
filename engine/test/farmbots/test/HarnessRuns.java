@@ -23,7 +23,11 @@ final class HarnessRuns {
     }
 
     static PlayerCompiler.Compilation compile(ObjectiveSpec spec, Wrapper wrapper, String source) {
-        return COMPILER.compile(wrapper, files(source), Harness.gate(spec, FeatureSet.of(Map.of(), spec.featuresUnlocked())));
+        return compile(spec, wrapper, files(source));
+    }
+
+    static PlayerCompiler.Compilation compile(ObjectiveSpec spec, Wrapper wrapper, List<SourceFile> files) {
+        return COMPILER.compile(wrapper, files, Harness.gate(spec, FeatureSet.of(Map.of(), spec.featuresUnlocked())));
     }
 
     static List<SourceFile> files(String source) {
@@ -31,15 +35,24 @@ final class HarnessRuns {
     }
 
     static Harness harness(ObjectiveSpec spec, Wrapper wrapper, String source, long seed, long caseDeadlineMillis) {
-        PlayerCompiler.Compilation compilation = compile(spec, wrapper, source);
+        return harness(spec, wrapper, files(source), seed, caseDeadlineMillis);
+    }
+
+    /** A harness over every file of the program (a driver Strategy.java plus the player's own classes). */
+    static Harness harness(ObjectiveSpec spec, Wrapper wrapper, List<SourceFile> files, long seed, long caseDeadlineMillis) {
+        PlayerCompiler.Compilation compilation = compile(spec, wrapper, files);
         Gates.passes(compilation);
-        return new Harness(spec, compilation, new OutputCap(Limits.MAX_STDOUT_BYTES), Clock.SYSTEM, seed, Hashes.codeHash(wrapper, files(source)),
+        return new Harness(spec, compilation, new OutputCap(Limits.MAX_STDOUT_BYTES), Clock.SYSTEM, seed, Hashes.codeHash(wrapper, files),
                 caseDeadlineMillis);
     }
 
     /** The program's verdict on seed, after the rehearsal (as a command runs it). */
     static Harness.Result run(ObjectiveSpec spec, Wrapper wrapper, String source, long seed) {
-        Harness harness = harness(spec, wrapper, source, seed, Limits.CASE_DEADLINE_MILLIS);
+        return run(spec, wrapper, files(source), seed);
+    }
+
+    static Harness.Result run(ObjectiveSpec spec, Wrapper wrapper, List<SourceFile> files, long seed) {
+        Harness harness = harness(spec, wrapper, files, seed, Limits.CASE_DEADLINE_MILLIS);
         Rehearsal.run();
         return harness.run();
     }

@@ -1,0 +1,16 @@
+# new ArrayList<Integer>(10): a generic new whose constructor argument is a literal.
+group: accept
+feature: java.arraylist | market-1 | Stock the Stall | Market Town
+unlocked: java.arraylist
+wrapper: none
+expect: accept
+--- Strategy.java
+import java.util.ArrayList;
+
+public class Strategy {
+    public void run(Drone drone, Farm farm) {
+        ArrayList<Integer> list = new ArrayList<Integer>(10);
+        list.add(1);
+        drone.plant(Crop.WHEAT);
+    }
+}

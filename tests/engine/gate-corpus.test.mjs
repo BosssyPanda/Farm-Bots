@@ -3,7 +3,7 @@
 // starts it (production JVM flags, `-m farmbots/farmbots.cli.Main run <request>`, no --add-exports).
 // Representative Gate corpus fixtures, among them System.exit spelled with a unicode escape,
 // Class.forName and a banned word inside a comment (allowed), must give the fixture's status, rule (or
-// javac key), file, line and column. The Java suite (CorpusTests) runs all 90 fixtures in process; this
+// javac key), file, line and column. The Java suite (CorpusTests) runs all 95 fixtures in process; this
 // file proves the jar's run mode wires the same Gate, the strategy-body auto-imports included.
 // The JDK 17 tests run (and fail) when no JDK 17 is installed; ALLOW_NO_JDK=1 skips them instead.
 import { spawnSync } from "node:child_process";
@@ -17,7 +17,7 @@ import { resolveJava17 } from "../../scripts/java-env.mjs";
 import { PRODUCTION_FLAGS, jdk17Available } from "./production-flags.mjs";
 
 const CORPUS_DIR = fileURLToPath(new URL("../../engine/test/farmbots/corpus/", import.meta.url));
-const FIXTURES = 90;
+const FIXTURES = 95;
 /** The header keys CorpusTests.java accepts; anything else is a typo that would silently change a fixture. */
 const KEYS = new Set(["group", "spike", "wrapper", "eol", "expect", "code", "at", "file", "message", "feature", "unlocked", "rule"]);
 /** AGENTS.md §8, M1 row 3 names these three. */
@@ -119,7 +119,7 @@ describe("gate corpus fixtures", () => {
     expect(parseFixture("ok", "group: syntax\nexpect: accept\n--- Strategy.java\ndrone.moveEast();\n").expect).toBe("accept");
   });
 
-  it("has 90 fixtures, and the representative ones exist and run on the run-mode Gate", () => {
+  it("has 95 fixtures, and the representative ones exist and run on the run-mode Gate", () => {
     const corpus = loadCorpus();
     expect(corpus).toHaveLength(FIXTURES);
     const byName = new Map(corpus.map((fixture) => [fixture.name, fixture]));

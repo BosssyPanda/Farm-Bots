@@ -27,10 +27,10 @@ You write real Java 17 to run **Bossy**, a confident-foreman panda with a drone-
 
 ## How a session plays
 
-1. Read the lesson; its worked example runs.
-2. Solve the objective on a seeded plot; hidden tests decide. The first pass pays resources.
-3. Spend resources in the research tree: Java features, drone-pack upgrades, field size, island bridges, cosmetics. Java features unlock by concept.
-4. Automate the Home Farm with your own code for idle earnings.
+1. Walk through the concept's 4 to 6 short Bossy steps (Watch, Predict, Tweak, Fill, Fix, Write); each pays XP once.
+2. Solve its gate challenge on a seeded plot; hidden tests decide. The first pass pays XP and unlocks the concept's power (commands, Java features, crops, machines, field size). Players may test out of a topic on an open island.
+3. Automate the Home Farm with your own Farm Program; harvests pay coins, which buy only skins and decorations.
+4. Open the next island once 75% of this island's gate challenges are passed. XP, levels, a daily goal, a streak and Daily Review keep the habit (universe plan v2, approved 2026-12-13).
 5. Stuck? 3 hints, then a worked solution after 5 failed runs. That pass counts as "assisted" (no mastery credit) until you solve a fresh variant.
 
 Also: a step debugger with breakpoints and trace tables, at least 5 practice drills per understanding, puzzle crops, and seeded benchmarks with personal bests.
@@ -72,7 +72,7 @@ The v1 code today runs Next.js 15, three 0.184, Motion 12, GSAP 3 and `@monaco-e
 | M10-M15 | HL: Hedge Maze, the Workshop, Harbor, Archive and Windmill wings, Observatory | Planned |
 | M16 | Final four-layer check, then the production ask | Planned |
 
-**Breadth-first since 2026-12-08 (user ruling).** The first full pass comes before any deeper island work: every in-scope IB concept with a short lesson and one challenge checked by hidden random tests. Since 2026-12-12 an island is shown only with its real look; until then it is locked, "coming soon", lessons included.
+**Breadth-first since 2026-12-08 (user ruling).** The first full pass comes before any deeper island work: every in-scope IB concept with a lesson of 4 to 6 steps and its gate challenge checked by hidden random tests. Since 2026-12-12 an island is shown only with its real look; until then it is locked, "coming soon", lessons included (in previews: the launch waits for all 9 islands).
 
 Drills, worked solutions, anti-shortcut guards (fakes, structure rules, the cheater gate) and detailed art move to the deeper pass, which works through the milestones above.
 
@@ -80,7 +80,7 @@ Browser proof runs at desktop widths only (user ruling 2026-12-12): Playwright a
 
 Look (user rulings 2026-12-12): the bar is the best professional real-time 3D web work. Blocky or realistic stays open until the user picks from two live Home Farm samples, and look work waits for the pick. The islands float in the sky above the clouds. Each island goes from an approved brief to its own live page, then the user's live check, then the game.
 
-Production changes only on the user's explicit go-ahead. Go-live is Home Farm first, then grow (user ruling 2026-12-12): the live link keeps the old game until Home Farm has its real look and its lessons work on a preview the user has checked, then each island goes live as its real look is finished.
+Production changes only on the user's explicit go-ahead. Go-live is one launch after the first full pass, with all 9 islands and all 77 concepts (universe plan v2, approved 2026-12-13; it supersedes 2026-12-12's "Home Farm first, then grow"): the live link keeps the old game until then.
 
 Since 2026-12-07, M2 runs in three parallel lanes while M1 finishes: backend, art and play. Each lane owns its own files and branch; pushed branches are merged, never rebased, and one heavy job runs at a time on the dev Mac ([CLAUDE.md](CLAUDE.md), "Lanes").
 

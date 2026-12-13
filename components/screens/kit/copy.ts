@@ -1,0 +1,66 @@
+/**
+ * Every word the Foreman's kit shows, in one module. DRAFT: the founder approves a copy deck later.
+ * Words marked SAMPLE are copied from the approved sample, look-samples commit 6362a5d (index.html and
+ * shared/ui.js); the rest are new DRAFT words.
+ */
+export const KIT_COPY = {
+  // SAMPLE: top bar
+  islandKicker: "Island 01",
+  hintButton: "Hint",
+  hintDialog: "Hint",
+  hintObjectiveKicker: "Objective",
+  hintKicker: "Hint",
+  objectiveGroup: "Objective",
+  skyButton: "Sky",
+  skyDialog: "Sky and weather",
+  timeLabel: "Time of day",
+  cycleLabel: "Day cycle",
+  weatherLabel: "Weather",
+  cycleOn: "On",
+  cycleOff: "Off",
+  muteLabel: "Mute sound",
+  muteTitle: "Mute (M)",
+  unmuteTitle: "Unmute (M)",
+  // SAMPLE: code clipboard
+  foldLabel: "Fold code card",
+  tabLabel: "Code",
+  statusReady: "Ready",
+  // SAMPLE: run
+  run: "Run",
+  running: "Running",
+  // SAMPLE: results
+  resultsTitle: "Challenge passed",
+  runAgain: "Run again",
+  close: "Close",
+  // SAMPLE: bottom left
+  tour: "Tour",
+  resetView: "Reset view",
+  help: "Drag to look around · Scroll to zoom · Double-click to fly",
+  // DRAFT: accessible names and the dash reading
+  levelGroup: "Level and experience",
+  experience: "Experience",
+  notCounted: "not counted yet",
+  coins: "Coins",
+  crops: "Crops harvested",
+  viewGroup: "View",
+  codeLines: "Java source",
+} as const;
+
+/** SAMPLE: the four time-of-day presets and two weather presets, in the sample's order. */
+export const TIME_OPTIONS = [
+  { value: "golden", label: "Golden hour" },
+  { value: "day", label: "Day" },
+  { value: "dusk", label: "Dusk" },
+  { value: "night", label: "Night" },
+] as const;
+
+export const WEATHER_OPTIONS = [
+  { value: "clear", label: "Clear" },
+  { value: "rain", label: "Rain" },
+] as const;
+
+export type TimePreset = (typeof TIME_OPTIONS)[number]["value"];
+export type WeatherPreset = (typeof WEATHER_OPTIONS)[number]["value"];
+
+/** DRAFT: the dash a null value shows. */
+export const DASH = "—";

@@ -88,6 +88,27 @@ public final class FieldSetupChecks implements ObjectiveChecks {
         return fenceCost(width, height) + seedCost(width, height) + gateCost(width, height);
     }
 
+    /** run.call.expected: the called cost method's value for the case's width and height, as the checks judge. */
+    @Override
+    public Object expected(Case kase) {
+        int width = kase.call().args().get(0).intValue();
+        int height = kase.call().args().get(1).intValue();
+        String method = kase.call().name();
+        if (method.equals(FENCE)) {
+            return fenceCost(width, height);
+        }
+        if (method.equals(SEED)) {
+            return seedCost(width, height);
+        }
+        if (method.equals(GATE)) {
+            return gateCost(width, height);
+        }
+        if (method.equals(SETUP)) {
+            return setupCost(width, height);
+        }
+        return null;
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("fence-right", "Wrong fence cost", FieldSetupChecks::fenceRight),

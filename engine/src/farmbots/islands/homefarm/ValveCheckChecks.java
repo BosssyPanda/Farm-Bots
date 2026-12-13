@@ -53,6 +53,23 @@ public final class ValveCheckChecks implements ObjectiveChecks {
         return new Case(method + "(" + tick + ")", Plot.of(1, 1), Call.method(method, Call.of(tick)));
     }
 
+    /** run.call.expected: remainder is tick % 5, cycles tick / 5, isEven tick % 2 == 0, as the checks judge. */
+    @Override
+    public Object expected(Case kase) {
+        int tick = kase.call().args().get(0).intValue();
+        String method = kase.call().name();
+        if (method.equals(REMAINDER)) {
+            return tick % CYCLE;
+        }
+        if (method.equals(CYCLES)) {
+            return tick / CYCLE;
+        }
+        if (method.equals(EVEN)) {
+            return tick % 2 == 0;
+        }
+        return null;
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("remainder-right", "Wrong remainder", ValveCheckChecks::remainderRight),

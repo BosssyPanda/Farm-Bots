@@ -32,9 +32,9 @@ Drafted by a helper from each challenge's lesson, starter and checks. The backen
 | follow-the-chart | Follow the Chart | Work out the minutes the sprinkler chart gives. | 47 | minutes(moisture): loop adds 12 if <30 else 7 until 60, counts steps |
 | test-the-packer | Test the Packer | Write tests that catch a buggy packer. | 38 | tests(size) plan crops:packs, valid by spec, catches the bug |
 
-## Printout failure words (DRAFT, 2026-12-13)
+## Printout failure words (APPROVED, 2026-12-13)
 
-DRAFT until the founder sees them on the Printout. The island replays the visible field, never a hidden one, so a failure message follows it (coordinator ruling 2026-12-13, `engine/src/farmbots/harness/Harness.java`): a failure the visible field shares describes the visible field with the opening it always had; any other failure comes from a hidden field the player cannot see, and opens by saying so. The visible field is graded for these words only: when it fails a check but every hidden test passes, the run passes with no message.
+APPROVED by the founder on 2026-12-13 ("Approve as written (rec)"). The island replays the visible field, never a hidden one, so a failure message follows it (coordinator ruling 2026-12-13, `engine/src/farmbots/harness/Harness.java`): a failure the visible field shares describes the visible field with the opening it always had; any other failure comes from a hidden field the player cannot see, and opens by saying so. The visible field is graded for these words only: when it fails a check but every hidden test passes, the run passes with no message.
 
 | Opening on the visible field (unchanged) | Opening on another hidden test (new) |
 |---|---|

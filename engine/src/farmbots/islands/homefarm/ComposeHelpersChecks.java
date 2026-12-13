@@ -59,6 +59,23 @@ public final class ComposeHelpersChecks implements ObjectiveChecks {
         return new Case(TOTAL + "(" + maxWater + ")", Plot.of(1, 1), Call.method(TOTAL, Call.of(maxWater)));
     }
 
+    /** run.call.expected: cropYield(water), or totalYield's sum of cropYield over 0 to maxWater, as the checks judge. */
+    @Override
+    public Object expected(Case kase) {
+        int water = kase.call().args().get(0).intValue();
+        if (kase.call().name().equals(YIELD)) {
+            return cropYield(water);
+        }
+        if (kase.call().name().equals(TOTAL)) {
+            int total = 0;
+            for (int level = 0; level <= water; level++) {
+                total += cropYield(level);
+            }
+            return total;
+        }
+        return null;
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("crop-yield-right", "Wrong yield", ComposeHelpersChecks::cropYieldRight),

@@ -180,6 +180,30 @@ public final class SafeReadingChecks implements ObjectiveChecks {
         return Integer.parseInt(text);
     }
 
+    /**
+     * run.call.expected: reading is the text's number or NOT_A_NUMBER; share is crops / baskets, NOT_A_NUMBER for a
+     * garbled text and NO_BASKETS for 0 baskets, in shareRight's order.
+     */
+    @Override
+    public Object expected(Case kase) {
+        String method = kase.call().name();
+        if (method.equals(READING)) {
+            return parse(kase.call().args().get(0).stringValue());
+        }
+        if (method.equals(SHARE)) {
+            int crops = parse(kase.call().args().get(0).stringValue());
+            int baskets = parse(kase.call().args().get(1).stringValue());
+            if (crops == NOT_A_NUMBER || baskets == NOT_A_NUMBER) {
+                return NOT_A_NUMBER;
+            }
+            if (baskets == 0) {
+                return NO_BASKETS;
+            }
+            return crops / baskets;
+        }
+        return null;
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("reading-right", "Wrong reading", SafeReadingChecks::readingRight),

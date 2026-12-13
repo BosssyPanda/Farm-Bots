@@ -81,9 +81,14 @@ final class VisibleCallTests {
             JsonOut.string(out, call.args().get(i));
         }
         out.append("],\"returned\":");
-        JsonOut.string(out, call.returned()).append('}');
+        JsonOut.string(out, call.returned()).append(",\"expected\":");
+        JsonOut.string(out, call.expected()).append('}');
         return JsonOut.utf8Length(out);
     }
+
+    /** Home Farm's method challenges whose checks name one right value: all 13 but test-the-packer, whose test plans have many. */
+    private static final List<String> EXPECTED_ON_HOME_FARM = List.of("split-the-harvest", "valve-check", "decode-the-code", "write-a-helper",
+            "boolean-helper", "compose-helpers", "name-scan", "safe-reading", "bug-hunt", "field-setup", "hay-pyramid", "follow-the-chart");
 
     private static final String PASS_ID = "ad-hoc";
 
@@ -215,6 +220,7 @@ final class VisibleCallTests {
             int maxBytes = 0;
             String maxBytesId = "";
             List<String> problems = new ArrayList<>();
+            List<String> withExpected = new ArrayList<>();
             for (ContentObjective objective : Content.objectives()) {
                 Call expected = Harness.visibleCase(objective).call();
                 Harness harness = HarnessRuns.harness(objective, wrapperOf(objective), ContentTests.program(objective, "solution"), HarnessRuns.SEED,
@@ -245,6 +251,13 @@ final class VisibleCallTests {
                 if (isVoid != (call.returned() == null)) {
                     problems.add(objective.id() + ": returned " + call.returned() + " for a " + returnType(objective, expected) + " method");
                 }
+                // The checks' one right value must be what the reference returns (run.call.expected; the results board).
+                if (call.expected() != null) {
+                    withExpected.add(objective.id());
+                    if (!call.expected().equals(call.returned())) {
+                        problems.add(objective.id() + ": the reference returned " + call.returned() + " where the checks expect " + call.expected());
+                    }
+                }
                 for (String literal : call.args()) {
                     if (literal.length() > maxArg) {
                         maxArg = literal.length();
@@ -261,8 +274,11 @@ final class VisibleCallTests {
             }
             System.out.println("MEASURE objectives=" + Content.objectives().size() + " methodChallenges=" + methodChallenges + " longestArgLiteral=" + maxArg + " ("
                     + maxArgId + ") largestCallBytes=" + maxBytes + " (" + maxBytesId + ")");
+            System.out.println("MEASURE expected=" + withExpected.size() + " " + withExpected);
             equal(List.of(), problems, "problems");
             check(methodChallenges > 0, "some objective is a method challenge");
+            // The objectives whose checks name one right value: Home Farm's plain-value method challenges first.
+            check(withExpected.containsAll(EXPECTED_ON_HOME_FARM), "Home Farm's plain-value method challenges carry an expected value: " + withExpected);
         });
 
         kit.test("call envelope: a method challenge's run carries the call with its return value; a strategy body's and the free plot's are null", () -> {
@@ -278,7 +294,8 @@ final class VisibleCallTests {
                     expected = i;
                 }
             }
-            equal(List.of("method", "args", "returned"), List.copyOf(((Map<?, ?>) RunCommandTests.at(found, "run", "call")).keySet()), "call keys, in order");
+            equal(List.of("method", "args", "returned", "expected"), List.copyOf(((Map<?, ?>) RunCommandTests.at(found, "run", "call")).keySet()), "call keys, in order");
+            equal(null, RunCommandTests.at(found, "run", "call", "expected"), "a spec whose checks name no right value has expected null");
             equal("find", RunCommandTests.at(found, "run", "call", "method"), "method");
             equal(List.of("ledger", Integer.toString(target)), RunCommandTests.at(found, "run", "call", "args"), "args");
             equal(Integer.toString(expected), RunCommandTests.at(found, "run", "call", "returned"), "returned");

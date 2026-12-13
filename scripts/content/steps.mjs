@@ -140,11 +140,6 @@ export function codeLines(text) {
   return text.split("\n").filter((line) => !isCommentOrBlank(line));
 }
 
-function lineCount(text) {
-  const lines = text.split("\n");
-  return lines[lines.length - 1] === "" ? lines.length - 1 : lines.length;
-}
-
 // ---------------------------------------------------------------------------------------------------
 // Markers
 // ---------------------------------------------------------------------------------------------------

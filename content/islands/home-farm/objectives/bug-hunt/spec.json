@@ -1,7 +1,7 @@
 {
   "id": "bug-hunt",
   "title": "Bug Hunt",
-  "goal": "Fix the two bugs in the longest-run finder.",
+  "goal": "Fix the 2 bugs in the longest ripe run count.",
   "ib": {
     "primary": "B2.1.4",
     "subskills": ["trace a loop with a trace table", "find an off-by-one error", "test the first and last items of the input"]

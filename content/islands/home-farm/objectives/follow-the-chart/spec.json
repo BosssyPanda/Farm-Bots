@@ -1,7 +1,7 @@
 {
   "id": "follow-the-chart",
   "title": "Follow the Chart",
-  "goal": "Follow the sprinkler chart to its minutes.",
+  "goal": "Work out the minutes the sprinkler chart gives.",
   "ib": {
     "primary": "B1.1.4",
     "subskills": ["trace a flowchart step by step", "read the standard flowchart symbols", "turn a flowchart loop into code"]

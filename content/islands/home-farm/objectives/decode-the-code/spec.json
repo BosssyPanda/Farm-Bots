@@ -1,7 +1,7 @@
 {
   "id": "decode-the-code",
   "title": "Decode the Code",
-  "goal": "Read three digits out of a 4-digit code.",
+  "goal": "Read 3 digits out of a 4-digit code.",
   "ib": {
     "primary": "B2.1.1",
     "subskills": ["keep the last digit of a number with % 10", "drop digits from the right with /", "combine / and % to read any digit"]

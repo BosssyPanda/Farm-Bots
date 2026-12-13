@@ -1,7 +1,7 @@
 {
   "id": "store-the-reading",
   "title": "Store the Reading",
-  "goal": "Swap the crops on the first two tiles.",
+  "goal": "Swap the crops on the first 2 tiles.",
   "ib": {
     "primary": "B2.1.1",
     "subskills": ["declare a variable with a type", "store a value in a variable and use it later"]

@@ -161,7 +161,8 @@ Rulings made after plan approval (same rules: final until the user changes them)
 | 2026-12-13 | Signal Lighthouse | Java-form challenges now; the circuit simulator and the drag-and-wire board join later as a second way to do them ("Yes, Java form now (rec)") |
 | 2026-12-13 | Screen look | "Foreman's kit": wooden signs, code on Bossy's clipboard, stamps, and a painted wooden plank Run button. The Home Farm look (the blocky island and big-head Bossy) is approved to build into the game ("Approved, build it in (rec)"), which is not a go-live approval. Play lane |
 | 2026-12-13 | Script limits | Gzipped transfer size: at most 150 KB of JavaScript on the title page's first load and 300 KB elsewhere, plus at most 400 KB loaded afterwards ("Two limits (rec)"). The code editor has its own limit of 1,200 KB, downloaded when the player reaches for the code (§6.3 "Loading"); the SQL engine downloads only when the player opens a first SQL challenge |
-| 2026-12-13 | Pace | 4 lanes; routine helper work on the cheaper model ("Steady: 4 lanes (rec)") |
+| 2026-12-13 | Pace | 4 lanes; routine helper work on the cheaper model ("Steady: 4 lanes (rec)"). Replaced the same morning by "Critical path only (rec)": the engine and play lanes keep going with at most 2 helpers each, aimed only at Home Farm playable in the real game; the challenges lane finishes checking its drafts, then parks; no new island art after Harbor Warehouse is assembled; the coordinator reports the weekly allowance every hour and stops everything at 85% |
+| 2026-12-13 | Market Town look | The Market Town live sample is approved to build into the game after Home Farm, with this look (look-samples commit aca2f84, "Approved, build it in (rec)"; not a go-live approval). Its sorting demo keeps a slow first pass and a fast finish, about 22 s in all ("Keep it: slow start, fast finish (rec)") |
 | 2026-12-13 | Topics without an unlock | Passing a topic's gate challenge always pays XP and lights its spot on the growth tree; only some topics also unlock a power (a crop, a machine, a bigger field; 4 of Home Farm's 12). The others give XP and the lit spot only, with a plain results card and no extra reward ("XP and the lit spot only (rec)") |
 | 2026-12-13 | Lesson steps and unlocks | A lesson step may use any crop or machine it names, unlocked or not; on the player's own farm each still needs its unlock ("Yes, lessons may use anything (rec)"). So step runs skip the unlock gate and farm runs keep it (U2, U5, U6) |
 | 2026-12-13 | Public repo hygiene | The home-folder path in `.claude/plugin-install-audit.md` is replaced with a neutral one going forward; older commits keep it, with no history rewrite ("Replace it going forward (rec)") |
@@ -242,7 +243,7 @@ engine/src/farmbots/      JPMS module: api/ core/ verify/ harness/ content/ isla
 engine/tools/             the content tool behind content:lint and content:verify; outside the module, never in the jar
 scripts/content/          lib.mjs (spec.json schema), gen.mjs (content:gen), lint.mjs, verify.mjs, tool.mjs
 lib/game/progress.ts      the single progress reducer (every runtime's verdicts)
-lib/save/                 SaveV2 schema, migrations, export/import
+lib/save/                 save schema 3 (U1), migrations from schema 2, export/import
 lib/runner/               select.ts, local.ts, sandbox.ts, contract.ts (v2)
 lib/runtimes/{sql,logic}/ sql.js worker (self-hosted wasm), gate simulator
 lib/sim/farmModel         typed-array farm state for rendering and seeking (§6.6)
@@ -370,7 +371,7 @@ RunResponse {v: 2, runId, objectiveId, status, diagnostics[] (editor coordinates
 - **A run passes only when `status` is `ok` and `verdict.passed` is true.** A `time_limit` envelope can carry a verdict whose finished cases all passed; it is still not a pass.
 - **The harness seed derives from the `runId` the engine receives (SHA-256).** So the server mints that `runId` with a cryptographically random value for every run, and a client-chosen value never reaches the engine. Otherwise a player could replay known cases.
 - **Replay** (M1 step 6): `run.start` is the field before the first frame, `{width, height, x, y, d, shelf, ledger}`; a free-plot run starts as `{12, 8, 0, 0, {}, null, null}`. Frames are drone frames (`move`, `plant`, `harvest`, `scan`), shelf frames (`compare`, `swap`, with indexes `i` and `j`), ledger frames (`probe`, with index `i`) and one `end` frame, which also carries `shelf`: the final order, or null. Replaying `start`, every stored frame and then the end frame gives the end state. A compare means sign(shelf[i] − shelf[j]) on the replayed shelf; a probe reads `start.ledger[i]`; the end frame's `t` equals `run.ticks` unless the run ended inside an action. Contract types: `lib/runner/contract.ts`.
-- **Objective runs** (M1 step 6): a request whose `objectiveId` is registered compiles with that objective's Gate and features, then runs in one JVM the visible case (frames and output recorded, never graded) and the hidden cases (the verdict). The visible case is a typical case from a seed fixed per objective: case number `caseCount`, one past the hidden cases, so it is never a pinned edge case and the field is the same on every Run. Under `wrapper: "none"` it makes the case's method call, so no `run()` is needed. The status is the visible case's when that is not `ok`, else the harness's, and the 6 s deadline covers both. `free-plot` runs on the free plot and needs `run(Drone, Farm)`; the run API refuses any other unregistered id (M1 step 8, "Release lock" in §5.2), though the engine itself still runs any unregistered id on the free plot.
+- **Objective runs** (M1 step 6): a request whose `objectiveId` is registered compiles with that objective's Gate and features, then runs in one JVM the visible case (frames and output recorded, never graded) and the hidden cases (the verdict). The visible case is a typical case from a seed fixed per objective: case number `caseCount`, one past the hidden cases, so it is never a pinned edge case and the field is the same on every Run. Under `wrapper: "none"` it makes the case's method call, so no `run()` is needed. The status is the visible case's when that is not `ok`, else the harness's, and the 6 s deadline covers both. `run.ticks` and `run.ops` (`{compares, swaps, probes}`, U1) are the visible case's own counts on its fixed seed, so one program counts the same on every Run; they are what a personal best compares. `verdict.ops` sums the hidden cases, whose seed changes every run; a free-plot run's `run.ops` is its own (zeros: the free plot has no shelf or ledger). `free-plot` runs on the free plot and needs `run(Drone, Farm)`; the run API refuses any other unregistered id (M1 step 8, "Release lock" in §5.2), though the engine itself still runs any unregistered id on the free plot.
 - **Visible call** (M1 step 10, at the play lane's request): `run.call` is `{method, args, returned}` when the visible case calls one of the player's methods (21 of the 33 ported objectives today; content checks require a HARNESS requiresMethod rule for every such call), and null when the visible case calls `run` (strategy-body objectives) and on the free plot. `args` and `returned` are Java source literals: engine objects appear as `shelf`, `ledger`, `farm` or `drone`; a `long` ends in `L`; strings are Java string literals (`\n`, `\t`, `\r`, `\"` and `\\` as usual, any other control or non-ASCII character as `\uXXXX`); arrays are initializers such as `{3, 1, 2}`. `returned` is null when the method is void or did not return (it threw, or the run hit a limit), and the string `null` when it returned a null reference. It is player-made, so it is cut at 1,000 characters, never inside an escape, and marked with "…" (U+2026). Only the visible case appears; hidden cases never reach the envelope.
 - **Client** (M1 step 10): `lib/client/runController.ts` implements the contract's RunController: one run at a time, an abort drops a late reply, and outcomes never throw. It posts the submission through an injected transport (`RunTransport`, which the global fetch fits), reads the reply with `parseRunReply`, turns transport and HTTP failures into `infra_error`, and commits the change with `applyRun` through the client save store (`lib/client/saveStore.ts`) when the reply arrives. The save store keeps one SaveV2 per browser: a stable snapshot for the screens (`save`, `oldSaveNotice`, `corrupt`, `conflict`, `writeFailed`), typed refusals instead of throws, and an `onError` reporter for every caught failure. Before each write it adopts another tab's newer save, and it never overwrites stored text it cannot read, such as a save from a newer schema.
 - Challenges graded on Bossy's actions send only the run() body (`wrapper: "strategy-body"`); method challenges send the whole Strategy file (`wrapper: "none"`), whose methods the harness calls with each case's arguments.
@@ -378,19 +379,36 @@ RunResponse {v: 2, runId, objectiveId, status, diagnostics[] (editor coordinates
 
 ### 5.6 Progress, economy, saves
 
-**SaveV2** (`farmbots.save.v2`):
+**Save, schema 3** (U1, universe plan v2; the storage key stays `farmbots.save.v2`, and `schema` is the version). Field detail and caps: `lib/save/types.ts`, the source of truth.
 
 ```
-{schema: 2, saveId, updatedAt,
- world{tick, islands{w, h, drone, tiles[crop, plantedAt, growth, moisture]}},
- economy{resources}, research{completed},
+{schema: 3, saveId, updatedAt, openedAt,
  progress{objectives{status: "open" | "passed", passes[at, codeHash, seed, assisted, credited],
                      failedRuns, lastRunHash, solutionUnlocked, assistNext},
           concepts{credits, failStreak, recapDue, mastered}, current},
- code{wrapper, files}, practice{attempts, correct, solved, lastAt}, settings}
+ code{wrapper, files}, practice{attempts, correct, solved, lastAt}, settings,
+ steps{records{done, solvedOnTry, xpPaid, answerShown, skipped: "test-out" | null}, current},
+ xp{total, paid{"step:<id>" | "challenge:<id>" | "mastery:<code>": xp}},
+ daily{goal: 30 | 60 | 100 | 200, day, xp, goalMet, reviewCards, farmRuns},
+ streak{count, best, lastDay, freezes, freezePaidAt, restWeekday, restChangedDay,
+        comeback{oldCount, offeredAt, xp, lastUsedDay}, moments},
+ coins{count, lifetime, firstHarvest{crop: at}, harvested{crop: count}},
+ bests{<objectiveId>: {ticks, compares, swaps, probes}},
+ unlocks{ids, fieldLevel, islands},
+ farm{tick, width, height, tiles[crop, plantedAt, growth, moisture], program},
+ cosmetics{skins, equipped, decorations{item: copies}, setRewards, placed[...]},
+ album{seen, sets, badges}, notices{shown, exportReminderAt}}
 ```
 
-M1 step 9 builds it in `lib/save/` (schema, storage, export/import) and `lib/game/progress.ts` (the reducer). In the first pass `world`, `economy` and `research` stay empty slots (§2 "Save scope"). The parser rejects unknown keys and keeps at most 200 passes per objective. `lastRunHash` hashes the submitted files, so the help flow can tell changed code from a re-run; credit uses the engine's `codeHash`.
+M1 step 9 built SaveV2 (schema 2) in `lib/save/` and `lib/game/progress.ts`. U1 (2026-12-13) replaces it with schema 3: the strict parser (`lib/save/schema.ts`, `parseKit.ts`), storage, export/import, and the reducers in `lib/game/` (progress, islands, unlocks, steps, xp, level, daily, streak, coins, cosmetics, album, notices, reconcile). The parser rejects unknown keys, keeps at most 200 passes per objective and checks the invariants: paid XP never exceeds the total, the best streak is at least the count, lifetime coins are at least the count, a step that paid XP is done, and farm tiles number width × height. `MIGRATIONS[2]` checks a schema 2 save with the old parser, carries `saveId`, `updatedAt`, `progress`, `code`, `practice` and `settings`, drops the empty `world`, `economy` and `research` slots, and starts every new group at its default (Home Farm open, daily goal 60, `openedAt` = `updatedAt`). Schema 2 export files import through the same migration.
+
+**Reconcile** (`lib/game/reconcile.ts`): the client store runs it after every load, every adoption of another tab's write and every import. It opens the first island and every island whose gate is met, pays the challenge and mastery XP owed for passes already made, grants the unlocks those passes owe, and marks the lesson steps of passed gate concepts as skipped by test-out. Owed XP goes to `xp.total` and `xp.paid` only, never to today's XP or the streak. It is idempotent and returns the same object when nothing is owed, so the store writes nothing.
+
+**Island chain** (`lib/game/islands.ts`, from the generated registry, never hand-kept): islands open in game order. Island k + 1 opens when the save has passed max(1, ⌈0.75 × gate count⌉) of island k's gate challenges (§2 "Island chain", "Gate challenge"); an island with no gate challenge yet cannot open the next, and opened islands never close. `applyRun` ignores a run on an island that is not open (`island-locked`).
+
+**Rewards** (every number lives in `content/economy/params.ts`; fun and balance are the user's call at C1-C4): a gate challenge's first pass pays 60 XP and any other challenge's 20, a mastered concept 100, each once (keyed in `xp.paid`). Lesson steps pay by kind: watch 2, predict 5 / 2 / 1 by try, tweak 6, fill 8, fix 10, write 12, and a shown answer 1. A gate challenge's first pass grants its unlocks. A passing run records personal bests from `run.ticks` and `run.ops`, each metric on its own, lower is better. The day turns at 04:00 local time; the streak bar is 15 XP; a freeze is earned every 7 days (at most 2); the rest weekday changes at most every 14 days; a comeback restores the old streak count after 30 XP within 24 hours of the offer, at most once per 30 days; streak moments play at 3, 7, 30 and 100 days. Farm runs pay coins in full for the first 4 runs of a day, 25% for runs 5 to 10, then nothing; a crop's first harvest pays 25 coins once. Decoration slots: 12, plus 6 per open island, at most 60.
+
+**Not built yet:** the export reminders at levels 10, 25 and 50 (only the 14-day one exists); writes to `unlocks.fieldLevel`, `farm` and the farm program (U5); prices (U9). `lastRunHash` hashes the submitted files, so the help flow can tell changed code from a re-run; credit uses the engine's `codeHash`.
 
 **Credit rules**
 - A pass earns credit only if it is unassisted and has a new `codeHash`.
@@ -402,9 +420,9 @@ M1 step 9 builds it in `lib/save/` (schema, storage, export/import) and `lib/gam
 - A "failed run" compiles, fails a case, and changed the code since the previous run. Runs that crash or loop forever count too, and move only the help counters (user ruling 2026-12-12, §2 "Crash runs").
 - After 5 failed runs the worked solution unlocks. Viewing it makes the next pass `assisted`; credit then needs a fresh variant on new seeds.
 
-**World simulation:** the world advances only during runs. Moisture decays 1 per 10 ticks; `drone.water()` adds 40; the growth rate depends on the moisture band.
+**World simulation** (the persistent farm, `farm` in the save, written from U5): the world advances only during runs. Moisture decays 1 per 10 ticks; `drone.water()` adds 40; the growth rate depends on the moisture band.
 
-**Research nodes:** `{kind: java-feature | ability | field | bridge | cosmetic, cost, requires}`. Teaching objectives grant their Java-feature nodes.
+**Unlocks:** `unlocks.ids` holds what passed challenges paid for, namespaced (`feature:<id>` today; crops, machines and field sizes arrive with U6), `unlocks.fieldLevel` the field size and `unlocks.islands` the open islands. There is no research tree and no research node (§2 "Coins and power"); until 2026-12-13 the plan had nodes `{kind, cost, requires}` bought with crops.
 
 **Export/import:** the file is `{format: "farmbots-save", schema, exportedAt, sha256, save}`, at most 2 MB. Import verifies the checksum, migrates older schemas, rejects newer ones, and requires a preview plus confirmation.
 
@@ -412,7 +430,7 @@ M1 step 9 builds it in `lib/save/` (schema, storage, export/import) and `lib/gam
 
 **Balancing**
 - `npm run economy:sim` runs a reference-solution player and a novice model (2.5× the attempts, half the yield).
-- Tests check: no cycles; every node affordable; the SL path needs nothing from HL; novice grind ≤ 10 min per node.
+- Tests check: no cycles; every node affordable; the SL path needs nothing from HL; novice grind ≤ 10 min per node. (Written for the research tree; U9 rewrites these checks for coins and style.)
 - **The user decides fun and balance at checkpoints C1 (end M2), C2 (end M3), C3 (M9) and C4 (after M15).** Parameters live in `content/economy/params.ts`.
 
 ### 5.7 Non-JVM runtimes (browser)

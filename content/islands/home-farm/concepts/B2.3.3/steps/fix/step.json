@@ -5,7 +5,7 @@
   "title": "1 Tile Short",
   "wrapper": "strategy-body",
   "goal": "This loop should plant corn on 4 tiles: (0, 0) to (3, 0). It has 1 bug. Find it and fix it.",
-  "symptom": "Bossy plants 1 tile too few.",
+  "symptom": "Bossy plants the wrong number of tiles.",
   "hints": [
     "Count how many times the loop runs. It runs once for each value of i, from the start value until i < 4 is false.",
     "The loop starts i at 1, so i is 1, then 2, then 3: only 3 runs. The loop needs 4 runs.",

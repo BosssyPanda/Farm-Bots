@@ -168,7 +168,8 @@ final class PlayerCompilerTests {
             Diagnostic crash = compilation.diagnostics().get(0);
             equal("compiler.crash", crash.code(), "code");
             equal(CRASH_MESSAGE, crash.message(), "message");
-            equal("Strategy.java 1:1", crash.file() + " " + crash.line() + ":" + crash.col(), "position");
+            equal("null 0:0-0:0", crash.file() + " " + crash.line() + ":" + crash.col() + "-" + crash.endLine() + ":" + crash.endCol(),
+                    "no place: javac stopped without saying where");
             String detail = compilation.crashDetail();
             check(detail != null && detail.contains("StackOverflowError") && detail.length() <= 200 && detail.indexOf('\n') < 0,
                     "the crash itself stays for developers, on one line: " + detail);
@@ -247,7 +248,8 @@ final class PlayerCompilerTests {
                     strategy.replace("public class Strategy {", "public class Strategy {\n    public Strategy(int n) {\n    }\n")))).isEmpty(), "no public no-arg constructor");
             Diagnostic missing = EntryPoint.missing();
             equal("entry-point", missing.code(), "code");
-            equal("Strategy.java", missing.file(), "file");
+            equal("null 0:0-0:0", missing.file() + " " + missing.line() + ":" + missing.col() + "-" + missing.endLine() + ":" + missing.endCol(),
+                    "no place: the entry point is looked up by reflection, not found at a line");
         });
 
         kit.test("entry: a static initializer's exception surfaces as itself, at the player's line", () -> {

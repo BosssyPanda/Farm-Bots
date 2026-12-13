@@ -56,9 +56,12 @@ public final class EntryPoint implements PlayerProgram {
         }
     }
 
-    /** The compile_error diagnostic for a program without a usable entry point. */
+    /**
+     * The compile_error diagnostic for a program without a usable entry point. It has no place (no file, line 0):
+     * the entry point is looked up by reflection, so no line holds the mistake, and the screen marks none.
+     */
     public static Diagnostic missing() {
-        return new Diagnostic("entry-point", Wrapper.STRATEGY_FILE, 1, 1, 1, 1,
+        return new Diagnostic("entry-point", null, 0, 0, 0, 0,
                 "Strategy.java needs public class Strategy with a public no-argument constructor and the method "
                         + "public void run(Drone drone, Farm farm).", null, null);
     }

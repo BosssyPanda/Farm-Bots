@@ -63,9 +63,12 @@ public final class PlayerMethod {
         }
     }
 
-    /** The compile_error diagnostic for a program without the method the harness calls. */
+    /**
+     * The compile_error diagnostic for a program without the method the harness calls. Like EntryPoint.missing() it
+     * has no place (no file, line 0): the method is looked up by reflection, so no line holds the mistake.
+     */
     public static Diagnostic missing(String signature) {
-        return new Diagnostic("entry-point", Wrapper.STRATEGY_FILE, 1, 1, 1, 1,
+        return new Diagnostic("entry-point", null, 0, 0, 0, 0,
                 "Strategy.java needs public class Strategy with a public no-argument constructor and the method " + signature + ".", null, null);
     }
 

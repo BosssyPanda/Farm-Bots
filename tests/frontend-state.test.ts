@@ -130,9 +130,9 @@ describe("frontend run-state helpers", async () => {
       status: save.progress.objectives["first-sprout"].status,
       credits: Object.fromEntries(Object.entries(save.progress.concepts).map(([code, c]) => [code, { credits: c.credits, mastered: c.mastered }])),
       code: save.code,
-      world: save.world,
-      economy: save.economy,
-      research: save.research,
+      xp: save.xp,
+      streak: save.streak,
+      coins: save.coins,
       practice: save.practice,
       settings: save.settings,
     });

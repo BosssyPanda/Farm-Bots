@@ -1,11 +1,11 @@
 // @vitest-environment node
-// SaveV2 (AGENTS.md §5.6, M1 step 9): the strict parser, storage with the v1 notice and corrupt-text backup,
+// The save (AGENTS.md §5.6, M1 step 9): the strict parser, storage with the v1 notice and corrupt-text backup,
 // the non-run actions, and export/import.
 import { describe, expect, it } from "vitest";
 import { catalogRegistry } from "@/lib/game/catalogRegistry";
 import { applyRun } from "@/lib/game/progress";
 import { recordDrill, removeSetting, saveCode, setSetting } from "@/lib/save/actions";
-import { createEmptySave, parseSaveV2 } from "@/lib/save/schema";
+import { createEmptySave, parseSave } from "@/lib/save/schema";
 import {
   MIGRATIONS,
   clearMigrationNotice,
@@ -18,7 +18,7 @@ import {
 } from "@/lib/save/storage";
 import { commitImport, exportSave, previewImport, sha256Hex } from "@/lib/save/transfer";
 import {
-  type SaveV2,
+  type Save,
   CORRUPT_BACKUP_PREFIX,
   MAX_EXPORT_BYTES,
   NOTICE_KEY,
@@ -30,7 +30,7 @@ import {
 const NOW = 1_800_000_000_000;
 const id = () => "fixed-save-id";
 
-function played(): SaveV2 {
+function played(): Save {
   let save = createEmptySave("played-save", NOW);
   const req = { mode: "run" as const, objectiveId: "name-scan", wrapper: "strategy-body" as const, files: [{ name: "Strategy.java", content: "drone.moveEast();" }] };
   for (let n = 1; n <= 3; n++) {
@@ -51,7 +51,7 @@ function played(): SaveV2 {
       },
       meta: { engineHash: "", elapsedMs: 1, frameBytes: 0 },
     };
-    save = applyRun(save, catalogRegistry, req, reply, NOW + n).save;
+    save = applyRun(save, catalogRegistry, req, reply, NOW + n, 0).save;
   }
   const withDrill = recordDrill(save, "methods-p1", true, NOW + 10);
   const withSetting = withDrill.ok ? setSetting(withDrill.value, "audio.volume", 0.5, NOW + 11) : withDrill;
@@ -62,16 +62,16 @@ function played(): SaveV2 {
 }
 
 describe("the strict parser", () => {
-  it("accepts a fresh save with the empty slots", () => {
+  it("accepts a fresh save with every group at its default", () => {
     const save = createEmptySave("abc", NOW);
-    expect(save).toMatchObject({ schema: 2, world: { tick: 0, islands: {} }, economy: { resources: {} }, research: { completed: [] } });
-    const parsed = parseSaveV2(JSON.parse(JSON.stringify(save)));
+    expect(save).toMatchObject({ schema: 3, openedAt: NOW, unlocks: { islands: ["home-farm"] }, daily: { goal: 60 } });
+    const parsed = parseSave(JSON.parse(JSON.stringify(save)));
     expect(parsed).toEqual({ ok: true, value: save });
   });
 
   it("round-trips a played save exactly, key order included", () => {
     const save = played();
-    const parsed = parseSaveV2(JSON.parse(JSON.stringify(save)));
+    const parsed = parseSave(JSON.parse(JSON.stringify(save)));
     expect(parsed.ok).toBe(true);
     if (parsed.ok) {
       expect(parsed.value).toEqual(save);
@@ -79,22 +79,13 @@ describe("the strict parser", () => {
     }
   });
 
-  it("holds a world tick past 2^31 as a number", () => {
-    const save = { ...createEmptySave("abc", NOW), world: { tick: 5_000_000_000, islands: {} } };
-    expect(parseSaveV2(JSON.parse(JSON.stringify(save))).ok).toBe(true);
-  });
-
   const base = () => JSON.parse(JSON.stringify(played())) as Record<string, unknown>;
   const mutations: ReadonlyArray<[string, (s: Record<string, unknown>) => void]> = [
-    ["a wrong schema", (s) => (s.schema = 3)],
+    ["a wrong schema", (s) => (s.schema = 2)],
     ["a missing key", (s) => delete s.practice],
     ["an unknown top-level key", (s) => (s.extra = 1)],
     ["a bad saveId", (s) => (s.saveId = "has space")],
     ["a negative updatedAt", (s) => (s.updatedAt = -1)],
-    ["a float tick", (s) => ((s.world as Record<string, unknown>).tick = 1.5)],
-    ["islands as an array", (s) => ((s.world as Record<string, unknown>).islands = [])],
-    ["a non-numeric resource", (s) => ((s.economy as Record<string, unknown>).resources = { wheat: "3" })],
-    ["research of numbers", (s) => ((s.research as Record<string, unknown>).completed = [1])],
     ["an objective status of another kind", (s) => (((s.progress as Record<string, Record<string, Record<string, unknown>>>).objectives["name-scan"]).status = "done")],
     ["a pass that is assisted and credited", (s) => ((((s.progress as Record<string, Record<string, Record<string, unknown>[]>>).objectives["name-scan"] as unknown as Record<string, Record<string, unknown>[]>).passes[0]).assisted = true)],
     ["a bad code hash", (s) => (((s.progress as Record<string, Record<string, Record<string, Record<string, unknown>[]>>>).objectives["name-scan"].passes[0]).codeHash = "XYZ")],
@@ -111,7 +102,7 @@ describe("the strict parser", () => {
   it.each(mutations)("refuses %s with a typed error and does not throw", (_name, mutate) => {
     const value = base();
     mutate(value);
-    const parsed = parseSaveV2(value);
+    const parsed = parseSave(value);
     expect(parsed.ok).toBe(false);
     if (!parsed.ok) {
       expect(parsed.error.code).toBe("invalid");
@@ -120,28 +111,7 @@ describe("the strict parser", () => {
   });
 
   it.each([null, undefined, 7, "save", [], [1, 2], true])("refuses %j without throwing", (value) => {
-    expect(parseSaveV2(value).ok).toBe(false);
-  });
-
-  it("refuses a deeply nested island value without a stack overflow", () => {
-    let deep: unknown = 1;
-    for (let i = 0; i < 5000; i++) {
-      deep = [deep];
-    }
-    const value = base();
-    (value.world as Record<string, unknown>).islands = { home: deep };
-    expect(parseSaveV2(value).ok).toBe(false);
-  });
-
-  it("keeps empty-slot data it does not understand, as opaque JSON", () => {
-    const value = base();
-    (value.world as Record<string, unknown>).islands = { "home-farm": { w: 12, h: 8, tiles: [["WHEAT", 3, 1, 40]] } };
-    (value.economy as Record<string, unknown>).resources = { wheat: 12 };
-    const parsed = parseSaveV2(value);
-    expect(parsed.ok).toBe(true);
-    if (parsed.ok) {
-      expect(parsed.value.world.islands).toEqual({ "home-farm": { w: 12, h: 8, tiles: [["WHEAT", 3, 1, 40]] } });
-    }
+    expect(parseSave(value).ok).toBe(false);
   });
 });
 
@@ -249,7 +219,7 @@ describe("storage", () => {
   });
 
   it("a newer schema is refused and kept", () => {
-    const text = JSON.stringify({ ...createEmptySave("abc", NOW), schema: 3 });
+    const text = JSON.stringify({ ...createEmptySave("abc", NOW), schema: 4 });
     const store = createMemoryStore({ [SAVE_KEY]: text });
     expect(loadSave(store, NOW, id)).toMatchObject({ kind: "error", error: { code: "newer-schema" } });
     expect(store.getItem(SAVE_KEY)).toBe(text);
@@ -271,10 +241,11 @@ describe("storage", () => {
   it("migrates through a table, one schema at a time, and refuses a missing step", () => {
     const old = { ...createEmptySave("abc", NOW), schema: 1 };
     expect(migrate(old).ok).toBe(false);
-    expect(MIGRATIONS).toEqual({});
-    const migrated = migrate(old, { 1: (v) => ({ ...v, schema: 2 }) });
-    expect(migrated).toMatchObject({ ok: true, value: { fromSchema: 1, save: { schema: 2 } } });
-    expect(migrate({ ...old, schema: 3 }, {}, 2)).toMatchObject({ ok: false, error: { code: "newer-schema" } });
+    expect(Object.keys(MIGRATIONS)).toEqual(["2"]);
+    const fresh = createEmptySave("abc", NOW);
+    const chain = { 1: (v: Readonly<Record<string, unknown>>) => ({ ...v, schema: 2 }), 2: (v: Readonly<Record<string, unknown>>) => ({ ...v, schema: 3 }) };
+    expect(migrate({ ...fresh, schema: 1 }, chain)).toMatchObject({ ok: true, value: { fromSchema: 1, save: { schema: 3 } } });
+    expect(migrate({ ...fresh, schema: 4 }, {})).toMatchObject({ ok: false, error: { code: "newer-schema" } });
     expect(migrate(old, { 1: (v) => ({ ...v, schema: 7 }) }).ok).toBe(false);
     expect(migrate(old, { 1: () => { throw new Error("boom"); } }).ok).toBe(false);
   });
@@ -290,13 +261,13 @@ describe("export and import", () => {
     }
     const file = JSON.parse(exported.value) as Record<string, unknown>;
     expect(Object.keys(file)).toEqual(["format", "schema", "exportedAt", "sha256", "save"]);
-    expect(file).toMatchObject({ format: "farmbots-save", schema: 2, exportedAt: "2026-12-12T10:00:00.000Z" });
+    expect(file).toMatchObject({ format: "farmbots-save", schema: 3, exportedAt: "2026-12-12T10:00:00.000Z" });
     const preview = await previewImport(exported.value, null);
     expect(preview.ok).toBe(true);
     if (preview.ok) {
       expect(preview.value.incoming).toEqual(save);
       expect(JSON.stringify(preview.value.incoming)).toBe(JSON.stringify(save));
-      expect(preview.value.fromSchema).toBe(2);
+      expect(preview.value.fromSchema).toBe(3);
       expect(preview.value.current).toBeNull();
       expect(preview.value.next).toMatchObject({ objectivesPassed: 1, drills: 1, codeSlots: 1 });
     }
@@ -322,7 +293,7 @@ describe("export and import", () => {
     if (!exported.ok) {
       return;
     }
-    const file = JSON.parse(exported.value) as { save: SaveV2 };
+    const file = JSON.parse(exported.value) as { save: Save };
     const tampered = JSON.stringify({ ...file, save: { ...file.save, updatedAt: file.save.updatedAt + 1 } });
     expect(await previewImport(tampered, null)).toMatchObject({ ok: false, error: { code: "bad-checksum" } });
     const wrongHash = JSON.stringify({ ...file, sha256: "0".repeat(64) });
@@ -330,8 +301,8 @@ describe("export and import", () => {
   });
 
   it("rejects a newer schema, with a valid checksum", async () => {
-    const save = { ...createEmptySave("abc", NOW), schema: 3 };
-    const file = { format: "farmbots-save", schema: 3, exportedAt: new Date().toISOString(), sha256: await sha256Hex(JSON.stringify(save)), save };
+    const save = { ...createEmptySave("abc", NOW), schema: 4 };
+    const file = { format: "farmbots-save", schema: 4, exportedAt: new Date().toISOString(), sha256: await sha256Hex(JSON.stringify(save)), save };
     expect(await previewImport(JSON.stringify(file), null)).toMatchObject({ ok: false, error: { code: "newer-schema" } });
   });
 
@@ -348,7 +319,7 @@ describe("export and import", () => {
 
   it("refuses to export a save over 2 MB", async () => {
     const save = createEmptySave("abc", NOW);
-    const big = { ...save, world: { tick: 0, islands: { home: "x".repeat(MAX_EXPORT_BYTES) } } };
+    const big = { ...save, extra: "x".repeat(MAX_EXPORT_BYTES) } as unknown as Save;
     expect(await exportSave(big, new Date())).toMatchObject({ ok: false, error: { code: "too-large" } });
   });
 

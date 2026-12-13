@@ -2,7 +2,7 @@
 // content:gen (M1 step 5a; AGENTS.md §5.1, §5.8; golden rule 5: generated registries, no hand-kept
 // shared lists). Pure Node, no JDK: Vercel builds have none.
 //
-// From content/islands/ it writes two gitignored files, byte-identical for the same content:
+// From content/islands/ it writes three gitignored files, byte-identical for the same content:
 // - engine/src/farmbots/content/ContentIndex.java: every objective's spec data with its checks class,
 //   the feature registry for FeatureSet.of (feature id -> unlocking objective's id and title, island name), the crop
 //   grow ticks it read, and CATALOG_HASH, the SHA-256 of the catalog below;
@@ -30,6 +30,7 @@ export { loadContent };
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 export const INDEX_PATH = "engine/src/farmbots/content/ContentIndex.java";
 export const CATALOG_PATH = "lib/content/catalog.generated.json";
+export const REGISTRY_PATH = "lib/content/registry.generated.json";
 export const API_DIR = "engine/src/farmbots/api";
 export const CROP_FILE = `${API_DIR}/Crop.java`;
 export const CATALOG_VERSION = 1;
@@ -191,6 +192,24 @@ export function buildCatalog(root, content) {
   };
 }
 
+/**
+ * The slim registry the client's game logic imports (universe brief v2, item U1): only what the island gate,
+ * the concept registry and the unlock grants read, so lesson text and briefings stay out of the client bundle.
+ * Derived from the catalog, so it cannot drift from it.
+ */
+export function buildRegistry(catalog) {
+  return {
+    registryVersion: 1,
+    islands: catalog.islands.map(({ id, order, live, objectives }) => ({ id, order, live, objectives: [...objectives] })),
+    objectives: catalog.objectives.map(({ id, island, ib, unlocks }) => ({
+      id,
+      island,
+      ib: { primary: ib.primary, secondary: [...ib.secondary] },
+      unlocks: [...unlocks],
+    })),
+  };
+}
+
 export function renderCatalog(catalog) {
   return `${JSON.stringify(catalog, null, 2)}\n`;
 }
@@ -328,6 +347,7 @@ export function generateContent({ root = ROOT, check = false } = {}) {
   const stale = [
     [INDEX_PATH, indexText],
     [CATALOG_PATH, catalogText],
+    [REGISTRY_PATH, renderCatalog(buildRegistry(catalog))],
   ].filter(([rel, text]) => !sameText(join(root, rel), text));
   if (check) {
     if (stale.length > 0) throw new Error(stale.map(([rel]) => `content:gen: ${rel} is stale: run npm run content:gen`).join("\n"));

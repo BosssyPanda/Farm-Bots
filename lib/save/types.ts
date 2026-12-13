@@ -1,9 +1,14 @@
 /*
- * SaveV2 (`farmbots.save.v2`, AGENTS.md §5.6; M1 step 9, first-pass scope "progress first", user ruling
- * 2026-12-12): the types, limits and keys. Pure data, no I/O, no Node or browser API, so the client, the
- * tests and later the server can share it.
+ * The save's types, limits and keys (`farmbots.save.v2` is the storage key; the `schema` field is the
+ * version). Pure data, no I/O, no Node or browser API, so the client, the tests and later the server can
+ * share it.
  *
- * First-pass scope. Live fields: progress (passes, concept credits, recap state, the worked-solution unlock),
+ * Schema 3 (SaveV3, also exported as `Save`) is the current save: universe brief v2 section 7.1, item U1. It
+ * keeps schema 2's progress, code, practice and settings and adds steps, xp, daily, streak, coins, bests,
+ * unlocks, farm, cosmetics, album and notices; the empty slots `world`, `economy` and `research` are gone.
+ * SaveV2 stays below only as the input of the 2-to-3 migration (lib/save/storage.ts, MIGRATIONS[2]).
+ *
+ * Schema 2 (M1 step 9, first-pass scope "progress first", user ruling 2026-12-12). Live fields: progress (passes, concept credits, recap state, the worked-solution unlock),
  * code (the latest submission per objective), practice (drill progress), settings. Empty slots, present and
  * validated but with no behaviour until the deeper pass and balance checkpoint C1: `world`, `economy`,
  * `research`. Filling them later needs no migration: the shapes below already hold their data.
@@ -15,10 +20,13 @@
  * - ConceptProgress.mastered: the stored result of the mastery rule.
  */
 
+import type { DailyGoal } from "@/content/economy/params";
 import type { SourceFileV2, Wrapper } from "@/lib/runner/contract";
 
 /** The schema version this build writes. */
-export const SAVE_SCHEMA = 2;
+export const SAVE_SCHEMA = 3;
+/** The schema the 2-to-3 migration reads. */
+export const SAVE_SCHEMA_V2 = 2;
 /** The localStorage key of the live save. */
 export const SAVE_KEY = "farmbots.save.v2";
 /** Set (to "v1-reset") when a first load found v1 keys and started fresh; the UI reads it, shows the notice, clears it. */
@@ -118,6 +126,7 @@ export interface DrillProgress {
   readonly lastAt: number;
 }
 
+/** The schema 2 save: kept as the migration's input only. */
 export interface SaveV2 {
   readonly schema: 2;
   /** Identifies this save across exports: `^[A-Za-z0-9_-]{1,64}$`. */
@@ -171,3 +180,219 @@ export function ok<T>(value: T): Result<T> {
 export function fail<T>(code: SaveErrorCode, message: string, path?: string): Result<T> {
   return { ok: false, error: path === undefined ? { code, message } : { code, message, path } };
 }
+
+// ---------------------------------------------------------------------------------------------------
+// Schema 3 (universe brief v2 section 7.1, item U1)
+// ---------------------------------------------------------------------------------------------------
+
+/** A lesson step's id: one to three `/`-separated parts (island/concept/step), opaque to the save. */
+export const STEP_ID_PATTERN = /^[A-Za-z0-9._-]{1,64}(\/[A-Za-z0-9._-]{1,64}){0,2}$/;
+/** A crop's name as the engine's `Crop` enum writes it: new crops need no schema change. */
+export const CROP_ID_PATTERN = /^[A-Z][A-Z0-9_]{0,31}$/;
+/** An unlock id: `feature:`, `command:`, `crop:` or `machine:` and the id. */
+export const UNLOCK_ID_PATTERN = /^(feature|command|crop|machine):[A-Za-z0-9._-]{1,64}$/;
+/** A skin, decoration, set reward, album, badge, notice or island id. */
+export const ITEM_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
+/** A day key: the local calendar date after the 04:00 shift, `YYYY-MM-DD`. */
+export const DAY_KEY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
+export const MAX_STEP_RECORDS = 1_024;
+export const MAX_XP_SOURCES = 4_096;
+export const MAX_CROP_IDS = 64;
+export const MAX_UNLOCK_IDS = 1_024;
+export const MAX_ISLANDS = 16;
+export const MAX_SKINS = 64;
+export const MAX_DECORATION_ITEMS = 128;
+export const MAX_SET_REWARDS = 16;
+export const MAX_ALBUM_SEEN = 1_024;
+export const MAX_ALBUM_SETS = 16;
+export const MAX_BADGES = 256;
+export const MAX_NOTICES = 64;
+
+/** One lesson step's record. `skipped` is set when passing the concept's gate challenge covered the step. */
+export interface StepRecord {
+  readonly done: boolean;
+  /** Which try solved it (1 = first); null until solved. */
+  readonly solvedOnTry: number | null;
+  /** XP this step paid; 0 when skipped, or replayed, or not done. */
+  readonly xpPaid: number;
+  readonly answerShown: boolean;
+  readonly skipped: "test-out" | null;
+}
+
+export interface StepsGroup {
+  readonly records: { readonly [stepId: string]: StepRecord };
+  /** The step the player stopped on, or null. */
+  readonly current: string | null;
+}
+
+/** XP: the total (level is derived from it, never stored) and what each keyed source paid. */
+export interface XpGroup {
+  readonly total: number;
+  /** Keys `step:<stepId>`, `challenge:<objectiveId>`, `mastery:<conceptCode>`: each pays once. Daily Review XP is not keyed. */
+  readonly paid: { readonly [sourceKey: string]: number };
+}
+
+export interface DailyGroup {
+  readonly goal: DailyGoal;
+  /** The day key the counters below belong to; null before the first action. */
+  readonly day: string | null;
+  /** Learning XP earned today (steps, challenges, mastery, Daily Review). */
+  readonly xp: number;
+  readonly goalMet: boolean;
+  /** Daily Review cards done today, 0 to 3. */
+  readonly reviewCards: number;
+  /** Farm runs done today, for the pay schedule. */
+  readonly farmRuns: number;
+}
+
+export interface ComebackState {
+  /** The streak count the comeback restores; 0 when none is on offer. */
+  readonly oldCount: number;
+  /** Epoch ms of the opening at which the comeback was offered; null when none is on offer. */
+  readonly offeredAt: number | null;
+  /** XP earned since it was offered. */
+  readonly xp: number;
+  /** The day key of the last comeback used. */
+  readonly lastUsedDay: string | null;
+}
+
+export interface StreakGroup {
+  readonly count: number;
+  readonly best: number;
+  /** The last day the streak covers: counted, or held by a freeze or the rest day. */
+  readonly lastDay: string | null;
+  /** Freezes held, 0 to 2. */
+  readonly freezes: number;
+  /** The highest multiple of 7 that has paid a freeze already. */
+  readonly freezePaidAt: number;
+  /** The rest weekday, 0 (Sunday) to 6 (Saturday), or null. */
+  readonly restWeekday: number | null;
+  /** The day key the rest weekday was last changed. */
+  readonly restChangedDay: string | null;
+  readonly comeback: ComebackState;
+  /** The streak counts whose reward moment played (3, 7, 30, 100), ascending. */
+  readonly moments: ReadonlyArray<number>;
+}
+
+export interface CoinsGroup {
+  readonly count: number;
+  readonly lifetime: number;
+  /** Epoch ms of each crop's first harvest, by crop id. */
+  readonly firstHarvest: { readonly [cropId: string]: number };
+  /** Lifetime crops harvested by farm runs, by crop id. */
+  readonly harvested: { readonly [cropId: string]: number };
+}
+
+/** A personal best: lower is better; `at` is epoch ms. */
+export interface BestValue {
+  readonly value: number;
+  readonly at: number;
+}
+
+export interface ObjectiveBests {
+  readonly ticks: BestValue | null;
+  readonly compares: BestValue | null;
+  readonly swaps: BestValue | null;
+  readonly probes: BestValue | null;
+}
+
+export const BEST_METRICS = ["ticks", "compares", "swaps", "probes"] as const;
+export type BestMetric = (typeof BEST_METRICS)[number];
+
+export interface UnlocksGroup {
+  readonly ids: ReadonlyArray<string>;
+  readonly fieldLevel: number;
+  /** Opened island ids, in game order. */
+  readonly islands: ReadonlyArray<string>;
+}
+
+export interface FarmTile {
+  readonly crop: string | null;
+  readonly plantedAt: number;
+  readonly growth: number;
+  /** 0 to 100. */
+  readonly moisture: number;
+}
+
+export interface FarmGroup {
+  /** The long tick: a non-negative safe integer. */
+  readonly tick: number;
+  readonly width: number;
+  readonly height: number;
+  /** width x height tiles, row by row. */
+  readonly tiles: ReadonlyArray<FarmTile>;
+  /** The Farm Program: the same shape as saved code. */
+  readonly program: SavedCode | null;
+}
+
+export interface PlacedItem {
+  readonly item: string;
+  /** 0 to 59, unique among the placed items. */
+  readonly slot: number;
+  /** Offsets in 0.5 m blocks. */
+  readonly x: number;
+  readonly y: number;
+  /** Quarter turns, 0 to 3. */
+  readonly rotation: number;
+}
+
+export interface CosmeticsGroup {
+  readonly skins: ReadonlyArray<string>;
+  readonly equipped: string | null;
+  /** Owned copies of each decoration, at least 1. */
+  readonly decorations: { readonly [itemId: string]: number };
+  /** One-of-a-kind set rewards, owned once. */
+  readonly setRewards: ReadonlyArray<string>;
+  readonly placed: ReadonlyArray<PlacedItem>;
+}
+
+export interface Badge {
+  readonly id: string;
+  readonly at: number;
+}
+
+export interface AlbumGroup {
+  readonly seen: ReadonlyArray<string>;
+  /** Completed set page ids. */
+  readonly sets: ReadonlyArray<string>;
+  readonly badges: ReadonlyArray<Badge>;
+}
+
+export interface NoticesGroup {
+  readonly shown: ReadonlyArray<string>;
+  /** Epoch ms after which the "export your save" reminder is due; null when none is scheduled. */
+  readonly exportReminderAt: number | null;
+}
+
+/** The current save. */
+export interface SaveV3 {
+  readonly schema: 3;
+  /** Identifies this save across exports: `^[A-Za-z0-9_-]{1,64}$`. */
+  readonly saveId: string;
+  /** Epoch milliseconds of the last change. */
+  readonly updatedAt: number;
+  /** Epoch milliseconds of the last time the game was opened. */
+  readonly openedAt: number;
+  readonly progress: SaveV2["progress"];
+  /** The latest submission per objective. */
+  readonly code: SaveV2["code"];
+  readonly practice: SaveV2["practice"];
+  /** At most MAX_SETTINGS keys, JSON-primitive values. */
+  readonly settings: SaveV2["settings"];
+  readonly steps: StepsGroup;
+  readonly xp: XpGroup;
+  readonly daily: DailyGroup;
+  readonly streak: StreakGroup;
+  readonly coins: CoinsGroup;
+  /** Per objective id. */
+  readonly bests: { readonly [objectiveId: string]: ObjectiveBests };
+  readonly unlocks: UnlocksGroup;
+  readonly farm: FarmGroup;
+  readonly cosmetics: CosmeticsGroup;
+  readonly album: AlbumGroup;
+  readonly notices: NoticesGroup;
+}
+
+/** The save the game reads and writes today. */
+export type Save = SaveV3;

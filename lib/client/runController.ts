@@ -52,6 +52,8 @@ export interface RunControllerOptions {
   readonly clock: () => number;
   /** Epoch milliseconds (Date.now), for the save. */
   readonly now: () => number;
+  /** The device's UTC offset in minutes, east positive (`() => -new Date().getTimezoneOffset()`): the day boundary is local 04:00. */
+  readonly offsetMinutes: () => number;
   readonly saveStore: SaveStore;
   readonly registry: ConceptRegistry;
   /** Receives every error the controller catches (a throwing listener or save update). Default: rethrow in a microtask. */
@@ -163,7 +165,7 @@ export function createRunController(deps: RunControllerOptions): RunController {
       }
       let saveCommitted = false;
       try {
-        const result = deps.saveStore.update((save) => applyRun(save, deps.registry, submission, response, deps.now()).save);
+        const result = deps.saveStore.update((save) => applyRun(save, deps.registry, submission, response, deps.now(), deps.offsetMinutes()).save);
         saveCommitted = result.ok && result.changed;
       } catch (error) {
         onError(error);

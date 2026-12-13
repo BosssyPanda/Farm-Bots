@@ -11,7 +11,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, describe, expect, it } from "vitest";
-import { CATALOG_PATH, INDEX_PATH, generateContent, loadContent } from "../../scripts/content/gen.mjs";
+import { CATALOG_PATH, INDEX_PATH, REGISTRY_PATH, generateContent, loadContent } from "../../scripts/content/gen.mjs";
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const GEN_SCRIPT = join(REPO_ROOT, "scripts", "content", "gen.mjs");
@@ -115,14 +115,16 @@ describe("content:gen", () => {
   it("writes ContentIndex.java and the catalog, byte-identical on a second run", () => {
     const root = fixture("twice");
     const first = generateContent({ root });
-    expect(first.changed).toEqual([INDEX_PATH, CATALOG_PATH]);
+    expect(first.changed).toEqual([INDEX_PATH, CATALOG_PATH, REGISTRY_PATH]);
     const index = read(root, INDEX_PATH);
     const catalog = read(root, CATALOG_PATH);
+    const registry = read(root, REGISTRY_PATH);
 
     const second = generateContent({ root });
     expect(second.changed).toEqual([]);
     expect(read(root, INDEX_PATH).equals(index)).toBe(true);
     expect(read(root, CATALOG_PATH).equals(catalog)).toBe(true);
+    expect(read(root, REGISTRY_PATH).equals(registry)).toBe(true);
     // The hash in ContentIndex.java is over the catalog without each island's `live` flag (M1 step 8).
     const parsed = JSON.parse(catalog.toString("utf8"));
     parsed.islands = parsed.islands.map((island) => Object.fromEntries(Object.entries(island).filter(([key]) => key !== "live")));
@@ -255,7 +257,7 @@ describe("content:gen", () => {
     const bare = { PATH: "", HOME: process.env.HOME ?? "" };
     const generated = spawnSync(process.execPath, [GEN_SCRIPT, "--root", root], { encoding: "utf8", env: bare });
     expect(generated.status, generated.stderr).toBe(0);
-    expect(generated.stdout).toMatch(/content:gen: 2 files written/);
+    expect(generated.stdout).toMatch(/content:gen: 3 files written/);
 
     const fresh = spawnSync(process.execPath, [GEN_SCRIPT, "--root", root, "--check"], { encoding: "utf8", env: bare });
     expect(fresh.status, fresh.stderr).toBe(0);
@@ -266,6 +268,19 @@ describe("content:gen", () => {
     expect(stale.status).toBe(1);
     expect(stale.stderr).toMatch(/lib\/content\/catalog\.generated\.json is stale: run npm run content:gen/);
     expect(read(root, CATALOG_PATH).equals(before)).toBe(true);
+  });
+
+  it("writes a slim registry without lesson text, and the live flag is in it", () => {
+    const root = fixture("slim-registry");
+    generateContent({ root });
+    const registry = JSON.parse(read(root, REGISTRY_PATH).toString("utf8"));
+    const catalog = JSON.parse(read(root, CATALOG_PATH).toString("utf8"));
+    expect(Object.keys(registry)).toEqual(["registryVersion", "islands", "objectives"]);
+    expect(registry.islands.map((i) => Object.keys(i))).toEqual(registry.islands.map(() => ["id", "order", "live", "objectives"]));
+    expect(registry.objectives.map((o) => o.id)).toEqual(catalog.objectives.map((o) => o.id));
+    for (const objective of registry.objectives) expect(Object.keys(objective)).toEqual(["id", "island", "ib", "unlocks"]);
+    expect(read(root, REGISTRY_PATH).toString("utf8")).not.toContain("briefing");
+    expect(read(root, REGISTRY_PATH).length).toBeLessThan(read(root, CATALOG_PATH).length / 4);
   });
 
   it("requires island.json to say whether the island is live (M1 step 8)", () => {
@@ -287,7 +302,7 @@ describe("content:gen", () => {
     const catalog = JSON.parse(read(root, CATALOG_PATH).toString("utf8"));
     expect(catalog.islands.map((entry) => entry.live)).toEqual([true, false]);
     // The catalog changed, ContentIndex.java did not: the engineHash does not move when an island goes live.
-    expect(after.changed).toEqual([CATALOG_PATH]);
+    expect(after.changed).toEqual([CATALOG_PATH, REGISTRY_PATH]);
     expect(after.catalogHash).toBe(before.catalogHash);
   });
 

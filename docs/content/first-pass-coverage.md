@@ -161,10 +161,13 @@ Every heavy job ran behind the memory gate and the machine-wide lock; the real o
 |---|---|---|---|---|---|---|
 | Checkpoint: 33 existing + 38 single-file | `4fb3441` | 71 objectives, 0 problems | 71 objectives, 0 problems | 439 of 439 | harborwarehouse 98.9%, hedgemaze 87.5%, homefarm 95.8%, markettown 98.9%, observatory 95.9%, signallighthouse 95.1%, windmillworks 95.5% (bar: 80%) | 38 of 38 print exactly what the lesson shows |
 | All: 33 existing + 52 new | this file's commit | 85 objectives, 0 problems | 85 objectives, 0 problems (125 s; 2 JVMs agree) | 438 of 439: `VisibleCallTests` fails on the 14 multi-file challenges (accepted, see the merge list) | not run (waits for the loader fix) | 52 of 52 |
+| Merged into `m1-foundation` (2026-12-13) | `51bf3a7` | 85 objectives, 0 problems | 85 objectives, 0 problems (111 s; 1,218 verdicts agree between 2 JVMs) | 447 of 447 | clockworkworkshop 93.2%, harborwarehouse 95.0%, hedgemaze 87.5%, homefarm 95.8%, markettown 98.9%, observatory 95.9%, signallighthouse 95.1%, windmillworks 95.5% | 52 of 52 |
 
 Each new challenge also has: a blind-solver answer in `variants/blind-solver/`, written from the lesson, starter and hints only, which passes all 50 seeds (52 of 52 solved; 0 hints used in every case); and a review record in `proof/content-first-pass/reviews/` (0 critical findings; every major finding fixed; the few minor ones left are listed in `proof/content-first-pass/README.md`).
 
 ## What the backend lane must do at merge
+
+Done at the merge (2026-12-13, `51bf3a7`, one squashed commit: two proof files carried home-folder paths, now removed). The loader, Gate crash and recursion fixes landed first (`a0d5a4b`, `74b5c2c`, `1702777`). The in-JVM corpus keeps the three fixtures' no-registry wording, and the run-mode test asserts the real registry's wording. No test pins the objective count. The rows below are the record of what was asked.
 
 | Item | Where | What |
 |---|---|---|
@@ -181,11 +184,11 @@ Each new challenge also has: a blind-solver answer in `variants/blind-solver/`, 
 
 ## Open items for whoever resumes the lane
 
-1. After the backend's loader fix: run `npm run engine:test` and `npm run engine:test -- --coverage` on all 85; the `clockworkworkshop` package and the four multi-file Harbor classes have no coverage number yet.
-2. After the Gate fix and the widened recursion rule: the two content changes in "To restore after engine fixes".
+1. Done at the merge: engine tests and coverage ran on all 85 (`clockworkworkshop` 93.2%; the four multi-file Harbor classes are inside `harborwarehouse`, 95.0%).
+2. Done at the merge: both content changes in "To restore after engine fixes" (in `51bf3a7`). Each Hedge Maze starter now fails with `gate:requires-recursion`, as `hedge-cutter` already did.
 3. Archive Tower's 15 concepts stay class B (needs N1 and N2).
 4. The two blind-solver cases that had seen the hints (`safe-reading`, `bug-hunt`) were redone on 2026-12-13 with the hints withheld: both solved with 0 hints, and both answers pass verify. Nothing left to redo.
-5. The founder has not yet seen the six Home Farm thinking-topic challenges ("all six together"): `safe-reading`, `bug-hunt`, `field-setup`, `hay-pyramid`, `follow-the-chart`, `test-the-packer`.
+5. Done: the founder approved the six Home Farm thinking-topic challenges on 2026-12-13 ("All six fit (rec)"): `safe-reading`, `bug-hunt`, `field-setup`, `hay-pyramid`, `follow-the-chart`, `test-the-packer`. She may still change their wording or difficulty after playing them.
 6. Deeper pass, per challenge: the "open" rows of "How each challenge holds a player to its concept" (a rule that requires a symbol, a visibility rule, an `abstract` rule), fakes for every check, drills, and worked solutions.
 7. Rules learned the hard way, for the next author: a harness-called method cannot be named `run`; a checks class may hold no array in a static field (use `List.of`); a worked example with several files may sit in one code block with `// File: Name.java` lines.
 
@@ -271,6 +274,8 @@ Test cases the widened rule must accept (correct solutions that ship today as va
 | `recursive-power` | `accumulator` | `power` → `multiply` |
 
 ## To restore after engine fixes
+
+All three done at the merge, 2026-12-13.
 
 | When | What |
 |---|---|

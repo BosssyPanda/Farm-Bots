@@ -27,7 +27,7 @@ Short and current. Spec: [AGENTS.md](AGENTS.md). How to work: [CLAUDE.md](CLAUDE
 
   M1 step 4 is done:
   - **The hidden-test harness** (`engine/src/farmbots/harness/`) runs 10-40 seeded cases per objective. Each case gets a fresh class loader, a 200k-step cap and a 250 ms safety net.
-  - **Grading:** checks start failed and pass only explicitly. Grading reads engine state, return values and Shelf/Ledger operation counts, never `watch()`. The first failing case is reported in plain words.
+  - **Grading:** checks start failed and pass only explicitly. Grading reads engine state, return values and Shelf/Ledger operation counts, never `watch()`. The first failing case is reported in plain words. Since 2026-12-13 (coordinator ruling) the words follow the replay: a check the visible case also fails reports the visible case; any other failure says "on another hidden test". The failed-run note counts "N of M hidden tests passed" (founder ruling 2026-12-13, line 122).
   - **Determinism:** the same seed gives byte-identical verdict bytes, in one JVM and across JVMs.
   - **Drill mode:** `Main drill` exists with an empty objective registry until step 5. Projected sandbox CPU for a 40-case drill is 2.33-2.56 CPU-s, under the 3 CPU-s flag.
   M1 step 5a is done (commit b102371):

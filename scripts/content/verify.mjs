@@ -115,14 +115,14 @@ export async function verify({ root = ROOT, objectives = [], islands = [], pass 
   mismatches.forEach(report);
 
   const millis = performance.now() - started;
-  log(`${NAME}: ${plural(selected.length, "objective")} and ${plural(steps.length, "step")} in ${seconds(millis)} s (engine build and tool compile ${seconds(tool.millis)} s, `
+  log(`${NAME}: ${plural(selected.length, "objective")}${steps.length > 0 ? ` and ${plural(steps.length, "step")}` : ""} in ${seconds(millis)} s (engine build and tool compile ${seconds(tool.millis)} s, `
     + `first JVM ${seconds(first.millis)} s, second JVM ${seconds(second.millis)} s)`);
   if (objectives.length === 0 && islands.length === 0) {
     const projected = projectMillis({ fixedMillis: tool.millis, objectiveMillis: first.millis + second.millis, objectives: selected.length });
     log(`${NAME}: at this rate the step's ${STEP_OBJECTIVES} objectives take about ${seconds(projected)} s (budget ${seconds(BUDGET_MILLIS)} s)`);
     if (millis > BUDGET_MILLIS) report(`the run took ${seconds(millis)} s, over the ${seconds(BUDGET_MILLIS)} s budget`);
   }
-  log(`${NAME}: ${plural(selected.length, "objective")}, ${plural(steps.length, "step")}, ${plural(problems.length, "problem")}`);
+  log(`${NAME}: ${plural(selected.length, "objective")}${steps.length > 0 ? `, ${plural(steps.length, "step")}` : ""}, ${plural(problems.length, "problem")}`);
   return { exitCode: problems.length === 0 ? 0 : 1, problems, millis };
 }
 

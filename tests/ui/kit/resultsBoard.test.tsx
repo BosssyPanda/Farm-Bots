@@ -2,67 +2,106 @@ import { render, screen, within } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { KIT_COPY } from "@/components/screens/kit/copy";
+import { DASH, KIT_COPY } from "@/components/screens/kit/copy";
 import { KitScreen, type KitScreenProps } from "@/components/screens/kit/KitScreen";
 import { ResultsBoard } from "@/components/screens/kit/ResultsBoard";
-import type { KitBoard } from "@/lib/ui/kit/board";
+import styles from "@/components/screens/kit/resultsBoard.module.css";
+import type { BoardValue, KitBoard } from "@/lib/ui/kit/board";
 
-const READY: KitBoard = { state: "ready", call: "fullBaskets(crops, basketSize)", returned: null, expected: null };
-const PASSED: KitBoard = { state: "passed", call: "fullBaskets(401, 1)", returned: "401", expected: "401" };
-const NOT_YET: KitBoard = { state: "not-yet", call: "fullBaskets(401, 1)", returned: "0", expected: "401" };
-const NO_VALUE: KitBoard = { state: "not-yet", call: "fullBaskets(401, 1)", returned: null, expected: "401" };
-const NO_SINGLE_VALUE: KitBoard = { state: "passed", call: "tests(4)", returned: "\"0:0 3:0 4:1\"", expected: null };
+const METHOD = "fullBaskets(crops, basketSize)";
+const CALL = "fullBaskets(401, 1)";
+const lit = (text: string): BoardValue => ({ kind: "literal", text });
+const NOTHING: BoardValue = { kind: "nothing" };
+const PENDING: BoardValue = { kind: "pending" };
 
-const boardRegion = (): HTMLElement => screen.getByRole("region", { name: KIT_COPY.boardTitle });
+/** The board in each row of its table (lib/ui/kit/board.ts), as the rules give it. */
+const BOARDS = {
+  ready: { state: "ready", call: METHOD, rows: null },
+  running: { state: "running", call: CALL, rows: { returned: PENDING, expected: PENDING, wrong: false } },
+  passed: { state: "passed", call: CALL, rows: { returned: lit("401"), expected: lit("401"), wrong: false } },
+  notYet: { state: "not-yet", call: CALL, rows: { returned: lit("0"), expected: lit("401"), wrong: true } },
+  compileError: { state: "not-yet", call: CALL, rows: null },
+  threw: { state: "not-yet", call: CALL, rows: { returned: NOTHING, expected: lit("401"), wrong: false } },
+  noSingleValue: { state: "passed", call: "tests(4)", rows: { returned: lit('"0:0 3:0 4:1"'), expected: null, wrong: false } },
+} as const satisfies Readonly<Record<string, KitBoard>>;
 
-describe.each(["stage", "sheet"] as const)("ResultsBoard, %s", (variant) => {
-  it("is a region named for the visible test, with the call as Java, what it returned and a not-yet stamp", () => {
-    render(<ResultsBoard variant={variant} board={NOT_YET} />);
-    const board = within(boardRegion());
-    expect(board.getByText("fullBaskets(401, 1)")).toBeInTheDocument();
-    expect(board.getByText(KIT_COPY.boardReturned)).toBeInTheDocument();
-    expect(board.getByTestId("board-returned")).toHaveTextContent(/^0$/);
-    expect(board.getByText(KIT_COPY.boardNotYet)).toBeInTheDocument();
-    expect(board.queryByText(KIT_COPY.boardPassed)).toBeNull();
+const region = (): HTMLElement => screen.getByRole("region", { name: KIT_COPY.boardTitle });
+
+/** Every text the board holds, in DOM order: what a screen reader reads, in the order it reads it. */
+function texts(element: HTMLElement): string[] {
+  const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+  const found: string[] = [];
+  for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+    const text = node.textContent?.trim() ?? "";
+    if (text !== "") found.push(text);
+  }
+  return found;
+}
+
+describe("ResultsBoard", () => {
+  it("is a region named by its visible heading", () => {
+    render(<ResultsBoard board={BOARDS.notYet} />);
+    expect(within(region()).getByRole("heading", { level: 2, name: KIT_COPY.boardTitle })).toBeInTheDocument();
   });
 
-  it("writes Expected directly under Returned, so the two values read one above the other", () => {
-    render(<ResultsBoard variant={variant} board={NOT_YET} />);
-    const board = within(boardRegion());
-    const returned = board.getByText(KIT_COPY.boardReturned).parentElement;
-    const expected = board.getByText(KIT_COPY.boardExpected).parentElement;
-    expect(returned?.nextElementSibling).toBe(expected);
-    expect(board.getByTestId("board-expected")).toHaveTextContent(/^401$/);
+  it("reads in order: the heading, the call, Returned and its value, Expected and its value, then the stamp", () => {
+    render(<ResultsBoard board={BOARDS.notYet} />);
+    expect(texts(region())).toEqual([KIT_COPY.boardTitle, CALL, KIT_COPY.boardReturned, "0", KIT_COPY.boardExpected, "401", KIT_COPY.notYet]);
   });
 
-  it("stamps a pass", () => {
-    render(<ResultsBoard variant={variant} board={PASSED} />);
-    const board = within(boardRegion());
-    expect(board.getByTestId("board-returned")).toHaveTextContent(/^401$/);
-    expect(board.getByTestId("board-expected")).toHaveTextContent(/^401$/);
-    expect(board.getByText(KIT_COPY.boardPassed)).toBeInTheDocument();
-    expect(board.queryByText(KIT_COPY.boardNotYet)).toBeNull();
+  it.each(Object.entries(BOARDS))("%s: nothing focusable, no tabindex and nothing hidden from screen readers", (_name, board) => {
+    render(<ResultsBoard board={board} />);
+    expect(region().querySelectorAll("a[href], button, input, select, textarea, [tabindex], [contenteditable], [aria-hidden]")).toHaveLength(0);
   });
 
-  it("before a run shows the method, an empty returned value and no stamp", () => {
-    render(<ResultsBoard variant={variant} board={READY} />);
-    const board = within(boardRegion());
-    expect(board.getByText("fullBaskets(crops, basketSize)")).toBeInTheDocument();
-    expect(board.getByTestId("board-returned")).toHaveTextContent(/^$/);
-    expect(board.queryByText(KIT_COPY.boardExpected)).toBeNull();
-    expect(board.queryByText(KIT_COPY.boardPassed)).toBeNull();
-    expect(board.queryByText(KIT_COPY.boardNotYet)).toBeNull();
+  it("ready: the heading and the method line only, so the board is shorter", () => {
+    render(<ResultsBoard board={BOARDS.ready} />);
+    expect(texts(region())).toEqual([KIT_COPY.boardTitle, METHOD]);
+    expect(region().querySelector("dl")).toBeNull();
+    expect(screen.getByText(METHOD).closest("p")?.nextElementSibling).toBeNull();
   });
 
-  it("says so when the method did not return", () => {
-    render(<ResultsBoard variant={variant} board={NO_VALUE} />);
-    expect(within(boardRegion()).getByTestId("board-returned")).toHaveTextContent(KIT_COPY.boardNoValue);
+  it("running: the call and rows as they were, every value the dash, no stamp, the stamp's place kept", () => {
+    render(<ResultsBoard board={BOARDS.running} />);
+    expect(texts(region())).toEqual([KIT_COPY.boardTitle, CALL, KIT_COPY.boardReturned, DASH, KIT_COPY.boardExpected, DASH]);
+    const foot = region().querySelector("dl")?.nextElementSibling;
+    expect(foot?.className).toContain(styles.foot);
+    expect(foot?.textContent).toBe("");
   });
 
-  it("draws no Expected line when there is no single right value", () => {
-    const { container } = render(<ResultsBoard variant={variant} board={NO_SINGLE_VALUE} />);
-    expect(container.textContent).not.toMatch(/expected/i);
-    expect(within(boardRegion()).getByTestId("board-returned")).toHaveTextContent('"0:0 3:0 4:1"');
+  it("passed: both values, nothing marked wrong, and the PASSED stamp", () => {
+    render(<ResultsBoard board={BOARDS.passed} />);
+    expect(texts(region())).toEqual([KIT_COPY.boardTitle, CALL, KIT_COPY.boardReturned, "401", KIT_COPY.boardExpected, "401", KIT_COPY.boardPassed]);
+    expect(within(region()).getByTestId("board-returned").className).not.toContain(styles.wrong);
+    expect(within(region()).getByText(KIT_COPY.boardPassed).className).toContain(styles.passed);
+  });
+
+  it("not yet: the returned value in the tag's red, directly above Expected, and the kit's NOT YET stamp", () => {
+    render(<ResultsBoard board={BOARDS.notYet} />);
+    const board = within(region());
+    expect(board.getByTestId("board-returned").className).toContain(styles.wrong);
+    expect(board.getByText(KIT_COPY.boardReturned).parentElement?.nextElementSibling).toBe(board.getByText(KIT_COPY.boardExpected).parentElement);
+    expect(board.getByText(KIT_COPY.notYet).className).toContain(styles["not-yet"]);
+  });
+
+  it("compile error: the call line and the NOT YET stamp, no rows, since nothing ran", () => {
+    render(<ResultsBoard board={BOARDS.compileError} />);
+    expect(texts(region())).toEqual([KIT_COPY.boardTitle, CALL, KIT_COPY.notYet]);
+    expect(region().querySelector("dl")).toBeNull();
+  });
+
+  it("threw or time limit: Nothing returned as a word, the expected value and the NOT YET stamp", () => {
+    render(<ResultsBoard board={BOARDS.threw} />);
+    expect(texts(region())).toEqual([KIT_COPY.boardTitle, CALL, KIT_COPY.boardReturned, KIT_COPY.boardNoValue, KIT_COPY.boardExpected, "401", KIT_COPY.notYet]);
+    const returned = within(region()).getByTestId("board-returned");
+    expect(returned.className).toContain(styles.word);
+    expect(returned.className).not.toContain(styles.wrong);
+  });
+
+  it("no single right value: the Expected row is left off and its height kept", () => {
+    render(<ResultsBoard board={BOARDS.noSingleValue} />);
+    expect(texts(region())).toEqual([KIT_COPY.boardTitle, "tests(4)", KIT_COPY.boardReturned, '"0:0 3:0 4:1"', KIT_COPY.boardPassed]);
+    expect(region().querySelector("dl")?.className).toContain(styles.short);
   });
 });
 
@@ -81,22 +120,15 @@ describe("the board on the kit screen", () => {
     view: { onTour: () => undefined, onReset: () => undefined },
   };
 
-  it("shows nothing new with the switch off", () => {
+  it("draws no board for a drone challenge (none given)", () => {
     const { container } = render(<KitScreen {...base} />);
     expect(container.querySelector('[data-kit-part="board"]')).toBeNull();
   });
 
-  it("clips the sheet under the goal ticket", () => {
-    render(<KitScreen {...base} board={{ variant: "sheet", board: PASSED }} />);
-    const ticket = screen.getByRole("group", { name: `Goal: ${base.objective.objective}` });
-    expect(ticket.parentElement?.lastElementChild).toBe(boardRegion());
-    expect(boardRegion()).toHaveAttribute("data-board", "sheet");
-  });
-
-  it("stands the board on the stage, outside the top bar", () => {
-    const { container } = render(<KitScreen {...base} board={{ variant: "stage", board: NOT_YET }} />);
-    expect(boardRegion()).toHaveAttribute("data-board", "stage");
-    expect(container.querySelector("header")?.contains(boardRegion())).toBe(false);
+  it("stands the board at the bottom left: after the pass sheet, outside the top bar", () => {
+    const { container } = render(<KitScreen {...base} board={BOARDS.notYet} />);
+    expect(container.querySelector("header")?.contains(region())).toBe(false);
+    expect(region().previousElementSibling?.getAttribute("data-kit-part")).toBe("results");
   });
 });
 
@@ -115,5 +147,11 @@ describe("resultsBoard.module.css", () => {
 
   it("has no motion, so it needs no reduced-motion version", () => {
     expect(css).not.toMatch(/transition|animation/);
+  });
+
+  it("sets no text under 14 px, small windows included", () => {
+    const sizes = [...css.matchAll(/font-size:\s*(\d+(?:\.\d+)?)px/g)].map((match) => Number(match[1]));
+    expect(sizes.length).toBeGreaterThan(0);
+    expect(Math.min(...sizes)).toBeGreaterThanOrEqual(14);
   });
 });

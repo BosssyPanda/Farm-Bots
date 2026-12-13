@@ -17,7 +17,7 @@ describe("kitChallenges: an island's challenges in island order, from the genera
     expect(HOME.map((challenge) => challenge.id)).toEqual(order);
     expect(HOME.slice(19).map((challenge) => challenge.id)).toEqual(LATE);
     for (const challenge of HOME) {
-      expect(Object.keys(challenge).sort()).toEqual(["goal", "hints", "ib", "id", "island", "starter", "title", "wrapper"]);
+      expect(Object.keys(challenge).sort()).toEqual(["goal", "hints", "ib", "id", "island", "starter", "title", "visibleCall", "wrapper"]);
       expect(challenge.island).toBe("home-farm");
       expect(challenge.hints).toHaveLength(3);
       expect(challenge.starter.some((file) => !file.readOnly)).toBe(true);
@@ -27,10 +27,10 @@ describe("kitChallenges: an island's challenges in island order, from the genera
 
   it("sends no briefing: the sign's text comes as the goal, the briefing's first sentence when content has no goal", () => {
     const harvest = getObjective("harvest-til-done");
-    const withGoal = kitChallengeOf({ ...harvest, goal: "Harvest the whole run" });
+    const withGoal = kitChallengeOf({ ...harvest, goal: "Harvest the whole run", visibleCall: null });
     expect(withGoal.goal).toBe("Harvest the whole run");
     expect(withGoal).not.toHaveProperty("briefing");
-    const fallback = kitChallengeOf({ ...harvest, goal: null });
+    const fallback = kitChallengeOf({ ...harvest, goal: null, visibleCall: null });
     expect(fallback.goal).toBe(objectiveSignText({ briefing: harvest.briefing, goal: null }));
     expect(fallback.goal.length).toBeGreaterThan(0);
     expect(fallback.goal.length).toBeLessThanOrEqual(SIGN_TEXT_MAX_CHARS);

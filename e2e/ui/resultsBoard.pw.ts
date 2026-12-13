@@ -1,98 +1,85 @@
-import { expect, test, type Page, type Request } from "@playwright/test";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { expect, test, type Page } from "@playwright/test";
+import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { KIT_COPY, TIME_OPTIONS } from "../../components/screens/kit/copy";
-import { islandSceneLabel } from "../../components/world/worldStrings";
+import { DASH, KIT_COPY } from "../../components/screens/kit/copy";
 import { runNote } from "../../lib/client/runNote";
 import type { RunResponseV2, VisibleCall } from "../../lib/runner/contract";
 import { runAxe, WCAG22_AA_TAGS } from "../qa/lib/axe";
+import { challengeCode, holdGoldenHour, holdNextReply, openOnChallenge, pasteCode, plank, pointerAway, runOnce, waitForPassSheet } from "./helpers/kitPage";
+import { boardGaps, layoutProblems, measureLayout, partsShown, settledBoxes, type LayoutPart } from "./helpers/layout";
 
 /**
- * The results board on trial (founder answer line 128; ?board=stage and ?board=sheet) on the real route, with
- * real runs (LocalRunner): Split the Harvest in its three states per look, at 1440 x 900 and DPR 2. Ready is
- * before any run (the starter's first method, no values). Not yet is the starter as it is (fullBaskets returns
- * 0). Passed is the reference solution, pasted. Each state is checked against the reply, scanned by axe
- * (WCAG 2.2 AA) inside the board, and photographed into proof/M2/play/ui/work/board/, with the two replies'
- * status and visible call beside the pictures. So that the six pictures share one framing and one light, the
- * page runs under reduced motion (the camera opens on its home view at once instead of gliding in) and the sky
- * is set to Golden hour, which stops the day cycle (the Sky popover). The board itself has no motion.
- * Needs FARM_BOTS_RUNNER=local, after `next build`:
- *   env -u VERCEL FARM_BOTS_RUNNER=local PLAYWRIGHT_PORT=3013 heavy.sh 1800 npx playwright test e2e/ui/resultsBoard.pw.ts --project=w1440
+ * The results board, the founder's wooden signboard (answers 2026-12-13, lines 146 and 147), on the real route with
+ * real runs (LocalRunner) on Split the Harvest; no reply is made up. At 1440 px, the seven states of its table, each
+ * checked against its reply and photographed: ready (before any run), not yet (the starter as it is: fullBaskets
+ * returns 0), running (the next run's real reply held back in page.route until the picture is taken, then let
+ * through untouched), threw (fullBaskets divides by zero), compile error (a missing semicolon), passed (the reference
+ * solution) and Test the Packer's reference (no single right value, so no Expected row). At 1024 and 1920 px, not
+ * yet and passed. In not yet and passed, at every width, the board keeps 12 px from every other part and no two parts
+ * overlap, by bounding boxes (helpers/layout.ts). Each state is scanned by axe (WCAG 2.2 AA) inside the board.
+ * Pictures: proof/M2/play/ui/work/board-final/<width>-<n>-<state>.png, n being the state's place in the table, with
+ * the replies and measured gaps beside them (<width>-replies.json). DPR 2; reduced motion, so the camera opens on its
+ * home view at once and the pass sheet opens at the result; Golden hour held from the Sky popover (it stops the day
+ * cycle). The board itself has no motion. Needs FARM_BOTS_RUNNER=local, after `next build`:
+ *   env -u VERCEL FARM_BOTS_RUNNER=local PLAYWRIGHT_PORT=3013 heavy.sh 1800 npx playwright test e2e/ui/resultsBoard.pw.ts
  */
-const ROUTE = "/island/home-farm?challenge=split-the-harvest";
-const OBJECTIVE_DIR = path.join(process.cwd(), "content", "islands", "home-farm", "objectives", "split-the-harvest");
-const SOLUTION = readFileSync(path.join(OBJECTIVE_DIR, "solution", "Strategy.java"), "utf8").replace(/\n+$/, "");
-const SHOTS_DIR = path.join(process.cwd(), "proof", "M2", "play", "ui", "work", "board");
-const WORLD_TIMEOUT_MS = 90_000;
-const EDITOR_TIMEOUT_MS = 30_000;
-const RUN_TIMEOUT_MS = 90_000;
-const PASTE_TIMEOUT_MS = 5_000;
-const CARD_TIMEOUT_MS = 15_000;
+const SHOTS_DIR = path.join(process.cwd(), "proof", "M2", "play", "ui", "work", "board-final");
+const SPLIT = "split-the-harvest";
+const PACKER = "test-the-packer";
+const STARTER = challengeCode(SPLIT, "starter");
+const STARTER_RETURN = "        return 0;";
+/** Deliberately wrong code, run for real: fullBaskets divides by zero (it throws), or misses its semicolon. */
+const THROWS = STARTER.replace(STARTER_RETURN, "        return crops / (basketSize - basketSize);");
+const NO_COMPILE = STARTER.replace(STARTER_RETURN, "        return 0");
+const METHOD_LINE = "fullBaskets(crops, basketSize)";
+const PACKER_METHOD_LINE = "tests(size)";
+const STATE_NUMBERS = { ready: 1, running: 2, passed: 3, "not-yet": 4, "compile-error": 5, threw: 6, "test-the-packer": 7 } as const;
 const BOARD = '[data-kit-part="board"]';
-const GOLDEN_HOUR = TIME_OPTIONS[0].label;
-const XP_CHIP = /^\+\d+ XP$/;
-const VARIANTS = ["stage", "sheet"] as const;
+const WHOLE_TEST_MS = 300_000;
+
+type ShotState = keyof typeof STATE_NUMBERS;
+
+interface StateRecord {
+  readonly status?: string;
+  readonly cases?: string;
+  readonly call?: VisibleCall | null;
+  readonly board: readonly string[];
+  readonly layout?: { readonly parts: readonly string[]; readonly boardGaps: Readonly<Record<string, number>>; readonly problems: readonly string[] };
+  readonly axeUndecided: readonly string[];
+}
 
 const board = (page: Page) => page.locator(BOARD);
-const editorHost = (page: Page) => page.locator('[data-kit-part="card"] [data-kit="code-wrap"]');
-const plank = (page: Page) => page.locator('[data-kit-part="run"] button');
-const isRunPost = (request: Request): boolean => request.url().endsWith("/api/run") && request.method() === "POST";
 const javaCall = (call: VisibleCall): string => `${call.method}(${call.args.join(", ")})`;
+const width = (page: Page): number => page.viewportSize()?.width ?? 0;
 
-interface MonacoGlobal {
-  readonly editor: { getEditors(): readonly { hasTextFocus(): boolean; getValue(): string }[] };
-}
-
-async function open(page: Page, variant: string): Promise<void> {
-  await page.goto(`${ROUTE}&board=${variant}`);
-  await expect(page.getByRole("application", { name: islandSceneLabel("Home Farm") })).toHaveAttribute("aria-busy", "false", { timeout: WORLD_TIMEOUT_MS });
-}
-
-/** Golden hour from the Sky popover, which also stops the day cycle, then the popover closed again. */
-async function holdGoldenHour(page: Page): Promise<void> {
-  const skyButton = page.getByRole("button", { name: KIT_COPY.skyButton, exact: true });
-  await skyButton.click();
-  const panel = page.getByRole("dialog", { name: KIT_COPY.skyDialog });
-  await panel.getByRole("radio", { name: GOLDEN_HOUR }).click();
-  await expect(panel.getByRole("switch", { name: KIT_COPY.cycleLabel })).toHaveAttribute("aria-checked", "false");
-  await skyButton.click();
-  await expect(page.locator('[data-kit-part="skyPanel"]')).toHaveAttribute("inert", "");
-}
-
-/** Presses Run and gives the reply once it lands, after the plank is free again (the run is over). */
-async function run(page: Page): Promise<RunResponseV2> {
-  await expect(plank(page)).toHaveAttribute("aria-disabled", "false", { timeout: RUN_TIMEOUT_MS });
-  const replied = page.waitForResponse((response) => isRunPost(response.request()), { timeout: RUN_TIMEOUT_MS });
-  await plank(page).click();
-  return (await (await replied).json()) as RunResponseV2;
-}
-
-/** The text of the focused full editor, from its model (the self-hosted Monaco build sets globalThis.monaco); read only. */
-async function focusedEditorText(page: Page): Promise<string | null> {
-  return page.evaluate(() => {
-    const monaco = Reflect.get(globalThis, "monaco") as MonacoGlobal | undefined;
-    const focused = monaco?.editor.getEditors().find((editor) => editor.hasTextFocus());
-    return focused === undefined ? null : focused.getValue();
+/** The board's texts in DOM order: what a screen reader reads, in its order. */
+function boardTexts(page: Page): Promise<string[]> {
+  return board(page).evaluate((element) => {
+    const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+    const found: string[] = [];
+    for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+      const text = node.textContent?.trim() ?? "";
+      if (text !== "") found.push(text);
+    }
+    return found;
   });
 }
 
-/** Select all, then a paste event into the focused editor input: Monaco's own paste path, no auto-indent. */
-async function pasteCode(page: Page, code: string): Promise<void> {
-  await editorHost(page).hover();
-  const editor = editorHost(page).locator(".monaco-editor");
-  await expect(editor).toBeVisible({ timeout: EDITOR_TIMEOUT_MS });
-  await editor.locator(".view-lines").click();
-  await page.keyboard.press("ControlOrMeta+A");
-  const sent = await page.evaluate((text) => {
-    const target = document.activeElement;
-    if (target === null || target.closest(".monaco-editor") === null) return false;
-    const data = new DataTransfer();
-    data.setData("text/plain", text);
-    target.dispatchEvent(new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true }));
-    return true;
-  }, code);
-  if (!sent) throw new Error("the paste found no focused input inside the full editor");
-  await expect.poll(() => focusedEditorText(page), { message: "the editor holds the pasted code exactly", timeout: PASTE_TIMEOUT_MS }).toBe(code);
+function callOf(reply: RunResponseV2, what: string): VisibleCall {
+  const call = reply.run?.call ?? null;
+  if (call === null) throw new Error(`${what}: the reply (status ${reply.status}) has no visible call`);
+  return call;
+}
+
+function expectedOf(call: VisibleCall, what: string): string {
+  if (call.expected === null) throw new Error(`${what}: Split the Harvest's visible call carries no expected value`);
+  return call.expected;
+}
+
+/** The board's state and texts, in reading order, against what the reply says. */
+async function expectBoard(page: Page, state: string, texts: readonly string[]): Promise<void> {
+  await expect(board(page)).toHaveAttribute("data-state", state);
+  await expect.poll(() => boardTexts(page), { message: `the board reads ${texts.join(" | ")}` }).toEqual(texts);
 }
 
 /** axe (WCAG 2.2 AA) inside the board: no critical or serious finding; gives what axe could not decide. */
@@ -102,26 +89,121 @@ async function boardAxe(page: Page, state: string): Promise<string[]> {
   return axe.incomplete.map((line) => `${state}: ${line}`);
 }
 
-async function shot(page: Page, name: string): Promise<void> {
-  await page.mouse.move(720, 4);
-  await expect(plank(page)).toHaveAttribute("aria-disabled", "false", { timeout: RUN_TIMEOUT_MS });
-  await page.screenshot({ path: path.join(SHOTS_DIR, `1440-${name}.png`) });
+/** The board keeps 12 px from every other part, and no two parts overlap, once the layout has stopped moving. */
+async function checkLayout(page: Page, state: string, mustShow: readonly LayoutPart[]): Promise<StateRecord["layout"]> {
+  await pointerAway(page);
+  const boxes = await measureLayout(page, `${width(page)} ${state}`, mustShow);
+  const problems = layoutProblems(boxes);
+  expect.soft(problems, `${width(page)} ${state}: layout`).toEqual([]);
+  return { parts: partsShown(boxes), boardGaps: boardGaps(boxes), problems };
 }
 
-/** The board shows the reply's call exactly, Returned and Expected one above the other, and the state's stamp. */
-async function expectCall(page: Page, call: VisibleCall, state: "passed" | "not-yet"): Promise<void> {
-  await expect(board(page)).toHaveAttribute("data-state", state);
-  await expect(board(page)).toContainText(javaCall(call));
-  await expect(board(page).getByTestId("board-returned")).toHaveText(call.returned ?? KIT_COPY.boardNoValue);
-  if (call.expected === null) throw new Error("Split the Harvest's visible call carries no expected value");
-  await expect(board(page).getByTestId("board-expected")).toHaveText(call.expected);
-  await expect(board(page)).toContainText(state === "passed" ? KIT_COPY.boardPassed : KIT_COPY.boardNotYet);
+async function shot(page: Page, state: ShotState): Promise<void> {
+  await pointerAway(page);
+  const { settled } = await settledBoxes(page);
+  expect.soft(settled, `${width(page)} ${state}: the layout stops moving before the picture`).toBe(true);
+  await page.screenshot({ path: path.join(SHOTS_DIR, `${width(page)}-${STATE_NUMBERS[state]}-${state}.png`) });
 }
 
-function callOf(reply: RunResponseV2, what: string): VisibleCall {
-  const call = reply.run?.call ?? null;
-  if (call === null) throw new Error(`${what}: the reply (status ${reply.status}) has no visible call`);
-  return call;
+function cases(reply: RunResponseV2): string {
+  return reply.verdict === null ? "none" : `${reply.verdict.cases.passed} of ${reply.verdict.cases.total}`;
+}
+
+/** A state's record, and the visible call its reply carried, for the states after it. */
+interface Stepped {
+  readonly record: StateRecord;
+  readonly call: VisibleCall;
+}
+
+/** Not yet: the starter as it is fails its hidden tests; the board shows the reply's call, both values and NOT YET. */
+async function notYet(page: Page): Promise<Stepped> {
+  const reply = await runOnce(page);
+  expect(reply.status).toBe("ok");
+  expect(runNote(reply).kind).toBe("not-yet");
+  const call = callOf(reply, "not yet");
+  expect(call.returned).toBe("0");
+  const texts = [KIT_COPY.boardTitle, javaCall(call), KIT_COPY.boardReturned, "0", KIT_COPY.boardExpected, expectedOf(call, "not yet"), KIT_COPY.notYet];
+  await expectBoard(page, "not-yet", texts);
+  const layout = await checkLayout(page, "not yet", ["board", "card", "printout", "run", "tour", "reset"]);
+  const axeUndecided = await boardAxe(page, "not yet");
+  await shot(page, "not-yet");
+  return { record: { status: reply.status, cases: cases(reply), call, board: texts, layout, axeUndecided }, call };
+}
+
+/** Passed: the reference solution; the board shows both values and PASSED beside the open pass sheet. */
+async function passed(page: Page): Promise<StateRecord> {
+  await pasteCode(page, challengeCode(SPLIT, "solution"));
+  const reply = await runOnce(page);
+  expect(runNote(reply).kind).toBe("passed");
+  const call = callOf(reply, "passed");
+  expect(call.returned).toBe(call.expected);
+  await waitForPassSheet(page);
+  const value = expectedOf(call, "passed");
+  const texts = [KIT_COPY.boardTitle, javaCall(call), KIT_COPY.boardReturned, value, KIT_COPY.boardExpected, value, KIT_COPY.boardPassed];
+  await expectBoard(page, "passed", texts);
+  const layout = await checkLayout(page, "passed", ["board", "results", "tour", "reset"]);
+  const axeUndecided = await boardAxe(page, "passed");
+  await shot(page, "passed");
+  return { status: reply.status, cases: cases(reply), call, board: texts, layout, axeUndecided };
+}
+
+/** Running, then threw: the threw run's real reply held back for the running picture, then let through. */
+async function runningThenThrew(page: Page, before: VisibleCall): Promise<{ running: StateRecord; threw: Stepped }> {
+  await pasteCode(page, THROWS);
+  const held = await holdNextReply(page);
+  await expect(plank(page)).toHaveAttribute("aria-disabled", "false");
+  await plank(page).click();
+  const runningTexts = [KIT_COPY.boardTitle, javaCall(before), KIT_COPY.boardReturned, DASH, KIT_COPY.boardExpected, DASH];
+  await expectBoard(page, "running", runningTexts);
+  // the clipboard folds while a run is out; the picture waits until it has
+  await expect(page.locator('[data-kit-part="card"]')).toBeHidden();
+  await expect(page.locator('[data-kit-part="cardTab"]')).toBeVisible();
+  const runningAxe = await boardAxe(page, "running");
+  await shot(page, "running");
+  const reply = await held.release();
+  expect(reply.status).toBe("runtime_error");
+  const call = callOf(reply, "threw");
+  expect(call.returned).toBeNull();
+  const texts = [KIT_COPY.boardTitle, javaCall(call), KIT_COPY.boardReturned, KIT_COPY.boardNoValue, KIT_COPY.boardExpected, expectedOf(call, "threw"), KIT_COPY.notYet];
+  await expectBoard(page, "not-yet", texts);
+  const threwAxe = await boardAxe(page, "threw");
+  await shot(page, "threw");
+  return {
+    running: { board: runningTexts, axeUndecided: runningAxe },
+    threw: { record: { status: reply.status, cases: cases(reply), call, board: texts, axeUndecided: threwAxe }, call },
+  };
+}
+
+/** Compile error: nothing ran, so no rows; the call line is the last call this challenge's replies carried. */
+async function compileError(page: Page, last: VisibleCall): Promise<StateRecord> {
+  await pasteCode(page, NO_COMPILE);
+  const reply = await runOnce(page);
+  expect(reply.status).toBe("compile_error");
+  expect(reply.run?.call ?? null).toBeNull();
+  const texts = [KIT_COPY.boardTitle, javaCall(last), KIT_COPY.notYet];
+  await expectBoard(page, "not-yet", texts);
+  const axeUndecided = await boardAxe(page, "compile error");
+  await shot(page, "compile-error");
+  return { status: reply.status, cases: cases(reply), call: null, board: texts, axeUndecided };
+}
+
+/** Test the Packer's reference: its call has no single right value, so the Expected row is left off. */
+async function packer(page: Page): Promise<StateRecord> {
+  await openOnChallenge(page, PACKER);
+  await holdGoldenHour(page);
+  await expectBoard(page, "ready", [KIT_COPY.boardTitle, PACKER_METHOD_LINE]);
+  await pasteCode(page, challengeCode(PACKER, "solution"));
+  const reply = await runOnce(page);
+  expect(runNote(reply).kind).toBe("passed");
+  const call = callOf(reply, "test-the-packer");
+  expect(call.expected).toBeNull();
+  await waitForPassSheet(page);
+  const texts = [KIT_COPY.boardTitle, javaCall(call), KIT_COPY.boardReturned, call.returned ?? KIT_COPY.boardNoValue, KIT_COPY.boardPassed];
+  await expectBoard(page, "passed", texts);
+  const layout = await checkLayout(page, "test-the-packer", ["board", "results"]);
+  const axeUndecided = await boardAxe(page, "test-the-packer");
+  await shot(page, "test-the-packer");
+  return { status: reply.status, cases: cases(reply), call, board: texts, layout, axeUndecided };
 }
 
 test.use({ deviceScaleFactor: 2, reducedMotion: "reduce" });
@@ -130,45 +212,30 @@ test.beforeAll(() => {
   if (process.env.FARM_BOTS_RUNNER !== "local") {
     throw new Error("e2e/ui/resultsBoard.pw.ts runs real code: start it with FARM_BOTS_RUNNER=local so next start uses the LocalRunner.");
   }
+  if (!STARTER.includes(STARTER_RETURN)) throw new Error(`Split the Harvest's starter no longer holds "${STARTER_RETURN.trim()}": the wrong-code runs need a new anchor`);
   mkdirSync(SHOTS_DIR, { recursive: true });
 });
 
-for (const variant of VARIANTS) {
-  test(`?board=${variant}: ready, not yet and passed on Split the Harvest, from real runs`, async ({ page }) => {
-    test.setTimeout(300_000);
-    await open(page, variant);
-    await holdGoldenHour(page);
-    await expect(board(page)).toHaveAttribute("data-state", "ready");
-    await expect(board(page)).toContainText("fullBaskets(crops, basketSize)");
-    await expect(board(page)).not.toContainText(KIT_COPY.boardExpected);
-    const undecided = await boardAxe(page, "ready");
-    await shot(page, `board-${variant}-1-ready`);
-
-    const failing = await run(page);
-    expect(runNote(failing).kind, "the starter does not pass").toBe("not-yet");
-    const failingCall = callOf(failing, "the starter");
-    expect(failingCall.returned, "the starter's fullBaskets returns 0").toBe("0");
-    await expectCall(page, failingCall, "not-yet");
-    undecided.push(...(await boardAxe(page, "not yet")));
-    await shot(page, `board-${variant}-2-not-yet`);
-
-    await pasteCode(page, SOLUTION);
-    const passing = await run(page);
-    expect(runNote(passing).kind, "the reference solution passes").toBe("passed");
-    const passingCall = callOf(passing, "the reference solution");
-    expect(passingCall.returned, "the reference returns the expected value").toBe(passingCall.expected);
-    await expectCall(page, passingCall, "passed");
-    await page.waitForFunction(() => document.querySelector('[data-kit-part="results"]')?.hasAttribute("inert") === false, null, { polling: "raf", timeout: CARD_TIMEOUT_MS });
-    await expect(page.locator('[data-kit-part="results"] li').last()).toHaveClass(/is-in/);
-    await expect(page.locator('[data-kit-part="results"]').getByText(XP_CHIP), "the pass sheet's XP chip").toBeVisible();
-    undecided.push(...(await boardAxe(page, "passed")));
-    await shot(page, `board-${variant}-3-passed`);
-
-    const replies = {
-      notYet: { status: failing.status, cases: failing.verdict?.cases ?? null, call: failingCall },
-      passed: { status: passing.status, cases: passing.verdict?.cases ?? null, call: passingCall },
-      axeUndecided: undecided,
-    };
-    writeFileSync(path.join(SHOTS_DIR, `1440-board-${variant}-replies.json`), `${JSON.stringify(replies, null, 2)}\n`);
-  });
-}
+test("the signboard on Split the Harvest from real runs: its states, its words and its room at this width", async ({ page }) => {
+  test.setTimeout(WHOLE_TEST_MS);
+  const records: Partial<Record<ShotState, StateRecord>> = {};
+  await openOnChallenge(page, SPLIT);
+  await holdGoldenHour(page);
+  const readyTexts = [KIT_COPY.boardTitle, METHOD_LINE];
+  await expectBoard(page, "ready", readyTexts);
+  if (width(page) === 1440) {
+    records.ready = { board: readyTexts, axeUndecided: await boardAxe(page, "ready") };
+    await shot(page, "ready");
+  }
+  const failed = await notYet(page);
+  records["not-yet"] = failed.record;
+  if (width(page) === 1440) {
+    const { running, threw } = await runningThenThrew(page, failed.call);
+    records.running = running;
+    records.threw = threw.record;
+    records["compile-error"] = await compileError(page, threw.call);
+  }
+  records.passed = await passed(page);
+  if (width(page) === 1440) records["test-the-packer"] = await packer(page);
+  writeFileSync(path.join(SHOTS_DIR, `${width(page)}-replies.json`), `${JSON.stringify(records, null, 2)}\n`);
+});

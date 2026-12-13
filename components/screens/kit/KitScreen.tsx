@@ -2,16 +2,16 @@
 
 import type { ReactElement } from "react";
 import { cx } from "@/lib/ui/cx";
+import type { KitBoard } from "@/lib/ui/kit/board";
 import { CodeClipboard, type CodeClipboardProps } from "./CodeClipboard";
 import { SkyPlate, SoundPlate, type SkyPlateProps, type SoundPlateProps } from "./Plates";
 import { Veil } from "./Veil";
 import { ResultsSheet, type ResultsSheetProps } from "./ResultsSheet";
 import { RunPlank, type RunPlankProps } from "./RunPlank";
-import { ResultsBoard, type ResultsBoardProps } from "./ResultsBoard";
+import { ResultsBoard } from "./ResultsBoard";
 import { CoinsSign, CropsSign, IslandSign, LevelSign, ObjectiveTicket, type IslandSignProps, type LevelSignProps, type ObjectiveTicketProps } from "./Signs";
 import { HelpLabel, ViewControls, type ViewControlsProps } from "./ViewControls";
 import styles from "./kit.module.css";
-import boardStyles from "./resultsBoard.module.css";
 
 const s = styles;
 
@@ -32,19 +32,8 @@ export interface KitScreenProps {
   readonly veil?: { readonly text: string } | null;
   /** The in-game motion setting is Reduce: applies the reduced-motion rules whatever the OS says. */
   readonly reduce?: boolean;
-  /** The results board on trial (?board=): the sheet under the goal ticket or the board on the stage; null or omitted: none. */
-  readonly board?: ResultsBoardProps | null;
-}
-
-/** The goal ticket, with the board's sheet clipped under it when that look is on. */
-function GoalTicket({ objective, board }: { readonly objective: ObjectiveTicketProps; readonly board: ResultsBoardProps | null }): ReactElement {
-  if (board?.variant !== "sheet") return <ObjectiveTicket {...objective} />;
-  return (
-    <div className={boardStyles.holder}>
-      <ObjectiveTicket {...objective} />
-      <ResultsBoard {...board} />
-    </div>
-  );
+  /** The results board of a method challenge (the signboard at the bottom left); null or omitted on a drone challenge. */
+  readonly board?: KitBoard | null;
 }
 
 /**
@@ -59,7 +48,7 @@ export function KitScreen(props: KitScreenProps): ReactElement {
       <header className={s.top}>
         <div className={s["top-left"]}>
           <IslandSign {...island} />
-          <GoalTicket objective={objective} board={board} />
+          <ObjectiveTicket {...objective} />
         </div>
         <div className={s["top-right"]}>
           <LevelSign level={level} reduced={reduce} />
@@ -72,7 +61,7 @@ export function KitScreen(props: KitScreenProps): ReactElement {
       <CodeClipboard {...code} />
       <RunPlank {...run} reduced={reduce} away={run.away ?? results.open} />
       <ResultsSheet {...results} reduced={reduce} />
-      {board?.variant === "stage" && <ResultsBoard {...board} />}
+      {board !== null && <ResultsBoard board={board} />}
       <div className={s.bl}>
         <ViewControls {...view} />
         <HelpLabel />

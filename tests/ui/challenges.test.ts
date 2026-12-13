@@ -225,15 +225,18 @@ describe("the real generated file (content:gen) and the kit's list from it", () 
     expect(home.filter((challenge) => challenge.kind === "run").map((challenge) => challenge.visibleCall)).toEqual(Array(12).fill(null));
   });
 
-  it("gives the kit the same Home Farm list the full catalog gave (migration check)", () => {
-    type FullObjective = Omit<KitChallengeSource, "goal"> & { readonly goal?: string | null };
+  it("gives the kit the same Home Farm list the full catalog gave (migration check), each with its visible call from the challenge file", () => {
+    type FullObjective = Omit<KitChallengeSource, "goal" | "visibleCall"> & { readonly goal?: string | null };
     const objectives = fullCatalog.objectives as unknown as readonly FullObjective[];
     const before = order.map((id) => {
       const objective = objectives.find((candidate) => candidate.id === id);
-      if (objective === undefined) throw new Error(`the full catalog holds no "${id}"`);
-      return kitChallengeOf({ ...objective, goal: objective.goal ?? null });
+      const challenge = home.find((candidate) => candidate.id === id);
+      if (objective === undefined || challenge === undefined) throw new Error(`the full catalog or the challenge file holds no "${id}"`);
+      return kitChallengeOf({ ...objective, goal: objective.goal ?? null, visibleCall: challenge.visibleCall });
     });
     expect(kitChallenges("home-farm")).toEqual(before);
+    const withCall = kitChallenges("home-farm").filter((challenge) => challenge.visibleCall !== null);
+    expect(withCall.map((challenge) => challenge.id)).toEqual(home.filter((challenge) => challenge.kind === "method").map((challenge) => challenge.id));
   });
 
   it("refuses, with a named error, an island whose challenges start with a read-only file the kit cannot lock yet", () => {

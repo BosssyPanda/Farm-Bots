@@ -4,6 +4,7 @@
  * and these rules pick the one that opens. Plain data and pure rules, safe on the server and in the browser.
  */
 import type { CatalogObjective } from "@/fixtures/engine/first-pass/types";
+import type { ChallengeVisibleCall } from "@/lib/ui/challenges";
 import { objectiveSignText } from "./objectiveText";
 
 /**
@@ -13,15 +14,22 @@ import { objectiveSignText } from "./objectiveText";
 export type KitChallenge = Pick<CatalogObjective, "id" | "island" | "title" | "hints" | "starter" | "ib" | "wrapper"> & {
   /** The sign's text: content's goal, else the briefing's first sentence within 48 characters (objectiveSignText). */
   readonly goal: string;
+  /**
+   * What a method challenge's visible test calls, its method and parameter names (lib/ui/challenges.ts, backend
+   * ed6c7bf): the results board's method line. Null on a challenge where Bossy acts, which has no board.
+   */
+  readonly visibleCall: ChallengeVisibleCall | null;
 };
 
-/** What a challenge is made from: a catalog objective's fields, briefing included. */
-export type KitChallengeSource = Pick<CatalogObjective, "id" | "island" | "title" | "goal" | "briefing" | "hints" | "starter" | "ib" | "wrapper">;
+/** What a challenge is made from: a catalog objective's fields, briefing included, and its visible call. */
+export type KitChallengeSource = Pick<CatalogObjective, "id" | "island" | "title" | "goal" | "briefing" | "hints" | "starter" | "ib" | "wrapper"> & {
+  readonly visibleCall: ChallengeVisibleCall | null;
+};
 
 /** A catalog objective as the kit holds it, its briefing turned into the sign's text (server side). */
 export function kitChallengeOf(source: KitChallengeSource): KitChallenge {
-  const { id, island, title, goal, briefing, hints, starter, ib, wrapper } = source;
-  return { id, island, title, goal: objectiveSignText({ goal, briefing }), hints, starter, ib, wrapper };
+  const { id, island, title, goal, briefing, hints, starter, ib, wrapper, visibleCall } = source;
+  return { id, island, title, goal: objectiveSignText({ goal, briefing }), hints, starter, ib, wrapper, visibleCall };
 }
 
 /** The query parameter that names the open challenge: /island/home-farm?challenge=store-the-reading. */

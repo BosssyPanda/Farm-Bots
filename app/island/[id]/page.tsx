@@ -17,15 +17,11 @@ import { hasKitScreen } from "@/components/screens/kitIsland/kitIslands";
 import { ISLAND_IDS } from "@/components/world/islands/registry";
 import type { IslandId } from "@/fixtures/engine/first-pass/types";
 import { isComingSoon } from "@/lib/ui/availability";
-import { boardVariantOf } from "@/lib/ui/kit/board";
 import { challengeParamOf } from "@/lib/ui/kit/challengeParam";
 
 interface IslandPageProps {
   readonly params: IslandParams;
-  /**
-   * Read only for the kit's ?challenge= (it makes the route dynamic, so a reload draws that challenge with no swap)
-   * and the results board trial's ?board= (lib/ui/kit/board.ts; off unless it reads exactly stage or sheet).
-   */
+  /** Read only for the kit's ?challenge= (it makes the route dynamic, so a reload draws that challenge with no swap). */
   readonly searchParams?: Promise<Readonly<Record<string, string | string[] | undefined>>>;
 }
 
@@ -43,9 +39,6 @@ export async function generateMetadata({ params }: IslandPageProps): Promise<Met
 
 export default async function IslandPage({ params, searchParams }: IslandPageProps): Promise<ReactElement> {
   const island = await islandFromParams(params);
-  if (hasKitScreen(island.id)) {
-    const query = await searchParams;
-    return <KitIslandPage island={island} kitKind="live" challengeParam={challengeParamOf(query)} boardVariant={boardVariantOf(query)} />;
-  }
+  if (hasKitScreen(island.id)) return <KitIslandPage island={island} kitKind="live" challengeParam={challengeParamOf(await searchParams)} />;
   return isComingSoon(island) ? <ComingSoonView island={island} /> : <IslandScreen island={island} />;
 }

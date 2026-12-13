@@ -17,7 +17,7 @@ const HOME_FARM = { id: "home-farm", name: "Home Farm", order: 1 } as const;
 function input(save: SaveSnapshot | null): KitViewModelInput {
   return {
     island: HOME_FARM,
-    objective: kitChallengeOf(getObjective("first-sprout")),
+    objective: kitChallengeOf({ ...getObjective("first-sprout"), visibleCall: null }),
     controller: { phase: "idle" },
     sessionPhase: "editing",
     save,

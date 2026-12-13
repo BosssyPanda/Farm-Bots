@@ -8,6 +8,7 @@ import farmbots.content.ContentObjective;
 import farmbots.core.Envelope;
 import farmbots.core.JsonOut;
 import farmbots.core.Rehearsal;
+import farmbots.core.RunSession;
 import farmbots.core.Status;
 import farmbots.harness.Call;
 import farmbots.harness.Case;
@@ -101,6 +102,17 @@ final class VisibleCallTests {
 
     /** The checks' relative tolerance for a double (crop-oracle, reward-trail, score-the-model): 1e-6, at least 1e-6 absolute. */
     private static final double DOUBLE_TOLERANCE = 1e-6;
+
+    /** The visible run's frames other than the end frame: what Bossy (or the shelf) did on the field the island replays. */
+    private static int actions(RunSession session) {
+        int count = 0;
+        for (String frame : session.runPart(null).recording().frames()) {
+            if (!frame.contains("\"a\":\"end\"")) {
+                count++;
+            }
+        }
+        return count;
+    }
 
     /** Whether two double literals agree within the checks' tolerance; a literal that does not parse never agrees. */
     private static boolean closeDoubles(String got, String want) {
@@ -250,12 +262,16 @@ final class VisibleCallTests {
                         farmbots.core.Limits.CASE_DEADLINE_MILLIS);
                 Rehearsal.run();
                 check(harness.missingMethod().isEmpty(), objective.id() + ": the reference lacks a called method");
-                harness.visibleSession();
+                RunSession session = harness.visibleSession();
                 Harness.VisibleOutcome outcome = harness.runVisible();
                 Envelope.VisibleCall call = harness.visibleCall();
                 if (expected.isRun()) {
                     if (call != null) {
                         problems.add(objective.id() + " calls Strategy.run but has a call " + call);
+                    }
+                    // The field the island replays shows Bossy acting (founder ruling 2026-12-13, "A field where Bossy acts").
+                    if (actions(session) == 0) {
+                        problems.add(objective.id() + ": the reference does nothing on the visible field (no frame but the end)");
                     }
                     continue;
                 }

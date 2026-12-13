@@ -47,6 +47,22 @@ public final class RipenessCheckChecks implements ObjectiveChecks {
         Crop crop = CROPS.get(rng.nextInt(CROPS.size()));
         boolean ripe = index < PINNED_RIPE.size() ? PINNED_RIPE.get(index) : rng.nextBoolean();
         int moisture = index < PINNED_MOISTURE.size() ? PINNED_MOISTURE.get(index) : rng.nextInt(MOISTURE_BOUND);
+        return kase(width, height, crop, ripe, moisture);
+    }
+
+    /**
+     * The field the island replays: always a ripe crop on a dry tile (moisture 0 to 49), so a correct program harvests
+     * it and the player watches Bossy act (founder ruling 2026-12-13). The hidden cases keep the do-nothing ones.
+     */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int width = rng.nextInt(MIN_WIDTH, MAX_WIDTH + 1);
+        int height = rng.nextInt(MIN_HEIGHT, MAX_HEIGHT + 1);
+        Crop crop = CROPS.get(rng.nextInt(CROPS.size()));
+        return kase(width, height, crop, true, rng.nextInt(DRY_BELOW));
+    }
+
+    private static Case kase(int width, int height, Crop crop, boolean ripe, int moisture) {
         Plot plot = Plot.of(width, height).withCrop(X, Y, crop, ripe ? -crop.growTicks() : 0).withMoisture(X, Y, moisture);
         String label = "the " + (ripe ? "ripe " : "unripe ") + Values.crop(crop) + " with moisture " + moisture;
         return new Case(label, plot, Call.run());

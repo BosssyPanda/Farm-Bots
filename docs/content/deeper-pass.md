@@ -48,7 +48,7 @@ Each was graded only through `watch()` in v1, and another objective covers its c
 
 ## Visible cases
 
-Since M1 step 6 the visible run is a typical case, one past the hidden cases (AGENTS.md §5.5), never a pinned edge case. A typical case can still land on a dull branch: field-grader's visible score is below 70, so Bossy does nothing; ripeness-check's crop is unripe; fast-market's board holds 1 or 2 prices, so one probe finds the answer. The deeper pass can add an optional per-objective hook that picks an illustrative visible case.
+Since M1 step 6 the visible run is a typical case, one past the hidden cases (AGENTS.md §5.5), never a pinned edge case. A typical case can still land on a dull branch. The hook that picks an illustrative visible case exists (`ObjectiveChecks.makeVisibleCase`, 2026-12-13): field-grader (a score below 70, so Bossy did nothing) and ripeness-check (an unripe crop) use it since the founder's ruling "A field where Bossy acts", and a content test now fails if any `Strategy.run` reference does nothing on its visible field. Left for the deeper pass: fast-market's board holds 1 or 2 prices, so one probe finds the answer.
 
 ## Content questions for the deeper pass
 

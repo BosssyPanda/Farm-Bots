@@ -435,12 +435,15 @@ public final class Harness {
         return spec.caseCount();
     }
 
-    /** The visible case (M1 step 6), made and checked as the hidden cases are; SpecError when the objective cannot make it. */
+    /**
+     * The visible case (M1 step 6), checked as the hidden cases are and made by spec.makeVisibleCase, which an objective
+     * may override so a correct program acts on the field the island replays; SpecError when the objective cannot make it.
+     */
     public static Case visibleCase(ObjectiveSpec spec) {
         int index = visibleIndex(spec);
         Case kase;
         try {
-            kase = spec.makeCase(CaseRng.forCase(VISIBLE_SEED, spec.id(), index), index);
+            kase = spec.makeVisibleCase(CaseRng.forCase(VISIBLE_SEED, spec.id(), index), index);
         } catch (RuntimeException e) {
             throw new SpecError("the objective " + spec.id() + " could not make its visible case: " + e, e);
         }

@@ -1,0 +1,36 @@
+{
+  "id": "B1.1.2/fill",
+  "kind": "fill",
+  "concept": "B1.1.2",
+  "title": "Build It From Parts",
+  "wrapper": "none",
+  "goal": "The method profit returns the coins earned minus the coins spent. It is built from 2 smaller methods. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "profit",
+    "params": [
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      4
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "tiles"
+      ],
+      "otherwise": "earned needs the number of tiles. Type the name that holds it."
+    },
+    {
+      "accepted": [
+        "spent"
+      ],
+      "otherwise": "Profit is the coins earned minus the coins spent. Type the name of the method to take away."
+    }
+  ]
+}

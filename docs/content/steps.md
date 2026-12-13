@@ -16,7 +16,7 @@ A concept's lesson is a walk of steps. Three kinds run on the server in the sand
 
 Watch, Predict and Fill are checked in the browser: their format is the second half of this page, "Browser-checked steps". They sit in the same concept folder and the same `concept.json` walk.
 
-**Voice and writing rules (founder rulings 2026-12-13).** Every step's text reads like the challenge signs: no "I", numbers as digits, titles in Title Case ("This code plants wheat on 2 tiles. Change 1 word so the second one gets corn."). This overrides the wording of the brief's scripts where they differ. Three teaching rules apply to every step: one small win per step; recall over recognition; answer choices of about equal length, with the right one moved around. Tailored notes for each likely mistake come in the second pass: the first pass has no field for them.
+**Voice and writing rules (founder rulings 2026-12-13).** Every step's text reads like the challenge signs: no "I", numbers as digits, titles in Title Case ("This code plants wheat on 2 tiles. Change 1 word so the second one gets corn."). This overrides the wording of the brief's scripts where they differ. Three teaching rules apply to every step: one small win per step; recall over recognition; answer choices of about equal length, with the right one moved around. Tailored notes for each likely mistake come in the second pass: the first pass has no field for them. Say "returns" for what a method gives back, never "hands back" ("The method works out 6 / 2 and returns 3."), the word the results board and Java use. A flowchart step writes its chart as comment lines above the code in the first pass; a drawn chart comes in a later pass.
 
 ## Layout
 

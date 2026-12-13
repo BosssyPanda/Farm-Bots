@@ -475,8 +475,12 @@ describe.runIf(runJdkTests)("farmbots.jar run mode", () => {
     }, SLOW_TEST_MS);
 
     // The repo's own steps, when it has any: each step's reference passes its own drill and the program the player first
-    // sees does not (the Java suite runs the same on fixture steps; content:verify runs 50 seeds).
-    it.each(loadContent(process.cwd()).steps.map((step) => [step.id, step]))("drills %s: the reference passes, the given program fails, both with the case 0 replay", (_id, step) => {
+    // sees does not (the Java suite runs the same on fixture steps; content:verify runs 50 seeds). A given program that
+    // compiles fails with the case 0 replay, by a wrong result or by a crash (B2.1.3/tweak's divides by 0 on case 0 by
+    // design: the crash is what the player fixes), and a crash comes with run.runtimeError. A Write's given program may
+    // not compile (its gap is the player's to write: docs/design/u2-step-runs.md), and then the drill answers
+    // compile_error with no verdict and no replay.
+    it.each(loadContent(process.cwd()).steps.map((step) => [step.id, step]))("drills %s: the reference passes with the case 0 replay, the given program does not pass", (_id, step) => {
       const submit = (files) => {
         const body = { ...request("x"), mode: "drill", objectiveId: step.id, wrapper: step.spec.wrapper, files: files.map((file) => ({ name: file.name, content: file.text })) };
         const result = runEngine(body, "drill");
@@ -487,8 +491,15 @@ describe.runIf(runJdkTests)("farmbots.jar run mode", () => {
       expect(reference).toMatchObject({ status: "ok", objectiveId: step.id, verdict: { passed: true, cases: { passed: 3, total: 3 } } });
       expect(reference.run).not.toBeNull();
       const given = submit(step.scaffold.files);
-      expect(given.verdict.passed).toBe(false);
-      expect(given.run).not.toBeNull();
+      if (given.status === "compile_error") {
+        expect(step.kind).toBe("write");
+        expect(given).toMatchObject({ verdict: null, run: null });
+      } else {
+        expect(["ok", "runtime_error"]).toContain(given.status);
+        expect(given.verdict.passed).toBe(false);
+        expect(given.run).not.toBeNull();
+        expect(given.run.runtimeError === null).toBe(given.status === "ok");
+      }
     }, SLOW_TEST_MS);
 
     it("refuses a run request in drill mode with infra_error", () => {

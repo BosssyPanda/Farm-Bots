@@ -1,0 +1,29 @@
+{
+  "id": "B1.1.1/watch",
+  "kind": "watch",
+  "concept": "B1.1.1",
+  "title": "Test the Edge",
+  "wrapper": "strategy-body",
+  "goal": "Watch Bossy test a rule at its edge. The rule: wheat when the moisture is below 30, corn from 30 up. The tiles hold 29, 30 and 31.",
+  "field": {
+    "width": 5,
+    "height": 1,
+    "moisture": [
+      {
+        "x": 0,
+        "y": 0,
+        "value": 29
+      },
+      {
+        "x": 1,
+        "y": 0,
+        "value": 30
+      },
+      {
+        "x": 2,
+        "y": 0,
+        "value": 31
+      }
+    ]
+  }
+}

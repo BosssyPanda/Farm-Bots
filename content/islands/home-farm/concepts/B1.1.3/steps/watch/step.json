@@ -1,0 +1,12 @@
+{
+  "id": "B1.1.3/watch",
+  "kind": "watch",
+  "concept": "B1.1.3",
+  "title": "Spot the Pattern",
+  "wrapper": "strategy-body",
+  "goal": "Watch Bossy. Each row gets 1 more tile than the row above: 1, then 2, then 3. The code uses that pattern: the inner loop runs row times.",
+  "field": {
+    "width": 4,
+    "height": 4
+  }
+}

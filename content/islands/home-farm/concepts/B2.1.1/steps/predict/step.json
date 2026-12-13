@@ -1,0 +1,67 @@
+{
+  "id": "B2.1.1/predict",
+  "kind": "predict",
+  "concept": "B2.1.1",
+  "title": "Track the Wheat",
+  "wrapper": "strategy-body",
+  "goal": "This code picks the wheat and the corn, then plants each crop again.",
+  "field": {
+    "width": 5,
+    "height": 1,
+    "crops": [
+      {
+        "x": 0,
+        "y": 0,
+        "crop": "WHEAT",
+        "ripe": true
+      },
+      {
+        "x": 1,
+        "y": 0,
+        "crop": "CORN",
+        "ripe": true
+      }
+    ]
+  },
+  "question": {
+    "text": "Where does the wheat land?",
+    "form": "choices",
+    "measure": {
+      "kind": "tile-with",
+      "crop": "WHEAT"
+    },
+    "choices": [
+      {
+        "text": "(0, 0)",
+        "value": {
+          "x": 0,
+          "y": 0
+        },
+        "slip": "harvest picks the wheat up, so (0, 0) ends empty."
+      },
+      {
+        "text": "(1, 0)",
+        "value": {
+          "x": 1,
+          "y": 0
+        },
+        "slip": "(1, 0) held the corn, and no line plants there."
+      },
+      {
+        "text": "(2, 0)",
+        "value": {
+          "x": 2,
+          "y": 0
+        },
+        "slip": "That tile gets second, the corn. The wheat is in first."
+      },
+      {
+        "text": "(3, 0)",
+        "value": {
+          "x": 3,
+          "y": 0
+        }
+      }
+    ]
+  }
+}

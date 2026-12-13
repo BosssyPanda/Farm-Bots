@@ -1,0 +1,40 @@
+{
+  "id": "B1.1.4/write",
+  "kind": "write",
+  "concept": "B1.1.4",
+  "title": "Write the Decision",
+  "wrapper": "none",
+  "goal": "This method follows the flowchart in its comment, but the line for the Decision box is missing. Write that 1 line: the loop goes on while the answer is Yes.",
+  "hints": [
+    "Find the Decision box in the comment. An arrow comes back to it after the Yes boxes, so the code repeats.",
+    "A Decision with an arrow that comes back is a while loop. Its test is the question in the box, and the line ends with {.",
+    "while (________ >= ________) {"
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "baskets",
+      "params": [
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int",
+          "min": 0,
+          "max": 60
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  }
+}

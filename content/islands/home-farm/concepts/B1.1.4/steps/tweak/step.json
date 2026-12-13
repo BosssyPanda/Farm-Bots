@@ -1,0 +1,49 @@
+{
+  "id": "B1.1.4/tweak",
+  "kind": "tweak",
+  "concept": "B1.1.4",
+  "title": "Match the Decision",
+  "wrapper": "strategy-body",
+  "goal": "The code should follow the flowchart in its comment, but its Decision tests the wrong number. Change 1 number.",
+  "hints": [
+    "Read the Decision box in the comment, then the test in the if line. Compare them part by part."
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "run": true
+    },
+    "plot": {
+      "width": [
+        5,
+        8
+      ],
+      "height": [
+        1,
+        3
+      ],
+      "moisture": [
+        40,
+        59
+      ]
+    },
+    "tickLimit": 600,
+    "pinned": {
+      "1": {
+        "plot": {
+          "moisture": 10
+        }
+      },
+      "2": {
+        "plot": {
+          "moisture": 80
+        }
+      }
+    }
+  }
+}

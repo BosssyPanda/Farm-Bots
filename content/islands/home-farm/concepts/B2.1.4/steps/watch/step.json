@@ -1,0 +1,12 @@
+{
+  "id": "B2.1.4/watch",
+  "kind": "watch",
+  "concept": "B2.1.4",
+  "title": "A Watch Line Shows the Bug",
+  "wrapper": "strategy-body",
+  "goal": "Watch Bossy. This loop should plant 4 tiles, but it plants 3. The watch line shows why: i counts 1, 2, 3, so the loop runs 3 times.",
+  "field": {
+    "width": 6,
+    "height": 1
+  }
+}

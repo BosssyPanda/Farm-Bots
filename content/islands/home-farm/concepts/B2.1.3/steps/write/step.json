@@ -1,0 +1,49 @@
+{
+  "id": "B2.1.3/write",
+  "kind": "write",
+  "concept": "B2.1.3",
+  "title": "Write the Catch Block",
+  "wrapper": "none",
+  "goal": "The method rows returns the number in the text. Write the catch block, 3 lines: when the text is not a number, rows returns 1.",
+  "hints": [
+    "Integer.parseInt throws a NumberFormatException when the text is not a whole number. A catch block names that problem in its brackets.",
+    "Start by closing the try block with }. Then write catch, the problem's name and e in brackets, and a block that returns 1.",
+    "} catch (________ e) {\n    return ________;\n}"
+  ],
+  "features": [],
+  "maxLines": 3,
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "rows",
+      "params": [
+        "String"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "String",
+          "pool": [
+            "7",
+            "12",
+            "x",
+            "40",
+            "9z",
+            "2.5",
+            "seven",
+            "3"
+          ]
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  }
+}

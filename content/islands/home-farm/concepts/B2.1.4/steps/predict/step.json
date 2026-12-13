@@ -1,0 +1,41 @@
+{
+  "id": "B2.1.4/predict",
+  "kind": "predict",
+  "concept": "B2.1.4",
+  "title": "Trace the Loop",
+  "wrapper": "strategy-body",
+  "goal": "This loop adds numbers to total. Trace it: write down i and total after each pass.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "question": {
+    "text": "What does total hold at the end?",
+    "form": "choices",
+    "measure": {
+      "kind": "watch",
+      "name": "total"
+    },
+    "choices": [
+      {
+        "text": "18",
+        "value": 18,
+        "slip": "The loop stops when i reaches 6, so 6 is never added."
+      },
+      {
+        "text": "12",
+        "value": 12
+      },
+      {
+        "text": "15",
+        "value": 15,
+        "slip": "i starts at 3, so 1 and 2 are never added."
+      },
+      {
+        "text": "21",
+        "value": 21,
+        "slip": "i runs from 3 to 5 only: 1, 2 and 6 are never added."
+      }
+    ]
+  }
+}

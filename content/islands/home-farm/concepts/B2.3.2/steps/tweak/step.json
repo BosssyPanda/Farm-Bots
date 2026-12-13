@@ -1,0 +1,49 @@
+{
+  "id": "B2.3.2/tweak",
+  "kind": "tweak",
+  "concept": "B2.3.2",
+  "title": "Flip the Test",
+  "wrapper": "strategy-body",
+  "goal": "This code plants wheat when the moisture is below 50. Change 1 sign so it plants when the moisture is 50 or more.",
+  "hints": [
+    "Look at the sign between moisture and 50. Think about the reading 50 itself: the new test must be true for it."
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "run": true
+    },
+    "plot": {
+      "width": [
+        5,
+        8
+      ],
+      "height": [
+        1,
+        3
+      ],
+      "moisture": [
+        60,
+        100
+      ]
+    },
+    "tickLimit": 600,
+    "pinned": {
+      "1": {
+        "plot": {
+          "moisture": 50
+        }
+      },
+      "2": {
+        "plot": {
+          "moisture": 20
+        }
+      }
+    }
+  }
+}

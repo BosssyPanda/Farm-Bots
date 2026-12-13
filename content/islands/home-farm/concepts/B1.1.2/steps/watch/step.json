@@ -1,0 +1,12 @@
+{
+  "id": "B1.1.2/watch",
+  "kind": "watch",
+  "concept": "B1.1.2",
+  "title": "Split the Job",
+  "wrapper": "none",
+  "goal": "Watch Bossy. The job is split into 2 small parts: plantRow plants 3 tiles, then goBack walks Bossy home. Each part is short and easy to read.",
+  "field": {
+    "width": 5,
+    "height": 1
+  }
+}

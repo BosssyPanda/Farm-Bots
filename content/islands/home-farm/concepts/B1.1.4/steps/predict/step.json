@@ -1,0 +1,50 @@
+{
+  "id": "B1.1.4/predict",
+  "kind": "predict",
+  "concept": "B1.1.4",
+  "title": "Trace the Chart",
+  "wrapper": "none",
+  "goal": "This method is the code of the flowchart in its comment. Trace it with 10 crates: go round the loop until the Decision says No.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "trips",
+    "params": [
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      10
+    ]
+  },
+  "question": {
+    "text": "What does trips(10) return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "4",
+        "value": 4,
+        "slip": "After 3 trips crates is below 0, so the Decision says No."
+      },
+      {
+        "text": "3",
+        "value": 3
+      },
+      {
+        "text": "2",
+        "value": 2,
+        "slip": "After 2 trips 2 crates are left, so the Decision says Yes again."
+      },
+      {
+        "text": "1",
+        "value": 1,
+        "slip": "The arrow goes back to the Decision after each trip, until the answer is No."
+      }
+    ]
+  }
+}

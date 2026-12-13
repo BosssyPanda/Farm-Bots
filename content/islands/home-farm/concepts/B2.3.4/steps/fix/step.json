@@ -1,0 +1,44 @@
+{
+  "id": "B2.3.4/fix",
+  "kind": "fix",
+  "concept": "B2.3.4",
+  "title": "The Wrong Number Comes Back",
+  "wrapper": "none",
+  "goal": "The method crates should return how many full crates of 8 the apples fill: crates(20) is 2. It has 1 bug. Find it and fix it.",
+  "symptom": "The method returns the wrong number.",
+  "hints": [
+    "Read the method line by line with apples as 20. Which value does the last line return?",
+    "Line 3 works out the answer and keeps it in full. Line 4 returns apples, the number that came in.",
+    "return ________;"
+  ],
+  "bugLines": [
+    4
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "crates",
+      "params": [
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int",
+          "min": 8,
+          "max": 80
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  }
+}

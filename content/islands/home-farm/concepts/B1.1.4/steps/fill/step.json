@@ -1,0 +1,36 @@
+{
+  "id": "B1.1.4/fill",
+  "kind": "fill",
+  "concept": "B1.1.4",
+  "title": "From Chart to Code",
+  "wrapper": "none",
+  "goal": "Turn the flowchart in the comment into code. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "trips",
+    "params": [
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      12
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "while"
+      ],
+      "otherwise": "The arrow goes back to the Decision, so these lines repeat. Type the word that starts such a loop."
+    },
+    {
+      "accepted": [
+        ">"
+      ],
+      "otherwise": "Copy the sign from the Decision box."
+    }
+  ]
+}

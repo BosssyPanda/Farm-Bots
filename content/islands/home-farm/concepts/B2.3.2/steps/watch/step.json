@@ -1,0 +1,26 @@
+{
+  "id": "B2.3.2/watch",
+  "kind": "watch",
+  "concept": "B2.3.2",
+  "title": "If Decides",
+  "wrapper": "strategy-body",
+  "goal": "Watch Bossy. The harvest line runs only when the test in the brackets is true: the crop on (0, 0) is ripe, the crop on (1, 0) is not.",
+  "field": {
+    "width": 5,
+    "height": 1,
+    "crops": [
+      {
+        "x": 0,
+        "y": 0,
+        "crop": "WHEAT",
+        "ripe": true
+      },
+      {
+        "x": 1,
+        "y": 0,
+        "crop": "WHEAT",
+        "ripe": false
+      }
+    ]
+  }
+}

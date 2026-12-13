@@ -52,6 +52,15 @@ export const KIT_COPY = {
   rollUp: "Roll up",
   unroll: "Unroll",
   truncatedNote: "Only the first 16 KB is shown.",
+  // DRAFT: the results board for method challenges (founder answer line 128; on trial behind ?board=)
+  boardTitle: "Visible test",
+  boardReturned: "Returned",
+  boardExpected: "Expected",
+  /** DRAFT: the Returned value when the method returned nothing (it threw, or ran out of time inside it). */
+  boardNoValue: "Nothing returned",
+  /** DRAFT: the board's stamps (the stamp style is the approved results stamp). */
+  boardPassed: "Passed",
+  boardNotYet: "Not yet",
 } as const;
 
 /** SAMPLE: the four time-of-day presets and two weather presets, in the sample's order. */

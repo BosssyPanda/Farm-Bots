@@ -11,6 +11,7 @@ import type { ReactElement } from "react";
 import { AppShell } from "@/components/screens/AppShell";
 import type { IslandEntry } from "@/components/world/islands/registry";
 import type { ShellArrangement } from "@/lib/design/theme.mjs";
+import type { BoardVariant } from "@/lib/ui/kit/board";
 import type { KitChallenge } from "@/lib/ui/kit/challenge";
 import { fixtureChallenges } from "@/lib/ui/kit/fixtureChallenges";
 import { kitChallenges } from "@/lib/ui/kitChallenges";
@@ -24,6 +25,8 @@ export interface KitIslandPageProps {
   readonly kitKind: RunKitKind;
   /** The page's ?challenge= value, or null when there is none. */
   readonly challengeParam?: string | null;
+  /** The results board look the page's ?board= turns on (lib/ui/kit/board.ts); null or omitted: none. */
+  readonly boardVariant?: BoardVariant | null;
   /** Dev pages only; the kit has no panels, so it changes nothing on screen. */
   readonly arrangement?: ShellArrangement;
 }
@@ -33,7 +36,7 @@ function challengesFor(island: IslandEntry, kitKind: RunKitKind): readonly KitCh
   return kitKind === "live" ? kitChallenges(island.id) : fixtureChallenges(island.id);
 }
 
-export function KitIslandPage({ island, kitKind, challengeParam = null, arrangement }: KitIslandPageProps): ReactElement {
+export function KitIslandPage({ island, kitKind, challengeParam = null, boardVariant = null, arrangement }: KitIslandPageProps): ReactElement {
   const challenges = challengesFor(island, kitKind);
   if (challenges.length === 0) throw new Error(`island "${island.id}" has no challenges for the kit to hold`);
   return (
@@ -44,6 +47,7 @@ export function KitIslandPage({ island, kitKind, challengeParam = null, arrangem
           challenges={challenges}
           challengeParam={challengeParam}
           kitKind={kitKind}
+          boardVariant={boardVariant}
         />
       </div>
     </AppShell>

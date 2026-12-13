@@ -19,15 +19,17 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } 
 import { CODE_AREA_CLASS, CodeLines, type CodeClipboardProps } from "@/components/screens/kit/CodeClipboard";
 import { KIT_COPY } from "@/components/screens/kit/copy";
 import { KitScreen, type KitScreenProps } from "@/components/screens/kit/KitScreen";
+import type { ResultsBoardProps } from "@/components/screens/kit/ResultsBoard";
 import type { SkyPlateProps } from "@/components/screens/kit/Plates";
 import type { PlayerFile } from "@/fixtures/engine/first-pass/types";
 import { KitEditor } from "@/lib/editor/KitEditor";
 import { requestMonaco } from "@/lib/editor/monacoLoad";
 import { requestCamera } from "@/lib/stores/cockpit";
-import { openChallenge, selectEditorFiles, setEditorFile, useSessionStore } from "@/lib/stores/session";
+import { openChallenge, selectEditorFiles, selectLastRun, selectRunPhase, setEditorFile, useSessionStore } from "@/lib/stores/session";
 import { selectMuted, toggleMuted, useSettingsStore } from "@/lib/stores/settings";
 import { selectSkyCycle, selectSkyTime, selectSkyWeather, setCycle, setTime, setWeather, useSkyStore, type SkyTime } from "@/lib/stores/sky";
 import { codeFontFamily } from "@/lib/ui/fonts";
+import { kitBoard, type BoardVariant } from "@/lib/ui/kit/board";
 import type { KitChallenge } from "@/lib/ui/kit/challenge";
 import { openingFiles } from "@/lib/ui/kit/openingCode";
 import { useClipboardFold, type ClipboardFold } from "@/lib/ui/kit/useClipboardFold";
@@ -53,6 +55,8 @@ export interface KitIslandScreenProps {
   readonly challengeParam: string | null;
   /** The kit the page's provider must hand out: "live" on the player route, "fixture" on the dev page. */
   readonly kitKind: RunKitKind;
+  /** The results board look on trial (?board=); null or omitted: no board, the default. */
+  readonly boardVariant?: BoardVariant | null;
 }
 
 /** The page expected one kit and its provider handed out the other. */
@@ -66,6 +70,15 @@ export class RunKitKindMismatchError extends Error {
 /** The clipboard's stamp: "Fixture run" on the FIXTURE kit only, never on a player route. */
 function stampOf(kind: RunKitKind): string | null {
   return kind === "fixture" ? KIT_ISLAND_COPY.fixtureTag : null;
+}
+
+/** The results board for the open challenge in the trial look, or null: the switch is off, or a drone challenge. */
+function useBoard(variant: BoardVariant | null, challenge: KitChallenge): ResultsBoardProps | null {
+  const lastRun = useSessionStore(selectLastRun);
+  const waiting = useSessionStore(selectRunPhase) === "waiting";
+  if (variant === null) return null;
+  const board = kitBoard(challenge, lastRun, waiting);
+  return board === null ? null : { variant, board };
 }
 
 interface EditorFile {
@@ -218,9 +231,10 @@ interface ScreenParts {
   readonly results: ResultsState;
   /** Next challenge on the results sheet; null on the island's last challenge. */
   readonly onNext: (() => void) | null;
+  readonly board: ResultsBoardProps | null;
 }
 
-function screenProps({ model, run, panels, code, sky, muted, results, onNext }: ScreenParts): KitScreenProps {
+function screenProps({ model, run, panels, code, sky, muted, results, onNext, board }: ScreenParts): KitScreenProps {
   const ticket = model.objective;
   if (ticket === null) throw new Error("the island kit screen has no objective to show");
   const plank = results.celebrating ? CELEBRATION_PLANK : plankOf(model);
@@ -245,10 +259,11 @@ function screenProps({ model, run, panels, code, sky, muted, results, onNext }: 
     },
     view: { onTour: () => requestCamera("tour"), onReset: () => requestCamera("reset") },
     veil: null,
+    board,
   };
 }
 
-export function KitIslandScreen({ island, challenges, challengeParam, kitKind }: KitIslandScreenProps): ReactElement {
+export function KitIslandScreen({ island, challenges, challengeParam, kitKind, boardVariant = null }: KitIslandScreenProps): ReactElement {
   const getKit = useRunKitGetter();
   const opened = useOpenChallenge(challenges, challengeParam);
   const objective = opened.challenge;
@@ -272,9 +287,10 @@ export function KitIslandScreen({ island, challenges, challengeParam, kitKind }:
   const code = useClipboard(model, file, panels, fold, stampOf(kitKind));
   const sky = useSky(panels);
   const muted = useSettingsStore(selectMuted);
+  const board = useBoard(boardVariant, objective);
   return (
     <div ref={root} data-kit-island={island.id}>
-      <KitScreen {...screenProps({ model, run, panels, code, sky, muted, results, onNext })} />
+      <KitScreen {...screenProps({ model, run, panels, code, sky, muted, results, onNext, board })} />
     </div>
   );
 }

@@ -7,6 +7,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { isPassingRunResponse } from "../../lib/runner/contract.ts";
+import { runNote } from "../../lib/client/runNote.ts";
 import { LocalRunner } from "../../lib/runner/local.ts";
 import { buildEngine } from "../../scripts/engine-build.mjs";
 import { jdk17Available } from "./production-flags.mjs";
@@ -97,6 +98,25 @@ describe.runIf(runJdkTests)("LocalRunner on the real JDK 17 and farmbots.jar", (
     const thrown = await runner.run(request("drone.moveNorth();\n"));
     expect(thrown.status).toBe("runtime_error");
     expect(thrown.run.runtimeError).toMatchObject({ type: "IllegalStateException", file: "Strategy.java", line: 1 });
+  }, SLOW_TEST_MS);
+
+  it("turns javac's common mistakes into one plain line at the player's line, and a missing run method into a line with no place (runNote)", async () => {
+    const plain = (line, codeLine) => ({ kind: "not-yet", reason: "compile-error", line, file: codeLine === null ? null : "Strategy.java", codeLine });
+    const noteOf = async (source, overrides) => runNote(await runner.run(request(source, overrides)));
+    expect(await noteOf("drone.plant(Crop.WHEAT)\ndrone.moveEast();\n")).toEqual(plain("Line 1 is missing a ; at the end", 1));
+    expect(await noteOf("int y = (1 + 2;\n")).toEqual(plain("Line 1 is missing a )", 1));
+    expect(await noteOf("drone.moveEst();\n")).toEqual(plain("Line 1 calls moveEst, which Java does not know. Check the spelling", 1));
+    expect(await noteOf("int n = \"five\";\n")).toEqual(plain("Line 1 uses a String where an int is needed", 1));
+    expect(await noteOf("int n = 2.5;\n")).toEqual(plain("Line 1 turns a double into an int and could lose part of it", 1));
+    expect(await noteOf("drone.moveEast();\nString s = \"abc;\n")).toEqual(plain("Line 2 opens a \" but never closes it", 2));
+    expect(await noteOf("int x;\nx++;\n")).toEqual(plain("Line 2 uses x before it has a value", 2));
+    const opened = "public class Strategy {\n    public void run(Drone drone, Farm farm) {\n        drone.plant(Crop.WHEAT);\n    }\n";
+    expect(await noteOf(`${opened}\n    private int count() {\n    }\n}\n`, { wrapper: "none" }))
+      .toEqual(plain("The method that ends on line 7 must return a value", 7));
+    expect(await noteOf(opened, { wrapper: "none" })).toEqual(plain("The code ends too soon: a } is missing", 4));
+    const noRun = await runner.run(request("public class Strategy {\n    public void go(Drone drone, Farm farm) {\n    }\n}\n", { wrapper: "none" }));
+    expect(noRun.diagnostics).toEqual([expect.objectContaining({ code: "entry-point", file: null, line: 0, col: 0, endLine: 0, endCol: 0 })]);
+    expect(runNote(noRun)).toEqual(plain("The code needs public class Strategy with the method public void run(Drone drone, Farm farm)", null));
   }, SLOW_TEST_MS);
 
   it("maps the heap running out after the marker line (exit 3) to memory_limit", async () => {

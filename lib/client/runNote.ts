@@ -40,6 +40,11 @@ export type RunNote =
     };
 
 const OUT_OF_TICKS_PREFIX = "Out of ticks.";
+const ENTRY_POINT = "entry-point";
+const COMPILER_CRASH = "compiler.crash";
+const ENTRY_POINT_METHOD = /the method (.+)\.$/;
+// javac names types in full ("java.lang.String"); the note uses the short name a player writes.
+const PACKAGE_PREFIX = /\b(?:[a-z_$][\w$]*\.)+(?=[A-Z_$])/g;
 
 const CRASH_REASONS: Readonly<Record<string, string>> = {
   ArrayIndexOutOfBoundsException: "an index is outside the list",
@@ -76,6 +81,78 @@ function crashNote(error: RuntimeError | null): RunNote {
   return notYet("crash", `The code crashed: ${reason}`);
 }
 
+function withArticle(javacType: string): string {
+  const type = javacType.replace(PACKAGE_PREFIX, "");
+  return `${/^[aeiou]/i.test(type) ? "an" : "a"} ${type}`;
+}
+
+/**
+ * A compile error as one plain line: compiler messages are translated, never shown raw (the raw message stays in
+ * the screen's printout). PlayerCompiler renders javac's messages with Locale.ENGLISH, so these English forms are
+ * stable; each was captured from JDK 17 javac with the engine's options on 2026-12-13 (tests/backend/runNote.test.ts).
+ * Null when the table does not know the message, or when the line it needs is missing: the caller then says only
+ * that the code does not compile.
+ */
+function plainCompileError(diagnostic: Diagnostic, codeLine: number | null): string | null {
+  const message = diagnostic.message;
+  const head = message.split("\n", 1)[0];
+  if (diagnostic.code === ENTRY_POINT) {
+    // The engine finds the entry point by reflection, so this error has no place; its message names the method.
+    const method = ENTRY_POINT_METHOD.exec(message);
+    return method === null ? message : `The code needs public class Strategy with the method ${method[1]}`;
+  }
+  if (diagnostic.code === COMPILER_CRASH) {
+    return message;
+  }
+  if (diagnostic.code === "compiler.err.premature.eof") {
+    return "The code ends too soon: a } is missing";
+  }
+  if (codeLine === null) {
+    return null;
+  }
+  const at = `Line ${codeLine}`;
+  switch (diagnostic.code) {
+    case "compiler.err.expected": {
+      const token = /^'(.)' expected$/.exec(head);
+      if (token === null) {
+        return null;
+      }
+      return token[1] === ";" ? `${at} is missing a ; at the end` : `${at} is missing a ${token[1]}`;
+    }
+    case "compiler.err.cant.resolve":
+    case "compiler.err.cant.resolve.args":
+    case "compiler.err.cant.resolve.location":
+    case "compiler.err.cant.resolve.location.args": {
+      const symbol = /^\s*symbol:\s+(variable|method|class)\s+([A-Za-z_$][\w$]*)/m.exec(message);
+      if (symbol === null) {
+        return null;
+      }
+      return `${at} ${symbol[1] === "method" ? "calls" : "uses"} ${symbol[2]}, which Java does not know. Check the spelling`;
+    }
+    case "compiler.err.prob.found.req": {
+      const lossy = /^incompatible types: possible lossy conversion from (\S+) to (\S+)$/.exec(head);
+      if (lossy !== null) {
+        return `${at} turns ${withArticle(lossy[1])} into ${withArticle(lossy[2])} and could lose part of it`;
+      }
+      const mismatch = /^incompatible types: (\S+) cannot be converted to (\S+)$/.exec(head);
+      if (mismatch === null) {
+        return null;
+      }
+      return `${at} uses ${withArticle(mismatch[1])} where ${withArticle(mismatch[2])} is needed`;
+    }
+    case "compiler.err.missing.ret.stmt":
+      return `The method that ends on line ${codeLine} must return a value`;
+    case "compiler.err.unclosed.str.lit":
+      return `${at} opens a " but never closes it`;
+    case "compiler.err.var.might.not.have.been.initialized": {
+      const variable = /^variable (\S+) might not have been initialized$/.exec(head);
+      return variable === null ? null : `${at} uses ${variable[1]} before it has a value`;
+    }
+    default:
+      return null;
+  }
+}
+
 function okNote(response: RunResponseV2): RunNote {
   const verdict = response.verdict;
   if (verdict === null) {
@@ -109,6 +186,10 @@ export function runNote(response: RunResponseV2): RunNote {
     case "compile_error": {
       const error = response.diagnostics.find((diagnostic) => diagnostic.line > 0 && diagnostic.file !== null) ?? first;
       const where = positioned(error);
+      const plain = error === undefined ? null : plainCompileError(error, where.codeLine);
+      if (plain !== null) {
+        return notYet("compile-error", plain, where.file, where.codeLine);
+      }
       return where.codeLine === null
         ? notYet("compile-error", "The code does not compile")
         : notYet("compile-error", `Line ${where.codeLine} does not compile`, where.file, where.codeLine);
@@ -121,7 +202,7 @@ export function runNote(response: RunResponseV2): RunNote {
     case "runtime_error":
       return crashNote(response.run === null ? null : response.run.runtimeError);
     case "time_limit":
-      return notYet("time-limit", "The code took too long. Does a loop never end?");
+      return notYet("time-limit", "The code took too long. A loop may never end");
     case "memory_limit":
       return notYet("memory-limit", "The code used too much memory");
     case "objective_locked":

@@ -78,6 +78,80 @@ describe("runNote", () => {
     expect(runNote(bare("compile_error"))).toEqual(notYet("compile-error", "The code does not compile"));
   });
 
+  describe("compile-error in plain words", () => {
+    // Each message is javac's own, captured on 2026-12-13 from JDK 17 javac with the engine's options (-g -proc:none):
+    // PlayerCompiler passes getMessage(Locale.ENGLISH) through unchanged. tests/engine/local-runner.test.mjs runs
+    // the same mistakes through the real engine.
+    const at4 = (code: string, message: string) => bare("compile_error", [diagnostic({ code, message })]);
+
+    it.each([
+      ["compiler.err.expected", "';' expected", "Line 4 is missing a ; at the end"],
+      ["compiler.err.expected", "')' expected", "Line 4 is missing a )"],
+      ["compiler.err.cant.resolve.location.args", "cannot find symbol\n  symbol:   method moveEst()\n  location: variable drone of type Drone",
+        "Line 4 calls moveEst, which Java does not know. Check the spelling"],
+      ["compiler.err.cant.resolve.location.args", "cannot find symbol\n  symbol:   method plantt(int)\n  location: variable drone of type Drone",
+        "Line 4 calls plantt, which Java does not know. Check the spelling"],
+      ["compiler.err.cant.resolve.location", "cannot find symbol\n  symbol:   variable z\n  location: class Strategy",
+        "Line 4 uses z, which Java does not know. Check the spelling"],
+      ["compiler.err.cant.resolve.location", "cannot find symbol\n  symbol:   class Crops\n  location: class Strategy",
+        "Line 4 uses Crops, which Java does not know. Check the spelling"],
+      ["compiler.err.prob.found.req", "incompatible types: java.lang.String cannot be converted to int", "Line 4 uses a String where an int is needed"],
+      ["compiler.err.prob.found.req", "incompatible types: int cannot be converted to boolean", "Line 4 uses an int where a boolean is needed"],
+      ["compiler.err.prob.found.req", "incompatible types: java.util.ArrayList<java.lang.Integer> cannot be converted to int",
+        "Line 4 uses an ArrayList<Integer> where an int is needed"],
+      ["compiler.err.prob.found.req", "incompatible types: possible lossy conversion from double to int",
+        "Line 4 turns a double into an int and could lose part of it"],
+      ["compiler.err.missing.ret.stmt", "missing return statement", "The method that ends on line 4 must return a value"],
+      ["compiler.err.unclosed.str.lit", "unclosed string literal", "Line 4 opens a \" but never closes it"],
+      ["compiler.err.premature.eof", "reached end of file while parsing", "The code ends too soon: a } is missing"],
+      ["compiler.err.var.might.not.have.been.initialized", "variable x might not have been initialized", "Line 4 uses x before it has a value"],
+    ])("%s: %s", (code, message, line) => {
+      expect(runNote(at4(code, message))).toEqual(notYet("compile-error", line, "Strategy.java", 4));
+    });
+
+    it.each([
+      ["compiler.err.expected", "<identifier> expected"],
+      ["compiler.err.expected4", "class, interface, enum, or record expected"],
+      ["compiler.err.not.stmt", "not a statement"],
+      ["compiler.err.prob.found.req", "incompatible types: unexpected return value"],
+      ["compiler.err.cant.resolve.location", "cannot find symbol"],
+    ])("a message the table does not know keeps the plain fallback: %s: %s", (code, message) => {
+      expect(runNote(at4(code, message))).toEqual(notYet("compile-error", "Line 4 does not compile", "Strategy.java", 4));
+    });
+
+    it("a line-bound message without a place falls back to the code as a whole", () => {
+      const unplaced = diagnostic({ code: "compiler.err.expected", message: "';' expected", file: null, line: 0, col: 0, endLine: 0, endCol: 0 });
+      expect(runNote(bare("compile_error", [unplaced]))).toEqual(notYet("compile-error", "The code does not compile"));
+    });
+
+    it("the first placed error decides, as javac's later errors often follow from it", () => {
+      const first = diagnostic({ code: "compiler.err.expected", message: "<identifier> expected", line: 3 });
+      const second = diagnostic({ code: "compiler.err.prob.found.req", message: "incompatible types: int cannot be converted to boolean", line: 5 });
+      expect(runNote(bare("compile_error", [first, second]))).toEqual(notYet("compile-error", "Line 3 does not compile", "Strategy.java", 3));
+    });
+
+    it("entry-point: names the method the engine looked for, with no place (it is found by reflection, not at a line)", () => {
+      const nowhere = { file: null, line: 0, col: 0, endLine: 0, endCol: 0 };
+      const run = diagnostic({ code: "entry-point", ...nowhere, message: "Strategy.java needs public class Strategy with a public no-argument "
+        + "constructor and the method public void run(Drone drone, Farm farm)." });
+      expect(runNote(bare("compile_error", [run]))).toEqual(
+        notYet("compile-error", "The code needs public class Strategy with the method public void run(Drone drone, Farm farm)"),
+      );
+      const harness = { ...run, message: "Strategy.java needs public class Strategy with a public no-argument constructor and the method int packs(int)." };
+      expect(runNote(bare("compile_error", [harness]))).toEqual(
+        notYet("compile-error", "The code needs public class Strategy with the method int packs(int)"),
+      );
+      const other = { ...run, message: "Strategy.java needs public class Strategy." };
+      expect(runNote(bare("compile_error", [other]))).toEqual(notYet("compile-error", "Strategy.java needs public class Strategy."));
+    });
+
+    it("compiler.crash: the engine's own plain sentence, with no place", () => {
+      const message = "The compiler could not handle this code; simplify deeply nested code.";
+      const crash = diagnostic({ code: "compiler.crash", file: null, line: 0, col: 0, endLine: 0, endCol: 0, message });
+      expect(runNote(bare("compile_error", [crash]))).toEqual(notYet("compile-error", message));
+    });
+  });
+
   it("not-allowed: the Gate's first message with its position", () => {
     const response = bare("gate_error", [diagnostic({ code: "feature-locked", line: 3, message: "ArrayList is not unlocked yet." })]);
     expect(runNote(response)).toEqual(notYet("not-allowed", "ArrayList is not unlocked yet.", "Strategy.java", 3));
@@ -121,7 +195,7 @@ describe("runNote", () => {
   });
 
   it("time-limit", () => {
-    expect(runNote(bare("time_limit"))).toEqual(notYet("time-limit", "The code took too long. Does a loop never end?"));
+    expect(runNote(bare("time_limit"))).toEqual(notYet("time-limit", "The code took too long. A loop may never end"));
   });
 
   it("memory-limit", () => {

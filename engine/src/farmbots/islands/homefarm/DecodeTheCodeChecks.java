@@ -51,6 +51,23 @@ public final class DecodeTheCodeChecks implements ObjectiveChecks {
         return new Case(method + "(" + code + ")", Plot.of(1, 1), Call.method(method, Call.of(code)));
     }
 
+    /** run.call.expected: the code's digit worth 1, 10 or 1000, by method, as judge computes it. */
+    @Override
+    public Object expected(Case kase) {
+        int code = kase.call().args().get(0).intValue();
+        String method = kase.call().name();
+        if (method.equals(ONES)) {
+            return code % 10;
+        }
+        if (method.equals(TENS)) {
+            return code / 10 % 10;
+        }
+        if (method.equals(THOUSANDS)) {
+            return code / 1000 % 10;
+        }
+        return null;
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("ones-right", "Wrong ones digit", DecodeTheCodeChecks::onesRight),

@@ -8,6 +8,7 @@ import firstSproutStarter from "@/fixtures/engine/backend/envelopes/first-sprout
 import harvestReference from "@/fixtures/engine/backend/envelopes/harvest-til-done.reference.json";
 import harvestStarter from "@/fixtures/engine/backend/envelopes/harvest-til-done.starter.json";
 import splitReference from "@/fixtures/engine/backend/envelopes/split-the-harvest.reference.json";
+import splitStarter from "@/fixtures/engine/backend/envelopes/split-the-harvest.starter.json";
 import sweepStarter from "@/fixtures/engine/backend/envelopes/sweep-the-field.starter.json";
 import { getObjective } from "@/lib/ui/content";
 import {
@@ -26,6 +27,7 @@ const REAL_REPLIES = {
   harvestReference,
   harvestStarter,
   splitReference,
+  splitStarter,
   sweepStarter,
 } as const;
 

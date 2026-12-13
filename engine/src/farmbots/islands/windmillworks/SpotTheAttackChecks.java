@@ -154,6 +154,23 @@ public final class SpotTheAttackChecks implements ObjectiveChecks {
         return false;
     }
 
+    /** run.call.expected: whether the input carries an injection mark or a script tag, or whether the password is weak, as the checks judge. */
+    @Override
+    public Object expected(Case kase) {
+        String text = kase.call().args().get(0).stringValue();
+        String method = kase.call().name();
+        if (method.equals(INJECTION)) {
+            return !injectionMarks(text).isEmpty();
+        }
+        if (method.equals(SCRIPT)) {
+            return hasScript(text);
+        }
+        if (method.equals(WEAK_PASSWORD)) {
+            return text.length() < MIN_LENGTH || !hasDigit(text);
+        }
+        return null;
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("injection-right", "Wrong injection answer", SpotTheAttackChecks::injectionRight),

@@ -35,7 +35,7 @@ function starterOf(challenge: Challenge): readonly PlayerFile[] {
 export function kitChallenges(islandId: IslandId): readonly KitChallenge[] {
   if (!CATALOG.islands.some((island) => island.id === islandId)) throw new RangeError(`island "${islandId}" is not in the generated challenge file`);
   return islandChallenges(CATALOG, islandId).map((challenge) => {
-    const { id, title, goal, briefing, hints, ib, wrapper } = challenge;
-    return kitChallengeOf({ id, island: islandId, title, goal, briefing, hints, starter: starterOf(challenge), ib, wrapper });
+    const { id, title, goal, briefing, hints, ib, wrapper, visibleCall } = challenge;
+    return kitChallengeOf({ id, island: islandId, title, goal, briefing, hints, starter: starterOf(challenge), ib, wrapper, visibleCall });
   });
 }

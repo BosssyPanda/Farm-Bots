@@ -34,10 +34,13 @@ export const MAX_SCAFFOLD_LINES = 25;
 export const MAX_PAYLOAD_BYTES = 16 * 1024;
 export const MAX_WRITE_LINES = 3;
 export const MAX_GOAL_WORDS = 40;
+export const MAX_HINT_WORDS = 40;
+export const MAX_TITLE_CHARS = 30;
 export const DEFAULT_TICK_LIMIT = 600;
 export const MAX_FIELD_WIDTH = 16;
 export const MAX_FIELD_HEIGHT = 12;
 export const MAX_MOISTURE = 100;
+export const FAKE_FAILS = ["matches-goal", "compile", "too-long", "gate"];
 export const HINTS_BY_KIND = { tweak: 1, fix: 3, write: 3 };
 /** The step id a drill request carries (the run API and the engine check the same pattern). */
 export const STEP_RUN_ID_PATTERN = /^[A-Za-z0-9._-]{1,64}\/[a-z]+(-[0-9]+)?$/;
@@ -49,9 +52,9 @@ export const CLOSE_LINE = "//</edit>";
 
 const IB_CODE = /^[AB][1-4]\.\d\.\d+$/;
 const PLAYER_FILE = /^[A-Z]\w{0,40}\.java$/;
-const KEBAB = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+export const KEBAB = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const FEATURE_ID = /^java\.[a-z]+$/;
-const IDENTIFIER = /^[A-Za-z_$][\w$]*$/;
+export const IDENTIFIER = /^[A-Za-z_$][\w$]*$/;
 const STRATEGY_FILE = "Strategy.java";
 
 const STEP_KEYS = ["id", "kind", "concept", "title", "wrapper", "goal", "symptom", "hints", "bugLines", "features", "maxLines", "compare", "cases", "fakes"];
@@ -62,38 +65,38 @@ const NOT_SUPPORTED_COMPARE = ["calls"];
 const OPS_MODES = ["equal", "atMost", "ignore"];
 const CASES_KEYS = ["call", "plot", "tickLimit", "pinned"];
 const PLOT_KEYS = ["width", "height", "crops", "moisture", "moistureReadings"];
-const NOT_SUPPORTED_PLOT = ["prices", "cropNames", "grid", "shelf", "ledger"];
+export const NOT_SUPPORTED_PLOT = ["prices", "cropNames", "grid", "shelf", "ledger"];
 const CROPS_KEYS = ["density", "kinds", "ripe"];
 const READINGS_KEYS = ["length", "min", "max"];
 const CALL_KEYS = ["run", "method", "params", "returns", "args"];
 /** Parameter types a step's method may take; every other type is refused as "not supported yet". */
-const ARG_KINDS = ["int", "boolean", "String", "int[]", "int[][]"];
-const NOT_SUPPORTED_ARG_KINDS = ["long", "double", "String[]", "Shelf", "Ledger", "Farm", "Drone"];
+export const ARG_KINDS = ["int", "boolean", "String", "int[]", "int[][]"];
+export const NOT_SUPPORTED_ARG_KINDS = ["long", "double", "String[]", "Shelf", "Ledger", "Farm", "Drone"];
 /** The return types the harness reads without calling player code (Harness.RETURN_TYPES). */
-const RETURN_TYPES = ["void", "int", "long", "boolean", "double", "String", "int[]", "String[]", "int[][]"];
+export const RETURN_TYPES = ["void", "int", "long", "boolean", "double", "String", "int[]", "String[]", "int[][]"];
 const PINNED_INDEXES = ["1", "2"];
 
-function isObject(value) {
+export function isObject(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
-function isText(value) {
+export function isText(value) {
   return typeof value === "string" && value.trim().length > 0;
 }
 
-function isInt(value) {
+export function isInt(value) {
   return Number.isInteger(value);
 }
 
 /** Names in dir (dotfiles skipped), sorted; [] when dir is missing. */
-function entries(dir) {
+export function entries(dir) {
   if (!existsSync(dir)) return [];
   return readdirSync(dir, { withFileTypes: true })
     .filter((entry) => !entry.name.startsWith("."))
     .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
 }
 
-function readJson(root, rel, errors) {
+export function readJson(root, rel, errors) {
   let text;
   try {
     text = readFileSync(join(root, rel), "utf8");
@@ -251,11 +254,11 @@ export function bugLinesOf(scaffold, reference) {
 // step.json
 // ---------------------------------------------------------------------------------------------------
 
-function unsupported(rel, what) {
+export function unsupported(rel, what) {
   return `${rel}: ${what} is not supported yet`;
 }
 
-function checkKeys(value, allowed, notSupported, rel, where, errors) {
+export function checkKeys(value, allowed, notSupported, rel, where, errors) {
   for (const key of Object.keys(value)) {
     if (allowed.includes(key)) continue;
     errors.push(notSupported.includes(key) ? unsupported(rel, `"${where}${key}"`) : `${rel}: unknown key "${where}${key}"`);
@@ -263,7 +266,7 @@ function checkKeys(value, allowed, notSupported, rel, where, errors) {
 }
 
 /** A whole number or an ordered [min, max] pair of whole numbers within [lo, hi]. */
-function checkRange(value, lo, hi, rel, name, errors) {
+export function checkRange(value, lo, hi, rel, name, errors) {
   const pair = Array.isArray(value) ? value : [value, value];
   if (pair.length !== 2 || !pair.every(isInt) || pair[0] > pair[1] || pair[0] < lo || pair[1] > hi) {
     errors.push(`${rel}: ${name} must be a whole number or a [min, max] pair within ${lo} to ${hi}`);
@@ -339,7 +342,7 @@ function checkArgSpec(arg, kind, rel, where, errors) {
   }
 }
 
-function literalOfKind(value, kind) {
+export function literalOfKind(value, kind) {
   switch (kind) {
     case "int":
       return isInt(value);
@@ -483,8 +486,8 @@ export function validateStep(step, rel, ctx) {
   if (step.fakes !== undefined) {
     const valid =
       Array.isArray(step.fakes) &&
-      step.fakes.every((fake) => isObject(fake) && Object.keys(fake).every((key) => key === "name" || key === "why") && typeof fake.name === "string" && KEBAB.test(fake.name) && isText(fake.why));
-    if (!valid) errors.push(`${rel}: fakes must list {name, why} with a kebab-case name`);
+      step.fakes.every((fake) => isObject(fake) && Object.keys(fake).every((key) => key === "name" || key === "why" || key === "fails") && typeof fake.name === "string" && KEBAB.test(fake.name) && isText(fake.why) && FAKE_FAILS.includes(fake.fails));
+    if (!valid) errors.push(`${rel}: fakes must list {name, why, fails} with a kebab-case name and fails one of ${FAKE_FAILS.join(", ")}`);
     else if (new Set(step.fakes.map((fake) => fake.name)).size !== step.fakes.length) errors.push(`${rel}: fakes lists a name twice`);
   }
   if (step.cases !== undefined) checkCases(step.cases, step, rel, ctx.crops, errors);
@@ -511,7 +514,7 @@ export function validateConcept(concept, rel, folder) {
 // ---------------------------------------------------------------------------------------------------
 
 /** The .java files of one program folder: [{name, raw}] (CRLF kept as read). */
-function readFolder(root, rel, wrapper, errors) {
+export function readFolder(root, rel, wrapper, errors) {
   const dir = join(root, rel);
   if (!existsSync(dir) || !statSync(dir).isDirectory()) {
     errors.push(`${rel}/ is missing`);
@@ -571,7 +574,7 @@ function sameOutsideRegion(scaffold, program, rel, label, errors) {
   }
 }
 
-function sha256(text) {
+export function sha256(text) {
   return createHash("sha256").update(text, "utf8").digest("hex");
 }
 
@@ -654,6 +657,11 @@ function loadStep(root, island, conceptRel, code, key, gate, crops, errors) {
     if (!listed.includes(fake.name)) errors.push(`${rel}/fakes/${fake.name}/: not listed in step.json's fakes`);
   }
   if (errors.length > before) return undefined;
+  for (const fake of fakes) {
+    const entry = spec.fakes.find((item) => item.name === fake.name);
+    fake.why = entry.why;
+    fake.fails = entry.fails;
+  }
   if (kind !== "fix") {
     sameOutsideRegion(scaffold, reference, `${rel}/reference`, "the reference", errors);
     for (const variant of variants) sameOutsideRegion(scaffold, variant, `${rel}/variants/${variant.name}`, `variant ${variant.name}`, errors);

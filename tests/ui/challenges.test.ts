@@ -24,6 +24,7 @@ function testChallenge(id: string, kind: "run" | "method", wrapper: "strategy-bo
     ib: { primary: "B2.1.1", secondary: ["B2.1.2"], subskills: ["test subskill"] },
     wrapper,
     kind,
+    visibleCall: kind === "method" ? { method: "testMethod", params: ["first", "second"] } : null,
     starter,
   };
 }
@@ -53,6 +54,8 @@ describe("parseChallengeCatalog", () => {
     expect(run?.hints).toEqual(["Test hint 1", "Test hint 2", "Test hint 3"]);
     expect(run?.ib).toEqual({ primary: "B2.1.1", secondary: ["B2.1.2"], subskills: ["test subskill"] });
     expect(method).toMatchObject({ id: "test-farm-two", goal: null, kind: "method" });
+    expect(run?.visibleCall).toBeNull();
+    expect(method?.visibleCall).toEqual({ method: "testMethod", params: ["first", "second"] });
     expect(plain?.starter.map((file) => file.name)).toEqual(["Main.java", "Helper.java"]);
   });
 
@@ -63,6 +66,12 @@ describe("parseChallengeCatalog", () => {
     ["an empty hint", (raw) => (challengeAt(raw, 1, 0).hints = ["a", "", "c"]), "islands[1].challenges[0].hints[1] must be a non-empty string"],
     ["an unknown wrapper", (raw) => (challengeAt(raw, 1, 0).wrapper = "lambda"), "islands[1].challenges[0].wrapper must be one of strategy-body, none"],
     ["an unknown kind", (raw) => (challengeAt(raw, 1, 0).kind = "drill"), "islands[1].challenges[0].kind must be one of run, method"],
+    ["a missing visibleCall", (raw) => delete challengeAt(raw, 1, 1).visibleCall, "islands[1].challenges[1].visibleCall is missing"],
+    ["a run challenge with a visible call", (raw) => (challengeAt(raw, 1, 0).visibleCall = { method: "plant", params: [] }), "islands[1].challenges[0].visibleCall must be null on a run challenge"],
+    ["a method challenge without a visible call", (raw) => (challengeAt(raw, 1, 1).visibleCall = null), "islands[1].challenges[1].visibleCall must name the method and parameters on a method challenge"],
+    ["a visible call method that is not a Java name", (raw) => ((challengeAt(raw, 1, 1).visibleCall as Json).method = "full baskets"), 'islands[1].challenges[1].visibleCall.method "full baskets" is not a Java name'],
+    ["a repeated parameter name", (raw) => ((challengeAt(raw, 1, 1).visibleCall as Json).params = ["first", "first"]), 'islands[1].challenges[1].visibleCall.params[1] repeats "first"'],
+    ["an unknown key in the visible call", (raw) => ((challengeAt(raw, 1, 1).visibleCall as Json).returns = "int"), "islands[1].challenges[1].visibleCall.returns is not in the agreed shape"],
     ["a goal that is not text", (raw) => (challengeAt(raw, 1, 0).goal = 7), "islands[1].challenges[0].goal must be a non-empty string"],
     ["a bad IB code", (raw) => ((challengeAt(raw, 1, 0).ib as Json).primary = "Z9"), 'islands[1].challenges[0].ib.primary "Z9" is not an IB code'],
     ["a strategy-body challenge with two files", (raw) => (challengeAt(raw, 1, 0).starter = [testFile("Strategy.java"), testFile("Extra.java")]), "islands[1].challenges[0].starter a strategy-body challenge starts from exactly Strategy.java"],
@@ -211,15 +220,23 @@ describe("the real generated file (content:gen) and the kit's list from it", () 
     expect(home.flatMap((challenge) => challenge.starter).filter((file) => file.readOnly)).toEqual([]);
   });
 
-  it("gives the kit the same Home Farm list the full catalog gave (migration check)", () => {
-    type FullObjective = Omit<KitChallengeSource, "goal"> & { readonly goal?: string | null };
+  it("names the visible test's method and parameters on every method challenge (backend ed6c7bf), and none on a run", () => {
+    expect(home.find((challenge) => challenge.id === "split-the-harvest")?.visibleCall).toEqual({ method: "fullBaskets", params: ["crops", "basketSize"] });
+    expect(home.filter((challenge) => challenge.kind === "run").map((challenge) => challenge.visibleCall)).toEqual(Array(12).fill(null));
+  });
+
+  it("gives the kit the same Home Farm list the full catalog gave (migration check), each with its visible call from the challenge file", () => {
+    type FullObjective = Omit<KitChallengeSource, "goal" | "visibleCall"> & { readonly goal?: string | null };
     const objectives = fullCatalog.objectives as unknown as readonly FullObjective[];
     const before = order.map((id) => {
       const objective = objectives.find((candidate) => candidate.id === id);
-      if (objective === undefined) throw new Error(`the full catalog holds no "${id}"`);
-      return kitChallengeOf({ ...objective, goal: objective.goal ?? null });
+      const challenge = home.find((candidate) => candidate.id === id);
+      if (objective === undefined || challenge === undefined) throw new Error(`the full catalog or the challenge file holds no "${id}"`);
+      return kitChallengeOf({ ...objective, goal: objective.goal ?? null, visibleCall: challenge.visibleCall });
     });
     expect(kitChallenges("home-farm")).toEqual(before);
+    const withCall = kitChallenges("home-farm").filter((challenge) => challenge.visibleCall !== null);
+    expect(withCall.map((challenge) => challenge.id)).toEqual(home.filter((challenge) => challenge.kind === "method").map((challenge) => challenge.id));
   });
 
   it("refuses, with a named error, an island whose challenges start with a read-only file the kit cannot lock yet", () => {

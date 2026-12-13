@@ -1,0 +1,27 @@
+{
+  "id": "B2.3.1/fill",
+  "kind": "fill",
+  "concept": "B2.3.1",
+  "title": "Plant Carrot",
+  "wrapper": "strategy-body",
+  "goal": "Plant carrot on (2, 0). Fill the blanks.",
+  "field": { "width": 5, "height": 2 },
+  "blanks": [
+    {
+      "accepted": ["moveEast"],
+      "wrong": [
+        { "form": "moveSouth", "reason": "South goes down a row. The goal is in row 0." },
+        { "form": "moveWest", "reason": "West goes back to (0, 0). The goal is 1 tile east." }
+      ],
+      "otherwise": "Bossy needs a move here. Which way is (2, 0)?"
+    },
+    {
+      "accepted": ["CARROT"],
+      "wrong": [
+        { "form": "WHEAT", "reason": "That crop is already planted on (1, 0). The goal asks for carrot." },
+        { "form": "carrot", "reason": "Crop names are written in capitals, like WHEAT." }
+      ],
+      "otherwise": "Name the crop the goal asks for."
+    }
+  ]
+}

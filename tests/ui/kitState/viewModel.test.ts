@@ -41,7 +41,7 @@ function noteOf(note: RunNote): RunNoteSource {
 function input(patch: Partial<KitViewModelInput> = {}): KitViewModelInput {
   return {
     island: HOME_FARM,
-    objective: kitChallengeOf(getObjective("harvest-til-done")),
+    objective: kitChallengeOf({ ...getObjective("harvest-til-done"), visibleCall: null }),
     controller: { phase: "idle" },
     sessionPhase: "editing",
     save: snapshotOf(freshSave()),
@@ -73,7 +73,7 @@ describe("buildKitViewModel: what the screen shows", () => {
   });
 
   it("signs the objective with content's goal once content carries one", () => {
-    const objective = { ...kitChallengeOf(getObjective("harvest-til-done")), goal: "Harvest the whole run" };
+    const objective = { ...kitChallengeOf({ ...getObjective("harvest-til-done"), visibleCall: null }), goal: "Harvest the whole run" };
     expect(buildKitViewModel(input({ objective })).objective?.sign).toBe("Harvest the whole run");
   });
 

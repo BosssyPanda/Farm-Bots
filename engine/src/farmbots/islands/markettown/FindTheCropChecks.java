@@ -98,6 +98,12 @@ public final class FindTheCropChecks implements ObjectiveChecks {
         return Plot.of(1, 1);
     }
 
+    /** run.call.expected: the first stall that sells the target, or -1 when none does, as the two checks judge together. */
+    @Override
+    public Object expected(Case kase) {
+        return firstStall(kase.call());
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("found-the-first-stall", "Wrong stall", FindTheCropChecks::foundTheFirstStall),
@@ -106,8 +112,12 @@ public final class FindTheCropChecks implements ObjectiveChecks {
 
     /** The first stall in the call's own arguments that sells the target, or NOT_FOUND. */
     private static int firstStall(CaseState state) {
-        String[] stalls = state.call().args().get(CROPS_ARG).stringArray();
-        String target = state.call().args().get(TARGET_ARG).stringValue();
+        return firstStall(state.call());
+    }
+
+    private static int firstStall(Call call) {
+        String[] stalls = call.args().get(CROPS_ARG).stringArray();
+        String target = call.args().get(TARGET_ARG).stringValue();
         for (int i = 0; i < stalls.length; i++) {
             if (stalls[i].equals(target)) {
                 return i;

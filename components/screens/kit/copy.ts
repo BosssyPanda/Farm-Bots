@@ -1,7 +1,7 @@
 /**
  * Every word the Foreman's kit shows, in one module. DRAFT: the founder approves a copy deck later.
  * Words marked SAMPLE are copied from the approved sample, look-samples commit 6362a5d (index.html and
- * shared/ui.js); the rest are new DRAFT words.
+ * shared/ui.js); words marked APPROVED name the founder answer that approved them; the rest are new DRAFT words.
  */
 export const KIT_COPY = {
   // SAMPLE: top bar
@@ -52,6 +52,15 @@ export const KIT_COPY = {
   rollUp: "Roll up",
   unroll: "Unroll",
   truncatedNote: "Only the first 16 KB is shown.",
+  // APPROVED (founder answer line 147, "Approve all three (rec)"): the results board's heading, shown as
+  // "VISIBLE TEST", and its two row labels
+  boardTitle: "Visible test",
+  boardReturned: "Returned",
+  boardExpected: "Expected",
+  /** DRAFT: the Returned value when the method returned nothing (it threw, or ran out of time inside it). */
+  boardNoValue: "Nothing returned",
+  /** APPROVED as shown with the approved look (founder answer line 146): the board's pass stamp; its not-yet stamp is notYet. */
+  boardPassed: "Passed",
 } as const;
 
 /** SAMPLE: the four time-of-day presets and two weather presets, in the sample's order. */

@@ -1,8 +1,8 @@
 /**
  * A checked reader for backend's challenge catalog, lib/content/challenges.generated.json (written by
  * content:gen, gitignored): every island's challenges in island order, with each challenge's title, goal,
- * briefing, three hints, IB tag, wrapper, kind and starter files. Founder rulings 2026-12-13: after a pass, Next
- * leads through all of an island's challenges in island order.
+ * briefing, three hints, IB tag, wrapper, kind, visible test call and starter files. Founder rulings 2026-12-13:
+ * after a pass, Next leads through all of an island's challenges in island order.
  *
  * Pure by design: this module never imports the JSON. A server module reads the file and passes it to
  * parseChallengeCatalog, so the catalog never ships in a client bundle; tests/ui/challenges.test.ts fails if
@@ -30,6 +30,8 @@ const MAX_STARTER_FILES = 12;
 const HINT_COUNT = 3;
 const MAX_ORDER = 1_000;
 const MIN_CATALOG_VERSION = 1;
+/** A Java identifier: a method or parameter name in visibleCall. */
+const JAVA_IDENTIFIER = /^[A-Za-z_$][A-Za-z0-9_$]*$/;
 
 export const CHALLENGE_WRAPPERS = ["strategy-body", "none"] as const;
 export const CHALLENGE_KINDS = ["run", "method"] as const;
@@ -45,6 +47,16 @@ export interface ChallengeStarterFile {
   readonly readOnly: boolean;
 }
 
+/**
+ * What a method challenge's visible test calls (backend pin ed6c7bf): the method, which an engine test holds equal
+ * to what the visible case really calls, and its parameter names exactly as the starter declares them, in order.
+ * A run reply's run.call.args are the values in the same order.
+ */
+export interface ChallengeVisibleCall {
+  readonly method: string;
+  readonly params: readonly string[];
+}
+
 export interface Challenge {
   readonly id: string;
   readonly title: string;
@@ -55,6 +67,8 @@ export interface Challenge {
   readonly ib: IbTag;
   readonly wrapper: ChallengeWrapper;
   readonly kind: ChallengeKind;
+  /** Set exactly when kind is "method"; null on a run challenge. */
+  readonly visibleCall: ChallengeVisibleCall | null;
   readonly starter: readonly ChallengeStarterFile[];
 }
 
@@ -81,7 +95,8 @@ export class ChallengeCatalogError extends Error {
 
 const CATALOG_KEYS = ["catalogVersion", "islands"] as const;
 const ISLAND_KEYS = ["id", "name", "order", "challenges"] as const;
-const CHALLENGE_KEYS = ["id", "title", "goal", "briefing", "hints", "ib", "wrapper", "kind", "starter"] as const;
+const CHALLENGE_KEYS = ["id", "title", "goal", "briefing", "hints", "ib", "wrapper", "kind", "visibleCall", "starter"] as const;
+const VISIBLE_CALL_KEYS = ["method", "params"] as const;
 const IB_KEYS = ["primary", "secondary", "subskills"] as const;
 const FILE_KEYS = ["name", "content", "readOnly"] as const;
 
@@ -134,11 +149,28 @@ function readHints(read: FieldReader, value: unknown, path: string): readonly [s
   return [first, second, third];
 }
 
+function readJavaName(read: FieldReader, value: unknown, path: string): string {
+  const name = read.string(value, path);
+  if (!JAVA_IDENTIFIER.test(name)) read.fail(path, `"${name}" is not a Java name`);
+  return name;
+}
+
+/** A method challenge's visible call ({ method, params }); a run challenge's is null. Either the other way is drift. */
+function readVisibleCall(read: FieldReader, value: unknown, path: string, kind: ChallengeKind): ChallengeVisibleCall | null {
+  if (kind === "run") return value === null ? null : read.fail(path, "must be null on a run challenge");
+  if (value === null) return read.fail(path, "must name the method and parameters on a method challenge");
+  const call = exactRecord(read, value, path, VISIBLE_CALL_KEYS);
+  const params = read.array(call.params, `${path}.params`).map((param, index) => readJavaName(read, param, `${path}.params[${index}]`));
+  failOnRepeat(read, params, (index) => `${path}.params[${index}]`);
+  return { method: readJavaName(read, call.method, `${path}.method`), params };
+}
+
 function readChallenge(read: FieldReader, value: unknown, path: string): Challenge {
   const challenge = exactRecord(read, value, path, CHALLENGE_KEYS);
   const id = read.string(challenge.id, `${path}.id`);
   if (!CHALLENGE_ID.test(id) || id.length > CHALLENGE_ID_MAX_CHARS) read.fail(`${path}.id`, `"${id}" is not a lowercase hyphenated id of at most ${CHALLENGE_ID_MAX_CHARS} characters`);
   const wrapper = read.oneOf(challenge.wrapper, CHALLENGE_WRAPPERS, `${path}.wrapper`);
+  const kind = read.oneOf(challenge.kind, CHALLENGE_KINDS, `${path}.kind`);
   return {
     id,
     title: read.string(challenge.title, `${path}.title`),
@@ -147,7 +179,8 @@ function readChallenge(read: FieldReader, value: unknown, path: string): Challen
     hints: readHints(read, challenge.hints, `${path}.hints`),
     ib: readIbTag(read, challenge.ib, `${path}.ib`),
     wrapper,
-    kind: read.oneOf(challenge.kind, CHALLENGE_KINDS, `${path}.kind`),
+    kind,
+    visibleCall: readVisibleCall(read, challenge.visibleCall, `${path}.visibleCall`, kind),
     starter: readStarter(read, challenge.starter, `${path}.starter`, wrapper),
   };
 }

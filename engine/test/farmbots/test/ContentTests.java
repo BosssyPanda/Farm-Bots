@@ -154,12 +154,21 @@ final class ContentTests {
         });
 
         kit.test("content: every objective makes its visible case one past its hidden cases, so never a pinned edge case", () -> {
+            // Only these two draw their shown field by their own rule, so a correct program acts on it (founder ruling
+            // 2026-12-13, "A field where Bossy acts"); every other objective's visible case is its case caseCount.
+            List<String> ownShownField = new ArrayList<>();
             for (ObjectiveSpec spec : Content.registry().values()) {
                 int index = spec.caseCount();
                 equal(index, Harness.visibleIndex(spec), spec.id() + ": the visible index");
-                equal(spec.makeCase(CaseRng.forCase(Harness.VISIBLE_SEED, spec.id(), index), index).label(), Harness.visibleCase(spec).label(),
-                        spec.id() + ": the visible case is case " + index + " of the visible seed");
+                String visible = Harness.visibleCase(spec).label();
+                equal(spec.makeVisibleCase(CaseRng.forCase(Harness.VISIBLE_SEED, spec.id(), index), index).label(), visible,
+                        spec.id() + ": the visible case is makeVisibleCase " + index + " of the visible seed");
+                if (!spec.makeCase(CaseRng.forCase(Harness.VISIBLE_SEED, spec.id(), index), index).label().equals(visible)) {
+                    ownShownField.add(spec.id());
+                }
             }
+            ownShownField.sort(null);
+            equal(List.of("field-grader", "ripeness-check"), ownShownField, "the objectives whose shown field is not their case caseCount");
             // Both sort objectives pin a one-stall shelf at case 0; the visible shelf always has stalls to sort.
             for (String id : List.of("tidy-the-stalls", "pick-the-best")) {
                 int stalls = Harness.visibleCase(objective(id)).plot().shelf().length;
@@ -176,6 +185,18 @@ final class ContentTests {
                     equal(!kase.call().isRun(), declared,
                             spec.id() + " case " + index + ": a HARNESS rule (kind \"method\" in challenges.generated.json) exactly when the case calls a method");
                 }
+            }
+        });
+
+        kit.test("content: a method challenge's visible case calls the first method its HARNESS rules declare, which content:gen's visibleCall names", () -> {
+            for (ObjectiveSpec spec : Content.registry().values()) {
+                StructureRules.Rule first = spec.structureRules().stream().filter(rule -> rule.caller() == StructureRules.Caller.HARNESS).findFirst().orElse(null);
+                if (first == null) {
+                    continue;
+                }
+                // The results board names this method before any run (lib/content/challenges.generated.json, visibleCall).
+                equal(first.target(), Harness.visibleCase(spec).call().name(),
+                        spec.id() + ": the visible case calls the first HARNESS requiresMethod method; list the one it calls first in spec.json");
             }
         });
 

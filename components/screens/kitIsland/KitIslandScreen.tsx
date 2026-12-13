@@ -12,7 +12,8 @@
  * store, the sound plate to the settings store's mute (the audio bus follows it), Tour and Reset view to
  * camera requests for [world]'s camera, the code to the session's editor files through the kit editor (a
  * challenge opens on its last submitted code from the save, else its starter), the level, XP and coins to the save,
- * and what the clipboard covers to the world insets. The single-letter keys stay on until the Settings
+ * what the clipboard covers to the world insets, and a method challenge's results board to the session's replies
+ * (lib/ui/kit/board.ts). The single-letter keys stay on until the Settings
  * switch lands (cut until after the reset).
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from "react";
@@ -24,10 +25,11 @@ import type { PlayerFile } from "@/fixtures/engine/first-pass/types";
 import { KitEditor } from "@/lib/editor/KitEditor";
 import { requestMonaco } from "@/lib/editor/monacoLoad";
 import { requestCamera } from "@/lib/stores/cockpit";
-import { openChallenge, selectEditorFiles, setEditorFile, useSessionStore } from "@/lib/stores/session";
+import { openChallenge, selectEditorFiles, selectLastCall, selectLastRun, selectRunPhase, setEditorFile, useSessionStore } from "@/lib/stores/session";
 import { selectMuted, toggleMuted, useSettingsStore } from "@/lib/stores/settings";
 import { selectSkyCycle, selectSkyTime, selectSkyWeather, setCycle, setTime, setWeather, useSkyStore, type SkyTime } from "@/lib/stores/sky";
 import { codeFontFamily } from "@/lib/ui/fonts";
+import { kitBoard, type KitBoard } from "@/lib/ui/kit/board";
 import type { KitChallenge } from "@/lib/ui/kit/challenge";
 import { openingFiles } from "@/lib/ui/kit/openingCode";
 import { useClipboardFold, type ClipboardFold } from "@/lib/ui/kit/useClipboardFold";
@@ -66,6 +68,14 @@ export class RunKitKindMismatchError extends Error {
 /** The clipboard's stamp: "Fixture run" on the FIXTURE kit only, never on a player route. */
 function stampOf(kind: RunKitKind): string | null {
   return kind === "fixture" ? KIT_ISLAND_COPY.fixtureTag : null;
+}
+
+/** The results board for the open challenge (lib/ui/kit/board.ts), or null on a drone challenge. */
+function useBoard(challenge: KitChallenge): KitBoard | null {
+  const lastRun = useSessionStore(selectLastRun);
+  const lastCall = useSessionStore(selectLastCall(challenge.id));
+  const running = useSessionStore(selectRunPhase) === "waiting";
+  return kitBoard(challenge, { lastRun, lastCall, running });
 }
 
 interface EditorFile {
@@ -218,9 +228,10 @@ interface ScreenParts {
   readonly results: ResultsState;
   /** Next challenge on the results sheet; null on the island's last challenge. */
   readonly onNext: (() => void) | null;
+  readonly board: KitBoard | null;
 }
 
-function screenProps({ model, run, panels, code, sky, muted, results, onNext }: ScreenParts): KitScreenProps {
+function screenProps({ model, run, panels, code, sky, muted, results, onNext, board }: ScreenParts): KitScreenProps {
   const ticket = model.objective;
   if (ticket === null) throw new Error("the island kit screen has no objective to show");
   const plank = results.celebrating ? CELEBRATION_PLANK : plankOf(model);
@@ -245,6 +256,7 @@ function screenProps({ model, run, panels, code, sky, muted, results, onNext }: 
     },
     view: { onTour: () => requestCamera("tour"), onReset: () => requestCamera("reset") },
     veil: null,
+    board,
   };
 }
 
@@ -272,9 +284,10 @@ export function KitIslandScreen({ island, challenges, challengeParam, kitKind }:
   const code = useClipboard(model, file, panels, fold, stampOf(kitKind));
   const sky = useSky(panels);
   const muted = useSettingsStore(selectMuted);
+  const board = useBoard(objective);
   return (
     <div ref={root} data-kit-island={island.id}>
-      <KitScreen {...screenProps({ model, run, panels, code, sky, muted, results, onNext })} />
+      <KitScreen {...screenProps({ model, run, panels, code, sky, muted, results, onNext, board })} />
     </div>
   );
 }

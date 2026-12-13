@@ -16,7 +16,7 @@ import { defineConfig } from "@playwright/test";
 const PORT = Number(process.env.PLAYWRIGHT_PORT ?? 3002);
 
 /** Specs that take their main width from the project. */
-const EVERY_WIDTH = ["**/qa/smoke.pw.ts", "**/ui/kit.pw.ts"];
+const EVERY_WIDTH = ["**/qa/smoke.pw.ts", "**/ui/kit.pw.ts", "**/ui/resultsBoard.pw.ts", "**/ui/layoutBossy.pw.ts", "**/ui/layoutMethod.pw.ts"];
 
 export default defineConfig({
   testDir: "e2e",

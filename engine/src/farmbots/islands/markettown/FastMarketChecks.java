@@ -114,6 +114,23 @@ public final class FastMarketChecks implements ObjectiveChecks {
         return Plot.of(1, 1);
     }
 
+    /** The target's index on the board, or NOT_FOUND when the board lacks it. */
+    private static int indexOn(int[] prices, int target) {
+        int index = NOT_FOUND;
+        for (int i = 0; i < prices.length; i++) {
+            if (prices[i] == target) {
+                index = i;
+            }
+        }
+        return index;
+    }
+
+    /** run.call.expected: the target's index on the board, or -1, as foundThePrice judges. */
+    @Override
+    public Object expected(Case kase) {
+        return indexOn(kase.plot().ledger(), kase.call().args().get(TARGET_ARG).intValue());
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("found-the-price", "Wrong result", FastMarketChecks::foundThePrice),
@@ -122,14 +139,8 @@ public final class FastMarketChecks implements ObjectiveChecks {
 
     /** The method returned the target's index on the board, or -1 when the board lacks it. */
     private static void foundThePrice(CaseState state, CheckResult result) {
-        int[] prices = state.plot().ledger();
         int target = state.call().args().get(TARGET_ARG).intValue();
-        int expected = NOT_FOUND;
-        for (int i = 0; i < prices.length; i++) {
-            if (prices[i] == target) {
-                expected = i;
-            }
-        }
+        int expected = indexOn(state.plot().ledger(), target);
         int answer = state.returnedInt();
         if (answer == expected) {
             result.pass();

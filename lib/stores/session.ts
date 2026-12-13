@@ -1,7 +1,8 @@
 /**
  * Session store (AGENTS.md 6.4): where the player is in the edit, run, replay loop, plus the UI state
  * the loop keeps for this visit (brief-ui-w3d step 3): each opened challenge's editor files, the latest
- * reply's replay for [world]'s stage and the latest reply itself for the results card. Progress is not
+ * reply's replay for [world]'s stage, the latest reply itself for the results card, and each challenge's
+ * latest visible call for the results board. Progress is not
  * here: the screens read it from the save store (lib/ui/saveProgress.ts), which backend's run
  * controller commits, and the FIXTURE outcome lives in the kit (lib/ui/run/kit.ts). The loop service
  * (lib/ui/loop.ts) drives this store; nothing here calls the network or writes the save.
@@ -50,6 +51,11 @@ export interface SessionState {
   /** The latest reply, for the results card; null before the first. */
   readonly lastRun: RunDone | null;
   /**
+   * The latest visible call each challenge's replies carried this visit, by objective id: the results board's call
+   * line after a reply with none (a compile error). A reply with no call leaves its challenge's entry as it was.
+   */
+  readonly lastCalls: Readonly<Partial<Record<string, VisibleCall>>>;
+  /**
    * The save's suggested island for [world]'s stage, which reads this store
    * (components/world/stage/stageInputs.ts): a copy that connectSave (lib/ui/saveHooks.ts) keeps
    * equal to suggestedIsland over the save store; null until the save is read or while it would not
@@ -63,7 +69,7 @@ const NO_REPLAY: StageReplay = Object.freeze({ run: null, islandId: null, key: "
 let replies = 0;
 
 function initialSession(): SessionState {
-  return { sessionPhase: "editing", errorMessage: null, editorFiles: {}, stageReplay: NO_REPLAY, lastRun: null, suggestedNext: null };
+  return { sessionPhase: "editing", errorMessage: null, editorFiles: {}, stageReplay: NO_REPLAY, lastRun: null, lastCalls: {}, suggestedNext: null };
 }
 
 export class SessionTransitionError extends Error {
@@ -96,7 +102,7 @@ export function transitionSession(to: SessionPhase, errorMessage?: string): void
   useSessionStore.setState({ sessionPhase: to, errorMessage: null });
 }
 
-/** A new session: the phase, editor files, stage replay, last reply and stage suggestion all start over. */
+/** A new session: the phase, editor files, stage replay, last reply, last calls and stage suggestion all start over. */
 export function resetSession(): void {
   useSessionStore.setState(initialSession(), true);
 }
@@ -138,8 +144,9 @@ function replayPart(run: RunPart | null): ReplayRunPart | null {
 
 /**
  * Records a finished run for the screens: the reply becomes the stage's fresh replay and the results
- * card's last reply. It never touches progress: the run controller committed the save, or chose not
- * to, before the reply arrived (contract: UI code never writes the save from a reply).
+ * card's last reply, and its visible call, if it has one, its challenge's last call. It never touches
+ * progress: the run controller committed the save, or chose not to, before the reply arrived (contract:
+ * UI code never writes the save from a reply).
  */
 export function recordRun(done: RunDone, islandId: IslandId): void {
   replies += 1;
@@ -149,7 +156,10 @@ export function recordRun(done: RunDone, islandId: IslandId): void {
     key: `reply-${replies}`,
     autoplay: true,
   };
-  useSessionStore.setState({ stageReplay, lastRun: done });
+  const call = done.response.run?.call ?? null;
+  const { lastCalls } = useSessionStore.getState();
+  const calls = call === null ? lastCalls : { ...lastCalls, [done.submission.objectiveId]: call };
+  useSessionStore.setState({ stageReplay, lastRun: done, lastCalls: calls });
 }
 
 /**
@@ -183,6 +193,11 @@ export const selectStageReplay = (state: SessionState): StageReplay => state.sta
 export const selectLastRun = (state: SessionState): RunDone | null => state.lastRun;
 /** The latest reply's visible call, for the results card slot (brief-ui-w3d step 5): null without one. */
 export const selectLastRunCall = (state: SessionState): VisibleCall | null => state.lastRun?.response.run?.call ?? null;
+
+/** The latest visible call the objective's replies carried this visit (see SessionState.lastCalls), or null. */
+export function selectLastCall(objectiveId: string): (state: SessionState) => VisibleCall | null {
+  return (state) => state.lastCalls[objectiveId] ?? null;
+}
 
 export function selectRunPhase(state: SessionState): RunPhase {
   if (state.sessionPhase === "submitting") return "waiting";

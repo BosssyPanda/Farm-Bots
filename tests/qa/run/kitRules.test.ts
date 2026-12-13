@@ -302,10 +302,10 @@ describe("run.call", () => {
   it("comes through for split-the-harvest, from the real reference and starter replies", async () => {
     const kit = freshKit();
     const passed = await run(kit, "split-the-harvest", "pass", "public int fullBaskets(int crops, int basketSize) { return crops / basketSize; }");
-    expect(passed.response.run?.call).toEqual({ method: "fullBaskets", args: ["401", "1"], returned: "401" });
+    expect(passed.response.run?.call).toEqual({ method: "fullBaskets", args: ["401", "1"], returned: "401", expected: "401" });
     expect(passed.saveCommitted).toBe(true);
     const failed = await run(kit, "split-the-harvest", "fail", "public int fullBaskets(int crops, int basketSize) { return 0; }");
-    expect(failed.response.run?.call).toEqual({ method: "fullBaskets", args: ["401", "1"], returned: "0" });
+    expect(failed.response.run?.call).toEqual({ method: "fullBaskets", args: ["401", "1"], returned: "0", expected: "401" });
   });
 
   it("is null for first-sprout, a strategy body", async () => {

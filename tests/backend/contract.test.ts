@@ -182,10 +182,23 @@ describe("run submission (the /api/run body)", () => {
     expect(parseRunSubmission(submission({ wrapper: "none", files })).ok).toBe(false);
   });
 
-  it("accepts 12 files with wrapper none, a debug or drill mode and an object save", () => {
+  it("accepts 12 files with wrapper none, a debug mode and an object save", () => {
     const files = Array.from({ length: 12 }, (_, k) => ({ name: k === 0 ? "Strategy.java" : `Part${k}.java`, content: "" }));
-    expect(parseRunSubmission(submission({ wrapper: "none", files, mode: "drill", save: { schema: 2 } })).ok).toBe(true);
+    expect(parseRunSubmission(submission({ wrapper: "none", files, save: { schema: 2 } })).ok).toBe(true);
     expect(parseRunSubmission(submission({ mode: "debug" })).ok).toBe(true);
+  });
+});
+
+describe("a drill submission (a step run)", () => {
+  it("takes a step id and save null, and refuses an objective id, free-plot, a longer id and a save", () => {
+    expect(parseRunSubmission(submission({ mode: "drill", objectiveId: "B2.3.1/tweak" })).ok).toBe(true);
+    expect(parseRunSubmission(submission({ mode: "drill", objectiveId: "B2.3.4/write-2" })).ok).toBe(true);
+    for (const objectiveId of ["first-sprout", "free-plot", "B2.3.1", "B2.3.1/Tweak", "B2.3.1/tweak/x", `B2.3.1/${"a".repeat(129)}`]) {
+      expect(parseRunSubmission(submission({ mode: "drill", objectiveId })).ok, objectiveId).toBe(false);
+    }
+    expect(parseRunSubmission(submission({ mode: "drill", objectiveId: "B2.3.1/tweak", save: { schema: 3 } })).ok).toBe(false);
+    expect(parseRunSubmission(submission({ mode: "run", objectiveId: "B2.3.1/tweak" })).ok).toBe(false);
+    expect(parseRunSubmission(submission({ mode: "debug", objectiveId: "B2.3.1/tweak" })).ok).toBe(false);
   });
 });
 
@@ -233,6 +246,7 @@ describe("engine envelope", () => {
       method: "fullBaskets",
       args: ["18", "4"],
       returned: "4",
+      expected: "4",
       ...extra,
     });
     const parsedCall = (value: unknown) => parseEnvelope(line(envelope({}, { call: value })), request());
@@ -240,15 +254,25 @@ describe("engine envelope", () => {
     it("accepts null, a call with a return value, a void or unreturned call, and the engine objects' names", () => {
       expect(parsedCall(null).ok).toBe(true);
       const parsed = parsedCall(call());
-      expect(parsed.ok && parsed.value.run?.call).toEqual({ method: "fullBaskets", args: ["18", "4"], returned: "4" });
+      expect(parsed.ok && parsed.value.run?.call).toEqual({ method: "fullBaskets", args: ["18", "4"], returned: "4", expected: "4" });
       expect(parsedCall(call({ returned: null })).ok).toBe(true);
       expect(parsedCall(call({ method: "find", args: ["ledger", "{1, 2}", "\"a\\n\"", "Double.NaN"], returned: "-1" })).ok).toBe(true);
       expect(parsedCall(call({ args: [] })).ok).toBe(true);
     });
 
-    it("accepts a return value of 1,000 characters plus the marker and refuses a longer one", () => {
-      expect(parsedCall(call({ returned: `${"1".repeat(MAX_CALL_RETURNED_CHARS)}\u2026` })).ok).toBe(true);
-      expect(parsedCall(call({ returned: "1".repeat(MAX_CALL_RETURNED_CHARS + 2) })).ok).toBe(false);
+    it("carries the expected value: a literal like returned, or null when the checks name no single right value", () => {
+      const wrong = parsedCall(call({ returned: "5", expected: "4" }));
+      expect(wrong.ok && wrong.value.run?.call?.expected).toBe("4");
+      const none = parsedCall(call({ args: ["{3, 1, 2}"], returned: "{1, 2, 3}", expected: null }));
+      expect(none.ok && none.value.run?.call?.expected).toBeNull();
+      expect(parsedCall(call({ returned: null, expected: "true" })).ok).toBe(true);
+    });
+
+    it("accepts a return value or expected value of 1,000 characters plus the marker and refuses a longer one", () => {
+      for (const key of ["returned", "expected"]) {
+        expect(parsedCall(call({ [key]: `${"1".repeat(MAX_CALL_RETURNED_CHARS)}\u2026` })).ok, key).toBe(true);
+        expect(parsedCall(call({ [key]: "1".repeat(MAX_CALL_RETURNED_CHARS + 2) })).ok, key).toBe(false);
+      }
     });
 
     it("refuses a missing call key, a missing member, wrong types and extra keys", () => {
@@ -259,6 +283,9 @@ describe("engine envelope", () => {
         without(call(), "method"),
         without(call(), "args"),
         without(call(), "returned"),
+        without(call(), "expected"),
+        call({ expected: 4 }),
+        call({ expected: undefined }),
         call({ method: 5 }),
         call({ args: "18" }),
         call({ args: [18, 4] }),
@@ -274,9 +301,27 @@ describe("engine envelope", () => {
     });
   });
 
-  it("accepts a drill envelope with a verdict and no run, and an objective run with both", () => {
-    expect(parseEnvelope(line(envelope({ run: null, verdict: verdict(true), meta: { engineHash: HASH, elapsedMs: 9, frameBytes: 0 } })), request({ mode: "drill" })).ok).toBe(true);
+  it("accepts a step drill's envelope with the case 0 run and a verdict, as an objective run's", () => {
+    const drill = request({ mode: "drill", objectiveId: "B2.3.1/tweak" });
+    expect(parseEnvelope(line(envelope({ objectiveId: "B2.3.1/tweak", verdict: verdict(true) })), drill).ok).toBe(true);
+    expect(parseEnvelope(line(envelope({ objectiveId: "B2.3.1/tweak", verdict: verdict(false) })), drill).ok).toBe(true);
     expect(parseEnvelope(line(envelope({ verdict: verdict(false) })), request()).ok).toBe(true);
+  });
+
+  it("accepts a step drill's runtime_error with the error in its run part, and a time_limit in the reference phase with neither", () => {
+    const drill = request({ mode: "drill", objectiveId: "B2.3.1/write" });
+    const crashed = envelope({ objectiveId: "B2.3.1/write", status: "runtime_error", verdict: verdict(false) }, { runtimeError: { type: "ArithmeticException", message: "/ by zero", file: "Strategy.java", line: 3 } });
+    expect(parseEnvelope(line(crashed), drill).ok).toBe(true);
+    const early = envelope({
+      runId: null,
+      objectiveId: null,
+      status: "time_limit",
+      run: null,
+      verdict: null,
+      diagnostics: [{ code: "time-limit", file: null, line: 0, col: 0, endLine: 0, endCol: 0, message: "The program did not start running before the time limit." }],
+      meta: { engineHash: HASH, elapsedMs: 6_250, frameBytes: 0 },
+    });
+    expect(parseEnvelope(line(early), drill).ok).toBe(true);
   });
 
   it("accepts the engine's own infra_error (null ids, one infra diagnostic) and a time_limit before the request was read", () => {
@@ -359,13 +404,14 @@ describe("engine envelope", () => {
     ["a verdict that passed with a failed check", envelope({ verdict: { ...verdict(false), passed: true } })],
     ["a verdict without completes first", envelope({ verdict: { ...verdict(true), checks: [{ id: "sorted", passed: true, message: null }] } })],
     ["a seed above 2^53 - 1", envelope({ verdict: { ...verdict(true), seed: 2 ** 53 } })],
-    ["a drill envelope with a run", envelope({ verdict: verdict(true) })],
+    ["a drill envelope without a run", envelope({ objectiveId: "B2.3.1/tweak", run: null, verdict: verdict(true), meta: { engineHash: HASH, elapsedMs: 9, frameBytes: 0 } })],
+    ["a drill envelope without a verdict", envelope({ objectiveId: "B2.3.1/tweak", verdict: null })],
     ["an engineHash that is not 16 hex characters", envelope({ meta: { engineHash: "xyz", elapsedMs: 1, frameBytes: 1 } })],
     ["a delta the engine does not write yet", envelope({ delta: {} })],
     ["an unknown top-level key", envelope({ extra: 1 })],
     ["v 1", envelope({ v: 1 })],
   ])("refuses %s", (label, value) => {
-    const forRequest = label.startsWith("a drill envelope") ? request({ mode: "drill" }) : request();
+    const forRequest = label.startsWith("a drill envelope") ? request({ mode: "drill", objectiveId: "B2.3.1/tweak" }) : request();
     expect(parseEnvelope(line(value), forRequest).ok).toBe(false);
   });
 

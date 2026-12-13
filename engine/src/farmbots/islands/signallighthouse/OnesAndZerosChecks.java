@@ -206,6 +206,25 @@ public final class OnesAndZerosChecks implements ObjectiveChecks {
         return number + " has the hex digit values " + values + " (10 is A, 11 is B, 12 is C, 13 is D, 14 is E, 15 is F)";
     }
 
+    /** run.call.expected: the number written in binary or hex (capitals, no leading zeros), or the number the text holds, as the checks judge. */
+    @Override
+    public Object expected(Case kase) {
+        String method = kase.call().name();
+        if (method.equals(TO_BINARY)) {
+            return write(kase.call().args().get(0).intValue(), BINARY);
+        }
+        if (method.equals(FROM_BINARY)) {
+            return read(kase.call().args().get(0).stringValue(), BINARY);
+        }
+        if (method.equals(TO_HEX)) {
+            return write(kase.call().args().get(0).intValue(), HEX);
+        }
+        if (method.equals(FROM_HEX)) {
+            return read(kase.call().args().get(0).stringValue(), HEX);
+        }
+        return null;
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("to-binary-right", "Wrong binary", OnesAndZerosChecks::toBinaryRight),

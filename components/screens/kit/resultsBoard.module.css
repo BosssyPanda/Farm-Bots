@@ -1,0 +1,180 @@
+/*
+ * The results board: the founder's wooden signboard (answers 2026-12-13, line 146), a plank on two posts at the
+ * bottom left with a paper notice nailed to it. Kit materials only: wood, paper, stamp; no glass, no blur, hard
+ * shadows only, no motion. The colours are the kit's (kit.module.css, .root and the pass sheet): ink #2B1D14, paper
+ * #FAF4E6, cream letters #FFF6E3 on the plank (4.78:1 on its lightest board, #95623A), labels #6B5A4A on paper
+ * (6.01:1), the approved stamp's green #2F7D3A (4.65:1 on paper) and the tag's red #B4401F (5.18:1 on paper).
+ * The board sits inside the kit root, so --plank, --display and --mono come from there.
+ *
+ * Place: fixed at the bottom left; its box holds the posts, so its bounding box is the whole sign. The posts end
+ * 104 px above the window's bottom edge, clear of the Tour and Reset view planks.
+ * Width: 380 px, narrowed on small windows so its right edge keeps more than 12 px from the pass sheet's frame
+ * (432 px wide, centred, its frame 13 px outside it): min(380px, 50vw - 280px), 232 px at 1024 px. Below 1280 px
+ * the type steps down (the call to 14 px) and the call wraps.
+ */
+.board {
+  position: absolute;
+  left: 32px;
+  bottom: 104px;
+  width: min(380px, calc(50vw - 280px));
+  padding-bottom: 52px; /* the posts */
+  pointer-events: none;
+  color: #2B1D14;
+  font-family: var(--display);
+  transform: rotate(-1deg);
+}
+
+/* the two posts it stands on */
+.board::before,
+.board::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  width: 18px;
+  height: 52px;
+  background: linear-gradient(90deg, #95623A 0 40%, #6B4528 40% 52%, #855631 52% 100%);
+  border: 3px solid #2B1D14;
+  border-top: 0;
+}
+.board::before { left: 52px; }
+.board::after { right: 52px; }
+
+/* the plank */
+.face {
+  padding: 8px 12px 12px;
+  background: var(--plank);
+  border: 3px solid #2B1D14;
+  border-radius: 5px;
+  box-shadow: 0 4px 0 #2B1D14, inset 0 2px 0 rgba(255, 255, 255, 0.2);
+}
+
+.title {
+  margin: 0;
+  padding: 0 4px 7px;
+  font-family: var(--display);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 20px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #FFF6E3;
+  text-shadow: 0 2px 0 rgba(43, 29, 20, 0.6);
+}
+
+/* the paper notice, nailed at its two top corners */
+.card {
+  position: relative;
+  padding: 8px 14px 6px;
+  background: #FAF4E6;
+  border: 3px solid #2B1D14;
+  border-radius: 3px;
+  box-shadow: 0 3px 0 rgba(43, 29, 20, 0.45);
+}
+.card::before,
+.card::after {
+  content: '';
+  position: absolute;
+  top: 5px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #8A8F96;
+  box-shadow: inset 0 -2px 0 #2B1D14;
+}
+.card::before { left: 5px; }
+.card::after { right: 5px; }
+
+/* the call and the values wrap rather than hide; a very long literal stops at three lines (the printout has it all) */
+.call,
+.value {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+.call {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 26px;
+}
+.call code { font: inherit; }
+/* before any result the line is the method with its parameter names, in the label colour */
+.board[data-state='ready'] .call { color: #6B5A4A; }
+
+.rows { margin: 6px 0 0; padding: 0; }
+/* no single expected value: the Expected row is left off and its height (one row) kept */
+.short { padding-bottom: 36px; }
+
+.row {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  min-height: 36px;
+  padding: 6px 0 4px;
+  border-top: 2px solid #DDD3BE;
+}
+
+.label {
+  flex: none;
+  width: 84px;
+  font-family: var(--display);
+  font-size: 15px;
+  font-weight: 600;
+  color: #6B5A4A;
+}
+
+.value {
+  min-width: 0;
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 24px;
+}
+/* "Nothing returned" is a word, not a Java value */
+.word {
+  font-family: var(--display);
+  font-size: 15px;
+  font-weight: 600;
+  color: #6B5A4A;
+}
+.wrong { color: #B4401F; }
+
+.foot {
+  display: flex;
+  justify-content: flex-end;
+  min-height: 44px;
+  margin: 2px 0 0;
+}
+
+/* the approved stamp: the pass sheet's double border, rotated */
+.stamp {
+  display: inline-block;
+  padding: 3px 12px 2px;
+  border: 4px double currentColor;
+  border-radius: 6px;
+  font-family: var(--display);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 28px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  transform: rotate(-4deg);
+}
+.passed { color: #2F7D3A; }
+.not-yet { color: #B4401F; }
+
+/* small windows: the board narrows with the window (see .board), so the type steps down; nothing under 14 px */
+@media (max-width: 1279.98px) {
+  .card { padding: 8px 10px 6px; }
+  .call { font-size: 14px; line-height: 20px; }
+  .row { gap: 8px; }
+  .label { width: 70px; font-size: 14px; }
+  .value { font-size: 16px; line-height: 22px; }
+  .word { font-size: 14px; }
+  .stamp { font-size: 18px; line-height: 24px; }
+}

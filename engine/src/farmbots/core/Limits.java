@@ -43,6 +43,11 @@ public final class Limits {
     public static final long CASE_DEADLINE_MILLIS = 250;
     /** A case's ticks unless its objective sets its own: one day, as in run mode. */
     public static final int CASE_TICK_LIMIT = 5_000;
+    /** Mini-cases of a lesson step (backend item U2): the step's fixed visible case plus two hidden ones; objectives keep MIN_CASES. */
+    public static final int STEP_CASES = 3;
+    /** A step id as a drill request names it: concept code, a slash, the step's kind (docs/design/u2-step-runs.md). */
+    public static final String STEP_RUN_ID_PATTERN = "[A-Za-z0-9._-]{1,64}/[a-z]+(-[0-9]+)?";
+    public static final int MAX_STEP_RUN_ID_CHARS = 128;
     /** The largest run seed: 2^53 - 1, so the verdict's seed survives a JavaScript number. */
     public static final long MAX_SEED = (1L << 53) - 1;
     /**

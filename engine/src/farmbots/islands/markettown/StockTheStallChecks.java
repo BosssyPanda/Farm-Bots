@@ -61,6 +61,35 @@ public final class StockTheStallChecks implements ObjectiveChecks {
         return new Case("the prices " + Values.list(prices), Plot.of(length, 1), Call.method(method, Call.of(prices)));
     }
 
+    /** run.call.expected: the prices' sum, lowest or highest, by method, as the checks judge. */
+    @Override
+    public Object expected(Case kase) {
+        int[] prices = kase.call().args().get(0).intArray();
+        String method = kase.call().name();
+        if (method.equals(TOTAL)) {
+            int sum = 0;
+            for (int price : prices) {
+                sum += price;
+            }
+            return sum;
+        }
+        if (method.equals(LOWEST)) {
+            int lowest = prices[0];
+            for (int price : prices) {
+                lowest = Math.min(lowest, price);
+            }
+            return lowest;
+        }
+        if (method.equals(HIGHEST)) {
+            int highest = prices[0];
+            for (int price : prices) {
+                highest = Math.max(highest, price);
+            }
+            return highest;
+        }
+        return null;
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("total-adds-up", "Wrong total", StockTheStallChecks::totalAddsUp),

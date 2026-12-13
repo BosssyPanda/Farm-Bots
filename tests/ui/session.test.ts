@@ -6,7 +6,9 @@ import {
   openChallenge,
   recordRun,
   resetSession,
+  clearRun,
   selectEditorFiles,
+  selectLastCall,
   selectLastRun,
   selectLastRunCall,
   selectRunPhase,
@@ -42,8 +44,9 @@ beforeEach(() => {
 });
 
 describe("session store: UI state only (progress lives in the save)", () => {
-  it("starts with no editor files, no replay, no last run and no stage suggestion, and holds nothing else", () => {
-    expect(Object.keys(state()).sort()).toEqual(["editorFiles", "errorMessage", "lastRun", "sessionPhase", "stageReplay", "suggestedNext"]);
+  it("starts with no editor files, no replay, no last run, no last calls and no stage suggestion, and holds nothing else", () => {
+    expect(Object.keys(state()).sort()).toEqual(["editorFiles", "errorMessage", "lastCalls", "lastRun", "sessionPhase", "stageReplay", "suggestedNext"]);
+    expect(selectLastCall(WHOLE_FILE)(state())).toBeNull();
     expect(selectEditorFiles(OBJECTIVE)(state())).toBeNull();
     expect(selectLastRun(state())).toBeNull();
     expect(selectLastRunCall(state())).toBeNull();
@@ -89,6 +92,23 @@ describe("session store: UI state only (progress lives in the save)", () => {
     recordRun(crashed, "home-farm");
     expect(selectLastRunCall(state())).toEqual(crashed.response.run?.call);
     expect(selectLastRunCall(state())?.method).toMatch(/^\w+$/);
+  });
+
+  it("keeps each challenge's latest visible call for the results board: a reply with none leaves it as it was", async () => {
+    openChallenge(getObjective(WHOLE_FILE));
+    const submission = buildSubmission(getObjective(WHOLE_FILE));
+    const failed = await ran("fail", submission);
+    recordRun(failed, "home-farm");
+    expect(failed.response.run?.call).not.toBeNull();
+    expect(selectLastCall(WHOLE_FILE)(state())).toEqual(failed.response.run?.call);
+    recordRun(await ran("compile-error", submission), "home-farm");
+    expect(selectLastRunCall(state())).toBeNull();
+    expect(selectLastCall(WHOLE_FILE)(state())).toEqual(failed.response.run?.call);
+    expect(selectLastCall(OBJECTIVE)(state())).toBeNull();
+    clearRun();
+    expect(selectLastCall(WHOLE_FILE)(state())).toEqual(failed.response.run?.call);
+    resetSession();
+    expect(selectLastCall(WHOLE_FILE)(state())).toBeNull();
   });
 
   it("holds the stage's copy of the save's suggested island, for [world]'s stage", () => {

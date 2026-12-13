@@ -78,10 +78,12 @@ describe("parseRunReply", () => {
   });
 
   it("refuses a reply whose shape does not fit the submission's mode", () => {
-    // A drill reply carries no run; a run-mode submission's ok reply must.
+    // A step drill's ok reply carries the case 0 replay and a verdict, as a run-mode reply does.
     expect(refused(200, envelope(sub, { overrides: { run: null } }))).toMatch(/run/);
-    const drill = submission({ mode: "drill" });
-    expect(refused(200, envelope(drill), drill)).toMatch(/run/);
+    const drill = submission({ mode: "drill", objectiveId: "B2.3.1/tweak" });
+    expect(refused(200, envelope(drill, { overrides: { run: null } }), drill)).toMatch(/run/);
+    expect(refused(200, envelope(drill, { overrides: { verdict: null } }), drill)).toMatch(/verdict/);
+    expect(parseRunReply(200, JSON.stringify(envelope(drill)), drill).ok).toBe(true);
   });
 
   it("refuses junk: not JSON, not an object, the wrong shape, a bad runId", () => {

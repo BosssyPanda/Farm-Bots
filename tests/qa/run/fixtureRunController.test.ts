@@ -1,8 +1,8 @@
 // @vitest-environment node
 import { describe, expect, expectTypeOf, it, vi } from "vitest";
 import firstSproutReference from "@/fixtures/engine/backend/envelopes/first-sprout.reference.json";
-import { FixtureReplyError, type FixtureOutcome } from "@/lib/ui/run/fixtureReplies";
-import { FIXTURE_DELAY_MS, FixtureRunController } from "@/lib/ui/run/fixtureRunController";
+import { FixtureReplyError, buildFixtureReply, checked, type FixtureOutcome } from "@/lib/ui/run/fixtureReplies";
+import { FIXTURE_DELAY_MS, FixtureRunController, type FixtureReplyBuilder } from "@/lib/ui/run/fixtureRunController";
 import { INFRA_ERROR_MESSAGE } from "@/lib/ui/run/strings";
 import {
   isPassing,
@@ -305,8 +305,11 @@ describe("FixtureRunController", () => {
   });
 
   it("lands a reply that fails parseEnvelope as infra_error and keeps the FixtureReplyError", async () => {
-    const controller = new FixtureRunController({ outcome: () => "pass", delayMs: 0 });
-    const end = await accepted(controller.submit({ ...SUBMISSION, mode: "drill" })).ended;
+    // The real builder's reply plus a key outside the contract, checked the way the builder checks every reply.
+    const buildReply: FixtureReplyBuilder = async (outcome, submission, runId) =>
+      checked({ ...(await buildFixtureReply(outcome, submission, runId)), extra: true }, submission, runId, "test-source.json");
+    const controller = new FixtureRunController({ outcome: () => "pass", delayMs: 0, buildReply });
+    const end = await accepted(controller.submit(SUBMISSION)).ended;
     if (end.kind !== "done") throw new Error("aborted");
     expect(end.state.saveCommitted).toBe(false);
     expect(end.state.response).toMatchObject({ status: "infra_error", runId: null, objectiveId: null, run: null });

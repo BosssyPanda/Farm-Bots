@@ -2,6 +2,7 @@ package farmbots.tools;
 
 import farmbots.cli.MiniJson;
 import farmbots.content.Content;
+import farmbots.content.StepIndex;
 import farmbots.harness.ObjectiveSpec;
 import farmbots.verify.AllowList;
 import farmbots.verify.FeatureSet;
@@ -23,6 +24,7 @@ import java.util.SortedSet;
 import java.util.TimeZone;
 import java.util.TreeSet;
 import java.util.function.Consumer;
+import java.util.function.Function;
 
 /**
  * The engine half of content:lint and content:verify (M1 step 5a; AGENTS.md §5.3 rules R1-R5, §5.8; STYLE.md).
@@ -97,7 +99,19 @@ public final class ContentTool {
         });
     }
 
+    /** As above for a plan with lesson steps: steps maps a step id to the engine's JSON for it (StepIndex::json in production). */
+    public static ToolReport checkWithSteps(String mode, Plan plan, Map<String, ObjectiveSpec> registry, Map<String, FeatureSet.Unlock> features,
+            Function<String, String> steps) {
+        return checkAll(mode, plan, registry, features, steps, line -> {
+        });
+    }
+
     static ToolReport check(String mode, Plan plan, Map<String, ObjectiveSpec> registry, Map<String, FeatureSet.Unlock> features, Consumer<String> sink) {
+        return checkAll(mode, plan, registry, features, StepIndex::json, sink);
+    }
+
+    static ToolReport checkAll(String mode, Plan plan, Map<String, ObjectiveSpec> registry, Map<String, FeatureSet.Unlock> features,
+            Function<String, String> steps, Consumer<String> sink) {
         if (!MODES.contains(mode)) {
             throw new IllegalArgumentException("mode must be lint, verify or verdicts, not " + mode);
         }
@@ -105,7 +119,7 @@ public final class ContentTool {
         Locale.setDefault(Locale.ROOT);
         TimeZone.setDefault(TimeZone.getTimeZone(UTC));
         ToolReport report = new ToolReport(sink);
-        new ContentChecker(mode, plan, registry, features, report).run();
+        new ContentChecker(mode, plan, registry, features, steps, report).run();
         return report;
     }
 

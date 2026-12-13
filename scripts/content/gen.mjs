@@ -17,7 +17,8 @@
 // Lesson steps (backend item U2, docs/design/u2-step-runs.md) add three more outputs: StepIndex.java (one compact
 // JSON constant per server-run step: what the engine needs to run it), the slim registry's `steps` (each concept's
 // step ids in walk order, which feeds `stepsOf`) and lib/content/steps/<island>.generated.json (what the browser
-// shows for each server-run step of an island that has any).
+// shows for each written step of an island that has any: the server-run steps and, from items U3 and U4, the
+// browser-checked ones (watch, predict, fill), which have no StepIndex entry and no catalog entry).
 //
 // One source of truth for grow ticks: farmbots.api.Crop (Java) -> the catalog and ContentIndex. The
 // engine's tests compare ContentIndex.cropGrowTicks() with Crop.values(), so a parser slip fails there.
@@ -32,7 +33,8 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, w
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { checksClass, islandPackage, loadContent } from "./lib.mjs";
-import { stepCatalogEntry, stepClientBody, stepEnginePayload } from "./steps.mjs";
+import { browserStepClientBody } from "./browser-steps.mjs";
+import { SERVER_KINDS, stepCatalogEntry, stepClientBody, stepEnginePayload } from "./steps.mjs";
 
 export { loadContent };
 
@@ -233,7 +235,8 @@ export function buildRegistry(catalog) {
  * The challenge list play's screens read on the server (founder ruling 2026-12-13, "More challenges in a row"): every
  * island in order with only its id, name and order, and its challenges in island.json order with what a challenge
  * screen shows. kind is "method" when the spec declares a method the harness calls (a HARNESS requiresMethod rule: no
- * drone frames, no ticks), else "run"; the engine's content tests check that this rule and the cases' call agree.
+ * drone frames, no ticks), else "run"; the engine's content tests check that this rule and the cases' call agree. A
+ * method challenge's visibleCall names the method its visible test calls and that method's parameter names; null for run.
  * Derived from the catalog, so it cannot drift from it. Throws ContentError for a challenge without its 3 hints.
  */
 export function buildChallenges(catalog, content) {
@@ -255,7 +258,7 @@ export function buildChallenges(catalog, content) {
 }
 
 function challengeEntry(objective, spec) {
-  const harnessCalls = spec.structureRules.some((rule) => rule.kind === "requiresMethod" && rule.caller === "harness");
+  const harnessRules = spec.structureRules.filter((rule) => rule.kind === "requiresMethod" && rule.caller === "harness");
   return {
     id: objective.id,
     title: objective.title,
@@ -264,9 +267,39 @@ function challengeEntry(objective, spec) {
     hints: [...objective.hints],
     ib: { primary: objective.ib.primary, secondary: [...objective.ib.secondary], subskills: [...objective.ib.subskills] },
     wrapper: objective.wrapper,
-    kind: harnessCalls ? "method" : "run",
+    kind: harnessRules.length > 0 ? "method" : "run",
+    visibleCall: harnessRules.length > 0 ? visibleCall(objective, harnessRules[0]) : null,
     starter: objective.starter.map(({ name, content, readOnly }) => ({ name, content, readOnly })),
   };
+}
+
+/**
+ * The method the visible test calls and its parameter names, for the results board before any run (play lane's
+ * request, 2026-12-13): {method, params}. The visible case calls the first method the spec's HARNESS requiresMethod
+ * rules declare (the engine's content tests hold every objective to it); the names come from that method's declaration
+ * in the starter files, comments removed, whose parameter types must be the rule's. Throws ContentError otherwise.
+ */
+function visibleCall(objective, rule) {
+  const source = objective.starter
+    .map((file) => file.content)
+    .join("\n")
+    .replace(/\/\*[\s\S]*?\*\//g, " ")
+    .replace(/\/\/[^\n]*/g, " ");
+  const returns = rule.returns.replace(/\[\]/g, "\\s*\\[\\s*\\]");
+  const found = [];
+  for (const match of source.matchAll(new RegExp(`\\b${returns}\\s+${rule.method}\\s*\\(([^)]*)\\)`, "g"))) {
+    const params = match[1].trim() === "" ? [] : match[1].split(",").map((param) => param.trim());
+    const names = params.map((param) => /([A-Za-z_]\w*)$/.exec(param)?.[1] ?? "");
+    const types = params.map((param, i) => param.slice(0, param.length - names[i].length).replace(/\s+/g, ""));
+    if (names.every((name) => name !== "") && types.join(",") === rule.params.join(",")) {
+      return { method: rule.method, params: names };
+    }
+    found.push(`${rule.method}(${match[1].trim()})`);
+  }
+  const seen = found.length > 0 ? `; it declares ${found.join(" and ")}` : "";
+  throw new ContentError([
+    `${objective.id}: the starter must declare ${rule.returns} ${rule.method}(${rule.params.join(", ")}), the method the visible test calls${seen}`,
+  ]);
 }
 
 export function renderCatalog(catalog) {
@@ -412,13 +445,26 @@ ${cases.join("\n")}${cases.length === 0 ? "" : "\n"}            default:
 `;
 }
 
-/** The browser's step bodies, one file per island that has server-run steps: {path: text}. */
+/**
+ * The browser's step bodies, one file per island that has any written step: {path: text}. Every step is here, each
+ * concept's in walk order: the server-run ones (tweak, fix, write) as stepClientBody gives them, the browser-checked
+ * ones (watch, predict, fill; scripts/content/browser-steps.mjs) with their answer key from the island's
+ * step-keys.lock.json, or null until the engine half of U3 and U4 has made one. A listed step with no folder yet is absent.
+ */
 export function renderStepBodies(content) {
   const files = {};
   for (const island of content.islands) {
-    const steps = content.steps.filter((step) => step.island === island.id);
-    if (steps.length === 0) continue;
-    files[`${STEP_BODIES_DIR}/${island.id}.generated.json`] = renderCatalog({ island: island.id, steps: steps.map(stepClientBody) });
+    const written = new Map([...content.steps, ...(content.browserSteps ?? [])].filter((step) => step.island === island.id).map((step) => [step.id, step]));
+    if (written.size === 0) continue;
+    const lock = content.keyLocks?.[island.id] ?? null;
+    const bodies = [];
+    for (const concept of content.concepts.filter((item) => item.island === island.id)) {
+      for (const id of concept.steps) {
+        const step = written.get(id);
+        if (step !== undefined) bodies.push(SERVER_KINDS.includes(step.kind) ? stepClientBody(step) : browserStepClientBody(step, lock));
+      }
+    }
+    files[`${STEP_BODIES_DIR}/${island.id}.generated.json`] = renderCatalog({ island: island.id, steps: bodies });
   }
   return files;
 }

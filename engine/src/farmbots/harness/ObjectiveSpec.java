@@ -1,5 +1,6 @@
 package farmbots.harness;
 
+import farmbots.core.Limits;
 import farmbots.verify.StructureRules;
 import java.util.List;
 import java.util.Set;
@@ -19,8 +20,25 @@ public interface ObjectiveSpec {
     /** How many hidden cases decide the verdict: Limits.MIN_CASES (rule R2) to Limits.MAX_CASES. */
     int caseCount();
 
+    /**
+     * The fewest cases the harness accepts for this spec: rule R2's Limits.MIN_CASES for an objective, Limits.STEP_CASES
+     * for a lesson step's 3 mini-cases.
+     */
+    default int minCases() {
+        return Limits.MIN_CASES;
+    }
+
     /** Case index, drawn only from rng. */
     Case makeCase(CaseRng rng, int index);
+
+    /**
+     * The visible case (Harness.visibleCase), drawn only from rng: by default made like any case. An objective whose
+     * typical cases include ones where a correct program does nothing overrides it, so the field the island replays
+     * shows Bossy acting (founder ruling 2026-12-13, "A field where Bossy acts"); its hidden cases keep every edge.
+     */
+    default Case makeVisibleCase(CaseRng rng, int index) {
+        return makeCase(rng, index);
+    }
 
     /** The checks, in the order the verdict lists them (after the harness's own "completes"); at least one. */
     List<Check> checks();
@@ -55,5 +73,10 @@ public interface ObjectiveSpec {
      */
     default Set<String> sampledApis() {
         return Set.of();
+    }
+
+    /** The one right return value of the case's call, or null when there is none (see ObjectiveChecks.expected). */
+    default Object expected(Case kase) {
+        return null;
     }
 }

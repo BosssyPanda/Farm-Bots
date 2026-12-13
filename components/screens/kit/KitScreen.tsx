@@ -2,11 +2,13 @@
 
 import type { ReactElement } from "react";
 import { cx } from "@/lib/ui/cx";
+import type { KitBoard } from "@/lib/ui/kit/board";
 import { CodeClipboard, type CodeClipboardProps } from "./CodeClipboard";
 import { SkyPlate, SoundPlate, type SkyPlateProps, type SoundPlateProps } from "./Plates";
 import { Veil } from "./Veil";
 import { ResultsSheet, type ResultsSheetProps } from "./ResultsSheet";
 import { RunPlank, type RunPlankProps } from "./RunPlank";
+import { ResultsBoard } from "./ResultsBoard";
 import { CoinsSign, CropsSign, IslandSign, LevelSign, ObjectiveTicket, type IslandSignProps, type LevelSignProps, type ObjectiveTicketProps } from "./Signs";
 import { HelpLabel, ViewControls, type ViewControlsProps } from "./ViewControls";
 import styles from "./kit.module.css";
@@ -30,6 +32,8 @@ export interface KitScreenProps {
   readonly veil?: { readonly text: string } | null;
   /** The in-game motion setting is Reduce: applies the reduced-motion rules whatever the OS says. */
   readonly reduce?: boolean;
+  /** The results board of a method challenge (the signboard at the bottom left); null or omitted on a drone challenge. */
+  readonly board?: KitBoard | null;
 }
 
 /**
@@ -37,7 +41,7 @@ export interface KitScreenProps {
  * (lib/ui/kitFont.ts and lib/ui/fonts.ts) come from a parent element.
  */
 export function KitScreen(props: KitScreenProps): ReactElement {
-  const { island, objective, level, coins, crops, sky, sound, code, run, results, view, veil = null, reduce = false } = props;
+  const { island, objective, level, coins, crops, sky, sound, code, run, results, view, veil = null, reduce = false, board = null } = props;
   return (
     <>
     <div className={cx(s.root, reduce && s.reduce)} inert={veil !== null} data-kit-root>
@@ -57,6 +61,7 @@ export function KitScreen(props: KitScreenProps): ReactElement {
       <CodeClipboard {...code} />
       <RunPlank {...run} reduced={reduce} away={run.away ?? results.open} />
       <ResultsSheet {...results} reduced={reduce} />
+      {board !== null && <ResultsBoard board={board} />}
       <div className={s.bl}>
         <ViewControls {...view} />
         <HelpLabel />

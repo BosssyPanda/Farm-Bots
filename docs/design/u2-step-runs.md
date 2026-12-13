@@ -1,6 +1,6 @@
 # U2 design: step runs (Tweak, Fix, Write)
 
-Status: revised 2026-12-13 after the lead's review (decisions D1 to D5 below, each marked "lead decision 2026-12-13"). Stage 1 (format and tooling) is built on this branch; stages 2 and 3 are design only. Base: `ce289ee` (`m1-foundation`).
+Status: stages 1 to 3 are built (see "What is built" at the end); the live latency smoke is not. Base: `ce289ee` (`m1-foundation`).
 Sources: universe brief v2 (coordinator's handoff folder) §3.1, §7.2, §9.1, §12; AGENTS.md §2 (2026-12-13 rows), §5.2, §5.3, §5.5, §5.6, §5.8; STYLE.md §4.
 
 Markers: **[R]** = ruled by the user (brief or AGENTS.md); **[E]** = engineering choice; **[L]** = lead decision 2026-12-13; **[Q]** = needs the user (section 8).
@@ -42,7 +42,7 @@ content/islands/home-farm/concepts/B2.3.1/
 ```
 
 - Step id = `<concept code>/<kind>`, for example `B2.3.1/tweak`, `B2.3.4/fix`, `B2.3.4/write`. The three walks of brief §3.1 never repeat a kind, so the folder name is the kind; the id pattern keeps room for a suffix (`write-2`) if a walk ever does. The id matches U1's `STEP_ID_PATTERN` (`^[A-Za-z0-9._-]{1,64}(\/[A-Za-z0-9._-]{1,64}){0,2}$`: two segments, dots allowed) and is exactly the `xp.paid` key suffix (`step:B2.3.1/tweak`) and the `steps.records` key. Lint asserts both.
-- `concept.json` is the shared skeleton for all step kinds (U3 and U4 add the Watch, Predict and Fill bodies under the same `steps/<kind>/` folders). **Assumption:** U3/U4 adopt this skeleton; U2 only owns `tweak`, `fix`, `write` bodies. `concept.json.steps` is the walk order that feeds `stepsOf(concept)`.
+- `concept.json` is the shared skeleton for all step kinds (U3 and U4 add the Watch, Predict and Fill bodies under the same `steps/<kind>/` folders). U3/U4 adopted this skeleton (2026-12-13: `scripts/content/browser-steps.mjs`, docs/content/steps.md); U2 only owns `tweak`, `fix`, `write` bodies. `concept.json.steps` is the walk order that feeds `stepsOf(concept)`.
 - Harness id: the engine needs an id matching `OBJECTIVE_ID_PATTERN` for `CaseRng.forCase` and `Harness`. `harnessId = lowercase(stepId)` with every non `[a-z0-9]` run replaced by `-` (`b2-3-1-tweak`). Lint asserts no two steps share a harness id. [E]
 
 ### 1.2 Edit markers (scaffold and reference files)
@@ -415,6 +415,37 @@ Engineering choices (recommended, not asked): a step run is a drill run reusing 
 - `lib/save/types.ts` `StepRecord` has exactly `done, solvedOnTry, xpPaid, answerShown, skipped` (read in `steps.ts`), and `MAX_STEP_RECORDS` (1,024) covers about 400 steps.
 - `Values` and `Literals` can label an auto-generated case (plots, int args, arrays); I read their use, not their API.
 - `Harness` calls each check once per completed case in index order, and the case label is a stable key; the label map handles repeated identical cases because their fingerprints are equal.
-- U3 and U4 adopt the `concept.json` and `steps/<kind>/` skeleton of 1.1. If they do not, only 1.1 and the `registry.steps` generation change.
+- U3 and U4 adopted the `concept.json` and `steps/<kind>/` skeleton of 1.1 (2026-12-13).
 - No measurement of any step-drill latency exists; every latency statement above is a hypothesis with a decision rule, not a result.
 - The line diff behind `bugLines` is a longest-common-subsequence diff over at most 25 lines; a pure insertion is reported on the scaffold line that follows it (or the last line).
+
+## What is built (stages 1 to 3, 2026-12-13)
+
+Stage 1: the format, `content:gen`, `content:lint`. Stage 2: the engine's step run. Stage 3 except the live latency smoke: contract, availability, the content tool's step checks, `runNote`, the client step session. Not built: the live latency smoke (needs a Vercel token and a quiet window; the D2 decision below stays as measured locally).
+
+### Measured: the second compile (D2 rule)
+
+Measured 2026-12-13 on the development Mac (8 cores), 20 fresh JVMs, production flags `-XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Xmx384m -XX:+ExitOnOutOfMemoryError`: first compile of a small Home Farm strategy p50 148.0 ms, second (a different file set, warm) p50 19.3 ms, whole JVM start to exit 245 ms. Decision under the rule (second compile at most 0.3 s): reference compiled at run time, option (a) not needed. A drill of the pilot's 5 steps through the real jar takes 370 to 780 ms wall on the laptop (JVM start, 2 compiles, 3 + 1 cases).
+
+### Engine (package `farmbots.step`, `cli/DrillCommand`)
+
+- `Limits.STEP_CASES` (3), `STEP_RUN_ID_PATTERN`; `ObjectiveSpec.minCases()`; `CheckResult.failWhole(message)` (a message shown whole, no "category. For label" frame: the Fix step's symptom). `RunRequest`: a drill's objectiveId is a step id, its `save` is null.
+- `StepDef` (parses StepIndex's JSON), `Splice` (names, read-only prefix and suffix, one token, code-line cap named in the refusal: "That is more than N lines"), `CaseSpecs` (the Home Farm vocabulary), `StepSpec` (an `ObjectiveSpec` of 3 cases; case 0 and the visible index 3 both draw from `CaseRng.forCase(VISIBLE_SEED, id, 0)`; one check `matches-goal`, category "Wrong result"; `recording(def)` stores the reference's `Fingerprint` per case signature, `comparing(recorded)` judges), `Fingerprint` (return value, crops, moisture, shelf, ledger, array arguments after the call, counted ops under `compare.ops`, position and ticks when asked; `diff` words the first difference; the case signature is the plot's content and the call, not its label).
+- `DrillCommand`: step lookup through `StepIndex::json` (unknown step, wrong wrapper or file names: `infra-request`), `Splice` refusals as `gate_error` (`step-locked-part`, `step-one-token`, `step-too-long`), the player's files through the step Gate, the reference through the same Gate (a failure is `infra-engine`), the reference run on the 3 cases to record, then the player's run with the visible case first (the reply's `run` is the case 0 replay), judged against the recording. At the deadline during the reference phase the watchdog's reply is `time_limit` with no run and no verdict. Tweak and Write fail with the counterexample (first difference in the fixed order, row-major for tiles); Fix fails with the authored symptom, whole.
+- Reply: `run` = case 0 replay (also with `runtime_error`), `verdict` = `completes` + `matches-goal`, `cases.total` 3.
+
+### Contract, route, content tool, client
+
+- `contract.ts`: `STEP_ID_PATTERN`, `MAX_STEP_ID_CHARS` (128); a drill submission takes only a step id and `save: null`; a drill envelope carries `run` (and `runtime_error` with `run.runtimeError`) and a verdict; a `time_limit` before the player's run has neither.
+- `availability.ts`: a drill must name a step in `catalog.steps`; production locks by the island's `live`, message "<Island> is coming soon: its steps cannot run yet."; free-plot and objective ids have no drill; a step id has no run or debug.
+- `ContentTool` (plan gains `steps`; `Plan.Step`, `Plan.StepProgram` with `fails`), `StepChecker`: lint compiles the reference, given program, variants and fakes through the step's Gate; verify records the reference on every seed, runs it twice (identical bytes, at most 1 s per seed), checks the given program fails (the visible case too, for Tweak and Write), variants pass, fakes fail exactly as `fails` says (`matches-goal`: every case finished and the end state differs; `compile`, `gate`, `too-long`: refused before any run, by that rule); the 2-JVM verdict comparison covers steps. `scripts/content/tool.mjs` builds the step plan; `lint.mjs` and `verify.mjs` pass the selected steps (`--objective` selects a concept's steps by its gate challenge, `--island` by island).
+- `lib/client/runNote.ts`: a verdict with a `matches-goal` check shows that check's message, whole, as the `checks-failed` line (or the `completes` message when a case did not finish; `Out of ticks` stays `out-of-moves`).
+- `lib/client/stepSession.ts`: `createStepSession({controller, saveStore, now, offsetMinutes})` with `run(step, files)`, `showMe(step)`, `view(step)`, `subscribe`. Wrong-run counting, hint levels and Show me as section 6; wrong-run counts in memory only (Q3 recommendation).
+
+### Decisions this build made
+
+- Reference compiled at run time, not precompiled (measured).
+- Fix shows its one authored symptom for every wrong program, including one that overshoots (the pilot's `runs-five-times` fake plants one tile too many and still reads "Bossy plants one tile too few."). Content question for the author, not an engine one.
+- The first difference is row-major and may be an extra crop ("your code left pumpkin at (0, 0); the goal leaves it empty") before the missing one. Kept: the words are drafts.
+- `Fingerprint`, `StepSpec` and `StepDef` are public in a package the module does not export, so the content tool and tests reach them.
+

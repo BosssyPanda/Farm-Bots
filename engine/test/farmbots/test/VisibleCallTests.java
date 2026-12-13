@@ -8,6 +8,7 @@ import farmbots.content.ContentObjective;
 import farmbots.core.Envelope;
 import farmbots.core.JsonOut;
 import farmbots.core.Rehearsal;
+import farmbots.core.RunSession;
 import farmbots.core.Status;
 import farmbots.harness.Call;
 import farmbots.harness.Case;
@@ -81,8 +82,47 @@ final class VisibleCallTests {
             JsonOut.string(out, call.args().get(i));
         }
         out.append("],\"returned\":");
-        JsonOut.string(out, call.returned()).append('}');
+        JsonOut.string(out, call.returned()).append(",\"expected\":");
+        JsonOut.string(out, call.expected()).append('}');
         return JsonOut.utf8Length(out);
+    }
+
+    /**
+     * The method challenges whose checks name one right value (run.call.expected): every plain-value method challenge but
+     * test-the-packer, whose test plans have many right answers. Home Farm's 12 first, then the later islands' 31. Array
+     * and void methods wait for the results board's design.
+     */
+    private static final List<String> EXPECTED_VALUES = List.of("split-the-harvest", "valve-check", "decode-the-code", "write-a-helper",
+            "boolean-helper", "compose-helpers", "name-scan", "safe-reading", "bug-hunt", "field-setup", "hay-pyramid", "follow-the-chart",
+            "machine-family", "panel-shop", "manifest-match", "pigeonhole-prices", "hedge-cutter", "mastery-garden", "recursive-factorial",
+            "recursive-power", "clamp-the-signal", "count-the-steps", "fast-market", "field-stats", "find-the-crop", "grid-totals",
+            "improving-scores", "stock-the-stall", "threshold-count", "basket-rules", "crop-oracle", "pick-the-model", "pick-the-signal",
+            "reward-trail", "score-the-model", "seed-sorter", "ones-and-zeros", "signal-codes", "signal-lamp", "guard-the-gate",
+            "millers-cipher", "spot-the-attack", "squeeze-the-sacks");
+
+    /** The checks' relative tolerance for a double (crop-oracle, reward-trail, score-the-model): 1e-6, at least 1e-6 absolute. */
+    private static final double DOUBLE_TOLERANCE = 1e-6;
+
+    /** The visible run's frames other than the end frame: what Bossy (or the shelf) did on the field the island replays. */
+    private static int actions(RunSession session) {
+        int count = 0;
+        for (String frame : session.runPart(null).recording().frames()) {
+            if (!frame.contains("\"a\":\"end\"")) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    /** Whether two double literals agree within the checks' tolerance; a literal that does not parse never agrees. */
+    private static boolean closeDoubles(String got, String want) {
+        try {
+            double a = Double.parseDouble(got);
+            double b = Double.parseDouble(want);
+            return Math.abs(a - b) <= DOUBLE_TOLERANCE * Math.max(1.0, Math.abs(b));
+        } catch (NumberFormatException e) {
+            return false;
+        }
     }
 
     private static final String PASS_ID = "ad-hoc";
@@ -215,18 +255,23 @@ final class VisibleCallTests {
             int maxBytes = 0;
             String maxBytesId = "";
             List<String> problems = new ArrayList<>();
+            List<String> withExpected = new ArrayList<>();
             for (ContentObjective objective : Content.objectives()) {
                 Call expected = Harness.visibleCase(objective).call();
                 Harness harness = HarnessRuns.harness(objective, wrapperOf(objective), ContentTests.program(objective, "solution"), HarnessRuns.SEED,
                         farmbots.core.Limits.CASE_DEADLINE_MILLIS);
                 Rehearsal.run();
                 check(harness.missingMethod().isEmpty(), objective.id() + ": the reference lacks a called method");
-                harness.visibleSession();
+                RunSession session = harness.visibleSession();
                 Harness.VisibleOutcome outcome = harness.runVisible();
                 Envelope.VisibleCall call = harness.visibleCall();
                 if (expected.isRun()) {
                     if (call != null) {
                         problems.add(objective.id() + " calls Strategy.run but has a call " + call);
+                    }
+                    // The field the island replays shows Bossy acting (founder ruling 2026-12-13, "A field where Bossy acts").
+                    if (actions(session) == 0) {
+                        problems.add(objective.id() + ": the reference does nothing on the visible field (no frame but the end)");
                     }
                     continue;
                 }
@@ -245,6 +290,16 @@ final class VisibleCallTests {
                 if (isVoid != (call.returned() == null)) {
                     problems.add(objective.id() + ": returned " + call.returned() + " for a " + returnType(objective, expected) + " method");
                 }
+                // The checks' one right value must be what the reference returns (run.call.expected; the results board): the
+                // same literal, or for a double the same value within the checks' tolerance.
+                if (call.expected() != null) {
+                    withExpected.add(objective.id());
+                    boolean same = call.expected().equals(call.returned())
+                            || returnType(objective, expected).equals("double") && call.returned() != null && closeDoubles(call.returned(), call.expected());
+                    if (!same) {
+                        problems.add(objective.id() + ": the reference returned " + call.returned() + " where the checks expect " + call.expected());
+                    }
+                }
                 for (String literal : call.args()) {
                     if (literal.length() > maxArg) {
                         maxArg = literal.length();
@@ -261,8 +316,16 @@ final class VisibleCallTests {
             }
             System.out.println("MEASURE objectives=" + Content.objectives().size() + " methodChallenges=" + methodChallenges + " longestArgLiteral=" + maxArg + " ("
                     + maxArgId + ") largestCallBytes=" + maxBytes + " (" + maxBytesId + ")");
+            System.out.println("MEASURE expected=" + withExpected.size() + " " + withExpected);
             equal(List.of(), problems, "problems");
             check(methodChallenges > 0, "some objective is a method challenge");
+            // Exactly the objectives whose checks name one right value carry it: no plain-value challenge left out, none extra.
+            List<String> missing = new ArrayList<>(EXPECTED_VALUES);
+            missing.removeAll(withExpected);
+            List<String> extra = new ArrayList<>(withExpected);
+            extra.removeAll(EXPECTED_VALUES);
+            equal(List.of(), missing, "plain-value method challenges without an expected value");
+            equal(List.of(), extra, "objectives with an unlisted expected value");
         });
 
         kit.test("call envelope: a method challenge's run carries the call with its return value; a strategy body's and the free plot's are null", () -> {
@@ -278,7 +341,8 @@ final class VisibleCallTests {
                     expected = i;
                 }
             }
-            equal(List.of("method", "args", "returned"), List.copyOf(((Map<?, ?>) RunCommandTests.at(found, "run", "call")).keySet()), "call keys, in order");
+            equal(List.of("method", "args", "returned", "expected"), List.copyOf(((Map<?, ?>) RunCommandTests.at(found, "run", "call")).keySet()), "call keys, in order");
+            equal(null, RunCommandTests.at(found, "run", "call", "expected"), "a spec whose checks name no right value has expected null");
             equal("find", RunCommandTests.at(found, "run", "call", "method"), "method");
             equal(List.of("ledger", Integer.toString(target)), RunCommandTests.at(found, "run", "call", "args"), "args");
             equal(Integer.toString(expected), RunCommandTests.at(found, "run", "call", "returned"), "returned");

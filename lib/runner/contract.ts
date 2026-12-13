@@ -95,7 +95,9 @@ export type RunStatus = EngineStatus | RunnerStatus;
  * The engine mode.
  * - `run`: runs the program on the field and returns the replay (`run` present). On a registered objective
  *   the field is the objective's visible case and the response adds the hidden cases' verdict (M1 step 6).
- * - `drill`: runs only the objective's hidden cases and returns a verdict with `run` null.
+ * - `drill`: a lesson step's run (U2: Tweak, Fix, Write). `objectiveId` carries the step id (`B2.3.1/tweak`), `save` is
+ *   null. The engine compares the program with the step's reference on 3 mini-cases and returns the case 0 replay in
+ *   `run` plus a verdict (`completes`, `matches-goal`).
  * - `debug`: runs with statement probes and returns a trace (§5.4).
  * @unstable The engine has no debug mode until M2 step 5: a debug request ends infra_error (LocalRunner
  * answers it without starting the engine).
@@ -142,9 +144,10 @@ export interface RunRequestV2 {
    * The objective: lowercase words joined by hyphens (`^[a-z0-9]+(-[a-z0-9]+)*$`), at most 64
    * characters. In run mode a registered objective runs its visible case and its hidden cases (M1 step 6);
    * exactly {@link FREE_PLOT_ID} runs on the free plot (12 x 8, empty, no shelf, no ledger) and is echoed.
-   * The run API refuses every other id with HTTP 400 and `infra-request` (M1 step 8), in every mode; drill
-   * mode needs a registered objective, so `free-plot` is refused there too. On the production deployment a
-   * registered objective of an island that is not live answers objective_locked. Stable.
+   * The run API refuses every other id with HTTP 400 and `infra-request` (M1 step 8). In drill mode the id is a
+   * step id instead ({@link STEP_ID_PATTERN}, at most 128 characters; the name is historical): an objective id and
+   * `free-plot` are refused there. On the production deployment a registered objective of an island that is not
+   * live answers objective_locked. Stable.
    */
   readonly objectiveId: string;
   /** How the files become a program. See {@link Wrapper}. Stable. */
@@ -196,13 +199,14 @@ export interface RunResponseV2 {
    * visible case (a typical case, one past the hidden ones, from the objective's fixed visible seed: the
    * same on every run and never a pinned edge case), run exactly as
    * the harness runs a hidden case: display only, the verdict decides. null when nothing ran on the field:
-   * gate_error, compile_error, infra_error, a time_limit before player code started, drill mode, and the
+   * gate_error, compile_error, infra_error, a time_limit before player code started (a step drill's reference phase
+   * included), and the
    * statuses built without an engine envelope (memory_limit, objective_locked, runner_busy,
    * quota_exhausted). Stable.
    */
   readonly run: RunPart | null;
   /**
-   * The hidden harness's verdict, seeded by runId: present in drill mode and in run mode on a registered
+   * The hidden harness's verdict, seeded by runId: present in drill mode (a step run) and in run mode on a registered
    * objective (from M1 step 6); null on the free plot, when nothing compiled or the Gate refused the code,
    * and on infra_error. A time_limit response carries the verdict as it stood (the unfinished cases fail
    * `completes`). Stable.
@@ -404,6 +408,16 @@ export interface VisibleCall {
    * escapes every non-ASCII character, so a raw "…" only ever appears as this marker.
    */
   readonly returned: string | null;
+  /**
+   * The one right return value for this call, as a literal of the same kind as `returned` (same rules, same cap),
+   * for the results board's "what was expected" (founder ruling 2026-12-13). Null when the objective's checks name
+   * no single right value: today every method challenge that returns an array or nothing (void), and an answer
+   * many values satisfy, such as test-the-packer's test plans. The engine writes it from the checks, never from
+   * player code, and the content tests hold it equal to what the reference solution returns. A double may differ
+   * from a passing `returned` in its last digits, since the checks allow a relative tolerance of 1e-6. The key is
+   * always written. Stable (2026-12-13).
+   */
+  readonly expected: string | null;
 }
 
 /**
@@ -803,6 +817,9 @@ export const MAX_SEED = Number.MAX_SAFE_INTEGER;
 export const FILE_NAME_PATTERN = /^[A-Z]\w{0,40}\.java$/;
 export const RUN_ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
 export const OBJECTIVE_ID_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+/** A step id as a drill request names it: concept code, a slash, the step's kind (engine Limits.STEP_RUN_ID_PATTERN). */
+export const STEP_ID_PATTERN = /^[A-Za-z0-9._-]{1,64}\/[a-z]+(-[0-9]+)?$/;
+export const MAX_STEP_ID_CHARS = 128;
 export const STRATEGY_FILE = "Strategy.java";
 /** The stderr line the engine writes just before player code starts (EngineCommand.PLAYER_CODE_MARKER). */
 export const PLAYER_CODE_MARKER = "farmbots-marker: player code starts";
@@ -848,7 +865,7 @@ const RUN_KEYS = [
   "call",
 ] as const;
 const OPS_KEYS = ["compares", "swaps", "probes"] as const;
-const CALL_KEYS = ["method", "args", "returned"] as const;
+const CALL_KEYS = ["method", "args", "returned", "expected"] as const;
 const START_KEYS = ["width", "height", "x", "y", "d", "shelf", "ledger"] as const;
 const FRAME_KEYS = ["t", "a", "x", "y", "d", "w"] as const;
 const TILE_KEYS = ["crop", "plantedAt", "moisture"] as const;
@@ -957,7 +974,11 @@ export function parseRunSubmission(body: unknown): Parsed<RunSubmissionV2> {
     return refuse(`mode must be "run", "debug" or "drill", not ${echo(mode)}`);
   }
   const objectiveId = body.objectiveId;
-  if (typeof objectiveId !== "string" || objectiveId.length > MAX_OBJECTIVE_ID_CHARS || !OBJECTIVE_ID_PATTERN.test(objectiveId)) {
+  if (mode === "drill") {
+    if (typeof objectiveId !== "string" || objectiveId.length > MAX_STEP_ID_CHARS || !STEP_ID_PATTERN.test(objectiveId)) {
+      return refuse(`a drill's objectiveId must be a step id such as B2.3.1/tweak, at most ${MAX_STEP_ID_CHARS} characters`);
+    }
+  } else if (typeof objectiveId !== "string" || objectiveId.length > MAX_OBJECTIVE_ID_CHARS || !OBJECTIVE_ID_PATTERN.test(objectiveId)) {
     return refuse(`objectiveId must be lowercase words joined by hyphens, at most ${MAX_OBJECTIVE_ID_CHARS} characters`);
   }
   const wrapper = body.wrapper;
@@ -971,6 +992,9 @@ export function parseRunSubmission(body: unknown): Parsed<RunSubmissionV2> {
   const save = body.save;
   if (save !== null && !isRecord(save)) {
     return refuse("save must be an object or null");
+  }
+  if (mode === "drill" && save !== null) {
+    return refuse("a drill carries save: null (a step run never reads the save)");
   }
   return accept({ v: CONTRACT_VERSION, mode: mode as RunMode, objectiveId, wrapper: wrapper as Wrapper, files: files.value, save });
 }
@@ -1309,9 +1333,11 @@ function checkVisibleCall(value: unknown, path: string): void {
   const call = record(value, path, CALL_KEYS);
   string(call.method, `${path}.method`);
   array(call.args, `${path}.args`).forEach((entry, index) => string(entry, `${path}.args[${index}]`));
-  const returned = stringOrNull(call.returned, `${path}.returned`);
-  if (returned !== null && returned.length > MAX_CALL_RETURNED_CHARS + 1) {
-    shape(`${path}.returned`, `is longer than ${MAX_CALL_RETURNED_CHARS} characters and its marker`);
+  for (const key of ["returned", "expected"] as const) {
+    const literal = stringOrNull(call[key], `${path}.${key}`);
+    if (literal !== null && literal.length > MAX_CALL_RETURNED_CHARS + 1) {
+      shape(`${path}.${key}`, `is longer than ${MAX_CALL_RETURNED_CHARS} characters and its marker`);
+    }
   }
 }
 
@@ -1393,9 +1419,6 @@ function checkEnvelope(value: unknown, request: RunRequestV2): RunResponseV2 {
     shape("runId", "or objectiveId is not the request's");
   }
   const drill = request.mode === "drill";
-  if (drill && run !== null) {
-    shape("run", "is present in a drill envelope");
-  }
   const notStarted = diagnostics.length === 1 && (diagnostics[0] as Diagnostic).code === "time-limit";
   switch (status) {
     case "ok":
@@ -1403,18 +1426,15 @@ function checkEnvelope(value: unknown, request: RunRequestV2): RunResponseV2 {
       if (diagnostics.length > 0) {
         shape("status", `is ${status} with diagnostics`);
       }
-      if (drill) {
-        // A drill judges each case's exception itself: it ends ok (or time_limit) with a verdict.
-        if (status === "runtime_error" || verdict === null) {
-          shape("status", `is ${status} in a drill envelope without a verdict`);
-        }
-      } else {
-        if (run === null) {
-          shape("status", `is ${status} without a run`);
-        }
-        if ((run.runtimeError !== null) !== (status === "runtime_error")) {
-          shape("run.runtimeError", `does not match status ${status}`);
-        }
+      // A step drill carries the case 0 replay like a run does; its runtime_error comes with run.runtimeError.
+      if (run === null) {
+        shape("status", `is ${status} without a run`);
+      }
+      if ((run.runtimeError !== null) !== (status === "runtime_error")) {
+        shape("run.runtimeError", `does not match status ${status}`);
+      }
+      if (drill && verdict === null) {
+        shape("status", `is ${status} in a drill envelope without a verdict`);
       }
       break;
     case "gate_error":

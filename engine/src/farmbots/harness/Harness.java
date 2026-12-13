@@ -318,7 +318,27 @@ public final class Harness {
         if (invocation != null && invocation.returned && !type.equals("void")) {
             returned = Literals.returned(type, invocation.value);
         }
-        return new Envelope.VisibleCall(call.name(), args, returned);
+        return new Envelope.VisibleCall(call.name(), args, returned, expectedLiteral(call, type));
+    }
+
+    /**
+     * The visible case's one right return value as a literal (run.call.expected), or null when the objective's checks
+     * name none. A value that does not fit the declared return type is a SpecError: the content tests catch it.
+     */
+    private String expectedLiteral(Call call, String type) {
+        Object right = spec.expected(visibleCase);
+        if (right == null) {
+            return null;
+        }
+        if (type.equals("void")) {
+            throw new SpecError(spec.id() + ": the checks name an expected value, but " + call.signature() + " is void");
+        }
+        try {
+            return Literals.returned(type, right);
+        } catch (ClassCastException e) {
+            throw new SpecError(spec.id() + ": the expected value is a " + right.getClass().getSimpleName() + ", but "
+                    + call.signature() + " returns " + type);
+        }
     }
 
     /**
@@ -385,9 +405,9 @@ public final class Harness {
 
     private static List<Case> cases(ObjectiveSpec spec, long seed) {
         int count = spec.caseCount();
-        if (count < Limits.MIN_CASES || count > Limits.MAX_CASES) {
-            throw new SpecError("the objective " + spec.id() + " has " + count + " cases; it needs " + Limits.MIN_CASES + " to " + Limits.MAX_CASES
-                    + " (rule R2)");
+        if (count < spec.minCases() || count > Limits.MAX_CASES) {
+            throw new SpecError("the objective " + spec.id() + " has " + count + " cases; it needs " + spec.minCases() + " to " + Limits.MAX_CASES
+                    + (spec.minCases() == Limits.MIN_CASES ? " (rule R2)" : ""));
         }
         List<StructureRules.Root> roots = roots(spec);
         List<Case> made = new ArrayList<>(count);
@@ -415,12 +435,15 @@ public final class Harness {
         return spec.caseCount();
     }
 
-    /** The visible case (M1 step 6), made and checked as the hidden cases are; SpecError when the objective cannot make it. */
+    /**
+     * The visible case (M1 step 6), checked as the hidden cases are and made by spec.makeVisibleCase, which an objective
+     * may override so a correct program acts on the field the island replays; SpecError when the objective cannot make it.
+     */
     public static Case visibleCase(ObjectiveSpec spec) {
         int index = visibleIndex(spec);
         Case kase;
         try {
-            kase = spec.makeCase(CaseRng.forCase(VISIBLE_SEED, spec.id(), index), index);
+            kase = spec.makeVisibleCase(CaseRng.forCase(VISIBLE_SEED, spec.id(), index), index);
         } catch (RuntimeException e) {
             throw new SpecError("the objective " + spec.id() + " could not make its visible case: " + e, e);
         }
@@ -687,7 +710,7 @@ public final class Harness {
                     throw new SpecError("the check " + check.id() + " of " + spec.id() + " failed on " + name + ": " + e, e);
                 }
                 if (!result.passed()) {
-                    failed[k + 1] = message(check.category(), label, result.detail(), hidden);
+                    failed[k + 1] = result.whole() ? result.detail() : message(check.category(), label, result.detail(), hidden);
                 }
             }
         }

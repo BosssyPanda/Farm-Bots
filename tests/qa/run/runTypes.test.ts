@@ -95,7 +95,7 @@ describe("the real contract (backend handoff 4)", () => {
   it("parses with handoff 4's rules: a run part needs its call key, which handoff 3 replies lack", () => {
     const request = toRunRequest(SPLIT_SUBMISSION, splitReference.runId);
     const accepted = parseEnvelope(`${JSON.stringify(splitReference)}\n`, request);
-    expect(accepted.ok && accepted.value.run?.call).toEqual({ method: "fullBaskets", args: ["401", "1"], returned: "401" });
+    expect(accepted.ok && accepted.value.run?.call).toEqual({ method: "fullBaskets", args: ["401", "1"], returned: "401", expected: "401" });
     const withoutCall = Object.fromEntries(Object.entries(splitReference.run).filter(([key]) => key !== "call"));
     const refused = parseEnvelope(`${JSON.stringify({ ...splitReference, run: withoutCall })}\n`, request);
     expect(refused.ok ? null : refused.message).toMatch(/lacks the key "call"/);

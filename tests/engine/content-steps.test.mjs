@@ -268,7 +268,7 @@ describe("validateStep: the schema", () => {
     ["a tick limit of 0", (s) => { s.cases.tickLimit = 0; }, "cases.tickLimit must be a whole number from 1 to 5000"],
     ["a call that is neither run nor a method", (s) => { s.cases.call = {}; }, "cases.call.method must be a Java method name"],
     ["no cases", (s) => { delete s.cases; }, 'missing key "cases"'],
-    ["a fake without a reason", (s) => { s.fakes = [{ name: "x" }]; }, "fakes must list {name, why}"],
+    ["a fake without a reason", (s) => { s.fakes = [{ name: "x", why: "y" }]; }, "fakes must list {name, why, fails}"],
   ])("refuses %s", (_name, change, expected) => {
     const errors = validateStep(mutate(TWEAK, change), "s", CTX);
     expect(errors.some((error) => error.includes(expected)), `${expected} in ${JSON.stringify(errors)}`).toBe(true);
@@ -603,10 +603,12 @@ describe("content:lint's step rules", () => {
 });
 
 describe("the repo's own content", () => {
-  it("has no step yet and loads without errors", () => {
+  // The pilot (B2.3.1 and B2.3.3 on Home Farm) landed on 2026-12-13; later concepts add steps, so this lists only its own.
+  it("loads without errors, the pilot's server-run steps included", () => {
     const content = loadContent(REPO_ROOT);
     expect(content.errors).toEqual([]);
-    expect(content.steps).toEqual([]);
-    expect(content.concepts).toEqual([]);
+    expect(content.steps.map((step) => step.id)).toEqual(
+      expect.arrayContaining(["B2.3.1/tweak", "B2.3.1/write", "B2.3.3/tweak", "B2.3.3/fix", "B2.3.3/write"]),
+    );
   });
 });

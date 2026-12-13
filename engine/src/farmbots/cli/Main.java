@@ -1,6 +1,7 @@
 package farmbots.cli;
 
 import farmbots.content.Content;
+import farmbots.content.StepIndex;
 import farmbots.core.Clock;
 import farmbots.core.EnvelopeSink;
 import farmbots.core.Halter;
@@ -38,7 +39,7 @@ public final class Main {
                     ? new RunCommand(Clock.SYSTEM, JvmStart.RUNTIME, sink, stderr, Halter.RUNTIME, Limits.RUN_DEADLINE_MILLIS,
                             Limits.WATCHDOG_GRACE_MILLIS, Content::runGate, Content.registry(), Content.features())
                     : new DrillCommand(Clock.SYSTEM, JvmStart.RUNTIME, sink, stderr, Halter.RUNTIME, Limits.DRILL_DEADLINE_MILLIS,
-                            Limits.WATCHDOG_GRACE_MILLIS, Content.registry(), Content.features());
+                            Limits.WATCHDOG_GRACE_MILLIS, StepIndex::json, Content.features());
             // halt, not exit: player shutdown hooks and threads must not delay or change the exit.
             Halter.RUNTIME.halt(command.execute(args[1]));
             return;

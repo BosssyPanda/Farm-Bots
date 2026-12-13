@@ -59,8 +59,18 @@ public final class ContentObjective implements ObjectiveSpec {
     }
 
     @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        return checks.makeVisibleCase(rng, index);
+    }
+
+    @Override
     public List<Check> checks() {
         return checks.checks();
+    }
+
+    @Override
+    public Object expected(Case kase) {
+        return checks.expected(kase);
     }
 
     @Override

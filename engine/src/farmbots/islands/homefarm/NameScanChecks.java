@@ -154,6 +154,12 @@ public final class NameScanChecks implements ObjectiveChecks {
         return out.toString();
     }
 
+    /** run.call.expected: how many times the letter appears in the name, as countRight counts. */
+    @Override
+    public Object expected(Case kase) {
+        return indexes(kase.call().args().get(0).stringValue(), kase.call().args().get(1).stringValue()).size();
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("count-right", "Wrong count", NameScanChecks::countRight));

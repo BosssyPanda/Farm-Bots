@@ -12,6 +12,7 @@
 
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { loadIslandBrowserSteps, readKeyLock } from "./browser-steps.mjs";
 import { crossStepProblems, loadIslandSteps } from "./steps.mjs";
 
 export { validateStep } from "./steps.mjs";
@@ -361,9 +362,11 @@ function validateIsland(data, rel, folder, errors) {
  * solution, variants, fakes, featuresUnlocked}. featuresUnlocked is derived, never hand-kept (golden rule
  * 5): the features every objective before it in curriculum order unlocks, plus its own, sorted. concepts and steps
  * come from content/islands/<island>/concepts/ (scripts/content/steps.mjs, backend item U2): the concept walks and the
- * server-run (tweak, fix, write) steps.
+ * server-run (tweak, fix, write) steps. The browser-checked steps (watch, predict, fill; scripts/content/browser-steps.mjs,
+ * items U3 and U4) come back as browserSteps, with the ids of listed ones that have no folder yet as pendingBrowserSteps
+ * and each island's answer-key lock (or null) as keyLocks. options.requireBrowserSteps overrides BROWSER_STEPS_REQUIRED.
  */
-export function loadContent(root) {
+export function loadContent(root, options = {}) {
   const errors = [];
   const islands = [];
   for (const entry of entries(join(root, ISLANDS_DIR))) {
@@ -426,6 +429,9 @@ export function loadContent(root) {
   const crops = readCropNames(root);
   const concepts = [];
   const steps = [];
+  const browserSteps = [];
+  const pendingBrowserSteps = [];
+  const keyLocks = {};
   for (const island of islands) {
     const loaded = loadIslandSteps(root, island, derived, crops, errors);
     for (const concept of loaded.concepts) {
@@ -433,9 +439,13 @@ export function loadContent(root) {
       else concepts.push(concept);
     }
     steps.push(...loaded.steps);
+    const browser = loadIslandBrowserSteps(root, island, derived, loaded.concepts, crops, errors, options);
+    browserSteps.push(...browser.steps);
+    pendingBrowserSteps.push(...browser.pending);
+    keyLocks[island.id] = readKeyLock(root, island, errors);
   }
   errors.push(...crossStepProblems(steps));
-  return { islands, objectives: derived, concepts, steps, errors };
+  return { islands, objectives: derived, concepts, steps, browserSteps, pendingBrowserSteps, keyLocks, errors };
 }
 
 /** The crop names (not NONE) of farmbots.api.Crop, read from its source: the crops a step's cases may plant. */

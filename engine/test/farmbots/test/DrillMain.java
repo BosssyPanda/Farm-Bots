@@ -13,7 +13,7 @@ import java.nio.charset.StandardCharsets;
 
 /**
  * The second JVM of the determinism test (DeterminismTests): runs each request file named on the command
- * line through DrillCommand on the fixture registry, as Main's drill mode does, writing one envelope line
+ * line through DrillCommand on the fixture steps (StepFixtures), as Main's drill mode does, writing one envelope line
  * per request to fd 1. Each request's deadline counts from its own start, and nothing halts the JVM.
  * Exits with the highest exit code of its requests.
  */
@@ -31,7 +31,7 @@ public final class DrillMain {
         int worst = 0;
         for (String path : args) {
             DrillCommand command = new DrillCommand(Clock.SYSTEM, startedNow, new EnvelopeSink(stdout, stderr), stderr, keepRunning,
-                    Limits.DRILL_DEADLINE_MILLIS, Limits.WATCHDOG_GRACE_MILLIS, FixtureSpecs.registry());
+                    Limits.DRILL_DEADLINE_MILLIS, Limits.WATCHDOG_GRACE_MILLIS, StepFixtures.registry());
             worst = Math.max(worst, command.execute(path));
         }
         System.exit(worst);

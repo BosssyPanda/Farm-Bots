@@ -1,0 +1,20 @@
+{
+  "id": "B2.3.1/predict",
+  "kind": "predict",
+  "concept": "B2.3.1",
+  "title": "Count the Moves",
+  "wrapper": "strategy-body",
+  "goal": "Two moves, then a plant.",
+  "field": { "width": 5, "height": 1 },
+  "question": {
+    "text": "Where does the corn land?",
+    "form": "choices",
+    "measure": { "kind": "tile-with", "crop": "CORN" },
+    "choices": [
+      { "text": "(0, 0)", "value": { "x": 0, "y": 0 }, "slip": "plant runs after the moves, not before." },
+      { "text": "(1, 0)", "value": { "x": 1, "y": 0 }, "slip": "You counted one move. Count both moveEast lines." },
+      { "text": "(2, 0)", "value": { "x": 2, "y": 0 } },
+      { "text": "(3, 0)", "value": { "x": 3, "y": 0 }, "slip": "That is 3 moves. The code has only 2 moveEast lines." }
+    ]
+  }
+}

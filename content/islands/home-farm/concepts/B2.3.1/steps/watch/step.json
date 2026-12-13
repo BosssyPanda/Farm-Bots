@@ -1,0 +1,9 @@
+{
+  "id": "B2.3.1/watch",
+  "kind": "watch",
+  "concept": "B2.3.1",
+  "title": "Lines Run in Order",
+  "wrapper": "strategy-body",
+  "goal": "Watch me. I do each line in order, top to bottom.",
+  "field": { "width": 5, "height": 1 }
+}

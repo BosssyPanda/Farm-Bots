@@ -67,11 +67,15 @@ describe("objectiveSignText: the work ticket's text (coordinator ruling, 2026-12
     expect(firstSentence("No full stop here")).toBe("No full stop here");
   });
 
-  it("keeps every Home Farm sign within 48 characters and whole words", () => {
+  it("keeps every Home Farm sign within 48 characters and whole words: content's goal, else the briefing cut", () => {
     for (const objective of objectivesFor("home-farm")) {
       const sentence = firstSentence(briefingGoal(objective.briefing));
       const sign = objectiveSignText(objective);
       expect(sign.length, objective.id).toBeLessThanOrEqual(MAX);
+      if (objective.goal !== null) {
+        expect(sign, objective.id).toBe(objective.goal.trim());
+        continue;
+      }
       if (!sign.endsWith(SIGN_ELLIPSIS)) {
         expect(sign, objective.id).toBe(sentence);
         continue;
@@ -80,6 +84,10 @@ describe("objectiveSignText: the work ticket's text (coordinator ruling, 2026-12
       expect(sentence.startsWith(kept), objective.id).toBe(true);
       expect(sentence.charAt(kept.length), `${objective.id} is cut mid-word`).toMatch(/[\s,;:]/);
     }
+  });
+
+  it("shows first-sprout's own goal line (backend pin 24ead1e)", () => {
+    expect(objectiveSignText(getObjective("first-sprout"))).toBe("Plant wheat on just the 3 tiles east of Bossy.");
   });
 
   it("refuses a blank goal or one over 48 characters instead of cutting content's own text", () => {

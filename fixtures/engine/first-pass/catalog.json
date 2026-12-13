@@ -115,6 +115,7 @@
       "id": "first-sprout",
       "island": "home-farm",
       "title": "First Sprout",
+      "goal": "Plant wheat on just the 3 tiles east of Bossy.",
       "ib": {
         "primary": "B2.3.1",
         "secondary": [],
@@ -145,6 +146,7 @@
       "id": "store-the-reading",
       "island": "home-farm",
       "title": "Store the Reading",
+      "goal": "Swap the crops on the first 2 tiles.",
       "ib": {
         "primary": "B2.1.1",
         "secondary": [],
@@ -175,6 +177,7 @@
       "id": "split-the-harvest",
       "island": "home-farm",
       "title": "Split the Harvest",
+      "goal": "Count the full baskets, then the exact number.",
       "ib": {
         "primary": "B2.1.1",
         "secondary": [],
@@ -205,6 +208,7 @@
       "id": "valve-check",
       "island": "home-farm",
       "title": "Valve Check",
+      "goal": "Answer 3 questions about the valve tick.",
       "ib": {
         "primary": "B2.1.1",
         "secondary": [],
@@ -236,6 +240,7 @@
       "id": "decode-the-code",
       "island": "home-farm",
       "title": "Decode the Code",
+      "goal": "Read 3 digits out of a 4-digit code.",
       "ib": {
         "primary": "B2.1.1",
         "secondary": [],
@@ -267,6 +272,7 @@
       "id": "ripeness-check",
       "island": "home-farm",
       "title": "Ripeness Check",
+      "goal": "Harvest only a ripe crop with moisture under 50.",
       "ib": {
         "primary": "B2.3.2",
         "secondary": [],
@@ -298,6 +304,7 @@
       "id": "threshold-flag",
       "island": "home-farm",
       "title": "Threshold Flag",
+      "goal": "Raise the 3 flags that match the readings.",
       "ib": {
         "primary": "B2.3.2",
         "secondary": [],
@@ -329,6 +336,7 @@
       "id": "classify-moisture",
       "island": "home-farm",
       "title": "Classify the Moisture",
+      "goal": "Plant each of 3 tiles by its own moisture.",
       "ib": {
         "primary": "B2.3.2",
         "secondary": [],
@@ -359,6 +367,7 @@
       "id": "field-grader",
       "island": "home-farm",
       "title": "The Field Grader",
+      "goal": "Grade the score, then plant and harvest by it.",
       "ib": {
         "primary": "B2.3.2",
         "secondary": [],
@@ -390,6 +399,7 @@
       "id": "the-long-rows",
       "island": "home-farm",
       "title": "The Long Rows",
+      "goal": "Plant wheat along all of row 0.",
       "ib": {
         "primary": "B2.3.3",
         "secondary": [],
@@ -420,6 +430,7 @@
       "id": "sum-the-row",
       "island": "home-farm",
       "title": "Sum the Row",
+      "goal": "Add up row 0's moisture, then plant by it.",
       "ib": {
         "primary": "B2.3.3",
         "secondary": [],
@@ -450,6 +461,7 @@
       "id": "sweep-the-field",
       "island": "home-farm",
       "title": "Sweep the Field",
+      "goal": "Plant wheat on every tile of the field.",
       "ib": {
         "primary": "B2.3.3",
         "secondary": [],
@@ -480,6 +492,7 @@
       "id": "field-pattern",
       "island": "home-farm",
       "title": "Triangular Nursery",
+      "goal": "Plant a triangle of wheat, one more per row.",
       "ib": {
         "primary": "B2.3.3",
         "secondary": [],
@@ -510,6 +523,7 @@
       "id": "harvest-til-done",
       "island": "home-farm",
       "title": "Harvest til Done",
+      "goal": "Harvest the ripe row east, up to the first gap.",
       "ib": {
         "primary": "B2.3.3",
         "secondary": [],
@@ -540,6 +554,7 @@
       "id": "count-the-digits",
       "island": "home-farm",
       "title": "Count the Digits",
+      "goal": "Plant one wheat for each digit of the number.",
       "ib": {
         "primary": "B2.3.3",
         "secondary": [],
@@ -570,6 +585,7 @@
       "id": "write-a-helper",
       "island": "home-farm",
       "title": "Write a Helper",
+      "goal": "Count how many full packs of 6 the crops fill.",
       "ib": {
         "primary": "B2.3.4",
         "secondary": [],
@@ -600,6 +616,7 @@
       "id": "boolean-helper",
       "island": "home-farm",
       "title": "Boolean Helper",
+      "goal": "Tell whether a crop is ripe from its growth.",
       "ib": {
         "primary": "B2.3.4",
         "secondary": [],
@@ -630,6 +647,7 @@
       "id": "compose-helpers",
       "island": "home-farm",
       "title": "Compose Helpers",
+      "goal": "Work out a field's yield, then the total yield.",
       "ib": {
         "primary": "B2.3.4",
         "secondary": [],
@@ -660,6 +678,7 @@
       "id": "name-scan",
       "island": "home-farm",
       "title": "Scan the Names",
+      "goal": "Count how often a letter appears in a name.",
       "ib": {
         "primary": "B2.1.2",
         "secondary": [],
@@ -691,6 +710,7 @@
       "id": "stock-the-stall",
       "island": "market-town",
       "title": "Stock the Stall",
+      "goal": null,
       "ib": {
         "primary": "B2.2.2",
         "secondary": [],
@@ -722,6 +742,7 @@
       "id": "field-stats",
       "island": "market-town",
       "title": "Field Stats",
+      "goal": null,
       "ib": {
         "primary": "B2.2.2",
         "secondary": [],
@@ -752,6 +773,7 @@
       "id": "threshold-count",
       "island": "market-town",
       "title": "Threshold Count",
+      "goal": null,
       "ib": {
         "primary": "B2.2.2",
         "secondary": [],
@@ -783,6 +805,7 @@
       "id": "improving-scores",
       "island": "market-town",
       "title": "Improving Scores",
+      "goal": null,
       "ib": {
         "primary": "B2.2.2",
         "secondary": [],
@@ -813,6 +836,7 @@
       "id": "clamp-the-signal",
       "island": "market-town",
       "title": "Clamp the Signal",
+      "goal": null,
       "ib": {
         "primary": "B2.2.2",
         "secondary": [],
@@ -843,6 +867,7 @@
       "id": "pass-the-tokens",
       "island": "market-town",
       "title": "Pass the Tokens",
+      "goal": null,
       "ib": {
         "primary": "B2.2.2",
         "secondary": [],
@@ -873,6 +898,7 @@
       "id": "find-the-crop",
       "island": "market-town",
       "title": "Find the Crop",
+      "goal": null,
       "ib": {
         "primary": "B2.4.2",
         "secondary": [],
@@ -903,6 +929,7 @@
       "id": "fast-market",
       "island": "market-town",
       "title": "Fast Market",
+      "goal": null,
       "ib": {
         "primary": "B2.4.2",
         "secondary": [],
@@ -933,6 +960,7 @@
       "id": "tidy-the-stalls",
       "island": "market-town",
       "title": "Tidy the Stalls",
+      "goal": null,
       "ib": {
         "primary": "B2.4.3",
         "secondary": [],
@@ -963,6 +991,7 @@
       "id": "pick-the-best",
       "island": "market-town",
       "title": "Pick the Best",
+      "goal": null,
       "ib": {
         "primary": "B2.4.3",
         "secondary": [],
@@ -993,6 +1022,7 @@
       "id": "grid-totals",
       "island": "market-town",
       "title": "Grid Totals",
+      "goal": null,
       "ib": {
         "primary": "B2.2.2",
         "secondary": [],
@@ -1023,6 +1053,7 @@
       "id": "mastery-garden",
       "island": "hedge-maze",
       "title": "Mastery Garden",
+      "goal": null,
       "ib": {
         "primary": "B2.4.5",
         "secondary": [],
@@ -1053,6 +1084,7 @@
       "id": "recursive-factorial",
       "island": "hedge-maze",
       "title": "Recursive Factorial",
+      "goal": null,
       "ib": {
         "primary": "B2.4.5",
         "secondary": [],
@@ -1083,6 +1115,7 @@
       "id": "recursive-power",
       "island": "hedge-maze",
       "title": "Recursive Power",
+      "goal": null,
       "ib": {
         "primary": "B2.4.5",
         "secondary": [],

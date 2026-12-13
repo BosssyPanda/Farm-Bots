@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from "vitest";
-import catalogJson from "@/fixtures/engine/first-pass/catalog.json";
+import registryData from "@/lib/content/registry.generated.json";
 import {
   FIXTURE_RUN_OUTCOMES,
   FixtureKitServerError,
@@ -51,10 +51,10 @@ afterEach(() => {
 });
 
 describe("the registry", () => {
-  it("is built from the catalog: each objective's primary code first, then its secondary codes, once each", () => {
+  it("is backend's registry of the shipped catalog: each objective's primary code first, then its secondary codes, once each", () => {
     const { registry } = createFixtureKit({ delayMs: 0 });
-    expect(registry.conceptsOf.size).toBe(catalogJson.objectives.length);
-    for (const objective of catalogJson.objectives) {
+    expect(registry.conceptsOf.size).toBe(registryData.objectives.length);
+    for (const objective of registryData.objectives) {
       const codes = [...new Set([objective.ib.primary, ...objective.ib.secondary])];
       expect(registry.conceptsOf.get(objective.id)).toEqual(codes);
       for (const code of codes) expect(registry.objectivesOf.get(code)).toContain(objective.id);

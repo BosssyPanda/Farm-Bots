@@ -8,6 +8,8 @@
 //   same 50 seeds.
 // - A second JVM, with another host locale and time zone, reruns every compiled program on the first 3 seeds
 //   (--jvm-seeds, at least 1): its verdict bytes must equal the first JVM's.
+// - A third JVM (the tool's keys mode, U3 and U4) runs each selected Watch, Predict and Fill step's programs once on
+//   its field and writes the answer keys to content/islands/<island>/step-keys.lock.json (scripts/content/keys.mjs).
 // - A whole-repo run must take 5 minutes or less; it reports its time and what the step's 33 objectives would take.
 // It replaces v1's engine:verify for the ported objectives; engine:verify still checks the v1 solutions.
 //
@@ -17,8 +19,9 @@
 
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { keyPlanStep, keysFrom, writeKeyLocks } from "./keys.mjs";
 import { CONTENT_PASS, contentPass, loadContent } from "./lib.mjs";
-import { selectSteps } from "./lint.mjs";
+import { selectBrowserSteps, selectSteps } from "./lint.mjs";
 import { buildPlan, parseArgs, prepareTool, renderProblem, runTool, selectObjectives, toolFailure, writePlan } from "./tool.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -85,9 +88,11 @@ export async function verify({ root = ROOT, objectives = [], islands = [], pass 
   }
   const selected = selectObjectives(content, { objectives, islands });
   const steps = selectSteps(content, { objectives, islands });
+  // The Watch, Predict and Fill steps the options select: their programs run once each in the tool's keys mode.
+  const browser = selectBrowserSteps(content, { objectives, islands });
   const tool = prepareTool({ root, env });
   const planFile = join(root, "build", "content-tool", "plan-verify.json");
-  writePlan(planFile, buildPlan(selected, seeds, pass, steps));
+  writePlan(planFile, { ...buildPlan(selected, seeds, pass, steps), browserSteps: browser.map(keyPlanStep) });
 
   const problems = [];
   const report = (problem) => {
@@ -113,6 +118,16 @@ export async function verify({ root = ROOT, objectives = [], islands = [], pass 
   const mismatches = compareVerdicts(verdicts(first), verdicts(second));
   if (mismatches.length === 0) log(`${NAME}: ${plural(verdicts(first).length, "verdict")} match between 2 JVMs`);
   mismatches.forEach(report);
+  if (browser.length > 0) {
+    // The answer keys (U3 and U4, engine half): each browser step's programs once, then step-keys.lock.json per island.
+    const keysRun = await runTool(tool, "keys", planFile, { onRecord });
+    const keysFailure = toolFailure(keysRun);
+    if (keysFailure) throw new Error(`keys run: ${keysFailure}`);
+    const made = keysFrom(browser, keysRun.records);
+    made.problems.forEach(report);
+    for (const rel of writeKeyLocks(root, content, browser, made.keys)) log(`${NAME}: wrote ${rel}`);
+    log(`${NAME}: ${plural(made.keys.size, "answer key")} for ${plural(browser.length, "browser step")} (keys run ${seconds(keysRun.millis)} s)`);
+  }
 
   const millis = performance.now() - started;
   log(`${NAME}: ${plural(selected.length, "objective")}${steps.length > 0 ? ` and ${plural(steps.length, "step")}` : ""} in ${seconds(millis)} s (engine build and tool compile ${seconds(tool.millis)} s, `
@@ -122,7 +137,8 @@ export async function verify({ root = ROOT, objectives = [], islands = [], pass 
     log(`${NAME}: at this rate the step's ${STEP_OBJECTIVES} objectives take about ${seconds(projected)} s (budget ${seconds(BUDGET_MILLIS)} s)`);
     if (millis > BUDGET_MILLIS) report(`the run took ${seconds(millis)} s, over the ${seconds(BUDGET_MILLIS)} s budget`);
   }
-  log(`${NAME}: ${plural(selected.length, "objective")}${steps.length > 0 ? `, ${plural(steps.length, "step")}` : ""}, ${plural(problems.length, "problem")}`);
+  log(`${NAME}: ${plural(selected.length, "objective")}${steps.length > 0 ? `, ${plural(steps.length, "step")}` : ""}`
+    + `${browser.length > 0 ? `, ${plural(browser.length, "browser step")}` : ""}, ${plural(problems.length, "problem")}`);
   return { exitCode: problems.length === 0 ? 0 : 1, problems, millis };
 }
 

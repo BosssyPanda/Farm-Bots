@@ -273,7 +273,7 @@ engine/src/farmbots/      JPMS module: api/ core/ verify/ harness/ content/ isla
                           (islands/<island>/ drops the hyphens: home-farm → islands/homefarm/)
 engine/tools/             the content tool behind content:lint and content:verify; outside the module, never in the jar
 scripts/content/          lib.mjs (spec.json schema), gen.mjs (content:gen), lint.mjs, verify.mjs, tool.mjs; steps.mjs (Tweak/Fix/Write steps, U2) and browser-steps.mjs (Watch/Predict/Fill steps, U3/U4 authoring half)
-content/islands/<island>/step-keys.lock.json   the Watch/Predict/Fill answer keys, made by content:verify running the engine (never authored; U3/U4 engine half, not built yet)
+content/islands/<island>/step-keys.lock.json   the Watch/Predict/Fill answer keys, made by content:verify running the engine (never authored; U3/U4 engine half, built 2026-12-13: scripts/content/keys.mjs and the content tool's keys mode)
 lib/game/progress.ts      the single progress reducer (every runtime's verdicts)
 lib/save/                 save schema 3 (U1), migrations from schema 2, export/import
 lib/runner/               select.ts, local.ts, sandbox.ts, contract.ts (v2)
@@ -517,6 +517,7 @@ M1 step 9 built SaveV2 (schema 2) in `lib/save/` and `lib/game/progress.ts`. U1 
   - Checks that count engine calls declare those API methods in `sampledApis()`; every call of a declared method is sampled.
   - Determinism across JVMs: a second JVM, in another locale and time zone, re-runs every program on 3 seeds and must give byte-identical verdicts.
   - Server-run lesson steps (Tweak, Fix, Write; U2 stage 3, 2026-12-13): lint compiles every step program through the step Gate; verify runs each on 50 seeds as a drill would. The reference passes every seed twice with byte-identical verdicts, each within 1 s; the given program fails (a Tweak or Write on the visible case too); variants pass; each fake fails exactly as its `fails` says (`matches-goal`: every case finished and the end state differs; `compile`, `gate`, `too-long`: refused by that rule before any run); verdicts match across 2 JVMs. A Fix's given program is checked only to fail on every seed, since its authored symptom hides which case failed.
+  - Browser-checked lesson steps (Watch, Predict, Fill; U3 and U4 engine half, 2026-12-13): a third JVM (the content tool's keys mode) runs each step's programs once on its field, a Fill's with every form filled in, and `content:verify` writes the answer keys to `content/islands/<island>/step-keys.lock.json` (docs/content/steps.md "Answer keys"). Each key holds the run to replay and the editor line of each frame; a Predict's adds the right choice or tile. A program that does not run to its end, a Watch with no action, a Predict answer that no slip-free choice claims, and a Fill form that does not behave as listed are problems, and such a step gets no key.
   - `--objective <id>` and `--island <id>` filters (`--objective` also selects the steps of the concepts whose gate challenge it is). A whole-repo run takes ≤ 5 min on the dev Mac.
 - **Style:** [docs/content/STYLE.md](docs/content/STYLE.md) sets IB-style Java 17 (no `var`, records, lambdas, streams or the newer syntax it lists) and IB command terms.
 - **Story:** each story line is ≤ 2 lines of ≤ 140 characters in Bossy's voice and never names the technique.

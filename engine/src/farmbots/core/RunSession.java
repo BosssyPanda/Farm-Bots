@@ -1,6 +1,8 @@
 package farmbots.core;
 
+import java.util.Map;
 import java.util.Optional;
+import java.util.function.IntConsumer;
 
 /**
  * One run of a player program on a fresh plot: the world, the drone at (0, 0), the frame recorder and
@@ -125,5 +127,20 @@ public final class RunSession {
 
     public FarmWorld world() {
         return world;
+    }
+
+    /** Tells onFrame the index of each action frame the run stores (FrameRecorder.listen; the content tool only). */
+    public void listen(IntConsumer onFrame) {
+        recorder.listen(onFrame);
+    }
+
+    /** The budget limit the run reached, if any: TICKS when it ran out of ticks (which still ends with status ok). */
+    public Optional<BudgetStop.Reason> limitReached() {
+        return budget.limitReached();
+    }
+
+    /** The last value of each watched name (FrameRecorder.watchValues). */
+    public Map<String, String> watchValues() {
+        return recorder.watchValues();
     }
 }

@@ -196,7 +196,8 @@ final class StepChecker {
         }
     }
 
-    private static String first(PlayerCompiler.Compilation compilation) {
+    /** The first diagnostic as "code at file:line: message", or the status when there is none (KeyMaker shares it). */
+    static String first(PlayerCompiler.Compilation compilation) {
         if (compilation.diagnostics().isEmpty()) {
             return compilation.status().wire();
         }

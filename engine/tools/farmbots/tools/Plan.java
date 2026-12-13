@@ -252,28 +252,30 @@ public record Plan(Pass pass, int seeds, int otherSeeds, int jvmSeeds, List<Obje
         return new Plan(pass, count(plan, "seeds"), count(plan, "otherSeeds"), count(plan, "jvmSeeds"), objectives, steps);
     }
 
-    private static Map<?, ?> object(Object value, String what) {
+    // The readers below are shared with KeyPlan.
+
+    static Map<?, ?> object(Object value, String what) {
         if (value instanceof Map<?, ?> map) {
             return map;
         }
         throw new IllegalArgumentException(what + " must be a JSON object");
     }
 
-    private static List<?> list(Object value, String what) {
+    static List<?> list(Object value, String what) {
         if (value instanceof List<?> items) {
             return items;
         }
         throw new IllegalArgumentException(what + " must be a list");
     }
 
-    private static String string(Map<?, ?> fields, String key) {
+    static String string(Map<?, ?> fields, String key) {
         if (fields.get(key) instanceof String text) {
             return text;
         }
         throw new IllegalArgumentException(key + " must be a string");
     }
 
-    private static int count(Map<?, ?> fields, String key) {
+    static int count(Map<?, ?> fields, String key) {
         if (fields.get(key) instanceof Long number && number >= 0 && number <= Integer.MAX_VALUE) {
             return number.intValue();
         }

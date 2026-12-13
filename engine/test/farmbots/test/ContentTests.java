@@ -188,6 +188,18 @@ final class ContentTests {
             }
         });
 
+        kit.test("content: a method challenge's visible case calls the first method its HARNESS rules declare, which content:gen's visibleCall names", () -> {
+            for (ObjectiveSpec spec : Content.registry().values()) {
+                StructureRules.Rule first = spec.structureRules().stream().filter(rule -> rule.caller() == StructureRules.Caller.HARNESS).findFirst().orElse(null);
+                if (first == null) {
+                    continue;
+                }
+                // The results board names this method before any run (lib/content/challenges.generated.json, visibleCall).
+                equal(first.target(), Harness.visibleCase(spec).call().name(),
+                        spec.id() + ": the visible case calls the first HARNESS requiresMethod method; list the one it calls first in spec.json");
+            }
+        });
+
         kit.test("content: sweep-the-field pins its extremes on every seed: case 0 is the 3 by 2 field, case 1 the 8 by 6", () -> {
             // Fix round 1 item 5 (finding 11): with every size random, a run could miss the largest field, where a fake that
             // plants its first rows from nested loops and the rest from one flat loop shows most.

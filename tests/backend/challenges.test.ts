@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 import catalog from "@/lib/content/catalog.generated.json";
 import challenges from "@/lib/content/challenges.generated.json";
 
-const KEYS = ["id", "title", "goal", "briefing", "hints", "ib", "wrapper", "kind", "starter"];
+const KEYS = ["id", "title", "goal", "briefing", "hints", "ib", "wrapper", "kind", "visibleCall", "starter"];
 
 /** Whether the spec declares a method the harness calls (the engine's content tests tie this to the cases' call). */
 function harnessCalls(objectiveId: string): boolean {
@@ -63,5 +63,31 @@ describe("challenges.generated.json", () => {
       expect(challenge.kind).toBe(harnessCalls(challenge.id) ? "method" : "run");
     }
     expect(homeFarm?.challenges[0]).toMatchObject({ id: "first-sprout", kind: "run", wrapper: "strategy-body" });
+  });
+
+  it("names the method each method challenge's visible test calls, with its parameter names; a run challenge has none", () => {
+    for (const island of challenges.islands) {
+      for (const challenge of island.challenges) {
+        if (challenge.kind === "run") {
+          expect(challenge.visibleCall).toBeNull();
+          continue;
+        }
+        const visible = challenge.visibleCall;
+        expect(visible).not.toBeNull();
+        if (visible === null) continue;
+        expect(visible.method).toMatch(/^[a-z][A-Za-z0-9]*$/);
+        for (const name of visible.params) expect(name).toMatch(/^[A-Za-z_]\w*$/);
+        // The starter the player sees declares that method with those parameter names.
+        const starter = challenge.starter.map((file) => file.content).join("\n");
+        const params = visible.params.map((name) => `[^,()]*\\b${name}`).join("\\s*,");
+        expect(starter).toMatch(new RegExp(`\\b${visible.method}\\s*\\(${params}\\s*\\)`));
+      }
+    }
+    const homeFarm = challenges.islands.find((island) => island.id === "home-farm");
+    const call = (id: string) => homeFarm?.challenges.find((challenge) => challenge.id === id)?.visibleCall;
+    // Several methods: the visible test calls the first one the spec declares.
+    expect(call("split-the-harvest")).toEqual({ method: "fullBaskets", params: ["crops", "basketSize"] });
+    expect(call("field-setup")?.method).toBe("fenceCost");
+    expect(call("first-sprout")).toBeNull();
   });
 });

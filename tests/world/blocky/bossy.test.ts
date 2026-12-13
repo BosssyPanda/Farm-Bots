@@ -79,3 +79,19 @@ describe("Bossy reducedMotion", () => {
     expect(heightAt(rig, 0.7)).toBeCloseTo(first, 9);
   });
 });
+
+describe("Bossy place", () => {
+  it("stops a victory loop under way, so he stands level where he is placed (back to ready, or a new run, mid-loop)", () => {
+    const rig = makeBossy();
+    rig.bossy.place(1, 1);
+    rig.bossy.victoryLoop(1.0, 2.0);
+    for (let t = 0; t < 0.4; t += DT) rig.tweens.update(DT);
+    rig.bossy.place(5, 7);
+    for (let t = 0; t < 2; t += DT) {
+      rig.tweens.update(DT);
+      rig.bossy.update(DT, t);
+    }
+    const { x, z, looping, pitch, lift, yawGoal } = rig.bossy.state;
+    expect({ x, z, looping, pitch, lift, yawGoal }).toEqual({ x: 5, z: 7, looping: false, pitch: 0, lift: 0, yawGoal: 0 });
+  });
+});

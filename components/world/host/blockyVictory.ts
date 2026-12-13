@@ -11,6 +11,14 @@ import type { Cancelable, Emitter, Timeline } from "@/components/world/blocky/sh
 /** demo.mjs: run:win at t + 0.4 s, the loop at t + 1.0 s, victoryLoop(1.6, 2.6). */
 export const VICTORY = Object.freeze({ delaySeconds: 0.6, loopSeconds: 1.6, loopRadius: 2.6 });
 
+/**
+ * Whether a passed reply's win moment is due: its replay stands on its last frame (a method challenge's one frame
+ * included) and this clock has not won yet.
+ */
+export function winDue(clock: { readonly frameCount: number; readonly index: number }, passed: boolean, wonFor: unknown): boolean {
+  return passed && wonFor !== clock && clock.frameCount > 0 && clock.index === clock.frameCount - 1;
+}
+
 export interface VictoryParts {
   readonly bus: Pick<Emitter, "emit">;
   readonly timeline: Pick<Timeline, "at">;

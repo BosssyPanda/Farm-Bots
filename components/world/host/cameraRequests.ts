@@ -19,6 +19,12 @@ export interface CameraRequests {
   take(request: CameraRequest | null, reduced: boolean): void;
 }
 
+/** Home to the hero pose: the rig's 1.2 s move, or a cut under reduced motion. */
+export function returnToHero(rig: CameraRequestRig, reduced: boolean): void {
+  if (reduced) rig.pose("hero", { instant: true });
+  else rig.reset();
+}
+
 export function createCameraRequests(rig: CameraRequestRig): CameraRequests {
   let seen = false;
   let lastId: number | null = null;
@@ -33,8 +39,7 @@ export function createCameraRequests(rig: CameraRequestRig): CameraRequests {
       if (request === null || id === lastId) return;
       lastId = id;
       if (request.kind === "tour") rig.tour();
-      else if (reduced) rig.pose("hero", { instant: true });
-      else rig.reset();
+      else returnToHero(rig, reduced);
     },
   };
 }

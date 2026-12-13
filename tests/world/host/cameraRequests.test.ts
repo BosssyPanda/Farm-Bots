@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createCameraRequests } from "@/components/world/host/cameraRequests";
+import { createCameraRequests, returnToHero } from "@/components/world/host/cameraRequests";
 import type { CameraRequest } from "@/lib/stores/cockpit";
 
 function fakeRig() {
@@ -67,5 +67,14 @@ describe("the kit's Tour and Reset view on the block island (look-samples commit
     requests.take(null, false);
     requests.take(tour(1), false);
     expect(calls).toEqual(["tour"]);
+  });
+
+  it("brings the camera home with the rig's move, or a cut to the hero pose under reduced motion", () => {
+    const full = fakeRig();
+    returnToHero(full.rig, false);
+    expect(full.calls).toEqual(["reset"]);
+    const reduced = fakeRig();
+    returnToHero(reduced.rig, true);
+    expect(reduced.calls).toEqual(["pose:hero:instant"]);
   });
 });

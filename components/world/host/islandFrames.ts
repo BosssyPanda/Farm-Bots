@@ -29,13 +29,15 @@ export interface FramedRuntime {
 export interface IslandCommands {
   readonly cameraRequest: CameraRequest | null;
   readonly sky: SkyValues | null;
+  /** The stage's replay clock: a new one (a reply, or none after a run) is drawn at least once. */
+  readonly clock?: object | null;
   readonly reduced: boolean;
 }
 
-export function useIslandFrames(runtime: FramedRuntime | null, invalidate: () => void, { cameraRequest, sky, reduced }: IslandCommands): void {
+export function useIslandFrames(runtime: FramedRuntime | null, invalidate: () => void, { cameraRequest, sky, clock = null, reduced }: IslandCommands): void {
   useEffect(() => {
     if (runtime !== null) invalidate();
-  }, [runtime, invalidate]);
+  }, [runtime, clock, invalidate]);
   useEffect(() => {
     if (runtime === null) return;
     runtime.cameraRequest(cameraRequest, reduced);

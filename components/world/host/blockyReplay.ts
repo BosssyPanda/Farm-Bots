@@ -21,9 +21,13 @@ export interface ReplayWorldParts {
   readonly field: ReplayFieldFrame;
   /** Re-lays the field when the plot differs from the one it has. */
   setPlot(plot: PlotSize): void;
+  /** A method challenge's new reply: the host lowers Bossy's arms. */
+  onIdle(): void;
+  /** Back to ready after a run: the host lowers Bossy's arms and brings the camera home. */
+  onReady(reduced: boolean): void;
 }
 
-export function replayWorldOf({ bus, world, field, setPlot }: ReplayWorldParts): ReplayWorld {
+export function replayWorldOf({ bus, world, field, setPlot, onIdle, onReady }: ReplayWorldParts): ReplayWorld {
   const at = (tile: ReplayTile): { c: number; r: number; x: number; z: number } => ({ c: tile.x, r: tile.y, x: field.x0 + tile.x + 0.5, z: field.z0 + tile.y + 0.5 });
   let flight: Cancelable | null = null;
   const place = (tile: ReplayTile): void => {
@@ -50,5 +54,7 @@ export function replayWorldOf({ bus, world, field, setPlot }: ReplayWorldParts):
     },
     place,
     dip: () => world.bossy.dip(),
+    idle: () => onIdle(),
+    ready: (reduced) => onReady(reduced),
   };
 }

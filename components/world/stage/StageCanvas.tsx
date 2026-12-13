@@ -53,6 +53,8 @@ interface StageState {
   readonly runPhase: RunPhase;
   /** The latest reply passed: the block island's win moment at its replay's end. */
   readonly passed: boolean;
+  /** The reply is a method challenge's (run.call set): the block island moves nothing for it. */
+  readonly callReply: boolean;
   /** The kit's latest Tour or Reset view request, for the block island's rig. */
   readonly cameraRequest: CameraRequest | null;
   /** The kit's Sky popover values, for the block island's light. */
@@ -86,7 +88,8 @@ function useStageState(view: StageShown): StageState {
   const passed = useStageReplyPassed();
   const cameraRequest = useStageCameraRequest();
   const sky = useStageSky();
-  return { islandId, look, activity, reducedMotion, webgl, insets, highlighted, suggested, runPhase, passed, cameraRequest, sky, replay, island, mapReady, onMapReady: setMapReady };
+  const callReply = (stageRun.run?.call ?? null) !== null;
+  return { islandId, look, activity, reducedMotion, webgl, insets, highlighted, suggested, runPhase, passed, callReply, cameraRequest, sky, replay, island, mapReady, onMapReady: setMapReady };
 }
 
 /** The area the docked panels leave visible; the 2D board and the pin note sit inside it. */
@@ -110,6 +113,7 @@ function BlockyContents({ stage, islandId }: { readonly stage: StageState; reado
       plot={stage.replay.field.plot}
       clock={stage.replay.clock}
       replyPassed={stage.passed}
+      callReply={stage.callReply}
       cameraRequest={stage.cameraRequest}
       sky={stage.sky}
       onReady={stage.island.onReady}

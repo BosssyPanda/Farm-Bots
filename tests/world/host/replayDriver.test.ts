@@ -1,13 +1,19 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 import firstSprout from "@/fixtures/engine/backend/envelopes/first-sprout.reference.json";
+import splitHarvest from "@/fixtures/engine/backend/envelopes/split-the-harvest.reference.json";
+import { winDue } from "@/components/world/host/blockyVictory";
 import { createReplayDriver, type ReplayTile, type ReplayWorld } from "@/components/world/host/replayDriver";
-import { farmModelOf, START_INDEX, type FarmModel } from "@/lib/sim/farmModel";
+import { FarmModel, farmModelOf, START_INDEX } from "@/lib/sim/farmModel";
 import { parseReplayRun } from "@/lib/sim/parse";
-import type { PlotSize } from "@/lib/sim/types";
+import { FREE_PLOT_START, type PlotSize } from "@/lib/sim/types";
 
 /** Backend's real first-sprout reply (FIXTURE: the reference solution, 7 frames on a 7 x 1 plot). */
 const sproutRun = (): FarmModel => farmModelOf(parseReplayRun(firstSprout.run));
+/** Backend's real split-the-harvest reply (FIXTURE: a method challenge; run.call set, one frame, 0 ticks). */
+const splitCall = (): FarmModel => farmModelOf(parseReplayRun(splitHarvest.run));
+/** The stage's clock when there is no run (useRunReplay.buildRunReplay(null)). */
+const noRun = (): FarmModel => new FarmModel([], FREE_PLOT_START);
 /** One frame each 0.15 s, the playback store's pace at speed 1. */
 const STEP = 0.15;
 
@@ -62,6 +68,12 @@ function recordingWorld(): { readonly world: ReplayWorld; readonly seen: Recorde
     },
     dip() {
       seen.calls.push("dip");
+    },
+    idle() {
+      seen.calls.push("idle");
+    },
+    ready(reduced) {
+      seen.calls.push(`ready${reduced ? " reduced" : ""}`);
     },
   };
   return { world, seen };
@@ -128,5 +140,53 @@ describe("the block island's replay driver on first-sprout's real frames", () =>
     driver.sync(model, now + STEP, false);
     expect(seen.calls.slice(before)).toEqual(["set", "place 0,0"]);
     expect(seen.stages.every((stage) => stage === 0)).toBe(true);
+  });
+
+  it("moves nothing for a method challenge's reply: no re-laid field, no run start (camera focus); Bossy idles where he is", () => {
+    const { world, seen } = recordingWorld();
+    const driver = createReplayDriver(world);
+    const now = playThrough(driver, sproutRun(), 0);
+    const before = seen.calls.length;
+    const call = splitCall();
+    expect(splitHarvest.run.call).not.toBeNull();
+    expect(call.frameCount).toBe(1);
+    driver.sync(call, now, false, true);
+    call.seek(0);
+    driver.sync(call, now + STEP, false, true);
+    expect(seen.calls.slice(before)).toEqual(["idle"]);
+    expect(seen.drone).toEqual({ x: 3, y: 0 });
+  });
+
+  it("lets a passed method challenge win on its one frame", () => {
+    const call = splitCall();
+    expect(winDue(call, true, null)).toBe(false);
+    call.seek(0);
+    expect(winDue(call, true, null)).toBe(true);
+    expect(winDue(call, false, null)).toBe(false);
+    expect(winDue(call, true, call)).toBe(false);
+  });
+
+  it("goes back to ready when the replay goes from a run to none: the empty start, then ready once", () => {
+    const { world, seen } = recordingWorld();
+    const driver = createReplayDriver(world);
+    driver.sync(noRun(), 0, false);
+    expect(seen.calls).toEqual(["start 12x8 at 0,0"]);
+    const now = playThrough(driver, sproutRun(), 1);
+    const before = seen.calls.length;
+    const none = noRun();
+    driver.sync(none, now + 1, false);
+    driver.sync(none, now + 2, false);
+    expect(seen.calls.slice(before)).toEqual(["start 12x8 at 0,0", "ready"]);
+    expect(seen.stages.every((stage) => stage === 0)).toBe(true);
+  });
+
+  it("goes back to ready after a method challenge's reply too, as a cut under reduced motion", () => {
+    const { world, seen } = recordingWorld();
+    const driver = createReplayDriver(world);
+    driver.sync(noRun(), 0, true);
+    driver.sync(splitCall(), 1, true, true);
+    const before = seen.calls.length;
+    driver.sync(noRun(), 2, true);
+    expect(seen.calls.slice(before)).toEqual(["start 12x8 at 0,0", "ready reduced"]);
   });
 });

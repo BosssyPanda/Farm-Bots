@@ -83,6 +83,14 @@ export function createBossy({ scene, materials, tweens, pools, start, seed = TRA
     speed: 0,
     idle: 0,
   };
+  // The victory loop under way: place() stops it, or its tween would keep writing x after he was put down.
+  let loopTween = null;
+  const stopLoop = () => {
+    if (loopTween === null) return;
+    loopTween.cancel();
+    loopTween = null;
+    Object.assign(state, { pitch: 0, looping: false, yawGoal: 0, lift: 0 });
+  };
   const lookTarget = new THREE.Vector3();
   const trailColor = srgb(0xffd27a, 3.4);
   let trailClock = 0;
@@ -155,7 +163,9 @@ export function createBossy({ scene, materials, tweens, pools, start, seed = TRA
       return root.position;
     },
     update,
+    // Puts him down at once. A victory loop under way stops (no landing, no cheer): back to ready or a new run.
     place(x, z) {
+      stopLoop();
       state.x = state.prevX = x;
       state.z = state.prevZ = z;
     },
@@ -181,7 +191,7 @@ export function createBossy({ scene, materials, tweens, pools, start, seed = TRA
       state.yawGoal = Math.PI / 2;
       const x0 = state.x;
       const o = { a: 0 };
-      tweens.to(o, { a: Math.PI * 2 }, {
+      loopTween = tweens.to(o, { a: Math.PI * 2 }, {
         duration,
         ease: ease.inOutSine,
         onUpdate: () => {
@@ -190,6 +200,7 @@ export function createBossy({ scene, materials, tweens, pools, start, seed = TRA
           state.pitch = -o.a;
         },
         onDone: () => {
+          loopTween = null;
           state.x = x0;
           state.pitch = 0;
           state.looping = false;

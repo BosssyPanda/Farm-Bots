@@ -9,11 +9,12 @@ interface Props {
   readonly request: CameraRequest | null;
   readonly reduced: boolean;
   readonly sky?: SkyValues | null;
+  readonly clock?: object | null;
 }
 
 function setup(initial: Props) {
   const invalidate = vi.fn();
-  const view = renderHook((props: Props) => useIslandFrames(props.runtime, invalidate, { cameraRequest: props.request, sky: props.sky ?? null, reduced: props.reduced }), { initialProps: initial });
+  const view = renderHook((props: Props) => useIslandFrames(props.runtime, invalidate, { cameraRequest: props.request, sky: props.sky ?? null, clock: props.clock ?? null, reduced: props.reduced }), { initialProps: initial });
   return { invalidate, view };
 }
 
@@ -64,6 +65,15 @@ describe("frames for the block island on the demand-driven canvas", () => {
     view.rerender({ runtime, request: null, reduced: true, sky: rain });
     expect(skies.at(-1)).toEqual({ values: rain, reduced: true });
     expect(invalidate).toHaveBeenCalled();
+  });
+
+  it("asks for a frame when the replay clock changes, as when the replay goes away after a run", () => {
+    const { runtime } = fakeRuntime();
+    const run = {};
+    const { invalidate, view } = setup({ runtime, request: null, reduced: true, clock: run });
+    invalidate.mockClear();
+    view.rerender({ runtime, request: null, reduced: true, clock: {} });
+    expect(invalidate).toHaveBeenCalledTimes(1);
   });
 
   it("counts a live tween or a scheduled callback as motion, and dead ones as done", () => {

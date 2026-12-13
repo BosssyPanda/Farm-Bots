@@ -14,7 +14,7 @@ import type { CameraRequest } from "@/lib/stores/cockpit";
 import type { SkyValues } from "@/lib/stores/sky";
 import { createBlockyEnv, type BlockyEnv } from "./blockyEnv";
 import { replayWorldOf } from "./blockyReplay";
-import { createCameraRequests, type CameraRequests } from "./cameraRequests";
+import { createCameraRequests, returnToHero, type CameraRequests } from "./cameraRequests";
 import { hasLiveWork } from "./islandFrames";
 import { createSkyFollower, type SkyFollower } from "./skyFollower";
 import { createVictory, type Victory } from "./blockyVictory";
@@ -53,7 +53,8 @@ export interface BlockyRuntime {
   openView(instant: boolean): void;
   pose(name: PoseName): boolean;
   /** Each drawn frame on the stage: brings the world to the playback clock's frame (replayDriver.ts). */
-  syncReplay(clock: ReplayClock, reduced: boolean): void;
+  /** `call`: the reply is a method challenge's (run.call set), which moves nothing on the island. */
+  syncReplay(clock: ReplayClock, reduced: boolean, call: boolean): void;
   /** The kit's Tour and Reset view (cameraRequests.ts): the first request seen is the baseline, then each new id moves once. */
   cameraRequest(request: CameraRequest | null, reduced: boolean): void;
   /** The kit's Sky popover (skyFollower.ts): the first values at once, then each change, cut under reduced motion. */
@@ -131,7 +132,7 @@ export function startBlockyRuntime(three: BlockyThree, scene: IslandScene, paylo
     ctx.bus.on("run:start", () => victory.reset()),
     ctx.bus.on("run:win", () => rig.pullBackWin()),
   ];
-  const replay = replayDriverFor(ctx, world, (plot) => module.fieldOf(payload, plot));
+  const replay = replayDriverFor(ctx, world, (plot) => module.fieldOf(payload, plot), { victory, rig });
   const tick = (dt: number): void => {
     time.dt = dt;
     time.t += dt;
@@ -152,14 +153,23 @@ export function startBlockyRuntime(three: BlockyThree, scene: IslandScene, paylo
   return handle;
 }
 
-/** The run's frames on this world: the field re-laid when a run's plot differs from the one it has. */
-function replayDriverFor(ctx: HostContext, world: BlockyWorld, fieldOf: (plot: PlotSize) => WorldField): ReplayDriver {
+/**
+ * The run's frames on this world: the field re-laid when a run's plot differs from the one it has. A method
+ * challenge's reply: Bossy's arms come down, nothing else moves. Back to ready (the replay gone after a run):
+ * Bossy's arms come down and the camera returns to the hero pose, a cut under reduced motion.
+ */
+function replayDriverFor(ctx: HostContext, world: BlockyWorld, fieldOf: (plot: PlotSize) => WorldField, home: { victory: Victory; rig: Rig }): ReplayDriver {
   const field = ctx.field;
   if (field === undefined) throw new Error("the world wrote no field, so a run has nowhere to play");
   const setPlot = (plot: PlotSize): void => {
     if (field.cols !== plot.width || field.rows !== plot.height) world.setField(fieldOf(plot));
   };
-  return createReplayDriver(replayWorldOf({ bus: ctx.bus, world, field, setPlot }));
+  const onReady = (reduced: boolean): void => {
+    home.victory.reset();
+    returnToHero(home.rig, reduced);
+  };
+  const onIdle = (): void => home.victory.reset();
+  return createReplayDriver(replayWorldOf({ bus: ctx.bus, world, field, setPlot, onIdle, onReady }));
 }
 
 interface RuntimeParts {
@@ -206,7 +216,7 @@ function runtimeHandle(parts: RuntimeParts): BlockyRuntime {
       else rig.glideIn();
     },
     pose: (name) => rig.pose(name, { instant: true }),
-    syncReplay: (clock, reduced) => parts.replay.sync(clock, parts.time.t, reduced),
+    syncReplay: (clock, reduced, call) => parts.replay.sync(clock, parts.time.t, reduced, call),
     win: (reduced) => parts.victory.win(reduced),
     cameraRequest: (request, reduced) => parts.camera.take(request, reduced),
     applySky: (values, reduced) => {

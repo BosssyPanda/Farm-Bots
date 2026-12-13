@@ -4,6 +4,11 @@
  * to the drone's tile at the clock's pace and dips on a plant or a harvest; tiles are planted, grown and harvested
  * from the model's crop stages. It never seeks the clock. A new clock is a new run: the field (re-laid for its
  * plot) and Bossy go back to its start. Under reduced motion, state changes land without travel or pops.
+ * - A method challenge's reply (run.call set: one frame, no drone run) moves nothing: the field, Bossy and the
+ *   camera stay as they are, so nothing looks like a failed drone run; Bossy idles (an earlier cheer ends, as a
+ *   run start does). Its win still plays (blockyVictory.ts).
+ * - Back to ready: when the replay goes from a run to none (the next challenge cleared it), the field and Bossy
+ *   go back to the empty start, and the world's ready() lowers Bossy's arms and brings the camera home.
  */
 import { cropStage } from "@/lib/sim/crops";
 import { START_INDEX } from "@/lib/sim/farmModel";
@@ -39,11 +44,15 @@ export interface ReplayWorld {
   fly(tile: ReplayTile, seconds: number): void;
   place(tile: ReplayTile): void;
   dip(): void;
+  /** A method challenge's new reply: Bossy idles where he is (an earlier cheer ends); nothing else moves. */
+  idle(): void;
+  /** Back to ready after a run (the replay is gone): Bossy's arms down, the camera home (a cut under reduced motion). */
+  ready(reduced: boolean): void;
 }
 
 export interface ReplayDriver {
-  /** Each drawn frame, before the world updates; `now` is the world clock in seconds. */
-  sync(clock: ReplayClock, now: number, reduced: boolean): void;
+  /** Each drawn frame, before the world updates; `now` is the world clock in seconds; `call`: a method challenge's reply. */
+  sync(clock: ReplayClock, now: number, reduced: boolean, call?: boolean): void;
 }
 
 /** One frame's travel at speed 1 with no budget (playbackController.ts), until the clock's pace is measured. */
@@ -83,6 +92,8 @@ interface Shown {
   drone: ReplayTile;
   advancedAt: number;
   stepSeconds: number;
+  /** The clock is a method challenge's reply: nothing on the island follows it. */
+  call: boolean;
 }
 
 function startRun(world: ReplayWorld, shown: Shown, clock: ReplayClock, now: number): void {
@@ -90,7 +101,24 @@ function startRun(world: ReplayWorld, shown: Shown, clock: ReplayClock, now: num
   const stages = stagesOf(clock);
   const drone = { x: clock.droneX, y: clock.droneY };
   world.start(clock.plot, (x, y) => stages[y * width + x], drone, clock.frameCount > 0);
-  Object.assign(shown, { clock, index: clock.index, stages, drone, advancedAt: now, stepSeconds: FIRST_STEP_SECONDS });
+  Object.assign(shown, { clock, index: clock.index, stages, drone, advancedAt: now, stepSeconds: FIRST_STEP_SECONDS, call: false });
+}
+
+/** A method challenge's reply: remembered, so it is not started again, but the field and Bossy stay as they are. */
+function adoptCall(world: ReplayWorld, shown: Shown, clock: ReplayClock, now: number): void {
+  Object.assign(shown, { clock, index: clock.index, advancedAt: now, call: true });
+  world.idle();
+}
+
+/** A new clock: a method challenge's reply, a run, or no run after one (back to ready). */
+function startClock(world: ReplayWorld, shown: Shown, clock: ReplayClock, now: number, reduced: boolean, call: boolean): void {
+  if (call) {
+    adoptCall(world, shown, clock, now);
+    return;
+  }
+  const hadRun = shown.clock !== null && shown.clock.frameCount > 0;
+  startRun(world, shown, clock, now);
+  if (hadRun && clock.frameCount === 0) world.ready(reduced);
 }
 
 /** Lands on the clock's frame at once: a jump back, or any step under reduced motion. */
@@ -118,11 +146,11 @@ function advance(world: ReplayWorld, shown: Shown, clock: ReplayClock, now: numb
 }
 
 export function createReplayDriver(world: ReplayWorld): ReplayDriver {
-  const shown: Shown = { clock: null, index: START_INDEX, stages: new Int8Array(0), drone: { x: 0, y: 0 }, advancedAt: 0, stepSeconds: FIRST_STEP_SECONDS };
+  const shown: Shown = { clock: null, index: START_INDEX, stages: new Int8Array(0), drone: { x: 0, y: 0 }, advancedAt: 0, stepSeconds: FIRST_STEP_SECONDS, call: false };
   return {
-    sync(clock, now, reduced) {
-      if (clock !== shown.clock) startRun(world, shown, clock, now);
-      else if (clock.index === shown.index) return;
+    sync(clock, now, reduced, call = false) {
+      if (clock !== shown.clock) startClock(world, shown, clock, now, reduced, call);
+      else if (shown.call || clock.index === shown.index) return;
       else if (clock.index < shown.index || reduced) land(world, shown, clock, now);
       else advance(world, shown, clock, now);
     },

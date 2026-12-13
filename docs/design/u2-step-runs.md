@@ -1,22 +1,30 @@
 # U2 design: step runs (Tweak, Fix, Write)
 
-Status: design only, 2026-12-13, for the lead's review. Nothing here is built. Base: `ce289ee` (`m1-foundation`).
+Status: revised 2026-12-13 after the lead's review (decisions D1 to D5 below, each marked "lead decision 2026-12-13"). Stage 1 (format and tooling) is built on this branch; stages 2 and 3 are design only. Base: `ce289ee` (`m1-foundation`).
 Sources: universe brief v2 (coordinator's handoff folder) §3.1, §7.2, §9.1, §12; AGENTS.md §2 (2026-12-13 rows), §5.2, §5.3, §5.5, §5.6, §5.8; STYLE.md §4.
 
-Markers: **[R]** = ruled by the user (brief or AGENTS.md); **[E]** = engineering choice, mine to recommend; **[Q]** = needs the user (section 8).
+Markers: **[R]** = ruled by the user (brief or AGENTS.md); **[E]** = engineering choice; **[L]** = lead decision 2026-12-13; **[Q]** = needs the user (section 8).
+
+### Lead decisions 2026-12-13 (applied below)
+
+- **D1 [L]** No new `step` mode. A step run IS a drill run (brief §3.1: Tweak, Fix and Write run in the sandbox "drill" mode). `mode: "drill"`, `objectiveId` carries the step id, a drill on an objective id or on `free-plot` is refused, the drill reply gains the case-0 run part, and the drill's objective-hidden-cases stub is replaced by the step command in stage 2 (nothing consumes the stub today).
+- **D2 [L]** If the second (reference) compile is too slow, the options are (a) precompile the reference classes at engine build time, or (b) fixed seeds for all 3 cases with reference fingerprints computed by `content:verify` into a lock file. Stage 2 measures first, locally. (The earlier "precompute case 0 only" fallback was wrong: the reference still compiles for cases 1 and 2.)
+- **D3 [L]** Q1, Q2, Q4, Q5, Q6 are settled (section 8). Only Q3 (hint progress across a reload) goes to the user.
+- **D4 [L]** Critical path: the `cases` vocabulary is cut to what Home Farm's 26 server steps need; lint refuses every other key with "not supported yet". Step fakes are optional; variants and the 2-JVM check stay.
+- **D5 [L]** Re-estimate (section 7).
 
 ## 0. Summary of the recommended design
 
-1. A step run is a new engine mode `step` and a new request mode `"step"`. The request is the existing contract v2 shape; `objectiveId` carries the step id (`B2.3.1/tweak`), `save` is null, `files` is the player's whole program. No new request keys, no new response keys.
+1. **[L D1]** A step run is a drill run: `mode: "drill"`, existing contract v2 shape; `objectiveId` carries the step id (`B2.3.1/tweak`), `save` is null, `files` is the player's whole program. No new mode, no new request keys; the drill reply gains the case-0 `run` part.
 2. Step content lives in `content/islands/<island>/concepts/<code>/steps/<kind>/`: one `step.json`, a `scaffold/` with inline edit markers, a `reference/` (the full author program), optional `variants/` and `fakes/`. One schema for tweak, fix and write.
-3. Mini-cases come from a small seeded **generic case generator** driven by JSON parameters (field size ranges, crop fill, call arguments), with optional literal `pinned` cases. No per-step Java. It reuses `CaseRng`, `Plot`, `Case`, `Call`.
+3. Mini-cases come from a small seeded **generic case generator** driven by JSON parameters (field size, crops, moisture, call arguments), cut to Home Farm's needs **[L D4]**, with optional literal `pinned` cases. No per-step Java. It reuses `CaseRng`, `Plot`, `Case`, `Call`.
 4. The engine builds a synthetic `ObjectiveSpec` (`StepSpec`) per request and runs the existing `Harness` twice in one JVM: first on the compiled reference (recording a fingerprint per mini-case), then on the player's program (comparing). 3 cases: case 0 on a fixed seed (its replay is the visible run), cases 1 and 2 on the run-id seed.
-5. The fingerprint is exact: field crops, moisture, shelf, returned value, changed array arguments, counted ops (compares, swaps, probes); position and ticks opt-in per step.
-6. Read-only and one-token enforcement happen before compile, by prefix/suffix match against the generated scaffold. A violation is `gate_error` with a step diagnostic code, so `runNote()` shows it as `not-allowed` with no change to its shape or reasons.
-7. Answer is a normal `RunResponseV2`: `run` = the visible mini-case replay, `verdict` = `completes` plus `matches-goal`, `cases.total = 3`; `checks[1].message` is the plain counterexample.
+5. The fingerprint is exact: field crops, moisture, returned value, changed array arguments, counted ops (compares, swaps, probes); position and ticks opt-in per step. Shelf and ledger dimensions are in the engine but no step may use them yet (D4).
+6. Read-only and one-token enforcement happen before compile, by prefix/suffix match against the generated scaffold. A violation is `gate_error` with a step diagnostic code, so `runNote()` shows it as `not-allowed`.
+7. Answer is a normal `RunResponseV2`: `run` = the visible mini-case replay, `verdict` = `completes` plus `matches-goal`, `cases.total = 3`; `checks[1].message` is written by the engine: the counterexample (Tweak, Write) or the authored `symptom` (Fix). In stage 3 `runNote()`'s `checks-failed` line becomes that message (shape and reasons unchanged) **[L D3]**.
 8. Step runs read no unlock set: they use the step's own features (default: everything unlocked up to and including the concept's gate objective, plus an explicit extra list). Farm runs (U5/U6) are the only mode that will read `save.unlocks`.
 9. Registered step ids are generated (`catalog.steps`, `registry.steps`, `StepIndex.java`), never hand-kept. Release lock = the island's `live` flag, same as objectives.
-10. Estimate: **2 rounds, not 1.5** (section 7). The risk that decides it is latency: the second compile (reference) is unmeasured.
+10. Estimate: **2.0 rounds (0.5 + 1.0 + 0.5), not 1.5** (section 7). The risk that decides it is latency: the second compile (reference) is unmeasured; stage 2 measures it locally first (3.5).
 
 ## 1. Step content format
 
@@ -76,7 +84,7 @@ The reference file is the full corrected program, written with the same markers 
   "bugLines": null,
   "features": [],
   "maxLines": null,
-  "compare": { "ops": "equal", "position": false, "ticks": false, "calls": [] },
+  "compare": { "ops": "equal", "position": false, "ticks": false },
   "cases": {
     "call": { "run": true },
     "plot": { "width": [5, 8], "height": [1, 3] },
@@ -96,9 +104,9 @@ The reference file is the full corrected program, written with the same markers 
 | `bugLines` | Fix only: 1 to 3 line numbers of the scaffold (as the player sees them) that differ from the reference; used only to place hint 2 and the symptom note [R]; lint proves it equals the real line diff of scaffold vs reference (STYLE.md §4 find-bug rule) |
 | `features` | Extra feature ids (such as `java.arraylist`) the step may use beyond the default; ids must be ones `AllowList` gates |
 | `maxLines` | Write only; default and hard cap 3 [R]: the most non-blank, non-comment-only lines the player's edit may hold |
-| `compare` | What "same result" means, see 3.4. Defaults shown. `ops` is `equal`, `atMost` or `ignore`; `calls` lists sampled API names such as `Drone.harvest` whose counts must match |
+| `compare` | What "same result" means, see 3.4. Defaults shown. `ops` is `equal` (the brief's rule, default), `atMost` or `ignore` **[L D3, Q6]**. `position` and `ticks` are booleans. `calls` is refused today ("not supported yet", D4) |
 | `cases` | See 1.4 |
-| `judgesThrows` | Optional, as in objective specs |
+| `judgesThrows` | Refused today ("not supported yet", D4); Home Farm steps do not judge thrown exceptions |
 
 Scaffold size: at most 25 lines (STYLE.md applies that cap to drill programs and lesson examples; steps are both in spirit). [E] [Q-minor: confirm in the batch]
 
@@ -112,55 +120,71 @@ Scaffold size: at most 25 lines (STYLE.md applies that cap to drill programs and
 
 **Recommendation: B**, with literal `pinned` overrides (the useful part of A, for edge cases at index 1 or 2). C is not built; it is cheap to add later (`StepSpec.makeCase` delegating to `ContentObjective.makeCase`), so no format slot is reserved now. [E]
 
-Generator schema (`cases`):
+Generator schema (`cases`), **Home Farm vocabulary [L D4]**:
 
 ```json
 "cases": {
   "call": { "run": true }
         | { "method": "packs", "params": ["int"], "returns": "int", "args": [ { "kind": "int", "min": 0, "max": 40 } ] },
   "plot": {
-    "width": [4, 7], "height": [1, 3],
+    "width": [5, 8], "height": [1, 3],
     "crops": { "density": 0.5, "kinds": ["WHEAT", "CORN"], "ripe": 0.5 },
     "moisture": [0, 100],
-    "prices": { "length": [3, 5], "min": 1, "max": 20 },
-    "shelf":  { "length": [4, 8], "min": 1, "max": 50, "distinct": true },
-    "ledger": { "length": [5, 9], "min": 1, "max": 90, "sorted": true, "distinct": true }
+    "moistureReadings": { "length": [3, 5], "min": 0, "max": 100 }
   },
   "tickLimit": 600,
   "pinned": { "1": { "plot": { "width": 4, "height": 1 }, "args": [0] } }
 }
 ```
 
-- Every key under `plot` and `args` is optional and independent; a range is `[min, max]` inclusive. Field at most 16 x 12 (U5 sizes). `args` kinds: `int`, `long`, `boolean`, `String` (from a `pool`), `int[]`, `int[][]` (`length`/`rows`, `min`, `max`); the engine's `Call.Kind` set.
-- Draw order is fixed and documented in `CaseSpecs.java` (width, height, crops in row-major order, moisture, prices, shelf, ledger, args in order), so the same seed gives the same case in any JVM (determinism test, section 7).
+| Key | Why Home Farm needs it | Evidence |
+|---|---|---|
+| `call.run` and `call.method` | 12 of the 19 Home Farm objectives call `Strategy.run`, 7 call a method (`wrapper: none`) | `Call.run` x12, `Call.method` x8 in `engine/src/farmbots/islands/homefarm/` |
+| `args` kinds `int`, `boolean`, `String`, `int[]`, `int[][]` (with `min`/`max`, `pool`, `length`, `rows`/`cols`) | methods take ints (B2.1.1, B2.3.4), a String pair (B2.1.2 `countLetter`), boolean results; the array kinds are the lead's D4 list for loops and later methods | `Call.of(int)`, `Call.of(String)` in the same files |
+| `returns` in `void int long boolean double String int[] String[] int[][]` | the harness's `RETURN_TYPES` | `Harness.java` |
+| `plot.width`, `plot.height` | every Home Farm case is `Plot.of(w, h)` | 20 uses |
+| `plot.crops` (`density`, `kinds`, `ripe`) | `withCrop(x, y, crop, -growTicks)` makes a ripe crop; B2.3.2 (selection) and B2.3.3 (loops) read crops | 5 uses |
+| `plot.moisture` | per-tile `withMoisture`: 6 of the 19 Home Farm objectives (B2.3.2 selection and B2.3.3 loops) read moisture | `ClassifyMoisture`, `CountTheDigits`, `FieldGrader`, `RipenessCheck`, `SumTheRow`, `ThresholdFlag` |
+| `plot.moistureReadings` | `farm.moisture()` readings array | `withMoistureReadings` x2 |
+| `tickLimit`, `pinned` | per-step budget; edge cases at indexes 1 and 2 | engine `Case` already carries both |
+
+**Added to the lead's likely list, with reason:** `moisture` and `moistureReadings`, because 6 of the 19 Home Farm objectives are built on them and the selection and loop concepts have 8 of the 26 server steps. Say so if you want them cut.
+
+**Refused with "not supported yet" [L D4]** (lint and `content:gen` both name the key and the file): `plot.prices`, `plot.cropNames`, `plot.grid`, `plot.shelf`, `plot.ledger`, every `args` kind other than the five above, `compare.calls`, `judgesThrows`, and any unknown key. The schema grows per island; a refused key is a one-line addition in `validateStep` and `CaseSpecs` when an island needs it.
+
+- Ranges are `[min, max]` inclusive, or a single number. Field at most 16 x 12.
+- Draw order is fixed and documented in `CaseSpecs.java` (width, height, crops in row-major order, moisture, moistureReadings, args in order), so the same seed gives the same case in any JVM (determinism test, section 7).
 - Exactly 3 cases. Index 0 uses `CaseRng.forCase(Harness.VISIBLE_SEED, id, 0)`: fixed, the case whose replay the player watches, never a pinned edge case (lint rejects `pinned["0"]`). Indexes 1 and 2 use `CaseRng.forCase(seedFor(runId), id, i)`. Index 3 (the harness's visible slot, `Harness.visibleIndex = caseCount`) aliases index 0, so the replay is exactly graded case 0. [E]
 - The `call` block is turned into the `HARNESS` `requiresMethod` structure rule the harness requires (`Harness.validate` demands one for any non-run call), so a step on `wrapper: none` needs no hand-written rule.
 - The label of each case is generated ("the 6 by 2 field", "packs(20)") with `Values` and `Literals`, which the engine already has.
 
 ## 2. Contract changes
 
-### 2.1 Request
+### 2.1 Request **[L D1: a step run is a drill run]**
 
 Same `RunRequestV2` (keys `v, runId, mode, objectiveId, wrapper, files, save`), with:
 
-| Field | In step mode |
+| Field | In a step run |
 |---|---|
-| `mode` | `"step"` (new; `RUN_MODES`, `RunMode`, Java `RunRequest.MODES`) |
-| `objectiveId` | the step id, pattern `^[A-Za-z0-9._-]{1,64}/[a-z]+(-[0-9]+)?$`; the id pattern becomes mode-dependent in `parseRunSubmission` and `RunRequest`; every other mode still takes `OBJECTIVE_ID_PATTERN`, which a step id cannot match (uppercase, slash) |
+| `mode` | `"drill"` (already in `RunMode`, `RUN_MODES`, `RunRequest.MODES`; brief §3.1 and AGENTS §5.2 already call this mode "drill") |
+| `objectiveId` | the step id, pattern `^[A-Za-z0-9._-]{1,64}/[a-z]+(-[0-9]+)?$`. Drill takes **only** the step pattern: a drill on an objective id, a drill on `free-plot` (already refused) and any non-step id are refused (400 `infra-request`). `run` and `debug` keep `OBJECTIVE_ID_PATTERN`, which a step id cannot match (uppercase, slash). Both parsers (`parseRunSubmission`, `RunRequest.parse`) make the pattern depend on the mode |
 | `wrapper`, `files` | the player's whole program, exactly the scaffold's file names and wrapper |
-| `save` | must be null (the engine never reads the save in step mode; a non-null value is `infra-request`) |
+| `save` | must be null (the engine never reads the save in a drill; a non-null value is `infra-request`) |
 
-Why not a new key `stepId`: both parsers refuse unknown keys and every existing fixture and test would change. The cost of reusing `objectiveId` is a misleading name; documented in the contract comment. [E]
+The cost of reusing `objectiveId` for the step id is a misleading name; documented in the contract comment. It removes the mode-enum plumbing (`RunMode`, `RUN_MODES`, `RunRequest.MODES`, runner kill tables, `killMsFor`) from the work: drill already exists end to end, with `DRILL_KILL_MS`, the drill branch of `objectiveAvailability`, and the AGENTS §5.2 row (watchdog 3 s, kill 6 s, p50 at most 4 s). The drill's current objective-hidden-cases stub (`DrillCommand`, which nothing consumes) is replaced by the step command in stage 2.
 
-A request whose wrapper or file names differ from the step's scaffold is a client bug, not the player's: `infra_error` `infra-request` (400 from the route's availability layer is not possible, since only the engine knows the scaffold; it is the engine's exit 2).
+A request whose wrapper or file names differ from the step's scaffold is a client bug, not the player's: `infra_error` `infra-request` from the engine (exit 2), since only the engine knows the scaffold.
 
 ### 2.2 Response
 
-No new fields. Same `RunResponseV2`:
+No new fields, but one rule changes: today a drill envelope has `run: null` (`parseEnvelope` in `lib/runner/contract.ts`, around line 1379, "is present in a drill envelope"; and the `runtime_error` drill branch). Step drills **do** carry the case-0 `run` part: the check flips to "a drill envelope has a run exactly when the status is ok, runtime_error or time_limit with player code started", `runtime_error` in a drill now needs `run.runtimeError` as in run mode, and the `contract.ts` doc comments for `RunMode` and `RunResponseV2.run` are updated. This is the only contract change besides the mode-dependent id pattern.
 
-- `run`: the visible mini-case (case 0): start keyframe, frames, ticks, `ops`, stdout, `runtimeError`. Present for `ok`, `runtime_error`, `time_limit` as in objective runs. Frames and stdout are recorded for this case only.
-- `verdict`: `passed`, `checks` = `completes` (every case finished) then `matches-goal` (differential), `seed`, `codeHash`, `ops`, `cases {passed, total: 3}`. The first failing mini-case is `checks[1].message`, in R5 shape: "Wrong result. For the 6 by 2 field your code left (3, 0) without wheat; the goal needs wheat there." For Write this is the plain counterexample the brief asks for. The harness already keeps only the first failing case per check.
-- `status` as for objectives. The step pass is `status === "ok" && verdict.passed`, i.e. `isPassingRunResponse`.
+- `run`: the visible mini-case (case 0): start keyframe, frames, ticks, `ops`, stdout, `runtimeError`.
+- `verdict`: `passed`, `checks` = `completes` (every case finished) then `matches-goal`, `seed`, `codeHash`, `ops`, `cases {passed, total: 3}`.
+- The `matches-goal` message is **written by the engine [L D3, Q1, Q4]**:
+  - Tweak and Write: the R5 counterexample of the first failing mini-case, with the expected value (AGENTS §5.3 R5, STYLE.md §6): "Wrong result. For the 6 by 2 field your code left (3, 0) without wheat; the goal has wheat there." For Write this is the plain counterexample the brief asks for.
+  - Fix: the step's authored `symptom` (brief §3.1 Fix row: "Run shows the symptom again"), in the same "Wrong result. ..." category frame, never the expected state.
+- `status` as for objectives. The step pass is `status === "ok" && verdict.passed`.
 
 ### 2.3 Statuses and the new diagnostics
 
@@ -168,34 +192,31 @@ No new fields. Same `RunResponseV2`:
 |---|---|---|---|
 | Player changed text outside the edit region | `gate_error` | `step-locked-part` | position = first differing line, editor coordinates |
 | Tweak edit is not one token | `gate_error` | `step-one-token` | |
-| Write edit over `maxLines` lines | `gate_error` | `step-too-long` | |
+| Write edit over `maxLines` lines | `gate_error` | `step-too-long` | comment-only and blank lines do not count **[L D3, Q5]** |
 | Gate refusal inside the edit (not allowed Java, banned feature) | `gate_error` | existing Gate codes | step Gate, see 3.3 |
 | Does not compile | `compile_error` | existing | |
 | Reference fails to compile or run | `infra_error` | `infra-engine` | content bug, never the player's; also caught by `content:verify` |
 | Island not live (production) | `objective_locked` | `objective-locked` | built by the route, 409; message "<Island> is coming soon: its steps cannot run yet." |
-| Unknown step id | `infra_error` | `infra-request` | 400, from the route |
+| Unknown step id, or an objective id in a drill | `infra_error` | `infra-request` | 400, from the route |
 | Others | as objective runs | | `runner_busy`, `quota_exhausted`, `time_limit`, `memory_limit`, `runtime_error` |
 
 The `gate_error` description in `contract.ts` ("after javac's analysis") needs one sentence added: step-region refusals come before javac. No enum change.
 
-### 2.4 `runNote()`
+### 2.4 `runNote()` **[L D3, Q4]**
 
-`runNote(response)` is unchanged (shape and 13 reason names frozen). Mapping of step replies:
+Shape and the 13 reason names stay frozen; the lead tells the play lane. Mapping of step replies:
 
-| Reply | `runNote` reason | Line shown today |
+| Reply | `runNote` reason | Line shown |
 |---|---|---|
 | ok and passed | (kind `passed`) | n/a |
-| ok, `matches-goal` failed | `checks-failed` | "1 of 3 checks passed" (cases passed of 3) |
+| ok, `matches-goal` failed | `checks-failed` | stage 3 change: the `matches-goal` check's message when the verdict has that check; otherwise today's "N of M checks passed" |
 | ok, a case ran out of ticks | `out-of-moves` | as today |
 | `gate_error` from a step region code | `not-allowed` | the diagnostic message, with its file and line |
 | `compile_error`, `runtime_error`, `time_limit`, `memory_limit`, `objective_locked`, `runner_busy`, `quota_exhausted`, `infra_error` | `compile-error`, `crash`, `time-limit`, `memory-limit`, `locked`, `too-many-runs`, `runs-used-up`, `offline` or `server-error` | as today |
 
-Every step outcome fits an existing reason. Two imperfections, both wording, none structural:
+Every step outcome fits an existing reason, so nothing is an open question here. `stepFailureText` from the first draft is dropped. One wording gap: the `locked` line says "This challenge is not open yet"; for a step it should say "step". `runNote` takes only the response, so it cannot tell; left as a wording item for the lead.
 
-1. The `checks-failed` line "1 of 3 checks passed" is not the counterexample. Step screens therefore also show `verdict.checks[1].message` (a new pure helper `stepFailureText(response)` in `lib/client/stepNote.ts`, not a change to `runNote`). **[Q4]**: whether that is the intended presentation.
-2. The `locked` line says "This challenge is not open yet"; for a step it should say "step". `runNote` takes only the response and cannot tell (the id contains `/`; I do not want to key on that). Left as is; flagged to the lead as a wording open item, not a shape change.
-
-## 3. The engine's step mode
+## 3. The engine's step command (drill mode)
 
 ### 3.1 Pieces and what they reuse
 
@@ -203,7 +224,7 @@ New (engine module `farmbots`):
 
 | File | Job |
 |---|---|
-| `cli/StepCommand.java` | `EngineCommand` subclass (add to the `permits` clause); `Main` dispatches `step`. Same watchdog, rehearsal, marker, envelope as `RunCommand` and `DrillCommand` |
+| `cli/DrillCommand.java` (rewritten) | **[L D1]** The drill's objective-hidden-cases stub is replaced by the step command: same class, same `EngineCommand` base, same `Main` dispatch (`drill`), same watchdog, rehearsal, marker and envelope. Its registry argument becomes the step registry |
 | `step/StepDef.java` | One parsed step: id, kind, wrapper, scaffold files with regions, reference files, features, compare, cases, maxLines. Parsed from JSON with the existing `cli/MiniJson` |
 | `content/StepIndex.java` (generated) | `static String json(String id)`, a `switch` over one string constant per step. Constants are separate, each under the 64 KB class-file limit (lint caps `step.json` plus files at 16 KB); no resource file, so `engineHash` (which hashes sources) covers the content for free [E] |
 | `step/Splice.java` | Region extraction, read-only check, one-token and line-count rules |
@@ -211,7 +232,7 @@ New (engine module `farmbots`):
 | `step/StepSpec.java` | `ObjectiveSpec` for one step: `id()`, `caseCount() = 3`, `makeCase`, structure rules from `call`, `featuresUnlocked`, two check modes (record, compare) |
 | `step/Fingerprint.java` | The comparison record of 3.4 and its plain-words diff |
 
-Reused unchanged: `EngineCommand`, `RunRequest` (mode set and id rule aside), `PlayerCompiler`, `Gate` and `Harness.gate`, `FeatureSet`, `AllowList`, `Harness` (cases, fresh class loader per case, budgets, visible session), `RunSession`, `Envelope`, `Verdict`, `CaseRng`, `Plot`, `Case`, `Call`, `Hashes`, `Values`, `Literals`, `Content.features()`.
+Reused unchanged: `EngineCommand`, `RunRequest` (the mode-dependent id rule aside), `PlayerCompiler`, `Gate` and `Harness.gate`, `FeatureSet`, `AllowList`, `Harness` (cases, fresh class loader per case, budgets, visible session), `RunSession`, `Envelope`, `Verdict`, `CaseRng`, `Plot`, `Case`, `Call`, `Hashes`, `Values`, `Literals`, `Content.features()`.
 
 One change in `Harness`: it refuses a spec with fewer than `Limits.MIN_CASES` (10) cases (`Harness.cases`, rule R2). Add `ObjectiveSpec.minCases()` (default `Limits.MIN_CASES`) and `Limits.STEP_CASES = 3`; `StepSpec` returns 3. Objectives keep R2 untouched.
 
@@ -240,7 +261,7 @@ Assumption (not fully read): `PlayerCompiler` can be called twice in one JVM wit
 
 What is compiled is the submitted file itself, so every diagnostic line is in the player's editor coordinates with no mapping.
 
-**Step Gate and unlocks [R, "Yes, lessons may use anything (rec)"]:** `FeatureSet.of(Content.features(), stepFeatures)` where `stepFeatures` = the feature ids unlocked by every objective up to and including the concept's gate objective in curriculum order (the same derivation `loadContent` uses for `featuresUnlocked`) plus `step.json.features`. So a step may use the feature its own concept teaches, before the challenge unlocks it. Crops, commands and machines carry no engine-side gate in objective or step runs today (the unlock set will enter the engine only in U5's farm mode, from `save.unlocks`), so step runs skip it by construction. Two guards keep that true: step mode requires `save: null`, and a U6 test asserts that only farm mode reads an unlock set. Farm runs keep the gate.
+**Step Gate and unlocks [R, "Yes, lessons may use anything (rec)"]:** `FeatureSet.of(Content.features(), stepFeatures)` where `stepFeatures` = the feature ids unlocked by every objective up to and including the concept's gate objective in curriculum order (the same derivation `loadContent` uses for `featuresUnlocked`) plus `step.json.features`. So a step may use the feature its own concept teaches, before the challenge unlocks it. Crops, commands and machines carry no engine-side gate in objective or step runs today (the unlock set will enter the engine only in U5's farm mode, from `save.unlocks`), so step runs skip it by construction. Two guards keep that true: a step drill requires `save: null`, and a U6 test asserts that only farm mode reads an unlock set. Farm runs keep the gate.
 
 ### 3.4 The differential checker: what is compared, exactly
 
@@ -272,17 +293,20 @@ Limitation to state in the authoring guide: a step must have one observable answ
 
 - Hidden seed: `Hashes.seedFor(runId)`, minted by the server per run, as for objectives (so no replay of known cases). Case 0 is fixed, so the replay and the visible symptom are stable across runs.
 - Per case: `Limits.CASE_STEP_LIMIT` 200,000 engine calls, `CASE_DEADLINE_MILLIS` 250 ms, `tickLimit` from `cases.tickLimit` (default 600; step fields are small).
-- Run limits: start from the drill row of AGENTS.md §5.2 (watchdog 3 s, kill 6 s, target p50 4 s). **This is the main risk [E]:** step mode does two compiles (player, reference) in one JVM against a deadline counted from JVM start, and the measured code run already sits at p50 4.45 s with a mean Active CPU of 2.50 s (§5.2 Measured), above the drill target of 4 s. The second compile is a warm javac (likely 0.15 to 0.4 s on one vCPU, **unmeasured**). Stage 1 must measure it (`npm run test:sandbox` extended with step runs, announced quiet window) before any number is promised. Decision rule: if step p50 is at most 4.5 s with a 4 s watchdog and 7 s kill, ship; otherwise raise the watchdog to 5 s (an AGENTS.md §5.2 table edit, told to the user). Fallback if the reference compile costs more than 0.4 s at p50: precompute the reference fingerprint of the fixed case 0 at build time and compare only the two hidden cases against a runtime reference; this keeps the "seeded" property for the hidden cases only. Not built unless the measurement forces it.
-- Runner side: `killMsFor("step")` = the drill value at first (`lib/runner/engine.ts`, not read in full; assumption).
+- Run limits: the drill row of AGENTS.md §5.2 as it stands (watchdog 3 s, kill 6 s, target p50 4 s). **This is the main risk [E]:** a step drill does two compiles (player, reference) in one JVM against a deadline counted from JVM start, and the measured code run already sits at p50 4.45 s with a mean Active CPU of 2.50 s (§5.2 Measured), above the drill target. The cost of the second, warm javac is **unmeasured**.
+- **Decision rule [L D2].** Stage 2 first measures, locally and before building the rest: the wall-clock of the first compile of a Home Farm-sized program (cold JVM, production flags: `-XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Xmx384m`) against a second compile of another such program in the same JVM, over 20 runs, each on a quiet machine (the 10-minute quiet-window notice applies). Call the second compile's median R.
+  - R at most 0.3 s: build as designed (reference compiled at run time, hidden-seed variety kept).
+  - R above 0.3 s: choose between **(a)** precompiling the reference classes at engine build time (`engine:build` compiles every step's reference with javac into resources; the engine loads class bytes, so no second javac at run time; hidden-seed variety is kept; costs a build step, a jar-size increase of about 1 to 2 KB per step and a rule that the reference classes are produced by the same Gate), and **(b)** fixed seeds for all 3 cases with reference fingerprints computed by `content:verify` into a generated lock file (no reference compile at run time, but no hidden-seed variety, so a hard-coded answer passes). Recommendation: (a), because (b) gives up the property that makes the check meaningful; (b) only if (a)'s build step proves fragile.
+  - Either way the live smoke (stage 3) records step-drill p50 and p95 against the §5.2 drill row; if p50 exceeds 4 s the watchdog moves to 5 s (an AGENTS.md §5.2 table edit, shown to the user first).
+- Runner side: nothing new; `DRILL_KILL_MS` already applies to every drill **[L D1]**.
 - Brief §3.1 and §9.1 already say no "instant" claim is made for server steps; nothing in this design changes that.
 
 ## 4. Route and availability
 
-- Registry: `content:gen` writes `steps` into `lib/content/catalog.generated.json`: `[{id, kind, concept, island, contentHash}]` (no text). `objectiveAvailability(id, mode, catalog)` in `lib/runner/availability.ts` gets a step branch:
-  - `mode === "step"`: the id must be in `catalog.steps`; unknown is `unknown` (400 `infra-request`); on `VERCEL_ENV === "production"` an island with `live: false` is `locked`, same message pattern.
-  - every other mode refuses a step id (it cannot match `OBJECTIVE_ID_PATTERN` anyway), and `mode === "step"` refuses an objective id.
-  - `free-plot` stays refused in step mode.
-- `app/api/run/route.ts`: step 3 of its documented order calls the same function; steps 1, 2, 4, 5 (BotID, body, run slot, runner) are unchanged, so BotID, the 256 KB cap, the 8 slots and the WAF rule cover step runs with no new code. `httpStatusFor` is unchanged.
+- Registry: `content:gen` writes `steps` into `lib/content/catalog.generated.json`: `[{id, kind, concept, island, contentHash}]` (server-run steps only, no text). `objectiveAvailability(id, mode, catalog)` in `lib/runner/availability.ts` changes its **drill** branch **[L D1]**:
+  - `mode === "drill"`: the id must be in `catalog.steps`; an objective id, `free-plot` or any other id is `unknown` (400 `infra-request`); on `VERCEL_ENV === "production"` an island with `live: false` is `locked`, same message pattern.
+  - `run` and `debug` modes: unchanged; a step id is `unknown` there.
+- `app/api/run/route.ts`: step 3 of its documented order calls the same function; steps 1, 2, 4, 5 (BotID, body, run slot, runner) are unchanged, so BotID, the 256 KB cap, the 8 slots and the WAF rule cover step drills with no new code. `httpStatusFor` is unchanged.
 - The route imports the whole catalog today (briefings and starters included). Adding a slim `steps` array is acceptable; if catalog size grows with U10, move availability to a generated slim file (existing pattern: `registry.generated.json`). Not needed now. [E]
 - The `contentHash` per step goes into the catalog so `CATALOG_HASH` (and so the engineHash note on content) changes when a step's content changes. `live` stays out of the hash, as today.
 
@@ -294,10 +318,10 @@ New outputs (all gitignored, byte-identical across runs):
 
 | Output | Content |
 |---|---|
-| `engine/src/farmbots/content/StepIndex.java` | per step: its `step.json` merged with scaffold prefix/given/suffix, reference files, variants. `static String json(String id)` |
+| `engine/src/farmbots/content/StepIndex.java` | per server-run step, one compact JSON constant: id, harness id, kind, wrapper, resolved features, `compare`, `cases`, `maxLines`, `symptom`, scaffold files with `prefix`/`given`/`suffix`, reference files. Variants and fakes are not in the jar (only `content:verify` reads them, from the plan). `static String json(String id)`, `static List<String> ids()` |
 | `lib/content/catalog.generated.json` | `steps: [{id, kind, concept, island, contentHash}]` |
 | `lib/content/registry.generated.json` | `steps: { "<concept>": ["B2.3.1/watch", ...] }` from each `concept.json.steps` (all kinds); `lib/game/catalogRegistry.ts` passes it as `buildRegistry`'s second argument, which already exists as `stepsOf` |
-| `lib/content/steps/<island>.generated.json` | client bodies of the server steps: `{id, kind, title, goal, symptom, hints, bugLines, wrapper, files[{name, content}], regions[{file, kind, line, col, length}], shown}`; `shown` = the reference edit text for "Show me". Imported dynamically per island so it stays out of the slim registry and the 150 KB landing budget |
+| `lib/content/steps/<island>.generated.json` | client bodies of the server steps: `{id, kind, concept, title, goal, symptom, hints, bugLines, wrapper, files[{name, content}], region, shown}`; `region` = `{file, kind: "token", line, column, length}`, `{file, kind: "lines", firstLine, lastLine}` or `{kind: "all"}`; `shown` = `{edit}` or `{files}`, the reference answer for "Show me". Imported dynamically per island so it stays out of the slim registry and the 150 KB landing budget |
 
 `gen` also validates: every `concept.json.steps` id has a folder (server kinds) and the concept's gate objective exists on that island.
 
@@ -330,15 +354,15 @@ Whole-repo budget: objectives take at most 5 minutes today; 26 Home Farm steps w
 
 All in `lib/client/` (backend lane). No play-lane file changes.
 
-1. **Submission.** `RunController.submit()` is mode-agnostic: it posts any `RunSubmissionV2`. For steps: `{v: 2, mode: "step", objectiveId: "B2.3.1/tweak", wrapper, files, save: null}` where `files` is the player's full text (scaffold with their edit). `parseRunSubmission` gets the mode-dependent id pattern; `RunMode` gains `"step"`.
-2. **Save safety is already there.** `applyRun` returns `ignored("not-run-mode")` for any mode other than `"run"` (`lib/game/progress.ts`), so a step reply can never change objective progress, help counters or `failStreak`. The controller's `saveCommitted` stays false for steps. Contract doc line in `RunDone` ("always for mode `run`") already says so.
+1. **Submission.** `RunController.submit()` is mode-agnostic: it posts any `RunSubmissionV2`. For steps: `{v: 2, mode: "drill", objectiveId: "B2.3.1/tweak", wrapper, files, save: null}` where `files` is the player's full text (scaffold with their edit) **[L D1]**. `parseRunSubmission` gets the mode-dependent id pattern; `RunMode` is unchanged.
+2. **Save safety is already there.** `applyRun` returns `ignored("not-run-mode")` for any mode other than `"run"`, so a step drill (`lib/game/progress.ts`), so a reply can never change objective progress, help counters or `failStreak`. The controller's `saveCommitted` stays false for steps. Contract doc line in `RunDone` ("always for mode `run`") already says so.
 3. **`lib/client/stepSession.ts` (new).** `createStepSession({controller, saveStore, registry, now, offsetMinutes})` with `run(stepId, files)`. It subscribes to the controller; on `done` for a step submission:
    - passing reply (`status ok` and `verdict.passed`): `saveStore.update(save => completeStep(save, {stepId, kind, solvedOnTry: wrongRuns + 1, answerShown: false}, now, offset).save)`. `completeStep` already pays once, treats a replay as 0 XP, and records `xpPaid`, `skipped`.
-   - failing reply: counts as a wrong run only if it is `ok` with a failed verdict, or `runtime_error`, `time_limit`, `memory_limit` with changed code; compile errors and the three step gate refusals do not count (they never ran the program, as for challenges, §2 "Crash runs"). **[Q2]**
+   - failing reply: counts as a wrong run only if it is `ok` with a failed verdict, or `runtime_error`, `time_limit`, `memory_limit` with changed code; compile errors and the three step gate refusals do not count (they never ran the program), the existing challenge rule of AGENTS.md §2 "Crash runs" applied to steps **[L D3, Q2]**.
    - `showMe(stepId)`: available from the 2nd wrong run; reveals `shown` and calls `completeStep(..., {answerShown: true, solvedOnTry: wrongRuns + 1})`, which pays `SHOWN_ANSWER_XP` (1) and marks the record shown. No server run.
-   - The wrong-run counter and the hint index live in memory per step view (reset on reload or when the player leaves the step). `steps.records` has no tries field; adding one means a schema 3 parser change for little gain. **[Q3, engineering]** Hint ladder from the brief's trigger table: Tweak shows its plain result on run 1 and hint 1 on run 2; Fix and Write show hint 1 on run 1, hint 2 on run 2 (Fix highlights `bugLines`), hint 3 on run 3. The session exposes `hintLevel`; the screens (play lane) render it.
+   - The wrong-run counter and the hint index live in memory per step view (reset on reload or when the player leaves the step). `steps.records` has no tries field; adding one means a schema 3 parser change for little gain. **[Q3, the one open question]** Hint ladder from the brief's trigger table: Tweak shows its plain result on run 1 and hint 1 on run 2; Fix and Write show hint 1 on run 1, hint 2 on run 2 (Fix highlights `bugLines`), hint 3 on run 3. The session exposes `hintLevel`; the screens (play lane) render it.
 4. **Replays of done steps** are allowed (a step run), pay 0 XP, and `completeStep` returns `replay: true`.
-5. **Messages.** `stepFailureText(response)` returns `verdict.checks[1].message` when present, for the note under the clipboard, in addition to the `runNote` tag (section 2.4).
+5. **Messages.** No separate step helper: `runNote()`'s `checks-failed` line becomes the `matches-goal` message when the verdict has that check (stage 3, section 2.4) **[L D3, Q4]**.
 6. `runner_busy` shows the friendly retry already ruled; `runNote` gives `too-many-runs`.
 
 ## 7. Test plan and stages
@@ -350,51 +374,47 @@ All in `lib/client/` (backend lane). No play-lane file changes.
 | Java unit | `Splice`: prefix/suffix match, CRLF, first differing line; Tweak lexer (accepts `3`, `-3`, `WHEAT`, `<=`; refuses `2 + 1`, `WHEAT;`, empty, a comment); Write line count with comment lines | `engine/test/farmbots/test/` |
 | Java unit | `CaseSpecs`: same seed same case; draw order golden; ranges; labels unique; case 3 equals case 0 | same |
 | Java unit | `Fingerprint.diff` priority and wording; `ops` modes; position and ticks flags | same |
-| Java integration | `StepCommand` end to end on 3 hand-made steps (a Tweak, a Fix, a Write): reference passes; given fails with the right message; locked-part, one-token, too-long give `gate_error` codes; reference compile failure gives `infra_error`; time limit gives a partial verdict | same, on the real jar |
+| Java integration | The step command (`DrillCommand`) end to end on 3 hand-made steps (a Tweak, a Fix, a Write): reference passes; given fails with the right message; locked-part, one-token, too-long give `gate_error` codes; reference compile failure gives `infra_error`; time limit gives a partial verdict | same, on the real jar |
 | Gate corpus | One fixture per refusal (lambda in the edit, banned symbol inside the edit, feature use allowed by step features) | `engine/test/farmbots/corpus/` |
 | Node | `validateStep` golden cases; `gen` output byte-identical across runs and `--check` stale detection; `catalog.steps`, `registry.steps`, `StepIndex.java` | `tests/engine/content-gen.test.mjs` extension |
 | Node | `content:verify` on a fixture step: reference passes 50 seeds twice, given fails on all, second JVM equal | `tests/engine/content-tool.test.mjs` extension |
-| Vitest | `parseRunSubmission` step cases (id pattern per mode, `save` null, objective id refused in step mode); `objectiveAvailability` step branch incl. production lock; route order | `tests/api-run.test.ts`, `tests/api-route-run.test.ts` |
+| Vitest | `parseRunSubmission` step cases (id pattern per mode, `save` null, objective id refused in a drill); `objectiveAvailability` step branch incl. production lock; route order | `tests/api-run.test.ts`, `tests/api-route-run.test.ts` |
 | Vitest | `stepSession`: wrong-run counting rules, hint level, `showMe` XP 1, replay 0, `applyRun` untouched by step replies (`not-run-mode`) | `tests/backend/` |
 | Live | `npm run test:sandbox` extended: 10 step runs, p50 and p95 recorded in the proof pack, against the decision rule of 3.5 | quiet window announced first |
-| Unlock gate | A step uses a feature its concept unlocks while the save has none: passes; `save` non-null in step mode is `infra-request` | Java and vitest |
+| Unlock gate | A step uses a feature its concept unlocks while the save has none: passes; `save` non-null in a drill is `infra-request` | Java and vitest |
 
-### 7.2 Stages and sizes
+### 7.2 Stages and sizes (re-estimated under D1 to D4) **[L D5]**
 
 | Stage | Content | Size |
 |---|---|---|
-| 1. Format and tooling (unblocks U8) | `step.json` schema and markers in `lib.mjs`; `gen` outputs (`StepIndex.java`, catalog and registry `steps`, client bodies); `lint` Node rules; one worked example per kind (a throwaway fixture, not Home Farm content); authoring guide in `docs/content/` | 0.5 round |
-| 2. Engine step mode | `StepCommand`, `StepDef`, `Splice`, `CaseSpecs`, `StepSpec`, `Fingerprint`, `ObjectiveSpec.minCases`, `Limits.STEP_CASES`, `RunRequest` mode and id rule, `Main` dispatch; Java tests and corpus fixtures | 1 round |
-| 3. Contract, route, runners, verify, client, latency | `contract.ts`, availability, `killMsFor`, `ContentTool` step plan and `content:verify` rules, `stepSession`, `stepNote`, vitest, the live latency smoke and decision | 0.5 to 1 round |
+| 1. Format and tooling (unblocks U8) | `step.json` and `concept.json` schemas and marker rules (`validateStep` in `scripts/content/lib.mjs`); `gen` outputs (`StepIndex.java`, catalog `steps`, registry `steps` wired through `lib/game/catalogRegistry.ts`, per-island client bodies); Node lint rules; throwaway fixtures per kind in tests only; authoring guide `docs/content/steps.md`; tests | 0.5 round (built on this branch) |
+| 2. Engine step command | First the local latency measurement and the D2 decision (3.5). Then `DrillCommand` rewritten as the step command, `StepDef`, `Splice`, `CaseSpecs` (Home Farm vocabulary), `StepSpec`, `Fingerprint`, `ObjectiveSpec.minCases`, `Limits.STEP_CASES`, `RunRequest` drill id rule; Java tests and corpus fixtures. D1 removes the mode plumbing and D4 the prices, shelf and ledger generators | 1 round (1.25 if D2 picks option (a)) |
+| 3. Contract, route, verify, client, live smoke | `contract.ts` (drill id pattern, drill `run` part, the `checks-failed` line from `matches-goal`), `availability.ts` drill branch, `ContentTool` step plan and `content:verify` rules (reference 50 seeds twice, given fails, variants pass, 2-JVM check), `stepSession`, vitest, live latency smoke | 0.5 round |
 
-**Total 2 to 2.5 rounds; U2's 1.5 does not hold.** Reasons: the engine mode alone is about 800 lines of Java plus tests (a second compile pass, a generator, a fingerprint differ), the content tool needs a second plan shape, and the latency measurement can force the fallback in 3.5. U8 can start after stage 1 (the format), as the brief asks, with `content:verify` on steps arriving after stage 2/3; U8 authors should not claim "verified" before then. If the lead wants to hold 1.5: drop `variants/`, `fakes/`, `compare.calls` and the second-JVM step check from the first cut (they are additive), and defer the client session to the U8 round; that is about 1.6 rounds with less assurance. I do not recommend it.
+**Total 2.0 rounds (2.25 if option (a) is chosen), against the brief's 1.5.** The first draft said 2 to 2.5; D1 (no new mode) and D4 (smaller vocabulary, fakes optional) save about 0.25 to 0.5. 1.5 still does not hold: the engine command (a second compile pass, a generator, a differ) is about 600 to 800 lines of Java plus tests, and the content tool needs a second plan shape. U8 can start authoring after stage 1; its steps cannot be called verified until stages 2 and 3 land.
 
 ## 8. Open questions for the user
 
-Each has a recommendation first. Engineering items are marked and are not asked.
+Settled by the lead (D3), kept here so the reasons stay with the design:
 
-**Q1. Counterexample wording on a failed step.** Draft: "Wrong result. For the 6 by 2 field your code left (3, 0) without wheat; the goal has wheat there." Recommendation: yes, show the expected value, as STYLE.md §6's own example does ("the right answer is 2"); wording is a draft checked at the Home Farm milestone, like `runNote`. Alternative: describe the symptom without the expected value for Fix only (Fix shows its authored `symptom`, never the expected state). (Player-visible.)
+- **Q1** counterexample wording: R5 (AGENTS §5.3) and STYLE.md §6's example ("the right answer is 2") mean Tweak and Write show the expected value; Fix shows its authored `symptom`. Wording remains a draft checked at the Home Farm milestone.
+- **Q2** wrong runs: the existing challenge rule (AGENTS §2 "Crash runs") applies to steps.
+- **Q4** the engine writes the `matches-goal` message; stage 3 changes `runNote()`'s `checks-failed` line to it when present; shape and reasons stay, play is told.
+- **Q5** comment-only and blank lines do not count toward the 3-line cap.
+- **Q6** `ops` defaults to `equal`; `atMost` and `ignore` are authoring options.
 
-**Q2. Which runs count as a "wrong run" for the hint ladder and `solvedOnTry`.** Recommendation: the same rule as challenges: a run that compiled and failed counts, plus a crash or time limit when the code changed; compile errors and "that part is locked" refusals never count. Alternative: every non-passing run counts, which would unlock hints and "Show me" faster. (Player-visible; the brief's trigger table says "one server run that fails the step".)
+**Q3. Hint progress across a page reload (the one open question).** Recommendation: kept in memory only, so reloading a step restarts its hints but never loses XP or a done step; this needs no save change. Alternative: persist a `tries` field in `steps.records` (a schema 3 parser change), so hints and "Show me" survive a reload. Player-visible, small.
 
-**Q3. Hint progress across a page reload.** Recommendation: kept in memory only, so reloading a step restarts its hints but never loses XP or a done step. Alternative: persist a `tries` field in `steps.records` (a schema 3 parser change). (Mildly player-visible; engineering otherwise.)
-
-**Q4. How a failed step shows its reason.** Recommendation: the red "Not yet" tag from `runNote` plus the counterexample line from the verdict under it (two lines, the note frozen). Alternative: change `runNote`'s `checks-failed` line to the counterexample for step replies, which needs the user's and the play lane's agreement because the frozen wording is a draft the user checks. (Player-visible.)
-
-**Q5. Comment lines inside a Write answer.** Recommendation: they do not count toward the 3-line cap, and the placeholder comment may be kept or deleted. Alternative: every line counts. (Player-visible, small.)
-
-**Q6. Counted operations default.** Recommendation: `equal` (the brief's literal rule), which fits the binary-search and sort concepts, with per-step `atMost` or `ignore` for steps where valid algorithms differ. Alternative: default `atMost` (more forgiving, but accepts slower programs than the reference). [Mostly engineering; flagged because it decides which player solutions are accepted.]
-
-Engineering choices (recommended, not asked): `mode: "step"` reusing `objectiveId` for the step id (2.1); generic seeded generator with `pinned` (1.4); case 0 fixed and aliased to the visible slot (1.4); `gate_error` for locked-part, one-token and too-long (2.3); `StepIndex.java` over a jar resource (3.1); step Gate features derived plus explicit list (3.3); reference run in-process (3.2); 25-line scaffold cap (1.3); `Harness` `minCases()` (3.1); step watchdog and kill starting at the drill row and decided by measurement (3.5).
+Engineering choices (recommended, not asked): a step run is a drill run reusing `objectiveId` for the step id **[L D1]**; generic seeded generator with `pinned`, cut to Home Farm's vocabulary **[L D4]**; case 0 fixed and aliased to the visible slot (1.4); `gate_error` for locked-part, one-token and too-long (2.3); `StepIndex.java` over a jar resource (3.1); step Gate features derived plus explicit list (3.3); reference run in-process unless D2 says otherwise (3.2, 3.5); 25-line scaffold cap (1.3); `ObjectiveSpec.minCases()` (3.1).
 
 ## 9. Assumptions about code I did not fully read
 
-- `PlayerCompiler.compile`, `Rehearsal`, `StackProbe` and `CaseLoader` allow two compilations and two `Harness` instances in one JVM without shared static state (the content tool already runs many per JVM).
+- `PlayerCompiler.compile`, `Rehearsal`, `StackProbe` and `CaseLoader` allow two compilations and two `Harness` instances in one JVM without shared static state (the content tool already runs many programs per JVM).
 - `engine/tools/.../ContentTool` and `Plan.java` can take a second plan shape and the existing `verdicts` second-JVM mode can carry step records; I read only `scripts/content/tool.mjs`, not the Java side.
-- `lib/runner/engine.ts` (`killMsFor`) and `lib/runner/sandbox.ts` pass `request.mode` straight to the CLI and have a per-mode kill table that can take `step`; seen in `local.ts` and `sandbox.ts` call sites only.
+- `lib/runner/engine.ts` applies `DRILL_KILL_MS` to every drill request (seen in `local.ts` and `sandbox.ts` call sites only).
 - `lib/save/types.ts` `StepRecord` has exactly `done, solvedOnTry, xpPaid, answerShown, skipped` (read in `steps.ts`), and `MAX_STEP_RECORDS` (1,024) covers about 400 steps.
 - `Values` and `Literals` can label an auto-generated case (plots, int args, arrays); I read their use, not their API.
 - `Harness` calls each check once per completed case in index order, and the case label is a stable key; the label map handles repeated identical cases because their fingerprints are equal.
 - U3 and U4 adopt the `concept.json` and `steps/<kind>/` skeleton of 1.1. If they do not, only 1.1 and the `registry.steps` generation change.
-- The slim `registry.generated.json` and `buildRegistry(input, steps)` second argument are the intended feed for `stepsOf` (the parameter exists and defaults to `{}`).
-- No measurement of any step-mode latency exists; every latency statement above is a hypothesis with a decision rule, not a result.
+- No measurement of any step-drill latency exists; every latency statement above is a hypothesis with a decision rule, not a result.
+- The line diff behind `bugLines` is a longest-common-subsequence diff over at most 25 lines; a pure insertion is reported on the scaffold line that follows it (or the last line).

@@ -85,13 +85,13 @@ describe("a measure", () => {
 });
 
 describe("a step's key", () => {
-  it("for a Watch is its run and the line behind each frame; a program that makes no move, crashes or did not run has none", () => {
+  it("for a Watch is its run and the line behind each frame; a program that takes no action, crashes or did not run has none", () => {
     const watch = step("B2.3.1/watch");
     const made = keysFrom([watch], [record(watch.id, "program", { frames: 2 })]);
     expect(made.problems).toEqual([]);
     expect(made.keys.get(watch.id).lines).toEqual([{ file: "Strategy.java", line: 1 }, { file: "Strategy.java", line: 2 }, null]);
     expect(keysFrom([watch], [record(watch.id, "program", { frames: 0 })]).problems).toEqual([
-      "B2.3.1/watch: its program makes no move; a watch step needs at least 1 action to show",
+      "B2.3.1/watch: its program takes no action; a watch step needs at least 1 action to show (a move, plant, harvest or scan)",
     ]);
     expect(keysFrom([watch], [record(watch.id, "program", { status: "runtime_error", message: "ArithmeticException: / by zero" })]).problems).toEqual([
       "B2.3.1/watch: its program stops with a runtime error (ArithmeticException: / by zero)",

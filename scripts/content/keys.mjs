@@ -182,7 +182,9 @@ export function stepKey(step, runs) {
   if (shown.problem) return { problems: [shown.problem] };
   const base = { run: shown.run, lines: shown.lines };
   if (step.kind === "watch") {
-    if (shown.lines.length < 2) return { problems: [`${step.id}: its program makes no move; a watch step needs at least 1 action to show`] };
+    if (shown.lines.length < 2) {
+      return { problems: [`${step.id}: its program takes no action; a watch step needs at least 1 action to show (a move, plant, harvest or scan)`] };
+    }
     return { key: base };
   }
   if (step.kind === "predict") return predictKey(step, main, base);

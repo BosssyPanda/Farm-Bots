@@ -3,7 +3,7 @@
 // parses; mismatched echoes, junk and wrong HTTP statuses are refused.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { MOCK_ENGINE_HASH, mockOkResponse } from "@/lib/runner/mock";
-import { RUN_ID_PATTERN, parseRunReply, toRunRequest, type RunResponseV2 } from "@/lib/runner/contract";
+import { RUN_ID_PATTERN, RUN_API_HTTP_STATUS, parseRunReply, runApiResponse, toRunRequest, type RunApiStatus, type RunResponseV2 } from "@/lib/runner/contract";
 import { HASH, RUN_ID, envelope, routeInfraError, submission } from "./fixtures/runReplies";
 
 const sub = submission();
@@ -98,10 +98,70 @@ describe("parseRunReply", () => {
     expect(refused(200, routeInfraError("infra-runner", "m", "nothex"))).toMatch(/engineHash/);
   });
 
-  it("refuses a non-200 reply that is not an infra_error, and the unmapped runner_busy and quota_exhausted", () => {
+  it("refuses a non-200 reply that is not an infra_error, and an engine envelope that says it is a run API status", () => {
     expect(refused(500, envelope(sub))).toMatch(/HTTP status 500/);
-    expect(refused(429, envelope(sub, { status: "runner_busy" }))).toMatch(/HTTP status 429/);
-    expect(refused(200, envelope(sub, { status: "runner_busy" }))).toMatch(/status/);
+    // An engine envelope is never runner_busy: it lacks the run API's shape.
+    expect(refused(429, envelope(sub, { status: "runner_busy" }))).toMatch(/reply's/);
+    expect(refused(200, envelope(sub, { status: "runner_busy" }))).toMatch(/HTTP status 200, not 429/);
+  });
+
+  describe("objective_locked, runner_busy and quota_exhausted (M1 step 8)", () => {
+    const statuses: ReadonlyArray<RunApiStatus> = ["objective_locked", "runner_busy", "quota_exhausted"];
+    const body = (status: RunApiStatus, objectiveId = sub.objectiveId) => runApiResponse(status, objectiveId, "A plain message.", 7);
+
+    it("the builder makes the stable shape: runId null, the objectiveId echoed, no run, no verdict, one diagnostic, engineHash empty", () => {
+      for (const status of statuses) {
+        expect(body(status)).toEqual({
+          v: 2,
+          runId: null,
+          objectiveId: sub.objectiveId,
+          status,
+          diagnostics: [{ code: status.replace("_", "-"), file: null, line: 0, col: 0, endLine: 0, endCol: 0, message: "A plain message." }],
+          run: null,
+          verdict: null,
+          meta: { engineHash: "", elapsedMs: 7, frameBytes: 0 },
+        });
+      }
+    });
+
+    it("accepts each with exactly its HTTP status: 409 for objective_locked, 429 for the other two", () => {
+      expect(RUN_API_HTTP_STATUS).toEqual({ objective_locked: 409, runner_busy: 429, quota_exhausted: 429 });
+      for (const status of statuses) {
+        expect(ok(RUN_API_HTTP_STATUS[status], body(status))).toMatchObject({ status, runId: null, objectiveId: sub.objectiveId });
+      }
+    });
+
+    it("refuses each with any other HTTP status, so a route bug shows", () => {
+      for (const status of statuses) {
+        for (const httpStatus of [200, 400, 403, 409, 429, 500, 503].filter((value) => value !== RUN_API_HTTP_STATUS[status])) {
+          expect(refused(httpStatus, body(status))).toMatch(new RegExp(`${status} with HTTP status ${httpStatus}, not ${RUN_API_HTTP_STATUS[status]}`));
+        }
+      }
+    });
+
+    it("refuses a reply for another objective, with a runId, with a run or verdict, with the wrong code, or with a hash", () => {
+      const locked = body("objective_locked");
+      expect(refused(409, body("objective_locked", "other-objective"))).toMatch(/objectiveId/);
+      expect(refused(409, { ...locked, objectiveId: null })).toMatch(/objectiveId/);
+      expect(refused(409, { ...locked, runId: "run-1" })).toMatch(/runId/);
+      expect(refused(409, { ...locked, run: envelope(sub).run })).toMatch(/run or a verdict/);
+      expect(refused(409, { ...locked, verdict: envelope(sub).verdict })).toMatch(/run or a verdict/);
+      expect(refused(409, { ...locked, diagnostics: [{ ...locked.diagnostics[0], code: "runner-busy" }] })).toMatch(/objective-locked/);
+      expect(refused(409, { ...locked, diagnostics: [] })).toMatch(/diagnostics/);
+      expect(refused(409, { ...locked, diagnostics: [locked.diagnostics[0], locked.diagnostics[0]] })).toMatch(/diagnostics/);
+      expect(refused(409, { ...locked, meta: { ...locked.meta, engineHash: HASH } })).toMatch(/engineHash/);
+      expect(refused(409, { ...locked, meta: { ...locked.meta, frameBytes: 5 } })).toMatch(/frameBytes/);
+      expect(refused(409, { ...locked, extra: 1 })).toMatch(/reply's/);
+    });
+
+    it("the engine never writes them: parseEnvelope still refuses all three", async () => {
+      const { parseEnvelope, toRunRequest: toRequest } = await import("@/lib/runner/contract");
+      const request = toRequest(sub, RUN_ID);
+      for (const status of statuses) {
+        const line = `${JSON.stringify({ ...envelope(sub), status })}\n`;
+        expect(parseEnvelope(line, request).ok).toBe(false);
+      }
+    });
   });
 
   afterEach(() => {

@@ -5,8 +5,10 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { APIError } from "@vercel/sandbox";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  RUNNER_BUSY_MESSAGE,
   MAX_ENVELOPE_BYTES,
   MAX_REQUEST_BYTES,
   PLAYER_CODE_MARKER,
@@ -23,6 +25,7 @@ import {
   type SandboxHandle,
   SandboxRunner,
   type SandboxRunnerOptions,
+  isSandboxRateLimit,
   type SandboxStartParams,
   plainReason,
 } from "@/lib/runner/sandbox";
@@ -382,6 +385,49 @@ describe("SandboxRunner: failures answer infra_error and never throw", () => {
     expect(diagnostic(response)).toMatchObject({ code: "infra-runner" });
     expect(diagnostic(response).message).toMatch(/could not be created.*rate limited/);
     expect(fake.stops).toHaveLength(0);
+  });
+
+  it("M1 step 8: a 429 from Sandbox.create (the SDK's APIError after its retries) is runner_busy, built by the shared builder", async () => {
+    const rateLimited = [
+      new APIError(new Response(null, { status: 429, statusText: "Too Many Requests", headers: { "retry-after": "30" } }), { message: "Status code 429 is not ok", json: {} }),
+      new APIError(new Response(null, { status: 429, statusText: "Too Many Requests" })),
+      Object.assign(new Error("another copy of the SDK"), { response: { status: 429 } }),
+    ];
+    for (const error of rateLimited) {
+      const fake = fakeApi({ exit: 0 });
+      fake.failCreate = error;
+      const response = await runner(fake, "rate-limited").run(request());
+      expect(response).toMatchObject({ status: "runner_busy", runId: null, objectiveId: "first-sprout", run: null, verdict: null });
+      expect(response.diagnostics).toHaveLength(1);
+      expect(response.diagnostics[0]).toMatchObject({ code: "runner-busy", message: RUNNER_BUSY_MESSAGE });
+      expect(response.meta).toMatchObject({ engineHash: "", frameBytes: 0 });
+      expect(fake.stops).toHaveLength(0);
+    }
+  });
+
+  it("M1 step 8: nothing else is mapped to busy or quota: other API failures stay infra_error with the HTTP status in the reason", async () => {
+    const others = [
+      new APIError(new Response(null, { status: 402 }), { message: "Status code 402 is not ok", json: { error: { code: "payment_required" } } }),
+      new APIError(new Response(null, { status: 403 }), { message: "Status code 403 is not ok" }),
+      new APIError(new Response(null, { status: 500 }), { message: "Status code 500 is not ok" }),
+      new Error("getaddrinfo ENOTFOUND"),
+      "a string",
+    ];
+    for (const error of others) {
+      const fake = fakeApi({ exit: 0 });
+      fake.failCreate = error as Error;
+      const response = await runner(fake, "other-failure").run(request());
+      expect(response.status).toBe("infra_error");
+      expect(diagnostic(response).code).toBe("infra-runner");
+      expect(diagnostic(response).message).toMatch(/could not be created/);
+    }
+    const fake = fakeApi({ exit: 0 });
+    fake.failCreate = new APIError(new Response(null, { status: 402 }), { message: "Status code 402 is not ok" });
+    expect(diagnostic(await runner(fake, "payment").run(request())).message).toMatch(/Status code 402 is not ok/);
+    expect(isSandboxRateLimit({ response: { status: 503 } })).toBe(false);
+    expect(isSandboxRateLimit({ status: 429 })).toBe(false);
+    expect(isSandboxRateLimit(undefined)).toBe(false);
+    expect(isSandboxRateLimit(null)).toBe(false);
   });
 
   it("a write rejection, and the sandbox is still stopped", async () => {

@@ -63,7 +63,7 @@ const TYPE_NAME = /^[A-Za-z_$][\w$]*(\.[A-Za-z_$][\w$]*)*(\[\])*$/;
 const SYMBOL = /^[A-Za-z_$][\w$]*(\.[A-Za-z_$][\w$]*)+(#[A-Za-z_$][\w$]*)?$/;
 const MAX_TITLE_CHARS = 60;
 
-const ISLAND_KEYS = ["id", "name", "order", "goal", "hlOnly", "objectives"];
+const ISLAND_KEYS = ["id", "name", "order", "goal", "hlOnly", "live", "objectives"];
 // No featuresUnlocked: loadContent derives it from the unlocks before each objective (golden rule 5, fix round 1).
 const SPEC_REQUIRED = ["id", "title", "ib", "wrapper", "unlocks", "caseCount", "structureRules", "roots", "hints", "starter", "fakes"];
 const SPEC_OPTIONAL = ["judgesThrows", "readOnly"];
@@ -337,6 +337,7 @@ function validateIsland(data, rel, folder, errors) {
   if (!Number.isInteger(data.order) || data.order < 1) errors.push(`${rel}: order must be a whole number from 1`);
   if (!isText(data.goal)) errors.push(`${rel}: goal must be text`);
   if (typeof data.hlOnly !== "boolean") errors.push(`${rel}: hlOnly must be true or false`);
+  if (typeof data.live !== "boolean") errors.push(`${rel}: live must be true or false (false until the island's go-live, which needs the user's go-ahead)`);
   stringList(data.objectives, OBJECTIVE_ID_PATTERN, rel, "objectives", errors);
   return errors.length === before;
 }

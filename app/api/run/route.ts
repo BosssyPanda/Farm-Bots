@@ -1,23 +1,39 @@
+import { checkBotId } from "botid/server";
 import { after } from "next/server";
+import catalog from "@/lib/content/catalog.generated.json";
+import { objectiveAvailability } from "@/lib/runner/availability";
 import {
   INFRA_REQUEST,
   INFRA_RUNNER,
   MAX_REQUEST_BYTES,
+  RUNNER_BUSY_MESSAGE,
+  RUN_API_HTTP_STATUS,
   type RunResponseV2,
   infraError,
   mintRunId,
   parseRunSubmission,
   requestBytes,
+  runApiResponse,
   toRunRequest,
 } from "@/lib/runner/contract";
 import { RunnerConfigError, selectRunner } from "@/lib/runner/select";
+import { plainReason } from "@/lib/runner/sandbox";
+import { runSlots } from "@/lib/runner/slots";
 
-// Contract v2 run API (AGENTS.md §5.5, M1 step 6). The body is a RunSubmissionV2; the server mints the runId,
-// the selected runner runs the request, and the answer is one RunResponseV2. Every failure is a typed
-// infra_error: a body that is not a contract v2 submission (400), one over 256 KB (413), no runner configured
-// for this deployment (503), an unexpected failure (500). The reply goes out before the runner stops its sandbox
-// (`after`, M1 step 7). There is no fallback runner (golden rule 3). BotID and
-// the full status mapping arrive in M1 step 8.
+// Contract v2 run API (AGENTS.md §5.5; M1 steps 6-8). The body is a RunSubmissionV2; the server mints the runId,
+// the selected runner runs the request, and the answer is one RunResponseV2. The order of the checks is the
+// route's contract, each failing with a typed reply and no player code run:
+//   1. checkBotId (BotID Basic): a bot gets 403 infra_error `infra-request`;
+//   2. the body: not readable or not JSON or not contract v2 (400), over 256 KB (413);
+//   3. the objective: an id that is neither registered nor free-plot (400 `infra-request`); on the production
+//      deployment a registered objective of an island that is not live (409 objective_locked);
+//   4. a run slot: 8 per server instance, no queue (429 runner_busy);
+//   5. the runner. HTTP status from the reply's status: the engine's statuses 200, objective_locked 409,
+//      runner_busy and quota_exhausted 429, an infra_error the runner returns 503. No runner configured for this
+//      deployment: 503. An unexpected exception: 500 with a fixed message; the cause goes to the server log in one
+//      line (no player code).
+// The reply goes out before the runner stops its sandbox (`after`, M1 step 7). There is no fallback runner (golden
+// rule 3). The firewall's rate-limit rule (WAF, applied by the user's go-ahead) answers before this code runs.
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
@@ -57,45 +73,93 @@ async function readCapped(request: Request, cap: number): Promise<Uint8Array | n
   return bytes;
 }
 
+/** The HTTP status for a runner's reply (see the order above). */
+function httpStatusFor(response: RunResponseV2): number {
+  switch (response.status) {
+    case "objective_locked":
+    case "runner_busy":
+    case "quota_exhausted":
+      return RUN_API_HTTP_STATUS[response.status];
+    case "infra_error":
+      return 503;
+    default:
+      return 200;
+  }
+}
+
 export async function POST(request: Request): Promise<Response> {
   const started = performance.now();
-  if (Number(request.headers.get("content-length") ?? "0") > MAX_REQUEST_BYTES) {
-    return failure(413, INFRA_REQUEST, TOO_LARGE, started);
-  }
-  let bytes: Uint8Array | null;
+  const elapsed = (): number => Math.round(performance.now() - started);
   try {
-    bytes = await readCapped(request, MAX_REQUEST_BYTES);
-  } catch {
-    return failure(400, INFRA_REQUEST, "The request body could not be read.", started);
-  }
-  if (bytes === null) {
-    return failure(413, INFRA_REQUEST, TOO_LARGE, started);
-  }
-  let body: unknown;
-  try {
-    body = JSON.parse(new TextDecoder().decode(bytes));
-  } catch {
-    // Bug C2: a body that is not JSON is a typed request failure, never a compile error.
-    return failure(400, INFRA_REQUEST, "The request body is not valid JSON.", started);
-  }
-  const submission = parseRunSubmission(body);
-  if (!submission.ok) {
-    return failure(400, INFRA_REQUEST, `The request does not follow contract v2: ${submission.message}.`, started);
-  }
-  // The server mints every runId: the hidden-test seed derives from it, so the client never chooses one.
-  const runRequest = toRunRequest(submission.value, mintRunId());
-  if (requestBytes(runRequest) > MAX_REQUEST_BYTES) {
-    return failure(413, INFRA_REQUEST, TOO_LARGE, started);
-  }
-  let response: RunResponseV2;
-  try {
-    response = await selectRunner().run(runRequest, { signal: request.signal, defer: (task) => after(task) });
+    // 1. BotID. A throw here (BotID unusable: off Vercel in production mode, or a missing OIDC token) is an
+    // unexpected failure (500), never a pass.
+    const verdict = await checkBotId();
+    if (verdict.isBot) {
+      return failure(403, INFRA_REQUEST, "The request did not pass the bot check.", started);
+    }
+
+    // 2. The body.
+    if (Number(request.headers.get("content-length") ?? "0") > MAX_REQUEST_BYTES) {
+      return failure(413, INFRA_REQUEST, TOO_LARGE, started);
+    }
+    let bytes: Uint8Array | null;
+    try {
+      bytes = await readCapped(request, MAX_REQUEST_BYTES);
+    } catch {
+      return failure(400, INFRA_REQUEST, "The request body could not be read.", started);
+    }
+    if (bytes === null) {
+      return failure(413, INFRA_REQUEST, TOO_LARGE, started);
+    }
+    let body: unknown;
+    try {
+      body = JSON.parse(new TextDecoder().decode(bytes));
+    } catch {
+      // Bug C2: a body that is not JSON is a typed request failure, never a compile error.
+      return failure(400, INFRA_REQUEST, "The request body is not valid JSON.", started);
+    }
+    const submission = parseRunSubmission(body);
+    if (!submission.ok) {
+      return failure(400, INFRA_REQUEST, `The request does not follow contract v2: ${submission.message}.`, started);
+    }
+    // The server mints every runId: the hidden-test seed derives from it, so the client never chooses one.
+    const runRequest = toRunRequest(submission.value, mintRunId());
+    if (requestBytes(runRequest) > MAX_REQUEST_BYTES) {
+      return failure(413, INFRA_REQUEST, TOO_LARGE, started);
+    }
+
+    // 3. The objective.
+    const availability = objectiveAvailability(runRequest.objectiveId, runRequest.mode, catalog);
+    if (availability.kind === "unknown") {
+      return failure(400, INFRA_REQUEST, availability.message, started);
+    }
+    if (availability.kind === "locked") {
+      return Response.json(runApiResponse("objective_locked", runRequest.objectiveId, availability.message, elapsed()), {
+        status: RUN_API_HTTP_STATUS.objective_locked,
+      });
+    }
+
+    // 4. A run slot, held until the run ends: a reply, a throw or a client that went away.
+    const release = runSlots.tryAcquire();
+    if (release === null) {
+      return Response.json(runApiResponse("runner_busy", runRequest.objectiveId, RUNNER_BUSY_MESSAGE, elapsed()), {
+        status: RUN_API_HTTP_STATUS.runner_busy,
+      });
+    }
+    try {
+      // 5. The runner.
+      const response = await selectRunner().run(runRequest, { signal: request.signal, defer: (task) => after(task) });
+      return Response.json(response, { status: httpStatusFor(response) });
+    } finally {
+      release();
+    }
   } catch (error) {
     if (error instanceof RunnerConfigError) {
       // Bug C1: an unset or forbidden runner is a typed failure, never a runner that runs no player code.
       return failure(503, INFRA_RUNNER, error.message, started);
     }
-    return failure(500, INFRA_RUNNER, `The run API failed: ${error instanceof Error ? error.message : String(error)}.`, started);
+    // One line, no player code: plainReason keeps the error's name and a trimmed, token-redacted message.
+    console.error(`farm-bots: the run API failed unexpectedly (${plainReason(error)}).`);
+    return failure(500, INFRA_RUNNER, "The run API failed unexpectedly.", started);
   }
-  return Response.json(response);
 }

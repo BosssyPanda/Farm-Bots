@@ -3,8 +3,11 @@
  * RunController interface (lib/runner/contract.ts) with plain TypeScript and no React import.
  *
  * - One flight: submit() while a run is in flight is refused and changes nothing; it never queues.
- * - One server reply per run. It is read with parseRunReply; a transport or HTTP failure becomes an
- *   infra_error response the controller builds (`infra-network`, `infra-reply`), never an exception.
+ * - One server reply per run. It is read with parseRunReply: a contract reply (including objective_locked,
+ *   runner_busy and quota_exhausted) passes through as it is. A transport or HTTP failure becomes a response
+ *   the controller builds, never an exception: `infra_error` `infra-network` (no answer) or `infra-reply`
+ *   (an answer that is not contract v2), and for an HTTP 429 without a contract body (Vercel's firewall
+ *   rate-limit page) a runner_busy with code `runner-busy` (M1 step 8).
  * - The save commits when the reply arrives, before the state turns "done" and so before any playback
  *   (bug C6): saveStore.update(applyRun(...)). A reply for another objective, a non-ok reply and a malformed
  *   one leave the save alone (bugs C3, C15); a crash reply moves only the help counters.
@@ -18,6 +21,7 @@ import type { ConceptRegistry } from "@/lib/game/registry";
 import {
   INFRA_NETWORK,
   INFRA_REPLY,
+  RUNNER_BUSY_MESSAGE,
   type RunController,
   type RunControllerState,
   type RunDone,
@@ -28,6 +32,7 @@ import {
   type SubmitResult,
   infraError,
   parseRunReply,
+  runApiResponse,
 } from "@/lib/runner/contract";
 import type { SaveStore } from "./saveStore";
 
@@ -54,6 +59,16 @@ export interface RunControllerOptions {
 }
 
 export const RUN_ENDPOINT = "/api/run";
+
+/** Whether a reply body is a JSON object that says it is contract v2 (`"v": 2`): such a body is the run API's, not a proxy's. */
+function claimsContractV2(text: string): boolean {
+  try {
+    const value: unknown = JSON.parse(text);
+    return typeof value === "object" && value !== null && !Array.isArray(value) && (value as { v?: unknown }).v === 2;
+  } catch {
+    return false;
+  }
+}
 
 const IDLE: RunControllerState = { phase: "idle" };
 
@@ -105,6 +120,12 @@ export function createRunController(deps: RunControllerOptions): RunController {
     }
     const parsed = parseRunReply(status, text, submission);
     if (!parsed.ok) {
+      if (status === 429 && !claimsContractV2(text)) {
+        // A 429 the run API did not write (the firewall's rate limit answers before the route runs): the run
+        // never started, so it reads as runner_busy. A 429 body that claims contract v2 but is malformed stays
+        // an infra-reply, so a server bug shows instead of reading as load.
+        return runApiResponse("runner_busy", submission.objectiveId, RUNNER_BUSY_MESSAGE, Math.max(0, Math.round(deps.clock() - startedAt)));
+      }
       return failure(INFRA_REPLY, `The server's answer could not be read (HTTP ${status}): ${parsed.message}.`, startedAt);
     }
     return parsed.value;

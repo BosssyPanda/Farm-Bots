@@ -4,6 +4,7 @@
   "order": 2,
   "goal": "Stalls are chaos. Sort them.",
   "hlOnly": false,
+  "live": false,
   "objectives": [
     "stock-the-stall",
     "field-stats",

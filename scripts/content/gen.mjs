@@ -143,8 +143,8 @@ export function parseCropGrowTicks(root) {
 }
 
 function islandEntry(island) {
-  const { id, name, order, goal, hlOnly, objectives } = island.data;
-  const entry = { id, name, order, goal, hlOnly, objectives: [...objectives] };
+  const { id, name, order, goal, hlOnly, live, objectives } = island.data;
+  const entry = { id, name, order, goal, hlOnly, live, objectives: [...objectives] };
   if (island.world !== undefined) entry.world = island.world;
   return entry;
 }
@@ -311,8 +311,12 @@ function writeAtomic(file, text) {
 export function generateContent({ root = ROOT, check = false } = {}) {
   const content = loadContent(root);
   if (content.errors.length > 0) throw new ContentError(content.errors);
-  const catalogText = renderCatalog(buildCatalog(root, content));
-  const catalogHash = sha256(catalogText);
+  const catalog = buildCatalog(root, content);
+  const catalogText = renderCatalog(catalog);
+  // The hash ContentIndex.java carries is over the catalog without each island's `live` flag (M1 step 8): the
+  // flag is a release lock only the run API reads, never the engine, so flipping an island live changes neither
+  // ContentIndex.java nor the engineHash nor the golden snapshot.
+  const catalogHash = sha256(renderCatalog({ ...catalog, islands: catalog.islands.map((island) => Object.fromEntries(Object.entries(island).filter(([key]) => key !== "live"))) }));
   const indexText = renderContentIndex(content, parseCropGrowTicks(root), catalogHash);
   const stale = [
     [INDEX_PATH, indexText],

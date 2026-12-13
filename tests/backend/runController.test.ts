@@ -4,7 +4,7 @@
 // saved code or the world (C15), and transport failures become typed infra_error responses, never exceptions.
 import { describe, expect, it, vi } from "vitest";
 import type { RunControllerState, RunDone } from "@/lib/runner/contract";
-import { INFRA_NETWORK, INFRA_REPLY } from "@/lib/runner/contract";
+import { INFRA_NETWORK, INFRA_REPLY, RUNNER_BUSY_MESSAGE, runApiResponse } from "@/lib/runner/contract";
 import { runHash } from "@/lib/game/progress";
 import { envelope, reply, rig, routeInfraError, submission } from "./fixtures/runReplies";
 
@@ -207,10 +207,47 @@ describe("transport failures never throw", () => {
     expect(done.response.meta.engineHash).toBe("");
   });
 
-  it("an HTML 429 gives infra-reply", async () => {
-    const done = await ended((net) => net.answer(reply(429, "<html><body>Too Many Requests</body></html>")));
-    expect(done.response.diagnostics[0].code).toBe(INFRA_REPLY);
+  it("a 429 without a contract body (an HTML firewall page, plain text, JSON without v 2) becomes a controller-built runner_busy", async () => {
+    for (const body of ["<html><body>Too Many Requests</body></html>", "Too Many Requests", "", '{"error":"slow down"}']) {
+      const done = await ended((net) => net.answer(reply(429, body)));
+      expect(done.response).toMatchObject({ status: "runner_busy", runId: null, objectiveId: "first-sprout", run: null, verdict: null });
+      expect(done.response.diagnostics).toEqual([
+        { code: "runner-busy", file: null, line: 0, col: 0, endLine: 0, endCol: 0, message: "Too many runs in a short time. Wait a moment and run again." },
+      ]);
+      expect(done.response.diagnostics[0].message).toBe(RUNNER_BUSY_MESSAGE);
+      expect(done.response.meta).toMatchObject({ engineHash: "", frameBytes: 0 });
+      expect(done.saveCommitted).toBe(false);
+    }
+  });
+
+  it("a contract runner_busy, quota_exhausted and objective_locked reply passes through as that status and leaves the save alone", async () => {
+    const cases = [
+      ["runner_busy", 429],
+      ["quota_exhausted", 429],
+      ["objective_locked", 409],
+    ] as const;
+    for (const [status, httpStatus] of cases) {
+      const done = await ended((net) => net.answer(reply(httpStatus, runApiResponse(status, "first-sprout", `The server says ${status}.`, 4))));
+      expect(done.response.status).toBe(status);
+      expect(done.response.diagnostics[0].message).toBe(`The server says ${status}.`);
+      expect(done.saveCommitted).toBe(false);
+    }
+  });
+
+  it("a 429 that claims contract v2 but is malformed stays infra-reply, so a server bug shows", async () => {
+    const done = await ended((net) => net.answer(reply(429, { ...runApiResponse("runner_busy", "first-sprout", "x", 1), objectiveId: "other" })));
     expect(done.response.status).toBe("infra_error");
+    expect(done.response.diagnostics[0].code).toBe(INFRA_REPLY);
+  });
+
+  it("a runner_busy reply at the wrong HTTP status stays infra-reply (the pairing is exact)", async () => {
+    const done = await ended((net) => net.answer(reply(200, runApiResponse("runner_busy", "first-sprout", "x", 1))));
+    expect(done.response.diagnostics[0].code).toBe(INFRA_REPLY);
+  });
+
+  it("a 403 or 503 page without a contract body stays infra-reply", async () => {
+    expect((await ended((net) => net.answer(reply(403, "<html>Forbidden</html>")))).response.diagnostics[0].code).toBe(INFRA_REPLY);
+    expect((await ended((net) => net.answer(reply(503, "<html>Unavailable</html>")))).response.diagnostics[0].code).toBe(INFRA_REPLY);
   });
 
   it("junk JSON, a 502 page and a body that cannot be read give infra-reply or infra-network", async () => {

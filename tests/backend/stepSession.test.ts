@@ -35,7 +35,10 @@ describe("a step run is a drill submission", () => {
     const sent = JSON.parse(kit.net.calls[0].body) as Record<string, unknown>;
     expect(sent).toMatchObject({ v: 2, mode: "drill", objectiveId: "B2.3.1/tweak", wrapper: "strategy-body", save: null });
     expect(result.kind).toBe("done");
-    expect(kit.saveStore.getSnapshot().save?.objectives).toEqual(before?.objectives);
+    const after = kit.saveStore.getSnapshot().save;
+    expect(after?.progress).toEqual(before?.progress);
+    expect(after?.code).toEqual(before?.code);
+    expect(after?.practice).toEqual(before?.practice);
   });
 
   it("refuses a second run while one is in flight", async () => {

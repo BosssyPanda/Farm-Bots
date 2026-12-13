@@ -41,7 +41,7 @@ content/islands/home-farm/concepts/B2.3.1/
     fakes/<name>/Strategy.java      optional: wrong answers that must fail (first pass: optional, as for objectives)
 ```
 
-- Step id = `<concept code>/<kind>`, for example `B2.3.1/tweak`, `B2.3.4/fix`, `B2.3.4/write`. A kind repeats only with a suffix (`write-2`). The id matches U1's `STEP_ID_PATTERN` (`^[A-Za-z0-9._-]{1,64}(\/[A-Za-z0-9._-]{1,64}){0,2}$`: two segments, dots allowed) and is exactly the `xp.paid` key suffix (`step:B2.3.1/tweak`) and the `steps.records` key. Lint asserts both.
+- Step id = `<concept code>/<kind>`, for example `B2.3.1/tweak`, `B2.3.4/fix`, `B2.3.4/write`. The three walks of brief §3.1 never repeat a kind, so the folder name is the kind; the id pattern keeps room for a suffix (`write-2`) if a walk ever does. The id matches U1's `STEP_ID_PATTERN` (`^[A-Za-z0-9._-]{1,64}(\/[A-Za-z0-9._-]{1,64}){0,2}$`: two segments, dots allowed) and is exactly the `xp.paid` key suffix (`step:B2.3.1/tweak`) and the `steps.records` key. Lint asserts both.
 - `concept.json` is the shared skeleton for all step kinds (U3 and U4 add the Watch, Predict and Fill bodies under the same `steps/<kind>/` folders). **Assumption:** U3/U4 adopt this skeleton; U2 only owns `tweak`, `fix`, `write` bodies. `concept.json.steps` is the walk order that feeds `stepsOf(concept)`.
 - Harness id: the engine needs an id matching `OBJECTIVE_ID_PATTERN` for `CaseRng.forCase` and `Harness`. `harnessId = lowercase(stepId)` with every non `[a-z0-9]` run replaced by `-` (`b2-3-1-tweak`). Lint asserts no two steps share a harness id. [E]
 

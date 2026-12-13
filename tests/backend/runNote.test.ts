@@ -60,9 +60,9 @@ describe("runNote", () => {
     expect(runNote(response)).toEqual(notYet("out-of-moves", "Bossy ran out of moves before finishing"));
   });
 
-  it("out-of-moves: the visible run spent its whole tick budget and completes failed", () => {
+  it("a visible run that used all its ticks is not out-of-moves when completes failed for another cause", () => {
     const response = withVerdict({}, { ticks: 5000, tickLimit: 5000 });
-    expect(runNote(response)).toEqual(notYet("out-of-moves", "Bossy ran out of moves before finishing"));
+    expect(runNote(response)).toEqual(notYet("checks-failed", "16 of 20 checks passed"));
   });
 
   it("compile-error with a line", () => {

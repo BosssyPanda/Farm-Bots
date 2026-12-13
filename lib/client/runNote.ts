@@ -85,11 +85,10 @@ function okNote(response: RunResponseV2): RunNote {
     return { kind: "passed" };
   }
   // The engine encodes an exhausted tick budget in a hidden case as a failed `completes` check whose message
-  // starts "Out of ticks." (Harness.java); the visible run also reaching run.tickLimit backs it up.
+  // starts "Out of ticks." (Harness.java). That message is the only signal: a visible run that used all its
+  // ticks proves nothing, since a passing run can end that way and `completes` also fails for other causes.
   const completes = verdict.checks.find((check) => check.id === "completes");
-  const completesFailed = completes !== undefined && !completes.passed;
-  const budgetSpent = response.run !== null && response.run.ticks >= response.run.tickLimit;
-  if (completesFailed && (completes.message.startsWith(OUT_OF_TICKS_PREFIX) || budgetSpent)) {
+  if (completes !== undefined && !completes.passed && completes.message.startsWith(OUT_OF_TICKS_PREFIX)) {
     return notYet("out-of-moves", "Bossy ran out of moves before finishing");
   }
   if (verdict.cases.passed >= verdict.cases.total) {

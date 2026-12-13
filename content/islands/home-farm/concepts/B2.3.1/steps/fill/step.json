@@ -10,15 +10,15 @@
     {
       "accepted": ["moveEast"],
       "wrong": [
-        { "form": "moveSouth", "reason": "South goes down a row. We want to stay in row 0." },
-        { "form": "moveWest", "reason": "West goes back to (0, 0). The goal is one tile east." }
+        { "form": "moveSouth", "reason": "South goes down a row. The goal is in row 0." },
+        { "form": "moveWest", "reason": "West goes back to (0, 0). The goal is 1 tile east." }
       ],
       "otherwise": "Bossy needs a move here. Which way is (2, 0)?"
     },
     {
       "accepted": ["CARROT"],
       "wrong": [
-        { "form": "WHEAT", "reason": "That is the crop we already planted. The goal asks for carrot." },
+        { "form": "WHEAT", "reason": "That crop is already planted on (1, 0). The goal asks for carrot." },
         { "form": "carrot", "reason": "Crop names are written in capitals, like WHEAT." }
       ],
       "otherwise": "Name the crop the goal asks for."

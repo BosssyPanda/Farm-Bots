@@ -11,7 +11,7 @@
       "accepted": ["4"],
       "wrong": [
         { "form": "3", "reason": "That gives 3 runs: i is 0, 1, then 2." },
-        { "form": "5", "reason": "That gives 5 runs: one tile too many." }
+        { "form": "5", "reason": "That gives 5 runs: 1 tile too many." }
       ],
       "otherwise": "Count the tiles the goal names. The loop needs that many runs."
     },

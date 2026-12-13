@@ -2,9 +2,9 @@
   "id": "B2.3.1/tweak",
   "kind": "tweak",
   "concept": "B2.3.1",
-  "title": "Change One Word",
+  "title": "Change 1 Word",
   "wrapper": "strategy-body",
-  "goal": "I plant wheat twice. Change ONE word so the second plant is corn.",
+  "goal": "This code plants wheat on 2 tiles. Change 1 word so the second one gets corn.",
   "hints": [
     "Look at the last line. The word after Crop. picks what gets planted. Crop names are written in capitals, like WHEAT."
   ],

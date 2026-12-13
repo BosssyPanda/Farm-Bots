@@ -318,7 +318,27 @@ public final class Harness {
         if (invocation != null && invocation.returned && !type.equals("void")) {
             returned = Literals.returned(type, invocation.value);
         }
-        return new Envelope.VisibleCall(call.name(), args, returned);
+        return new Envelope.VisibleCall(call.name(), args, returned, expectedLiteral(call, type));
+    }
+
+    /**
+     * The visible case's one right return value as a literal (run.call.expected), or null when the objective's checks
+     * name none. A value that does not fit the declared return type is a SpecError: the content tests catch it.
+     */
+    private String expectedLiteral(Call call, String type) {
+        Object right = spec.expected(visibleCase);
+        if (right == null) {
+            return null;
+        }
+        if (type.equals("void")) {
+            throw new SpecError(spec.id() + ": the checks name an expected value, but " + call.signature() + " is void");
+        }
+        try {
+            return Literals.returned(type, right);
+        } catch (ClassCastException e) {
+            throw new SpecError(spec.id() + ": the expected value is a " + right.getClass().getSimpleName() + ", but "
+                    + call.signature() + " returns " + type);
+        }
     }
 
     /**

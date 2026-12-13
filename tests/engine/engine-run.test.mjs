@@ -539,7 +539,7 @@ describe.runIf(runJdkTests)("farmbots.jar run mode", () => {
       expect(envelope).toMatchObject({ status: "ok", verdict: { passed: true } });
       expect(Object.keys(envelope.run)).toEqual(RUN_KEYS);
       const { call } = envelope.run;
-      expect(Object.keys(call)).toEqual(["method", "args", "returned"]);
+      expect(Object.keys(call)).toEqual(["method", "args", "returned", "expected"]);
       expect(call.method).toBe("fullBaskets");
       expect(call.args).toHaveLength(2);
       for (const arg of call.args) {
@@ -547,6 +547,8 @@ describe.runIf(runJdkTests)("farmbots.jar run mode", () => {
       }
       const [crops, size] = call.args.map(Number);
       expect(call.returned).toBe(String(Math.floor(crops / size)));
+      // The checks' one right value (the results board's "what was expected"): the reference returns it.
+      expect(call.expected).toBe(call.returned);
     }, SLOW_TEST_MS);
 
     it("has a null call for a strategy-body objective and for the free plot", () => {

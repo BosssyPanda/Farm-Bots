@@ -146,6 +146,19 @@ public final class ScoreTheModelChecks implements ObjectiveChecks {
         return "so f1 uses precision " + c[TP] + " / " + (c[TP] + c[FP]) + " and recall " + c[TP] + " / " + (c[TP] + c[FN]);
     }
 
+    /**
+     * run.call.expected: the accuracy, precision, recall or F1 of the predictions (a double; a passing answer may differ in
+     * its last digits, since the checks allow a relative tolerance of 1e-6), as judge computes it.
+     */
+    @Override
+    public Object expected(Case kase) {
+        String method = kase.call().name();
+        if (method.equals(ACCURACY) || method.equals(PRECISION) || method.equals(RECALL) || method.equals(F1)) {
+            return value(method, counts(kase.call().args().get(0).intArray(), kase.call().args().get(1).intArray()));
+        }
+        return null;
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("accuracy-right", "Wrong accuracy", (state, result) -> judge(state, result, ACCURACY)),

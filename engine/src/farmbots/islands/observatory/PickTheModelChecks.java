@@ -163,6 +163,19 @@ public final class PickTheModelChecks implements ObjectiveChecks {
         return best;
     }
 
+    /** run.call.expected: the squared error (a long), or the best model's index, the lowest on a tie, as the checks judge. */
+    @Override
+    public Object expected(Case kase) {
+        int[] actual = kase.call().args().get(0).intArray();
+        if (kase.call().name().equals(ERROR)) {
+            return errorReference(actual, kase.call().args().get(1).intArray());
+        }
+        if (kase.call().name().equals(PICK)) {
+            return pickReference(actual, kase.call().args().get(1).intGrid());
+        }
+        return null;
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("error-right", "Wrong error", PickTheModelChecks::errorRight),

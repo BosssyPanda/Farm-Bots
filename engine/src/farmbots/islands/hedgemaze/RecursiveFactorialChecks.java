@@ -45,6 +45,22 @@ public final class RecursiveFactorialChecks implements ObjectiveChecks {
         return Plot.of(1, 1);
     }
 
+    /** 1 * 2 * ... * n (1 for n = 0), in a long so a value past int's range shows whole. */
+    private static long factorial(int n) {
+        long product = 1;
+        for (int k = 2; k <= n; k++) {
+            product *= k;
+        }
+        return product;
+    }
+
+    /** run.call.expected: n!, as rightAnswer judges; null when it does not fit the method's int, since no answer could match. */
+    @Override
+    public Object expected(Case kase) {
+        long right = factorial(kase.call().args().get(N_ARG).intValue());
+        return right == (int) right ? Integer.valueOf((int) right) : null;
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("right-answer", "Wrong result", RecursiveFactorialChecks::rightAnswer));
@@ -53,10 +69,7 @@ public final class RecursiveFactorialChecks implements ObjectiveChecks {
     /** The method returned 1 * 2 * ... * n (1 for n = 0). */
     private static void rightAnswer(CaseState state, CheckResult result) {
         int n = state.call().args().get(N_ARG).intValue();
-        long expected = 1;
-        for (int k = 2; k <= n; k++) {
-            expected *= k;
-        }
+        long expected = factorial(n);
         int answer = state.returnedInt();
         if (answer == expected) {
             result.pass();

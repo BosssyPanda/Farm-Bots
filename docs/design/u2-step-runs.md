@@ -42,7 +42,7 @@ content/islands/home-farm/concepts/B2.3.1/
 ```
 
 - Step id = `<concept code>/<kind>`, for example `B2.3.1/tweak`, `B2.3.4/fix`, `B2.3.4/write`. The three walks of brief §3.1 never repeat a kind, so the folder name is the kind; the id pattern keeps room for a suffix (`write-2`) if a walk ever does. The id matches U1's `STEP_ID_PATTERN` (`^[A-Za-z0-9._-]{1,64}(\/[A-Za-z0-9._-]{1,64}){0,2}$`: two segments, dots allowed) and is exactly the `xp.paid` key suffix (`step:B2.3.1/tweak`) and the `steps.records` key. Lint asserts both.
-- `concept.json` is the shared skeleton for all step kinds (U3 and U4 add the Watch, Predict and Fill bodies under the same `steps/<kind>/` folders). **Assumption:** U3/U4 adopt this skeleton; U2 only owns `tweak`, `fix`, `write` bodies. `concept.json.steps` is the walk order that feeds `stepsOf(concept)`.
+- `concept.json` is the shared skeleton for all step kinds (U3 and U4 add the Watch, Predict and Fill bodies under the same `steps/<kind>/` folders). U3/U4 adopted this skeleton (2026-12-13: `scripts/content/browser-steps.mjs`, docs/content/steps.md); U2 only owns `tweak`, `fix`, `write` bodies. `concept.json.steps` is the walk order that feeds `stepsOf(concept)`.
 - Harness id: the engine needs an id matching `OBJECTIVE_ID_PATTERN` for `CaseRng.forCase` and `Harness`. `harnessId = lowercase(stepId)` with every non `[a-z0-9]` run replaced by `-` (`b2-3-1-tweak`). Lint asserts no two steps share a harness id. [E]
 
 ### 1.2 Edit markers (scaffold and reference files)
@@ -415,7 +415,7 @@ Engineering choices (recommended, not asked): a step run is a drill run reusing 
 - `lib/save/types.ts` `StepRecord` has exactly `done, solvedOnTry, xpPaid, answerShown, skipped` (read in `steps.ts`), and `MAX_STEP_RECORDS` (1,024) covers about 400 steps.
 - `Values` and `Literals` can label an auto-generated case (plots, int args, arrays); I read their use, not their API.
 - `Harness` calls each check once per completed case in index order, and the case label is a stable key; the label map handles repeated identical cases because their fingerprints are equal.
-- U3 and U4 adopt the `concept.json` and `steps/<kind>/` skeleton of 1.1. If they do not, only 1.1 and the `registry.steps` generation change.
+- U3 and U4 adopted the `concept.json` and `steps/<kind>/` skeleton of 1.1 (2026-12-13).
 - No measurement of any step-drill latency exists; every latency statement above is a hypothesis with a decision rule, not a result.
 - The line diff behind `bugLines` is a longest-common-subsequence diff over at most 25 lines; a pure insertion is reported on the scaffold line that follows it (or the last line).
 

@@ -114,6 +114,22 @@ public final class PanelShopChecks implements ObjectiveChecks {
                 Call.method(FIRST_BIGGER, Call.of(width), Call.of(height), Call.of(side)));
     }
 
+    /** run.call.expected: cost is the panel's area * 3 + 5; firstBigger is whether the rectangle's area beats the square's, as the checks judge. */
+    @Override
+    public Object expected(Case kase) {
+        int a = kase.call().args().get(0).intValue();
+        int b = kase.call().args().get(1).intValue();
+        int c = kase.call().args().get(2).intValue();
+        if (kase.call().name().equals(COST)) {
+            int area = a == RECTANGLE ? b * c : b * b;
+            return area * PER_UNIT + SETUP_FEE;
+        }
+        if (kase.call().name().equals(FIRST_BIGGER)) {
+            return a * b > c * c;
+        }
+        return null;
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("cost-right", "Wrong paint cost", PanelShopChecks::costRight),

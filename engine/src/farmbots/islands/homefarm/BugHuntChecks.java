@@ -103,6 +103,12 @@ public final class BugHuntChecks implements ObjectiveChecks {
         return new int[] {bestLength, bestStart};
     }
 
+    /** run.call.expected: the length of the longest run of R, as runRight judges. */
+    @Override
+    public Object expected(Case kase) {
+        return longest(kase.call().args().get(0).stringValue())[0];
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("run-right", "Wrong run", BugHuntChecks::runRight));

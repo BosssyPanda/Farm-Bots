@@ -246,6 +246,7 @@ describe("engine envelope", () => {
       method: "fullBaskets",
       args: ["18", "4"],
       returned: "4",
+      expected: "4",
       ...extra,
     });
     const parsedCall = (value: unknown) => parseEnvelope(line(envelope({}, { call: value })), request());
@@ -253,15 +254,25 @@ describe("engine envelope", () => {
     it("accepts null, a call with a return value, a void or unreturned call, and the engine objects' names", () => {
       expect(parsedCall(null).ok).toBe(true);
       const parsed = parsedCall(call());
-      expect(parsed.ok && parsed.value.run?.call).toEqual({ method: "fullBaskets", args: ["18", "4"], returned: "4" });
+      expect(parsed.ok && parsed.value.run?.call).toEqual({ method: "fullBaskets", args: ["18", "4"], returned: "4", expected: "4" });
       expect(parsedCall(call({ returned: null })).ok).toBe(true);
       expect(parsedCall(call({ method: "find", args: ["ledger", "{1, 2}", "\"a\\n\"", "Double.NaN"], returned: "-1" })).ok).toBe(true);
       expect(parsedCall(call({ args: [] })).ok).toBe(true);
     });
 
-    it("accepts a return value of 1,000 characters plus the marker and refuses a longer one", () => {
-      expect(parsedCall(call({ returned: `${"1".repeat(MAX_CALL_RETURNED_CHARS)}\u2026` })).ok).toBe(true);
-      expect(parsedCall(call({ returned: "1".repeat(MAX_CALL_RETURNED_CHARS + 2) })).ok).toBe(false);
+    it("carries the expected value: a literal like returned, or null when the checks name no single right value", () => {
+      const wrong = parsedCall(call({ returned: "5", expected: "4" }));
+      expect(wrong.ok && wrong.value.run?.call?.expected).toBe("4");
+      const none = parsedCall(call({ args: ["{3, 1, 2}"], returned: "{1, 2, 3}", expected: null }));
+      expect(none.ok && none.value.run?.call?.expected).toBeNull();
+      expect(parsedCall(call({ returned: null, expected: "true" })).ok).toBe(true);
+    });
+
+    it("accepts a return value or expected value of 1,000 characters plus the marker and refuses a longer one", () => {
+      for (const key of ["returned", "expected"]) {
+        expect(parsedCall(call({ [key]: `${"1".repeat(MAX_CALL_RETURNED_CHARS)}\u2026` })).ok, key).toBe(true);
+        expect(parsedCall(call({ [key]: "1".repeat(MAX_CALL_RETURNED_CHARS + 2) })).ok, key).toBe(false);
+      }
     });
 
     it("refuses a missing call key, a missing member, wrong types and extra keys", () => {
@@ -272,6 +283,9 @@ describe("engine envelope", () => {
         without(call(), "method"),
         without(call(), "args"),
         without(call(), "returned"),
+        without(call(), "expected"),
+        call({ expected: 4 }),
+        call({ expected: undefined }),
         call({ method: 5 }),
         call({ args: "18" }),
         call({ args: [18, 4] }),

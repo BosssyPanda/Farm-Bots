@@ -177,6 +177,27 @@ public final class ManifestMatchChecks implements ObjectiveChecks {
         return -1;
     }
 
+    /** run.call.expected: shared, either, onlyFirst or covers of the two lists, by method, as the checks judge. */
+    @Override
+    public Object expected(Case kase) {
+        int[] first = kase.call().args().get(0).intArray();
+        int[] second = kase.call().args().get(1).intArray();
+        String method = kase.call().name();
+        if (method.equals(SHARED)) {
+            return shared(first, second);
+        }
+        if (method.equals(EITHER)) {
+            return either(first, second);
+        }
+        if (method.equals(ONLY_FIRST)) {
+            return onlyFirst(first, second);
+        }
+        if (method.equals(COVERS)) {
+            return firstMissing(first, second) < 0;
+        }
+        return null;
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("shared-right", "Wrong shared count", ManifestMatchChecks::sharedRight),

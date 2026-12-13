@@ -110,13 +110,15 @@ final class EnvelopeTests {
             check(counted.withCall(null).ops().equals(new Envelope.Ops(3, 2, 1)), "withCall keeps ops");
         });
 
-        kit.test("envelope: the run's call is written after watchNamesDropped, its arguments in order and a null return as null", () -> {
+        kit.test("envelope: the run's call is written after watchNamesDropped, its arguments in order, then returned and expected, null as null", () -> {
             Envelope.RunPart plain = new Envelope.RunPart(recording(0, 1, 1), 0, 5_000, "", false, null);
-            Envelope.RunPart returned = plain.withCall(new Envelope.VisibleCall("find", List.of("ledger", "\"a\\\"\""), "-1"));
+            Envelope.RunPart returned = plain.withCall(new Envelope.VisibleCall("find", List.of("ledger", "\"a\\\"\""), "-1", "2"));
             check(text(new Envelope(Status.OK, "r", "o", List.of(), returned, HASH, 1))
-                    .contains("\"watchNamesDropped\":0,\"call\":{\"method\":\"find\",\"args\":[\"ledger\",\"\\\"a\\\\\\\"\\\"\"],\"returned\":\"-1\"}},"), "returned call");
-            Envelope.RunPart threw = plain.withCall(new Envelope.VisibleCall("f", List.of(), null));
-            check(text(new Envelope(Status.OK, "r", "o", List.of(), threw, HASH, 1)).contains("\"call\":{\"method\":\"f\",\"args\":[],\"returned\":null}},"), "null return");
+                    .contains("\"watchNamesDropped\":0,\"call\":{\"method\":\"find\",\"args\":[\"ledger\",\"\\\"a\\\\\\\"\\\"\"],\"returned\":\"-1\",\"expected\":\"2\"}},"),
+                    "returned call");
+            Envelope.RunPart threw = plain.withCall(new Envelope.VisibleCall("f", List.of(), null, null));
+            check(text(new Envelope(Status.OK, "r", "o", List.of(), threw, HASH, 1)).contains("\"call\":{\"method\":\"f\",\"args\":[],\"returned\":null,\"expected\":null}},"),
+                    "null return and no expected value");
         });
 
         kit.test("envelope: a runtime error without a player line has file and line null; no runtime error is null", () -> {

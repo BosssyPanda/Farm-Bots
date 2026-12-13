@@ -17,7 +17,8 @@
 // Lesson steps (backend item U2, docs/design/u2-step-runs.md) add three more outputs: StepIndex.java (one compact
 // JSON constant per server-run step: what the engine needs to run it), the slim registry's `steps` (each concept's
 // step ids in walk order, which feeds `stepsOf`) and lib/content/steps/<island>.generated.json (what the browser
-// shows for each server-run step of an island that has any).
+// shows for each written step of an island that has any: the server-run steps and, from items U3 and U4, the
+// browser-checked ones (watch, predict, fill), which have no StepIndex entry and no catalog entry).
 //
 // One source of truth for grow ticks: farmbots.api.Crop (Java) -> the catalog and ContentIndex. The
 // engine's tests compare ContentIndex.cropGrowTicks() with Crop.values(), so a parser slip fails there.
@@ -32,7 +33,8 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, w
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { checksClass, islandPackage, loadContent } from "./lib.mjs";
-import { stepCatalogEntry, stepClientBody, stepEnginePayload } from "./steps.mjs";
+import { browserStepClientBody } from "./browser-steps.mjs";
+import { SERVER_KINDS, stepCatalogEntry, stepClientBody, stepEnginePayload } from "./steps.mjs";
 
 export { loadContent };
 
@@ -412,13 +414,26 @@ ${cases.join("\n")}${cases.length === 0 ? "" : "\n"}            default:
 `;
 }
 
-/** The browser's step bodies, one file per island that has server-run steps: {path: text}. */
+/**
+ * The browser's step bodies, one file per island that has any written step: {path: text}. Every step is here, each
+ * concept's in walk order: the server-run ones (tweak, fix, write) as stepClientBody gives them, the browser-checked
+ * ones (watch, predict, fill; scripts/content/browser-steps.mjs) with their answer key from the island's
+ * step-keys.lock.json, or null until the engine half of U3 and U4 has made one. A listed step with no folder yet is absent.
+ */
 export function renderStepBodies(content) {
   const files = {};
   for (const island of content.islands) {
-    const steps = content.steps.filter((step) => step.island === island.id);
-    if (steps.length === 0) continue;
-    files[`${STEP_BODIES_DIR}/${island.id}.generated.json`] = renderCatalog({ island: island.id, steps: steps.map(stepClientBody) });
+    const written = new Map([...content.steps, ...(content.browserSteps ?? [])].filter((step) => step.island === island.id).map((step) => [step.id, step]));
+    if (written.size === 0) continue;
+    const lock = content.keyLocks?.[island.id] ?? null;
+    const bodies = [];
+    for (const concept of content.concepts.filter((item) => item.island === island.id)) {
+      for (const id of concept.steps) {
+        const step = written.get(id);
+        if (step !== undefined) bodies.push(SERVER_KINDS.includes(step.kind) ? stepClientBody(step) : browserStepClientBody(step, lock));
+      }
+    }
+    files[`${STEP_BODIES_DIR}/${island.id}.generated.json`] = renderCatalog({ island: island.id, steps: bodies });
   }
   return files;
 }

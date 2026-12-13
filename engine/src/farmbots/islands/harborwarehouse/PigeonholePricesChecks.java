@@ -170,6 +170,18 @@ public final class PigeonholePricesChecks implements ObjectiveChecks {
         return total;
     }
 
+    /** run.call.expected: bucket is the label's code sum modulo buckets; orderTotal is expectedTotal, as the checks judge. */
+    @Override
+    public Object expected(Case kase) {
+        if (kase.call().name().equals(BUCKET)) {
+            return codeSum(kase.call().args().get(0).stringValue()) % kase.call().args().get(1).intValue();
+        }
+        if (kase.call().name().equals(ORDER_TOTAL)) {
+            return expectedTotal(kase.call().args().get(0).stringArray(), kase.call().args().get(1).intArray(), kase.call().args().get(2).stringArray());
+        }
+        return null;
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("bucket-right", "Wrong pigeonhole", PigeonholePricesChecks::bucketRight),

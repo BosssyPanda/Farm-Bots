@@ -74,6 +74,20 @@ public final class SplitTheHarvestChecks implements ObjectiveChecks {
         return new Case(method + "(" + crops + ", " + size + ")", Plot.of(1, 1), Call.method(method, Call.of(crops), Call.of(size)));
     }
 
+    /** run.call.expected: fullBaskets is crops / size, exactBaskets (double) crops / size, as the checks judge. */
+    @Override
+    public Object expected(Case kase) {
+        int crops = kase.call().args().get(0).intValue();
+        int size = kase.call().args().get(1).intValue();
+        if (kase.call().name().equals(FULL)) {
+            return crops / size;
+        }
+        if (kase.call().name().equals(EXACT)) {
+            return (double) crops / size;
+        }
+        return null;
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("full-baskets-right", "Wrong full baskets", SplitTheHarvestChecks::fullBasketsRight),

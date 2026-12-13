@@ -153,6 +153,18 @@ public final class SqueezeTheSacksChecks implements ObjectiveChecks {
         return out.toString();
     }
 
+    /** run.call.expected: the row packed into runs, or the packed text expanded, as the checks judge. */
+    @Override
+    public Object expected(Case kase) {
+        if (kase.call().name().equals(COMPRESS)) {
+            return pack(kase.call().args().get(0).stringValue());
+        }
+        if (kase.call().name().equals(EXPAND)) {
+            return unpack(kase.call().args().get(0).stringValue());
+        }
+        return null;
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("compress-right", "Wrong packed text", SqueezeTheSacksChecks::compressRight),

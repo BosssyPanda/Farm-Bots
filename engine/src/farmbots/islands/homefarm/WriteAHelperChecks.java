@@ -49,6 +49,12 @@ public final class WriteAHelperChecks implements ObjectiveChecks {
         return new Case(METHOD + "(" + crops + ")", Plot.of(1, 1), Call.method(METHOD, Call.of(crops)));
     }
 
+    /** run.call.expected: crops / 6, the value packsRight judges with. */
+    @Override
+    public Object expected(Case kase) {
+        return kase.call().args().get(0).intValue() / PACK;
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("packs-right", "Wrong result", WriteAHelperChecks::packsRight));

@@ -65,4 +65,9 @@ public interface ObjectiveSpec {
     default Set<String> sampledApis() {
         return Set.of();
     }
+
+    /** The one right return value of the case's call, or null when there is none (see ObjectiveChecks.expected). */
+    default Object expected(Case kase) {
+        return null;
+    }
 }

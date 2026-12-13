@@ -148,6 +148,24 @@ public final class SignalCodesChecks implements ObjectiveChecks {
         return bits;
     }
 
+    /** run.call.expected: the word's codes as 8-bit groups, the text the bits hold, or the image's bytes rounded up, as the checks judge. */
+    @Override
+    public Object expected(Case kase) {
+        String method = kase.call().name();
+        if (method.equals(ENCODE)) {
+            return encodeReference(kase.call().args().get(0).stringValue());
+        }
+        if (method.equals(DECODE)) {
+            return decodeReference(kase.call().args().get(0).stringValue());
+        }
+        if (method.equals(IMAGE_BYTES)) {
+            int totalBits = kase.call().args().get(0).intValue() * kase.call().args().get(1).intValue()
+                    * bitsPerPixel(kase.call().args().get(2).intValue());
+            return (totalBits + 7) / 8;
+        }
+        return null;
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("encode-right", "Wrong bits", SignalCodesChecks::encodeRight),

@@ -83,7 +83,7 @@ test("the loading veil shows its status and makes the screen inert", async ({ pa
 test("a compile failure marks its line and shows the printout strip, which rolls up", async ({ page }) => {
   await open(page, "fail-compile");
   await expect(page.locator("li[data-marked]")).toHaveCount(1);
-  await expect(page.getByRole("status").filter({ hasText: "Line 4 does not compile" })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "Line 4 is missing a ; at the end" })).toBeVisible();
   const body = page.getByRole("region", { name: "Printout" });
   await expect(body).toBeVisible();
   await page.getByRole("button", { name: "Roll up" }).click();

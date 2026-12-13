@@ -1,0 +1,206 @@
+"use client";
+
+import { useFrame, useThree } from "@react-three/fiber";
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { NoToneMapping, PerspectiveCamera } from "three";
+import type { SceneActivity } from "@/components/world/scene/sceneBridge";
+import type { PlotSize } from "@/lib/sim/types";
+import { BLOCKY_CANVAS } from "./blockyCanvas";
+import { createBlockyComposer, type BlockyComposer } from "./blockyComposer";
+import { buildBlockyRuntime, type BlockyRuntime, type BlockyThree, type RuntimeStart } from "./blockyRuntime";
+import type { ReplayClock } from "./replayDriver";
+import type { IslandPayload } from "./islandPayload";
+import { createIslandWorkerClient, spawnIslandWorker, type IslandWorkerClient } from "./islandWorkerClient";
+import { useWorldLease } from "./useWorldLease";
+import { createWorldCache } from "./worldCache";
+
+/** main.js: a frame advances at most 50 ms, so a stalled tab does not jump the world. */
+const MAX_STEP_SECONDS = 0.05;
+/** Input on the canvas asks for a frame, so the rig answers it even when nothing else moves (reduced motion). */
+const WAKE_EVENTS = ["pointerdown", "pointermove", "wheel", "dblclick"] as const;
+
+export interface BlockyIslandProps {
+  readonly islandId: string;
+  readonly activity: SceneActivity;
+  readonly reducedMotion: boolean;
+  /** The kit's right-hand reserve in CSS px (open card or folded tab): the sample's `ui:code { reserve }`. */
+  readonly reserve: number;
+  /** The plot the island is built with; null tills its whole field. A replay's own plot re-lays it later. */
+  readonly plot: PlotSize | null;
+  /** The playback store's clock: the world follows its frames (the stage). Omitted, the world keeps its own field (dev pages). */
+  readonly clock?: ReplayClock | null;
+  /** The hero pose at once instead of the glide-in (dev pictures). */
+  readonly instantView?: boolean;
+  /** Holds the clock: frames draw only when asked and the world does not advance (dev pictures step it). */
+  readonly frozen?: boolean;
+  /** The running island once it is drawn, then null when it goes. Pass a stable function. */
+  readonly onRuntime?: (runtime: BlockyRuntime | null) => void;
+  /** Pass a stable function. */
+  readonly onReady?: (ready: boolean) => void;
+}
+
+let sharedClient: IslandWorkerClient<IslandPayload> | null = null;
+
+/** One island worker for the page; a reply nobody asked for is thrown where the console and overlays show it. */
+function workerClient(): IslandWorkerClient<IslandPayload> {
+  sharedClient ??= createIslandWorkerClient<IslandPayload>({
+    spawn: spawnIslandWorker,
+    onUnexpected: (error) =>
+      queueMicrotask(() => {
+        throw error;
+      }),
+  });
+  return sharedClient;
+}
+
+/** The block island's own camera, the canvas's default while the island is shown; the stage's comes back after. */
+function useBlockyCamera(): PerspectiveCamera {
+  const set = useThree((state) => state.set);
+  const get = useThree((state) => state.get);
+  const [camera] = useState(() => new PerspectiveCamera(BLOCKY_CANVAS.fov, 1, BLOCKY_CANVAS.near, BLOCKY_CANVAS.far));
+  useLayoutEffect(() => {
+    const previous = get().camera;
+    set({ camera });
+    return () => set({ camera: previous });
+  }, [camera, get, set]);
+  return camera;
+}
+
+/** The renderer settings the composer path needs (main.js); the stage's come back when the island goes. */
+function useBlockyRenderer(): void {
+  const get = useThree((state) => state.get);
+  useLayoutEffect(() => {
+    const { gl } = get();
+    const saved = { toneMapping: gl.toneMapping, autoUpdate: gl.shadowMap.autoUpdate, autoReset: gl.info.autoReset };
+    gl.toneMapping = NoToneMapping;
+    gl.shadowMap.autoUpdate = false;
+    gl.info.autoReset = false;
+    return () => {
+      gl.toneMapping = saved.toneMapping;
+      gl.shadowMap.autoUpdate = saved.autoUpdate;
+      gl.info.autoReset = saved.autoReset;
+    };
+  }, [get]);
+}
+
+/** Input on the canvas asks for a frame: the rig turns the camera in the frame that follows. */
+function useInputWake(): void {
+  const gl = useThree((state) => state.gl);
+  const invalidate = useThree((state) => state.invalidate);
+  useEffect(() => {
+    const canvas = gl.domElement;
+    const wake = (): void => invalidate();
+    for (const type of WAKE_EVENTS) canvas.addEventListener(type, wake, { passive: true });
+    return () => {
+      for (const type of WAKE_EVENTS) canvas.removeEventListener(type, wake);
+    };
+  }, [gl, invalidate]);
+}
+
+/** The composer for this canvas and camera, sized with the canvas and its pixel ratio, disposed with the island. */
+function useComposer(camera: PerspectiveCamera): RefObject<BlockyComposer | null> {
+  const gl = useThree((state) => state.gl);
+  const scene = useThree((state) => state.scene);
+  const size = useThree((state) => state.size);
+  const dpr = useThree((state) => state.viewport.dpr);
+  const composer = useRef<BlockyComposer | null>(null);
+  useEffect(() => {
+    const made = createBlockyComposer(gl, scene, camera);
+    composer.current = made;
+    return () => {
+      made.dispose();
+      composer.current = null;
+    };
+  }, [gl, scene, camera]);
+  useEffect(() => composer.current?.setSize(size.width, size.height), [size.width, size.height, dpr]);
+  return composer;
+}
+
+/** Leases the island's running world from a per-canvas cache: built once, freed once, StrictMode included. */
+function useRuntime(islandId: string, camera: PerspectiveCamera, start: RuntimeStart, reducedMotion: boolean): BlockyRuntime | null {
+  const gl = useThree((state) => state.gl);
+  const scene = useThree((state) => state.scene);
+  // Read when an island is built (the cache keeps it until freed); later changes do not rebuild it.
+  const [first] = useState(() => ({ three: { gl, scene, camera, reducedMotion } satisfies BlockyThree, start }));
+  const [cache] = useState(() =>
+    createWorldCache<BlockyRuntime>({
+      build: (id) => buildBlockyRuntime(first.three, id, first.start, workerClient()),
+      free: (runtime) => {
+        runtime.free();
+      },
+    }),
+  );
+  const lease = useWorldLease(cache, islandId);
+  if (lease.status === "error") throw lease.error;
+  return lease.status === "ready" ? lease.world : null;
+}
+
+/** Draws through the composer in place of the stage's plain render, refreshing shadows every other frame. */
+function useBlockyPainter(runtime: BlockyRuntime | null, activity: SceneActivity, composer: RefObject<BlockyComposer | null>): void {
+  const gl = useThree((state) => state.gl);
+  useEffect(() => {
+    if (runtime === null) return undefined;
+    activity.setPainter((delta) => {
+      const target = composer.current;
+      if (target === null) return;
+      gl.shadowMap.needsUpdate = runtime.time.frame % 2 === 0;
+      gl.info.reset();
+      target.applyNight(runtime.env.env.night);
+      target.render(delta);
+    });
+    return () => activity.setPainter(null);
+  }, [runtime, activity, composer, gl]);
+}
+
+/** Frames hold until the island is built; then smoke, water and petals ask for ambient frames unless held still. */
+function useActivitySignals(runtime: BlockyRuntime | null, activity: SceneActivity, ambient: boolean): void {
+  useLayoutEffect(() => (runtime === null ? activity.hold() : undefined), [activity, runtime]);
+  useEffect(() => {
+    if (runtime === null) return undefined;
+    activity.setAmbient(ambient);
+    return () => {
+      activity.setAmbient(false);
+      activity.setCameraMoving(false);
+      activity.setBossyMoving(false);
+    };
+  }, [runtime, activity, ambient]);
+}
+
+function useRuntimeCallbacks(runtime: BlockyRuntime | null, onRuntime: BlockyIslandProps["onRuntime"], onReady: BlockyIslandProps["onReady"]): void {
+  useEffect(() => {
+    if (runtime === null) return undefined;
+    onRuntime?.(runtime);
+    onReady?.(true);
+    return () => {
+      onRuntime?.(null);
+      onReady?.(false);
+    };
+  }, [runtime, onRuntime, onReady]);
+}
+
+/**
+ * The approved block island inside the one R3F canvas (brief-world-w6 item 8): built in the island worker,
+ * lit, fogged and post-processed like the sample, framed by the sample's rig with the kit's reserve kept clear.
+ */
+export function BlockyIsland(props: BlockyIslandProps): null {
+  const { islandId, activity, reducedMotion, reserve, plot, clock = null, instantView = false, frozen = false, onRuntime, onReady } = props;
+  const size = useThree((state) => state.size);
+  const camera = useBlockyCamera();
+  useBlockyRenderer();
+  useInputWake();
+  const composer = useComposer(camera);
+  const runtime = useRuntime(islandId, camera, { plot, instantView }, reducedMotion);
+  useBlockyPainter(runtime, activity, composer);
+  useActivitySignals(runtime, activity, !reducedMotion && !frozen);
+  useRuntimeCallbacks(runtime, onRuntime, onReady);
+  useEffect(() => runtime?.rig.resize(size.width, size.height), [runtime, size.width, size.height]);
+  useEffect(() => runtime?.rig.setSideReserve(reserve), [runtime, reserve]);
+  useFrame((_, delta) => {
+    if (runtime === null) return;
+    if (clock !== null) runtime.syncReplay(clock, reducedMotion);
+    runtime.tick(frozen ? 0 : Math.min(Math.max(delta, 0), MAX_STEP_SECONDS));
+    activity.setCameraMoving(!frozen && (runtime.rig.busy || runtime.rig.userActive));
+    activity.setBossyMoving(!frozen && runtime.demoRunning);
+  });
+  return null;
+}

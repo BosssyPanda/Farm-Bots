@@ -19,7 +19,7 @@ const TONE_MAPPINGS: Readonly<Record<ToneMappingMode, ToneMapping>> = {
 };
 
 /** Device pixel ratio between 1 and 2: sharp on HiDPI screens, never 3x. */
-const DPR_RANGE: [number, number] = [1, 2];
+const DPR_MAX = 2;
 
 /** An island scene's clip range; the World Map passes its own, far wider one. */
 export const ISLAND_CLIP = Object.freeze({ near: 0.5, far: 400 });
@@ -36,6 +36,8 @@ interface WorldCanvasProps {
   readonly onRendererStats?: (stats: RendererStats) => void;
   /** Near and far clip planes in metres. */
   readonly clip?: CanvasClip;
+  /** The highest device pixel ratio drawn (default 2); the block island draws at most 1.5, as its sample does. */
+  readonly maxDpr?: number;
   /** Shadow maps on (island scenes) or off (the World Map draws no shadow pass). */
   readonly shadows?: boolean;
   /** When set, the canvas region is an image with this accessible name (the World Map). */
@@ -58,12 +60,13 @@ interface WorldCanvasProps {
  * silently frozen picture, until the context is restored.
  */
 export function WorldCanvas(props: WorldCanvasProps): ReactElement {
-  const { activity, reducedMotion, toneMapping = "agx", onRendererStats, clip = ISLAND_CLIP, shadows = true, label, whenLost, children } = props;
+  const { activity, reducedMotion, toneMapping = "agx", onRendererStats, clip = ISLAND_CLIP, maxDpr = DPR_MAX, shadows = true, label, whenLost, children } = props;
   const frameRef = useRef<HTMLDivElement>(null);
   const [contextLost, setContextLost] = useState(false);
   const [onScreen, setOnScreen] = useState(true);
   const gl = useMemo(() => ({ toneMapping: TONE_MAPPINGS[toneMapping], outputColorSpace: SRGBColorSpace }), [toneMapping]);
   const camera = useMemo(() => ({ fov: CAMERA_FOV_DEG, near: clip.near, far: clip.far }), [clip.near, clip.far]);
+  const dpr = useMemo((): [number, number] => [1, maxDpr], [maxDpr]);
 
   useEffect(() => {
     const frame = frameRef.current;
@@ -80,7 +83,7 @@ export function WorldCanvas(props: WorldCanvasProps): ReactElement {
       {/* The image role sits on the canvas's own wrapper, so the context-lost alert beside it stays announced. */}
       <Canvas
         frameloop="demand"
-        dpr={DPR_RANGE}
+        dpr={dpr}
         gl={gl}
         shadows={shadows ? "percentage" : false}
         camera={camera}

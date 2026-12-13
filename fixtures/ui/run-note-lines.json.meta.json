@@ -1,0 +1,6 @@
+{
+  "label": "FIXTURE: the not-passed note lines (backend runNote() word for word, DRAFT) and the four sample notes",
+  "removedBy": "chore/m2-reconcile: the kit imports backend lib/client/runNote.ts; the samples go with the dev sample pages",
+  "provenance": "backend lib/client/runNote.ts at ce289ee (git show, read 2026-12-13), with backend's two later lines from the coordinator's correction to brief-ui-w5-kitprep.md Update 3 (2026-12-13): time-limit, and the missing-semicolon compile line for javac's ';' expected",
+  "sha256": "4f6fb2b2e2d229d4b3179c71ee87ef0ac3efc6c5d4ce8f28927726038cfcbd34"
+}

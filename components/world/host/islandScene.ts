@@ -1,11 +1,14 @@
 /**
  * An island as data for the blocky host (coordinator, 13 Dec): each island brings its own build, camera poses,
  * opening time of day with its preset order, screen text and an optional stage module, so a new island plugs in
- * without host changes and the host names no island. Today: the build seed and the sky. Part 2 adds the camera,
- * the screen text and the stage, shaped to the hooks look-samples commit aca2f84 adds (rig.setIsland, the
- * timeofday order argument, ui.setIsland).
+ * without host changes and the host names no island. Today: the build seed, the sky and the world factory. The
+ * camera, the screen text and the stage follow, shaped to the hooks look-samples commit aca2f84 adds
+ * (rig.setIsland, the timeofday order argument, ui.setIsland).
  */
+import type { BlockyWorld, WorldContext, WorldField, WorldPointer } from "@/components/world/blocky/world.mjs";
+import type { PlotSize } from "@/lib/sim/types";
 import { SKY_TIMES, type SkyTime } from "@/lib/stores/sky";
+import type { IslandPayload } from "./islandPayload";
 
 export interface IslandSky {
   /** The time of day the island opens on. */
@@ -14,11 +17,27 @@ export interface IslandSky {
   readonly order: ReadonlyArray<SkyTime>;
 }
 
+export interface IslandWorldOptions {
+  /** The run's plot, tilled from the field's north-west corner; null tills the island's whole fenced field. */
+  readonly plot: PlotSize | null;
+  /** The cursor in NDC, written by the host. */
+  readonly pointer: WorldPointer;
+}
+
+/** The island's world code, loaded on the main thread with the block island's chunk. */
+export interface IslandWorldModule {
+  createIslandWorld(ctx: WorldContext, payload: IslandPayload, options: IslandWorldOptions): BlockyWorld;
+  /** The field for another plot (the run's), for the world's setField. */
+  fieldOf(payload: IslandPayload, plot: PlotSize): WorldField;
+}
+
 export interface IslandScene {
   readonly id: string;
   /** The block build's seed, sent to the island worker with the island id. */
   readonly seed: number;
   readonly sky: IslandSky;
+  /** Loads the island's world code (its own chunk). */
+  readonly world: () => Promise<IslandWorldModule>;
 }
 
 export class IslandSceneError extends Error {
@@ -41,6 +60,7 @@ function checkSky(id: string, sky: IslandSky): void {
 export function checkIslandScene(scene: IslandScene): IslandScene {
   if (scene.id === "") throw new IslandSceneError(scene.id, "the island has no id");
   if (!Number.isSafeInteger(scene.seed)) throw new IslandSceneError(scene.id, `seed ${scene.seed} is not a whole number`);
+  if (typeof scene.world !== "function") throw new IslandSceneError(scene.id, "it has no world loader");
   checkSky(scene.id, scene.sky);
   return scene;
 }

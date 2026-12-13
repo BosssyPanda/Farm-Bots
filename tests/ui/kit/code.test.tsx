@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { CodeClipboard, type CodeClipboardProps } from "@/components/screens/kit/CodeClipboard";
+import { CODE_AREA_CLASS, CodeClipboard, CodeLines, type CodeClipboardProps } from "@/components/screens/kit/CodeClipboard";
 import { tokenizeLine } from "@/components/screens/kit/highlight";
 
 describe("highlighter", () => {
@@ -59,3 +59,24 @@ describe("code clipboard", () => {
     expect(screen.getByRole("status")).toHaveAttribute("data-kind", "pass");
   });
 });
+
+describe("code clipboard with an editor", () => {
+  it("shows the editor in place of the static code, and says when the player reaches for the clipboard", () => {
+    const onReach = vi.fn();
+    render(<CodeClipboard {...props} editor={<div data-testid="editor" />} onReach={onReach} />);
+    expect(screen.getByTestId("editor")).toBeInTheDocument();
+    expect(screen.queryByRole("list", { name: "Java source, 2 lines" })).toBeNull();
+    fireEvent.pointerEnter(screen.getByRole("complementary", { name: "Strategy.java" }));
+    expect(onReach).toHaveBeenCalledTimes(1);
+    fireEvent.focus(screen.getByRole("button", { name: "Fold code card" }));
+    expect(onReach).toHaveBeenCalledTimes(2);
+  });
+
+  it("lends an editor the static lines and the code area's class, so the swap keeps the look", () => {
+    const { container } = render(<CodeLines code={"int a = 1;\nint b = 2;"} marked={[2]} />);
+    expect(screen.getByRole("list", { name: "Java source, 2 lines" })).toBeInTheDocument();
+    expect(container.querySelector('li[data-line="2"]')).toHaveAttribute("data-marked", "true");
+    expect(CODE_AREA_CLASS.length).toBeGreaterThan(0);
+  });
+});
+

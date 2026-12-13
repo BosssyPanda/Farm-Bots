@@ -1,9 +1,12 @@
 /**
- * SAMPLE DATA for the four not-passed states of /dev/kit. Every word is DRAFT, taken from the words table of
- * proof/M2/play/work/lane/brief-kit-notpassed.md (the reason line is the beginner sentence; the strip has none); the numbers and messages are invented stand-ins.
+ * SAMPLE DATA for the four not-passed states of /dev/kit and /dev/island/home-farm (?state=). The reason
+ * lines and the compile mark are the FIXTURE sample notes (fixtures/ui/run-note-lines.json: backend's words,
+ * DRAFT), so both pages say the same; the printout's numbers and messages are invented stand-ins, DRAFT.
  */
 import type { CodeClipboardProps } from "@/components/screens/kit/CodeClipboard";
 import type { PrintoutStripProps } from "@/components/screens/kit/PrintoutStrip";
+import { FIXTURE_NOTE_SAMPLES } from "@/lib/ui/kit/fixtureRunNote";
+import type { NotYetNote } from "@/lib/ui/kit/runNote";
 import { SAMPLE_CODE } from "./states";
 
 export type FailState = "fail-checks" | "fail-compile" | "fail-timeout" | "fail-too-many-runs";
@@ -23,6 +26,11 @@ const ENDLESS_CODE = SAMPLE_CODE.replace("row < 3; row++", "row < 3;").replace("
 
 export const FAIL_STATES: readonly FailState[] = ["fail-checks", "fail-compile", "fail-timeout", "fail-too-many-runs"];
 
+/** The note's line as the clipboard marks it: none when the note has no place in the code. */
+function marksOf(note: NotYetNote): readonly number[] {
+  return note.codeLine === null ? [] : [note.codeLine];
+}
+
 export function isFailState(state: string): state is FailState {
   return FAIL_STATES.some((candidate) => candidate === state);
 }
@@ -30,8 +38,8 @@ export function isFailState(state: string): state is FailState {
 export const FAIL_SAMPLES: Record<FailState, FailSample> = {
   "fail-checks": {
     code: SAMPLE_CODE,
-    reason: "3 of 10 checks passed",
-    markedLines: [],
+    reason: FIXTURE_NOTE_SAMPLES["checks-failed"].line,
+    markedLines: marksOf(FIXTURE_NOTE_SAMPLES["checks-failed"]),
     printout: {
       lines: [],
       truncated: false,
@@ -40,8 +48,8 @@ export const FAIL_SAMPLES: Record<FailState, FailSample> = {
   },
   "fail-compile": {
     code: BROKEN_CODE,
-    reason: "Line 4 does not compile",
-    markedLines: [4],
+    reason: FIXTURE_NOTE_SAMPLES["compile-error"].line,
+    markedLines: marksOf(FIXTURE_NOTE_SAMPLES["compile-error"]),
     printout: {
       lines: [],
       truncated: false,
@@ -50,8 +58,8 @@ export const FAIL_SAMPLES: Record<FailState, FailSample> = {
   },
   "fail-timeout": {
     code: ENDLESS_CODE,
-    reason: "Your code took too long",
-    markedLines: [],
+    reason: FIXTURE_NOTE_SAMPLES["time-limit"].line,
+    markedLines: marksOf(FIXTURE_NOTE_SAMPLES["time-limit"]),
     printout: {
       lines: ["row 0", "row 0", "row 0", "row 0", "row 0"],
       truncated: true,
@@ -60,8 +68,8 @@ export const FAIL_SAMPLES: Record<FailState, FailSample> = {
   },
   "fail-too-many-runs": {
     code: SAMPLE_CODE,
-    reason: "Too many runs in a short time. Wait a moment and run again.",
-    markedLines: [],
+    reason: FIXTURE_NOTE_SAMPLES["too-many-runs"].line,
+    markedLines: marksOf(FIXTURE_NOTE_SAMPLES["too-many-runs"]),
     printout: null,
   },
 };

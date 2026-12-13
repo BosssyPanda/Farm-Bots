@@ -1,5 +1,6 @@
 /** Types for life.mjs (windmill, hens, birds, fireflies, rain, waterfalls). Keep in step with the implementation. */
 import type * as THREE from 'three';
+import type { Kit } from './grid.mjs';
 import type { Island } from './island.mjs';
 import type { BlockyMaterials } from './materials.mjs';
 import type { Particles } from './shared/fx.mjs';
@@ -14,7 +15,8 @@ export interface LifeOptions {
   scene: THREE.Scene;
   land: THREE.Group;
   materials: BlockyMaterials;
-  island: Island;
+  /** Reads the kit's anchors and glows, the fall, the petals and the coop yard. */
+  island: { kit: Pick<Kit, 'anchors' | 'glows'> } & Pick<Island, 'fall' | 'petals' | 'coop'>;
   parts: { sailArm: () => PartBox[]; wheelSegment: () => PartBox[] };
   pools: { solid: Particles; soft: Particles; glow: Particles };
   tweens: Tweens;

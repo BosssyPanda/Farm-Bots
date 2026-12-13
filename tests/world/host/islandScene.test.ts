@@ -15,11 +15,14 @@ const BAD_SCENES: ReadonlyArray<readonly [string, IslandScene, RegExp]> = [
   ["a repeated preset", withSky({ order: ["golden", "golden"] }), /repeats/],
   ["an opening the cycle never reaches", withSky({ opening: "night", order: ["golden", "day"] }), /never reaches/],
   ["an unknown time of day", withSky({ order: ["golden", "noon" as SkyTime] }), /unknown times of day noon/],
+  ["no world loader", { ...HOME_FARM_SCENE, world: undefined as unknown as IslandScene["world"] }, /no world loader/],
 ];
 
 describe("island scenes: islands as data for the blocky host", () => {
   it("holds Home Farm's sample values: seed 20261212, opens on golden hour, cycles golden, dusk, night, day", () => {
-    expect(HOME_FARM_SCENE).toEqual({ id: "home-farm", seed: 20261212, sky: { opening: "golden", order: ["golden", "dusk", "night", "day"] } });
+    const { id, seed, sky } = HOME_FARM_SCENE;
+    expect({ id, seed, sky }).toEqual({ id: "home-farm", seed: 20261212, sky: { opening: "golden", order: ["golden", "dusk", "night", "day"] } });
+    expect(typeof HOME_FARM_SCENE.world).toBe("function");
     expect(checkIslandScene(HOME_FARM_SCENE)).toBe(HOME_FARM_SCENE);
   });
 

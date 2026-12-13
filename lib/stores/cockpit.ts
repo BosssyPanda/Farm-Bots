@@ -1,8 +1,10 @@
 /**
  * Cockpit layout store (AGENTS.md 6.4): splitter widths of the left and right
  * columns, focus mode, the drawer, the code card's fold, the island the World Map
- * highlights, and the world insets: how many px of the world each window edge's
- * docked chrome and panels cover, measured by the AppShell for [world]'s stage.
+ * highlights, the world insets (how many px of the world each window edge's
+ * docked chrome and panels cover, measured by the AppShell or published by a
+ * screen that draws its own HUD, for [world]'s stage) and the camera requests of
+ * the kit's view controls (Tour, Reset view), for [world]'s camera to act on.
  * Widths stay inside tokens.json layout.cockpitColumnsPx. In memory until lib/save
  * (M1.9) persists it.
  */
@@ -40,6 +42,15 @@ export interface WorldInsets {
 export const WORLD_INSET_SIDES = ["top", "right", "bottom", "left"] as const;
 export const NO_WORLD_INSETS: WorldInsets = Object.freeze({ top: 0, right: 0, bottom: 0, left: 0 });
 
+/** What the kit's view controls ask the island camera to do: fly the island once round, or go back to its framing. */
+export type CameraRequestKind = "tour" | "reset";
+
+/** One press of Tour or Reset view; id grows with every request, so the same kind twice is two requests. */
+export interface CameraRequest {
+  readonly kind: CameraRequestKind;
+  readonly id: number;
+}
+
 export interface CockpitState {
   readonly columns: Readonly<Record<CockpitColumn, number>>;
   readonly focusMode: boolean;
@@ -49,6 +60,8 @@ export interface CockpitState {
   /** The World Map island under the pointer, else under keyboard focus; null for none. */
   readonly mapHighlight: IslandId | null;
   readonly worldInsets: WorldInsets;
+  /** The latest camera request; null until the first. */
+  readonly cameraRequest: CameraRequest | null;
 }
 
 /** DRAFT defaults: both columns at their narrowest, leaving the most room for the world. */
@@ -59,6 +72,7 @@ const INITIAL_COCKPIT: CockpitState = {
   codeCardFolded: false,
   mapHighlight: null,
   worldInsets: NO_WORLD_INSETS,
+  cameraRequest: null,
 };
 
 export const useCockpitStore = create<CockpitState>()(() => INITIAL_COCKPIT);
@@ -121,6 +135,11 @@ export function setWorldInsets(insets: WorldInsets): void {
   useCockpitStore.setState((state) => (sameInsets(state.worldInsets, next) ? state : { worldInsets: next }));
 }
 
+/** The kit's Tour and Reset view (and the R key): [world]'s camera reads selectCameraRequest and acts on each new id. */
+export function requestCamera(kind: CameraRequestKind): void {
+  useCockpitStore.setState((state) => ({ cameraRequest: { kind, id: (state.cameraRequest?.id ?? 0) + 1 } }));
+}
+
 export function resetCockpit(): void {
   useCockpitStore.setState(INITIAL_COCKPIT, true);
 }
@@ -141,4 +160,9 @@ export function selectMapHighlight(state: CockpitState): IslandId | null {
 /** For [world]'s stage: frame the world inside the window minus these px (all zero when the panels float). */
 export function selectWorldInsets(state: CockpitState): WorldInsets {
   return state.worldInsets;
+}
+
+/** For [world]'s camera: the latest Tour or Reset view request; act once per id. */
+export function selectCameraRequest(state: CockpitState): CameraRequest | null {
+  return state.cameraRequest;
 }

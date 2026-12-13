@@ -25,6 +25,7 @@ import { PrefsSync } from "./PrefsSync";
 import { ShellLayers, type ShellSlots } from "./ShellLayers";
 import styles from "./shell.module.css";
 import { TextScaleSync } from "./TextScaleSync";
+import type { WorldInsetSource } from "./useWorldInsets";
 
 export type { HudSlots, ShellSlots } from "./ShellLayers";
 
@@ -35,10 +36,10 @@ const HREFS: Readonly<Record<ShellRoute, string>> = { map: "/map", settings: "/s
 const MAIN_ID = "main";
 const NOTICE_HEADING_ID = "fb-narrow-notice";
 
-/** Parked above the window until focused, then shown at the top left, over every layer. */
+/** Parked above the window until focused, then shown at the top left, over every layer; its shadow only then, so none reaches into the page. */
 const SKIP_LINK =
   "fixed top-3 left-3 z-(--fb-z-overlay) inline-flex h-10 -translate-y-16 items-center rounded-md bg-surface-3 px-4 font-ui " +
-  "text-ui-md font-semibold text-ink shadow-overlay focus:translate-y-0 focus-visible:focus-ring max-laptop:hidden";
+  "text-ui-md font-semibold text-ink focus:translate-y-0 focus:shadow-overlay focus-visible:focus-ring max-laptop:hidden";
 const WORDMARK = "shrink-0 rounded-sm font-display text-display-sm text-ink focus-visible:focus-ring";
 
 export interface AppShellProps extends ShellSlots {
@@ -61,6 +62,11 @@ export interface AppShellProps extends ShellSlots {
   readonly contentClassName?: string;
   /** Dev pages only (?arrangement=docked|floating); every other page uses the tokens.json arrangement. */
   readonly arrangement?: ShellArrangement;
+  /**
+   * Who tells the stage what covers the world: "panels" (default) measures the top bar and the slots;
+   * "screen" leaves it to a screen that draws its own HUD over the world (the kit island screen).
+   */
+  readonly worldInsets?: WorldInsetSource;
 }
 
 function TopBar({ current, children }: { readonly current?: ShellRoute; readonly children?: ReactNode }): ReactElement {
@@ -108,7 +114,7 @@ function NarrowNotice(): ReactElement {
 }
 
 export function AppShell(props: AppShellProps): ReactElement {
-  const { children, topBar = true, current, barContent, world = false, contentClassName, arrangement, ...slots } = props;
+  const { children, topBar = true, current, barContent, world = false, contentClassName, arrangement, worldInsets, ...slots } = props;
   return (
     <DsRoot className={styles.root} arrangement={arrangement ?? shell.arrangement}>
       <PrefsSync />
@@ -122,6 +128,7 @@ export function AppShell(props: AppShellProps): ReactElement {
         header={topBar ? <TopBar current={current}>{barContent}</TopBar> : null}
         notice={<NarrowNotice />}
         world={world}
+        worldInsets={worldInsets}
         contentClassName={contentClassName}
         {...slots}
       >

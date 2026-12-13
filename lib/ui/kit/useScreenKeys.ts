@@ -4,7 +4,8 @@
  * on it. Every other key is read in the bubble phase, after the focused element's own handlers, and is
  * left alone when one of them already took it.
  */
-import { useEffect, useEffectEvent } from "react";
+import { useEffect } from "react";
+import { useLatestCallback } from "@/lib/ui/useLatestCallback";
 import { isTypingTarget, screenKeyAction, type ScreenKeyAction, type ScreenKeyState } from "./keys";
 
 export interface ScreenKeyOptions extends ScreenKeyState {
@@ -42,13 +43,13 @@ function handlerFor(action: PageAction, handlers: ScreenKeyHandlers): () => void
 }
 
 export function useScreenKeys(options: ScreenKeyOptions, handlers: ScreenKeyHandlers): void {
-  const onCapture = useEffectEvent((event: KeyboardEvent): void => {
+  const onCapture = useLatestCallback((event: KeyboardEvent): void => {
     if (screenKeyAction(event, isTypingTarget(event.target), options, "capture") !== "run") return;
     event.preventDefault();
     event.stopPropagation();
     if (options.canRun) handlers.onRun();
   });
-  const onBubble = useEffectEvent((event: KeyboardEvent): void => {
+  const onBubble = useLatestCallback((event: KeyboardEvent): void => {
     const action = screenKeyAction(event, isTypingTarget(event.target), options, "bubble");
     if (action === null || action === "run") return;
     event.preventDefault();
@@ -63,5 +64,5 @@ export function useScreenKeys(options: ScreenKeyOptions, handlers: ScreenKeyHand
       window.removeEventListener("keydown", capture, true);
       window.removeEventListener("keydown", bubble);
     };
-  }, []);
+  }, [onCapture, onBubble]);
 }

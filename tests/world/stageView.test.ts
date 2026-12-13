@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { ISLAND_IDS, isPlayable, type IslandId } from "@/components/world/islands/registry";
-import { stageViewFor } from "@/components/world/stage/stageView";
+import { BLOCKY_ON_PLAYER_ROUTES, stageViewFor } from "@/components/world/stage/stageView";
 
 const everyIslandPlayable = (): boolean => true;
 const onlyHomeFarm = (id: IslandId): boolean => id === "home-farm";
@@ -21,17 +21,25 @@ describe("stageViewFor", () => {
   });
 
   it.each(ISLAND_IDS)("draws island %s on /island/<id> once it is playable", (id) => {
-    expect(stageViewFor(`/island/${id}`, everyIslandPlayable)).toEqual({ kind: "island", id });
+    expect(stageViewFor(`/island/${id}`, everyIslandPlayable)).toEqual({ kind: "island", id, look: "placeholder" });
   });
 
   it("decides per island", () => {
-    expect(stageViewFor("/island/home-farm", onlyHomeFarm)).toEqual({ kind: "island", id: "home-farm" });
+    expect(stageViewFor("/island/home-farm", onlyHomeFarm)).toEqual({ kind: "island", id: "home-farm", look: "placeholder" });
     expect(stageViewFor("/island/market-town", onlyHomeFarm)).toEqual({ kind: "map" });
   });
 
   it.each(ISLAND_IDS)("draws island %s on the private /dev/island/<id>, coming soon or not", (id) => {
-    expect(stageViewFor(`/dev/island/${id}`)).toEqual({ kind: "island", id });
-    expect(stageViewFor(`/dev/island/${id}`, () => false)).toEqual({ kind: "island", id });
+    const look = id === "home-farm" ? "blocky" : "placeholder";
+    expect(stageViewFor(`/dev/island/${id}`)).toEqual({ kind: "island", id, look });
+    expect(stageViewFor(`/dev/island/${id}`, () => false)).toEqual({ kind: "island", id, look });
+  });
+
+  it("shows the approved block world on /dev/island/<id> only until step 3 (brief-world-w6 item 9)", () => {
+    expect(BLOCKY_ON_PLAYER_ROUTES).toBe(false);
+    expect(stageViewFor("/dev/island/home-farm")).toMatchObject({ look: "blocky" });
+    expect(stageViewFor("/island/home-farm", onlyHomeFarm)).toMatchObject({ look: "placeholder" });
+    expect(stageViewFor("/dev/island/market-town")).toMatchObject({ look: "placeholder" });
   });
 
   it.each([

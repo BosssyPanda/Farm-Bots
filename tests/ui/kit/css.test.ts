@@ -45,4 +45,17 @@ describe("kit.module.css", () => {
   it("uses the kit's colours", () => {
     for (const colour of ["#2B1D14", "#FAF4E6", "#B7BDC4", "#8A5A3E", "#2F7D3A", "#FFD27A"]) expect(CSS).toContain(colour);
   });
+
+  it("follows the motion policy on <html>: the OS rule only until a setting applies, Reduce from data-motion, Full beats the OS", () => {
+    const blocks = [...CSS.matchAll(/@media \(prefers-reduced-motion: reduce\)\s*\{([\s\S]*?)\n\}/g)].map((match) => match[1] ?? "");
+    expect(blocks.length).toBeGreaterThan(0);
+    for (const block of blocks) {
+      const selectors = [...block.matchAll(/([^{}]+)\{/g)].flatMap((match) => (match[1] ?? "").split(",").map((part) => part.trim()));
+      expect(selectors.length).toBeGreaterThan(0);
+      for (const selector of selectors) expect(selector).toMatch(/^:global\(html:not\(\[data-motion\]\)\) /);
+    }
+    expect(CSS).toMatch(/:global\(html\[data-motion='reduce'\]\) \.run:active:not\(\[aria-disabled='true'\]\)/);
+    expect(CSS).toMatch(/:global\(html\[data-motion='reduce'\]\) \.veil-bar i/);
+  });
 });
+

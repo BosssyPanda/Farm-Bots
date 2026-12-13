@@ -12,14 +12,15 @@
  *
  * The slot widths are the cockpit store's column widths (tokens.json cockpitColumnsPx), as
  * custom properties shared with the world view, and useWorldInsets reports what the docked
- * chrome and panels cover for the stage. Static: no motion.
+ * chrome and panels cover for the stage, unless the screen reports its own (worldInsets "screen").
+ * Static: no motion.
  */
 import { useMemo, useRef, type CSSProperties, type ReactElement, type ReactNode } from "react";
 import type { ShellArrangement } from "@/lib/design/theme.mjs";
 import { selectColumnWidth, useCockpitStore } from "@/lib/stores/cockpit";
 import { cx } from "@/lib/ui/cx";
 import styles from "./shell.module.css";
-import { useWorldInsets, type InsetTargets } from "./useWorldInsets";
+import { useWorldInsets, type InsetTargets, type WorldInsetSource } from "./useWorldInsets";
 import { LazyWorldStage } from "./worldStage";
 
 /** The page brief's HUD pieces (founder asks 2026-12-12: "Game HUD pieces"). */
@@ -50,6 +51,8 @@ export interface ShellLayersProps extends ShellSlots {
   readonly header: ReactNode;
   readonly notice: ReactNode;
   readonly world: boolean;
+  /** "screen": the screen draws its own HUD over the world and publishes the insets (usePublishWorldInsets). */
+  readonly worldInsets?: WorldInsetSource;
   readonly contentClassName?: string;
   readonly children?: ReactNode;
 }
@@ -91,7 +94,7 @@ function slotWidths(left: number | null, right: number | null): CSSProperties {
 }
 
 export function ShellLayers(props: ShellLayersProps): ReactElement {
-  const { arrangement, mainId, header, notice, world, contentClassName, children, left, right, hud } = props;
+  const { arrangement, mainId, header, notice, world, worldInsets = "panels", contentClassName, children, left, right, hud } = props;
   const headerRef = useRef<HTMLElement>(null);
   const leftRef = useRef<HTMLDivElement>(null);
   const rightRef = useRef<HTMLDivElement>(null);
@@ -101,7 +104,8 @@ export function ShellLayers(props: ShellLayersProps): ReactElement {
   const hasHeader = filled(header);
   const hasLeft = filled(left);
   const hasRight = filled(right);
-  useWorldInsets(arrangement, targets, [hasHeader && "header", hasLeft && "left", hasRight && "right"].filter(Boolean).join());
+  const layout = [hasHeader && "header", hasLeft && "left", hasRight && "right"].filter(Boolean).join();
+  useWorldInsets(arrangement, targets, layout, worldInsets);
   const content = cx("flex min-h-0 flex-1", world && "absolute inset-0", contentClassName ?? "flex-col");
   return (
     <>

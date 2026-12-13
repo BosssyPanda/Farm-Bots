@@ -10,16 +10,21 @@ import type { CatalogIsland, CatalogObjective } from "@/fixtures/engine/first-pa
 import type { SessionPhase } from "@/lib/stores/session";
 import type { Diagnostic, RunControllerState, RunDone, SaveSnapshot } from "@/lib/ui/runTypes";
 import { saveGate } from "@/lib/ui/saveStatus";
-import { briefingGoal } from "./objectiveText";
+import { objectiveSignText } from "./objectiveText";
+import { printoutDetail, type KitPrintoutDetail } from "./printoutDetail";
 import { runResults, type RunResults } from "./results";
 import type { NotYetNote, RunNote, RunNoteSource } from "./runNote";
 
 export type KitIsland = Pick<CatalogIsland, "id" | "name" | "order">;
 
+/** The catalog objective, plus content's short goal once backend adds the optional field (mapped in at the reconcile). */
+export type KitObjectiveSource = CatalogObjective & { readonly goal?: string | null };
+
 export interface KitObjective {
   readonly id: string;
   readonly title: string;
-  readonly goal: string;
+  /** The work ticket's text: content's goal, else the briefing's first sentence within 48 characters. */
+  readonly sign: string;
   readonly hint: string | null;
 }
 
@@ -45,8 +50,10 @@ export interface KitMarkedLine {
 }
 
 export interface KitPrintout {
+  /** What the program printed; "" when it printed nothing. */
   readonly text: string;
   readonly truncated: boolean;
+  readonly detail: KitPrintoutDetail | null;
 }
 
 /** The save's help counters, for the help ladder (3 fails: recap and hints; 5: the solution). Nothing draws them yet. */
@@ -57,7 +64,7 @@ export interface KitHelp {
 
 export interface KitViewModelInput {
   readonly island: KitIsland;
-  readonly objective: CatalogObjective | null;
+  readonly objective: KitObjectiveSource | null;
   readonly controller: RunControllerState;
   readonly sessionPhase: SessionPhase;
   readonly save: SaveSnapshot | null;
@@ -85,7 +92,7 @@ export interface KitViewModel {
   readonly diagnostics: readonly Diagnostic[];
   /** The line the note marks (a compile error's), as the note places it. */
   readonly markedLine: KitMarkedLine | null;
-  /** What the program printed, once the run has settled. */
+  /** What the program printed and the detail block, once the run has settled; null when there is neither. */
   readonly printout: KitPrintout | null;
   readonly help: KitHelp | null;
 }
@@ -97,7 +104,6 @@ const NO_DIAGNOSTICS: readonly Diagnostic[] = Object.freeze([]);
 export function buildKitViewModel(input: KitViewModelInput): KitViewModel {
   const run = runState(input);
   const done = input.controller.phase === "done" ? input.controller : null;
-  const settled = run.kind === "passed" || run.kind === "ran" || run.kind === "not-yet";
   return {
     island: input.island,
     objective: input.objective === null ? null : kitObjective(input.objective),
@@ -110,13 +116,18 @@ export function buildKitViewModel(input: KitViewModelInput): KitViewModel {
     results: run.kind === "passed" && done !== null && input.objective !== null ? runResults(done, input.objective) : null,
     diagnostics: done === null ? NO_DIAGNOSTICS : done.response.diagnostics,
     markedLine: run.kind === "not-yet" ? markedLine(run) : null,
-    printout: settled && done !== null ? printout(done) : null,
+    printout: done !== null && isNote(run) ? printout(done, run) : null,
     help: help(input),
   };
 }
 
-function kitObjective(objective: CatalogObjective): KitObjective {
-  return { id: objective.id, title: objective.title, goal: briefingGoal(objective.briefing), hint: objective.hints[0] };
+function kitObjective(objective: KitObjectiveSource): KitObjective {
+  return { id: objective.id, title: objective.title, sign: objectiveSignText(objective), hint: objective.hints[0] };
+}
+
+/** A settled run: the note itself. */
+function isNote(run: KitRunState): run is RunNote {
+  return run.kind === "passed" || run.kind === "ran" || run.kind === "not-yet";
 }
 
 function runState({ controller, sessionPhase, runPhase, playback, note }: KitViewModelInput): KitRunState {
@@ -153,10 +164,12 @@ function markedLine(note: NotYetNote): KitMarkedLine | null {
   return note.file === null || note.codeLine === null ? null : { file: note.file, line: note.codeLine };
 }
 
-function printout(done: RunDone): KitPrintout | null {
+function printout(done: RunDone, note: RunNote): KitPrintout | null {
   const run = done.response.run;
-  if (run === null || run.stdout.length === 0) return null;
-  return { text: run.stdout, truncated: run.stdoutTruncated };
+  const detail = printoutDetail(done.response, note);
+  const text = run === null ? "" : run.stdout;
+  if (text.length === 0 && detail === null) return null;
+  return { text, truncated: run !== null && run.stdoutTruncated, detail };
 }
 
 function help({ objective, save }: KitViewModelInput): KitHelp | null {

@@ -4,7 +4,8 @@
  * (getFixtureKit().controller: backend's real controller over the FIXTURE transport) and moves the
  * session store through its phases from the reply. The controller commits the save before the reply
  * lands; nothing here writes it. Play is blocked while the save would not load (backend README).
- * The cockpit wires its controls to run(), abort() and finishReplay() later.
+ * The kit's Run and Run again call run(); Close and Escape on the results call dismissResult(); the
+ * island screen calls finishReplay() when the replay clock stops on the last frame.
  *
  * The hooks at the end read the controller with useSyncExternalStore. While a run is in flight the
  * timer (and Bossy's prep) reads RunRunning.elapsedMs() from its own frame loop, because the
@@ -53,6 +54,8 @@ export interface Loop {
   readonly abort: () => void;
   /** The replay reached its end: playing -> result. Does nothing in any other phase. */
   readonly finishReplay: () => void;
+  /** The player closed the results: result -> editing. Does nothing in any other phase. */
+  readonly dismissResult: () => void;
 }
 
 /** What the loop needs from the page: the run controller, and the save store to block play on. */
@@ -150,7 +153,12 @@ export function createLoop({ controller, saveStore }: LoopDeps): Loop {
     transitionSession("result");
   }
 
-  return { run, abort, finishReplay };
+  function dismissResult(): void {
+    if (useSessionStore.getState().sessionPhase !== "result") return;
+    transitionSession("editing");
+  }
+
+  return { run, abort, finishReplay, dismissResult };
 }
 
 const pageLoops = new WeakMap<FixtureKit, Loop>();
@@ -172,6 +180,14 @@ export function useRunState(controller: RunController): RunControllerState {
   const subscribe = useCallback((listener: () => void) => controller.subscribe(listener), [controller]);
   const read = useCallback(() => controller.getState(), [controller]);
   return useSyncExternalStore(subscribe, read, serverRunState);
+}
+
+const subscribePageRun = (listener: () => void): (() => void) => getFixtureKit().controller.subscribe(listener);
+const readPageRun = (): RunControllerState => getFixtureKit().controller.getState();
+
+/** The page's run controller state (the app's kit), without touching the kit in the server render: idle there. */
+export function usePageRunState(): RunControllerState {
+  return useSyncExternalStore(subscribePageRun, readPageRun, serverRunState);
 }
 
 interface TimerTick {

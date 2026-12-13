@@ -3,6 +3,8 @@ import { SETTINGS_COPY } from "../../app/settings/copy";
 import { TITLE_COPY } from "../../app/title/copy";
 import { SHELL_COPY } from "../../components/screens/copy";
 import { ISLAND_COPY } from "../../components/screens/island/copy";
+import { KIT_COPY } from "../../components/screens/kit/copy";
+import { KIT_ISLAND_COPY } from "../../components/screens/kitIsland/copy";
 import { MAP_COPY } from "../../components/screens/map/copy";
 import { WCAG22_AA_TAGS, runAxe, type AxeSummary } from "../qa/lib/axe";
 
@@ -15,7 +17,8 @@ import { WCAG22_AA_TAGS, runAxe, type AxeSummary } from "../qa/lib/axe";
  *
  * The world fills the window (founder ruling 2026-12-12): one stage in the AppShell's world layer,
  * so /map and /island/<id> have exactly one canvas and /title and /settings none. Every island is
- * coming soon today, so /island/home-farm is its coming-soon page over the map.
+ * coming soon today, so /island/home-farm is its coming-soon page over the map. /dev/island/home-farm is
+ * the Foreman's kit over the island (brief-ui-w5-kitprep item 4); the other dev islands keep the old screen.
  *
  * Needs [world]'s registry, map camera and stage (components/world/islands, components/world/map,
  * components/world/stage). /dev/ answers 404 only on Vercel production, so `next start` serves it.
@@ -115,8 +118,8 @@ async function clickTarget(page: Page, x: number, y: number): Promise<string> {
   return (await page.locator("html").getAttribute("data-e2e-click-target")) ?? "none";
 }
 
-/** What may take the pointer over the world: the top bar, panel slots and panels, map labels, the coming-soon card. */
-const TAKES_POINTER = "header, [data-slot], [data-panel], li[data-island], section[data-island]";
+/** What may take the pointer over the world: the top bar, panel slots and panels, map labels, the coming-soon card, the kit's parts. */
+const TAKES_POINTER = "header, [data-slot], [data-panel], li[data-island], section[data-island], [data-kit-root]";
 /** Spacing of the pointer probe's grid, which starts below the 56 px top bar. */
 const PROBE_STEP_PX = 96;
 /** Covered points quoted in a failure message. */
@@ -308,34 +311,52 @@ test("/island/home-farm is coming soon: name, goal, Coming soon and the way back
   await finish(opened, "/island/home-farm");
 });
 
-test("/dev/island/home-farm shows the full island screen over its scene, and an empty spot reaches the canvas", async ({
+test("/dev/island/home-farm shows the Foreman's kit over its scene, and an empty spot reaches the canvas", async ({ browser, baseURL }) => {
+  const opened = await open(browser, baseUrlOf(baseURL), "/dev/island/home-farm");
+  const { page } = opened;
+  const clipboard = page.getByRole("complementary", { name: "Strategy.java" });
+  await expect(clipboard).toBeVisible();
+  await expect(clipboard.getByText(KIT_ISLAND_COPY.fixtureTag)).toBeVisible();
+  await expect(clipboard.getByRole("status")).toHaveText(KIT_ISLAND_COPY.statusReady);
+  await expect(page.getByRole("button", { name: KIT_COPY.run })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: SHELL_COPY.navLabel })).toHaveCount(0);
+  await expect(page.getByRole("region", { name: ISLAND_COPY.concepts })).toHaveCount(0);
+  await expectOneCanvas(page);
+  await expect(stageView(page)).toHaveAttribute("data-stage-view", "island");
+  const size = MAIN_VIEWPORT;
+  await expectClickReachesCanvas(page, { x: Math.round(size.width * 0.3), y: size.height / 2 });
+  await expectWorldUncovered(page);
+  await finish(opened, "/dev/island/home-farm");
+});
+
+test("/dev/island/market-town shows the full island screen over its scene, and an empty spot reaches the canvas", async ({
   browser,
   baseURL,
 }) => {
-  const opened = await open(browser, baseUrlOf(baseURL), "/dev/island/home-farm");
+  const opened = await open(browser, baseUrlOf(baseURL), "/dev/island/market-town");
   const { page } = opened;
   await expect(page.getByText(ISLAND_COPY.devPage)).toBeVisible();
-  await expect(page.getByRole("heading", { level: 1, name: "Home Farm" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Market Town" })).toBeVisible();
   const concepts = page.getByRole("region", { name: ISLAND_COPY.concepts });
   await expect(concepts).toBeVisible();
-  await expect(concepts.getByText(ISLAND_COPY.status["not-started"])).toHaveCount(12);
-  await expect(page.getByText("0 of 12 concepts done")).toBeAttached();
+  await expect(concepts.getByText(ISLAND_COPY.status["not-started"])).toHaveCount(5);
+  await expect(page.getByText("0 of 5 concepts done")).toBeAttached();
   await expectOneCanvas(page);
   await expect(stageView(page)).toHaveAttribute("data-stage-view", "island");
   const size = MAIN_VIEWPORT;
   await expectClickReachesCanvas(page, { x: size.width - EMPTY_SPOT_INSET_PX, y: size.height / 2 });
   expect(await clickTarget(page, EMPTY_SPOT_INSET_PX, size.height / 2)).not.toBe("canvas");
   await expectWorldUncovered(page);
-  await finish(opened, "/dev/island/home-farm");
+  await finish(opened, "/dev/island/market-town");
 });
 
-test("/dev/island/home-farm?arrangement=floating floats the panels; the default is docked", async ({ browser, baseURL }) => {
-  const opened = await open(browser, baseUrlOf(baseURL), "/dev/island/home-farm?arrangement=floating");
+test("/dev/island/market-town?arrangement=floating floats the panels; the default is docked", async ({ browser, baseURL }) => {
+  const opened = await open(browser, baseUrlOf(baseURL), "/dev/island/market-town?arrangement=floating");
   const { page } = opened;
   await expect(page.locator(".ds").first()).toHaveAttribute("data-arrangement", "floating");
-  await page.goto("/dev/island/home-farm", { waitUntil: "load" });
+  await page.goto("/dev/island/market-town", { waitUntil: "load" });
   await expect(page.locator(".ds").first()).toHaveAttribute("data-arrangement", "docked");
-  await finish(opened, "/dev/island/home-farm?arrangement=floating");
+  await finish(opened, "/dev/island/market-town?arrangement=floating");
 });
 
 test("/island/not-an-island answers 404", async ({ browser, baseURL }) => {

@@ -19,6 +19,7 @@ interface FakeModel {
   readonly listeners: Set<() => void>;
   readonly options: Record<string, unknown>;
   getValue(): string;
+  getLineCount(): number;
   getFullModelRange(): { startLineNumber: number; startColumn: number; endLineNumber: number; endColumn: number };
   pushEditOperations(before: unknown, edits: readonly { readonly text: string }[]): null;
   onDidChangeContent(listener: () => void): { dispose(): void };
@@ -31,6 +32,8 @@ interface FakeEditor {
   readonly input: HTMLTextAreaElement;
   disposed: boolean;
   position: { lineNumber: number; column: number } | null;
+  decorations: readonly unknown[];
+  createDecorationsCollection(): { set(decorations: readonly unknown[]): void; clear(): void };
   onDidContentSizeChange(listener: (event: { contentHeight: number }) => void): { dispose(): void };
   getContentHeight(): number;
   updateOptions(patch: Record<string, unknown>): void;
@@ -47,6 +50,7 @@ function fakeModel(initial: string): FakeModel {
     listeners: new Set(),
     options: {},
     getValue: () => model.value,
+    getLineCount: () => model.value.split("\n").length,
     getFullModelRange: () => ({ startLineNumber: 1, startColumn: 1, endLineNumber: 99, endColumn: 1 }),
     pushEditOperations: (_before, edits) => {
       model.value = edits.map((edit) => edit.text).join("");
@@ -84,6 +88,15 @@ function fakeMonaco() {
       input,
       disposed: false,
       position: null,
+      decorations: [],
+      createDecorationsCollection: () => ({
+        set: (decorations) => {
+          editor.decorations = decorations;
+        },
+        clear: () => {
+          editor.decorations = [];
+        },
+      }),
       onDidContentSizeChange: () => ({ dispose: () => undefined }),
       getContentHeight: () => model.getValue().split("\n").length * LINE_HEIGHT,
       updateOptions: (patch) => Object.assign(editor.options, patch),
@@ -278,5 +291,38 @@ describe("KitEditor: Monaco in the clipboard, loaded when the player reaches for
     unmount();
     expect(fake.editors[0].disposed).toBe(true);
     expect(fake.models[0].disposed).toBe(true);
+  });
+});
+
+describe("KitEditor: the kit's code area", () => {
+  it("is a region named for its file, with the area's class, and a tab stop until the editor takes over", async () => {
+    renderEditor({ className: "code-area" });
+    const area = screen.getByRole("region", { name: "Strategy.java" });
+    expect(area).toHaveClass("code-area");
+    expect(area).toHaveAttribute("data-kit", "code-wrap");
+    expect(area).toHaveAttribute("tabindex", "0");
+    await reachForTheCode();
+    expect(area).toHaveAttribute("tabindex", "-1");
+  });
+
+  it("loads Monaco when the area itself takes the focus, and hands the focus to the editor", async () => {
+    renderEditor();
+    act(() => screen.getByRole("region", { name: "Strategy.java" }).focus());
+    expect(await screen.findByRole("textbox", { name: "Strategy.java code" })).toHaveFocus();
+  });
+
+  it("marks the note's line on its number and margin, and clears the mark when the note goes", async () => {
+    const { rerenderWith } = renderEditor({ markedLine: 2 });
+    await reachForTheCode();
+    expect(fake.editors[0].decorations).toEqual([
+      {
+        range: { startLineNumber: 2, startColumn: 1, endLineNumber: 2, endColumn: 1 },
+        options: expect.objectContaining({ isWholeLine: true, lineNumberClassName: expect.any(String), marginClassName: expect.any(String) }),
+      },
+    ]);
+    rerenderWith({ markedLine: null });
+    expect(fake.editors[0].decorations).toEqual([]);
+    rerenderWith({ markedLine: 40 });
+    expect(fake.editors[0].decorations).toEqual([]);
   });
 });

@@ -179,3 +179,19 @@ describe("loop service on the FIXTURE kit's real run controller", () => {
     expect(kit.getSnapshot().outcome).toBe("server-error");
   });
 });
+
+describe("loop service: closing the results", () => {
+  it("dismissResult goes from a result back to editing, and does nothing in any other phase", async () => {
+    loop.dismissResult();
+    expect(phases).toEqual([]);
+    const running = loop.run(OBJECTIVE);
+    loop.dismissResult();
+    await landReply();
+    await running;
+    loop.dismissResult();
+    expect(phases).toEqual(["submitting", "playing"]);
+    loop.finishReplay();
+    loop.dismissResult();
+    expect(phases).toEqual([...REPLAYED, "editing"]);
+  });
+});

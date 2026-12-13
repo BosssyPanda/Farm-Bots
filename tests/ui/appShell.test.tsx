@@ -2,10 +2,11 @@ import { act, render, screen, within } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AppShell, type AppShellProps } from "@/components/screens/AppShell";
+import { usePublishWorldInsets } from "@/components/screens/useWorldInsets";
 import { SHELL_COPY } from "@/components/screens/copy";
 import styles from "@/components/screens/shell.module.css";
 import tokens from "@/lib/design/tokens.json";
-import { selectWorldInsets, setColumnWidth, useCockpitStore } from "@/lib/stores/cockpit";
+import { selectWorldInsets, setColumnWidth, useCockpitStore, type WorldInsets } from "@/lib/stores/cockpit";
 import { setMotionOverride, setTextScale } from "@/lib/stores/settings";
 import { FakeResizeObserver } from "./lib/fakeResizeObserver";
 import { resetShellState, stubShellGlobals } from "./lib/shellEnv";
@@ -61,6 +62,9 @@ describe("AppShell frame", () => {
     expect(container.querySelector(TABBABLE)).toBe(skip);
     expect(skip).toHaveAttribute("href", "#main");
     expect(skip.className).toContain("z-(--fb-z-overlay)");
+    // Parked above the window, its shadow would reach into a page with no top bar (the kit, the title poster).
+    expect(skip.className.split(/\s+/)).not.toContain("shadow-overlay");
+    expect(skip.className.split(/\s+/)).toContain("focus:shadow-overlay");
     const main = screen.getByRole("main");
     expect(main).toHaveAttribute("id", "main");
     expect(main).toHaveAttribute("tabindex", "-1");
@@ -178,6 +182,33 @@ describe("AppShell world insets", () => {
     stubLayout({ ...MEASURED, header: { height: 61.6 } });
     act(() => FakeResizeObserver.of(screen.getByRole("banner")).resize(1440, 61.6));
     expect(insets()).toEqual({ top: 61.6, right: 0, bottom: 0, left: 320 });
+  });
+});
+
+describe("AppShell world insets from the screen itself", () => {
+  function Hud({ given }: { readonly given: WorldInsets | null }): null {
+    usePublishWorldInsets(given);
+    return null;
+  }
+
+  function screenShell(given: WorldInsets | null): ReactElement {
+    return (
+      <AppShell world topBar={false} worldInsets="screen">
+        <Hud given={given} />
+      </AppShell>
+    );
+  }
+
+  it("leaves them to a screen that draws its own HUD over the world, which publishes and clears them", () => {
+    const { rerender, unmount } = render(screenShell({ top: 0, right: 440, bottom: 0, left: 0 }));
+    expect(insets()).toEqual({ top: 0, right: 440, bottom: 0, left: 0 });
+    rerender(screenShell({ top: 0, right: 64, bottom: 0, left: 0 }));
+    expect(insets()).toEqual({ top: 0, right: 64, bottom: 0, left: 0 });
+    rerender(screenShell(null));
+    expect(insets()).toEqual({ top: 0, right: 0, bottom: 0, left: 0 });
+    rerender(screenShell({ top: 0, right: 440, bottom: 0, left: 0 }));
+    unmount();
+    expect(insets()).toEqual({ top: 0, right: 0, bottom: 0, left: 0 });
   });
 });
 

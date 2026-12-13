@@ -1196,60 +1196,116 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pill-btn:hover,
-  .text-btn:hover,
-  .big-btn:not([aria-disabled='true']):hover,
-  .pill-btn:active,
-  .mini:active,
-  .icon-btn:active,
-  .text-btn:active,
-  .quiet-btn:active,
-  .big-btn:not([aria-disabled='true']):active,
-  .toggle:active,
-  .run:hover:not([aria-disabled='true']),
-  .run:active:not([aria-disabled='true']) { transform: none; }
+  :global(html:not([data-motion])) .pill-btn:hover,
+  :global(html:not([data-motion])) .text-btn:hover,
+  :global(html:not([data-motion])) .big-btn:not([aria-disabled='true']):hover,
+  :global(html:not([data-motion])) .pill-btn:active,
+  :global(html:not([data-motion])) .mini:active,
+  :global(html:not([data-motion])) .icon-btn:active,
+  :global(html:not([data-motion])) .text-btn:active,
+  :global(html:not([data-motion])) .quiet-btn:active,
+  :global(html:not([data-motion])) .big-btn:not([aria-disabled='true']):active,
+  :global(html:not([data-motion])) .toggle:active,
+  :global(html:not([data-motion])) .run:hover:not([aria-disabled='true']),
+  :global(html:not([data-motion])) .run:active:not([aria-disabled='true']) { transform: none; }
 
-  .card-tab:hover .ico { transform: none; }
+  :global(html:not([data-motion])) .card-tab:hover .ico { transform: none; }
 
-  .xp-fill,
-  .run-bar,
-  .toggle-knob,
-  .seg-thumb,
-  .run-content,
-  .run-track,
-  .run-phase,
-  .results-row { transition: none; }
+  :global(html:not([data-motion])) .xp-fill,
+  :global(html:not([data-motion])) .run-bar,
+  :global(html:not([data-motion])) .toggle-knob,
+  :global(html:not([data-motion])) .seg-thumb,
+  :global(html:not([data-motion])) .run-content,
+  :global(html:not([data-motion])) .run-track,
+  :global(html:not([data-motion])) .run-phase,
+  :global(html:not([data-motion])) .results-row { transition: none; }
 
-  .run-phase,
-  .run-track,
-  .results-row,
-  .results-row.is-in,
-  .run[data-state='running'] .run-content,
-  .run[data-state='running'] .run-track { transform: none; }
+  :global(html:not([data-motion])) .run-phase,
+  :global(html:not([data-motion])) .run-track,
+  :global(html:not([data-motion])) .results-row,
+  :global(html:not([data-motion])) .results-row.is-in,
+  :global(html:not([data-motion])) .run[data-state='running'] .run-content,
+  :global(html:not([data-motion])) .run[data-state='running'] .run-track { transform: none; }
 
-  .pop { transform: none; transition: opacity 120ms linear, visibility 0s linear 120ms; }
-  .pop.is-open { transform: none; transition: opacity 120ms linear, visibility 0s; }
+  :global(html:not([data-motion])) .pop { transform: none; transition: opacity 120ms linear, visibility 0s linear 120ms; }
+  :global(html:not([data-motion])) .pop.is-open { transform: none; transition: opacity 120ms linear, visibility 0s; }
 
-  .results { transform: none; transition: opacity 120ms linear, visibility 0s linear 120ms; }
-  .results.is-in { transform: none; transition: opacity 120ms linear, visibility 0s; }
+  :global(html:not([data-motion])) .results { transform: none; transition: opacity 120ms linear, visibility 0s linear 120ms; }
+  :global(html:not([data-motion])) .results.is-in { transform: none; transition: opacity 120ms linear, visibility 0s; }
 
-  .run-dock { transform: none; transition: opacity 120ms linear, visibility 0s; }
-  .run-dock.is-away { transform: none; transition: opacity 120ms linear, visibility 0s linear 120ms; }
+  :global(html:not([data-motion])) .run-dock { transform: none; transition: opacity 120ms linear, visibility 0s; }
+  :global(html:not([data-motion])) .run-dock.is-away { transform: none; transition: opacity 120ms linear, visibility 0s linear 120ms; }
 
 
-  .card { transition: opacity 120ms linear, visibility 0s; }
-  .dock.is-folded .card { transform: none; transition: opacity 120ms linear, visibility 0s linear 120ms; }
-  .card-tab { transform: none; transition: opacity 120ms linear, background-color 120ms linear, visibility 0s linear 120ms; }
-  .dock.is-folded .card-tab { transform: none; transition: opacity 120ms linear, background-color 120ms linear, visibility 0s; }
+  :global(html:not([data-motion])) .card { transition: opacity 120ms linear, visibility 0s; }
+  :global(html:not([data-motion])) .dock.is-folded .card { transform: none; transition: opacity 120ms linear, visibility 0s linear 120ms; }
+  :global(html:not([data-motion])) .card-tab { transform: none; transition: opacity 120ms linear, background-color 120ms linear, visibility 0s linear 120ms; }
+  :global(html:not([data-motion])) .dock.is-folded .card-tab { transform: none; transition: opacity 120ms linear, background-color 120ms linear, visibility 0s; }
 
-  .veil { transition: opacity 120ms linear, visibility 0s linear 0s; }
-  .veil.is-done { transition: opacity 120ms linear, visibility 0s linear 120ms; }
+  :global(html:not([data-motion])) .veil { transition: opacity 120ms linear, visibility 0s linear 0s; }
+  :global(html:not([data-motion])) .veil.is-done { transition: opacity 120ms linear, visibility 0s linear 120ms; }
 
-  .veil-bar i { animation: none; transform: none; width: 100%; opacity: 0.5; }
-  .status[data-kind='running'] .status-dot,
-  .run[data-state='running'] .run-dot { animation: none; }
-  .run:active:not([aria-disabled='true']) { transform: none; filter: brightness(0.88); }
+  :global(html:not([data-motion])) .veil-bar i { animation: none; transform: none; width: 100%; opacity: 0.5; }
+  :global(html:not([data-motion])) .status[data-kind='running'] .status-dot,
+  :global(html:not([data-motion])) .run[data-state='running'] .run-dot { animation: none; }
+  :global(html:not([data-motion])) .run:active:not([aria-disabled='true']) { transform: none; filter: brightness(0.88); }
 }
+/* the motion policy on <html> (System / Reduce / Full; set before paint, kept live by TextScaleSync):
+   the rules above when it resolves to reduce. The OS query applies only until the policy is on <html>,
+   so Full animates even when the OS asks for less. */
+:global(html[data-motion='reduce']) .pill-btn:hover,
+:global(html[data-motion='reduce']) .text-btn:hover,
+:global(html[data-motion='reduce']) .big-btn:not([aria-disabled='true']):hover,
+:global(html[data-motion='reduce']) .pill-btn:active,
+:global(html[data-motion='reduce']) .mini:active,
+:global(html[data-motion='reduce']) .icon-btn:active,
+:global(html[data-motion='reduce']) .text-btn:active,
+:global(html[data-motion='reduce']) .quiet-btn:active,
+:global(html[data-motion='reduce']) .big-btn:not([aria-disabled='true']):active,
+:global(html[data-motion='reduce']) .toggle:active,
+:global(html[data-motion='reduce']) .run:hover:not([aria-disabled='true']),
+:global(html[data-motion='reduce']) .run:active:not([aria-disabled='true']) { transform: none; }
+
+:global(html[data-motion='reduce']) .card-tab:hover .ico { transform: none; }
+
+:global(html[data-motion='reduce']) .xp-fill,
+:global(html[data-motion='reduce']) .run-bar,
+:global(html[data-motion='reduce']) .toggle-knob,
+:global(html[data-motion='reduce']) .seg-thumb,
+:global(html[data-motion='reduce']) .run-content,
+:global(html[data-motion='reduce']) .run-track,
+:global(html[data-motion='reduce']) .run-phase,
+:global(html[data-motion='reduce']) .results-row { transition: none; }
+
+:global(html[data-motion='reduce']) .run-phase,
+:global(html[data-motion='reduce']) .run-track,
+:global(html[data-motion='reduce']) .results-row,
+:global(html[data-motion='reduce']) .results-row.is-in,
+:global(html[data-motion='reduce']) .run[data-state='running'] .run-content,
+:global(html[data-motion='reduce']) .run[data-state='running'] .run-track { transform: none; }
+
+:global(html[data-motion='reduce']) .pop { transform: none; transition: opacity 120ms linear, visibility 0s linear 120ms; }
+:global(html[data-motion='reduce']) .pop.is-open { transform: none; transition: opacity 120ms linear, visibility 0s; }
+
+:global(html[data-motion='reduce']) .results { transform: none; transition: opacity 120ms linear, visibility 0s linear 120ms; }
+:global(html[data-motion='reduce']) .results.is-in { transform: none; transition: opacity 120ms linear, visibility 0s; }
+
+:global(html[data-motion='reduce']) .run-dock { transform: none; transition: opacity 120ms linear, visibility 0s; }
+:global(html[data-motion='reduce']) .run-dock.is-away { transform: none; transition: opacity 120ms linear, visibility 0s linear 120ms; }
+
+
+:global(html[data-motion='reduce']) .card { transition: opacity 120ms linear, visibility 0s; }
+:global(html[data-motion='reduce']) .dock.is-folded .card { transform: none; transition: opacity 120ms linear, visibility 0s linear 120ms; }
+:global(html[data-motion='reduce']) .card-tab { transform: none; transition: opacity 120ms linear, background-color 120ms linear, visibility 0s linear 120ms; }
+:global(html[data-motion='reduce']) .dock.is-folded .card-tab { transform: none; transition: opacity 120ms linear, background-color 120ms linear, visibility 0s; }
+
+:global(html[data-motion='reduce']) .veil { transition: opacity 120ms linear, visibility 0s linear 0s; }
+:global(html[data-motion='reduce']) .veil.is-done { transition: opacity 120ms linear, visibility 0s linear 120ms; }
+
+:global(html[data-motion='reduce']) .veil-bar i { animation: none; transform: none; width: 100%; opacity: 0.5; }
+:global(html[data-motion='reduce']) .status[data-kind='running'] .status-dot,
+:global(html[data-motion='reduce']) .run[data-state='running'] .run-dot { animation: none; }
+:global(html[data-motion='reduce']) .run:active:not([aria-disabled='true']) { transform: none; filter: brightness(0.88); }
 
 /* the in-game motion setting (System / Reduce / Full): the same rules as the media query above */
 .reduce .pill-btn:hover,
@@ -1378,10 +1434,16 @@
 .strip-detail-heading { font: 700 13px/20px var(--sans); }
 
 @media (prefers-reduced-motion: reduce) {
-  .stack { transition: none; }
-  .strip { transition: opacity 120ms linear, visibility 0s; }
-  .dock.is-folded .strip { transform: none; transition: opacity 120ms linear, visibility 0s linear 120ms; }
+  :global(html:not([data-motion])) .stack { transition: none; }
+  :global(html:not([data-motion])) .strip { transition: opacity 120ms linear, visibility 0s; }
+  :global(html:not([data-motion])) .dock.is-folded .strip { transform: none; transition: opacity 120ms linear, visibility 0s linear 120ms; }
 }
+/* the motion policy on <html> (System / Reduce / Full; set before paint, kept live by TextScaleSync):
+   the rules above when it resolves to reduce. The OS query applies only until the policy is on <html>,
+   so Full animates even when the OS asks for less. */
+:global(html[data-motion='reduce']) .stack { transition: none; }
+:global(html[data-motion='reduce']) .strip { transition: opacity 120ms linear, visibility 0s; }
+:global(html[data-motion='reduce']) .dock.is-folded .strip { transform: none; transition: opacity 120ms linear, visibility 0s linear 120ms; }
 .reduce .stack { transition: none; }
 .reduce .strip { transition: opacity 120ms linear, visibility 0s; }
 .reduce .dock.is-folded .strip, .reduce.dock.is-folded .strip { transform: none; transition: opacity 120ms linear, visibility 0s linear 120ms; }

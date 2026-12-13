@@ -3,7 +3,8 @@ import type * as THREE from 'three';
 import type { Bit, VoxelWorld } from './grid.mjs';
 import type { Tweens } from './shared/util.mjs';
 
-export function createGrowth(material: THREE.Material, bits: readonly Bit[], world?: VoxelWorld, shape?: THREE.BufferGeometry): THREE.InstancedMesh;
+/** Reads only `world.lightAt(b.x, b.y + 0.5, b.z)`: any light source works (the host passes the island worker's baked light). */
+export function createGrowth(material: THREE.Material, bits: readonly Bit[], world?: Pick<VoxelWorld, 'lightAt'>, shape?: THREE.BufferGeometry): THREE.InstancedMesh;
 
 export interface FieldGeometry {
   bx0: number;

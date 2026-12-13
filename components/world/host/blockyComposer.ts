@@ -1,0 +1,64 @@
+/**
+ * The block island's post stack, with the sample's values (look-samples commit 6362a5d, main.js): bloom, AgX
+ * tone mapping, saturation (eased off as night falls), contrast, vignette and grain in one pass, then FXAA in
+ * place of the sample's SMAA (founder ruling a; port plan section 8: 1.4 KB against 57.9 KB gzipped).
+ * The renderer itself does no tone mapping; this composer does it.
+ */
+import { HalfFloatType, type Camera, type Scene, type WebGLRenderer } from "three";
+import {
+  BlendFunction,
+  BloomEffect,
+  BrightnessContrastEffect,
+  EffectComposer,
+  EffectPass,
+  FXAAEffect,
+  HueSaturationEffect,
+  NoiseEffect,
+  RenderPass,
+  ToneMappingEffect,
+  ToneMappingMode,
+  VignetteEffect,
+} from "postprocessing";
+
+const BLOOM = Object.freeze({ mipmapBlur: true, luminanceThreshold: 1.0, luminanceSmoothing: 0.25, intensity: 0.9, radius: 0.74, levels: 7 });
+/** Saturation 0.34 by day, 0.10 at full night: moonlight is nearly colourless to the eye. */
+const SATURATION = Object.freeze({ day: 0.34, nightDrop: 0.24 });
+const CONTRAST = Object.freeze({ brightness: 0.02, contrast: 0.16 });
+const VIGNETTE = Object.freeze({ offset: 0.3, darkness: 0.46 });
+const GRAIN_OPACITY = 0.05;
+
+export interface BlockyComposer {
+  render(delta: number): void;
+  setSize(width: number, height: number): void;
+  /** Per frame: the night amount (0..1) from the env. */
+  applyNight(night: number): void;
+  dispose(): void;
+}
+
+export function createBlockyComposer(renderer: WebGLRenderer, scene: Scene, camera: Camera): BlockyComposer {
+  const composer = new EffectComposer(renderer, { frameBufferType: HalfFloatType, multisampling: 0 });
+  composer.addPass(new RenderPass(scene, camera));
+  const saturation = new HueSaturationEffect({ saturation: SATURATION.day });
+  const grain = new NoiseEffect({ blendFunction: BlendFunction.OVERLAY, premultiply: false });
+  grain.blendMode.opacity.value = GRAIN_OPACITY;
+  composer.addPass(
+    new EffectPass(
+      camera,
+      new BloomEffect(BLOOM),
+      new ToneMappingEffect({ mode: ToneMappingMode.AGX }),
+      saturation,
+      new BrightnessContrastEffect(CONTRAST),
+      new VignetteEffect(VIGNETTE),
+      grain,
+    ),
+  );
+  composer.addPass(new EffectPass(camera, new FXAAEffect()));
+  return {
+    render: (delta) => composer.render(delta),
+    setSize: (width, height) => composer.setSize(width, height),
+    applyNight: (night) => {
+      saturation.saturation = SATURATION.day - SATURATION.nightDrop * night;
+    },
+    dispose: () => composer.dispose(),
+  };
+}

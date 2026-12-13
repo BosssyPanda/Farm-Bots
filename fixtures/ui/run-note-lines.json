@@ -1,0 +1,37 @@
+{
+  "label": "FIXTURE",
+  "about": "The not-passed note's words until the reconcile. lines and crashReasons: backend's runNote() (lib/client/runNote.ts at ce289ee), word for word, DRAFT; {name} is filled from the run reply. samples: the four not-passed sample states that /dev/kit and /dev/island/home-farm show, keyed by runNote reason; time-limit and the missing-semicolon compile line follow backend's later pin (coordinator correction to Update 3, 2026-12-13): the compile line for javac's ';' expected is backend's own wording.",
+  "lines": {
+    "checks-failed": "{passed} of {total} checks passed",
+    "structure-check": "{message}",
+    "out-of-moves": "Bossy ran out of moves before finishing",
+    "compile-error": { "missing-semicolon": "Line {line} is missing a ; at the end", "placed": "Line {line} does not compile", "unplaced": "The code does not compile" },
+    "not-allowed": { "named": "{message}", "unnamed": "The code uses something that is not allowed here" },
+    "crash": { "placed": "Line {line} crashed: {reason}", "unplaced": "The code crashed: {reason}" },
+    "time-limit": "The code took too long. A loop may never end",
+    "memory-limit": "The code used too much memory",
+    "locked": "This challenge is not open yet",
+    "too-many-runs": "Too many runs in a short time. Wait a moment and run again.",
+    "runs-used-up": "The game's runs are used up for now. Try again later",
+    "offline": "The game could not reach the server. Check your connection",
+    "server-error": "Something went wrong on our side. Run again"
+  },
+  "crashReasons": {
+    "ArrayIndexOutOfBoundsException": "an index is outside the list",
+    "IndexOutOfBoundsException": "an index is outside the list",
+    "StringIndexOutOfBoundsException": "an index is outside the list",
+    "NullPointerException": "something is null",
+    "ArithmeticException": "division by zero",
+    "StackOverflowError": "too many calls inside calls",
+    "NumberFormatException": "the text is not a number",
+    "ClassCastException": "a value has the wrong type",
+    "ConcurrentModificationException": "a list changed while it was being looped over"
+  },
+  "crashUnknown": "something went wrong",
+  "samples": {
+    "checks-failed": { "kind": "not-yet", "reason": "checks-failed", "line": "3 of 10 checks passed", "file": null, "codeLine": null },
+    "compile-error": { "kind": "not-yet", "reason": "compile-error", "line": "Line 4 is missing a ; at the end", "file": "Strategy.java", "codeLine": 4 },
+    "time-limit": { "kind": "not-yet", "reason": "time-limit", "line": "The code took too long. A loop may never end", "file": null, "codeLine": null },
+    "too-many-runs": { "kind": "not-yet", "reason": "too-many-runs", "line": "Too many runs in a short time. Wait a moment and run again.", "file": null, "codeLine": null }
+  }
+}

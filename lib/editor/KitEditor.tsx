@@ -7,12 +7,15 @@
  * loaded, the editor is laid out over the static view at the same size, unseen, then swapped in: same type,
  * same 22 px lines, the code at the same 32 px, so the swap moves nothing. Focus on the static view, or a
  * click on it while Monaco was on its way, carries over into the editor. Diagnostics become markers.
+ *
+ * The host is the clipboard's code area (className, a region named for the file): a tab stop until the
+ * editor is ready, when the editor's own input takes over. The run note's line (markedLine) gets the static
+ * view's mark: a 4 px red bar in the margin and a bold red number (kitEditor.module.css).
  */
 import type { IDisposable, editor } from "monaco-editor";
 import {
   useCallback,
   useEffect,
-  useEffectEvent,
   useLayoutEffect,
   useRef,
   useState,
@@ -23,8 +26,10 @@ import {
   type RefObject,
 } from "react";
 import { useMotionPolicy } from "@/lib/ui/motionPolicy";
+import { useLatestCallback } from "@/lib/ui/useLatestCallback";
 import type { Diagnostic } from "@/lib/ui/runTypes";
 import { EDITOR_COPY } from "./copy";
+import marks from "./kitEditor.module.css";
 import { KIT_JAVA_LANGUAGE_ID } from "./kitJava";
 import { registerKitMonaco } from "./kitMonaco";
 import { KIT_CODE_METRICS, KIT_MODEL_OPTIONS, kitEditorOptions } from "./kitOptions";
@@ -44,6 +49,10 @@ export interface KitEditorProps {
   readonly readOnly?: boolean;
   /** The static coloured code, shown until the editor is ready. */
   readonly fallback: ReactNode;
+  /** The code area's class (CodeClipboard CODE_AREA_CLASS): the editor's host is the clipboard's code area. */
+  readonly className?: string;
+  /** The 1-based line the run note points at: a red bar in the margin and a bold red number; null for none. */
+  readonly markedLine?: number | null;
 }
 
 interface LiveEditor {
@@ -64,6 +73,22 @@ interface Point {
 }
 
 const HOST_STYLE: CSSProperties = { position: "relative" };
+
+interface LineMarks {
+  readonly editor: editor.IStandaloneCodeEditor;
+  readonly collection: editor.IEditorDecorationsCollection;
+}
+
+function markedLineDecoration(line: number): editor.IModelDeltaDecoration {
+  return {
+    range: { startLineNumber: line, startColumn: 1, endLineNumber: line, endColumn: 1 },
+    options: {
+      isWholeLine: true,
+      lineNumberClassName: marks.markedNumber,
+      marginClassName: marks.markedMargin,
+    },
+  };
+}
 /** Laid out over the static view at its size, unseen, until the editor is ready. */
 const WAITING_MOUNT_STYLE: CSSProperties = { position: "absolute", inset: 0, visibility: "hidden" };
 
@@ -126,12 +151,12 @@ function useLiveEditor({ props, reduced, monaco, host, mount }: LiveEditorArgs):
   const [ready, setReady] = useState(false);
   const [height, setHeight] = useState<number | null>(null);
   const [failure, setFailure] = useState<Error | null>(null);
-  const fontFamily = useEffectEvent((): string => props.fontFamily);
-  const onContent = useEffectEvent((): void => {
+  const fontFamily = useLatestCallback((): string => props.fontFamily);
+  const onContent = useLatestCallback((): void => {
     const value = live.current?.model.getValue();
     if (value !== undefined && value !== props.code) props.onChange(value);
   });
-  const create = useEffectEvent((loaded: Monaco, element: HTMLElement): LiveEditor => {
+  const create = useLatestCallback((loaded: Monaco, element: HTMLElement): LiveEditor => {
     const options = kitEditorOptions({ fontFamily: props.fontFamily, ariaLabel: props.label, readOnly: props.readOnly ?? false, reduced });
     return createLiveEditor(loaded, element, props.code, options, { onContent: () => onContent(), onHeight: setHeight });
   });
@@ -157,7 +182,7 @@ function useLiveEditor({ props, reduced, monaco, host, mount }: LiveEditorArgs):
       live.current?.dispose();
       live.current = null;
     };
-  }, [monaco, host, mount]);
+  }, [monaco, host, mount, fontFamily, create]);
 
   if (failure !== null) throw failure;
   return { live, ready, height, focusWasInside };
@@ -197,6 +222,20 @@ function useEditorSync(live: RefObject<LiveEditor | null>, ready: boolean, props
   }, [live, ready, fontFamily, label, readOnly, reduced]);
 }
 
+/** The run note's line, marked in the editor as on the static view; a line the code no longer has is not marked. */
+function useMarkedLine(live: RefObject<LiveEditor | null>, ready: boolean, markedLine: number | null, code: string): void {
+  const lineMarks = useRef<LineMarks | null>(null);
+  useEffect(() => {
+    const current = live.current;
+    if (!ready || current === null) return;
+    if (lineMarks.current === null || lineMarks.current.editor !== current.editor) {
+      lineMarks.current = { editor: current.editor, collection: current.editor.createDecorationsCollection() };
+    }
+    const inCode = markedLine !== null && Number.isInteger(markedLine) && markedLine >= 1 && markedLine <= current.model.getLineCount();
+    lineMarks.current.collection.set(inCode ? [markedLineDecoration(markedLine)] : []);
+  }, [live, ready, markedLine, code]);
+}
+
 function LoadFailed(): ReactElement {
   return (
     <div>
@@ -217,6 +256,7 @@ export function KitEditor(props: KitEditorProps): ReactElement {
   const { live, ready, height, focusWasInside } = useLiveEditor({ props, reduced, monaco, host, mount });
   const rememberClick = useHandOver(live, ready, focusWasInside);
   useEditorSync(live, ready, props, reduced);
+  useMarkedLine(live, ready, props.markedLine ?? null, props.code);
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>): void => {
     requestMonaco();
@@ -226,7 +266,19 @@ export function KitEditor(props: KitEditorProps): ReactElement {
 
   // data-kit-editor is lib/ui/kit/keys.ts EDITOR_HOST_ATTRIBUTE: the screen keys treat keys typed here as typing.
   return (
-    <div ref={host} data-kit-editor="" style={HOST_STYLE} onPointerEnter={requestMonaco} onFocus={requestMonaco} onPointerDown={onPointerDown}>
+    <div
+      ref={host}
+      className={props.className}
+      data-kit-editor=""
+      data-kit="code-wrap"
+      role="region"
+      aria-label={props.fileName}
+      tabIndex={ready ? -1 : 0}
+      style={HOST_STYLE}
+      onPointerEnter={requestMonaco}
+      onFocus={requestMonaco}
+      onPointerDown={onPointerDown}
+    >
       {ready ? null : props.fallback}
       {load.status === "failed" ? <LoadFailed /> : null}
       <div ref={mount} style={mountStyle} />

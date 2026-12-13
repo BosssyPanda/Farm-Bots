@@ -1,4 +1,4 @@
-import { useId, useRef, type CSSProperties, type ReactElement } from "react";
+import { useId, useRef, type CSSProperties, type ReactElement, type ReactNode } from "react";
 import { cx } from "@/lib/ui/cx";
 import { ChevronIcon } from "./icons";
 import { tokenizeLine } from "./highlight";
@@ -24,37 +24,59 @@ export interface CodeClipboardProps {
   readonly printout?: PrintoutStripProps | null;
   readonly folded: boolean;
   readonly onFoldChange: (folded: boolean) => void;
+  /** The code editor, in place of the static code; it brings its own code area (CODE_AREA_CLASS). */
+  readonly editor?: ReactNode;
+  /** The pointer moved onto the clipboard, or the focus went into it: time to fetch the editor. */
+  readonly onReach?: () => void;
+}
+
+function codeAreaClass(): string {
+  const name = s["code-wrap"];
+  if (name === undefined) throw new Error("kit.module.css has no .code-wrap class");
+  return name;
+}
+
+/** The code area's class, for an editor that takes the static code's place. */
+export const CODE_AREA_CLASS: string = codeAreaClass();
+
+/** The static code's numbered, coloured lines; an editor shows them until it is ready. */
+export function CodeLines({ code, marked }: { readonly code: string; readonly marked: readonly number[] }): ReactElement {
+  const lines = code.split("\n");
+  return (
+    <ol className={s.code} role="list" aria-label={`${KIT_COPY.codeLines}, ${lines.length} lines`}>
+      {lines.map((line, index) => (
+        <li className={cx(s.ln, marked.includes(index + 1) && s["ln-marked"])} key={index} data-line={index + 1} data-marked={marked.includes(index + 1) ? "true" : undefined}>
+          <span className={s.no} aria-hidden="true">{index + 1}</span>
+          {marked.includes(index + 1) && <span className="sr-only">{KIT_COPY.markedLine}</span>}
+          <code className={s.tx}>
+            {tokenizeLine(line).map((token, k) =>
+              token.kind === null ? token.text : <span key={k} className={s[token.kind]}>{token.text}</span>,
+            )}
+          </code>
+        </li>
+      ))}
+    </ol>
+  );
 }
 
 function CodeView({ code, label, marked }: { readonly code: string; readonly label: string; readonly marked: readonly number[] }): ReactElement {
-  const lines = code.split("\n");
   return (
-    <div className={s["code-wrap"]} data-kit="code-wrap" role="region" aria-label={label} tabIndex={0}>
-      <ol className={s.code} role="list" aria-label={`${KIT_COPY.codeLines}, ${lines.length} lines`}>
-        {lines.map((line, index) => (
-          <li className={cx(s.ln, marked.includes(index + 1) && s["ln-marked"])} key={index} data-line={index + 1} data-marked={marked.includes(index + 1) ? "true" : undefined}>
-            <span className={s.no} aria-hidden="true">{index + 1}</span>
-            {marked.includes(index + 1) && <span className="sr-only">{KIT_COPY.markedLine}</span>}
-            <code className={s.tx}>
-              {tokenizeLine(line).map((token, k) =>
-                token.kind === null ? token.text : <span key={k} className={s[token.kind]}>{token.text}</span>,
-              )}
-            </code>
-          </li>
-        ))}
-      </ol>
+    <div className={CODE_AREA_CLASS} data-kit="code-wrap" role="region" aria-label={label} tabIndex={0}>
+      <CodeLines code={code} marked={marked} />
     </div>
   );
 }
 
 /** Bossy's clipboard: header, ruled code, status footer. It folds to a "Code" tab on the right edge. */
-export function CodeClipboard({ fileName, tag, code, status, markedLines = [], printout = null, folded, onFoldChange }: CodeClipboardProps): ReactElement {
+export function CodeClipboard(props: CodeClipboardProps): ReactElement {
+  const { fileName, tag, code, status, markedLines = [], printout = null, folded, onFoldChange, editor = null, onReach } = props;
+  const reach = (): void => onReach?.();
   const cardId = useId();
   const titleId = `${cardId}-title`;
   const stack = useRef<HTMLDivElement | null>(null);
   const fit = usePrintoutFit(stack, printout !== null, printout?.expanded ?? false);
   return (
-    <div className={cx(s.dock, folded && s["is-folded"])}>
+    <div className={cx(s.dock, folded && s["is-folded"])} onPointerEnter={reach} onFocus={reach}>
       <div ref={stack} className={s.stack} style={fit.shift > 0 ? ({ "--stack-shift": `${-fit.shift}px` } as CSSProperties) : undefined}>
       <aside id={cardId} className={cx(s.card, s.glass)} aria-labelledby={titleId} inert={folded} data-kit-part="card">
         <div className={s["card-head"]}>
@@ -65,7 +87,7 @@ export function CodeClipboard({ fileName, tag, code, status, markedLines = [], p
             <ChevronIcon direction="right" />
           </button>
         </div>
-        <CodeView code={code} label={fileName} marked={markedLines} />
+        {editor ?? <CodeView code={code} label={fileName} marked={markedLines} />}
         <div className={cx(s["card-foot"], status.kind === "fail" && s["card-foot-fail"])}>
           <p className={cx(s.status, status.kind === "fail" && s["status-fail"])} role="status" aria-live="polite" data-kind={status.kind}>
             {status.kind === "fail" ? (

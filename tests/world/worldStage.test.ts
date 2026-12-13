@@ -1,6 +1,7 @@
 import { act, render, screen } from "@testing-library/react";
 import { createElement, type ReactElement, type ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { BlockyIslandProps } from "@/components/world/host/BlockyIsland";
 import type { IslandContentsProps } from "@/components/world/islands/IslandContents";
 import type { MapContentsProps } from "@/components/world/map/MapContents";
 import { WorldStage } from "@/components/world/stage/WorldStage";
@@ -18,6 +19,7 @@ const probe = vi.hoisted(() => ({
   canvasMounts: 0,
   islandMounts: [] as string[],
   islandProps: null as unknown,
+  blockyProps: null as unknown,
   mapProps: null as unknown,
   insets: null as unknown,
   runPhase: "idle" as string,
@@ -62,6 +64,16 @@ vi.mock("@/components/world/stage/lazyContents", async () => {
     }, [islandId, onReady]);
     return react.createElement("div", { "data-contents": `island:${islandId}` });
   }
+  function LazyBlockyContents(props: BlockyIslandProps): ReactElement {
+    probe.blockyProps = props;
+    const { islandId, onReady } = props;
+    react.useEffect(() => {
+      probe.islandMounts.push(`blocky:${islandId}`);
+      onReady?.(true);
+      return () => onReady?.(false);
+    }, [islandId, onReady]);
+    return react.createElement("div", { "data-contents": `blocky:${islandId}` });
+  }
   function LazyMapContents(props: MapContentsProps): ReactElement {
     probe.mapProps = props;
     const { onPlaced } = props;
@@ -71,7 +83,7 @@ vi.mock("@/components/world/stage/lazyContents", async () => {
     }, [onPlaced]);
     return react.createElement("div", { "data-contents": "map" });
   }
-  return { LazyIslandContents, LazyMapContents };
+  return { LazyIslandContents, LazyBlockyContents, LazyMapContents };
 });
 
 /** Renders the stage on `pathname`; `go` moves it to another route in place, as a client navigation does. */
@@ -89,6 +101,7 @@ function stageAt(pathname: string): { readonly container: HTMLElement; readonly 
 
 const contents = (container: HTMLElement): string | null => container.querySelector("[data-contents]")?.getAttribute("data-contents") ?? null;
 const islandProps = (): IslandContentsProps => probe.islandProps as IslandContentsProps;
+const blockyProps = (): BlockyIslandProps => probe.blockyProps as BlockyIslandProps;
 const mapProps = (): MapContentsProps => probe.mapProps as MapContentsProps;
 
 beforeEach(() => {
@@ -98,6 +111,7 @@ beforeEach(() => {
     canvasMounts: 0,
     islandMounts: [],
     islandProps: null,
+    blockyProps: null,
     mapProps: null,
     insets: NO_INSETS,
     runPhase: "idle",
@@ -124,16 +138,17 @@ describe("WorldStage: one canvas for the World Map and the islands", () => {
     const { container, go } = stageAt("/map");
     expect(contents(container)).toBe("map");
     go("/dev/island/home-farm");
-    expect(contents(container)).toBe("island:home-farm");
+    expect(contents(container)).toBe("blocky:home-farm");
     go("/map");
     expect(contents(container)).toBe("map");
     expect(probe.canvasMounts).toBe(1);
   });
 
-  it("mounts each island's contents fresh, in the same canvas", () => {
+  it("mounts each island's contents fresh, in the same canvas: Home Farm in its block look, the rest as stand-ins", () => {
     const { go } = stageAt("/dev/island/home-farm");
     go("/dev/island/market-town");
-    expect(probe.islandMounts).toEqual(["home-farm", "market-town"]);
+    go("/dev/island/home-farm");
+    expect(probe.islandMounts).toEqual(["blocky:home-farm", "market-town", "blocky:home-farm"]);
     expect(probe.canvasMounts).toBe(1);
   });
 
@@ -156,11 +171,20 @@ describe("WorldStage: one canvas for the World Map and the islands", () => {
 
   it("makes an island a focusable application, busy until it is drawn, with the run phase and insets", () => {
     probe.runPhase = "waiting" satisfies RunPhase;
-    stageAt("/dev/island/home-farm");
-    const region = screen.getByRole("application", { name: islandSceneLabel("Home Farm") });
+    stageAt("/dev/island/market-town");
+    const region = screen.getByRole("application", { name: islandSceneLabel("Market Town") });
     expect(region).toHaveAttribute("tabindex", "0");
     expect(region).toHaveAttribute("aria-busy", "false");
-    expect(islandProps()).toMatchObject({ islandId: "home-farm", runPhase: "waiting", insets: NO_INSETS });
+    expect(islandProps()).toMatchObject({ islandId: "market-town", runPhase: "waiting", insets: NO_INSETS });
+  });
+
+  it("draws Home Farm's approved block look on /dev/island/home-farm, framed clear of the kit's right inset", () => {
+    probe.insets = { top: 56, right: 440, bottom: 0, left: 0 } satisfies WorldInsets;
+    stageAt("/dev/island/home-farm");
+    const region = screen.getByRole("application", { name: islandSceneLabel("Home Farm") });
+    expect(region).toHaveAttribute("aria-busy", "false");
+    expect(blockyProps()).toMatchObject({ islandId: "home-farm", reserve: 440, plot: { width: FREE_PLOT_START.width, height: FREE_PLOT_START.height } });
+    expect(probe.islandProps).toBeNull();
   });
 });
 
@@ -168,11 +192,10 @@ describe("WorldStage replays a reply only on its own island", () => {
   it("replays the reply on its island and autoplays it once the island is drawn", () => {
     probe.replay = { run: realHarvestRun(), islandId: "home-farm", key: "reply-1", autoplay: true } satisfies StageReplay;
     stageAt("/dev/island/home-farm");
-    const { clock } = islandProps().replay;
-    expect(clock.frameCount).toBe(REAL_HARVEST_FRAMES);
-    expect(clock.plot).toEqual({ width: 8, height: 3 });
-    expect(usePlaybackStore.getState().target).toBe(clock);
+    expect(usePlaybackStore.getState().target.frameCount).toBe(REAL_HARVEST_FRAMES);
     expect(usePlaybackStore.getState().playing).toBe(true);
+    // The block island tills the run's plot (8 x 3) when it is built.
+    expect(blockyProps().plot).toEqual({ width: 8, height: 3 });
   });
 
   it("shows another island's empty start, and the map's, without playing anything", () => {

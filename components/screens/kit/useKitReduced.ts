@@ -1,9 +1,12 @@
 "use client";
 
-import { useReducedMotion } from "motion/react";
+import { useMotionPolicy } from "@/lib/ui/motionPolicy";
 
-/** Reduced motion: the root's `reduce` prop (the in-game setting) or the OS setting. */
+/**
+ * Reduced motion: the screen's `reduce` prop, or the motion policy (the in-game setting System / Reduce / Full
+ * over the OS setting), so Full animates even when the OS asks for less.
+ */
 export function useKitReduced(reduce: boolean): boolean {
-  const system = useReducedMotion();
-  return reduce || system === true;
+  const policy = useMotionPolicy();
+  return reduce || policy === "reduce";
 }

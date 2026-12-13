@@ -1,11 +1,11 @@
-// Ported as written from the founder-approved look sample (look-samples commit 6362a5d, blocky/index.js). Changes: D0. To re-sync: copy the file again and re-apply the named changes.
+// Ported as written from the founder-approved look sample (look-samples commit 6362a5d, blocky/index.js). Changes: D0, D1, D3. To re-sync: copy the file again and re-apply the named changes.
 // Sample A, BLOCKY: assembles the block island, its sky and everything living on it, and reacts to the demo run.
 // The island is built in half-metre blocks; the `land` group scales it to metres.
 
 import * as THREE from 'three';
 import { createMaterials } from './materials.mjs';
-import { buildIsland, buildIslet } from './island.mjs';
 import { createGrowth, createField } from './bits.mjs';
+import { toGeometry } from './voxels.mjs';
 import { createSky } from './sky.mjs';
 import { createLife } from './life.mjs';
 import { createBossy } from './bossy.mjs';
@@ -17,25 +17,29 @@ import { mulberry32, ease } from './shared/util.mjs';
 
 const BLOCK = 0.5;
 
-export function createWorld(ctx) {
+// D1: the island arrives built (`input`: the island worker's arrays, the light its plants read, and the field
+// for the run's plot); the cursor is the host's `input.pointer` (NDC) instead of a window listener; the result
+// lists its scene `roots` and has `dispose()`.
+export function createWorld(ctx, input) {
   const { scene, bus, tweens, timeline, camera } = ctx;
+  const before = new Set(scene.children);
   const rnd = mulberry32(20261212 ^ 0x5bd1);
   const materials = createMaterials();
-  const island = buildIsland();
-  const F = island.field;
-  ctx.field = { x0: F.bx0 * BLOCK, z0: F.bz0 * BLOCK, cols: F.cols, rows: F.rows };
+  const island = input.island;
+  let F = input.field.crop;
+  ctx.field = { ...input.field.ctx };
 
   const land = new THREE.Group();
   land.name = 'island';
   land.scale.setScalar(BLOCK);
   scene.add(land);
-  const addMeshes = (mesh, parent) => {
-    for (const [builder, material, shadows] of [
-      [mesh.solid, materials.block, true],
-      [mesh.water, materials.water, false],
+  const addMeshes = (part, parent) => {
+    for (const [arrays, material, shadows] of [
+      [part.solid, materials.block, true],
+      [part.water, materials.water, false],
     ]) {
-      if (builder.empty) continue;
-      const m = new THREE.Mesh(builder.build(), material);
+      if (!arrays) continue;
+      const m = new THREE.Mesh(toGeometry(arrays), material);
       m.castShadow = shadows;
       m.receiveShadow = shadows;
       if (!shadows) {
@@ -45,34 +49,55 @@ export function createWorld(ctx) {
       parent.add(m);
     }
   };
-  addMeshes(island.mesh, land);
-  land.add(createGrowth(materials.bit, island.kit.bits, island.world));
+  addMeshes(island, land);
+  land.add(createGrowth(materials.bit, island.bits, island.light));
+  // D1: the run's plot, tilled as its own pad over the island's grass (D2); offset so it wins the depth test.
+  const padMaterial = materials.block.clone();
+  padMaterial.onBeforeCompile = materials.block.onBeforeCompile;
+  padMaterial.customProgramCacheKey = materials.block.customProgramCacheKey;
+  Object.assign(padMaterial, { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+  const pad = new THREE.Mesh(toGeometry(input.field.pad), padMaterial);
+  pad.receiveShadow = true;
+  land.add(pad);
 
   const pools = {
     solid: new Particles(scene, 700),
     soft: new Particles(scene, 320, { opacity: 0.5 }),
     glow: new Particles(scene, 3000, { glow: true }),
   };
-  const field = createField(materials.bit, F, tweens);
+  let field = createField(materials.bit, F, tweens);
   land.add(field.mesh);
-  const life = createLife({ scene, land, materials, island, parts: { sailArm, wheelSegment }, pools, tweens, audio: ctx.audio });
+  // D3: a run on another plot re-tills the pad and re-lays the crop field in place; ctx.field keeps its identity.
+  function setField(next) {
+    pad.geometry.dispose();
+    pad.geometry = toGeometry(next.pad);
+    land.remove(field.mesh);
+    field.mesh.geometry.dispose();
+    field.mesh.dispose();
+    F = next.crop;
+    field = createField(materials.bit, F, tweens);
+    land.add(field.mesh);
+    for (const key of Object.keys(ctx.field)) delete ctx.field[key];
+    Object.assign(ctx.field, next.ctx);
+  }
+  // D1: life reads the island's anchors, glows, fall, petals and coop yard, which the payload carries.
+  const lifeIsland = { kit: { anchors: island.anchors, glows: island.glows }, fall: island.fall, petals: island.petals, coop: island.coop };
+  const life = createLife({ scene, land, materials, island: lifeIsland, parts: { sailArm, wheelSegment }, pools, tweens, audio: ctx.audio });
   const sky = createSky(scene, 77, { fallAt: life.fallPoint });
-  const A = island.kit.anchors;
+  const A = island.anchors;
   const metres = (p) => new THREE.Vector3(p[0] * BLOCK, p[1] * BLOCK, p[2] * BLOCK);
   const bossy = createBossy({ scene, materials, tweens, pools, start: [A.bossy[0] * BLOCK, 0, A.bossy[2] * BLOCK] });
 
   // Two islets floating beside the island; they bob a little.
-  const islets = [
-    { at: [-30, 4, -6], opts: { radius: 6, seed: 11 } },
-    { at: [29, -3, -14], opts: { radius: 4.6, seed: 29, blossom: true, fall: true } },
-  ].map(({ at, opts }, i) => {
-    const built = buildIslet(opts);
+  // D1: built in the island worker, at the sample's places (look-samples commit 6362a5d, blocky/index.js).
+  const islets = input.islets.map((built, i) => {
+    const at = built.at;
     const g = new THREE.Group();
     g.position.set(at[0], at[1], at[2]);
     const inner = new THREE.Group();
     inner.scale.setScalar(BLOCK);
-    addMeshes(built.mesh, inner);
-    if (built.kit.bits.length) inner.add(createGrowth(materials.bit, built.kit.bits, built.world));
+    addMeshes(built, inner);
+    if (built.bits.length) inner.add(createGrowth(materials.bit, built.bits, built.light));
     g.add(inner);
     if (built.fallBox) {
       const b = built.fallBox;
@@ -90,21 +115,21 @@ export function createWorld(ctx) {
   });
 
   // ------------------------------------------------------------ Bossy watches the cursor
+  // D1: the host writes `input.pointer` ({ x, y } in NDC, `seen` once the cursor has moved over the scene).
   const pointer = new THREE.Vector2(0, 0);
-  let pointerSeen = false;
   const ray = new THREE.Raycaster();
   const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.6);
   const lookPoint = new THREE.Vector3();
-  window.addEventListener('pointermove', (e) => {
-    pointer.set((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
-    pointerSeen = true;
-  }, { passive: true });
 
   // ------------------------------------------------------------ the wheat counter, as a point in the world
   const counterTarget = new THREE.Vector3();
   const _v = new THREE.Vector3();
+  // D1: null when the page shows no crops sign; harvest sparkles then rise and fade.
+  let counterShown = false;
   function updateCounterTarget() {
     const p = ctx.ui.counterScreenPos();
+    counterShown = p !== null;
+    if (!counterShown) return;
     _v.set((p.x / window.innerWidth) * 2 - 1, -(p.y / window.innerHeight) * 2 + 1, 0.5).unproject(camera);
     _v.sub(camera.position).normalize();
     counterTarget.copy(camera.position).addScaledVector(_v, 14);
@@ -156,7 +181,8 @@ export function createWorld(ctx) {
       pools.glow.spawn({
         x: x + (rnd() - 0.5) * 0.5, y: 0.5 + rnd() * 0.5, z: z + (rnd() - 0.5) * 0.5,
         life: 0.55 + rnd() * 0.3, size: 0.17, endSize: 0.05, delay: i * 0.012,
-        target: counterTarget, arc: 1.2 + rnd() * 1.6, color: i % 3 === 0 ? sparkleHot : sparkle,
+        ...(counterShown ? { target: counterTarget, arc: 1.2 + rnd() * 1.6 } : { vy: 1.4 + rnd() * 0.8 }),
+        color: i % 3 === 0 ? sparkleHot : sparkle,
       });
     }
     for (let i = 0; i < 4; i++) {
@@ -220,8 +246,8 @@ export function createWorld(ctx) {
       flash = Math.max(1, flash - dt * 1.2);
       materials.shared.uEmissiveGain.value = (envRef.emissive + 0.6 * (flash - 1)) * flash;
     }
-    if (pointerSeen && !ctx.demo?.running) {
-      ray.setFromCamera(pointer, camera);
+    if (input.pointer.seen && !ctx.demo?.running) {
+      ray.setFromCamera(pointer.set(input.pointer.x, input.pointer.y), camera);
       if (ray.ray.intersectPlane(groundPlane, lookPoint)) bossy.lookAt(lookPoint);
     } else {
       bossy.lookAt(null);
@@ -235,15 +261,30 @@ export function createWorld(ctx) {
     for (const it of islets) it.g.position.y = it.baseY + Math.sin(t * 0.45 + it.phase) * 0.28;
   }
 
+  // D1: everything the world added to the scene, for the host's one-time free.
+  const roots = scene.children.filter((child) => !before.has(child));
   return {
     name: 'A · Blocky',
     bossy,
-    field,
+    get field() {
+      return field;
+    },
     life,
     island,
     materials,
+    roots,
     applyEnv,
     update,
+    // D1: takes the world out of the scene; the host's free disposes what the roots hold.
+    dispose() {
+      for (const root of roots) root.removeFromParent();
+    },
+    setField,
+    // D3: the host's replay sets tiles itself: a planted tile's next stage, or every stage at once without the pop.
+    crops: {
+      grow: (c, r, stage) => field.grow(c, r, stage),
+      preset: (stageAt) => field.preset(stageAt),
+    },
     // For still pictures: fill the field without playing the run.
     presetField(kind) {
       if (kind === 'ripe') field.preset(() => 3);
@@ -253,7 +294,7 @@ export function createWorld(ctx) {
     },
     inventory() {
       return {
-        ...island.kit.inventory,
+        ...island.inventory,
         islets: islets.length,
         birds: life.counts.birds,
         chickens: life.counts.hens,
@@ -265,7 +306,7 @@ export function createWorld(ctx) {
         stars: 1800,
         bossy: 1,
         'block colours': BLOCK_NAMES.length - 1,
-        'small plant cubes': island.kit.bits.length,
+        'small plant cubes': island.bits.length,
       };
     },
   };

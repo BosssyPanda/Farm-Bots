@@ -84,11 +84,15 @@ export function ReadySignal({ onReady }: { readonly onReady: (ready: boolean) =>
 
 /**
  * Draws each frame R3F runs, except while a view holds the frames. A positive render priority hands the
- * drawing to this one callback, after every other frame callback has updated the scene.
+ * drawing to this one callback, after every other frame callback has updated the scene. A view with its own
+ * painter (the blocky island's composer) draws instead of the plain render.
  */
 export function RenderGate({ activity }: { readonly activity: SceneActivity }): null {
-  useFrame((state) => {
-    if (!activity.read().held) state.gl.render(state.scene, state.camera);
+  useFrame((state, delta) => {
+    if (activity.read().held) return;
+    const painter = activity.painter();
+    if (painter === null) state.gl.render(state.scene, state.camera);
+    else painter(delta);
   }, 1);
   return null;
 }

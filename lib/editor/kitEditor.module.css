@@ -1,0 +1,18 @@
+/* The run note's line in the kit editor, as the static view marks it (kit.module.css .ln-marked):
+   a 4 px red bar at the left of the line, inside the rule, and the line number bold and red.
+   Monaco puts marginClassName on the line's margin box and lineNumberClassName on its number. */
+.markedMargin::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 1px;
+  bottom: 2px;
+  width: 4px;
+  background: #B4401F;
+}
+
+/* Monaco colours line numbers from its theme with more specific rules; the mark has to win them. */
+.markedNumber {
+  color: #B4401F !important;
+  font-weight: 700;
+}

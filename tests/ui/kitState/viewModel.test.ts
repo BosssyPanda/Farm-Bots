@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from "vitest";
 import { getObjective } from "@/lib/ui/content";
-import { briefingGoal } from "@/lib/ui/kit/objectiveText";
+import { objectiveSignText } from "@/lib/ui/kit/objectiveText";
 import type { NotYetNote, RunNote, RunNoteSource } from "@/lib/ui/kit/runNote";
 import { buildKitViewModel, type KitViewModelInput } from "@/lib/ui/kit/viewModel";
 import type { RunResponseV2, SaveError } from "@/lib/ui/runTypes";
@@ -57,17 +57,22 @@ function withStdout(base: RunResponseV2, stdout: string, stdoutTruncated: boolea
 }
 
 describe("buildKitViewModel: what the screen shows", () => {
-  it("names the island it is given and the objective: its title, its goal from the briefing and its first hint", () => {
+  it("names the island it is given and the objective: its title, its sign text and its first hint", () => {
     const objective = getObjective("harvest-til-done");
     const model = buildKitViewModel(input());
     expect(model.island).toEqual(HOME_FARM);
     expect(model.objective).toEqual({
       id: "harvest-til-done",
       title: objective.title,
-      goal: briefingGoal(objective.briefing),
+      sign: objectiveSignText(objective),
       hint: objective.hints[0],
     });
     expect(buildKitViewModel(input({ island: MARKET_TOWN, objective: null })).island).toEqual(MARKET_TOWN);
+  });
+
+  it("signs the objective with content's goal once content carries one", () => {
+    const objective = { ...getObjective("harvest-til-done"), goal: "Harvest the whole run" };
+    expect(buildKitViewModel(input({ objective })).objective?.sign).toBe("Harvest the whole run");
   });
 
   it("never invents a level, coins or lifetime crops: the save has none yet (universe plan §7.1)", () => {
@@ -194,13 +199,19 @@ describe("buildKitViewModel: the run", () => {
     expect(failed.markedLine).toBeNull();
   });
 
-  it("says whether the run printed anything, for the printout strip, once the run has settled", () => {
+  it("hands the printout strip what the run printed and its detail, once the run has settled", () => {
     const printed = withStdout(realResponse("harvestStarter"), "row 0\n", false);
     const done = doneWith(printed, submissionFor("harvest-til-done"));
     const settled = buildKitViewModel(input({ controller: done, sessionPhase: "result", note: noteOf(CHECKS_NOTE) }));
-    expect(settled.printout).toEqual({ text: "row 0\n", truncated: false });
+    const detail = { kind: "check", message: printed.verdict?.checks.find((check) => !check.passed)?.message };
+    expect(settled.printout).toEqual({ text: "row 0\n", truncated: false, detail });
     expect(buildKitViewModel(input({ controller: done, sessionPhase: "playing" })).printout).toBeNull();
-    expect(buildKitViewModel(input({ controller: realDone("harvestStarter"), sessionPhase: "result" })).printout).toBeNull();
+    const silent = buildKitViewModel(input({ controller: realDone("harvestStarter"), sessionPhase: "result", note: noteOf(CHECKS_NOTE) }));
+    expect(silent.printout).toEqual({ text: "", truncated: false, detail });
+  });
+
+  it("has no printout strip after a run that printed nothing and has no detail", () => {
+    expect(buildKitViewModel(input({ controller: realDone("harvestReference"), sessionPhase: "result" })).printout).toBeNull();
   });
 });
 

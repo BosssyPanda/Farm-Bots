@@ -28,6 +28,17 @@ describe("createSceneActivity", () => {
     expect(activity.read().held).toBe(false);
   });
 
+  it("has no painter until a view takes over drawing, and gets it back when the view clears it", () => {
+    const activity = createSceneActivity();
+    expect(activity.painter()).toBeNull();
+    const painted: number[] = [];
+    activity.setPainter((delta) => painted.push(delta));
+    activity.painter()?.(0.016);
+    expect(painted).toEqual([0.016]);
+    activity.setPainter(null);
+    expect(activity.painter()).toBeNull();
+  });
+
   it("keeps each scene's activity apart", () => {
     const first = createSceneActivity();
     const second = createSceneActivity();

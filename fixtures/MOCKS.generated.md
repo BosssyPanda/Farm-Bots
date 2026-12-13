@@ -3,7 +3,7 @@
 
 Every fixture under `fixtures/engine/`, `fixtures/ui/`, `tests/ui/fixtures/`, `tests/qa/fixtures/`, read from its `<file>.meta.json` sidecar. Mock data never poses as real: whatever a fixture drives on screen carries a visible FIXTURE label, and each row leaves this register in the change named under "Removed by". `tests/qa/mocks-register.test.ts` fails when a fixture has no valid sidecar, a hash differs or this file is stale.
 
-55 fixtures.
+57 fixtures.
 
 | Path | Label | Removed by | Provenance | sha256 | Bytes |
 |---|---|---|---|---|---:|
@@ -60,5 +60,7 @@ Every fixture under `fixtures/engine/`, `fixtures/ui/`, `tests/ui/fixtures/`, `t
 | `fixtures/engine/shelf-ledger/bubble-pass-truncated.json` | fixture: hand-made from backend's relayed shelf and ledger frame design (frames cut after 4 actions, as at the frame cap) | backend M1 step 6 real envelopes | hand-made by the play lane's [world] helper, 2026-12-12, to backend's shelf and ledger frame design relayed 2026-12-12 20:50 HKT (lands with M1 step 6); not engine output | `ee125996bdde` | 1,140 |
 | `fixtures/engine/shelf-ledger/bubble-pass.json` | fixture: hand-made from backend's relayed shelf and ledger frame design | backend M1 step 6 real envelopes | hand-made by the play lane's [world] helper, 2026-12-12, to backend's shelf and ledger frame design relayed 2026-12-12 20:50 HKT (lands with M1 step 6); not engine output | `cb12ee40b815` | 1,969 |
 | `fixtures/engine/start-frame/ripe-start.json` | fixture: hand-made start frame with crops planted before tick 0 | backend M1 step 6 real envelopes | hand-made by the play lane's [world] helper, 2026-12-12, to the StartFrame shape of fixtures/engine/first-pass/types.ts (M1 step 6); not engine output | `8f8fa6947e21` | 2,206 |
+| `fixtures/ui/objective-sign-fallback.md` | FIXTURE SHAPE, no on-screen label: the objective sign shows the briefing first sentence, cut at 48 characters | backend's optional content `goal` field, with Home Farm's goal lines seen by the founder | coordinator ruling 2026-12-13 | `3ce730989bc9` | 1,134 |
+| `fixtures/ui/run-note-lines.json` | FIXTURE: the not-passed note lines (backend runNote() word for word, DRAFT) and the four sample notes | chore/m2-reconcile: the kit imports backend lib/client/runNote.ts; the samples go with the dev sample pages | backend lib/client/runNote.ts at ce289ee (git show, read 2026-12-13), with backend's two later lines from the coordinator's correction to brief-ui-w5-kitprep.md Update 3 (2026-12-13): time-limit, and the missing-semicolon compile line for javac's ';' expected | `4f6fb2b2e2d2` | 2,824 |
 | `tests/qa/fixtures/budget/app-build-manifest.json` | fixture: hand-made Next 15.5 build manifest for the budget unit test | never: a permanent unit-test input for scripts/budget.mjs, not app data | Hand-written by the [qa] helper on 2026-12-07; same shape as .next/app-build-manifest.json from next build 15.5.29, with invented chunk names | `526b4b304d55` | 1,443 |
 | `tests/qa/fixtures/budget/app-path-routes-manifest.json` | fixture: hand-made Next 15.5 build manifest for the budget unit test | never: a permanent unit-test input for scripts/budget.mjs, not app data | Hand-written by the [qa] helper on 2026-12-07; same shape as .next/app-path-routes-manifest.json from next build 15.5.29, with invented chunk names | `abd95c035878` | 147 |

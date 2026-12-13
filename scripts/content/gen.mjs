@@ -7,7 +7,7 @@
 //   the feature registry for FeatureSet.of (feature id -> unlocking objective's id and title, island name), the crop
 //   grow ticks it read, and CATALOG_HASH, the SHA-256 of the catalog below;
 // - lib/content/catalog.generated.json: the islands (island.json plus world.json, merged as data when
-//   present), the objectives (title, IB tag, wrapper, features, case count, briefing, hints, starter
+//   present), the objectives (title, goal line or null, IB tag, wrapper, features, case count, briefing, hints, starter
 //   files with read-only flags; never solutions or fakes), the feature registry, the crop grow ticks,
 //   the editor API catalog and a reserved, empty research list.
 //
@@ -157,6 +157,8 @@ function objectiveEntry(objective) {
     id: spec.id,
     island: objective.island,
     title: spec.title,
+    // The island sign's line; null when the spec has none (the screen then shows the briefing's first sentence).
+    goal: spec.goal ?? null,
     ib: { primary: spec.ib.primary, secondary: [...(spec.ib.secondary ?? [])], subskills: [...spec.ib.subskills] },
     wrapper: spec.wrapper,
     featuresUnlocked: [...objective.featuresUnlocked],

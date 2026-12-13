@@ -66,7 +66,11 @@ const MAX_TITLE_CHARS = 60;
 const ISLAND_KEYS = ["id", "name", "order", "goal", "hlOnly", "live", "objectives"];
 // No featuresUnlocked: loadContent derives it from the unlocks before each objective (golden rule 5, fix round 1).
 const SPEC_REQUIRED = ["id", "title", "ib", "wrapper", "unlocks", "caseCount", "structureRules", "roots", "hints", "starter", "fakes"];
-const SPEC_OPTIONAL = ["judgesThrows", "readOnly"];
+const SPEC_OPTIONAL = ["judgesThrows", "readOnly", "goal"];
+// The island sign's one line (2026-12-13). The play lane measured the sign on the production build: it holds 49 to 55
+// characters at 1280 x 800, the tightest width, so 48 fits every window from 1024 px wide at the default text size.
+export const MAX_GOAL_CHARS = 48;
+const GOAL_SENTENCE = /^[A-Z][^\r\n]*\.$/;
 const IB_KEYS = ["primary", "secondary", "subskills"];
 const RULE_KEYS = {
   requiresNestedLoop: [],
@@ -216,6 +220,11 @@ export function validateSpec(spec, rel, folder) {
   }
   if (!isText(spec.title) || spec.title !== spec.title.trim() || spec.title.length > MAX_TITLE_CHARS) {
     errors.push(`${rel}: title must be text of at most ${MAX_TITLE_CHARS} characters, without outer spaces`);
+  }
+  // Optional: what the island sign shows, such as "Plant 3 rows of wheat, then harvest them." The imperative voice,
+  // no blame and reading grade 8 are checked by people (STYLE.md); here only what a machine can check.
+  if (spec.goal !== undefined && !(typeof spec.goal === "string" && spec.goal.length <= MAX_GOAL_CHARS && GOAL_SENTENCE.test(spec.goal))) {
+    errors.push(`${rel}: goal must be one sentence on one line of at most ${MAX_GOAL_CHARS} characters, starting with a capital letter and ending with a period`);
   }
   if (spec.ib !== undefined) validateIb(spec.ib, rel, errors);
   if (spec.wrapper !== undefined && !WRAPPERS.includes(spec.wrapper)) errors.push(`${rel}: wrapper must be "strategy-body" or "none"`);

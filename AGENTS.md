@@ -470,6 +470,7 @@ M1 step 9 built SaveV2 (schema 2) in `lib/save/` and `lib/game/progress.ts`. U1 
     - every `forbidsSymbol` resolves;
     - each `unlocks` id is a feature the AllowList knows, and no allowlisted member available with the objective's unlocked features returns a type that unlocks later.
     - An objective's unlocked features are derived from the `unlocks` of every earlier objective, in curriculum order, plus its own; spec.json holds only `unlocks`.
+    - An optional `goal` (2026-12-13) is the one line the island screen's wooden sign shows, such as "Plant 3 rows of wheat, then harvest them.": one sentence on one line, starting with a capital letter and ending with a period, at most 48 characters (`MAX_GOAL_CHARS`; the play lane measured the sign on the production build: 49 to 55 characters fit at 1280 x 800, the tightest width, so 48 fits every window from 1024 px wide at the default text size). Lint checks only that; the imperative voice, no blame and reading grade 8 are checked by people. The catalog carries it, or `null` when a spec has none, and the screen then shows the briefing's first sentence. Goal lines are drafts until the user has seen them on the sign.
   - Objectives, deep pass only:
     - ≥ 2 fakes;
     - every check is the expected failure of the starter or of some fake;

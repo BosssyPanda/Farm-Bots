@@ -1,6 +1,7 @@
 {
   "id": "write-a-helper",
   "title": "Write a Helper",
+  "goal": "Count the full packs of 6 that crops fill.",
   "ib": {
     "primary": "B2.3.4",
     "subskills": ["write a method with a parameter and a return value", "return the answer instead of printing it"]

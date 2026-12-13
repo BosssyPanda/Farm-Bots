@@ -1,6 +1,7 @@
 {
   "id": "safe-reading",
   "title": "Safe Reading",
+  "goal": "Read garbled sensor text without crashing.",
   "ib": {
     "primary": "B2.1.3",
     "subskills": ["catch the exception a risky call throws", "give a fallback value when input is bad", "handle two kinds of exception with two catch blocks"]

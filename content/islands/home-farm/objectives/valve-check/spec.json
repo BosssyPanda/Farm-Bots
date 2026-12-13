@@ -1,6 +1,7 @@
 {
   "id": "valve-check",
   "title": "Valve Check",
+  "goal": "Answer 3 questions about the valve tick.",
   "ib": {
     "primary": "B2.1.1",
     "subskills": ["find a remainder with %", "find a whole quotient with /", "test whether a number is even with % and =="]

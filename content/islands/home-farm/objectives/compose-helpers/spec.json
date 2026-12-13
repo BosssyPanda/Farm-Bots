@@ -1,6 +1,7 @@
 {
   "id": "compose-helpers",
   "title": "Compose Helpers",
+  "goal": "Work out a field's yield, then the total yield.",
   "ib": {
     "primary": "B2.3.4",
     "subskills": ["call one method from another", "use a method inside a loop"]

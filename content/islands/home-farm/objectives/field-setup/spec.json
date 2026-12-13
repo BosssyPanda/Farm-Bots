@@ -1,6 +1,7 @@
 {
   "id": "field-setup",
   "title": "Field Setup",
+  "goal": "Price a field's fence, seed, gate and total.",
   "ib": {
     "primary": "B1.1.2",
     "subskills": ["split a big problem into parts", "keep only the facts that matter", "spot a step that repeats", "put the steps in a clear order"]

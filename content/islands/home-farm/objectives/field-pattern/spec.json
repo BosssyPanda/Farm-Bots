@@ -1,6 +1,7 @@
 {
   "id": "field-pattern",
   "title": "Triangular Nursery",
+  "goal": "Plant a triangle of wheat, one more per row.",
   "ib": {
     "primary": "B2.3.3",
     "subskills": ["put a loop inside a loop", "make the inner loop's limit depend on the outer loop's counter"]

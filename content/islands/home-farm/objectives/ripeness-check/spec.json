@@ -1,6 +1,7 @@
 {
   "id": "ripeness-check",
   "title": "Ripeness Check",
+  "goal": "Harvest only a ripe crop with moisture under 50.",
   "ib": {
     "primary": "B2.3.2",
     "subskills": ["compare values to get true or false", "join two conditions with &&", "run a statement only when a condition holds"]

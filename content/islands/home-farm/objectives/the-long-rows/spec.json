@@ -1,6 +1,7 @@
 {
   "id": "the-long-rows",
   "title": "The Long Rows",
+  "goal": "Plant wheat along all of row 0.",
   "ib": {
     "primary": "B2.3.3",
     "subskills": ["repeat the same steps with a for loop", "use the field's width as the loop's limit"]

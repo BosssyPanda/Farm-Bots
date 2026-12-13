@@ -1,6 +1,7 @@
 {
   "id": "hay-pyramid",
   "title": "Hay Pyramid",
+  "goal": "Work out bales for layers, and layers for bales.",
   "ib": {
     "primary": "B1.1.3",
     "subskills": ["spot a pattern in examples", "keep only the details that matter", "split a problem into smaller questions", "write steps that work for any size"]

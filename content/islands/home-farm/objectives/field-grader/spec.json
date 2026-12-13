@@ -1,6 +1,7 @@
 {
   "id": "field-grader",
   "title": "The Field Grader",
+  "goal": "Grade the score, then plant and harvest by it.",
   "ib": {
     "primary": "B2.3.2",
     "subskills": ["chain decisions: work out a grade, then act on it", "test the highest grade first in an else-if ladder", "compare Strings with equals"]

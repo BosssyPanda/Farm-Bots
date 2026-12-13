@@ -1,6 +1,7 @@
 {
   "id": "threshold-flag",
   "title": "Threshold Flag",
+  "goal": "Raise the 3 flags that match the readings.",
   "ib": {
     "primary": "B2.3.2",
     "subskills": ["join conditions with || and &&", "turn a condition around with !", "decide each action with if"]

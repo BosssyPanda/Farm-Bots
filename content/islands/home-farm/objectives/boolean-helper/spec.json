@@ -1,6 +1,7 @@
 {
   "id": "boolean-helper",
   "title": "Boolean Helper",
+  "goal": "Tell whether a crop is ripe from its growth.",
   "ib": {
     "primary": "B2.3.4",
     "subskills": ["write a method that returns true or false", "return the result of a comparison"]

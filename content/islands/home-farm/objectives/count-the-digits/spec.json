@@ -1,6 +1,7 @@
 {
   "id": "count-the-digits",
   "title": "Count the Digits",
+  "goal": "Plant one wheat for each digit of the number.",
   "ib": {
     "primary": "B2.3.3",
     "subskills": ["repeat while a condition holds", "shrink a number with / 10 until nothing is left"]

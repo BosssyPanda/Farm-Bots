@@ -1,0 +1,27 @@
+{
+  "id": "B2.3.3/fill",
+  "kind": "fill",
+  "concept": "B2.3.3",
+  "title": "Fill the Loop",
+  "wrapper": "strategy-body",
+  "goal": "Plant carrot on 4 tiles: (0, 0) to (3, 0). Fill the blanks.",
+  "field": { "width": 6, "height": 1 },
+  "blanks": [
+    {
+      "accepted": ["4"],
+      "wrong": [
+        { "form": "3", "reason": "That gives 3 runs: i is 0, 1, then 2." },
+        { "form": "5", "reason": "That gives 5 runs: one tile too many." }
+      ],
+      "otherwise": "Count the tiles the goal names. The loop needs that many runs."
+    },
+    {
+      "accepted": ["i++", "i += 1", "i = i + 1", "++i"],
+      "wrong": [
+        { "form": "i--", "reason": "That counts down, so i never reaches 4 and the loop never stops on its own." },
+        { "form": "i + 1", "reason": "That works out i + 1 but never stores it, so i does not change." }
+      ],
+      "otherwise": "This part runs after each pass. It must move i 1 step closer to 4."
+    }
+  ]
+}

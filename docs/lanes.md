@@ -34,7 +34,7 @@ the files its brief names, inside one helper's globs below, and hands them over 
 
 | Helper | Globs |
 |---|---|
-| [ui] | `app/layout.tsx`, `app/globals.css`, `app/legacy.css`, `app/not-found.tsx`, `app/global-error.tsx`, `app/error.tsx` (styling only, after reconciliation), `app/{title,map,island,research,codex,settings}/**`, `app/dev/ui/**`, `app/dev/kit/**`, `app/dev/island/**` (the private island screen with the placeholder scene; founder ruling 2026-12-12), `components/{cockpit,screens,ui,icons}/**`, `components/cinematics/ui/**`, `lib/design/**`, `lib/editor/**`, `lib/ui/**`, `lib/audio/**`, `lib/stores/{session,settings,cockpit}.ts`, `scripts/ui/**`, `public/monaco/**`, `public/favicon.svg`, `e2e/ui/**`, `tests/ui/**`, `tests/frontend-css.test.ts`, `types/ui-*.d.ts`, `proof/M2/play/ui/**` |
+| [ui] | `app/layout.tsx`, `app/globals.css`, `app/legacy.css`, `app/not-found.tsx`, `app/global-error.tsx`, `app/error.tsx` (styling only, after reconciliation), `app/{title,map,island,research,codex,settings}/**`, `app/dev/ui/**`, `app/dev/kit/**`, `app/dev/island/**` (the private island screen with the placeholder scene; founder ruling 2026-12-12), `components/{cockpit,screens,ui,icons}/**`, `components/cinematics/ui/**`, `lib/design/**`, `lib/editor/**`, `lib/ui/**`, `fixtures/ui/**`, `lib/audio/**`, `lib/stores/{session,settings,cockpit}.ts`, `scripts/ui/**`, `public/monaco/**`, `public/favicon.svg`, `e2e/ui/**`, `tests/ui/**`, `tests/frontend-css.test.ts`, `types/ui-*.d.ts`, `proof/M2/play/ui/**` |
 | [world] | `components/world/**`, `components/cinematics/world/**`, `lib/sim/**`, `lib/stores/{playback,selection,bossy,quality,sky}.ts`, `app/dev/{bench,asset-viewer,playback,world}/**`, `fixtures/engine/**`, `content/islands/*/world.json`, `scripts/world/**`, `e2e/world/**`, `tests/world/**`, `types/world-*.d.ts`, `proof/M2/play/world/**` |
 | [qa] | `e2e/qa/**`, `e2e/.gitignore`, `tests/qa/**`, `scripts/qa/**`, `scripts/budget.mjs`, `fixtures/MOCKS.generated.md`, `proof/M2/baseline/**`, `proof/M2/play/**` except `proof/M2/play/ui/**` and `proof/M2/play/world/**` |
 | lead | The platform files above, `app/dev/layout.tsx`, and the final pack `proof/M2/<date>-<sha>/` |
@@ -128,7 +128,7 @@ copy records its provenance: engine hash, source commit and date.
 
 ## Mock data
 
-Mock data never poses as real. Every fixture under `fixtures/engine/**` carries
+Mock data never poses as real. Every fixture under `fixtures/engine/**` and `fixtures/ui/**` carries
 `{ label, removedBy }` metadata, and runs driven by fixtures show a visible FIXTURE RUN
 label. `npm run mocks:report` writes the register `fixtures/MOCKS.generated.md`; a test
 fails when a fixture lacks metadata or the register is stale. A fixture leaves the register

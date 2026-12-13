@@ -98,6 +98,28 @@ public final class ImprovingScoresChecks implements ObjectiveChecks {
         return scores;
     }
 
+    /**
+     * run.call.expected: improved is whether the scores never drop; finalAverage averages the back half when they never drop
+     * and every score when they do, as the checks judge.
+     */
+    @Override
+    public Object expected(Case kase) {
+        int[] scores = kase.call().args().get(0).intArray();
+        boolean improved = firstDrop(scores) < 0;
+        if (kase.call().name().equals(IMPROVED)) {
+            return improved;
+        }
+        if (kase.call().name().equals(FINAL_AVERAGE)) {
+            int start = improved ? scores.length / 2 : 0;
+            int sum = 0;
+            for (int i = start; i < scores.length; i++) {
+                sum += scores[i];
+            }
+            return sum / (scores.length - start);
+        }
+        return null;
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("improvement-spotted", "Wrong answer", ImprovingScoresChecks::improvementSpotted),

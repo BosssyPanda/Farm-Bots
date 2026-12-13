@@ -45,6 +45,13 @@ public final class MasteryGardenChecks implements ObjectiveChecks {
         return Plot.of(1, 1);
     }
 
+    /** run.call.expected: 1 + 2 + ... + n, as rightTotal judges. */
+    @Override
+    public Object expected(Case kase) {
+        int n = kase.call().args().get(N_ARG).intValue();
+        return n * (n + 1) / 2;
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("right-total", "Wrong total", MasteryGardenChecks::rightTotal));

@@ -139,6 +139,32 @@ public final class MachineFamilyChecks implements ObjectiveChecks {
         return "Mill (power " + power + ", " + sails(kind) + " sails): " + power + " * " + hours + " * " + sails(kind) + " = " + made;
     }
 
+    /** run.call.expected: total adds every machine's output; names joins the machines' names with single spaces, as the checks judge. */
+    @Override
+    public Object expected(Case kase) {
+        int[] kinds = kase.call().args().get(0).intArray();
+        if (kase.call().name().equals(TOTAL)) {
+            int[] powers = kase.call().args().get(1).intArray();
+            int hours = kase.call().args().get(2).intValue();
+            int total = 0;
+            for (int i = 0; i < kinds.length; i++) {
+                total = total + output(kinds[i], powers[i], hours);
+            }
+            return total;
+        }
+        if (kase.call().name().equals(NAMES)) {
+            StringBuilder text = new StringBuilder();
+            for (int i = 0; i < kinds.length; i++) {
+                if (i > 0) {
+                    text.append(' ');
+                }
+                text.append(KIND_NAMES.get(kinds[i]));
+            }
+            return text.toString();
+        }
+        return null;
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("total-right", "Wrong total output", MachineFamilyChecks::totalRight),

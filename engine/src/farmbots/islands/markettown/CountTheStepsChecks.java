@@ -91,6 +91,23 @@ public final class CountTheStepsChecks implements ObjectiveChecks {
         return stalls * (stalls - 1) / 2;
     }
 
+    /** run.call.expected: scan(n), halving(n) or pairs(n), each a long, by method, as the checks judge. */
+    @Override
+    public Object expected(Case kase) {
+        int n = kase.call().args().get(0).intValue();
+        String method = kase.call().name();
+        if (method.equals(SCAN)) {
+            return scan(n);
+        }
+        if (method.equals(HALVING)) {
+            return halving(n);
+        }
+        if (method.equals(PAIR)) {
+            return pairs(n);
+        }
+        return null;
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("scan-right", "Wrong scan count", CountTheStepsChecks::scanRight),

@@ -3,6 +3,7 @@
 // edit-marker rules, the loader, the generated outputs (StepIndex.java, the catalog's steps and concepts, the slim
 // registry's steps, the per-island browser bodies) and the lint rules. Pure Node, no JDK. Every step here is a
 // throwaway fixture written to a scratch folder: nothing under content/ is a step yet.
+import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
@@ -11,6 +12,9 @@ import { afterAll, describe, expect, it } from "vitest";
 import { CATALOG_PATH, REGISTRY_PATH, STEP_BODIES_DIR, STEP_INDEX_PATH, generateContent, loadContent } from "../../scripts/content/gen.mjs";
 import { selectSteps, stepStyleProblems } from "../../scripts/content/lint.mjs";
 import { validateStep } from "../../scripts/content/lib.mjs";
+import { javacArgs } from "../../scripts/engine-build.mjs";
+import { resolveJava17 } from "../../scripts/java-env.mjs";
+import { jdk17Available } from "./production-flags.mjs";
 import { bugLinesOf, codeLines, harnessIdOf, isSingleToken, parseMarked, stepEnginePayload, validateConcept } from "../../scripts/content/steps.mjs";
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -499,6 +503,20 @@ describe("content:gen with steps", () => {
     writeJson(join(root, "content", "islands", "home-farm", "concepts", "B2.3.4", "steps", "write", "step.json"), { ...WRITE_METHOD, compare: { calls: [] } });
     expect(() => generateContent({ root })).toThrow('"compare.calls" is not supported yet');
   });
+});
+
+describe.runIf(jdk17Available() || process.env.ALLOW_NO_JDK !== "1")("StepIndex.java with the pinned JDK 17", () => {
+  it("compiles under the engine's javac flags (release 17, every lint an error), for steps and for none", () => {
+    for (const [name, skip] of [["javac-steps", []], ["javac-none", ["loop", "method"]]]) {
+      const root = fixture(name, { skip });
+      generateContent({ root });
+      const classes = join(scratch, `${name}-classes`);
+      mkdirSync(classes, { recursive: true });
+      const javac = join(resolveJava17(), "bin", "javac");
+      const compiled = spawnSync(javac, javacArgs(classes, [join(root, STEP_INDEX_PATH)]), { encoding: "utf8" });
+      expect(compiled.status, `${compiled.stdout}${compiled.stderr}`).toBe(0);
+    }
+  }, 60_000);
 });
 
 describe("content:lint's step rules", () => {

@@ -11,6 +11,10 @@ import { ROUTES } from "./routes";
  * Per route: a fresh 1440x900 context; `load`; the network quiet for 2 s; 3 s more (lazy chunks load
  * when the browser is idle); then every script response from Resource Timing.
  *   first load = scripts finished by the `load` event; later = everything after it.
+ *   Web workers count: every .js/.mjs resource in the page's timeline (a worker's own script has
+ *   initiatorType "other") plus each worker's own timeline via worker.evaluate; a worker's loads are
+ *   always "later" (a worker starts after first load; its clock starts at its own start). A URL
+ *   seen twice counts once, at its larger size. The first test proves this on a routed fixture.
  *   The editor (URL contains /monaco/vs/) and the SQL engine (URL contains sql-wasm) count in their
  *   own buckets, never in first load or later.
  * Limits: first load 150,000 B on /title and 300,000 B elsewhere; later 400,000 B. The editor's own
@@ -41,6 +45,15 @@ interface ScriptEntry {
   url: string;
   bytes: number;
   bucket: "first" | "later" | "editor" | "sql";
+  worker: boolean;
+  initiatorType: string;
+}
+
+interface RawEntry {
+  url: string;
+  bytes: number;
+  endMs: number;
+  initiatorType: string;
 }
 
 interface ScriptsResult {
@@ -51,32 +64,108 @@ interface ScriptsResult {
   editorBytes: number;
   sqlBytes: number;
   loadEventMs: number;
+  workers: number;
   scripts: ScriptEntry[];
 }
 
-/** Read inside the page: raw script entries and the load event time. */
-async function readScripts(page: Page): Promise<{ loadEventMs: number; entries: { url: string; bytes: number; endMs: number }[] }> {
-  return page.evaluate(() => {
-    const [nav] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
-    const entries = (performance.getEntriesByType("resource") as PerformanceResourceTiming[])
-      .filter((entry) => entry.initiatorType === "script" && new URL(entry.name).pathname.endsWith(".js"))
-      .map((entry) => ({
-        url: entry.name,
-        bytes: entry.transferSize > 0 ? entry.transferSize : entry.encodedBodySize,
-        endMs: entry.responseEnd,
-      }));
-    return { loadEventMs: nav.loadEventStart, entries };
-  });
+/**
+ * Runs in a page or a worker: every resource whose URL path ends in .js or .mjs, whatever its
+ * initiatorType (a worker's own script reports "other"). Times count from that realm's own start.
+ */
+function readTimeline(): { loadEventMs: number; entries: RawEntry[] } {
+  const navigation = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
+  const entries = (performance.getEntriesByType("resource") as PerformanceResourceTiming[])
+    .filter((entry) => /\.m?js$/.test(new URL(entry.name).pathname))
+    .map((entry) => ({
+      url: entry.name,
+      bytes: entry.transferSize > 0 ? entry.transferSize : entry.encodedBodySize,
+      endMs: entry.responseEnd,
+      initiatorType: entry.initiatorType,
+    }));
+  return { loadEventMs: navigation.length > 0 ? navigation[0].loadEventStart : 0, entries };
 }
 
-function bucketOf(url: string, endMs: number, loadEventMs: number): ScriptEntry["bucket"] {
+function bucketOf(url: string, later: boolean): ScriptEntry["bucket"] {
   if (url.includes(EDITOR_MARK)) return "editor";
   if (url.includes(SQL_MARK)) return "sql";
-  return endMs <= loadEventMs ? "first" : "later";
+  return later ? "later" : "first";
+}
+
+/** One entry per URL across the page and its workers; the larger size wins. */
+function dedupe(entries: readonly ScriptEntry[]): ScriptEntry[] {
+  const byUrl = new Map<string, ScriptEntry>();
+  for (const entry of entries) {
+    const seen = byUrl.get(entry.url);
+    if (!seen || entry.bytes > seen.bytes) byUrl.set(entry.url, entry);
+  }
+  return [...byUrl.values()].sort((a, b) => b.bytes - a.bytes);
+}
+
+/** The page's scripts, then each worker's own timeline (all "later": a worker starts after first load). */
+async function collectScripts(page: Page): Promise<{ loadEventMs: number; workers: number; scripts: ScriptEntry[] }> {
+  const main = await page.evaluate(readTimeline);
+  const scripts: ScriptEntry[] = main.entries.map((e) => ({
+    url: e.url,
+    bytes: e.bytes,
+    bucket: bucketOf(e.url, e.endMs > main.loadEventMs),
+    worker: false,
+    initiatorType: e.initiatorType,
+  }));
+  const workers = page.workers();
+  for (const worker of workers) {
+    const own = await worker.evaluate(readTimeline);
+    for (const e of own.entries) {
+      scripts.push({ url: e.url, bytes: e.bytes, bucket: bucketOf(e.url, true), worker: true, initiatorType: e.initiatorType });
+    }
+  }
+  return { loadEventMs: main.loadEventMs, workers: workers.length, scripts: dedupe(scripts) };
 }
 
 const total = (scripts: readonly ScriptEntry[], bucket: ScriptEntry["bucket"]): number =>
   scripts.filter((s) => s.bucket === bucket).reduce((sum, s) => sum + s.bytes, 0);
+
+const FIXTURE_ORIGIN = "http://scripts-fixture.test";
+const FIXTURE_WORKER_BYTES = 10_000;
+const FIXTURE_CHUNK_BYTES = 20_000;
+const padded = (bytes: number, body: string): string => `${body}\n/*${"x".repeat(bytes - body.length - 5)}*/`;
+
+test("scripts counts a worker's own script and what it imports, once each, in later", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: VIEWPORT });
+  try {
+    const hits: string[] = [];
+    const files: Record<string, string> = {
+      "/w.js": padded(FIXTURE_WORKER_BYTES, 'importScripts("/chunk.js");'),
+      "/chunk.js": padded(FIXTURE_CHUNK_BYTES, "self.chunkLoaded = true;"),
+    };
+    await context.route(`${FIXTURE_ORIGIN}/**`, (route) => {
+      const { pathname } = new URL(route.request().url());
+      hits.push(pathname);
+      const body = files[pathname];
+      if (body !== undefined) return route.fulfill({ status: 200, contentType: "text/javascript", body });
+      const html = '<!doctype html><title>fixture</title><script>window.w = new Worker("/w.js");</script>';
+      return route.fulfill({ status: 200, contentType: "text/html", body: html });
+    });
+    const page = await context.newPage();
+    await page.goto(`${FIXTURE_ORIGIN}/`, { waitUntil: "load" });
+    await expect.poll(() => page.workers().length).toBe(1);
+    await page.waitForTimeout(QUIET_MS);
+    const result = await collectScripts(page);
+    const sizeOf = (suffix: string): number[] => result.scripts.filter((s) => s.url.endsWith(suffix)).map((s) => s.bytes);
+    expect(hits, "context.route saw the worker's own request and its importScripts").toEqual(
+      expect.arrayContaining(["/w.js", "/chunk.js"]),
+    );
+    expect(result.workers).toBe(1);
+    expect(sizeOf("/w.js"), "w.js counted once").toHaveLength(1);
+    expect(sizeOf("/chunk.js"), "chunk.js counted once").toHaveLength(1);
+    expect(sizeOf("/w.js")[0]).toBeGreaterThanOrEqual(FIXTURE_WORKER_BYTES);
+    expect(sizeOf("/chunk.js")[0]).toBeGreaterThanOrEqual(FIXTURE_CHUNK_BYTES);
+    expect(result.scripts.map((s) => s.bucket)).toEqual(["later", "later"]);
+    expect(total(result.scripts, "later")).toBeGreaterThanOrEqual(FIXTURE_WORKER_BYTES + FIXTURE_CHUNK_BYTES);
+    await test.info().attach("scripts-worker-fixture.json", { body: JSON.stringify(result, null, 2), contentType: "application/json" });
+  } finally {
+    await context.close();
+  }
+});
 
 for (const route of ROUTES.filter((candidate) => candidate.kind === "app")) {
   test(`scripts ${route.path}`, async ({ browser, baseURL }) => {
@@ -89,10 +178,7 @@ for (const route of ROUTES.filter((candidate) => candidate.kind === "app")) {
       await page.waitForLoadState("networkidle", { timeout: QUIET_TIMEOUT_MS });
       await page.waitForTimeout(QUIET_MS);
       await page.waitForTimeout(LAZY_MS);
-      const raw = await readScripts(page);
-      const scripts: ScriptEntry[] = raw.entries
-        .map((e) => ({ url: e.url, bytes: e.bytes, bucket: bucketOf(e.url, e.endMs, raw.loadEventMs) }))
-        .sort((a, b) => b.bytes - a.bytes);
+      const { loadEventMs, workers, scripts } = await collectScripts(page);
       const limits = {
         firstLoadBytes: route.path === "/title" ? LIMITS.firstLoadBytes["/title"] : LIMITS.firstLoadBytes.default,
         laterBytes: LIMITS.laterBytes,
@@ -104,7 +190,8 @@ for (const route of ROUTES.filter((candidate) => candidate.kind === "app")) {
         laterBytes: total(scripts, "later"),
         editorBytes: total(scripts, "editor"),
         sqlBytes: total(scripts, "sql"),
-        loadEventMs: Math.round(raw.loadEventMs),
+        loadEventMs: Math.round(loadEventMs),
+        workers,
         scripts,
       };
       const body = JSON.stringify(result, null, 2);

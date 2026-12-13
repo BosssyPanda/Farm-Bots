@@ -40,3 +40,5 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      # Bundle budgets (AGENTS.md 6.3): first-load JS per route, the CSS total, the editor's own limit.
+      - run: npm run budget

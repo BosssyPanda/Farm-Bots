@@ -1,0 +1,23 @@
+{
+  "id": "pressure-tank",
+  "title": "Pressure Tank",
+  "ib": {
+    "primary": "B3.1.5",
+    "subskills": ["keep data private and guard it with public methods", "refuse or trim a bad request so a rule always holds", "write getters"]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    { "kind": "requiresMethod", "method": "operate", "params": ["int", "int[]", "int[]"], "returns": "int[]", "caller": "harness" }
+  ],
+  "roots": [],
+  "readOnly": ["Strategy.java"],
+  "hints": [
+    "One rule must hold after every call, whatever the driver asks: the level is never below 0 and never above the capacity. Look at fill and drain. What should each do with a request that is too big, and with a negative one? Both return the litres that really moved.",
+    "Keep the level and the capacity in private variables, so no other code can break the rule. In fill, start with the litres asked for. A negative amount becomes 0. If it is more than the room left (the capacity minus the level), cut it down to the room left. Add it to the level and return it. drain works the same way against the level.",
+    "public int fill(int litres) {\n    int added = litres;\n    if (added < 0) {\n        added = ________;\n    }\n    int room = capacity - level;\n    if (added > ________) {\n        added = room;\n    }\n    level = level + added;\n    return added;\n}\n\npublic boolean isFull() {\n    return level == ________;\n}"
+  ],
+  "starter": { "fails": "tank-right" },
+  "fakes": []
+}

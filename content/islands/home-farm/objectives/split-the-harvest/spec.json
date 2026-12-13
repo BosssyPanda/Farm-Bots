@@ -1,6 +1,7 @@
 {
   "id": "split-the-harvest",
   "title": "Split the Harvest",
+  "goal": "Count the full baskets, then the exact number.",
   "ib": {
     "primary": "B2.1.1",
     "subskills": ["divide two ints and keep only the whole part", "turn an int into a double to keep the decimal"]

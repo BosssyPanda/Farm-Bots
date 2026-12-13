@@ -1,0 +1,3 @@
+// Build a Hammer: a tool that does double the work. Override work and label.
+public class Hammer extends Tool {
+}

@@ -1,0 +1,25 @@
+{
+  "id": "seed-breeder",
+  "title": "Seed Breeder",
+  "ib": {
+    "primary": "A4.3.7",
+    "subskills": ["score a candidate with a fitness function", "mix two parents with crossover", "flip one gene to mutate", "select the fittest candidate"]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    { "kind": "requiresMethod", "method": "fitness", "params": ["int[]", "int[]"], "returns": "int", "caller": "harness" },
+    { "kind": "requiresMethod", "method": "crossover", "params": ["int[]", "int[]", "int"], "returns": "int[]", "caller": "harness" },
+    { "kind": "requiresMethod", "method": "mutate", "params": ["int[]", "int"], "returns": "int[]", "caller": "harness" },
+    { "kind": "requiresMethod", "method": "fittest", "params": ["int[][]", "int[]"], "returns": "int", "caller": "harness" }
+  ],
+  "roots": [],
+  "hints": [
+    "A seed is an array of 0s and 1s. Fitness compares two arrays position by position. Crossover and mutate must build a new array, so the parents stay as they were. In fittest, each row of the table is one seed.",
+    "fitness counts the positions where genes[i] equals target[i]. crossover makes a new array and fills index i from mum when i is below cut, and from dad otherwise. mutate copies every gene into a new array, then flips one: 1 minus the gene turns 0 into 1 and 1 into 0. fittest keeps the index of the best score so far and replaces it only on a strictly higher score.",
+    "public int[] crossover(int[] mum, int[] dad, int cut) {\n    int[] child = new int[mum.length];\n    for (int i = 0; i < child.length; i++) {\n        if (i ________ cut) {\n            child[i] = mum[i];\n        } else {\n            child[i] = ________[i];\n        }\n    }\n    return child;\n}"
+  ],
+  "starter": { "fails": "fitness-right" },
+  "fakes": []
+}

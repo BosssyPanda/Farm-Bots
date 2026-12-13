@@ -1,0 +1,24 @@
+{
+  "id": "spot-the-attack",
+  "title": "Spot the Attack",
+  "ib": {
+    "primary": "A2.4.2",
+    "subskills": ["search a String for a mark or a short pattern", "ignore capital and small letters when comparing", "test a password for length and digits"]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    { "kind": "requiresMethod", "method": "injection", "params": ["String"], "returns": "boolean", "caller": "harness" },
+    { "kind": "requiresMethod", "method": "script", "params": ["String"], "returns": "boolean", "caller": "harness" },
+    { "kind": "requiresMethod", "method": "weakPassword", "params": ["String"], "returns": "boolean", "caller": "harness" }
+  ],
+  "roots": [],
+  "hints": [
+    "Each method asks a yes or no question about a String. For injection, the marks to find are the single quote, the semicolon and two dashes in a row. For script, the seven characters <script count in any mix of capital and small letters. For weakPassword, look at the length and at every character.",
+    "String.indexOf(text) gives the position of the first match, or -1 when there is none, so injection can test indexOf(...) >= 0 for each mark. For script, slide a window of 7 characters along the input with substring and compare it with equalsIgnoreCase. For weakPassword, return true at once when the length is under 8, then loop over the characters and look for a digit.",
+    "public boolean script(String input) {\n    for (int i = 0; i + 7 <= input.length(); i++) {\n        if (input.substring(i, i + ________).________(\"<script\")) {\n            return true;\n        }\n    }\n    return false;\n}"
+  ],
+  "starter": { "fails": "injection-right" },
+  "fakes": []
+}

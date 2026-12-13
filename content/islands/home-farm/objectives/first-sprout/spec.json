@@ -1,6 +1,7 @@
 {
   "id": "first-sprout",
   "title": "First Sprout",
+  "goal": "Plant wheat on just the 3 tiles east of Bossy.",
   "ib": {
     "primary": "B2.3.1",
     "subskills": ["run instructions one after another", "call a method on an object"]

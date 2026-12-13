@@ -1,6 +1,7 @@
 {
   "id": "sum-the-row",
   "title": "Sum the Row",
+  "goal": "Add up row 0's moisture, then plant by it.",
   "ib": {
     "primary": "B2.3.3",
     "subskills": ["keep a running total inside a loop", "use the total after the loop ends"]

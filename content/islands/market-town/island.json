@@ -12,10 +12,12 @@
     "improving-scores",
     "clamp-the-signal",
     "pass-the-tokens",
-    "find-the-crop",
     "fast-market",
+    "find-the-crop",
     "tidy-the-stalls",
     "pick-the-best",
-    "grid-totals"
+    "grid-totals",
+    "growing-list",
+    "count-the-steps"
   ]
 }

@@ -1,0 +1,24 @@
+{
+  "id": "hay-pyramid",
+  "title": "Hay Pyramid",
+  "goal": "Work out bales for layers, and layers for bales.",
+  "ib": {
+    "primary": "B1.1.3",
+    "subskills": ["spot a pattern in examples", "keep only the details that matter", "split a problem into smaller questions", "write steps that work for any size"]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    { "kind": "requiresMethod", "method": "balesNeeded", "params": ["int"], "returns": "int", "caller": "harness" },
+    { "kind": "requiresMethod", "method": "fullLayers", "params": ["int"], "returns": "int", "caller": "harness" }
+  ],
+  "roots": [],
+  "hints": [
+    "Look at the table of examples in the briefing. Write down how many bales each layer adds: 1, then 2, then 3. Ask what the total for 5 layers would be, and how you got it. Then ask the same question backwards: given the bales, how many layers fit?",
+    "balesNeeded adds the layers together: 1 + 2 + 3 and so on up to the last layer, so use a loop that counts the layers. fullLayers builds the pyramid layer by layer and stops when the next layer would need more bales than are left.",
+    "public int balesNeeded(int layers) {\n    int total = 0;\n    for (int layer = 1; layer <= ________; layer++) {\n        total = total + ________;\n    }\n    return total;\n}"
+  ],
+  "starter": { "fails": "bales-right" },
+  "fakes": []
+}

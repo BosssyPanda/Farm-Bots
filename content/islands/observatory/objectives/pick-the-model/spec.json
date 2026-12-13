@@ -1,0 +1,23 @@
+{
+  "id": "pick-the-model",
+  "title": "Pick the Model",
+  "ib": {
+    "primary": "A4.3.10",
+    "subskills": ["measure error with squared differences", "compare models on held-out data", "pick the model with the smallest error"]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    { "kind": "requiresMethod", "method": "error", "params": ["int[]", "int[]"], "returns": "long", "caller": "harness" },
+    { "kind": "requiresMethod", "method": "pick", "params": ["int[]", "int[][]"], "returns": "int", "caller": "harness" }
+  ],
+  "roots": [],
+  "hints": [
+    "Each model guessed the harvest of the same plots, so every row of predictions lines up with actual: predicted[i] is the guess for the plot actual[i]. The error of a model is one number for all its guesses together, and every miss is squared before it is added, so a big miss costs far more than a small one.",
+    "In error, add up (actual[i] - predicted[i]) multiplied by itself for every plot. Keep the total in a long. In pick, find the error of each row of predictions, remember the index of the smallest error so far, and replace it only when a later model is strictly smaller, so a tie keeps the lowest index.",
+    "public long error(int[] actual, int[] predicted) {\n    long total = 0;\n    for (int i = 0; i < ________.length; i++) {\n        total = total + (actual[i] - predicted[i]) * (________);\n    }\n    return total;\n}"
+  ],
+  "starter": { "fails": "error-right" },
+  "fakes": []
+}

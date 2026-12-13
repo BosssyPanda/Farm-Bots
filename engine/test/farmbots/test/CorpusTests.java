@@ -44,7 +44,8 @@ import java.util.stream.Stream;
  * Fixture format: "key: value" header lines (# starts a comment), then one "--- Name.java" section per
  * player file. Keys: group, spike (the spike S2 case it carries), wrapper (none; default strategy-body),
  * eol (crlf or cr; default lf), expect (accept, deny:rule or compile_error), code (compile_error's javac
- * key), at (line:col of the first diagnostic), file (its file; default the first), message (a substring
+ * key), at (line:col of the first diagnostic, or none for a refusal about the whole program: no file, line 0), file
+ * (its file; default the first), message (a substring
  * of its message), feature (registry entry: id | objectiveId | objective title | island), unlocked (a feature id) and rule (a
  * structure rule: requiresMethod name[(types) return], requiresRecursion name, requiresNestedLoop or
  * forbidsSymbol symbol).
@@ -198,8 +199,11 @@ final class CorpusTests {
             check(!header.containsKey("at") && !header.containsKey("code") && !header.containsKey("file"), name + ": an accept has no position");
             return new Expectation("accept", null, null, null, 0, 0, message);
         }
-        String[] at = required(header, name, "at").split(":");
-        String file = optional(header, "file", firstFile);
+        String place = required(header, name, "at");
+        boolean nowhere = place.equals("none");
+        check(!nowhere || !header.containsKey("file"), name + ": a diagnostic without a place has no file");
+        String[] at = nowhere ? new String[] {"0", "0"} : place.split(":");
+        String file = nowhere ? null : optional(header, "file", firstFile);
         if (expect.startsWith("deny:")) {
             check(!header.containsKey("code"), name + ": a deny names its rule in expect, not in code");
             return new Expectation("deny", expect.substring("deny:".length()), null, file, Integer.parseInt(at[0]), Integer.parseInt(at[1]), message);

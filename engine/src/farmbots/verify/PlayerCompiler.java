@@ -293,9 +293,12 @@ public final class PlayerCompiler {
         return errors;
     }
 
-    /** compile_error with the plain crash sentence for the player; the detail stays in crashDetail for developers. */
+    /**
+     * compile_error with the plain crash sentence for the player and no place (no file, line 0): javac stopped
+     * without saying where. The detail stays in crashDetail for developers.
+     */
     private static Compilation crashed(List<PlayerSource> sources, String detail) {
-        return new Compilation(Status.COMPILE_ERROR, List.of(new Diagnostic(CRASH_CODE, sources.get(0).fileName(), 1, 1, 1, 1, CRASH_MESSAGE, null,
+        return new Compilation(Status.COMPILE_ERROR, List.of(new Diagnostic(CRASH_CODE, null, 0, 0, 0, 0, CRASH_MESSAGE, null,
                 null)), Map.of(), maps(sources), 0, JsonOut.cut(detail, MAX_CRASH_DETAIL_CHARS));
     }
 

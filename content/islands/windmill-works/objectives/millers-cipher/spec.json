@@ -1,0 +1,24 @@
+{
+  "id": "millers-cipher",
+  "title": "Miller's Cipher",
+  "ib": {
+    "primary": "A2.4.4",
+    "subskills": ["shift a letter and wrap round the alphabet", "undo a shift with the same key", "raise a number to a power with a remainder at every step"]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    { "kind": "requiresMethod", "method": "lock", "params": ["String", "int"], "returns": "String", "caller": "harness" },
+    { "kind": "requiresMethod", "method": "unlock", "params": ["String", "int"], "returns": "String", "caller": "harness" },
+    { "kind": "requiresMethod", "method": "seal", "params": ["long", "long", "long"], "returns": "long", "caller": "harness" }
+  ],
+  "roots": [],
+  "hints": [
+    "A capital letter is a number in disguise: c - 'A' is its place in the alphabet, 0 for A up to 25 for Z. Add the key to move on, and use the remainder after dividing by 26 to wrap round from Z to A. Spaces are not letters: copy them as they are.",
+    "lock: go through the message one character at a time, move each capital letter, and append the result to a StringBuilder. unlock: the same walk, but move back; add 26 before taking the remainder so the number never goes below 0. seal: start with result = 1, then repeat key times: result = result * message % modulus.",
+    "public String lock(String message, int key) {\n    StringBuilder secret = new StringBuilder();\n    for (int i = 0; i < message.length(); i++) {\n        char c = message.charAt(i);\n        if (c >= 'A' && c <= 'Z') {\n            secret.append((char) ('A' + (c - 'A' + ________) % ________));\n        } else {\n            secret.append(c);\n        }\n    }\n    return secret.toString();\n}"
+  ],
+  "starter": { "fails": "lock-right" },
+  "fakes": []
+}

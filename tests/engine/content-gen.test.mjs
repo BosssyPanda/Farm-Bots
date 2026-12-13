@@ -11,7 +11,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, describe, expect, it } from "vitest";
-import { CATALOG_PATH, INDEX_PATH, REGISTRY_PATH, generateContent, loadContent } from "../../scripts/content/gen.mjs";
+import { CATALOG_PATH, INDEX_PATH, REGISTRY_PATH, STEP_INDEX_PATH, generateContent, loadContent } from "../../scripts/content/gen.mjs";
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const GEN_SCRIPT = join(REPO_ROOT, "scripts", "content", "gen.mjs");
@@ -115,7 +115,7 @@ describe("content:gen", () => {
   it("writes ContentIndex.java and the catalog, byte-identical on a second run", () => {
     const root = fixture("twice");
     const first = generateContent({ root });
-    expect(first.changed).toEqual([INDEX_PATH, CATALOG_PATH, REGISTRY_PATH]);
+    expect(first.changed).toEqual([INDEX_PATH, CATALOG_PATH, REGISTRY_PATH, STEP_INDEX_PATH]);
     const index = read(root, INDEX_PATH);
     const catalog = read(root, CATALOG_PATH);
     const registry = read(root, REGISTRY_PATH);
@@ -135,7 +135,7 @@ describe("content:gen", () => {
     const root = fixture("keys");
     generateContent({ root });
     const catalog = JSON.parse(read(root, CATALOG_PATH).toString("utf8"));
-    expect(Object.keys(catalog)).toEqual(["catalogVersion", "islands", "objectives", "features", "crops", "api", "research"]);
+    expect(Object.keys(catalog)).toEqual(["catalogVersion", "islands", "objectives", "steps", "concepts", "features", "crops", "api", "research"]);
 
     expect(catalog.islands.map((island) => island.id)).toEqual(["home-farm", "market-town"]);
     expect(catalog.islands[0]).toEqual({
@@ -155,6 +155,7 @@ describe("content:gen", () => {
       id: "plant-two",
       island: "home-farm",
       title: "Plant Two",
+      goal: null,
       ib: { primary: "B2.3.1", secondary: [], subskills: ["call drone methods in order"] },
       wrapper: "strategy-body",
       featuresUnlocked: [],
@@ -257,7 +258,7 @@ describe("content:gen", () => {
     const bare = { PATH: "", HOME: process.env.HOME ?? "" };
     const generated = spawnSync(process.execPath, [GEN_SCRIPT, "--root", root], { encoding: "utf8", env: bare });
     expect(generated.status, generated.stderr).toBe(0);
-    expect(generated.stdout).toMatch(/content:gen: 3 files written/);
+    expect(generated.stdout).toMatch(/content:gen: 4 files written/);
 
     const fresh = spawnSync(process.execPath, [GEN_SCRIPT, "--root", root, "--check"], { encoding: "utf8", env: bare });
     expect(fresh.status, fresh.stderr).toBe(0);
@@ -275,12 +276,32 @@ describe("content:gen", () => {
     generateContent({ root });
     const registry = JSON.parse(read(root, REGISTRY_PATH).toString("utf8"));
     const catalog = JSON.parse(read(root, CATALOG_PATH).toString("utf8"));
-    expect(Object.keys(registry)).toEqual(["registryVersion", "islands", "objectives"]);
+    expect(Object.keys(registry)).toEqual(["registryVersion", "islands", "objectives", "steps"]);
     expect(registry.islands.map((i) => Object.keys(i))).toEqual(registry.islands.map(() => ["id", "order", "live", "objectives"]));
     expect(registry.objectives.map((o) => o.id)).toEqual(catalog.objectives.map((o) => o.id));
     for (const objective of registry.objectives) expect(Object.keys(objective)).toEqual(["id", "island", "ib", "unlocks"]);
     expect(read(root, REGISTRY_PATH).toString("utf8")).not.toContain("briefing");
     expect(read(root, REGISTRY_PATH).length).toBeLessThan(read(root, CATALOG_PATH).length / 4);
+  });
+
+  it("carries an objective's optional goal line into the catalog, null without one, and never into the slim registry", () => {
+    const root = fixture("goal-line", { spec: { ...SPEC, goal: "Plant both tiles of the top row." } });
+    generateContent({ root });
+    const catalog = JSON.parse(read(root, CATALOG_PATH).toString("utf8"));
+    expect(catalog.objectives.map((entry) => entry.goal)).toEqual(["Plant both tiles of the top row.", null]);
+    expect(read(root, REGISTRY_PATH).toString("utf8")).not.toContain("top row");
+  });
+
+  it("refuses a goal line that is not one capitalised sentence on one line, ending with a period, of at most 48 characters", () => {
+    const root = fixture("goal-line-rules");
+    const specFile = join(root, "content", "islands", "home-farm", "objectives", SPEC.id, "spec.json");
+    const longest = `P${"l".repeat(46)}.`; // 48 characters: MAX_GOAL_CHARS in scripts/content/lib.mjs
+    writeJson(specFile, { ...SPEC, goal: longest });
+    expect(() => generateContent({ root })).not.toThrow();
+    for (const goal of [42, "", " Plant two.", "Plant two", "plant two.", "Plant two!", "Plant\ntwo.", `P${"l".repeat(47)}.`]) {
+      writeJson(specFile, { ...SPEC, goal });
+      expect(() => generateContent({ root }), JSON.stringify(goal)).toThrow(/spec\.json: goal must be one sentence on one line/);
+    }
   });
 
   it("requires island.json to say whether the island is live (M1 step 8)", () => {

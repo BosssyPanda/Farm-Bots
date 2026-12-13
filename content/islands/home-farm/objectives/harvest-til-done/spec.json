@@ -1,6 +1,7 @@
 {
   "id": "harvest-til-done",
   "title": "Harvest til Done",
+  "goal": "Harvest the ripe row east, up to the first gap.",
   "ib": {
     "primary": "B2.3.3",
     "subskills": ["repeat while a condition holds", "stop a loop when the data says so"]

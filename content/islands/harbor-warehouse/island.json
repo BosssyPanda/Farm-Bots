@@ -5,5 +5,14 @@
   "goal": "Crates in, crates out.",
   "hlOnly": false,
   "live": false,
-  "objectives": []
+  "objectives": [
+    "crate-stacker",
+    "dock-queue",
+    "crate-bag",
+    "chain-of-crates",
+    "crate-carousel",
+    "crate-ledger",
+    "manifest-match",
+    "pigeonhole-prices"
+  ]
 }

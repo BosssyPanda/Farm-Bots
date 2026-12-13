@@ -1,0 +1,6 @@
+
+> farm-bots@0.1.0 engine:build
+> node scripts/engine-build.mjs
+
+engine-build: build/farmbots/farmbots.jar engineHash=7688a697f8fc21ca (4679 ms)
+exit 0

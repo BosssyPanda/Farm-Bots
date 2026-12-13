@@ -24,6 +24,12 @@
     "write-a-helper",
     "boolean-helper",
     "compose-helpers",
-    "name-scan"
+    "name-scan",
+    "safe-reading",
+    "bug-hunt",
+    "field-setup",
+    "hay-pyramid",
+    "follow-the-chart",
+    "test-the-packer"
   ]
 }

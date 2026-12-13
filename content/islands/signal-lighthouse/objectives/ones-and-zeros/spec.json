@@ -1,0 +1,37 @@
+{
+  "id": "ones-and-zeros",
+  "title": "Ones and Zeros",
+  "ib": {
+    "primary": "A1.2.1",
+    "subskills": ["convert decimal to binary and hexadecimal", "convert binary and hexadecimal to decimal", "use place values"]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    { "kind": "requiresMethod", "method": "toBinary", "params": ["int"], "returns": "String", "caller": "harness" },
+    { "kind": "requiresMethod", "method": "fromBinary", "params": ["String"], "returns": "int", "caller": "harness" },
+    { "kind": "requiresMethod", "method": "toHex", "params": ["int"], "returns": "String", "caller": "harness" },
+    { "kind": "requiresMethod", "method": "fromHex", "params": ["String"], "returns": "int", "caller": "harness" },
+    { "kind": "forbidsSymbol", "symbol": "java.lang.Integer#toBinaryString" },
+    { "kind": "forbidsSymbol", "symbol": "java.lang.Integer#toHexString" },
+    { "kind": "forbidsSymbol", "symbol": "java.lang.Integer#toOctalString" },
+    { "kind": "forbidsSymbol", "symbol": "java.lang.Integer#toString" },
+    { "kind": "forbidsSymbol", "symbol": "java.lang.Integer#parseInt" },
+    { "kind": "forbidsSymbol", "symbol": "java.lang.Integer#valueOf" },
+    { "kind": "forbidsSymbol", "symbol": "java.lang.Long#toBinaryString" },
+    { "kind": "forbidsSymbol", "symbol": "java.lang.Long#toHexString" },
+    { "kind": "forbidsSymbol", "symbol": "java.lang.Long#toString" },
+    { "kind": "forbidsSymbol", "symbol": "java.lang.Long#parseLong" }
+  ],
+  "roots": [],
+  "hints": [
+    "In binary the places from the right are worth 1, 2, 4, 8 and so on, so 1010 is 8 + 2 = 10. In hexadecimal they are worth 1, 16, 256 and 4096, and the digits run 0 to 9, then A (10) to F (15).",
+    "Going from a number to binary or hex: divide by the base again and again. The remainder each time is the next digit from the right, so put each new digit in front of the text you have. Stop when nothing is left, and treat 0 on its own. Going back: start a total at 0 and, for each character from the left, do total = total * base + digit. Look hex digits up in the String \"0123456789ABCDEF\".",
+    "public String toBinary(int number) {\n    if (number == 0) {\n        return \"0\";\n    }\n    String bits = \"\";\n    int rest = number;\n    while (rest > ________) {\n        bits = ________ + bits;\n        rest = rest / ________;\n    }\n    return bits;\n}"
+  ],
+  "starter": { "fails": "to-binary-right" },
+  "fakes": [
+    { "name": "library-call", "fails": "gate:forbidden-symbol", "why": "Calls Integer.toBinaryString, Integer.toHexString and Integer.parseInt with a base, so the library does the conversions." }
+  ]
+}

@@ -5,5 +5,16 @@
   "goal": "Machines need blueprints.",
   "hlOnly": false,
   "live": false,
-  "objectives": []
+  "objectives": [
+    "wind-up-carts",
+    "assembly-bench",
+    "blueprint-gear",
+    "serial-numbers",
+    "pressure-tank",
+    "machine-family",
+    "tool-rack",
+    "panel-shop",
+    "shared-depot",
+    "pattern-bench"
+  ]
 }

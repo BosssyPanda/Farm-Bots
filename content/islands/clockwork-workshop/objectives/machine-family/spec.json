@@ -1,0 +1,24 @@
+{
+  "id": "machine-family",
+  "title": "Machine Family",
+  "ib": {
+    "primary": "B3.2.1",
+    "subskills": ["extend a class with extends", "call the parent with super", "override a method in a subclass", "pick an access modifier"]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    { "kind": "requiresMethod", "method": "total", "params": ["int[]", "int[]", "int"], "returns": "int", "caller": "harness" },
+    { "kind": "requiresMethod", "method": "names", "params": ["int[]"], "returns": "String", "caller": "harness" }
+  ],
+  "readOnly": ["Strategy.java", "Machine.java"],
+  "roots": [],
+  "hints": [
+    "Open Machine.java. It keeps power in a protected field and has output(hours) and name(). A press and a mill are machines too, so they get all of that for free and only need to change what is different. Then read Strategy.java to see which methods it calls on each machine.",
+    "Write class Press extends Machine. Its constructor hands the power up with super(power). Override output and name, with @Override above each. Inside output, super.output(hours) is the normal output, so you can add to it. Mill is built the same way, but it keeps its sails in a private field of its own and multiplies by them.",
+    "public class Mill extends ________ {\n    private int sails;\n\n    public Mill(int power, int sails) {\n        ________(power);\n        this.sails = sails;\n    }\n\n    @Override\n    public int output(int hours) {\n        return ________.output(hours) * sails;\n    }\n}"
+  ],
+  "starter": { "fails": "total-right" },
+  "fakes": []
+}

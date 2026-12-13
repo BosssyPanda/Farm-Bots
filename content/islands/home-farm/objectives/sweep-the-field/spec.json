@@ -1,6 +1,7 @@
 {
   "id": "sweep-the-field",
   "title": "Sweep the Field",
+  "goal": "Plant wheat on every tile of the field.",
   "ib": {
     "primary": "B2.3.3",
     "subskills": ["put a loop inside a loop", "visit every cell of a grid row by row"]

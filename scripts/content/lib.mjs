@@ -12,6 +12,9 @@
 
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { crossStepProblems, loadIslandSteps } from "./steps.mjs";
+
+export { validateStep } from "./steps.mjs";
 
 export const ISLANDS_DIR = "content/islands";
 export const CHECKS_DIR = "engine/src/farmbots/islands";
@@ -66,7 +69,11 @@ const MAX_TITLE_CHARS = 60;
 const ISLAND_KEYS = ["id", "name", "order", "goal", "hlOnly", "live", "objectives"];
 // No featuresUnlocked: loadContent derives it from the unlocks before each objective (golden rule 5, fix round 1).
 const SPEC_REQUIRED = ["id", "title", "ib", "wrapper", "unlocks", "caseCount", "structureRules", "roots", "hints", "starter", "fakes"];
-const SPEC_OPTIONAL = ["judgesThrows", "readOnly"];
+const SPEC_OPTIONAL = ["judgesThrows", "readOnly", "goal"];
+// The island sign's one line (2026-12-13). The play lane measured the sign on the production build: it holds 49 to 55
+// characters at 1280 x 800, the tightest width, so 48 fits every window from 1024 px wide at the default text size.
+export const MAX_GOAL_CHARS = 48;
+const GOAL_SENTENCE = /^[A-Z][^\r\n]*\.$/;
 const IB_KEYS = ["primary", "secondary", "subskills"];
 const RULE_KEYS = {
   requiresNestedLoop: [],
@@ -217,6 +224,11 @@ export function validateSpec(spec, rel, folder) {
   if (!isText(spec.title) || spec.title !== spec.title.trim() || spec.title.length > MAX_TITLE_CHARS) {
     errors.push(`${rel}: title must be text of at most ${MAX_TITLE_CHARS} characters, without outer spaces`);
   }
+  // Optional: what the island sign shows, such as "Plant 3 rows of wheat, then harvest them." The imperative voice,
+  // no blame and reading grade 8 are checked by people (STYLE.md); here only what a machine can check.
+  if (spec.goal !== undefined && !(typeof spec.goal === "string" && spec.goal.length <= MAX_GOAL_CHARS && GOAL_SENTENCE.test(spec.goal))) {
+    errors.push(`${rel}: goal must be one sentence on one line of at most ${MAX_GOAL_CHARS} characters, starting with a capital letter and ending with a period`);
+  }
   if (spec.ib !== undefined) validateIb(spec.ib, rel, errors);
   if (spec.wrapper !== undefined && !WRAPPERS.includes(spec.wrapper)) errors.push(`${rel}: wrapper must be "strategy-body" or "none"`);
   // content:lint's tool checks that the AllowList gates each id (fix round 1); here only the shape.
@@ -347,7 +359,9 @@ function validateIsland(data, rel, folder, errors) {
  * {id, dir, data (island.json), world (world.json or undefined)}; objectives in curriculum order (island
  * order, then each island.json's list), each {id, island, islandName, dir, spec, briefing, starter,
  * solution, variants, fakes, featuresUnlocked}. featuresUnlocked is derived, never hand-kept (golden rule
- * 5): the features every objective before it in curriculum order unlocks, plus its own, sorted.
+ * 5): the features every objective before it in curriculum order unlocks, plus its own, sorted. concepts and steps
+ * come from content/islands/<island>/concepts/ (scripts/content/steps.mjs, backend item U2): the concept walks and the
+ * server-run (tweak, fix, write) steps.
  */
 export function loadContent(root) {
   const errors = [];
@@ -409,5 +423,30 @@ export function loadContent(root) {
     }
     derived.push({ ...objective, featuresUnlocked: [...unlockedBy.keys()].sort() });
   }
-  return { islands, objectives: derived, errors };
+  const crops = readCropNames(root);
+  const concepts = [];
+  const steps = [];
+  for (const island of islands) {
+    const loaded = loadIslandSteps(root, island, derived, crops, errors);
+    for (const concept of loaded.concepts) {
+      if (concepts.some((have) => have.code === concept.code)) errors.push(`${island.dir}/concepts/${concept.code}/: the concept is also on another island`);
+      else concepts.push(concept);
+    }
+    steps.push(...loaded.steps);
+  }
+  errors.push(...crossStepProblems(steps));
+  return { islands, objectives: derived, concepts, steps, errors };
+}
+
+/** The crop names (not NONE) of farmbots.api.Crop, read from its source: the crops a step's cases may plant. */
+function readCropNames(root) {
+  const file = join(root, "engine", "src", "farmbots", "api", "Crop.java");
+  if (!existsSync(file)) return new Set();
+  const source = readFileSync(file, "utf8");
+  const at = source.search(/\benum\s+Crop\b/);
+  const names = new Set();
+  for (const match of source.slice(at < 0 ? 0 : at).matchAll(/\b([A-Z][A-Z0-9_]*)\s*\(\s*\d+\s*\)/g)) {
+    if (match[1] !== "NONE") names.add(match[1]);
+  }
+  return names;
 }

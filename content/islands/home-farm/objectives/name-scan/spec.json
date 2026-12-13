@@ -1,6 +1,7 @@
 {
   "id": "name-scan",
   "title": "Scan the Names",
+  "goal": "Count how often a letter appears in a name.",
   "ib": {
     "primary": "B2.1.2",
     "subskills": ["take out a one-letter substring with substring(i, i + 1)", "go through a String index by index", "compare Strings with equals(), not =="]

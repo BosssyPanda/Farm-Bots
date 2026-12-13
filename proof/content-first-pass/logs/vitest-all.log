@@ -1,0 +1,83 @@
+
+> farm-bots@0.1.0 pretest
+> node scripts/content/gen.mjs
+
+content:gen: up to date (catalog 670e897ecf671e39)
+
+> farm-bots@0.1.0 test
+> vitest run
+
+
+ RUN  v4.1.9 <repo root>/.claude/worktrees/content-challenges-b6747d
+
+stdout | tests/engine/gate-corpus.test.mjs > farmbots.jar run mode applies the Gate > features-locked-without-registry
+gate-corpus features-locked-without-registry: gate_error feature-locked at Strategy.java 1:1; wall 266 ms, elapsedMs 249; 1-min load 6.7 on 8 cores
+
+stdout | tests/engine/gate-corpus.test.mjs > farmbots.jar run mode applies the Gate > features-arraylist-auto-import-locked
+gate-corpus features-arraylist-auto-import-locked: gate_error feature-locked at Strategy.java 2:1; wall 237 ms, elapsedMs 224; 1-min load 6.7 on 8 cores
+
+stdout | tests/engine/gate-corpus.test.mjs > farmbots.jar run mode applies the Gate > features-iterate-list-locked
+gate-corpus features-iterate-list-locked: gate_error feature-locked at Strategy.java 2:22; wall 240 ms, elapsedMs 227; 1-min load 6.7 on 8 cores
+
+ ❯ |engine| tests/engine/gate-corpus.test.mjs (24 tests | 3 failed | 1 skipped) 8234ms
+     × features-locked-without-registry 312ms
+     × features-arraylist-auto-import-locked 272ms
+     × features-iterate-list-locked 277ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |engine| tests/engine/gate-corpus.test.mjs > farmbots.jar run mode applies the Gate > features-locked-without-registry
+AssertionError: expected 'ArrayList unlocks at Market Town, in …' to contain 'java.arraylist'
+
+Expected: "java.arraylist"
+Received: "ArrayList unlocks at Market Town, in the objective "The Growing List"."
+
+ ❯ tests/engine/gate-corpus.test.mjs:191:52
+    189|         expect(first.file).toBe(fixture.file);
+    190|         expect([first.line, first.col]).toEqual([fixture.line, fixture…
+    191|         if (fixture.message) expect(first.message).toContain(fixture.m…
+       |                                                    ^
+    192|       },
+    193|       SLOW_TEST_MS,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  |engine| tests/engine/gate-corpus.test.mjs > farmbots.jar run mode applies the Gate > features-arraylist-auto-import-locked
+AssertionError: expected 'ArrayList unlocks at Market Town, in …' to contain 'ArrayList is locked: feature java.arr…'
+
+Expected: "ArrayList is locked: feature java.arraylist is not unlocked yet."
+Received: "ArrayList unlocks at Market Town, in the objective "The Growing List"."
+
+ ❯ tests/engine/gate-corpus.test.mjs:191:52
+    189|         expect(first.file).toBe(fixture.file);
+    190|         expect([first.line, first.col]).toEqual([fixture.line, fixture…
+    191|         if (fixture.message) expect(first.message).toContain(fixture.m…
+       |                                                    ^
+    192|       },
+    193|       SLOW_TEST_MS,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  |engine| tests/engine/gate-corpus.test.mjs > farmbots.jar run mode applies the Gate > features-iterate-list-locked
+AssertionError: expected 'List unlocks at Market Town, in the o…' to contain 'java.arraylist'
+
+Expected: "java.arraylist"
+Received: "List unlocks at Market Town, in the objective "The Growing List"."
+
+ ❯ tests/engine/gate-corpus.test.mjs:191:52
+    189|         expect(first.file).toBe(fixture.file);
+    190|         expect([first.line, first.col]).toEqual([fixture.line, fixture…
+    191|         if (fixture.message) expect(first.message).toContain(fixture.m…
+       |                                                    ^
+    192|       },
+    193|       SLOW_TEST_MS,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed | 32 passed (33)
+      Tests  3 failed | 595 passed | 9 skipped (607)
+   Start at  12:05:08
+   Duration  58.17s (transform 747ms, setup 1.44s, import 1.97s, tests 102.05s, environment 4.55s)
+
+exit 1

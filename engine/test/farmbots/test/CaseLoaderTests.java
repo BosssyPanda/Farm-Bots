@@ -105,7 +105,8 @@ final class CaseLoaderTests {
         kit.test("player method: missing() names what Strategy.java needs, as a compile_error diagnostic", () -> {
             farmbots.core.Diagnostic missing = PlayerMethod.missing("int find(Ledger ledger, int target)");
             equal("entry-point", missing.code(), "code");
-            equal("Strategy.java", missing.file(), "file");
+            equal("null 0:0-0:0", missing.file() + " " + missing.line() + ":" + missing.col() + "-" + missing.endLine() + ":" + missing.endCol(),
+                    "no place: the method is looked up by reflection, not found at a line");
             check(missing.message().contains("int find(Ledger ledger, int target)"), "names the method: " + missing.message());
         });
     }

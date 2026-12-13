@@ -1,0 +1,25 @@
+{
+  "id": "score-the-model",
+  "title": "Score the Model",
+  "ib": {
+    "primary": "A4.3.3",
+    "subskills": ["count true and false positives and negatives", "work out accuracy, precision and recall", "combine precision and recall into F1"]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    { "kind": "requiresMethod", "method": "accuracy", "params": ["int[]", "int[]"], "returns": "double", "caller": "harness" },
+    { "kind": "requiresMethod", "method": "precision", "params": ["int[]", "int[]"], "returns": "double", "caller": "harness" },
+    { "kind": "requiresMethod", "method": "recall", "params": ["int[]", "int[]"], "returns": "double", "caller": "harness" },
+    { "kind": "requiresMethod", "method": "f1", "params": ["int[]", "int[]"], "returns": "double", "caller": "harness" }
+  ],
+  "roots": [],
+  "hints": [
+    "Look at the two lists side by side: plot i has the pair actual[i] and predicted[i]. Each pair is one of four outcomes: right and diseased, wrongly flagged, missed, or right and healthy. Count each outcome before you divide anything.",
+    "Loop over the plots and count the outcomes you need with if statements. Then divide. Dividing two ints in Java drops the fraction, so turn one side into a double first with a cast. For f1, work out precision and recall first, then combine them.",
+    "public double recall(int[] actual, int[] predicted) {\n    int tp = 0;\n    int fn = 0;\n    for (int i = 0; i < actual.length; i++) {\n        if (actual[i] == 1 && predicted[i] == ________) {\n            tp++;\n        }\n        if (actual[i] == 1 && predicted[i] == ________) {\n            fn++;\n        }\n    }\n    return ________ tp / (tp + fn);\n}"
+  ],
+  "starter": { "fails": "accuracy-right" },
+  "fakes": []
+}

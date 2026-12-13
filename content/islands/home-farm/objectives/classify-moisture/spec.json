@@ -1,6 +1,7 @@
 {
   "id": "classify-moisture",
   "title": "Classify the Moisture",
+  "goal": "Plant each of 3 tiles by its own moisture.",
   "ib": {
     "primary": "B2.3.2",
     "subskills": ["pick exactly one branch with if, else if and else", "test number ranges in order"]

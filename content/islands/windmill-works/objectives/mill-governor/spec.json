@@ -1,0 +1,23 @@
+{
+  "id": "mill-governor",
+  "title": "Mill Governor",
+  "ib": {
+    "primary": "A1.3.6",
+    "subskills": ["compute a correction from the error", "run a feedback loop one step at a time", "record the output of each step"]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    { "kind": "requiresMethod", "method": "correction", "params": ["int", "int"], "returns": "int", "caller": "harness" },
+    { "kind": "requiresMethod", "method": "govern", "params": ["int", "int", "int[]"], "returns": "int[]", "caller": "harness" }
+  ],
+  "roots": [],
+  "hints": [
+    "The error is how far the speed is from the target: target - speed. The controller corrects half of it, and Java whole-number division drops the half toward zero. The loop in govern repeats the same four moves for every gust, and each move uses the speed the one before it left.",
+    "correction: return the error divided by 2. govern: make an array with one place per gust. For each gust in order, add the gust to the speed, ask correction(speed, target) what to do, add that to the speed, and store the new speed in the array.",
+    "public int[] govern(int speed, int target, int[] gusts) {\n    int[] recorded = new int[gusts.length];\n    for (int i = 0; i < gusts.length; i++) {\n        speed = speed + ________;\n        int fix = correction(________, target);\n        speed = speed + fix;\n        recorded[i] = ________;\n    }\n    return recorded;\n}"
+  ],
+  "starter": { "fails": "correction-right" },
+  "fakes": []
+}

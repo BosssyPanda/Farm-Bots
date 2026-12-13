@@ -54,7 +54,7 @@ final class StructureRulesTests {
                     "requires-recursion", 6, 5);
             check(recursion.message().contains("sumTo"), "names the method: " + recursion.message());
             Gates.denied(Gates.files(rules(StructureRules.requiresNestedLoop()), Gates.strategy("        drone.moveEast();\n", sweep)),
-                    "requires-nested-loop", 1, 1);
+                    "requires-nested-loop", 0, 0);
             SourceFile callerUncalled = Gates.strategy("        drone.moveEast();\n",
                     "\n    private int helper(int n) {\n        return n * 2;\n    }\n\n    private int caller() {\n        return helper(3);\n    }\n");
             Diagnostic method = Gates.denied(Gates.files(rules(StructureRules.requiresMethod("helper")), callerUncalled), "requires-method", 6, 5);
@@ -84,13 +84,13 @@ final class StructureRulesTests {
         kit.test("structure: the roots decide what counts: a Gate given another entry point counts the code that one reaches", () -> {
             SourceFile strategy = Gates.strategy("        drone.moveEast();\n", "\n    public void harvestAll(Drone drone) {\n        sweep(drone);\n    }\n" + sweep);
             Gate runOnly = new Gate(AllowList.STANDARD, Gates.NOTHING_UNLOCKED, List.of(StructureRules.requiresNestedLoop()));
-            Gates.denied(Gates.files(runOnly, strategy), "requires-nested-loop", 1, 1);
+            Gates.denied(Gates.files(runOnly, strategy), "requires-nested-loop", 0, 0);
             Gate harness = new Gate(AllowList.STANDARD, Gates.NOTHING_UNLOCKED, List.of(StructureRules.requiresNestedLoop()),
                     List.of(StructureRules.RUN, new StructureRules.Root("Strategy", "harvestAll", List.of("Drone"))));
             Gates.passes(Gates.files(harness, strategy));
             Gate wrongOverload = new Gate(AllowList.STANDARD, Gates.NOTHING_UNLOCKED, List.of(StructureRules.requiresNestedLoop()),
                     List.of(new StructureRules.Root("Strategy", "harvestAll", List.of("Farm"))));
-            Gates.denied(Gates.files(wrongOverload, strategy), "requires-nested-loop", 1, 1);
+            Gates.denied(Gates.files(wrongOverload, strategy), "requires-nested-loop", 0, 0);
             equal(new StructureRules.Root("Strategy", "run", List.of("Drone", "Farm")), StructureRules.RUN, "the run entry point");
             thrown(IllegalArgumentException.class, () -> new StructureRules.Root("1Strategy", "run", List.of()));
             thrown(IllegalArgumentException.class, () -> new StructureRules.Root("Strategy", "run", List.of("Drone farm")));
@@ -117,10 +117,10 @@ final class StructureRulesTests {
             Gates.passes(Gates.files(rules(StructureRules.requiresMethod("countRipe", List.of("Farm"), "int")), strategy));
             Gates.passes(Gates.files(rules(StructureRules.requiresMethod("countRipe", List.of("farmbots.api.Farm"), "int")), strategy));
             Diagnostic other = Gates.denied(Gates.files(rules(StructureRules.requiresMethod("countRipe", List.of("Drone"), "int")), strategy),
-                    "requires-method", 1, 1);
+                    "requires-method", 0, 0);
             check(other.message().contains("countRipe(Drone)") && other.message().contains("int"), "names the signature: " + other.message());
-            Gates.denied(Gates.files(rules(StructureRules.requiresMethod("countRipe", List.of("Farm"), "boolean")), strategy), "requires-method", 1, 1);
-            Diagnostic missing = Gates.denied(Gates.body(rules(StructureRules.requiresMethod("countRipe")), "drone.moveEast();\n"), "requires-method", 1, 1);
+            Gates.denied(Gates.files(rules(StructureRules.requiresMethod("countRipe", List.of("Farm"), "boolean")), strategy), "requires-method", 0, 0);
+            Diagnostic missing = Gates.denied(Gates.body(rules(StructureRules.requiresMethod("countRipe")), "drone.moveEast();\n"), "requires-method", 0, 0);
             check(missing.message().contains("countRipe"), "names the method: " + missing.message());
         });
 
@@ -175,7 +175,7 @@ final class StructureRulesTests {
             Gates.passes(Gates.files(rules(StructureRules.requiresRecursion("isEven")), Gates.strategy("        drone.watch(\"even\", isEven(4));\n",
                     "\n    private boolean isEven(int n) {\n        return n == 0 || isOdd(n - 1);\n    }\n\n"
                             + "    private boolean isOdd(int n) {\n        return n != 0 && isEven(n - 1);\n    }\n")));
-            Diagnostic missing = Gates.denied(Gates.body(rules(StructureRules.requiresRecursion("sumTo")), "drone.moveEast();\n"), "requires-recursion", 1, 1);
+            Diagnostic missing = Gates.denied(Gates.body(rules(StructureRules.requiresRecursion("sumTo")), "drone.moveEast();\n"), "requires-recursion", 0, 0);
             check(missing.message().contains("sumTo"), "names the method: " + missing.message());
         });
 
@@ -263,11 +263,11 @@ final class StructureRulesTests {
 
         kit.test("structure: requiresNestedLoop: loops one after another, or split across methods, do not count", () -> {
             Gates.denied(Gates.body(rules(StructureRules.requiresNestedLoop()), "for (int i = 0; i < 2; i++) {\n}\nfor (int j = 0; j < 2; j++) {\n}\n"),
-                    "requires-nested-loop", 1, 1);
+                    "requires-nested-loop", 0, 0);
             Gates.denied(Gates.files(rules(StructureRules.requiresNestedLoop()), Gates.strategy(
                     "        for (int i = 0; i < 2; i++) {\n            row(drone);\n        }\n",
                     "\n    private void row(Drone drone) {\n        for (int x = 0; x < 3; x++) {\n            drone.moveEast();\n        }\n    }\n")),
-                    "requires-nested-loop", 1, 1);
+                    "requires-nested-loop", 0, 0);
         });
     }
 

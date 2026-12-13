@@ -1,0 +1,24 @@
+{
+  "id": "guard-the-gate",
+  "title": "Guard the Gate",
+  "ib": {
+    "primary": "A2.4.3",
+    "subskills": ["allow only the characters that are permitted", "replace special characters one by one while building a new text", "check a password for several kinds of character"]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    { "kind": "requiresMethod", "method": "validName", "params": ["String"], "returns": "boolean", "caller": "harness" },
+    { "kind": "requiresMethod", "method": "escape", "params": ["String"], "returns": "String", "caller": "harness" },
+    { "kind": "requiresMethod", "method": "strongPassword", "params": ["String"], "returns": "boolean", "caller": "harness" }
+  ],
+  "roots": [],
+  "hints": [
+    "validName is an allow-list: only letters and digits may pass, so one bad character anywhere makes the answer false. escape builds a new text, so each character of the input needs one decision. strongPassword needs the length and three kinds of character: a digit, a capital and a small letter.",
+    "For validName, test the length first, then loop over the characters and return false at the first one that is not A-Z, a-z or 0-9; return true after the loop. For escape, make a StringBuilder, and for each character append either its replacement text or the character itself; an if / else if chain works well. For strongPassword, use three boolean flags and set each one when the loop sees that kind of character.",
+    "public String escape(String text) {\n    StringBuilder out = new StringBuilder();\n    for (int i = 0; i < text.length(); i++) {\n        char c = text.charAt(i);\n        if (c == '&') {\n            out.append(\"&amp;\");\n        } else if (c == '<') {\n            out.append(\"&lt;\");\n        } else if (c == '>') {\n            out.append(\"&gt;\");\n        } else if (c == '\"') {\n            out.append(\"&quot;\");\n        } else if (c == ________) {\n            out.append(________);\n        } else {\n            out.append(________);\n        }\n    }\n    return out.toString();\n}"
+  ],
+  "starter": { "fails": "name-right" },
+  "fakes": []
+}

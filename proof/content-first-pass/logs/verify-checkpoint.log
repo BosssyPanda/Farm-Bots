@@ -1,0 +1,80 @@
+
+> farm-bots@0.1.0 content:verify
+> node scripts/content/verify.mjs
+
+content:verify: first-sprout: reference median 2 ms per seed (slowest 17 ms) over 50 seeds
+content:verify: store-the-reading: reference median 2 ms per seed (slowest 8 ms) over 50 seeds
+content:verify: split-the-harvest: reference median 1 ms per seed (slowest 2 ms) over 50 seeds
+content:verify: valve-check: reference median 1 ms per seed (slowest 5 ms) over 50 seeds
+content:verify: decode-the-code: reference median 1 ms per seed (slowest 5 ms) over 50 seeds
+content:verify: ripeness-check: reference median 1 ms per seed (slowest 4 ms) over 50 seeds
+content:verify: threshold-flag: reference median 2 ms per seed (slowest 18 ms) over 50 seeds
+content:verify: classify-moisture: reference median 3 ms per seed (slowest 4 ms) over 50 seeds
+content:verify: field-grader: reference median 2 ms per seed (slowest 19 ms) over 50 seeds
+content:verify: the-long-rows: reference median 5 ms per seed (slowest 20 ms) over 50 seeds
+content:verify: sum-the-row: reference median 5 ms per seed (slowest 10 ms) over 50 seeds
+content:verify: sweep-the-field: reference median 11 ms per seed (slowest 23 ms) over 50 seeds
+content:verify: field-pattern: reference median 10 ms per seed (slowest 13 ms) over 50 seeds
+content:verify: harvest-til-done: reference median 4 ms per seed (slowest 8 ms) over 50 seeds
+content:verify: count-the-digits: reference median 4 ms per seed (slowest 18 ms) over 50 seeds
+content:verify: write-a-helper: reference median 1 ms per seed (slowest 14 ms) over 50 seeds
+content:verify: boolean-helper: reference median 0 ms per seed (slowest 16 ms) over 50 seeds
+content:verify: compose-helpers: reference median 1 ms per seed (slowest 27 ms) over 50 seeds
+content:verify: name-scan: reference median 1 ms per seed (slowest 3 ms) over 50 seeds
+content:verify: safe-reading: reference median 1 ms per seed (slowest 18 ms) over 50 seeds
+content:verify: bug-hunt: reference median 1 ms per seed (slowest 2 ms) over 50 seeds
+content:verify: field-setup: reference median 1 ms per seed (slowest 2 ms) over 50 seeds
+content:verify: hay-pyramid: reference median 1 ms per seed (slowest 3 ms) over 50 seeds
+content:verify: follow-the-chart: reference median 1 ms per seed (slowest 16 ms) over 50 seeds
+content:verify: test-the-packer: reference median 1 ms per seed (slowest 3 ms) over 50 seeds
+content:verify: stock-the-stall: reference median 1 ms per seed (slowest 18 ms) over 50 seeds
+content:verify: field-stats: reference median 1 ms per seed (slowest 18 ms) over 50 seeds
+content:verify: threshold-count: reference median 1 ms per seed (slowest 3 ms) over 50 seeds
+content:verify: improving-scores: reference median 1 ms per seed (slowest 17 ms) over 50 seeds
+content:verify: clamp-the-signal: reference median 0 ms per seed (slowest 19 ms) over 50 seeds
+content:verify: pass-the-tokens: reference median 0 ms per seed (slowest 1 ms) over 50 seeds
+content:verify: find-the-crop: reference median 1 ms per seed (slowest 2 ms) over 50 seeds
+content:verify: fast-market: reference median 2 ms per seed (slowest 21 ms) over 50 seeds
+content:verify: tidy-the-stalls: reference median 14 ms per seed (slowest 183 ms) over 50 seeds
+content:verify: pick-the-best: reference median 8 ms per seed (slowest 31 ms) over 50 seeds
+content:verify: grid-totals: reference median 1 ms per seed (slowest 21 ms) over 50 seeds
+content:verify: growing-list: reference median 1 ms per seed (slowest 2 ms) over 50 seeds
+content:verify: count-the-steps: reference median 1 ms per seed (slowest 3 ms) over 50 seeds
+content:verify: crate-stacker: reference median 1 ms per seed (slowest 21 ms) over 50 seeds
+content:verify: dock-queue: reference median 1 ms per seed (slowest 21 ms) over 50 seeds
+content:verify: manifest-match: reference median 1 ms per seed (slowest 1 ms) over 50 seeds
+content:verify: pigeonhole-prices: reference median 1 ms per seed (slowest 1 ms) over 50 seeds
+content:verify: ones-and-zeros: reference median 1 ms per seed (slowest 21 ms) over 50 seeds
+content:verify: signal-codes: reference median 1 ms per seed (slowest 28 ms) over 50 seeds
+content:verify: signal-lamp: reference median 2 ms per seed (slowest 21 ms) over 50 seeds
+content:verify: truth-board: reference median 1 ms per seed (slowest 23 ms) over 50 seeds
+content:verify: wire-it-up: reference median 1 ms per seed (slowest 20 ms) over 50 seeds
+content:verify: squeeze-the-sacks: reference median 1 ms per seed (slowest 3 ms) over 50 seeds
+content:verify: mill-schedule: reference median 1 ms per seed (slowest 2 ms) over 50 seeds
+content:verify: millers-cipher: reference median 1 ms per seed (slowest 1 ms) over 50 seeds
+content:verify: mill-governor: reference median 1 ms per seed (slowest 2 ms) over 50 seeds
+content:verify: greenhouse-thermostat: reference median 1 ms per seed (slowest 1 ms) over 50 seeds
+content:verify: spot-the-attack: reference median 1 ms per seed (slowest 3 ms) over 50 seeds
+content:verify: guard-the-gate: reference median 1 ms per seed (slowest 3 ms) over 50 seeds
+content:verify: mastery-garden: reference median 1 ms per seed (slowest 1 ms) over 50 seeds
+content:verify: recursive-factorial: reference median 0 ms per seed (slowest 1 ms) over 50 seeds
+content:verify: recursive-power: reference median 0 ms per seed (slowest 2 ms) over 50 seeds
+content:verify: hedge-cutter: reference median 3 ms per seed (slowest 26 ms) over 50 seeds
+content:verify: clean-the-readings: reference median 1 ms per seed (slowest 3 ms) over 50 seeds
+content:verify: pick-the-signal: reference median 1 ms per seed (slowest 22 ms) over 50 seeds
+content:verify: shrink-the-table: reference median 1 ms per seed (slowest 21 ms) over 50 seeds
+content:verify: crop-oracle: reference median 1 ms per seed (slowest 22 ms) over 50 seeds
+content:verify: seed-sorter: reference median 1 ms per seed (slowest 33 ms) over 50 seeds
+content:verify: score-the-model: reference median 1 ms per seed (slowest 23 ms) over 50 seeds
+content:verify: cluster-the-plots: reference median 1 ms per seed (slowest 2 ms) over 50 seeds
+content:verify: basket-rules: reference median 1 ms per seed (slowest 23 ms) over 50 seeds
+content:verify: reward-trail: reference median 1 ms per seed (slowest 1 ms) over 50 seeds
+content:verify: seed-breeder: reference median 1 ms per seed (slowest 3 ms) over 50 seeds
+content:verify: frost-alarm: reference median 1 ms per seed (slowest 3 ms) over 50 seeds
+content:verify: field-scanner: reference median 1 ms per seed (slowest 22 ms) over 50 seeds
+content:verify: pick-the-model: reference median 1 ms per seed (slowest 23 ms) over 50 seeds
+content:verify: 1059 verdicts match between 2 JVMs
+content:verify: 71 objectives in 97.3 s (engine build and tool compile 2.7 s, first JVM 87.7 s, second JVM 6.8 s)
+content:verify: at this rate the step's 33 objectives take about 46.6 s (budget 300.0 s)
+content:verify: 71 objectives, 0 problems
+exit 0

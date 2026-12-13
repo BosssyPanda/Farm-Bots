@@ -1,0 +1,7 @@
+
+> farm-bots@0.1.0 content:lint
+> node scripts/content/lint.mjs
+
+content:lint: manifest-match variants/set-operations: the Gate threw java.lang.NullPointerException: Cannot read field "compilationUnit" because "path" is null; fix the objective's structure rules
+content:lint: 85 objectives, 1 problem
+exit 1

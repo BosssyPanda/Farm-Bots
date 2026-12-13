@@ -1205,6 +1205,15 @@
   .top .chip-objective::before { left: 28px; height: 10px; margin-left: 0; }
 }
 
+/* ---- windows under 1100 px wide: the printout strip hangs 27 px in from the clipboard's left edge, at 100vw - 405px,
+   and reaches down into the band where the Run plank sits (at 1024 px it ran 21 px under the plank). The plank narrows
+   to 220 px (its "Running" label needs 212) and the dock's centre moves 20 px left, so from 1024 px up the plank keeps
+   at least 17 px from the strip and from the help label; from 1100 px the centred 256 px plank keeps 17 px or more ---- */
+@media (max-width: 1099.98px) {
+  .run-dock { right: 40px; }
+  .run { min-width: 220px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   :global(html:not([data-motion])) .pill-btn:hover,
   :global(html:not([data-motion])) .text-btn:hover,

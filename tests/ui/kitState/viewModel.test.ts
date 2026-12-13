@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from "vitest";
+import { topBar } from "@/lib/client/saveReadouts";
 import { getObjective } from "@/lib/ui/content";
 import { kitChallengeOf } from "@/lib/ui/kit/challenge";
 import { objectiveSignText } from "@/lib/ui/kit/objectiveText";
@@ -76,10 +77,11 @@ describe("buildKitViewModel: what the screen shows", () => {
     expect(buildKitViewModel(input({ objective })).objective?.sign).toBe("Harvest the whole run");
   });
 
-  it("never invents a level, coins or lifetime crops: the save has none yet (universe plan §7.1)", () => {
+  it("takes the level, its XP and the coins from the save (topBar), and never invents lifetime crops", () => {
+    const bar = topBar(freshSave());
     const model = buildKitViewModel(input());
-    expect(model.level).toBeNull();
-    expect(model.coins).toBeNull();
+    expect(model.level).toEqual(bar === null ? null : { level: bar.level, xp: bar.into, xpForNext: bar.needed });
+    expect(model.coins).toBe(bar?.coins);
     expect(model.lifetimeCrops).toBeNull();
   });
 

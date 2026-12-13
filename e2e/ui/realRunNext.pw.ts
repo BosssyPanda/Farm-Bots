@@ -1,25 +1,28 @@
 import { expect, test, type Page, type Request, type Response } from "@playwright/test";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { KIT_COPY, goalName } from "../../components/screens/kit/copy";
+import { KIT_COPY, goalName, xpGain } from "../../components/screens/kit/copy";
 import { KIT_ISLAND_COPY } from "../../components/screens/kitIsland/copy";
 import { RESULTS_DELAY_MS } from "../../components/screens/kitIsland/useResultsDelay";
 import { islandSceneLabel } from "../../components/world/worldStrings";
 import { runNote } from "../../lib/client/runNote";
+import { topBar } from "../../lib/client/saveReadouts";
 import type { RunResponseV2 } from "../../lib/runner/contract";
 import { createEmptySave, parseSave } from "../../lib/save/schema";
 import { newSaveId } from "../../lib/save/storage";
-import { SAVE_KEY } from "../../lib/save/types";
-import { collectVitals, installVitals } from "../qa/lib/vitals";
+import { SAVE_KEY, type Save } from "../../lib/save/types";
+import { WEB_VITALS_VERSION, collectVitals, installVitals } from "../qa/lib/vitals";
 
 /**
  * Next challenge on /island/home-farm with real runs (founder rulings 2026-12-13, lines 120, 123 and 125), on the
  * live kit and this machine's JDK 17 (LocalRunner), as e2e/ui/realRun.pw.ts:
  * (a) First Sprout passes; Next challenge opens Store the Reading in place: its goal on the sign (focused, named
  *     "Goal: ..."), its starter in the editor, ?challenge=store-the-reading, the island's canvas the same element.
- *     Store the Reading passes with its reference; a reload still opens it.
+ *     Store the Reading passes with its reference; a reload still opens it, on the submitted code. After each pass
+ *     the top bar's level, XP and coins match the save, and the sheet's chip shows the XP the pass paid (item 4).
  * (b) A method challenge (?challenge=split-the-harvest) passes: the Run plank shows Running until the reply lands
- *     (the request is held for the shot), the card opens 2.8 s after the result, with no Time row and no call.
+ *     (the request is held for the shot, taken once the clipboard has folded away), the card opens 2.8 s after the
+ *     result, with no Time row and no call.
  * (c) The island's last challenge (test-the-packer) passes: its card has no Next challenge.
  * (d) CLS with a save that has First Sprout passed, on the bare address (the kit switches to Store the Reading
  *     when the save is read): the number goes to <width>-next-d-cls.json; it must stay under 0.1.
@@ -39,6 +42,10 @@ const RUNNING_SHOT_AFTER_REPLY_MS = 450;
 /** The card's delay is timed from the result; a method challenge's one-frame replay and the browser's reading of the reply come first. */
 const CARD_DELAY_SLACK_MS = 1_500;
 const CLS_BUDGET = 0.1;
+/** What (d) measures, as it measures it (e2e/qa/lib/vitals.ts VITALS_METHOD is the throttled method of the vitals spec). */
+const CLS_METHOD =
+  `web-vitals ${WEB_VITALS_VERSION} CLS (installed IIFE build, reportAllChanges); headless Chrome, no CPU throttling ` +
+  "(CLS measures layout, not speed); pending reports flushed at read-out by a stubbed visibilitychange to hidden";
 const CANVAS_MARK = "__fbNextMark";
 
 const program = (id: string, part: "solution" | "starter"): string => readFileSync(path.join(OBJECTIVES, id, part, "Strategy.java"), "utf8");
@@ -103,6 +110,12 @@ async function editorText(page: Page): Promise<string> {
     );
 }
 
+/** The code on the clipboard: the textarea over the static view until Monaco has loaded, then the editor's lines. */
+async function codeShown(page: Page): Promise<string> {
+  const typeAhead = editorHost(page).locator('textarea[class*="typeInput"]');
+  return (await typeAhead.count()) > 0 ? typeAhead.inputValue() : editorText(page);
+}
+
 /** Presses Run and gives the reply once it lands; the note must be a pass (a loaded machine can answer time_limit). */
 async function runToPass(page: Page): Promise<{ readonly response: RunResponseV2; readonly at: number }> {
   const replied = page.waitForResponse((response: Response) => isRunPost(response.request()), { timeout: RUN_TIMEOUT_MS });
@@ -122,6 +135,34 @@ async function cardOpened(page: Page): Promise<number> {
   return at;
 }
 
+/** The save in browser storage, or null before the first write. */
+async function storedSave(page: Page): Promise<Save | null> {
+  const text = await page.evaluate((key) => window.localStorage.getItem(key), SAVE_KEY);
+  return text === null ? null : (JSON.parse(text) as Save);
+}
+
+/** The top bar's level sign and coins read what the save holds (lib/client/saveReadouts.ts topBar), once the fill has played. */
+async function expectTopBar(page: Page, save: Save): Promise<void> {
+  const bar = topBar(save);
+  if (bar === null) throw new Error("no top bar for a loaded save");
+  const xp = bar.needed === 0 ? KIT_COPY.topLevel : `${bar.into} of ${bar.needed} XP`;
+  await expect(page.getByRole("group", { name: `Level ${bar.level}, ${xp}` })).toBeVisible();
+  await expect(page.getByRole("group", { name: `${KIT_COPY.coins}: ${bar.coins.toLocaleString("en-US")}` })).toBeVisible();
+}
+
+/** The clipboard folds away when a run starts: waits until it is folded and its slide has finished. */
+async function clipboardFolded(page: Page): Promise<void> {
+  await page.waitForFunction(
+    () => {
+      const parts = [document.querySelector('[data-kit-part="card"]'), document.querySelector('[data-kit-part="cardTab"]')];
+      if (parts.some((part) => part === null) || parts[0]?.hasAttribute("inert") !== true) return false;
+      return parts.every((part) => part?.getAnimations().every((animation) => animation.playState !== "running") === true);
+    },
+    null,
+    { polling: "raf", timeout: 10_000 },
+  );
+}
+
 const sheetButtons = async (page: Page): Promise<string[]> => (await results(page).getByRole("button").allTextContents()).map((text) => text.trim());
 
 test.beforeAll(() => {
@@ -136,10 +177,17 @@ test("(a) Next challenge opens Store the Reading in place after First Sprout pas
   const errors = collectErrors(page);
   const goal = goalOf("store-the-reading");
   await openIsland(page);
+  const xpBefore = (await storedSave(page))?.xp.total ?? 0;
   await typeCode(page, program("first-sprout", "solution"));
   await runToPass(page);
   await cardOpened(page);
   expect(await sheetButtons(page)).toEqual([KIT_ISLAND_COPY.nextChallenge, KIT_COPY.runAgain, KIT_COPY.close]);
+  const afterSprout = await storedSave(page);
+  if (afterSprout === null) throw new Error("the pass left no save in browser storage");
+  const paid = afterSprout.xp.total - xpBefore;
+  expect(paid, "a first pass pays XP").toBeGreaterThan(0);
+  await expect(results(page).getByText(xpGain(paid), { exact: true })).toBeVisible();
+  await expectTopBar(page, afterSprout);
   await shot(page, "next-a1-card");
   await islandCanvas(page).evaluate((canvas, mark) => Reflect.set(canvas, mark, true), CANVAS_MARK);
 
@@ -161,12 +209,18 @@ test("(a) Next challenge opens Store the Reading in place after First Sprout pas
   await shot(page, "next-a3-running");
   await cardOpened(page);
   await expect(status(page)).toHaveText(KIT_ISLAND_COPY.statusPassed);
+  const afterReading = await storedSave(page);
+  if (afterReading === null) throw new Error("the pass left no save in browser storage");
+  await expectTopBar(page, afterReading);
   await shot(page, "next-a4-passed");
 
   await page.reload();
   await expect(page.getByRole("application", { name: islandSceneLabel("Home Farm") })).toHaveAttribute("aria-busy", "false", { timeout: WORLD_TIMEOUT_MS });
   await expect(page.getByRole("group", { name: goalName(goal) })).toBeVisible();
   expect(new URL(page.url()).searchParams.get("challenge")).toBe("store-the-reading");
+  // Unchanged by the reload: the top bar still reads the save, and the editor opens on the submitted reference.
+  await expectTopBar(page, afterReading);
+  await expect.poll(async () => squeezed(await codeShown(page))).toBe(squeezed(program("store-the-reading", "solution")));
   await shot(page, "next-a5-reload");
   expect(errors, "page or console errors").toEqual([]);
 });
@@ -187,6 +241,7 @@ test("(b) a method challenge: Running until the reply lands, the card 2.8 s afte
   });
   const passed = runToPass(page);
   await expect(plank(page)).toHaveAttribute("data-state", "running");
+  await clipboardFolded(page);
   await shot(page, "next-b1-method-running");
   release();
   const { response, at } = await passed;
@@ -244,7 +299,7 @@ test("(d) CLS stays under 0.1 when a returning player's bare address switches to
     await expect(page.getByRole("group", { name: goalName(goalOf("store-the-reading")) })).toBeVisible();
     expect(new URL(page.url()).search, "the bare address stays bare").toBe("");
     const vitals = await collectVitals(page);
-    const record = { route: ROUTE, seeded: "first-sprout passed", cls: vitals.cls, lcpMs: vitals.lcpMs, cpuSlowdown: "none (layout only)", method: vitals.method };
+    const record = { route: ROUTE, seeded: "first-sprout passed", cls: vitals.cls, cpuSlowdown: "none", method: CLS_METHOD };
     writeFileSync(path.join(SHOTS_DIR, `${viewport.width}-next-d-cls.json`), `${JSON.stringify(record, null, 2)}\n`);
     expect(vitals.cls ?? 0, "CLS").toBeLessThan(CLS_BUDGET);
     expect(errors, "page or console errors").toEqual([]);

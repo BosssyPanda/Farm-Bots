@@ -10,11 +10,12 @@
  * stays busy until then: useResultsDelay), Next challenge to the island's next challenge in place
  * (useNextChallenge; the island's last has none), Close and Escape to the end of the result, the Sky plate to the sky
  * store, the sound plate to the settings store's mute (the audio bus follows it), Tour and Reset view to
- * camera requests for [world]'s camera, the code to the session's editor files through the kit editor,
+ * camera requests for [world]'s camera, the code to the session's editor files through the kit editor (a
+ * challenge opens on its last submitted code from the save, else its starter), the level, XP and coins to the save,
  * and what the clipboard covers to the world insets. The single-letter keys stay on until the Settings
  * switch lands (cut until after the reset).
  */
-import { useCallback, useEffect, useRef, useState, type ReactElement } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from "react";
 import { CODE_AREA_CLASS, CodeLines, type CodeClipboardProps } from "@/components/screens/kit/CodeClipboard";
 import { KIT_COPY } from "@/components/screens/kit/copy";
 import { KitScreen, type KitScreenProps } from "@/components/screens/kit/KitScreen";
@@ -28,12 +29,14 @@ import { selectMuted, toggleMuted, useSettingsStore } from "@/lib/stores/setting
 import { selectSkyCycle, selectSkyTime, selectSkyWeather, setCycle, setTime, setWeather, useSkyStore, type SkyTime } from "@/lib/stores/sky";
 import { codeFontFamily } from "@/lib/ui/fonts";
 import type { KitChallenge } from "@/lib/ui/kit/challenge";
+import { openingFiles } from "@/lib/ui/kit/openingCode";
 import { useClipboardFold, type ClipboardFold } from "@/lib/ui/kit/useClipboardFold";
 import { useScreenKeys } from "@/lib/ui/kit/useScreenKeys";
 import type { KitIsland, KitViewModel } from "@/lib/ui/kit/viewModel";
 import { useMotionPolicy } from "@/lib/ui/motionPolicy";
 import type { RunKitKind } from "@/lib/ui/run/runKit";
 import { useRunKitGetter } from "@/lib/ui/run/runKitContext";
+import { useSaveSnapshot } from "@/lib/ui/saveHooks";
 import { KIT_ISLAND_COPY } from "./copy";
 import { CELEBRATION_PLANK, markedLinesOf, plankOf, printoutOf, resultRows, statusOf } from "./kitProps";
 import { useClipboardInsets } from "./useClipboardInsets";
@@ -90,8 +93,25 @@ function editableFile(files: readonly PlayerFile[], objectiveId: string): Player
   return file;
 }
 
-function useEditorFile(objectiveId: string, starter: readonly PlayerFile[]): EditorFile {
-  const files = useSessionStore(selectEditorFiles(objectiveId)) ?? starter;
+/**
+ * Opens the challenge in the session once the save is read, on its last submitted code, else its starter
+ * (openingFiles), and gives those files for the clipboard to show until the session holds them. A challenge
+ * this session has edits for keeps them (openChallenge). While the save is read: null (the clipboard shows the
+ * starter, and Run waits for the save anyway).
+ */
+function useOpenInSession(challenge: KitChallenge): readonly PlayerFile[] | null {
+  const snapshot = useSaveSnapshot();
+  const opening = useMemo(() => openingFiles(challenge, snapshot), [challenge, snapshot]);
+  const { id } = challenge;
+  useEffect(() => {
+    if (opening !== null) openChallenge({ id, starter: opening });
+  }, [id, opening]);
+  return opening;
+}
+
+/** The session's files for the challenge, or `opening` (what it opens on) until the session holds them. */
+function useEditorFile(objectiveId: string, opening: readonly PlayerFile[]): EditorFile {
+  const files = useSessionStore(selectEditorFiles(objectiveId)) ?? opening;
   const file = editableFile(files, objectiveId);
   const name = file.name;
   const onChange = useCallback((code: string): void => setEditorFile(objectiveId, name, code), [objectiveId, name]);
@@ -217,7 +237,7 @@ function screenProps({ model, run, panels, code, sky, muted, results, onNext }: 
     results: {
       open: results.open,
       rows: resultRows(model.results),
-      xp: null,
+      xp: model.results?.xp ?? null,
       next: onNext === null ? null : { label: KIT_ISLAND_COPY.nextChallenge, onNext },
       againDisabled: plank.disabled,
       onAgain: run.run,
@@ -236,7 +256,7 @@ export function KitIslandScreen({ island, challenges, challengeParam, kitKind }:
     const actual = getKit().kind;
     if (actual !== kitKind) throw new RunKitKindMismatchError(kitKind, actual);
   }, [getKit, kitKind]);
-  useEffect(() => openChallenge(objective), [objective]);
+  const opening = useOpenInSession(objective);
   const root = useRef<HTMLDivElement>(null);
   const onNext = useNextChallenge(opened, getKit, root);
   const run = useKitRun(island, objective);
@@ -248,7 +268,7 @@ export function KitIslandScreen({ island, challenges, challengeParam, kitKind }:
   const fold = useClipboardFold({ busy: model.run.kind === "running" || model.results !== null, root });
   useClipboardInsets(root, fold.folded);
   useKitKeys(model, run, panels, fold, results);
-  const file = useEditorFile(objective.id, objective.starter);
+  const file = useEditorFile(objective.id, opening ?? objective.starter);
   const code = useClipboard(model, file, panels, fold, stampOf(kitKind));
   const sky = useSky(panels);
   const muted = useSettingsStore(selectMuted);

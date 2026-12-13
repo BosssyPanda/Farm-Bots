@@ -4,7 +4,7 @@ import { animate } from "motion/react";
 import { useEffect, useId, useRef, useState, type ReactElement } from "react";
 import { cx } from "@/lib/ui/cx";
 import { StarIcon } from "./icons";
-import { KIT_COPY } from "./copy";
+import { KIT_COPY, xpGain } from "./copy";
 import { pop } from "./kitMotion";
 import { useKitReduced } from "./useKitReduced";
 import styles from "./kit.module.css";
@@ -131,7 +131,7 @@ export function ResultsSheet({ open, rows, xp, next = null, againDisabled = fals
       </ul>
       <p ref={chip} className={cx(s["results-xp"], revealed.xp && s["is-in"])} hidden={gain === 0}>
         <StarIcon />
-        <span>{`+${gain} XP`}</span>
+        <span>{xpGain(gain)}</span>
       </p>
       <div className={cx(s["results-actions"], next !== null && s["has-next"])}>
         {next !== null && <button type="button" className={s["big-btn"]} onClick={next.onNext}>{next.label}</button>}

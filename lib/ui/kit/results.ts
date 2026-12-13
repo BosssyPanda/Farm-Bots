@@ -15,8 +15,8 @@ export interface RunResults {
   readonly rows: readonly ResultRow[];
   /** A method challenge's visible call and what it returned; null on a strategy objective. */
   readonly call: VisibleCall | null;
-  /** No XP until the save carries it (universe plan §7.1). */
-  readonly xp: null;
+  /** What the pass paid (RunDone.reward), for the sheet's chip; null when it paid nothing or has no reward. */
+  readonly xp: number | null;
 }
 
 const LINE_COMMENT = /^\s*\/\//;
@@ -30,7 +30,8 @@ export function runResults(done: RunDone, objective: Pick<CatalogObjective, "sta
     run === null || run.ticks === 0 ? null : { kind: "ticks", ticks: run.ticks, limit: run.tickLimit },
     { kind: "lines", lines: codeLines(done.submission, readOnlyNames(objective)) },
   ];
-  return { rows: rows.filter((row): row is ResultRow => row !== null), call: run?.call ?? null, xp: null };
+  const xp = done.reward !== null && done.reward.xp > 0 ? done.reward.xp : null;
+  return { rows: rows.filter((row): row is ResultRow => row !== null), call: run?.call ?? null, xp };
 }
 
 /**

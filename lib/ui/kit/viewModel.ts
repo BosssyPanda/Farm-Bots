@@ -2,11 +2,13 @@
  * The Foreman's kit view model: one pure mapping from the run controller, the session phase, the save
  * snapshot, the island and objective content, [world]'s playback (useRunPhase, useCropsThisRun) and the run
  * note (backend's runNote, a FIXTURE source until the reconcile) to everything the kit shows. It writes no
- * words and invents no number: a settled run is the note as given, level, coins and lifetime crops are null
- * until the save carries them (universe plan §7.1), and a results row exists only with a real source. The
- * island comes in as data, so the same model serves every island.
+ * words and invents no number: a settled run is the note as given, the level, its XP and the coins are the
+ * save's (backend's topBar, lib/client/saveReadouts.ts; null until the save is read), lifetime crops stay null,
+ * and a results row exists only with a real source. The island comes in as data, so the same model serves
+ * every island.
  */
 import type { CatalogIsland } from "@/fixtures/engine/first-pass/types";
+import { topBar } from "@/lib/client/saveReadouts";
 import type { SessionPhase } from "@/lib/stores/session";
 import type { Diagnostic, RunControllerState, RunDone, SaveSnapshot } from "@/lib/ui/runTypes";
 import { saveGate } from "@/lib/ui/saveStatus";
@@ -77,11 +79,20 @@ export interface KitViewModelInput {
   readonly note: RunNoteSource;
 }
 
+/** The level sign's numbers (components/screens/kit/Signs.tsx LevelSign). */
+export interface KitLevel {
+  readonly level: number;
+  readonly xp: number;
+  readonly xpForNext: number;
+}
+
 export interface KitViewModel {
   readonly island: KitIsland;
   readonly objective: KitObjective | null;
-  readonly level: null;
-  readonly coins: null;
+  /** The save's level and the XP into it out of what it needs (0 at the top level); null until the save is read. */
+  readonly level: KitLevel | null;
+  /** The save's coins; null until the save is read. */
+  readonly coins: number | null;
   readonly lifetimeCrops: null;
   readonly cropsThisRun: number | null;
   readonly run: KitRunState;
@@ -104,11 +115,13 @@ const NO_DIAGNOSTICS: readonly Diagnostic[] = Object.freeze([]);
 export function buildKitViewModel(input: KitViewModelInput): KitViewModel {
   const run = runState(input);
   const done = input.controller.phase === "done" ? input.controller : null;
+  const gate = saveGate(input.save);
+  const bar = topBar(gate.kind === "ready" ? gate.save : null);
   return {
     island: input.island,
     objective: input.objective === null ? null : kitObjective(input.objective),
-    level: null,
-    coins: null,
+    level: bar === null ? null : { level: bar.level, xp: bar.into, xpForNext: bar.needed },
+    coins: bar === null ? null : bar.coins,
     lifetimeCrops: null,
     cropsThisRun: input.cropsThisRun,
     run,

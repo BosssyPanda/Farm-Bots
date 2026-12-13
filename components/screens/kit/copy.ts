@@ -38,6 +38,8 @@ export const KIT_COPY = {
   // DRAFT: accessible names and the dash reading
   levelGroup: "Level and experience",
   experience: "Experience",
+  /** DRAFT: the level sign's line at the top level (50), where no XP is needed. */
+  topLevel: "Top level",
   notCounted: "not counted yet",
   coins: "Coins",
   crops: "Crops harvested",
@@ -70,6 +72,11 @@ export type WeatherPreset = (typeof WEATHER_OPTIONS)[number]["value"];
 
 /** DRAFT: the dash a null value shows. */
 export const DASH = "—";
+
+/** DRAFT: the pass sheet's XP chip, "+{xp} XP" (what the pass paid). */
+export function xpGain(xp: number): string {
+  return `+${xp} XP`;
+}
 
 /** DRAFT: the goal sign's accessible name, "Goal: {goal line}"; Next challenge moves the focus to the sign. */
 export function goalName(goal: string): string {

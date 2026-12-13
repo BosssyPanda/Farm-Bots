@@ -94,8 +94,10 @@ export function LevelSign({ level, reduced = false }: LevelSignProps): ReactElem
     if (!changed || noMotion || node === null) return;
     return playFrames(node, BOUNCE_FRAMES, { duration: BOUNCE_MS, ease: EASE_OUT });
   }, [bounce, noMotion]);
-  const text = shown === null ? null : `${shown.xp} of ${shown.xpForNext} XP`;
-  const fill = shown === null ? 0 : Math.min(1, Math.max(0, shown.xp / shown.xpForNext));
+  // At the top level nothing more is needed: the bar stays full and has no range to report.
+  const top = shown !== null && shown.xpForNext === 0;
+  const text = shown === null ? null : top ? KIT_COPY.topLevel : `${shown.xp} of ${shown.xpForNext} XP`;
+  const fill = shown === null ? 0 : top ? 1 : Math.min(1, Math.max(0, shown.xp / shown.xpForNext));
   const name = shown === null || text === null ? `Level: ${KIT_COPY.notCounted}` : `Level ${shown.level}, ${text}`;
   return (
     <div className={cx(s.pill, s.level)} role="group" aria-label={name} data-kit-part="level">
@@ -104,10 +106,10 @@ export function LevelSign({ level, reduced = false }: LevelSignProps): ReactElem
         <span className={s["hex-num"]}>{shown === null ? DASH : shown.level}</span>
       </div>
       <div className={s.xp}>
-        <p className={s["xp-label"]} aria-hidden="true">{shown === null ? DASH : `${shown.xp} / ${shown.xpForNext} XP`}</p>
+        <p className={s["xp-label"]} aria-hidden="true">{shown === null ? DASH : top ? KIT_COPY.topLevel : `${shown.xp} / ${shown.xpForNext} XP`}</p>
         <div
           className={s["xp-track"]}
-          {...(shown === null || text === null
+          {...(shown === null || text === null || top
             ? { "aria-hidden": true }
             : { role: "progressbar", "aria-label": KIT_COPY.experience, "aria-valuemin": 0, "aria-valuemax": shown.xpForNext, "aria-valuenow": shown.xp, "aria-valuetext": text })}
         >

@@ -16,6 +16,6 @@
     "tickLimit": 600
   },
   "fakes": [
-    { "name": "four-tiles", "why": "Sets the count to 4: the loop plants (0, 0) to (3, 0), one tile short of the goal." }
+    { "name": "four-tiles", "why": "Sets the count to 4: the loop plants (0, 0) to (3, 0), one tile short of the goal.", "fails": "matches-goal" }
   ]
 }

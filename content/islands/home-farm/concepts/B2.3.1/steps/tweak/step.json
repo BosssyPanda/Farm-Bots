@@ -16,6 +16,6 @@
     "tickLimit": 600
   },
   "fakes": [
-    { "name": "wrong-crop", "why": "Plants carrot on (2, 0): a real crop name, but not the corn the goal asks for." }
+    { "name": "wrong-crop", "why": "Plants carrot on (2, 0): a real crop name, but not the corn the goal asks for.", "fails": "matches-goal" }
   ]
 }

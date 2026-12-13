@@ -20,6 +20,6 @@
     "tickLimit": 600
   },
   "fakes": [
-    { "name": "runs-five-times", "why": "Starts i at 0 but also changes the test to i <= 4, so the loop runs 5 times and plants (4, 0) too." }
+    { "name": "runs-five-times", "why": "Starts i at 0 but also changes the test to i <= 4, so the loop runs 5 times and plants (4, 0) too.", "fails": "matches-goal" }
   ]
 }

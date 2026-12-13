@@ -19,7 +19,7 @@
     "tickLimit": 600
   },
   "fakes": [
-    { "name": "four-moves", "why": "The loop runs 4 times, so the pumpkin lands one tile short, on (4, 0)." },
-    { "name": "three-plain-moves", "why": "No loop: 3 plain moves are all that fit in 3 lines, so the pumpkin lands on (3, 0)." }
+    { "name": "four-moves", "why": "The loop runs 4 times, so the pumpkin lands one tile short, on (4, 0).", "fails": "matches-goal" },
+    { "name": "three-plain-moves", "why": "No loop: 3 plain moves are all that fit in 3 lines, so the pumpkin lands on (3, 0).", "fails": "matches-goal" }
   ]
 }

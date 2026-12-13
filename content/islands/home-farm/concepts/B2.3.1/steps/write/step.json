@@ -18,7 +18,7 @@
     "tickLimit": 600
   },
   "fakes": [
-    { "name": "wrong-crop", "why": "Plants wheat on (3, 0) where the goal asks for pumpkin." },
-    { "name": "moves-first", "why": "Moves east once more before planting, out of habit from the earlier lines, so the pumpkin lands on (4, 0) and (3, 0) stays empty." }
+    { "name": "wrong-crop", "why": "Plants wheat on (3, 0) where the goal asks for pumpkin.", "fails": "matches-goal" },
+    { "name": "moves-first", "why": "Moves east once more before planting, out of habit from the earlier lines, so the pumpkin lands on (4, 0) and (3, 0) stays empty.", "fails": "matches-goal" }
   ]
 }

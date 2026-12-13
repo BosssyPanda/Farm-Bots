@@ -1,0 +1,36 @@
+{
+  "id": "B2.1.3/fill",
+  "kind": "fill",
+  "concept": "B2.1.3",
+  "title": "Try and Catch",
+  "wrapper": "none",
+  "goal": "The method seeds hands back the number in the text, or 0 when the text is not a number. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "seeds",
+    "params": [
+      "String"
+    ],
+    "returns": "int",
+    "args": [
+      "9z"
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "try"
+      ],
+      "otherwise": "The lines that might fail go in a block that starts with 1 word. Type that word."
+    },
+    {
+      "accepted": [
+        "catch"
+      ],
+      "otherwise": "This block runs when a line in the try block fails. Type the word that starts it."
+    }
+  ]
+}

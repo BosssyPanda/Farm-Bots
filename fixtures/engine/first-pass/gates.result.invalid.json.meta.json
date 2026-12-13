@@ -1,0 +1,6 @@
+{
+  "label": "fixture: gate result, a loop in the circuit",
+  "removedBy": "integration PR: backend's lib/runtimes/sql and lib/runtimes/logic",
+  "provenance": "backend handoff 1b fixtures/gates.result.invalid.json (sha256 6233639096037e97d509ddce198801781a26dcf98e5172ae0af051b0ec91579f), unwrapped; its fixture label: FIXTURE (hand-made by the backend lane for handoff 1b, 2026-12-08): shapes are real, values are examples",
+  "sha256": "079868a1e5941d533f1ed284ac628700ac703d0ca2cc767c8046f24d269ced1f"
+}

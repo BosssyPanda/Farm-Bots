@@ -1,0 +1,13 @@
+{
+  "v": 1,
+  "objectiveId": "harvest-totals",
+  "status": "sql_error",
+  "verdict": null,
+  "preview": null,
+  "error": {
+    "message": "near \"FORM\": syntax error",
+    "line": 2,
+    "column": 1
+  },
+  "elapsedMs": 6
+}

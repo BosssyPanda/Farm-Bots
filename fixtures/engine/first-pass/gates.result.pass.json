@@ -1,0 +1,96 @@
+{
+  "v": 1,
+  "objectiveId": "half-adder",
+  "status": "ok",
+  "verdict": {
+    "passed": true,
+    "checks": [
+      {
+        "id": "matches-truth-table",
+        "passed": true,
+        "message": null
+      },
+      {
+        "id": "gate-count",
+        "passed": true,
+        "message": null
+      }
+    ],
+    "cases": {
+      "passed": 4,
+      "total": 4
+    },
+    "codeHash": "dd700ea33f7c39be172f2f10965ba5f16544b8075c22ed2d09354b478d32d2d9",
+    "seed": null
+  },
+  "truthTable": {
+    "inputs": [
+      "A",
+      "B"
+    ],
+    "outputs": [
+      "SUM",
+      "CARRY"
+    ],
+    "rows": [
+      {
+        "in": [
+          0,
+          0
+        ],
+        "expected": [
+          0,
+          0
+        ],
+        "got": [
+          0,
+          0
+        ]
+      },
+      {
+        "in": [
+          0,
+          1
+        ],
+        "expected": [
+          1,
+          0
+        ],
+        "got": [
+          1,
+          0
+        ]
+      },
+      {
+        "in": [
+          1,
+          0
+        ],
+        "expected": [
+          1,
+          0
+        ],
+        "got": [
+          1,
+          0
+        ]
+      },
+      {
+        "in": [
+          1,
+          1
+        ],
+        "expected": [
+          0,
+          1
+        ],
+        "got": [
+          0,
+          1
+        ]
+      }
+    ]
+  },
+  "gateCount": 2,
+  "problems": []
+}

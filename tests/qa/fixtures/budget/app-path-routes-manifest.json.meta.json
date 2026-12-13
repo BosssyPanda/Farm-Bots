@@ -1,0 +1,6 @@
+{
+  "label": "fixture: hand-made Next 15.5 build manifest for the budget unit test",
+  "removedBy": "never: a permanent unit-test input for scripts/budget.mjs, not app data",
+  "provenance": "Hand-written by the [qa] helper on 2026-12-07; same shape as .next/app-path-routes-manifest.json from next build 15.5.29, with invented chunk names",
+  "sha256": "abd95c035878e5032340fa451fefbe715f33339350d1a3d82b3d3610109cadf9"
+}

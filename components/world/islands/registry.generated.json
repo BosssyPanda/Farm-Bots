@@ -1,0 +1,242 @@
+{
+  "registryVersion": 1,
+  "generatedBy": "scripts/world/registry.mjs (npm run world:registry); do not edit by hand",
+  "catalog": "fixtures/engine/first-pass/catalog.json",
+  "catalogVersion": 1,
+  "islands": [
+    {
+      "id": "home-farm",
+      "name": "Home Farm",
+      "order": 1,
+      "goal": "Fields won't plant themselves.",
+      "hlOnly": false,
+      "objectives": [
+        "first-sprout",
+        "store-the-reading",
+        "split-the-harvest",
+        "valve-check",
+        "decode-the-code",
+        "ripeness-check",
+        "threshold-flag",
+        "classify-moisture",
+        "field-grader",
+        "the-long-rows",
+        "sum-the-row",
+        "sweep-the-field",
+        "field-pattern",
+        "harvest-til-done",
+        "count-the-digits",
+        "write-a-helper",
+        "boolean-helper",
+        "compose-helpers",
+        "name-scan"
+      ],
+      "world": {
+        "v": 1,
+        "id": "home-farm",
+        "anchor": {
+          "x": 0,
+          "z": 0
+        },
+        "radius": 12.5,
+        "model": null,
+        "mapProxy": null,
+        "approach": [],
+        "music": null,
+        "unlock": null
+      }
+    },
+    {
+      "id": "market-town",
+      "name": "Market Town",
+      "order": 2,
+      "goal": "Stalls are chaos. Sort them.",
+      "hlOnly": false,
+      "objectives": [
+        "stock-the-stall",
+        "field-stats",
+        "threshold-count",
+        "improving-scores",
+        "clamp-the-signal",
+        "pass-the-tokens",
+        "find-the-crop",
+        "fast-market",
+        "tidy-the-stalls",
+        "pick-the-best",
+        "grid-totals"
+      ],
+      "world": {
+        "v": 1,
+        "id": "market-town",
+        "anchor": {
+          "x": -52,
+          "z": -18
+        },
+        "radius": 12.5,
+        "model": null,
+        "mapProxy": null,
+        "approach": [],
+        "music": null,
+        "unlock": null
+      }
+    },
+    {
+      "id": "harbor-warehouse",
+      "name": "Harbor Warehouse",
+      "order": 3,
+      "goal": "Crates in, crates out.",
+      "hlOnly": false,
+      "objectives": [],
+      "world": {
+        "v": 1,
+        "id": "harbor-warehouse",
+        "anchor": {
+          "x": -35,
+          "z": -37
+        },
+        "radius": 12.5,
+        "model": null,
+        "mapProxy": null,
+        "approach": [],
+        "music": null,
+        "unlock": null
+      }
+    },
+    {
+      "id": "clockwork-workshop",
+      "name": "Clockwork Workshop",
+      "order": 4,
+      "goal": "Machines need blueprints.",
+      "hlOnly": false,
+      "objectives": [],
+      "world": {
+        "v": 1,
+        "id": "clockwork-workshop",
+        "anchor": {
+          "x": -12.5,
+          "z": -47
+        },
+        "radius": 12.5,
+        "model": null,
+        "mapProxy": null,
+        "approach": [],
+        "music": null,
+        "unlock": null
+      }
+    },
+    {
+      "id": "archive-tower",
+      "name": "Archive Tower",
+      "order": 5,
+      "goal": "Every harvest gets recorded.",
+      "hlOnly": false,
+      "objectives": [],
+      "world": {
+        "v": 1,
+        "id": "archive-tower",
+        "anchor": {
+          "x": 12.5,
+          "z": -47
+        },
+        "radius": 12.5,
+        "model": null,
+        "mapProxy": null,
+        "approach": [],
+        "music": null,
+        "unlock": null
+      }
+    },
+    {
+      "id": "signal-lighthouse",
+      "name": "Signal Lighthouse",
+      "order": 6,
+      "goal": "Talk to ships in ones and zeros.",
+      "hlOnly": false,
+      "objectives": [],
+      "world": {
+        "v": 1,
+        "id": "signal-lighthouse",
+        "anchor": {
+          "x": 35,
+          "z": -37
+        },
+        "radius": 12.5,
+        "model": null,
+        "mapProxy": null,
+        "approach": [],
+        "music": null,
+        "unlock": null
+      }
+    },
+    {
+      "id": "windmill-works",
+      "name": "Windmill Works",
+      "order": 7,
+      "goal": "Keep the mill turning.",
+      "hlOnly": false,
+      "objectives": [],
+      "world": {
+        "v": 1,
+        "id": "windmill-works",
+        "anchor": {
+          "x": 52,
+          "z": -18
+        },
+        "radius": 12.5,
+        "model": null,
+        "mapProxy": null,
+        "approach": [],
+        "music": null,
+        "unlock": null
+      }
+    },
+    {
+      "id": "hedge-maze",
+      "name": "Hedge Maze",
+      "order": 8,
+      "goal": "Find the way out. Then find it faster.",
+      "hlOnly": true,
+      "objectives": [
+        "mastery-garden",
+        "recursive-factorial",
+        "recursive-power"
+      ],
+      "world": {
+        "v": 1,
+        "id": "hedge-maze",
+        "anchor": {
+          "x": -18,
+          "z": -96
+        },
+        "radius": 12.5,
+        "model": null,
+        "mapProxy": null,
+        "approach": [],
+        "music": null,
+        "unlock": null
+      }
+    },
+    {
+      "id": "observatory",
+      "name": "Observatory",
+      "order": 9,
+      "goal": "Predict the harvest before it happens.",
+      "hlOnly": true,
+      "objectives": [],
+      "world": {
+        "v": 1,
+        "id": "observatory",
+        "anchor": {
+          "x": 18,
+          "z": -96
+        },
+        "radius": 12.5,
+        "model": null,
+        "mapProxy": null,
+        "approach": [],
+        "music": null,
+        "unlock": null
+      }
+    }
+  ]
+}

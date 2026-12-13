@@ -1,0 +1,6 @@
+{
+  "label": "fixture: real engine envelope 6b123dcf32b97d19",
+  "removedBy": "chore/m2-reconcile (real runs replace handoff fixtures)",
+  "provenance": "engine 7d4b440 · engineHash 6b123dcf32b97d19 · Corretto 17.0.21.1 · contract handoff 1 · 2026-12-07",
+  "sha256": "45b5f30269b1d8b45980b489d5721f71c600eef871a87d0ea496aae1ccbb8c80"
+}

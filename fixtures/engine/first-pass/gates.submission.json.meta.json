@@ -1,0 +1,6 @@
+{
+  "label": "fixture: a Signal Lighthouse half-adder circuit",
+  "removedBy": "integration PR: backend's lib/runtimes/sql and lib/runtimes/logic",
+  "provenance": "backend handoff 1b fixtures/gates.submission.json (sha256 31c26336936c4c5f481a65b6d40768a8290a71b58270f69dbb94cfa106905c29), unwrapped; its fixture label: FIXTURE (hand-made by the backend lane for handoff 1b, 2026-12-08): shapes are real, values are examples",
+  "sha256": "46daeb025506603fd028219917fd6434e70bd244eeb2d91024577d810560bcd5"
+}

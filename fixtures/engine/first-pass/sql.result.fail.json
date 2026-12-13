@@ -1,0 +1,55 @@
+{
+  "v": 1,
+  "objectiveId": "harvest-totals",
+  "status": "ok",
+  "verdict": {
+    "passed": false,
+    "checks": [
+      {
+        "id": "same-columns",
+        "passed": true,
+        "message": null
+      },
+      {
+        "id": "same-rows",
+        "passed": true,
+        "message": null
+      },
+      {
+        "id": "row-order",
+        "passed": false,
+        "message": "Wrong order. On the visible tables your rows came out as WHEAT, CORN, PUMPKIN; sort them by total, largest first: PUMPKIN, CORN, WHEAT."
+      }
+    ],
+    "cases": {
+      "passed": 0,
+      "total": 4
+    },
+    "codeHash": "b3b5ba9136f7f628fb4a5e98d9cd3dfddf8e8862bdc85cae8bd03dabd56f530d",
+    "seed": 4127003518
+  },
+  "preview": {
+    "columns": [
+      "crop",
+      "total"
+    ],
+    "rows": [
+      [
+        "WHEAT",
+        17
+      ],
+      [
+        "CORN",
+        24
+      ],
+      [
+        "PUMPKIN",
+        31
+      ]
+    ],
+    "rowCount": 3,
+    "truncated": false
+  },
+  "error": null,
+  "elapsedMs": 35
+}

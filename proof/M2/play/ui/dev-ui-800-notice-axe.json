@@ -1,0 +1,12 @@
+{
+  "critical": 0,
+  "serious": 0,
+  "moderate": 2,
+  "minor": 0,
+  "rules": [
+    "moderate: landmark-one-main (1)",
+    "moderate: region (2)"
+  ],
+  "passes": 22,
+  "incomplete": []
+}

@@ -1,0 +1,6 @@
+{
+  "label": "fixture: an Archive Tower SQL submission",
+  "removedBy": "integration PR: backend's lib/runtimes/sql and lib/runtimes/logic",
+  "provenance": "backend handoff 1b fixtures/sql.submission.json (sha256 6c31c24209d32499b9c90c06aa2a85cfb9b73a57210900cef49a704cdde376cd), unwrapped; its fixture label: FIXTURE (hand-made by the backend lane for handoff 1b, 2026-12-08): shapes are real, values are examples",
+  "sha256": "aea7e179fc4e2fcda84c8e02ce519b49a7604fd9bc9b63ed34480882b427038c"
+}

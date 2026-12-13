@@ -1,0 +1,74 @@
+[
+  {
+    "id": "home-farm",
+    "name": "Home Farm",
+    "order": 1,
+    "goal": "Fields won't plant themselves.",
+    "hlOnly": false,
+    "objectives": []
+  },
+  {
+    "id": "market-town",
+    "name": "Market Town",
+    "order": 2,
+    "goal": "Stalls are chaos. Sort them.",
+    "hlOnly": false,
+    "objectives": []
+  },
+  {
+    "id": "harbor-warehouse",
+    "name": "Harbor Warehouse",
+    "order": 3,
+    "goal": "Crates in, crates out.",
+    "hlOnly": false,
+    "objectives": []
+  },
+  {
+    "id": "clockwork-workshop",
+    "name": "Clockwork Workshop",
+    "order": 4,
+    "goal": "Machines need blueprints.",
+    "hlOnly": false,
+    "objectives": []
+  },
+  {
+    "id": "archive-tower",
+    "name": "Archive Tower",
+    "order": 5,
+    "goal": "Every harvest gets recorded.",
+    "hlOnly": false,
+    "objectives": []
+  },
+  {
+    "id": "signal-lighthouse",
+    "name": "Signal Lighthouse",
+    "order": 6,
+    "goal": "Talk to ships in ones and zeros.",
+    "hlOnly": false,
+    "objectives": []
+  },
+  {
+    "id": "windmill-works",
+    "name": "Windmill Works",
+    "order": 7,
+    "goal": "Keep the mill turning.",
+    "hlOnly": false,
+    "objectives": []
+  },
+  {
+    "id": "hedge-maze",
+    "name": "Hedge Maze",
+    "order": 8,
+    "goal": "Find the way out. Then find it faster.",
+    "hlOnly": true,
+    "objectives": []
+  },
+  {
+    "id": "observatory",
+    "name": "Observatory",
+    "order": 9,
+    "goal": "Predict the harvest before it happens.",
+    "hlOnly": true,
+    "objectives": []
+  }
+]

@@ -1,0 +1,46 @@
+{
+  "v": 1,
+  "objectiveId": "half-adder",
+  "circuit": {
+    "inputs": [
+      {
+        "id": "A",
+        "label": "A"
+      },
+      {
+        "id": "B",
+        "label": "B"
+      }
+    ],
+    "gates": [
+      {
+        "id": "g1",
+        "type": "XOR",
+        "in": [
+          "A",
+          "B"
+        ]
+      },
+      {
+        "id": "g2",
+        "type": "AND",
+        "in": [
+          "A",
+          "B"
+        ]
+      }
+    ],
+    "outputs": [
+      {
+        "id": "SUM",
+        "label": "SUM",
+        "from": "g1"
+      },
+      {
+        "id": "CARRY",
+        "label": "CARRY",
+        "from": "g2"
+      }
+    ]
+  }
+}

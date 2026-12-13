@@ -1,0 +1,6 @@
+{
+  "label": "fixture: SQL result, rows in the wrong order",
+  "removedBy": "integration PR: backend's lib/runtimes/sql and lib/runtimes/logic",
+  "provenance": "backend handoff 1b fixtures/sql.result.fail.json (sha256 e130eb56cf6017955fa34689d7059af206174385c76a23ccc0f3fe193911877b), unwrapped; its fixture label: FIXTURE (hand-made by the backend lane for handoff 1b, 2026-12-08): shapes are real, values are examples",
+  "sha256": "df6529df74a3b2b2e8310afbbb9e1e8f1d20024a80e502336907e456ea2e56d6"
+}

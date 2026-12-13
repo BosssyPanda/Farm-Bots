@@ -1,0 +1,14 @@
+{
+  "v": 1,
+  "id": "archive-tower",
+  "anchor": {
+    "x": 12.5,
+    "z": -47
+  },
+  "radius": 12.5,
+  "model": null,
+  "mapProxy": null,
+  "approach": [],
+  "music": null,
+  "unlock": null
+}

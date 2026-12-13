@@ -1,0 +1,14 @@
+{
+  "v": 1,
+  "objectiveId": "half-adder",
+  "status": "invalid_circuit",
+  "verdict": null,
+  "truthTable": null,
+  "gateCount": 2,
+  "problems": [
+    {
+      "id": "g1",
+      "message": "g1 feeds back into itself through g2. A circuit cannot loop: connect each gate only to inputs or earlier gates."
+    }
+  ]
+}

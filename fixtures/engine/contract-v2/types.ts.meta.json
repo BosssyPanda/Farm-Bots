@@ -1,0 +1,6 @@
+{
+  "label": "types: contract v2 stub, backend contract handoff 1 (types only; @unstable parts may change)",
+  "removedBy": "chore/m2-reconcile (lib/runner/contract.ts replaces the stub; conformance test)",
+  "provenance": "backend contract handoff 1 types/contract.ts (sha256 b3d0aef80cde520d098413f00c3275550d822e08c583a2c7a6332155f842246c), engine 7d4b440, 2026-12-07",
+  "sha256": "54ec95efa54ed7bda99bbbce7e78b2c2c51d971464ae8d9a2a057c2296967044"
+}

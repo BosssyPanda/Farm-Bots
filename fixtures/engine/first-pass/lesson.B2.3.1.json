@@ -1,0 +1,47 @@
+{
+  "code": "B2.3.1",
+  "island": "home-farm",
+  "title": "Steps in order",
+  "whyHere": "Bossy's drone does exactly what you write, one line after another. Planting the right tiles starts with putting the lines in the right order.",
+  "explain": "A program is a list of instructions. Java runs them in **sequence**: the first line, then the second, then the third, from the top down. Each line finishes before the next one starts.\n\nOrder matters. `drone.moveEast();` and then `drone.plant(Crop.WHEAT);` plants wheat one tile east of where Bossy started. Swap the two lines and the wheat lands on the starting tile instead.",
+  "example": {
+    "kind": "java",
+    "wrapper": "strategy-body",
+    "files": [
+      {
+        "name": "Strategy.java",
+        "content": "drone.moveEast();\ndrone.plant(Crop.WHEAT);\ndrone.moveEast();\ndrone.plant(Crop.CORN);\n",
+        "readOnly": true
+      }
+    ],
+    "output": null
+  },
+  "walkthrough": [
+    {
+      "line": 1,
+      "text": "Bossy moves one tile east, from (0, 0) to (1, 0).",
+      "values": {
+        "drone.x()": "1"
+      }
+    },
+    {
+      "line": 2,
+      "text": "Wheat goes on (1, 0), the tile under Bossy."
+    },
+    {
+      "line": 3,
+      "text": "Bossy moves on to (2, 0).",
+      "values": {
+        "drone.x()": "2"
+      }
+    },
+    {
+      "line": 4,
+      "text": "Corn goes on (2, 0)."
+    }
+  ],
+  "watchOut": [
+    "Planting before moving puts the crop on the tile Bossy stands on, not the next one.",
+    "Each moveEast() moves exactly one tile. To go 3 tiles east, the move has to happen 3 times."
+  ]
+}

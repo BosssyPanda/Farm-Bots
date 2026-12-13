@@ -88,14 +88,11 @@ const threeVersion = (): string =>
   (JSON.parse(readFileSync(path.join(process.cwd(), "node_modules/three/package.json"), "utf8")) as { version: string })
     .version;
 
-const baseline: Baseline = {
-  capturedAt: new Date().toISOString(),
-  base: git(["rev-parse", "--short", "HEAD"]),
-  three: threeVersion(),
-  machineStart: sampleMachine(QUIET),
-  viewports: [],
-  thirdPartyOrigins: [],
-};
+/**
+ * Filled in by beforeAll, and only when RECORD is set: sampling git, sysctl and
+ * vm_stat takes about 10 s, and every Playwright run loads this file.
+ */
+let baseline: Baseline;
 const thirdParty = new Set<string>();
 
 /** openV1 that records every third-party origin into this baseline. */
@@ -113,6 +110,14 @@ test.describe.configure({ mode: "serial" });
 
 test.beforeAll(() => {
   if (!RECORD) return;
+  baseline = {
+    capturedAt: new Date().toISOString(),
+    base: git(["rev-parse", "--short", "HEAD"]),
+    three: threeVersion(),
+    machineStart: sampleMachine(QUIET),
+    viewports: [],
+    thirdPartyOrigins: [],
+  };
   mkdirSync(WORK, { recursive: true });
   mkdirSync(SCREENS, { recursive: true });
 });

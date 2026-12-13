@@ -1,0 +1,52 @@
+{
+  "pages": {
+    "/layout": [
+      "static/chunks/webpack-a1.js",
+      "static/chunks/main-app-b2.js",
+      "static/css/root-c3.css",
+      "static/chunks/app/layout-d4.js"
+    ],
+    "/error": [
+      "static/chunks/webpack-a1.js",
+      "static/chunks/main-app-b2.js",
+      "static/chunks/app/error-e5.js"
+    ],
+    "/page": [
+      "static/chunks/webpack-a1.js",
+      "static/chunks/main-app-b2.js",
+      "static/chunks/v1-scene-f6.js",
+      "static/chunks/app/page-g7.js"
+    ],
+    "/dev/layout": [
+      "static/chunks/webpack-a1.js",
+      "static/chunks/main-app-b2.js",
+      "static/chunks/app/dev/layout-h8.js"
+    ],
+    "/dev/ui/page": [
+      "static/chunks/webpack-a1.js",
+      "static/chunks/main-app-b2.js",
+      "static/css/gallery-i9.css",
+      "static/chunks/app/dev/ui/page-j0.js"
+    ],
+    "/(game)/layout": [
+      "static/chunks/webpack-a1.js",
+      "static/chunks/main-app-b2.js",
+      "static/chunks/app/(game)/layout-k1.js"
+    ],
+    "/(game)/map/page": [
+      "static/chunks/webpack-a1.js",
+      "static/chunks/main-app-b2.js",
+      "static/chunks/app/(game)/map/page-l2.js"
+    ],
+    "/_not-found/page": [
+      "static/chunks/webpack-a1.js",
+      "static/chunks/main-app-b2.js",
+      "static/chunks/app/_not-found/page-m3.js"
+    ],
+    "/api/run/route": [
+      "static/chunks/webpack-a1.js",
+      "static/chunks/main-app-b2.js",
+      "static/chunks/app/api/run/route-n4.js"
+    ]
+  }
+}

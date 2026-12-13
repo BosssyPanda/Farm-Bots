@@ -1,0 +1,6 @@
+{
+  "label": "fixture: gate result, CARRY built with OR",
+  "removedBy": "integration PR: backend's lib/runtimes/sql and lib/runtimes/logic",
+  "provenance": "backend handoff 1b fixtures/gates.result.fail.json (sha256 4ef8afb57c63340b8bc7665f99bc14e265ffdcb2b471e8061ef2f7498b1212b5), unwrapped; its fixture label: FIXTURE (hand-made by the backend lane for handoff 1b, 2026-12-08): shapes are real, values are examples",
+  "sha256": "0861d81748599ad41dfbd3ef7bea3169a74d64c4b8ca67703faabdebc68597d1"
+}

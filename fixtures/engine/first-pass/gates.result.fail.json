@@ -1,0 +1,96 @@
+{
+  "v": 1,
+  "objectiveId": "half-adder",
+  "status": "ok",
+  "verdict": {
+    "passed": false,
+    "checks": [
+      {
+        "id": "matches-truth-table",
+        "passed": false,
+        "message": "Wrong output. For A = 0 and B = 1 your CARRY is 1; it should be 0. CARRY is 1 only when both inputs are 1."
+      },
+      {
+        "id": "gate-count",
+        "passed": true,
+        "message": null
+      }
+    ],
+    "cases": {
+      "passed": 2,
+      "total": 4
+    },
+    "codeHash": "68c05d0200179432e1164776a73231da40138a534e92a17cad73614633194869",
+    "seed": null
+  },
+  "truthTable": {
+    "inputs": [
+      "A",
+      "B"
+    ],
+    "outputs": [
+      "SUM",
+      "CARRY"
+    ],
+    "rows": [
+      {
+        "in": [
+          0,
+          0
+        ],
+        "expected": [
+          0,
+          0
+        ],
+        "got": [
+          0,
+          0
+        ]
+      },
+      {
+        "in": [
+          0,
+          1
+        ],
+        "expected": [
+          1,
+          0
+        ],
+        "got": [
+          1,
+          1
+        ]
+      },
+      {
+        "in": [
+          1,
+          0
+        ],
+        "expected": [
+          1,
+          0
+        ],
+        "got": [
+          1,
+          1
+        ]
+      },
+      {
+        "in": [
+          1,
+          1
+        ],
+        "expected": [
+          0,
+          1
+        ],
+        "got": [
+          0,
+          1
+        ]
+      }
+    ]
+  },
+  "gateCount": 2,
+  "problems": []
+}

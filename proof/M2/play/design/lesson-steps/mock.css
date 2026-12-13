@@ -1,0 +1,156 @@
+/*
+ * MOCK-UP of the lesson step screen (founder line 151): static page, not game code. Two layouts, A and B, for the
+ * four browser and server step kinds. Every colour, border, shadow and type size is the Foreman's kit's
+ * (components/screens/kit/kit.module.css, the "Foreman's kit" section, and resultsBoard.module.css): ink #2B1D14,
+ * paper #FAF4E6, cream letters #FFF6E3 on the plank, labels #6B5A4A, the tag's red #B4401F, the stamp's green
+ * #2F7D3A, gold #FFD27A. Hard shadows only, no blur, no glass.
+ */
+@font-face { font-family: 'Fredoka'; src: url('../../../../../lib/ui/font-files/fredoka-latin.woff2') format('woff2'); font-weight: 300 700; }
+@font-face { font-family: 'Instrument Sans'; src: url('../../../../../lib/ui/font-files/instrument-sans-latin.woff2') format('woff2'); font-weight: 400 700; }
+@font-face { font-family: 'JetBrains Mono'; src: url('../../../../../lib/ui/font-files/jetbrains-mono-latin.woff2') format('woff2'); font-weight: 100 800; }
+
+:root {
+  --ink: #2B1D14;
+  --paper: #FAF4E6;
+  --muted: #6B5A4A;
+  --cream: #FFF6E3;
+  --gold: #FFD27A;
+  --red: #B4401F;
+  --green: #2F7D3A;
+  --leaf: #4FA63A;
+  --rope: #DCC79E;
+  --plank: linear-gradient(#95623A 0 32%, #6B4528 32% 35%, #8D5C36 35% 66%, #6B4528 66% 69%, #855631 69% 100%);
+  --display: 'Fredoka', ui-rounded, system-ui, sans-serif;
+  --sans: 'Instrument Sans', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; }
+body { font-family: var(--display); color: var(--ink); background: #1b1420; }
+button { font: inherit; color: inherit; }
+
+/* the island picture comes from capture.mjs; without it the page shows a golden-hour sky so it still reads */
+.screen { position: relative; width: 100vw; height: 100vh; overflow: hidden; background: linear-gradient(#F0A584, #E48A8F 55%, #C9A3C7); background-size: 100% 100%; background-repeat: no-repeat; }
+
+/* the MOCK-UP mark: the kit's red tag, small, centred on the top edge */
+.mock-mark {
+  position: absolute; z-index: 50; top: 4px; left: 50%; transform: translateX(-50%);
+  padding: 2px 10px; background: var(--paper); border: 2px solid var(--red); border-radius: 3px;
+  font: 700 12px/16px var(--display); letter-spacing: 0.06em; text-transform: uppercase; color: var(--red); white-space: nowrap;
+}
+
+/* ---- the walk: 5 pegs, done green, this step gold, the rest paper ---- */
+.pegs { display: inline-flex; gap: 5px; vertical-align: middle; }
+.pegs i { width: 14px; height: 14px; border: 2px solid var(--ink); border-radius: 2px; background: var(--paper); }
+.pegs i.done { background: var(--leaf); }
+.pegs i.now { background: var(--gold); box-shadow: 0 0 0 2px var(--ink); }
+.walk-label { font: 700 13px/1 var(--display); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+
+/* ---- A: the work ticket, paper on one string from the top edge, like the challenge's goal ticket ---- */
+.ticket {
+  position: absolute; z-index: 5; top: 24px; left: 206px; max-width: 664px;
+  padding: 8px 8px 9px 14px; background: var(--paper); border: 3px solid var(--ink); border-radius: 3px;
+  box-shadow: 0 4px 0 var(--ink); transform: rotate(0.6deg); transform-origin: 50% -24px;
+}
+.ticket::before { content: ''; position: absolute; bottom: 100%; left: 50%; width: 2px; height: 44px; margin: 0 0 3px -1px; background: var(--rope); box-shadow: inset -1px 0 0 #B39B6E, 0 0 0 1px rgba(43, 29, 20, 0.35); }
+.w1024 .ticket { top: 94px; left: 16px; max-width: 452px; transform-origin: 28px -14px; }
+.w1024 .ticket::before { left: 28px; height: 10px; }
+.walk { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.step-title { font: 700 16px/1 var(--display); }
+.goal-row { display: flex; align-items: center; gap: 12px; }
+.goal { flex: 1; font: 600 16px/22px var(--display); }
+.mini { flex: none; height: 30px; padding: 0 10px; border: 0; border-radius: 3px; background: var(--gold); box-shadow: inset 0 0 0 2px var(--ink); font: 600 14px/30px var(--display); }
+.minis { display: flex; gap: 6px; }
+
+/* ---- the clipboard (both layouts): brown board, steel clamp, paper sheet ---- */
+.clip {
+  position: absolute; z-index: 4; top: 92px; right: 16px; width: 416px; padding: 26px 12px 14px;
+  background: #8A5A3E; border: 3px solid var(--ink); border-radius: 10px; box-shadow: 0 6px 0 var(--ink), inset 0 3px 0 #A8714E;
+}
+.clip::before { content: ''; position: absolute; z-index: 3; top: 6px; left: 50%; width: 124px; height: 30px; margin-left: -62px; background: #B7BDC4; border: 3px solid var(--ink); border-radius: 9px 9px 4px 4px; box-shadow: inset 0 3px 0 #E1E5E9, 0 3px 0 rgba(43, 29, 20, 0.35); }
+.clip::after { content: ''; position: absolute; z-index: 4; top: 13px; left: 50%; width: 40px; height: 8px; margin-left: -20px; background: var(--ink); border-radius: 4px; }
+.sheet-head, .code, .sheet-q, .sheet-foot { background-color: var(--paper); border-left: 2px solid var(--ink); border-right: 2px solid var(--ink); }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; height: 54px; padding: 16px 12px 0 14px; border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); border-radius: 3px 3px 0 0; }
+.file { font: 700 14px/1 var(--display); }
+.head-note { font: 600 13px/1 var(--display); color: var(--muted); }
+.code {
+  padding: 10px 0 12px; font: 400 14px/22px var(--mono);
+  background-image: linear-gradient(90deg, transparent 37px, #EBA895 37px 39px, transparent 39px), linear-gradient(transparent 21px, #DDD3BE 21px 22px);
+  background-size: 100% 100%, 100% 22px; background-position: 0 0, 0 10px;
+}
+.code.end { border-bottom: 2px solid var(--ink); border-radius: 0 0 3px 3px; }
+.ln { position: relative; display: flex; height: 22px; white-space: pre; }
+.no { flex: none; width: 37px; padding-right: 9px; text-align: right; color: #7A6C5D; }
+.src { padding-left: 12px; }
+.m { color: #1F6E54; } .t { color: #7A5200; } .c { color: #6F6253; } .k { color: var(--red); }
+/* Watch: the line behind the frame now playing lights up (gold band, gold bar in the margin) */
+.ln.lit { background: #FFE29F; box-shadow: inset 4px 0 0 #D9961F; }
+.ln.lit .no { color: var(--ink); font-weight: 700; }
+/* Write: the lines the player may not change are dimmed; the edit line is a yellow band with a caret */
+.ln.locked .src { color: #8A7B6B; }
+.ln.locked .m, .ln.locked .t { color: #8A7B6B; }
+.ln.edit { background: #FFF3C4; box-shadow: inset 4px 0 0 #D9961F, inset 0 -2px 0 #D9961F; }
+.caret { display: inline-block; width: 2px; height: 17px; margin-left: 1px; vertical-align: -3px; background: var(--ink); }
+/* Fill: the blanks are paper slots in the line; green edge once accepted */
+.blank { display: inline-block; min-width: 9.5ch; height: 20px; margin: 0 2px; padding: 0 5px; vertical-align: 0; border: 2px solid var(--ink); border-radius: 3px; background: #FFFDF6; font-weight: 700; line-height: 16px; text-align: center; }
+.blank.ok { border-color: var(--green); background: #E4F0DA; color: var(--ink); }
+
+/* the question and the 4 choices (A: on the sheet under the code; B: on the lesson board) */
+.sheet-q { padding: 12px 14px 14px; border-top: 2px dashed #CFC4AE; }
+.q { margin: 0 0 10px; font: 700 17px/22px var(--display); }
+.choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
+.choice { position: relative; height: 46px; border: 3px solid var(--ink); border-radius: 6px; background: var(--paper); box-shadow: 0 4px 0 var(--ink); font: 700 17px/40px var(--mono); text-align: center; }
+.choice.is-wrong { color: #8A7B6B; background: #F1E9DA; text-decoration: line-through 2px var(--red); }
+.choice.is-right { border-color: var(--green); box-shadow: 0 4px 0 var(--green); background: #E4F0DA; }
+.choice .mark { position: absolute; top: -9px; right: -6px; padding: 1px 5px; white-space: nowrap; border-radius: 3px; font: 700 11px/14px var(--display); letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; color: var(--paper); transform: rotate(4deg); }
+.mark.no { background: var(--red); border: 2px solid var(--red); }
+.mark.ok { background: var(--green); border: 2px solid var(--green); }
+
+/* the result lines: the newest last; a red "Not yet" tag or a green "Right" tag, one plain line, the XP chip */
+.sheet-foot { padding: 10px 14px 12px; border-top: 2px dashed #CFC4AE; border-bottom: 2px solid var(--ink); border-radius: 0 0 3px 3px; }
+.fb { display: flex; align-items: flex-start; gap: 9px; }
+.fb + .fb { margin-top: 9px; padding-top: 9px; border-top: 2px solid #ECE3D2; }
+.tag { flex: none; margin-top: 1px; padding: 3px 7px; white-space: nowrap; border-radius: 3px; font: 700 12px/14px var(--display); letter-spacing: 0.06em; text-transform: uppercase; color: var(--paper); }
+.tag.no { background: var(--red); border: 2px solid var(--red); }
+.tag.ok { background: var(--green); border: 2px solid var(--green); }
+.tag.info { background: var(--paper); border: 2px solid var(--muted); color: var(--muted); }
+.fb-text { flex: 1; font: 600 14px/20px var(--sans); overflow-wrap: anywhere; }
+.fb-text b { font-family: var(--mono); font-weight: 700; }
+.xp { flex: none; height: 26px; padding: 0 8px; background: var(--gold); border: 2px solid var(--ink); border-radius: 3px; font: 700 14px/22px var(--display); }
+.inspect { display: flex; gap: 8px; margin-top: 8px; }
+.inspect span { padding: 2px 8px; border: 2px solid var(--ink); border-radius: 3px; background: #FFFDF6; font: 600 13px/18px var(--mono); }
+.inspect span b { font-weight: 800; }
+
+/* ---- the Run plank, bottom centre, with its ledge; the phase tag above it ---- */
+.dock { position: absolute; z-index: 6; left: 0; right: 0; bottom: 24px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.w1024 .dock { right: 40px; }
+.phase { height: 32px; padding: 0 12px; background: var(--paper); border: 2px solid var(--ink); border-radius: 3px; box-shadow: 0 3px 0 var(--ink); font: 700 14px/28px var(--display); letter-spacing: 0.06em; text-transform: uppercase; }
+.dock-row { display: flex; align-items: flex-end; gap: 12px; }
+.slot { position: relative; margin-bottom: 8px; }
+.slot::before { content: ''; position: absolute; inset: 11px 3px -5px; border-radius: 6px; background: #6B4528; box-shadow: 0 0 0 3px var(--ink); }
+.plank-btn { position: relative; display: flex; align-items: center; justify-content: center; gap: 12px; min-width: 256px; height: 70px; padding: 0 36px; border: 3px solid var(--ink); border-radius: 8px; background: var(--plank); box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.22); font: 700 32px/1 var(--display); color: var(--cream); text-shadow: 0 3px 0 rgba(43, 29, 20, 0.7); }
+.w1024 .plank-btn { min-width: 220px; }
+.plank-btn svg { filter: drop-shadow(0 3px 0 rgba(43, 29, 20, 0.7)); }
+.text-btn { height: 34px; margin-bottom: 14px; padding: 0 12px; background: #8D5C36; border: 3px solid var(--ink); border-radius: 5px; box-shadow: 0 3px 0 var(--ink), inset 0 2px 0 rgba(255, 255, 255, 0.2); font: 700 14px/28px var(--display); color: var(--cream); text-shadow: 0 2px 0 rgba(43, 29, 20, 0.6); }
+
+/* ---- B: the lesson signboard, a plank on two posts at the left with a paper notice nailed to it ---- */
+.lboard { position: absolute; z-index: 4; left: 32px; bottom: 104px; width: 448px; padding-bottom: 52px; transform: rotate(-0.6deg); }
+.lboard::before, .lboard::after { content: ''; position: absolute; bottom: 0; width: 18px; height: 52px; background: linear-gradient(90deg, #95623A 0 40%, #6B4528 40% 52%, #855631 52% 100%); border: 3px solid var(--ink); border-top: 0; }
+.lboard::before { left: 64px; }
+.lboard::after { right: 64px; }
+.lface { padding: 9px 12px 12px; background: var(--plank); border: 3px solid var(--ink); border-radius: 5px; box-shadow: 0 4px 0 var(--ink), inset 0 2px 0 rgba(255, 255, 255, 0.2); }
+.lhead { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 2px 9px 4px; }
+.lhead .walk-label { color: var(--cream); text-shadow: 0 2px 0 rgba(43, 29, 20, 0.6); font-size: 15px; }
+.lhead .pegs i { border-color: var(--ink); }
+.lhead-left { display: flex; align-items: center; gap: 12px; }
+.lhead .text-btn { height: 30px; margin: 0; font-size: 13px; line-height: 24px; }
+.lcard { position: relative; padding: 12px 16px 14px; background: var(--paper); border: 3px solid var(--ink); border-radius: 3px; box-shadow: 0 3px 0 rgba(43, 29, 20, 0.45); }
+.lcard::before, .lcard::after { content: ''; position: absolute; top: 5px; width: 8px; height: 8px; border-radius: 50%; background: #8A8F96; box-shadow: inset 0 -2px 0 var(--ink); }
+.lcard::before { left: 5px; }
+.lcard::after { right: 5px; }
+.ltitle { margin: 2px 0 4px; font: 700 22px/28px var(--display); }
+.lgoal { margin: 0; font: 600 16px/22px var(--display); }
+.lrule { height: 0; margin: 12px 0; border-top: 2px solid #DDD3BE; }
+.lnote { margin: 0; font: 600 14px/20px var(--sans); color: var(--muted); }
+.lfeed { margin-top: 14px; padding-top: 12px; border-top: 2px dashed #CFC4AE; }
+.lcard .minis { margin-top: 10px; }

@@ -57,7 +57,10 @@ export const KIT_COPY = {
   boardTitle: "Visible test",
   boardReturned: "Returned",
   boardExpected: "Expected",
-  /** DRAFT: the Returned value when the method returned nothing (it threw, or ran out of time inside it). */
+  /**
+   * APPROVED (founder answer line 154, "\"Nothing returned\" (rec)"): the Returned value when the method returned
+   * nothing (it threw, or ran out of time inside it).
+   */
   boardNoValue: "Nothing returned",
   /** APPROVED as shown with the approved look (founder answer line 146): the board's pass stamp; its not-yet stamp is notYet. */
   boardPassed: "Passed",

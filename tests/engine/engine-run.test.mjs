@@ -23,6 +23,7 @@ const RUN_KEYS = [
   "frameCount",
   "framesTruncated",
   "ticks",
+  "ops",
   "tickLimit",
   "stdout",
   "stdoutTruncated",

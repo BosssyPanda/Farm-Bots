@@ -19,6 +19,7 @@ import {
   resolveJdk17,
   sweepStaleRunFolders,
 } from "@/lib/runner/local";
+import { NO_OPS } from "./backend/fixtures/runOps";
 
 const root = mkdtempSync(join(tmpdir(), "farm-bots-local-runner-test-"));
 afterAll(() => rmSync(root, { recursive: true, force: true }));
@@ -89,6 +90,7 @@ function okEnvelope(request: RunRequestV2 = REQUEST): RunResponseV2 {
       frameCount: 2,
       framesTruncated: false,
       ticks: 1,
+      ops: NO_OPS,
       tickLimit: 5000,
       stdout: "hello\n",
       stdoutTruncated: false,

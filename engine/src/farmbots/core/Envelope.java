@@ -11,7 +11,7 @@ import java.util.Objects;
  * <pre>
  * {"v":2,"runId","objectiveId","status","diagnostics":[...],
  *  "run":{"start":{"width","height","x","y","d","shelf","ledger"},"frames","frameCount","framesTruncated","ticks",
- *         "tickLimit","stdout","stdoutTruncated","runtimeError":null|{"type","message","file","line"},"watchNamesDropped","call":null|{"method","args":[...],"returned":null|string}} | null,
+ *         "ops":{"compares","swaps","probes"},"tickLimit","stdout","stdoutTruncated","runtimeError":null|{"type","message","file","line"},"watchNamesDropped","call":null|{"method","args":[...],"returned":null|string}} | null,
  *  "verdict":null|{"passed","checks":[{"id","passed","message"}],"seed","codeHash","ops":{"compares","swaps","probes"},"cases"},
  *  "meta":{"engineHash","elapsedMs","frameBytes"}}
  * </pre>
@@ -34,20 +34,36 @@ public record Envelope(Status status, String runId, String objectiveId, List<Dia
     /**
      * What ran: the recording plus the ticks the budget counted (never the recorder's, which a torn engine
      * call can leave behind: step 3 review outcome A2), the run's limits and output. runtimeError is null
-     * unless status is runtime_error.
+     * unless status is runtime_error. ops are this run's own counted shelf and ledger operations (U1): the
+     * visible case's on an objective run (its fixed visible seed, so the same program counts the same
+     * whatever the runId), the run's own on the free plot; the same encoding as the verdict's ops.
      */
     public record RunPart(FrameRecorder.Recording recording, int ticks, int tickLimit, String stdout, boolean stdoutTruncated,
-            RuntimeError runtimeError, VisibleCall call) {
-        /** A part with no visible call (the free plot, a strategy-body objective). */
+            RuntimeError runtimeError, VisibleCall call, Ops ops) {
+        public RunPart {
+            Objects.requireNonNull(ops, "ops");
+        }
+
+        /** A part with no visible call (the free plot, a strategy-body objective) and no counted operations. */
         public RunPart(FrameRecorder.Recording recording, int ticks, int tickLimit, String stdout, boolean stdoutTruncated,
                 RuntimeError runtimeError) {
-            this(recording, ticks, tickLimit, stdout, stdoutTruncated, runtimeError, null);
+            this(recording, ticks, tickLimit, stdout, stdoutTruncated, runtimeError, null, Ops.ZERO);
         }
 
         /** This part with the visible call (null: none). */
         public RunPart withCall(VisibleCall visible) {
-            return new RunPart(recording, ticks, tickLimit, stdout, stdoutTruncated, runtimeError, visible);
+            return new RunPart(recording, ticks, tickLimit, stdout, stdoutTruncated, runtimeError, visible, ops);
         }
+
+        /** This part with these counted operations. */
+        public RunPart withOps(Ops counted) {
+            return new RunPart(recording, ticks, tickLimit, stdout, stdoutTruncated, runtimeError, call, counted);
+        }
+    }
+
+    /** Counted operations (AGENTS.md \u00A75.3): shelf compares and swaps, ledger probes. */
+    public record Ops(int compares, int swaps, int probes) {
+        public static final Ops ZERO = new Ops(0, 0, 0);
     }
 
     /**
@@ -153,6 +169,8 @@ public record Envelope(Status status, String runId, String objectiveId, List<Dia
         out.append(",\"frameCount\":").append(recording.frameCount())
                 .append(",\"framesTruncated\":").append(framesTruncated)
                 .append(",\"ticks\":").append(run.ticks())
+                .append(",\"ops\":{\"compares\":").append(run.ops().compares()).append(",\"swaps\":").append(run.ops().swaps())
+                .append(",\"probes\":").append(run.ops().probes()).append('}')
                 .append(",\"tickLimit\":").append(run.tickLimit())
                 .append(",\"stdout\":");
         JsonOut.string(out, run.stdout()).append(",\"stdoutTruncated\":").append(run.stdoutTruncated()).append(",\"runtimeError\":");

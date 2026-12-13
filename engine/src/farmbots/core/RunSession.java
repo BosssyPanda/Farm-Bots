@@ -105,12 +105,18 @@ public final class RunSession {
 
     /** The finished run: all frames (an end frame last), the budget's ticks, output and the runtime error, if any. */
     public Envelope.RunPart runPart(Envelope.RuntimeError runtimeError) {
-        return new Envelope.RunPart(recorder.finish(), budget.ticks(), budget.tickLimit(), output.text(), output.truncated(), runtimeError);
+        return new Envelope.RunPart(recorder.finish(), budget.ticks(), budget.tickLimit(), output.text(), output.truncated(), runtimeError).withOps(counted());
     }
 
     /** The run so far, readable from another thread while it runs (the watchdog's time_limit envelope). */
     public Envelope.RunPart snapshotPart() {
-        return new Envelope.RunPart(recorder.snapshot(), budget.ticks(), budget.tickLimit(), output.text(), output.truncated(), null);
+        return new Envelope.RunPart(recorder.snapshot(), budget.ticks(), budget.tickLimit(), output.text(), output.truncated(), null).withOps(counted());
+    }
+
+    /** The world's counted operations so far (the run's own: one session, one world). */
+    private Envelope.Ops counted() {
+        OpCounter ops = world.ops();
+        return new Envelope.Ops(ops.compares(), ops.swaps(), ops.probes());
     }
 
     public DroneImpl drone() {

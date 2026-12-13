@@ -20,6 +20,7 @@ import {
   toRunRequest,
   utf8Length,
 } from "@/lib/runner/contract";
+import { NO_OPS } from "./fixtures/runOps";
 
 const HASH = "0123456789abcdef";
 
@@ -67,6 +68,7 @@ function envelope(overrides: Record<string, unknown> = {}, runPart: Record<strin
       frameCount: 2,
       framesTruncated: false,
       ticks: 1,
+      ops: NO_OPS,
       tickLimit: 5000,
       stdout: "",
       stdoutTruncated: false,
@@ -322,6 +324,25 @@ describe("engine envelope", () => {
     ["ticks above tickLimit", withFrames(shelfFrames, { ticks: 5001 })],
   ])("refuses %s", (_label, value) => {
     expect(parseEnvelope(line(value), shelfRequest()).ok).toBe(false);
+  });
+
+  it("accepts a run.ops of three non-negative integers and returns it on the run part", () => {
+    const parsed = parseEnvelope(line(envelope({}, { ops: { compares: 12, swaps: 3, probes: 0 } })), request());
+    expect(parsed.ok).toBe(true);
+    expect(parsed.ok && parsed.value.run?.ops).toEqual({ compares: 12, swaps: 3, probes: 0 });
+  });
+
+  it.each([
+    ["a run part without ops", envelope({}, { ops: undefined })],
+    ["run.ops that is null", envelope({}, { ops: null })],
+    ["a negative run.ops count", envelope({}, { ops: { compares: -1, swaps: 0, probes: 0 } })],
+    ["a fractional run.ops count", envelope({}, { ops: { compares: 1.5, swaps: 0, probes: 0 } })],
+    ["a string run.ops count", envelope({}, { ops: { compares: "1", swaps: 0, probes: 0 } })],
+    ["a run.ops count above the safe integers", envelope({}, { ops: { compares: 2 ** 53, swaps: 0, probes: 0 } })],
+    ["run.ops missing a key", envelope({}, { ops: { compares: 0, swaps: 0 } })],
+    ["run.ops with an extra key", envelope({}, { ops: { compares: 0, swaps: 0, probes: 0, extra: 1 } })],
+  ])("refuses %s", (_label, value) => {
+    expect(parseEnvelope(line(value), request()).ok).toBe(false);
   });
 
   it.each([

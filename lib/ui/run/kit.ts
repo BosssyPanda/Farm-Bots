@@ -1,20 +1,20 @@
 /**
  * The FIXTURE run kit: the one runtime boundary play code uses until the cutover. It wires backend's real
- * RunController, save store and progress reducer (handoff 4 copies) to the FIXTURE transport, over a save
+ * RunController, save store and progress reducer (lib/client, lib/game) to the FIXTURE transport, over a save
  * held in memory that never touches browser storage (coordinator ruling: never persist fixture progress),
  * with the concept registry built from the catalog. The kit owns the FIXTURE outcome pick, the last
  * reply's label and a typed error list (every onError of the controller, the store and the transport),
  * behind one snapshot for useSyncExternalStore. getFixtureKit() is the app's lazy singleton, browser
- * only; createFixtureKit() builds a fresh kit for tests. At the cutover the transport becomes the global
- * fetch and the memory store browserStore(). Removed at chore/m2-reconcile.
+ * only; createFixtureKit() builds a fresh kit for tests. From the cutover on it serves the dev pages only: the
+ * player route runs on the live kit, over the global fetch and browserStore().
  */
-import { createRunController } from "@/fixtures/engine/backend/lib/client/runController";
-import { createSaveStore } from "@/fixtures/engine/backend/lib/client/saveStore";
-import { dismissRecap, viewSolution } from "@/fixtures/engine/backend/lib/game/progress";
-import { buildRegistry, type ConceptRegistry } from "@/fixtures/engine/backend/lib/game/registry";
-import { createMemoryStore } from "@/fixtures/engine/backend/lib/save/storage";
-import { catalogData } from "@/lib/ui/catalog";
-import type { RunController, SaveError, SaveStore, SaveV2 } from "@/lib/ui/runTypes";
+import { createRunController } from "@/lib/client/runController";
+import { createSaveStore } from "@/lib/client/saveStore";
+import { dismissRecap, viewSolution } from "@/lib/game/progress";
+import { catalogRegistry } from "@/lib/game/catalogRegistry";
+import type { ConceptRegistry } from "@/lib/game/registry";
+import { createMemoryStore } from "@/lib/save/storage";
+import type { RunController, SaveError, SaveStore, Save } from "@/lib/ui/runTypes";
 import {
   FIXTURE_RUN_OUTCOMES,
   createFixtureTransport,
@@ -121,10 +121,10 @@ function kitState(now: () => number) {
   };
 }
 
-type Reduced = { readonly ok: true; readonly value: SaveV2 } | { readonly ok: false; readonly error: SaveError };
+type Reduced = { readonly ok: true; readonly value: Save } | { readonly ok: false; readonly error: SaveError };
 
 /** Applies one player action through the store; a refusal by the reducer writes nothing. */
-function act(saveStore: SaveStore, reduce: (save: SaveV2) => Reduced): KitActionResult {
+function act(saveStore: SaveStore, reduce: (save: Save) => Reduced): KitActionResult {
   const refusal: { error: SaveError | null } = { error: null };
   const result = saveStore.update((save) => {
     const reduced = reduce(save);
@@ -140,8 +140,8 @@ export function createFixtureKit(options: FixtureKitOptions = {}): FixtureKit {
   const now = options.now ?? ((): number => Date.now());
   const clock = options.clock ?? ((): number => performance.now());
   const state = kitState(now);
-  const registry = buildRegistry([...catalogData().objectives.values()]);
-  const saveStore = createSaveStore({ kv: createMemoryStore(), now, onError: state.report("save-store") });
+  const registry = catalogRegistry;
+  const saveStore = createSaveStore({ kv: createMemoryStore(), now, registry, onError: state.report("save-store") });
   const transport = createFixtureTransport({
     outcome: () => state.get().outcome,
     delayMs: options.delayMs,
@@ -151,7 +151,15 @@ export function createFixtureKit(options: FixtureKitOptions = {}): FixtureKit {
     onReply: (record) => state.publish({ ...state.get(), lastReply: record }),
     onError: state.report("transport"),
   });
-  const controller = createRunController({ fetch: transport, clock, now, saveStore, registry, onError: state.report("run-controller") });
+  const controller = createRunController({
+    fetch: transport,
+    clock,
+    now,
+    offsetMinutes: (): number => -new Date().getTimezoneOffset(),
+    saveStore,
+    registry,
+    onError: state.report("run-controller"),
+  });
   return {
     controller,
     saveStore,

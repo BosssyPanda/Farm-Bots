@@ -1,6 +1,6 @@
 {
   "label": "fixture: real run envelope (harvest-til-done, starter: ok, verdict failed 0/24, 2 frames, call null)",
   "removedBy": "cutover (replies come from /api/run through the real RunController)",
-  "provenance": "backend handoff 4 step10/envelopes/harvest-til-done.starter.real.json (sha256 c2e9349a17aa3eeadb8c5baed384b94e7a90fb6ce1f69f279235d24c58ee73a5), unwrapped, 2026-12-13; its real label: engine run mode at m1-foundation 0a1403e (farmbots.jar, engineHash 8291dc1719ff0b6d; engine sources unchanged through 8b037fd) on content/islands/home-farm/objectives/harvest-til-done/starter/Strategy.java: the envelope /api/run returns through LocalRunner, with a runId in the server format",
-  "sha256": "8f6bfc50e9e1ef8f524ad67f91a03e8e60e0f3a659de83de85f22eeada7516c7"
+  "provenance": "backend handoff 4 step10/envelopes/harvest-til-done.starter.real.json (sha256 c2e9349a17aa3eeadb8c5baed384b94e7a90fb6ce1f69f279235d24c58ee73a5), unwrapped, 2026-12-13; its real label: engine run mode at m1-foundation 0a1403e (farmbots.jar, engineHash 8291dc1719ff0b6d; engine sources unchanged through 8b037fd) on content/islands/home-farm/objectives/harvest-til-done/starter/Strategy.java: the envelope /api/run returns through LocalRunner, with a runId in the server format; run.ops added at chore/m2-reconcile, 2026-12-13: zeros, between ticks and tickLimit, as the U1 engine (engine/src/farmbots/core/Envelope.java) writes it for this run, which has no shelf or ledger; no other byte changed",
+  "sha256": "55563e2d4a29fff0ef514127d6ee4c212c7792276f66f214901e71b087bce86d"
 }

@@ -69,7 +69,7 @@ describe("the save", () => {
     vi.stubGlobal("localStorage", local.storage);
     vi.stubGlobal("sessionStorage", session.storage);
     const kit = createFixtureKit({ delayMs: 0 });
-    expect(kit.saveStore.getSnapshot()).toEqual({ save: expect.objectContaining({ schema: 2 }), oldSaveNotice: false, corrupt: null, conflict: false, writeFailed: false });
+    expect(kit.saveStore.getSnapshot()).toEqual({ save: expect.objectContaining({ schema: 3 }), oldSaveNotice: false, corrupt: null, conflict: false, writeFailed: false });
     expect((await runOnce(kit)).saveCommitted).toBe(true);
     expect(kit.saveStore.getSnapshot().save?.progress.objectives["first-sprout"]?.status).toBe("passed");
     expect([local.touches(), session.touches()]).toEqual([0, 0]);

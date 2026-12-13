@@ -9,13 +9,13 @@ import { useSyncExternalStore } from "react";
 import type { IslandId } from "@/fixtures/engine/first-pass/types";
 import { setSuggestedNext } from "@/lib/stores/session";
 import { getFixtureKit, type FixtureKitSnapshot, type KitError } from "@/lib/ui/run/kit";
-import type { ConceptRegistry, SaveSnapshot, SaveV2 } from "@/lib/ui/runTypes";
+import type { ConceptRegistry, SaveSnapshot, Save } from "@/lib/ui/runTypes";
 import { catalogIslands, suggestedIsland } from "./saveProgress";
 import { saveGate } from "./saveStatus";
 
 /** A loaded save with the registry that reads it. */
 export interface SaveProgress {
-  readonly save: SaveV2;
+  readonly save: Save;
   readonly registry: ConceptRegistry;
 }
 

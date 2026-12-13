@@ -283,6 +283,11 @@
     "frameCount": 20,
     "framesTruncated": false,
     "ticks": 18,
+    "ops": {
+      "compares": 0,
+      "swaps": 0,
+      "probes": 0
+    },
     "tickLimit": 5000,
     "stdout": "",
     "stdoutTruncated": false,

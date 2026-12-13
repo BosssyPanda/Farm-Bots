@@ -7,7 +7,7 @@
  * runner contract's own exit-3 response. A whole-file objective's canned call names the first public
  * method of its catalog starter, with placeholder values; strategy bodies and the free plot carry a null
  * call, and the free plot (an objective outside the catalog) no verdict. Every reply passes the contract's
- * parseEnvelope before it leaves. Removed at chore/m2-reconcile.
+ * parseEnvelope before it leaves. Dev pages only from the cutover on.
  */
 import type { CatalogObjective } from "@/fixtures/engine/first-pass/types";
 import {

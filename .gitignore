@@ -22,6 +22,7 @@ engine/src/farmbots/content/ContentIndex.java
 engine/src/farmbots/content/StepIndex.java
 lib/content/catalog.generated.json
 lib/content/registry.generated.json
+lib/content/challenges.generated.json
 lib/content/steps/
 
 # Test coverage reports (npm run test:coverage)

@@ -5,6 +5,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { RunControllerState, RunDone } from "@/lib/runner/contract";
 import { INFRA_NETWORK, INFRA_REPLY, RUNNER_BUSY_MESSAGE, runApiResponse } from "@/lib/runner/contract";
+import { levelOf } from "@/lib/game/level";
 import { runHash } from "@/lib/game/progress";
 import { envelope, reply, rig, routeInfraError, submission } from "./fixtures/runReplies";
 
@@ -263,6 +264,30 @@ describe("transport failures never throw", () => {
 });
 
 describe("what a reply does to the save", () => {
+  it("reports what a pass paid on the done state: the XP the save gained and its level change; a repeat pass pays 0; a failure none", async () => {
+    const { controller, net, saveStore } = rig();
+    const before = saveStore.getSnapshot().save?.xp.total ?? 0;
+    const pass = submission({}, "pass-code");
+    let result = controller.submit(pass);
+    net.answer(reply(200, envelope(pass, { seed: 5 })));
+    let end = result.accepted ? await result.ended : null;
+    const after = saveStore.getSnapshot().save?.xp.total ?? 0;
+    const levelUp = levelOf(after) > levelOf(before) ? [levelOf(before), levelOf(after)] : null;
+    expect(after).toBeGreaterThan(before);
+    expect(end?.kind === "done" ? end.state.reward : undefined).toEqual({ xp: after - before, levelUp, firstPass: true });
+    const again = submission({}, "pass-code, again");
+    result = controller.submit(again);
+    net.answer(reply(200, envelope(again, { seed: 6 })));
+    end = result.accepted ? await result.ended : null;
+    expect(end?.kind === "done" ? end.state.reward : undefined).toEqual({ xp: 0, levelUp: null, firstPass: false });
+    const fail = submission({}, "failing code");
+    result = controller.submit(fail);
+    net.answer(reply(200, envelope(fail, { passed: false, seed: 7 })));
+    end = result.accepted ? await result.ended : null;
+    expect(end?.kind === "done" && end.state.saveCommitted).toBe(true);
+    expect(end?.kind === "done" ? end.state.reward : undefined).toBeNull();
+  });
+
   it("commits a pass, and a counted failure of a changed code, for the submitted objective", async () => {
     const { controller, net, saveStore } = rig();
     const pass = submission({}, "pass-code");

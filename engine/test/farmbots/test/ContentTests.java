@@ -167,6 +167,18 @@ final class ContentTests {
             }
         });
 
+        kit.test("content: an objective declares a HARNESS requiresMethod rule exactly when its cases call a method, which content:gen's kind reads", () -> {
+            for (ObjectiveSpec spec : Content.registry().values()) {
+                boolean declared = spec.structureRules().stream().anyMatch(rule -> rule.caller() == StructureRules.Caller.HARNESS);
+                // Cases 0 to caseCount - 1 of the visible seed are hidden cases; case caseCount is the visible case.
+                for (int index = 0; index <= spec.caseCount(); index++) {
+                    Case kase = spec.makeCase(CaseRng.forCase(Harness.VISIBLE_SEED, spec.id(), index), index);
+                    equal(!kase.call().isRun(), declared,
+                            spec.id() + " case " + index + ": a HARNESS rule (kind \"method\" in challenges.generated.json) exactly when the case calls a method");
+                }
+            }
+        });
+
         kit.test("content: sweep-the-field pins its extremes on every seed: case 0 is the 3 by 2 field, case 1 the 8 by 6", () -> {
             // Fix round 1 item 5 (finding 11): with every size random, a run could miss the largest field, where a fake that
             // plants its first rows from nested loops and the rest from one flat loop shows most.

@@ -2,7 +2,7 @@
 // content:gen (M1 step 5a; AGENTS.md §5.1, §5.8; golden rule 5: generated registries, no hand-kept
 // shared lists). Pure Node, no JDK: Vercel builds have none.
 //
-// From content/islands/ it writes three gitignored files, byte-identical for the same content:
+// From content/islands/ it writes four gitignored files, byte-identical for the same content:
 // - engine/src/farmbots/content/ContentIndex.java: every objective's spec data with its checks class,
 //   the feature registry for FeatureSet.of (feature id -> unlocking objective's id and title, island name), the crop
 //   grow ticks it read, and CATALOG_HASH, the SHA-256 of the catalog below;
@@ -10,7 +10,10 @@
 //   present), the objectives (title, goal line or null, IB tag, wrapper, features, case count, briefing, hints, starter
 //   files with read-only flags; never solutions or fakes), the server-run steps (ids and content hashes), the
 //   concept walks, the feature registry, the crop grow ticks, the editor API catalog and a reserved, empty
-//   research list.
+//   research list;
+// - lib/content/registry.generated.json: the slim registry the client's game logic imports (buildRegistry);
+// - lib/content/challenges.generated.json: the challenge list play's screens read on the server, each challenge
+//   with its kind, "run" or "method" (buildChallenges).
 // Lesson steps (backend item U2, docs/design/u2-step-runs.md) add three more outputs: StepIndex.java (one compact
 // JSON constant per server-run step: what the engine needs to run it), the slim registry's `steps` (each concept's
 // step ids in walk order, which feeds `stepsOf`) and lib/content/steps/<island>.generated.json (what the browser
@@ -21,7 +24,7 @@
 // The API catalog comes from the farmbots.api sources: each type's and method's signature and Javadoc.
 //
 // Usage: npm run content:gen [-- --check] [-- --root <dir>]. --check writes nothing and exits 1 when
-// either file is missing or differs from what the content generates. engine:build runs the generator
+// any output is missing or differs from what the content generates. engine:build runs the generator
 // itself, so the jar always holds the ContentIndex of the content it was built from.
 
 import { createHash } from "node:crypto";
@@ -37,6 +40,9 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 export const INDEX_PATH = "engine/src/farmbots/content/ContentIndex.java";
 export const CATALOG_PATH = "lib/content/catalog.generated.json";
 export const REGISTRY_PATH = "lib/content/registry.generated.json";
+export const CHALLENGES_PATH = "lib/content/challenges.generated.json";
+/** The hints a challenge screen shows, one at a time. */
+const CHALLENGE_HINTS = 3;
 export const STEP_INDEX_PATH = "engine/src/farmbots/content/StepIndex.java";
 export const STEP_BODIES_DIR = "lib/content/steps";
 export const API_DIR = "engine/src/farmbots/api";
@@ -223,6 +229,46 @@ export function buildRegistry(catalog) {
   };
 }
 
+/**
+ * The challenge list play's screens read on the server (founder ruling 2026-12-13, "More challenges in a row"): every
+ * island in order with only its id, name and order, and its challenges in island.json order with what a challenge
+ * screen shows. kind is "method" when the spec declares a method the harness calls (a HARNESS requiresMethod rule: no
+ * drone frames, no ticks), else "run"; the engine's content tests check that this rule and the cases' call agree.
+ * Derived from the catalog, so it cannot drift from it. Throws ContentError for a challenge without its 3 hints.
+ */
+export function buildChallenges(catalog, content) {
+  const specs = new Map(content.objectives.map((objective) => [objective.id, objective.spec]));
+  const objectives = new Map(catalog.objectives.map((objective) => [objective.id, objective]));
+  const problems = catalog.objectives
+    .filter((objective) => objective.hints.length !== CHALLENGE_HINTS)
+    .map((objective) => `${objective.id}: ${objective.hints.length} hints; a challenge screen shows ${CHALLENGE_HINTS}`);
+  if (problems.length > 0) throw new ContentError(problems);
+  return {
+    catalogVersion: catalog.catalogVersion,
+    islands: catalog.islands.map((island) => ({
+      id: island.id,
+      name: island.name,
+      order: island.order,
+      challenges: island.objectives.map((id) => challengeEntry(objectives.get(id), specs.get(id))),
+    })),
+  };
+}
+
+function challengeEntry(objective, spec) {
+  const harnessCalls = spec.structureRules.some((rule) => rule.kind === "requiresMethod" && rule.caller === "harness");
+  return {
+    id: objective.id,
+    title: objective.title,
+    goal: objective.goal,
+    briefing: objective.briefing,
+    hints: [...objective.hints],
+    ib: { primary: objective.ib.primary, secondary: [...objective.ib.secondary], subskills: [...objective.ib.subskills] },
+    wrapper: objective.wrapper,
+    kind: harnessCalls ? "method" : "run",
+    starter: objective.starter.map(({ name, content, readOnly }) => ({ name, content, readOnly })),
+  };
+}
+
 export function renderCatalog(catalog) {
   return `${JSON.stringify(catalog, null, 2)}\n`;
 }
@@ -394,8 +440,8 @@ function writeAtomic(file, text) {
 }
 
 /**
- * Generates both files for the content under root. Writes only what changed (never with check: true,
- * which throws when either file is stale). Returns {changed, catalogHash}; changed lists the paths written.
+ * Generates every output for the content under root. Writes only what changed (never with check: true,
+ * which throws when any output is stale). Returns {changed, catalogHash}; changed lists the paths written.
  * Throws ContentError, naming every problem, when the content breaks the schema.
  */
 export function generateContent({ root = ROOT, check = false } = {}) {
@@ -410,6 +456,7 @@ export function generateContent({ root = ROOT, check = false } = {}) {
     [INDEX_PATH, indexText],
     [CATALOG_PATH, catalogText],
     [REGISTRY_PATH, renderCatalog(buildRegistry(catalog))],
+    [CHALLENGES_PATH, renderCatalog(buildChallenges(catalog, content))],
     [STEP_INDEX_PATH, renderStepIndex(content)],
     ...Object.entries(bodies),
   ];

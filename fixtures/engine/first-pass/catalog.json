@@ -208,7 +208,7 @@
       "id": "valve-check",
       "island": "home-farm",
       "title": "Valve Check",
-      "goal": "Answer 3 questions about the valve tick.",
+      "goal": "Find a tick's remainder, cycles and odd or even.",
       "ib": {
         "primary": "B2.1.1",
         "secondary": [],

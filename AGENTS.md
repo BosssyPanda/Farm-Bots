@@ -22,7 +22,7 @@ Sections: 1 Product · 2 Decisions · 3 IB coverage map · 4 Play loop · 5 Arch
 
 **Farm Bots: Archipelago** is a browser game in which a solo learner writes real Java 17 to automate **Bossy**, a confident-foreman panda whose drone-pack the player's `drone.*` calls control. The world is a 3D archipelago: the Home Farm hub plus 8 themed islands, loaded on demand. Together they cover the 77 in-scope understandings of the IB Diploma Programme Computer Science guide (first taught August 2025, first examined May 2027) at SL and HL: every programming-related one plus the Theme A extras (§3).
 
-- Player code compiles and runs server-side in Vercel Sandbox on the free Hobby tier. The browser replays the returned frame stream in a 3D scene of islands floating above the clouds (art style pending the user's pick, §2 "Art style"), with a live inspector and a step debugger.
+- Player code compiles and runs server-side in Vercel Sandbox on the free Hobby tier. The browser replays the returned frame stream in a 3D scene of islands floating above the clouds (blocky, approved 2026-12-13, §2 "Screen look" and "Art"), with a live inspector and a step debugger.
 - Java objectives pass or fail only on hidden randomized tests, javac-AST structure checks and operation counting, so hard-coding cannot pass. SQL and logic-gate tasks are checked in the browser against reference result sets on seeded variants and full truth tables (§5.7).
 - Mechanics are adapted from the Steam game *The Farmer Was Replaced* (TFWR): unlocks earned by progress (here paid by passing challenges, not by a research tree), puzzle crops, step debugger, seeded benchmarks with personal bests. Mechanics only: never its name, art, levels or look.
 - No accounts. Progress lives in the browser, plus an export/import save file. Hosting and execution cost $0 by construction.
@@ -65,7 +65,7 @@ v1 is the 2026-06 game, preserved at tag `phase0-baseline` (6dc1e65).
 | Depth | **Mastery depth.** Every in-scope understanding gets ≥1 objective with hidden tests, ≥5 drills (predict / trace-table / find-the-bug / write-the-code / flowchart) and a lesson with a worked example. About 110 objectives and 450 drills (estimate) |
 | Checking | **Hidden randomized tests + javac-AST structure checks + operation counting.** Hard-coding cannot pass |
 | Help | 3 hints, then a line-by-line worked solution after 5 failed runs. Using it marks the objective "assisted", with no mastery credit until a fresh randomized variant is solved |
-| Java features | **Unlock by concept** (research-tree style). Using a locked feature shows "unlocks at <island>" |
+| Java features | **Unlock by concept** (research-tree style). Using a locked feature shows "unlocks at <island>". Since 2026-12-13 a feature is paid for by passing its concept's challenge; there is no research tree (row "Coins and power") |
 | Progression | **Persistent farm + resource economy + research tree** (Java features, drone-pack upgrades, field size, island bridges, cosmetics). Fun and balance numbers are the user's call at playtests. Since 2026-12-13: challenges unlock power and farm coins buy style, in place of the resource economy and research tree (row "Coins and power") |
 | Mechanics adapted | Research tree, puzzle crops (size-graded melons = sorting, merging gourds = flood fill, petal flowers = max, companion planting = hash maps), step debugger with breakpoints + trace tables, seeded benchmarks + local personal bests. Since 2026-12-13 the research tree's role passes to challenge-paid unlocks (row "Coins and power") |
 | World | **Archipelago**: Home Farm hub plus themed islands loaded on demand. Island order: **SL first, then HL wings** (§3) |
@@ -73,8 +73,8 @@ v1 is the 2026-06 game, preserved at tag `phase0-baseline` (6dc1e65).
 | Mascot | **"Bossy"**, a confident-foreman panda (from the GitHub handle BosssyPanda). **Wears a drone-pack that `drone.*` controls**, so there are zero API renames |
 | Art | **Blocky golden hour**, settled 2026-12-13 (row "Screen look": "Approved, build it in (rec)"). The island, its buildings, the crops and Bossy are built in code from blocks (look-samples commit 6362a5d, ported under `components/world/blocky/`). Block colours come from `PALETTE` in `components/world/blocky/grid.mjs`; sky and light colours come from the presets in `components/world/blocky/shared/timeofday.mjs`. Screen colours and fonts: §6.1 and §6.4. Until 2026-12-12: **Golden Hour Diorama** (stylized realism) |
 | Panda build | **Blender by script** (headless `blender -b -P`, reproducible). The user approves turntable renders before Bossy ships |
-| Cursor | Tile hover + click-inspect (`[x][y]`, crop, growth %, moisture; pin with `farm.tileAt(x, y)`). Bossy looks at the cursor and reacts to pets. Living world (sway, birds, ripples). Orbit/zoom/pan + click-to-focus + keyboard. **No click-to-plant**. Status: not in the first port slice; built after it; each feature with a founder look check. "Pets" in her 2026-12-06 answer means the player petting Bossy with the cursor; his blips follow the sound setting only, never reduced motion |
-| UI | **Foreman's kit** (row "Screen look", 2026-12-13: "Foreman's kit"): Bossy the foreman's own things, over a world that fills the window (§6.4). The kit and the Fredoka lettering are the look of the whole game; warm-dark and Fraunces are retired (row "Panels"). New screens: Title, World Map, Results/unlock reveal, Growth tree (skill map; there is no research tree screen, row "Coins and power"), Settings, Java codex. **Tailwind v4** (replaces 1,835 lines of plain CSS); the kit's own CSS module copies `kit.css` and `ui.css` exactly. The code clipboard stays open on Run; the player folds it with C or its tab, with no automatic focus mode ("Stays open, fold it yourself (rec)"). Until 2026-12-13: docked cockpit + focus mode |
+| Cursor | Tile hover + click-inspect (`[x][y]`, crop, growth %, moisture; pin with `farm.tileAt(x, y)`). Bossy looks at the cursor and reacts to pets. Living world (sway, birds, ripples). Orbit/zoom/pan + click-to-focus + keyboard. **No click-to-plant**. Status: not in the first port slice; built after it; each feature with a founder look check. A pet is the player petting Bossy with the cursor, and his blips follow the sound setting only, never reduced motion (coordinator reading, 2026-12-13, of the 2026-12-06 sounds answer, §6.5 "Voice") |
+| UI | **Foreman's kit** (row "Screen look", 2026-12-13: "Foreman's kit"): Bossy the foreman's own things, over a world that fills the window (§6.4). The kit and the Fredoka lettering are the look of the whole game; warm-dark and Fraunces are retired (row "Panels"). New screens: Title, World Map, Results/unlock reveal, Growth tree (skill map; there is no research tree screen, row "Coins and power"), Settings, Java codex. **Tailwind v4** (replaces 1,835 lines of plain CSS); the kit's own CSS module copies `kit.css` and `ui.css` exactly. On Run the code clipboard folds to its tab by itself and comes back afterwards; a fold or open by the player sticks (row "Clipboard on Run", "As approved: folds on Run (rec)"). Until 2026-12-13: docked cockpit + focus mode |
 | Devices | **A website for laptops and desktops only** (user ruling 2026-12-07; replaces "desktop-first, phone-lite"). Windows at least 1024 px wide; a narrower window shows a short notice asking for a laptop or desktop. No phone layout, phone testing, native app, Xcode or simulators |
 | Code execution | **Vercel Sandbox, free Hobby tier.** Snapshot image, bot protection, rate limits. $0 by construction |
 | Local dev | **Amazon Corretto 17** (matches the sandbox) |
@@ -121,7 +121,7 @@ Rulings made after plan approval (same rules: final until the user changes them)
 | 2026-12-07 | Shared machine | One heavy job at a time on the dev Mac: engine build/test/verify, vitest, tsc, `next build`, Playwright, Blender. Each takes the shared lock `~/Developer/.farm-bots-heavy.lock` (`lockf -k -t 1800`) after a memory gate: pressure level 1, or 2 while swap-ins stay under 20 MB/s. `VITEST_MAX_WORKERS=2`; at most one `next dev` and one Playwright Chromium; javac capped at 512 MB. Engine timing tests and live sandbox smokes run in quiet windows announced 10 min ahead |
 | 2026-12-07 | Run wait | Bossy prep plus a timer. Bossy plays Scan while the rotors spin up. The pack light pulses `#FFD27A` once per 1,000 ms, and stays steady under reduced motion. The run bar reads "Checking your code · 3.2 s" with the real elapsed time, and Stop cancels. **One server reply per run (no streaming):** contract v2 is unchanged (§5.5) |
 | 2026-12-07 | Currency | Each crop is its own resource (wheat, corn, pumpkin, carrot). Research costs a mix of crops, an objective's first pass pays a crop bundle, and the top bar shows one icon and count per crop. Numbers are set at balance checkpoint C1 (§5.6). **Superseded 2026-12-13** by row "Coins and power" |
-| 2026-12-07 | Camera | The default and Home views tilt 50°, framing the active field plus a 1 m border. Players can still tilt 25-65° (§6.6) |
+| 2026-12-07 | Camera | The default and Home views tilt 50°, framing the active field plus a 1 m border. Players can still tilt 25-65° (§6.6). Superseded 2026-12-13 by row "Camera (approved sample)" |
 | 2026-12-07 | Bossy body | Stylized real: real panda anatomy, fur and markings. The head is about 33% of the height, and the eyes are about 20% larger than life, so expressions read at about 100 px tall (§6.5) |
 | 2026-12-07 | Click feel | Tactile. A press sinks 2 px with a soft 40 ms click sound and springs back in 150 ms; hover lifts 1 px with a warm `#FFD27A` glow. Reduced motion and mute always override (§6.4) |
 | 2026-12-07 | Updates | Report each piece as it lands: screenshots or renders plus a two-line note the moment it works, with its style questions asked right then |
@@ -153,7 +153,7 @@ Rulings made after plan approval (same rules: final until the user changes them)
 | 2026-12-13 | Rewards and habit | XP and levels up to 50 (titles only, never power); a daily goal of 30, 60, 100 or 200 XP (default 60); a streak with a 15-XP bar, earned freezes, a rest day and a comeback day; Daily Review with Predict and Fill cards only ("Predict and Fill (rec)"); a collections album; personal bests per challenge from the visible case's ticks and counted operations. Farm runs pay in full for the first 4 a day, 25% for runs 5 to 10, then nothing ("Pay shrinks through the day"). The crop counter shows this run's harvests during a run and lifetime harvests at rest ("This run, then lifetime (rec)") |
 | 2026-12-13 | Launch toys | All 10 crops and all 14 machines are in the launch, each arriving with the island that pays it ("All 10 crops, all 14 machines (rec)") |
 | 2026-12-13 | Save scope (launch) | Everything at launch: XP, daily goal, streak, coins, cosmetics, album, unlocks, bests, the persistent farm and step progress arrive as save schema 3, with a tested 2-to-3 migration (U1, §5.6). Saves of the current live (June) game start fresh with one notice ("Fresh start + notice (rec)", 2026-12-06). Supersedes the 2026-12-12 row "Save scope" |
-| 2026-12-13 | Recursion | Recursion (B2.4.5) shows "Passed" only: its Mastered stamp stays locked until the recursion structure rule exists ('"Passed" only (rec)'). Its Watch step lights the calling lines with live `watch(n)` values ("Lit lines + live values (rec)") |
+| 2026-12-13 | Recursion | Recursion (B2.4.5) shows "Passed" only: its Mastered stamp stays locked until the recursion structure rule exists ('"Passed" only (rec)'). Its Watch step lights the calling lines with live `watch(n)` values ("Lit lines + live values (rec)"). Changed later on 2026-12-13: the run-time recursion check is built before the launch ("Yes, before launch (rec)"), as the first slice of the step debugger (U12): method-entry probes prove that the graded method's call cycle really re-entered itself during the hidden cases, which the static `requiresRecursion` rule cannot (§5.3). Once it lands, Mastered works on recursion as everywhere else and "Passed" only ends. Direct recursion, mutual recursion and a recursing helper all count (engineering) |
 | 2026-12-13 | Step debugger and lit lines | The step debugger is in the launch ("In the launch (rec)"), as the fast tracer plus checker (2026-12-06 row "Step debugger"). Normal runs carry no line data ("No moving highlight (rec)"): lit code lines belong to Watch steps and the step debugger only |
 | 2026-12-13 | Server plan | Free now; the paid plan ($20 a month) is decided at go-live ("Free now, decide at go-live (rec)"). Every run keeps a fresh sandbox |
 | 2026-12-13 | Decorations | Many copies, each bought again at its price ("Many copies (rec)"); 12 placement slots at the start, 6 more per opened island, 60 at most. Five set rewards, one of a kind, never sold, placeable: Golden Scarecrow, Brass Windsock, Wardrobe Mirror, Stone Path, Archipelago Flag ("Keep the five (rec)"). Skins: the 16-skin mix stays ("Keep the mix (rec)") |
@@ -165,6 +165,9 @@ Rulings made after plan approval (same rules: final until the user changes them)
 | 2026-12-13 | Topics without an unlock | Passing a topic's gate challenge always pays XP and lights its spot on the growth tree; only some topics also unlock a power (a crop, a machine, a bigger field; 4 of Home Farm's 12). The others give XP and the lit spot only, with a plain results card and no extra reward ("XP and the lit spot only (rec)") |
 | 2026-12-13 | Lesson steps and unlocks | A lesson step may use any crop or machine it names, unlocked or not; on the player's own farm each still needs its unlock ("Yes, lessons may use anything (rec)"). So step runs skip the unlock gate and farm runs keep it (U2, U5, U6) |
 | 2026-12-13 | Public repo hygiene | The home-folder path in `.claude/plugin-install-audit.md` is replaced with a neutral one going forward; older commits keep it, with no history rewrite ("Replace it going forward (rec)") |
+| 2026-12-13 | Camera (approved sample) | "The approved sample's camera (rec)": free tilt from −20° to 80°, zoom 18 m to 140 m, Tour with the underside stop, and 50° during a run (§6.6). Replaces the 2026-12-07 row "Camera" (tilt 25-65°) |
+| 2026-12-13 | Not passed | "A quiet note on the clipboard (rec)": when a run does not pass, the clipboard's status turns into a red "Not yet" tag with one plain line under it (for example "3 of 12 checks passed" or "Line 4 does not compile"), and a compile error also marks its line in the code. Run is ready again at once; the stamped results sheet appears only on a pass. Engineering (backend): every typed run outcome gets that one line in beginner words, in `lib/client` |
+| 2026-12-13 | Clipboard on Run | "As approved: folds on Run (rec)": the code clipboard folds to its tab by itself while a run or the results card is up, and comes back afterwards; a fold or open by the player sticks (C, Mod+Shift+F or the tab). As in the approved sample (`syncAutoFold` in `shared/ui.js`, look-samples 6362a5d). It replaces the answer given earlier the same morning, "Stays open, fold it yourself (rec)", which rested on a wrong description of the approved screen |
 | 2026-12-06 | Test coverage | Dev-only coverage tools approved: `@vitest/coverage-v8` 4.1.9 (web app) and JaCoCo 0.8.16 (engine; agent and CLI jars from Maven Central, checksum-pinned, never committed). Milestone proof packs report coverage against the 80% target |
 | 2026-12-06 | Run request size | At most 12 files and 40 KB in total across all files (UTF-8 bytes), inside the 256 KB body cap (§5.5) |
 | 2026-12-06 | Mastery, one-objective concepts | A concept with a single objective (all 13 Observatory concepts) earns its 3 credits from passes on 3 different randomized variants of that objective (§5.6) |
@@ -223,14 +226,14 @@ Around the loop:
 ### 5.1 Repo layout
 
 ```
-app/                      routes: / (title), /map, /island/[id], /research, /codex, /settings; app/error.tsx
+app/                      routes: / (title), /map, /island/[id], the growth tree (skill map; replaces /research, route name play's), /codex, /settings; app/error.tsx
   api/run/route.ts        runtime nodejs, maxDuration 60: checkBotId (on Vercel) → validate → objective availability → run slot → runner
-components/cockpit/       docked layout, self-hosted Monaco (multi-file tabs, autocomplete), inspector, trace table, console
-components/world/         React Three Fiber scenes, Bossy (bossy/machine.ts), crops, interaction, islands/registry.ts, shaders/
-components/screens/       title, map, results, research, settings, codex, onboarding
+components/cockpit/       the island screen's Foreman's kit pieces (§6.4; was the docked layout), self-hosted Monaco (multi-file tabs, autocomplete), inspector, trace table, console
+components/world/         React Three Fiber scenes, blocky/ (the ported block world, §6.3), Bossy (bossy/machine.ts), crops, interaction, islands/registry.ts, shaders/
+components/screens/       title, map, results, growth tree (skill map), settings, codex, onboarding
 components/cinematics/    the only folder allowed to use GSAP (§6.4)
 content/ib/               syllabus.ts (the 77 in-scope codes, single source of truth) + SOURCES.md
-content/islands/<island>/ island.json, targets.json, research.ts,
+content/islands/<island>/ island.json, targets.json, world.json (play lane; research.ts retired with the research tree),
                           objectives/<id>/{spec.json, lesson.md, starter/, solution/, variants/, fakes/},
                           drills/<ib-code>.ts, verify.lock.json
 content/economy/params.ts
@@ -449,7 +452,7 @@ M1 step 9 builds it in `lib/save/` (schema, storage, export/import) and `lib/gam
   - Objectives, deep pass only:
     - ≥ 2 fakes;
     - every check is the expected failure of the starter or of some fake;
-    - specs with `requiresNestedLoop` ship `dead-branch` and `empty-inner-loop` fakes, and specs with `requiresRecursion` ship `dead-branch` and `never-recurses`.
+    - specs with `requiresNestedLoop` ship `dead-branch` and `empty-inner-loop` fakes, and specs with `requiresRecursion` ship `dead-branch` and `never-recurses`. The static rule cannot reject a `dead-branch` recursion fake (a self-call that never runs); the run-time recursion check, U12's first slice, does (§2 "Recursion"). Until it lands, recursion specs ship only fakes the static rule rejects, such as a plain loop.
   - Drills and lessons (M2): programs ≤ 25 lines; 4 unique choices, with the correct position ≤ 40% per slot; only Java unlocked by that point; reading grade ≤ 8; duplicate detection.
 - **`content:verify`** (M1 step 5a; replaces `engine:verify` for ported objectives):
   - R1: the starter fails on all 50 seeds.
@@ -549,13 +552,15 @@ The tier figures are an engineering decision (coordinator, 2026-12-13) on play's
 - **Loading:** `/` server-renders an AVIF poster (the LCP element) plus Motion's LazyMotion (about 5 KB). The 3D chunk (about 300–350 KB gz) loads through `next/dynamic` once the browser is idle after LCP. Monaco loads only on island routes, and there only "When you reach for the code (rec)" (user ruling 2026-12-13): the island page opens with the code as highlighted text, and Monaco (about 1,130 KB gzipped, measured) downloads when the pointer first moves onto the clipboard, or when it takes keyboard focus, the keyboard equivalent. Monaco has its own limit of 1,200 KB gzipped; the 400 KB later-load limit (§2 "Script limits") covers everything else.
 - **Budgets:**
   - first-load JS ≤ 150 KB gz on `/title` and ≤ 300 KB gz on every other route (`scripts/budget.mjs` fails CI);
-  - everything loaded after first load ≤ 400 KB gz on any page (founder 2026-12-13, "Two limits (rec)"); the code editor has its own limit of 1,200 KB gzipped, loaded when the player first reaches for the code;
+  - everything loaded after first load ≤ 400 KB gz on any page (founder 2026-12-13, "Two limits (rec)"); the code editor has its own limit of 1,200 KB gzipped, loaded when the player first reaches for the code (founder 2026-12-13, "When you reach for the code (rec)", §6.3 "Loading");
   - CSS ≤ 35 KB gz;
   - at High, ≤ 250k triangles and ≤ 150 draw calls per frame, counting the shadow pass on frames where it refreshes;
   - LCP < 2.5 s, INP < 200 ms, CLS < 0.1, TBT < 200 ms.
 - **Fallbacks:** playable with WebGL off (SVG fallback board); WebGL context-loss recovery.
 
 ### 6.4 UI (Tailwind v4; the Foreman's kit)
+
+**Warm-dark tokens, retired 2026-12-13.** Only the screens not yet converted use them, privately, until each is converted with a founder look check. The kit's colours and contrast figures are in §2 row "Panels" and `kit.css`.
 
 | Token | Hex |
 |---|---|
@@ -582,10 +587,10 @@ The tier figures are an engineering decision (coordinator, 2026-12-13) on play's
   - Under 1280 px the objective ticket hangs under the island sign.
   - The camera's field fit keeps the run's plot clear of the pieces.
   - The objective is the paper ticket and its hint note. Learn, Codex, the Inspector (watches, pinned tiles, the Field table with `role=grid`) each get a kit-styled place in their own milestone, and each placement is a founder look check.
-  - Code: the clipboard holds Monaco. M2 has one file; file tabs come with the first objective that needs several files. Run with the plank, Mod+Enter, or Enter on the focused plank. Stop, Step, Step back, the 0.5–8× speed, Console and Trace get kit-styled places with the step debugger (founder: "In the launch (rec)"), and each placement is a founder look check. The place for program output and error text is designed together with the not-passed state (a founder question open today), not in a later milestone.
+  - Code: the clipboard holds Monaco. M2 has one file; file tabs come with the first objective that needs several files. Run with the plank, Mod+Enter, or Enter on the focused plank. Stop, Step, Step back, the 0.5–8× speed, Console and Trace get kit-styled places with the step debugger (founder: "In the launch (rec)"), and each placement is a founder look check. The place for program output and error text is designed together with the not-passed note (§2 row "Not passed": a red "Not yet" tag on the clipboard with one plain line, and a compile error also marks its line), not in a later milestone.
 - **Focus mode:**
   - `Mod+Shift+F` (also inside Monaco) folds the code clipboard to its tab, like C or the tab itself.
-  - Never automatic on Run: the code clipboard stays open during a run (user ruling 2026-12-13, "Stays open, fold it yourself (rec)").
+  - On Run the clipboard folds to its tab by itself while the run or the results card is up, and comes back afterwards; a fold or open by the player (C, Mod+Shift+F or the tab) sticks (user ruling 2026-12-13, "As approved: folds on Run (rec)"; the approved sample's `syncAutoFold` in `shared/ui.js`, look-samples 6362a5d). The camera frames the run's plot inside the kit's insets.
   - The focus HUD's parts (a 3-line code peek, watches, playback controls, Bossy's line) get kit-styled places with the step debugger and the Watch steps. Each placement is a founder look check.
 - **Screen keys:**
   - Escape closes the open popover, then the results;
@@ -600,15 +605,17 @@ The tier figures are an engineering decision (coordinator, 2026-12-13) on play's
 
 | Width | Layout |
 |---|---|
-| ≥ 1440 px | Full cockpit |
-| 1024–1439 px | The left column becomes a drawer |
+| ≥ 1280 px | The island screen as in the approved sample |
+| 1024–1279 px | The objective ticket hangs under the island sign |
 | < 1024 px | No game layout: a short notice asks for a laptop or desktop window at least 1024 px wide (§2, 2026-12-07) |
+
+Until 2026-12-13 (the docked cockpit): the full cockpit at ≥ 1440 px, and the left column became a drawer at 1024–1439 px.
 
 **Screens**
 - **Title:** the poster first, then the live flyover; Bossy lands and says a line. Title text "Farm Bots: Archipelago".
 - **World Map:** islands as real DOM buttons with lock state and IB progress rings.
-- **Results:** hidden tests x/y, ticks against budget, operations, mastery change, personal best, then a GSAP unlock reveal.
-- **Research:** SVG connectors over nested lists, so it stays keyboard and screen-reader friendly.
+- **Results:** hidden tests x/y, ticks against budget, operations, mastery change, personal best, then a GSAP unlock reveal. Only on a pass (the stamped sheet); a run that does not pass shows the clipboard's "Not yet" note instead (§2 row "Not passed").
+- **Growth tree (skill map):** it replaces the research tree (§2 "Coins and power"), and the research screen's plan carries over: SVG connectors over nested lists, so it stays keyboard and screen-reader friendly.
 - **Settings:** audio buses, quality tier, pixel-ratio cap, FPS readout, motion (System / Reduce / Full), text size 100–150%, colour-blind crop markers, captions, save export/import, replay onboarding. Time of day, the day cycle and weather live on the island screen's Sky plate.
 - **Codex:** API and Java reference.
 - **Onboarding:** an about-3-minute Bossy-guided first run.
@@ -638,7 +645,7 @@ The tier figures are an engineering decision (coordinator, 2026-12-13) on play's
 | Colours | Ivory and brown-black fur, a sun-yellow hard hat with the ears through it, an orange work vest, the clipboard and the drone-pack. One named colour table; the 16 skins are data in it, never geometry edits |
 | Drone-pack | Four rotors spin in code (`bossy.mjs`) |
 
-**17 clips mapped to events**
+**Events Bossy reacts to** (planned as 17 clips for the Blender model; the code-built Bossy plays them as code-driven motions in `blocky/bossy.mjs`, play lane, and the bone and morph figures below are the Blender model's)
 
 | Trigger | Clip |
 |---|---|
@@ -657,7 +664,7 @@ The tier figures are an engineering decision (coordinator, 2026-12-13) on play's
 - **State machine** (`components/world/bossy/machine.ts`, pure TypeScript, unit-tested): priority is cinematic > result/error > frame action > pet > idle. One-shot clips are time-scaled to fit the frame (0.75–3×); at ≥ 8× playback they become a quick additive dip.
 - **Look-at:** head yaw ±70°, pitch −30° to +35°, split 40% neck / 60% head; eyes ±25° / ±15°. Eye darts are off under reduced motion. Smoothing is frame-rate independent.
 - **Reactions:** petting plays Petted with a Happy face and a short line; 5 clicks within 3 s gives Sulk ("I'm working here."). Lines are event-keyed, at most one per 8 s, and mirrored to a screen-reader live region.
-- **Voice:** synthesized gibberish blips (Web Audio): pitch rises on success, grumbles on error. Mutable.
+- **Voice:** synthesized gibberish blips (Web Audio) when Bossy reacts to runs, unlocks and pets (user ruling 2026-12-06, "Gibberish voice blips (rec)"): pitch rises on success, grumbles on error. Mutable. They follow the sound setting only, never reduced motion, and a pet is the player petting him with the cursor (coordinator reading, 2026-12-13).
 
 ### 6.6 World
 
@@ -677,7 +684,7 @@ The tier figures are an engineering decision (coordinator, 2026-12-13) on play's
 - Picking: the field is one invisible plane, so the hovered tile is computed directly (empty tiles work, and nothing raycasts against 864 instances). Bossy and the pond have simple proxy shapes.
 - Hover: accent outline, 2 cm tile lift, and a DOM tooltip showing `farm.tileAt(3, 2)`, crop, growth % and moisture.
 - Pinning: click pins up to 3 tiles to the Inspector as `Tile t = farm.tileAt(3, 2);` with live `crop()`, `ripe()`, `moisture()` and a copy button.
-- Living world: crops bend away from the cursor within 1.2 tiles; 12 sparrows scatter within 2 m; clicking the pond ripples it. Under reduced motion: no bending or scattering, and a ripple becomes a brief highlight. Status: not in the first port slice; built after it; each feature with a founder look check. "Pets" in her 2026-12-06 answer means the player petting Bossy with the cursor; his blips follow the sound setting only, never reduced motion.
+- Living world: crops bend away from the cursor within 1.2 tiles; 12 sparrows scatter within 2 m; clicking the pond ripples it. Under reduced motion: no bending or scattering, and a ripple becomes a brief highlight. Status: not in the first port slice; built after it; each feature with a founder look check. A pet is the player petting Bossy with the cursor, and his blips follow the sound setting only, never reduced motion (coordinator reading, 2026-12-13, of the 2026-12-06 sounds answer, §6.5 "Voice").
 - Camera: the sample's rig (`blocky/shared/camera.mjs`). Founder 2026-12-13: "The approved sample's camera (rec)"; it replaces the 2026-12-07 range of 25° to 65° and the 12–42 m distance.
   - Mouse: drag, zoom, double-click to fly.
   - Tour (with the underside stop) and Reset view.
@@ -747,7 +754,7 @@ The tier figures are an engineering decision (coordinator, 2026-12-13) on play's
   2. Steps 6 (contract and runner selection), 9 (saves) and 10 (client wiring).
   3. Step 7 (sandbox runner), so previews run Java.
   4. Step 8 (route hardening), any time before go-live.
-  5. Then the universe plan's items, in this order: U1 (save schema 3, bests via `run.ops`), U2, U3 and U4 (step runs, browser step keys, Watch lines), U6 then U5 (unlocks, the persistent farm), U7 and U9 (skill map data, economy parameters), then balance checkpoint C1; then, island by island in game order, U10 (lesson support), U11 (crops and machines), the file sandbox for B2.5.1 and the SQL and logic-gate checkers (§5.7) for Archive Tower and Signal Lighthouse; U12 (the step debugger) may come late in the pass. Estimate on 2026-12-13: about 50 rounds (44 to 61) to the launch.
+  5. Then the universe plan's items, in this order: U1 (save schema 3, bests via `run.ops`), U2, U3 and U4 (step runs, browser step keys, Watch lines), U6 then U5 (unlocks, the persistent farm), U7 and U9 (skill map data, economy parameters), then balance checkpoint C1; then, island by island in game order, U10 (lesson support), U11 (crops and machines), the file sandbox for B2.5.1 and the SQL and logic-gate checkers (§5.7) for Archive Tower and Signal Lighthouse; U12 (the step debugger) may come late in the pass, but its first slice, the method-entry probes behind the run-time recursion check (§2 "Recursion"), lands before Hedge Maze's content. Estimate on 2026-12-13: about 50.5 rounds (44.5 to 61.5) to the launch, the recursion check included.
 
 Original order (now the deeper pass): M0 → M1 foundation → M2 playable Home Farm slice → one milestone per island. No hard deadline. **Since 2026-12-07 (user ruling, §2):** M2 runs in 3 lanes (backend, art, play) while M1 finishes. M1 reaches `develop` first, by merge at M1 step 12; `develop` then merges into `m2-home-farm` (the reconciliation), and later backend work continues on `m2-backend`. The reconciliation lands when play's new screens are ready to take `/` (user ruling 2026-12-12, §2 "Joining the lanes"). After M2, independent islands run as parallel sessions in separate worktrees, each proposed as a card the user starts; merges into `develop` stay serial.
 
@@ -839,7 +846,7 @@ Content: **20 objectives / 80 drills** covering B1.1.1-4, B2.1.1-4 and B2.3.1-4,
 | 8 | Bossy through gates V2 (quality, user approval) and V3 (fur) | User approval recorded against `sourceHash` |
 | 9 | Home Farm art, crops, field system, shaders | Catalog-fit test; rendered state equals FarmModel; budgets met |
 | 10 | Bossy runtime, cursor, camera | State-machine tests; Bossy arrives at the same moment at 30/60/144 Hz (video) |
-| 11 | Title, Map, Results, Research, Settings, Codex, onboarding; fly-to with a stub island | After 10 round trips, geometry and texture counts return to baseline (leak JSON) |
+| 11 | Title, Map, Results, Growth tree (skill map; replaces Research), Settings, Codex, onboarding; fly-to with a stub island | After 10 round trips, geometry and texture counts return to baseline (leak JSON) |
 | 12 | Home Farm content: 20 objectives / 80 drills through the full agent pipeline | `coverage:ib --island home-farm` passes; all four agent gates clean |
 | 13 | Juice and audio; music re-encode | Every cue has a reduced-motion variant; SFX cap tested (video + checklist) |
 | 14 | SVG fallback board, WebGL context-loss recovery, render governor, docs; balance checkpoint C1; preview; **production ask** | Playable with WebGL off; hidden tab issues 0 animation frames; budgets + web vitals green; proof pack |
@@ -895,7 +902,7 @@ Every milestone runs layers 1-2; M9 and M16 run all four.
 - **Pass:** 0 failures, 0 unexplained skips, 0 serious or critical accessibility issues.
 
 **Layer 2: browser** (Playwright on Chromium, Firefox and WebKit on this laptop; widths 1024, 1440, 1920, plus one check at 800 px that the notice replaces the game)
-- Flows: onboarding; the help ladder (fail → hints → 5 fails → solution → assisted → variant → mastered); every drill type; breakpoints and trace table; research purchase and island travel; export/import; reload; reduced motion; keyboard-only.
+- Flows: onboarding; the help ladder (fail → hints → 5 fails → solution → assisted → variant → mastered); every drill type; breakpoints and trace table; challenge-paid unlocks and island travel; export/import; reload; reduced motion; keyboard-only.
 - Visual regression: frozen clock, seeded scene, fixed camera; one pinned baseline OS; ≤ 0.5% pixel difference; DOM overflow checks.
 - Scripted full playthrough with reference solutions: a screenshot per objective, a video per island, 0 console errors, 0 failed requests.
 - Performance: web-vitals 6.2.3 (LCP, INP, CLS) and summed long-task TBT in headless Chrome with a 4x CPU slowdown, on the title and cockpit (LCP < 2.5 s, INP < 200 ms, CLS < 0.1, TBT < 200 ms); Lighthouse CI with the desktop preset on top (`npm run perf:budget`, `lighthouserc.json`, median of 3 runs: LCP < 2.5 s, CLS < 0.1, TBT < 200 ms, script ≤ 150 KB on the landing page and ≤ 300 KB elsewhere; user ruling 2026-12-12, which replaces 2026-12-07's "no Lighthouse"); initial JS < 300 KB gzipped; High-tier p95 frame ≤ 12 ms on the M2 (the M1-floor gate), with the scripted camera benchmark at `/dev/bench`.

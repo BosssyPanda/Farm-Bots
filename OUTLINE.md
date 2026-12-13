@@ -54,11 +54,11 @@ The v1 code today runs Next.js 15, three 0.184, Motion 12, GSAP 3 and `@monaco-e
 | App | Next.js 15 (App Router) + TypeScript on Vercel (Hobby plan, $0) |
 | Code execution | Vercel Sandbox (free tier) with a trimmed (jlink + CDS) Amazon Corretto 17 runtime; local JDK 17 for development |
 | 3D | React Three Fiber 9.8, drei 10.7, postprocessing 6.39, three 0.187.0 (WebGL2) |
-| UI | Tailwind v4, warm-dark solid panels, self-hosted Monaco, zustand |
+| UI | Tailwind v4, the Foreman's kit (solid paper and wood, never glass), self-hosted Monaco loaded when the player reaches for the code, zustand |
 | Motion | Motion for UI; GSAP for cinematics only |
 | Art | Blender 5.1 build scripts → GLB (meshopt, WebP) |
 | Browser runtimes | sql.js (SQL), gate simulator (logic) |
-| Fonts | Fraunces, Instrument Sans, JetBrains Mono |
+| Fonts | Fredoka, Instrument Sans, JetBrains Mono (Fraunces retired 2026-12-13) |
 
 ## Milestones
 
@@ -78,7 +78,7 @@ Drills, worked solutions, anti-shortcut guards (fakes, structure rules, the chea
 
 Browser proof runs at desktop widths only (user ruling 2026-12-12): Playwright at 1024, 1440 and 1920 px, axe at WCAG 2.2 AA, and Lighthouse CI budgets on top of web-vitals.
 
-Look (user rulings 2026-12-12): the bar is the best professional real-time 3D web work. Blocky or realistic stays open until the user picks from two live Home Farm samples, and look work waits for the pick. The islands float in the sky above the clouds. Each island goes from an approved brief to its own live page, then the user's live check, then the game.
+Look (user rulings 2026-12-12 and 2026-12-13): the bar is the best professional real-time 3D web work. The look is blocky: on 2026-12-13 the user approved the blocky Home Farm sample (the island, big-head Bossy and the Foreman's kit screen) to build into the game, and the kit with the Fredoka lettering is the look of the whole game. The islands float in the sky above the clouds. Each island goes from an approved brief to its own live page, then the user's live check, then the game.
 
 Production changes only on the user's explicit go-ahead. Go-live is one launch after the first full pass, with all 9 islands and all 77 concepts (universe plan v2, approved 2026-12-13; it supersedes 2026-12-12's "Home Farm first, then grow"): the live link keeps the old game until then.
 

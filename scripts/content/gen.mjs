@@ -195,6 +195,16 @@ export function renderCatalog(catalog) {
   return `${JSON.stringify(catalog, null, 2)}\n`;
 }
 
+/**
+ * The hash ContentIndex.java carries (CATALOG_HASH), which the engineHash covers: SHA-256 of the catalog rendered
+ * without each island's `live` flag (M1 step 8). The flag is a release lock that only the run API reads, never the
+ * engine, so flipping an island live changes neither ContentIndex.java nor the engineHash.
+ */
+export function engineCatalogHash(catalog) {
+  const islands = catalog.islands.map((island) => Object.fromEntries(Object.entries(island).filter(([key]) => key !== "live")));
+  return sha256(renderCatalog({ ...catalog, islands }));
+}
+
 /** A Java string literal (ids, names and symbols are validated, so JSON's escapes are Java's). */
 function javaString(value) {
   return JSON.stringify(value);
@@ -313,10 +323,7 @@ export function generateContent({ root = ROOT, check = false } = {}) {
   if (content.errors.length > 0) throw new ContentError(content.errors);
   const catalog = buildCatalog(root, content);
   const catalogText = renderCatalog(catalog);
-  // The hash ContentIndex.java carries is over the catalog without each island's `live` flag (M1 step 8): the
-  // flag is a release lock only the run API reads, never the engine, so flipping an island live changes neither
-  // ContentIndex.java nor the engineHash nor the golden snapshot.
-  const catalogHash = sha256(renderCatalog({ ...catalog, islands: catalog.islands.map((island) => Object.fromEntries(Object.entries(island).filter(([key]) => key !== "live"))) }));
+  const catalogHash = engineCatalogHash(catalog);
   const indexText = renderContentIndex(content, parseCropGrowTicks(root), catalogHash);
   const stale = [
     [INDEX_PATH, indexText],

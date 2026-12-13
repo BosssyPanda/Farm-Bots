@@ -16,7 +16,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, describe, expect, it } from "vitest";
-import { CATALOG_PATH, INDEX_PATH, generateContent } from "../../scripts/content/gen.mjs";
+import { CATALOG_PATH, INDEX_PATH, engineCatalogHash, generateContent } from "../../scripts/content/gen.mjs";
 import { buildEngine } from "../../scripts/engine-build.mjs";
 import { resolveJava17 } from "../../scripts/java-env.mjs";
 import { jdk17Available } from "./production-flags.mjs";
@@ -68,7 +68,10 @@ describe.runIf(runJdkTests)("the jar and the catalog", () => {
       return JSON.parse(version.stdout).contentHash;
     };
     expect(() => generateContent({ root, check: true })).not.toThrow();
-    const catalogHash = sha256(readFileSync(join(root, CATALOG_PATH)));
+    // The jar carries the engine's view of the catalog: the generated file without each island's `live` flag (M1 step 8).
+    const catalogText = readFileSync(join(root, CATALOG_PATH), "utf8");
+    const catalogHash = engineCatalogHash(JSON.parse(catalogText));
+    expect(catalogHash).not.toBe(sha256(catalogText));
     expect(jarContentHash()).toBe(catalogHash.slice(0, HASH_PREFIX_CHARS));
     expect(readFileSync(join(root, INDEX_PATH), "utf8")).toContain(`CATALOG_HASH = "${catalogHash}"`);
 

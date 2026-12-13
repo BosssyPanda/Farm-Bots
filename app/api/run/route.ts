@@ -23,7 +23,7 @@ import { runSlots } from "@/lib/runner/slots";
 // Contract v2 run API (AGENTS.md §5.5; M1 steps 6-8). The body is a RunSubmissionV2; the server mints the runId,
 // the selected runner runs the request, and the answer is one RunResponseV2. The order of the checks is the
 // route's contract, each failing with a typed reply and no player code run:
-//   1. checkBotId (BotID Basic): a bot gets 403 infra_error `infra-request`;
+//   1. checkBotId (BotID Basic), on Vercel only: a bot gets 403 infra_error `infra-request`;
 //   2. the body: not readable or not JSON or not contract v2 (400), over 256 KB (413);
 //   3. the objective: an id that is neither registered nor free-plot (400 `infra-request`); on the production
 //      deployment a registered objective of an island that is not live (409 objective_locked);
@@ -91,11 +91,15 @@ export async function POST(request: Request): Promise<Response> {
   const started = performance.now();
   const elapsed = (): number => Math.round(performance.now() - started);
   try {
-    // 1. BotID. A throw here (BotID unusable: off Vercel in production mode, or a missing OIDC token) is an
-    // unexpected failure (500), never a pass.
-    const verdict = await checkBotId();
-    if (verdict.isBot) {
-      return failure(403, INFRA_REQUEST, "The request did not pass the bot check.", started);
+    // 1. BotID, on Vercel only: VERCEL is set by the platform on every Vercel build and function, the same switch
+    // lib/runner/select.ts reads. Off Vercel (next dev; next start for the browser tests) nothing is public and
+    // BotID cannot classify: under next start checkBotId throws, so the check is skipped there. On Vercel a throw
+    // (a missing OIDC token) is an unexpected failure (500), never a pass.
+    if (process.env.VERCEL) {
+      const verdict = await checkBotId();
+      if (verdict.isBot) {
+        return failure(403, INFRA_REQUEST, "The request did not pass the bot check.", started);
+      }
     }
 
     // 2. The body.

@@ -194,7 +194,20 @@ describe("POST /api/run", () => {
 
 const OK_ANSWER: Runner["run"] = async (request) => mockOkResponse(request);
 
-describe("POST /api/run: BotID is the first check (M1 step 8)", () => {
+describe("POST /api/run: BotID is the first check on Vercel (M1 step 8)", () => {
+  beforeEach(() => {
+    vi.stubEnv("VERCEL", "1");
+  });
+
+  it("skips the bot check off Vercel, where next start would make checkBotId throw", async () => {
+    vi.stubEnv("VERCEL", undefined);
+    botId.check.mockRejectedValue(new Error("Must be deployed on Vercel to set response headers"));
+    const { calls } = await withRunner(OK_ANSWER);
+    expect((await post(JSON.stringify(SUBMISSION))).status).toBe(200);
+    expect(botId.check).not.toHaveBeenCalled();
+    expect(calls).toHaveLength(1);
+  });
+
   it("answers a bot 403 infra_error infra-request, before the body is read and before any runner", async () => {
     botId.check.mockResolvedValue({ isHuman: false, isBot: true, isVerifiedBot: false, bypassed: false });
     const { calls } = await withRunner(OK_ANSWER);

@@ -170,6 +170,17 @@ export function isSandboxRateLimit(error: unknown): boolean {
   return typeof response === "object" && response !== null && (response as { status?: unknown }).status === 429;
 }
 
+/** The Retry-After header of a Sandbox API error's response (at most 64 characters), or null when none was sent. */
+export function sandboxRetryAfter(error: unknown): string | null {
+  const response = typeof error === "object" && error !== null ? (error as { response?: unknown }).response : undefined;
+  const headers = typeof response === "object" && response !== null ? (response as { headers?: unknown }).headers : undefined;
+  if (typeof headers !== "object" || headers === null || typeof (headers as { get?: unknown }).get !== "function") {
+    return null;
+  }
+  const value: unknown = (headers as { get(name: string): unknown }).get("retry-after");
+  return typeof value === "string" && value.length > 0 ? value.slice(0, 64) : null;
+}
+
 /** The real SDK behind the SandboxApi facade. It reads its own credentials from the environment. */
 export const vercelSandboxApi: SandboxApi = {
   async create(params) {
@@ -272,6 +283,9 @@ export class SandboxRunner implements Runner {
     } catch (error) {
       if (isSandboxRateLimit(error)) {
         // The run never started: the player runs again (isSandboxRateLimit holds the evidence for this mapping).
+        // One line per refusal with the Retry-After Vercel sent: a burst clears in seconds, while a spent plan quota
+        // (its error is not identified yet) would keep answering 429, so the logs tell the two apart.
+        this.reportLine(`farm-bots: Sandbox.create was rate-limited (HTTP 429, Retry-After: ${sandboxRetryAfter(error) ?? "none"}); answered runner_busy.`);
         return runApiResponse("runner_busy", request.objectiveId, RUNNER_BUSY_MESSAGE, elapsed());
       }
       return failure(`The sandbox could not be created (${plainReason(error)}).`);
@@ -284,16 +298,20 @@ export class SandboxRunner implements Runner {
     }
   }
 
+  /** One line for the server log: the `report` option, else console.warn. */
+  private reportLine(line: string): void {
+    (this.options.report ?? ((text: string): void => console.warn(text)))(line);
+  }
+
   /** Stops the sandbox: handed to `defer` when the host has one, else awaited here. Never throws. */
   private async stopSandbox(handle: SandboxHandle, createMs: number, options: RunOptions): Promise<void> {
-    const report = this.options.report ?? ((line: string): void => console.warn(line));
     const task = async (): Promise<void> => {
       try {
         const info = await handle.stop();
         this.options.onRunStats?.({ createMs, activeCpuMs: info.activeCpuMs, durationMs: info.durationMs });
       } catch (error) {
         // The reply is already decided: a stop that fails only gets one line, and the SDK's own timeout reaps the sandbox.
-        report(`farm-bots: the sandbox stop failed (${plainReason(error)}).`);
+        this.reportLine(`farm-bots: the sandbox stop failed (${plainReason(error)}).`);
       }
     };
     if (options.defer) {

@@ -405,6 +405,21 @@ describe("SandboxRunner: failures answer infra_error and never throw", () => {
     }
   });
 
+  it("M1 step 8: each sandbox 429 is logged in one line with the Retry-After Vercel sent, so a spent quota would show in the logs", async () => {
+    const cases: Array<[unknown, string]> = [
+      [new APIError(new Response(null, { status: 429, headers: { "retry-after": "3600" } }), { message: "Status code 429 is not ok" }), "Retry-After: 3600"],
+      [Object.assign(new Error("another copy of the SDK"), { response: { status: 429 } }), "Retry-After: none"],
+    ];
+    for (const [error, retryAfter] of cases) {
+      const lines: string[] = [];
+      const fake = fakeApi({ exit: 0 });
+      fake.failCreate = error as Error;
+      const response = await runner(fake, "rate-limited-log", { report: (line: string) => lines.push(line) }).run(request());
+      expect(response.status).toBe("runner_busy");
+      expect(lines).toEqual([`farm-bots: Sandbox.create was rate-limited (HTTP 429, ${retryAfter}); answered runner_busy.`]);
+    }
+  });
+
   it("M1 step 8: nothing else is mapped to busy or quota: other API failures stay infra_error with the HTTP status in the reason", async () => {
     const others = [
       new APIError(new Response(null, { status: 402 }), { message: "Status code 402 is not ok", json: { error: { code: "payment_required" } } }),

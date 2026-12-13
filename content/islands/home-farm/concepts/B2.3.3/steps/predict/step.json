@@ -1,0 +1,20 @@
+{
+  "id": "B2.3.3/predict",
+  "kind": "predict",
+  "concept": "B2.3.3",
+  "title": "Count the Runs",
+  "wrapper": "strategy-body",
+  "goal": "A loop of moves, then a plant.",
+  "field": { "width": 6, "height": 1 },
+  "question": {
+    "text": "Where does the corn land?",
+    "form": "choices",
+    "measure": { "kind": "tile-with", "crop": "CORN" },
+    "choices": [
+      { "text": "(5, 0)", "value": { "x": 5, "y": 0 }, "slip": "The loop stops when i reaches 4. That makes 4 moves, not 5." },
+      { "text": "(4, 0)", "value": { "x": 4, "y": 0 } },
+      { "text": "(3, 0)", "value": { "x": 3, "y": 0 }, "slip": "Count the values of i: 0, 1, 2 and 3. That is 4 moves, not 3." },
+      { "text": "(0, 0)", "value": { "x": 0, "y": 0 }, "slip": "The plant line comes after the loop, so Bossy moves first." }
+    ]
+  }
+}

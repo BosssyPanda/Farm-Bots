@@ -230,7 +230,9 @@ describe.runIf(runJdkTests)("content:lint and content:verify on the real content
     const lines = [];
     const deep = await lint({ objectives: EXEMPLARS, pass: "deep", log: (line) => lines.push(line) });
     expect(deep).toEqual({ exitCode: 0, problems: [] });
-    expect(lines).toEqual(["content:lint: 3 objectives, 0 problems"]);
+    // The lesson steps whose gate challenge is an exemplar are linted with it (the pilot's B2.3.x steps since 2026-12-13).
+    expect(lines.at(-1)).toBe("content:lint: 3 objectives, 0 problems");
+    expect(lines.filter((line) => !line.endsWith(" 0 problems"))).toEqual([]);
   }, 300_000);
 
   it("verify passes one objective on a few seeds, reports its timing and compares 2 JVMs", () => {

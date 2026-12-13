@@ -454,8 +454,8 @@ describe.runIf(runJdkTests)("farmbots.jar run mode", () => {
     }, SLOW_TEST_MS);
   });
 
-  // Main's drill mode is a lesson step's run (U2 stage 2): it looks the id up in the generated StepIndex. No step
-  // exists in content/ yet, so the real jar answers every drill with a request error; the Java suite
+  // Main's drill mode is a lesson step's run (U2 stage 2): it looks the id up in the generated StepIndex, so an id it
+  // has no step for is a request error. The repo's own steps (the pilot since 2026-12-13) run below; the Java suite
   // (DrillCommandTests, StepTests) runs the whole step run on fixture steps.
   describe("drill mode", () => {
     it.each([

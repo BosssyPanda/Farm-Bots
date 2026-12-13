@@ -718,10 +718,13 @@ describe("the coordinator's additions to the server-run rules", () => {
 });
 
 describe("the repo's own content", () => {
-  it("has no browser step yet and loads without errors", () => {
+  // The pilot (B2.3.1 and B2.3.3 on Home Farm) landed on 2026-12-13 with whole walks; later concepts add steps.
+  it("loads without errors, the pilot's browser steps included, with no listed step missing", () => {
     const content = loadContent(REPO_ROOT);
     expect(content.errors).toEqual([]);
-    expect(content.browserSteps).toEqual([]);
+    expect(content.browserSteps.map((step) => step.id)).toEqual(
+      expect.arrayContaining(["B2.3.1/watch", "B2.3.1/predict", "B2.3.1/fill", "B2.3.3/watch", "B2.3.3/predict", "B2.3.3/fill"]),
+    );
     expect(content.pendingBrowserSteps).toEqual([]);
   });
 });

@@ -75,9 +75,9 @@ export function useKitRun(island: KitIsland, objective: KitObjectiveSource): Kit
   );
   const run = useCallback((): void => {
     pageLoop(getKit)
-      .run(objective.id)
+      .run(objective)
       .catch((error: unknown) => setFailure(asError(error)));
-  }, [getKit, objective.id]);
+  }, [getKit, objective]);
   const closeResults = useCallback((): void => pageLoop(getKit).dismissResult(), [getKit]);
   if (failure !== null) throw failure;
   const passedRun = model.results !== null && controller.phase === "done" ? controller : null;

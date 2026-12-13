@@ -12,6 +12,7 @@ import styles from "@/components/screens/shell.module.css";
 import { selectMapHighlight, useCockpitStore } from "@/lib/stores/cockpit";
 import { openChallenge } from "@/lib/stores/session";
 import { islandConceptCodes } from "@/lib/ui/concepts";
+import { getObjective } from "@/lib/ui/content";
 import { pageLoop } from "@/lib/ui/loop";
 import { createFixtureKit } from "@/lib/ui/run/kit";
 import { FakeResizeObserver } from "./lib/fakeResizeObserver";
@@ -131,9 +132,9 @@ describe("/map progress, read from the save store", () => {
     setTestKit(kit);
     render(<MapPage />);
     expect(islandLinks()[0]).toHaveAccessibleName("Home Farm, Next, 0 of 12 concepts done, suggested next");
-    openChallenge("first-sprout");
+    openChallenge(getObjective("first-sprout"));
     await act(async () => {
-      await pageLoop(() => kit).run("first-sprout");
+      await pageLoop(() => kit).run(getObjective("first-sprout"));
     });
     expect(islandLinks()[0]).toHaveAccessibleName("Home Farm, Next, 1 of 12 concepts done, suggested next");
   });

@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from "vitest";
 import { getObjective } from "@/lib/ui/content";
+import { kitChallengeOf } from "@/lib/ui/kit/challenge";
 import { objectiveSignText } from "@/lib/ui/kit/objectiveText";
 import type { NotYetNote, RunNote, RunNoteSource } from "@/lib/ui/kit/runNote";
 import { buildKitViewModel, type KitViewModelInput } from "@/lib/ui/kit/viewModel";
@@ -39,7 +40,7 @@ function noteOf(note: RunNote): RunNoteSource {
 function input(patch: Partial<KitViewModelInput> = {}): KitViewModelInput {
   return {
     island: HOME_FARM,
-    objective: getObjective("harvest-til-done"),
+    objective: kitChallengeOf(getObjective("harvest-til-done")),
     controller: { phase: "idle" },
     sessionPhase: "editing",
     save: snapshotOf(freshSave()),
@@ -71,7 +72,7 @@ describe("buildKitViewModel: what the screen shows", () => {
   });
 
   it("signs the objective with content's goal once content carries one", () => {
-    const objective = { ...getObjective("harvest-til-done"), goal: "Harvest the whole run" };
+    const objective = { ...kitChallengeOf(getObjective("harvest-til-done")), goal: "Harvest the whole run" };
     expect(buildKitViewModel(input({ objective })).objective?.sign).toBe("Harvest the whole run");
   });
 

@@ -32,7 +32,7 @@ const FILE = "Strategy.java";
 const state = () => useSessionStore.getState();
 let kit: FixtureKit;
 
-function ran(outcome: FixtureRunOutcome, submission: RunSubmissionV2 = buildSubmission(OBJECTIVE)): Promise<RunDone> {
+function ran(outcome: FixtureRunOutcome, submission: RunSubmissionV2 = buildSubmission(getObjective(OBJECTIVE))): Promise<RunDone> {
   return kitDone(kit, outcome, submission);
 }
 
@@ -51,43 +51,42 @@ describe("session store: UI state only (progress lives in the save)", () => {
   });
 
   it("seeds the catalog starter on first open and keeps the learner's edits when they come back", () => {
-    openChallenge(OBJECTIVE);
+    openChallenge(getObjective(OBJECTIVE));
     expect(selectEditorFiles(OBJECTIVE)(state())).toEqual(getObjective(OBJECTIVE).starter);
     setEditorFile(OBJECTIVE, FILE, "drone.moveEast();\n");
-    openChallenge("sweep-the-field");
-    openChallenge(OBJECTIVE);
+    openChallenge(getObjective("sweep-the-field"));
+    openChallenge(getObjective(OBJECTIVE));
     expect(selectEditorFiles(OBJECTIVE)(state())?.[0].content).toBe("drone.moveEast();\n");
     expect(selectEditorFiles("sweep-the-field")(state())).toEqual(getObjective("sweep-the-field").starter);
   });
 
   it("refuses edits to an unopened objective, an unknown file or a read-only one, and unknown objectives", () => {
     expect(() => setEditorFile(OBJECTIVE, FILE, "")).toThrow(/not open/);
-    openChallenge(OBJECTIVE);
+    openChallenge(getObjective(OBJECTIVE));
     expect(() => setEditorFile(OBJECTIVE, "Missing.java", "")).toThrow(RangeError);
     useSessionStore.setState({ editorFiles: { [OBJECTIVE]: [{ name: "Farm.java", content: "", readOnly: true }] } });
     expect(() => setEditorFile(OBJECTIVE, "Farm.java", "x")).toThrow(/read-only/);
-    expect(() => openChallenge("not-an-objective")).toThrow(RangeError);
   });
 
   it("recordRun keeps the reply for the stage and the results card, and leaves the save to the controller", async () => {
-    openChallenge(OBJECTIVE);
+    openChallenge(getObjective(OBJECTIVE));
     const done = await ran("pass");
     expect(done.saveCommitted).toBe(true);
     const save = kit.saveStore.getSnapshot();
     const files = state().editorFiles;
-    recordRun(done);
+    recordRun(done, "home-farm");
     expect(kit.saveStore.getSnapshot()).toBe(save);
     expect(selectLastRun(state())).toBe(done);
     expect(state().editorFiles).toBe(files);
   });
 
   it("gives the results card the latest reply's run.call: null for a strategy body, the method for a whole file", async () => {
-    openChallenge(OBJECTIVE);
-    recordRun(await ran("pass"));
+    openChallenge(getObjective(OBJECTIVE));
+    recordRun(await ran("pass"), "home-farm");
     expect(selectLastRunCall(state())).toBeNull();
-    openChallenge(WHOLE_FILE);
-    const crashed = await ran("runtime-error", buildSubmission(WHOLE_FILE));
-    recordRun(crashed);
+    openChallenge(getObjective(WHOLE_FILE));
+    const crashed = await ran("runtime-error", buildSubmission(getObjective(WHOLE_FILE)));
+    recordRun(crashed, "home-farm");
     expect(selectLastRunCall(state())).toEqual(crashed.response.run?.call);
     expect(selectLastRunCall(state())?.method).toMatch(/^\w+$/);
   });
@@ -114,29 +113,29 @@ describe("session store: UI state only (progress lives in the save)", () => {
   });
 
   it("keeps the latest reply's replay for the stage: a new key per reply, fresh until it ends", async () => {
-    openChallenge(OBJECTIVE);
+    openChallenge(getObjective(OBJECTIVE));
     expect(selectStageReplay(state())).toEqual({ run: null, islandId: null, key: "none", autoplay: false });
     const passed = await ran("pass");
-    recordRun(passed);
+    recordRun(passed, "home-farm");
     const first = selectStageReplay(state());
     expect(first.run).toBe(passed.response.run);
     expect(first.autoplay).toBe(true);
     expect(selectStageReplay(state())).toBe(first);
     endStageAutoplay();
     expect(selectStageReplay(state())).toEqual({ ...first, autoplay: false });
-    recordRun(await ran("gate-error"));
+    recordRun(await ran("gate-error"), "home-farm");
     const second = selectStageReplay(state());
     expect(second).toMatchObject({ run: null, autoplay: true });
     expect(second.key).not.toBe(first.key);
     const crashed = await ran("runtime-error");
-    recordRun(crashed);
+    recordRun(crashed, "home-farm");
     expect(selectStageReplay(state()).run).toBe(crashed.response.run);
     expect(selectStageReplay(state()).key).not.toBe(second.key);
   });
 
   it("names the island of the objective each reply answers, so the stage replays it there only", async () => {
-    openChallenge(OBJECTIVE);
-    recordRun(await ran("pass"));
+    openChallenge(getObjective(OBJECTIVE));
+    recordRun(await ran("pass"), "home-farm");
     expect(selectStageReplay(state()).islandId).toBe("home-farm");
     const market = objectivesFor("market-town")[0];
     const submission: RunSubmissionV2 = {
@@ -147,7 +146,7 @@ describe("session store: UI state only (progress lives in the save)", () => {
       files: market.starter.map(({ name, content }) => ({ name, content })),
       save: null,
     };
-    recordRun(await ran("gate-error", submission));
+    recordRun(await ran("gate-error", submission), market.island);
     expect(selectStageReplay(state())).toMatchObject({ islandId: "market-town", run: null, autoplay: true });
   });
 });

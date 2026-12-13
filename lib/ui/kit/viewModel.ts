@@ -6,24 +6,24 @@
  * until the save carries them (universe plan §7.1), and a results row exists only with a real source. The
  * island comes in as data, so the same model serves every island.
  */
-import type { CatalogIsland, CatalogObjective } from "@/fixtures/engine/first-pass/types";
+import type { CatalogIsland } from "@/fixtures/engine/first-pass/types";
 import type { SessionPhase } from "@/lib/stores/session";
 import type { Diagnostic, RunControllerState, RunDone, SaveSnapshot } from "@/lib/ui/runTypes";
 import { saveGate } from "@/lib/ui/saveStatus";
-import { objectiveSignText } from "./objectiveText";
+import type { KitChallenge } from "./challenge";
 import { printoutDetail, type KitPrintoutDetail } from "./printoutDetail";
 import { runResults, type RunResults } from "./results";
 import type { NotYetNote, RunNote, RunNoteSource } from "./runNote";
 
 export type KitIsland = Pick<CatalogIsland, "id" | "name" | "order">;
 
-/** The catalog objective, plus content's short goal once backend adds the optional field (mapped in at the reconcile). */
-export type KitObjectiveSource = CatalogObjective & { readonly goal?: string | null };
+/** The open challenge, as the page hands it over (lib/ui/kit/challenge.ts). */
+export type KitObjectiveSource = KitChallenge;
 
 export interface KitObjective {
   readonly id: string;
   readonly title: string;
-  /** The work ticket's text: content's goal, else the briefing's first sentence within 48 characters. */
+  /** The work ticket's text: content's goal, else the briefing's first sentence within 48 characters (KitChallenge.goal). */
   readonly sign: string;
   readonly hint: string | null;
 }
@@ -122,7 +122,7 @@ export function buildKitViewModel(input: KitViewModelInput): KitViewModel {
 }
 
 function kitObjective(objective: KitObjectiveSource): KitObjective {
-  return { id: objective.id, title: objective.title, sign: objectiveSignText(objective), hint: objective.hints[0] };
+  return { id: objective.id, title: objective.title, sign: objective.goal, hint: objective.hints[0] };
 }
 
 /** A settled run: the note itself. */

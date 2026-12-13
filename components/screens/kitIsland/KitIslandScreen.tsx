@@ -13,7 +13,7 @@
  * and what the clipboard covers to the world insets. The single-letter keys stay on until the Settings
  * switch lands (cut until after the reset).
  */
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactElement } from "react";
 import { CODE_AREA_CLASS, CodeLines, type CodeClipboardProps } from "@/components/screens/kit/CodeClipboard";
 import { KIT_COPY } from "@/components/screens/kit/copy";
 import { KitScreen, type KitScreenProps } from "@/components/screens/kit/KitScreen";
@@ -25,8 +25,8 @@ import { requestCamera } from "@/lib/stores/cockpit";
 import { openChallenge, selectEditorFiles, setEditorFile, useSessionStore } from "@/lib/stores/session";
 import { selectMuted, toggleMuted, useSettingsStore } from "@/lib/stores/settings";
 import { selectSkyCycle, selectSkyTime, selectSkyWeather, setCycle, setTime, setWeather, useSkyStore, type SkyTime } from "@/lib/stores/sky";
-import { getObjective } from "@/lib/ui/content";
 import { codeFontFamily } from "@/lib/ui/fonts";
+import type { KitChallenge } from "@/lib/ui/kit/challenge";
 import { useClipboardFold, type ClipboardFold } from "@/lib/ui/kit/useClipboardFold";
 import { useScreenKeys } from "@/lib/ui/kit/useScreenKeys";
 import type { KitIsland, KitViewModel } from "@/lib/ui/kit/viewModel";
@@ -37,14 +37,15 @@ import { KIT_ISLAND_COPY } from "./copy";
 import { CELEBRATION_PLANK, markedLinesOf, plankOf, printoutOf, resultRows, statusOf } from "./kitProps";
 import { useClipboardInsets } from "./useClipboardInsets";
 import { useKitRun, type KitRun } from "./useKitRun";
+import { useOpenChallenge } from "./useOpenChallenge";
 import { useResultsDelay } from "./useResultsDelay";
 
 export interface KitIslandScreenProps {
   readonly island: KitIsland;
-  /** The objective the clipboard holds; one of the island's. */
-  readonly objectiveId: string;
-  /** Content's goal line for the sign (lib/ui/objectiveGoal.ts), or null for the briefing fallback. */
-  readonly goal: string | null;
+  /** The island's challenges in island order; the clipboard holds one (useOpenChallenge picks which). */
+  readonly challenges: readonly KitChallenge[];
+  /** The page's ?challenge= value, or null when there is none. */
+  readonly challengeParam: string | null;
   /** The kit the page's provider must hand out: "live" on the player route, "fixture" on the dev page. */
   readonly kitKind: RunKitKind;
 }
@@ -212,14 +213,14 @@ function screenProps({ model, run, panels, code, sky, muted, results }: ScreenPa
   };
 }
 
-export function KitIslandScreen({ island, objectiveId, goal, kitKind }: KitIslandScreenProps): ReactElement {
+export function KitIslandScreen({ island, challenges, challengeParam, kitKind }: KitIslandScreenProps): ReactElement {
   const getKit = useRunKitGetter();
-  const objective = useMemo(() => ({ ...getObjective(objectiveId), goal }), [objectiveId, goal]);
+  const objective = useOpenChallenge(challenges, challengeParam);
   useEffect(() => {
     const actual = getKit().kind;
     if (actual !== kitKind) throw new RunKitKindMismatchError(kitKind, actual);
   }, [getKit, kitKind]);
-  useEffect(() => openChallenge(objective.id), [objective.id]);
+  useEffect(() => openChallenge(objective), [objective]);
   const root = useRef<HTMLDivElement>(null);
   const run = useKitRun(island, objective);
   const { model } = run;

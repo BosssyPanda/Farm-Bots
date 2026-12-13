@@ -8,6 +8,7 @@ import { RESULTS_DELAY_MS, useResultsDelay } from "@/components/screens/kitIslan
 import { detachPlayback, usePlaybackStore } from "@/lib/stores/playback";
 import { selectSessionPhase, useSessionStore } from "@/lib/stores/session";
 import { setMotionOverride } from "@/lib/stores/settings";
+import { getObjective } from "@/lib/ui/content";
 import { pageLoop } from "@/lib/ui/loop";
 import { getFixtureKit } from "@/lib/ui/run/kit";
 import { resetShellState, stubShellGlobals } from "../lib/shellEnv";
@@ -178,7 +179,7 @@ describe("the island kit screen holds the results card while a pass celebrates",
     // FIXTURE reply waits on a timer and loads its envelope, so the run goes on real timers, faked again after.
     vi.useRealTimers();
     act(() => {
-      void pageLoop(getFixtureKit).run("first-sprout");
+      void pageLoop(getFixtureKit).run(getObjective("first-sprout"));
     });
     expect(phase()).toBe("submitting");
     await waitFor(() => expect(phase()).toBe("playing"));

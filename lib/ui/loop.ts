@@ -20,7 +20,7 @@ import {
   transitionSession,
   useSessionStore,
 } from "@/lib/stores/session";
-import { getObjective } from "@/lib/ui/content";
+import type { KitChallenge } from "@/lib/ui/kit/challenge";
 import type { RunKit } from "@/lib/ui/run/runKit";
 import { useRunKitGetter } from "@/lib/ui/run/runKitContext";
 import { INFRA_ERROR_MESSAGE, RUNNER_BUSY_MESSAGE } from "@/lib/ui/run/strings";
@@ -48,9 +48,12 @@ export type LoopRunEnd =
   | { readonly kind: "aborted" }
   | { readonly kind: "settled"; readonly phase: SettledPhase };
 
+/** What a run needs of the open challenge: its id (its editor files), its wrapper and its island (the replay's). */
+export type LoopChallenge = Pick<KitChallenge, "id" | "wrapper" | "island">;
+
 export interface Loop {
-  /** Runs the objective's editor files once. Settles when the reply is handled; rejects only on a bug. */
-  readonly run: (objectiveId: string) => Promise<LoopRunEnd>;
+  /** Runs the challenge's editor files once. Settles when the reply is handled; rejects only on a bug. */
+  readonly run: (challenge: LoopChallenge) => Promise<LoopRunEnd>;
   /** Stops the run in flight or the replay: back to editing, the late reply dropped. */
   readonly abort: () => void;
   /** The replay reached its end: playing -> result. Does nothing in any other phase. */
@@ -94,14 +97,14 @@ const SERVER_ERROR_MESSAGES: Readonly<Partial<Record<RunStatus, string>>> = {
 };
 
 /**
- * The run for the objective's editor files, with the objective's own wrapper: "strategy-body" sends
+ * The run for the challenge's editor files, with the challenge's own wrapper: "strategy-body" sends
  * only the run() body, "none" the whole files with their method shells. Throws when it is not open.
  */
-export function buildSubmission(objectiveId: string): RunSubmissionV2 {
-  const objective = getObjective(objectiveId);
+export function buildSubmission(challenge: Pick<KitChallenge, "id" | "wrapper">): RunSubmissionV2 {
+  const objectiveId = challenge.id;
   const files = useSessionStore.getState().editorFiles[objectiveId];
   if (files === undefined) throw new Error(`objective "${objectiveId}" is not open: call openChallenge first`);
-  return { v: CONTRACT_VERSION, mode: RUN_MODE, objectiveId, wrapper: objective.wrapper, files: sourceFiles(files), save: NO_SAVE };
+  return { v: CONTRACT_VERSION, mode: RUN_MODE, objectiveId, wrapper: challenge.wrapper, files: sourceFiles(files), save: NO_SAVE };
 }
 
 /** A reply is replayed when its run has a start and at least one frame. */
@@ -110,9 +113,9 @@ function isReplayable(run: RunPart | null): boolean {
 }
 
 /** Records the reply, then moves the session; a recording bug still leaves the session in a phase the player can act on. */
-function settle(done: RunDone): SettledPhase {
+function settle(done: RunDone, islandId: LoopChallenge["island"]): SettledPhase {
   try {
-    recordRun(done);
+    recordRun(done, islandId);
   } catch (error: unknown) {
     transitionSession("error", INFRA_ERROR_MESSAGE);
     throw error;
@@ -130,15 +133,15 @@ function settle(done: RunDone): SettledPhase {
 export function createLoop({ controller, saveStore }: LoopDeps): Loop {
   const canSubmit = (): boolean => canTransition(useSessionStore.getState().sessionPhase, "submitting");
 
-  async function run(objectiveId: string): Promise<LoopRunEnd> {
+  async function run(challenge: LoopChallenge): Promise<LoopRunEnd> {
     if (!canSubmit()) return REFUSED;
     if (saveStore.getSnapshot().save === null) return BLOCKED;
-    const submitted = controller.submit(buildSubmission(objectiveId));
+    const submitted = controller.submit(buildSubmission(challenge));
     if (!submitted.accepted) return REFUSED;
     endStageAutoplay();
     transitionSession("submitting");
     const end = await submitted.ended;
-    return end.kind === "aborted" ? ABORTED : { kind: "settled", phase: settle(end.state) };
+    return end.kind === "aborted" ? ABORTED : { kind: "settled", phase: settle(end.state, challenge.island) };
   }
 
   function abort(): void {

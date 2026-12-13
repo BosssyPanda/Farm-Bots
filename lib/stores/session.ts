@@ -11,7 +11,6 @@
  */
 import { create } from "zustand";
 import type { IslandId, PlayerFile } from "@/fixtures/engine/first-pass/types";
-import { getObjective } from "@/lib/ui/content";
 import { hasReplayStart, type ReplayRunPart, type RunDone, type RunPart, type SourceFileV2, type VisibleCall } from "@/lib/ui/runTypes";
 
 export const SESSION_PHASES = ["editing", "submitting", "playing", "result", "error"] as const;
@@ -107,15 +106,19 @@ export function sourceFiles(files: readonly PlayerFile[]): readonly SourceFileV2
   return files.map(({ name, content }) => ({ name, content }));
 }
 
+/** The challenge being opened: its id and its starter files (the page's challenge list carries both). */
+export interface OpenedChallenge {
+  readonly id: string;
+  readonly starter: readonly PlayerFile[];
+}
+
 /**
- * Opens an objective's challenge: the first time, the editor gets the catalog starter; afterwards the
- * learner's edits stay as they were left. Throws a RangeError for an objective the catalog does not hold.
+ * Opens a challenge: the first time, the editor gets the challenge's starter; afterwards the learner's edits
+ * stay as they were left.
  */
-export function openChallenge(objectiveId: string): void {
-  const objective = getObjective(objectiveId);
-  useSessionStore.setState((state) =>
-    state.editorFiles[objectiveId] !== undefined ? state : { editorFiles: { ...state.editorFiles, [objectiveId]: objective.starter } },
-  );
+export function openChallenge(challenge: OpenedChallenge): void {
+  const { id, starter } = challenge;
+  useSessionStore.setState((state) => (state.editorFiles[id] !== undefined ? state : { editorFiles: { ...state.editorFiles, [id]: starter } }));
 }
 
 /** Replaces one editable file's text; throws for an objective not opened, an unknown file or a read-only one. */
@@ -138,11 +141,11 @@ function replayPart(run: RunPart | null): ReplayRunPart | null {
  * card's last reply. It never touches progress: the run controller committed the save, or chose not
  * to, before the reply arrived (contract: UI code never writes the save from a reply).
  */
-export function recordRun(done: RunDone): void {
+export function recordRun(done: RunDone, islandId: IslandId): void {
   replies += 1;
   const stageReplay: StageReplay = {
     run: replayPart(done.response.run),
-    islandId: getObjective(done.submission.objectiveId).island,
+    islandId,
     key: `reply-${replies}`,
     autoplay: true,
   };

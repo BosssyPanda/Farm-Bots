@@ -2,7 +2,7 @@
   "id": "B2.3.4/fix",
   "kind": "fix",
   "concept": "B2.3.4",
-  "title": "The Wrong Number Comes Back",
+  "title": "It Returns the Wrong Number",
   "wrapper": "none",
   "goal": "The method crates should return how many full crates of 8 the apples fill: crates(20) is 2. It has 1 bug. Find it and fix it.",
   "symptom": "The method returns the wrong number.",

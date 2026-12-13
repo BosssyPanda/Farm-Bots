@@ -2,7 +2,7 @@
   "id": "B2.3.4/predict",
   "kind": "predict",
   "concept": "B2.3.4",
-  "title": "What Comes Back?",
+  "title": "What Does It Return?",
   "wrapper": "none",
   "goal": "The farm calls the method seeds with 10, so rows holds 10.",
   "field": {

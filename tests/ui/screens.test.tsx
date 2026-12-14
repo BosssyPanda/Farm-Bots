@@ -2,6 +2,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import SettingsPage, { metadata as settingsMetadata } from "@/app/settings/page";
 import { SETTINGS_COPY } from "@/app/settings/copy";
+import RootPage, { metadata as rootMetadata } from "@/app/page";
 import TitlePage, { metadata as titleMetadata } from "@/app/title/page";
 import { TITLE_COPY } from "@/app/title/copy";
 import { SHELL_COPY } from "@/components/screens/copy";
@@ -31,6 +32,15 @@ describe("/title", () => {
     expect(screen.queryByRole("banner")).toBeNull();
     expect(main.className).toContain(styles.flow);
     expect(titleMetadata.title).toBe(TITLE_COPY.pageTitle);
+  });
+});
+
+describe("/ (founder answer line 157: the root address opens the remake)", () => {
+  it("shows the title screen, with the title page's own page title", () => {
+    render(<RootPage />);
+    expect(screen.getByRole("heading", { level: 1, name: TITLE_COPY.heading })).toBeInTheDocument();
+    expect(within(screen.getByRole("main")).getByRole("link", { name: TITLE_COPY.play })).toHaveAttribute("href", "/map");
+    expect(rootMetadata).toBe(titleMetadata);
   });
 });
 

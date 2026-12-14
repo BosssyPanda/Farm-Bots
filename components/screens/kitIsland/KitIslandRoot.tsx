@@ -13,8 +13,9 @@ import { useCallback, useState, type ReactElement } from "react";
 import { LessonStepScreen } from "@/components/screens/lesson/LessonStepScreen";
 import { CHALLENGE_PARAM, type KitChallenge } from "@/lib/ui/kit/challenge";
 import { conceptOf, lessonBefore, openingLesson } from "@/lib/ui/kit/lessonChoice";
+import { hasIslandProgress } from "@/lib/ui/islandIntro";
 import type { Lesson } from "@/lib/ui/lessonSteps";
-import { useSaveSnapshot } from "@/lib/ui/saveHooks";
+import { useSaveProgress, useSaveSnapshot } from "@/lib/ui/saveHooks";
 import { saveGate } from "@/lib/ui/saveStatus";
 import { IslandIntro } from "./IslandIntro";
 import { KitIslandScreen, type KitIslandScreenProps } from "./KitIslandScreen";
@@ -44,6 +45,7 @@ function dropParams(...names: readonly string[]): void {
 export function KitIslandRoot({ lessons, stepParam, ...screen }: KitIslandRootProps): ReactElement {
   const snapshot = useSaveSnapshot();
   const gate = saveGate(snapshot);
+  const progress = useSaveProgress();
   const [view, setView] = useState<View | null>(null);
   const hasLessons = Object.keys(lessons).length > 0;
   const named = stepParam === null && screen.challengeParam !== null;
@@ -91,7 +93,10 @@ export function KitIslandRoot({ lessons, stepParam, ...screen }: KitIslandRootPr
           stepParam={stepParam !== null && conceptOfStep(stepParam) === lesson.concept ? stepParam : null}
           onChallenge={() => toChallenges(current.then)}
         />
-        <IslandIntro islandId={screen.island.id} />
+        <IslandIntro
+          islandId={screen.island.id}
+          returning={progress === null ? gate.kind === "reading" : hasIslandProgress(progress, screen.island.id)}
+        />
       </>
     );
   }

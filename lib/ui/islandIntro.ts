@@ -3,7 +3,7 @@
  * superseding the title's 3-screen welcome of lines 167 and 168). The words are per island; only Home Farm has
  * them so far. "Seen" is kept per island under its own key, beside the save.
  */
-/** DRAFT (the coordinator is getting the founder's approval): Home Farm's intro, one screen per line. */
+/** APPROVED (founder answer line 177, as written): Home Farm's intro, one screen per line. */
 export const ISLAND_INTROS: Readonly<Partial<Record<string, readonly string[]>>> = {
   "home-farm": [
     "Hi, I'm Bossy! Welcome to Home Farm.",
@@ -17,6 +17,24 @@ export const ISLAND_INTROS: Readonly<Partial<Record<string, readonly string[]>>>
 export const INTRO_COPY = { speaker: "Bossy", next: "Next", start: "Start", skip: "Skip" } as const;
 
 export const INTRO_SEEN_KEY = "farmbots.intro.v1";
+
+/** The parts of the save and registry the intro reads. */
+export interface IntroProgressInput {
+  readonly save: { readonly steps: { readonly records: Readonly<Record<string, unknown>> }; readonly progress: { readonly objectives: Readonly<Record<string, unknown>> } };
+  readonly registry: { readonly islandOf: ReadonlyMap<string, string>; readonly gateOf: ReadonlyMap<string, string> };
+}
+
+/**
+ * True when the save already has progress on the island: a lesson step record of one of its concepts, or a challenge
+ * of it tried or passed. Such a player has been here before (an older save, or another device's export), so the
+ * intro does not greet them as new: that would look like their progress had reset (founder answer line 178).
+ */
+export function hasIslandProgress({ save, registry }: IntroProgressInput, islandId: string): boolean {
+  const onIsland = (id: string): boolean => registry.islandOf.get(id) === islandId;
+  // A step id starts with its concept code; the concept belongs to its gate challenge's island.
+  const conceptOnIsland = (stepId: string): boolean => onIsland(registry.gateOf.get(stepId.split("/")[0]) ?? "");
+  return Object.keys(save.progress.objectives).some(onIsland) || Object.keys(save.steps.records).some(conceptOnIsland);
+}
 
 function browserStorage(): Storage | null {
   try {

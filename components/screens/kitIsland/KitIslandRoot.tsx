@@ -17,9 +17,13 @@ import { hasIslandProgress } from "@/lib/ui/islandIntro";
 import type { Lesson } from "@/lib/ui/lessonSteps";
 import { useSaveProgress, useSaveSnapshot } from "@/lib/ui/saveHooks";
 import { saveGate } from "@/lib/ui/saveStatus";
+import { preloadIslandWorld } from "@/components/world/stage/preloadIslandWorld";
 import { IslandIntro, useIslandIntroOpen } from "./IslandIntro";
 import { KitIslandScreen, type KitIslandScreenProps } from "./KitIslandScreen";
 import { passedChallenges } from "./useOpenChallenge";
+
+// The island page's code is running: start fetching the world's chunks now, all at once (preloadIslandWorld.ts).
+preloadIslandWorld();
 
 export interface KitIslandRootProps extends KitIslandScreenProps {
   /** The island's lessons by concept code; empty when the island has none. */

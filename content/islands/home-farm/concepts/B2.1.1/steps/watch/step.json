@@ -1,0 +1,20 @@
+{
+  "id": "B2.1.1/watch",
+  "kind": "watch",
+  "concept": "B2.1.1",
+  "title": "A Variable Keeps a Value",
+  "wrapper": "strategy-body",
+  "goal": "Watch Bossy. The variable picked keeps the corn until the plant line uses it.",
+  "field": {
+    "width": 5,
+    "height": 1,
+    "crops": [
+      {
+        "x": 0,
+        "y": 0,
+        "crop": "CORN",
+        "ripe": true
+      }
+    ]
+  }
+}

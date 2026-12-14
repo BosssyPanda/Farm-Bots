@@ -2,10 +2,12 @@ package farmbots.core;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.IntConsumer;
 
 /**
  * Records a run's replay: the start keyframe, one frame per drone action and per shelf or ledger operation, plus
@@ -80,6 +82,8 @@ public final class FrameRecorder {
     private int x;
     private int y;
     private Recording finished;
+    /** Told the index of each action frame stored (see {@link #listen}); null in a run. */
+    private IntConsumer frameListener;
 
     /** An empty plot of this size (no crops, no shelf, no ledger); the rest is the start state. */
     public FrameRecorder(int width, int height, int startX, int startY, int startTick) {
@@ -242,6 +246,28 @@ public final class FrameRecorder {
         storedCount++;
         for (int i = 0; i < watchCount; i++) {
             watchPending[i] = false;
+        }
+        IntConsumer listener = frameListener;
+        if (listener != null) {
+            listener.accept(storedCount - 1);
+        }
+    }
+
+    /**
+     * Tells listener the index of each action frame stored from now on, on the thread that records it, while
+     * that thread holds this recorder's lock, so the listener can read the action's source line from the
+     * player's stack (the content tool's answer keys for Watch, Predict and Fill steps). A run never listens.
+     */
+    public void listen(IntConsumer listener) {
+        synchronized (lock) {
+            frameListener = Objects.requireNonNull(listener, "listener");
+        }
+    }
+
+    /** The last value of each watched name, in the order the names were first watched (dropped names are not kept). */
+    public Map<String, String> watchValues() {
+        synchronized (lock) {
+            return Collections.unmodifiableMap(watches(false));
         }
     }
 

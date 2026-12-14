@@ -1,0 +1,33 @@
+{
+  "id": "B2.1.1/tweak",
+  "kind": "tweak",
+  "concept": "B2.1.1",
+  "title": "1 Word, 3 Tiles",
+  "wrapper": "strategy-body",
+  "goal": "This code plants wheat on 3 tiles. Change 1 word so all 3 tiles get corn.",
+  "hints": [
+    "Every plant line uses the variable crop. Look at the line that gives crop its value."
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "run": true
+    },
+    "plot": {
+      "width": [
+        5,
+        8
+      ],
+      "height": [
+        1,
+        3
+      ]
+    },
+    "tickLimit": 600
+  }
+}

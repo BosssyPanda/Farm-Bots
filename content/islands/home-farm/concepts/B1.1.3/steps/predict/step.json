@@ -1,0 +1,50 @@
+{
+  "id": "B1.1.3/predict",
+  "kind": "predict",
+  "concept": "B1.1.3",
+  "title": "Follow the Pattern",
+  "wrapper": "none",
+  "goal": "Row 1 holds 1 seed, and each row after it holds 2 more than the row before. This method adds up the rows.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "seeds",
+    "params": [
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      4
+    ]
+  },
+  "question": {
+    "text": "What does seeds(4) return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "15",
+        "value": 15,
+        "slip": "Row 1 holds 1 seed, so the sum is 1 + 3 + 5 + 7."
+      },
+      {
+        "text": "25",
+        "value": 25,
+        "slip": "The loop runs 4 times, so the last row added holds 7 seeds, not 9."
+      },
+      {
+        "text": "10",
+        "value": 10,
+        "slip": "Each row holds 2 more seeds than the row before, not 1 more."
+      },
+      {
+        "text": "16",
+        "value": 16
+      }
+    ]
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "id": "B2.3.2/predict",
+  "kind": "predict",
+  "concept": "B2.3.2",
+  "title": "Which Part Runs?",
+  "wrapper": "strategy-body",
+  "goal": "The tile under Bossy has moisture 20. This code tests the moisture, then plants a carrot.",
+  "field": {
+    "width": 5,
+    "height": 1,
+    "moisture": [
+      {
+        "x": 0,
+        "y": 0,
+        "value": 20
+      }
+    ]
+  },
+  "question": {
+    "text": "Where does the carrot land?",
+    "form": "choices",
+    "measure": {
+      "kind": "tile-with",
+      "crop": "CARROT"
+    },
+    "choices": [
+      {
+        "text": "(0, 0)",
+        "value": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "text": "(1, 0)",
+        "value": {
+          "x": 1,
+          "y": 0
+        },
+        "slip": "20 is below 70 too, but the first true test wins and the rest are skipped."
+      },
+      {
+        "text": "(2, 0)",
+        "value": {
+          "x": 2,
+          "y": 0
+        },
+        "slip": "The else part runs only when every test above it is false."
+      },
+      {
+        "text": "(3, 0)",
+        "value": {
+          "x": 3,
+          "y": 0
+        },
+        "slip": "No part of the code moves Bossy 3 tiles."
+      }
+    ]
+  }
+}

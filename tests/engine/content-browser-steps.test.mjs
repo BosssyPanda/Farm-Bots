@@ -649,15 +649,19 @@ describe("the answer-key lock", () => {
     });
     const content = loadContent(root);
     expect(content.errors).toEqual([]);
-    expect(keyProblems(content)).toEqual([
+    const lenient = keyProblems(content, { requireKeys: false });
+    expect(lenient).toEqual([
       `content/islands/home-farm/${KEYS_LOCK_FILE}: holds a key for B2.3.9/watch, which is not a browser step of home-farm: run content:verify`,
       "B2.3.1/predict: its answer key was made for an older version of the step: run content:verify",
     ]);
-    expect(keyProblems(content, { requireKeys: true })).toEqual([...keyProblems(content), "B2.3.1/fill: has no answer key in step-keys.lock.json: run content:verify"]);
+    const strict = [...lenient, "B2.3.1/fill: has no answer key in step-keys.lock.json: run content:verify"];
+    expect(keyProblems(content, { requireKeys: true })).toEqual(strict);
+    // Keys are required by default since every Home Farm browser step has one (2026-12-14).
+    expect(keyProblems(content)).toEqual(strict);
   });
 
   it("has no problem while no lock exists and keys are not required", () => {
-    expect(keyProblems(loadContent(fixture("keys-none")))).toEqual([]);
+    expect(keyProblems(loadContent(fixture("keys-none")), { requireKeys: false })).toEqual([]);
   });
 
   it("refuses a lock file in the wrong shape", () => {

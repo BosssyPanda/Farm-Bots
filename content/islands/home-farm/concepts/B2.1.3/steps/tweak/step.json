@@ -1,0 +1,58 @@
+{
+  "id": "B2.1.3/tweak",
+  "kind": "tweak",
+  "concept": "B2.1.3",
+  "title": "Name the Right Problem",
+  "wrapper": "none",
+  "goal": "With 0 baskets, crops / baskets throws an ArithmeticException, and this catch block misses it. Change 1 word so perBasket(12, 0) returns 0.",
+  "hints": [
+    "A catch block handles only the problem it names. Look at the name inside the catch brackets."
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "perBasket",
+      "params": [
+        "int",
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int",
+          "min": 1,
+          "max": 60
+        },
+        {
+          "kind": "int",
+          "min": 0,
+          "max": 0
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600,
+    "pinned": {
+      "1": {
+        "args": [
+          12,
+          4
+        ]
+      },
+      "2": {
+        "args": [
+          20,
+          5
+        ]
+      }
+    }
+  }
+}

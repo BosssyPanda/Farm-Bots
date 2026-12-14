@@ -1,0 +1,19 @@
+{
+  "id": "B1.1.4/watch",
+  "kind": "watch",
+  "concept": "B1.1.4",
+  "title": "Boxes and Lines of Code",
+  "wrapper": "strategy-body",
+  "goal": "Watch Bossy. Each line is 1 box of a flowchart: the scan is an Input box, the if is a Decision diamond and each plant is a Process box.",
+  "field": {
+    "width": 5,
+    "height": 1,
+    "moisture": [
+      {
+        "x": 0,
+        "y": 0,
+        "value": 30
+      }
+    ]
+  }
+}

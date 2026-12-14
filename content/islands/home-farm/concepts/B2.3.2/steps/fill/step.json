@@ -1,0 +1,33 @@
+{
+  "id": "B2.3.2/fill",
+  "kind": "fill",
+  "concept": "B2.3.2",
+  "title": "Both Must Be True",
+  "wrapper": "strategy-body",
+  "goal": "Plant corn only when the moisture is above 20 and below 60. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1,
+    "moisture": [
+      {
+        "x": 0,
+        "y": 0,
+        "value": 40
+      }
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "&&"
+      ],
+      "otherwise": "Both tests must be true. Use the sign that means and."
+    },
+    {
+      "accepted": [
+        "<"
+      ],
+      "otherwise": "The second test must be true when the moisture is below 60."
+    }
+  ]
+}

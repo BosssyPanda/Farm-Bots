@@ -1,0 +1,38 @@
+{
+  "id": "B1.1.1/tweak",
+  "kind": "tweak",
+  "concept": "B1.1.1",
+  "title": "Just Below the Edge",
+  "wrapper": "none",
+  "goal": "Packs hold size crops. edgeTest should return the largest number of crops that still makes 0 full packs: edgeTest(4) is 3. Change 1 sign.",
+  "hints": [
+    "A full pack needs size crops. Look at whether the code goes above that number or below it."
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "edgeTest",
+      "params": [
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int",
+          "min": 2,
+          "max": 9
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  }
+}

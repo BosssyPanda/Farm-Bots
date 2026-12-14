@@ -1,0 +1,46 @@
+{
+  "id": "B1.1.2/write",
+  "kind": "write",
+  "concept": "B1.1.2",
+  "title": "Reuse a Part",
+  "wrapper": "none",
+  "goal": "Each tile needs 4 litres of water, and the method tiles already counts the tiles. Write the 1 line of waterNeeded that returns the litres. Call tiles in it.",
+  "hints": [
+    "The method tiles already works out how many tiles the field has. A call to tiles returns that number, so the sum is not written again.",
+    "Call tiles with rows and columns, multiply the answer by 4, and return the result.",
+    "return 4 * ________(rows, ________);"
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "waterNeeded",
+      "params": [
+        "int",
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int",
+          "min": 1,
+          "max": 12
+        },
+        {
+          "kind": "int",
+          "min": 1,
+          "max": 12
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  }
+}

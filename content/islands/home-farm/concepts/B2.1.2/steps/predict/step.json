@@ -1,0 +1,41 @@
+{
+  "id": "B2.1.2/predict",
+  "kind": "predict",
+  "concept": "B2.1.2",
+  "title": "Which Letters?",
+  "wrapper": "strategy-body",
+  "goal": "This code takes a part out of the word PUMPKIN.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "question": {
+    "text": "Which letters does part hold?",
+    "form": "choices",
+    "measure": {
+      "kind": "watch",
+      "name": "part"
+    },
+    "choices": [
+      {
+        "text": "MPK",
+        "value": "MPK"
+      },
+      {
+        "text": "UMP",
+        "value": "UMP",
+        "slip": "Letters are numbered from 0, so letter 2 is M, not U."
+      },
+      {
+        "text": "PKI",
+        "value": "PKI",
+        "slip": "The part starts at letter 2, which is M, and stops before letter 5."
+      },
+      {
+        "text": "PUM",
+        "value": "PUM",
+        "slip": "substring(2, 5) starts at letter 2. The first 3 letters would be substring(0, 3)."
+      }
+    ]
+  }
+}

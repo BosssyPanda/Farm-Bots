@@ -1,0 +1,38 @@
+{
+  "id": "B1.1.3/tweak",
+  "kind": "tweak",
+  "concept": "B1.1.3",
+  "title": "Examples to a Rule",
+  "wrapper": "none",
+  "goal": "A fence of 1 panel needs 2 posts, 2 panels need 3 posts and 3 panels need 4. Change 1 sign so posts follows that rule for any number of panels.",
+  "hints": [
+    "Compare each number of panels with its number of posts. See how far apart the 2 numbers are every time."
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "posts",
+      "params": [
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int",
+          "min": 1,
+          "max": 30
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  }
+}

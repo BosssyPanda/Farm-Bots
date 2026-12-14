@@ -23,8 +23,8 @@ import {
 } from "@/scripts/qa/lib/budget.mjs";
 
 /**
- * scripts/budget.mjs (AGENTS.md 6.3): first-load JS at most 150 KB gz on /title and 300 KB gz
- * on every other route, total CSS at most 35 KB gz, the editor files at most 1,200 KB gz. v1's "/" (until cutover) and the /dev/** tools (404 in
+ * scripts/budget.mjs (AGENTS.md 6.3): first-load JS at most 150 KB gz on / and /title and 300 KB gz
+ * on every other route, total CSS at most 35 KB gz, the editor files at most 1,200 KB gz. v1's /classic page and the /dev/** tools (404 in
  * production) are reported but never enforced.
  * The manifest fixtures are hand-made in the shape Next 15.5 writes to .next/.
  */
@@ -102,17 +102,18 @@ describe("route chunks", () => {
 describe("budgets", () => {
   const limit = BUDGETS.jsFirstLoadBytes.default;
 
-  it("are 150 KB on /title, 300 KB elsewhere, 35 KB of CSS and 1,200 KB of editor, with 1 KB = 1,000 bytes", () => {
+  it("are 150 KB on / and /title, 300 KB elsewhere, 35 KB of CSS and 1,200 KB of editor, with 1 KB = 1,000 bytes", () => {
     expect(KB).toBe(1000);
     expect(BUDGETS).toEqual({
-      jsFirstLoadBytes: { "/title": 150_000, default: 300_000 },
+      jsFirstLoadBytes: { "/": 150_000, "/title": 150_000, default: 300_000 },
       cssTotalBytes: 35_000,
       editorBytes: 1_200_000,
     });
     expect(jsLimitFor("/title")).toBe(150_000);
+    expect(jsLimitFor("/")).toBe(150_000);
     expect(jsLimitFor("/map")).toBe(300_000);
     expect(jsLimitFor("default")).toBe(300_000);
-    expect(NOT_ENFORCED).toEqual({ "/": "v1 page until cutover", "/dev/**": "dev tool, 404 in production" });
+    expect(NOT_ENFORCED).toEqual({ "/classic": "v1 page, kept until the founder removes it", "/dev/**": "dev tool, 404 in production" });
   });
 
   it("holds /title to 150 KB: passes at the limit, fails one byte over, and /map keeps 300 KB", () => {
@@ -138,17 +139,17 @@ describe("budgets", () => {
     expect(over.failures).toEqual(["/map"]);
   });
 
-  it("reports v1's / over budget without failing", () => {
-    const result = evaluateBudgets({ routes: [{ route: "/", jsBytes: limit * 2 }], cssBytes: 0 });
+  it("reports v1's /classic over budget without failing", () => {
+    const result = evaluateBudgets({ routes: [{ route: "/classic", jsBytes: limit * 2 }], cssBytes: 0 });
     expect(result.pass).toBe(true);
-    expect(result.rows[0]).toMatchObject({ name: "/", enforced: false, over: true });
+    expect(result.rows[0]).toMatchObject({ name: "/classic", enforced: false, over: true });
   });
 
   it("matches /dev/** by whole path segments and every other key exactly", () => {
     expect(notEnforcedReason("/dev/x")).toBe("dev tool, 404 in production");
     expect(notEnforcedReason("/dev/ui/nested")).toBe("dev tool, 404 in production");
     expect(notEnforcedReason("/dev")).toBe("dev tool, 404 in production");
-    expect(notEnforcedReason("/")).toBe("v1 page until cutover");
+    expect(notEnforcedReason("/classic")).toBe("v1 page, kept until the founder removes it");
     expect(notEnforcedReason("/devtools")).toBeNull();
     expect(notEnforcedReason("/map")).toBeNull();
   });
@@ -185,17 +186,17 @@ describe("budgets", () => {
     expect(result.pass).toBe(false);
   });
 
-  it("prints a table that says / is not enforced until cutover", () => {
+  it("prints a table that says /classic is not enforced", () => {
     const result = evaluateBudgets({
       routes: [
-        { route: "/", jsBytes: 214_768 },
+        { route: "/classic", jsBytes: 214_768 },
         { route: "/map", jsBytes: limit + 500 },
       ],
       cssBytes: 6_426,
     });
     const text = formatReport(result, { buildId: "test-build", handlers: ["/api/run"] });
     expect(text).toContain("214.8 kB");
-    expect(text).toMatch(/\/\s.*not enforced.*cutover/);
+    expect(text).toMatch(/\/classic\s.*not enforced.*founder removes it/);
     expect(text).toMatch(/\/map\s.*OVER by 0\.5 kB/);
     expect(text).toContain("/api/run");
     expect(text).toMatch(/FAIL: 1 budget over: \/map/);

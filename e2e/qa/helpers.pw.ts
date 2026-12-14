@@ -45,7 +45,7 @@ test("collectVitals returns every metric of the ruled method on v1 at 1440 px", 
   await installVitals(context);
   const page = await context.newPage();
   await throttleCpu(page);
-  await page.goto("/", { waitUntil: "load" });
+  await page.goto("/classic", { waitUntil: "load" });
   await page.locator("canvas").first().waitFor({ state: "visible", timeout: 30_000 });
   const editor = page.locator(".monaco-editor .view-lines").first();
   await editor.waitFor({ state: "visible", timeout: 30_000 });

@@ -1,6 +1,6 @@
 /**
  * Bundle budgets (AGENTS.md 6.3; founder rulings 2026-12-13): initial JS at most 150 KB gz on
- * /title and 300 KB gz on every other route, CSS at most 35 KB gz in total, and the code editor
+ * / and /title (both the title screen) and 300 KB gz on every other route, CSS at most 35 KB gz in total, and the code editor
  * (Monaco files a first use loads, from public/monaco/vs/) at most 1,200 KB gz. Loads after the
  * first (400 KB) are checked in a browser: e2e/qa/scripts.pw.ts. Read from a Next 15.5 App Router
  * build (.next/).
@@ -11,7 +11,7 @@
  * loads them with the page). Next's own "First Load JS" column counts the page
  * entry alone, so these figures are higher by the layout and boundary chunks.
  * Route handlers serve no HTML and load no JS: listed, never budgeted.
- * v1's "/" (until cutover) and the /dev/** tools (404 in production) are measured
+ * v1's page at /classic (kept until the founder removes it) and the /dev/** tools (404 in production) are measured
  * and printed but never fail the check (NOT_ENFORCED).
  * Total CSS = every file under .next/static/css. Sizes are gzip level 9, as in
  * Next's build table; 1 kB = 1,000 bytes. Types: budget.d.mts.
@@ -23,7 +23,7 @@ import { gzipSync } from "node:zlib";
 export const KB = 1000;
 export const BUDGETS = Object.freeze({
   /** Per-route first-load JS; "default" covers every route not named. */
-  jsFirstLoadBytes: Object.freeze({ "/title": 150 * KB, default: 300 * KB }),
+  jsFirstLoadBytes: Object.freeze({ "/": 150 * KB, "/title": 150 * KB, default: 300 * KB }),
   cssTotalBytes: 35 * KB,
   editorBytes: 1200 * KB,
 });
@@ -39,7 +39,7 @@ export const EDITOR_FILES = Object.freeze(["editor-*.js", "toggleHighContrast-*.
  * A key ending in "/**" covers that path and every route below it, by whole
  * segments ("/dev/**" covers /dev and /dev/ui, not /devtools); any other key is one route.
  */
-export const NOT_ENFORCED = Object.freeze({ "/": "v1 page until cutover", "/dev/**": "dev tool, 404 in production" });
+export const NOT_ENFORCED = Object.freeze({ "/classic": "v1 page, kept until the founder removes it", "/dev/**": "dev tool, 404 in production" });
 const SUBTREE = "/**";
 /** App Router files whose client entries load with every page below their folder. */
 export const SEGMENT_FILES = Object.freeze([

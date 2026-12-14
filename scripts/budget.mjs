@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
  * `npm run budget`, after `next build` (AGENTS.md 6.3; founder rulings 2026-12-13): first-load JS
- * per page route at most 150 KB gz on /title and 300 KB gz elsewhere, total CSS at most 35 KB gz,
+ * per page route at most 150 KB gz on / and /title (the title screen) and 300 KB gz elsewhere, total CSS at most 35 KB gz,
  * and the editor files a first use loads (public/monaco/vs) at most 1,200 KB gz. Loads after the
- * first are checked in a browser: e2e/qa/scripts.pw.ts. v1's "/" (until cutover)
+ * first are checked in a browser: e2e/qa/scripts.pw.ts. v1's page at /classic (kept until the founder removes it)
  * and the /dev/** tools (404 in production) are printed but not enforced.
  * Method and definitions: scripts/qa/lib/budget.mjs.
  * Exit 0: every enforced budget met. Exit 1: an enforced budget is over.

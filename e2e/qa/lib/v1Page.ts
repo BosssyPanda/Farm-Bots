@@ -72,7 +72,7 @@ export async function openV1(browser: Browser, baseURL: string, opts: OpenV1Opti
     const url = new URL(request.url());
     if (url.protocol.startsWith("http") && url.host !== ownHost) opts.onThirdParty?.(url.origin);
   });
-  await page.goto("/", { waitUntil: "load" });
+  await page.goto("/classic", { waitUntil: "load" });
   await page.waitForLoadState("networkidle", { timeout: 15_000 }).catch(() => undefined);
   await page.locator("canvas").first().waitFor({ state: "visible", timeout: 30_000 });
   await page.locator(".monaco-editor").first().waitFor({ state: "visible", timeout: 30_000 });

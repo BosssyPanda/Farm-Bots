@@ -25,7 +25,7 @@ const LEGACY_CSS = existsSync(path.join(ROOT, "app", "legacy.css"))
   ? path.join(ROOT, "app", "legacy.css")
   : path.join(ROOT, "app", "globals.css");
 const V1_MARKUP = [
-  "app/page.tsx",
+  "app/classic/page.tsx",
   "app/layout.tsx",
   ...readdirSync(path.join(ROOT, "components"))
     .filter((name) => name.endsWith(".tsx"))

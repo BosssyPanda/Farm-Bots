@@ -9,7 +9,7 @@ import { WINDMILL_BLADE_COUNT, WINDMILL_HUB, windmillRotorHeight, type WindmillS
 type Triple = [number, number, number];
 
 const BLADE_THICKNESS_M = 0.05;
-/** Slow ambient turn; 30 fps is enough for it (render governor ambient tier). */
+/** Slow ambient turn, drawn at the display's rate (render governor ambient tier, founder answer line 183). */
 const BLADE_TURN_RAD_PER_S = 0.6;
 /** The first frame after an idle stretch can carry a delta of seconds; turn at most this long per frame. */
 const MAX_STEP_S = 0.1;

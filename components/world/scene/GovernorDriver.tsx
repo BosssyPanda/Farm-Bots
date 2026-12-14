@@ -54,22 +54,26 @@ function inputFor(now: Shown, shown: Shown, props: GovernorDriverProps): Governo
  */
 export function GovernorDriver({ activity, reducedMotion, onScreen, contextLost }: GovernorDriverProps): null {
   const invalidate = useThree((state) => state.invalidate);
+  const get = useThree((state) => state.get);
   useEffect(() => {
     if (!onScreen || contextLost) return undefined;
     const props: GovernorDriverProps = { activity, reducedMotion, onScreen, contextLost };
     let shown = NOTHING_SHOWN;
-    let drawnAt = Number.NEGATIVE_INFINITY;
     let request = 0;
-    const tick = (time: number): void => {
+    const tick = (): void => {
       request = requestAnimationFrame(tick);
       const now = current();
-      if (!frameDue(decideFrameRate(inputFor(now, shown, props)), time - drawnAt)) return;
+      if (!frameDue(decideFrameRate(inputFor(now, shown, props)))) return;
       shown = now;
-      drawnAt = time;
       invalidate();
+      // R3F's demand loop stops after a render that leaves no frames, and an invalidate from outside its loop
+      // restarts it only on the next animation frame, so asking once per frame from here drew every second frame
+      // (30 fps measured on Home Farm at 60 Hz). Two frames keep the loop running into the next frame, as R3F
+      // itself does for an invalidate made during a frame; when nothing is due the loop draws once more and stops.
+      get().internal.frames = 2;
     };
     request = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(request);
-  }, [activity, contextLost, invalidate, onScreen, reducedMotion]);
+  }, [activity, contextLost, get, invalidate, onScreen, reducedMotion]);
   return null;
 }

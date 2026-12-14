@@ -1,6 +1,6 @@
 /**
  * Each island's placeholder landmark, by id. `ambient` marks landmarks with parts that move on their own
- * (windmill blades): an island scene showing one sets the render governor's ambient tier (30 fps) unless
+ * (windmill blades): an island scene showing one sets the render governor's ambient tier (the display's rate since founder answer line 183) unless
  * motion is reduced. The Record type makes the map complete for every IslandId.
  */
 import type { ComponentType } from "react";

@@ -10,6 +10,7 @@ import { LessonStepScreen } from "@/components/screens/lesson/LessonStepScreen";
 import type { Lesson } from "@/lib/ui/lessonSteps";
 import { useSaveSnapshot } from "@/lib/ui/saveHooks";
 import { saveGate } from "@/lib/ui/saveStatus";
+import { IslandIntro } from "./IslandIntro";
 import { KitIslandScreen, type KitIslandScreenProps } from "./KitIslandScreen";
 
 export interface KitIslandRootProps extends KitIslandScreenProps {
@@ -40,7 +41,12 @@ export function KitIslandRoot({ lesson, stepParam, ...screen }: KitIslandRootPro
     // The React Compiler infers setShowing as a dependency (react-hooks/preserve-manual-memoization); it never changes.
   }, [setShowing]);
   if (lesson !== null && (showing ?? "lesson") === "lesson") {
-    return <LessonStepScreen island={screen.island} lesson={lesson} stepParam={stepParam} onChallenge={toChallenges} />;
+    return (
+      <>
+        <LessonStepScreen island={screen.island} lesson={lesson} stepParam={stepParam} onChallenge={toChallenges} />
+        <IslandIntro islandId={screen.island.id} />
+      </>
+    );
   }
   return <KitIslandScreen {...screen} />;
 }

@@ -27,7 +27,7 @@ describe("/title", () => {
     render(<TitlePage />);
     expect(screen.getByRole("heading", { level: 1, name: TITLE_COPY.heading })).toBeInTheDocument();
     const main = screen.getByRole("main");
-    expect(within(main).getByRole("link", { name: TITLE_COPY.play })).toHaveAttribute("href", "/island/home-farm");
+    expect(within(main).getByRole("link", { name: TITLE_COPY.play })).toHaveAttribute("href", "/map");
     expect(within(main).getByRole("link", { name: TITLE_COPY.settings })).toHaveAttribute("href", "/settings");
     expect(screen.queryByRole("banner")).toBeNull();
     expect(main.className).toContain(styles.flow);
@@ -39,7 +39,7 @@ describe("/ (founder answer line 157: the root address opens the remake)", () =>
   it("shows the title screen, with the title page's own page title", () => {
     render(<RootPage />);
     expect(screen.getByRole("heading", { level: 1, name: TITLE_COPY.heading })).toBeInTheDocument();
-    expect(within(screen.getByRole("main")).getByRole("link", { name: TITLE_COPY.play })).toHaveAttribute("href", "/island/home-farm");
+    expect(within(screen.getByRole("main")).getByRole("link", { name: TITLE_COPY.play })).toHaveAttribute("href", "/map");
     expect(rootMetadata).toBe(titleMetadata);
   });
 });

@@ -1,6 +1,6 @@
 // The Watch replay's pace (coordinator check of PR 21): every lit line holds for at least one beat of 1.1 s.
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { WATCH_BEAT_MS, holdBeat, lastLitFrame } from "@/lib/ui/watchPace";
+import { WATCH_BEAT_MS, WATCH_TAKE_MS, holdBeat, lastLitFrame, replayTaken, watchFallback } from "@/lib/ui/watchPace";
 
 afterEach(() => {
   vi.useRealTimers();
@@ -53,5 +53,35 @@ describe("the Watch replay's beat", () => {
     expect(lastLitFrame([1, 2, null])).toBe(1);
     expect(lastLitFrame([7, 7])).toBe(1);
     expect(lastLitFrame([null])).toBe(-1);
+  });
+});
+
+describe("when the island does not take the Watch replay (a hidden tab, a cold load, no WebGL)", () => {
+  it("counts the replay as taken only once it reaches its first lit frame", () => {
+    expect(replayTaken([1, 2, null], null)).toBe(false);
+    expect(replayTaken([1, 2, null], -1)).toBe(false);
+    expect(replayTaken([1, 2, null], 0)).toBe(true);
+    expect(replayTaken([null, 3], 0)).toBe(false);
+    expect(replayTaken([null, 3], 1)).toBe(true);
+  });
+
+  it("falls back to the timed lines 2 s after Run when the island has not taken it", () => {
+    vi.useFakeTimers();
+    const onFallback = vi.fn();
+    watchFallback(() => false, onFallback);
+    vi.advanceTimersByTime(WATCH_TAKE_MS - 1);
+    expect(onFallback).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
+    expect(onFallback).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the replay when the island takes it in time, whether the check or the cancel sees it", () => {
+    vi.useFakeTimers();
+    const onFallback = vi.fn();
+    watchFallback(() => true, onFallback);
+    const cancel = watchFallback(() => false, onFallback);
+    cancel();
+    vi.advanceTimersByTime(WATCH_TAKE_MS * 2);
+    expect(onFallback).not.toHaveBeenCalled();
   });
 });

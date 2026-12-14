@@ -37,3 +37,22 @@ export function lastLitFrame(frameLines: readonly (number | null)[]): number {
   for (let i = frameLines.length - 1; i >= 0; i -= 1) if (frameLines[i] !== null) return i;
   return -1;
 }
+
+/**
+ * How long a pressed Watch waits for the island to take its replay before the lines light on the timer instead
+ * (coordinator check: a hidden tab, a cold load or no WebGL left the plank on Run with nothing happening).
+ */
+export const WATCH_TAKE_MS = 2000;
+
+/** Whether the island has taken the Watch replay: it has reached the first frame that lights a line. */
+export function replayTaken(frameLines: readonly (number | null)[], replayIndex: number | null): boolean {
+  const first = frameLines.findIndex((line) => line !== null);
+  return replayIndex !== null && first >= 0 && replayIndex >= first;
+}
+
+/** Calls `onFallback` after WATCH_TAKE_MS unless `taken()` says the island took the replay; returns the cancel. */
+export function watchFallback(taken: () => boolean, onFallback: () => void, schedule: Schedule = timer): () => void {
+  return schedule(() => {
+    if (!taken()) onFallback();
+  }, WATCH_TAKE_MS);
+}

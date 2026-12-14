@@ -9,7 +9,7 @@
  */
 import { isIslandId } from "@/components/world/islands/registry";
 import { pausePlayback, playPlayback, usePlaybackStore } from "@/lib/stores/playback";
-import { WATCH_BEAT_MS, holdBeat, lastLitFrame } from "@/lib/ui/watchPace";
+import { WATCH_BEAT_MS, holdBeat, lastLitFrame, replayTaken, watchFallback } from "@/lib/ui/watchPace";
 import { clearRun, useSessionStore } from "@/lib/stores/session";
 import { useCallback, useEffect, useRef, useState, type ReactElement } from "react";
 import type { CodeClipboardProps } from "@/components/screens/kit/CodeClipboard";
@@ -58,11 +58,13 @@ interface Work {
   readonly played: boolean;
   /** Watch replay: the last frame whose beat has passed (-1 before the first). */
   readonly beat: number;
+  /** Watch: the island did not take the replay in time, so the lines light on the timer for this run. */
+  readonly timed: boolean;
 }
 
 function fresh(step: LessonStep): Work {
   const count = step.blanks?.length ?? 0;
-  return { stepId: step.id, picked: null, struck: [], values: Array.from({ length: count }, () => ""), states: Array.from({ length: count }, (): BlankState => "open"), wrongChecks: 0, lines: [], solved: false, lit: 0, played: false, beat: -1 };
+  return { stepId: step.id, picked: null, struck: [], values: Array.from({ length: count }, () => ""), states: Array.from({ length: count }, (): BlankState => "open"), wrongChecks: 0, lines: [], solved: false, lit: 0, played: false, beat: -1, timed: false };
 }
 
 /** The first browser step the save has not finished (done or skipped); the first one while the save is read or when all are done. */
@@ -130,20 +132,30 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge }: Les
   const onStage = useSessionStore((state) => state.stageReplay.key === replayKey);
   const frame = usePlaybackStore((state) => (state.frameCount === (step.run?.frames.length ?? -1) ? state : null));
   const replayIndex = acting && active.played && onStage && frame !== null ? frame.frameIndex : null;
+  const taken = replayTaken(step.frameLines ?? [], replayIndex);
+  /** The replay paces the lines, unless the island did not take it in time (then the timer does, to the end). */
+  const paced = acting && !active.timed;
+  useEffect(() => {
+    if (!acting || !active.played || active.timed || taken) return undefined;
+    return watchFallback(
+      () => false,
+      () => setWork((w) => (w.stepId === step.id ? { ...w, timed: true, lit: 0 } : w)),
+    );
+  }, [acting, active.played, active.timed, taken, step.id]);
   /** A Watch run has ended once Run was pressed and the last line has lit (at once when no line lights). */
   const watchEnded =
     step.kind === "watch" &&
     active.played &&
-    (acting
+    (paced
       ? replayIndex !== null && frame !== null && !frame.playing && replayIndex >= frame.frameCount - 1 && active.beat >= lastLitFrame(step.frameLines ?? [])
       : active.lit >= litLines.length - 1);
   // Each lit line of the replay gets its beat: the replay holds on that frame, then plays on.
   useEffect(() => {
-    if (!acting || replayIndex === null || step.frameLines === null) return undefined;
+    if (!paced || replayIndex === null || step.frameLines === null) return undefined;
     return holdBeat(step.frameLines, replayIndex, { pause: pausePlayback, play: playPlayback }, (index) =>
       setWork((w) => (w.stepId === step.id ? { ...w, beat: Math.max(w.beat, index) } : w)),
     );
-  }, [acting, replayIndex, step.frameLines, step.id]);
+  }, [paced, replayIndex, step.frameLines, step.id]);
   // Leaving a Watch (next step, Back, another concept) takes its replay off the island.
   useEffect(() => {
     if (!acting) return undefined;
@@ -152,10 +164,10 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge }: Les
     };
   }, [acting, replayKey]);
   useEffect(() => {
-    if (step.kind !== "watch" || acting || !active.played || active.lit >= litLines.length - 1) return;
+    if (step.kind !== "watch" || paced || !active.played || active.lit >= litLines.length - 1) return;
     const timer = window.setTimeout(() => setWork((w) => (w.stepId === step.id ? { ...w, lit: w.lit + 1 } : w)), LIT_MS);
     return () => window.clearTimeout(timer);
-  }, [step.kind, step.id, acting, active.played, active.lit, litLines.length]);
+  }, [step.kind, step.id, paced, active.played, active.lit, litLines.length]);
 
   const patch = useCallback((change: Partial<Work>): void => setWork((w) => ({ ...w, ...change })), [setWork]);
 
@@ -238,7 +250,7 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge }: Les
   const litLine =
     step.kind !== "watch" || !active.played
       ? null
-      : acting
+      : paced
         ? replayIndex === null
           ? null
           : lineAt(step.frameLines ?? [], replayIndex)

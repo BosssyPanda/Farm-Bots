@@ -8,7 +8,8 @@
  * Left out: Bossy's replay of key.run, and the reward animation.
  */
 import { isIslandId } from "@/components/world/islands/registry";
-import { usePlaybackStore } from "@/lib/stores/playback";
+import { pausePlayback, playPlayback, usePlaybackStore } from "@/lib/stores/playback";
+import { WATCH_BEAT_MS, holdBeat, lastLitFrame } from "@/lib/ui/watchPace";
 import { clearRun, useSessionStore } from "@/lib/stores/session";
 import { useCallback, useEffect, useRef, useState, type ReactElement } from "react";
 import type { CodeClipboardProps } from "@/components/screens/kit/CodeClipboard";
@@ -32,7 +33,7 @@ import { LessonCode, type BlankState } from "./LessonCode";
 import { Choices, ResultLines, type ResultLine } from "./LessonSheet";
 
 /** How long Watch holds each line lit. */
-export const LIT_MS = 1100;
+export const LIT_MS = WATCH_BEAT_MS;
 
 export interface LessonStepScreenProps {
   readonly island: { readonly id: string; readonly name: string };
@@ -55,11 +56,13 @@ interface Work {
   readonly lit: number;
   /** Watch: true once the player pressed Run (founder answer line 180). */
   readonly played: boolean;
+  /** Watch replay: the last frame whose beat has passed (-1 before the first). */
+  readonly beat: number;
 }
 
 function fresh(step: LessonStep): Work {
   const count = step.blanks?.length ?? 0;
-  return { stepId: step.id, picked: null, struck: [], values: Array.from({ length: count }, () => ""), states: Array.from({ length: count }, (): BlankState => "open"), wrongChecks: 0, lines: [], solved: false, lit: 0, played: false };
+  return { stepId: step.id, picked: null, struck: [], values: Array.from({ length: count }, () => ""), states: Array.from({ length: count }, (): BlankState => "open"), wrongChecks: 0, lines: [], solved: false, lit: 0, played: false, beat: -1 };
 }
 
 /** The first browser step the save has not finished (done or skipped); the first one while the save is read or when all are done. */
@@ -131,7 +134,16 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge }: Les
   const watchEnded =
     step.kind === "watch" &&
     active.played &&
-    (acting ? replayIndex !== null && frame !== null && !frame.playing && replayIndex >= frame.frameCount - 1 : active.lit >= litLines.length - 1);
+    (acting
+      ? replayIndex !== null && frame !== null && !frame.playing && replayIndex >= frame.frameCount - 1 && active.beat >= lastLitFrame(step.frameLines ?? [])
+      : active.lit >= litLines.length - 1);
+  // Each lit line of the replay gets its beat: the replay holds on that frame, then plays on.
+  useEffect(() => {
+    if (!acting || replayIndex === null || step.frameLines === null) return undefined;
+    return holdBeat(step.frameLines, replayIndex, { pause: pausePlayback, play: playPlayback }, (index) =>
+      setWork((w) => (w.stepId === step.id ? { ...w, beat: Math.max(w.beat, index) } : w)),
+    );
+  }, [acting, replayIndex, step.frameLines, step.id]);
   // Leaving a Watch (next step, Back, another concept) takes its replay off the island.
   useEffect(() => {
     if (!acting) return undefined;

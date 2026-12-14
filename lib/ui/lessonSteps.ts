@@ -5,6 +5,7 @@
  * the screen plain data (only the key parts the screen needs: Predict's right choice, Watch's lit lines). Anything the
  * screen cannot use throws, never guessed.
  */
+import { hasReplayStart, type ReplayRunPart, type RunPart } from "@/lib/ui/runTypes";
 import stepsJson from "@/lib/content/steps/home-farm.generated.json";
 
 export type LessonKind = "watch" | "predict" | "fill" | "tweak" | "write";
@@ -35,6 +36,10 @@ export interface LessonStep {
   readonly blanks: readonly LessonBlank[] | null;
   /** Watch only: the 1-based source line lit for each frame that can be checked, in order. */
   readonly lines: readonly number[] | null;
+  /** Watch only: the reference run Bossy acts out on the island, when it carries a replay start; else null. */
+  readonly run: ReplayRunPart | null;
+  /** Watch only: the 1-based line lit at each frame of `run` (null where none is), so the highlight follows Bossy. */
+  readonly frameLines: readonly (number | null)[] | null;
 }
 
 export interface LessonPeg {
@@ -61,7 +66,7 @@ interface RawStep {
   readonly files: readonly { readonly name: string; readonly content: string }[];
   readonly question?: { readonly text: string; readonly choices: readonly { readonly text: string; readonly slip?: string | null }[] };
   readonly blanks?: readonly LessonBlank[];
-  readonly key?: { readonly choice?: number; readonly lines?: readonly ({ readonly file: string; readonly line: number } | null)[] };
+  readonly key?: { readonly choice?: number; readonly lines?: readonly ({ readonly file: string; readonly line: number } | null)[]; readonly run?: unknown };
 }
 
 const RAW: readonly RawStep[] = (stepsJson as unknown as { steps: readonly RawStep[] }).steps;
@@ -89,7 +94,16 @@ function stepOf(raw: RawStep): LessonStep {
     question,
     blanks: raw.kind === "fill" ? (raw.blanks ?? null) : null,
     lines: lit,
+    ...watchRun(raw),
   };
+}
+
+/** A Watch step's reference run and its per-frame lines, when the run can be replayed on the island. */
+function watchRun(raw: RawStep): Pick<LessonStep, "run" | "frameLines"> {
+  const run = raw.kind === "watch" ? (raw.key?.run as RunPart | null | undefined) : null;
+  if (run === null || run === undefined || !hasReplayStart(run)) return { run: null, frameLines: null };
+  const frameLines = (raw.key?.lines ?? []).map((entry) => (entry === null ? null : entry.line));
+  return frameLines.length === run.frames.length ? { run, frameLines } : { run: null, frameLines: null };
 }
 
 /** The concepts that have steps, in the order the step file first names them. */

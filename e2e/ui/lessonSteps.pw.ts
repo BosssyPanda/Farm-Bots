@@ -55,7 +55,10 @@ test("Watch, Predict, Fill, then Challenge", async ({ page }) => {
   await expect(page.locator('[data-kit-part="checkReason"]')).toHaveText(KIT_COPY.watchHow);
   await expect(page.locator('[data-lit="true"]')).toHaveCount(0);
   await plank(page).click();
-  await expect(plank(page)).toContainText(KIT_COPY.gotIt, { timeout: 15_000 });
+  // Bossy acts the run out on the island (founder answer line 183); the lit line follows the replay.
+  await expect(page.locator('[data-lit="true"]')).toHaveCount(1);
+  await shot(page, "1-watch-acting");
+  await expect(plank(page)).toContainText(KIT_COPY.gotIt, { timeout: 30_000 });
   await expect(lines(page).first()).toContainText(KIT_COPY.notGraded);
   await expect(page.locator('[data-lit="true"]')).toHaveCount(1);
   await shot(page, "1-watch");

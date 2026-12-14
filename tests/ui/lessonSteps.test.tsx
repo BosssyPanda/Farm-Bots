@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { checkBlank, checkFill, checkPredict, solvedOnTry, splitBlanks } from "@/components/screens/lesson/lessonCheck";
 import { Choices, ResultLines } from "@/components/screens/lesson/LessonSheet";
 import { LessonCode } from "@/components/screens/lesson/LessonCode";
-import type { LessonBlank } from "@/lib/ui/lessonSteps";
+import { homeFarmLessons, type LessonBlank } from "@/lib/ui/lessonSteps";
 
 const BLANKS: readonly LessonBlank[] = [
   { accepted: ["moveEast"], wrong: [{ form: "moveSouth", reason: "South goes down a row." }], otherwise: "Bossy needs a move here." },
@@ -102,5 +102,17 @@ describe("what to click (founder answer line 180)", () => {
     expect(inputs[0]).toHaveFocus();
     expect(inputs[0]).toHaveAttribute("data-attention", "true");
     expect(inputs[1]).not.toHaveAttribute("data-attention");
+  });
+});
+
+describe("Bossy acts out a Watch (founder answer line 183)", () => {
+  it("every Home Farm Watch step carries a replayable run whose frames line up with its lit lines", () => {
+    const watches = Object.values(homeFarmLessons()).flatMap((lesson) => lesson.steps.filter((step) => step.kind === "watch"));
+    expect(watches.length).toBe(12);
+    for (const step of watches) {
+      expect(step.run, step.id).not.toBeNull();
+      expect(step.frameLines?.length, step.id).toBe(step.run?.frames.length);
+      expect(step.frameLines?.filter((line) => line !== null), step.id).toEqual(step.lines);
+    }
   });
 });

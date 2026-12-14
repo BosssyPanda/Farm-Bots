@@ -7,6 +7,9 @@
  * completeStep on the page's save store (as stepSession does); Next step also saves the step the player stopped on.
  * Left out: Bossy's replay of key.run, and the reward animation.
  */
+import { isIslandId } from "@/components/world/islands/registry";
+import { usePlaybackStore } from "@/lib/stores/playback";
+import { clearRun, useSessionStore } from "@/lib/stores/session";
 import { useCallback, useEffect, useRef, useState, type ReactElement } from "react";
 import type { CodeClipboardProps } from "@/components/screens/kit/CodeClipboard";
 import { FILL_RIGHT_LINE, KIT_COPY, blankLine, blanksNote, lineRunning, predictRightLine, stepOfTotal } from "@/components/screens/kit/copy";
@@ -87,6 +90,15 @@ function useStepIndex(lesson: Lesson, stepParam: string | null): readonly [numbe
   return [state.index, go];
 }
 
+/** The line lit at a replay frame: the frame's own, or the last one before it (the end frame lights none). */
+function lineAt(frameLines: readonly (number | null)[], index: number): number | null {
+  for (let i = Math.min(index, frameLines.length - 1); i >= 0; i -= 1) {
+    const line = frameLines[i];
+    if (line !== null && line !== undefined) return line;
+  }
+  return null;
+}
+
 export function LessonStepScreen({ island, lesson, stepParam, onChallenge }: LessonStepScreenProps): ReactElement {
   const getKit = useRunKitGetter();
   const [index, go] = useStepIndex(lesson, stepParam);
@@ -106,13 +118,32 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge }: Les
   const bar = topBar(gate.kind === "ready" ? gate.save : null);
 
   const litLines = step.lines ?? [];
+  // Founder answer line 183 ("needs more interactiveness"): a Watch with a replayable reference run plays it on the
+  // island, so Bossy acts the lines out, and the lit line follows the replay's frame. Without one, the lines light
+  // on a timer as before.
+  const replayKey = `watch:${step.id}`;
+  const stageIsland = isIslandId(island.id) ? island.id : null;
+  const acting = step.kind === "watch" && step.run !== null && step.frameLines !== null && stageIsland !== null;
+  const onStage = useSessionStore((state) => state.stageReplay.key === replayKey);
+  const frame = usePlaybackStore((state) => (state.frameCount === (step.run?.frames.length ?? -1) ? state : null));
+  const replayIndex = acting && active.played && onStage && frame !== null ? frame.frameIndex : null;
   /** A Watch run has ended once Run was pressed and the last line has lit (at once when no line lights). */
-  const watchEnded = step.kind === "watch" && active.played && active.lit >= litLines.length - 1;
+  const watchEnded =
+    step.kind === "watch" &&
+    active.played &&
+    (acting ? replayIndex !== null && frame !== null && !frame.playing && replayIndex >= frame.frameCount - 1 : active.lit >= litLines.length - 1);
+  // Leaving a Watch (next step, Back, another concept) takes its replay off the island.
   useEffect(() => {
-    if (step.kind !== "watch" || !active.played || active.lit >= litLines.length - 1) return;
+    if (!acting) return undefined;
+    return () => {
+      if (useSessionStore.getState().stageReplay.key === replayKey) clearRun();
+    };
+  }, [acting, replayKey]);
+  useEffect(() => {
+    if (step.kind !== "watch" || acting || !active.played || active.lit >= litLines.length - 1) return;
     const timer = window.setTimeout(() => setWork((w) => (w.stepId === step.id ? { ...w, lit: w.lit + 1 } : w)), LIT_MS);
     return () => window.clearTimeout(timer);
-  }, [step.kind, step.id, active.played, active.lit, litLines.length]);
+  }, [step.kind, step.id, acting, active.played, active.lit, litLines.length]);
 
   const patch = useCallback((change: Partial<Work>): void => setWork((w) => ({ ...w, ...change })), [setWork]);
 
@@ -153,7 +184,10 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge }: Les
     if (active.solved) return advance();
     if (step.kind === "watch") {
       // Founder answer line 180: the player starts the Watch with Run; Got it comes once the last line has run.
-      if (!active.played) return patch({ played: true, lit: 0 });
+      if (!active.played) {
+        if (acting && step.run !== null) useSessionStore.setState({ stageReplay: { run: step.run, islandId: stageIsland, key: replayKey, autoplay: true } });
+        return patch({ played: true, lit: 0 });
+      }
       if (!watchEnded) return;
       complete(1);
       return advance();
@@ -182,14 +216,21 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge }: Les
         patch({ states, wrongChecks: active.wrongChecks + 1, lines: [...active.lines, ...wrong] });
       }
     }
-  }, [active, advance, complete, patch, step, watchEnded]);
+  }, [acting, active, advance, complete, patch, replayKey, stageIsland, step, watchEnded]);
 
   useScreenKeys(
     { letters: true, blocked: false, hasHint: false, popoverOpen: panels.skyOpen, resultsOpen: false, canRun: true },
     { onRun: onPlank, onClosePopover: panels.closePopovers, onCloseResults: () => undefined, onMute: toggleMuted, onToggleHint: () => undefined, onFoldClipboard: fold.toggleByPlayer, onResetView: () => requestCamera("reset") },
   );
 
-  const litLine = step.kind === "watch" && active.played ? (litLines[Math.min(active.lit, litLines.length - 1)] ?? null) : null;
+  const litLine =
+    step.kind !== "watch" || !active.played
+      ? null
+      : acting
+        ? replayIndex === null
+          ? null
+          : lineAt(step.frameLines ?? [], replayIndex)
+        : (litLines[Math.min(active.lit, litLines.length - 1)] ?? null);
   const watchLines: readonly ResultLine[] = step.kind === "watch" && active.played ? [{ kind: "info", text: litLine === null ? step.goal : lineRunning(litLine) }] : [];
   const lines = step.kind === "watch" ? watchLines : active.lines;
   const needsPick = step.kind === "predict" && !active.solved && active.picked === null;

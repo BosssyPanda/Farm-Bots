@@ -10,6 +10,7 @@
  * "unavailable" means this browser refuses storage, so changes last until reload.
  */
 import { create } from "zustand";
+import { MUSIC_DEFAULT_VOLUME } from "@/lib/audio/musicConfig";
 import {
   AUDIO_BUSES,
   MOTION_OVERRIDES,
@@ -41,7 +42,7 @@ export interface SettingsState extends PlayerPrefs {
 /** DRAFT defaults (not a founder ruling): voice loudest, ambient quietest. */
 export const DEFAULT_SETTINGS: SettingsState = {
   motion: "system",
-  volumes: { music: 0.6, sfx: 0.8, voice: 1, ambient: 0.5 },
+  volumes: { music: MUSIC_DEFAULT_VOLUME, sfx: 0.8, voice: 1, ambient: 0.5 },
   muted: false,
   textScale: 100,
   prefsStatus: "default",

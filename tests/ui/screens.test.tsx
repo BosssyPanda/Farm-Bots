@@ -117,9 +117,9 @@ describe("/settings", () => {
     fireEvent.click(screen.getByRole("switch", { name: SETTINGS_COPY.mute }));
     expect(getSettings().muted).toBe(true);
     const music = screen.getByRole("slider", { name: SETTINGS_COPY.buses.music });
-    expect(music).toHaveAttribute("aria-valuetext", "60%");
+    expect(music).toHaveAttribute("aria-valuetext", "30%");
     fireEvent.keyDown(music, { key: "ArrowLeft" });
-    expect(getSettings().volumes.music).toBeCloseTo(0.55, 10);
+    expect(getSettings().volumes.music).toBeCloseTo(0.25, 10);
     for (const bus of ["sfx", "voice", "ambient"] as const) {
       expect(screen.getByRole("slider", { name: SETTINGS_COPY.buses[bus] })).toBeInTheDocument();
     }

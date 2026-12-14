@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 // Fonts before globals.css, as in v1, so the font and v1 stylesheets keep their order.
 import { fontVariables } from "@/lib/ui/fonts";
 import AppMotionConfig from "@/components/AppMotionConfig";
+import GameMusic from "@/components/ui/GameMusic";
 import { prefsPrepaintScript } from "@/lib/ui/prefsStorage";
 import "./globals.css";
 
@@ -28,6 +29,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <script dangerouslySetInnerHTML={PREFS_PREPAINT} />
         <AppMotionConfig>{children}</AppMotionConfig>
+        <GameMusic />
       </body>
     </html>
   );

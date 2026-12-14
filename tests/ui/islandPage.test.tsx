@@ -55,8 +55,8 @@ describe("/island/[id] routing", () => {
   });
 
   it("titles the page after the island", async () => {
-    await expect(generateMetadata(paramsOf("home-farm"))).resolves.toEqual({ title: "Home Farm · Farm Bots" });
-    await expect(generateMetadata(paramsOf("hedge-maze"))).resolves.toEqual({ title: "Hedge Maze · Farm Bots" });
+    await expect(generateMetadata(paramsOf("home-farm"))).resolves.toEqual({ title: "Home Farm · Aetherscript" });
+    await expect(generateMetadata(paramsOf("hedge-maze"))).resolves.toEqual({ title: "Hedge Maze · Aetherscript" });
   });
 });
 

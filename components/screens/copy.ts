@@ -4,10 +4,10 @@
  */
 export const SHELL_COPY = {
   skipLink: "Skip to the game",
-  wordmark: "Farm Bots: Archipelago",
+  wordmark: "Aetherscript",
   navLabel: "Main",
   nav: { map: "Map", settings: "Settings" },
-  notice: "Farm Bots needs a laptop or desktop window at least 1024 px wide.",
+  notice: "Aetherscript needs a laptop or desktop window at least 1024 px wide.",
   fixtureChip: "FIXTURE: island list and progress",
   /** Beside the chip where progress shows: the FIXTURE save is a memory store (brief-ui-w3d step 3). */
   fixtureTabOnly: "FIXTURE progress lasts for this tab only.",

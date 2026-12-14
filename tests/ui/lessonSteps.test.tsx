@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { checkBlank, checkFill, checkPredict, solvedOnTry, splitBlanks } from "@/components/screens/lesson/lessonCheck";
 import { Choices, ResultLines } from "@/components/screens/lesson/LessonSheet";
 import { LessonCode } from "@/components/screens/lesson/LessonCode";
-import type { LessonBlank } from "@/lib/ui/lessonSteps";
+import { homeFarmLessons, type LessonBlank } from "@/lib/ui/lessonSteps";
 
 const BLANKS: readonly LessonBlank[] = [
   { accepted: ["moveEast"], wrong: [{ form: "moveSouth", reason: "South goes down a row." }], otherwise: "Bossy needs a move here." },
@@ -67,7 +67,7 @@ describe("the step panel", () => {
   it("LessonCode draws one labelled input per blank and reports typing", () => {
     const onChange = vi.fn();
     render(
-      <LessonCode fileName="Strategy.java" code={"drone.________();\ndrone.plant(Crop.________);"} litLine={null} blanks={{ defs: BLANKS, values: ["", ""], states: ["open", "bad"], locked: false, onChange }} />,
+      <LessonCode fileName="Strategy.java" code={"drone.________();\ndrone.plant(Crop.________);"} litLine={null} blanks={{ defs: BLANKS, values: ["", ""], states: ["open", "bad"], locked: false, attention: false, onChange }} />,
     );
     const inputs = screen.getAllByRole("textbox");
     expect(inputs).toHaveLength(2);
@@ -78,5 +78,41 @@ describe("the step panel", () => {
   it("LessonCode lights the named line", () => {
     const { container } = render(<LessonCode fileName="Strategy.java" code={"a();\nb();"} litLine={2} blanks={null} />);
     expect(container.querySelector('[data-lit="true"]')?.getAttribute("data-line")).toBe("2");
+  });
+});
+
+describe("what to click (founder answer line 180)", () => {
+  it("Choices rings the choices while none is picked", () => {
+    const { rerender } = render(<Choices question="Where?" choices={[{ text: "(0, 0)", slip: null }]} picked={null} struck={[]} right={null} onPick={() => undefined} attention />);
+    expect(screen.getByRole("group")).toHaveAttribute("data-attention", "true");
+    rerender(<Choices question="Where?" choices={[{ text: "(0, 0)", slip: null }]} picked={0} struck={[]} right={null} onPick={() => undefined} />);
+    expect(screen.getByRole("group")).not.toHaveAttribute("data-attention");
+  });
+
+  it("a Fill step opens with the cursor in its first blank and rings only the empty ones", () => {
+    render(
+      <LessonCode
+        fileName="Strategy.java"
+        code={"drone.________();\ndrone.plant(Crop.________);"}
+        litLine={null}
+        blanks={{ defs: BLANKS, values: ["", "CARROT"], states: ["open", "open"], locked: false, attention: true, onChange: () => undefined }}
+      />,
+    );
+    const inputs = screen.getAllByRole("textbox");
+    expect(inputs[0]).toHaveFocus();
+    expect(inputs[0]).toHaveAttribute("data-attention", "true");
+    expect(inputs[1]).not.toHaveAttribute("data-attention");
+  });
+});
+
+describe("Bossy acts out a Watch (founder answer line 183)", () => {
+  it("every Home Farm Watch step carries a replayable run whose frames line up with its lit lines", () => {
+    const watches = Object.values(homeFarmLessons()).flatMap((lesson) => lesson.steps.filter((step) => step.kind === "watch"));
+    expect(watches.length).toBe(12);
+    for (const step of watches) {
+      expect(step.run, step.id).not.toBeNull();
+      expect(step.frameLines?.length, step.id).toBe(step.run?.frames.length);
+      expect(step.frameLines?.filter((line) => line !== null), step.id).toEqual(step.lines);
+    }
   });
 });

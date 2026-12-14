@@ -18,20 +18,32 @@ function subscribe(listener: () => void): () => void {
   return () => listeners.delete(listener);
 }
 
-/** The intro for this island, shown once per player; nothing for an island without intro words, nothing on the server. */
-export function IslandIntro({ islandId }: { readonly islandId: string }): ReactElement | null {
-  const lines = ISLAND_INTROS[islandId];
+export interface IslandIntroProps {
+  readonly islandId: string;
+  /** True while the save is not read yet, or when it already has progress on the island: no intro then. */
+  readonly returning?: boolean;
+}
+
+/** True while the island's intro is up: it has words, the player has not seen it and has no progress there. */
+export function useIslandIntroOpen(islandId: string, returning: boolean): boolean {
   const seen = useSyncExternalStore(
     subscribe,
     () => dismissed.has(islandId) || introSeen(islandId),
     () => true,
   );
+  return !seen && !returning && ISLAND_INTROS[islandId] !== undefined;
+}
+
+/** The intro for this island, shown once per player; nothing for an island without intro words, nothing on the server. */
+export function IslandIntro({ islandId, returning = false }: IslandIntroProps): ReactElement | null {
+  const lines = ISLAND_INTROS[islandId];
+  const open = useIslandIntroOpen(islandId, returning);
   const done = useCallback((): void => {
     markIntroSeen(islandId);
     dismissed.add(islandId);
     for (const listener of listeners) listener();
   }, [islandId]);
-  if (seen || lines === undefined) return null;
+  if (!open || lines === undefined) return null;
   return <IntroSign lines={lines} onDone={done} />;
 }
 

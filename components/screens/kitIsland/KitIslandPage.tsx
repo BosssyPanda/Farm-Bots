@@ -16,7 +16,7 @@ import { fixtureChallenges } from "@/lib/ui/kit/fixtureChallenges";
 import { kitChallenges } from "@/lib/ui/kitChallenges";
 import { kitFontVariable } from "@/lib/ui/kitFont";
 import type { RunKitKind } from "@/lib/ui/run/runKit";
-import { homeFarmLesson, type Lesson } from "@/lib/ui/lessonSteps";
+import { homeFarmLessons, type Lesson } from "@/lib/ui/lessonSteps";
 import { KitIslandRoot } from "./KitIslandRoot";
 
 export interface KitIslandPageProps {
@@ -39,12 +39,12 @@ function challengesFor(island: IslandEntry, kitKind: RunKitKind): readonly KitCh
 export function KitIslandPage({ island, kitKind, challengeParam = null, stepParam = null, arrangement }: KitIslandPageProps): ReactElement {
   const challenges = challengesFor(island, kitKind);
   if (challenges.length === 0) throw new Error(`island "${island.id}" has no challenges for the kit to hold`);
-  const lesson: Lesson | null = kitKind === "live" && island.id === "home-farm" ? homeFarmLesson("B2.3.1") : null;
+  const lessons: Readonly<Record<string, Lesson>> = kitKind === "live" && island.id === "home-farm" ? homeFarmLessons() : {};
   return (
     <AppShell world topBar={false} worldInsets="screen" arrangement={arrangement}>
       <div className={kitFontVariable}>
         <KitIslandRoot
-          lesson={lesson}
+          lessons={lessons}
           stepParam={stepParam}
           island={{ id: island.id, name: island.name, order: island.order }}
           challenges={challenges}

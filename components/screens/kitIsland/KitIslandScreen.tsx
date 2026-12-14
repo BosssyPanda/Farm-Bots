@@ -55,6 +55,8 @@ export interface KitIslandScreenProps {
   readonly challengeParam: string | null;
   /** The kit the page's provider must hand out: "live" on the player route, "fixture" on the dev page. */
   readonly kitKind: RunKitKind;
+  /** Offered the next challenge when Next challenge is pressed; true means the caller took over (its lesson comes first). */
+  readonly onBeforeNext?: ((next: KitChallenge) => boolean) | null;
 }
 
 /** The page expected one kit and its provider handed out the other. */
@@ -260,7 +262,7 @@ function screenProps({ model, run, panels, code, sky, muted, results, onNext, bo
   };
 }
 
-export function KitIslandScreen({ island, challenges, challengeParam, kitKind }: KitIslandScreenProps): ReactElement {
+export function KitIslandScreen({ island, challenges, challengeParam, kitKind, onBeforeNext = null }: KitIslandScreenProps): ReactElement {
   const getKit = useRunKitGetter();
   const opened = useOpenChallenge(challenges, challengeParam);
   const objective = opened.challenge;
@@ -270,7 +272,7 @@ export function KitIslandScreen({ island, challenges, challengeParam, kitKind }:
   }, [getKit, kitKind]);
   const opening = useOpenInSession(objective);
   const root = useRef<HTMLDivElement>(null);
-  const onNext = useNextChallenge(opened, getKit, root);
+  const onNext = useNextChallenge(opened, getKit, root, onBeforeNext);
   const run = useKitRun(island, objective);
   const { model } = run;
   const open = useResultsDelay(run.passedRun, useMotionPolicy() === "reduce");

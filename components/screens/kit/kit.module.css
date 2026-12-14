@@ -1518,3 +1518,12 @@
 .walk-back:hover { background: #FFF3C4; color: #2B1D14; border-color: #2B1D14; }
 .walk-back:focus-visible { outline: 3px solid #2F7D3A; outline-offset: 2px; }
 .fb-reason { margin: 0; font: 600 14px/20px var(--sans); color: #6B5A4A; }
+
+/* Founder answer line 180: the thing to click on a Predict or Fill step wears an amber ring until it is used. The
+   ring pulses by opacity only, and stays still under reduced motion. */
+.choices[data-attention='true'] .choice:not(:disabled)::before { content: ''; position: absolute; inset: -7px; border: 3px solid #E8A33D; border-radius: 9px; pointer-events: none; }
+.blank[data-attention='true'] { border-color: #B8700F; background: #FFF3D6; box-shadow: 0 0 0 3px rgba(232, 163, 61, 0.55); }
+@media (prefers-reduced-motion: no-preference) {
+  .choices[data-attention='true'] .choice:not(:disabled)::before { animation: kit-attention 1.6s ease-in-out infinite; }
+}
+@keyframes kit-attention { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }

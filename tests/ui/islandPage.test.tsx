@@ -62,7 +62,7 @@ describe("/island/[id] routing", () => {
 
 describe("/island/home-farm: the Foreman's kit on the live kit (Update 5)", () => {
   it("shows the kit over the world with real runs: Home Farm is not coming soon, and no FIXTURE wording anywhere", async () => {
-    const { container } = renderWithLiveKit(await IslandPage(paramsOf("home-farm")));
+    const { container } = renderWithLiveKit(await IslandPage({ ...paramsOf("home-farm"), searchParams: Promise.resolve({ challenge: "first-sprout" }) }));
     expect(screen.queryByText(ISLAND_COPY.comingSoon)).toBeNull();
     expect(screen.queryByRole("navigation", { name: SHELL_COPY.navLabel })).toBeNull();
     const kit = container.querySelector<HTMLElement>('[data-kit-island="home-farm"] [data-kit-root]');

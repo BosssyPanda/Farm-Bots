@@ -1,0 +1,72 @@
+/** The question with its choices, and the result lines: the parts of a lesson step that sit on the clipboard sheet. */
+import type { ReactElement } from "react";
+import { KIT_COPY, choiceName, xpGain } from "@/components/screens/kit/copy";
+import styles from "@/components/screens/kit/kit.module.css";
+import { cx } from "@/lib/ui/cx";
+import type { LessonChoice } from "@/lib/ui/lessonSteps";
+
+const s = styles;
+
+export interface ResultLine {
+  readonly kind: "bad" | "ok" | "info";
+  readonly text: string;
+  /** The XP this line paid; 0 or absent shows no chip. */
+  readonly xp?: number;
+}
+
+const TAGS = { bad: KIT_COPY.notYet, ok: KIT_COPY.right, info: KIT_COPY.notGraded } as const;
+
+export function ResultLines({ lines, reason = null }: { readonly lines: readonly ResultLine[]; readonly reason?: string | null }): ReactElement | null {
+  return (
+    <div role="status" aria-live="polite" data-kit-part="lessonLines">
+      {reason !== null && <p className={s["fb-reason"]} data-kit-part="checkReason">{reason}</p>}
+      {lines.map((line, index) => (
+        <p key={index} className={s.fb} data-kind={line.kind}>
+          <span className={cx(s["fb-tag"], s[`fb-tag-${line.kind}`])}>{TAGS[line.kind]}</span>
+          <span className={s["fb-text"]}>{line.text}</span>
+          {line.xp !== undefined && line.xp > 0 && <span className={s["fb-xp"]}>{xpGain(line.xp)}</span>}
+        </p>
+      ))}
+    </div>
+  );
+}
+
+export interface ChoicesProps {
+  readonly question: string;
+  readonly choices: readonly LessonChoice[];
+  readonly picked: number | null;
+  /** The choices already ruled out by a wrong check. */
+  readonly struck: readonly number[];
+  /** The right choice once solved; null before. */
+  readonly right: number | null;
+  readonly onPick: (index: number) => void;
+}
+
+export function Choices({ question, choices, picked, struck, right, onPick }: ChoicesProps): ReactElement {
+  return (
+    <div className={s["sheet-q"]} data-kit-part="question">
+      <p className={s.q}>{question}</p>
+      <div className={s.choices} role="group" aria-label={KIT_COPY.choicesGroup}>
+        {choices.map((choice, index) => {
+          const isRight = right === index;
+          const isStruck = struck.includes(index);
+          return (
+            <button
+              key={index}
+              type="button"
+              className={cx(s.choice, isStruck && s["choice-wrong"], isRight && s["choice-right"])}
+              aria-pressed={picked === index}
+              aria-label={choiceName(choice.text, isRight ? KIT_COPY.right : isStruck ? KIT_COPY.notYet : null)}
+              disabled={right !== null || isStruck}
+              onClick={() => onPick(index)}
+            >
+              {choice.text}
+              {isStruck && <span className={cx(s["choice-mark"], s["choice-mark-bad"])} aria-hidden="true">{KIT_COPY.notYet}</span>}
+              {isRight && <span className={cx(s["choice-mark"], s["choice-mark-ok"])} aria-hidden="true">{KIT_COPY.right}</span>}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

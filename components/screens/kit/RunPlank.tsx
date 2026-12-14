@@ -46,6 +46,8 @@ export interface RunPlankProps {
   readonly away?: boolean;
   /** The in-game motion setting is Reduce (the OS setting also counts): a press runs at once, no burst. */
   readonly reduced?: boolean;
+  /** The plank's word; omitted: Run. Lesson steps use Check, Got it, Next step and Challenge. */
+  readonly label?: string;
   /** Fires after the wind-up (at once under reduced motion). */
   readonly onRun: () => void;
 }
@@ -73,7 +75,7 @@ function spawnSparks(host: HTMLElement): void {
 }
 
 /** Run: a painted wooden plank with a green painted arrow. A press winds it up, then bursts sparks. */
-export function RunPlank({ state, disabled = false, progress = 0, phase = null, away = false, reduced = false, onRun }: RunPlankProps): ReactElement {
+export function RunPlank({ state, disabled = false, progress = 0, phase = null, away = false, reduced = false, label, onRun }: RunPlankProps): ReactElement {
   const noMotion = useKitReduced(reduced);
   const [pressed, setPressed] = useState(false);
   const shownState: RunPlankState = state === "idle" && pressed ? "winding" : state;
@@ -125,7 +127,7 @@ export function RunPlank({ state, disabled = false, progress = 0, phase = null, 
           <span className={s["run-content"]}>
             <PlayIcon />
             <span className={s["run-dot"]} aria-hidden="true" />
-            <span>{shownState === "running" ? KIT_COPY.running : KIT_COPY.run}</span>
+            <span>{shownState === "running" ? KIT_COPY.running : (label ?? KIT_COPY.run)}</span>
           </span>
           <span className={s["run-track"]} aria-hidden="true">
             <i className={s["run-bar"]} style={{ "--k": fill } as CSSProperties} />

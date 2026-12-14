@@ -1,0 +1,82 @@
+// @vitest-environment jsdom
+import { fireEvent, render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { checkBlank, checkFill, checkPredict, solvedOnTry, splitBlanks } from "@/components/screens/lesson/lessonCheck";
+import { Choices, ResultLines } from "@/components/screens/lesson/LessonSheet";
+import { LessonCode } from "@/components/screens/lesson/LessonCode";
+import type { LessonBlank } from "@/lib/ui/lessonSteps";
+
+const BLANKS: readonly LessonBlank[] = [
+  { accepted: ["moveEast"], wrong: [{ form: "moveSouth", reason: "South goes down a row." }], otherwise: "Bossy needs a move here." },
+  { accepted: ["CARROT"], wrong: [{ form: "carrot", reason: "Crop names are written in capitals." }], otherwise: "Name the crop." },
+];
+
+describe("answer checking", () => {
+  it("Predict is right only on the keyed index", () => {
+    expect(checkPredict(2, 2).right).toBe(true);
+    expect(checkPredict(1, 2).right).toBe(false);
+  });
+  it("a Fill blank is exact and case-sensitive, trimmed at both ends", () => {
+    expect(checkBlank(BLANKS[1]!, "  CARROT ").right).toBe(true);
+    expect(checkBlank(BLANKS[1]!, "carrot")).toMatchObject({ right: false, line: "Crop names are written in capitals." });
+    expect(checkBlank(BLANKS[1]!, "WHEAT")).toMatchObject({ right: false, line: "Name the crop." });
+    expect(checkBlank(BLANKS[1]!, "")).toMatchObject({ right: false, line: "Name the crop." });
+  });
+  it("Fill is right only when every blank is", () => {
+    expect(checkFill(BLANKS, ["moveEast", "CARROT"]).right).toBe(true);
+    const wrong = checkFill(BLANKS, ["moveSouth", "CARROT"]);
+    expect(wrong.right).toBe(false);
+    expect(wrong.blanks.map((b) => b.right)).toEqual([false, true]);
+    expect(wrong.blanks[0]?.line).toBe("South goes down a row.");
+  });
+  it("the try number is the wrong checks plus one", () => {
+    expect(solvedOnTry(0)).toBe(1);
+    expect(solvedOnTry(2)).toBe(3);
+  });
+  it("splits 8-underscore blanks in reading order across lines", () => {
+    const rows = splitBlanks("drone.________();\ndrone.plant(Crop.________);");
+    expect(rows[0]?.map((p) => p.kind)).toEqual(["text", "blank", "text"]);
+    expect(rows[1]?.find((p) => p.kind === "blank")).toEqual({ kind: "blank", index: 1 });
+  });
+});
+
+describe("the step panel", () => {
+  it("Choices marks the struck and the right choice, and reports a pick", () => {
+    const onPick = vi.fn();
+    render(
+      <Choices question="Where?" choices={[{ text: "(0, 0)", slip: "a" }, { text: "(1, 0)", slip: "b" }, { text: "(2, 0)", slip: null }]} picked={null} struck={[1]} right={2} onPick={onPick} />,
+    );
+    expect(screen.getByRole("button", { name: "(1, 0), Not yet" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "(2, 0), Right" })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "(0, 0)" }));
+    expect(onPick).not.toHaveBeenCalled();
+  });
+  it("Choices lets an open choice be picked while unsolved", () => {
+    const onPick = vi.fn();
+    render(<Choices question="Where?" choices={[{ text: "(0, 0)", slip: "a" }, { text: "(2, 0)", slip: null }]} picked={null} struck={[]} right={null} onPick={onPick} />);
+    fireEvent.click(screen.getByRole("button", { name: "(2, 0)" }));
+    expect(onPick).toHaveBeenCalledWith(1);
+  });
+  it("ResultLines shows the tag, the line and the XP chip", () => {
+    render(<ResultLines lines={[{ kind: "bad", text: "(1, 0) You counted 1 move." }, { kind: "ok", text: "(2, 0) is right.", xp: 2 }, { kind: "info", text: "Line 1 is running." }]} />);
+    expect(screen.getByText("Not yet")).toBeTruthy();
+    expect(screen.getByText("Right")).toBeTruthy();
+    expect(screen.getByText("Not graded")).toBeTruthy();
+    expect(screen.getByText("+2 XP")).toBeTruthy();
+  });
+  it("LessonCode draws one labelled input per blank and reports typing", () => {
+    const onChange = vi.fn();
+    render(
+      <LessonCode fileName="Strategy.java" code={"drone.________();\ndrone.plant(Crop.________);"} litLine={null} blanks={{ defs: BLANKS, values: ["", ""], states: ["open", "bad"], locked: false, onChange }} />,
+    );
+    const inputs = screen.getAllByRole("textbox");
+    expect(inputs).toHaveLength(2);
+    expect(inputs[1]).toHaveAttribute("aria-invalid", "true");
+    fireEvent.change(inputs[0]!, { target: { value: "moveEast" } });
+    expect(onChange).toHaveBeenCalledWith(0, "moveEast");
+  });
+  it("LessonCode lights the named line", () => {
+    const { container } = render(<LessonCode fileName="Strategy.java" code={"a();\nb();"} litLine={2} blanks={null} />);
+    expect(container.querySelector('[data-lit="true"]')?.getAttribute("data-line")).toBe("2");
+  });
+});

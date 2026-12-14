@@ -131,7 +131,7 @@ describe("Next challenge opens the island's next challenge in place", () => {
   });
 
   it("names the goal sign after its goal and lets only a script focus it (out of the tab order)", async () => {
-    renderWithLiveKit(await IslandPage(page({})));
+    renderWithLiveKit(await IslandPage(page({ challenge: "first-sprout" })));
     const sign = goalSign(challengeIn(HOME, "first-sprout"));
     expect(sign).toHaveAttribute("tabindex", "-1");
   });

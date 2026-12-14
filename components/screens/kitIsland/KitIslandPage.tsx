@@ -16,7 +16,8 @@ import { fixtureChallenges } from "@/lib/ui/kit/fixtureChallenges";
 import { kitChallenges } from "@/lib/ui/kitChallenges";
 import { kitFontVariable } from "@/lib/ui/kitFont";
 import type { RunKitKind } from "@/lib/ui/run/runKit";
-import { KitIslandScreen } from "./KitIslandScreen";
+import { homeFarmLesson, type Lesson } from "@/lib/ui/lessonSteps";
+import { KitIslandRoot } from "./KitIslandRoot";
 
 export interface KitIslandPageProps {
   readonly island: IslandEntry;
@@ -24,6 +25,8 @@ export interface KitIslandPageProps {
   readonly kitKind: RunKitKind;
   /** The page's ?challenge= value, or null when there is none. */
   readonly challengeParam?: string | null;
+  /** The page's ?step= value (a lesson step id), or null. */
+  readonly stepParam?: string | null;
   /** Dev pages only; the kit has no panels, so it changes nothing on screen. */
   readonly arrangement?: ShellArrangement;
 }
@@ -33,13 +36,16 @@ function challengesFor(island: IslandEntry, kitKind: RunKitKind): readonly KitCh
   return kitKind === "live" ? kitChallenges(island.id) : fixtureChallenges(island.id);
 }
 
-export function KitIslandPage({ island, kitKind, challengeParam = null, arrangement }: KitIslandPageProps): ReactElement {
+export function KitIslandPage({ island, kitKind, challengeParam = null, stepParam = null, arrangement }: KitIslandPageProps): ReactElement {
   const challenges = challengesFor(island, kitKind);
   if (challenges.length === 0) throw new Error(`island "${island.id}" has no challenges for the kit to hold`);
+  const lesson: Lesson | null = kitKind === "live" && island.id === "home-farm" ? homeFarmLesson("B2.3.1") : null;
   return (
     <AppShell world topBar={false} worldInsets="screen" arrangement={arrangement}>
       <div className={kitFontVariable}>
-        <KitIslandScreen
+        <KitIslandRoot
+          lesson={lesson}
+          stepParam={stepParam}
           island={{ id: island.id, name: island.name, order: island.order }}
           challenges={challenges}
           challengeParam={challengeParam}

@@ -46,14 +46,33 @@ export interface ObjectiveTicketProps {
   readonly hint: string | null;
   readonly hintOpen: boolean;
   readonly onHintToggle: () => void;
+  /** A lesson step: the walk's row (label, pegs, title) above the goal and the Lesson mini button; the ticket grows to two rows. */
+  readonly walk?: {
+    readonly label: string;
+    readonly pegs: readonly ("done" | "now" | "todo")[];
+    readonly title: string;
+    /** Goes to the step before; null on the first step (no button). */
+    readonly onBack: (() => void) | null;
+  } | null;
 }
 
 /** The paper work ticket on one string, with the Hint mini button and its note. */
-export function ObjectiveTicket({ objective, hint, hintOpen, onHintToggle }: ObjectiveTicketProps): ReactElement {
+export function ObjectiveTicket({ objective, hint, hintOpen, onHintToggle, walk = null }: ObjectiveTicketProps): ReactElement {
   const popId = useId();
   return (
-    <div className={cx(s.pill, s["chip-objective"])} role="group" aria-label={goalName(objective)} tabIndex={-1} data-kit-part="objective">
-      <TargetIcon />
+    <div className={cx(s.pill, s["chip-objective"], walk !== null && s["ticket-lesson"])} role="group" aria-label={goalName(objective)} tabIndex={-1} data-kit-part="objective">
+      {walk !== null && (
+        <div className={s.walk} aria-label={KIT_COPY.walkGroup} role="group">
+          <span className={s["walk-label"]}>{walk.label}</span>
+          <span className={s.pegs} aria-hidden="true">
+            {walk.pegs.map((peg, index) => <i key={index} className={cx(peg === "done" && s["peg-done"], peg === "now" && s["peg-now"])} />)}
+          </span>
+          <span className={s["walk-title"]}>{walk.title}</span>
+          {walk.onBack !== null && <button type="button" className={s["walk-back"]} onClick={walk.onBack}>{KIT_COPY.back}</button>}
+        </div>
+      )}
+      <div className={s["goal-row"]}>
+      {walk === null && <TargetIcon />}
       <p className={s["objective-text"]}>{objective}</p>
       {hint !== null && (
         <div className={s.anchor}>
@@ -69,6 +88,7 @@ export function ObjectiveTicket({ objective, hint, hintOpen, onHintToggle }: Obj
           </div>
         </div>
       )}
+      </div>
     </div>
   );
 }

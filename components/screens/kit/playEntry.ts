@@ -5,7 +5,8 @@
  */
 export type PlayEntry = "first-step" | "map";
 
-export const PLAY_ENTRY: PlayEntry = "first-step";
+/** Founder answer line 176 (supersedes line 166): Play opens the world map; an island's first visit opens its intro. */
+export const PLAY_ENTRY: PlayEntry = "map";
 
 export function playHref(entry: PlayEntry): string {
   return entry === "first-step" ? "/island/home-farm" : "/map";

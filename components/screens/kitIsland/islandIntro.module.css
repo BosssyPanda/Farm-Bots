@@ -1,13 +1,15 @@
-/* The welcome (founder answers lines 167 and 168), in the Foreman's kit look: a wooden sign, a paper card, the plank. */
+/* The island intro (founder answer line 176): Bossy's speech sign in the Foreman's kit look, over the live world. */
 .backdrop {
   --display: var(--font-fredoka), 'Fredoka', ui-rounded, 'Arial Rounded MT Bold', system-ui, sans-serif;
   --sans: var(--font-instrument-sans), 'Instrument Sans', system-ui, sans-serif;
   position: fixed;
   inset: 0;
   z-index: 60;
-  display: grid;
-  place-items: center;
-  background: rgba(43, 29, 20, 0.55);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 120px;
+  background: rgba(43, 29, 20, 0.18);
 }
 .sign {
   width: min(600px, calc(100vw - 48px));
@@ -17,10 +19,23 @@
   background: #8A5A3E;
   box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.18), 0 8px 0 rgba(43, 29, 20, 0.45);
 }
+.speaker {
+  display: inline-block;
+  margin: 0 0 10px;
+  padding: 2px 10px;
+  border: 2px solid #2B1D14;
+  border-radius: 6px;
+  background: #FFD27A;
+  font-family: var(--display);
+  font-size: 18px;
+  font-weight: 600;
+  color: #2B1D14;
+}
 .paper {
+  position: relative;
   display: flex;
   align-items: center;
-  min-height: 168px;
+  min-height: 132px;
   padding: 24px;
   border: 2px solid #2B1D14;
   border-radius: 6px;
@@ -88,4 +103,13 @@
 .next:focus-visible {
   outline: 3px solid #FFD27A;
   outline-offset: 3px;
+}
+.paper::after {
+  content: '';
+  position: absolute;
+  top: -14px;
+  left: 48px;
+  border: 12px solid transparent;
+  border-top: 0;
+  border-bottom-color: #2B1D14;
 }

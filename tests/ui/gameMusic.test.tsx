@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import GameMusic, { isMusicRoute } from "@/components/ui/GameMusic";
 import { createGameMusic, playlistPass, resetGameMusic, type MusicElement } from "@/lib/audio/gameMusic";
 import { MUSIC_DEFAULT_VOLUME, MUSIC_ON_BY_DEFAULT, MUSIC_ORDER } from "@/lib/audio/musicConfig";
+import { MUSIC_PASS_KEY, browserMusicPassStore, parseMusicPass } from "@/lib/audio/musicPass";
 import { MUSIC_TRACKS } from "@/lib/audio/tracks";
 import { MUSIC_PREF_KEY, loadMusicPref, resetMusicPref, setMusicOn, useMusicStore } from "@/lib/stores/music";
 import { DEFAULT_SETTINGS, resetSettings, setBusVolume, setMuted } from "@/lib/stores/settings";
@@ -230,5 +231,86 @@ describe("the stored music switch", () => {
     resetMusicPref();
     loadMusicPref();
     expect(useMusicStore.getState().on).toBe(true);
+  });
+});
+
+/** A storage stand-in shared by two players, as two page loads of the same browser share localStorage. */
+function fakeStorage(): Pick<Storage, "getItem" | "setItem"> & { readonly map: Map<string, string> } {
+  const map = new Map<string, string>();
+  return { map, getItem: (key) => map.get(key) ?? null, setItem: (key, value) => void map.set(key, value) };
+}
+
+function storedPlayer(storage: Pick<Storage, "getItem" | "setItem">, seed: number) {
+  return createGameMusic({
+    tracks: MUSIC_TRACKS,
+    order: "shuffle",
+    random: seeded(seed),
+    createElement: () => new FakeAudio(),
+    passStore: browserMusicPassStore(MUSIC_TRACKS, () => storage),
+  });
+}
+
+describe("the stored pass (founder answer line 175)", () => {
+  it("reads only known songs, each once, in stored order, and anything else as no pass", () => {
+    const [a, b] = MUSIC_TRACKS;
+    expect(parseMusicPass(null, MUSIC_TRACKS)).toBeNull();
+    expect(parseMusicPass("{not json", MUSIC_TRACKS)).toBeNull();
+    expect(parseMusicPass(JSON.stringify({ v: 2, remaining: [a], last: null }), MUSIC_TRACKS)).toBeNull();
+    expect(parseMusicPass(JSON.stringify({ v: 1, remaining: "x", last: null }), MUSIC_TRACKS)).toBeNull();
+    expect(parseMusicPass(JSON.stringify({ v: 1, remaining: [b, "/music/gone.mp3", b, 4, a], last: "/music/gone.mp3" }), MUSIC_TRACKS)).toEqual({
+      remaining: [b, a],
+      last: null,
+    });
+  });
+
+  it("never throws when storage is blocked: it loads nothing and the save is dropped", () => {
+    const blocked = {
+      getItem: (): string | null => {
+        throw new Error("blocked");
+      },
+      setItem: (): void => {
+        throw new Error("blocked");
+      },
+    };
+    const store = browserMusicPassStore(MUSIC_TRACKS, () => blocked);
+    expect(store.load()).toBeNull();
+    expect(() => store.save({ remaining: [], last: null })).not.toThrow();
+    const music = storedPlayer(blocked, 5);
+    music.start();
+    expect(MUSIC_TRACKS).toContain(music.current());
+  });
+
+  it("carries one pass across two page loads: no song repeats until all 21 have played, then a new pass", () => {
+    const storage = fakeStorage();
+    const first = storedPlayer(storage, 11);
+    first.start();
+    const firstAudio = FakeAudio.made[0];
+    for (let i = 0; i < 7; i += 1) firstAudio.fire("ended");
+    expect(firstAudio.srcs).toHaveLength(8);
+    first.stop();
+
+    const second = storedPlayer(storage, 99);
+    second.start();
+    const secondAudio = FakeAudio.made[1];
+    for (let i = 0; i < 12; i += 1) secondAudio.fire("ended");
+    const played = [...firstAudio.srcs, ...secondAudio.srcs];
+    expect(played).toHaveLength(21);
+    expect(new Set(played).size).toBe(21);
+
+    secondAudio.fire("ended");
+    expect(secondAudio.srcs[secondAudio.srcs.length - 1]).not.toBe(played[20]);
+    const saved = JSON.parse(storage.map.get(MUSIC_PASS_KEY) ?? "null") as { remaining: string[]; last: string };
+    expect(saved.remaining).toHaveLength(20);
+    expect(saved.last).toBe(secondAudio.srcs[secondAudio.srcs.length - 1]);
+  });
+
+  it("skips a stored song that is no longer in the list", () => {
+    const storage = fakeStorage();
+    storage.setItem(MUSIC_PASS_KEY, JSON.stringify({ v: 1, remaining: ["/music/gone.mp3", MUSIC_TRACKS[3]], last: MUSIC_TRACKS[2] }));
+    const music = storedPlayer(storage, 1);
+    music.start();
+    expect(music.current()).toBe(MUSIC_TRACKS[3]);
+    FakeAudio.made[0].fire("ended");
+    expect(music.current()).not.toBe(MUSIC_TRACKS[3]);
   });
 });

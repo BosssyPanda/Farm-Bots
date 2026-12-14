@@ -1,0 +1,26 @@
+{
+  "id": "B2.1.4/fill",
+  "kind": "fill",
+  "concept": "B2.1.4",
+  "title": "Add a Watch Line",
+  "wrapper": "strategy-body",
+  "goal": "Show total in the inspector after each pass of the loop. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "watch"
+      ],
+      "otherwise": "A drone call shows a value in the inspector. Type its name."
+    },
+    {
+      "accepted": [
+        "total"
+      ],
+      "otherwise": "Type the name of the variable to show."
+    }
+  ]
+}

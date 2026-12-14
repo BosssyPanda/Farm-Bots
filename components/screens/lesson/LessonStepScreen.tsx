@@ -1,0 +1,275 @@
+"use client";
+/**
+ * The lesson step on the island (founder answer line 155, Option A): the Foreman's kit with the walk on the work ticket under
+ * the island sign, the code (with the lit line or the blanks) and the Predict choices and result lines on the clipboard, and the
+ * Run plank reading Check, Got it, Next step or Challenge. Slice a: Watch, Predict and Fill of one concept; Tweak and Write
+ * are server-run steps for a later slice, so their pegs show and Next step skips them. A right answer pays XP through
+ * completeStep on the page's save store (as stepSession does); Next step also saves the step the player stopped on.
+ * Left out: Bossy's replay of key.run, and the reward animation.
+ */
+import { useCallback, useEffect, useRef, useState, type ReactElement } from "react";
+import type { CodeClipboardProps } from "@/components/screens/kit/CodeClipboard";
+import { FILL_RIGHT_LINE, KIT_COPY, blankLine, blanksNote, lineRunning, predictRightLine, stepOfTotal } from "@/components/screens/kit/copy";
+import { KitScreen } from "@/components/screens/kit/KitScreen";
+import { usePanels, useSky } from "@/components/screens/kitIsland/KitIslandScreen";
+import { useClipboardInsets } from "@/components/screens/kitIsland/useClipboardInsets";
+import { completeStep, setCurrentStep } from "@/lib/game/steps";
+import { topBar } from "@/lib/client/saveReadouts";
+import { requestCamera } from "@/lib/stores/cockpit";
+import { selectMuted, toggleMuted, useSettingsStore } from "@/lib/stores/settings";
+import { useClipboardFold } from "@/lib/ui/kit/useClipboardFold";
+import { useScreenKeys } from "@/lib/ui/kit/useScreenKeys";
+import type { Lesson, LessonStep } from "@/lib/ui/lessonSteps";
+import { useRunKitGetter } from "@/lib/ui/run/runKitContext";
+import { useSaveSnapshot } from "@/lib/ui/saveHooks";
+import { saveGate } from "@/lib/ui/saveStatus";
+import { KIT_ISLAND_COPY } from "@/components/screens/kitIsland/copy";
+import { checkFill, checkPredict, solvedOnTry } from "./lessonCheck";
+import { LessonCode, type BlankState } from "./LessonCode";
+import { Choices, ResultLines, type ResultLine } from "./LessonSheet";
+
+/** How long Watch holds each line lit. */
+export const LIT_MS = 1100;
+
+export interface LessonStepScreenProps {
+  readonly island: { readonly id: string; readonly name: string };
+  readonly lesson: Lesson;
+  /** ?step=, a browser step id of the lesson; null opens the first one not done. */
+  readonly stepParam: string | null;
+  /** The plank after the last browser step: the island's challenges. */
+  readonly onChallenge: () => void;
+}
+
+interface Work {
+  readonly stepId: string;
+  readonly picked: number | null;
+  readonly struck: readonly number[];
+  readonly values: readonly string[];
+  readonly states: readonly BlankState[];
+  readonly wrongChecks: number;
+  readonly lines: readonly ResultLine[];
+  readonly solved: boolean;
+  readonly lit: number;
+}
+
+function fresh(step: LessonStep): Work {
+  const count = step.blanks?.length ?? 0;
+  return { stepId: step.id, picked: null, struck: [], values: Array.from({ length: count }, () => ""), states: Array.from({ length: count }, (): BlankState => "open"), wrongChecks: 0, lines: [], solved: false, lit: 0 };
+}
+
+/** The first browser step the save has not finished (done or skipped); the first one while the save is read or when all are done. */
+function firstOpen(lesson: Lesson, records: Readonly<Record<string, { readonly done: boolean; readonly skipped: string | null } | undefined>> | null): number {
+  if (records === null) return 0;
+  const index = lesson.steps.findIndex((step) => {
+    const record = records[step.id];
+    return record === undefined || (!record.done && record.skipped === null);
+  });
+  return index < 0 ? 0 : index;
+}
+
+/** The step the save says the player stopped on, if it is one of the lesson's browser steps. */
+function resumeIndex(lesson: Lesson, current: string | null | undefined): number {
+  return current === null || current === undefined ? -1 : lesson.steps.findIndex((step) => step.id === current);
+}
+
+function useStepIndex(lesson: Lesson, stepParam: string | null): readonly [number, (index: number) => void] {
+  const snapshot = useSaveSnapshot();
+  const gate = saveGate(snapshot);
+  const named = stepParam === null ? -1 : lesson.steps.findIndex((step) => step.id === stepParam);
+  const [state, setState] = useState<{ readonly index: number; readonly settled: boolean }>({ index: Math.max(named, 0), settled: named >= 0 });
+  if (!state.settled && gate.kind !== "reading") {
+    const saved = gate.kind === "ready" ? resumeIndex(lesson, gate.save.steps.current) : -1;
+    setState({ index: saved >= 0 ? saved : firstOpen(lesson, gate.kind === "ready" ? gate.save.steps.records : null), settled: true });
+  }
+  const go = useCallback((index: number): void => setState({ index, settled: true }), [setState]);
+  return [state.index, go];
+}
+
+export function LessonStepScreen({ island, lesson, stepParam, onChallenge }: LessonStepScreenProps): ReactElement {
+  const getKit = useRunKitGetter();
+  const [index, go] = useStepIndex(lesson, stepParam);
+  const step = lesson.steps[index];
+  if (step === undefined) throw new Error("the lesson has no step to show");
+  const last = index === lesson.steps.length - 1;
+  const [work, setWork] = useState<Work>(() => fresh(step));
+  const active = work.stepId === step.id ? work : fresh(step);
+  if (work.stepId !== step.id) setWork(active);
+  const root = useRef<HTMLDivElement>(null);
+  const panels = usePanels();
+  const sky = useSky(panels);
+  const muted = useSettingsStore(selectMuted);
+  const fold = useClipboardFold({ busy: false, root });
+  useClipboardInsets(root, fold.folded);
+  const gate = saveGate(useSaveSnapshot());
+  const bar = topBar(gate.kind === "ready" ? gate.save : null);
+
+  const litLines = step.lines ?? [];
+  useEffect(() => {
+    if (step.kind !== "watch" || active.lit >= litLines.length - 1) return;
+    const timer = window.setTimeout(() => setWork((w) => (w.stepId === step.id ? { ...w, lit: w.lit + 1 } : w)), LIT_MS);
+    return () => window.clearTimeout(timer);
+  }, [step.kind, step.id, active.lit, litLines.length]);
+
+  const patch = useCallback((change: Partial<Work>): void => setWork((w) => ({ ...w, ...change })), [setWork]);
+
+  /** Pays the step through the save store; the XP it paid (0 on a replay or with no save). */
+  const complete = useCallback(
+    (tries: number): number => {
+      let xp = 0;
+      getKit().saveStore.update((save) => {
+        const outcome = completeStep(save, { stepId: step.id, kind: step.kind, solvedOnTry: tries, answerShown: false }, Date.now(), -new Date().getTimezoneOffset());
+        if (!outcome.ok) return save;
+        xp = outcome.value.xp;
+        return outcome.value.save;
+      });
+      return xp;
+    },
+    [getKit, step.id, step.kind],
+  );
+
+  const advance = useCallback((): void => {
+    if (last) {
+      getKit().saveStore.update((save) => {
+        const result = setCurrentStep(save, null, Date.now());
+        return result.ok ? result.value : save;
+      });
+      onChallenge();
+      return;
+    }
+    const next = lesson.steps[index + 1];
+    if (next === undefined) throw new Error("no next step");
+    getKit().saveStore.update((save) => {
+      const result = setCurrentStep(save, next.id, Date.now());
+      return result.ok ? result.value : save;
+    });
+    go(index + 1);
+  }, [getKit, go, index, last, lesson.steps, onChallenge]);
+
+  const onPlank = useCallback((): void => {
+    if (active.solved) return advance();
+    if (step.kind === "watch") {
+      complete(1);
+      return advance();
+    }
+    if (step.kind === "predict" && step.question !== null) {
+      const { picked } = active;
+      if (picked === null) return;
+      const choice = step.question.choices[picked];
+      if (choice === undefined) return;
+      if (checkPredict(picked, step.question.right).right) {
+        const xp = complete(solvedOnTry(active.wrongChecks));
+        patch({ solved: true, lines: [...active.lines, { kind: "ok", text: predictRightLine(choice.text), xp }] });
+      } else {
+        patch({ picked: null, struck: [...active.struck, picked], wrongChecks: active.wrongChecks + 1, lines: [...active.lines, { kind: "bad", text: `${choice.text} ${choice.slip ?? ""}`.trim() }] });
+      }
+      return;
+    }
+    if (step.kind === "fill" && step.blanks !== null) {
+      const result = checkFill(step.blanks, active.values);
+      const states = result.blanks.map((blank): BlankState => (blank.right ? "ok" : "bad"));
+      if (result.right) {
+        const xp = complete(solvedOnTry(active.wrongChecks));
+        patch({ solved: true, states, lines: [...active.lines, { kind: "ok", text: FILL_RIGHT_LINE, xp }] });
+      } else {
+        const wrong = result.blanks.flatMap((blank, i) => (blank.right || blank.line === null ? [] : [{ kind: "bad" as const, text: blankLine(i + 1, blank.typed, blank.line) }]));
+        patch({ states, wrongChecks: active.wrongChecks + 1, lines: [...active.lines, ...wrong] });
+      }
+    }
+  }, [active, advance, complete, patch, step]);
+
+  useScreenKeys(
+    { letters: true, blocked: false, hasHint: false, popoverOpen: panels.skyOpen, resultsOpen: false, canRun: true },
+    { onRun: onPlank, onClosePopover: panels.closePopovers, onCloseResults: () => undefined, onMute: toggleMuted, onToggleHint: () => undefined, onFoldClipboard: fold.toggleByPlayer, onResetView: () => requestCamera("reset") },
+  );
+
+  const litLine = step.kind === "watch" ? (litLines[Math.min(active.lit, litLines.length - 1)] ?? null) : null;
+  const watchLines: readonly ResultLine[] = step.kind === "watch" ? [{ kind: "info", text: litLine === null ? step.goal : lineRunning(litLine) }] : [];
+  const lines = step.kind === "watch" ? watchLines : active.lines;
+  const needsPick = step.kind === "predict" && !active.solved && active.picked === null;
+  const needsFill = step.kind === "fill" && !active.solved && active.values.some((value) => value.trim() === "");
+  const reason = needsPick ? KIT_COPY.pickFirst : needsFill ? KIT_COPY.fillFirst : null;
+  const label = active.solved ? (last ? KIT_COPY.challenge : KIT_COPY.nextStep) : step.kind === "watch" ? KIT_COPY.gotIt : KIT_COPY.check;
+
+  const goBack = useCallback((): void => {
+    const previous = lesson.steps[index - 1];
+    if (previous === undefined) return;
+    getKit().saveStore.update((save) => {
+      const result = setCurrentStep(save, previous.id, Date.now());
+      return result.ok ? result.value : save;
+    });
+    go(index - 1);
+  }, [getKit, go, index, lesson.steps]);
+
+  const pegs = lesson.pegs.map((peg, i) => {
+    const at = lesson.pegs.findIndex((candidate) => candidate.id === step.id);
+    return i < at ? ("done" as const) : i === at ? ("now" as const) : ("todo" as const);
+  });
+  const stepAt = lesson.pegs.findIndex((peg) => peg.id === step.id);
+
+  const code: CodeClipboardProps = {
+    fileName: step.fileName,
+    tag: null,
+    code: step.code,
+    status: { text: KIT_ISLAND_COPY.statusReady, kind: "idle" },
+    folded: fold.folded,
+    onFoldChange: fold.setByPlayer,
+    headNote: step.kind === "fill" ? blanksNote(step.blanks?.length ?? 0) : step.kind === "watch" || step.kind === "predict" ? KIT_COPY.readOnly : null,
+    editor: (
+      <LessonCode
+        fileName={step.fileName}
+        code={step.code}
+        litLine={litLine}
+        blanks={
+          step.kind === "fill" && step.blanks !== null
+            ? {
+                defs: step.blanks,
+                values: active.values,
+                states: active.states,
+                locked: active.solved,
+                onChange: (i, value) => patch({ values: active.values.map((v, k) => (k === i ? value : v)), states: active.states.map((s, k) => (k === i ? "open" : s)) }),
+              }
+            : null
+        }
+      />
+    ),
+    below:
+      step.kind === "predict" && step.question !== null ? (
+        <Choices
+          question={step.question.text}
+          choices={step.question.choices}
+          picked={active.picked}
+          struck={active.struck}
+          right={active.solved ? step.question.right : null}
+          onPick={(i) => patch({ picked: i })}
+        />
+      ) : null,
+    foot: <ResultLines lines={lines} reason={reason} />,
+    onReach: undefined,
+  };
+
+  return (
+    <div ref={root} data-kit-island={island.id} data-lesson-step={step.id}>
+      <KitScreen
+        island={{ kicker: KIT_COPY.islandKicker, name: island.name }}
+        objective={{
+          objective: step.goal,
+          hint: null,
+          hintOpen: false,
+          onHintToggle: () => undefined,
+          walk: { label: stepOfTotal(stepAt + 1, lesson.pegs.length), pegs, title: step.title, onBack: index > 0 ? goBack : null },
+        }}
+        level={bar === null ? null : { level: bar.level, xp: bar.into, xpForNext: bar.needed }}
+        coins={bar === null ? null : bar.coins}
+        crops={null}
+        sky={sky}
+        sound={{ muted, onToggle: toggleMuted }}
+        code={code}
+        run={{ state: "idle", disabled: needsPick || needsFill, label, onRun: onPlank }}
+        results={{ open: false, rows: [], xp: null, onAgain: () => undefined, onClose: () => undefined }}
+        view={{ onTour: () => requestCamera("tour"), onReset: () => requestCamera("reset") }}
+        veil={null}
+        board={null}
+      />
+    </div>
+  );
+}

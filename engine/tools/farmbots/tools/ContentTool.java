@@ -55,6 +55,8 @@ public final class ContentTool {
     public static final String LINT = "lint";
     public static final String VERIFY = "verify";
     public static final String VERDICTS = "verdicts";
+    /** Runs each browser step's programs once on its field for the answer keys (KeyMaker); not one of the check modes. */
+    public static final String KEYS = "keys";
     static final List<String> MODES = List.of(LINT, VERIFY, VERDICTS);
     static final int EXIT_RAN = 0;
     static final int EXIT_FAILED = 2;
@@ -72,9 +74,12 @@ public final class ContentTool {
 
     /** Reads the plan file, checks it against the generated content registry and prints the report's lines to out. */
     public static int run(String[] args, PrintStream out, PrintStream err) {
-        if (args.length != 2 || !MODES.contains(args[0])) {
-            err.println("content tool: usage: ContentTool <lint|verify|verdicts> <plan.json>");
+        if (args.length != 2 || !(MODES.contains(args[0]) || args[0].equals(KEYS))) {
+            err.println("content tool: usage: ContentTool <lint|verify|verdicts|keys> <plan.json>");
             return EXIT_FAILED;
+        }
+        if (args[0].equals(KEYS)) {
+            return keys(args[1], out, err);
         }
         Plan plan;
         try {
@@ -91,6 +96,45 @@ public final class ContentTool {
             return EXIT_FAILED;
         }
         return EXIT_RAN;
+    }
+
+    /** The keys mode: the plan's browser steps, each program run once on its field, one browser-run record per program. */
+    private static int keys(String planFile, PrintStream out, PrintStream err) {
+        KeyPlan plan;
+        try {
+            plan = KeyPlan.parse(Files.readString(Path.of(planFile), StandardCharsets.UTF_8));
+        } catch (IOException | MiniJson.ParseException | IllegalArgumentException e) {
+            err.println("content tool: cannot read the plan " + planFile + ": " + e);
+            return EXIT_FAILED;
+        }
+        try {
+            keys(plan, Content.features(), out::println);
+        } catch (RuntimeException e) {
+            err.println("content tool: the keys run failed: " + e);
+            return EXIT_FAILED;
+        }
+        return EXIT_RAN;
+    }
+
+    /** Runs the browser steps of a plan's JSON against a feature registry; the lines go nowhere. */
+    public static ToolReport keys(String planJson, Map<String, FeatureSet.Unlock> features) {
+        KeyPlan plan;
+        try {
+            plan = KeyPlan.parse(planJson);
+        } catch (MiniJson.ParseException e) {
+            throw new IllegalArgumentException("the plan is not JSON: " + e.getMessage(), e);
+        }
+        return keys(plan, features, line -> {
+        });
+    }
+
+    /** Runs a keys plan against a feature registry; every record also goes to sink as its JSON line. */
+    static ToolReport keys(KeyPlan plan, Map<String, FeatureSet.Unlock> features, Consumer<String> sink) {
+        Locale.setDefault(Locale.ROOT);
+        TimeZone.setDefault(TimeZone.getTimeZone(UTC));
+        ToolReport report = new ToolReport(sink);
+        new KeyMaker(plan, features, report).run();
+        return report;
     }
 
     /** Checks the plan in the given mode against a registry of specs and a feature registry; the lines go nowhere. */

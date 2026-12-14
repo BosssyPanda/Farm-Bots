@@ -1,0 +1,36 @@
+{
+  "id": "B2.1.2/fill",
+  "kind": "fill",
+  "concept": "B2.1.2",
+  "title": "Read the First Letter",
+  "wrapper": "none",
+  "goal": "The method startsWithC returns true when the name starts with C. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "startsWithC",
+    "params": [
+      "String"
+    ],
+    "returns": "boolean",
+    "args": [
+      "CORN"
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "substring"
+      ],
+      "otherwise": "This call takes letters out of a String. Type its name."
+    },
+    {
+      "accepted": [
+        "equals"
+      ],
+      "otherwise": "Strings are compared with a method, not with ==. Type its name."
+    }
+  ]
+}

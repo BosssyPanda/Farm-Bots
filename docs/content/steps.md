@@ -16,7 +16,7 @@ A concept's lesson is a walk of steps. Three kinds run on the server in the sand
 
 Watch, Predict and Fill are checked in the browser: their format is the second half of this page, "Browser-checked steps". They sit in the same concept folder and the same `concept.json` walk.
 
-**Voice and writing rules (founder rulings 2026-12-13).** Every step's text reads like the challenge signs: no "I", numbers as digits, titles in Title Case ("This code plants wheat on 2 tiles. Change 1 word so the second one gets corn."). This overrides the wording of the brief's scripts where they differ. Three teaching rules apply to every step: one small win per step; recall over recognition; answer choices of about equal length, with the right one moved around. Tailored notes for each likely mistake come in the second pass: the first pass has no field for them.
+**Voice and writing rules (founder rulings 2026-12-13).** Every step's text reads like the challenge signs: no "I", numbers as digits, titles in Title Case ("This code plants wheat on 2 tiles. Change 1 word so the second one gets corn."). This overrides the wording of the brief's scripts where they differ. Three teaching rules apply to every step: one small win per step; recall over recognition; answer choices of about equal length, with the right one moved around. Tailored notes for each likely mistake come in the second pass: the first pass has no field for them. Say "returns" for what a method gives back, never "hands back" ("The method works out 6 / 2 and returns 3."), the word the results board and Java use. A flowchart step writes its chart as comment lines above the code in the first pass; a drawn chart comes in a later pass.
 
 ## Layout
 
@@ -130,7 +130,7 @@ A step needs one observable answer under its `compare` rules. If "plant at least
 
 # Browser-checked steps (Watch, Predict, Fill)
 
-Backend items U3 and U4, authoring half: the format, `content:gen` and `content:lint` are built. Not built yet (the engine half, a later job): the answer keys. Until then a body's `key` is `null` and the browser cannot check a Predict or a Fill, so do not call these steps "verified".
+Backend items U3 and U4: the format, `content:gen` and `content:lint` (authoring half) and the answer keys that `content:verify` makes by running the engine (engine half, 2026-12-13) are built. A body's `key` is `null` until `content:verify` has run on the step's current version; while it is `null` the browser cannot check a Predict or a Fill, so do not call these steps "verified".
 
 These three kinds never go to the server. The browser checks them against an answer key that the real engine makes at build time, so **you never write an answer key**: you write the program, the question and the words Bossy says; the engine works out what is true.
 
@@ -329,7 +329,7 @@ At build time the engine half runs the program with every accepted form in each 
 { "keysVersion": 1, "steps": { "B2.3.1/predict": { "contentHash": "<the step's hash>", "key": { } } } }
 ```
 
-The contents of `key` are that job's to define: for a Predict, the index of the right choice (or the right tile) and the run to replay; for a Fill, the canonical program's run; for a Watch, the frames with the source line of each action and the `watch()` values. `content:gen` copies a step's `key` into its body in `lib/content/steps/<island>.generated.json` when the entry's `contentHash` equals the step's current hash, and writes `"key": null` otherwise. Editing a browser step changes its hash, so its key goes stale until `content:verify` is re-run; `content:lint` reports a stale key, a key for a step that is gone, and (once `BROWSER_KEYS_REQUIRED` is switched on) a step with no key.
+`content:verify` runs each selected browser step's programs once in the engine on the step's field (the content tool's keys mode, `scripts/content/keys.mjs`, built 2026-12-13) and writes one line per step. Every `key` holds `run`, the run to replay in the same shape as a run reply's `run` (`start`, `frames` with each frame's `w` watch values, the end frame last, ticks, output), and `lines`, one entry per frame of `run.frames`: `{ "file": "Strategy.java", "line": 3 }`, the editor line of the player code behind that action (the innermost line of the player's own code when a helper method acts), and `null` for the end frame. A Predict adds `choice`, the 0-based index of the choice that claims the engine's answer, or, for a grid, `tile`, `{ "x", "y" }`. A Fill's key is the run of its canonical program (each blank at its first accepted form). The engine never makes a key for a program that does not run to its end, a Watch with no action, a Predict whose answer no choice claims (or whose right choice or tile carries a slip), or a Fill whose accepted forms end differently from the canonical program, or whose wrong forms end the same way; `content:verify` names each of these as a problem. `content:gen` copies a step's `key` into its body in `lib/content/steps/<island>.generated.json` when the entry's `contentHash` equals the step's current hash, and writes `"key": null` otherwise. Editing a browser step changes its hash, so its key goes stale until `content:verify` is re-run; `content:lint` reports a stale key, a key for a step that is gone, and a step with no key (`BROWSER_KEYS_REQUIRED`, on since 2026-12-14).
 
 ## Generated output
 
@@ -351,4 +351,4 @@ The contents of `key` are that job's to define: for a Predict, the index of the 
 | Fill blanks | 2 to 3, each exactly 8 underscores standing alone, as many entries as blanks |
 | Fill forms | the counts and shapes in the table above |
 
-Not checked yet (the engine half): that each Predict choice and the key agree with the real run, that Fill forms behave as listed, that the programs compile under the Gate, and that a Watch has at least one action.
+`content:verify` adds the engine's checks (the keys run): each program compiles under the Gate with the step's features and runs to its end; a Watch has at least one action; a Predict's answer is claimed by exactly the choice without a slip (or, for a grid, a tile with no slip); every accepted Fill form ends exactly as the canonical program does (end state, output and counted operations), and every wrong form does not (a form that does not compile, stops with a runtime error or runs out of ticks counts as different).

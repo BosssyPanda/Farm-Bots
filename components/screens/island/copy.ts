@@ -18,9 +18,9 @@ export const ISLAND_COPY = {
   } satisfies Readonly<Record<ConceptStatus, string>>,
 } as const;
 
-/** "Home Farm · Farm Bots": the browser tab title. */
+/** "Home Farm · Aetherscript": the browser tab title (founder answer line 171). */
 export function islandPageTitle(name: string): string {
-  return `${name} · Farm Bots`;
+  return `${name} · Aetherscript`;
 }
 
 /** "Home Farm | Farm Bots dev": the dev route's tab title, named like /dev/ui's. */

@@ -2,7 +2,7 @@ import { conceptsDoneText } from "@/components/screens/copy";
 
 /** DRAFT copy for the World Map (brief-common rule 8): not founder-approved yet. */
 export const MAP_COPY = {
-  pageTitle: "World map · Farm Bots",
+  pageTitle: "World map · Aetherscript",
   heading: "World map",
   islandsLabel: "Islands",
   nextTag: "Next",

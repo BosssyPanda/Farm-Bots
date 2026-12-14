@@ -1,0 +1,37 @@
+{
+  "id": "B1.1.1/fill",
+  "kind": "fill",
+  "concept": "B1.1.1",
+  "title": "Write a Test",
+  "wrapper": "none",
+  "goal": "A test is written crops:packs. Exactly size crops make 1 pack. Fill the blanks so test(4) returns 4:1.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "test",
+    "params": [
+      "int"
+    ],
+    "returns": "String",
+    "args": [
+      4
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "size"
+      ],
+      "otherwise": "The crops come first. Type the name that holds the pack size."
+    },
+    {
+      "accepted": [
+        "1",
+        "\"1\""
+      ],
+      "otherwise": "The packs come last. Type how many packs size crops make."
+    }
+  ]
+}

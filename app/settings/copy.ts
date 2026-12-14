@@ -2,7 +2,7 @@ import type { AudioBusName, MotionOverride } from "@/lib/stores/settings";
 
 /** DRAFT copy for the settings screen (brief-common rule 8): not founder-approved yet. */
 export const SETTINGS_COPY = {
-  pageTitle: "Settings · Farm Bots",
+  pageTitle: "Settings · Aetherscript",
   heading: "Settings",
   /** The four preference groups persist in this browser (lib/ui/prefsStorage.ts). */
   savedNote: "Settings are saved in this browser.",

@@ -66,10 +66,32 @@ public final class ToolReport {
         }
     }
 
+    /**
+     * One browser step program's run on its field (the keys mode): its status (a run status's wire name, or
+     * "out_of_ticks" for a run that ended because its ticks ran out), the first diagnostic or the runtime error's
+     * words, and as JSON (null when nothing ran) the run's envelope, whose "run" is what the browser replays, the
+     * source line of each of its frames ({"file", "line"} in the editor's lines, null for none) and the end state.
+     */
+    public record BrowserRun(String step, String program, String status, String message, String envelope, String lines, String end) {
+        public BrowserRun {
+            Objects.requireNonNull(step, "step");
+            Objects.requireNonNull(program, "program");
+            Objects.requireNonNull(status, "status");
+        }
+
+        String toJson() {
+            return "{\"kind\":\"browser-run\",\"step\":" + JsonOut.quote(step) + ",\"program\":" + JsonOut.quote(program) + ",\"status\":"
+                    + JsonOut.quote(status) + ",\"message\":" + (message == null ? "null" : JsonOut.quote(message)) + ",\"envelope\":"
+                    + (envelope == null ? "null" : envelope) + ",\"lines\":" + (lines == null ? "null" : lines) + ",\"end\":" + (end == null ? "null" : end)
+                    + "}";
+        }
+    }
+
     private final Consumer<String> sink;
     private final List<Problem> problems = new ArrayList<>();
     private final List<Timing> timings = new ArrayList<>();
     private final List<VerdictLine> verdicts = new ArrayList<>();
+    private final List<BrowserRun> browserRuns = new ArrayList<>();
 
     /** Every record also goes to sink as its JSON line. */
     ToolReport(Consumer<String> sink) {
@@ -96,6 +118,11 @@ public final class ToolReport {
         sink.accept(line.toJson());
     }
 
+    synchronized void browserRun(BrowserRun run) {
+        browserRuns.add(run);
+        sink.accept(run.toJson());
+    }
+
     synchronized void done(String mode, int objectives, int programs, int runs, long millis) {
         sink.accept("{\"kind\":\"done\",\"mode\":" + JsonOut.quote(mode) + ",\"objectives\":" + objectives + ",\"programs\":" + programs + ",\"runs\":"
                 + runs + ",\"millis\":" + millis + "}");
@@ -111,5 +138,9 @@ public final class ToolReport {
 
     public synchronized List<VerdictLine> verdicts() {
         return List.copyOf(verdicts);
+    }
+
+    public synchronized List<BrowserRun> browserRuns() {
+        return List.copyOf(browserRuns);
     }
 }

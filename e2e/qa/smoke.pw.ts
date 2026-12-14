@@ -46,7 +46,7 @@ const FIXED_WIDTH_PROJECT = "w1440";
  * the objective list has loaded and enabled it.
  */
 const KNOWN_RED: Readonly<Record<string, { readonly rule: string; readonly reason: string }>> = {
-  "/": {
+  "/classic": {
     rule: "serious: color-contrast (1)",
     reason:
       "v1's Run button is white on #E0653C, 3.44:1 against the 4.5:1 that axe's color-contrast rule needs. v1 is replaced at the cutover, so it gets no fix (coordinator ruling 2026-12-13).",

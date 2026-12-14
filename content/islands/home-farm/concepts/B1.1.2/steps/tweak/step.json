@@ -1,0 +1,38 @@
+{
+  "id": "B1.1.2/tweak",
+  "kind": "tweak",
+  "concept": "B1.1.2",
+  "title": "Use the Right Part",
+  "wrapper": "none",
+  "goal": "totalTime should add the time to pick and the time to pack. It adds the time to pick 2 times. Change 1 word.",
+  "hints": [
+    "totalTime is built from 2 smaller methods. Look at which method each half of the sum calls."
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "totalTime",
+      "params": [
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int",
+          "min": 3,
+          "max": 20
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  }
+}

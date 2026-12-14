@@ -64,7 +64,60 @@ export const KIT_COPY = {
   boardNoValue: "Nothing returned",
   /** APPROVED as shown with the approved look (founder answer line 146): the board's pass stamp; its not-yet stamp is notYet. */
   boardPassed: "Passed",
+  // Lesson steps. APPROVED (founder answer line 155, Option A): the six words below. Everything else here is DRAFT.
+  right: "Right",
+  notGraded: "Not graded",
+  gotIt: "Got it",
+  nextStep: "Next step",
+  challenge: "Challenge",
+  lesson: "Lesson",
+  /** DRAFT: the plank's word while a Predict pick or Fill blanks wait to be checked. */
+  check: "Check",
+  /** DRAFT: the small button beside the walk's pegs that goes to the step before. */
+  back: "Back",
+  /** DRAFT: why Check waits, shown on the clipboard while it is disabled. */
+  pickFirst: "Pick an answer to check it.",
+  fillFirst: "Fill every blank to check them.",
+  /** DRAFT: the head note over the code. */
+  readOnly: "Read only",
+  /** DRAFT: the Predict choices' group name. */
+  choicesGroup: "Choices",
+  /** DRAFT: the walk's accessible name. */
+  walkGroup: "Lesson steps",
 } as const;
+
+/** DRAFT: "Step {n} of {total}" over the walk's pegs. */
+export function stepOfTotal(n: number, total: number): string {
+  return `Step ${n} of ${total}`;
+}
+
+/** DRAFT: the Fill head note. */
+export function blanksNote(count: number): string {
+  return `${count} ${count === 1 ? "blank" : "blanks"}`;
+}
+
+/** DRAFT: a Fill input's accessible name. */
+export function blankName(n: number, of: number): string {
+  return `Blank ${n} of ${of}`;
+}
+
+/** DRAFT: the Fill line for a wrong blank, "{typed} in blank {n}: {reason}". */
+export function blankLine(n: number, typed: string, reason: string): string {
+  return typed === "" ? `Blank ${n}: ${reason}` : `${typed} in blank ${n}: ${reason}`;
+}
+
+/** DRAFT: the Fill line when every blank fits. */
+export const FILL_RIGHT_LINE = "Every blank fits.";
+
+/** DRAFT: the Predict line for the right pick, "{choice} is right." */
+export function predictRightLine(choice: string): string {
+  return `${choice} is right.`;
+}
+
+/** DRAFT: the Watch line while a line runs, "Line {n} is running." */
+export function lineRunning(n: number): string {
+  return `Line ${n} is running.`;
+}
 
 /** SAMPLE: the four time-of-day presets and two weather presets, in the sample's order. */
 export const TIME_OPTIONS = [
@@ -93,4 +146,9 @@ export function xpGain(xp: number): string {
 /** DRAFT: the goal sign's accessible name, "Goal: {goal line}"; Next challenge moves the focus to the sign. */
 export function goalName(goal: string): string {
   return `Goal: ${goal}`;
+}
+
+/** DRAFT: a Predict choice's accessible name, with its mark when it has one. */
+export function choiceName(text: string, mark: string | null): string {
+  return mark === null ? text : `${text}, ${mark}`;
 }

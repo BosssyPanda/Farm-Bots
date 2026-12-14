@@ -1,0 +1,48 @@
+{
+  "id": "B2.1.2/write",
+  "kind": "write",
+  "concept": "B2.1.2",
+  "title": "Take 1 Letter Out",
+  "wrapper": "none",
+  "goal": "The method countA counts the letter A in a name: countA(\"BANANA\") is 3. Write the 1 line that puts letter number i of name into a String named letter.",
+  "hints": [
+    "substring takes 2 numbers: where the part starts and where it stops. The letter at the stop number is left out.",
+    "A part that is 1 letter long starts at i and stops at i + 1. Keep it in a new String variable named letter.",
+    "String letter = name.________(i, ________);"
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "countA",
+      "params": [
+        "String"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "String",
+          "pool": [
+            "BANANA",
+            "CARROT",
+            "PEA",
+            "AVOCADO",
+            "CORN",
+            "TOMATO",
+            "PAPAYA",
+            "RADISH"
+          ]
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  }
+}

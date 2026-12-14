@@ -1,0 +1,33 @@
+{
+  "id": "B2.1.2/tweak",
+  "kind": "tweak",
+  "concept": "B2.1.2",
+  "title": "Find the C",
+  "wrapper": "strategy-body",
+  "goal": "The order WWCW has 1 C. This code plants corn when the letter it reads is C. Change 1 number so it reads the C.",
+  "hints": [
+    "The variable at picks which letter is read. Letters are numbered from 0: count along WWCW to the C."
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "run": true
+    },
+    "plot": {
+      "width": [
+        5,
+        8
+      ],
+      "height": [
+        1,
+        3
+      ]
+    },
+    "tickLimit": 600
+  }
+}

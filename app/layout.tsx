@@ -15,7 +15,7 @@ import "./globals.css";
 const PREFS_PREPAINT = { __html: prefsPrepaintScript() };
 
 export const metadata: Metadata = {
-  title: "Farm Bots",
+  title: "Aetherscript",
   description: "Learn Java by writing real code to automate a farming drone.",
   icons: {
     icon: "/favicon.svg",

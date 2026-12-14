@@ -1,0 +1,12 @@
+{
+  "id": "B2.1.3/watch",
+  "kind": "watch",
+  "concept": "B2.1.3",
+  "title": "Catch Keeps It Running",
+  "wrapper": "strategy-body",
+  "goal": "Watch Bossy. The text 4x is not a number, so line 3 fails. The rest of the try block is skipped, the catch block runs, and the code carries on.",
+  "field": {
+    "width": 5,
+    "height": 1
+  }
+}

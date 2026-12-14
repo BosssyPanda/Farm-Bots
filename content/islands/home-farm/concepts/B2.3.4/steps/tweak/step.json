@@ -1,0 +1,33 @@
+{
+  "id": "B2.3.4/tweak",
+  "kind": "tweak",
+  "concept": "B2.3.4",
+  "title": "Change the Call",
+  "wrapper": "none",
+  "goal": "This code plants corn on (2, 0). Change 1 number so the corn lands on (4, 0).",
+  "hints": [
+    "The method half returns its number divided by 2. Look at the number the call on line 3 gives it."
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "run": true
+    },
+    "plot": {
+      "width": [
+        6,
+        8
+      ],
+      "height": [
+        1,
+        3
+      ]
+    },
+    "tickLimit": 600
+  }
+}

@@ -86,7 +86,7 @@ interface EditorFile {
   readonly onChange: (code: string) => void;
 }
 
-interface Panels {
+export interface Panels {
   readonly hintOpen: boolean;
   readonly skyOpen: boolean;
   readonly printoutOpen: boolean;
@@ -128,7 +128,7 @@ function useEditorFile(objectiveId: string, opening: readonly PlayerFile[]): Edi
   return { document: objectiveId, name, code: file.content, onChange };
 }
 
-function usePanels(): Panels {
+export function usePanels(): Panels {
   const [hintOpen, setHintOpen] = useState(false);
   const [skyOpen, setSkyOpen] = useState(false);
   const [printoutOpen, setPrintoutOpen] = useState(true);
@@ -152,7 +152,7 @@ function pickTime(time: SkyTime): void {
   setTime(time);
 }
 
-function useSky(panels: Panels): SkyPlateProps {
+export function useSky(panels: Panels): SkyPlateProps {
   const time = useSkyStore(selectSkyTime);
   const cycle = useSkyStore(selectSkyCycle);
   const weather = useSkyStore(selectSkyWeather);

@@ -28,6 +28,12 @@ export interface CodeClipboardProps {
   readonly editor?: ReactNode;
   /** The pointer moved onto the clipboard, or the focus went into it: time to fetch the editor. */
   readonly onReach?: () => void;
+  /** A lesson step's note on the right of the head (replaces the red tag when set). */
+  readonly headNote?: string | null;
+  /** A lesson step's question and choices, on the sheet under the code. */
+  readonly below?: ReactNode;
+  /** A lesson step's result lines, in place of the status footer. */
+  readonly foot?: ReactNode;
 }
 
 function codeAreaClass(): string {
@@ -69,7 +75,7 @@ function CodeView({ code, label, marked }: { readonly code: string; readonly lab
 
 /** Bossy's clipboard: header, ruled code, status footer. It folds to a "Code" tab on the right edge. */
 export function CodeClipboard(props: CodeClipboardProps): ReactElement {
-  const { fileName, tag, code, status, markedLines = [], printout = null, folded, onFoldChange, editor = null, onReach } = props;
+  const { fileName, tag, code, status, markedLines = [], printout = null, folded, onFoldChange, editor = null, onReach, headNote = null, below = null, foot = null } = props;
   const reach = (): void => onReach?.();
   const cardId = useId();
   const titleId = `${cardId}-title`;
@@ -82,13 +88,16 @@ export function CodeClipboard(props: CodeClipboardProps): ReactElement {
         <div className={s["card-head"]}>
           <span className={s["card-dot"]} aria-hidden="true" />
           <h2 className={s["card-file"]} id={titleId}>{fileName}</h2>
-          {tag !== null && <span className={s.tag}>{tag}</span>}
+          {headNote !== null && <span className={s["head-note"]}>{headNote}</span>}
+          {headNote === null && tag !== null && <span className={s.tag}>{tag}</span>}
           <button type="button" className={s["icon-btn"]} aria-expanded={!folded} aria-controls={cardId} aria-label={KIT_COPY.foldLabel} aria-keyshortcuts="C" onClick={() => onFoldChange(true)}>
             <ChevronIcon direction="right" />
           </button>
         </div>
         {editor ?? <CodeView code={code} label={fileName} marked={markedLines} />}
-        <div className={cx(s["card-foot"], status.kind === "fail" && s["card-foot-fail"])}>
+        {below}
+        {foot !== null ? <div className={s["lesson-foot"]}>{foot}</div> : null}
+        <div hidden={foot !== null} className={cx(s["card-foot"], status.kind === "fail" && s["card-foot-fail"])}>
           <p className={cx(s.status, status.kind === "fail" && s["status-fail"])} role="status" aria-live="polite" data-kind={status.kind}>
             {status.kind === "fail" ? (
               <>

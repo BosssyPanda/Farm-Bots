@@ -1,0 +1,50 @@
+{
+  "id": "B1.1.2/predict",
+  "kind": "predict",
+  "concept": "B1.1.2",
+  "title": "Add the Parts",
+  "wrapper": "none",
+  "goal": "A big question is split into 2 small ones: pickTime and packTime. totalTime adds their answers.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "totalTime",
+    "params": [
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      5
+    ]
+  },
+  "question": {
+    "text": "What does totalTime(5) return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "31",
+        "value": 31
+      },
+      {
+        "text": "20",
+        "value": 20,
+        "slip": "That is pickTime alone. totalTime adds packTime too."
+      },
+      {
+        "text": "11",
+        "value": 11,
+        "slip": "That is packTime alone. totalTime adds pickTime too."
+      },
+      {
+        "text": "15",
+        "value": 15,
+        "slip": "pickTime multiplies: 5 * 4 is 20, not 5 + 4."
+      }
+    ]
+  }
+}

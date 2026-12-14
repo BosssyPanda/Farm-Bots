@@ -61,8 +61,9 @@ export function createGameMusic(deps: GameMusicDeps): GameMusic {
 
   function play(audio: MusicElement): void {
     if (!wanted) return;
-    // A refused play() (no click yet) leaves it paused; the next start() tries again.
-    audio.play().then(
+    // A refused play() (no click yet) leaves it paused; the next start() tries again. Promise.resolve
+    // also covers an element whose play() returns nothing (older engines, jsdom).
+    void Promise.resolve(audio.play()).then(
       () => {
         failuresInRow = 0;
       },

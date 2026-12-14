@@ -87,16 +87,16 @@ describe("objectiveAvailability", () => {
 });
 
 describe("the generated catalog", () => {
-  it("carries a boolean live for each of the 9 islands, false for all of them today (release lock)", () => {
+  it("carries a boolean live for each of the 9 islands: only Home Farm is live (founder line 162, the public deploy)", () => {
     expect(catalog.islands).toHaveLength(9);
     for (const island of catalog.islands) {
-      expect(island.live, island.id).toBe(false);
+      expect(island.live, island.id).toBe(island.id === "home-farm");
     }
   });
 
-  it("every registered objective locks on production today and none locks elsewhere", () => {
+  it("on production only Home Farm's objectives are open, and none locks elsewhere", () => {
     for (const objective of catalog.objectives) {
-      expect(objectiveAvailability(objective.id, "run", catalog, { VERCEL_ENV: "production" }).kind, objective.id).toBe("locked");
+      expect(objectiveAvailability(objective.id, "run", catalog, { VERCEL_ENV: "production" }).kind, objective.id).toBe(objective.island === "home-farm" ? "open" : "locked");
       expect(objectiveAvailability(objective.id, "run", catalog, {}).kind, objective.id).toBe("open");
     }
   });

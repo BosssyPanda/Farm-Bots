@@ -6,6 +6,7 @@
  * The volume is the music volume from Settings, 0 while everything is muted.
  */
 import { MUSIC_ORDER, type MusicOrder } from "./musicConfig";
+import { browserMusicPassStore, type MusicPassStore } from "./musicPass";
 import { MUSIC_TRACKS } from "./tracks";
 
 /** The part of HTMLAudioElement the player uses. */
@@ -25,6 +26,8 @@ export interface GameMusicDeps {
   /** 0 to 1, for the shuffle. */
   readonly random: () => number;
   readonly createElement: () => MusicElement;
+  /** Keeps the pass between page loads (founder answer line 175); without it the pass lives only in memory. */
+  readonly passStore?: MusicPassStore;
 }
 
 export interface GameMusic {
@@ -55,6 +58,9 @@ export function createGameMusic(deps: GameMusicDeps): GameMusic {
   let element: MusicElement | null = null;
   let queue: string[] = [];
   let current: string | null = null;
+  /** The song played last before this page, from the stored pass. */
+  let previous: string | null = null;
+  let loaded = false;
   let volume = 1;
   let wanted = false;
   let failuresInRow = 0;
@@ -71,9 +77,20 @@ export function createGameMusic(deps: GameMusicDeps): GameMusic {
     );
   }
 
+  function loadPass(): void {
+    if (loaded) return;
+    loaded = true;
+    const stored = deps.passStore?.load() ?? null;
+    if (stored === null) return;
+    queue = [...stored.remaining];
+    previous = stored.last;
+  }
+
   function advance(audio: MusicElement): void {
-    if (queue.length === 0) queue = playlistPass(deps.tracks, deps.order, deps.random, current);
+    loadPass();
+    if (queue.length === 0) queue = playlistPass(deps.tracks, deps.order, deps.random, current ?? previous);
     current = queue.shift() ?? deps.tracks[0];
+    deps.passStore?.save({ remaining: queue, last: current });
     audio.src = current;
     play(audio);
   }
@@ -119,7 +136,13 @@ let shared: GameMusic | null = null;
 /** The visit's one game music player. */
 export function getGameMusic(): GameMusic {
   if (shared === null) {
-    shared = createGameMusic({ tracks: MUSIC_TRACKS, order: MUSIC_ORDER, random: Math.random, createElement: () => new Audio() });
+    shared = createGameMusic({
+      tracks: MUSIC_TRACKS,
+      order: MUSIC_ORDER,
+      random: Math.random,
+      createElement: () => new Audio(),
+      passStore: browserMusicPassStore(MUSIC_TRACKS),
+    });
   }
   return shared;
 }

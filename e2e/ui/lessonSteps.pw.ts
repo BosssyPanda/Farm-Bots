@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { KIT_COPY } from "../../components/screens/kit/copy";
+import { INTRO_COPY } from "../../lib/ui/islandIntro";
 import { islandSceneLabel } from "../../components/world/worldStrings";
 import { settledBoxes, layoutProblems } from "./helpers/layout";
 
@@ -15,7 +16,7 @@ const SHOTS_DIR = path.join(process.cwd(), "proof", "M2", "play", "work", "lesso
 const WORLD_TIMEOUT_MS = 90_000;
 
 const plank = (page: Page) => page.locator('[data-kit-part="run"] button');
-const lines = (page: Page) => page.locator('[data-kit-part="lessonLines"] p');
+const lines = (page: Page) => page.locator('[data-kit-part="lessonLines"] p[data-kind]');
 const xpLabel = (page: Page) => page.locator('[data-kit-part="level"]').getAttribute("aria-label");
 
 async function shot(page: Page, name: string): Promise<void> {
@@ -36,13 +37,25 @@ test("Watch, Predict, Fill, then Challenge", async ({ page }) => {
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/island/home-farm");
   await expect(page.getByRole("application", { name: islandSceneLabel("Home Farm") })).toHaveAttribute("aria-busy", "false", { timeout: WORLD_TIMEOUT_MS });
+
+  // Bossy's intro (founder answer line 180): while it is up, no lesson step is drawn or started.
+  const intro = page.getByRole("dialog", { name: INTRO_COPY.speaker });
+  await expect(intro).toBeVisible();
+  await expect(page.locator("[data-lesson-step]")).toHaveCount(0);
+  await shot(page, "0-intro");
+  await intro.getByRole("button", { name: INTRO_COPY.skip }).click();
+  await expect(intro).toHaveCount(0);
   await page.getByRole("button", { name: KIT_COPY.skyButton, exact: true }).click();
   await page.getByRole("dialog", { name: KIT_COPY.skyDialog }).getByRole("radio", { name: "Golden hour" }).click();
   await page.getByRole("button", { name: KIT_COPY.skyButton, exact: true }).click();
 
-  // Watch
+  // Watch: it starts on the player's Run; Got it comes once the last line has run.
   await expect(page.locator("[data-lesson-step]")).toHaveAttribute("data-lesson-step", "B2.3.1/watch");
-  await expect(plank(page)).toContainText(KIT_COPY.gotIt);
+  await expect(plank(page)).toContainText(KIT_COPY.run);
+  await expect(page.locator('[data-kit-part="checkReason"]')).toHaveText(KIT_COPY.watchHow);
+  await expect(page.locator('[data-lit="true"]')).toHaveCount(0);
+  await plank(page).click();
+  await expect(plank(page)).toContainText(KIT_COPY.gotIt, { timeout: 15_000 });
   await expect(lines(page).first()).toContainText(KIT_COPY.notGraded);
   await expect(page.locator('[data-lit="true"]')).toHaveCount(1);
   await shot(page, "1-watch");
@@ -55,6 +68,8 @@ test("Watch, Predict, Fill, then Challenge", async ({ page }) => {
   await expect.poll(() => xpLabel(page)).not.toBe(before);
   const afterWatch = await xpLabel(page);
   await expect(plank(page)).toHaveAttribute("aria-disabled", "true");
+  await expect(page.locator('[data-kit-part="checkReason"]')).toHaveText(KIT_COPY.predictHow);
+  await expect(page.locator('[data-kit-part="question"] [role="group"]')).toHaveAttribute("data-attention", "true");
   await page.locator('[data-kit-part="question"] button', { hasText: "(1, 0)" }).click();
   await plank(page).click();
   await expect(lines(page).first()).toContainText(KIT_COPY.notYet);
@@ -74,6 +89,9 @@ test("Watch, Predict, Fill, then Challenge", async ({ page }) => {
   // Fill: wrong, then right
   await expect(page.locator("[data-lesson-step]")).toHaveAttribute("data-lesson-step", "B2.3.1/fill");
   const blanks = page.locator('input[aria-label^="Blank"]');
+  await expect(page.locator('[data-kit-part="checkReason"]')).toHaveText(KIT_COPY.fillHow);
+  await expect(blanks.nth(0)).toBeFocused();
+  await expect(blanks.nth(0)).toHaveAttribute("data-attention", "true");
   await blanks.nth(0).fill("moveEast");
   await blanks.nth(1).fill("WHEAT");
   await plank(page).click();

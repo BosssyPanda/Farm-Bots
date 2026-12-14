@@ -24,20 +24,26 @@ export interface IslandIntroProps {
   readonly returning?: boolean;
 }
 
-/** The intro for this island, shown once per player; nothing for an island without intro words, nothing on the server. */
-export function IslandIntro({ islandId, returning = false }: IslandIntroProps): ReactElement | null {
-  const lines = ISLAND_INTROS[islandId];
+/** True while the island's intro is up: it has words, the player has not seen it and has no progress there. */
+export function useIslandIntroOpen(islandId: string, returning: boolean): boolean {
   const seen = useSyncExternalStore(
     subscribe,
     () => dismissed.has(islandId) || introSeen(islandId),
     () => true,
   );
+  return !seen && !returning && ISLAND_INTROS[islandId] !== undefined;
+}
+
+/** The intro for this island, shown once per player; nothing for an island without intro words, nothing on the server. */
+export function IslandIntro({ islandId, returning = false }: IslandIntroProps): ReactElement | null {
+  const lines = ISLAND_INTROS[islandId];
+  const open = useIslandIntroOpen(islandId, returning);
   const done = useCallback((): void => {
     markIntroSeen(islandId);
     dismissed.add(islandId);
     for (const listener of listeners) listener();
   }, [islandId]);
-  if (seen || returning || lines === undefined) return null;
+  if (!open || lines === undefined) return null;
   return <IntroSign lines={lines} onDone={done} />;
 }
 

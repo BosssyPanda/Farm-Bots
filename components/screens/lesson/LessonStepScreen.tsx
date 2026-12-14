@@ -50,11 +50,13 @@ interface Work {
   readonly lines: readonly ResultLine[];
   readonly solved: boolean;
   readonly lit: number;
+  /** Watch: true once the player pressed Run (founder answer line 180). */
+  readonly played: boolean;
 }
 
 function fresh(step: LessonStep): Work {
   const count = step.blanks?.length ?? 0;
-  return { stepId: step.id, picked: null, struck: [], values: Array.from({ length: count }, () => ""), states: Array.from({ length: count }, (): BlankState => "open"), wrongChecks: 0, lines: [], solved: false, lit: 0 };
+  return { stepId: step.id, picked: null, struck: [], values: Array.from({ length: count }, () => ""), states: Array.from({ length: count }, (): BlankState => "open"), wrongChecks: 0, lines: [], solved: false, lit: 0, played: false };
 }
 
 /** The first browser step the save has not finished (done or skipped); the first one while the save is read or when all are done. */
@@ -104,11 +106,13 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge }: Les
   const bar = topBar(gate.kind === "ready" ? gate.save : null);
 
   const litLines = step.lines ?? [];
+  /** A Watch run has ended once Run was pressed and the last line has lit (at once when no line lights). */
+  const watchEnded = step.kind === "watch" && active.played && active.lit >= litLines.length - 1;
   useEffect(() => {
-    if (step.kind !== "watch" || active.lit >= litLines.length - 1) return;
+    if (step.kind !== "watch" || !active.played || active.lit >= litLines.length - 1) return;
     const timer = window.setTimeout(() => setWork((w) => (w.stepId === step.id ? { ...w, lit: w.lit + 1 } : w)), LIT_MS);
     return () => window.clearTimeout(timer);
-  }, [step.kind, step.id, active.lit, litLines.length]);
+  }, [step.kind, step.id, active.played, active.lit, litLines.length]);
 
   const patch = useCallback((change: Partial<Work>): void => setWork((w) => ({ ...w, ...change })), [setWork]);
 
@@ -148,6 +152,9 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge }: Les
   const onPlank = useCallback((): void => {
     if (active.solved) return advance();
     if (step.kind === "watch") {
+      // Founder answer line 180: the player starts the Watch with Run; Got it comes once the last line has run.
+      if (!active.played) return patch({ played: true, lit: 0 });
+      if (!watchEnded) return;
       complete(1);
       return advance();
     }
@@ -175,20 +182,23 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge }: Les
         patch({ states, wrongChecks: active.wrongChecks + 1, lines: [...active.lines, ...wrong] });
       }
     }
-  }, [active, advance, complete, patch, step]);
+  }, [active, advance, complete, patch, step, watchEnded]);
 
   useScreenKeys(
     { letters: true, blocked: false, hasHint: false, popoverOpen: panels.skyOpen, resultsOpen: false, canRun: true },
     { onRun: onPlank, onClosePopover: panels.closePopovers, onCloseResults: () => undefined, onMute: toggleMuted, onToggleHint: () => undefined, onFoldClipboard: fold.toggleByPlayer, onResetView: () => requestCamera("reset") },
   );
 
-  const litLine = step.kind === "watch" ? (litLines[Math.min(active.lit, litLines.length - 1)] ?? null) : null;
-  const watchLines: readonly ResultLine[] = step.kind === "watch" ? [{ kind: "info", text: litLine === null ? step.goal : lineRunning(litLine) }] : [];
+  const litLine = step.kind === "watch" && active.played ? (litLines[Math.min(active.lit, litLines.length - 1)] ?? null) : null;
+  const watchLines: readonly ResultLine[] = step.kind === "watch" && active.played ? [{ kind: "info", text: litLine === null ? step.goal : lineRunning(litLine) }] : [];
   const lines = step.kind === "watch" ? watchLines : active.lines;
   const needsPick = step.kind === "predict" && !active.solved && active.picked === null;
   const needsFill = step.kind === "fill" && !active.solved && active.values.some((value) => value.trim() === "");
-  const reason = needsPick ? KIT_COPY.pickFirst : needsFill ? KIT_COPY.fillFirst : null;
-  const label = active.solved ? (last ? KIT_COPY.challenge : KIT_COPY.nextStep) : step.kind === "watch" ? KIT_COPY.gotIt : KIT_COPY.check;
+  // Founder answer line 180: the line beside the plank says what to do until the step is solved.
+  const how = step.kind === "watch" ? (active.played ? null : KIT_COPY.watchHow) : step.kind === "predict" ? KIT_COPY.predictHow : step.kind === "fill" ? KIT_COPY.fillHow : null;
+  const reason = active.solved || active.lines.length > 0 ? (needsPick ? KIT_COPY.pickFirst : needsFill ? KIT_COPY.fillFirst : null) : how;
+  const watching = step.kind === "watch" && active.played && !watchEnded;
+  const label = active.solved ? (last ? KIT_COPY.challenge : KIT_COPY.nextStep) : step.kind === "watch" ? (watchEnded ? KIT_COPY.gotIt : KIT_COPY.run) : KIT_COPY.check;
 
   const goBack = useCallback((): void => {
     const previous = lesson.steps[index - 1];
@@ -224,6 +234,7 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge }: Les
                 values: active.values,
                 states: active.states,
                 locked: active.solved,
+                attention: !active.solved,
                 onChange: (i, value) => patch({ values: active.values.map((v, k) => (k === i ? value : v)), states: active.states.map((s, k) => (k === i ? "open" : s)) }),
               }
             : null
@@ -238,6 +249,7 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge }: Les
           picked={active.picked}
           struck={active.struck}
           right={active.solved ? step.question.right : null}
+          attention={!active.solved && active.picked === null}
           onPick={(i) => patch({ picked: i })}
         />
       ) : null,
@@ -262,7 +274,7 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge }: Les
         sky={sky}
         sound={{ muted, onToggle: toggleMuted }}
         code={code}
-        run={{ state: "idle", disabled: needsPick || needsFill, label, onRun: onPlank }}
+        run={{ state: "idle", disabled: needsPick || needsFill || watching, label, onRun: onPlank }}
         results={{ open: false, rows: [], xp: null, onAgain: () => undefined, onClose: () => undefined }}
         view={{ onTour: () => requestCamera("tour"), onReset: () => requestCamera("reset") }}
         veil={null}

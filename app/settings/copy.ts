@@ -18,6 +18,8 @@ export const SETTINGS_COPY = {
   textSize: "Text size",
   sound: "Sound",
   mute: "Mute all sound",
+  /** DRAFT (not founder-approved yet): the game music switch, founder request 2026-12-14. */
+  music: "Play music",
   buses: { music: "Music", sfx: "Effects", voice: "Voice", ambient: "Ambient" } satisfies Readonly<Record<AudioBusName, string>>,
 } as const;
 

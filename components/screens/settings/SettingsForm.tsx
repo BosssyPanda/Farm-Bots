@@ -12,6 +12,7 @@ import { SegmentedControl, type SegmentOption } from "@/components/ui/SegmentedC
 import { Slider } from "@/components/ui/Slider";
 import { Toggle } from "@/components/ui/Toggle";
 import { SETTINGS_COPY, percentText } from "@/app/settings/copy";
+import { selectMusicOn, setMusicOn, useMusicStore } from "@/lib/stores/music";
 import {
   AUDIO_BUSES,
   MOTION_OVERRIDES,
@@ -85,10 +86,12 @@ function BusVolume({ bus, volume }: { readonly bus: AudioBusName; readonly volum
 function SoundSettings(): ReactElement {
   const muted = useSettingsStore(selectMuted);
   const volumes = useSettingsStore(selectVolumes);
+  const musicOn = useMusicStore(selectMusicOn);
   return (
     <Panel title={SETTINGS_COPY.sound}>
       <div className="flex flex-col gap-5">
         <Toggle label={SETTINGS_COPY.mute} checked={muted} onCheckedChange={setMuted} />
+        <Toggle label={SETTINGS_COPY.music} checked={musicOn} onCheckedChange={setMusicOn} />
         {AUDIO_BUSES.map((bus) => (
           <BusVolume key={bus} bus={bus} volume={volumes[bus]} />
         ))}

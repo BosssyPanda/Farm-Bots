@@ -18,8 +18,14 @@ function subscribe(listener: () => void): () => void {
   return () => listeners.delete(listener);
 }
 
+export interface IslandIntroProps {
+  readonly islandId: string;
+  /** True while the save is not read yet, or when it already has progress on the island: no intro then. */
+  readonly returning?: boolean;
+}
+
 /** The intro for this island, shown once per player; nothing for an island without intro words, nothing on the server. */
-export function IslandIntro({ islandId }: { readonly islandId: string }): ReactElement | null {
+export function IslandIntro({ islandId, returning = false }: IslandIntroProps): ReactElement | null {
   const lines = ISLAND_INTROS[islandId];
   const seen = useSyncExternalStore(
     subscribe,
@@ -31,7 +37,7 @@ export function IslandIntro({ islandId }: { readonly islandId: string }): ReactE
     dismissed.add(islandId);
     for (const listener of listeners) listener();
   }, [islandId]);
-  if (seen || lines === undefined) return null;
+  if (seen || returning || lines === undefined) return null;
   return <IntroSign lines={lines} onDone={done} />;
 }
 

@@ -7,8 +7,9 @@
  */
 import { useCallback, useState, type ReactElement } from "react";
 import { LessonStepScreen } from "@/components/screens/lesson/LessonStepScreen";
+import { hasIslandProgress } from "@/lib/ui/islandIntro";
 import type { Lesson } from "@/lib/ui/lessonSteps";
-import { useSaveSnapshot } from "@/lib/ui/saveHooks";
+import { useSaveProgress, useSaveSnapshot } from "@/lib/ui/saveHooks";
 import { saveGate } from "@/lib/ui/saveStatus";
 import { IslandIntro } from "./IslandIntro";
 import { KitIslandScreen, type KitIslandScreenProps } from "./KitIslandScreen";
@@ -22,6 +23,7 @@ type Showing = "lesson" | "challenges";
 
 export function KitIslandRoot({ lesson, stepParam, ...screen }: KitIslandRootProps): ReactElement {
   const gate = saveGate(useSaveSnapshot());
+  const progress = useSaveProgress();
   const [showing, setShowing] = useState<Showing | null>(null);
   const named = stepParam === null && screen.challengeParam !== null;
   if (lesson !== null && showing === null && (stepParam !== null || named || gate.kind !== "reading")) {
@@ -44,7 +46,10 @@ export function KitIslandRoot({ lesson, stepParam, ...screen }: KitIslandRootPro
     return (
       <>
         <LessonStepScreen island={screen.island} lesson={lesson} stepParam={stepParam} onChallenge={toChallenges} />
-        <IslandIntro islandId={screen.island.id} />
+        <IslandIntro
+          islandId={screen.island.id}
+          returning={progress === null ? gate.kind === "reading" : hasIslandProgress(progress, screen.island.id)}
+        />
       </>
     );
   }

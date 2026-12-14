@@ -5,6 +5,8 @@
   position: fixed;
   inset: 0;
   z-index: 60;
+  /* The shell's panels layer passes clicks through to the world; the intro is a modal, so it takes them. */
+  pointer-events: auto;
   display: flex;
   align-items: flex-end;
   justify-content: center;

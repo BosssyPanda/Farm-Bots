@@ -67,7 +67,7 @@ describe("the step panel", () => {
   it("LessonCode draws one labelled input per blank and reports typing", () => {
     const onChange = vi.fn();
     render(
-      <LessonCode fileName="Strategy.java" code={"drone.________();\ndrone.plant(Crop.________);"} litLine={null} blanks={{ defs: BLANKS, values: ["", ""], states: ["open", "bad"], locked: false, onChange }} />,
+      <LessonCode fileName="Strategy.java" code={"drone.________();\ndrone.plant(Crop.________);"} litLine={null} blanks={{ defs: BLANKS, values: ["", ""], states: ["open", "bad"], locked: false, attention: false, onChange }} />,
     );
     const inputs = screen.getAllByRole("textbox");
     expect(inputs).toHaveLength(2);
@@ -78,5 +78,29 @@ describe("the step panel", () => {
   it("LessonCode lights the named line", () => {
     const { container } = render(<LessonCode fileName="Strategy.java" code={"a();\nb();"} litLine={2} blanks={null} />);
     expect(container.querySelector('[data-lit="true"]')?.getAttribute("data-line")).toBe("2");
+  });
+});
+
+describe("what to click (founder answer line 180)", () => {
+  it("Choices rings the choices while none is picked", () => {
+    const { rerender } = render(<Choices question="Where?" choices={[{ text: "(0, 0)", slip: null }]} picked={null} struck={[]} right={null} onPick={() => undefined} attention />);
+    expect(screen.getByRole("group")).toHaveAttribute("data-attention", "true");
+    rerender(<Choices question="Where?" choices={[{ text: "(0, 0)", slip: null }]} picked={0} struck={[]} right={null} onPick={() => undefined} />);
+    expect(screen.getByRole("group")).not.toHaveAttribute("data-attention");
+  });
+
+  it("a Fill step opens with the cursor in its first blank and rings only the empty ones", () => {
+    render(
+      <LessonCode
+        fileName="Strategy.java"
+        code={"drone.________();\ndrone.plant(Crop.________);"}
+        litLine={null}
+        blanks={{ defs: BLANKS, values: ["", "CARROT"], states: ["open", "open"], locked: false, attention: true, onChange: () => undefined }}
+      />,
+    );
+    const inputs = screen.getAllByRole("textbox");
+    expect(inputs[0]).toHaveFocus();
+    expect(inputs[0]).toHaveAttribute("data-attention", "true");
+    expect(inputs[1]).not.toHaveAttribute("data-attention");
   });
 });

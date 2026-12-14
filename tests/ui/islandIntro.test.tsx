@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
-import { IslandIntro, resetIslandIntros } from "@/components/screens/kitIsland/IslandIntro";
+import { IslandIntro, resetIslandIntros, useIslandIntroOpen } from "@/components/screens/kitIsland/IslandIntro";
 import { catalogRegistry } from "@/lib/game/catalogRegistry";
 import { INTRO_COPY, INTRO_SEEN_KEY, ISLAND_INTROS, hasIslandProgress, introSeen, introsSeen, markIntroSeen } from "@/lib/ui/islandIntro";
 
@@ -69,5 +69,23 @@ describe("an island the player has been on before (founder answer line 178)", ()
     expect(hasIslandProgress({ save: { ...empty, progress: { objectives: { "first-sprout": {} } } }, registry }, "home-farm")).toBe(true);
     expect(hasIslandProgress({ save: { ...empty, steps: { records: { "B2.3.1/watch": {} } } }, registry }, "home-farm")).toBe(true);
     expect(hasIslandProgress({ save: { ...empty, progress: { objectives: { "first-sprout": {} } } }, registry }, "market-town")).toBe(false);
+  });
+});
+
+describe("the lesson waits for the intro (founder answer line 180)", () => {
+  function Probe({ returning = false }: { readonly returning?: boolean }) {
+    return <p>{useIslandIntroOpen("home-farm", returning) ? "intro" : "lesson"}</p>;
+  }
+
+  it("reports the intro open for a new player, and closed once seen or for a returning player", () => {
+    const { unmount } = render(<Probe />);
+    expect(screen.getByText("intro")).toBeInTheDocument();
+    unmount();
+    render(<Probe returning />);
+    expect(screen.getByText("lesson")).toBeInTheDocument();
+    markIntroSeen("home-farm");
+    resetIslandIntros();
+    render(<Probe />);
+    expect(screen.getAllByText("lesson")).toHaveLength(2);
   });
 });

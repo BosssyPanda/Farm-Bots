@@ -3,7 +3,7 @@
  * The code on the clipboard for a lesson step: read only, with the lit line a Watch step is on, or with one text input
  * per blank for a Fill step. The kit's own code lines (CodeLines in kit/CodeClipboard.tsx) draw the same numbers and colours.
  */
-import type { ReactElement } from "react";
+import { useEffect, useRef, type ReactElement } from "react";
 import { CODE_AREA_CLASS } from "@/components/screens/kit/CodeClipboard";
 import { blankName, KIT_COPY } from "@/components/screens/kit/copy";
 import { tokenizeLine } from "@/components/screens/kit/highlight";
@@ -27,6 +27,8 @@ export interface LessonCodeProps {
     readonly values: readonly string[];
     readonly states: readonly BlankState[];
     readonly locked: boolean;
+    /** Marks the empty blanks as the thing to click (founder answer line 180). */
+    readonly attention: boolean;
     readonly onChange: (index: number, value: string) => void;
   } | null;
 }
@@ -41,8 +43,14 @@ function Tokens({ text }: { readonly text: string }): ReactElement {
 
 export function LessonCode({ fileName, code, litLine, blanks }: LessonCodeProps): ReactElement {
   const rows = splitBlanks(code);
+  const area = useRef<HTMLDivElement>(null);
+  const typing = blanks !== null && !blanks.locked;
+  // A Fill step opens with the cursor in its first blank (founder answer line 180).
+  useEffect(() => {
+    if (typing) area.current?.querySelector<HTMLInputElement>("input")?.focus();
+  }, [code, typing]);
   return (
-    <div className={cx(CODE_AREA_CLASS, s["lesson-code"])} data-kit="code-wrap" role="region" aria-label={fileName} tabIndex={blanks === null ? 0 : undefined}>
+    <div ref={area} className={cx(CODE_AREA_CLASS, s["lesson-code"])} data-kit="code-wrap" role="region" aria-label={fileName} tabIndex={blanks === null ? 0 : undefined}>
       <ol className={s.code} role="list" aria-label={`${KIT_COPY.codeLines}, ${rows.length} lines`}>
         {rows.map((pieces, index) => (
           <li key={index} className={cx(s.ln, litLine === index + 1 && s["ln-lit"])} data-line={index + 1} data-lit={litLine === index + 1 ? "true" : undefined}>
@@ -59,6 +67,7 @@ export function LessonCode({ fileName, code, litLine, blanks }: LessonCodeProps)
                   <input
                     key={k}
                     type="text"
+                    data-attention={blanks.attention && (blanks.values[piece.index] ?? "").trim() === "" ? "true" : undefined}
                     className={cx(s.blank, state === "ok" && s["blank-ok"], state === "bad" && s["blank-bad"])}
                     style={{ width: `${longest}ch` }}
                     aria-label={blankName(piece.index + 1, blanks.defs.length)}

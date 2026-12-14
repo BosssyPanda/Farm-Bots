@@ -77,6 +77,12 @@ export const KIT_COPY = {
   back: "Back",
   /** DRAFT: why Check waits, shown on the clipboard while it is disabled. */
   pickFirst: "Pick an answer to check it.",
+  /** APPROVED (founder answer line 181, as written): what to do on a Watch step before Run. */
+  watchHow: "Press Run to watch Bossy follow the code.",
+  /** APPROVED (founder answer line 181, as written): what to do on a Predict step. */
+  predictHow: "Click the answer you think is right, then press Check.",
+  /** APPROVED (founder answer line 181, as written): what to do on a Fill step. */
+  fillHow: "Click a blank and type the missing word, then press Check.",
   fillFirst: "Fill every blank to check them.",
   /** DRAFT: the head note over the code. */
   readOnly: "Read only",

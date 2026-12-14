@@ -17,7 +17,7 @@ import { hasIslandProgress } from "@/lib/ui/islandIntro";
 import type { Lesson } from "@/lib/ui/lessonSteps";
 import { useSaveProgress, useSaveSnapshot } from "@/lib/ui/saveHooks";
 import { saveGate } from "@/lib/ui/saveStatus";
-import { IslandIntro } from "./IslandIntro";
+import { IslandIntro, useIslandIntroOpen } from "./IslandIntro";
 import { KitIslandScreen, type KitIslandScreenProps } from "./KitIslandScreen";
 import { passedChallenges } from "./useOpenChallenge";
 
@@ -46,6 +46,9 @@ export function KitIslandRoot({ lessons, stepParam, ...screen }: KitIslandRootPr
   const snapshot = useSaveSnapshot();
   const gate = saveGate(snapshot);
   const progress = useSaveProgress();
+  const returning = progress === null ? gate.kind === "reading" : hasIslandProgress(progress, screen.island.id);
+  // Founder answer line 180: while the intro is up the lesson is not shown or started; step 1 mounts after Start or Skip.
+  const introOpen = useIslandIntroOpen(screen.island.id, returning);
   const [view, setView] = useState<View | null>(null);
   const hasLessons = Object.keys(lessons).length > 0;
   const named = stepParam === null && screen.challengeParam !== null;
@@ -84,20 +87,15 @@ export function KitIslandRoot({ lessons, stepParam, ...screen }: KitIslandRootPr
   if (current !== null && current.kind === "lesson") {
     const lesson = lessons[current.concept];
     if (lesson === undefined) throw new RangeError(`no lesson for concept "${current.concept}"`);
+    if (introOpen) return <IslandIntro islandId={screen.island.id} returning={returning} />;
     return (
-      <>
-        <LessonStepScreen
-          key={lesson.concept}
-          island={screen.island}
-          lesson={lesson}
-          stepParam={stepParam !== null && conceptOfStep(stepParam) === lesson.concept ? stepParam : null}
-          onChallenge={() => toChallenges(current.then)}
-        />
-        <IslandIntro
-          islandId={screen.island.id}
-          returning={progress === null ? gate.kind === "reading" : hasIslandProgress(progress, screen.island.id)}
-        />
-      </>
+      <LessonStepScreen
+        key={lesson.concept}
+        island={screen.island}
+        lesson={lesson}
+        stepParam={stepParam !== null && conceptOfStep(stepParam) === lesson.concept ? stepParam : null}
+        onChallenge={() => toChallenges(current.then)}
+      />
     );
   }
   const target = current !== null && current.kind === "challenges" ? current.target : null;

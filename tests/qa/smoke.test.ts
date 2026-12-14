@@ -18,10 +18,11 @@ import { ROUTES } from "@/e2e/qa/routes";
  */
 
 describe("route list", () => {
-  it("holds v1 and the three dev pages, none with the narrow-viewport notice", () => {
+  it("holds the title screen at /, v1 at /classic and the three dev pages (founder answer line 157)", () => {
     expect(ROUTES.map(({ path, kind, narrowNotice }) => ({ path, kind, narrowNotice }))).toEqual(
       expect.arrayContaining([
-        { path: "/", kind: "v1", narrowNotice: false },
+        { path: "/", kind: "app", narrowNotice: true },
+        { path: "/classic", kind: "v1", narrowNotice: false },
         { path: "/dev/playback", kind: "dev", narrowNotice: false },
         { path: "/dev/ui", kind: "dev", narrowNotice: false },
         { path: "/dev/world", kind: "dev", narrowNotice: false },
@@ -36,10 +37,10 @@ describe("route list", () => {
     expect(new Set(slugs).size).toBe(slugs.length);
   });
 
-  it("marks exactly the /dev/ pages as dev and only / as v1", () => {
+  it("marks exactly the /dev/ pages as dev and only /classic as v1", () => {
     for (const route of ROUTES) {
       expect(route.kind === "dev", route.path).toBe(route.path.startsWith("/dev/"));
-      expect(route.kind === "v1", route.path).toBe(route.path === "/");
+      expect(route.kind === "v1", route.path).toBe(route.path === "/classic");
     }
   });
 });

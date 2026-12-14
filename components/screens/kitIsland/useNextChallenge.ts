@@ -10,13 +10,14 @@ import { useCallback, useEffect, useRef, type RefObject } from "react";
 import { clearRun } from "@/lib/stores/session";
 import { pageLoop } from "@/lib/ui/loop";
 import type { RunKit } from "@/lib/ui/run/runKit";
+import type { KitChallenge } from "@/lib/ui/kit/challenge";
 import type { OpenChallenge } from "./useOpenChallenge";
 
 /** The goal sign: the kit's ObjectiveTicket (components/screens/kit/Signs.tsx). */
 const GOAL_SIGN = '[data-kit-part="objective"]';
 
 /** Next challenge's action for the results sheet; null on the island's last challenge, which has no Next. */
-export function useNextChallenge(opened: OpenChallenge, getKit: () => RunKit, root: RefObject<HTMLElement | null>): (() => void) | null {
+export function useNextChallenge(opened: OpenChallenge, getKit: () => RunKit, root: RefObject<HTMLElement | null>, handoff: ((next: KitChallenge) => boolean) | null = null): (() => void) | null {
   const { challenge, next, open } = opened;
   const nextId = next?.id ?? null;
   /** The challenge whose goal sign takes the focus once it shows; set only by Next. */
@@ -25,9 +26,11 @@ export function useNextChallenge(opened: OpenChallenge, getKit: () => RunKit, ro
     if (nextId === null) throw new Error("Next challenge was pressed on the island's last challenge");
     pageLoop(getKit).dismissResult();
     clearRun();
+    // The next challenge's concept may have a lesson to do first: the root takes the screen over instead.
+    if (next !== null && handoff !== null && handoff(next)) return;
     focusOn.current = nextId;
     open(nextId);
-  }, [getKit, nextId, open]);
+  }, [getKit, handoff, next, nextId, open]);
   useEffect(() => {
     if (focusOn.current !== challenge.id) return;
     focusOn.current = null;

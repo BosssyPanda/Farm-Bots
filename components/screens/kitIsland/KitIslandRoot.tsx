@@ -1,52 +1,100 @@
 "use client";
 /**
- * What the island kit shows first on Home Farm: while the lesson's browser steps are not done, or when ?step= names one, the
- * lesson step screen; its last plank, Challenge, opens the island's challenges (the kit as before). Every other island, and
- * the dev page, has no lesson and shows the challenges at once. A ?challenge= names a challenge, so it opens that one. Once the lesson screen is up it stays until Challenge, so
- * finishing the last step does not swap the screen away from under the player.
+ * What the island kit shows on Home Farm (founder answer line 176): before a challenge, the lesson of the concept it
+ * teaches, while that concept's browser steps (Watch, Predict, Fill) are not all done. At the start that is the concept of
+ * the next challenge the player has not passed (lib/ui/kit/lessonChoice.ts); a finished concept opens on its challenge. The
+ * lesson's last plank, Challenge, opens the island's challenges. After a passed challenge, Next challenge hands over to the
+ * next one's lesson when it has unfinished steps (onBeforeNext), else opens it in place as before. A ?challenge= opens that
+ * challenge directly, and ?step= opens that step's lesson. Every other island, and the dev page, has no lessons and shows
+ * the challenges at once. Once a lesson screen is up it stays until Challenge, so finishing the last step does not swap the
+ * screen away from under the player.
  */
 import { useCallback, useState, type ReactElement } from "react";
 import { LessonStepScreen } from "@/components/screens/lesson/LessonStepScreen";
+import { CHALLENGE_PARAM, type KitChallenge } from "@/lib/ui/kit/challenge";
+import { conceptOf, lessonBefore, openingLesson } from "@/lib/ui/kit/lessonChoice";
 import type { Lesson } from "@/lib/ui/lessonSteps";
 import { useSaveSnapshot } from "@/lib/ui/saveHooks";
 import { saveGate } from "@/lib/ui/saveStatus";
 import { IslandIntro } from "./IslandIntro";
 import { KitIslandScreen, type KitIslandScreenProps } from "./KitIslandScreen";
+import { passedChallenges } from "./useOpenChallenge";
 
 export interface KitIslandRootProps extends KitIslandScreenProps {
-  readonly lesson: Lesson | null;
+  /** The island's lessons by concept code; empty when the island has none. */
+  readonly lessons: Readonly<Record<string, Lesson>>;
   readonly stepParam: string | null;
 }
 
-type Showing = "lesson" | "challenges";
+type View =
+  | { readonly kind: "lesson"; readonly concept: string; /** The challenge Challenge opens, when Next challenge brought the player here. */ readonly then: string | null }
+  | { readonly kind: "challenges"; readonly target: string | null };
 
-export function KitIslandRoot({ lesson, stepParam, ...screen }: KitIslandRootProps): ReactElement {
-  const gate = saveGate(useSaveSnapshot());
-  const [showing, setShowing] = useState<Showing | null>(null);
+/** The concept code of a step id such as "B2.3.1/tweak". */
+function conceptOfStep(stepId: string): string {
+  return stepId.split("/")[0] ?? stepId;
+}
+
+function dropParams(...names: readonly string[]): void {
+  const url = new URL(window.location.href);
+  for (const name of names) url.searchParams.delete(name);
+  window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+}
+
+export function KitIslandRoot({ lessons, stepParam, ...screen }: KitIslandRootProps): ReactElement {
+  const snapshot = useSaveSnapshot();
+  const gate = saveGate(snapshot);
+  const [view, setView] = useState<View | null>(null);
+  const hasLessons = Object.keys(lessons).length > 0;
   const named = stepParam === null && screen.challengeParam !== null;
-  if (lesson !== null && showing === null && (stepParam !== null || named || gate.kind !== "reading")) {
-    const done =
-      gate.kind === "ready" &&
-      lesson.steps.every((step) => {
-        const record = gate.save.steps.records[step.id];
-        return record !== undefined && (record.done || record.skipped !== null);
-      });
-    setShowing(named || (stepParam === null && done) ? "challenges" : "lesson");
+  const stepConcept = stepParam !== null && lessons[conceptOfStep(stepParam)] !== undefined ? conceptOfStep(stepParam) : null;
+  if (hasLessons && view === null && (stepConcept !== null || named || gate.kind !== "reading")) {
+    if (stepConcept !== null) setView({ kind: "lesson", concept: stepConcept, then: null });
+    else if (named) setView({ kind: "challenges", target: null });
+    else {
+      const records = gate.kind === "ready" ? gate.save.steps.records : {};
+      const concept = openingLesson(screen.challenges, lessons, passedChallenges(snapshot) ?? new Set(), records);
+      setView(concept === null ? { kind: "challenges", target: null } : { kind: "lesson", concept, then: null });
+    }
   }
-  const toChallenges = useCallback((): void => {
-    const url = new URL(window.location.href);
-    url.searchParams.delete("step");
-    window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
-    setShowing("challenges");
-    // The React Compiler infers setShowing as a dependency (react-hooks/preserve-manual-memoization); it never changes.
-  }, [setShowing]);
-  if (lesson !== null && (showing ?? "lesson") === "lesson") {
+  const records = gate.kind === "ready" ? gate.save.steps.records : null;
+  const beforeNext = useCallback(
+    (next: KitChallenge): boolean => {
+      const concept = lessonBefore(next, lessons, records ?? {});
+      if (concept === null) return false;
+      dropParams(CHALLENGE_PARAM, "step");
+      setView({ kind: "lesson", concept, then: next.id });
+      return true;
+    },
+    [lessons, records, setView],
+  );
+  const toChallenges = useCallback(
+    (then: string | null): void => {
+      dropParams("step");
+      setView({ kind: "challenges", target: then });
+    },
+    [setView],
+  );
+  // Until the save is read the screen draws the first challenge's lesson, as the server did.
+  const first = screen.challenges[0];
+  const fallback = first === undefined ? null : conceptOf(first);
+  const current: View | null = view ?? (hasLessons && fallback !== null && lessons[fallback] !== undefined ? { kind: "lesson", concept: fallback, then: null } : null);
+  if (current !== null && current.kind === "lesson") {
+    const lesson = lessons[current.concept];
+    if (lesson === undefined) throw new RangeError(`no lesson for concept "${current.concept}"`);
     return (
       <>
-        <LessonStepScreen island={screen.island} lesson={lesson} stepParam={stepParam} onChallenge={toChallenges} />
+        <LessonStepScreen
+          key={lesson.concept}
+          island={screen.island}
+          lesson={lesson}
+          stepParam={stepParam !== null && conceptOfStep(stepParam) === lesson.concept ? stepParam : null}
+          onChallenge={() => toChallenges(current.then)}
+        />
         <IslandIntro islandId={screen.island.id} />
       </>
     );
   }
-  return <KitIslandScreen {...screen} />;
+  const target = current !== null && current.kind === "challenges" ? current.target : null;
+  return <KitIslandScreen {...screen} challengeParam={target ?? screen.challengeParam} onBeforeNext={hasLessons ? beforeNext : null} />;
 }

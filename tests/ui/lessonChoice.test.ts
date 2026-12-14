@@ -1,0 +1,53 @@
+import { describe, expect, it } from "vitest";
+import walk331 from "@/content/islands/home-farm/concepts/B2.3.1/concept.json";
+import type { KitChallenge } from "@/lib/ui/kit/challenge";
+import { lessonBefore, lessonDone, nextUnpassed, openingLesson } from "@/lib/ui/kit/lessonChoice";
+import { kitChallenges } from "@/lib/ui/kitChallenges";
+import { homeFarmLesson, homeFarmLessons } from "@/lib/ui/lessonSteps";
+
+const CHALLENGES = kitChallenges("home-farm");
+const LESSONS = homeFarmLessons();
+const idOf = (id: string): KitChallenge => CHALLENGES.find((c) => c.id === id) as KitChallenge;
+const doneAll = (concept: string): Record<string, { done: boolean; skipped: string | null }> =>
+  Object.fromEntries((LESSONS[concept]?.steps ?? []).map((s) => [s.id, { done: true, skipped: null }]));
+
+describe("home farm lessons", () => {
+  it("every concept the step file holds has a lesson, in the island's challenge order of first appearance", () => {
+    const order = [...new Set(CHALLENGES.map((c) => c.ib.primary))].filter((code) => LESSONS[code] !== undefined);
+    expect(order.slice(0, 4)).toEqual(["B2.3.1", "B2.1.1", "B2.3.2", "B2.3.3"]);
+    expect(Object.keys(LESSONS).length).toBe(12);
+    for (const lesson of Object.values(LESSONS)) {
+      expect(lesson.steps.map((s) => s.kind).every((k) => k === "watch" || k === "predict" || k === "fill")).toBe(true);
+      expect(lesson.steps.length).toBeGreaterThan(0);
+      expect(lesson.pegs.length).toBeGreaterThanOrEqual(lesson.steps.length);
+    }
+  });
+  it("B2.3.1's walk is unchanged: the step file's order matches its concept.json", () => {
+    expect(homeFarmLesson("B2.3.1").pegs.map((p) => p.id)).toEqual(walk331.steps.map((s) => `B2.3.1/${s}`));
+  });
+  it("every challenge's concept has a lesson", () => {
+    for (const challenge of CHALLENGES) expect(LESSONS[challenge.ib.primary], challenge.id).toBeDefined();
+  });
+});
+
+describe("which lesson shows", () => {
+  it("a new player opens on the first challenge's concept", () => {
+    expect(openingLesson(CHALLENGES, LESSONS, new Set(), {})).toBe("B2.3.1");
+  });
+  it("a finished concept opens on its challenge, and the next concept's lesson follows the passed one", () => {
+    expect(openingLesson(CHALLENGES, LESSONS, new Set(), doneAll("B2.3.1"))).toBeNull();
+    expect(openingLesson(CHALLENGES, LESSONS, new Set(["first-sprout"]), doneAll("B2.3.1"))).toBe("B2.1.1");
+    expect(lessonBefore(idOf("store-the-reading"), LESSONS, {})).toBe("B2.1.1");
+    expect(lessonBefore(idOf("split-the-harvest"), LESSONS, doneAll("B2.1.1"))).toBeNull();
+  });
+  it("a skipped step counts as done; one undone step keeps the lesson", () => {
+    const lesson = LESSONS["B2.1.1"]!;
+    const records = Object.fromEntries(lesson.steps.map((s, i) => [s.id, i === 0 ? { done: false, skipped: "later" } : { done: true, skipped: null }]));
+    expect(lessonDone(lesson, records)).toBe(true);
+    expect(lessonDone(lesson, { ...records, [lesson.steps[1]!.id]: { done: false, skipped: null } })).toBe(false);
+  });
+  it("with every challenge passed there is no lesson", () => {
+    expect(nextUnpassed(CHALLENGES, new Set(CHALLENGES.map((c) => c.id)))).toBeNull();
+    expect(openingLesson(CHALLENGES, LESSONS, new Set(CHALLENGES.map((c) => c.id)), {})).toBeNull();
+  });
+});

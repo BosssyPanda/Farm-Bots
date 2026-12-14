@@ -1,11 +1,10 @@
 /**
- * The lesson steps the island kit shows (slice a: B2.3.1's Watch, Predict and Fill), read from backend's generated step
- * file (lib/content/steps/home-farm.generated.json) and the concept's walk. For server components only, as
+ * The lesson steps the island kit shows (Watch, Predict and Fill of every Home Farm concept that has them), read from backend's generated step
+ * file (lib/content/steps/home-farm.generated.json), which holds every step in walk order, each naming its concept. For server components only, as
  * kitChallenges.ts is: the file holds every step's answer key, so it stays out of the browser bundle, and the page hands
  * the screen plain data (only the key parts the screen needs: Predict's right choice, Watch's lit lines). Anything the
  * screen cannot use throws, never guessed.
  */
-import walkJson from "@/content/islands/home-farm/concepts/B2.3.1/concept.json";
 import stepsJson from "@/lib/content/steps/home-farm.generated.json";
 
 export type LessonKind = "watch" | "predict" | "fill" | "tweak" | "write";
@@ -93,16 +92,26 @@ function stepOf(raw: RawStep): LessonStep {
   };
 }
 
-/** The lesson of one concept of Home Farm; only B2.3.1 has its steps written today. */
+/** The concepts that have steps, in the order the step file first names them. */
+function conceptsOf(): readonly string[] {
+  return [...new Set(RAW.map((raw) => raw.concept))];
+}
+
+/** The lesson of one concept of Home Farm: its steps in the file's walk order. Throws for a concept with no steps. */
 export function homeFarmLesson(concept: string): Lesson {
-  const walk = (walkJson as { code: string; steps: readonly string[] }).code === concept ? (walkJson as { steps: readonly string[] }).steps : null;
-  if (walk === null) throw new RangeError(`concept "${concept}" has no walk`);
-  const pegs = walk.map((name): LessonPeg => {
-    const id = `${concept}/${name}`;
-    const raw = RAW.find((candidate) => candidate.id === id);
-    if (raw === undefined) throw new Error(`the walk names "${id}", which the step file does not hold`);
-    return { id, kind: raw.kind, browser: BROWSER_KINDS.includes(raw.kind) };
-  });
-  const steps = pegs.filter((peg) => peg.browser).map((peg) => stepOf(RAW.find((raw) => raw.id === peg.id) as RawStep));
+  const own = RAW.filter((raw) => raw.concept === concept);
+  if (own.length === 0) throw new RangeError(`concept "${concept}" has no steps`);
+  const pegs = own.map((raw): LessonPeg => ({ id: raw.id, kind: raw.kind, browser: BROWSER_KINDS.includes(raw.kind) }));
+  const steps = own.filter((raw) => BROWSER_KINDS.includes(raw.kind)).map(stepOf);
   return { concept, pegs, steps };
+}
+
+/** Every Home Farm concept with at least one browser step, by concept code: the lessons the island can show. */
+export function homeFarmLessons(): Readonly<Record<string, Lesson>> {
+  const out: Record<string, Lesson> = {};
+  for (const concept of conceptsOf()) {
+    const lesson = homeFarmLesson(concept);
+    if (lesson.steps.length > 0) out[concept] = lesson;
+  }
+  return out;
 }

@@ -1,6 +1,6 @@
 # Authoring lesson steps (Tweak, Fix, Write; Watch, Predict, Fill)
 
-For content authors (backend item U8) and reviewers. Design and reasons: [docs/design/u2-step-runs.md](../design/u2-step-runs.md). Brief rules: universe brief v2 section 3.1. Style rules (IB-style Java 17, reading grade, Bossy's voice): [STYLE.md](STYLE.md).
+For content authors (backend item U8) and reviewers. Design and reasons: [docs/design/u2-step-runs.md](../design/u2-step-runs.md). How the step screen reads this data and runs a step: [docs/design/step-screen-data.md](../design/step-screen-data.md). Brief rules: universe brief v2 section 3.1. Style rules (IB-style Java 17, reading grade, Bossy's voice): [STYLE.md](STYLE.md).
 
 The engine runs Tweak, Fix and Write steps (U2 stages 1 to 3), and `content:verify` checks them: the reference passes 50 seeds twice, the program the player first sees fails (the visible case too), variants pass, and each fake fails exactly the way its `fails` says. Call a step verified only when `content:verify` passes it.
 

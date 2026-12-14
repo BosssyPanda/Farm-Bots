@@ -48,8 +48,11 @@ export const BROWSER_KINDS = ["watch", "predict", "fill"];
  * being written (the step is counted as pending); the content lane turns it on when Home Farm's 36 are all written.
  */
 export const BROWSER_STEPS_REQUIRED = false;
-/** Whether a browser step with no answer key in step-keys.lock.json is a problem. Off until the engine half of U3 and U4 lands. */
-export const BROWSER_KEYS_REQUIRED = false;
+/**
+ * Whether a browser step with no answer key in step-keys.lock.json is a problem. On since 2026-12-14, when every Home
+ * Farm browser step had a key: content:verify makes a new step's key, and content:lint fails until it has one.
+ */
+export const BROWSER_KEYS_REQUIRED = true;
 export const KEYS_LOCK_FILE = "step-keys.lock.json";
 export const KEYS_VERSION = 1;
 export const PROGRAM_DIR = "program";

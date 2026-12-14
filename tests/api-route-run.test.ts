@@ -41,6 +41,8 @@ const SUBMISSION: RunSubmissionV2 = {
   files: [{ name: "Strategy.java", content: "drone.harvest();\n" }],
   save: null,
 };
+/** An objective of an island that is not live (Market Town), for the production lock; Home Farm is live (founder line 162). */
+const LOCKED_SUBMISSION: RunSubmissionV2 = { ...SUBMISSION, objectiveId: "stock-the-stall" };
 
 interface Reply {
   readonly status: number;
@@ -267,12 +269,12 @@ describe("POST /api/run: the objective check (M1 step 8)", () => {
   it("on the production deployment answers objective_locked (409) for an objective of an island that is not live", async () => {
     const { calls } = await withRunner(OK_ANSWER);
     vi.stubEnv("VERCEL_ENV", "production");
-    const reply = await post(JSON.stringify(SUBMISSION));
+    const reply = await post(JSON.stringify(LOCKED_SUBMISSION));
     expect(reply.status).toBe(409);
-    expect(reply.body).toMatchObject({ v: 2, status: "objective_locked", runId: null, objectiveId: "harvest-til-done", run: null, verdict: null });
+    expect(reply.body).toMatchObject({ v: 2, status: "objective_locked", runId: null, objectiveId: "stock-the-stall", run: null, verdict: null });
     expect(reply.body.diagnostics).toHaveLength(1);
     expect(reply.body.diagnostics[0]).toMatchObject({ code: "objective-locked", file: null });
-    expect(reply.body.diagnostics[0].message).toMatch(/Home Farm/);
+    expect(reply.body.diagnostics[0].message).toMatch(/Market Town/);
     expect(reply.body.meta).toMatchObject({ engineHash: "", frameBytes: 0 });
     // free-plot stays open on production.
     expect((await post(JSON.stringify({ ...SUBMISSION, objectiveId: "free-plot" }))).status).toBe(200);
@@ -282,8 +284,8 @@ describe("POST /api/run: the objective check (M1 step 8)", () => {
   it("the reply to a locked objective is one the client reads as objective_locked", async () => {
     await withRunner(OK_ANSWER);
     vi.stubEnv("VERCEL_ENV", "production");
-    const reply = await post(JSON.stringify(SUBMISSION));
-    expect(parseRunReply(reply.status, JSON.stringify(reply.body), SUBMISSION)).toMatchObject({ ok: true, value: { status: "objective_locked" } });
+    const reply = await post(JSON.stringify(LOCKED_SUBMISSION));
+    expect(parseRunReply(reply.status, JSON.stringify(reply.body), LOCKED_SUBMISSION)).toMatchObject({ ok: true, value: { status: "objective_locked" } });
   });
 });
 

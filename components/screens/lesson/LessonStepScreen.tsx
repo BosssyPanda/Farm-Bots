@@ -200,11 +200,9 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge }: Les
     go(index - 1);
   }, [getKit, go, index, lesson.steps]);
 
-  const pegs = lesson.pegs.map((peg, i) => {
-    const at = lesson.pegs.findIndex((candidate) => candidate.id === step.id);
-    return i < at ? ("done" as const) : i === at ? ("now" as const) : ("todo" as const);
-  });
-  const stepAt = lesson.pegs.findIndex((peg) => peg.id === step.id);
+  // The pegs and "Step n of m" count only the steps this screen walks (founder answer line 174), so they grow by
+  // themselves when the server-run kinds get screens.
+  const pegs = lesson.steps.map((_, i) => (i < index ? ("done" as const) : i === index ? ("now" as const) : ("todo" as const)));
 
   const code: CodeClipboardProps = {
     fileName: step.fileName,
@@ -256,7 +254,7 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge }: Les
           hint: null,
           hintOpen: false,
           onHintToggle: () => undefined,
-          walk: { label: stepOfTotal(stepAt + 1, lesson.pegs.length), pegs, title: step.title, onBack: index > 0 ? goBack : null },
+          walk: { label: stepOfTotal(index + 1, lesson.steps.length), pegs, title: step.title, onBack: index > 0 ? goBack : null },
         }}
         level={bar === null ? null : { level: bar.level, xp: bar.into, xpForNext: bar.needed }}
         coins={bar === null ? null : bar.coins}

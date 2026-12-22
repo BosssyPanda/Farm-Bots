@@ -41,11 +41,11 @@ function phaseLabel(word: string | null): string | null {
 }
 
 /**
- * The plank while a pass celebrates before its results card opens (useResultsDelay): it keeps its running face
- * with the bar full, as the approved sample's does, so Run cannot restart during Bossy's victory loop. A running
- * plank never takes a press (RunPlank), and the card takes its place when it opens.
+ * The plank while a pass celebrates before its results card opens (useResultsDelay): the last move is done, so it no
+ * longer says Running (design.md change 7). It takes no press, so Run cannot restart during Bossy's victory loop, and
+ * the card takes its place when it opens.
  */
-export const CELEBRATION_PLANK: KitPlank = { state: "running", disabled: false, progress: 1, phase: null };
+export const CELEBRATION_PLANK: KitPlank = { state: "idle", disabled: true, progress: 0, phase: null };
 
 /** Disabled only when Run cannot start for a reason other than the run in flight, which the plank shows itself. */
 export function plankOf(model: KitViewModel): KitPlank {

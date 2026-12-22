@@ -1,0 +1,44 @@
+{
+  "id": "A1.1.7/tweak",
+  "kind": "tweak",
+  "concept": "A1.1.7",
+  "title": "Free Space",
+  "wrapper": "none",
+  "goal": "The method freeSpace should return the GB still free on a drive. It adds the used space instead. Change 1 sign.",
+  "hints": [
+    "Look at the sign between capacity and used. Free space is what is left after the used space is taken away."
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "freeSpace",
+      "params": [
+        "int",
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int",
+          "min": 20,
+          "max": 64
+        },
+        {
+          "kind": "int",
+          "min": 1,
+          "max": 19
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  }
+}

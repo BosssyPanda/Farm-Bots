@@ -16,6 +16,7 @@
     "chip-race",
     "cache-keeper",
     "fetch-and-run",
-    "assembly-line"
+    "assembly-line",
+    "backup-drives"
   ]
 }

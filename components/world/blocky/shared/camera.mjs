@@ -102,6 +102,11 @@ export function createRig(ctx) {
   // Pixels on the right covered by the code card (open) or its tab (folded); the picture slides left by half.
   let sideGoal = CARD_RESERVE_PX;
   let sideCur = CARD_RESERVE_PX;
+  // Pixels on the left covered by a paper (the database Tables sheet); 0 on every other screen.
+  let leftGoal = 0;
+  let leftCur = 0;
+  // A database task's close-up box (tables and Bossy), set while its tables stand on the floor; null: the island's own box.
+  let boxOverride = null;
   // D4: pixels covered by the task sign at the top and the Run plank at the bottom; the picture slides down by half the difference.
   let topGoal = 0;
   let topCur = 0;
@@ -226,14 +231,14 @@ export function createRig(ctx) {
     const tanV = Math.tan(camera.fov * DEG * 0.5);
     const tanH = tanV * camera.aspect;
     const f = currentField();
-    const L = tables.LEGACY;
+    const L = boxOverride ?? tables.LEGACY;
     fieldSig = signatureOf(f);
     fitPoints = f ? fieldPoints(f) : legacyPoints(L);
     fitCx = f ? f.x0 + f.cols / 2 : L.cx;
     fitCz = f ? f.z0 + f.rows / 2 : L.cz;
     fitCy = f ? FIELD.cy : (L.cy ?? 0);
     // Sized to fit the area the sign, the clipboard and the plank leave free; the slide in update() centres it there.
-    const freeW = Math.max(viewW - sideGoal, viewW * 0.4);
+    const freeW = Math.max(viewW - sideGoal - leftGoal, viewW * (leftGoal > 0 ? 0.15 : 0.4));
     const freeH = Math.max(viewH - topGoal - bottomGoal, viewH * 0.4);
     const wantX = 0;
     // A small field fills more of the free area than the whole 12 x 8 one, which keeps today's fill.
@@ -271,7 +276,7 @@ export function createRig(ctx) {
     if (!src || !src.span) return src;
     copyState(fitted, src);
     const tanV = Math.tan(camera.fov * DEG * 0.5);
-    const freeW = Math.max(viewW - sideGoal, viewW * 0.4);
+    const freeW = Math.max(viewW - sideGoal - leftGoal, viewW * (leftGoal > 0 ? 0.15 : 0.4));
     const need = (src.span * viewH) / (2 * tanV * SPAN_FILL * freeW);
     fitted.distance = clamp(Math.max(src.distance, need), MIN_DIST, MAX_DIST);
     return fitted;
@@ -641,7 +646,9 @@ export function createRig(ctx) {
     if (Math.abs(topGoal - topCur) < 0.3) topCur = topGoal;
     bottomCur += (bottomGoal - bottomCur) * ease7;
     if (Math.abs(bottomGoal - bottomCur) < 0.3) bottomCur = bottomGoal;
-    const shift = Math.round(sideCur * 0.5);
+    leftCur += (leftGoal - leftCur) * ease7;
+    if (Math.abs(leftGoal - leftCur) < 0.3) leftCur = leftGoal;
+    const shift = Math.round((sideCur - leftCur) * 0.5);
     const shiftY = -Math.round((topCur - bottomCur) * 0.5);
     if (shift !== lastShift || shiftY !== lastShiftY || dirty) {
       lastShift = shift;
@@ -657,16 +664,25 @@ export function createRig(ctx) {
     const side = reserve.right === undefined ? sideGoal : clamp(Number(reserve.right) || 0, 0, viewW * 0.6);
     const top = reserve.top === undefined ? topGoal : clamp(Number(reserve.top) || 0, 0, viewH * 0.4);
     const bottom = reserve.bottom === undefined ? bottomGoal : clamp(Number(reserve.bottom) || 0, 0, viewH * 0.4);
-    if (side === sideGoal && top === topGoal && bottom === bottomGoal) return;
+    const left = reserve.left === undefined ? leftGoal : clamp(Number(reserve.left) || 0, 0, viewW * 0.5);
+    if (side === sideGoal && top === topGoal && bottom === bottomGoal && left === leftGoal) return;
     sideGoal = side;
+    leftGoal = left;
     topGoal = top;
     bottomGoal = bottom;
     fieldDirty = true;
     if (!opts.snap) return;
     sideCur = side;
+    leftCur = left;
     topCur = top;
     bottomCur = bottom;
     if (activePose === 'field') pose('field', { instant: true });
+  }
+
+  // The database task's close-up box: { cx, cz, halfW, halfD, fillW, fillH }, or null for the island's own. The camera glides to it.
+  function setFieldBox(box) {
+    boxOverride = box ? { fillH: 0.8, ...box } : null;
+    fieldDirty = true;
   }
 
   function setSideReserve(px) {
@@ -731,6 +747,7 @@ export function createRig(ctx) {
     reset,
     resize,
     setSideReserve,
+    setFieldBox,
     setReserve,
     nudge,
     addTrauma,

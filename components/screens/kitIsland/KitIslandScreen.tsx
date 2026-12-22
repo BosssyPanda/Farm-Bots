@@ -351,22 +351,24 @@ export function KitIslandScreen({ island, challenges, challengeParam, kitKind, o
   const card = useExplainCard(conceptOf(objective));
   const own = useExplainCard(objective.id);
   const [cardFor, setCardFor] = useState<string | null>(null);
-  // The challenge's own "New code" card opens by itself once per page load: when the challenge is not passed, its code is still the starter, and the card was not shown yet.
+  // A challenge's own "New code" card opens by itself once per page load: when the challenge is not passed, its code is still the starter, and the card was not shown yet.
   const gate = saveGate(useSaveSnapshot());
   const passedHere = gate.kind === "ready" && gate.save.progress.objectives[objective.id]?.status === "passed";
   const codeNow = useSessionStore(selectEditorFiles(objective.id)) ?? opening ?? objective.starter;
   const starterKept = codeNow.every((file) => objective.starter.find((start) => start.name === file.name)?.content === file.content);
   const saveRead = gate.kind === "ready" && opening !== null;
-  useEffect(() => {
-    if (own === null || card === null || !saveRead || passedHere || !starterKept || ownCardShown(objective.id)) return;
+  const autoWanted = own !== null && card !== null && saveRead && !passedHere && starterKept && !ownCardShown(objective.id);
+  const [, rerender] = useState(0);
+  const cardOpen = card !== null && (cardFor === objective.id || autoWanted);
+  const closeCard = useCallback((): void => {
     markOwnCardShown(objective.id);
-    setCardFor(objective.id);
-  }, [own, card, saveRead, passedHere, starterKept, objective.id]);
-  const cardOpen = card !== null && cardFor === objective.id;
+    setCardFor(null);
+    rerender((n) => n + 1);
+  }, [objective.id]);
   const allSteps = lessonFor === null ? null : lessonFor(objective);
   const over: CardOver | null = useMemo(
-    () => (card === null ? null : { card, own, taskId: objective.id, open: cardOpen, show: () => setCardFor(objective.id), close: () => setCardFor(null), allSteps: allSteps === null ? null : () => { handCardOn(card.topic); allSteps(); } }),
-    [card, own, cardOpen, objective.id, allSteps],
+    () => (card === null ? null : { card, own, taskId: objective.id, open: cardOpen, show: () => setCardFor(objective.id), close: closeCard, allSteps: allSteps === null ? null : () => { handCardOn(card.topic); allSteps(); } }),
+    [card, own, cardOpen, objective.id, allSteps, closeCard],
   );
   useSheetFocus(root, cardOpen ? "card" : null);
   const { setByPlayer: setFolded } = fold;
@@ -378,11 +380,11 @@ export function KitIslandScreen({ island, challenges, challengeParam, kitKind, o
     const onKey = (event: KeyboardEvent): void => {
       if (event.key !== "Escape" || panels.hintOpen || panels.skyOpen) return;
       event.preventDefault();
-      setCardFor(null);
+      closeCard();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [cardOpen, panels.hintOpen, panels.skyOpen]);
+  }, [cardOpen, panels.hintOpen, panels.skyOpen, closeCard]);
   useKitKeys(model, run, panels, fold, results, over);
   const editorFiles = useEditorFiles(objective.id, opening ?? objective.starter, model);
   const ladder = useHintLadder(objective.id, objective.hints.length);

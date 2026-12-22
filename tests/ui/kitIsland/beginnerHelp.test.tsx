@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { act, fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import IslandPage from "@/app/island/[id]/page";
@@ -24,17 +25,20 @@ const VALVE = (kitChallenges("home-farm").find((challenge) => challenge.id === "
 const page = async () => IslandPage({ params: Promise.resolve({ id: "home-farm" }), searchParams: Promise.resolve({ challenge: "valve-check" }) });
 const SHOW_ME = "Show me";
 
-let liveKit: RunKit | null = null;
+const kitBox: { current: RunKit | null } = { current: null };
 /** Hands the test the page's own live kit. */
 function Probe(): null {
-  liveKit = useRunKitGetter()();
+  const getKit = useRunKitGetter();
+  useEffect(() => {
+    kitBox.current = getKit();
+  }, [getKit]);
   return null;
 }
 const render = async () => renderWithLiveKit(<><Probe />{await page()}</>);
 
 /** One counted wrong run of Valve Check, put straight into the kit's save. */
 function wrongRun(n: number): void {
-  const kit = liveKit as RunKit & { readonly registry: Parameters<typeof applyRun>[1] };
+  const kit = kitBox.current as RunKit & { readonly registry: Parameters<typeof applyRun>[1] };
   const response: RunResponseV2 = {
     v: 2, runId: "r".repeat(24), objectiveId: VALVE.id, status: "ok", diagnostics: [], run: null,
     verdict: { passed: false, checks: [{ id: "x", passed: false, message: "case 3 failed" }], seed: n, codeHash: n.toString(16).padStart(16, "0"), ops: { compares: 0, swaps: 0, probes: 0 }, cases: { passed: 20, total: 24 } },
@@ -69,7 +73,7 @@ describe("a beginner's help in a challenge (founder 2026-12-22)", () => {
   it("offers Show me only after the last hint and 2 wrong runs; it writes the answer and makes the next pass assisted", async () => {
     await render();
     fireEvent.click(await screen.findByRole("button", { name: "Got it" }));
-    const kit = liveKit as RunKit;
+    const kit = kitBox.current as RunKit;
     const asked = (): HTMLElement | null => screen.queryByRole("button", { name: SHOW_ME });
     wrongRun(1);
     wrongRun(2);

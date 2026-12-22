@@ -200,11 +200,11 @@ describe("what a run pays and changes", () => {
     expect(extra.save.xp.total).toBe(80);
   });
 
-  it("pays an assisted first pass too", () => {
+  it("pays an assisted first pass 1 XP (the shown-answer XP), not 60", () => {
     let save = allOpen();
     save = { ...save, progress: { ...save.progress, objectives: { "name-scan": { status: "open", passes: [], failedRuns: 5, lastRunHash: null, solutionUnlocked: true, assistNext: true } } } };
     const result = pass(save, realRegistry, "name-scan", 1);
-    expect(result.change).toMatchObject({ kind: "pass", assisted: true, xp: 60 });
+    expect(result.change).toMatchObject({ kind: "pass", assisted: true, xp: 1 });
   });
 
   it("pays 100 XP once when a concept is mastered, and reports the level gained", () => {

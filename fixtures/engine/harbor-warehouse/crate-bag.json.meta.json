@@ -1,0 +1,6 @@
+{
+  "label": "fixture: a real engine run of crate-bag's reference solution (contract v2, Harbor Warehouse)",
+  "removedBy": "the real run transport on Harbor Warehouse, when its kit screen opens",
+  "provenance": "real engine output, engineHash 18a71204fb82e5a3, run in run mode on crate-bag's reference solution (content/islands/harbor-warehouse/objectives/crate-bag/solution) by the Harbor Warehouse island thread, 2026-12-22; only the run part and the verdict's passed flag are kept",
+  "sha256": "4ff137d69eeafe5536ab2b4a0e4372b763b61c7164e9006773710360d3f7437c"
+}

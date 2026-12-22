@@ -1,0 +1,6 @@
+{
+  "label": "fixture: a real engine run of pigeonhole-prices's reference solution (contract v2, Harbor Warehouse)",
+  "removedBy": "the real run transport on Harbor Warehouse, when its kit screen opens",
+  "provenance": "real engine output, engineHash 18a71204fb82e5a3, run in run mode on pigeonhole-prices's reference solution (content/islands/harbor-warehouse/objectives/pigeonhole-prices/solution) by the Harbor Warehouse island thread, 2026-12-22; only the run part and the verdict's passed flag are kept",
+  "sha256": "1bd4e21f8b71c62f689ec9fce8b5c77ba5273bf6fb76b9b68f126cfdec7cba22"
+}

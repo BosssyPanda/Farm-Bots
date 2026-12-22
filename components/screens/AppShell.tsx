@@ -16,11 +16,12 @@
 import Link from "next/link";
 import type { ReactElement, ReactNode } from "react";
 import { DsRoot } from "@/components/ui/DsRoot";
-import { PressableLink } from "@/components/ui/PressableLink";
 import type { ShellArrangement } from "@/lib/design/theme.mjs";
 import { shell } from "@/lib/design/shell";
 import { openIslandIds } from "@/lib/ui/openIslands";
 import { SHELL_COPY } from "./copy";
+import { kitFontVariable } from "@/lib/ui/kitFont";
+import plain from "./plain/plain.module.css";
 import { PhoneNotice } from "./plain/PlainParts";
 import { PrefsSync } from "./PrefsSync";
 import { ShellLayers, type ShellSlots } from "./ShellLayers";
@@ -41,7 +42,6 @@ const NOTICE_HEADING_ID = "fb-narrow-notice";
 const SKIP_LINK =
   "fixed top-3 left-3 z-(--fb-z-overlay) inline-flex h-10 -translate-y-16 items-center rounded-md bg-surface-3 px-4 font-ui " +
   "text-ui-md font-semibold text-ink focus:translate-y-0 focus:shadow-overlay focus-visible:focus-ring max-laptop:hidden";
-const WORDMARK = "shrink-0 rounded-sm font-display text-display-sm text-ink focus-visible:focus-ring";
 
 export interface AppShellProps extends ShellSlots {
   readonly children?: ReactNode;
@@ -73,22 +73,17 @@ export interface AppShellProps extends ShellSlots {
 function TopBar({ current, children }: { readonly current?: ShellRoute; readonly children?: ReactNode }): ReactElement {
   return (
     <>
-      <Link href={HREFS.map} className={WORDMARK}>
+      <Link href={HREFS.map} className={`${kitFontVariable} ${plain.sign} ${plain.word}`}>
         {SHELL_COPY.wordmark}
       </Link>
-      <div className="flex min-w-0 flex-1 items-center gap-4">{children}</div>
+      <div className="pointer-events-auto flex min-w-0 flex-1 items-center gap-4 pt-[30px]">{children}</div>
       <nav aria-label={SHELL_COPY.navLabel}>
-        <ul className="flex items-center gap-2">
+        <ul className="m-0 flex list-none items-start gap-3.5 p-0">
           {SHELL_ROUTES.map((route) => (
             <li key={route}>
-              <PressableLink
-                href={HREFS[route]}
-                variant={route === current ? "secondary" : "ghost"}
-                size="sm"
-                aria-current={route === current ? "page" : undefined}
-              >
+              <Link href={HREFS[route]} className={`${kitFontVariable} ${plain.sign} ${route === current ? plain.here : ""}`} aria-current={route === current ? "page" : undefined}>
                 {SHELL_COPY.nav[route]}
-              </PressableLink>
+              </Link>
             </li>
           ))}
         </ul>

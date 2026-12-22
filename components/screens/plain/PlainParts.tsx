@@ -6,6 +6,7 @@
 import type { ReactElement, ReactNode } from "react";
 /* The pictures are small webp stills chosen by media query; next/image would add a runtime for no gain here. */
 /* eslint-disable @next/next/no-img-element */
+import { kitFontVariable } from "@/lib/ui/kitFont";
 import styles from "./plain.module.css";
 
 /** A 1 x 1 picture: below 1024 px the page shows the narrow-window page, so the big picture must not load there. */
@@ -41,7 +42,7 @@ export function BossyPhoto({ className }: { readonly className?: string }): Reac
 /** The narrow-window page (a phone, a small tablet): the island, Bossy and the words, at any width under 1024 px. */
 export function PhoneNotice({ headingId, heading, children }: { readonly headingId?: string; readonly heading: string; readonly children?: ReactNode }): ReactElement {
   return (
-    <div className={`${styles.page} ${styles.phone}`}>
+    <div className={`${kitFontVariable} ${styles.page} ${styles.phone}`}>
       <div className={`${styles.sky} ${styles.skyPhone}`} aria-hidden="true">
         <img src="/plain/phone.webp" alt="" width={780} height={1688} loading="lazy" />
       </div>

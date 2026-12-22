@@ -6,10 +6,11 @@
 // the console: the error object is handed to the framework, which reports it.
 import { BossyPhoto, Sky } from "@/components/screens/plain/PlainParts";
 import styles from "@/components/screens/plain/plain.module.css";
+import { kitFontVariable } from "@/lib/ui/kitFont";
 
 export default function ErrorBoundary({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
   return (
-    <div className={styles.page}>
+    <div className={`${kitFontVariable} ${styles.page}`}>
       <Sky narrow />
       <main id="main" className={styles.stage}>
         <div className={`${styles.board} ${styles.stageBoard}`}>

@@ -2,7 +2,7 @@
    (2026-12-22): paper on the clipboard beside the living island. Every value is the Foreman's kit's own
    (components/screens/kit/kit.module.css). Static: no motion. Text sizes are rem, so the Settings text size applies. */
 
-.page {
+.page, .sign {
   --ink: #2B1D14;
   --paper: #FAF4E6;
   --paper-rule: #DDD3BE;
@@ -22,6 +22,8 @@
   --track: #3A2618;
   --display: var(--font-fredoka, Fredoka), ui-rounded, 'Arial Rounded MT Bold', system-ui, sans-serif;
   --sans: var(--font-instrument-sans, 'Instrument Sans'), system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+.page {
   position: relative;
   min-height: 100dvh;
   color: var(--ink);
@@ -71,6 +73,7 @@
   text-decoration: none;
   pointer-events: auto;
 }
+.sign, .sign::before, .sign::after { box-sizing: border-box; }
 .sign::before, .sign::after {
   content: '';
   position: absolute;
@@ -84,7 +87,9 @@
 .sign::before { left: 12px; }
 .sign::after { right: 12px; }
 .word { font-size: 1.375rem; font-weight: 700; padding: 0 22px; }
-.here { background: var(--yellow); color: var(--ink); text-shadow: none; }
+.here { background: var(--yellow); color: var(--ink); text-shadow: none; transform: translateY(3px); box-shadow: 0 1px 0 #2B1D14, inset 0 3px 0 rgba(43, 29, 20, 0.28); }
+.sign:focus-visible { outline: 3px solid #2B1D14; outline-offset: 3px; box-shadow: 0 0 0 3px #FFF6E3; }
+.sign.here:focus-visible { box-shadow: 0 0 0 3px #FFF6E3; }
 .skip { position: fixed; z-index: 9; top: 8px; left: 8px; transform: translateY(-80px); min-height: 44px; display: inline-flex; align-items: center; padding: 0 18px; background: var(--paper); border: 3px solid var(--ink); border-radius: 5px; font: 700 1rem var(--display); color: var(--ink); }
 .skip:focus { transform: none; }
 
@@ -192,7 +197,7 @@
 .slider { display: block; }
 .sliderTop { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
 .val { font: 700 1.125rem/1.2 var(--display); font-variant-numeric: tabular-nums; }
-.hit { position: relative; height: 44px; margin-top: -4px; touch-action: none; cursor: pointer; user-select: none; }
+.hit { position: relative; height: 44px; margin-top: 2px; touch-action: none; cursor: pointer; user-select: none; }
 .rail { position: absolute; left: 0; right: 0; top: 19px; height: 14px; border-radius: 3px; background: var(--track); border: 2px solid var(--ink); overflow: hidden; }
 .rail i { display: block; height: 100%; background: var(--yellow); }
 .knob { position: absolute; top: 3px; width: 26px; height: 38px; margin-left: -13px; border: 3px solid var(--ink); border-radius: 5px; background: var(--plank); box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.22), 0 3px 0 var(--ink); }

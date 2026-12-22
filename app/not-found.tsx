@@ -7,12 +7,13 @@ import type { ReactElement } from "react";
 import Link from "next/link";
 import { BossyPhoto, Sky } from "@/components/screens/plain/PlainParts";
 import styles from "@/components/screens/plain/plain.module.css";
+import { kitFontVariable } from "@/lib/ui/kitFont";
 
 export const metadata: Metadata = { title: "Aetherscript" };
 
 export default function NotFound(): ReactElement {
   return (
-    <div className={styles.page}>
+    <div className={`${kitFontVariable} ${styles.page}`}>
       <Sky narrow />
       <main id="main" className={styles.stage}>
         <div className={`${styles.board} ${styles.stageBoard}`}>

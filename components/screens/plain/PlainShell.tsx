@@ -6,6 +6,7 @@
  */
 import Link from "next/link";
 import type { ReactElement, ReactNode } from "react";
+import { kitFontVariable } from "@/lib/ui/kitFont";
 import { DsRoot } from "@/components/ui/DsRoot";
 import { SHELL_COPY } from "../copy";
 import { PrefsSync } from "../PrefsSync";
@@ -29,7 +30,7 @@ export interface PlainShellProps {
 
 export function PlainShell({ current, island, children }: PlainShellProps): ReactElement {
   return (
-    <DsRoot className={`${styles.page} ${styles.shell}`}>
+    <DsRoot className={`${kitFontVariable} ${styles.page} ${styles.shell}`}>
       <PrefsSync />
       <TextScaleSync />
       <a href="#main" className={styles.skip}>

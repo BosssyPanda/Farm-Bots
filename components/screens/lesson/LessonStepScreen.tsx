@@ -332,7 +332,9 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
         island={{ kicker: KIT_COPY.islandKicker, name: island.name }}
         objective={{
           objective: step.goal,
-          hint: null,
+          hints: [],
+          hintsOpen: 1,
+          onNextHint: () => undefined,
           hintOpen: false,
           onHintToggle: () => undefined,
           walk: { label: stepOfTotal(index + 1, lesson.steps.length), pegs, title: step.title, onBack: index > 0 ? goBack : null, ibTag: ibTag(lesson.concept, lesson.hl) },

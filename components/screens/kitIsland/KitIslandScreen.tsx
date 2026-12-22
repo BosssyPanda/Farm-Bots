@@ -31,6 +31,7 @@ import { selectSkyCycle, selectSkyTime, selectSkyWeather, setCycle, setTime, set
 import { codeFontFamily } from "@/lib/ui/fonts";
 import { kitBoard, type KitBoard } from "@/lib/ui/kit/board";
 import type { KitChallenge } from "@/lib/ui/kit/challenge";
+import { useHintLadder, type HintLadder } from "@/lib/ui/kit/hintLadder";
 import { openingFiles } from "@/lib/ui/kit/openingCode";
 import { useClipboardFold, type ClipboardFold } from "@/lib/ui/kit/useClipboardFold";
 import { useScreenKeys } from "@/lib/ui/kit/useScreenKeys";
@@ -172,7 +173,7 @@ function useKitKeys(model: KitViewModel, run: KitRun, panels: Panels, fold: Clip
     {
       letters: true,
       blocked: false,
-      hasHint: model.objective !== null && model.objective.hint !== null,
+      hasHint: model.objective !== null && model.objective.hints.length > 0,
       popoverOpen: panels.hintOpen || panels.skyOpen,
       resultsOpen: results.open,
       canRun: model.runBlock === null && !results.celebrating,
@@ -231,15 +232,17 @@ interface ScreenParts {
   /** Next challenge on the results sheet; null on the island's last challenge. */
   readonly onNext: (() => void) | null;
   readonly board: KitBoard | null;
+  /** The hint note's open hints for this challenge (lib/ui/kit/hintLadder.ts). */
+  readonly ladder: HintLadder;
 }
 
-function screenProps({ model, run, panels, code, sky, muted, results, onNext, board }: ScreenParts): KitScreenProps {
+function screenProps({ model, run, panels, code, sky, muted, results, onNext, board, ladder }: ScreenParts): KitScreenProps {
   const ticket = model.objective;
   if (ticket === null) throw new Error("the island kit screen has no objective to show");
   const plank = results.celebrating ? CELEBRATION_PLANK : plankOf(model);
   return {
     island: { kicker: KIT_COPY.islandKicker, name: model.island.name },
-    objective: { objective: ticket.sign, hint: ticket.hint, hintOpen: panels.hintOpen, onHintToggle: panels.toggleHint },
+    objective: { objective: ticket.sign, hints: ticket.hints, hintsOpen: ladder.open, onNextHint: ladder.next, hintOpen: panels.hintOpen, onHintToggle: panels.toggleHint },
     level: model.level,
     coins: model.coins,
     crops: model.cropsThisRun,
@@ -287,9 +290,10 @@ export function KitIslandScreen({ island, challenges, challengeParam, kitKind, o
   const sky = useSky(panels);
   const muted = useSettingsStore(selectMuted);
   const board = useBoard(objective);
+  const ladder = useHintLadder(objective.id, objective.hints.length);
   return (
     <div ref={root} data-kit-island={island.id}>
-      <KitScreen {...screenProps({ model, run, panels, code, sky, muted, results, onNext, board })} />
+      <KitScreen {...screenProps({ model, run, panels, code, sky, muted, results, onNext, board, ladder })} />
     </div>
   );
 }

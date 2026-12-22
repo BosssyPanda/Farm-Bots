@@ -9,7 +9,8 @@ export const KIT_COPY = {
   hintButton: "Hint",
   hintDialog: "Hint",
   hintObjectiveKicker: "Objective",
-  hintKicker: "Hint",
+  /** APPROVED (founder, 2026-12-22, "Use them all (rec)"): the mini button that opens the next hint. */
+  nextHint: "Next hint",
   skyButton: "Sky",
   skyDialog: "Sky and weather",
   timeLabel: "Time of day",
@@ -97,6 +98,11 @@ export const KIT_COPY = {
   /** DRAFT: the walk's accessible name. */
   walkGroup: "Lesson steps",
 } as const;
+
+/** APPROVED (founder, 2026-12-22): a hint's heading on the hint note, "Hint 1 of 3". */
+export function hintHeading(n: number, total: number): string {
+  return `Hint ${n} of ${total}`;
+}
 
 /** APPROVED (founder, 2026-12-22, "IB words + small tag (rec)"): the tag on the lesson sign, "IB B2.4.1 · SL" (or HL). */
 export function ibTag(code: string, hl: boolean): string {

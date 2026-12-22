@@ -1532,3 +1532,11 @@
   .choices[data-attention='true'] .choice:not(:disabled)::before { animation: kit-attention 1.6s ease-in-out infinite; }
 }
 @keyframes kit-attention { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+
+/* Founder 2026-12-22: the hint note stacks the opened hints, newest last, and scrolls inside the window when it is long. */
+.pop-hint { max-height: calc(100vh - 200px); overflow-y: auto; overscroll-behavior: contain; }
+.hint-item .pop-body { margin-bottom: 0; }
+.hint-item + .hint-item, .hint-item + .hint-next { margin-top: 12px; }
+.hint-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.hint-code { font-family: var(--mono); font-size: 13px; line-height: 1.45; }
+.hint-item:focus-visible { outline-offset: -3px; box-shadow: inset 0 0 0 3px #FFF6E3; }

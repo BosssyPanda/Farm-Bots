@@ -59,7 +59,7 @@ function withStdout(base: RunResponseV2, stdout: string, stdoutTruncated: boolea
 }
 
 describe("buildKitViewModel: what the screen shows", () => {
-  it("names the island it is given and the objective: its title, its sign text and its first hint", () => {
+  it("names the island it is given and the objective: its title, its sign text and its hints", () => {
     const objective = getObjective("harvest-til-done");
     const model = buildKitViewModel(input());
     expect(model.island).toEqual(HOME_FARM);
@@ -67,7 +67,7 @@ describe("buildKitViewModel: what the screen shows", () => {
       id: "harvest-til-done",
       title: objective.title,
       sign: objectiveSignText(objective),
-      hint: objective.hints[0],
+      hints: objective.hints,
     });
     expect(buildKitViewModel(input({ island: MARKET_TOWN, objective: null })).island).toEqual(MARKET_TOWN);
   });

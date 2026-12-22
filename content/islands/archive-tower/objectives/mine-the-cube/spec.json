@@ -1,0 +1,57 @@
+{
+  "id": "mine-the-cube",
+  "title": "Mine the Cube",
+  "ib": {
+    "primary": "A3.4.3",
+    "subskills": [
+      "slice a table of sales by month",
+      "roll a table up by shop",
+      "flag values far from the average"
+    ]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    {
+      "kind": "requiresMethod",
+      "method": "slice",
+      "params": [
+        "int[][]",
+        "int"
+      ],
+      "returns": "int",
+      "caller": "harness"
+    },
+    {
+      "kind": "requiresMethod",
+      "method": "rollUp",
+      "params": [
+        "int[][]",
+        "int"
+      ],
+      "returns": "int",
+      "caller": "harness"
+    },
+    {
+      "kind": "requiresMethod",
+      "method": "countAnomalies",
+      "params": [
+        "int[]",
+        "int"
+      ],
+      "returns": "int",
+      "caller": "harness"
+    }
+  ],
+  "roots": [],
+  "hints": [
+    "Slice and roll up add cells of the table in different directions. 1 keeps the month fixed and visits every shop. The other keeps the shop fixed and visits every month.",
+    "Use a loop and a total. For slice, loop over the shops and add sales[shop][month]. For roll up, loop over the months. For anomalies, work out the average first, then count the values far from it.",
+    "int average = sum / values.________;\nif (Math.abs(values[i] - average) > ________) {\n    odd++;\n}\n...\ntotal = total + sales[________][month];"
+  ],
+  "starter": {
+    "fails": "slice-right"
+  },
+  "fakes": []
+}

@@ -1,0 +1,52 @@
+{
+  "id": "A3.4.3/tweak",
+  "kind": "tweak",
+  "concept": "A3.4.3",
+  "title": "Roll Up From the Start",
+  "wrapper": "none",
+  "goal": "The method rollUp totals 1 shop across all months, but it skips the first month. Change 1 number so that every month is added.",
+  "hints": [
+    "Look at the number where the loop on month starts. Which place holds the first month?"
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "rollUp",
+      "params": [
+        "int[][]",
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int[][]",
+          "rows": [
+            2,
+            3
+          ],
+          "cols": [
+            4,
+            6
+          ],
+          "min": 1,
+          "max": 9
+        },
+        {
+          "kind": "int",
+          "min": 0,
+          "max": 1
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  }
+}

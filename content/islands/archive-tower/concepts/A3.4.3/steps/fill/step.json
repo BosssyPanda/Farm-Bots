@@ -1,0 +1,69 @@
+{
+  "id": "A3.4.3/fill",
+  "kind": "fill",
+  "concept": "A3.4.3",
+  "title": "Spot the Odd Value",
+  "wrapper": "none",
+  "goal": "The method countAnomalies counts the values more than maxGap away from the average. Fill the blanks: what to divide by, what to compare with and the counter.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "countAnomalies",
+    "params": [
+      "int[]",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        20,
+        22,
+        21,
+        80,
+        19,
+        20
+      ],
+      15
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "values.length"
+      ],
+      "wrong": [
+        {
+          "form": "values.length - 1",
+          "reason": "That divides by 1 too few. Every value counts, so divide by how many values there are."
+        }
+      ],
+      "otherwise": "The average divides the total by how many values there are. Type the length of values."
+    },
+    {
+      "accepted": [
+        "average"
+      ],
+      "wrong": [
+        {
+          "form": "sum",
+          "reason": "sum is the total of all values, not a typical one. Compare each value with the average."
+        }
+      ],
+      "otherwise": "A value is odd when it is far from the typical value. Type the variable that holds the average."
+    },
+    {
+      "accepted": [
+        "odd"
+      ],
+      "wrong": [
+        {
+          "form": "sum",
+          "reason": "That changes the total after the average is made, and the count stays at 0. Type the variable that counts."
+        }
+      ],
+      "otherwise": "Each odd value adds 1 to a count. Type the variable that the method returns."
+    }
+  ]
+}

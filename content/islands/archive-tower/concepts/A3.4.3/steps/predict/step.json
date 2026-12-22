@@ -1,0 +1,68 @@
+{
+  "id": "A3.4.3/predict",
+  "kind": "predict",
+  "concept": "A3.4.3",
+  "title": "Cut the Cube",
+  "wrapper": "none",
+  "goal": "The method slice works on a table of 3 shops and 3 months: {{3, 1, 4}, {2, 5, 1}, {6, 2, 7}}. The farm calls slice with month 2.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "slice",
+    "params": [
+      "int[][]",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        [
+          3,
+          1,
+          4
+        ],
+        [
+          2,
+          5,
+          1
+        ],
+        [
+          6,
+          2,
+          7
+        ]
+      ],
+      2
+    ]
+  },
+  "question": {
+    "text": "What does slice return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "12",
+        "value": 12
+      },
+      {
+        "text": "8",
+        "value": 8,
+        "slip": "8 adds the row of shop 0. A slice fixes the month and adds down 1 column."
+      },
+      {
+        "text": "7",
+        "value": 7,
+        "slip": "7 is the value of the last shop only. The loop adds 1 value from every shop."
+      },
+      {
+        "text": "15",
+        "value": 15,
+        "slip": "15 adds the row of shop 2. In sales[shop][month] the loop changes the first index."
+      }
+    ]
+  }
+}

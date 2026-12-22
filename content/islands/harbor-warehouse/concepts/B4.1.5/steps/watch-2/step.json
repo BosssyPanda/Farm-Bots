@@ -1,0 +1,12 @@
+{
+  "id": "B4.1.5/watch-2",
+  "kind": "watch",
+  "concept": "B4.1.5",
+  "title": "Plant on Flagged Labels",
+  "wrapper": "none",
+  "goal": "Watch Bossy walk the labels 9, 6, 4, 9, 1. He plants only when the set holds the label. 9 was added twice, so size is 2.",
+  "field": {
+    "width": 6,
+    "height": 1
+  }
+}

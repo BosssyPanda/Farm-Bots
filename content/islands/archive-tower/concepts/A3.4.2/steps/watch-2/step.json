@@ -1,0 +1,12 @@
+{
+  "id": "A3.4.2/watch-2",
+  "kind": "watch",
+  "concept": "A3.4.2",
+  "title": "Add a New Day",
+  "wrapper": "strategy-body",
+  "goal": "The history holds 3 days: 4, 6 and 3. A 4th day, with the value 8, goes in the next free place. Bossy plants wheat on the 3 old days and a pumpkin on the new day.",
+  "field": {
+    "width": 5,
+    "height": 1
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "id": "A2.3.1/watch-2",
+  "kind": "watch",
+  "concept": "A2.3.1",
+  "title": "A Reply Comes Back",
+  "wrapper": "strategy-body",
+  "goal": "4 hosts share 1 public address, each on its own port. A reply arrives for port 5003. Corn marks the host that gets it, and wheat marks the others.",
+  "field": {
+    "width": 5,
+    "height": 1
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "id": "A2.2.2/watch-2",
+  "kind": "watch",
+  "concept": "A2.2.2",
+  "title": "A Name Not Listed",
+  "wrapper": "strategy-body",
+  "goal": "The name server looks for the name 7, but the table does not hold it. Carrot marks an entry that does not match. The answer stays -1, the sign for not found.",
+  "field": {
+    "width": 5,
+    "height": 1
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "id": "A4.3.5/watch-2",
+  "kind": "watch",
+  "concept": "A4.3.5",
+  "title": "Pairs and Singles",
+  "wrapper": "strategy-body",
+  "goal": "Bossy checks 1 basket on each tile. Bossy plants corn when the basket holds item 2 and item 3. The empty basket {} has no items to check.",
+  "field": {
+    "width": 7,
+    "height": 1
+  }
+}

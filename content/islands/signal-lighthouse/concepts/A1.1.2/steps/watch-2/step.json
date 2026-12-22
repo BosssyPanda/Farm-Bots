@@ -1,0 +1,12 @@
+{
+  "id": "A1.1.2/watch-2",
+  "kind": "watch",
+  "concept": "A1.1.2",
+  "title": "A Short Last Round",
+  "wrapper": "strategy-body",
+  "goal": "Bossy brightens 7 pixels, 3 at a time. Watch round and pixels done. In round 3 only 1 pixel is left, so only 1 core works.",
+  "field": {
+    "width": 9,
+    "height": 1
+  }
+}

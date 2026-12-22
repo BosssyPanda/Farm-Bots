@@ -1,0 +1,18 @@
+{
+  "id": "A3.2.2/watch-2",
+  "kind": "watch",
+  "concept": "A3.2.2",
+  "title": "Both Sides Repeat",
+  "mode": "read",
+  "goal": "Sorted by patch_id, patches 1 and 4 show twice. Helper 1 shows 3 times: this is many-to-many.",
+  "beats": [
+    {
+      "mark": "ORDER BY patch_id, day",
+      "say": "ORDER BY puts the shifts of 1 patch together. Patch 1 has 2 shifts, from helpers 5 and 1."
+    },
+    {
+      "mark": "SELECT patch_id, helper_id, day",
+      "say": "Helper 1 shows on patches 1, 4 and 6. A patch has many helpers, and a helper works many patches."
+    }
+  ]
+}

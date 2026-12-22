@@ -1,0 +1,12 @@
+{
+  "id": "A2.3.4/watch-2",
+  "kind": "watch",
+  "concept": "A2.3.4",
+  "title": "Every Route Works",
+  "wrapper": "strategy-body",
+  "goal": "All 4 routes work. Each tile is 1 route. Wheat marks route 0, which the static router always uses. Corn marks the cheapest route, which the dynamic router picks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  }
+}

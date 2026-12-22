@@ -1,0 +1,12 @@
+{
+  "id": "B4.1.3/watch-2",
+  "kind": "watch",
+  "concept": "B4.1.3",
+  "title": "A Ring of 2",
+  "wrapper": "none",
+  "goal": "Watch Bossy in a ring of only 2 nodes. Following next 3 times lands on 2. Following prev once goes back to 8.",
+  "field": {
+    "width": 6,
+    "height": 1
+  }
+}

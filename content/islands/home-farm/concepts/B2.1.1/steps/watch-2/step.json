@@ -1,0 +1,20 @@
+{
+  "id": "B2.1.1/watch-2",
+  "kind": "watch",
+  "concept": "B2.1.1",
+  "title": "Carry It Across",
+  "wrapper": "strategy-body",
+  "goal": "Watch Bossy. The pumpkin leaves (0, 0) and the variable carried keeps it while Bossy walks 2 tiles. Then Bossy plants it, walks 1 more tile and plants it again.",
+  "field": {
+    "width": 4,
+    "height": 1,
+    "crops": [
+      {
+        "x": 0,
+        "y": 0,
+        "crop": "PUMPKIN",
+        "ripe": true
+      }
+    ]
+  }
+}

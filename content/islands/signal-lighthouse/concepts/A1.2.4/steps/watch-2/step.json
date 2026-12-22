@@ -1,0 +1,12 @@
+{
+  "id": "A1.2.4/watch-2",
+  "kind": "watch",
+  "concept": "A1.2.4",
+  "title": "A Circuit With NOT",
+  "wrapper": "strategy-body",
+  "goal": "Watch Bossy walk the 8 rows of NOT A AND (B OR C). Wheat marks the rows where out is true. A is 1 in the last 4 rows, so they stay empty.",
+  "field": {
+    "width": 9,
+    "height": 1
+  }
+}

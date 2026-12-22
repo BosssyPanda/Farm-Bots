@@ -1,0 +1,12 @@
+{
+  "id": "A4.3.7/watch-2",
+  "kind": "watch",
+  "concept": "A4.3.7",
+  "title": "Stop at a Match",
+  "wrapper": "strategy-body",
+  "goal": "Each tile is 1 generation of seeds. best is the top fitness of that generation. Bossy plants wheat until a seed matches all 5 genes, then he stops.",
+  "field": {
+    "width": 6,
+    "height": 1
+  }
+}

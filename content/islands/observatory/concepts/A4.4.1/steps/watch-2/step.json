@@ -1,0 +1,12 @@
+{
+  "id": "A4.4.1/watch-2",
+  "kind": "watch",
+  "concept": "A4.4.1",
+  "title": "2 Equal Rates",
+  "wrapper": "strategy-body",
+  "goal": "6 requests come from Hill and Dale. Bossy plants wheat where the rule said yes. At the end, watch the 2 rates: they are the same.",
+  "field": {
+    "width": 7,
+    "height": 1
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "id": "A1.2.2/watch-2",
+  "kind": "watch",
+  "concept": "A1.2.2",
+  "title": "Letters Move Up",
+  "wrapper": "strategy-body",
+  "goal": "Bossy shifts each letter of cat up by 1 code. The letter c has code 99, so it becomes code 100, the letter d. Watch shifted grow into dbu.",
+  "field": {
+    "width": 6,
+    "height": 1
+  }
+}

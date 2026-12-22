@@ -1,0 +1,12 @@
+{
+  "id": "A4.2.3/watch-2",
+  "kind": "watch",
+  "concept": "A4.2.3",
+  "title": "Most Cells Stay Empty",
+  "wrapper": "strategy-body",
+  "goal": "3 features with 2 bands each make 8 cells. 6 data points fall into them. Each tile is 1 cell. Bossy plants wheat only in a cell that holds data.",
+  "field": {
+    "width": 9,
+    "height": 1
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "id": "B3.2.3/watch-2",
+  "kind": "watch",
+  "concept": "B3.2.3",
+  "title": "2 Patches, 1 Sow",
+  "wrapper": "none",
+  "goal": "sow is written once in Patch. Each subclass answers crop() in its own way, so the first patch is wheat and the second is pumpkin.",
+  "field": {
+    "width": 7,
+    "height": 1
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "id": "B4.1.6/watch-2",
+  "kind": "watch",
+  "concept": "B4.1.6",
+  "title": "2 Keys, 1 Bucket",
+  "wrapper": "none",
+  "goal": "Watch Bossy hash PEAR and PLUM into 6 buckets, using only the first letter. Both keys give bucket 2, a collision. PLUM takes the next free bucket, 3.",
+  "field": {
+    "width": 6,
+    "height": 1
+  }
+}

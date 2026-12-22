@@ -1,0 +1,18 @@
+{
+  "id": "A3.2.5/watch-2",
+  "kind": "watch",
+  "concept": "A3.2.5",
+  "title": "1 Value in Each Cell",
+  "mode": "write",
+  "goal": "Every cell holds 1 crop now. WHERE finds all 3 Corn patches, because Hill Top and Creek Bend each have a Corn row.",
+  "beats": [
+    {
+      "mark": "VALUES ('Hill Top', 'Corn')",
+      "say": "Hill Top grows 2 crops, so it gets 2 rows. Each cell holds 1 value."
+    },
+    {
+      "mark": "WHERE crop = 'Corn'",
+      "say": "WHERE can compare the whole cell now. Every patch with a Corn row is found."
+    }
+  ]
+}

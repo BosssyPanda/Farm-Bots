@@ -1,0 +1,12 @@
+{
+  "id": "A1.3.6/watch-2",
+  "kind": "watch",
+  "concept": "A1.3.6",
+  "title": "Past the Target",
+  "wrapper": "strategy-body",
+  "goal": "Watch Bossy walk to tile 6, as if a gust pushed him past the target 2. The error is negative, so the controller sends him west.",
+  "field": {
+    "width": 8,
+    "height": 1
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "id": "B2.4.2/watch-2",
+  "kind": "watch",
+  "concept": "B2.4.2",
+  "title": "The Price Is Missing",
+  "wrapper": "strategy-body",
+  "goal": "Bossy looks for 20, but no price is 20. The if is never true, so Bossy walks past all 5 tiles and plants no corn. index stays -1.",
+  "field": {
+    "width": 6,
+    "height": 1
+  }
+}

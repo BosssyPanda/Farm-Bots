@@ -1,0 +1,12 @@
+{
+  "id": "A2.2.3/watch-2",
+  "kind": "watch",
+  "concept": "A2.2.3",
+  "title": "An Uneven Share",
+  "wrapper": "strategy-body",
+  "goal": "5 requests reach 4 peers and cannot share equally, so peer 0 answers 2. Corn marks a peer with 2 requests. Wheat marks a peer with 1.",
+  "field": {
+    "width": 5,
+    "height": 1
+  }
+}

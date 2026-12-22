@@ -1,0 +1,12 @@
+{
+  "id": "B3.2.1/watch-2",
+  "kind": "watch",
+  "concept": "B3.2.1",
+  "title": "Inherited and New",
+  "wrapper": "none",
+  "goal": "Watch Bossy. Sower does not override work, so it uses the work of Machine as it is. Sower adds sow, which Machine lacks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  }
+}

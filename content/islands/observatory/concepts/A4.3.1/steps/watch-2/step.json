@@ -1,0 +1,12 @@
+{
+  "id": "A4.3.1/watch-2",
+  "kind": "watch",
+  "concept": "A4.3.1",
+  "title": "A Falling Line",
+  "wrapper": "strategy-body",
+  "goal": "Bossy's x is the frost, from 0 to 2. He goes down harvest tiles and plants. The slope is negative, so the wheat tiles sit higher as frost rises.",
+  "field": {
+    "width": 4,
+    "height": 6
+  }
+}

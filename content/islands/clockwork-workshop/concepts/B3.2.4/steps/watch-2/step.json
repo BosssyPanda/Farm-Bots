@@ -1,0 +1,12 @@
+{
+  "id": "B3.2.4/watch-2",
+  "kind": "watch",
+  "concept": "B3.2.4",
+  "title": "Sharing Between Classes",
+  "wrapper": "none",
+  "goal": "Digger and Seeder are handed the same Tally. Watch jobs count 1, 2, 3, 4: both classes add to the 1 shared Tally.",
+  "field": {
+    "width": 5,
+    "height": 1
+  }
+}

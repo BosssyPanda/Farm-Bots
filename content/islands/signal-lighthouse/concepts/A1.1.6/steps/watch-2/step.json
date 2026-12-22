@@ -1,0 +1,12 @@
+{
+  "id": "A1.1.6/watch-2",
+  "kind": "watch",
+  "concept": "A1.1.6",
+  "title": "Empty Cycles First",
+  "wrapper": "strategy-body",
+  "goal": "A pipeline has 3 stages and 4 instructions. Bossy plants carrot in the cycles when nothing has finished yet, then wheat. Without a pipeline it would take 12 cycles.",
+  "field": {
+    "width": 9,
+    "height": 1
+  }
+}

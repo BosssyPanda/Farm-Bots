@@ -1,0 +1,12 @@
+{
+  "id": "A1.3.2/watch-2",
+  "kind": "watch",
+  "concept": "A1.3.2",
+  "title": "The Last Hole",
+  "wrapper": "strategy-body",
+  "goal": "Watch Bossy check 4 holes for a program of size 6. The first 3 are too small, so found stays -1 until the last hole.",
+  "field": {
+    "width": 5,
+    "height": 1
+  }
+}

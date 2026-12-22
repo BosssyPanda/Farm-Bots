@@ -1,0 +1,12 @@
+{
+  "id": "A4.1.2/watch-2",
+  "kind": "watch",
+  "concept": "A4.1.2",
+  "title": "The Last Round Is Not Full",
+  "wrapper": "strategy-body",
+  "goal": "A job has 6 operations and the device has 4 units. Bossy plants wheat for each operation. Round 2 has only 2 operations, and it still counts as a whole round.",
+  "field": {
+    "width": 7,
+    "height": 1
+  }
+}

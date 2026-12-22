@@ -1,0 +1,12 @@
+{
+  "id": "A1.3.1/watch-2",
+  "kind": "watch",
+  "concept": "A1.3.1",
+  "title": "The Big App First",
+  "wrapper": "strategy-body",
+  "goal": "Watch app 0 ask for 7 units when only 5 exist. The system refuses it, so free stays 5 and Bossy plants nothing. The next 2 apps fit.",
+  "field": {
+    "width": 4,
+    "height": 1
+  }
+}

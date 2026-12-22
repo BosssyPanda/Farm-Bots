@@ -1,0 +1,12 @@
+{
+  "id": "A1.1.1/watch-2",
+  "kind": "watch",
+  "concept": "A1.1.1",
+  "title": "A Result Below Zero",
+  "wrapper": "strategy-body",
+  "goal": "Bossy runs 4 instructions. Operation 0 adds and operation 1 subtracts. Watch ac fall below 0 and come back, because each instruction starts from the last result.",
+  "field": {
+    "width": 5,
+    "height": 1
+  }
+}

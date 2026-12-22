@@ -1,0 +1,12 @@
+{
+  "id": "A1.1.4/watch-2",
+  "kind": "watch",
+  "concept": "A1.1.4",
+  "title": "The Cache Never Hits",
+  "wrapper": "strategy-body",
+  "goal": "The cache has 2 slots and the requests are 1, 2, 3, 1, 2, 3. Wheat marks a hit and carrot marks a miss. Every request is a miss.",
+  "field": {
+    "width": 9,
+    "height": 1
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "id": "B2.2.2/watch-2",
+  "kind": "watch",
+  "concept": "B2.2.2",
+  "title": "Replace a Value",
+  "wrapper": "strategy-body",
+  "goal": "The line stock[1] = 2 stores 2 in slot 1, so the 7 is gone. Bossy plants carrot where stock is 4 or less. The length stays 3.",
+  "field": {
+    "width": 4,
+    "height": 1
+  }
+}

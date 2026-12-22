@@ -1,0 +1,12 @@
+{
+  "id": "A4.3.10/watch-2",
+  "kind": "watch",
+  "concept": "A4.3.10",
+  "title": "Perfect on Training",
+  "wrapper": "strategy-body",
+  "goal": "The first 3 plots trained the model. The last 3 are held out. miss is how far the prediction is off. Bossy plants wheat only where miss is 0.",
+  "field": {
+    "width": 7,
+    "height": 1
+  }
+}

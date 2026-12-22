@@ -1,0 +1,18 @@
+{
+  "id": "A3.2.6/watch-2",
+  "kind": "watch",
+  "concept": "A3.2.6",
+  "title": "Join the Pieces Back",
+  "mode": "write",
+  "goal": "The acres now live in acres_info. A JOIN still brings them back beside each harvest, though farm_book has no acres column.",
+  "beats": [
+    {
+      "mark": "ALTER TABLE farm_book DROP COLUMN patch_acres",
+      "say": "The copies of the acres leave farm_book. The facts are safe in acres_info."
+    },
+    {
+      "mark": "JOIN acres_info ON farm_book.patch = acres_info.patch",
+      "say": "JOIN matches each row of farm_book with its patch in acres_info. The acres come back, read from the 1 place that stores them."
+    }
+  ]
+}

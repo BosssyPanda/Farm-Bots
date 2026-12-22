@@ -1,0 +1,12 @@
+{
+  "id": "A3.4.4/watch-2",
+  "kind": "watch",
+  "concept": "A3.4.4",
+  "title": "Keys That Share a Node",
+  "wrapper": "strategy-body",
+  "goal": "Now 4 nodes hold 4 keys. The keys 6, 10 and 14 all give the remainder 2, so Bossy plants 3 wheat in column 2. The key 3 goes to column 3. Column 0 and column 1 stay empty.",
+  "field": {
+    "width": 4,
+    "height": 5
+  }
+}

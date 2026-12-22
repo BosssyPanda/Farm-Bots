@@ -1,0 +1,12 @@
+{
+  "id": "B4.1.2/watch-2",
+  "kind": "watch",
+  "concept": "B4.1.2",
+  "title": "Read Each Value",
+  "wrapper": "none",
+  "goal": "Watch Bossy follow the links of the list 6, 1, 9. At each node before the last, he shows its value and plants. He stops on the last node, where next is null.",
+  "field": {
+    "width": 5,
+    "height": 1
+  }
+}

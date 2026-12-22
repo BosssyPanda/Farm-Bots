@@ -1,0 +1,12 @@
+{
+  "id": "B2.4.1/watch-2",
+  "kind": "watch",
+  "concept": "B2.4.1",
+  "title": "A Square Grid",
+  "wrapper": "strategy-body",
+  "goal": "The grid has 3 rows of 3 elements, so n is 3. The inner loop runs in full 3 times. Bossy takes 9 steps, and steps ends at 9, the same as n * n.",
+  "field": {
+    "width": 10,
+    "height": 1
+  }
+}

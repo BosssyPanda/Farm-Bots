@@ -1,0 +1,12 @@
+{
+  "id": "A2.1.3/watch-2",
+  "kind": "watch",
+  "concept": "A2.1.3",
+  "title": "3 Frames at Once",
+  "wrapper": "strategy-body",
+  "goal": "A switch with 5 ports gets 3 frames. Each tile is 1 port. Wheat marks a port that gets a frame, and the watch send to port shows its number. The first port is port 0.",
+  "field": {
+    "width": 6,
+    "height": 1
+  }
+}

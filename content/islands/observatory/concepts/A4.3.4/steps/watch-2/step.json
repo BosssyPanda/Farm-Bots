@@ -1,0 +1,12 @@
+{
+  "id": "A4.3.4/watch-2",
+  "kind": "watch",
+  "concept": "A4.3.4",
+  "title": "3 Groups",
+  "wrapper": "strategy-body",
+  "goal": "Now k is 3, so there are 3 centres. Each point joins the group of its nearest centre. Watch point and group change on every tile.",
+  "field": {
+    "width": 6,
+    "height": 1
+  }
+}

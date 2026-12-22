@@ -1,0 +1,12 @@
+{
+  "id": "B3.2.2/watch-2",
+  "kind": "watch",
+  "concept": "B3.2.2",
+  "title": "1 Call, 3 Crops",
+  "wrapper": "none",
+  "goal": "Watch Bossy. The loop makes the same call put(drone) on 4 planters. Each real object runs its own put, so the crops differ.",
+  "field": {
+    "width": 5,
+    "height": 1
+  }
+}

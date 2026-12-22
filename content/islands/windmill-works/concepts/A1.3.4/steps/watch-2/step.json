@@ -1,0 +1,12 @@
+{
+  "id": "A1.3.4/watch-2",
+  "kind": "watch",
+  "concept": "A1.3.4",
+  "title": "A Quiet Device",
+  "wrapper": "strategy-body",
+  "goal": "Watch Bossy poll every 4 ticks while the device is quiet. Wheat marks each poll. Only 1 event happens, so interrupts reaches 1.",
+  "field": {
+    "width": 10,
+    "height": 1
+  }
+}

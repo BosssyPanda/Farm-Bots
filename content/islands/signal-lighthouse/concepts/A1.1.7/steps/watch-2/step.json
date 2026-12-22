@@ -1,0 +1,12 @@
+{
+  "id": "A1.1.7/watch-2",
+  "kind": "watch",
+  "concept": "A1.1.7",
+  "title": "The Exact Fit",
+  "wrapper": "strategy-body",
+  "goal": "Bossy saves files on a 10 GB drive. Wheat marks a saved file and carrot marks a skipped file. The 3 GB file brings used to exactly 10 and still fits.",
+  "field": {
+    "width": 9,
+    "height": 1
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "id": "A3.3.6/watch-2",
+  "kind": "watch",
+  "concept": "A3.3.6",
+  "title": "Undo Every Step",
+  "mode": "write",
+  "goal": "ROLLBACK undoes an INSERT and a DELETE too. The new barn is gone and barn 1 is back.",
+  "beats": [
+    {
+      "mark": "INSERT INTO barn (name, bushels) VALUES ('Dock Barn', 40)",
+      "say": "Inside the job, this adds a barn."
+    },
+    {
+      "mark": "DELETE FROM barn WHERE id = 1",
+      "say": "Inside the job, this removes barn 1."
+    },
+    {
+      "mark": "ROLLBACK",
+      "say": "ROLLBACK cancels the whole job. The new barn disappears and barn 1 returns."
+    }
+  ]
+}

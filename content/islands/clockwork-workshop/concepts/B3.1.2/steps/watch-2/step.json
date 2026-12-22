@@ -1,0 +1,12 @@
+{
+  "id": "B3.1.2/watch-2",
+  "kind": "watch",
+  "concept": "B3.1.2",
+  "title": "Reading a Method Line",
+  "wrapper": "none",
+  "goal": "Watch Bossy. The box line + reach(extra: int): int has a parameter and a return type. Java puts each type before its name.",
+  "field": {
+    "width": 6,
+    "height": 1
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "id": "A3.3.1/watch-2",
+  "kind": "watch",
+  "concept": "A3.3.1",
+  "title": "Shape Stays, Rows Change",
+  "mode": "write",
+  "goal": "CREATE TABLE builds the shape once. INSERT and UPDATE then change rows, and the table keeps its 2 columns.",
+  "beats": [
+    {
+      "mark": "CREATE TABLE shed",
+      "say": "This is DDL. It sets the shape of shed: the columns id and name."
+    },
+    {
+      "mark": "INSERT INTO shed (name) VALUES ('Tool Shed')",
+      "say": "This is DML. It adds a row and leaves the shape alone."
+    },
+    {
+      "mark": "UPDATE shed SET name = 'New Shed' WHERE id = 1",
+      "say": "UPDATE is DML too. It changes a fact in row 1, and the table still has the same 2 columns."
+    }
+  ]
+}

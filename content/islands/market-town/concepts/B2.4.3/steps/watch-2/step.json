@@ -1,0 +1,12 @@
+{
+  "id": "B2.4.3/watch-2",
+  "kind": "watch",
+  "concept": "B2.4.3",
+  "title": "Everything Swaps",
+  "wrapper": "strategy-body",
+  "goal": "This list starts in the wrong order, from highest to lowest. Every compare ends in a swap, and Bossy takes 6 steps east for 4 prices. Each pass carries the highest remaining price to the end.",
+  "field": {
+    "width": 7,
+    "height": 1
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "id": "A1.1.8/watch-2",
+  "kind": "watch",
+  "concept": "A1.1.8",
+  "title": "Single Letters Count",
+  "wrapper": "strategy-body",
+  "goal": "Watch the row BPPPPC. Bossy plants corn on the last tile of each run. B and C are runs of length 1, and packed still writes them.",
+  "field": {
+    "width": 7,
+    "height": 1
+  }
+}

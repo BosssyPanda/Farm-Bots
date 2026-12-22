@@ -1,0 +1,12 @@
+{
+  "id": "A4.2.1/watch-2",
+  "kind": "watch",
+  "concept": "A4.2.1",
+  "title": "Drop the Copies",
+  "wrapper": "strategy-body",
+  "goal": "Bossy reads 6 values. He plants wheat unless a reading is the same as the one before it. A tile with no wheat is a copy that was dropped.",
+  "field": {
+    "width": 7,
+    "height": 1
+  }
+}

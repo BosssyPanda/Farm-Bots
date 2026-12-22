@@ -1,0 +1,12 @@
+{
+  "id": "A2.1.5/watch-2",
+  "kind": "watch",
+  "concept": "A2.1.5",
+  "title": "Cut Into Segments",
+  "wrapper": "strategy-body",
+  "goal": "Bossy cuts a message of 70 bytes into segments of at most 30. Each tile is 1 segment. The last segment is shorter, so the watch segment bytes drops to 10.",
+  "field": {
+    "width": 5,
+    "height": 1
+  }
+}

@@ -18,14 +18,15 @@ import { RESTART_HREF } from "@/lib/ui/basics/progress";
 import { restartBasics } from "../basics/BasicsLink";
 import { usePlayHref } from "../basics/PlayLink";
 import { cx } from "@/lib/ui/cx";
+import { kitFontVariable } from "@/lib/ui/kitFont";
 import styles from "./title.module.css";
 
 /** The 3 sizes of the still picture; the browser takes the one that fits the window (made from the live scene itself). */
 const STILLS = Object.freeze([
-  { src: "/title/title-1920x1080.jpg", media: "(min-width: 1700px)" },
-  { src: "/title/title-1440x900.jpg", media: "(min-width: 1200px)" },
+  { src: "/title/title-1920x1080.webp", media: "(min-width: 1700px)" },
+  { src: "/title/title-1440x900.webp", media: "(min-width: 1200px)" },
 ]);
-const STILL_DEFAULT = Object.freeze({ src: "/title/title-1024x768.jpg", width: 1024, height: 768 });
+const STILL_DEFAULT = Object.freeze({ src: "/title/title-1024x768.webp", width: 1024, height: 768 });
 /** The flight takes 1.1 s; if frames stall, the address still opens by 1.2 s. */
 const FLIGHT_LIMIT_MS = 1200;
 
@@ -147,7 +148,7 @@ export function TitleScreen({ play, settings }: TitleScreenProps): ReactElement 
         </picture>
         {policy === "reduce" ? null : <canvas ref={canvasRef} className={styles.canvas} data-live={live} />}
       </div>
-      <div className={styles.planks} data-leaving={leaving}>
+      <div className={cx(kitFontVariable, styles.planks)} data-leaving={leaving}>
         <div className={cx(styles.slot, styles.sideSlot)}>
           <Link href={RESTART_HREF} className={cx(styles.plank, styles.side)} onClick={onBasics}>
             {BASICS_LABEL}

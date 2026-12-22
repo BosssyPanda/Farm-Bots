@@ -54,7 +54,7 @@ const LETTER_ROW_Y = 21;
 const LETTER_Z = -22;
 const LETTER_AZIMUTH = -4 * DEG;
 /** Bossy's size, and how far his feet sit below the letter's top (so he stands on the T, not above it). */
-const BOSSY_SCALE = 3.7;
+const BOSSY_SCALE = 4.2;
 const BOSSY_SIT = -0.54 + 0.04 * BOSSY_SCALE - 0.3 * BOSSY_SCALE - 0.4;
 /** The last letter's squash when Bossy lands on it. */
 const HIT = 0.34;
@@ -253,8 +253,8 @@ export async function mountTitleScene(options: TitleSceneOptions): Promise<Title
   // ---- the order of the show ----
   const lastTop = worldOf(new Vector3(lastLetter.x, lastLetter.y + lastLetter.topM, 0));
   const landAt = DROP_AT + DROP_SECONDS;
-  // Bossy waits above and left of the T, in the picture, then drops onto it.
-  const from = { x: lastTop.x - 9, z: lastTop.z + 5, h: 8 };
+  // Bossy waits out of the picture, above the T, then drops in onto it.
+  const from = { x: lastTop.x - 2, z: lastTop.z + 4, h: 22 };
   bossy.root.scale.setScalar(BOSSY_SCALE);
   bossy.state.yawGoal = LETTER_AZIMUTH;
   bossy.state.yaw = LETTER_AZIMUTH;
@@ -283,8 +283,9 @@ export async function mountTitleScene(options: TitleSceneOptions): Promise<Title
     shadowsDue = true;
   }
 
+  let aspectOverride: number | null = null;
   const stillAspect = (): number => {
-    const aspect = options.stillAspect();
+    const aspect = aspectOverride ?? options.stillAspect();
     return Number.isFinite(aspect) && aspect > 0 ? aspect : TITLE_VIEW.designAspect;
   };
 
@@ -446,10 +447,25 @@ export async function mountTitleScene(options: TitleSceneOptions): Promise<Title
     // The picture tool's hands (dev only): hold the loop, set the show to an exact second or flight position, draw it.
     (window as unknown as { __title: unknown }).__title = {
       hold: () => stop(),
+      aspect: (value: number) => {
+        aspectOverride = value;
+      },
       at: (seconds: number) => {
         advance(Math.max(0, seconds - state.t));
         render(true);
         return { t: Math.round(state.t * 100) / 100, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles };
+      },
+      bench: (frames: number) => {
+        const gl = renderer.getContext();
+        const pixel = new Uint8Array(4);
+        gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+        const started = performance.now();
+        for (let i = 0; i < frames; i += 1) {
+          advance(1 / 60);
+          render(i % settings.shadowEvery === 0);
+        }
+        gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+        return { msPerFrame: Math.round(((performance.now() - started) / frames) * 100) / 100, tier: selectEffectiveTier(useQualityStore.getState()) };
       },
       flight: (progress: number) => {
         state.flightStart = state.t - progress * FLIGHT_SECONDS;

@@ -13,6 +13,8 @@ import { resetShellState, stubShellGlobals } from "./lib/shellEnv";
 
 vi.mock("@/lib/audio/bus", () => ({ getAudioBus: () => ({ playSfx: () => undefined, unlock: async () => "running" }) }));
 vi.mock("@/components/screens/worldStage", () => import("./lib/worldStageMock"));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: () => undefined }), usePathname: () => "/title" }));
+vi.mock("next/font/local", () => ({ default: (options: { readonly variable?: string }) => ({ className: "nf", variable: options.variable ?? "v", style: { fontFamily: "x" } }) }));
 
 beforeEach(() => {
   stubShellGlobals();

@@ -39,7 +39,6 @@ export function createStep(ctx) {
     b.gone = false;
     return b;
   });
-  const top = () => bales.filter((b) => !b.gone).at(-1);
   const halo = k.halo(STX + 0.16, STZ + 0.6, 4.4, 3.2, { parent: R, y: 0.4 });
   halo.visible = false;
   const arrow = k.arrow(STX - 2.3, BASE_Y + 3 * PITCH + 1.0, STZ + 0.9, Math.PI / 2, 0.4, { parent: R });

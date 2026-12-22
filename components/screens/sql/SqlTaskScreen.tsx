@@ -16,7 +16,8 @@ import { KIT_ISLAND_COPY, ofTotal } from "@/components/screens/kitIsland/copy";
 import { usePanels, useSky } from "@/components/screens/kitIsland/KitIslandScreen";
 import { usePublishFieldView } from "@/components/screens/useWorldInsets";
 import { LessonCode, type BlankState } from "@/components/screens/lesson/LessonCode";
-import { Choices, ResultLines, type ResultLine } from "@/components/screens/lesson/LessonSheet";
+import { Choices, ResultLines, answerToneOf, type ResultLine } from "@/components/screens/lesson/LessonSheet";
+import { useAnswerTone } from "@/components/ui/useAnswerTone";
 import { cardHasTabs, ExplainCardBody } from "@/components/screens/explain/ExplainCardBody";
 import { useSheetFocus } from "@/components/screens/explain/useSheetFocus";
 import { cardHandedOn, handCardOn } from "@/lib/ui/explainCards";
@@ -438,6 +439,7 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
                 : SQL_COPY.writeHow;
   const reason = work.runs > 0 || work.solved ? null : how;
   const lines: readonly ResultLine[] = beatSay !== null ? [{ kind: "info", text: beatSay }] : work.lines;
+  useAnswerTone(answerToneOf(lines), work.runs + work.lines.length, id);
   const needsPick = step !== null && step.kind === "predict" && !work.solved && work.picked === null;
   const needsFill = step !== null && step.kind === "fill" && !work.solved && work.values.some((value) => value.trim() === "");
   const watching = step !== null && step.kind === "watch" && work.played && !work.watched;

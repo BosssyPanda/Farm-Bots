@@ -67,6 +67,13 @@ export interface AudioBus {
   /** Call from a pointerdown or keydown handler: creates and resumes the context. */
   unlock(): Promise<UnlockStatus>;
   playSfx(id: SfxId, options?: PlaySfxOptions): PlaySfxStatus;
+  /**
+   * Counts one event of a sound the caller makes itself on the sfx bus (the world's synth): the same gate as playSfx.
+   * "played" means go (and it is counted); anything else means stay silent. Over 12 in a second is dropped, never queued.
+   */
+  admitSfx(): PlaySfxStatus;
+  /** The one context once unlock() has made it (the world's synth builds on it); null before. */
+  context(): AudioContextLike | null;
   /** Ducks music until the returned release runs (idempotent). */
   duck(reason: DuckReason): () => void;
   applySettings(settings: AudioSettings): void;
@@ -217,7 +224,6 @@ class WebAudioBus implements AudioBus {
   private graph: Graph | null = null;
   private available: "unknown" | "unsupported" | "failed" = "unknown";
   private settings: AudioSettings;
-  private resuming: Promise<void> | null = null;
   private recent: readonly number[] = [];
   private played = 0;
   private dropped = 0;
@@ -232,11 +238,9 @@ class WebAudioBus implements AudioBus {
     const graph = this.ensureGraph();
     if (!graph) return this.available === "failed" ? "failed" : "unsupported";
     if (isRunning(graph.context)) return "running";
-    this.resuming ??= graph.context.resume().finally(() => {
-      this.resuming = null;
-    });
+    // Every press asks again: an earlier resume() made on a key the browser does not count as a gesture (Escape) may never settle.
     try {
-      await this.resuming;
+      await graph.context.resume();
     } catch (error) {
       this.lastError = describeError(error);
       return "failed";
@@ -246,6 +250,12 @@ class WebAudioBus implements AudioBus {
 
   playSfx(id: SfxId, options: PlaySfxOptions = {}): PlaySfxStatus {
     const voice = readVoice(options, this.deps.random);
+    const status = this.admitSfx();
+    if (status === "played" && this.graph) SYNTHS[id](this.graph, voice);
+    return status;
+  }
+
+  admitSfx(): PlaySfxStatus {
     const graph = this.graph;
     if (!graph) return this.available === "unknown" ? "locked" : "unsupported";
     if (!isRunning(graph.context)) return "locked";
@@ -258,8 +268,11 @@ class WebAudioBus implements AudioBus {
     }
     this.recent = [...this.recent, now];
     this.played += 1;
-    SYNTHS[id](graph, voice);
     return "played";
+  }
+
+  context(): AudioContextLike | null {
+    return this.graph?.context ?? null;
   }
 
   duck(reason: DuckReason): () => void {

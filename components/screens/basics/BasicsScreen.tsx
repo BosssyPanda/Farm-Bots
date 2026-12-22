@@ -45,6 +45,7 @@ import {
   stepAt,
 } from "@/lib/ui/basics/words";
 import { useKitReduced } from "../kit/useKitReduced";
+import { useAnswerTone } from "@/components/ui/useAnswerTone";
 import { CodeLine } from "./CodeLine";
 import { WordList } from "./WordList";
 import { loadBasicsStage } from "./loadStage";
@@ -103,6 +104,8 @@ export function BasicsScreen({ loadStage = loadBasicsStage }: BasicsScreenProps)
 
   const step = stepAt(state.step);
   const tryKind = step.try.kind;
+  // The soft tone lands with the answer's words (a new answer object each time, even for the same words).
+  useAnswerTone(answer === null ? null : answer.kind, answer, state.step);
 
   /** Moves the state on, keeps it, and stores it. */
   const update = useCallback((change: (current: BasicsState) => BasicsState): BasicsState => {

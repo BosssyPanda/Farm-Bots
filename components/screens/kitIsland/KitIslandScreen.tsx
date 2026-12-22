@@ -39,6 +39,7 @@ import { useClipboardFold, type ClipboardFold } from "@/lib/ui/kit/useClipboardF
 import { useScreenKeys } from "@/lib/ui/kit/useScreenKeys";
 import type { KitIsland, KitViewModel } from "@/lib/ui/kit/viewModel";
 import { useMotionPolicy } from "@/lib/ui/motionPolicy";
+import { useAnswerTone } from "@/components/ui/useAnswerTone";
 import type { RunKitKind } from "@/lib/ui/run/runKit";
 import { useRunKitGetter } from "@/lib/ui/run/runKitContext";
 import { useSaveSnapshot } from "@/lib/ui/saveHooks";
@@ -341,6 +342,8 @@ export function KitIslandScreen({ island, challenges, challengeParam, kitKind, o
   const onNext = useNextChallenge(opened, getKit, root, onBeforeNext);
   const run = useKitRun(island, objective);
   const { model } = run;
+  // The soft tone lands with Right or Not yet on the clipboard: the run state turns passed or not-yet only once Bossy has acted it out.
+  useAnswerTone(model.run.kind === "passed" ? "right" : model.run.kind === "not-yet" ? "wrong" : null, model.run.kind, objective.id);
   const open = useResultsDelay(run.passedRun, useMotionPolicy() === "reduce");
   const results: ResultsState = { open, celebrating: model.results !== null && !open };
   const panels = usePanels();

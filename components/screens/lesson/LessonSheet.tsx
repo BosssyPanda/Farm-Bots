@@ -4,6 +4,7 @@ import { KIT_COPY, choiceName, xpGain } from "@/components/screens/kit/copy";
 import styles from "@/components/screens/kit/kit.module.css";
 import { cx } from "@/lib/ui/cx";
 import type { LessonChoice } from "@/lib/ui/lessonSteps";
+import type { AnswerTone } from "@/lib/audio/worldAudio";
 
 const s = styles;
 
@@ -14,6 +15,12 @@ export interface ResultLine {
   readonly lead?: string;
   /** The XP this line paid; 0 or absent shows no chip. */
   readonly xp?: number;
+}
+
+/** The tone the result lines call for: a Not yet line is wrong, otherwise a Right line is right, a note alone is none. */
+export function answerToneOf(lines: readonly ResultLine[]): AnswerTone | null {
+  if (lines.some((line) => line.kind === "bad")) return "wrong";
+  return lines.some((line) => line.kind === "ok") ? "right" : null;
 }
 
 const TAGS = { bad: KIT_COPY.notYet, ok: KIT_COPY.right, info: KIT_COPY.notGraded } as const;

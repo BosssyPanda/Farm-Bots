@@ -25,7 +25,7 @@ import type { IslandDemo, IslandReply, IslandScene, IslandScreen, IslandStage, I
 import type { IslandWorkerClient } from "./islandWorkerClient";
 import { createLessonStrip, type LessonStrip } from "./lessonStrip";
 import type { ReplayClock } from "./replayDriver";
-import { SILENT_AUDIO } from "./silentAudio";
+import { acquireWorldAudio, type WorldAudio } from "@/lib/audio/worldAudio";
 
 /** main.js: 150 ticks of 1/30 s before the first picture, so smoke, petals and mist are under way. */
 const WARM_UP = Object.freeze({ ticks: 150, dt: 1 / 30 });
@@ -103,7 +103,7 @@ function cropsSignCentre(): { x: number; y: number } | null {
   return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
 }
 
-function hostContext(three: BlockyThree, tweens: Tweens, island: RigIsland | undefined): HostContext {
+function hostContext(three: BlockyThree, tweens: Tweens, island: RigIsland | undefined, audio: WorldAudio): HostContext {
   return {
     scene: three.scene,
     camera: three.camera,
@@ -116,7 +116,7 @@ function hostContext(three: BlockyThree, tweens: Tweens, island: RigIsland | und
     bus: new Emitter(),
     tweens,
     timeline: new Timeline(),
-    audio: SILENT_AUDIO,
+    audio,
     rig: null,
     points: {},
     ui: { counterScreenPos: cropsSignCentre },
@@ -150,8 +150,10 @@ export interface RuntimeStart {
 
 export function startBlockyRuntime(three: BlockyThree, scene: IslandScene, payload: IslandPayload, module: IslandWorldModule, start: RuntimeStart): BlockyRuntime {
   const tweens = new Tweens();
-  const ctx = hostContext(three, tweens, scene.camera);
   const time = { t: 0, dt: 0, frame: 0 };
+  // The world's sound on the game's audio bus: it starts after the warm-up, follows the sky and the camera, and ends with free().
+  const audio = acquireWorldAudio({ armed: false, frame: () => time.frame });
+  const ctx = hostContext(three, tweens, scene.camera, audio);
   const pointer: WorldPointer = { x: 0, y: 0, seen: false };
   const listeners = createListenerLedger();
   trackPointer(three.gl.domElement, pointer, listeners);
@@ -208,13 +210,16 @@ export function startBlockyRuntime(three: BlockyThree, scene: IslandScene, paylo
     env.apply(time.t, dt);
     world.applyEnv(env.env);
     world.update(dt, time.t);
+    audio.update(dt, { night: env.env.night, rain: env.env.rain, wind: env.env.wind, waterfallDist: ctx.points.waterfall === undefined ? Infinity : rig.distanceTo(ctx.points.waterfall), zoom: rig.zoom01 });
     strip?.update(dt);
     looks.update(dt);
     rig.update(dt);
   };
   for (let i = 0; i < WARM_UP.ticks; i += 1) tick(WARM_UP.dt);
   time.frame = 0;
+  audio.arm();
   const free = (): FreeReport => {
+    audio.release();
     strip?.free();
     looks.free();
     return freeRuntime({ ctx, world, rig, env, listeners, unwire });

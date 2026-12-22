@@ -10,4 +10,4 @@ Write a query that lists the crop, the day and the bushels of every harvest from
 - `FROM` names the table to read.
 - `WHERE` keeps only the rows that fit.
 
-Why a relational database? Each fact is stored once, so a new name changes 1 row. The Archive keeps the links true, and 1 query can read both tables. The price: every row of a table has the same columns, the tables must be planned first, and photos or long free text do not fit a table well.
+Why a relational database? Each fact is stored once, so a new name changes 1 row. The Archive keeps the links true, and 1 query can read both tables. The price: every row of a table has the same columns, and the tables must be planned first. Photos and long free text do not fit a table well.

@@ -1,0 +1,53 @@
+{
+  "id": "B2.4.2/fill",
+  "kind": "fill",
+  "concept": "B2.4.2",
+  "title": "Finish the Halving",
+  "wrapper": "none",
+  "goal": "The method find does a binary search on the sorted prices. low and high mark the part still in play. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "find",
+    "params": [
+      "int[]",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        5,
+        12,
+        18,
+        25,
+        31,
+        40,
+        52
+      ],
+      20
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "high"
+      ],
+      "otherwise": "The loop runs while the part in play is not empty. Type the variable that marks the last index in play."
+    },
+    {
+      "accepted": [
+        "mid + 1",
+        "1 + mid"
+      ],
+      "otherwise": "prices[mid] is lower than target, so the target is right of mid. Type mid, a plus sign and 1."
+    },
+    {
+      "accepted": [
+        "mid - 1"
+      ],
+      "otherwise": "prices[mid] is higher than target, so the target is left of mid. Type mid, a minus sign and 1."
+    }
+  ]
+}

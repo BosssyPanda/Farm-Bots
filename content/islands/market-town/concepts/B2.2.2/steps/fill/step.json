@@ -1,0 +1,34 @@
+{
+  "id": "B2.2.2/fill",
+  "kind": "fill",
+  "concept": "B2.2.2",
+  "title": "Add Up the Prices",
+  "wrapper": "none",
+  "goal": "The method total returns all the prices added together. The variable sum starts empty and gains 1 price on each run of the loop. Fill the blanks.",
+  "field": { "width": 5, "height": 1 },
+  "call": { "method": "total", "params": ["int[]"], "returns": "int", "args": [[4, 7, 2]] },
+  "blanks": [
+    {
+      "accepted": ["0"],
+      "wrong": [ { "form": "1", "reason": "A sum of 1 counts a price that is not there. With no prices added yet, the sum is 0." } ],
+      "otherwise": "Nothing has been added yet. Type the number for an empty sum."
+    },
+    {
+      "accepted": ["prices.length"],
+      "wrong": [
+        { "form": "prices.length()", "reason": "An array's length has no brackets after it. Type prices.length." },
+        { "form": "prices.length - 1", "reason": "That stops 1 slot early, so the last price is never added. Stop at the length itself." }
+      ],
+      "otherwise": "The loop must visit every slot. Type the array's name, a dot, then the word for how many slots it has."
+    },
+    {
+      "accepted": ["prices[i]"],
+      "wrong": [
+        { "form": "i", "reason": "i is the slot number, not the price in the slot. Name the array, then put i in brackets." },
+        { "form": "prices", "reason": "prices is the whole array. Add 1 price: name the array, then put i in brackets." },
+        { "form": "prices[0]", "reason": "That adds the first price on every run. Put i in the brackets, so the slot changes." }
+      ],
+      "otherwise": "Add the price in slot i. Type the array's name, then i in square brackets."
+    }
+  ]
+}

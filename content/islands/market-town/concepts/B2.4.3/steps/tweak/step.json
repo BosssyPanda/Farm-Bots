@@ -1,0 +1,49 @@
+{
+  "id": "B2.4.3/tweak",
+  "kind": "tweak",
+  "concept": "B2.4.3",
+  "title": "Flip the Order",
+  "wrapper": "none",
+  "goal": "The method tidy is a bubble sort. It sorts the prices from highest to lowest. Change 1 sign so it sorts them from lowest to highest.",
+  "hints": [
+    "Look at the sign in the if line. A pair of neighbours swaps when the test is true. Which sign makes the lower price end up on the left?"
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "tidy",
+      "params": [
+        "int[]"
+      ],
+      "returns": "int[]",
+      "args": [
+        {
+          "kind": "int[]",
+          "length": [
+            4,
+            8
+          ],
+          "min": 1,
+          "max": 9999
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  },
+  "fakes": [
+    {
+      "name": "still-reversed",
+      "why": "Uses <=, which still swaps when the left price is lower, so the prices end highest first.",
+      "fails": "matches-goal"
+    }
+  ]
+}

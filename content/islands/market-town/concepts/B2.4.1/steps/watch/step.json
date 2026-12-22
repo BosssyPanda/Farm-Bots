@@ -1,0 +1,12 @@
+{
+  "id": "B2.4.1/watch",
+  "kind": "watch",
+  "concept": "B2.4.1",
+  "title": "Count the Steps",
+  "wrapper": "strategy-body",
+  "goal": "Watch Bossy start on (0, 0). The nested loops traverse the 2D array grid, and Bossy takes 1 step east per element. The counter steps counts the work.",
+  "field": {
+    "width": 8,
+    "height": 1
+  }
+}

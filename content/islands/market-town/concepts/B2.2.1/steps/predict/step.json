@@ -1,0 +1,46 @@
+{
+  "id": "B2.2.1/predict",
+  "kind": "predict",
+  "concept": "B2.2.1",
+  "title": "Add, Remove, Set, Get",
+  "wrapper": "none",
+  "goal": "The farm calls the method check. It adds 3 prices to a list, removes 1, changes 1, then reads 1.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "check",
+    "params": [],
+    "returns": "int",
+    "args": []
+  },
+  "question": {
+    "text": "What does check return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "3",
+        "value": 3,
+        "slip": "3 was at index 1 before remove(1) deleted it. The 5 then moved left into index 1. Read get(1) after all the changes."
+      },
+      {
+        "text": "9",
+        "value": 9,
+        "slip": "9 is at index 0 after set(0, 9). get(1) reads index 1, the 2nd element. Trace the list after each line."
+      },
+      {
+        "text": "8",
+        "value": 8,
+        "slip": "8 was replaced by set(0, 9). Index 1 holds the element that moved left after remove(1). Trace the list line by line."
+      },
+      {
+        "text": "5",
+        "value": 5
+      }
+    ]
+  }
+}

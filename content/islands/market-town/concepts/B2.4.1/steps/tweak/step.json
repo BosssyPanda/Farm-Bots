@@ -1,0 +1,45 @@
+{
+  "id": "B2.4.1/tweak",
+  "kind": "tweak",
+  "concept": "B2.4.1",
+  "title": "Halve Each Turn",
+  "wrapper": "none",
+  "goal": "The method halvings counts the turns of a loop that should halve the items each time: halvings(8) is 4. The loop cuts the items to a third each time. Change 1 number.",
+  "hints": [
+    "Look at the number that items is divided by on each turn. How many equal parts does halving make?"
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "halvings",
+      "params": [
+        "int"
+      ],
+      "returns": "long",
+      "args": [
+        {
+          "kind": "int",
+          "min": 20,
+          "max": 1000
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  },
+  "fakes": [
+    {
+      "name": "quarters",
+      "why": "Divides by 4, so it cuts the items to a quarter each time and counts too few turns.",
+      "fails": "matches-goal"
+    }
+  ]
+}

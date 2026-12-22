@@ -1,0 +1,80 @@
+{
+  "id": "B2.4.3/fix",
+  "kind": "fix",
+  "concept": "B2.4.3",
+  "title": "Fix the Inner Loop",
+  "wrapper": "none",
+  "goal": "The method tidy should sort the prices from lowest to highest with a bubble sort. It has 1 bug. Find it and fix it. The swap lines are correct.",
+  "symptom": "The method stops with an error and never returns the sorted array.",
+  "hints": [
+    "Trace tidy with the 2 prices 5 and 2. On pass 0, which value does i reach? Which index does prices[i + 1] then read?",
+    "On pass 0, i reaches n - 1, so prices[i + 1] reads index n, 1 past the last index. The inner loop must stop 1 index earlier than it does now.",
+    "for (int i = 0; i < n - ________ - pass; i++) {"
+  ],
+  "bugLines": [
+    5
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "tidy",
+      "params": [
+        "int[]"
+      ],
+      "returns": "int[]",
+      "args": [
+        {
+          "kind": "int[]",
+          "length": [
+            4,
+            8
+          ],
+          "min": 1,
+          "max": 9999
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600,
+    "pinned": {
+      "1": {
+        "args": [
+          [
+            9,
+            2,
+            7,
+            4,
+            6,
+            1
+          ]
+        ]
+      },
+      "2": {
+        "args": [
+          [
+            50,
+            10,
+            40,
+            20,
+            30
+          ]
+        ]
+      }
+    }
+  },
+  "fakes": [
+    {
+      "name": "stops-2-early",
+      "why": "Stops the inner loop 2 indexes early, so the last pair is never compared and the prices stay out of order.",
+      "fails": "matches-goal"
+    }
+  ]
+}

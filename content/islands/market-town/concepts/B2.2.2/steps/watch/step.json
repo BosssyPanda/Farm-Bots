@@ -1,0 +1,9 @@
+{
+  "id": "B2.2.2/watch",
+  "kind": "watch",
+  "concept": "B2.2.2",
+  "title": "Slots Have Numbers",
+  "wrapper": "strategy-body",
+  "goal": "Watch Bossy. The array prices holds 3 prices in numbered slots. i is the slot number, counting from 0. prices[i] reads the price in slot i. prices.length is 3, the number of slots.",
+  "field": { "width": 5, "height": 1 }
+}

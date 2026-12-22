@@ -1,0 +1,25 @@
+{
+  "id": "B2.2.2/write",
+  "kind": "write",
+  "concept": "B2.2.2",
+  "title": "Keep the Highest",
+  "wrapper": "none",
+  "goal": "The method highest keeps the highest price seen so far. Write the if block, 3 lines at most, that keeps prices[i] when it is higher than highest.",
+  "hints": [
+    "An if tests 1 price against highest. The loop gives you prices[i], the price in slot i, on each run. Keep it only when it beats the one you hold.",
+    "Put the test in the brackets of the if. Inside its braces, store prices[i] in highest with =. The if block for lowest in the step before this one has the same shape.",
+    "if (prices[i] ________ highest) {\n    highest = ________;\n}"
+  ],
+  "features": [],
+  "maxLines": 3,
+  "compare": { "ops": "equal", "position": false, "ticks": false },
+  "cases": {
+    "call": { "method": "highest", "params": ["int[]"], "returns": "int", "args": [{ "kind": "int[]", "length": [4, 8], "min": 1, "max": 99 }] },
+    "plot": { "width": 5, "height": 1 },
+    "tickLimit": 600
+  },
+  "fakes": [
+    { "name": "keeps-the-lower", "why": "Tests with <, so it keeps the lowest price seen and returns the lowest, not the highest.", "fails": "matches-goal" },
+    { "name": "keeps-the-index", "why": "Stores the slot number i instead of the price, so it returns a slot number.", "fails": "matches-goal" }
+  ]
+}

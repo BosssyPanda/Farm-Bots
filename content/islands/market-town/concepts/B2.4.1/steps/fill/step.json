@@ -1,0 +1,65 @@
+{
+  "id": "B2.4.1/fill",
+  "kind": "fill",
+  "concept": "B2.4.1",
+  "title": "Count the Pairs",
+  "wrapper": "none",
+  "goal": "The method pairChecks counts how many pairs of stalls the double loop compares: pairChecks(4) is 6. Each stall meets only the stalls after it. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "pairChecks",
+    "params": [
+      "int"
+    ],
+    "returns": "long",
+    "args": [
+      5
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "i + 1",
+        "1 + i"
+      ],
+      "wrong": [
+        {
+          "form": "i",
+          "reason": "That compares each stall with itself too. A stall meets only the stalls after it: type i, a plus sign and 1."
+        },
+        {
+          "form": "0",
+          "reason": "That compares every stall with every other stall twice. Start 1 place after i: type i, a plus sign and 1."
+        }
+      ],
+      "otherwise": "The inner loop starts at the stall after i. Type i, a plus sign and 1."
+    },
+    {
+      "accepted": [
+        "n"
+      ],
+      "wrong": [
+        {
+          "form": "n - 1",
+          "reason": "That leaves the last stall out of every pair. The inner loop runs up to, but not including, the last place: type n."
+        }
+      ],
+      "otherwise": "The inner loop must reach the last stall. Type the variable that holds the number of stalls."
+    },
+    {
+      "accepted": [
+        "1"
+      ],
+      "wrong": [
+        {
+          "form": "2",
+          "reason": "That counts each pair twice. Each pair adds exactly 1 to checks: type the number 1."
+        }
+      ],
+      "otherwise": "Each pair adds 1 to the count. Type that number."
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "id": "B2.2.1/fill",
+  "kind": "fill",
+  "concept": "B2.2.1",
+  "title": "Fill the Cheap List",
+  "wrapper": "none",
+  "goal": "The method cheap keeps the prices below limit: cheap({30, 12, 45}, 40) is {30, 12}. It collects them in a list, then copies them to an array. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "cheap",
+    "params": [
+      "int[]",
+      "int"
+    ],
+    "returns": "int[]",
+    "args": [
+      [
+        30,
+        12,
+        45
+      ],
+      40
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "add"
+      ],
+      "wrong": [
+        {
+          "form": "append",
+          "reason": "append is not a Java list method. Use the method from the first step that puts an element at the end of a list."
+        }
+      ],
+      "otherwise": "Each price that passes the test goes at the end of the list. Type the list method from the first step that does this."
+    },
+    {
+      "accepted": [
+        "kept.size()"
+      ],
+      "wrong": [
+        {
+          "form": "kept.length",
+          "reason": "A list has no length. It has the method size(). Type kept, a dot, size and brackets."
+        },
+        {
+          "form": "kept.size",
+          "reason": "size is a method, so it needs brackets after it. Type kept.size() with the brackets."
+        },
+        {
+          "form": "prices.length",
+          "reason": "kept can hold fewer prices than prices does, so kept.get(i) reads past its end and the code stops. Type kept.size()."
+        }
+      ],
+      "otherwise": "The array needs exactly as many places as the list holds. Type the list's name, a dot, size and brackets."
+    },
+    {
+      "accepted": [
+        "get"
+      ],
+      "wrong": [
+        {
+          "form": "remove",
+          "reason": "remove takes the element out of the list as it copies it. Use the method that only reads the element at an index."
+        }
+      ],
+      "otherwise": "This line reads the element at index i of the list. Type the list method that reads an element."
+    }
+  ]
+}

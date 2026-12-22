@@ -1,0 +1,41 @@
+{
+  "id": "B2.4.3/predict",
+  "kind": "predict",
+  "concept": "B2.4.3",
+  "title": "Trace 1 Pass",
+  "wrapper": "strategy-body",
+  "goal": "This code does the first pass of a selection sort on 5 prices.",
+  "field": {
+    "width": 6,
+    "height": 1
+  },
+  "question": {
+    "text": "What does prices[3] hold after the swap?",
+    "form": "choices",
+    "measure": {
+      "kind": "watch",
+      "name": "answer"
+    },
+    "choices": [
+      {
+        "text": "7",
+        "value": 7
+      },
+      {
+        "text": "2",
+        "value": 2,
+        "slip": "2 started at index 3, and the swap moves it to index 0. Index 3 gets the price that was at index 0."
+      },
+      {
+        "text": "9",
+        "value": 9,
+        "slip": "9 sits at index 2. The swap changes only index 0 and the index of the smallest price. Find that index first."
+      },
+      {
+        "text": "6",
+        "value": 6,
+        "slip": "6 sits at index 4, and the swap does not touch it. Find the index of the smallest price first."
+      }
+    ]
+  }
+}

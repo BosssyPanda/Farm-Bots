@@ -1,0 +1,61 @@
+{
+  "id": "B2.4.1/write",
+  "kind": "write",
+  "concept": "B2.4.1",
+  "title": "Add Up the Grid",
+  "wrapper": "none",
+  "goal": "The method total adds up every element of the 2D array grid. Construct the 1 line inside both loops that adds the element in row row and column col to total.",
+  "hints": [
+    "grid[row][col] reads 1 element: row picks the row, and col picks the element in that row. Add that element to the sum so far.",
+    "total already holds the sum so far. Store total plus the element back in total with =.",
+    "total = total + grid[________][________];"
+  ],
+  "features": [],
+  "maxLines": 1,
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "total",
+      "params": [
+        "int[][]"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int[][]",
+          "rows": [
+            2,
+            4
+          ],
+          "cols": [
+            3,
+            6
+          ],
+          "min": 1,
+          "max": 99
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  },
+  "fakes": [
+    {
+      "name": "replaces-the-total",
+      "why": "Stores each element in total instead of adding it, so total ends as the last element.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "first-column-only",
+      "why": "Adds only column 0 of each row, so the other elements never reach total.",
+      "fails": "matches-goal"
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "id": "B2.4.2/predict",
+  "kind": "predict",
+  "concept": "B2.4.2",
+  "title": "Trace the Halving",
+  "wrapper": "none",
+  "goal": "Trace this binary search by hand. The farm calls find with the prices 4, 9, 15, 22, 30, 41 and 57, and the target 57.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "find",
+    "params": [
+      "int[]",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        4,
+        9,
+        15,
+        22,
+        30,
+        41,
+        57
+      ],
+      57
+    ]
+  },
+  "question": {
+    "text": "What does find return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "5",
+        "value": 5,
+        "slip": "5 is the 2nd middle index. prices[5] is 41, lower than 57, so low moves to 6. Trace 1 more round."
+      },
+      {
+        "text": "-1",
+        "value": -1,
+        "slip": "-1 means the target is not in the array. 57 is the last element, so the search does reach it. Trace until prices[mid] is 57."
+      },
+      {
+        "text": "6",
+        "value": 6
+      },
+      {
+        "text": "3",
+        "value": 3,
+        "slip": "3 is the 1st middle index. prices[3] is 22, lower than 57, so low moves to 4. Keep tracing from there."
+      }
+    ]
+  }
+}

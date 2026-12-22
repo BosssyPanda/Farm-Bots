@@ -1,0 +1,51 @@
+{
+  "id": "B2.4.1/fix",
+  "kind": "fix",
+  "concept": "B2.4.1",
+  "title": "Fix the Big Count",
+  "wrapper": "none",
+  "goal": "The method pairChecks returns n * (n - 1) / 2 as a long. It has 1 bug that shows for big n. Find it and fix it. The line long stalls = n; is correct.",
+  "symptom": "pairChecks(1000000) returns -364189984, but the right answer is 499999500000.",
+  "hints": [
+    "Look at the types in the return line. n is an int, and stalls is a long. Which of them does the multiplication use?",
+    "An int cannot hold a number over about 2 billion, so n * (n - 1) overflows before the division. Use the long variable for the arithmetic.",
+    "return ________ * (________ - 1) / 2;"
+  ],
+  "bugLines": [
+    6
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "pairChecks",
+      "params": [
+        "int"
+      ],
+      "returns": "long",
+      "args": [
+        {
+          "kind": "int",
+          "min": 60000,
+          "max": 1000000
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  },
+  "fakes": [
+    {
+      "name": "casts-too-late",
+      "why": "Turns the result into a long after n * (n - 1) has already overflowed as an int.",
+      "fails": "matches-goal"
+    }
+  ]
+}

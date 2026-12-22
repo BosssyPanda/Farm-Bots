@@ -1,0 +1,49 @@
+{
+  "id": "B2.2.1/tweak",
+  "kind": "tweak",
+  "concept": "B2.2.1",
+  "title": "Remove the First One",
+  "wrapper": "none",
+  "goal": "The method afterFirstSold should take the first weight out and return the rest in a new array. Right now it removes the 2nd weight. Change 1 number.",
+  "hints": [
+    "remove takes an index, and indexes start at 0. Look at the number inside the brackets of remove. Which index holds the first weight?"
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "afterFirstSold",
+      "params": [
+        "int[]"
+      ],
+      "returns": "int[]",
+      "args": [
+        {
+          "kind": "int[]",
+          "length": [
+            3,
+            8
+          ],
+          "min": 1,
+          "max": 9999
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  },
+  "fakes": [
+    {
+      "name": "removes-the-3rd",
+      "why": "Removes index 2, the 3rd weight, so the 1st weight stays in the array.",
+      "fails": "matches-goal"
+    }
+  ]
+}

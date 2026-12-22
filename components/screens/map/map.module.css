@@ -163,7 +163,8 @@
 }
 
 .sign:hover .soon,
-.sign:focus .soon {
+.sign:focus .soon,
+.item[data-active="true"] .soon {
   opacity: 1;
 }
 

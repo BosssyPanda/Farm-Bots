@@ -40,3 +40,178 @@
   line-height: 16px;
   letter-spacing: 0.04em;
 }
+
+/* The picture behind the labels (MapPicture.tsx). Plain colours; the sky is the approved golden evening of the
+   owner's pick. Everything that moves is transform or opacity; `data-reduce="true"` (the motion policy: the in-game
+   override or the OS setting) stops the bobbing and the drift and makes the lift, the sinking and the glide instant. */
+.picture {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(180deg, #b86a9c 0%, #cf7f9a 34%, #e39a86 62%, #e8a98c 100%);
+}
+
+.stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  transition: transform 0.85s cubic-bezier(0.45, 0, 0.2, 1);
+}
+
+.cloud,
+.cloud i,
+.mist i {
+  position: absolute;
+}
+
+.cloud i {
+  display: block;
+  background: rgba(255, 238, 240, 0.34);
+}
+
+.mist i {
+  display: block;
+  background: rgb(255, 238, 240);
+}
+
+.cloud {
+  animation: map-drift 60s ease-in-out infinite alternate;
+}
+
+.path {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+.stone {
+  fill: rgba(255, 236, 200, 0.55);
+}
+
+.stoneFirst {
+  fill: #ffd27a;
+  stroke: #2b1d14;
+  stroke-width: 1.5;
+}
+
+.island {
+  position: absolute;
+  transition:
+    transform 0.85s cubic-bezier(0.45, 0, 0.2, 1),
+    opacity 0.85s ease;
+}
+
+.island[data-lifted="true"] {
+  transform: translateY(-8px);
+}
+
+.island[data-sunk="true"] {
+  transform: translateY(70px);
+  opacity: 0.35;
+}
+
+.bob {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  animation: map-bob 6s ease-in-out infinite;
+}
+
+.bob img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.mist {
+  position: absolute;
+  inset: 0;
+}
+
+.halo {
+  position: absolute;
+  left: -20%;
+  top: -25%;
+  width: 140%;
+  height: 150%;
+  background: radial-gradient(closest-side, rgba(255, 194, 122, 0.5), rgba(255, 194, 122, 0));
+}
+
+.ringSuggested,
+.ringHighlight {
+  position: absolute;
+  left: -4%;
+  right: -4%;
+  bottom: 8%;
+  height: 20%;
+  border-radius: 50%;
+  border: 4px solid #ffd27a;
+}
+
+.ringHighlight {
+  left: -8%;
+  right: -8%;
+  border-width: 5px;
+  border-color: #fff4d6;
+}
+
+.beam {
+  position: absolute;
+  left: 52%;
+  top: 14%;
+  width: 90px;
+  height: 14px;
+  background: linear-gradient(90deg, rgba(255, 250, 235, 0.95), rgba(255, 250, 235, 0));
+  transform-origin: 0 50%;
+  animation: map-beam 4s ease-in-out infinite alternate;
+}
+
+.picture[data-reduce="true"] .bob,
+.picture[data-reduce="true"] .cloud,
+.picture[data-reduce="true"] .beam {
+  animation: none;
+}
+
+.picture[data-reduce="true"] .stage,
+.picture[data-reduce="true"] .island {
+  transition: none;
+}
+
+.picture[data-gliding]:not([data-gliding=""]) .bob {
+  animation-play-state: paused;
+}
+
+/* The labels fade while the camera glides; the chosen island's label stays. */
+.labelsGlide li:not([data-chosen="true"]) {
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+@keyframes map-bob {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes map-drift {
+  from {
+    transform: translateX(-30px);
+  }
+  to {
+    transform: translateX(40px);
+  }
+}
+
+@keyframes map-beam {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}

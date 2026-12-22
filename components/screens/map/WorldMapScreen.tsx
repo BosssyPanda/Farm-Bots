@@ -1,20 +1,26 @@
 "use client";
 /**
- * The World Map's overlay (brief-ui-w2 step 5; brief-ui-w3b step 5): one DOM label per island in
- * unlock order, over [world]'s stage in the AppShell's world layer. The labels sit in the world
- * view, the box the stage frames, so mapAnchors (pure, [world]) projects each island into the
- * same box the scene shows; a ResizeObserver measures it, so labels are placed with WebGL off or
- * still loading. The island under the pointer, else the one with keyboard focus, goes to the
- * cockpit store (selectMapHighlight) for the stage to lift and ring; leaving the map clears it.
- * Static: no motion of its own (the labels' press feel lives in IslandMapLabel).
+ * The World Map's screen: the picture of the 9 islands (MapPicture) and one DOM label per island in unlock
+ * order over it, inside the AppShell's world view. The labels are placed from the picture's anchors
+ * (mapPicture.ts, pictureAnchors) in the box a ResizeObserver measures. The island under the pointer, else
+ * the one with keyboard focus, is "chosen": the picture lifts and rings it, and the cockpit store keeps it
+ * (selectMapHighlight); leaving the map clears it. A click on an open island glides the camera half way to
+ * it (the others sink back, the other labels fade) and opens its page after GLIDE_MS; a second click goes
+ * at once. Reduced motion: no glide, the page opens at once.
  */
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from "react";
-import { MAP_LABEL_BOX, mapAnchors, type ScreenAnchor } from "@/components/world/map/mapCamera";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, type ReactElement } from "react";
+import { MAP_LABEL_BOX, type ScreenAnchor } from "@/components/world/map/mapCamera";
 import type { IslandId } from "@/fixtures/engine/first-pass/types";
 import { setMapHighlight } from "@/lib/stores/cockpit";
+import { useMotionPolicy } from "@/lib/ui/motionPolicy";
+import { cx } from "@/lib/ui/cx";
 import { WorldView } from "../WorldView";
 import { MAP_COPY } from "./copy";
 import { IslandMapLabel, type Highlight, type MapIsland } from "./IslandMapLabel";
+import { MapPicture } from "./MapPicture";
+import { GLIDE_MS, pictureAnchors } from "./mapPicture";
+import styles from "./map.module.css";
 import { placeLabel, type LabelPosition } from "./placeLabel";
 import { useElementSize, type ElementSize } from "./useElementSize";
 
@@ -36,11 +42,14 @@ function positionOf(anchors: Anchors | null, size: ElementSize | null, id: Islan
   return placeLabel(anchor, size, MAP_LABEL_BOX);
 }
 
-/** The pointer wins over keyboard focus, as before; the cockpit store holds the result for the stage. */
-function useMapHighlight(): Highlight {
+/** The pointer wins over keyboard focus, as before; the cockpit store holds the result, and `onChange` the picture's copy. */
+function useMapHighlight(onChange: (id: IslandId | null) => void): Highlight {
   const [hovered, setHovered] = useState<IslandId | null>(null);
   const [focused, setFocused] = useState<IslandId | null>(null);
-  useEffect(() => setMapHighlight(hovered ?? focused), [hovered, focused]);
+  useEffect(() => {
+    setMapHighlight(hovered ?? focused);
+    onChange(hovered ?? focused);
+  }, [hovered, focused, onChange]);
   useEffect(() => () => setMapHighlight(null), []);
   return useCallback<Highlight>((id, source, on) => {
     const set = source === "hover" ? setHovered : setFocused;
@@ -51,11 +60,44 @@ function useMapHighlight(): Highlight {
 export function WorldMapScreen({ islands, suggested }: WorldMapScreenProps): ReactElement {
   const viewRef = useRef<HTMLDivElement>(null);
   const size = useElementSize(viewRef);
-  const anchors = useMemo(() => (size ? mapAnchors(size) : null), [size]);
-  const highlight = useMapHighlight();
+  const anchors = useMemo(() => (size ? pictureAnchors(size) : null), [size]);
+  const [chosen, setChosen] = useState<IslandId | null>(null);
+  const [gliding, setGliding] = useState<IslandId | null>(null);
+  const glideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const router = useRouter();
+  const reduced = useMotionPolicy() === "reduce";
+  const highlight = useMapHighlight(setChosen);
+  const closed = useMemo(() => new Set(islands.filter((island) => island.locked || island.availability === "coming-soon").map((island) => island.id)), [islands]);
+  useEffect(() => () => (glideTimer.current === null ? undefined : clearTimeout(glideTimer.current)), []);
+  const open = useCallback(
+    (id: IslandId, event: MouseEvent<HTMLAnchorElement>): void => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      const href = `/island/${id}`;
+      if (reduced || glideTimer.current !== null) {
+        if (glideTimer.current !== null) clearTimeout(glideTimer.current);
+        router.push(href);
+        return;
+      }
+      setGliding(id);
+      glideTimer.current = setTimeout(() => router.push(href), GLIDE_MS);
+    },
+    [reduced, router],
+  );
   return (
     <WorldView ref={viewRef}>
-      <nav aria-label={MAP_COPY.islandsLabel} className="pointer-events-none absolute inset-0">
+      {size && (
+        <MapPicture
+          width={size.width}
+          height={size.height}
+          highlighted={chosen}
+          suggested={suggested}
+          closed={closed}
+          gliding={gliding}
+          reduced={reduced}
+        />
+      )}
+      <nav aria-label={MAP_COPY.islandsLabel} className={cx("pointer-events-none absolute inset-0", gliding !== null && styles.labelsGlide)}>
         <ol>
           {islands.map((island) => (
             <IslandMapLabel
@@ -64,6 +106,8 @@ export function WorldMapScreen({ islands, suggested }: WorldMapScreenProps): Rea
               suggested={island.id === suggested && island.availability === "playable"}
               position={positionOf(anchors, size, island.id)}
               onHighlight={highlight}
+              onOpen={open}
+              chosen={island.id === gliding}
             />
           ))}
         </ol>

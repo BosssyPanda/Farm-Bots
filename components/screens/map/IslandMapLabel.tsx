@@ -12,6 +12,8 @@
  * the boxes out in CSS px, so the text-size setting must not grow a label out of
  * its box.
  *
+ * A click on an open one is handed to the screen (onOpen), which glides the camera first.
+ *
  * Open: the tactile face (press with the click, hover glow; reduced motion: the
  * face never moves). Locked and coming soon: flat, a lock instead of the ring,
  * aria-disabled, no href (role="link" and still focusable, so it can be found).
@@ -19,7 +21,7 @@
  * "HL" the tags wrap to a second row (map.module.css).
  */
 import Link from "next/link";
-import type { CSSProperties, ReactElement } from "react";
+import type { CSSProperties, MouseEvent, ReactElement } from "react";
 import { Icon } from "@/components/icons/Icon";
 import { DISABLED_LOOKS, LOOKS } from "@/components/ui/buttonStyles";
 import { PressableFace } from "@/components/ui/PressableFace";
@@ -59,6 +61,8 @@ interface LabelProps {
   readonly suggested: boolean;
   readonly name: string;
   readonly onHighlight: Highlight;
+  /** An open island's click: the screen glides the camera, then opens the page (it may cancel the plain link). */
+  readonly onOpen?: (id: IslandId, event: MouseEvent<HTMLAnchorElement>) => void;
 }
 
 const comingSoon = (island: MapIsland): boolean => island.availability === "coming-soon";
@@ -108,7 +112,7 @@ function LabelContent({ island, suggested }: Pick<LabelProps, "island" | "sugges
   );
 }
 
-function OpenLabel({ island, suggested, name, onHighlight }: LabelProps): ReactElement {
+function OpenLabel({ island, suggested, name, onHighlight, onOpen }: LabelProps): ReactElement {
   const { state, handlers } = usePressable<HTMLAnchorElement>(
     false,
     undefined,
@@ -125,6 +129,7 @@ function OpenLabel({ island, suggested, name, onHighlight }: LabelProps): ReactE
       aria-label={name}
       {...handlers}
       onFocus={() => onHighlight(island.id, "focus", true)}
+      onClick={(event) => onOpen?.(island.id, event)}
       data-state={state}
       className={ROOT}
     >
@@ -162,15 +167,18 @@ export interface IslandMapLabelProps {
   /** Null until the map container is measured: the label stays visibility: hidden, so nothing shifts. */
   readonly position: LabelPosition | null;
   readonly onHighlight: Highlight;
+  readonly onOpen?: (id: IslandId, event: MouseEvent<HTMLAnchorElement>) => void;
+  /** The island the camera glides to: its label stays while the others fade. */
+  readonly chosen?: boolean;
 }
 
-export function IslandMapLabel({ island, suggested, position, onHighlight }: IslandMapLabelProps): ReactElement {
+export function IslandMapLabel({ island, suggested, position, onHighlight, onOpen, chosen = false }: IslandMapLabelProps): ReactElement {
   const name = islandLinkName({ ...island, suggested, comingSoon: comingSoon(island) });
   const style: CSSProperties = { width: MAP_LABEL_BOX.width, height: MAP_LABEL_BOX.height, ...(position ?? {}) };
   const Label = island.locked || comingSoon(island) ? LockedLabel : OpenLabel;
   return (
-    <li data-island={island.id} className={cx("pointer-events-auto absolute", !position && "invisible")} style={style}>
-      <Label island={island} suggested={suggested} name={name} onHighlight={onHighlight} />
+    <li data-island={island.id} data-chosen={chosen ? "true" : undefined} className={cx("pointer-events-auto absolute", !position && "invisible")} style={style}>
+      <Label island={island} suggested={suggested} name={name} onHighlight={onHighlight} onOpen={onOpen} />
     </li>
   );
 }

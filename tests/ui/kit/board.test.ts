@@ -92,8 +92,14 @@ describe("kitBoard, one case per row of the board's table", () => {
     });
   });
 
-  it("not yet with the visible case right (other hidden tests failed): no value is marked wrong", () => {
-    expect(kitBoard(split, after(patched("splitStarter", "401", "401")))?.rows?.wrong).toBe(false);
+  it("not yet with the visible case right (other hidden tests failed): no value is marked wrong, and the stamp speaks for the shown test: PASSED", () => {
+    const board = kitBoard(split, after(patched("splitStarter", "401", "401")));
+    expect(board?.rows?.wrong).toBe(false);
+    expect(board?.state).toBe("passed");
+  });
+
+  it("a returned value that differs from the expected one is NOT YET even when the verdict says passed", () => {
+    expect(kitBoard(split, after(patched("splitReference", "0", "401")))?.state).toBe("not-yet");
   });
 
   it("compile error: the last call this challenge's replies carried, no rows, not yet", () => {

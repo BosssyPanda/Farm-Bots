@@ -142,6 +142,19 @@ describe("blocky palette", () => {
         "shed_roof_indigo",
         "shed_cap_indigo",
         "cobble_cream",
+        "sail_indigo",
+        "copper",
+        "flour",
+        "barley",
+        "ember",
+        "coal",
+        "roof_copper",
+        "roof_copper_cap",
+        "roof_verd",
+        "roof_verd_cap",
+        "deck_light",
+        "deck_light2",
+        "brass_glow",
       ]
     `);
     expect(BLOCK_NAMES[0]).toBe("air");

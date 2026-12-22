@@ -54,6 +54,35 @@ export const PRESETS = {
     emissive: 2.6, lamps: 1.05, stars: 0.35, night: 0.55,
     water: 0xe0b0c8, exposure: 1.05, disc: 0xff9e70, discPower: 5.0,
   },
+  // D9: Windmill Works' two lights (look-samples commit 9f34654, shared/timeofday.js): its opening Dusk and its afternoon.
+  // Windmill Works (island 7), "Dusk": the sun 2 degrees below the horizon in the west-north-west. Violet overhead, rose
+  // then apricot toward the horizon, a rose-lilac key light low from the west, lanterns, windows and the forge on. Not Home Farm's
+  // orange-on-blue golden hour and not Market's pink dusk (orange horizon, magenta middle): this one is lavender to rose to a
+  // pale peach line, with violet-slate clouds. discPower 0 = no sun disc (the Windmill world hides it, as Harbor does).
+  mill_dusk: {
+    keyAz: -64, keyEl: 16, discAz: -112, discEl: -2, moon: 0,
+    sun: 0xff9a78, sunPower: 4.0,
+    hemiSky: 0xa898e8, hemiGround: 0x8a5f86, hemiPower: 1.85,
+    skyTop: 0x2b2a5e, skyMid: 0x8a4f9a, skyHorizon: 0xf2a25c, skyDeep: 0x241a5c, skyGlow: 0xf2a25c, glowPower: 1.5,
+    fog: 0x6e5498, fogNear: 200, fogFar: 1000,
+    cloud: 0xf2b27a, cloudGlow: 0x5b4b8a,
+    emissive: 3.0, lamps: 1.25, stars: 0.25, night: 0.62,
+    water: 0xd0b4d6, exposure: 1.08, disc: 0xf6a8b8, discPower: 0,
+  },
+
+  // Windmill Works, the picked look's Day, "Windy afternoon": a bright, slightly warm-white light from the south-west, 24 degrees up (long
+  // shadows run north-east, away from the camera and to the right), a turquoise sky that warms to cream at the horizon, grass-green
+  // bounce from below, big white clouds. Home Farm's golden hour is orange and Market's morning is a cold blue.
+  mill_wind: {
+    keyAz: -52, keyEl: 12, discAz: -148, discEl: 5.6, moon: 0,
+    sun: 0xffd9a0, sunPower: 4.8,
+    hemiSky: 0xbfe0f4, hemiGround: 0xc4b878, hemiPower: 1.9,
+    skyTop: 0x3fb6d0, skyMid: 0x7fcfe0, skyHorizon: 0xbfe8ee, skyDeep: 0x2a9fc4, skyGlow: 0xfff4cc, glowPower: 0.4,
+    fog: 0x9ed4e6, fogNear: 300, fogFar: 1900,
+    cloud: 0xffffff, cloudGlow: 0x9fb8d8,
+    emissive: 0.15, lamps: 0.0, stars: 0, night: 0,
+    water: 0xffffff, exposure: 1.02, disc: 0xfff4cc, discPower: 6.0,
+  },
   night: {
     keyAz: 38, keyEl: 42, discAz: -148, discEl: 4.6, moon: 1,
     sun: 0x9db7ff, sunPower: 1.5,

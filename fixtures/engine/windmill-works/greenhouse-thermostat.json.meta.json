@@ -1,0 +1,6 @@
+{
+  "label": "fixture: a real engine run of greenhouse-thermostat's reference solution (contract v2, Windmill Works)",
+  "removedBy": "the real run transport on Windmill Works, when its kit screen opens",
+  "provenance": "real engine output, engineHash 763223df605de610, run in run mode on greenhouse-thermostat's reference solution (content/islands/windmill-works/objectives/greenhouse-thermostat/solution) by the Windmill Works island thread, 2026-12-22; only the run part and the verdict's passed flag are kept",
+  "sha256": "aae17c605c3db53ff5a32ae42d6cef2605d8ee28a478619219a327d2be36a0d6"
+}

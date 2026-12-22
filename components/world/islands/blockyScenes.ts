@@ -8,6 +8,7 @@ import { HEDGE_MAZE_SCENE } from "./hedge-maze/blockyScene";
 import { HOME_FARM_SCENE } from "./home-farm/blockyScene";
 import { MARKET_TOWN_SCENE } from "./market-town/blockyScene";
 import { OBSERVATORY_SCENE } from "./observatory/blockyScene";
+import { WINDMILL_WORKS_SCENE } from "./windmill-works/blockyScene";
 import type { IslandId } from "./registry";
 
 export const BLOCKY_SCENES: Readonly<Record<string, IslandScene | undefined>> = Object.freeze({
@@ -16,6 +17,7 @@ export const BLOCKY_SCENES: Readonly<Record<string, IslandScene | undefined>> = 
   "home-farm": checkIslandScene(HOME_FARM_SCENE),
   "market-town": checkIslandScene(MARKET_TOWN_SCENE),
   observatory: checkIslandScene(OBSERVATORY_SCENE),
+  "windmill-works": checkIslandScene(WINDMILL_WORKS_SCENE),
 } satisfies Partial<Record<IslandId, IslandScene>>);
 
 export function blockySceneOf(islandId: string): IslandScene {

@@ -150,6 +150,20 @@ export const PALETTE = {
   shed_roof_indigo: { c: [0x383c7e, 0x424790], mode: 'rows', vary: 0.04 },
   shed_cap_indigo: { c: [0x262a5e], mode: 'mix', vary: 0.03 },
   cobble_cream: { c: [0xf2e8d0, 0xe8dcc0, 0xf6eeda], mode: 'mix', vary: 0.04 },
+  // D8: Windmill Works' colours (look-samples commit 9f34654, blocky/grid.js), appended after every earlier entry so no index changes (egg_yolk is Harbor's, same colour).
+  sail_indigo: { c: [0x5c74c0, 0x6a82cc], mode: 'mix', vary: 0.03 },
+  copper: { c: [0xb8693d, 0xc57548], mode: 'rows', vary: 0.03 },
+  flour: { c: [0xf2eee4, 0xeae5d8], mode: 'mix', vary: 0.02 },
+  barley: { c: [0x7fa54a], mode: 'mix', vary: 0.03 },
+  ember: { c: [0xe8873a, 0xff9a3c], mode: 'mix', vary: 0.02, emissive: 1, warm: 12 },
+  coal: { c: [0x2b2a2e, 0x35343a], mode: 'mix', vary: 0.03 },
+  roof_copper: { c: [0xb8693d, 0xc47548], mode: 'rows', vary: 0.05 },
+  roof_copper_cap: { c: [0x8f4d2b], mode: 'mix', vary: 0.03 },
+  roof_verd: { c: [0x4fa58c, 0x5bb198], mode: 'rows', vary: 0.05 },
+  roof_verd_cap: { c: [0x3a8470], mode: 'mix', vary: 0.03 },
+  deck_light: { c: [0xc4955e, 0xcc9d66], mode: 'mix', vary: 0.03 },
+  deck_light2: { c: [0xb98a55, 0xc0925c], mode: 'mix', vary: 0.03 },
+  brass_glow: { c: [0xd6a63c], mode: 'mix', vary: 0, emissive: 1, warm: 7 },
 };
 
 export const BLOCK_NAMES = ['air', ...Object.keys(PALETTE)];

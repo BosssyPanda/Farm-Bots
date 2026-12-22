@@ -1,0 +1,6 @@
+{
+  "label": "fixture: a real engine run of millers-cipher's reference solution (contract v2, Windmill Works)",
+  "removedBy": "the real run transport on Windmill Works, when its kit screen opens",
+  "provenance": "real engine output, engineHash 763223df605de610, run in run mode on millers-cipher's reference solution (content/islands/windmill-works/objectives/millers-cipher/solution) by the Windmill Works island thread, 2026-12-22; only the run part and the verdict's passed flag are kept",
+  "sha256": "1d30930d7db57e159b66284e3a4f0065854087acc8366f940154920b96a0a02a"
+}

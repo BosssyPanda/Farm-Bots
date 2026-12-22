@@ -1,4 +1,4 @@
-// Adapted from the founder-approved look sample (look-samples commit b452884, blocky/islands/clockwork/index.js, option B only). Changes: D0, D1, D12, D14, D15, D18, CW2, CW3, CW4. To re-sync: copy the sample's index.js again and re-apply the named changes.
+// Adapted from the founder-approved look sample (look-samples commit b452884, blocky/islands/clockwork/index.js, option B only). Changes: D0, D1, D12, D14, D15, D18, CW2, CW3, CW4, CW5. To re-sync: copy the sample's index.js again and re-apply the named changes.
 // D1: the island arrives built (`input`: the island worker's arrays, the light its plants read, and the site data the scene reads);
 //     the cursor is the host's `input.pointer` (NDC) instead of a window listener; the result lists its scene `roots` and has `dispose()`.
 //     The sample's createWorld built the island on the page: here that runs in the worker (components/world/islands/clockwork-workshop/blockyBuild.ts).
@@ -35,7 +35,7 @@ import { createClockworkStage, STRIP } from './stage.mjs';
 const BLOCK = 0.5;
 const DEG = Math.PI / 180;
 /** Where Bossy waits at the strip's west end, and where he stands for his victory loop (the bed's middle). */
-const BOSSY_START = [-5.5, 0, 1.5];
+const BOSSY_START = [-6.9, 0, 1.5]; // CW5: west of the parking strip (its first plate stands at x -5.5), so Bossy never covers a machine
 const WIN_STAND = [0, 5.2];
 /** The foundry's belt parts: offset along the belt in blocks, and colour (foundry.js, before CW1). */
 const BELT_PARTS = [[3, 'steel'], [7, 'copper'], [11, 'brass'], [15, 'steel_blue'], [19, 'copper']];

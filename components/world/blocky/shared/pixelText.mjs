@@ -64,7 +64,7 @@ export function textColumns(text) {
  * Adds a text as flat boxes to a GeoBuilder, upright for a camera that looks north (the text's up is -z).
  * (x, z) is the centre of the text, y the box bottom; px and pz the pixel's size along x and z, h its height.
  */
-export function addPixelText(builder, text, { x, z, y, px, pz, h, color }) {
+export function addPixelText(builder, text, { x, z, y, px, pz, h, color, emissive = 0 }) {
   const cols = textColumns(text);
   const left = x - (cols * px) / 2;
   const top = z - (GLYPH_ROWS * pz) / 2;
@@ -82,7 +82,7 @@ export function addPixelText(builder, text, { x, z, y, px, pz, h, color }) {
         while (end + 1 < g[row].length && g[row][end + 1] === '#') end += 1;
         const x0 = left + (at + c) * px;
         const z0 = top + row * pz;
-        builder.box(x0, y, z0, x0 + (end - c + 1) * px, y + h, z0 + pz, color);
+        builder.box(x0, y, z0, x0 + (end - c + 1) * px, y + h, z0 + pz, color, { emissive });
         c = end + 1;
       }
     }

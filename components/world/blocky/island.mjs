@@ -144,7 +144,8 @@ export function buildIsland(seed = 20261212, { soil = true } = {}) {
     const c = fz0 - 3;
     const d = fz1 + 4;
     smalls.fenceRun(kit, a, c, b, c);
-    smalls.fenceRun(kit, a, d, b, d, { gate: [-3, 3] });
+    // The gate posts stand at x = -2 and 2 m, in the gaps between the wooden column numbers (they stood on columns 4 and 7).
+    smalls.fenceRun(kit, a, d, b, d, { gate: [-4, 4] });
     smalls.fenceRun(kit, a, c, a, d);
     smalls.fenceRun(kit, b, c, b, d);
   }
@@ -260,7 +261,10 @@ export function buildIsland(seed = 20261212, { soil = true } = {}) {
   const coop = smalls.coop(kit, SITE.coop[0], SITE.coop[1]);
   smalls.well(kit, SITE.well[0], SITE.well[1]);
   stone(SITE.well[0] - 3, SITE.well[1] - 3, SITE.well[0] + 3, SITE.well[1] + 3);
-  for (const [x, z] of [[-5, 24], [5, 24], [-21, 1], [17, -6], [22, 5], [-27, -9]]) smalls.lampPost(kit, x, z);
+  for (const [x, z] of [[-21, 1], [17, -6], [22, 5], [-27, -9]]) smalls.lampPost(kit, x, z);
+  // The two lamps by the gate: poles at x = -2.25 and 2.25 m, lanterns outward at -2.875 and 2.875 m, clear of the number plates.
+  smalls.lampPost(kit, -5, 24, 'w');
+  smalls.lampPost(kit, 4, 24, 'e');
 
   // ------------------------------------------------------------ trees (2 blossom, 3 green, 1 oak) and bushes
   const g = (x, z) => ground(x, z) ?? 0;

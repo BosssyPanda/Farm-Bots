@@ -13,6 +13,7 @@
 import { B, bakeLight } from '../../grid.mjs';
 import { createIslandWorld, buildLandmass, paveRect, pavePath, paveBorder, carveCanal, scatterTufts, buildIslet } from '../../land.mjs';
 import * as trees from '../../buildings/trees.mjs';
+import { stripZoneTest } from '../../shared/stripZone.mjs';
 import * as hprops from '../../buildings/props.mjs';
 import { buildMaze, MAZE } from './maze.mjs';
 import { buildRail } from './callrail.mjs';
@@ -231,15 +232,17 @@ export function buildIsland(parts = {}, opts = {}) {
   parterre(-26, 37, -12, 41, ['flower_red', 'flower_cream', 'flower_pink']);
   parterre(14, 37, 28, 41, ['flower_yellow', 'flower_pink', 'flower_cream']);
   parterre(-31, -2, -24, 3, ['flower_cream', 'flower_pink']);
-  for (const [x, z] of [[-21, 27], [23, 27], [-4, 37], [8, 38]]) { garden.cypress(kit, { x, z }, { height: 10, colour: 'hedge_yew' }); clutter.push({ kind: 'cypress', x, z }); }
+  // The lesson box stands on the south lawn (strip x0 -5, z0 18.5): no tree, bush or flower patch in its zone.
+  const onBox = stripZoneTest({ x0: -5, z0: 18.5 });
+  for (const [x, z] of [[-21, 27], [23, 27], [-4, 37], [8, 38]]) if (!onBox(x, z)) { garden.cypress(kit, { x, z }, { height: 10, colour: 'hedge_yew' }); clutter.push({ kind: 'cypress', x, z }); }
 
   // flowers and bushes round the edges, tufts
   for (const [x, z, sd, flowers] of [
     [-34, 12, 1, 'flower_pink'], [36, 0, 2, 'flower_cream'], [-30, 30, 3, null], [30, 32, 4, 'flower_yellow'], [-14, 36, 5, 'flower_pink'], [14, 37, 6, null],
     [-42, -4, 7, null], [-26, -28, 8, 'flower_cream'], [24, -30, 9, null], [-36, 18, 10, null], [40, 28, 11, 'flower_pink'],
-  ]) if (land.free(x, z) && land.mask(x, z) < 0.9) trees.bush(kit, x, z, { seed: sd, flowers, color: 'hedge' });
+  ]) if (land.free(x, z) && land.mask(x, z) < 0.9 && !onBox(x, z)) trees.bush(kit, x, z, { seed: sd, flowers, color: 'hedge' });
   for (const [x, z, c, k] of [[-24, 18, 'flower_yellow', 8], [-10, -16, 'flower_pink', 8], [28, 30, 'flower_cream', 8], [-6, 36, 'flower_red', 8], [38, 8, 'flower_yellow', 7], [-34, 4, 'flower_pink', 7], [16, -18, 'flower_cream', 6], [24, 12, 'flower_pink', 7]])
-    if (land.free(x, z)) hprops.flowerPatch(kit, x, z, c, k);
+    if (land.free(x, z) && !onBox(x, z)) hprops.flowerPatch(kit, x, z, c, k);
   scatterTufts(land, 340, 6);
 
   // ------------------------------------------------------------ anchors for the scene (metres in the brief, blocks here)

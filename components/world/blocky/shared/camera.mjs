@@ -35,6 +35,9 @@ const HOME_FIELD = { cy: 0.5, border: 1, bossyHeight: 3.4, elevation: 50 * DEG, 
 const WHOLE_FIELD = Object.freeze({ x0: -6, z0: 1, cols: 12, rows: 8 });
 // The closest a field view may stand (a 4 x 1 field), below the player's own MIN_DIST zoom limit.
 const FIELD_MIN_DIST = 6;
+// Half the width of Bossy with his rotors (hub 1.45 m + blade 0.42 m), and the air kept between him and the edge of the free area.
+const BOSSY_HALF_SPAN = 1.87;
+const FIELD_AIR_PX = 24;
 // An island that writes no ctx.field of its own (every island but Home Farm) keeps its fixed box for a challenge: { cx, cy, cz, halfW, halfD, fillW, fillH }.
 const LEGACY_FILL_H = 0.7;
 
@@ -176,6 +179,11 @@ export function createRig(ctx) {
       [x0, y, z1],
       [x1, y, z1],
       [f.x0 + 0.5, y + FIELD.bossyHeight, f.z0 + 0.5],
+      // The four rotors of the drone-pack: hubs at x +-1.45, z -1.0 and -0.1, blades and haze 0.42 m wide, as high as his head.
+      [f.x0 + 0.5 - BOSSY_HALF_SPAN, y + FIELD.bossyHeight, f.z0 + 0.5 - 1.42],
+      [f.x0 + 0.5 + BOSSY_HALF_SPAN, y + FIELD.bossyHeight, f.z0 + 0.5 - 1.42],
+      [f.x0 + 0.5 - BOSSY_HALF_SPAN, y + FIELD.bossyHeight, f.z0 + 0.5 + 0.32],
+      [f.x0 + 0.5 + BOSSY_HALF_SPAN, y + FIELD.bossyHeight, f.z0 + 0.5 + 0.32],
     ];
   }
 
@@ -241,8 +249,8 @@ export function createRig(ctx) {
     const t = clamp((boxW - FIELD.small.box) / (FIELD.big.box - FIELD.small.box), 0, 1);
     const fillW = f ? FIELD.small.fillW + (FIELD.big.fillW - FIELD.small.fillW) * t : L.fillW;
     const fillH = f ? FIELD.small.fillH + (FIELD.big.fillH - FIELD.small.fillH) * t : L.fillH;
-    const maxW = fillW * 2 * (freeW / viewW);
-    const maxH = fillH * 2 * (freeH / viewH);
+    const maxW = Math.min(fillW * 2 * (freeW / viewW), (2 * Math.max(freeW - 2 * FIELD_AIR_PX, 0)) / viewW);
+    const maxH = Math.min(fillH * 2 * (freeH / viewH), (2 * Math.max(freeH - 2 * FIELD_AIR_PX, 0)) / viewH);
 
     let lo = 3;
     let hi = 600;

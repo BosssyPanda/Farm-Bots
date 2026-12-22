@@ -15,9 +15,9 @@ export interface StripPlace {
 /** The largest field a step uses (observatory A4.3.1 is 6 x 10; most are 4 to 10 tiles in 1 row). */
 export const STRIP_MAX = Object.freeze({ cols: 16, rows: 12 });
 
-/** A run with a call (a method challenge's reply) plays on the island's own stage; any other run, while a step is open, on the strip. */
-export function routeOf(open: boolean, call: boolean): "strip" | "island" {
-  return open && !call ? "strip" : "island";
+/** While a lesson step is open every run, a method call's reply included, plays on the strip (Bossy stays at the box); otherwise on the island's own stage. */
+export function routeOf(open: boolean): "strip" | "island" {
+  return open ? "strip" : "island";
 }
 
 export function stripFrameOf(place: StripPlace, plot: PlotSize): StripFrame {

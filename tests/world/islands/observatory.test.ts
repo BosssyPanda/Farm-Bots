@@ -195,7 +195,8 @@ function spyHost(): Spy {
   return { host, calls, control, shownCells: () => shown };
 }
 
-const clockAt = (index: number, frameCount: number): ReplayClock => ({ index, frameCount }) as unknown as ReplayClock;
+type MutableClock = { index: number; frameCount: number };
+const clockAt = (index: number, frameCount: number): ReplayClock & MutableClock => ({ index, frameCount }) as unknown as ReplayClock & MutableClock;
 
 describe("the Observatory's stage plays the run's real start and real end, nothing between", () => {
   const reply = replyOf("cluster-the-plots");

@@ -1,6 +1,7 @@
 package farmbots.step;
 
 import farmbots.api.Crop;
+import farmbots.core.Plot;
 import farmbots.harness.Call;
 import farmbots.harness.CaseState;
 import farmbots.harness.Literals;
@@ -80,6 +81,11 @@ public final class Fingerprint {
         this.ticks = state.ticks();
     }
 
+    /** The crops of the field this fingerprint holds, row by row (index y * width + x); a copy. */
+    public Crop[] crops() {
+        return crops.clone();
+    }
+
     /** The fingerprint of a finished case; returnType is the called method's declared type ("void" for Strategy.run). */
     public static Fingerprint of(CaseState state, String returnType) {
         return new Fingerprint(state, returnType);
@@ -90,26 +96,31 @@ public final class Fingerprint {
      * one signature are one case, so the recorded fingerprints cannot clash.
      */
     public static String signature(CaseState state) {
+        return signature(state.plot(), state.call());
+    }
+
+    /** {@link #signature(CaseState)} from the case's plot and call, before it runs. */
+    public static String signature(Plot plot, Call call) {
         StringBuilder out = new StringBuilder();
-        out.append(state.plot().width()).append('x').append(state.plot().height()).append(';');
-        for (int row = 0; row < state.plot().height(); row++) {
-            for (int column = 0; column < state.plot().width(); column++) {
-                out.append(state.plot().cropAt(column, row).ordinal()).append(',').append(state.plot().plantedAt(column, row)).append(',')
-                        .append(state.plot().moistureAt(column, row)).append(';');
+        out.append(plot.width()).append('x').append(plot.height()).append(';');
+        for (int row = 0; row < plot.height(); row++) {
+            for (int column = 0; column < plot.width(); column++) {
+                out.append(plot.cropAt(column, row).ordinal()).append(',').append(plot.plantedAt(column, row)).append(',')
+                        .append(plot.moistureAt(column, row)).append(';');
             }
         }
-        out.append(Arrays.toString(state.plot().moistureReadings())).append(';');
-        if (state.plot().hasShelf()) {
-            out.append("shelf").append(Arrays.toString(state.plot().shelf())).append(';');
+        out.append(Arrays.toString(plot.moistureReadings())).append(';');
+        if (plot.hasShelf()) {
+            out.append("shelf").append(Arrays.toString(plot.shelf())).append(';');
         }
-        if (state.plot().hasLedger()) {
-            out.append("ledger").append(Arrays.toString(state.plot().ledger())).append(';');
+        if (plot.hasLedger()) {
+            out.append("ledger").append(Arrays.toString(plot.ledger())).append(';');
         }
-        if (state.plot().hasFiles()) {
-            out.append("files").append(state.plot().files()).append(';');
+        if (plot.hasFiles()) {
+            out.append("files").append(plot.files()).append(';');
         }
-        out.append(state.call().name());
-        for (Call.Arg arg : state.call().args()) {
+        out.append(call.name());
+        for (Call.Arg arg : call.args()) {
             out.append('|').append(Literals.argument(arg));
         }
         return out.toString();

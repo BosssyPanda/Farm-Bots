@@ -98,4 +98,14 @@ public final class TheLongRowsChecks implements ObjectiveChecks {
         result.fail("your code called drone.plant " + Values.count(all, "time", "times") + ", but " + (inLoops == 0 ? "none" : "only " + inLoops)
                 + " of those calls ran inside a loop" + HOW);
     }
+
+    /** Wheat on every tile of row 0, every other row empty. */
+    @Override
+    public Crop[] expectedField(Case kase) {
+        Crop[] field = ObjectiveChecks.emptyField(kase);
+        for (int x = 0; x < kase.plot().width(); x++) {
+            field[ROW * kase.plot().width() + x] = Crop.WHEAT;
+        }
+        return field;
+    }
 }

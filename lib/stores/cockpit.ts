@@ -10,6 +10,7 @@
  */
 import { create } from "zustand";
 import type { IslandId } from "@/fixtures/engine/first-pass/types";
+import type { WrongTile } from "@/lib/runner/contract";
 import tokens from "@/lib/design/tokens.json";
 
 export const COCKPIT_COLUMNS = ["left", "right"] as const;
@@ -67,6 +68,12 @@ export interface CockpitState {
   readonly cameraRequest: CameraRequest | null;
   /** A lesson step or a challenge is open on the island (design.md change 1): the camera holds the field close-up and never drifts. */
   readonly fieldView: boolean;
+  /**
+   * The tiles of the visible field the last run got wrong, as plain data (engine run.wrongTiles), published at the
+   * end of a failed run and cleared when the next run starts or the screen is left; null for none. The world draws
+   * nothing from it yet: the look is the founder's.
+   */
+  readonly wrongTiles: ReadonlyArray<WrongTile> | null;
 }
 
 /** DRAFT defaults: both columns at their narrowest, leaving the most room for the world. */
@@ -79,6 +86,7 @@ const INITIAL_COCKPIT: CockpitState = {
   worldInsets: NO_WORLD_INSETS,
   cameraRequest: null,
   fieldView: false,
+  wrongTiles: null,
 };
 
 export const useCockpitStore = create<CockpitState>()(() => INITIAL_COCKPIT);
@@ -151,6 +159,11 @@ export function setFieldView(fieldView: boolean): void {
   useCockpitStore.setState((state) => (state.fieldView === fieldView ? state : { fieldView }));
 }
 
+/** The kit screens' end of a failed run (tiles) and its start or the screen's end (null): the world reads selectWrongTiles. */
+export function setWrongTiles(wrongTiles: ReadonlyArray<WrongTile> | null): void {
+  useCockpitStore.setState((state) => (state.wrongTiles === wrongTiles ? state : { wrongTiles }));
+}
+
 export function resetCockpit(): void {
   useCockpitStore.setState(INITIAL_COCKPIT, true);
 }
@@ -181,4 +194,9 @@ export function selectCameraRequest(state: CockpitState): CameraRequest | null {
 /** For [world]'s camera: whether a lesson step or challenge is open (the field close-up, no drift). */
 export function selectFieldView(state: CockpitState): boolean {
   return state.fieldView;
+}
+
+/** For [world]'s stage: the tiles the last failed run got wrong (x, y and the goal's crop, NONE for empty), or null. */
+export function selectWrongTiles(state: CockpitState): ReadonlyArray<WrongTile> | null {
+  return state.wrongTiles;
 }

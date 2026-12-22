@@ -1,5 +1,6 @@
 package farmbots.core;
 
+import farmbots.api.Crop;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Objects;
@@ -11,7 +12,8 @@ import java.util.Objects;
  * <pre>
  * {"v":2,"runId","objectiveId","status","diagnostics":[...],
  *  "run":{"start":{"width","height","x","y","d","shelf","ledger"},"frames","frameCount","framesTruncated","ticks",
- *         "ops":{"compares","swaps","probes"},"tickLimit","stdout","stdoutTruncated","runtimeError":null|{"type","message","file","line"},"watchNamesDropped","call":null|{"method","args":[...],"returned":null|string,"expected":null|string}} | null,
+ *         "ops":{"compares","swaps","probes"},"tickLimit","stdout","stdoutTruncated","runtimeError":null|{"type","message","file","line"},"watchNamesDropped","call":null|{"method","args":[...],"returned":null|string,"expected":null|string},
+ *         "wrongTiles":null|[{"x","y","crop"}]} | null,
  *  "verdict":null|{"passed","checks":[{"id","passed","message"}],"seed","codeHash","ops":{"compares","swaps","probes"},"cases"},
  *  "meta":{"engineHash","elapsedMs","frameBytes"}}
  * </pre>
@@ -39,25 +41,51 @@ public record Envelope(Status status, String runId, String objectiveId, List<Dia
      * whatever the runId), the run's own on the free plot; the same encoding as the verdict's ops.
      */
     public record RunPart(FrameRecorder.Recording recording, int ticks, int tickLimit, String stdout, boolean stdoutTruncated,
-            RuntimeError runtimeError, VisibleCall call, Ops ops) {
+            RuntimeError runtimeError, VisibleCall call, Ops ops, List<WrongTile> wrongTiles) {
         public RunPart {
             Objects.requireNonNull(ops, "ops");
+            if (wrongTiles != null) {
+                if (wrongTiles.isEmpty() || wrongTiles.size() > Limits.MAX_WRONG_TILES) {
+                    throw new IllegalArgumentException("wrongTiles is null or holds 1 to " + Limits.MAX_WRONG_TILES + " tiles, not " + wrongTiles.size());
+                }
+                wrongTiles = List.copyOf(wrongTiles);
+            }
         }
 
         /** A part with no visible call (the free plot, a strategy-body objective) and no counted operations. */
         public RunPart(FrameRecorder.Recording recording, int ticks, int tickLimit, String stdout, boolean stdoutTruncated,
                 RuntimeError runtimeError) {
-            this(recording, ticks, tickLimit, stdout, stdoutTruncated, runtimeError, null, Ops.ZERO);
+            this(recording, ticks, tickLimit, stdout, stdoutTruncated, runtimeError, null, Ops.ZERO, null);
         }
 
         /** This part with the visible call (null: none). */
         public RunPart withCall(VisibleCall visible) {
-            return new RunPart(recording, ticks, tickLimit, stdout, stdoutTruncated, runtimeError, visible, ops);
+            return new RunPart(recording, ticks, tickLimit, stdout, stdoutTruncated, runtimeError, visible, ops, wrongTiles);
         }
 
         /** This part with these counted operations. */
         public RunPart withOps(Ops counted) {
-            return new RunPart(recording, ticks, tickLimit, stdout, stdoutTruncated, runtimeError, call, counted);
+            return new RunPart(recording, ticks, tickLimit, stdout, stdoutTruncated, runtimeError, call, counted, wrongTiles);
+        }
+
+        /** This part with the tiles that differ from the goal on the visible field (null or empty: none). */
+        public RunPart withWrongTiles(List<WrongTile> tiles) {
+            return new RunPart(recording, ticks, tickLimit, stdout, stdoutTruncated, runtimeError, call, ops,
+                    tiles == null || tiles.isEmpty() ? null : tiles);
+        }
+    }
+
+    /**
+     * A tile of the visible field that ended other than the goal says (U-6, "a wrong run that helps"): where it is and
+     * the crop the goal has there, {@code Crop.NONE} when the tile should be empty. Only the visible case ever produces
+     * one, so no hidden test leaks; the engine writes it from engine-owned state, never from player code.
+     */
+    public record WrongTile(int x, int y, Crop expected) {
+        public WrongTile {
+            if (x < 0 || y < 0) {
+                throw new IllegalArgumentException("a tile's column and row are not negative");
+            }
+            Objects.requireNonNull(expected, "expected");
         }
     }
 
@@ -198,6 +226,19 @@ public record Envelope(Status status, String runId, String objectiveId, List<Dia
             out.append("],\"returned\":");
             JsonOut.string(out, call.returned()).append(",\"expected\":");
             JsonOut.string(out, call.expected()).append('}');
+        }
+        out.append(",\"wrongTiles\":");
+        List<WrongTile> wrong = run.wrongTiles();
+        if (wrong == null) {
+            out.append("null");
+        } else {
+            out.append('[');
+            for (int i = 0; i < wrong.size(); i++) {
+                WrongTile tile = wrong.get(i);
+                out.append(i == 0 ? "" : ",").append("{\"x\":").append(tile.x()).append(",\"y\":").append(tile.y())
+                        .append(",\"crop\":\"").append(tile.expected().name()).append("\"}");
+            }
+            out.append(']');
         }
         out.append('}');
         return out.append(tail(frameBytes)).toString();

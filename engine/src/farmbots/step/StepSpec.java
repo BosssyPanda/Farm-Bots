@@ -1,5 +1,6 @@
 package farmbots.step;
 
+import farmbots.api.Crop;
 import farmbots.core.Limits;
 import farmbots.harness.Case;
 import farmbots.harness.CaseRng;
@@ -86,6 +87,19 @@ public final class StepSpec implements ObjectiveSpec {
             return specs.make(CaseRng.forCase(Harness.VISIBLE_SEED, id(), 0), 0);
         }
         return specs.make(rng, index);
+    }
+
+    /**
+     * The goal's crops on the case's field, from what the reference run stored, to name the tiles a failed visible run
+     * got wrong; null before the reference has run (a recording spec), or when the stored field is not this size.
+     */
+    @Override
+    public Crop[] expectedField(Case kase) {
+        if (recording) {
+            return null;
+        }
+        Fingerprint goal = goals.get(Fingerprint.signature(kase.plot(), kase.call()));
+        return goal == null ? null : goal.crops();
     }
 
     @Override

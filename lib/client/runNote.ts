@@ -26,7 +26,8 @@ export type NotYetReason =
   | "too-many-runs"
   | "runs-used-up"
   | "offline"
-  | "server-error";
+  | "server-error"
+  | "same-code";
 
 export type RunNote =
   | { readonly kind: "passed" }
@@ -38,6 +39,23 @@ export type RunNote =
       readonly file: string | null;
       readonly codeLine: number | null;
     };
+
+/**
+ * APPROVED words (founder sprint 2026-12-22, words-for-approval.json "firstFail"; {total} is the challenge's real number of
+ * hidden tests, the same count the "16 of 20 hidden tests passed" line shows). Added after that line on a challenge run
+ * that failed its hidden tests, until the player has passed a challenge once (the screen decides: RunNoteOptions).
+ */
+export const FIRST_FAIL_LINE =
+  "The game tries your code {total} times, each time with other fields or numbers. Each try is a hidden test, and your code has to pass all of them.";
+
+/** APPROVED words ("sameCode"): Run was pressed with exactly the code of the last run that did not pass; no run is sent. */
+export const SAME_CODE_LINE = "This is the same code as your last run, and it did not pass. Change a line first, then press Run.";
+
+/** What the screen knows that the reply does not. */
+export interface RunNoteOptions {
+  /** Say what the hidden tests are after the count (firstFail): true until the player has passed a challenge once. */
+  readonly explainHiddenTests?: boolean;
+}
 
 // "Out of ticks." on the visible field, "Out of ticks on another hidden test." on a hidden one (Harness.java).
 const OUT_OF_TICKS_PREFIX = "Out of ticks";
@@ -156,7 +174,7 @@ function plainCompileError(diagnostic: Diagnostic, codeLine: number | null): str
   }
 }
 
-function okNote(response: RunResponseV2): RunNote {
+function okNote(response: RunResponseV2, options: RunNoteOptions): RunNote {
   const verdict = response.verdict;
   if (verdict === null) {
     return { kind: "ran" };
@@ -186,15 +204,46 @@ function okNote(response: RunResponseV2): RunNote {
     }
   }
   // "Hidden tests", the pass sheet's word for the same count (founder ruling 2026-12-13); the reason id stays.
-  return notYet("checks-failed", `${verdict.cases.passed} of ${verdict.cases.total} hidden tests passed`);
+  const count = `${verdict.cases.passed} of ${verdict.cases.total} hidden tests passed`;
+  return notYet("checks-failed", options.explainHiddenTests === true ? `${count}. ${FIRST_FAIL_LINE.replace("{total}", String(verdict.cases.total))}` : count);
 }
 
-export function runNote(response: RunResponseV2): RunNote {
+/** The note for a Run pressed on the code of the last run that did not pass: nothing was sent. */
+export function sameCodeNote(): RunNote {
+  return notYet("same-code", SAME_CODE_LINE);
+}
+
+/**
+ * Whether the reply judged the player's code, so it can be "the last run that did not pass": every status except the ones
+ * where the server never looked at it (busy, runs used up, the challenge locked, a lost connection or a server error).
+ */
+export function judgedTheCode(response: RunResponseV2): boolean {
+  switch (response.status) {
+    case "ok":
+    case "compile_error":
+    case "gate_error":
+    case "runtime_error":
+    case "time_limit":
+    case "memory_limit":
+      return true;
+    case "objective_locked":
+    case "runner_busy":
+    case "quota_exhausted":
+    case "infra_error":
+      return false;
+    default: {
+      const unreachable: never = response.status;
+      return unreachable;
+    }
+  }
+}
+
+export function runNote(response: RunResponseV2, options: RunNoteOptions = {}): RunNote {
   const status = response.status;
   const first = response.diagnostics[0];
   switch (status) {
     case "ok":
-      return okNote(response);
+      return okNote(response, options);
     case "compile_error": {
       const error = response.diagnostics.find((diagnostic) => diagnostic.line > 0 && diagnostic.file !== null) ?? first;
       const where = positioned(error);

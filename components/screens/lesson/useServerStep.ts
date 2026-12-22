@@ -12,7 +12,11 @@
  */
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { isIslandId } from "@/components/world/islands/registry";
+import { SAME_CODE_LINE, judgedTheCode } from "@/lib/client/runNote";
 import type { StepRef, StepView } from "@/lib/client/stepSession";
+import { usePublishWrongTiles } from "@/components/screens/useWorldInsets";
+import type { WrongTile } from "@/lib/runner/contract";
+import { usePlaybackStore } from "@/lib/stores/playback";
 import { clearRun, useSessionStore } from "@/lib/stores/session";
 import { draftOf, keepDraft } from "@/lib/ui/kit/stepDrafts";
 import { partOf, programWith, type LessonStep, type ServerPart } from "@/lib/ui/lessonSteps";
@@ -56,10 +60,14 @@ interface Work {
   readonly diagnostics: readonly Diagnostic[];
   readonly solved: boolean;
   readonly answerShown: boolean;
+  /** The newest failed run's wrong tiles (engine run.wrongTiles), null for none; they go to the world once its replay has ended. */
+  readonly wrongTiles: ReadonlyArray<WrongTile> | null;
+  /** How many frames that run's replay has: the playback is over when it holds that many and stands on the last. */
+  readonly replayFrames: number;
 }
 
 function fresh(stepId: string): Work {
-  return { stepId, running: false, lines: [], ran: false, runs: 0, markedLine: null, diagnostics: [], solved: false, answerShown: false };
+  return { stepId, running: false, lines: [], ran: false, runs: 0, markedLine: null, diagnostics: [], solved: false, answerShown: false, wrongTiles: null, replayFrames: 0 };
 }
 
 function initialText(step: LessonStep): string {
@@ -85,6 +93,8 @@ export function useServerStep(step: LessonStep, islandId: string, saveReady: boo
   /** Bumped when the player leaves the step: a reply that was out for the old one is dropped. */
   const epoch = useRef(0);
   const out = useRef(false);
+  /** The program of the step's last run that did not pass (a reply that never judged the code does not count): Run on it again sends nothing. */
+  const lastNotPassed = useRef<{ readonly stepId: string; readonly program: string } | null>(null);
 
   // The session's view of this step (wrong runs, hints, Show me), re-read on every change the session reports. The kit
   // exists only in the browser, so the server render reads the empty view.
@@ -121,11 +131,16 @@ export function useServerStep(step: LessonStep, islandId: string, saveReady: boo
 
   const run = useCallback((): void => {
     if (server === null || out.current || !saveReady) return;
+    const program = programWith(server.source, server.region, text);
+    const stepId = step.id;
+    const last = lastNotPassed.current;
+    if (last !== null && last.stepId === stepId && last.program === program) {
+      setWork((w) => (w.stepId === stepId ? { ...w, lines: [{ kind: "bad", text: SAME_CODE_LINE }], ran: true } : w));
+      return;
+    }
     out.current = true;
     const mine = epoch.current;
-    const stepId = step.id;
-    setWork((w) => (w.stepId === stepId ? { ...w, running: true } : w));
-    const program = programWith(server.source, server.region, text);
+    setWork((w) => (w.stepId === stepId ? { ...w, running: true, wrongTiles: null, replayFrames: 0 } : w));
     getKit()
       .stepSession.run(
         refOf(step, server),
@@ -139,13 +154,17 @@ export function useServerStep(step: LessonStep, islandId: string, saveReady: boo
           return;
         }
         const shown = stepResultView(result);
+        if (shown.passed) lastNotPassed.current = null;
+        else if (judgedTheCode(result.response)) lastNotPassed.current = { stepId, program };
         const replay = result.response.run;
+        let replayFrames = 0;
         if (replay !== null && hasReplayStart(replay) && replay.frames.length > 0 && isIslandId(islandId)) {
+          replayFrames = replay.frames.length;
           replays += 1;
           useSessionStore.setState({ stageReplay: { run: replay, islandId, key: `step:${stepId}:${replays}`, autoplay: true } });
         }
         const diagnostics = result.response.status === "compile_error" ? result.response.diagnostics : [];
-        setWork((w) => (w.stepId === stepId ? { ...w, running: false, ran: true, runs: w.runs + 1, lines: shown.lines, markedLine: shown.markedLine, diagnostics, solved: w.solved || shown.passed } : w));
+        setWork((w) => (w.stepId === stepId ? { ...w, running: false, ran: true, runs: w.runs + 1, lines: shown.lines, markedLine: shown.markedLine, diagnostics, solved: w.solved || shown.passed, wrongTiles: shown.passed ? null : (replay?.wrongTiles ?? null), replayFrames } : w));
       })
       .catch((error: unknown) => setFailure(error instanceof Error ? error : new Error(String(error))));
   }, [getKit, islandId, saveReady, server, step, text]);
@@ -155,9 +174,12 @@ export function useServerStep(step: LessonStep, islandId: string, saveReady: boo
     const result = getKit().stepSession.showMe(refOf(step, server));
     if (result.kind !== "shown") return;
     setText(server.shown);
-    setWork((w) => (w.stepId === step.id ? { ...w, lines: [], markedLine: null, diagnostics: [], solved: true, answerShown: true } : w));
+    setWork((w) => (w.stepId === step.id ? { ...w, lines: [], markedLine: null, diagnostics: [], solved: true, answerShown: true, wrongTiles: null, replayFrames: 0 } : w));
   }, [getKit, server, setText, step]);
 
+  // The wrong tiles reach the world when Bossy has finished acting the run out (no replay to wait for: at once).
+  const replayEnded = usePlaybackStore((state) => active.replayFrames === 0 || (state.frameCount === active.replayFrames && !state.playing && state.frameIndex >= state.frameCount - 1));
+  usePublishWrongTiles(active.wrongTiles !== null && replayEnded ? active.wrongTiles : null);
   if (failure !== null) throw failure;
   return { text, setText, running: active.running, lines: active.lines, ran: active.ran, runs: active.runs, markedLine: active.markedLine, diagnostics: active.diagnostics, solved: active.solved, answerShown: active.answerShown, view, run, showMe };
 }

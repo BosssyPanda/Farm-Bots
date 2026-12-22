@@ -109,6 +109,12 @@ export const KIT_COPY = {
   oneToken: "Change only 1 word, number or sign.",
   /** APPROVED (same answer): the mini button that puts the shown answer into the player's part. */
   showMe: "Show me",
+  /** APPROVED (founder sprint 2026-12-22, words-for-approval.json "showMeOpen"): beside the Show me button when it opens, announced to screen readers. */
+  showMeOpen: "The Show me button is open now: it writes the answer into your code and finishes the step.",
+  /** APPROVED (same file, "firstTyped"): under the code, the first time the player has to type a whole line. */
+  firstTyped: "Type the line exactly as shown. Capital letters count: Crop is not crop. The ; at the end tells Java that the line is finished.",
+  /** APPROVED (same file, "tilePair"): under the question of a step that names a pair such as (3, 0), until one such step is finished. */
+  tilePair: "(3, 0) means 3 tiles across, then 0 tiles down. Counting starts at 0, on the top-left tile.",
   /** DRAFT: the Predict choices' group name. */
   choicesGroup: "Choices",
   /** DRAFT: the walk's accessible name. */

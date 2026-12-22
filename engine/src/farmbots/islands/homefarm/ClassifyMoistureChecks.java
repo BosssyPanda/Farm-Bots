@@ -108,4 +108,14 @@ public final class ClassifyMoistureChecks implements ObjectiveChecks {
         }
         result.pass();
     }
+
+    /** On each of the 3 tiles of row 0 the crop its moisture asks for, every other tile empty. */
+    @Override
+    public Crop[] expectedField(Case kase) {
+        Crop[] field = ObjectiveChecks.emptyField(kase);
+        for (int x = 0; x < TILES; x++) {
+            field[ROW * kase.plot().width() + x] = cropFor(kase.plot().moistureAt(x, ROW));
+        }
+        return field;
+    }
 }

@@ -160,7 +160,7 @@ public final class DrillCommand extends EngineCommand {
         RunSession shown = mine.visibleSession();
         session = shown;
         Harness.VisibleOutcome outcome = mine.runVisible();
-        Envelope.RunPart part = shown.runPart(outcome.thrown() == null ? null : runtimeError(outcome.thrown())).withCall(mine.visibleCall());
+        Envelope.RunPart part = shown.runPart(outcome.thrown() == null ? null : runtimeError(outcome.thrown())).withCall(mine.visibleCall()).withWrongTiles(mine.visibleTiles());
         visible = new Visible(outcome.status(), part);
         Harness.Result result = mine.run();
         Status status = outcome.status() != Status.OK ? outcome.status() : result.status();

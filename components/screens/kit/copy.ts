@@ -98,6 +98,11 @@ export const KIT_COPY = {
   walkGroup: "Lesson steps",
 } as const;
 
+/** APPROVED (founder, 2026-12-22, "IB words + small tag (rec)"): the tag on the lesson sign, "IB B2.4.1 · SL" (or HL). */
+export function ibTag(code: string, hl: boolean): string {
+  return `IB ${code} · ${hl ? "HL" : "SL"}`;
+}
+
 /** APPROVED (founder, 2026-12-22): the tag above the plank once a step is solved, "Next: Step 3 of 5" or "Next: Challenge First Sprout". */
 export function nextTag(what: string): string {
   return `Next: ${what}`;

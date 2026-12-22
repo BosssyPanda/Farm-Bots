@@ -53,6 +53,8 @@ export interface ObjectiveTicketProps {
     readonly title: string;
     /** Goes to the step before; null on the first step (no button). */
     readonly onBack: (() => void) | null;
+    /** The paper tag at the right end of the row, "IB B2.3.1 · SL"; omitted: no tag (and no Lesson tag). */
+    readonly ibTag?: string;
   } | null;
 }
 
@@ -68,7 +70,11 @@ export function ObjectiveTicket({ objective, hint, hintOpen, onHintToggle, walk 
             {walk.pegs.map((peg, index) => <i key={index} className={cx(peg === "done" && s["peg-done"], peg === "now" && s["peg-now"])} />)}
           </span>
           <span className={s["walk-title"]}>{walk.title}</span>
-          {walk.onBack !== null && <button type="button" className={s["walk-back"]} onClick={walk.onBack}>{KIT_COPY.back}</button>}
+          <span className={s["walk-end"]}>
+            {walk.onBack !== null && <button type="button" className={s["walk-back"]} onClick={walk.onBack}>{KIT_COPY.back}</button>}
+            {walk.ibTag !== undefined && <span className={s["tag-lesson"]} data-kit-part="lessonTag">{KIT_COPY.lesson}</span>}
+            {walk.ibTag !== undefined && <span className={s["tag-ib"]} data-kit-part="ibTag">{walk.ibTag}</span>}
+          </span>
         </div>
       )}
       <div className={s["goal-row"]}>

@@ -6,6 +6,8 @@
  * screen cannot use throws, never guessed.
  */
 import { hasReplayStart, type ReplayRunPart, type RunPart } from "@/lib/ui/runTypes";
+import { getConcept } from "@/lib/ui/concepts";
+import type { IbCode } from "@/fixtures/engine/first-pass/types";
 import stepsJson from "@/lib/content/steps/home-farm.generated.json";
 
 export type LessonKind = "watch" | "predict" | "fill" | "tweak" | "write";
@@ -51,6 +53,8 @@ export interface LessonPeg {
 
 export interface Lesson {
   readonly concept: string;
+  /** The concept is Higher Level only (concepts.json, a FIXTURE: tests/ui/ibLevels.test.ts holds it to the coverage doc); false is SL and HL. */
+  readonly hl: boolean;
   /** Every step of the concept's walk, in order: one peg each. */
   readonly pegs: readonly LessonPeg[];
   /** The browser steps by id. */
@@ -117,7 +121,7 @@ export function homeFarmLesson(concept: string): Lesson {
   if (own.length === 0) throw new RangeError(`concept "${concept}" has no steps`);
   const pegs = own.map((raw): LessonPeg => ({ id: raw.id, kind: raw.kind, browser: BROWSER_KINDS.includes(raw.kind) }));
   const steps = own.filter((raw) => BROWSER_KINDS.includes(raw.kind)).map(stepOf);
-  return { concept, pegs, steps };
+  return { concept, hl: getConcept(concept as IbCode).hl, pegs, steps };
 }
 
 /** Every Home Farm concept with at least one browser step, by concept code: the lessons the island can show. */

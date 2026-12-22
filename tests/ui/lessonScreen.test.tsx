@@ -34,7 +34,7 @@ const FILL: LessonStep = {
 };
 
 function lessonOf(...steps: readonly LessonStep[]): Lesson {
-  return { concept: "B2.3.1", pegs: steps.map((step) => ({ id: step.id, kind: step.kind, browser: true })), steps };
+  return { concept: "B2.3.1", hl: false, pegs: steps.map((step) => ({ id: step.id, kind: step.kind, browser: true })), steps };
 }
 
 function show(steps: readonly LessonStep[], stepId: string, challengeTitle = "First Sprout") {
@@ -106,5 +106,23 @@ describe("a Watch that has ended", () => {
     expect(document.querySelector('[data-kit-part="lessonLines"]')?.textContent).not.toContain("Goal.");
     expect(tag()?.textContent).toBe("Next: Step 2 of 2");
     expect(plank().textContent).toContain(KIT_COPY.gotIt);
+  });
+});
+
+describe("the tags on the lesson sign (founder, 2026-12-22)", () => {
+  it("the right end of the step row carries the flat Lesson tag and the IB tag, and neither is a button", () => {
+    show([PREDICT], PREDICT.id);
+    const lessonTag = document.querySelector<HTMLElement>('[data-kit-part="lessonTag"]');
+    const ib = document.querySelector<HTMLElement>('[data-kit-part="ibTag"]');
+    expect(lessonTag?.textContent).toBe("Lesson");
+    expect(ib?.textContent).toBe("IB B2.3.1 · SL");
+    expect(lessonTag?.tagName).toBe("SPAN");
+    expect(ib?.tagName).toBe("SPAN");
+    expect(screen.queryByRole("button", { name: "Lesson" })).toBeNull();
+    expect(lessonTag?.closest('[role="group"][aria-label="Lesson steps"]')).not.toBeNull();
+  });
+  it("a Higher Level concept reads HL", () => {
+    render(<LessonStepScreen island={{ id: "home-farm", name: "Home Farm" }} lesson={{ ...lessonOf(PREDICT), hl: true }} stepParam={PREDICT.id} onChallenge={() => undefined} challengeTitle="x" />);
+    expect(document.querySelector('[data-kit-part="ibTag"]')?.textContent).toBe("IB B2.3.1 · HL");
   });
 });

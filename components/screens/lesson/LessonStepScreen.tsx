@@ -13,7 +13,7 @@ import { WATCH_BEAT_MS, holdBeat, lastLitFrame, replayTaken, watchFallback } fro
 import { clearRun, useSessionStore } from "@/lib/stores/session";
 import { useCallback, useEffect, useRef, useState, type ReactElement } from "react";
 import type { CodeClipboardProps } from "@/components/screens/kit/CodeClipboard";
-import { FILL_RIGHT_LINE, KIT_COPY, blankLine, blanksNote, lineRunning, nextTag, predictRightLine, stepOfTotal } from "@/components/screens/kit/copy";
+import { FILL_RIGHT_LINE, KIT_COPY, blankLine, blanksNote, ibTag, lineRunning, nextTag, predictRightLine, stepOfTotal } from "@/components/screens/kit/copy";
 import { KitScreen } from "@/components/screens/kit/KitScreen";
 import { usePanels, useSky } from "@/components/screens/kitIsland/KitIslandScreen";
 import { useClipboardInsets } from "@/components/screens/kitIsland/useClipboardInsets";
@@ -335,7 +335,7 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
           hint: null,
           hintOpen: false,
           onHintToggle: () => undefined,
-          walk: { label: stepOfTotal(index + 1, lesson.steps.length), pegs, title: step.title, onBack: index > 0 ? goBack : null },
+          walk: { label: stepOfTotal(index + 1, lesson.steps.length), pegs, title: step.title, onBack: index > 0 ? goBack : null, ibTag: ibTag(lesson.concept, lesson.hl) },
         }}
         level={bar === null ? null : { level: bar.level, xp: bar.into, xpForNext: bar.needed }}
         coins={bar === null ? null : bar.coins}

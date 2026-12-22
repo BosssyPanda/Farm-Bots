@@ -4,7 +4,7 @@
   "concept": "B2.1.4",
   "title": "Add a Watch Line",
   "wrapper": "strategy-body",
-  "goal": "Show total in the inspector after each pass of the loop. Fill the blanks.",
+  "goal": "Show total on a small tag after each pass of the loop. Fill the blanks.",
   "field": {
     "width": 5,
     "height": 1
@@ -14,7 +14,7 @@
       "accepted": [
         "watch"
       ],
-      "otherwise": "A drone call shows a value in the inspector. Type its name."
+      "otherwise": "A drone call shows a value on a small tag. Type its name."
     },
     {
       "accepted": [

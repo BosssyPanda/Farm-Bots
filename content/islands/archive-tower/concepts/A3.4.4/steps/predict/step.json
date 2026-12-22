@@ -1,0 +1,60 @@
+{
+  "id": "A3.4.4/predict",
+  "kind": "predict",
+  "concept": "A3.4.4",
+  "title": "All or Nothing",
+  "wrapper": "none",
+  "goal": "The method senderAfter tries 1 transfer and returns the balance of the sender. The farm calls it with the balances {5, 3, 4}, from 0, to 1 and the amount 9.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "senderAfter",
+    "params": [
+      "int[]",
+      "int",
+      "int",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        5,
+        3,
+        4
+      ],
+      0,
+      1,
+      9
+    ]
+  },
+  "question": {
+    "text": "What does senderAfter return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "-4",
+        "value": -4,
+        "slip": "-4 is 5 - 9, but the test on the first line comes first. Read what it does when the balance is too low."
+      },
+      {
+        "text": "9",
+        "value": 9,
+        "slip": "9 is the amount asked for. The method returns what account 0 holds when the transfer is over."
+      },
+      {
+        "text": "5",
+        "value": 5
+      },
+      {
+        "text": "14",
+        "value": 14,
+        "slip": "14 adds the amount to the sender. Money only leaves the sender, and here nothing moves at all."
+      }
+    ]
+  }
+}

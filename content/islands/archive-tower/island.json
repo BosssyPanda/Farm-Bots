@@ -9,6 +9,7 @@
     "harvest-log",
     "database-matcher",
     "warehouse-load",
-    "mine-the-cube"
+    "mine-the-cube",
+    "split-the-ledger"
   ]
 }

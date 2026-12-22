@@ -95,7 +95,7 @@ export function createStep(ctx) {
       });
       return { result: 'right' };
     },
-    code: () => String(clicks),
+    code: () => String(laid), // follows the board: the code box shows the eggs that lie in the tray, not the clicks still rolling
     busy: () => !ready || flying > 0,
     dispose() {
       bossy.idle();

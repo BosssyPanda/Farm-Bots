@@ -158,12 +158,19 @@ export function createStep(ctx) {
     return new THREE.Box3(new THREE.Vector3(p.x - BW / 2 + R.position.x, p.y, p.z + BD / 2 - 0.1 + R.position.z), new THREE.Vector3(p.x + BW / 2 + R.position.x, p.y + BH, p.z + BD / 2 + 0.2 + R.position.z));
   };
 
+  const signBox = (sign) => () => {
+    const p = sign.g.position;
+    return new THREE.Box3(new THREE.Vector3(p.x - 0.95 + R.position.x, 0.4, p.z - 0.2 + R.position.z), new THREE.Vector3(p.x + 0.95 + R.position.x, 1.7, p.z + 0.4 + R.position.z));
+  };
+
   return {
     enter: () => intro(),
     update() {},
-    spots: () => (ready && !solved ? bales.filter((b) => !b.gone).map((b) => k.hit(b.n, b.n, baleBox(b), 0)) : []),
+    // the pop sign is a button too (it looks like one and matches stack.pop()): it takes the top bale off, like a click on that bale
+    spots: () => (ready && !solved ? [...bales.filter((b) => !b.gone).map((b) => k.hit(b.n, b.n, baleBox(b), 0)), k.hit('pop', 'pop', signBox(popSign), 0.1)] : []),
     act(id) {
       if (!ready) return { result: 'more' };
+      if (id === 'pop') id = bales.filter((x) => !x.gone).at(-1)?.n ?? id;
       const b = bales.find((x) => x.n === id);
       if (!b) throw new Error(`stack step: no spot "${id}"`);
       if (solved || b.gone) return { result: 'more' };

@@ -1,6 +1,6 @@
 public class Strategy {
     // modelFor returns the database type that suits a job.
-    // map is spatial and live is in-memory. Every other job stays NoSQL unless you change it.
+    // map is spatial and live is in-memory. Other jobs stay NoSQL until you change them.
     public String modelFor(String job) {
         String model = "NoSQL";
         if (job.equals("map")) {

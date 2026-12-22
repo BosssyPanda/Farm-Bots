@@ -1,5 +1,5 @@
 // Each job gets the crop of the database type that suits it.
-// map: spatial, carrot. live: in-memory, pumpkin. shop: NoSQL, wheat. hosted: cloud, corn.
+// Crops: carrot is spatial, pumpkin is in-memory, wheat is NoSQL and corn is cloud.
 String[] job = {"map", "shop", "live", "hosted"};
 for (int i = 0; i < job.length; i++) {
     String model = "cloud";

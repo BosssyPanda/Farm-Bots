@@ -16,7 +16,7 @@ import { createIslandWorkerClient, spawnIslandWorker, type IslandWorkerClient } 
 import { useWorldLease } from "./useWorldLease";
 import { useMapView } from "@/lib/stores/mapView";
 import { SIGN_AREA_PX } from "@/components/world/mapfly/mapCam";
-import { createMapDirector, type MapDirector } from "@/components/world/mapfly/mapDirector";
+import { createMapDirector, type MapDirector, type MutableDirectorInput } from "@/components/world/mapfly/mapDirector";
 import { installMapHands } from "@/components/world/mapfly/mapHands";
 import { createWorldCache, type WorldCache } from "./worldCache";
 import type { CameraRequest } from "@/lib/stores/cockpit";
@@ -319,6 +319,7 @@ export function BlockyIsland(props: BlockyIslandProps): null {
   const [director] = useState<MapDirector | null>(() => (mapAware ? createMapDirector(camera) : null));
   useEffect(() => () => director?.dispose(), [director]);
   const gl = useThree((state) => state.gl);
+  const directorInput = useRef<MutableDirectorInput | null>(null);
   useEffect(() => (director === null ? undefined : installMapHands(director, invalidate, gl)), [director, invalidate, gl]);
   useEffect(() => (director === null ? undefined : director.listen(gl.domElement, invalidate)), [director, invalidate, gl]);
   useBlockyPainter(runtime, drawn, activity, composer, settings);
@@ -378,7 +379,24 @@ export function BlockyIsland(props: BlockyIslandProps): null {
       runtime.tick(step);
       activity.setCameraMoving(!frozen && (runtime.rig.busy || runtime.rig.userActive));
     } else {
-      const frame = director.frame(step, { mapView: onMap, reduced: reducedMotion, width: size.width, height: size.height, shown: runtime, target, tick: (rt, dt) => rt.tick(dt), compile: (object, scene) => composer.current?.withInput(() => void gl.compileAsync(object, camera, scene)) });
+      // One input object for the life of the director, written in place every frame (nothing is made per frame).
+      const input = (directorInput.current ??= {
+        mapView: false,
+        reduced: false,
+        width: 0,
+        height: 0,
+        shown: null,
+        target: null,
+        tick: (rt, dt) => rt.tick(dt),
+        compile: (object, scene) => composer.current?.withInput(() => void gl.compileAsync(object, camera, scene)),
+      });
+      input.mapView = onMap;
+      input.reduced = reducedMotion;
+      input.width = size.width;
+      input.height = size.height;
+      input.shown = runtime;
+      input.target = target;
+      const frame = director.frame(step, input);
       drawn.current = frame.drawn;
       const live = frame.drawn ?? runtime;
       activity.setCameraMoving(!frozen && (frame.moving || live.rig.busy || live.rig.userActive));

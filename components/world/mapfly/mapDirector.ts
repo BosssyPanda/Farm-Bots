@@ -41,6 +41,9 @@ export interface DirectorInput {
   readonly tick: (runtime: BlockyRuntime, dt: number) => void;
 }
 
+/** The same input every frame, written in place by the host (no object or closure is made per frame). */
+export type MutableDirectorInput = { -readonly [K in keyof DirectorInput]: DirectorInput[K] };
+
 export interface DirectorFrame {
   /** Whose scene is drawn this frame; null: nothing is ready yet. */
   readonly drawn: BlockyRuntime | null;
@@ -63,8 +66,14 @@ export interface MapDirector {
 }
 
 /** An island's close view for this window. */
+const closeMemo = new WeakMap<BlockyRuntime, { width: number; height: number; orbit: Orbit }>();
 function closeOf(runtime: BlockyRuntime, width: number, height: number): Orbit {
-  return closeOrbit(heroPoseOf(blockySceneOf(runtime.islandId).camera), width, height);
+  // Made once per island and window size, then reused (it is asked for every frame of an arrival); nobody changes the returned orbit.
+  const memo = closeMemo.get(runtime);
+  if (memo !== undefined && memo.width === width && memo.height === height) return memo.orbit;
+  const orbit = closeOrbit(heroPoseOf(blockySceneOf(runtime.islandId).camera), width, height);
+  closeMemo.set(runtime, { width, height, orbit });
+  return orbit;
 }
 
 const tintOf = (out: Color, runtime: BlockyRuntime): Color => out.copy(runtime.env.env.fog).lerp(WHITE, 0.5 - 0.3 * runtime.env.env.night);
@@ -88,6 +97,8 @@ export function createMapDirector(camera: PerspectiveCamera): MapDirector {
   const forward = new Vector3(0, 0, -1);
   let current: BlockyRuntime | null = null;
   let boundTo: string | null = null;
+  let boundW = 0;
+  let boundH = 0;
   let stage: Stage = "idle";
   let blend = 0;
   let stageTime = 0;
@@ -117,6 +128,8 @@ export function createMapDirector(camera: PerspectiveCamera): MapDirector {
   function bind(runtime: BlockyRuntime, width: number, height: number): void {
     cam.reset(closeOf(runtime, width, height));
     boundTo = runtime.islandId;
+    boundW = width;
+    boundH = height;
   }
 
   function prepareTarget(target: BlockyRuntime | null): void {
@@ -258,6 +271,12 @@ export function createMapDirector(camera: PerspectiveCamera): MapDirector {
       if (drawn === null) return { drawn: null, moving: false };
       drawn.rig.setInput(!mapView);
       if (boundTo !== drawn.islandId) bind(drawn, width, height);
+      else if (stage === "idle" && (boundW !== width || boundH !== height)) {
+        // The window was resized while nothing flies: the camera stands at the new close distance.
+        cam.refit(closeOf(drawn, width, height));
+        boundW = width;
+        boundH = height;
+      }
       input.tick(drawn, dt);
 
       // The page blend: toward the map (1) or toward the island's own page (0).

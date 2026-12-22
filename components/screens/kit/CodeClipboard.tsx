@@ -171,6 +171,23 @@ export function CodeClipboard(props: CodeClipboardProps): ReactElement {
   const litFrame = useRef(0);
   const noMotion = useKitReduced(false);
   useEffect(() => () => window.cancelAnimationFrame(litFrame.current), []);
+  /** Moves the paper by `delta` px: eased over about 200 ms, at once under reduced motion. */
+  const glide = (scroller: HTMLElement, delta: number): void => {
+    window.cancelAnimationFrame(litFrame.current);
+    const from = scroller.scrollTop;
+    const to = Math.max(0, Math.min(scroller.scrollHeight - scroller.clientHeight, from + delta));
+    if (noMotion) {
+      scroller.scrollTop = to;
+      return;
+    }
+    const start = performance.now();
+    const step = (now: number): void => {
+      const k = Math.min(1, (now - start) / LIT_SCROLL_MS);
+      scroller.scrollTop = from + (to - from) * (1 - Math.pow(1 - k, 3));
+      if (k < 1) litFrame.current = window.requestAnimationFrame(step);
+    };
+    litFrame.current = window.requestAnimationFrame(step);
+  };
   useEffect(() => {
     const scroller = body.current;
     const row = scroller?.querySelector<HTMLElement>('li[data-lit="true"]') ?? null;
@@ -192,27 +209,27 @@ export function CodeClipboard(props: CodeClipboardProps): ReactElement {
     else if (at.bottom > bottom) delta = at.bottom - bottom;
     window.cancelAnimationFrame(litFrame.current);
     if (delta === 0) return;
-    const from = scroller.scrollTop;
-    const to = Math.max(0, Math.min(scroller.scrollHeight - scroller.clientHeight, from + delta));
-    if (noMotion) {
-      scroller.scrollTop = to;
-      return;
-    }
-    const start = performance.now();
-    const step = (now: number): void => {
-      const k = Math.min(1, (now - start) / LIT_SCROLL_MS);
-      scroller.scrollTop = from + (to - from) * (1 - Math.pow(1 - k, 3));
-      if (k < 1) litFrame.current = window.requestAnimationFrame(step);
-    };
-    litFrame.current = window.requestAnimationFrame(step);
+    glide(scroller, delta);
   });
   useEffect(() => {
     const scroller = body.current;
     const line = result.current;
     const text = resultText();
-    if (scroller?.querySelector('li[data-lit="true"]') != null) {
+    // While a line runs the lit line leads; once the Watch has ended the end message comes into view, with the last lit line
+    // when the paper has the room.
+    const litRow = scroller?.querySelector<HTMLElement>('li[data-lit="true"]') ?? null;
+    if (litRow !== null) {
+      const ended = scroller !== null && line !== null && text !== "" && text !== shown.current && !/is running/.test(text);
       shown.current = text;
       ticked.current = resultTick;
+      if (ended) {
+        const box = scroller.getBoundingClientRect();
+        const end = line.getBoundingClientRect();
+        const row = litRow.getBoundingClientRect();
+        let delta = end.bottom > box.bottom ? end.bottom - box.bottom : end.top < box.top ? end.top - box.top : 0;
+        if (end.bottom - row.top <= box.height) delta = Math.min(delta, row.top - box.top);
+        if (delta !== 0) glide(scroller, delta);
+      }
       return;
     }
     const again = ticked.current !== resultTick;

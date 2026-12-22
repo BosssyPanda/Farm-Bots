@@ -89,6 +89,7 @@ function stubLayout(): void {
     const rect = (top: number, height: number): DOMRect => ({ top, bottom: top + height, height, left: 0, right: 100, width: 100, x: 0, y: top, toJSON: () => ({}) });
     if (this.dataset.line !== undefined) return rect((Number(this.dataset.line) - 1) * 30 - (this.closest<HTMLElement>("[class*='card-body']")?.scrollTop ?? 0), 30);
     if (this.className.includes("card-body")) return rect(0, 240);
+    if (this.className.includes("lesson-foot")) return rect(870 - (this.closest<HTMLElement>("[class*='card-body']")?.scrollTop ?? 0), 40);
     return rect(0, 0);
   });
 }
@@ -126,6 +127,23 @@ describe("code clipboard follows the lit line of a Watch", () => {
     body.scrollTop = 500;
     rerender(<CodeClipboard {...props} editor={rows(4)} status={{ text: "again", kind: "idle" }} />);
     expect(body.scrollTop).toBe(500);
+    vi.unstubAllGlobals();
+  });
+
+  it("brings the end message into view when the Watch has ended, although the last line is still lit", () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: query === REDUCED_MOTION_QUERY, media: query, addEventListener: () => undefined, removeEventListener: () => undefined }));
+    stubLayout();
+    const { container, rerender } = render(<CodeClipboard {...props} editor={rows(29)} foot={<p>Line 29 is running.</p>} />);
+    const body = container.querySelector<HTMLElement>("[class*='card-body']");
+    if (body === null) throw new Error("no card body");
+    Object.defineProperty(body, "scrollHeight", { configurable: true, value: 910 });
+    Object.defineProperty(body, "clientHeight", { configurable: true, value: 240 });
+    rerender(<CodeClipboard {...props} editor={rows(29)} foot={<p>Line 29 is running.</p>} resultTick={1} />);
+    const before = body.scrollTop;
+    rerender(<CodeClipboard {...props} editor={rows(29)} foot={<p>All the lines have run.</p>} resultTick={2} />);
+    const end = 870 - body.scrollTop;
+    expect(body.scrollTop).toBeGreaterThan(before);
+    expect(end + 40).toBeLessThanOrEqual(240);
     vi.unstubAllGlobals();
   });
 });

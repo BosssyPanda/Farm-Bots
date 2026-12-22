@@ -119,6 +119,8 @@ export function createMapDirector(camera: PerspectiveCamera): MapDirector {
   const mist: ClosedMist = createClosedMist();
   const mistColor = new Color();
   let revealTitle = false;
+  /** The title's picture is held and the island is not Home Farm: it comes out of the cloud whiteout in its own close view (no far start). */
+  let revealHold = false;
   const titlePose = makePose();
   const baseMapPose = makePose();
   {
@@ -387,7 +389,9 @@ export function createMapDirector(camera: PerspectiveCamera): MapDirector {
       if (held !== null) revealPending = false;
       if (mapView && stage === "idle" && revealPending) {
         stage = "reveal";
-        revealTitle = useTitleHold.getState().image !== null && drawn.islandId === "home-farm" && !reduced;
+        const holding = useTitleHold.getState().image !== null && !reduced;
+        revealTitle = holding && drawn.islandId === "home-farm";
+        revealHold = holding && !revealTitle;
         stageTime = 0;
         blend = 1;
         revealPending = false;
@@ -500,7 +504,7 @@ export function createMapDirector(camera: PerspectiveCamera): MapDirector {
           const rise = easeInOutCubic(clamp(stageTime / TITLE_REVEAL_SECONDS, 0, 1));
           copyPose(baseMapPose, mapPose);
           blendPose(mapPose, titlePose, baseMapPose, rise);
-        } else if (stage === "reveal" && !reduced) {
+        } else if (stage === "reveal" && !reduced && !revealHold) {
           const lift = 1 - easeInOutCubic(clamp(stageTime / REVEAL_SECONDS, 0, 1));
           orbitPose(mapPose, { ...cam.orbit, distance: cam.orbit.distance * (1 + 0.6 * lift), azimuth: cam.orbit.azimuth - 0.55 * lift }, RIG_FOV + 14 * lift);
         }

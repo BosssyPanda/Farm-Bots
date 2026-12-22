@@ -24,7 +24,7 @@ export function TitleHoldLayer(): ReactElement | null {
     return () => window.clearTimeout(done);
   }, [fading]);
   useEffect(() => {
-    if (!isHostedPath(path) && path !== "/title") useTitleHold.getState().release();
+    if (!isHostedPath(path) && path !== "/title" && !path.startsWith("/basics")) useTitleHold.getState().release();
   }, [path]);
   useEffect(() => {
     const node = host.current;

@@ -4,7 +4,7 @@
  * page, the flights between 2 islands) and tells the store when an island has arrived. It runs each frame inside the
  * stage's frame loop, around the shown island's tick. It never builds an island: the stage hands it the runtimes.
  */
-import { Color, Fog, Vector3, type Light, type Object3D, type PerspectiveCamera, type Scene } from "three";
+import { Color, Fog, ShaderMaterial, Vector3, type Light, type Mesh, type Object3D, type PerspectiveCamera, type Scene } from "three";
 import { heroPoseOf } from "@/components/world/blocky/shared/camera.mjs";
 import type { BlockyRuntime } from "@/components/world/host/blockyRuntime";
 import { blockySceneOf } from "@/components/world/islands/blockyScenes";
@@ -114,6 +114,20 @@ export function createMapDirector(camera: PerspectiveCamera): MapDirector {
   const fx: FlightFx = createFlightFx();
   const mist: ClosedMist = createClosedMist();
   const mistColor = new Color();
+  const DOME_COLOURS = ["uTop", "uHorizon", "uMid", "uDeep", "uGlow", "uBelow"] as const;
+  const domes = new WeakMap<BlockyRuntime, ShaderMaterial | null>();
+  function domeOf(runtime: BlockyRuntime): ShaderMaterial | null {
+    let found = domes.get(runtime);
+    if (found === undefined) {
+      found = null;
+      runtime.scene.traverse((o) => {
+        const m = (o as Mesh).material;
+        if (found === null && m instanceof ShaderMaterial && m.uniforms.uHorizon !== undefined && m.uniforms.uBelow !== undefined) found = m;
+      });
+      domes.set(runtime, found);
+    }
+    return found;
+  }
   const rigPose = makePose();
   const mapPose = makePose();
   const finalPose = makePose();
@@ -448,6 +462,11 @@ export function createMapDirector(camera: PerspectiveCamera): MapDirector {
           fog.far = MIST_FOG.far;
         }
         mist.attach(showing.scene);
+        // The sky dome ignores fog: tint it to the mist so no purple band or hard edge shows above the floor.
+        const dome = domeOf(showing);
+        if (dome !== null && fog instanceof Fog) {
+          for (const key of DOME_COLOURS) dome.uniforms[key]?.value.copy(fog.color);
+        }
         const middle = closeOf(showing, width, height);
         mist.update(dt, middle.tx, middle.ty, middle.tz);
       } else mist.detach();

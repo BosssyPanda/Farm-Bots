@@ -4,7 +4,7 @@
   "concept": "A4.3.2",
   "title": "Count the Votes",
   "wrapper": "none",
-  "goal": "The method vote gets the labels of the k nearest seeds: 0 is a weed, 1 is a crop. It returns 1 only when more than half of the labels are 1. Each label is 0 or 1, so adding every label to ones counts the crops. Fill the blanks.",
+  "goal": "The method vote gets the labels of the k nearest seeds: 0 is a weed, 1 is a crop. It returns 1 only when more than half of the labels are 1. Fill the blanks.",
   "field": {
     "width": 5,
     "height": 1
@@ -49,7 +49,7 @@
       "wrong": [
         {
           "form": "ones",
-          "reason": "ones * 2 is more than ones whenever 1 vote is a crop, so the crop wins too often. Compare it with the number of labels."
+          "reason": "ones * 2 beats ones whenever 1 vote is a crop, so the crop wins too often. Compare it with the number of labels."
         }
       ],
       "otherwise": "More than half of the votes means ones * 2 beats the total number of votes. Type the array's name, a dot, then length."

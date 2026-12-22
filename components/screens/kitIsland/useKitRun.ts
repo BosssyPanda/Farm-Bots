@@ -115,9 +115,9 @@ export function useKitRun(island: KitIsland, objective: KitObjectiveSource): Kit
         runPhase,
         cropsThisRun,
         playback: { frameIndex, frameCount },
-        note: (response) => runNote(response, { explainHiddenTests }),
+        note: (response) => runNote(response, { explainHiddenTests, files: files ?? undefined }),
       }),
-    [island, objective, controller, sessionPhase, save, runPhase, cropsThisRun, frameIndex, frameCount, explainHiddenTests],
+    [island, objective, controller, sessionPhase, save, runPhase, cropsThisRun, frameIndex, frameCount, explainHiddenTests, files],
   );
   useEffect(() => {
     if (controller.phase !== "done" || !judgedTheCode(controller.response)) return;

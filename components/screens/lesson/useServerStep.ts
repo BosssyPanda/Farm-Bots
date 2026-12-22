@@ -190,7 +190,10 @@ export function useServerStep(step: LessonStep, islandId: string, saveReady: boo
           setWork((w) => (w.stepId === stepId ? { ...w, running: false, heldView: null } : w));
           return;
         }
-        const shown = stepResultView(result);
+        const shown = stepResultView(
+          result,
+          step.files.map((file) => ({ name: file.name, content: file.name === step.fileName ? program : file.content, readOnly: file.name !== step.fileName })),
+        );
         if (shown.passed) lastNotPassed.current = null;
         else if (judgedTheCode(result.response)) lastNotPassed.current = { stepId, program };
         const replay = result.response.run;

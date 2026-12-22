@@ -10,6 +10,9 @@ import type { MapDirector } from "./mapDirector";
 
 interface FrameLog {
   readonly gaps: number[];
+  seen: Set<string>;
+  geometries: number;
+  textures: number;
   last: number;
   request: number;
 }
@@ -27,6 +30,8 @@ export interface MapHands {
   state(): Record<string, unknown>;
   /** Starts timing the frames; `stop` gives the longest gap and the frames over 50 ms. */
   timeStart(): void;
+  /** The frames over 50 ms of the last timed run: what was new (programs, geometries, textures) since the frame before. */
+  slow(): unknown[];
   timeStop(): { frames: number; seconds: number; longestMs: number; over50: number; over34: number; medianMs: number; medianFps: number; worstSecondFps: number };
   memory(): { geometries: number; textures: number; programs: number; calls: number; triangles: number };
 }
@@ -67,6 +72,7 @@ function ensure(): MapHands {
     hold: () => undefined,
     state: () => ({ store: { ...useMapView.getState(), order: undefined } }),
     timeStart: () => undefined,
+    slow: () => [],
     timeStop: () => ({ frames: 0, seconds: 0, longestMs: 0, over50: 0, over34: 0, medianMs: 0, medianFps: 0, worstSecondFps: 0 }),
     memory: () => ({ geometries: 0, textures: 0, programs: 0, calls: 0, triangles: 0 }),
   };
@@ -83,10 +89,23 @@ export function installMapHands(director: MapDirector, invalidate: () => void, g
   if (!enabled) return () => undefined;
   const hands = ensure();
   let log: FrameLog | null = null;
+  let slowFrames: unknown[] = [];
   const tick = (now: number): void => {
     if (log === null) return;
-    log.gaps.push(now - log.last);
+    const gap = now - log.last;
+    log.gaps.push(gap);
     log.last = now;
+    const programs = gl.info.programs ?? [];
+    const fresh: string[] = [];
+    for (const program of programs) {
+      if (!log.seen.has(program.cacheKey)) {
+        log.seen.add(program.cacheKey);
+        fresh.push(`${program.name} ...${program.cacheKey.slice(-70)}`);
+      }
+    }
+    if (gap > 50) slowFrames.push({ ms: Math.round(gap), programs: fresh, newGeometries: gl.info.memory.geometries - log.geometries, newTextures: gl.info.memory.textures - log.textures });
+    log.geometries = gl.info.memory.geometries;
+    log.textures = gl.info.memory.textures;
     log.request = requestAnimationFrame(tick);
   };
   const before = { ...hands };
@@ -105,8 +124,10 @@ export function installMapHands(director: MapDirector, invalidate: () => void, g
       invalidate();
     },
     state: () => ({ ...director.state, store: { ...useMapView.getState(), order: undefined }, calls: gl.info.render.calls }),
+    slow: () => slowFrames,
     timeStart: () => {
-      log = { gaps: [], last: performance.now(), request: 0 };
+      slowFrames = [];
+      log = { gaps: [], seen: new Set((gl.info.programs ?? []).map((program) => program.cacheKey)), geometries: gl.info.memory.geometries, textures: gl.info.memory.textures, last: performance.now(), request: 0 };
       log.request = requestAnimationFrame(tick);
     },
     timeStop: () => {

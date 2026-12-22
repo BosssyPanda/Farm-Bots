@@ -1,0 +1,6 @@
+{
+  "label": "fixture: a real engine run of wire-it-up's starter code (it fails the hidden tests) (contract v2, Signal Lighthouse)",
+  "removedBy": "the real run transport on Signal Lighthouse, when its kit screen opens",
+  "provenance": "real engine output, engineHash 763223df605de610, run in run mode on wire-it-up's starter code (it fails the hidden tests) (content/islands/signal-lighthouse/objectives/wire-it-up/starter) by the Signal Lighthouse island thread, 2026-12-22; only the run part and the verdict's passed flag are kept",
+  "sha256": "5165236e2694cd37289ef9c2cfcb00544e7f2acad7834f45a0987f2fe42d4fa9"
+}

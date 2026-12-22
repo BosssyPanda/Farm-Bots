@@ -27,6 +27,12 @@ const probe = vi.hoisted(() => ({
   replay: { run: null, islandId: null, key: "none", autoplay: false } as unknown,
 }));
 
+/** Every island has a block look now. These tests still cover the stand-in an island without one gets, so Signal Lighthouse's scene is taken away here. */
+vi.mock("@/components/world/islands/blockyScenes", async (importOriginal) => {
+  const real = await importOriginal<typeof import("@/components/world/islands/blockyScenes")>();
+  const scenes = Object.fromEntries(Object.entries(real.BLOCKY_SCENES).filter(([id]) => id !== "signal-lighthouse"));
+  return { ...real, BLOCKY_SCENES: Object.freeze(scenes) };
+});
 vi.mock("next/navigation", () => ({ usePathname: () => probe.pathname }));
 vi.mock("@/components/world/stage/LazyStageCanvas", async () => ({
   LazyStageCanvas: (await import("@/components/world/stage/StageCanvas")).StageCanvas,

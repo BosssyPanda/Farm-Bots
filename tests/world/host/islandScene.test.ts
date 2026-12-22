@@ -35,7 +35,7 @@ describe("island scenes: islands as data for the blocky host", () => {
     expect(blockySceneOf("home-farm")).toBe(HOME_FARM_SCENE);
     expect(blockySceneOf("market-town")).toBe(MARKET_TOWN_SCENE);
     expect(blockySceneOf("harbor-warehouse")).toBe(HARBOR_WAREHOUSE_SCENE);
-    expect(() => blockySceneOf("signal-lighthouse")).toThrow(/signal-lighthouse/);
+    expect(() => blockySceneOf("no-such-island")).toThrow(/no-such-island/);
   });
 
   it("holds Market Town's sample values: opens in the morning light, cycles morning, day, dusk, night, has its own camera and words", () => {

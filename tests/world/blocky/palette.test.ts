@@ -175,6 +175,14 @@ describe("blocky palette", () => {
         "glow_teal",
         "glow_amber",
         "strata_slate",
+        "lh_navy",
+        "beacon",
+        "teal_glow",
+        "signal_red",
+        "lamp_off",
+        "lh_window",
+        "lh_navy2",
+        "lh_grass",
       ]
     `);
     expect(BLOCK_NAMES[0]).toBe("air");

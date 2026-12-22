@@ -1,0 +1,6 @@
+{
+  "label": "fixture: a real engine run of wire-it-up's reference solution (contract v2, Signal Lighthouse)",
+  "removedBy": "the real run transport on Signal Lighthouse, when its kit screen opens",
+  "provenance": "real engine output, engineHash 763223df605de610, run in run mode on wire-it-up's reference solution (content/islands/signal-lighthouse/objectives/wire-it-up/solution) by the Signal Lighthouse island thread, 2026-12-22; only the run part and the verdict's passed flag are kept",
+  "sha256": "2128e031c9a7ebcf32897703fac4acb97b6d4eb7e37ea4dff56a63ba26b91d19"
+}

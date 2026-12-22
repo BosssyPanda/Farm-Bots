@@ -1,0 +1,6 @@
+{
+  "label": "fixture: a real engine run of truth-board's reference solution (contract v2, Signal Lighthouse)",
+  "removedBy": "the real run transport on Signal Lighthouse, when its kit screen opens",
+  "provenance": "real engine output, engineHash 763223df605de610, run in run mode on truth-board's reference solution (content/islands/signal-lighthouse/objectives/truth-board/solution) by the Signal Lighthouse island thread, 2026-12-22; only the run part and the verdict's passed flag are kept",
+  "sha256": "82a56c8c4e1f95aacf88fc1379761ea7daa8e8c04a674e6bf8501c5f7d3e18d5"
+}

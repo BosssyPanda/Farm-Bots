@@ -33,6 +33,12 @@ vi.mock("next/font/local", () => {
 vi.mock("@/lib/audio/bus", () => ({ getAudioBus: () => ({ playSfx: () => undefined, unlock: async () => "running" }) }));
 vi.mock("@/components/screens/worldStage", () => import("./lib/worldStageMock"));
 vi.mock("@/components/world/islands/registry", () => import("./lib/registryMock"));
+/** Every island has a game screen now. These tests still cover the full screen of an island without one, so Signal Lighthouse is taken off the kit list here. */
+vi.mock("@/components/screens/kitIsland/kitIslands", async (importOriginal) => {
+  const real = await importOriginal<typeof import("@/components/screens/kitIsland/kitIslands")>();
+  const ids = real.KIT_ISLAND_IDS.filter((id) => id !== "signal-lighthouse");
+  return { ...real, KIT_ISLAND_IDS: ids, hasKitScreen: (id: string) => (ids as readonly string[]).includes(id) };
+});
 vi.mock("@/lib/ui/run/kit", async (importOriginal) => (await import("./lib/kitMock")).kitModule(importOriginal));
 
 beforeEach(() => {

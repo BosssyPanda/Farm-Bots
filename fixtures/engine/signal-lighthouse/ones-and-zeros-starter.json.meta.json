@@ -1,0 +1,6 @@
+{
+  "label": "fixture: a real engine run of ones-and-zeros's starter code (it fails the hidden tests) (contract v2, Signal Lighthouse)",
+  "removedBy": "the real run transport on Signal Lighthouse, when its kit screen opens",
+  "provenance": "real engine output, engineHash 763223df605de610, run in run mode on ones-and-zeros's starter code (it fails the hidden tests) (content/islands/signal-lighthouse/objectives/ones-and-zeros/starter) by the Signal Lighthouse island thread, 2026-12-22; only the run part and the verdict's passed flag are kept",
+  "sha256": "2db022160aff64831b629e84757bb5561ba897d4bc6c1ed534dde90af67748ae"
+}

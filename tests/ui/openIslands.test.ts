@@ -34,9 +34,10 @@ describe("openIslandIds: the islands with a game screen that this deployment let
       { id: "windmill-works", live: false },
       { id: "clockwork-workshop", live: true },
       { id: "archive-tower", live: false },
+      { id: "signal-lighthouse", live: true },
     ];
-    expect(openIslandIds({ VERCEL_ENV: "production" }, registry)).toEqual(["home-farm", "market-town", "harbor-warehouse", "clockwork-workshop"]);
-    expect(openIslandIds({ VERCEL_ENV: "production" }, [{ id: "home-farm", live: false }, { id: "market-town", live: true }, { id: "harbor-warehouse", live: false }, { id: "hedge-maze", live: false }, { id: "observatory", live: false }, { id: "windmill-works", live: false }, { id: "clockwork-workshop", live: false }, { id: "archive-tower", live: false }])).toEqual(["market-town"]);
+    expect(openIslandIds({ VERCEL_ENV: "production" }, registry)).toEqual(["home-farm", "market-town", "harbor-warehouse", "clockwork-workshop", "signal-lighthouse"]);
+    expect(openIslandIds({ VERCEL_ENV: "production" }, [{ id: "home-farm", live: false }, { id: "market-town", live: true }, { id: "harbor-warehouse", live: false }, { id: "hedge-maze", live: false }, { id: "observatory", live: false }, { id: "windmill-works", live: false }, { id: "clockwork-workshop", live: false }, { id: "archive-tower", live: false }, { id: "signal-lighthouse", live: false }])).toEqual(["market-town"]);
   });
 
   it("throws for an island with a game screen that the registry does not hold, never guesses", () => {
@@ -53,8 +54,8 @@ describe("islandAvailability and isComingSoon read the server's list", () => {
   });
 
   it("an island without a game screen keeps the registry's value whatever the list says", () => {
-    expect(islandAvailability(entry("signal-lighthouse"), ["signal-lighthouse"])).toBe("coming-soon");
-    expect(islandAvailability({ id: "signal-lighthouse", availability: "playable" }, [])).toBe("playable");
+    expect(islandAvailability(entry("no-such-island" as IslandEntry["id"]), ["no-such-island" as IslandEntry["id"]])).toBe("coming-soon");
+    expect(islandAvailability({ id: "no-such-island" as IslandEntry["id"], availability: "playable" }, [])).toBe("playable");
   });
 
   it("openKitIslands applies the production lock to the islands it is given only", () => {

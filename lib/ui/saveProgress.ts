@@ -70,7 +70,7 @@ export function recapsDue(save: Save, registry: ConceptRegistry, objectiveId: st
   return conceptsOf(registry, objectiveId).filter((code) => save.progress.concepts[code]?.recapDue === true);
 }
 
-/** Help flow: true once the objective's worked solution unlocked (5 counted failures); it never locks again. */
+/** Help flow: true once the objective's worked solution unlocked (2 counted failures); it never locks again. */
 export function solutionUnlocked(save: Save, registry: ConceptRegistry, objectiveId: string): boolean {
   conceptsOf(registry, objectiveId);
   return save.progress.objectives[objectiveId]?.solutionUnlocked === true;

@@ -56,8 +56,8 @@ export const MAX_RESEARCH = 512;
 export const MAX_RESOURCES = 64;
 /** A concept recap is offered after this many failed runs in a row on the concept (AGENTS.md §5.6). */
 export const RECAP_STREAK = 3;
-/** The worked solution unlocks after this many failed runs on an objective. */
-export const SOLUTION_UNLOCK_FAILS = 5;
+/** The worked solution unlocks after this many failed runs on an objective (founder 2026-12-22: 2; a challenge's Show me also waits for its last hint). */
+export const SOLUTION_UNLOCK_FAILS = 2;
 /** Credits that master a concept. */
 export const MASTERY_CREDITS = 3;
 

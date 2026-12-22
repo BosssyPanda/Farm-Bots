@@ -113,6 +113,8 @@ export const KIT_COPY = {
   showMe: "Show me",
   /** APPROVED (founder sprint 2026-12-22, words-for-approval.json "showMeOpen"): beside the Show me button when it opens, announced to screen readers. */
   showMeOpen: "The Show me button is open now: it writes the answer into your code and finishes the step.",
+  /** NEW (founder order 2026-12-22, challenge Show me): the same row in a challenge, where Run still has to pass it. */
+  showMeOpenChallenge: "The Show me button is open now: it writes the answer into your code. Then press Run.",
   /** APPROVED (same file, "firstTyped"): under the code, the first time the player has to type a whole line. */
   firstTyped: "Type the line exactly as shown. Capital letters count: Crop is not crop. The ; at the end tells Java that the line is finished.",
   /** APPROVED (same file, "tilePair"): under the question of a step that names a pair such as (3, 0), until one such step is finished. */

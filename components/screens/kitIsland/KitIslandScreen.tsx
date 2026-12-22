@@ -16,7 +16,7 @@
  * (lib/ui/kit/board.ts). The single-letter keys stay on until the Settings
  * switch lands (cut until after the reset).
  */
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from "react";
 import { CODE_AREA_CLASS, CodeLines, type CodeClipboardProps } from "@/components/screens/kit/CodeClipboard";
 import { islandKicker } from "@/components/screens/kit/copy";
 import { KitScreen, type KitScreenProps } from "@/components/screens/kit/KitScreen";
@@ -48,6 +48,8 @@ import { cardHasTabs, ExplainCardBody } from "@/components/screens/explain/Expla
 import { useSheetFocus } from "@/components/screens/explain/useSheetFocus";
 import { handCardOn, markOwnCardShown, ownCardShown, type ExplainCard } from "@/lib/ui/explainCards";
 import { useExplainCard } from "@/lib/ui/explainCardsContext";
+import { useAnswer } from "@/lib/ui/answersContext";
+import { ShowMeRow } from "./ShowMeRow";
 import { conceptOf } from "@/lib/ui/kit/lessonChoice";
 import { KIT_ISLAND_COPY } from "./copy";
 import { CELEBRATION_PLANK, markedLinesOf, plankOf, printoutOf, resultRows, statusOf } from "./kitProps";
@@ -237,7 +239,7 @@ function useKitKeys(model: KitViewModel, run: KitRun, panels: Panels, fold: Clip
   );
 }
 
-function useClipboard(model: KitViewModel, editorFiles: EditorFiles, panels: Panels, fold: ClipboardFold, tag: string | null, over: CardOver | null): CodeClipboardProps {
+function useClipboard(model: KitViewModel, editorFiles: EditorFiles, panels: Panels, fold: ClipboardFold, tag: string | null, over: CardOver | null, below: ReactNode): CodeClipboardProps {
   const { file, files, choose } = editorFiles;
   const marked = markedLinesOf(model.markedLine, file.name);
   const printout = printoutOf(model.printout);
@@ -269,6 +271,7 @@ function useClipboard(model: KitViewModel, editorFiles: EditorFiles, panels: Pan
     onReach: requestMonaco,
     paperKey: file.document,
     headNote: file.readOnly ? KIT_COPY.readOnly : null,
+    below,
     fileTabs: files.length > 1 ? { tabs: tabsOf(files), active: file.name, onSelect: choose } : null,
     sheet: over !== null && over.open ? { title: over.own !== null ? over.own.title : over.card.title, tabs: cardHasTabs(over.card.topic, over.taskId, over.own !== null), body: <ExplainCardBody key={over.taskId} card={over.card} own={over.own} onAllSteps={over.allSteps} taskId={over.taskId} /> } : null,
   };
@@ -382,11 +385,23 @@ export function KitIslandScreen({ island, challenges, challengeParam, kitKind, o
   }, [cardOpen, panels.hintOpen, panels.skyOpen]);
   useKitKeys(model, run, panels, fold, results, over);
   const editorFiles = useEditorFiles(objective.id, opening ?? objective.starter, model);
-  const code = useClipboard(model, editorFiles, panels, fold, stampOf(kitKind), over);
+  const ladder = useHintLadder(objective.id, objective.hints.length);
+  // Show me (founder 2026-12-22): the challenge is not passed, every hint is open and 2 counted wrong runs unlocked the answer; never while a run goes or Bossy still acts.
+  const answer = useAnswer(objective.id);
+  const phase = useSessionStore(selectRunPhase);
+  const unlocked = gate.kind === "ready" && gate.save.progress.objectives[objective.id]?.solutionUnlocked === true;
+  const acting = phase === "waiting" || phase === "replay" || model.run.kind === "running" || results.celebrating || results.open;
+  const showMeOpen = answer !== null && unlocked && !passedHere && ladder.open >= objective.hints.length && !acting && !cardOpen;
+  const showMe = (): void => {
+    if (answer === null) return;
+    const result = getKit().viewSolution(objective.id);
+    if (!result.ok) throw new Error(`Show me was refused for "${objective.id}": ${result.reason}`);
+    for (const file of answer) setEditorFile(objective.id, file.name, file.content);
+  };
+  const code = useClipboard(model, editorFiles, panels, fold, stampOf(kitKind), over, <ShowMeRow open={showMeOpen} onShow={showMe} />);
   const sky = useSky(panels);
   const muted = useSettingsStore(selectMuted);
   const board = useBoard(objective);
-  const ladder = useHintLadder(objective.id, objective.hints.length);
   return (
     <div ref={root} data-kit-island={island.id}>
       <KitScreen {...screenProps({ model, run, panels, code, sky, muted, results, onNext, board, ladder, onLesson: over !== null ? over.show : allSteps, over })} />

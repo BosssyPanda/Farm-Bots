@@ -20,6 +20,7 @@ import { kitFontVariable } from "@/lib/ui/kitFont";
 import type { RunKitKind } from "@/lib/ui/run/runKit";
 import type { Lesson } from "@/lib/ui/lessonSteps";
 import type { ExplainCard } from "@/lib/ui/explainCards";
+import type { ChallengeAnswer } from "@/lib/ui/islandAnswers";
 import type { SqlLesson } from "@/lib/ui/sqlTypes";
 import { KitIslandRoot } from "./KitIslandRoot";
 
@@ -31,6 +32,8 @@ export interface KitIslandPageProps {
   readonly lessons?: Readonly<Record<string, Lesson | SqlLesson>>;
   /** The island's "Bossy explains" cards by concept code, read on the server for this island only (lib/ui/islandCards.ts); the dev pages read the island's own file too. */
   readonly cards?: Readonly<Record<string, ExplainCard>>;
+  /** The island's answers for the Show me button, by challenge id (lib/ui/islandAnswers.ts); the dev pages hold none, so no Show me there. */
+  readonly answers?: Readonly<Record<string, ChallengeAnswer>>;
   /** The island's database challenges (Archive Tower), in island order, after its Java ones; the kit shows them on the database screen. */
   readonly sqlChallenges?: readonly KitChallenge[];
   /** The page's ?challenge= value, or null when there is none. */
@@ -51,7 +54,7 @@ function challengesFor(island: IslandEntry, kitKind: RunKitKind): readonly KitCh
   return kitKind === "live" ? kitChallenges(island.id) : fixtureChallenges(island.id);
 }
 
-export function KitIslandPage({ island, kitKind, lessons = {}, cards = {}, sqlChallenges = [], challengeParam = null, stepParam = null, arrangement, challengesFrom }: KitIslandPageProps): ReactElement {
+export function KitIslandPage({ island, kitKind, lessons = {}, cards = {}, answers = {}, sqlChallenges = [], challengeParam = null, stepParam = null, arrangement, challengesFrom }: KitIslandPageProps): ReactElement {
   const own = challengesFrom === undefined ? challengesFor(island, kitKind) : kitChallenges(challengesFrom);
   const challenges = sqlChallenges.length === 0 ? own : [...own, ...sqlChallenges];
   if (challenges.length === 0) throw new Error(`island "${island.id}" has no challenges for the kit to hold`);
@@ -61,6 +64,7 @@ export function KitIslandPage({ island, kitKind, lessons = {}, cards = {}, sqlCh
         <KitIslandRoot
           lessons={lessons}
           cards={cards}
+          answers={answers}
           stepParam={stepParam}
           island={{ id: island.id, name: island.name, order: island.order }}
           challenges={challenges}

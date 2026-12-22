@@ -192,23 +192,21 @@ describe("failed runs, recaps and the worked solution", () => {
     expect(save.progress.concepts["B2.2.2"].recapDue).toBe(true);
   });
 
-  it("unlocks the worked solution after 5 failed runs, then marks the next pass assisted", () => {
+  it("unlocks the worked solution after 2 failed runs, then marks the next pass assisted and pays it 1 XP", () => {
     let save = empty();
     expect(viewSolution(save, registry, "name-scan", NOW).ok).toBe(false);
-    for (let i = 1; i <= 4; i++) {
-      save = failRun(save, "name-scan", i).save;
-    }
+    save = failRun(save, "name-scan", 1).save;
     expect(save.progress.objectives["name-scan"].solutionUnlocked).toBe(false);
     expect(viewSolution(save, registry, "name-scan", NOW).ok).toBe(false);
-    const fifth = failRun(save, "name-scan", 5);
-    expect(fifth.change).toMatchObject({ kind: "fail", solutionJustUnlocked: true });
-    save = fifth.save;
+    const second = failRun(save, "name-scan", 2);
+    expect(second.change).toMatchObject({ kind: "fail", solutionJustUnlocked: true });
+    save = second.save;
     const viewed = viewSolution(save, registry, "name-scan", NOW);
     expect(viewed.ok).toBe(true);
     save = viewed.ok ? viewed.value : save;
     // The assisted pass earns nothing, even with new code and a new seed.
     const assisted = run(save, "name-scan", { passed: true, hash: 6, seed: 6 });
-    expect(assisted.change).toMatchObject({ kind: "pass", assisted: true, credited: false });
+    expect(assisted.change).toMatchObject({ kind: "pass", assisted: true, credited: false, xp: 1 });
     expect(assisted.save.progress.concepts["B2.1.2"].credits).toBe(0);
     expect(assisted.save.progress.objectives["name-scan"].assistNext).toBe(false);
     // A fresh variant with new code afterwards earns credit again.
@@ -369,21 +367,19 @@ describe("crashes and endless loops (user ruling 2026-12-12)", () => {
     expect(crashed.save).toBe(failed);
   });
 
-  it("sets recapDue after 3 crashes in a row and unlocks the solution after 5", () => {
+  it("sets recapDue after 3 crashes in a row and unlocks the solution after 2", () => {
     let save = empty();
-    for (let n = 1; n <= 2; n++) {
-      save = crash(save, "name-scan", n).save;
-    }
+    save = crash(save, "name-scan", 1).save;
+    expect(save.progress.objectives["name-scan"].solutionUnlocked).toBe(false);
+    save = crash(save, "name-scan", 2).save;
+    expect(save.progress.objectives["name-scan"].solutionUnlocked).toBe(true);
     expect(save.progress.concepts["B2.1.2"].recapDue).toBe(false);
     const third = crash(save, "name-scan", 3, "time_limit");
     expect(third.change).toMatchObject({ kind: "fail", newRecaps: ["B2.1.2"] });
     expect(third.save.progress.concepts["B2.1.2"]).toMatchObject({ failStreak: 3, recapDue: true });
     save = crash(third.save, "name-scan", 4, "memory_limit").save;
-    expect(save.progress.objectives["name-scan"].solutionUnlocked).toBe(false);
-    const fifth = crash(save, "name-scan", 5);
-    expect(fifth.change).toMatchObject({ kind: "fail", solutionJustUnlocked: true });
-    expect(fifth.save.progress.objectives["name-scan"]).toMatchObject({ failedRuns: 5, solutionUnlocked: true });
-    expect(viewSolution(fifth.save, registry, "name-scan", NOW).ok).toBe(true);
+    expect(save.progress.objectives["name-scan"]).toMatchObject({ failedRuns: 4, solutionUnlocked: true });
+    expect(viewSolution(save, registry, "name-scan", NOW).ok).toBe(true);
   });
 
   it("mixes crashes and failing verdicts in one streak", () => {

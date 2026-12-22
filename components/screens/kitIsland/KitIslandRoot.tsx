@@ -23,6 +23,8 @@ import { challengeIdOf, keepView, viewOf, type IslandView } from "@/lib/ui/kit/p
 import { preloadIslandWorld } from "@/components/world/stage/preloadIslandWorld";
 import type { ExplainCard } from "@/lib/ui/explainCards";
 import { ExplainCardsProvider } from "@/lib/ui/explainCardsContext";
+import { AnswersProvider } from "@/lib/ui/answersContext";
+import type { ChallengeAnswer } from "@/lib/ui/islandAnswers";
 import { useIslandIntro } from "./IslandIntro";
 import { KitIslandScreen, type KitIslandScreenProps } from "./KitIslandScreen";
 import { passedChallenges } from "./useOpenChallenge";
@@ -36,6 +38,8 @@ export interface KitIslandRootProps extends KitIslandScreenProps {
   readonly stepParam: string | null;
   /** The island's "Bossy explains" cards by concept code (lib/ui/islandCards.ts); empty when the page hands over none. */
   readonly cards?: Readonly<Record<string, ExplainCard>>;
+  /** The island's answers for the Show me button by challenge id (lib/ui/islandAnswers.ts); empty when the page hands over none. */
+  readonly answers?: Readonly<Record<string, ChallengeAnswer>>;
 }
 
 type View = IslandView;
@@ -59,15 +63,17 @@ function returnView(islandId: string, lessons: Readonly<Record<string, Lesson | 
   return { kind: "challenges", target: challengeIdOf(islandId, challenges.map((challenge) => challenge.id)) ?? kept.target };
 }
 
-export function KitIslandRoot({ cards = {}, ...rest }: KitIslandRootProps): ReactElement {
+export function KitIslandRoot({ cards = {}, answers = {}, ...rest }: KitIslandRootProps): ReactElement {
   return (
     <ExplainCardsProvider cards={cards}>
-      <KitIslandView {...rest} />
+      <AnswersProvider answers={answers}>
+        <KitIslandView {...rest} />
+      </AnswersProvider>
     </ExplainCardsProvider>
   );
 }
 
-function KitIslandView({ lessons, stepParam, ...screen }: Omit<KitIslandRootProps, "cards">): ReactElement {
+function KitIslandView({ lessons, stepParam, ...screen }: Omit<KitIslandRootProps, "cards" | "answers">): ReactElement {
   const snapshot = useSaveSnapshot();
   const gate = saveGate(snapshot);
   const progress = useSaveProgress();

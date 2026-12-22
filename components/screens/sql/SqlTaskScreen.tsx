@@ -199,6 +199,9 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
   const hints: readonly string[] = challenge !== null ? challenge.hints : step !== null && "hints" in step ? step.hints : [];
   const hintLevel = challenge !== null ? hints.length : kind === "tweak" || kind === "fix" || kind === "write" ? hintLevelFor(kind as ServerStepKind, wrongs) : 0;
   const ladder = useHintLadder(id, hints.length);
+  // A challenge's Show me (founder 2026-12-22): not passed, every hint open, 2 counted wrong runs (the save's solutionUnlocked); it writes the reference query, and the pass that follows pays 1 XP.
+  const challengeRecord = challenge !== null && gate.kind === "ready" ? gate.save.progress.objectives[challenge.id] : undefined;
+  const canShowMeChallenge = challenge !== null && challengeRecord?.solutionUnlocked === true && challengeRecord.status !== "passed" && ladder.open >= hints.length && !work.busy && !work.solved && !work.resultsOpen;
   const canShowMe = challenge === null && (kind === "tweak" || kind === "fix" || kind === "write") && wrongs >= 2 && !work.solved;
 
   /** The query that runs: the typed text, or the step's text with the player's words in it. */
@@ -374,6 +377,13 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
     if (graded) void grade();
   }, [advance, board.ready, challenge, graded, grade, pay, patch, showTruth, step, work]);
 
+  const showMeChallenge = useCallback((): void => {
+    if (challenge === null) return;
+    const result = getKit().viewSolution(challenge.id);
+    if (!result.ok) throw new Error(`Show me was refused for "${challenge.id}": ${result.reason}`);
+    setText(challenge.reference);
+  }, [challenge, getKit, setText]);
+
   const showMe = useCallback((): void => {
     if (step === null || step.kind === "watch" || step.kind === "predict" || step.kind === "fill") return;
     const reference = step.reference;
@@ -516,6 +526,21 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
             <button type="button" className={cx(s.mini)} onClick={onPlank}>
               <span>{SQL_COPY.tryAgain}</span>
             </button>
+          </div>
+        )}
+        {challenge !== null && (
+          <p className={s["sr-only"]} role="status" aria-live="polite" data-kit-part="showMeOpenAnnounce">
+            {canShowMeChallenge ? KIT_COPY.showMeOpenChallenge : ""}
+          </p>
+        )}
+        {canShowMeChallenge && (
+          <div className={s["show-me-row"]}>
+            <button type="button" className={cx(s.mini, s["show-me"])} onClick={showMeChallenge}>
+              <span>{KIT_COPY.showMe}</span>
+            </button>
+            <p className={s["step-note"]} aria-hidden="true" data-kit-part="showMeOpenNote">
+              {KIT_COPY.showMeOpenChallenge}
+            </p>
           </div>
         )}
         {canShowMe && (

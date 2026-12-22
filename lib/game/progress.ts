@@ -26,12 +26,13 @@
  * practice or settings, so a crash can never wipe progress. Re-running the same crashing code counts once.
  *
  * Help flow: 3 counted failures in a row on a concept set its recapDue (any pass resets failStreak, and the
- * player dismisses a recap with dismissRecap); the 5th counted failure on an objective unlocks its worked
- * solution; viewing it makes that objective's next pass `assisted`, which earns nothing.
+ * player dismisses a recap with dismissRecap); the 2nd counted failure on an objective unlocks its worked
+ * solution (SOLUTION_UNLOCK_FAILS); viewing it (Show me) makes that objective's next pass `assisted`, which earns no credit and pays
+ * SHOWN_ANSWER_XP (1) instead of 60 or 20, though it still counts for the island gate.
  *
  * Universe brief v2 additions (item U1). A run on an objective whose island is not open is ignored
  * ("island-locked"; this is also why test-out works on open islands only). A pass pays XP once per source:
- * `challenge:<id>` 60 for the concept's gate challenge and 20 for any other, and `mastery:<code>` 100 when a
+ * `challenge:<id>` 60 for the concept's gate challenge and 20 for any other (1 when the pass is assisted), and `mastery:<code>` 100 when a
  * concept becomes mastered. A gate challenge's first pass also grants the objective's catalog `unlocks`, marks
  * the concept's steps not yet done as skipped by test-out (0 XP), and every island whose gate is now met opens.
  * A passing run records personal bests from the response's `run.ticks` and `run.ops` (lower is better, each
@@ -42,7 +43,7 @@
  * the 3 crash statuses above) returns the save unchanged (the same object, so byte for byte).
  */
 
-import { EXTRA_CHALLENGE_XP, GATE_CHALLENGE_XP, MASTERY_XP } from "@/content/economy/params";
+import { EXTRA_CHALLENGE_XP, GATE_CHALLENGE_XP, MASTERY_XP, SHOWN_ANSWER_XP } from "@/content/economy/params";
 import { OBJECTIVE_ID_PATTERN, type RunSubmissionV2 } from "@/lib/runner/contract";
 import {
   type BestMetric,
@@ -295,7 +296,7 @@ export function applyRun(
 
   let xp = 0;
   const levelBefore = levelOf(next.xp.total);
-  const challenge = payXp(next, { amount: gate ? GATE_CHALLENGE_XP : EXTRA_CHALLENGE_XP, key: `challenge:${request.objectiveId}` }, now, offsetMinutes);
+  const challenge = payXp(next, { amount: assisted ? SHOWN_ANSWER_XP : gate ? GATE_CHALLENGE_XP : EXTRA_CHALLENGE_XP, key: `challenge:${request.objectiveId}` }, now, offsetMinutes);
   next = challenge.save;
   xp += challenge.paid;
   for (const concept of newlyMastered) {
@@ -423,7 +424,7 @@ function applyFailure(
 
 /**
  * The player views the objective's worked solution: allowed once it is unlocked. The objective's next pass
- * is then `assisted` (no credit), and credit needs a pass on a fresh variant with new code afterwards.
+ * is then `assisted` (no credit, 1 XP), and credit needs a pass on a fresh variant with new code afterwards.
  */
 export function viewSolution(save: Save, registry: ConceptRegistry, objectiveId: string, now: number): Result<Save> {
   if (!registry.conceptsOf.has(objectiveId)) {

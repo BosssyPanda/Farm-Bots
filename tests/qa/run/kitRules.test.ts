@@ -148,7 +148,7 @@ describe("crash replies", () => {
     expect([crash.response.status, crash.saveCommitted]).toEqual([status, true]);
     const after = saveOf(kit);
     const objective = `progress/objectives/${FIRST_SPROUT}`;
-    const expected = [`${objective}/failedRuns`, `${objective}/lastRunHash`, ...conceptsOf(FIRST_SPROUT).map((concept) => `progress/concepts/${concept}/failStreak`), "updatedAt"];
+    const expected = [`${objective}/failedRuns`, `${objective}/lastRunHash`, `${objective}/solutionUnlocked`, ...conceptsOf(FIRST_SPROUT).map((concept) => `progress/concepts/${concept}/failStreak`), "updatedAt"];
     expect([...changedPaths(before, after)].sort()).toEqual([...expected].sort());
     expect(after.progress.objectives[FIRST_SPROUT].failedRuns).toBe(2);
     const repeat = await run(kit, FIRST_SPROUT, outcome, "B");
@@ -174,8 +174,8 @@ describe("crash replies", () => {
 });
 
 describe("the help flow", () => {
-  it("3 counted failures in a row set recapDue, the 5th unlocks the solution, the pass after viewSolution is assisted", async () => {
-    expect([RECAP_STREAK, SOLUTION_UNLOCK_FAILS]).toEqual([3, 5]);
+  it("3 counted failures in a row set recapDue, the 2nd unlocks the solution, the pass after viewSolution is assisted and pays 1 XP", async () => {
+    expect([RECAP_STREAK, SOLUTION_UNLOCK_FAILS]).toEqual([3, 2]);
     const kit = freshKit();
     const concepts = conceptsOf(FIRST_SPROUT);
     const recapDue = (): boolean[] => concepts.map((concept) => saveOf(kit).progress.concepts[concept].recapDue);
@@ -187,7 +187,7 @@ describe("the help flow", () => {
       expect((await run(kit, FIRST_SPROUT, outcome, code)).saveCommitted).toBe(true);
       seen.push([recapDue().every(Boolean), unlocked()]);
     }
-    expect(seen).toEqual([[false, false], [false, false], [true, false], [true, false], [true, true]]);
+    expect(seen).toEqual([[false, false], [false, true], [true, true], [true, true], [true, true]]);
     expect(kit.viewSolution(FIRST_SPROUT)).toEqual({ ok: true, changed: true });
     expect(saveOf(kit).progress.objectives[FIRST_SPROUT].assistNext).toBe(true);
     expect((await run(kit, FIRST_SPROUT, "pass", "F")).saveCommitted).toBe(true);

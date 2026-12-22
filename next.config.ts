@@ -11,6 +11,7 @@ const nextConfig: NextConfig = {
   // the sandbox runner, so file tracing cannot see them; bundle them into the /api/run function explicitly.
   // build/farmbots/* is produced by scripts/runner/vercel-build.mjs (vercel.ts buildCommand) before `next build`.
   outputFileTracingIncludes: {
+    "/island/[id]": ["./content/islands/*/objectives/*/solution/*.java"],
     "/api/run": ["./build/farmbots/farmbots.jar", "./build/farmbots/engine-hash.json", "./runner/snapshot.json"],
   },
 };

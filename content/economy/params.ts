@@ -21,7 +21,7 @@ export const PREDICT_XP_BY_TRY: ReadonlyArray<number> = [5, 2, 1];
 /** A step whose answer was shown pays this and still counts as done (brief 3.1 and 5.4). */
 export const SHOWN_ANSWER_XP = 1;
 
-/** First pass of a concept's gate challenge (brief 5.4, D11). Assisted or not; a test-out pass pays it too. */
+/** First pass of a concept's gate challenge (brief 5.4, D11). Not when the pass was assisted (the answer was shown with Show me): that pays SHOWN_ANSWER_XP instead. A test-out pass pays it too. */
 export const GATE_CHALLENGE_XP = 60;
 
 /** First pass of any other challenge of the concept: an extra challenge (brief 5.4, D11). */

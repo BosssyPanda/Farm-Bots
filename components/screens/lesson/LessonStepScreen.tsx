@@ -32,7 +32,7 @@ import { usePublishAskedTiles, usePublishFieldView } from "@/components/screens/
 import { completeStep, setCurrentStep } from "@/lib/game/steps";
 import { topBar } from "@/lib/client/saveReadouts";
 import { requestCamera } from "@/lib/stores/cockpit";
-import { selectMuted, toggleMuted, useSettingsStore } from "@/lib/stores/settings";
+import { selectMuted, selectSingleKeys, toggleMuted, useSettingsStore } from "@/lib/stores/settings";
 import { shownTab } from "@/lib/ui/kit/fileTabs";
 import { firstUnsettled } from "@/lib/ui/kit/lessonChoice";
 import { useErrorTab } from "@/lib/ui/kit/useErrorTab";
@@ -185,6 +185,7 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
   const panels = usePanels();
   const sky = useSky(panels);
   const muted = useSettingsStore(selectMuted);
+  const singleKeys = useSettingsStore(selectSingleKeys);
   const fold = useClipboardFold({ busy: false, root });
   useClipboardInsets(root, fold.folded);
   usePublishFieldView(step.id, step.plot);
@@ -403,7 +404,7 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
   }, [sheet, skipGreeting, onSheet, panels.hintOpen, panels.skyOpen]);
 
   useScreenKeys(
-    { letters: true, blocked: false, hasHint: hintLevel > 0, popoverOpen: panels.skyOpen || panels.hintOpen, resultsOpen: false, canRun: sheet !== null || !serverStep.running },
+    { letters: singleKeys, blocked: false, hasHint: hintLevel > 0, popoverOpen: panels.skyOpen || panels.hintOpen, resultsOpen: false, canRun: sheet !== null || !serverStep.running },
     { onRun: sheet !== null ? onSheet : onPlank, onClosePopover: panels.closePopovers, onCloseResults: () => undefined, onMute: toggleMuted, onToggleHint: panels.toggleHint, onFoldClipboard: fold.toggleByPlayer, onResetView: () => requestCamera("reset") },
   );
 

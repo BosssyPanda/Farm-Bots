@@ -4,12 +4,13 @@
  * Wheel: 1 notch or 1 trackpad swipe, up-down or sideways, is exactly 1 flight. The trackpad's run-out keeps firing wheel
  * events for about a second, so after a flight is asked the wheel is deaf until the flight has ended AND the wheel
  * was quiet for WHEEL_QUIET_MS (every wheel event, heard or not, restarts that quiet time).
- * Keys: Right and Down go to the next island, Left and Up back, 1 to 9 go straight to that island, Enter plays the island on show
+ * Keys: Right and Down go to the next island, Left and Up back, 1 to 9 go straight to that island (unless Settings turned the single-key shortcuts off), Enter plays the island on show
  * (onPlay); never while a text field has the focus. No key works twice: a held key (repeat) is ignored, and Enter is left to
  * whatever has the focus when that is a button, link or field (it presses itself), so the Play link and the Enter key never both fire.
  */
 import { useEffect, useRef } from "react";
 import { useMapView, type MapWay } from "@/lib/stores/mapView";
+import { getSettings } from "@/lib/stores/settings";
 
 export const WHEEL_QUIET_MS = 150;
 /** Deltas below this are noise (a resting finger), not a swipe. */
@@ -75,7 +76,7 @@ export function useMapSteering(onPlay: () => void): void {
         play.current();
         return;
       }
-      const island = digitIsland(event.key, order);
+      const island = getSettings().singleKeys ? digitIsland(event.key, order) : null;
       if (island !== null) {
         event.preventDefault();
         goTo(island);

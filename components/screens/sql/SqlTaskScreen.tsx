@@ -45,7 +45,7 @@ import { useSaveSnapshot } from "@/lib/ui/saveHooks";
 import { saveGate } from "@/lib/ui/saveStatus";
 import type { LessonKind } from "@/lib/ui/lessonSteps";
 import { gradeOnCopies, runOnVisible, type Reply } from "@/lib/ui/sqlEngine";
-import type { SqlChallengeDef, SqlDatabaseDef, SqlStep } from "@/lib/ui/sqlTask";
+import { missingWord, type SqlChallengeDef, type SqlDatabaseDef, type SqlStep } from "@/lib/ui/sqlTask";
 import { SQL_COPY } from "./copy";
 import { SqlSheet } from "./SqlSheet";
 import { SqlSlipBody, slipCount } from "./SqlSlip";
@@ -272,6 +272,16 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
       return;
     }
     if (!response.ok || !("passed" in response)) throw new Error("the database engine answered a grade with something else");
+    // A challenge may need a word: all tests match but the word is missing, so it is not a pass.
+    const lacks = response.passed && challenge !== null ? missingWord(queryNow, challenge.needs) : null;
+    if (lacks !== null) {
+      await board.present({ ...response, passed: false }, "none");
+      if (!live.current) return;
+      lastNotPassed.current = queryNow;
+      bump();
+      patch({ busy: false, runs: work.runs + 1, lines: [{ kind: "bad", text: SQL_COPY.needsWord(lacks) }] });
+      return;
+    }
     const stuck = response.failure !== null && !COMPARED.has(response.failure.code);
     await board.present(response, response.passed ? (challenge !== null ? "challenge" : "step") : "none");
     if (!live.current) return;

@@ -84,6 +84,8 @@ export interface SqlChallengeDef {
   readonly mode: SqlMode;
   readonly diagram: SqlDiagram | null;
   readonly orderBy: readonly OrderKey[];
+  /** SQL words the query must hold for a pass (upper case); absent: none. */
+  readonly needs?: readonly string[];
   readonly hints: readonly string[];
   readonly briefing: string;
   readonly starter: string;
@@ -144,4 +146,11 @@ export function findChallenge(def: SqlIslandDef, challengeId: string): { readonl
     if (concept.challenge !== null && concept.challenge.id === challengeId) return { concept, challenge: concept.challenge, database: concept.database ?? def.database };
   }
   return null;
+}
+
+/** The first of `needs` the query does not hold: comments and text in quotes do not count, capital letters do. Null when all are there. */
+export function missingWord(query: string, needs: readonly string[] | undefined): string | null {
+  if (needs === undefined) return null;
+  const bare = query.replace(/--.*$/gm, " ").replace(/\/\*[\s\S]*?\*\//g, " ").replace(/'(?:[^']|'')*'/g, " ");
+  return needs.find((word) => !new RegExp(`\\b${word}\\b`).test(bare)) ?? null;
 }

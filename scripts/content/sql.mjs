@@ -358,6 +358,11 @@ export function sqlLintProblems(root, island) {
       if (!c.title || c.title.length > MAX_TITLE_CHARS) say(`title must be 1 to ${MAX_TITLE_CHARS} characters`);
       (c.hints ?? []).forEach((h, i) => { if (words(h) > MAX_HINT_WORDS) say(`hint ${i + 1} is over 40 words`); if ((h.match(/_{2,}/g) ?? []).some((r) => r !== HINT_BLANK)) say(`hint ${i + 1} has a blank that is not exactly 8 underscores`); });
       if (c.mode !== undefined && !["read", "write"].includes(c.mode)) say('mode must be "read" or "write"');
+      // needs: SQL words the player's query must hold for a pass (upper case here, and each one in the reference).
+      if (c.needs !== undefined) {
+        if (!Array.isArray(c.needs) || c.needs.length === 0) say("needs is a list of SQL words");
+        else for (const w of c.needs) { if (typeof w !== "string" || !/^[A-Z]+$/.test(w)) say(`needs: "${w}" must be an upper-case SQL word`); else if (!new RegExp(`\\b${w}\\b`).test(c.reference ?? "")) say(`needs: "${w}" is not in reference.sql`); }
+      }
       if (c.diagram !== undefined) out.push(...diagramProblems(c.diagram, model, `${concept.code}/challenge`));
       const cMode = modeOf(c);
       if (c.reference) out.push(...queryProblems(`${concept.code}/challenge reference.sql`, c.reference, cMode));
@@ -714,7 +719,7 @@ export function renderSqlGenerated(root, island) {
     challenge: concept.challenge === null ? null : {
       id: concept.challenge.id, title: concept.challenge.title, goal: concept.challenge.goal, ib: concept.challenge.ib,
       mode: modeOf(concept.challenge), diagram: concept.challenge.diagram ?? null,
-      orderBy: concept.challenge.orderBy, hints: concept.challenge.hints, briefing: concept.challenge.lesson.trimEnd(),
+      orderBy: concept.challenge.orderBy, ...(concept.challenge.needs === undefined ? {} : { needs: concept.challenge.needs }), hints: concept.challenge.hints, briefing: concept.challenge.lesson.trimEnd(),
       starter: concept.challenge.starter.trimEnd(), reference: concept.challenge.reference.trimEnd(),
     },
   }));

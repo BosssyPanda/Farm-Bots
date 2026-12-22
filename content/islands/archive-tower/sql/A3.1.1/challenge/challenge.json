@@ -1,8 +1,7 @@
 {
-  "id": "record-and-rename",
-  "title": "Record and Rename",
-  "mode": "write",
-  "goal": "Add a Corn harvest on patch 2, then rename the patch Low Meadow to Fern Hollow.",
+  "id": "patch-report",
+  "title": "Patch Report",
+  "goal": "List the crop, day and bushels of every harvest from patch 2.",
   "orderBy": [],
   "diagram": {
     "tables": [
@@ -52,17 +51,17 @@
     ]
   },
   "hints": [
-    "You need 2 statements. INSERT adds the harvest row. UPDATE renames the patch. End each one with a semicolon.",
-    "The harvest needs patch_id, crop, day and bushels, and its patch_id is 2. The UPDATE picks the patch with a WHERE line that names Low Meadow.",
-    "INSERT INTO harvest (patch_id, crop, day, bushels)\nVALUES (________, 'Corn', 12, 40);\nUPDATE patch\nSET name = 'Fern Hollow'\nWHERE name = '________';"
+    "The crop, the day and the bushels are in 1 table. Which one?",
+    "Read the table harvest. Its column patch_id holds the id of the patch, so WHERE compares patch_id with 2.",
+    "SELECT crop, day, ________\nFROM harvest\nWHERE ________ = 2"
   ],
   "ib": {
     "primary": "A3.1.1",
     "secondary": [],
     "subskills": [
       "tables, rows and columns",
-      "a foreign key links a row to a primary key",
-      "a fact stored once changes in 1 row"
+      "a primary key finds 1 row",
+      "a foreign key links a row to a primary key"
     ]
   }
 }

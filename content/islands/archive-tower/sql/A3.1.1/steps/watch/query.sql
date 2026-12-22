@@ -1,3 +1,3 @@
-ALTER TABLE patch ADD COLUMN soil TEXT;
-UPDATE patch SET soil = 'Clay'
+SELECT name, acres
+FROM patch
 WHERE id = 2

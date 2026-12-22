@@ -1,3 +1,3 @@
-UPDATE patch
-SET name = 'Berry Lane'
-WHERE name = /*<edit>*/'Hill Top'/*</edit>*/
+SELECT name, acres
+FROM patch
+WHERE id = /*<edit>*/4/*</edit>*/

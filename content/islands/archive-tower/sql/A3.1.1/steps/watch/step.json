@@ -2,68 +2,20 @@
   "id": "A3.1.1/watch",
   "kind": "watch",
   "concept": "A3.1.1",
-  "title": "Tables Hold the Facts",
-  "mode": "write",
-  "goal": "A relational database keeps its facts in tables that link to each other. Watch 2 statements: the first adds a column to the patch table, and the second fills it for 1 row.",
-  "diagram": {
-    "tables": [
-      {
-        "name": "patch",
-        "columns": [
-          {
-            "name": "id",
-            "key": "primary"
-          },
-          {
-            "name": "name"
-          },
-          {
-            "name": "acres"
-          }
-        ]
-      },
-      {
-        "name": "harvest",
-        "columns": [
-          {
-            "name": "id",
-            "key": "primary"
-          },
-          {
-            "name": "patch_id",
-            "key": "foreign"
-          },
-          {
-            "name": "crop"
-          },
-          {
-            "name": "day"
-          },
-          {
-            "name": "bushels"
-          }
-        ]
-      }
-    ],
-    "lines": [
-      {
-        "from": "harvest.patch_id",
-        "to": "patch.id"
-      }
-    ]
-  },
+  "title": "Read 1 Table",
+  "goal": "A relational database keeps facts in tables that link to each other. Watch a query read 1 patch. A query is a question, written in the language SQL.",
   "beats": [
     {
-      "mark": "ALTER TABLE patch",
-      "say": "A table is a grid: 1 row for each patch, and each row is 1 record. Each column, or field, holds 1 kind of fact, such as name or acres. ALTER TABLE changes the design of a table."
-    },
-    {
-      "mark": "ADD COLUMN soil TEXT",
-      "say": "Every row of a table has the same columns, so the new column soil is added to all patches. The other patches keep an empty soil until someone fills it."
+      "mark": "FROM patch",
+      "say": "FROM says which table to read. A table is a grid: 1 row for each patch. Each row is 1 record."
     },
     {
       "mark": "WHERE id = 2",
-      "say": "UPDATE changes a row that is already there, and WHERE picks it. The column id is the primary key: no 2 patches share a value, so id 2 finds exactly 1 row."
+      "say": "WHERE keeps only the rows that fit. The column id is the primary key: no 2 patches share a value, so id 2 finds exactly 1 row."
+    },
+    {
+      "mark": "SELECT name, acres",
+      "say": "SELECT picks the columns to show. A column, or field, holds 1 kind of fact, such as the name. The id stays hidden."
     }
   ]
 }

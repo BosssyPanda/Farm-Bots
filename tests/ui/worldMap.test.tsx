@@ -83,7 +83,8 @@ describe("/map on the production deployment, with every island but Home Farm com
     render(<MapPage />);
     const words = (text: string): string[] => text.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
     for (const link of islandLinks()) {
-      const shown = words(link.textContent ?? "");
+      // the number chip (1 to 9) is the sign's place mark, not a word of its name
+      const shown = words((link.textContent ?? "").replace(/^\d/, ""));
       expect(shown.length).toBeGreaterThan(0);
       expect(words(link.getAttribute("aria-label") ?? "").slice(0, shown.length)).toEqual(shown);
     }

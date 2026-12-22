@@ -59,6 +59,7 @@ function SignContent({ island, index, suggested }: Pick<SignProps, "island" | "i
       </span>
       <span>{island.name}</span>
       {closed ? <Icon name="lock" size={16} className={styles.lock} /> : suggested ? <span aria-hidden="true" className={styles.play} /> : null}
+      {comingSoon(island) && " "}
       {comingSoon(island) && (
         <span aria-hidden="true" className={styles.soon}>
           {MAP_COPY.comingSoonTag}

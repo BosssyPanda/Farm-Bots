@@ -1,0 +1,20 @@
+{
+  "id": "season-cleanup",
+  "title": "Season Cleanup",
+  "goal": "Add Reed Bank, double the Pumpkin bushels and delete the Wheat harvests.",
+  "mode": "write",
+  "ib": { "primary": "A3.3.3", "secondary": [], "subskills": ["insert a row with INSERT", "change rows with UPDATE and WHERE", "remove rows with DELETE and WHERE"] },
+  "orderBy": [],
+  "diagram": {
+    "tables": [
+      { "name": "patch", "columns": [{ "name": "id", "key": "primary" }, { "name": "name" }, { "name": "acres" }] },
+      { "name": "harvest", "columns": [{ "name": "id", "key": "primary" }, { "name": "patch_id", "key": "foreign" }, { "name": "crop" }, { "name": "day" }, { "name": "bushels" }] }
+    ],
+    "lines": [{ "from": "harvest.patch_id", "to": "patch.id" }]
+  },
+  "hints": [
+    "You need 3 statements: INSERT for the new patch, UPDATE for the Pumpkin bushels and DELETE for the Wheat harvests. End each one with a semicolon.",
+    "UPDATE and DELETE each need a WHERE line that names the crop. The new patch needs a name and acres, and the table makes the id.",
+    "INSERT INTO patch (name, acres)\nVALUES ('Reed Bank', ________);\nUPDATE harvest SET bushels = bushels * 2\nWHERE crop = '________';\nDELETE FROM harvest\nWHERE crop = '________';"
+  ]
+}

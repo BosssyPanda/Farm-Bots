@@ -1,0 +1,3 @@
+-- 1. Add the patch Reed Bank with 9 acres.
+-- 2. Double the bushels of every Pumpkin harvest.
+-- 3. Delete every Wheat harvest.

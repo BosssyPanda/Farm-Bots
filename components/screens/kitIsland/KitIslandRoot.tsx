@@ -70,6 +70,8 @@ export function KitIslandRoot({ lessons, stepParam, ...screen }: KitIslandRootPr
   }, [screen.island.id, view]);
   const hasLessons = Object.keys(lessons).length > 0;
   const hasSql = Object.values(lessons).some((lesson) => isSqlLesson(lesson));
+  /** The id of the challenge a database topic leads to: the one that teaches it. */
+  const ownChallenge = (concept: string): string | null => screen.challenges.find((challenge) => conceptOf(challenge) === concept)?.id ?? null;
   const isSqlChallenge = (challenge: KitChallenge): boolean => {
     const lesson = lessons[conceptOf(challenge)];
     return lesson !== undefined && isSqlLesson(lesson);
@@ -136,8 +138,8 @@ export function KitIslandRoot({ lessons, stepParam, ...screen }: KitIslandRootPr
           lesson={lesson}
           stepParam={!current.back && stepParam !== null && conceptOfStep(stepParam) === lesson.concept ? stepParam : null}
           cameFromChallenge={current.back}
-          onChallenge={() => toChallenges(current.then)}
-          challengeTitle={challengeAfterLesson(screen.challenges, current.then, screen.challengeParam, passedChallenges(snapshot) ?? new Set()).title}
+          onChallenge={() => toChallenges(current.then ?? ownChallenge(lesson.concept))}
+          challengeTitle={challengeAfterLesson(screen.challenges, current.then ?? ownChallenge(lesson.concept), screen.challengeParam, passedChallenges(snapshot) ?? new Set()).title}
         />
       );
     }

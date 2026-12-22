@@ -8,7 +8,9 @@
 import { useLayoutEffect, useRef, type ReactElement, type RefObject } from "react";
 import { cx } from "@/lib/ui/cx";
 import type { SheetRow, SheetTable } from "@/lib/ui/sqlMarks";
+import type { SqlDiagram } from "@/lib/ui/sqlTask";
 import { SQL_COPY } from "./copy";
+import { SqlDiagramView } from "./SqlDiagramView";
 import styles from "./sql.module.css";
 
 const s = styles;
@@ -71,6 +73,8 @@ function Group({ table, fade }: { readonly table: SheetTable; readonly fade: boo
 
 export interface SqlSheetProps {
   readonly state: SheetState;
+  /** The task's diagram of its tables; null for none. */
+  readonly diagram?: SqlDiagram | null;
   readonly root: RefObject<HTMLElement | null>;
 }
 
@@ -108,7 +112,7 @@ function useSheetTop(sheet: RefObject<HTMLElement | null>, root: RefObject<HTMLE
   });
 }
 
-export function SqlSheet({ state, root }: SqlSheetProps): ReactElement {
+export function SqlSheet({ state, root, diagram = null }: SqlSheetProps): ReactElement {
   const sheet = useRef<HTMLElement | null>(null);
   useSheetTop(sheet, root);
   return (
@@ -125,6 +129,7 @@ export function SqlSheet({ state, root }: SqlSheetProps): ReactElement {
         )}
         {state.kind === "ready" && (
           <>
+            {diagram !== null && <SqlDiagramView diagram={diagram} label={SQL_COPY.diagramLabel} />}
             {state.legend && <p className={cx(s["sheet-note"])}>{SQL_COPY.legend}</p>}
             {state.tables.map((table) => (
               <Group key={table.name} table={table} fade={state.marked} />

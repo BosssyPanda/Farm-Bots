@@ -14,6 +14,8 @@ export const SQL_COPY = {
   editorLabel: "SQL query",
   /** DRAFT: the code view's accessible name. */
   codeLabel: "SQL query",
+  /** DRAFT: a screen reader's name for the diagram of the tables. */
+  diagramLabel: "Diagram of the tables",
   /** DRAFT: the sheet, while the database engine loads. */
   loadingTables: "Bossy is getting the tables.",
   /** DRAFT: the button that sends the same request once more. */

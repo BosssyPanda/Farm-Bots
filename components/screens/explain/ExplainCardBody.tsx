@@ -103,7 +103,11 @@ export function ExplainCardBody({ card, onAllSteps = null, taskId = null }: Expl
   if (taskOn) tabs.push({ id: "task", label: WORDS.task });
   const base = `${card.topic}-tab`;
   const choose = (next: Tab): void => {
-    if (tab === "sheet" && sheetBox.current !== null) setHeight(Math.round(sheetBox.current.getBoundingClientRect().height));
+    // The paper is as tall as the sheet was, but never taller than the card's visible body (a big text size or a short window scrolls the sheet inside it).
+    if (tab === "sheet" && sheetBox.current !== null) {
+      const visible = sheetBox.current.parentElement?.clientHeight ?? Infinity;
+      setHeight(Math.round(Math.min(sheetBox.current.getBoundingClientRect().height, visible)));
+    }
     setTab(next);
   };
   const keys = (event: KeyboardEvent<HTMLButtonElement>, at: number): void => {

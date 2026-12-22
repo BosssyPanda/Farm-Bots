@@ -1,0 +1,3 @@
+-- Job 1: move 10 bushels from barn 1 to barn 2. Keep it.
+-- Job 2: move 20 bushels from barn 2 to barn 3. Barn 3 is full, so cancel it.
+-- Job 3: move 5 bushels from barn 3 to barn 1. Keep it.

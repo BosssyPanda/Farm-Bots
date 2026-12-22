@@ -11,6 +11,12 @@
         "patch": 5
       }
     },
+    "night-shift": {
+      "hash": "6bb80b706a6b3eb6",
+      "tables": {
+        "barn": 6
+      }
+    },
     "patch-averages": {
       "hash": "fa980e75e021e428",
       "rows": 4
@@ -292,6 +298,41 @@
       "tables": {
         "harvest": 7,
         "patch": 5
+      }
+    },
+    "A3.3.6/fill": {
+      "hash": "042d6f2274a775bd",
+      "tables": {
+        "barn": 5
+      }
+    },
+    "A3.3.6/fix": {
+      "hash": "a15348476cc1a0d7",
+      "tables": {
+        "barn": 5
+      }
+    },
+    "A3.3.6/predict": {
+      "answer": 61,
+      "hash": "71952e379dc53317"
+    },
+    "A3.3.6/tweak": {
+      "hash": "c21813b59e649418",
+      "tables": {
+        "barn": 5
+      }
+    },
+    "A3.3.6/watch": {
+      "changes": null,
+      "hash": "b6f0014ac0737e25",
+      "tables": {
+        "barn": 5
+      }
+    },
+    "A3.3.6/write": {
+      "hash": "7f19795b944d1702",
+      "tables": {
+        "barn": 5
       }
     }
   },

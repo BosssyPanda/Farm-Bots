@@ -213,70 +213,6 @@
       ]
     },
     {
-      "id": "harbor-warehouse",
-      "locked": false,
-      "conceptsDone": 0,
-      "conceptsTotal": 8,
-      "concepts": [
-        {
-          "code": "B2.2.3",
-          "lessonSeen": false,
-          "challenges": [],
-          "credits": 0,
-          "recapDue": false
-        },
-        {
-          "code": "B2.2.4",
-          "lessonSeen": false,
-          "challenges": [],
-          "credits": 0,
-          "recapDue": false
-        },
-        {
-          "code": "B4.1.1",
-          "lessonSeen": false,
-          "challenges": [],
-          "credits": 0,
-          "recapDue": false
-        },
-        {
-          "code": "B4.1.2",
-          "lessonSeen": false,
-          "challenges": [],
-          "credits": 0,
-          "recapDue": false
-        },
-        {
-          "code": "B4.1.3",
-          "lessonSeen": false,
-          "challenges": [],
-          "credits": 0,
-          "recapDue": false
-        },
-        {
-          "code": "B4.1.4",
-          "lessonSeen": false,
-          "challenges": [],
-          "credits": 0,
-          "recapDue": false
-        },
-        {
-          "code": "B4.1.5",
-          "lessonSeen": false,
-          "challenges": [],
-          "credits": 0,
-          "recapDue": false
-        },
-        {
-          "code": "B4.1.6",
-          "lessonSeen": false,
-          "challenges": [],
-          "credits": 0,
-          "recapDue": false
-        }
-      ]
-    },
-    {
       "id": "clockwork-workshop",
       "locked": false,
       "conceptsDone": 0,
@@ -347,6 +283,70 @@
         },
         {
           "code": "B3.2.5",
+          "lessonSeen": false,
+          "challenges": [],
+          "credits": 0,
+          "recapDue": false
+        }
+      ]
+    },
+    {
+      "id": "harbor-warehouse",
+      "locked": false,
+      "conceptsDone": 0,
+      "conceptsTotal": 8,
+      "concepts": [
+        {
+          "code": "B2.2.3",
+          "lessonSeen": false,
+          "challenges": [],
+          "credits": 0,
+          "recapDue": false
+        },
+        {
+          "code": "B2.2.4",
+          "lessonSeen": false,
+          "challenges": [],
+          "credits": 0,
+          "recapDue": false
+        },
+        {
+          "code": "B4.1.1",
+          "lessonSeen": false,
+          "challenges": [],
+          "credits": 0,
+          "recapDue": false
+        },
+        {
+          "code": "B4.1.2",
+          "lessonSeen": false,
+          "challenges": [],
+          "credits": 0,
+          "recapDue": false
+        },
+        {
+          "code": "B4.1.3",
+          "lessonSeen": false,
+          "challenges": [],
+          "credits": 0,
+          "recapDue": false
+        },
+        {
+          "code": "B4.1.4",
+          "lessonSeen": false,
+          "challenges": [],
+          "credits": 0,
+          "recapDue": false
+        },
+        {
+          "code": "B4.1.5",
+          "lessonSeen": false,
+          "challenges": [],
+          "credits": 0,
+          "recapDue": false
+        },
+        {
+          "code": "B4.1.6",
           "lessonSeen": false,
           "challenges": [],
           "credits": 0,

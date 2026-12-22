@@ -295,7 +295,7 @@ describe("the A3.3.2 content", () => {
     const result = await sqlVerify(ROOT, ISLAND);
     expect(result.problems).toEqual([]);
     expect(result.keys).toEqual(readKeys(ROOT, ISLAND));
-    expect(result.keys.steps["A3.3.2/predict"].answer).toBe(5);
+    expect(result.keys.steps["A3.3.2/predict"].answer).toBe(4);
   }, 30_000);
   it("renders the generated file the same way twice, with 6 steps in walk order and a challenge", () => {
     const text = renderSqlGenerated(ROOT, ISLAND);
@@ -304,7 +304,7 @@ describe("the A3.3.2 content", () => {
     const concept = generated.concepts[0];
     expect(concept.steps.map((s) => s.id)).toEqual(["watch", "predict", "tweak", "fill", "fix", "write"].map((k) => `A3.3.2/${k}`));
     expect(concept.challenge.id).toBe("harvest-report");
-    expect(concept.steps[1].answer).toBe(5);
+    expect(concept.steps[1].answer).toBe(4);
     expect(concept.steps[2].scaffold).not.toContain("<edit>");
   });
   it("names the table patch, never field", () => {
@@ -347,12 +347,12 @@ describe("the A3.3.2 content", () => {
     });
     it("verify: a reference that returns no rows, a starter that passes, and a predict with 2 right choices", async () => {
       const undo1 = edit("steps/fix/reference.sql", (t) => t.replace("'Pumpkin'", "'Nothing'"));
-      const undo2 = edit("steps/predict/step.json", (t) => t.replace('"value": 10', '"value": 5'));
+      const undo2 = edit("steps/predict/step.json", (t) => t.replace('"value": 7', '"value": 4'));
       const undo3 = edit("challenge/starter.sql", () => readFileSync(join(ROOT, "content/islands", ISLAND, "sql/A3.3.2/challenge/reference.sql"), "utf8"));
       const { problems } = await sqlVerify(copy, ISLAND);
       const text = problems.join("\n");
       expect(text).toContain("A3.3.2/fix: the reference returns no rows");
-      expect(text).toContain("A3.3.2/predict: the real answer is 5, and 2 choices equal it");
+      expect(text).toContain("A3.3.2/predict: the real answer is 4, and 2 choices equal it");
       expect(text).toContain("A3.3.2/challenge: the starter passes and must fail");
       undo1();
       undo2();

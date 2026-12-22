@@ -1,7 +1,7 @@
 {
   "v": 1,
-  "visibleSeed": 23,
-  "variantPool": [12, 13, 14, 16, 18, 37, 59, 89],
+  "visibleSeed": 213,
+  "variantPool": [3, 8, 11, 12, 23, 51, 59, 64],
   "tables": [
     {
       "name": "patch",
@@ -16,7 +16,7 @@
     {
       "name": "harvest",
       "ddl": "CREATE TABLE harvest (id INTEGER PRIMARY KEY, patch_id INTEGER NOT NULL REFERENCES patch(id), crop TEXT NOT NULL, day INTEGER NOT NULL, bushels INTEGER NOT NULL)",
-      "count": [14, 20],
+      "count": [6, 7],
       "columns": [
         { "name": "id", "kind": "seq" },
         { "name": "patch_id", "kind": "ref", "table": "patch", "column": "id" },

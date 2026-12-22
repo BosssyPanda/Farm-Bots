@@ -16,6 +16,16 @@ export function skeleton(sql: string): string;
 export function splitStatements(sql: string): string[];
 export function guardStatement(statement: string, mode: SqlMode): SqlProblem | null;
 export function addStrict(statement: string): string;
+export const SCHOOL_TYPES: Readonly<Record<string, "TEXT" | "REAL" | "INTEGER">>;
+export function translateTypes(statement: string): { statement: string; notes: string[] };
+export function prepareStatement(statement: string): { sql: string; notes: string[] };
+export interface ParsedTable {
+  readonly name: string;
+  readonly columns: ReadonlyArray<{ name: string; notNull: boolean; primary: boolean; references: { table: string; column: string | null } | null }>;
+  readonly primary: ReadonlyArray<string>;
+  readonly foreign: ReadonlyArray<{ from: string; table: string; to: string | null }>;
+}
+export function parseTable(ddl: string): ParsedTable | null;
 export function friendlyError(raw: unknown): string;
 export function makeRng(seed: number): () => number;
 export function generateDatabase(spec: DatabaseSpec, seed: number): string[];
@@ -24,12 +34,25 @@ export function compareResults(expected: SqlTable, actual: SqlTable, orderBy?: R
 export interface SqlJs { Database: new () => SqlDb }
 export interface SqlDb { run(sql: string): void; exec(sql: string): Array<{ columns: string[]; values: SqlValue[][] }>; close(): void }
 export function openDatabase(SQL: SqlJs, setup: ReadonlyArray<string>): SqlDb;
-export function runText(db: SqlDb, text: string, mode: SqlMode): SqlTable | { error: SqlProblem };
+export interface SqlRun extends SqlTable { readonly notes: string[]; readonly endsWithSelect: boolean; readonly changes: number | null }
+export function runText(db: SqlDb, text: string, mode: SqlMode): SqlRun | { error: SqlProblem };
+export interface StateColumn { name: string; type: string; notNull: boolean; primary: boolean }
+export interface StateKey { from: string; table: string; to: string | null }
+export interface DbState {
+  tables: Array<{ name: string; sql: string; columns: StateColumn[]; foreignKeys: StateKey[]; rows: SqlValue[][] }>;
+  views: Array<{ name: string; sql: string; columns: string[]; rows: SqlValue[][] }>;
+}
+export function snapshotState(db: SqlDb): DbState;
+export function compareStates(expected: DbState, actual: DbState, initial?: DbState | null): string | null;
+export interface ScreenState {
+  tables: Array<{ name: string; columns: StateColumn[]; foreignKeys: StateKey[]; rows: SqlValue[][]; rowCount: number }>;
+  views: Array<{ name: string; columns: string[]; rows: SqlValue[][]; rowCount: number }>;
+}
 export type SqlRequest =
   | { kind: "run"; mode?: SqlMode; setup: string[]; query: string }
   | { kind: "grade"; mode?: SqlMode; setup: string[]; variants: string[][]; reference: string; orderBy?: OrderKey[]; query: string };
 export type SqlResponse =
   | { ok: false; error: SqlProblem }
-  | { ok: true; columns: string[]; rows: SqlValue[][]; rowCount: number }
-  | { ok: true; passed: boolean; cases: { passed: number; total: number }; shown: { columns: string[]; rows: SqlValue[][]; rowCount: number } | null; failure: { case: string; code: string; message: string } | null };
+  | { ok: true; columns: string[]; rows: SqlValue[][]; rowCount: number; notes?: string[]; state?: ScreenState }
+  | { ok: true; passed: boolean; cases: { passed: number; total: number }; shown: { columns: string[]; rows: SqlValue[][]; rowCount: number } | null; failure: { case: string; code: string; message: string } | null; notes?: string[]; state?: ScreenState | null };
 export function handleRequest(SQL: SqlJs, request: SqlRequest): SqlResponse;

@@ -1,35 +1,35 @@
 {
   "challenges": {
     "harvest-report": {
-      "hash": "27e8c776fe0a152b",
-      "rows": 4
+      "hash": "c01043587601267c",
+      "rows": 2
     }
   },
   "steps": {
     "A3.3.2/fill": {
-      "hash": "312731e8132eec95",
-      "rows": 15
+      "hash": "0f2609b3867a586a",
+      "rows": 7
     },
     "A3.3.2/fix": {
-      "hash": "7d21374397322489",
+      "hash": "932d96f94759cb47",
       "rows": 2
     },
     "A3.3.2/predict": {
-      "answer": 5,
-      "hash": "813bcb8e1db45e7e"
+      "answer": 4,
+      "hash": "5d7fd6acfbee65f5"
     },
     "A3.3.2/tweak": {
-      "hash": "16d588767b628ba1",
-      "rows": 1
+      "hash": "8f8bf58fea3a9bed",
+      "rows": 2
     },
     "A3.3.2/watch": {
       "columns": 3,
-      "hash": "562f691ddf178cf0",
-      "rows": 4
+      "hash": "c1809011b3d44571",
+      "rows": 2
     },
     "A3.3.2/write": {
-      "hash": "1a36720d159eab75",
-      "rows": 1
+      "hash": "e61f6ed037c1cae0",
+      "rows": 2
     }
   },
   "v": 1

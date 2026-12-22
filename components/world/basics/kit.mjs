@@ -649,7 +649,7 @@ export function createKit(env) {
           b.box(-CW / 2 - 0.15, 0, CD / 2 + 0.5, CW / 2 + 0.15, 0.12, CD / 2 + 0.52, col(0x3a2618, 0.02));
         }));
       }
-      const np = plate(name, 1.9, 0.62, { bg: YELLOW, size: 0.36, mono: true, bodyHex: 0x4a3323, parent: frame, y: 0.1, z: CD / 2 + 0.3 });
+      const np = plate(name, Math.max(1.9, name.length * 0.22 + 0.5), 0.62, { bg: YELLOW, size: 0.36, mono: true, bodyHex: 0x4a3323, parent: frame, y: 0.1, z: CD / 2 + 0.3 });
       np.root.rotation.x = -0.2;
       // the value plate leans on the back wall, half above the rim; it sinks when the lid is shut
       const vroot = grp('value', frame);

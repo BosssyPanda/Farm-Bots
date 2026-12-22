@@ -3,11 +3,11 @@
 // Pick step: a spot's id is the option's text from words.json.
 // Without a typed name (a player who reached this step from the word list) the farmName box shows "" (an empty String), not an
 // invented name.
-const CW = 2.3;
+const CW = 2.2;
 const CD = 1.8;
-const XS = [-2.4, 0.7, 3.8];
+const XS = [-2.4, 0.4, 3.2];
 const Z = 0.2;
-const HEN_X = -5.0;
+const HEN_X = -4.1; // in front of the left crate, clear of the paper column
 
 export function createStep(ctx) {
   const { kit: k, bossy, step } = ctx;
@@ -38,12 +38,12 @@ export function createStep(ctx) {
     return { name, crate, hit };
   });
   const eggs = crates[0].crate;
-  const HEN_Z = Z + 1.5;
-  const hen = k.hen({ x: HEN_X, z: HEN_Z, s: 1.7 });
+  const HEN_Z = Z + 2.4;
+  const hen = k.hen({ x: HEN_X, z: HEN_Z, s: 1.35 });
   hen.root.rotation.y = -Math.PI / 2; // looks left, tail to the crate
   hen.root.visible = false;
   const egg = k.egg({ x: HEN_X + 1.35, z: HEN_Z });
-  egg.root.scale.setScalar(2.4);
+  egg.root.scale.setScalar(2.1);
   egg.root.visible = false;
 
   const openCrate = (c) => Promise.all([c.crate.open(), k.tween(c.crate.vg.position, { y: 0 }, { duration: 0.3, ease: k.EASE.outBack })]);

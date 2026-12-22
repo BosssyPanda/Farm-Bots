@@ -1,0 +1,128 @@
+{
+ "objectiveId": "tidy-the-stalls",
+ "status": "ok",
+ "passed": true,
+ "run": {
+  "start": {
+   "width": 1,
+   "height": 1,
+   "x": 0,
+   "y": 0,
+   "d": {},
+   "shelf": [
+    11,
+    19,
+    11,
+    21
+   ],
+   "ledger": null
+  },
+  "frames": [
+   {
+    "t": 1,
+    "a": "compare",
+    "x": 0,
+    "y": 0,
+    "i": 0,
+    "j": 1,
+    "d": {},
+    "w": {}
+   },
+   {
+    "t": 2,
+    "a": "compare",
+    "x": 0,
+    "y": 0,
+    "i": 1,
+    "j": 2,
+    "d": {},
+    "w": {}
+   },
+   {
+    "t": 3,
+    "a": "swap",
+    "x": 0,
+    "y": 0,
+    "i": 1,
+    "j": 2,
+    "d": {},
+    "w": {}
+   },
+   {
+    "t": 4,
+    "a": "compare",
+    "x": 0,
+    "y": 0,
+    "i": 2,
+    "j": 3,
+    "d": {},
+    "w": {}
+   },
+   {
+    "t": 5,
+    "a": "compare",
+    "x": 0,
+    "y": 0,
+    "i": 0,
+    "j": 1,
+    "d": {},
+    "w": {}
+   },
+   {
+    "t": 6,
+    "a": "compare",
+    "x": 0,
+    "y": 0,
+    "i": 1,
+    "j": 2,
+    "d": {},
+    "w": {}
+   },
+   {
+    "t": 7,
+    "a": "compare",
+    "x": 0,
+    "y": 0,
+    "i": 0,
+    "j": 1,
+    "d": {},
+    "w": {}
+   },
+   {
+    "t": 7,
+    "a": "end",
+    "x": 0,
+    "y": 0,
+    "d": {},
+    "w": {},
+    "shelf": [
+     11,
+     11,
+     19,
+     21
+    ]
+   }
+  ],
+  "frameCount": 8,
+  "framesTruncated": false,
+  "ticks": 7,
+  "ops": {
+   "compares": 6,
+   "swaps": 1,
+   "probes": 0
+  },
+  "tickLimit": 5000,
+  "stdout": "",
+  "stdoutTruncated": false,
+  "runtimeError": null,
+  "watchNamesDropped": 0,
+  "call": {
+   "method": "tidy",
+   "args": [
+    "shelf"
+   ],
+   "returned": null,
+   "expected": null
+  }
+ }
+}

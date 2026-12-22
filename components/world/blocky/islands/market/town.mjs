@@ -25,7 +25,7 @@ const BLOCK = 0.5;
 const mt = (xm, zm) => ({ x: Math.floor(xm * 2), z: Math.floor(zm * 2) });
 
 // D11: the stage numbers (STAGE, slotX, LEDGER, ledgerPoint) live in stageSpec.mjs.
-import { STAGE, slotX, LEDGER, ledgerPoint } from './stageSpec.mjs';
+import { STAGE, slotX, LEDGER, ledgerPoint, catenary } from './stageSpec.mjs';
 export { STAGE, slotX, LEDGER, ledgerPoint };
 
 // ------------------------------------------------------------------------------------------------ the islets

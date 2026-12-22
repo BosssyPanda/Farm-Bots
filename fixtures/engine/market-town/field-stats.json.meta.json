@@ -1,0 +1,6 @@
+{
+  "label": "fixture: a real engine run of field-stats's reference solution (contract v2, Market Town)",
+  "removedBy": "the real run transport on Market Town, when its kit screen opens",
+  "provenance": "real engine output, engineHash 5e9edbbeb9eb3736, run in run mode on field-stats's reference solution (content/islands/market-town/objectives/field-stats/solution) by the Market Town island thread, 2026-12-22; only the run part and the verdict's passed flag are kept",
+  "sha256": "50d50440b8bef65b44ae0bd8653ed4c8bd459bcb12c62664a3e30e4a1232dd3b"
+}

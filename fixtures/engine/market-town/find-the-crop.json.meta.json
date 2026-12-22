@@ -1,0 +1,6 @@
+{
+  "label": "fixture: a real engine run of find-the-crop's reference solution (contract v2, Market Town)",
+  "removedBy": "the real run transport on Market Town, when its kit screen opens",
+  "provenance": "real engine output, engineHash 5e9edbbeb9eb3736, run in run mode on find-the-crop's reference solution (content/islands/market-town/objectives/find-the-crop/solution) by the Market Town island thread, 2026-12-22; only the run part and the verdict's passed flag are kept",
+  "sha256": "32b6c224d8e6c81be02e929862976089ba1bb6aea37d008b5d1519e67adf50fb"
+}

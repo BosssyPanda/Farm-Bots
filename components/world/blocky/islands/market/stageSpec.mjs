@@ -17,6 +17,6 @@ export const slotX = (i) => STAGE.x0 + STAGE.pitch * i;
 // The Price Ledger cord: from the iron stub on ledger post 0 to the stub on post 1, 3.6 m up, sagging 0.12 m.
 // Blocks. The 15 pennants hang from it (stage.js turns them into groups).
 export const LEDGER = { a: [-17.5, 7.4, 6.5], b: [18.5, 7.4, 6.5], sag: 0.25, count: 15 };
-const catenary = (a, b, sag, s) => [a[0] + (b[0] - a[0]) * s, a[1] + (b[1] - a[1]) * s - 4 * sag * s * (1 - s), a[2] + (b[2] - a[2]) * s];
+export const catenary = (a, b, sag, s) => [a[0] + (b[0] - a[0]) * s, a[1] + (b[1] - a[1]) * s - 4 * sag * s * (1 - s), a[2] + (b[2] - a[2]) * s];
 export const ledgerPoint = (s) => catenary(LEDGER.a, LEDGER.b, LEDGER.sag, s);
 

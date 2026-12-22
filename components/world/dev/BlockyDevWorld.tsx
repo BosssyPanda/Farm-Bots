@@ -1,8 +1,8 @@
 "use client";
 
-import { useThree } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useState, type ReactElement } from "react";
+import { useEffect, useRef, useState, type ReactElement } from "react";
 import { BLOCKY_CANVAS } from "@/components/world/host/blockyCanvas";
 import { BlockyIsland } from "@/components/world/host/BlockyIsland";
 import type { BlockyRuntime } from "@/components/world/host/blockyRuntime";
@@ -10,31 +10,49 @@ import { createSceneActivity } from "@/components/world/scene/sceneBridge";
 import { useReducedMotion } from "@/components/world/scene/useReducedMotion";
 import { WorldCanvas } from "@/components/world/scene/WorldCanvas";
 import styles from "./blockyDev.module.css";
-import { createBlockyDevHooks, KIT_RESERVE } from "./blockyDevHooks";
+import { blockySceneOf } from "@/components/world/islands/blockyScenes";
+import { createBlockyDevHooks, KIT_RESERVE, type DevRunHooks } from "./blockyDevHooks";
 import { BLOCKY_DEV_STRINGS as S } from "./blockyDevStrings";
+import { atEnd, createDevRunPlayer, type DevRunFixture, type DevRunPlayer } from "./devRunPlayer";
 
-const DEV_ISLAND = "home-farm";
+const DEFAULT_ISLAND = "home-farm";
+const FIRST_FRAME_MS_CAP = 250;
 
 interface DevProps {
   readonly runtime: BlockyRuntime | null;
   readonly onReserve: (px: number) => void;
+  readonly runs: DevRunHooks;
 }
 
 /** Inside the canvas: puts the picture handle on `window.__blocky` while the island runs. */
-function DevHooks({ runtime, onReserve }: DevProps): null {
+function DevHooks({ runtime, onReserve, runs }: DevProps): null {
   const invalidate = useThree((state) => state.invalidate);
+  const gl = useThree((state) => state.gl);
+  const scene = useThree((state) => state.scene);
+  const camera = useThree((state) => state.camera);
   useEffect(() => {
     if (runtime === null) return undefined;
-    window.__blocky = createBlockyDevHooks(runtime, onReserve, invalidate);
+    window.__blocky = createBlockyDevHooks(runtime, onReserve, invalidate, runs, gl, scene, camera);
     return () => {
       window.__blocky = undefined;
     };
-  }, [runtime, onReserve, invalidate]);
+  }, [runtime, onReserve, invalidate, runs, gl, scene, camera]);
+  return null;
+}
+
+/** Inside the canvas: advances a captured run's playback by the frame's elapsed time, and keeps frames coming while it plays. */
+function RunPlayback({ player }: { readonly player: DevRunPlayer | null }): null {
+  const invalidate = useThree((state) => state.invalidate);
+  useFrame((_, delta) => {
+    if (player === null || !player.controller.playing) return;
+    player.controller.advance(Math.min(delta * 1000, FIRST_FRAME_MS_CAP));
+    invalidate();
+  });
   return null;
 }
 
 /** Run folds the kit as the clipboard does (the player's choice wins in the game; here it simply folds). */
-function DevControls({ runtime, onReserve }: DevProps): ReactElement {
+function DevControls({ runtime, onReserve, fixtures, onPlay }: DevProps & { readonly fixtures: ReadonlyArray<DevRunFixture>; readonly onPlay: (id: string) => void }): ReactElement {
   const run = (): void => {
     if (runtime === null) return;
     onReserve(KIT_RESERVE.folded);
@@ -46,6 +64,11 @@ function DevControls({ runtime, onReserve }: DevProps): ReactElement {
       <button type="button" disabled={runtime === null} onClick={run}>
         {S.run}
       </button>
+      {fixtures.map((fixture) => (
+        <button key={fixture.id} type="button" disabled={runtime === null} onClick={() => onPlay(fixture.id)}>
+          {fixture.id}
+        </button>
+      ))}
       <button type="button" onClick={() => onReserve(KIT_RESERVE.open)}>
         {S.kitOpen}
       </button>
@@ -61,8 +84,35 @@ function DevControls({ runtime, onReserve }: DevProps): ReactElement {
  * behind a visible DEMO RUN label and the kit's reserve emulated. `?still=1` holds the clock and cuts to the
  * hero pose, for pictures stepped through `window.__blocky`.
  */
-export function BlockyDevWorld(): ReactElement {
-  const still = useSearchParams().get("still") === "1";
+export function BlockyDevWorld({ runs = [] }: { readonly runs?: ReadonlyArray<DevRunFixture> }): ReactElement {
+  const params = useSearchParams();
+  const still = params.get("still") === "1";
+  const islandId = params.get("island") ?? DEFAULT_ISLAND;
+  blockySceneOf(islandId);
+  const fixtures = islandId === "market-town" ? runs : [];
+  const [player, setPlayer] = useState<DevRunPlayer | null>(null);
+  const playerRef = useRef<DevRunPlayer | null>(null);
+  const hooks = useRef<DevRunHooks>({
+    play(id) {
+      const fixture = fixtures.find((candidate) => candidate.id === id);
+      if (fixture === undefined) throw new Error(`no captured run is named ${id}`);
+      const next = createDevRunPlayer(fixture);
+      next.controller.play();
+      playerRef.current = next;
+      setPlayer(next);
+    },
+    seek(index) {
+      const current = playerRef.current;
+      if (current === null) throw new Error("no run is playing");
+      current.controller.pause();
+      current.controller.seek(index);
+      setPlayer({ ...current });
+    },
+    state() {
+      const current = playerRef.current;
+      return current === null ? null : { id: current.fixture.id, index: current.clock.index, frameCount: current.clock.frameCount, playing: current.controller.playing };
+    },
+  });
   const [activity] = useState(createSceneActivity);
   const reducedMotion = useReducedMotion();
   const [reserve, setReserve] = useState<number>(KIT_RESERVE.open);
@@ -71,7 +121,7 @@ export function BlockyDevWorld(): ReactElement {
     <main className={styles.world}>
       <WorldCanvas activity={activity} reducedMotion={reducedMotion} maxDpr={BLOCKY_CANVAS.maxDpr} label={S.title}>
         <BlockyIsland
-          islandId={DEV_ISLAND}
+          islandId={islandId}
           activity={activity}
           reducedMotion={reducedMotion}
           reserve={reserve}
@@ -79,14 +129,25 @@ export function BlockyDevWorld(): ReactElement {
           instantView={still}
           frozen={still}
           onRuntime={setRuntime}
+          clock={player === null ? null : player.clock}
+          reply={player === null ? null : player.fixture.run}
+          replyPassed={player !== null && player.fixture.passed && atEnd(player)}
+          callReply={player !== null && (player.fixture.run.call ?? null) !== null}
         />
-        <DevHooks runtime={runtime} onReserve={setReserve} />
+        <RunPlayback player={player} />
+        <DevHooks runtime={runtime} onReserve={setReserve} runs={hooks.current} />
       </WorldCanvas>
       <p className={styles.badge}>
         <strong>{S.demoLabel}</strong>
         <span className={styles.note}>{S.demoNote}</span>
       </p>
-      {still ? null : <DevControls runtime={runtime} onReserve={setReserve} />}
+      {fixtures.length === 0 ? null : (
+        <p className={styles.runsLabel}>
+          <strong>{S.runsLabel}</strong>
+          <span className={styles.note}>{S.runsNote}</span>
+        </p>
+      )}
+      {still ? null : <DevControls runtime={runtime} onReserve={setReserve} runs={hooks.current} fixtures={fixtures} onPlay={hooks.current.play} />}
     </main>
   );
 }

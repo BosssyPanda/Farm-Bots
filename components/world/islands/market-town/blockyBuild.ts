@@ -29,7 +29,9 @@ function isletPart(spec: TownIslet): IsletPart {
 export function buildMarketTown(): IslandBuild<MarketSite> {
   const town = buildTown().finish(meshWorld);
   const main = mainIslandPartOf(town.mesh, town.kit, town.world);
-  const { islets, ...dress } = town.dress;
+  // The town's `named`, `report` and `debugMap` are build-time helpers (functions); only the data a scene reads travels.
+  const { signs, perches, chimneys, roof3, clockCentre, bell, spire, cast, lines, clutter, islets } = town.dress;
+  const dress = { signs, perches, chimneys, roof3, clockCentre, bell, spire, cast, lines, clutter };
   return {
     island: main,
     islets: islets.map(isletPart),

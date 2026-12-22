@@ -1,0 +1,6 @@
+{
+  "label": "fixture: a real engine run of growing-list's reference solution (contract v2, Market Town)",
+  "removedBy": "the real run transport on Market Town, when its kit screen opens",
+  "provenance": "real engine output, engineHash 5e9edbbeb9eb3736, run in run mode on growing-list's reference solution (content/islands/market-town/objectives/growing-list/solution) by the Market Town island thread, 2026-12-22; only the run part and the verdict's passed flag are kept",
+  "sha256": "8713a1edf007f665b42e224598a9ad5694f619fcedd4963e316b5f026d3b5e55"
+}

@@ -85,6 +85,18 @@ function codeKey(files: ReturnType<ReturnType<typeof selectEditorFiles>>): strin
   return files === null ? null : JSON.stringify(sourceFiles(files));
 }
 
+/**
+ * The level, the XP and the coins on the signs move with the verdict: the save has them as soon as the reply is in, so while
+ * a run is out or Bossy still acts, the signs keep the numbers from before it (design.md change 7).
+ */
+function useWaitingSigns(model: KitViewModel): KitViewModel {
+  const running = model.run.kind === "running";
+  const { level, coins } = model;
+  const [kept, setKept] = useState({ level, coins });
+  if (!running && (kept.level !== level || kept.coins !== coins)) setKept({ level, coins });
+  return useMemo(() => (running ? { ...model, level: kept.level, coins: kept.coins } : model), [running, model, kept]);
+}
+
 export function useKitRun(island: KitIsland, objective: KitObjectiveSource): KitRun {
   const getKit = useRunKitGetter();
   const controller = usePageRunState();
@@ -127,7 +139,7 @@ export function useKitRun(island: KitIsland, objective: KitObjectiveSource): Kit
     lastNotPassed.current = cleared ? null : { objectiveId: submission.objectiveId, key: JSON.stringify(submission.files) };
   }, [controller]);
   const sameCode = repeated !== null && repeated.objectiveId === objective.id && repeated.key === key && controller.phase !== "running";
-  const model = useMemo(() => (sameCode ? { ...built, run: sameCodeNote(), markedLine: null } : built), [built, sameCode]);
+  const model = useWaitingSigns(useMemo(() => (sameCode ? { ...built, run: sameCodeNote(), markedLine: null } : built), [built, sameCode]));
   useEffect(() => waitForShownRun(() => pageLoop(getKit).finishReplay()), [getKit]);
   const run = useCallback((): void => {
     const last = lastNotPassed.current;

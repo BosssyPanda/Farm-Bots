@@ -55,8 +55,8 @@ describe("buildIslandPayload: what the island worker sends back (real build, loo
   });
 
   it("refuses an island that has no block build yet", async () => {
-    await expect(loadIslandBuilder("signal-lighthouse")).rejects.toThrow(/signal-lighthouse/);
-    expect(() => buildIslandPayload({ ...request, islandId: "signal-lighthouse" }, HOME_FARM_ONLY)).toThrow(/signal-lighthouse/);
+    await expect(loadIslandBuilder("no-such-island")).rejects.toThrow(/no-such-island/);
+    expect(() => buildIslandPayload({ ...request, islandId: "no-such-island" }, HOME_FARM_ONLY)).toThrow(/no-such-island/);
   });
 
   it("is what the worker's loaders build for home-farm and market-town", async () => {

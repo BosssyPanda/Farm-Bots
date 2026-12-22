@@ -18,6 +18,7 @@ export const BLOCKY_BUILDER_LOADERS: Readonly<Partial<Record<IslandId, IslandBui
   observatory: () => import("./observatory/blockyBuild").then((module) => module.buildObservatory),
   "windmill-works": () => import("./windmill-works/blockyBuild").then((module) => module.buildWindmillWorks),
   "clockwork-workshop": () => import("./clockwork-workshop/blockyBuild").then((module) => module.buildClockworkWorkshop),
+  "signal-lighthouse": () => import("./signal-lighthouse/blockyBuild").then((module) => module.buildSignalLighthouse),
 });
 
 /** The build of one island; rejects for an island that has no block build yet. */

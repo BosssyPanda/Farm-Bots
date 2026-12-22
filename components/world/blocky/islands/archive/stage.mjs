@@ -7,7 +7,7 @@
 //   wall = createResultWall({ scene, materials })
 //   wall.show(text, tone, reduced)    clears the wall's old cells and builds `text` (digits, '-', 'X') column by column, left to right;
 //                                     tone 'call' (cream: the call returned what the checks expected, the verdict is not known yet) or 'red'
-//   wall.gild()                       the pass: the digits turn gold at once (nothing if the wall shows no cream digits)
+//   wall.gild()                       the pass: the digits turn gold at once, or when they land if they have not yet
 //   wall.rest()                       the wall as the island arrives (its painted cells)
 //   tag = createFileTag({ scene, materials, anchors })
 //   tag.show(name, reduced)           the file's name on a plate over the open drawer of the folder rack (pops in; at once when reduced)
@@ -161,6 +161,7 @@ export function createResultWall({ scene, materials }) {
   group.add(cover);
   let columns = [];
   const shown = { text: '', tone: 'call', cleared: false };
+  let gilded = false; // the run passed: cream digits are gold, whether they are on the wall yet or land later
   let t = 0;
 
   function clearColumns() {
@@ -174,6 +175,7 @@ export function createResultWall({ scene, materials }) {
     shown.text = '';
     shown.tone = 'call';
     shown.cleared = false;
+    gilded = false;
   }
 
   return {
@@ -184,6 +186,7 @@ export function createResultWall({ scene, materials }) {
       clearColumns();
       group.visible = true;
       shown.cleared = true;
+      if (tone === 'call' && gilded) tone = 'gold';
       shown.text = text;
       shown.tone = tone;
       const cols = wallColumns(text);
@@ -199,6 +202,7 @@ export function createResultWall({ scene, materials }) {
       if (reduced) columns.forEach((col) => (col.at = -Infinity));
     },
     gild() {
+      gilded = true;
       if (shown.tone !== 'call' || shown.text === '') return;
       this.show(shown.text, 'gold', true);
     },
@@ -221,8 +225,8 @@ export function createResultWall({ scene, materials }) {
 }
 
 // ------------------------------------------------------------------------------------------------------------------- the file tag
-const TAG_WIDTH_MAX = 4.6;
-const TAG_PIXEL_MAX = 0.11;
+const TAG_WIDTH_MAX = 3.4;
+const TAG_PIXEL_MAX = 0.1;
 const TAG_POP_SECONDS = 0.3;
 
 /** The tag's boxes: a dark plate with a brass rim and the name's glyphs on its front (+z), centred on the origin, in metres. */
@@ -260,7 +264,7 @@ export function nameBoxes(name) {
 export function createFileTag({ scene, materials, anchors }) {
   // Over the folder rack's open drawer: its anchor is in absolute blocks (x, y, z).
   const a = anchors.rackOpenDrawer;
-  const at = new THREE.Vector3(a[0] * BLOCK + 0.6, 3.5, a[2] * BLOCK);
+  const at = new THREE.Vector3(a[0] * BLOCK + 1.9, 2.6, a[2] * BLOCK + 0.4);
   const group = new THREE.Group();
   group.name = 'file-tag';
   group.visible = false;

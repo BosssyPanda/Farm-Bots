@@ -91,7 +91,7 @@ export function BlockyDevWorld({ runs = [] }: { readonly runs?: ReadonlyArray<De
   const labels = params.get("ui") !== "0";
   const islandId = params.get("island") ?? DEFAULT_ISLAND;
   blockySceneOf(islandId);
-  const fixtures = islandId === "market-town" ? runs : [];
+  const fixtures = runs;
   const [player, setPlayer] = useState<DevRunPlayer | null>(null);
   const playerRef = useRef<DevRunPlayer | null>(null);
   const [hooks] = useState<DevRunHooks>(() => ({

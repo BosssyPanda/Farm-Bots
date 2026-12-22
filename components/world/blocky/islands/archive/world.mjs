@@ -13,6 +13,7 @@
 // D22: the Press House's platen is a part that stamps every 4 s (build.mjs leaves it out of the blocks).
 // D23: the tower's clock hands tick, its ribbon sways and its lamp's flame pulses (build.mjs leaves the parts out of the blocks); the Index House's
 //      20 drawers are parts, one of which slides out 0.5 m every 3 to 5 s (build.mjs builds every drawer shut).
+// D14b: the host sends no run:win under reduced motion (it pulls the camera back and Bossy cheers): the world reads Bossy's cheer rising then, and gilds the digits and shows the seal at once.
 // D24: the island is still under reduced motion (the motion clock stops: owls, drawers, platen, smoke, bubbles, ravens, pages, ink, leaves, lamps).
 // D26: the stage (stage.mjs) and the world's `wall`, `tag`, `seal`, `control` and `stand` for it; chimney smoke and the basin's bubbles.
 //
@@ -306,6 +307,7 @@ export function createArchiveWorld(ctx, input) {
   let stampAt = 2;
   let stamp = null; // { t0 } while the platen is on its way down and up
   let filing = false; // the win's drawer wave is under way: the ambient drawer rests
+  let cheerBefore = 0; // Bossy's cheer, to see the win under reduced motion (the host sends no run:win then; it only pulls the camera back and cheers)
 
   // The platen: down in 0.1 s, held 0.08 s, up in 0.35 s.
   const platenDrop = (k) => (k < 0.1 ? k / 0.1 : k < 0.18 ? 1 : Math.max(0, 1 - (k - 0.18) / 0.35));
@@ -472,6 +474,13 @@ export function createArchiveWorld(ctx, input) {
     }
     bossy.update(dt, t);
     const still = reduced();
+    // D14: under reduced motion the win is Bossy's cheer rising: the cream digits turn gold and the seal is on the wall at once
+    const cheer = bossy.state.cheer;
+    if (still && cheerBefore < 0.5 && cheer >= 0.5) {
+      wall.gild();
+      seal.thump(true);
+    }
+    cheerBefore = cheer;
     if (!still) mt += dt;
     if (!still) {
       turnOwls(dt, mt);

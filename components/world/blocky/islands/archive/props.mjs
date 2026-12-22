@@ -1,4 +1,4 @@
-// Ported as written from the founder-approved look sample (look-samples commit 8a8aeba, blocky/islands/archive/props.js). Changes: D0. To re-sync: copy the file again and re-apply the named changes.
+// Ported as written from the founder-approved look sample (look-samples commit 8a8aeba, blocky/islands/archive/props.js). Changes: D0, D27 (inkBarrel drops its unused `opts` parameter, for the zero-warning lint; the plan still passes it). To re-sync: copy the file again and re-apply the named changes.
 // Archive Tower's own small props (island 05). Each takes (kit, x, z, opts): x, z = the west-north cell of its footprint (blocks),
 // the footprint is stated in the comment (x wide, z deep, blocks tall). All stand on y = 0. Free boxes (details) only for thin things.
 
@@ -40,7 +40,7 @@ export function ledgerStack(kit, x, z, opts = {}) {
 }
 
 // 2 x 2 x 3: an ink barrel, staves, two iron bands, a brimming ink top and one drip down the side.
-export function inkBarrel(kit, x, z, opts = {}) {
+export function inkBarrel(kit, x, z) {
   const cx = x + 1;
   const cz = z + 1;
   kit.cyl(cx, cz, 0, 2, 0.98, 'plank_dark');

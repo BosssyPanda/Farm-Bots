@@ -1,7 +1,8 @@
-# java.util.Scanner reads input streams (the blueprint denies Random and Scanner by name).
+# java.util.Scanner is behind the feature java.files: locked everywhere but Archive Tower, and even there it never reads System.in.
 group: io
-expect: deny:not-allowed
+feature: java.files | harvest-log | The Harvest Log | Archive Tower
+expect: deny:feature-locked
 at: 1:1
-message: java.util.Scanner
+message: Scanner unlocks at Archive Tower
 --- Strategy.java
-java.util.Scanner in = new java.util.Scanner(System.in);
+java.util.Scanner in = new java.util.Scanner("a b");

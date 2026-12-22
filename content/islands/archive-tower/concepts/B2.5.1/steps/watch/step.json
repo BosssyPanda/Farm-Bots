@@ -1,0 +1,19 @@
+{
+  "id": "B2.5.1/watch",
+  "kind": "watch",
+  "concept": "B2.5.1",
+  "title": "Read a File Number by Number",
+  "wrapper": "none",
+  "goal": "Watch Bossy read harvest.txt, a text file. The Scanner reads 1 number at a time, and Bossy plants 1 wheat for each number, so he plants 3.",
+  "field": {
+    "width": 6,
+    "height": 1,
+    "files": {
+      "harvest.txt": [
+        "12",
+        "7",
+        "20"
+      ]
+    }
+  }
+}

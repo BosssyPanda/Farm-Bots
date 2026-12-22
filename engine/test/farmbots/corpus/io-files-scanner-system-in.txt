@@ -1,0 +1,16 @@
+# new Scanner(System.in) would read the console input: only a File or a String can be scanned.
+group: io
+wrapper: none
+feature: java.files | harvest-log | The Harvest Log | Archive Tower
+unlocked: java.files
+expect: deny:not-allowed
+at: 5:22
+message: new java.util.Scanner(InputStream) is not allowed
+--- Strategy.java
+import java.util.Scanner;
+
+public class Strategy {
+    public void run(Drone drone, Farm farm) {
+        Scanner in = new Scanner(System.in);
+    }
+}

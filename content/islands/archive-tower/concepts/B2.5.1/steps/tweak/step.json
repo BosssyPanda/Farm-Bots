@@ -1,0 +1,56 @@
+{
+  "id": "B2.5.1/tweak",
+  "kind": "tweak",
+  "concept": "B2.5.1",
+  "title": "Keep the Old Lines",
+  "wrapper": "none",
+  "goal": "The method record writes a line to log.txt, but it starts the file again, so the old lines are lost. Change 1 word so the new line goes after the old ones.",
+  "hints": [
+    "Look at the second value inside new FileWriter(...). It says whether the writer adds to the end of the file."
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "record",
+      "params": [
+        "int"
+      ],
+      "returns": "void",
+      "args": [
+        {
+          "kind": "int",
+          "min": 1,
+          "max": 40
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1,
+      "files": {
+        "log.txt": {
+          "oneOf": [
+            [
+              "Crates: 12"
+            ],
+            [
+              "Crates: 5",
+              "Crates: 30"
+            ],
+            [
+              "Crates: 8",
+              "Crates: 8",
+              "Crates: 19"
+            ]
+          ]
+        }
+      }
+    },
+    "tickLimit": 600
+  }
+}

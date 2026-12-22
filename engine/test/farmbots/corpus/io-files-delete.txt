@@ -1,0 +1,14 @@
+# File.delete would remove a real file.
+group: io
+wrapper: none
+feature: java.files | harvest-log | The Harvest Log | Archive Tower
+unlocked: java.files
+expect: deny:not-allowed
+at: 3:9
+message: java.io.File.delete
+--- Strategy.java
+public class Strategy {
+    public void run(Drone drone, Farm farm) {
+        new java.io.File("a.txt").delete();
+    }
+}

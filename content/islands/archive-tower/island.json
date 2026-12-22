@@ -5,5 +5,7 @@
   "goal": "Every harvest gets recorded.",
   "hlOnly": false,
   "live": false,
-  "objectives": []
+  "objectives": [
+    "harvest-log"
+  ]
 }

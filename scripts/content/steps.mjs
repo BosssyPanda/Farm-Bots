@@ -64,7 +64,7 @@ const COMPARE_KEYS = ["ops", "position", "ticks"];
 const NOT_SUPPORTED_COMPARE = ["calls"];
 const OPS_MODES = ["equal", "atMost", "ignore"];
 const CASES_KEYS = ["call", "plot", "tickLimit", "pinned"];
-const PLOT_KEYS = ["width", "height", "crops", "moisture", "moistureReadings"];
+const PLOT_KEYS = ["width", "height", "crops", "moisture", "moistureReadings", "files"];
 export const NOT_SUPPORTED_PLOT = ["prices", "cropNames", "grid", "shelf", "ledger"];
 const CROPS_KEYS = ["density", "kinds", "ripe"];
 const READINGS_KEYS = ["length", "min", "max"];
@@ -303,6 +303,7 @@ function checkPlot(plot, rel, where, errors, crops, { whole }) {
       }
     }
   }
+  if (plot.files !== undefined) checkFiles(plot.files, rel, `${where}.files`, errors);
   if (plot.moisture !== undefined) checkRange(plot.moisture, 0, MAX_MOISTURE, rel, `${where}.moisture`, errors);
   if (plot.moistureReadings !== undefined) {
     const spec = plot.moistureReadings;
@@ -313,6 +314,21 @@ function checkPlot(plot, rel, where, errors, crops, { whole }) {
       checkRange(spec.length, 1, MAX_FIELD_WIDTH, rel, `${where}.moistureReadings.length`, errors);
       checkRange([spec.min, spec.max], 0, MAX_MOISTURE, rel, `${where}.moistureReadings.min and max`, errors);
     }
+  }
+}
+
+/** plot.files (docs/content/files.md): {"name.txt": ["line", ...]} or {"name.txt": {"oneOf": [["line"], ["line"]]}}. */
+const FILE_NAME = /^[A-Za-z0-9_-]+(\.[A-Za-z0-9]+)?$/;
+export function checkFiles(files, rel, where, errors, { oneOf = true } = {}) {
+  if (!isObject(files) || Object.keys(files).length === 0) {
+    errors.push(`${rel}: ${where} must be an object of file names to lines`);
+    return;
+  }
+  const lineList = (list) => Array.isArray(list) && list.every((line) => typeof line === "string" && !line.includes("\n"));
+  for (const [name, value] of Object.entries(files)) {
+    if (!FILE_NAME.test(name) || name.length > 40) errors.push(`${rel}: ${where}.${name} is not a plain file name such as harvest.txt`);
+    const ok = lineList(value) || (oneOf && isObject(value) && Object.keys(value).join() === "oneOf" && Array.isArray(value.oneOf) && value.oneOf.length > 0 && value.oneOf.every(lineList));
+    if (!ok) errors.push(`${rel}: ${where}.${name} must be a list of lines, or {"oneOf": [list of lines, ...]}`);
   }
 }
 

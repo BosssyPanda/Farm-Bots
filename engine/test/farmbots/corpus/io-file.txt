@@ -1,10 +1,11 @@
-# File I/O outside the Archive's virtual folder is on the safety denylist (STYLE.md section 1).
+# File I/O is locked outside Archive Tower: java.io.File is behind the feature java.files (STYLE.md section 1; docs/content/files.md).
 group: io
 spike: deny-file
 wrapper: none
-expect: deny:not-allowed
+feature: java.files | harvest-log | The Harvest Log | Archive Tower
+expect: deny:feature-locked
 at: 3:25
-message: java.io.File
+message: unlocks at Archive Tower, in the objective "The Harvest Log".
 --- Strategy.java
 public class Strategy {
     public void run(Drone drone, Farm farm) {

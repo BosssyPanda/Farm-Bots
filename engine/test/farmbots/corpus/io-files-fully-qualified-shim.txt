@@ -1,0 +1,14 @@
+# The shim package is not visible to player code: javac cannot find it.
+group: io
+wrapper: none
+feature: java.files | harvest-log | The Harvest Log | Archive Tower
+unlocked: java.files
+expect: compile_error
+code: compiler.err.package.not.visible
+at: 3:17
+--- Strategy.java
+public class Strategy {
+    public void run(Drone drone, Farm farm) {
+        farmbots.files.File shim = null;
+    }
+}

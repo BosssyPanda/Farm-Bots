@@ -264,9 +264,32 @@ final class FeatureDetector extends TreePathScanner<Void, Void> {
             deny(tree, name(type, member) + " is not allowed in player code: it is outside the Java this game teaches.");
             return false;
         }
+        if (member != null && element instanceof ExecutableElement executable && !rule.get().allowsSignature(member, signature(executable))) {
+            deny(tree, name(type, member) + "(" + signature(executable).replace("java.lang.", "").replace("java.io.", "").replace(",", ", ")
+                    + ") is not allowed in player code. The forms this game teaches: " + forms(type, member, rule.get()) + ".");
+            return false;
+        }
         boolean memberFeature = member != null && rule.get().memberFeatures().containsKey(member);
         uses.add(use(tree, type, member, receiver, rule.get().featureOf(member), memberFeature));
         return true;
+    }
+
+    /** The erased parameter types of a method or constructor, joined by commas: "java.lang.String,boolean". */
+    private String signature(ExecutableElement executable) {
+        List<String> types = new ArrayList<>();
+        for (javax.lang.model.element.VariableElement parameter : executable.getParameters()) {
+            types.add(program.types().erasure(parameter.asType()).toString());
+        }
+        return String.join(",", types);
+    }
+
+    /** "(String), (String, boolean)": the argument lists the rule leaves open for the member, in a fixed order. */
+    private static String forms(TypeElement type, String member, AllowList.TypeRule rule) {
+        List<String> shown = new ArrayList<>();
+        for (String signature : new java.util.TreeSet<>(rule.signaturesOf(member))) {
+            shown.add("(" + signature.replace("java.lang.", "").replace("java.io.", "").replace(",", ", ") + ")");
+        }
+        return String.join(" or ", shown);
     }
 
     private static boolean allows(AllowList.TypeRule rule, String member) {

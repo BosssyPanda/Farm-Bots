@@ -1,0 +1,14 @@
+# java.net.URL reaches the network.
+group: io
+wrapper: none
+feature: java.files | harvest-log | The Harvest Log | Archive Tower
+unlocked: java.files
+expect: deny:not-allowed
+at: 3:9
+message: java.net.URL
+--- Strategy.java
+public class Strategy {
+    public void run(Drone drone, Farm farm) {
+        java.net.URL where = null;
+    }
+}

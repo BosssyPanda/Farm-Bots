@@ -1,0 +1,17 @@
+# java.nio.file.Files reads whole real files.
+group: io
+wrapper: none
+feature: java.files | harvest-log | The Harvest Log | Archive Tower
+unlocked: java.files
+expect: deny:not-allowed
+at: 4:27
+message: java.nio.file.Files
+--- Strategy.java
+public class Strategy {
+    public void run(Drone drone, Farm farm) {
+        try {
+            String text = java.nio.file.Files.readString(java.nio.file.Path.of("a.txt"));
+        } catch (Exception e) {
+        }
+    }
+}

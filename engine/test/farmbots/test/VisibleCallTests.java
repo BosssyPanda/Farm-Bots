@@ -98,7 +98,7 @@ final class VisibleCallTests {
             "recursive-power", "clamp-the-signal", "count-the-steps", "fast-market", "field-stats", "find-the-crop", "grid-totals",
             "improving-scores", "stock-the-stall", "threshold-count", "basket-rules", "crop-oracle", "pick-the-model", "pick-the-signal",
             "reward-trail", "score-the-model", "seed-sorter", "ones-and-zeros", "signal-codes", "signal-lamp", "guard-the-gate",
-            "millers-cipher", "spot-the-attack", "squeeze-the-sacks");
+            "millers-cipher", "spot-the-attack", "squeeze-the-sacks", "harvest-log");
 
     /** The checks' relative tolerance for a double (crop-oracle, reward-trail, score-the-model): 1e-6, at least 1e-6 absolute. */
     private static final double DOUBLE_TOLERANCE = 1e-6;

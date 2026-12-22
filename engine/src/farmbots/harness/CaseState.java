@@ -7,8 +7,10 @@ import farmbots.core.FarmWorld;
 import farmbots.core.Plot;
 import farmbots.core.StackProbe;
 import farmbots.verify.StructureSummary;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.TreeMap;
 
 /**
  * What a check may read about one finished case (M1 step 4; AGENTS.md §5.3): engine-owned state (the
@@ -45,9 +47,11 @@ public final class CaseState {
     private final Thrown thrown;
     /** The values the harness passed to the called method, as they are after the call; empty for Strategy.run. */
     private final Object[] arguments;
+    /** The Archive folder as the case left it (VirtualFolder.snapshot): file name to text. */
+    private final Map<String, String> files;
 
     CaseState(Case kase, FarmWorld world, DroneImpl drone, Budget budget, StackProbe probe, Set<String> sampledApis, StructureSummary structure,
-            boolean returned, Object value, Thrown thrown, Object[] arguments) {
+            boolean returned, Object value, Thrown thrown, Object[] arguments, Map<String, String> files) {
         this.kase = kase;
         this.world = world;
         this.drone = drone;
@@ -59,6 +63,17 @@ public final class CaseState {
         this.value = value;
         this.thrown = thrown;
         this.arguments = arguments == null ? new Object[0] : arguments;
+        this.files = Map.copyOf(Objects.requireNonNull(files, "files"));
+    }
+
+    /** What the Archive folder holds when the case ends: the starting files as the player changed them, and any it made (file name to text, a copy). */
+    public Map<String, String> files() {
+        return new TreeMap<>(files);
+    }
+
+    /** The text of one file in the Archive folder when the case ends, or null when there is no such file. */
+    public String file(String name) {
+        return files.get(name);
     }
 
     public String label() {

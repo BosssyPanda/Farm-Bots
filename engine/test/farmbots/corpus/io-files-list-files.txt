@@ -1,0 +1,14 @@
+# File.listFiles would list a real folder.
+group: io
+wrapper: none
+feature: java.files | harvest-log | The Harvest Log | Archive Tower
+unlocked: java.files
+expect: deny:not-allowed
+at: 3:30
+message: java.io.File.listFiles
+--- Strategy.java
+public class Strategy {
+    public void run(Drone drone, Farm farm) {
+        java.io.File[] all = new java.io.File("a.txt").listFiles();
+    }
+}

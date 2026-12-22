@@ -63,10 +63,10 @@ final class AllowListTests {
             check(!AllowList.STANDARD.rule("java.lang.Math").orElseThrow().allows("random"), "Math.random");
             check(!AllowList.STANDARD.rule("java.lang.Throwable").orElseThrow().nameable(), "Throwable cannot be named");
             for (String absent : List.of("java.lang.Class", "java.lang.Thread", "java.lang.Runtime", "java.lang.ProcessHandle", "java.lang.ClassLoader",
-                    "java.lang.StackTraceElement", "java.lang.Error", "java.util.Random", "java.util.Scanner", "java.io.File")) {
+                    "java.lang.StackTraceElement", "java.lang.Error", "java.util.Random", "java.io.PrintWriter", "java.io.FileInputStream")) {
                 check(AllowList.STANDARD.rule(absent).isEmpty(), "no rule for " + absent);
             }
-            equal(Set.of("java.arraylist", "java.hashmap", "java.hashset"), AllowList.STANDARD.features(), "feature ids");
+            equal(Set.of("java.arraylist", "java.hashmap", "java.hashset", "java.files"), AllowList.STANDARD.features(), "feature ids");
             equal("java.arraylist", AllowList.STANDARD.rule("java.util.ArrayList").orElseThrow().feature(), "ArrayList's feature");
             equal(null, AllowList.STANDARD.rule("java.util.Arrays").orElseThrow().feature(), "Arrays needs no feature");
         });

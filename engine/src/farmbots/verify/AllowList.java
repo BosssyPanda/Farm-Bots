@@ -27,7 +27,7 @@ public final class AllowList {
      * (by name, every overload), and a member's own feature replaces the type's.
      */
     public record TypeRule(String type, boolean nameable, boolean allMembers, Set<String> members, String feature,
-            Map<String, String> memberFeatures) {
+            Map<String, String> memberFeatures, Map<String, Set<String>> overloads) {
         public TypeRule {
             Objects.requireNonNull(type, "type");
             if (!SourceVersion.isName(type)) {
@@ -35,6 +35,12 @@ public final class AllowList {
             }
             members = Set.copyOf(members);
             memberFeatures = Map.copyOf(memberFeatures);
+            overloads = Map.copyOf(overloads);
+            for (String member : overloads.keySet()) {
+                if (allMembers == members.contains(member)) {
+                    throw new IllegalArgumentException("overloads on " + type + "." + member + ", which the rule does not allow");
+                }
+            }
             for (String member : memberFeatures.keySet()) {
                 if (allMembers == members.contains(member)) {
                     throw new IllegalArgumentException("a feature on " + type + "." + member + ", which the rule does not allow");
@@ -44,22 +50,22 @@ public final class AllowList {
 
         /** The type may be named and every member used, except those listed. */
         public static TypeRule allExcept(String type, String... excluded) {
-            return new TypeRule(type, true, true, Set.of(excluded), null, Map.of());
+            return new TypeRule(type, true, true, Set.of(excluded), null, Map.of(), Map.of());
         }
 
         /** The type may be named; only the listed members may be used. */
         public static TypeRule only(String type, String... allowed) {
-            return new TypeRule(type, true, false, Set.of(allowed), null, Map.of());
+            return new TypeRule(type, true, false, Set.of(allowed), null, Map.of(), Map.of());
         }
 
         /** The same members, but the type itself may not be named (an intermediate class such as AbstractList). */
         public TypeRule memberOnly() {
-            return new TypeRule(type, false, allMembers, members, feature, memberFeatures);
+            return new TypeRule(type, false, allMembers, members, feature, memberFeatures, overloads);
         }
 
         /** The same rule behind a feature gate. */
         public TypeRule withFeature(String featureId) {
-            return new TypeRule(type, nameable, allMembers, members, Objects.requireNonNull(featureId, "featureId"), memberFeatures);
+            return new TypeRule(type, nameable, allMembers, members, Objects.requireNonNull(featureId, "featureId"), memberFeatures, overloads);
         }
 
         /** The same rule with these allowed members behind a feature gate of their own. */
@@ -69,7 +75,29 @@ public final class AllowList {
             for (String member : gated) {
                 all.put(member, featureId);
             }
-            return new TypeRule(type, nameable, allMembers, members, feature, all);
+            return new TypeRule(type, nameable, allMembers, members, feature, all, overloads);
+        }
+
+        /**
+         * The same rule, with this member limited to these argument lists: each is the erased parameter types joined by
+         * commas ("java.lang.String,boolean"; "" for none). Another overload of the member is denied (Scanner.next(Pattern),
+         * new File(String, String)).
+         */
+        public TypeRule withOverloads(String member, String... signatures) {
+            Map<String, Set<String>> all = new LinkedHashMap<>(overloads);
+            all.put(member, Set.of(signatures));
+            return new TypeRule(type, nameable, allMembers, members, feature, memberFeatures, all);
+        }
+
+        /** Whether this argument list (erased parameter types joined by commas) may be used with the member: true when the rule limits none. */
+        public boolean allowsSignature(String member, String signature) {
+            Set<String> limited = overloads.get(member);
+            return limited == null || limited.contains(signature);
+        }
+
+        /** The argument lists the rule limits the member to, or empty when it limits none. */
+        public Set<String> signaturesOf(String member) {
+            return overloads.getOrDefault(member, Set.of());
         }
 
         /** Whether the member (a field, method or CONSTRUCTOR) may be used. */
@@ -88,6 +116,8 @@ public final class AllowList {
     static final String ARRAYLIST = "java.arraylist";
     static final String HASHMAP = "java.hashmap";
     static final String HASHSET = "java.hashset";
+    /** The Archive Tower's files (docs/content/files.md): File, FileReader, BufferedReader, FileWriter, BufferedWriter, Scanner, IOException. */
+    static final String FILES = "java.files";
     private static final String JAVA_UTIL = "java.util.";
 
     /**
@@ -148,6 +178,7 @@ public final class AllowList {
                 TypeRule.only("java.util.Collections", "sort", "reverse", "max", "min", "swap", "frequency", "binarySearch", "fill", "nCopies")
                         .withMemberFeature(ARRAYLIST, "sort", "reverse", "swap", "binarySearch", "fill", "nCopies"),
                 TypeRule.allExcept("java.util.Objects", "hash", "hashCode")));
+        rules.addAll(fileRules());
         // Exception, RuntimeException and the common unchecked exceptions: thrown, caught and constructed.
         for (String exception : List.of("java.lang.Exception", "java.lang.RuntimeException", "java.lang.ArithmeticException",
                 "java.lang.ArrayIndexOutOfBoundsException", "java.lang.ArrayStoreException", "java.lang.ClassCastException",
@@ -157,6 +188,47 @@ public final class AllowList {
             rules.add(TypeRule.allExcept(exception));
         }
         return rules;
+    }
+
+    /**
+     * The file types of Archive Tower (docs/content/files.md), all behind the feature java.files: only the members and
+     * argument lists the lesson teaches, since a real java.io type would reach a real file. Each type here has a shim in
+     * farmbots.files that the compiled class is pointed at (ClassRemapper); FileAllowTests checks that each listed
+     * member and argument list exists on the shim. Members javac finds in a superclass (FileReader.read is
+     * InputStreamReader's) are listed on that superclass, which player code cannot name.
+     */
+    private static List<TypeRule> fileRules() {
+        String none = "";
+        return List.of(
+                TypeRule.only("java.io.File", CONSTRUCTOR, "exists", "isFile", "getName", "length", "toString").withFeature(FILES)
+                        .withOverloads(CONSTRUCTOR, "java.lang.String").withOverloads("exists", none).withOverloads("isFile", none)
+                        .withOverloads("getName", none).withOverloads("length", none).withOverloads("toString", none),
+                TypeRule.only("java.io.FileReader", CONSTRUCTOR).withFeature(FILES).withOverloads(CONSTRUCTOR, "java.lang.String", "java.io.File"),
+                TypeRule.only("java.io.InputStreamReader", "read", "ready", "close").memberOnly().withFeature(FILES).withOverloads("read", none)
+                        .withOverloads("ready", none).withOverloads("close", none),
+                TypeRule.only("java.io.Reader", "read", "ready", "close").memberOnly().withFeature(FILES).withOverloads("read", none)
+                        .withOverloads("ready", none).withOverloads("close", none),
+                TypeRule.only("java.io.BufferedReader", CONSTRUCTOR, "readLine", "read", "ready", "close").withFeature(FILES)
+                        .withOverloads(CONSTRUCTOR, "java.io.Reader").withOverloads("readLine", none).withOverloads("read", none)
+                        .withOverloads("ready", none).withOverloads("close", none),
+                TypeRule.only("java.io.FileWriter", CONSTRUCTOR).withFeature(FILES)
+                        .withOverloads(CONSTRUCTOR, "java.lang.String", "java.lang.String,boolean", "java.io.File", "java.io.File,boolean"),
+                TypeRule.only("java.io.OutputStreamWriter", "write", "flush", "close").memberOnly().withFeature(FILES)
+                        .withOverloads("write", "int").withOverloads("flush", none).withOverloads("close", none),
+                TypeRule.only("java.io.Writer", "write", "append", "flush", "close").memberOnly().withFeature(FILES)
+                        .withOverloads("write", "java.lang.String", "int").withOverloads("append", "java.lang.CharSequence")
+                        .withOverloads("flush", none).withOverloads("close", none),
+                TypeRule.only("java.io.BufferedWriter", CONSTRUCTOR, "write", "newLine", "flush", "close").withFeature(FILES)
+                        .withOverloads(CONSTRUCTOR, "java.io.Writer").withOverloads("write", "java.lang.String", "int")
+                        .withOverloads("newLine", none).withOverloads("flush", none).withOverloads("close", none),
+                TypeRule.allExcept("java.io.IOException").withFeature(FILES),
+                TypeRule.allExcept("java.io.FileNotFoundException").withFeature(FILES),
+                TypeRule.only("java.util.Scanner", CONSTRUCTOR, "hasNext", "next", "hasNextLine", "nextLine", "hasNextInt", "nextInt", "hasNextDouble",
+                        "nextDouble", "close").withFeature(FILES).withOverloads(CONSTRUCTOR, "java.io.File", "java.lang.String")
+                        .withOverloads("hasNext", none).withOverloads("next", none).withOverloads("hasNextLine", none).withOverloads("nextLine", none)
+                        .withOverloads("hasNextInt", none).withOverloads("nextInt", none).withOverloads("hasNextDouble", none)
+                        .withOverloads("nextDouble", none).withOverloads("close", none),
+                TypeRule.allExcept("java.util.InputMismatchException").withFeature(FILES));
     }
 
     private AllowList(List<TypeRule> rules) {

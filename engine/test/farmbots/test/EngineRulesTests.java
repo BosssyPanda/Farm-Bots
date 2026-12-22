@@ -51,7 +51,8 @@ final class EngineRulesTests {
             "farmbots.cli.RunRequest.FILE_NAME", "java.util.regex.Pattern: immutable and safe for concurrent use (its Javadoc)",
             "farmbots.cli.RunRequest.STEP_RUN_ID", "java.util.regex.Pattern: immutable and safe for concurrent use (its Javadoc)",
             "farmbots.step.Splice.SINGLE_TOKEN", "java.util.regex.Pattern: immutable and safe for concurrent use (its Javadoc)",
-            "farmbots.verify.PlayerCompiler.CRASH_CAUSE", "java.util.regex.Pattern: immutable and safe for concurrent use (its Javadoc)");
+            "farmbots.verify.PlayerCompiler.CRASH_CAUSE", "java.util.regex.Pattern: immutable and safe for concurrent use (its Javadoc)",
+            "farmbots.core.VirtualFolder.PLAIN_NAME", "java.util.regex.Pattern: immutable and safe for concurrent use (its Javadoc)");
 
     private static final Set<Class<?>> IMMUTABLE_JDK_TYPES = Set.of(String.class, Integer.class, Long.class, Short.class, Byte.class,
             Character.class, Boolean.class, Double.class, Float.class);

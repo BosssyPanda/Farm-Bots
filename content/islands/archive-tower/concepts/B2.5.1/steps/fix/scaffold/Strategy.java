@@ -1,0 +1,13 @@
+import java.io.FileWriter;
+import java.io.IOException;
+
+public class Strategy {
+    public void record(int crates) {
+        try {
+            FileWriter out = new FileWriter("log.txt", true);
+            out.write("Crates: " + crates + "\n");
+        } catch (IOException e) {
+            System.out.println("The log could not be written.");
+        }
+    }
+}

@@ -108,6 +108,11 @@ export function measure(spec, end) {
     case "watch":
       if (!Object.hasOwn(end.watches, spec.name)) return { problem: `its program never gives drone.watch a value for "${spec.name}"` };
       return { value: end.watches[spec.name] };
+    case "file-lines": {
+      const text = end.files?.[spec.name];
+      if (text === undefined) return { problem: `the folder has no file ${spec.name} when the run ends` };
+      return { value: text === "" ? 0 : text.replace(/\n$/, "").split("\n").length };
+    }
     case "returns":
       if (end.returned === null) return { problem: "its method returns no value" };
       return { value: literal(end.returned) };

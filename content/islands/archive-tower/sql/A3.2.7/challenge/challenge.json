@@ -1,0 +1,68 @@
+{
+  "id": "keep-every-copy-true",
+  "title": "Keep Every Copy True",
+  "goal": "Rename patch 4, give it 12 acres, then add a Corn harvest, keeping copies right.",
+  "mode": "write",
+  "ib": {
+    "primary": "A3.2.7",
+    "secondary": [],
+    "subskills": [
+      "say what a copied fact saves",
+      "update a fact and every copy of it",
+      "fill the copy when a new row is added"
+    ]
+  },
+  "orderBy": [],
+  "diagram": {
+    "tables": [
+      {
+        "name": "patch",
+        "columns": [
+          {
+            "name": "id",
+            "key": "primary"
+          },
+          {
+            "name": "name"
+          },
+          {
+            "name": "acres"
+          }
+        ]
+      },
+      {
+        "name": "harvest",
+        "columns": [
+          {
+            "name": "id",
+            "key": "primary"
+          },
+          {
+            "name": "patch_id",
+            "key": "foreign"
+          },
+          {
+            "name": "patch_name"
+          },
+          {
+            "name": "crop"
+          },
+          {
+            "name": "bushels"
+          }
+        ]
+      }
+    ],
+    "lines": [
+      {
+        "from": "harvest.patch_id",
+        "to": "patch.id"
+      }
+    ]
+  },
+  "hints": [
+    "The patch table holds the name and the acres. Only the name is copied into harvest.",
+    "Use 1 UPDATE on patch for the name and the acres, 1 UPDATE on harvest for the copies, and 1 INSERT for the new harvest, with the new name.",
+    "UPDATE patch SET name = '________', acres = ________ WHERE id = 4;\nUPDATE harvest SET patch_name = '________' WHERE ________ = 4;\nINSERT INTO harvest (patch_id, patch_name, crop, bushels)\nVALUES (4, '________', 'Corn', 30);"
+  ]
+}

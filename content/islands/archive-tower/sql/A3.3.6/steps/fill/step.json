@@ -1,0 +1,23 @@
+{
+  "id": "A3.3.6/fill",
+  "kind": "fill",
+  "concept": "A3.3.6",
+  "title": "Start and Save a Job",
+  "mode": "write",
+  "orderBy": [],
+  "goal": "Move 15 bushels from barn 2 to barn 3 as 1 job. Other users see none of the job until it is saved: that is isolation. Fill the 2 blanks to start the transaction and save it.",
+  "blanks": [
+    {
+      "accepted": [
+        "BEGIN"
+      ],
+      "otherwise": "1 word starts a transaction. It is the first word of the watch step's script."
+    },
+    {
+      "accepted": [
+        "COMMIT"
+      ],
+      "otherwise": "1 word ends a transaction and saves every step of it for good."
+    }
+  ]
+}

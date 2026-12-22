@@ -121,6 +121,23 @@ function queryProblems(label, sql, mode = "read", allowEmpty = false) {
   return out;
 }
 
+/** A "follow" column looks its value up by an earlier column of the same row: that column must exist before it, and the map must cover every value it can hold. */
+function followProblems(table, column, maxRows, where) {
+  const label = `${where}: table ${table.name}: ${column.name}`;
+  const from = table.columns.findIndex((c) => c.name === column.column);
+  if (from < 0 || from >= table.columns.indexOf(column)) return [`${label} follows ${column.column}, which must be an earlier column of the same table`];
+  if (typeof column.map !== "object" || column.map === null || Array.isArray(column.map) || Object.keys(column.map).length === 0) return [`${label} needs a map of values`];
+  const source = table.columns[from];
+  let values = null;
+  if (source.kind === "seq" && Number.isInteger(maxRows)) values = Array.from({ length: maxRows }, (_, i) => i + 1);
+  else if (source.kind === "int" && Number.isInteger(source.min) && Number.isInteger(source.max) && source.max - source.min < 1000) values = Array.from({ length: source.max - source.min + 1 }, (_, i) => source.min + i);
+  else if ((source.kind === "pick" || source.kind === "unique") && Array.isArray(source.pool)) values = source.pool;
+  if (values === null) return [];
+  const missing = values.filter((v) => column.map[String(v)] === undefined);
+  const bad = Object.values(column.map).some((v) => typeof v !== "string" && typeof v !== "number");
+  return [...(missing.length > 0 ? [`${label} has no map entry for ${missing.map(String).join(", ")}`] : []), ...(bad ? [`${label}: every map value is a text or a number`] : [])];
+}
+
 /** The database spec's own rules. */
 function databaseProblems(database, where) {
   const out = [];
@@ -144,6 +161,7 @@ function databaseProblems(database, where) {
     for (const column of table.columns ?? []) {
       if (column.kind === "unique" && Array.isArray(column.pool) && Number.isInteger(max) && column.pool.length < max) out.push(`${where}: table ${table.name}: the pool of ${column.name} holds ${column.pool.length} values, and up to ${max} rows need different ones`);
       if (column.kind === "ref" && !seen.includes(column.table)) out.push(`${where}: table ${table.name}: ${column.name} refers to ${column.table}, which must come earlier in tables`);
+      if (column.kind === "follow") out.push(...followProblems(table, column, max, where));
     }
     seen.push(table.name);
   }

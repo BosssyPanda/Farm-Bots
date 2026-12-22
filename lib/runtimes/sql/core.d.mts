@@ -9,7 +9,8 @@ export type ColumnSpec =
   | { readonly name: string; readonly kind: "seq" }
   | { readonly name: string; readonly kind: "int"; readonly min: number; readonly max: number }
   | { readonly name: string; readonly kind: "pick" | "unique"; readonly pool: ReadonlyArray<string | number> }
-  | { readonly name: string; readonly kind: "ref"; readonly table: string; readonly column: string };
+  | { readonly name: string; readonly kind: "ref"; readonly table: string; readonly column: string }
+  | { readonly name: string; readonly kind: "follow"; readonly column: string; readonly map: Readonly<Record<string, string | number>> };
 export interface TableSpec { readonly name: string; readonly ddl: string; readonly count: number | readonly [number, number]; readonly columns: ReadonlyArray<ColumnSpec> }
 export interface DatabaseSpec { readonly tables: ReadonlyArray<TableSpec> }
 export function skeleton(sql: string): string;

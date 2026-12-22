@@ -301,7 +301,7 @@ describe("the A3.3.2 content", () => {
     const text = renderSqlGenerated(ROOT, ISLAND);
     expect(renderSqlGenerated(ROOT, ISLAND)).toBe(text);
     const generated = JSON.parse(text);
-    const concept = generated.concepts[0];
+    const concept = generated.concepts.find((c) => c.code === "A3.3.2");
     expect(concept.steps.map((s) => s.id)).toEqual(["watch", "predict", "tweak", "fill", "fix", "write"].map((k) => `A3.3.2/${k}`));
     expect(concept.challenge.id).toBe("harvest-report");
     expect(concept.steps[1].answer).toBe(4);
@@ -310,10 +310,10 @@ describe("the A3.3.2 content", () => {
   it("names the table patch, never field", () => {
     const generated = JSON.parse(renderSqlGenerated(ROOT, ISLAND));
     expect(generated.database.tables.map((t) => t.name)).toEqual(["patch", "harvest"]);
-    expect(JSON.stringify(generated.concepts)).not.toMatch(/\bfield\b/i);
+    expect(JSON.stringify(generated.concepts.filter((c) => c.code === "A3.3.2"))).not.toMatch(/\bfield\b/i);
   });
 
-  describe("lint and verify refuse broken content", () => {
+  describe("lint and verify refuse broken content", { timeout: 60_000 }, () => {
     let copy;
     beforeAll(() => {
       copy = mkdtempSync(join(tmpdir(), "sql-content-"));

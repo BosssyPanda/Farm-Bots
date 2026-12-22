@@ -1,0 +1,23 @@
+{
+  "id": "A3.2.6/fill",
+  "kind": "fill",
+  "concept": "A3.2.6",
+  "title": "Finish the Crop Table",
+  "mode": "write",
+  "orderBy": [],
+  "goal": "Finish the split for crops. The new table needs a key, and farm_book no longer needs its price column. Fill the 2 blanks.",
+  "blanks": [
+    {
+      "accepted": [
+        "PRIMARY"
+      ],
+      "otherwise": "2 words make a column the key, and the second word is KEY. The first word is PRIMARY."
+    },
+    {
+      "accepted": [
+        "DROP"
+      ],
+      "otherwise": "1 word removes a column from a table. It is the word the watch step used."
+    }
+  ]
+}

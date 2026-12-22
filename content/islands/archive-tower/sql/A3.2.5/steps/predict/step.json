@@ -1,0 +1,38 @@
+{
+  "id": "A3.2.5/predict",
+  "kind": "predict",
+  "concept": "A3.2.5",
+  "title": "Find the Corn Patches",
+  "visibleRows": {
+    "crop_list": 5
+  },
+  "goal": "The table crop_list has 5 rows. This query asks for the patches that grow Corn. Predict how many rows it shows.",
+  "question": {
+    "text": "How many rows does the result have?",
+    "form": "choices",
+    "measure": {
+      "kind": "row-count"
+    },
+    "choices": [
+      {
+        "text": "0 rows",
+        "value": 0,
+        "slip": "Look again: 1 cell says exactly Corn, and WHERE finds it."
+      },
+      {
+        "text": "1 row",
+        "value": 1
+      },
+      {
+        "text": "3 rows",
+        "value": 3,
+        "slip": "3 patches grow Corn, but WHERE crop = 'Corn' matches only a cell that says exactly Corn. A cell that lists 2 crops does not match."
+      },
+      {
+        "text": "5 rows",
+        "value": 5,
+        "slip": "5 is every row. WHERE keeps only the rows that match."
+      }
+    ]
+  }
+}

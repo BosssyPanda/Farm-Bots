@@ -1,0 +1,3 @@
+-- 1. Create the table crop_info with the columns crop and price.
+-- 2. Copy each crop with its price into it.
+-- 3. Drop the column crop_price from farm_book.

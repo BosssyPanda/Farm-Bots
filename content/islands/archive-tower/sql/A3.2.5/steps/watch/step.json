@@ -1,0 +1,37 @@
+{
+  "id": "A3.2.5/watch",
+  "kind": "watch",
+  "concept": "A3.2.5",
+  "title": "Look at the Crop Cells",
+  "goal": "Watch this query list what each patch grows. Look closely at the crop column.",
+  "diagram": {
+    "tables": [
+      {
+        "name": "crop_list",
+        "columns": [
+          {
+            "name": "id",
+            "key": "primary"
+          },
+          {
+            "name": "patch"
+          },
+          {
+            "name": "crop"
+          }
+        ]
+      }
+    ],
+    "lines": []
+  },
+  "beats": [
+    {
+      "mark": "SELECT id, patch, crop",
+      "say": "SELECT picks the columns to show. The column crop says what a patch grows."
+    },
+    {
+      "mark": "FROM crop_list",
+      "say": "FROM names the table. Some cells hold 2 or 3 crops, like Wheat, Corn. First normal form (1NF) says every cell holds exactly 1 value. This table breaks that rule."
+    }
+  ]
+}

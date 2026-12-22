@@ -21,12 +21,37 @@
         "shift": 1
       }
     },
+    "keep-every-copy-true": {
+      "hash": "fa1e2a00bbe20912",
+      "tables": {
+        "harvest": 8,
+        "patch": 5
+      }
+    },
+    "night-shift": {
+      "hash": "6bb80b706a6b3eb6",
+      "tables": {
+        "barn": 6
+      }
+    },
+    "patch-averages": {
+      "hash": "fa980e75e021e428",
+      "rows": 4
+    },
     "record-and-rename": {
       "hash": "def93de7798613b2",
       "tables": {
         "harvest": 7,
         "old_log": 6,
         "patch": 5
+      }
+    },
+    "same-fact-everywhere": {
+      "hash": "80462e561ba731fd",
+      "tables": {
+        "crop_list": 5,
+        "picking": 7,
+        "sale": 7
       }
     },
     "season-cleanup": {
@@ -40,6 +65,22 @@
       "hash": "e518d2261e19892f",
       "tables": {
         "barn": 1,
+        "harvest": 7,
+        "patch": 5
+      }
+    },
+    "split-the-job-book": {
+      "hash": "7dfd191490997f30",
+      "tables": {
+        "farm_book": 7,
+        "helper_info": 3,
+        "job_book": 7,
+        "task_info": 4
+      }
+    },
+    "two-views": {
+      "hash": "29620acbc55ee85e",
+      "tables": {
         "harvest": 7,
         "patch": 5
       }
@@ -254,6 +295,122 @@
         "patch": 5
       }
     },
+    "A3.2.5/fill": {
+      "hash": "05f7f733481a4635",
+      "tables": {
+        "crop_list": 5,
+        "picking": 7,
+        "sale": 7
+      }
+    },
+    "A3.2.5/fix": {
+      "hash": "24e2e725caaa088c",
+      "tables": {
+        "crop_list": 5,
+        "picking": 7,
+        "sale": 7
+      }
+    },
+    "A3.2.5/predict": {
+      "answer": 1,
+      "hash": "d2df96e2be0c2c2a"
+    },
+    "A3.2.5/tweak": {
+      "hash": "fe92886a8fa46022",
+      "rows": 3
+    },
+    "A3.2.5/watch": {
+      "columns": 3,
+      "hash": "d89f716f372cc12e",
+      "rows": 5
+    },
+    "A3.2.5/write": {
+      "hash": "07b100391cfab5de",
+      "tables": {
+        "crop_list": 5,
+        "picking": 7,
+        "sale": 7
+      }
+    },
+    "A3.2.6/fill": {
+      "hash": "6b7974506402f64c",
+      "tables": {
+        "crop_info": 3,
+        "farm_book": 7,
+        "job_book": 7
+      }
+    },
+    "A3.2.6/fix": {
+      "hash": "fc1368769c2a2923",
+      "tables": {
+        "farm_book": 7,
+        "job_book": 7,
+        "patch_info": 3
+      }
+    },
+    "A3.2.6/predict": {
+      "answer": 3,
+      "hash": "a6c1629195bd5149"
+    },
+    "A3.2.6/tweak": {
+      "hash": "b03eb862d021a138",
+      "tables": {
+        "crop_info": 3,
+        "farm_book": 7,
+        "job_book": 7
+      }
+    },
+    "A3.2.6/watch": {
+      "changes": null,
+      "hash": "fc1368769c2a2923",
+      "tables": {
+        "farm_book": 7,
+        "job_book": 7,
+        "patch_info": 3
+      }
+    },
+    "A3.2.6/write": {
+      "hash": "6b7974506402f64c",
+      "tables": {
+        "crop_info": 3,
+        "farm_book": 7,
+        "job_book": 7
+      }
+    },
+    "A3.2.7/fill": {
+      "hash": "188dde1577bb30ec",
+      "tables": {
+        "harvest": 7,
+        "patch": 5
+      }
+    },
+    "A3.2.7/fix": {
+      "hash": "188dde1577bb30ec",
+      "tables": {
+        "harvest": 7,
+        "patch": 5
+      }
+    },
+    "A3.2.7/predict": {
+      "answer": "Creek Bend",
+      "hash": "d2df93c7abe708f3"
+    },
+    "A3.2.7/tweak": {
+      "hash": "def87292386caac4",
+      "rows": 7
+    },
+    "A3.2.7/watch": {
+      "columns": 3,
+      "hash": "def87292386caac4",
+      "rows": 7
+    },
+    "A3.2.7/write": {
+      "hash": "c9a58f53d7dfa128",
+      "tables": {
+        "harvest": 8,
+        "patch": 5
+      }
+    },
     "A3.3.1/fill": {
       "hash": "5019708f58154659",
       "tables": {
@@ -360,6 +517,106 @@
       "tables": {
         "harvest": 5,
         "patch": 5
+      }
+    },
+    "A3.3.4/fill": {
+      "hash": "3810ccf3daa77a3c",
+      "rows": 4
+    },
+    "A3.3.4/fix": {
+      "hash": "431776723570b674",
+      "rows": 4
+    },
+    "A3.3.4/predict": {
+      "answer": 94,
+      "hash": "fbaa9060a80e3774"
+    },
+    "A3.3.4/tweak": {
+      "hash": "1d356977cc585cf1",
+      "rows": 1
+    },
+    "A3.3.4/watch": {
+      "columns": 5,
+      "hash": "0b6eb09b01899433",
+      "rows": 1
+    },
+    "A3.3.4/write": {
+      "hash": "3474ba3e1c2f9469",
+      "rows": 4
+    },
+    "A3.3.5/fill": {
+      "hash": "9127fd815c023759",
+      "tables": {
+        "harvest": 7,
+        "patch": 5
+      }
+    },
+    "A3.3.5/fix": {
+      "hash": "c5889d811619c220",
+      "tables": {
+        "harvest": 7,
+        "patch": 5
+      }
+    },
+    "A3.3.5/predict": {
+      "answer": 5,
+      "hash": "e8d75b0ef79c1783"
+    },
+    "A3.3.5/tweak": {
+      "hash": "a772d8b44b6ea777",
+      "tables": {
+        "harvest": 7,
+        "patch": 5
+      }
+    },
+    "A3.3.5/watch": {
+      "changes": null,
+      "hash": "71fec925213af7a0",
+      "tables": {
+        "harvest": 7,
+        "patch": 5
+      }
+    },
+    "A3.3.5/write": {
+      "hash": "ef6b71b91d1891b7",
+      "tables": {
+        "harvest": 7,
+        "patch": 5
+      }
+    },
+    "A3.3.6/fill": {
+      "hash": "042d6f2274a775bd",
+      "tables": {
+        "barn": 5
+      }
+    },
+    "A3.3.6/fix": {
+      "hash": "a15348476cc1a0d7",
+      "tables": {
+        "barn": 5
+      }
+    },
+    "A3.3.6/predict": {
+      "answer": 61,
+      "hash": "71952e379dc53317"
+    },
+    "A3.3.6/tweak": {
+      "hash": "c21813b59e649418",
+      "tables": {
+        "barn": 5
+      }
+    },
+    "A3.3.6/watch": {
+      "changes": null,
+      "hash": "b6f0014ac0737e25",
+      "tables": {
+        "barn": 5
+      }
+    },
+    "A3.3.6/write": {
+      "hash": "7f19795b944d1702",
+      "tables": {
+        "barn": 5
       }
     }
   },

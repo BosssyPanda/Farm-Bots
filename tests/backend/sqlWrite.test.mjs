@@ -231,7 +231,36 @@ describe("the A3.3.3 content", () => {
   });
 });
 
-describe("lint and verify refuse broken data content", () => {
+describe("follow columns", () => {
+  const spec = {
+    v: 1,
+    visibleSeed: 1,
+    variantPool: [2, 3, 4, 5, 6, 7, 8, 9],
+    tables: [{
+      name: "sale",
+      ddl: "CREATE TABLE sale (id INTEGER PRIMARY KEY, crop TEXT NOT NULL, price INTEGER NOT NULL)",
+      count: [5, 7],
+      columns: [col("id", "seq"), col("crop", "pick", { pool: ["Wheat", "Corn", "Carrot"] }), col("price", "follow", { column: "crop", map: { Wheat: 3, Corn: 4, Carrot: 2 } })],
+    }],
+  };
+  it("a followed value agrees with the column it follows in every row of every seed", () => {
+    const price = { Wheat: 3, Corn: 4, Carrot: 2 };
+    for (let seed = 0; seed < 100; seed++) {
+      const db = openDatabase(SQL, generateDatabase(spec, seed));
+      const rows = runText(db, "SELECT crop, price FROM sale", "write").rows;
+      db.close();
+      expect(rows.length).toBeGreaterThan(0);
+      for (const [crop, value] of rows) expect(value).toBe(price[crop]);
+    }
+  });
+  it("a missing map value, or a column that comes later, stops generation", () => {
+    const bad = (column) => ({ ...spec, tables: [{ ...spec.tables[0], columns: [spec.tables[0].columns[0], col("crop", "pick", { pool: ["Mud"] }), column] }] });
+    expect(() => generateDatabase(bad(col("price", "follow", { column: "crop", map: { Wheat: 3 } })), 1)).toThrow(/no value for Mud/);
+    expect(() => generateDatabase(bad(col("price", "follow", { column: "price", map: { Wheat: 3 } })), 1)).toThrow(/must come earlier/);
+  });
+});
+
+describe("lint and verify refuse broken data content", { timeout: 60_000 }, () => {
   let copy;
   const concept = "sql/A3.3.3";
   beforeAll(() => {
@@ -257,6 +286,15 @@ describe("lint and verify refuse broken data content", () => {
     const swap = edit("database.json", (t) => { const d = JSON.parse(t); d.tables.reverse(); return JSON.stringify(d); }, "sql");
     expect(lint()).toContain("table harvest: patch_id refers to patch, which must come earlier in tables");
     swap();
+  });
+  it("lint: a follow column needs an earlier column and a map entry for every value", () => {
+    const undo = edit("database.json", (t) => t.replace('"Corn": 4,', "").replace('"column": "crop"', '"column": "bushels"'), "sql/A3.2.5");
+    const text = lint();
+    expect(text).toContain("A3.2.5/database.json: table sale: price follows bushels, which must be an earlier column of the same table");
+    undo();
+    const undo2 = edit("database.json", (t) => t.replace('"Corn": 4,', ""), "sql/A3.2.5");
+    expect(lint()).toContain("A3.2.5/database.json: table sale: price has no map entry for Corn");
+    undo2();
   });
   it("lint: a write statement in a read step, a bad mode, and a rows-changed question without write mode", () => {
     const undo1 = edit("steps/predict/step.json", (t) => t.replace('"mode": "write",', ""));

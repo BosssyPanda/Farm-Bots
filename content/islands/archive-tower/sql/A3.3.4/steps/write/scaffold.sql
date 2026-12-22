@@ -1,0 +1,2 @@
+-- Show each crop with the number of harvests of that crop.
+-- Start with SELECT crop.

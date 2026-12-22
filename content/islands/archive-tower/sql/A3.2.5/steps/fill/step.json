@@ -1,0 +1,23 @@
+{
+  "id": "A3.2.5/fill",
+  "kind": "fill",
+  "concept": "A3.2.5",
+  "title": "Update Every Row of a Patch",
+  "mode": "write",
+  "orderBy": [],
+  "goal": "patch_acres depends on patch alone, which is only part of the key. Second normal form (2NF) says no column may do that. Fill the 2 blanks so every Creek Bend row shows 20 acres.",
+  "blanks": [
+    {
+      "accepted": [
+        "SET"
+      ],
+      "otherwise": "After the table name, 1 word starts the list of new values for the columns."
+    },
+    {
+      "accepted": [
+        "WHERE"
+      ],
+      "otherwise": "1 word starts the line that picks which rows change. Without it, every row changes."
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+BEGIN;
+UPDATE barn SET bushels = bushels - 10 WHERE id = 1;
+UPDATE barn SET bushels = bushels + 10 WHERE id = 2;
+COMMIT;
+BEGIN;
+UPDATE barn SET bushels = bushels - 20 WHERE id = 2;
+UPDATE barn SET bushels = bushels + 20 WHERE id = 3;
+ROLLBACK;
+BEGIN;
+UPDATE barn SET bushels = bushels - 5 WHERE id = 3;
+UPDATE barn SET bushels = bushels + 5 WHERE id = 1;
+COMMIT;

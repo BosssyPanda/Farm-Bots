@@ -18,7 +18,6 @@ const PORT = Number(process.env.PLAYWRIGHT_PORT ?? 3002);
 /** Specs that take their main width from the project. */
 const EVERY_WIDTH = ["**/qa/smoke.pw.ts", "**/ui/kit.pw.ts", "**/ui/resultsBoard.pw.ts", "**/ui/layoutBossy.pw.ts", "**/ui/layoutMethod.pw.ts", "**/ui/lessonSteps.pw.ts"];
 
-if (process.env.FB_CHROME_OK !== "1") throw new Error("FOUNDER RULE, 22 Dec 2026: never start Google Chrome, not even hidden, so no Playwright run. Prove the work with vitest, tsc and lint, and take pictures with coordinator/webshot/webshot (its .swift header says how). Leave this line uncommitted.");
 export default defineConfig({
   testDir: "e2e",
   testMatch: "**/*.pw.ts",

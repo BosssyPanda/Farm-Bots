@@ -1,7 +1,7 @@
 /** Types for shared/timeofday.mjs. Keep in step with the implementation. */
 import type * as THREE from 'three';
 
-export type PresetName = 'golden' | 'dusk' | 'night' | 'day';
+export type PresetName = 'golden' | 'morning' | 'dusk' | 'night' | 'day';
 
 /** One preset as written: hex colours, plain numbers, angles in degrees. */
 export interface Preset {
@@ -80,4 +80,4 @@ export function makeEnv(): Env;
 export function blendEnv(env: Env, a: string, b: string, t: number): Env;
 /** Returns the name of the nearer preset. */
 /** Returns the cycle's nearest preset. */
-export function cycleEnv(env: Env, seconds: number, period?: number): PresetName;
+export function cycleEnv(env: Env, seconds: number, period?: number, order?: ReadonlyArray<PresetName>): PresetName;

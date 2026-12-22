@@ -1,13 +1,39 @@
 /** Types for shared/camera.mjs (orbit rig). Keep in step with the implementation. */
 import type * as THREE from 'three';
 
-export type PoseName = 'hero' | 'windmill' | 'under' | 'waterfall' | 'wide' | 'field';
+/** The pose names Home Farm has; an island's own tables add names (tower, canal, ...), so `string` is accepted wherever a name is read. */
+export type PoseName = 'hero' | 'windmill' | 'under' | 'waterfall' | 'wide' | 'field' | (string & {});
 
 export interface RigHost {
   camera: THREE.PerspectiveCamera;
   canvas: HTMLCanvasElement;
   scene: THREE.Scene;
   reducedMotion?: boolean;
+  /** D10: this island's poses; omitted, the rig has Home Farm's. */
+  island?: RigIsland;
+}
+
+/** A camera pose: a target point and distance in metres, the angles in radians; `span` is the metres kept in view beside the code card. */
+export interface RigPose {
+  tx: number;
+  ty: number;
+  tz: number;
+  distance: number;
+  azimuth: number;
+  elevation: number;
+  span?: number;
+}
+
+/** D10: an island's camera tables, in the forms of the Home Farm constants (look-samples commit 3541bc7, shared/camera.js applyIsland). */
+export interface RigIsland {
+  /** Replaces the whole pose set; must include `hero`. */
+  poses?: Record<string, RigPose>;
+  /** The Run view's frame: the field rectangle in metres, merged over Home Farm's. */
+  field?: Partial<{ cx: number; cy: number; cz: number; halfW: number; halfD: number; elevation: number; fillW: number; fillH: number }>;
+  /** The win pose. */
+  win?: RigPose;
+  /** The tour's pose names, in order. */
+  tour?: ReadonlyArray<string>;
 }
 
 export interface RigState {
@@ -21,6 +47,8 @@ export interface RigState {
 }
 
 export interface Rig {
+  /** D10: switches the rig to another island's tables and cuts to its hero pose. */
+  setIsland(island: RigIsland): void;
   /** Advances the rig; call once per frame. */
   update(dt: number): void;
   /** False when the pose name is unknown. */

@@ -1,0 +1,6 @@
+{
+  "label": "fixture: a real engine run of pick-the-best's reference solution (contract v2, Market Town)",
+  "removedBy": "the real run transport on Market Town, when its kit screen opens",
+  "provenance": "real engine output, engineHash 5e9edbbeb9eb3736, run in run mode on pick-the-best's reference solution (content/islands/market-town/objectives/pick-the-best/solution) by the Market Town island thread, 2026-12-22; only the run part and the verdict's passed flag are kept",
+  "sha256": "6bff32c8f7af6edb27fc520f91354225dfb19d1d5411be7892e1bf14ddda96b2"
+}

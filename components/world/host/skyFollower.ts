@@ -1,12 +1,13 @@
 /**
  * The block island follows the kit's Sky popover (lib/stores/sky.ts, written by [ui]; read here, never written),
  * as the sample's handlers do (look-samples commit 6362a5d, main.js ui:time, ui:cycle, ui:weather):
- * - the first values seen are applied at once, so the island opens on the sky chosen before it was up;
+ * - the first values seen are applied at once, so the island opens on the sky chosen before it was up; a time nobody
+ *   chose (the store's own opening sky) leaves the island on its own opening light (Market Town opens in the morning);
  * - a cycle change is handled first: on starts the cycle from the sky on show, off keeps the nearest preset;
  * - a time change turns a running cycle off, then blends to the preset (a cut under reduced motion);
  * - a weather change eases the rain in or out (at once under reduced motion).
  */
-import type { SkyTime, SkyValues, SkyWeather } from "@/lib/stores/sky";
+import { SKY_START, type SkyTime, type SkyValues, type SkyWeather } from "@/lib/stores/sky";
 
 export interface SkyTarget {
   setPreset(preset: SkyTime, instant?: boolean): void;
@@ -19,7 +20,7 @@ export interface SkyFollower {
   follow(values: SkyValues, reduced: boolean, now: number): boolean;
 }
 
-export function createSkyFollower(target: SkyTarget): SkyFollower {
+export function createSkyFollower(target: SkyTarget, opening?: string): SkyFollower {
   let last: SkyValues | null = null;
   let cycling = false;
   return {
@@ -27,7 +28,7 @@ export function createSkyFollower(target: SkyTarget): SkyFollower {
       const previous = last;
       last = values;
       if (previous === null) {
-        target.setPreset(values.time, true);
+        if (opening === undefined || opening === values.time || values.time !== SKY_START.time) target.setPreset(values.time, true);
         target.setWeather(values.weather, true);
         if (values.cycle) target.setCycle(true, now);
         cycling = values.cycle;

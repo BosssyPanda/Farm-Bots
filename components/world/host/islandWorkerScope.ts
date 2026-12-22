@@ -19,7 +19,7 @@ export interface WorkerScopePort {
   readonly listen: (onMessage: (data: unknown) => void) => () => void;
 }
 
-export type PayloadBuilder<P> = (request: BuildRequest) => P;
+export type PayloadBuilder<P> = (request: BuildRequest) => P | Promise<P>;
 
 /** The parts of a dedicated worker's global scope the port needs. */
 export interface DedicatedScopeLike {
@@ -43,13 +43,18 @@ export function installIslandWorker<P>(scope: WorkerScopePort, build: PayloadBui
       scope.postMessage(failure(messageId(data), error), []);
       return;
     }
-    try {
-      const started = now();
-      const payload = build(request);
+    const started = now();
+    const answer = (payload: P): void => {
       const reply: BuildReply<P> = { kind: "built", protocol: ISLAND_WORKER_PROTOCOL, id: request.id, payload, buildMs: now() - started };
       scope.postMessage(reply, collectTransferables(payload));
+    };
+    const fail = (error: unknown): void => scope.postMessage(failure(request.id, error), []);
+    try {
+      const built = build(request);
+      if (built instanceof Promise) built.then(answer).catch(fail);
+      else answer(built);
     } catch (error) {
-      scope.postMessage(failure(request.id, error), []);
+      fail(error);
     }
   });
 }

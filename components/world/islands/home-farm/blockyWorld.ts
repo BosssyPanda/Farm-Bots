@@ -4,10 +4,12 @@
  * blocky/index.js, with D1). Main thread; loaded with the block island's code, never by the worker.
  */
 import { createWorld, type BlockyWorld, type WorldContext, type WorldField, type WorldInput, type WorldPointer } from "@/components/world/blocky/world.mjs";
+import { replayWorldOf } from "@/components/world/host/blockyReplay";
 import { fieldPadLayout, meshFieldPad } from "@/components/world/host/fieldPad";
 import type { IslandPayload } from "@/components/world/host/islandPayload";
-import type { IslandWorldOptions } from "@/components/world/host/islandScene";
+import type { IslandDemo, IslandDemoHost, IslandStage, IslandStageHost, IslandWorld, IslandWorldOptions } from "@/components/world/host/islandScene";
 import { lightProbeOf } from "@/components/world/host/lightProbe";
+import { createReplayDriver } from "@/components/world/host/replayDriver";
 import type { PlotSize } from "@/lib/sim/types";
 import type { HomeFarmSite } from "./blockyBuild";
 
@@ -60,4 +62,42 @@ export function createIslandWorld(ctx: WorldContext, payload: IslandPayload, opt
   const world = createWorld(ctx, worldInputOf(payload, options.plot, options.pointer));
   world.presetField(OPENING_FIELD);
   return world;
+}
+
+/** The host hands the stage the world this module made; a crop field is what its replay plays on. */
+function isHomeFarmWorld(world: IslandWorld): world is BlockyWorld {
+  return "crops" in world && "setField" in world;
+}
+
+/**
+ * Home Farm's stage: the run's frames on the crop field (host/replayDriver.ts). The field is re-laid when a run's plot
+ * differs from the one it has. A method challenge's reply: Bossy's arms come down, nothing else moves. Back to ready (the
+ * replay gone after a run): Bossy's arms come down and the camera returns to the hero pose, a cut under reduced motion.
+ */
+export function createStage(host: IslandStageHost): IslandStage {
+  const { ctx, world, payload } = host;
+  if (!isHomeFarmWorld(world)) throw new TypeError(`island "${payload.islandId}" gave the Home Farm stage a world without a crop field`);
+  const field = ctx.field;
+  if (field === undefined) throw new Error("the world wrote no field, so a run has nowhere to play");
+  const setPlot = (plot: PlotSize): void => {
+    if (field.cols !== plot.width || field.rows !== plot.height) world.setField(fieldOf(payload, plot));
+  };
+  const onReady = (reduced: boolean): void => {
+    host.resetVictory();
+    host.returnToHero(reduced);
+  };
+  const driver = createReplayDriver(replayWorldOf({ bus: host.bus, world, field, setPlot, onIdle: () => host.resetVictory(), onReady }));
+  return {
+    sync: (clock, _reply, now, reduced, call) => driver.sync(clock, now, reduced, call),
+    busy: false,
+  };
+}
+
+/** The look sample's scripted run on the crop field (dev pages only); its code loads on first use. */
+export async function createDemo(host: IslandDemoHost): Promise<IslandDemo> {
+  const field = host.ctx.field;
+  if (field === undefined) throw new Error("the world wrote no field, so the demo has nowhere to plant");
+  if (!isHomeFarmWorld(host.world)) throw new TypeError("the Home Farm demo needs a world with a crop field");
+  const { createDemo: create } = await import("@/components/world/blocky/shared/demo.mjs");
+  return create({ bus: host.ctx.bus, field, world: host.world, stepOnce: host.stepOnce });
 }

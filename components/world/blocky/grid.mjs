@@ -1,4 +1,4 @@
-// Ported as written from the founder-approved look sample (look-samples commit 6362a5d, blocky/grid.js). Changes: D0. To re-sync: copy the file again and re-apply the named changes.
+// Ported as written from the founder-approved look sample (look-samples commit 6362a5d, blocky/grid.js). Changes: D0, D8. To re-sync: copy the file again and re-apply the named changes.
 // The block world, without any drawing code (it runs in the browser and in the Node preview tool).
 // One block is HALF A METRE. Every block is one plain colour; neighbours differ by a shade, and patterns
 // (roof courses, wall boards, field furrows) come from which shade each block picks.
@@ -86,6 +86,40 @@ export const PALETTE = {
   paper: { c: [0xfaf4e6], mode: 'mix', vary: 0.02 },
   vest: { c: [0xe0653c], mode: 'mix', vary: 0.02 },
   water: { c: [0x3e8fb0], mode: 'mix', vary: 0, liquid: true },
+  // D8: Market Town's colours (look-samples commit 3541bc7), appended after every Home Farm entry so no index changes.
+  awning_teal: { c: [0x2f8f8b, 0x2a8380], mode: 'mix', vary: 0.03 },
+  awning_saffron: { c: [0xf0a93a, 0xe89f30], mode: 'mix', vary: 0.03 },
+  awning_plum: { c: [0x7a3b5e, 0x6f3355], mode: 'mix', vary: 0.03 },
+  brass: { c: [0xc8962e, 0xd4a43a, 0xb98826], mode: 'mix', vary: 0.03 },
+  verdigris: { c: [0x5e9e8a, 0x6aab96, 0x539180], mode: 'rows', vary: 0.03 },
+  flagstone: { c: [0xb9b2a6, 0xc4bdb1, 0xaca598], mode: 'mix', vary: 0.04 },
+  plaster_blue: { c: [0xa9c4d6, 0xa1bccf], mode: 'mix', vary: 0.03 },
+  plaster_rose: { c: [0xe7b7a4, 0xe0ae9a], mode: 'mix', vary: 0.03 },
+  plaster_ochre: { c: [0xe3c07a, 0xdcb870], mode: 'mix', vary: 0.03 },
+  chalk_green: { c: [0x2f4a3f, 0x2a4439], mode: 'mix', vary: 0.02 },
+  melon: { c: [0x6ba84f], mode: 'mix', vary: 0.03 },
+  melon_stripe: { c: [0x3e7d3a], mode: 'mix', vary: 0.03 },
+  berry: { c: [0xa83250, 0xb83a5a], mode: 'mix', vary: 0.04 },
+  ramp_green: { c: [0x7db48a], mode: 'mix', vary: 0.02 },
+  ramp_yellow: { c: [0xe9d36a], mode: 'mix', vary: 0.02 },
+  ramp_red: { c: [0xd9573b], mode: 'mix', vary: 0.02 },
+  crate: { c: [0xb98a52, 0xa97c46], mode: 'rows', vary: 0.04 },
+  crate_dark: { c: [0x7e5a34], mode: 'mix', vary: 0.03 },
+  bread: { c: [0xd9a05b, 0xc98f4a], mode: 'mix', vary: 0.04 },
+  cheese: { c: [0xf2c94c, 0xe8bc3e], mode: 'mix', vary: 0.03 },
+  pigeon: { c: [0x8e96a3, 0x99a1ae], mode: 'mix', vary: 0.03 },
+  pigeon_dark: { c: [0x5f6672], mode: 'mix', vary: 0.03 },
+  pigeon_neck: { c: [0x5e9e8a], mode: 'mix', vary: 0.02 },
+  donkey: { c: [0x8c7b6b, 0x857464], mode: 'mix', vary: 0.03 },
+  donkey_dark: { c: [0x5e5148], mode: 'mix', vary: 0.03 },
+  donkey_muzzle: { c: [0xe6dccb], mode: 'mix', vary: 0.02 },
+  ginger: { c: [0xd98a3d, 0xcf8034], mode: 'mix', vary: 0.03 },
+  skin_a: { c: [0xf0c8a0], mode: 'mix', vary: 0.02 },
+  skin_b: { c: [0xc68e5e], mode: 'mix', vary: 0.02 },
+  skin_c: { c: [0x8d5a3b], mode: 'mix', vary: 0.02 },
+  hair_dark: { c: [0x2f2622], mode: 'mix', vary: 0.03 },
+  hair_brown: { c: [0x7a4e2c], mode: 'mix', vary: 0.03 },
+  hair_grey: { c: [0xb9b4ad], mode: 'mix', vary: 0.03 },
 };
 
 export const BLOCK_NAMES = ['air', ...Object.keys(PALETTE)];

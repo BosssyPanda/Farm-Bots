@@ -10,6 +10,7 @@ import { createBlockyComposer, type BlockyComposer } from "./blockyComposer";
 import { buildBlockyRuntime, type BlockyRuntime, type BlockyThree, type RuntimeStart } from "./blockyRuntime";
 import type { ReplayClock } from "./replayDriver";
 import type { IslandPayload } from "./islandPayload";
+import type { IslandReply } from "./islandScene";
 import { createIslandWorkerClient, spawnIslandWorker, type IslandWorkerClient } from "./islandWorkerClient";
 import { useWorldLease } from "./useWorldLease";
 import { createWorldCache } from "./worldCache";
@@ -35,8 +36,10 @@ export interface BlockyIslandProps {
   readonly clock?: ReplayClock | null;
   /** The reply behind `clock` passed: at its last frame the island has its win moment (win pose, fireworks). */
   readonly replyPassed?: boolean;
-  /** The reply is a method challenge's (run.call set): its one frame moves nothing on the island. */
+  /** The reply is a method challenge's (run.call set): its one frame moves nothing on a drone island. */
   readonly callReply?: boolean;
+  /** The reply's run itself (its start frame and visible call), for islands whose stage shows a method's arrays. */
+  readonly reply?: IslandReply | null;
   /** The kit's latest Tour or Reset view request (lib/stores/cockpit.ts); each new id moves the camera once. */
   readonly cameraRequest?: CameraRequest | null;
   /** The kit's Sky popover values (lib/stores/sky.ts); null on pages without the kit. */
@@ -196,7 +199,7 @@ function useRuntimeCallbacks(runtime: BlockyRuntime | null, onRuntime: BlockyIsl
  * lit, fogged and post-processed like the sample, framed by the sample's rig with the kit's reserve kept clear.
  */
 export function BlockyIsland(props: BlockyIslandProps): null {
-  const { islandId, activity, reducedMotion, reserve, plot, clock = null, replyPassed = false, callReply = false, cameraRequest = null, sky = null, instantView = false, frozen = false, onRuntime, onReady } = props;
+  const { islandId, activity, reducedMotion, reserve, plot, clock = null, replyPassed = false, callReply = false, reply = null, cameraRequest = null, sky = null, instantView = false, frozen = false, onRuntime, onReady } = props;
   const wonFor = useRef<ReplayClock | null>(null);
   const size = useThree((state) => state.size);
   const invalidate = useThree((state) => state.invalidate);
@@ -214,7 +217,7 @@ export function BlockyIsland(props: BlockyIslandProps): null {
   useFrame((_, delta) => {
     if (runtime === null) return;
     if (clock !== null) {
-      runtime.syncReplay(clock, reducedMotion, callReply);
+      runtime.syncReplay(clock, reducedMotion, callReply, reply);
       if (winDue(clock, replyPassed, wonFor.current)) {
         wonFor.current = clock;
         runtime.win(reducedMotion);

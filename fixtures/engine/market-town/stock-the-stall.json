@@ -1,0 +1,48 @@
+{
+ "objectiveId": "stock-the-stall",
+ "status": "ok",
+ "passed": true,
+ "run": {
+  "start": {
+   "width": 4,
+   "height": 1,
+   "x": 0,
+   "y": 0,
+   "d": {},
+   "shelf": null,
+   "ledger": null
+  },
+  "frames": [
+   {
+    "t": 0,
+    "a": "end",
+    "x": 0,
+    "y": 0,
+    "d": {},
+    "w": {},
+    "shelf": null
+   }
+  ],
+  "frameCount": 1,
+  "framesTruncated": false,
+  "ticks": 0,
+  "ops": {
+   "compares": 0,
+   "swaps": 0,
+   "probes": 0
+  },
+  "tickLimit": 5000,
+  "stdout": "",
+  "stdoutTruncated": false,
+  "runtimeError": null,
+  "watchNamesDropped": 0,
+  "call": {
+   "method": "total",
+   "args": [
+    "{37, 43, 24, 36}"
+   ],
+   "returned": "140",
+   "expected": "140"
+  }
+ }
+}

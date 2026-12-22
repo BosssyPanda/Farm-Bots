@@ -1,4 +1,4 @@
-// Ported as written from the founder-approved look sample (look-samples commit 6362a5d, shared/timeofday.js). Changes: D0. To re-sync: copy the file again and re-apply the named changes.
+// Ported as written from the founder-approved look sample (look-samples commit 6362a5d, shared/timeofday.js). Changes: D0, D9. To re-sync: copy the file again and re-apply the named changes.
 // Time-of-day presets (BRIEF.md section 5) and blending between them.
 // Angles in degrees. Azimuth 0 = the light sits due south (+z); positive swings east (+x), negative west.
 // "key" is the light that casts shadows. "disc" is where the painted sun or moon sits in the sky:
@@ -17,6 +17,22 @@ export const PRESETS = {
     cloud: 0xfff0e0, cloudGlow: 0x6a4468,
     emissive: 1.15, lamps: 0.3, stars: 0, night: 0,
     water: 0xfff0e0, exposure: 1.0, disc: 0xffe2a8, discPower: 9.0,
+  },
+  // D9: Market Town's opening light (look-samples commit 3541bc7, shared/timeofday.js).
+  // Market Town's opening light: the sun low in the east-south-east (azimuth +67 = east of south), 24 degrees up, so the
+  // shadows run long to the west-north-west. Cool blue hemisphere, warm sun, a peach haze at the horizon, a little mist
+  // (fog starts nearer than "day"). The painted disc stays where the camera can see it, like the other presets.
+  morning: {
+    keyAz: 67, keyEl: 24, discAz: -148, discEl: 6.2, moon: 0,
+    sun: 0xffe2bd, sunPower: 4.0,
+    hemiSky: 0xb4d4ff, hemiGround: 0xd9b9a0, hemiPower: 1.75,
+    skyTop: 0x3d8fe8, skyMid: 0x86c2f5, skyHorizon: 0xffe3c2, skyDeep: 0x3b7fcf, skyGlow: 0xffd9a0, glowPower: 0.55,
+    // fog was 0xe8d9cf (peach white). The dome fills everything below the horizon with this colour (sky.js uBelow) and the hero
+    // camera looks down 24 degrees, so the top 40 percent of the picture was near white and white clouds had nothing to stand against.
+    fog: 0x8bbdee, fogNear: 190, fogFar: 800,
+    cloud: 0xffffff, cloudGlow: 0x9a6f5a,
+    emissive: 0.15, lamps: 0.0, stars: 0, night: 0,
+    water: 0xffffff, exposure: 1.0, disc: 0xfff0c8, discPower: 6.0,
   },
   day: {
     keyAz: -42, keyEl: 56, discAz: -148, discEl: 5.2, moon: 0,
@@ -92,11 +108,11 @@ export function blendEnv(env, a, b, t) {
 
 // The optional day cycle: golden -> dusk -> night -> day -> golden over `period` seconds.
 const CYCLE = ['golden', 'dusk', 'night', 'day'];
-export function cycleEnv(env, seconds, period = 120) {
-  const u = ((seconds % period) + period) % period / period * CYCLE.length;
+export function cycleEnv(env, seconds, period = 120, order = CYCLE) {
+  const u = ((seconds % period) + period) % period / period * order.length;
   const i = Math.floor(u);
-  const a = CYCLE[i % CYCLE.length];
-  const b = CYCLE[(i + 1) % CYCLE.length];
+  const a = order[i % order.length];
+  const b = order[(i + 1) % order.length];
   const t = smoothstep(0.3, 0.9, u - i);
   blendEnv(env, a, b, t);
   return t < 0.5 ? a : b;

@@ -152,10 +152,17 @@ export interface RunPart {
   readonly call?: RunCall | null;
 }
 
-/** Contract v2 VisibleCall, as far as the stage needs it: which method ran, with which literal arguments. */
+/**
+ * Contract v2 VisibleCall, as far as the stage needs it: which method ran, with which literal arguments (an array
+ * argument as its contents before the call), what it returned as a literal (null: void, or it did not return), and
+ * the one right return value when the checks name one. `returned` and `expected` are optional only because older
+ * fixtures carry none; the engine always writes both.
+ */
 export interface RunCall {
   readonly method: string;
   readonly args: ReadonlyArray<string>;
+  readonly returned?: string | null;
+  readonly expected?: string | null;
 }
 
 /** A plot's size. The envelope carries none: the scenario defines it (handoff rule 1). */

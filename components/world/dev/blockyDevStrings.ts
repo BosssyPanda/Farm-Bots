@@ -9,4 +9,6 @@ export const BLOCKY_DEV_STRINGS = Object.freeze({
   kitOpen: "Kit: open",
   kitFolded: "Kit: folded",
   loading: "Loading the block island",
+  runsLabel: "FIXTURE runs: real engine output, captured",
+  runsNote: "A challenge's reference solution, run by the engine and replayed here",
 });

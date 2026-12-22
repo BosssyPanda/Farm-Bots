@@ -1,28 +1,27 @@
 /**
  * One block island, built and running: the worker's payload made into the island's world, with its light and
  * sky, camera rig, bus and clocks, the sample shell's tick order and run wiring (look-samples commit 6362a5d,
- * main.js), and the one-time free. The host names no island: the island's data and code come from its scene.
+ * main.js), and the one-time free. The host names no island: the island's data and code come from its scene
+ * (camera poses, sky order, screen text) and from its world module (the world, and the stage a run plays on).
  */
 import type { PerspectiveCamera, Scene, WebGLRenderer } from "three";
-import { createRig, type PoseName, type Rig } from "@/components/world/blocky/shared/camera.mjs";
-import type { Demo } from "@/components/world/blocky/shared/demo.mjs";
+import { createRig, type PoseName, type Rig, type RigIsland } from "@/components/world/blocky/shared/camera.mjs";
 import { Emitter, Timeline, Tweens } from "@/components/world/blocky/shared/util.mjs";
-import type { BlockyWorld, WorldContext, WorldField, WorldPointer } from "@/components/world/blocky/world.mjs";
+import type { WorldContext, WorldPointer } from "@/components/world/blocky/world.mjs";
 import { blockySceneOf } from "@/components/world/islands/blockyScenes";
 import type { PlotSize } from "@/lib/sim/types";
 import type { CameraRequest } from "@/lib/stores/cockpit";
 import type { SkyValues } from "@/lib/stores/sky";
 import { createBlockyEnv, type BlockyEnv } from "./blockyEnv";
-import { replayWorldOf } from "./blockyReplay";
 import { createCameraRequests, returnToHero, type CameraRequests } from "./cameraRequests";
 import { hasLiveWork } from "./islandFrames";
 import { createSkyFollower, type SkyFollower } from "./skyFollower";
 import { createVictory, type Victory } from "./blockyVictory";
 import { createListenerLedger, freeWorldResources, type FreeReport } from "./disposeWorld";
 import type { IslandPayload } from "./islandPayload";
-import type { IslandScene, IslandWorldModule } from "./islandScene";
+import type { IslandDemo, IslandReply, IslandScene, IslandScreen, IslandStage, IslandWorld, IslandWorldModule } from "./islandScene";
 import type { IslandWorkerClient } from "./islandWorkerClient";
-import { createReplayDriver, type ReplayClock, type ReplayDriver } from "./replayDriver";
+import type { ReplayClock } from "./replayDriver";
 import { SILENT_AUDIO } from "./silentAudio";
 
 /** main.js: 150 ticks of 1/30 s before the first picture, so smoke, petals and mist are under way. */
@@ -39,22 +38,24 @@ export interface BlockyThree {
 
 export interface BlockyRuntime {
   readonly islandId: string;
-  readonly world: BlockyWorld;
+  readonly world: IslandWorld;
   readonly rig: Rig;
   readonly env: BlockyEnv;
   readonly bus: Emitter;
   readonly time: { readonly t: number; readonly frame: number };
+  /** The island's signs (its scene's screen text), or null when the page's own words stand. */
+  readonly screen: IslandScreen | null;
   /** The look sample's scripted run, for dev pages only: its code loads (its own chunk) on first use. */
-  demo(): Promise<Demo>;
+  demo(): Promise<IslandDemo>;
   readonly demoRunning: boolean;
   /** A tween or a scheduled callback is still to run (islandFrames.ts): the frame loop keeps going until it has. */
   readonly animating: boolean;
   /** The first view: the sample's glide-in, or the hero pose at once (reduced motion, pictures). */
   openView(instant: boolean): void;
   pose(name: PoseName): boolean;
-  /** Each drawn frame on the stage: brings the world to the playback clock's frame (replayDriver.ts). */
-  /** `call`: the reply is a method challenge's (run.call set), which moves nothing on the island. */
-  syncReplay(clock: ReplayClock, reduced: boolean, call: boolean): void;
+  /** Each drawn frame on the stage: brings the world to the playback clock's frame (the island's stage module). */
+  /** `call`: the reply is a method challenge's (run.call set); `reply`: the run itself, for stages that show its call. */
+  syncReplay(clock: ReplayClock, reduced: boolean, call: boolean, reply?: IslandReply | null): void;
   /** The kit's Tour and Reset view (cameraRequests.ts): the first request seen is the baseline, then each new id moves once. */
   cameraRequest(request: CameraRequest | null, reduced: boolean): void;
   /** The kit's Sky popover (skyFollower.ts): the first values at once, then each change, cut under reduced motion. */
@@ -69,7 +70,9 @@ export interface BlockyRuntime {
 interface HostContext extends WorldContext {
   readonly canvas: HTMLCanvasElement;
   readonly reducedMotion: boolean;
-  demo: Demo | null;
+  /** The island's camera tables for the rig (createRig reads it). */
+  readonly island?: RigIsland;
+  demo: IslandDemo | null;
 }
 
 function cropsSignCentre(): { x: number; y: number } | null {
@@ -79,7 +82,7 @@ function cropsSignCentre(): { x: number; y: number } | null {
   return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
 }
 
-function hostContext(three: BlockyThree, tweens: Tweens): HostContext {
+function hostContext(three: BlockyThree, tweens: Tweens, island: RigIsland | undefined): HostContext {
   return {
     scene: three.scene,
     camera: three.camera,
@@ -93,6 +96,7 @@ function hostContext(three: BlockyThree, tweens: Tweens): HostContext {
     rig: null,
     points: {},
     ui: { counterScreenPos: cropsSignCentre },
+    island,
     demo: null,
   };
 }
@@ -116,12 +120,12 @@ export interface RuntimeStart {
 
 export function startBlockyRuntime(three: BlockyThree, scene: IslandScene, payload: IslandPayload, module: IslandWorldModule, start: RuntimeStart): BlockyRuntime {
   const tweens = new Tweens();
-  const ctx = hostContext(three, tweens);
+  const ctx = hostContext(three, tweens, scene.camera);
   const time = { t: 0, dt: 0, frame: 0 };
   const pointer: WorldPointer = { x: 0, y: 0, seen: false };
   const listeners = createListenerLedger();
   trackPointer(three.gl.domElement, pointer, listeners);
-  const env = createBlockyEnv(three.scene, three.gl, tweens, scene.sky.opening);
+  const env = createBlockyEnv(three.scene, three.gl, tweens, scene.sky.opening, scene.sky.order);
   ctx.env = env.env;
   const world = module.createIslandWorld(ctx, payload, { plot: start.plot, pointer });
   const rig = createRig(ctx);
@@ -132,7 +136,17 @@ export function startBlockyRuntime(three: BlockyThree, scene: IslandScene, paylo
     ctx.bus.on("run:start", () => victory.reset()),
     ctx.bus.on("run:win", () => rig.pullBackWin()),
   ];
-  const replay = replayDriverFor(ctx, world, (plot) => module.fieldOf(payload, plot), { victory, rig });
+  const replay = module.createStage({
+    ctx,
+    world,
+    payload,
+    rig,
+    bus: ctx.bus,
+    tweens,
+    timeline: ctx.timeline,
+    resetVictory: () => victory.reset(),
+    returnToHero: (reduced) => returnToHero(rig, reduced),
+  });
   const tick = (dt: number): void => {
     time.dt = dt;
     time.t += dt;
@@ -148,39 +162,22 @@ export function startBlockyRuntime(three: BlockyThree, scene: IslandScene, paylo
   for (let i = 0; i < WARM_UP.ticks; i += 1) tick(WARM_UP.dt);
   time.frame = 0;
   const free = (): FreeReport => freeRuntime({ ctx, world, rig, env, listeners, unwire });
-  const handle = runtimeHandle({ islandId: payload.islandId, ctx, world, rig, env, time, tick, replay, victory, camera: createCameraRequests(rig), sky: createSkyFollower(env), free });
+  const handle = runtimeHandle({ islandId: payload.islandId, ctx, world, rig, env, time, tick, screen: scene.screen ?? null, demoOf: module.createDemo ?? null, replay, victory, camera: createCameraRequests(rig), sky: createSkyFollower(env, scene.sky.opening), free });
   handle.openView(start.instantView);
   return handle;
-}
-
-/**
- * The run's frames on this world: the field re-laid when a run's plot differs from the one it has. A method
- * challenge's reply: Bossy's arms come down, nothing else moves. Back to ready (the replay gone after a run):
- * Bossy's arms come down and the camera returns to the hero pose, a cut under reduced motion.
- */
-function replayDriverFor(ctx: HostContext, world: BlockyWorld, fieldOf: (plot: PlotSize) => WorldField, home: { victory: Victory; rig: Rig }): ReplayDriver {
-  const field = ctx.field;
-  if (field === undefined) throw new Error("the world wrote no field, so a run has nowhere to play");
-  const setPlot = (plot: PlotSize): void => {
-    if (field.cols !== plot.width || field.rows !== plot.height) world.setField(fieldOf(plot));
-  };
-  const onReady = (reduced: boolean): void => {
-    home.victory.reset();
-    returnToHero(home.rig, reduced);
-  };
-  const onIdle = (): void => home.victory.reset();
-  return createReplayDriver(replayWorldOf({ bus: ctx.bus, world, field, setPlot, onIdle, onReady }));
 }
 
 interface RuntimeParts {
   readonly islandId: string;
   readonly ctx: HostContext;
-  readonly world: BlockyWorld;
+  readonly world: IslandWorld;
   readonly rig: Rig;
   readonly env: BlockyEnv;
   readonly time: { t: number; dt: number; frame: number };
   readonly tick: (dt: number) => void;
-  readonly replay: ReplayDriver;
+  readonly screen: IslandScreen | null;
+  readonly demoOf: ((host: { ctx: WorldContext; world: IslandWorld; stepOnce(step: number): void }) => Promise<IslandDemo>) | null;
+  readonly replay: IslandStage;
   readonly victory: Victory;
   readonly camera: CameraRequests;
   readonly sky: SkyFollower;
@@ -189,7 +186,6 @@ interface RuntimeParts {
 
 function runtimeHandle(parts: RuntimeParts): BlockyRuntime {
   const { ctx, world, rig } = parts;
-  const field = ctx.field;
   return {
     islandId: parts.islandId,
     world,
@@ -197,16 +193,14 @@ function runtimeHandle(parts: RuntimeParts): BlockyRuntime {
     env: parts.env,
     bus: ctx.bus,
     time: parts.time,
+    screen: parts.screen,
     async demo() {
-      if (field === undefined) throw new Error("the world wrote no field, so the demo has nowhere to plant");
-      if (ctx.demo === null) {
-        const { createDemo } = await import("@/components/world/blocky/shared/demo.mjs");
-        ctx.demo ??= createDemo({ bus: ctx.bus, field, world, stepOnce: parts.tick });
-      }
+      if (parts.demoOf === null) throw new Error(`island "${parts.islandId}" has no scripted demo run`);
+      ctx.demo ??= await parts.demoOf({ ctx, world, stepOnce: parts.tick });
       return ctx.demo;
     },
     get animating() {
-      return hasLiveWork(ctx.tweens, ctx.timeline);
+      return hasLiveWork(ctx.tweens, ctx.timeline) || parts.replay.busy;
     },
     get demoRunning() {
       return ctx.demo?.running ?? false;
@@ -216,7 +210,7 @@ function runtimeHandle(parts: RuntimeParts): BlockyRuntime {
       else rig.glideIn();
     },
     pose: (name) => rig.pose(name, { instant: true }),
-    syncReplay: (clock, reduced, call) => parts.replay.sync(clock, parts.time.t, reduced, call),
+    syncReplay: (clock, reduced, call, reply = null) => parts.replay.sync(clock, reply, parts.time.t, reduced, call),
     win: (reduced) => parts.victory.win(reduced),
     cameraRequest: (request, reduced) => parts.camera.take(request, reduced),
     applySky: (values, reduced) => {
@@ -229,7 +223,7 @@ function runtimeHandle(parts: RuntimeParts): BlockyRuntime {
 
 interface FreeParts {
   readonly ctx: HostContext;
-  readonly world: BlockyWorld;
+  readonly world: IslandWorld;
   readonly rig: Rig;
   readonly env: BlockyEnv;
   readonly listeners: ReturnType<typeof createListenerLedger>;

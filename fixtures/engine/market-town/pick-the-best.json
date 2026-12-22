@@ -1,0 +1,87 @@
+{
+ "objectiveId": "pick-the-best",
+ "status": "ok",
+ "passed": true,
+ "run": {
+  "start": {
+   "width": 1,
+   "height": 1,
+   "x": 0,
+   "y": 0,
+   "d": {},
+   "shelf": [
+    35,
+    20,
+    11
+   ],
+   "ledger": null
+  },
+  "frames": [
+   {
+    "t": 1,
+    "a": "compare",
+    "x": 0,
+    "y": 0,
+    "i": 1,
+    "j": 0,
+    "d": {},
+    "w": {}
+   },
+   {
+    "t": 2,
+    "a": "compare",
+    "x": 0,
+    "y": 0,
+    "i": 2,
+    "j": 0,
+    "d": {},
+    "w": {}
+   },
+   {
+    "t": 3,
+    "a": "compare",
+    "x": 0,
+    "y": 0,
+    "i": 2,
+    "j": 1,
+    "d": {},
+    "w": {}
+   },
+   {
+    "t": 3,
+    "a": "end",
+    "x": 0,
+    "y": 0,
+    "d": {},
+    "w": {},
+    "shelf": [
+     35,
+     20,
+     11
+    ]
+   }
+  ],
+  "frameCount": 4,
+  "framesTruncated": false,
+  "ticks": 3,
+  "ops": {
+   "compares": 3,
+   "swaps": 0,
+   "probes": 0
+  },
+  "tickLimit": 5000,
+  "stdout": "",
+  "stdoutTruncated": false,
+  "runtimeError": null,
+  "watchNamesDropped": 0,
+  "call": {
+   "method": "rank",
+   "args": [
+    "shelf",
+    "{\"melon\", \"pumpkin\", \"carrot\"}"
+   ],
+   "returned": null,
+   "expected": null
+  }
+ }
+}

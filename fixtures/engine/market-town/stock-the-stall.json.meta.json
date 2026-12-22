@@ -1,0 +1,6 @@
+{
+  "label": "fixture: a real engine run of stock-the-stall's reference solution (contract v2, Market Town)",
+  "removedBy": "the real run transport on Market Town, when its kit screen opens",
+  "provenance": "real engine output, engineHash 5e9edbbeb9eb3736, run in run mode on stock-the-stall's reference solution (content/islands/market-town/objectives/stock-the-stall/solution) by the Market Town island thread, 2026-12-22; only the run part and the verdict's passed flag are kept",
+  "sha256": "3468d61533a6e9937b1ffc799d826d01690cfa5f673b926194e523583d38accf"
+}

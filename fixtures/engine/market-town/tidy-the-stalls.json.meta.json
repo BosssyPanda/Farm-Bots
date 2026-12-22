@@ -1,0 +1,6 @@
+{
+  "label": "fixture: a real engine run of tidy-the-stalls's reference solution (contract v2, Market Town)",
+  "removedBy": "the real run transport on Market Town, when its kit screen opens",
+  "provenance": "real engine output, engineHash 5e9edbbeb9eb3736, run in run mode on tidy-the-stalls's reference solution (content/islands/market-town/objectives/tidy-the-stalls/solution) by the Market Town island thread, 2026-12-22; only the run part and the verdict's passed flag are kept",
+  "sha256": "f65123ab25a01221033cd133d28f3dccf45d4f8be316f3e61992e12ecd314f0a"
+}

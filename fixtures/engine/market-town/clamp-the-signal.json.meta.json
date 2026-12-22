@@ -1,0 +1,6 @@
+{
+  "label": "fixture: a real engine run of clamp-the-signal's reference solution (contract v2, Market Town)",
+  "removedBy": "the real run transport on Market Town, when its kit screen opens",
+  "provenance": "real engine output, engineHash 5e9edbbeb9eb3736, run in run mode on clamp-the-signal's reference solution (content/islands/market-town/objectives/clamp-the-signal/solution) by the Market Town island thread, 2026-12-22; only the run part and the verdict's passed flag are kept",
+  "sha256": "8776e228fe9545ca5887152180832f6255b754392e1a86397f61ecf7f108b37a"
+}

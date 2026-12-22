@@ -29,7 +29,7 @@ describe("stageViewFor", () => {
   });
 
   it.each(ISLAND_IDS)("draws island %s on /island/<id> once it is playable", (id) => {
-    const look = id === "home-farm" ? "blocky" : "placeholder";
+    const look = id === "home-farm" || id === "market-town" ? "blocky" : "placeholder";
     expect(stageViewFor(`/island/${id}`, everyIslandPlayable)).toEqual({ kind: "island", id, look });
   });
 
@@ -39,7 +39,7 @@ describe("stageViewFor", () => {
   });
 
   it.each(ISLAND_IDS)("draws island %s on the private /dev/island/<id>, coming soon or not", (id) => {
-    const look = id === "home-farm" ? "blocky" : "placeholder";
+    const look = id === "home-farm" || id === "market-town" ? "blocky" : "placeholder";
     expect(stageViewFor(`/dev/island/${id}`)).toEqual({ kind: "island", id, look });
     expect(stageViewFor(`/dev/island/${id}`, () => false)).toEqual({ kind: "island", id, look });
   });
@@ -49,8 +49,10 @@ describe("stageViewFor", () => {
     expect(stageViewFor("/dev/island/home-farm")).toMatchObject({ look: "blocky" });
     expect(stageViewFor("/island/home-farm", onlyHomeFarm)).toMatchObject({ look: "blocky" });
     expect(stageViewFor("/island/home-farm", () => false)).toEqual({ kind: "map" });
-    expect(stageViewFor("/dev/island/market-town")).toMatchObject({ look: "placeholder" });
-    expect(stageViewFor("/island/market-town", everyIslandPlayable)).toMatchObject({ look: "placeholder" });
+    expect(stageViewFor("/dev/island/market-town")).toMatchObject({ look: "blocky" });
+    expect(stageViewFor("/island/market-town", everyIslandPlayable)).toMatchObject({ look: "blocky" });
+    expect(stageViewFor("/dev/island/harbor-warehouse")).toMatchObject({ look: "placeholder" });
+    expect(stageViewFor("/island/harbor-warehouse", everyIslandPlayable)).toMatchObject({ look: "placeholder" });
   });
 
   it.each([

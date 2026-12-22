@@ -1,0 +1,6 @@
+{
+  "label": "fixture: a real engine run of count-the-steps's reference solution (contract v2, Market Town)",
+  "removedBy": "the real run transport on Market Town, when its kit screen opens",
+  "provenance": "real engine output, engineHash 5e9edbbeb9eb3736, run in run mode on count-the-steps's reference solution (content/islands/market-town/objectives/count-the-steps/solution) by the Market Town island thread, 2026-12-22; only the run part and the verdict's passed flag are kept",
+  "sha256": "9c53f0e22e17b048e98c0283c97565f33e08c19a6d9412601f6cd63224e477c7"
+}

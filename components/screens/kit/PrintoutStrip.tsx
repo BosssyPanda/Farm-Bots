@@ -7,6 +7,12 @@ import styles from "./kit.module.css";
 
 const s = styles;
 
+/** A pair like (1, 0) stays in one piece: wrapped text moves it to the next row whole. */
+const PAIR = /(\(\s*-?\d+\s*,\s*-?\d+\s*\))/g;
+function withPairs(text: string): ReactNode {
+  return text.split(PAIR).map((piece, k) => (k % 2 === 1 ? <span key={k} className={s.pair}>{piece}</span> : piece));
+}
+
 export interface PrintoutDetail {
   /** A heading above the lines, for example "Java's message"; null for none. */
   readonly heading: string | null;
@@ -62,12 +68,12 @@ export function PrintoutStrip({ lines, truncated, detail, expanded, onToggle, bo
         </button>
       </div>
       <div id={bodyId} className={s["strip-body"]} style={bodyStyle} data-kit="rules" role="region" aria-label={KIT_COPY.printout} tabIndex={0} hidden={!expanded}>
-        {lines.length > 0 && <pre className={s["strip-print"]}>{lines.join("\n")}</pre>}
+        {lines.length > 0 && <pre className={s["strip-print"]}>{withPairs(lines.join("\n"))}</pre>}
         {truncated && <p className={s["strip-note"]}>{KIT_COPY.truncatedNote}</p>}
         {detail !== null && (
           <div className={s["strip-detail"]}>
             {detail.heading !== null && <p className={s["strip-detail-heading"]}>{detail.heading}</p>}
-            <pre className={s["strip-print"]}>{detail.lines.join("\n")}</pre>
+            <pre className={s["strip-print"]}>{withPairs(detail.lines.join("\n"))}</pre>
           </div>
         )}
       </div>

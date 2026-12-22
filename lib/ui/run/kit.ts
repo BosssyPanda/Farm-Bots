@@ -10,6 +10,7 @@
  */
 import { createRunController } from "@/lib/client/runController";
 import { createSaveStore } from "@/lib/client/saveStore";
+import { createStepSession } from "@/lib/client/stepSession";
 import { dismissRecap, viewSolution } from "@/lib/game/progress";
 import { catalogRegistry } from "@/lib/game/catalogRegistry";
 import { createMemoryStore } from "@/lib/save/storage";
@@ -88,11 +89,13 @@ export function createFixtureKit(options: FixtureKitOptions = {}): FixtureKit {
     registry,
     onError: state.report("run-controller"),
   });
+  const stepSession = createStepSession({ controller, saveStore, now, offsetMinutes: (): number => -new Date().getTimezoneOffset() });
   return {
     kind: "fixture",
     controller,
     saveStore,
     registry,
+    stepSession,
     subscribe: subscribeTo(state),
     getSnapshot: state.get,
     setOutcome(outcome) {

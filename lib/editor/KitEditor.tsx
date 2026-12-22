@@ -300,7 +300,7 @@ function indentAtCaret(input: HTMLTextAreaElement): void {
 }
 
 /** The stand-in's keys that must behave as in the full editor: Mod+A selects all, Tab indents and stays in the code. */
-function onTypeAheadKey(event: KeyboardEvent<HTMLTextAreaElement>): void {
+export function onTypeAheadKey(event: KeyboardEvent<HTMLTextAreaElement>): void {
   if (isSelectAll(event)) {
     event.preventDefault();
     event.currentTarget.select();

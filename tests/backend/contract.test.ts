@@ -308,6 +308,14 @@ describe("engine envelope", () => {
     expect(parseEnvelope(line(envelope({ verdict: verdict(false) })), request()).ok).toBe(true);
   });
 
+  it("a step drill's verdict counts the engine's 3 mini-cases; a run's verdict still needs 10 or more", () => {
+    const three = (passed: boolean): Record<string, unknown> => ({ ...verdict(passed), cases: passed ? { passed: 3, total: 3 } : { passed: 1, total: 3 } });
+    const drill = request({ mode: "drill", objectiveId: "B2.3.1/tweak" });
+    expect(parseEnvelope(line(envelope({ objectiveId: "B2.3.1/tweak", verdict: three(true) })), drill).ok).toBe(true);
+    expect(parseEnvelope(line(envelope({ objectiveId: "B2.3.1/tweak", verdict: three(false) })), drill).ok).toBe(true);
+    expect(parseEnvelope(line(envelope({ verdict: three(true) })), request()).ok).toBe(false);
+  });
+
   it("accepts a step drill's runtime_error with the error in its run part, and a time_limit in the reference phase with neither", () => {
     const drill = request({ mode: "drill", objectiveId: "B2.3.1/write" });
     const crashed = envelope({ objectiveId: "B2.3.1/write", status: "runtime_error", verdict: verdict(false) }, { runtimeError: { type: "ArithmeticException", message: "/ by zero", file: "Strategy.java", line: 3 } });

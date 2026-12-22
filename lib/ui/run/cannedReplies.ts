@@ -19,7 +19,7 @@ import {
   type RunSubmissionV2,
   type VisibleCall,
 } from "@/lib/ui/runTypes";
-import { FixtureReplyError, cannedEngineReply, checked, realEnvelopeReply, reanchorDiagnostic } from "./fixtureReplies";
+import { FixtureReplyError, cannedEngineReply, checked, realEnvelopeReply, reanchorDiagnostic, stepCrashReply, stepReply } from "./fixtureReplies";
 import { COMPILE_ERROR_MESSAGE } from "./strings";
 
 /** The outcomes an engine run can end with (the transport adds network-error and server-error). */
@@ -146,6 +146,9 @@ async function cannedReply(
   runId: string,
   objective: CatalogObjective | undefined,
 ): Promise<RunResponseV2> {
+  // A step run (a drill on a step id) has no catalog objective: its pass and fail carry the step's own verdict.
+  if (submission.mode === "drill" && (outcome === "pass" || outcome === "fail")) return stepReply(outcome === "pass", submission, runId);
+  if (submission.mode === "drill" && outcome === "runtime-error") return stepCrashReply(submission, runId);
   switch (outcome) {
     case "compile-error":
       return compileErrorReply(submission, runId);

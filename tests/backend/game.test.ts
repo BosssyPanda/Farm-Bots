@@ -109,7 +109,7 @@ describe("the island gate on the real registry", () => {
     expect(need("market-town")).toEqual([5, 4]);
     expect(need("clockwork-workshop")).toEqual([10, 8]);
     expect(need("harbor-warehouse")).toEqual([8, 6]);
-    expect(need("archive-tower")).toEqual([1, 1]);
+    expect(need("archive-tower")).toEqual([5, 4]);
     expect(need("hedge-maze")).toEqual([2, 2]);
     for (const island of realRegistry.islands) {
       expect(gateRequired(realRegistry, island.id)).toBe(required(gatesOf(island.id)));
@@ -151,9 +151,9 @@ describe("the island gate on the real registry", () => {
     expect(openIslands(save, realRegistry, NOW).save).toBe(save);
     expect(islandsToOpen(save, realRegistry)).toEqual([]);
   });
-  it("opens no island past an island whose gate is not passed (Archive Tower's one challenge)", () => {
+  it("opens no island past an island whose gate is not passed (Archive Tower's 5 gate challenges)", () => {
     const before = ["home-farm", "market-town", "clockwork-workshop", "harbor-warehouse", "archive-tower"];
-    expect(gatesOf("archive-tower")).toEqual(["B2.5.1"]);
+    expect(gatesOf("archive-tower")).toEqual(["B2.5.1", "A3.4.1", "A3.4.2", "A3.4.3", "A3.4.4"]);
     let save = saveWith(before);
     const others = realRegistry.islands.filter((island) => island.id !== "archive-tower").flatMap((island) => gatesOf(island.id));
     for (const [i, concept] of others.entries()) save = passGate(save, concept, i + 1);

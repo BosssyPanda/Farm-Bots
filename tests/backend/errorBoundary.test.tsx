@@ -3,6 +3,8 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import ErrorBoundary from "@/app/error";
 
+vi.mock("next/font/local", () => ({ default: (options: { readonly variable?: string }) => ({ className: "nf", variable: options.variable ?? "v", style: { fontFamily: "x" } }) }));
+
 describe("app/error.tsx", () => {
   afterEach(() => {
     vi.restoreAllMocks();

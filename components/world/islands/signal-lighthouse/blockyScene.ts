@@ -52,5 +52,7 @@ export const SIGNAL_LIGHTHOUSE_SCENE: IslandScene = Object.freeze({
   sky: Object.freeze({ opening: "lh_teal" as const, order: SKY_ORDER }),
   camera: LIGHTHOUSE_CAMERA,
   screen: LIGHTHOUSE_SCREEN,
+  // The lesson strip: the lawn south of the Signal Deck's fence and its barrel (z 12.5 m and on), 9 tiles across.
+  strip: Object.freeze({ x0: -4.5, z0: 12.5, y: 0 }),
   world: () => import("./blockyWorld"),
 });

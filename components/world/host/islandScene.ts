@@ -21,6 +21,7 @@ export const SKY_TIMES: ReadonlyArray<PresetName> = Object.freeze(["golden", "mo
 type SkyTime = PresetName;
 import type { IslandPayload } from "./islandPayload";
 import type { ReplayClock } from "./replayDriver";
+import type { StripPlace } from "./stripDecision";
 
 export interface IslandSky {
   /** The time of day the island opens on. */
@@ -108,6 +109,12 @@ export interface IslandScene {
   readonly camera?: RigIsland;
   /** The island's signs; omitted, the page's own words stand. */
   readonly screen?: IslandScreen;
+  /**
+   * Where the host stands the lesson strip (components/world/host/lessonStrip.ts) while a lesson step is open: the corner of its
+   * tile (0, 0) in metres and the ground height. Flat, free, near the island's stage; room for 10 x 1 tiles (the Observatory also 6 x 10).
+   * Omitted: the island has its own field (Home Farm) and no strip.
+   */
+  readonly strip?: StripPlace;
   /** Loads the island's world code (its own chunk). */
   readonly world: () => Promise<IslandWorldModule>;
 }

@@ -26,6 +26,8 @@ export interface LooksField {
   readonly cols: number;
   readonly rows: number;
   readonly y?: number;
+  /** The field paints its own numbers (the lesson strip's planter box): the looks lay no pegs. */
+  readonly ownNumbers?: boolean;
 }
 
 /** A tile the open question names (column x, row y). */

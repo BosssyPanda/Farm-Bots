@@ -46,6 +46,9 @@ const G = {
 
 export const GLYPH_ROWS = 5;
 
+/** The glyph table (rows of '#' and '.'), for text laid on a vertical face (lessonStrip.mjs). */
+export const GLYPHS = G;
+
 /** The columns a text takes: its glyphs plus one empty column between them. */
 export function textColumns(text) {
   let cols = 0;

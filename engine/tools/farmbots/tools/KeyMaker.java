@@ -235,6 +235,12 @@ final class KeyMaker {
             comma = ",";
         }
         Envelope.VisibleCall call = harness.visibleCall();
+        out.append("},\"files\":{");
+        comma = "";
+        for (Map.Entry<String, String> file : session.folder().snapshot().entrySet()) {
+            out.append(comma).append(JsonOut.quote(file.getKey())).append(':').append(JsonOut.quote(file.getValue()));
+            comma = ",";
+        }
         out.append("},\"returned\":").append(call == null || call.returned() == null ? "null" : JsonOut.quote(call.returned())).append('}');
         return out.toString();
     }
@@ -320,6 +326,16 @@ final class KeyMaker {
         }
         if (field.get("moistureReadings") != null) {
             plot = plot.withMoistureReadings(wholes(id, field.get("moistureReadings")));
+        }
+        if (field.get("files") != null) {
+            Map<?, ?> files = Plan.object(field.get("files"), id + ": field.files");
+            for (Map.Entry<?, ?> file : files.entrySet()) {
+                StringBuilder text = new StringBuilder();
+                for (Object line : Plan.list(file.getValue(), id + ": the lines of " + file.getKey())) {
+                    text.append(line).append('\n');
+                }
+                plot = plot.withFile(String.valueOf(file.getKey()), text.toString());
+            }
         }
         return plot;
     }

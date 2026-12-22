@@ -8,6 +8,7 @@ import farmbots.harness.Values;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -26,6 +27,7 @@ public final class Fingerprint {
     private final int[] moisture;
     private final int[] shelf;
     private final int[] ledger;
+    private final Map<String, String> files;
     private final String returnType;
     private final Object returned;
     private final List<Object> arrays;
@@ -49,6 +51,7 @@ public final class Fingerprint {
         }
         this.shelf = state.plot().hasShelf() ? state.shelf() : null;
         this.ledger = state.plot().hasLedger() ? state.ledger() : null;
+        this.files = state.plot().hasFiles() ? state.files() : null;
         this.returnType = returnType;
         this.returned = state.call().isRun() || returnType.equals("void") ? null : returned(state, returnType);
         this.arrays = new ArrayList<>();
@@ -101,6 +104,9 @@ public final class Fingerprint {
         }
         if (state.plot().hasLedger()) {
             out.append("ledger").append(Arrays.toString(state.plot().ledger())).append(';');
+        }
+        if (state.plot().hasFiles()) {
+            out.append("files").append(state.plot().files()).append(';');
         }
         out.append(state.call().name());
         for (Call.Arg arg : state.call().args()) {
@@ -170,6 +176,12 @@ public final class Fingerprint {
         if (!Arrays.equals(goal.ledger, mine.ledger)) {
             return Optional.of("your ledger ended as " + Values.list(mine.ledger) + "; the goal is " + Values.list(goal.ledger));
         }
+        if (goal.files != null) {
+            Optional<String> fileDiff = fileDiff(goal.files, mine.files);
+            if (fileDiff.isPresent()) {
+                return fileDiff;
+            }
+        }
         List<Integer> kept = new ArrayList<>();
         for (int i = 0; i < goal.arrays.size(); i++) {
             if (goal.arrays.get(i) != null) {
@@ -201,6 +213,35 @@ public final class Fingerprint {
             return Optional.of("your code took " + Values.count(mine.ticks, "tick", "ticks") + "; the goal takes " + goal.ticks);
         }
         return Optional.empty();
+    }
+
+    /** The first file, by name, whose text differs: the goal's folder against the player's, in words. */
+    private static Optional<String> fileDiff(Map<String, String> goal, Map<String, String> mine) {
+        java.util.TreeSet<String> names = new java.util.TreeSet<>(goal.keySet());
+        names.addAll(mine.keySet());
+        for (String name : names) {
+            String want = goal.get(name);
+            String have = mine.get(name);
+            if (!Objects.equals(want, have)) {
+                if (have == null) {
+                    return Optional.of("your code did not make the file " + name + "; the goal ends with it holding " + lines(want));
+                }
+                if (want == null) {
+                    return Optional.of("your code made the file " + name + ", which the goal does not make");
+                }
+                return Optional.of("the file " + name + " ended holding " + lines(have) + "; the goal is " + lines(want));
+            }
+        }
+        return Optional.empty();
+    }
+
+    /** A file's text as its lines in quotes, or "no lines". */
+    private static String lines(String text) {
+        if (text.isEmpty()) {
+            return "no lines";
+        }
+        String body = text.endsWith("\n") ? text.substring(0, text.length() - 1) : text;
+        return Values.strings(body.split("\n", -1));
     }
 
     private static Optional<String> counted(String what, int goal, int mine, StepDef.Ops ops) {

@@ -1,0 +1,63 @@
+{
+  "id": "B2.5.1/fill",
+  "kind": "fill",
+  "concept": "B2.5.1",
+  "title": "Finish the Reader",
+  "wrapper": "none",
+  "goal": "The method sumHarvests adds up the numbers in harvest.txt. Fill the blanks: the class that stands for the file, the question that asks if a number is left, and the call that finishes with the file.",
+  "field": {
+    "width": 5,
+    "height": 1,
+    "files": {
+      "harvest.txt": [
+        "12",
+        "7",
+        "20"
+      ]
+    }
+  },
+  "call": {
+    "method": "sumHarvests",
+    "params": [],
+    "returns": "int",
+    "args": []
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "File"
+      ],
+      "wrong": [
+        {
+          "form": "Scanner",
+          "reason": "Scanner is the reader. This blank is the class that stands for the file."
+        }
+      ],
+      "otherwise": "A Scanner needs a File that stands for harvest.txt. Type the class name."
+    },
+    {
+      "accepted": [
+        "hasNextInt"
+      ],
+      "wrong": [
+        {
+          "form": "nextInt",
+          "reason": "nextInt reads a number. This blank asks whether a number is left, so its name starts with has."
+        }
+      ],
+      "otherwise": "This question asks whether a whole number is left to read. Type its name."
+    },
+    {
+      "accepted": [
+        "close"
+      ],
+      "wrong": [
+        {
+          "form": "nextInt",
+          "reason": "nextInt reads another number, and the file has no more. Say you are done instead."
+        }
+      ],
+      "otherwise": "This call finishes with the file. Type its name."
+    }
+  ]
+}

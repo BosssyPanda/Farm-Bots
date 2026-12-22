@@ -106,6 +106,10 @@ final class CaseSpecs {
             Map<?, ?> spec = object(readings, "cases.plot.moistureReadings");
             field = field.withMoistureReadings(ints(spec, rng, "length"));
         }
+        Object fileSpec = overrides.containsKey("files") ? overrides.get("files") : plot.get("files");
+        if (fileSpec != null) {
+            field = files(field, object(fileSpec, "cases.plot.files"), rng);
+        }
         if (run) {
             return new Case("the " + width + " by " + height + " field", field, Call.run(), tickLimit);
         }
@@ -119,6 +123,36 @@ final class CaseSpecs {
             shown.add(Literals.argument(arg));
         }
         return new Case(method + "(" + String.join(", ", shown) + ")", field, Call.method(method, args.toArray(new Call.Arg[0])), tickLimit);
+    }
+
+    /**
+     * The Archive folder's starting files (docs/content/files.md): each name maps to its lines, or to {oneOf: [lines, lines]},
+     * where one of the line lists is drawn (one draw per oneOf, files in name order). A file with lines holds each line plus a
+     * line break; a file with no lines is empty.
+     */
+    private static Plot files(Plot field, Map<?, ?> spec, CaseRng rng) {
+        List<String> names = new ArrayList<>();
+        for (Object name : spec.keySet()) {
+            names.add(text(name, "a file name"));
+        }
+        java.util.Collections.sort(names);
+        Plot out = field;
+        for (String name : names) {
+            Object value = spec.get(name);
+            List<?> lines;
+            if (value instanceof Map) {
+                List<?> options = list(((Map<?, ?>) value).get("oneOf"), "cases.plot.files." + name + ".oneOf");
+                lines = list(options.get(rng.nextInt(options.size())), "cases.plot.files." + name + " option");
+            } else {
+                lines = list(value, "cases.plot.files." + name);
+            }
+            StringBuilder body = new StringBuilder();
+            for (Object line : lines) {
+                body.append(text(line, "a file line")).append('\n');
+            }
+            out = out.withFile(name, body.toString());
+        }
+        return out;
     }
 
     private static Plot plant(Plot field, Map<?, ?> spec, CaseRng rng, int width, int height) {

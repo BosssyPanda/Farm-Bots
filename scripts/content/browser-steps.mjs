@@ -30,6 +30,7 @@ import {
   NOT_SUPPORTED_ARG_KINDS,
   NOT_SUPPORTED_PLOT,
   RETURN_TYPES,
+  checkFiles,
   checkKeys,
   entries,
   isInt,
@@ -85,7 +86,7 @@ const REQUIRED_BY_KIND = {
 /** Keys of the server-run steps that a browser step does not have. */
 const SERVER_ONLY_KEYS = ["hints", "symptom", "bugLines", "maxLines", "compare", "cases", "fakes"];
 const NOT_SUPPORTED_TOP = ["programs", "trace"];
-const FIELD_KEYS = ["width", "height", "crops", "moisture", "moistureReadings"];
+const FIELD_KEYS = ["width", "height", "crops", "moisture", "moistureReadings", "files"];
 const FEATURE_ID = /^java\.[a-z]+$/;
 const QUESTION_FORMS = ["choices", "grid"];
 const MEASURE_KEYS = {
@@ -96,12 +97,14 @@ const MEASURE_KEYS = {
   ticks: ["kind"],
   watch: ["kind", "name"],
   returns: ["kind"],
+  "file-lines": ["kind", "name"],
 };
 /** Readings the engine can take only by instrumenting player code (a call count, a counted operation): later. */
 const NOT_SUPPORTED_MEASURES = ["calls", "ops", "trace", "output"];
 /** Measures whose answer is a tile, so a grid question can use them. */
 const TILE_MEASURES = ["tile-with", "position"];
 const WATCH_NAME_MAX = 40;
+const MAX_FILE_LINES = 64;
 const WATCH_TEXT_MAX = 120;
 
 // ---------------------------------------------------------------------------------------------------
@@ -163,6 +166,7 @@ function checkField(field, rel, crops, errors) {
       errors.push(`${rel}: field.moistureReadings must be 1 to ${MAX_FIELD_WIDTH} whole numbers from 0 to ${MAX_MOISTURE}`);
     }
   }
+  if (field.files !== undefined) checkFiles(field.files, rel, "field.files", errors, { oneOf: false });
   return true;
 }
 
@@ -225,6 +229,9 @@ function checkMeasure(measure, field, call, crops, rel, errors) {
   if (measure.kind === "watch" && !(typeof measure.name === "string" && measure.name.length >= 1 && measure.name.length <= WATCH_NAME_MAX)) {
     errors.push(`${rel}: question.measure.name must be the name the program passes to drone.watch (1 to ${WATCH_NAME_MAX} characters)`);
   }
+  if (measure.kind === "file-lines" && !(isObject(field.files) && Object.hasOwn(field.files, measure.name))) {
+    errors.push(`${rel}: question.measure.name must be a file the field starts with (field.files); a file the program makes is not counted yet`);
+  }
   if (measure.kind === "returns") {
     if (call.run) errors.push(`${rel}: question.measure "returns" needs a method call (call.method)`);
     else if (!["int", "boolean", "String"].includes(call.returns)) errors.push(unsupported(rel, `question.measure "returns" of a ${call.returns} method`));
@@ -246,6 +253,8 @@ function valueProblem(kind, value, field, call, crops) {
       return isInt(value) && value >= 0 ? null : "a whole number of ticks, 0 or more";
     case "watch":
       return isInt(value) || typeof value === "boolean" || (typeof value === "string" && value.length <= WATCH_TEXT_MAX) ? null : "a whole number, true or false, or text";
+    case "file-lines":
+      return isInt(value) && value >= 0 && value <= MAX_FILE_LINES ? null : `a whole number of lines, 0 to ${MAX_FILE_LINES}`;
     case "returns":
       return literalOfKind(value, call.returns) ? null : `a ${call.returns} value`;
     default:
@@ -476,6 +485,8 @@ function fieldOut(field) {
     crops: (field.crops ?? []).map(({ x, y, crop, ripe }) => ({ x, y, crop, ripe })),
     moisture: (field.moisture ?? []).map(({ x, y, value }) => ({ x, y, value })),
     moistureReadings: field.moistureReadings ? [...field.moistureReadings] : [],
+    // Only the Archive's steps carry files (docs/content/files.md); other islands' bodies stay as they were.
+    ...(field.files ? { files: Object.fromEntries(Object.entries(field.files).map(([name, lines]) => [name, [...lines]])) } : {}),
   };
 }
 

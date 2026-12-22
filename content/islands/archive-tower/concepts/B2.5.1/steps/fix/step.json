@@ -1,0 +1,62 @@
+{
+  "id": "B2.5.1/fix",
+  "kind": "fix",
+  "concept": "B2.5.1",
+  "title": "The New Line Is Missing",
+  "wrapper": "none",
+  "goal": "The method record adds a line to the end of log.txt. It has 1 bug. Find it and fix it.",
+  "symptom": "After record runs, log.txt does not hold the new line.",
+  "hints": [
+    "The line is written, but a writer keeps its text until something finishes it. Look at what the method does after the write line.",
+    "A FileWriter keeps its text until you close it. Add that call after the write line.",
+    "out.________();"
+  ],
+  "bugLines": [
+    9
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "record",
+      "params": [
+        "int"
+      ],
+      "returns": "void",
+      "args": [
+        {
+          "kind": "int",
+          "min": 1,
+          "max": 40
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1,
+      "files": {
+        "log.txt": {
+          "oneOf": [
+            [
+              "Crates: 12"
+            ],
+            [
+              "Crates: 5",
+              "Crates: 30"
+            ],
+            [
+              "Crates: 8",
+              "Crates: 8",
+              "Crates: 19"
+            ]
+          ]
+        }
+      }
+    },
+    "tickLimit": 600
+  }
+}

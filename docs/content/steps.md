@@ -115,6 +115,7 @@ No Java per step. The engine draws the 3 mini-cases from `cases`, seeded: case 0
 | `plot.crops` | `{ "density": 0..1, "kinds": ["WHEAT", ...], "ripe": 0..1 }`: how many tiles start planted, with which crops, and how many of those are ripe |
 | `plot.moisture` | per-tile moisture, `[0, 100]` at most |
 | `plot.moistureReadings` | `{ "length", "min", "max" }`: the readings array `farm.moisture()` returns |
+| `plot.files` | the Archive folder's starting files (Archive Tower, docs/content/files.md): `{ "log.txt": ["Total: 31"], "crates.txt": { "oneOf": [["5", "8"], ["12"]] } }`. Each name is a plain file name; the value is its lines, or `oneOf` lines drawn by the seed (an empty list is an empty file). A step whose cases have files also compares the folder's files at the end. The player's code may use the file types once the island's gate challenge unlocks `java.files` |
 | `tickLimit` | ticks per case, 1 to 5000 (default 600) |
 | `pinned` | `{ "1": { "plot": {...}, "args": [...] } }`: fix an edge case at index 1 or 2 (never 0) |
 
@@ -183,7 +184,7 @@ One literal field, no ranges, no randomness: the same field every time.
 }
 ```
 
-`width` (1 to 16) and `height` (1 to 12) are required. `crops` lists tiles that start planted; `ripe` is required: `true` starts the crop ripe, `false` just planted. `moisture` sets tile moisture (0 to 100; other tiles start at 0). `moistureReadings` is the array `farm.moisture()` returns. A tile appears once. Prices, crop-name boards, grids, shelves and ledgers are "not supported yet".
+`files` (Archive Tower) is `{ "harvest.txt": ["12", "7"] }`: file names to their lines, no ranges. `width` (1 to 16) and `height` (1 to 12) are required. `crops` lists tiles that start planted; `ripe` is required: `true` starts the crop ripe, `false` just planted. `moisture` sets tile moisture (0 to 100; other tiles start at 0). `moistureReadings` is the array `farm.moisture()` returns. A tile appears once. Prices, crop-name boards, grids, shelves and ledgers are "not supported yet".
 
 ## Watch
 
@@ -271,6 +272,7 @@ drone.plant(Crop.CORN);
 | `{ "kind": "planted-count" }` | how many tiles hold a crop at the end | a whole number, 0 to the field's tile count |
 | `{ "kind": "ticks" }` | the world tick at the end | a whole number |
 | `{ "kind": "watch", "name": "total" }` | the last value the program gave `drone.watch("total", ...)` | a whole number, `true` or `false`, or text; all choices the same type |
+| `{ "kind": "file-lines", "name": "log.txt" }` | how many lines the named file holds at the end (the file must be in `field.files`) | a whole number, 0 to 64 |
 | `{ "kind": "returns" }` | the value the called method returns (needs `call.method`; `int`, `boolean` or `String`) | a value of that type |
 
 Not supported yet (refused): how many times a method was called (`calls`), counted operations such as probes (`ops`), and any statement-by-statement trace (`trace`). Script C's "how many times is factorial called" and Script B's "which indexes are still in play" need them: ask the backend lane before writing such a Predict.

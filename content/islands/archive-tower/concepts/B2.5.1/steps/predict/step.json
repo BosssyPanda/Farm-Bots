@@ -1,0 +1,57 @@
+{
+  "id": "B2.5.1/predict",
+  "kind": "predict",
+  "concept": "B2.5.1",
+  "title": "How Many Lines Now?",
+  "wrapper": "none",
+  "goal": "The file log.txt holds 2 lines. The farm calls record with 9.",
+  "field": {
+    "width": 5,
+    "height": 1,
+    "files": {
+      "log.txt": [
+        "Crates: 12",
+        "Crates: 7"
+      ]
+    }
+  },
+  "call": {
+    "method": "record",
+    "params": [
+      "int"
+    ],
+    "returns": "void",
+    "args": [
+      9
+    ]
+  },
+  "question": {
+    "text": "How many lines does log.txt hold afterwards?",
+    "form": "choices",
+    "measure": {
+      "kind": "file-lines",
+      "name": "log.txt"
+    },
+    "choices": [
+      {
+        "text": "3 lines",
+        "value": 3
+      },
+      {
+        "text": "1 line",
+        "value": 1,
+        "slip": "The true after the file name keeps the old lines. Only a writer without it starts the file again."
+      },
+      {
+        "text": "4 lines",
+        "value": 4,
+        "slip": "record writes 1 line, not 2. Count the write calls."
+      },
+      {
+        "text": "2 lines",
+        "value": 2,
+        "slip": "That is the old lines only. record also adds its own line."
+      }
+    ]
+  }
+}

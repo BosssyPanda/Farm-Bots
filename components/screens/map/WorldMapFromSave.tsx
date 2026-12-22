@@ -8,7 +8,7 @@
  */
 import type { ReactElement } from "react";
 import type { IbCode } from "@/fixtures/engine/first-pass/types";
-import { useSaveProgress } from "@/lib/ui/saveHooks";
+import { useSaveProgress, useSaveSnapshot } from "@/lib/ui/saveHooks";
 import { islandCounts, suggestedIsland } from "@/lib/ui/saveProgress";
 import { WorldMapScreen, type MapIsland } from "./WorldMapScreen";
 
@@ -25,11 +25,12 @@ export interface WorldMapFromSaveProps {
 
 export function WorldMapFromSave({ islands }: WorldMapFromSaveProps): ReactElement {
   const progress = useSaveProgress();
+  const ready = useSaveSnapshot() !== null;
   const shown: readonly MapIsland[] = islands.map(({ codes, ...island }) => ({
     ...island,
     done: progress === null ? null : islandCounts(progress.save, progress.registry, codes).done,
     total: codes.length,
   }));
   const suggested = progress === null ? null : suggestedIsland(progress.save, progress.registry, islands);
-  return <WorldMapScreen islands={shown} suggested={suggested} />;
+  return <WorldMapScreen islands={shown} suggested={suggested} ready={ready} />;
 }

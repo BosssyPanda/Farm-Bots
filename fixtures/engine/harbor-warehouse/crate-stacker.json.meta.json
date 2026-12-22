@@ -1,0 +1,6 @@
+{
+  "label": "fixture: a real engine run of crate-stacker's reference solution (contract v2, Harbor Warehouse)",
+  "removedBy": "the real run transport on Harbor Warehouse, when its kit screen opens",
+  "provenance": "real engine output, engineHash 18a71204fb82e5a3, run in run mode on crate-stacker's reference solution (content/islands/harbor-warehouse/objectives/crate-stacker/solution) by the Harbor Warehouse island thread, 2026-12-22; only the run part and the verdict's passed flag are kept",
+  "sha256": "bf0d8f76f92168ee33c24aae26be46c68ce5594f23e9901d693144004b6719a2"
+}

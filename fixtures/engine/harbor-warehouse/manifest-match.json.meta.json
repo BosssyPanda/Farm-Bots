@@ -1,0 +1,6 @@
+{
+  "label": "fixture: a real engine run of manifest-match's reference solution (contract v2, Harbor Warehouse)",
+  "removedBy": "the real run transport on Harbor Warehouse, when its kit screen opens",
+  "provenance": "real engine output, engineHash 18a71204fb82e5a3, run in run mode on manifest-match's reference solution (content/islands/harbor-warehouse/objectives/manifest-match/solution) by the Harbor Warehouse island thread, 2026-12-22; only the run part and the verdict's passed flag are kept",
+  "sha256": "61427d1c7a88f7013b13ec59fa664843b5e2880364dfa9f89c548bf4c2eaebf6"
+}

@@ -41,7 +41,7 @@ export interface ManifestCrate {
 }
 
 export interface ManifestRow {
-  slots: number;
+  count: number;
   pitch: number;
   x0: number;
   z: number;

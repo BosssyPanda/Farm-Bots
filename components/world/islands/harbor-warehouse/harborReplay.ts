@@ -42,6 +42,7 @@ export function createHarborStage(host: IslandStageHost): IslandStage {
   const { stage, finale, bossy, control, bossyRest } = world;
   const row = stage.manifest;
   const crates: ReadonlyArray<ManifestCrate> = row.crates;
+  if (crates.length !== MANIFEST_SLOTS) throw new RangeError(`the manifest row has ${crates.length} crates, the stage plans for ${MANIFEST_SLOTS}`);
 
   let shownClock: ReplayClock | null = null;
   let reply: IslandReply | null = null;

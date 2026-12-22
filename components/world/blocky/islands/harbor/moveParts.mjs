@@ -440,7 +440,7 @@ export function createMoveParts({ scene, materials, island, buoyCalls = [] }) {
     // mesh per slot whose geometry is swapped (so the batcher keeps drawing it). The slots run along the pallet's row (z 8) at a 0.72 m pitch
     // from x -5.2; the crates are 0.6 m, and stand on the pallet's planks where it is under them (x from -2). Its light is the deck's, one
     // value for every slot, so equal numbers share one geometry. The sample's six crates and brass plates stay for the island at rest.
-    const ROW = { slots: 12, pitch: 0.72, x0: -5.2, z: 8, size: 0.6, palletX: -2 };
+    const ROW = { count: 12, pitch: 0.72, x0: -5.2, z: 8, size: 0.6, palletX: -2 };
     const ROW_LIGHT_AT = [-1, 0, 8];
     const rowGeometries = new Map();
     const rowGeometry = (n) => {
@@ -462,7 +462,7 @@ export function createMoveParts({ scene, materials, island, buoyCalls = [] }) {
     stage.manifest = {
       ...ROW,
       slotPosition: rowPosition,
-      slots: Array.from({ length: ROW.slots }, (_, i) => {
+      crates: Array.from({ length: ROW.count }, (_, i) => {
         const group = new THREE.Group();
         group.name = `manifest-crate${i}`;
         group.position.copy(rowPosition(i));

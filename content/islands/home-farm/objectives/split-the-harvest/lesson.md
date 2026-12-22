@@ -2,6 +2,8 @@
 
 The harvest goes into baskets. The farm calls your 2 methods with different numbers of crops and basket sizes. Each method has one line to finish: you fill in the line after return.
 
+A method is a named job. The numbers in ( ) are what the farm hands in. return sends the answer back.
+
 - fullBaskets: how many baskets the crops fill completely. 18 crops in baskets of 4 fill 4 full baskets.
 - exactBaskets: the same division with the decimal kept. 18 crops in baskets of 4 fill 4.5 baskets.
 

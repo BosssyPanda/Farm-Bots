@@ -7,7 +7,7 @@ Bossy wants a price for setting up a new rectangular field, width by height in m
 - gateCost: a field whose fence is longer than 40 metres needs the big gate, 25 coins. Any other field gets the small gate, 10 coins. A fence of exactly 40 metres is the small gate. For 3 by 4, the answer is 10.
 - setupCost: the 3 costs added together. For 3 by 4, the answer is 42 + 24 + 10 = 76.
 
-The starter returns 0 from every method. Fill them in.
+The starter has perimeter done for you: it gives the fence length. Call it from fenceCost and gateCost. The other 4 methods return 0, so fill them in.
 
 ## Lesson: The ideas of computational thinking (B1.1.2)
 

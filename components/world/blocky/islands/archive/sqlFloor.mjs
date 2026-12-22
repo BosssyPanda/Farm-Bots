@@ -25,7 +25,8 @@ const PAD = 0.14;
 const HEAD_D = 1.15;
 const GAP = 0.4;
 const TRAY_Y = 0.1;
-const HEAD_Y = 0.28;
+/** The head stands taller than the highest lifted row (a used row rises LIFT_USED), so its name is never hidden by one. */
+const HEAD_Y = 0.95;
 /** Table scale steps, tried from the biggest: all tables whole inside the region at the first one that fits. */
 const SCALES = [1.3, 1.15, 1, 0.88, 0.76, 0.66, 0.56, 0.48];
 

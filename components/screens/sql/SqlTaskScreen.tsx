@@ -128,9 +128,9 @@ function fresh(step: SqlStep | null): Work {
 }
 
 function startText(step: SqlStep | null, challenge: SqlChallengeDef | null): string {
-  if (challenge !== null) return challenge.starter;
-  if (step !== null && (step.kind === "fix" || step.kind === "write")) return step.scaffold;
-  return "";
+  // The notes stand first and the cursor starts on an empty line under them.
+  const notes = challenge !== null ? challenge.starter : step !== null && (step.kind === "fix" || step.kind === "write") ? step.scaffold : "";
+  return notes === "" || notes.endsWith("\n") ? notes : `${notes}\n`;
 }
 
 export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
@@ -445,6 +445,7 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
         markedLine={null}
         documentKey={id}
         language="sql"
+        caretAtEnd
       />
     ) : (
       <LessonCode
@@ -452,6 +453,7 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
         code={codeText}
         litLine={litLine}
         tokenize={tokenizeSql}
+        hangBy={2}
         blanks={
           blankDefs === null
             ? null

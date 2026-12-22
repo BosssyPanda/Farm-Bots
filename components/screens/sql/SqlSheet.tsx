@@ -133,11 +133,11 @@ function useSheetTop(sheet: RefObject<HTMLElement | null>, root: RefObject<HTMLE
       const tags = host.querySelector<HTMLElement>('[data-kit-part="menuTags"]');
       const sign = host.querySelector<HTMLElement>('[data-kit-part="objective"]');
       const hostBox = host.getBoundingClientRect();
-      let top = 150;
-      if (tags !== null) top = Math.max(top, Math.ceil(tags.getBoundingClientRect().bottom - hostBox.top + 28));
+      let top = 0;
+      if (tags !== null) top = Math.max(top, Math.ceil(tags.getBoundingClientRect().bottom - hostBox.top + 8));
       if (sign !== null) {
         const box = sign.getBoundingClientRect();
-        if (box.left < 16 + node.offsetWidth) top = Math.max(top, Math.ceil(box.bottom - hostBox.top + 28));
+        if (box.left < 16 + node.offsetWidth) top = Math.max(top, Math.ceil(box.bottom - hostBox.top + 8));
       }
       const value = `${top}px`;
       if (node.style.getPropertyValue("--sheet-top") !== value) node.style.setProperty("--sheet-top", value);
@@ -160,7 +160,7 @@ export function SqlSheet({ state, root, diagram = null, lead = "" }: SqlSheetPro
   useSheetTop(sheet, root);
   const below = useMore(body, "y", state);
   return (
-    <aside ref={sheet} className={s.sheet} aria-label={SQL_COPY.tables} data-kit-part="sqlSheet">
+    <aside ref={sheet} className={s.sheet} aria-label={SQL_COPY.tables} data-kit-part="sqlSheet" data-state={state.kind}>
       <span className={s["sheet-clip"]} aria-hidden="true" />
       <h2 className={s["sheet-title"]}>{SQL_COPY.tables}</h2>
       <div ref={body} className={s["sheet-body"]} data-more={below ? "true" : undefined} tabIndex={0} role="region" aria-label={SQL_COPY.tables} data-kit="rules">

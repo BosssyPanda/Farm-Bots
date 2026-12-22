@@ -66,6 +66,8 @@ export interface KitEditorProps {
    * change of code alone is an edit Undo can take back.
    */
   readonly documentKey?: string;
+  /** The cursor starts at the end of the text when a document opens (database tasks: the notes stand first, the cursor on the line under them). */
+  readonly caretAtEnd?: boolean;
   /** The colours of the code: Java (the default) or SQL (the database tasks). */
   readonly language?: "java" | "sql";
 }
@@ -378,6 +380,12 @@ export function KitEditor(props: KitEditorProps): ReactElement {
     const element = input.current;
     if (element !== null) element.scrollTop = 0;
   }, [props.code]);
+  const caretAtEnd = props.caretAtEnd === true;
+  useLayoutEffect(() => {
+    const element = input.current;
+    if (caretAtEnd && element !== null) element.setSelectionRange(element.value.length, element.value.length);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when a document opens, never while the player types
+  }, [documentKey, caretAtEnd]);
 
   // A focus on the area itself (a click on its padding) goes on to the textarea, which takes the typing.
   const onFocus = (event: FocusEvent<HTMLDivElement>): void => {

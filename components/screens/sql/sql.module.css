@@ -102,3 +102,17 @@
 
 /* the tables card shows only when its tables are ready (or when the start failed and says so) */
 .sheet[data-state='loading'] { visibility: hidden; }
+
+/* The sign over the Run plank stays between the Tables paper and the results paper on a narrow window: 2 centred lines at most (a short one stays on 1). */
+@media (max-width: 1599px) {
+  .task[data-sql-task] [data-kit-part='runPhase'] {
+    box-sizing: border-box;
+    max-width: 176px;
+    height: auto;
+    padding: 4px 12px;
+    font-size: 14px;
+    line-height: 20px;
+    text-align: center;
+    white-space: normal;
+  }
+}

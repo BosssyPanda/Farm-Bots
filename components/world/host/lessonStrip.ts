@@ -9,7 +9,7 @@
 import { Group, Mesh, type InstancedMesh, type Material, type Scene } from "three";
 import { createField } from "@/components/world/blocky/bits.mjs";
 import { Particles, srgb } from "@/components/world/blocky/shared/fx.mjs";
-import { buildStrip, type StripLook } from "@/components/world/blocky/shared/lessonStrip.mjs";
+import { buildStrip } from "@/components/world/blocky/shared/lessonStrip.mjs";
 import { Emitter, ease, mulberry32, type Tweens } from "@/components/world/blocky/shared/util.mjs";
 import { toGeometry } from "@/components/world/blocky/voxels.mjs";
 import type { WorldContext } from "@/components/world/blocky/world.mjs";
@@ -32,7 +32,6 @@ export interface LessonStripParts {
   readonly tweens: Tweens;
   readonly islandId: string;
   readonly place: StripPlace;
-  readonly look: StripLook;
   readonly reduced: boolean;
   /** Cancels a victory loop waiting or under way and lowers Bossy's arms. */
   resetVictory(): void;
@@ -73,7 +72,9 @@ interface Built {
 }
 
 export function createLessonStrip(parts: LessonStripParts): LessonStrip {
-  const { scene, ctx, world, tweens, place, look, reduced } = parts;
+  const { scene, ctx, world, tweens, place } = parts;
+  // The motion setting at the last run sync (the settings can change while the island stays mounted); at first, the runtime's own.
+  let reduced = parts.reduced;
   const materials = materialsOf(world);
   const bossy = world.bossy;
   const home = { x: bossy.state.x, z: bossy.state.z, baseY: bossy.state.baseY };
@@ -88,7 +89,8 @@ export function createLessonStrip(parts: LessonStripParts): LessonStrip {
   const dust = new Particles(root as unknown as Scene, 60);
   const rnd = mulberry32(0x5712);
   // ctx.field for the camera and the replay: this object, changed in place.
-  const frame = { x0: place.x0, z0: place.z0, cols: 0, rows: 0 };
+  // ownNumbers: the planter box paints its own numbers on its front board; a second set (the tile numbers of play/field-looks) must not appear.
+  const frame = { x0: place.x0, z0: place.z0, cols: 0, rows: 0, ownNumbers: true };
   const bus = new Emitter();
   let built: Built | null = null;
   let driver: ReplayDriver | null = null;
@@ -143,9 +145,9 @@ export function createLessonStrip(parts: LessonStripParts): LessonStrip {
     const laid = stripFrameOf(place, next);
     dropBuilt();
     Object.assign(frame, { x0: laid.x0, z0: laid.z0, cols: laid.cols, rows: laid.rows });
-    const { builder, soilTop } = buildStrip(look, parts.islandId, laid);
+    const { builder, soilTop } = buildStrip(laid);
     const bed = new Mesh(toGeometry(builder.toArrays()), materials.block);
-    bed.name = `lesson-strip-bed-${look}`;
+    bed.name = "lesson-strip-bed";
     bed.castShadow = true;
     bed.receiveShadow = true;
     bed.userData.noPick = true;
@@ -219,6 +221,7 @@ export function createLessonStrip(parts: LessonStripParts): LessonStrip {
     wrap(inner) {
       return {
         sync(clock: ReplayClock, reply: IslandReply | null, now: number, isReduced: boolean, call: boolean): void {
+          reduced = isReduced;
           if (routeOf(open, call) === "strip" && driver !== null && plot !== null) {
             driver.sync(clock, now, isReduced, false);
             return;

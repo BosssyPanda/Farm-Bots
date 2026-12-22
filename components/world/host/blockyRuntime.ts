@@ -23,7 +23,6 @@ import type { IslandDemo, IslandReply, IslandScene, IslandScreen, IslandStage, I
 import type { IslandWorkerClient } from "./islandWorkerClient";
 import { createLessonStrip, type LessonStrip } from "./lessonStrip";
 import type { ReplayClock } from "./replayDriver";
-import { stripLookOf } from "./stripDecision";
 import { SILENT_AUDIO } from "./silentAudio";
 
 /** main.js: 150 ticks of 1/30 s before the first picture, so smoke, petals and mist are under way. */
@@ -169,9 +168,8 @@ export function startBlockyRuntime(three: BlockyThree, scene: IslandScene, paylo
     returnToHero: (reduced) => (view.field ? returnToField(rig) : returnToHero(rig, reduced)),
   });
   // An island with a place for the lesson strip gets the host's row of tiles in front of its own stage (lessonStrip.ts).
-  const stripLook = stripLookOf(typeof window === "undefined" ? "" : window.location.search, process.env.NODE_ENV === "development");
   const strip =
-    scene.strip === undefined || stripLook === "off"
+    scene.strip === undefined
       ? null
       : createLessonStrip({
           scene: three.scene,
@@ -180,7 +178,6 @@ export function startBlockyRuntime(three: BlockyThree, scene: IslandScene, paylo
           tweens,
           islandId: payload.islandId,
           place: scene.strip,
-          look: stripLook,
           reduced: three.reducedMotion,
           resetVictory: () => victory.reset(),
           returnToField: () => returnToField(rig),

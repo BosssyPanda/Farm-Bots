@@ -1,19 +1,10 @@
-// New file (the lesson strip, development looks until the founder picks one). The row of tiles the host stands on an island
-// that has no farm field, so Bossy can act a lesson step out: `buildStrip(look, island, frame)` returns the plain-colour boxes
-// of one look in metres, as one GeoBuilder (the host meshes it with the island's block material). `frame` = { x0, z0, cols,
-// rows, y }: the north-west corner of tile (0, 0) and the ground height; tile (c, r) covers x0 + c .. x0 + c + 1 and z0 + r ..
-// z0 + r + 1. The camera looks north, so "front" is the south side (+z). Three looks:
-//   1 "Planter box": a raised box of planks, the numbers cream on the front board, each under its tile.
-//   2 "Soil in the ground": flat soil tiles level with the ground, a low wooden edge, the numbers on pegs in front.
-//   3 "The island's own tiles": flat plates in the island's own material, the crops in small pots, the numbers painted on.
+// The lesson strip (founder's pick 2026-12-22: the planter box). The row of tiles the host stands on an island that has no farm
+// field, so Bossy can act a lesson step out: `buildStrip(frame)` returns the plain-colour boxes in metres, as one GeoBuilder (the
+// host meshes it with the island's block material). `frame` = { x0, z0, cols, rows, y }: the north-west corner of tile (0, 0)
+// and the ground height; tile (c, r) covers x0 + c .. x0 + c + 1 and z0 + r .. z0 + r + 1. The camera looks north, so "front" is
+// the south side (+z). A raised box of planks, the numbers cream on the front board, each under its tile.
 import { GeoBuilder } from '../voxels-core.mjs';
 import { addPixelText, textColumns, GLYPHS, GLYPH_ROWS } from './pixelText.mjs';
-
-export const STRIP_LOOKS = Object.freeze({
-  1: 'Planter box',
-  2: 'Soil in the ground',
-  3: "The island's own tiles",
-});
 
 const hexLinear = (hex) => [16, 8, 0].map((shift) => {
   const c = ((hex >> shift) & 255) / 255;
@@ -28,19 +19,9 @@ const SOIL_DARK = hexLinear(0x4a2f1f);
 const GLOW = 0.3;
 const SOIL_LIGHT = hexLinear(0x6e482f);
 
-// Look 1.
 const BOX = { height: 0.5, wall: 0.15, soil: 0.4, divider: 0.06, dividerTop: 0.46, plank: 0.15, groove: 0.0167 };
 // Digits on the front board: 5 rows of 0.058 m is 0.29 m tall on a 0.5 m board.
 const FRONT_TEXT = { px: 0.07, py: 0.066, depth: 0.02 };
-
-/** The island's own tile material for look 3: a plate colour (and a second shade for a checker), a rim, a pot, the painted ink. */
-export const OWN_TILES = Object.freeze({
-  'market-town': { plate: 'thatch', plateAlt: 'wheat', rim: 'rope', pot: 'crate_dark', ink: 'plank_dark' },
-  'harbor-warehouse': { plate: 'wet_plank', plateAlt: 'plank', rim: 'timber', pot: 'iron', ink: 'cream' },
-  'hedge-maze': { plate: 'marble', plateAlt: 'plaster', rim: 'hedge_moon', pot: 'stone', ink: 'ink' },
-  observatory: { plate: 'cobble_cream', plateAlt: 'dome_white', rim: 'indigo', pot: 'board_indigo', ink: 'indigo' },
-});
-const FALLBACK_TILES = Object.freeze({ plate: 'plank', plateAlt: 'plank_dark', rim: 'timber', pot: 'crate_dark', ink: 'ink' });
 
 /** Digits standing on a vertical face that looks south (+z): `(x, y)` is the centre of the text, the boxes reach `depth` out from `z`. */
 export function addFrontText(builder, text, { x, y, z, px, py, depth, color }) {
@@ -67,7 +48,6 @@ export function addFrontText(builder, text, { x, y, z, px, py, depth, color }) {
   }
 }
 
-// ---------------------------------------------------------------------------------------------------- look 1: planter box
 function buildPlanter(b, f) {
   const { x0, z0, cols, rows, y } = f;
   const w = BOX.wall;
@@ -118,61 +98,9 @@ function addPeg(b, label, cx, cz, y, depth = 0.46) {
   addPixelText(b, label, { x: cx, z: cz, y: y + 0.34, px: 0.07, pz: Math.min(0.09, (depth - 0.06) / GLYPH_ROWS), h: 0.02, color: CREAM });
 }
 
-// ---------------------------------------------------------------------------------------------------- look 2: soil in the ground
-function buildGround(b, f) {
-  const { x0, z0, cols, rows, y } = f;
-  const lift = 0.04;
-  for (let r = 0; r < rows; r += 1) {
-    for (let c = 0; c < cols; c += 1) b.box(x0 + c, y, z0 + r, x0 + c + 1, y + lift, z0 + r + 1, (c + r) % 2 === 0 ? SOIL : SOIL_DARK);
-  }
-  const e = 0.1;
-  const h = 0.13;
-  b.box(x0 - e, y, z0 - e, x0 + cols + e, y + h, z0, PLANK);
-  b.box(x0 - e, y, z0 + rows, x0 + cols + e, y + h, z0 + rows + e, PLANK);
-  b.box(x0 - e, y, z0, x0, y + h, z0 + rows, PLANK);
-  b.box(x0 + cols, y, z0, x0 + cols + e, y + h, z0 + rows, PLANK);
-  for (let c = 0; c < cols; c += 1) addPeg(b, String(c), x0 + c + 0.5, z0 + rows + e + 0.3, y);
-  if (rows > 1) for (let r = 0; r < rows; r += 1) addPeg(b, String(r), x0 - e - 0.3, z0 + r + 0.5, y, 0.3);
-  return { soilTop: y + lift };
-}
-
-// ---------------------------------------------------------------------------------------------------- look 3: the island's own tiles
-function buildOwn(b, f, island) {
-  const { x0, z0, cols, rows, y } = f;
-  const own = OWN_TILES[island] ?? FALLBACK_TILES;
-  const plate = 0.07;
-  const gap = 0.06;
-  const potH = 0.2;
-  for (let r = 0; r < rows; r += 1) {
-    for (let c = 0; c < cols; c += 1) {
-      const ax = x0 + c + gap / 2;
-      const az = z0 + r + gap / 2;
-      b.box(ax, y, az, ax + 1 - gap, y + plate, az + 1 - gap, (c + r) % 2 === 0 ? own.plate : own.plateAlt);
-      // A rim round the plate's top edge, so a plate reads as an object and not a stain.
-      b.box(ax, y + plate, az, ax + 1 - gap, y + plate + 0.02, az + 0.04, own.rim);
-      b.box(ax, y + plate, az + 1 - gap - 0.04, ax + 1 - gap, y + plate + 0.02, az + 1 - gap, own.rim);
-      b.box(ax, y + plate, az, ax + 0.04, y + plate + 0.02, az + 1 - gap, own.rim);
-      b.box(ax + 1 - gap - 0.04, y + plate, az, ax + 1 - gap, y + plate + 0.02, az + 1 - gap, own.rim);
-      // The small pot, and its soil.
-      const px0 = x0 + c + 0.27;
-      const pz0 = z0 + r + 0.1;
-      b.box(px0, y + plate, pz0, px0 + 0.46, y + plate + potH, pz0 + 0.44, own.pot);
-      b.box(px0 + 0.05, y + plate + potH, pz0 + 0.05, px0 + 0.41, y + plate + potH + 0.012, pz0 + 0.39, SOIL, { skip: '-y' });
-      // The number, painted on the plate in front of the pot.
-      addPixelText(b, String(c), { x: x0 + c + 0.5, z: z0 + r + 0.74, y: y + plate + 0.02, px: 0.07, pz: 0.058, h: 0.014, color: own.ink });
-    }
-  }
-  if (rows > 1) for (let r = 0; r < rows; r += 1) addPixelText(b, String(r), { x: x0 - 0.3, z: z0 + r + 0.5, y: y + 0.01, px: 0.07, pz: 0.07, h: 0.012, color: own.ink });
-  return { soilTop: y + plate + potH + 0.012 };
-}
-
-/**
- * The strip's boxes and where its crops stand: `soilTop` is the height the crop field starts at.
- * `look` 1, 2 or 3; `island` the island's id (look 3 takes its material from it).
- */
-export function buildStrip(look, island, frame) {
-  if (!STRIP_LOOKS[look]) throw new Error(`unknown lesson strip look "${look}"`);
+/** The strip's boxes and where its crops stand: `soilTop` is the height the crop field starts at. */
+export function buildStrip(frame) {
   const builder = new GeoBuilder();
-  const { soilTop } = look === 1 ? buildPlanter(builder, frame) : look === 2 ? buildGround(builder, frame) : buildOwn(builder, frame, island);
+  const { soilTop } = buildPlanter(builder, frame);
   return { builder, soilTop };
 }

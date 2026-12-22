@@ -4,7 +4,7 @@ import { Emitter, Timeline, Tweens } from "@/components/world/blocky/shared/util
 import type { WorldContext } from "@/components/world/blocky/world.mjs";
 import { createLessonStrip } from "@/components/world/host/lessonStrip";
 import type { IslandStage, IslandWorld } from "@/components/world/host/islandScene";
-import { routeOf, stripFrameOf, stripLookOf } from "@/components/world/host/stripDecision";
+import { routeOf, stripFrameOf } from "@/components/world/host/stripDecision";
 import { buildRunReplay } from "@/components/world/run/useRunReplay";
 
 const PLACE = Object.freeze({ x0: -5, z0: 8.5, y: 0 });
@@ -32,20 +32,6 @@ describe("the strip's tiles", () => {
   });
 });
 
-describe("the look the address asks for", () => {
-  it("is look 1 outside development and without an option", () => {
-    expect(stripLookOf("?opt=strip-2", false)).toBe(1);
-    expect(stripLookOf("?step=B2.4.3/watch", true)).toBe(1);
-    expect(stripLookOf("?opt=numbers-1", true)).toBe(1);
-  });
-  it("reads looks 2 and 3 and the off switch in development, and throws on an unknown one", () => {
-    expect(stripLookOf("?opt=strip-2", true)).toBe(2);
-    expect(stripLookOf("?x=1&opt=strip-3", true)).toBe(3);
-    expect(stripLookOf("?opt=strip-off", true)).toBe("off");
-    expect(() => stripLookOf("?opt=strip-4", true)).toThrow("unknown lesson strip look");
-  });
-});
-
 function setup() {
   const scene = new Scene();
   const tweens = new Tweens();
@@ -64,7 +50,7 @@ function setup() {
   const world = { bossy, materials: { block: new MeshBasicMaterial(), bit: new MeshBasicMaterial() } } as unknown as IslandWorld;
   const ctx = { scene, bus: new Emitter(), tweens, timeline: new Timeline() } as unknown as WorldContext;
   const resets = vi.fn();
-  const strip = createLessonStrip({ scene, ctx, world, tweens, islandId: "market-town", place: PLACE, look: 1, reduced: true, resetVictory: resets, returnToField: vi.fn() });
+  const strip = createLessonStrip({ scene, ctx, world, tweens, islandId: "market-town", place: PLACE, reduced: true, resetVictory: resets, returnToField: vi.fn() });
   const inner = { sync: vi.fn(), busy: false } satisfies IslandStage;
   return { scene, ctx, bossy, bossyState, places, strip, stage: strip.wrap(inner), inner, tweens };
 }
@@ -83,7 +69,7 @@ describe("the strip in front of an island's stage", () => {
     const { stage, inner, ctx, strip, bossyState } = setup();
     strip.hold({ width: 6, height: 1 });
     expect(strip.shown).toBe(true);
-    expect(ctx.field).toMatchObject({ x0: -5, z0: 8.5, cols: 6, rows: 1 });
+    expect(ctx.field).toMatchObject({ x0: -5, z0: 8.5, cols: 6, rows: 1, ownNumbers: true });
     expect([bossyState.x, bossyState.z, bossyState.baseY]).toEqual([-4.5, 9, 0]);
     stage.sync(clockOf(6, 1), null, 0, true, false);
     expect(inner.sync).not.toHaveBeenCalled();

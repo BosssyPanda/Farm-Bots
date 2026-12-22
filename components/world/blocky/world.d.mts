@@ -23,7 +23,8 @@ export interface WorldContext {
   rig: Pick<Rig, 'addTrauma'> | null;
   renderer: { getPixelRatio(): number };
   /** Written by createWorld: the field's origin and size in metres and tiles. */
-  field?: { x0: number; z0: number; cols: number; rows: number };
+  /** `ownNumbers`: the field draws its own tile numbers (the lesson strip's planter box), so nothing else may paint a second set. */
+  field?: { x0: number; z0: number; cols: number; rows: number; ownNumbers?: boolean };
   /** Written by createWorld: named points in metres. */
   points: Record<string, THREE.Vector3>;
   env?: Env;

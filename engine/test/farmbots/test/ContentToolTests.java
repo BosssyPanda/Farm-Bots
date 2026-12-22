@@ -221,7 +221,7 @@ final class ContentToolTests {
             Plan plan = Plan.parse(plan(2, 1, 1, objective(SPROUT, program("solution", "solution", "pass", sproutSolution()))));
             for (String mode : List.of(ContentTool.LINT, ContentTool.VERIFY)) {
                 ToolReport report = ContentTool.check(mode, plan, Content.registry(), features);
-                equal(List.of("first-sprout: unlocks java.treemap, which the AllowList does not know (it knows java.arraylist, java.hashmap, "
+                equal(List.of("first-sprout: unlocks java.treemap, which the AllowList does not know (it knows java.arraylist, java.files, java.hashmap, "
                         + "java.hashset); fix the id in spec.json's unlocks"), problems(report), mode);
                 equal(List.of(), report.verdicts(), mode + ": nothing runs");
             }

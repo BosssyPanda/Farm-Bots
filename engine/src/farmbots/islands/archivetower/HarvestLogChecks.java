@@ -31,7 +31,7 @@ public final class HarvestLogChecks implements ObjectiveChecks {
     private static final String LOG = "log.txt";
     private static final String TOTAL = "Total: ";
     private static final int MISSING = -1;
-    private static final String[] FILE_NAMES = {"harvest.txt", "monday.txt", "tuesday.txt", "friday.txt"};
+    private static final List<String> FILE_NAMES = List.of("harvest.txt", "monday.txt", "tuesday.txt", "friday.txt");
     private static final int MOST_HARVESTS = 6;
     private static final int MOST_PER_HARVEST = 40;
     private static final int MOST_OLD_LINES = 3;
@@ -47,7 +47,7 @@ public final class HarvestLogChecks implements ObjectiveChecks {
 
     @Override
     public Case makeCase(CaseRng rng, int index) {
-        String name = FILE_NAMES[rng.nextInt(FILE_NAMES.length)];
+        String name = FILE_NAMES.get(rng.nextInt(FILE_NAMES.size()));
         boolean missing = index == MISSING_DAY || index == MISSING_WITH_LOG_DAY || index > OLD_LOG_DAY && rng.nextInt(ONE_MISSING_IN) == 0;
         int harvests = index == EMPTY_DAY ? 0 : index == NO_LOG_DAY ? 1 : index == OLD_LOG_DAY ? 3 : rng.nextInt(1, MOST_HARVESTS + 1);
         int oldLines = index == MISSING_DAY || index == EMPTY_DAY || index == NO_LOG_DAY ? 0 : index == MISSING_WITH_LOG_DAY ? 2

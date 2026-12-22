@@ -235,13 +235,17 @@ final class KeyMaker {
             comma = ",";
         }
         Envelope.VisibleCall call = harness.visibleCall();
-        out.append("},\"files\":{");
-        comma = "";
-        for (Map.Entry<String, String> file : session.folder().snapshot().entrySet()) {
-            out.append(comma).append(JsonOut.quote(file.getKey())).append(':').append(JsonOut.quote(file.getValue()));
-            comma = ",";
+        out.append('}');
+        if (!session.folder().snapshot().isEmpty()) {
+            out.append(",\"files\":{");
+            comma = "";
+            for (Map.Entry<String, String> file : session.folder().snapshot().entrySet()) {
+                out.append(comma).append(JsonOut.quote(file.getKey())).append(':').append(JsonOut.quote(file.getValue()));
+                comma = ",";
+            }
+            out.append('}');
         }
-        out.append("},\"returned\":").append(call == null || call.returned() == null ? "null" : JsonOut.quote(call.returned())).append('}');
+        out.append(",\"returned\":").append(call == null || call.returned() == null ? "null" : JsonOut.quote(call.returned())).append('}');
         return out.toString();
     }
 

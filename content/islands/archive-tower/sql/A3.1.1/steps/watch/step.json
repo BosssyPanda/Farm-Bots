@@ -1,0 +1,69 @@
+{
+  "id": "A3.1.1/watch",
+  "kind": "watch",
+  "concept": "A3.1.1",
+  "title": "Tables Hold the Facts",
+  "mode": "write",
+  "goal": "A relational database keeps its facts in tables that link to each other. Watch 2 statements: the first adds a column to the patch table, and the second fills it for 1 row.",
+  "diagram": {
+    "tables": [
+      {
+        "name": "patch",
+        "columns": [
+          {
+            "name": "id",
+            "key": "primary"
+          },
+          {
+            "name": "name"
+          },
+          {
+            "name": "acres"
+          }
+        ]
+      },
+      {
+        "name": "harvest",
+        "columns": [
+          {
+            "name": "id",
+            "key": "primary"
+          },
+          {
+            "name": "patch_id",
+            "key": "foreign"
+          },
+          {
+            "name": "crop"
+          },
+          {
+            "name": "day"
+          },
+          {
+            "name": "bushels"
+          }
+        ]
+      }
+    ],
+    "lines": [
+      {
+        "from": "harvest.patch_id",
+        "to": "patch.id"
+      }
+    ]
+  },
+  "beats": [
+    {
+      "mark": "ALTER TABLE patch",
+      "say": "A table is a grid: 1 row for each patch, and each row is 1 record. Each column holds 1 kind of fact, such as name or acres. ALTER TABLE changes the design of a table."
+    },
+    {
+      "mark": "ADD COLUMN soil TEXT",
+      "say": "Every row of a table has the same columns, so the new column soil is added to all patches. The other patches keep an empty soil until someone fills it."
+    },
+    {
+      "mark": "WHERE id = 2",
+      "say": "UPDATE changes a row that is already there, and WHERE picks it. The column id is the primary key: no 2 patches share a value, so id 2 finds exactly 1 row."
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "id": "A3.2.4/tweak",
+  "kind": "tweak",
+  "concept": "A3.2.4",
+  "title": "Point at the Right Table",
+  "mode": "write",
+  "goal": "The column barn_id of tool must be a foreign key to the barn table. This one points at the wrong table. Change 1 word.",
+  "hints": [
+    "Look at the word after REFERENCES. It names the table that the key points at."
+  ],
+  "orderBy": []
+}

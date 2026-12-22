@@ -1,0 +1,3 @@
+-- Table crate: id is the key, label is text,
+-- patch_id is a whole number and a foreign key to patch.id.
+-- Write the CREATE TABLE statement.

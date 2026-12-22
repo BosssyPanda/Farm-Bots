@@ -1,0 +1,3 @@
+CREATE TABLE barn (id INTEGER PRIMARY KEY, name TEXT);
+INSERT INTO barn (name) VALUES ('Red Barn');
+SELECT * FROM barn

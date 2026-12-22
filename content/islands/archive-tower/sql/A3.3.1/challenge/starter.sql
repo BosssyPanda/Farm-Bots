@@ -1,0 +1,3 @@
+-- 1. Build the table barn: id is the key, name is text.
+-- 2. Add the barn Red Barn.
+-- 3. Add a column barn_id to patch: a whole number.

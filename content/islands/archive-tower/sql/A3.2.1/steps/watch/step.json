@@ -1,0 +1,69 @@
+{
+  "id": "A3.2.1/watch",
+  "kind": "watch",
+  "concept": "A3.2.1",
+  "title": "Read the Physical Schema",
+  "mode": "read",
+  "goal": "A schema is the design of a database. Watch the Archive show the physical schema of the harvest table: the real table as the database builds it, with its types and keys.",
+  "diagram": {
+    "tables": [
+      {
+        "name": "patch",
+        "columns": [
+          {
+            "name": "id",
+            "key": "primary"
+          },
+          {
+            "name": "name"
+          },
+          {
+            "name": "acres"
+          }
+        ]
+      },
+      {
+        "name": "harvest",
+        "columns": [
+          {
+            "name": "id",
+            "key": "primary"
+          },
+          {
+            "name": "patch_id",
+            "key": "foreign"
+          },
+          {
+            "name": "crop"
+          },
+          {
+            "name": "day"
+          },
+          {
+            "name": "bushels"
+          }
+        ]
+      }
+    ],
+    "lines": [
+      {
+        "from": "harvest.patch_id",
+        "to": "patch.id"
+      }
+    ]
+  },
+  "beats": [
+    {
+      "mark": "SELECT sql",
+      "say": "The Archive keeps the text that built each table. The column sql holds that text."
+    },
+    {
+      "mark": "FROM sqlite_master",
+      "say": "sqlite_master is the Archive's own list of its tables. Every table has a row in it."
+    },
+    {
+      "mark": "WHERE name = 'harvest'",
+      "say": "WHERE picks the harvest row. The text shows the types INTEGER and TEXT and the keys: the physical schema. The picture shows the logical schema: tables, columns and keys, the same for any database program."
+    }
+  ]
+}

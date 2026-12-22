@@ -1,0 +1,82 @@
+{
+  "id": "who-worked-where",
+  "title": "Who Worked Where",
+  "mode": "read",
+  "goal": "Show each patch name with the name of each helper who worked on it.",
+  "orderBy": [],
+  "diagram": {
+    "tables": [
+      {
+        "name": "patch",
+        "columns": [
+          {
+            "name": "id",
+            "key": "primary"
+          },
+          {
+            "name": "name"
+          },
+          {
+            "name": "acres"
+          }
+        ]
+      },
+      {
+        "name": "helper",
+        "columns": [
+          {
+            "name": "id",
+            "key": "primary"
+          },
+          {
+            "name": "name"
+          }
+        ]
+      },
+      {
+        "name": "shift",
+        "columns": [
+          {
+            "name": "id",
+            "key": "primary"
+          },
+          {
+            "name": "helper_id",
+            "key": "foreign"
+          },
+          {
+            "name": "patch_id",
+            "key": "foreign"
+          },
+          {
+            "name": "day"
+          }
+        ]
+      }
+    ],
+    "lines": [
+      {
+        "from": "shift.helper_id",
+        "to": "helper.id"
+      },
+      {
+        "from": "shift.patch_id",
+        "to": "patch.id"
+      }
+    ]
+  },
+  "hints": [
+    "Start from the link table shift. It joins to patch and to helper, with 1 JOIN line for each.",
+    "Link shift.patch_id to patch.id, and shift.helper_id to helper.id. Select the patch name first.",
+    "SELECT patch.name, helper.name\nFROM shift\nJOIN patch ON shift.________ = patch.id\nJOIN helper ON shift.________ = helper.id"
+  ],
+  "ib": {
+    "primary": "A3.2.2",
+    "secondary": [],
+    "subskills": [
+      "entities, attributes and relationships",
+      "one-to-many and many-to-many cardinality",
+      "a link table holds 2 foreign keys"
+    ]
+  }
+}

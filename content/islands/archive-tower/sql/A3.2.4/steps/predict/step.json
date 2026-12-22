@@ -1,0 +1,36 @@
+{
+  "id": "A3.2.4/predict",
+  "kind": "predict",
+  "concept": "A3.2.4",
+  "title": "Many Rows, One Patch",
+  "mode": "read",
+  "goal": "This query lists the harvests whose foreign key patch_id is 1.",
+  "question": {
+    "text": "How many harvests point at patch 1?",
+    "form": "choices",
+    "measure": {
+      "kind": "row-count"
+    },
+    "choices": [
+      {
+        "text": "1 harvest",
+        "value": 1,
+        "slip": "1 is how many patches have id 1. A foreign key value can repeat, so many harvests can point at 1 patch."
+      },
+      {
+        "text": "2 harvests",
+        "value": 2,
+        "slip": "Count the rows with patch_id 1 again."
+      },
+      {
+        "text": "3 harvests",
+        "value": 3
+      },
+      {
+        "text": "4 harvests",
+        "value": 4,
+        "slip": "That is 1 too many. Check the patch_id of each row."
+      }
+    ]
+  }
+}

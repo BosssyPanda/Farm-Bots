@@ -1,0 +1,79 @@
+{
+  "id": "A3.2.2/watch",
+  "kind": "watch",
+  "concept": "A3.2.2",
+  "title": "Boxes and Lines",
+  "mode": "read",
+  "goal": "An entity relationship diagram, or ER diagram, draws a database as boxes and lines. Watch the shift table, which links helpers to patches.",
+  "diagram": {
+    "tables": [
+      {
+        "name": "patch",
+        "columns": [
+          {
+            "name": "id",
+            "key": "primary"
+          },
+          {
+            "name": "name"
+          },
+          {
+            "name": "acres"
+          }
+        ]
+      },
+      {
+        "name": "helper",
+        "columns": [
+          {
+            "name": "id",
+            "key": "primary"
+          },
+          {
+            "name": "name"
+          }
+        ]
+      },
+      {
+        "name": "shift",
+        "columns": [
+          {
+            "name": "id",
+            "key": "primary"
+          },
+          {
+            "name": "helper_id",
+            "key": "foreign"
+          },
+          {
+            "name": "patch_id",
+            "key": "foreign"
+          },
+          {
+            "name": "day"
+          }
+        ]
+      }
+    ],
+    "lines": [
+      {
+        "from": "shift.helper_id",
+        "to": "helper.id"
+      },
+      {
+        "from": "shift.patch_id",
+        "to": "patch.id"
+      }
+    ]
+  },
+  "beats": [
+    {
+      "mark": "SELECT *",
+      "say": "The diagram has 3 boxes: patch, helper and shift. A box is an entity, a kind of thing the farm keeps facts about. Its columns are its attributes: the facts kept about it."
+    },
+    {
+      "mark": "FROM shift",
+      "say": "Each row of shift says that 1 helper worked on 1 patch on 1 day. The 2 lines are relationships: shift.helper_id points at helper.id, and shift.patch_id points at patch.id."
+    }
+  ]
+}

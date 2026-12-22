@@ -1,0 +1,4 @@
+-- helper: id is the key, name is text.
+-- shift: id is the key, helper_id points at helper.id,
+-- patch_id points at patch.id, and day is a whole number.
+-- Then add the helper Pip, and a shift of Pip on patch 2 on day 14.

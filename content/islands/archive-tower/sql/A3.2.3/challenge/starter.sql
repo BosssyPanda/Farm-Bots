@@ -1,0 +1,3 @@
+-- Table sale: id is the key, crop is text, bushels is a whole number,
+-- price has decimals, and sold_on is a day.
+-- Then add this sale: Corn, 12 bushels, price 2.75, day 2026-06-02.

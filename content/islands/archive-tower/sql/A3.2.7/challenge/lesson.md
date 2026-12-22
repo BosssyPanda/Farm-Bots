@@ -2,7 +2,7 @@
 
 The Archive keeps 2 tables. `patch` lists each patch with its `id`, `name` and `acres`. `harvest` lists each harvest with its `patch_id`, `patch_name`, `crop` and `bushels`.
 
-`patch_name` in `harvest` is a copy of the name in `patch`. The copy makes reports fast, because they need no JOIN. It also means that every change to a name must reach every copy. Only the name is copied: the acres live in `patch` alone.
+`patch_name` in `harvest` is a copy of the name in `patch`. The copy makes reports fast, because they need no JOIN. It also means that every change to a name must reach every copy. Only the name is copied: the acres live in `patch` alone. Copy a fact only when it is read very often and changes rarely.
 
 Patch 4 changes:
 

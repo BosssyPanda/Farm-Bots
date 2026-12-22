@@ -351,7 +351,7 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
         patch({ solved: true, states, lines: [{ kind: "ok", text: FILL_RIGHT_LINE, xp }] });
       } else {
         const wrong = result.blanks.flatMap((blank, i) => (blank.right || blank.line === null ? [] : [{ kind: "bad" as const, text: blankLine(i + 1, blank.typed, blank.line) }]));
-        patch({ states, wrongChecks: active.wrongChecks + 1, lines: [...active.lines, ...wrong] });
+        patch({ states, wrongChecks: active.wrongChecks + 1, lines: wrong });
         const badFile = fileOfBlank(step.files, result.blanks.findIndex((blank) => !blank.right));
         if (badFile !== null) setChosenTab({ stepId: step.id, name: badFile });
       }

@@ -15,12 +15,13 @@
   overflow-x: auto;
 }
 .inner { position: relative; }
-.probe { position: absolute; visibility: hidden; white-space: pre; font: 700 var(--f, 17px) / 1 var(--mono); pointer-events: none; }
+.probe { position: absolute; visibility: hidden; white-space: pre; font: 700 var(--f, 17px) / 1 var(--mono); pointer-events: none; font-variant-ligatures: none; }
 
 .row + .row { margin-top: 10px; }
 .code {
   margin: 0;
   font: 700 var(--f, 17px) / 1.5 var(--mono);
+  font-variant-ligatures: none;
   white-space: pre;
   color: #2B1D14;
   user-select: text;

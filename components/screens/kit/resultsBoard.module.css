@@ -96,6 +96,7 @@
 }
 .call {
   margin: 0;
+  font-variant-ligatures: none;
   font-family: var(--mono);
   font-size: 17px;
   font-weight: 700;
@@ -130,6 +131,7 @@
 .value {
   min-width: 0;
   margin: 0;
+  font-variant-ligatures: none;
   font-family: var(--mono);
   font-size: 18px;
   font-weight: 700;

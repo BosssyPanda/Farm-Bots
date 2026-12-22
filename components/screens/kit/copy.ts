@@ -86,6 +86,12 @@ export const KIT_COPY = {
   fillFirst: "Fill every blank to check them.",
   /** DRAFT: the head note over the code. */
   readOnly: "Read only",
+  /** APPROVED (founder, 2026-12-22, "Use them all (rec)"): the Watch line once the last line has run. */
+  allLinesRan: "All the lines have run.",
+  /** APPROVED (same answer): a Fill blank that differs from an accepted form only in capitals. */
+  capitalsOnly: "Java is exact about capital letters.",
+  /** APPROVED (same answer): a Fill blank with brackets, a dot or a semicolon typed around an accepted name. */
+  wrapped: "The brackets are already in the code. Type only the name.",
   /** DRAFT: the Predict choices' group name. */
   choicesGroup: "Choices",
   /** DRAFT: the walk's accessible name. */

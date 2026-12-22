@@ -223,7 +223,7 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge }: Les
       if (choice === undefined) return;
       if (checkPredict(picked, step.question.right).right) {
         const xp = complete(solvedOnTry(active.wrongChecks));
-        patch({ solved: true, lines: [...active.lines, { kind: "ok", text: predictRightLine(choice.text), xp }] });
+        patch({ solved: true, lines: [{ kind: "ok", text: predictRightLine(choice.text), xp }] });
       } else {
         patch({ picked: null, struck: [...active.struck, picked], wrongChecks: active.wrongChecks + 1, lines: [...active.lines, { kind: "bad", text: `${choice.text} ${choice.slip ?? ""}`.trim() }] });
       }
@@ -234,7 +234,7 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge }: Les
       const states = result.blanks.map((blank): BlankState => (blank.right ? "ok" : "bad"));
       if (result.right) {
         const xp = complete(solvedOnTry(active.wrongChecks));
-        patch({ solved: true, states, lines: [...active.lines, { kind: "ok", text: FILL_RIGHT_LINE, xp }] });
+        patch({ solved: true, states, lines: [{ kind: "ok", text: FILL_RIGHT_LINE, xp }] });
       } else {
         const wrong = result.blanks.flatMap((blank, i) => (blank.right || blank.line === null ? [] : [{ kind: "bad" as const, text: blankLine(i + 1, blank.typed, blank.line) }]));
         patch({ states, wrongChecks: active.wrongChecks + 1, lines: [...active.lines, ...wrong] });
@@ -255,7 +255,7 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge }: Les
           ? null
           : lineAt(step.frameLines ?? [], replayIndex)
         : (litLines[Math.min(active.lit, litLines.length - 1)] ?? null);
-  const watchLines: readonly ResultLine[] = step.kind === "watch" && active.played ? [{ kind: "info", text: litLine === null ? step.goal : lineRunning(litLine) }] : [];
+  const watchLines: readonly ResultLine[] = step.kind === "watch" && active.played ? [{ kind: "info", text: watchEnded ? KIT_COPY.allLinesRan : litLine === null ? step.goal : lineRunning(litLine) }] : [];
   const lines = step.kind === "watch" ? watchLines : active.lines;
   const needsPick = step.kind === "predict" && !active.solved && active.picked === null;
   const needsFill = step.kind === "fill" && !active.solved && active.values.some((value) => value.trim() === "");

@@ -1,8 +1,11 @@
 /**
  * Answer checking for the lesson steps the browser runs (docs/design/step-screen-data.md on m1-foundation): pure, no stores.
  * Predict: right when the picked index equals the key. Fill: a typed form (trimmed at both ends) that equals an accepted form
- * exactly is right, case included; a listed wrong form shows its reason; any other text shows the blank's "otherwise" line.
+ * exactly is right, case included; a listed wrong form shows its reason; a form that differs only in capitals, or that has
+ * brackets, a dot or a semicolon around an accepted name, shows its approved line (founder, 2026-12-22); any other text shows
+ * the blank's "otherwise" line.
  */
+import { KIT_COPY } from "@/components/screens/kit/copy";
 import type { LessonBlank } from "@/lib/ui/lessonSteps";
 
 /** One blank in the file text: 8 underscores. */
@@ -28,7 +31,21 @@ export function checkBlank(blank: LessonBlank, value: string): BlankCheck {
   const typed = value.trim();
   if (blank.accepted.includes(typed)) return { right: true, line: null, typed };
   const listed = blank.wrong.find((wrong) => wrong.form === typed);
-  return { right: false, line: listed === undefined ? blank.otherwise : listed.reason, typed };
+  if (listed !== undefined) return { right: false, line: listed.reason, typed };
+  return { right: false, line: nearMiss(blank, typed) ?? blank.otherwise, typed };
+}
+
+/** Brackets, a dot or a semicolon at either end of what was typed. */
+const WRAPPING = /^[()[\]{}.;]+|[()[\]{}.;]+$/g;
+
+/** The approved line for a typed form that is an accepted name in the wrong capitals or with wrapping; null for any other text. */
+function nearMiss(blank: LessonBlank, typed: string): string | null {
+  const lower = typed.toLowerCase();
+  if (blank.accepted.some((form) => form.toLowerCase() === lower)) return KIT_COPY.capitalsOnly;
+  const bare = typed.replace(WRAPPING, "");
+  if (bare === typed || bare === "") return null;
+  const bareLower = bare.toLowerCase();
+  return blank.accepted.some((form) => form.toLowerCase() === bareLower) ? KIT_COPY.wrapped : null;
 }
 
 export interface FillCheck {

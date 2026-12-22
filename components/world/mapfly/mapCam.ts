@@ -36,6 +36,8 @@ export interface MapCam {
   readonly orbit: Orbit;
   /** Stands the camera on this close view at once. */
   reset(close: Orbit): void;
+  /** The window changed size: only the distance follows the new close view; the turn the player gave stays. */
+  refit(close: Orbit): void;
   /** `drone` false (reduced motion): no drone shot, a drag still works. */
   update(dt: number, drone: boolean): void;
   /** True while a finger of the player is on the island or its run-out is still turning it. */
@@ -70,6 +72,9 @@ export function createMapCam(): MapCam {
       idle = Infinity;
       velAz = 0;
       velEl = 0;
+    },
+    refit(close) {
+      base.distance = close.distance;
     },
     update(dt, drone) {
       clock += dt;

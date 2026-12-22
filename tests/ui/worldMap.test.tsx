@@ -2,6 +2,7 @@ import { act, fireEvent, screen, waitFor, within } from "@testing-library/react"
 import { renderWithKit as render } from "./lib/fixtureKitProvider";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import MapPage, { metadata } from "@/app/map/page";
+import { MapSky } from "@/components/world/map/MapSky";
 import { MAP_COPY, islandLinkName } from "@/components/screens/map/copy";
 import { WHEEL_QUIET_MS, wheelWay } from "@/components/screens/map/useMapSteering";
 import { useMapView } from "@/lib/stores/mapView";
@@ -125,6 +126,15 @@ describe("Play", () => {
     fireEvent.click(link);
     expect(router.push).not.toHaveBeenCalled();
     expect(map().phase).toBe("flying");
+  });
+
+  it("tells the 3D map which islands are closed (the same ones the signs call closed)", async () => {
+    openMap({ soon: true });
+    await screen.findByRole("heading", { name: "Home Farm" });
+    const closed = useMapView.getState().closed;
+    expect(closed).not.toContain("home-farm");
+    expect(closed).toContain("market-town");
+    expect(closed).toHaveLength(ISLAND_IDS.length - 1);
   });
 
   it("is missing on a closed island, which shows the lock and Coming soon", async () => {
@@ -252,6 +262,47 @@ describe("the keys", () => {
     expect(map().to).toBe("clockwork-workshop");
   });
 
+  it("1 to 9 fly straight to that island, in 1 flight whatever the distance", () => {
+    openMap();
+    press("7");
+    expect(map()).toMatchObject({ phase: "flying", to: "windmill-works", wish: null });
+    press("0");
+    press("x");
+    expect(map().wish).toBeNull();
+  });
+
+  it("Enter plays the island on show once; with the Play link focused only the link acts, never both", async () => {
+    openMap();
+    press("Enter");
+    expect(router.push).toHaveBeenCalledExactlyOnceWith("/island/home-farm");
+    expect(map().phase).toBe("entering");
+    press("Enter");
+    expect(router.push).toHaveBeenCalledTimes(1);
+  });
+
+  it("leaves Enter to a focused button or link, and does nothing on a closed island", async () => {
+    openMap();
+    const link = await waitFor(() => {
+      const found = playLink();
+      if (!found) throw new Error("no Play yet");
+      return found;
+    });
+    press("Enter", link);
+    expect(router.push).not.toHaveBeenCalled();
+    press("Enter", numberButton(2));
+    expect(router.push).not.toHaveBeenCalled();
+  });
+
+  it("does not play a closed island with Enter", async () => {
+    openMap({ soon: true });
+    act(() => map().goTo("market-town"));
+    land();
+    await screen.findByRole("heading", { name: "Market Town" });
+    press("Enter");
+    expect(router.push).not.toHaveBeenCalled();
+    expect(map().phase).toBe("here");
+  });
+
   it("stays quiet while a text field has the focus, and at the end of the line", () => {
     openMap();
     const input = document.createElement("input");
@@ -283,5 +334,40 @@ describe("reduced motion", () => {
     act(() => map().goTo("market-town"));
     land();
     expect(await screen.findByRole("heading", { name: "Market Town" })).toBeInTheDocument();
+  });
+});
+
+describe("Back and a direct open", () => {
+  it("opens again on the island the player left by Play, in the opening phase, when the map comes back", () => {
+    const first = render(<MapPage />);
+    land();
+    act(() => map().goTo("harbor-warehouse"));
+    land();
+    act(() => map().enter());
+    first.unmount();
+    // the island page reports where it stands, then Back mounts the map again
+    act(() => map().visit("harbor-warehouse"));
+    render(<MapPage />);
+    expect(map()).toMatchObject({ at: "harbor-warehouse", phase: "opening" });
+    land();
+    expect(numberButton(3)).toHaveAttribute("aria-current", "true");
+  });
+});
+
+describe("without WebGL (the sky stands in for the canvas)", () => {
+  it("reports the landing at once, so the signs, the wheel and Play work on a plain sky", async () => {
+    setPlayable(...ISLAND_IDS);
+    render(
+      <>
+        <MapPage />
+        <MapSky />
+      </>,
+    );
+    expect(map().phase).toBe("here");
+    expect(await screen.findByRole("heading", { name: "Home Farm" })).toBeInTheDocument();
+    act(() => map().goTo("market-town"));
+    expect(map()).toMatchObject({ phase: "here", at: "market-town" });
+    wheel(100, 0, 5000);
+    expect(map().at).toBe("clockwork-workshop");
   });
 });

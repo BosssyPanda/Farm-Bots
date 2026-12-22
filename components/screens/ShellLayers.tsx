@@ -15,7 +15,9 @@
  * chrome and panels cover for the stage, unless the screen reports its own (worldInsets "screen").
  * Static: no motion.
  */
-import { useMemo, useRef, type CSSProperties, type ReactElement, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
+import { createContext, useContext, useMemo, useRef, type CSSProperties, type ReactElement, type ReactNode } from "react";
+import { DsRoot } from "@/components/ui/DsRoot";
 import type { ShellArrangement } from "@/lib/design/theme.mjs";
 import { selectColumnWidth, useCockpitStore } from "@/lib/stores/cockpit";
 import type { OpenIslands } from "@/lib/ui/availability";
@@ -99,8 +101,41 @@ function slotWidths(left: number | null, right: number | null): CSSProperties {
   return { "--fb-slot-left": px(left), "--fb-slot-right": px(right) } as CSSProperties;
 }
 
+/**
+ * True where the root layout's WorldHost keeps the stage mounted (the map and the island pages), so a page's own shell
+ * draws no world layer there: going from the map to an island (Play, the Map button) never unmounts the canvas, the
+ * world cache or the camera director, which is what lets the camera go down into the same running island.
+ */
+const WorldHostedContext = createContext(false);
+
+/** The pages the persistent stage lives under: /map and /island/<id>. Every other page mounts its own layer. */
+export function isHostedPath(pathname: string): boolean {
+  return pathname === "/map" || pathname.startsWith("/island/");
+}
+
+/** Mounted once by the root layout. Hosts the stage on the map and the island pages and tells their shells not to. */
+export function WorldHost({ openIslands, children }: { readonly openIslands: OpenIslands; readonly children?: ReactNode }): ReactElement {
+  const hosted = isHostedPath(usePathname());
+  return (
+    <WorldHostedContext.Provider value={hosted}>
+      {hosted && (
+        <DsRoot>
+          <div data-layer="world" className={styles.world}>
+            <LazyWorldStage openIslands={openIslands} />
+          </div>
+        </DsRoot>
+      )}
+      {/* While the stage lives here, the page shell's own backdrop is clear (shell.module.css), so the world shows through it. */}
+      <div style={{ display: "contents" }} data-world-hosted={hosted ? "true" : undefined}>
+        {children}
+      </div>
+    </WorldHostedContext.Provider>
+  );
+}
+
 export function ShellLayers(props: ShellLayersProps): ReactElement {
   const { arrangement, mainId, header, notice, world, worldInsets = "panels", contentClassName, stage = true, openIslands, children, left, right, hud } = props;
+  const hosted = useContext(WorldHostedContext);
   const headerRef = useRef<HTMLElement>(null);
   const leftRef = useRef<HTMLDivElement>(null);
   const rightRef = useRef<HTMLDivElement>(null);
@@ -141,9 +176,11 @@ export function ShellLayers(props: ShellLayersProps): ReactElement {
           <NamedSlot name="results-card">{props.resultsCard}</NamedSlot>
         </div>
       </main>
-      <div data-layer="world" className={styles.world}>
-        {stage && <LazyWorldStage openIslands={openIslands} />}
-      </div>
+      {!hosted && (
+        <div data-layer="world" className={styles.world}>
+          {stage && <LazyWorldStage openIslands={openIslands} />}
+        </div>
+      )}
     </>
   );
 }

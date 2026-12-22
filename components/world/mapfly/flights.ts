@@ -254,15 +254,18 @@ function fallFlight({ way, from, fallAt }: FlightStart): FlightRun {
   const IN = 2.7;
   const RIM_Y = -0.15;
   const eye = orbitPosition(new Vector3(), from);
-  const rim = (fall: Vector3 | null, o: Orbit, outOf: Vector3): { fall: Vector3; outward: Vector3 } => {
+  const rim = (fall: Vector3 | null, o: Orbit, outOf: Vector3, into: { fall: Vector3; outward: Vector3 }): { fall: Vector3; outward: Vector3 } => {
     // An island that names no fall: dive over the rim on the side of the map's camera, 24 m from the landmark.
-    const f = fall !== null ? fall.clone() : new Vector3(o.tx + Math.sin(o.azimuth) * 24, -8, o.tz + Math.cos(o.azimuth) * 24);
+    const f = into.fall;
+    if (fall !== null) f.copy(fall);
+    else f.set(o.tx + Math.sin(o.azimuth) * 24, -8, o.tz + Math.cos(o.azimuth) * 24);
     outOf.set(f.x - o.tx, 0, f.z - o.tz);
     if (outOf.lengthSq() < 1) outOf.set(Math.sin(o.azimuth), 0, Math.cos(o.azimuth));
     outOf.normalize();
-    return { fall: f, outward: outOf };
+    into.outward = outOf;
+    return into;
   };
-  const old = rim(fallAt, from, new Vector3());
+  const old = rim(fallAt, from, new Vector3(), { fall: new Vector3(), outward: new Vector3() });
   const approach = new Vector3(old.fall.x, RIM_Y + 8, old.fall.z).addScaledVector(old.outward, 22);
   const lip = new Vector3(old.fall.x, RIM_Y - 3, old.fall.z);
   const startTarget = new Vector3(from.tx, from.ty, from.tz);
@@ -301,6 +304,7 @@ function fallFlight({ way, from, fallAt }: FlightStart): FlightRun {
   const arriveForward = new Vector3();
   const closeAt = new Vector3();
   const outward = new Vector3();
+  const entryBox = { fall: new Vector3(), outward };
   return {
     mid: MIST,
     giants: false,
@@ -310,7 +314,7 @@ function fallFlight({ way, from, fallAt }: FlightStart): FlightRun {
     out,
     arrive(seconds, close, to) {
       const u = clamp(seconds / IN, 0, 1);
-      const entry = rim(to.fallAt, close, outward);
+      const entry = rim(to.fallAt, close, outward, entryBox);
       const rise = easeOutCubic(clamp(u / 0.72, 0, 1));
       // The rise starts above the cloud that catches the fall's foot (y -36), so that cloud lies below the camera, never across the view.
       const y = lerp(-30, RIM_Y + 14, rise);

@@ -6,7 +6,7 @@
 import type { WebGLRenderer } from "three";
 import type { IslandId } from "@/fixtures/engine/first-pass/types";
 import { useMapView, type MapFlight, type MapWay } from "@/lib/stores/mapView";
-import type { MapDirector } from "./mapDirector";
+import { closeHow, type MapDirector } from "./mapDirector";
 
 interface FrameLog {
   readonly gaps: number[];
@@ -29,6 +29,8 @@ export interface MapHands {
   hold(seconds: number | null): void;
   /** Holds the next island back this many seconds after the earliest swap time (null: no delay). */
   late(seconds: number | null): void;
+  /** The shown island's land and whole island in pixels on the canvas, through the real camera, with how its close view was made. */
+  measure(): unknown;
   state(): Record<string, unknown>;
   /** Starts timing the frames; `stop` gives the longest gap and the frames over 50 ms. */
   timeStart(): void;
@@ -73,6 +75,7 @@ function ensure(): MapHands {
     enter: () => useMapView.getState().enter(),
     hold: () => undefined,
     late: () => undefined,
+    measure: () => null,
     state: () => ({ store: { ...useMapView.getState(), order: undefined } }),
     timeStart: () => undefined,
     slow: () => [],
@@ -127,6 +130,11 @@ export function installMapHands(director: MapDirector, invalidate: () => void, g
       invalidate();
     },
     late: (seconds: number | null) => director.late(seconds),
+    measure: () => {
+      const box = gl.domElement.getBoundingClientRect();
+      const m = director.measure(box.width, box.height);
+      return m === null ? null : { ...m, how: closeHow };
+    },
     state: () => ({ ...director.state, store: { ...useMapView.getState(), order: undefined }, calls: gl.info.render.calls }),
     slow: () => slowFrames,
     timeStart: () => {

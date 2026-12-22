@@ -4,7 +4,7 @@
  * page, the flights between 2 islands) and tells the store when an island has arrived. It runs each frame inside the
  * stage's frame loop, around the shown island's tick. It never builds an island: the stage hands it the runtimes.
  */
-import { Color, Fog, Vector3, type Light, type Object3D, type PerspectiveCamera, type Scene } from "three";
+import { Color, Fog, ShaderMaterial, Vector3, type Light, type Mesh, type Object3D, type PerspectiveCamera, type Scene } from "three";
 import { heroPoseOf } from "@/components/world/blocky/shared/camera.mjs";
 import type { BlockyRuntime } from "@/components/world/host/blockyRuntime";
 import { blockySceneOf } from "@/components/world/islands/blockyScenes";
@@ -12,7 +12,9 @@ import { useMapView, type MapFlight, type MapWay } from "@/lib/stores/mapView";
 import { closeOrbit, createMapCam, type MapCam } from "./mapCam";
 import { blendPose, clamp, copyPose, easeInOutCubic, lerp, makePose, orbitPose, readCamera, smooth, writeCamera, type Orbit } from "./camPose";
 import { createFlightBossy, type FlightBossy } from "./flightBossy";
+import { createClosedMist, MIST_FOG, type ClosedMist } from "./closedMist";
 import { createFlightFx, type FlightFx } from "./flightFx";
+import { collectFitPoints, fitClose, measureIsland, projectBounds, type FitPoints, type Measured } from "./mapFit";
 import { beginFlight, type FlightRun, type FlightStep } from "./flights";
 
 /** The camera's move between the map and an island's own page, in seconds (the brief). */
@@ -41,6 +43,9 @@ export interface DirectorInput {
   readonly tick: (runtime: BlockyRuntime, dt: number) => void;
 }
 
+/** The same input every frame, written in place by the host (no object or closure is made per frame). */
+export type MutableDirectorInput = { -readonly [K in keyof DirectorInput]: DirectorInput[K] };
+
 export interface DirectorFrame {
   /** Whose scene is drawn this frame; null: nothing is ready yet. */
   readonly drawn: BlockyRuntime | null;
@@ -58,13 +63,48 @@ export interface MapDirector {
   hold(seconds: number | null): void;
   /** Dev pictures: the next island is held back this many seconds after the earliest time it could have been swapped in (null: no delay). */
   late(seconds: number | null): void;
+  /** Picture tools: the shown island's land measured on the window through the camera as it stands (null before an island is drawn). */
+  measure(width: number, height: number): Measured | null;
   readonly state: { readonly stage: Stage; readonly flightSeconds: number; readonly blend: number; readonly drawn: string | null };
   dispose(): void;
 }
 
 /** An island's close view for this window. */
+const closeMemo = new WeakMap<BlockyRuntime, { width: number; height: number; orbit: Orbit }>();
+const fitPoints = new WeakMap<BlockyRuntime, FitPoints | null>();
+
+/** The island's silhouette points, taken once from its built scene (null: the scene has no land to measure). */
+function pointsOf(runtime: BlockyRuntime): FitPoints | null {
+  let points = fitPoints.get(runtime);
+  if (points === undefined) {
+    points = collectFitPoints(runtime.scene);
+    fitPoints.set(runtime, points);
+  }
+  return points;
+}
+
+/** How the close views were made, for the picture tools: "fitted" from the island's own points, or "span" from the hero pose's number alone (an island whose scene shows no land). */
+const tipCuts: Record<string, boolean> = {};
+const fills: Record<string, number> = {};
+export const closeHow: Record<string, "fitted" | "span"> = {};
+
 function closeOf(runtime: BlockyRuntime, width: number, height: number): Orbit {
-  return closeOrbit(heroPoseOf(blockySceneOf(runtime.islandId).camera), width, height);
+  // Made once per island and window size, then reused (it is asked for every frame of an arrival); nobody changes the returned orbit.
+  const memo = closeMemo.get(runtime);
+  if (memo !== undefined && memo.width === width && memo.height === height) return memo.orbit;
+  const hero = heroPoseOf(blockySceneOf(runtime.islandId).camera);
+  const points = pointsOf(runtime);
+  closeHow[runtime.islandId] = points === null ? "span" : "fitted";
+  let orbit: Orbit;
+  if (points === null) orbit = closeOrbit(hero, width, height);
+  else {
+    const fit = fitClose(points, hero, width, height);
+    orbit = fit.orbit;
+    tipCuts[runtime.islandId] = fit.tipCut;
+    fills[runtime.islandId] = fit.fill;
+  }
+  closeMemo.set(runtime, { width, height, orbit });
+  return orbit;
 }
 
 const tintOf = (out: Color, runtime: BlockyRuntime): Color => out.copy(runtime.env.env.fog).lerp(WHITE, 0.5 - 0.3 * runtime.env.env.night);
@@ -72,6 +112,22 @@ const tintOf = (out: Color, runtime: BlockyRuntime): Color => out.copy(runtime.e
 export function createMapDirector(camera: PerspectiveCamera): MapDirector {
   const cam: MapCam = createMapCam();
   const fx: FlightFx = createFlightFx();
+  const mist: ClosedMist = createClosedMist();
+  const mistColor = new Color();
+  const DOME_COLOURS = ["uTop", "uHorizon", "uMid", "uDeep", "uGlow", "uBelow"] as const;
+  const domes = new WeakMap<BlockyRuntime, ShaderMaterial | null>();
+  function domeOf(runtime: BlockyRuntime): ShaderMaterial | null {
+    let found = domes.get(runtime);
+    if (found === undefined) {
+      found = null;
+      runtime.scene.traverse((o) => {
+        const m = (o as Mesh).material;
+        if (found === null && m instanceof ShaderMaterial && m.uniforms.uHorizon !== undefined && m.uniforms.uBelow !== undefined) found = m;
+      });
+      domes.set(runtime, found);
+    }
+    return found;
+  }
   const rigPose = makePose();
   const mapPose = makePose();
   const finalPose = makePose();
@@ -88,6 +144,8 @@ export function createMapDirector(camera: PerspectiveCamera): MapDirector {
   const forward = new Vector3(0, 0, -1);
   let current: BlockyRuntime | null = null;
   let boundTo: string | null = null;
+  let boundW = 0;
+  let boundH = 0;
   let stage: Stage = "idle";
   let blend = 0;
   let stageTime = 0;
@@ -117,6 +175,8 @@ export function createMapDirector(camera: PerspectiveCamera): MapDirector {
   function bind(runtime: BlockyRuntime, width: number, height: number): void {
     cam.reset(closeOf(runtime, width, height));
     boundTo = runtime.islandId;
+    boundW = width;
+    boundH = height;
   }
 
   function prepareTarget(target: BlockyRuntime | null): void {
@@ -227,6 +287,15 @@ export function createMapDirector(camera: PerspectiveCamera): MapDirector {
     late(seconds) {
       lateBy = seconds;
     },
+    measure(width, height) {
+      if (current === null) return null;
+      const measured = measureIsland(current.scene, camera, width, height);
+      const points = pointsOf(current);
+      if (measured === null || points === null) return measured;
+      // What the solver predicted for the orbit the camera stands on: the two must agree.
+      const predicted = projectBounds(points.land, closeOf(current, width, height), width, height, { minX: 0, maxX: 0, minY: 0, maxY: 0 });
+      return { ...measured, tipCut: tipCuts[current.islandId] === true, fitFill: fills[current.islandId], predicted, orbit: { ...closeOf(current, width, height) }, points: points.count } as Measured;
+    },
     hold(seconds) {
       held = seconds;
       heldDone = null;
@@ -257,7 +326,16 @@ export function createMapDirector(camera: PerspectiveCamera): MapDirector {
       const drawn = current;
       if (drawn === null) return { drawn: null, moving: false };
       drawn.rig.setInput(!mapView);
+      // Signal Lighthouse: its beam softens when it points at the map's camera (the world reads this flag).
+      const lamp = (drawn.world as unknown as { beam?: { mapFade?: boolean } }).beam;
+      if (lamp !== undefined) lamp.mapFade = mapView;
       if (boundTo !== drawn.islandId) bind(drawn, width, height);
+      else if (stage === "idle" && (boundW !== width || boundH !== height)) {
+        // The window was resized while nothing flies: the camera stands at the new close distance.
+        cam.refit(closeOf(drawn, width, height));
+        boundW = width;
+        boundH = height;
+      }
       input.tick(drawn, dt);
 
       // The page blend: toward the map (1) or toward the island's own page (0).
@@ -375,6 +453,23 @@ export function createMapDirector(camera: PerspectiveCamera): MapDirector {
 
       // The camera: the island rig's pose (it has just been written), the map's, or the flight's.
       const showing = current ?? drawn;
+      // A closed island on the map: thick mist, and a slow ring of block clouds round it.
+      if (mapView && (state.closed as ReadonlyArray<string>).includes(showing.islandId)) {
+        const fog = showing.scene.fog;
+        if (fog instanceof Fog) {
+          fog.color.lerp(tintOf(mistColor, showing), 0.9);
+          fog.near = MIST_FOG.near;
+          fog.far = MIST_FOG.far;
+        }
+        mist.attach(showing.scene);
+        // The sky dome ignores fog: tint it to the mist so no purple band or hard edge shows above the floor.
+        const dome = domeOf(showing);
+        if (dome !== null && fog instanceof Fog) {
+          for (const key of DOME_COLOURS) dome.uniforms[key]?.value.copy(fog.color);
+        }
+        const middle = closeOf(showing, width, height);
+        mist.update(dt, middle.tx, middle.ty, middle.tz);
+      } else mist.detach();
       readCamera(rigPose, camera);
       rigPose.fov = RIG_FOV;
       if (step !== null) copyPose(finalPose, step.pose);
@@ -462,6 +557,7 @@ export function createMapDirector(camera: PerspectiveCamera): MapDirector {
     dispose() {
       restoreOld();
       showBossies();
+      mist.dispose();
       pilot?.dispose();
       fx.dispose();
     },

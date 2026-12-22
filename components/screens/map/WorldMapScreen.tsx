@@ -20,7 +20,7 @@ import { ArrowPlank } from "./ArrowPlank";
 import { islandLinkName } from "./copy";
 import { FlightPicker } from "./FlightPicker";
 import { IslandRow } from "./IslandRow";
-import { IslandSign } from "./IslandSign";
+import { IslandSign, usePlayIsland } from "./IslandSign";
 import { isClosed, type MapIsland } from "./mapTypes";
 import styles from "./signs.module.css";
 import { useMapSteering } from "./useMapSteering";
@@ -46,7 +46,6 @@ function startIsland(islands: readonly MapIsland[], suggested: IslandId | null):
 export function WorldMapScreen({ islands, suggested, ready = true }: WorldMapScreenProps): ReactElement {
   const { at, to, wish, way, phase, goTo } = useMapView();
   const reduced = useMotionPolicy() === "reduce";
-  useMapSteering();
 
   const orderKey = islands.map((island) => island.id).join(",");
   const start = startIsland(islands, suggested);
@@ -62,12 +61,23 @@ export function WorldMapScreen({ islands, suggested, ready = true }: WorldMapScr
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, orderKey]);
 
+  // The 3D map stands the closed islands in mist: it is told which ones the signs call closed.
+  const closedKey = islands.filter(isClosed).map((island) => island.id).join(",");
+  useEffect(() => {
+    useMapView.getState().setClosed(closedKey === "" ? [] : (closedKey.split(",") as IslandId[]));
+  }, [closedKey]);
+
   const byId = useMemo(() => new Map(islands.map((island, index) => [island.id, { island, index }])), [islands]);
   const target = wish ?? to ?? at;
   const targetIndex = target === null ? -1 : (byId.get(target)?.index ?? -1);
   const back = targetIndex > 0 ? islands[targetIndex - 1] : undefined;
   const next = targetIndex >= 0 ? islands[targetIndex + 1] : undefined;
   const shown = at !== null && phase !== "opening" && phase !== "flying" ? byId.get(at) : undefined;
+  const playIsland = usePlayIsland();
+  // Enter plays the island on show, when nothing with the focus presses itself (useMapSteering).
+  useMapSteering(() => {
+    if (shown && phase === "here" && !isClosed(shown.island)) playIsland(shown.island.id);
+  });
   const suggestedOpen = islands.find((island) => island.id === suggested && !isClosed(island))?.id ?? null;
 
   // Focus never gets lost when signs change: when the focused sign or arrow leaves, the number of the island on show takes it.
@@ -108,21 +118,12 @@ export function WorldMapScreen({ islands, suggested, ready = true }: WorldMapScr
   return (
     <WorldView>
       <div ref={layer} className={cx(kitFontVariable, styles.layer)} data-map-layer data-phase={phase}>
-        <FlightPicker />
         {back && (
           <ArrowPlank
             way={-1}
             name={back.name}
             label={islandLinkName({ ...back, suggested: back.id === suggestedOpen, comingSoon: back.availability === "coming-soon" })}
             onPress={() => goTo(back.id)}
-          />
-        )}
-        {next && (
-          <ArrowPlank
-            way={1}
-            name={next.name}
-            label={islandLinkName({ ...next, suggested: next.id === suggestedOpen, comingSoon: next.availability === "coming-soon" })}
-            onPress={() => goTo(next.id)}
           />
         )}
         <div className={styles.bottom}>
@@ -133,6 +134,15 @@ export function WorldMapScreen({ islands, suggested, ready = true }: WorldMapScr
           </div>
           <IslandRow islands={islands} current={target} suggested={suggestedOpen} onGo={goTo} buttonRef={setButton} />
         </div>
+        {next && (
+          <ArrowPlank
+            way={1}
+            name={next.name}
+            label={islandLinkName({ ...next, suggested: next.id === suggestedOpen, comingSoon: next.availability === "coming-soon" })}
+            onPress={() => goTo(next.id)}
+          />
+        )}
+        <FlightPicker />
         <p role="status" aria-live="polite" className="sr-only">
           {announce}
         </p>

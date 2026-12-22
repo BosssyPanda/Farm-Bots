@@ -1,0 +1,76 @@
+{
+  "id": "B2.2.4/tweak",
+  "kind": "tweak",
+  "concept": "B2.2.4",
+  "title": "Find the Front",
+  "wrapper": "none",
+  "goal": "The method front returns the boat at the front of the queue, without removing it. It reads the wrong index. Change 1 word to fix it. The lines above the return are correct.",
+  "hints": [
+    "The front boat is the one that has waited longest. Compare the index on the return line with head and with tail. Which one marks the front?"
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "front",
+      "params": [
+        "int[]",
+        "int",
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int[]",
+          "length": [
+            5,
+            8
+          ],
+          "min": 1,
+          "max": 9999
+        },
+        {
+          "kind": "int",
+          "min": 1,
+          "max": 2
+        },
+        {
+          "kind": "int",
+          "min": 3,
+          "max": 4
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600,
+    "pinned": {
+      "1": {
+        "args": [
+          [
+            5,
+            8,
+            3,
+            6,
+            2
+          ],
+          2,
+          2
+        ]
+      }
+    }
+  },
+  "fakes": [
+    {
+      "name": "reads-index-0",
+      "why": "Always reads index 0, the first place in the array, which holds a boat that was served already.",
+      "fails": "matches-goal"
+    }
+  ]
+}

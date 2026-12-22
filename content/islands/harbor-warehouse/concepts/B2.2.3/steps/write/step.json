@@ -1,0 +1,65 @@
+{
+  "id": "B2.2.3/write",
+  "kind": "write",
+  "concept": "B2.2.3",
+  "title": "Write isEmpty",
+  "wrapper": "none",
+  "goal": "A stack is empty when size is 0. The method isEmpty gets size. Write the 1 line that returns true when the stack is empty and false when it holds a crate.",
+  "hints": [
+    "isEmpty returns true or false. A stack is empty when size is 0, so the answer comes from a test on size.",
+    "A test such as a == b works out to true or false. Return that test straight away, in 1 line.",
+    "return size ________ 0;"
+  ],
+  "features": [],
+  "maxLines": 1,
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "isEmpty",
+      "params": [
+        "int"
+      ],
+      "returns": "boolean",
+      "args": [
+        {
+          "kind": "int",
+          "min": 0,
+          "max": 5
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600,
+    "pinned": {
+      "1": {
+        "args": [
+          0
+        ]
+      },
+      "2": {
+        "args": [
+          3
+        ]
+      }
+    }
+  },
+  "fakes": [
+    {
+      "name": "flipped-test",
+      "why": "Tests size > 0, so it returns true when the stack holds crates: the opposite answer.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "assigns-instead",
+      "why": "Writes = where the test needs ==, so it does not compile: an int is not a boolean.",
+      "fails": "compile"
+    }
+  ]
+}

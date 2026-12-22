@@ -1,0 +1,41 @@
+{
+  "id": "B2.2.3/predict",
+  "kind": "predict",
+  "concept": "B2.2.3",
+  "title": "Trace the Stack",
+  "wrapper": "strategy-body",
+  "goal": "Trace this code, which means follow it line by line. It pushes 3 crates onto a stack, then pops 1.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "question": {
+    "text": "Which crate does the pop take off?",
+    "form": "choices",
+    "measure": {
+      "kind": "watch",
+      "name": "popped"
+    },
+    "choices": [
+      {
+        "text": "4",
+        "value": 4,
+        "slip": "That crate went in first. A stack pops the crate on top, the one that went in last."
+      },
+      {
+        "text": "9",
+        "value": 9,
+        "slip": "That is index 1. A pop takes 1 off size first, so size is 2 and the pop reads index 2."
+      },
+      {
+        "text": "6",
+        "value": 6
+      },
+      {
+        "text": "2",
+        "value": 2,
+        "slip": "That is size after the pop, not a crate. Read the crate at index size."
+      }
+    ]
+  }
+}

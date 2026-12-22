@@ -1,0 +1,60 @@
+{
+  "id": "B2.2.3/fill",
+  "kind": "fill",
+  "concept": "B2.2.3",
+  "title": "Pop Every Crate",
+  "wrapper": "none",
+  "goal": "The method reversed pushes every crate, then pops them one by one into the array out. reversed of 4, 9 and 6 returns 6, 9 and 4. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "reversed",
+    "params": [
+      "int[]"
+    ],
+    "returns": "int[]",
+    "args": [
+      [
+        4,
+        9,
+        6
+      ]
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "size - 1"
+      ],
+      "wrong": [
+        {
+          "form": "size + 1",
+          "reason": "That puts a crate on. A pop takes a crate off, so size must go down by 1."
+        },
+        {
+          "form": "size",
+          "reason": "That leaves size alone, so it still points past the top crate. A pop takes 1 off size first."
+        }
+      ],
+      "otherwise": "A pop takes the top crate off the stack. Type what size becomes after a pop."
+    },
+    {
+      "accepted": [
+        "size"
+      ],
+      "wrong": [
+        {
+          "form": "size - 1",
+          "reason": "size already dropped by 1 in the line above. The popped crate sits at index size."
+        },
+        {
+          "form": "i",
+          "reason": "i counts the crates going into out. The popped crate sits at the top of the stack: index size."
+        }
+      ],
+      "otherwise": "Read the stack at the index of the crate that was just popped. Type the variable that holds that index."
+    }
+  ]
+}

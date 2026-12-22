@@ -1,0 +1,12 @@
+{
+  "id": "B2.2.3/watch",
+  "kind": "watch",
+  "concept": "B2.2.3",
+  "title": "A Stack in an Array",
+  "wrapper": "strategy-body",
+  "goal": "Watch Bossy. Bossy starts on (0, 0), and Bossy's x always equals size. A push plants a crop for 1 crate, then Bossy steps east. A pop steps Bossy west. The inspector shows what peek and pop read.",
+  "field": {
+    "width": 5,
+    "height": 1
+  }
+}

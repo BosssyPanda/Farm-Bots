@@ -3,8 +3,8 @@
   "id": "clockwork-workshop",
   "look": "placeholder",
   "anchor": {
-    "x": -12.5,
-    "z": -47
+    "x": -35,
+    "z": -37
   },
   "radius": 12.5,
   "model": null,

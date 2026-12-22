@@ -3,8 +3,8 @@
   "id": "harbor-warehouse",
   "look": "placeholder",
   "anchor": {
-    "x": -35,
-    "z": -37
+    "x": -12.5,
+    "z": -47
   },
   "radius": 12.5,
   "model": null,

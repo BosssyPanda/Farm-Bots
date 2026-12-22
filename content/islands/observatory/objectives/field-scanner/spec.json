@@ -1,6 +1,7 @@
 {
   "id": "field-scanner",
   "title": "Field Scanner",
+  "goal": "Slide a kernel over the field, then pool it.",
   "ib": {
     "primary": "A4.3.9",
     "subskills": ["slide a kernel over a grid", "sum products into a feature map", "keep the largest value of each block"]

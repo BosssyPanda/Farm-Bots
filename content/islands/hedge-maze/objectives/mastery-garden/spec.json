@@ -1,6 +1,7 @@
 {
   "id": "mastery-garden",
   "title": "Mastery Garden",
+  "goal": "Add 1 to n with a method that calls itself.",
   "ib": {
     "primary": "B2.4.5",
     "subskills": ["write a base case that stops the calls", "solve a problem from a smaller copy of itself"]

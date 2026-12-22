@@ -1,6 +1,7 @@
 {
   "id": "field-stats",
   "title": "Field Stats",
+  "goal": "Find the average score and where the best is.",
   "ib": {
     "primary": "B2.2.2",
     "subskills": ["total the elements of an array and divide by its length", "find the index of the largest element"]

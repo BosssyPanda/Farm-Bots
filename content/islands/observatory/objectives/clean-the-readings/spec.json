@@ -1,6 +1,7 @@
 {
   "id": "clean-the-readings",
   "title": "Clean the Readings",
+  "goal": "Drop, fill and rescale the sensor readings.",
   "ib": {
     "primary": "A4.2.1",
     "subskills": ["drop missing values and outliers", "fill a gap with the mean", "rescale values onto one range"]

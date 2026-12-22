@@ -1,6 +1,7 @@
 {
   "id": "fast-market",
   "title": "Fast Market",
+  "goal": "Find a price on the board with only a few looks.",
   "ib": {
     "primary": "B2.4.2",
     "subskills": ["halve a sorted search range with each read", "stop when the range is empty and report a miss"]

@@ -1,6 +1,7 @@
 {
   "id": "wind-up-carts",
   "title": "Wind-Up Carts",
+  "goal": "Build a Cart that knows its position and moves.",
   "ib": {
     "primary": "B3.1.1",
     "subskills": ["model a real thing as a class with attributes and methods", "give each object its own data", "weigh the pros and cons of object-oriented programming"]

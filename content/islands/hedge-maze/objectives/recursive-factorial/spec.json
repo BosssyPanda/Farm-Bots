@@ -1,6 +1,7 @@
 {
   "id": "recursive-factorial",
   "title": "Recursive Factorial",
+  "goal": "Multiply 1 to n with a method that calls itself.",
   "ib": {
     "primary": "B2.4.5",
     "subskills": ["write a base case that stops the calls", "combine n with the answer for n - 1"]

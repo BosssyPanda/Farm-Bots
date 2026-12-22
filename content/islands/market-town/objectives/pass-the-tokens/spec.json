@@ -1,6 +1,7 @@
 {
   "id": "pass-the-tokens",
   "title": "Pass the Tokens",
+  "goal": "Move every tile's tokens 1 place to the right.",
   "ib": {
     "primary": "B2.2.2",
     "subskills": ["move every element of an array one place along, in place", "save an element before it is written over"]

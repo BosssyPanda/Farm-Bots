@@ -1,6 +1,7 @@
 {
   "id": "wire-it-up",
   "title": "Wire It Up",
+  "goal": "List the gates that build the target circuit.",
   "ib": {
     "primary": "A1.2.5",
     "subskills": ["describe a logic diagram as a wiring list", "build a circuit from AND, OR and NOT", "trace signals through gates"]

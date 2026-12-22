@@ -1,6 +1,7 @@
 {
   "id": "blueprint-gear",
   "title": "Blueprint Gear",
+  "goal": "Build the class Gear just as the drawing says.",
   "ib": {
     "primary": "B3.1.2",
     "subskills": ["read a UML class diagram", "turn a class box into a Java class", "mark attributes and methods private or public"]

@@ -1,6 +1,7 @@
 {
   "id": "crate-ledger",
   "title": "Crate Ledger",
+  "goal": "Insert, find and remove numbers in a tree.",
   "ib": {
     "primary": "B4.1.4",
     "subskills": ["insert a value into a binary search tree", "search a tree along one path", "delete a leaf, a node with one child and a node with two", "read a tree in pre-order"]

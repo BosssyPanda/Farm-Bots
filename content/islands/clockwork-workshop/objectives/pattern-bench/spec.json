@@ -1,6 +1,7 @@
 {
   "id": "pattern-bench",
   "title": "Pattern Bench",
+  "goal": "Write a singleton, a factory and an observer.",
   "ib": {
     "primary": "B3.2.5",
     "subskills": ["make a singleton with a private constructor", "build objects in one factory method", "tell listeners when something happens", "say when a pattern helps"]

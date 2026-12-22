@@ -1,6 +1,7 @@
 {
   "id": "frost-alarm",
   "title": "Frost Alarm",
+  "goal": "Make a neuron fire, then learn from its error.",
   "ib": {
     "primary": "A4.3.8",
     "subskills": ["add up weighted inputs and a bias", "apply a step activation", "adjust weights after a mistake"]

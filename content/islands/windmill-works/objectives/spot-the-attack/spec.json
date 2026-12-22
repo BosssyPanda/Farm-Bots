@@ -1,6 +1,7 @@
 {
   "id": "spot-the-attack",
   "title": "Spot the Attack",
+  "goal": "Spot injection, script text and weak passwords.",
   "ib": {
     "primary": "A2.4.2",
     "subskills": ["search a String for a mark or a short pattern", "ignore capital and small letters when comparing", "test a password for length and digits"]

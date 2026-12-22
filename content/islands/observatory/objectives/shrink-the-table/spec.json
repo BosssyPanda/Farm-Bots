@@ -1,6 +1,7 @@
 {
   "id": "shrink-the-table",
   "title": "Shrink the Table",
+  "goal": "Merge pairs of columns and count the grid cells.",
   "ib": {
     "primary": "A4.2.3",
     "subskills": ["merge neighbouring features into one", "keep an odd column as it is", "count the cells a space of features has"]

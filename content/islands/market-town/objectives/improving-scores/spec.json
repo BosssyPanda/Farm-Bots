@@ -1,6 +1,7 @@
 {
   "id": "improving-scores",
   "title": "Improving Scores",
+  "goal": "Check if the scores improved, then average them.",
   "ib": {
     "primary": "B2.2.2",
     "subskills": ["compare each element with the one before it", "loop over part of an array, from a start index to the end"]

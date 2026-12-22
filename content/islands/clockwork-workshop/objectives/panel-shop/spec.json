@@ -1,6 +1,7 @@
 {
   "id": "panel-shop",
   "title": "Panel Shop",
+  "goal": "Write Panel and its 2 shapes, with their cost.",
   "ib": {
     "primary": "B3.2.3",
     "subskills": ["write an abstract class with an abstract method", "put shared code in the abstract class", "extend an abstract class and write its abstract method", "treat different subclasses through the abstract type"]

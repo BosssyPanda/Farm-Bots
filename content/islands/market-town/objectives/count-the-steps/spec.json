@@ -1,6 +1,7 @@
 {
   "id": "count-the-steps",
   "title": "Count the Steps",
+  "goal": "Work out how many checks each of 3 loops makes.",
   "ib": {
     "primary": "B2.4.1",
     "subskills": ["count how many times a loop body runs", "write the count as a formula in n", "spot when a count needs long"]

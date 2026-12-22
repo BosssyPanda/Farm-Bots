@@ -1,6 +1,7 @@
 {
   "id": "ones-and-zeros",
   "title": "Ones and Zeros",
+  "goal": "Turn numbers into binary and hex, and back.",
   "ib": {
     "primary": "A1.2.1",
     "subskills": ["convert decimal to binary and hexadecimal", "convert binary and hexadecimal to decimal", "use place values"]

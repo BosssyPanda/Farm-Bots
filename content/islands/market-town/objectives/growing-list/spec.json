@@ -1,6 +1,7 @@
 {
   "id": "growing-list",
   "title": "The Growing List",
+  "goal": "Keep only the weights that reach the minimum.",
   "ib": {
     "primary": "B2.2.1",
     "subskills": ["tell a fixed-size array from a growing list", "add items to an ArrayList as they pass a test", "copy a list into an array of the right size"]

@@ -61,6 +61,12 @@ export function WorldMapScreen({ islands, suggested, ready = true }: WorldMapScr
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, orderKey]);
 
+  // The 3D map stands the closed islands in mist: it is told which ones the signs call closed.
+  const closedKey = islands.filter(isClosed).map((island) => island.id).join(",");
+  useEffect(() => {
+    useMapView.getState().setClosed(closedKey === "" ? [] : (closedKey.split(",") as IslandId[]));
+  }, [closedKey]);
+
   const byId = useMemo(() => new Map(islands.map((island, index) => [island.id, { island, index }])), [islands]);
   const target = wish ?? to ?? at;
   const targetIndex = target === null ? -1 : (byId.get(target)?.index ?? -1);

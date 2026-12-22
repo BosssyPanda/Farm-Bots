@@ -128,6 +128,15 @@ describe("Play", () => {
     expect(map().phase).toBe("flying");
   });
 
+  it("tells the 3D map which islands are closed (the same ones the signs call closed)", async () => {
+    openMap({ soon: true });
+    await screen.findByRole("heading", { name: "Home Farm" });
+    const closed = useMapView.getState().closed;
+    expect(closed).not.toContain("home-farm");
+    expect(closed).toContain("market-town");
+    expect(closed).toHaveLength(ISLAND_IDS.length - 1);
+  });
+
   it("is missing on a closed island, which shows the lock and Coming soon", async () => {
     openMap({ soon: true });
     expect(await screen.findByRole("heading", { name: "Home Farm" })).toBeInTheDocument();

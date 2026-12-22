@@ -26,14 +26,14 @@ public final class NetworkReachChecks implements ObjectiveChecks {
     private static final String VPN = "isVpn";
     private static final String FAR = "farthestKind";
     private static final List<String> METHODS = List.of(KIND, VPN, FAR);
-    private static final int[] EDGES = {10, 11, 1000, 1001};
+    private static final List<Integer> EDGES = List.of(10, 11, 1000, 1001);
 
     @Override
     public Case makeCase(CaseRng rng, int index) {
         String method = METHODS.get(index % METHODS.size());
         int round = index / METHODS.size();
         if (method.equals(KIND)) {
-            int metres = round < EDGES.length ? EDGES[round] : rng.nextInt(1, 5001);
+            int metres = round < EDGES.size() ? EDGES.get(round) : rng.nextInt(1, 5001);
             return new Case(metres + " metres", Plot.of(1, 1), Call.method(KIND, Call.of(metres)));
         }
         if (method.equals(VPN)) {

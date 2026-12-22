@@ -25,8 +25,8 @@ public final class PacketPathChecks implements ObjectiveChecks {
     private static final String SWITCH = "switchPort";
     private static final String FIREWALL = "firewallAllows";
     private static final List<String> METHODS = List.of(LAYER, SWITCH, FIREWALL);
-    private static final int[] LAYERS = {1, 1, 1, 1, 2, 3, 4};
-    private static final int[] PORTS = {21, 22, 25, 53, 80, 110, 143, 443, 993, 3389};
+    private static final List<Integer> LAYERS = List.of(1, 1, 1, 1, 2, 3, 4);
+    private static final List<Integer> PORTS = List.of(21, 22, 25, 53, 80, 110, 143, 443, 993, 3389);
 
     private static int[] distinct(CaseRng rng, int[] pool, int count) {
         int[] shuffled = rng.shuffle(pool.clone());
@@ -67,7 +67,7 @@ public final class PacketPathChecks implements ObjectiveChecks {
         String method = METHODS.get(index % METHODS.size());
         int round = index / METHODS.size();
         if (method.equals(LAYER)) {
-            int device = round < LAYERS.length ? 1 + (round * 3) % LAYERS.length : rng.nextInt(1, LAYERS.length + 1);
+            int device = round < LAYERS.size() ? 1 + (round * 3) % LAYERS.size() : rng.nextInt(1, LAYERS.size() + 1);
             return new Case("device " + device, Plot.of(1, 1), Call.method(LAYER, Call.of(device)));
         }
         if (method.equals(SWITCH)) {
@@ -77,8 +77,9 @@ public final class PacketPathChecks implements ObjectiveChecks {
             return new Case("the table " + Values.list(table) + " and the address " + address, Plot.of(1, 1),
                     Call.method(SWITCH, Call.of(table), Call.of(address)));
         }
-        int[] blocked = distinct(rng, PORTS, rng.nextInt(2, 6));
-        int port = pick(rng, round, blocked, rng.shuffle(PORTS.clone()));
+        int[] ports = PORTS.stream().mapToInt(Integer::intValue).toArray();
+        int[] blocked = distinct(rng, ports, rng.nextInt(2, 6));
+        int port = pick(rng, round, blocked, rng.shuffle(ports.clone()));
         return new Case("the blocked ports " + Values.list(blocked) + " and the port " + port, Plot.of(1, 1),
                 Call.method(FIREWALL, Call.of(blocked), Call.of(port)));
     }
@@ -96,7 +97,7 @@ public final class PacketPathChecks implements ObjectiveChecks {
     public Object expected(Case kase) {
         String method = kase.call().name();
         if (method.equals(LAYER)) {
-            return LAYERS[kase.call().args().get(0).intValue() - 1];
+            return LAYERS.get(kase.call().args().get(0).intValue() - 1);
         }
         int[] list = kase.call().args().get(0).intArray();
         int value = kase.call().args().get(1).intValue();
@@ -116,7 +117,7 @@ public final class PacketPathChecks implements ObjectiveChecks {
             return;
         }
         int device = state.call().args().get(0).intValue();
-        int want = LAYERS[device - 1];
+        int want = LAYERS.get(device - 1);
         if (state.returnedInt() == want) {
             result.pass();
             return;

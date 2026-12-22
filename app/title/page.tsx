@@ -1,35 +1,22 @@
 /**
- * /title (brief-ui-w2 step 3): the poster, a CSS gradient from the diorama sky top
- * #8FB8DE to the horizon #F4D9B0 (no image and no 3D yet), the title in Fraunces
- * 600, and Play and Settings with the tactile press feel. The title text is the
- * page background colour, #17130F, which also halos the focus ring: 8.9:1 on the
- * sky top and 13.6:1 on the horizon (lib/design/contrast.ts USAGE).
+ * /title: the founder-picked "Golden evening" (22 Dec 2026). A still picture of Home Farm with the name in wooden block
+ * letters over it, and the 3 wooden planks (Basics, Play, Settings), are on the page at once; the live 3D scene loads after
+ * the page can be used and fades in at the same camera (components/screens/title/TitleScreen.tsx). The name is the page's
+ * heading for screen readers; the picture carries it for the eye.
  */
 import type { Metadata } from "next";
 import type { ReactElement } from "react";
 import { AppShell } from "@/components/screens/AppShell";
-import { BasicsLink } from "@/components/screens/basics/BasicsLink";
-import { PlayLink } from "@/components/screens/basics/PlayLink";
-import { PressableLink } from "@/components/ui/PressableLink";
-import { cx } from "@/lib/ui/cx";
-import { SKY_GRADIENT } from "@/lib/ui/sky";
+import { TitleScreen } from "@/components/screens/title/TitleScreen";
 import { TITLE_COPY } from "./copy";
 
 export const metadata: Metadata = { title: TITLE_COPY.pageTitle };
 
 export default function TitlePage(): ReactElement {
   return (
-    <AppShell topBar={false} contentClassName={cx(SKY_GRADIENT, "flex-col items-center justify-center")}>
-      <div className="flex flex-col items-center gap-10 px-8 text-center">
-        <h1 className="font-display text-display-xl text-bg">{TITLE_COPY.heading}</h1>
-        <div className="flex items-center gap-4">
-          <PlayLink>{TITLE_COPY.play}</PlayLink>
-          <BasicsLink />
-          <PressableLink href="/settings" variant="secondary" size="lg">
-            {TITLE_COPY.settings}
-          </PressableLink>
-        </div>
-      </div>
+    <AppShell topBar={false} contentClassName="relative flex-col overflow-hidden">
+      <h1 className="sr-only">{TITLE_COPY.heading}</h1>
+      <TitleScreen play={TITLE_COPY.play} settings={TITLE_COPY.settings} />
     </AppShell>
   );
 }

@@ -8,9 +8,14 @@ import { PressableLink, type PressableLinkProps } from "@/components/ui/Pressabl
 import { BASICS_LABEL } from "@/lib/ui/basics/size";
 import { RESTART_HREF, readBasicsState, restarted, writeBasicsState } from "@/lib/ui/basics/progress";
 
+/** The press on a Basics button: the tries start again (how the tutorial ended before stays). */
+export function restartBasics(): void {
+  writeBasicsState(restarted(readBasicsState()));
+}
+
 export function BasicsLink({ variant = "secondary", size = "lg" }: Pick<PressableLinkProps, "variant" | "size">): ReactElement {
   return (
-    <PressableLink href={RESTART_HREF} variant={variant} size={size} onClick={() => writeBasicsState(restarted(readBasicsState()))}>
+    <PressableLink href={RESTART_HREF} variant={variant} size={size} onClick={restartBasics}>
       {BASICS_LABEL}
     </PressableLink>
   );

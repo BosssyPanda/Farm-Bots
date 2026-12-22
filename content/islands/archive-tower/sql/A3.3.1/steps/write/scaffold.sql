@@ -1,0 +1,2 @@
+-- 1. Build the table tool: id is the key, name is text.
+-- 2. Add the tool Hoe.

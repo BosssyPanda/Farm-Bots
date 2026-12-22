@@ -1,0 +1,12 @@
+{
+  "id": "A3.3.1/tweak",
+  "kind": "tweak",
+  "concept": "A3.3.1",
+  "title": "Drop the Right Table",
+  "mode": "write",
+  "goal": "Bossy made 2 test tables, trial and plan. DROP TABLE removes a whole table, rows and all. Change 1 word so the trial table goes and plan stays.",
+  "hints": [
+    "Look at the word after DROP TABLE. It names the table that goes."
+  ],
+  "orderBy": []
+}

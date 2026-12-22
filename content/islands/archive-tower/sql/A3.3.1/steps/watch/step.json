@@ -1,0 +1,22 @@
+{
+  "id": "A3.3.1/watch",
+  "kind": "watch",
+  "concept": "A3.3.1",
+  "title": "Shape and Rows",
+  "mode": "write",
+  "goal": "SQL statements come in 2 groups. Watch 1 script that uses both: it builds a table first, then it works with the rows.",
+  "beats": [
+    {
+      "mark": "CREATE TABLE barn",
+      "say": "CREATE TABLE makes a new, empty table. It is DDL, data definition language: statements that define the shape of the database. ALTER TABLE and DROP TABLE are DDL too."
+    },
+    {
+      "mark": "INSERT INTO barn",
+      "say": "INSERT INTO adds a row to a table. It is DML, data manipulation language: statements that work with the rows. UPDATE and DELETE are DML too."
+    },
+    {
+      "mark": "SELECT * FROM barn",
+      "say": "SELECT reads rows and changes nothing. It is DML as well. The result shows the 1 row that INSERT added."
+    }
+  ]
+}

@@ -36,6 +36,14 @@
         "patch": 6
       }
     },
+    "season-setup": {
+      "hash": "e518d2261e19892f",
+      "tables": {
+        "barn": 1,
+        "harvest": 7,
+        "patch": 5
+      }
+    },
     "typed-sale-table": {
       "hash": "47014c10e86fc328",
       "tables": {
@@ -244,6 +252,49 @@
         "crate": 0,
         "harvest": 7,
         "patch": 5
+      }
+    },
+    "A3.3.1/fill": {
+      "hash": "5019708f58154659",
+      "tables": {
+        "harvest": 7,
+        "patch": 6
+      }
+    },
+    "A3.3.1/fix": {
+      "hash": "44ef536ba1c98c91",
+      "tables": {
+        "harvest": 7,
+        "patch": 5
+      }
+    },
+    "A3.3.1/predict": {
+      "answer": 6,
+      "hash": "06977546f8472908"
+    },
+    "A3.3.1/tweak": {
+      "hash": "8535f8b89287c908",
+      "tables": {
+        "harvest": 7,
+        "patch": 5,
+        "plan": 0
+      }
+    },
+    "A3.3.1/watch": {
+      "changes": null,
+      "hash": "2a78eed8a699de67",
+      "tables": {
+        "barn": 1,
+        "harvest": 7,
+        "patch": 5
+      }
+    },
+    "A3.3.1/write": {
+      "hash": "8af5b8979df092bd",
+      "tables": {
+        "harvest": 7,
+        "patch": 5,
+        "tool": 1
       }
     },
     "A3.3.2/fill": {

@@ -23,12 +23,14 @@ const BOUNCE_FRAMES: readonly Frame[] = [
 ];
 
 export interface IslandSignProps {
+  /** The island's id: the Menu panel's Settings line returns here. */
+  readonly id: string;
   readonly kicker: string;
   readonly name: string;
 }
 
 /** The island sign on two ropes. */
-export function IslandSign({ kicker, name }: IslandSignProps): ReactElement {
+export function IslandSign({ kicker, name }: Omit<IslandSignProps, "id">): ReactElement {
   return (
     <div className={s.island} data-kit-part="island">
       <IslandIcon />

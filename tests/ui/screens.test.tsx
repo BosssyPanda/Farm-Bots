@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import SettingsPage, { metadata as settingsMetadata } from "@/app/settings/page";
 import { SETTINGS_COPY } from "@/app/settings/copy";
@@ -45,8 +45,8 @@ describe("/ (founder answer line 157: the root address opens the remake)", () =>
 });
 
 describe("/settings", () => {
-  it("marks Settings as the current page and says settings are saved in this browser", () => {
-    render(<SettingsPage />);
+  it("marks Settings as the current page and says settings are saved in this browser", async () => {
+    render(await SettingsPage({}));
     expect(screen.getByRole("heading", { level: 1, name: SETTINGS_COPY.heading })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: SHELL_COPY.nav.settings })).toHaveAttribute("aria-current", "page");
     expect(screen.getByRole("status")).toHaveTextContent(SETTINGS_COPY.savedNote);
@@ -54,9 +54,17 @@ describe("/settings", () => {
     expect(settingsMetadata.title).toBe(SETTINGS_COPY.pageTitle);
   });
 
-  it("says beforehand that the next change replaces unreadable saved settings, then saves that change", () => {
+  it("opened from an island (?island=), offers Back to the game to that island; an unknown value offers nothing", async () => {
+    render(await SettingsPage({ searchParams: Promise.resolve({ island: "market-town" }) }));
+    expect(screen.getByRole("link", { name: SETTINGS_COPY.backToGame })).toHaveAttribute("href", "/island/market-town");
+    cleanup();
+    render(await SettingsPage({ searchParams: Promise.resolve({ island: "../map" }) }));
+    expect(screen.queryByRole("link", { name: SETTINGS_COPY.backToGame })).toBeNull();
+  });
+
+  it("says beforehand that the next change replaces unreadable saved settings, then saves that change", async () => {
     window.localStorage.setItem(PREFS_KEY, "{not json");
-    render(<SettingsPage />);
+    render(await SettingsPage({}));
     expect(getSettings().prefsStatus).toBe("unreadable");
     expect(screen.getByRole("status")).toHaveTextContent(SETTINGS_COPY.unreadableNote);
     expect(window.localStorage.getItem(PREFS_KEY)).toBe("{not json");
@@ -65,14 +73,14 @@ describe("/settings", () => {
     expect(screen.getByRole("status")).toHaveTextContent(SETTINGS_COPY.savedNote);
   });
 
-  it("says changes last until reload where the browser refuses storage, and still applies them", () => {
+  it("says changes last until reload where the browser refuses storage, and still applies them", async () => {
     const denied = (): never => {
       throw new DOMException("denied", "SecurityError");
     };
     const reads = vi.spyOn(Storage.prototype, "getItem").mockImplementation(denied);
     const writes = vi.spyOn(Storage.prototype, "setItem").mockImplementation(denied);
     try {
-      render(<SettingsPage />);
+      render(await SettingsPage({}));
       expect(getSettings().prefsStatus).toBe("unavailable");
       expect(screen.getByRole("status")).toHaveTextContent(SETTINGS_COPY.unavailableNote);
       expect(SETTINGS_COPY.unavailableNote).toBe("This browser does not allow saving settings, so changes last until you reload.");
@@ -85,15 +93,15 @@ describe("/settings", () => {
     }
   });
 
-  it("saves a change in this browser at once", () => {
-    render(<SettingsPage />);
+  it("saves a change in this browser at once", async () => {
+    render(await SettingsPage({}));
     fireEvent.click(screen.getByRole("switch", { name: SETTINGS_COPY.mute }));
     expect(JSON.parse(window.localStorage.getItem(PREFS_KEY) ?? "null")).toMatchObject({ v: 1, muted: true });
     expect(getSettings().prefsStatus).toBe("stored");
   });
 
-  it("switches the motion override", () => {
-    render(<SettingsPage />);
+  it("switches the motion override", async () => {
+    render(await SettingsPage({}));
     const group = screen.getByRole("radiogroup", { name: SETTINGS_COPY.motion.label });
     fireEvent.click(within(group).getByRole("radio", { name: SETTINGS_COPY.motion.options.reduce }));
     expect(getSettings().motion).toBe("reduce");
@@ -101,8 +109,8 @@ describe("/settings", () => {
     expect(getSettings().motion).toBe("full");
   });
 
-  it("steps the text size by 10 percent and applies it to the page at once", () => {
-    render(<SettingsPage />);
+  it("steps the text size by 10 percent and applies it to the page at once", async () => {
+    render(await SettingsPage({}));
     const slider = screen.getByRole("slider", { name: SETTINGS_COPY.textSize });
     expect(slider).toHaveAttribute("aria-valuetext", "100%");
     fireEvent.keyDown(slider, { key: "ArrowRight" });
@@ -112,8 +120,8 @@ describe("/settings", () => {
     expect(getSettings().textScale).toBe(150);
   });
 
-  it("mutes and sets each bus volume", () => {
-    render(<SettingsPage />);
+  it("mutes and sets each bus volume", async () => {
+    render(await SettingsPage({}));
     fireEvent.click(screen.getByRole("switch", { name: SETTINGS_COPY.mute }));
     expect(getSettings().muted).toBe(true);
     const music = screen.getByRole("slider", { name: SETTINGS_COPY.buses.music });

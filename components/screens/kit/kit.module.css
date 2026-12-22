@@ -50,16 +50,27 @@
   --pill-h: 36px;
   --radius: 12px;
   --card-w: 388px;
-  /* Reading size (design.md change 4). --text-scale is the Settings text size (1 to 1.5), set on <html> before paint.
-     --code-px is the one number the founder picks for code: its lines (--lh), the number column, the blanks and the
-     paper's rules all follow it. */
+  /* Reading size (design.md changes 4; founder pick 2026-12-22, "17 pixels, wide clipboard"). --text-scale is the Settings
+     text size (1 to 1.5), set on <html> before paint. ONE set of variables draws the code in all 3 places (the lesson's
+     static lines, the coloured lines behind the text box, the real editor lib/editor/KitEditor.tsx): letters --code-size,
+     a line --lh, the letters start at --code-left, the line numbers end at --code-num (4 digits wide, as the editor's
+     number column), the red margin line stands at --rule-x between the two, a blank is --blank-h high. Each is a
+     size at text size 100% times --ts. From 1280 px the letters are 17 px on a 30 px line in a 48 px gutter; below, 15 px
+     on a 26 px line in a 44 px gutter. */
   --ts: var(--text-scale, 1);
   --code-px: 15px;
+  --code-line: 26px;
+  --code-gutter: 44px;
   --code-size: calc(var(--code-px) * var(--ts));
-  --lh: calc(var(--code-size) * 1.6);
-  /* The code starts after the 3-digit number column (3 digits of 0.6 em) and 14 px of gap. */
-  --code-left: calc(var(--code-size) * 1.8 + 14px);
-  --blank-h: max(32px, calc(var(--lh) + 8px));
+  --lh: calc(var(--code-line) * var(--ts));
+  --code-left: calc((var(--code-gutter) + 12px) * var(--ts));
+  --code-num: calc(var(--code-size) * 2.4);
+  --rule-x: calc(var(--code-gutter) * var(--ts) + 1px);
+  --blank-h: calc(32px * var(--ts));
+}
+
+@media (min-width: 1280px) {
+  .root, .veil { --code-px: 17px; --code-line: 30px; --code-gutter: 48px; }
 }
 
 .glass {
@@ -574,7 +585,7 @@
 
 .no {
   flex: 0 0 var(--code-left);
-  padding-right: 10px;
+  padding-right: calc(var(--code-left) - var(--code-num));
   text-align: right;
   font-variant-numeric: tabular-nums;
   color: rgba(247, 239, 226, 0.6);
@@ -587,7 +598,7 @@
 .tx {
   flex: 1 1 auto;
   min-width: 0;
-  padding-right: 8px;
+  padding-right: 4px;
   /* A wrapped line keeps its indent: --ind is the line's leading spaces (kit/highlight.ts indentOf), hung out by the first line. */
   padding-left: calc(var(--ind, 0) * 1ch);
   text-indent: calc(var(--ind, 0) * -1ch);
@@ -1035,7 +1046,8 @@
   --panel: #FAF4E6;
   --panel-solid: #FAF4E6;
   --pill-h: 46px;
-  --card-w: 416px;
+  /* The clipboard: 41.12 % of the window, never under 416 px, never over 592 px (592 px at 1440 px). */
+  --card-w: min(592px, max(416px, 41.12vw));
   --xp: #FFD27A;
   /* cream letters (#FFF6E3) on every wood band are at least 4.5:1 */
   --plank: linear-gradient(#95623A 0 32%, #6B4528 32% 35%, #8D5C36 35% 66%, #6B4528 66% 69%, #855631 69% 100%);
@@ -1137,7 +1149,7 @@
 .icon-btn:hover { background-color: #EADFC8; }
 /* ruled paper: one rule under every code line, a red margin rule after the line numbers */
 .code-wrap {
-  background-image: linear-gradient(90deg, transparent calc(var(--code-left) - 7px), #EBA895 calc(var(--code-left) - 7px) calc(var(--code-left) - 5px), transparent calc(var(--code-left) - 5px)), linear-gradient(transparent calc(var(--lh) - 1px), #DDD3BE calc(var(--lh) - 1px) var(--lh));
+  background-image: linear-gradient(90deg, transparent var(--rule-x), #EBA895 var(--rule-x) calc(var(--rule-x) + 2px), transparent calc(var(--rule-x) + 2px)), linear-gradient(transparent calc(var(--lh) - 1px), #DDD3BE calc(var(--lh) - 1px) var(--lh));
   background-size: 100% 100%, 100% var(--lh);
   background-position: 0 0, 0 10px;
 }
@@ -1437,7 +1449,9 @@
   border-width: 0 2px;
   color: #2B1D14;
   pointer-events: auto;
-  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 6px), 356px 100%, 352px calc(100% - 6px), 348px 100%, 344px calc(100% - 6px), 340px 100%, 336px calc(100% - 6px), 332px 100%, 328px calc(100% - 6px), 324px 100%, 320px calc(100% - 6px), 316px 100%, 312px calc(100% - 6px), 308px 100%, 304px calc(100% - 6px), 300px 100%, 296px calc(100% - 6px), 292px 100%, 288px calc(100% - 6px), 284px 100%, 280px calc(100% - 6px), 276px 100%, 272px calc(100% - 6px), 268px 100%, 264px calc(100% - 6px), 260px 100%, 256px calc(100% - 6px), 252px 100%, 248px calc(100% - 6px), 244px 100%, 240px calc(100% - 6px), 236px 100%, 232px calc(100% - 6px), 228px 100%, 224px calc(100% - 6px), 220px 100%, 216px calc(100% - 6px), 212px 100%, 208px calc(100% - 6px), 204px 100%, 200px calc(100% - 6px), 196px 100%, 192px calc(100% - 6px), 188px 100%, 184px calc(100% - 6px), 180px 100%, 176px calc(100% - 6px), 172px 100%, 168px calc(100% - 6px), 164px 100%, 160px calc(100% - 6px), 156px 100%, 152px calc(100% - 6px), 148px 100%, 144px calc(100% - 6px), 140px 100%, 136px calc(100% - 6px), 132px 100%, 128px calc(100% - 6px), 124px 100%, 120px calc(100% - 6px), 116px 100%, 112px calc(100% - 6px), 108px 100%, 104px calc(100% - 6px), 100px 100%, 96px calc(100% - 6px), 92px 100%, 88px calc(100% - 6px), 84px 100%, 80px calc(100% - 6px), 76px 100%, 72px calc(100% - 6px), 68px 100%, 64px calc(100% - 6px), 60px 100%, 56px calc(100% - 6px), 52px 100%, 48px calc(100% - 6px), 44px 100%, 40px calc(100% - 6px), 36px 100%, 32px calc(100% - 6px), 28px 100%, 24px calc(100% - 6px), 20px 100%, 16px calc(100% - 6px), 12px 100%, 8px calc(100% - 6px), 4px 100%, 0px calc(100% - 6px));
+  /* torn along the bottom: 8 px teeth, 6 px deep, the first notch at the left edge, across any width of clipboard */
+  -webkit-mask: linear-gradient(#000, #000) top left / 100% calc(100% - 6px) no-repeat, conic-gradient(from -33.69deg at 50% 100%, #0000 0deg, #000 0.1deg 67.28deg, #0000 67.4deg) bottom left / 8px 6px repeat-x;
+  mask: linear-gradient(#000, #000) top left / 100% calc(100% - 6px) no-repeat, conic-gradient(from -33.69deg at 50% 100%, #0000 0deg, #000 0.1deg 67.28deg, #0000 67.4deg) bottom left / 8px 6px repeat-x;
   transition: transform 240ms var(--out), opacity 240ms var(--out), visibility 0s;
 }
 .dock.is-folded .strip {
@@ -1527,7 +1541,7 @@
 
 .ln-lit { background: #FFE29F; box-shadow: inset 4px 0 0 #D9961F; }
 .ln-lit .no { color: #2B1D14; font-weight: 700; }
-.blank { display: inline-block; height: var(--blank-h); margin: calc((var(--lh) - var(--blank-h)) / 2) 2px; padding: 0 6px; vertical-align: top; border: 2px solid #2B1D14; border-radius: 3px; background: #FFFDF6; font: 700 var(--code-size) / 1.2 var(--mono); color: #2B1D14; text-align: center; }
+.blank { display: inline-block; height: var(--blank-h); margin: calc((var(--lh) - var(--blank-h)) / 2) 2px; padding: 0 8px; vertical-align: top; border: 2px solid #2B1D14; border-radius: 3px; background: #FFFDF6; font: 700 var(--code-size) / 1.2 var(--mono); color: #2B1D14; text-align: center; }
 .blank::selection { background: #FFD27A; color: #2B1D14; }
 .blank:focus-visible { outline: 3px solid #D9961F; outline-offset: 1px; }
 .blank-ok { border-color: #2F7D3A; background: #E4F0DA; }
@@ -1627,3 +1641,89 @@
 
 .file-panel { display: block; }
 .file-panel[data-readonly='true'] .code-wrap { background-color: #EFE7D3; }
+
+/* ================= Menu and Map (design.md change 5; founder pick 2026-12-22, "Under the island sign") =================
+   Two small wooden tags on rope, hung inside the island sign's own box (.island-slot), so no other sign moves: under the
+   sign from 1280 px up; below that the work ticket hangs under the sign, so the tags sit to its right on the sign's row.
+   Wood, ink and cream of the kit, hard edges, no blur. The open Menu is a small wooden board with three planks. */
+.island-slot { position: relative; z-index: 3; flex: none; }
+.menu-tags { --rope-h: 16px; position: absolute; left: 14px; top: calc(100% + 20px); }
+.menu-row { display: flex; gap: 14px; }
+.menu-tag {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 34px;
+  padding: 0 14px;
+  border: 3px solid #2B1D14;
+  border-radius: 5px;
+  background: var(--plank);
+  box-shadow: 0 4px 0 #2B1D14, inset 0 2px 0 rgba(255, 255, 255, 0.2);
+  font: 700 16px/1 var(--display);
+  color: #FFF6E3;
+  text-shadow: 0 2px 0 rgba(43, 29, 20, 0.6);
+  text-decoration: none;
+  cursor: pointer;
+  pointer-events: auto;
+  transform-origin: 50% calc(var(--rope-h) * -1);
+}
+.menu-tag-1 { transform: rotate(-1.6deg); }
+.menu-tag-2 { transform: rotate(1.2deg); }
+.menu-tag:hover { filter: brightness(1.08); }
+.menu-tag:active { transform: translateY(2px); box-shadow: 0 2px 0 #2B1D14, inset 0 2px 0 rgba(255, 255, 255, 0.2); }
+.menu-tag[aria-expanded='true'] { background: #FFD27A; color: #2B1D14; text-shadow: none; }
+.menu-tag::before,
+.menu-tag::after {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  width: 3px;
+  height: var(--rope-h);
+  margin-bottom: 3px;
+  background: var(--rope);
+  box-shadow: inset -1px 0 0 #B39B6E, 0 0 0 1px rgba(43, 29, 20, 0.35);
+}
+.menu-tag::before { left: 10px; }
+.menu-tag::after { right: 10px; }
+
+@media (max-width: 1279.98px) {
+  .menu-tags { --rope-h: 44px; left: calc(100% + 18px); top: calc(50% - 17px); }
+}
+
+.menu-panel {
+  position: absolute;
+  z-index: 5;
+  left: -10px;
+  top: 52px;
+  width: 222px;
+  padding: 12px 12px 14px;
+  border: 3px solid #2B1D14;
+  border-radius: 10px;
+  background: #8A5A3E;
+  box-shadow: 0 6px 0 #2B1D14, inset 0 3px 0 #A8714E;
+  pointer-events: auto;
+}
+.menu-line {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 42px;
+  margin: 10px 0 0;
+  padding: 0 16px;
+  border: 3px solid #2B1D14;
+  border-radius: 5px;
+  background: var(--plank);
+  box-shadow: 0 4px 0 #2B1D14, inset 0 2px 0 rgba(255, 255, 255, 0.2);
+  font: 700 17px/1 var(--display);
+  color: #FFF6E3;
+  text-shadow: 0 2px 0 rgba(43, 29, 20, 0.6);
+  text-decoration: none;
+  text-align: left;
+  cursor: pointer;
+}
+.menu-line:first-child { margin-top: 0; }
+.menu-line:hover { filter: brightness(1.08); }
+.menu-line:active { transform: translateY(2px); box-shadow: 0 2px 0 #2B1D14, inset 0 2px 0 rgba(255, 255, 255, 0.2); }
+.menu-back { justify-content: center; margin-top: 16px; background: #FFD27A; color: #2B1D14; text-shadow: none; }
+.menu-back:hover { filter: none; background: #FFE29F; }

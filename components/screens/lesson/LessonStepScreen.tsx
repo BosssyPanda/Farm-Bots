@@ -30,6 +30,7 @@ import { useErrorTab } from "@/lib/ui/kit/useErrorTab";
 import { useHintLadder } from "@/lib/ui/kit/hintLadder";
 import { useTabsSkin } from "@/lib/ui/kit/useTabsSkin";
 import { useClipboardFold } from "@/lib/ui/kit/useClipboardFold";
+import { keepStepId, placeMemory, stepIdOf } from "@/lib/ui/kit/place";
 import { useScreenKeys } from "@/lib/ui/kit/useScreenKeys";
 import type { Lesson, LessonStep } from "@/lib/ui/lessonSteps";
 import { useRunKitGetter } from "@/lib/ui/run/runKitContext";
@@ -79,6 +80,9 @@ interface Work {
   readonly timed: boolean;
 }
 
+/** What the player typed or picked on each Predict and Fill step, for as long as the page is open (memory only, like lib/ui/kit/stepDrafts.ts). */
+const keptWork = placeMemory<Work>();
+
 function fresh(step: LessonStep): Work {
   const count = step.blanks?.length ?? 0;
   return { stepId: step.id, picked: null, struck: [], values: Array.from({ length: count }, () => ""), states: Array.from({ length: count }, (): BlankState => "open"), wrongChecks: 0, lines: [], solved: false, lit: 0, played: false, beat: -1, timed: false };
@@ -99,11 +103,14 @@ function resumeIndex(lesson: Lesson, current: string | null | undefined): number
   return current === null || current === undefined ? -1 : lesson.steps.findIndex((step) => step.id === current);
 }
 
-function useStepIndex(lesson: Lesson, stepParam: string | null): readonly [number, (index: number) => void] {
+function useStepIndex(islandId: string, lesson: Lesson, stepParam: string | null): readonly [number, (index: number) => void] {
   const snapshot = useSaveSnapshot();
   const gate = saveGate(snapshot);
   const named = stepParam === null ? -1 : lesson.steps.findIndex((step) => step.id === stepParam);
-  const [state, setState] = useState<{ readonly index: number; readonly settled: boolean }>({ index: Math.max(named, 0), settled: named >= 0 });
+  // The step the player was on when they left by Map, Menu, Settings or the Title screen (lib/ui/kit/place.ts); an address that names a step wins.
+  const left = lesson.steps.findIndex((step) => step.id === stepIdOf(islandId, lesson.steps.map((candidate) => candidate.id)));
+  const start = named >= 0 ? named : left;
+  const [state, setState] = useState<{ readonly index: number; readonly settled: boolean }>({ index: Math.max(start, 0), settled: start >= 0 });
   if (!state.settled && gate.kind !== "reading") {
     const saved = gate.kind === "ready" ? resumeIndex(lesson, gate.save.steps.current) : -1;
     setState({ index: saved >= 0 ? saved : firstOpen(lesson, gate.kind === "ready" ? gate.save.steps.records : null), settled: true });
@@ -146,11 +153,17 @@ function fileOfBlank(files: LessonStep["files"], index: number): string | null {
 
 export function LessonStepScreen({ island, lesson, stepParam, onChallenge, challengeTitle, cameFromChallenge = false }: LessonStepScreenProps): ReactElement {
   const getKit = useRunKitGetter();
-  const [index, go] = useStepIndex(lesson, stepParam);
+  const [index, go] = useStepIndex(island.id, lesson, stepParam);
   const step = lesson.steps[index];
   if (step === undefined) throw new Error("the lesson has no step to show");
   const last = index === lesson.steps.length - 1;
-  const [work, setWork] = useState<Work>(() => fresh(step));
+  const [work, setWork] = useState<Work>(() => keptWork.get(step.id) ?? fresh(step));
+  // What the player typed and picked on a Predict or Fill step stays, so a move to Map, Settings or the Title screen and back finds it.
+  useEffect(() => {
+    if (work.stepId === step.id && (step.kind === "predict" || step.kind === "fill")) keptWork.set(step.id, work);
+  }, [work, step.id, step.kind]);
+  const { id: stepId } = step;
+  useEffect(() => keepStepId(island.id, stepId), [island.id, stepId]);
   const active = work.stepId === step.id ? work : fresh(step);
   if (work.stepId !== step.id) setWork(active);
   const [chosenTab, setChosenTab] = useState<{ readonly stepId: string; readonly name: string } | null>(null);
@@ -492,7 +505,7 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
   return (
     <div ref={root} data-kit-island={island.id} data-lesson-step={step.id} data-watch-now={watchNow.length === 0 ? undefined : JSON.stringify(Object.fromEntries(watchNow))}>
       <KitScreen
-        island={{ kicker: islandKicker(island.order), name: island.name }}
+        island={{ id: island.id, kicker: islandKicker(island.order), name: island.name }}
         objective={{
           objective: step.goal,
           hints: server?.hints ?? [],

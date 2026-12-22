@@ -35,12 +35,12 @@
   height: 100%;
   margin: 0;
   border: 0;
-  padding: 0 8px 0 var(--code-left, 41px);
+  padding: 0 4px 0 var(--code-left, 56px);
   background: transparent;
   color: transparent;
   -webkit-text-fill-color: transparent;
   caret-color: #2B1D14;
-  font: 400 var(--code-size, 15px) / var(--lh, 24px) var(--mono, monospace);
+  font: 400 var(--code-size, 15px) / var(--lh, 26px) var(--mono, monospace);
   letter-spacing: inherit;
   white-space: pre-wrap;
   overflow-wrap: anywhere;

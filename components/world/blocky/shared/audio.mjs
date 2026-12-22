@@ -59,6 +59,7 @@ export function createAudio(ctx, io) {
   let nextBird = -Infinity;
   let nextCricket = 0;
   let lastCreak = -Infinity;
+  const busLinks = []; // D5: the limiters and trims in front of the buses, taken off the buses by dispose()
   let bedsOut = null; // D5: the gain every bed source feeds, so the beds can be taken away whole
   let bedSources = [];
   let bedsWanted = false;
@@ -195,6 +196,7 @@ export function createAudio(ctx, io) {
     limiter.attack.value = 0.003;
     limiter.release.value = 0.12;
     const trim = gainNode(db(trimDb));
+    busLinks.push(limiter, trim);
     limiter.connect(trim);
     trim.connect(dest);
     return limiter;
@@ -825,6 +827,16 @@ export function createAudio(ctx, io) {
     if (!ac) return;
     syncBeds(MUTE_FADE);
     for (const v of voices.slice()) kill(v);
+    // After the fades: nothing of the synth stays connected to the buses.
+    later(() => {
+      for (const n of [beds, events, ...busLinks]) {
+        try {
+          n.disconnect();
+        } catch {
+          // already disconnected
+        }
+      }
+    }, 500);
   }
 
   const onVisible = () => applyState(MUTE_FADE);

@@ -61,6 +61,13 @@ describe("useAnswerTone: the soft tone of a right and a wrong answer", () => {
     expect(handle.play).toHaveBeenCalledTimes(1);
   });
 
+  it("plays for the right answer after one wrong try (the verdict's lines are a new value each time)", () => {
+    const view = mount({ outcome: null, tick: [], scope: "predict" });
+    view.rerender({ outcome: "wrong", tick: [{ kind: "bad" }], scope: "predict" });
+    view.rerender({ outcome: "right", tick: [{ kind: "ok" }], scope: "predict" });
+    expect(handle.play.mock.calls).toEqual([["wrong"], ["right"]]);
+  });
+
   it("gives its handle back when the screen goes", () => {
     const view = mount({ outcome: null, tick: 0 });
     view.unmount();

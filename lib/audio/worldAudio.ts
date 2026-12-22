@@ -119,6 +119,9 @@ class Hub {
   private loading: Promise<void> | null = null;
   private listening = false;
   private lastCreak = -Infinity;
+  private nextId = 0;
+  /** The handles that have called update(), by acquire order: only the newest drives the beds, and the beds end with the last of them. */
+  private readonly drivers = new Set<number>();
   private readonly holds = new Map<symbol, { release: () => void; timer: ReturnType<typeof setTimeout> }>();
 
   constructor(private readonly deps: WorldAudioDeps) {}
@@ -130,6 +133,7 @@ class Hub {
     this.ensureSynth();
     let armed = options.armed ?? true;
     let released = false;
+    const id = this.nextId++;
     const frame = (): number | null => options.frame?.() ?? null;
     const log = (name: string, sound: string | null, status: AudioLogEntry["status"]): void => {
       record({ name, sound, status, at: this.deps.now(), frame: frame() });
@@ -162,6 +166,8 @@ class Hub {
       update: (dt, state) => {
         const synth = live();
         if (!armed || synth === null) return;
+        this.drivers.add(id);
+        if (id < Math.max(...this.drivers)) return;
         const settings = this.deps.settings();
         const context = this.deps.bus().context();
         const on = !settings.muted && settings.volumes.ambient > 0 && context !== null && context.state === "running";
@@ -172,6 +178,7 @@ class Hub {
         if (released) return;
         released = true;
         this.refs -= 1;
+        if (this.drivers.delete(id) && this.drivers.size === 0) this.synth?.setBeds(false);
         if (this.refs === 0) this.stop();
       },
     };

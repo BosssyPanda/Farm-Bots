@@ -198,6 +198,15 @@ describe("audio bus: lifecycle", () => {
     expect(bus.playSfx("press")).toBe("played");
   });
 
+  it("asks the browser again on a later press when an earlier resume never settled (a key that is no gesture)", async () => {
+    const { bus, context } = setup();
+    context.state = "suspended";
+    context.resume.mockImplementationOnce(() => new Promise<void>(() => undefined));
+    void bus.unlock();
+    await expect(bus.unlock()).resolves.toBe("running");
+    expect(context.resume).toHaveBeenCalledTimes(2);
+  });
+
   it("reports a browser without Web Audio as unsupported", async () => {
     const { bus } = setup({ createContext: () => null });
     await expect(bus.unlock()).resolves.toBe("unsupported");

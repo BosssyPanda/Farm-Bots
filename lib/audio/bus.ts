@@ -224,7 +224,6 @@ class WebAudioBus implements AudioBus {
   private graph: Graph | null = null;
   private available: "unknown" | "unsupported" | "failed" = "unknown";
   private settings: AudioSettings;
-  private resuming: Promise<void> | null = null;
   private recent: readonly number[] = [];
   private played = 0;
   private dropped = 0;
@@ -239,11 +238,9 @@ class WebAudioBus implements AudioBus {
     const graph = this.ensureGraph();
     if (!graph) return this.available === "failed" ? "failed" : "unsupported";
     if (isRunning(graph.context)) return "running";
-    this.resuming ??= graph.context.resume().finally(() => {
-      this.resuming = null;
-    });
+    // Every press asks again: an earlier resume() made on a key the browser does not count as a gesture (Escape) may never settle.
     try {
-      await this.resuming;
+      await graph.context.resume();
     } catch (error) {
       this.lastError = describeError(error);
       return "failed";

@@ -442,7 +442,7 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
   const watchLines: readonly ResultLine[] = step.kind === "watch" && active.played ? [{ kind: "info", text: watchEnded ? KIT_COPY.allLinesRan : litLine === null ? step.goal : lineRunning(litLine) }] : [];
   const lines = server !== null ? serverStep.lines : step.kind === "watch" ? watchLines : active.lines;
   // The soft tone lands with the Right or Not yet line (serverStep.runs only counts once Bossy has acted the run out).
-  useAnswerTone(answerToneOf(lines), server !== null ? serverStep.runs : active.wrongChecks + active.lines.length, step.id);
+  useAnswerTone(answerToneOf(lines), server !== null ? serverStep.runs : active.lines, step.id);
   const needsPick = step.kind === "predict" && !active.solved && active.picked === null;
   const needsFill = step.kind === "fill" && !active.solved && active.values.some((value) => value.trim() === "");
   // Founder answer line 180: the line beside the plank says what to do until the step is solved.

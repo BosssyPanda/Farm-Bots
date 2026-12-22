@@ -101,9 +101,13 @@ class FakeContext {
   readonly sampleRate = 8_000;
   readonly destination = new FakeNode();
   readonly sources: FakeSource[] = [];
+  /** Every gain and limiter made, for the question "is anything still wired to a bus". */
+  readonly nodes: FakeNode[] = [];
   readonly resume = vi.fn(() => Promise.resolve());
   createGain(): FakeGain {
-    return new FakeGain();
+    const node = new FakeGain();
+    this.nodes.push(node);
+    return node;
   }
   createOscillator(): FakeSource {
     const source = new FakeSource();
@@ -119,7 +123,9 @@ class FakeContext {
     return new FakeFilter();
   }
   createDynamicsCompressor(): FakeCompressor {
-    return new FakeCompressor();
+    const node = new FakeCompressor();
+    this.nodes.push(node);
+    return node;
   }
   createStereoPanner(): FakePanner {
     return new FakePanner();
@@ -143,7 +149,11 @@ function setup(initial: AudioSettings = DEFAULTS) {
   const createContext = vi.fn(() => context as unknown as AudioContextLike);
   const bus: AudioBus = createAudioBus({ createContext, now: () => nowMs, random: () => 0.5, settings: initial });
   const target = new EventTarget();
-  const factory: SynthFactory = (io) => createAudio({}, io) as unknown as ReturnType<SynthFactory>;
+  const updates: BedState[] = [];
+  const factory: SynthFactory = (io) => {
+    const synth = createAudio({}, io);
+    return { ...synth, update: (dt: number, state: BedState) => (updates.push(state), synth.update(dt, state)) } as unknown as ReturnType<SynthFactory>;
+  };
   const hub = createWorldAudioHub({
     bus: () => bus,
     loadSynth: () => Promise.resolve(factory),
@@ -155,6 +165,7 @@ function setup(initial: AudioSettings = DEFAULTS) {
     bus,
     context,
     createContext,
+    updates,
     hub,
     target,
     change(next: AudioSettings) {
@@ -353,7 +364,11 @@ describe("world sound: mute, sliders and the tab", () => {
     expect(bus.stats().ducking).toBe(true);
     first.release();
     await vi.advanceTimersByTimeAsync(400);
-    expect(context.sources.some((source) => !source.stopped)).toBe(true);
+    // The stage that drove the beds is gone, so they stop; the screen's handle still sounds events.
+    expect(context.sources.every((source) => source.stopped)).toBe(true);
+    const before = bus.stats().played;
+    second.play("pop");
+    expect(bus.stats().played).toBe(before + 1);
     second.release();
     expect(bus.stats().ducking).toBe(false);
     await vi.advanceTimersByTimeAsync(400);
@@ -362,6 +377,52 @@ describe("world sound: mute, sliders and the tab", () => {
     target.dispatchEvent(new Event("pointerdown"));
     second.play("pop");
     expect(bus.stats().played).toBe(used);
+  });
+});
+
+describe("world sound: who drives the beds", () => {
+  it("silences the beds when the last stage that updated them is released, though answer screens still hold handles", async () => {
+    const { context, ready, press } = setup();
+    const stage = await ready();
+    const screen = await ready();
+    await press();
+    stage.update(0.05, SKY);
+    const beds = [...context.sources];
+    expect(beds.length).toBeGreaterThan(0);
+    stage.release();
+    await vi.advanceTimersByTimeAsync(400);
+    expect(beds.every((source) => source.stopped)).toBe(true);
+    screen.release();
+  });
+
+  it("lets only the newest of two running islands drive the beds, and the older one again once it is alone", async () => {
+    const { updates, ready, press } = setup();
+    const old = await ready();
+    const fresh = await ready();
+    await press();
+    old.update(0.05, { ...SKY, night: 0.1 });
+    fresh.update(0.05, { ...SKY, night: 0.9 });
+    old.update(0.05, { ...SKY, night: 0.1 });
+    fresh.update(0.05, { ...SKY, night: 0.9 });
+    expect(updates.map((state) => state.night)).toEqual([0.1, 0.9, 0.9]);
+    fresh.release();
+    old.update(0.05, { ...SKY, night: 0.1 });
+    expect(updates.map((state) => state.night)).toEqual([0.1, 0.9, 0.9, 0.1]);
+    old.release();
+  });
+
+  it("takes the synth off the buses after the fades when the last handle is released", async () => {
+    const { bus, context, ready, press } = setup();
+    const audio = await ready();
+    await press();
+    audio.update(0.05, SKY);
+    audio.play("pop");
+    const buses = [busNode(bus, "sfx"), busNode(bus, "ambient")];
+    const wired = (): number => context.nodes.filter((node) => buses.some((target) => node.outputs.includes(target as FakeNode))).length;
+    expect(wired()).toBeGreaterThan(0);
+    audio.release();
+    await vi.advanceTimersByTimeAsync(700);
+    expect(wired()).toBe(0);
   });
 });
 

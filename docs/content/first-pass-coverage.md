@@ -134,16 +134,16 @@ A1.2.3 to A1.2.5 are Java forms (founder ruling 2026-12-13: "Yes, Java form now"
 | A1.1.8 | Compression: lossless and lossy, run-length encoding | A | `squeeze-the-sacks` | `compress(row)` and `expand(packed)`: run-length encoding that round-trips | verified |
 | A1.3.3 | CPU scheduling: first come first served, round robin, priority | A | `mill-schedule` | `fcfsWait(minutes)`, `roundRobinFinish(minutes, slice)`, `priorityOrder(priority)` | verified |
 | A2.4.4 | Encryption: symmetric and asymmetric keys | A | `millers-cipher` | `lock` and `unlock` with one shared key (shift cipher); `seal(message, key, modulus)` for a public and private key pair | verified |
-| A1.3.1 | What an operating system is for | – | – | – | no lesson yet (topic added 2026-12-22) |
-| A1.3.2 | The functions of an operating system | – | – | – | no lesson yet (topic added 2026-12-22) |
-| A1.3.4 | Polling compared with interrupt handling | – | – | – | no lesson yet (topic added 2026-12-22) |
-| A2.4.1 | How well firewalls protect a network | – | – | – | no lesson yet (topic added 2026-12-22) |
+| A1.3.1 | What an operating system is for: abstraction and managing resources | A | `resource-desk` | `grant(wants, free)`, `unused(wants, free)` and `denied(wants, free)`: serve apps in order from a shared pool | verified (content:lint and content:verify pass 2026-12-22; lesson 5 steps) |
+| A1.3.2 | The functions of an operating system: memory, files, devices, scheduling, security, accounting, GUI, virtualization, networking | A | `os-duties` | `allowed(userLevel, fileLevel)`, `usage(owner, minutes, who)` and `firstFit(holes, size)`: security, accounting and memory management | verified (content:lint and content:verify pass 2026-12-22; lesson 5 steps) |
+| A1.3.4 | Polling compared with interrupt handling: frequency, overheads, power, predictability, latency, security | A | `bell-or-look` | `pollChecks(signal, interval)`, `pollDelay(signal, interval)` and `pollingCheaper(signal, interval, cost)`: count both sides | verified (content:lint and content:verify pass 2026-12-22; lesson 5 steps) |
+| A2.4.1 | How well firewalls protect a network: filtering by whitelists, blacklists and rules, strengths, limitations, NAT | A | `port-guard` | `passBlacklist(blocked, ports)`, `passWhitelist(allowed, ports)` and `slipThrough(blocked, attacks)`: filter by port and count what a blacklist misses | verified (content:lint and content:verify pass 2026-12-22; lesson 5 steps) |
 | A1.3.6 | Control systems: sensor, controller, actuator, feedback (HL) | A | `mill-governor` | `int[] govern(speed, target, gusts)`: a feedback loop that corrects half the error each step | verified |
 | A1.3.7 | Control systems in real devices (HL) | A | `greenhouse-thermostat` | `mode(temperature, lastMode)` and `simulate(start, weather)`: heater, vent or hold, with a dead band | verified |
 | A2.4.2 | Network vulnerabilities: SQL injection, XSS, weak passwords (HL) | A | `spot-the-attack` | `injection(input)`, `script(input)`, `weakPassword(password)`: recognise each attack | verified |
 | A2.4.3 | Network countermeasures: input validation, encoding, password rules (HL) | A | `guard-the-gate` | `validName(name)`, `escape(text)`, `strongPassword(password)` | verified |
-| A1.3.5 | Multitasking and sharing resources in the operating system (HL) | – | – | – | no lesson yet (topic added 2026-12-22) |
-| A1.4.1 | Compilers, interpreters, bytecode and just-in-time translation (HL) | – | – | – | no lesson yet (topic added 2026-12-22) |
+| A1.3.5 | Multitasking and sharing resources in the operating system: task scheduling, resource contention, deadlock (HL) | A | `tangled-tasks` | `contenders(wants, resource)`, `inDeadlock(waitsFor, task)` and `deadlockedCount(waitsFor)`: contention and a circle of waits | verified (content:lint and content:verify pass 2026-12-22; lesson 5 steps) |
+| A1.4.1 | Compilers, interpreters, bytecode and just-in-time translation: error detection, translation time, portability, applicability (HL) | A | `translator-race` | `linesRun(lines, errorLine, compiler)`, `compiledTime(lines, runs)` and `interpretedTime(lines, runs)`: count both sides | verified (content:lint and content:verify pass 2026-12-22; lesson 5 steps) |
 
 ## Hedge Maze (16: 11 SL + 5 HL)
 

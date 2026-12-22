@@ -1,0 +1,48 @@
+{
+  "id": "A1.3.1/tweak",
+  "kind": "tweak",
+  "concept": "A1.3.1",
+  "title": "Start With Free",
+  "wrapper": "none",
+  "goal": "The method spare returns the units left after every app took what it asked for. They all fit. It starts from the wrong number. Change 1 word.",
+  "hints": [
+    "Look at the line that creates left. How many units are free before the first app has asked for anything?"
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "spare",
+      "params": [
+        "int[]",
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int[]",
+          "length": [
+            2,
+            4
+          ],
+          "min": 1,
+          "max": 5
+        },
+        {
+          "kind": "int",
+          "min": 20,
+          "max": 30
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  }
+}

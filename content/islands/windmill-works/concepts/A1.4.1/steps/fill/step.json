@@ -1,0 +1,62 @@
+{
+  "id": "A1.4.1/fill",
+  "kind": "fill",
+  "concept": "A1.4.1",
+  "title": "Time Saved",
+  "wrapper": "none",
+  "goal": "The method timeSaved returns the units that compiling saves over interpreting. A compiler pays 3 per line once. An interpreter pays 4 per line on every run. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "timeSaved",
+    "params": [
+      "int",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      5,
+      4
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "3"
+      ],
+      "wrong": [
+        {
+          "form": "4",
+          "reason": "4 is the price per line for the interpreter, on every run. The compiler pays 3 per line, once."
+        }
+      ],
+      "otherwise": "The compiler translates each line once. What does that cost per line?"
+    },
+    {
+      "accepted": [
+        "4"
+      ],
+      "wrong": [
+        {
+          "form": "3",
+          "reason": "3 is the compiler's price for translating a line once. An interpreter pays 4 per line, on every run."
+        }
+      ],
+      "otherwise": "The interpreter pays for each line on every run. What does 1 line cost each time?"
+    },
+    {
+      "accepted": [
+        "-"
+      ],
+      "wrong": [
+        {
+          "form": "+",
+          "reason": "Adding would give the sum of both times. The time saved is the difference: the interpreter's time minus the compiler's."
+        }
+      ],
+      "otherwise": "Time saved is how much more the interpreter needs. Which sign works out a difference?"
+    }
+  ]
+}

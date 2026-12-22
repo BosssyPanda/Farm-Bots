@@ -5,6 +5,7 @@
  * (camera poses, sky order, screen text) and from its world module (the world, and the stage a run plays on).
  */
 import type { SqlStageView } from "@/lib/stores/sqlStage";
+import type { StepWin } from "@/lib/stores/stepWin";
 import type { PerspectiveCamera, Scene, Vector3, WebGLRenderer } from "three";
 import { createRig, type PoseName, type Rig, type RigIsland } from "@/components/world/blocky/shared/camera.mjs";
 import { Emitter, Timeline, Tweens } from "@/components/world/blocky/shared/util.mjs";
@@ -19,6 +20,7 @@ import { hasLiveWork } from "./islandFrames";
 import { createSkyFollower, type SkyFollower } from "./skyFollower";
 import { createVictory, type Victory } from "./blockyVictory";
 import { createFieldLooks, type FieldLooks, type LooksInput } from "./fieldLooks";
+import { createSmallWin, type SmallWin } from "./smallWin";
 import { createListenerLedger, freeWorldResources, type FreeReport } from "./disposeWorld";
 import type { IslandPayload } from "./islandPayload";
 import type { IslandDemo, IslandReply, IslandScene, IslandScreen, IslandStage, IslandWorld, IslandWorldModule } from "./islandScene";
@@ -68,6 +70,8 @@ export interface BlockyRuntime {
   readonly animating: boolean;
   /** The island's stage still has motion to play for the run on show (islandScene.ts IslandStage.busy). */
   readonly stageBusy: boolean;
+  /** The small win of a right answer in a lesson step (lib/stores/stepWin.ts): a hop and sparkles; null stops it at once. */
+  smallWin(win: StepWin | null): void;
   /** The first view: the sample's glide-in, or the hero pose at once (reduced motion, pictures). */
   openView(instant: boolean): void;
   pose(name: PoseName): boolean;
@@ -188,6 +192,7 @@ export function startBlockyRuntime(three: BlockyThree, scene: IslandScene, paylo
     returnToHero: (reduced) => (view.field ? returnToField(rig) : returnToHero(rig, reduced)),
   });
   const looks = createFieldLooks({ scene: three.scene, world, tweens, reduced: () => three.reducedMotion, field: () => ctx.field });
+  const smallWin = createSmallWin({ scene: three.scene, bossy: world.bossy, field: () => ctx.field });
   // An island with a place for the lesson strip gets the host's row of tiles in front of its own stage (lessonStrip.ts).
   const strip =
     scene.strip === undefined
@@ -217,6 +222,7 @@ export function startBlockyRuntime(three: BlockyThree, scene: IslandScene, paylo
     audio.update(dt, { night: env.env.night, rain: env.env.rain, wind: env.env.wind, waterfallDist: ctx.points.waterfall === undefined ? Infinity : rig.distanceTo(ctx.points.waterfall), zoom: rig.zoom01 });
     strip?.update(dt);
     looks.update(dt);
+    smallWin.update(dt);
     rig.update(dt);
   };
   for (let i = 0; i < WARM_UP.ticks; i += 1) tick(WARM_UP.dt);
@@ -226,9 +232,10 @@ export function startBlockyRuntime(three: BlockyThree, scene: IslandScene, paylo
     audio.release();
     strip?.free();
     looks.free();
+    smallWin.free();
     return freeRuntime({ ctx, world, rig, env, listeners, unwire });
   };
-  const handle = runtimeHandle({ islandId: payload.islandId, scene: three.scene, ctx, world, rig, env, time, tick, strip, looks, screen: scene.screen ?? null, demoOf: module.createDemo ?? null, replay, victory, camera: createCameraRequests(rig), sky: createSkyFollower(env, scene.sky.opening), view, free });
+  const handle = runtimeHandle({ islandId: payload.islandId, scene: three.scene, ctx, world, rig, env, time, tick, strip, looks, smallWin, screen: scene.screen ?? null, demoOf: module.createDemo ?? null, replay, victory, camera: createCameraRequests(rig), sky: createSkyFollower(env, scene.sky.opening), view, free });
   strip?.hold(start.lesson);
   if (start.fieldView) rig.pose("field", { instant: true });
   else handle.openView(start.instantView);
@@ -251,6 +258,7 @@ interface RuntimeParts {
   readonly tick: (dt: number) => void;
   readonly strip: LessonStrip | null;
   readonly looks: FieldLooks;
+  readonly smallWin: SmallWin;
   readonly screen: IslandScreen | null;
   readonly demoOf: ((host: { ctx: WorldContext; world: IslandWorld; stepOnce(step: number): void }) => Promise<IslandDemo>) | null;
   readonly replay: IslandStage;
@@ -282,10 +290,14 @@ function runtimeHandle(parts: RuntimeParts): BlockyRuntime {
       return ctx.demo;
     },
     get animating() {
-      return hasLiveWork(ctx.tweens, ctx.timeline) || parts.replay.busy || parts.looks.busy;
+      return hasLiveWork(ctx.tweens, ctx.timeline) || parts.replay.busy || parts.looks.busy || parts.smallWin.busy;
     },
     get stageBusy() {
       return parts.replay.busy;
+    },
+    smallWin(win) {
+      if (win === null) parts.smallWin.cancel();
+      else parts.smallWin.play(win);
     },
     get demoRunning() {
       return ctx.demo?.running ?? false;

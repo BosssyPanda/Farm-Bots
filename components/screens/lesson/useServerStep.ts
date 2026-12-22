@@ -8,7 +8,7 @@
  * - a reply that arrives after the player left the step changes nothing on the screen (an epoch, bumped on leaving);
  * - Bossy acts out the reply's case 0 on the island, through the session store's stageReplay as Watch does. The engine's
  *   frames carry no source lines, so no line is lit. The answer (verdict, hints, the plank) waits until he is done (design.md
- *   change 7), as a challenge's does.
+ *   change 7), as a challenge's does. A right answer gets its small win (a hop and sparkles, lib/stores/stepWin.ts) with it.
  * A reply the screen cannot show is thrown in render, for the error page, never hidden.
  */
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -21,6 +21,7 @@ import type { WrongTile } from "@/lib/runner/contract";
 import { FarmModel } from "@/lib/sim/farmModel";
 import { usePlaybackStore } from "@/lib/stores/playback";
 import { clearRun, useSessionStore } from "@/lib/stores/session";
+import { clearStepWin, fireStepWin } from "@/lib/stores/stepWin";
 import { draftOf, keepDraft } from "@/lib/ui/kit/stepDrafts";
 import { partOf, programWith, type LessonStep, type ServerPart } from "@/lib/ui/lessonSteps";
 import { useRunKitGetter } from "@/lib/ui/run/runKitContext";
@@ -79,7 +80,7 @@ interface Work {
  * Stages a reply's replay, then calls `show` once the island has shown it: at once when no island is on the screen, and after
  * the Watch's own wait when the island does not take the replay. Returns the way to drop it.
  */
-function showOnceActedOut(stage: () => void, show: () => void): () => void {
+export function showOnceActedOut(stage: () => void, show: () => void): () => void {
   const { target } = usePlaybackStore.getState();
   if (!(target instanceof FarmModel)) {
     stage();
@@ -154,6 +155,7 @@ export function useServerStep(step: LessonStep, islandId: string, saveReady: boo
     return () => {
       epoch.current += 1;
       dropWaiting.current();
+      clearStepWin();
       if (useSessionStore.getState().stageReplay.key.startsWith(key)) clearRun();
     };
   }, [step.id]);
@@ -176,6 +178,7 @@ export function useServerStep(step: LessonStep, islandId: string, saveReady: boo
       return;
     }
     out.current = true;
+    clearStepWin();
     const mine = epoch.current;
     setWork((w) => (w.stepId === stepId ? { ...w, running: true, heldView: seenView.current, wrongTiles: null, wrongFor: null, replayFrames: 0 } : w));
     getKit()
@@ -200,6 +203,8 @@ export function useServerStep(step: LessonStep, islandId: string, saveReady: boo
         const diagnostics = result.response.status === "compile_error" ? result.response.diagnostics : [];
         const answer = (replayFrames: number): void => {
           out.current = false;
+          // A right answer: RIGHT, the XP and the small win come together, once Bossy has acted the run out.
+          if (shown.passed) fireStepWin(null);
           setWork((w) => (w.stepId === stepId ? { ...w, running: false, heldView: null, ran: true, runs: w.runs + 1, lines: shown.lines, markedLine: shown.markedLine, diagnostics, solved: w.solved || shown.passed, wrongTiles: shown.passed ? null : (replay?.wrongTiles ?? null), wrongFor: text, replayFrames } : w));
         };
         if (replay === null || !hasReplayStart(replay) || replay.frames.length === 0 || !isIslandId(islandId)) {

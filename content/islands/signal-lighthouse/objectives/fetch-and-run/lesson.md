@@ -11,13 +11,13 @@ The lighthouse computer keeps its program and its data in 1 memory: a list of 8 
 
 Each cycle fetches the instruction at pc, decodes it and executes it. The program always ends with a HALT in cell 3 or earlier. No instruction writes to cells 0 to 3. The farm calls 3 methods with the memory.
 
-- run: returns the memory after the program has stopped.
+- runMemory: returns the memory after the program has stopped.
 - cycles: returns how many cycles ran. The cycle that fetches HALT counts.
 - acTrace: returns the value of ac after each instruction that ran, in order. The HALT cycle is not in the list.
 
-Example: memory {14, 25, 36, 0, 4, 3, 0, 0}. LOAD 4 gives ac 4, ADD 5 gives 7 and STORE 6 writes 7. run returns {14, 25, 36, 0, 4, 3, 7, 0}, cycles returns 4 and acTrace returns {4, 7, 7}.
+Example: memory {14, 25, 36, 0, 4, 3, 0, 0}. LOAD 4 gives ac 4, ADD 5 gives 7 and STORE 6 writes 7. runMemory returns {14, 25, 36, 0, 4, 3, 7, 0}, cycles returns 4 and acTrace returns {4, 7, 7}.
 
-The starter returns the memory unchanged from run, and 0 from the other methods.
+The starter returns the memory unchanged from runMemory, and 0 from the other methods.
 
 ## Lesson: Fetch, Decode, Execute (A1.1.5)
 

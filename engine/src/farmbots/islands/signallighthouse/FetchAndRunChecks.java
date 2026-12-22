@@ -16,7 +16,7 @@ import java.util.List;
  * fetch-and-run (Signal Lighthouse, IB A1.1.5 fetch, decode and execute): the memory is 8 whole numbers. Cells 0 to 3
  * hold the program and cells 4 to 7 hold data. An instruction is opcode * 10 + address: 0 halts, 1 loads ac from the
  * address, 2 adds the value at the address to ac, 3 stores ac at the address (always 4 to 7). pc and ac start at 0.
- * The player writes {@code int[] run(int[] memory)} (the memory after the halt), {@code int cycles(int[] memory)}
+ * The player writes {@code int[] runMemory(int[] memory)} (the memory after the halt), {@code int cycles(int[] memory)}
  * (the cycles that ran, the one that fetches the halt included) and {@code int[] acTrace(int[] memory)} (ac after
  * each instruction that ran, the halt not included). The harness calls each method itself (wrapper none): case i calls
  * METHODS.get(i % 3), and each check judges only its own method's cases. Every program ends with a halt in cell 3
@@ -27,7 +27,7 @@ import java.util.List;
  * opcode from 1 to 3. The data cells hold random numbers from 0 to 9.
  */
 public final class FetchAndRunChecks implements ObjectiveChecks {
-    private static final String RUN = "run";
+    private static final String RUN = "runMemory";
     private static final String CYCLES = "cycles";
     private static final String TRACE = "acTrace";
     /** Case i calls METHODS.get(i % 3). */
@@ -139,7 +139,7 @@ public final class FetchAndRunChecks implements ObjectiveChecks {
             result.pass();
             return;
         }
-        result.fail("your run method returned " + Values.list(got) + "; for the memory " + Values.list(memory) + " the right answer is "
+        result.fail("your runMemory method returned " + Values.list(got) + "; for the memory " + Values.list(memory) + " the right answer is "
                 + Values.list(want) + ": run each instruction in order from pc 0 and write the value of ac where STORE says");
     }
 

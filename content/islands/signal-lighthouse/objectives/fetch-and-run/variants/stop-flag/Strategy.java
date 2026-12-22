@@ -1,5 +1,5 @@
 public class Strategy {
-    public int[] run(int[] memory) {
+    public int[] runMemory(int[] memory) {
         int pc = 0;
         int ac = 0;
         boolean running = true;

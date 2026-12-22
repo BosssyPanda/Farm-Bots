@@ -4,13 +4,13 @@
   "concept": "A1.1.5",
   "title": "Run the Memory",
   "wrapper": "none",
-  "goal": "The method run repeats the fetch, decode and execute cycle until it fetches a 0. The farm calls it with the memory {16, 25, 26, 0, 0, 3, 4, 0}.",
+  "goal": "The method runMemory repeats the fetch, decode and execute cycle until it fetches a 0. The farm calls it with the memory {16, 25, 26, 0, 0, 3, 4, 0}.",
   "field": {
     "width": 5,
     "height": 1
   },
   "call": {
-    "method": "run",
+    "method": "runMemory",
     "params": [
       "int[]"
     ],
@@ -29,7 +29,7 @@
     ]
   },
   "question": {
-    "text": "What does run return?",
+    "text": "What does runMemory return?",
     "form": "choices",
     "measure": {
       "kind": "returns"

@@ -4,15 +4,114 @@
       "hash": "c01043587601267c",
       "rows": 2
     },
+    "same-fact-everywhere": {
+      "hash": "80462e561ba731fd",
+      "tables": {
+        "crop_list": 5,
+        "picking": 7,
+        "sale": 7
+      }
+    },
     "season-cleanup": {
       "hash": "afeb7dd1f823b8ba",
       "tables": {
         "harvest": 6,
         "patch": 6
       }
+    },
+    "split-the-job-book": {
+      "hash": "7dfd191490997f30",
+      "tables": {
+        "farm_book": 7,
+        "helper_info": 3,
+        "job_book": 7,
+        "task_info": 4
+      }
     }
   },
   "steps": {
+    "A3.2.5/fill": {
+      "hash": "05f7f733481a4635",
+      "tables": {
+        "crop_list": 5,
+        "picking": 7,
+        "sale": 7
+      }
+    },
+    "A3.2.5/fix": {
+      "hash": "24e2e725caaa088c",
+      "tables": {
+        "crop_list": 5,
+        "picking": 7,
+        "sale": 7
+      }
+    },
+    "A3.2.5/predict": {
+      "answer": 1,
+      "hash": "d2df96e2be0c2c2a"
+    },
+    "A3.2.5/tweak": {
+      "hash": "fe92886a8fa46022",
+      "rows": 3
+    },
+    "A3.2.5/watch": {
+      "columns": 3,
+      "hash": "d89f716f372cc12e",
+      "rows": 5
+    },
+    "A3.2.5/write": {
+      "hash": "07b100391cfab5de",
+      "tables": {
+        "crop_list": 5,
+        "picking": 7,
+        "sale": 7
+      }
+    },
+    "A3.2.6/fill": {
+      "hash": "6b7974506402f64c",
+      "tables": {
+        "crop_info": 3,
+        "farm_book": 7,
+        "job_book": 7
+      }
+    },
+    "A3.2.6/fix": {
+      "hash": "fc1368769c2a2923",
+      "tables": {
+        "farm_book": 7,
+        "job_book": 7,
+        "patch_info": 3
+      }
+    },
+    "A3.2.6/predict": {
+      "answer": 3,
+      "hash": "a6c1629195bd5149"
+    },
+    "A3.2.6/tweak": {
+      "hash": "b03eb862d021a138",
+      "tables": {
+        "crop_info": 3,
+        "farm_book": 7,
+        "job_book": 7
+      }
+    },
+    "A3.2.6/watch": {
+      "changes": null,
+      "hash": "fc1368769c2a2923",
+      "tables": {
+        "farm_book": 7,
+        "job_book": 7,
+        "patch_info": 3
+      }
+    },
+    "A3.2.6/write": {
+      "hash": "6b7974506402f64c",
+      "tables": {
+        "crop_info": 3,
+        "farm_book": 7,
+        "job_book": 7
+      }
+    },
     "A3.3.2/fill": {
       "hash": "0f2609b3867a586a",
       "rows": 7

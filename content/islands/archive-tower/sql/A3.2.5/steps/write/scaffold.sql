@@ -1,0 +1,2 @@
+-- Set the price of every Pumpkin sale to 8.
+-- Start with UPDATE sale.

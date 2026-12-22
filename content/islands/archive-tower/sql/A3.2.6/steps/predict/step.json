@@ -1,0 +1,38 @@
+{
+  "id": "A3.2.6/predict",
+  "kind": "predict",
+  "concept": "A3.2.6",
+  "title": "Count the Crops",
+  "visibleRows": {
+    "farm_book": 7
+  },
+  "goal": "The table farm_book has 7 rows. This query lists each crop with its price, with repeats removed. Predict how many rows it shows.",
+  "question": {
+    "text": "How many rows does the result have?",
+    "form": "choices",
+    "measure": {
+      "kind": "row-count"
+    },
+    "choices": [
+      {
+        "text": "2 rows",
+        "value": 2,
+        "slip": "Count the different crops in farm_book. There are more than 2."
+      },
+      {
+        "text": "3 rows",
+        "value": 3
+      },
+      {
+        "text": "5 rows",
+        "value": 5,
+        "slip": "A crop and its price repeat together, so the result has 1 row for each different crop. That is fewer than 5."
+      },
+      {
+        "text": "7 rows",
+        "value": 7,
+        "slip": "7 is every row of farm_book. DISTINCT removes the repeats."
+      }
+    ]
+  }
+}

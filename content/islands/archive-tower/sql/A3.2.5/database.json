@@ -1,0 +1,147 @@
+{
+  "v": 1,
+  "visibleSeed": 225,
+  "variantPool": [
+    1,
+    4,
+    14,
+    16,
+    19,
+    22,
+    24,
+    26
+  ],
+  "tables": [
+    {
+      "name": "crop_list",
+      "ddl": "CREATE TABLE crop_list (id INTEGER PRIMARY KEY, patch TEXT NOT NULL, crop TEXT NOT NULL)",
+      "count": [
+        5,
+        6
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "kind": "seq"
+        },
+        {
+          "name": "patch",
+          "kind": "unique",
+          "pool": [
+            "North Field",
+            "Creek Bend",
+            "Hill Top",
+            "Low Meadow",
+            "Orchard Row",
+            "Mill Corner",
+            "Stone Gap"
+          ]
+        },
+        {
+          "name": "crop",
+          "kind": "pick",
+          "pool": [
+            "Corn",
+            "Wheat",
+            "Carrot",
+            "Wheat, Corn",
+            "Corn, Pumpkin",
+            "Carrot, Potato, Wheat"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "picking",
+      "ddl": "CREATE TABLE picking (patch TEXT NOT NULL, day INTEGER NOT NULL, bushels INTEGER NOT NULL, patch_acres INTEGER NOT NULL, PRIMARY KEY (patch, day))",
+      "count": [
+        6,
+        7
+      ],
+      "columns": [
+        {
+          "name": "patch",
+          "kind": "pick",
+          "pool": [
+            "North Field",
+            "Creek Bend",
+            "Hill Top"
+          ]
+        },
+        {
+          "name": "day",
+          "kind": "unique",
+          "pool": [
+            2,
+            5,
+            7,
+            9,
+            12,
+            14,
+            17,
+            20,
+            23,
+            26
+          ]
+        },
+        {
+          "name": "bushels",
+          "kind": "int",
+          "min": 4,
+          "max": 40
+        },
+        {
+          "name": "patch_acres",
+          "kind": "follow",
+          "column": "patch",
+          "map": {
+            "North Field": 12,
+            "Creek Bend": 8,
+            "Hill Top": 15
+          }
+        }
+      ]
+    },
+    {
+      "name": "sale",
+      "ddl": "CREATE TABLE sale (id INTEGER PRIMARY KEY, crop TEXT NOT NULL, price INTEGER NOT NULL, bushels INTEGER NOT NULL)",
+      "count": [
+        6,
+        7
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "kind": "seq"
+        },
+        {
+          "name": "crop",
+          "kind": "pick",
+          "pool": [
+            "Wheat",
+            "Corn",
+            "Carrot",
+            "Pumpkin"
+          ]
+        },
+        {
+          "name": "price",
+          "kind": "follow",
+          "column": "crop",
+          "map": {
+            "Wheat": 3,
+            "Corn": 4,
+            "Carrot": 2,
+            "Pumpkin": 6
+          }
+        },
+        {
+          "name": "bushels",
+          "kind": "int",
+          "min": 4,
+          "max": 40
+        }
+      ]
+    }
+  ]
+}

@@ -16,12 +16,34 @@ export function conceptOf(challenge: KitChallenge): string {
   return challenge.ib.primary;
 }
 
-/** True when every step of the lesson is done or skipped in the save's step records. */
-export function lessonDone(lesson: Lesson, records: StepRecords): boolean {
-  return lesson.steps.every((step) => {
-    const record = records[step.id];
-    return record !== undefined && (record.done || record.skipped !== null);
+/** The id of a concept's 2nd acted-out example, added to lessons one topic after the other (`<code>/watch-2`). */
+const SECOND_EXAMPLE_ID = /\/watch-2$/;
+
+/**
+ * Whether the step at `index` needs nothing more from the player: done or skipped in the records. The 2nd example has no
+ * record of its own for a player who began before it existed: it counts as settled once a later step is done or skipped
+ * (a lesson finished before watch-2 stays finished; one in the middle of Write does not go back to it).
+ */
+export function stepSettled(steps: readonly { readonly id: string }[], index: number, records: StepRecords): boolean {
+  const step = steps[index];
+  if (step === undefined) return false;
+  const record = records[step.id];
+  if (record !== undefined) return record.done || record.skipped !== null;
+  if (!SECOND_EXAMPLE_ID.test(step.id)) return false;
+  return steps.slice(index + 1).some((later) => {
+    const own = records[later.id];
+    return own !== undefined && (own.done || own.skipped !== null);
   });
+}
+
+/** True when every step of the lesson is done or skipped in the save's step records (a missing watch-2 counts as in stepSettled). */
+export function lessonDone(lesson: Lesson, records: StepRecords): boolean {
+  return lesson.steps.every((_, index) => stepSettled(lesson.steps, index, records));
+}
+
+/** The index of the first step that is not settled; -1 when every step is. */
+export function firstUnsettled(steps: readonly { readonly id: string }[], records: StepRecords): number {
+  return steps.findIndex((_, index) => !stepSettled(steps, index, records));
 }
 
 /** The lesson to show before this challenge: its concept's, when one exists and has unfinished steps; else null. */

@@ -37,6 +37,7 @@ import {
   isObject,
   isText,
   literalOfKind,
+  kindOfKey,
   readFolder,
   readJson,
   sha256,
@@ -345,7 +346,7 @@ function checkBlanks(blanks, rel, errors) {
 export function validateBrowserStep(step, rel, ctx) {
   const errors = [];
   if (!isObject(step)) return [`${rel}: must be a JSON object`];
-  const kind = ctx.key;
+  const kind = kindOfKey(ctx.key);
   const allowed = KEYS_BY_KIND[kind];
   for (const key of Object.keys(step)) {
     if (allowed.includes(key)) continue;
@@ -358,7 +359,7 @@ export function validateBrowserStep(step, rel, ctx) {
     if (step[key] === undefined) errors.push(`${rel}: missing key "${key}"`);
   }
   if (step.kind !== kind) errors.push(`${rel}: kind must be "${kind}", the step folder's kind`);
-  if (step.id !== `${ctx.concept}/${kind}`) errors.push(`${rel}: id must be "${ctx.concept}/${kind}" (concept code, slash, step folder)`);
+  if (step.id !== `${ctx.concept}/${ctx.key}`) errors.push(`${rel}: id must be "${ctx.concept}/${ctx.key}" (concept code, slash, step folder)`);
   if (step.concept !== ctx.concept) errors.push(`${rel}: concept must equal its concept folder "${ctx.concept}"`);
   if (!isText(step.title)) errors.push(`${rel}: title must be text`);
   if (step.wrapper !== "strategy-body" && step.wrapper !== "none") errors.push(`${rel}: wrapper must be "strategy-body" or "none"`);
@@ -393,7 +394,7 @@ export function loadIslandBrowserSteps(root, island, objectives, concepts, crops
     const conceptRel = `content/islands/${island.id}/concepts/${concept.code}`;
     for (const id of concept.steps) {
       const key = id.slice(concept.code.length + 1);
-      if (!BROWSER_KINDS.includes(key)) continue;
+      if (!BROWSER_KINDS.includes(kindOfKey(key))) continue;
       const rel = `${conceptRel}/steps/${key}`;
       if (!existsSync(join(root, rel))) {
         if (required) errors.push(`${rel}/: missing (concept.json lists the browser step ${key})`);
@@ -427,7 +428,7 @@ function loadBrowserStep(root, island, rel, code, key, gate, crops, errors) {
   return {
     id: spec.id,
     key,
-    kind: key,
+    kind: kindOfKey(key),
     concept: code,
     island: island.id,
     dir: rel,

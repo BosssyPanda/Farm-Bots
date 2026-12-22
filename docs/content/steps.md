@@ -39,7 +39,8 @@ content/islands/<island>/concepts/<code>/
 { "code": "B2.3.3", "steps": ["watch", "predict", "tweak", "fill", "fix", "write"] }
 ```
 
-`steps` is exactly one of the three walks of the brief: `watch, predict, tweak, fill, write` (5 steps); `watch, predict, tweak, fill, fix, write` (6 steps, Fix before Write); `watch, predict, fill, write` (4 steps, no Tweak). Every Tweak, Fix and Write in the walk needs its folder.
+`steps` is exactly one of the three walks of the brief: `watch, predict, tweak, fill, write` (5 steps); `watch, predict, tweak, fill, fix, write` (6 steps, Fix before Write); `watch, predict, fill, write` (4 steps, no Tweak). Any of the three walks may also list `watch-2` right before `fill`: the 2nd acted-out example, a Watch (`kind: "watch"`, id `<code>/watch-2`, folder `steps/watch-2/`, written like the first Watch; it pays Watch XP). A concept without it stays valid, so topics get theirs one after the other. A player who finished the lesson before it existed stays finished.
+Every Tweak, Fix and Write in the walk needs its folder.
 
 ## Edit markers
 

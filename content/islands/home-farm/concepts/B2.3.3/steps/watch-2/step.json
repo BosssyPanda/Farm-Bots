@@ -1,0 +1,12 @@
+{
+  "id": "B2.3.3/watch-2",
+  "kind": "watch",
+  "concept": "B2.3.3",
+  "title": "A Loop That Skips",
+  "wrapper": "strategy-body",
+  "goal": "Watch 2 loops. The first plants wheat on 3 tiles. The second runs 0 times: cornCount is 0, and 0 < 0 is false. The lit line jumps to the pumpkin.",
+  "field": {
+    "width": 6,
+    "height": 1
+  }
+}

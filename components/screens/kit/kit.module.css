@@ -1609,6 +1609,9 @@
 .show-me-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 10px; }
 .show-me-row .show-me { margin-top: 0; }
 .show-me-row .step-note { margin: 0; flex: 1 1 14em; }
+/* A challenge's Show me row sits on the clipboard's wood, under the code paper: it carries its own paper so the note reads. */
+.show-me-challenge { margin-top: 6px; padding: 8px 12px; background: #FAF4E6; border-radius: 6px; box-shadow: inset 0 0 0 2px #2B1D14; }
+.show-me-challenge .show-me-row { margin-top: 0; }
 /* A new hint has unlocked: the Hint button wears the same amber ring as the other things to click, pulsing by opacity only. */
 .mini[data-attention='true'] { position: relative; }
 .mini[data-attention='true']::before { content: ''; position: absolute; inset: -6px; border: 3px solid #E8A33D; border-radius: 7px; pointer-events: none; }

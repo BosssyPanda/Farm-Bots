@@ -14,13 +14,15 @@ export function ShowMeRow({ open, onShow }: { readonly open: boolean; readonly o
         {open ? KIT_COPY.showMeOpenChallenge : ""}
       </p>
       {open && (
-        <div className={styles["show-me-row"]}>
-          <button type="button" className={cx(styles.mini, styles["show-me"])} onClick={onShow}>
-            <span>{KIT_COPY.showMe}</span>
-          </button>
-          <p className={styles["step-note"]} aria-hidden="true" data-kit-part="showMeOpenNote">
-            {KIT_COPY.showMeOpenChallenge}
-          </p>
+        <div className={styles["show-me-challenge"]}>
+          <div className={styles["show-me-row"]}>
+            <button type="button" className={cx(styles.mini, styles["show-me"])} onClick={onShow}>
+              <span>{KIT_COPY.showMe}</span>
+            </button>
+            <p className={styles["step-note"]} aria-hidden="true" data-kit-part="showMeOpenNote">
+              {KIT_COPY.showMeOpenChallenge}
+            </p>
+          </div>
         </div>
       )}
     </>

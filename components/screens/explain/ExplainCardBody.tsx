@@ -142,7 +142,7 @@ export function ExplainCardBody({ card, onAllSteps = null, taskId = null, own = 
                 role="tab"
                 id={`${base}-${item.id}`}
                 className={styles.tab}
-                data-title={item.id === "sheet" || item.id === "own" ? "true" : undefined}
+                data-title={item.id === "sheet" ? "true" : undefined}
                 aria-selected={tab === item.id}
                 aria-controls={`${base}-panel-${item.id}`}
                 tabIndex={tab === item.id ? 0 : -1}

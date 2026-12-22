@@ -2,7 +2,7 @@
  * The clipboard editor's theme, every value from the approved kit stylesheet (look-samples 6362a5d,
  * kit.css, as components/screens/kit/kit.module.css carries it):
  * - paper #FAF4E6 (.code-wrap) and ink #2B1D14 (.code);
- * - line numbers #7A6C5D (.no);
+ * - line numbers #6B5A4A (.no);
  * - tokens .k #B4401F, .t #7A5200, .m #1F6E54, .n #7B2F7A, .c #6F6253 in italic (ui.css .c);
  * - the selection in the kit's highlighter yellow #FFE9A8 (.hl), pop-ups on the note paper #FFF3C4 with an
  *   ink edge (.pop), the error squiggle in the kit red #B4401F, whitespace in the rule colour #DDD3BE.

@@ -7,7 +7,7 @@
 import { createSqlRunner, type SqlRunner } from "./runner";
 
 /** Where our own site serves sql-wasm.wasm. */
-export const WASM_URL = "/sql/nope.wasm";
+export const WASM_URL = "/sql/sql-wasm.wasm";
 
 let runner: SqlRunner | null = null;
 

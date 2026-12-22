@@ -117,10 +117,10 @@ export function useSqlBoard(database: SqlDatabaseDef, mode: SqlMode, reduced: bo
 
   if (failure !== null) throw failure;
   const sheet: SheetState =
-    probe.kind === "loading" || marked === null
-      ? { kind: "loading" }
-      : probe.kind === "failed"
-        ? { kind: "failed", message: probe.message, retry: () => { setProbe({ kind: "loading" }); setAttempt((n) => n + 1); } }
+    probe.kind === "failed"
+      ? { kind: "failed", message: probe.message, retry: () => { setProbe({ kind: "loading" }); setAttempt((n) => n + 1); } }
+      : probe.kind === "loading" || marked === null
+        ? { kind: "loading" }
         : { kind: "ready", tables: marked.tables, marked: marked.marked, legend: marked.legend };
   return { sheet, slip, line, ready: probe.kind === "ready", present };
 }

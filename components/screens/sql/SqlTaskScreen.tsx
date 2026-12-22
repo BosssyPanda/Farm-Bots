@@ -485,7 +485,7 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
             {board.line}
           </p>
         )}
-        {!board.ready && (
+        {!board.ready && board.sheet.kind !== "failed" && (
           <p className={sql.line} role="status">
             {SQL_COPY.waitEngine}
           </p>

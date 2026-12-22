@@ -15,13 +15,13 @@
  */
 import Link from "next/link";
 import type { ReactElement, ReactNode } from "react";
-import { Icon } from "@/components/icons/Icon";
 import { DsRoot } from "@/components/ui/DsRoot";
 import { PressableLink } from "@/components/ui/PressableLink";
 import type { ShellArrangement } from "@/lib/design/theme.mjs";
 import { shell } from "@/lib/design/shell";
 import { openIslandIds } from "@/lib/ui/openIslands";
 import { SHELL_COPY } from "./copy";
+import { PhoneNotice } from "./plain/PlainParts";
 import { PrefsSync } from "./PrefsSync";
 import { ShellLayers, type ShellSlots } from "./ShellLayers";
 import styles from "./shell.module.css";
@@ -99,17 +99,8 @@ function TopBar({ current, children }: { readonly current?: ShellRoute; readonly
 
 function NarrowNotice(): ReactElement {
   return (
-    <section
-      data-fb-notice="narrow-viewport"
-      aria-labelledby={NOTICE_HEADING_ID}
-      className="flex flex-1 items-center justify-center p-6 laptop:hidden"
-    >
-      <div className="flex max-w-md flex-col items-center gap-4 rounded-xl bg-surface-2 px-8 py-10 text-center shadow-overlay">
-        <Icon name="info" className="text-focus" />
-        <h1 id={NOTICE_HEADING_ID} className="font-display text-display-md text-ink">
-          {SHELL_COPY.notice}
-        </h1>
-      </div>
+    <section data-fb-notice="narrow-viewport" aria-labelledby={NOTICE_HEADING_ID} className="laptop:hidden">
+      <PhoneNotice headingId={NOTICE_HEADING_ID} heading={SHELL_COPY.notice} />
     </section>
   );
 }

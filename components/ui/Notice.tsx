@@ -6,6 +6,7 @@
  */
 import type { ReactElement, ReactNode } from "react";
 import { Icon } from "@/components/icons/Icon";
+import { PhoneNotice } from "@/components/screens/plain/PlainParts";
 import { UI_COPY } from "./copy";
 
 const ICON_PX = 32;
@@ -25,8 +26,10 @@ export function ScreenGate({ children }: { readonly children: ReactNode }): Reac
   return (
     <>
       <div className="contents max-laptop:hidden">{children}</div>
-      <div className="flex min-h-dvh items-center justify-center bg-bg p-6 laptop:hidden">
-        <Notice headingLevel="h1" />
+      <div className="laptop:hidden">
+        <PhoneNotice heading={UI_COPY.notice.title}>
+          <p>{UI_COPY.notice.body}</p>
+        </PhoneNotice>
       </div>
     </>
   );

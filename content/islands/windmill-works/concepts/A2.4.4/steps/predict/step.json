@@ -1,0 +1,54 @@
+{
+  "id": "A2.4.4/predict",
+  "kind": "predict",
+  "concept": "A2.4.4",
+  "title": "Seal the Message",
+  "wrapper": "none",
+  "goal": "The farm calls seal with the message 3, the key 4 and the modulus 7. The loop keeps only the remainder after each step.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "seal",
+    "params": [
+      "int",
+      "int",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      3,
+      4,
+      7
+    ]
+  },
+  "question": {
+    "text": "What does seal return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "81",
+        "value": 81,
+        "slip": "That is 3 * 3 * 3 * 3 with no remainder. The loop takes % 7 after every multiplication."
+      },
+      {
+        "text": "12",
+        "value": 12,
+        "slip": "That is 3 * 4. The loop multiplies result by message once for each unit of key."
+      },
+      {
+        "text": "2",
+        "value": 2,
+        "slip": "That is result after 2 multiplications. The loop runs 4 times, once for each unit of key."
+      },
+      {
+        "text": "4",
+        "value": 4
+      }
+    ]
+  }
+}

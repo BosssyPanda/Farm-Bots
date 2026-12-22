@@ -1,0 +1,15 @@
+public class Strategy {
+    public String compress(String row) {
+        StringBuilder packed = new StringBuilder();
+        int count = 0;
+        for (int i = 0; i < row.length() - 1; i++) {
+            count++;
+            if (row.charAt(i + 1) != row.charAt(i)) {
+                packed.append(count);
+                packed.append(row.charAt(i));
+                count = 0;
+            }
+        }
+        return packed.toString();
+    }
+}

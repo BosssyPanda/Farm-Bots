@@ -1,0 +1,63 @@
+{
+  "id": "A2.4.4/fix",
+  "kind": "fix",
+  "concept": "A2.4.4",
+  "title": "Fix the Seal",
+  "wrapper": "none",
+  "goal": "The method seal returns message to the power key, as a remainder on dividing by modulus: seal(4, 3, 33) is 31. It has 1 bug. Find it and fix it. The return line is correct.",
+  "symptom": "For small keys the answer is right. For big keys it is wrong.",
+  "hints": [
+    "Trace seal(4, 3, 33) by hand, then think of a key of 30. How large does result grow before the last line takes its remainder?",
+    "A long can hold only so many digits, so a huge result overflows. Take the remainder after every multiplication, inside the loop.",
+    "result = result * message ________ modulus;"
+  ],
+  "bugLines": [
+    5
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "seal",
+      "params": [
+        "int",
+        "int",
+        "int"
+      ],
+      "returns": "long",
+      "args": [
+        {
+          "kind": "int",
+          "min": 100,
+          "max": 400
+        },
+        {
+          "kind": "int",
+          "min": 12,
+          "max": 40
+        },
+        {
+          "kind": "int",
+          "min": 101,
+          "max": 437
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  },
+  "fakes": [
+    {
+      "name": "divides",
+      "why": "Divides by the modulus with / instead of taking the remainder with %, so the number shrinks and is wrong.",
+      "fails": "matches-goal"
+    }
+  ]
+}

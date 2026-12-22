@@ -1,0 +1,63 @@
+{
+  "id": "A1.1.8/write",
+  "kind": "write",
+  "concept": "A1.1.8",
+  "title": "Write the End of a Run",
+  "wrapper": "none",
+  "goal": "The method compress packs a row with run-length encoding. Write what happens when a run ends, in 3 lines at most: add the length, add the letter, and start counting again.",
+  "hints": [
+    "At the end of a run, packed needs the run's length, then the letter at index i. count holds the length.",
+    "append adds to packed. Use count for the length and row.charAt(i) for the letter. Last, put count back to its start value.",
+    "packed.append(________);\npacked.append(row.charAt(i));\ncount = ________;"
+  ],
+  "features": [],
+  "maxLines": 3,
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "compress",
+      "params": [
+        "String"
+      ],
+      "returns": "String",
+      "args": [
+        {
+          "kind": "String",
+          "pool": [
+            "WWWWCCP",
+            "CPPB",
+            "BBBBBBBBBBBB",
+            "WCWCW",
+            "PPPCCCBBBW"
+          ]
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  },
+  "fakes": [
+    {
+      "name": "letter-first",
+      "why": "Adds the letter before the length, so a run reads W3 and not 3W.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "adds-count-to-letter",
+      "why": "Writes count + the letter as 1 number, because a char is a number, so the packed text holds digits only.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "no-restart",
+      "why": "Never sets count back to 0, so every later run counts the runs before it too.",
+      "fails": "matches-goal"
+    }
+  ]
+}

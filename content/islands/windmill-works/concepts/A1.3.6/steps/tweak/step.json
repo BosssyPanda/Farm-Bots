@@ -1,0 +1,37 @@
+{
+  "id": "A1.3.6/tweak",
+  "kind": "tweak",
+  "concept": "A1.3.6",
+  "title": "Aim the Target",
+  "wrapper": "strategy-body",
+  "goal": "This feedback loop moves Bossy east from (0, 0) toward the target x. Change 1 number so that after 4 passes Bossy ends on (5, 0).",
+  "hints": [
+    "Count Bossy's x after each of the 4 passes. Half of an odd error drops its half: 3 / 2 is 1, so he can stop short of the target."
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": true,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "run": true
+    },
+    "plot": {
+      "width": [
+        10,
+        12
+      ],
+      "height": 1
+    },
+    "tickLimit": 600
+  },
+  "fakes": [
+    {
+      "name": "aims-at-the-end",
+      "why": "Aims at 5, the tile Bossy should end on, but the loop stops 1 short of its target, so Bossy ends on 4.",
+      "fails": "matches-goal"
+    }
+  ]
+}

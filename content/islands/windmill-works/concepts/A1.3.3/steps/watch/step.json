@@ -1,0 +1,12 @@
+{
+  "id": "A1.3.3/watch",
+  "kind": "watch",
+  "concept": "A1.3.3",
+  "title": "First Come, First Served",
+  "wrapper": "strategy-body",
+  "goal": "Watch Bossy from (0, 0). Each process runs in arrival order. A process waits until the ones before it end: its wait is the clock when it starts. Bossy plants wheat when a process ends.",
+  "field": {
+    "width": 10,
+    "height": 1
+  }
+}

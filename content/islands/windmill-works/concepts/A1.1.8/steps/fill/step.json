@@ -1,0 +1,68 @@
+{
+  "id": "A1.1.8/fill",
+  "kind": "fill",
+  "concept": "A1.1.8",
+  "title": "Unpack the Row",
+  "wrapper": "none",
+  "goal": "The method expand turns 3W2C back into WWWCC. The loop reads digits into count. A letter is written count times. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "expand",
+    "params": [
+      "String"
+    ],
+    "returns": "String",
+    "args": [
+      "3W12C"
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "'9'"
+      ],
+      "wrong": [
+        {
+          "form": "9",
+          "reason": "c is a character, so the test needs a character. Type the digit in single quotes."
+        },
+        {
+          "form": "'0'",
+          "reason": "'0' is the lowest digit. This test stops at the highest digit."
+        }
+      ],
+      "otherwise": "The test accepts chars from '0' up to the highest digit. Type that digit in single quotes."
+    },
+    {
+      "accepted": [
+        "c"
+      ],
+      "wrong": [
+        {
+          "form": "count",
+          "reason": "count is a number, so append(count) adds digits. Append the letter that c holds."
+        },
+        {
+          "form": "i",
+          "reason": "i is an index, a number. Append the char variable that holds the letter."
+        }
+      ],
+      "otherwise": "Each pass of the inner loop adds 1 letter to row. Type the name of the char variable that holds the letter."
+    },
+    {
+      "accepted": [
+        "0"
+      ],
+      "wrong": [
+        {
+          "form": "1",
+          "reason": "With 1, the next length starts from a stray 1. After a letter, the count restarts empty: type 0."
+        }
+      ],
+      "otherwise": "After the letters are written, the next length starts from nothing. Type the number for an empty count."
+    }
+  ]
+}

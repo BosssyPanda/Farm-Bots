@@ -1,0 +1,50 @@
+{
+  "id": "A1.1.8/predict",
+  "kind": "predict",
+  "concept": "A1.1.8",
+  "title": "Pack the Row",
+  "wrapper": "none",
+  "goal": "The farm calls the method compress with the row CCPPPB. It packs the row with run-length encoding.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "compress",
+    "params": [
+      "String"
+    ],
+    "returns": "String",
+    "args": [
+      "CCPPPB"
+    ]
+  },
+  "question": {
+    "text": "What does compress return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "C2P3B1",
+        "value": "C2P3B1",
+        "slip": "The code appends count first, then the letter. Each run is its length, then its letter."
+      },
+      {
+        "text": "2C2P1B",
+        "value": "2C2P1B",
+        "slip": "P appears 3 times in a row. Count the letters of each run again."
+      },
+      {
+        "text": "2C3P1B",
+        "value": "2C3P1B"
+      },
+      {
+        "text": "2C3P",
+        "value": "2C3P",
+        "slip": "The last run, B, is written too. The test i == row.length() - 1 catches the last index."
+      }
+    ]
+  }
+}

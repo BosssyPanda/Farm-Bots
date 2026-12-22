@@ -133,19 +133,32 @@ export interface Stone {
 
 const STONE_GAP_PX = 34;
 
-/** The island's land centre in the frame: where the path runs through. */
+/** The island's land centre in the frame. */
 function landCentre(id: IslandId): { x: number; y: number } {
   const art = ISLAND_ART[id];
-  return { x: art.x + art.w / 2, y: art.y + art.h * 0.45 };
+  return { x: art.cx, y: art.y + art.h * 0.45 };
 }
 
-/** Diamond stones along a gentle arc from island to island, 1 to 9. */
+/** Where the path leaves an island: on its land, a third of the way out toward the next one, so the stones show in the gap. */
+function edgeToward(id: IslandId, other: { x: number; y: number }): { x: number; y: number } {
+  const art = ISLAND_ART[id];
+  const centre = landCentre(id);
+  const dx = other.x - centre.x;
+  const dy = other.y - centre.y;
+  const length = Math.hypot(dx, dy) || 1;
+  const reach = Math.min(art.w * 0.4, length * 0.45);
+  return { x: centre.x + (dx / length) * reach, y: centre.y + (dy / length) * reach * 0.7 };
+}
+
+/** Diamond stones along a gentle arc from island to island, 1 to 9; they run behind the islands. */
 export function pathStones(): readonly Stone[] {
   const stones: Stone[] = [];
   for (let leg = 0; leg < PATH_ORDER.length - 1; leg++) {
-    const from = landCentre(PATH_ORDER[leg]);
-    const to = landCentre(PATH_ORDER[leg + 1]);
-    const bend = { x: (from.x + to.x) / 2, y: Math.min(from.y, to.y) - 40 };
+    const a = landCentre(PATH_ORDER[leg]);
+    const b = landCentre(PATH_ORDER[leg + 1]);
+    const from = edgeToward(PATH_ORDER[leg], b);
+    const to = edgeToward(PATH_ORDER[leg + 1], a);
+    const bend = { x: (from.x + to.x) / 2, y: Math.min(from.y, to.y) - 30 };
     const length = Math.hypot(to.x - from.x, to.y - from.y);
     const count = Math.max(2, Math.round(length / STONE_GAP_PX));
     for (let step = 1; step < count; step++) {

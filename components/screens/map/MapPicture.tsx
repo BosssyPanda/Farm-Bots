@@ -57,6 +57,19 @@ function MapPictureImpl({ width, height, highlighted, suggested, closed, gliding
             ))}
           </div>
         ))}
+        <svg className={styles.path} width={FRAME_W} height={FRAME_H} viewBox={`0 0 ${FRAME_W} ${FRAME_H}`}>
+          {stones.map((stone, index) => (
+            <rect
+              key={index}
+              x={stone.x - stone.size / 2}
+              y={stone.y - stone.size / 2}
+              width={stone.size}
+              height={stone.size}
+              transform={`rotate(45 ${stone.x} ${stone.y})`}
+              className={stone.first ? styles.stoneFirst : styles.stone}
+            />
+          ))}
+        </svg>
         {Object.entries(ISLAND_ART).map(([key, art]) => {
           const id = key as IslandId;
           const sunk = gliding !== null && gliding !== id;
@@ -97,19 +110,6 @@ function MapPictureImpl({ width, height, highlighted, suggested, closed, gliding
             </div>
           );
         })}
-        <svg className={styles.path} width={FRAME_W} height={FRAME_H} viewBox={`0 0 ${FRAME_W} ${FRAME_H}`}>
-          {stones.map((stone, index) => (
-            <rect
-              key={index}
-              x={stone.x - stone.size / 2}
-              y={stone.y - stone.size / 2}
-              width={stone.size}
-              height={stone.size}
-              transform={`rotate(45 ${stone.x} ${stone.y})`}
-              className={stone.first ? styles.stoneFirst : styles.stone}
-            />
-          ))}
-        </svg>
       </div>
     </div>
   );

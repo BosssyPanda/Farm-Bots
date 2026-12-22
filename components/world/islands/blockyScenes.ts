@@ -3,6 +3,7 @@
  * up here and names none itself. Main-thread safe (data only); the builds are in blockyBuilders.ts, worker-only.
  */
 import { checkIslandScene, type IslandScene } from "@/components/world/host/islandScene";
+import { CLOCKWORK_WORKSHOP_SCENE } from "./clockwork-workshop/blockyScene";
 import { HARBOR_WAREHOUSE_SCENE } from "./harbor-warehouse/blockyScene";
 import { HEDGE_MAZE_SCENE } from "./hedge-maze/blockyScene";
 import { HOME_FARM_SCENE } from "./home-farm/blockyScene";
@@ -18,6 +19,7 @@ export const BLOCKY_SCENES: Readonly<Record<string, IslandScene | undefined>> = 
   "market-town": checkIslandScene(MARKET_TOWN_SCENE),
   observatory: checkIslandScene(OBSERVATORY_SCENE),
   "windmill-works": checkIslandScene(WINDMILL_WORKS_SCENE),
+  "clockwork-workshop": checkIslandScene(CLOCKWORK_WORKSHOP_SCENE),
 } satisfies Partial<Record<IslandId, IslandScene>>);
 
 export function blockySceneOf(islandId: string): IslandScene {

@@ -155,6 +155,13 @@ describe("blocky palette", () => {
         "deck_light",
         "deck_light2",
         "brass_glow",
+        "copper_cw",
+        "steel_blue",
+        "forge",
+        "blueprint",
+        "brass_lit",
+        "hot_water",
+        "steel_lit",
       ]
     `);
     expect(BLOCK_NAMES[0]).toBe("air");

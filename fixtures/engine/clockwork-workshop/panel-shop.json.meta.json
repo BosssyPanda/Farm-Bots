@@ -1,0 +1,6 @@
+{
+  "label": "fixture: a real engine run of panel-shop's reference solution (contract v2, Clockwork Workshop)",
+  "removedBy": "the real run transport on Clockwork Workshop, when its kit screen opens",
+  "provenance": "real engine output, engineHash 763223df605de610, run in run mode on panel-shop's reference solution (content/islands/clockwork-workshop/objectives/panel-shop/solution) by the Clockwork Workshop island thread, 2026-12-22; only the run part and the verdict's passed flag are kept",
+  "sha256": "1fe3745617dee6bbe518cd6766c4d1b91a9db839097650662e672c2daf62bdc1"
+}

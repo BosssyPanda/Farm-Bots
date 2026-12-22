@@ -1,7 +1,7 @@
 /** Types for shared/timeofday.mjs. Keep in step with the implementation. */
 import type * as THREE from 'three';
 
-export type PresetName = 'golden' | 'morning' | 'dusk' | 'night' | 'day' | 'blue' | 'verdant' | 'silver' | 'obsNight' | 'obsDawn' | 'mill_dusk' | 'mill_wind';
+export type PresetName = 'golden' | 'morning' | 'dusk' | 'night' | 'day' | 'blue' | 'verdant' | 'silver' | 'obsNight' | 'obsDawn' | 'mill_dusk' | 'mill_wind' | 'copper' | 'coldnight';
 
 /** One preset as written: hex colours, plain numbers, angles in degrees. */
 export interface Preset {

@@ -32,9 +32,10 @@ describe("openIslandIds: the islands with a game screen that this deployment let
       { id: "hedge-maze", live: false },
       { id: "observatory", live: false },
       { id: "windmill-works", live: false },
+      { id: "clockwork-workshop", live: true },
     ];
-    expect(openIslandIds({ VERCEL_ENV: "production" }, registry)).toEqual(["home-farm", "market-town", "harbor-warehouse"]);
-    expect(openIslandIds({ VERCEL_ENV: "production" }, [{ id: "home-farm", live: false }, { id: "market-town", live: true }, { id: "harbor-warehouse", live: false }, { id: "hedge-maze", live: false }, { id: "observatory", live: false }, { id: "windmill-works", live: false }])).toEqual(["market-town"]);
+    expect(openIslandIds({ VERCEL_ENV: "production" }, registry)).toEqual(["home-farm", "market-town", "harbor-warehouse", "clockwork-workshop"]);
+    expect(openIslandIds({ VERCEL_ENV: "production" }, [{ id: "home-farm", live: false }, { id: "market-town", live: true }, { id: "harbor-warehouse", live: false }, { id: "hedge-maze", live: false }, { id: "observatory", live: false }, { id: "windmill-works", live: false }, { id: "clockwork-workshop", live: false }])).toEqual(["market-town"]);
   });
 
   it("throws for an island with a game screen that the registry does not hold, never guesses", () => {

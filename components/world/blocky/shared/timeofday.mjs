@@ -1,4 +1,4 @@
-// Ported as written from the founder-approved look sample (look-samples commit 6362a5d, shared/timeofday.js). Changes: D0, D9, DH2, D20. To re-sync: copy the file again and re-apply the named changes.
+// Ported as written from the founder-approved look sample (look-samples commit 6362a5d, shared/timeofday.js). Changes: D0, D9, DH2, D20, CW7. To re-sync: copy the file again and re-apply the named changes.
 // Time-of-day presets (BRIEF.md section 5) and blending between them.
 // Angles in degrees. Azimuth 0 = the light sits due south (+z); positive swings east (+x), negative west.
 // "key" is the light that casts shadows. "disc" is where the painted sun or moon sits in the sky:
@@ -164,6 +164,31 @@ export const PRESETS = {
     cloud: 0xf2c4d0, cloudGlow: 0x52387a,
     emissive: 2.0, lamps: 0.9, stars: 0.5, night: 0.45,
     water: 0xf0d8f0, exposure: 1.02, disc: 0xffd8c8, discPower: 7.0,
+  },
+  // CW7: Clockwork Workshop's lights (look-samples commit b452884, shared/timeofday.js).
+  // Clockwork Workshop's own dusk, "copper dusk": soot-violet sky, a burnt-orange band on the horizon, a low smouldering sun in the west,
+  // smoky plum fog, clouds lit from below by the forge vents (cloudGlow orange). Warm lamps and forge glow are the second light.
+  copper: {
+    keyAz: -105, keyEl: 16, discAz: -150, discEl: 2.2, moon: 0,
+    sun: 0xffa05a, sunPower: 3.6,
+    hemiSky: 0x9a84b8, hemiGround: 0x8a5a44, hemiPower: 1.9,
+    skyTop: 0xf08a4b, skyMid: 0xd06a4a, skyHorizon: 0x93405a, skyDeep: 0x3a1c3c, skyGlow: 0xff6a18, glowPower: 0.45,
+    fog: 0x93405a, fogNear: 130, fogFar: 430,
+    cloud: 0xffc08a, cloudGlow: 0x8a3a4a,
+    emissive: 2.4, lamps: 1.2, stars: 0.35, night: 0.55,
+    water: 0xe6b894, exposure: 1.1, disc: 0xff7a2c, discPower: 4.2,
+  },
+  // Clockwork Workshop's opening light, "cold night" (the founder's pick, option B): clear, steel-teal, a bright moon and a full sky of
+  // stars; the only warmth is the furnace, the windows and the sparks. Cooler and clearer than 'night' (teal horizon, no warm cloud glow).
+  coldnight: {
+    keyAz: 52, keyEl: 38, discAz: -145, discEl: 6.5, moon: 1,
+    sun: 0xb4d2ff, sunPower: 2.1,
+    hemiSky: 0x4a6e9c, hemiGround: 0x1a2a3a, hemiPower: 1.3,
+    skyTop: 0x03060e, skyMid: 0x0a1a34, skyHorizon: 0x1f6a7c, skyDeep: 0x0a2f42, skyGlow: 0x4fb4cc, glowPower: 0.3,
+    fog: 0x1f6a7c, fogNear: 130, fogFar: 450,
+    cloud: 0x9ab8d4, cloudGlow: 0x2a5a78,
+    emissive: 3.8, lamps: 1.9, stars: 1, night: 1,
+    water: 0x6f9ac0, exposure: 1.12, disc: 0xe8f0ff, discPower: 3.6,
   },
 };
 

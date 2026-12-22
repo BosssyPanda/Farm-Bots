@@ -1,0 +1,60 @@
+{
+  "id": "B3.2.2/fill",
+  "kind": "fill",
+  "concept": "B3.2.2",
+  "title": "Build the Rack",
+  "wrapper": "none",
+  "goal": "The rack holds a Hammer and a Saw, so its type must be their superclass. Each call runs the real object's work. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "total",
+    "params": [
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      9
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "Tool"
+      ],
+      "wrong": [
+        {
+          "form": "Hammer",
+          "reason": "A Hammer[] cannot hold a Saw. The array type must be the superclass that both tools extend."
+        }
+      ],
+      "otherwise": "Type the superclass of Hammer and Saw: the name after extends in their first lines."
+    },
+    {
+      "accepted": [
+        "Saw"
+      ],
+      "wrong": [
+        {
+          "form": "Tool",
+          "reason": "A plain Tool would do the superclass's work. The second tool must be the subclass that divides the minutes by 3."
+        }
+      ],
+      "otherwise": "The rack holds a Hammer and one more tool. Type the name of the subclass that divides the minutes by 3."
+    },
+    {
+      "accepted": [
+        "work"
+      ],
+      "wrong": [
+        {
+          "form": "work()",
+          "reason": "Type only the method's name. The minutes go in the brackets that come after the blank."
+        }
+      ],
+      "otherwise": "Call the method that Hammer and Saw override. Type its name, as in rack[1].work(minutes)."
+    }
+  ]
+}

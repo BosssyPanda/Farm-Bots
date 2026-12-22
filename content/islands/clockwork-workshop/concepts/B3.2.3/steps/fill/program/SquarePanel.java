@@ -1,0 +1,10 @@
+public class SquarePanel extends Panel {
+    private int side;
+    public SquarePanel(int side) {
+        this.side = side;
+    }
+    @Override
+    public int area() {
+        return side * side;
+    }
+}

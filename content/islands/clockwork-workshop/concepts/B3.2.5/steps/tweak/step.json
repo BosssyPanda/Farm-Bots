@@ -1,0 +1,40 @@
+{
+  "id": "B3.2.5/tweak",
+  "kind": "tweak",
+  "concept": "B3.2.5",
+  "title": "Tell Every Listener",
+  "wrapper": "none",
+  "goal": "Observer pattern: the Bell tells its listeners when it rings. An interface, like Listener, lists methods a class must write. Bossy starts at (0, 0). Change 1 number so he ends at (2, 0).",
+  "hints": [
+    "Look at the loop in ring. Its test says how many slots it visits. How many listeners has the Bell kept when it rings?"
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": true,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "run": true
+    },
+    "plot": {
+      "width": [
+        5,
+        8
+      ],
+      "height": [
+        1,
+        2
+      ]
+    },
+    "tickLimit": 600
+  },
+  "fakes": [
+    {
+      "name": "zero-limit",
+      "why": "Uses 0 as the limit because indexes start at 0, so the loop never runs and nobody hears.",
+      "fails": "matches-goal"
+    }
+  ]
+}

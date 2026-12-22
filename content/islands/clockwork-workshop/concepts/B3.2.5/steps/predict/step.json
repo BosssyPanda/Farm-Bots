@@ -1,0 +1,50 @@
+{
+  "id": "B3.2.5/predict",
+  "kind": "predict",
+  "concept": "B3.2.5",
+  "title": "Ask the Factory",
+  "wrapper": "none",
+  "goal": "The farm calls the method price with the kind 2. The Strategy never writes new Whistle: the factory decides which class to build.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "price",
+    "params": [
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      2
+    ]
+  },
+  "question": {
+    "text": "What does price(2) return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "3",
+        "value": 3,
+        "slip": "That is a Whistle's price. make builds a Whistle only for the kind 1, and this call passes 2."
+      },
+      {
+        "text": "2",
+        "value": 2,
+        "slip": "2 is the kind passed in, not a price. A price comes from the price method of the gadget that make builds."
+      },
+      {
+        "text": "1",
+        "value": 1
+      },
+      {
+        "text": "0",
+        "value": 0,
+        "slip": "No gadget here has the price 0. Follow make(2) to its last line, then read the price method of that class."
+      }
+    ]
+  }
+}

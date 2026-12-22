@@ -1,0 +1,12 @@
+{
+  "id": "B3.2.1/watch",
+  "kind": "watch",
+  "concept": "B3.2.1",
+  "title": "Machines Share Code",
+  "wrapper": "none",
+  "goal": "Watch Bossy, who starts at (0, 0). A Machine moves Bossy 1 tile east. A Press is a Machine, so it moves him too, then plants wheat.",
+  "field": {
+    "width": 5,
+    "height": 1
+  }
+}

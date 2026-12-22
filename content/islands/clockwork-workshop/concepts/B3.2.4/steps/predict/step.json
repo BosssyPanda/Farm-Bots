@@ -1,0 +1,46 @@
+{
+  "id": "B3.2.4/predict",
+  "kind": "predict",
+  "concept": "B3.2.4",
+  "title": "Share the Depot",
+  "wrapper": "none",
+  "goal": "The farm calls workDay. Aggregation: both Loaders are handed the same Depot, which starts with 10 fuel.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "workDay",
+    "params": [],
+    "returns": "int",
+    "args": []
+  },
+  "question": {
+    "text": "What does workDay return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "6",
+        "value": 6,
+        "slip": "That is the fuel after only the first run, 10 - 4. The second Loader takes from the same Depot too."
+      },
+      {
+        "text": "3",
+        "value": 3
+      },
+      {
+        "text": "7",
+        "value": 7,
+        "slip": "That gives the second Loader a fresh Depot with 10 fuel. Both Loaders were handed the same one, so it keeps going down."
+      },
+      {
+        "text": "10",
+        "value": 10,
+        "slip": "That is the starting fuel. Each run takes fuel out of the Depot, so the number goes down."
+      }
+    ]
+  }
+}

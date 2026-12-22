@@ -1,0 +1,12 @@
+{
+  "id": "B3.2.4/watch",
+  "kind": "watch",
+  "concept": "B3.2.4",
+  "title": "Parts Owned and Shared",
+  "wrapper": "none",
+  "goal": "Watch Bossy, who starts at (0, 0). A Loader has a drone and has a Meter: a has-a link. Both Loaders share Bossy's drone, so he walks 2 tiles. Each builds its own Meter: the count is 1 both times.",
+  "field": {
+    "width": 5,
+    "height": 1
+  }
+}

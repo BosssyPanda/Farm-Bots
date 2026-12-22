@@ -1,0 +1,23 @@
+{
+  "id": "A3.2.2/fill",
+  "kind": "fill",
+  "concept": "A3.2.2",
+  "title": "Fill the Link Table",
+  "mode": "read",
+  "goal": "A patch has many helpers, and a helper works on many patches: that is many-to-many. The link table shift holds 1 foreign key for each side. Fill the blanks to show each shift with its helper and patch.",
+  "blanks": [
+    {
+      "accepted": [
+        "helper_id"
+      ],
+      "otherwise": "This line links shift to helper. Which column of shift holds the number of a helper?"
+    },
+    {
+      "accepted": [
+        "patch_id"
+      ],
+      "otherwise": "This line links shift to patch. Which column of shift holds the number of a patch?"
+    }
+  ],
+  "orderBy": []
+}

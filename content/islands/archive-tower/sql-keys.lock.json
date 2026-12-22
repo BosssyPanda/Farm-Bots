@@ -26,6 +26,10 @@
         "harvest": 6,
         "patch": 6
       }
+    },
+    "who-worked-where": {
+      "hash": "ffb047b3ff5a9788",
+      "rows": 6
     }
   },
   "steps": {
@@ -110,6 +114,31 @@
         "helper": 0,
         "patch": 5
       }
+    },
+    "A3.2.2/fill": {
+      "hash": "913f308a93596c8e",
+      "rows": 6
+    },
+    "A3.2.2/fix": {
+      "hash": "913f308a93596c8e",
+      "rows": 6
+    },
+    "A3.2.2/predict": {
+      "answer": 3,
+      "hash": "22a90cea19caaae2"
+    },
+    "A3.2.2/tweak": {
+      "hash": "821e1d313790d59f",
+      "rows": 2
+    },
+    "A3.2.2/watch": {
+      "columns": 4,
+      "hash": "3d7050ff785d1ac2",
+      "rows": 6
+    },
+    "A3.2.2/write": {
+      "hash": "fad935108a72be3d",
+      "rows": 6
     },
     "A3.3.2/fill": {
       "hash": "0f2609b3867a586a",

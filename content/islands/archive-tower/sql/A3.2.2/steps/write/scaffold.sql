@@ -1,0 +1,2 @@
+-- Show each helper name with the day of each of their shifts.
+-- Start from shift, and join helper to it.

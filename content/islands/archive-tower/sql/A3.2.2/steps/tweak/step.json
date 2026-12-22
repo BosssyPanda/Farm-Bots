@@ -1,0 +1,12 @@
+{
+  "id": "A3.2.2/tweak",
+  "kind": "tweak",
+  "concept": "A3.2.2",
+  "title": "Ask From the Patch Side",
+  "mode": "read",
+  "goal": "One helper has many shifts: that is a one-to-many relationship. Change 1 word to list the shifts on patch 1 instead.",
+  "hints": [
+    "Which column of shift holds the number of a patch?"
+  ],
+  "orderBy": []
+}

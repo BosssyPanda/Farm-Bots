@@ -1,0 +1,18 @@
+{
+  "id": "A3.2.2/fix",
+  "kind": "fix",
+  "concept": "A3.2.2",
+  "title": "Fix the Wrong Link",
+  "mode": "read",
+  "goal": "This query should show each shift with its helper and its patch. The second link uses the wrong column. Fix it.",
+  "symptom": "Some shifts show a patch that the helper never worked on, because a link uses the wrong column.",
+  "bugLines": [
+    4
+  ],
+  "hints": [
+    "Compare the 2 JOIN lines. Each one links shift to 1 other table.",
+    "The patch table links to the column of shift that holds the number of a patch.",
+    "JOIN patch ON shift.________ = patch.id"
+  ],
+  "orderBy": []
+}

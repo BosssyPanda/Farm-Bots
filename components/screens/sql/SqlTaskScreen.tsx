@@ -105,6 +105,15 @@ interface Work {
 }
 
 const lineOf = (text: string, index: number): number => text.slice(0, index).split("\n").length;
+/**
+ * The line a watch step lights at beat `beat`: where that beat's mark starts, but never above a line an earlier
+ * beat already lit (a report may name FROM after JOIN; the light only moves down the query as the beats play).
+ */
+function litLineAt(query: string, beats: ReadonlyArray<{ readonly mark: string }>, beat: number): number {
+  let line = 1;
+  for (let i = 0; i <= beat; i += 1) line = Math.max(line, lineOf(query, Math.max(0, query.indexOf(beats[i]?.mark ?? ""))));
+  return line;
+}
 
 function initialValues(step: SqlStep | null): string[] {
   if (step === null) return [];
@@ -354,7 +363,7 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
   );
   useEffect(() => panels.closePopovers, [id]); // eslint-disable-line react-hooks/exhaustive-deps -- the hint note closes when the task changes
 
-  const litLine = step !== null && step.kind === "watch" && work.played && work.beat >= 0 && work.beat < beats.length ? lineOf(step.query, Math.max(0, step.query.indexOf(beats[work.beat]?.mark ?? ""))) : null;
+  const litLine = step !== null && step.kind === "watch" && work.played && work.beat >= 0 && work.beat < beats.length ? litLineAt(step.query, beats, work.beat) : null;
   const beatSay = step !== null && step.kind === "watch" && work.played && work.beat >= 0 && work.beat < beats.length ? (beats[work.beat]?.say ?? null) : null;
   const how =
     step === null

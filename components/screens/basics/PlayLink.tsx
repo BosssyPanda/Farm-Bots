@@ -14,10 +14,15 @@ function subscribe(onChange: () => void): () => void {
   return () => window.removeEventListener("storage", onChange);
 }
 
-export function PlayLink({ children }: { readonly children: ReactNode }): ReactElement {
+/** Where Play goes for this player (the title's wooden Play plank reads it too). */
+export function usePlayHref(): string {
   const target = useSyncExternalStore(subscribe, () => playTarget(), () => MAP_HREF);
   // Past the tutorial, Play goes where the title's Play always went (the founder's one setting, playEntry.ts).
-  const href = target === MAP_HREF ? playHref(PLAY_ENTRY) : target;
+  return target === MAP_HREF ? playHref(PLAY_ENTRY) : target;
+}
+
+export function PlayLink({ children }: { readonly children: ReactNode }): ReactElement {
+  const href = usePlayHref();
   return (
     <PressableLink href={href} variant="primary" size="lg">
       {children}

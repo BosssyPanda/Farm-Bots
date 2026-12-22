@@ -1,0 +1,157 @@
+/* The title screen: the still picture of Home Farm with the name, the live 3D scene fading in over it, and 3 wooden planks
+   painted like the kit's Run plank (kit.module.css .run: 3 px #2B1D14 edge, the board gradient, cream letters, green arrow).
+   The planks stay 44 px high or more (70 px Play, 52 px the others). The only motion is the lift on hover and the sink on press. */
+
+.stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  /* Golden evening's fog colour: what shows for a moment while the picture loads. */
+  background: #d97e86;
+}
+
+.still,
+.canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.still {
+  object-fit: cover;
+  object-position: 50% 50%;
+}
+
+.canvas {
+  opacity: 0;
+  transition: opacity 600ms ease-out;
+}
+
+.canvas[data-live='true'] {
+  opacity: 1;
+}
+
+.planks {
+  --plank: linear-gradient(#95623A 0 32%, #6B4528 32% 35%, #8D5C36 35% 66%, #6B4528 66% 69%, #855631 69% 100%);
+  --display: var(--font-fredoka), 'Fredoka', ui-rounded, 'Arial Rounded MT Bold', system-ui, sans-serif;
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  position: absolute;
+  right: 0;
+  bottom: 40px;
+  left: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 36px;
+  pointer-events: none;
+  transition: opacity 500ms ease-in, transform 500ms ease-in;
+}
+
+.planks[data-leaving='true'] {
+  opacity: 0;
+  transform: translateY(24px);
+}
+
+/* The ledge behind each plank is a still element, so the face can sink onto it. */
+.slot {
+  position: relative;
+  margin-bottom: 8px;
+  pointer-events: auto;
+}
+
+.slot::before {
+  content: '';
+  position: absolute;
+  inset: 11px 3px -5px;
+  border-radius: 6px;
+  background: #6B4528;
+  box-shadow: 0 0 0 3px #2B1D14;
+}
+
+.plank {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 256px;
+  height: 70px;
+  padding: 0 36px;
+  border: 3px solid #2B1D14;
+  border-radius: 8px;
+  background: var(--plank);
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.22);
+  font: 700 32px/1 var(--display);
+  letter-spacing: 0.01em;
+  color: #FFF6E3;
+  text-decoration: none;
+  text-shadow: 0 3px 0 rgba(43, 29, 20, 0.7);
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 160ms var(--spring);
+}
+
+.plank:hover {
+  transform: translateY(-2px);
+}
+
+.plank:active {
+  transform: translateY(7px);
+  transition-duration: 60ms;
+  transition-timing-function: ease-out;
+}
+
+.plank:focus-visible {
+  outline: 3px solid #1A0F0A;
+  outline-offset: 3px;
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.22), 0 0 0 3px #FFF6E3;
+}
+
+.side {
+  min-width: 150px;
+  height: 52px;
+  padding: 0 26px;
+  font-size: 24px;
+  text-shadow: 0 2px 0 rgba(43, 29, 20, 0.7);
+}
+
+.side:active {
+  transform: translateY(5px);
+}
+
+.sideSlot::before {
+  inset: 9px 3px -4px;
+}
+
+.arrow {
+  color: #8FE07A;
+  filter: drop-shadow(0 3px 0 rgba(43, 29, 20, 0.7));
+}
+
+/* Reduced motion (the OS setting, or the game's own Reduce): the planks never move; the picture stays a picture. */
+@media (prefers-reduced-motion: reduce) {
+  :global(html:not([data-motion='full'])) .plank,
+  :global(html:not([data-motion='full'])) .planks,
+  :global(html:not([data-motion='full'])) .canvas {
+    transition: none;
+  }
+
+  :global(html:not([data-motion='full'])) .plank:hover,
+  :global(html:not([data-motion='full'])) .plank:active {
+    transform: none;
+  }
+}
+
+:global(html[data-motion='reduce']) .plank,
+:global(html[data-motion='reduce']) .planks,
+:global(html[data-motion='reduce']) .canvas {
+  transition: none;
+}
+
+:global(html[data-motion='reduce']) .plank:hover,
+:global(html[data-motion='reduce']) .plank:active {
+  transform: none;
+}

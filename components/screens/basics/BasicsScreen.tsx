@@ -91,6 +91,7 @@ export function BasicsScreen({ loadStage = loadBasicsStage }: BasicsScreenProps)
   const columnRef = useRef<HTMLDivElement>(null);
   const glossaryButton = useRef<HTMLButtonElement>(null);
   const focusTitle = useRef(false);
+  const focusGlossary = useRef(false);
   /** The step the stage has finished building; null while it builds. */
   const shownRef = useRef<number | null>(null);
   const reducedRef = useRef(reduced);
@@ -279,9 +280,15 @@ export function BasicsScreen({ loadStage = loadBasicsStage }: BasicsScreenProps)
     router.push(MAP_HREF);
   };
   const closeList = useCallback((): void => {
+    focusGlossary.current = true;
     setListOpen(false);
-    glossaryButton.current?.focus();
   }, []);
+  // The screen behind the list is inert while it is open, so the focus goes back only once it has rendered awake again.
+  useEffect(() => {
+    if (listOpen || !focusGlossary.current) return;
+    focusGlossary.current = false;
+    glossaryButton.current?.focus();
+  }, [listOpen]);
   const seeIt = useCallback(
     (n: number): void => {
       setListOpen(false);

@@ -499,7 +499,16 @@ export function createBasicsStage(canvas, { reduced: reducedStart = false, words
     Object.defineProperty(ctx, 'reduced', { get: () => reduced, enumerable: true });
     step = mod.createStep(ctx);
     bossy.idle();
-    Promise.resolve(step.enter()).catch((e) => setTimeout(() => { throw e; }));
+    // When the intro ends, the screen is told at once: with reduced motion the intro is over before a frame has run, and an idle loop
+    // would never notice that the step's clickable things have appeared.
+    Promise.resolve(step.enter()).then(
+      () => {
+        if (ticket !== showTicket) return;
+        dirty = 3;
+        emit();
+      },
+      (e) => setTimeout(() => { throw e; }),
+    );
     dirty = 3;
     emit();
   }

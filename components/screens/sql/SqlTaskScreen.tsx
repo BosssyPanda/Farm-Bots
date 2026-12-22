@@ -542,12 +542,12 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
     onNextHint: ladder.next,
     hintOpen: panels.hintOpen,
     onHintToggle: panels.toggleHint,
-    walk: walk === null ? undefined : { label: walk.label, pegs: walk.pegs, title: walk.title, onBack: walk.onBack, ibTag: ibTagOf(walk.code, walk.hl), onChallenge: walk.onChallenge },
-    onLesson: card === null ? null : () => setCardWanted(true),
+    walk: walk === null ? undefined : { label: walk.label, pegs: walk.pegs, title: walk.title, onBack: walk.onBack, ibTag: ibTagOf(walk.code, walk.hl), onChallenge: walk.onChallenge, onLesson: card === null ? undefined : () => setCardWanted(true) },
+    onLesson: walk !== null || card === null ? null : () => setCardWanted(true),
   };
 
   return (
-    <div ref={root} data-kit-island={island.id} data-sql-task={id}>
+    <div ref={root} className={sql.task} data-kit-island={island.id} data-sql-task={id}>
       <KitScreen
         island={{ id: island.id, kicker: islandKicker(island.order), name: island.name }}
         objective={objective}

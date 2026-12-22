@@ -8,6 +8,8 @@ const PLANK_GAP_PX = 12;
 const MIN_BODY_PX = 72;
 const HEADER_PX = 28;
 const TORN_EDGE_PX = 8;
+/** A result slip asks for its head and this many rows (measured, so it follows the text size). */
+const SLIP_ROWS = 5;
 /** The HUD signs end here; the clipboard never rides up under them. */
 const HUD_BOTTOM_PX = 84;
 
@@ -19,6 +21,16 @@ export interface PrintoutFit {
 }
 
 const UNMEASURED: PrintoutFit = { shift: 0, bodyMax: null };
+
+/** The least a result slip's body shows: its padding, table head and up to 5 rows, read from the DOM; null when there is no table. */
+function slipMinBody(body: HTMLElement): number | null {
+  const head = body.querySelector("thead tr")?.getBoundingClientRect().height;
+  const rows = body.querySelectorAll("tbody tr");
+  const first = rows[0]?.getBoundingClientRect().height;
+  if (head === undefined || first === undefined) return null;
+  const pad = parseFloat(getComputedStyle(body).paddingTop) + parseFloat(getComputedStyle(body).paddingBottom);
+  return Math.ceil(pad + head + Math.min(rows.length, SLIP_ROWS) * first);
+}
 
 /** The vertical offset the stack's transform applies right now (negative = up), mid-transition included. */
 function appliedOffsetY(element: HTMLElement): number {
@@ -52,11 +64,12 @@ export function usePrintoutFit(stackRef: RefObject<HTMLDivElement | null>, prese
       const sharesColumns = plank !== undefined && stripRect.left < plank.right && stripRect.right > plank.left;
       const limit = Math.min(window.innerHeight - WINDOW_GAP_PX, sharesColumns ? plank.top - PLANK_GAP_PX : Infinity);
       const body = strip.querySelector<HTMLElement>('[data-kit="rules"]');
-      const natural = expanded && body !== null ? Math.min(MIN_BODY_PX, body.scrollHeight) : 0;
+      const minBody = strip.hasAttribute("data-slip") && body !== null ? Math.max(MIN_BODY_PX, slipMinBody(body) ?? 0) : MIN_BODY_PX;
+      const natural = expanded && body !== null ? Math.min(minBody, body.scrollHeight) : 0;
       const stackTop = stack.getBoundingClientRect().top - applied;
       const wanted = Math.max(0, Math.ceil(top + HEADER_PX + natural + TORN_EDGE_PX - limit));
       const shift = Math.min(wanted, Math.max(0, Math.floor(stackTop - HUD_BOTTOM_PX)));
-      const bodyMax = Math.max(MIN_BODY_PX, Math.floor(limit - (top - shift) - HEADER_PX - TORN_EDGE_PX));
+      const bodyMax = Math.max(minBody, Math.floor(limit - (top - shift) - HEADER_PX - TORN_EDGE_PX));
       setFit((now) => (now.shift === shift && now.bodyMax === bodyMax ? now : { shift, bodyMax }));
     };
     measure();

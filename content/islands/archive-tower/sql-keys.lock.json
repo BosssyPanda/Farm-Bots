@@ -27,6 +27,14 @@
         "patch": 6
       }
     },
+    "typed-sale-table": {
+      "hash": "47014c10e86fc328",
+      "tables": {
+        "harvest": 7,
+        "patch": 5,
+        "sale": 1
+      }
+    },
     "who-worked-where": {
       "hash": "ffb047b3ff5a9788",
       "rows": 6
@@ -139,6 +147,51 @@
     "A3.2.2/write": {
       "hash": "fad935108a72be3d",
       "rows": 6
+    },
+    "A3.2.3/fill": {
+      "hash": "99345875e3d1dfe2",
+      "tables": {
+        "barn": 1,
+        "harvest": 7,
+        "patch": 5
+      }
+    },
+    "A3.2.3/fix": {
+      "hash": "e5c56d97012b5f27",
+      "tables": {
+        "crop": 1,
+        "harvest": 7,
+        "patch": 5
+      }
+    },
+    "A3.2.3/predict": {
+      "answer": 18,
+      "hash": "3c764ccbffcd9db6"
+    },
+    "A3.2.3/tweak": {
+      "hash": "59bb6758b18b1384",
+      "tables": {
+        "harvest": 7,
+        "patch": 5,
+        "price_list": 1
+      }
+    },
+    "A3.2.3/watch": {
+      "changes": 1,
+      "hash": "d2221507a8d03465",
+      "tables": {
+        "crop": 1,
+        "harvest": 7,
+        "patch": 5
+      }
+    },
+    "A3.2.3/write": {
+      "hash": "6c48ca135cd46ccb",
+      "tables": {
+        "delivery": 0,
+        "harvest": 7,
+        "patch": 5
+      }
     },
     "A3.3.2/fill": {
       "hash": "0f2609b3867a586a",

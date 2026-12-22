@@ -1,0 +1,38 @@
+{
+  "id": "A3.2.3/predict",
+  "kind": "predict",
+  "concept": "A3.2.3",
+  "title": "Whole Numbers Divide",
+  "mode": "read",
+  "goal": "Harvest 3 has 37 bushels, and the column bushels is INTEGER: a whole number. This query halves the bushels of harvest 3.",
+  "question": {
+    "text": "What does the query show?",
+    "form": "choices",
+    "measure": {
+      "kind": "cell",
+      "row": 0,
+      "col": 0
+    },
+    "choices": [
+      {
+        "text": "18.5",
+        "value": 18.5,
+        "slip": "That is the answer on paper. SQL divides a whole number by a whole number and keeps a whole number."
+      },
+      {
+        "text": "18",
+        "value": 18
+      },
+      {
+        "text": "19",
+        "value": 19,
+        "slip": "SQL does not round up. It drops what is left over."
+      },
+      {
+        "text": "37",
+        "value": 37,
+        "slip": "37 is the bushels before halving."
+      }
+    ]
+  }
+}

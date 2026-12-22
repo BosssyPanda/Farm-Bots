@@ -18,7 +18,7 @@ import type { Lesson } from "@/lib/ui/lessonSteps";
 import { useSaveProgress, useSaveSnapshot } from "@/lib/ui/saveHooks";
 import { saveGate } from "@/lib/ui/saveStatus";
 import { preloadIslandWorld } from "@/components/world/stage/preloadIslandWorld";
-import { IslandIntro, useIslandIntroOpen } from "./IslandIntro";
+import { useIslandIntro } from "./IslandIntro";
 import { KitIslandScreen, type KitIslandScreenProps } from "./KitIslandScreen";
 import { passedChallenges } from "./useOpenChallenge";
 
@@ -58,8 +58,8 @@ export function KitIslandRoot({ lessons, stepParam, ...screen }: KitIslandRootPr
   const gate = saveGate(snapshot);
   const progress = useSaveProgress();
   const returning = progress === null ? gate.kind === "reading" : hasIslandProgress(progress, screen.island.id);
-  // Founder answer line 180: while the intro is up the lesson is not shown or started; step 1 mounts after Start or Skip.
-  const introOpen = useIslandIntroOpen(screen.island.id, returning);
+  // The first greeting sits on the clipboard of the lesson screen (design.md change 3); a Watch only starts when the player presses Run.
+  const intro = useIslandIntro(screen.island.id, returning);
   const [view, setView] = useState<View | null>(null);
   const hasLessons = Object.keys(lessons).length > 0;
   const named = stepParam === null && screen.challengeParam !== null;
@@ -110,7 +110,6 @@ export function KitIslandRoot({ lessons, stepParam, ...screen }: KitIslandRootPr
   if (current !== null && current.kind === "lesson") {
     const lesson = lessons[current.concept];
     if (lesson === undefined) throw new RangeError(`no lesson for concept "${current.concept}"`);
-    if (introOpen) return <IslandIntro islandId={screen.island.id} returning={returning} />;
     return (
       <LessonStepScreen
         key={lesson.concept}
@@ -118,6 +117,7 @@ export function KitIslandRoot({ lessons, stepParam, ...screen }: KitIslandRootPr
         lesson={lesson}
         stepParam={!current.back && stepParam !== null && conceptOfStep(stepParam) === lesson.concept ? stepParam : null}
         cameFromChallenge={current.back}
+        intro={intro}
         onChallenge={() => toChallenges(current.then)}
         challengeTitle={challengeAfterLesson(screen.challenges, current.then, screen.challengeParam, passedChallenges(snapshot) ?? new Set()).title}
       />

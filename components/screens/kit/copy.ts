@@ -76,6 +76,8 @@ export const KIT_COPY = {
   nextStep: "Next step",
   challenge: "Challenge",
   lesson: "Lesson",
+  /** APPROVED (founder, 2026-12-22, picks of the "Bossy explains" card): the small button on the card, during a challenge, that opens the whole lesson. */
+  allSteps: "All steps",
   /** DRAFT: the plank's word while a Predict pick or Fill blanks wait to be checked. */
   check: "Check",
   /** DRAFT: the small button beside the walk's pegs that goes to the step before. */

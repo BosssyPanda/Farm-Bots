@@ -709,9 +709,31 @@ export function renderSqlGenerated(root, island) {
   return `${JSON.stringify({ v: 1, island, database: content.database, concepts }, null, 2)}\n`;
 }
 
+/**
+ * The slim registry input of every island's SQL: only ids and IB codes, no query and no answer. The client's registry reads it
+ * (lib/runtimes/sql/progress.ts, lib/game/catalogRegistry.ts), so the save knows the SQL steps and challenges.
+ */
+export function renderSqlRegistry(root = ROOT) {
+  const islands = sqlIslands(root).map((island) => {
+    const content = loadSql(root, island);
+    if (content.errors.length > 0) throw new Error(content.errors.map((e) => `content:gen: ${e}`).join("\n"));
+    return {
+      island,
+      concepts: content.concepts.map((concept) => ({
+        code: concept.code,
+        steps: concept.steps.map((s) => ({ id: s.id })),
+        challenge: concept.challenge === null ? null : { id: concept.challenge.id, ib: { primary: concept.challenge.ib.primary, secondary: concept.challenge.ib.secondary ?? [] } },
+      })),
+    };
+  });
+  return `${JSON.stringify({ v: 1, islands }, null, 2)}\n`;
+}
+
 /** Every generated SQL file this repo should have: [relative path, text]. */
 export function sqlOutputs(root = ROOT) {
-  return sqlIslands(root).map((island) => [`${GENERATED_DIR}/${island}.generated.json`, renderSqlGenerated(root, island)]);
+  const islands = sqlIslands(root);
+  if (islands.length === 0) return [];
+  return [...islands.map((island) => [`${GENERATED_DIR}/${island}.generated.json`, renderSqlGenerated(root, island)]), [`${GENERATED_DIR}/registry.generated.json`, renderSqlRegistry(root)]];
 }
 
 function writeAtomic(file, text) {

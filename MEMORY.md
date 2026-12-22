@@ -2,7 +2,7 @@
 
 Short and current. Spec: [AGENTS.md](AGENTS.md). How to work: [CLAUDE.md](CLAUDE.md). Update this file whenever a milestone step lands.
 
-## Now (2026-12-13)
+## Now (2026-12-13, with rulings to 2026-12-22)
 
 - **Pace (user ruling 2026-12-13, "Critical path only (rec)"; replaces "Steady: 4 lanes"):** the engine and play lanes keep going with at most 2 helpers each, aimed only at Home Farm playable in the real game. Backend order: U1 and the pinned commit for play's reconcile; the one-line run outcomes for the "Not yet" note; the Gate crash fix; then the rest of the Home Farm critical path. Islands 2 to 9 content, crops and machines, the step debugger, the file sandbox and SQL wait until Home Farm plays, unless one blocks it. The challenges lane parks until the weekly allowance resets (Thu 18 Dec, 12:00 HKT); the coordinator stops everything at 85% of the allowance.
 - **Rulings of 2026-12-22 (AGENTS.md §2 rows dated 2026-12-22):** Clockwork Workshop is island 3 and Harbor Warehouse island 4 ("Swap the two (rec)"; the island chain, the map anchors, the fixtures under `fixtures/engine/first-pass/` and the order tests follow, and a save that already opened Harbor Warehouse keeps it); lessons explain IB terms in plain language with a small tag on the lesson sign ("IB words + small tag (rec)"); sql.js is Archive Tower's database engine ("Add it (rec)"); 4 game extras approved in principle (first-try combo, beat your best, almost-there bars, surprise crate; their numbers and words wait for the founder); the beginner and lesson-screen words are used as given ("Use them all (rec)"), and the Home Farm ones are in the starters and steps on branch `fix/beginner-content`.

@@ -1,0 +1,38 @@
+{
+  "id": "A1.1.5/tweak",
+  "kind": "tweak",
+  "concept": "A1.1.5",
+  "title": "Decode the Opcode",
+  "wrapper": "none",
+  "goal": "The method opcodeOf should return the opcode of an instruction: 14 has opcode 1. It returns a wrong number. Change 1 number.",
+  "hints": [
+    "Look at the number after the division sign. What do you divide by to keep only the tens digit?"
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "opcodeOf",
+      "params": [
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int",
+          "min": 10,
+          "max": 39
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  }
+}

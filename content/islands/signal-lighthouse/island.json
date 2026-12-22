@@ -14,6 +14,7 @@
     "tiny-processor",
     "pixel-crew",
     "chip-race",
-    "cache-keeper"
+    "cache-keeper",
+    "fetch-and-run"
   ]
 }

@@ -1,0 +1,108 @@
+{
+  "id": "A1.1.5/write",
+  "kind": "write",
+  "concept": "A1.1.5",
+  "title": "Execute an Add",
+  "wrapper": "none",
+  "goal": "The method execute does the last phase of the cycle. Write 3 lines at most: for opcode 2, set result to ac plus the value in memory at address.",
+  "hints": [
+    "Opcode 2 is ADD. It must keep what ac holds and add the value stored at the address.",
+    "Use an if for opcode 2. Inside it, set result to ac plus memory[address].",
+    "if (opcode == 2) { result = ac ________ memory[address]; }"
+  ],
+  "features": [],
+  "maxLines": 3,
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "execute",
+      "params": [
+        "int[]",
+        "int",
+        "int",
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int[]",
+          "length": 8,
+          "min": 1,
+          "max": 9
+        },
+        {
+          "kind": "int",
+          "min": 2,
+          "max": 2
+        },
+        {
+          "kind": "int",
+          "min": 0,
+          "max": 7
+        },
+        {
+          "kind": "int",
+          "min": 1,
+          "max": 9
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600,
+    "pinned": {
+      "1": {
+        "args": [
+          [
+            3,
+            1,
+            4,
+            1,
+            5,
+            9,
+            2,
+            6
+          ],
+          1,
+          5,
+          7
+        ]
+      },
+      "2": {
+        "args": [
+          [
+            3,
+            1,
+            4,
+            1,
+            5,
+            9,
+            2,
+            6
+          ],
+          2,
+          3,
+          4
+        ]
+      }
+    }
+  },
+  "fakes": [
+    {
+      "name": "add-replaces",
+      "why": "Sets result to the value at the address, so ADD acts like LOAD and forgets ac.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "adds-always",
+      "why": "Adds for every opcode, so a LOAD also keeps the old ac.",
+      "fails": "matches-goal"
+    }
+  ]
+}

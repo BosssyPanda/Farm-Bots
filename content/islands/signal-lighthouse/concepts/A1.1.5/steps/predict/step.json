@@ -1,0 +1,59 @@
+{
+  "id": "A1.1.5/predict",
+  "kind": "predict",
+  "concept": "A1.1.5",
+  "title": "Run the Memory",
+  "wrapper": "none",
+  "goal": "The method run repeats the fetch, decode and execute cycle until it fetches a 0. The farm calls it with the memory {16, 25, 26, 0, 0, 3, 4, 0}.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "run",
+    "params": [
+      "int[]"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        16,
+        25,
+        26,
+        0,
+        0,
+        3,
+        4,
+        0
+      ]
+    ]
+  },
+  "question": {
+    "text": "What does run return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "17",
+        "value": 17,
+        "slip": "You used the address as the value. The operand says where the value is stored: read memory at that address."
+      },
+      {
+        "text": "7",
+        "value": 7,
+        "slip": "7 is ac after 2 cycles. The cycle repeats until the fetch finds a 0, and cell 2 holds another instruction."
+      },
+      {
+        "text": "4",
+        "value": 4,
+        "slip": "You let ADD replace ac, as LOAD does. ADD adds the value at the address to what ac holds."
+      },
+      {
+        "text": "11",
+        "value": 11
+      }
+    ]
+  }
+}

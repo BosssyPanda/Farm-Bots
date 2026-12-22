@@ -5,7 +5,7 @@
  * run did with each row: rows a query used glow and the others fade; added, changed and removed rows each have a colour.
  * It scrolls inside itself when the tables do not fit. It draws only what the engine answered.
  */
-import { useLayoutEffect, useRef, type ReactElement, type RefObject } from "react";
+import { useLayoutEffect, useRef, useState, type ReactElement, type ReactNode, type RefObject } from "react";
 import { cx } from "@/lib/ui/cx";
 import type { SheetRow, SheetTable } from "@/lib/ui/sqlMarks";
 import type { SqlDiagram } from "@/lib/ui/sqlTask";
@@ -20,6 +20,11 @@ export type SheetState =
   | { readonly kind: "failed"; readonly message: string; readonly retry: () => void }
   | { readonly kind: "ready"; readonly tables: readonly SheetTable[]; readonly marked: boolean; readonly legend: boolean };
 
+/** Whether the query names the table (as a word, in any case). */
+function named(text: string, table: string): boolean {
+  return new RegExp(`\\b${table}\\b`, "i").test(text);
+}
+
 const MARK_WORDS: Record<NonNullable<SheetRow["mark"]>, string> = {
   used: SQL_COPY.rowUsed,
   added: SQL_COPY.rowAdded,
@@ -31,6 +36,41 @@ function rowText(value: string | number | null): string {
   return value === null ? "NULL" : String(value);
 }
 
+/** Whether a scrolling box has more to show past its right edge (sideways) or its lower edge (down): the cue is drawn without words. */
+function useMore(box: RefObject<HTMLElement | null>, axis: "x" | "y", watch: unknown): boolean {
+  const [more, setMore] = useState(false);
+  useLayoutEffect(() => {
+    const node = box.current;
+    if (node === null) return undefined;
+    const read = (): void => {
+      const left = axis === "x" ? node.scrollWidth - node.scrollLeft - node.clientWidth : node.scrollHeight - node.scrollTop - node.clientHeight;
+      setMore(left > 2);
+    };
+    read();
+    node.addEventListener("scroll", read, { passive: true });
+    const observer = typeof ResizeObserver === "function" ? new ResizeObserver(read) : null;
+    observer?.observe(node);
+    for (const child of Array.from(node.children)) observer?.observe(child);
+    return () => {
+      node.removeEventListener("scroll", read);
+      observer?.disconnect();
+    };
+  }, [box, axis, watch]);
+  return more;
+}
+
+function Wrap({ children, watch }: { readonly children: ReactNode; readonly watch: unknown }): ReactElement {
+  const box = useRef<HTMLDivElement>(null);
+  const more = useMore(box, "x", watch);
+  return (
+    <div className={s["wrap-out"]} data-more={more ? "true" : undefined}>
+      <div ref={box} className={s.wrap}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
 function Group({ table, fade }: { readonly table: SheetTable; readonly fade: boolean }): ReactElement {
   const kept = table.rows.filter((row) => row.mark !== "removed").length;
   return (
@@ -40,7 +80,7 @@ function Group({ table, fade }: { readonly table: SheetTable; readonly fade: boo
         <span className={s.count}>{table.dropped ? SQL_COPY.dropped : `${kept} ${kept === 1 ? "row" : "rows"}`}</span>
         {table.view && <span className={s.kind}>{SQL_COPY.view}</span>}
       </p>
-      <div className={s.wrap}>
+      <Wrap watch={table.rows.length}>
         <table className={s.table} data-fade={fade ? "true" : undefined} data-dropped={table.dropped ? "true" : undefined}>
           <caption className="sr-only">{table.name}</caption>
           <thead>
@@ -66,7 +106,7 @@ function Group({ table, fade }: { readonly table: SheetTable; readonly fade: boo
             ))}
           </tbody>
         </table>
-      </div>
+      </Wrap>
     </section>
   );
 }
@@ -75,6 +115,8 @@ export interface SqlSheetProps {
   readonly state: SheetState;
   /** The task's diagram of its tables; null for none. */
   readonly diagram?: SqlDiagram | null;
+  /** The text of the task's query: the tables it names stand first on the sheet. */
+  readonly lead?: string;
   readonly root: RefObject<HTMLElement | null>;
 }
 
@@ -112,14 +154,16 @@ function useSheetTop(sheet: RefObject<HTMLElement | null>, root: RefObject<HTMLE
   });
 }
 
-export function SqlSheet({ state, root, diagram = null }: SqlSheetProps): ReactElement {
+export function SqlSheet({ state, root, diagram = null, lead = "" }: SqlSheetProps): ReactElement {
   const sheet = useRef<HTMLElement | null>(null);
+  const body = useRef<HTMLDivElement>(null);
   useSheetTop(sheet, root);
+  const below = useMore(body, "y", state);
   return (
     <aside ref={sheet} className={s.sheet} aria-label={SQL_COPY.tables} data-kit-part="sqlSheet">
       <span className={s["sheet-clip"]} aria-hidden="true" />
       <h2 className={s["sheet-title"]}>{SQL_COPY.tables}</h2>
-      <div className={s["sheet-body"]} tabIndex={0} role="region" aria-label={SQL_COPY.tables} data-kit="rules">
+      <div ref={body} className={s["sheet-body"]} data-more={below ? "true" : undefined} tabIndex={0} role="region" aria-label={SQL_COPY.tables} data-kit="rules">
         {state.kind === "loading" && <p className={s["sheet-state"]} role="status">{SQL_COPY.loadingTables}</p>}
         {state.kind === "failed" && (
           <div className={s["sheet-state"]} role="alert">
@@ -131,7 +175,7 @@ export function SqlSheet({ state, root, diagram = null }: SqlSheetProps): ReactE
           <>
             {diagram !== null && <SqlDiagramView diagram={diagram} label={SQL_COPY.diagramLabel} />}
             {state.legend && <p className={cx(s["sheet-note"])}>{SQL_COPY.legend}</p>}
-            {state.tables.map((table) => (
+            {[...state.tables].sort((a, b) => Number(named(lead, b.name)) - Number(named(lead, a.name))).map((table) => (
               <Group key={table.name} table={table} fade={state.marked} />
             ))}
           </>

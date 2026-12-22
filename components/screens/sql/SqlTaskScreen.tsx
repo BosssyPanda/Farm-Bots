@@ -518,7 +518,7 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
         veil={null}
         board={null}
       >
-        <SqlSheet state={board.sheet} root={root} diagram={(step ?? challenge)?.diagram ?? null} />
+        <SqlSheet state={board.sheet} root={root} diagram={(step ?? challenge)?.diagram ?? null} lead={step !== null && "query" in step ? step.query : (step ?? challenge)?.reference ?? ""} />
       </KitScreen>
     </div>
   );

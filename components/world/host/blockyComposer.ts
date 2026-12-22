@@ -34,6 +34,8 @@ export interface BlockyComposer {
   applyNight(night: number): void;
   /** Draws this scene from now on (the world map keeps one scene per island). */
   setScene(scene: Scene): void;
+  /** Runs `work` with the composer's input buffer as the render target (the target the frames really draw into), then puts the old one back. */
+  withInput(work: () => void): void;
   dispose(): void;
 }
 
@@ -71,6 +73,20 @@ export function createBlockyComposer(renderer: WebGLRenderer, scene: Scene, came
       saturation.saturation = SATURATION.day - SATURATION.nightDrop * night;
     },
     setScene: (next) => composer.setMainScene(next),
+    withInput: (work) => {
+      const before = renderer.getRenderTarget();
+      renderer.setRenderTarget(composer.inputBuffer);
+      try {
+        work();
+      } finally {
+        renderer.setRenderTarget(before);
+      }
+    },
     dispose: () => composer.dispose(),
   };
+}
+
+/** Whether the composer must be given the shown island's scene again: another island is shown, or a new composer took over (a quality step makes one on the stage's own, empty scene). */
+export function needsScene(painted: { island: unknown; composer: unknown } | null, island: unknown, composer: unknown): boolean {
+  return painted === null || painted.island !== island || painted.composer !== composer;
 }

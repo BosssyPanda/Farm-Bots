@@ -1,14 +1,14 @@
 "use client";
 
 import { useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { NoToneMapping, PerspectiveCamera, Scene } from "three";
 import type { SceneActivity } from "@/components/world/scene/sceneBridge";
 import type { WrongTile } from "@/lib/runner/contract";
 import type { PlotSize } from "@/lib/sim/types";
 import { BLOCKY_CANVAS } from "./blockyCanvas";
-import { createBlockyComposer, type BlockyComposer, type ComposerOptions } from "./blockyComposer";
-import { buildBlockyRuntime, type BlockyRuntime, type BlockyThree, type RuntimeStart } from "./blockyRuntime";
+import { createBlockyComposer, needsScene, type BlockyComposer, type ComposerOptions } from "./blockyComposer";
+import { buildBlockyRuntime, type BlockyRuntime, type RuntimeStart } from "./blockyRuntime";
 import type { ReplayClock } from "./replayDriver";
 import type { IslandPayload } from "./islandPayload";
 import type { IslandReply } from "./islandScene";
@@ -213,7 +213,7 @@ function useBlockyPainter(runtime: BlockyRuntime | null, drawn: RefObject<Blocky
   const gl = useThree((state) => state.gl);
   const { shadowEvery, shadowSize } = settings;
   const remade = useRef(true);
-  const painted = useRef<BlockyRuntime | null>(null);
+  const painted = useRef<{ island: BlockyRuntime; composer: BlockyComposer } | null>(null);
   useEffect(() => {
     if (runtime === null) return undefined;
     runtime.env.setShadowSize(shadowSize);
@@ -226,9 +226,9 @@ function useBlockyPainter(runtime: BlockyRuntime | null, drawn: RefObject<Blocky
       const target = composer.current;
       const showing = drawn.current ?? runtime;
       if (target === null) return;
-      if (painted.current !== showing) {
-        // Another island's scene (a flight's swap): its shadow map is drawn at once, at the tier's size.
-        painted.current = showing;
+      if (needsScene(painted.current, showing, target)) {
+        // Another island's scene (a flight's swap) or a new composer (the quality step): the scene is set again and its shadow map is drawn at once, at the tier's size.
+        painted.current = { island: showing, composer: target };
         target.setScene(showing.scene);
         showing.env.setShadowSize(shadowSize);
         remade.current = true;
@@ -322,7 +322,8 @@ export function BlockyIsland(props: BlockyIslandProps): null {
   useEffect(() => (director === null ? undefined : installMapHands(director, invalidate, gl)), [director, invalidate, gl]);
   useEffect(() => (director === null ? undefined : director.listen(gl.domElement, invalidate)), [director, invalidate, gl]);
   useBlockyPainter(runtime, drawn, activity, composer, settings);
-  useFrameWatch(runtime, activity);
+  const mapState = useCallback(() => director?.state ?? null, [director]);
+  useFrameWatch(runtime, activity, mapState);
   useActivitySignals(runtime, activity, !reducedMotion && !frozen);
   useRuntimeCallbacks(runtime, onRuntime, onReady);
   useEffect(() => runtime?.rig.resize(size.width, size.height), [runtime, size.width, size.height]);
@@ -377,7 +378,7 @@ export function BlockyIsland(props: BlockyIslandProps): null {
       runtime.tick(step);
       activity.setCameraMoving(!frozen && (runtime.rig.busy || runtime.rig.userActive));
     } else {
-      const frame = director.frame(step, { mapView: onMap, reduced: reducedMotion, width: size.width, height: size.height, shown: runtime, target, tick: (rt, dt) => rt.tick(dt), compile: (object, scene) => void gl.compileAsync(object, camera, scene) });
+      const frame = director.frame(step, { mapView: onMap, reduced: reducedMotion, width: size.width, height: size.height, shown: runtime, target, tick: (rt, dt) => rt.tick(dt), compile: (object, scene) => composer.current?.withInput(() => void gl.compileAsync(object, camera, scene)) });
       drawn.current = frame.drawn;
       const live = frame.drawn ?? runtime;
       activity.setCameraMoving(!frozen && (frame.moving || live.rig.busy || live.rig.userActive));

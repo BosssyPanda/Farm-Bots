@@ -63,6 +63,8 @@ export function IslandSign({ island, index, suggested, way, reduced }: IslandSig
   const play = (event: MouseEvent<HTMLAnchorElement>): void => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
+    // A quick click on a sign that is leaving would open the island just left: only the sign at rest plays.
+    if (useMapView.getState().phase !== "here") return;
     enter();
     router.push(href);
   };

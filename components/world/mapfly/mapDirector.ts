@@ -4,7 +4,7 @@
  * page, the flights between 2 islands) and tells the store when an island has arrived. It runs each frame inside the
  * stage's frame loop, around the shown island's tick. It never builds an island: the stage hands it the runtimes.
  */
-import { Color, Fog, Vector3, type Object3D, type PerspectiveCamera, type Scene } from "three";
+import { Color, Fog, Vector3, type Light, type Object3D, type PerspectiveCamera, type Scene } from "three";
 import { heroPoseOf } from "@/components/world/blocky/shared/camera.mjs";
 import type { BlockyRuntime } from "@/components/world/host/blockyRuntime";
 import { blockySceneOf } from "@/components/world/islands/blockyScenes";
@@ -56,6 +56,8 @@ export interface MapDirector {
   listen(canvas: HTMLCanvasElement, wake: () => void): () => void;
   /** Dev pictures: holds the running flight at this second since take-off (null lets it go on). The world's clock stands still. */
   hold(seconds: number | null): void;
+  /** Dev pictures: the next island is held back this many seconds after the earliest time it could have been swapped in (null: no delay). */
+  late(seconds: number | null): void;
   readonly state: { readonly stage: Stage; readonly flightSeconds: number; readonly blend: number; readonly drawn: string | null };
   dispose(): void;
 }
@@ -99,6 +101,10 @@ export function createMapDirector(camera: PerspectiveCamera): MapDirector {
   let last: FlightStep | null = null;
   let held: number | null = null;
   let heldDone: number | null = null;
+  let lateBy: number | null = null;
+  let waited = 0;
+  let hiddenScene: Scene | null = null;
+  const hiddenKids: Object3D[] = [];
   let revealPending = false;
   let freshFx = false;
   const known = new WeakSet<BlockyRuntime>();
@@ -125,8 +131,27 @@ export function createMapDirector(camera: PerspectiveCamera): MapDirector {
     midHorizon.set(flight.mid.horizon);
     pilotOn = flight.pilot;
     flightSeconds = 0;
+    waited = 0;
     last = null;
     freshFx = true;
+  }
+
+  /** Once the cover is whole, nothing of the old island (its sky dome, ground, clouds) may show through it: its scene keeps only the lights and the flight's own things. */
+  function hideOld(scene: Scene): void {
+    if (hiddenScene === scene) return;
+    restoreOld();
+    hiddenScene = scene;
+    for (const child of scene.children) {
+      if (child === fx.root || child === pilot?.root || (child as Light).isLight || !child.visible) continue;
+      child.visible = false;
+      hiddenKids.push(child);
+    }
+  }
+
+  function restoreOld(): void {
+    for (const child of hiddenKids) child.visible = true;
+    hiddenKids.length = 0;
+    hiddenScene = null;
   }
 
   function startFlight(to: string, way: MapWay, kind: MapFlight, drawn: BlockyRuntime): void {
@@ -159,6 +184,7 @@ export function createMapDirector(camera: PerspectiveCamera): MapDirector {
   }
 
   function endFlight(): void {
+    restoreOld();
     showBossies();
     flight = null;
     last = null;
@@ -172,6 +198,7 @@ export function createMapDirector(camera: PerspectiveCamera): MapDirector {
   }
 
   function swapTo(next: BlockyRuntime): void {
+    restoreOld();
     fx.detach();
     current = next;
     boundTo = null;
@@ -196,6 +223,9 @@ export function createMapDirector(camera: PerspectiveCamera): MapDirector {
   return {
     listen(canvas, wake) {
       return cam.listen(canvas, wake, () => stage === "idle" && blend > 0.9 && useMapView.getState().phase === "here");
+    },
+    late(seconds) {
+      lateBy = seconds;
     },
     hold(seconds) {
       held = seconds;
@@ -282,15 +312,23 @@ export function createMapDirector(camera: PerspectiveCamera): MapDirector {
           }
           heldDone = held;
         } else if (held === null) {
-          flightSeconds += dt;
-          last = flight.out(dt);
+          // Whole cover and the next island not here yet: the camera stops travelling away and the foam or cloud goes on in steady colours.
+          const target = input.target;
+          const here = target !== null && state.to === target.islandId;
+          const parked = last !== null && flightSeconds >= flight.outMinimum && last.cover >= 0.985 && !(here && (lateBy === null || waited >= lateBy));
+          if (parked) waited += dt;
+          else {
+            flightSeconds += dt;
+            last = flight.out(dt);
+          }
         }
         step = last;
         cover = step?.cover ?? 0;
         const next = input.target;
-        const ready = next !== null && state.to === next.islandId;
+        const ready = next !== null && state.to === next.islandId && (lateBy === null || held !== null || waited >= lateBy);
         const settled = held === null || held > flight.outMinimum;
         if (ready && next !== null && flightSeconds >= flight.outMinimum && cover >= 0.985 && settled) swapTo(next);
+        else if (cover >= 0.97) hideOld((current ?? drawn).scene);
         moving = true;
       } else if (stage === "fade-out") {
         stageTime += dt;
@@ -422,6 +460,7 @@ export function createMapDirector(camera: PerspectiveCamera): MapDirector {
       return { drawn: showing, moving };
     },
     dispose() {
+      restoreOld();
       showBossies();
       pilot?.dispose();
       fx.dispose();

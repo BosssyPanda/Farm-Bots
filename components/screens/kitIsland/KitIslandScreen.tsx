@@ -84,7 +84,9 @@ function stampOf(kind: RunKitKind): string | null {
 function useBoard(challenge: KitChallenge): KitBoard | null {
   const lastRun = useSessionStore(selectLastRun);
   const lastCall = useSessionStore(selectLastCall(challenge.id));
-  const running = useSessionStore(selectRunPhase) === "waiting";
+  // The board holds its verdict until Bossy has acted the run out (design.md change 7): it is "out" while the reply is awaited and while it replays.
+  const phase = useSessionStore(selectRunPhase);
+  const running = phase === "waiting" || phase === "replay";
   return kitBoard(challenge, { lastRun, lastCall, running });
 }
 

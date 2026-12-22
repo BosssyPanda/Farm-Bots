@@ -32,6 +32,8 @@ export interface BlockyComposer {
   setSize(width: number, height: number): void;
   /** Per frame: the night amount (0..1) from the env. */
   applyNight(night: number): void;
+  /** Draws this scene from now on (the world map keeps one scene per island). */
+  setScene(scene: Scene): void;
   dispose(): void;
 }
 
@@ -68,6 +70,7 @@ export function createBlockyComposer(renderer: WebGLRenderer, scene: Scene, came
     applyNight: (night) => {
       saturation.saturation = SATURATION.day - SATURATION.nightDrop * night;
     },
+    setScene: (next) => composer.setMainScene(next),
     dispose: () => composer.dispose(),
   };
 }

@@ -22,6 +22,8 @@ export interface WorldCache<W> {
   readonly users: (islandId: string) => number;
   /** True while the cache holds the island: built, building, or waiting to be freed. */
   readonly has: (islandId: string) => boolean;
+  /** The island's built world, or null while it builds or when the cache does not hold it (a render may read it; only a lease keeps it). */
+  readonly peek: (islandId: string) => W | null;
 }
 
 export interface WorldCacheOptions<W> {
@@ -106,5 +108,6 @@ export function createWorldCache<W>(options: WorldCacheOptions<W>): WorldCache<W
     acquire: (islandId) => acquire(cache, islandId),
     users: (islandId) => cache.entries.get(islandId)?.users ?? 0,
     has: (islandId) => cache.entries.has(islandId),
+    peek: (islandId) => cache.entries.get(islandId)?.built?.value ?? null,
   };
 }

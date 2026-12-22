@@ -57,6 +57,8 @@ export interface Rig {
   focusField(): void;
   /** On while a lesson step or challenge is open: the view never drifts by itself (user input and scripted moves still move it). */
   holdStill(on: boolean): void;
+  /** False leaves the canvas's pointer and wheel to the world map's own camera. */
+  setInput(on: boolean): void;
   pullBackWin(): void;
   tour(): void;
   flyTo(point: THREE.Vector3): void;
@@ -76,5 +78,8 @@ export interface Rig {
   readonly busy: boolean;
   readonly state: RigState;
 }
+
+/** An island's hero pose (its own table, or Home Farm's), as a copy. */
+export function heroPoseOf(island?: RigIsland): RigPose;
 
 export function createRig(ctx: RigHost): Rig;

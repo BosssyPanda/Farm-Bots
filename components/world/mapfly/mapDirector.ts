@@ -1,0 +1,332 @@
+/**
+ * The world map's director (the owner's pick of 22 Dec 2026, "Fly island to island"): it decides which island's scene is
+ * drawn, owns the camera on the map (the close view with its drone shot, the 1.6 s blend to and from an island's own
+ * page, the flights between 2 islands) and tells the store when an island has arrived. It runs each frame inside the
+ * stage's frame loop, around the shown island's tick. It never builds an island: the stage hands it the runtimes.
+ */
+import { Color, Fog, Vector3, type PerspectiveCamera } from "three";
+import { heroPoseOf } from "@/components/world/blocky/shared/camera.mjs";
+import type { BlockyRuntime } from "@/components/world/host/blockyRuntime";
+import { blockySceneOf } from "@/components/world/islands/blockyScenes";
+import { useMapView, type MapFlight, type MapWay } from "@/lib/stores/mapView";
+import { closeOrbit, createMapCam, type MapCam } from "./mapCam";
+import { blendPose, clamp, copyPose, easeInOutCubic, lerp, makePose, orbitPose, readCamera, smooth, writeCamera, type Orbit } from "./camPose";
+import { createFlightFx, type FlightFx } from "./flightFx";
+import { beginFlight, type FlightRun, type FlightStep } from "./flights";
+
+/** The camera's move between the map and an island's own page, in seconds (the brief). */
+export const PAGE_BLEND_SECONDS = 1.6;
+/** The first sight of the map: the island comes out of the cloud over this long. */
+const REVEAL_SECONDS = 1.7;
+const FADE_SECONDS = 0.25;
+/** The fog a flight's cover pulls the island's own fog to. */
+const COVER_FOG = Object.freeze({ near: 12, far: 140 });
+const WHITE = new Color(0xffffff);
+const RIG_FOV = 30;
+
+export interface DirectorInput {
+  /** The stage shows the map (not an island's page). */
+  readonly mapView: boolean;
+  readonly reduced: boolean;
+  readonly width: number;
+  readonly height: number;
+  /** The runtime of the store's `at` island, once built. */
+  readonly shown: BlockyRuntime | null;
+  /** The runtime of the flight's target, once built. */
+  readonly target: BlockyRuntime | null;
+  /** Advances one island's world by dt (the stage's tick, with its step limit). */
+  readonly tick: (runtime: BlockyRuntime, dt: number) => void;
+}
+
+export interface DirectorFrame {
+  /** Whose scene is drawn this frame; null: nothing is ready yet. */
+  readonly drawn: BlockyRuntime | null;
+  /** The picture changes by itself (a flight, a blend, the drone shot): the stage draws at the display's rate. */
+  readonly moving: boolean;
+}
+
+type Stage = "idle" | "reveal" | "out" | "in" | "fade-out" | "fade-in";
+
+export interface MapDirector {
+  frame(dt: number, input: DirectorInput): DirectorFrame;
+  /** The canvas's pointer events belong to the map camera while an island is shown on the map (a drag turns it). */
+  listen(canvas: HTMLCanvasElement, wake: () => void): () => void;
+  /** Dev pictures: holds the running flight at this second since take-off (null lets it go on). The world's clock stands still. */
+  hold(seconds: number | null): void;
+  readonly state: { readonly stage: Stage; readonly flightSeconds: number; readonly blend: number; readonly drawn: string | null };
+  dispose(): void;
+}
+
+/** An island's close view for this window. */
+function closeOf(runtime: BlockyRuntime, width: number, height: number): Orbit {
+  return closeOrbit(heroPoseOf(blockySceneOf(runtime.islandId).camera), width, height);
+}
+
+const tintOf = (out: Color, runtime: BlockyRuntime): Color => out.copy(runtime.env.env.fog).lerp(WHITE, 0.5 - 0.3 * runtime.env.env.night);
+
+export function createMapDirector(camera: PerspectiveCamera): MapDirector {
+  const cam: MapCam = createMapCam();
+  const fx: FlightFx = createFlightFx();
+  const rigPose = makePose();
+  const mapPose = makePose();
+  const finalPose = makePose();
+  const tintOld = new Color();
+  const tintNew = new Color();
+  const coverColor = new Color();
+  const closeTarget = new Vector3();
+  const forward = new Vector3(0, 0, -1);
+  let current: BlockyRuntime | null = null;
+  let boundTo: string | null = null;
+  let stage: Stage = "idle";
+  let blend = 0;
+  let stageTime = 0;
+  let flight: FlightRun | null = null;
+  let flightSeconds = 0;
+  let flightWay: MapWay = 1;
+  let flightKind: MapFlight = 1;
+  let flightFrom: Orbit | null = null;
+  let last: FlightStep | null = null;
+  let held: number | null = null;
+  let heldDone: number | null = null;
+  let revealPending = false;
+  let freshFx = false;
+  const known = new WeakSet<BlockyRuntime>();
+
+  function bind(runtime: BlockyRuntime, width: number, height: number): void {
+    cam.reset(closeOf(runtime, width, height));
+    boundTo = runtime.islandId;
+  }
+
+  function prepareTarget(target: BlockyRuntime | null): void {
+    if (target === null || known.has(target)) return;
+    known.add(target);
+    target.rig.setInput(false);
+  }
+
+  function beginRun(): void {
+    flight = beginFlight(flightKind, { way: flightWay, from: { ...(flightFrom ?? cam.orbit) } });
+    flightSeconds = 0;
+    last = null;
+    freshFx = true;
+  }
+
+  function startFlight(to: string, way: MapWay, kind: MapFlight, drawn: BlockyRuntime): void {
+    void to;
+    flightWay = way;
+    flightKind = kind;
+    flightFrom = { ...cam.orbit };
+    beginRun();
+    stage = "out";
+    stageTime = 0;
+    fx.attach(drawn.scene);
+  }
+
+  function endFlight(): void {
+    flight = null;
+    last = null;
+    flightFrom = null;
+    held = null;
+    heldDone = null;
+    fx.hide();
+    fx.detach();
+    stage = "idle";
+    stageTime = 0;
+  }
+
+  function swapTo(next: BlockyRuntime): void {
+    fx.detach();
+    current = next;
+    boundTo = null;
+    fx.attach(next.scene);
+    stage = "in";
+    stageTime = 0;
+  }
+
+  /** Puts the cover into the island's own fog: the clouds and the swap hide inside it. */
+  function coverFog(runtime: BlockyRuntime, k: number, color: Color): void {
+    const fog = runtime.scene.fog;
+    if (!(fog instanceof Fog) || k <= 0) return;
+    fog.color.lerp(color, k);
+    fog.near = lerp(fog.near, COVER_FOG.near, k);
+    fog.far = lerp(fog.far, COVER_FOG.far, k);
+  }
+
+  return {
+    listen(canvas, wake) {
+      return cam.listen(canvas, wake, () => stage === "idle" && blend > 0.9 && useMapView.getState().phase === "here");
+    },
+    hold(seconds) {
+      held = seconds;
+      heldDone = null;
+    },
+    get state() {
+      return { stage, flightSeconds, blend, drawn: current?.islandId ?? null };
+    },
+    frame(dtRaw, input) {
+      const dt = held !== null ? 0 : dtRaw;
+      const { mapView, reduced, width, height } = input;
+      const state = useMapView.getState();
+      prepareTarget(input.target);
+
+      // Which island is on screen: the one the store stands on, until a flight has swapped it for the next.
+      const flying = stage === "out" || stage === "in" || stage === "fade-out" || stage === "fade-in";
+      if (flying && !mapView) endFlight();
+      if (stage !== "out" && stage !== "in" && stage !== "fade-out" && stage !== "fade-in") {
+        const shown = input.shown;
+        if (shown !== null && (current === null || current.islandId !== shown.islandId)) {
+          if (current !== null) fx.detach();
+          current = shown;
+          boundTo = null;
+          revealPending = mapView && current !== null && !known.has(shown);
+          known.add(shown);
+          if (!revealPending) blend = mapView ? 0 : 0;
+        }
+      }
+      const drawn = current;
+      if (drawn === null) return { drawn: null, moving: false };
+      drawn.rig.setInput(!mapView);
+      if (boundTo !== drawn.islandId) bind(drawn, width, height);
+      input.tick(drawn, dt);
+
+      // The page blend: toward the map (1) or toward the island's own page (0).
+      const wantMap = mapView && state.phase !== "entering" ? 1 : 0;
+      if (dt > 0) blend = reduced ? wantMap : clamp(blend + Math.sign(wantMap - blend) * (dt / PAGE_BLEND_SECONDS), Math.min(blend, wantMap), Math.max(blend, wantMap));
+      else if (held !== null) blend = 1;
+
+      // Take-off, or the first sight.
+      if (mapView && stage === "idle" && state.phase === "flying" && state.to !== null && blend >= 0.999) {
+        if (reduced) {
+          stage = "fade-out";
+          stageTime = 0;
+        } else startFlight(state.to, state.way, state.flight, drawn);
+      }
+      if (held !== null) revealPending = false;
+      if (mapView && stage === "idle" && revealPending) {
+        stage = "reveal";
+        stageTime = 0;
+        blend = 1;
+        revealPending = false;
+      }
+
+      cam.update(dt, !reduced && stage === "idle" && mapView);
+      let moving = !reduced && mapView && stage === "idle";
+      let step: FlightStep | null = null;
+      let cover = 0;
+      let size = 1;
+
+      if (stage === "out" && flight !== null) {
+        if (held !== null && heldDone !== held) {
+          // Pictures: the first half is simulated again in small steps up to the held second.
+          beginRun();
+          const to = Math.min(held, flight.outMinimum);
+          while (flightSeconds + 1e-6 < to) {
+            const h = Math.min(1 / 60, to - flightSeconds);
+            flightSeconds += h;
+            last = flight.out(h);
+          }
+          heldDone = held;
+        } else if (held === null) {
+          flightSeconds += dt;
+          last = flight.out(dt);
+        }
+        step = last;
+        cover = step?.cover ?? 0;
+        const next = input.target;
+        const ready = next !== null && state.to === next.islandId;
+        const settled = held === null || held > flight.outMinimum;
+        if (ready && next !== null && flightSeconds >= flight.outMinimum && cover >= 0.985 && settled) swapTo(next);
+        moving = true;
+      } else if (stage === "fade-out") {
+        stageTime += dt;
+        cover = smooth(stageTime / FADE_SECONDS);
+        const next = input.target;
+        if (cover >= 1 && next !== null && state.to === next.islandId) {
+          current = next;
+          boundTo = null;
+          stage = "fade-in";
+          stageTime = 0;
+        }
+        moving = true;
+      } else if (stage === "fade-in") {
+        stageTime += dt;
+        cover = 1 - smooth(stageTime / FADE_SECONDS);
+        if (cover <= 0) {
+          stage = "idle";
+          state.arrived();
+        }
+        moving = true;
+      } else if (stage === "reveal") {
+        stageTime += dt;
+        const u = reduced ? 1 : clamp(stageTime / REVEAL_SECONDS, 0, 1);
+        cover = 1 - smooth(u / 0.9);
+        moving = true;
+        if (u >= 1) stage = "idle";
+      }
+      let arrivedNow = false;
+      if (stage === "in" && flight !== null) {
+        const close = closeOf(current ?? drawn, width, height);
+        const seconds = held !== null ? Math.max(0, held - flight.outMinimum) : (stageTime += dt);
+        const arrival = flight.arrive(seconds, close);
+        step = arrival;
+        cover = arrival.cover;
+        size = arrival.size;
+        moving = true;
+        if (arrival.done && held === null) {
+          cam.reset(close);
+          arrivedNow = true;
+        }
+      }
+
+      // The camera: the island rig's pose (it has just been written), the map's, or the flight's.
+      const showing = current ?? drawn;
+      readCamera(rigPose, camera);
+      rigPose.fov = RIG_FOV;
+      if (step !== null) copyPose(finalPose, step.pose);
+      else {
+        orbitPose(mapPose, cam.orbit, RIG_FOV);
+        if (stage === "reveal" && !reduced) {
+          const lift = 1 - easeInOutCubic(clamp(stageTime / REVEAL_SECONDS, 0, 1));
+          orbitPose(mapPose, { ...cam.orbit, distance: cam.orbit.distance * (1 + 0.6 * lift), azimuth: cam.orbit.azimuth - 0.55 * lift }, RIG_FOV + 14 * lift);
+        }
+        blendPose(finalPose, rigPose, mapPose, easeInOutCubic(blend));
+      }
+      if (blend > 0 || step !== null) writeCamera(camera, finalPose);
+      if (blend > 0 && blend < 1) moving = true;
+
+      // The cover and the clouds.
+      if (cover > 0 || stage === "out" || stage === "in") {
+        tintOf(tintOld, drawn);
+        const other = stage === "out" ? input.target : null;
+        if (other !== null) tintOf(tintNew, other);
+        else tintNew.copy(tintOld);
+        const mid = coverColor.copy(tintOld).lerp(tintNew, 0.5);
+        const own = stage === "in" ? tintOf(tintNew, showing) : tintOld;
+        coverColor.copy(own).lerp(mid, smooth(cover));
+        coverFog(showing, cover, coverColor);
+        forward.set(0, 0, -1).applyQuaternion(finalPose.quat);
+        const aim = step?.forward ?? forward;
+        closeTarget.set(0, 0, 0);
+        let spawnMax = 420;
+        if (stage === "in") {
+          const close = closeOf(showing, width, height);
+          closeTarget.set(close.tx, close.ty, close.tz);
+          spawnMax = finalPose.pos.distanceTo(closeTarget) - 25;
+        }
+        if (stage === "out" || stage === "in") fx.attach(showing.scene);
+        else fx.attach(showing.scene);
+        fx.update(dt, { camera: finalPose, forward: aim, speed: step?.speed ?? 0, spawnMax: stage === "out" || stage === "in" ? spawnMax : 0, cover, coverColor, size: stage === "out" || stage === "in" ? size : 0 }, freshFx);
+        freshFx = false;
+      } else fx.hide();
+
+      if (arrivedNow) {
+        endFlight();
+        blend = 1;
+        state.arrived();
+      } else if (mapView && stage === "idle" && blend >= 1 && state.phase === "opening" && !revealPending) state.arrived();
+      return { drawn: showing, moving };
+    },
+    dispose() {
+      fx.dispose();
+    },
+  };
+}

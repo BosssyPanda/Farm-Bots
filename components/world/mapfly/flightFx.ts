@@ -1,0 +1,230 @@
+/**
+ * What makes a flight look fast: big block clouds that rush past on every side and stretch with the speed, thin wind
+ * lines, and a shell of cloud colour round the camera that hides the sky behind the fog while the swap of the worlds
+ * happens inside it. All real block geometry (boxes), made once per map and moved from one island's scene to the next.
+ */
+import {
+  BackSide,
+  BoxGeometry,
+  Color,
+  Group,
+  InstancedMesh,
+  Matrix4,
+  Mesh,
+  MeshBasicMaterial,
+  MeshLambertMaterial,
+  Quaternion,
+  SphereGeometry,
+  Vector3,
+  type Scene,
+} from "three";
+import { mulberry32 } from "@/components/world/blocky/shared/util.mjs";
+import { clamp, type CamPose } from "./camPose";
+
+const CLUSTERS = 44;
+const BOXES_PER_CLUSTER = 7;
+const LINES = 70;
+/** Cloud clusters are met this far ahead of the camera at the nearest and (while the way is open) the farthest, in metres. */
+const SPAWN = Object.freeze({ nearest: 30, farthest: 420, lateralMin: 7, lateralMax: 58, behind: 30 });
+const SHELL_RADIUS = 170;
+
+interface Cluster {
+  readonly pos: Vector3;
+  yaw: number;
+  size: number;
+  scale: number;
+  boxes: Array<{ ox: number; oy: number; oz: number; sx: number; sy: number; sz: number }>;
+  alive: boolean;
+}
+
+export interface FlightFxState {
+  /** The camera now: where the clouds are met and the lines drawn. */
+  readonly camera: CamPose;
+  readonly forward: Vector3;
+  readonly speed: number;
+  /** How far ahead new clouds may appear; below the nearest, none do and the ones that pass are put away. */
+  readonly spawnMax: number;
+  /** 0 to 1: how much of the screen the cloud colour covers. */
+  readonly cover: number;
+  readonly coverColor: Color;
+  /** 0 to 1: how much of every cloud's size is left (the clouds dissolve as the island comes out of them). */
+  readonly size: number;
+}
+
+export interface FlightFx {
+  readonly root: Group;
+  /** Puts the effects into this scene (and takes them out of the one before). */
+  attach(scene: Scene): void;
+  detach(): void;
+  /** `fresh`: every cloud is dealt again in front of the camera (a new stretch of sky). */
+  update(dt: number, state: FlightFxState, fresh?: boolean): void;
+  /** Hides everything (no flight on). */
+  hide(): void;
+  dispose(): void;
+}
+
+const MATRIX = new Matrix4();
+const QUAT = new Quaternion();
+const POS = new Vector3();
+const SCALE = new Vector3();
+const RIGHT = new Vector3();
+const UPV = new Vector3();
+const AXIS_Y = new Vector3(0, 1, 0);
+
+export function createFlightFx(seed = 4242): FlightFx {
+  const rnd = mulberry32(seed);
+  const root = new Group();
+  root.name = "flight-fx";
+  const unit = new BoxGeometry(1, 1, 1);
+
+  // ---- clouds
+  const cloudMaterial = new MeshLambertMaterial({ color: 0xffffff });
+  const clouds = new InstancedMesh(unit, cloudMaterial, CLUSTERS * BOXES_PER_CLUSTER);
+  clouds.frustumCulled = false;
+  clouds.castShadow = false;
+  clouds.receiveShadow = false;
+  clouds.userData.noPick = true;
+  clouds.count = CLUSTERS * BOXES_PER_CLUSTER;
+  const cluster: Cluster[] = [];
+  for (let i = 0; i < CLUSTERS; i += 1) cluster.push({ pos: new Vector3(0, -9999, 0), yaw: 0, size: 1, scale: 0, boxes: [], alive: false });
+
+  function shape(c: Cluster): void {
+    const size = 7 + rnd() * 15;
+    c.size = size;
+    c.boxes = [];
+    const humps = 2 + Math.floor(rnd() * 3);
+    for (let h = 0; h < humps; h += 1) {
+      const w = size * (0.5 + rnd() * 0.5);
+      const hh = size * (0.32 + rnd() * 0.4);
+      c.boxes.push({ ox: (h - (humps - 1) / 2) * size * 0.55 + (rnd() - 0.5) * 2, oy: hh / 2, oz: (rnd() - 0.5) * size * 0.35, sx: w, sy: hh, sz: w * (0.7 + rnd() * 0.5) });
+    }
+    // The flat belly: one wide, low block under the humps.
+    c.boxes.push({ ox: 0, oy: -size * 0.04, oz: 0, sx: size * (0.6 + 0.4 * humps * 0.55), sy: size * 0.22, sz: size * 0.8 });
+  }
+
+  function place(c: Cluster, state: FlightFxState, ahead: number): void {
+    const angle = rnd() * Math.PI * 2;
+    const lateral = SPAWN.lateralMin + rnd() * (SPAWN.lateralMax - SPAWN.lateralMin);
+    RIGHT.set(1, 0, 0).applyQuaternion(state.camera.quat);
+    UPV.set(0, 1, 0).applyQuaternion(state.camera.quat);
+    c.pos.copy(state.camera.pos).addScaledVector(state.forward, ahead).addScaledVector(RIGHT, Math.cos(angle) * lateral).addScaledVector(UPV, Math.sin(angle) * lateral * 0.8);
+    c.yaw = Math.atan2(state.forward.x, state.forward.z);
+    c.scale = 1;
+    c.alive = true;
+    shape(c);
+  }
+
+  function writeCluster(index: number, c: Cluster, stretch: number, size: number): void {
+    QUAT.setFromAxisAngle(AXIS_Y, c.yaw);
+    for (let b = 0; b < BOXES_PER_CLUSTER; b += 1) {
+      const box = c.boxes[b];
+      if (box === undefined || !c.alive || c.scale <= 0.001) {
+        MATRIX.makeScale(0, 0, 0);
+      } else {
+        POS.set(box.ox * c.scale * size, box.oy * c.scale * size, box.oz * c.scale * size * stretch).applyQuaternion(QUAT).add(c.pos);
+        SCALE.set(box.sx * c.scale * size, box.sy * c.scale * size, box.sz * c.scale * size * stretch);
+        MATRIX.compose(POS, QUAT, SCALE);
+      }
+      clouds.setMatrixAt(index * BOXES_PER_CLUSTER + b, MATRIX);
+    }
+  }
+
+  // ---- wind lines
+  const lineMaterial = new MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.6, depthWrite: false, fog: false });
+  const lines = new InstancedMesh(unit, lineMaterial, LINES);
+  lines.frustumCulled = false;
+  lines.userData.noPick = true;
+  const lineSlots = Array.from({ length: LINES }, () => ({ x: (rnd() - 0.5) * 2, y: (rnd() - 0.5) * 2, u: rnd(), length: 0.6 + rnd() * 0.9 }));
+  for (const slot of lineSlots) {
+    // Keep the middle of the view clear, so the way ahead stays readable.
+    const r = Math.hypot(slot.x, slot.y);
+    if (r < 0.25) {
+      slot.x *= 0.25 / Math.max(0.01, r) + 1;
+      slot.y *= 0.25 / Math.max(0.01, r) + 1;
+    }
+  }
+
+  // ---- the cover
+  const shellMaterial = new MeshBasicMaterial({ color: 0xffffff, side: BackSide, transparent: true, opacity: 0, depthWrite: false, fog: false });
+  const shell = new Mesh(new SphereGeometry(SHELL_RADIUS, 20, 12), shellMaterial);
+  shell.frustumCulled = false;
+  shell.renderOrder = -4;
+  shell.userData.noPick = true;
+
+  root.add(clouds, lines, shell);
+  root.visible = false;
+
+  let dealt = false;
+
+  return {
+    root,
+    attach(scene) {
+      if (root.parent !== scene) scene.add(root);
+    },
+    detach() {
+      root.removeFromParent();
+    },
+    update(dt, state, fresh = false) {
+      root.visible = true;
+      const stretch = 1 + clamp(state.speed, 0, 400) * 0.0105;
+      if (fresh || !dealt) {
+        dealt = true;
+        for (const c of cluster) {
+          if (state.spawnMax > SPAWN.nearest + 20) place(c, state, SPAWN.nearest + rnd() * (state.spawnMax - SPAWN.nearest));
+          else c.alive = false;
+        }
+      } else {
+        for (const c of cluster) {
+          const ahead = POS.copy(c.pos).sub(state.camera.pos).dot(state.forward);
+          const behindIt = ahead < -SPAWN.behind;
+          if (c.alive && !behindIt) continue;
+          if (state.spawnMax > SPAWN.nearest + 20) place(c, state, SPAWN.nearest + (0.35 + 0.65 * rnd()) * (state.spawnMax - SPAWN.nearest));
+          else c.alive = false;
+        }
+      }
+      cluster.forEach((c, i) => writeCluster(i, c, stretch, state.size));
+      clouds.instanceMatrix.needsUpdate = true;
+      clouds.count = CLUSTERS * BOXES_PER_CLUSTER;
+
+      // Lines: they ride in the camera's frame and slide backwards at the flight's speed.
+      const fast = clamp((state.speed - 25) / 90, 0, 1);
+      lineMaterial.opacity = 0.55 * fast;
+      lines.visible = fast > 0.01;
+      if (lines.visible) {
+        RIGHT.set(1, 0, 0).applyQuaternion(state.camera.quat);
+        UPV.set(0, 1, 0).applyQuaternion(state.camera.quat);
+        const tall = 3 + state.camera.fov * 0.13;
+        lineSlots.forEach((slot, i) => {
+          slot.u -= (state.speed * dt) / 70;
+          if (slot.u < 0) slot.u += 1;
+          const depth = 6 + slot.u * 64;
+          const len = 1.5 + state.speed * 0.075 * slot.length;
+          POS.copy(state.camera.pos).addScaledVector(state.forward, depth).addScaledVector(RIGHT, slot.x * tall * (0.4 + slot.u) * 1.6).addScaledVector(UPV, slot.y * tall * (0.4 + slot.u));
+          SCALE.set(0.07 + 0.05 * slot.u, 0.07 + 0.05 * slot.u, len);
+          MATRIX.compose(POS, state.camera.quat, SCALE);
+          lines.setMatrixAt(i, MATRIX);
+        });
+        lines.instanceMatrix.needsUpdate = true;
+      }
+
+      shell.position.copy(state.camera.pos);
+      shellMaterial.color.copy(state.coverColor);
+      shellMaterial.opacity = clamp(state.cover, 0, 1);
+      shell.visible = state.cover > 0.005;
+    },
+    hide() {
+      root.visible = false;
+      dealt = false;
+    },
+    dispose() {
+      root.removeFromParent();
+      unit.dispose();
+      cloudMaterial.dispose();
+      lineMaterial.dispose();
+      shell.geometry.dispose();
+      shellMaterial.dispose();
+      clouds.dispose();
+      lines.dispose();
+    },
+  };
+}

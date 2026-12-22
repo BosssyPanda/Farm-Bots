@@ -64,3 +64,33 @@ export function indentOf(line: string): number {
 export function hang(line: string): CSSProperties {
   return { "--ind": indentOf(line) } as CSSProperties;
 }
+
+const SQL_KEYWORDS: ReadonlySet<string> = new Set([
+  "ADD", "ALTER", "AND", "AS", "ASC", "AVG", "BEGIN", "BETWEEN", "BY", "CASCADE", "CHECK", "COMMIT", "COUNT", "CREATE", "CROSS", "DEFAULT", "DELETE", "DESC",
+  "DISTINCT", "DROP", "ELSE", "END", "EXISTS", "FOREIGN", "FROM", "FULL", "GROUP", "HAVING", "IN", "INNER", "INSERT", "INTO", "IS", "JOIN", "KEY", "LEFT",
+  "LIKE", "LIMIT", "MAX", "MIN", "NOT", "NULL", "ON", "OR", "ORDER", "OUTER", "PRIMARY", "REFERENCES", "RENAME", "RIGHT", "ROLLBACK", "SELECT", "SET", "SUM",
+  "TABLE", "THEN", "TO", "UNIQUE", "UPDATE", "VALUES", "VIEW", "WHEN", "WHERE", "WITH", "COLUMN", "CASE", "UNION", "TRANSACTION", "IF", "CONSTRAINT",
+]);
+const SQL_TYPES: ReadonlySet<string> = new Set(["INTEGER", "INT", "TEXT", "REAL", "BLOB", "VARCHAR", "CHAR", "DATE", "DECIMAL", "FLOAT", "BOOLEAN", "NUMERIC"]);
+const SQL_PIECE = /--.*$|'(?:[^']|'')*'|\b\d+(?:\.\d+)?\b|[A-Za-z_][\w]*|\s+|./g;
+
+/**
+ * Splits one SQL line into the kit's token kinds (the colours of the Java view: k keyword, t type or text in quotes, m a name
+ * of a table or column, n number, c comment). Keywords are found in any case, since SQL does not care. Neighbouring plain
+ * pieces are merged.
+ */
+export function tokenizeSql(line: string): readonly Token[] {
+  const tokens: Token[] = [];
+  for (const match of line.matchAll(SQL_PIECE)) {
+    const text = match[0];
+    let kind: TokenKind | null = null;
+    if (text.startsWith("--")) kind = "c";
+    else if (text.startsWith("'")) kind = "t";
+    else if (NUMBER.test(text)) kind = "n";
+    else if (IDENTIFIER.test(text)) kind = SQL_KEYWORDS.has(text.toUpperCase()) ? "k" : SQL_TYPES.has(text.toUpperCase()) ? "t" : "m";
+    const last = tokens[tokens.length - 1];
+    if (kind === null && last !== undefined && last.kind === null) tokens[tokens.length - 1] = { text: last.text + text, kind: null };
+    else tokens.push({ text, kind });
+  }
+  return tokens;
+}

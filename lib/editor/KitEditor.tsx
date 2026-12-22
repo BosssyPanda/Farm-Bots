@@ -37,6 +37,7 @@ import type { Diagnostic } from "@/lib/ui/runTypes";
 import { EDITOR_COPY } from "./copy";
 import marks from "./kitEditor.module.css";
 import { KIT_JAVA_LANGUAGE_ID } from "./kitJava";
+import { KIT_SQL_LANGUAGE_ID } from "./kitSql";
 import { registerKitMonaco } from "./kitMonaco";
 import { KIT_CODE_METRICS, KIT_MODEL_OPTIONS, KIT_TAB_SIZE, kitEditorOptions, readCodeMetrics } from "./kitOptions";
 import { MARKER_OWNER, diagnosticsToMarkers } from "./markers";
@@ -65,6 +66,8 @@ export interface KitEditorProps {
    * change of code alone is an edit Undo can take back.
    */
   readonly documentKey?: string;
+  /** The colours of the code: Java (the default) or SQL (the database tasks). */
+  readonly language?: "java" | "sql";
 }
 
 interface LiveEditor {
@@ -120,9 +123,10 @@ function createLiveEditor(
   code: string,
   options: editor.IStandaloneEditorConstructionOptions,
   listeners: EditorListeners,
+  language: "java" | "sql",
 ): LiveEditor {
   registerKitMonaco(monaco);
-  const model = monaco.editor.createModel(code, KIT_JAVA_LANGUAGE_ID);
+  const model = monaco.editor.createModel(code, language === "sql" ? KIT_SQL_LANGUAGE_ID : KIT_JAVA_LANGUAGE_ID);
   model.updateOptions(KIT_MODEL_OPTIONS);
   const created = monaco.editor.create(element, { ...options, model });
   const subscriptions: readonly IDisposable[] = [
@@ -185,7 +189,7 @@ function useLiveEditor({ props, reduced, monaco, host, mount, input }: LiveEdito
   });
   const create = useLatestCallback((loaded: Monaco, element: HTMLElement): LiveEditor => {
     const options = kitEditorOptions({ fontFamily: props.fontFamily, ariaLabel: props.label, readOnly: props.readOnly ?? false, reduced, metrics: readCodeMetrics(element) });
-    return createLiveEditor(loaded, element, props.code, options, { onContent: () => onContent(), onHeight: setHeight });
+    return createLiveEditor(loaded, element, props.code, options, { onContent: () => onContent(), onHeight: setHeight }, props.language ?? "java");
   });
 
   useEffect(() => {

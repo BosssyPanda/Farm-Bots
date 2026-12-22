@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, type CSSProperties, type ReactElement } from "react";
+import { useId, type CSSProperties, type ReactElement, type ReactNode } from "react";
 import { cx } from "@/lib/ui/cx";
 import { KIT_COPY } from "./copy";
 import styles from "./kit.module.css";
@@ -13,7 +13,17 @@ export interface PrintoutDetail {
   readonly lines: readonly string[];
 }
 
+/** A result slip (the database screen): a paper under the clipboard with a title, a count and a table, in place of printed lines. */
+export interface SlipContent {
+  readonly title: string;
+  /** "3 rows", at the right of the head. */
+  readonly count: string;
+  readonly body: ReactNode;
+}
+
 export interface PrintoutStripProps {
+  /** Set: the strip is a result slip: its head shows the title and the count, and its body is always open. */
+  readonly slip?: SlipContent | null;
   /** The program's printed lines. */
   readonly lines: readonly string[];
   /** The printed output was cut at 16 KB. */
@@ -27,9 +37,22 @@ export interface PrintoutStripProps {
 }
 
 /** Printed paper hanging from the clipboard board: the printed lines, then the detail. The reason line above it is the beginner sentence. */
-export function PrintoutStrip({ lines, truncated, detail, expanded, onToggle, bodyMax = null }: PrintoutStripProps): ReactElement {
+export function PrintoutStrip({ lines, truncated, detail, expanded, onToggle, bodyMax = null, slip = null }: PrintoutStripProps): ReactElement {
   const bodyId = useId();
   const bodyStyle = bodyMax === null ? undefined : ({ "--strip-body-max": `${bodyMax}px` } as CSSProperties);
+  if (slip !== null) {
+    return (
+      <div className={s.strip} data-kit-part="printout" data-slip="">
+        <div className={s["strip-head"]}>
+          <span className={s["strip-title"]}>{slip.title}</span>
+          <span className={s["strip-count"]}>{slip.count}</span>
+        </div>
+        <div id={bodyId} className={s["strip-body"]} style={bodyStyle} data-kit="rules" role="region" aria-label={slip.title} tabIndex={0}>
+          {slip.body}
+        </div>
+      </div>
+    );
+  }
   return (
     <div className={cx(s.strip, !expanded && s["strip-rolled"])} data-kit-part="printout">
       <div className={s["strip-head"]}>

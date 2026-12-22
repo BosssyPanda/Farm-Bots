@@ -6,6 +6,7 @@
  * structured clone takes it all.
  */
 import type { FallBox } from "@/components/world/blocky/island.mjs";
+import type { MeshArrays } from "@/components/world/blocky/voxels-core.mjs";
 import { buildArchiveTower, type ArchiveCrown, type ArchiveIsletBuild } from "@/components/world/blocky/islands/archive/build.mjs";
 import { countsOf, islandPartOf, mainIslandPartOf, type IslandBuild, type IsletPart } from "@/components/world/host/islandPayload";
 
@@ -28,6 +29,8 @@ export interface ArchiveSite {
   readonly isletTealGlows: ReadonlyArray<ReadonlyArray<Point>>;
   /** How many yard props the plan placed (the inventory). */
   readonly clutter: number;
+  /** The Ledger Floor's file strips and table cells, meshed apart from the island (the SQL floor hides them); null when there are none. */
+  readonly ledger: MeshArrays | null;
 }
 
 /** One islet's part: its world and its details meshed together (island.finish did both), placed in metres as the sample's islets are. */
@@ -49,6 +52,7 @@ export function buildArchiveTowerIsland(): IslandBuild<ArchiveSite> {
       isletGlows: archive.islets.map((islet) => islet.kit.glows),
       isletTealGlows: archive.islets.map((islet) => islet.kit.tealGlows),
       clutter: archive.report.placed,
+      ledger: archive.mesh.ledger === undefined || archive.mesh.ledger.empty ? null : archive.mesh.ledger.toArrays(),
     },
     counts: countsOf(main, archive.kit),
   };

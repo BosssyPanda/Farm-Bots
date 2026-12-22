@@ -1,4 +1,4 @@
-// Ported as written from the founder-approved look sample (look-samples commit 8a8aeba, blocky/islands/archive/ledger.js). Changes: D0, D21. To re-sync: copy the file again and re-apply the named changes.
+// Ported as written from the founder-approved look sample (look-samples commit 8a8aeba, blocky/islands/archive/ledger.js). Changes: D0, D21, D27. To re-sync: copy the file again and re-apply the named changes.
 // The Ledger Floor (island 05's stage), the Result Wall and the folder rack. Everything is drawn at its final place on the island
 // (blocks; +z south): the floor is 12 x 8 tiles of 1 m (x -12..11, z 2..17 as block cells, rows numbered from the north), a 1 m border,
 // a brass rail, a south gate at x -2..1. Zones from the west: Files (tiles 0..3), table `crops` (4..7), table `harvests` (8..11).
@@ -29,6 +29,8 @@ export function ledgerFloor(kit, land) {
   // floor and border: cobble flagstones, a light flagstone ring one metre wide
   paveBorder(land, x0, z0, x1, z1, 2, 'flagstone');
   paveRect(land, x0, z0, x1, z1, 'cobble');
+  // D27: the file's strips and the table cells are the `ledger` layer: finish() meshes them apart from the island, so a database task (the SQL floor) can hide them.
+  const stage = (x0, y0, z0, x1, y1, z1, colour, opts = {}) => kit.detail(x0, y0, z0, x1, y1, z1, colour, { ...opts, layer: 'ledger' });
   // ---- the file: 8 parchment strips, one per row, ink dashes for the words
   const lines = [[2, 1, 3, 1], [1, 2, 1, 1, 2], [3, 1, 2], [2, 2, 1, 2], [1, 1, 2, 1, 1], [3, 2], [1, 3, 1, 1], [2, 1, 1]];
   // D21: no line is lifted and no brass clip sits on one: the game's floor shows no read in progress that the player's code did not make.
@@ -37,13 +39,13 @@ export function ledgerFloor(kit, land) {
     const sx = tileX(0) + 0.1;
     const sz = tileZ(r) + 0.14;
     const y = r === lifted ? 1.0 : 0;
-    kit.detail(sx, y, sz, sx + 7.8, y + 0.22, sz + 1.72, 'parchment');
-    if (r === lifted) kit.detail(sx + 0.1, 0, sz + 0.1, sx + 7.7, 1.0, sz + 1.62, 'plank_dark'); // its shadowed edge shows under the lift
+    stage(sx, y, sz, sx + 7.8, y + 0.22, sz + 1.72, 'parchment');
+    if (r === lifted) stage(sx + 0.1, 0, sz + 0.1, sx + 7.7, 1.0, sz + 1.62, 'plank_dark'); // its shadowed edge shows under the lift
     let cx = sx + 0.45;
     let k = 0;
     for (const w of lines[r]) {
       const lit = r === lifted && k < 3;
-      kit.detail(cx, y + 0.22, sz + 0.58, cx + w * 0.9, y + 0.4, sz + 1.14, lit ? 'glow_amber' : 'ink_blue', lit ? { emissive: 1 } : {});
+      stage(cx, y + 0.22, sz + 0.58, cx + w * 0.9, y + 0.4, sz + 1.14, lit ? 'glow_amber' : 'ink_blue', lit ? { emissive: 1 } : {});
       cx += w * 0.9 + 0.5;
       k++;
     }
@@ -52,22 +54,22 @@ export function ledgerFloor(kit, land) {
   const cell = (tx, tz, capColour, content) => {
     const x = tileX(tx);
     const z = tileZ(tz);
-    kit.detail(x + 0.07, 0, z + 0.07, x + 1.93, 1, z + 1.93, 'strata_slate');
-    kit.detail(x + 0.12, 1, z + 0.12, x + 1.88, 1.25, z + 1.88, capColour);
+    stage(x + 0.07, 0, z + 0.07, x + 1.93, 1, z + 1.93, 'strata_slate');
+    stage(x + 0.12, 1, z + 0.12, x + 1.88, 1.25, z + 1.88, capColour);
     if (content?.pips) {
-      for (let i = 0; i < content.pips; i++) kit.detail(x + 0.34 + (i % 2) * 0.62, 1.25, z + 0.46 + Math.floor(i / 2) * 0.55, x + 0.66 + (i % 2) * 0.62, 1.4, z + 0.84 + Math.floor(i / 2) * 0.55, 'ink_blue');
+      for (let i = 0; i < content.pips; i++) stage(x + 0.34 + (i % 2) * 0.62, 1.25, z + 0.46 + Math.floor(i / 2) * 0.55, x + 0.66 + (i % 2) * 0.62, 1.4, z + 0.84 + Math.floor(i / 2) * 0.55, 'ink_blue');
     }
     if (content?.bar) {
       const h = content.bar;
-      kit.detail(x + 0.55, 1.25, z + 0.55, x + 1.45, 1.25 + h, z + 1.45, content.barColour || 'glow_amber');
-      kit.detail(x + 0.5, 1.25 + h, z + 0.5, x + 1.5, 1.25 + h + 0.12, z + 1.5, 'brass');
+      stage(x + 0.55, 1.25, z + 0.55, x + 1.45, 1.25 + h, z + 1.45, content.barColour || 'glow_amber');
+      stage(x + 0.5, 1.25 + h, z + 0.5, x + 1.5, 1.25 + h + 0.12, z + 1.5, 'brass');
     }
-    if (content?.dot) kit.detail(x + 0.5, 1.25, z + 0.5, x + 1.5, 1.4, z + 1.5, content.dot);
+    if (content?.dot) stage(x + 0.5, 1.25, z + 0.5, x + 1.5, 1.4, z + 1.5, content.dot);
   };
   const empty = (tx, tz) => {
     const x = tileX(tx);
     const z = tileZ(tz);
-    kit.detail(x + 0.12, 0, z + 0.12, x + 1.88, 0.14, z + 1.88, 'strata_slate');
+    stage(x + 0.12, 0, z + 0.12, x + 1.88, 0.14, z + 1.88, 'strata_slate');
   };
   for (let r = 0; r < 8; r++) {
     if (r >= 6) { for (let c = 4; c < 12; c++) empty(c, r); continue; }
@@ -84,7 +86,7 @@ export function ledgerFloor(kit, land) {
     cell(11, r, 'patina', { bar: HARV_DAY[r] * 0.8 });
   }
   // the primary-key number plates on the id caps: one small ink dash each
-  for (let r = 0; r < 6; r++) for (const tx of [4, 8]) kit.detail(tileX(tx) + 0.7, 1.25, tileZ(r) + 0.8, tileX(tx) + 1.3, 1.36, tileZ(r) + 1.2, 'ink_blue');
+  for (let r = 0; r < 6; r++) for (const tx of [4, 8]) stage(tileX(tx) + 0.7, 1.25, tileZ(r) + 0.8, tileX(tx) + 1.3, 1.36, tileZ(r) + 1.2, 'ink_blue');
   // ---- brass rail: posts every 4 blocks, two rails, west / east / south sides, a 4-block gate gap in the south
   const rx0 = x0 - 2;
   const rx1 = x1 + 2;

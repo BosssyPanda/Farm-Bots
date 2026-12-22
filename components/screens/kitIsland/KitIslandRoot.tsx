@@ -11,6 +11,8 @@
  */
 import { useCallback, useEffect, useState, type ReactElement } from "react";
 import { LessonStepScreen } from "@/components/screens/lesson/LessonStepScreen";
+import { SqlChallengeScreen, SqlLessonScreen } from "@/components/screens/sql/SqlScreens";
+import { isSqlLesson, type SqlLesson } from "@/lib/ui/sqlTypes";
 import { CHALLENGE_PARAM, type KitChallenge } from "@/lib/ui/kit/challenge";
 import { challengeAfterLesson, conceptOf, lessonBefore, openingLesson } from "@/lib/ui/kit/lessonChoice";
 import { hasIslandProgress } from "@/lib/ui/islandIntro";
@@ -30,7 +32,7 @@ preloadIslandWorld();
 
 export interface KitIslandRootProps extends KitIslandScreenProps {
   /** The island's lessons by concept code; empty when the island has none. */
-  readonly lessons: Readonly<Record<string, Lesson>>;
+  readonly lessons: Readonly<Record<string, Lesson | SqlLesson>>;
   readonly stepParam: string | null;
   /** The island's "Bossy explains" cards by concept code (lib/ui/islandCards.ts); empty when the page hands over none. */
   readonly cards?: Readonly<Record<string, ExplainCard>>;
@@ -50,7 +52,7 @@ function dropParams(...names: readonly string[]): void {
 }
 
 /** The view this island was left in, when it still fits the island's lessons and challenges; the challenge open then is its target. */
-function returnView(islandId: string, lessons: Readonly<Record<string, Lesson>>, challenges: readonly KitChallenge[]): View | null {
+function returnView(islandId: string, lessons: Readonly<Record<string, Lesson | SqlLesson>>, challenges: readonly KitChallenge[]): View | null {
   const kept = viewOf(islandId);
   if (kept === null) return null;
   if (kept.kind === "lesson") return lessons[kept.concept] === undefined ? null : kept;
@@ -79,6 +81,13 @@ function KitIslandView({ lessons, stepParam, ...screen }: Omit<KitIslandRootProp
     if (view !== null) keepView(screen.island.id, view);
   }, [screen.island.id, view]);
   const hasLessons = Object.keys(lessons).length > 0;
+  const hasSql = Object.values(lessons).some((lesson) => isSqlLesson(lesson));
+  /** The id of the challenge a database topic leads to: the one that teaches it. */
+  const ownChallenge = (concept: string): string | null => screen.challenges.find((challenge) => conceptOf(challenge) === concept)?.id ?? null;
+  const isSqlChallenge = (challenge: KitChallenge): boolean => {
+    const lesson = lessons[conceptOf(challenge)];
+    return lesson !== undefined && isSqlLesson(lesson);
+  };
   const named = stepParam === null && screen.challengeParam !== null;
   const stepConcept = stepParam !== null && lessons[conceptOfStep(stepParam)] !== undefined ? conceptOfStep(stepParam) : null;
   if (hasLessons && view === null && (stepConcept !== null || named || gate.kind !== "reading")) {
@@ -94,9 +103,15 @@ function KitIslandView({ lessons, stepParam, ...screen }: Omit<KitIslandRootProp
   const beforeNext = useCallback(
     (next: KitChallenge): boolean => {
       const concept = lessonBefore(next, lessons, records ?? {});
-      if (concept === null) return false;
       dropParams(CHALLENGE_PARAM, "step");
-      setView({ kind: "lesson", concept, then: next.id, back: false });
+      if (concept !== null) {
+        setView({ kind: "lesson", concept, then: next.id, back: false });
+        return true;
+      }
+      // A database challenge opens on the database screen, not in the Java kit.
+      const nextLesson = lessons[conceptOf(next)];
+      if (nextLesson === undefined || !isSqlLesson(nextLesson)) return false;
+      setView({ kind: "challenges", target: next.id });
       return true;
     },
     [lessons, records, setView],
@@ -127,6 +142,19 @@ function KitIslandView({ lessons, stepParam, ...screen }: Omit<KitIslandRootProp
   if (current !== null && current.kind === "lesson") {
     const lesson = lessons[current.concept];
     if (lesson === undefined) throw new RangeError(`no lesson for concept "${current.concept}"`);
+    if (isSqlLesson(lesson)) {
+      return (
+        <SqlLessonScreen
+          key={lesson.concept}
+          island={screen.island}
+          lesson={lesson}
+          stepParam={!current.back && stepParam !== null && conceptOfStep(stepParam) === lesson.concept ? stepParam : null}
+          cameFromChallenge={current.back}
+          onChallenge={() => toChallenges(current.then ?? ownChallenge(lesson.concept))}
+          challengeTitle={challengeAfterLesson(screen.challenges, current.then ?? ownChallenge(lesson.concept), screen.challengeParam, passedChallenges(snapshot) ?? new Set()).title}
+        />
+      );
+    }
     return (
       <LessonStepScreen
         key={lesson.concept}
@@ -141,5 +169,29 @@ function KitIslandView({ lessons, stepParam, ...screen }: Omit<KitIslandRootProp
     );
   }
   const target = current !== null && current.kind === "challenges" ? current.target : null;
-  return <KitIslandScreen {...screen} challengeParam={target ?? screen.challengeParam} onBeforeNext={hasLessons ? beforeNext : null} lessonFor={hasLessons ? lessonFor : null} />;
+  // With database challenges on the island, the challenge to open is chosen here, over the whole list: the Java kit is only
+  // ever given a Java one (the database ones open on the database screen).
+  const chosen = hasSql ? challengeAfterLesson(screen.challenges, target, screen.challengeParam, passedChallenges(snapshot) ?? new Set()) : null;
+  if (chosen !== null && isSqlChallenge(chosen)) {
+    const after = screen.challenges[screen.challenges.findIndex((challenge) => challenge.id === chosen.id) + 1];
+    return (
+      <SqlChallengeScreen
+        key={chosen.id}
+        island={screen.island}
+        challenge={chosen}
+        onNext={
+          after === undefined
+            ? null
+            : () => {
+                if (!beforeNext(after)) {
+                  dropParams("step");
+                  setView({ kind: "challenges", target: after.id });
+                }
+              }
+        }
+        onLesson={lessonFor(chosen)}
+      />
+    );
+  }
+  return <KitIslandScreen {...screen} challengeParam={chosen === null ? (target ?? screen.challengeParam) : chosen.id} onBeforeNext={hasLessons ? beforeNext : null} lessonFor={hasLessons ? lessonFor : null} />;
 }

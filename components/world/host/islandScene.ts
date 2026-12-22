@@ -14,6 +14,7 @@ import type { Rig, RigIsland } from "@/components/world/blocky/shared/camera.mjs
 import type { Emitter, Timeline, Tweens } from "@/components/world/blocky/shared/util.mjs";
 import type { BlockyWorld, WorldContext, WorldPointer } from "@/components/world/blocky/world.mjs";
 import type { PlotSize, ReplayRun } from "@/lib/sim/types";
+import type { SqlStageView } from "@/lib/stores/sqlStage";
 import type { PresetName } from "@/components/world/blocky/shared/timeofday.mjs";
 
 /** The times of day the host knows: the store's four, "morning", which only an island that opens on it uses (Market Town), and the lights the islands bring (Harbor Warehouse, Hedge Maze, the Observatory's night and dawn, Windmill Works' dusk and windy afternoon, Clockwork Workshop's copper dusk and cold night). */
@@ -64,6 +65,8 @@ export interface IslandStage {
   sync(clock: ReplayClock, reply: IslandReply | null, now: number, reduced: boolean, call: boolean): void;
   /** True while the stage still has motion to play after the clock stopped (it keeps frames coming). */
   readonly busy: boolean;
+  /** A database task's picture (lib/stores/sqlStage.ts): null when no task is open. Only islands that show one have it (Archive Tower). */
+  showSql?(view: SqlStageView | null, reduced: boolean): void;
 }
 
 /** The dev page's scripted run: it plays the look sample's demo, never player code. */

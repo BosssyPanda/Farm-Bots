@@ -15,7 +15,7 @@
 //      20 drawers are parts, one of which slides out 0.5 m every 3 to 5 s (build.mjs builds every drawer shut).
 // D14b: the host sends no run:win under reduced motion (it pulls the camera back and Bossy cheers): the world reads Bossy's cheer rising then, and gilds the digits and shows the seal at once.
 // D24: the island is still under reduced motion (the motion clock stops: owls, drawers, platen, smoke, bubbles, ravens, pages, ink, leaves, lamps).
-// D26: the stage (stage.mjs) and the world's `wall`, `tag`, `seal`, `control` and `stand` for it; chimney smoke and the basin's bubbles.
+// D28: the SQL floor (sqlFloor.mjs) and the island's ledger mesh. D26: the stage (stage.mjs) and the world's `wall`, `tag`, `seal`, `control` and `stand` for it; chimney smoke and the basin's bubbles.
 //
 // What the stage reads:
 //   world.wall (Result Wall)   world.tag (file tag)   world.seal   world.control { bossyBusy }   world.stand  where Bossy hovers while a run plays (x, z in metres)
@@ -35,6 +35,7 @@ import { OWL, OWLET } from './creatures.mjs';
 import { TOWER_B_PARTS } from './buildings/towerBooks.mjs';
 import { createArchiveLife } from './archiveLife.mjs';
 import { createResultWall, createFileTag, createSeal } from './stage.mjs';
+import { createSqlFloor } from './sqlFloor.mjs';
 
 const BLOCK = 0.5;
 const DRAWER_ROWS = 4;
@@ -136,6 +137,14 @@ export function createArchiveWorld(ctx, input) {
     }
   };
   addMeshes(island, land);
+  // D28: the Ledger Floor's file strips and table cells are their own mesh (plan.mjs D27), so a database task can hide them (sqlFloor.mjs).
+  let ledgerMesh = null;
+  if (site.ledger) {
+    ledgerMesh = new THREE.Mesh(dropHiddenBottoms(toGeometry(site.ledger)), materials.block);
+    ledgerMesh.castShadow = true;
+    ledgerMesh.receiveShadow = true;
+    land.add(ledgerMesh);
+  }
   land.add(createGrowth(materials.bit, island.bits, island.light, bitShape()));
 
   const pools = {
@@ -267,6 +276,7 @@ export function createArchiveWorld(ctx, input) {
   const wall = createResultWall({ scene, materials });
   const tag = createFileTag({ scene, materials, anchors: A });
   const seal = createSeal({ scene, materials, anchors: A });
+  // Bossy and the particle pools exist by now; the control object and the stand are made below, so the floor is made after them.
   const stageParts = [wall, tag, seal];
 
   const batcher = createBatcher([towerRoot, castRoot, drawersRoot, platenG], scene);
@@ -288,6 +298,10 @@ export function createArchiveWorld(ctx, input) {
   const lookPoint = new THREE.Vector3();
   // The stage module takes Bossy over while it plays: it sets this, and the cursor look rests.
   const control = { bossyBusy: false };
+
+  // ---- D28: the SQL floor: the tables of a database task as block trays on the Ledger Floor (the stage module draws a view on it)
+  const sqlFloor = createSqlFloor({ scene, materials, ledger: ledgerMesh, bossy, control, pools, bus, timeline });
+  stageParts.push(sqlFloor);
 
   // ---- frame
   let envRef = null;
@@ -516,12 +530,14 @@ export function createArchiveWorld(ctx, input) {
     fx,
     control,
     stand,
+    sqlFloor,
     islets,
     roots: [],
     applyEnv,
     update,
     presetField() {}, // Home Farm's crop field does not exist here
     dispose() {
+      sqlFloor.dispose();
       batcher.dispose();
       for (const root of world.roots) root.removeFromParent();
     },

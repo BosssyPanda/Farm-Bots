@@ -1,4 +1,4 @@
-// Ported as written from the founder-approved look sample (look-samples commit 8a8aeba, blocky/islands/archive/plan.js). Changes: D0. To re-sync: copy the file again and re-apply the named changes.
+// Ported as written from the founder-approved look sample (look-samples commit 8a8aeba, blocky/islands/archive/plan.js). Changes: D0, D27. To re-sync: copy the file again and re-apply the named changes.
 // Archive Tower (island 05), the ground plan: landmass with an underside of flat strata (a stack of books), the Ledger Floor and Result
 // Wall, the ring path, the buildings, the Ink Well and the inkfall, trees, lamps, props, hanging lamps and two islets. Layout follows
 // the brief (islands/archive-tower-brief.md section 3); metres there, blocks here (x2). One block = 0.5 m, +z is SOUTH, +x is EAST,
@@ -11,6 +11,7 @@
 // A missing building is replaced by a plain box of the brief's size so the layout can be judged.
 
 import { B, bakeLight } from '../../grid.mjs';
+import { GeoBuilder } from '../../voxels-core.mjs';
 import { createIslandWorld, buildLandmass, paveRect, pavePath, paveBorder, carveCanal, scatterTufts, buildIslet } from '../../land.mjs';
 import { fbm2, hash2 } from '../../shared/util.mjs';
 import * as trees from '../../buildings/trees.mjs';
@@ -276,7 +277,9 @@ export function buildIsland(parts = {}, opts = {}) {
       const addDetails = (w, k, mesh) => {
         for (const [x0, y0, z0, x1, y1, z1, color, o] of k.details) {
           const [warm, cool] = w.lightAt((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
-          mesh.solid.box(x0, y0, z0, x1, y1, z1, color, { emissive: o.emissive || 0, warm: o.emissive ? 1 : warm, cool });
+          // D27: the Ledger Floor's file and table cells (ledger.mjs) go to their own mesh, `mesh.ledger`, so the SQL floor can hide them
+          const into = o.layer === 'ledger' ? (mesh.ledger ||= new GeoBuilder()) : mesh.solid;
+          into.box(x0, y0, z0, x1, y1, z1, color, { emissive: o.emissive || 0, warm: o.emissive ? 1 : warm, cool });
         }
       };
       const mesh = meshWorld(world);

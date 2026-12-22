@@ -185,15 +185,16 @@ export function createAudio(ctx, io) {
   }
 
   // The compressor adds automatic makeup gain ((1 / curve(1.0)) ^ 0.6 = +3.4 dB for these settings); -4 dB of trim brings a
-  // full-scale input back to about -6.3 dBFS. Returns the limiter's input.
-  function limiterTo(dest) {
+  // full-scale input back to about -6.3 dBFS. Returns the limiter's input. D5: the game's buses take less of the sample's own level
+  // (measured offline at the default sliders: no event above -12 dBFS peak, no bed above -30 LUFS).
+  function limiterTo(dest, trimDb) {
     const limiter = ac.createDynamicsCompressor();
     limiter.threshold.value = -6;
     limiter.knee.value = 0;
     limiter.ratio.value = 20;
     limiter.attack.value = 0.003;
     limiter.release.value = 0.12;
-    const trim = gainNode(db(-4));
+    const trim = gainNode(db(trimDb));
     limiter.connect(trim);
     trim.connect(dest);
     return limiter;
@@ -218,13 +219,13 @@ export function createAudio(ctx, io) {
     events = gainNode(1);
     if (io) {
       // D5: the beds and the events each get a limiter in front of their bus; the bus owns the mute and the volume.
-      beds.connect(limiterTo(io.beds));
-      events.connect(limiterTo(io.events));
+      beds.connect(limiterTo(io.beds, -10));
+      events.connect(limiterTo(io.events, -7));
     } else {
       master = gainNode(0);
       beds.connect(master);
       events.connect(master);
-      master.connect(limiterTo(ac.destination));
+      master.connect(limiterTo(ac.destination, -4));
     }
 
     whiteBuf = makeWhite();
@@ -650,7 +651,7 @@ export function createAudio(ctx, io) {
           const lp = vFilter(v, 'lowpass', 3200, 0.5);
           const g = vGain(v, 0);
           chain(o, lp, g, v.out);
-          env(g.gain, tn, 0.006, db(-25), 0.15);
+          env(g.gain, tn, 0.006, db(-17), 0.15);
         });
       },
     ],
@@ -664,7 +665,7 @@ export function createAudio(ctx, io) {
         o.frequency.exponentialRampToValueAtTime(f * 0.94, t + 0.2);
         const g = vGain(v, 0);
         chain(o, g, v.out);
-        env(g.gain, t, 0.012, db(-24), 0.2);
+        env(g.gain, t, 0.012, db(-15), 0.2);
       },
     ],
   ]);

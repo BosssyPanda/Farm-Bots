@@ -2,7 +2,7 @@
   "id": "B2.4.4/fill",
   "kind": "fill",
   "concept": "B2.4.4",
-  "title": "Split Into Two Pieces",
+  "title": "Split Into 2 Pieces",
   "wrapper": "none",
   "goal": "The method pieces counts the pieces a hedge splits into. A hedge of 2 or less is 1 piece, and pieces(5) is 3. Fill the blanks.",
   "field": {

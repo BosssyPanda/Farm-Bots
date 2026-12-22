@@ -1,0 +1,81 @@
+{
+  "id": "A1.1.1/write",
+  "kind": "write",
+  "concept": "A1.1.1",
+  "title": "Add a Logic Test",
+  "wrapper": "none",
+  "goal": "The ALU also does logic: a test that gives 1 for yes and 0 for no. Write 3 lines at most: for operation 2, set answer to 1 when a equals b.",
+  "hints": [
+    "The test is true when the 2 numbers are the same. Which comparison symbol checks that?",
+    "answer starts at 0. Use an if with the comparison, and set answer to 1 inside it.",
+    "if (a ________ b) { answer = 1; }"
+  ],
+  "features": [],
+  "maxLines": 3,
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "alu",
+      "params": [
+        "int",
+        "int",
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int",
+          "min": 2,
+          "max": 2
+        },
+        {
+          "kind": "int",
+          "min": 2,
+          "max": 2
+        },
+        {
+          "kind": "int",
+          "min": 2,
+          "max": 2
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600,
+    "pinned": {
+      "1": {
+        "args": [
+          2,
+          2,
+          5
+        ]
+      },
+      "2": {
+        "args": [
+          2,
+          7,
+          7
+        ]
+      }
+    }
+  },
+  "fakes": [
+    {
+      "name": "greater-test",
+      "why": "Tests a greater than b, so equal numbers give 0.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "always-one",
+      "why": "Sets answer to 1 for any numbers, so numbers that differ give 1.",
+      "fails": "matches-goal"
+    }
+  ]
+}

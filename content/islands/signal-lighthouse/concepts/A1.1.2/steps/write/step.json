@@ -1,0 +1,60 @@
+{
+  "id": "A1.1.2/write",
+  "kind": "write",
+  "concept": "A1.1.2",
+  "title": "Same Job for All",
+  "wrapper": "none",
+  "goal": "The method brighten gives every pixel the same job. Write 1 line inside the loop: set result[i] to pixels[i] plus amount.",
+  "hints": [
+    "Every pixel gets the same job. What do you do to pixels[i] to make it brighter?",
+    "Set result[i] to pixels[i] plus amount. The loop already visits every i.",
+    "result[i] = pixels[i] ________ amount;"
+  ],
+  "features": [],
+  "maxLines": 3,
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "brighten",
+      "params": [
+        "int[]",
+        "int"
+      ],
+      "returns": "int[]",
+      "args": [
+        {
+          "kind": "int[]",
+          "length": 5,
+          "min": 1,
+          "max": 5
+        },
+        {
+          "kind": "int",
+          "min": 1,
+          "max": 3
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  },
+  "fakes": [
+    {
+      "name": "ignores-the-pixel",
+      "why": "Sets every entry to amount, so the pixels are lost.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "ignores-the-amount",
+      "why": "Copies the pixel without adding amount, so nothing gets brighter.",
+      "fails": "matches-goal"
+    }
+  ]
+}

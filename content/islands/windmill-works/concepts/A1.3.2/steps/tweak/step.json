@@ -1,0 +1,42 @@
+{
+  "id": "A1.3.2/tweak",
+  "kind": "tweak",
+  "concept": "A1.3.2",
+  "title": "Add the Minutes",
+  "wrapper": "none",
+  "goal": "The method totalMinutes returns how many minutes of processor time all jobs used. Accounting adds them up, but this one gives a negative total. Change 1 sign.",
+  "hints": [
+    "Look at the line inside the loop. What should happen to the total when a job's minutes are counted?"
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "totalMinutes",
+      "params": [
+        "int[]"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int[]",
+          "length": [
+            3,
+            6
+          ],
+          "min": 1,
+          "max": 9
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  }
+}

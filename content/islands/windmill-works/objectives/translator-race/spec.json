@@ -1,0 +1,59 @@
+{
+  "id": "translator-race",
+  "title": "Translator Race",
+  "goal": "Time a compiler and an interpreter.",
+  "ib": {
+    "primary": "A1.4.1",
+    "subskills": [
+      "tell when an error stops each translator",
+      "add up the time of a compiled program",
+      "add up the time of an interpreted program"
+    ]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    {
+      "kind": "requiresMethod",
+      "method": "linesRun",
+      "params": [
+        "int",
+        "int",
+        "boolean"
+      ],
+      "returns": "int",
+      "caller": "harness"
+    },
+    {
+      "kind": "requiresMethod",
+      "method": "compiledTime",
+      "params": [
+        "int",
+        "int"
+      ],
+      "returns": "int",
+      "caller": "harness"
+    },
+    {
+      "kind": "requiresMethod",
+      "method": "interpretedTime",
+      "params": [
+        "int",
+        "int"
+      ],
+      "returns": "int",
+      "caller": "harness"
+    }
+  ],
+  "roots": [],
+  "hints": [
+    "A compiler translates the whole program before it runs anything. An interpreter translates and runs 1 line at a time. Think about which lines have run when line errorLine fails to translate.",
+    "For linesRun, with no error (-1) every line runs. With a compiler and an error, nothing runs. With an interpreter and an error, the lines before the error run. For compiledTime, pay 3 per line once, then 1 per line on each run. For interpretedTime, pay 4 per line on each run.",
+    "public int linesRun(int lines, int errorLine, boolean compiler) {\n    if (errorLine == ________) {\n        return lines;\n    }\n    if (compiler) {\n        return ________;\n    }\n    return ________;\n}"
+  ],
+  "starter": {
+    "fails": "lines-right"
+  },
+  "fakes": []
+}

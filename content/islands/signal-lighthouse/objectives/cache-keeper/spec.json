@@ -1,0 +1,58 @@
+{
+  "id": "cache-keeper",
+  "title": "Cache Keeper",
+  "goal": "Count the hits and misses of a small cache.",
+  "ib": {
+    "primary": "A1.1.4",
+    "subskills": [
+      "tell a cache hit from a cache miss",
+      "count hits and misses in a small cache",
+      "work out the time that hits and misses cost"
+    ]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    {
+      "kind": "requiresMethod",
+      "method": "countHits",
+      "params": [
+        "int[]",
+        "int"
+      ],
+      "returns": "int",
+      "caller": "harness"
+    },
+    {
+      "kind": "requiresMethod",
+      "method": "countMisses",
+      "params": [
+        "int[]",
+        "int"
+      ],
+      "returns": "int",
+      "caller": "harness"
+    },
+    {
+      "kind": "requiresMethod",
+      "method": "accessTicks",
+      "params": [
+        "int[]",
+        "int"
+      ],
+      "returns": "int",
+      "caller": "harness"
+    }
+  ],
+  "roots": [],
+  "hints": [
+    "Play the cache by hand on a short list. Write the slots down after each request. Count a hit when the address is already in a slot.",
+    "Keep an int[] for the slots and a number for the slot that gets the next copy. For each request, search every slot. On a miss, save the copy and move on to the next slot, back to 0 after the last one.",
+    "public int countHits(int[] requests, int slots) {\n    int[] cache = new int[slots];\n    int next = 0;\n    int hits = 0;\n    for (int i = 0; i < requests.length; i++) {\n        boolean found = false;\n        for (int slot = 0; slot < slots; slot++) {\n            if (cache[slot] == ________) {\n                found = ________;\n            }\n        }\n        if (found) {\n            hits++;\n        } else {\n            cache[next] = ________;\n            next = (next + 1) % slots;\n        }\n    }\n    return hits;\n}"
+  ],
+  "starter": {
+    "fails": "hits-right"
+  },
+  "fakes": []
+}

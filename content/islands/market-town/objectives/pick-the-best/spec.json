@@ -14,7 +14,7 @@
   ],
   "roots": [],
   "hints": [
-    "prices.size() is how many stalls stand in the row. prices.compare(i, j) is positive when stall i's price is higher than stall j's, and prices.swap(i, j) swaps the two prices. crops[i] is the crop stall i sells: whenever you swap two prices, swap the same two crops.",
+    "prices.size() is how many stalls stand in the row. prices.compare(i, j) is positive when stall i's price is higher than stall j's, and prices.swap(i, j) swaps the 2 prices. crops[i] is the crop stall i sells: whenever you swap 2 prices, swap the same 2 crops.",
     "Fill the places from the left. For each place, look at it and at every stall to its right, keeping the index of the highest price so far. Then swap that stall into the place: its price, and its crop too. Each place takes at most one swap.",
     "int n = prices.size();\nfor (int place = 0; place < n - 1; place++) {\n    int best = place;\n    for (int i = place + 1; i < n; i++) {\n        if (prices.compare(i, ________) > 0) {\n            best = ________;\n        }\n    }\n    prices.swap(place, best);\n    String held = crops[place];\n    crops[place] = crops[________];\n    crops[best] = ________;\n}"
   ],

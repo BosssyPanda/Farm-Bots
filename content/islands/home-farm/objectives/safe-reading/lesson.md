@@ -1,6 +1,6 @@
 # Safe Reading
 
-The moisture sensor sends its readings as text, and some arrive garbled. The farm calls your two methods with many different texts.
+The moisture sensor sends its readings as text, and some arrive garbled. The farm calls your 2 methods with many different texts.
 
 - reading: return the number the text holds. reading("42") is 42. When the text is not a whole number, return -1: reading("4x") is -1.
 - share: return crops divided by baskets, as a whole number. share("12", "4") is 3. When either text is not a whole number, return -1. When baskets is 0, return -2.
@@ -27,13 +27,13 @@ A program can fail for 3 reasons:
 
 try and catch handle the first 2. A logic error needs a fix in the code.
 
-Three keywords handle exceptions:
+3 keywords handle exceptions:
 
 - **try** holds the lines that might fail.
 - **catch** names one kind of exception and holds the lines to run if it is thrown. The rest of the try block is skipped.
 - **finally** holds lines that always run last, whether the try block failed or not. Use it to tidy up.
 
-Two exceptions you will meet first:
+2 exceptions you will meet first:
 
 - Integer.parseInt(text) throws a NumberFormatException when the text is not a whole number.
 - Dividing a whole number by 0 throws an ArithmeticException.

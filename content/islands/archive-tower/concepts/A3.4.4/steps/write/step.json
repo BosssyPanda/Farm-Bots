@@ -1,0 +1,62 @@
+{
+  "id": "A3.4.4/write",
+  "kind": "write",
+  "concept": "A3.4.4",
+  "title": "Write the Backup Node",
+  "wrapper": "none",
+  "goal": "The method copyNode returns the node that holds the backup copy of a key. Write 3 lines at most: set copyAt to the node after first, and to node 0 after the last node.",
+  "hints": [
+    "The copy lives on the node after first. A node number cannot go past the last node, so it must wrap round to 0.",
+    "Add 1 to first. The remainder with % brings the number back to 0 when it reaches nodes.",
+    "copyAt = (first + 1) ________ nodes;"
+  ],
+  "features": [],
+  "maxLines": 3,
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "copyNode",
+      "params": [
+        "int",
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int",
+          "min": 0,
+          "max": 30
+        },
+        {
+          "kind": "int",
+          "min": 3,
+          "max": 3
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600,
+    "pinned": {
+      "1": {
+        "args": [
+          5,
+          3
+        ]
+      }
+    }
+  },
+  "fakes": [
+    {
+      "name": "no-wrap",
+      "why": "Adds 1 and never wraps, so the copy of a key on the last node lands on a node that does not exist.",
+      "fails": "matches-goal"
+    }
+  ]
+}

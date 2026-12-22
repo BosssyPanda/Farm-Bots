@@ -17,7 +17,7 @@
   "readOnly": ["Strategy.java", "Tool.java"],
   "roots": [],
   "hints": [
-    "Open Tool.java and Strategy.java. Strategy keeps every tool in one rack of type Tool and makes the same call on each, so that call must give a different answer for a hammer, a saw and a drill. One of the tools is also called with a longer version of that call, which takes two numbers.",
+    "Open Tool.java and Strategy.java. Strategy keeps every tool in one rack of type Tool and makes the same call on each, so that call must give a different answer for a hammer, a saw and a drill. One of the tools is also called with a longer version of that call, which takes 2 numbers.",
     "Hammer, Saw and Drill each extend Tool and override work(int minutes) and label() with @Override. Java picks the version from the real object, not from the type on the rack. Drill also needs the overload: a second method named work with the extra parameter speed, which is a new method, not an override.",
     "public class Saw extends Tool {\n    ________\n    public int work(int minutes) {\n        return minutes ________ 3;\n    }\n\n    @Override\n    public String label() {\n        return ________;\n    }\n}"
   ],

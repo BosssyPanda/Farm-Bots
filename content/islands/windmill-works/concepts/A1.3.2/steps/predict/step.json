@@ -1,0 +1,57 @@
+{
+  "id": "A1.3.2/predict",
+  "kind": "predict",
+  "concept": "A1.3.2",
+  "title": "First Hole That Fits",
+  "wrapper": "none",
+  "goal": "The method pickHole looks at memory holes in order. The farm calls it with holes {4, 9, 6, 7} and size 6.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "pickHole",
+    "params": [
+      "int[]",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        4,
+        9,
+        6,
+        7
+      ],
+      6
+    ]
+  },
+  "question": {
+    "text": "What does pickHole return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "0",
+        "value": 0,
+        "slip": "Hole 0 holds only 4 units, less than 6. It is too small."
+      },
+      {
+        "text": "2",
+        "value": 2,
+        "slip": "Hole 2 fits exactly, but an earlier hole fits too. The method returns the first one that fits."
+      },
+      {
+        "text": "3",
+        "value": 3,
+        "slip": "Hole 3 is the last. The loop returns at the first hole that fits and goes no further."
+      },
+      {
+        "text": "1",
+        "value": 1
+      }
+    ]
+  }
+}

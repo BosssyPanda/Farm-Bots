@@ -1,6 +1,6 @@
 # Mill Schedule
 
-Jobs wait for the one millstone. They all arrive at time 0, in index order, and job i needs minutes[i] of grinding. The farm calls your three methods with many different job lists, from 1 to 6 jobs.
+Jobs wait for the one millstone. They all arrive at time 0, in index order, and job i needs minutes[i] of grinding. The farm calls your 3 methods with many different job lists, from 1 to 6 jobs.
 
 - fcfsWait: first come, first served. Return each job's waiting time before it starts. fcfsWait({5, 3, 2}) is {0, 5, 8}.
 - roundRobinFinish: the jobs take turns in index order. A turn lasts up to slice minutes; a job that still needs time waits for its next turn, and finished jobs are skipped. Return the time each job finishes. roundRobinFinish({5, 3, 2}, 2) is {10, 9, 6}: job 0 runs to time 2, job 1 to 4, job 2 to 6 and is done, job 0 to 8, job 1 to 9 and is done, job 0 to 10 and is done.
@@ -16,7 +16,7 @@ One millstone, many jobs. Someone must decide who grinds next. A computer has th
 
 ### Explain
 
-The operating system shares the processor among waiting **processes**. A **scheduler** is the part that picks which process runs next. Four common ways to pick:
+The operating system shares the processor among waiting **processes**. A **scheduler** is the part that picks which process runs next. 4 common ways to pick:
 
 - **First come, first served**: run the jobs in the order they arrived. It is simple, but one long job holds everyone up.
 - **Round robin**: each process gets a short **time slice** in turn, then goes to the back of the line if it is not done. It is fair and the system stays responsive, but there is more switching between processes.

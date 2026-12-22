@@ -1,0 +1,71 @@
+{
+  "id": "A2.3.2/fill",
+  "kind": "fill",
+  "concept": "A2.3.2",
+  "title": "Score a Medium",
+  "wrapper": "none",
+  "goal": "The method score adds up the weighted ratings of 1 medium. Fill the blanks: the list the loop goes over, the weight for rating j and the value to return.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "score",
+    "params": [
+      "int[]",
+      "int[]"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        5,
+        2,
+        4
+      ],
+      [
+        3,
+        1,
+        2
+      ]
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "medium",
+        "weights"
+      ],
+      "wrong": [
+        {
+          "form": "total",
+          "reason": "total is a number and has no length. Type the name of a list."
+        }
+      ],
+      "otherwise": "The loop visits each factor. Type the name of a list: both lists are equally long."
+    },
+    {
+      "accepted": [
+        "weights[j]"
+      ],
+      "wrong": [
+        {
+          "form": "j",
+          "reason": "j is only the place of the factor. Multiply by the weight that sits at place j in weights."
+        }
+      ],
+      "otherwise": "Each rating is multiplied by the weight of the same factor. Type the weight for factor j."
+    },
+    {
+      "accepted": [
+        "total"
+      ],
+      "wrong": [
+        {
+          "form": "0",
+          "reason": "0 ignores the sum. Return the variable that collects the weighted ratings."
+        }
+      ],
+      "otherwise": "Return the variable that holds the sum of the weighted ratings."
+    }
+  ]
+}

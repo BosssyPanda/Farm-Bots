@@ -1,4 +1,4 @@
-// Build the Tractor class: it has a name, some fuel and a count of tiles driven, kept in three private variables.
+// Build the Tractor class: it has a name, some fuel and a count of tiles driven, kept in 3 private variables.
 // A new tractor has driven 0 tiles. Write both constructors, then the methods.
 public class Tractor {
     // Keep the name and the fuel. Example: new Tractor("Red", 7) has name "Red" and fuel 7.

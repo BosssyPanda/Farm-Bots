@@ -1,0 +1,54 @@
+{
+  "id": "A2.3.2/predict",
+  "kind": "predict",
+  "concept": "A2.3.2",
+  "title": "Fade the Signal",
+  "wrapper": "none",
+  "goal": "The method signalLeft works out how strong a signal is at the end of a cable. The farm calls it with strength 10, lossPerUnit 3 and distance 4.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "signalLeft",
+    "params": [
+      "int",
+      "int",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      10,
+      3,
+      4
+    ]
+  },
+  "question": {
+    "text": "What does signalLeft return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "-2",
+        "value": -2,
+        "slip": "-2 is the plain subtraction. A signal cannot go below 0, and the if sets it to 0."
+      },
+      {
+        "text": "7",
+        "value": 7,
+        "slip": "7 takes the loss once. The loss repeats for every unit of the distance."
+      },
+      {
+        "text": "2",
+        "value": 2,
+        "slip": "2 turns the subtraction round. Take the loss away from the strength, not the other way."
+      },
+      {
+        "text": "0",
+        "value": 0
+      }
+    ]
+  }
+}

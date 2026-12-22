@@ -1,0 +1,56 @@
+{
+  "id": "network-reach",
+  "title": "Network Reach",
+  "goal": "Name each link by its reach: PAN, LAN or WAN.",
+  "ib": {
+    "primary": "A2.1.1",
+    "subskills": [
+      "name the network kind from its reach",
+      "tell when a link is a VPN",
+      "judge a network by its longest link"
+    ]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    {
+      "kind": "requiresMethod",
+      "method": "networkKind",
+      "params": [
+        "int"
+      ],
+      "returns": "int",
+      "caller": "harness"
+    },
+    {
+      "kind": "requiresMethod",
+      "method": "isVpn",
+      "params": [
+        "boolean",
+        "boolean"
+      ],
+      "returns": "boolean",
+      "caller": "harness"
+    },
+    {
+      "kind": "requiresMethod",
+      "method": "farthestKind",
+      "params": [
+        "int[]"
+      ],
+      "returns": "int",
+      "caller": "harness"
+    }
+  ],
+  "roots": [],
+  "hints": [
+    "Look at the reach first. A PAN is up to 10 metres, a LAN is up to 1000 metres and a WAN is farther. A VPN needs 2 things at once. A network is as wide as its longest link.",
+    "networkKind can test the smallest limit first and return as soon as a test matches. isVpn joins its 2 flags with 1 operator. For farthestKind, loop over the links, remember the longest and give its kind.",
+    "public int networkKind(int metres) {\n    if (metres <= ________) {\n        return 1;\n    }\n    if (metres <= ________) {\n        return 2;\n    }\n    return 3;\n}"
+  ],
+  "starter": {
+    "fails": "kind-right"
+  },
+  "fakes": []
+}

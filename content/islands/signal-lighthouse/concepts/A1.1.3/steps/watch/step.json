@@ -1,0 +1,12 @@
+{
+  "id": "A1.1.3/watch",
+  "kind": "watch",
+  "concept": "A1.1.3",
+  "title": "Race the Chips",
+  "wrapper": "strategy-body",
+  "goal": "A CPU has few fast cores. A GPU has many slow cores. A tick is 1 small unit of time. Bossy plants wheat for each CPU round, then corn for each GPU round. Bossy starts on (0, 0).",
+  "field": {
+    "width": 9,
+    "height": 1
+  }
+}

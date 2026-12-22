@@ -15,7 +15,7 @@
   ],
   "roots": [],
   "hints": [
-    "grid[0] is the first row, and grid[0][2] is the number in row 0, column 2. grid.length counts the rows, and grid[r].length counts the columns of row r. Some grids are wide and some are tall, so keep the two apart.",
+    "grid[0] is the first row, and grid[0][2] is the number in row 0, column 2. grid.length counts the rows, and grid[r].length counts the columns of row r. Some grids are wide and some are tall, so keep the 2 apart.",
     "Use a loop inside a loop: the outer loop goes through the rows, and the inner loop goes through the columns of that row. For gridMax, start from grid[0][0], not from 0, because a grid can hold only numbers below zero.",
     "int sum = 0;\nfor (int r = 0; r < grid.________; r++) {\n    for (int c = 0; c < grid[r].________; c++) {\n        sum = sum + grid[________][________];\n    }\n}\nreturn sum;"
   ],

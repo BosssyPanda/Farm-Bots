@@ -16,8 +16,8 @@
   "roots": [],
   "readOnly": ["Strategy.java"],
   "hints": [
-    "A constructor has the same name as its class and no return type. The class needs two of them: one takes a name and a fuel amount, the other takes only a name. Look at what each tractor must remember: its name, its fuel and the tiles it has driven.",
-    "Make three private variables. The first constructor stores both arguments with this.name = name and this.fuel = fuel. The second stores the name and sets the fuel to 10. drive works out how many tiles it can do (the smaller of the tiles asked for and the fuel left), takes that from the fuel, adds it to the tiles driven and returns it. describe joins the name, a space and (fuel N).",
+    "A constructor has the same name as its class and no return type. The class needs 2 of them: one takes a name and a fuel amount, the other takes only a name. Look at what each tractor must remember: its name, its fuel and the tiles it has driven.",
+    "Make 3 private variables. The first constructor stores both arguments with this.name = name and this.fuel = fuel. The second stores the name and sets the fuel to 10. drive works out how many tiles it can do (the smaller of the tiles asked for and the fuel left), takes that from the fuel, adds it to the tiles driven and returns it. describe joins the name, a space and (fuel N).",
     "public Tractor(String name) {\n    this.name = name;\n    this.fuel = ________;\n}\n\npublic int drive(int tiles) {\n    int driven = tiles;\n    if (driven > ________) {\n        driven = ________;\n    }\n    fuel = fuel - driven;\n    tilesDriven = tilesDriven + driven;\n    return driven;\n}"
   ],
   "starter": { "fails": "trips-right" },

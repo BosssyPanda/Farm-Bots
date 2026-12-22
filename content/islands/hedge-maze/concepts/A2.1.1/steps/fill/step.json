@@ -1,0 +1,60 @@
+{
+  "id": "A2.1.1/fill",
+  "kind": "fill",
+  "concept": "A2.1.1",
+  "title": "Name by Metres",
+  "wrapper": "none",
+  "goal": "The method networkKind returns 1 for a PAN, 2 for a LAN and 3 for a WAN. Fill the blanks: the 2 limits in metres, then the kind of a link that is farther.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "networkKind",
+    "params": [
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      5000
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "10"
+      ],
+      "wrong": [
+        {
+          "form": "10000",
+          "reason": "10000 metres would call a 5000 metre link a PAN. A PAN reaches up to 10 metres: type that limit."
+        }
+      ],
+      "otherwise": "A PAN reaches a few metres around 1 person. The comment above gives its limit in metres."
+    },
+    {
+      "accepted": [
+        "1000"
+      ],
+      "wrong": [
+        {
+          "form": "10000",
+          "reason": "10000 metres would call a 5000 metre link a LAN. A LAN reaches up to 1000 metres."
+        }
+      ],
+      "otherwise": "A LAN covers 1 site. The comment above gives its limit in metres."
+    },
+    {
+      "accepted": [
+        "3"
+      ],
+      "wrong": [
+        {
+          "form": "2",
+          "reason": "2 is a LAN. A link past the LAN limit is a WAN, which the method numbers 3."
+        }
+      ],
+      "otherwise": "A link past the LAN limit is a WAN. Type the number that stands for a WAN."
+    }
+  ]
+}

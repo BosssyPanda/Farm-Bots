@@ -3,7 +3,7 @@
   "name": "Observatory",
   "order": 9,
   "goal": "Predict the harvest before it happens.",
-  "hlOnly": true,
+  "hlOnly": false,
   "live": false,
   "objectives": [
     "clean-the-readings",
@@ -18,6 +18,10 @@
     "seed-breeder",
     "frost-alarm",
     "field-scanner",
-    "pick-the-model"
+    "pick-the-model",
+    "fair-water",
+    "three-ways-to-learn",
+    "pick-the-hardware",
+    "review-the-rules"
   ]
 }

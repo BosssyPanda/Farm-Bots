@@ -2,13 +2,13 @@
 
 The harbor ledger keeps crate numbers in a tree, so a number can be found fast. You write the CrateTree class in CrateTree.java. TreeNode.java is given: each node has a value, a left link and a right link. The driver, Strategy, builds trees with your methods and reads them back. An empty tree is null.
 
-Your CrateTree needs three public methods:
+Your CrateTree needs 3 public methods:
 
 - TreeNode insert(TreeNode root, int value): smaller values go left, larger go right. A value already in the tree changes nothing. Return the root. The tree never holds a value twice, so remove has at most one node to take out.
 - boolean contains(TreeNode root, int value): true when some node holds the value.
-- TreeNode remove(TreeNode root, int value): return the root. A leaf is unlinked. A node with one child is replaced by that child. A node with two children takes the SMALLEST value of its right subtree, and that value is then removed from the right subtree. A value not in the tree changes nothing.
+- TreeNode remove(TreeNode root, int value): return the root. A leaf is unlinked. A node with one child is replaced by that child. A node with 2 children takes the SMALLEST value of its right subtree, and that value is then removed from the right subtree. A value not in the tree changes nothing.
 
-The driver has two methods. shape inserts every value in inserts, then removes every value in removes, and returns the tree in pre-order: the node, then its left subtree, then its right subtree. Inserting 5, 2, 8 gives 5, 2, 8. lookups inserts the values and returns 1 or 0 for each query, 1 when the tree contains it.
+The driver has 2 methods. shape inserts every value in inserts, then removes every value in removes, and returns the tree in pre-order: the node, then its left subtree, then its right subtree. Inserting 5, 2, 8 gives 5, 2, 8. lookups inserts the values and returns 1 or 0 for each query, 1 when the tree contains it.
 
 The starter changes nothing and contains finds nothing, so every tree is empty. Build the tree rules.
 
@@ -20,7 +20,7 @@ The harbor ledger holds thousands of crate numbers. Scanning them all each time 
 
 ### Explain
 
-A **binary tree** has nodes with at most two children, a left one and a right one. A **binary search tree (BST)** adds one rule for every node: all values in its left subtree are smaller, and all values in its right subtree are larger.
+A **binary tree** has nodes with at most 2 children, a left one and a right one. A **binary search tree (BST)** adds one rule for every node: all values in its left subtree are smaller, and all values in its right subtree are larger.
 
 ```text
       50
@@ -32,11 +32,11 @@ A **binary tree** has nodes with at most two children, a left one and a right on
 
 **Search** and **insert** follow one path down from the root. Smaller than the node: go left. Larger: go right. The cost is the tree's **height**, the number of levels on the path.
 
-**Delete** has three cases:
+**Delete** has 3 cases:
 
 - A leaf, which has no children: unlink it.
 - A node with one child: replace the node by its child.
-- A node with two children: copy in the smallest value of its right subtree, then delete that value from the right subtree.
+- A node with 2 children: copy in the smallest value of its right subtree, then delete that value from the right subtree.
 
 A **traversal** visits every node:
 
@@ -102,5 +102,5 @@ Every smaller value sits to the left, so visiting left first, then the node, the
 ### Watch out
 
 - Always check for null before you read node.value. A null node has no value.
-- Deleting a node with two children means you delete a second time, inside the right subtree. Do not forget that step.
+- Deleting a node with 2 children means you delete a second time, inside the right subtree. Do not forget that step.
 - insert and remove can change the root. Return the root and store what comes back.

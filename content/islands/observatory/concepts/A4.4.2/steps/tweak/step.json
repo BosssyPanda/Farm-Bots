@@ -1,0 +1,42 @@
+{
+  "id": "A4.4.2/tweak",
+  "kind": "tweak",
+  "concept": "A4.4.2",
+  "title": "Find the Gap",
+  "wrapper": "none",
+  "goal": "The method accessGap returns the largest percent minus the smallest percent. The search for the largest starts too high. Change 1 number.",
+  "hints": [
+    "Look at the line that creates most. The search for the largest should start at a value that any percent can beat. Which is that?"
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "accessGap",
+      "params": [
+        "int[]"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int[]",
+          "length": [
+            3,
+            6
+          ],
+          "min": 5,
+          "max": 95
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  }
+}

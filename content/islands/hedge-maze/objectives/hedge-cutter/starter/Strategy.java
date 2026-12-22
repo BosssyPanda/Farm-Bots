@@ -6,7 +6,7 @@ public class Strategy {
     }
 
     // Return how many rounds of cutting the longest chain of pieces goes through. 0 for length 2 or less;
-    // otherwise 1 more than the larger of the two pieces' layers. layers(5) is 2.
+    // otherwise 1 more than the larger of the 2 pieces' layers. layers(5) is 2.
     public int layers(int length) {
         return 0;
     }

@@ -1,0 +1,64 @@
+{
+  "id": "A2.3.3/predict",
+  "kind": "predict",
+  "concept": "A2.3.3",
+  "title": "Read the Message",
+  "wrapper": "none",
+  "goal": "The method payloadAt rebuilds a message from packets that arrived out of order. The farm calls it with sequence {2, 0, 3, 1}, payload {30, 10, 40, 20} and place 1.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "payloadAt",
+    "params": [
+      "int[]",
+      "int[]",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        2,
+        0,
+        3,
+        1
+      ],
+      [
+        30,
+        10,
+        40,
+        20
+      ],
+      1
+    ]
+  },
+  "question": {
+    "text": "What does payloadAt return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "20",
+        "value": 20
+      },
+      {
+        "text": "10",
+        "value": 10,
+        "slip": "10 belongs at place 0. Place 1 holds the packet with the sequence number 1."
+      },
+      {
+        "text": "30",
+        "value": 30,
+        "slip": "30 arrived first, but arrival order is not the place. The sequence number gives the place."
+      },
+      {
+        "text": "40",
+        "value": 40,
+        "slip": "40 belongs at place 3. Look for the packet whose sequence number is 1."
+      }
+    ]
+  }
+}

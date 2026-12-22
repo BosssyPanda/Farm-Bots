@@ -1,0 +1,67 @@
+{
+  "id": "A1.1.7/fill",
+  "kind": "fill",
+  "concept": "A1.1.7",
+  "title": "Fit the Files",
+  "wrapper": "none",
+  "goal": "The method filesThatFit counts the files saved on 1 drive. Fill the blanks: the limit of the drive, what a saved file adds to used and what the method returns.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "filesThatFit",
+    "params": [
+      "int[]",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        4,
+        3,
+        5,
+        2
+      ],
+      10
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "capacity"
+      ],
+      "wrong": [
+        {
+          "form": "used",
+          "reason": "used is the space taken so far. The limit is the capacity of the drive."
+        }
+      ],
+      "otherwise": "A file fits when the used space plus its size stays within the limit. Type the name of the limit."
+    },
+    {
+      "accepted": [
+        "sizes[i]"
+      ],
+      "wrong": [
+        {
+          "form": "1",
+          "reason": "1 adds 1 GB for every file. Add the size of this file: the value in sizes at place i."
+        }
+      ],
+      "otherwise": "A saved file takes its own size from the free space. It sits in the sizes list, at place i."
+    },
+    {
+      "accepted": [
+        "saved"
+      ],
+      "wrong": [
+        {
+          "form": "used",
+          "reason": "used is the space in GB. The method returns how many files were saved."
+        }
+      ],
+      "otherwise": "Return the number of files that were saved. Type the variable that counts them."
+    }
+  ]
+}

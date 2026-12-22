@@ -1,0 +1,12 @@
+{
+  "id": "A1.1.7/watch",
+  "kind": "watch",
+  "concept": "A1.1.7",
+  "title": "Fill the Drive",
+  "wrapper": "strategy-body",
+  "goal": "A drive keeps files when the power is off. Bossy saves 5 files in order on a 9 GB drive and plants wheat for each saved file. Bossy starts on (0, 0) and moves east after every file.",
+  "field": {
+    "width": 9,
+    "height": 1
+  }
+}

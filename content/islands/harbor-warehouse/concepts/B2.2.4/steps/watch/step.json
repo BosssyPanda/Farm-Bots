@@ -4,7 +4,7 @@
   "concept": "B2.2.4",
   "title": "A Queue in an Array",
   "wrapper": "strategy-body",
-  "goal": "Watch Bossy. Bossy starts on (0, 0), and Bossy's x always equals tail. An enqueue plants a crop for 1 boat, then Bossy steps east. The inspector shows what front reads and what dequeue serves.",
+  "goal": "Watch Bossy. Bossy starts on (0, 0), and Bossy's x always equals tail. An enqueue plants a crop for 1 boat, then Bossy steps east. A small tag shows what front reads and what dequeue serves.",
   "field": {
     "width": 5,
     "height": 1

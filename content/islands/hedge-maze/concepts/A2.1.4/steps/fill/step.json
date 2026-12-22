@@ -1,0 +1,55 @@
+{
+  "id": "A2.1.4/fill",
+  "kind": "fill",
+  "concept": "A2.1.4",
+  "title": "Pick the Port",
+  "wrapper": "none",
+  "goal": "The method webPort returns the port of HTTP, or of HTTPS when secure is true. Fill the blanks: the plain port, the secure port and what to return.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "webPort",
+    "params": [
+      "boolean"
+    ],
+    "returns": "int",
+    "args": [
+      true
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "80"
+      ],
+      "wrong": [],
+      "otherwise": "HTTP is the plain protocol. The comment above gives its port."
+    },
+    {
+      "accepted": [
+        "443"
+      ],
+      "wrong": [
+        {
+          "form": "80",
+          "reason": "80 is the port of plain HTTP. HTTPS has encryption and its own port: type it."
+        }
+      ],
+      "otherwise": "HTTPS is HTTP with encryption. The comment above gives its port."
+    },
+    {
+      "accepted": [
+        "port"
+      ],
+      "wrong": [
+        {
+          "form": "80",
+          "reason": "80 always returns the plain port, even for HTTPS. Return the variable that holds the right port."
+        }
+      ],
+      "otherwise": "Return the variable that holds the port that was chosen. Type its name."
+    }
+  ]
+}

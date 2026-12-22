@@ -1,0 +1,48 @@
+{
+  "id": "A2.3.4/tweak",
+  "kind": "tweak",
+  "concept": "A2.3.4",
+  "title": "Count the Informed",
+  "wrapper": "none",
+  "goal": "The method routersInformed should return how many routers know of a change after some rounds. It counts 1 too many. Change 1 number.",
+  "hints": [
+    "Look at the line that creates informed. How many routers are counted before the loop has checked any router?"
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "routersInformed",
+      "params": [
+        "int[]",
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int[]",
+          "length": [
+            5,
+            8
+          ],
+          "min": 0,
+          "max": 4
+        },
+        {
+          "kind": "int",
+          "min": 1,
+          "max": 4
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  }
+}

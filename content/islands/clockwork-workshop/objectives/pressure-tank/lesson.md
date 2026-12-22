@@ -27,7 +27,7 @@ A tank that anyone can overfill is dangerous. Bossy wants the tank itself to ref
 
 **Information hiding** is how you do it. Mark the variables **private**, so no other class can read or change them directly. Other code must go through **public** methods.
 
-Two common kinds of public method:
+2 common kinds of public method:
 
 - A **getter** returns a private value. A getter such as getLevel lets others read the level and nothing more.
 - A **setter** changes a private value. A setter can check the new value first.

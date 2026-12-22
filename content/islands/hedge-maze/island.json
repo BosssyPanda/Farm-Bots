@@ -3,12 +3,26 @@
   "name": "Hedge Maze",
   "order": 8,
   "goal": "Find the way out. Then find it faster.",
-  "hlOnly": true,
+  "hlOnly": false,
   "live": false,
   "objectives": [
     "recursive-factorial",
     "mastery-garden",
     "recursive-power",
-    "hedge-cutter"
+    "hedge-cutter",
+    "cloud-stack",
+    "network-reach",
+    "shared-nodes",
+    "packet-path",
+    "packet-delivery",
+    "layer-wrap",
+    "topology-pick",
+    "server-desk",
+    "share-the-load",
+    "split-the-network",
+    "address-office",
+    "pick-the-cable",
+    "packet-post",
+    "route-planner"
   ]
 }

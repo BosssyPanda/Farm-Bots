@@ -1,6 +1,6 @@
 # Shrink the Table
 
-The Observatory's table has too many columns. The farm calls your two methods.
+The Observatory's table has too many columns. The farm calls your 2 methods.
 
 - merge: halve the number of columns by averaging neighbours. In every row, new column j is (row[2j] + row[2j + 1]) / 2, with whole-number division, so the half is dropped. When the number of columns is odd, the last column is copied as it is. merge({{10, 20, 30}}) is {{15, 30}}. Tables have 1 to 5 rows and 2 to 6 columns, with values 0 to 100.
 - gridCells: cut each feature's range into steps bands. A table with that many features has steps to the power features different cells that a data point could fall in. gridCells(10, 3) is 1000. Steps is 2 to 10 and features is 1 to 12. The largest answer is 1,000,000,000,000, so it needs a long.
@@ -17,7 +17,7 @@ Each sensor on the farm adds one more column. Past a point, more columns make th
 
 Each feature is a **dimension** of the data. A table with 3 features is a point in a 3-dimensional space.
 
-The **curse of dimensionality** is what happens as dimensions grow. The number of possible cases grows as a power of the number of features. Ten bands per feature gives 10 cells for 1 feature, 100 for 2 and 1000 for 3. The same amount of data then spreads over far more cells. The data becomes **sparse**: most cells are empty. Distances between points stop meaning much, and a model finds it easy to **overfit**, which means it memorises the past data and predicts new data badly. More features also cost more training time and more memory. They need far more samples to fill the space.
+The **curse of dimensionality** is what happens as dimensions grow. The number of possible cases grows as a power of the number of features. 10 bands per feature gives 10 cells for 1 feature, 100 for 2 and 1000 for 3. The same amount of data then spreads over far more cells. The data becomes **sparse**: most cells are empty. Distances between points stop meaning much, and a model finds it easy to **overfit**, which means it memorises the past data and predicts new data badly. More features also cost more training time and more memory. They need far more samples to fill the space.
 
 **Dimensionality reduction** makes fewer, richer features. Ways to do it:
 

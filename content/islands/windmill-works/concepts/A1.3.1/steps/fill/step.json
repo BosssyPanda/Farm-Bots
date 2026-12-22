@@ -1,0 +1,67 @@
+{
+  "id": "A1.3.1/fill",
+  "kind": "fill",
+  "concept": "A1.3.1",
+  "title": "Units Still Free",
+  "wrapper": "none",
+  "goal": "The method spaceLeft returns the units still free after the OS served the apps in order. Fill the blanks: when a request fits, what to take away and what to return.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "spaceLeft",
+    "params": [
+      "int[]",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        4,
+        3,
+        2,
+        5
+      ],
+      9
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "<="
+      ],
+      "wrong": [
+        {
+          "form": "<",
+          "reason": "A request that equals what is left still fits. Use at most: 2 signs."
+        }
+      ],
+      "otherwise": "Serve the app when its request is at most the units left. Which sign means at most?"
+    },
+    {
+      "accepted": [
+        "wants[i]"
+      ],
+      "wrong": [
+        {
+          "form": "1",
+          "reason": "That takes 1 unit for every app. Take away what this app asked for: the value in wants at i."
+        }
+      ],
+      "otherwise": "Take away the units this app asked for. They sit in the wants array, at place i."
+    },
+    {
+      "accepted": [
+        "left"
+      ],
+      "wrong": [
+        {
+          "form": "free",
+          "reason": "free is the number the OS started with. The method returns the units that are left now."
+        }
+      ],
+      "otherwise": "Return the variable that holds the units still free."
+    }
+  ]
+}

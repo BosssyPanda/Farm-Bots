@@ -1,0 +1,55 @@
+{
+  "id": "A2.1.3/fill",
+  "kind": "fill",
+  "concept": "A2.1.3",
+  "title": "Layer of a Device",
+  "wrapper": "none",
+  "goal": "The method layerOf returns the TCP/IP layer of a device. Fill the blanks: the last device on layer 1, the layer of the router and the layer of the gateway.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "layerOf",
+    "params": [
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      5
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "4"
+      ],
+      "wrong": [
+        {
+          "form": "5",
+          "reason": "5 would put the router on layer 1. Only the first 4 devices share layer 1: type the last of them."
+        }
+      ],
+      "otherwise": "The modem, the card, the switch and the access point share layer 1. Type the number of the last one."
+    },
+    {
+      "accepted": [
+        "2"
+      ],
+      "wrong": [
+        {
+          "form": "3",
+          "reason": "3 is the transport layer, where the firewall works. The router works on the internet layer."
+        }
+      ],
+      "otherwise": "The router works on the internet layer. The comment lists the layers in order: type its number."
+    },
+    {
+      "accepted": [
+        "4"
+      ],
+      "wrong": [],
+      "otherwise": "The gateway is the last device. It works on the application layer. Type that layer's number."
+    }
+  ]
+}

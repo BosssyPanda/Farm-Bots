@@ -1,6 +1,6 @@
 # Shared Depot
 
-Two loaders in the workshop draw fuel from one depot. The farm calls one method of Strategy, and Strategy builds the depot and both loaders. Strategy.java, Depot.java and Meter.java are given. You write Loader.
+2 loaders in the workshop draw fuel from one depot. The farm calls one method of Strategy, and Strategy builds the depot and both loaders. Strategy.java, Depot.java and Meter.java are given. You write Loader.
 
 - Depot has take(int wanted), which gives up to wanted units and never more than it has, and left(), which says how much is still there. Meter has add(int amount) and total().
 - Loader(Depot depot): keep the depot it is handed, because the other loader uses the same one. Build a new Meter of its own.
@@ -18,7 +18,7 @@ A workshop is full of parts that belong together. Some parts a machine owns alon
 
 ### Explain
 
-Inheritance says "is a". Two other links say "has a". Both mean an object holds another object in a field.
+Inheritance says "is a". 2 other links say "has a". Both mean an object holds another object in a field.
 
 - **Composition**: the whole builds its parts and owns them. The parts are made inside the whole, usually with new in its constructor or field. They go when the whole goes. Nothing else uses them. This is a tight link: the part depends on the whole. A Loader and its Meter work like this.
 - **Aggregation**: the whole uses parts that were made somewhere else and handed in, usually as constructor parameters. The parts live on without the whole, and many wholes can share one. This is a loose link: the part is independent. A Loader and the Depot work like this.
@@ -77,7 +77,7 @@ engine built
 | new Car(garage) for a | engine built | the car builds its own Engine with new |
 | new Car(garage) for b | engine built | a second car builds a second Engine |
 
-There are two engines and one garage. Each car owns its engine (composition). Both cars hold the same garage (aggregation). Nothing printed "garage built" a second time, because the cars never built one.
+There are 2 engines and one garage. Each car owns its engine (composition). Both cars hold the same garage (aggregation). Nothing printed "garage built" a second time, because the cars never built one.
 
 ### Watch out
 

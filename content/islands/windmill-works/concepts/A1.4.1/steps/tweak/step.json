@@ -1,0 +1,44 @@
+{
+  "id": "A1.4.1/tweak",
+  "kind": "tweak",
+  "concept": "A1.4.1",
+  "title": "Price of a Line",
+  "wrapper": "none",
+  "goal": "The method interpretedTime returns the units an interpreter needs. Each line costs 4 units on every run. This one uses the wrong price. Change 1 number.",
+  "hints": [
+    "Look at the number that multiplies lines and runs. How many units does 1 line cost each time the interpreter reads it?"
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "interpretedTime",
+      "params": [
+        "int",
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int",
+          "min": 3,
+          "max": 8
+        },
+        {
+          "kind": "int",
+          "min": 1,
+          "max": 6
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "id": "A1.3.2/write",
+  "kind": "write",
+  "concept": "A1.3.2",
+  "title": "Check the Level",
+  "wrapper": "none",
+  "goal": "The method canOpen returns true when a user may open a file. The user's level must be at least the file's level. Write 3 lines at most that set ok.",
+  "hints": [
+    "Compare the 2 levels. The answer is true or false, so a comparison already gives it.",
+    "A user whose level equals the file's level may open it. Pick the sign that means at least.",
+    "ok = userLevel ________ fileLevel;"
+  ],
+  "features": [],
+  "maxLines": 3,
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "canOpen",
+      "params": [
+        "int",
+        "int"
+      ],
+      "returns": "boolean",
+      "args": [
+        {
+          "kind": "int",
+          "min": 3,
+          "max": 5
+        },
+        {
+          "kind": "int",
+          "min": 0,
+          "max": 3
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600,
+    "pinned": {
+      "1": {
+        "args": [
+          3,
+          3
+        ]
+      },
+      "2": {
+        "args": [
+          2,
+          5
+        ]
+      }
+    }
+  },
+  "fakes": [
+    {
+      "name": "strict-sign",
+      "why": "Uses more than, so a user whose level equals the file's level is refused.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "wrong-way",
+      "why": "Tests the levels the wrong way round, so a higher level is refused.",
+      "fails": "matches-goal"
+    }
+  ]
+}

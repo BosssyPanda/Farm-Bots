@@ -2,7 +2,7 @@
   "id": "A1.1.8/tweak",
   "kind": "tweak",
   "concept": "A1.1.8",
-  "title": "Read a Two-Digit Length",
+  "title": "Read a 2-Digit Length",
   "wrapper": "none",
   "goal": "The method expand undoes run-length encoding: expand(\"12W\") should return 12 W letters, but it returns only 3: WWW. Change 1 number so a length with 2 digits is read right.",
   "hints": [

@@ -1,6 +1,6 @@
 {
-  "label": "fixture: the 77 concepts with working titles",
+  "label": "fixture: the 112 concepts with working titles",
   "removedBy": "integration PR: lib/content catalog + lib/game/progress (M1 steps 9-10)",
-  "provenance": "backend handoff 1b fixtures/concepts.json (sha256 7af56f19cd61724806d8c0353495adb8a3ff365402c5a883f07fb7be7accdfdc), unwrapped; its fixture label: FIXTURE (hand-made by the backend lane for handoff 1b, 2026-12-08): shapes are real, values are examples. The 77 codes follow AGENTS.md §3; titles are working titles. challenges lists v1 objectives being ported (only first-sprout, sweep-the-field and harvest-til-done exist in catalog/home-farm.real.json today); an empty list means the challenge comes with the breadth pass Edited 2026-12-22: Clockwork Workshop is island 3 and Harbor Warehouse island 4 (founder ruling 2026-12-22, swap the two).",
-  "sha256": "6086d425508bf34e06ed2e7a8e0196ec258982d485ee931e9dbe75af453c416b"
+  "provenance": "backend handoff 1b fixtures/concepts.json (sha256 7af56f19cd61724806d8c0353495adb8a3ff365402c5a883f07fb7be7accdfdc), unwrapped; its fixture label: FIXTURE (hand-made by the backend lane for handoff 1b, 2026-12-08): shapes are real, values are examples. The 77 codes follow AGENTS.md §3; titles are working titles. challenges lists v1 objectives being ported (only first-sprout, sweep-the-field and harvest-til-done exist in catalog/home-farm.real.json today); an empty list means the challenge comes with the breadth pass Edited 2026-12-22: Clockwork Workshop is island 3 and Harbor Warehouse island 4 (founder ruling 2026-12-22, swap the two). Edited 2026-12-22: the 35 theory topics without a lesson yet joined the list, 112 in all (68 SL and HL, 44 HL only); their titles are working titles for the owner to approve.",
+  "sha256": "7e742ee5253ab9dbba2d28d84fac83c8037551c271139235b77a387fcf1c766c"
 }

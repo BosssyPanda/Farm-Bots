@@ -1,0 +1,12 @@
+{
+  "id": "A2.1.3/watch",
+  "kind": "watch",
+  "concept": "A2.1.3",
+  "title": "Find the Port",
+  "wrapper": "strategy-body",
+  "goal": "Watch Bossy check the 4 ports of a switch for a frame sent to address 16. Wheat marks the port that gets the frame. Bossy starts on (0, 0).",
+  "field": {
+    "width": 5,
+    "height": 1
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "id": "A1.3.5/watch",
+  "kind": "watch",
+  "concept": "A1.3.5",
+  "title": "Follow the Waits",
+  "wrapper": "strategy-body",
+  "goal": "Watch Bossy from (0, 0). Each task waits for another, and Bossy follows the waits from task 0, 1 tile for each wait. He plants wheat when the waits lead back to task 0.",
+  "field": {
+    "width": 4,
+    "height": 1
+  }
+}

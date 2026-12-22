@@ -1,0 +1,44 @@
+{
+  "id": "A1.1.4/tweak",
+  "kind": "tweak",
+  "concept": "A1.1.4",
+  "title": "Price of a Miss",
+  "wrapper": "none",
+  "goal": "The method accessTime adds the ticks of all reads. It counts a miss like a hit. Change 1 number so that a miss costs what the comment says.",
+  "hints": [
+    "Look at the number that multiplies misses. How many ticks does a miss take, according to the comment?"
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "accessTime",
+      "params": [
+        "int",
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int",
+          "min": 0,
+          "max": 9
+        },
+        {
+          "kind": "int",
+          "min": 1,
+          "max": 9
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "id": "A1.1.6/watch",
+  "kind": "watch",
+  "concept": "A1.1.6",
+  "title": "Fill the Pipeline",
+  "wrapper": "strategy-body",
+  "goal": "A pipeline has 4 stages: fetch, decode, execute and write-back, which saves the result. Each works on a different instruction in the same cycle. Bossy plants wheat when an instruction finishes. Bossy starts on (0, 0).",
+  "field": {
+    "width": 9,
+    "height": 1
+  }
+}

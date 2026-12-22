@@ -1,0 +1,12 @@
+{
+  "id": "A1.1.5/watch",
+  "kind": "watch",
+  "concept": "A1.1.5",
+  "title": "Cycle by Cycle",
+  "wrapper": "strategy-body",
+  "goal": "Each cycle has 3 phases: fetch an instruction from memory, decode it to see what it asks, then execute it. Bossy plants wheat once per cycle. Bossy starts on (0, 0).",
+  "field": {
+    "width": 5,
+    "height": 1
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "id": "A1.1.7/predict",
+  "kind": "predict",
+  "concept": "A1.1.7",
+  "title": "Count the Files",
+  "wrapper": "none",
+  "goal": "The method filesThatFit saves files on a drive in order. The farm calls it with the sizes {4, 3, 5, 2} in GB and a capacity of 10 GB.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "filesThatFit",
+    "params": [
+      "int[]",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        4,
+        3,
+        5,
+        2
+      ],
+      10
+    ]
+  },
+  "question": {
+    "text": "What does filesThatFit return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "2",
+        "value": 2,
+        "slip": "That stops at the file that does not fit. The loop goes on, and a later small file can still be saved."
+      },
+      {
+        "text": "4",
+        "value": 4,
+        "slip": "4 counts every file. The 5 GB file does not fit after 7 GB are used, so the if skips it."
+      },
+      {
+        "text": "3",
+        "value": 3
+      },
+      {
+        "text": "9",
+        "value": 9,
+        "slip": "9 is the space used in GB. The method returns the number of saved files, which is saved."
+      }
+    ]
+  }
+}

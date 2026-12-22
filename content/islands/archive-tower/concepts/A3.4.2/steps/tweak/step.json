@@ -1,0 +1,38 @@
+{
+  "id": "A3.4.2/tweak",
+  "kind": "tweak",
+  "concept": "A3.4.2",
+  "title": "Cents to Dollars",
+  "wrapper": "none",
+  "goal": "The method toDollars turns cents into whole dollars: 100 cents are 1 dollar. It divides by the wrong number. Change 1 number.",
+  "hints": [
+    "Look at the number after the / sign. How many cents make 1 dollar?"
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "toDollars",
+      "params": [
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int",
+          "min": 200,
+          "max": 2000
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  }
+}

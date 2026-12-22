@@ -1,0 +1,12 @@
+{
+  "id": "A3.4.1/watch",
+  "kind": "watch",
+  "concept": "A3.4.1",
+  "title": "Match the Jobs",
+  "wrapper": "strategy-body",
+  "goal": "Watch Bossy match 4 jobs to a database type. Each type gets its own crop and a small tag shows the type. Bossy starts on (0, 0) and moves east after each job.",
+  "field": {
+    "width": 5,
+    "height": 1
+  }
+}

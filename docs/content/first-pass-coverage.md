@@ -1,6 +1,6 @@
 # First-pass coverage: one gate challenge per concept
 
-Scope table of the challenges lane (branch `claude/content-challenges-b6747d`, cut from `m1-foundation` at 65bbccf). The first full pass gives each of the 77 in-scope IB understandings a lesson and one challenge graded by hidden random tests (user ruling 2026-12-08, AGENTS.md §2 "Breadth-first"). This file says, code by code, which challenge covers it, or what must exist first.
+Scope table of the challenges lane (branch `claude/content-challenges-b6747d`, cut from `m1-foundation` at 65bbccf). The first full pass gives each of the 77 first in-scope IB understandings a lesson and one challenge graded by hidden random tests (user ruling 2026-12-08, AGENTS.md §2 "Breadth-first"). This file says, code by code, which challenge covers it, or what must exist first.
 
 - Concept wording is ours, written from transcription 1 of [content/ib/SOURCES.md](../../content/ib/SOURCES.md) (read 2026-12-13). `content/ib/syllabus.ts` does not exist yet; when it lands it wins.
 - Island placement follows AGENTS.md §3 and the universe brief v2 §4 and §8.2 (approved by the founder as the plan on 2026-12-13; its XP and coin numbers wait for the balance check and are not used here). Since 2026-12-22 (AGENTS.md §2 "Island order") Clockwork Workshop is island 3 and Harbor Warehouse island 4; the island tables below follow that order.
@@ -10,18 +10,20 @@ Scope table of the challenges lane (branch `claude/content-challenges-b6747d`, c
 
 ## Counts
 
+Since 2026-12-22 the list holds 112 concepts: the 77 below plus 35 theory topics (CPU and memory, operating systems and translators, networks and cloud, data warehouses, AI types and ethics). The 35 have no lesson or challenge yet and no column of the counts below covers them (the "Covered today", "Class A" and "Class B" numbers are those of the 77).
+
 | Island | Concepts | Covered today | Class A (to author) | Class B |
 |---|---|---|---|---|
 | Home Farm | 12 | 6 | 6 | 0 |
 | Market Town | 5 | 3 | 2 | 0 |
 | Clockwork Workshop | 10 | 0 | 10 | 0 |
 | Harbor Warehouse | 8 | 0 | 8 | 0 |
-| Archive Tower | 15 | 0 | 0 | 15 |
-| Signal Lighthouse | 5 | 0 | 5 | 0 |
-| Windmill Works | 7 | 0 | 7 | 0 |
-| Hedge Maze | 2 | 1 | 1 | 0 |
-| Observatory | 13 | 0 | 13 | 0 |
-| **Total** | **77** | **10** | **52** | **15** |
+| Archive Tower | 19 | 0 | 0 | 15 |
+| Signal Lighthouse | 12 | 0 | 5 | 0 |
+| Windmill Works | 13 | 0 | 7 | 0 |
+| Hedge Maze | 16 | 1 | 1 | 0 |
+| Observatory | 17 | 0 | 13 | 0 |
+| **Total** | **112** | **10** | **52** | **15** |
 
 ## Home Farm (12)
 
@@ -82,7 +84,7 @@ Every Workshop challenge is several files: a fixed driver `Strategy.java` (liste
 | B4.1.5 | Sets as an ADT: union, intersection, difference, subset | A | `manifest-match` | `shared`, `either`, `onlyFirst`, `covers` on two crate lists with `HashSet`; unlocks `java.hashset` | verified |
 | B4.1.6 | Hash tables: hashing, collisions, HashMap and HashSet | A | `pigeonhole-prices` | `bucket(label, buckets)` (a hash function by hand) and `orderTotal(names, prices, order)` with `HashMap`; unlocks `java.hashmap` | verified |
 
-## Archive Tower (15: 12 SL + 3 HL)
+## Archive Tower (19: 12 SL + 7 HL)
 
 | Code | Concept (our words) | Class | Need | Status |
 |---|---|---|---|---|
@@ -101,11 +103,22 @@ Every Workshop challenge is several files: a fixed driver `Strategy.java` (liste
 | A3.3.4 | SQL aggregate functions (HL) | B | N2 | written (patch-averages, 6 steps; sql verify passes 2026-12-22; no SQL screen yet) |
 | A3.3.5 | Database views (HL) | B | N2 | written (two-views, 6 steps; sql verify passes 2026-12-22; no SQL screen yet) |
 | A3.3.6 | Transactions and ACID (HL) | B | N2 | written (night-shift, 6 steps; sql verify passes 2026-12-22; no SQL screen yet) |
+| A3.4.1 | The types of databases (Java, not SQL) (HL) | A | – | verified (`database-matcher`; 5 steps; content:lint and content:verify pass 2026-12-22) |
+| A3.4.2 | What data warehouses are for (HL) | A | – | verified (`warehouse-load`; 5 steps; content:lint and content:verify pass 2026-12-22) |
+| A3.4.3 | OLAP and data mining for business intelligence (HL) | A | – | verified (`mine-the-cube`; 5 steps; content:lint and content:verify pass 2026-12-22) |
+| A3.4.4 | Distributed databases (HL) | A | – | verified (`split-the-ledger`; 5 steps; content:lint and content:verify pass 2026-12-22) |
 
-## Signal Lighthouse (5)
+## Signal Lighthouse (12: 10 SL + 2 HL)
 
 | Code | Concept (our words) | Class | Gate challenge | The player writes | Status |
 |---|---|---|---|---|---|
+| A1.1.1 | The main CPU parts and how they work together: ALU, control unit, registers, buses, single and multi-core processors, co-processors | A | `tiny-processor` | `alu(operation, a, b)`, `runProgram(operations, values)` and `registers(operations, values)`: a tiny processor that runs instructions | written (content:verify pending) |
+| A1.1.2 | What a GPU does: many cores, one job on much data, graphics, machine learning, simulations | A | `pixel-crew` | `countRounds(pixels, cores)`, `busyCores(pixels, cores, round)` and `brighten(pixels, amount)`: many cores share the same job | written (content:verify pending) |
+| A1.1.3 | How the CPU and the GPU differ (HL): design, cores, power, memory, working together | A | `chip-race` | `cpuTicks`, `gpuTicks`, `faster` and `teamTicks(items, steps, cpuItems)`: a CPU and a GPU compared on the same job | written (content:verify pending) |
+| A1.1.4 | The kinds of primary memory and what each is for: RAM, ROM, cache levels, registers, cache hit and miss | A | `cache-keeper` | `countHits`, `countMisses` and `accessTicks(requests, slots)`: a small cache that replaces its oldest copy | written (content:verify pending) |
+| A1.1.5 | The fetch, decode and execute cycle: registers and the 3 buses | A | `fetch-and-run` | `runMemory(memory)`, `cycles(memory)` and `acTrace(memory)`: a machine with LOAD, ADD, STORE and HALT | written (content:verify pending) |
+| A1.1.6 | Pipelining on several cores (HL): stages that overlap, cores that run in parallel | A | `assembly-line` | `cyclesWithout`, `cyclesPipelined` and `cyclesOnCores(instructions, stages, cores)`: cycles with and without a pipeline | written (content:verify pending) |
+| A1.1.7 | Internal and external secondary storage: HDD, SSD, eMMC, optical, flash, memory cards, NAS | A | `backup-drives` | `filesThatFit`, `drivesNeeded` and `copySeconds(size, speed)`: files on drives of fixed capacity | written (content:verify pending) |
 | A1.2.1 | Binary and hexadecimal numbers and converting between them and decimal | A | `ones-and-zeros` | `toBinary`, `fromBinary`, `toHex`, `fromHex` by hand | verified |
 | A1.2.2 | How binary stores numbers, text, images and sound | A | `signal-codes` | `encode(word)` and `decode(bits)` (8 bits per character) and `imageBytes(width, height, colours)` | verified |
 | A1.2.3 | Logic gates: AND, OR, NOT, NAND, NOR, XOR, XNOR | A | `signal-lamp` | `nand`, `nor`, `xor`, `xnor` from `&&`, `\|\|`, `!`, and `lampOn(dark, ship, fog)`; judged on every input | verified |
@@ -114,44 +127,68 @@ Every Workshop challenge is several files: a fixed driver `Strategy.java` (liste
 
 A1.2.3 to A1.2.5 are Java forms (founder ruling 2026-12-13: "Yes, Java form now"). The drag-and-wire circuit board of AGENTS.md §5.7 needs the in-browser simulator (need N3) and joins later as a second way to do the same topics; no challenge text depends on it.
 
-## Windmill Works (7: 3 SL + 4 HL)
+## Windmill Works (13: 7 SL + 6 HL)
 
 | Code | Concept (our words) | Class | Gate challenge | The player writes | Status |
 |---|---|---|---|---|---|
 | A1.1.8 | Compression: lossless and lossy, run-length encoding | A | `squeeze-the-sacks` | `compress(row)` and `expand(packed)`: run-length encoding that round-trips | verified |
 | A1.3.3 | CPU scheduling: first come first served, round robin, priority | A | `mill-schedule` | `fcfsWait(minutes)`, `roundRobinFinish(minutes, slice)`, `priorityOrder(priority)` | verified |
 | A2.4.4 | Encryption: symmetric and asymmetric keys | A | `millers-cipher` | `lock` and `unlock` with one shared key (shift cipher); `seal(message, key, modulus)` for a public and private key pair | verified |
+| A1.3.1 | What an operating system is for: abstraction and managing resources | A | `resource-desk` | `grant(wants, free)`, `unused(wants, free)` and `denied(wants, free)`: serve apps in order from a shared pool | verified (content:lint and content:verify pass 2026-12-22; lesson 5 steps) |
+| A1.3.2 | The functions of an operating system: memory, files, devices, scheduling, security, accounting, GUI, virtualization, networking | A | `os-duties` | `allowed(userLevel, fileLevel)`, `usage(owner, minutes, who)` and `firstFit(holes, size)`: security, accounting and memory management | verified (content:lint and content:verify pass 2026-12-22; lesson 5 steps) |
+| A1.3.4 | Polling compared with interrupt handling: frequency, overheads, power, predictability, latency, security | A | `bell-or-look` | `pollChecks(signal, interval)`, `pollDelay(signal, interval)` and `pollingCheaper(signal, interval, cost)`: count both sides | verified (content:lint and content:verify pass 2026-12-22; lesson 5 steps) |
+| A2.4.1 | How well firewalls protect a network: filtering by whitelists, blacklists and rules, strengths, limitations, NAT | A | `port-guard` | `passBlacklist(blocked, ports)`, `passWhitelist(allowed, ports)` and `slipThrough(blocked, attacks)`: filter by port and count what a blacklist misses | verified (content:lint and content:verify pass 2026-12-22; lesson 5 steps) |
 | A1.3.6 | Control systems: sensor, controller, actuator, feedback (HL) | A | `mill-governor` | `int[] govern(speed, target, gusts)`: a feedback loop that corrects half the error each step | verified |
 | A1.3.7 | Control systems in real devices (HL) | A | `greenhouse-thermostat` | `mode(temperature, lastMode)` and `simulate(start, weather)`: heater, vent or hold, with a dead band | verified |
 | A2.4.2 | Network vulnerabilities: SQL injection, XSS, weak passwords (HL) | A | `spot-the-attack` | `injection(input)`, `script(input)`, `weakPassword(password)`: recognise each attack | verified |
 | A2.4.3 | Network countermeasures: input validation, encoding, password rules (HL) | A | `guard-the-gate` | `validName(name)`, `escape(text)`, `strongPassword(password)` | verified |
+| A1.3.5 | Multitasking and sharing resources in the operating system: task scheduling, resource contention, deadlock (HL) | A | `tangled-tasks` | `contenders(wants, resource)`, `inDeadlock(waitsFor, task)` and `deadlockedCount(waitsFor)`: contention and a circle of waits | verified (content:lint and content:verify pass 2026-12-22; lesson 5 steps) |
+| A1.4.1 | Compilers, interpreters, bytecode and just-in-time translation: error detection, translation time, portability, applicability (HL) | A | `translator-race` | `linesRun(lines, errorLine, compiler)`, `compiledTime(lines, runs)` and `interpretedTime(lines, runs)`: count both sides | verified (content:lint and content:verify pass 2026-12-22; lesson 5 steps) |
 
-## Hedge Maze (2 HL)
+## Hedge Maze (16: 11 SL + 5 HL)
 
 | Code | Concept (our words) | Existing objectives | Class | Gate challenge | The player writes | Status |
 |---|---|---|---|---|---|---|
-| B2.4.4 | Recursion: what it is, where it fits (fractals, tree traversal, quicksort), its costs | none | A | `hedge-cutter` | `cutCost(length)` and `layers(length)`: a hedge cut in half again and again (branching recursion) | verified |
-| B2.4.5 | Write and trace simple recursive algorithms | `mastery-garden`, `recursive-factorial`, `recursive-power` | – | – | – | existing |
+| A1.1.9 | The service types of cloud computing | A | `cloud-stack` | `customerLayers(service)`, `providerLayers(service)` and `chooseService(lowestNeeded)`: the layers each cloud service type leaves to the customer, and the service that fits the control needed | verified (content:lint and content:verify pass 2026-12-22; lesson 5 steps) |
+| A2.1.1 | Purpose and traits of networks | A | `network-reach` | `networkKind(metres)`, `isVpn(encrypted, overPublic)` and `farthestKind(links)`: PAN, LAN or WAN from the reach, the VPN test and the kind of the longest link | verified (content:lint and content:verify pass 2026-12-22; lesson 5 steps) |
+| A2.1.2 | Modern digital infrastructure: benefits and limits | A | `shared-nodes` | `centralWorks(up)`, `distributedWorks(up)` and `requestsHandled(up, perNode)`: a central and a distributed system when nodes fail, and the capacity left | verified (content:lint and content:verify pass 2026-12-22; lesson 5 steps) |
+| A2.1.3 | What network devices do | A | `packet-path` | `layerOf(device)`, `switchPort(table, address)` and `firewallAllows(blocked, port)`: the TCP/IP layer of a device, a switch lookup and a firewall rule | verified (content:lint and content:verify pass 2026-12-22; lesson 5 steps) |
+| A2.1.4 | Transport and application protocols | A | `packet-delivery` | `udpArrived(lost)`, `tcpSends(lost)`, `webPort(secure)` and `leaseAddress(taken)`: what UDP delivers, what TCP sends, the HTTP and HTTPS ports and a DHCP lease | verified (content:lint and content:verify pass 2026-12-22; lesson 5 steps) |
+| A2.1.5 | The TCP/IP model (HL) | A | `layer-wrap` | `segments(bytes, size)`, `wireBytes(payload, headers)` and `nextExpected(arrived)`: segments, the header of each layer and the first missing segment | verified (content:lint and content:verify pass 2026-12-22; lesson 5 steps) |
+| A2.2.1 | Network topologies and where they are used | A | `topology-pick` | `links(topology, nodes)`, `nodesLeft(topology, nodes)` and `bestFor(nodes, budget)`: links of a star, a mesh and a hybrid, the nodes left after a failure and the best fit for a budget | verified (content:lint and content:verify pass 2026-12-22; lesson 5 steps) |
+| A2.2.2 | What servers do (HL) | none | A | `server-desk` | `lookup`, `leaseAddress`, `serversNeeded`: the address a name server finds, the address a DHCP server lends and the servers a load needs | verified (content:lint and content:verify pass 2026-12-22; lesson 5 steps) |
+| A2.2.3 | Networking models compared | none | A | `share-the-load` | `busiestLoad`, `stillWorks`, `loadGap`: the busiest machine of each networking model, whether the service survives a failure and the gap between the models | verified (content:lint and content:verify pass 2026-12-22; lesson 5 steps) |
+| A2.2.4 | Network segmentation | none | A | `split-the-network` | `subnetOf`, `broadcastReach`, `segmentSize`: the subnet of an address, the devices a broadcast reaches and the size of a segment | verified (content:lint and content:verify pass 2026-12-22; lesson 5 steps) |
+| A2.3.1 | Kinds of IP addressing | none | A | `address-office` | `isPrivate`, `addressCount`, `natPort`: a private or public test, the number of addresses bits make and the public port a router gives a host | verified (content:lint and content:verify pass 2026-12-22; lesson 5 steps) |
+| A2.3.2 | Media that carry data, compared | none | A | `pick-the-cable` | `signalLeft`, `repeatersNeeded`, `bestMedium`: the signal left after a distance, the repeaters a run needs and the medium with the best weighted score | verified (content:lint and content:verify pass 2026-12-22; lesson 5 steps) |
+| A2.3.3 | Packet switching | none | A | `packet-post` | `packetOf`, `reassemble`, `firstMissing`: the packet that holds an item, the message rebuilt from packets that arrived out of order and the first packet that is missing | verified (content:lint and content:verify pass 2026-12-22; lesson 5 steps) |
+| A2.3.4 | Static and dynamic routing (HL) | none | A | `route-planner` | `staticCost`, `dynamicCost`, `routersInformed`, `entriesToSet`: the cost of a static and of a dynamic route, the routers a change has reached and the entries a static network needs | verified (content:lint and content:verify pass 2026-12-22; lesson 5 steps) |
+| B2.4.4 | Recursion: what it is, where it fits (fractals, tree traversal, quicksort), its costs (HL) | none | A | `hedge-cutter` | `cutCost(length)` and `layers(length)`: a hedge cut in half again and again (branching recursion) | verified |
+| B2.4.5 | Write and trace simple recursive algorithms (HL) | `mastery-garden`, `recursive-factorial`, `recursive-power` | – | – | – | existing |
 
-## Observatory (13 HL)
+## Observatory (17: 4 SL + 13 HL)
 
-All thirteen are Java methods compared against reference numbers (AGENTS.md §5.8).
+The first thirteen and A4.4.1 are Java methods compared against reference numbers (AGENTS.md §5.8).
 
 | Code | Concept (our words) | Class | Gate challenge | The player writes | Status |
 |---|---|---|---|---|---|
-| A4.2.1 | Data cleaning: missing values, outliers, duplicates, rescaling | A | `clean-the-readings` | `clean`, `fillGaps`, `rescale` on sensor readings | verified |
-| A4.2.2 | Feature selection | A | `pick-the-signal` | `score(rows, harvest, column)` and `bestFeature(rows, harvest)`: a filter method | verified |
-| A4.2.3 | Dimensionality reduction and the curse of dimensionality | A | `shrink-the-table` | `merge(rows)` (pairs of columns averaged) and `gridCells(steps, features)` | verified |
-| A4.3.1 | Linear regression | A | `crop-oracle` | `slope`, `intercept`, `predict` by least squares | verified |
-| A4.3.2 | Classification: k-nearest neighbours, decision trees | A | `seed-sorter` | `classify(xs, ys, labels, qx, qy, k)`: k-NN vote | verified |
-| A4.3.3 | Model evaluation and tuning: accuracy, precision, recall, F1 | A | `score-the-model` | `accuracy`, `precision`, `recall`, `f1` | verified |
-| A4.3.4 | Clustering | A | `cluster-the-plots` | One k-means round: `assign(points, centres)` and `update(points, groups, k)` | verified |
-| A4.3.5 | Association rules | A | `basket-rules` | `together(baskets, a, b)` and `confidence(baskets, a, b)` | verified |
-| A4.3.6 | Reinforcement learning | A | `reward-trail` | `learn(old, reward, bestNext, rate, discount)`, `greedy(row)`, `choose(row, roll, explorePercent)` | verified |
-| A4.3.7 | Genetic algorithms | A | `seed-breeder` | `fitness`, `crossover`, `mutate`, `fittest` | verified |
-| A4.3.8 | Artificial neural networks: the perceptron | A | `frost-alarm` | `fire(inputs, weights, bias)` and `learn(inputs, weights, bias, wanted)` | verified |
-| A4.3.9 | Convolutional networks: convolution and pooling | A | `field-scanner` | `convolve(field, kernel)` and `pool(map)` | verified |
-| A4.3.10 | Model selection and comparison | A | `pick-the-model` | `error(actual, predicted)` and `pick(actual, predictions)` on held-out data | verified |
+| A4.1.1 | The types of machine learning and where they are used | A | `three-ways-to-learn` | `labelOf`, `countGroups`, `bestAction` | verified (content:lint and content:verify pass 2026-12-22; lesson 5 steps) |
+| A4.1.2 | Hardware that machine learning needs | A | `pick-the-hardware` | `roundsNeeded`, `machinesNeeded`, `bestDevice` | verified (content:lint and content:verify pass 2026-12-22; lesson 5 steps) |
+| A4.2.1 | Data cleaning: missing values, outliers, duplicates, rescaling (HL) | A | `clean-the-readings` | `clean`, `fillGaps`, `rescale` on sensor readings | verified |
+| A4.2.2 | Feature selection (HL) | A | `pick-the-signal` | `score(rows, harvest, column)` and `bestFeature(rows, harvest)`: a filter method | verified |
+| A4.2.3 | Dimensionality reduction and the curse of dimensionality (HL) | A | `shrink-the-table` | `merge(rows)` (pairs of columns averaged) and `gridCells(steps, features)` | verified |
+| A4.3.1 | Linear regression (HL) | A | `crop-oracle` | `slope`, `intercept`, `predict` by least squares | verified |
+| A4.3.2 | Classification: k-nearest neighbours, decision trees (HL) | A | `seed-sorter` | `classify(xs, ys, labels, qx, qy, k)`: k-NN vote | verified |
+| A4.3.3 | Model evaluation and tuning: accuracy, precision, recall, F1 (HL) | A | `score-the-model` | `accuracy`, `precision`, `recall`, `f1` | verified |
+| A4.3.4 | Clustering (HL) | A | `cluster-the-plots` | One k-means round: `assign(points, centres)` and `update(points, groups, k)` | verified |
+| A4.3.5 | Association rules (HL) | A | `basket-rules` | `together(baskets, a, b)` and `confidence(baskets, a, b)` | verified |
+| A4.3.6 | Reinforcement learning (HL) | A | `reward-trail` | `learn(old, reward, bestNext, rate, discount)`, `greedy(row)`, `choose(row, roll, explorePercent)` | verified |
+| A4.3.7 | Genetic algorithms (HL) | A | `seed-breeder` | `fitness`, `crossover`, `mutate`, `fittest` | verified |
+| A4.3.8 | Artificial neural networks: the perceptron (HL) | A | `frost-alarm` | `fire(inputs, weights, bias)` and `learn(inputs, weights, bias, wanted)` | verified |
+| A4.3.9 | Convolutional networks: convolution and pooling (HL) | A | `field-scanner` | `convolve(field, kernel)` and `pool(map)` | verified |
+| A4.3.10 | Model selection and comparison (HL) | A | `pick-the-model` | `error(actual, predicted)` and `pick(actual, predictions)` on held-out data | verified |
+| A4.4.1 | Ethics of machine learning: bias in training data, fairness, accountability, transparency, consent, privacy, security, effect on society and the environment, harm in online communication | A | `fair-water` | `approvalRate(village, approved, group)`, `gap(village, approved)` and `isUnfair(village, approved, limit)`: the approval rate of each village, the gap and a flag | verified (content:lint and content:verify pass 2026-12-22; lesson 5 steps) |
+| A4.4.2 | Ethics of computers in daily life | A | `review-the-rules` | `yearsToReview`, `countPervasive`, `accessGap` | verified (content:lint and content:verify pass 2026-12-22; lesson 5 steps) |
 
 ## Proof (2026-12-13, branch `claude/content-challenges-b6747d`)
 

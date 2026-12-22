@@ -1,0 +1,72 @@
+{
+  "id": "A2.3.4/fill",
+  "kind": "fill",
+  "concept": "A2.3.4",
+  "title": "Cheapest That Works",
+  "wrapper": "none",
+  "goal": "The method dynamicCost returns the lowest cost among the routes that work. Fill the blanks: the value that means a route works, the cost to beat and the cost to keep.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "dynamicCost",
+    "params": [
+      "int[]",
+      "int[]"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        7,
+        4,
+        9,
+        6
+      ],
+      [
+        1,
+        0,
+        1,
+        1
+      ]
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "1"
+      ],
+      "wrong": [
+        {
+          "form": "0",
+          "reason": "0 means the route is down. Only a route that works can be used."
+        }
+      ],
+      "otherwise": "A route is used only when it works. Which value of up means that?"
+    },
+    {
+      "accepted": [
+        "best"
+      ],
+      "wrong": [
+        {
+          "form": "0",
+          "reason": "No cost is below 0, so no later route could win. Compare with the lowest cost seen so far."
+        }
+      ],
+      "otherwise": "A route replaces the best one when it costs less. Type the variable that holds the best cost."
+    },
+    {
+      "accepted": [
+        "costs[r]"
+      ],
+      "wrong": [
+        {
+          "form": "r",
+          "reason": "r is the number of the route, not its cost. Keep the cost of the route."
+        }
+      ],
+      "otherwise": "Keep the cost of route r as the new best. Type the list entry that holds it."
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "id": "assembly-line",
+  "title": "Assembly Line",
+  "goal": "Count the cycles with and without a pipeline.",
+  "ib": {
+    "primary": "A1.1.6",
+    "subskills": [
+      "count cycles with and without a pipeline",
+      "share instructions between cores",
+      "find the cycles of the busiest core"
+    ]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    {
+      "kind": "requiresMethod",
+      "method": "cyclesWithout",
+      "params": [
+        "int",
+        "int"
+      ],
+      "returns": "int",
+      "caller": "harness"
+    },
+    {
+      "kind": "requiresMethod",
+      "method": "cyclesPipelined",
+      "params": [
+        "int",
+        "int"
+      ],
+      "returns": "int",
+      "caller": "harness"
+    },
+    {
+      "kind": "requiresMethod",
+      "method": "cyclesOnCores",
+      "params": [
+        "int",
+        "int",
+        "int"
+      ],
+      "returns": "int",
+      "caller": "harness"
+    }
+  ],
+  "roots": [],
+  "hints": [
+    "Without a pipeline every instruction needs all the stages. With one, the first instruction needs all the stages and each later one finishes 1 cycle after the one before. Try the example by hand.",
+    "cyclesWithout: instructions times stages. cyclesPipelined: stages plus 1 for every instruction after the first. cyclesOnCores: the busiest core gets the share rounded up, then use cyclesPipelined for that core.",
+    "public int cyclesOnCores(int instructions, int stages, int cores) {\n    int busiest = instructions / ________;\n    if (instructions % cores > ________) {\n        busiest++;\n    }\n    return cyclesPipelined(________, stages);\n}"
+  ],
+  "starter": {
+    "fails": "without-right"
+  },
+  "fakes": []
+}

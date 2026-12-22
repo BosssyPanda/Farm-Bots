@@ -1,6 +1,6 @@
 # Machine Family
 
-The workshop runs a line of machines. The farm calls two methods of Strategy, and Strategy builds your machines. Strategy.java and Machine.java are given. You write two classes that extend Machine.
+The workshop runs a line of machines. The farm calls 2 methods of Strategy, and Strategy builds your machines. Strategy.java and Machine.java are given. You write 2 classes that extend Machine.
 
 - Press (Press.java): constructor Press(int power). Its output(hours) is the normal output plus 10 more for each hour. A press with power 4 for 3 hours makes 4 * 3 + 10 * 3 = 42. Its name() is "Press".
 - Mill (Mill.java): constructor Mill(int power, int sails). Its output(hours) is the normal output times its number of sails. A mill with power 4 and 3 sails for 3 hours makes 4 * 3 * 3 = 36. Its name() is "Mill".
@@ -20,7 +20,7 @@ The workshop has many machines that share most of their work. Writing the shared
 
 A subclass can add new fields and methods of its own. It can also **override** a method: it writes a method with the same name and parameters, and that version is used instead. Put @Override above it. Then Java stops with an error if you got the name wrong.
 
-Two uses of the word **super**:
+2 uses of the word **super**:
 
 - **super(...)** calls the superclass constructor. It must be the first line of the subclass constructor. If you do not write it, Java adds super() for you, and that fails when the superclass has no constructor without parameters.
 - **super.method()** runs the superclass version of a method, from inside an override.

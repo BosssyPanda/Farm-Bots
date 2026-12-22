@@ -1,0 +1,55 @@
+{
+  "id": "fetch-and-run",
+  "title": "Fetch and Run",
+  "goal": "Fetch, decode and execute a small program.",
+  "ib": {
+    "primary": "A1.1.5",
+    "subskills": [
+      "fetch an instruction with pc, mar, mdr and ir",
+      "decode an instruction into an opcode and an address",
+      "execute the instruction on the accumulator and memory"
+    ]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    {
+      "kind": "requiresMethod",
+      "method": "runMemory",
+      "params": [
+        "int[]"
+      ],
+      "returns": "int[]",
+      "caller": "harness"
+    },
+    {
+      "kind": "requiresMethod",
+      "method": "cycles",
+      "params": [
+        "int[]"
+      ],
+      "returns": "int",
+      "caller": "harness"
+    },
+    {
+      "kind": "requiresMethod",
+      "method": "acTrace",
+      "params": [
+        "int[]"
+      ],
+      "returns": "int[]",
+      "caller": "harness"
+    }
+  ],
+  "roots": [],
+  "hints": [
+    "Play the cycle by hand on the example. Write pc and ac after each instruction. Stop when the instruction is 0.",
+    "Loop while the instruction at pc is not 0. In each round read it and move pc on. Then split it with / 10 and % 10, and act on the opcode. cycles counts the rounds plus the cycle that fetches 0. acTrace saves ac after each round. Its list has 1 entry less than the cycles.",
+    "public int[] runMemory(int[] memory) {\n    int[] cells = memory.clone();\n    int pc = 0;\n    int ac = 0;\n    while (cells[pc] != 0) {\n        int ir = cells[pc];\n        pc++;\n        int opcode = ir / ________;\n        int address = ir % ________;\n        if (opcode == 1) {\n            ac = cells[address];\n        } else if (opcode == 2) {\n            ac = ac + cells[address];\n        } else {\n            cells[address] = ________;\n        }\n    }\n    return cells;\n}"
+  ],
+  "starter": {
+    "fails": "run-right"
+  },
+  "fakes": []
+}

@@ -1,0 +1,52 @@
+{
+  "id": "A4.1.2/predict",
+  "kind": "predict",
+  "concept": "A4.1.2",
+  "title": "Which Device Wins?",
+  "wrapper": "none",
+  "goal": "The method bestDevice picks hardware for a job. The farm calls it with the work 300 and maxRounds 6.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "bestDevice",
+    "params": [
+      "int",
+      "int"
+    ],
+    "returns": "String",
+    "args": [
+      300,
+      6
+    ]
+  },
+  "question": {
+    "text": "What does bestDevice return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "laptop",
+        "value": "laptop",
+        "slip": "The laptop needs 75 rounds for 300 operations, far over 6. Work out roundsNeeded for each device."
+      },
+      {
+        "text": "TPU",
+        "value": "TPU",
+        "slip": "The TPU fits, but the loop then reaches the GPU, which also fits and replaces it. The last fit is kept."
+      },
+      {
+        "text": "HPC",
+        "value": "HPC",
+        "slip": "HPC is the start value. It stays only when no device fits, and here 2 devices fit."
+      },
+      {
+        "text": "GPU",
+        "value": "GPU"
+      }
+    ]
+  }
+}

@@ -19,16 +19,16 @@ The starter has every member as an empty shell, so everything reports 0. Decide 
 
 ### Why here
 
-A serial number needs two kinds of data: a count that the whole workshop shares, and a number that each robot keeps for itself. Java has a word for each kind.
+A serial number needs 2 kinds of data: a count that the whole workshop shares, and a number that each robot keeps for itself. Java has a word for each kind.
 
 ### Explain
 
-A **variable** inside a class is one of two kinds.
+A **variable** inside a class is one of 2 kinds.
 
 - An **instance variable** belongs to one object. Every object gets its own copy, so changing one leaves the others alone. A robot's charge is an instance variable.
 - A **static variable**, also called a **class variable**, belongs to the class. There is only one copy, and every object shares it. The count of robots built is a static variable.
 
-Methods come in the same two kinds.
+Methods come in the same 2 kinds.
 
 - An **instance method** works on one object's data. You call it on an object: robot.charge().
 - A **static method** belongs to the class. You call it on the class name: Robot.built(). It needs no object, so it cannot use instance variables. It may use static variables.

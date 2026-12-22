@@ -389,6 +389,83 @@
     "challenges": []
   },
   {
+    "code": "A3.4.1",
+    "island": "archive-tower",
+    "title": "Types of databases",
+    "hl": true,
+    "challenges": []
+  },
+  {
+    "code": "A3.4.2",
+    "island": "archive-tower",
+    "title": "Data warehouses",
+    "hl": true,
+    "challenges": []
+  },
+  {
+    "code": "A3.4.3",
+    "island": "archive-tower",
+    "title": "OLAP and data mining",
+    "hl": true,
+    "challenges": []
+  },
+  {
+    "code": "A3.4.4",
+    "island": "archive-tower",
+    "title": "Distributed databases",
+    "hl": true,
+    "challenges": []
+  },
+  {
+    "code": "A1.1.1",
+    "island": "signal-lighthouse",
+    "title": "CPU parts",
+    "hl": false,
+    "challenges": []
+  },
+  {
+    "code": "A1.1.2",
+    "island": "signal-lighthouse",
+    "title": "The GPU",
+    "hl": false,
+    "challenges": []
+  },
+  {
+    "code": "A1.1.3",
+    "island": "signal-lighthouse",
+    "title": "CPU or GPU",
+    "hl": true,
+    "challenges": []
+  },
+  {
+    "code": "A1.1.4",
+    "island": "signal-lighthouse",
+    "title": "Primary memory",
+    "hl": false,
+    "challenges": []
+  },
+  {
+    "code": "A1.1.5",
+    "island": "signal-lighthouse",
+    "title": "Fetch, decode, execute",
+    "hl": false,
+    "challenges": []
+  },
+  {
+    "code": "A1.1.6",
+    "island": "signal-lighthouse",
+    "title": "Pipelining",
+    "hl": true,
+    "challenges": []
+  },
+  {
+    "code": "A1.1.7",
+    "island": "signal-lighthouse",
+    "title": "Secondary storage",
+    "hl": false,
+    "challenges": []
+  },
+  {
     "code": "A1.2.1",
     "island": "signal-lighthouse",
     "title": "Binary and hex",
@@ -431,9 +508,37 @@
     "challenges": []
   },
   {
+    "code": "A1.3.1",
+    "island": "windmill-works",
+    "title": "Operating systems",
+    "hl": false,
+    "challenges": []
+  },
+  {
+    "code": "A1.3.2",
+    "island": "windmill-works",
+    "title": "What an OS does",
+    "hl": false,
+    "challenges": []
+  },
+  {
     "code": "A1.3.3",
     "island": "windmill-works",
     "title": "Scheduling",
+    "hl": false,
+    "challenges": []
+  },
+  {
+    "code": "A1.3.4",
+    "island": "windmill-works",
+    "title": "Polling and interrupts",
+    "hl": false,
+    "challenges": []
+  },
+  {
+    "code": "A2.4.1",
+    "island": "windmill-works",
+    "title": "Firewalls",
     "hl": false,
     "challenges": []
   },
@@ -442,6 +547,13 @@
     "island": "windmill-works",
     "title": "Encryption",
     "hl": false,
+    "challenges": []
+  },
+  {
+    "code": "A1.3.5",
+    "island": "windmill-works",
+    "title": "Multitasking",
+    "hl": true,
     "challenges": []
   },
   {
@@ -459,6 +571,13 @@
     "challenges": []
   },
   {
+    "code": "A1.4.1",
+    "island": "windmill-works",
+    "title": "Compilers and interpreters",
+    "hl": true,
+    "challenges": []
+  },
+  {
     "code": "A2.4.2",
     "island": "windmill-works",
     "title": "Injection attacks",
@@ -469,6 +588,104 @@
     "code": "A2.4.3",
     "island": "windmill-works",
     "title": "Input validation",
+    "hl": true,
+    "challenges": []
+  },
+  {
+    "code": "A1.1.9",
+    "island": "hedge-maze",
+    "title": "Cloud services",
+    "hl": false,
+    "challenges": []
+  },
+  {
+    "code": "A2.1.1",
+    "island": "hedge-maze",
+    "title": "What a network is",
+    "hl": false,
+    "challenges": []
+  },
+  {
+    "code": "A2.1.2",
+    "island": "hedge-maze",
+    "title": "Digital infrastructure",
+    "hl": false,
+    "challenges": []
+  },
+  {
+    "code": "A2.1.3",
+    "island": "hedge-maze",
+    "title": "Network devices",
+    "hl": false,
+    "challenges": []
+  },
+  {
+    "code": "A2.1.4",
+    "island": "hedge-maze",
+    "title": "Network protocols",
+    "hl": false,
+    "challenges": []
+  },
+  {
+    "code": "A2.1.5",
+    "island": "hedge-maze",
+    "title": "TCP/IP layers",
+    "hl": true,
+    "challenges": []
+  },
+  {
+    "code": "A2.2.1",
+    "island": "hedge-maze",
+    "title": "Topologies",
+    "hl": false,
+    "challenges": []
+  },
+  {
+    "code": "A2.2.2",
+    "island": "hedge-maze",
+    "title": "Servers",
+    "hl": true,
+    "challenges": []
+  },
+  {
+    "code": "A2.2.3",
+    "island": "hedge-maze",
+    "title": "Networking models",
+    "hl": false,
+    "challenges": []
+  },
+  {
+    "code": "A2.2.4",
+    "island": "hedge-maze",
+    "title": "Segmentation",
+    "hl": false,
+    "challenges": []
+  },
+  {
+    "code": "A2.3.1",
+    "island": "hedge-maze",
+    "title": "IP addresses",
+    "hl": false,
+    "challenges": []
+  },
+  {
+    "code": "A2.3.2",
+    "island": "hedge-maze",
+    "title": "Transmission media",
+    "hl": false,
+    "challenges": []
+  },
+  {
+    "code": "A2.3.3",
+    "island": "hedge-maze",
+    "title": "Packet switching",
+    "hl": false,
+    "challenges": []
+  },
+  {
+    "code": "A2.3.4",
+    "island": "hedge-maze",
+    "title": "Routing",
     "hl": true,
     "challenges": []
   },
@@ -489,6 +706,20 @@
       "recursive-factorial",
       "recursive-power"
     ]
+  },
+  {
+    "code": "A4.1.1",
+    "island": "observatory",
+    "title": "Kinds of learning",
+    "hl": false,
+    "challenges": []
+  },
+  {
+    "code": "A4.1.2",
+    "island": "observatory",
+    "title": "Hardware for learning",
+    "hl": false,
+    "challenges": []
   },
   {
     "code": "A4.2.1",
@@ -579,6 +810,20 @@
     "island": "observatory",
     "title": "Convolution",
     "hl": true,
+    "challenges": []
+  },
+  {
+    "code": "A4.4.1",
+    "island": "observatory",
+    "title": "Machine learning ethics",
+    "hl": false,
+    "challenges": []
+  },
+  {
+    "code": "A4.4.2",
+    "island": "observatory",
+    "title": "Technology and society",
+    "hl": false,
     "challenges": []
   }
 ]

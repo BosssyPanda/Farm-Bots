@@ -1,6 +1,6 @@
 # Crate Stacker
 
-The crane works from a list of moves. A number from 1 to 99 is a crate with that label: set it on top of the stack. A 0 means lift the top crate onto the boat. A 0 when the stack is empty does nothing. The farm calls your two methods with many different lists, from empty to 12 moves long.
+The crane works from a list of moves. A number from 1 to 99 is a crate with that label: set it on top of the stack. A 0 means lift the top crate onto the boat. A 0 when the stack is empty does nothing. The farm calls your 2 methods with many different lists, from empty to 12 moves long.
 
 - loaded: return the labels in the order they reached the boat. loaded({5, 8, 0, 3, 0, 0}) is {8, 3, 5}.
 - top: return the label on top of the stack after all the moves, or -1 when the stack is empty. top({5, 8, 0}) is 5.
@@ -17,7 +17,7 @@ Crates on a pallet come off in the opposite order they went on: the last one dow
 
 A **stack** is a list where you only touch one end, the top. The last item put in is the first one taken out. This rule is called **LIFO**: last in, first out.
 
-A stack has four basic actions:
+A stack has 4 basic actions:
 
 - **push** puts a new item on top.
 - **pop** removes the top item and gives it back.

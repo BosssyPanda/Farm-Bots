@@ -1,0 +1,70 @@
+{
+  "id": "A4.1.1/write",
+  "kind": "write",
+  "concept": "A4.1.1",
+  "title": "Find the Closest",
+  "wrapper": "none",
+  "goal": "The method nearest returns the place of the example closest to newSize. Write 3 lines at most. Make near equal to i when near is -1, or when example i is closer than example near.",
+  "hints": [
+    "near starts at -1, which means no example yet. The first example always becomes near. After that, an example replaces near only when it is closer.",
+    "Test near == -1 first, then join a second test with ||. The second test compares Math.abs(size[i] - newSize) with Math.abs(size[near] - newSize).",
+    "if (near == -1 || Math.abs(size[i] - newSize) ________ Math.abs(size[near] - newSize)) {\n    near = i;\n}"
+  ],
+  "features": [],
+  "maxLines": 3,
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "nearest",
+      "params": [
+        "int[]",
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int[]",
+          "length": [
+            3,
+            6
+          ],
+          "min": 0,
+          "max": 40
+        },
+        {
+          "kind": "int",
+          "min": 0,
+          "max": 40
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600,
+    "pinned": {
+      "1": {
+        "args": [
+          [
+            9,
+            2,
+            6
+          ],
+          7
+        ]
+      }
+    }
+  },
+  "fakes": [
+    {
+      "name": "keeps-the-first",
+      "why": "Takes the first example and never looks for a closer one.",
+      "fails": "matches-goal"
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 // Build the Gear class from the class diagram in the briefing. A new gear has made 0 turns.
-// Add the two private attributes from the diagram.
+// Add the 2 private attributes from the diagram.
 public class Gear {
     // Store the number of teeth. Example: new Gear(12) has 12 teeth.
     public Gear(int teeth) {

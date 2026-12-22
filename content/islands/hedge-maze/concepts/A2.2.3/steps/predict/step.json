@@ -1,0 +1,54 @@
+{
+  "id": "A2.2.3/predict",
+  "kind": "predict",
+  "concept": "A2.2.3",
+  "title": "Find the Busiest Machine",
+  "wrapper": "none",
+  "goal": "The method busiestLoad finds how many requests the busiest machine answers. The farm calls it with 10 requests, 4 machines and peerToPeer set to true.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "busiestLoad",
+    "params": [
+      "int",
+      "int",
+      "boolean"
+    ],
+    "returns": "int",
+    "args": [
+      10,
+      4,
+      true
+    ]
+  },
+  "question": {
+    "text": "What does busiestLoad return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "3",
+        "value": 3
+      },
+      {
+        "text": "10",
+        "value": 10,
+        "slip": "10 is what a server answers. With peerToPeer true, the peers share the requests."
+      },
+      {
+        "text": "2",
+        "value": 2,
+        "slip": "10 / 4 is 2 in Java, but 2 requests are left over. They go to 2 peers, so the busiest answers more."
+      },
+      {
+        "text": "4",
+        "value": 4,
+        "slip": "4 is the number of machines, not a number of requests. Look at share and the leftover."
+      }
+    ]
+  }
+}

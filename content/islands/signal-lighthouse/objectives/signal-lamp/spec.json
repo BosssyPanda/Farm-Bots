@@ -18,7 +18,7 @@
   ],
   "roots": [],
   "hints": [
-    "A gate takes two inputs, each true or false, and gives one output. Write the four rows of each gate on paper first: false false, false true, true false, true true. Java has three building blocks for them: && is AND, || is OR and ! is NOT.",
+    "A gate takes 2 inputs, each true or false, and gives one output. Write the 4 rows of each gate on paper first: false false, false true, true false, true true. Java has 3 building blocks for them: && is AND, || is OR and ! is NOT.",
     "NAND is NOT of AND. NOR is NOT of OR. XOR is true when at least one input is true but not both, so join (a OR b) with NOT (a AND b). XNOR is true when both are true or both are false. For lampOn, join dark and ship with AND, then join that result with fog using OR.",
     "public boolean xor(boolean a, boolean b) {\n    return (a ________ b) && !(a ________ b);\n}\n\npublic boolean lampOn(boolean dark, boolean ship, boolean fog) {\n    return (dark ________ ship) ________ fog;\n}"
   ],

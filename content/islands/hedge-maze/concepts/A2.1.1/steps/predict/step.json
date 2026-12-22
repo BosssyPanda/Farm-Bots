@@ -1,0 +1,54 @@
+{
+  "id": "A2.1.1/predict",
+  "kind": "predict",
+  "concept": "A2.1.1",
+  "title": "Widest Link",
+  "wrapper": "none",
+  "goal": "The method farthestKind gives the kind of network that the longest link of a list needs. The farm calls it with the links {4, 600, 700}.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "farthestKind",
+    "params": [
+      "int[]"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        4,
+        600,
+        700
+      ]
+    ]
+  },
+  "question": {
+    "text": "What does farthestKind return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "3",
+        "value": 3,
+        "slip": "That adds the 3 links up to 1304 metres. A network is as wide as its longest link, not the total."
+      },
+      {
+        "text": "1",
+        "value": 1,
+        "slip": "1 is the kind of the shortest link, 4 metres. The method looks for the longest link."
+      },
+      {
+        "text": "2",
+        "value": 2
+      },
+      {
+        "text": "700",
+        "value": 700,
+        "slip": "700 is the length of the longest link. The method returns the kind of that link, not its length."
+      }
+    ]
+  }
+}

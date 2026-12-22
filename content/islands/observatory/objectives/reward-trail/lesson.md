@@ -1,6 +1,6 @@
 # Reward Trail
 
-Bossy's scout drone learns which way to fly by trying moves and collecting rewards. The farm calls your three methods with many different numbers.
+Bossy's scout drone learns which way to fly by trying moves and collecting rewards. The farm calls your 3 methods with many different numbers.
 
 - learn: return the new value of a move: old + rate * (reward + discount * bestNext - old). learn(2.0, 10.0, 4.0, 0.5, 0.5) is 7.0.
 - greedy: return the index of the largest number in values. A tie goes to the lowest index: greedy({3, 9, 9}) is 1.

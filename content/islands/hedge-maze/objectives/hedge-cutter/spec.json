@@ -17,8 +17,8 @@
   ],
   "roots": [],
   "hints": [
-    "A hedge of length 2 or less is the base case: nothing to cut. A longer hedge splits into two smaller hedges, the left of length / 2 and the right of length - length / 2, and each one is trimmed in just the same way. Draw the pieces for length 5 on paper first.",
-    "Write the base case first and return 0 there. Then, in the recursive case, call your own method once for each piece. For cutCost, add the cost of this cut (the length) to the cost of both pieces. For layers, count this round as 1 and add the larger of the two pieces' layers.",
+    "A hedge of length 2 or less is the base case: nothing to cut. A longer hedge splits into 2 smaller hedges, the left of length / 2 and the right of length - length / 2, and each one is trimmed in just the same way. Draw the pieces for length 5 on paper first.",
+    "Write the base case first and return 0 there. Then, in the recursive case, call your own method once for each piece. For cutCost, add the cost of this cut (the length) to the cost of both pieces. For layers, count this round as 1 and add the larger of the 2 pieces' layers.",
     "public long cutCost(int length) {\n    if (length <= ________) {\n        return 0;\n    }\n    return ________ + cutCost(length / 2) + cutCost(________);\n}"
   ],
   "starter": { "fails": "gate:requires-recursion" },

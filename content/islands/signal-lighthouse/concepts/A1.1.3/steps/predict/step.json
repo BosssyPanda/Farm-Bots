@@ -1,0 +1,52 @@
+{
+  "id": "A1.1.3/predict",
+  "kind": "predict",
+  "concept": "A1.1.3",
+  "title": "Who Saves Ticks",
+  "wrapper": "none",
+  "goal": "The method saved compares a CPU and a GPU on the same job. The farm calls it with 3 items and 6 steps for each item.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "saved",
+    "params": [
+      "int",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      3,
+      6
+    ]
+  },
+  "question": {
+    "text": "What does saved return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "12",
+        "value": 12,
+        "slip": "12 is the ticks of the CPU alone. saved subtracts the ticks of the GPU from it."
+      },
+      {
+        "text": "6",
+        "value": 6,
+        "slip": "The GPU needs more ticks for 3 items, so cpu minus gpu is below 0. Work out both lines."
+      },
+      {
+        "text": "-6",
+        "value": -6
+      },
+      {
+        "text": "18",
+        "value": 18,
+        "slip": "18 is the ticks of the GPU alone. saved subtracts them from the ticks of the CPU."
+      }
+    ]
+  }
+}

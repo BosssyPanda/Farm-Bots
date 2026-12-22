@@ -1,6 +1,6 @@
 {
-  "label": "fixture: new-player progress (0 of 77 concepts done, every island open)",
+  "label": "fixture: new-player progress (0 of 112 concepts done, every island open)",
   "removedBy": "integration PR: lib/content catalog + lib/game/progress (M1 steps 9-10)",
-  "provenance": "hand-made from AGENTS.md §3 at origin/m1-foundation 35538f6 and handoff 1b's first-pass rule (every island open, next suggested); no save exists yet Edited 2026-12-22: Clockwork Workshop is island 3 and Harbor Warehouse island 4 (founder ruling 2026-12-22, swap the two).",
-  "sha256": "5cc72f1442a7327e5e779c0a517e5491edb17b25c2df390cc1f6729e67634336"
+  "provenance": "hand-made from AGENTS.md §3 at origin/m1-foundation 35538f6 and handoff 1b's first-pass rule (every island open, next suggested); no save exists yet Edited 2026-12-22: Clockwork Workshop is island 3 and Harbor Warehouse island 4 (founder ruling 2026-12-22, swap the two). Edited 2026-12-22: the island lists carry all 112 concepts; the 35 new ones are not started.",
+  "sha256": "2b5b9f4d039684322520cb2a6827be6841f9b9c7b3a558c8919f8c30c9b8d09a"
 }

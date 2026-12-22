@@ -1,0 +1,59 @@
+{
+  "id": "tiny-processor",
+  "title": "Tiny Processor",
+  "goal": "Run a program on a tiny CPU.",
+  "ib": {
+    "primary": "A1.1.1",
+    "subskills": [
+      "do arithmetic and logic in an ALU",
+      "run instructions in order with a program counter and an accumulator",
+      "read the registers after a run"
+    ]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    {
+      "kind": "requiresMethod",
+      "method": "alu",
+      "params": [
+        "int",
+        "int",
+        "int"
+      ],
+      "returns": "int",
+      "caller": "harness"
+    },
+    {
+      "kind": "requiresMethod",
+      "method": "runProgram",
+      "params": [
+        "int[]",
+        "int[]"
+      ],
+      "returns": "int",
+      "caller": "harness"
+    },
+    {
+      "kind": "requiresMethod",
+      "method": "registers",
+      "params": [
+        "int[]",
+        "int[]"
+      ],
+      "returns": "int[]",
+      "caller": "harness"
+    }
+  ],
+  "roots": [],
+  "hints": [
+    "Start with alu: 1 if for each operation. Then runProgram calls alu once for each instruction. Where does the answer of 1 call go before the next call?",
+    "Keep ac in a variable outside the loop and update it in every round. registers can reuse runProgram. pc is the length of the list and ir is the last operation.",
+    "public int runProgram(int[] operations, int[] values) {\n    int ac = ________;\n    for (int pc = 0; pc < operations.length; pc++) {\n        ac = alu(operations[pc], ________, values[pc]);\n    }\n    return ________;\n}"
+  ],
+  "starter": {
+    "fails": "alu-right"
+  },
+  "fakes": []
+}

@@ -1,6 +1,6 @@
 # Ones and Zeros
 
-The lighthouse talks in ones and zeros, and the harbor logbook talks in hex. The farm calls your four methods with many numbers and texts.
+The lighthouse talks in ones and zeros, and the harbor logbook talks in hex. The farm calls your 4 methods with many numbers and texts.
 
 - toBinary: number is 0 to 255. Return it in binary with no leading zeros. toBinary(10) is "1010". toBinary(0) is "0".
 - fromBinary: bits is 1 to 8 characters, each 0 or 1, and may start with zeros. fromBinary("00010000") is 16.
@@ -13,7 +13,7 @@ Write the conversions by hand with loops. The farm refuses the ready-made conver
 
 ### Why here
 
-A lamp is either on or off, so the lighthouse sends its messages as ones and zeros. People read long strings of ones and zeros badly, so the logbook writes them in hex. Bossy wants you to move between all three ways of writing a number.
+A lamp is either on or off, so the lighthouse sends its messages as ones and zeros. People read long strings of ones and zeros badly, so the logbook writes them in hex. Bossy wants you to move between all 3 ways of writing a number.
 
 ### Explain
 
@@ -27,7 +27,7 @@ To turn a decimal number into another base, divide by the base again and again. 
 
 To turn text into a decimal number, start a total at 0. For each digit from the left, multiply the total by the base and add the digit. Or add up the place value of each place that holds a 1.
 
-One hex digit is exactly four bits. So convert group by group: 1010 is A, and 1111 is F. Hex is short and easy to read, so people use it for long binary values.
+One hex digit is exactly 4 bits. So convert group by group: 1010 is A, and 1111 is F. Hex is short and easy to read, so people use it for long binary values.
 
 ### Worked example
 
@@ -75,4 +75,4 @@ The remainders, read from the last to the first, are the binary digits: 6 is 110
 
 - The first remainder is the right-most digit. Put each new digit in front of the text, not behind it.
 - Zero is a special case: the loop never runs for 0, so the text stays empty. Return "0".
-- In hex, 10 is the single digit A, not the two characters 1 and 0. Look the digit up instead of joining numbers.
+- In hex, 10 is the single digit A, not the 2 characters 1 and 0. Look the digit up instead of joining numbers.

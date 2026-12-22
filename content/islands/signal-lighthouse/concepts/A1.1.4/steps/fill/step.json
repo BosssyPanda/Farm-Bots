@@ -1,0 +1,69 @@
+{
+  "id": "A1.1.4/fill",
+  "kind": "fill",
+  "concept": "A1.1.4",
+  "title": "Fill the Cache",
+  "wrapper": "none",
+  "goal": "The method countHits runs a small cache. Fill the blanks: what found becomes on a hit, the slot that a miss fills and the wrap point.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "countHits",
+    "params": [
+      "int[]",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        1,
+        2,
+        1,
+        3,
+        1,
+        2
+      ],
+      2
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "true"
+      ],
+      "wrong": [
+        {
+          "form": "false",
+          "reason": "false would say the address is never found. Set found to true when the slot holds the address."
+        }
+      ],
+      "otherwise": "On a hit the address is in a slot. Set found to the boolean that says so."
+    },
+    {
+      "accepted": [
+        "next"
+      ],
+      "wrong": [
+        {
+          "form": "0",
+          "reason": "0 would always replace the first slot. A miss replaces the oldest copy, in the slot that next holds."
+        }
+      ],
+      "otherwise": "The copy goes in the slot of the oldest copy. Type the variable that holds that place."
+    },
+    {
+      "accepted": [
+        "slots"
+      ],
+      "wrong": [
+        {
+          "form": "requests.length",
+          "reason": "That is the number of requests. The place wraps to 0 after the last slot, so use the number of slots."
+        }
+      ],
+      "otherwise": "After the last slot the place goes back to 0. Type the variable that holds the number of slots."
+    }
+  ]
+}

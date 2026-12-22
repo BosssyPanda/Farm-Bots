@@ -1,0 +1,38 @@
+{
+  "id": "A3.4.1/tweak",
+  "kind": "tweak",
+  "concept": "A3.4.1",
+  "title": "Memory Is Fast",
+  "wrapper": "none",
+  "goal": "The method memoryTime returns the ticks that reads from an in-memory database cost: 1 tick for each read. It charges 8 ticks for each read. Change 1 number.",
+  "hints": [
+    "Look at the line that creates perRead. It holds the ticks that 1 read costs, and the goal says what that must be."
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "memoryTime",
+      "params": [
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int",
+          "min": 1,
+          "max": 20
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  }
+}

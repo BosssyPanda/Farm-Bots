@@ -13,7 +13,7 @@ import { closeOrbit, createMapCam, type MapCam } from "./mapCam";
 import { blendPose, clamp, copyPose, easeInOutCubic, lerp, makePose, orbitPose, readCamera, smooth, writeCamera, type Orbit } from "./camPose";
 import { createFlightBossy, type FlightBossy } from "./flightBossy";
 import { createFlightFx, type FlightFx } from "./flightFx";
-import { collectFitPoints, fitClose, measureIsland, type FitPoints, type Measured } from "./mapFit";
+import { collectFitPoints, fitClose, measureIsland, projectBounds, type FitPoints, type Measured } from "./mapFit";
 import { beginFlight, type FlightRun, type FlightStep } from "./flights";
 
 /** The camera's move between the map and an island's own page, in seconds (the brief). */
@@ -83,6 +83,8 @@ function pointsOf(runtime: BlockyRuntime): FitPoints | null {
 }
 
 /** How the close views were made, for the picture tools: "fitted" from the island's own points, or "span" from the hero pose's number alone (an island whose scene shows no land). */
+const tipCuts: Record<string, boolean> = {};
+const fills: Record<string, number> = {};
 export const closeHow: Record<string, "fitted" | "span"> = {};
 
 function closeOf(runtime: BlockyRuntime, width: number, height: number): Orbit {
@@ -92,7 +94,14 @@ function closeOf(runtime: BlockyRuntime, width: number, height: number): Orbit {
   const hero = heroPoseOf(blockySceneOf(runtime.islandId).camera);
   const points = pointsOf(runtime);
   closeHow[runtime.islandId] = points === null ? "span" : "fitted";
-  const orbit = points === null ? closeOrbit(hero, width, height) : fitClose(points, hero, width, height).orbit;
+  let orbit: Orbit;
+  if (points === null) orbit = closeOrbit(hero, width, height);
+  else {
+    const fit = fitClose(points, hero, width, height);
+    orbit = fit.orbit;
+    tipCuts[runtime.islandId] = fit.tipCut;
+    fills[runtime.islandId] = fit.fill;
+  }
   closeMemo.set(runtime, { width, height, orbit });
   return orbit;
 }
@@ -262,7 +271,13 @@ export function createMapDirector(camera: PerspectiveCamera): MapDirector {
       lateBy = seconds;
     },
     measure(width, height) {
-      return current === null ? null : measureIsland(current.scene, camera, width, height);
+      if (current === null) return null;
+      const measured = measureIsland(current.scene, camera, width, height);
+      const points = pointsOf(current);
+      if (measured === null || points === null) return measured;
+      // What the solver predicted for the orbit the camera stands on: the two must agree.
+      const predicted = projectBounds(points.land, closeOf(current, width, height), width, height, { minX: 0, maxX: 0, minY: 0, maxY: 0 });
+      return { ...measured, tipCut: tipCuts[current.islandId] === true, fitFill: fills[current.islandId], predicted, orbit: { ...closeOf(current, width, height) }, points: points.count } as Measured;
     },
     hold(seconds) {
       held = seconds;

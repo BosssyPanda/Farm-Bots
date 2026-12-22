@@ -15,11 +15,10 @@ const FOV = 30 * DEG;
 const TAN_HALF = Math.tan(FOV / 2);
 /** Land (grass level and above) reaches from this height down to here; rock lies under it. */
 const LAND_FLOOR = -1;
-const ANGLE_BINS = 72;
-const HEIGHT_BINS = 10;
+const ANGLE_BINS = 120;
+const HEIGHT_BINS = 80;
 const SIDE_MARGIN_PX = 14;
-const TOP_MARGIN_PX = 40;
-const BOTTOM_GAP_PX = 10;
+const TOP_MARGIN_PX = 24;
 /** The land's share of the window width: wanted between 0.85 and 0.94. */
 export const FILL = Object.freeze({ min: 0.85, max: 0.94 });
 
@@ -28,6 +27,8 @@ export interface FitPoints {
   readonly land: Float32Array;
   /** The same for the whole island with its rock. */
   readonly all: Float32Array;
+  /** The land without the top tenth of its landmark's height. */
+  readonly landNoTip: Float32Array;
   readonly count: number;
 }
 
@@ -101,10 +102,15 @@ export function collectFitPoints(scene: Scene): FitPoints | null {
   };
   const landPts = pick(keepLand, radLand, top);
   const allPts = pick(keepAll, radAll, top);
-  return { land: landPts, all: allPts, count: landPts.length / 3 };
+  let topAt = -Infinity;
+  for (let k = 1; k < landPts.length; k += 3) topAt = Math.max(topAt, landPts[k] as number);
+  const tipFrom = topAt - TIP_SHARE * Math.max(1, topAt - LAND_FLOOR);
+  const noTip: number[] = [];
+  for (let k = 0; k < landPts.length; k += 3) if ((landPts[k + 1] as number) <= tipFrom) noTip.push(landPts[k] as number, landPts[k + 1] as number, landPts[k + 2] as number);
+  return { land: landPts, all: allPts, landNoTip: Float32Array.from(noTip), count: landPts.length / 3 };
 }
 
-interface Screen {
+export interface Screen {
   minX: number;
   maxX: number;
   minY: number;
@@ -137,7 +143,8 @@ export function projectBounds(points: Float32Array, o: Orbit, width: number, hei
     const sx = (x * right.x + y * right.y + z * right.z) / (depth * TAN_HALF * aspect);
     const sy = (x * upv.x + y * upv.y + z * upv.z) / (depth * TAN_HALF);
     const px = ((sx + 1) / 2) * width;
-    const py = ((1 - sy) / 2) * height;
+    // The rig slides the picture up by half of what the signs cover (its view offset), so the target sits in the middle of the free band.
+    const py = ((1 - sy) / 2) * height - SIGN_AREA_PX / 2;
     if (px < out.minX) out.minX = px;
     if (px > out.maxX) out.maxX = px;
     if (py < out.minY) out.minY = py;
@@ -150,12 +157,19 @@ export interface FitResult {
   readonly orbit: Orbit;
   /** The land's share of the window width at this orbit. */
   readonly fill: number;
+  /** The tip of a tall landmark leaves the picture at the top (the top tenth of its height): only when the width stays under 65 % otherwise. */
+  readonly tipCut: boolean;
 }
 
 const probe: Orbit = { tx: 0, ty: 0, tz: 0, distance: 0, azimuth: 0, elevation: 0 };
+/** The grass's front edge may come down to the top of the big name sign (170 px above the bottom, about 730 of 900). */
+const FRONT_EDGE_FROM_BOTTOM_PX = 170;
+/** Elevation of the close view: the island's own hero angle, never lower than this (the field and the animals must be seen from above). */
+export const MIN_ELEVATION = 18 * DEG;
+const TIP_SHARE = 0.1;
 
-/** At this distance and elevation: the target height that centres the land and landmark in the free part of the window; and whether all of it fits. */
-function place(points: FitPoints, hero: RigPose, distance: number, elevation: number, width: number, height: number): { orbit: Orbit; fits: boolean; fill: number } {
+/** The rock does not count: only the land (grass level and above) and its landmark must stand inside the picture. */
+function place(points: FitPoints, hero: RigPose, distance: number, elevation: number, width: number, height: number, tipCut: boolean, topY: number): { orbit: Orbit; fits: boolean; fill: number } {
   probe.tx = hero.tx;
   probe.tz = hero.tz;
   probe.ty = hero.ty;
@@ -163,29 +177,33 @@ function place(points: FitPoints, hero: RigPose, distance: number, elevation: nu
   probe.azimuth = hero.azimuth;
   probe.elevation = elevation;
   const freeTop = TOP_MARGIN_PX;
-  const freeBottom = height - SIGN_AREA_PX - BOTTOM_GAP_PX;
+  const freeBottom = height - FRONT_EDGE_FROM_BOTTOM_PX;
+  const sample = tipCut ? points.landNoTip : points.land;
+  void topY;
   for (let pass = 0; pass < 4; pass += 1) {
-    const land = projectBounds(points.land, probe, width, height);
-    const all = projectBounds(points.all, probe, width, height);
-    const top = Math.min(land.minY, all.minY);
-    const shiftPx = (freeTop + freeBottom) / 2 - (top + land.maxY) / 2;
+    const land = projectBounds(sample, probe, width, height);
+    const shiftPx = (freeTop + freeBottom) / 2 - (land.minY + land.maxY) / 2;
     probe.ty += shiftPx / (height / (2 * distance * TAN_HALF));
   }
-  const land = projectBounds(points.land, probe, width, height);
-  const all = projectBounds(points.all, probe, width, height);
+  const land = projectBounds(sample, probe, width, height);
   const fill = (land.maxX - land.minX) / width;
-  const fits = Math.min(land.minY, all.minY) >= freeTop - 1 && land.maxY <= freeBottom + 1 && land.minX >= SIDE_MARGIN_PX && land.maxX <= width - SIDE_MARGIN_PX && all.minX >= SIDE_MARGIN_PX && all.maxX <= width - SIDE_MARGIN_PX && fill <= FILL.max + 1e-3;
+  const fits = land.minY >= freeTop - 1 && land.maxY <= freeBottom + 1 && land.minX >= SIDE_MARGIN_PX && land.maxX <= width - SIDE_MARGIN_PX && fill <= FILL.max + 1e-3;
   return { orbit: { ...probe }, fits, fill };
 }
 
-/** The nearest distance (bisection; nearer is never easier) at which everything fits at this elevation. */
-function nearest(points: FitPoints, hero: RigPose, elevation: number, width: number, height: number): { orbit: Orbit; fits: boolean; fill: number } {
+export function debugPlace(points: FitPoints, hero: RigPose, distance: number, elevation: number, width: number, height: number): unknown {
+  const r = place(points, hero, distance, elevation, width, height, false, 0);
+  return { ...r, land: { ...projectBounds(points.land, r.orbit, width, height) } };
+}
+
+/** The nearest distance (bisection; nearer is never easier) at which the land and landmark fit. */
+function nearest(points: FitPoints, hero: RigPose, elevation: number, width: number, height: number, tipCut: boolean): { orbit: Orbit; fits: boolean; fill: number } {
   let lo = 12;
   let hi = 900;
-  let best = place(points, hero, hi, elevation, width, height);
+  let best = place(points, hero, hi, elevation, width, height, tipCut, 0);
   for (let i = 0; i < 28; i += 1) {
     const mid = (lo + hi) / 2;
-    const at = place(points, hero, mid, elevation, width, height);
+    const at = place(points, hero, mid, elevation, width, height, tipCut, 0);
     if (at.fits) {
       hi = mid;
       best = at;
@@ -194,17 +212,13 @@ function nearest(points: FitPoints, hero: RigPose, elevation: number, width: num
   return best;
 }
 
-/** The close view for this window: the hero view's angles, brought to the distance where the island fills its picture, trying lower elevations when its height is what holds it back. */
+/** The close view for this window: the hero view's side and (at least 18 degrees) elevation, as near as the land and landmark allow. */
 export function fitClose(points: FitPoints, hero: RigPose, width: number, height: number): FitResult {
-  let chosen: FitResult | null = null;
-  for (let step = 0; step <= 8; step += 1) {
-    const elevation = clamp(hero.elevation - step * 1.5 * DEG, MAP_ELEVATION.min, MAP_ELEVATION.max);
-    const at = nearest(points, hero, elevation, width, height);
-    if (chosen === null || at.fill > chosen.fill) chosen = { orbit: at.orbit, fill: at.fill };
-    if (at.fill >= FILL.min) return { orbit: at.orbit, fill: at.fill };
-    if (elevation <= MAP_ELEVATION.min) break;
-  }
-  return chosen as FitResult;
+  const elevation = clamp(Math.max(hero.elevation, MIN_ELEVATION), MAP_ELEVATION.min, MAP_ELEVATION.max);
+  const whole = nearest(points, hero, elevation, width, height, false);
+  if (whole.fill >= 0.65) return { orbit: whole.orbit, fill: whole.fill, tipCut: false };
+  const cut = nearest(points, hero, elevation, width, height, true);
+  return cut.fill > whole.fill ? { orbit: cut.orbit, fill: cut.fill, tipCut: true } : { orbit: whole.orbit, fill: whole.fill, tipCut: false };
 }
 
 export interface Measured {
@@ -217,6 +231,9 @@ export interface Measured {
   readonly fill: number;
   /** Where the bottom of the grass and buildings stands against the signs' strip (negative: it reaches into the strip). */
   readonly clearOfSigns: number;
+  readonly predicted?: Screen;
+  readonly orbit?: Orbit;
+  readonly points?: number;
 }
 
 /** The picture tools' measure: every vertex of the island through the camera as it stands now (not the solver's points). */

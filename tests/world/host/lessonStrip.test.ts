@@ -73,11 +73,11 @@ describe("the strip in front of an island's stage", () => {
     expect(inner.sync).not.toHaveBeenCalled();
   });
 
-  it("sends a run with a call to the island even while a step is open", () => {
+  it("keeps a run with a call on the strip while a step is open (Bossy stays at the box)", () => {
     const { stage, inner, strip } = setup();
     strip.hold({ width: 6, height: 1 });
     stage.sync(clockOf(6, 1), null, 0, true, true);
-    expect(inner.sync).toHaveBeenCalledTimes(1);
+    expect(inner.sync).not.toHaveBeenCalled();
   });
 
   it("changes its size with the next step", () => {

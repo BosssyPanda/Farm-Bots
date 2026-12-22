@@ -15,6 +15,13 @@ export interface AudioState {
   zoom?: number;
 }
 
+/** D5: the game's audio bus, as the synth sees it: one context, the sfx bus input for events, the ambient bus input for the beds. */
+export interface AudioIo {
+  context: BaseAudioContext;
+  events: AudioNode;
+  beds: AudioNode;
+}
+
 export interface GameAudio {
   unlock(): void;
   setMuted(muted: boolean): void;
@@ -22,6 +29,10 @@ export interface GameAudio {
   update(dt?: number, state?: AudioState): void;
   play(name: string, options?: { delay?: number }): void;
   windmillTick(): void;
+  /** D5, with an AudioIo: the beds run while on (and the tab is shown). */
+  setBeds(on: boolean): void;
+  /** D5, with an AudioIo: stops the beds and the voices and takes the visibility listener off. */
+  dispose(): void;
 }
 
-export function createAudio(ctx: AudioHost): GameAudio;
+export function createAudio(ctx: AudioHost, io?: AudioIo): GameAudio;

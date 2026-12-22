@@ -1,4 +1,4 @@
-// Ported as written from the founder-approved look sample (look-samples commit 6362a5d, shared/audio.js). Changes: D0. To re-sync: copy the file again and re-apply the named changes.
+// Ported as written from the founder-approved look sample (look-samples commit 6362a5d, shared/audio.js). Changes: D0, D5 (the game's audio bus: createAudio takes the bus's context and its sfx and ambient inputs, with no mute or context of its own; the beds stop with the tab, the island and the page; one pitch spread per play; the answer tones). To re-sync: copy the file again and re-apply the named changes.
 // Synthesised sound for the look samples. Web Audio API only: no files, no network.
 import { mulberry32, clamp, lerp, smoothstep, noise2 } from './util.mjs';
 
@@ -10,6 +10,8 @@ const MUTE_FADE = 0.15;
 const UNLOCK_FADE = 1.2;
 const C5 = 523.2511;
 const PENTATONIC = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26];
+// D5: each play shifts every oscillator and noise of the sound by up to this many cents (70 cents is 4.1 %, under the 5 % the owner allowed).
+const JITTER_CENTS = 70;
 
 const db = (d) => Math.pow(10, d / 20);
 const unit = (v) => clamp(Number(v) || 0, 0, 1);
@@ -30,12 +32,16 @@ function createSilentAudio() {
     update() {},
     play() {},
     windmillTick() {},
+    setBeds() {},
+    dispose() {},
   };
 }
 
-export function createAudio(ctx) {
+// D5: `io` puts the synth on the game's one AudioContext: { context, events: the sfx bus input, beds: the ambient bus input }. The bus owns
+// mute, volume and the unlock, so the synth keeps no context, no mute fade and no suspend of its own; its limiter stays in front of each bus.
+export function createAudio(ctx, io) {
   const AC = typeof window !== 'undefined' ? window.AudioContext || window.webkitAudioContext : undefined;
-  if (!AC) return createSilentAudio();
+  if (!io && !AC) return createSilentAudio();
 
   const rng = mulberry32(AUDIO_SEED);
   const rand = (a, b) => a + (b - a) * rng();
@@ -53,6 +59,12 @@ export function createAudio(ctx) {
   let nextBird = -Infinity;
   let nextCricket = 0;
   let lastCreak = -Infinity;
+  let bedsOut = null; // D5: the gain every bed source feeds, so the beds can be taken away whole
+  let bedSources = [];
+  let bedsWanted = false;
+  let jitterCents = 0;
+  let disposed = false;
+  const timers = new Set();
   const bed = {};
   const voices = [];
 
@@ -121,15 +133,19 @@ export function createAudio(ctx) {
     s.buffer = buf;
     s.loop = true;
     s.start(0, offset);
+    bedSources.push(s);
     return s;
   }
 
   function buildBeds() {
+    const out = gainNode(1);
+    out.connect(beds);
+    bedsOut = out;
     bed.windFilter = filter('lowpass', 420, 0.6);
     bed.wind = gainNode(0);
     loopSource(brownBuf, 0).connect(bed.windFilter);
     bed.windFilter.connect(bed.wind);
-    bed.wind.connect(beds);
+    bed.wind.connect(out);
 
     const fallBand = filter('bandpass', 1400, 0.5);
     const fallLow = filter('lowpass', 3200, 0.707);
@@ -137,7 +153,7 @@ export function createAudio(ctx) {
     loopSource(whiteBuf, 1.3).connect(fallBand);
     fallBand.connect(fallLow);
     fallLow.connect(bed.waterfall);
-    bed.waterfall.connect(beds);
+    bed.waterfall.connect(out);
 
     const rainHigh = filter('highpass', 2000, 0.707);
     const rainLow = filter('lowpass', 9000, 0.707);
@@ -145,7 +161,7 @@ export function createAudio(ctx) {
     loopSource(whiteBuf, 2.7).connect(rainHigh);
     rainHigh.connect(rainLow);
     rainLow.connect(bed.rain);
-    bed.rain.connect(beds);
+    bed.rain.connect(out);
 
     // Crickets: 4.3 kHz carrier, amplitude 0.5 + 0.5 * pulse(38 Hz), gated into bursts.
     const carrier = ac.createOscillator();
@@ -162,43 +178,58 @@ export function createAudio(ctx) {
     carrier.connect(am);
     am.connect(bed.burst);
     bed.burst.connect(bed.crickets);
-    bed.crickets.connect(beds);
+    bed.crickets.connect(out);
     carrier.start();
     pulse.start();
+    bedSources.push(carrier, pulse);
   }
 
-  function build() {
-    try {
-      ac = new AC({ latencyHint: 'interactive' });
-    } catch {
-      try {
-        ac = new AC();
-      } catch {
-        ac = null;
-        return false;
-      }
-    }
+  // The compressor adds automatic makeup gain ((1 / curve(1.0)) ^ 0.6 = +3.4 dB for these settings); -4 dB of trim brings a
+  // full-scale input back to about -6.3 dBFS. Returns the limiter's input.
+  function limiterTo(dest) {
     const limiter = ac.createDynamicsCompressor();
     limiter.threshold.value = -6;
     limiter.knee.value = 0;
     limiter.ratio.value = 20;
     limiter.attack.value = 0.003;
     limiter.release.value = 0.12;
-    // The spec'd compressor adds automatic makeup gain ((1 / curve(1.0)) ^ 0.6 = +3.4 dB for
-    // these settings); -4 dB of trim brings a full-scale input back to about -6.3 dBFS.
     const trim = gainNode(db(-4));
-    master = gainNode(0);
+    limiter.connect(trim);
+    trim.connect(dest);
+    return limiter;
+  }
+
+  function build() {
+    if (io) {
+      ac = io.context;
+    } else {
+      try {
+        ac = new AC({ latencyHint: 'interactive' });
+      } catch {
+        try {
+          ac = new AC();
+        } catch {
+          ac = null;
+          return false;
+        }
+      }
+    }
     beds = gainNode(1);
     events = gainNode(1);
-    beds.connect(master);
-    events.connect(master);
-    master.connect(limiter);
-    limiter.connect(trim);
-    trim.connect(ac.destination);
+    if (io) {
+      // D5: the beds and the events each get a limiter in front of their bus; the bus owns the mute and the volume.
+      beds.connect(limiterTo(io.beds));
+      events.connect(limiterTo(io.events));
+    } else {
+      master = gainNode(0);
+      beds.connect(master);
+      events.connect(master);
+      master.connect(limiterTo(ac.destination));
+    }
 
     whiteBuf = makeWhite();
     brownBuf = makeBrown();
-    buildBeds();
+    if (!io) buildBeds();
     return true;
   }
 
@@ -216,6 +247,10 @@ export function createAudio(ctx) {
   // Fades the master to match mute/visibility, then suspends the context once it is silent.
   function applyState(dur) {
     if (!ac) return;
+    if (io) {
+      syncBeds(dur);
+      return;
+    }
     if (suspendTimer) {
       clearTimeout(suspendTimer);
       suspendTimer = 0;
@@ -228,6 +263,45 @@ export function createAudio(ctx) {
         suspendTimer = 0;
         if (ac && !audible() && ac.state === 'running') settle(ac.suspend());
       }, dur * 1000 + 60);
+    }
+  }
+
+  function later(fn, ms) {
+    const id = setTimeout(() => {
+      timers.delete(id);
+      fn();
+    }, ms);
+    timers.add(id);
+  }
+
+  // D5: stops the bed sources and drops their gain after a fade, so nothing of the beds keeps running.
+  function retireBeds(out, sources, dur) {
+    ramp(out.gain, 0, dur);
+    later(() => {
+      for (const s of sources) {
+        try {
+          s.stop();
+        } catch {
+          // already stopped
+        }
+      }
+      out.disconnect();
+    }, dur * 1000 + 60);
+  }
+
+  // D5: the beds exist while they are wanted and the tab is shown; leaving either takes them away whole.
+  function syncBeds(dur) {
+    const want = bedsWanted && audible() && !disposed;
+    if (want && !bedsOut) {
+      buildBeds();
+      bedsOut.gain.value = 0;
+      ramp(bedsOut.gain, 1, dur);
+    } else if (!want && bedsOut) {
+      const out = bedsOut;
+      const sources = bedSources;
+      bedsOut = null;
+      bedSources = [];
+      retireBeds(out, sources, dur);
     }
   }
 
@@ -295,6 +369,10 @@ export function createAudio(ctx) {
     v.nodes.push(src);
     v.sources.push(src);
     v.pending++;
+    if (jitterCents !== 0) {
+      if (src.detune) src.detune.value = jitterCents;
+      else if (src.playbackRate) src.playbackRate.value = Math.pow(2, jitterCents / 1200);
+    }
     src.onended = () => {
       v.pending--;
       if (v.pending <= 0) release(v);
@@ -560,6 +638,35 @@ export function createAudio(ctx) {
         blip(t + 0.1, 620);
       },
     ],
+    // D5, the one new sound: a soft answer to a right and to a wrong check. Quiet, short, from the pentatonic above.
+    [
+      'right',
+      (t) => {
+        const v = voice('right', events);
+        [2, 4].forEach((step, i) => {
+          const tn = t + i * 0.09;
+          const f = C5 * Math.pow(2, PENTATONIC[step] / 12);
+          const o = vOsc(v, 'triangle', f, tn, tn + 0.2);
+          const lp = vFilter(v, 'lowpass', 3200, 0.5);
+          const g = vGain(v, 0);
+          chain(o, lp, g, v.out);
+          env(g.gain, tn, 0.006, db(-25), 0.15);
+        });
+      },
+    ],
+    [
+      'wrong',
+      (t) => {
+        const v = voice('wrong', events);
+        const f = C5 / 2;
+        const o = vOsc(v, 'sine', f, t, t + 0.26);
+        o.frequency.setValueAtTime(f, t);
+        o.frequency.exponentialRampToValueAtTime(f * 0.94, t + 0.2);
+        const g = vGain(v, 0);
+        chain(o, g, v.out);
+        env(g.gain, t, 0.012, db(-24), 0.2);
+      },
+    ],
   ]);
 
   // ---------- beds ----------
@@ -607,11 +714,13 @@ export function createAudio(ctx) {
   // ---------- public API ----------
 
   function unlock() {
+    if (disposed) return;
     if (!ac) {
       if (!build()) return;
       applyState(UNLOCK_FADE);
       return;
     }
+    if (io) return; // D5: the bus resumes its own context
     if (audible() && ac.state !== 'running') settle(ac.resume());
   }
 
@@ -627,6 +736,10 @@ export function createAudio(ctx) {
   function update(dt, state) {
     // Param events queue up while the clock is frozen, so do nothing unless it is running.
     if (!ac || ac.state !== 'running') return;
+    if (io) {
+      syncBeds(UNLOCK_FADE);
+      if (!bedsOut) return;
+    }
     const e = state || ctx.env || {};
     const step = Number.isFinite(dt) ? clamp(dt, 0, 0.25) : 0;
     gustT += step;
@@ -660,13 +773,18 @@ export function createAudio(ctx) {
   }
 
   function play(name, opts) {
-    if (!ac || !audible()) return;
+    if (!ac || !audible() || disposed) return;
     const fn = sounds.get(name);
     if (!fn) return;
     const o = opts || {};
     const delay = Number.isFinite(o.delay) ? Math.max(0, o.delay) : 0;
-    reserve();
-    fn(ac.currentTime + 0.005 + delay, o);
+    jitterCents = io ? rand(-JITTER_CENTS, JITTER_CENTS) : 0;
+    try {
+      reserve();
+      fn(ac.currentTime + 0.005 + delay, o);
+    } finally {
+      jitterCents = 0;
+    }
   }
 
   function windmillTick() {
@@ -691,9 +809,25 @@ export function createAudio(ctx) {
     g.gain.exponentialRampToValueAtTime(db(-8) * 0.001, t + 0.18);
   }
 
-  if (typeof document !== 'undefined') {
-    document.addEventListener('visibilitychange', () => applyState(MUTE_FADE));
+  // D5: whether the beds run (the host calls update() only while the ambient bus is audible and the island is on screen).
+  function setBeds(on) {
+    bedsWanted = !!on;
+    if (ac) syncBeds(bedsWanted ? UNLOCK_FADE : MUTE_FADE);
   }
 
-  return { unlock, setMuted, isMuted, update, play, windmillTick };
+  // D5: the island or the page is gone: the beds and the voices stop, the visibility listener goes.
+  function dispose() {
+    if (disposed) return;
+    disposed = true;
+    bedsWanted = false;
+    if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onVisible);
+    if (!ac) return;
+    syncBeds(MUTE_FADE);
+    for (const v of voices.slice()) kill(v);
+  }
+
+  const onVisible = () => applyState(MUTE_FADE);
+  if (typeof document !== 'undefined') document.addEventListener('visibilitychange', onVisible);
+
+  return { unlock, setMuted, isMuted, update, play, windmillTick, setBeds, dispose };
 }

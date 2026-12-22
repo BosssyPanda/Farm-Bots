@@ -1,0 +1,6 @@
+{
+ "label": "fixture: a real engine run of a variant that writes the log with FileWriter without the append flag, so the total is right and the log check fails (contract v2, Archive Tower)",
+ "removedBy": "the real run transport on Archive Tower, when its kit screen opens",
+ "provenance": "real engine output, engineHash 4adf49aa217bb13b, run in run mode on a variant that writes the log with FileWriter without the append flag, so the total is right and the log check fails by the Archive Tower island thread, 2026-12-22; only the run part and the verdict's passed flag are kept. The file name in the call is the engine's random pick for that run.",
+ "sha256": "bd6d82566e815027407799709c863899f0b5c5bb3fa11483c0f1131f0d5f359e"
+}

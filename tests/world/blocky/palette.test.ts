@@ -162,6 +162,19 @@ describe("blocky palette", () => {
         "brass_lit",
         "hot_water",
         "steel_lit",
+        "ink_blue",
+        "ink_glint",
+        "parchment",
+        "oxblood",
+        "patina",
+        "ginkgo_gold",
+        "ginkgo_deep",
+        "cypress",
+        "book_green",
+        "book_blue",
+        "glow_teal",
+        "glow_amber",
+        "strata_slate",
       ]
     `);
     expect(BLOCK_NAMES[0]).toBe("air");

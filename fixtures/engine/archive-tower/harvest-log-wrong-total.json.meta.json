@@ -1,0 +1,6 @@
+{
+ "label": "fixture: a real engine run of a variant that adds 1 to every number it reads, so the returned total is wrong (contract v2, Archive Tower)",
+ "removedBy": "the real run transport on Archive Tower, when its kit screen opens",
+ "provenance": "real engine output, engineHash 4adf49aa217bb13b, run in run mode on a variant that adds 1 to every number it reads, so the returned total is wrong by the Archive Tower island thread, 2026-12-22; only the run part and the verdict's passed flag are kept. The file name in the call is the engine's random pick for that run.",
+ "sha256": "5465be41aeeccf303105e1237496beeacbe9e4a786cfbd9c9fb1a450bfc0247a"
+}

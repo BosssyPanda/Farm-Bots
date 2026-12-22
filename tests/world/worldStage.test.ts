@@ -154,9 +154,9 @@ describe("WorldStage: one canvas for the World Map and the islands", () => {
 
   it("mounts each island's contents fresh, in the same canvas: Home Farm in its block look, the rest as stand-ins", () => {
     const { go } = stageAt("/dev/island/home-farm");
-    go("/dev/island/archive-tower");
+    go("/dev/island/signal-lighthouse");
     go("/dev/island/home-farm");
-    expect(probe.islandMounts).toEqual(["blocky:home-farm", "archive-tower", "blocky:home-farm"]);
+    expect(probe.islandMounts).toEqual(["blocky:home-farm", "signal-lighthouse", "blocky:home-farm"]);
     expect(probe.canvasMounts).toBe(1);
   });
 
@@ -185,11 +185,11 @@ describe("WorldStage: one canvas for the World Map and the islands", () => {
 
   it("makes an island a focusable application, busy until it is drawn, with the run phase and insets", () => {
     probe.runPhase = "waiting" satisfies RunPhase;
-    stageAt("/dev/island/archive-tower");
-    const region = screen.getByRole("application", { name: islandSceneLabel("Archive Tower") });
+    stageAt("/dev/island/signal-lighthouse");
+    const region = screen.getByRole("application", { name: islandSceneLabel("Signal Lighthouse") });
     expect(region).toHaveAttribute("tabindex", "0");
     expect(region).toHaveAttribute("aria-busy", "false");
-    expect(islandProps()).toMatchObject({ islandId: "archive-tower", runPhase: "waiting", insets: NO_INSETS });
+    expect(islandProps()).toMatchObject({ islandId: "signal-lighthouse", runPhase: "waiting", insets: NO_INSETS });
   });
 
   it("draws Home Farm's approved block look on /dev/island/home-farm, framed clear of the kit's right inset", () => {
@@ -214,7 +214,7 @@ describe("WorldStage replays a reply only on its own island", () => {
 
   it("shows another island's empty start, and the map's, without playing anything", () => {
     probe.replay = { run: realHarvestRun(), islandId: "home-farm", key: "reply-1", autoplay: true } satisfies StageReplay;
-    const { go } = stageAt("/dev/island/archive-tower");
+    const { go } = stageAt("/dev/island/signal-lighthouse");
     expect(islandProps().replay.clock.frameCount).toBe(0);
     expect(islandProps().replay.clock.plot).toEqual({ width: FREE_PLOT_START.width, height: FREE_PLOT_START.height });
     expect(usePlaybackStore.getState().playing).toBe(false);

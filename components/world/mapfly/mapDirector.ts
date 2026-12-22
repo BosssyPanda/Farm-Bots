@@ -13,6 +13,7 @@ import { closeOrbit, createMapCam, type MapCam } from "./mapCam";
 import { blendPose, clamp, copyPose, easeInOutCubic, lerp, makePose, orbitPose, readCamera, smooth, writeCamera, type Orbit } from "./camPose";
 import { createFlightBossy, type FlightBossy } from "./flightBossy";
 import { createFlightFx, type FlightFx } from "./flightFx";
+import { collectFitPoints, fitClose, measureIsland, type FitPoints, type Measured } from "./mapFit";
 import { beginFlight, type FlightRun, type FlightStep } from "./flights";
 
 /** The camera's move between the map and an island's own page, in seconds (the brief). */
@@ -61,17 +62,37 @@ export interface MapDirector {
   hold(seconds: number | null): void;
   /** Dev pictures: the next island is held back this many seconds after the earliest time it could have been swapped in (null: no delay). */
   late(seconds: number | null): void;
+  /** Picture tools: the shown island's land measured on the window through the camera as it stands (null before an island is drawn). */
+  measure(width: number, height: number): Measured | null;
   readonly state: { readonly stage: Stage; readonly flightSeconds: number; readonly blend: number; readonly drawn: string | null };
   dispose(): void;
 }
 
 /** An island's close view for this window. */
 const closeMemo = new WeakMap<BlockyRuntime, { width: number; height: number; orbit: Orbit }>();
+const fitPoints = new WeakMap<BlockyRuntime, FitPoints | null>();
+
+/** The island's silhouette points, taken once from its built scene (null: the scene has no land to measure). */
+function pointsOf(runtime: BlockyRuntime): FitPoints | null {
+  let points = fitPoints.get(runtime);
+  if (points === undefined) {
+    points = collectFitPoints(runtime.scene);
+    fitPoints.set(runtime, points);
+  }
+  return points;
+}
+
+/** How the close views were made, for the picture tools: "fitted" from the island's own points, or "span" from the hero pose's number alone (an island whose scene shows no land). */
+export const closeHow: Record<string, "fitted" | "span"> = {};
+
 function closeOf(runtime: BlockyRuntime, width: number, height: number): Orbit {
   // Made once per island and window size, then reused (it is asked for every frame of an arrival); nobody changes the returned orbit.
   const memo = closeMemo.get(runtime);
   if (memo !== undefined && memo.width === width && memo.height === height) return memo.orbit;
-  const orbit = closeOrbit(heroPoseOf(blockySceneOf(runtime.islandId).camera), width, height);
+  const hero = heroPoseOf(blockySceneOf(runtime.islandId).camera);
+  const points = pointsOf(runtime);
+  closeHow[runtime.islandId] = points === null ? "span" : "fitted";
+  const orbit = points === null ? closeOrbit(hero, width, height) : fitClose(points, hero, width, height).orbit;
   closeMemo.set(runtime, { width, height, orbit });
   return orbit;
 }
@@ -239,6 +260,9 @@ export function createMapDirector(camera: PerspectiveCamera): MapDirector {
     },
     late(seconds) {
       lateBy = seconds;
+    },
+    measure(width, height) {
+      return current === null ? null : measureIsland(current.scene, camera, width, height);
     },
     hold(seconds) {
       held = seconds;

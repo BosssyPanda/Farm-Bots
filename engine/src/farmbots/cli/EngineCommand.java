@@ -22,10 +22,14 @@ import java.util.function.Supplier;
 
 /**
  * What every engine mode shares (blueprint D2, A4): read the request, run it, and write exactly one
- * envelope. The watchdog starts first, so the deadline counts from the engine's start: at the deadline
- * the mode's {@link #expire()} stops player code at its next engine call; at the deadline plus the grace
- * period the watchdog writes the mode's {@link #timeLimit()} envelope and halts. Request and engine
- * failures are infra_error: one stderr line and exit code 2. RunCommand (run mode) and DrillCommand
+ * envelope. The watchdog starts first but stays idle until the player's code starts (the marker line, see
+ * {@link #captured}): JVM boot, the request and the compiles never count against the player. From the marker the
+ * deadline is the later of the mode's deadline counted from the JVM's start and the marker plus
+ * {@link Limits#playerWindowMillis} (2 s in drill mode, 4 s in run mode); at the deadline the mode's
+ * {@link #expire()} stops player code at its next engine call; at the deadline plus the grace period the watchdog
+ * writes the mode's {@link #timeLimit()} envelope and halts. So a time_limit envelope always comes from after the
+ * marker; a runner that has to stop a JVM that never reached the marker answers infra_error itself. Request and
+ * engine failures are infra_error: one stderr line and exit code 2. RunCommand (run mode) and DrillCommand
  * (drill mode) supply the part between the validated request and the envelope.
  *
  * <p>Step 3 review outcomes, for every mode: the engine pins Locale.ROOT and UTC before it compiles
@@ -57,6 +61,7 @@ public abstract sealed class EngineCommand permits RunCommand, DrillCommand {
     private final long deadlineMillis;
     private final long graceMillis;
     private final OutputCap output = new OutputCap(Limits.MAX_STDOUT_BYTES);
+    private volatile Watchdog watchdog;
     private volatile long startNanos = START_UNKNOWN;
     private volatile String engineHash;
     private volatile RunRequest request;
@@ -80,7 +85,6 @@ public abstract sealed class EngineCommand permits RunCommand, DrillCommand {
 
     /** Runs the request at requestPath; returns the exit code of the envelope that was written. */
     public final int execute(String requestPath) {
-        Watchdog watchdog = null;
         try {
             // Before javac or player code runs: no message, case mapping, number format or time may follow the host.
             Locale.setDefault(Locale.ROOT);
@@ -92,15 +96,15 @@ public abstract sealed class EngineCommand permits RunCommand, DrillCommand {
             }
             long upNanos = Math.max(0, jvmStart.uptimeMillis()) * NANOS_PER_MILLI;
             startNanos = clock.nanoTime() - upNanos;
-            long deadline = startNanos + deadlineMillis * NANOS_PER_MILLI;
-            watchdog = Watchdog.start(clock, deadline, deadline + graceMillis * NANOS_PER_MILLI, this::expire, this::onGrace);
+            watchdog = Watchdog.startUnarmed(clock, this::expire, this::onGrace);
             return deliver(envelope(requestPath));
         } catch (RuntimeException | Error e) {
             // An engine failure, not the player's: report it as infra_error rather than crash without an envelope.
             return deliver(infra(ENGINE_CODE, "the engine failed: " + e));
         } finally {
-            if (watchdog != null) {
-                watchdog.cancel();
+            Watchdog running = watchdog;
+            if (running != null) {
+                running.cancel();
             }
         }
     }
@@ -143,7 +147,9 @@ public abstract sealed class EngineCommand permits RunCommand, DrillCommand {
      * code can still run after the program returns (an overridden getMessage(), a thread it started), and
      * its output must not reach fd 1. The PrintStream writes straight through to the cap, so nothing needs
      * flushing (a flush would wait on a lock player code can hold). First the rehearsal, at this shallow
-     * depth and on this thread, then the marker line, written and flushed before any player code runs.
+     * depth and on this thread, then the marker line, written and flushed before any player code runs. The marker
+     * is also what starts the deadline's clock for the player (the watchdog's arm): from here on the player has
+     * until the later of the mode's deadline from the JVM's start and the marker plus the player window.
      */
     final <T> T captured(Supplier<T> player) {
         Rehearsal.run();
@@ -152,6 +158,11 @@ public abstract sealed class EngineCommand permits RunCommand, DrillCommand {
         System.setErr(capture);
         errors.println(PLAYER_CODE_MARKER);
         errors.flush();
+        Watchdog running = watchdog;
+        if (running != null) {
+            running.arm(startNanos + deadlineMillis * NANOS_PER_MILLI, Limits.playerWindowMillis(deadlineMillis) * NANOS_PER_MILLI,
+                    graceMillis * NANOS_PER_MILLI);
+        }
         return player.get();
     }
 

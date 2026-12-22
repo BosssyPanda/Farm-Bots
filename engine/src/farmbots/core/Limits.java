@@ -28,7 +28,12 @@ public final class Limits {
     // Run mode budgets (AGENTS.md \u00A75.2 and \u00A75.3; blueprint D2).
     public static final int RUN_TICK_LIMIT = 5_000;
     public static final int RUN_STEP_LIMIT = 1_000_000;
-    /** Wall-clock deadline, counted from the engine's main(); after it every engine call stops the run. */
+    /**
+     * Wall-clock deadline of a run, counted from the JVM's start, but it never strikes before the player's code has
+     * started (the marker line, EngineCommand): from the marker the player has until the later of this deadline and
+     * {@link #playerWindowMillis} after the marker (4 s here), so a slow start (JVM boot, compiles) cannot use up the
+     * player's time. After the deadline every engine call stops the run.
+     */
     public static final long RUN_DEADLINE_MILLIS = 6_000;
     /** After deadline + grace the watchdog writes the time_limit envelope itself and halts the JVM. */
     public static final long WATCHDOG_GRACE_MILLIS = 250;
@@ -61,8 +66,21 @@ public final class Limits {
     public static final int PROBE_MAX_FRAMES = 128;
 
     // Drill mode (AGENTS.md \u00A75.2 budgets: the watchdog at 3 s, the runner's kill at 6 s).
-    /** Wall-clock deadline of a drill run, counted from the engine's main(); the grace period is run mode's. */
+    /**
+     * Wall-clock deadline of a drill run, counted from the JVM's start like run mode's, with the same rule: from the
+     * marker the player has until the later of this deadline and {@link #playerWindowMillis} after it (2 s here). The
+     * grace period is run mode's.
+     */
     public static final long DRILL_DEADLINE_MILLIS = 3_000;
+
+    /**
+     * The least time the player's code gets after the marker: two thirds of the mode's deadline, so 2,000 ms in drill
+     * mode (3 s) and 4,000 ms in run mode (6 s). A fast start changes nothing: the deadline from the JVM's start is
+     * then the later one.
+     */
+    public static long playerWindowMillis(long deadlineMillis) {
+        return deadlineMillis * 2 / 3;
+    }
 
     // Tick costs (AGENTS.md \u00A75.3; blueprint Budget row). Reads, scans and watches cost no ticks.
     public static final int MOVE_TICKS = 1;

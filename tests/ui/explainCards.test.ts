@@ -1,18 +1,58 @@
 import { describe, expect, it } from "vitest";
-import { EXPLAIN_CARDS, explainCardFor } from "@/lib/ui/explainCards";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { cardsFromRaw, type ExplainCard, type RawCard } from "@/lib/ui/explainCards";
+import { islandCards } from "@/lib/ui/islandCards";
 import { charParts, codeSize, groupOf, layoutGroup, placeMarks, wiresOf } from "@/lib/ui/explainLayout";
 
 const HOME_FARM_CONCEPTS = ["B1.1.1", "B1.1.2", "B1.1.3", "B1.1.4", "B2.1.1", "B2.1.2", "B2.1.3", "B2.1.4", "B2.3.1", "B2.3.2", "B2.3.3", "B2.3.4"];
+const CARD_DIR = join(process.cwd(), "lib/ui/cards");
+const ISLAND_FILES = readdirSync(CARD_DIR).filter((name) => name.endsWith(".json")).sort();
+/** Every card of every island's data file, as the island page hands them to the kit. */
+const EXPLAIN_CARDS: readonly ExplainCard[] = ISLAND_FILES.flatMap((name) => cardsFromRaw(JSON.parse(readFileSync(join(CARD_DIR, name), "utf8")) as RawCard[]));
+const BY_TOPIC = new Map(EXPLAIN_CARDS.map((card) => [card.topic, card]));
+const explainCardFor = (topic: string): ExplainCard | null => BY_TOPIC.get(topic) ?? null;
 
-describe("the 12 Bossy explains cards (design.md change 3)", () => {
-  it("are the 12 topics of Home Farm, 4 parts each, and no other island has one", () => {
-    expect(EXPLAIN_CARDS.map((card) => card.topic)).toEqual(HOME_FARM_CONCEPTS);
-    for (const card of EXPLAIN_CARDS) expect(card.parts).toHaveLength(4);
+describe("the Bossy explains cards (design.md change 3)", () => {
+  it("are 63 cards in 9 data files, one per island, each topic once, 2 to 4 parts each", async () => {
+    expect(ISLAND_FILES).toHaveLength(9);
+    expect(EXPLAIN_CARDS).toHaveLength(63);
+    expect(BY_TOPIC.size).toBe(63);
+    for (const card of EXPLAIN_CARDS) {
+      expect(card.parts.length).toBeGreaterThanOrEqual(2);
+      expect(card.parts.length).toBeLessThanOrEqual(4);
+    }
+    const home = await islandCards("home-farm");
+    expect(Object.keys(home)).toEqual(HOME_FARM_CONCEPTS);
+    expect(Object.keys(await islandCards("market-town")).sort()).toEqual(["B2.2.1", "B2.2.2", "B2.4.1", "B2.4.2", "B2.4.3"]);
     expect(explainCardFor("B2.3.3")?.title).toBe("The for loop");
-    expect(explainCardFor("B5.1.1")).toBeNull();
+    expect(explainCardFor("B9.9.9")).toBeNull();
   });
 
-  it("find every part in the code: the 3 that are not one stretch of text are a bracket, 3 words and 2 braces", () => {
+  it("hold the approved words: every part is found in its code, the sentences are not empty and carry no stray spaces", () => {
+    for (const card of EXPLAIN_CARDS) {
+      expect(card.title.trim()).toBe(card.title);
+      for (const part of card.parts) {
+        expect(part.say.trim()).toBe(part.say);
+        expect(part.say.length).toBeGreaterThan(5);
+        if (part.marks.length === 1) expect(card.code[part.marks[0]?.line ?? 0]?.slice(part.marks[0]?.from, part.marks[0]?.to)).toBe(part.part);
+      }
+    }
+  });
+
+  it("choose by hand the place of a part that stands twice in the code", () => {
+    const place = (topic: string, name: string) => {
+      const card = explainCardFor(topic);
+      return card?.parts.find((part) => part.part === name)?.marks[0];
+    };
+    expect(place("B2.2.1", "ArrayList<Integer>")).toEqual({ line: 0, from: 0, to: 18 });
+    expect(place("A1.3.6", "target")).toEqual({ line: 0, from: 4, to: 10 });
+    expect(place("A4.3.3", "actual")).toEqual({ line: 0, from: 6, to: 12 });
+    expect(place("A4.3.3", "predicted")).toEqual({ line: 1, from: 6, to: 15 });
+    expect(place("A4.3.4", "points")).toEqual({ line: 0, from: 6, to: 12 });
+  });
+
+  it("keep the Home Farm shapes: the 3 that are not one stretch of text are a bracket, 3 words and 2 braces", () => {
     const both = explainCardFor("B2.3.1")?.parts[3];
     expect(both?.part).toBe("Both lines");
     expect(both?.marks).toEqual([]);

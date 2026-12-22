@@ -14,7 +14,7 @@ import type { CameraRequest } from "@/lib/stores/cockpit";
 import type { SkyValues } from "@/lib/stores/sky";
 import { createBlockyEnv, type BlockyEnv } from "./blockyEnv";
 import { replayWorldOf } from "./blockyReplay";
-import { createCameraRequests, returnToHero, type CameraRequests } from "./cameraRequests";
+import { createCameraRequests, returnToField, returnToHero, type CameraRequests } from "./cameraRequests";
 import { hasLiveWork } from "./islandFrames";
 import { createSkyFollower, type SkyFollower } from "./skyFollower";
 import { createVictory, type Victory } from "./blockyVictory";
@@ -57,6 +57,11 @@ export interface BlockyRuntime {
   syncReplay(clock: ReplayClock, reduced: boolean, call: boolean): void;
   /** The kit's Tour and Reset view (cameraRequests.ts): the first request seen is the baseline, then each new id moves once. */
   cameraRequest(request: CameraRequest | null, reduced: boolean): void;
+  /**
+   * A lesson step or challenge opened (true) or the screen left (false): while open the camera never drifts and a run's
+   * end brings it back to the field close-up, not the hero pose. Turning it on takes the close-up (the rig cuts under reduced motion).
+   */
+  holdField(on: boolean): void;
   /** The kit's Sky popover (skyFollower.ts): the first values at once, then each change, cut under reduced motion. */
   applySky(values: SkyValues, reduced: boolean): void;
   /** A passed run's end: the sample's win (blockyVictory.ts): win pose, fireworks, Bossy's loop and cheer. */
@@ -112,6 +117,8 @@ function trackPointer(canvas: HTMLCanvasElement, pointer: WorldPointer, ledger: 
 export interface RuntimeStart {
   readonly plot: PlotSize | null;
   readonly instantView: boolean;
+  /** A lesson step or challenge is open as the island is built: it opens in the field close-up, no glide-in. */
+  readonly fieldView: boolean;
 }
 
 export function startBlockyRuntime(three: BlockyThree, scene: IslandScene, payload: IslandPayload, module: IslandWorldModule, start: RuntimeStart): BlockyRuntime {
@@ -127,12 +134,15 @@ export function startBlockyRuntime(three: BlockyThree, scene: IslandScene, paylo
   const rig = createRig(ctx);
   ctx.rig = rig;
   const victory = createVictory({ bus: ctx.bus, timeline: ctx.timeline, bossy: world.bossy, rig });
+  // While a lesson step or challenge is open the camera holds the field close-up (design.md change 1).
+  const view = { field: start.fieldView };
+  rig.holdStill(view.field);
   const unwire = [
     ctx.bus.on("run:start", () => rig.focusField()),
     ctx.bus.on("run:start", () => victory.reset()),
     ctx.bus.on("run:win", () => rig.pullBackWin()),
   ];
-  const replay = replayDriverFor(ctx, world, (plot) => module.fieldOf(payload, plot), { victory, rig });
+  const replay = replayDriverFor(ctx, world, (plot) => module.fieldOf(payload, plot), { victory, rig, view });
   const tick = (dt: number): void => {
     time.dt = dt;
     time.t += dt;
@@ -148,17 +158,19 @@ export function startBlockyRuntime(three: BlockyThree, scene: IslandScene, paylo
   for (let i = 0; i < WARM_UP.ticks; i += 1) tick(WARM_UP.dt);
   time.frame = 0;
   const free = (): FreeReport => freeRuntime({ ctx, world, rig, env, listeners, unwire });
-  const handle = runtimeHandle({ islandId: payload.islandId, ctx, world, rig, env, time, tick, replay, victory, camera: createCameraRequests(rig), sky: createSkyFollower(env), free });
-  handle.openView(start.instantView);
+  const handle = runtimeHandle({ islandId: payload.islandId, ctx, world, rig, env, time, tick, replay, victory, camera: createCameraRequests(rig), sky: createSkyFollower(env), view, free });
+  if (start.fieldView) rig.pose("field", { instant: true });
+  else handle.openView(start.instantView);
   return handle;
 }
 
 /**
  * The run's frames on this world: the field re-laid when a run's plot differs from the one it has. A method
  * challenge's reply: Bossy's arms come down, nothing else moves. Back to ready (the replay gone after a run):
- * Bossy's arms come down and the camera returns to the hero pose, a cut under reduced motion.
+ * Bossy's arms come down and the camera returns to the hero pose, a cut under reduced motion, or to the field close-up
+ * while a lesson step or challenge is open.
  */
-function replayDriverFor(ctx: HostContext, world: BlockyWorld, fieldOf: (plot: PlotSize) => WorldField, home: { victory: Victory; rig: Rig }): ReplayDriver {
+function replayDriverFor(ctx: HostContext, world: BlockyWorld, fieldOf: (plot: PlotSize) => WorldField, home: { victory: Victory; rig: Rig; view: FieldHold }): ReplayDriver {
   const field = ctx.field;
   if (field === undefined) throw new Error("the world wrote no field, so a run has nowhere to play");
   const setPlot = (plot: PlotSize): void => {
@@ -166,10 +178,16 @@ function replayDriverFor(ctx: HostContext, world: BlockyWorld, fieldOf: (plot: P
   };
   const onReady = (reduced: boolean): void => {
     home.victory.reset();
-    returnToHero(home.rig, reduced);
+    if (home.view.field) returnToField(home.rig);
+    else returnToHero(home.rig, reduced);
   };
   const onIdle = (): void => home.victory.reset();
   return createReplayDriver(replayWorldOf({ bus: ctx.bus, world, field, setPlot, onIdle, onReady }));
+}
+
+/** Whether a lesson step or challenge is open, shared by the runtime's camera moves. */
+interface FieldHold {
+  field: boolean;
 }
 
 interface RuntimeParts {
@@ -184,6 +202,7 @@ interface RuntimeParts {
   readonly victory: Victory;
   readonly camera: CameraRequests;
   readonly sky: SkyFollower;
+  readonly view: FieldHold;
   readonly free: () => FreeReport;
 }
 
@@ -219,6 +238,12 @@ function runtimeHandle(parts: RuntimeParts): BlockyRuntime {
     syncReplay: (clock, reduced, call) => parts.replay.sync(clock, parts.time.t, reduced, call),
     win: (reduced) => parts.victory.win(reduced),
     cameraRequest: (request, reduced) => parts.camera.take(request, reduced),
+    holdField(on) {
+      const opened = on && !parts.view.field;
+      parts.view.field = on;
+      rig.holdStill(on);
+      if (opened) returnToField(rig);
+    },
     applySky: (values, reduced) => {
       parts.sky.follow(values, reduced, parts.time.t);
     },

@@ -25,6 +25,7 @@ import { BLOCKY_CANVAS } from "@/components/world/host/blockyCanvas";
 import { LazyBlockyContents, LazyIslandContents, LazyMapContents } from "./lazyContents";
 import {
   useStageCameraRequest,
+  useStageFieldView,
   useStageMapHighlight,
   useStageReplay,
   useStageReplyPassed,
@@ -57,6 +58,8 @@ interface StageState {
   readonly callReply: boolean;
   /** The kit's latest Tour or Reset view request, for the block island's rig. */
   readonly cameraRequest: CameraRequest | null;
+  /** A lesson step or challenge is open: the block island's camera holds the field close-up. */
+  readonly fieldView: boolean;
   /** The kit's Sky popover values, for the block island's light. */
   readonly sky: SkyValues;
   readonly replay: IslandReplay;
@@ -87,9 +90,10 @@ function useStageState(view: StageShown): StageState {
   const runPhase = useStageRunPhase();
   const passed = useStageReplyPassed();
   const cameraRequest = useStageCameraRequest();
+  const fieldView = useStageFieldView();
   const sky = useStageSky();
   const callReply = (stageRun.run?.call ?? null) !== null;
-  return { islandId, look, activity, reducedMotion, webgl, insets, highlighted, suggested, runPhase, passed, callReply, cameraRequest, sky, replay, island, mapReady, onMapReady: setMapReady };
+  return { islandId, look, activity, reducedMotion, webgl, insets, highlighted, suggested, runPhase, passed, callReply, cameraRequest, fieldView, sky, replay, island, mapReady, onMapReady: setMapReady };
 }
 
 /** The area the docked panels leave visible; the 2D board and the pin note sit inside it. */
@@ -115,6 +119,7 @@ function BlockyContents({ stage, islandId }: { readonly stage: StageState; reado
       replyPassed={stage.passed}
       callReply={stage.callReply}
       cameraRequest={stage.cameraRequest}
+      fieldView={stage.fieldView}
       sky={stage.sky}
       onReady={stage.island.onReady}
     />

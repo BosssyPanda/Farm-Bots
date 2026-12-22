@@ -43,6 +43,7 @@ import { useSaveSnapshot } from "@/lib/ui/saveHooks";
 import { KIT_ISLAND_COPY } from "./copy";
 import { CELEBRATION_PLANK, markedLinesOf, plankOf, printoutOf, resultRows, statusOf } from "./kitProps";
 import { useClipboardInsets } from "./useClipboardInsets";
+import { usePublishFieldView } from "@/components/screens/useWorldInsets";
 import { useKitRun, type KitRun } from "./useKitRun";
 import { useNextChallenge } from "./useNextChallenge";
 import { useOpenChallenge } from "./useOpenChallenge";
@@ -288,6 +289,7 @@ export function KitIslandScreen({ island, challenges, challengeParam, kitKind, o
   // A pass keeps the fold it had while running through the celebration, and while its card is open.
   const fold = useClipboardFold({ busy: model.run.kind === "running" || model.results !== null, root });
   useClipboardInsets(root, fold.folded);
+  usePublishFieldView(objective.id);
   useKitKeys(model, run, panels, fold, results);
   const file = useEditorFile(objective.id, opening ?? objective.starter);
   const code = useClipboard(model, file, panels, fold, stampOf(kitKind));

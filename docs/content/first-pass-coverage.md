@@ -87,20 +87,20 @@ Every Workshop challenge is several files: a fixed driver `Strategy.java` (liste
 | Code | Concept (our words) | Class | Need | Status |
 |---|---|---|---|---|
 | B2.5.1 | Read and write text files (Scanner, FileWriter, BufferedReader) | B | N1 file sandbox | written (harvest-log, 6 steps; engine side done 2026-12-22) |
-| A3.1.1 | Relational databases: features, benefits, limits | B | N2 SQL runtime | blocked |
-| A3.2.1 | Database schemas: conceptual, logical, physical | B | N2 | blocked |
-| A3.2.2 | Entity relationship diagrams | B | N2 | blocked |
-| A3.2.3 | Data types in relational tables | B | N2 | blocked |
-| A3.2.4 | Build tables linked by keys | B | N2 | blocked |
-| A3.2.5 | Normal forms: 1NF, 2NF, 3NF | B | N2 | blocked |
-| A3.2.6 | Normalise a database to 3NF | B | N2 | blocked |
-| A3.2.7 | When to denormalise | B | N2 | blocked |
-| A3.3.1 | SQL data definition and data manipulation statements | B | N2 | blocked |
-| A3.3.2 | SQL queries across two tables (SELECT, JOIN, WHERE, GROUP BY, ORDER BY) | B | N2 | blocked |
-| A3.3.3 | SQL to insert, update and delete | B | N2 | blocked |
-| A3.3.4 | SQL aggregate functions (HL) | B | N2 | blocked |
-| A3.3.5 | Database views (HL) | B | N2 | blocked |
-| A3.3.6 | Transactions and ACID (HL) | B | N2 | blocked |
+| A3.1.1 | Relational databases: features, benefits, limits | B | N2 SQL runtime | written (record-and-rename, 6 steps; sql verify passes 2026-12-22; no SQL screen yet) |
+| A3.2.1 | Database schemas: conceptual, logical, physical | B | N2 | written (build-the-crop-table, 6 steps; sql verify passes 2026-12-22; no SQL screen yet) |
+| A3.2.2 | Entity relationship diagrams | B | N2 | written (who-worked-where, 6 steps; sql verify passes 2026-12-22; no SQL screen yet) |
+| A3.2.3 | Data types in relational tables | B | N2 | written (typed-sale-table, 6 steps; sql verify passes 2026-12-22; no SQL screen yet) |
+| A3.2.4 | Build tables linked by keys | B | N2 | written (helpers-and-shifts, 6 steps; sql verify passes 2026-12-22; no SQL screen yet) |
+| A3.2.5 | Normal forms: 1NF, 2NF, 3NF | B | N2 | written (same-fact-everywhere, 6 steps; sql verify passes 2026-12-22; no SQL screen yet) |
+| A3.2.6 | Normalise a database to 3NF | B | N2 | written (split-the-job-book, 6 steps; sql verify passes 2026-12-22; no SQL screen yet) |
+| A3.2.7 | When to denormalise | B | N2 | written (keep-every-copy-true, 6 steps; sql verify passes 2026-12-22; no SQL screen yet) |
+| A3.3.1 | SQL data definition and data manipulation statements | B | N2 | written (season-setup, 6 steps; sql verify passes 2026-12-22; no SQL screen yet) |
+| A3.3.2 | SQL queries across two tables (SELECT, JOIN, WHERE, GROUP BY, ORDER BY) | B | N2 | written (harvest-report, 6 steps; sql verify passes 2026-12-22; no SQL screen yet) |
+| A3.3.3 | SQL to insert, update and delete | B | N2 | written (season-cleanup, 6 steps; sql verify passes 2026-12-22; no SQL screen yet) |
+| A3.3.4 | SQL aggregate functions (HL) | B | N2 | written (patch-averages, 6 steps; sql verify passes 2026-12-22; no SQL screen yet) |
+| A3.3.5 | Database views (HL) | B | N2 | written (two-views, 6 steps; sql verify passes 2026-12-22; no SQL screen yet) |
+| A3.3.6 | Transactions and ACID (HL) | B | N2 | written (night-shift, 6 steps; sql verify passes 2026-12-22; no SQL screen yet) |
 
 ## Signal Lighthouse (5)
 

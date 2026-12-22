@@ -1,0 +1,12 @@
+{
+  "id": "A3.3.2/fill",
+  "kind": "fill",
+  "concept": "A3.3.2",
+  "title": "Join the Tables",
+  "goal": "Show each harvest with its patch name, biggest first. Fill the 2 blanks.",
+  "blanks": [
+    { "accepted": ["JOIN", "INNER JOIN"], "otherwise": "A query that reads 2 tables names the second one after a joining word." },
+    { "accepted": ["id"], "otherwise": "The harvest's patch_id matches one column of patch. It is the column that names each patch." }
+  ],
+  "orderBy": [{ "col": 1, "dir": "desc" }]
+}

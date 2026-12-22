@@ -39,6 +39,7 @@ import {
   stepEnginePayload,
 } from "./steps.mjs";
 import { browserCrossProblems, browserStepStyleProblems, keyProblems } from "./browser-steps.mjs";
+import { sqlIslands, sqlLintProblems } from "./sql.mjs";
 import { buildPlan, parseArgs, prepareTool, renderProblem, runTool, selectObjectives, toolFailure, writePlan } from "./tool.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -221,6 +222,10 @@ export async function lint({ root = ROOT, objectives = [], islands = [], pass = 
   if (objectives.length === 0 && islands.length === 0) {
     // Across-step and answer-key checks need the whole repo: a selection would see half of an island.
     browserProblems.push(...browserCrossProblems(browser), ...keyProblems(content, { requireKeys }));
+  }
+  if (objectives.length === 0 && islands.length === 0) {
+    // SQL content (scripts/content/sql.mjs) has no JVM step: the whole repo's SQL is checked with the rest.
+    browserProblems.push(...sqlIslands(root).flatMap((island) => sqlLintProblems(root, island).map((message) => `sql: ${message}`)));
   }
   const tool = prepareTool({ root, env });
   const planFile = join(root, "build", "content-tool", "plan-lint.json");

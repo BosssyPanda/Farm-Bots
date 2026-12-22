@@ -1,0 +1,36 @@
+{
+  "challenges": {
+    "harvest-report": {
+      "hash": "27e8c776fe0a152b",
+      "rows": 4
+    }
+  },
+  "steps": {
+    "A3.3.2/fill": {
+      "hash": "312731e8132eec95",
+      "rows": 15
+    },
+    "A3.3.2/fix": {
+      "hash": "7d21374397322489",
+      "rows": 2
+    },
+    "A3.3.2/predict": {
+      "answer": 5,
+      "hash": "813bcb8e1db45e7e"
+    },
+    "A3.3.2/tweak": {
+      "hash": "16d588767b628ba1",
+      "rows": 1
+    },
+    "A3.3.2/watch": {
+      "columns": 3,
+      "hash": "562f691ddf178cf0",
+      "rows": 4
+    },
+    "A3.3.2/write": {
+      "hash": "1a36720d159eab75",
+      "rows": 1
+    }
+  },
+  "v": 1
+}

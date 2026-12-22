@@ -1,0 +1,15 @@
+{
+  "id": "A3.3.2/fix",
+  "kind": "fix",
+  "concept": "A3.3.2",
+  "title": "Match the Right Columns",
+  "goal": "List the Pumpkin harvests with the name of the patch each came from, biggest first.",
+  "symptom": "Some patch names are missing, and the names beside the bushels belong to other patches.",
+  "bugLines": [3],
+  "hints": [
+    "Read the JOIN line. It says which column of harvest matches which column of patch.",
+    "A harvest points at its patch with one column. The JOIN line uses a different column of harvest.",
+    "JOIN patch ON harvest.________ = patch.id"
+  ],
+  "orderBy": [{ "col": 1, "dir": "desc" }]
+}

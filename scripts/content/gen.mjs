@@ -34,6 +34,7 @@ import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { checksClass, islandPackage, loadContent } from "./lib.mjs";
 import { browserStepClientBody } from "./browser-steps.mjs";
+import { sqlOutputs } from "./sql.mjs";
 import { SERVER_KINDS, stepCatalogEntry, stepClientBody, stepEnginePayload } from "./steps.mjs";
 
 export { loadContent };
@@ -505,6 +506,8 @@ export function generateContent({ root = ROOT, check = false } = {}) {
     [CHALLENGES_PATH, renderCatalog(buildChallenges(catalog, content))],
     [STEP_INDEX_PATH, renderStepIndex(content)],
     ...Object.entries(bodies),
+    // SQL concepts live apart from the Java content (scripts/content/sql.mjs) and add only their own files.
+    ...sqlOutputs(root),
   ];
   const stale = outputs.filter(([rel, text]) => !sameText(join(root, rel), text));
   // A body file for an island that no longer has steps is stale too: it would serve steps the registry lacks.

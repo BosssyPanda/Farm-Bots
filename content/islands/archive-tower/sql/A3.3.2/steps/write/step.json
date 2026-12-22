@@ -1,0 +1,13 @@
+{
+  "id": "A3.3.2/write",
+  "kind": "write",
+  "concept": "A3.3.2",
+  "title": "Write a Join",
+  "goal": "Write a query for the name of each patch that had a Pumpkin harvest. Each name shows once, from A to Z.",
+  "hints": [
+    "Both tables are needed: the crop is in harvest, and the name is in patch. Join them first.",
+    "Start with SELECT patch.name FROM patch JOIN harvest. Then add WHERE for the crop. GROUP BY makes each name show once. ORDER BY sorts A to Z.",
+    "SELECT patch.name\nFROM patch\nJOIN harvest ON harvest.patch_id = patch.________\nWHERE harvest.crop = '________'\nGROUP BY patch.name\nORDER BY patch.name"
+  ],
+  "orderBy": [{ "col": 0, "dir": "asc" }]
+}

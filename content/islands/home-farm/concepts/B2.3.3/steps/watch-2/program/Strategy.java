@@ -5,7 +5,7 @@ for (int i = 0; i < wheatCount; i++) {
     drone.moveEast();
 }
 drone.watch("cornCount", cornCount);
-// cornCount is 0, so i < cornCount is false at once.
+// 0 < cornCount is false at once.
 for (int i = 0; i < cornCount; i++) {
     drone.plant(Crop.CORN);
     drone.moveEast();

@@ -11,6 +11,7 @@ import { setMotionOverride, setTextScale } from "@/lib/stores/settings";
 import { FakeResizeObserver } from "./lib/fakeResizeObserver";
 import { resetShellState, stubShellGlobals } from "./lib/shellEnv";
 
+vi.mock("next/font/local", () => ({ default: (options: { readonly variable?: string }) => ({ className: "nf", variable: options.variable ?? "v", style: { fontFamily: "x" } }) }));
 vi.mock("@/lib/audio/bus", () => ({ getAudioBus: () => ({ playSfx: () => undefined, unlock: async () => "running" }) }));
 vi.mock("@/components/screens/worldStage", () => import("./lib/worldStageMock"));
 

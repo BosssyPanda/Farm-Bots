@@ -77,8 +77,8 @@ export interface CockpitState {
   readonly fieldView: boolean;
   /**
    * The tiles of the visible field the last run got wrong, as plain data (engine run.wrongTiles), published at the
-   * end of a failed run and cleared when the next run starts or the screen is left; null for none. The world draws
-   * nothing from it yet: the look is the founder's.
+   * end of a failed run (once its replay has ended) and cleared when the code changes, the next run starts or the screen
+   * is left; null for none. The world draws a pale frame and a see-through crop on each (host/fieldLooks.ts).
    */
   readonly wrongTiles: ReadonlyArray<WrongTile> | null;
   /** The tiles the open lesson question names (from its own answer choices), or null: they get the orange frame with their number pair. */

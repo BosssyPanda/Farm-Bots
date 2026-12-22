@@ -1,4 +1,4 @@
-// Ported as written from the founder-approved look sample (look-samples commit 6362a5d, shared/camera.js). Changes: D0. To re-sync: copy the file again and re-apply the named changes.
+// Ported as written from the founder-approved look sample (look-samples commit 6362a5d, shared/camera.js). Changes: D0, D10. To re-sync: copy the file again and re-apply the named changes.
 // Orbit camera rig: owns ctx.camera and all pointer / wheel input on ctx.canvas.
 import * as THREE from 'three';
 import { Tweens, clamp, ease } from './util.mjs';
@@ -28,9 +28,9 @@ const FAR = 2000;
 
 // Width kept clear on the right until the page reports the code card's real size (its folded tab + gap).
 const CARD_RESERVE_PX = 44 + 16;
-const FIELD = { cx: 0, cy: 0.5, cz: 5, halfW: 7, halfD: 5, elevation: 50 * DEG, fillW: 0.78, fillH: 0.7 };
+const HOME_FIELD = { cx: 0, cy: 0.5, cz: 5, halfW: 7, halfD: 5, elevation: 50 * DEG, fillW: 0.78, fillH: 0.7 };
 
-const POSES = {
+const HOME_POSES = {
   hero: { tx: 0.15, ty: 4, tz: 0.35, distance: 104, azimuth: 25 * DEG, elevation: 9 * DEG, span: 48 },
   windmill: { tx: -11, ty: 7.5, tz: -8, distance: 34, azimuth: 28 * DEG, elevation: 13 * DEG },
   under: { tx: 0, ty: -8, tz: 0, distance: 70, azimuth: 40 * DEG, elevation: -14 * DEG },
@@ -38,10 +38,10 @@ const POSES = {
   wide: { tx: 0, ty: 0, tz: 0, distance: 120, azimuth: 15 * DEG, elevation: 22 * DEG, span: 48 },
 };
 const GLIDE_START = { tx: 0, ty: -6, tz: 0, distance: 100, azimuth: -55 * DEG, elevation: -10 * DEG };
-const WIN_POSE = { tx: 0, ty: 0, tz: 0, distance: 96, azimuth: 5 * DEG, elevation: 16 * DEG, span: 48 };
+const HOME_WIN_POSE = { tx: 0, ty: 0, tz: 0, distance: 96, azimuth: 5 * DEG, elevation: 16 * DEG, span: 48 };
 // Share of the free width (the window minus the code card) a whole-island view may fill.
 const SPAN_FILL = 0.86;
-const TOUR = ['hero', 'windmill', 'field', 'waterfall', 'under', 'wide', 'hero'];
+const HOME_TOUR = ['hero', 'windmill', 'field', 'waterfall', 'under', 'wide', 'hero'];
 const TOUR_MOVE = 3.2;
 const TOUR_HOLD = 1.6;
 
@@ -53,9 +53,25 @@ const shortestDelta = (from, to) => {
 // Two incommensurate sines: smooth, non-repeating-looking wobble in [-1, 1].
 const wobble = (t, a, b, phase) => (Math.sin(t * a + phase) + 0.5 * Math.sin(t * b + phase * 2.3)) / 1.5;
 
+// D10: another island's poses (look-samples commit 3541bc7 adds rig.setIsland; here the tables are per rig, not module state,
+// so one page can open Home Farm after Market Town). `island` = { poses, field, win, tour } in the forms of the constants above;
+// every part is optional and `poses` replaces the whole set. Home Farm passes none, so its numbers are untouched.
+function applyIsland(tables, island) {
+  if (island.poses) {
+    for (const k of Object.keys(tables.POSES)) delete tables.POSES[k];
+    Object.assign(tables.POSES, island.poses);
+  }
+  if (island.field) Object.assign(tables.FIELD, island.field);
+  if (island.win) Object.assign(tables.WIN_POSE, island.win);
+  if (island.tour) tables.TOUR.splice(0, tables.TOUR.length, ...island.tour);
+}
+
 export function createRig(ctx) {
   const { camera, canvas, scene } = ctx;
   const reduced = !!ctx.reducedMotion;
+  const tables = { POSES: { ...HOME_POSES }, FIELD: { ...HOME_FIELD }, WIN_POSE: { ...HOME_WIN_POSE }, TOUR: [...HOME_TOUR] };
+  if (ctx.island) applyIsland(tables, ctx.island);
+  const { POSES, FIELD, WIN_POSE, TOUR } = tables;
 
   const goal = { tx: 0, ty: 0, tz: 0, distance: 78, azimuth: 0, elevation: 30 * DEG };
   const cur = { tx: 0, ty: 0, tz: 0, distance: 78, azimuth: 0, elevation: 30 * DEG };
@@ -596,6 +612,12 @@ export function createRig(ctx) {
   update(0);
 
   return {
+    setIsland(island) {
+      applyIsland(tables, island);
+      copyState(goal, POSES.hero);
+      copyState(cur, POSES.hero);
+      update(0);
+    },
     update,
     pose,
     glideIn,

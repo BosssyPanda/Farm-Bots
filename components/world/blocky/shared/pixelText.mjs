@@ -1,5 +1,4 @@
-// New file (look options for the beginner fixes, development only until one is picked). A 3 x 5 block font for numbers
-// and letters laid flat in the world: each lit pixel is a small plain-colour box, runs along a row merged into one box.
+// A 3 x 5 block font for the tile numbers and letters, laid flat in the world: each lit pixel is a small plain-colour box, runs along a row merged into one box.
 // Units are metres, like the rest of the overlay files in shared/.
 
 const G = {

@@ -1,0 +1,181 @@
+/**
+ * The two looks the founder picked for the field in use (2026-12-22), drawn over whatever field the island has now:
+ * - Numbers plus frames: wooden pegs with the column numbers along the near edge and the row numbers at the west edge, and
+ *   an orange frame with its number pair on each tile the open question names (the stage passes `asked`, from the step's own
+ *   answer choices, and nothing once the step is solved).
+ * - Frame plus crop: after a run that did not pass, once its replay has ended, a pale frame and a see-through crop on each
+ *   tile the run got wrong (the stage passes `wrong`, the engine's run.wrongTiles); Bossy shrugs once. They stay until the
+ *   screen sends none (the player changed the code or pressed Run).
+ * The field comes from `ctx.field` each frame (place, size and ground height `y`), so a lesson strip or a re-laid plot works the
+ * same; nothing is drawn while no field is in use, and everything is freed with the island.
+ */
+import { createShrug, type Shrug } from "@/components/world/blocky/shared/bossyShrug.mjs";
+import { createMissedMarks, type MissedMarks } from "@/components/world/blocky/shared/tileMissed.mjs";
+import { buildFieldNumbers } from "@/components/world/blocky/shared/tileNumbers.mjs";
+import type { Tweens } from "@/components/world/blocky/shared/util.mjs";
+import { toGeometry } from "@/components/world/blocky/voxels.mjs";
+import type { BlockyMaterials } from "@/components/world/blocky/materials.mjs";
+import type { WrongTile } from "@/lib/runner/contract";
+import { Group, Mesh } from "three";
+import type { Object3D, Scene } from "three";
+
+/** The field the island has now: its north-west corner in metres, its size in tiles, and its ground height. */
+export interface LooksField {
+  readonly x0: number;
+  readonly z0: number;
+  readonly cols: number;
+  readonly rows: number;
+  readonly y?: number;
+}
+
+/** A tile the open question names (column x, row y). */
+export interface AskedTile {
+  readonly x: number;
+  readonly y: number;
+}
+
+/** What the stage tells the looks, each time any of it changes. */
+export interface LooksInput {
+  /** A lesson step or a challenge is open on a farm field. */
+  readonly inUse: boolean;
+  readonly asked: ReadonlyArray<AskedTile> | null;
+  readonly wrong: ReadonlyArray<WrongTile> | null;
+  /** No run is on the field, so Bossy stands where he started (he hovers while tiles are framed). */
+  readonly resting: boolean;
+}
+
+export interface FieldLooks {
+  set(input: LooksInput): void;
+  /** Each frame, after the world's update. */
+  update(dt: number): void;
+  /** Something still moves (a shrug, Bossy's hover): the frame loop keeps going. */
+  readonly busy: boolean;
+  free(): void;
+}
+
+export interface FieldLooksParts {
+  readonly scene: Scene;
+  readonly world: { readonly bossy: { readonly root: Object3D } };
+  readonly tweens: Tweens;
+  readonly reduced: boolean;
+  /** `ctx.field`, read each frame: it is the lesson strip's or the plot's, and may be absent. */
+  readonly field: () => LooksField | undefined;
+}
+
+/** Bossy hovers this high over the field while tiles are framed, so his body never stands over a pair. */
+export const HOVER_METRES = 1;
+const HOVER_RATE = 5;
+
+/** The tiles that lie on the field (a choice may name a tile the step's field does not have). */
+export function tilesOnField<T extends { readonly x: number; readonly y: number }>(field: LooksField, tiles: ReadonlyArray<T>): T[] {
+  return tiles.filter((tile) => Number.isInteger(tile.x) && Number.isInteger(tile.y) && tile.x >= 0 && tile.y >= 0 && tile.x < field.cols && tile.y < field.rows);
+}
+
+/** The frames the question gets: its tiles on the field, except those the wrong run marks (the missed frame is never hidden). */
+export function framesFor(field: LooksField, asked: ReadonlyArray<AskedTile> | null, wrong: ReadonlyArray<WrongTile> | null): AskedTile[] {
+  if (asked === null) return [];
+  const missed = new Set((wrong ?? []).map((tile) => `${tile.x},${tile.y}`));
+  return tilesOnField(field, asked).filter((tile) => !missed.has(`${tile.x},${tile.y}`));
+}
+
+/** Whether a farm field is in use: a step or challenge is open and the island has a field for it (Home Farm's, or a lesson step's strip). */
+export function fieldInUse(islandId: string, fieldView: boolean, lessonField: boolean): boolean {
+  return fieldView && (islandId === "home-farm" || lessonField);
+}
+
+const sig = (field: LooksField, key: string): string => `${field.x0},${field.z0},${field.cols},${field.rows},${field.y ?? 0}|${key}`;
+const keyOf = (tiles: ReadonlyArray<{ readonly x: number; readonly y: number }>): string => tiles.map((tile) => `${tile.x}.${tile.y}`).join(";");
+
+function materialsOf(world: object): Pick<BlockyMaterials, "block" | "bit"> {
+  const materials = (world as { materials?: Partial<Pick<BlockyMaterials, "block" | "bit">> }).materials;
+  if (materials?.block === undefined || materials.bit === undefined) throw new TypeError("the island's world has no block and bit materials, so the field looks cannot be drawn");
+  return { block: materials.block, bit: materials.bit };
+}
+
+export function createFieldLooks(parts: FieldLooksParts): FieldLooks {
+  const { scene, world, tweens, reduced } = parts;
+  const materials = materialsOf(world);
+  const root = new Group();
+  root.name = "field-looks";
+  scene.add(root);
+  const shrug: Shrug = createShrug(world.bossy.root, { reduced });
+  let input: LooksInput = { inUse: false, asked: null, wrong: null, resting: true };
+  let numbers: { readonly mesh: Mesh; readonly sig: string } | null = null;
+  let missed: { readonly marks: MissedMarks; readonly sig: string } | null = null;
+  let shrugFor: ReadonlyArray<WrongTile> | null = null;
+  let hover = 0;
+  let hoverGoal = 0;
+  let freed = false;
+
+  const dropNumbers = (): void => {
+    if (numbers === null) return;
+    numbers.mesh.removeFromParent();
+    numbers.mesh.geometry.dispose();
+    numbers = null;
+  };
+  const dropMissed = (): void => {
+    missed?.marks.dispose();
+    missed = null;
+  };
+
+  function layNumbers(field: LooksField, frames: ReadonlyArray<AskedTile>): void {
+    const next = sig(field, keyOf(frames));
+    if (numbers?.sig === next) return;
+    dropNumbers();
+    const mesh = new Mesh(toGeometry(buildFieldNumbers(field, frames).toArrays()), materials.block);
+    mesh.name = "field-numbers";
+    // Never in the fence's or a tree's shadow: the digits stay bright wherever the sun is blocked.
+    mesh.receiveShadow = false;
+    mesh.userData.noPick = true;
+    mesh.position.y = field.y ?? 0;
+    root.add(mesh);
+    numbers = { mesh, sig: next };
+  }
+
+  function layMissed(field: LooksField, wrong: ReadonlyArray<WrongTile>): void {
+    const tiles = tilesOnField(field, wrong);
+    const next = sig(field, `${tiles.map((tile) => `${tile.x}.${tile.y}.${tile.crop}`).join(";")}`);
+    if (missed?.sig === next) return;
+    dropMissed();
+    if (tiles.length === 0) return;
+    const marks = createMissedMarks({ materials, tweens, field });
+    marks.group.position.y = field.y ?? 0;
+    marks.show(tiles);
+    root.add(marks.group);
+    missed = { marks, sig: next };
+  }
+
+  return {
+    set(next) {
+      // A failed run's tiles arrive as a new list: the shrug plays once for each (never under reduced motion).
+      if (next.wrong !== null && next.wrong !== shrugFor && next.inUse && !reduced) shrug.play();
+      shrugFor = next.wrong;
+      input = next;
+    },
+    update(dt) {
+      if (freed) return;
+      const field = parts.field();
+      const usable = input.inUse && field !== undefined && field.cols > 0 && field.rows > 0;
+      const frames = usable ? framesFor(field, input.asked, input.wrong) : [];
+      if (usable) layNumbers(field, frames);
+      else dropNumbers();
+      if (usable && input.wrong !== null) layMissed(field, input.wrong);
+      else dropMissed();
+      hoverGoal = input.resting && frames.length > 0 ? 1 : 0;
+      hover = reduced ? hoverGoal : hover + (hoverGoal - hover) * Math.min(1, dt * HOVER_RATE);
+      if (Math.abs(hoverGoal - hover) < 0.002) hover = hoverGoal;
+      shrug.update(dt);
+      // After the world's own update has set Bossy for this frame (it assigns his height there, never accumulates).
+      world.bossy.root.position.y += HOVER_METRES * hover;
+    },
+    get busy() {
+      return shrug.playing || hover !== hoverGoal;
+    },
+    free() {
+      freed = true;
+      dropNumbers();
+      dropMissed();
+      root.removeFromParent();
+    },
+  };
+}

@@ -4,7 +4,7 @@
  */
 import { useMemo } from "react";
 import type { IslandId } from "@/components/world/islands/registry";
-import { selectCameraRequest, selectFieldPlot, selectFieldView, selectMapHighlight, selectWorldInsets, useCockpitStore, type CameraRequest } from "@/lib/stores/cockpit";
+import { selectAskedTiles, selectCameraRequest, selectFieldPlot, selectFieldView, selectMapHighlight, selectWorldInsets, selectWrongTiles, useCockpitStore, type AskedTile, type CameraRequest } from "@/lib/stores/cockpit";
 import {
   selectRunPhase,
   selectStageReplay,
@@ -14,6 +14,7 @@ import {
   type StageReplay,
 } from "@/lib/stores/session";
 import { selectSkyCycle, selectSkyTime, selectSkyWeather, useSkyStore, type SkyValues } from "@/lib/stores/sky";
+import type { WrongTile } from "@/lib/runner/contract";
 import type { PlotSize } from "@/lib/sim/types";
 import type { WorldInsets } from "./insets";
 
@@ -53,6 +54,16 @@ export function useStageFieldView(): boolean {
 /** The tiles the open lesson step uses (its own field), or null for the island's whole field. */
 export function useStageFieldPlot(): PlotSize | null {
   return useCockpitStore(selectFieldPlot);
+}
+
+/** The tiles the open lesson question names (they get the orange frame with their pair), or null. */
+export function useStageAskedTiles(): ReadonlyArray<AskedTile> | null {
+  return useCockpitStore(selectAskedTiles);
+}
+
+/** The tiles the last failed run got wrong, once its replay has ended (a pale frame and crop each), or null. */
+export function useStageWrongTiles(): ReadonlyArray<WrongTile> | null {
+  return useCockpitStore(selectWrongTiles);
 }
 
 /** The kit's Sky popover values, one object while they stay the same. */

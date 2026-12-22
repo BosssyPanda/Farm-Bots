@@ -19,12 +19,14 @@ import { useReducedMotion } from "@/components/world/scene/useReducedMotion";
 import { WorldCanvas } from "@/components/world/scene/WorldCanvas";
 import { WORLD_STRINGS as S, islandSceneLabel } from "@/components/world/worldStrings";
 import type { ReplayRun } from "@/lib/sim/types";
-import type { CameraRequest } from "@/lib/stores/cockpit";
+import type { WrongTile } from "@/lib/runner/contract";
+import type { AskedTile, CameraRequest } from "@/lib/stores/cockpit";
 import type { SkyValues } from "@/lib/stores/sky";
 import type { WorldInsets } from "./insets";
 import { useBlockyMaxDpr } from "@/components/world/host/useBlockyQuality";
 import { LazyBlockyContents, LazyIslandContents, LazyMapContents } from "./lazyContents";
 import {
+  useStageAskedTiles,
   useStageCameraRequest,
   useStageFieldPlot,
   useStageFieldView,
@@ -35,6 +37,7 @@ import {
   useStageSky,
   useStageSuggestedNext,
   useStageWorldInsets,
+  useStageWrongTiles,
 } from "./stageInputs";
 import { stageRunFor } from "./stageRun";
 import type { IslandLook, StageShown } from "./stageView";
@@ -64,6 +67,11 @@ interface StageState {
   readonly cameraRequest: CameraRequest | null;
   /** A lesson step or challenge is open: the block island's camera holds the field close-up. */
   readonly fieldView: boolean;
+  /** The open lesson step has a field of its own (the lesson strip stands one on an island without a farm field). */
+  readonly lessonField: boolean;
+  /** The tiles the open question names and the tiles the last failed run got wrong (the field looks, host/fieldLooks.ts). */
+  readonly askedTiles: ReadonlyArray<AskedTile> | null;
+  readonly wrongTiles: ReadonlyArray<WrongTile> | null;
   /** The kit's Sky popover values, for the block island's light. */
   readonly sky: SkyValues;
   readonly replay: IslandReplay;
@@ -86,6 +94,8 @@ function useStageState(view: StageShown): StageState {
   const stageRun = stageRunFor(islandId, stageReplay);
   const fieldView = useStageFieldView();
   const fieldPlot = useStageFieldPlot();
+  const askedTiles = useStageAskedTiles();
+  const wrongTiles = useStageWrongTiles();
   // With no run on the stage, a lesson step's own field is what the island tills (an empty plot of that size), from the first frame.
   const emptyPlot = stageRun.run === null && fieldView ? fieldPlot : null;
   const replayKey = emptyPlot === null ? stageRun.key : `${stageRun.key}:${emptyPlot.width}x${emptyPlot.height}`;
@@ -101,7 +111,7 @@ function useStageState(view: StageShown): StageState {
   const cameraRequest = useStageCameraRequest();
   const sky = useStageSky();
   const callReply = (stageRun.run?.call ?? null) !== null;
-  return { islandId, look, activity, reducedMotion, webgl, insets, highlighted, suggested, runPhase, passed, callReply, reply: stageRun.run, cameraRequest, fieldView, sky, replay, island, mapReady, onMapReady: setMapReady };
+  return { islandId, look, activity, reducedMotion, webgl, insets, highlighted, suggested, runPhase, passed, callReply, reply: stageRun.run, cameraRequest, fieldView, lessonField: fieldPlot !== null, askedTiles, wrongTiles, sky, replay, island, mapReady, onMapReady: setMapReady };
 }
 
 /** The area the docked panels leave visible; the 2D board and the pin note sit inside it. */
@@ -131,6 +141,9 @@ function BlockyContents({ stage, islandId }: { readonly stage: StageState; reado
       reply={stage.reply}
       cameraRequest={stage.cameraRequest}
       fieldView={stage.fieldView}
+      lessonField={stage.lessonField}
+      askedTiles={stage.askedTiles}
+      wrongTiles={stage.wrongTiles}
       sky={stage.sky}
       onReady={stage.island.onReady}
     />

@@ -1,5 +1,4 @@
-// New file (look options for the beginner fixes, development only until one is picked). A ring of low plain-colour
-// blocks around one 1 m tile, used by the "asked tile" and "missed tile" options. Units are metres.
+// A ring of low plain-colour blocks around one 1 m tile, used by the asked-tile frames and the missed-tile frames. Units are metres.
 
 /**
  * The ring's blocks: 5 along each of the top and bottom sides and 3 between them down each of the other two, with a

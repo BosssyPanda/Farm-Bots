@@ -1,7 +1,7 @@
-// New file (look options for the beginner fixes, development only until one is picked). The marks for tiles that
-// should have a crop after a run and do not: "missed-1" a pale ring of low blocks, "missed-2" the ring and a pale
-// see-through copy of the crop that should stand there. (The third look of the first round, a paper flag with the
-// crop's name, was dropped.) Plain-colour boxes in the island's palette, metres; no glow, no glass, no red, nothing that shakes.
+// The tiles a wrong run missed (founder pick 2026-12-22, "Frame plus crop"): a pale frame of low blocks and a pale
+// see-through copy of the crop that should stand on each tile (a tile that should be empty has the frame only). Plain-colour
+// boxes in the island's palette, metres; no glow, no red, nothing that shakes. The marks are built for one field and
+// stay until clear() or dispose().
 
 import * as THREE from 'three';
 import { toGeometry } from '../voxels.mjs';
@@ -9,16 +9,13 @@ import { GeoBuilder, paletteColor } from '../voxels-core.mjs';
 import { createField } from '../bits.mjs';
 import { addTileRing } from './tileRing.mjs';
 
-export const MISSED_OPTIONS = Object.freeze({
-  'missed-1': 'Pale outline',
-  'missed-2': 'Outline and ghost crop',
-});
-
 const RING = { color: 'cream', y: 0.012, height: 0.09, thick: 0.105 };
 const GHOST = { opacity: 0.78, pale: 0.28, stage: 3 };
+const BLOCK_METRES = 0.5;
+
 function ringGeometry(tiles, field) {
   const builder = new GeoBuilder();
-  for (const { c, r } of tiles) addTileRing(builder, { x: field.x0 + c + 0.5, z: field.z0 + r + 0.5, ...RING });
+  for (const { x, y } of tiles) addTileRing(builder, { x: field.x0 + x + 0.5, z: field.z0 + y + 0.5, ...RING });
   return builder.empty ? null : toGeometry(builder.toArrays());
 }
 
@@ -29,14 +26,14 @@ function createGhost(materials, tweens, field) {
   material.onBeforeCompile = materials.bit.onBeforeCompile;
   material.customProgramCacheKey = () => 'blocky2-bit-ghost';
   Object.assign(material, { transparent: true, opacity: GHOST.opacity, depthWrite: false });
-  const crops = createField(material, { bx0: field.x0 * 2, bz0: field.z0 * 2, cols: field.cols, rows: field.rows, y: 0 }, tweens);
+  const crops = createField(material, { bx0: field.x0 / BLOCK_METRES, bz0: field.z0 / BLOCK_METRES, cols: field.cols, rows: field.rows, y: 0 }, tweens);
   crops.clear();
   crops.update();
   crops.mesh.visible = false;
   crops.mesh.renderOrder = 4;
   const cream = paletteColor('cream');
   const show = (tiles) => {
-    const at = new Set(tiles.map(({ c, r }) => `${c},${r}`));
+    const at = new Set(tiles.map(({ x, y }) => `${x},${y}`));
     crops.preset((c, r) => (at.has(`${c},${r}`) ? GHOST.stage : 0));
     crops.update();
     const colors = crops.mesh.instanceColor.array;
@@ -45,46 +42,47 @@ function createGhost(materials, tweens, field) {
     crops.mesh.visible = tiles.length > 0;
   };
   const group = new THREE.Group();
-  group.scale.setScalar(0.5);
+  group.scale.setScalar(BLOCK_METRES);
   group.add(crops.mesh);
-  return { group, show, hide: () => show([]), dispose: () => { crops.mesh.geometry.dispose(); crops.mesh.dispose(); material.dispose(); } };
+  return { group, show, dispose: () => { crops.mesh.geometry.dispose(); crops.mesh.dispose(); material.dispose(); } };
 }
 
 /**
- * The option's marks as a group of the scene's own (metres). `show(tiles)`: [{ c, r, crop }] the tiles that missed;
- * `clear()` takes them away; `dispose()` frees what the marks hold.
+ * The marks for one field as a group of the scene's own (metres, from the field's ground up; the caller places the group
+ * at that height). `show(tiles)`: [{ x, y, crop }] the tiles that ended wrong, `crop` the name of the crop that should stand
+ * there (NONE: nothing should); `clear()` takes them away; `dispose()` frees what the marks hold.
  */
-export function createMissedMarks({ option, materials, tweens, field }) {
-  if (!MISSED_OPTIONS[option]) throw new Error(`unknown missed option "${option}"`);
+export function createMissedMarks({ materials, tweens, field }) {
   const group = new THREE.Group();
-  group.name = `look-${option}`;
-  const ghost = option === 'missed-2' ? createGhost(materials, tweens, field) : null;
-  if (ghost) group.add(ghost.group);
-  let shown = [];
+  group.name = 'missed-tiles';
+  const ghost = createGhost(materials, tweens, field);
+  group.add(ghost.group);
+  let ring = null;
   const clear = () => {
-    for (const child of shown) {
-      child.removeFromParent();
-      child.traverse((o) => o.geometry?.dispose());
+    if (ring) {
+      ring.removeFromParent();
+      ring.geometry.dispose();
+      ring = null;
     }
-    shown = [];
-    ghost?.hide();
-  };
-  const add = (object) => {
-    group.add(object);
-    shown.push(object);
+    ghost.show([]);
   };
   return {
     group,
     show(tiles) {
       clear();
-      const ring = ringGeometry(tiles, field);
-      if (ring) add(new THREE.Mesh(ring, materials.block));
-      ghost?.show(tiles);
+      const geometry = ringGeometry(tiles, field);
+      if (geometry) {
+        ring = new THREE.Mesh(geometry, materials.block);
+        ring.name = 'missed-frames';
+        ring.userData.noPick = true;
+        group.add(ring);
+      }
+      ghost.show(tiles.filter((tile) => tile.crop !== 'NONE'));
     },
     clear,
     dispose() {
       clear();
-      ghost?.dispose();
+      ghost.dispose();
       group.removeFromParent();
     },
   };

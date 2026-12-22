@@ -14,6 +14,12 @@ import type { WrongTile } from "@/lib/runner/contract";
 import tokens from "@/lib/design/tokens.json";
 import type { PlotSize } from "@/lib/sim/types";
 
+/** A tile (column x, row y) of the field in use. */
+export interface AskedTile {
+  readonly x: number;
+  readonly y: number;
+}
+
 export const COCKPIT_COLUMNS = ["left", "right"] as const;
 export type CockpitColumn = (typeof COCKPIT_COLUMNS)[number];
 
@@ -75,6 +81,8 @@ export interface CockpitState {
    * nothing from it yet: the look is the founder's.
    */
   readonly wrongTiles: ReadonlyArray<WrongTile> | null;
+  /** The tiles the open lesson question names (from its own answer choices), or null: they get the orange frame with their number pair. */
+  readonly askedTiles: ReadonlyArray<AskedTile> | null;
   /** The tiles the open lesson step uses (its own field); null for the island's whole field. Only meaningful while fieldView is true. */
   readonly fieldPlot: PlotSize | null;
 }
@@ -90,6 +98,7 @@ const INITIAL_COCKPIT: CockpitState = {
   cameraRequest: null,
   fieldView: false,
   wrongTiles: null,
+  askedTiles: null,
   fieldPlot: null,
 };
 
@@ -168,6 +177,15 @@ export function setWrongTiles(wrongTiles: ReadonlyArray<WrongTile> | null): void
   useCockpitStore.setState((state) => (state.wrongTiles === wrongTiles ? state : { wrongTiles }));
 }
 
+/** The open question's named tiles (null: none, or the step is solved). A list with the same tiles keeps the stored one. */
+export function setAskedTiles(askedTiles: ReadonlyArray<AskedTile> | null): void {
+  useCockpitStore.setState((state) => {
+    const was = state.askedTiles;
+    if (was === askedTiles || (was !== null && askedTiles !== null && was.length === askedTiles.length && was.every((tile, i) => tile.x === askedTiles[i]?.x && tile.y === askedTiles[i]?.y))) return state;
+    return { askedTiles };
+  });
+}
+
 /** The open lesson step's own field (null: the island's whole field); the stage tills it from the first frame. The same size keeps the stored object. */
 export function setFieldPlot(fieldPlot: PlotSize | null): void {
   useCockpitStore.setState((state) => {
@@ -212,6 +230,11 @@ export function selectFieldView(state: CockpitState): boolean {
 /** For [world]'s stage: the tiles the last failed run got wrong (x, y and the goal's crop, NONE for empty), or null. */
 export function selectWrongTiles(state: CockpitState): ReadonlyArray<WrongTile> | null {
   return state.wrongTiles;
+}
+
+/** For [world]'s stage: the tiles the open question names, or null. */
+export function selectAskedTiles(state: CockpitState): ReadonlyArray<AskedTile> | null {
+  return state.askedTiles;
 }
 
 /** For [world]'s stage: the tiles the open lesson step uses, or null for the whole field. */

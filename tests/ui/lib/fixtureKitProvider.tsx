@@ -17,7 +17,7 @@ import { FixtureRunKitProvider } from "@/lib/ui/run/FixtureRunKitProvider";
 import { LiveRunKitProvider } from "@/lib/ui/run/LiveRunKitProvider";
 
 /** What the island page hands the kit for Home Farm (lib/ui/islandCards.ts), so a screen test sees the topics' cards. */
-const HOME_FARM_CARDS = Object.fromEntries(cardsFromRaw(homeFarmCards as readonly RawCard[]).map((card) => [card.topic, card]));
+const HOME_FARM_CARDS = Object.fromEntries(cardsFromRaw(homeFarmCards as unknown as readonly RawCard[]).map((card) => [card.topic, card]));
 
 export function FixtureKitWrapper({ children }: { readonly children: ReactNode }): ReactElement {
   return (

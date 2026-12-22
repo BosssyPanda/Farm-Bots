@@ -1,0 +1,73 @@
+{
+  "id": "A2.3.3/write",
+  "kind": "write",
+  "concept": "A2.3.3",
+  "title": "Cut Into Packets",
+  "wrapper": "none",
+  "goal": "The method packetOf returns the number of the packet that holds an item. Each packet holds packetSize items, and the first packet is number 0. Write 1 line: set packet.",
+  "hints": [
+    "Cutting a count into groups of packetSize is a division. How many whole groups come before item?",
+    "Divide item by packetSize. Java drops the fraction, and the whole number is the number of the packet.",
+    "packet = item ________ packetSize;"
+  ],
+  "features": [],
+  "maxLines": 3,
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "packetOf",
+      "params": [
+        "int",
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int",
+          "min": 20,
+          "max": 60
+        },
+        {
+          "kind": "int",
+          "min": 2,
+          "max": 8
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600,
+    "pinned": {
+      "1": {
+        "args": [
+          30,
+          7
+        ]
+      },
+      "2": {
+        "args": [
+          44,
+          5
+        ]
+      }
+    }
+  },
+  "fakes": [
+    {
+      "name": "multiplies",
+      "why": "Multiplies instead of dividing, so the packet number is far too big.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "leftover",
+      "why": "Uses the leftover of the division instead of the number of whole packets.",
+      "fails": "matches-goal"
+    }
+  ]
+}

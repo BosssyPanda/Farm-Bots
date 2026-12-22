@@ -1,0 +1,55 @@
+{
+  "id": "cloud-stack",
+  "title": "Cloud Stack",
+  "goal": "Pick the cloud service that fits the control.",
+  "ib": {
+    "primary": "A1.1.9",
+    "subskills": [
+      "count the layers each service type leaves to the customer",
+      "count the layers the provider manages",
+      "pick the service type that gives enough control"
+    ]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    {
+      "kind": "requiresMethod",
+      "method": "customerLayers",
+      "params": [
+        "int"
+      ],
+      "returns": "int",
+      "caller": "harness"
+    },
+    {
+      "kind": "requiresMethod",
+      "method": "providerLayers",
+      "params": [
+        "int"
+      ],
+      "returns": "int",
+      "caller": "harness"
+    },
+    {
+      "kind": "requiresMethod",
+      "method": "chooseService",
+      "params": [
+        "int"
+      ],
+      "returns": "int",
+      "caller": "harness"
+    }
+  ],
+  "roots": [],
+  "hints": [
+    "Look at what each service gives the customer. IaaS leaves layers 1, 2 and 3, PaaS leaves layer 3 and SaaS leaves none. Count the layers for one service first.",
+    "customerLayers can use an if for each service. providerLayers is 4 minus the customer's layers. For chooseService, loop over services 2 and 3 and keep the last one that still leaves enough layers.",
+    "public int providerLayers(int service) {\n    return ________ - customerLayers(________);\n}"
+  ],
+  "starter": {
+    "fails": "customer-right"
+  },
+  "fakes": []
+}

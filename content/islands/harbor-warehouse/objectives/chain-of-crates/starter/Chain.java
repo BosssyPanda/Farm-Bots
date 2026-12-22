@@ -1,5 +1,5 @@
 // Build the loading chain. A chain is known by its first node (head); an empty chain is null.
-// Each method gets the head and returns a head. Write the four methods so they link and unlink nodes.
+// Each method gets the head and returns a head. Write the 4 methods so they link and unlink nodes.
 public class Chain {
     // Put a new node holding value in front of the chain and return the new head.
     // addFirst(null, 4) returns a node holding 4.

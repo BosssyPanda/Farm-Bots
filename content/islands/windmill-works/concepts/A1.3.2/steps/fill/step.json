@@ -1,0 +1,76 @@
+{
+  "id": "A1.3.2/fill",
+  "kind": "fill",
+  "concept": "A1.3.2",
+  "title": "Minutes of One User",
+  "wrapper": "none",
+  "goal": "The method usage returns the minutes that 1 user ran. Fill the blanks: how to compare the owner, what to add and what to return.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "usage",
+    "params": [
+      "int[]",
+      "int[]",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        0,
+        1,
+        0,
+        2,
+        1
+      ],
+      [
+        5,
+        3,
+        4,
+        2,
+        6
+      ],
+      1
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "=="
+      ],
+      "wrong": [
+        {
+          "form": "=",
+          "reason": "A single = stores a value. To ask if 2 values are equal, use the sign made of 2 equals."
+        }
+      ],
+      "otherwise": "Ask if the job's owner is the user. Which sign tests that 2 numbers are equal?"
+    },
+    {
+      "accepted": [
+        "minutes[i]"
+      ],
+      "wrong": [
+        {
+          "form": "owner[i]",
+          "reason": "owner[i] says who ran the job, not for how long. The time sits in the other array."
+        }
+      ],
+      "otherwise": "Add the minutes this job ran. They sit in the minutes array, at place i."
+    },
+    {
+      "accepted": [
+        "total"
+      ],
+      "wrong": [
+        {
+          "form": "0",
+          "reason": "That throws the sum away. Return the variable that holds the total."
+        }
+      ],
+      "otherwise": "Return the variable that holds the minutes added up."
+    }
+  ]
+}

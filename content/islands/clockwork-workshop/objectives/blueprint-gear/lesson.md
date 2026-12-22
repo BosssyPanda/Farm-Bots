@@ -21,7 +21,7 @@ The workshop draws every machine on paper before it builds it. Here is the drawi
 - turn(times) adds times to the turns made.
 - teethPassed() is teeth times turns. A gear with 12 teeth that turned 3 times passes 36 teeth.
 
-The starter has every member as an empty shell, so getTeeth() gives 0. Add the two private attributes and make the methods use them.
+The starter has every member as an empty shell, so getTeeth() gives 0. Add the 2 private attributes and make the methods use them.
 
 ## Lesson: Class diagrams (UML) (B3.1.2)
 
@@ -31,13 +31,13 @@ A workshop plans on paper first. A drawing of a class shows everyone the parts b
 
 ### Explain
 
-A **UML class diagram** is a drawing of a class. UML stands for Unified Modeling Language, a standard way to draw software. A class is drawn as a box with three parts, from top to bottom:
+A **UML class diagram** is a drawing of a class. UML stands for Unified Modeling Language, a standard way to draw software. A class is drawn as a box with 3 parts, from top to bottom:
 
 - the **name** of the class,
 - the **attributes**: the data each object keeps,
 - the **methods**: what each object can do.
 
-Two signs mark who may use a member. A minus sign (-) means **private**: only the class itself can use it. A plus sign (+) means **public**: any code can use it.
+2 signs mark who may use a member. A minus sign (-) means **private**: only the class itself can use it. A plus sign (+) means **public**: any code can use it.
 
 Each member has a fixed way of being written:
 

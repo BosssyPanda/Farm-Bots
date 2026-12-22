@@ -7,7 +7,7 @@ public class Strategy {
         return 0;
     }
 
-    // Return how many different labels are in at least one of the two lists.
+    // Return how many different labels are in at least one of the 2 lists.
     // either({1, 2, 2, 3}, {2, 3, 3, 4}) is 4.
     public int either(int[] first, int[] second) {
         return 0;

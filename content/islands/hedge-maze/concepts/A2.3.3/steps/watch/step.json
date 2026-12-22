@@ -1,0 +1,12 @@
+{
+  "id": "A2.3.3/watch",
+  "kind": "watch",
+  "concept": "A2.3.3",
+  "title": "Rebuild the Message",
+  "wrapper": "strategy-body",
+  "goal": "4 packets arrive out of order. Each carries a sequence number and some data. Watch Bossy rebuild the message in order and plant wheat for each part. Bossy starts on (0, 0).",
+  "field": {
+    "width": 6,
+    "height": 1
+  }
+}

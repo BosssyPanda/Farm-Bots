@@ -16,7 +16,7 @@
   "readOnly": ["Strategy.java"],
   "hints": [
     "Read the class diagram box by box. The top box is the name, the middle box lists the attributes and the bottom box lists the methods. A minus sign means private and a plus sign means public. Each attribute is written name: type.",
-    "Turn the middle box into two private variables, teeth and turns. The constructor stores its argument in the teeth variable, and inside it this.teeth is the variable while teeth is the parameter. turn(times) adds times to turns. The getters return the variables, and teethPassed() multiplies the teeth by the turns.",
+    "Turn the middle box into 2 private variables, teeth and turns. The constructor stores its argument in the teeth variable, and inside it this.teeth is the variable while teeth is the parameter. turn(times) adds times to turns. The getters return the variables, and teethPassed() multiplies the teeth by the turns.",
     "public class Gear {\n    private int teeth;\n    private int turns;\n\n    public Gear(int teeth) {\n        this.teeth = ________;\n    }\n\n    public void turn(int times) {\n        turns = ________ + times;\n    }\n\n    public int teethPassed() {\n        return ________ * turns;\n    }\n}"
   ],
   "starter": { "fails": "gear-right" },

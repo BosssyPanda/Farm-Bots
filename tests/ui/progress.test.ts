@@ -19,7 +19,7 @@ const ORDER = [
   "hedge-maze",
   "observatory",
 ];
-const TOTAL_CONCEPTS = 77;
+const TOTAL_CONCEPTS = 112;
 
 /** A deep copy of a fixture with one edit, for the broken-fixture cases. */
 function broken<T>(fixture: T, edit: (copy: Record<string, unknown>) => void): unknown {
@@ -58,7 +58,8 @@ describe("progress accessor (lib/ui/progress.ts)", () => {
 
   it("finds one island's progress and refuses an unknown id", () => {
     expect(islandProgress("market-town").conceptsTotal).toBe(5);
-    expect(islandProgress("hedge-maze").concepts.map((concept) => concept.code)).toEqual(["B2.4.4", "B2.4.5"]);
+    expect(islandProgress("hedge-maze").concepts).toHaveLength(16);
+    expect(islandProgress("hedge-maze").concepts.slice(-2).map((concept) => concept.code)).toEqual(["B2.4.4", "B2.4.5"]);
     expect(() => islandProgress("atlantis" as never)).toThrow(RangeError);
   });
 

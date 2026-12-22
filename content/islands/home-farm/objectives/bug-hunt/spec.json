@@ -15,7 +15,7 @@
   "roots": [],
   "hints": [
     "Look at which tiles the loop visits: does it read every tile of the row, starting with the first one? Then look at what happens to a run of R that is still going when the row ends: where does it get compared with best?",
-    "Make a trace table for the row \"RRU\" and another for \"URR\", with the columns i, tile, run and best. Fill it in by following the code exactly, then write down what you expected. The first row where the two differ points at a bug.",
+    "Make a trace table for the row \"RRU\" and another for \"URR\", with the columns i, tile, run and best. Fill it in by following the code exactly, then write down what you expected. The first row where the 2 differ points at a bug.",
     "public int longestRun(String row) {\n    int best = 0;\n    int run = 0;\n    for (int i = ________; i < row.length(); i++) {\n        if (row.charAt(i) == 'R') {\n            run = run + 1;\n        } else {\n            if (run > best) {\n                best = run;\n            }\n            run = 0;\n        }\n    }\n    if (________ > ________) {\n        best = run;\n    }\n    return best;\n}"
   ],
   "starter": { "fails": "run-right" },

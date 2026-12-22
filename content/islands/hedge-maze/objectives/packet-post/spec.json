@@ -1,0 +1,58 @@
+{
+  "id": "packet-post",
+  "title": "Packet Post",
+  "goal": "Cut a message into packets and rebuild it.",
+  "ib": {
+    "primary": "A2.3.3",
+    "subskills": [
+      "cut data into packets",
+      "put packets back in order by sequence number",
+      "find the first packet that never arrived"
+    ]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    {
+      "kind": "requiresMethod",
+      "method": "packetOf",
+      "params": [
+        "int",
+        "int"
+      ],
+      "returns": "int",
+      "caller": "harness"
+    },
+    {
+      "kind": "requiresMethod",
+      "method": "reassemble",
+      "params": [
+        "int[]",
+        "int[]"
+      ],
+      "returns": "int[]",
+      "caller": "harness"
+    },
+    {
+      "kind": "requiresMethod",
+      "method": "firstMissing",
+      "params": [
+        "int[]",
+        "int"
+      ],
+      "returns": "int",
+      "caller": "harness"
+    }
+  ],
+  "roots": [],
+  "hints": [
+    "packetOf divides: item / packetSize drops the fraction, and the whole number is the packet. For reassemble, make a new list as long as sequence. A packet with the sequence number s belongs at place s.",
+    "In reassemble, loop over i and set message[sequence[i]] to payload[i]. For firstMissing, try each number want from 0 up. Loop over sequence to see if want arrived, and return the first number that did not.",
+    "public int[] reassemble(int[] sequence, int[] payload) {\n    int[] message = new int[sequence.length];\n    for (int i = 0; i < sequence.length; i++) {\n        message[________[i]] = ________[i];\n    }\n    return message;\n}"
+  ],
+  "starter": {
+    "fails": "packet-right"
+  },
+  "fakes": []
+}

@@ -1,0 +1,62 @@
+{
+  "id": "A1.1.3/fill",
+  "kind": "fill",
+  "concept": "A1.1.3",
+  "title": "Set the Chips",
+  "wrapper": "none",
+  "goal": "The method saved gives each chip its own numbers. Fill the blanks: the CPU cores, the ticks of 1 CPU step and the ticks of 1 GPU step.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "saved",
+    "params": [
+      "int",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      3,
+      6
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "2"
+      ],
+      "wrong": [
+        {
+          "form": "8",
+          "reason": "8 is the number of GPU cores. The CPU has 2 cores."
+        }
+      ],
+      "otherwise": "The CPU has few cores. The comment above the method gives the number."
+    },
+    {
+      "accepted": [
+        "1"
+      ],
+      "wrong": [
+        {
+          "form": "3",
+          "reason": "3 ticks per step is the GPU. A CPU core is fast: 1 tick per step."
+        }
+      ],
+      "otherwise": "A CPU core is fast. The comment above the method gives its ticks per step."
+    },
+    {
+      "accepted": [
+        "3"
+      ],
+      "wrong": [
+        {
+          "form": "1",
+          "reason": "A GPU core is slower than a CPU core, so 1 tick is too few. It needs 3."
+        }
+      ],
+      "otherwise": "A GPU core is slow. The comment above the method gives its ticks per step."
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "id": "A2.2.2/watch",
+  "kind": "watch",
+  "concept": "A2.2.2",
+  "title": "Ask the Name Server",
+  "wrapper": "strategy-body",
+  "goal": "Watch Bossy act as a domain name server (DNS). It reads each name in the table. At the asked name 2, Bossy walks to the matching address and plants wheat. Bossy starts on (0, 0).",
+  "field": {
+    "width": 9,
+    "height": 1
+  }
+}

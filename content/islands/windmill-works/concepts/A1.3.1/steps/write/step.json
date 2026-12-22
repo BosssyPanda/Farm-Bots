@@ -1,0 +1,87 @@
+{
+  "id": "A1.3.1/write",
+  "kind": "write",
+  "concept": "A1.3.1",
+  "title": "Serve the Apps",
+  "wrapper": "none",
+  "goal": "The method usedUnits returns how many units the OS gave out. Write 3 lines at most: when an app's request fits in left, take it away from left. A refused app takes nothing.",
+  "hints": [
+    "Ask first: does wants[i] fit in what is left? Only then change left.",
+    "Use an if. The test compares wants[i] with left. Inside it, left gets smaller by wants[i].",
+    "if (wants[i] <= ________) {\n    left = left - ________;\n}"
+  ],
+  "features": [],
+  "maxLines": 3,
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "usedUnits",
+      "params": [
+        "int[]",
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int[]",
+          "length": [
+            4,
+            6
+          ],
+          "min": 1,
+          "max": 6
+        },
+        {
+          "kind": "int",
+          "min": 6,
+          "max": 14
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600,
+    "pinned": {
+      "1": {
+        "args": [
+          [
+            4,
+            3,
+            2,
+            5
+          ],
+          9
+        ]
+      },
+      "2": {
+        "args": [
+          [
+            5,
+            2,
+            6,
+            1
+          ],
+          7
+        ]
+      }
+    }
+  },
+  "fakes": [
+    {
+      "name": "takes-all",
+      "why": "Takes every request from left, even one that does not fit, so left goes down for a refused app.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "strict-test",
+      "why": "Tests with less than, so an app that asks for exactly what is left is refused.",
+      "fails": "matches-goal"
+    }
+  ]
+}

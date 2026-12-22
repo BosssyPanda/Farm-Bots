@@ -1,6 +1,6 @@
 # Manifest Match
 
-Two docks each hold a manifest: a list of crate labels. A label can be listed more than once, but the warehouse counts each different label once. Labels are numbers from 1 to 12, and each list has 0 to 10 of them. The farm calls all four methods with two lists, first and second.
+2 docks each hold a manifest: a list of crate labels. A label can be listed more than once, but the warehouse counts each different label once. Labels are numbers from 1 to 12, and each list has 0 to 10 of them. The farm calls all 4 methods with 2 lists, first and second.
 
 - shared: how many different labels are in both lists. shared({1, 2, 2, 3}, {2, 3, 3, 4}) is 2.
 - either: how many different labels are in at least one list. either({1, 2, 2, 3}, {2, 3, 3, 4}) is 4.
@@ -13,13 +13,13 @@ The starter returns 0 and false every time. Use sets to count the different labe
 
 ### Why here
 
-A manifest lists the same crate twice when two clerks both write it down. To count crates you need each label once. A set does that for you.
+A manifest lists the same crate twice when 2 clerks both write it down. To count crates you need each label once. A set does that for you.
 
 ### Explain
 
 A **set** is a collection that holds each value once and keeps no fixed order. Add a value that is already there and nothing changes.
 
-Four ideas compare two sets, A and B. Take A = {1, 2, 3} and B = {3, 4}.
+4 ideas compare 2 sets, A and B. Take A = {1, 2, 3} and B = {3, 4}.
 
 - **Union** is every value in A or B or both: {1, 2, 3, 4}.
 - **Intersection** is every value in both A and B: {3}.
@@ -28,7 +28,7 @@ Four ideas compare two sets, A and B. Take A = {1, 2, 3} and B = {3, 4}.
 
 An empty set is a subset of every set.
 
-Java's HashSet is a set. Write `HashSet<Integer>` with `import java.util.HashSet;` at the top. Four methods do most of the work:
+Java's HashSet is a set. Write `HashSet<Integer>` with `import java.util.HashSet;` at the top. 4 methods do most of the work:
 
 - add(x) puts x in the set, once.
 - contains(x) says whether x is in the set.
@@ -85,7 +85,7 @@ south covers shared: true
 | size() | | | shared: 2 |
 | containsAll | | | true |
 
-The north list has four entries but only three kinds, because corn is listed twice. retainAll keeps only the values that are in both sets, which is the intersection. The set has no fixed order, so the example prints counts and answers, not the set itself.
+The north list has 4 entries but only 3 kinds, because corn is listed twice. retainAll keeps only the values that are in both sets, which is the intersection. The set has no fixed order, so the example prints counts and answers, not the set itself.
 
 ### Watch out
 

@@ -1,0 +1,74 @@
+{
+  "id": "A2.3.3/fill",
+  "kind": "fill",
+  "concept": "A2.3.3",
+  "title": "Put Data in Place",
+  "wrapper": "none",
+  "goal": "The method payloadAt rebuilds a message from packets. Fill the blanks: the list of places, the list of data and the place to read.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "payloadAt",
+    "params": [
+      "int[]",
+      "int[]",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        2,
+        0,
+        3,
+        1
+      ],
+      [
+        30,
+        10,
+        40,
+        20
+      ],
+      1
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "sequence"
+      ],
+      "wrong": [
+        {
+          "form": "payload",
+          "reason": "payload holds data, not places. The place of a packet is its sequence number."
+        }
+      ],
+      "otherwise": "Each packet goes to the place its sequence number names. Type the list of sequence numbers."
+    },
+    {
+      "accepted": [
+        "payload"
+      ],
+      "wrong": [
+        {
+          "form": "sequence",
+          "reason": "That puts the place into the message, not the data. Store the data that the packet carries."
+        }
+      ],
+      "otherwise": "Store the data that packet i carries. Type the list that holds the data."
+    },
+    {
+      "accepted": [
+        "place"
+      ],
+      "wrong": [
+        {
+          "form": "0",
+          "reason": "0 always reads the first part. Read the place that the farm asked for."
+        }
+      ],
+      "otherwise": "Read the part of the message that the farm asked for. Type the parameter that holds it."
+    }
+  ]
+}

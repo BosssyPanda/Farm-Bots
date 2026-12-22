@@ -1,0 +1,59 @@
+{
+  "id": "pixel-crew",
+  "title": "Pixel Crew",
+  "goal": "Count the rounds a GPU needs for a picture.",
+  "ib": {
+    "primary": "A1.1.2",
+    "subskills": [
+      "count the rounds that many cores need",
+      "count the cores busy in a round",
+      "give every data item the same job"
+    ]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    {
+      "kind": "requiresMethod",
+      "method": "countRounds",
+      "params": [
+        "int",
+        "int"
+      ],
+      "returns": "int",
+      "caller": "harness"
+    },
+    {
+      "kind": "requiresMethod",
+      "method": "busyCores",
+      "params": [
+        "int",
+        "int",
+        "int"
+      ],
+      "returns": "int",
+      "caller": "harness"
+    },
+    {
+      "kind": "requiresMethod",
+      "method": "brighten",
+      "params": [
+        "int[]",
+        "int"
+      ],
+      "returns": "int[]",
+      "caller": "harness"
+    }
+  ],
+  "roots": [],
+  "hints": [
+    "Each round, every core takes 1 pixel, so the pixels left drop by the number of cores. Think about what happens in the last round, when fewer pixels than cores are left.",
+    "countRounds: loop while pixels are left and lower the count by cores. busyCores: first work out how many pixels are left when the round starts. brighten: 1 loop with the same job for every i.",
+    "public int countRounds(int pixels, int cores) {\n    int left = pixels;\n    int rounds = 0;\n    while (left > ________) {\n        left = left - ________;\n        rounds++;\n    }\n    return rounds;\n}"
+  ],
+  "starter": {
+    "fails": "rounds-right"
+  },
+  "fakes": []
+}

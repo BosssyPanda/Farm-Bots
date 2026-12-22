@@ -1,0 +1,12 @@
+{
+  "id": "A1.4.1/watch",
+  "kind": "watch",
+  "concept": "A1.4.1",
+  "title": "Stop at the Error",
+  "wrapper": "strategy-body",
+  "goal": "Watch Bossy from (0, 0). An interpreter runs a program of 6 lines, and line 3 has an error. Bossy plants wheat on each line that ran. A compiler would plant none.",
+  "field": {
+    "width": 7,
+    "height": 1
+  }
+}

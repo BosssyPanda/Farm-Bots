@@ -1,0 +1,62 @@
+{
+  "id": "A4.1.1/predict",
+  "kind": "predict",
+  "concept": "A4.1.1",
+  "title": "Copy the Closest",
+  "wrapper": "none",
+  "goal": "The method labelOf copies the label of the closest example. The farm calls it with the sizes {2, 6, 9}, the labels {0, 1, 2} and the new size 7.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "labelOf",
+    "params": [
+      "int[]",
+      "int[]",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        2,
+        6,
+        9
+      ],
+      [
+        0,
+        1,
+        2
+      ],
+      7
+    ]
+  },
+  "question": {
+    "text": "What does labelOf return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "0",
+        "value": 0,
+        "slip": "0 is the label of the first example. nearest compares every example with newSize, not only the first."
+      },
+      {
+        "text": "1",
+        "value": 1
+      },
+      {
+        "text": "2",
+        "value": 2,
+        "slip": "2 is the label of size 9, the largest. Compare the distances: 9 is 2 away from 7, and 6 is closer."
+      },
+      {
+        "text": "6",
+        "value": 6,
+        "slip": "6 is a size, not a label. labelOf returns label[...] of the closest example."
+      }
+    ]
+  }
+}

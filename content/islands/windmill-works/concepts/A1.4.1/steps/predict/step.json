@@ -1,0 +1,52 @@
+{
+  "id": "A1.4.1/predict",
+  "kind": "predict",
+  "concept": "A1.4.1",
+  "title": "Cost of Compiling",
+  "wrapper": "none",
+  "goal": "The method compiledTime works out the total time units of a compiled program. The farm calls it with 5 lines and 4 runs.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "compiledTime",
+    "params": [
+      "int",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      5,
+      4
+    ]
+  },
+  "question": {
+    "text": "What does compiledTime return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "20",
+        "value": 20,
+        "slip": "That counts only the 4 runs of 5 lines. The 15 units for translating once are missing."
+      },
+      {
+        "text": "35",
+        "value": 35
+      },
+      {
+        "text": "60",
+        "value": 60,
+        "slip": "That multiplies the translating by the runs. A compiler translates once, before the first run."
+      },
+      {
+        "text": "80",
+        "value": 80,
+        "slip": "That translates again before every run, as an interpreter does. A compiler translates once."
+      }
+    ]
+  }
+}

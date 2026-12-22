@@ -1,0 +1,81 @@
+{
+  "id": "A1.3.4/write",
+  "kind": "write",
+  "concept": "A1.3.4",
+  "title": "Judge the Work",
+  "wrapper": "none",
+  "goal": "The method pollWins returns true when polling uses fewer units than interrupts. Write 3 lines at most that set wins: polling wins when checks is below interruptWork.",
+  "hints": [
+    "Polling does less work when its checks are fewer than the work of the interrupts.",
+    "Compare checks with interruptWork. The comparison itself is true or false, so it can be stored in wins.",
+    "wins = checks ________ interruptWork;"
+  ],
+  "features": [],
+  "maxLines": 3,
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "pollWins",
+      "params": [
+        "int",
+        "int",
+        "int"
+      ],
+      "returns": "boolean",
+      "args": [
+        {
+          "kind": "int",
+          "min": 2,
+          "max": 4
+        },
+        {
+          "kind": "int",
+          "min": 3,
+          "max": 5
+        },
+        {
+          "kind": "int",
+          "min": 2,
+          "max": 3
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600,
+    "pinned": {
+      "1": {
+        "args": [
+          6,
+          3,
+          2
+        ]
+      },
+      "2": {
+        "args": [
+          8,
+          2,
+          2
+        ]
+      }
+    }
+  },
+  "fakes": [
+    {
+      "name": "wrong-way",
+      "why": "Tests the other way round, so polling wins when it does more work.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "equal-counts",
+      "why": "Counts a tie as a win, so polling wins when both do the same work.",
+      "fails": "matches-goal"
+    }
+  ]
+}

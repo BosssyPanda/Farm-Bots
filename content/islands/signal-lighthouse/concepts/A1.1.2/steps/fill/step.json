@@ -1,0 +1,62 @@
+{
+  "id": "A1.1.2/fill",
+  "kind": "fill",
+  "concept": "A1.1.2",
+  "title": "Finish the Loop",
+  "wrapper": "none",
+  "goal": "The method countRounds counts rounds until no pixel is left. Fill the blanks: when the loop stops, how many pixels a round brightens and how much the rounds grow.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "countRounds",
+    "params": [
+      "int",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      9,
+      4
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "0"
+      ],
+      "wrong": [
+        {
+          "form": "1",
+          "reason": "left > 1 stops while 1 pixel still waits. Go on as long as any pixel is left."
+        }
+      ],
+      "otherwise": "The loop goes on while pixels are left. Compare left with the number of pixels that means none."
+    },
+    {
+      "accepted": [
+        "cores"
+      ],
+      "wrong": [
+        {
+          "form": "1",
+          "reason": "1 pixel per round is a single core. Every core brightens 1 pixel in the same round."
+        }
+      ],
+      "otherwise": "In 1 round every core brightens 1 pixel. Type the name that holds the number of cores."
+    },
+    {
+      "accepted": [
+        "1"
+      ],
+      "wrong": [
+        {
+          "form": "cores",
+          "reason": "The rounds grow by 1 for each round, however many cores work in it."
+        }
+      ],
+      "otherwise": "Each trip through the loop is 1 round. How much does the count grow?"
+    }
+  ]
+}

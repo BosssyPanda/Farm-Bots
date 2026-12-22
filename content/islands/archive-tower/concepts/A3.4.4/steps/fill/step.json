@@ -1,0 +1,70 @@
+{
+  "id": "A3.4.4/fill",
+  "kind": "fill",
+  "concept": "A3.4.4",
+  "title": "Write the Transfer",
+  "wrapper": "none",
+  "goal": "The method gapAfter moves money between 2 accounts, all or nothing, and returns the receiver balance minus the sender balance. Fill the blanks: the test and the 2 signs.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "gapAfter",
+    "params": [
+      "int[]",
+      "int",
+      "int",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        8,
+        3,
+        4
+      ],
+      0,
+      1,
+      5
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "<"
+      ],
+      "wrong": [
+        {
+          "form": ">",
+          "reason": "> refuses when the sender holds MORE than amount. Refuse when it holds less."
+        }
+      ],
+      "otherwise": "Refuse when the sender holds less than amount. Type the sign for less than."
+    },
+    {
+      "accepted": [
+        "-"
+      ],
+      "wrong": [
+        {
+          "form": "+",
+          "reason": "+ adds money to the sender. The sender gives the amount away: take it out."
+        }
+      ],
+      "otherwise": "The sender gives money away, so its balance goes down. Type the sign for taking away."
+    },
+    {
+      "accepted": [
+        "+"
+      ],
+      "wrong": [
+        {
+          "form": "-",
+          "reason": "- takes money from the receiver. The receiver gets the amount: add it."
+        }
+      ],
+      "otherwise": "The receiver gets the money, so its balance goes up. Type the sign for adding."
+    }
+  ]
+}

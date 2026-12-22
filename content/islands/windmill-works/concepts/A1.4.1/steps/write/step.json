@@ -1,0 +1,73 @@
+{
+  "id": "A1.4.1/write",
+  "kind": "write",
+  "concept": "A1.4.1",
+  "title": "Run Until the Error",
+  "wrapper": "none",
+  "goal": "The method interpretedRun returns how many lines an interpreter runs. It stops at the error line. Write 3 lines at most: when errorLine is not -1, set ran to errorLine.",
+  "hints": [
+    "With no error, every line runs, so ran keeps its value. Change ran only when there is an error.",
+    "Use an if that tests errorLine against -1. Not equal is written !=. Inside it, ran gets the value of errorLine.",
+    "if (errorLine ________ -1) {\n    ran = errorLine;\n}"
+  ],
+  "features": [],
+  "maxLines": 3,
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "interpretedRun",
+      "params": [
+        "int",
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int",
+          "min": 5,
+          "max": 8
+        },
+        {
+          "kind": "int",
+          "min": 0,
+          "max": 3
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600,
+    "pinned": {
+      "1": {
+        "args": [
+          6,
+          -1
+        ]
+      },
+      "2": {
+        "args": [
+          7,
+          4
+        ]
+      }
+    }
+  },
+  "fakes": [
+    {
+      "name": "always-stops",
+      "why": "Sets ran to errorLine even when it is -1, so a program with no error runs -1 lines.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "counts-bad-line",
+      "why": "Counts the line with the error as run, 1 line too many.",
+      "fails": "matches-goal"
+    }
+  ]
+}

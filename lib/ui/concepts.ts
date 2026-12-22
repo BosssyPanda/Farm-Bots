@@ -1,5 +1,5 @@
 /**
- * Working titles of the 77 concepts and the island each belongs to, from the FIXTURE
+ * Working titles of the 112 concepts and the island each belongs to, from the FIXTURE
  * fixtures/engine/first-pass/concepts.json (backend handoff 1b; titles are
  * working titles) until lib/content's catalog carries them. Validated once, on
  * first use: a broken fixture throws naming the field.

@@ -1,0 +1,52 @@
+{
+  "id": "A1.1.2/predict",
+  "kind": "predict",
+  "concept": "A1.1.2",
+  "title": "Count the Rounds",
+  "wrapper": "none",
+  "goal": "The method countRounds counts the rounds a GPU needs to brighten a picture. The farm calls it with 10 pixels and 4 cores.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "countRounds",
+    "params": [
+      "int",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      10,
+      4
+    ]
+  },
+  "question": {
+    "text": "What does countRounds return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "3",
+        "value": 3
+      },
+      {
+        "text": "2",
+        "value": 2,
+        "slip": "10 divided by 4 is 2 in whole numbers, but 2 pixels are left over. Follow left through the loop."
+      },
+      {
+        "text": "4",
+        "value": 4,
+        "slip": "4 is the number of cores. Each round lowers left by 4, so count how often the loop runs."
+      },
+      {
+        "text": "10",
+        "value": 10,
+        "slip": "10 rounds would mean 1 pixel per round, like 1 core. Here left drops by cores in each round."
+      }
+    ]
+  }
+}

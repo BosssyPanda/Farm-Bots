@@ -1,0 +1,42 @@
+{
+  "id": "A2.1.4/tweak",
+  "kind": "tweak",
+  "concept": "A2.1.4",
+  "title": "Start the Count",
+  "wrapper": "none",
+  "goal": "The method udpArrived should return how many packets arrive. It counts 1 packet too many. Change 1 number.",
+  "hints": [
+    "Look at the line that creates arrived. What should the count be before the loop has seen a single packet?"
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "udpArrived",
+      "params": [
+        "int[]"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int[]",
+          "length": [
+            5,
+            9
+          ],
+          "min": 0,
+          "max": 1
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  }
+}

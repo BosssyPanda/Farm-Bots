@@ -16,8 +16,8 @@
   ],
   "roots": [],
   "hints": [
-    "You have n pairs: rain[i] is x and harvest[i] is y. Both formulas use four sums over all pairs: the sum of x, the sum of y, the sum of x times y and the sum of x times x. Keep the sums in double so the divisions keep their decimals.",
-    "slope: one loop that adds up the four sums, then (n * sumXY - sumX * sumY) / (n * sumXX - sumX * sumX). intercept: the same sums, then (sumY - slope * sumX) / n, where slope comes from calling your slope method. predict: slope * nextRain + intercept, calling both methods.",
+    "You have n pairs: rain[i] is x and harvest[i] is y. Both formulas use 4 sums over all pairs: the sum of x, the sum of y, the sum of x times y and the sum of x times x. Keep the sums in double so the divisions keep their decimals.",
+    "slope: one loop that adds up the 4 sums, then (n * sumXY - sumX * sumY) / (n * sumXX - sumX * sumX). intercept: the same sums, then (sumY - slope * sumX) / n, where slope comes from calling your slope method. predict: slope * nextRain + intercept, calling both methods.",
     "public double slope(int[] rain, int[] harvest) {\n    double n = rain.length;\n    double sumX = 0;\n    double sumY = 0;\n    double sumXY = 0;\n    double sumXX = 0;\n    for (int i = 0; i < rain.length; i++) {\n        sumX = sumX + rain[i];\n        sumY = sumY + harvest[i];\n        sumXY = sumXY + ________;\n        sumXX = sumXX + ________;\n    }\n    return (n * sumXY - sumX * sumY) / (________);\n}"
   ],
   "starter": { "fails": "slope-right" },

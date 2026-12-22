@@ -3,7 +3,7 @@ public class Strategy {
     // System.out.println(run);
     // Return the length of the longest unbroken run of R (ripe) tiles in the row; U is unripe.
     // longestRun("URRUR") is 2, and longestRun("UUU") is 0.
-    // This code has two bugs. Find them and fix them.
+    // This code has 2 bugs. Find them and fix them.
     public int longestRun(String row) {
         int best = 0;
         int run = 0;

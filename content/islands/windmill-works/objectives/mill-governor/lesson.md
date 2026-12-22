@@ -1,6 +1,6 @@
 # Mill Governor
 
-The governor keeps the millstone near a target speed while the wind gusts. The farm calls your two methods with many different speeds, targets and gusts.
+The governor keeps the millstone near a target speed while the wind gusts. The farm calls your 2 methods with many different speeds, targets and gusts.
 
 - correction: the controller's rule. Correct half of the error. The error is target - speed, and the correction is (target - speed) / 2 in Java whole-number division, which drops the half toward zero. An error of 5 gives 2; an error of -5 gives -2. correction(60, 65) is 2.
 - govern: the closed loop. For each gust in order: (1) the wind adds the gust to the speed; (2) the sensor reads the speed and the controller works out correction(speed, target); (3) the sails add the correction to the speed; (4) the new speed is recorded. Return the recorded speeds, one per gust. govern(60, 65, {3}) is {64}: 63 after the gust, error 2, correction 1, so 64.
@@ -26,7 +26,7 @@ A **control system** keeps something at a wanted value. Its parts:
 - The process produces the **output**, here the millstone speed.
 - **Feedback** means the output is measured and fed back in, so the next decision can use it.
 
-An **open-loop** system has no feedback. A timer that runs the stone for ten minutes is open-loop: it does not look at the result. A **closed-loop** system corrects itself, because it measures and compares with the target on every pass.
+An **open-loop** system has no feedback. A timer that runs the stone for 10 minutes is open-loop: it does not look at the result. A **closed-loop** system corrects itself, because it measures and compares with the target on every pass.
 
 Your governor is a closed loop: gust, sense, correct, record, and round again.
 
@@ -70,4 +70,4 @@ A tank is filled toward a level by adding a quarter of the shortfall each time. 
 
 - Each step must start from the speed the step before left. Do not reset it to the starting speed.
 - The wind changes the speed before the sensor reads it. Read after adding the gust, not before.
-- Do not rewrite half of the error as an average of two numbers. Negative errors round differently, and the farm checks every rounding.
+- Do not rewrite half of the error as an average of 2 numbers. Negative errors round differently, and the farm checks every rounding.

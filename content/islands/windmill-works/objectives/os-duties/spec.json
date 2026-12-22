@@ -1,0 +1,59 @@
+{
+  "id": "os-duties",
+  "title": "OS Duties",
+  "goal": "Write the 3 jobs of an operating system.",
+  "ib": {
+    "primary": "A1.3.2",
+    "subskills": [
+      "security: check a level before opening",
+      "accounting: add up one user's minutes",
+      "memory management: pick the first hole that fits"
+    ]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    {
+      "kind": "requiresMethod",
+      "method": "allowed",
+      "params": [
+        "int",
+        "int"
+      ],
+      "returns": "boolean",
+      "caller": "harness"
+    },
+    {
+      "kind": "requiresMethod",
+      "method": "usage",
+      "params": [
+        "int[]",
+        "int[]",
+        "int"
+      ],
+      "returns": "int",
+      "caller": "harness"
+    },
+    {
+      "kind": "requiresMethod",
+      "method": "firstFit",
+      "params": [
+        "int[]",
+        "int"
+      ],
+      "returns": "int",
+      "caller": "harness"
+    }
+  ],
+  "roots": [],
+  "hints": [
+    "Take the 3 duties one at a time. For allowed, compare the 2 levels with 1 test. For usage, look at each job and keep only the ones that belong to userId. For firstFit, look at the holes from the first one on.",
+    "usage: keep a total. Add minutes[i] only when owner[i] is userId. firstFit: loop over the holes in order. Return i at the first hole with at least size units. When the loop ends, nothing fitted: return -1.",
+    "public int firstFit(int[] holes, int size) {\n    for (int i = 0; i < holes.length; i++) {\n        if (holes[i] ________ size) {\n            return ________;\n        }\n    }\n    return ________;\n}"
+  ],
+  "starter": {
+    "fails": "allowed-right"
+  },
+  "fakes": []
+}

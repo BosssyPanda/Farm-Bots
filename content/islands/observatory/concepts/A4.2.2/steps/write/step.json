@@ -2,7 +2,7 @@
   "id": "A4.2.2/write",
   "kind": "write",
   "concept": "A4.2.2",
-  "title": "Add the Three Sums",
+  "title": "Add the 3 Sums",
   "wrapper": "none",
   "goal": "The method score needs 3 sums over all seasons. Write the 3 lines in the loop: add the feature's value to sumX, the harvest to sumY, and their product to sumXY.",
   "hints": [

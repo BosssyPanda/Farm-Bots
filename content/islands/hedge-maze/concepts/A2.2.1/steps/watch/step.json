@@ -1,0 +1,12 @@
+{
+  "id": "A2.2.1/watch",
+  "kind": "watch",
+  "concept": "A2.2.1",
+  "title": "Count the Links",
+  "wrapper": "strategy-body",
+  "goal": "Watch Bossy add devices to a network, from 2 to 6. A small tag shows the links of a star and of a mesh. Corn marks a size where the mesh needs more. Bossy starts on (0, 0).",
+  "field": {
+    "width": 6,
+    "height": 1
+  }
+}

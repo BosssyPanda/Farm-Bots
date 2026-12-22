@@ -1,0 +1,50 @@
+{
+  "id": "A3.4.1/predict",
+  "kind": "predict",
+  "concept": "A3.4.1",
+  "title": "Which Type Fits?",
+  "wrapper": "none",
+  "goal": "The method modelFor picks a database type for a job. The farm calls it with the job feed.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "modelFor",
+    "params": [
+      "String"
+    ],
+    "returns": "String",
+    "args": [
+      "feed"
+    ]
+  },
+  "question": {
+    "text": "What does modelFor return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "cloud",
+        "value": "cloud",
+        "slip": "cloud is returned for hosted and rented jobs only. Check which tests the job feed passes."
+      },
+      {
+        "text": "NoSQL",
+        "value": "NoSQL"
+      },
+      {
+        "text": "spatial",
+        "value": "spatial",
+        "slip": "spatial is returned for the job map only. Read the first test: feed is not map."
+      },
+      {
+        "text": "in-memory",
+        "value": "in-memory",
+        "slip": "in-memory is returned for the job live only. A job that fails every test reaches the last line."
+      }
+    ]
+  }
+}

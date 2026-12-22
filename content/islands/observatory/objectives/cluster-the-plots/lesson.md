@@ -1,8 +1,8 @@
 # Cluster the Plots
 
-The plots lie along one road. points[i] is the position of plot i, from 0 to 100. The observatory groups them round centres, one round at a time. The farm calls two methods.
+The plots lie along one road. points[i] is the position of plot i, from 0 to 100. The observatory groups them round centres, one round at a time. The farm calls 2 methods.
 
-- assign: return an int[] with one entry per point: the index of the nearest centre, by the smallest difference. When two centres are equally near, the lower index wins. assign({1, 9, 5}, {0, 10}) is {0, 1, 0}.
+- assign: return an int[] with one entry per point: the index of the nearest centre, by the smallest difference. When 2 centres are equally near, the lower index wins. assign({1, 9, 5}, {0, 10}) is {0, 1, 0}.
 - update: groups[i] is the group of point i. Return an int[] with the new centre of each group 0 to k - 1: the sum of its points divided by how many there are, as a whole number. update({1, 9, 5}, {0, 1, 0}, 2) is {3, 9}.
 - Every group has at least one point, so you never divide by 0.
 
@@ -20,7 +20,7 @@ Most learning in this island used **labelled data**. **Unsupervised learning** h
 
 **Clustering** is the main job here: it groups items that are alike, so items in one group are closer to each other than to items in other groups.
 
-**k-means** is a simple way to cluster. It has four steps:
+**k-means** is a simple way to cluster. It has 4 steps:
 
 1. Pick k centres to start with.
 2. **Assign** each item to its nearest centre.

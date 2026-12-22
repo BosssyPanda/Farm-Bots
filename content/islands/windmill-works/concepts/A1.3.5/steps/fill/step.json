@@ -1,0 +1,67 @@
+{
+  "id": "A1.3.5/fill",
+  "kind": "fill",
+  "concept": "A1.3.5",
+  "title": "Length of a Chain",
+  "wrapper": "none",
+  "goal": "The method chainLength counts the waits from a task to the end of its chain. Fill the blanks: what means no wait, where to move next and how much to add.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "chainLength",
+    "params": [
+      "int[]",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        1,
+        3,
+        -1,
+        2
+      ],
+      0
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "-1"
+      ],
+      "wrong": [
+        {
+          "form": "0",
+          "reason": "0 is the name of a task. A task that waits for none has the wait -1."
+        }
+      ],
+      "otherwise": "The chain ends at a task that waits for none. Which number marks that?"
+    },
+    {
+      "accepted": [
+        "waitsFor[task]"
+      ],
+      "wrong": [
+        {
+          "form": "task + 1",
+          "reason": "That moves to the next number, not to the task that this one waits for. Read the wait from the array."
+        }
+      ],
+      "otherwise": "Move to the task that the current task waits for. Read it from the waitsFor array."
+    },
+    {
+      "accepted": [
+        "1"
+      ],
+      "wrong": [
+        {
+          "form": "2",
+          "reason": "Each wait adds 1 to the length. 2 would count every wait twice."
+        }
+      ],
+      "otherwise": "Each wait on the way adds the same small number to the length."
+    }
+  ]
+}

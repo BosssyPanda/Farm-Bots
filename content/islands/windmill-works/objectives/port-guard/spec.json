@@ -1,0 +1,58 @@
+{
+  "id": "port-guard",
+  "title": "Port Guard",
+  "goal": "Count the packets a firewall lets in.",
+  "ib": {
+    "primary": "A2.4.1",
+    "subskills": [
+      "count the packets a blacklist lets in",
+      "count the packets a whitelist lets in",
+      "count the attacks a blacklist misses"
+    ]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    {
+      "kind": "requiresMethod",
+      "method": "passBlacklist",
+      "params": [
+        "int[]",
+        "int[]"
+      ],
+      "returns": "int",
+      "caller": "harness"
+    },
+    {
+      "kind": "requiresMethod",
+      "method": "passWhitelist",
+      "params": [
+        "int[]",
+        "int[]"
+      ],
+      "returns": "int",
+      "caller": "harness"
+    },
+    {
+      "kind": "requiresMethod",
+      "method": "slipThrough",
+      "params": [
+        "int[]",
+        "int[]"
+      ],
+      "returns": "int",
+      "caller": "harness"
+    }
+  ],
+  "roots": [],
+  "hints": [
+    "A firewall looks at the port of each packet. For each packet, you must know whether its port is on a list. Write that check once, as a helper method, and use it 3 times.",
+    "Write listed(int[] list, int port): loop over list and return true when list[i] equals port. After the loop return false. A blacklist lets a packet pass when it is not listed. A whitelist lets it pass when it is listed. slipThrough counts attacks that are not listed in blocked.",
+    "public int passWhitelist(int[] allowed, int[] ports) {\n    int passed = 0;\n    for (int i = 0; i < ports.length; i++) {\n        if (________(allowed, ports[i])) {\n            passed++;\n        }\n    }\n    return ________;\n}"
+  ],
+  "starter": {
+    "fails": "black-right"
+  },
+  "fakes": []
+}

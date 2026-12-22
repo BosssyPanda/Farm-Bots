@@ -1,0 +1,12 @@
+{
+  "id": "A3.4.2/watch",
+  "kind": "watch",
+  "concept": "A3.4.2",
+  "title": "A Value Each Day",
+  "wrapper": "strategy-body",
+  "goal": "Watch Bossy go through 5 days of sales. Bossy plants wheat on days with 4 or more sales. A small tag shows the day's value and the total so far. Bossy starts on (0, 0).",
+  "field": {
+    "width": 6,
+    "height": 1
+  }
+}

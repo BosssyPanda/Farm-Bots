@@ -1,0 +1,97 @@
+{
+  "id": "A2.4.1/write",
+  "kind": "write",
+  "concept": "A2.4.1",
+  "title": "Count the Misses",
+  "wrapper": "none",
+  "goal": "The method countSlips returns how many attacks a blacklist does not stop. Write 3 lines at most: when the port attacks[i] is not on the list blocked, add 1 to slips.",
+  "hints": [
+    "An attack slips through when its port is not on the blocked list. The helper listed tells you if a port is on a list.",
+    "Use an if. Ask listed about blocked and attacks[i], and turn the answer round with !. Inside the if, add 1 to slips.",
+    "if (________listed(blocked, attacks[i])) {\n    slips++;\n}"
+  ],
+  "features": [],
+  "maxLines": 3,
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "countSlips",
+      "params": [
+        "int[]",
+        "int[]"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int[]",
+          "length": [
+            2,
+            3
+          ],
+          "min": 1,
+          "max": 3
+        },
+        {
+          "kind": "int[]",
+          "length": [
+            4,
+            6
+          ],
+          "min": 4,
+          "max": 9
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600,
+    "pinned": {
+      "1": {
+        "args": [
+          [
+            3,
+            7
+          ],
+          [
+            3,
+            9,
+            4,
+            7
+          ]
+        ]
+      },
+      "2": {
+        "args": [
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            2,
+            1,
+            5
+          ]
+        ]
+      }
+    }
+  },
+  "fakes": [
+    {
+      "name": "counts-stopped",
+      "why": "Counts the attacks that the list stops, not the ones that slip through.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "counts-all",
+      "why": "Adds 1 for every attack, so an attack that the list stops is counted as a miss.",
+      "fails": "matches-goal"
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "id": "A1.1.3/write",
+  "kind": "write",
+  "concept": "A1.1.3",
+  "title": "Pick the Winner",
+  "wrapper": "none",
+  "goal": "The method faster returns the chip that needs fewer ticks. Write 3 lines at most: set winner to \"GPU\" when the GPU needs fewer ticks than the CPU.",
+  "hints": [
+    "Compare cpu with gpu. The GPU wins only when its tick count is the smaller one.",
+    "Use an if. Its test compares gpu and cpu, and its block sets winner to \"GPU\".",
+    "if (gpu ________ cpu) { winner = \"GPU\"; }"
+  ],
+  "features": [],
+  "maxLines": 3,
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "faster",
+      "params": [
+        "int",
+        "int"
+      ],
+      "returns": "String",
+      "args": [
+        {
+          "kind": "int",
+          "min": 20,
+          "max": 30
+        },
+        {
+          "kind": "int",
+          "min": 2,
+          "max": 4
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600,
+    "pinned": {
+      "1": {
+        "args": [
+          3,
+          6
+        ]
+      },
+      "2": {
+        "args": [
+          24,
+          2
+        ]
+      }
+    }
+  },
+  "fakes": [
+    {
+      "name": "always-gpu",
+      "why": "Sets winner to \"GPU\" for every job, so a small job gives the wrong chip.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "wrong-way",
+      "why": "Names the GPU when it needs more ticks than the CPU.",
+      "fails": "matches-goal"
+    }
+  ]
+}

@@ -19,7 +19,7 @@ A **truth table** lists every possible row of inputs and the output for each row
 
 - Write the rows in counting order, as binary numbers: 000, 001, 010, 011 and so on. The left-most input changes slowest.
 - For a bigger circuit, build the table one gate at a time. First write the output of the first gate for each row, then use that column as an input to the next gate.
-- Two circuits are the same when their output columns match on every row.
+- 2 circuits are the same when their output columns match on every row.
 
 You can often replace a circuit with a smaller one that has the same table. For example, A AND (A OR B) always equals just A. A **Karnaugh map** (K-map) is a grid that puts the 1s of a table next to each other, so you can group them and read off a shorter expression.
 
@@ -64,4 +64,4 @@ Only one row is true, so this circuit is true only when a is on and b is off.
 
 - Keep the rows in counting order. Your column is compared row by row.
 - A circuit with 3 inputs has 8 rows, not 6. Count 2 x 2 x 2.
-- Do not stop at the first match when you compare two columns. They are the same only if every row matches.
+- Do not stop at the first match when you compare 2 columns. They are the same only if every row matches.

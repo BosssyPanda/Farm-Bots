@@ -1,0 +1,38 @@
+{
+  "id": "A1.1.9/tweak",
+  "kind": "tweak",
+  "concept": "A1.1.9",
+  "title": "Start the Count",
+  "wrapper": "none",
+  "goal": "The method providerLayers should return how many layers the provider manages. It counts 1 layer too many. Change 1 number.",
+  "hints": [
+    "Look at the line that creates count. What should the count be before the loop has seen a single layer?"
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "providerLayers",
+      "params": [
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int",
+          "min": 1,
+          "max": 3
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  }
+}

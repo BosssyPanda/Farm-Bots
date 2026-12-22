@@ -1,0 +1,44 @@
+{
+  "id": "A2.2.3/tweak",
+  "kind": "tweak",
+  "concept": "A2.2.3",
+  "title": "Share Equally",
+  "wrapper": "none",
+  "goal": "The method peerShare should return how many requests each peer answers when the requests share out equally. It returns far too many. Change 1 sign.",
+  "hints": [
+    "Look at the line that sets share. Sharing means cutting the requests into equal parts. Which sign cuts a number into parts?"
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "peerShare",
+      "params": [
+        "int",
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int",
+          "min": 6,
+          "max": 40
+        },
+        {
+          "kind": "int",
+          "min": 2,
+          "max": 6
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  }
+}

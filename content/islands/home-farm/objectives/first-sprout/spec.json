@@ -12,7 +12,7 @@
   "structureRules": [],
   "roots": [],
   "hints": [
-    "Bossy starts on (0, 0), the top-left tile. The three targets are (1, 0), (2, 0) and (3, 0): one, two and three tiles east of the start.",
+    "Bossy starts on (0, 0), the top-left tile. The 3 targets are (1, 0), (2, 0) and (3, 0): 1, 2 and 3 tiles east of the start.",
     "The drone runs your lines one after another, from the top. Move one tile east, then plant. Do that once for each target.",
     "drone.moveEast();\ndrone.plant(Crop.WHEAT);\ndrone.________();\ndrone.plant(Crop.________);\n// one more move and plant for (3, 0)"
   ],

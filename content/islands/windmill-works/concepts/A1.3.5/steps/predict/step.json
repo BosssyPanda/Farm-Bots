@@ -1,0 +1,57 @@
+{
+  "id": "A1.3.5/predict",
+  "kind": "predict",
+  "concept": "A1.3.5",
+  "title": "End of the Chain",
+  "wrapper": "none",
+  "goal": "The method chainEnd follows the waits from a task until it reaches one that waits for none. The farm calls it with waitsFor {2, 3, 1, -1} and start 0.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "chainEnd",
+    "params": [
+      "int[]",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        2,
+        3,
+        1,
+        -1
+      ],
+      0
+    ]
+  },
+  "question": {
+    "text": "Which task does chainEnd return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "2",
+        "value": 2,
+        "slip": "Task 2 waits for task 1, so the loop goes on to task 1."
+      },
+      {
+        "text": "1",
+        "value": 1,
+        "slip": "Task 1 waits for task 3, so the loop goes on to task 3."
+      },
+      {
+        "text": "3",
+        "value": 3
+      },
+      {
+        "text": "0",
+        "value": 0,
+        "slip": "0 is where the loop starts. Each pass moves to the task that the current one waits for."
+      }
+    ]
+  }
+}

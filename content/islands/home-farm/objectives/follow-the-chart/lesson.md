@@ -27,16 +27,16 @@ Before Bossy writes code, she draws the plan. A flowchart shows every step and e
 
 ### Explain
 
-A **flowchart** is a diagram of the steps of an algorithm. Each step is a shape, and arrows join the shapes. Six standard symbols are used:
+A **flowchart** is a diagram of the steps of an algorithm. Each step is a shape, and arrows join the shapes. 6 standard symbols are used:
 
 - **Start/End**: a rounded box. Every chart starts and ends in one.
 - **Process**: a rectangle. One action, such as setting or changing a variable.
-- **Decision**: a diamond. It asks a yes or no question and has two ways out, labelled Yes and No.
+- **Decision**: a diamond. It asks a yes or no question and has 2 ways out, labelled Yes and No.
 - **Input/Output**: a slanted box. Data comes in or a result goes out.
 - **Flowline**: an arrow that shows which step comes next.
 - **Connector**: a small circle that joins lines, for example when a line would have to cross the page.
 
-To **trace** a flowchart, follow the arrows from Start and keep a table of the variables. Write a new row each time a process box changes a variable. When an arrow leads back to an earlier step, the chart has a **loop**: in code, that is a while loop. A decision with two ways out is an if and an else.
+To **trace** a flowchart, follow the arrows from Start and keep a table of the variables. Write a new row each time a process box changes a variable. When an arrow leads back to an earlier step, the chart has a **loop**: in code, that is a while loop. A decision with 2 ways out is an if and an else.
 
 ### Worked example
 

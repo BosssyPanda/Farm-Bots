@@ -1,0 +1,44 @@
+{
+  "id": "A1.1.2/tweak",
+  "kind": "tweak",
+  "concept": "A1.1.2",
+  "title": "Use Every Core",
+  "wrapper": "none",
+  "goal": "The method countRounds brightens only 1 pixel in each round, as if the GPU had 1 core. Change 1 name or number so every round uses all the cores.",
+  "hints": [
+    "Look at the line that lowers left. How many pixels does the GPU brighten in 1 round?"
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "countRounds",
+      "params": [
+        "int",
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int",
+          "min": 8,
+          "max": 20
+        },
+        {
+          "kind": "int",
+          "min": 2,
+          "max": 5
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  }
+}

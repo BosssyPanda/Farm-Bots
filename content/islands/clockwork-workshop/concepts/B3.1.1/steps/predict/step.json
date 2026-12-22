@@ -2,7 +2,7 @@
   "id": "B3.1.1/predict",
   "kind": "predict",
   "concept": "B3.1.1",
-  "title": "Two Carts, Two Positions",
+  "title": "2 Carts, 2 Positions",
   "wrapper": "none",
   "goal": "The farm calls the method test. It builds 2 carts from the class Cart and winds them. Every new cart starts at position 0.",
   "field": {

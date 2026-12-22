@@ -1,15 +1,15 @@
 # Crate Bag
 
-The warehouse keeps loose crates in a bag. The bag is an idea with four operations, and you build the class that does them. The farm calls a fixed driver, Strategy, which makes one new CrateBag and runs a list of operations on it. You change only CrateBag.java.
+The warehouse keeps loose crates in a bag. The bag is an idea with 4 operations, and you build the class that does them. The farm calls a fixed driver, Strategy, which makes one new CrateBag and runs a list of operations on it. You change only CrateBag.java.
 
-Labels are whole numbers from 1 to 99. The CrateBag class needs these four public methods:
+Labels are whole numbers from 1 to 99. The CrateBag class needs these 4 public methods:
 
 - void add(int label): put one crate with this label in the bag.
 - boolean remove(int label): take ONE crate with this label out of the bag. Return true if there was one, false if not. remove(5) on a bag with no 5 returns false.
 - int count(int label): how many crates in the bag carry this label. After add(5) twice, count(5) is 2.
 - int size(): how many crates are in the bag. A new bag has size 0.
 
-How the bag stores its crates is up to you. The driver only calls the four methods. The starter does nothing: add forgets every crate, so the answers are wrong. Choose how to store the crates and make the four operations true.
+How the bag stores its crates is up to you. The driver only calls the 4 methods. The starter does nothing: add forgets every crate, so the answers are wrong. Choose how to store the crates and make the 4 operations true.
 
 ## Lesson: Abstract data types (B4.1.1)
 
@@ -78,7 +78,7 @@ Output:
 | add(4) | 12 | |
 | total() | 12 | 12 |
 
-Tally is an ADT with two operations: add and total. Example uses only those two. Tally could keep a list of every amount instead of one number, and Example would not change.
+Tally is an ADT with 2 operations: add and total. Example uses only those 2. Tally could keep a list of every amount instead of one number, and Example would not change.
 
 ### Watch out
 

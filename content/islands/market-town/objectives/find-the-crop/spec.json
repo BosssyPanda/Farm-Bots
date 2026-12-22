@@ -14,7 +14,7 @@
   ],
   "roots": [],
   "hints": [
-    "crops[i] is the crop that stall i sells, from stall 0 on the left to stall crops.length - 1. Compare two names with equals(): crops[i].equals(target) is true when stall i sells the target. == only tells you whether two names are the same object, so it can miss a match.",
+    "crops[i] is the crop that stall i sells, from stall 0 on the left to stall crops.length - 1. Compare 2 names with equals(): crops[i].equals(target) is true when stall i sells the target. == only tells you whether 2 names are the same object, so it can miss a match.",
     "Check the stalls one at a time, starting at index 0. As soon as a stall sells the target, return its index: that is the first one. If the loop ends without a match, no stall sells the target, so return -1.",
     "for (int i = 0; i < crops.________; i++) {\n    if (crops[i].________(target)) {\n        return ________;\n    }\n}\nreturn ________;"
   ],

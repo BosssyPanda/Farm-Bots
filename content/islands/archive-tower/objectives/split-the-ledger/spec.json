@@ -1,0 +1,70 @@
+{
+  "id": "split-the-ledger",
+  "title": "Split the Ledger",
+  "goal": "Spread the ledger over nodes and keep it safe.",
+  "ib": {
+    "primary": "A3.4.4",
+    "subskills": [
+      "place a key on a node",
+      "put a copy on the next node",
+      "move money all or nothing",
+      "total the values of every node"
+    ]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    {
+      "kind": "requiresMethod",
+      "method": "nodeFor",
+      "params": [
+        "int",
+        "int"
+      ],
+      "returns": "int",
+      "caller": "harness"
+    },
+    {
+      "kind": "requiresMethod",
+      "method": "copyNode",
+      "params": [
+        "int",
+        "int"
+      ],
+      "returns": "int",
+      "caller": "harness"
+    },
+    {
+      "kind": "requiresMethod",
+      "method": "transfer",
+      "params": [
+        "int[]",
+        "int",
+        "int",
+        "int"
+      ],
+      "returns": "boolean",
+      "caller": "harness"
+    },
+    {
+      "kind": "requiresMethod",
+      "method": "globalTotal",
+      "params": [
+        "int[][]"
+      ],
+      "returns": "int",
+      "caller": "harness"
+    }
+  ],
+  "roots": [],
+  "hints": [
+    "Partitioning gives each key 1 home node. Replication gives it a second home on another node. A transfer is all or nothing, so test first. A global total reads every node.",
+    "nodeFor is the remainder with the % sign. copyNode is the next node, and the remainder brings the last node back to 0. In transfer, return false before any change. In globalTotal, use a loop in a loop.",
+    "if (balance[from] ________ amount) {\n    return false;\n}\nbalance[from] = balance[from] - amount;\nreturn (nodeFor(key, nodes) + 1) % ________;"
+  ],
+  "starter": {
+    "fails": "node-right"
+  },
+  "fakes": []
+}

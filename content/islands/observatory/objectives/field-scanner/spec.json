@@ -16,7 +16,7 @@
   "roots": [],
   "hints": [
     "The output of convolve is smaller than the field: the kernel must stay inside the edges, so it has (rows - k + 1) by (columns - k + 1) positions, where k is the kernel's size. Each output cell comes from one position of the kernel. For pool, the output is half as tall and half as wide as the map.",
-    "In convolve, make the output array first. For each output cell (r, c), add up field[r + i][c + j] times kernel[i][j] over every i and j in the kernel. That is four nested loops. In pool, each output cell (r, c) covers the four map cells at rows 2 * r and 2 * r + 1 and columns 2 * c and 2 * c + 1: keep the largest of them.",
+    "In convolve, make the output array first. For each output cell (r, c), add up field[r + i][c + j] times kernel[i][j] over every i and j in the kernel. That is 4 nested loops. In pool, each output cell (r, c) covers the 4 map cells at rows 2 * r and 2 * r + 1 and columns 2 * c and 2 * c + 1: keep the largest of them.",
     "public int[][] convolve(int[][] field, int[][] kernel) {\n    int size = kernel.length;\n    int[][] out = new int[field.length - size + 1][field[0].length - size + 1];\n    for (int r = 0; r < out.length; r++) {\n        for (int c = 0; c < out[0].length; c++) {\n            for (int i = 0; i < size; i++) {\n                for (int j = 0; j < size; j++) {\n                    out[r][c] = out[r][c] + field[r + ________][c + ________] * kernel[i][j];\n                }\n            }\n        }\n    }\n    return out;\n}"
   ],
   "starter": { "fails": "convolve-right" },

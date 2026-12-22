@@ -16,7 +16,7 @@ A market stall never knows how many crates will sell today. The list of sold cra
 
 ### Explain
 
-A **static data structure** has a size that is fixed when it is created. An array is static: `new int[5]` sets aside five places at once, and it can never get a sixth.
+A **static data structure** has a size that is fixed when it is created. An array is static: `new int[5]` sets aside 5 places at once, and it can never get a sixth.
 
 A **dynamic data structure** can grow and shrink while the program runs. An `ArrayList` is dynamic. It has `add` to put an item at the end, `remove` to take one out, `get` to read the item at an index, and `size` to say how many items it holds.
 
@@ -73,7 +73,7 @@ item 2 is 10
 | 4 | 10 | yes | 8, 6, 10 |
 | 5 | 7 | no | 8, 6, 10 |
 
-The list was empty at the start and grew to three items without anyone choosing its size. The second loop reads it back with get, from index 0 up to size() - 1.
+The list was empty at the start and grew to 3 items without anyone choosing its size. The second loop reads it back with get, from index 0 up to size() - 1.
 
 ### Watch out
 

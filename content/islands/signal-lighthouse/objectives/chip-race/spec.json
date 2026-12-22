@@ -1,0 +1,69 @@
+{
+  "id": "chip-race",
+  "title": "Chip Race",
+  "goal": "Find out which chip finishes a job first.",
+  "ib": {
+    "primary": "A1.1.3",
+    "subskills": [
+      "count the ticks of a few fast cores and of many slow cores",
+      "pick the faster chip for a job",
+      "split a job between the CPU and the GPU"
+    ]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    {
+      "kind": "requiresMethod",
+      "method": "cpuTicks",
+      "params": [
+        "int",
+        "int"
+      ],
+      "returns": "int",
+      "caller": "harness"
+    },
+    {
+      "kind": "requiresMethod",
+      "method": "gpuTicks",
+      "params": [
+        "int",
+        "int"
+      ],
+      "returns": "int",
+      "caller": "harness"
+    },
+    {
+      "kind": "requiresMethod",
+      "method": "faster",
+      "params": [
+        "int",
+        "int"
+      ],
+      "returns": "String",
+      "caller": "harness"
+    },
+    {
+      "kind": "requiresMethod",
+      "method": "teamTicks",
+      "params": [
+        "int",
+        "int",
+        "int"
+      ],
+      "returns": "int",
+      "caller": "harness"
+    }
+  ],
+  "roots": [],
+  "hints": [
+    "Count the rounds for each chip first: each round every core takes 1 item. Then multiply the rounds by the steps and by the ticks of 1 step. Compare the 2 results.",
+    "cpuTicks and gpuTicks differ in the cores (4 and 16) and the ticks per step (1 and 3). faster compares them. teamTicks gives cpuItems to the CPU and the rest to the GPU, then returns the larger result.",
+    "public int teamTicks(int items, int steps, int cpuItems) {\n    int cpu = cpuTicks(________, steps);\n    int gpu = gpuTicks(items - ________, steps);\n    if (cpu > gpu) {\n        return ________;\n    }\n    return gpu;\n}"
+  ],
+  "starter": {
+    "fails": "cpu-right"
+  },
+  "fakes": []
+}

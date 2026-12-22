@@ -1,0 +1,12 @@
+{
+  "id": "A4.4.2/watch",
+  "kind": "watch",
+  "concept": "A4.4.2",
+  "title": "Years to a Review",
+  "wrapper": "strategy-body",
+  "goal": "Watch Bossy count the years until a new technology has more than 20 users. Each year gets a pumpkin. A small tag shows the year and the users. Bossy starts on (0, 0).",
+  "field": {
+    "width": 6,
+    "height": 1
+  }
+}

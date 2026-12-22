@@ -4,7 +4,7 @@
   "concept": "B4.1.3",
   "title": "Unlink a Node",
   "wrapper": "none",
-  "goal": "unlink removes the middle node from a circular list of 3. Write the 2 lines that make current's two neighbours join up, so the list skips current. The return line reads 2 links.",
+  "goal": "unlink removes the middle node from a circular list of 3. Write the 2 lines that make current's 2 neighbours join up, so the list skips current. The return line reads 2 links.",
   "hints": [
     "Draw the 3 nodes. The first node's next must refer to the last node, and the last node's prev must refer to the first. Which nodes are current's prev and next?",
     "Make the neighbours join up. Set the next link of current.prev, then the prev link of current.next. Each one takes the neighbour on the other side of current.",

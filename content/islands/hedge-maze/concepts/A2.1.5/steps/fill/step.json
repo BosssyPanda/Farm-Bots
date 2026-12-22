@@ -1,0 +1,62 @@
+{
+  "id": "A2.1.5/fill",
+  "kind": "fill",
+  "concept": "A2.1.5",
+  "title": "Count the Segments",
+  "wrapper": "none",
+  "goal": "The method segments returns how many segments a message needs. Fill the blanks: what to divide by, when bytes are left over and how many segments to add.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "segments",
+    "params": [
+      "int",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      21,
+      10
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "size"
+      ],
+      "wrong": [
+        {
+          "form": "bytes",
+          "reason": "bytes / bytes is always 1. Divide by the size of 1 segment: type its name."
+        }
+      ],
+      "otherwise": "Each segment holds at most size bytes. Divide by that."
+    },
+    {
+      "accepted": [
+        "0"
+      ],
+      "wrong": [
+        {
+          "form": "1",
+          "reason": "1 would ignore a single leftover byte. Any bytes left over, more than 0, need 1 more segment."
+        }
+      ],
+      "otherwise": "Bytes are left over when the remainder is more than a certain number. Type the number."
+    },
+    {
+      "accepted": [
+        "1"
+      ],
+      "wrong": [
+        {
+          "form": "2",
+          "reason": "2 would add 2 segments for the leftover bytes. They fit in 1 more segment."
+        }
+      ],
+      "otherwise": "The leftover bytes fit in 1 more segment. Type how many segments to add."
+    }
+  ]
+}

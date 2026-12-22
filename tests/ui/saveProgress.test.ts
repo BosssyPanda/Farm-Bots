@@ -27,7 +27,7 @@ describe("progress from the save (lib/ui/saveProgress.ts)", () => {
   it("reads a new player's save as nothing started: 0 done on every island, Home Farm suggested", () => {
     const save = freshSave();
     expect(HOME).toHaveLength(12);
-    expect(catalogIslands().flatMap(({ codes }) => codes)).toHaveLength(77);
+    expect(catalogIslands().flatMap(({ codes }) => codes)).toHaveLength(112);
     expect(HOME.map((code) => conceptStatus(save, registry, code))).toEqual(HOME.map(() => "not-started"));
     expect(catalogIslands().map(({ id, codes }) => [id, islandCounts(save, registry, codes)])).toEqual(
       catalogIslandOrder().map((id) => [id, { done: 0, total: islandConceptCodes(id).length }]),

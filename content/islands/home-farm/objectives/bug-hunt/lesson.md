@@ -4,7 +4,7 @@ A row of tiles is written as text: R is a ripe tile and U is an unripe one. The 
 
 - longestRun: return the length of the longest unbroken run of R. longestRun("URRUR") is 2. longestRun("UUU") is 0.
 
-The starter already has a loop that tries to do this, but it has two bugs. Find them and fix them. Do not rewrite it from nothing: use the techniques below to see where it goes wrong.
+The starter already has a loop that tries to do this, but it has 2 bugs. Find them and fix them. Do not rewrite it from nothing: use the techniques below to see where it goes wrong.
 
 ## Lesson: Finding and fixing bugs (B2.1.4)
 
@@ -14,7 +14,7 @@ A row that is counted wrong means a field that is harvested too early or too lat
 
 ### Explain
 
-A **bug** is a mistake in a program that makes it give wrong results or crash. **Debugging** is finding the bug and fixing it. Four techniques help:
+A **bug** is a mistake in a program that makes it give wrong results or crash. **Debugging** is finding the bug and fixing it. 4 techniques help:
 
 - **Trace table**: a table you fill in by hand, one row per step, with one column for each variable. You follow the code exactly as written, not as you meant it. Where the table differs from what you expected, the bug is near.
 - **Print statements**: add System.out.println lines that show a variable or say which branch ran. In the farm editor, a watch call shows a value in the same way. Remove them when the bug is fixed.

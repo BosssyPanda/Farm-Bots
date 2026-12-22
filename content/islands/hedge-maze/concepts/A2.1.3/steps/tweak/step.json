@@ -1,0 +1,48 @@
+{
+  "id": "A2.1.3/tweak",
+  "kind": "tweak",
+  "concept": "A2.1.3",
+  "title": "Start Unknown",
+  "wrapper": "none",
+  "goal": "The method switchPort returns the port of an address, and -1 when the address is not in the table. For an unknown address it returns 0. Change 1 number.",
+  "hints": [
+    "Look at the line that creates port. What should it hold before the loop has found any match?"
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "switchPort",
+      "params": [
+        "int[]",
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int[]",
+          "length": [
+            4,
+            8
+          ],
+          "min": 0,
+          "max": 40
+        },
+        {
+          "kind": "int",
+          "min": 50,
+          "max": 60
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  }
+}

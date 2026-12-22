@@ -1,0 +1,58 @@
+{
+  "id": "A3.4.2/write",
+  "kind": "write",
+  "concept": "A3.4.2",
+  "title": "Running Total",
+  "wrapper": "none",
+  "goal": "The method totalUpTo returns the total sales from day 0 up to and including day. Write 3 lines at most: add the values to total, 1 day at a time.",
+  "hints": [
+    "The days run from place 0 up to and including place day. A loop visits places one at a time.",
+    "Use a for loop that starts at 0 and stops after day. Add history[i] to total in each round.",
+    "for (int i = 0; i ________ day; i++) {\n    total = total + history[i];\n}"
+  ],
+  "features": [],
+  "maxLines": 3,
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "totalUpTo",
+      "params": [
+        "int[]",
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int[]",
+          "length": [
+            6,
+            10
+          ],
+          "min": 1,
+          "max": 9
+        },
+        {
+          "kind": "int",
+          "min": 1,
+          "max": 4
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  },
+  "fakes": [
+    {
+      "name": "stops-early",
+      "why": "Stops before day, so the value of day itself is missing.",
+      "fails": "matches-goal"
+    }
+  ]
+}

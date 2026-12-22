@@ -12,8 +12,8 @@
   "structureRules": [],
   "roots": [],
   "hints": [
-    "farm.moisture()[0] holds the field's score, from 0 to 100. The grade decides two things: the crop for (0, 0), and whether to harvest the ripe crop on (1, 0).",
-    "Grade first, with an if, else if, else ladder that tests the highest grade first, and keep the grade in a String. Then plant by grade, and harvest (1, 0) only when the grade is an A or a B: || joins those two tests.",
+    "farm.moisture()[0] holds the field's score, from 0 to 100. The grade decides 2 things: the crop for (0, 0), and whether to harvest the ripe crop on (1, 0).",
+    "Grade first, with an if, else if, else ladder that tests the highest grade first, and keep the grade in a String. Then plant by grade, and harvest (1, 0) only when the grade is an A or a B: || joins those 2 tests.",
     "String grade;\nif (score >= 90) {\n    grade = \"A\";\n} else if (score >= ________) {\n    grade = \"B\";\n} else if (score >= 70) {\n    grade = \"C\";\n} ________ {\n    grade = \"F\";\n}\n// plant by grade, then:\nif (grade.equals(\"A\") ________ grade.equals(\"B\")) {\n    drone.moveEast();\n    drone.harvest();\n}"
   ],
   "starter": { "fails": "planted-for-the-grade" },

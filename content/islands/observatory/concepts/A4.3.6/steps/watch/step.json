@@ -4,6 +4,6 @@
   "concept": "A4.3.6",
   "title": "The Value Climbs",
   "wrapper": "none",
-  "goal": "Watch Bossy. The drone is the agent: it tries an action and the environment gives a reward. Bossy starts on (0, 0) and moves east after each round. The inspector shows the value after each round.",
+  "goal": "Watch Bossy. The drone is the agent: it tries an action and the environment gives a reward. Bossy starts on (0, 0) and moves east after each round. A small tag shows the value after each round.",
   "field": { "width": 5, "height": 1 }
 }

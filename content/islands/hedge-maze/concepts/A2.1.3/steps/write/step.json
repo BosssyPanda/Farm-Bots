@@ -1,0 +1,87 @@
+{
+  "id": "A2.1.3/write",
+  "kind": "write",
+  "concept": "A2.1.3",
+  "title": "Ports Used",
+  "wrapper": "none",
+  "goal": "The method portsUsed returns how many ports get a frame. Write 3 lines at most: set used to 1 when switchPort finds the address, else to all the ports of the table.",
+  "hints": [
+    "A switch knows an address when switchPort does not return -1. What does it do for a known address? And for an unknown one?",
+    "Known: 1 port gets the frame. Unknown: the frame goes to every port, so use the length of the table.",
+    "if (switchPort(table, address) >= ________) { used = 1; } else { used = table.length; }"
+  ],
+  "features": [],
+  "maxLines": 3,
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "portsUsed",
+      "params": [
+        "int[]",
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int[]",
+          "length": [
+            4,
+            8
+          ],
+          "min": 0,
+          "max": 40
+        },
+        {
+          "kind": "int",
+          "min": 0,
+          "max": 40
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600,
+    "pinned": {
+      "1": {
+        "args": [
+          [
+            8,
+            27,
+            15,
+            61
+          ],
+          99
+        ]
+      },
+      "2": {
+        "args": [
+          [
+            8,
+            27,
+            15,
+            61
+          ],
+          15
+        ]
+      }
+    }
+  },
+  "fakes": [
+    {
+      "name": "always-one",
+      "why": "Sends every frame to 1 port, even for an unknown address.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "always-all",
+      "why": "Sends every frame to all ports, even for a known address.",
+      "fails": "matches-goal"
+    }
+  ]
+}

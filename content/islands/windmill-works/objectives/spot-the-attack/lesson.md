@@ -1,8 +1,8 @@
 # Spot the Attack
 
-The mill's order form takes text from strangers. Some of that text is trouble. The farm calls your three methods with many texts.
+The mill's order form takes text from strangers. Some of that text is trouble. The farm calls your 3 methods with many texts.
 
-- injection: return true when the input has a single quote `'`, a semicolon `;` or two dashes in a row `--`. `injection("admin--")` is true; `injection("well-known")` is false, because it has only one dash.
+- injection: return true when the input has a single quote `'`, a semicolon `;` or 2 dashes in a row `--`. `injection("admin--")` is true; `injection("well-known")` is false, because it has only one dash.
 - script: return true when the input has `<script`, in any mix of capital and small letters. `script("<SCRIPT>")` is true; `script("< script>")` is false, because of the space.
 - weakPassword: return true when the password has fewer than 8 characters or has no digit. weakPassword("carrots7") is false; weakPassword("mushroom") is true.
 
@@ -27,7 +27,7 @@ Other threats, one line each:
 - **Phishing**: a fake message that tricks a person into giving away a password or clicking a bad link.
 - **Malware**: harmful software, such as a virus, that runs on a device.
 - **Denial of service (DDoS)**: a flood of requests from many machines that keeps real users out.
-- **Man in the middle**: an attacker sits between two parties and reads or changes their messages.
+- **Man in the middle**: an attacker sits between 2 parties and reads or changes their messages.
 - **Unpatched software**: known flaws left open because updates were not installed.
 - **Insecure protocols**: sending data in plain text instead of encrypted.
 - **Zero-day flaw**: a flaw the maker does not know about yet, so no fix exists.
@@ -74,7 +74,7 @@ Output:
 | Text | Characters that are not letters or digits | Count |
 |---|---|---|
 | "order 66" | the space | 1 |
-| "a-b-c" | two dashes | 2 |
+| "a-b-c" | 2 dashes | 2 |
 | "" | none | 0 |
 | "Hi, you." | the comma, the space, the full stop | 3 |
 
@@ -83,5 +83,5 @@ The loop looks at one character at a time and counts the ones that fail both tes
 ### Watch out
 
 - indexOf returns -1 when there is no match, and 0 when the match is at the start. Test >= 0, not > 0.
-- Two dashes means side by side. "well-known" has one dash and is fine.
+- 2 dashes means side by side. "well-known" has one dash and is fine.
 - When you slide a window along a text, stop early enough that the window fits: i + 7 <= input.length().

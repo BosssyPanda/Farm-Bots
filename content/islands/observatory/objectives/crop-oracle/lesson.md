@@ -5,13 +5,13 @@ Past seasons give pairs: rain[i] and harvest[i]. The Observatory fits the straig
 - slope = (n * sum(x * y) - sum(x) * sum(y)) / (n * sum(x * x) - sum(x) * sum(x))
 - intercept = (sum(y) - slope * sum(x)) / n
 
-The farm calls three methods, each with the rain list and the harvest list (2 to 8 pairs, with at least two different rain values):
+The farm calls 3 methods, each with the rain list and the harvest list (2 to 8 pairs, with at least 2 different rain values):
 
 - slope: the slope of the line. For rain {1, 2, 3} and harvest {5, 7, 9} it is 2.0.
 - intercept: the intercept of the line. For the same data it is 3.0.
 - predict: the harvest the line gives for the next rain, slope * nextRain + intercept. For the same data and nextRain 10 it is 23.0.
 
-Do the sums and the divisions with doubles, so the decimals stay. The starter returns 0.0 from all three. Make them fit the line.
+Do the sums and the divisions with doubles, so the decimals stay. The starter returns 0.0 from all 3. Make them fit the line.
 
 ## Lesson: Fitting a line (A4.3.1)
 
@@ -23,7 +23,7 @@ The Observatory wants next season's harvest before the seeds go in. If rain and 
 
 **Linear regression** predicts a number, a continuous outcome such as a harvest, from another number. The input is the **independent variable** (here the rain). The thing predicted is the **dependent variable** (here the harvest), because it depends on the rain.
 
-The model is a straight line with two numbers:
+The model is a straight line with 2 numbers:
 
 - The **slope** is the extra harvest for each extra unit of rain.
 - The **intercept** is the harvest at zero rain.
@@ -82,5 +82,5 @@ The slope is (4 * 60 - 10 * 21) / (4 * 30 - 10 * 10) = 30 / 20 = 1.5. The interc
 ### Watch out
 
 - Keep the sums in double. With int sums, the division drops the decimals and the line is wrong.
-- The bottom of the slope fraction is 0 when every x is the same. A line needs at least two different x values.
+- The bottom of the slope fraction is 0 when every x is the same. A line needs at least 2 different x values.
 - A line is a guess. Far outside the data it can predict nonsense, such as a negative harvest.

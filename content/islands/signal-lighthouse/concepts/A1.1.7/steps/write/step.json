@@ -1,0 +1,81 @@
+{
+  "id": "A1.1.7/write",
+  "kind": "write",
+  "concept": "A1.1.7",
+  "title": "Does It Fit",
+  "wrapper": "none",
+  "goal": "The method fits tells whether a file still fits on a drive. Write 3 lines at most: set answer to true when used plus size is not more than capacity.",
+  "hints": [
+    "A file fits when the space it needs stays within the capacity. A file that fills the drive exactly still fits.",
+    "Use an if. Its test adds used and size, and compares the sum with capacity. Its block sets answer to true.",
+    "if (used + size ________ capacity) { answer = true; }"
+  ],
+  "features": [],
+  "maxLines": 3,
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "fits",
+      "params": [
+        "int",
+        "int",
+        "int"
+      ],
+      "returns": "boolean",
+      "args": [
+        {
+          "kind": "int",
+          "min": 0,
+          "max": 5
+        },
+        {
+          "kind": "int",
+          "min": 1,
+          "max": 4
+        },
+        {
+          "kind": "int",
+          "min": 10,
+          "max": 10
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600,
+    "pinned": {
+      "1": {
+        "args": [
+          8,
+          5,
+          10
+        ]
+      },
+      "2": {
+        "args": [
+          6,
+          4,
+          10
+        ]
+      }
+    }
+  },
+  "fakes": [
+    {
+      "name": "strictly-less",
+      "why": "Needs room to spare, so a file that fills the drive exactly is refused.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "ignores-used",
+      "why": "Looks at the size of the file only, so a nearly full drive accepts a big file.",
+      "fails": "matches-goal"
+    }
+  ]
+}

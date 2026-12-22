@@ -1,0 +1,80 @@
+{
+  "id": "A1.3.5/write",
+  "kind": "write",
+  "concept": "A1.3.5",
+  "title": "Count Waiting Tasks",
+  "wrapper": "none",
+  "goal": "The method countWaiting returns how many tasks wait for another task. Write 3 lines at most: when waitsFor[i] is not -1, add 1 to waiting.",
+  "hints": [
+    "A task waits for another task when its entry in waitsFor is not -1.",
+    "Use an if. Test waitsFor[i] against -1, and add 1 to waiting inside the if.",
+    "if (waitsFor[i] ________ -1) {\n    waiting++;\n}"
+  ],
+  "features": [],
+  "maxLines": 3,
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "countWaiting",
+      "params": [
+        "int[]"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int[]",
+          "length": [
+            4,
+            6
+          ],
+          "min": 0,
+          "max": 3
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600,
+    "pinned": {
+      "1": {
+        "args": [
+          [
+            1,
+            -1,
+            0,
+            -1,
+            2
+          ]
+        ]
+      },
+      "2": {
+        "args": [
+          [
+            0,
+            2,
+            -1,
+            1
+          ]
+        ]
+      }
+    }
+  },
+  "fakes": [
+    {
+      "name": "counts-all",
+      "why": "Adds 1 for every task, so a task that waits for none is counted too.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "skips-task-0",
+      "why": "Tests for more than 0, so a task that waits for task 0 is not counted.",
+      "fails": "matches-goal"
+    }
+  ]
+}

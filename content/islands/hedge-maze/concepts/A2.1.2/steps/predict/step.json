@@ -1,0 +1,58 @@
+{
+  "id": "A2.1.2/predict",
+  "kind": "predict",
+  "concept": "A2.1.2",
+  "title": "Share the Load",
+  "wrapper": "none",
+  "goal": "The method requestsHandled works out what a group of nodes can take. The farm calls it with the nodes {1, 0, 1, 1, 0} and 40 requests for each working node.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "requestsHandled",
+    "params": [
+      "int[]",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        1,
+        0,
+        1,
+        1,
+        0
+      ],
+      40
+    ]
+  },
+  "question": {
+    "text": "What does requestsHandled return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "200",
+        "value": 200,
+        "slip": "That counts all 5 nodes, including the 2 that are down. Only a working node takes requests."
+      },
+      {
+        "text": "120",
+        "value": 120
+      },
+      {
+        "text": "80",
+        "value": 80,
+        "slip": "That counts the 2 nodes that are down. Count the nodes with entry 1."
+      },
+      {
+        "text": "3",
+        "value": 3,
+        "slip": "That is the number of working nodes. The method multiplies it by the requests for each node."
+      }
+    ]
+  }
+}

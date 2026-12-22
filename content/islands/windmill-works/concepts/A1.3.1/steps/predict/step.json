@@ -1,0 +1,57 @@
+{
+  "id": "A1.3.1/predict",
+  "kind": "predict",
+  "concept": "A1.3.1",
+  "title": "How Many Apps Run",
+  "wrapper": "none",
+  "goal": "The method countServed serves apps in order. The farm calls it with wants {3, 5, 2, 1} and free 7.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "countServed",
+    "params": [
+      "int[]",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        3,
+        5,
+        2,
+        1
+      ],
+      7
+    ]
+  },
+  "question": {
+    "text": "What does countServed return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "2",
+        "value": 2,
+        "slip": "That stops at the first app that does not fit. The OS goes on to the next app."
+      },
+      {
+        "text": "3",
+        "value": 3
+      },
+      {
+        "text": "4",
+        "value": 4,
+        "slip": "That counts every app. App 1 asks for 5 when only 4 units are left, so it is refused."
+      },
+      {
+        "text": "1",
+        "value": 1,
+        "slip": "That counts only app 0. Apps 2 and 3 still fit in what is left."
+      }
+    ]
+  }
+}

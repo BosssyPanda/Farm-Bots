@@ -1,0 +1,71 @@
+{
+  "id": "A1.1.5/fill",
+  "kind": "fill",
+  "concept": "A1.1.5",
+  "title": "Fetch the Instruction",
+  "wrapper": "none",
+  "goal": "The method fetch is the first phase of the cycle. Fill the blanks: what goes into mar, which cell the memory is read at and what ir receives.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "fetch",
+    "params": [
+      "int[]",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        14,
+        25,
+        36,
+        0,
+        4,
+        3,
+        0,
+        0
+      ],
+      1
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "pc"
+      ],
+      "wrong": [
+        {
+          "form": "0",
+          "reason": "0 always fetches the first instruction. mar gets the address that the program counter holds."
+        }
+      ],
+      "otherwise": "The address of the next instruction is in the program counter. Type its name."
+    },
+    {
+      "accepted": [
+        "mar"
+      ],
+      "wrong": [
+        {
+          "form": "mdr",
+          "reason": "mdr does not hold anything yet. The address travels from mar on the address bus."
+        }
+      ],
+      "otherwise": "Memory is read at the address in the memory address register. Type its name."
+    },
+    {
+      "accepted": [
+        "mdr"
+      ],
+      "wrong": [
+        {
+          "form": "mar",
+          "reason": "mar holds an address, not an instruction. The instruction arrives in mdr over the data bus."
+        }
+      ],
+      "otherwise": "The instruction arrives in the memory data register. Type its name."
+    }
+  ]
+}

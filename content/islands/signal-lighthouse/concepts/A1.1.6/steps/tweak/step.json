@@ -1,0 +1,44 @@
+{
+  "id": "A1.1.6/tweak",
+  "kind": "tweak",
+  "concept": "A1.1.6",
+  "title": "Without a Pipeline",
+  "wrapper": "none",
+  "goal": "The method cyclesWithout adds only 1 cycle for each instruction. Without a pipeline, each instruction needs all of its stages. Change 1 number to a name.",
+  "hints": [
+    "Look at the line inside the loop. How many cycles does 1 instruction need when it passes every stage alone?"
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "cyclesWithout",
+      "params": [
+        "int",
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int",
+          "min": 3,
+          "max": 12
+        },
+        {
+          "kind": "int",
+          "min": 3,
+          "max": 5
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  }
+}

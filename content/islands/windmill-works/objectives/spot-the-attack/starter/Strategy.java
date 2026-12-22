@@ -1,5 +1,5 @@
 public class Strategy {
-    // Return true when the input has a single quote, a semicolon or two dashes in a row.
+    // Return true when the input has a single quote, a semicolon or 2 dashes in a row.
     // injection("admin--") is true; injection("well-known") is false. This never spots anything.
     public boolean injection(String input) {
         return false;

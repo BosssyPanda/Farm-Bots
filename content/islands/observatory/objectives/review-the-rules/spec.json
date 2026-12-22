@@ -1,0 +1,58 @@
+{
+  "id": "review-the-rules",
+  "title": "Review the Rules",
+  "goal": "Count years, reach and gaps in access.",
+  "ib": {
+    "primary": "A4.4.2",
+    "subskills": [
+      "count the years until a technology needs a review",
+      "count the technologies that reach many people",
+      "measure the gap in access"
+    ]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    {
+      "kind": "requiresMethod",
+      "method": "yearsToReview",
+      "params": [
+        "int",
+        "int",
+        "int"
+      ],
+      "returns": "int",
+      "caller": "harness"
+    },
+    {
+      "kind": "requiresMethod",
+      "method": "countPervasive",
+      "params": [
+        "int[]",
+        "int"
+      ],
+      "returns": "int",
+      "caller": "harness"
+    },
+    {
+      "kind": "requiresMethod",
+      "method": "accessGap",
+      "params": [
+        "int[]"
+      ],
+      "returns": "int",
+      "caller": "harness"
+    }
+  ],
+  "roots": [],
+  "hints": [
+    "Each method turns an idea into a number. yearsToReview repeats a step until a limit is passed. countPervasive counts what is above a limit. accessGap compares the largest and the smallest value.",
+    "In yearsToReview, use a while loop: add growth to users and add 1 to years until users is above reviewAt. In accessGap, keep the largest and the smallest value seen so far, then subtract.",
+    "while (users ________ reviewAt) {\n    users = users + growth;\n    years++;\n}\n...\nreturn most ________ least;"
+  ],
+  "starter": {
+    "fails": "years-right"
+  },
+  "fakes": []
+}

@@ -1,0 +1,54 @@
+{
+  "id": "A2.2.2/predict",
+  "kind": "predict",
+  "concept": "A2.2.2",
+  "title": "Count the Servers",
+  "wrapper": "none",
+  "goal": "The method serversNeeded plans a group of servers. Each answers at most capacity requests, and spares wait in case one breaks. The farm calls it with 10 requests, capacity 4 and 1 spare.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "serversNeeded",
+    "params": [
+      "int",
+      "int",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      10,
+      4,
+      1
+    ]
+  },
+  "question": {
+    "text": "What does serversNeeded return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "2",
+        "value": 2,
+        "slip": "10 / 4 is 2 in Java, but the last 2 requests still need a server. The loop runs a third time."
+      },
+      {
+        "text": "3",
+        "value": 3,
+        "slip": "3 servers carry the load. The spare is added after the loop, so count it too."
+      },
+      {
+        "text": "5",
+        "value": 5,
+        "slip": "The loop runs 3 times, not 4. Follow left: 10, then 6, then 2, then below 0."
+      },
+      {
+        "text": "4",
+        "value": 4
+      }
+    ]
+  }
+}

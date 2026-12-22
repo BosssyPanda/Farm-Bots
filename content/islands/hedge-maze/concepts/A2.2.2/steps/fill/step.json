@@ -1,0 +1,75 @@
+{
+  "id": "A2.2.2/fill",
+  "kind": "fill",
+  "concept": "A2.2.2",
+  "title": "Look Up the Address",
+  "wrapper": "none",
+  "goal": "The method lookup acts as a DNS server: it returns the address that belongs to a name. Fill the blanks: the list to loop over, the name to compare and the list to read.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "lookup",
+    "params": [
+      "int[]",
+      "int[]",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        5,
+        2,
+        8,
+        3
+      ],
+      [
+        6,
+        3,
+        1,
+        7
+      ],
+      8
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "names",
+        "addresses"
+      ],
+      "wrong": [
+        {
+          "form": "name",
+          "reason": "name is 1 number and has no length. Type the name of a list."
+        }
+      ],
+      "otherwise": "The loop goes through the whole table. Type the name of a list: both lists are equally long."
+    },
+    {
+      "accepted": [
+        "name"
+      ],
+      "wrong": [
+        {
+          "form": "i",
+          "reason": "i is a place in the list, not the asked name. Type the parameter that holds the asked name."
+        }
+      ],
+      "otherwise": "Compare each name in the table with the asked name. Type the parameter that holds it."
+    },
+    {
+      "accepted": [
+        "addresses"
+      ],
+      "wrong": [
+        {
+          "form": "names",
+          "reason": "names[i] is the name you already know. The address sits in the other list."
+        }
+      ],
+      "otherwise": "A match returns the address that belongs to the name. Type the list of addresses."
+    }
+  ]
+}

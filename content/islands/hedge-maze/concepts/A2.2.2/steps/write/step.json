@@ -1,0 +1,99 @@
+{
+  "id": "A2.2.2/write",
+  "kind": "write",
+  "concept": "A2.2.2",
+  "title": "Lend an Address",
+  "wrapper": "none",
+  "goal": "The method leaseAddress returns the lowest free address, or -1 when none is free. Write 3 lines at most: if address a is free, return it.",
+  "hints": [
+    "Test 1 address a at a time. A free address has the value 0 in the list taken.",
+    "Use an if on taken[a]. A return inside it stops the method and gives the answer.",
+    "if (taken[a] == ________) { return ________; }"
+  ],
+  "features": [],
+  "maxLines": 3,
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "leaseAddress",
+      "params": [
+        "int[]"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int[]",
+          "length": [
+            14,
+            16
+          ],
+          "min": 0,
+          "max": 1
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600,
+    "pinned": {
+      "1": {
+        "args": [
+          [
+            1,
+            1,
+            0,
+            1,
+            0,
+            1,
+            1,
+            0,
+            1,
+            1,
+            1,
+            0,
+            1,
+            1
+          ]
+        ]
+      },
+      "2": {
+        "args": [
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ]
+        ]
+      }
+    }
+  },
+  "fakes": [
+    {
+      "name": "returns-the-entry",
+      "why": "Returns taken[a], which is always 0, instead of the address a.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "first-used",
+      "why": "Returns the first address that is in use instead of the first free one.",
+      "fails": "matches-goal"
+    }
+  ]
+}

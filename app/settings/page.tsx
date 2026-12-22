@@ -1,7 +1,7 @@
 /** /settings (brief-ui-w2 step 4): only the controls that work today. */
 import type { Metadata } from "next";
 import type { ReactElement } from "react";
-import { AppShell } from "@/components/screens/AppShell";
+import { PlainShell } from "@/components/screens/plain/PlainShell";
 import { SettingsForm } from "@/components/screens/settings/SettingsForm";
 import { settingsBackTo } from "./backTo";
 import { SETTINGS_COPY } from "./copy";
@@ -15,8 +15,8 @@ interface SettingsPageProps {
 
 export default async function SettingsPage({ searchParams }: SettingsPageProps): Promise<ReactElement> {
   return (
-    <AppShell current="settings">
+    <PlainShell current="settings">
       <SettingsForm backTo={settingsBackTo(await searchParams)} />
-    </AppShell>
+    </PlainShell>
   );
 }

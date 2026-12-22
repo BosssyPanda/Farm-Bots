@@ -6,13 +6,11 @@
  * browser; when the saved value cannot be read, one line says the next change
  * will replace it.
  */
-import type { ReactElement } from "react";
-import { PressableLink } from "@/components/ui/PressableLink";
+import { useId, type ReactElement, type ReactNode } from "react";
+import Link from "next/link";
 import type { IslandId } from "@/fixtures/engine/first-pass/types";
-import { Panel } from "@/components/ui/Panel";
-import { SegmentedControl, type SegmentOption } from "@/components/ui/SegmentedControl";
-import { Slider } from "@/components/ui/Slider";
-import { Toggle } from "@/components/ui/Toggle";
+import styles from "@/components/screens/plain/plain.module.css";
+import { PlankSegmented, PlankSlider, PlankSwitch, type SegmentOption } from "./PlankControls";
 import { SETTINGS_COPY, percentText } from "@/app/settings/copy";
 import { selectMusicOn, setMusicOn, useMusicStore } from "@/lib/stores/music";
 import {
@@ -42,23 +40,34 @@ const MOTION_OPTIONS: readonly SegmentOption<MotionOverride>[] = MOTION_OVERRIDE
   label: SETTINGS_COPY.motion.options[value],
 }));
 
+/** One titled group on the paper (a named region, as the Panel was). */
+function Group({ title, children }: { readonly title: string; readonly children: ReactNode }): ReactElement {
+  const id = useId();
+  return (
+    <section aria-labelledby={id} className={styles.group}>
+      <h2 id={id} className={styles.h2}>
+        {title}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
 function MotionSetting(): ReactElement {
   const motion = useSettingsStore(selectMotionOverride);
   return (
-    <Panel title={SETTINGS_COPY.motion.label}>
-      <div className="flex flex-col gap-3">
-        <SegmentedControl label={SETTINGS_COPY.motion.label} options={MOTION_OPTIONS} value={motion} onChange={setMotionOverride} />
-        <p className="font-ui text-ui-sm text-ink-dim">{SETTINGS_COPY.motion.hint}</p>
-      </div>
-    </Panel>
+    <Group title={SETTINGS_COPY.motion.label}>
+      <PlankSegmented label={SETTINGS_COPY.motion.label} options={MOTION_OPTIONS} value={motion} onChange={setMotionOverride} />
+      <p className={styles.note}>{SETTINGS_COPY.motion.hint}</p>
+    </Group>
   );
 }
 
 function TextSizeSetting(): ReactElement {
   const textScale = useSettingsStore(selectTextScale);
   return (
-    <Panel title={SETTINGS_COPY.textSize}>
-      <Slider
+    <Group title={SETTINGS_COPY.textSize}>
+      <PlankSlider
         label={SETTINGS_COPY.textSize}
         value={textScale}
         onChange={setTextScale}
@@ -67,13 +76,13 @@ function TextSizeSetting(): ReactElement {
         step={TEXT_STEP_PERCENT}
         valueText={percentText}
       />
-    </Panel>
+    </Group>
   );
 }
 
 function BusVolume({ bus, volume }: { readonly bus: AudioBusName; readonly volume: number }): ReactElement {
   return (
-    <Slider
+    <PlankSlider
       label={SETTINGS_COPY.buses[bus]}
       value={Math.round(volume * PERCENT)}
       onChange={(percent) => setBusVolume(bus, percent / PERCENT)}
@@ -90,15 +99,13 @@ function SoundSettings(): ReactElement {
   const volumes = useSettingsStore(selectVolumes);
   const musicOn = useMusicStore(selectMusicOn);
   return (
-    <Panel title={SETTINGS_COPY.sound}>
-      <div className="flex flex-col gap-5">
-        <Toggle label={SETTINGS_COPY.mute} checked={muted} onCheckedChange={setMuted} />
-        <Toggle label={SETTINGS_COPY.music} checked={musicOn} onCheckedChange={setMusicOn} />
-        {AUDIO_BUSES.map((bus) => (
-          <BusVolume key={bus} bus={bus} volume={volumes[bus]} />
-        ))}
-      </div>
-    </Panel>
+    <Group title={SETTINGS_COPY.sound}>
+      <PlankSwitch label={SETTINGS_COPY.mute} checked={muted} onCheckedChange={setMuted} />
+      <PlankSwitch label={SETTINGS_COPY.music} checked={musicOn} onCheckedChange={setMusicOn} />
+      {AUDIO_BUSES.map((bus) => (
+        <BusVolume key={bus} bus={bus} volume={volumes[bus]} />
+      ))}
+    </Group>
   );
 }
 
@@ -114,7 +121,7 @@ const SAVED_NOTES: Readonly<Record<PrefsStatus, string>> = {
 function SavedNote(): ReactElement {
   const status = useSettingsStore(selectPrefsStatus);
   return (
-    <p role="status" className="font-ui text-ui-md text-ink-dim">
+    <p role="status" className={styles.note}>
       {SAVED_NOTES[status]}
     </p>
   );
@@ -127,21 +134,23 @@ export interface SettingsFormProps {
 
 export function SettingsForm({ backTo = null }: SettingsFormProps): ReactElement {
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-8 py-10">
-      {backTo !== null && (
+    <div className={`${styles.board} ${styles.settings}`}>
+      <div className={styles.sheet}>
+        {backTo !== null && (
+          <div>
+            <Link href={`/island/${backTo}`} className={`${styles.btn} ${styles.primary}`} data-settings-back="">
+              {SETTINGS_COPY.backToGame}
+            </Link>
+          </div>
+        )}
         <div>
-          <PressableLink href={`/island/${backTo}`} variant="primary" data-settings-back="">
-            {SETTINGS_COPY.backToGame}
-          </PressableLink>
+          <h1 className={styles.h1}>{SETTINGS_COPY.heading}</h1>
+          <SavedNote />
         </div>
-      )}
-      <div className="flex flex-col gap-2">
-        <h1 className="font-display text-display-lg text-ink">{SETTINGS_COPY.heading}</h1>
-        <SavedNote />
+        <MotionSetting />
+        <TextSizeSetting />
+        <SoundSettings />
       </div>
-      <MotionSetting />
-      <TextSizeSetting />
-      <SoundSettings />
     </div>
   );
 }

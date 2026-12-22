@@ -21,7 +21,7 @@
       "accepted": [
         "&&"
       ],
-      "otherwise": "Both tests must be true. Use the sign that means and."
+      "otherwise": "Both tests must be true. In Java, and is written &&."
     },
     {
       "accepted": [

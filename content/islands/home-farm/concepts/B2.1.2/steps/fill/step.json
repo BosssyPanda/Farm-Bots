@@ -30,7 +30,7 @@
       "accepted": [
         "equals"
       ],
-      "otherwise": "Strings are compared with a method, not with ==. Type its name."
+      "otherwise": "Strings are compared with a method, not with ==. It is called equals."
     }
   ]
 }

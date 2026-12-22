@@ -4,7 +4,7 @@
   "concept": "B2.3.1",
   "title": "Count the Moves",
   "wrapper": "strategy-body",
-  "goal": "This code moves Bossy, then plants corn.",
+  "goal": "Bossy starts on (0, 0). Each move east adds 1 to the first number. This code moves Bossy, then plants corn.",
   "field": { "width": 5, "height": 1 },
   "question": {
     "text": "Where does the corn land?",

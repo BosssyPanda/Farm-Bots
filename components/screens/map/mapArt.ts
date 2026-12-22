@@ -56,7 +56,7 @@ export interface LayerArt {
 /* LAYER_DATA_BEGIN */
 export const LAYERS: Readonly<Record<"clouds" | "stones", LayerArt>> = {
   clouds: { x: 0, y: 238, w: 1440, h: 662, px1: 1440, px2: 2160 },
-  stones: { x: 222.7, y: 208.7, w: 1009, h: 581, px1: 1009, px2: 1514 },
+  stones: { x: 242.7, y: 214.7, w: 981, h: 561, px1: 981, px2: 1471 },
 };
 /* LAYER_DATA_END */
 

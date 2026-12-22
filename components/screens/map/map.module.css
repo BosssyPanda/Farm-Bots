@@ -317,3 +317,7 @@
     transform: translateX(34px);
   }
 }
+
+.sign[data-next="true"]:focus-visible {
+  box-shadow: 0 0 0 4px #ffd27a, 0 0 0 7px #fff6e3, 0 6px 0 #6b4528;
+}

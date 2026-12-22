@@ -117,6 +117,7 @@ export function WorldMapScreen({ islands, suggested }: WorldMapScreenProps): Rea
               onHighlight={highlight}
               onOpen={open}
               chosen={island.id === gliding}
+              active={island.id === chosen}
             />
           ))}
         </ol>

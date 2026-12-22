@@ -244,7 +244,7 @@ export function createSqlFloor({ scene, materials, ledger = null, bossy = null, 
   function build(view) {
     const tables = view.tables;
     const { scale, places } = layoutTables(tables, region);
-    const hasMarks = tables.some((t) => t.marks.some((m) => m !== null));
+    const hasMarks = view.usedNone === true || tables.some((t) => t.marks.some((m) => m !== null));
     const first = previous.size === 0;
     const out = [];
     let addedCount = 0;

@@ -29,6 +29,8 @@ export interface SqlViewLike {
   readonly run: number;
   readonly tables: ReadonlyArray<SqlTableLike>;
   readonly win: 'none' | 'step' | 'challenge';
+  /** A read run known to have used no row: every row fades. */
+  readonly usedNone?: boolean;
 }
 
 export interface TablePlace {

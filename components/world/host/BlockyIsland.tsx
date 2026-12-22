@@ -215,6 +215,7 @@ export function BlockyIsland(props: BlockyIslandProps): null {
     if (runtime === null) return;
     if (clock !== null) {
       runtime.syncReplay(clock, reducedMotion, callReply);
+      runtime.dev?.frame(clock, replyPassed);
       if (winDue(clock, replyPassed, wonFor.current)) {
         wonFor.current = clock;
         runtime.win(reducedMotion);

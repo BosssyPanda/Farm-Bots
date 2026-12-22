@@ -18,6 +18,7 @@ import { createCameraRequests, returnToHero, type CameraRequests } from "./camer
 import { hasLiveWork } from "./islandFrames";
 import { createSkyFollower, type SkyFollower } from "./skyFollower";
 import { createVictory, type Victory } from "./blockyVictory";
+import { startDevOption, type DevOption } from "./devOption";
 import { createListenerLedger, freeWorldResources, type FreeReport } from "./disposeWorld";
 import type { IslandPayload } from "./islandPayload";
 import type { IslandScene, IslandWorldModule } from "./islandScene";
@@ -43,6 +44,8 @@ export interface BlockyRuntime {
   readonly rig: Rig;
   readonly env: BlockyEnv;
   readonly bus: Emitter;
+  /** A look option the address asked for (`&opt=`, development only); null otherwise. */
+  readonly dev: DevOption | null;
   readonly time: { readonly t: number; readonly frame: number };
   /** The look sample's scripted run, for dev pages only: its code loads (its own chunk) on first use. */
   demo(): Promise<Demo>;
@@ -132,6 +135,7 @@ export function startBlockyRuntime(three: BlockyThree, scene: IslandScene, paylo
     ctx.bus.on("run:start", () => victory.reset()),
     ctx.bus.on("run:win", () => rig.pullBackWin()),
   ];
+  const dev = startDevOption({ scene: three.scene, world, rig, bus: ctx.bus, tweens, field: ctx.field, reduced: three.reducedMotion, setPlot: (plot) => world.setField(module.fieldOf(payload, plot)) });
   const replay = replayDriverFor(ctx, world, (plot) => module.fieldOf(payload, plot), { victory, rig });
   const tick = (dt: number): void => {
     time.dt = dt;
@@ -143,13 +147,18 @@ export function startBlockyRuntime(three: BlockyThree, scene: IslandScene, paylo
     env.apply(time.t, dt);
     world.applyEnv(env.env);
     world.update(dt, time.t);
+    dev?.update(dt);
     rig.update(dt);
   };
   for (let i = 0; i < WARM_UP.ticks; i += 1) tick(WARM_UP.dt);
   time.frame = 0;
-  const free = (): FreeReport => freeRuntime({ ctx, world, rig, env, listeners, unwire });
-  const handle = runtimeHandle({ islandId: payload.islandId, ctx, world, rig, env, time, tick, replay, victory, camera: createCameraRequests(rig), sky: createSkyFollower(env), free });
+  const free = (): FreeReport => {
+    dev?.free();
+    return freeRuntime({ ctx, world, rig, env, listeners, unwire });
+  };
+  const handle = runtimeHandle({ islandId: payload.islandId, ctx, world, rig, env, dev, time, tick, replay, victory, camera: createCameraRequests(rig), sky: createSkyFollower(env), free });
   handle.openView(start.instantView);
+  dev?.open();
   return handle;
 }
 
@@ -178,6 +187,7 @@ interface RuntimeParts {
   readonly world: BlockyWorld;
   readonly rig: Rig;
   readonly env: BlockyEnv;
+  readonly dev: DevOption | null;
   readonly time: { t: number; dt: number; frame: number };
   readonly tick: (dt: number) => void;
   readonly replay: ReplayDriver;
@@ -195,6 +205,7 @@ function runtimeHandle(parts: RuntimeParts): BlockyRuntime {
     world,
     rig,
     env: parts.env,
+    dev: parts.dev,
     bus: ctx.bus,
     time: parts.time,
     async demo() {

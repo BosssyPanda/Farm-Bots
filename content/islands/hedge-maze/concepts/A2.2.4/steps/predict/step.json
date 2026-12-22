@@ -1,0 +1,58 @@
+{
+  "id": "A2.2.4/predict",
+  "kind": "predict",
+  "concept": "A2.2.4",
+  "title": "Count the Receivers",
+  "wrapper": "none",
+  "goal": "The method broadcastReach counts the devices that receive a broadcast from 1 sender. The farm calls it with segment {1, 0, 1, 1, 0} and sender 2.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "broadcastReach",
+    "params": [
+      "int[]",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        1,
+        0,
+        1,
+        1,
+        0
+      ],
+      2
+    ]
+  },
+  "question": {
+    "text": "What does broadcastReach return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "4",
+        "value": 4,
+        "slip": "4 counts every other device, as in 1 flat network. A broadcast stays inside its segment."
+      },
+      {
+        "text": "1",
+        "value": 1,
+        "slip": "1 counts only 1 matching device. Check every device d against the sender's segment."
+      },
+      {
+        "text": "2",
+        "value": 2
+      },
+      {
+        "text": "3",
+        "value": 3,
+        "slip": "3 counts the sender too. The test d != sender leaves the sender out."
+      }
+    ]
+  }
+}

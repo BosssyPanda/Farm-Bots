@@ -1,0 +1,12 @@
+{
+  "id": "A2.2.4/watch",
+  "kind": "watch",
+  "concept": "A2.2.4",
+  "title": "Send a Broadcast",
+  "wrapper": "strategy-body",
+  "goal": "8 devices stand on tiles 0 to 7 in 2 segments. Device 1 sends a broadcast. Watch Bossy plant wheat on each device that receives it. Bossy starts on (0, 0).",
+  "field": {
+    "width": 9,
+    "height": 1
+  }
+}

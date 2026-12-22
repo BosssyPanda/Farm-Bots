@@ -1,4 +1,4 @@
-// Ported as written from the founder-approved look sample (look-samples commit 6362a5d, shared/timeofday.js). Changes: D0, D9. To re-sync: copy the file again and re-apply the named changes.
+// Ported as written from the founder-approved look sample (look-samples commit 6362a5d, shared/timeofday.js). Changes: D0, D9, D20. To re-sync: copy the file again and re-apply the named changes.
 // Time-of-day presets (BRIEF.md section 5) and blending between them.
 // Angles in degrees. Azimuth 0 = the light sits due south (+z); positive swings east (+x), negative west.
 // "key" is the light that casts shadows. "disc" is where the painted sun or moon sits in the sky:
@@ -63,6 +63,33 @@ export const PRESETS = {
     cloud: 0x343946, cloudGlow: 0x0d101b,
     emissive: 3.4, lamps: 1.7, stars: 1, night: 1,
     water: 0x7088cc, exposure: 1.1, disc: 0xdfe8ff, discPower: 3.2,
+  },
+  // D20: the Observatory's opening light and its dawn (look-samples commit 17ecbbc, shared/timeofday.js).
+  // Observatory (island 9), option A "Night with the aurora": a deep indigo sky, a pale blue moon, green and violet light over the north.
+  // Not the shared night: the haze under the island is violet-indigo (not Harbor's grey navy), the key light is a cold moon from the
+  // north-west so the shadows fall toward the camera, the glow of the sky is violet and the aurora ribbons carry the green.
+  obsNight: {
+    keyAz: -150, keyEl: 40, discAz: 183, discEl: 3.5, moon: 1,
+    sun: 0x9db7ff, sunPower: 2.5,
+    hemiSky: 0x7a86c0, hemiGround: 0x32336a, hemiPower: 1.8,
+    skyTop: 0x0e1630, skyMid: 0x1a2656, skyHorizon: 0x2c3e78, skyDeep: 0x0c1230, skyGlow: 0x6f66e8, glowPower: 0.6,
+    fog: 0x3a4688, fogNear: 170, fogFar: 640,
+    cloud: 0x9db7ff, cloudGlow: 0x2a2250,
+    emissive: 3.2, lamps: 1.5, stars: 1, night: 1,
+    water: 0x6f86d8, exposure: 1.12, disc: 0xdfe8ff, discPower: 3.4,
+  },
+  // Option B "Dawn": the sun just under a pale blue and rose sky in the north-east behind the island, a rose-lilac haze, the last
+  // stars fading. The key light is low and comes from behind, so the dome and the tower are rimmed with rose and cast long shadows
+  // toward the camera. Different from Home Farm's orange golden hour and Market Town's blue morning.
+  obsDawn: {
+    keyAz: 168, keyEl: 11, discAz: 193, discEl: 1.5, moon: 0,
+    sun: 0xffc4b4, sunPower: 3.3,
+    hemiSky: 0x9aa8e8, hemiGround: 0x6a6aa8, hemiPower: 1.7,
+    skyTop: 0x3a3a8a, skyMid: 0xb06aa8, skyHorizon: 0xf2a08a, skyDeep: 0x2e2e70, skyGlow: 0xff9fae, glowPower: 0.6,
+    fog: 0x9a7fb4, fogNear: 190, fogFar: 800,
+    cloud: 0xf2c4d0, cloudGlow: 0x52387a,
+    emissive: 2.0, lamps: 0.9, stars: 0.5, night: 0.45,
+    water: 0xf0d8f0, exposure: 1.02, disc: 0xffd8c8, discPower: 7.0,
   },
 };
 

@@ -5,11 +5,13 @@
 import { checkIslandScene, type IslandScene } from "@/components/world/host/islandScene";
 import { HOME_FARM_SCENE } from "./home-farm/blockyScene";
 import { MARKET_TOWN_SCENE } from "./market-town/blockyScene";
+import { OBSERVATORY_SCENE } from "./observatory/blockyScene";
 import type { IslandId } from "./registry";
 
 export const BLOCKY_SCENES: Readonly<Record<string, IslandScene | undefined>> = Object.freeze({
   "home-farm": checkIslandScene(HOME_FARM_SCENE),
   "market-town": checkIslandScene(MARKET_TOWN_SCENE),
+  observatory: checkIslandScene(OBSERVATORY_SCENE),
 } satisfies Partial<Record<IslandId, IslandScene>>);
 
 export function blockySceneOf(islandId: string): IslandScene {

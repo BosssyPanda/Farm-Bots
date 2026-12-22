@@ -1,4 +1,4 @@
-// Ported as written from the founder-approved look sample (look-samples commit 6362a5d, blocky/grid.js). Changes: D0, D8. To re-sync: copy the file again and re-apply the named changes.
+// Ported as written from the founder-approved look sample (look-samples commit 6362a5d, blocky/grid.js). Changes: D0, D8, D21. To re-sync: copy the file again and re-apply the named changes.
 // The block world, without any drawing code (it runs in the browser and in the Node preview tool).
 // One block is HALF A METRE. Every block is one plain colour; neighbours differ by a shade, and patterns
 // (roof courses, wall boards, field furrows) come from which shade each block picks.
@@ -120,6 +120,20 @@ export const PALETTE = {
   hair_dark: { c: [0x2f2622], mode: 'mix', vary: 0.03 },
   hair_brown: { c: [0x7a4e2c], mode: 'mix', vary: 0.03 },
   hair_grey: { c: [0xb9b4ad], mode: 'mix', vary: 0.03 },
+  // D21: the Observatory's colours (look-samples commit 17ecbbc), appended after every earlier entry so no index changes.
+  pier_stone: { c: [0x7c8791, 0x8a949d], mode: 'mix', vary: 0.04 },
+  egg_yolk: { c: [0xf5c842], mode: 'mix', vary: 0.02 },
+  dome_white: { c: [0xe8ecf4, 0xd6dcea, 0xc9d1e3], mode: 'mix', vary: 0.025 },
+  indigo: { c: [0x2e3270, 0x383c7e, 0x262a5e], mode: 'mix', vary: 0.03 },
+  board_navy: { c: [0x1b2147, 0x20274f], mode: 'mix', vary: 0.02 },
+  aurora: { c: [0x5fe0c0, 0x8af0d8], mode: 'mix', vary: 0.03, emissive: 1, cool: 13 },
+  violet_glow: { c: [0x9a7bff, 0xb49cff], mode: 'mix', vary: 0.03, emissive: 1, cool: 12 },
+  starlight: { c: [0xcfe0ff], mode: 'mix', vary: 0, emissive: 1, cool: 14 },
+  data_blue: { c: [0x4a8fe0, 0x5a9dea], mode: 'mix', vary: 0.03 },
+  board_indigo: { c: [0x2e3270, 0x333878], mode: 'mix', vary: 0.02 },
+  shed_roof_indigo: { c: [0x383c7e, 0x424790], mode: 'rows', vary: 0.04 },
+  shed_cap_indigo: { c: [0x262a5e], mode: 'mix', vary: 0.03 },
+  cobble_cream: { c: [0xf2e8d0, 0xe8dcc0, 0xf6eeda], mode: 'mix', vary: 0.04 },
 };
 
 export const BLOCK_NAMES = ['air', ...Object.keys(PALETTE)];

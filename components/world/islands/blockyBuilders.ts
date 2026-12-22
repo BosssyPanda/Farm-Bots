@@ -12,6 +12,7 @@ export type IslandBuilderLoader = () => Promise<IslandBuilder>;
 export const BLOCKY_BUILDER_LOADERS: Readonly<Partial<Record<IslandId, IslandBuilderLoader>>> = Object.freeze({
   "home-farm": () => import("./home-farm/blockyBuild").then((module) => module.buildHomeFarm),
   "market-town": () => import("./market-town/blockyBuild").then((module) => module.buildMarketTown),
+  observatory: () => import("./observatory/blockyBuild").then((module) => module.buildObservatory),
 });
 
 /** The build of one island; rejects for an island that has no block build yet. */

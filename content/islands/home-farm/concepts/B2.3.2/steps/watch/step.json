@@ -4,7 +4,7 @@
   "concept": "B2.3.2",
   "title": "If Decides",
   "wrapper": "strategy-body",
-  "goal": "Watch Bossy. drone.scan() reads the tile under Bossy. It gives a Tile: .moisture() is its moisture and .ripe() says if the crop is ready. The harvest line runs only when the test in the brackets is true: the crop on (0, 0) is ripe, the crop on (1, 0) is not.",
+  "goal": "Watch Bossy. The harvest line runs only when the test in the brackets is true: the crop on (0, 0) is ripe, the crop on (1, 0) is not.",
   "field": {
     "width": 5,
     "height": 1,

@@ -314,7 +314,11 @@ export function BlockyIsland(props: BlockyIslandProps): null {
   const runtime = useRuntime(cache, islandId);
   // During a flight the next island is built beside this one, from the same cache (at most 2 worlds, only while it lasts).
   const flightTo = useMapView((state) => (state.phase === "flying" ? state.to : null));
-  const target = useRuntime(cache, mapAware && onMap && flightTo !== islandId ? flightTo : null);
+  // While the player looks at an island on the map, the next one is built beside it and drawn once off screen (the director's
+  // warm step), so the first sight in a flight has no first-draw cost. The same lease then serves the flight itself.
+  const warmNext = useMapView((state) => (state.phase === "here" && state.at !== null ? (state.order[state.order.indexOf(state.at) + 1] ?? null) : null));
+  const wanted = flightTo ?? warmNext;
+  const target = useRuntime(cache, mapAware && onMap && wanted !== islandId ? wanted : null);
   const drawn = useRef<BlockyRuntime | null>(null);
   const [director] = useState<MapDirector | null>(() => (mapAware ? createMapDirector(camera) : null));
   useEffect(() => () => director?.dispose(), [director]);
@@ -389,6 +393,16 @@ export function BlockyIsland(props: BlockyIslandProps): null {
         target: null,
         tick: (rt, dt) => rt.tick(dt),
         compile: (object, scene) => composer.current?.withInput(() => void gl.compileAsync(object, camera, scene)),
+        warm: (world) =>
+          composer.current?.withInput(() => {
+            // One draw of the next island into a corner of the composer's input buffer: its shaders, buffers and shadow map are made now.
+            const scissor = gl.getScissorTest();
+            gl.setScissorTest(true);
+            gl.setScissor(0, 0, 8, 8);
+            gl.shadowMap.needsUpdate = true;
+            gl.render(world.scene, camera);
+            gl.setScissorTest(scissor);
+          }),
       });
       input.mapView = onMap;
       input.reduced = reducedMotion;

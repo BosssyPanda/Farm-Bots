@@ -4,7 +4,7 @@
   "concept": "A2.1.3",
   "title": "Ports Used",
   "wrapper": "none",
-  "goal": "The method portsUsed returns how many ports get a frame: 1 when switchPort finds the address, else all the ports of the table. Write 3 lines at most: set used.",
+  "goal": "The method portsUsed returns how many ports get a frame. Write 3 lines at most: set used to 1 when switchPort finds the address, else to all the ports of the table.",
   "hints": [
     "A switch knows an address when switchPort does not return -1. What does it do for a known address? And for an unknown one?",
     "Known: 1 port gets the frame. Unknown: the frame goes to every port, so use the length of the table.",

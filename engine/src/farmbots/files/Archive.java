@@ -9,13 +9,11 @@ import farmbots.verify.PlayerClassLoader;
  * has no way to hand a shim another folder: the loader is found from the call stack, not from an argument.
  */
 final class Archive {
-    private static final StackWalker WALKER = StackWalker.getInstance(StackWalker.Option.RETAIN_CLASS_REFERENCE);
-
     private Archive() {
     }
 
     static VirtualFolder folder() {
-        PlayerClassLoader loader = WALKER.walk(frames -> frames.map(frame -> frame.getDeclaringClass().getClassLoader())
+        PlayerClassLoader loader = StackWalker.getInstance(StackWalker.Option.RETAIN_CLASS_REFERENCE).walk(frames -> frames.map(frame -> frame.getDeclaringClass().getClassLoader())
                 .filter(found -> found instanceof PlayerClassLoader).map(found -> (PlayerClassLoader) found).findFirst())
                 .orElseThrow(() -> new IllegalStateException("a file type was used outside player code"));
         VirtualFolder folder = loader.folder();

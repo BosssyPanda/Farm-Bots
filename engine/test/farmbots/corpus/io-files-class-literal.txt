@@ -1,0 +1,14 @@
+# A class literal of a file type leads to reflection.
+group: io
+wrapper: none
+feature: java.files | harvest-log | The Harvest Log | Archive Tower
+unlocked: java.files
+expect: deny:not-allowed
+at: 3:23
+message: .class is not allowed
+--- Strategy.java
+public class Strategy {
+    public void run(Drone drone, Farm farm) {
+        Object type = java.io.File.class;
+    }
+}

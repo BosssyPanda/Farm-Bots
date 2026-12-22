@@ -184,7 +184,8 @@ public final class PlayerCompiler {
             }
             Compilation failed = failure(collector, sources, notes, checked.gateNanos());
             return failed != null ? failed
-                    : new Compilation(Status.OK, List.of(), memory.classes(), maps(sources), checked.gateNanos(), null, checked.structure());
+                    : new Compilation(Status.OK, List.of(), ClassRemapper.remap(memory.classes()), maps(sources), checked.gateNanos(), null,
+                            checked.structure());
         } catch (IOException e) {
             throw new UncheckedIOException("could not set up the player compiler", e);
         }

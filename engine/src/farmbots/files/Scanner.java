@@ -102,6 +102,9 @@ public class Scanner {
     }
 
     private static Object parse(String word, boolean whole) {
+        if (!whole && !word.matches("[+-]?(\\d+\\.?\\d*|\\.\\d+)([eE][+-]?\\d+)?")) {
+            return null;
+        }
         try {
             return whole ? (Object) Integer.valueOf(word) : (Object) Double.valueOf(word);
         } catch (NumberFormatException e) {

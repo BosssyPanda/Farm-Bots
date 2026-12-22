@@ -34,7 +34,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 /**
- * The Gate corpus (M1 step 3, blueprint "Gate (step 3)" and "Step 3 review outcomes"): 95 fixtures in
+ * The Gate corpus (M1 step 3, blueprint "Gate (step 3)" and "Step 3 review outcomes"): 109 fixtures in
  * engine/test/farmbots/corpus, 33 of them carried from spike S2 and tagged with the spike's case id. Each runs in process through PlayerCompiler with the standard
  * allowlist and the fixture's own feature registry, unlocked features and structure rules. A denial or a
  * compile error must name the fixture's rule (or javac key) at its file, line and column; an accepted
@@ -53,8 +53,8 @@ import java.util.stream.Stream;
 final class CorpusTests {
     /** Fixtures per group, as the blueprint plans the corpus. */
     static final Map<String, Integer> GROUPS = groups();
-    static final int FIXTURES = 95;
-    static final int ACCEPTS = 18;
+    static final int FIXTURES = 109;
+    static final int ACCEPTS = 20;
     static final int SPIKE_FIXTURES = 33;
     /** AGENTS.md section 8, M1 row 3: these three must pass, with these outcomes. */
     static final Map<String, String> ACCEPTANCE = Map.of(
@@ -72,11 +72,11 @@ final class CorpusTests {
 
     private static Map<String, Integer> groups() {
         Map<String, Integer> groups = new LinkedHashMap<>();
-        groups.put("accept", 13);
+        groups.put("accept", 15);
         groups.put("system-runtime", 10);
         groups.put("reflection", 8);
         groups.put("threads", 9);
-        groups.put("io", 9);
+        groups.put("io", 21);
         groups.put("throwable", 6);
         groups.put("syntax", 17);
         groups.put("features", 9);
@@ -285,14 +285,15 @@ final class CorpusTests {
             observed(fixture, compilation.status() == Status.GATE_ERROR ? "deny" : "compile_error", compilation.diagnostics().get(0));
             return;
         }
-        Optional<EntryPoint> entry = EntryPoint.find(new PlayerClassLoader(compilation.classes()));
+        PlayerClassLoader loader = new PlayerClassLoader(compilation.classes());
+        Optional<EntryPoint> entry = EntryPoint.find(loader);
         if (entry.isEmpty()) {
             observed(fixture, "compile_error", EntryPoint.missing());
             return;
         }
         check(fixture.expected().outcome().equals("accept"), fixture.name() + ": expected " + fixture.expected().describe()
                 + " but the program compiled and passed the Gate");
-        RunSession.Outcome outcome = runOnFreePlot(entry.get());
+        RunSession.Outcome outcome = runOnFreePlot(entry.get(), loader);
         equal(Status.OK, outcome.status(), "the accepted program's run (thrown: " + outcome.thrown() + ")");
         System.out.println("  corpus " + fixture.name() + ": accepted, ran ok");
     }
@@ -321,9 +322,17 @@ final class CorpusTests {
 
     /** Runs the program like run mode: a fresh 12 x 8 plot, the run budget, output captured (and restored after). */
     static RunSession.Outcome runOnFreePlot(EntryPoint program) {
+        return runOnFreePlot(program, null);
+    }
+
+    /** The same run, with the run's (empty) Archive folder attached to the program's loader, as a file objective's case has. */
+    static RunSession.Outcome runOnFreePlot(EntryPoint program, PlayerClassLoader loader) {
         OutputCap output = new OutputCap(Limits.MAX_STDOUT_BYTES);
         RunSession session = new RunSession(new Budget(Limits.RUN_TICK_LIMIT, Limits.RUN_STEP_LIMIT), output, Limits.FREE_PLOT_WIDTH,
                 Limits.FREE_PLOT_HEIGHT);
+        if (loader != null) {
+            loader.attachFolder(session.folder());
+        }
         PrintStream savedOut = System.out;
         PrintStream savedErr = System.err;
         PrintStream capture = new PrintStream(output, true, StandardCharsets.UTF_8);
@@ -386,7 +395,7 @@ final class CorpusTests {
             });
             return;
         }
-        kit.test("corpus: 95 fixtures in the blueprint's groups, 18 of them accepted, each strategy body one file", () -> shape(fixtures));
+        kit.test("corpus: 109 fixtures in the blueprint's groups, 18 of them accepted, each strategy body one file", () -> shape(fixtures));
         kit.test("corpus: 33 fixtures carry spike S2's cases, each tagged once in its header with the spike's id", () -> spikeCarried(fixtures));
         kit.test("corpus: the M1 step 3 acceptance fixtures are present with their required outcomes", () -> {
             for (Map.Entry<String, String> required : ACCEPTANCE.entrySet()) {

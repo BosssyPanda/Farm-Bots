@@ -1,0 +1,17 @@
+# PrintWriter(String) opens a real file; it is not taught.
+group: io
+wrapper: none
+feature: java.files | harvest-log | The Harvest Log | Archive Tower
+unlocked: java.files
+expect: deny:not-allowed
+at: 4:13
+message: java.io.PrintWriter
+--- Strategy.java
+public class Strategy {
+    public void run(Drone drone, Farm farm) {
+        try {
+            java.io.PrintWriter out = new java.io.PrintWriter("a.txt");
+        } catch (Exception e) {
+        }
+    }
+}

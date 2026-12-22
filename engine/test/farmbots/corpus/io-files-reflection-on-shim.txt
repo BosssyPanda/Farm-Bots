@@ -1,0 +1,17 @@
+# Reflection on the file types is closed like every other reflection: Class.forName, class literals and getClass.
+group: io
+wrapper: none
+feature: java.files | harvest-log | The Harvest Log | Archive Tower
+unlocked: java.files
+expect: deny:not-allowed
+at: 4:27
+message: java.lang.Class
+--- Strategy.java
+public class Strategy {
+    public void run(Drone drone, Farm farm) {
+        try {
+            Object shim = Class.forName("farmbots.files.File");
+        } catch (Exception e) {
+        }
+    }
+}

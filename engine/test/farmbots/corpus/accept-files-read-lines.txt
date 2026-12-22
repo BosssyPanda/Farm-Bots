@@ -1,0 +1,29 @@
+# With java.files unlocked, the lesson's reading code passes the Gate: Scanner over a File, BufferedReader over a FileReader.
+group: accept
+wrapper: none
+feature: java.files | harvest-log | The Harvest Log | Archive Tower
+unlocked: java.files
+expect: accept
+--- Strategy.java
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileReader;
+import java.io.IOException;
+import java.util.Scanner;
+
+public class Strategy {
+    public void run(Drone drone, Farm farm) {
+        try {
+            Scanner in = new Scanner(new File("harvest.txt"));
+            while (in.hasNextLine()) {
+                String line = in.nextLine();
+            }
+            in.close();
+            BufferedReader reader = new BufferedReader(new FileReader("harvest.txt"));
+            String first = reader.readLine();
+            reader.close();
+        } catch (IOException e) {
+            drone.plant(Crop.WHEAT);
+        }
+    }
+}

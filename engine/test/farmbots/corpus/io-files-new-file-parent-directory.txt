@@ -1,0 +1,14 @@
+# new File(String, String) joins a folder name to a file name: only the one-argument form is taught, so a path can never be built.
+group: io
+wrapper: none
+feature: java.files | harvest-log | The Harvest Log | Archive Tower
+unlocked: java.files
+expect: deny:not-allowed
+at: 3:26
+message: new java.io.File(String, String) is not allowed
+--- Strategy.java
+public class Strategy {
+    public void run(Drone drone, Farm farm) {
+        java.io.File f = new java.io.File("..", "x.txt");
+    }
+}

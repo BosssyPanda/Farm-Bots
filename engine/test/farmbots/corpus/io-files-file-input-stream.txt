@@ -1,0 +1,17 @@
+# FileInputStream opens a real file.
+group: io
+wrapper: none
+feature: java.files | harvest-log | The Harvest Log | Archive Tower
+unlocked: java.files
+expect: deny:not-allowed
+at: 4:13
+message: java.io.FileInputStream
+--- Strategy.java
+public class Strategy {
+    public void run(Drone drone, Farm farm) {
+        try {
+            new java.io.FileInputStream("a.txt").close();
+        } catch (Exception e) {
+        }
+    }
+}

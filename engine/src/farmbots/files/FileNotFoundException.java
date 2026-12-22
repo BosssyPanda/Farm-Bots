@@ -10,4 +10,11 @@ public class FileNotFoundException extends IOException {
     public FileNotFoundException(String message) {
         super(message);
     }
+
+    /** Java prints the real class's name, and so does a program that prints the exception (docs/content/files.md). */
+    @Override
+    public String toString() {
+        String message = getLocalizedMessage();
+        return message == null ? "java.io.FileNotFoundException" : "java.io.FileNotFoundException: " + message;
+    }
 }

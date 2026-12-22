@@ -1,0 +1,26 @@
+# With java.files unlocked, FileWriter (append or not) and BufferedWriter pass the Gate.
+group: accept
+wrapper: none
+feature: java.files | harvest-log | The Harvest Log | Archive Tower
+unlocked: java.files
+expect: accept
+--- Strategy.java
+import java.io.BufferedWriter;
+import java.io.FileWriter;
+import java.io.IOException;
+
+public class Strategy {
+    public void run(Drone drone, Farm farm) {
+        try {
+            FileWriter log = new FileWriter("log.txt", true);
+            log.write("Total: 3");
+            log.close();
+            BufferedWriter out = new BufferedWriter(new FileWriter("copy.txt"));
+            out.write("a");
+            out.newLine();
+            out.close();
+        } catch (IOException e) {
+            drone.plant(Crop.WHEAT);
+        }
+    }
+}

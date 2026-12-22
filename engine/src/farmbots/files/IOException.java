@@ -18,4 +18,11 @@ public class IOException extends Exception {
     public IOException(Throwable cause) {
         super(cause);
     }
+
+    /** Java prints the real class's name, and so does a program that prints the exception (docs/content/files.md). */
+    @Override
+    public String toString() {
+        String message = getLocalizedMessage();
+        return message == null ? "java.io.IOException" : "java.io.IOException: " + message;
+    }
 }

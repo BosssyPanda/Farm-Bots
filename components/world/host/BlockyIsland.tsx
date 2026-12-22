@@ -155,8 +155,23 @@ function useComposer(camera: PerspectiveCamera, { bloomLevels, fxaa }: ComposerO
 function useRuntime(islandId: string, camera: PerspectiveCamera, start: RuntimeStart, reducedMotion: boolean): BlockyRuntime | null {
   const gl = useThree((state) => state.gl);
   const scene = useThree((state) => state.scene);
-  // Read when an island is built (the cache keeps it until freed); later changes do not rebuild it.
-  const [first] = useState(() => ({ three: { gl, scene, camera, reducedMotion } satisfies BlockyThree, start }));
+  // The island is built once (the cache keeps it until freed), but the motion setting can change while it stays
+  // mounted: the runtime reads it through this ref (a getter), never as the value the build happened to see.
+  const reducedNow = useRef(reducedMotion);
+  useEffect(() => {
+    reducedNow.current = reducedMotion;
+  }, [reducedMotion]);
+  const [first] = useState(() => ({
+    three: {
+      gl,
+      scene,
+      camera,
+      get reducedMotion(): boolean {
+        return reducedNow.current;
+      },
+    } satisfies BlockyThree,
+    start,
+  }));
   const [cache] = useState(() =>
     createWorldCache<BlockyRuntime>({
       build: (id) => buildBlockyRuntime(first.three, id, first.start, workerClient()),

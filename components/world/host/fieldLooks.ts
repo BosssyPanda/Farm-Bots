@@ -59,7 +59,8 @@ export interface FieldLooksParts {
   readonly scene: Scene;
   readonly world: { readonly bossy: { readonly root: Object3D } };
   readonly tweens: Tweens;
-  readonly reduced: boolean;
+  /** The motion setting, asked each time it matters: it can change while the island stays mounted. */
+  readonly reduced: () => boolean;
   /** `ctx.field`, read each frame: it is the lesson strip's or the plot's, and may be absent. */
   readonly field: () => LooksField | undefined;
 }
@@ -95,12 +96,12 @@ function materialsOf(world: object): Pick<BlockyMaterials, "block" | "bit"> {
 }
 
 export function createFieldLooks(parts: FieldLooksParts): FieldLooks {
-  const { scene, world, tweens, reduced } = parts;
+  const { scene, world, tweens } = parts;
   const materials = materialsOf(world);
   const root = new Group();
   root.name = "field-looks";
   scene.add(root);
-  const shrug: Shrug = createShrug(world.bossy.root, { reduced });
+  const shrug: Shrug = createShrug(world.bossy.root); // the shrug never plays under reduced motion (set() below), so it needs no reduced flag
   let input: LooksInput = { inUse: false, asked: null, wrong: null, resting: true };
   let numbers: { readonly mesh: Mesh; readonly sig: string } | null = null;
   let missed: { readonly marks: MissedMarks; readonly sig: string } | null = null;
@@ -150,7 +151,7 @@ export function createFieldLooks(parts: FieldLooksParts): FieldLooks {
   return {
     set(next) {
       // A failed run's tiles arrive as a new list: the shrug plays once for each (never under reduced motion).
-      if (next.wrong !== null && next.wrong !== shrugFor && next.inUse && !reduced) shrug.play();
+      if (next.wrong !== null && next.wrong !== shrugFor && next.inUse && !parts.reduced()) shrug.play();
       shrugFor = next.wrong;
       input = next;
     },
@@ -165,7 +166,7 @@ export function createFieldLooks(parts: FieldLooksParts): FieldLooks {
       else dropMissed();
       // He floats over the framed tiles and over the missed ones, so his body never stands on a frame, a pair or a crop.
       hoverGoal = (input.resting && frames.length > 0) || missed !== null ? 1 : 0;
-      hover = reduced ? hoverGoal : hover + (hoverGoal - hover) * Math.min(1, dt * HOVER_RATE);
+      hover = parts.reduced() ? hoverGoal : hover + (hoverGoal - hover) * Math.min(1, dt * HOVER_RATE);
       if (Math.abs(hoverGoal - hover) < 0.002) hover = hoverGoal;
       shrug.update(dt);
       // After the world's own update has set Bossy for this frame (it assigns his height there, never accumulates).

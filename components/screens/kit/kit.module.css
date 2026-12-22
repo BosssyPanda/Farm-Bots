@@ -193,7 +193,7 @@
 .island-text { display: flex; flex-direction: column; gap: 1px; }
 
 .kicker {
-  font: 600 10px/12px var(--display);
+  font: 600 12px/14px var(--display);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--gold);

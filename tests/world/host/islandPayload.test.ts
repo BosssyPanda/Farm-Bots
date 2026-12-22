@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { buildIsland } from "@/components/world/blocky/island.mjs";
 import { FIELD_LAYER_MARGIN } from "@/components/world/host/fieldLayer";
 import { buildIslandPayload } from "@/components/world/host/islandPayload";
-import { BLOCKY_BUILDERS } from "@/components/world/islands/blockyBuilders";
+import { loadIslandBuilder } from "@/components/world/islands/blockyBuilders";
 import { buildHomeFarm } from "@/components/world/islands/home-farm/blockyBuild";
 import { HOME_FARM_SCENE } from "@/components/world/islands/home-farm/blockyScene";
 import { buildMarketTown } from "@/components/world/islands/market-town/blockyBuild";
@@ -54,12 +54,14 @@ describe("buildIslandPayload: what the island worker sends back (real build, loo
     expect(copy.island.solid?.positions.length).toBe(copy.island.solid?.normals.length);
   });
 
-  it("refuses an island that has no block build yet", () => {
-    expect(() => buildIslandPayload({ ...request, islandId: "harbor-warehouse" }, BLOCKY_BUILDERS)).toThrow(/harbor-warehouse/);
+  it("refuses an island that has no block build yet", async () => {
+    await expect(loadIslandBuilder("harbor-warehouse")).rejects.toThrow(/harbor-warehouse/);
+    expect(() => buildIslandPayload({ ...request, islandId: "harbor-warehouse" }, HOME_FARM_ONLY)).toThrow(/harbor-warehouse/);
   });
 
-  it("is what the worker's registry builds for home-farm", () => {
-    expect(BLOCKY_BUILDERS["home-farm"]).toBe(buildHomeFarm);
+  it("is what the worker's loaders build for home-farm and market-town", async () => {
+    expect(await loadIslandBuilder("home-farm")).toBe(buildHomeFarm);
+    expect(await loadIslandBuilder("market-town")).toBe(buildMarketTown);
     expect(payload).toMatchObject({ islandId: "home-farm", seed: 20261212 });
   });
 });

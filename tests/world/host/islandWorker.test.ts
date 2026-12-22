@@ -82,6 +82,18 @@ describe("island worker protocol: requests, replies and transfers", () => {
     expect(result.buildMs).toBeGreaterThanOrEqual(0);
   });
 
+  it("answers a builder that loads its code first (a promise) the same way, and turns its rejection into a failure", async () => {
+    const pair = fakePair();
+    installIslandWorker(pair.scope, async (request) => {
+      if (request.islandId === "market-town") throw new RangeError("the chunk did not load");
+      return { positions: new Float32Array([5, 6]) };
+    });
+    const client = createIslandWorkerClient<{ positions: Float32Array }>({ spawn: () => pair.port, onUnexpected: () => undefined });
+    const built = await client.build("home-farm", 1);
+    expect(Array.from(built.payload.positions)).toEqual([5, 6]);
+    await expect(client.build("market-town", 1)).rejects.toThrow("RangeError: the chunk did not load");
+  });
+
   it("collects each buffer once, through nesting and shared views, and nothing else", () => {
     const shared = new ArrayBuffer(16);
     const value = { a: new Float32Array(shared, 0, 2), b: [new Uint8Array(shared, 8, 4), { c: new Uint32Array(3) }], n: 4, s: "x", z: null };

@@ -209,7 +209,7 @@
       "name": "Hedge Maze",
       "order": 8,
       "goal": "Find the way out. Then find it faster.",
-      "hlOnly": true,
+      "hlOnly": false,
       "objectives": [
         "mastery-garden",
         "recursive-factorial",
@@ -237,7 +237,7 @@
       "name": "Observatory",
       "order": 9,
       "goal": "Predict the harvest before it happens.",
-      "hlOnly": true,
+      "hlOnly": false,
       "objectives": [],
       "availability": "coming-soon",
       "world": {

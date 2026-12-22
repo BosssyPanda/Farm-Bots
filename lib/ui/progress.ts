@@ -1,6 +1,6 @@
 /**
  * The learner's progress for the new screens, from the FIXTURE
- * fixtures/engine/first-pass/progress.json (a new player: 0 of 77 concepts, every
+ * fixtures/engine/first-pass/progress.json (a new player: 0 of 112 concepts, every
  * island open, Home Farm suggested) until lib/game/progress lands in the
  * integration PR. Validated once, on first use: a broken fixture throws naming
  * the field, never falls back. Islands must follow the catalog's unlock order.

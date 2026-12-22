@@ -3,7 +3,7 @@
   "name": "Observatory",
   "order": 9,
   "goal": "Predict the harvest before it happens.",
-  "hlOnly": true,
+  "hlOnly": false,
   "live": false,
   "objectives": [
     "clean-the-readings",

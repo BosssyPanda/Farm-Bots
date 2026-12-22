@@ -1,6 +1,6 @@
 {
   "label": "fixture: mid-game progress (5 Home Farm concepts passed, 1 tried)",
   "removedBy": "integration PR: lib/content catalog + lib/game/progress (M1 steps 9-10)",
-  "provenance": "backend handoff 1b fixtures/progress.mid.json (sha256 6006532359e826d9b3070144e60a17d7d43bf28d84cbe3fdc5ab76c9f9a75676), unwrapped; its fixture label: FIXTURE (hand-made by the backend lane for handoff 1b, 2026-12-08): shapes are real, values are examples. Mid-game: 5 Home Farm concepts passed and 1 tried; the learner jumped ahead to Market Town (all islands are open) Edited 2026-12-22: Clockwork Workshop is island 3 and Harbor Warehouse island 4 (founder ruling 2026-12-22, swap the two).",
-  "sha256": "d9ee2ebc1ab90cf3185d67e6ebfebabba5049057b98dcf10e46a7e352cc10bd0"
+  "provenance": "backend handoff 1b fixtures/progress.mid.json (sha256 6006532359e826d9b3070144e60a17d7d43bf28d84cbe3fdc5ab76c9f9a75676), unwrapped; its fixture label: FIXTURE (hand-made by the backend lane for handoff 1b, 2026-12-08): shapes are real, values are examples. Mid-game: 5 Home Farm concepts passed and 1 tried; the learner jumped ahead to Market Town (all islands are open) Edited 2026-12-22: Clockwork Workshop is island 3 and Harbor Warehouse island 4 (founder ruling 2026-12-22, swap the two). Edited 2026-12-22: the island lists carry all 112 concepts; the 35 new ones are not started.",
+  "sha256": "da30c6b58ba0f3d3ddf2910dfc181f34a6913901c9ed248697aa2a39098efc42"
 }

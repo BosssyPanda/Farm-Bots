@@ -33,7 +33,7 @@ describe("island registry (generated from world.json + the catalog)", () => {
   });
 
   it("returns an island by id and refuses an id it does not hold", () => {
-    expect(getIsland("observatory").hlOnly).toBe(true);
+    expect(getIsland("observatory").hlOnly).toBe(false);
     expect(getIsland("home-farm").world.anchor).toEqual({ x: 0, z: 0 });
     expect(() => getIsland("atlantis" as IslandId)).toThrow(new RangeError('island "atlantis" is not in the registry'));
   });

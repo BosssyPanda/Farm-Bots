@@ -88,7 +88,7 @@ describe("/map on the production deployment, with every island but Home Farm com
       expect(link.querySelector('svg[data-icon="lock"]')).not.toBeNull();
       expect(within(link).queryByText(MAP_COPY.nextTag)).toBeNull();
     }
-    expect(links[7]).toHaveAccessibleName("Hedge Maze, Coming soon, HL, 0 of 2 concepts done, higher level");
+    expect(links[7]).toHaveAccessibleName("Hedge Maze, Coming soon, 0 of 16 concepts done");
     expect(metadata.title).toBe(MAP_COPY.pageTitle);
   });
 
@@ -173,19 +173,16 @@ describe("/map in development and previews, where an island with a game screen o
 });
 
 describe("/map with playable islands", () => {
-  it("links each to its island view, marks the suggested one Next and tags the HL ones", () => {
+  it("links each to its island view, marks the suggested one Next (no island is HL only any more)", () => {
     setPlayable(...ISLAND_IDS);
     render(<MapPage />);
     const links = islandLinks();
     expect(links.map((link) => link.getAttribute("href"))).toEqual(ISLAND_IDS.map((id) => `/island/${id}`));
     expect(links[0]).toHaveAccessibleName("Home Farm, Next, 0 of 12 concepts done, suggested next");
     expect(links[1]).toHaveAccessibleName("Market Town, 0 of 5 concepts done");
-    expect(links[8]).toHaveAccessibleName("Observatory, HL, 0 of 13 concepts done, higher level");
+    expect(links[8]).toHaveAccessibleName("Observatory, 0 of 17 concepts done");
     expect(links.filter((link) => within(link).queryByText(MAP_COPY.nextTag))).toHaveLength(1);
-    expect(links.filter((link) => within(link).queryByText(MAP_COPY.hlTag)).map((link) => link.getAttribute("href"))).toEqual([
-      "/island/hedge-maze",
-      "/island/observatory",
-    ]);
+    expect(links.filter((link) => within(link).queryByText(MAP_COPY.hlTag))).toHaveLength(0);
     expect(links[0].querySelector('svg[data-progress="0/12"]')).not.toBeNull();
   });
 

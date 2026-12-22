@@ -91,7 +91,11 @@ export function useSqlBoard(database: SqlDatabaseDef, mode: SqlMode, reduced: bo
       const result = "passed" in response ? response.shown : { columns: response.columns, rows: response.rows, rowCount: response.rowCount };
       const state = response.state ?? null;
       // A run that never ran the query (an error before it) leaves the sheet as it was.
-      if (result === null && state === null) return;
+      if (result === null && state === null) {
+        setSlip(null);
+        setLine(null);
+        return;
+      }
       let next: Marked;
       if (mode === "write" && state !== null) {
         const changed = changedSheet(start, state);

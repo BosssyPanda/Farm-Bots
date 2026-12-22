@@ -1,0 +1,14 @@
+{
+  "id": "A3.3.2/watch",
+  "kind": "watch",
+  "concept": "A3.3.2",
+  "title": "A Join Pairs Rows",
+  "goal": "Watch the query build its answer, 1 line at a time. JOIN pairs each harvest with its patch.",
+  "beats": [
+    { "mark": "FROM harvest", "say": "FROM names the table to start with. Every row of harvest comes in." },
+    { "mark": "JOIN patch ON harvest.patch_id = patch.id", "say": "JOIN pairs each harvest with the patch whose id equals the harvest's patch_id." },
+    { "mark": "WHERE harvest.day <= 10", "say": "WHERE keeps only the pairs from day 10 or earlier." },
+    { "mark": "ORDER BY harvest.bushels DESC", "say": "ORDER BY sorts the pairs. DESC puts the biggest harvest first." },
+    { "mark": "SELECT patch.name, harvest.crop, harvest.bushels", "say": "SELECT picks the 3 columns to show. The other columns stay hidden." }
+  ]
+}

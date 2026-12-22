@@ -1,0 +1,5 @@
+SELECT patch.name, harvest.bushels
+FROM harvest
+JOIN patch ON harvest.id = patch.id
+WHERE harvest.crop = 'Pumpkin'
+ORDER BY harvest.bushels DESC

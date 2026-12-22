@@ -1,0 +1,9 @@
+{
+  "id": "A3.3.2/tweak",
+  "kind": "tweak",
+  "concept": "A3.3.2",
+  "title": "Pick the Crop",
+  "goal": "This query lists the Wheat harvests with their patch names. Change 1 word so it lists the Carrot harvests.",
+  "hints": ["Look at the WHERE line. It names the crop in quotes."],
+  "orderBy": [{ "col": 1, "dir": "desc" }]
+}

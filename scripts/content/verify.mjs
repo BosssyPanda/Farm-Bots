@@ -22,6 +22,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { keyPlanStep, keysFrom, writeKeyLocks } from "./keys.mjs";
 import { CONTENT_PASS, contentPass, loadContent } from "./lib.mjs";
 import { selectBrowserSteps, selectSteps } from "./lint.mjs";
+import { sqlIslands, sqlVerify, writeKeys } from "./sql.mjs";
 import { buildPlan, parseArgs, prepareTool, renderProblem, runTool, selectObjectives, toolFailure, writePlan } from "./tool.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -127,6 +128,16 @@ export async function verify({ root = ROOT, objectives = [], islands = [], pass 
     made.problems.forEach(report);
     for (const rel of writeKeyLocks(root, content, browser, made.keys)) log(`${NAME}: wrote ${rel}`);
     log(`${NAME}: ${plural(made.keys.size, "answer key")} for ${plural(browser.length, "browser step")} (keys run ${seconds(keysRun.millis)} s)`);
+  }
+
+  if (objectives.length === 0 && islands.length === 0) {
+    // SQL concepts: their references run in sql.js, and their answer keys go to sql-keys.lock.json.
+    for (const island of sqlIslands(root)) {
+      const sql = await sqlVerify(root, island);
+      sql.problems.forEach((problem) => report(`sql: ${problem}`));
+      if (sql.problems.length === 0 && sql.keys !== null && writeKeys(root, island, sql.keys)) log(`${NAME}: wrote content/islands/${island}/sql-keys.lock.json`);
+      sql.notes.forEach((note) => log(`${NAME}: sql: ${island}: ${note}`));
+    }
   }
 
   const millis = performance.now() - started;

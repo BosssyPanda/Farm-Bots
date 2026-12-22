@@ -1,0 +1,12 @@
+{
+  "id": "harvest-report",
+  "title": "Corn Report",
+  "goal": "List each Corn harvest with its patch name and bushels, biggest first.",
+  "ib": { "primary": "A3.3.2", "secondary": [], "subskills": ["join two tables on a matching column", "filter rows with WHERE", "sort rows with ORDER BY"] },
+  "orderBy": [{ "col": 1, "dir": "desc" }],
+  "hints": [
+    "The patch name is in the patch table, and the crop and bushels are in the harvest table. Both tables are needed.",
+    "Join harvest to patch where harvest.patch_id equals patch.id. Then keep only the Corn rows, and sort by bushels with the biggest first.",
+    "SELECT patch.name, harvest.bushels\nFROM harvest\nJOIN patch ON harvest.patch_id = patch.________\nWHERE harvest.crop = '________'\nORDER BY harvest.bushels ________"
+  ]
+}

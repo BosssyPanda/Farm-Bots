@@ -1,0 +1,40 @@
+{
+  "id": "A3.3.4/predict",
+  "kind": "predict",
+  "concept": "A3.3.4",
+  "title": "Add Up the Corn",
+  "visibleRows": {
+    "harvest": 7
+  },
+  "goal": "The harvest table has 7 rows, and 2 of them are Corn. This query adds up the bushels of the Corn rows. Predict the number it shows.",
+  "question": {
+    "text": "What number does the query show?",
+    "form": "choices",
+    "measure": {
+      "kind": "cell",
+      "row": 0,
+      "col": 0
+    },
+    "choices": [
+      {
+        "text": "47 bushels",
+        "value": 47,
+        "slip": "47 is the average of the 2 Corn harvests. SUM adds them up instead."
+      },
+      {
+        "text": "57 bushels",
+        "value": 57,
+        "slip": "57 is the biggest Corn harvest. SUM adds up all the Corn harvests."
+      },
+      {
+        "text": "94 bushels",
+        "value": 94
+      },
+      {
+        "text": "250 bushels",
+        "value": 250,
+        "slip": "250 is the sum of every harvest. WHERE keeps only the Corn rows."
+      }
+    ]
+  }
+}

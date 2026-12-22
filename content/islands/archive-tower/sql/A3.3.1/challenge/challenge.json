@@ -1,0 +1,21 @@
+{
+  "id": "season-setup",
+  "title": "Season Setup",
+  "mode": "write",
+  "goal": "Create barn, add the barn Red Barn, and add a column barn_id to patch.",
+  "orderBy": [],
+  "hints": [
+    "You need 3 statements: CREATE TABLE builds the barn table, INSERT INTO adds the barn row, and ALTER TABLE adds the column to patch.",
+    "barn has the columns id and name. The new column barn_id of patch is a whole number. End each statement with a semicolon.",
+    "CREATE TABLE barn (id INTEGER PRIMARY KEY, name TEXT);\nINSERT INTO barn (name) VALUES ('________');\nALTER TABLE patch ADD COLUMN ________ INTEGER;"
+  ],
+  "ib": {
+    "primary": "A3.3.1",
+    "secondary": [],
+    "subskills": [
+      "DDL: CREATE TABLE and ALTER TABLE",
+      "DML: INSERT INTO",
+      "tell shape statements from row statements"
+    ]
+  }
+}

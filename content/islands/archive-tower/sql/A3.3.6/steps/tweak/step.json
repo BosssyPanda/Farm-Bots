@@ -1,0 +1,12 @@
+{
+  "id": "A3.3.6/tweak",
+  "kind": "tweak",
+  "concept": "A3.3.6",
+  "title": "Cancel the Second Job",
+  "mode": "write",
+  "orderBy": [],
+  "goal": "Job 1 is fine. In job 2, barn 3 has no room for 30 more bushels, so the job must leave no trace. Change 1 word so the Archive keeps job 1 and undoes job 2.",
+  "hints": [
+    "Job 2 is the second group of statements. Which word ends a transaction and undoes its steps?"
+  ]
+}

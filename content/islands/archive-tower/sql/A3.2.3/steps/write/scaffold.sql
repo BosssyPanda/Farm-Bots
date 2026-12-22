@@ -1,0 +1,2 @@
+-- Table delivery: id is the key, item is text, kilos has decimals, done is true or false.
+-- Write the CREATE TABLE statement.

@@ -1,0 +1,1 @@
+CREATE TABLE crate (id INTEGER PRIMARY KEY, label TEXT, patch_id INTEGER REFERENCES patch(id))

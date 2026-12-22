@@ -1,0 +1,36 @@
+{
+  "id": "A3.2.2/predict",
+  "kind": "predict",
+  "concept": "A3.2.2",
+  "title": "How Many Shifts?",
+  "mode": "read",
+  "goal": "A relationship has a cardinality: how many rows on 1 side match a row on the other side. This query lists the shifts of helper 1.",
+  "question": {
+    "text": "How many shifts does helper 1 work?",
+    "form": "choices",
+    "measure": {
+      "kind": "row-count"
+    },
+    "choices": [
+      {
+        "text": "2 shifts",
+        "value": 2,
+        "slip": "Count the rows of shift that have helper_id 1 again."
+      },
+      {
+        "text": "3 shifts",
+        "value": 3
+      },
+      {
+        "text": "1 shift",
+        "value": 1,
+        "slip": "1 is the number of helper rows with id 1. Many shifts can point at the same helper."
+      },
+      {
+        "text": "4 shifts",
+        "value": 4,
+        "slip": "That is 1 too many. Check the helper_id of each row."
+      }
+    ]
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "id": "A3.3.3/predict",
+  "kind": "predict",
+  "concept": "A3.3.3",
+  "title": "How Many Rows Change?",
+  "mode": "write",
+  "visibleRows": { "harvest": 7 },
+  "goal": "The harvest table has 7 rows. UPDATE changes rows that are already there, and WHERE picks which rows.",
+  "question": {
+    "text": "How many rows does this statement change?",
+    "form": "choices",
+    "measure": { "kind": "rows-changed" },
+    "choices": [
+      { "text": "0 rows", "value": 0, "slip": "WHERE finds the Corn harvests, so some rows do change." },
+      { "text": "1 row", "value": 1, "slip": "WHERE matches every Corn harvest, not only the first one." },
+      { "text": "2 rows", "value": 2 },
+      { "text": "7 rows", "value": 7, "slip": "7 is every harvest. WHERE keeps the change to the Corn rows." }
+    ]
+  }
+}

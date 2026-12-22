@@ -1,0 +1,47 @@
+{
+  "v": 1,
+  "visibleSeed": 1,
+  "variantPool": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "tables": [
+    {
+      "name": "barn",
+      "ddl": "CREATE TABLE barn (id INTEGER PRIMARY KEY, name TEXT NOT NULL, bushels INTEGER NOT NULL)",
+      "count": [
+        4,
+        5
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "kind": "seq"
+        },
+        {
+          "name": "name",
+          "kind": "unique",
+          "pool": [
+            "Red Barn",
+            "Blue Barn",
+            "Old Barn",
+            "Hill Barn",
+            "Creek Barn"
+          ]
+        },
+        {
+          "name": "bushels",
+          "kind": "int",
+          "min": 40,
+          "max": 80
+        }
+      ]
+    }
+  ]
+}

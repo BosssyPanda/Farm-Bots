@@ -1,0 +1,18 @@
+{
+  "id": "A3.2.1/fix",
+  "kind": "fix",
+  "concept": "A3.2.1",
+  "title": "Add the Missing Key",
+  "mode": "write",
+  "goal": "The logical design says id is the key of the crate table, but the physical table has no primary key. Fix the CREATE TABLE statement.",
+  "symptom": "Nothing stops 2 crates from getting the same id, and the Archive does not make the ids itself.",
+  "bugLines": [
+    3
+  ],
+  "hints": [
+    "Read the logical design in the comment. Which column is the key?",
+    "A column becomes the primary key when PRIMARY KEY follows its type.",
+    "id INTEGER PRIMARY ________,"
+  ],
+  "orderBy": []
+}

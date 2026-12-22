@@ -1,0 +1,23 @@
+{
+  "id": "A3.1.1/fill",
+  "kind": "fill",
+  "concept": "A3.1.1",
+  "title": "Follow the Link",
+  "mode": "read",
+  "goal": "patch_id is a foreign key: a column that holds the primary key of a row in another table. JOIN pairs each harvest with its patch. Fill the 2 blanks so each harvest shows the name of its patch.",
+  "blanks": [
+    {
+      "accepted": [
+        "patch_id"
+      ],
+      "otherwise": "The harvest table has a column that holds the id of its patch. Which column is it?"
+    },
+    {
+      "accepted": [
+        "id"
+      ],
+      "otherwise": "The patch table has a primary key column that every patch has. Which column is it?"
+    }
+  ],
+  "orderBy": []
+}

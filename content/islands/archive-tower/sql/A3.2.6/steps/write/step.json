@@ -1,0 +1,14 @@
+{
+  "id": "A3.2.6/write",
+  "kind": "write",
+  "concept": "A3.2.6",
+  "title": "Move the Crop Prices",
+  "mode": "write",
+  "orderBy": [],
+  "goal": "Write 3 statements that move the crop prices out of farm_book. Make crop_info with the key crop (TEXT) and price (INTEGER), copy each crop once, then drop crop_price from farm_book.",
+  "hints": [
+    "You need CREATE TABLE for the new table, INSERT with SELECT DISTINCT to copy the rows, and ALTER TABLE to drop the column. End each with a semicolon.",
+    "The key of crop_info is crop. Copy crop and crop_price from farm_book.",
+    "CREATE TABLE crop_info (crop TEXT PRIMARY KEY, price INTEGER);\nINSERT INTO crop_info\nSELECT DISTINCT ________, ________ FROM farm_book;\nALTER TABLE farm_book DROP COLUMN ________;"
+  ]
+}

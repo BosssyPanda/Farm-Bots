@@ -1,0 +1,33 @@
+{
+  "id": "A3.2.7/predict",
+  "kind": "predict",
+  "concept": "A3.2.7",
+  "title": "Rename a Patch",
+  "mode": "write",
+  "goal": "Patch 2 is Creek Bend. Every harvest also keeps a copy of its patch name. This script renames patch 2, then reads the copy in harvest 3. Predict what it shows.",
+  "question": {
+    "text": "What does the SELECT show?",
+    "form": "choices",
+    "measure": {
+      "kind": "cell",
+      "row": 0,
+      "col": 0
+    },
+    "choices": [
+      {
+        "text": "Sunny Slope",
+        "value": "Sunny Slope",
+        "slip": "The UPDATE changed the patch table only. The copy in harvest is a separate cell, and nothing changed it."
+      },
+      {
+        "text": "Creek Bend",
+        "value": "Creek Bend"
+      },
+      {
+        "text": "Hill Top",
+        "value": "Hill Top",
+        "slip": "Harvest 3 belongs to patch 2, not to Hill Top."
+      }
+    ]
+  }
+}

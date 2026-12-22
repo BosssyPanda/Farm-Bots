@@ -1,0 +1,16 @@
+{
+  "id": "A3.3.3/fix",
+  "kind": "fix",
+  "concept": "A3.3.3",
+  "title": "Add the Missing WHERE",
+  "mode": "write",
+  "goal": "Bossy wants to set only the Wheat harvests to 0 bushels. This statement has no WHERE line, so it changes every row. Fix it.",
+  "symptom": "Every harvest now shows 0 bushels, not only the Wheat ones.",
+  "bugLines": [3],
+  "hints": [
+    "Read the statement. Which line says which rows to change?",
+    "A statement with no WHERE line changes every row. Add a WHERE line that names the crop.",
+    "WHERE crop = '________'"
+  ],
+  "orderBy": []
+}

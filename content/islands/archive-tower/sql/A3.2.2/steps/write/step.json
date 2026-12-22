@@ -1,0 +1,14 @@
+{
+  "id": "A3.2.2/write",
+  "kind": "write",
+  "concept": "A3.2.2",
+  "title": "Write a Link Query",
+  "mode": "read",
+  "goal": "List the name of each helper with the day of each of their shifts.",
+  "hints": [
+    "Start from the link table shift, and join the helper table to it.",
+    "The link is the foreign key helper_id of shift and the primary key id of helper.",
+    "SELECT helper.name, shift.day\nFROM shift\nJOIN helper ON shift.________ = helper.id"
+  ],
+  "orderBy": []
+}

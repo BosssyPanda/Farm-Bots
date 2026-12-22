@@ -1,0 +1,2 @@
+-- 1. Corn costs 5 now. Change the price in every Corn sale.
+-- 2. Creek Bend grew to 20 acres. Change the acres in every Creek Bend picking row.

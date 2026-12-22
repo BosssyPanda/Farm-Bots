@@ -1,0 +1,22 @@
+{
+  "id": "A3.3.5/watch",
+  "kind": "watch",
+  "concept": "A3.3.5",
+  "title": "A Query With a Name",
+  "mode": "write",
+  "goal": "Watch the Archive save a query under a name, then read that name like a table.",
+  "beats": [
+    {
+      "mark": "CREATE VIEW big_harvest AS",
+      "say": "CREATE VIEW saves a query under a name. A view is a saved query that you read like a table. This one is called big_harvest."
+    },
+    {
+      "mark": "WHERE bushels > 30",
+      "say": "A view stores the query, not the rows. Each time the view is read, the Archive runs the query again."
+    },
+    {
+      "mark": "SELECT * FROM big_harvest",
+      "say": "Now big_harvest is read like a table. Only the harvests with more than 30 bushels show."
+    }
+  ]
+}

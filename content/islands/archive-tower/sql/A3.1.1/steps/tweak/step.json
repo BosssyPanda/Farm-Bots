@@ -2,11 +2,10 @@
   "id": "A3.1.1/tweak",
   "kind": "tweak",
   "concept": "A3.1.1",
-  "title": "Rename the Patch Once",
-  "mode": "write",
-  "goal": "Hill Top is renamed Berry Lane. The patch table stores each name once, so 1 UPDATE is enough. Change the name in quotes so the right patch is renamed.",
+  "title": "Find Another Patch",
+  "goal": "This query shows the name and the acres of patch 2. Change 1 number so it shows patch 4.",
   "hints": [
-    "Look at the WHERE line. It names the patch to rename, in quotes."
+    "Look at the WHERE line. It names the id of the patch."
   ],
   "orderBy": []
 }

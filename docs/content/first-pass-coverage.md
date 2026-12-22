@@ -87,7 +87,7 @@ Every Workshop challenge is several files: a fixed driver `Strategy.java` (liste
 | Code | Concept (our words) | Class | Need | Status |
 |---|---|---|---|---|
 | B2.5.1 | Read and write text files (Scanner, FileWriter, BufferedReader) | B | N1 file sandbox | written (harvest-log, 6 steps; engine side done 2026-12-22) |
-| A3.1.1 | Relational databases: features, benefits, limits | B | N2 SQL runtime | written (record-and-rename, 6 steps; sql verify passes 2026-12-22; no SQL screen yet) |
+| A3.1.1 | Relational databases: features, benefits, limits | B | N2 SQL runtime | written (patch-report, 6 steps; sql verify passes 2026-12-22; no SQL screen yet) |
 | A3.2.1 | Database schemas: conceptual, logical, physical | B | N2 | written (build-the-crop-table, 6 steps; sql verify passes 2026-12-22; no SQL screen yet) |
 | A3.2.2 | Entity relationship diagrams | B | N2 | written (who-worked-where, 6 steps; sql verify passes 2026-12-22; no SQL screen yet) |
 | A3.2.3 | Data types in relational tables | B | N2 | written (typed-sale-table, 6 steps; sql verify passes 2026-12-22; no SQL screen yet) |

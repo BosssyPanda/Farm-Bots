@@ -185,7 +185,7 @@ final class ReplayFrameTests {
             check(run.json().contains("\"run\":{\"start\":{\"width\":12,\"height\":8,\"x\":0,\"y\":0,\"d\":{},\"shelf\":null,\"ledger\":null},\"frames\":["),
                     "start first in the run part: " + run.json());
             equal(List.of("start", "frames", "frameCount", "framesTruncated", "ticks", "ops", "tickLimit", "stdout", "stdoutTruncated", "runtimeError",
-                    "watchNamesDropped", "call"), List.copyOf(run.part().keySet()), "run part keys");
+                    "watchNamesDropped", "call", "wrongTiles"), List.copyOf(run.part().keySet()), "run part keys");
         });
 
         kit.test("replay: the start keyframe lists every tile that is not empty at tick 0 in row order (negative plantedAt, moisture alone), the shelf and the ledger", () -> {

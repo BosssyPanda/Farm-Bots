@@ -38,13 +38,9 @@
       "hash": "fa980e75e021e428",
       "rows": 4
     },
-    "record-and-rename": {
-      "hash": "def93de7798613b2",
-      "tables": {
-        "harvest": 7,
-        "old_log": 6,
-        "patch": 5
-      }
+    "patch-report": {
+      "hash": "690a004bec971f56",
+      "rows": 1
     },
     "same-fact-everywhere": {
       "hash": "80462e561ba731fd",
@@ -100,45 +96,29 @@
   },
   "steps": {
     "A3.1.1/fill": {
-      "hash": "a95afd151a097291",
-      "rows": 6
+      "hash": "0f8735d68832e1d3",
+      "rows": 2
     },
     "A3.1.1/fix": {
-      "hash": "ac1609d8cc5ac087",
-      "tables": {
-        "harvest": 7,
-        "old_log": 6,
-        "patch": 5
-      }
+      "hash": "ab3dafe64ef30631",
+      "rows": 1
     },
     "A3.1.1/predict": {
       "answer": 3,
-      "hash": "9cf15de63ac8f66c"
+      "hash": "2a6ea58851ecb3c3"
     },
     "A3.1.1/tweak": {
-      "hash": "11bed2e946faa473",
-      "tables": {
-        "harvest": 6,
-        "old_log": 6,
-        "patch": 5
-      }
+      "hash": "aa11db3b90c9b6d3",
+      "rows": 1
     },
     "A3.1.1/watch": {
-      "changes": 1,
-      "hash": "f5bd9be136b7d306",
-      "tables": {
-        "harvest": 6,
-        "old_log": 6,
-        "patch": 5
-      }
+      "columns": 2,
+      "hash": "2811a0db5795adbe",
+      "rows": 1
     },
     "A3.1.1/write": {
-      "hash": "db8a90027fe5b1e1",
-      "tables": {
-        "harvest": 6,
-        "old_log": 6,
-        "patch": 5
-      }
+      "hash": "93d3513e13c48f3a",
+      "rows": 3
     },
     "A3.2.1/fill": {
       "hash": "1a0cdcc23397dda5",

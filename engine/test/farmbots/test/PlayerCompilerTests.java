@@ -21,6 +21,7 @@ import java.lang.reflect.Method;
 import java.net.URI;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Set;
 import java.util.List;
 import java.util.Optional;
 import javax.tools.JavaCompiler;
@@ -270,6 +271,18 @@ final class PlayerCompilerTests {
             IllegalStateException error = thrown(IllegalStateException.class, () -> program.run(fixture.drone, fixture.world));
             equal(2, EntryPoint.playerFrame(error, compilation.classes().keySet()).orElseThrow().getLineNumber(), "line");
             check(EntryPoint.playerFrame(new IllegalStateException("engine only"), compilation.classes().keySet()).isEmpty(), "no player frame");
+        });
+
+        kit.test("entry: a StackOverflowError names the oldest player frame, so the same program gives the same line wherever it struck", () -> {
+            Set<String> player = Set.of("Strategy");
+            StackOverflowError top3 = new StackOverflowError();
+            top3.setStackTrace(new StackTraceElement[] {new StackTraceElement("Strategy", "cuts", "Strategy.java", 3),
+                new StackTraceElement("Strategy", "cuts", "Strategy.java", 6), new StackTraceElement("Strategy", "cuts", "Strategy.java", 6)});
+            StackOverflowError top6 = new StackOverflowError();
+            top6.setStackTrace(new StackTraceElement[] {new StackTraceElement("Strategy", "cuts", "Strategy.java", 6),
+                new StackTraceElement("Strategy", "cuts", "Strategy.java", 6), new StackTraceElement("Strategy", "cuts", "Strategy.java", 6)});
+            equal(6, EntryPoint.playerFrame(top3, player).orElseThrow().getLineNumber(), "line when it struck on line 3");
+            equal(6, EntryPoint.playerFrame(top6, player).orElseThrow().getLineNumber(), "line when it struck on line 6");
         });
 
         kit.test("class loader: player classes come from a loader named player, engine classes from its parent", () -> {

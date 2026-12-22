@@ -367,7 +367,7 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
     }
     setCardWanted(false);
     setCardSeen(true);
-  }, [sheet, intro, introIndex]);
+  }, [sheet, intro, introIndex, setIntroIndex, setCardWanted, setCardSeen]);
   const skipGreeting = intro === null ? null : intro.done;
   // A sheet takes the focus to the plank when it opens and when it closes: the step is exactly as it was and Enter carries on.
   useSheetFocus(root, sheet);

@@ -17,10 +17,10 @@ Sacks, files and photos all pile up. Packing the row into a short text saves roo
 
 ### Explain
 
-**Compression** stores the same information in fewer bits. There are two families.
+**Compression** stores data in fewer bits. There are two families.
 
 - **Lossless** compression keeps everything: the exact original comes back after unpacking. Run-length encoding is lossless. So are dictionary methods, which replace repeated pieces with short codes from a list.
-- **Lossy** compression throws away detail that the eye or ear barely misses, for a much smaller file. JPEG pictures and MP3 sound are lossy. They first transform the data, then keep the strong parts and drop the weak ones. The lost detail never comes back.
+- **Lossy** compression throws away detail that the eye or ear barely misses, for a much smaller file. JPEG pictures and MP3 sound are lossy. They use **transform coding**. It changes the data into a form where the weak parts stand out. Then it drops them and keeps the strong parts. The lost detail never comes back.
 
 **Run-length encoding** (RLE) replaces each run of the same value with the value and the length of the run. It helps only when runs are long. When no two neighbours match, every run has length 1 and the packed text is longer than the original.
 

@@ -7,4 +7,6 @@ The harvest goes into baskets. The farm calls your two methods with different nu
 
 An int holds whole numbers only, so dividing one int by another drops the remainder. A double keeps the decimal.
 
+Other types: a boolean holds true or false. A char holds 1 letter in single quotes, like 'R'. A String holds text in double quotes.
+
 Lesson: [Variables and types](lesson:B2.1.1)

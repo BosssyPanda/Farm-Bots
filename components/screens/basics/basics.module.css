@@ -1,0 +1,307 @@
+/* /basics: "Workbench in the barn", the screen over the stage. Ported from the approved pictures' sign CSS
+   (the Foreman's kit: plank wood, cream paper, yellow tags, ink #2B1D14 outlines). Every size is in em, where
+   1em is 10 px of the 1440 x 900 design; --u is the size of 1 design px in this window, so the whole screen
+   scales with the window (1024 px and up) and with the player's text size (--ts). */
+
+.root {
+  --u: min(calc(100vw / 1440), calc(100vh / 900));
+  --ts: 1;
+  --e: calc(var(--u) * 10 * var(--ts));
+  --ink: #2B1D14;
+  --cream: #FAF4E6;
+  --yellow: #FFD27A;
+  --plank: #8A5A3E;
+  --display: var(--font-fredoka), 'Fredoka', ui-rounded, 'Arial Rounded MT Bold', system-ui, sans-serif;
+  --mono: var(--font-mono), 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  background: #2A1A10;
+  font-family: var(--display);
+  font-size: var(--e);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+.root, .root *, .root *::before, .root *::after { box-sizing: border-box; }
+.root :where(p, h1, h2, h3, ul) { margin: 0; padding: 0; }
+.root :where(ul) { list-style: none; }
+.root :where(button) { font: inherit; }
+
+.srOnly { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.hud { position: absolute; inset: 0; }
+
+/* ---- the plank with the step's title, hung on two chains */
+.chainL, .chainR {
+  position: absolute;
+  top: 0;
+  width: 1em;
+  height: 4.6em;
+  border-left: .3em solid var(--ink);
+  border-right: .3em solid var(--ink);
+  background: repeating-linear-gradient(#b9c0c4 0 .8em, #5d6468 .8em 1.2em);
+}
+.chainL { left: 7.8em; }
+.chainR { left: 39.2em; }
+.sign {
+  border: .3em solid var(--ink);
+  border-radius: .8em;
+  box-shadow: 0 .4em 0 rgba(43, 29, 20, .6), inset 0 .2em 0 rgba(255, 255, 255, .22);
+  color: #FFF6E3;
+  text-shadow: 0 .2em 0 rgba(43, 29, 20, .7);
+  font-weight: 700;
+}
+.plank {
+  position: absolute;
+  left: 2.8em;
+  top: 3.8em;
+  width: 40.4em;
+  height: 9.2em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(#95623A 0 32%, #6B4528 32% 35%, #8D5C36 35% 66%, #6B4528 66% 69%, #855631 69% 100%);
+  transform: rotate(-.4deg);
+}
+.title { margin: 0; padding: 0 .5em; font-size: 4.2em; font-weight: 700; line-height: 1.05; text-align: center; outline: none; }
+.plank[data-long='true'] .title { font-size: 3.8em; }
+.nailL, .nailR {
+  position: absolute;
+  top: .8em;
+  width: 1.1em;
+  height: 1.1em;
+  border-radius: 50%;
+  background: #b9c0c4;
+  border: .2em solid var(--ink);
+}
+.nailL { left: .9em; }
+.nailR { right: .9em; }
+
+/* ---- the column of papers on the left */
+.column {
+  /* --fit (set by the screen) shrinks the papers' text together when a step's words would not fit the window's height; 1 = the design size. */
+  --fit: 1;
+  position: absolute;
+  left: calc(var(--e) * 2.8);
+  top: calc(var(--e) * 14.8);
+  width: calc(var(--e) * 40.4);
+  max-height: calc(100vh - var(--e) * 23.4);
+  font-size: calc(var(--e) * var(--fit));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 1.3em;
+  padding: 0 .6em .6em 0;
+  pointer-events: auto;
+  user-select: text;
+  -webkit-user-select: text;
+  scrollbar-width: thin;
+}
+.paper {
+  background: var(--cream);
+  border: calc(var(--e) * .3) solid var(--ink);
+  border-radius: calc(var(--e) * .6);
+  box-shadow: 0 calc(var(--e) * .4) 0 rgba(43, 29, 20, .55);
+  flex: none;
+}
+.tag {
+  background: var(--yellow);
+  border: calc(var(--e) * .3) solid var(--ink);
+  border-radius: calc(var(--e) * .8);
+  box-shadow: 0 calc(var(--e) * .4) 0 rgba(43, 29, 20, .55);
+  flex: none;
+}
+.progress { padding: .8em 1.4em .9em; border-radius: calc(var(--e) * .8); }
+.progressText { font-size: 2.3em; font-weight: 700; }
+.marks { margin-top: .6em; display: flex; line-height: 0; white-space: nowrap; }
+.chapter { display: inline-flex; }
+.chapter + .chapter { margin-left: 1.5em; }
+.mark { display: inline-block; width: 1.7em; height: 1.7em; margin-right: .7em; border: .25em solid var(--ink); border-radius: .3em; background: #E8DCC0; }
+.chapter .mark:last-child { margin-right: 0; }
+.markDone { background: #78b052; }
+.markNow { background: var(--yellow); transform: scale(1.22); box-shadow: 0 0 0 .3em #fff6e3, 0 0 0 .5em var(--ink); }
+.speech { padding: .8em 1.8em 1.2em; border-radius: calc(var(--e) * .8); }
+.speaker { font-size: 1.8em; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: #7a2f1a; }
+.speechText { font-size: 2.3em; line-height: 1.3; font-weight: 600; }
+.text { padding: 1.4em 1.8em 1.6em; transform: rotate(-.35deg); }
+.text p { font-size: 2.3em; line-height: 1.34; font-weight: 500; }
+.newWord { padding: 0 .15em; border-radius: .2em; background: var(--yellow); color: var(--ink); font-weight: 700; box-shadow: 0 .15em 0 var(--ink); }
+.codeBox { padding: .9em 1.2em; background: #6B4528; }
+.codeStrip {
+  min-height: 4em;
+  display: flex;
+  align-items: center;
+  padding: 0 .8em;
+  background: var(--cream);
+  border: .2em solid var(--ink);
+  border-radius: .5em;
+  color: var(--ink);
+  text-shadow: none;
+  overflow: hidden;
+}
+.code { font-family: var(--mono); font-weight: 700; font-size: 2.5em; white-space: pre; }
+.k { color: #B4401F; }
+.t { color: #7A5200; }
+.m { color: #1F6E54; }
+.n { color: #7B2F7A; }
+.c { color: #6F6253; font-style: italic; }
+.word { padding: .6em 1.4em .9em; }
+.wordRow { display: flex; align-items: baseline; gap: 1em; }
+.wordLabel { font-size: 1.8em; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: #5b3d24; }
+.wordName { font-size: 3em; font-weight: 700; line-height: 1.1; }
+.wordLine { font-size: 2.1em; font-weight: 500; line-height: 1.25; }
+.turn { padding: .7em 1.6em 1em; background: #FFC85A; transform: rotate(.3deg); transition: opacity .3s ease-out; }
+/* While the step's intro plays, nothing takes a click: the line stays out (it keeps its room, so nothing jumps) until the step is ready. */
+.turn[data-ready="false"] { opacity: 0; visibility: hidden; }
+.turnLabel { font-size: 2em; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: #7a2f1a; }
+.turnText { font-size: 2.4em; line-height: 1.22; font-weight: 600; }
+.field {
+  display: block;
+  width: 100%;
+  height: calc(var(--e) * 5);
+  margin-top: calc(var(--e) * .8);
+  padding: 0 calc(var(--e) * 1.2);
+  border: calc(var(--e) * .2) solid var(--ink);
+  border-radius: calc(var(--e) * .5);
+  background: var(--cream);
+  font-family: var(--display);
+  font-size: calc(var(--e) * 2.4);
+  font-weight: 600;
+  color: var(--ink);
+  user-select: text;
+  -webkit-user-select: text;
+}
+.answerSlot { flex: none; position: relative; }
+/* The longest answer this step can give, drawn invisible, so the column keeps the room and nothing jumps when an answer appears. */
+.answerReserve { visibility: hidden; }
+.answerReserve[data-reserve]::before { content: attr(data-reserve); }
+.answerSlot > .answer:not(.answerReserve) { position: absolute; left: 0; right: 0; top: 0; }
+.answer { padding: calc(var(--e) * .7) calc(var(--e) * 1.4) calc(var(--e) * .9); font-size: calc(var(--e) * 2.2); line-height: 1.25; font-weight: 600; animation: pop .18s ease-out; }
+.right { background: #CDE8B5; }
+.wrong { background: #F6C9B8; }
+.finale { padding: calc(var(--e) * 1.2) calc(var(--e) * 1.8) calc(var(--e) * 1.4); font-size: calc(var(--e) * 2.3); line-height: 1.34; font-weight: 600; }
+.failed { position: absolute; left: calc(var(--e) * 46); top: calc(var(--e) * 14.8); max-width: calc(var(--e) * 40); padding: calc(var(--e) * 1) calc(var(--e) * 1.4); font-size: calc(var(--e) * 2.2); font-weight: 600; pointer-events: auto; }
+
+/* ---- the clickable 3D things: a real button over each */
+.spots { position: absolute; inset: 0; }
+.spot {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  border-radius: .6em;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.spot:hover { background: rgba(255, 210, 122, .2); }
+
+/* ---- wooden buttons (sizes in --e, the root em, so the border stays 3 design px whatever the label's size) */
+.btn {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: calc(var(--e) * .3) solid var(--ink);
+  border-radius: calc(var(--e) * .8);
+  background: var(--plank);
+  box-shadow: 0 calc(var(--e) * .4) 0 rgba(43, 29, 20, .6), inset 0 calc(var(--e) * .3) 0 rgba(255, 255, 255, .22);
+  color: #FFF6E3;
+  text-shadow: 0 calc(var(--e) * .2) 0 rgba(43, 29, 20, .7);
+  font-size: calc(var(--e) * 2.4);
+  font-weight: 700;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.btn:active:not(:disabled) { transform: translateY(calc(var(--e) * .2)); box-shadow: 0 calc(var(--e) * .2) 0 rgba(43, 29, 20, .6), inset 0 calc(var(--e) * .3) 0 rgba(255, 255, 255, .22); }
+.btn:disabled { background: #8c8379; color: #d6cdc0; text-shadow: none; cursor: default; }
+.back { left: calc(var(--e) * 2.8); bottom: calc(var(--e) * 2.2); width: calc(var(--e) * 15); height: calc(var(--e) * 5.8); }
+.next { left: 50%; bottom: calc(var(--e) * 2.4); width: calc(var(--e) * 34); height: calc(var(--e) * 8.8); margin-left: calc(var(--e) * -17); font-size: calc(var(--e) * 4.4); }
+.skip { right: calc(var(--e) * 22.2); top: calc(var(--e) * 2); width: calc(var(--e) * 11); height: calc(var(--e) * 5.6); }
+.glossary { right: calc(var(--e) * 2.8); top: calc(var(--e) * 2); width: calc(var(--e) * 17.6); height: calc(var(--e) * 5.6); }
+
+.root :is(button, input, [tabindex]):focus-visible {
+  outline: calc(var(--e) * .3) solid var(--yellow);
+  outline-offset: calc(var(--e) * .2);
+  box-shadow: 0 0 0 calc(var(--e) * .6) var(--ink);
+}
+
+/* ---- the Word list: a wooden frame round a sheet of paper */
+.listBackdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(43, 29, 20, .6);
+  pointer-events: auto;
+}
+.listSheet {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2em;
+  width: min(92em, calc(100vw - 4em));
+  max-height: calc(100vh - 4em);
+  padding: 1.6em;
+  border: .3em solid var(--ink);
+  border-radius: 1.2em;
+  background: var(--plank);
+  box-shadow: inset 0 .3em 0 rgba(255, 255, 255, .18), 0 .8em 0 rgba(43, 29, 20, .45);
+}
+.listHead { display: flex; align-items: center; justify-content: space-between; }
+.listTitle { font-size: 3.6em; font-weight: 700; color: #FFF6E3; text-shadow: 0 .2em 0 rgba(43, 29, 20, .7); }
+.listHead .btn { position: static; width: calc(var(--e) * 10); height: calc(var(--e) * 5.2); }
+.listBody {
+  overflow-y: auto;
+  padding: 1.4em 1.8em 1.6em;
+  border: .3em solid var(--ink);
+  border-radius: .6em;
+  background: var(--cream);
+  user-select: text;
+  -webkit-user-select: text;
+}
+.group + .group { margin-top: 1.6em; }
+.groupTitle { padding-bottom: .3em; border-bottom: .2em solid var(--ink); font-size: 2.6em; font-weight: 700; }
+.terms { display: flex; flex-direction: column; }
+.term {
+  display: grid;
+  grid-template-columns: 11em 1fr 16em 6.4em;
+  column-gap: 1.2em;
+  align-items: center;
+  padding: .7em 0;
+  border-bottom: .1em solid #cdbf9f;
+}
+.termName { font-size: 2.2em; font-weight: 700; }
+.termMeans { font-size: 1.9em; line-height: 1.25; font-weight: 500; }
+.termExample { grid-column: 3; min-width: 0; }
+.termExample .code { font-size: 1.7em; }
+.termExample .codeStrip { min-height: 2.8em; padding: 0 .6em; }
+.seeIt {
+  grid-column: 4;
+  height: calc(var(--e) * 4.2);
+  border: calc(var(--e) * .25) solid var(--ink);
+  border-radius: calc(var(--e) * .6);
+  background: var(--yellow);
+  box-shadow: 0 calc(var(--e) * .3) 0 rgba(43, 29, 20, .55);
+  font-size: calc(var(--e) * 1.8);
+  font-weight: 700;
+  color: var(--ink);
+  cursor: pointer;
+}
+.seeIt:active { transform: translateY(calc(var(--e) * .15)); }
+
+@keyframes pop { from { transform: scale(.94); opacity: 0; } to { transform: none; opacity: 1; } }
+
+.reduce .answer, .reduce .btn:active, .reduce .seeIt:active { animation: none; transform: none; }
+.reduce .turn { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .answer { animation: none; }
+  .turn { transition: none; }
+  .btn:active:not(:disabled), .seeIt:active { transform: none; }
+}

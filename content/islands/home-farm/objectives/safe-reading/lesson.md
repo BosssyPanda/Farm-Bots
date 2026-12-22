@@ -19,6 +19,14 @@ Sensors fail and people mistype. A farm program that stops at the first bad read
 
 Some calls can fail while the program runs. When one fails, Java throws an **exception**: an object that says what went wrong. If nothing catches it, the method stops at that line and the run ends with an error.
 
+A program can fail for 3 reasons:
+
+- The input is unexpected, like the text 4x where a number should be.
+- A resource is missing, like a file that is not there.
+- The code has a logic error: a bug that gives a wrong answer.
+
+try and catch handle the first 2. A logic error needs a fix in the code.
+
 Three keywords handle exceptions:
 
 - **try** holds the lines that might fail.

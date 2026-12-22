@@ -146,8 +146,8 @@ describe("/map progress, read from the save store", () => {
   });
 });
 
-describe("/map in development and previews, where every island with a game screen opens", () => {
-  it.each([["development", undefined], ["a preview", "preview"]])("in %s all 9 islands are enterable", (_where, env) => {
+describe("/map in development and previews, where an island with a game screen opens", () => {
+  it.each([["development", undefined], ["a preview", "preview"]])("in %s all 9 islands are enterable and none is coming soon", (_where, env) => {
     if (env !== undefined) vi.stubEnv("VERCEL_ENV", env);
     render(<MapPage />);
     const links = islandLinks();

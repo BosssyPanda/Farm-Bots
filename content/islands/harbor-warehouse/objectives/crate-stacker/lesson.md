@@ -31,6 +31,8 @@ You can build a stack from an array and one number. The array holds the items. T
 - peek: read index size - 1 and change nothing.
 - isEmpty: size is 0.
 
+Push, pop and peek only touch the top. They take the same short time however many crates the stack holds. An array stack has a fixed length. Pushing onto a full array crashes the program. The array keeps all its slots in memory, even when the stack holds 1 crate.
+
 Never pop or peek when the stack is empty. Check isEmpty first.
 
 Stacks are used for the undo button, the back button in a browser, matching brackets in code, and the call stack, which remembers where each method must return to.

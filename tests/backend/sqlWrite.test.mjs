@@ -4,10 +4,12 @@
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { generateDatabase, guardStatement, handleRequest, openDatabase, runText, translateTypes } from "../../lib/runtimes/sql/core.mjs";
 import { gradeRequest, loadSqlJs, renderSqlGenerated, sqlLintProblems, sqlVerify } from "../../scripts/content/sql.mjs";
 
+// This file loads sql.js and builds databases: on this Mac a case needs more than the default 5 s.
+vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
 const ROOT = new URL("../../", import.meta.url).pathname;
 const ISLAND = "archive-tower";
 const col = (name, kind, rest = {}) => ({ name, kind, ...rest });

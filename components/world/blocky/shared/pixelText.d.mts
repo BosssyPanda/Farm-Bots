@@ -19,6 +19,8 @@ export interface PixelTextOptions {
   h: number;
   /** A palette name. */
   color: string | readonly number[];
+  /** The boxes' own light, 0 (none) to 1. */
+  emissive?: number;
 }
 
 export function addPixelText(builder: GeoBuilder, text: string, options: PixelTextOptions): void;

@@ -68,15 +68,24 @@ public final class EntryPoint implements PlayerProgram {
 
     /**
      * The first stack frame in a player class that has a line number: where a runtime error happened in the
-     * player's code. Calls getStackTrace(), which player code can override: callers guard against that.
+     * player's code. A StackOverflowError is the exception: where it strikes (which line of the recursive method
+     * is on top) differs from one JVM to the next, so it names the oldest player frame the trace kept, the call
+     * that keeps recursing, and the same program gives the same line every time.
+     * Calls getStackTrace(), which player code can override: callers guard against that.
      */
     public static Optional<StackTraceElement> playerFrame(Throwable thrown, Set<String> playerClasses) {
-        for (StackTraceElement frame : thrown.getStackTrace()) {
+        StackTraceElement[] frames = thrown.getStackTrace();
+        boolean overflow = thrown instanceof StackOverflowError;
+        StackTraceElement found = null;
+        for (StackTraceElement frame : frames) {
             if (playerClasses.contains(frame.getClassName()) && frame.getLineNumber() > 0) {
-                return Optional.of(frame);
+                found = frame;
+                if (!overflow) {
+                    break;
+                }
             }
         }
-        return Optional.empty();
+        return Optional.ofNullable(found);
     }
 
     @Override

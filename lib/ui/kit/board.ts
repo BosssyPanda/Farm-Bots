@@ -15,7 +15,8 @@
  *   returned null        the reply's call   Returned: nothing returned (it threw, or ran out of time inside it)
  *   expected null        the reply's call   the Expected row is left off, its height kept           by the verdict
  *
- * The stamp is the run's outcome: PASSED only on a pass, NOT YET on every other finished run.
+ * The stamp speaks for the shown test alone: with both values known, PASSED when Returned equals Expected, else NOT YET
+ * (hidden tests that failed do not show here; the clipboard says them). Without a value to compare it follows the run's verdict.
  */
 import { runNote } from "@/lib/client/runNote";
 import type { ChallengeVisibleCall } from "@/lib/ui/challenges";
@@ -80,9 +81,11 @@ function rowsOf(call: VisibleCall, passed: boolean): BoardRows {
 
 /** The board a finished reply leaves: its call and values, or with no call the last one this challenge had. */
 function resultBoard(done: RunDone, lastCall: VisibleCall | null, method: string): KitBoard {
-  const state = runNote(done.response).kind === "passed" ? "passed" : "not-yet";
+  const verdict = runNote(done.response).kind === "passed" ? "passed" : "not-yet";
   const call = done.response.run?.call ?? null;
-  if (call === null) return { state, call: lastCall === null ? method : javaCall(lastCall), rows: null };
+  if (call === null) return { state: verdict, call: lastCall === null ? method : javaCall(lastCall), rows: null };
+  // The stamp speaks for the shown test alone: with both values known, Returned equal to Expected is PASSED (the clipboard keeps the hidden tests' verdict).
+  const state: BoardState = call.returned !== null && call.expected !== null ? (call.returned === call.expected ? "passed" : "not-yet") : verdict;
   return { state, call: javaCall(call), rows: rowsOf(call, state === "passed") };
 }
 

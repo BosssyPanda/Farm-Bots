@@ -28,6 +28,8 @@ Bossy cannot test every pyramid by stacking it. She needs a rule that works for 
 - **Decomposition**: split a big problem into smaller ones. Here there are two questions: how many bales for these layers, and how many layers for these bales.
 - **Algorithm design**: write clear steps that work for any size, not just the examples. A loop is often the answer when the same step repeats.
 
+Real jobs use these habits too. Examples are software development, data analysis, machine learning, database design and network security.
+
 You can use these four parts without a computer. A person with pencil and paper can follow the same steps. Code just does it faster.
 
 ### Worked example

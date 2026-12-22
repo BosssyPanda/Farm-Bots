@@ -243,7 +243,7 @@ describe("engine envelope", () => {
   });
 
   describe("run.wrongTiles, the tiles of the visible field that ended wrong", () => {
-    const FIELD = { width: 5, height: 3, x: 0, y: 0, d: {}, shelf: null, ledger: null };
+    const FIELD = { width: 5, height: 5, x: 0, y: 0, d: {}, shelf: null, ledger: null };
     const parsedTiles = (value: unknown) => parseEnvelope(line(envelope({}, { start: FIELD, wrongTiles: value })), request());
 
     it("accepts null, an absent key (a reply recorded before the key existed) and a list in reading order", () => {
@@ -269,7 +269,7 @@ describe("engine envelope", () => {
         row(MAX_WRONG_TILES + 1),
         [],
         [{ x: 5, y: 0, crop: "WHEAT" }],
-        [{ x: 0, y: 3, crop: "WHEAT" }],
+        [{ x: 0, y: 5, crop: "WHEAT" }],
         [{ x: -1, y: 0, crop: "WHEAT" }],
         [{ x: 1, y: 0, crop: "WHEAT" }, { x: 1, y: 0, crop: "WHEAT" }],
         [{ x: 2, y: 0, crop: "WHEAT" }, { x: 1, y: 0, crop: "WHEAT" }],

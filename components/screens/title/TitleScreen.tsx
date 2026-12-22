@@ -71,7 +71,7 @@ export function TitleScreen({ play, settings }: TitleScreenProps): ReactElement 
     opened.current = true;
     // The flight's last picture stays over the next page until the world's first frame (a copy taken now, before the title is freed).
     const href = hrefRef.current;
-    if (href === "/map" || href.startsWith("/map?") || href.startsWith("/island/")) {
+    if (href === "/map" || href.startsWith("/map?") || href.startsWith("/island/") || href.startsWith("/basics")) {
       try {
         useTitleHold.getState().hold(sceneRef.current?.snapshot() ?? null);
       } catch {

@@ -48,6 +48,7 @@ import { useKitReduced } from "../kit/useKitReduced";
 import { useAnswerTone } from "@/components/ui/useAnswerTone";
 import { CodeLine } from "./CodeLine";
 import { WordList } from "./WordList";
+import { useTitleHold } from "@/lib/stores/titleHold";
 import { loadBasicsStage } from "./loadStage";
 import styles from "./basics.module.css";
 
@@ -144,6 +145,7 @@ export function BasicsScreen({ loadStage = loadBasicsStage }: BasicsScreenProps)
   useEffect(() => {
     let cancelled = false;
     let made: BasicsStage | null = null;
+    let frame = 0;
     const canvas = canvasRef.current;
     if (canvas === null) return undefined;
     loadStage()
@@ -153,9 +155,12 @@ export function BasicsScreen({ loadStage = loadBasicsStage }: BasicsScreenProps)
         made.onChange(refresh);
         stageRef.current = made;
         setStageReady(true);
+        // The title's held picture (Play from the title) goes when the barn has drawn its first frames.
+        frame = requestAnimationFrame(() => (frame = requestAnimationFrame(() => useTitleHold.getState().release())));
       })
       .catch(() => {
         if (!cancelled) setStageFailed(true);
+        useTitleHold.getState().release();
       });
     const onResize = (): void => {
       stageRef.current?.resize();
@@ -164,6 +169,7 @@ export function BasicsScreen({ loadStage = loadBasicsStage }: BasicsScreenProps)
     window.addEventListener("resize", onResize);
     return () => {
       cancelled = true;
+      cancelAnimationFrame(frame);
       window.removeEventListener("resize", onResize);
       made?.dispose();
       stageRef.current = null;

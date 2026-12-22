@@ -91,15 +91,18 @@ vi.mock("@/components/world/stage/lazyContents", async () => {
   return { LazyIslandContents, LazyBlockyContents, LazyMapContents };
 });
 
+/** The islands the server lets a player enter in these tests: Home Farm only, so any other island's game screen is coming-soon. */
+const OPEN_ISLANDS = ["home-farm"] as const;
+
 /** Renders the stage on `pathname`; `go` moves it to another route in place, as a client navigation does. */
 function stageAt(pathname: string): { readonly container: HTMLElement; readonly go: (next: string) => void } {
   probe.pathname = pathname;
-  const view = render(createElement(WorldStage));
+  const view = render(createElement(WorldStage, { openIslands: OPEN_ISLANDS }));
   return {
     container: view.container,
     go: (next) => {
       probe.pathname = next;
-      view.rerender(createElement(WorldStage));
+      view.rerender(createElement(WorldStage, { openIslands: OPEN_ISLANDS }));
     },
   };
 }

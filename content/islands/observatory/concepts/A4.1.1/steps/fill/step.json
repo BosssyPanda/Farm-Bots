@@ -1,0 +1,78 @@
+{
+  "id": "A4.1.1/fill",
+  "kind": "fill",
+  "concept": "A4.1.1",
+  "title": "Pick the Best Action",
+  "wrapper": "none",
+  "goal": "The method bestAction returns the action with the largest total reward. Fill the blanks: what to add to a score, which sign finds a larger score and what to return.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "bestAction",
+    "params": [
+      "int[]",
+      "int[]",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        0,
+        1,
+        2,
+        0,
+        1,
+        2
+      ],
+      [
+        1,
+        4,
+        2,
+        3,
+        5,
+        0
+      ],
+      3
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "reward[i]"
+      ],
+      "wrong": [
+        {
+          "form": "1",
+          "reason": "1 counts the trials. A score adds up rewards: add the reward of trial i."
+        }
+      ],
+      "otherwise": "Each trial adds its reward to the score of its action. Type the reward of trial i."
+    },
+    {
+      "accepted": [
+        ">"
+      ],
+      "wrong": [
+        {
+          "form": "<",
+          "reason": "< keeps the smallest score. Replace best when the score of a is larger."
+        }
+      ],
+      "otherwise": "Replace best when the score of a is larger than the score of best. Type the sign for larger."
+    },
+    {
+      "accepted": [
+        "best"
+      ],
+      "wrong": [
+        {
+          "form": "score[best]",
+          "reason": "That returns the largest score. The method returns the action itself: the place of the score."
+        }
+      ],
+      "otherwise": "The method returns the action with the largest total, not its total. Type the variable that holds the action."
+    }
+  ]
+}

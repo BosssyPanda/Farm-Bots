@@ -1,0 +1,12 @@
+{
+  "id": "A3.4.3/watch",
+  "kind": "watch",
+  "concept": "A3.4.3",
+  "title": "Roll Up the Months",
+  "wrapper": "strategy-body",
+  "goal": "Watch Bossy total each month over 2 shops. The inspector shows the month and its total. Bossy plants wheat when a month totals 5 or more. Bossy starts on (0, 0) and moves east.",
+  "field": {
+    "width": 5,
+    "height": 1
+  }
+}

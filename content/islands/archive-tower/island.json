@@ -6,6 +6,10 @@
   "hlOnly": false,
   "live": false,
   "objectives": [
-    "harvest-log"
+    "harvest-log",
+    "database-matcher",
+    "warehouse-load",
+    "mine-the-cube",
+    "split-the-ledger"
   ]
 }

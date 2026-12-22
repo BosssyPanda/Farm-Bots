@@ -1,0 +1,54 @@
+{
+  "id": "A3.4.4/tweak",
+  "kind": "tweak",
+  "concept": "A3.4.4",
+  "title": "Take Money Out",
+  "wrapper": "none",
+  "goal": "The method moveOut takes amount out of 1 account and returns what the account holds afterwards. It adds the amount instead. Change 1 sign.",
+  "hints": [
+    "Look at the sign between balance[from] and amount. Money leaves the account, so what should happen to its balance?"
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "moveOut",
+      "params": [
+        "int[]",
+        "int",
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int[]",
+          "length": [
+            3,
+            5
+          ],
+          "min": 10,
+          "max": 50
+        },
+        {
+          "kind": "int",
+          "min": 0,
+          "max": 2
+        },
+        {
+          "kind": "int",
+          "min": 1,
+          "max": 9
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  }
+}

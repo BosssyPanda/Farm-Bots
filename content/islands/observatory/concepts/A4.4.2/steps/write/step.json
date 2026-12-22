@@ -1,0 +1,65 @@
+{
+  "id": "A4.4.2/write",
+  "kind": "write",
+  "concept": "A4.4.2",
+  "title": "Grow the Users",
+  "wrapper": "none",
+  "goal": "The method yearsToReview counts the years until the users pass reviewAt. Write a for loop of 3 lines. It starts at users, adds growth each round and counts 1 year per round.",
+  "hints": [
+    "Each round of the loop is 1 year. The loop variable holds the users of that year, and years counts the rounds.",
+    "Start now at users, continue while now is at most reviewAt, and add growth to now after each round. The body adds 1 to years.",
+    "for (int now = users; now ________ reviewAt; now = now + growth) {\n    years++;\n}"
+  ],
+  "features": [],
+  "maxLines": 3,
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "yearsToReview",
+      "params": [
+        "int",
+        "int",
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int",
+          "min": 1,
+          "max": 5
+        },
+        {
+          "kind": "int",
+          "min": 2,
+          "max": 6
+        },
+        {
+          "kind": "int",
+          "min": 20,
+          "max": 40
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  },
+  "fakes": [
+    {
+      "name": "never-counts",
+      "why": "Adds growth to users but never adds 1 to years, so it always returns 0.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "forgets-the-users",
+      "why": "Counts the years from 0 users and ignores the users the technology has now.",
+      "fails": "matches-goal"
+    }
+  ]
+}

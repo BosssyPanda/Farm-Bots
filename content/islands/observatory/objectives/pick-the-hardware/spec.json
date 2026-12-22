@@ -1,0 +1,58 @@
+{
+  "id": "pick-the-hardware",
+  "title": "Pick the Hardware",
+  "goal": "Pick the cheapest device that is fast enough.",
+  "ib": {
+    "primary": "A4.1.2",
+    "subskills": [
+      "count the rounds a job needs on a device",
+      "count the machines that hold the data",
+      "pick the cheapest device that is fast enough"
+    ]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    {
+      "kind": "requiresMethod",
+      "method": "roundsNeeded",
+      "params": [
+        "int",
+        "int"
+      ],
+      "returns": "int",
+      "caller": "harness"
+    },
+    {
+      "kind": "requiresMethod",
+      "method": "machinesNeeded",
+      "params": [
+        "int",
+        "int"
+      ],
+      "returns": "int",
+      "caller": "harness"
+    },
+    {
+      "kind": "requiresMethod",
+      "method": "bestDevice",
+      "params": [
+        "int",
+        "int"
+      ],
+      "returns": "String",
+      "caller": "harness"
+    }
+  ],
+  "roots": [],
+  "hints": [
+    "Rounds and machines are divisions that must round up, because a part round still takes a whole round. bestDevice reuses roundsNeeded for each device in turn.",
+    "Divide, then add 1 when there is a remainder. For bestDevice, keep the names and units in 2 arrays, start with \"HPC\" and test each device with roundsNeeded.",
+    "int rounds = work / units;\nif (work ________ units != 0) {\n    rounds = rounds + 1;\n}\n...\nString pick = \"________\";"
+  ],
+  "starter": {
+    "fails": "rounds-right"
+  },
+  "fakes": []
+}

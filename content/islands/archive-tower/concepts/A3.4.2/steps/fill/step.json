@@ -1,0 +1,66 @@
+{
+  "id": "A3.4.2/fill",
+  "kind": "fill",
+  "concept": "A3.4.2",
+  "title": "Append, Never Edit",
+  "wrapper": "none",
+  "goal": "The method appendRecord returns a new history 1 value longer and leaves the old history as it was. Fill the blanks: the extra room, the value to copy and the new value.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "appendRecord",
+    "params": [
+      "int[]",
+      "int"
+    ],
+    "returns": "int[]",
+    "args": [
+      [
+        7,
+        5,
+        9
+      ],
+      4
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "1"
+      ],
+      "wrong": [
+        {
+          "form": "2",
+          "reason": "2 leaves an empty place at the end. Append 1 value, so the list grows by 1."
+        }
+      ],
+      "otherwise": "The new list holds every old value and 1 new value. By how much does it grow?"
+    },
+    {
+      "accepted": [
+        "history[i]"
+      ],
+      "wrong": [
+        {
+          "form": "0",
+          "reason": "0 fills the new list with zeros. Copy the old value at place i from history."
+        }
+      ],
+      "otherwise": "Each old value moves to the same place in the new list. Type the old value at place i."
+    },
+    {
+      "accepted": [
+        "dollars"
+      ],
+      "wrong": [
+        {
+          "form": "history.length",
+          "reason": "That stores how many values there were, not the new value. Type the parameter that holds the new value."
+        }
+      ],
+      "otherwise": "The last place of the new list holds the value the method was given. Type its parameter's name."
+    }
+  ]
+}

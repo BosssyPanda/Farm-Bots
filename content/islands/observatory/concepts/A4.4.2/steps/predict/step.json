@@ -1,0 +1,54 @@
+{
+  "id": "A4.4.2/predict",
+  "kind": "predict",
+  "concept": "A4.4.2",
+  "title": "When Is the Review?",
+  "wrapper": "none",
+  "goal": "The method yearsToReview counts the years until a technology needs a review. The farm calls it with 3 users, growth 4 and reviewAt 20.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "yearsToReview",
+    "params": [
+      "int",
+      "int",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      3,
+      4,
+      20
+    ]
+  },
+  "question": {
+    "text": "What does yearsToReview return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "5",
+        "value": 5
+      },
+      {
+        "text": "4",
+        "value": 4,
+        "slip": "That stops 1 year early. At 19 users the test users <= reviewAt is still true, so the loop runs again."
+      },
+      {
+        "text": "6",
+        "value": 6,
+        "slip": "The loop ends as soon as users passes 20, at 23 users after 5 years. It does not run a 6th time."
+      },
+      {
+        "text": "23",
+        "value": 23,
+        "slip": "23 is the users at the end. The method returns the years, not the users."
+      }
+    ]
+  }
+}

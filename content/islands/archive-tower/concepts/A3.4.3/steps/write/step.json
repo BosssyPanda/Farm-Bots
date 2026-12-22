@@ -1,0 +1,81 @@
+{
+  "id": "A3.4.3/write",
+  "kind": "write",
+  "concept": "A3.4.3",
+  "title": "Write the Slice",
+  "wrapper": "none",
+  "goal": "The method slice returns the total of 1 month across all shops. Write 3 lines at most: add the value of every shop in that month to total.",
+  "hints": [
+    "A slice keeps the month fixed and visits every shop. A loop over the shops does that.",
+    "Loop with shop from 0 up to the number of shops, sales.length. Add sales[shop][month] to total each time.",
+    "for (int shop = 0; shop < sales.________; shop++) {\n    total = total + sales[shop][month];\n}"
+  ],
+  "features": [],
+  "maxLines": 3,
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "slice",
+      "params": [
+        "int[][]",
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int[][]",
+          "rows": [
+            2,
+            4
+          ],
+          "cols": [
+            3,
+            5
+          ],
+          "min": 1,
+          "max": 9
+        },
+        {
+          "kind": "int",
+          "min": 0,
+          "max": 2
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600,
+    "pinned": {
+      "1": {
+        "args": [
+          [
+            [
+              1,
+              1,
+              1
+            ],
+            [
+              9,
+              9,
+              9
+            ]
+          ],
+          0
+        ]
+      }
+    }
+  },
+  "fakes": [
+    {
+      "name": "adds-the-first-row",
+      "why": "Adds the whole first row, which is a roll up of shop 0 and not a slice of the month.",
+      "fails": "matches-goal"
+    }
+  ]
+}

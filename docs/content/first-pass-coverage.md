@@ -103,10 +103,10 @@ Every Workshop challenge is several files: a fixed driver `Strategy.java` (liste
 | A3.3.4 | SQL aggregate functions (HL) | B | N2 | written (patch-averages, 6 steps; sql verify passes 2026-12-22; no SQL screen yet) |
 | A3.3.5 | Database views (HL) | B | N2 | written (two-views, 6 steps; sql verify passes 2026-12-22; no SQL screen yet) |
 | A3.3.6 | Transactions and ACID (HL) | B | N2 | written (night-shift, 6 steps; sql verify passes 2026-12-22; no SQL screen yet) |
-| A3.4.1 | The types of databases (Java, not SQL) (HL) | – | – | no lesson yet (topic added 2026-12-22) |
-| A3.4.2 | What data warehouses are for (HL) | – | – | no lesson yet (topic added 2026-12-22) |
-| A3.4.3 | OLAP and data mining for business intelligence (HL) | – | – | no lesson yet (topic added 2026-12-22) |
-| A3.4.4 | Distributed databases (HL) | – | – | no lesson yet (topic added 2026-12-22) |
+| A3.4.1 | The types of databases (Java, not SQL) (HL) | A | – | verified (`database-matcher`; 5 steps; content:lint and content:verify pass 2026-12-22) |
+| A3.4.2 | What data warehouses are for (HL) | A | – | verified (`warehouse-load`; 5 steps; content:lint and content:verify pass 2026-12-22) |
+| A3.4.3 | OLAP and data mining for business intelligence (HL) | A | – | verified (`mine-the-cube`; 5 steps; content:lint and content:verify pass 2026-12-22) |
+| A3.4.4 | Distributed databases (HL) | A | – | verified (`split-the-ledger`; 5 steps; content:lint and content:verify pass 2026-12-22) |
 
 ## Signal Lighthouse (12: 10 SL + 2 HL)
 
@@ -172,8 +172,8 @@ The first thirteen and A4.4.1 are Java methods compared against reference number
 
 | Code | Concept (our words) | Class | Gate challenge | The player writes | Status |
 |---|---|---|---|---|---|
-| A4.1.1 | The types of machine learning and where they are used | – | – | – | no lesson yet (topic added 2026-12-22) |
-| A4.1.2 | Hardware that machine learning needs | – | – | – | no lesson yet (topic added 2026-12-22) |
+| A4.1.1 | The types of machine learning and where they are used | A | `three-ways-to-learn` | `labelOf`, `countGroups`, `bestAction` | verified (content:lint and content:verify pass 2026-12-22; lesson 5 steps) |
+| A4.1.2 | Hardware that machine learning needs | A | `pick-the-hardware` | `roundsNeeded`, `machinesNeeded`, `bestDevice` | verified (content:lint and content:verify pass 2026-12-22; lesson 5 steps) |
 | A4.2.1 | Data cleaning: missing values, outliers, duplicates, rescaling (HL) | A | `clean-the-readings` | `clean`, `fillGaps`, `rescale` on sensor readings | verified |
 | A4.2.2 | Feature selection (HL) | A | `pick-the-signal` | `score(rows, harvest, column)` and `bestFeature(rows, harvest)`: a filter method | verified |
 | A4.2.3 | Dimensionality reduction and the curse of dimensionality (HL) | A | `shrink-the-table` | `merge(rows)` (pairs of columns averaged) and `gridCells(steps, features)` | verified |
@@ -188,7 +188,7 @@ The first thirteen and A4.4.1 are Java methods compared against reference number
 | A4.3.9 | Convolutional networks: convolution and pooling (HL) | A | `field-scanner` | `convolve(field, kernel)` and `pool(map)` | verified |
 | A4.3.10 | Model selection and comparison (HL) | A | `pick-the-model` | `error(actual, predicted)` and `pick(actual, predictions)` on held-out data | verified |
 | A4.4.1 | Ethics of machine learning: bias in training data, fairness, accountability, transparency, consent, privacy, security, effect on society and the environment, harm in online communication | A | `fair-water` | `approvalRate(village, approved, group)`, `gap(village, approved)` and `isUnfair(village, approved, limit)`: the approval rate of each village, the gap and a flag | verified (content:lint and content:verify pass 2026-12-22; lesson 5 steps) |
-| A4.4.2 | Ethics of computers in daily life | – | – | – | no lesson yet (topic added 2026-12-22) |
+| A4.4.2 | Ethics of computers in daily life | A | `review-the-rules` | `yearsToReview`, `countPervasive`, `accessGap` | verified (content:lint and content:verify pass 2026-12-22; lesson 5 steps) |
 
 ## Proof (2026-12-13, branch `claude/content-challenges-b6747d`)
 

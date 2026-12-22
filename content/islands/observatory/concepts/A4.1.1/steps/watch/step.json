@@ -1,0 +1,12 @@
+{
+  "id": "A4.1.1/watch",
+  "kind": "watch",
+  "concept": "A4.1.1",
+  "title": "Learn From Rewards",
+  "wrapper": "strategy-body",
+  "goal": "Watch Bossy try 6 actions. Each action (0, 1 or 2) earns a reward. A reward of 3 or more gets a carrot. The inspector shows the action and its score. Bossy starts on (0, 0).",
+  "field": {
+    "width": 7,
+    "height": 1
+  }
+}

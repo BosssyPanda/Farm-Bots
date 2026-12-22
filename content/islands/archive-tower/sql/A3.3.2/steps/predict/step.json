@@ -4,7 +4,7 @@
   "concept": "A3.3.2",
   "title": "Count the Groups",
   "visibleRows": { "harvest": 7 },
-  "goal": "The harvest table has 7 rows. This query groups them by crop.",
+  "goal": "The harvest table has 7 rows. GROUP BY makes 1 row for each different crop. This query groups them by crop.",
   "question": {
     "text": "How many rows does the query return?",
     "form": "choices",

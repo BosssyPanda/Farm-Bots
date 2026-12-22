@@ -2,7 +2,7 @@
   "id": "helpers-and-shifts",
   "title": "Helpers and Shifts",
   "mode": "write",
-  "goal": "Build helper and the link table shift, then add the helper Pip and 1 shift.",
+  "goal": "Build helper and the table shift, then add the helper Pip and 1 shift.",
   "orderBy": [],
   "hints": [
     "Build helper first, then shift, which points at helper and at patch. Add the rows last, and the helper row before the shift row.",

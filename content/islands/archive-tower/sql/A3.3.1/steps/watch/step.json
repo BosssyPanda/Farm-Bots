@@ -4,7 +4,7 @@
   "concept": "A3.3.1",
   "title": "Shape and Rows",
   "mode": "write",
-  "goal": "SQL statements come in 2 groups. Watch 1 script that uses both: it builds a table first, then it works with the rows.",
+  "goal": "SQL statements come in 2 groups. Watch 1 script that uses both: it builds a table first, then it works with the rows. In CREATE TABLE, INTEGER is a whole number, TEXT is words, PRIMARY KEY marks the key.",
   "beats": [
     {
       "mark": "CREATE TABLE barn",

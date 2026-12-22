@@ -376,7 +376,7 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
         },
       );
     },
-    [complete, stageIsland, step.answerRun, step.id],
+    [complete, setAnswering, stageIsland, step.answerRun, step.id],
   );
 
   const onPlank = useCallback((): void => {
@@ -417,7 +417,7 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
         if (badFile !== null) setChosenTab({ stepId: step.id, name: badFile });
       }
     }
-  }, [acting, active, advance, answeringNow, patch, replayKey, rightAnswer, server, serverSolved, runServer, stageIsland, step, watchEnded]);
+  }, [acting, active, advance, answeringNow, complete, patch, replayKey, rightAnswer, server, serverSolved, runServer, stageIsland, step, watchEnded]);
 
   /** The plank while a sheet is up: Next or Start on the greeting, Got it on the card. */
   const onSheet = useCallback((): void => {

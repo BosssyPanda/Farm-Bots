@@ -1,0 +1,107 @@
+{
+  "id": "A4.3.8/write",
+  "kind": "write",
+  "concept": "A4.3.8",
+  "title": "Update a Weight",
+  "wrapper": "none",
+  "goal": "The method learn builds the new weights. Write the 1 line inside the loop that sets result[i] to the weight plus error times its input.",
+  "hints": [
+    "result[i] is the new weight at index i. The old weight is weights[i] and its input is inputs[i]. The variable error is worked out above.",
+    "New weight = old weight + error * input. Put the whole sum on the right of =, and end the line with ;",
+    "result[i] = ________[i] + error * ________[i];"
+  ],
+  "features": [],
+  "maxLines": 1,
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "learn",
+      "params": [
+        "int[]",
+        "int[]",
+        "int",
+        "int"
+      ],
+      "returns": "int[]",
+      "args": [
+        {
+          "kind": "int[]",
+          "length": 3,
+          "min": 0,
+          "max": 5
+        },
+        {
+          "kind": "int[]",
+          "length": 3,
+          "min": -5,
+          "max": 5
+        },
+        {
+          "kind": "int",
+          "min": -5,
+          "max": 5
+        },
+        {
+          "kind": "int",
+          "min": 0,
+          "max": 1
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600,
+    "pinned": {
+      "1": {
+        "args": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            3,
+            -1,
+            0
+          ],
+          -1,
+          1
+        ]
+      },
+      "2": {
+        "args": [
+          [
+            2,
+            1,
+            4
+          ],
+          [
+            2,
+            1,
+            0
+          ],
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "fakes": [
+    {
+      "name": "forgets-error",
+      "why": "Adds the input without multiplying by error, so every weight moves by the whole input.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "forgets-input",
+      "why": "Adds error alone, so every weight moves by the same amount whatever its input.",
+      "fails": "matches-goal"
+    }
+  ]
+}

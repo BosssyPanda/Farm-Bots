@@ -1,0 +1,69 @@
+{
+  "id": "A4.3.9/write",
+  "kind": "write",
+  "concept": "A4.3.9",
+  "title": "Loop Over the Kernel",
+  "wrapper": "none",
+  "goal": "The method convolve adds up the products under the kernel. Write the for loop over j, 3 lines at most: add field[r + i][c + j] * kernel[i][j] to sum, for j from 0 while j < size.",
+  "hints": [
+    "The loop over i is written already. j is the kernel's column index. It runs from 0 up to size - 1, like i.",
+    "Write a for loop with j, like the one with i. Inside its braces, add the product to sum with sum = sum + ... ;",
+    "for (int j = 0; j < ________; j++) {\n    sum = sum + field[r + i][c + j] * ________;\n}"
+  ],
+  "features": [],
+  "maxLines": 3,
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "convolve",
+      "params": [
+        "int[][]",
+        "int[][]"
+      ],
+      "returns": "int[][]",
+      "args": [
+        {
+          "kind": "int[][]",
+          "rows": [
+            3,
+            5
+          ],
+          "cols": [
+            4,
+            7
+          ],
+          "min": 0,
+          "max": 9
+        },
+        {
+          "kind": "int[][]",
+          "rows": 2,
+          "cols": 2,
+          "min": -3,
+          "max": 3
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  },
+  "fakes": [
+    {
+      "name": "forgets-the-kernel",
+      "why": "Adds the field cells without multiplying by the kernel, so every kernel value counts as 1.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "keeps-the-last",
+      "why": "Uses = instead of adding to sum, so sum holds only the last product.",
+      "fails": "matches-goal"
+    }
+  ]
+}

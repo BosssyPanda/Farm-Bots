@@ -1,0 +1,52 @@
+{
+  "id": "A4.3.7/tweak",
+  "kind": "tweak",
+  "concept": "A4.3.7",
+  "title": "Flip a Gene",
+  "wrapper": "none",
+  "goal": "The method mutate copies a seed, then flips the gene at position: 0 becomes 1 and 1 becomes 0. This code does not flip. Change 1 number so it does.",
+  "hints": [
+    "Look at the number before the minus sign. Try the gene 0 by hand, then the gene 1. Which number minus the gene flips both?"
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "mutate",
+      "params": [
+        "int[]",
+        "int"
+      ],
+      "returns": "int[]",
+      "args": [
+        {
+          "kind": "int[]",
+          "length": 5,
+          "min": 0,
+          "max": 1
+        },
+        {
+          "kind": "int",
+          "min": 0,
+          "max": 4
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  },
+  "fakes": [
+    {
+      "name": "two-minus",
+      "why": "Starts from 2, so it turns a gene of 0 into 2 and leaves a gene of 1 as 1.",
+      "fails": "matches-goal"
+    }
+  ]
+}

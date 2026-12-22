@@ -1,0 +1,67 @@
+{
+  "id": "A4.3.9/fix",
+  "kind": "fix",
+  "concept": "A4.3.9",
+  "title": "Rows Are Not Columns",
+  "wrapper": "none",
+  "goal": "The method convolve returns the feature map. The example above it shows a right answer. It has 1 bug: a field with more columns than rows gives a wrong map. Find it and fix it.",
+  "symptom": "The map has the wrong shape when the field is wider than it is tall.",
+  "hints": [
+    "Run convolve by hand on the field in the example: 2 rows and 3 columns. How many columns should the map have? Check the line that sets cols.",
+    "cols counts the places the kernel fits along a row, so it starts from the number of columns of the field: field[0].length. The line uses the number of rows.",
+    "int cols = ________ - size + 1;"
+  ],
+  "bugLines": [
+    6
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "convolve",
+      "params": [
+        "int[][]",
+        "int[][]"
+      ],
+      "returns": "int[][]",
+      "args": [
+        {
+          "kind": "int[][]",
+          "rows": [
+            3,
+            5
+          ],
+          "cols": [
+            6,
+            8
+          ],
+          "min": 0,
+          "max": 9
+        },
+        {
+          "kind": "int[][]",
+          "rows": 2,
+          "cols": 2,
+          "min": -3,
+          "max": 3
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  },
+  "fakes": [
+    {
+      "name": "forgets-the-plus-1",
+      "why": "Takes the columns of the field but leaves out the + 1, so the map has 1 column too few.",
+      "fails": "matches-goal"
+    }
+  ]
+}

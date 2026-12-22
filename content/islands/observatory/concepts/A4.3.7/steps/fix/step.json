@@ -1,0 +1,95 @@
+{
+  "id": "A4.3.7/fix",
+  "kind": "fix",
+  "concept": "A4.3.7",
+  "title": "Break the Tie",
+  "wrapper": "none",
+  "goal": "The method fittest returns the index of the seed with the highest fitness. A tie goes to the lowest index. It has 1 bug. Find it and fix it. The loop starts at 1 on purpose.",
+  "symptom": "When 2 seeds tie for the best score, the method returns the later seed, not the first.",
+  "hints": [
+    "Trace the method with 2 seeds that score the same. Which index does best hold at the end? Look at the sign in the if line.",
+    "The sign lets a seed that only ties the best so far replace it. A tie must keep the lowest index, so replace best only on a strictly higher score.",
+    "if (fitness(population[i], target) ________ fitness(population[best], target)) {"
+  ],
+  "bugLines": [
+    16
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "fittest",
+      "params": [
+        "int[][]",
+        "int[]"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int[][]",
+          "rows": [
+            2,
+            5
+          ],
+          "cols": 4,
+          "min": 0,
+          "max": 1
+        },
+        {
+          "kind": "int[]",
+          "length": 4,
+          "min": 0,
+          "max": 1
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600,
+    "pinned": {
+      "1": {
+        "args": [
+          [
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              1
+            ]
+          ],
+          [
+            1,
+            1,
+            1,
+            1
+          ]
+        ]
+      }
+    }
+  },
+  "fakes": [
+    {
+      "name": "keeps-the-lowest",
+      "why": "Tests with <, so it returns the seed with the lowest fitness, not the highest.",
+      "fails": "matches-goal"
+    }
+  ]
+}

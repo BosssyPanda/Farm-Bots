@@ -1,0 +1,12 @@
+{
+  "id": "A4.3.7/watch",
+  "kind": "watch",
+  "concept": "A4.3.7",
+  "title": "Score a Seed",
+  "wrapper": "strategy-body",
+  "goal": "Watch Bossy. Bossy starts at (0, 0) and checks 1 seed gene by gene against the target. A match plants wheat. same counts the matches: the seed's fitness.",
+  "field": {
+    "width": 6,
+    "height": 1
+  }
+}

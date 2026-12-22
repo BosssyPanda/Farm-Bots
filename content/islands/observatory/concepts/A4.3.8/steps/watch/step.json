@@ -1,0 +1,12 @@
+{
+  "id": "A4.3.8/watch",
+  "kind": "watch",
+  "concept": "A4.3.8",
+  "title": "Weigh the Sensors",
+  "wrapper": "strategy-body",
+  "goal": "Watch Bossy. Bossy starts at (0, 0) and moves 1 tile for each input. total starts at the bias, then adds each input times its weight. At the end, a total above 0 plants wheat.",
+  "field": {
+    "width": 5,
+    "height": 1
+  }
+}

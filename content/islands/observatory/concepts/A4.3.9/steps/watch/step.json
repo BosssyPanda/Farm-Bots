@@ -1,0 +1,12 @@
+{
+  "id": "A4.3.9/watch",
+  "kind": "watch",
+  "concept": "A4.3.9",
+  "title": "Slide the Kernel",
+  "wrapper": "strategy-body",
+  "goal": "Watch Bossy. The row holds brightness numbers. Bossy starts at (0, 0) and moves 1 tile for each kernel position. The kernel gives 0 on flat ground. Wheat marks a change.",
+  "field": {
+    "width": 5,
+    "height": 1
+  }
+}

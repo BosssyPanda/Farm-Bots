@@ -1,0 +1,90 @@
+{
+  "id": "A4.3.9/fill",
+  "kind": "fill",
+  "concept": "A4.3.9",
+  "title": "Slide Over the Field",
+  "wrapper": "none",
+  "goal": "The method convolve slides a square kernel over the field and returns the feature map. Each map cell adds up the field numbers under the kernel, each times its kernel number. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "convolve",
+    "params": [
+      "int[][]",
+      "int[][]"
+    ],
+    "returns": "int[][]",
+    "args": [
+      [
+        [
+          1,
+          2,
+          3,
+          4
+        ],
+        [
+          5,
+          6,
+          7,
+          8
+        ],
+        [
+          9,
+          1,
+          2,
+          3
+        ]
+      ],
+      [
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          4
+        ]
+      ]
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "1"
+      ],
+      "wrong": [
+        {
+          "form": "0",
+          "reason": "That leaves the map 1 row short. Look at the cols line below: rows add the same number."
+        }
+      ],
+      "otherwise": "A kernel of size k fits in rows - k + 1 places. Type the number to add."
+    },
+    {
+      "accepted": [
+        "i"
+      ],
+      "wrong": [
+        {
+          "form": "j",
+          "reason": "j is the kernel's column index. The row of the field moves with i, the kernel's row index."
+        }
+      ],
+      "otherwise": "The field's row is the kernel's top row r plus the kernel's row index. Type that index."
+    },
+    {
+      "accepted": [
+        "j"
+      ],
+      "wrong": [
+        {
+          "form": "i",
+          "reason": "i is the kernel's row index. The column of the field moves with j, the kernel's column index."
+        }
+      ],
+      "otherwise": "The field's column is the kernel's left column c plus the kernel's column index. Type that index."
+    }
+  ]
+}

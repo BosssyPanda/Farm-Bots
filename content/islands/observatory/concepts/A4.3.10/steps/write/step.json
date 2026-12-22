@@ -1,0 +1,61 @@
+{
+  "id": "A4.3.10/write",
+  "kind": "write",
+  "concept": "A4.3.10",
+  "title": "Write the Error Loop",
+  "wrapper": "none",
+  "goal": "The method error returns the squared error of a model. Write the 2 lines that work out miss, the actual value minus the prediction, then add miss times miss to total.",
+  "hints": [
+    "Each run of the loop handles 1 plot. The plot's actual value is actual[i], and its prediction is predicted[i].",
+    "First line: int miss = the actual value minus the prediction. Second line: add miss * miss to total, as in total = total + ... ;",
+    "int miss = ________[i] - predicted[i];\ntotal = total + ________ * miss;"
+  ],
+  "features": [],
+  "maxLines": 3,
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "error",
+      "params": [
+        "int[]",
+        "int[]"
+      ],
+      "returns": "long",
+      "args": [
+        {
+          "kind": "int[]",
+          "length": 5,
+          "min": 0,
+          "max": 100
+        },
+        {
+          "kind": "int[]",
+          "length": 5,
+          "min": 0,
+          "max": 100
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  },
+  "fakes": [
+    {
+      "name": "no-square",
+      "why": "Adds the miss without squaring it, so plus and minus misses cancel.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "keeps-the-last",
+      "why": "Uses = instead of adding to total, so total holds only the last plot's squared miss.",
+      "fails": "matches-goal"
+    }
+  ]
+}

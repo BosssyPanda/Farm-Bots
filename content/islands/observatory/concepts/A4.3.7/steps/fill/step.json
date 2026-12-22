@@ -1,0 +1,82 @@
+{
+  "id": "A4.3.7/fill",
+  "kind": "fill",
+  "concept": "A4.3.7",
+  "title": "Finish the Crossover",
+  "wrapper": "none",
+  "goal": "The method crossover returns a child: mum's genes before index cut, then dad's genes from index cut on. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "crossover",
+    "params": [
+      "int[]",
+      "int[]",
+      "int"
+    ],
+    "returns": "int[]",
+    "args": [
+      [
+        1,
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        1,
+        1
+      ],
+      2
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "length"
+      ],
+      "wrong": [
+        {
+          "form": "length()",
+          "reason": "An array's length has no brackets after it. Type the word length."
+        },
+        {
+          "form": "size",
+          "reason": "size is not an array's word. An array's number of slots is its length."
+        }
+      ],
+      "otherwise": "The child must be as long as its parents. Type the word that gives an array's number of slots."
+    },
+    {
+      "accepted": [
+        "<"
+      ],
+      "wrong": [
+        {
+          "form": "<=",
+          "reason": "<= also takes the gene at index cut from mum. Mum's genes stop before index cut."
+        },
+        {
+          "form": ">",
+          "reason": "> takes mum's genes from the wrong side. Mum's genes come before index cut, so i is below cut."
+        }
+      ],
+      "otherwise": "Mum's genes are the ones before index cut, so i is below cut. Type the sign for below."
+    },
+    {
+      "accepted": [
+        "dad"
+      ],
+      "wrong": [
+        {
+          "form": "mum",
+          "reason": "The if branch takes mum's genes already. The else branch takes dad's genes."
+        }
+      ],
+      "otherwise": "The else branch takes the genes from the other parent. Type that parent's name."
+    }
+  ]
+}

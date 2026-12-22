@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, type ReactElement, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, type ReactElement, type ReactNode, type RefObject } from "react";
 import { cx } from "@/lib/ui/cx";
 import type { KitBoard } from "@/lib/ui/kit/board";
 import { CodeClipboard, type CodeClipboardProps } from "./CodeClipboard";
@@ -35,6 +35,8 @@ export interface KitScreenProps {
   readonly reduce?: boolean;
   /** The results board of a method challenge (the signboard at the bottom left); null or omitted on a drone challenge. */
   readonly board?: KitBoard | null;
+  /** More pieces over the world, inside the kit (the database screen's Tables sheet); omitted for none. */
+  readonly children?: ReactNode;
 }
 
 /**
@@ -63,7 +65,7 @@ function measureSignBottom(node: HTMLDivElement | null): void {
  * (lib/ui/kitFont.ts and lib/ui/fonts.ts) come from a parent element.
  */
 export function KitScreen(props: KitScreenProps): ReactElement {
-  const { island, objective, level, coins, crops, sky, sound, code, run, results, view, veil = null, reduce = false, board = null } = props;
+  const { island, objective, level, coins, crops, sky, sound, code, run, results, view, veil = null, reduce = false, board = null, children = null } = props;
   const root = useRef<HTMLDivElement>(null);
   useSignBottom(root);
   return (
@@ -93,6 +95,7 @@ export function KitScreen(props: KitScreenProps): ReactElement {
         <ViewControls {...view} />
         <HelpLabel />
       </div>
+      {children}
     </div>
     <Veil title={island.name} veil={veil} reduce={reduce} />
     </>

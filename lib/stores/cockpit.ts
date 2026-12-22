@@ -11,6 +11,7 @@
 import { create } from "zustand";
 import type { IslandId } from "@/fixtures/engine/first-pass/types";
 import tokens from "@/lib/design/tokens.json";
+import type { PlotSize } from "@/lib/sim/types";
 
 export const COCKPIT_COLUMNS = ["left", "right"] as const;
 export type CockpitColumn = (typeof COCKPIT_COLUMNS)[number];
@@ -67,6 +68,8 @@ export interface CockpitState {
   readonly cameraRequest: CameraRequest | null;
   /** A lesson step or a challenge is open on the island (design.md change 1): the camera holds the field close-up and never drifts. */
   readonly fieldView: boolean;
+  /** The tiles the open lesson step uses (its own field); null for the island's whole field. Only meaningful while fieldView is true. */
+  readonly fieldPlot: PlotSize | null;
 }
 
 /** DRAFT defaults: both columns at their narrowest, leaving the most room for the world. */
@@ -79,6 +82,7 @@ const INITIAL_COCKPIT: CockpitState = {
   worldInsets: NO_WORLD_INSETS,
   cameraRequest: null,
   fieldView: false,
+  fieldPlot: null,
 };
 
 export const useCockpitStore = create<CockpitState>()(() => INITIAL_COCKPIT);
@@ -151,6 +155,15 @@ export function setFieldView(fieldView: boolean): void {
   useCockpitStore.setState((state) => (state.fieldView === fieldView ? state : { fieldView }));
 }
 
+/** The open lesson step's own field (null: the island's whole field); the stage tills it from the first frame. The same size keeps the stored object. */
+export function setFieldPlot(fieldPlot: PlotSize | null): void {
+  useCockpitStore.setState((state) => {
+    const was = state.fieldPlot;
+    if (was === fieldPlot || (was !== null && fieldPlot !== null && was.width === fieldPlot.width && was.height === fieldPlot.height)) return state;
+    return { fieldPlot };
+  });
+}
+
 export function resetCockpit(): void {
   useCockpitStore.setState(INITIAL_COCKPIT, true);
 }
@@ -181,4 +194,9 @@ export function selectCameraRequest(state: CockpitState): CameraRequest | null {
 /** For [world]'s camera: whether a lesson step or challenge is open (the field close-up, no drift). */
 export function selectFieldView(state: CockpitState): boolean {
   return state.fieldView;
+}
+
+/** For [world]'s stage: the tiles the open lesson step uses, or null for the whole field. */
+export function selectFieldPlot(state: CockpitState): PlotSize | null {
+  return state.fieldPlot;
 }

@@ -29,6 +29,9 @@ export interface BlockyIslandProps {
   readonly reducedMotion: boolean;
   /** The kit's right-hand reserve in CSS px (open card or folded tab): the sample's `ui:code { reserve }`. */
   readonly reserve: number;
+  /** The px the task sign (top) and the Run plank (bottom) cover: the field close-up is framed between them. Omitted: 0. */
+  readonly reserveTop?: number;
+  readonly reserveBottom?: number;
   /** The plot the island is built with; null tills its whole field. A replay's own plot re-lays it later. */
   readonly plot: PlotSize | null;
   /** The playback store's clock: the world follows its frames (the stage). Omitted, the world keeps its own field (dev pages). */
@@ -198,7 +201,7 @@ function useRuntimeCallbacks(runtime: BlockyRuntime | null, onRuntime: BlockyIsl
  * lit, fogged and post-processed like the sample, framed by the sample's rig with the kit's reserve kept clear.
  */
 export function BlockyIsland(props: BlockyIslandProps): null {
-  const { islandId, activity, reducedMotion, reserve, plot, clock = null, replyPassed = false, callReply = false, cameraRequest = null, fieldView = false, sky = null, instantView = false, frozen = false, onRuntime, onReady } = props;
+  const { islandId, activity, reducedMotion, reserve, reserveTop = 0, reserveBottom = 0, plot, clock = null, replyPassed = false, callReply = false, cameraRequest = null, fieldView = false, sky = null, instantView = false, frozen = false, onRuntime, onReady } = props;
   const wonFor = useRef<ReplayClock | null>(null);
   const size = useThree((state) => state.size);
   const invalidate = useThree((state) => state.invalidate);
@@ -206,12 +209,31 @@ export function BlockyIsland(props: BlockyIslandProps): null {
   useBlockyRenderer();
   useInputWake();
   const composer = useComposer(camera);
-  const runtime = useRuntime(islandId, camera, { plot, instantView, fieldView }, reducedMotion);
+  const live = useRef({ plot, instantView, fieldView, reserve: { top: reserveTop, right: reserve, bottom: reserveBottom } });
+  useLayoutEffect(() => {
+    live.current = { plot, instantView, fieldView, reserve: { top: reserveTop, right: reserve, bottom: reserveBottom } };
+  }, [plot, instantView, fieldView, reserve, reserveTop, reserveBottom]);
+  // Read when the island is built (the world code loads first), so a plot or a reserve that arrived meanwhile is the one it opens with.
+  const [start] = useState<RuntimeStart>(() => ({
+    get plot() {
+      return live.current.plot;
+    },
+    get instantView() {
+      return live.current.instantView;
+    },
+    get fieldView() {
+      return live.current.fieldView;
+    },
+    get reserve() {
+      return live.current.reserve;
+    },
+  }));
+  const runtime = useRuntime(islandId, camera, start, reducedMotion);
   useBlockyPainter(runtime, activity, composer);
   useActivitySignals(runtime, activity, !reducedMotion && !frozen);
   useRuntimeCallbacks(runtime, onRuntime, onReady);
   useEffect(() => runtime?.rig.resize(size.width, size.height), [runtime, size.width, size.height]);
-  useEffect(() => runtime?.rig.setSideReserve(reserve), [runtime, reserve]);
+  useEffect(() => runtime?.rig.setReserve({ top: reserveTop, right: reserve, bottom: reserveBottom }), [runtime, reserve, reserveTop, reserveBottom]);
   useEffect(() => {
     runtime?.holdField(fieldView);
     invalidate();

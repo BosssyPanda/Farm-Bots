@@ -122,6 +122,8 @@ export interface RuntimeStart {
   readonly instantView: boolean;
   /** A lesson step or challenge is open as the island is built: it opens in the field close-up, no glide-in. */
   readonly fieldView: boolean;
+  /** What the kit's papers cover, in px from each window edge: the sign (top), the clipboard (right), the plank (bottom). */
+  readonly reserve: { readonly top: number; readonly right: number; readonly bottom: number };
 }
 
 export function startBlockyRuntime(three: BlockyThree, scene: IslandScene, payload: IslandPayload, module: IslandWorldModule, start: RuntimeStart): BlockyRuntime {
@@ -136,6 +138,7 @@ export function startBlockyRuntime(three: BlockyThree, scene: IslandScene, paylo
   const world = module.createIslandWorld(ctx, payload, { plot: start.plot, pointer });
   const rig = createRig(ctx);
   ctx.rig = rig;
+  rig.setReserve(start.reserve, { snap: true });
   const victory = createVictory({ bus: ctx.bus, timeline: ctx.timeline, bossy: world.bossy, rig });
   // While a lesson step or challenge is open the camera holds the field close-up (design.md change 1).
   const view = { field: start.fieldView };

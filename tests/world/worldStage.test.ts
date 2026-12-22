@@ -45,6 +45,7 @@ vi.mock("@/components/world/stage/stageInputs", () => ({
   useStageReplyPassed: () => false,
   useStageCameraRequest: () => null,
   useStageFieldView: () => false,
+  useStageFieldPlot: () => null,
   useStageSky: () => STAGE_SKY,
 }));
 vi.mock("@/components/world/scene/WorldCanvas", async () => {

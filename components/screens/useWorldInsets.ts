@@ -12,7 +12,8 @@
  */
 import { useLayoutEffect, type RefObject } from "react";
 import type { ShellArrangement } from "@/lib/design/theme.mjs";
-import { NO_WORLD_INSETS, requestCamera, setFieldView, setWorldInsets, type WorldInsets } from "@/lib/stores/cockpit";
+import type { PlotSize } from "@/lib/sim/types";
+import { NO_WORLD_INSETS, requestCamera, setFieldPlot, setFieldView, setWorldInsets, type WorldInsets } from "@/lib/stores/cockpit";
 
 /** Who reports the world insets: the shell, from its docked chrome and panels, or the screen, from its own HUD. */
 export type WorldInsetSource = "panels" | "screen";
@@ -72,14 +73,21 @@ export function usePublishWorldInsets(insets: WorldInsets | null): void {
 
 /**
  * A lesson step or a challenge is open (design.md change 1): the island camera takes the field close-up and holds
- * it, no drift, while the screen is mounted. `key` names what is open (a step id, a challenge id); each new key asks
+ * it, no drift, while the screen is mounted; `plot` is the tiles the open step uses, when it has its own. `key` names what is open (a step id, a challenge id); each new key asks
  * the camera for the field again, so after Reset view the next step returns to it. Leaving the screen lets go.
  */
-export function usePublishFieldView(key: string): void {
+export function usePublishFieldView(key: string, plot: PlotSize | null = null): void {
+  const width = plot?.width ?? 0;
+  const height = plot?.height ?? 0;
   useLayoutEffect(() => {
     setFieldView(true);
     return () => setFieldView(false);
   }, []);
+  // The step's own field (a Predict, Fill or Watch step has one; a server-run step or a challenge shows the island's): the stage tills it at once.
+  useLayoutEffect(() => {
+    setFieldPlot(width > 0 && height > 0 ? { width, height } : null);
+    return () => setFieldPlot(null);
+  }, [width, height]);
   useLayoutEffect(() => {
     requestCamera("field");
   }, [key]);

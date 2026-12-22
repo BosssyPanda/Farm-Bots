@@ -109,7 +109,10 @@ const loaded = new Map<string, Promise<SqlIslandDef>>();
 export function loadSqlIsland(island: string): Promise<SqlIslandDef> {
   let promise = loaded.get(island);
   if (promise === undefined) {
-    promise = (import(`../content/sql/${island}.generated.json`) as Promise<{ default: unknown }>).then((module) => module.default as SqlIslandDef);
+    const download = (import(`../content/sql/${island}.generated.json`) as Promise<{ default: unknown }>).then((module) => module.default as SqlIslandDef);
+    // A download that never answers is a failed one after 10 s, so the screen says so and offers Try again.
+    const limit = new Promise<never>((_, reject) => setTimeout(() => reject(new Error("The database lessons took too long to load.")), 10_000));
+    promise = Promise.race([download, limit]);
     loaded.set(island, promise);
     // A failed download can be tried again.
     promise.catch(() => loaded.delete(island));

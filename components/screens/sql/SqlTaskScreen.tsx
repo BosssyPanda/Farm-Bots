@@ -17,6 +17,10 @@ import { usePanels, useSky } from "@/components/screens/kitIsland/KitIslandScree
 import { usePublishFieldView } from "@/components/screens/useWorldInsets";
 import { LessonCode, type BlankState } from "@/components/screens/lesson/LessonCode";
 import { Choices, ResultLines, type ResultLine } from "@/components/screens/lesson/LessonSheet";
+import { ExplainSheet } from "@/components/screens/explain/ExplainSheet";
+import { useSheetFocus } from "@/components/screens/explain/useSheetFocus";
+import { cardHandedOn, handCardOn } from "@/lib/ui/explainCards";
+import { useExplainCard } from "@/lib/ui/explainCardsContext";
 import { KitEditor } from "@/lib/editor/KitEditor";
 import { requestMonaco } from "@/lib/editor/monacoLoad";
 import { SAME_CODE_LINE } from "@/lib/client/runNote";
@@ -82,6 +86,11 @@ export interface SqlTaskScreenProps {
   readonly advance: () => void;
   /** A passed challenge: Next challenge; null on the island's last. */
   readonly onNextChallenge: (() => void) | null;
+  /** The lesson's concept code: its "Bossy explains" card belongs to it. */
+  readonly concept: string;
+  /** A lesson's first step: the card opens by itself, the first time. */
+  readonly autoCard: boolean;
+  /** The challenge's Lesson button: where "All steps" on the card goes; null when the topic has no lesson. */
   readonly onLesson: (() => void) | null;
 }
 
@@ -125,7 +134,7 @@ function startText(step: SqlStep | null, challenge: SqlChallengeDef | null): str
 }
 
 export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
-  const { island, database, id, kind, goal, step, challenge, walk, afterTag, last, advance, onNextChallenge, onLesson } = props;
+  const { island, database, id, kind, goal, step, challenge, walk, afterTag, last, advance, onNextChallenge, onLesson, concept, autoCard } = props;
   const getKit = useRunKitGetter();
   const reduced = useMotionPolicy() === "reduce";
   const mode = (step ?? challenge)?.mode ?? "read";
@@ -165,6 +174,18 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
   usePublishFieldView(id);
   const gate = saveGate(useSaveSnapshot());
   const bar = topBar(gate.kind === "ready" ? gate.save : null);
+  // The topic's "Bossy explains" card: by itself before the first step while it is not done, and whenever the Lesson button is pressed.
+  const card = useExplainCard(concept);
+  const [cardWanted, setCardWanted] = useState(false);
+  const [cardSeen, setCardSeen] = useState(() => card !== null && cardHandedOn(card.topic));
+  const record = step !== null && gate.kind === "ready" ? gate.save.steps.records[step.id] : undefined;
+  const stepOpen = record === undefined || (!record.done && record.skipped === null);
+  const cardUp = card !== null && (cardWanted || (autoCard && gate.kind !== "reading" && stepOpen && !cardSeen));
+  const closeCard = useCallback((): void => {
+    setCardWanted(false);
+    setCardSeen(true);
+  }, []);
+  const allSteps = useMemo(() => (challenge !== null && onLesson !== null && card !== null ? () => { handCardOn(card.topic); onLesson(); } : null), [challenge, onLesson, card]);
   const graded = kind === "tweak" || kind === "fix" || kind === "write" || kind === "challenge";
   const hints: readonly string[] = challenge !== null ? challenge.hints : step !== null && "hints" in step ? step.hints : [];
   const hintLevel = challenge !== null ? hints.length : kind === "tweak" || kind === "fix" || kind === "write" ? hintLevelFor(kind as ServerStepKind, wrongs) : 0;
@@ -348,9 +369,23 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
     });
   }, [board, database, mode, patch, pay, setText, step, wrongs]);
 
+  useSheetFocus(root, cardUp ? "card" : null);
+  useEffect(() => {
+    if (!cardUp) return undefined;
+    fold.setByPlayer(false);
+    const onKey = (event: KeyboardEvent): void => {
+      if (event.key !== "Escape" || panels.hintOpen || panels.skyOpen) return;
+      event.preventDefault();
+      closeCard();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- a card that opens unfolds the clipboard once
+  }, [cardUp, closeCard, panels.hintOpen, panels.skyOpen]);
+
   useScreenKeys(
-    { letters: true, blocked: false, hasHint: hintLevel > 0, popoverOpen: panels.skyOpen || panels.hintOpen, resultsOpen: work.resultsOpen, canRun: !work.busy },
-    { onRun: onPlank, onClosePopover: panels.closePopovers, onCloseResults: () => patch({ resultsOpen: false }), onMute: toggleMuted, onToggleHint: panels.toggleHint, onFoldClipboard: fold.toggleByPlayer, onResetView: () => requestCamera("reset") },
+    { letters: true, blocked: false, hasHint: hintLevel > 0, popoverOpen: panels.skyOpen || panels.hintOpen, resultsOpen: work.resultsOpen, canRun: cardUp || !work.busy },
+    { onRun: cardUp ? closeCard : onPlank, onClosePopover: panels.closePopovers, onCloseResults: () => patch({ resultsOpen: false }), onMute: toggleMuted, onToggleHint: panels.toggleHint, onFoldClipboard: fold.toggleByPlayer, onResetView: () => requestCamera("reset") },
   );
   useEffect(() => panels.closePopovers, [id]); // eslint-disable-line react-hooks/exhaustive-deps -- the hint note closes when the task changes
 
@@ -475,7 +510,7 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
     onReach: editable ? requestMonaco : undefined,
     paperKey: id,
     resultTick: work.runs + work.lines.length,
-    sheet: null,
+    sheet: cardUp && card !== null ? { title: card.title, body: <ExplainSheet card={card} onAllSteps={allSteps} /> } : null,
   };
 
   const objective = {
@@ -487,7 +522,7 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
     hintOpen: panels.hintOpen,
     onHintToggle: panels.toggleHint,
     walk: walk === null ? undefined : { label: walk.label, pegs: walk.pegs, title: walk.title, onBack: walk.onBack, ibTag: ibTagOf(walk.code, walk.hl), onChallenge: walk.onChallenge },
-    onLesson: challenge !== null ? onLesson : null,
+    onLesson: card === null ? null : () => setCardWanted(true),
   };
 
   return (
@@ -501,7 +536,7 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
         sky={sky}
         sound={{ muted, onToggle: toggleMuted }}
         code={code}
-        run={{ state: work.busy ? "running" : "idle", disabled: !board.ready || needsPick || needsFill || watching || work.busy, label, phase: done ? nextTag(afterTag) : null, tagged: done, onRun: onPlank }}
+        run={cardUp ? { state: "idle", disabled: false, label: KIT_COPY.gotIt, phase: null, tagged: false, onRun: closeCard } : { state: work.busy ? "running" : "idle", disabled: !board.ready || needsPick || needsFill || watching || work.busy, label, phase: done ? nextTag(afterTag) : null, tagged: done, onRun: onPlank }}
         results={{
           open: work.resultsOpen,
           rows: work.passedCases === null ? [] : [{ label: KIT_ISLAND_COPY.hiddenTests, value: ofTotal(work.passedCases.passed, work.passedCases.total) }],

@@ -1,0 +1,70 @@
+{
+  "id": "A4.3.2/tweak",
+  "kind": "tweak",
+  "concept": "A4.3.2",
+  "title": "Fix the Tree's Limit",
+  "wrapper": "none",
+  "goal": "This tree labels a seed a crop (1) when its size is above 6 or its weight is above 3. The weight question uses the wrong limit. Change 1 number to fix it.",
+  "hints": [
+    "The second question asks about weight. Compare the number in its brackets with the limit in the goal: a weight of 4 must be a crop."
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "classify",
+      "params": [
+        "int",
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int",
+          "min": 0,
+          "max": 6
+        },
+        {
+          "kind": "int",
+          "min": 4,
+          "max": 9
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600,
+    "pinned": {
+      "1": {
+        "args": [
+          3,
+          3
+        ]
+      },
+      "2": {
+        "args": [
+          2,
+          4
+        ]
+      }
+    }
+  },
+  "fakes": [
+    {
+      "name": "limit-too-high",
+      "why": "A limit of 4 makes a weight of 4 a weed, but the goal says above 3 is a crop.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "limit-too-low",
+      "why": "A limit of 2 makes a weight of 3 a crop, but the goal says above 3 is a crop.",
+      "fails": "matches-goal"
+    }
+  ]
+}

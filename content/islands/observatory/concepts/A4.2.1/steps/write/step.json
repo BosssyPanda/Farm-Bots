@@ -1,0 +1,87 @@
+{
+  "id": "A4.2.1/write",
+  "kind": "write",
+  "concept": "A4.2.1",
+  "title": "Fill the Gaps",
+  "wrapper": "none",
+  "goal": "The method fillWith returns the readings, with every -1 replaced by mean. Write the if block, 3 lines at most. The line before it copies each reading into filled.",
+  "hints": [
+    "filled starts as a copy of readings, one reading at a time. Only a gap must change. A gap is a reading that equals -1. Test readings[i] with ==.",
+    "Put the test in the brackets of an if. Inside its braces, store mean in filled[i] with =.",
+    "if (readings[i] == ________) {\n    filled[i] = ________;\n}"
+  ],
+  "features": [],
+  "maxLines": 3,
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "fillWith",
+      "params": [
+        "int[]",
+        "int"
+      ],
+      "returns": "int[]",
+      "args": [
+        {
+          "kind": "int[]",
+          "length": [
+            3,
+            6
+          ],
+          "min": -1,
+          "max": -1
+        },
+        {
+          "kind": "int",
+          "min": 0,
+          "max": 100
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600,
+    "pinned": {
+      "1": {
+        "args": [
+          [
+            40,
+            -1,
+            55,
+            -1,
+            70
+          ],
+          47
+        ]
+      },
+      "2": {
+        "args": [
+          [
+            -1,
+            20,
+            30
+          ],
+          25
+        ]
+      }
+    }
+  },
+  "fakes": [
+    {
+      "name": "fills-everything",
+      "why": "Has no test, so it stores mean on every reading, good ones too.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "tests-zero",
+      "why": "Tests for 0 instead of -1, so the gaps stay -1.",
+      "fails": "matches-goal"
+    }
+  ]
+}

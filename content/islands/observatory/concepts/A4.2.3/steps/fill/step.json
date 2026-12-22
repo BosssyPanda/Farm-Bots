@@ -1,0 +1,73 @@
+{
+  "id": "A4.2.3/fill",
+  "kind": "fill",
+  "concept": "A4.2.3",
+  "title": "Average the Pairs",
+  "wrapper": "none",
+  "goal": "The method mergePairs halves a row that has an even length. Each pair of neighbours becomes 1 column: columns 0 and 1 give new column 0. It averages each pair. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "mergePairs",
+    "params": [
+      "int[]"
+    ],
+    "returns": "int[]",
+    "args": [
+      [
+        10,
+        20,
+        30,
+        50
+      ]
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "merged.length",
+        "row.length / 2"
+      ],
+      "wrong": [
+        {
+          "form": "row.length",
+          "reason": "That runs j past the end of merged, which is half as long as row. Stop at the length of merged."
+        }
+      ],
+      "otherwise": "The loop fills each index of merged once. Stop at merged.length, or at half of row.length."
+    },
+    {
+      "accepted": [
+        "2 * j + 1",
+        "1 + 2 * j",
+        "j * 2 + 1",
+        "1 + j * 2"
+      ],
+      "wrong": [
+        {
+          "form": "2 * j",
+          "reason": "That is the first column of the pair again. The partner is 1 column further along."
+        },
+        {
+          "form": "j + 1",
+          "reason": "That is the next new column. New column j comes from old columns 2 * j and 2 * j + 1."
+        }
+      ],
+      "otherwise": "The partner of old column 2 * j sits right after it. Type 2 * j, then add 1."
+    },
+    {
+      "accepted": [
+        "2"
+      ],
+      "wrong": [
+        {
+          "form": "3",
+          "reason": "An average of 2 numbers divides their sum by 2, the number of values."
+        }
+      ],
+      "otherwise": "The mean of 2 numbers is their sum divided by how many there are. Type that count."
+    }
+  ]
+}

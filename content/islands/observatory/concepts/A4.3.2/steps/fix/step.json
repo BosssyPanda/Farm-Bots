@@ -1,0 +1,74 @@
+{
+  "id": "A4.3.2/fix",
+  "kind": "fix",
+  "concept": "A4.3.2",
+  "title": "Take Each Seed Once",
+  "wrapper": "none",
+  "goal": "The method sumOfSmallest adds the k smallest distances, each taken once: for 4, 1, 3, 2 and k 2 it returns 3. It has 1 bug. Find it and fix it. The loops and the if line are correct.",
+  "hints": [
+    "Trace k 2 on 4, 1, 3, 2. After round 0, which index is marked as used? Which index holds the smallest distance?",
+    "The line must mark the item that was just taken. The variable best holds that item's index. The line marks a different index.",
+    "used[________] = true;"
+  ],
+  "symptom": "For the distances 4, 1, 3, 2 and k 2 it returns 2, not 3.",
+  "bugLines": [
+    13
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "sumOfSmallest",
+      "params": [
+        "int[]",
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int[]",
+          "length": [
+            4,
+            8
+          ],
+          "min": 1,
+          "max": 50
+        },
+        {
+          "kind": "int",
+          "min": 2,
+          "max": 3
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600,
+    "pinned": {
+      "1": {
+        "args": [
+          [
+            4,
+            1,
+            3,
+            2
+          ],
+          2
+        ]
+      }
+    }
+  },
+  "fakes": [
+    {
+      "name": "marks-the-last-item",
+      "why": "Marks the last item every round, so the smallest distance is taken again.",
+      "fails": "matches-goal"
+    }
+  ]
+}

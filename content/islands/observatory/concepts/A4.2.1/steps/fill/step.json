@@ -1,0 +1,66 @@
+{
+  "id": "A4.2.1/fill",
+  "kind": "fill",
+  "concept": "A4.2.1",
+  "title": "Keep Only Good Readings",
+  "wrapper": "none",
+  "goal": "The method dropMissing returns the readings that are not -1, in order, in a new array. count is how many to keep. next is the index for the next kept reading. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "dropMissing",
+    "params": [
+      "int[]"
+    ],
+    "returns": "int[]",
+    "args": [
+      [
+        40,
+        -1,
+        55,
+        -1,
+        70
+      ]
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "count"
+      ],
+      "wrong": [
+        {
+          "form": "readings.length",
+          "reason": "That makes kept as long as readings, so it ends with extra 0s. kept needs 1 element for each reading that stays."
+        }
+      ],
+      "otherwise": "kept needs 1 element for each reading that stays. The first loop counted them in a variable. Type its name."
+    },
+    {
+      "accepted": [
+        "next"
+      ],
+      "wrong": [
+        {
+          "form": "i",
+          "reason": "i is the index in readings. kept has fewer elements, with no gaps. Use the variable that counts the readings kept so far."
+        }
+      ],
+      "otherwise": "Each kept reading goes at the next free index of kept. A variable below tracks that index. Type its name."
+    },
+    {
+      "accepted": [
+        "kept"
+      ],
+      "wrong": [
+        {
+          "form": "readings",
+          "reason": "readings still holds the -1 values. Return the new array that holds only the good ones."
+        }
+      ],
+      "otherwise": "Return the new array that holds only the good readings. Type its name."
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "id": "A4.3.2/write",
+  "kind": "write",
+  "concept": "A4.3.2",
+  "title": "Find the Nearest Seed",
+  "wrapper": "none",
+  "goal": "Seed i is at (xs[i], ys[i]). nearest returns the index of the seed closest to (qx, qy) by squared distance; on a tie, the lower index. best starts at -1. Write the if block, 3 lines at most.",
+  "hints": [
+    "Each run of the loop looks at seed i. It beats best when its distance to (qx, qy) is smaller. When best is -1, no seed is chosen yet, so seed i wins.",
+    "Put best == -1 || and the 2 distances in the brackets of 1 if. The || means or: when best is -1, the rest is not read. Inside the braces, set best to i.",
+    "if (best == -1 || distance(xs[i], ys[i], qx, qy) < distance(xs[________], ys[________], qx, qy)) {\n    best = ________;\n}"
+  ],
+  "features": [],
+  "maxLines": 3,
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "nearest",
+      "params": [
+        "int[]",
+        "int[]",
+        "int",
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int[]",
+          "length": 6,
+          "min": 0,
+          "max": 20
+        },
+        {
+          "kind": "int[]",
+          "length": 6,
+          "min": 0,
+          "max": 20
+        },
+        {
+          "kind": "int",
+          "min": 0,
+          "max": 20
+        },
+        {
+          "kind": "int",
+          "min": 0,
+          "max": 20
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600,
+    "pinned": {
+      "1": {
+        "args": [
+          [
+            2,
+            4,
+            9,
+            7,
+            8,
+            6
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          3,
+          0
+        ]
+      },
+      "2": {
+        "args": [
+          [
+            9,
+            5,
+            1,
+            7,
+            3,
+            8
+          ],
+          [
+            2,
+            6,
+            4,
+            0,
+            9,
+            5
+          ],
+          6,
+          5
+        ]
+      }
+    }
+  },
+  "fakes": [
+    {
+      "name": "finds-the-farthest",
+      "why": "Compares with > instead of <, so it returns the farthest seed.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "later-seed-wins-a-tie",
+      "why": "Compares with <=, so on a tie the later seed replaces the earlier one.",
+      "fails": "matches-goal"
+    }
+  ]
+}

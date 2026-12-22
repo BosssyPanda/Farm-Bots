@@ -1,0 +1,52 @@
+{
+  "id": "A4.2.3/predict",
+  "kind": "predict",
+  "concept": "A4.2.3",
+  "title": "Count the Cells",
+  "wrapper": "none",
+  "goal": "The method cells counts the cells of a feature space. The farm calls it with steps 3 and features 4: each of the 4 features is cut into 3 bands.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "cells",
+    "params": [
+      "int",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      3,
+      4
+    ]
+  },
+  "question": {
+    "text": "What does cells return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "81",
+        "value": 81
+      },
+      {
+        "text": "12",
+        "value": 12,
+        "slip": "That is 3 * 4. The loop multiplies cells by steps again on every run. It does not add."
+      },
+      {
+        "text": "64",
+        "value": 64,
+        "slip": "That is 4 * 4 * 4. The loop multiplies by steps, not by features."
+      },
+      {
+        "text": "27",
+        "value": 27,
+        "slip": "That is 3 * 3 * 3, 3 runs. The loop runs once for each feature, and there are 4."
+      }
+    ]
+  }
+}

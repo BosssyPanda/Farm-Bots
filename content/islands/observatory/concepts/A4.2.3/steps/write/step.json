@@ -1,0 +1,79 @@
+{
+  "id": "A4.2.3/write",
+  "kind": "write",
+  "concept": "A4.2.3",
+  "title": "Keep the Odd Column",
+  "wrapper": "none",
+  "goal": "The method mergeRow averages pairs. When row.length is odd, the last column has no partner. Write the if block, 3 lines at most, that copies it as it is. row.length % 2 is 1 when row.length is odd.",
+  "hints": [
+    "The new row has (row.length + 1) / 2 columns. With an odd length, the last new column has no pair. Which old column goes there?",
+    "Test row.length % 2 == 1. Inside the if, copy the last column of row into the last index of merged.",
+    "if (row.length % 2 == ________) {\n    merged[merged.length - ________] = row[________];\n}"
+  ],
+  "features": [],
+  "maxLines": 3,
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "mergeRow",
+      "params": [
+        "int[]"
+      ],
+      "returns": "int[]",
+      "args": [
+        {
+          "kind": "int[]",
+          "length": 5,
+          "min": 1,
+          "max": 100
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600,
+    "pinned": {
+      "1": {
+        "args": [
+          [
+            10,
+            20,
+            30,
+            50
+          ]
+        ]
+      },
+      "2": {
+        "args": [
+          [
+            8,
+            6,
+            4,
+            2,
+            90,
+            70,
+            60
+          ]
+        ]
+      }
+    }
+  },
+  "fakes": [
+    {
+      "name": "no-test",
+      "why": "Copies the last column without testing for an odd length, so an even row loses its last pair.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "copies-the-first",
+      "why": "Copies column 0 instead of the last column.",
+      "fails": "matches-goal"
+    }
+  ]
+}

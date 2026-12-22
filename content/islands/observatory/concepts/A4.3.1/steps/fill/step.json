@@ -1,0 +1,71 @@
+{
+  "id": "A4.3.1/fill",
+  "kind": "fill",
+  "concept": "A4.3.1",
+  "title": "Find the Intercept",
+  "wrapper": "none",
+  "goal": "The method intercept returns (sum of y - slope * sum of x) / n. It calls the method slope above it. For rain 1, 2, 3 and harvest 5, 6, 8 it returns about 3.33. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "intercept",
+    "params": [
+      "int[]",
+      "int[]"
+    ],
+    "returns": "double",
+    "args": [
+      [
+        1,
+        2,
+        3
+      ],
+      [
+        5,
+        6,
+        8
+      ]
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "sumY"
+      ],
+      "wrong": [
+        {
+          "form": "sumX",
+          "reason": "sumX is the total of the x values, the rain. The intercept starts from the total of the y values, the harvest."
+        }
+      ],
+      "otherwise": "The intercept starts from the total of the harvests. 1 of the 2 sums above holds it. Type its name."
+    },
+    {
+      "accepted": [
+        "slope(rain, harvest)"
+      ],
+      "wrong": [
+        {
+          "form": "slope",
+          "reason": "slope is the name of a method. A call needs brackets and the 2 arrays: type slope, then (rain, harvest)."
+        }
+      ],
+      "otherwise": "The line needs the slope. The method slope returns it. Call it with the 2 arrays, rain and harvest."
+    },
+    {
+      "accepted": [
+        "rain.length",
+        "harvest.length"
+      ],
+      "wrong": [
+        {
+          "form": "2",
+          "reason": "n is the number of seasons, and it changes with the data. Use the length of the array."
+        }
+      ],
+      "otherwise": "n is the number of seasons. Type the array's name, a dot, then the word for how many elements it has."
+    }
+  ]
+}

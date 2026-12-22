@@ -1,0 +1,54 @@
+{
+  "id": "A4.2.1/tweak",
+  "kind": "tweak",
+  "concept": "A4.2.1",
+  "title": "Rescale to 100",
+  "wrapper": "none",
+  "goal": "The method rescale stretches the readings onto 0 to 100: the smallest becomes 0 and the largest becomes 100. It scales by the wrong number. Change 1 number.",
+  "hints": [
+    "The largest reading must become 100. Look at the number that (readings[i] - min) is multiplied by."
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "rescale",
+      "params": [
+        "int[]"
+      ],
+      "returns": "int[]",
+      "args": [
+        {
+          "kind": "int[]",
+          "length": [
+            3,
+            8
+          ],
+          "min": 0,
+          "max": 100
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  },
+  "fakes": [
+    {
+      "name": "ten-times-too-big",
+      "why": "Scales by 1000, so the largest reading becomes 1000 instead of 100.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "ninety-nine",
+      "why": "Scales by 99, so the largest reading becomes 99 instead of 100.",
+      "fails": "matches-goal"
+    }
+  ]
+}

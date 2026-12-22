@@ -1,0 +1,60 @@
+{
+  "id": "A4.3.1/predict",
+  "kind": "predict",
+  "concept": "A4.3.1",
+  "title": "Slope With Whole Numbers",
+  "wrapper": "none",
+  "goal": "The method slope works out the least-squares slope with int variables. The farm calls it with rain 1, 2, 3 and harvest 5, 6, 8.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "slope",
+    "params": [
+      "int[]",
+      "int[]"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        1,
+        2,
+        3
+      ],
+      [
+        5,
+        6,
+        8
+      ]
+    ]
+  },
+  "question": {
+    "text": "What does slope return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "9",
+        "value": 9,
+        "slip": "That is the top of the fraction only. The last line divides it by the bottom."
+      },
+      {
+        "text": "2",
+        "value": 2,
+        "slip": "int division drops the decimals. It does not round up."
+      },
+      {
+        "text": "1",
+        "value": 1
+      },
+      {
+        "text": "6",
+        "value": 6,
+        "slip": "That is the bottom of the fraction. The last line divides the top by it."
+      }
+    ]
+  }
+}

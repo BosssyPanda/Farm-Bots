@@ -1,0 +1,69 @@
+{
+  "id": "A4.2.2/fill",
+  "kind": "fill",
+  "concept": "A4.2.2",
+  "title": "Pick the Best Column",
+  "wrapper": "none",
+  "goal": "The method bestColumn returns the column with the highest score. On a tie it keeps the lower column: for the scores 5, 9, 9 and 2 it returns 1. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "bestColumn",
+    "params": [
+      "int[]"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        5,
+        9,
+        9,
+        2
+      ]
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "scores.length"
+      ],
+      "wrong": [
+        {
+          "form": "scores.length()",
+          "reason": "An array's length has no brackets after it. Type scores.length."
+        }
+      ],
+      "otherwise": "The loop must visit every column. Type the array's name, a dot, then the word for how many elements it has."
+    },
+    {
+      "accepted": [
+        ">"
+      ],
+      "wrong": [
+        {
+          "form": ">=",
+          "reason": "With >= a tie replaces best, so the higher column wins. A tie must keep the lower column."
+        },
+        {
+          "form": "<",
+          "reason": "With < best moves to the lowest score. Keep the highest: use the sign that means bigger."
+        }
+      ],
+      "otherwise": "best changes only when scores[c] is strictly bigger than scores[best]. Type 1 comparison sign."
+    },
+    {
+      "accepted": [
+        "c"
+      ],
+      "wrong": [
+        {
+          "form": "scores[c]",
+          "reason": "best holds a column number, not a score. Store the column that was just checked."
+        }
+      ],
+      "otherwise": "best remembers which column is best so far. Store the column the loop is checking now. Type its name."
+    }
+  ]
+}

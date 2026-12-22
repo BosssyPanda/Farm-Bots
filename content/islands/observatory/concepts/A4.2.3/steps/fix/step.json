@@ -1,0 +1,59 @@
+{
+  "id": "A4.2.3/fix",
+  "kind": "fix",
+  "concept": "A4.2.3",
+  "title": "Average Each Row",
+  "wrapper": "none",
+  "goal": "The method rowMeans returns the mean of each row: for the row 10, 20, 30 it is 20. It has 1 bug. Find it and fix it. The loops and the line that adds up the sum are correct.",
+  "hints": [
+    "Trace row 0 of the table 10, 20, 30 and 4, 8, 12. The sum is 60. Which number should it be divided by?",
+    "A row's sum holds as many values as the row has columns. The line divides by rows.length, the number of rows.",
+    "means[r] = sum / ________;"
+  ],
+  "symptom": "The means come out wrong for most tables.",
+  "bugLines": [
+    11
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "rowMeans",
+      "params": [
+        "int[][]"
+      ],
+      "returns": "int[]",
+      "args": [
+        {
+          "kind": "int[][]",
+          "rows": [
+            1,
+            2
+          ],
+          "cols": [
+            3,
+            5
+          ],
+          "min": 0,
+          "max": 100
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  },
+  "fakes": [
+    {
+      "name": "hard-coded",
+      "why": "Divides by 3, which is right only for tables with 3 columns.",
+      "fails": "matches-goal"
+    }
+  ]
+}

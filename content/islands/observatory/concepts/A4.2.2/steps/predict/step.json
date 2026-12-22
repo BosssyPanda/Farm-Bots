@@ -1,0 +1,60 @@
+{
+  "id": "A4.2.2/predict",
+  "kind": "predict",
+  "concept": "A4.2.2",
+  "title": "Sum the Products",
+  "wrapper": "none",
+  "goal": "The farm calls sumOfProducts with x 2, 3, 4 and y 1, 5, 2. Season i has the rain x[i] and the harvest y[i].",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "sumOfProducts",
+    "params": [
+      "int[]",
+      "int[]"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        2,
+        3,
+        4
+      ],
+      [
+        1,
+        5,
+        2
+      ]
+    ]
+  },
+  "question": {
+    "text": "What does sumOfProducts return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "9",
+        "value": 9,
+        "slip": "That adds the x values, 2 + 3 + 4. Multiply each x by the y at the same index first."
+      },
+      {
+        "text": "8",
+        "value": 8,
+        "slip": "That adds the y values, 1 + 5 + 2. Multiply each x by the y at the same index first."
+      },
+      {
+        "text": "72",
+        "value": 72,
+        "slip": "That multiplies the 2 totals, 9 * 8. The loop multiplies each pair, then adds the products."
+      },
+      {
+        "text": "25",
+        "value": 25
+      }
+    ]
+  }
+}

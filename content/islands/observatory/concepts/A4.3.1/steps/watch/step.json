@@ -1,0 +1,12 @@
+{
+  "id": "A4.3.1/watch",
+  "kind": "watch",
+  "concept": "A4.3.1",
+  "title": "Bossy Draws the Line",
+  "wrapper": "strategy-body",
+  "goal": "Watch Bossy. His x is the rain, from 0 to 4. He goes down harvest tiles, plants wheat, and comes back up. The wheat tiles line up on the straight line.",
+  "field": {
+    "width": 6,
+    "height": 10
+  }
+}

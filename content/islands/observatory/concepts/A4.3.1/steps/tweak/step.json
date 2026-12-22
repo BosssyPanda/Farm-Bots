@@ -1,0 +1,53 @@
+{
+  "id": "A4.3.1/tweak",
+  "kind": "tweak",
+  "concept": "A4.3.1",
+  "title": "Keep the Decimals",
+  "wrapper": "none",
+  "goal": "The method slope returns a double, but it gives 1.0 for rain 1, 2, 3 and harvest 5, 6, 8. The true slope is 1.5. Change 1 word so the division keeps its decimals.",
+  "hints": [
+    "Look at the variable n. It is used in the top and in the bottom of the fraction. Its type decides whether the division keeps decimals."
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "slope",
+      "params": [
+        "int[]",
+        "int[]"
+      ],
+      "returns": "double",
+      "args": [
+        {
+          "kind": "int[]",
+          "length": 5,
+          "min": 1,
+          "max": 20
+        },
+        {
+          "kind": "int[]",
+          "length": 5,
+          "min": 1,
+          "max": 20
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  },
+  "fakes": [
+    {
+      "name": "long-count",
+      "why": "A long is still a whole-number type, so the division drops the decimals.",
+      "fails": "matches-goal"
+    }
+  ]
+}

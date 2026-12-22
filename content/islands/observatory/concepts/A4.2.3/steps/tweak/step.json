@@ -1,0 +1,51 @@
+{
+  "id": "A4.2.3/tweak",
+  "kind": "tweak",
+  "concept": "A4.2.3",
+  "title": "Hold a Big Number",
+  "wrapper": "none",
+  "goal": "The method gridCells returns the exact number of cells, but its answer overflows for many features. Change 1 word so the variable cells has room for the answer.",
+  "hints": [
+    "Look at the type in the line that starts the method. The variable cells feeds the return line, so it needs room for the same size of number."
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "gridCells",
+      "params": [
+        "int",
+        "int"
+      ],
+      "returns": "long",
+      "args": [
+        {
+          "kind": "int",
+          "min": 10,
+          "max": 10
+        },
+        {
+          "kind": "int",
+          "min": 11,
+          "max": 12
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  },
+  "fakes": [
+    {
+      "name": "double-variable",
+      "why": "A double cannot be returned as a long without a cast, so it does not compile.",
+      "fails": "compile"
+    }
+  ]
+}

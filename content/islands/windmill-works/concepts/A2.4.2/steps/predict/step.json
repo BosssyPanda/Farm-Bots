@@ -27,13 +27,13 @@
     },
     "choices": [
       {
+        "text": "2",
+        "value": 2
+      },
+      {
         "text": "1",
         "value": 1,
         "slip": "equalsIgnoreCase ignores capital letters, so the window <SCRIPT counts as well as <script."
-      },
-      {
-        "text": "2",
-        "value": 2
       },
       {
         "text": "3",

@@ -52,8 +52,8 @@ export interface LighthouseWorld {
   materials: BlockyMaterials;
   pools: { solid: Particles; soft: Particles; glow: Particles };
   deck: DeckView;
-  /** Set by the stage while it plays: `bossyBusy` rests the cursor look, `beamHold` (0 or 1) holds the beam south, `beamPulse` (0 to 1) flashes it. */
-  control: { bossyBusy: boolean; beamHold: number; beamPulse: number };
+  /** Set by the stage while it plays: `bossyBusy` rests the cursor look, `beamHold` (0 or 1) holds the beam south, `beamPulse` (0 to 1) flashes it, `deckBusy` holds the win's flourish while the stage still shows the run. */
+  control: { bossyBusy: boolean; beamHold: number; beamPulse: number; deckBusy: boolean };
   beam: { yaw: number };
   ships: { ships: LighthouseShip[] };
   flock: { lift: number };

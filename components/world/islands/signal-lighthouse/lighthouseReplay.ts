@@ -169,6 +169,7 @@ export function createLighthouseStage(host: IslandStageHost): IslandStage {
         if (endSeen && reduced) landEnd();
       }
       advance(now);
+      control.deckBusy = phase === "start" || phase === "steps";
       driveBossy(dt);
     },
   };

@@ -197,7 +197,7 @@ export function createLighthouseWorld(ctx, input) {
   const lookPoint = new THREE.Vector3();
 
   // The stage takes Bossy and the beam over while it plays: it sets these, and the cursor look and the turn rest.
-  const control = { bossyBusy: false, beamHold: 0, beamPulse: 0 };
+  const control = { bossyBusy: false, beamHold: 0, beamPulse: 0, deckBusy: false };
 
   const winFx = createWinFx({ ctx, pools, materials, flock, ships, deck, anchors: A, control });
   bus.on('run:win', () => {
@@ -257,7 +257,8 @@ export function createLighthouseWorld(ctx, input) {
     signalGlow += ((deck.state.signal === 'on' ? 1 : 0) - signalGlow) * Math.min(1, dt * 6);
     const env = ctx.env;
     const visible = 0.55 + 0.45 * Math.max(env.night, 1 - Math.min(1, env.sunPower / 3));
-    const k = visible * (1 - 0.4 * env.rain) * (1 + 0.2 * signalGlow) * (1 + 0.8 * control.beamPulse);
+    // held south, the beam points at the player and would wash out the deck: it stays a faint shaft until the run is over (D26)
+    const k = visible * (1 - 0.4 * env.rain) * (1 + 0.2 * signalGlow) * (1 + 0.8 * control.beamPulse) * (1 - 0.8 * hold);
     beam.mat.opacity = 0.24 * k;
     beam.coreMat.opacity = Math.min(1, 0.55 * k);
     lens.rotation.y = beam.yaw;

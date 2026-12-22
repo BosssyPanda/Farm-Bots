@@ -28,6 +28,8 @@ export function createWinFx({ ctx, pools, materials, flock, ships, deck, anchors
   const rnd = mulberry32(0x5167a1);
   const state = { flash: 1, beamFlash: 0, windows: 1 };
   let epoch = 0;
+  // The flourish waits for the stage to finish showing the run on the deck (control.deckBusy), so it never writes over the run's own result.
+  let waiting = null;
   const bell = anchors.foghornBell;
   const bellAt = new THREE.Vector3(bell[0] * 0.5, bell[1] * 0.5, bell[2] * 0.5);
 
@@ -44,6 +46,7 @@ export function createWinFx({ ctx, pools, materials, flock, ships, deck, anchors
 
   function reset() {
     epoch += 1;
+    waiting = null;
     state.flash = 1;
     state.beamFlash = 0;
     state.windows = 1;
@@ -102,7 +105,6 @@ export function createWinFx({ ctx, pools, materials, flock, ships, deck, anchors
     const mine = epoch;
     const reduced = !!ctx.reducedMotion;
     const wave = materials.shared.uWave.value;
-    const saved = deck.state;
     const gallery = ctx.points.gallery;
     if (reduced) {
       state.windows = 2;
@@ -142,7 +144,9 @@ export function createWinFx({ ctx, pools, materials, flock, ships, deck, anchors
       tweens.to(l, { v: 0 }, { duration: 1.6, delay: 3.6, ease: ease.inOutSine, onUpdate: () => (flock.lift = l.v) });
       for (let k = 0; k < MIST_RINGS; k++) timeline.at(0.6 + k * MIST_GAP, () => mine === epoch && mistRing());
     }
-    timeline.at(reduced ? 0 : FLOURISH_AT - 1.8, () => mine === epoch && flourish(mine, saved, reduced));
+    timeline.at(reduced ? 0 : FLOURISH_AT - 1.8, () => {
+      if (mine === epoch) waiting = { mine, reduced };
+    });
   }
 
   return {
@@ -154,7 +158,12 @@ export function createWinFx({ ctx, pools, materials, flock, ships, deck, anchors
     get windows() {
       return state.windows;
     },
-    update() {},
+    update() {
+      if (waiting === null || control.deckBusy) return;
+      const { mine, reduced } = waiting;
+      waiting = null;
+      flourish(mine, deck.state, reduced);
+    },
     dispose() {},
   };
 }

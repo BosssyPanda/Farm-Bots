@@ -11,7 +11,7 @@ import type { Diagnostic } from "@/lib/ui/runTypes";
 const loader = vi.hoisted(() => ({ config: vi.fn(), init: vi.fn() }));
 vi.mock("@monaco-editor/react", () => ({ loader }));
 
-const LINE_HEIGHT = 22;
+const LINE_HEIGHT = 24;
 
 interface FakeModel {
   value: string;
@@ -325,7 +325,7 @@ describe("KitEditor: Monaco in the clipboard, loaded when the player reaches for
     expect(fake.editors[0].options).toMatchObject({
       theme: KIT_THEME_NAME,
       fontFamily: FONT,
-      fontSize: 12.5,
+      fontSize: 15,
       lineHeight: LINE_HEIGHT,
       ariaLabel: "Strategy.java code",
       readOnly: false,

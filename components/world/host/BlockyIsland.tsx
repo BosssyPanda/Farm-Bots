@@ -39,6 +39,8 @@ export interface BlockyIslandProps {
   readonly callReply?: boolean;
   /** The kit's latest Tour or Reset view request (lib/stores/cockpit.ts); each new id moves the camera once. */
   readonly cameraRequest?: CameraRequest | null;
+  /** A lesson step or challenge is open (lib/stores/cockpit.ts fieldView): the island opens in the field close-up and the camera never drifts. */
+  readonly fieldView?: boolean;
   /** The kit's Sky popover values (lib/stores/sky.ts); null on pages without the kit. */
   readonly sky?: SkyValues | null;
   /** The hero pose at once instead of the glide-in (dev pictures). */
@@ -196,7 +198,7 @@ function useRuntimeCallbacks(runtime: BlockyRuntime | null, onRuntime: BlockyIsl
  * lit, fogged and post-processed like the sample, framed by the sample's rig with the kit's reserve kept clear.
  */
 export function BlockyIsland(props: BlockyIslandProps): null {
-  const { islandId, activity, reducedMotion, reserve, plot, clock = null, replyPassed = false, callReply = false, cameraRequest = null, sky = null, instantView = false, frozen = false, onRuntime, onReady } = props;
+  const { islandId, activity, reducedMotion, reserve, plot, clock = null, replyPassed = false, callReply = false, cameraRequest = null, fieldView = false, sky = null, instantView = false, frozen = false, onRuntime, onReady } = props;
   const wonFor = useRef<ReplayClock | null>(null);
   const size = useThree((state) => state.size);
   const invalidate = useThree((state) => state.invalidate);
@@ -204,12 +206,16 @@ export function BlockyIsland(props: BlockyIslandProps): null {
   useBlockyRenderer();
   useInputWake();
   const composer = useComposer(camera);
-  const runtime = useRuntime(islandId, camera, { plot, instantView }, reducedMotion);
+  const runtime = useRuntime(islandId, camera, { plot, instantView, fieldView }, reducedMotion);
   useBlockyPainter(runtime, activity, composer);
   useActivitySignals(runtime, activity, !reducedMotion && !frozen);
   useRuntimeCallbacks(runtime, onRuntime, onReady);
   useEffect(() => runtime?.rig.resize(size.width, size.height), [runtime, size.width, size.height]);
   useEffect(() => runtime?.rig.setSideReserve(reserve), [runtime, reserve]);
+  useEffect(() => {
+    runtime?.holdField(fieldView);
+    invalidate();
+  }, [runtime, fieldView, invalidate]);
   useIslandFrames(runtime, invalidate, { cameraRequest, sky, clock, reduced: reducedMotion });
   useFrame((_, delta) => {
     if (runtime === null) return;

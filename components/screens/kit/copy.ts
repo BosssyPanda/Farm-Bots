@@ -76,8 +76,6 @@ export const KIT_COPY = {
   check: "Check",
   /** DRAFT: the small button beside the walk's pegs that goes to the step before. */
   back: "Back",
-  /** DRAFT: why Check waits, shown on the clipboard while it is disabled. */
-  pickFirst: "Pick an answer to check it.",
   /** APPROVED (founder answer line 181, as written): what to do on a Watch step before Run. */
   watchHow: "Press Run to watch Bossy follow the code.",
   /** APPROVED (founder answer line 181, as written): what to do on a Predict step. */

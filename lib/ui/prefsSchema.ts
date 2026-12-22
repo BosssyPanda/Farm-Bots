@@ -37,6 +37,11 @@ export function rootFontSize(textScale: TextScale): string {
   return `${textScale}%`;
 }
 
+/** The unitless text scale the kit's px sizes multiply by (kit.module.css --text-scale): 1 for 100%, 1.5 for 150%. */
+export function rootTextScale(textScale: TextScale): string {
+  return String(textScale / 100);
+}
+
 export function isMotionOverride(value: unknown): value is MotionOverride {
   return MOTION_OVERRIDES.some((motion) => motion === value);
 }

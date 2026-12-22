@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactElement } from "react";
+import { useEffect, useLayoutEffect, useRef, type ReactElement, type RefObject } from "react";
 import { cx } from "@/lib/ui/cx";
 import type { KitBoard } from "@/lib/ui/kit/board";
 import { CodeClipboard, type CodeClipboardProps } from "./CodeClipboard";
@@ -37,14 +37,37 @@ export interface KitScreenProps {
 }
 
 /**
+ * The task sign grows downward with its text (1, 2 or 3 lines), so what hangs below it moves down: the sign's bottom edge,
+ * plus a 16 px gap, goes to the root as --sign-bottom (kit.module.css .dock). Measured after every render (a new step or
+ * hint changes the text) and when the window is resized (it re-wraps).
+ */
+function useSignBottom(root: RefObject<HTMLDivElement | null>): void {
+  useLayoutEffect(() => measureSignBottom(root.current));
+  useEffect(() => {
+    const onResize = (): void => measureSignBottom(root.current);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [root]);
+}
+
+function measureSignBottom(node: HTMLDivElement | null): void {
+  const sign = node?.querySelector<HTMLElement>('[data-kit-part="objective"]') ?? null;
+  if (node === null || sign === null) return;
+  const bottom = `${Math.ceil(sign.getBoundingClientRect().bottom + 16)}px`;
+  if (node.style.getPropertyValue("--sign-bottom") !== bottom) node.style.setProperty("--sign-bottom", bottom);
+}
+
+/**
  * The whole Foreman's kit screen over the world: pure layout of the pieces, no stores. The font variables
  * (lib/ui/kitFont.ts and lib/ui/fonts.ts) come from a parent element.
  */
 export function KitScreen(props: KitScreenProps): ReactElement {
   const { island, objective, level, coins, crops, sky, sound, code, run, results, view, veil = null, reduce = false, board = null } = props;
+  const root = useRef<HTMLDivElement>(null);
+  useSignBottom(root);
   return (
     <>
-    <div className={cx(s.root, reduce && s.reduce)} inert={veil !== null} data-kit-root>
+    <div ref={root} className={cx(s.root, reduce && s.reduce)} inert={veil !== null} data-kit-root>
       <header className={s.top}>
         <div className={s["top-left"]}>
           <IslandSign {...island} />

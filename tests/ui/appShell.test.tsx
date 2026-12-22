@@ -219,6 +219,7 @@ describe("AppShell text size and motion on <html>", () => {
     const { unmount } = renderShell();
     const root = document.documentElement;
     expect(root.style.fontSize).toBe("130%");
+    expect(root.style.getPropertyValue("--text-scale")).toBe("1.3");
     expect(root).toHaveAttribute("data-motion", "reduce");
     act(() => {
       setTextScale(110);

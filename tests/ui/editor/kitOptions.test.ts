@@ -12,24 +12,30 @@ const INPUT: KitEditorOptionInput = {
 };
 
 describe("the clipboard editor's options", () => {
-  it("sets the static code view's type: JetBrains Mono by its next/font family, 12.5 px on 22 px lines (ui.css .code)", () => {
+  it("sets the static code view's type: JetBrains Mono by its next/font family, 15 px on 24 px lines (design.md change 4, kit.module.css --code-px and --lh)", () => {
     const options = kitEditorOptions(INPUT);
     expect(options.fontFamily).toBe(INPUT.fontFamily);
-    expect(options.fontSize).toBe(12.5);
-    expect(options.lineHeight).toBe(22);
+    expect(options.fontSize).toBe(15);
+    expect(options.lineHeight).toBe(24);
     expect(options.fontWeight).toBe("400");
     expect(options.letterSpacing).toBe(0);
   });
 
-  it("starts the code 32 px from the left edge, as the static view's 32 px number column does (ui.css .no)", () => {
+  it("takes the type the page resolves, so the Settings text size reaches the editor: 150% is 22.5 px on 36 px lines", () => {
+    const options = kitEditorOptions({ ...INPUT, metrics: { fontSizePx: 22.5, lineHeightPx: 36 } });
+    expect(options.fontSize).toBe(22.5);
+    expect(options.lineHeight).toBe(36);
+  });
+
+  it("starts the code where the static view does: after the 3-digit number column and a 14 px gap (kit.module.css --code-left, 41 px at 15 px)", () => {
     const options = kitEditorOptions(INPUT);
-    expect(KIT_CODE_METRICS.codeLeftPx).toBe(32);
+    expect(KIT_CODE_METRICS.codeGapPx).toBe(14);
     expect(options.glyphMargin).toBe(false);
     expect(options.folding).toBe(false);
     expect(options.lineNumbers).toBe("on");
     expect(options.lineNumbersMinChars).toBe(3);
     const digit = KIT_CODE_METRICS.fontSizePx * KIT_CODE_METRICS.digitAdvanceEm;
-    expect(numberColumnWidth(digit) + Number(options.lineDecorationsWidth)).toBe(32);
+    expect(numberColumnWidth(digit) + Number(options.lineDecorationsWidth)).toBe(41);
   });
 
   it("rounds the number column as Monaco does: three 7.5 px digits make 23 px", () => {
@@ -56,6 +62,8 @@ describe("the clipboard editor's options", () => {
   it("lights no line and draws no minimap, rulers, guides or sticky lines", () => {
     const options = kitEditorOptions(INPUT);
     expect(options.renderLineHighlight).toBe("none");
+    expect(options.occurrencesHighlight).toBe("off");
+    expect(options.selectionHighlight).toBe(false);
     expect(options.minimap).toEqual({ enabled: false });
     expect(options.overviewRulerLanes).toBe(0);
     expect(options.guides).toEqual({ indentation: false, bracketPairs: false });

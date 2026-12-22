@@ -21,11 +21,11 @@ import {
 import { mulberry32 } from "@/components/world/blocky/shared/util.mjs";
 import { clamp, type CamPose } from "./camPose";
 
-const CLUSTERS = 44;
+const CLUSTERS = 64;
 const BOXES_PER_CLUSTER = 7;
 const LINES = 70;
 /** Cloud clusters are met this far ahead of the camera at the nearest and (while the way is open) the farthest, in metres. */
-const SPAWN = Object.freeze({ nearest: 30, farthest: 420, lateralMin: 7, lateralMax: 58, behind: 30 });
+const SPAWN = Object.freeze({ nearest: 55, farthest: 420, lateralMin: 15, lateralMax: 75, behind: 30 });
 const SHELL_RADIUS = 170;
 
 interface Cluster {
@@ -78,7 +78,7 @@ export function createFlightFx(seed = 4242): FlightFx {
   const unit = new BoxGeometry(1, 1, 1);
 
   // ---- clouds
-  const cloudMaterial = new MeshLambertMaterial({ color: 0xffffff });
+  const cloudMaterial = new MeshLambertMaterial({ color: 0xffffff, emissive: new Color(0x444444) });
   const clouds = new InstancedMesh(unit, cloudMaterial, CLUSTERS * BOXES_PER_CLUSTER);
   clouds.frustumCulled = false;
   clouds.castShadow = false;
@@ -89,7 +89,7 @@ export function createFlightFx(seed = 4242): FlightFx {
   for (let i = 0; i < CLUSTERS; i += 1) cluster.push({ pos: new Vector3(0, -9999, 0), yaw: 0, size: 1, scale: 0, boxes: [], alive: false });
 
   function shape(c: Cluster): void {
-    const size = 7 + rnd() * 15;
+    const size = 4 + rnd() * 9;
     c.size = size;
     c.boxes = [];
     const humps = 2 + Math.floor(rnd() * 3);
@@ -166,7 +166,7 @@ export function createFlightFx(seed = 4242): FlightFx {
     },
     update(dt, state, fresh = false) {
       root.visible = true;
-      const stretch = 1 + clamp(state.speed, 0, 400) * 0.0105;
+      const stretch = 1 + clamp(state.speed, 0, 400) * 0.006;
       if (fresh || !dealt) {
         dealt = true;
         for (const c of cluster) {
@@ -209,6 +209,7 @@ export function createFlightFx(seed = 4242): FlightFx {
 
       shell.position.copy(state.camera.pos);
       shellMaterial.color.copy(state.coverColor);
+      cloudMaterial.emissive.copy(state.coverColor).multiplyScalar(0.42);
       shellMaterial.opacity = clamp(state.cover, 0, 1);
       shell.visible = state.cover > 0.005;
     },

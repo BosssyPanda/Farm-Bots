@@ -39,9 +39,9 @@ const UP = new Vector3(0, 1, 0);
 
 /** Flight 1, through the clouds. */
 function cloudsFlight({ way, from }: FlightStart): FlightRun {
-  const OUT = 1.25;
+  const OUT = 1.15;
   const IN = 2.5;
-  const V_MAX = 175;
+  const V_MAX = 230;
   const eye = orbitPosition(new Vector3(), from);
   const target = new Vector3(from.tx, from.ty, from.tz);
   const f0 = target.clone().sub(eye).normalize();
@@ -95,7 +95,7 @@ function cloudsFlight({ way, from }: FlightStart): FlightRun {
       orbitPose(arrivePose, start, lerp(62, 30, slow), -way * 8 * DEG * Math.sin(Math.PI * u));
       arriveForward.set(close.tx, close.ty, close.tz).sub(arrivePose.pos).normalize();
       const speed = ((d0 - close.distance) * 3 * (1 - u) ** 2) / IN;
-      return { pose: arrivePose, forward: arriveForward, speed, cover: 1 - smooth((u - 0.12) / 0.6), size: 1 - smooth((u - 0.45) / 0.4), done: u >= 1 };
+      return { pose: arrivePose, forward: arriveForward, speed, cover: 1 - smooth((u - 0.12) / 0.6), size: 1 - smooth((u - 0.28) / 0.34), done: u >= 1 };
     },
   };
 }

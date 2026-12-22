@@ -13,6 +13,7 @@ export const MAP_ELEVATION = Object.freeze({ min: -8 * DEG, max: 50 * DEG });
 export const DRONE = Object.freeze({ azimuthPerSecond: 2.5 * DEG, rise: 1.4, risePeriod: 13, tilt: 1.4 * DEG, tiltPeriod: 17, returnAfter: 6, returnOver: 1.5 });
 const DRAG = Object.freeze({ azimuthPerPx: 0.3 * DEG, elevationPerPx: 0.22 * DEG, thresholdPx: 3, runOutPerSecond: 2.4, smoothing: 18 });
 const LAND_FILL = 0.92;
+const MIN_SPAN = 46;
 const TAN_HALF_FOV = Math.tan(15 * DEG);
 /** The land's depth (rock and tower) the close view must also fit above the signs, as a share of the span. */
 const HEIGHT_PER_SPAN = 0.74;
@@ -21,7 +22,8 @@ export const SIGN_AREA_PX = 190;
 
 /** The island's close view: its hero view's target and angles, at the distance where the land fills the window's width (and its height fits above the signs). */
 export function closeOrbit(hero: RigPose, viewW: number, viewH: number): Orbit {
-  const span = hero.span ?? 48;
+  // A hero view of a tall landmark names a narrow span; the land under it is as wide as the others', so the view never stands closer than 46 m of width.
+  const span = Math.max(hero.span ?? 48, MIN_SPAN);
   const aspect = viewW / Math.max(1, viewH);
   const byWidth = span / (2 * TAN_HALF_FOV * aspect * LAND_FILL);
   const free = Math.max(0.5, (viewH - SIGN_AREA_PX) / viewH);

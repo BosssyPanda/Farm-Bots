@@ -323,7 +323,7 @@
 
 .pop-body {
   margin: 4px 0 12px;
-  font: 400 14px/1.4 var(--sans);
+  font: 400 calc(14px * var(--ts))/1.4 var(--sans);
   color: var(--text);
 }
 
@@ -1581,3 +1581,16 @@
 @media (prefers-reduced-motion: no-preference) {
   .mini[data-attention='true']::before { animation: kit-attention 1.6s ease-in-out infinite; }
 }
+
+/* ---- Reading size, round 2 (design.md change 4): nothing is cut off at 150% ---- */
+/* The card never grows taller than its dock: the paper (the code, the answer sheet, the result lines) scrolls inside
+   itself under the fixed head, and a new result is scrolled into view (CodeClipboard). min-height 0 lets it shrink. */
+.dock { grid-template-rows: minmax(0, 1fr); }
+.stack { display: flex; flex-direction: column; max-height: 100%; }
+.stack .card { display: flex; flex-direction: column; min-height: 0; }
+.card-head { flex: none; }
+.card-body { flex: 0 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+
+/* The challenge sign wraps like the lesson sign: 1, 2 or 3 lines, never an ellipsis; the sign grows down, and --sign-bottom moves the dock. */
+.chip-objective:not(.ticket-lesson) { height: auto; min-height: var(--pill-h); padding-top: 6px; padding-bottom: 6px; }
+.chip-objective:not(.ticket-lesson) .objective-text { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.3; overflow-wrap: anywhere; }

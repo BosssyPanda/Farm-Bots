@@ -61,13 +61,13 @@ describe("the walk counts every step", () => {
 });
 
 describe("Tweak", () => {
-  it("opens with the token in one focused input, nothing selected; the guide line shows; a pass shows only the Right line and the plank moves on", async () => {
+  it("opens with the token in one focused input, its old word selected; the guide line shows; a pass shows only the Right line and the plank moves on", async () => {
     await act(async () => void show(TWEAK));
     const input = tweakInput();
     expect(input.value).toBe("+");
     expect(document.activeElement).toBe(input);
-    // The caret sits at the end of the token and nothing is selected, so one key never wipes it (design.md change 4).
-    expect(input.selectionStart).toBe(1);
+    // The old word is selected, so typing replaces it (a caret behind it made CORN come out as WHEATCORN).
+    expect(input.selectionStart).toBe(0);
     expect(input.selectionEnd).toBe(1);
     expect(screen.getByText("Change the highlighted part, then press Run.")).toBeTruthy();
     expect(screen.queryByText("Next hint")).toBeNull();
@@ -207,6 +207,8 @@ describe("Fix", () => {
     expect(screen.getByText("Find the bug, fix the code, then press Run.")).toBeTruthy();
     const area = screen.getByRole("textbox", { name: "Strategy.java code" }) as HTMLTextAreaElement;
     expect(area.readOnly).toBe(false);
+    // The editor waits until the player reaches for the code: no caret in it by itself (H and R stay the Hint and Run keys).
+    expect(document.activeElement).not.toBe(area);
     expect(area.value).toContain("for (int i = 1; i < 4; i++)");
     fireEvent.change(area, { target: { value: area.value.replace("i = 1", "i = 0") } });
     await press();

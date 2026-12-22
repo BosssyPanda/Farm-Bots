@@ -33,6 +33,8 @@ export interface ServerStep {
   readonly lines: readonly ResultLine[];
   /** Whether a run has answered since the step opened. */
   readonly ran: boolean;
+  /** How many runs have answered since the step opened (the clipboard scrolls a new result into view, even a repeated one). */
+  readonly runs: number;
   readonly markedLine: number | null;
   readonly diagnostics: readonly Diagnostic[];
   /** The step is finished here: passed, or the answer shown. */
@@ -49,6 +51,7 @@ interface Work {
   readonly running: boolean;
   readonly lines: readonly ResultLine[];
   readonly ran: boolean;
+  readonly runs: number;
   readonly markedLine: number | null;
   readonly diagnostics: readonly Diagnostic[];
   readonly solved: boolean;
@@ -56,7 +59,7 @@ interface Work {
 }
 
 function fresh(stepId: string): Work {
-  return { stepId, running: false, lines: [], ran: false, markedLine: null, diagnostics: [], solved: false, answerShown: false };
+  return { stepId, running: false, lines: [], ran: false, runs: 0, markedLine: null, diagnostics: [], solved: false, answerShown: false };
 }
 
 function initialText(step: LessonStep): string {
@@ -139,7 +142,7 @@ export function useServerStep(step: LessonStep, islandId: string, saveReady: boo
           useSessionStore.setState({ stageReplay: { run: replay, islandId, key: `step:${stepId}:${replays}`, autoplay: true } });
         }
         const diagnostics = result.response.status === "compile_error" ? result.response.diagnostics : [];
-        setWork((w) => (w.stepId === stepId ? { ...w, running: false, ran: true, lines: shown.lines, markedLine: shown.markedLine, diagnostics, solved: w.solved || shown.passed } : w));
+        setWork((w) => (w.stepId === stepId ? { ...w, running: false, ran: true, runs: w.runs + 1, lines: shown.lines, markedLine: shown.markedLine, diagnostics, solved: w.solved || shown.passed } : w));
       })
       .catch((error: unknown) => setFailure(error instanceof Error ? error : new Error(String(error))));
   }, [getKit, islandId, saveReady, server, step, text]);
@@ -153,5 +156,5 @@ export function useServerStep(step: LessonStep, islandId: string, saveReady: boo
   }, [getKit, server, setText, step]);
 
   if (failure !== null) throw failure;
-  return { text, setText, running: active.running, lines: active.lines, ran: active.ran, markedLine: active.markedLine, diagnostics: active.diagnostics, solved: active.solved, answerShown: active.answerShown, view, run, showMe };
+  return { text, setText, running: active.running, lines: active.lines, ran: active.ran, runs: active.runs, markedLine: active.markedLine, diagnostics: active.diagnostics, solved: active.solved, answerShown: active.answerShown, view, run, showMe };
 }

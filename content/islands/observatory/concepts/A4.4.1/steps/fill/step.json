@@ -1,0 +1,27 @@
+{
+  "id": "A4.4.1/fill",
+  "kind": "fill",
+  "concept": "A4.4.1",
+  "title": "Rate of a Village",
+  "wrapper": "none",
+  "goal": "The method percent returns the share of one village's requests that got water. Fill the blanks: which village counts, what to add and what to divide by.",
+  "field": { "width": 5, "height": 1 },
+  "call": { "method": "percent", "params": ["int[]", "int[]", "int"], "returns": "int", "args": [[0, 0, 1, 0, 0, 0, 1, 0], [1, 1, 0, 1, 1, 0, 1, 1], 1] },
+  "blanks": [
+    {
+      "accepted": ["group"],
+      "wrong": [ { "form": "0", "reason": "0 always counts Hill. The method gets the village it must count as a parameter: type its name." } ],
+      "otherwise": "Request i counts only when it came from the village the method was asked about. Type the parameter's name."
+    },
+    {
+      "accepted": ["approved[i]"],
+      "wrong": [ { "form": "1", "reason": "1 adds a yes for every request, approved or not. Add the answer for request i: the value in the approved list at i." } ],
+      "otherwise": "Add the rule's answer for request i: 1 or 0. It sits in the approved list, at place i."
+    },
+    {
+      "accepted": ["asked"],
+      "wrong": [ { "form": "village.length", "reason": "That divides by all the requests. A village's rate divides by its own requests: type the variable that counts them." } ],
+      "otherwise": "Divide by how many requests this village sent. Type the variable that counts them."
+    }
+  ]
+}

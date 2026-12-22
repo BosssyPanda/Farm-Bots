@@ -168,7 +168,7 @@ A1.2.3 to A1.2.5 are Java forms (founder ruling 2026-12-13: "Yes, Java form now"
 
 ## Observatory (17: 4 SL + 13 HL)
 
-The first thirteen are Java methods compared against reference numbers (AGENTS.md §5.8).
+The first thirteen and A4.4.1 are Java methods compared against reference numbers (AGENTS.md §5.8).
 
 | Code | Concept (our words) | Class | Gate challenge | The player writes | Status |
 |---|---|---|---|---|---|
@@ -187,7 +187,7 @@ The first thirteen are Java methods compared against reference numbers (AGENTS.m
 | A4.3.8 | Artificial neural networks: the perceptron (HL) | A | `frost-alarm` | `fire(inputs, weights, bias)` and `learn(inputs, weights, bias, wanted)` | verified |
 | A4.3.9 | Convolutional networks: convolution and pooling (HL) | A | `field-scanner` | `convolve(field, kernel)` and `pool(map)` | verified |
 | A4.3.10 | Model selection and comparison (HL) | A | `pick-the-model` | `error(actual, predicted)` and `pick(actual, predictions)` on held-out data | verified |
-| A4.4.1 | Ethics of machine learning | – | – | – | no lesson yet (topic added 2026-12-22) |
+| A4.4.1 | Ethics of machine learning: bias in training data, fairness, accountability, transparency, consent, privacy, security, effect on society and the environment, harm in online communication | A | `fair-water` | `approvalRate(village, approved, group)`, `gap(village, approved)` and `isUnfair(village, approved, limit)`: the approval rate of each village, the gap and a flag | verified (content:lint and content:verify pass 2026-12-22; lesson 5 steps) |
 | A4.4.2 | Ethics of computers in daily life | – | – | – | no lesson yet (topic added 2026-12-22) |
 
 ## Proof (2026-12-13, branch `claude/content-challenges-b6747d`)

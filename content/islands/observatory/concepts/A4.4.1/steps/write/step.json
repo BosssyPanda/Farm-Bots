@@ -1,0 +1,117 @@
+{
+  "id": "A4.4.1/write",
+  "kind": "write",
+  "concept": "A4.4.1",
+  "title": "Write the Gap",
+  "wrapper": "none",
+  "goal": "The method gap returns how far apart the rates of the 2 villages are. Write 3 lines at most: set difference to that gap. A gap is never negative, even when Dale does better than Hill.",
+  "hints": [
+    "The gap is the difference of the 2 rates. Subtract one from the other. Then ask: what if the first is the smaller one?",
+    "A minus result is not a gap. Math.abs drops the sign of a number: Math.abs(-5) is 5.",
+    "difference = Math.abs(hill ________ dale);"
+  ],
+  "features": [],
+  "maxLines": 3,
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "gap",
+      "params": [
+        "int[]",
+        "int[]"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int[]",
+          "length": [
+            8,
+            12
+          ],
+          "min": 0,
+          "max": 1
+        },
+        {
+          "kind": "int[]",
+          "length": [
+            8,
+            12
+          ],
+          "min": 0,
+          "max": 1
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600,
+    "pinned": {
+      "1": {
+        "args": [
+          [
+            0,
+            0,
+            1,
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            1,
+            1,
+            0,
+            1,
+            0,
+            1
+          ]
+        ]
+      },
+      "2": {
+        "args": [
+          [
+            0,
+            0,
+            1,
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          [
+            1,
+            1,
+            0,
+            0,
+            1,
+            0,
+            1,
+            1
+          ]
+        ]
+      }
+    }
+  },
+  "fakes": [
+    {
+      "name": "keeps-the-sign",
+      "why": "Returns hill - dale without dropping the sign, so a village that does better than Hill gives a negative gap.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "adds-the-rates",
+      "why": "Adds the 2 rates instead of subtracting them.",
+      "fails": "matches-goal"
+    }
+  ]
+}

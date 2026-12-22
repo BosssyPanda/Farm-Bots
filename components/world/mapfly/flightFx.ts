@@ -13,6 +13,7 @@ import {
   Mesh,
   MeshBasicMaterial,
   MeshLambertMaterial,
+  ShaderMaterial,
   Quaternion,
   SphereGeometry,
   Vector3,
@@ -23,7 +24,9 @@ import { clamp, type CamPose } from "./camPose";
 
 const CLUSTERS = 64;
 const BOXES_PER_CLUSTER = 7;
-const LINES = 70;
+const LINES = 34;
+const GIANTS = 4;
+const SKY_RADIUS = 700;
 /** Cloud clusters are met this far ahead of the camera at the nearest and (while the way is open) the farthest, in metres. */
 const SPAWN = Object.freeze({ nearest: 55, farthest: 420, lateralMin: 15, lateralMax: 75, behind: 30 });
 const SHELL_RADIUS = 170;
@@ -49,6 +52,14 @@ export interface FlightFxState {
   readonly coverColor: Color;
   /** 0 to 1: how much of every cloud's size is left (the clouds dissolve as the island comes out of them). */
   readonly size: number;
+  /** The flight's own sky, in full colour (old island's, then gold-white, then the new one's), and how much of the real sky it replaces. */
+  readonly skyTop: Color;
+  readonly skyHorizon: Color;
+  readonly sky: number;
+  /** 0 to 1: the warm glow at the vanishing point. */
+  readonly glow: number;
+  /** "out" or "in": the half of the flight (each half has its own few big clouds that pass very close). */
+  readonly half: "out" | "in";
 }
 
 export interface FlightFx {
@@ -129,8 +140,60 @@ export function createFlightFx(seed = 4242): FlightFx {
     }
   }
 
+  // ---- the few very big clouds that pass close to the camera, with their own light and shadow sides
+  const giantMaterial = new MeshLambertMaterial({ color: 0xffffff, emissive: new Color(0x2a2118) });
+  const giantMesh = new InstancedMesh(unit, giantMaterial, GIANTS * BOXES_PER_CLUSTER);
+  giantMesh.frustumCulled = false;
+  giantMesh.userData.noPick = true;
+  const giant: Cluster[] = [];
+  for (let i = 0; i < GIANTS; i += 1) giant.push({ pos: new Vector3(0, -9999, 0), yaw: 0, size: 1, scale: 0, boxes: [], alive: false });
+  let giantBudget = 0;
+  let giantWait = 0;
+  let giantSide = 1;
+  let half: "out" | "in" = "out";
+
+  function writeGiant(index: number, c: Cluster, stretch: number): void {
+    QUAT.setFromAxisAngle(AXIS_Y, c.yaw);
+    for (let b = 0; b < BOXES_PER_CLUSTER; b += 1) {
+      const box = c.boxes[b];
+      if (box === undefined || !c.alive) {
+        MATRIX.makeScale(0, 0, 0);
+      } else {
+        POS.set(box.ox, box.oy, box.oz * stretch).applyQuaternion(QUAT).add(c.pos);
+        SCALE.set(box.sx, box.sy, box.sz * stretch);
+        MATRIX.compose(POS, QUAT, SCALE);
+      }
+      giantMesh.setMatrixAt(index * BOXES_PER_CLUSTER + b, MATRIX);
+    }
+  }
+
+  // ---- the flight's sky: a gradient sphere behind everything, with the warm glow at the vanishing point
+  const skyMaterial = new ShaderMaterial({
+    uniforms: {
+      uTop: { value: new Color() },
+      uHorizon: { value: new Color() },
+      uGlowDir: { value: new Vector3(0, 0, -1) },
+      uGlow: { value: 0 },
+      uOpacity: { value: 0 },
+    },
+    vertexShader: "varying vec3 vDir; void main() { vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+    fragmentShader:
+      "uniform vec3 uTop; uniform vec3 uHorizon; uniform vec3 uGlowDir; uniform float uGlow; uniform float uOpacity; varying vec3 vDir;" +
+      "void main() { vec3 d = normalize(vDir); float t = smoothstep(-0.15, 0.7, d.y); vec3 col = mix(uHorizon, uTop, t);" +
+      " float g = max(dot(d, normalize(uGlowDir)), 0.0); float glow = pow(g, 50.0) * 1.8 + pow(g, 8.0) * 0.9 + pow(g, 2.0) * 0.22;" +
+      " col += vec3(1.0, 0.82, 0.5) * glow * uGlow; gl_FragColor = vec4(col, uOpacity); }",
+    side: BackSide,
+    transparent: true,
+    depthWrite: false,
+    fog: false,
+  });
+  const skySphere = new Mesh(new SphereGeometry(SKY_RADIUS, 24, 14), skyMaterial);
+  skySphere.frustumCulled = false;
+  skySphere.renderOrder = -6;
+  skySphere.userData.noPick = true;
+
   // ---- wind lines
-  const lineMaterial = new MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.6, depthWrite: false, fog: false });
+  const lineMaterial = new MeshBasicMaterial({ color: 0xfff1d2, transparent: true, opacity: 0.5, depthWrite: false, fog: false });
   const lines = new InstancedMesh(unit, lineMaterial, LINES);
   lines.frustumCulled = false;
   lines.userData.noPick = true;
@@ -151,7 +214,7 @@ export function createFlightFx(seed = 4242): FlightFx {
   shell.renderOrder = -4;
   shell.userData.noPick = true;
 
-  root.add(clouds, lines, shell);
+  root.add(skySphere, clouds, giantMesh, lines, shell);
   root.visible = false;
 
   let dealt = false;
@@ -182,13 +245,59 @@ export function createFlightFx(seed = 4242): FlightFx {
           else c.alive = false;
         }
       }
+      if (state.half !== half) {
+        half = state.half;
+        giantBudget = half === "out" ? 4 : 2;
+        giantWait = 0;
+      }
+      if (fresh) {
+        giantBudget = 4;
+        giantWait = 0.15;
+        half = "out";
+        for (const c of giant) c.alive = false;
+      }
+      giantWait -= dt;
+      for (const c of giant) {
+        if (c.alive && POS.copy(c.pos).sub(state.camera.pos).dot(state.forward) < -50) c.alive = false;
+        if (!c.alive && giantBudget > 0 && giantWait <= 0 && state.speed > 90) {
+          giantSide = -giantSide;
+          RIGHT.set(1, 0, 0).applyQuaternion(state.camera.quat);
+          UPV.set(0, 1, 0).applyQuaternion(state.camera.quat);
+          const lateral = giantSide * (13 + rnd() * 9);
+          c.pos.copy(state.camera.pos).addScaledVector(state.forward, state.speed * 0.5 + 40).addScaledVector(RIGHT, lateral).addScaledVector(UPV, (rnd() - 0.35) * 12);
+          c.yaw = Math.atan2(state.forward.x, state.forward.z);
+          c.scale = 1;
+          c.alive = true;
+          const size = 20 + rnd() * 10;
+          c.boxes = [];
+          const humps = 3;
+          for (let h = 0; h < humps; h += 1) {
+            const w = size * (0.55 + rnd() * 0.4);
+            const hh = size * (0.4 + rnd() * 0.45);
+            c.boxes.push({ ox: (h - 1) * size * 0.5 + (rnd() - 0.5) * 2, oy: hh / 2, oz: (rnd() - 0.5) * size * 0.3, sx: w, sy: hh, sz: w * (0.8 + rnd() * 0.5) });
+          }
+          c.boxes.push({ ox: 0, oy: -size * 0.04, oz: 0, sx: size * 1.7, sy: size * 0.25, sz: size * 0.9 });
+          giantBudget -= 1;
+          giantWait = 0.2 + rnd() * 0.12;
+        }
+      }
+      giant.forEach((c, i) => writeGiant(i, c, stretch));
+      giantMesh.instanceMatrix.needsUpdate = true;
+      giantMaterial.emissive.copy(state.skyHorizon).multiplyScalar(0.12);
+      skySphere.position.copy(state.camera.pos);
+      skyMaterial.uniforms.uTop.value.copy(state.skyTop);
+      skyMaterial.uniforms.uHorizon.value.copy(state.skyHorizon);
+      skyMaterial.uniforms.uGlowDir.value.copy(state.forward);
+      skyMaterial.uniforms.uGlow.value = state.glow;
+      skyMaterial.uniforms.uOpacity.value = clamp(state.sky, 0, 1);
+      skySphere.visible = state.sky > 0.004;
       cluster.forEach((c, i) => writeCluster(i, c, stretch, state.size));
       clouds.instanceMatrix.needsUpdate = true;
       clouds.count = CLUSTERS * BOXES_PER_CLUSTER;
 
       // Lines: they ride in the camera's frame and slide backwards at the flight's speed.
       const fast = clamp((state.speed - 25) / 90, 0, 1);
-      lineMaterial.opacity = 0.55 * fast;
+      lineMaterial.opacity = 0.5 * fast;
       lines.visible = fast > 0.01;
       if (lines.visible) {
         RIGHT.set(1, 0, 0).applyQuaternion(state.camera.quat);
@@ -198,9 +307,11 @@ export function createFlightFx(seed = 4242): FlightFx {
           slot.u -= (state.speed * dt) / 70;
           if (slot.u < 0) slot.u += 1;
           const depth = 6 + slot.u * 64;
-          const len = 1.5 + state.speed * 0.075 * slot.length;
+          const len = 1 + state.speed * 0.032 * slot.length;
+          const fade = Math.sin(Math.PI * slot.u) ** 0.7;
           POS.copy(state.camera.pos).addScaledVector(state.forward, depth).addScaledVector(RIGHT, slot.x * tall * (0.4 + slot.u) * 1.6).addScaledVector(UPV, slot.y * tall * (0.4 + slot.u));
-          SCALE.set(0.07 + 0.05 * slot.u, 0.07 + 0.05 * slot.u, len);
+          const thick = (0.16 + 0.12 * slot.u) * fade;
+          SCALE.set(thick, thick, len * (0.35 + 0.65 * fade));
           MATRIX.compose(POS, state.camera.quat, SCALE);
           lines.setMatrixAt(i, MATRIX);
         });
@@ -209,7 +320,7 @@ export function createFlightFx(seed = 4242): FlightFx {
 
       shell.position.copy(state.camera.pos);
       shellMaterial.color.copy(state.coverColor);
-      cloudMaterial.emissive.copy(state.coverColor).multiplyScalar(0.42);
+      cloudMaterial.emissive.copy(state.skyHorizon).multiplyScalar(0.5);
       shellMaterial.opacity = clamp(state.cover, 0, 1);
       shell.visible = state.cover > 0.005;
     },
@@ -222,6 +333,10 @@ export function createFlightFx(seed = 4242): FlightFx {
       unit.dispose();
       cloudMaterial.dispose();
       lineMaterial.dispose();
+      giantMaterial.dispose();
+      giantMesh.dispose();
+      skyMaterial.dispose();
+      skySphere.geometry.dispose();
       shell.geometry.dispose();
       shellMaterial.dispose();
       clouds.dispose();

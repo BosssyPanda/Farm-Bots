@@ -73,7 +73,7 @@ function cloudsFlight({ way, from }: FlightStart): FlightRun {
     aim(pose, pos, aimAt, bank);
     pose.fov = lerp(30, 62, easeInOutCubic(u * 1.1));
     forward.copy(look);
-    return { pose, forward, speed, cover: smooth((t - 0.3) / 0.85), size: 1 };
+    return { pose, forward, speed, cover: smooth((t - 0.9) / 0.4), size: 1 };
   };
   const arrivePose = makePose();
   const arriveForward = new Vector3();
@@ -95,7 +95,7 @@ function cloudsFlight({ way, from }: FlightStart): FlightRun {
       orbitPose(arrivePose, start, lerp(62, 30, slow), -way * 8 * DEG * Math.sin(Math.PI * u));
       arriveForward.set(close.tx, close.ty, close.tz).sub(arrivePose.pos).normalize();
       const speed = ((d0 - close.distance) * 3 * (1 - u) ** 2) / IN;
-      return { pose: arrivePose, forward: arriveForward, speed, cover: 1 - smooth((u - 0.12) / 0.6), size: 1 - smooth((u - 0.28) / 0.34), done: u >= 1 };
+      return { pose: arrivePose, forward: arriveForward, speed, cover: 1 - smooth(u / 0.16), size: 1 - smooth((u - 0.28) / 0.34), done: u >= 1 };
     },
   };
 }

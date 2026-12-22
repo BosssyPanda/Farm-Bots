@@ -164,13 +164,13 @@ function useComposer(camera: PerspectiveCamera, { bloomLevels, fxaa }: ComposerO
 }
 
 /** The runtime's view of the stage: the scene it lives in is the stage's own, or (the world map) one made for it. */
-function threeFor(base: { gl: BlockyThree["gl"]; camera: PerspectiveCamera }, scene: Scene, reducedNow: RefObject<boolean>): BlockyThree {
+function threeFor(base: { gl: BlockyThree["gl"]; camera: PerspectiveCamera }, scene: Scene, reducedNow: () => boolean): BlockyThree {
   return {
     gl: base.gl,
     scene,
     camera: base.camera,
     get reducedMotion(): boolean {
-      return reducedNow.current;
+      return reducedNow();
     },
   };
 }
@@ -188,7 +188,7 @@ function useRuntimeCache(camera: PerspectiveCamera, start: RuntimeStart, reduced
   const [first] = useState(() => ({ base: { gl, camera }, scene, start, ownScenes }));
   const [cache] = useState(() =>
     createWorldCache<BlockyRuntime>({
-      build: (id) => buildBlockyRuntime(threeFor(first.base, first.ownScenes ? new Scene() : first.scene, reducedNow), id, first.start, workerClient()),
+      build: (id) => buildBlockyRuntime(threeFor(first.base, first.ownScenes ? new Scene() : first.scene, () => reducedNow.current), id, first.start, workerClient()),
       free: (runtime) => {
         runtime.free();
       },

@@ -23,6 +23,8 @@ const FADE_SECONDS = 0.25;
 const COVER_FOG = Object.freeze({ near: 12, far: 140 });
 const WHITE = new Color(0xffffff);
 const RIG_FOV = 30;
+const GOLD_TOP = new Color(0xffc76a);
+const GOLD_HORIZON = new Color(0xffe9b0);
 
 export interface DirectorInput {
   /** The stage shows the map (not an island's page). */
@@ -70,9 +72,13 @@ export function createMapDirector(camera: PerspectiveCamera): MapDirector {
   const rigPose = makePose();
   const mapPose = makePose();
   const finalPose = makePose();
-  const tintOld = new Color();
-  const tintNew = new Color();
   const coverColor = new Color();
+  const fromTop = new Color();
+  const fromHorizon = new Color();
+  const toTop = new Color();
+  const toHorizon = new Color();
+  const skyTop = new Color();
+  const skyHorizon = new Color();
   const closeTarget = new Vector3();
   const forward = new Vector3(0, 0, -1);
   let current: BlockyRuntime | null = null;
@@ -115,6 +121,8 @@ export function createMapDirector(camera: PerspectiveCamera): MapDirector {
     flightWay = way;
     flightKind = kind;
     flightFrom = { ...cam.orbit };
+    fromTop.copy(drawn.env.env.skyTop);
+    fromHorizon.copy(drawn.env.env.skyHorizon);
     beginRun();
     stage = "out";
     stageTime = 0;
@@ -179,7 +187,7 @@ export function createMapDirector(camera: PerspectiveCamera): MapDirector {
           boundTo = null;
           revealPending = mapView && current !== null && !known.has(shown);
           known.add(shown);
-          if (!revealPending) blend = mapView ? 0 : 0;
+          if (!revealPending) blend = 0;
         }
       }
       const drawn = current;
@@ -263,9 +271,11 @@ export function createMapDirector(camera: PerspectiveCamera): MapDirector {
         if (u >= 1) stage = "idle";
       }
       let arrivedNow = false;
+      let inSeconds = 0;
       if (stage === "in" && flight !== null) {
         const close = closeOf(current ?? drawn, width, height);
         const seconds = held !== null ? Math.max(0, held - flight.outMinimum) : (stageTime += dt);
+        inSeconds = seconds;
         const arrival = flight.arrive(seconds, close);
         step = arrival;
         cover = arrival.cover;
@@ -295,13 +305,43 @@ export function createMapDirector(camera: PerspectiveCamera): MapDirector {
 
       // The cover and the clouds.
       if (cover > 0 || stage === "out" || stage === "in") {
-        tintOf(tintOld, drawn);
-        const other = stage === "out" ? input.target : null;
-        if (other !== null) tintOf(tintNew, other);
-        else tintNew.copy(tintOld);
-        const mid = coverColor.copy(tintOld).lerp(tintNew, 0.5);
-        const own = stage === "in" ? tintOf(tintNew, showing) : tintOld;
-        coverColor.copy(own).lerp(mid, smooth(cover));
+        const flightOn = stage === "out" || stage === "in";
+        let sky = 0;
+        let glow = 0;
+        let p = 0;
+        if (stage === "out" && flight !== null) {
+          const a = clamp(flightSeconds / flight.outMinimum, 0, 1);
+          p = 0.5 * a;
+          sky = smooth((flightSeconds - 0.1) / 0.5);
+          glow = smooth((flightSeconds - 0.25) / 0.95);
+        } else if (stage === "in" && flight !== null) {
+          const u = clamp(inSeconds / flight.inSeconds, 0, 1);
+          p = 0.5 + 0.5 * u;
+          sky = 1 - smooth((u - 0.45) / 0.5);
+          glow = 1 - smooth(u / 0.55);
+        }
+        // The sky of the flight in full colour: the old island's, then gold-white, then the new island's; never grey.
+        const toRuntime = stage === "in" ? showing : input.target;
+        if (toRuntime !== null) {
+          toTop.copy(toRuntime.env.env.skyTop);
+          toHorizon.copy(toRuntime.env.env.skyHorizon);
+        } else {
+          toTop.copy(GOLD_TOP);
+          toHorizon.copy(GOLD_HORIZON);
+        }
+        if (p < 0.5) {
+          const k = smooth(p * 2);
+          skyTop.copy(fromTop).lerp(GOLD_TOP, k);
+          skyHorizon.copy(fromHorizon).lerp(GOLD_HORIZON, k);
+        } else {
+          const k = smooth(p * 2 - 1);
+          skyTop.copy(GOLD_TOP).lerp(toTop, k);
+          skyHorizon.copy(GOLD_HORIZON).lerp(toHorizon, k);
+        }
+        if (flightOn) coverColor.copy(skyHorizon);
+        else {
+          tintOf(coverColor, drawn);
+        }
         coverFog(showing, cover, coverColor);
         forward.set(0, 0, -1).applyQuaternion(finalPose.quat);
         const aim = step?.forward ?? forward;
@@ -312,9 +352,12 @@ export function createMapDirector(camera: PerspectiveCamera): MapDirector {
           closeTarget.set(close.tx, close.ty, close.tz);
           spawnMax = finalPose.pos.distanceTo(closeTarget) - 25;
         }
-        if (stage === "out" || stage === "in") fx.attach(showing.scene);
-        else fx.attach(showing.scene);
-        fx.update(dt, { camera: finalPose, forward: aim, speed: step?.speed ?? 0, spawnMax: stage === "out" || stage === "in" ? spawnMax : 0, cover, coverColor, size: stage === "out" || stage === "in" ? size : 0 }, freshFx);
+        fx.attach(showing.scene);
+        fx.update(
+          dt,
+          { camera: finalPose, forward: aim, speed: step?.speed ?? 0, spawnMax: flightOn ? spawnMax : 0, cover, coverColor, size: flightOn ? size : 0, skyTop, skyHorizon, sky, glow, half: stage === "in" ? "in" : "out" },
+          freshFx,
+        );
         freshFx = false;
       } else fx.hide();
 

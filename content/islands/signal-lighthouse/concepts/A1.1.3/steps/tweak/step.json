@@ -1,0 +1,44 @@
+{
+  "id": "A1.1.3/tweak",
+  "kind": "tweak",
+  "concept": "A1.1.3",
+  "title": "Count the GPU Cores",
+  "wrapper": "none",
+  "goal": "The method saved counts the GPU with the wrong number of cores. A GPU has 8 cores in this job. Change 1 number.",
+  "hints": [
+    "Look at the line that works out gpu. How many cores does the GPU have, according to the comment?"
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "saved",
+      "params": [
+        "int",
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int",
+          "min": 9,
+          "max": 30
+        },
+        {
+          "kind": "int",
+          "min": 2,
+          "max": 6
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  }
+}

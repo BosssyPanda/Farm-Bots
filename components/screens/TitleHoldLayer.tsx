@@ -6,7 +6,7 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactElement } from "react";
 import { useTitleHold } from "@/lib/stores/titleHold";
-import { isHostedPath } from "./ShellLayers";
+import { isHostedPath } from "./WorldHost";
 
 const FADE_MS = 300;
 

@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 // Fonts before globals.css, as in v1, so the font and v1 stylesheets keep their order.
 import { fontVariables } from "@/lib/ui/fonts";
 import AppMotionConfig from "@/components/AppMotionConfig";
-import { WorldHost } from "@/components/screens/ShellLayers";
+import { WorldHost } from "@/components/screens/WorldHost";
 import GameMusic from "@/components/ui/GameMusic";
 import { openIslandIds } from "@/lib/ui/openIslands";
 import { prefsPrepaintScript } from "@/lib/ui/prefsStorage";

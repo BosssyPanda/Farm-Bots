@@ -15,17 +15,14 @@
  * chrome and panels cover for the stage, unless the screen reports its own (worldInsets "screen").
  * Static: no motion.
  */
-import { usePathname } from "next/navigation";
-import { createContext, useContext, useMemo, useRef, type CSSProperties, type ReactElement, type ReactNode } from "react";
-import { DsRoot } from "@/components/ui/DsRoot";
+import { useMemo, useRef, type CSSProperties, type ReactElement, type ReactNode } from "react";
 import type { ShellArrangement } from "@/lib/design/theme.mjs";
 import { selectColumnWidth, useCockpitStore } from "@/lib/stores/cockpit";
 import type { OpenIslands } from "@/lib/ui/availability";
 import { cx } from "@/lib/ui/cx";
 import styles from "./shell.module.css";
 import { useWorldInsets, type InsetTargets, type WorldInsetSource } from "./useWorldInsets";
-import { TitleHoldLayer } from "./TitleHoldLayer";
-import { usePlainStage } from "@/lib/stores/plainStage";
+import { useWorldHosted } from "./WorldHost";
 import { LazyWorldStage } from "./worldStage";
 
 /** The page brief's HUD pieces (founder asks 2026-12-12: "Game HUD pieces"). */
@@ -103,52 +100,9 @@ function slotWidths(left: number | null, right: number | null): CSSProperties {
   return { "--fb-slot-left": px(left), "--fb-slot-right": px(right) } as CSSProperties;
 }
 
-/**
- * True where the root layout's WorldHost keeps the stage mounted (the map and the island pages), so a page's own shell
- * draws no world layer there: going from the map to an island (Play, the Map button) never unmounts the canvas, the
- * world cache or the camera director, which is what lets the camera go down into the same running island.
- */
-const WorldHostedContext = createContext(false);
-
-/** The pages the persistent stage lives under: /map, /island/<id> and /settings (the island beside the paper). Every other page mounts its own layer. */
-export function isHostedPath(pathname: string): boolean {
-  return pathname === "/map" || pathname === "/settings" || pathname.startsWith("/island/");
-}
-
-/** The pages where the running island stands beside the paper: settings, and an island that is not open (its coming-soon page). */
-function isPlainPath(pathname: string, openIslands: OpenIslands): boolean {
-  if (pathname === "/settings") return true;
-  if (!pathname.startsWith("/island/")) return false;
-  return !(openIslands as ReadonlyArray<string>).includes(pathname.slice("/island/".length));
-}
-
-/** Mounted once by the root layout. Hosts the stage on the map and the island pages and tells their shells not to. */
-export function WorldHost({ openIslands, children }: { readonly openIslands: OpenIslands; readonly children?: ReactNode }): ReactElement {
-  const pathname = usePathname();
-  const hosted = isHostedPath(pathname);
-  const plain = isPlainPath(pathname, openIslands);
-  const drawn = usePlainStage((state) => state.ready);
-  return (
-    <WorldHostedContext.Provider value={hosted}>
-      {hosted && (
-        <DsRoot>
-          <div data-layer="world" className={cx(styles.world, plain && styles.worldPlain)}>
-            <LazyWorldStage openIslands={openIslands} />
-          </div>
-        </DsRoot>
-      )}
-      {/* While the stage lives here, the page shell's own backdrop is clear (shell.module.css), so the world shows through it. */}
-      <div style={{ display: "contents" }} data-world-hosted={hosted ? "true" : undefined} data-plain-ready={plain && drawn ? "true" : undefined}>
-        {children}
-      </div>
-      <TitleHoldLayer />
-    </WorldHostedContext.Provider>
-  );
-}
-
 export function ShellLayers(props: ShellLayersProps): ReactElement {
   const { arrangement, mainId, header, notice, world, worldInsets = "panels", contentClassName, stage = true, openIslands, children, left, right, hud } = props;
-  const hosted = useContext(WorldHostedContext);
+  const hosted = useWorldHosted();
   const headerRef = useRef<HTMLElement>(null);
   const leftRef = useRef<HTMLDivElement>(null);
   const rightRef = useRef<HTMLDivElement>(null);

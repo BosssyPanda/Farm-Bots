@@ -1,7 +1,7 @@
 import { render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AppShell } from "@/components/screens/AppShell";
-import { WorldHost, isHostedPath } from "@/components/screens/ShellLayers";
+import { WorldHost, isHostedPath } from "@/components/screens/WorldHost";
 import { usePlainStage } from "@/lib/stores/plainStage";
 import { resetShellState, stubShellGlobals } from "./lib/shellEnv";
 

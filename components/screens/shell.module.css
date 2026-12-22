@@ -49,11 +49,6 @@
     z-index: var(--fb-z-world);
   }
 
-  /* Beside the paper of a plain page the island runs under the page (the page's own backdrop is clear, plain.module.css) and the still picture fades out over it once drawn. It takes no pointer: the wheel scrolls the paper. */
-  .worldPlain {
-    pointer-events: none;
-  }
-
   .chrome {
     position: fixed;
     top: 0;

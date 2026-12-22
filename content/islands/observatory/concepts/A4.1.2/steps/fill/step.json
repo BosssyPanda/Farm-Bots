@@ -1,0 +1,56 @@
+{
+  "id": "A4.1.2/fill",
+  "kind": "fill",
+  "concept": "A4.1.2",
+  "title": "Round Up the Work",
+  "wrapper": "none",
+  "goal": "The method roundsNeeded returns how many rounds a job needs. A part round still takes a whole round. Fill the blanks: the test, the sign and the value to return.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "roundsNeeded",
+    "params": [
+      "int",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      10,
+      4
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "%"
+      ],
+      "otherwise": "A part round is left when the work does not divide by the units. Type the sign for the remainder."
+    },
+    {
+      "accepted": [
+        "+"
+      ],
+      "wrong": [
+        {
+          "form": "-",
+          "reason": "- takes a round away. A part round still takes a whole round, so add 1."
+        }
+      ],
+      "otherwise": "The left over work needs 1 more round. Type the sign that adds."
+    },
+    {
+      "accepted": [
+        "rounds"
+      ],
+      "wrong": [
+        {
+          "form": "work",
+          "reason": "work is the number of operations. The method returns the number of rounds."
+        }
+      ],
+      "otherwise": "The method returns the number of rounds. Type the variable that holds it."
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "id": "A4.4.2/fill",
+  "kind": "fill",
+  "concept": "A4.4.2",
+  "title": "Count the Pervasive",
+  "wrapper": "none",
+  "goal": "The method countPervasive counts the technologies that reach more than reviewAt people. Fill the blanks: what to test, the sign and what to return.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "countPervasive",
+    "params": [
+      "int[]",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        50,
+        900,
+        1200,
+        1500
+      ],
+      400
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "reach[i]"
+      ],
+      "wrong": [
+        {
+          "form": "i",
+          "reason": "i is only the place in the list. Test how many people technology i reaches: the value at place i."
+        }
+      ],
+      "otherwise": "Test the number of people that technology i reaches. Type the value at place i of reach."
+    },
+    {
+      "accepted": [
+        ">"
+      ],
+      "wrong": [
+        {
+          "form": "<",
+          "reason": "< counts the technologies that reach fewer people. Pervasive means more than reviewAt."
+        }
+      ],
+      "otherwise": "Pervasive means more than reviewAt. Type the sign for more than."
+    },
+    {
+      "accepted": [
+        "pervasive"
+      ],
+      "wrong": [
+        {
+          "form": "reviewAt",
+          "reason": "reviewAt is the limit. The method returns how many technologies are pervasive."
+        }
+      ],
+      "otherwise": "The method returns the count. Type the variable that holds it."
+    }
+  ]
+}

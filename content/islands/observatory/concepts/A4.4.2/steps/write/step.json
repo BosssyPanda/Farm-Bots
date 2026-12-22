@@ -1,0 +1,60 @@
+{
+  "id": "A4.4.2/write",
+  "kind": "write",
+  "concept": "A4.4.2",
+  "title": "Grow the Users",
+  "wrapper": "none",
+  "goal": "The method yearsToReview counts the years until the users pass reviewAt. Write 2 lines inside the loop: add growth to users, and add 1 to years.",
+  "hints": [
+    "Each round of the loop is 1 year. 2 things change in a year: the users and the number of years.",
+    "Add growth to users and add 1 to years. Without a change in users, the loop would never end.",
+    "users = users ________ growth;\nyears++;"
+  ],
+  "features": [],
+  "maxLines": 3,
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "yearsToReview",
+      "params": [
+        "int",
+        "int",
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int",
+          "min": 1,
+          "max": 5
+        },
+        {
+          "kind": "int",
+          "min": 2,
+          "max": 6
+        },
+        {
+          "kind": "int",
+          "min": 20,
+          "max": 40
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  },
+  "fakes": [
+    {
+      "name": "forgets-the-users",
+      "why": "Counts the years but never adds growth to users, so the loop never ends and the run stops on the tick limit.",
+      "fails": "matches-goal"
+    }
+  ]
+}

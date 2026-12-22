@@ -1,0 +1,44 @@
+{
+  "id": "A4.1.2/tweak",
+  "kind": "tweak",
+  "concept": "A4.1.2",
+  "title": "Count the Machines",
+  "wrapper": "none",
+  "goal": "The method machinesNeeded returns how many machines of machineGb GB hold dataGb GB. The first machine is not counted. Change 1 number.",
+  "hints": [
+    "Look at the line that creates machines. How many machines exist before the loop adds any?"
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "machinesNeeded",
+      "params": [
+        "int",
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int",
+          "min": 1,
+          "max": 100
+        },
+        {
+          "kind": "int",
+          "min": 5,
+          "max": 30
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  }
+}

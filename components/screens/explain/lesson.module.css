@@ -1,0 +1,73 @@
+/* The lesson card's paper tabs, "Full lesson" and "Full task" (look A of the founder's pick, 2026-12-22): the tabs stand in the card's
+   head like the file tabs, the long text lies on the same paper, scrolls inside it and has a soft fade where more text follows.
+   Paper #FAF4E6, ink #2B1D14, yellow #FFD27A, wood #95623A / #8D5C36 / #855631 with #6B4528 grooves. --ts is the Text size setting.
+   Nothing here moves: no transition, no animation (so there is no separate reduced-motion version). */
+
+.tabs { position: absolute; left: 8px; right: 52px; bottom: -2px; display: flex; gap: 4px; pointer-events: none; z-index: 2; }
+.tab {
+  pointer-events: auto;
+  flex: none;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 2px solid #2B1D14;
+  border-radius: 8px 8px 0 0;
+  background: #E4D6B8;
+  color: #2B1D14;
+  font: 700 calc(15px * var(--ts, 1)) / 1 var(--display);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.tab[data-title='true'] { flex: 0 1 auto; min-width: 56px; overflow: hidden; text-overflow: ellipsis; }
+.tab:hover { background: #EFE3C8; }
+.tab[aria-selected='true'] { min-height: 48px; background: #FAF4E6; border-bottom-color: #FAF4E6; box-shadow: inset 0 4px 0 #FFD27A; }
+.tab:focus-visible { outline: 3px solid #2B1D14; outline-offset: -5px; }
+
+.pane { box-sizing: border-box; position: relative; border-left: 2px solid #2B1D14; border-right: 2px solid #2B1D14; border-bottom: 2px solid #2B1D14; border-radius: 0 0 3px 3px; background: #FAF4E6; color: #2B1D14; }
+.scroll {
+  box-sizing: border-box;
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 14px 26px 56px;
+  font: 500 calc(17px * var(--ts, 1)) / 1.55 var(--sans);
+  scrollbar-width: thin;
+  scrollbar-color: #8D5C36 #EFE3C8;
+}
+.scroll:focus-visible { outline: 3px solid #2B1D14; outline-offset: -3px; }
+.fade { position: absolute; left: 0; right: 14px; bottom: 0; height: 44px; background: linear-gradient(rgba(250, 244, 230, 0), #FAF4E6 92%); pointer-events: none; }
+.fade[data-end='true'] { display: none; }
+
+.top { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; margin: 0 0 6px; }
+.name { margin: 0; font: 700 calc(25px * var(--ts, 1)) / 1.2 var(--display); }
+.chip { padding: 2px 9px; border: 2px solid #2B1D14; border-radius: 3px; background: #FFD27A; font: 700 max(14px, calc(14px * var(--ts, 1))) / 1.4 var(--display); }
+.h { position: relative; margin: 22px 0 6px; padding-left: 22px; font: 700 calc(20px * var(--ts, 1)) / 1.25 var(--display); }
+.h::before { content: ''; position: absolute; left: 0; top: 0.32em; width: 13px; height: 13px; border: 2px solid #2B1D14; border-radius: 2px; background: #FFD27A; }
+.p { margin: 0 0 10px; max-width: 66ch; overflow-wrap: anywhere; }
+.list { margin: 0 0 12px; padding-left: 24px; max-width: 66ch; }
+.list li { margin: 0 0 6px; padding-left: 2px; overflow-wrap: anywhere; }
+ul.list { list-style: disc; }
+ol.list { list-style: decimal; }
+.list li::marker { color: #B4401F; font-weight: 700; }
+.ic { padding: 0 4px; border-radius: 3px; background: #EFE3C8; font: 600 0.9em var(--mono); font-variant-ligatures: none; overflow-wrap: anywhere; }
+
+.code { margin: 4px 0 12px; padding: 6px 12px 6px 20px; border: 2px solid #2B1D14; border-radius: 3px; background: #FAF4E6; box-shadow: inset 6px 0 0 #EBA895; font: 700 max(14px, calc(14.5px * var(--ts, 1))) / 24px var(--mono); font-variant-ligatures: none; color: #2B1D14; }
+.out { background: #EFE3C8; box-shadow: none; padding-left: 12px; }
+.row { display: block; min-height: 24px; padding-left: calc((var(--ind, 0) + 2) * 1ch); text-indent: calc((var(--ind, 0) + 2) * -1ch); border-bottom: 1px solid #DDD3BE; white-space: pre-wrap; overflow-wrap: anywhere; }
+.out .row { border-bottom: 0; }
+.k { color: #B4401F; } .t { color: #7A5200; } .m { color: #1F6E54; } .n { color: #7B2F7A; } .c { color: #6F6253; }
+
+.tablewrap { margin: 4px 0 12px; border: 2px solid #2B1D14; border-radius: 3px; overflow: hidden; }
+.table { width: 100%; border-collapse: collapse; font: 500 max(14px, calc(15px * var(--ts, 1))) / 1.4 var(--sans); }
+.table th { padding: 7px 10px; text-align: left; font: 700 max(14px, calc(15px * var(--ts, 1))) / 1.3 var(--display); color: #FFF6E3; text-shadow: 0 2px 0 rgba(43, 29, 20, 0.6); background: linear-gradient(#95623A 0 32%, #6B4528 32% 35%, #8D5C36 35% 66%, #6B4528 66% 69%, #855631 69% 100%); border-right: 2px solid #6B4528; overflow-wrap: break-word; }
+.table td { padding: 6px 10px; border-top: 1px solid #CFC4AE; border-right: 1px solid #CFC4AE; background: #FFFDF6; overflow-wrap: break-word; vertical-align: top; }
+.table th:last-child, .table td:last-child { border-right: 0; }
+
+.watch { margin: 18px 0 8px; padding: 2px 16px 8px; border: 2px solid #2B1D14; border-radius: 3px; background: #FFD27A; box-shadow: 0 3px 0 #2B1D14; }
+.watch .h::before { background: #2B1D14; }
+.watch .ic { background: #FFE29F; }
+.watch .list li::marker { color: #2B1D14; }
+
+.state { margin: 0; padding: 18px 0; font: 600 calc(17px * var(--ts, 1)) / 1.4 var(--sans); }
+.retry { min-height: 44px; padding: 0 18px; border: 0; border-radius: 3px; background-color: #FFD27A; box-shadow: inset 0 0 0 2px #2B1D14; font: 700 calc(15px * var(--ts, 1)) / 1 var(--display); color: #2B1D14; cursor: pointer; }
+.retry:hover { background-color: #FFE29F; }
+.retry:focus-visible { outline: 3px solid #2B1D14; outline-offset: 2px; }

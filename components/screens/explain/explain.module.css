@@ -11,6 +11,8 @@
   border-radius: 0 0 3px 3px;
   background: #FAF4E6;
   color: #2B1D14;
+  /* a line wider than the paper at the smallest code size scrolls sideways; the pen lines are drawn on the .inner box */
+  overflow-x: auto;
 }
 .inner { position: relative; }
 .probe { position: absolute; visibility: hidden; white-space: pre; font: 700 var(--f, 17px) / 1 var(--mono); pointer-events: none; }
@@ -66,7 +68,7 @@
 /* ---- the first greeting, on the same sheet ---- */
 .greet {
   position: relative;
-  padding: 36px 24px 18px;
+  padding: 46px 24px 18px;
   border-left: 2px solid #2B1D14;
   border-right: 2px solid #2B1D14;
   border-bottom: 2px solid #2B1D14;
@@ -76,13 +78,12 @@
 }
 .speaker {
   position: absolute;
-  top: -2px;
+  top: 10px;
   left: 16px;
   margin: 0;
   padding: 3px 12px 4px;
   border: 2px solid #2B1D14;
-  border-top: 0;
-  border-radius: 0 0 5px 5px;
+  border-radius: 5px;
   background: #FFD27A;
   font: 700 calc(15px * var(--ts, 1)) / calc(18px * var(--ts, 1)) var(--display);
   color: #2B1D14;
@@ -96,8 +97,8 @@
   padding: 4px 2px;
   border: 0;
   background: none;
-  font: 600 calc(15px * var(--ts, 1)) / calc(20px * var(--ts, 1)) var(--sans);
-  color: #6B5A4A;
+  font: 700 calc(15px * var(--ts, 1)) / calc(20px * var(--ts, 1)) var(--sans);
+  color: #4A3A2D;
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;

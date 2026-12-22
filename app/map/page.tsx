@@ -40,6 +40,7 @@ export default function MapPage(): ReactElement {
     <AppShell
       current="map"
       world
+      stage={false}
       barContent={
         <>
           <BasicsLink variant="ghost" size="sm" />

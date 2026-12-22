@@ -55,6 +55,8 @@ export interface ShellLayersProps extends ShellSlots {
   /** "screen": the screen draws its own HUD over the world and publishes the insets (usePublishWorldInsets). */
   readonly worldInsets?: WorldInsetSource;
   readonly contentClassName?: string;
+  /** False: no 3D stage in the world layer (the screen draws its own picture, see AppShell). Default true. */
+  readonly stage?: boolean;
   /** The islands a player may enter here, decided on the server (lib/ui/openIslands.ts); the world stage reads it. */
   readonly openIslands: OpenIslands;
   readonly children?: ReactNode;
@@ -98,7 +100,7 @@ function slotWidths(left: number | null, right: number | null): CSSProperties {
 }
 
 export function ShellLayers(props: ShellLayersProps): ReactElement {
-  const { arrangement, mainId, header, notice, world, worldInsets = "panels", contentClassName, openIslands, children, left, right, hud } = props;
+  const { arrangement, mainId, header, notice, world, worldInsets = "panels", contentClassName, stage = true, openIslands, children, left, right, hud } = props;
   const headerRef = useRef<HTMLElement>(null);
   const leftRef = useRef<HTMLDivElement>(null);
   const rightRef = useRef<HTMLDivElement>(null);
@@ -140,7 +142,7 @@ export function ShellLayers(props: ShellLayersProps): ReactElement {
         </div>
       </main>
       <div data-layer="world" className={styles.world}>
-        <LazyWorldStage openIslands={openIslands} />
+        {stage && <LazyWorldStage openIslands={openIslands} />}
       </div>
     </>
   );

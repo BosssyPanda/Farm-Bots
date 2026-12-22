@@ -18,7 +18,7 @@ import styles from "@/components/screens/kit/kit.module.css";
 import type { CodeClipboardProps } from "@/components/screens/kit/CodeClipboard";
 import { FILL_RIGHT_LINE, KIT_COPY, blankLine, islandKicker, blanksNote, ibTag, lineRunning, linesAreYours, nextTag, predictRightLine, stepOfTotal } from "@/components/screens/kit/copy";
 import { KitScreen } from "@/components/screens/kit/KitScreen";
-import { ExplainSheet } from "@/components/screens/explain/ExplainSheet";
+import { cardHasTabs, ExplainCardBody } from "@/components/screens/explain/ExplainCardBody";
 import { GreetingSheet } from "@/components/screens/explain/GreetingSheet";
 import { useSheetFocus } from "@/components/screens/explain/useSheetFocus";
 import type { IslandIntroState } from "@/components/screens/kitIsland/IslandIntro";
@@ -570,7 +570,7 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
       sheet === "greeting" && intro !== null
         ? { title: island.name, body: <GreetingSheet lines={intro.lines} index={introIndex} onSkip={intro.done} /> }
         : sheet === "card" && card !== null
-          ? { title: card.title, body: <ExplainSheet card={card} /> }
+          ? { title: card.title, tabs: cardHasTabs(card.topic, null), body: <ExplainCardBody card={card} /> }
           : null,
   };
 

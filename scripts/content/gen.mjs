@@ -474,16 +474,17 @@ export function renderStepBodies(content) {
 
 /**
  * The long lesson texts for the lesson card's "Full lesson" tab: one file per island that has any (lib/content/lessons/<island>.generated.json:
- * {island, lessons: {<IB code>: {title, blocks}}}, which the game loads only when a card opens) and index.generated.json ({<IB code>: <island>}),
+ * {island, lessons: {<IB code>: {title, blocks}}, tasks: {<objective id>: {title, blocks}}}, which the game loads only when a card opens) and index.generated.json ({lessons: {<IB code>: <island>}, tasks: {<objective id>: <island>}}),
  * the small list that tells the card at once whether a topic has a text. scripts/content/lesson-text.mjs holds the block shapes.
  */
 export function renderLessonTexts(root, content) {
   const texts = lessonTexts(root, content.islands.map((island) => island.id));
   const files = {};
-  const index = {};
-  for (const [island, lessons] of Object.entries(texts)) {
-    files[`${LESSON_TEXT_DIR}/${island}.generated.json`] = renderCatalog({ island, lessons });
-    for (const code of Object.keys(lessons)) index[code] = island;
+  const index = { lessons: {}, tasks: {} };
+  for (const [island, { lessons, tasks }] of Object.entries(texts)) {
+    files[`${LESSON_TEXT_DIR}/${island}.generated.json`] = renderCatalog({ island, lessons, tasks });
+    for (const code of Object.keys(lessons)) index.lessons[code] = island;
+    for (const id of Object.keys(tasks)) index.tasks[id] = island;
   }
   files[`${LESSON_TEXT_DIR}/index.generated.json`] = renderCatalog(index);
   return files;

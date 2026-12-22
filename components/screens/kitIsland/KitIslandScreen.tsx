@@ -43,7 +43,7 @@ import type { RunKitKind } from "@/lib/ui/run/runKit";
 import { useRunKitGetter } from "@/lib/ui/run/runKitContext";
 import { useSaveSnapshot } from "@/lib/ui/saveHooks";
 import { KIT_COPY } from "@/components/screens/kit/copy";
-import { ExplainSheet } from "@/components/screens/explain/ExplainSheet";
+import { cardHasTabs, ExplainCardBody } from "@/components/screens/explain/ExplainCardBody";
 import { useSheetFocus } from "@/components/screens/explain/useSheetFocus";
 import { handCardOn, type ExplainCard } from "@/lib/ui/explainCards";
 import { useExplainCard } from "@/lib/ui/explainCardsContext";
@@ -202,6 +202,8 @@ interface ResultsState {
 /** The "Bossy explains" card over the challenge's code: which card, whether it is open, and its buttons. */
 interface CardOver {
   readonly card: ExplainCard;
+  /** The challenge's objective id: its briefing is the card's "Full task" tab. */
+  readonly taskId: string;
   readonly open: boolean;
   readonly show: () => void;
   readonly close: () => void;
@@ -265,7 +267,7 @@ function useClipboard(model: KitViewModel, editorFiles: EditorFiles, panels: Pan
     paperKey: file.document,
     headNote: file.readOnly ? KIT_COPY.readOnly : null,
     fileTabs: files.length > 1 ? { tabs: tabsOf(files), active: file.name, onSelect: choose } : null,
-    sheet: over !== null && over.open ? { title: over.card.title, body: <ExplainSheet card={over.card} onAllSteps={over.allSteps} /> } : null,
+    sheet: over !== null && over.open ? { title: over.card.title, tabs: cardHasTabs(over.card.topic, over.taskId), body: <ExplainCardBody card={over.card} onAllSteps={over.allSteps} taskId={over.taskId} /> } : null,
   };
 }
 
@@ -345,7 +347,7 @@ export function KitIslandScreen({ island, challenges, challengeParam, kitKind, o
   const cardOpen = card !== null && cardFor === objective.id;
   const allSteps = lessonFor === null ? null : lessonFor(objective);
   const over: CardOver | null = useMemo(
-    () => (card === null ? null : { card, open: cardOpen, show: () => setCardFor(objective.id), close: () => setCardFor(null), allSteps: allSteps === null ? null : () => { handCardOn(card.topic); allSteps(); } }),
+    () => (card === null ? null : { card, taskId: objective.id, open: cardOpen, show: () => setCardFor(objective.id), close: () => setCardFor(null), allSteps: allSteps === null ? null : () => { handCardOn(card.topic); allSteps(); } }),
     [card, cardOpen, objective.id, allSteps],
   );
   useSheetFocus(root, cardOpen ? "card" : null);

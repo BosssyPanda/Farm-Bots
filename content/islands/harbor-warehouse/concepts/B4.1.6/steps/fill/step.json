@@ -11,14 +11,14 @@
     {
       "accepted": ["length"],
       "wrong": [
-        { "form": "size", "reason": "size is for sets and maps. A String counts its letters with length, as in the Watch step." }
+        { "form": "size", "reason": "size counts a list, a set or a map. A String counts its letters with length, as in the Watch step." }
       ],
       "otherwise": "The loop visits every letter of key. Type the method that tells how many letters a String has."
     },
     {
       "accepted": ["charAt"],
       "wrong": [
-        { "form": "get", "reason": "get belongs to a HashMap. A String gives the letter at index i with charAt." }
+        { "form": "get", "reason": "get reads a list or a map. A String gives the letter at index i with charAt." }
       ],
       "otherwise": "Type the method that reads the letter at index i of key, as in the Watch step. It starts with c."
     },

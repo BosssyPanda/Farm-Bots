@@ -22,7 +22,8 @@ import java.util.Set;
  * <p>Graded on deltas in this case's own engine state (docs/bugs.md "harvest-til-done deltas"): each case
  * starts from its plot, and the checks compare the final crops, and the ticks they were planted, with the
  * plot's. The loop is proven by runtime evidence: at least half the harvests ran inside a loop (every
- * harvest is sampled, {@link #sampledApis()}), so a chain of ifs that never loops fails.
+ * harvest is sampled, {@link #sampledApis()}), so a chain of ifs that never loops fails. A single harvest
+ * proves nothing either way: keeping the starter's line and looping after it is right on a run of 1.
  */
 public final class HarvestTilDoneChecks implements ObjectiveChecks {
     private static final int ROW = 0;
@@ -123,11 +124,11 @@ public final class HarvestTilDoneChecks implements ObjectiveChecks {
         result.pass();
     }
 
-    /** Runtime evidence: the harvests ran in a loop, at least as many inside one as outside. */
+    /** Runtime evidence: 2 harvests or more ran in a loop, at least as many inside one as outside. */
     private static void harvestedInALoop(CaseState state, CheckResult result) {
         int all = state.sampledCalls(HARVEST);
         int inLoops = state.sampledCallsInLoops(HARVEST, 1);
-        if (all > 0 && inLoops > 0 && inLoops >= all - inLoops) {
+        if (all == 1 || (inLoops > 0 && inLoops >= all - inLoops)) {
             result.pass();
             return;
         }

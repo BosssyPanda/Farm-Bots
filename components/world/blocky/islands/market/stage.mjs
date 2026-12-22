@@ -1,4 +1,4 @@
-// Ported as written from the founder-approved look sample (look-samples commit 3541bc7, blocky/islands/market/stage.js). Changes: D0, D11. To re-sync: copy the file again and re-apply the named changes.
+// Ported as written from the founder-approved look sample (look-samples commit 3541bc7, blocky/islands/market/stage.js). Changes: D0, D11, D17 (geometries are cached by shape, and a stack's crates and a plate's digits are one persistent mesh whose geometry is swapped, so equal shapes share one buffer and the batcher can draw them in one call). To re-sync: copy the file again and re-apply the named changes.
 // "The Sorting Row" as scene objects: twelve crate stacks (each its own group on a brass tray), the rails under the
 // trays, a number plate on every stall sign, and the Price Ledger pennants. Metres; the scene origin is the island centre.
 // Everything here is NOT part of the island mesh, so the next stage can move, re-colour and re-number it.
@@ -28,6 +28,25 @@ const mesh = (boxes, material, shadow = true) => {
   return m;
 };
 
+// D17: one geometry per shape. A stack's crates depend on its height only, a plate's digits on its number only.
+const shapeCache = new Map();
+const shared = (key, make) => {
+  let g = shapeCache.get(key);
+  if (!g) {
+    g = make();
+    shapeCache.set(key, g);
+  }
+  return g;
+};
+const sharedGeometry = (key, boxes) => shared(key, () => toGeo(boxes()));
+const sharedMesh = (key, boxes, material, shadow = true) => {
+  const m = new THREE.Mesh(sharedGeometry(key, boxes), material);
+  m.castShadow = shadow;
+  m.receiveShadow = true;
+  m.userData.noPick = true;
+  return m;
+};
+
 export function createStage({ scene, materials, dress }) {
   const group = new THREE.Group();
   group.name = 'sorting-row';
@@ -38,7 +57,7 @@ export function createStage({ scene, materials, dress }) {
   const rails = new THREE.Group();
   rails.name = 'rails';
   for (let i = 0; i < STAGE.slots; i++) {
-    const m = mesh(railBoxes(), materials.block, false);
+    const m = sharedMesh('rail', railBoxes, materials.block, false);
     m.position.copy(slotPosition(i));
     rails.add(m);
   }
@@ -50,16 +69,17 @@ export function createStage({ scene, materials, dress }) {
     const g = new THREE.Group();
     g.name = `stack-${i}`;
     g.position.copy(slotPosition(i));
-    const tray = mesh(trayBoxes(), materials.block);
+    const tray = sharedMesh('tray', trayBoxes, materials.block);
     g.add(tray);
     const s = { group: g, tray, crates: null, height: 0, slot: i };
     s.setHeight = (h) => {
-      if (s.crates) {
-        g.remove(s.crates);
-        s.crates.geometry.dispose();
-      }
       s.height = h;
-      s.crates = mesh(stackBoxes(h, rampRgb(h)), materials.block);
+      const geometry = sharedGeometry(`crates-${h}`, () => stackBoxes(h, rampRgb(h)));
+      if (s.crates) {
+        s.crates.geometry = geometry; // one persistent mesh per stack: the batcher regroups it by geometry every frame
+        return;
+      }
+      s.crates = sharedMesh(`crates-${h}`, () => stackBoxes(h, rampRgb(h)), materials.block);
       s.crates.name = 'crates';
       g.add(s.crates);
     };
@@ -75,15 +95,16 @@ export function createStage({ scene, materials, dress }) {
     g.name = `plate-${i}`;
     const a = dress.signs[i]; // the sign anchor, metres
     g.position.set(a[0], a[1], a[2]);
-    g.add(mesh(plateBackBoxes(), materials.block, false));
+    g.add(sharedMesh('plate-back', plateBackBoxes, materials.block, false));
     const p = { group: g, value: 0, digits: null };
     p.set = (n) => {
-      if (p.digits) {
-        g.remove(p.digits);
-        p.digits.geometry.dispose();
-      }
       p.value = n;
-      p.digits = mesh(plateDigitBoxes(n), materials.block, false);
+      if (p.digits) {
+        p.digits.geometry = sharedGeometry(`digits-${n}`, () => plateDigitBoxes(n));
+        p.digits.visible = true;
+        return;
+      }
+      p.digits = sharedMesh(`digits-${n}`, () => plateDigitBoxes(n), materials.block, false);
       g.add(p.digits);
     };
     p.set(STAGE.start[i]);

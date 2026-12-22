@@ -1,4 +1,4 @@
-// Adapted from the founder-approved look sample (look-samples commit 3541bc7, blocky/islands/market/index.js). Changes: D0, D1, D12, D13, D14, D15. To re-sync: copy the sample's index.js again and re-apply the named changes.
+// Adapted from the founder-approved look sample (look-samples commit 3541bc7, blocky/islands/market/index.js). Changes: D0, D1, D12, D13, D14, D15, D18. To re-sync: copy the sample's index.js again and re-apply the named changes.
 // D1: the island arrives built (`input`: the island worker's arrays, the light its plants read, and the site data the
 //     scene reads); the cursor is the host's `input.pointer` (NDC) instead of a window listener; the result lists its
 //     scene `roots` and has `dispose()`. The sample's createWorld built the town on the page: here that runs in the worker.
@@ -9,6 +9,8 @@
 // D14: the win moment's island half (bell, pigeons, cheering shoppers, wind, streamers, Bossy to his stand) listens to the host's
 //     `run:win`, as Home Farm's world does; the demo's startWin does the same for the dev page's scripted run.
 // D15: the world exposes `stand` (where Bossy stands for his victory loop).
+// D18: the cast, the Sorting Row and the moving parts are drawn through the batcher (../../batch.mjs): meshes that share a geometry
+//      and a material become one instanced draw, with the same look.
 //
 // What the stage reads:
 //   world.stage  { stacks[{ group, tray, crates, height, slot, setHeight }], slotPosition(i), plates[{ set(n) }], rails, ledger }
@@ -28,6 +30,7 @@ import { createCast } from './cast.mjs';
 import { createMarketLife } from './marketLife.mjs';
 import { createMoveParts } from './moveParts.mjs';
 import { createLiving } from './living.mjs';
+import { createBatcher } from '../../batch.mjs';
 
 const BLOCK = 0.5;
 /** Where Bossy hovers at the west end of the Sorting Row, facing the player. */
@@ -84,6 +87,7 @@ export function createMarketWorld(ctx, input) {
   const cast = createCast({ scene, materials, dress });
   const parts = createMoveParts({ scene, materials, stage, dress });
   const living = createLiving({ cast, parts, bossy: bossy.position, reduced: !!ctx.reducedMotion });
+  const batcher = createBatcher([cast.group, stage.group, parts.root], scene);
   // The win moment blows harder on the island's plants (the baked bunting cannot flap): the win raises this and lets it fall.
   const fx = { windBoost: 0 };
 
@@ -197,6 +201,7 @@ export function createMarketWorld(ctx, input) {
     stage.update(dt, t);
     living.update(dt, t);
     winFx(dt);
+    batcher.update();
     for (const pool of Object.values(pools)) pool.update(dt);
     sky.update(t, ctx.renderer.getPixelRatio());
     for (const it of islets) it.g.position.y = it.baseY + Math.sin(t * 0.45 + it.phase) * 0.28;
@@ -227,6 +232,7 @@ export function createMarketWorld(ctx, input) {
       return createMarketDemo({ ...ctx, ...extras, world });
     },
     dispose() {
+      batcher.dispose();
       for (const root of world.roots) root.removeFromParent();
     },
     inventory() {

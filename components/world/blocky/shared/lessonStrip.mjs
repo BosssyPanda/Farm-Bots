@@ -15,7 +15,6 @@ const PLANK = hexLinear(0x8d5c36);
 const GROOVE = hexLinear(0x6b4528);
 const CREAM = hexLinear(0xfaf4e6);
 const SOIL = hexLinear(0x5a3b28);
-const SOIL_DARK = hexLinear(0x4a2f1f);
 const GLOW = 0.3;
 const SOIL_LIGHT = hexLinear(0x6e482f);
 

@@ -29,6 +29,8 @@ export interface StageCounter {
   /** Sets both digits at once: a whole number 0..99, or null for "00". */
   show(n: number | null): void;
   textOf(n: number | null): string;
+  /** Both digits dark (a result the two digits cannot show). */
+  setBlank(on: boolean): void;
 }
 
 export interface ClockworkStage {

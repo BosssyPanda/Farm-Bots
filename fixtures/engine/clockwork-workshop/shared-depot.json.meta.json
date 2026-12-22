@@ -1,0 +1,6 @@
+{
+  "label": "fixture: a real engine run of shared-depot's reference solution (contract v2, Clockwork Workshop)",
+  "removedBy": "the real run transport on Clockwork Workshop, when its kit screen opens",
+  "provenance": "real engine output, engineHash 763223df605de610, run in run mode on shared-depot's reference solution (content/islands/clockwork-workshop/objectives/shared-depot/solution) by the Clockwork Workshop island thread, 2026-12-22; only the run part and the verdict's passed flag are kept",
+  "sha256": "a7e9fb05877b18c5d936b258a249d4eae0fd5e8b9efe3ca98c0384c8946b45ea"
+}

@@ -181,6 +181,10 @@ export function createClockworkStage({ scene, materials }) {
     },
     /** What a number would put on the digits, for a flap to aim at. */
     textOf: (n) => (n === null ? '00' : String(n).padStart(2, '0')),
+    /** Both digits dark (a result the two digits cannot show): the board stays, nothing is lit on it. */
+    setBlank(on) {
+      for (const d of digits) d.mesh.visible = !on;
+    },
   };
 
   return {

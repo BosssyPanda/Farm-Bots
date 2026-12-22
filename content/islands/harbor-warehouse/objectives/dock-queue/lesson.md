@@ -31,6 +31,8 @@ You can build a queue from an array and two index numbers:
 
 Enqueue writes at tail, then adds 1 to tail. Dequeue reads at head, then adds 1 to head. The queue is empty when head equals tail. The number of items waiting is tail - head.
 
+Enqueue and dequeue only move 1 index. They take the same short time however long the queue is. Shifting every item down after each dequeue would be slower.
+
 Head and tail only move forward, so the array fills up. A **circular queue** fixes this: when an index reaches the end of the array, it wraps round to index 0, so the array is used again.
 
 Queues are used for print jobs, players taking turns, and tasks waiting for a processor.

@@ -768,7 +768,7 @@
   "parts": [
    {
     "part": "CREATE VIEW stall_list AS",
-    "say": "Saves the query below under a name. A view stores the query, not the rows.",
+    "say": "Saves the query below under a name. A virtual view stores the query, not the rows.",
     "marks": [
      [
       0,
@@ -818,7 +818,7 @@
   "parts": [
    {
     "part": "BEGIN;",
-    "say": "Starts a transaction: steps that count as 1 job. All of them happen, or none do: atomicity.",
+    "say": "BEGIN TRANSACTION starts a transaction: steps that count as 1 job. BEGIN alone works too. All happen, or none do: atomicity.",
     "marks": [
      [
       0,

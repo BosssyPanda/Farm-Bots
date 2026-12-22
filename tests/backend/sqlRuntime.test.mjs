@@ -310,12 +310,12 @@ describe("the A3.3.2 content", () => {
     expect(result.keys).toEqual(readKeys(ROOT, ISLAND));
     expect(result.keys.steps["A3.3.2/predict"].answer).toBe(4);
   }, 30_000);
-  it("renders the generated file the same way twice, with 6 steps in walk order and a challenge", () => {
+  it("renders the generated file the same way twice, with 7 steps in walk order (watch-2 before fill) and a challenge", () => {
     const text = renderSqlGenerated(ROOT, ISLAND);
     expect(renderSqlGenerated(ROOT, ISLAND)).toBe(text);
     const generated = JSON.parse(text);
     const concept = generated.concepts.find((c) => c.code === "A3.3.2");
-    expect(concept.steps.map((s) => s.id)).toEqual(["watch", "predict", "tweak", "fill", "fix", "write"].map((k) => `A3.3.2/${k}`));
+    expect(concept.steps.map((s) => s.id)).toEqual(["watch", "predict", "tweak", "watch-2", "fill", "fix", "write"].map((k) => `A3.3.2/${k}`));
     expect(concept.challenge.id).toBe("harvest-report");
     expect(concept.steps[1].answer).toBe(4);
     expect(concept.steps[2].scaffold).not.toContain("<edit>");

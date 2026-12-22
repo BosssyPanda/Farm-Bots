@@ -98,6 +98,18 @@ describe("a solved step (founder, 2026-12-22)", () => {
     fireEvent.click(plank());
     expect(screen.getByText(/The brackets are already in the code\. Type only the name\./)).toBeTruthy();
   });
+
+  it("Fill: only the newest check's lines show", () => {
+    show([FILL], FILL.id);
+    const input = screen.getByRole("textbox");
+    fireEvent.change(input, { target: { value: "MoveEast" } });
+    fireEvent.click(plank());
+    expect(screen.getByText(/Java is exact about capital letters\./)).toBeTruthy();
+    fireEvent.change(input, { target: { value: "moveEast()" } });
+    fireEvent.click(plank());
+    expect(screen.getByText(/The brackets are already in the code\. Type only the name\./)).toBeTruthy();
+    expect(screen.queryByText(/Java is exact about capital letters\./)).toBeNull();
+  });
 });
 
 describe("a Watch that has ended", () => {

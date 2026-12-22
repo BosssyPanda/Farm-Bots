@@ -51,8 +51,8 @@
 .count { font: 600 calc(13px * var(--ts, 1))/1 var(--sans); color: #6B5A4A; }
 .kind { font: 600 calc(13px * var(--ts, 1))/1 var(--sans); color: #6B5A4A; margin-left: auto; }
 .wrap { overflow-x: auto; }
-.table { width: 100%; border-collapse: collapse; background: #FFFDF6; border: 2px solid #2B1D14; font: 600 calc(var(--sq-table-px) * var(--ts, 1))/calc(20px * var(--ts, 1)) var(--mono); color: #2B1D14; }
-.table th { padding: 3px 4px; text-align: left; white-space: nowrap; font: 700 calc(var(--sq-head-px) * var(--ts, 1))/calc(18px * var(--ts, 1)) var(--mono); background: #E4D6B8; border-bottom: 2px solid #2B1D14; }
+.table { width: 100%; border-collapse: collapse; background: #FFFDF6; border: 2px solid #2B1D14; font: 600 calc(var(--sq-table-px) * var(--ts, 1))/calc(20px * var(--ts, 1)) var(--mono); color: #2B1D14; font-variant-ligatures: none; }
+.table th { padding: 3px 4px; text-align: left; white-space: nowrap; font: 700 calc(var(--sq-head-px) * var(--ts, 1))/calc(18px * var(--ts, 1)) var(--mono); background: #E4D6B8; border-bottom: 2px solid #2B1D14; font-variant-ligatures: none; }
 .table td { padding: 2px 4px; white-space: nowrap; border-bottom: 1px dashed #CFC4AE; }
 .table tr:last-child td { border-bottom: 0; }
 .table td[data-num='true'], .table th[data-num='true'] { text-align: right; }
@@ -75,8 +75,8 @@
 .plus { font: 800 calc(14px * var(--ts, 1))/1 var(--mono); }
 
 /* the result slip */
-.slip { width: 100%; border-collapse: collapse; font: 600 calc(16px * var(--ts, 1))/calc(24px * var(--ts, 1)) var(--mono); color: #2B1D14; }
-.slip th { padding: 2px 10px; text-align: left; white-space: nowrap; font: 700 calc(14px * var(--ts, 1))/calc(20px * var(--ts, 1)) var(--mono); background: #E4D6B8; border-bottom: 2px solid #2B1D14; }
+.slip { width: 100%; border-collapse: collapse; font: 600 calc(16px * var(--ts, 1))/calc(24px * var(--ts, 1)) var(--mono); color: #2B1D14; font-variant-ligatures: none; }
+.slip th { padding: 2px 10px; text-align: left; white-space: nowrap; font: 700 calc(14px * var(--ts, 1))/calc(20px * var(--ts, 1)) var(--mono); background: #E4D6B8; border-bottom: 2px solid #2B1D14; font-variant-ligatures: none; }
 .slip td { padding: 2px 10px; white-space: nowrap; border-bottom: 1px dashed #CFC4AE; }
 .slip tr:last-child td { border-bottom: 0; }
 .slip td[data-num='true'], .slip th[data-num='true'] { text-align: right; }

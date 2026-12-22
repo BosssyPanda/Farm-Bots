@@ -27,7 +27,7 @@ public final class PacketDeliveryChecks implements ObjectiveChecks {
     private static final String PORT = "webPort";
     private static final String LEASE = "leaseAddress";
     private static final List<String> METHODS = List.of(UDP, TCP, PORT, LEASE);
-    private static final int[][] TAKEN = {{1, 2, 3}, {2, 3}, {4, 1, 5, 2}, {3, 1, 2}};
+    private static final List<List<Integer>> TAKEN = List.of(List.of(1, 2, 3), List.of(2, 3), List.of(4, 1, 5, 2), List.of(3, 1, 2));
 
     @Override
     public Case makeCase(CaseRng rng, int index) {
@@ -39,8 +39,8 @@ public final class PacketDeliveryChecks implements ObjectiveChecks {
         }
         if (method.equals(LEASE)) {
             int[] taken;
-            if (round < TAKEN.length) {
-                taken = TAKEN[round].clone();
+            if (round < TAKEN.size()) {
+                taken = TAKEN.get(round).stream().mapToInt(Integer::intValue).toArray();
             } else {
                 int[] pool = rng.shuffle(new int[] {1, 2, 3, 4, 5, 6, 7, 8, 9});
                 taken = new int[rng.nextInt(2, 8)];

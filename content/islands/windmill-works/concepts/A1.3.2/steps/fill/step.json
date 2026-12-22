@@ -2,7 +2,7 @@
   "id": "A1.3.2/fill",
   "kind": "fill",
   "concept": "A1.3.2",
-  "title": "Minutes of One User",
+  "title": "Minutes of 1 User",
   "wrapper": "none",
   "goal": "The method usage returns the minutes that 1 user ran. Fill the blanks: how to compare the owner, what to add and what to return.",
   "field": {

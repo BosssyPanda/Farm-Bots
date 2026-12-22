@@ -89,7 +89,8 @@ final class VisibleCallTests {
 
     /**
      * The method challenges whose checks name one right value (run.call.expected): every plain-value method challenge but
-     * test-the-packer, whose test plans have many right answers. Home Farm's 12 first, then the later islands' 31. Array
+     * test-the-packer, whose test plans have many right answers. Home Farm's 12 first, then the later islands' 32, then the 34 of the
+     * syllabus round. Array
      * and void methods wait for the results board's design.
      */
     private static final List<String> EXPECTED_VALUES = List.of("split-the-harvest", "valve-check", "decode-the-code", "write-a-helper",
@@ -98,7 +99,12 @@ final class VisibleCallTests {
             "recursive-power", "clamp-the-signal", "count-the-steps", "fast-market", "field-stats", "find-the-crop", "grid-totals",
             "improving-scores", "stock-the-stall", "threshold-count", "basket-rules", "crop-oracle", "pick-the-model", "pick-the-signal",
             "reward-trail", "score-the-model", "seed-sorter", "ones-and-zeros", "signal-codes", "signal-lamp", "guard-the-gate",
-            "millers-cipher", "spot-the-attack", "squeeze-the-sacks", "harvest-log");
+            "millers-cipher", "spot-the-attack", "squeeze-the-sacks", "harvest-log",
+            "database-matcher", "mine-the-cube", "split-the-ledger", "tiny-processor", "pixel-crew", "chip-race", "cache-keeper",
+            "fetch-and-run", "assembly-line", "backup-drives", "resource-desk", "os-duties", "bell-or-look", "tangled-tasks",
+            "translator-race", "port-guard", "cloud-stack", "network-reach", "shared-nodes", "packet-path", "packet-delivery", "layer-wrap",
+            "topology-pick", "server-desk", "share-the-load", "split-the-network", "address-office", "pick-the-cable", "packet-post",
+            "route-planner", "fair-water", "three-ways-to-learn", "pick-the-hardware", "review-the-rules");
 
     /** The checks' relative tolerance for a double (crop-oracle, reward-trail, score-the-model): 1e-6, at least 1e-6 absolute. */
     private static final double DOUBLE_TOLERANCE = 1e-6;

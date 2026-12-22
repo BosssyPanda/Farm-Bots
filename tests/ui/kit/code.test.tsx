@@ -1,5 +1,7 @@
+import type { ReactElement } from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { REDUCED_MOTION_QUERY } from "@/lib/ui/motionPolicy";
 import { CODE_AREA_CLASS, CodeClipboard, CodeLines, type CodeClipboardProps } from "@/components/screens/kit/CodeClipboard";
 import { tokenizeLine } from "@/components/screens/kit/highlight";
 
@@ -80,3 +82,68 @@ describe("code clipboard with an editor", () => {
   });
 });
 
+
+/** 30 px rows in a 240 px window; jsdom has no layout, so every box is worked out from the row's number and the scroll. */
+function stubLayout(): void {
+  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+    const rect = (top: number, height: number): DOMRect => ({ top, bottom: top + height, height, left: 0, right: 100, width: 100, x: 0, y: top, toJSON: () => ({}) });
+    if (this.dataset.line !== undefined) return rect((Number(this.dataset.line) - 1) * 30 - (this.closest<HTMLElement>("[class*='card-body']")?.scrollTop ?? 0), 30);
+    if (this.className.includes("card-body")) return rect(0, 240);
+    if (this.className.includes("lesson-foot")) return rect(870 - (this.closest<HTMLElement>("[class*='card-body']")?.scrollTop ?? 0), 40);
+    return rect(0, 0);
+  });
+}
+
+function rows(lit: number | null): ReactElement {
+  return (
+    <ol>
+      {Array.from({ length: 30 }, (_, i) => (
+        <li key={i} data-line={i + 1} data-lit={lit === i + 1 ? "true" : undefined}>{i + 1}</li>
+      ))}
+    </ol>
+  );
+}
+
+describe("code clipboard follows the lit line of a Watch", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it("keeps the lit line in view with a line above and below, going down and back up, and leaves a re-render alone", () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: query === REDUCED_MOTION_QUERY, media: query, addEventListener: () => undefined, removeEventListener: () => undefined }));
+    stubLayout();
+    const { container, rerender } = render(<CodeClipboard {...props} editor={rows(null)} />);
+    const body = container.querySelector<HTMLElement>("[class*='card-body']");
+    if (body === null) throw new Error("no card body");
+    Object.defineProperty(body, "scrollHeight", { configurable: true, value: 900 });
+    Object.defineProperty(body, "clientHeight", { configurable: true, value: 240 });
+    const view = (line: number): { top: number; bottom: number } => {
+      const top = (line - 1) * 30 - body.scrollTop;
+      return { top, bottom: top + 30 };
+    };
+    rerender(<CodeClipboard {...props} editor={rows(20)} />);
+    expect(view(20).top).toBeGreaterThanOrEqual(30);
+    expect(view(20).bottom).toBeLessThanOrEqual(240 - 44);
+    rerender(<CodeClipboard {...props} editor={rows(4)} />);
+    expect(view(4).top).toBeGreaterThanOrEqual(30);
+    body.scrollTop = 500;
+    rerender(<CodeClipboard {...props} editor={rows(4)} status={{ text: "again", kind: "idle" }} />);
+    expect(body.scrollTop).toBe(500);
+    vi.unstubAllGlobals();
+  });
+
+  it("brings the end message into view when the Watch has ended, although the last line is still lit", () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: query === REDUCED_MOTION_QUERY, media: query, addEventListener: () => undefined, removeEventListener: () => undefined }));
+    stubLayout();
+    const { container, rerender } = render(<CodeClipboard {...props} editor={rows(29)} foot={<p>Line 29 is running.</p>} />);
+    const body = container.querySelector<HTMLElement>("[class*='card-body']");
+    if (body === null) throw new Error("no card body");
+    Object.defineProperty(body, "scrollHeight", { configurable: true, value: 910 });
+    Object.defineProperty(body, "clientHeight", { configurable: true, value: 240 });
+    rerender(<CodeClipboard {...props} editor={rows(29)} foot={<p>Line 29 is running.</p>} resultTick={1} />);
+    const before = body.scrollTop;
+    rerender(<CodeClipboard {...props} editor={rows(29)} foot={<p>All the lines have run.</p>} resultTick={2} />);
+    const end = 870 - body.scrollTop;
+    expect(body.scrollTop).toBeGreaterThan(before);
+    expect(end + 40).toBeLessThanOrEqual(240);
+    vi.unstubAllGlobals();
+  });
+});

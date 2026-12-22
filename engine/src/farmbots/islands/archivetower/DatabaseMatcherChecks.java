@@ -27,8 +27,8 @@ public final class DatabaseMatcherChecks implements ObjectiveChecks {
     private static final String COUNT = "countModel";
     /** Case i calls METHODS.get(i % 2). */
     private static final List<String> METHODS = List.of(MODEL_FOR, COUNT);
-    private static final String[] JOBS = {"shop", "feed", "map", "live", "hosted", "rented"};
-    private static final String[] MODELS = {"NoSQL", "cloud", "spatial", "in-memory"};
+    private static final List<String> JOBS = List.of("shop", "feed", "map", "live", "hosted", "rented");
+    private static final List<String> MODELS = List.of("NoSQL", "cloud", "spatial", "in-memory");
     private static final int NONE_ROUND = 0;
     private static final int ALL_ROUND = 1;
 
@@ -71,10 +71,10 @@ public final class DatabaseMatcherChecks implements ObjectiveChecks {
         String method = METHODS.get(index % METHODS.size());
         int round = index / METHODS.size();
         if (method.equals(MODEL_FOR)) {
-            String job = round < JOBS.length ? JOBS[round] : JOBS[rng.nextInt(JOBS.length)];
+            String job = round < JOBS.size() ? JOBS.get(round) : JOBS.get(rng.nextInt(JOBS.size()));
             return new Case("the job " + job, Plot.of(1, 1), Call.method(MODEL_FOR, Call.of(job)));
         }
-        String model = MODELS[rng.nextInt(MODELS.length)];
+        String model = MODELS.get(rng.nextInt(MODELS.size()));
         int length = rng.nextInt(3, 9);
         String[] jobs;
         if (round == NONE_ROUND) {
@@ -84,7 +84,7 @@ public final class DatabaseMatcherChecks implements ObjectiveChecks {
         } else {
             jobs = new String[length];
             for (int i = 0; i < length; i++) {
-                jobs[i] = JOBS[rng.nextInt(JOBS.length)];
+                jobs[i] = JOBS.get(rng.nextInt(JOBS.size()));
             }
         }
         return new Case("the jobs " + Values.strings(jobs) + " and the model " + model, Plot.of(1, 1),

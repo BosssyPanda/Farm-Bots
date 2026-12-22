@@ -161,7 +161,7 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
   const muted = useSettingsStore(selectMuted);
   const fold = useClipboardFold({ busy: false, root });
   useClipboardInsets(root, fold.folded);
-  usePublishFieldView(step.id);
+  usePublishFieldView(step.id, step.plot);
   const gate = saveGate(useSaveSnapshot());
   const bar = topBar(gate.kind === "ready" ? gate.save : null);
   const server = step.server;

@@ -4,7 +4,7 @@
  */
 import { useMemo } from "react";
 import type { IslandId } from "@/components/world/islands/registry";
-import { selectCameraRequest, selectFieldView, selectMapHighlight, selectWorldInsets, useCockpitStore, type CameraRequest } from "@/lib/stores/cockpit";
+import { selectCameraRequest, selectFieldPlot, selectFieldView, selectMapHighlight, selectWorldInsets, useCockpitStore, type CameraRequest } from "@/lib/stores/cockpit";
 import {
   selectRunPhase,
   selectStageReplay,
@@ -14,6 +14,7 @@ import {
   type StageReplay,
 } from "@/lib/stores/session";
 import { selectSkyCycle, selectSkyTime, selectSkyWeather, useSkyStore, type SkyValues } from "@/lib/stores/sky";
+import type { PlotSize } from "@/lib/sim/types";
 import type { WorldInsets } from "./insets";
 
 /** The island the World Map lifts and rings. */
@@ -47,6 +48,11 @@ export function useStageCameraRequest(): CameraRequest | null {
 /** Whether a lesson step or challenge is open on the island: the camera holds the field close-up and never drifts. */
 export function useStageFieldView(): boolean {
   return useCockpitStore(selectFieldView);
+}
+
+/** The tiles the open lesson step uses (its own field), or null for the island's whole field. */
+export function useStageFieldPlot(): PlotSize | null {
+  return useCockpitStore(selectFieldPlot);
 }
 
 /** The kit's Sky popover values, one object while they stay the same. */

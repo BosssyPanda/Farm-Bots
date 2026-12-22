@@ -63,6 +63,8 @@ export interface Rig {
   reset(): void;
   resize(width: number, height: number): void;
   setSideReserve(px: number): void;
+  /** What the papers cover, in px from each window edge: the clipboard (right), the task sign (top), the Run plank (bottom). A side left out stays as it is; `snap` takes the new area with no slide. */
+  setReserve(reserve: { top?: number; right?: number; bottom?: number }, options?: { snap?: boolean }): void;
   nudge(dAzDeg?: number, dElDeg?: number, zoomFactor?: number): void;
   addTrauma(amount: number): void;
   dispose(): void;

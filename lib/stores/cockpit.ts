@@ -12,6 +12,7 @@ import { create } from "zustand";
 import type { IslandId } from "@/fixtures/engine/first-pass/types";
 import type { WrongTile } from "@/lib/runner/contract";
 import tokens from "@/lib/design/tokens.json";
+import type { PlotSize } from "@/lib/sim/types";
 
 export const COCKPIT_COLUMNS = ["left", "right"] as const;
 export type CockpitColumn = (typeof COCKPIT_COLUMNS)[number];
@@ -74,6 +75,8 @@ export interface CockpitState {
    * nothing from it yet: the look is the founder's.
    */
   readonly wrongTiles: ReadonlyArray<WrongTile> | null;
+  /** The tiles the open lesson step uses (its own field); null for the island's whole field. Only meaningful while fieldView is true. */
+  readonly fieldPlot: PlotSize | null;
 }
 
 /** DRAFT defaults: both columns at their narrowest, leaving the most room for the world. */
@@ -87,6 +90,7 @@ const INITIAL_COCKPIT: CockpitState = {
   cameraRequest: null,
   fieldView: false,
   wrongTiles: null,
+  fieldPlot: null,
 };
 
 export const useCockpitStore = create<CockpitState>()(() => INITIAL_COCKPIT);
@@ -164,6 +168,15 @@ export function setWrongTiles(wrongTiles: ReadonlyArray<WrongTile> | null): void
   useCockpitStore.setState((state) => (state.wrongTiles === wrongTiles ? state : { wrongTiles }));
 }
 
+/** The open lesson step's own field (null: the island's whole field); the stage tills it from the first frame. The same size keeps the stored object. */
+export function setFieldPlot(fieldPlot: PlotSize | null): void {
+  useCockpitStore.setState((state) => {
+    const was = state.fieldPlot;
+    if (was === fieldPlot || (was !== null && fieldPlot !== null && was.width === fieldPlot.width && was.height === fieldPlot.height)) return state;
+    return { fieldPlot };
+  });
+}
+
 export function resetCockpit(): void {
   useCockpitStore.setState(INITIAL_COCKPIT, true);
 }
@@ -199,4 +212,9 @@ export function selectFieldView(state: CockpitState): boolean {
 /** For [world]'s stage: the tiles the last failed run got wrong (x, y and the goal's crop, NONE for empty), or null. */
 export function selectWrongTiles(state: CockpitState): ReadonlyArray<WrongTile> | null {
   return state.wrongTiles;
+}
+
+/** For [world]'s stage: the tiles the open lesson step uses, or null for the whole field. */
+export function selectFieldPlot(state: CockpitState): PlotSize | null {
+  return state.fieldPlot;
 }

@@ -26,6 +26,7 @@ import { useBlockyMaxDpr } from "@/components/world/host/useBlockyQuality";
 import { LazyBlockyContents, LazyIslandContents, LazyMapContents } from "./lazyContents";
 import {
   useStageCameraRequest,
+  useStageFieldPlot,
   useStageFieldView,
   useStageMapHighlight,
   useStageReplay,
@@ -83,7 +84,12 @@ function useStageState(view: StageShown): StageState {
   const stageReplay = useStageReplay();
   const island = useIslandView(islandId);
   const stageRun = stageRunFor(islandId, stageReplay);
-  const run = useRunReplay(stageRun.run, stageRun.key, stageRun.autoplay && island.ready);
+  const fieldView = useStageFieldView();
+  const fieldPlot = useStageFieldPlot();
+  // With no run on the stage, a lesson step's own field is what the island tills (an empty plot of that size), from the first frame.
+  const emptyPlot = stageRun.run === null && fieldView ? fieldPlot : null;
+  const replayKey = emptyPlot === null ? stageRun.key : `${stageRun.key}:${emptyPlot.width}x${emptyPlot.height}`;
+  const run = useRunReplay(stageRun.run, replayKey, stageRun.autoplay && island.ready, emptyPlot);
   const replay = useMemo(() => islandReplayOf(run.clock, run.display), [run]);
   const reducedMotion = useReducedMotion();
   const webgl = useWebGL(false);
@@ -93,7 +99,6 @@ function useStageState(view: StageShown): StageState {
   const runPhase = useStageRunPhase();
   const passed = useStageReplyPassed();
   const cameraRequest = useStageCameraRequest();
-  const fieldView = useStageFieldView();
   const sky = useStageSky();
   const callReply = (stageRun.run?.call ?? null) !== null;
   return { islandId, look, activity, reducedMotion, webgl, insets, highlighted, suggested, runPhase, passed, callReply, reply: stageRun.run, cameraRequest, fieldView, sky, replay, island, mapReady, onMapReady: setMapReady };
@@ -117,6 +122,8 @@ function BlockyContents({ stage, islandId }: { readonly stage: StageState; reado
       activity={stage.activity}
       reducedMotion={stage.reducedMotion}
       reserve={stage.insets.right}
+      reserveTop={stage.insets.top}
+      reserveBottom={stage.insets.bottom}
       plot={stage.replay.field.plot}
       clock={stage.replay.clock}
       replyPassed={stage.passed}

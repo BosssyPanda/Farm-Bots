@@ -1,7 +1,9 @@
 // The route error boundary (app/error.tsx, bug S6 second half, M1 step 8): structure and copy only.
 import { fireEvent, render, screen } from "@testing-library/react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import ErrorBoundary from "@/app/error";
+import GlobalError from "@/app/global-error";
 
 vi.mock("next/font/local", () => ({ default: (options: { readonly variable?: string }) => ({ className: "nf", variable: options.variable ?? "v", style: { fontFamily: "x" } }) }));
 
@@ -23,5 +25,13 @@ describe("app/error.tsx", () => {
     for (const spy of spies) {
       expect(spy).not.toHaveBeenCalled();
     }
+  });
+});
+
+describe("app/global-error.tsx", () => {
+  it("shows the same board for a failure in the root layout, where the 3D world lives: Try again and the way back to the map", () => {
+    const page = renderToStaticMarkup(<GlobalError error={new Error("the island did not load")} reset={() => undefined} />);
+    expect(page).toMatch(/^<html lang="en".*<body>/);
+    for (const part of ["Something went wrong.", "Try again", 'href="/map"', "Back to the map"]) expect(page).toContain(part);
   });
 });

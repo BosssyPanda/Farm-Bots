@@ -287,6 +287,13 @@ describe("WorldStage without WebGL", () => {
     expect(probe.canvasMounts).toBe(0);
   });
 
+  it("plays a run on the board at once: no 3D island ever comes, and RIGHT waits for the end of the run", () => {
+    probe.replay = { run: realHarvestRun(), islandId: "home-farm", key: "reply-1", autoplay: true } satisfies StageReplay;
+    stageAt("/dev/island/home-farm");
+    expect(usePlaybackStore.getState().target.frameCount).toBe(REAL_HARVEST_FRAMES);
+    expect(usePlaybackStore.getState().playing).toBe(true);
+  });
+
   it("draws the map as its sky only", () => {
     const { container } = stageAt("/map");
     expect(screen.getByRole("img", { name: WORLD_STRINGS.mapLabel })).toBeInTheDocument();

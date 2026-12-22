@@ -102,7 +102,8 @@ interface StageState {
 
 /**
  * The stage's inputs and replay. The reply replays only on its own island (stageRun.ts), and it autoplays
- * once that island is drawn, never unseen while the scene is still being set up.
+ * once that island is drawn, never unseen while the scene is still being set up. Without WebGL no island ever comes: the run
+ * plays on the 2D board at once, because RIGHT, the XP and the results wait for its end.
  */
 function useStageState(view: StageShown): StageState {
   const islandId = view.kind === "island" ? view.id : null;
@@ -123,10 +124,10 @@ function useStageState(view: StageShown): StageState {
   // With no run on the stage, a lesson step's own field is what the island tills (an empty plot of that size), from the first frame.
   const emptyPlot = stageRun.run === null && fieldView ? fieldPlot : null;
   const replayKey = emptyPlot === null ? stageRun.key : `${stageRun.key}:${emptyPlot.width}x${emptyPlot.height}`;
-  const run = useRunReplay(stageRun.run, replayKey, stageRun.autoplay && island.ready, emptyPlot);
+  const webgl = useWebGL(false);
+  const run = useRunReplay(stageRun.run, replayKey, stageRun.autoplay && (island.ready || webgl === false), emptyPlot);
   const replay = useMemo(() => islandReplayOf(run.clock, run.display), [run]);
   const reducedMotion = useReducedMotion();
-  const webgl = useWebGL(false);
   const storeInsets = useStageWorldInsets();
   const insets = plain === null ? storeInsets : PLAIN_INSETS[plain];
   const highlighted = useStageMapHighlight();

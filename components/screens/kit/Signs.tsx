@@ -46,6 +46,10 @@ export interface ObjectiveTicketProps {
   readonly hints: readonly string[];
   /** How many hints the note shows (1 to hints.length); the last ones open with Next hint. */
   readonly hintsOpen: number;
+  /** A lesson step unlocks its hints one at a time: how many of `hints` can be opened now (omitted: all). The heading still counts the whole list. */
+  readonly hintsUnlocked?: number;
+  /** Marks the Hint button as the thing to click (a new hint has just unlocked). */
+  readonly hintAttention?: boolean;
   readonly onNextHint: () => void;
   readonly hintOpen: boolean;
   readonly onHintToggle: () => void;
@@ -66,12 +70,13 @@ export interface ObjectiveTicketProps {
 }
 
 /** The paper work ticket on one string, with the Hint mini button and its note. */
-export function ObjectiveTicket({ objective, hints, hintsOpen, onNextHint, hintOpen, onHintToggle, walk = null, onLesson = null }: ObjectiveTicketProps): ReactElement {
+export function ObjectiveTicket({ objective, hints, hintsOpen, hintsUnlocked, hintAttention = false, onNextHint, hintOpen, onHintToggle, walk = null, onLesson = null }: ObjectiveTicketProps): ReactElement {
   const popId = useId();
   const note = useRef<HTMLDivElement | null>(null);
   /** Set by Next hint: the new hint takes the focus once it shows (never on first opening the note). */
   const focusNew = useRef(false);
-  const shown = Math.min(Math.max(hintsOpen, 1), hints.length);
+  const unlocked = Math.min(hintsUnlocked ?? hints.length, hints.length);
+  const shown = Math.min(Math.max(hintsOpen, 1), unlocked);
   useLayoutEffect(() => {
     if (!focusNew.current) return;
     focusNew.current = false;
@@ -100,9 +105,9 @@ export function ObjectiveTicket({ objective, hints, hintsOpen, onNextHint, hintO
       <div className={s["goal-row"]}>
       {walk === null && <TargetIcon />}
       <p className={s["objective-text"]}>{objective}</p>
-      {hints.length > 0 && (
+      {unlocked > 0 && (
         <div className={s.anchor}>
-          <button type="button" className={s.mini} aria-expanded={hintOpen} aria-controls={popId} aria-keyshortcuts="H" onClick={onHintToggle}>
+          <button type="button" className={s.mini} data-attention={hintAttention ? "true" : undefined} aria-expanded={hintOpen} aria-controls={popId} aria-keyshortcuts="H" onClick={onHintToggle}>
             <BulbIcon />
             <span>{KIT_COPY.hintButton}</span>
           </button>
@@ -115,7 +120,7 @@ export function ObjectiveTicket({ objective, hints, hintsOpen, onNextHint, hintO
                 <p className={cx(s["pop-body"], s["hint-text"], text.includes("\n") && s["hint-code"])} aria-hidden="true">{text}</p>
               </div>
             ))}
-            {shown < hints.length && (
+            {shown < unlocked && (
               <button type="button" className={cx(s.mini, s["hint-next"])} onClick={nextHint}>
                 <span>{KIT_COPY.nextHint}</span>
               </button>

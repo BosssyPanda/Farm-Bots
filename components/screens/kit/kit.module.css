@@ -1541,3 +1541,21 @@
 .hint-code { font-family: var(--mono); font-size: 13px; line-height: 1.45; }
 .hint-item:focus-visible { outline-offset: -3px; box-shadow: inset 0 0 0 3px #FFF6E3; }
 .goal-row > .mini, .goal-row > .anchor { flex: none; }
+
+/* Server-run lesson steps (Tweak, Fix, Write). The part the player may change is yellow; the rest is greyed and cannot be typed in. */
+.ln-locked { opacity: 0.55; }
+.edit-block { position: relative; background-color: #FFE29F; background-image: linear-gradient(transparent 21px, #E3C77F 21px 22px); background-size: 100% 22px; box-shadow: inset 4px 0 0 #D9961F; }
+.edit-block:focus-within { outline: 3px solid #2B1D14; outline-offset: -3px; }
+.edit-block[data-attention='true'] { box-shadow: inset 4px 0 0 #D9961F, 0 0 0 3px rgba(232, 163, 61, 0.55); }
+.edit-block .no { color: #2B1D14; font-weight: 700; }
+.blank-tweak { text-align: left; background: #FFE29F; border-color: #D9961F; }
+.lesson-below { padding: 10px 14px 12px; border-left: 2px solid #2B1D14; border-right: 2px solid #2B1D14; border-top: 2px dashed #CFC4AE; background: #FAF4E6; }
+.lesson-below p { margin: 0; font: 600 14px/20px var(--sans); color: #2B1D14; overflow-wrap: anywhere; }
+.lesson-below b { font-family: var(--display); letter-spacing: 0.02em; }
+.show-me { margin-top: 10px; }
+/* A new hint has unlocked: the Hint button wears the same amber ring as the other things to click, pulsing by opacity only. */
+.mini[data-attention='true'] { position: relative; }
+.mini[data-attention='true']::before { content: ''; position: absolute; inset: -6px; border: 3px solid #E8A33D; border-radius: 7px; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .mini[data-attention='true']::before { animation: kit-attention 1.6s ease-in-out infinite; }
+}

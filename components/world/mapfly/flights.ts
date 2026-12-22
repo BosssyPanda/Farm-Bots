@@ -163,7 +163,7 @@ function bossyFlight({ way, from, bossyAt }: FlightStart): FlightRun {
   const boss: BossyStep = { pos, dir, bank: 0, wave: 0 };
   let t = 0;
   /** Looks past Bossy, so that he stands low in the middle of the picture (his feet about 15 % above the lower edge). */
-  const lookPast = (out: Vector3, from3: Vector3, at: Vector3): Vector3 => out.copy(at).sub(from3).normalize().addScaledVector(UP, 0.58).normalize().multiplyScalar(60).add(from3);
+  const lookPast = (out: Vector3, from3: Vector3, at: Vector3): Vector3 => out.copy(at).sub(from3).normalize().addScaledVector(UP, 0.34).normalize().multiplyScalar(60).add(from3);
   const out = (dt: number): FlightStep => {
     const step = Math.min(dt, 1 / 30);
     t += dt;
@@ -176,7 +176,7 @@ function bossyFlight({ way, from, bossyAt }: FlightStart): FlightRun {
     camPos.copy(pos).addScaledVector(camDir, -lerp(18, 22, smooth(u)));
     camPos.y += lerp(15, 8, smooth(t / 0.9));
     lookPast(look, camPos, toBossy.copy(pos));
-    const bank = way * 0.4 * Math.sin(Math.PI * clamp(t / 1.6, 0, 1));
+    const bank = way * 0.2 * Math.sin(Math.PI * clamp(t / 1.6, 0, 1));
     aim(chase, camPos, look, bank * 0.3);
     blendPose(pose, startPose, chase, easeInOutCubic(t / 0.8));
     pose.fov = lerp(30, 58, easeInOutCubic(t / 0.9));
@@ -237,7 +237,7 @@ function bossyFlight({ way, from, bossyAt }: FlightStart): FlightRun {
       arriveDir.normalize();
       // He turns to the player, waves, and stands as the island's Bossy stands (south, toward the map's camera).
       slerpDir(arriveDir, arriveDir, rideForward.set(0, 0, 1), smooth((u - 0.62) / 0.2));
-      arriveBoss.bank = way * 0.45 * Math.sin(Math.PI * clamp((u - 0.25) / 0.5, 0, 1));
+      arriveBoss.bank = way * 0.2 * Math.sin(Math.PI * clamp((u - 0.25) / 0.5, 0, 1));
       arriveBoss.wave = smooth((u - 0.62) / 0.06) * (1 - smooth((u - 0.86) / 0.05));
       rideOf(u, close, arrivePose);
       orbitPose(closePose, close, 30);

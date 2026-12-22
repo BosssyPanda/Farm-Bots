@@ -99,7 +99,7 @@ public final class NetworkReachChecks implements ObjectiveChecks {
             result.pass();
             return;
         }
-        result.fail("your networkKind method returned " + state.returnedInt() + " for " + metres + " metres; the right answer is " + want
+        result.fail("your networkKind method returned " + state.returnedInt() + "; the right answer is " + want
                 + ": 1 is a PAN (up to 10 metres), 2 is a LAN (up to 1000 metres) and 3 is a WAN");
     }
 
@@ -115,7 +115,7 @@ public final class NetworkReachChecks implements ObjectiveChecks {
             result.pass();
             return;
         }
-        result.fail("your isVpn method returned " + !want + " for encrypted " + encrypted + " and over a public network " + overPublic
+        result.fail("your isVpn method returned " + !want
                 + "; the right answer is " + want + ": a VPN needs both");
     }
 
@@ -130,7 +130,7 @@ public final class NetworkReachChecks implements ObjectiveChecks {
             result.pass();
             return;
         }
-        result.fail("your farthestKind method returned " + state.returnedInt() + " for the links " + Values.list(links) + "; the right answer is " + want
+        result.fail("your farthestKind method returned " + state.returnedInt() + "; the right answer is " + want
                 + ": a network is as wide as its longest link, so find the longest link and give its kind");
     }
 }

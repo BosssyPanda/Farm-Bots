@@ -105,6 +105,6 @@ public final class TopologyPickChecks implements ObjectiveChecks {
             why = "a star needs " + linksOf(1, first) + " links, a hybrid " + linksOf(3, first) + " and a mesh " + linksOf(2, first)
                     + "; take the most reliable one that fits, mesh above hybrid above star, or 0";
         }
-        result.fail("your " + method + " method returned " + state.returnedInt() + " for " + shown + "; the right answer is " + want + ": " + why);
+        result.fail("your " + method + " method returned " + state.returnedInt() + "; the right answer is " + want + ": " + why);
     }
 }

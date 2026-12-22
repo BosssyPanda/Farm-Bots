@@ -8,6 +8,7 @@ import farmbots.harness.CaseState;
 import farmbots.harness.Check;
 import farmbots.harness.CheckResult;
 import farmbots.harness.ObjectiveChecks;
+import farmbots.harness.Values;
 import java.util.List;
 
 /**
@@ -115,8 +116,8 @@ public final class FollowTheChartChecks implements ObjectiveChecks {
         if (want == 0) {
             why = "moisture " + moisture + " is not below " + TARGET + ", so step 4 answers No at once and the chart outputs 0";
         } else {
-            why = "moisture goes " + path(moisture) + ", and step 8 adds 1 to minutes for each of the " + want
-                    + " changes (step 4 asks moisture < " + TARGET + " each time)";
+            why = "moisture goes " + path(moisture) + ", and step 8 adds 1 to minutes for " + (want == 1 ? "the 1 change" : "each of the " + want + " changes")
+                    + " (step 4 asks moisture < " + TARGET + " each time)";
         }
         result.fail("your minutes method returned " + got + "; the right answer is " + want + ": " + why);
     }

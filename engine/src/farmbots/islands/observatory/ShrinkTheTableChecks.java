@@ -196,7 +196,8 @@ public final class ShrinkTheTableChecks implements ObjectiveChecks {
             result.pass();
             return;
         }
-        result.fail("your gridCells method returned " + got + "; the right answer is " + want + ": " + steps + " multiplied by itself "
-                + Values.count(features, "time", "times") + " (steps to the power features); use a long so big answers fit");
+        result.fail("your gridCells method returned " + got + "; the right answer is " + want + ": " + steps + " to the power " + features
+                + (features >= 2 ? ", so " + String.join(" * ", java.util.Collections.nCopies(features, String.valueOf(steps))) : "")
+                + " (steps to the power features); use a long so big answers fit");
     }
 }

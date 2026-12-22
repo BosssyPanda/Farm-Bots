@@ -8,6 +8,7 @@ import farmbots.harness.CaseState;
 import farmbots.harness.Check;
 import farmbots.harness.CheckResult;
 import farmbots.harness.ObjectiveChecks;
+import farmbots.harness.Values;
 import java.util.List;
 
 /**
@@ -249,8 +250,8 @@ public final class MillersCipherChecks implements ObjectiveChecks {
         }
         String message = state.call().args().get(0).stringValue();
         int key = state.call().args().get(1).intValue();
-        text(LOCK, state.returnedString(), shift(message, key), "move each capital letter " + key
-                + " places on through the alphabet, wrapping from Z round to A, and leave spaces as they are", result);
+        text(LOCK, state.returnedString(), shift(message, key), "move each capital letter " + Values.count(key, "place", "places")
+                + " on through the alphabet, wrapping from Z round to A, and leave spaces as they are", result);
     }
 
     /** unlock moves each capital letter key places back; other cases pass here. */
@@ -261,8 +262,8 @@ public final class MillersCipherChecks implements ObjectiveChecks {
         }
         String secret = state.call().args().get(0).stringValue();
         int key = state.call().args().get(1).intValue();
-        text(UNLOCK, state.returnedString(), shift(secret, -key), "move each capital letter " + key
-                + " places back through the alphabet, wrapping from A round to Z, and leave spaces as they are", result);
+        text(UNLOCK, state.returnedString(), shift(secret, -key), "move each capital letter " + Values.count(key, "place", "places")
+                + " back through the alphabet, wrapping from A round to Z, and leave spaces as they are", result);
     }
 
     private static void text(String method, String got, String want, String reason, CheckResult result) {
@@ -293,6 +294,6 @@ public final class MillersCipherChecks implements ObjectiveChecks {
             return;
         }
         result.fail("your seal method returned " + got + "; the right answer is " + want + ": start from 1, multiply by the message "
-                + key + " times, and take the remainder on dividing by " + modulus + " after every multiplication");
+                + Values.count((int) key, "time", "times") + ", and take the remainder on dividing by " + modulus + " after every multiplication");
     }
 }

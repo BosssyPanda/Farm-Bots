@@ -139,6 +139,6 @@ public final class LayerWrapChecks implements ObjectiveChecks {
             result.pass();
             return;
         }
-        result.fail("your " + method + " method returned " + state.returnedInt() + " for " + shown + "; the right answer is " + want + ": " + why);
+        result.fail("your " + method + " method returned " + state.returnedInt() + "; the right answer is " + want + ": " + why);
     }
 }

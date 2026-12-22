@@ -8,6 +8,7 @@ import farmbots.harness.CaseState;
 import farmbots.harness.Check;
 import farmbots.harness.CheckResult;
 import farmbots.harness.ObjectiveChecks;
+import farmbots.harness.Values;
 import java.util.List;
 
 /**
@@ -38,7 +39,7 @@ public final class TranslatorRaceChecks implements ObjectiveChecks {
         int lines = rng.nextInt(3, 13);
         if (!method.equals(LINES)) {
             int runs = round == 0 ? 1 : (round == 1 ? 8 : rng.nextInt(2, 9));
-            return new Case("the program has " + lines + " lines and runs " + runs + " times", Plot.of(1, 1), Call.method(method, Call.of(lines), Call.of(runs)));
+            return new Case("a program with " + lines + " lines that runs " + Values.count(runs, "time", "times"), Plot.of(1, 1), Call.method(method, Call.of(lines), Call.of(runs)));
         }
         int errorLine = rng.nextInt(1, lines);
         boolean compiler = rng.nextBoolean();
@@ -53,7 +54,7 @@ public final class TranslatorRaceChecks implements ObjectiveChecks {
         } else if (rng.nextInt(4) == 0) {
             errorLine = NO_ERROR;
         }
-        String label = "the program has " + lines + " lines, " + (errorLine == NO_ERROR ? "no error" : "an error on line " + errorLine) + " and a " + (compiler ? "compiler" : "interpreter") + " translates it";
+        String label = "a program with " + lines + " lines, " + (errorLine == NO_ERROR ? "no error" : "an error on line " + errorLine) + " and " + (compiler ? "a compiler" : "an interpreter");
         return new Case(label, Plot.of(1, 1), Call.method(LINES, Call.of(lines), Call.of(errorLine), Call.of(compiler)));
     }
 

@@ -165,8 +165,10 @@ public final class FairWaterChecks implements ObjectiveChecks {
         if (method.equals(RATE)) {
             int group = state.call().args().get(2).intValue();
             want = rateOf(village, approved, group);
-            working = "village " + group + " sent " + count(village, group) + " requests and " + water(village, approved, group)
-                    + " were approved, so the rate is " + water(village, approved, group) + " / " + count(village, group);
+            int sent = count(village, group);
+            int ok = water(village, approved, group);
+            working = "village " + group + " sent " + Values.count(sent, "request", "requests") + " and " + (ok == 1 ? "1 was" : ok + " were")
+                    + " approved, so the rate is " + ok + " / " + sent;
         } else {
             want = gapOf(village, approved);
             working = "Hill's rate is " + rateOf(village, approved, HILL) + " and Dale's is " + rateOf(village, approved, DALE)

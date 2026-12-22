@@ -58,7 +58,7 @@ public final class OsDutiesChecks implements ObjectiveChecks {
             user = rng.nextInt(0, 6);
             file = rng.nextInt(0, 6);
         }
-        return new Case("the user has level " + user + " and the file has level " + file, Plot.of(1, 1), Call.method(ALLOWED, Call.of(user), Call.of(file)));
+        return new Case("a user of level " + user + " and a file of level " + file, Plot.of(1, 1), Call.method(ALLOWED, Call.of(user), Call.of(file)));
     }
 
     private static Case usageCase(CaseRng rng, int round) {
@@ -82,7 +82,7 @@ public final class OsDutiesChecks implements ObjectiveChecks {
             }
             userId = 3;
         }
-        String label = "the owners are " + Values.list(owner) + ", the minutes are " + Values.list(minutes) + " and userId is " + userId;
+        String label = "the owners " + Values.list(owner) + ", the minutes " + Values.list(minutes) + " and userId " + userId;
         return new Case(label, Plot.of(1, 1), Call.method(USAGE, Call.of(owner), Call.of(minutes), Call.of(userId)));
     }
 
@@ -107,7 +107,7 @@ public final class OsDutiesChecks implements ObjectiveChecks {
                 holes[i] = rng.nextInt(1, size);
             }
         }
-        return new Case("the holes are " + Values.list(holes) + " and the size is " + size, Plot.of(1, 1), Call.method(FIT, Call.of(holes), Call.of(size)));
+        return new Case("the holes " + Values.list(holes) + " and the size " + size, Plot.of(1, 1), Call.method(FIT, Call.of(holes), Call.of(size)));
     }
 
     private static int usageOf(int[] owner, int[] minutes, int userId) {

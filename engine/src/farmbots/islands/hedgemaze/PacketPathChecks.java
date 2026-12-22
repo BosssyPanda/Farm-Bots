@@ -122,7 +122,7 @@ public final class PacketPathChecks implements ObjectiveChecks {
             result.pass();
             return;
         }
-        result.fail("your layerOf method returned " + state.returnedInt() + " for device " + device + "; the right answer is " + want
+        result.fail("your layerOf method returned " + state.returnedInt() + "; the right answer is " + want
                 + ": devices 1 to 4 work on layer 1, the router (5) on layer 2, the hardware firewall (6) on layer 3 and the gateway (7) on layer 4");
     }
 
@@ -138,7 +138,7 @@ public final class PacketPathChecks implements ObjectiveChecks {
             result.pass();
             return;
         }
-        result.fail("your switchPort method returned " + state.returnedInt() + " for the table " + Values.list(table) + " and the address " + address
+        result.fail("your switchPort method returned " + state.returnedInt()
                 + "; the right answer is " + want + (want < 0 ? ": the address is not in the table, so the answer is -1" : ": the address is on port " + want + ", and ports count from 0"));
     }
 
@@ -154,7 +154,7 @@ public final class PacketPathChecks implements ObjectiveChecks {
             result.pass();
             return;
         }
-        result.fail("your firewallAllows method returned " + !want + " for the blocked ports " + Values.list(blocked) + " and the port " + port
+        result.fail("your firewallAllows method returned " + !want
                 + "; the right answer is " + want + ": a port on the blocked list is not allowed, and every other port is");
     }
 }

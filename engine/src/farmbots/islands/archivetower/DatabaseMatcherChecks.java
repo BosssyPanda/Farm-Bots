@@ -122,7 +122,7 @@ public final class DatabaseMatcherChecks implements ObjectiveChecks {
             result.pass();
             return;
         }
-        result.fail("your modelFor method returned \"" + got + "\" for the job " + job + "; the right answer is \"" + want
+        result.fail("your modelFor method returned \"" + got + "\"; the right answer is \"" + want
                 + "\": check the spelling and which type suits that job");
     }
 

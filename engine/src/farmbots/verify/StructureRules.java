@@ -192,7 +192,7 @@ public final class StructureRules {
                 case REQUIRES_NESTED_LOOP:
                     if (!facts.hasReachableNestedLoop()) {
                         findings.add(Finding.wholeProgram(program, "requires-nested-loop",
-                                "This objective needs a loop inside another loop in the same method, in code that runs."));
+                                "This challenge needs a loop inside another loop in the same method, in code that runs."));
                     }
                     break;
                 case FORBIDS_SYMBOL:
@@ -222,7 +222,7 @@ public final class StructureRules {
         if (matching.isEmpty()) {
             String wanted = rule.params() == null ? "a method named " + rule.target()
                     : "a method " + rule.target() + "(" + String.join(", ", rule.params()) + ") that returns " + rule.returns();
-            findings.add(Finding.wholeProgram(program, "requires-method", "This objective needs " + wanted + ". Declare it and call it from your code."));
+            findings.add(Finding.wholeProgram(program, "requires-method", "This challenge needs " + wanted + ". Declare it and call it from your code."));
             return;
         }
         StructureFacts.Declared first = matching.get(0);
@@ -241,7 +241,7 @@ public final class StructureRules {
                 return;
             }
         }
-        findings.add(Finding.wholeProgram(program, "requires-method", "This objective needs the method " + rule.target() + "("
+        findings.add(Finding.wholeProgram(program, "requires-method", "This challenge needs the method " + rule.target() + "("
                 + String.join(", ", rule.params()) + ") that returns " + rule.returns() + " in public class " + EntryPoint.CLASS_NAME
                 + ": the farm calls it with every test case."));
     }
@@ -261,7 +261,7 @@ public final class StructureRules {
         }
         if (first == null) {
             findings.add(Finding.wholeProgram(program, "requires-recursion",
-                    "This objective needs a recursive method named " + rule.target() + ": a method that calls itself, or that calls one that does."));
+                    "This challenge needs a recursive method named " + rule.target() + ": a method that calls itself, or that calls one that does."));
             return;
         }
         if (unreached != null) {
@@ -336,7 +336,7 @@ public final class StructureRules {
             boolean matches = member == null ? sameType || viaReceiver : member.equals(use.member()) && (sameType || viaReceiver);
             if (matches && reported.add(use.unit().index() + ":" + use.start())) {
                 findings.add(Finding.of(use.unit(), use.start(), use.end(), "forbidden-symbol",
-                        "This objective does not allow " + rule.target().replace(MEMBER_SEPARATOR, ".") + ": write that part yourself."));
+                        "This challenge does not allow " + rule.target().replace(MEMBER_SEPARATOR, ".") + ": write that part yourself."));
             }
         }
     }

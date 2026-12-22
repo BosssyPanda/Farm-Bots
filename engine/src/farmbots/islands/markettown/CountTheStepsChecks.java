@@ -8,6 +8,7 @@ import farmbots.harness.CaseState;
 import farmbots.harness.Check;
 import farmbots.harness.CheckResult;
 import farmbots.harness.ObjectiveChecks;
+import farmbots.harness.Values;
 import java.util.List;
 
 /**
@@ -147,7 +148,7 @@ public final class CountTheStepsChecks implements ObjectiveChecks {
         }
         result.fail("your halvingChecks method returned " + got + "; the right answer is " + want
                 + ": the loop checks once, then halves " + n + " (dropping any remainder), and stops when nothing is left; "
-                + "it runs " + want + " times");
+                + "it runs " + Values.count((int) want, "time", "times"));
     }
 
     /** pairChecks returns n * (n - 1) / 2; a case for another method passes here. */

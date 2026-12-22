@@ -58,7 +58,7 @@ public final class PortGuardChecks implements ObjectiveChecks {
         }
         String name = method.equals(WHITE) ? "allowed" : "blocked";
         String second = method.equals(SLIP) ? "the attacks" : "the ports";
-        return new Case(name + " is " + Values.list(list) + " and " + second + " are " + Values.list(ports), Plot.of(1, 1), Call.method(method, Call.of(list), Call.of(ports)));
+        return new Case("the " + name + " list " + Values.list(list) + " and " + second + " " + Values.list(ports), Plot.of(1, 1), Call.method(method, Call.of(list), Call.of(ports)));
     }
 
     private static boolean listed(int[] list, int port) {

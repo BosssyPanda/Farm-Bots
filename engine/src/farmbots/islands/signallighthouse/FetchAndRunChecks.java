@@ -139,7 +139,7 @@ public final class FetchAndRunChecks implements ObjectiveChecks {
             result.pass();
             return;
         }
-        result.fail("your runMemory method returned " + Values.list(got) + "; for the memory " + Values.list(memory) + " the right answer is "
+        result.fail("your runMemory method returned " + Values.list(got) + "; the right answer is "
                 + Values.list(want) + ": run each instruction in order from pc 0 and write the value of ac where STORE says");
     }
 
@@ -154,7 +154,7 @@ public final class FetchAndRunChecks implements ObjectiveChecks {
             result.pass();
             return;
         }
-        result.fail("your cycles method returned " + state.returnedInt() + "; for the memory " + Values.list(memory) + " the right answer is "
+        result.fail("your cycles method returned " + state.returnedInt() + "; the right answer is "
                 + want + ": every instruction is 1 cycle, and the cycle that fetches the 0 counts too");
     }
 
@@ -170,7 +170,7 @@ public final class FetchAndRunChecks implements ObjectiveChecks {
             result.pass();
             return;
         }
-        result.fail("your acTrace method returned " + Values.list(got) + "; for the memory " + Values.list(memory) + " the right answer is "
+        result.fail("your acTrace method returned " + Values.list(got) + "; the right answer is "
                 + Values.list(want) + ": the list holds ac after each instruction, and the HALT is not in it");
     }
 }

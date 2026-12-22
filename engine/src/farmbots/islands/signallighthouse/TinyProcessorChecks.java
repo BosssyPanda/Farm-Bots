@@ -141,8 +141,8 @@ public final class TinyProcessorChecks implements ObjectiveChecks {
             return;
         }
         String kind = operation == 0 ? "adds" : operation == 1 ? "subtracts b from a" : operation == 2 ? "returns 1 when a equals b, else 0" : "returns 1 when a is greater than b, else 0";
-        result.fail("your alu method returned " + state.returnedInt() + "; for operation " + operation + " with a " + a + " and b " + b
-                + " the right answer is " + want + ": operation " + operation + " " + kind);
+        result.fail("your alu method returned " + state.returnedInt()
+                + "; the right answer is " + want + ": operation " + operation + " " + kind);
     }
 
     private static void judgeProgram(CaseState state, CheckResult result) {

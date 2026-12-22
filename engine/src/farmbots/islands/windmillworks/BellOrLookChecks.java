@@ -64,13 +64,13 @@ public final class BellOrLookChecks implements ObjectiveChecks {
         int length = rng.nextInt(8, 17);
         int interval = rng.nextInt(2, 6);
         int[] signal = signal(rng, round, method, length, interval);
-        String label = "the signal is " + Values.list(signal) + " and the interval is " + interval;
+        String label = "the signal " + Values.list(signal) + " and the interval " + interval;
         if (method.equals(CHEAPER)) {
             int cost = rng.nextInt(2, 5);
             if (checksOf(signal, interval) == eventsOf(signal) * cost) {
                 cost++;
             }
-            return new Case(label + " and the cost is " + cost, Plot.of(1, 1), Call.method(CHEAPER, Call.of(signal), Call.of(interval), Call.of(cost)));
+            return new Case("the signal " + Values.list(signal) + ", the interval " + interval + " and the cost " + cost, Plot.of(1, 1), Call.method(CHEAPER, Call.of(signal), Call.of(interval), Call.of(cost)));
         }
         return new Case(label, Plot.of(1, 1), Call.method(method, Call.of(signal), Call.of(interval)));
     }

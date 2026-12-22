@@ -94,7 +94,7 @@ describe("the layout rules", () => {
     if (loop === null) throw new Error("no card");
     expect(groupOf(loop, 0).map((wire) => wire.part)).toEqual([0, 1, 2]);
     expect(groupOf(loop, 2).map((wire) => wire.part)).toEqual([3]);
-    for (const each of EXPLAIN_CARDS) expect(each.code.flatMap((_, line) => groupOf(each, line))).toHaveLength(4);
+    for (const each of EXPLAIN_CARDS) expect(each.code.flatMap((_, line) => groupOf(each, line))).toHaveLength(each.parts.length);
   });
 
   it("leaves a nested part's wire where no mark inside it is, or at the end of its underline", () => {

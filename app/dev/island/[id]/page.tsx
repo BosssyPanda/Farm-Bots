@@ -19,6 +19,7 @@ import { KitIslandPage } from "@/components/screens/kitIsland/KitIslandPage";
 import { hasKitScreen } from "@/components/screens/kitIsland/kitIslands";
 import { Badge } from "@/components/ui/Badge";
 import { ISLAND_IDS, isIslandId } from "@/components/world/islands/registry";
+import { islandCards } from "@/lib/ui/islandCards";
 import { challengeParamOf } from "@/lib/ui/kit/challengeParam";
 import type { IslandId } from "@/fixtures/engine/first-pass/types";
 
@@ -43,7 +44,7 @@ export default async function DevIslandPage({ params, searchParams }: DevIslandP
   const query = await searchParams;
   const arrangement = arrangementParam(query.arrangement);
   const from = typeof query.challenges === "string" && isIslandId(query.challenges) ? query.challenges : undefined;
-  if (hasKitScreen(island.id)) return <KitIslandPage island={island} kitKind="fixture" challengeParam={challengeParamOf(query)} arrangement={arrangement} challengesFrom={from} />;
+  if (hasKitScreen(island.id)) return <KitIslandPage island={island} kitKind="fixture" cards={await islandCards(island.id)} challengeParam={challengeParamOf(query)} arrangement={arrangement} challengesFrom={from} />;
   const chips = (
     <>
       <Badge caps={false}>{ISLAND_COPY.devPage}</Badge>

@@ -29,7 +29,7 @@ export interface KitIslandPageProps {
   readonly kitKind: RunKitKind;
   /** The island's lessons by concept code, read on the server for this island only (lib/ui/islandLessons.ts); the dev pages hold none. */
   readonly lessons?: Readonly<Record<string, Lesson>>;
-  /** The island's "Bossy explains" cards by concept code, read on the server for this island only (lib/ui/islandCards.ts); the dev pages hold none. */
+  /** The island's "Bossy explains" cards by concept code, read on the server for this island only (lib/ui/islandCards.ts); the dev pages read the island's own file too. */
   readonly cards?: Readonly<Record<string, ExplainCard>>;
   /** The page's ?challenge= value, or null when there is none. */
   readonly challengeParam?: string | null;

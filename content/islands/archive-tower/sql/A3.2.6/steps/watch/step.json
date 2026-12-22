@@ -45,7 +45,7 @@
     },
     {
       "mark": "ALTER TABLE farm_book DROP COLUMN patch_acres;",
-      "say": "The acres now live in patch_info, so farm_book drops its copies. Every fact is stored once. A table like that is in third normal form (3NF)."
+      "say": "The acres now live in patch_info, so farm_book drops its copies. Each patch is stored once. When every repeated fact has its own table like this, the database is in third normal form (3NF)."
     }
   ]
 }

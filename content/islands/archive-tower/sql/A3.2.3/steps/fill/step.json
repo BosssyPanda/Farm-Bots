@@ -9,7 +9,11 @@
     {
       "accepted": [
         "TEXT",
-        "VARCHAR(30)"
+        "VARCHAR(20)",
+        "VARCHAR(30)",
+        "VARCHAR(50)",
+        "VARCHAR(100)",
+        "VARCHAR(255)"
       ],
       "otherwise": "name holds words. Which type holds text?"
     },

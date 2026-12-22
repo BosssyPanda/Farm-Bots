@@ -2,7 +2,7 @@
   "id": "A3.2.4/predict",
   "kind": "predict",
   "concept": "A3.2.4",
-  "title": "Many Rows, One Patch",
+  "title": "Many Rows, 1 Patch",
   "mode": "read",
   "goal": "This query lists the harvests whose foreign key patch_id is 1.",
   "question": {

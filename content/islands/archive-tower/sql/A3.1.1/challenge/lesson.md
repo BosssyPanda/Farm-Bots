@@ -7,7 +7,7 @@ The column `patch_id` is a foreign key: it holds the `id` of a patch. The Archiv
 Write 2 statements, each ending with a semicolon:
 
 1. Add a Corn harvest on day 12 with 40 bushels. It belongs to patch 2.
-2. Rename the patch Low Meadow to Fern Hollow.
+2. Rename the patch Low Meadow to Fern Hollow. Pick the patch by its name.
 
 The name of a patch is stored once, in the patch table, so renaming it takes 1 UPDATE and 1 row. Every harvest of that patch shows the new name through its link.
 

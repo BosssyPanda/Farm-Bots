@@ -5,10 +5,10 @@
   "title": "Write a View",
   "mode": "write",
   "orderBy": [],
-  "goal": "Write a view named big_patch. It shows the name and acres of every patch with more than 8 acres.",
+  "goal": "Write a view named big_patch. It shows the name and acres of every patch with more than 6 acres.",
   "hints": [
     "CREATE VIEW names the view. AS comes next, then the query the view saves.",
-    "The query selects name and acres from patch, and keeps the rows where acres is more than 8.",
+    "The query selects name and acres from patch, and keeps the rows where acres is more than 6.",
     "CREATE VIEW big_patch AS\nSELECT ________, ________\nFROM patch\nWHERE acres > ________"
   ]
 }

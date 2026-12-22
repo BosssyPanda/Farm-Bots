@@ -2,7 +2,7 @@
   "id": "A3.2.3/watch",
   "kind": "watch",
   "concept": "A3.2.3",
-  "title": "One Type for Each Column",
+  "title": "1 Type for Each Column",
   "mode": "write",
   "goal": "Every column holds 1 type of data. Watch a table get a type for each column, then watch 1 row that fits them.",
   "beats": [

@@ -9,4 +9,4 @@ An entity relationship diagram, or ER diagram, shows a database as a picture:
 
 The Archive keeps 3 tables. `patch` lists the patches, and `helper` lists Bossy's helpers. Many helpers work on many patches, so a third table, `shift`, links them: each row of `shift` is 1 helper on 1 patch on 1 day. A table like this is a link table, and it holds a foreign key for each side.
 
-Write a query that shows each patch name with the name of each helper who worked on it. One row for each shift.
+Write a query that shows each patch name with the name of each helper who worked on it. 1 row for each shift.

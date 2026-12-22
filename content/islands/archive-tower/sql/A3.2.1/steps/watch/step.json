@@ -55,11 +55,11 @@
   "beats": [
     {
       "mark": "SELECT sql",
-      "say": "The Archive keeps the text that built each table. The column sql holds that text."
+      "say": "SELECT asks for a column. Here it is the column sql, which holds the text that built each table."
     },
     {
       "mark": "FROM sqlite_master",
-      "say": "sqlite_master is the Archive's own list of its tables. Every table has a row in it."
+      "say": "FROM names the table to read. sqlite_master is the Archive's own list of its tables, with a row for each."
     },
     {
       "mark": "WHERE name = 'harvest'",

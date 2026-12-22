@@ -5,7 +5,7 @@
   "title": "Write 3 Transactions",
   "mode": "write",
   "orderBy": [],
-  "goal": "Write 3 transactions that follow the 3 notes in the box. Keep jobs 1 and 3, and cancel job 2.",
+  "goal": "Write 3 transactions that follow the 3 notes in your code. Keep jobs 1 and 3, and cancel job 2.",
   "hints": [
     "Each job is its own transaction: BEGIN, 2 UPDATE statements, then COMMIT to keep it or ROLLBACK to cancel it.",
     "Jobs 1 and 3 end with COMMIT. Job 2 ends with ROLLBACK, so barns 2 and 3 do not change.",

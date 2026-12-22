@@ -35,7 +35,7 @@
   },
   "hints": [
     "Each job is its own transaction. A job that is cancelled leaves nothing behind, so it needs the word that undoes it.",
-    "Job 1 has 3 steps: add the barn, take 15 bushels out of barn 1, and put 15 bushels into the new barn. Put all 3 between BEGIN and COMMIT.",
+    "Job 1 has 2 steps: take 15 bushels out of barn 1, and add the barn Pond Barn with 15 bushels. Put both between BEGIN and COMMIT.",
     "BEGIN;\nINSERT INTO barn (name, bushels) VALUES ('Pond Barn', ________);\nUPDATE barn SET bushels = bushels - ________ WHERE id = 1;\nCOMMIT;"
   ]
 }

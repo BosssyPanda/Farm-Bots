@@ -5,7 +5,7 @@
   "title": "Move the Crop Prices",
   "mode": "write",
   "orderBy": [],
-  "goal": "Write 3 statements that move the crop prices out of farm_book. Make the table crop_info with the columns crop and price, copy each crop once, then drop crop_price from farm_book.",
+  "goal": "Write 3 statements that move the crop prices out of farm_book. Make crop_info with the key crop (TEXT) and price (INTEGER), copy each crop once, then drop crop_price from farm_book.",
   "hints": [
     "You need CREATE TABLE for the new table, INSERT with SELECT DISTINCT to copy the rows, and ALTER TABLE to drop the column. End each with a semicolon.",
     "The key of crop_info is crop. Copy crop and crop_price from farm_book.",

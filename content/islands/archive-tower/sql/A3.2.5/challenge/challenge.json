@@ -1,6 +1,6 @@
 {
   "id": "same-fact-everywhere",
-  "title": "One Fact in Every Row",
+  "title": "1 Fact in Every Row",
   "goal": "Update the Corn price and the Creek Bend acres in every row that holds them.",
   "mode": "write",
   "ib": {

@@ -8,4 +8,4 @@ The season is over, and the books need 3 changes:
 2. Double the bushels of every Pumpkin harvest.
 3. Delete every Wheat harvest.
 
-Write 3 statements, each ending with a semicolon. UPDATE and DELETE always need a WHERE line, or they change every row.
+Write 3 statements, each ending with a semicolon. Without a WHERE line, UPDATE and DELETE change every row.

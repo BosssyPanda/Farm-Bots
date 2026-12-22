@@ -4,7 +4,7 @@
   "concept": "A3.2.3",
   "title": "Fix the Value",
   "mode": "write",
-  "goal": "The price column holds numbers, but Bossy wrote the price of Corn as words in quotes. Fix the INSERT so the price is a number.",
+  "goal": "The price column holds numbers, but Bossy wrote the price of Corn as words in quotes. Fix the INSERT so the price is the number 2.75.",
   "symptom": "The Archive says crop.price holds REAL values, and TEXT does not fit.",
   "bugLines": [
     3

@@ -11,4 +11,4 @@ The season is starting, and the Archive needs 3 changes:
 2. Add the barn Red Barn.
 3. Add a column `barn_id` to the table `patch`. It is a whole number.
 
-Write 3 statements, each ending with a semicolon. Two of them are DDL, and one is DML.
+Write 3 statements, each ending with a semicolon. 2 of them are DDL, and 1 is DML.

@@ -28,7 +28,7 @@
   "beats": [
     {
       "mark": "BEGIN;",
-      "say": "BEGIN starts a transaction: a group of steps that count as 1 job. Moving bushels takes 2 steps, one out of a barn and one into another."
+      "say": "BEGIN starts a transaction: a group of steps that count as 1 job. Moving bushels takes 2 steps: 1 out of a barn and 1 into another."
     },
     {
       "mark": "bushels = bushels - 30",
@@ -36,7 +36,7 @@
     },
     {
       "mark": "bushels = bushels + 30",
-      "say": "Step 2 puts the 30 bushels into barn 2. A transaction is all or nothing: both steps happen, or none. That is atomicity, the A of ACID."
+      "say": "Step 2 puts the 30 bushels into barn 2. A transaction is all or nothing: both steps happen, or none. That is atomicity, the A of ACID: the 4 promises of a transaction."
     },
     {
       "mark": "COMMIT;",

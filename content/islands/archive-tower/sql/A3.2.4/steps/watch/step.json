@@ -55,11 +55,11 @@
   "beats": [
     {
       "mark": "SELECT *",
-      "say": "SELECT * shows every column of the answer. Every table has a primary key: the column id, whose value is different in every row, names that row."
+      "say": "SELECT * shows every column of the answer. The Archive keeps a list of the foreign keys of each table, and this query reads the list for harvest."
     },
     {
       "mark": "FROM pragma_foreign_key_list('harvest')",
-      "say": "The harvest table has 1 foreign key. The row says: the column patch_id (from) points at the column id (to) of the table patch (table). That pointer links the 2 tables."
+      "say": "The harvest table has 1 foreign key: the column patch_id (from) points at the column id (to) of the table patch (table). The column id is the primary key of patch."
     }
   ]
 }

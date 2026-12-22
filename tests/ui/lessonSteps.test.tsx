@@ -45,6 +45,18 @@ describe("answer checking", () => {
     expect(checkBlank(blank, "Equals").line).toBe("Listed first.");
     expect(checkBlank(blank, "EQUALS").line).toBe("Java is exact about capital letters.");
   });
+  it("spaces count only where Java needs them, as docs/content/steps.md promises", () => {
+    const next: LessonBlank = { accepted: ["mid + 1", "1 + mid"], wrong: [{ form: "mid - 1", reason: "That goes back." }], otherwise: "x" };
+    for (const typed of ["mid+1", "mid +1", " mid  +  1 ", "1+mid"]) expect(checkBlank(next, typed), typed).toMatchObject({ right: true });
+    expect(checkBlank(next, "mid-1")).toMatchObject({ right: false, line: "That goes back." });
+    expect(checkBlank(next, "MID+1")).toMatchObject({ right: false, line: "Java is exact about capital letters." });
+    const step: LessonBlank = { accepted: ["i++", "i += 1", "i = i + 1"], wrong: [], otherwise: "x" };
+    for (const typed of ["i=i+1", "i+=1", "i ++"]) expect(checkBlank(step, typed), typed).toMatchObject({ right: true });
+    for (const typed of ["i+ +", "i + = 1"]) expect(checkBlank(step, typed), typed).toMatchObject({ right: false });
+    const made: LessonBlank = { accepted: ["new int[5]", "a && !b", '"no rain"'], wrong: [], otherwise: "x" };
+    for (const typed of ["new int [ 5 ]", "a&&!b"]) expect(checkBlank(made, typed), typed).toMatchObject({ right: true });
+    for (const typed of ["newint[5]", "a & & !b", '"norain"']) expect(checkBlank(made, typed), typed).toMatchObject({ right: false });
+  });
   it("Fill is right only when every blank is", () => {
     expect(checkFill(BLANKS, ["moveEast", "CARROT"]).right).toBe(true);
     const wrong = checkFill(BLANKS, ["moveSouth", "CARROT"]);

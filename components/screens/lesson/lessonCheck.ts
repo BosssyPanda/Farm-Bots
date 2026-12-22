@@ -1,7 +1,7 @@
 /**
  * Answer checking for the lesson steps the browser runs (docs/design/step-screen-data.md on m1-foundation): pure, no stores.
- * Predict: right when the picked index equals the key. Fill: a typed form (trimmed at both ends) that equals an accepted form
- * exactly is right, case included; a listed wrong form shows its reason; a form that differs only in capitals, or that has
+ * Predict: right when the picked index equals the key. Fill: a typed form that equals an accepted form piece by piece is right,
+ * case included and spaces ignored where Java ignores them (docs/content/steps.md); a listed wrong form shows its reason; a form that differs only in capitals, or that has
  * brackets, a dot or a semicolon around an accepted name, shows its approved line (founder, 2026-12-22); any other text shows
  * the blank's "otherwise" line.
  */
@@ -27,10 +27,17 @@ export interface BlankCheck {
   readonly typed: string;
 }
 
+/** Java's own pieces: a name, a number, a text in quotes, an operator, any other sign. */
+const PIECE = /[\p{L}_$][\p{L}\p{N}_$]*|\d[\w.]*|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|>>>=|>>>|<<=|>>=|<<|>>|->|::|\+\+|--|&&|\|\||[-+*/%&|^!=<>]=|\S/gu;
+
+/** The text with 1 space between its pieces: mid+1 equals mid + 1, but i + + does not equal i++. */
+const pieces = (text: string): string => (text.match(PIECE) ?? []).join(" ");
+
 export function checkBlank(blank: LessonBlank, value: string): BlankCheck {
   const typed = value.trim();
-  if (blank.accepted.includes(typed)) return { right: true, line: null, typed };
-  const listed = blank.wrong.find((wrong) => wrong.form === typed);
+  const own = pieces(typed);
+  if (blank.accepted.some((form) => pieces(form) === own)) return { right: true, line: null, typed };
+  const listed = blank.wrong.find((wrong) => pieces(wrong.form) === own);
   if (listed !== undefined) return { right: false, line: listed.reason, typed };
   return { right: false, line: nearMiss(blank, typed) ?? blank.otherwise, typed };
 }
@@ -40,12 +47,12 @@ const WRAPPING = /^[()[\]{}.;]+|[()[\]{}.;]+$/g;
 
 /** The approved line for a typed form that is an accepted name in the wrong capitals or with wrapping; null for any other text. */
 function nearMiss(blank: LessonBlank, typed: string): string | null {
-  const lower = typed.toLowerCase();
-  if (blank.accepted.some((form) => form.toLowerCase() === lower)) return KIT_COPY.capitalsOnly;
+  const lower = pieces(typed).toLowerCase();
+  if (blank.accepted.some((form) => pieces(form).toLowerCase() === lower)) return KIT_COPY.capitalsOnly;
   const bare = typed.replace(WRAPPING, "");
   if (bare === typed || bare === "") return null;
-  const bareLower = bare.toLowerCase();
-  return blank.accepted.some((form) => form.toLowerCase() === bareLower) ? KIT_COPY.wrapped : null;
+  const bareLower = pieces(bare).toLowerCase();
+  return blank.accepted.some((form) => pieces(form).toLowerCase() === bareLower) ? KIT_COPY.wrapped : null;
 }
 
 export interface FillCheck {

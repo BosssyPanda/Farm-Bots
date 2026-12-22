@@ -30,11 +30,11 @@ function run(current: Save, query: string, seed: number, passed = true) {
 }
 
 describe("the registry with the SQL challenge", () => {
-  it("makes the challenge A3.3.2's gate challenge on Archive Tower, with the 6 steps in walk order", () => {
+  it("makes the challenge A3.3.2's gate challenge on Archive Tower, with the 7 steps in walk order", () => {
     expect(registry.gateOf.get("A3.3.2")).toBe(ID);
     expect(registry.islandOf.get(ID)).toBe("archive-tower");
     expect(registry.conceptsOf.get(ID)).toEqual(["A3.3.2"]);
-    expect(registry.stepsOf("A3.3.2")).toEqual(["watch", "predict", "tweak", "fill", "fix", "write"].map((kind) => `A3.3.2/${kind}`));
+    expect(registry.stepsOf("A3.3.2")).toEqual(["watch", "predict", "tweak", "watch-2", "fill", "fix", "write"].map((kind) => `A3.3.2/${kind}`));
   });
   it("leaves the Java objectives as they were", () => {
     const javaOnly = buildSqlRegistry(registryData, registryData.steps, []);

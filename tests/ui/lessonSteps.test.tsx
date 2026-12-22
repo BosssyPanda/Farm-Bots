@@ -143,7 +143,7 @@ describe("what to click (founder answer line 180)", () => {
 describe("Bossy acts out a Watch (founder answer line 183)", () => {
   it("every Home Farm Watch step carries a replayable run whose frames line up with its lit lines", async () => {
     const watches = Object.values(await islandLessons("home-farm")).flatMap((lesson) => lesson.steps.filter((step) => step.kind === "watch"));
-    expect(watches.length).toBe(13);
+    expect(watches.length).toBe(24);
     for (const step of watches) {
       expect(step.run, step.id).not.toBeNull();
       expect(step.frameLines?.length, step.id).toBe(step.run?.frames.length);

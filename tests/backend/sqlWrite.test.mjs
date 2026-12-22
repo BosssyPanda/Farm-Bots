@@ -211,7 +211,7 @@ describe("the A3.3.3 content", () => {
   it("is generated with its mode and its diagram, and the topic has no tables of its own", () => {
     const generated = JSON.parse(renderSqlGenerated(ROOT, ISLAND));
     const concept = generated.concepts.find((c) => c.code === "A3.3.3");
-    expect(concept.steps.map((s) => s.id)).toEqual(["watch", "predict", "tweak", "fill", "fix", "write"].map((k) => `A3.3.3/${k}`));
+    expect(concept.steps.map((s) => s.id)).toEqual(["watch", "predict", "tweak", "watch-2", "fill", "fix", "write"].map((k) => `A3.3.3/${k}`));
     expect(concept.steps.every((s) => s.mode === "write")).toBe(true);
     expect(concept.challenge.mode).toBe("write");
     expect(concept.challenge.diagram.lines).toEqual([{ from: "harvest.patch_id", to: "patch.id" }]);
@@ -220,7 +220,7 @@ describe("the A3.3.3 content", () => {
   });
   it("every UPDATE and DELETE the walk shows has a WHERE, except the one the fix step starts from", () => {
     const dir = join(ROOT, "content/islands", ISLAND, "sql/A3.3.3");
-    const files = ["steps/watch/query.sql", "steps/predict/query.sql", "steps/tweak/reference.sql", "steps/fix/reference.sql", "steps/write/reference.sql", "challenge/reference.sql"];
+    const files = ["steps/watch/query.sql", "steps/predict/query.sql", "steps/tweak/reference.sql", "steps/watch-2/query.sql", "steps/fix/reference.sql", "steps/write/reference.sql", "challenge/reference.sql"];
     const texts = files.map((file) => [file, readFileSync(join(dir, file), "utf8")]);
     const fill = JSON.parse(renderSqlGenerated(ROOT, ISLAND)).concepts.find((c) => c.code === "A3.3.3").steps.find((s) => s.kind === "fill");
     texts.push(["fill reference", fill.reference]);

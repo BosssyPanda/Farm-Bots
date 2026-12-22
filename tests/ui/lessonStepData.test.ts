@@ -7,8 +7,8 @@ const STEPS: readonly LessonStep[] = Object.values(HOME_FARM).flatMap((lesson) =
 const SERVER = STEPS.filter((step) => step.server !== null);
 
 describe("every Home Farm step loads", () => {
-  it("63 steps, 26 of them server-run (12 Tweak, 2 Fix, 12 Write), and every peg has its step", () => {
-    expect(STEPS).toHaveLength(63);
+  it("74 steps with the 12 second examples, 26 of them server-run (12 Tweak, 2 Fix, 12 Write), and every peg has its step", () => {
+    expect(STEPS).toHaveLength(74);
     expect(SERVER).toHaveLength(26);
     expect(SERVER.filter((s) => s.kind === "tweak")).toHaveLength(12);
     expect(SERVER.filter((s) => s.kind === "fix")).toHaveLength(2);

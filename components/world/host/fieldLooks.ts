@@ -62,7 +62,7 @@ export interface FieldLooksParts {
   readonly field: () => LooksField | undefined;
 }
 
-/** Bossy hovers this high over the field while tiles are framed, so his body never stands over a pair. */
+/** Bossy hovers this high over the field while tiles are framed or missed, so his body never stands over a pair or a crop. */
 export const HOVER_METRES = 1;
 const HOVER_RATE = 5;
 
@@ -161,7 +161,8 @@ export function createFieldLooks(parts: FieldLooksParts): FieldLooks {
       else dropNumbers();
       if (usable && input.wrong !== null) layMissed(field, input.wrong);
       else dropMissed();
-      hoverGoal = input.resting && frames.length > 0 ? 1 : 0;
+      // He floats over the framed tiles and over the missed ones, so his body never stands on a frame, a pair or a crop.
+      hoverGoal = (input.resting && frames.length > 0) || missed !== null ? 1 : 0;
       hover = reduced ? hoverGoal : hover + (hoverGoal - hover) * Math.min(1, dt * HOVER_RATE);
       if (Math.abs(hoverGoal - hover) < 0.002) hover = hoverGoal;
       shrug.update(dt);

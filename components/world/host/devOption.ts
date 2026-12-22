@@ -58,6 +58,8 @@ const EXPECTED: Readonly<Record<string, { crop: string; tiles: ReadonlyArray<rea
 /** The four answers of Predict B2.3.1 (content/islands/home-farm/concepts/B2.3.1). */
 const DEFAULT_ASKED: ReadonlyArray<readonly [number, number]> = [[0, 0], [1, 0], [2, 0], [3, 0]];
 const MARKS_SECONDS = 3;
+/** The marks wait for the camera to stand still this long, so the pictures of the options share one view. */
+const CAMERA_CALM_SECONDS = 0.8;
 
 function isNumberOption(value: string): value is NumberOption {
   return value in NUMBER_OPTIONS;
@@ -88,23 +90,30 @@ function plotOf(raw: string | null): PlotSize | null {
 }
 
 function startNumbers(option: NumberOption, parts: DevOptionParts, asked: ReadonlyArray<readonly [number, number]>, plot: PlotSize | null): DevOption {
-  if (plot !== null) parts.setPlot(plot);
-  const field = requireField(parts.field);
-  const mesh = new Mesh(toGeometry(buildTileNumbers(option, field, asked).toArrays()), parts.world.materials.block);
-  mesh.name = `look-${option}`;
-  mesh.receiveShadow = true;
-  mesh.userData.noPick = true;
+  let mesh: Mesh | null = null;
+  // The replay driver tills the free plot when it first sees the step's empty clock, so a plot named in the address
+  // is laid on the first frame after that, and the numbers are built for the field that is then there.
+  const place = (): void => {
+    if (plot !== null) parts.setPlot(plot);
+    parts.world.presetField("clear");
+    mesh = new Mesh(toGeometry(buildTileNumbers(option, requireField(parts.field), asked).toArrays()), parts.world.materials.block);
+    mesh.name = `look-${option}`;
+    mesh.receiveShadow = true;
+    mesh.userData.noPick = true;
+    parts.scene.add(mesh);
+  };
   return {
     open() {
-      parts.world.presetField("clear");
-      parts.scene.add(mesh);
       parts.rig.pose("field", { instant: true });
+      if (plot === null) place();
     },
     update() {},
-    frame() {},
+    frame() {
+      if (plot !== null && mesh === null) place();
+    },
     free() {
-      mesh.removeFromParent();
-      mesh.geometry.dispose();
+      mesh?.removeFromParent();
+      mesh?.geometry.dispose();
     },
   };
 }
@@ -115,6 +124,12 @@ function missedTiles(challenge: string, clock: ReplayClock): MissedTile[] {
   return expected.tiles.filter(([x, y]) => clock.tileAt(x, y).crop !== expected.crop).map(([c, r]) => ({ c, r, crop: expected.crop }));
 }
 
+/** One number that changes whenever the camera moves. */
+function cameraReading(rig: Rig): number {
+  const { target, distance, azimuth, elevation } = rig.state;
+  return target[0] + target[1] + target[2] + distance + azimuth + elevation;
+}
+
 function startMissed(option: MissedOption, parts: DevOptionParts, challenge: string): DevOption {
   const marks: MissedMarks = createMissedMarks({ option, materials: parts.world.materials, tweens: parts.tweens, field: requireField(parts.field) });
   const shrug: Shrug = createShrug(parts.world.bossy.root, { reduced: parts.reduced });
@@ -122,6 +137,8 @@ function startMissed(option: MissedOption, parts: DevOptionParts, challenge: str
   (window as unknown as { __fbOpt: OptState }).__fbOpt = state;
   let firedFor: ReplayClock | null = null;
   let marksLeft = 0;
+  let calm = 0;
+  let seen = cameraReading(parts.rig);
   const off = parts.bus.on("run:start", () => {
     marks.clear();
     marksLeft = 0;
@@ -131,6 +148,9 @@ function startMissed(option: MissedOption, parts: DevOptionParts, challenge: str
       parts.scene.add(marks.group);
     },
     update(dt) {
+      const now = cameraReading(parts.rig);
+      calm = Math.abs(now - seen) < 1e-3 ? calm + dt : 0;
+      seen = now;
       shrug.update(dt);
       state.shrug = shrug.weight;
       if (marksLeft <= 0) return;
@@ -139,7 +159,7 @@ function startMissed(option: MissedOption, parts: DevOptionParts, challenge: str
     },
     frame(clock, passed) {
       const done = clock.frameCount > 0 && clock.index === clock.frameCount - 1;
-      if (!done || passed || firedFor === clock) return;
+      if (!done || passed || firedFor === clock || calm < CAMERA_CALM_SECONDS) return;
       firedFor = clock;
       const tiles = missedTiles(challenge, clock);
       marks.show(tiles);

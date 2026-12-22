@@ -15,8 +15,9 @@ export const NUMBER_OPTIONS = Object.freeze({
 });
 
 const INK = 'cream';
+const PAINT = 'white';
 const PEG = { post: 'timber', plate: 'plank_dark', postHeight: 0.26, plateHeight: 0.08, plateDepth: 0.62, gap: 0.22, px: 0.078, pz: 0.1 };
-const PAIR = { px: 0.068, pz: 0.088, maxWidth: 0.88, lift: 0.02, h: 0.02 };
+const PAIR = { px: 0.074, pz: 0.096, maxWidth: 0.88, lift: 0.02, h: 0.02 };
 const FRAME = { color: 'hat', height: 0.07 };
 
 function addPeg(builder, label, cx, cz) {
@@ -39,7 +40,7 @@ function addPair(builder, c, r, { x0, z0 }) {
   const label = `${c},${r}`;
   const px = Math.min(PAIR.px, PAIR.maxWidth / textColumns(label));
   const pz = px * (PAIR.pz / PAIR.px);
-  addPixelText(builder, label, { x: x0 + c + 0.5, z: z0 + r + 0.5, y: PAIR.lift, px, pz, h: PAIR.h, color: INK });
+  addPixelText(builder, label, { x: x0 + c + 0.5, z: z0 + r + 0.5, y: PAIR.lift, px, pz, h: PAIR.h, color: PAINT });
 }
 
 function addAskedTile(builder, field, [c, r]) {

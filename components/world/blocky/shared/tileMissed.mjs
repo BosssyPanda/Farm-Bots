@@ -16,8 +16,8 @@ export const MISSED_OPTIONS = Object.freeze({
   'missed-3': 'Outline and name flag',
 });
 
-const RING = { color: 'cream', y: 0.012, height: 0.08 };
-const GHOST = { opacity: 0.5, pale: 0.5, stage: 3 };
+const RING = { color: 'cream', y: 0.012, height: 0.09, thick: 0.105 };
+const GHOST = { opacity: 0.78, pale: 0.28, stage: 3 };
 const FLAG = { width: 0.9, depth: 0.36, thick: 0.03, centreY: 0.62, tilt: 0.7, postHeight: 0.58, px: 0.04, pz: 0.052 };
 
 function ringGeometry(tiles, field) {
@@ -30,7 +30,7 @@ function ringGeometry(tiles, field) {
 function flagGroup(material, crop, cx, cz) {
   const group = new THREE.Group();
   const post = new GeoBuilder();
-  post.box(-0.035, 0, -0.035, 0.035, FLAG.postHeight, 0.035, 'log');
+  post.box(-0.045, 0, -0.045, 0.045, FLAG.postHeight, 0.045, 'log');
   group.add(new THREE.Mesh(toGeometry(post.toArrays()), material));
   const board = new GeoBuilder();
   const w = Math.max(FLAG.width, textColumns(crop) * FLAG.px + 0.14);

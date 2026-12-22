@@ -12,7 +12,7 @@
     },
     {
       "mark": "WHERE bushels > 30",
-      "say": "A view stores the query, not the rows. Each time the view is read, the Archive runs the query again."
+      "say": "A virtual view stores the query, not the rows. Each time the view is read, the Archive runs the query again."
     },
     {
       "mark": "SELECT * FROM big_harvest",

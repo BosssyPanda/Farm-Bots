@@ -26,6 +26,8 @@ Write **@Override** above every override. If the name or the parameters do not m
 
 A different return type alone does not make an overload. The parameter list must differ.
 
+Why use them? Add a new tool class and the loop over the rack stays the same, so the code is reused. Overloading lets 1 name serve related jobs, so the code stays short.
+
 ### Worked example
 
 ```java

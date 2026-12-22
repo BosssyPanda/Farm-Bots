@@ -47,7 +47,13 @@ Each member has a fixed way of being written:
 | Method | name(parameter: type): returnType | + add(more: int): void |
 | Constructor | ClassName(parameter: type) | + Bucket() |
 
-A method that gives nothing back has the return type void. A line drawn between two boxes shows that the two classes are related, for example when one class uses the other.
+A method that gives nothing back has the return type void.
+
+Lines between boxes show how the classes are related:
+
+- A solid line with an empty triangle points from a subclass to its superclass. A subclass is a class built on another class.
+- A filled diamond at the whole means composition: the part cannot exist without the whole.
+- An empty diamond at the whole means aggregation: the part can exist on its own.
 
 Here is a plan for a small class, Bucket:
 
@@ -63,6 +69,8 @@ Here is a plan for a small class, Bucket:
 ```
 
 To turn the box into Java, write the attribute as a private variable and each method as a public method with the same name, parameters and return type. Designing on paper first lets you spot a missing attribute before you write any code.
+
+Try it. A Lamp keeps 1 yes or no value named lit. It can switch on and switch off. Draw its box on paper. Then check it: the name is Lamp, the attribute is - lit: boolean, and the methods are + on(): void and + off(): void.
 
 ### Worked example
 

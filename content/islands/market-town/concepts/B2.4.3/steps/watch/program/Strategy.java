@@ -1,5 +1,8 @@
 // A bubble sort traverses the array and compares each pair of neighbours.
 // It swaps them when the left price is higher. One traversal of the array is a pass.
+// 2 loops inside each other make about n * n compares. That is O(n squared) time.
+// It swaps in place with 1 temp, so it needs only 1 extra spot for any n. That is O(1) space.
+// It is simple to write, but slow for a long list.
 int[] prices = {5, 2, 9, 4};
 int n = prices.length;
 for (int pass = 0; pass < n - 1; pass++) {

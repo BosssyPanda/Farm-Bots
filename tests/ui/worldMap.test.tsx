@@ -29,6 +29,7 @@ vi.mock("@/lib/audio/bus", () => ({ getAudioBus: () => ({ playSfx: () => undefin
 vi.mock("@/components/screens/worldStage", () => import("./lib/worldStageMock"));
 vi.mock("@/components/world/islands/registry", () => import("./lib/registryMock"));
 vi.mock("@/lib/ui/run/kit", async (importOriginal) => (await import("./lib/kitMock")).kitModule(importOriginal));
+vi.mock("next/font/local", () => ({ default: (options: { readonly variable?: string }) => ({ className: "nf", variable: options.variable ?? "v", style: { fontFamily: "x" } }) }));
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
 vi.mock("@/components/world/map/mapCamera", () => ({ MAP_LABEL_BOX: { width: 148, height: 64, top: -16 }, MAP_EDGE_SPARE_PX: 16 }));
 

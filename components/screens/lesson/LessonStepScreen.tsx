@@ -189,7 +189,6 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
   useClipboardInsets(root, fold.folded);
   usePublishFieldView(step.id, step.plot);
   const gate = saveGate(useSaveSnapshot());
-  const bar = topBar(gate.kind === "ready" ? gate.save : null);
   // The sheet on the clipboard: the island's first greeting, else the topic's "Bossy explains" card (design.md change 3). The card
   // opens by itself before the first step of the topic while that step is not done, and again whenever the Lesson button is pressed.
   const card = useExplainCard(lesson.concept);
@@ -204,6 +203,11 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
   const server = step.server;
   const serverStep = useServerStep(step, island.id, gate.kind === "ready");
   const { run: runServer, solved: serverSolved } = serverStep;
+  // The XP and coins on the signs move with the answer: while a run is out they keep the save from before it (design.md change 7).
+  const liveSave = gate.kind === "ready" ? gate.save : null;
+  const [signSave, setSignSave] = useState(liveSave);
+  if (!serverStep.running && signSave !== liveSave) setSignSave(liveSave);
+  const bar = topBar(serverStep.running ? signSave : liveSave);
   // A compile error opens the tab of the file it is in.
   useErrorTab(step.files, null, null, serverStep.diagnostics, (name) => setChosenTab({ stepId: step.id, name }));
   // The short notes (founder sprint 2026-12-22): they wait while the save is read, and show until the player has done the thing once.

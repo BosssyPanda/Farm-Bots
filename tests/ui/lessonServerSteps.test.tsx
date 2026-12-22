@@ -5,6 +5,10 @@ import { LessonStepScreen } from "@/components/screens/lesson/LessonStepScreen";
 import { islandLessons } from "@/lib/ui/islandLessons";
 import type { Lesson } from "@/lib/ui/lessonSteps";
 import { createFixtureKit, type FixtureKit } from "@/lib/ui/run/kit";
+import { FarmModel, START_INDEX, farmModelOf } from "@/lib/sim/farmModel";
+import { FREE_PLOT_START } from "@/lib/sim/types";
+import { advancePlayback, attachPlayback, detachPlayback, playPlayback, seekPlayback } from "@/lib/stores/playback";
+import { markRunShown } from "@/lib/stores/runShown";
 import { setMotionOverride } from "@/lib/stores/settings";
 import { useSessionStore } from "@/lib/stores/session";
 import { renderWithKit as render } from "./lib/fixtureKitProvider";
@@ -245,6 +249,31 @@ describe("Bossy acts out the reply", () => {
     await waitFor(() => expect(useSessionStore.getState().stageReplay.key.startsWith(`step:${TWEAK}:`)).toBe(true));
     expect(useSessionStore.getState().stageReplay.run).not.toBeNull();
     expect(useSessionStore.getState().stageReplay.islandId).toBe("home-farm");
+  });
+
+  it("keeps the verdict and the plank's Running until the island has shown the run", async () => {
+    act(() => attachPlayback(new FarmModel([], FREE_PLOT_START)));
+    await act(async () => void show(TWEAK));
+    fireEvent.click(plank());
+    await waitFor(() => expect(useSessionStore.getState().stageReplay.key.startsWith(`step:${TWEAK}:`)).toBe(true));
+    const { run } = useSessionStore.getState().stageReplay;
+    if (run === null) throw new Error("the reply staged no run");
+    const clock = farmModelOf(run);
+    act(() => {
+      attachPlayback(clock);
+      seekPlayback(START_INDEX);
+      playPlayback();
+    });
+    expect(lines()).toHaveLength(0);
+    expect(plank().getAttribute("data-state")).toBe("running");
+    act(() => {
+      for (let ticks = 0; ticks < run.frames.length + 2; ticks += 1) advancePlayback(250);
+    });
+    expect(lines()).toHaveLength(0);
+    act(() => markRunShown(clock));
+    await settle();
+    expect(lines().length).toBeGreaterThan(0);
+    act(() => detachPlayback());
   });
 });
 

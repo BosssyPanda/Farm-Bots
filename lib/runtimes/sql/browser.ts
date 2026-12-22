@@ -1,0 +1,21 @@
+/*
+ * The browser's one SQL runner (AGENTS.md 5.7): a warm Web Worker made on the first request, with sql.js and its wasm
+ * file served by our own site (public/sql, copied at build by scripts/ui/copy-sql-wasm.mjs), never from another site.
+ * Nothing here runs until a database step or challenge asks: the screens import this module only then, so no SQL code
+ * reaches a page that has none.
+ */
+import { createSqlRunner, type SqlRunner } from "./runner";
+
+/** Where our own site serves sql-wasm.wasm. */
+export const WASM_URL = "/sql/sql-wasm.wasm";
+
+let runner: SqlRunner | null = null;
+
+/** The one runner of this page. */
+export function sqlRunner(): SqlRunner {
+  runner ??= createSqlRunner({
+    createWorker: () => new Worker(new URL("./worker.ts", import.meta.url), { type: "module" }) as unknown as ReturnType<Parameters<typeof createSqlRunner>[0]["createWorker"]>,
+    wasmUrl: WASM_URL,
+  });
+  return runner;
+}

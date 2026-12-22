@@ -97,8 +97,13 @@ function fresh(step: LessonStep): Work {
   return { stepId: step.id, picked: null, struck: [], values: Array.from({ length: count }, () => ""), states: Array.from({ length: count }, (): BlankState => "open"), wrongChecks: 0, lines: [], solved: false, lit: 0, played: false, beat: -1, timed: false };
 }
 
+/** What the step index needs of a lesson: its steps' ids in order (a Java lesson or a database one). */
+export interface WalkOf {
+  readonly steps: readonly { readonly id: string }[];
+}
+
 /** The first browser step the save has not finished (done or skipped); the first one while the save is read or when all are done. */
-function firstOpen(lesson: Lesson, records: Readonly<Record<string, { readonly done: boolean; readonly skipped: string | null } | undefined>> | null): number {
+function firstOpen(lesson: WalkOf, records: Readonly<Record<string, { readonly done: boolean; readonly skipped: string | null } | undefined>> | null): number {
   if (records === null) return 0;
   const index = lesson.steps.findIndex((step) => {
     const record = records[step.id];
@@ -108,11 +113,11 @@ function firstOpen(lesson: Lesson, records: Readonly<Record<string, { readonly d
 }
 
 /** The step the save says the player stopped on, if it is one of the lesson's browser steps. */
-function resumeIndex(lesson: Lesson, current: string | null | undefined): number {
+function resumeIndex(lesson: WalkOf, current: string | null | undefined): number {
   return current === null || current === undefined ? -1 : lesson.steps.findIndex((step) => step.id === current);
 }
 
-function useStepIndex(islandId: string, lesson: Lesson, stepParam: string | null): readonly [number, (index: number) => void] {
+export function useStepIndex(islandId: string, lesson: WalkOf, stepParam: string | null): readonly [number, (index: number) => void] {
   const snapshot = useSaveSnapshot();
   const gate = saveGate(snapshot);
   const named = stepParam === null ? -1 : lesson.steps.findIndex((step) => step.id === stepParam);

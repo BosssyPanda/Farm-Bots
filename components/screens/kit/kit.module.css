@@ -1463,6 +1463,9 @@
 .strip-head { display: flex; align-items: center; justify-content: space-between; height: 28px; padding: 0 10px; border-bottom: 2px dashed #CFC4AE; }
 .strip-rolled .strip-head { border-bottom: 0; }
 .strip-title { font: 600 14px/1 var(--display); color: #2B1D14; }
+/* a result slip (the database screen): a clean paper table in the strip, no ruled lines */
+.strip[data-slip] .strip-body { padding: 4px 10px 10px; background-image: none; font: 600 calc(16px * var(--ts))/calc(24px * var(--ts)) var(--mono); }
+.strip-count { font: 600 calc(13px * var(--ts))/1 var(--sans); color: #6B5A4A; }
 .strip-toggle { height: 24px; padding: 0 8px; border: 2px solid #2B1D14; border-radius: 3px; background-color: #FAF4E6; font: 600 12px/1 var(--display); color: #2B1D14; cursor: pointer; pointer-events: auto; }
 .strip-toggle:hover { background-color: #EADFC8; }
 .strip-body {

@@ -6,7 +6,7 @@
 import { useEffect, useRef, type ReactElement } from "react";
 import { CODE_AREA_CLASS } from "@/components/screens/kit/CodeClipboard";
 import { blankName, KIT_COPY } from "@/components/screens/kit/copy";
-import { hang, tokenizeLine } from "@/components/screens/kit/highlight";
+import { hang, tokenizeLine, type Token } from "@/components/screens/kit/highlight";
 import styles from "@/components/screens/kit/kit.module.css";
 import { cx } from "@/lib/ui/cx";
 import type { LessonBlank } from "@/lib/ui/lessonSteps";
@@ -17,6 +17,8 @@ const s = styles;
 export type BlankState = "open" | "ok" | "bad";
 
 export interface LessonCodeProps {
+  /** The line colouring; Java unless the database screen gives its own. */
+  readonly tokenize?: (line: string) => readonly Token[];
   readonly fileName: string;
   readonly code: string;
   /** The 1-based line lit now (Watch); null for none. */
@@ -37,15 +39,15 @@ export interface LessonCodeProps {
   } | null;
 }
 
-function Tokens({ text }: { readonly text: string }): ReactElement {
+function Tokens({ text, tokenize }: { readonly text: string; readonly tokenize: (line: string) => readonly Token[] }): ReactElement {
   return (
     <>
-      {tokenizeLine(text).map((token, k) => (token.kind === null ? token.text : <span key={k} className={s[token.kind]}>{token.text}</span>))}
+      {tokenize(text).map((token, k) => (token.kind === null ? token.text : <span key={k} className={s[token.kind]}>{token.text}</span>))}
     </>
   );
 }
 
-export function LessonCode({ fileName, code, litLine, watchTag = null, blanks }: LessonCodeProps): ReactElement {
+export function LessonCode({ fileName, code, litLine, watchTag = null, blanks, tokenize = tokenizeLine }: LessonCodeProps): ReactElement {
   const rows = splitBlanks(code);
   const area = useRef<HTMLDivElement>(null);
   const typing = blanks !== null && !blanks.locked;
@@ -61,7 +63,7 @@ export function LessonCode({ fileName, code, litLine, watchTag = null, blanks }:
             <span className={s.no} aria-hidden="true">{index + 1}</span>
             <code className={s.tx} style={hang(code.split("\n")[index] ?? "")}>
               {pieces.map((piece, k) => {
-                if (piece.kind === "text") return <Tokens key={k} text={piece.text} />;
+                if (piece.kind === "text") return <Tokens key={k} text={piece.text} tokenize={tokenize} />;
                 if (blanks === null) return <span key={k}>________</span>;
                 const at = piece.index + (blanks.base ?? 0);
                 const def = blanks.defs[at];

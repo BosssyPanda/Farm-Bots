@@ -67,6 +67,17 @@ export function parseEdit(marked) {
   return { text: before + token + after, start: before.length, end: before.length + token.length, token };
 }
 
+/**
+ * The order players meet the database topics (founder 2026-12-22, "Reading first"): the only place this order is written.
+ * Every generated file and the lesson list follow it. A topic not named here comes after these, by code.
+ */
+export const LESSON_ORDER = Object.freeze(["A3.1.1", "A3.3.2", "A3.3.3", "A3.3.1", "A3.2.3", "A3.2.4", "A3.2.2", "A3.2.1", "A3.2.5", "A3.2.6", "A3.2.7", "A3.3.4", "A3.3.5", "A3.3.6"]);
+
+function orderRank(code) {
+  const at = LESSON_ORDER.indexOf(code);
+  return at === -1 ? LESSON_ORDER.length : at;
+}
+
 /** Loads one island's SQL content. Never throws for bad content: every problem is in `errors`, prefixed with its file. */
 export function loadSql(root, island) {
   const errors = [];
@@ -104,6 +115,7 @@ export function loadSql(root, island) {
     }
     concepts.push(loaded);
   }
+  concepts.sort((a, b) => orderRank(a.code) - orderRank(b.code) || (a.code < b.code ? -1 : 1));
   return { island, database, concepts, errors };
 }
 
@@ -709,9 +721,31 @@ export function renderSqlGenerated(root, island) {
   return `${JSON.stringify({ v: 1, island, database: content.database, concepts }, null, 2)}\n`;
 }
 
+/**
+ * The slim registry input of every island's SQL: only ids and IB codes, no query and no answer. The client's registry reads it
+ * (lib/runtimes/sql/progress.ts, lib/game/catalogRegistry.ts), so the save knows the SQL steps and challenges.
+ */
+export function renderSqlRegistry(root = ROOT) {
+  const islands = sqlIslands(root).map((island) => {
+    const content = loadSql(root, island);
+    if (content.errors.length > 0) throw new Error(content.errors.map((e) => `content:gen: ${e}`).join("\n"));
+    return {
+      island,
+      concepts: content.concepts.map((concept) => ({
+        code: concept.code,
+        steps: concept.steps.map((s) => ({ id: s.id })),
+        challenge: concept.challenge === null ? null : { id: concept.challenge.id, ib: { primary: concept.challenge.ib.primary, secondary: concept.challenge.ib.secondary ?? [] } },
+      })),
+    };
+  });
+  return `${JSON.stringify({ v: 1, islands }, null, 2)}\n`;
+}
+
 /** Every generated SQL file this repo should have: [relative path, text]. */
 export function sqlOutputs(root = ROOT) {
-  return sqlIslands(root).map((island) => [`${GENERATED_DIR}/${island}.generated.json`, renderSqlGenerated(root, island)]);
+  const islands = sqlIslands(root);
+  if (islands.length === 0) return [];
+  return [...islands.map((island) => [`${GENERATED_DIR}/${island}.generated.json`, renderSqlGenerated(root, island)]), [`${GENERATED_DIR}/registry.generated.json`, renderSqlRegistry(root)]];
 }
 
 function writeAtomic(file, text) {

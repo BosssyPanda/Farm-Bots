@@ -20,6 +20,7 @@ import { isComingSoon } from "@/lib/ui/availability";
 import { challengeParamOf, stepParamOf } from "@/lib/ui/kit/challengeParam";
 import { islandCards } from "@/lib/ui/islandCards";
 import { islandLessons } from "@/lib/ui/islandLessons";
+import { islandSql } from "@/lib/ui/sqlLessons";
 import { openIslandIds } from "@/lib/ui/openIslands";
 
 interface IslandPageProps {
@@ -44,6 +45,11 @@ export default async function IslandPage({ params, searchParams }: IslandPagePro
   const island = await islandFromParams(params);
   const open = openIslandIds();
   if (isComingSoon(island, open)) return <ComingSoonView island={island} />;
-  if (open.includes(island.id)) return <KitIslandPage island={island} kitKind="live" lessons={await islandLessons(island.id)} cards={await islandCards(island.id)} challengeParam={challengeParamOf(await searchParams)} stepParam={stepParamOf(await searchParams)} />;
+  if (open.includes(island.id)) {
+    // The island's database topics (Archive Tower) join its lessons and challenges, in the order the content tool writes.
+    const sql = await islandSql(island.id);
+    const lessons = { ...(await islandLessons(island.id)), ...sql.lessons };
+    return <KitIslandPage island={island} kitKind="live" lessons={lessons} cards={await islandCards(island.id)} sqlChallenges={sql.challenges} challengeParam={challengeParamOf(await searchParams)} stepParam={stepParamOf(await searchParams)} />;
+  }
   return <IslandScreen island={island} />;
 }

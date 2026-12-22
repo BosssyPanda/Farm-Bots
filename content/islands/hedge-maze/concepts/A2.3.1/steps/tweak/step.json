@@ -1,0 +1,44 @@
+{
+  "id": "A2.3.1/tweak",
+  "kind": "tweak",
+  "concept": "A2.3.1",
+  "title": "Time Left on a Lease",
+  "wrapper": "none",
+  "goal": "The method leaseLeft should return how many minutes a dynamic address stays valid. It returns too many. Change 1 sign.",
+  "hints": [
+    "Look at the line that sets left. Minutes that are used up are no longer left. Which sign takes a number away?"
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "leaseLeft",
+      "params": [
+        "int",
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int",
+          "min": 60,
+          "max": 120
+        },
+        {
+          "kind": "int",
+          "min": 1,
+          "max": 50
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  }
+}

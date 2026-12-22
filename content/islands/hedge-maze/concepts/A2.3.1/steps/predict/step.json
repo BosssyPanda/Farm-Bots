@@ -1,0 +1,57 @@
+{
+  "id": "A2.3.1/predict",
+  "kind": "predict",
+  "concept": "A2.3.1",
+  "title": "Find the Port",
+  "wrapper": "none",
+  "goal": "The method natPort acts as a router that hides hosts behind 1 public address. The farm calls it with hosts {12, 7, 30, 19} and host 30.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "natPort",
+    "params": [
+      "int[]",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        12,
+        7,
+        30,
+        19
+      ],
+      30
+    ]
+  },
+  "question": {
+    "text": "What does natPort return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "30",
+        "value": 30,
+        "slip": "30 is the host itself. The router returns a public port, not the host number."
+      },
+      {
+        "text": "5002",
+        "value": 5002
+      },
+      {
+        "text": "5003",
+        "value": 5003,
+        "slip": "5003 counts from 1. The first host gets 5000, so the third host gets 5002."
+      },
+      {
+        "text": "-1",
+        "value": -1,
+        "slip": "-1 means the host is not in the list. 30 is the third host in hosts."
+      }
+    ]
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "id": "A2.3.1/write",
+  "kind": "write",
+  "concept": "A2.3.1",
+  "title": "Count the Addresses",
+  "wrapper": "none",
+  "goal": "The method addressCount returns how many addresses bits bits can make. Each extra bit doubles the number. Write 1 line inside the loop.",
+  "hints": [
+    "With 0 bits there is 1 address. Each bit you add gives every address 2 versions: one that ends in 0 and one that ends in 1.",
+    "Inside the loop, give count a new value that is twice the old value.",
+    "count = count ________ 2;"
+  ],
+  "features": [],
+  "maxLines": 3,
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "addressCount",
+      "params": [
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int",
+          "min": 2,
+          "max": 10
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  },
+  "fakes": [
+    {
+      "name": "adds-2",
+      "why": "Adds 2 for each bit instead of doubling, so the count grows too slowly.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "triples",
+      "why": "Multiplies by 3 for each bit instead of 2.",
+      "fails": "matches-goal"
+    }
+  ]
+}

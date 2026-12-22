@@ -84,7 +84,7 @@ export function plainSheet(state: ScreenState): readonly SheetTable[] {
 }
 
 /** The read run's marks: the rows the result was made from, by table; null or a missing table marks nothing. */
-export function usedSheet(state: ScreenState, used: SqlUsedRows | null | undefined): { readonly tables: readonly SheetTable[]; readonly marked: boolean } {
+export function usedSheet(state: ScreenState, used: SqlUsedRows | null | undefined): { readonly tables: readonly SheetTable[]; readonly marked: boolean; readonly usedNone?: boolean } {
   if (used === null || used === undefined) return { tables: plainSheet(state), marked: false };
   let marked = false;
   const tables = sources(state).map((source): SheetTable => {
@@ -94,7 +94,7 @@ export function usedSheet(state: ScreenState, used: SqlUsedRows | null | undefin
     if (set.size > 0) marked = true;
     return { name: source.name, view: source.view, columns: source.columns, rows: source.rows.map((cells, index) => ({ cells, mark: set.has(index) ? ("used" as const) : null, changed: [] })), dropped: false };
   });
-  return { tables, marked };
+  return { tables, marked, usedNone: !marked };
 }
 
 /** Matches the rows of one table before and after: for each initial row the index of its row after, or -1 (removed). */
@@ -199,8 +199,8 @@ function stageTable(table: SheetTable): SqlStageTable {
 }
 
 /** The picture for the island's floor: these tables, these marks. */
-export function stageView(run: number, tables: readonly SheetTable[], win: SqlStageView["win"]): SqlStageView {
-  return { run, tables: tables.map(stageTable), win };
+export function stageView(run: number, tables: readonly SheetTable[], win: SqlStageView["win"], usedNone = false): SqlStageView {
+  return usedNone ? { run, tables: tables.map(stageTable), win, usedNone: true } : { run, tables: tables.map(stageTable), win };
 }
 
 /** The line under the query after a run that read: which rows were used and how many came out. */

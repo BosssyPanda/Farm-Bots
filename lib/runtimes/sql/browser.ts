@@ -16,6 +16,8 @@ export function sqlRunner(): SqlRunner {
   runner ??= createSqlRunner({
     createWorker: () => new Worker(new URL("./worker.ts", import.meta.url), { type: "module" }) as unknown as ReturnType<Parameters<typeof createSqlRunner>[0]["createWorker"]>,
     wasmUrl: WASM_URL,
+    // The player never waits longer than this on "Bossy is getting the tables": then the failed start and Try again.
+    startMs: 8_000,
   });
   return runner;
 }

@@ -19,6 +19,8 @@ interface Marked {
   readonly tables: readonly SheetTable[];
   readonly marked: boolean;
   readonly legend: boolean;
+  /** A read run known to have used no row: the floor fades everything, and so does the sheet. */
+  readonly usedNone?: boolean;
 }
 
 export interface Board {
@@ -101,15 +103,17 @@ export function useSqlBoard(database: SqlDatabaseDef, mode: SqlMode, reduced: bo
         const changed = changedSheet(start, state);
         next = { ...changed, legend: changed.marked };
       } else {
-        next = { ...usedSheet(start, response.used), legend: false };
+        const used = usedSheet(start, response.used);
+        // A known empty list (no row used) fades every row; an unknown one (null) marks nothing.
+        next = { ...used, marked: used.marked || used.usedNone === true, legend: false };
       }
       setMarked(next);
       const shown = result !== null && result.columns.length > 0 ? result : null;
       setSlip(shown);
-      setLine(mode === "read" && shown !== null ? (next.marked ? `${SQL_COPY.usedGlowing} ${rowsCameOut(shown.rowCount)}` : rowsCameOut(shown.rowCount)) : null);
+      setLine(mode === "read" && shown !== null ? (next.marked && next.usedNone !== true ? `${SQL_COPY.usedGlowing} ${rowsCameOut(shown.rowCount)}` : rowsCameOut(shown.rowCount)) : null);
       run.current += 1;
       const number = run.current;
-      useSqlStage.getState().show(stageView(number, next.tables, win));
+      useSqlStage.getState().show(stageView(number, next.tables, win, next.usedNone === true));
       await waitShown(number, reduced);
     },
     [mode, reduced],
@@ -117,10 +121,10 @@ export function useSqlBoard(database: SqlDatabaseDef, mode: SqlMode, reduced: bo
 
   if (failure !== null) throw failure;
   const sheet: SheetState =
-    probe.kind === "loading" || marked === null
-      ? { kind: "loading" }
-      : probe.kind === "failed"
-        ? { kind: "failed", message: probe.message, retry: () => { setProbe({ kind: "loading" }); setAttempt((n) => n + 1); } }
+    probe.kind === "failed"
+      ? { kind: "failed", message: probe.message, retry: () => { setProbe({ kind: "loading" }); setAttempt((n) => n + 1); } }
+      : probe.kind === "loading" || marked === null
+        ? { kind: "loading" }
         : { kind: "ready", tables: marked.tables, marked: marked.marked, legend: marked.legend };
   return { sheet, slip, line, ready: probe.kind === "ready", present };
 }

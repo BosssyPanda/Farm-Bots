@@ -22,6 +22,9 @@
   color: #2B1D14;
   pointer-events: auto;
 }
+.sheet { transition: transform 0.35s ease, opacity 0.25s ease; }
+.sheet[data-away='true'] { transform: translateX(-120%); opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .sheet { transition: none; } }
 .sheet-clip {
   position: absolute;
   top: -12px;
@@ -81,7 +84,7 @@
 .slip-more { margin: 4px 0 0; font: 600 calc(13px * var(--ts, 1))/calc(18px * var(--ts, 1)) var(--sans); color: #6B5A4A; }
 
 /* lines under the query */
-.line { margin: 6px 0 0; padding: 0 14px; font: 600 calc(14px * var(--ts, 1))/calc(20px * var(--ts, 1)) var(--sans); color: #2B1D14; }
+.line { margin: 6px 0 0; padding: 0; font: 600 calc(14px * var(--ts, 1))/calc(20px * var(--ts, 1)) var(--sans); color: #2B1D14; }
 .beat { margin: 0 0 6px; padding: 8px 12px; background: #FFF3C4; border: 2px solid #2B1D14; border-radius: 4px; font: 600 calc(14px * var(--ts, 1))/calc(20px * var(--ts, 1)) var(--sans); color: #2B1D14; }
 
 /* a diagram of the tables */
@@ -96,3 +99,6 @@
 .wrap-out[data-more='true']::after { content: ''; pointer-events: none; position: absolute; top: 0; right: 0; bottom: 0; width: 16px; background: linear-gradient(90deg, rgba(43, 29, 20, 0), rgba(43, 29, 20, 0.38)); }
 /* the sheet has more below: a soft fade over a cut row */
 .sheet-body[data-more='true']::after { content: ''; pointer-events: none; position: sticky; display: block; bottom: 0; height: 26px; margin-top: -26px; background: linear-gradient(180deg, rgba(250, 244, 230, 0), #FAF4E6 90%); }
+
+/* the tables card shows only when its tables are ready (or when the start failed and says so) */
+.sheet[data-state='loading'] { visibility: hidden; }

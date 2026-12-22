@@ -84,6 +84,8 @@ export interface SqlChallengeDef {
   readonly mode: SqlMode;
   readonly diagram: SqlDiagram | null;
   readonly orderBy: readonly OrderKey[];
+  /** SQL words the query must hold for a pass (upper case); absent: none. */
+  readonly needs?: readonly string[];
   readonly hints: readonly string[];
   readonly briefing: string;
   readonly starter: string;
@@ -109,7 +111,10 @@ const loaded = new Map<string, Promise<SqlIslandDef>>();
 export function loadSqlIsland(island: string): Promise<SqlIslandDef> {
   let promise = loaded.get(island);
   if (promise === undefined) {
-    promise = (import(`../content/sql/${island}.generated.json`) as Promise<{ default: unknown }>).then((module) => module.default as SqlIslandDef);
+    const download = (import(`../content/sql/${island}.generated.json`) as Promise<{ default: unknown }>).then((module) => module.default as SqlIslandDef);
+    // A download that never answers is a failed one after 10 s, so the screen says so and offers Try again.
+    const limit = new Promise<never>((_, reject) => setTimeout(() => reject(new Error("The database lessons took too long to load.")), 10_000));
+    promise = Promise.race([download, limit]);
     loaded.set(island, promise);
     // A failed download can be tried again.
     promise.catch(() => loaded.delete(island));
@@ -141,4 +146,11 @@ export function findChallenge(def: SqlIslandDef, challengeId: string): { readonl
     if (concept.challenge !== null && concept.challenge.id === challengeId) return { concept, challenge: concept.challenge, database: concept.database ?? def.database };
   }
   return null;
+}
+
+/** The first of `needs` the query does not hold: comments and text in quotes do not count, capital letters do. Null when all are there. */
+export function missingWord(query: string, needs: readonly string[] | undefined): string | null {
+  if (needs === undefined) return null;
+  const bare = query.replace(/--.*$/gm, " ").replace(/\/\*[\s\S]*?\*\//g, " ").replace(/'(?:[^']|'')*'/g, " ");
+  return needs.find((word) => !new RegExp(`\\b${word}\\b`).test(bare)) ?? null;
 }

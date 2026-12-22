@@ -145,6 +145,8 @@ export function SqlLessonScreen({ island, lesson, stepParam, onChallenge, challe
       advance={advance}
       onNextChallenge={null}
       onLesson={null}
+      concept={lesson.concept}
+      autoCard={index === 0}
     />
   );
 }
@@ -156,9 +158,11 @@ export interface SqlChallengeScreenProps {
   readonly onNext: (() => void) | null;
   /** The Lesson button's action; null when the topic has no lesson. */
   readonly onLesson: (() => void) | null;
+  /** The topic the challenge teaches (its card). */
+  readonly concept: string;
 }
 
-export function SqlChallengeScreen({ island, challenge, onNext, onLesson }: SqlChallengeScreenProps): ReactElement {
+export function SqlChallengeScreen({ island, challenge, onNext, onLesson, concept }: SqlChallengeScreenProps): ReactElement {
   const [state, retry] = useIslandDef(island.id);
   const { id } = challenge;
   useEffect(() => keepChallengeId(island.id, id), [island.id, id]);
@@ -166,6 +170,6 @@ export function SqlChallengeScreen({ island, challenge, onNext, onLesson }: SqlC
   const found = findChallenge(state.def, id);
   if (found === null) throw new Error(`the database content has no challenge "${id}"`);
   return (
-    <SqlTaskScreen key={id} island={island} database={found.database} id={id} kind="challenge" goal={found.challenge.goal} step={null} challenge={found.challenge} walk={null} afterTag="" last={false} advance={() => undefined} onNextChallenge={onNext} onLesson={onLesson} />
+    <SqlTaskScreen key={id} island={island} database={found.database} id={id} kind="challenge" goal={found.challenge.goal} step={null} challenge={found.challenge} walk={null} afterTag="" last={false} advance={() => undefined} onNextChallenge={onNext} onLesson={onLesson} concept={concept} autoCard={false} />
   );
 }

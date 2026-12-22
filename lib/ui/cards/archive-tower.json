@@ -1,1 +1,869 @@
-[{"topic":"B2.5.1","title":"Reading a file","code":["int crates = in.nextInt();","drone.plant(Crop.WHEAT);","drone.moveEast();"],"parts":[{"part":"int crates","say":"Keeps the number of crates of 1 harvest.","marks":[[0,0,10]],"bracket":null},{"part":"in.nextInt()","say":"in is a Scanner: it reads a file. Each call gives the next whole number.","marks":[[0,13,25]],"bracket":null},{"part":"drone.plant(Crop.WHEAT);","say":"Bossy plants 1 wheat for the number just read.","marks":[[1,0,24]],"bracket":null},{"part":"drone.moveEast();","say":"Then 1 tile east, ready for the next number.","marks":[[2,0,17]],"bracket":null}]}]
+[
+ {
+  "topic": "B2.5.1",
+  "title": "Reading a file",
+  "code": [
+   "int crates = in.nextInt();",
+   "drone.plant(Crop.WHEAT);",
+   "drone.moveEast();"
+  ],
+  "parts": [
+   {
+    "part": "int crates",
+    "say": "Keeps the number of crates of 1 harvest.",
+    "marks": [
+     [
+      0,
+      0,
+      10
+     ]
+    ],
+    "bracket": null
+   },
+   {
+    "part": "in.nextInt()",
+    "say": "in is a Scanner: it reads a file. Each call gives the next whole number.",
+    "marks": [
+     [
+      0,
+      13,
+      25
+     ]
+    ],
+    "bracket": null
+   },
+   {
+    "part": "drone.plant(Crop.WHEAT);",
+    "say": "Bossy plants 1 wheat for the number just read.",
+    "marks": [
+     [
+      1,
+      0,
+      24
+     ]
+    ],
+    "bracket": null
+   },
+   {
+    "part": "drone.moveEast();",
+    "say": "Then 1 tile east, ready for the next number.",
+    "marks": [
+     [
+      2,
+      0,
+      17
+     ]
+    ],
+    "bracket": null
+   }
+  ]
+ },
+ {
+  "topic": "A3.1.1",
+  "title": "Read a table",
+  "code": [
+   "SELECT name, acres",
+   "FROM patch",
+   "WHERE id = 2"
+  ],
+  "parts": [
+   {
+    "part": "SELECT name, acres",
+    "say": "Picks the columns to show. A column holds 1 kind of fact, such as the name.",
+    "marks": [
+     [
+      0,
+      0,
+      18
+     ]
+    ],
+    "bracket": null
+   },
+   {
+    "part": "FROM patch",
+    "say": "Says which table to read. A table is a grid: here, 1 row for each patch.",
+    "marks": [
+     [
+      1,
+      0,
+      10
+     ]
+    ],
+    "bracket": null
+   },
+   {
+    "part": "WHERE id = 2",
+    "say": "Picks the rows. Without this line, every patch comes out.",
+    "marks": [
+     [
+      2,
+      0,
+      12
+     ]
+    ],
+    "bracket": null
+   },
+   {
+    "part": "id",
+    "say": "The primary key. No 2 patches share an id, so 2 finds exactly 1 row.",
+    "marks": [
+     [
+      2,
+      6,
+      8
+     ]
+    ],
+    "bracket": null
+   }
+  ]
+ },
+ {
+  "topic": "A3.3.2",
+  "title": "Ask 2 tables",
+  "code": [
+   "SELECT patch.name, harvest.bushels",
+   "FROM harvest",
+   "JOIN patch ON harvest.patch_id = patch.id",
+   "WHERE harvest.day <= 10",
+   "ORDER BY harvest.bushels DESC"
+  ],
+  "parts": [
+   {
+    "part": "patch.name",
+    "say": "Means the column name of the table patch. The dot sits between the table and its column.",
+    "marks": [
+     [
+      0,
+      7,
+      17
+     ]
+    ],
+    "bracket": null
+   },
+   {
+    "part": "JOIN patch ON harvest.patch_id = patch.id",
+    "say": "Puts each harvest next to its patch: the row whose id is the same as the harvest's patch_id.",
+    "marks": [
+     [
+      2,
+      0,
+      41
+     ]
+    ],
+    "bracket": null
+   },
+   {
+    "part": "WHERE harvest.day <= 10",
+    "say": "Keeps only the rows where this is true: day 10 or earlier.",
+    "marks": [
+     [
+      3,
+      0,
+      23
+     ]
+    ],
+    "bracket": null
+   },
+   {
+    "part": "ORDER BY harvest.bushels DESC",
+    "say": "Sorts the rows. DESC puts the biggest number at the top.",
+    "marks": [
+     [
+      4,
+      0,
+      29
+     ]
+    ],
+    "bracket": null
+   }
+  ]
+ },
+ {
+  "topic": "A3.3.3",
+  "title": "Change the rows",
+  "code": [
+   "INSERT INTO patch (name, acres)",
+   "VALUES ('Pond Edge', 6);",
+   "UPDATE patch SET acres = 7",
+   "WHERE name = 'Pond Edge';",
+   "DELETE FROM patch WHERE id = 3;"
+  ],
+  "parts": [
+   {
+    "part": "INSERT INTO patch (name, acres)",
+    "say": "Adds a new row. VALUES gives its facts in the same order as these columns.",
+    "marks": [
+     [
+      0,
+      0,
+      31
+     ]
+    ],
+    "bracket": null
+   },
+   {
+    "part": "UPDATE patch SET acres = 7",
+    "say": "Changes a fact in rows that are there already.",
+    "marks": [
+     [
+      2,
+      0,
+      26
+     ]
+    ],
+    "bracket": null
+   },
+   {
+    "part": "WHERE name = 'Pond Edge'",
+    "say": "Picks the rows to change. Without WHERE, every row changes.",
+    "marks": [
+     [
+      3,
+      0,
+      24
+     ]
+    ],
+    "bracket": null
+   },
+   {
+    "part": "DELETE FROM patch",
+    "say": "Takes rows away. It needs a WHERE too: without it, every row is gone.",
+    "marks": [
+     [
+      4,
+      0,
+      17
+     ]
+    ],
+    "bracket": null
+   }
+  ]
+ },
+ {
+  "topic": "A3.3.1",
+  "title": "Shape or rows",
+  "code": [
+   "CREATE TABLE barn (id INTEGER PRIMARY KEY);",
+   "INSERT INTO barn (id) VALUES (1);",
+   "SELECT * FROM barn;",
+   "DROP TABLE barn;"
+  ],
+  "parts": [
+   {
+    "part": "CREATE TABLE barn",
+    "say": "DDL, data definition language: it defines the shape of the database.",
+    "marks": [
+     [
+      0,
+      0,
+      17
+     ]
+    ],
+    "bracket": null
+   },
+   {
+    "part": "INSERT INTO",
+    "say": "DML, data manipulation language: it works with the rows.",
+    "marks": [
+     [
+      1,
+      0,
+      11
+     ]
+    ],
+    "bracket": null
+   },
+   {
+    "part": "SELECT * FROM barn",
+    "say": "Also DML. It reads rows and changes nothing.",
+    "marks": [
+     [
+      2,
+      0,
+      18
+     ]
+    ],
+    "bracket": null
+   },
+   {
+    "part": "DROP TABLE barn",
+    "say": "DDL again. The table goes, rows and all.",
+    "marks": [
+     [
+      3,
+      0,
+      15
+     ]
+    ],
+    "bracket": null
+   }
+  ]
+ },
+ {
+  "topic": "A3.2.3",
+  "title": "A type for each column",
+  "code": [
+   "CREATE TABLE sale (",
+   "  bushels INTEGER,",
+   "  price REAL,",
+   "  sold_on DATE",
+   ")"
+  ],
+  "parts": [
+   {
+    "part": "INTEGER",
+    "say": "Whole numbers, such as 12. A value like 2.75 does not fit.",
+    "marks": [
+     [
+      1,
+      10,
+      17
+     ]
+    ],
+    "bracket": null
+   },
+   {
+    "part": "REAL",
+    "say": "Numbers with decimals, such as 2.75.",
+    "marks": [
+     [
+      2,
+      8,
+      12
+     ]
+    ],
+    "bracket": null
+   },
+   {
+    "part": "DATE",
+    "say": "A day, such as 2026-06-02. The Archive stores it as TEXT.",
+    "marks": [
+     [
+      3,
+      10,
+      14
+     ]
+    ],
+    "bracket": null
+   },
+   {
+    "part": "CREATE TABLE sale",
+    "say": "Pick each type from the kind of fact. Every row must then fit its types.",
+    "marks": [
+     [
+      0,
+      0,
+      17
+     ]
+    ],
+    "bracket": null
+   }
+  ]
+ },
+ {
+  "topic": "A3.2.4",
+  "title": "Keys link the tables",
+  "code": [
+   "CREATE TABLE barn (id INTEGER PRIMARY KEY);",
+   "CREATE TABLE tool (",
+   "  barn_id INTEGER REFERENCES barn(id)",
+   ");"
+  ],
+  "parts": [
+   {
+    "part": "PRIMARY KEY",
+    "say": "Names each row of barn. No 2 barns share an id.",
+    "marks": [
+     [
+      0,
+      30,
+      41
+     ]
+    ],
+    "bracket": null
+   },
+   {
+    "part": "barn_id",
+    "say": "A foreign key column. Its values can repeat: many tools, 1 barn.",
+    "marks": [
+     [
+      2,
+      2,
+      9
+     ]
+    ],
+    "bracket": null
+   },
+   {
+    "part": "REFERENCES barn(id)",
+    "say": "Points the foreign key at the primary key of barn. A tool needs a barn that exists.",
+    "marks": [
+     [
+      2,
+      18,
+      37
+     ]
+    ],
+    "bracket": null
+   },
+   {
+    "part": "CREATE TABLE barn",
+    "say": "Build the table that is pointed at first. The table that points comes second.",
+    "marks": [
+     [
+      0,
+      0,
+      17
+     ]
+    ],
+    "bracket": null
+   }
+  ]
+ },
+ {
+  "topic": "A3.2.2",
+  "title": "Reading the diagram",
+  "code": [
+   "SELECT patch.name, helper.name",
+   "FROM shift",
+   "JOIN patch ON shift.patch_id = patch.id",
+   "JOIN helper ON shift.helper_id = helper.id"
+  ],
+  "parts": [
+   {
+    "part": "FROM shift",
+    "say": "A link table. Each row is 1 helper on 1 patch on 1 day.",
+    "marks": [
+     [
+      1,
+      0,
+      10
+     ]
+    ],
+    "bracket": null
+   },
+   {
+    "part": "shift.patch_id",
+    "say": "1 foreign key for 1 side of the link. This one points at patch.",
+    "marks": [
+     [
+      2,
+      14,
+      28
+     ]
+    ],
+    "bracket": null
+   },
+   {
+    "part": "shift.helper_id",
+    "say": "The other foreign key points at helper. Together they make a many-to-many relationship.",
+    "marks": [
+     [
+      3,
+      15,
+      30
+     ]
+    ],
+    "bracket": null
+   },
+   {
+    "part": "patch.name",
+    "say": "patch is an entity, and name is an attribute: 1 fact kept about it.",
+    "marks": [
+     [
+      0,
+      7,
+      17
+     ]
+    ],
+    "bracket": null
+   }
+  ]
+ },
+ {
+  "topic": "A3.2.1",
+  "title": "3 levels of a schema",
+  "code": [
+   "CREATE TABLE crate (",
+   "  id INTEGER PRIMARY KEY,",
+   "  label TEXT",
+   ")"
+  ],
+  "parts": [
+   {
+    "part": "crate",
+    "say": "The idea that a farm keeps crates is the conceptual schema: the things and how they relate.",
+    "marks": [
+     [
+      0,
+      13,
+      18
+     ]
+    ],
+    "bracket": null
+   },
+   {
+    "part": "PRIMARY KEY",
+    "say": "Keys, tables and columns are the logical schema: a plan that fits any database program.",
+    "marks": [
+     [
+      1,
+      13,
+      24
+     ]
+    ],
+    "bracket": null
+   },
+   {
+    "part": "INTEGER",
+    "say": "A type is a physical detail. It says how this database stores the value.",
+    "marks": [
+     [
+      1,
+      5,
+      12
+     ]
+    ],
+    "bracket": null
+   },
+   {
+    "part": "CREATE TABLE",
+    "say": "The whole statement is the physical schema: a real table in 1 database.",
+    "marks": [
+     [
+      0,
+      0,
+      12
+     ]
+    ],
+    "bracket": null
+   }
+  ]
+ },
+ {
+  "topic": "A3.2.5",
+  "title": "3 tidy rules",
+  "code": [
+   "CREATE TABLE sale (",
+   "  id INTEGER PRIMARY KEY,",
+   "  crop TEXT,",
+   "  price INTEGER",
+   ")"
+  ],
+  "parts": [
+   {
+    "part": "id INTEGER PRIMARY KEY",
+    "say": "The key. Every other column must depend on the key, the whole key and nothing but the key.",
+    "marks": [
+     [
+      1,
+      2,
+      24
+     ]
+    ],
+    "bracket": null
+   },
+   {
+    "part": "PRIMARY KEY",
+    "say": "With a key of 2 columns, like patch and day, a column that needs only 1 of them breaks 2NF.",
+    "marks": [
+     [
+      1,
+      13,
+      24
+     ]
+    ],
+    "bracket": null
+   },
+   {
+    "part": "crop TEXT",
+    "say": "1NF: each cell holds 1 value. A list like Wheat, Corn in 1 cell breaks it.",
+    "marks": [
+     [
+      2,
+      2,
+      11
+     ]
+    ],
+    "bracket": null
+   },
+   {
+    "part": "price INTEGER",
+    "say": "The price depends on crop, not on the key. That breaks 3NF, and a new price must be written in many rows.",
+    "marks": [
+     [
+      3,
+      2,
+      15
+     ]
+    ],
+    "bracket": null
+   }
+  ]
+ },
+ {
+  "topic": "A3.2.6",
+  "title": "Split a table",
+  "code": [
+   "CREATE TABLE crop_info (",
+   "  crop TEXT PRIMARY KEY, price INTEGER);",
+   "INSERT INTO crop_info",
+   "SELECT DISTINCT crop, crop_price",
+   "FROM farm_book;"
+  ],
+  "parts": [
+   {
+    "part": "crop TEXT PRIMARY KEY",
+    "say": "The key of the new table. Each crop appears 1 time, so its price is stored 1 time.",
+    "marks": [
+     [
+      1,
+      2,
+      23
+     ]
+    ],
+    "bracket": null
+   },
+   {
+    "part": "INSERT INTO crop_info",
+    "say": "Fills the new table with rows copied from the old table.",
+    "marks": [
+     [
+      2,
+      0,
+      21
+     ]
+    ],
+    "bracket": null
+   },
+   {
+    "part": "SELECT DISTINCT crop, crop_price",
+    "say": "DISTINCT copies each crop with its price 1 time, not once for every sale.",
+    "marks": [
+     [
+      3,
+      0,
+      32
+     ]
+    ],
+    "bracket": null
+   },
+   {
+    "part": "FROM farm_book",
+    "say": "Then farm_book drops its crop_price column. Every fact is stored 1 time, and the tables are in 3NF.",
+    "marks": [
+     [
+      4,
+      0,
+      14
+     ]
+    ],
+    "bracket": null
+   }
+  ]
+ },
+ {
+  "topic": "A3.2.7",
+  "title": "Copy on purpose",
+  "code": [
+   "SELECT patch_name, crop, bushels",
+   "FROM harvest",
+   "-- Read often, change rarely: copy it."
+  ],
+  "parts": [
+   {
+    "part": "patch_name",
+    "say": "A copy of the name in the patch table. Copying a fact on purpose is denormalisation.",
+    "marks": [
+     [
+      0,
+      7,
+      17
+     ]
+    ],
+    "bracket": null
+   },
+   {
+    "part": "FROM harvest",
+    "say": "Only 1 table, so there is no JOIN. Reading is quick, and the query is short.",
+    "marks": [
+     [
+      1,
+      0,
+      12
+     ]
+    ],
+    "bracket": null
+   },
+   {
+    "part": "Read often, change rarely",
+    "say": "The time to copy a fact. A copy costs work: when the fact changes, every copy must change too.",
+    "marks": [
+     [
+      2,
+      3,
+      28
+     ]
+    ],
+    "bracket": null
+   }
+  ]
+ },
+ {
+  "topic": "A3.3.4",
+  "title": "Many rows, 1 answer",
+  "code": [
+   "SELECT crop, COUNT(*), AVG(bushels)",
+   "FROM harvest",
+   "GROUP BY crop"
+  ],
+  "parts": [
+   {
+    "part": "COUNT(*)",
+    "say": "Counts the rows of each group.",
+    "marks": [
+     [
+      0,
+      13,
+      21
+     ]
+    ],
+    "bracket": null
+   },
+   {
+    "part": "AVG(bushels)",
+    "say": "Averages a column. SUM, MIN and MAX work the same way: each turns many rows into 1 value.",
+    "marks": [
+     [
+      0,
+      23,
+      35
+     ]
+    ],
+    "bracket": null
+   },
+   {
+    "part": "GROUP BY crop",
+    "say": "Makes 1 group for each crop, so each function gives 1 row for each crop.",
+    "marks": [
+     [
+      2,
+      0,
+      13
+     ]
+    ],
+    "bracket": null
+   }
+  ]
+ },
+ {
+  "topic": "A3.3.5",
+  "title": "A saved query",
+  "code": [
+   "CREATE VIEW stall_list AS",
+   "SELECT crop, day",
+   "FROM harvest;",
+   "SELECT * FROM stall_list;"
+  ],
+  "parts": [
+   {
+    "part": "CREATE VIEW stall_list AS",
+    "say": "Saves the query below under a name. A virtual view stores the query, not the rows.",
+    "marks": [
+     [
+      0,
+      0,
+      25
+     ]
+    ],
+    "bracket": null
+   },
+   {
+    "part": "SELECT crop, day",
+    "say": "The view shows only these columns. The bushels stay hidden from everyone who reads it.",
+    "marks": [
+     [
+      1,
+      0,
+      16
+     ]
+    ],
+    "bracket": null
+   },
+   {
+    "part": "SELECT * FROM stall_list",
+    "say": "Reads the view like a table. The query runs again, so the rows are always up to date.",
+    "marks": [
+     [
+      3,
+      0,
+      24
+     ]
+    ],
+    "bracket": null
+   }
+  ]
+ },
+ {
+  "topic": "A3.3.6",
+  "title": "All or nothing",
+  "code": [
+   "BEGIN;",
+   "UPDATE barn SET bushels = bushels - 30",
+   "WHERE id = 1;",
+   "UPDATE barn SET bushels = bushels + 30",
+   "WHERE id = 2;",
+   "COMMIT;"
+  ],
+  "parts": [
+   {
+    "part": "BEGIN;",
+    "say": "BEGIN TRANSACTION starts a transaction: steps that count as 1 job. BEGIN alone works too. All happen, or none do: atomicity.",
+    "marks": [
+     [
+      0,
+      0,
+      6
+     ]
+    ],
+    "bracket": null
+   },
+   {
+    "part": "bushels - 30",
+    "say": "Step 1 takes 30 out of barn 1. Nobody else sees it until the job ends: isolation.",
+    "marks": [
+     [
+      1,
+      26,
+      38
+     ]
+    ],
+    "bracket": null
+   },
+   {
+    "part": "bushels + 30",
+    "say": "Step 2 puts the 30 into barn 2, so no bushel is lost: consistency.",
+    "marks": [
+     [
+      3,
+      26,
+      38
+     ]
+    ],
+    "bracket": null
+   },
+   {
+    "part": "COMMIT;",
+    "say": "Ends the job and saves it for good: durability. ROLLBACK ends it too, but undoes every step.",
+    "marks": [
+     [
+      5,
+      0,
+      7
+     ]
+    ],
+    "bracket": null
+   }
+  ]
+ }
+]

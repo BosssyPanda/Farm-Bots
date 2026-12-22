@@ -3,10 +3,10 @@
  * The code on the clipboard for a lesson step: read only, with the lit line a Watch step is on, or with one text input
  * per blank for a Fill step. The kit's own code lines (CodeLines in kit/CodeClipboard.tsx) draw the same numbers and colours.
  */
-import { Fragment, useEffect, useRef, type ReactElement } from "react";
+import { Fragment, useEffect, useRef, type CSSProperties, type ReactElement } from "react";
 import { CODE_AREA_CLASS } from "@/components/screens/kit/CodeClipboard";
 import { blankName, KIT_COPY } from "@/components/screens/kit/copy";
-import { hang, tokenizeLine, type Token } from "@/components/screens/kit/highlight";
+import { hang, indentOf, tokenizeLine, type Token } from "@/components/screens/kit/highlight";
 import styles from "@/components/screens/kit/kit.module.css";
 import { cx } from "@/lib/ui/cx";
 import type { LessonBlank } from "@/lib/ui/lessonSteps";
@@ -25,6 +25,8 @@ export interface LessonCodeProps {
   readonly litLine: number | null;
   /** The watched values of this moment ("i = 1"), a small paper tag at the end of the lit line; null or omitted: none. */
   readonly watchTag?: string | null;
+  /** How many more columns a wrapped row hangs than the line is indented (database lines: 2). */
+  readonly hangBy?: number;
   /** Fill: the blanks, their typed values and states; null for read-only code. */
   readonly blanks: {
     readonly defs: readonly LessonBlank[];
@@ -47,7 +49,7 @@ function Tokens({ text, tokenize }: { readonly text: string; readonly tokenize: 
   );
 }
 
-export function LessonCode({ fileName, code, litLine, watchTag = null, blanks, tokenize = tokenizeLine }: LessonCodeProps): ReactElement {
+export function LessonCode({ fileName, code, litLine, watchTag = null, blanks, tokenize = tokenizeLine, hangBy = 0 }: LessonCodeProps): ReactElement {
   const rows = splitBlanks(code);
   const area = useRef<HTMLDivElement>(null);
   const typing = blanks !== null && !blanks.locked;
@@ -61,7 +63,7 @@ export function LessonCode({ fileName, code, litLine, watchTag = null, blanks, t
         {rows.map((pieces, index) => (
           <li key={index} className={cx(s.ln, litLine === index + 1 && s["ln-lit"])} data-line={index + 1} data-lit={litLine === index + 1 ? "true" : undefined}>
             <span className={s.no} aria-hidden="true">{index + 1}</span>
-            <code className={s.tx} style={hang(code.split("\n")[index] ?? "")}>
+            <code className={s.tx} style={{ ...hang(code.split("\n")[index] ?? ""), "--ind": indentOf(code.split("\n")[index] ?? "") + hangBy } as CSSProperties}>
               {pieces.map((piece, k) => {
                 if (piece.kind === "text") {
                   // A word joiner keeps the first character after a blank (the ";") on the blank's row.

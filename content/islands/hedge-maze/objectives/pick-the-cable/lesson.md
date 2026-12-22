@@ -2,13 +2,13 @@
 
 The farm must link 2 buildings. It can use a fibre optic cable, a twisted pair cable or a wireless link. Each medium loses signal on the way, and each fits some jobs better. The farm calls 3 methods with its own numbers and checks what each returns.
 
-- signalLeft: a signal starts with the strength strength and loses lossPerUnit for each unit of distance. Return the strength that is left after distance units. A signal never drops below 0.
+- signalLeft: strength is how strong a signal is at the start. It loses lossPerUnit for each unit of distance. Return the strength that is left after distance units. A signal never drops below 0.
 - repeatersNeeded: a cable carries a signal up to range units. A repeater renews the signal, so that it can go on for another range units. Return how many repeaters a run of distance units needs. A run of exactly range units needs 0.
 - bestMedium: media[m][j] is the rating of medium m for factor j, from 1 to 5. weights[j] says how much factor j matters. The total of a medium is the sum of weights[j] times media[m][j]. Return the number of the medium with the highest total. When 2 media tie, return the lower number.
 
 Example: signalLeft with strength 10, loss 3 and distance 2 returns 4. repeatersNeeded for distance 250 and range 100 returns 2. Take media {{5, 2, 4}, {2, 4, 1}} and weights {3, 1, 2}. The totals are 25 and 12, so bestMedium returns 0. Every test has a distance of at least 1 and a range of at least 2.
 
-The starter returns 0 from every method.
+The code you start with returns 0 from every method.
 
 ## Lesson: Transmission Media (A2.3.2)
 

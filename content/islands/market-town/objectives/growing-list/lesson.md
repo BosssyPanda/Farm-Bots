@@ -6,7 +6,7 @@ The scale at the market weighs crates, and Bossy keeps only the heavy ones. The 
 - When no weight passes, return an empty array: keepers({5, 8}, 30) is {}. A weight equal to min passes.
 - There are 0 to 12 weights, each from 1 to 99. The minimum is from 1 to 100.
 
-Nobody knows how many weights will pass until all of them are checked. The starter always returns an empty array, so it is wrong whenever one weight passes.
+Nobody knows how many weights will pass until all of them are checked. The code you start with always returns an empty array, so it is wrong whenever one weight passes.
 
 ## Lesson: Fixed-size and growing structures (B2.2.1)
 

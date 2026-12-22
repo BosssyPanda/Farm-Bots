@@ -21,7 +21,7 @@ The workshop draws every machine on paper before it builds it. Here is the drawi
 - turn(times) adds times to the turns made.
 - teethPassed() is teeth times turns. A gear with 12 teeth that turned 3 times passes 36 teeth.
 
-The starter has every member as an empty shell, so getTeeth() gives 0. Add the 2 private attributes and make the methods use them.
+The code you start with has every member as an empty shell, so getTeeth() gives 0. Add the 2 private attributes and make the methods use them.
 
 ## Lesson: Class diagrams (UML) (B3.1.2)
 

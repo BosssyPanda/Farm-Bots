@@ -1,14 +1,14 @@
 # Translator Race
 
-A program must be translated before a computer can run it. The mill tests 2 translators on a program of lines lines, counted from 0. The farm calls 3 methods.
+A program must be translated before a computer can run it. The mill tests 2 translators on 1 program. lines is how many lines it has, and they are numbered from 0. The farm calls 3 methods.
 
 - linesRun: errorLine is the line with an error, or -1 for none. It returns how many lines run before the program stops. A compiler finds the error first, so 0 lines run. An interpreter runs the lines before the error.
-- compiledTime: a compiler translates each line once for 3 units, then each run costs 1 unit for each line. It returns the total units for runs runs.
-- interpretedTime: an interpreter pays 4 units for each line on every run. It returns the total units for runs runs.
+- compiledTime: a compiler translates each line once for 3 units, then each run costs 1 unit for each line. It returns the total units for all the runs.
+- interpretedTime: an interpreter pays 4 units for each line on every run. It returns the total units for all the runs.
 
 Example: lines 6 and errorLine 3: linesRun returns 0 for a compiler and 3 for an interpreter. Lines 5 and runs 4: compiledTime returns 35 and interpretedTime returns 80.
 
-The starter returns 0.
+The code you start with returns 0.
 
 ## Lesson: Compilers and Interpreters (A1.4.1)
 

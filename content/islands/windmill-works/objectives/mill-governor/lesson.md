@@ -7,7 +7,7 @@ The governor keeps the millstone near a target speed while the wind gusts. The f
 
 Speeds run from 20 to 100, targets from 40 to 80, and there are 1 to 8 gusts of -20 to 20.
 
-The starter's correction always returns 0, so the speed never moves back toward the target.
+In the code you start with, correction always returns 0, so the speed never moves back toward the target.
 
 ## Lesson: Control systems (A1.3.6)
 

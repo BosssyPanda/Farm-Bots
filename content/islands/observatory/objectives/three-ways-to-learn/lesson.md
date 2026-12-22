@@ -8,7 +8,7 @@ The observatory trains programs in 3 ways. The farm gives you the training data 
 
 Example: size {2, 6, 9}, label {0, 1, 2} and new size 7. The closest example is size 6, so labelOf returns 1. For the values {1, 2, 3, 10, 11, 20} and maxJump 3, countGroups returns 3. For action {0, 1, 2, 0, 1, 2}, reward {1, 4, 2, 3, 5, 0} and 3 actions, the totals are 4, 9 and 2. So bestAction returns 1.
 
-In every test, 1 example alone is closest and 1 action alone is best. No jump is exactly maxJump. The starter returns 0 from all 3 methods.
+In every test, 1 example alone is closest and 1 action alone is best. No jump is exactly maxJump. The code you start with returns 0 from all 3 methods.
 
 ## Lesson: Kinds of Learning (A4.1.1)
 

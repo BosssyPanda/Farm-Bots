@@ -16,7 +16,7 @@ The 4 database types are "NoSQL", "cloud", "spatial" and "in-memory". The farm c
 
 Example: jobs {"map", "shop", "feed"} and model "NoSQL". 2 jobs suit NoSQL, so countModel returns 2. Every job in every test is 1 of the 6 words above.
 
-The starter returns an empty String from modelFor and 0 from countModel.
+The code you start with returns an empty String from modelFor and 0 from countModel.
 
 ## Lesson: Types of Databases (A3.4.1)
 

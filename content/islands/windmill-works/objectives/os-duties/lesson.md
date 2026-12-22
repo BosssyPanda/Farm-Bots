@@ -8,7 +8,7 @@ The mill's operating system does many jobs. This challenge covers 3 of them, and
 
 Example: owner {0, 1, 0}, minutes {5, 3, 4}: usage for userId 0 returns 9. Holes {3, 9, 5} and size 4: firstFit returns 1. Hole 0 is too small and hole 1 is the first that fits. Levels 2 and 2: allowed returns true.
 
-The starter returns false, 0 and -1.
+The code you start with returns false, 0 and -1.
 
 ## Lesson: What an OS Does (A1.3.2)
 
@@ -23,7 +23,7 @@ The OS has 1 overall task: **maintaining system integrity**. It must keep the ma
 These are the functions of an OS.
 
 - **Memory management**: giving each program a part of memory and taking it back when the program ends. It stops one program from overwriting another.
-- **File system**: organising data on storage as named files in folders, so it can be found, saved and deleted.
+- **File system**: organizing data on storage as named files in folders, so it can be found, saved and deleted.
 - **Device management**: controlling devices such as keyboards, printers and disks through drivers.
 - **Scheduling**: choosing which process uses the processor next.
 - **Security**: deciding who may do what. Users log in, and each file has permissions.

@@ -8,7 +8,7 @@ The mill network has a firewall at its gate. Each packet that arrives carries a 
 
 Example: blocked {3, 7} and ports {5, 3, 8, 7}: passBlacklist returns 2. Allowed {5, 8, 3} with the same ports: passWhitelist returns 3. Blocked {3, 7} and attacks {3, 9, 4, 7}: slipThrough returns 2.
 
-The starter returns 0. A list may be empty.
+The code you start with returns 0. A list may be empty.
 
 ## Lesson: Firewalls (A2.4.1)
 

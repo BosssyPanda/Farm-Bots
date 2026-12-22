@@ -1,6 +1,6 @@
 public class Strategy {
     // Run-length encoding: each run of the same letter becomes the run's length, then the letter.
-    // compress("WWWWCCP") is "4W2C1P". An empty row gives "". The starter returns "" every time.
+    // compress("WWWWCCP") is "4W2C1P". An empty row gives "". This code returns "" every time.
     public String compress(String row) {
         return "";
     }

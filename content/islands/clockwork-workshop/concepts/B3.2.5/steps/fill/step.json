@@ -17,16 +17,16 @@
       "wrong": [
         {
           "form": "public",
-          "reason": "private is already in the line. Type the word that makes 1 copy for the whole class, as in the Watch step."
+          "reason": "private is already in the line. Type the word that makes 1 copy for the whole class, as in step 1."
         }
       ],
-      "otherwise": "The one Registry belongs to the class, not to an object. Type the word from the comment in the Watch step."
+      "otherwise": "The one Registry belongs to the class, not to an object. Type the word from the comment in step 1."
     },
     {
       "accepted": [
         "private"
       ],
-      "otherwise": "Only Registry itself may build a Registry. Type the word that means this class only, as above the constructor in the Watch step."
+      "otherwise": "Only Registry itself may build a Registry. Type the word that means this class only, as above the constructor in step 1."
     },
     {
       "accepted": [
@@ -42,7 +42,7 @@
           "reason": "instance holds a Registry, so it cannot equal false. Type the word for no object yet."
         }
       ],
-      "otherwise": "Before the first call, instance holds no object. Type the word for no object, as in the Watch step."
+      "otherwise": "Before the first call, instance holds no object. Type the word for no object, as in step 1."
     }
   ]
 }

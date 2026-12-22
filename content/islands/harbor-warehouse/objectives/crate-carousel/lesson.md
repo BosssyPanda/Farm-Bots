@@ -8,7 +8,7 @@ An empty ring is null. Your Ring needs 3 public methods:
 - DNode remove(DNode current): unlink current and return the node that was after it. When current was the only node, or is null, return null.
 - DNode step(DNode current, int steps): move that many nodes forward along next when steps is positive, or backward along prev when it is negative. When steps is 0 or current is null, return current.
 
-The driver runs the operations 1 insert, 2 remove and 3 step, then reads the ring from the final current node: first the values going forward, then the values going backward. After inserting 4, 6 and 9 the current node is 9, which reads forward 9, 4, 6 and backward 9, 6, 4. The starter makes lonely nodes with no links, so most rings come out wrong. Link them up.
+The driver runs the operations 1 insert, 2 remove and 3 step, then reads the ring from the final current node: first the values going forward, then the values going backward. After inserting 4, 6 and 9 the current node is 9, which reads forward 9, 4, 6 and backward 9, 6, 4. The code you start with makes lonely nodes with no links, so most rings come out wrong. Link them up.
 
 ## Lesson: Singly, doubly and circular lists (B4.1.3)
 

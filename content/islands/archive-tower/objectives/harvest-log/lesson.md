@@ -7,7 +7,7 @@ Every harvest on the farm is written down in the Archive. The day's harvest file
 - When the harvest file is not in the folder, write nothing and return -1.
 - There are 0 to 6 harvests in a file, each from 1 to 40 crates.
 
-The starter returns 0 and writes nothing, so it is wrong whenever the file holds a harvest.
+The code you start with returns 0 and writes nothing, so it is wrong whenever the file holds a harvest.
 
 ## Lesson: Reading and writing text files (B2.5.1)
 

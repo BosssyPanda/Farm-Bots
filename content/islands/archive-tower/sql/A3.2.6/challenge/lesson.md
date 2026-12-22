@@ -12,7 +12,7 @@ For each repeated fact:
 
 Write the statements for both facts. End each one with a semicolon.
 
-## Lesson: Normalising to 3NF (A3.2.6)
+## Lesson: Normalizing to 3NF (A3.2.6)
 
 ### Why here
 

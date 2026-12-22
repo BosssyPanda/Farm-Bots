@@ -7,7 +7,7 @@ The tower keeps a warehouse of sales: 1 value for each day, counted in dollars. 
 
 Example: the history {5, 7}, the dollars {3} and the cents {450, 99}. The cents become 4 and 0, so load returns {5, 7, 3, 4, 0}. For that list, runningTotal returns {5, 12, 15, 19, 19}.
 
-Every test sends at least 1 new value. Cents are never negative, so no value turns negative. The starter returns the old history from load and an empty list from runningTotal.
+Every test sends at least 1 new value. Cents are never negative, so no value turns negative. The code you start with returns the old history from load and an empty list from runningTotal.
 
 ## Lesson: Data Warehouses (A3.4.2)
 

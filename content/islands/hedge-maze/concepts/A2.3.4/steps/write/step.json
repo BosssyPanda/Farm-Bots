@@ -7,7 +7,7 @@
   "goal": "The method entriesToSet returns how many table entries a static network needs. Each of the routers needs 1 entry for every other router. Write 1 line: set entries.",
   "hints": [
     "Each router needs 1 entry for every router except itself. How many routers is that for 1 router?",
-    "1 router needs routers - 1 entries, and there are routers routers. Multiply the 2 numbers.",
+    "1 router needs routers - 1 entries. The number of routers is in routers. Multiply the 2 numbers.",
     "entries = routers * (routers ________ 1);"
   ],
   "features": [],

@@ -9,7 +9,7 @@ The observatory has a model that looks at each plot and says diseased (1) or hea
 
 Here n is the number of plots (4 to 12 in the tests). TP is a plot that is 1 and was predicted 1, FP is 0 and predicted 1, FN is 1 and predicted 0, and TN is 0 and predicted 0. Example: actual {1, 1, 0, 0} and predicted {1, 0, 1, 0} give 0.5 for all 4 methods. Every test has at least one plot that is diseased and was predicted diseased, so you never divide by 0.
 
-The starter returns 0.0 from every method.
+The code you start with returns 0.0 from every method.
 
 ## Lesson: Scoring a model (A4.3.3)
 

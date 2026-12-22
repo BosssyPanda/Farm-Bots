@@ -6,7 +6,7 @@
   "wrapper": "none",
   "goal": "The method together should count the baskets that hold both item a and item b. It counts the baskets that hold either item. Change 1 sign.",
   "hints": [
-    "Look at the sign between the 2 holds calls. In the Watch step, which sign made Bossy plant corn only when the basket held item 1 and item 2?"
+    "Look at the sign between the 2 holds calls. In step 1, which sign made Bossy plant corn only when the basket held item 1 and item 2?"
   ],
   "features": [],
   "compare": { "ops": "equal", "position": false, "ticks": false },

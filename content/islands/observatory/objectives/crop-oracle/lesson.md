@@ -11,7 +11,7 @@ The farm calls 3 methods, each with the rain list and the harvest list (2 to 8 p
 - intercept: the intercept of the line. For the same data it is 3.0.
 - predict: the harvest the line gives for the next rain, slope * nextRain + intercept. For the same data and nextRain 10 it is 23.0.
 
-Do the sums and the divisions with doubles, so the decimals stay. The starter returns 0.0 from all 3. Make them fit the line.
+Do the sums and the divisions with doubles, so the decimals stay. The code you start with returns 0.0 from all 3. Make them fit the line.
 
 ## Lesson: Fitting a line (A4.3.1)
 

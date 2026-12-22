@@ -62,7 +62,7 @@
     },
     {
       "mark": "FROM harvest",
-      "say": "The harvest table also holds patch_name, a copy of the patch name. A report can read that copy and skip the JOIN. Copying a fact on purpose is denormalisation."
+      "say": "The harvest table also holds patch_name, a copy of the patch name. A report can read that copy and skip the JOIN. Copying a fact on purpose is denormalization."
     }
   ]
 }

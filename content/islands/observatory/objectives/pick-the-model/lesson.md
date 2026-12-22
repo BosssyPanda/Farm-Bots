@@ -7,7 +7,7 @@ Several models each predicted the harvest of the same plots. The plots were held
 
 There are 3 to 8 plots and 2 to 4 models, and every value is from 0 to 100. Squaring means one big miss can cost more than several small ones.
 
-The starter returns 0 from both methods, so it always picks the first model.
+The code you start with returns 0 from both methods, so it always picks the first model.
 
 ## Lesson: Choosing between models (A4.3.10)
 

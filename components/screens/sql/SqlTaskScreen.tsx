@@ -427,7 +427,7 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
       : step.kind === "watch"
         ? work.played
           ? null
-          : KIT_COPY.watchHow
+          : SQL_COPY.watchHow
         : step.kind === "predict"
           ? KIT_COPY.predictHow
           : step.kind === "fill"

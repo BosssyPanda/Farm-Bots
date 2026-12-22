@@ -28,7 +28,7 @@ const COMPILE_RULES: Rule[] = [
   },
   {
     test: /cannot find symbol/,
-    summary: (_m, raw) => `Java doesn't recognise a name here${lineSuffix(raw)} — usually a typo, a variable you didn't declare, or a method that doesn't exist.`,
+    summary: (_m, raw) => `Java doesn't recognize a name here${lineSuffix(raw)} — usually a typo, a variable you didn't declare, or a method that doesn't exist.`,
     hint: "Check spelling and that you declared the variable. Drone methods are like drone.moveEast(), drone.plant(Crop.WHEAT), drone.harvest().",
   },
   {

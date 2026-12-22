@@ -6,7 +6,7 @@ The lighthouse sends words as bits and sizes pictures in bytes. The farm calls y
 - decode: the reverse. decode("01001000 01101001") is "Hi". An empty text gives "".
 - imageBytes: a picture stores one colour number per pixel. Bits per pixel is the smallest number of bits that can count the colours: 2 colours need 1, 3 or 4 need 2, 5 to 8 need 3, and 256 need 8. Total bits is width times height times bits per pixel. Return the bytes needed: total bits divided by 8, rounded up. imageBytes(3, 3, 2) is 9 bits, so 2 bytes. Width and height are 1 to 64, and colours is 2 to 256.
 
-The starter returns an empty text and 0 every time, so it is wrong from the first word. Write the binary digits by hand: the farm refuses the ready-made converters here (Integer.toBinaryString, Integer.parseInt and their relatives).
+The code you start with returns an empty text and 0 every time, so it is wrong from the first word. Write the binary digits by hand: the farm refuses the ready-made converters here (Integer.toBinaryString, Integer.parseInt and their relatives).
 
 ## Lesson: How binary stores numbers, text, images and sound (A1.2.2)
 

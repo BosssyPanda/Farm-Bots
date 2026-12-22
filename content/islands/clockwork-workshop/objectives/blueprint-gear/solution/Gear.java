@@ -1,4 +1,4 @@
-// Build the Gear class from the class diagram in the briefing. A new gear has made 0 turns.
+// Build the Gear class from the class diagram: press Lesson, then Full task. A new gear has made 0 turns.
 // Add the two private attributes from the diagram.
 public class Gear {
     private int teeth;

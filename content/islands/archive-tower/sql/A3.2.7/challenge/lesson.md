@@ -12,7 +12,7 @@ Patch 4 changes:
 
 Write 3 statements, each ending with a semicolon.
 
-## Lesson: When to Denormalise (A3.2.7)
+## Lesson: When to Denormalize (A3.2.7)
 
 ### Why here
 
@@ -20,25 +20,25 @@ Normal tables are safe, but they need JOINs to answer questions. Sometimes the s
 
 ### Explain
 
-**Denormalising** means storing a fact more than once, or merging tables, to make reading quicker and simpler. The IB asks you to **evaluate** it: weigh both sides, then give a judgement.
+**Denormalizing** means storing a fact more than once, or merging tables, to make reading quicker and simpler. The IB asks you to **evaluate** it: weigh both sides, then give a judgement.
 
-Normalised tables:
+Normalized tables:
 
 - Advantage: each fact is stored once, so a change touches 1 row and the copies cannot disagree.
 - Advantage: the tables are small, and the rules stop wrong data.
 - Disadvantage: a report that needs facts from 2 tables needs a JOIN.
 - Disadvantage: on very large tables, many JOINs take time, and the queries are longer.
 
-Denormalised tables:
+Denormalized tables:
 
 - Advantage: a copy of the fact sits beside the data that needs it, so the query needs no JOIN. It is shorter and quicker.
 - Advantage: this helps most in **read-intensive** work, where data is read very often and changed rarely. A report page, a price board or a monthly summary are examples.
 - Disadvantage: the redundancy is back. A change must reach every copy, so each write, which means a change to the data, costs more work.
 - Disadvantage: a missed copy leaves 2 versions of the truth. The table also takes more space.
 
-The balance is simple queries against the risk of redundancy. A denormalised table keeps the question short and makes the answer risky. A normalised table does the reverse.
+The balance is simple queries against the risk of redundancy. A denormalized table keeps the question short and makes the answer risky. A normalized table does the reverse.
 
-Judgement: normalise first. Copy a fact only when 3 things hold. The data is read far more often than it changes. A measured JOIN is too slow. Someone has a plan that updates every copy.
+Judgement: normalize first. Copy a fact only when 3 things hold. The data is read far more often than it changes. A measured JOIN is too slow. Someone has a plan that updates every copy.
 
 ### Worked example
 
@@ -91,5 +91,5 @@ The fix is a second statement: `UPDATE harvest SET patch_name = 'Pond Edge' WHER
 
 - A copy that is not kept true is worse than no copy. The report looks right and is wrong.
 - Copy only the fact the report needs. Here that is the name, and the acres stay in `patch`.
-- Denormalising is a choice made after normalising. Skipping the normal forms from the start is not denormalising.
+- Denormalizing is a choice made after normalizing. Skipping the normal forms from the start is not denormalizing.
 - Do not copy a fact that changes often. Each change multiplies the work.

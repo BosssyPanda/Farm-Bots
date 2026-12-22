@@ -1,6 +1,6 @@
 public class Strategy {
     // Each row of baskets is one market basket: the item numbers in it. Return how many baskets hold both item a and item b.
-    // together({{1, 2}, {1, 3}, {1, 2, 3}, {2}}, 1, 2) is 2. This starter counts nothing.
+    // together({{1, 2}, {1, 3}, {1, 2, 3}, {2}}, 1, 2) is 2. This code counts nothing.
     public int together(int[][] baskets, int a, int b) {
         return 0;
     }

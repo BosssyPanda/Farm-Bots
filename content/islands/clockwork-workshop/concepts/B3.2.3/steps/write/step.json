@@ -6,7 +6,7 @@
   "wrapper": "none",
   "goal": "SquarePanel must write the abstract method area of Panel. A square with side 3 has the area 9. Write the 1 line that returns the area.",
   "hints": [
-    "The area of a square is its side times itself. The field side holds the length. The RectPanel in the Predict step returns width * height.",
+    "The area of a square is its side times itself. The field side holds the length. The RectPanel in step 2 returns width * height.",
     "Return the product of side with side, in 1 line. Join the 2 sides with *.",
     "return ________ * ________;"
   ],

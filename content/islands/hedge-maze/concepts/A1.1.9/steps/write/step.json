@@ -7,7 +7,7 @@
   "goal": "The method moreControl returns the service of a and b that leaves more layers to the customer. Write 3 lines at most: set winner to a or b.",
   "hints": [
     "Count the customer's layers for a and for b with customerLayers. Compare the 2 counts.",
-    "If b leaves more layers than a, b wins. Otherwise a stays the winner.",
+    "First set winner to a. If b leaves more layers than a, set winner to b.",
     "if (customerLayers(b) ________ customerLayers(a)) { winner = b; }"
   ],
   "features": [],

@@ -23,7 +23,7 @@ People talk about 1 database in different ways. The owner talks about crops, the
 
 ### Explain
 
-A **schema** is the design of a database: what it holds and how the data is organised. A schema is written at 3 levels. Each level is an **abstract definition**: it leaves out the detail of the level below.
+A **schema** is the design of a database: what it holds and how the data is organized. A schema is written at 3 levels. Each level is an **abstract definition**: it leaves out the detail of the level below.
 
 - The **conceptual schema** holds the ideas, in plain words. It lists the things the database is about, the facts kept about them and how they relate. It has no tables and no types. Example: Bossy sells crops, and a crop has a name, a price and the days it takes to grow.
 - The **logical schema** turns the ideas into a design of tables. It lists the tables, their columns, their keys and their links. It names the kind of each fact, such as text or whole number. It is the same for any database program.

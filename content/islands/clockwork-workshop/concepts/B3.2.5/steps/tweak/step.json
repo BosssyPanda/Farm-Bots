@@ -4,7 +4,7 @@
   "concept": "B3.2.5",
   "title": "Tell Every Listener",
   "wrapper": "none",
-  "goal": "Observer pattern: the Bell tells its listeners when it rings. Strategy implements Listener, so bell.addListener(this) hands the Bell the Strategy itself as a listener. Bossy starts at (0, 0). Change 1 number so he ends at (2, 0).",
+  "goal": "Observer pattern: the Bell tells its listeners when it rings. Strategy implements Listener, so bell.addListener(this) hands the Bell the Strategy itself as a listener. Bossy starts at (0, 0). Change the 1 so he ends at (2, 0).",
   "hints": [
     "Look at the loop in ring. Its test says how many slots it visits. How many listeners has the Bell kept when it rings?"
   ],

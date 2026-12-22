@@ -1,7 +1,7 @@
 public class Strategy {
-    // Rescaling, also called normalisation, puts every feature on the same range.
+    // Rescaling, also called normalization, puts every feature on the same range.
     // Without it, big numbers (sun, 0 to 5000) drown small ones (rain, 0 to 50).
-    // Standardisation shifts and resizes: mean 0, spread (standard deviation) 1.
+    // Standardization shifts and resizes: mean 0, spread (standard deviation) 1.
     public int[] rescale(int[] readings) {
         int min = readings[0];
         int max = readings[0];

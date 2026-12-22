@@ -5,7 +5,7 @@ The greenhouse has a heater and a vent. The farm calls your 2 methods with many 
 - mode: return the mode for the temperature, given the last mode. Apply these rules in order and stop at the first that fits: below 18 is 1; above 26 is 2; if lastMode is 1 and the temperature is still below 22, it is 1; if lastMode is 2 and the temperature is still above 22, it is 2; otherwise 0. mode(17, 0) is 1, mode(18, 0) is 0, mode(20, 1) is 1, mode(22, 1) is 0, mode(24, 2) is 2.
 - simulate: return the temperature at the end of each hour. The temperature starts at start and the mode at 0. Each hour: find the new mode with mode(temperature, mode); a heater adds 2 degrees and a vent takes 2 away; then the weather changes the temperature by weather[i]; record the temperature. simulate(12, new int[] {0, 0}) is [14, 16].
 
-The starter always holds, so the heater never comes on.
+The code you start with always holds, so the heater never comes on.
 
 ## Lesson: Control systems around us (A1.3.7)
 

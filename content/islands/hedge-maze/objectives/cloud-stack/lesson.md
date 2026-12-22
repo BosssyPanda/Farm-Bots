@@ -8,7 +8,7 @@ Bossy's farm no longer owns its machines. It rents them from a cloud provider. A
 
 Example: IaaS leaves layers 1, 2 and 3 to the customer, PaaS leaves layer 3 and SaaS leaves none. So customerLayers(1) is 3 and providerLayers(1) is 1. For lowestNeeded 3 the customer must manage layer 3 only, so chooseService returns 2, PaaS. For lowestNeeded 2 it returns 1, because only IaaS gives layer 2.
 
-The starter returns 0 from every method.
+The code you start with returns 0 from every method.
 
 ## Lesson: Cloud Services (A1.1.9)
 

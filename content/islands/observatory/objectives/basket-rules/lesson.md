@@ -6,7 +6,7 @@ Each row of baskets is one market basket: the item numbers in it, from 1 to 6, w
 - confidence: look at the baskets that hold a. Return the percentage of them that also hold b, as a whole number with the fraction dropped: together * 100 / (baskets that hold a). At least one basket holds a.
 - Example with baskets {{1, 2}, {1, 3}, {1, 2, 3}, {2}}: together(baskets, 1, 2) is 2. 3 baskets hold item 1 and 2 of them hold item 2, so confidence(baskets, 1, 2) is 66.
 
-The starter returns 0 from both methods.
+The code you start with returns 0 from both methods.
 
 ## Lesson: Rules from baskets (A4.3.5)
 

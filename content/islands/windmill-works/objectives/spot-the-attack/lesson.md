@@ -6,13 +6,13 @@ The mill's order form takes text from strangers. Some of that text is trouble. T
 - script: return true when the input has `<script`, in any mix of capital and small letters. `script("<SCRIPT>")` is true; `script("< script>")` is false, because of the space.
 - weakPassword: return true when the password has fewer than 8 characters or has no digit. weakPassword("carrots7") is false; weakPassword("mushroom") is true.
 
-The starter answers false every time, so it lets every attack through.
+The code you start with answers false every time, so it lets every attack through.
 
 ## Lesson: How networks get attacked (A2.4.2)
 
 ### Why here
 
-The windmill's order form is open to the whole internet. Anyone can type anything into it. Before Bossy can guard it, the code has to recognise what trouble looks like.
+The windmill's order form is open to the whole internet. Anyone can type anything into it. Before Bossy can guard it, the code has to recognize what trouble looks like.
 
 ### Explain
 

@@ -11,7 +11,7 @@
     {
       "accepted": ["length"],
       "wrong": [
-        { "form": "size", "reason": "size counts a list, a set or a map. A String counts its letters with length, as in the Watch step." }
+        { "form": "size", "reason": "size counts a list, a set or a map. A String counts its letters with length, as in step 1." }
       ],
       "otherwise": "The loop visits every letter of key. Type the method that tells how many letters a String has."
     },
@@ -20,7 +20,7 @@
       "wrong": [
         { "form": "get", "reason": "get reads a list or a map. A String gives the letter at index i with charAt." }
       ],
-      "otherwise": "Type the method that reads the letter at index i of key, as in the Watch step. It starts with c."
+      "otherwise": "Type the method that reads the letter at index i of key, as in step 1. It starts with c."
     },
     {
       "accepted": ["%"],
@@ -28,7 +28,7 @@
         { "form": "/", "reason": "/ gives the quotient: 131 / 8 is 16. The bucket is the remainder, so type the remainder sign." },
         { "form": "*", "reason": "* multiplies, so the number is far too big for 8 buckets. Type the sign that gives the remainder." }
       ],
-      "otherwise": "The bucket is the remainder on dividing by 8. Type the sign for a remainder, as in the Watch step."
+      "otherwise": "The bucket is the remainder on dividing by 8. Type the sign for a remainder, as in step 1."
     }
   ]
 }

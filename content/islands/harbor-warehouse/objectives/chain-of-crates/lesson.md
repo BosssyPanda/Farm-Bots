@@ -9,7 +9,7 @@ A chain is known by its first node, the head. An empty chain is null. Your Chain
 - Node remove(Node head, int value): unlink the FIRST node that holds value and return the head. The head changes when the first node is the one removed. When no node holds the value, return the chain unchanged.
 - int indexOf(Node head, int value): the position, counting from 0, of the first node that holds value, or -1 when none does.
 
-The driver reads the codes 1, 2 and 3 as addFirst, addLast and remove. After addFirst 1, addFirst 2, addFirst 3 the chain reads 3, 2, 1. The starter returns the head unchanged, so the chain never grows. Make the 4 methods work.
+The driver reads the codes 1, 2 and 3 as addFirst, addLast and remove. After addFirst 1, addFirst 2, addFirst 3 the chain reads 3, 2, 1. The code you start with returns the head unchanged, so the chain never grows. Make the 4 methods work.
 
 ## Lesson: Linked lists and when to use them (B4.1.2)
 

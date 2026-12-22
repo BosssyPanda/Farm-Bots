@@ -10,7 +10,7 @@ Return the index of target on the board, or -1 if the board does not list it. Ea
 - 8 to 15 prices: 4 probes
 - 16 to 31 prices: 5 probes
 
-The starter reads every price in turn. It finds the right answer, but it is too slow on a big board.
+The code you start with reads every price in turn. It finds the right answer, but it is too slow on a big board.
 
 Lesson: [Searching](lesson:B2.4.2)
 
@@ -34,7 +34,7 @@ A **binary search** needs a **sorted** array, with values from lowest to highest
 - If the middle value is smaller than the target, the target can only be in the upper half. Drop the lower half.
 - If the middle value is larger, the target can only be in the lower half. Drop the upper half.
 
-Each probe drops half of what is left. Doubling the values adds at most 1 probe. 7 values need at most 3 probes, 1 000 values need 10, and 1 000 000 values need 20.
+Each probe drops half of what is left. Doubling the values adds at most 1 probe. 7 values need at most 3 probes, 1,000 values need 10, and 1,000,000 values need 20.
 
 The data decides. A phone book is sorted by name, so finding a name suits binary search. Who owns a phone number? The book is not sorted by number, so only a linear search works. A second list sorted by number would allow a binary search.
 

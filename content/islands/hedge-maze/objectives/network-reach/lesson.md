@@ -8,7 +8,7 @@ Bossy's farm links its devices, and every link has a length in metres. In this g
 
 Example: for the links {4, 600, 700}, the longest is 700 metres, so farthestKind returns 2. The 3 links add up to more than 1000, but that sum is not a reach. isVpn(true, true) returns true, and isVpn(true, false) returns false.
 
-The starter returns 0 and false.
+The code you start with returns 0 and false.
 
 ## Lesson: What a Network Is (A2.1.1)
 
@@ -21,7 +21,7 @@ The farm must decide what to build before it lays a single cable. A tractor shed
 A **network** is a group of devices joined so they can exchange data. Its purpose is to share resources, such as files and printers. It also lets people and programs communicate. Its characteristics are its reach, its owner, its speed and how it is kept private.
 
 - **Personal area network (PAN)**: reaches a few metres around 1 person. It joins a phone to earbuds or a watch. 1 person owns it, and it is usually wireless.
-- **Local area network (LAN)**: covers 1 site, such as a home, a school or an office. 1 organisation owns it and its cables, so it can set the rules. It is fast and cheap to run per device.
+- **Local area network (LAN)**: covers 1 site, such as a home, a school or an office. 1 organization owns it and its cables, so it can set the rules. It is fast and cheap to run per device.
 - **Wide area network (WAN)**: joins sites over a large area, such as cities or countries. It usually runs on lines rented from telecom companies, so it is slower and costs more. The internet is the largest WAN and has no single owner.
 - **Virtual private network (VPN)**: makes a private network on top of a public one. Encryption wraps the data in a protected tunnel. A worker at home can then reach the school LAN as if on site. The benefit is security and remote access. The limits are slower speed, because of the encryption, and a dependence on the public network under it.
 

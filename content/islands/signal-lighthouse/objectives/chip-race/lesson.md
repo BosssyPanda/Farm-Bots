@@ -9,7 +9,7 @@ The lighthouse can run a job on its CPU, on its GPU or on both. A job has items,
 
 Example: 20 items with 5 steps. The CPU needs 5 rounds, so 5 * 5 * 1 = 25 ticks. The GPU needs 2 rounds, so 2 * 5 * 3 = 30 ticks. So faster returns "CPU". teamTicks(20, 5, 8) returns 15. Every test has at least 1 item and 1 step.
 
-The starter returns 0 from the number methods and "CPU" from faster.
+The code you start with returns 0 from the number methods and "CPU" from faster.
 
 ## Lesson: CPU or GPU (A1.1.3)
 
@@ -21,7 +21,7 @@ The lighthouse has both chips. Bossy must decide which chip gets a job, and when
 
 The CPU and the GPU are both processors, but their designers wanted different things.
 
-- **Design philosophy.** A CPU is general purpose. It must run any program well and finish each task fast, so it is built for low delay. A GPU is specialised. It is built for high throughput, which means the most work done in total, even when 1 task is slower.
+- **Design philosophy.** A CPU is general purpose. It must run any program well and finish each task fast, so it is built for low delay. A GPU is specialized. It is built for high throughput, which means the most work done in total, even when 1 task is slower.
 - **Usage scenarios.** A CPU runs the operating system, programs with many decisions and tasks that come in order. A GPU runs graphics, machine learning and simulations, where the same step repeats on a mass of data.
 
 | Feature | CPU | GPU |

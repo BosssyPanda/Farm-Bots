@@ -4,9 +4,9 @@
   "concept": "A1.2.3",
   "title": "Write the XNOR Gate",
   "wrapper": "none",
-  "goal": "The method xnor returns true when a and b are the same. XNOR is NOT XOR, the gate in the Predict step. Write 1 line that returns it.",
+  "goal": "The method xnor returns true when a and b are the same. XNOR is NOT XOR, the gate in step 2. Write 1 line that returns it.",
   "hints": [
-    "XNOR is NOT XOR. The xor line in the Predict step was (a || b) && !(a && b). XNOR is true on the rows where that line is false.",
+    "XNOR is NOT XOR. The xor line in step 2 was (a || b) && !(a && b). XNOR is true on the rows where that line is false.",
     "Keep the whole xor expression and put brackets around it. Then put ! in front of the brackets, so it flips the result.",
     "return ________((a || b) && !(a && b));"
   ],

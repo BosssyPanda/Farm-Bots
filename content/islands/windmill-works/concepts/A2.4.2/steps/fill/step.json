@@ -27,7 +27,7 @@
       "wrong": [
         {
           "form": "<",
-          "reason": "< misses a <script at the very end. Look at the loop line in the Predict and copy its sign."
+          "reason": "< misses a <script at the very end. Look at the loop line in step 2 and copy its sign."
         }
       ],
       "otherwise": "The window must still fit in the input. Type the sign that allows i + 7 to equal the length."
@@ -58,7 +58,7 @@
           "reason": "equals sees <SCRIPT and <script as different. The method that ignores capitals has IgnoreCase in its name."
         }
       ],
-      "otherwise": "Type the method that compares 2 texts and ignores capital and small letters. It was in the Predict."
+      "otherwise": "Type the method that compares 2 texts and ignores capital and small letters. It was in step 2."
     }
   ]
 }

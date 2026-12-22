@@ -116,7 +116,7 @@ export const KIT_COPY = {
   /** NEW (founder order 2026-12-22, challenge Show me): the same row in a challenge, where Run still has to pass it. */
   showMeOpenChallenge: "The Show me button is open now: it writes the answer into your code. Then press Run.",
   /** APPROVED (same file, "firstTyped"): under the code, the first time the player has to type a whole line. */
-  firstTyped: "Type the line exactly as shown. Capital letters count: Crop is not crop. The ; at the end tells Java that the line is finished.",
+  firstTyped: "Java reads every letter and sign. Capital letters count: Crop is not crop. The ; at the end tells Java that the line is finished.",
   /** APPROVED (same file, "tilePair"): under the question of a step that names a pair such as (3, 0), until one such step is finished. */
   tilePair: "(3, 0) means 3 tiles across, then 0 tiles down. Counting starts at 0, on the top-left tile.",
   /** DRAFT: the Predict choices' group name. */

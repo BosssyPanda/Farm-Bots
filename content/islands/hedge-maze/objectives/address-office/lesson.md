@@ -3,12 +3,12 @@
 The farm network hands out numbers. An IPv4 address is made of 4 numbers. The farm gives you only the first 2 when it needs them. The farm calls 3 methods with its own numbers and checks what each returns.
 
 - isPrivate: private addresses are for use inside 1 network only. There are 3 kinds. The first number is 10. Or the first number is 172 and the second is from 16 to 31. Or the first number is 192 and the second is 168. Return true for a private address.
-- addressCount: an address is made of bits, and each bit is 0 or 1. Return how many different addresses bits bits can make.
+- addressCount: an address is made of bits, and each bit is 0 or 1. bits is how many bits there are. Return how many different addresses they can make.
 - natPort: a router hides the hosts of a private network behind 1 public address. The first host in the list hosts gets the public port 5000, the next gets 5001, and so on. Return the public port of host, or -1 when the host is not in the list.
 
 Example: isPrivate with 172 and 20 returns true, and with 8 and 8 returns false. addressCount for 3 bits returns 8. For hosts {12, 7, 30}, natPort for host 7 returns 5001. Every test has between 1 and 20 bits, and the hosts in a list are all different.
 
-The starter returns 0 and false.
+The code you start with returns 0 and false.
 
 ## Lesson: IP Addresses (A2.3.1)
 

@@ -30,7 +30,7 @@
           "reason": "public is already in the line. Type the word for a class that cannot be built with new."
         }
       ],
-      "otherwise": "Type the word that marks a class as one that is only extended, as in the Watch step."
+      "otherwise": "Type the word that marks a class as one that is only extended, as in step 1."
     },
     {
       "accepted": [
@@ -39,10 +39,10 @@
       "wrong": [
         {
           "form": "static",
-          "reason": "static does not remove a method's body. Type the word for a method with no body, as in the Watch step."
+          "reason": "static does not remove a method's body. Type the word for a method with no body, as in step 1."
         }
       ],
-      "otherwise": "Type the word for a method with no body that every subclass must write, as in the Watch step."
+      "otherwise": "Type the word for a method with no body that every subclass must write, as in step 1."
     },
     {
       "accepted": [
@@ -59,7 +59,7 @@
           "reason": "Panel has no field side. Ask the subclass through the abstract method: its name and brackets."
         }
       ],
-      "otherwise": "paintCost needs the panel's area. Call the abstract method: its name, then brackets, as in the Predict step."
+      "otherwise": "paintCost needs the panel's area. Call the abstract method: its name, then brackets, as in step 2."
     }
   ]
 }

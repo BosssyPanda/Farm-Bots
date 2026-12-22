@@ -4,12 +4,12 @@ The farm network has several routes to the barn network. A router must choose wh
 
 - staticCost: costs[r] is the cost of route r, and up[r] is 1 when route r works. A static router always uses route fixed, whatever happens. Return the cost of that route, or -1 when it is down.
 - dynamicCost: a dynamic router checks which routes work and uses the cheapest one. Return its cost, or -1 when no route works.
-- routersInformed: a change in the network spreads from router to router, 1 hop in each round. hops[r] is how many hops router r is from the change. Return how many routers know of the change after rounds rounds. A router at 0 hops knows at once.
+- routersInformed: a change in the network spreads from router to router, 1 hop in each round. hops[r] is how many hops router r is from the change. rounds is how many rounds have passed. Return how many routers know of the change by then. A router at 0 hops knows at once.
 - entriesToSet: in a static network, every router needs 1 table entry for each other router, set by hand. Return how many entries all routers need together.
 
 Example: costs {7, 4, 9, 6} and up {1, 0, 1, 1}. staticCost with fixed 1 returns -1, because route 1 is down. dynamicCost returns 6. For hops {0, 1, 2, 3, 4} and 2 rounds, routersInformed returns 3. For 5 routers, entriesToSet returns 20. Every test has at least 2 routes and every cost is 1 or more.
 
-The starter returns 0 from every method.
+The code you start with returns 0 from every method.
 
 ## Lesson: Routing (A2.3.4)
 

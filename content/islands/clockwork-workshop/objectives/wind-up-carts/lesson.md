@@ -11,7 +11,7 @@ Keep the cart's data in private variables and give it these public methods:
 
 A new cart stands at position 0 and has made 0 moves. On a new cart, forward(5) and then back(8) leave position() at 0 and moves() at 2.
 
-The starter has the 4 methods with empty bodies, so every cart reports 0. Give each cart its own 2 variables.
+The code you start with has the 4 methods with empty bodies, so every cart reports 0. Give each cart its own 2 variables.
 
 ## Lesson: Objects: data and behaviour together (B3.1.1)
 

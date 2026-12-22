@@ -6,7 +6,7 @@ The miller sends orders to the harbor, and nobody on the road should read them. 
 - unlock: the same key undoes it. unlock("ABC", 3) is "XYZ".
 - seal: the step used by public-key systems. Return message to the power key, as the remainder on dividing by modulus. Multiply key times, taking the remainder after every multiplication so the numbers stay small. seal(4, 3, 33) is 31, because 4 * 4 * 4 = 64 and 64 % 33 = 31. Sealing with a public key and then with the matching private key gives the message back. The modulus is the product of 2 different small primes, at most 437; the key is at least 1 and smaller than the modulus; the message is from 2 to modulus - 1.
 
-The starter returns an empty text and 0, so it fails on the first message.
+The code you start with returns an empty text and 0, so it fails on the first message.
 
 ## Lesson: Encryption (A2.4.4)
 

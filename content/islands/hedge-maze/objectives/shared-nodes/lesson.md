@@ -8,7 +8,7 @@ Bossy's farm once lost every order when its 1 server broke. Now it spreads the w
 
 Example: up {1, 0, 1, 1} and perNode 25. Node 0 is up, so centralWorks returns true. 3 nodes are up, so distributedWorks returns true and requestsHandled returns 75.
 
-The starter returns false and 0.
+The code you start with returns false and 0.
 
 ## Lesson: Digital Infrastructure (A2.1.2)
 

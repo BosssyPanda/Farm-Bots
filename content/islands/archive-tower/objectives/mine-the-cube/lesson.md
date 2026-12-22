@@ -8,7 +8,7 @@ The warehouse holds the farm's sales as a table of numbers. sales[shop][month] i
 
 Example: sales {{3, 1, 4}, {2, 5, 1}}. slice with month 1 returns 6, and rollUp with shop 0 returns 8. For the values {20, 22, 21, 80, 19, 20} the average is 30. With maxGap 15 only 80 lies that far away, so countAnomalies returns 1.
 
-Every test has at least 2 shops and 3 months, and the table is never square. No value lies exactly maxGap away from the average. The starter returns 0 from all 3 methods.
+Every test has at least 2 shops and 3 months, and the table is never square. No value lies exactly maxGap away from the average. The code you start with returns 0 from all 3 methods.
 
 ## Lesson: OLAP and Data Mining (A3.4.3)
 
@@ -20,7 +20,7 @@ The warehouse holds years of sales, and nobody can read them all. The farm needs
 
 **Online analytical processing (OLAP)** is a set of tools that answer questions about the large data of a warehouse, fast. The data is viewed as a **cube**. Each **dimension** is a way to group the data, such as shop, month or product. Each cell holds a measure, such as crates sold. OLAP supports **business intelligence** because managers can look at the same data from many sides within seconds. Its main moves are these.
 
-- **Roll up**: summarise to a higher level, such as total sales of a shop over all months.
+- **Roll up**: summarize to a higher level, such as total sales of a shop over all months.
 - **Drill down**: the reverse. Go from a total to finer detail, such as a month, then a day.
 - **Slice**: fix 1 dimension at a value, such as all shops in month 2.
 - **Dice**: fix a range on several dimensions, such as 2 shops and 3 months.

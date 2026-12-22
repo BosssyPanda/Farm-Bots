@@ -7,7 +7,7 @@ A single artificial neuron decides whether to sound the frost alarm. The farm ca
 
 When the neuron is already right, error is 0 and nothing changes. There are 2 to 4 inputs. Each input is a whole number from 0 to 5, never negative; the weights and the bias can be negative.
 
-The starter returns 0 and an empty array, so the alarm never rings.
+The code you start with returns 0 and an empty array, so the alarm never rings.
 
 ## Lesson: A neuron that learns (A4.3.8)
 

@@ -7,7 +7,7 @@
 - onlyFirst: how many different labels are in first but not in second. onlyFirst({1, 2, 2, 3}, {2, 3, 3, 4}) is 1.
 - covers: true when every label in second is also in first. covers({1, 2, 3}, {3, 3, 1}) is true. An empty second list is covered.
 
-The starter returns 0 and false every time. Use sets to count the different labels.
+The code you start with returns 0 and false every time. Use sets to count the different labels.
 
 ## Lesson: Sets (B4.1.5)
 

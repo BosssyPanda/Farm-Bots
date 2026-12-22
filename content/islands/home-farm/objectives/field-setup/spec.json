@@ -17,7 +17,7 @@
   ],
   "roots": [],
   "hints": [
-    "Read the briefing again and list the 3 small costs: fence, seed and gate. Each one needs only the width and the height. None of them needs the answer of another, so you can solve them in any order.",
+    "Press Lesson, then Full task. List the 3 small costs: fence, seed and gate. Each one needs only the width and the height. None of them needs the answer of another, so you can solve them in any order.",
     "Solve each part on its own, one method at a time. Then let setupCost call the other 3 methods and add what they return. The fence length is used by 2 parts, so call perimeter in both and do not copy its formula.",
     "public int gateCost(int width, int height) {\n    if (perimeter(width, height) > ________) {\n        return ________;\n    }\n    return 10;\n}\n\npublic int setupCost(int width, int height) {\n    return fenceCost(width, height) + ________ + gateCost(width, height);\n}"
   ],

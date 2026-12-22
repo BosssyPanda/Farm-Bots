@@ -8,7 +8,7 @@ The lighthouse screen has pixels, and a GPU brightens them. Every core of the GP
 
 Example: 10 pixels and 4 cores need 3 rounds. The rounds use 4, 4 and 2 cores. brighten({2, 5}, 3) returns {5, 8}. Every test has at least 1 pixel and 1 core.
 
-The starter returns 0 from countRounds and busyCores, and a list of zeros from brighten.
+The code you start with returns 0 from countRounds and busyCores, and a list of zeros from brighten.
 
 ## Lesson: The GPU (A1.1.2)
 

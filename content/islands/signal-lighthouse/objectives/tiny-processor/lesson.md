@@ -15,7 +15,7 @@ The lighthouse runs on a small computer. A program for it is 2 lists with 1 entr
 
 Example: operations {0, 0, 1, 2} and values {3, 4, 2, 5}. ac goes 3, 7, 5, then 1, because 5 equals 5. registers returns {4, 2, 1}. Every program has at least 2 instructions.
 
-The starter returns 0 from alu and runProgram, and a list of 3 zeros from registers.
+The code you start with returns 0 from alu and runProgram, and a list of 3 zeros from registers.
 
 ## Lesson: CPU Parts (A1.1.1)
 

@@ -7,6 +7,7 @@
   "live": false,
   "objectives": [
     "harvest-log",
-    "database-matcher"
+    "database-matcher",
+    "warehouse-load"
   ]
 }

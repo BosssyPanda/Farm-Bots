@@ -1,0 +1,56 @@
+{
+  "id": "A3.4.2/predict",
+  "kind": "predict",
+  "concept": "A3.4.2",
+  "title": "Load One Shop",
+  "wrapper": "none",
+  "goal": "The method lastStored loads the sales of 1 shop into a history. The farm calls it with the history {7, 5, 9} and 450 cents.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "lastStored",
+    "params": [
+      "int[]",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        7,
+        5,
+        9
+      ],
+      450
+    ]
+  },
+  "question": {
+    "text": "What does lastStored return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "450",
+        "value": 450,
+        "slip": "450 is the cents. Read toDollars: it divides by 100 before the value is stored."
+      },
+      {
+        "text": "9",
+        "value": 9,
+        "slip": "9 is the old last value. Append-only means the new value goes after it, at the end."
+      },
+      {
+        "text": "3",
+        "value": 3,
+        "slip": "3 is how many values the old history holds. The question asks for a value, not a count."
+      },
+      {
+        "text": "4",
+        "value": 4
+      }
+    ]
+  }
+}

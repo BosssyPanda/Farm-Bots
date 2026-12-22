@@ -1,0 +1,47 @@
+{
+  "id": "warehouse-load",
+  "title": "Load the Warehouse",
+  "ib": {
+    "primary": "A3.4.2",
+    "subskills": [
+      "load new data without changing the old history",
+      "bring 2 formats into 1 unit",
+      "work out running totals for quick queries"
+    ]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    {
+      "kind": "requiresMethod",
+      "method": "load",
+      "params": [
+        "int[]",
+        "int[]",
+        "int[]"
+      ],
+      "returns": "int[]",
+      "caller": "harness"
+    },
+    {
+      "kind": "requiresMethod",
+      "method": "runningTotal",
+      "params": [
+        "int[]"
+      ],
+      "returns": "int[]",
+      "caller": "harness"
+    }
+  ],
+  "roots": [],
+  "hints": [
+    "A warehouse never edits old data. Make a new list that is long enough for the old history and every new value. Fill it in order: history, dollars, then the converted cents.",
+    "Keep a counter next for the place in the new list. Copy history first, then dollars, then each cents value divided by 100. For runningTotal, keep a sum and store it at each place.",
+    "int[] result = new int[history.length + dollars.length + ________];\n...\nresult[next] = cents[i] / ________;\n...\nsum = sum + history[________];"
+  ],
+  "starter": {
+    "fails": "load-right"
+  },
+  "fakes": []
+}

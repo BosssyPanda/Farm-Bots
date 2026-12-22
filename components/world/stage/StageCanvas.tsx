@@ -23,6 +23,7 @@ import type { CameraRequest } from "@/lib/stores/cockpit";
 import type { SkyValues } from "@/lib/stores/sky";
 import type { WorldInsets } from "./insets";
 import { useBlockyMaxDpr } from "@/components/world/host/useBlockyQuality";
+import type { PlotSize } from "@/lib/sim/types";
 import { LazyBlockyContents, LazyIslandContents, LazyMapContents } from "./lazyContents";
 import {
   useStageCameraRequest,
@@ -64,6 +65,8 @@ interface StageState {
   readonly cameraRequest: CameraRequest | null;
   /** A lesson step or challenge is open: the block island's camera holds the field close-up. */
   readonly fieldView: boolean;
+  /** The open lesson step's field (its tiles), or null: the block island with a lesson strip stands it. */
+  readonly lesson: PlotSize | null;
   /** The kit's Sky popover values, for the block island's light. */
   readonly sky: SkyValues;
   readonly replay: IslandReplay;
@@ -101,7 +104,7 @@ function useStageState(view: StageShown): StageState {
   const cameraRequest = useStageCameraRequest();
   const sky = useStageSky();
   const callReply = (stageRun.run?.call ?? null) !== null;
-  return { islandId, look, activity, reducedMotion, webgl, insets, highlighted, suggested, runPhase, passed, callReply, reply: stageRun.run, cameraRequest, fieldView, sky, replay, island, mapReady, onMapReady: setMapReady };
+  return { islandId, look, activity, reducedMotion, webgl, insets, highlighted, suggested, runPhase, passed, callReply, reply: stageRun.run, cameraRequest, fieldView, lesson: fieldView ? fieldPlot : null, sky, replay, island, mapReady, onMapReady: setMapReady };
 }
 
 /** The area the docked panels leave visible; the 2D board and the pin note sit inside it. */
@@ -131,6 +134,7 @@ function BlockyContents({ stage, islandId }: { readonly stage: StageState; reado
       reply={stage.reply}
       cameraRequest={stage.cameraRequest}
       fieldView={stage.fieldView}
+      lesson={stage.lesson}
       sky={stage.sky}
       onReady={stage.island.onReady}
     />

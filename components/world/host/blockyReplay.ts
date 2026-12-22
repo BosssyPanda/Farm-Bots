@@ -17,7 +17,8 @@ export interface ReplayFieldFrame {
 
 export interface ReplayWorldParts {
   readonly bus: Emitter;
-  readonly world: BlockyWorld;
+  /** What the replay moves: Bossy and a crop field (the lesson strip brings its own). */
+  readonly world: Pick<BlockyWorld, "bossy" | "crops">;
   readonly field: ReplayFieldFrame;
   /** Re-lays the field when the plot differs from the one it has. */
   setPlot(plot: PlotSize): void;

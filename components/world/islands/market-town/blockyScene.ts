@@ -54,5 +54,7 @@ export const MARKET_TOWN_SCENE: IslandScene = Object.freeze({
   sky: Object.freeze({ opening: "morning" as const, order: SKY_ORDER }),
   camera: MARKET_CAMERA,
   screen: MARKET_SCREEN,
+  // The lesson strip: the plaza in front of the price stacks (x -9 .. 9, z 7.5 .. 12.5 is paved and free): 10 tiles across, 1 deep.
+  strip: Object.freeze({ x0: -5, z0: 8.5, y: 0 }),
   world: () => import("./blockyWorld"),
 });

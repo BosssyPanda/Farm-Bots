@@ -3,6 +3,7 @@
 // a time from ./steps/<id>.mjs, hands the screen a list of clickable spots (canvas pixels) and forwards act() to the step.
 // Every import here is relative or 'three': the quick test page loads this file without the game's bundler.
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createMaterials } from '../blocky/materials.mjs';
 import { GeoBuilder } from '../blocky/voxels.mjs';
 import { Particles } from '../blocky/shared/fx.mjs';
@@ -165,6 +166,7 @@ export function createBasicsStage(canvas, { reduced: reducedStart = false, words
       }),
     );
     pivot.rotation.y = side < 0 ? -0.52 : 0.52;
+    pivot.children[0].castShadow = false;
     room.add(pivot);
   }
   // golden sky and one far island through the gap
@@ -215,15 +217,15 @@ export function createBasicsStage(canvas, { reduced: reducedStart = false, words
     g.fillStyle = gr;
     g.fillRect(0, 0, w, h);
   });
-  const rays = new THREE.Group();
+  const rayGeos = [];
   for (const [x, w, ang] of [[-0.8, 1.0, 0.1], [0.2, 1.5, 0.0], [1.0, 0.8, -0.1]]) {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, 11), new THREE.MeshBasicMaterial({ map: rayTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.16, side: THREE.DoubleSide }));
-    disposables.push(m.geometry, m.material);
-    m.position.set(x, 3.2, -6.5);
-    m.rotation.set(-0.95, ang, 0);
-    m.userData.base = 0.16;
-    rays.add(m);
+    const g = new THREE.PlaneGeometry(w, 11);
+    g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x, 3.2, -6.5), new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.95, ang, 0)), new THREE.Vector3(1, 1, 1)));
+    rayGeos.push(g);
   }
+  const rays = new THREE.Mesh(mergeGeometries(rayGeos), new THREE.MeshBasicMaterial({ map: rayTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.16, side: THREE.DoubleSide }));
+  rayGeos.forEach((g) => g.dispose());
+  disposables.push(rays.geometry, rays.material);
   room.add(rays);
   // lantern on a chain
   const lantern = mk((b) => {
@@ -537,7 +539,7 @@ export function createBasicsStage(canvas, { reduced: reducedStart = false, words
     materials.shared.uTime.value = t;
     for (const p of Object.values(pools)) p.update?.(dt);
     if (!reduced) {
-      rays.children.forEach((m, i) => (m.material.opacity = m.userData.base * (0.85 + 0.15 * Math.sin(t * 0.7 + i * 2))));
+      rays.material.opacity = 0.16 * (0.85 + 0.15 * Math.sin(t * 0.7));
       moveDust(t);
     }
     renderer.render(scene, camera);
@@ -579,7 +581,16 @@ export function createBasicsStage(canvas, { reduced: reducedStart = false, words
       return () => listeners.delete(fn);
     },
     /** For tests and the proof pack: what the renderer drew last. */
-    stats: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, dist: fit.dist, shiftX: fit.shiftX, shiftY: fit.shiftY, width: W, height: H }),
+    stats: () => {
+      let meshes = 0;
+      let casters = 0;
+      scene.traverseVisible((o) => {
+        if (!o.isMesh && !o.isPoints) return;
+        meshes++;
+        if (o.castShadow) casters++;
+      });
+      return { calls: renderer.info.render.calls, meshes, casters, triangles: renderer.info.render.triangles, dist: fit.dist, shiftX: fit.shiftX, shiftY: fit.shiftY, width: W, height: H };
+    },
     dispose() {
       cancelAnimationFrame(raf);
       showTicket++;

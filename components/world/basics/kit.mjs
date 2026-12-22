@@ -336,7 +336,7 @@ export function createKit(env) {
     const plate = (text, w, h, o = {}) => {
       const g = grp('plate');
       const body = o.bodyHex ?? 0x4a3323;
-      g.add(mk((b) => b.box(-w / 2, 0, -0.04, w / 2, h, 0.04, col(body, 0.02))));
+      g.add(mk((b) => b.box(-w / 2, 0, -0.04, w / 2, h, 0.04, col(body, 0.02)), M, false));
       const l = label(text, w - 0.06, h - 0.06, o);
       l.mesh.position.set(0, h / 2, 0.045);
       g.add(l.mesh);
@@ -562,7 +562,7 @@ export function createKit(env) {
         b.box(-0.17, 0.08, -0.17, 0.17, 0.3, 0.17, col(hex, 0.01));
         b.box(-0.12, 0.3, -0.12, 0.12, 0.42, 0.12, col(hex, 0.01));
         b.box(-0.07, 0.42, -0.07, 0.07, 0.49, 0.07, col(hex, 0.01));
-      }));
+      }, M, false));
       return mount2(o, { root: g });
     };
     /** A straw nest (0.9 x 0.9); eggs in it via o.eggs = n. { root, eggs: [root], rim }. */
@@ -665,11 +665,12 @@ export function createKit(env) {
       const hinge = grp('lid', frame);
       hinge.position.set(0, H, -CD / 2);
       hinge.add(mk((b) => {
-        b.box(-CW / 2 - 0.04, 0, 0, CW / 2 + 0.04, 0.12, CD + 0.04, col(0x8a6038, 0.03));
+        b.box(-CW / 2 - 0.04, 0, 0, CW / 2 + 0.04, 0.06, CD + 0.04, col(0xc4955e, 0.03));
+        b.box(-CW / 2 - 0.04, 0.06, 0, CW / 2 + 0.04, 0.12, CD + 0.04, col(0x8a6038, 0.03));
         b.box(-CW / 2 + 0.3, 0.12, 0.2, -CW / 2 + 0.55, 0.2, CD - 0.2, col(0x5e4129, 0.03));
         b.box(CW / 2 - 0.55, 0.12, 0.2, CW / 2 - 0.3, 0.2, CD - 0.2, col(0x5e4129, 0.03));
       }));
-      const OPEN = -1.95;
+      const OPEN = -2.35;
       let isOpen = o.open !== false;
       hinge.rotation.x = isOpen ? OPEN : 0;
       vroot.position.y = isOpen ? 0 : -0.75;
@@ -917,7 +918,7 @@ export function createKit(env) {
     /** A hen (about 1.5 high): { root, head, squat() -> Promise, peck() }. */
     const hen = (o = {}) => {
       const g = grp('hen');
-      const s = o.s ?? 2.4;
+      const s = o.s ?? 1.25;
       const bodyG = grp('bodyG', g);
       bodyG.add(mk((b) => {
         b.box(-0.36, 0.5, -0.5, 0.36, 1.18, 0.5, col(0xf7f4ee, 0.02));
@@ -1174,7 +1175,7 @@ export function createKit(env) {
     /** A number post: a stake with a plate on top (field edges, 0 to n). { root, plate }. */
     const numberPost = (text, o = {}) => {
       const g = grp('numberPost');
-      g.add(mk((b) => b.box(-0.07, 0, -0.07, 0.07, o.h ?? 0.9, 0.07, col(0x4a3323, 0.02))));
+      g.add(mk((b) => b.box(-0.07, 0, -0.07, 0.07, o.h ?? 0.9, 0.07, col(0x4a3323, 0.02)), M, false));
       const p = plate(text, 0.62, 0.62, { bg: o.bg || CREAM, mono: true, size: 0.4, bodyHex: 0x4a3323, parent: g, y: o.h ?? 0.9, ring: o.ring });
       return mount2(o, { root: g, plate: p, set: p.set });
     };
@@ -1289,7 +1290,7 @@ export function createKit(env) {
         for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.box(sx * (w / 2 - 0.65) - 0.3, 0.0, sz * 0.78 - 0.05, sx * (w / 2 - 0.65) + 0.3, 0.6, sz * 0.78 + 0.05, col(0x3a3d42, 0.02));
         b.box(-w / 2 + 0.25, 1.05, 0.74, -0.35, 1.7, 0.78, col(0xffe9b0, 0.02), { emissive: 0.4 });
       }));
-      const np = plate(name, Math.max(1.5, name.length * 0.3 + 0.8), 0.52, { bg: YELLOW, size: 0.32, mono: true, bodyHex: 0x4a3323, parent: g, x: 0.4, y: 0.7, z: 0.72 });
+      const np = plate(name, Math.min(1.6, 0.5 + name.length * 0.17), 0.5, { bg: YELLOW, size: 0.27, mono: true, bodyHex: 0x4a3323, parent: g, x: 0.55, y: 0.7, z: 0.72 });
       np.root.rotation.x = -0.08;
       g.add(S.blob(0, 0, w + 0.8, 2.2, 0.5, { parent: null }));
       return mount2(o, { root: g, w, plate: np });
@@ -1303,7 +1304,7 @@ export function createKit(env) {
         b.box(-0.07, 0, -0.07, 0.07, h, 0.07, col(0x4a3323, 0.02));
         b.box(-arm, h - 0.12, -0.05, 0.07, h, 0.05, col(0x4a3323, 0.02));
         b.box(-arm - 0.04, h - 0.2, -0.09, -arm + 0.1, h - 0.1, 0.09, col(0x9aa1a8, 0.02));
-      }));
+      }, M, false));
       const tip = grp('tip', g);
       tip.position.set(-arm + 0.03, h - 0.12, 0);
       return mount2(o, { root: g, tip });

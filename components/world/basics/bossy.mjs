@@ -18,6 +18,7 @@ export function createStageBossy({ parent, materials, tweens, pools, reduced, st
   const tilt = bossy.root.children[0];
   const armR = tilt.children[2];
   const rotors = tilt.children.slice(4);
+  rotors.forEach((r) => r.traverse((o) => (o.castShadow = false))); // 4 draw calls fewer in the shadow pass; the blur is too faint to throw a shadow
   const lookVec = new THREE.Vector3();
   const pointTarget = new THREE.Vector3();
   let pointing = false;

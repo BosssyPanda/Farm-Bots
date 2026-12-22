@@ -19,7 +19,7 @@ const PICK_Y = 1.0;
 export function createStep(ctx) {
   const { kit: k, bossy, step } = ctx;
   const options = step.try.options; // ["3", "Sunny", "C"]; a pick spot's id is the option's text
-  const xs = [-3.7, -0.3, 3.1];
+  const xs = [-3.9, -0.5, 2.9];
   let ready = false;
   let solved = false;
   let flying = 0; // motions of the player's clicks still running
@@ -29,10 +29,10 @@ export function createStep(ctx) {
     const x = xs[i];
     const z = 0.1;
     let thing;
-    if (i === 0) thing = k.nest({ eggs: 3, x, z, s: 1.7 }); // a nest with 3 eggs
+    if (i === 0) thing = k.nest({ eggs: 3, x, z, s: 2.2 }); // a nest with 3 eggs
     else if (i === 1) thing = k.sign('', 2.3, 1.0, { post: 1.5, x, z, bg: '#E9D9B6' }); // a name sign, left blank: the tag says the name
     else thing = k.flagpole({ h: 3.7, raised: true, x, z }); // a flag
-    const stake = k.hanger(1.9, { x: x + 1.55, z: z + 0.9 });
+    const stake = k.hanger(1.9, { x: x + 2.1, z: z + 0.8 });
     const tag = k.tag(text, { string: 0.5, parent: stake.tip });
     tag.root.rotation.x = -1.45; // lifted toward the player until it swings down
     tag.root.visible = false;
@@ -45,15 +45,14 @@ export function createStep(ctx) {
     for (const t of things) {
       bossy.look({ x: t.thing.root.position.x, y: PICK_Y, z: 0.5 });
       t.stake.root.visible = true;
-      await k.drop(t.thing.root, { from: 4.5, delay: 0.1 });
+      await k.drop(t.thing.root, { from: 4.5, duration: 0.55 });
     }
-    await k.wait(0.15);
     for (const t of things) {
       t.tag.root.visible = true;
-      k.swing(t.tag.root, { x: 0 }, { duration: 0.9 });
-      await k.wait(0.3);
+      k.swing(t.tag.root, { x: 0 }, { duration: 0.8 });
+      await k.wait(0.22);
     }
-    await k.wait(0.6);
+    await k.wait(0.5);
     bossy.idle();
     ready = true;
   }

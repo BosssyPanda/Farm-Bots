@@ -1,0 +1,9 @@
+{
+  "id": "A4.3.4/watch",
+  "kind": "watch",
+  "concept": "A4.3.4",
+  "title": "Group Points by Centre",
+  "wrapper": "strategy-body",
+  "goal": "Watch Bossy. Each pass of the loop takes 1 point and finds its nearest centre. The inspector shows the point and its group. Bossy starts on (0, 0) and moves east after each point.",
+  "field": { "width": 5, "height": 1 }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "A4.3.6/write",
+  "kind": "write",
+  "concept": "A4.3.6",
+  "title": "Write the Update",
+  "wrapper": "none",
+  "goal": "Bossy starts on (0, 0). The method learn returns the new value of an action. Bossy moves east as many times as each value, then plants: corn first, then wheat. Write the 1 return line.",
+  "hints": [
+    "The new value starts at old and moves by a nudge. The nudge is rate times the gap between the target and old. The target is reward + discount * bestNext.",
+    "Write old + rate * (target - old), with the target as reward + discount * bestNext. Keep the target inside brackets, so - old applies to all of it.",
+    "return old + ________ * (reward + ________ * bestNext - old);"
+  ],
+  "features": [],
+  "maxLines": 1,
+  "compare": { "ops": "equal", "position": true, "ticks": false },
+  "cases": {
+    "call": { "run": true },
+    "plot": { "width": 16, "height": 1 },
+    "tickLimit": 600
+  },
+  "fakes": [
+    { "name": "forgets-the-brackets", "why": "Leaves out the brackets, so - old applies only to the last term and the value is 9.0.", "fails": "matches-goal" },
+    { "name": "drops-old", "why": "Leaves out old + at the start, so the new value is only the nudge, 4.0.", "fails": "matches-goal" }
+  ]
+}

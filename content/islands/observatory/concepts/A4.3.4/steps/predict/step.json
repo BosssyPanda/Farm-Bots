@@ -1,0 +1,21 @@
+{
+  "id": "A4.3.4/predict",
+  "kind": "predict",
+  "concept": "A4.3.4",
+  "title": "Find the New Centre",
+  "wrapper": "none",
+  "goal": "The method mean takes 5 points: 2, 9, 4, 8 and 5. The array groups holds 0, 1, 0, 1 and 0: the group of each point. The farm calls mean for group 0.",
+  "field": { "width": 5, "height": 1 },
+  "call": { "method": "mean", "params": ["int[]", "int[]", "int"], "returns": "int", "args": [[2, 9, 4, 8, 5], [0, 1, 0, 1, 0], 0] },
+  "question": {
+    "text": "What does mean return?",
+    "form": "choices",
+    "measure": { "kind": "returns" },
+    "choices": [
+      { "text": "3", "value": 3 },
+      { "text": "4", "value": 4, "slip": "11 / 3 is 3.67, but int division drops the fraction. It never rounds up." },
+      { "text": "2", "value": 2, "slip": "That divides by all 5 points. Only the points whose group is g are counted: count them." },
+      { "text": "11", "value": 11, "slip": "That is the sum. The return line then divides it by count." }
+    ]
+  }
+}

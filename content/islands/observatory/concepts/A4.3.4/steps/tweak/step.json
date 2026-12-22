@@ -1,0 +1,30 @@
+{
+  "id": "A4.3.4/tweak",
+  "kind": "tweak",
+  "concept": "A4.3.4",
+  "title": "Find the Nearest Centre",
+  "wrapper": "none",
+  "goal": "The method nearest should return the index of the centre closest to point. It returns the index of the farthest centre. Change 1 sign.",
+  "hints": [
+    "The loop keeps best, the index of the nearest centre so far. Read the if: when should centre c replace best? Compare that with the sign in the code."
+  ],
+  "features": [],
+  "compare": { "ops": "equal", "position": false, "ticks": false },
+  "cases": {
+    "call": {
+      "method": "nearest",
+      "params": ["int", "int[]"],
+      "returns": "int",
+      "args": [
+        { "kind": "int", "min": 0, "max": 100 },
+        { "kind": "int[]", "length": [3, 5], "min": 0, "max": 100 }
+      ]
+    },
+    "plot": { "width": 5, "height": 1 },
+    "tickLimit": 600,
+    "pinned": { "1": { "args": [5, [2, 8, 9]] } }
+  },
+  "fakes": [
+    { "name": "ties-go-late", "why": "Uses <= so a centre with an equal gap replaces best. A tie must keep the lower index.", "fails": "matches-goal" }
+  ]
+}

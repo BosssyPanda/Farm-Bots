@@ -1,0 +1,37 @@
+{
+  "id": "A4.3.3/write",
+  "kind": "write",
+  "concept": "A4.3.3",
+  "title": "Count the Misses",
+  "wrapper": "none",
+  "goal": "The method misses counts the false negatives: plots that really were diseased, but the model said healthy. Write the if block, 3 lines at most, that counts them.",
+  "hints": [
+    "A false negative is a plot where actual is 1 and predicted is 0. The table in the Watch step shows it. The loop gives you plot i on each run.",
+    "Test both arrays in 1 if, joined by &&. Inside the braces, add 1 to fn with fn++.",
+    "if (actual[i] == ________ && predicted[i] == ________) {\n    fn++;\n}"
+  ],
+  "features": [],
+  "maxLines": 3,
+  "compare": { "ops": "equal", "position": false, "ticks": false },
+  "cases": {
+    "call": {
+      "method": "misses",
+      "params": ["int[]", "int[]"],
+      "returns": "int",
+      "args": [
+        { "kind": "int[]", "length": 30, "min": 0, "max": 1 },
+        { "kind": "int[]", "length": 30, "min": 0, "max": 1 }
+      ]
+    },
+    "plot": { "width": 5, "height": 1 },
+    "tickLimit": 600,
+    "pinned": {
+      "1": { "args": [[1, 1, 1, 0], [0, 0, 1, 0]] },
+      "2": { "args": [[0, 1, 0, 1, 1, 1], [1, 0, 1, 1, 0, 0]] }
+    }
+  },
+  "fakes": [
+    { "name": "counts-false-alarms", "why": "Swaps the 2 numbers, so it counts the false positives, not the false negatives.", "fails": "matches-goal" },
+    { "name": "either-one", "why": "Joins the tests with ||, so it counts every plot where actual is 1 or predicted is 0.", "fails": "matches-goal" }
+  ]
+}

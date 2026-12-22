@@ -1,0 +1,21 @@
+{
+  "id": "A4.3.6/predict",
+  "kind": "predict",
+  "concept": "A4.3.6",
+  "title": "Explore or Exploit?",
+  "wrapper": "none",
+  "goal": "The drone has 4 actions with the values 7, 3, 9 and 5. The farm calls choose with a roll of 13 and an explore percent of 40.",
+  "field": { "width": 5, "height": 1 },
+  "call": { "method": "choose", "params": ["int[]", "int", "int"], "returns": "int", "args": [[7, 3, 9, 5], 13, 40] },
+  "question": {
+    "text": "What does choose return?",
+    "form": "choices",
+    "measure": { "kind": "returns" },
+    "choices": [
+      { "text": "2", "value": 2, "slip": "That is the index of the 9, the greedy choice. The roll 13 is below 40, so the drone explores instead." },
+      { "text": "1", "value": 1 },
+      { "text": "3", "value": 3, "slip": "That is 13 / 4. The % sign gives the remainder: 13 - 12 is 1." },
+      { "text": "9", "value": 9, "slip": "9 is a value. The method returns the index of an action, not its value." }
+    ]
+  }
+}

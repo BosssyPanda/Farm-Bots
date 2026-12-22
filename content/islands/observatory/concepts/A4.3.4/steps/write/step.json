@@ -1,0 +1,35 @@
+{
+  "id": "A4.3.4/write",
+  "kind": "write",
+  "concept": "A4.3.4",
+  "title": "Write the Nearest Test",
+  "wrapper": "none",
+  "goal": "The method assign gives each point the index of its nearest centre. Write the if block, 3 lines at most: when centre c is nearer to points[i] than centre best is, best becomes c.",
+  "hints": [
+    "Inside the inner loop, centre c is a candidate. Compare its gap to points[i] with the gap of centre best. A gap ignores the sign: Math.abs does that.",
+    "Test with if. The test compares 2 Math.abs gaps with a sign. When the gap to centre c is smaller, set best to c.",
+    "if (Math.abs(points[i] - centres[c]) ________ Math.abs(points[i] - centres[________])) {\n    best = c;\n}"
+  ],
+  "features": [],
+  "maxLines": 3,
+  "compare": { "ops": "equal", "position": false, "ticks": false },
+  "cases": {
+    "call": {
+      "method": "assign",
+      "params": ["int[]", "int[]"],
+      "returns": "int[]",
+      "args": [
+        { "kind": "int[]", "length": [12, 16], "min": 0, "max": 100 },
+        { "kind": "int[]", "length": [3, 4], "min": 0, "max": 100 }
+      ]
+    },
+    "plot": { "width": 5, "height": 1 },
+    "tickLimit": 600,
+    "pinned": { "1": { "args": [[5, 1, 9, 5], [2, 8, 9]] } }
+  },
+  "fakes": [
+    { "name": "ties-go-late", "why": "Uses <= so an equal gap replaces best. A tie must keep the lower index.", "fails": "matches-goal" },
+    { "name": "keeps-the-farthest", "why": "Uses >, so best becomes the centre with the biggest gap.", "fails": "matches-goal" },
+    { "name": "forgets-the-sign", "why": "Compares the plain differences without Math.abs, so a point left of a centre looks nearer than it is.", "fails": "matches-goal" }
+  ]
+}

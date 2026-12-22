@@ -1,0 +1,27 @@
+{
+  "id": "A4.3.4/fill",
+  "kind": "fill",
+  "concept": "A4.3.4",
+  "title": "Update the Centres",
+  "wrapper": "none",
+  "goal": "The method update moves each centre to the mean of its group. The array centres holds 1 centre for each group, and k is the number of groups. Fill the blanks.",
+  "field": { "width": 5, "height": 1 },
+  "call": { "method": "update", "params": ["int[]", "int[]", "int"], "returns": "int[]", "args": [[2, 9, 4, 8, 5], [0, 1, 0, 1, 0], 2] },
+  "blanks": [
+    {
+      "accepted": ["k"],
+      "wrong": [ { "form": "points.length", "reason": "That makes 1 centre for each point. There is 1 centre for each group. Type the name that holds the number of groups." } ],
+      "otherwise": "centres holds 1 centre for each group. Type the name of the number of groups."
+    },
+    {
+      "accepted": ["g"],
+      "wrong": [ { "form": "i", "reason": "i is the index of the point. Compare the group of point i with the group the outer loop is on. Type that loop's variable." } ],
+      "otherwise": "Point i counts only when its group is the one the outer loop is on. Type that loop's variable."
+    },
+    {
+      "accepted": ["count"],
+      "wrong": [ { "form": "points.length", "reason": "That divides by all the points. The mean divides by the points in the group. Type the variable that counts them." } ],
+      "otherwise": "The mean is the sum divided by how many points are in the group. Type the variable that counts them."
+    }
+  ]
+}

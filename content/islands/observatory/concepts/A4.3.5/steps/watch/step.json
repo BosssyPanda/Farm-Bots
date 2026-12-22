@@ -1,0 +1,9 @@
+{
+  "id": "A4.3.5/watch",
+  "kind": "watch",
+  "concept": "A4.3.5",
+  "title": "Baskets That Hold Both",
+  "wrapper": "none",
+  "goal": "Watch Bossy. Bossy starts on (0, 0) and checks 1 basket on each tile. Bossy plants corn when the basket holds item 1 and item 2. Each row of baskets is 1 basket.",
+  "field": { "width": 5, "height": 1 }
+}

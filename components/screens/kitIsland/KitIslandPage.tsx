@@ -11,6 +11,7 @@
 import type { ReactElement } from "react";
 import { AppShell } from "@/components/screens/AppShell";
 import type { IslandEntry } from "@/components/world/islands/registry";
+import type { IslandId } from "@/fixtures/engine/first-pass/types";
 import type { ShellArrangement } from "@/lib/design/theme.mjs";
 import type { KitChallenge } from "@/lib/ui/kit/challenge";
 import { fixtureChallenges } from "@/lib/ui/kit/fixtureChallenges";
@@ -32,6 +33,11 @@ export interface KitIslandPageProps {
   readonly stepParam?: string | null;
   /** Dev pages only; the kit has no panels, so it changes nothing on screen. */
   readonly arrangement?: ShellArrangement;
+  /**
+   * Dev pages only (?challenges=<island> on /dev/island/<id>): hold ANOTHER island's challenges over this island's world, so the
+   * clipboard's file tabs can be pictured for Clockwork Workshop and Harbor Warehouse before their worlds are in the game.
+   */
+  readonly challengesFrom?: IslandId;
 }
 
 /** The live kit runs every challenge; the FIXTURE kit answers only the ones its fixture catalog holds. */
@@ -39,8 +45,8 @@ function challengesFor(island: IslandEntry, kitKind: RunKitKind): readonly KitCh
   return kitKind === "live" ? kitChallenges(island.id) : fixtureChallenges(island.id);
 }
 
-export function KitIslandPage({ island, kitKind, lessons = {}, challengeParam = null, stepParam = null, arrangement }: KitIslandPageProps): ReactElement {
-  const challenges = challengesFor(island, kitKind);
+export function KitIslandPage({ island, kitKind, lessons = {}, challengeParam = null, stepParam = null, arrangement, challengesFrom }: KitIslandPageProps): ReactElement {
+  const challenges = challengesFrom === undefined ? challengesFor(island, kitKind) : kitChallenges(challengesFrom);
   if (challenges.length === 0) throw new Error(`island "${island.id}" has no challenges for the kit to hold`);
   return (
     <AppShell world topBar={false} worldInsets="screen" arrangement={arrangement}>

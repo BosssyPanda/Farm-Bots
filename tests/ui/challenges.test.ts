@@ -6,7 +6,7 @@ import fullCatalog from "@/lib/content/catalog.generated.json";
 import challengesJson from "@/lib/content/challenges.generated.json";
 import { ChallengeCatalogError, islandChallenges, nextChallenge, parseChallengeCatalog } from "@/lib/ui/challenges";
 import { kitChallengeOf, type KitChallengeSource } from "@/lib/ui/kit/challenge";
-import { ReadOnlyStarterError, kitChallenges } from "@/lib/ui/kitChallenges";
+import { kitChallenges } from "@/lib/ui/kitChallenges";
 
 type Json = Record<string, unknown>;
 
@@ -239,8 +239,12 @@ describe("the real generated file (content:gen) and the kit's list from it", () 
     expect(withCall.map((challenge) => challenge.id)).toEqual(home.filter((challenge) => challenge.kind === "method").map((challenge) => challenge.id));
   });
 
-  it("refuses, with a named error, an island whose challenges start with a read-only file the kit cannot lock yet", () => {
-    expect(() => kitChallenges("harbor-warehouse")).toThrow(ReadOnlyStarterError);
-    expect(() => kitChallenges("harbor-warehouse")).toThrow(/^challenge "[a-z0-9-]+" starts with the read-only file "\w+\.java"/);
+  it("holds the read-only files of Clockwork Workshop and Harbor Warehouse for the clipboard to lock, 14 challenges with several files", () => {
+    const several = [...kitChallenges("clockwork-workshop"), ...kitChallenges("harbor-warehouse")].filter((challenge) => challenge.starter.length > 1);
+    expect(several).toHaveLength(14);
+    for (const challenge of several) {
+      expect(challenge.starter.some((file) => file.readOnly)).toBe(true);
+      expect(challenge.starter.some((file) => !file.readOnly)).toBe(true);
+    }
   });
 });

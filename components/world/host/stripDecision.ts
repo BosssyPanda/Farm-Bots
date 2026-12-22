@@ -32,11 +32,12 @@ export function samePlot(a: PlotSize | null, b: PlotSize | null): boolean {
   return a === b || (a !== null && b !== null && a.width === b.width && a.height === b.height);
 }
 
-/** `?opt=strip-1|2|3` in development; every other case (production, no option) is look 1. An unknown strip option throws. */
-export function stripLookOf(search: string, development: boolean): StripLook {
+/** `?opt=strip-1|2|3` in development; every other case (production, no option) is look 1. `strip-off` (development): no strip, for the "today" picture. An unknown strip option throws. */
+export function stripLookOf(search: string, development: boolean): StripLook | "off" {
   if (!development) return 1;
   const opt = new URLSearchParams(search).get("opt");
   if (opt === null || !opt.startsWith("strip-")) return 1;
+  if (opt === "strip-off") return "off";
   const look = Number(opt.slice("strip-".length));
   if (look !== 1 && look !== 2 && look !== 3) throw new Error(`unknown lesson strip look "${opt}"`);
   return look;

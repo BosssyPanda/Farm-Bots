@@ -169,8 +169,9 @@ export function startBlockyRuntime(three: BlockyThree, scene: IslandScene, paylo
     returnToHero: (reduced) => (view.field ? returnToField(rig) : returnToHero(rig, reduced)),
   });
   // An island with a place for the lesson strip gets the host's row of tiles in front of its own stage (lessonStrip.ts).
+  const stripLook = stripLookOf(typeof window === "undefined" ? "" : window.location.search, process.env.NODE_ENV === "development");
   const strip =
-    scene.strip === undefined
+    scene.strip === undefined || stripLook === "off"
       ? null
       : createLessonStrip({
           scene: three.scene,
@@ -179,7 +180,7 @@ export function startBlockyRuntime(three: BlockyThree, scene: IslandScene, paylo
           tweens,
           islandId: payload.islandId,
           place: scene.strip,
-          look: stripLookOf(typeof window === "undefined" ? "" : window.location.search, process.env.NODE_ENV === "development"),
+          look: stripLook,
           reduced: three.reducedMotion,
           resetVictory: () => victory.reset(),
           returnToField: () => returnToField(rig),

@@ -25,11 +25,13 @@ const GROOVE = hexLinear(0x6b4528);
 const CREAM = hexLinear(0xfaf4e6);
 const SOIL = hexLinear(0x5a3b28);
 const SOIL_DARK = hexLinear(0x4a2f1f);
+const GLOW = 0.3;
+const SOIL_LIGHT = hexLinear(0x6e482f);
 
 // Look 1.
 const BOX = { height: 0.5, wall: 0.15, soil: 0.4, divider: 0.06, dividerTop: 0.46, plank: 0.15, groove: 0.0167 };
 // Digits on the front board: 5 rows of 0.058 m is 0.29 m tall on a 0.5 m board.
-const FRONT_TEXT = { px: 0.062, py: 0.058, depth: 0.02 };
+const FRONT_TEXT = { px: 0.07, py: 0.066, depth: 0.02 };
 
 /** The island's own tile material for look 3: a plate colour (and a second shade for a checker), a rim, a pot, the painted ink. */
 export const OWN_TILES = Object.freeze({
@@ -57,7 +59,7 @@ export function addFrontText(builder, text, { x, y, z, px, py, depth, color }) {
         }
         let end = c;
         while (end + 1 < glyph[row].length && glyph[row][end + 1] === '#') end += 1;
-        builder.box(left + (at + c) * px, top - (row + 1) * py, z, left + (at + end + 1) * px, top - row * py, z + depth, color);
+        builder.box(left + (at + c) * px, top - (row + 1) * py, z, left + (at + end + 1) * px, top - row * py, z + depth, color, { emissive: GLOW });
         c = end + 1;
       }
     }
@@ -73,7 +75,7 @@ function buildPlanter(b, f) {
   const xb = x0 + cols + w;
   const za = z0 - w;
   const zb = z0 + rows + w;
-  for (let r = 0; r < rows; r += 1) for (let c = 0; c < cols; c += 1) b.box(x0 + c, y, z0 + r, x0 + c + 1, y + BOX.soil, z0 + r + 1, (c + r) % 2 === 0 ? SOIL : SOIL_DARK);
+  for (let r = 0; r < rows; r += 1) for (let c = 0; c < cols; c += 1) b.box(x0 + c, y, z0 + r, x0 + c + 1, y + BOX.soil, z0 + r + 1, (c + r) % 2 === 0 ? SOIL : SOIL_LIGHT);
   // The four walls, in the groove colour, with the front and the sides planked on top (grooves show between the planks).
   b.box(xa, y, za, xb, y + BOX.height, z0, GROOVE);
   b.box(xa, y, zb - w, xb, y + BOX.height, zb, GROOVE);
@@ -152,12 +154,12 @@ function buildOwn(b, f, island) {
       b.box(ax, y + plate, az, ax + 0.04, y + plate + 0.02, az + 1 - gap, own.rim);
       b.box(ax + 1 - gap - 0.04, y + plate, az, ax + 1 - gap, y + plate + 0.02, az + 1 - gap, own.rim);
       // The small pot, and its soil.
-      const px0 = x0 + c + 0.22;
+      const px0 = x0 + c + 0.27;
       const pz0 = z0 + r + 0.1;
-      b.box(px0, y + plate, pz0, px0 + 0.56, y + plate + potH, pz0 + 0.5, own.pot);
-      b.box(px0 + 0.05, y + plate + potH, pz0 + 0.05, px0 + 0.51, y + plate + potH + 0.012, pz0 + 0.45, SOIL, { skip: '-y' });
+      b.box(px0, y + plate, pz0, px0 + 0.46, y + plate + potH, pz0 + 0.44, own.pot);
+      b.box(px0 + 0.05, y + plate + potH, pz0 + 0.05, px0 + 0.41, y + plate + potH + 0.012, pz0 + 0.39, SOIL, { skip: '-y' });
       // The number, painted on the plate in front of the pot.
-      addPixelText(b, String(c), { x: x0 + c + 0.5, z: z0 + r + 0.8, y: y + plate + 0.02, px: 0.055, pz: 0.04, h: 0.012, color: own.ink });
+      addPixelText(b, String(c), { x: x0 + c + 0.5, z: z0 + r + 0.74, y: y + plate + 0.02, px: 0.07, pz: 0.058, h: 0.014, color: own.ink });
     }
   }
   if (rows > 1) for (let r = 0; r < rows; r += 1) addPixelText(b, String(r), { x: x0 - 0.3, z: z0 + r + 0.5, y: y + 0.01, px: 0.07, pz: 0.07, h: 0.012, color: own.ink });

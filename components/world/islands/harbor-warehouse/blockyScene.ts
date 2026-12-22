@@ -57,5 +57,7 @@ export const HARBOR_WAREHOUSE_SCENE: IslandScene = Object.freeze({
   sky: Object.freeze({ opening: "blue" as const, order: SKY_ORDER }),
   camera: HARBOR_CAMERA,
   screen: HARBOR_SCREEN,
+  // The lesson strip: the stone promenade south of the cabinets (z 9 .. 12 m), left of the channel (x 4 .. 5.5 m), clear of the lamp row at z 11 m: 10 tiles across.
+  strip: Object.freeze({ x0: -14, z0: 9.5, y: 0 }),
   world: () => import("./blockyWorld"),
 });

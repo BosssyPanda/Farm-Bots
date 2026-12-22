@@ -53,5 +53,7 @@ export const OBSERVATORY_SCENE: IslandScene = Object.freeze({
   sky: Object.freeze({ opening: "obsNight" as const, order: SKY_ORDER }),
   camera: OBSERVATORY_CAMERA,
   screen: OBSERVATORY_SCREEN,
+  // The lesson strip: exactly the Forecast Field's tiles (12 x 8 tiles, x -6 .. 6, z 1 .. 9 m); the 6 x 10 step (A4.3.1) runs 2 m past its south fence.
+  strip: Object.freeze({ x0: -6, z0: 1, y: 0 }),
   world: () => import("./blockyWorld"),
 });

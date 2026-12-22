@@ -1,0 +1,6 @@
+{
+  "label": "fixture: a real engine run of a deliberately broken solution with no base case (it ends in StackOverflowError) (contract v2, Hedge Maze)",
+  "removedBy": "the real run transport on Hedge Maze, when its kit screen opens",
+  "provenance": "real engine output, engineHash 763223df605de610, run in run mode on a deliberately broken solution with no base case (it ends in StackOverflowError) (written for this fixture, not in the repo: factorial(n) returns n * factorial(n - 1)) by the Hedge Maze island thread, 2026-12-22; only the run part and the verdict's passed flag are kept. The arguments are the engine's random pick for that run.",
+  "sha256": "7c1e0fa9366f05f67e0757479a3ab94b7797909736767742097c83c7fda5a251"
+}

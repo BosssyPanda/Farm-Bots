@@ -1,0 +1,6 @@
+{
+  "label": "fixture: a real engine run of its reference solution (contract v2, Hedge Maze)",
+  "removedBy": "the real run transport on Hedge Maze, when its kit screen opens",
+  "provenance": "real engine output, engineHash 763223df605de610, run in run mode on its reference solution (content/islands/hedge-maze/objectives/mastery-garden/solution) by the Hedge Maze island thread, 2026-12-22; only the run part and the verdict's passed flag are kept. The arguments are the engine's random pick for that run.",
+  "sha256": "c5601bca243d6817b169474d3f05a782fea9b572b04821bdc5c816b600becd87"
+}

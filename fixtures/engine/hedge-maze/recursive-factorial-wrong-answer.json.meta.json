@@ -1,0 +1,6 @@
+{
+  "label": "fixture: a real engine run of a deliberately wrong solution (its base case returns 2) (contract v2, Hedge Maze)",
+  "removedBy": "the real run transport on Hedge Maze, when its kit screen opens",
+  "provenance": "real engine output, engineHash 763223df605de610, run in run mode on a deliberately wrong solution (its base case returns 2) (written for this fixture, not in the repo: factorial(0) returns 2) by the Hedge Maze island thread, 2026-12-22; only the run part and the verdict's passed flag are kept. The arguments are the engine's random pick for that run.",
+  "sha256": "f782e81420bfa5290046cfde87a35b3fc649d7400c7634e4553c7f72492784ef"
+}

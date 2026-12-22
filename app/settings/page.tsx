@@ -14,9 +14,10 @@ interface SettingsPageProps {
 }
 
 export default async function SettingsPage({ searchParams }: SettingsPageProps): Promise<ReactElement> {
+  const backTo = settingsBackTo(await searchParams);
   return (
-    <PlainShell current="settings">
-      <SettingsForm backTo={settingsBackTo(await searchParams)} />
+    <PlainShell current="settings" live={{ island: backTo }}>
+      <SettingsForm backTo={backTo} />
     </PlainShell>
   );
 }

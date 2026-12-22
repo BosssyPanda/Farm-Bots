@@ -35,7 +35,8 @@
   -webkit-font-smoothing: antialiased;
 }
 .page, .page *, .page *::before, .page *::after { box-sizing: border-box; }
-.shell { }
+/* The paper stands above the running island (the world layer is z 1 over the still picture). */
+.shell > main { position: relative; z-index: 2; }
 .page :where(h1, h2, p) { margin: 0; }
 
 /* One focus ring on every page (the kit's): cream ring inside an ink ring, visible on sky, wood and paper. */

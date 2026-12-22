@@ -1,4 +1,4 @@
-// Ported as written from the founder-approved look sample (look-samples commit 6362a5d, shared/timeofday.js). Changes: D0, D9. To re-sync: copy the file again and re-apply the named changes.
+// Ported as written from the founder-approved look sample (look-samples commit 6362a5d, shared/timeofday.js). Changes: D0, D9, D23. To re-sync: copy the file again and re-apply the named changes.
 // Time-of-day presets (BRIEF.md section 5) and blending between them.
 // Angles in degrees. Azimuth 0 = the light sits due south (+z); positive swings east (+x), negative west.
 // "key" is the light that casts shadows. "disc" is where the painted sun or moon sits in the sky:
@@ -63,6 +63,20 @@ export const PRESETS = {
     cloud: 0x343946, cloudGlow: 0x0d101b,
     emissive: 3.4, lamps: 1.7, stars: 1, night: 1,
     water: 0x7088cc, exposure: 1.1, disc: 0xdfe8ff, discPower: 3.2,
+  },
+  // D23: Signal Lighthouse's opening light (look-samples commit 012bd1c, shared/timeofday.js lh_teal, option A).
+  // Signal Lighthouse (island 06): teal-green dusk. The sun has just set in the west (painted disc hidden, discPower 0, as at Harbor Warehouse);
+  // a thin coral line hugs the horizon (skyHorizon + skyGlow), above it the sky goes from sea-green to deep teal. Warm key light from the west at
+  // 15 degrees, teal hemisphere, so the stone is cool and the lamp row, windows and the beam are the warm things.
+  lh_teal: {
+    keyAz: -100, keyEl: 15, discAz: -105, discEl: -4, moon: 0,
+    sun: 0xffc27a, sunPower: 2.9,
+    hemiSky: 0x86d6c8, hemiGround: 0x6a4a58, hemiPower: 1.85,
+    skyTop: 0x1f6a7a, skyMid: 0xe0a094, skyHorizon: 0xf2a7b5, skyDeep: 0x0f4a5c, skyGlow: 0xff9a78, glowPower: 1.05,
+    fog: 0x5c9fa0, fogNear: 170, fogFar: 740,
+    cloud: 0xffd9b8, cloudGlow: 0x5a3a56,
+    emissive: 1.9, lamps: 1.1, stars: 0.35, night: 0.7,
+    water: 0xb4c8c8, exposure: 1.12, disc: 0xff8a6a, discPower: 0,
   },
 };
 

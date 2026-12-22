@@ -1,4 +1,4 @@
-// Ported as written from the founder-approved look sample (look-samples commit 6362a5d, blocky/grid.js). Changes: D0, D8. To re-sync: copy the file again and re-apply the named changes.
+// Ported as written from the founder-approved look sample (look-samples commit 6362a5d, blocky/grid.js). Changes: D0, D8, D22. To re-sync: copy the file again and re-apply the named changes.
 // The block world, without any drawing code (it runs in the browser and in the Node preview tool).
 // One block is HALF A METRE. Every block is one plain colour; neighbours differ by a shade, and patterns
 // (roof courses, wall boards, field furrows) come from which shade each block picks.
@@ -120,6 +120,16 @@ export const PALETTE = {
   hair_dark: { c: [0x2f2622], mode: 'mix', vary: 0.03 },
   hair_brown: { c: [0x7a4e2c], mode: 'mix', vary: 0.03 },
   hair_grey: { c: [0xb9b4ad], mode: 'mix', vary: 0.03 },
+  // D22: Signal Lighthouse's colours (look-samples commit 012bd1c, option A), appended after every earlier entry so no index changes.
+  wet_plank: { c: [0x8f6b45, 0x9a7650], mode: 'rows', vary: 0.04 },
+  lh_navy: { c: [0x2e4a78], mode: 'mix', vary: 0.03 },
+  beacon: { c: [0xfff3c4], mode: 'mix', vary: 0, emissive: 1, warm: 15 },
+  teal_glow: { c: [0x35b6b2], mode: 'mix', vary: 0, emissive: 1, cool: 10 },
+  signal_red: { c: [0xd8453b], mode: 'mix', vary: 0.02 },
+  lamp_off: { c: [0x3a4658], mode: 'mix', vary: 0.03 },
+  lh_window: { c: [0xc98b4a, 0xbf8244], mode: 'mix', vary: 0.02, emissive: 1, warm: 6 },
+  lh_navy2: { c: [0x38578c], mode: 'mix', vary: 0.03 },
+  lh_grass: { c: [0x8aa352, 0x94ad58, 0x7e9a4c, 0x8fa856], mode: 'mix', vary: 0.05 },
 };
 
 export const BLOCK_NAMES = ['air', ...Object.keys(PALETTE)];

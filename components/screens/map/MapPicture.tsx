@@ -5,7 +5,7 @@
  * runs here, so the page costs no WebGL.
  *
  * Layers, back to front: the backdrop (the sky with its far clouds; it fills the whole view and paints first), the
- * block clouds and mist (under the islands), each island (halo and ring under it), the path of stones over them.
+ * block clouds and mist (under the islands), each island (halo and ring under it), the path of stones lies behind the islands, in the gaps.
  * The design frame is 1440 x 900 (mapArt.ts); the layers sit in it, scaled to fit the view. Everything that moves
  * uses transform and opacity only:
  *   - each island bobs 4 to 5 px, the clouds drift and slip away from the mouse (both stop under reduced motion),
@@ -26,7 +26,6 @@ export interface MapPictureProps {
   /** What the top of the view keeps free for the bar signs (mapArt.frameFit). */
   readonly reserve: number;
   readonly highlighted: IslandId | null;
-  readonly suggested: IslandId | null;
   /** The island the camera glides to, or null. */
   readonly gliding: IslandId | null;
   readonly reduced: boolean;
@@ -67,7 +66,7 @@ function Layer({ name, art, className }: { readonly name: "clouds" | "stones"; r
   );
 }
 
-function MapPictureImpl({ width, height, reserve, highlighted, suggested, gliding, reduced }: MapPictureProps): ReactElement {
+function MapPictureImpl({ width, height, reserve, highlighted, gliding, reduced }: MapPictureProps): ReactElement {
   const rootRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const root = rootRef.current;
@@ -97,6 +96,7 @@ function MapPictureImpl({ width, height, reserve, highlighted, suggested, glidin
       <div className={styles.vignette} />
       <div className={styles.stage} style={stage}>
         <Layer name="clouds" art={LAYERS.clouds} className={styles.cloudLayer} />
+        <Layer name="stones" art={LAYERS.stones} className={styles.stoneLayer} />
         {Object.entries(ISLAND_ART).map(([key, art]) => {
           const id = key as IslandId;
           const sunk = gliding !== null && gliding !== id;
@@ -110,7 +110,6 @@ function MapPictureImpl({ width, height, reserve, highlighted, suggested, glidin
               style={{ left: art.x, top: art.y, width: art.w, height: art.h }}
             >
               {id === "home-farm" && <div className={styles.halo} />}
-              {suggested === id && <div className={styles.ringSuggested} />}
               {highlighted === id && <div className={styles.ringHighlight} />}
               <div className={styles.bob} style={{ animationDelay: `${-art.phase}s`, animationDuration: `${art.seconds}s` }}>
                 {/* eslint-disable-next-line @next/next/no-img-element -- fixed pictures sized by the frame; next/image would add a server hop for nothing */}
@@ -128,7 +127,6 @@ function MapPictureImpl({ width, height, reserve, highlighted, suggested, glidin
             </div>
           );
         })}
-        <Layer name="stones" art={LAYERS.stones} className={styles.stoneLayer} />
       </div>
     </div>
   );

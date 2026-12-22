@@ -261,7 +261,6 @@
   background: radial-gradient(closest-side, rgba(255, 194, 122, 0.5), rgba(255, 194, 122, 0));
 }
 
-.ringSuggested,
 .ringHighlight {
   position: absolute;
   left: -2%;

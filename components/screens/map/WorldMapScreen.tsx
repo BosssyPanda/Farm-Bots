@@ -15,6 +15,7 @@ import type { IslandId } from "@/fixtures/engine/first-pass/types";
 import { setMapHighlight } from "@/lib/stores/cockpit";
 import { useMotionPolicy } from "@/lib/ui/motionPolicy";
 import { cx } from "@/lib/ui/cx";
+import { kitFontVariable } from "@/lib/ui/kitFont";
 import { WorldView } from "../WorldView";
 import { MAP_COPY } from "./copy";
 import { IslandMapLabel, type Highlight, type MapIsland } from "./IslandMapLabel";
@@ -99,13 +100,12 @@ export function WorldMapScreen({ islands, suggested }: WorldMapScreenProps): Rea
           width={size.width}
           height={size.height}
           highlighted={chosen}
-          suggested={suggested}
           reserve={reserve}
           gliding={gliding}
           reduced={reduced}
         />
       )}
-      <nav aria-label={MAP_COPY.islandsLabel} className={cx("pointer-events-none absolute inset-0", gliding !== null && styles.labelsGlide)}>
+      <nav aria-label={MAP_COPY.islandsLabel} className={cx(kitFontVariable, "pointer-events-none absolute inset-0", gliding !== null && styles.labelsGlide)}>
         <ol>
           {islands.map((island, index) => (
             <IslandMapLabel

@@ -3,13 +3,12 @@
   "kind": "predict",
   "concept": "A3.1.1",
   "title": "Copies Make Extra Work",
-  "mode": "write",
-  "goal": "The old notebook table, old_log, copies the patch name into every row. This UPDATE renames Windy Edge to Berry Lane.",
+  "goal": "The old notebook table, old_log, copies the patch name into every row. This query finds the rows that say Windy Edge. The star shows every column, and text stands in single quotes.",
   "question": {
-    "text": "How many rows must change?",
+    "text": "How many rows must change if Windy Edge gets a new name?",
     "form": "choices",
     "measure": {
-      "kind": "rows-changed"
+      "kind": "row-count"
     },
     "choices": [
       {

@@ -2,17 +2,16 @@
   "id": "A3.1.1/fix",
   "kind": "fix",
   "concept": "A3.1.1",
-  "title": "Link to a Real Patch",
-  "mode": "write",
-  "goal": "Bossy records a Corn harvest on patch 2. The Archive refuses the row, because a foreign key may only point at a row that exists. Fix the statement.",
-  "symptom": "The Archive says the row points at a row in another table that does not exist.",
+  "title": "Ask the Right Table",
+  "goal": "Bossy wants the name of patch 3, but the Archive stops. Each fact lives in 1 table, and this query reads the wrong one. Fix the query.",
+  "symptom": "The Archive says there is no column named name here.",
   "bugLines": [
     2
   ],
   "hints": [
-    "Read the error. Which value in the statement points at a patch?",
-    "The harvest belongs to patch 2, and the column patch_id holds the number of its patch.",
-    "VALUES (________, 'Corn', 12, 40)"
+    "Read the error. Which table does the query read?",
+    "The name of a patch is in the table that has 1 row for each patch.",
+    "FROM ________"
   ],
   "orderBy": []
 }

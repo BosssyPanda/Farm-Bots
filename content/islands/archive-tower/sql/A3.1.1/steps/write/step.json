@@ -2,13 +2,12 @@
   "id": "A3.1.1/write",
   "kind": "write",
   "concept": "A3.1.1",
-  "title": "Write a Rename",
-  "mode": "write",
-  "goal": "The patch Windy Edge is now called Reed Bank. Write 1 statement that renames it. Pick the patch by its name. The name is stored once, so 1 row changes.",
+  "title": "Write a Query",
+  "goal": "Write a query that shows the name of every patch with more than 10 acres.",
   "hints": [
-    "UPDATE names the table. SET gives the new value of a column. WHERE picks the row.",
-    "Set the column name to the new name, and pick the row by its old name.",
-    "UPDATE patch\nSET name = '________'\nWHERE name = '________'"
+    "SELECT names the column to show. FROM names the table. WHERE picks the rows.",
+    "Show the column name of the table patch. Keep the rows where acres is bigger than 10.",
+    "SELECT ________\nFROM patch\nWHERE ________ > 10"
   ],
   "orderBy": []
 }

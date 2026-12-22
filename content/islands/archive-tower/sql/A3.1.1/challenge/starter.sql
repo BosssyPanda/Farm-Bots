@@ -1,2 +1,4 @@
--- 1. Add a Corn harvest on patch 2: day 12, 40 bushels.
--- 2. Rename the patch Low Meadow to Fern Hollow.
+-- List the crop, day and bushels of every harvest from patch 2.
+-- Use 3 lines: SELECT, FROM and WHERE.
+SELECT crop
+FROM harvest

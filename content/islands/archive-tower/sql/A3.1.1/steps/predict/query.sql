@@ -1,3 +1,3 @@
-UPDATE old_log
-SET patch_name = 'Berry Lane'
+SELECT *
+FROM old_log
 WHERE patch_name = 'Windy Edge'

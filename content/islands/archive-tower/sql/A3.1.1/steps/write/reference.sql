@@ -1,3 +1,3 @@
-UPDATE patch
-SET name = 'Reed Bank'
-WHERE name = 'Windy Edge'
+SELECT name
+FROM patch
+WHERE acres > 10

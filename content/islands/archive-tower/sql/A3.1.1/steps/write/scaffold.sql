@@ -1,2 +1,2 @@
--- Rename the patch Windy Edge to Reed Bank.
--- Start with UPDATE patch, and end with a WHERE line.
+-- Show the name of every patch with more than 10 acres.
+-- Use 3 lines: SELECT, FROM and WHERE.

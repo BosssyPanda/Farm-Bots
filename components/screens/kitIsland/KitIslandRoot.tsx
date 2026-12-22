@@ -9,7 +9,7 @@
  * at once. Once a lesson screen is up it stays until Challenge, so finishing the last step does not swap the
  * screen away from under the player.
  */
-import { useCallback, useState, type ReactElement } from "react";
+import { useCallback, useEffect, useState, type ReactElement } from "react";
 import { LessonStepScreen } from "@/components/screens/lesson/LessonStepScreen";
 import { CHALLENGE_PARAM, type KitChallenge } from "@/lib/ui/kit/challenge";
 import { challengeAfterLesson, conceptOf, lessonBefore, openingLesson } from "@/lib/ui/kit/lessonChoice";
@@ -17,8 +17,9 @@ import { hasIslandProgress } from "@/lib/ui/islandIntro";
 import type { Lesson } from "@/lib/ui/lessonSteps";
 import { useSaveProgress, useSaveSnapshot } from "@/lib/ui/saveHooks";
 import { saveGate } from "@/lib/ui/saveStatus";
+import { challengeIdOf, keepView, viewOf, type IslandView } from "@/lib/ui/kit/place";
 import { preloadIslandWorld } from "@/components/world/stage/preloadIslandWorld";
-import { IslandIntro, useIslandIntroOpen } from "./IslandIntro";
+import { useIslandIntro } from "./IslandIntro";
 import { KitIslandScreen, type KitIslandScreenProps } from "./KitIslandScreen";
 import { passedChallenges } from "./useOpenChallenge";
 
@@ -31,16 +32,7 @@ export interface KitIslandRootProps extends KitIslandScreenProps {
   readonly stepParam: string | null;
 }
 
-type View =
-  | {
-      readonly kind: "lesson";
-      readonly concept: string;
-      /** The challenge Challenge opens, when Next challenge or the Lesson button brought the player here. */
-      readonly then: string | null;
-      /** The Lesson button brought the player from this challenge: the lesson's ticket shows a Challenge button that goes straight back. */
-      readonly back: boolean;
-    }
-  | { readonly kind: "challenges"; readonly target: string | null };
+type View = IslandView;
 
 /** The concept code of a step id such as "B2.3.1/tweak". */
 function conceptOfStep(stepId: string): string {
@@ -53,14 +45,27 @@ function dropParams(...names: readonly string[]): void {
   window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
 }
 
+/** The view this island was left in, when it still fits the island's lessons and challenges; the challenge open then is its target. */
+function returnView(islandId: string, lessons: Readonly<Record<string, Lesson>>, challenges: readonly KitChallenge[]): View | null {
+  const kept = viewOf(islandId);
+  if (kept === null) return null;
+  if (kept.kind === "lesson") return lessons[kept.concept] === undefined ? null : kept;
+  return { kind: "challenges", target: challengeIdOf(islandId, challenges.map((challenge) => challenge.id)) ?? kept.target };
+}
+
 export function KitIslandRoot({ lessons, stepParam, ...screen }: KitIslandRootProps): ReactElement {
   const snapshot = useSaveSnapshot();
   const gate = saveGate(snapshot);
   const progress = useSaveProgress();
   const returning = progress === null ? gate.kind === "reading" : hasIslandProgress(progress, screen.island.id);
-  // Founder answer line 180: while the intro is up the lesson is not shown or started; step 1 mounts after Start or Skip.
-  const introOpen = useIslandIntroOpen(screen.island.id, returning);
-  const [view, setView] = useState<View | null>(null);
+  // The first greeting sits on the clipboard of the lesson screen (design.md change 3); a Watch only starts when the player presses Run.
+  const intro = useIslandIntro(screen.island.id, returning);
+  // A player who left by Map, Menu, Settings or the Title screen finds the view they left (lib/ui/kit/place.ts); a named ?step= or
+  // ?challenge= in the address wins over it.
+  const [view, setView] = useState<View | null>(() => (stepParam === null && screen.challengeParam === null ? returnView(screen.island.id, lessons, screen.challenges) : null));
+  useEffect(() => {
+    if (view !== null) keepView(screen.island.id, view);
+  }, [screen.island.id, view]);
   const hasLessons = Object.keys(lessons).length > 0;
   const named = stepParam === null && screen.challengeParam !== null;
   const stepConcept = stepParam !== null && lessons[conceptOfStep(stepParam)] !== undefined ? conceptOfStep(stepParam) : null;
@@ -110,7 +115,6 @@ export function KitIslandRoot({ lessons, stepParam, ...screen }: KitIslandRootPr
   if (current !== null && current.kind === "lesson") {
     const lesson = lessons[current.concept];
     if (lesson === undefined) throw new RangeError(`no lesson for concept "${current.concept}"`);
-    if (introOpen) return <IslandIntro islandId={screen.island.id} returning={returning} />;
     return (
       <LessonStepScreen
         key={lesson.concept}
@@ -118,6 +122,7 @@ export function KitIslandRoot({ lessons, stepParam, ...screen }: KitIslandRootPr
         lesson={lesson}
         stepParam={!current.back && stepParam !== null && conceptOfStep(stepParam) === lesson.concept ? stepParam : null}
         cameFromChallenge={current.back}
+        intro={intro}
         onChallenge={() => toChallenges(current.then)}
         challengeTitle={challengeAfterLesson(screen.challenges, current.then, screen.challengeParam, passedChallenges(snapshot) ?? new Set()).title}
       />

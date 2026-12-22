@@ -18,6 +18,12 @@ import styles from "@/components/screens/kit/kit.module.css";
 import type { CodeClipboardProps } from "@/components/screens/kit/CodeClipboard";
 import { FILL_RIGHT_LINE, KIT_COPY, blankLine, islandKicker, blanksNote, ibTag, lineRunning, linesAreYours, nextTag, predictRightLine, stepOfTotal } from "@/components/screens/kit/copy";
 import { KitScreen } from "@/components/screens/kit/KitScreen";
+import { ExplainSheet } from "@/components/screens/explain/ExplainSheet";
+import { GreetingSheet } from "@/components/screens/explain/GreetingSheet";
+import { useSheetFocus } from "@/components/screens/explain/useSheetFocus";
+import type { IslandIntroState } from "@/components/screens/kitIsland/IslandIntro";
+import { cardHandedOn, explainCardFor } from "@/lib/ui/explainCards";
+import { INTRO_COPY } from "@/lib/ui/islandIntro";
 import { usePanels, useSky } from "@/components/screens/kitIsland/KitIslandScreen";
 import { useClipboardInsets } from "@/components/screens/kitIsland/useClipboardInsets";
 import { usePublishFieldView } from "@/components/screens/useWorldInsets";
@@ -30,6 +36,7 @@ import { useErrorTab } from "@/lib/ui/kit/useErrorTab";
 import { useHintLadder } from "@/lib/ui/kit/hintLadder";
 import { useTabsSkin } from "@/lib/ui/kit/useTabsSkin";
 import { useClipboardFold } from "@/lib/ui/kit/useClipboardFold";
+import { keepStepId, placeMemory, stepIdOf } from "@/lib/ui/kit/place";
 import { useScreenKeys } from "@/lib/ui/kit/useScreenKeys";
 import type { Lesson, LessonStep } from "@/lib/ui/lessonSteps";
 import { useRunKitGetter } from "@/lib/ui/run/runKitContext";
@@ -59,6 +66,8 @@ export interface LessonStepScreenProps {
   readonly cameFromChallenge?: boolean;
   /** The title of the challenge the last plank opens, for the tag "Next: Challenge {title}". */
   readonly challengeTitle: string;
+  /** The island's first greeting while it is up (it sits on the clipboard before the first step); null or omitted: none. */
+  readonly intro?: IslandIntroState | null;
 }
 
 interface Work {
@@ -78,6 +87,9 @@ interface Work {
   /** Watch: the island did not take the replay in time, so the lines light on the timer for this run. */
   readonly timed: boolean;
 }
+
+/** What the player typed or picked on each Predict and Fill step, for as long as the page is open (memory only, like lib/ui/kit/stepDrafts.ts). */
+const keptWork = placeMemory<Work>();
 
 function fresh(step: LessonStep): Work {
   const count = step.blanks?.length ?? 0;
@@ -99,11 +111,14 @@ function resumeIndex(lesson: Lesson, current: string | null | undefined): number
   return current === null || current === undefined ? -1 : lesson.steps.findIndex((step) => step.id === current);
 }
 
-function useStepIndex(lesson: Lesson, stepParam: string | null): readonly [number, (index: number) => void] {
+function useStepIndex(islandId: string, lesson: Lesson, stepParam: string | null): readonly [number, (index: number) => void] {
   const snapshot = useSaveSnapshot();
   const gate = saveGate(snapshot);
   const named = stepParam === null ? -1 : lesson.steps.findIndex((step) => step.id === stepParam);
-  const [state, setState] = useState<{ readonly index: number; readonly settled: boolean }>({ index: Math.max(named, 0), settled: named >= 0 });
+  // The step the player was on when they left by Map, Menu, Settings or the Title screen (lib/ui/kit/place.ts); an address that names a step wins.
+  const left = lesson.steps.findIndex((step) => step.id === stepIdOf(islandId, lesson.steps.map((candidate) => candidate.id)));
+  const start = named >= 0 ? named : left;
+  const [state, setState] = useState<{ readonly index: number; readonly settled: boolean }>({ index: Math.max(start, 0), settled: start >= 0 });
   if (!state.settled && gate.kind !== "reading") {
     const saved = gate.kind === "ready" ? resumeIndex(lesson, gate.save.steps.current) : -1;
     setState({ index: saved >= 0 ? saved : firstOpen(lesson, gate.kind === "ready" ? gate.save.steps.records : null), settled: true });
@@ -144,13 +159,19 @@ function fileOfBlank(files: LessonStep["files"], index: number): string | null {
   return null;
 }
 
-export function LessonStepScreen({ island, lesson, stepParam, onChallenge, challengeTitle, cameFromChallenge = false }: LessonStepScreenProps): ReactElement {
+export function LessonStepScreen({ island, lesson, stepParam, onChallenge, challengeTitle, cameFromChallenge = false, intro = null }: LessonStepScreenProps): ReactElement {
   const getKit = useRunKitGetter();
-  const [index, go] = useStepIndex(lesson, stepParam);
+  const [index, go] = useStepIndex(island.id, lesson, stepParam);
   const step = lesson.steps[index];
   if (step === undefined) throw new Error("the lesson has no step to show");
   const last = index === lesson.steps.length - 1;
-  const [work, setWork] = useState<Work>(() => fresh(step));
+  const [work, setWork] = useState<Work>(() => keptWork.get(step.id) ?? fresh(step));
+  // What the player typed and picked on a Predict or Fill step stays, so a move to Map, Settings or the Title screen and back finds it.
+  useEffect(() => {
+    if (work.stepId === step.id && (step.kind === "predict" || step.kind === "fill")) keptWork.set(step.id, work);
+  }, [work, step.id, step.kind]);
+  const { id: stepId } = step;
+  useEffect(() => keepStepId(island.id, stepId), [island.id, stepId]);
   const active = work.stepId === step.id ? work : fresh(step);
   if (work.stepId !== step.id) setWork(active);
   const [chosenTab, setChosenTab] = useState<{ readonly stepId: string; readonly name: string } | null>(null);
@@ -164,6 +185,17 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
   usePublishFieldView(step.id);
   const gate = saveGate(useSaveSnapshot());
   const bar = topBar(gate.kind === "ready" ? gate.save : null);
+  // The sheet on the clipboard: the island's first greeting, else the topic's "Bossy explains" card (design.md change 3). The card
+  // opens by itself before the first step of the topic while that step is not done, and again whenever the Lesson button is pressed.
+  const card = explainCardFor(lesson.concept);
+  const [introIndex, setIntroIndex] = useState(0);
+  const [cardWanted, setCardWanted] = useState(false);
+  const [cardSeen, setCardSeen] = useState(() => card !== null && cardHandedOn(card.topic));
+  const firstRecord = gate.kind === "ready" ? gate.save.steps.records[lesson.steps[0]?.id ?? ""] : undefined;
+  const firstStepOpen = firstRecord === undefined || (!firstRecord.done && firstRecord.skipped === null);
+  const autoCard = card !== null && gate.kind !== "reading" && index === 0 && firstStepOpen && !cardSeen;
+  const sheet: "greeting" | "card" | null = intro !== null ? "greeting" : card !== null && (cardWanted || autoCard) ? "card" : null;
+  const suspended = sheet !== null;
   const server = step.server;
   const serverStep = useServerStep(step, island.id, gate.kind === "ready");
   const { run: runServer, solved: serverSolved } = serverStep;
@@ -199,16 +231,18 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
   // The watched values at the line that runs (design.md change 6b): data for the screen, offered on the step's root as
   // data-watch-now, a JSON object by name; nothing draws it yet.
   const watchNow = useMemo(() => (step.run === null || replayIndex === null ? [] : watchesAtFrame(step.run.frames, replayIndex)), [step.run, replayIndex]);
+  // The watched values of this moment as a paper tag at the end of the lit line, only when the program really calls drone.watch.
+  const watchTag = watchNow.length === 0 ? null : watchNow.map(([name, value]) => `${name} = ${String(value)}`).join(", ");
   const taken = replayTaken(step.frameLines ?? [], replayIndex);
   /** The replay paces the lines, unless the island did not take it in time (then the timer does, to the end). */
   const paced = acting && !active.timed;
   useEffect(() => {
-    if (!acting || !active.played || active.timed || taken) return undefined;
+    if (!acting || !active.played || active.timed || taken || suspended) return undefined;
     return watchFallback(
       () => false,
       () => setWork((w) => (w.stepId === step.id ? { ...w, timed: true, lit: 0 } : w)),
     );
-  }, [acting, active.played, active.timed, taken, step.id]);
+  }, [acting, active.played, active.timed, taken, step.id, suspended]);
   /** A Watch run has ended once Run was pressed and the last line has lit (at once when no line lights). */
   const watchEnded =
     step.kind === "watch" &&
@@ -218,11 +252,18 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
       : active.lit >= litLines.length - 1);
   // Each lit line of the replay gets its beat: the replay holds on that frame, then plays on.
   useEffect(() => {
-    if (!paced || replayIndex === null || step.frameLines === null) return undefined;
+    if (!paced || suspended || replayIndex === null || step.frameLines === null) return undefined;
     return holdBeat(step.frameLines, replayIndex, { pause: pausePlayback, play: playPlayback }, (index) =>
       setWork((w) => (w.stepId === step.id ? { ...w, beat: Math.max(w.beat, index) } : w)),
     );
-  }, [paced, replayIndex, step.frameLines, step.id]);
+  }, [paced, suspended, replayIndex, step.frameLines, step.id]);
+  // While a sheet is on the clipboard a running Watch stands still, and goes on where it was when the sheet is gone.
+  const watchRunning = step.kind === "watch" && active.played && paced && !watchEnded;
+  useEffect(() => {
+    if (!suspended || !watchRunning) return undefined;
+    pausePlayback();
+    return () => playPlayback();
+  }, [suspended, watchRunning]);
   // Leaving a Watch (next step, Back, another concept) takes its replay off the island.
   useEffect(() => {
     if (!acting) return undefined;
@@ -231,10 +272,10 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
     };
   }, [acting, replayKey]);
   useEffect(() => {
-    if (step.kind !== "watch" || paced || !active.played || active.lit >= litLines.length - 1) return;
+    if (step.kind !== "watch" || paced || suspended || !active.played || active.lit >= litLines.length - 1) return;
     const timer = window.setTimeout(() => setWork((w) => (w.stepId === step.id ? { ...w, lit: w.lit + 1 } : w)), LIT_MS);
     return () => window.clearTimeout(timer);
-  }, [step.kind, step.id, paced, active.played, active.lit, litLines.length]);
+  }, [step.kind, step.id, paced, suspended, active.played, active.lit, litLines.length]);
 
   const patch = useCallback((change: Partial<Work>): void => setWork((w) => ({ ...w, ...change })), [setWork]);
 
@@ -312,9 +353,38 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
     }
   }, [acting, active, advance, complete, patch, replayKey, server, serverSolved, runServer, stageIsland, step, watchEnded]);
 
+  /** The plank while a sheet is up: Next or Start on the greeting, Got it on the card. */
+  const onSheet = useCallback((): void => {
+    if (sheet === "greeting" && intro !== null) {
+      if (introIndex < intro.lines.length - 1) setIntroIndex(introIndex + 1);
+      else intro.done();
+      return;
+    }
+    setCardWanted(false);
+    setCardSeen(true);
+  }, [sheet, intro, introIndex]);
+  const skipGreeting = intro === null ? null : intro.done;
+  // A sheet takes the focus to the plank when it opens and when it closes: the step is exactly as it was and Enter carries on.
+  useSheetFocus(root, sheet);
+  useEffect(() => {
+    if (sheet !== null) fold.setByPlayer(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- a sheet that opens unfolds the clipboard once; it does not fight a later fold
+  }, [sheet]);
+  useEffect(() => {
+    if (sheet === null) return undefined;
+    const onKey = (event: KeyboardEvent): void => {
+      if (event.key !== "Escape" || panels.hintOpen || panels.skyOpen) return;
+      event.preventDefault();
+      if (sheet === "greeting") skipGreeting?.();
+      else onSheet();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [sheet, skipGreeting, onSheet, panels.hintOpen, panels.skyOpen]);
+
   useScreenKeys(
-    { letters: true, blocked: false, hasHint: hintLevel > 0, popoverOpen: panels.skyOpen || panels.hintOpen, resultsOpen: false, canRun: !serverStep.running },
-    { onRun: onPlank, onClosePopover: panels.closePopovers, onCloseResults: () => undefined, onMute: toggleMuted, onToggleHint: panels.toggleHint, onFoldClipboard: fold.toggleByPlayer, onResetView: () => requestCamera("reset") },
+    { letters: true, blocked: false, hasHint: hintLevel > 0, popoverOpen: panels.skyOpen || panels.hintOpen, resultsOpen: false, canRun: sheet !== null || !serverStep.running },
+    { onRun: sheet !== null ? onSheet : onPlank, onClosePopover: panels.closePopovers, onCloseResults: () => undefined, onMute: toggleMuted, onToggleHint: panels.toggleHint, onFoldClipboard: fold.toggleByPlayer, onResetView: () => requestCamera("reset") },
   );
 
   const litLine =
@@ -416,6 +486,7 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
         fileName={openName}
         code={openFile.code}
         litLine={litFile === null || litFile === openName ? litLine : null}
+        watchTag={litFile === null || litFile === openName ? watchTag : null}
         blanks={
           step.kind === "fill" && step.blanks !== null && blanksHere > 0
             ? {
@@ -487,12 +558,18 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
     onReach: undefined,
     paperKey: step.id,
     resultTick: server !== null ? serverStep.runs : active.wrongChecks + active.lines.length,
+    sheet:
+      sheet === "greeting" && intro !== null
+        ? { title: island.name, body: <GreetingSheet lines={intro.lines} index={introIndex} onSkip={intro.done} /> }
+        : sheet === "card" && card !== null
+          ? { title: card.title, body: <ExplainSheet card={card} /> }
+          : null,
   };
 
   return (
     <div ref={root} data-kit-island={island.id} data-lesson-step={step.id} data-watch-now={watchNow.length === 0 ? undefined : JSON.stringify(Object.fromEntries(watchNow))}>
       <KitScreen
-        island={{ kicker: islandKicker(island.order), name: island.name }}
+        island={{ id: island.id, kicker: islandKicker(island.order), name: island.name }}
         objective={{
           objective: step.goal,
           hints: server?.hints ?? [],
@@ -502,7 +579,7 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
           onNextHint: ladder.next,
           hintOpen: panels.hintOpen,
           onHintToggle: panels.toggleHint,
-          walk: { label: stepOfTotal(index + 1, lesson.steps.length), pegs, title: step.title, onBack: index > 0 ? goBack : null, ibTag: ibTag(lesson.concept, lesson.hl), onChallenge: cameFromChallenge ? onChallenge : null },
+          walk: { label: stepOfTotal(index + 1, lesson.steps.length), pegs, title: step.title, onBack: index > 0 ? goBack : null, ibTag: ibTag(lesson.concept, lesson.hl), onChallenge: cameFromChallenge ? onChallenge : null, onLesson: card === null ? null : () => setCardWanted(true) },
         }}
         level={bar === null ? null : { level: bar.level, xp: bar.into, xpForNext: bar.needed }}
         coins={bar === null ? null : bar.coins}
@@ -510,7 +587,11 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
         sky={sky}
         sound={{ muted, onToggle: toggleMuted }}
         code={code}
-        run={{ state: serverStep.running ? "running" : "idle", disabled: needsPick || needsFill || watching || (server !== null && gate.kind !== "ready"), label, phase: done ? nextTag(last ? `${KIT_COPY.challenge} ${challengeTitle}` : stepOfTotal(index + 2, lesson.steps.length)) : null, tagged: done, onRun: onPlank }}
+        run={
+          sheet !== null
+            ? { state: "idle", disabled: false, label: sheet === "greeting" ? (intro !== null && introIndex === intro.lines.length - 1 ? INTRO_COPY.start : INTRO_COPY.next) : KIT_COPY.gotIt, phase: null, tagged: false, onRun: onSheet }
+            : { state: serverStep.running ? "running" : "idle", disabled: needsPick || needsFill || watching || (server !== null && gate.kind !== "ready"), label, phase: done ? nextTag(last ? `${KIT_COPY.challenge} ${challengeTitle}` : stepOfTotal(index + 2, lesson.steps.length)) : null, tagged: done, onRun: onPlank }
+        }
         results={{ open: false, rows: [], xp: null, onAgain: () => undefined, onClose: () => undefined }}
         view={{ onTour: () => requestCamera("tour"), onReset: () => requestCamera("reset") }}
         veil={null}

@@ -50,7 +50,7 @@ export function KitDemo({ state }: { readonly state: KitState }): ReactElement {
       <p style={NOTE_STYLE}>{NOTE}</p>
       <KitScreen
         reduce={start.reduce}
-        island={{ kicker: "Island 01", name: "Home Farm" }}
+        island={{ id: "home-farm", kicker: "Island 01", name: "Home Farm" }}
         objective={{ objective: "Plant 3 rows of wheat, then harvest them", hints: ["Use one loop inside another: rows outside, columns inside."], hintsOpen: 1, onNextHint: () => undefined, hintOpen, onHintToggle: () => setHintOpen((open) => !open) }}
         level={start.passed ? { level: 4, xp: 22, xpForNext: 100 } : { level: 3, xp: 42, xpForNext: 100 }}
         coins={120}

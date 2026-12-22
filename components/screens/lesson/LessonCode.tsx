@@ -21,6 +21,8 @@ export interface LessonCodeProps {
   readonly code: string;
   /** The 1-based line lit now (Watch); null for none. */
   readonly litLine: number | null;
+  /** The watched values of this moment ("i = 1"), a small paper tag at the end of the lit line; null or omitted: none. */
+  readonly watchTag?: string | null;
   /** Fill: the blanks, their typed values and states; null for read-only code. */
   readonly blanks: {
     readonly defs: readonly LessonBlank[];
@@ -43,7 +45,7 @@ function Tokens({ text }: { readonly text: string }): ReactElement {
   );
 }
 
-export function LessonCode({ fileName, code, litLine, blanks }: LessonCodeProps): ReactElement {
+export function LessonCode({ fileName, code, litLine, watchTag = null, blanks }: LessonCodeProps): ReactElement {
   const rows = splitBlanks(code);
   const area = useRef<HTMLDivElement>(null);
   const typing = blanks !== null && !blanks.locked;
@@ -85,6 +87,7 @@ export function LessonCode({ fileName, code, litLine, blanks }: LessonCodeProps)
                 );
               })}
             </code>
+            {watchTag !== null && litLine === index + 1 && <span className={s["watch-tag"]} data-kit-part="watchTag">{watchTag}</span>}
           </li>
         ))}
       </ol>

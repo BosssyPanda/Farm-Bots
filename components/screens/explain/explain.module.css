@@ -1,0 +1,106 @@
+/* The "Bossy explains" card and the first greeting: the clipboard's top sheet (design.md change 3).
+   Paper #FAF4E6, ink #2B1D14, yellow #FFD27A. The four pen colours come in as --c per part (lib/ui/explainColours.ts).
+   The sheet sits inside the kit's .root, so --display, --sans, --mono and --ts are inherited. */
+
+.sheet {
+  position: relative;
+  padding: 10px 24px 14px;
+  border-left: 2px solid #2B1D14;
+  border-right: 2px solid #2B1D14;
+  border-bottom: 2px solid #2B1D14;
+  border-radius: 0 0 3px 3px;
+  background: #FAF4E6;
+  color: #2B1D14;
+}
+.inner { position: relative; }
+.probe { position: absolute; visibility: hidden; white-space: pre; font: 700 var(--f, 17px) / 1 var(--mono); pointer-events: none; }
+
+.row + .row { margin-top: 10px; }
+.code {
+  margin: 0;
+  font: 700 var(--f, 17px) / 1.5 var(--mono);
+  white-space: pre;
+  color: #2B1D14;
+  user-select: text;
+}
+.mark { color: var(--c); }
+
+.notes { list-style: none; margin: 18px 0 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
+.slip {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 5px 10px 6px 8px;
+  border: 2px solid var(--c);
+  border-radius: 3px;
+  background: #FFFDF6;
+  font: 600 calc(15px * var(--ts, 1)) / calc(20px * var(--ts, 1)) var(--sans);
+  color: #2B1D14;
+  overflow-wrap: anywhere;
+}
+.stamp { flex: none; width: 13px; height: 13px; margin-top: calc(3px * var(--ts, 1)); border: 2px solid #2B1D14; border-radius: 2px; background: var(--c); }
+
+.wires { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.under { fill: none; stroke: var(--c); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.wire { fill: none; stroke: var(--c); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.dot { fill: var(--c); }
+
+.foot { display: flex; justify-content: flex-end; margin-top: 16px; }
+.allSteps {
+  height: calc(30px * var(--ts, 1));
+  padding: 0 12px;
+  border: 0;
+  border-radius: 3px;
+  background-color: #FFD27A;
+  box-shadow: inset 0 0 0 2px #2B1D14;
+  font: 700 calc(14px * var(--ts, 1)) / 1 var(--display);
+  color: #2B1D14;
+  cursor: pointer;
+}
+.allSteps:hover { background-color: #FFE29F; }
+.sheet:focus-visible { outline: 3px solid #2B1D14; outline-offset: -3px; }
+.allSteps:focus-visible { outline: 3px solid #2B1D14; outline-offset: 2px; }
+
+/* ---- the first greeting, on the same sheet ---- */
+.greet {
+  position: relative;
+  padding: 36px 24px 18px;
+  border-left: 2px solid #2B1D14;
+  border-right: 2px solid #2B1D14;
+  border-bottom: 2px solid #2B1D14;
+  border-radius: 0 0 3px 3px;
+  background: #FAF4E6;
+  color: #2B1D14;
+}
+.speaker {
+  position: absolute;
+  top: -2px;
+  left: 16px;
+  margin: 0;
+  padding: 3px 12px 4px;
+  border: 2px solid #2B1D14;
+  border-top: 0;
+  border-radius: 0 0 5px 5px;
+  background: #FFD27A;
+  font: 700 calc(15px * var(--ts, 1)) / calc(18px * var(--ts, 1)) var(--display);
+  color: #2B1D14;
+}
+.say { margin: 0; min-height: calc(104px * var(--ts, 1)); font: 600 calc(24px * var(--ts, 1)) / calc(32px * var(--ts, 1)) var(--display); color: #2B1D14; }
+.greetFoot { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; }
+.dots { display: flex; gap: 7px; }
+.pip { width: 11px; height: 11px; border: 2px solid #2B1D14; border-radius: 2px; background: #FAF4E6; }
+.pip[data-on='true'] { background: #FFD27A; }
+.skip {
+  padding: 4px 2px;
+  border: 0;
+  background: none;
+  font: 600 calc(15px * var(--ts, 1)) / calc(20px * var(--ts, 1)) var(--sans);
+  color: #6B5A4A;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.skip:hover { color: #2B1D14; }
+.skip:focus-visible { outline: 3px solid #2B1D14; outline-offset: 2px; }

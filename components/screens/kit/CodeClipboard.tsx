@@ -41,6 +41,11 @@ export interface CodeClipboardProps {
   readonly resultTick?: number;
   /** One tab per file, for a task with several files; omitted or null for one file (the head names it, as before). */
   readonly fileTabs?: Omit<FileTabsProps, "panelId" | "idBase"> | null;
+  /**
+   * A sheet of paper on the clipboard in place of the code (the "Bossy explains" card, the first greeting): the head shows its
+   * title, the code stays mounted but hidden, so nothing typed or picked is lost. null or omitted: the code, as always.
+   */
+  readonly sheet?: { readonly title: string; readonly body: ReactNode } | null;
 }
 
 function codeAreaClass(): string {
@@ -85,7 +90,7 @@ function CodeView({ code, label, marked }: { readonly code: string; readonly lab
 
 /** Bossy's clipboard: header, ruled code, status footer. It folds to a "Code" tab on the right edge. */
 export function CodeClipboard(props: CodeClipboardProps): ReactElement {
-  const { fileName, tag, code, status, markedLines = [], printout = null, folded, onFoldChange, editor = null, onReach, headNote = null, below = null, foot = null, paperKey, resultTick = 0, fileTabs = null } = props;
+  const { fileName, tag, code, status, markedLines = [], printout = null, folded, onFoldChange, editor = null, onReach, headNote = null, below = null, foot = null, paperKey, resultTick = 0, fileTabs = null, sheet = null } = props;
   const reach = (): void => onReach?.();
   const cardId = useId();
   const titleId = `${cardId}-title`;
@@ -139,18 +144,20 @@ export function CodeClipboard(props: CodeClipboardProps): ReactElement {
   return (
     <div className={cx(s.dock, folded && s["is-folded"])} onPointerEnter={reach} onFocus={reach}>
       <div ref={stack} className={s.stack} style={fit.shift > 0 ? ({ "--stack-shift": `${-fit.shift}px` } as CSSProperties) : undefined}>
-      <aside id={cardId} className={cx(s.card, s.glass)} aria-labelledby={titleId} inert={folded} data-kit-part="card" data-tabs={fileTabs === null ? undefined : fileTabs.skin}>
-        {fileTabs !== null && <FileTabs {...fileTabs} panelId={panelId} idBase={`${cardId}-tab`} />}
+      <aside id={cardId} className={cx(s.card, s.glass)} aria-labelledby={titleId} inert={folded} data-kit-part="card" data-sheet={sheet === null ? undefined : "true"} data-tabs={fileTabs === null || sheet !== null ? undefined : fileTabs.skin}>
+        {fileTabs !== null && <div hidden={sheet !== null}><FileTabs {...fileTabs} panelId={panelId} idBase={`${cardId}-tab`} /></div>}
         <div className={s["card-head"]}>
           <span className={s["card-dot"]} aria-hidden="true" />
-          <h2 className={s["card-file"]} id={titleId}>{fileName}</h2>
-          {headNote !== null && <span className={s["head-note"]}>{headNote}</span>}
-          {headNote === null && tag !== null && <span className={s.tag}>{tag}</span>}
+          <h2 className={s["card-file"]} id={titleId}>{sheet === null ? fileName : sheet.title}</h2>
+          {sheet === null && headNote !== null && <span className={s["head-note"]}>{headNote}</span>}
+          {sheet === null && headNote === null && tag !== null && <span className={s.tag}>{tag}</span>}
           <button type="button" className={s["icon-btn"]} aria-expanded={!folded} aria-controls={cardId} aria-label={KIT_COPY.foldLabel} aria-keyshortcuts="C" onClick={() => onFoldChange(true)}>
             <ChevronIcon direction="right" />
           </button>
         </div>
         <div ref={body} className={s["card-body"]}>
+        {sheet !== null && sheet.body}
+        <div hidden={sheet !== null}>
         {fileTabs === null ? (
           paper
         ) : (
@@ -180,6 +187,7 @@ export function CodeClipboard(props: CodeClipboardProps): ReactElement {
               </>
             )}
           </p>
+        </div>
         </div>
         </div>
       </aside>

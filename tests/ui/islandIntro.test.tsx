@@ -1,10 +1,26 @@
+import { useState } from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
-import { IslandIntro, resetIslandIntros, useIslandIntroOpen } from "@/components/screens/kitIsland/IslandIntro";
+import { resetIslandIntros, useIslandIntro, useIslandIntroOpen } from "@/components/screens/kitIsland/IslandIntro";
 import { catalogRegistry } from "@/lib/game/catalogRegistry";
 import { INTRO_COPY, INTRO_SEEN_KEY, ISLAND_INTROS, hasIslandProgress, introSeen, introsSeen, markIntroSeen } from "@/lib/ui/islandIntro";
 
 const HOME_FARM = ISLAND_INTROS["home-farm"] ?? [];
+
+/** Stands in for the lesson screen, which draws the greeting on the clipboard (components/screens/explain/GreetingSheet.tsx): the same hook and the same Next, Start and Skip. */
+function Greeting({ islandId, returning = false }: { readonly islandId: string; readonly returning?: boolean }) {
+  const intro = useIslandIntro(islandId, returning);
+  const [at, setAt] = useState(0);
+  if (intro === null) return <p>no greeting</p>;
+  const last = at === intro.lines.length - 1;
+  return (
+    <section aria-label={INTRO_COPY.speaker}>
+      <p>{intro.lines[at]}</p>
+      <button type="button" onClick={last ? intro.done : () => setAt(at + 1)}>{last ? INTRO_COPY.start : INTRO_COPY.next}</button>
+      <button type="button" onClick={intro.done}>{INTRO_COPY.skip}</button>
+    </section>
+  );
+}
 
 beforeEach(() => {
   window.localStorage.clear();
@@ -19,8 +35,8 @@ describe("the island intro (founder answer line 176)", () => {
   });
 
   it("greets a first visit line by line: Next, Next, Next, Start, then is gone and stays seen", () => {
-    const { unmount } = render(<IslandIntro islandId="home-farm" />);
-    expect(screen.getByRole("dialog", { name: INTRO_COPY.speaker })).toBeInTheDocument();
+    const { unmount } = render(<Greeting islandId="home-farm" />);
+    expect(screen.getByRole("region", { name: INTRO_COPY.speaker })).toBeInTheDocument();
     for (const line of HOME_FARM.slice(0, -1)) {
       expect(screen.getByText(line)).toBeInTheDocument();
       expect(screen.getByRole("button", { name: INTRO_COPY.skip })).toBeInTheDocument();
@@ -28,21 +44,21 @@ describe("the island intro (founder answer line 176)", () => {
     }
     expect(screen.getByText(HOME_FARM[HOME_FARM.length - 1])).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: INTRO_COPY.start }));
-    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.queryByRole("region")).toBeNull();
     expect(introSeen("home-farm")).toBe(true);
     unmount();
-    render(<IslandIntro islandId="home-farm" />);
-    expect(screen.queryByRole("dialog")).toBeNull();
+    render(<Greeting islandId="home-farm" />);
+    expect(screen.queryByRole("region")).toBeNull();
   });
 
   it("skips from any screen, and shows nothing on an island without words", () => {
-    render(<IslandIntro islandId="home-farm" />);
+    render(<Greeting islandId="home-farm" />);
     fireEvent.click(screen.getByRole("button", { name: INTRO_COPY.next }));
     fireEvent.click(screen.getByRole("button", { name: INTRO_COPY.skip }));
-    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.queryByRole("region")).toBeNull();
     expect(introSeen("home-farm")).toBe(true);
-    render(<IslandIntro islandId="market-town" />);
-    expect(screen.queryByRole("dialog")).toBeNull();
+    render(<Greeting islandId="market-town" />);
+    expect(screen.queryByRole("region")).toBeNull();
   });
 
   it("keeps seen per island and reads unreadable storage as none", () => {
@@ -57,8 +73,8 @@ describe("the island intro (founder answer line 176)", () => {
 
 describe("an island the player has been on before (founder answer line 178)", () => {
   it("shows no intro to a returning player or while the save is not read yet", () => {
-    render(<IslandIntro islandId="home-farm" returning />);
-    expect(screen.queryByRole("dialog")).toBeNull();
+    render(<Greeting islandId="home-farm" returning />);
+    expect(screen.queryByRole("region")).toBeNull();
     expect(introSeen("home-farm")).toBe(false);
   });
 

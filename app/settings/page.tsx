@@ -3,14 +3,20 @@ import type { Metadata } from "next";
 import type { ReactElement } from "react";
 import { AppShell } from "@/components/screens/AppShell";
 import { SettingsForm } from "@/components/screens/settings/SettingsForm";
+import { settingsBackTo } from "./backTo";
 import { SETTINGS_COPY } from "./copy";
 
 export const metadata: Metadata = { title: SETTINGS_COPY.pageTitle };
 
-export default function SettingsPage(): ReactElement {
+interface SettingsPageProps {
+  /** Read only for ?island= (the Menu on an island sends it): the page is then rendered per request. */
+  readonly searchParams?: Promise<Readonly<Record<string, string | string[] | undefined>>>;
+}
+
+export default async function SettingsPage({ searchParams }: SettingsPageProps): Promise<ReactElement> {
   return (
     <AppShell current="settings">
-      <SettingsForm />
+      <SettingsForm backTo={settingsBackTo(await searchParams)} />
     </AppShell>
   );
 }

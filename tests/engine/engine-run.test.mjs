@@ -493,7 +493,8 @@ describe.runIf(runJdkTests)("farmbots.jar run mode", () => {
       expect(reference.run).not.toBeNull();
       const given = submit(step.scaffold.files);
       if (given.status === "compile_error") {
-        expect(step.kind).toBe("write");
+        // A Write's gap, or a Tweak whose one wrong word is a compile error (B3.1.2/tweak: void where the box says int).
+        expect(["write", "tweak"]).toContain(step.kind);
         expect(given).toMatchObject({ verdict: null, run: null });
       } else {
         expect(["ok", "runtime_error"]).toContain(given.status);

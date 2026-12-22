@@ -47,8 +47,9 @@ import java.util.function.Function;
  *       plot through the request's Gate, with no verdict.</li>
  * </ul>
  *
- * At the deadline the running program stops at its next engine call (time_limit); at the deadline plus the grace
- * period the watchdog writes the time_limit envelope from what has run so far (an objective run adds the
+ * The deadline counts from the JVM's start but never strikes before the marker: from the marker the player has until
+ * the later of the 6 s deadline and 4 s after the marker (EngineCommand). At the deadline the running program stops at
+ * its next engine call (time_limit); at the deadline plus the grace period the watchdog writes the time_limit envelope from what has run so far (an objective run adds the
  * harness's partial verdict) and halts.
  */
 public final class RunCommand extends EngineCommand {
@@ -71,7 +72,7 @@ public final class RunCommand extends EngineCommand {
     private final Map<String, FeatureSet.Unlock> features;
     private final Budget budget = new Budget(Limits.RUN_TICK_LIMIT, Limits.RUN_STEP_LIMIT);
     private volatile RunSession session;
-    /** Set by the watchdog at the deadline; a harness built after it starts expired. */
+    /** Set by the watchdog at the deadline, which comes only after the marker. */
     private volatile boolean expired;
     private volatile Harness harness;
     private volatile Visible visible;
@@ -153,7 +154,7 @@ public final class RunCommand extends EngineCommand {
         }
         harness = created;
         if (expired) {
-            // The deadline passed while the program compiled: nothing starts.
+            // Not reachable today (the deadline comes only after the marker, which captured() writes); kept as a guard.
             created.expire();
         }
         try {

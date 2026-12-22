@@ -59,11 +59,13 @@ export type RunnerStatus = "runner_busy" | "quota_exhausted";
  * - `runtime_error`: the program threw. `run` present, with the frames up to the throw and
  *   `run.runtimeError` set; no diagnostics. On an objective run the visible case threw; the verdict
  *   still comes from the hidden cases.
- * - `time_limit`: the wall-clock deadline counted from JVM start (run mode 6 s, drill mode 3 s);
- *   1,000,000 engine calls on the free plot; or, on an objective's visible case, the limits every hidden
+ * - `time_limit`: the wall-clock deadline (run mode 6 s, drill mode 3 s) counted from JVM start, which never
+ *   strikes before the player's code has started: from the marker line the player has until the later of that
+ *   deadline and 4 s (run mode) or 2 s (drill mode) after the marker; 1,000,000 engine calls on the free plot; or, on an objective's visible case, the limits every hidden
  *   case has (250 ms and 200,000 engine calls). `run` present with the partial frames recorded so far.
- *   `run` is null, with one `time-limit` diagnostic, only when the limit struck before player code
- *   started.
+ *   `run` is null (with one `time-limit` diagnostic on the free plot) only when the limit struck before the
+ *   player's own program began, now only a step's reference phase or a gap just after the marker: the client
+ *   treats it as the server's trouble (infra_error's words), not as the player's loop.
  * - `memory_limit`: the 384 MB heap ran out after player code started (exit 3, no envelope). The runner
  *   builds this response: runId and objectiveId echoed, `run` and `verdict` null, one `memory-limit`
  *   diagnostic.

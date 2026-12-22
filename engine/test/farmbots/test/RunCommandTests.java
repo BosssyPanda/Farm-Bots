@@ -298,14 +298,25 @@ final class RunCommandTests {
             equal(farmbots.core.Limits.MAX_WATCH_NAME_CHARS, name.codePointCount(0, name.length()), "name length");
         });
 
-        kit.test("run command: the deadline counts from the JVM's start: a JVM up for 10 s is already past it", () -> {
+        kit.test("run command: a slow start does not refuse the right answer: a JVM up for 10 s (past the 6 s deadline) still runs the program, its clock starts at the marker", () -> {
             Result result = run(body("drone.moveEast();\n"), Clock.SYSTEM, () -> 10_000L, out -> out, PRODUCTION_DEADLINE_MILLIS,
                     PRODUCTION_GRACE_MILLIS);
             equal(0, result.code(), "exit code");
             Map<?, ?> envelope = result.envelope();
-            equal("time_limit", envelope.get("status"), "status");
+            equal("ok", envelope.get("status"), "status: " + result.stdout());
+            equal(List.of(), result.halts(), "no watchdog write or halt: 10 s is past deadline + grace (6.25 s), yet nothing struck before the marker");
+            equal(List.of("move", "end"), kinds(envelope), "frames");
             long elapsed = (Long) at(envelope, "meta", "elapsedMs");
-            check(elapsed >= 10_000, "elapsedMs counts from the JVM start: " + elapsed);
+            check(elapsed >= 10_000, "elapsedMs still counts from the JVM start: " + elapsed);
+        });
+
+        kit.test("run command: an endless loop after a slow start still ends as time_limit, a player window after the marker", () -> {
+            long started = System.nanoTime();
+            Result result = run(body("while (true) {\n    drone.x();\n}\n"), Clock.SYSTEM, () -> 10_000L, out -> out, 300, 5_000);
+            long millis = (System.nanoTime() - started) / 1_000_000;
+            equal(0, result.code(), "exit code");
+            equal("time_limit", result.envelope().get("status"), "status");
+            check(millis < 5_000, "ended at the player window, not the grace: " + millis + " ms");
         });
 
         kit.test("run command: when the watchdog wins with a slow write, the late main thread waits for it: exit 0, one complete time_limit envelope", () -> {

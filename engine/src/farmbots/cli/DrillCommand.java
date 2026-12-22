@@ -40,10 +40,12 @@ import java.util.function.Function;
  * the rehearsal and marker line, infra_error.
  *
  * <p>The seed comes from the run id (Hashes.seedFor): cases 1 and 2 are fresh with each new run id, case 0 is fixed
- * per step, and the same run id gives the same reply bytes. At the deadline the running harness stops at its next
+ * per step, and the same run id gives the same reply bytes. The deadline (3 s from the JVM's start, or 2 s after the
+ * marker if that is later) never strikes before the marker. At the deadline the running harness stops at its next
  * engine call and the run is time_limit with the cases done so far; at the deadline plus the grace the watchdog
- * writes the partial reply itself and halts (D10). During the reference phase there is nothing to show yet: the
- * watchdog's reply is time_limit with no run and no verdict.
+ * writes the partial reply itself and halts (D10). During the reference phase (after the marker, so inside the
+ * player's window) there is nothing to show yet: the reply is time_limit with no run and no verdict, which is the
+ * engine's or the content's trouble, not the player's.
  */
 public final class DrillCommand extends EngineCommand {
     static final String MODE = "drill";
@@ -59,7 +61,7 @@ public final class DrillCommand extends EngineCommand {
     private final Function<String, String> steps;
     private final Map<String, FeatureSet.Unlock> features;
     private volatile RunSession session;
-    /** Set by the watchdog at the deadline; a harness built after it starts expired. */
+    /** Set by the watchdog at the deadline, which comes only after the marker. */
     private volatile boolean expired;
     /** The running harness: the reference's, then the player's. */
     private volatile Harness harness;

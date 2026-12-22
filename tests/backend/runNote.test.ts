@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { runNote } from "@/lib/client/runNote";
+import { judgedTheCode, runNote } from "@/lib/client/runNote";
 import { INFRA_NETWORK, INFRA_RUNNER, RUNNER_BUSY_MESSAGE, type Diagnostic, type RunResponseV2 } from "@/lib/runner/contract";
 import { envelope, routeInfraError, submission } from "./fixtures/runReplies";
 
@@ -248,8 +248,15 @@ describe("runNote", () => {
     });
   });
 
-  it("time-limit", () => {
-    expect(runNote(bare("time_limit"))).toEqual(notYet("time-limit", "The code took too long. A loop may never end"));
+  it("time-limit: the player's program ran (run present): the loop words", () => {
+    const ran = { ...bare("time_limit"), run: { frames: [] } } as unknown as RunResponseV2;
+    expect(runNote(ran)).toEqual(notYet("time-limit", "The code took too long. A loop may never end"));
+    expect(judgedTheCode(ran)).toBe(true);
+  });
+
+  it("time-limit with run null: the limit struck before the player's program began: infra_error's words, nothing judged", () => {
+    expect(runNote(bare("time_limit"))).toEqual(notYet("server-error", "Something went wrong on our side. Run again"));
+    expect(judgedTheCode(bare("time_limit"))).toBe(false);
   });
 
   it("memory-limit", () => {

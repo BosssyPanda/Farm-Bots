@@ -104,8 +104,10 @@ export function isWrongRun(response: RunResponseV2): boolean {
   switch (response.status) {
     case "ok":
       return response.verdict !== null && !response.verdict.passed;
-    case "runtime_error":
     case "time_limit":
+      // run null: the limit struck before the player's program began (the reference phase): not a wrong try.
+      return response.run !== null;
+    case "runtime_error":
     case "memory_limit":
       return response.run !== null || response.verdict !== null;
     default:

@@ -4,6 +4,7 @@ import static farmbots.test.TestKit.check;
 import static farmbots.test.TestKit.equal;
 
 import farmbots.cli.DrillCommand;
+import farmbots.cli.JvmStart;
 import farmbots.core.Clock;
 import farmbots.core.JsonOut;
 import farmbots.core.Limits;
@@ -46,11 +47,16 @@ final class DrillCommandTests {
     }
 
     static RunCommandTests.Result drill(String requestJson, Function<String, String> steps, long deadlineMillis, long graceMillis) throws Exception {
+        return drill(requestJson, steps, RunCommandTests.STARTED_NOW, deadlineMillis, graceMillis);
+    }
+
+    static RunCommandTests.Result drill(String requestJson, Function<String, String> steps, JvmStart jvmStart, long deadlineMillis, long graceMillis)
+            throws Exception {
         Path path = Files.createTempFile("farmbots-drill-", ".json");
         try {
             Files.writeString(path, requestJson, StandardCharsets.UTF_8);
             return RunCommandTests.execute(path.toString(), out -> out, (sink, errors, halter) -> new DrillCommand(Clock.SYSTEM,
-                    RunCommandTests.STARTED_NOW, sink, errors, halter, deadlineMillis, graceMillis, steps));
+                    jvmStart, sink, errors, halter, deadlineMillis, graceMillis, steps));
         } finally {
             Files.deleteIfExists(path);
         }
@@ -369,6 +375,26 @@ final class DrillCommandTests {
             equal("time_limit", envelope.get("status"), "status");
             equal(null, envelope.get("run"), "no run yet");
             equal(null, envelope.get("verdict"), "no verdict yet");
+        });
+
+        kit.test("drill command: a slow start (the JVM already up for 5 s, past the 3 s deadline) does not refuse the right answer: the clock for the player starts at the marker", () -> {
+            RunCommandTests.Result result = drill(body(StepFixtures.FIX_ID, StepFixtures.FIX_REFERENCE), StepFixtures.registry(), () -> 5_000L,
+                    Limits.DRILL_DEADLINE_MILLIS, Limits.WATCHDOG_GRACE_MILLIS);
+            equal(0, result.code(), "exit code");
+            Map<?, ?> envelope = result.envelope();
+            equal("ok", envelope.get("status"), "status: " + result.stdout());
+            equal(List.of(), result.halts(), "no watchdog write or halt: 5 s is past deadline + grace (3.25 s), yet nothing struck before the marker");
+            equal(true, at(envelope, "verdict", "passed"), "passed: " + envelope.get("verdict"));
+        });
+
+        kit.test("drill command: an endless loop after a slow start still ends as time_limit, a player window after the marker (not never)", () -> {
+            long started = System.nanoTime();
+            RunCommandTests.Result result = drill(body(StepFixtures.FIX_ID, "while (true) {\n    drone.x();\n}\n"), StepFixtures.registry(), () -> 5_000L, 600,
+                    5_000);
+            long millis = (System.nanoTime() - started) / 1_000_000;
+            equal(0, result.code(), "exit code");
+            equal("time_limit", result.envelope().get("status"), "status");
+            check(millis < 5_000, "ended at the player window, not the grace: " + HarnessTests.loadNote(millis));
         });
     }
 }

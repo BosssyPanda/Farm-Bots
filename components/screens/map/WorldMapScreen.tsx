@@ -10,7 +10,7 @@
  */
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, type ReactElement } from "react";
-import { MAP_LABEL_BOX, type ScreenAnchor } from "@/components/world/map/mapCamera";
+import type { ScreenAnchor } from "@/components/world/map/mapCamera";
 import type { IslandId } from "@/fixtures/engine/first-pass/types";
 import { setMapHighlight } from "@/lib/stores/cockpit";
 import { useMotionPolicy } from "@/lib/ui/motionPolicy";
@@ -19,7 +19,7 @@ import { WorldView } from "../WorldView";
 import { MAP_COPY } from "./copy";
 import { IslandMapLabel, type Highlight, type MapIsland } from "./IslandMapLabel";
 import { MapPicture } from "./MapPicture";
-import { GLIDE_MS, pictureAnchors } from "./mapArt";
+import { GLIDE_MS, SIGN_BOX, TOP_FREE_PX, pictureAnchors } from "./mapArt";
 import styles from "./map.module.css";
 import { placeLabel, type LabelPosition } from "./placeLabel";
 import { useElementSize, type ElementSize } from "./useElementSize";
@@ -39,7 +39,7 @@ function positionOf(anchors: Anchors | null, size: ElementSize | null, id: Islan
   if (!anchors || !size) return null;
   const anchor: ScreenAnchor | undefined = anchors[id];
   if (!anchor) throw new Error(`mapAnchors gave no anchor for island "${id}"`);
-  return placeLabel(anchor, size, MAP_LABEL_BOX);
+  return placeLabel(anchor, size, { ...SIGN_BOX, top: 0 });
 }
 
 /** The pointer wins over keyboard focus, as before; the cockpit store holds the result, and `onChange` the picture's copy. */
@@ -60,14 +60,18 @@ function useMapHighlight(onChange: (id: IslandId | null) => void): Highlight {
 export function WorldMapScreen({ islands, suggested }: WorldMapScreenProps): ReactElement {
   const viewRef = useRef<HTMLDivElement>(null);
   const size = useElementSize(viewRef);
-  const anchors = useMemo(() => (size ? pictureAnchors(size) : null), [size]);
+  const [reserve, setReserve] = useState(TOP_FREE_PX);
+  useEffect(() => {
+    const top = viewRef.current?.getBoundingClientRect().top ?? 0;
+    setReserve(Math.max(0, TOP_FREE_PX - Math.max(0, top)));
+  }, [size]);
+  const anchors = useMemo(() => (size ? pictureAnchors(size, reserve) : null), [size, reserve]);
   const [chosen, setChosen] = useState<IslandId | null>(null);
   const [gliding, setGliding] = useState<IslandId | null>(null);
   const glideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const router = useRouter();
   const reduced = useMotionPolicy() === "reduce";
   const highlight = useMapHighlight(setChosen);
-  const closed = useMemo(() => new Set(islands.filter((island) => island.locked || island.availability === "coming-soon").map((island) => island.id)), [islands]);
   useEffect(() => () => (glideTimer.current === null ? undefined : clearTimeout(glideTimer.current)), []);
   const open = useCallback(
     (id: IslandId, event: MouseEvent<HTMLAnchorElement>): void => {
@@ -96,17 +100,18 @@ export function WorldMapScreen({ islands, suggested }: WorldMapScreenProps): Rea
           height={size.height}
           highlighted={chosen}
           suggested={suggested}
-          closed={closed}
+          reserve={reserve}
           gliding={gliding}
           reduced={reduced}
         />
       )}
       <nav aria-label={MAP_COPY.islandsLabel} className={cx("pointer-events-none absolute inset-0", gliding !== null && styles.labelsGlide)}>
         <ol>
-          {islands.map((island) => (
+          {islands.map((island, index) => (
             <IslandMapLabel
               key={island.id}
               island={island}
+              index={index}
               suggested={island.id === suggested && island.availability === "playable"}
               position={positionOf(anchors, size, island.id)}
               onHighlight={highlight}

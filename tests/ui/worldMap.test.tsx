@@ -6,7 +6,7 @@ import MapPage, { metadata } from "@/app/map/page";
 import { SHELL_COPY } from "@/components/screens/copy";
 import { MAP_COPY } from "@/components/screens/map/copy";
 import { placeLabel } from "@/components/screens/map/placeLabel";
-import { GLIDE_MS, pictureAnchors } from "@/components/screens/map/mapArt";
+import { GLIDE_MS, SIGN_BOX, pictureAnchors } from "@/components/screens/map/mapArt";
 import { WorldMapScreen, type MapIsland } from "@/components/screens/map/WorldMapScreen";
 import { SAVE_COPY } from "@/components/screens/save/copy";
 import styles from "@/components/screens/shell.module.css";
@@ -73,7 +73,7 @@ describe("/map on the production deployment, with every island but Home Farm com
       expect(link).toHaveAttribute("tabindex", "0");
       expect(within(link).getByText(MAP_COPY.comingSoonTag)).toBeInTheDocument();
       expect(link.querySelector('svg[data-icon="lock"]')).not.toBeNull();
-      expect(within(link).queryByText(MAP_COPY.nextTag)).toBeNull();
+      expect(link.getAttribute("aria-label")).not.toContain(MAP_COPY.nextTag);
     }
     expect(links[7]).toHaveAccessibleName("Hedge Maze, Coming soon, HL, 0 of 2 concepts done, higher level");
     expect(metadata.title).toBe(MAP_COPY.pageTitle);
@@ -165,8 +165,8 @@ describe("/map with playable islands", () => {
     expect(links[0]).toHaveAccessibleName("Home Farm, Next, 0 of 12 concepts done, suggested next");
     expect(links[1]).toHaveAccessibleName("Market Town, 0 of 5 concepts done");
     expect(links[8]).toHaveAccessibleName("Observatory, HL, 0 of 13 concepts done, higher level");
-    expect(links.filter((link) => within(link).queryByText(MAP_COPY.nextTag))).toHaveLength(1);
-    expect(links.filter((link) => within(link).queryByText(MAP_COPY.hlTag)).map((link) => link.getAttribute("href"))).toEqual([
+    expect(links.filter((link) => link.getAttribute("aria-label")?.includes(`, ${MAP_COPY.nextTag},`))).toHaveLength(1);
+    expect(links.filter((link) => link.getAttribute("aria-label")?.includes(`, ${MAP_COPY.hlTag},`)).map((link) => link.getAttribute("href"))).toEqual([
       "/island/hedge-maze",
       "/island/observatory",
     ]);
@@ -182,7 +182,7 @@ describe("/map with playable islands", () => {
     expect(home).toHaveAttribute("href", "/island/home-farm");
     expect(market).toHaveAccessibleName("Market Town, Coming soon, 0 of 5 concepts done");
     expect(market).not.toHaveAttribute("href");
-    expect(screen.queryByText(MAP_COPY.nextTag)).toBeNull();
+    expect(market.getAttribute("aria-label")).not.toContain(MAP_COPY.nextTag);
   });
 });
 
@@ -194,9 +194,9 @@ describe("/map labels and highlight", () => {
     act(() => FakeResizeObserver.of(worldView()).resize(1280, 640));
     const anchors = pictureAnchors({ width: 1280, height: 640 });
     items.forEach((item, index) => {
-      const { left, top } = placeLabel(anchors[ISLAND_IDS[index]], { width: 1280, height: 640 }, { width: 148, height: 64, top: -16 });
+      const { left, top } = placeLabel(anchors[ISLAND_IDS[index]], { width: 1280, height: 640 }, { ...SIGN_BOX, top: 0 });
       expect(item?.className).not.toContain("invisible");
-      expect(item).toHaveStyle({ left: `${left}px`, top: `${top}px`, width: "148px", height: "64px" });
+      expect(item).toHaveStyle({ left: `${left}px`, top: `${top}px`, width: `${SIGN_BOX.width}px`, height: `${SIGN_BOX.height}px` });
     });
   });
 

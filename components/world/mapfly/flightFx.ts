@@ -152,15 +152,15 @@ export function createFlightFx(seed = 4242): FlightFx {
   let giantSide = 1;
   let half: "out" | "in" = "out";
 
-  function writeGiant(index: number, c: Cluster, stretch: number): void {
+  function writeGiant(index: number, c: Cluster, stretch: number, size: number): void {
     QUAT.setFromAxisAngle(AXIS_Y, c.yaw);
     for (let b = 0; b < BOXES_PER_CLUSTER; b += 1) {
       const box = c.boxes[b];
-      if (box === undefined || !c.alive) {
+      if (box === undefined || !c.alive || size <= 0.01) {
         MATRIX.makeScale(0, 0, 0);
       } else {
         POS.set(box.ox, box.oy, box.oz * stretch).applyQuaternion(QUAT).add(c.pos);
-        SCALE.set(box.sx, box.sy, box.sz * stretch);
+        SCALE.set(box.sx * size, box.sy * size, box.sz * stretch * size);
         MATRIX.compose(POS, QUAT, SCALE);
       }
       giantMesh.setMatrixAt(index * BOXES_PER_CLUSTER + b, MATRIX);
@@ -261,14 +261,14 @@ export function createFlightFx(seed = 4242): FlightFx {
         if (c.alive && POS.copy(c.pos).sub(state.camera.pos).dot(state.forward) < -50) c.alive = false;
         if (!c.alive && giantBudget > 0 && giantWait <= 0 && state.speed > 90) {
           giantSide = -giantSide;
+          const size = 20 + rnd() * 10;
+          const lateral = giantSide * (10 + size * 0.65 + rnd() * 5);
           RIGHT.set(1, 0, 0).applyQuaternion(state.camera.quat);
           UPV.set(0, 1, 0).applyQuaternion(state.camera.quat);
-          const lateral = giantSide * (13 + rnd() * 9);
           c.pos.copy(state.camera.pos).addScaledVector(state.forward, state.speed * 0.5 + 40).addScaledVector(RIGHT, lateral).addScaledVector(UPV, (rnd() - 0.35) * 12);
           c.yaw = Math.atan2(state.forward.x, state.forward.z);
           c.scale = 1;
           c.alive = true;
-          const size = 20 + rnd() * 10;
           c.boxes = [];
           const humps = 3;
           for (let h = 0; h < humps; h += 1) {
@@ -281,7 +281,7 @@ export function createFlightFx(seed = 4242): FlightFx {
           giantWait = 0.2 + rnd() * 0.12;
         }
       }
-      giant.forEach((c, i) => writeGiant(i, c, stretch));
+      giant.forEach((c, i) => writeGiant(i, c, stretch, state.size));
       giantMesh.instanceMatrix.needsUpdate = true;
       giantMaterial.emissive.copy(state.skyHorizon).multiplyScalar(0.12);
       skySphere.position.copy(state.camera.pos);

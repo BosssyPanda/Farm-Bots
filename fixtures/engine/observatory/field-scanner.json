@@ -1,0 +1,49 @@
+{
+ "objectiveId": "field-scanner",
+ "status": "ok",
+ "passed": true,
+ "run": {
+  "start": {
+   "width": 1,
+   "height": 1,
+   "x": 0,
+   "y": 0,
+   "d": {},
+   "shelf": null,
+   "ledger": null
+  },
+  "frames": [
+   {
+    "t": 0,
+    "a": "end",
+    "x": 0,
+    "y": 0,
+    "d": {},
+    "w": {},
+    "shelf": null
+   }
+  ],
+  "frameCount": 1,
+  "framesTruncated": false,
+  "ticks": 0,
+  "ops": {
+   "compares": 0,
+   "swaps": 0,
+   "probes": 0
+  },
+  "tickLimit": 5000,
+  "stdout": "",
+  "stdoutTruncated": false,
+  "runtimeError": null,
+  "watchNamesDropped": 0,
+  "call": {
+   "method": "convolve",
+   "args": [
+    "{{8, 0, 3, 8, 0, 5}, {9, 6, 0, 3, 2, 9}, {7, 8, 1, 5, 1, 4}, {3, 7, 9, 0, 2, 5}, {3, 3, 6, 8, 0, 8}}",
+    "{{-1, -1}, {-1, 2}}"
+   ],
+   "returned": "{{-5, -9, -5, -7, 11}, {-6, -12, 6, -8, -4}, {-4, 2, -15, -2, 3}, {-7, -7, 1, -10, 9}}",
+   "expected": null
+  }
+ }
+}

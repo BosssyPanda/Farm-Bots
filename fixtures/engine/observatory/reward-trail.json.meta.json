@@ -1,0 +1,6 @@
+{
+  "label": "fixture: a real engine run of reward-trail's reference solution (contract v2, Observatory)",
+  "removedBy": "the real run transport on the Observatory, when its kit screen opens",
+  "provenance": "real engine output, engineHash 763223df605de610, run in run mode on reward-trail's reference solution (content/islands/observatory/objectives/reward-trail/solution) by the Observatory island thread, 2026-12-22; only the run part and the verdict's passed flag are kept",
+  "sha256": "3ad7e9f1ac2f3fbd7dc9dcb31711cd0e6390090d665bdc54e61b1164818cb185"
+}

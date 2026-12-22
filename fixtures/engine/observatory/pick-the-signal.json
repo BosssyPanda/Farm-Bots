@@ -1,0 +1,50 @@
+{
+ "objectiveId": "pick-the-signal",
+ "status": "ok",
+ "passed": true,
+ "run": {
+  "start": {
+   "width": 1,
+   "height": 1,
+   "x": 0,
+   "y": 0,
+   "d": {},
+   "shelf": null,
+   "ledger": null
+  },
+  "frames": [
+   {
+    "t": 0,
+    "a": "end",
+    "x": 0,
+    "y": 0,
+    "d": {},
+    "w": {},
+    "shelf": null
+   }
+  ],
+  "frameCount": 1,
+  "framesTruncated": false,
+  "ticks": 0,
+  "ops": {
+   "compares": 0,
+   "swaps": 0,
+   "probes": 0
+  },
+  "tickLimit": 5000,
+  "stdout": "",
+  "stdoutTruncated": false,
+  "runtimeError": null,
+  "watchNamesDropped": 0,
+  "call": {
+   "method": "score",
+   "args": [
+    "{{6, 35, 42, 96}, {58, 40, 74, 46}, {99, 89, 53, 38}, {56, 92, 76, 75}}",
+    "{27, 49, 44, 33}",
+    "0"
+   ],
+   "returned": "3325L",
+   "expected": "3325L"
+  }
+ }
+}

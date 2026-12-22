@@ -1,0 +1,6 @@
+{
+  "label": "fixture: a real engine run of basket-rules's reference solution (contract v2, Observatory)",
+  "removedBy": "the real run transport on the Observatory, when its kit screen opens",
+  "provenance": "real engine output, engineHash 763223df605de610, run in run mode on basket-rules's reference solution (content/islands/observatory/objectives/basket-rules/solution) by the Observatory island thread, 2026-12-22; only the run part and the verdict's passed flag are kept",
+  "sha256": "264c898b4cc272b227fc6df27dbe5ed4e7c7c1270987b33acff58668d1e4e453"
+}

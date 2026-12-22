@@ -131,6 +131,17 @@ describe("blocky palette", () => {
         "trail_amber",
         "trail_violet",
         "glass",
+        "dome_white",
+        "indigo",
+        "board_navy",
+        "aurora",
+        "violet_glow",
+        "starlight",
+        "data_blue",
+        "board_indigo",
+        "shed_roof_indigo",
+        "shed_cap_indigo",
+        "cobble_cream",
       ]
     `);
     expect(BLOCK_NAMES[0]).toBe("air");

@@ -1,0 +1,6 @@
+{
+  "label": "fixture: a real engine run of seed-breeder's reference solution (contract v2, Observatory)",
+  "removedBy": "the real run transport on the Observatory, when its kit screen opens",
+  "provenance": "real engine output, engineHash 763223df605de610, run in run mode on seed-breeder's reference solution (content/islands/observatory/objectives/seed-breeder/solution) by the Observatory island thread, 2026-12-22; only the run part and the verdict's passed flag are kept",
+  "sha256": "dffe3223941bdfdeb952c4132513c07851624be1dd98be0ab74f1e0a9bd44957"
+}

@@ -1,0 +1,6 @@
+{
+  "label": "fixture: a real engine run of shrink-the-table's reference solution (contract v2, Observatory)",
+  "removedBy": "the real run transport on the Observatory, when its kit screen opens",
+  "provenance": "real engine output, engineHash 763223df605de610, run in run mode on shrink-the-table's reference solution (content/islands/observatory/objectives/shrink-the-table/solution) by the Observatory island thread, 2026-12-22; only the run part and the verdict's passed flag are kept",
+  "sha256": "a7ba33f02a84baeadbb93092c2a48d1df603eeddcaab174953484a0ffefdd501"
+}

@@ -1,0 +1,6 @@
+{
+  "label": "fixture: a real engine run of crop-oracle's reference solution (contract v2, Observatory)",
+  "removedBy": "the real run transport on the Observatory, when its kit screen opens",
+  "provenance": "real engine output, engineHash 763223df605de610, run in run mode on crop-oracle's reference solution (content/islands/observatory/objectives/crop-oracle/solution) by the Observatory island thread, 2026-12-22; only the run part and the verdict's passed flag are kept",
+  "sha256": "a3effdf8bc21d9d2d456bbcb54331d5d70f9d7d18ca349180596c1cb5389e955"
+}

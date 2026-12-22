@@ -268,7 +268,7 @@
 
 .xp-label {
   align-self: flex-end;
-  font: 600 11px/12px var(--display);
+  font: 600 13px/14px var(--display);
   letter-spacing: 0.02em;
   color: var(--text);
 }
@@ -326,7 +326,7 @@
 .pop-sky { width: 368px; display: flex; flex-direction: column; gap: 12px; }
 
 .pop-kicker {
-  font: 600 10px/12px var(--display);
+  font: 600 13px/16px var(--display);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--gold);
@@ -509,7 +509,7 @@
   border: 1px solid rgba(255, 210, 122, 0.3);
   border-radius: 999px;
   background: rgba(255, 210, 122, 0.14);
-  font: 600 11px/1 var(--display);
+  font: 600 13px/1 var(--display);
   letter-spacing: 0.02em;
   color: #FFD9A0;
 }
@@ -833,15 +833,15 @@
   pointer-events: auto;
   opacity: 0;
   visibility: hidden;
-  transform: translateY(24px);
+  transform: translateX(calc(100% + 120px));
   transition: opacity 160ms linear, transform 200ms var(--out), visibility 0s linear 200ms;
 }
 
 .results.is-in {
   opacity: 1;
   visibility: visible;
-  transform: translateY(0);
-  transition: opacity 200ms linear, transform 420ms var(--spring), visibility 0s;
+  transform: translateX(0);
+  transition: opacity 200ms linear, transform 420ms var(--out), visibility 0s;
 }
 
 .results-title {
@@ -1012,17 +1012,14 @@
   color: var(--muted);
 }
 
-@media (max-width: 1100px) {
-  .xp-label { display: none; }
-}
-
 .pill { font-weight: 700; font-size: 18px; }
 .pill-btn:hover, .mini:hover, .icon-btn:hover, .text-btn:hover, .quiet-btn:hover, .card-tab:hover { background-color: var(--hover, transparent); }
 .pill-btn[aria-expanded='true'] { background-color: var(--open, transparent); border-color: var(--ink); }
 .veil-title { color: #FAF4E6; }
 .veil-text { color: #CDBE9F; }
 .spark--2 { background: #FFFFFF; }
-.help { width: fit-content; padding: 0 9px; background: #FAF4E6; border: 2px solid var(--ink); border-radius: 3px; font: 600 13px/22px var(--display); color: var(--ink); text-shadow: none; }
+/* the task sign's own paper, border, corners and shadow (point 6) */
+.help { width: fit-content; padding: 0 9px; background: #FAF4E6; border: 3px solid #2B1D14; border-radius: 3px; box-shadow: 0 4px 0 #2B1D14; font: 600 13px/22px var(--display); color: var(--ink); text-shadow: none; }
 .xp-track { position: relative; box-shadow: none; }
 .xp-fill { background: var(--xp, #FFD27A); border-radius: 0; }
 .pop { box-shadow: 0 5px 0 var(--ink); }
@@ -1154,7 +1151,7 @@
   background-position: 0 0, 0 10px;
 }
 .code { color: #2B1D14; }
-.no { color: #7A6C5D; }
+.no { color: #6B5A4A; }
 .k { color: #B4401F; }
 .t { color: #7A5200; }
 .m { color: #1F6E54; }
@@ -1170,7 +1167,7 @@
 
 /* ---- Run: a painted wooden plank, like the hanging signs, with a green painted arrow.
    The founder rejected the striped safety plate and picked this one (2026-12-13). ---- */
-.run-phase { height: 32px; padding: 0 12px; background: #FAF4E6; border: 2px solid #2B1D14; border-radius: 3px; box-shadow: 0 3px 0 #2B1D14; font: 700 14px/28px var(--display); letter-spacing: 0.06em; text-transform: uppercase; color: #2B1D14; }
+.run-phase { height: 34px; padding: 0 12px; background: #FAF4E6; border: 3px solid #2B1D14; border-radius: 3px; box-shadow: 0 4px 0 #2B1D14; font: 700 14px/26px var(--display); letter-spacing: 0.06em; text-transform: uppercase; color: #2B1D14; }
 .run-slot { margin-bottom: 8px; }
 .run-slot::before { inset: 11px 3px -5px; border-radius: 6px; background: #6B4528; box-shadow: 0 0 0 3px #2B1D14; }
 .run { min-width: 256px; height: 70px; border: 3px solid #2B1D14; border-radius: 8px; background: var(--plank); box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.22); font-size: 32px; color: #FFF6E3; text-shadow: 0 3px 0 rgba(43, 29, 20, 0.7); }
@@ -1184,8 +1181,12 @@
 /* ---- results: a signed-off work sheet on a clipboard ---- */
 .results {
   width: 432px;
-  margin-left: -216px;
-  bottom: 72px; /* clear of the help label at 1024 px wide */
+  /* design.md change 7: the paper slides in at the side and never covers the field. It stands where the clipboard
+     stood, 77 px in from the right edge: the folded Code tab (48 px) stays free, the paper's 13 px frame clears it by 16 px. */
+  left: auto;
+  right: 77px;
+  margin-left: 0;
+  bottom: 16vh; /* the clipboard's own lower edge (the dock) */
   padding: 26px 22px 20px;
   background: #FAF4E6;
   border: 3px solid #2B1D14;
@@ -1429,7 +1430,7 @@
 /* footer, not-passed variant: a red "Not yet" tag and one plain reason line */
 .card-foot-fail { height: auto; min-height: 42px; padding: 8px 14px 10px; align-items: flex-start; }
 .status-fail { flex-direction: column; align-items: flex-start; gap: 6px; white-space: normal; }
-.not-yet { flex: none; margin-left: 2px; padding: 4px 7px; border: 2px solid #B4401F; border-radius: 3px; background: #B4401F; font: 700 calc(12px * var(--ts))/calc(14px * var(--ts)) var(--display); letter-spacing: 0.06em; text-transform: uppercase; color: #FFF6E3; transform: rotate(-3deg); }
+.not-yet { flex: none; margin-left: 2px; padding: 4px 7px; border: 2px solid #B4401F; border-radius: 3px; background: #B4401F; font: 700 calc(13px * var(--ts))/calc(14px * var(--ts)) var(--display); letter-spacing: 0.06em; text-transform: uppercase; color: #FFF6E3; transform: rotate(-3deg); }
 .fail-reason { font: 600 calc(14px * var(--ts))/calc(20px * var(--ts)) var(--sans); color: #2B1D14; overflow-wrap: anywhere; }
 
 /* a compile error marks its line: bold red digits and a 4 px bar inside the ruled line */
@@ -1441,8 +1442,8 @@
   position: absolute;
   z-index: 2;
   top: 100%;
-  left: 27px;
-  width: calc(var(--card-w) - 54px);
+  left: 15px; /* the paper's own left edge: the card's 3 px border and 12 px padding */
+  width: calc(100% - 30px);
   padding-bottom: 8px;
   background: #FAF4E6;
   border: solid #2B1D14;
@@ -1466,7 +1467,7 @@
 /* a result slip (the database screen): a clean paper table in the strip, no ruled lines */
 .strip[data-slip] .strip-body { padding: 4px 10px 10px; background-image: none; font: 600 calc(16px * var(--ts))/calc(24px * var(--ts)) var(--mono); }
 .strip-count { font: 600 calc(13px * var(--ts))/1 var(--sans); color: #6B5A4A; }
-.strip-toggle { height: 24px; padding: 0 8px; border: 2px solid #2B1D14; border-radius: 3px; background-color: #FAF4E6; font: 600 12px/1 var(--display); color: #2B1D14; cursor: pointer; pointer-events: auto; }
+.strip-toggle { height: 24px; padding: 0 8px; border: 2px solid #2B1D14; border-radius: 3px; background-color: #FAF4E6; font: 600 13px/1 var(--display); color: #2B1D14; cursor: pointer; pointer-events: auto; }
 .strip-toggle:hover { background-color: #EADFC8; }
 .strip-body {
   max-height: var(--strip-body-max, 160px);
@@ -1483,6 +1484,8 @@
   -webkit-user-select: text;
 }
 .strip-print { margin: 0; font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
+/* a pair like (1, 0) is one piece: it moves to the next row whole, never splits */
+.pair { white-space: nowrap; }
 .strip-note { font: 400 13px/20px var(--sans); }
 .strip-detail { margin-top: 0; border-top: 2px dashed #CFC4AE; }
 .strip-detail-heading { font: 700 13px/20px var(--sans); }
@@ -1520,12 +1523,14 @@
 .lesson-foot:empty { display: none; }
 .fb { display: flex; align-items: flex-start; gap: 9px; margin: 0; }
 .fb + .fb { margin-top: 9px; padding-top: 9px; border-top: 2px solid #ECE3D2; }
-.fb-tag { flex: none; margin-top: 1px; padding: 3px 7px; white-space: nowrap; border-radius: 3px; font: 700 calc(12px * var(--ts))/calc(14px * var(--ts)) var(--display); letter-spacing: 0.06em; text-transform: uppercase; color: #FAF4E6; }
+.fb-tag { flex: none; margin-top: 1px; padding: 3px 7px; white-space: nowrap; border-radius: 3px; font: 700 calc(13px * var(--ts))/calc(14px * var(--ts)) var(--display); letter-spacing: 0.06em; text-transform: uppercase; color: #FAF4E6; }
 .fb-tag-bad { background: #B4401F; border: 2px solid #B4401F; }
 .fb-tag-ok { background: #2F7D3A; border: 2px solid #2F7D3A; }
 .fb-tag-info { background: #FAF4E6; border: 2px solid #6B5A4A; color: #6B5A4A; }
 .fb-text { flex: 1; min-width: 0; font: 600 calc(14px * var(--ts))/calc(20px * var(--ts)) var(--sans); color: #2B1D14; overflow-wrap: anywhere; }
 .fb-text b { font-family: var(--mono); font-weight: 700; }
+/* the answer the player chose, in the note: code font, bold, a clear gap before the sentence (point 8) */
+.fb-lead { margin-right: 0.6em; font-family: var(--mono); font-weight: 700; }
 .fb-xp { flex: none; min-height: calc(26px * var(--ts)); padding: 0 8px; background: #FFD27A; border: 2px solid #2B1D14; border-radius: 3px; font: 700 calc(14px * var(--ts))/calc(22px * var(--ts)) var(--display); color: #2B1D14; }
 
 .sheet-q { padding: 12px 14px 14px; border-left: 2px solid #2B1D14; border-right: 2px solid #2B1D14; border-top: 2px dashed #CFC4AE; background: #FAF4E6; }
@@ -1538,11 +1543,11 @@
 .choice-wrong { color: #8A7B6B; background: #F1E9DA; text-decoration: line-through 2px #B4401F; }
 .choice-right, .choice-right[aria-pressed='true'] { border-color: #2F7D3A; box-shadow: 0 4px 0 #2F7D3A; background: #E4F0DA; }
 .choice:disabled { cursor: default; }
-.choice-mark { position: absolute; top: -9px; right: -6px; padding: 1px 5px; white-space: nowrap; border-radius: 3px; font: 700 calc(11px * var(--ts))/calc(14px * var(--ts)) var(--display); letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; color: #FAF4E6; transform: rotate(4deg); }
+.choice-mark { position: absolute; top: 4px; right: 5px; padding: 1px 5px; white-space: nowrap; border-radius: 3px; font: 700 calc(13px * var(--ts))/calc(14px * var(--ts)) var(--display); letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; color: #FAF4E6; transform: rotate(3deg); }
 .choice-mark-bad { background: #B4401F; border: 2px solid #B4401F; }
 .choice-mark-ok { background: #2F7D3A; border: 2px solid #2F7D3A; }
 
-.ln-lit { background: #FFE29F; box-shadow: inset 4px 0 0 #D9961F; }
+.ln-lit { flex-wrap: wrap; background: #FFE29F; box-shadow: inset 4px 0 0 #D9961F; }
 .ln-lit .no { color: #2B1D14; font-weight: 700; }
 .blank { display: inline-block; height: var(--blank-h); margin: calc((var(--lh) - var(--blank-h)) / 2) 2px; padding: 0 8px; vertical-align: top; border: 2px solid #2B1D14; border-radius: 3px; background: #FFFDF6; font: 700 var(--code-size) / 1.2 var(--mono); color: #2B1D14; text-align: center; }
 .blank::selection { background: #FFD27A; color: #2B1D14; }
@@ -1552,8 +1557,8 @@
 .lesson-code { cursor: default; }
 .walk-end { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; }
 /* The Lesson and IB tags are labels, not buttons (design.md change 4): quiet text, no box, no pressed edge, no hover. */
-.tag-lesson, .tag-ib { padding: 0; border: 0; background: none; font: 700 calc(12px * var(--ts))/calc(16px * var(--ts)) var(--display); letter-spacing: 0.04em; color: #6B5A4A; white-space: nowrap; cursor: default; user-select: none; }
-.walk-back { min-height: calc(24px * var(--ts)); padding: 0 9px; border: 2px solid #6B5A4A; border-radius: 3px; background: transparent; font: 700 calc(12px * var(--ts))/calc(20px * var(--ts)) var(--display); letter-spacing: 0.04em; color: #6B5A4A; cursor: pointer; }
+.tag-lesson, .tag-ib { padding: 0; border: 0; background: none; font: 700 calc(13px * var(--ts))/calc(16px * var(--ts)) var(--display); letter-spacing: 0.04em; color: #6B5A4A; white-space: nowrap; cursor: default; user-select: none; }
+.walk-back { min-height: calc(24px * var(--ts)); padding: 0 9px; border: 2px solid #6B5A4A; border-radius: 3px; background: transparent; font: 700 calc(13px * var(--ts))/calc(20px * var(--ts)) var(--display); letter-spacing: 0.04em; color: #6B5A4A; cursor: pointer; }
 .walk-back:hover { background: #FFF3C4; color: #2B1D14; border-color: #2B1D14; }
 .walk-back:focus-visible { outline: 3px solid #2F7D3A; outline-offset: 2px; }
 .fb-reason { margin: 0; font: 600 calc(14px * var(--ts))/calc(20px * var(--ts)) var(--sans); color: #6B5A4A; }
@@ -1582,7 +1587,7 @@
 .goal-row > .mini, .goal-row > .anchor { flex: none; }
 
 /* Server-run lesson steps (Tweak, Fix, Write). The part the player may change is yellow; the rest is greyed and cannot be typed in. */
-.ln-locked { opacity: 0.55; }
+.ln-locked .tx { opacity: 0.55; }
 .edit-block { position: relative; background-color: #FFE29F; background-image: linear-gradient(transparent calc(var(--lh) - 1px), #E3C77F calc(var(--lh) - 1px) var(--lh)); background-size: 100% var(--lh); box-shadow: inset 4px 0 0 #D9961F; }
 .edit-block:focus-within { outline: 3px solid #2B1D14; outline-offset: -3px; }
 .edit-block[data-attention='true'] { box-shadow: inset 4px 0 0 #D9961F, 0 0 0 3px rgba(232, 163, 61, 0.55); }
@@ -1626,7 +1631,7 @@
    and a greyer sheet. Palette: paper #FAF4E6, ink #2B1D14, wood #8D5C36, yellow #FFD27A. ---- */
 .card[data-tabs] { padding-top: 40px; }
 .file-tabs { position: relative; z-index: 2; display: flex; flex-wrap: wrap; align-items: flex-end; margin: 0; padding: 0 2px; }
-.file-tab { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; margin: 0; padding: 0 10px; cursor: pointer; font: 700 calc(12.5px * var(--ts))/1 var(--mono); color: #2B1D14; white-space: nowrap; }
+.file-tab { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; margin: 0; padding: 0 10px; cursor: pointer; font: 700 calc(13px * var(--ts))/1 var(--mono); color: #2B1D14; white-space: nowrap; }
 .file-tab-name { overflow: hidden; text-overflow: ellipsis; }
 .file-tab svg { flex: none; }
 
@@ -1726,4 +1731,46 @@
 .menu-back { justify-content: center; margin-top: 16px; background: #FFD27A; color: #2B1D14; text-shadow: none; }
 .menu-back:hover { filter: none; background: #FFE29F; }
 /* The watched values at the lit line (design.md change 3): a small paper tag at the end of the line, for example i = 1. */
-.watch-tag { flex: none; align-self: center; margin: 0 8px 0 0; padding: 0 7px; border: 2px solid #2B1D14; border-radius: 3px; background: #FFFDF6; font: 700 calc(var(--code-size) * 0.85) / 1.5 var(--mono); color: #2B1D14; white-space: nowrap; }
+.watch-tag { flex: none; align-self: center; margin: 2px 8px 2px auto; padding: 0 7px; border: 2px solid #2B1D14; border-radius: 3px; background: #FFFDF6; font: 700 calc(var(--code-size) * 0.85) / 1.5 var(--mono); color: #2B1D14; white-space: nowrap; }
+
+/* ================= polish round (2026-12-22): small look mistakes, no new parts ================= */
+
+/* The hint note hangs 8 px under the task sign (not under the Hint button), in the sign's own border and shadow, and ends
+   at least 12 px before the clipboard (ObjectiveTicket sets --hint-right from the clipboard's left edge). */
+.chip-objective .anchor { position: static; }
+.chip-objective .pop-hint { top: calc(100% + 8px); right: var(--hint-right, 0px); box-shadow: 0 4px 0 #2B1D14; border-radius: 3px; }
+
+/* The Bossy explains card (and every paper that scrolls): a visible, thin scroll bar in wood colours, and a soft paper fade
+   at the lower edge while there is more below (CodeClipboard sets data-more). */
+.card-body { scrollbar-color: #8A5A3E #EFE3C8; scrollbar-width: thin; }
+.card-body::-webkit-scrollbar { width: 10px; }
+.card-body::-webkit-scrollbar-track { background: #EFE3C8; border-left: 2px solid #2B1D14; }
+.card-body::-webkit-scrollbar-thumb { background: #8A5A3E; border: 2px solid #2B1D14; border-radius: 5px; }
+.card[data-sheet] .card-body::after {
+  content: '';
+  position: sticky;
+  bottom: 0;
+  display: block;
+  height: 36px;
+  margin-top: -36px;
+  background: linear-gradient(rgba(250, 244, 230, 0), #FAF4E6 85%);
+  pointer-events: none;
+  opacity: 0;
+}
+.card[data-sheet] .card-body[data-more='true']::after { opacity: 1; }
+
+/* 2-file lessons: the head row under the tabs is taken away; its fold arrow stands in the tab row at the right. */
+.card[data-tabs] .card-head { position: static; height: 2px; padding: 0; border-bottom: 0; }
+.card[data-tabs] .card-head .icon-btn { position: absolute; z-index: 3; top: 8px; right: 14px; }
+.card[data-tabs] .file-tabs { padding-right: 46px; }
+
+/* Windows under 1280 px: the open Menu panel stands under its button, left edges aligned, and the task sign fades back
+   behind it so that no half sentence reads through. */
+@media (max-width: 1279.98px) {
+  .menu-panel { left: 0; }
+  .root:has(.menu-panel) .chip-objective { opacity: 0.25; transition: opacity 160ms linear; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :global(html:not([data-motion])) .root:has(.menu-panel) .chip-objective { transition: none; }
+}
+:global(html[data-motion='reduce']) .root:has(.menu-panel) .chip-objective { transition: none; }

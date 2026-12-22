@@ -14,6 +14,8 @@ import styles from "./kit.module.css";
 const s = styles;
 
 /** shared/ui.js bounceBadge: keyframes, offsets, easings and duration unchanged. */
+/** The hint note keeps this much air before the clipboard's left edge. */
+const HINT_CLEAR_PX = 12;
 const BOUNCE_MS = 520;
 const BOUNCE_FRAMES: readonly Frame[] = [
   { offset: 0, scaleX: 1, scaleY: 1, rotate: 0 },
@@ -90,6 +92,21 @@ export function ObjectiveTicket({ objective, hints, hintsOpen, hintsUnlocked, hi
     focusNew.current = true;
     onNextHint();
   };
+  // The open note ends at least 12 px before the clipboard: --hint-right moves its right edge in from the sign's right edge.
+  useLayoutEffect(() => {
+    const pop = note.current;
+    if (!hintOpen || pop === null) return undefined;
+    const place = (): void => {
+      const sign = pop.closest<HTMLElement>('[data-kit-part="objective"]');
+      const card = document.querySelector<HTMLElement>('[data-kit-part="card"]');
+      if (sign === null) return;
+      const free = card !== null && getComputedStyle(card).visibility !== "hidden" ? card.getBoundingClientRect().left - HINT_CLEAR_PX : Infinity;
+      pop.style.setProperty("--hint-right", `${Math.max(0, Math.round(sign.getBoundingClientRect().right - free))}px`);
+    };
+    place();
+    window.addEventListener("resize", place);
+    return () => window.removeEventListener("resize", place);
+  }, [hintOpen, hintsOpen]);
   return (
     <div className={cx(s.pill, s["chip-objective"], walk !== null && s["ticket-lesson"])} role="group" aria-label={goalName(objective)} tabIndex={-1} data-kit-part="objective">
       {walk !== null && (

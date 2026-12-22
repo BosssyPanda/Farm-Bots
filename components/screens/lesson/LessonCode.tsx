@@ -3,7 +3,7 @@
  * The code on the clipboard for a lesson step: read only, with the lit line a Watch step is on, or with one text input
  * per blank for a Fill step. The kit's own code lines (CodeLines in kit/CodeClipboard.tsx) draw the same numbers and colours.
  */
-import { useEffect, useRef, type ReactElement } from "react";
+import { Fragment, useEffect, useRef, type ReactElement } from "react";
 import { CODE_AREA_CLASS } from "@/components/screens/kit/CodeClipboard";
 import { blankName, KIT_COPY } from "@/components/screens/kit/copy";
 import { hang, tokenizeLine, type Token } from "@/components/screens/kit/highlight";
@@ -63,7 +63,16 @@ export function LessonCode({ fileName, code, litLine, watchTag = null, blanks, t
             <span className={s.no} aria-hidden="true">{index + 1}</span>
             <code className={s.tx} style={hang(code.split("\n")[index] ?? "")}>
               {pieces.map((piece, k) => {
-                if (piece.kind === "text") return <Tokens key={k} text={piece.text} tokenize={tokenize} />;
+                if (piece.kind === "text") {
+                  // A word joiner keeps the first character after a blank (the ";") on the blank's row.
+                  const afterBlank = k > 0 && pieces[k - 1]?.kind !== "text" && /^\S/.test(piece.text);
+                  return (
+                    <Fragment key={k}>
+                      {afterBlank ? "\u2060" : null}
+                      <Tokens text={piece.text} tokenize={tokenize} />
+                    </Fragment>
+                  );
+                }
                 if (blanks === null) return <span key={k}>________</span>;
                 const at = piece.index + (blanks.base ?? 0);
                 const def = blanks.defs[at];

@@ -132,6 +132,31 @@ export function CodeClipboard(props: CodeClipboardProps): ReactElement {
     if (caret instanceof HTMLElement && caret !== scroller && scroller.contains(caret)) reveal(scroller, caret);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only a new paper restarts the scroll
   }, [paperKey]);
+  // data-more: the paper has more below the window's lower edge (kit.module.css fades it softly and shows the scroll bar).
+  useEffect(() => {
+    const scroller = body.current;
+    if (scroller === null) return undefined;
+    let frame = 0;
+    const update = (): void => {
+      frame = 0;
+      scroller.dataset.more = scroller.scrollTop + scroller.clientHeight < scroller.scrollHeight - 2 ? "true" : "false";
+    };
+    const later = (): void => {
+      if (frame === 0) frame = window.requestAnimationFrame(update);
+    };
+    update();
+    scroller.addEventListener("scroll", later, { passive: true });
+    const resize = typeof ResizeObserver === "function" ? new ResizeObserver(later) : null;
+    resize?.observe(scroller);
+    const mutate = new MutationObserver(later);
+    mutate.observe(scroller, { childList: true, subtree: true, characterData: true });
+    return () => {
+      scroller.removeEventListener("scroll", later);
+      resize?.disconnect();
+      mutate.disconnect();
+      if (frame !== 0) window.cancelAnimationFrame(frame);
+    };
+  }, []);
   useEffect(() => {
     const scroller = body.current;
     const line = result.current;

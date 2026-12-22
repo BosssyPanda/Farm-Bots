@@ -2,9 +2,9 @@
 
 import { useLayoutEffect, useState, type RefObject } from "react";
 
-/** DRAFT sizes from brief-kit-notpassed.md: 16 px under the strip, body at least 60 px, header 28 px, torn edge 8 px. */
+/** DRAFT sizes from brief-kit-notpassed.md: 16 px under the strip, 12 px to the Run plank, body at least 60 px, header 28 px, torn edge 8 px. */
 const WINDOW_GAP_PX = 16;
-const PLANK_GAP_PX = 8;
+const PLANK_GAP_PX = 12;
 const MIN_BODY_PX = 60;
 const HEADER_PX = 28;
 const TORN_EDGE_PX = 8;

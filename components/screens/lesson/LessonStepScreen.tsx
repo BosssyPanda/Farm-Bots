@@ -339,7 +339,7 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
         const xp = complete(solvedOnTry(active.wrongChecks));
         patch({ solved: true, lines: [{ kind: "ok", text: predictRightLine(choice.text), xp }] });
       } else {
-        patch({ picked: null, struck: [...active.struck, picked], wrongChecks: active.wrongChecks + 1, lines: [...active.lines, { kind: "bad", text: `${choice.text} ${choice.slip ?? ""}`.trim() }] });
+        patch({ picked: null, struck: [...active.struck, picked], wrongChecks: active.wrongChecks + 1, lines: [...active.lines, { kind: "bad", lead: choice.text, text: choice.slip ?? "" }] });
       }
       return;
     }

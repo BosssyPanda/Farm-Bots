@@ -13,9 +13,9 @@ import { charParts, codeSize, groupOf, layoutGroup, placeMarks, type GroupLayout
 import styles from "./explain.module.css";
 import { penPath, type Point } from "./pen";
 
-/** The code's size on a wide paper, in px (design.md change 4: 17 px), and the smallest it may shrink to so the widest line fits. */
+/** The code's size on a wide paper, in px (design.md change 4: 17 px), and the smallest it may shrink to so the widest line fits (14 px: a wider line makes the sheet scroll sideways instead). */
 const CODE_BASE = 17;
-const CODE_FLOOR = 12;
+const CODE_FLOOR = 14;
 /** Gutter beside the code for the bracket and the joined marks, in px from the code. */
 const GUTTER = 12;
 

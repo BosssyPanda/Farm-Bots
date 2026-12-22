@@ -25,10 +25,17 @@ export const STEP_KINDS = ["watch", "predict", "tweak", "fill", "fix", "write"];
 /** The kinds that run on the server in drill mode (U2); the others are checked in the browser (U3, U4). */
 export const SERVER_KINDS = ["tweak", "fix", "write"];
 /** The step walks of brief v2 section 3.1: 5 steps, 6 steps (Fix before Write) or 4 steps (no Tweak). */
-export const CONCEPT_WALKS = [
+const BASE_WALKS = [
   ["watch", "predict", "tweak", "fill", "write"],
   ["watch", "predict", "tweak", "fill", "fix", "write"],
   ["watch", "predict", "fill", "write"],
+];
+/** The 2nd acted-out example (watch-2) sits right before Fill; a concept without it stays valid (islands get theirs one by one). */
+export const SECOND_EXAMPLE_KEY = "watch-2";
+/** The 3 walks, then the same 3 with watch-2 right before fill: 6 allowed walks. */
+export const CONCEPT_WALKS = [
+  ...BASE_WALKS,
+  ...BASE_WALKS.map((walk) => walk.flatMap((key) => (key === "fill" ? [SECOND_EXAMPLE_KEY, key] : [key]))),
 ];
 export const MAX_SCAFFOLD_LINES = 25;
 export const MAX_PAYLOAD_BYTES = 16 * 1024;

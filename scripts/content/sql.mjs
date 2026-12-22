@@ -17,7 +17,7 @@ import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { drawVariantSeeds, generateDatabase, guardStatement, handleRequest, openDatabase, parseTable, runText, skeleton, snapshotState, splitStatements } from "../../lib/runtimes/sql/core.mjs";
-import { CONCEPT_WALKS, HINTS_BY_KIND, MAX_GOAL_WORDS, MAX_HINT_WORDS, MAX_TITLE_CHARS } from "./steps.mjs";
+import { CONCEPT_WALKS, HINTS_BY_KIND, MAX_GOAL_WORDS, MAX_HINT_WORDS, MAX_TITLE_CHARS, kindOfKey } from "./steps.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 export const SQL_FOLDER = "sql";
@@ -258,13 +258,13 @@ export function sqlLintProblems(root, island) {
     if (!CODE.test(concept.code ?? "")) out.push(`${concept.dir}: concept code ${concept.code} is not an IB code`);
     if (concept.database !== null) out.push(...databaseProblems(concept.database, `${concept.dir}/database.json`));
     const model = tableModel(concept.database ?? content.database);
-    if (!CONCEPT_WALKS.some((walk) => JSON.stringify(walk) === JSON.stringify(concept.walk))) out.push(`${concept.code}: steps is not one of the 3 walks`);
+    if (!CONCEPT_WALKS.some((walk) => JSON.stringify(walk) === JSON.stringify(concept.walk))) out.push(`${concept.code}: steps is not one of the walks (the 3 walks, each with or without watch-2 right before fill)`);
     const seen = new Set();
     for (const step of concept.steps) {
       const id = `${concept.code}/${step.key}`;
       const say = (m) => out.push(`${id}: ${m}`);
       seen.add(step.key);
-      if (step.id !== id || step.kind !== step.key || step.concept !== concept.code) say("id, kind and concept must agree with the folders");
+      if (step.id !== id || step.kind !== kindOfKey(step.key) || step.concept !== concept.code) say("id, kind and concept must agree with the folders");
       if (typeof step.title !== "string" || step.title.length === 0 || step.title.length > MAX_TITLE_CHARS) say(`title must be 1 to ${MAX_TITLE_CHARS} characters`);
       else if (!/^[A-Z0-9]/.test(step.title) || step.title.split(" ").some((w) => w.length > 3 && !/^[A-Z0-9]/.test(w))) say("title must be in Title Case");
       if (typeof step.goal !== "string" || words(step.goal) === 0 || words(step.goal) > MAX_GOAL_WORDS) say(`goal must be 1 to ${MAX_GOAL_WORDS} words`);

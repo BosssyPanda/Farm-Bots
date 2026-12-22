@@ -34,6 +34,7 @@ import { topBar } from "@/lib/client/saveReadouts";
 import { requestCamera } from "@/lib/stores/cockpit";
 import { selectMuted, toggleMuted, useSettingsStore } from "@/lib/stores/settings";
 import { shownTab } from "@/lib/ui/kit/fileTabs";
+import { firstUnsettled } from "@/lib/ui/kit/lessonChoice";
 import { useErrorTab } from "@/lib/ui/kit/useErrorTab";
 import { useHintLadder } from "@/lib/ui/kit/hintLadder";
 import { useClipboardFold } from "@/lib/ui/kit/useClipboardFold";
@@ -106,10 +107,7 @@ export interface WalkOf {
 /** The first browser step the save has not finished (done or skipped); the first one while the save is read or when all are done. */
 function firstOpen(lesson: WalkOf, records: Readonly<Record<string, { readonly done: boolean; readonly skipped: string | null } | undefined>> | null): number {
   if (records === null) return 0;
-  const index = lesson.steps.findIndex((step) => {
-    const record = records[step.id];
-    return record === undefined || (!record.done && record.skipped === null);
-  });
+  const index = firstUnsettled(lesson.steps, records);
   return index < 0 ? 0 : index;
 }
 

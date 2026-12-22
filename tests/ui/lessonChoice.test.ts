@@ -69,3 +69,27 @@ describe("which challenge a lesson's last plank opens", () => {
     expect(challengeAfterLesson(CHALLENGES, null, "no-such", new Set(CHALLENGES.map((c) => c.id))).id).toBe("first-sprout");
   });
 });
+
+describe("a lesson with the 2nd example (watch-2)", () => {
+  const lesson = LESSONS["B2.3.3"]!;
+  const ids = lesson.steps.map((s) => s.id);
+  const done = { done: true, skipped: null };
+  const upTo = (last: string) => Object.fromEntries(ids.slice(0, ids.indexOf(last) + 1).filter((id) => id !== "B2.3.3/watch-2").map((id) => [id, done]));
+  it("has 7 pegs, the 2nd example right before Fill, and it is a Watch", () => {
+    expect(lesson.pegs).toHaveLength(7);
+    expect(ids.indexOf("B2.3.3/watch-2")).toBe(ids.indexOf("B2.3.3/fill") - 1);
+    expect(lesson.steps.find((s) => s.id === "B2.3.3/watch-2")?.kind).toBe("watch");
+  });
+  it("a lesson finished before watch-2 existed stays finished", () => {
+    const records = doneAll("B2.3.3");
+    delete records["B2.3.3/watch-2"];
+    expect(lessonDone(lesson, records)).toBe(true);
+    expect(lessonBefore(idOf("the-long-rows"), LESSONS, records)).toBeNull();
+  });
+  it("an open lesson shows watch-2 next, where it stands; one already past Fill does not go back", () => {
+    expect(ids[firstUnsettled(lesson.steps, upTo("B2.3.3/tweak"))]).toBe("B2.3.3/watch-2");
+    expect(ids[firstUnsettled(lesson.steps, upTo("B2.3.3/fill"))]).toBe("B2.3.3/fix");
+    expect(lessonDone(lesson, upTo("B2.3.3/fix"))).toBe(false);
+    expect(lessonDone(lesson, { ...upTo("B2.3.3/tweak") })).toBe(false);
+  });
+});

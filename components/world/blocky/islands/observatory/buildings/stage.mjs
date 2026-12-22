@@ -36,7 +36,7 @@ function arrow(kit, tx, tz, dir, colour, lift = 0) {
   box(0.45, 0.7, -0.3, 0.3, 0, 0.14); // head, tip
 }
 
-export function buildStage(land, kit, opts = {}) {
+export function buildStage(land, kit) {
   const A = {};
   // ------------------------------------------------------------ the field: tiles, pits, border, fence
   paveRect(land, -14, 0, 13, 19, 'cobble_cream'); // the border, 1 m of cream (the tiles go on top of its middle)

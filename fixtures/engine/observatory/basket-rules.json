@@ -1,0 +1,50 @@
+{
+ "objectiveId": "basket-rules",
+ "status": "ok",
+ "passed": true,
+ "run": {
+  "start": {
+   "width": 1,
+   "height": 1,
+   "x": 0,
+   "y": 0,
+   "d": {},
+   "shelf": null,
+   "ledger": null
+  },
+  "frames": [
+   {
+    "t": 0,
+    "a": "end",
+    "x": 0,
+    "y": 0,
+    "d": {},
+    "w": {},
+    "shelf": null
+   }
+  ],
+  "frameCount": 1,
+  "framesTruncated": false,
+  "ticks": 0,
+  "ops": {
+   "compares": 0,
+   "swaps": 0,
+   "probes": 0
+  },
+  "tickLimit": 5000,
+  "stdout": "",
+  "stdoutTruncated": false,
+  "runtimeError": null,
+  "watchNamesDropped": 0,
+  "call": {
+   "method": "together",
+   "args": [
+    "{{3, 5}, {5, 4, 3}, {6, 4, 2, 1, 5}, {5}, {2, 5, 4, 6, 3}}",
+    "1",
+    "6"
+   ],
+   "returned": "1",
+   "expected": "1"
+  }
+ }
+}

@@ -19,7 +19,7 @@ const MAX_GLOWS = 128;
 const WARM = 0xffb04e;
 const COOL = 0xa8c8ff;
 
-export function createObservatoryLife({ scene, materials, island, pools, option = 'A', seed = 9191 }) {
+export function createObservatoryLife({ scene, island, pools, option = 'A', seed = 9191 }) {
   const rnd = mulberry32(seed);
   const m = (p) => new THREE.Vector3(p[0] * BLOCK, p[1] * BLOCK, p[2] * BLOCK);
   const root = new THREE.Group();

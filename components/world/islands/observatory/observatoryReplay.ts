@@ -15,11 +15,18 @@ import type { IslandReply, IslandStage, IslandStageHost } from "@/components/wor
 import type { ReplayClock } from "@/components/world/host/replayDriver";
 import { planBoard, type BoardPlan } from "./boardData";
 
-/** How long the start stays on show before the end frame is acted on, and the sweep and the swap. */
-export const START_HOLD_SECONDS = 1.2;
-export const SWEEP_SECONDS = 0.9;
-export const SWAP_SECONDS = 0.45;
-const HOVER = { z: -2.7, lift: 0.25, rate: 5 };
+/**
+ * How long the start stays on show before the sweep (counted from the run's first picture; the blocks need their own pop-in first),
+ * the sweep, and the swap. The engine's one `end` frame arrives about 0.15 s after the start, and the host's win moment follows it,
+ * so the win's island half waits for the sequence (`control.winDelay`) and the end is on the board before the fireworks.
+ */
+export const START_HOLD_SECONDS = 0.9;
+export const SWEEP_SECONDS = 0.8;
+export const SWAP_SECONDS = 0.4;
+/** The end's blocks: 0.03 s between blocks and 0.22 s each (stageBoard.mjs). */
+const POP_GAP_SECONDS = 0.03;
+const SWAP_POP_SECONDS = 0.5;
+const HOVER = { z: -1.0, lift: 0, rate: 5 };
 const SCAN_X = { from: -6, span: 8 };
 
 export function isObservatoryWorld(world: unknown): world is ObservatoryWorld {
@@ -50,6 +57,7 @@ export function createObservatoryStage(host: IslandStageHost): IslandStage {
   const drawable = (): boolean => plan !== null && plan.kind === "board";
 
   function rest(): void {
+    control.winDelay = 0;
     plan = null;
     phase = "rest";
     endSeen = false;
@@ -80,6 +88,15 @@ export function createObservatoryStage(host: IslandStageHost): IslandStage {
     board.show(true);
     board.set(plan.end ?? plan.start, false);
     phase = "done";
+  }
+
+  /** Seconds the sequence still needs from `now`, for the win's island half to wait for (0 when nothing is playing or under reduced motion). */
+  function remaining(now: number): number {
+    if (reduced || plan === null || plan.kind !== "board" || phase === "done" || phase === "rest") return 0;
+    const ends = plan.end === null ? 0 : plan.end.length * POP_GAP_SECONDS + SWAP_POP_SECONDS + SWAP_SECONDS + 0.35;
+    if (phase === "start") return Math.max(0, startedAt + START_HOLD_SECONDS - now) + SWEEP_SECONDS + ends;
+    if (phase === "sweep") return Math.max(0, phaseAt + SWEEP_SECONDS - now) + ends;
+    return Math.max(0, phaseAt + SWAP_SECONDS + SWAP_POP_SECONDS - now);
   }
 
   function advance(now: number): void {
@@ -170,6 +187,7 @@ export function createObservatoryStage(host: IslandStageHost): IslandStage {
         if (endSeen && reduced) landEnd();
       }
       advance(now);
+      control.winDelay = endSeen ? remaining(now) : 0;
       driveBossy(dt);
     },
   };

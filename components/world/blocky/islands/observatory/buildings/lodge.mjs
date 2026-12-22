@@ -12,8 +12,6 @@
 //   lodge_door        [ 0, 0, 3 ]
 // No movable parts.
 
-const W = 12;
-const D = 10;
 
 export function build(kit, at) {
   const X0 = at.x - 5;
@@ -30,7 +28,10 @@ export function build(kit, at) {
   for (let y = 5; y <= 7; y++) kit.walls(X0, y, Z0, X1, y, Z1, wallColour);
   kit.fill(X0 + 1, 4, Z0 + 1, X1 - 1, 4, Z1 - 1, 'plank_dark'); // floor between the storeys
   // corner quoins in cream
-  for (const [cx, cz] of [[X0, Z0], [X1, Z0], [X0, Z1], [X1, Z1]]) kit.fill(cx, 1, cz, cx, 3, cz, 'cream'), kit.fill(cx, 5, cz, cx, 7, cz, 'cream');
+  for (const [cx, cz] of [[X0, Z0], [X1, Z0], [X0, Z1], [X1, Z1]]) {
+    kit.fill(cx, 1, cz, cx, 3, cz, 'cream');
+    kit.fill(cx, 5, cz, cx, 7, cz, 'cream');
+  }
 
   // gable triangles on the east and west ends, then the roof layers y 8..12 (spans of the ridge-to-eave 12, 10, 8, 6, 4)
   for (let k = 0; k < 5; k++) {

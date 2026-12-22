@@ -36,8 +36,8 @@ export interface ObservatoryWorld {
   materials: BlockyMaterials;
   /** The Data Board's readout: what a run puts on the board. */
   board: BoardReadout;
-  /** Set while a stage plays on Bossy and the scan line: the cursor look and the ambient scan rest. `scan` is 0..1 across the readout, or null. */
-  control: { bossyBusy: boolean; scan: number | null };
+  /** Set while a stage plays on Bossy and the scan line: the cursor look and the ambient scan rest. `scan` is 0..1 across the readout, or null; `winDelay` is the seconds the board's sequence still needs, which the win's island half waits for. */
+  control: { bossyBusy: boolean; scan: number | null; winDelay: number };
   /** Where Bossy stands for his victory loop (x, z in metres). */
   stand: readonly [number, number];
   pools: { solid: Particles; soft: Particles; glow: Particles };

@@ -32,7 +32,7 @@ const SKY_AT = new THREE.Vector3(-3, 35, -74);
 const EAR_STARS = [[0, -14], [0, -7], [0, 0], [0, 7], [0, 14], [-5, -1], [5, 1], [-5, 8], [5, 10], [-4, -8], [4, -6]];
 const EAR_LINES = [[0, 1], [1, 2], [2, 3], [3, 4], [1, 9], [2, 5], [2, 6], [3, 7], [3, 8], [1, 10]];
 
-export function createWinFx({ ctx, pools, life, materials, parts, owls, windows, bossy, anchors, stand }) {
+export function createWinFx({ ctx, pools, life, materials, parts, owls, windows, bossy, stand }) {
   const { scene, tweens, timeline } = ctx;
   const rnd = mulberry32(0x0b5e7a);
   const dome = parts.landmark.parts;

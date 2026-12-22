@@ -1,6 +1,6 @@
 // What a run draws on the Observatory's Data Board (D19, written for the game: the sample's board is still). A dark screen stands 0.1 m in
 // front of the board's pegs, over the baked sample points, and carries the readout: the 16 x 8 grid of pegs of the sample's scatter plot
-// (stage.mjs boardPeg: x = (-11.5 + col) * 0.5, y = (1.5 + row) * 0.5, in metres) and one 0.34 m block per shown cell (a cell may sit `shift` metres east of its peg). Pure drawing: which
+// (stage.mjs boardPeg: x = (-11.5 + col) * 0.5, y = (1.5 + row) * 0.5, in metres) and one 0.44 m block per shown cell (a cell may sit `shift` metres east of its peg). Pure drawing: which
 // cells to show is decided by components/world/islands/observatory/boardData.ts from the run's own data, never here.
 //
 //   board.show(on)                  the screen and its pegs (the baked sample points are behind it)
@@ -14,9 +14,9 @@ import * as THREE from 'three';
 export const BOARD_COLS = 16;
 export const BOARD_ROWS = 8;
 const MAX_CELLS = BOARD_COLS * BOARD_ROWS;
-const PANEL = { x0: -6.0, x1: 1.9, y0: 0.55, y1: 4.2, z: -4.1 };
-const CUBE = 0.34;
-const CUBE_Z = -3.95;
+const PANEL = { x0: -6.0, x1: 1.9, y0: 0.55, y1: 4.45, z: -4.1 };
+const CUBE = 0.44;
+const CUBE_Z = -3.9;
 const POP_SECONDS = 0.22;
 const POP_GAP_SECONDS = 0.03;
 const SINK_SECONDS = 0.35;
@@ -35,7 +35,7 @@ export function createBoardReadout({ scene }) {
 
   const panel = new THREE.Mesh(
     new THREE.PlaneGeometry(PANEL.x1 - PANEL.x0, PANEL.y1 - PANEL.y0),
-    new THREE.MeshBasicMaterial({ color: new THREE.Color(0x1b2147).multiplyScalar(0.8), polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
+    new THREE.MeshBasicMaterial({ color: new THREE.Color(0x1b2147).multiplyScalar(0.8) }),
   );
   panel.position.set((PANEL.x0 + PANEL.x1) / 2, (PANEL.y0 + PANEL.y1) / 2, PANEL.z);
   panel.userData.noPick = true;

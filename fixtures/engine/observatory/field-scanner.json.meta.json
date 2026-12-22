@@ -1,0 +1,6 @@
+{
+  "label": "fixture: a real engine run of field-scanner's reference solution (contract v2, Observatory)",
+  "removedBy": "the real run transport on the Observatory, when its kit screen opens",
+  "provenance": "real engine output, engineHash 763223df605de610, run in run mode on field-scanner's reference solution (content/islands/observatory/objectives/field-scanner/solution) by the Observatory island thread, 2026-12-22; only the run part and the verdict's passed flag are kept",
+  "sha256": "4feb63161aa8e9577b4d596f2a196816cb02bbd86356779cbd5ef070e5796b0e"
+}

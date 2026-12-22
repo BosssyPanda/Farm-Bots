@@ -151,7 +151,7 @@ export function flowerBed(kit, x, z, o = {}) {
   kit.count('flower beds');
 }
 
-export function pad(kit, x, z, o = {}) {
+export function pad(kit, x, z) {
   kit.fill(x, 0, z, x + 3, 0, z + 3, 'flagstone');
   kit.fill(x + 1, 0, z + 1, x + 2, 0, z + 2, 'cobble');
   kit.detail(x + 1.7, 0.0, x * 0 + z + 1.7, x + 2.3, 0.15, z + 2.3, 'dome_white');

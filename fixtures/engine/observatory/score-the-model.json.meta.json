@@ -1,0 +1,6 @@
+{
+  "label": "fixture: a real engine run of score-the-model's reference solution (contract v2, Observatory)",
+  "removedBy": "the real run transport on the Observatory, when its kit screen opens",
+  "provenance": "real engine output, engineHash 763223df605de610, run in run mode on score-the-model's reference solution (content/islands/observatory/objectives/score-the-model/solution) by the Observatory island thread, 2026-12-22; only the run part and the verdict's passed flag are kept",
+  "sha256": "50d848bfa8d7e365d95d6491e0da088d05973dfa1d5bdaaf718b9934dbb9c468"
+}

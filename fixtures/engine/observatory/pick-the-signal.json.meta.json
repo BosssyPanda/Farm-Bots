@@ -1,0 +1,6 @@
+{
+  "label": "fixture: a real engine run of pick-the-signal's reference solution (contract v2, Observatory)",
+  "removedBy": "the real run transport on the Observatory, when its kit screen opens",
+  "provenance": "real engine output, engineHash 763223df605de610, run in run mode on pick-the-signal's reference solution (content/islands/observatory/objectives/pick-the-signal/solution) by the Observatory island thread, 2026-12-22; only the run part and the verdict's passed flag are kept",
+  "sha256": "44e781d1527e2d4062596c3a14a8514218082981ee518d9f192319bfde3e3615"
+}

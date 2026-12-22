@@ -25,7 +25,7 @@
 //   pool (30, 0, 9.5), fall (the lip of the starfall), perchDome / perchMast / perchLodge (owl perches), lensGlint0..3, lampPost0..5, pine0..2.
 
 import { bakeLight } from '../../grid.mjs';
-import { createIslandWorld, buildLandmass, paveRect, pavePath, carveCanal, buildIslet, scatterTufts } from '../../land.mjs';
+import { createIslandWorld, buildLandmass, pavePath, carveCanal, buildIslet, scatterTufts } from '../../land.mjs';
 import { mulberry32, hash2 } from '../../shared/util.mjs';
 import * as trees from '../../buildings/trees.mjs';
 import * as hprops from '../../buildings/props.mjs';
@@ -158,7 +158,6 @@ export function buildIsland(parts = {}, opts = {}) {
   const placed = [];
   const place = (name, fn, x, z, w, d, ...args) => {
     const r = { name, x0: x, z0: z, x1: x + w - 1, z1: z + d - 1 };
-    const cells = [[r.x0, r.z0], [r.x1, r.z0], [r.x0, r.z1], [r.x1, r.z1]];
     const bad = (rr) => [[rr.x0, rr.z0], [rr.x1, rr.z0], [rr.x0, rr.z1], [rr.x1, rr.z1], [(rr.x0 + rr.x1) >> 1, (rr.z0 + rr.z1) >> 1]].some(([cx, cz]) => !land.isLand(cx, cz) || land.topName(cx, cz) === 'water' || (rr !== r && land.topName(cx, cz) === 'cobble')) || reserved.some((b) => overlap(rr, b)) || placed.some((b) => overlap(rr, b));
     if (!bad(r)) {
       fn(kit, x, z, ...args);

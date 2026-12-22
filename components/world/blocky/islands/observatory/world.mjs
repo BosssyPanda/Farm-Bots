@@ -8,10 +8,10 @@
 //      constellation; `run:start` puts all of it back. The sample's createDemo was inert and is not ported.
 // D16: only option A (the Great Dome); the refractor tower and the dawn option's own light are not ported.
 // D17: the dome, the telescope, the cups and the owls stop under reduced motion (the sample's k), and read `ctx.reducedMotion` live.
-// D19: the Data Board's readout (stageBoard.mjs) and the scan line's override (`control.scan`) are how a run plays on the stage.
+// D19: the Data Board's readout (stageBoard.mjs), the scan line's override (`control.scan`) and the win's wait (`control.winDelay`) are how a run plays on the stage.
 //
 // What the stage reads:
-//   world.board    the readout on the Data Board (stageBoard.mjs)    world.control { bossyBusy, scan }   world.stand  where Bossy stands to cheer
+//   world.board    the readout on the Data Board (stageBoard.mjs)    world.control { bossyBusy, scan, winDelay }   world.stand  where Bossy stands to cheer
 //   world.parts    { landmark { root, parts }, ring, cups }          world.owls   world.life   world.fx
 
 import * as THREE from 'three';
@@ -73,7 +73,7 @@ export function createObservatoryWorld(ctx, input) {
     glow: new Particles(scene, 3000, { glow: true }),
   };
   const lifeIsland = { fallBox: site.fallBox, kit: { anchors: island.anchors, glows: island.glows }, lensGlints: site.lensGlints };
-  const life = createObservatoryLife({ scene, materials, island: lifeIsland, pools, option: 'A' });
+  const life = createObservatoryLife({ scene, island: lifeIsland, pools, option: 'A' });
   const sky = createSky(scene, 77, { fallAt: life.fallPoint });
   // No single-layer slabs in the sky: a cloud near island height whose every box is one cube thick is taken out (the shared sky is not
   // changed; only this island's instances are squashed to nothing). As written in the sample.
@@ -165,7 +165,7 @@ export function createObservatoryWorld(ctx, input) {
     const L = A.lodge_door;
     for (const [dx, y] of [[-3.5, 2], [-3.5, 6], [3.0, 2], [3.0, 6], [0, 6]]) life.addGlow({ at: v3([L[0] + dx, y, L[2] - 2.6]), size: 2.0 });
   }
-  A.lodge_coat && life.addGlow({ at: v3([A.lodge_coat[0], 3.2, A.lodge_coat[2] + 0.5]), size: 1.6, color: 0xa8c8ff, power: 0.7 });
+  if (A.lodge_coat) life.addGlow({ at: v3([A.lodge_coat[0], 3.2, A.lodge_coat[2] + 0.5]), size: 1.6, color: 0xa8c8ff, power: 0.7 });
 
   // ---- two islets, each its own group so it can bob ---------------------------------------------------------------------------------
   const islets = input.islets.map((built, i) => {
@@ -183,7 +183,7 @@ export function createObservatoryWorld(ctx, input) {
     return { g, baseY: at[1], phase: i * 2.1 };
   });
 
-  const win = createWinFx({ ctx, pools, life, materials, parts, owls, windows, bossy, anchors: A, stand: WIN_STAND });
+  const win = createWinFx({ ctx, pools, life, materials, parts, owls, windows, bossy, stand: WIN_STAND });
   const roofAt = v3(A.finialTop);
   Object.assign(ctx.points, {
     waterfall: life.fallPoint,
@@ -200,7 +200,7 @@ export function createObservatoryWorld(ctx, input) {
   const lookPoint = new THREE.Vector3();
 
   // The stage module takes Bossy and the scan line over while a run plays on the board.
-  const control = { bossyBusy: false, scan: null };
+  const control = { bossyBusy: false, scan: null, winDelay: 0 };
 
   // ---- frame ------------------------------------------------------------------------------------------------------------------------------
   let envRef = null;
@@ -269,7 +269,8 @@ export function createObservatoryWorld(ctx, input) {
     board.update(dt, t);
   }
 
-  bus.on('run:win', () => win.start());
+  // The win's island half waits for the board's sequence (the stage sets control.winDelay), so the run's end is on the board first.
+  bus.on('run:win', () => (control.winDelay > 0 && !ctx.reducedMotion ? ctx.timeline.at(control.winDelay, () => win.start()) : win.start()));
   bus.on('run:start', () => win.reset());
 
   const world = {

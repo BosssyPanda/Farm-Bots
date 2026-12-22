@@ -11,7 +11,7 @@ const BOXES = 6;
 const TURN_PER_SECOND = (2 * Math.PI) / 120;
 
 /** The mist the scene's fog is pulled to (metres from the camera). */
-export const MIST_FOG = Object.freeze({ near: 22, far: 105 });
+export const MIST_FOG = Object.freeze({ near: 24, far: 82 });
 
 interface Piece {
   ox: number;
@@ -47,7 +47,7 @@ export function createClosedMist(): ClosedMist {
   };
   const rings = Array.from({ length: CLUSTERS }, (_, i) => {
     const pieces: Piece[] = Array.from({ length: BOXES }, () => ({ ox: (rnd() - 0.5) * 12, oy: (rnd() - 0.5) * 2.5, oz: (rnd() - 0.5) * 8, sx: 5 + rnd() * 7, sy: 2.2 + rnd() * 2.4, sz: 4 + rnd() * 5 }));
-    return { angle: (i / CLUSTERS) * 2 * Math.PI + rnd() * 0.3, radius: 52 + rnd() * 22, dy: -14 + rnd() * 22, pieces };
+    return { angle: (i / CLUSTERS) * 2 * Math.PI + rnd() * 0.3, radius: 34 + rnd() * 16, dy: -10 + rnd() * 16, pieces };
   });
   const matrix = new Matrix4();
   const quat = new Quaternion();

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import walk331 from "@/content/islands/home-farm/concepts/B2.3.1/concept.json";
 import type { KitChallenge } from "@/lib/ui/kit/challenge";
-import { lessonBefore, lessonDone, nextUnpassed, openingLesson } from "@/lib/ui/kit/lessonChoice";
+import { challengeAfterLesson, lessonBefore, lessonDone, nextUnpassed, openingLesson } from "@/lib/ui/kit/lessonChoice";
 import { kitChallenges } from "@/lib/ui/kitChallenges";
 import { homeFarmLesson, homeFarmLessons } from "@/lib/ui/lessonSteps";
 
@@ -17,9 +17,9 @@ describe("home farm lessons", () => {
     expect(order.slice(0, 4)).toEqual(["B2.3.1", "B2.1.1", "B2.3.2", "B2.3.3"]);
     expect(Object.keys(LESSONS).length).toBe(12);
     for (const lesson of Object.values(LESSONS)) {
-      expect(lesson.steps.map((s) => s.kind).every((k) => k === "watch" || k === "predict" || k === "fill")).toBe(true);
       expect(lesson.steps.length).toBeGreaterThan(0);
-      expect(lesson.pegs.length).toBeGreaterThanOrEqual(lesson.steps.length);
+      expect(lesson.pegs.map((p) => p.id)).toEqual(lesson.steps.map((s) => s.id));
+      expect(lesson.steps.some((s) => s.server !== null)).toBe(true);
     }
   });
   it("B2.3.1's walk is unchanged: the step file's order matches its concept.json", () => {
@@ -46,8 +46,26 @@ describe("which lesson shows", () => {
     expect(lessonDone(lesson, records)).toBe(true);
     expect(lessonDone(lesson, { ...records, [lesson.steps[1]!.id]: { done: false, skipped: null } })).toBe(false);
   });
+  it("a lesson is finished only when its Tweak, Fix and Write steps are done or skipped too", () => {
+    const lesson = LESSONS["B2.1.1"]!;
+    const server = lesson.steps.find((s) => s.server !== null)!;
+    const records = { ...doneAll("B2.1.1"), [server.id]: { done: false, skipped: null } };
+    expect(lessonDone(lesson, records)).toBe(false);
+    expect(lessonDone(lesson, { ...records, [server.id]: { done: false, skipped: "later" } })).toBe(true);
+  });
   it("with every challenge passed there is no lesson", () => {
     expect(nextUnpassed(CHALLENGES, new Set(CHALLENGES.map((c) => c.id)))).toBeNull();
     expect(openingLesson(CHALLENGES, LESSONS, new Set(CHALLENGES.map((c) => c.id)), {})).toBeNull();
+  });
+});
+
+describe("which challenge a lesson's last plank opens", () => {
+  it("the one it came from, else the one ?challenge= names, else the first not passed, else the first", () => {
+    expect(challengeAfterLesson(CHALLENGES, "store-the-reading", null, new Set()).id).toBe("store-the-reading");
+    expect(challengeAfterLesson(CHALLENGES, null, "store-the-reading", new Set()).id).toBe("store-the-reading");
+    expect(challengeAfterLesson(CHALLENGES, "split-the-harvest", "store-the-reading", new Set()).id).toBe("split-the-harvest");
+    expect(challengeAfterLesson(CHALLENGES, null, null, new Set()).id).toBe("first-sprout");
+    expect(challengeAfterLesson(CHALLENGES, null, null, new Set(["first-sprout"])).id).toBe(CHALLENGES[1]?.id);
+    expect(challengeAfterLesson(CHALLENGES, null, "no-such", new Set(CHALLENGES.map((c) => c.id))).id).toBe("first-sprout");
   });
 });

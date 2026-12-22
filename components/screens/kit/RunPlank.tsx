@@ -42,11 +42,13 @@ export interface RunPlankProps {
   readonly progress?: number;
   /** The phase tag above the plank while running; null or empty shows nothing. */
   readonly phase?: string | null;
+  /** Shows the phase tag while the plank is not running (a lesson step that is solved: "Next: Step 3 of 5"). */
+  readonly tagged?: boolean;
   /** Slides the plank away (the results sheet takes its place). */
   readonly away?: boolean;
   /** The in-game motion setting is Reduce (the OS setting also counts): a press runs at once, no burst. */
   readonly reduced?: boolean;
-  /** The plank's word; omitted: Run. Lesson steps use Check, Got it, Next step and Challenge. */
+  /** The plank's word; omitted: Run. Lesson steps use Check, Got it, Next step and Challenge. The play triangle shows on Run only. */
   readonly label?: string;
   /** Fires after the wind-up (at once under reduced motion). */
   readonly onRun: () => void;
@@ -75,7 +77,7 @@ function spawnSparks(host: HTMLElement): void {
 }
 
 /** Run: a painted wooden plank with a green painted arrow. A press winds it up, then bursts sparks. */
-export function RunPlank({ state, disabled = false, progress = 0, phase = null, away = false, reduced = false, label, onRun }: RunPlankProps): ReactElement {
+export function RunPlank({ state, disabled = false, progress = 0, phase = null, tagged = false, away = false, reduced = false, label, onRun }: RunPlankProps): ReactElement {
   const noMotion = useKitReduced(reduced);
   const [pressed, setPressed] = useState(false);
   const shownState: RunPlankState = state === "idle" && pressed ? "winding" : state;
@@ -120,12 +122,12 @@ export function RunPlank({ state, disabled = false, progress = 0, phase = null, 
   }, [blocked, noMotion, onRun]);
 
   return (
-    <div className={cx(s["run-dock"], away && s["is-away"])} data-running={shownState === "running"} inert={away}>
+    <div className={cx(s["run-dock"], away && s["is-away"])} data-running={shownState === "running"} data-tagged={tagged ? "true" : undefined} inert={away}>
       <p className={s["run-phase"]} aria-live="polite" data-kit-part="runPhase">{phase}</p>
       <div ref={slot} className={s["run-slot"]} data-kit-part="run">
         <button type="button" className={s.run} data-state={shownState} aria-disabled={blocked} onClick={press}>
           <span className={s["run-content"]}>
-            <PlayIcon />
+            {(label === undefined || label === KIT_COPY.run) && <PlayIcon />}
             <span className={s["run-dot"]} aria-hidden="true" />
             <span>{shownState === "running" ? KIT_COPY.running : (label ?? KIT_COPY.run)}</span>
           </span>

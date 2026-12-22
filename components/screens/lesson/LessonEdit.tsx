@@ -1,0 +1,218 @@
+"use client";
+/**
+ * The code on the clipboard for a server-run lesson step (Tweak, Fix, Write). The player can change only their own part;
+ * the rest of the program is drawn as read-only rows, so no beginner can break it (the engine refuses a changed locked part
+ * anyway, and lib/ui/lessonSteps.ts programWith keeps it byte for byte):
+ * - Tweak: the one token is a text input inside its code line, already holding the current token.
+ * - Write: the lines of the part are one yellow block of the kit's coloured code with a plain textarea laid exactly over it
+ *   (the type-ahead pattern of lib/editor/KitEditor.tsx: same font, same 22 px lines, Tab indents), growing with the lines
+ *   typed; the locked lines above and below are greyed and the numbers run on.
+ * - Fix: the whole file is theirs, in the same KitEditor as a challenge.
+ * The text is the player's part only: the token, the block's lines, or the file.
+ */
+import { useEffect, useRef, type ChangeEvent, type ReactElement, type ReactNode } from "react";
+import { CODE_AREA_CLASS, CodeLines } from "@/components/screens/kit/CodeClipboard";
+import { KIT_COPY } from "@/components/screens/kit/copy";
+import { hang, tokenizeLine } from "@/components/screens/kit/highlight";
+import styles from "@/components/screens/kit/kit.module.css";
+import { KIT_ISLAND_COPY } from "@/components/screens/kitIsland/copy";
+import { KitEditor, onTypeAheadKey } from "@/lib/editor/KitEditor";
+import marks from "@/lib/editor/kitEditor.module.css";
+import { cx } from "@/lib/ui/cx";
+import { codeFontFamily } from "@/lib/ui/fonts";
+import type { LessonStep, ServerPart } from "@/lib/ui/lessonSteps";
+import type { Diagnostic } from "@/lib/ui/runTypes";
+
+const s = styles;
+
+export interface LessonEditProps {
+  /** A server-run step: its `server` part is set. */
+  readonly step: LessonStep;
+  /** The player's part: the token, the block's lines, or the whole file. */
+  readonly text: string;
+  readonly onText: (text: string) => void;
+  /** No typing: a run is out, or the step is solved. */
+  readonly locked: boolean;
+  /** The 1-based line of the whole program a compile error marks; null for none. */
+  readonly markedLine: number | null;
+  /** A compile error's marks, for the Fix editor. */
+  readonly diagnostics: readonly Diagnostic[];
+  /** The part is the thing to click or type in, until the first run. */
+  readonly attention: boolean;
+}
+
+function requiredServer(step: LessonStep): ServerPart {
+  if (step.server === null) throw new RangeError(`step "${step.id}" is not run by the server`);
+  return step.server;
+}
+
+function Tokens({ text }: { readonly text: string }): ReactElement {
+  return <>{tokenizeLine(text).map((token, k) => (token.kind === null ? token.text : <span key={k} className={s[token.kind]}>{token.text}</span>))}</>;
+}
+
+interface RowProps {
+  readonly no: number;
+  /** The row's text, for its hanging indent; omitted where a textarea laid over the rows cannot hang (the Write block). */
+  readonly hangs?: string;
+  readonly locked?: boolean;
+  readonly marked: boolean;
+  readonly children: ReactNode;
+}
+
+function Row({ no, hangs, locked = false, marked, children }: RowProps): ReactElement {
+  return (
+    <li className={cx(s.ln, locked && s["ln-locked"], marked && s["ln-marked"])} data-line={no} data-locked={locked ? "true" : undefined} data-marked={marked ? "true" : undefined}>
+      <span className={s.no} aria-hidden="true">{no}</span>
+      {marked && <span className="sr-only">{KIT_COPY.markedLine}</span>}
+      <code className={s.tx} style={hangs === undefined ? undefined : hang(hangs)}>{children}</code>
+    </li>
+  );
+}
+
+function editLabel(step: LessonStep): string {
+  return `${step.fileName} ${KIT_ISLAND_COPY.editorLabel}`;
+}
+
+function TweakCode({ step, text, onText, locked, markedLine, attention }: LessonEditProps): ReactElement {
+  const { region } = requiredServer(step);
+  if (region.kind !== "token") throw new RangeError(`step "${step.id}" is not a token step`);
+  const input = useRef<HTMLInputElement>(null);
+  const rows = step.code.split("\n");
+  // The step opens with the caret at the end of the token and nothing selected, so one key never wipes it (design.md change 4).
+  useEffect(() => {
+    const field = input.current;
+    if (field === null) return;
+    field.focus();
+    field.setSelectionRange(field.value.length, field.value.length);
+  }, [step.id]);
+  const width = Math.max(region.length, text.length, 3) + 2;
+  return (
+    <ol className={s.code} role="list" aria-label={KIT_COPY.codeLines}>
+      {rows.map((row, index) => {
+        const no = index + 1;
+        if (no !== region.line) {
+          return (
+            <Row key={no} no={no} hangs={row} marked={markedLine === no}>
+              <Tokens text={row} />
+            </Row>
+          );
+        }
+        return (
+          <Row key={no} no={no} hangs={row} marked={markedLine === no}>
+            <Tokens text={row.slice(0, region.column)} />
+            <input
+              ref={input}
+              type="text"
+              className={cx(s.blank, s["blank-tweak"])}
+              style={{ width: `${width}ch` }}
+              data-attention={attention ? "true" : undefined}
+              aria-label={editLabel(step)}
+              autoComplete="off"
+              autoCapitalize="off"
+              spellCheck={false}
+              readOnly={locked}
+              value={text}
+              onChange={(event) => onText(event.target.value)}
+            />
+            <Tokens text={row.slice(region.column + region.length)} />
+          </Row>
+        );
+      })}
+    </ol>
+  );
+}
+
+function WriteCode({ step, text, onText, locked, markedLine, attention }: LessonEditProps): ReactElement {
+  const { region } = requiredServer(step);
+  if (region.kind !== "lines") throw new RangeError(`step "${step.id}" is not a lines step`);
+  const input = useRef<HTMLTextAreaElement>(null);
+  const rows = step.code.split("\n");
+  const before = rows.slice(0, region.firstLine - 1);
+  const after = rows.slice(region.lastLine);
+  const edit = text.split("\n");
+  // The caret opens at the start of the player's part, nothing selected: the starter there is a comment, and typed
+  // code in front of it still runs, where code typed after a `//` would not.
+  useEffect(() => {
+    const field = input.current;
+    if (field === null) return;
+    field.focus();
+    field.setSelectionRange(0, 0);
+  }, [step.id]);
+  return (
+    <>
+      <ol className={s.code} role="list" aria-label={KIT_COPY.codeLines}>
+        {before.map((row, index) => (
+          <Row key={index} no={index + 1} hangs={row} locked marked={markedLine === index + 1}>
+            <Tokens text={row} />
+          </Row>
+        ))}
+      </ol>
+      <div className={s["edit-block"]} data-attention={attention ? "true" : undefined} data-kit-part="editBlock">
+        <ol className={s.code} role="list" aria-hidden="true">
+          {edit.map((row, index) => {
+            const no = region.firstLine + index;
+            return (
+              <Row key={index} no={no} marked={markedLine === no}>
+                <Tokens text={row} />
+              </Row>
+            );
+          })}
+        </ol>
+        <textarea
+          ref={input}
+          className={marks.typeInput}
+          value={text}
+          onChange={(event: ChangeEvent<HTMLTextAreaElement>) => onText(event.target.value)}
+          onKeyDown={onTypeAheadKey}
+          aria-label={editLabel(step)}
+          readOnly={locked}
+          rows={1}
+          wrap="soft"
+          spellCheck={false}
+          autoCorrect="off"
+          autoCapitalize="off"
+          autoComplete="off"
+        />
+      </div>
+      <ol className={s.code} role="list" aria-label={KIT_COPY.codeLines}>
+        {after.map((row, index) => {
+          const no = region.firstLine + edit.length + index;
+          return (
+            <Row key={index} no={no} hangs={row} locked marked={markedLine === no}>
+              <Tokens text={row} />
+            </Row>
+          );
+        })}
+      </ol>
+    </>
+  );
+}
+
+/** The code of a Tweak, Fix or Write step: only the player's part can be changed. */
+export function LessonEdit(props: LessonEditProps): ReactElement {
+  const { step, text, onText, locked, markedLine, diagnostics } = props;
+  const { region } = requiredServer(step);
+  if (region.kind === "all") {
+    return (
+      <KitEditor
+        code={text}
+        fileName={step.fileName}
+        onChange={onText}
+        diagnostics={diagnostics}
+        label={editLabel(step)}
+        fontFamily={codeFontFamily}
+        readOnly={locked}
+        fallback={<CodeLines code={text} marked={markedLine === null ? [] : [markedLine]} />}
+        className={CODE_AREA_CLASS}
+        markedLine={markedLine}
+        documentKey={step.id}
+        autoFocus
+      />
+    );
+  }
+  return (
+    <div className={cx(CODE_AREA_CLASS, s["lesson-code"])} data-kit="code-wrap" data-kit-editor="" role="region" aria-label={step.fileName}>
+      {region.kind === "token" ? <TweakCode {...props} /> : <WriteCode {...props} />}
+    </div>
+  );
+}

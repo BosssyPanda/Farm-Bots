@@ -812,6 +812,8 @@ export const MAX_WATCH_NAMES_DROPPED = 1_000;
 /** run.call.returned is cut at this many characters before its "…" marker. */
 export const MAX_CALL_RETURNED_CHARS = 1_000;
 export const MIN_CASES = 10;
+/** A step run (a drill) judges 3 mini-cases (engine Limits.STEP_CASES), so its verdict counts fewer than an objective's. */
+export const STEP_CASES = 3;
 export const MAX_CASES = 40;
 export const MAX_SEED = Number.MAX_SAFE_INTEGER;
 export const FILE_NAME_PATTERN = /^[A-Z]\w{0,40}\.java$/;
@@ -1341,7 +1343,7 @@ function checkVisibleCall(value: unknown, path: string): void {
   }
 }
 
-function checkVerdict(value: unknown, path: string): Verdict {
+function checkVerdict(value: unknown, path: string, minCases: number): Verdict {
   const verdict = record(value, path, VERDICT_KEYS);
   const passed = boolean(verdict.passed, `${path}.passed`);
   const checks = array(verdict.checks, `${path}.checks`);
@@ -1374,7 +1376,7 @@ function checkVerdict(value: unknown, path: string): Verdict {
   }
   checkOps(verdict.ops, `${path}.ops`);
   const cases = record(verdict.cases, `${path}.cases`, ["passed", "total"]);
-  const total = integer(cases.total, `${path}.cases.total`, MIN_CASES, MAX_CASES);
+  const total = integer(cases.total, `${path}.cases.total`, minCases, MAX_CASES);
   const casesPassed = integer(cases.passed, `${path}.cases.passed`, 0, total);
   if (passed && casesPassed !== total) {
     shape(`${path}.cases`, "counts a failed case in a passed verdict");
@@ -1393,7 +1395,7 @@ function checkEnvelope(value: unknown, request: RunRequestV2): RunResponseV2 {
   const diagnostics = array(envelope.diagnostics, "diagnostics", MAX_DIAGNOSTICS);
   diagnostics.forEach((entry, index) => checkDiagnostic(entry, `diagnostics[${index}]`));
   const run = envelope.run === null ? null : checkRunPart(envelope.run, "run");
-  const verdict = envelope.verdict === null ? null : checkVerdict(envelope.verdict, "verdict");
+  const verdict = envelope.verdict === null ? null : checkVerdict(envelope.verdict, "verdict", request.mode === "drill" ? STEP_CASES : MIN_CASES);
   const meta = record(envelope.meta, "meta", META_KEYS);
   if (typeof meta.engineHash !== "string" || !HEX16.test(meta.engineHash)) {
     shape("meta.engineHash", "is not 16 lowercase hex characters");

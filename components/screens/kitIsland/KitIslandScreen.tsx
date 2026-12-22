@@ -31,6 +31,7 @@ import { selectSkyCycle, selectSkyTime, selectSkyWeather, setCycle, setTime, set
 import { codeFontFamily } from "@/lib/ui/fonts";
 import { kitBoard, type KitBoard } from "@/lib/ui/kit/board";
 import type { KitChallenge } from "@/lib/ui/kit/challenge";
+import { useHintLadder, type HintLadder } from "@/lib/ui/kit/hintLadder";
 import { openingFiles } from "@/lib/ui/kit/openingCode";
 import { useClipboardFold, type ClipboardFold } from "@/lib/ui/kit/useClipboardFold";
 import { useScreenKeys } from "@/lib/ui/kit/useScreenKeys";
@@ -42,6 +43,7 @@ import { useSaveSnapshot } from "@/lib/ui/saveHooks";
 import { KIT_ISLAND_COPY } from "./copy";
 import { CELEBRATION_PLANK, markedLinesOf, plankOf, printoutOf, resultRows, statusOf } from "./kitProps";
 import { useClipboardInsets } from "./useClipboardInsets";
+import { usePublishFieldView } from "@/components/screens/useWorldInsets";
 import { useKitRun, type KitRun } from "./useKitRun";
 import { useNextChallenge } from "./useNextChallenge";
 import { useOpenChallenge } from "./useOpenChallenge";
@@ -57,6 +59,8 @@ export interface KitIslandScreenProps {
   readonly kitKind: RunKitKind;
   /** Offered the next challenge when Next challenge is pressed; true means the caller took over (its lesson comes first). */
   readonly onBeforeNext?: ((next: KitChallenge) => boolean) | null;
+  /** Gives the Lesson mini button's action for a challenge, or null when the island has no lesson for its concept. */
+  readonly lessonFor?: ((challenge: KitChallenge) => (() => void) | null) | null;
 }
 
 /** The page expected one kit and its provider handed out the other. */
@@ -172,7 +176,7 @@ function useKitKeys(model: KitViewModel, run: KitRun, panels: Panels, fold: Clip
     {
       letters: true,
       blocked: false,
-      hasHint: model.objective !== null && model.objective.hint !== null,
+      hasHint: model.objective !== null && model.objective.hints.length > 0,
       popoverOpen: panels.hintOpen || panels.skyOpen,
       resultsOpen: results.open,
       canRun: model.runBlock === null && !results.celebrating,
@@ -231,15 +235,19 @@ interface ScreenParts {
   /** Next challenge on the results sheet; null on the island's last challenge. */
   readonly onNext: (() => void) | null;
   readonly board: KitBoard | null;
+  /** The hint note's open hints for this challenge (lib/ui/kit/hintLadder.ts). */
+  readonly ladder: HintLadder;
+  /** The Lesson mini button's action; null when there is no lesson for the challenge. */
+  readonly onLesson: (() => void) | null;
 }
 
-function screenProps({ model, run, panels, code, sky, muted, results, onNext, board }: ScreenParts): KitScreenProps {
+function screenProps({ model, run, panels, code, sky, muted, results, onNext, board, ladder, onLesson }: ScreenParts): KitScreenProps {
   const ticket = model.objective;
   if (ticket === null) throw new Error("the island kit screen has no objective to show");
   const plank = results.celebrating ? CELEBRATION_PLANK : plankOf(model);
   return {
     island: { kicker: KIT_COPY.islandKicker, name: model.island.name },
-    objective: { objective: ticket.sign, hint: ticket.hint, hintOpen: panels.hintOpen, onHintToggle: panels.toggleHint },
+    objective: { objective: ticket.sign, hints: ticket.hints, hintsOpen: ladder.open, onNextHint: ladder.next, hintOpen: panels.hintOpen, onHintToggle: panels.toggleHint, onLesson },
     level: model.level,
     coins: model.coins,
     crops: model.cropsThisRun,
@@ -262,7 +270,7 @@ function screenProps({ model, run, panels, code, sky, muted, results, onNext, bo
   };
 }
 
-export function KitIslandScreen({ island, challenges, challengeParam, kitKind, onBeforeNext = null }: KitIslandScreenProps): ReactElement {
+export function KitIslandScreen({ island, challenges, challengeParam, kitKind, onBeforeNext = null, lessonFor = null }: KitIslandScreenProps): ReactElement {
   const getKit = useRunKitGetter();
   const opened = useOpenChallenge(challenges, challengeParam);
   const objective = opened.challenge;
@@ -281,15 +289,17 @@ export function KitIslandScreen({ island, challenges, challengeParam, kitKind, o
   // A pass keeps the fold it had while running through the celebration, and while its card is open.
   const fold = useClipboardFold({ busy: model.run.kind === "running" || model.results !== null, root });
   useClipboardInsets(root, fold.folded);
+  usePublishFieldView(objective.id);
   useKitKeys(model, run, panels, fold, results);
   const file = useEditorFile(objective.id, opening ?? objective.starter);
   const code = useClipboard(model, file, panels, fold, stampOf(kitKind));
   const sky = useSky(panels);
   const muted = useSettingsStore(selectMuted);
   const board = useBoard(objective);
+  const ladder = useHintLadder(objective.id, objective.hints.length);
   return (
     <div ref={root} data-kit-island={island.id}>
-      <KitScreen {...screenProps({ model, run, panels, code, sky, muted, results, onNext, board })} />
+      <KitScreen {...screenProps({ model, run, panels, code, sky, muted, results, onNext, board, ladder, onLesson: lessonFor === null ? null : lessonFor(objective) })} />
     </div>
   );
 }

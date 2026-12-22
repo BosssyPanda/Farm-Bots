@@ -144,6 +144,7 @@ var v=p.volumes;if(!ok(v)||Object.keys(v).sort().join()!==c.buses)return;
 var b=c.buses.split(",");for(var i=0;i<b.length;i++){var x=v[b[i]];if(typeof x!=="number"||!isFinite(x)||x<0||x>1)return;}
 var reduce=p.motion==="reduce"||(p.motion==="system"&&!!window.matchMedia&&window.matchMedia(c.query).matches);
 document.documentElement.style.fontSize=p.textScale+"%";
+document.documentElement.style.setProperty("--text-scale",String(p.textScale/100));
 document.documentElement.setAttribute(c.attribute,reduce?"reduce":"full");
 }catch(e){}})(${config});`;
 }

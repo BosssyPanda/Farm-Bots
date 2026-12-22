@@ -19,7 +19,7 @@
 
 /* Until Monaco is ready (KitEditor TypeAhead): the coloured static code shows, and a plain textarea laid
    exactly over it takes the caret and the typing. Its own text is unseen; the caret and the selection show.
-   Same type, lines and wrapping as the static view (kit.module.css .code, .no 32 px, .tx), so its text sits
+   Same type, lines and wrapping as the static view (kit.module.css .code, .no --code-left, .tx), so its text sits
    on the coloured text; above the lines (.ln z-index 1) so a click lands in it. */
 .typeStack {
   position: relative;
@@ -35,12 +35,12 @@
   height: 100%;
   margin: 0;
   border: 0;
-  padding: 0 8px 0 32px;
+  padding: 0 8px 0 var(--code-left, 41px);
   background: transparent;
   color: transparent;
   -webkit-text-fill-color: transparent;
   caret-color: #2B1D14;
-  font: 400 12.5px / 22px var(--mono, monospace);
+  font: 400 var(--code-size, 15px) / var(--lh, 24px) var(--mono, monospace);
   letter-spacing: inherit;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -51,7 +51,8 @@
   outline: none;
 }
 
-/* The kit's highlighter yellow (kitTheme highlight #FFE9A8), see-through so the coloured code under it shows. */
+/* The selection is amber (#D9961F at 35%), see-through so the coloured code under it stays readable on paper
+   (#FAF4E6) and on the yellow block of a Write step (#FFE29F); the kit's pale yellow vanished on that block. */
 .typeInput::selection {
-  background: rgba(255, 233, 168, 0.55);
+  background: rgba(217, 150, 31, 0.35);
 }

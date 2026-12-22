@@ -9,7 +9,8 @@ export const KIT_COPY = {
   hintButton: "Hint",
   hintDialog: "Hint",
   hintObjectiveKicker: "Objective",
-  hintKicker: "Hint",
+  /** APPROVED (founder, 2026-12-22, "Use them all (rec)"): the mini button that opens the next hint. */
+  nextHint: "Next hint",
   skyButton: "Sky",
   skyDialog: "Sky and weather",
   timeLabel: "Time of day",
@@ -75,8 +76,6 @@ export const KIT_COPY = {
   check: "Check",
   /** DRAFT: the small button beside the walk's pegs that goes to the step before. */
   back: "Back",
-  /** DRAFT: why Check waits, shown on the clipboard while it is disabled. */
-  pickFirst: "Pick an answer to check it.",
   /** APPROVED (founder answer line 181, as written): what to do on a Watch step before Run. */
   watchHow: "Press Run to watch Bossy follow the code.",
   /** APPROVED (founder answer line 181, as written): what to do on a Predict step. */
@@ -86,11 +85,59 @@ export const KIT_COPY = {
   fillFirst: "Fill every blank to check them.",
   /** DRAFT: the head note over the code. */
   readOnly: "Read only",
+  /** APPROVED (founder, 2026-12-22, "Use them all (rec)"): the Watch line once the last line has run. */
+  allLinesRan: "All the lines have run.",
+  /** APPROVED (same answer): a Fill blank that differs from an accepted form only in capitals. */
+  capitalsOnly: "Java is exact about capital letters.",
+  /** APPROVED (same answer): a Fill blank with brackets, a dot or a semicolon typed around an accepted name. */
+  wrapped: "The brackets are already in the code. Type only the name.",
+  /** APPROVED (founder, 2026-12-22, "Use them all (rec)"): what to do on a Tweak step before Run. */
+  tweakHow: "Change the highlighted part, then press Run.",
+  /** APPROVED (same answer): what to do on a Fix step before Run. */
+  fixHow: "Find the bug, fix the code, then press Run.",
+  /** APPROVED (same answer): what to do on a Write step before Run. */
+  writeHow: "Write your code on the yellow lines, then press Run.",
+  /** APPROVED (same answer): before a Fix step's symptom sentence. */
+  whatHappensNow: "What happens now:",
+  /** APPROVED (same answer): the refused edit on a Tweak step. */
+  oneToken: "Change only 1 word, number or sign.",
+  /** APPROVED (same answer): the mini button that puts the shown answer into the player's part. */
+  showMe: "Show me",
   /** DRAFT: the Predict choices' group name. */
   choicesGroup: "Choices",
   /** DRAFT: the walk's accessible name. */
   walkGroup: "Lesson steps",
 } as const;
+
+/** APPROVED (founder, 2026-12-22): the Right line on a server-run step, "All 3 tests match." (3 = the reply's case total). */
+export function allTestsMatch(total: number): string {
+  return `All ${total} tests match.`;
+}
+
+/** APPROVED (founder, 2026-12-22): the refused edit on a Write step, "Use at most 3 lines." (3 = the step's own limit). */
+export function atMostLines(limit: number): string {
+  return `Use at most ${limit} ${limit === 1 ? "line" : "lines"}.`;
+}
+
+/** APPROVED (founder, 2026-12-22): the head note on a Write step, "Line 5 is yours" or "Lines 3 to 5 are yours". */
+export function linesAreYours(first: number, last: number): string {
+  return first === last ? `Line ${first} is yours` : `Lines ${first} to ${last} are yours`;
+}
+
+/** APPROVED (founder, 2026-12-22): a hint's heading on the hint note, "Hint 1 of 3". */
+export function hintHeading(n: number, total: number): string {
+  return `Hint ${n} of ${total}`;
+}
+
+/** APPROVED (founder, 2026-12-22, "IB words + small tag (rec)"): the tag on the lesson sign, "IB B2.4.1 · SL" (or HL). */
+export function ibTag(code: string, hl: boolean): string {
+  return `IB ${code} · ${hl ? "HL" : "SL"}`;
+}
+
+/** APPROVED (founder, 2026-12-22): the tag above the plank once a step is solved, "Next: Step 3 of 5" or "Next: Challenge First Sprout". */
+export function nextTag(what: string): string {
+  return `Next: ${what}`;
+}
 
 /** DRAFT: "Step {n} of {total}" over the walk's pegs. */
 export function stepOfTotal(n: number, total: number): string {

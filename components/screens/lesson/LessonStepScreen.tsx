@@ -2,25 +2,30 @@
 /**
  * The lesson step on the island (founder answer line 155, Option A): the Foreman's kit with the walk on the work ticket under
  * the island sign, the code (with the lit line or the blanks) and the Predict choices and result lines on the clipboard, and the
- * Run plank reading Check, Got it, Next step or Challenge. Slice a: Watch, Predict and Fill of one concept; Tweak and Write
- * are server-run steps for a later slice, so their pegs show and Next step skips them. A right answer pays XP through
+ * Run plank reading Check, Got it, Next step or Challenge. Every step of one concept's walk, in order. A right answer pays XP through
  * completeStep on the page's save store (as stepSession does); Next step also saves the step the player stopped on.
- * Left out: Bossy's replay of key.run, and the reward animation.
+ * Tweak, Fix and Write are run by the server (useServerStep.ts, LessonEdit.tsx): the player edits only their own part, Run sends
+ * the whole program through the kit's step session, and Bossy acts out the reply's case 0 on the island. Left out: the reward animation.
  */
 import { isIslandId } from "@/components/world/islands/registry";
 import { pausePlayback, playPlayback, usePlaybackStore } from "@/lib/stores/playback";
 import { WATCH_BEAT_MS, holdBeat, lastLitFrame, replayTaken, watchFallback } from "@/lib/ui/watchPace";
 import { clearRun, useSessionStore } from "@/lib/stores/session";
-import { useCallback, useEffect, useRef, useState, type ReactElement } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from "react";
+import { watchesAtFrame } from "@/lib/sim/watchAt";
+import { cx } from "@/lib/ui/cx";
+import styles from "@/components/screens/kit/kit.module.css";
 import type { CodeClipboardProps } from "@/components/screens/kit/CodeClipboard";
-import { FILL_RIGHT_LINE, KIT_COPY, blankLine, blanksNote, lineRunning, predictRightLine, stepOfTotal } from "@/components/screens/kit/copy";
+import { FILL_RIGHT_LINE, KIT_COPY, blankLine, blanksNote, ibTag, lineRunning, linesAreYours, nextTag, predictRightLine, stepOfTotal } from "@/components/screens/kit/copy";
 import { KitScreen } from "@/components/screens/kit/KitScreen";
 import { usePanels, useSky } from "@/components/screens/kitIsland/KitIslandScreen";
 import { useClipboardInsets } from "@/components/screens/kitIsland/useClipboardInsets";
+import { usePublishFieldView } from "@/components/screens/useWorldInsets";
 import { completeStep, setCurrentStep } from "@/lib/game/steps";
 import { topBar } from "@/lib/client/saveReadouts";
 import { requestCamera } from "@/lib/stores/cockpit";
 import { selectMuted, toggleMuted, useSettingsStore } from "@/lib/stores/settings";
+import { useHintLadder } from "@/lib/ui/kit/hintLadder";
 import { useClipboardFold } from "@/lib/ui/kit/useClipboardFold";
 import { useScreenKeys } from "@/lib/ui/kit/useScreenKeys";
 import type { Lesson, LessonStep } from "@/lib/ui/lessonSteps";
@@ -30,7 +35,11 @@ import { saveGate } from "@/lib/ui/saveStatus";
 import { KIT_ISLAND_COPY } from "@/components/screens/kitIsland/copy";
 import { checkFill, checkPredict, solvedOnTry } from "./lessonCheck";
 import { LessonCode, type BlankState } from "./LessonCode";
+import { LessonEdit } from "./LessonEdit";
+import { useServerStep } from "./useServerStep";
 import { Choices, ResultLines, type ResultLine } from "./LessonSheet";
+
+const s = styles;
 
 /** How long Watch holds each line lit. */
 export const LIT_MS = WATCH_BEAT_MS;
@@ -42,6 +51,10 @@ export interface LessonStepScreenProps {
   readonly stepParam: string | null;
   /** The plank after the last browser step: the island's challenges. */
   readonly onChallenge: () => void;
+  /** The Lesson button on a challenge's ticket brought the player here: the ticket shows a Challenge button that goes straight back (the last plank returns there too). */
+  readonly cameFromChallenge?: boolean;
+  /** The title of the challenge the last plank opens, for the tag "Next: Challenge {title}". */
+  readonly challengeTitle: string;
 }
 
 interface Work {
@@ -104,7 +117,7 @@ function lineAt(frameLines: readonly (number | null)[], index: number): number |
   return null;
 }
 
-export function LessonStepScreen({ island, lesson, stepParam, onChallenge }: LessonStepScreenProps): ReactElement {
+export function LessonStepScreen({ island, lesson, stepParam, onChallenge, challengeTitle, cameFromChallenge = false }: LessonStepScreenProps): ReactElement {
   const getKit = useRunKitGetter();
   const [index, go] = useStepIndex(lesson, stepParam);
   const step = lesson.steps[index];
@@ -119,8 +132,24 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge }: Les
   const muted = useSettingsStore(selectMuted);
   const fold = useClipboardFold({ busy: false, root });
   useClipboardInsets(root, fold.folded);
+  usePublishFieldView(step.id);
   const gate = saveGate(useSaveSnapshot());
   const bar = topBar(gate.kind === "ready" ? gate.save : null);
+  const server = step.server;
+  const serverStep = useServerStep(step, island.id, gate.kind === "ready");
+  const { run: runServer, solved: serverSolved } = serverStep;
+  const ladder = useHintLadder(step.id, server?.hints.length ?? 0);
+  // The hint note closes when the step changes; the Hint button wears the attention mark from a hint unlocking until the note opens.
+  const [seen, setSeen] = useState<{ readonly stepId: string; readonly level: number }>({ stepId: step.id, level: 0 });
+  const hintLevel = serverStep.view.hintLevel;
+  const seenLevel = seen.stepId === step.id ? seen.level : 0;
+  if (panels.hintOpen && hintLevel > seenLevel) setSeen({ stepId: step.id, level: hintLevel });
+  const { closePopovers } = panels;
+  useEffect(() => closePopovers, [step.id, closePopovers]);
+  // Show me moves the focus to the plank: the button that was pressed is gone.
+  useEffect(() => {
+    if (serverStep.answerShown) root.current?.querySelector<HTMLElement>('[data-kit-part="run"] button')?.focus();
+  }, [serverStep.answerShown]);
 
   const litLines = step.lines ?? [];
   // Founder answer line 183 ("needs more interactiveness"): a Watch with a replayable reference run plays it on the
@@ -132,6 +161,9 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge }: Les
   const onStage = useSessionStore((state) => state.stageReplay.key === replayKey);
   const frame = usePlaybackStore((state) => (state.frameCount === (step.run?.frames.length ?? -1) ? state : null));
   const replayIndex = acting && active.played && onStage && frame !== null ? frame.frameIndex : null;
+  // The watched values at the line that runs (design.md change 6b): data for the screen, offered on the step's root as
+  // data-watch-now, a JSON object by name; nothing draws it yet.
+  const watchNow = useMemo(() => (step.run === null || replayIndex === null ? [] : watchesAtFrame(step.run.frames, replayIndex)), [step.run, replayIndex]);
   const taken = replayTaken(step.frameLines ?? [], replayIndex);
   /** The replay paces the lines, unless the island did not take it in time (then the timer does, to the end). */
   const paced = acting && !active.timed;
@@ -205,6 +237,7 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge }: Les
   }, [getKit, go, index, last, lesson.steps, onChallenge]);
 
   const onPlank = useCallback((): void => {
+    if (server !== null) return serverSolved ? advance() : runServer();
     if (active.solved) return advance();
     if (step.kind === "watch") {
       // Founder answer line 180: the player starts the Watch with Run; Got it comes once the last line has run.
@@ -223,7 +256,7 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge }: Les
       if (choice === undefined) return;
       if (checkPredict(picked, step.question.right).right) {
         const xp = complete(solvedOnTry(active.wrongChecks));
-        patch({ solved: true, lines: [...active.lines, { kind: "ok", text: predictRightLine(choice.text), xp }] });
+        patch({ solved: true, lines: [{ kind: "ok", text: predictRightLine(choice.text), xp }] });
       } else {
         patch({ picked: null, struck: [...active.struck, picked], wrongChecks: active.wrongChecks + 1, lines: [...active.lines, { kind: "bad", text: `${choice.text} ${choice.slip ?? ""}`.trim() }] });
       }
@@ -234,17 +267,17 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge }: Les
       const states = result.blanks.map((blank): BlankState => (blank.right ? "ok" : "bad"));
       if (result.right) {
         const xp = complete(solvedOnTry(active.wrongChecks));
-        patch({ solved: true, states, lines: [...active.lines, { kind: "ok", text: FILL_RIGHT_LINE, xp }] });
+        patch({ solved: true, states, lines: [{ kind: "ok", text: FILL_RIGHT_LINE, xp }] });
       } else {
         const wrong = result.blanks.flatMap((blank, i) => (blank.right || blank.line === null ? [] : [{ kind: "bad" as const, text: blankLine(i + 1, blank.typed, blank.line) }]));
         patch({ states, wrongChecks: active.wrongChecks + 1, lines: [...active.lines, ...wrong] });
       }
     }
-  }, [acting, active, advance, complete, patch, replayKey, stageIsland, step, watchEnded]);
+  }, [acting, active, advance, complete, patch, replayKey, server, serverSolved, runServer, stageIsland, step, watchEnded]);
 
   useScreenKeys(
-    { letters: true, blocked: false, hasHint: false, popoverOpen: panels.skyOpen, resultsOpen: false, canRun: true },
-    { onRun: onPlank, onClosePopover: panels.closePopovers, onCloseResults: () => undefined, onMute: toggleMuted, onToggleHint: () => undefined, onFoldClipboard: fold.toggleByPlayer, onResetView: () => requestCamera("reset") },
+    { letters: true, blocked: false, hasHint: hintLevel > 0, popoverOpen: panels.skyOpen || panels.hintOpen, resultsOpen: false, canRun: !serverStep.running },
+    { onRun: onPlank, onClosePopover: panels.closePopovers, onCloseResults: () => undefined, onMute: toggleMuted, onToggleHint: panels.toggleHint, onFoldClipboard: fold.toggleByPlayer, onResetView: () => requestCamera("reset") },
   );
 
   const litLine =
@@ -255,15 +288,29 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge }: Les
           ? null
           : lineAt(step.frameLines ?? [], replayIndex)
         : (litLines[Math.min(active.lit, litLines.length - 1)] ?? null);
-  const watchLines: readonly ResultLine[] = step.kind === "watch" && active.played ? [{ kind: "info", text: litLine === null ? step.goal : lineRunning(litLine) }] : [];
-  const lines = step.kind === "watch" ? watchLines : active.lines;
+  const watchLines: readonly ResultLine[] = step.kind === "watch" && active.played ? [{ kind: "info", text: watchEnded ? KIT_COPY.allLinesRan : litLine === null ? step.goal : lineRunning(litLine) }] : [];
+  const lines = server !== null ? serverStep.lines : step.kind === "watch" ? watchLines : active.lines;
   const needsPick = step.kind === "predict" && !active.solved && active.picked === null;
   const needsFill = step.kind === "fill" && !active.solved && active.values.some((value) => value.trim() === "");
   // Founder answer line 180: the line beside the plank says what to do until the step is solved.
-  const how = step.kind === "watch" ? (active.played ? null : KIT_COPY.watchHow) : step.kind === "predict" ? KIT_COPY.predictHow : step.kind === "fill" ? KIT_COPY.fillHow : null;
-  const reason = active.solved || active.lines.length > 0 ? (needsPick ? KIT_COPY.pickFirst : needsFill ? KIT_COPY.fillFirst : null) : how;
+  const how =
+    step.kind === "watch" ? (active.played ? null : KIT_COPY.watchHow) : step.kind === "predict" ? KIT_COPY.predictHow : step.kind === "fill" ? KIT_COPY.fillHow : step.kind === "tweak" ? KIT_COPY.tweakHow : step.kind === "fix" ? KIT_COPY.fixHow : KIT_COPY.writeHow;
+  const reason =
+    server !== null
+      ? serverStep.ran || serverStep.solved
+        ? null
+        : how
+      : active.solved || active.lines.length > 0
+        ? // No "pick an answer" line once an answer was checked: the wrong line says what happened (design.md change 4).
+          needsFill
+            ? KIT_COPY.fillFirst
+            : null
+        : how;
   const watching = step.kind === "watch" && active.played && !watchEnded;
-  const label = active.solved ? (last ? KIT_COPY.challenge : KIT_COPY.nextStep) : step.kind === "watch" ? (watchEnded ? KIT_COPY.gotIt : KIT_COPY.run) : KIT_COPY.check;
+  /** The step is finished: solved, or a Watch that has run to its last line. The tag above the plank names what comes next. */
+  const solved = server !== null ? serverStep.solved : active.solved;
+  const done = solved || watchEnded;
+  const label = solved ? (last ? KIT_COPY.challenge : KIT_COPY.nextStep) : step.kind === "watch" ? (watchEnded ? KIT_COPY.gotIt : KIT_COPY.run) : server !== null ? KIT_COPY.run : KIT_COPY.check;
 
   const goBack = useCallback((): void => {
     const previous = lesson.steps[index - 1];
@@ -275,8 +322,7 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge }: Les
     go(index - 1);
   }, [getKit, go, index, lesson.steps]);
 
-  // The pegs and "Step n of m" count only the steps this screen walks (founder answer line 174), so they grow by
-  // themselves when the server-run kinds get screens.
+  // The pegs and "Step n of m" count the whole walk (founder answer line 174).
   const pegs = lesson.steps.map((_, i) => (i < index ? ("done" as const) : i === index ? ("now" as const) : ("todo" as const)));
 
   const code: CodeClipboardProps = {
@@ -286,8 +332,18 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge }: Les
     status: { text: KIT_ISLAND_COPY.statusReady, kind: "idle" },
     folded: fold.folded,
     onFoldChange: fold.setByPlayer,
-    headNote: step.kind === "fill" ? blanksNote(step.blanks?.length ?? 0) : step.kind === "watch" || step.kind === "predict" ? KIT_COPY.readOnly : null,
-    editor: (
+    headNote:
+      step.kind === "fill"
+        ? blanksNote(step.blanks?.length ?? 0)
+        : step.kind === "watch" || step.kind === "predict"
+          ? KIT_COPY.readOnly
+          : server !== null && server.region.kind === "lines"
+            ? linesAreYours(server.region.firstLine, server.region.firstLine + serverStep.text.split("\n").length - 1)
+            : null,
+    editor:
+      server !== null ? (
+        <LessonEdit step={step} text={serverStep.text} onText={serverStep.setText} locked={serverStep.running || serverStep.solved} markedLine={serverStep.markedLine} diagnostics={serverStep.diagnostics} attention={!serverStep.ran && !serverStep.solved} />
+      ) : (
       <LessonCode
         fileName={step.fileName}
         code={step.code}
@@ -305,9 +361,15 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge }: Les
             : null
         }
       />
-    ),
+      ),
     below:
-      step.kind === "predict" && step.question !== null ? (
+      server !== null && step.kind === "fix" && server.symptom !== null && !serverStep.ran && !serverStep.solved ? (
+        <div className={s["lesson-below"]} data-kit-part="symptom">
+          <p>
+            <b>{KIT_COPY.whatHappensNow}</b> {server.symptom}
+          </p>
+        </div>
+      ) : step.kind === "predict" && step.question !== null ? (
         <Choices
           question={step.question.text}
           choices={step.question.choices}
@@ -318,20 +380,33 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge }: Les
           onPick={(i) => patch({ picked: i })}
         />
       ) : null,
-    foot: <ResultLines lines={lines} reason={reason} />,
+    foot: (
+      <>
+        <ResultLines lines={lines} reason={reason} />
+        {server !== null && serverStep.view.canShowMe && !serverStep.solved && (
+          <button type="button" className={cx(s.mini, s["show-me"])} onClick={serverStep.showMe}>
+            <span>{KIT_COPY.showMe}</span>
+          </button>
+        )}
+      </>
+    ),
     onReach: undefined,
   };
 
   return (
-    <div ref={root} data-kit-island={island.id} data-lesson-step={step.id}>
+    <div ref={root} data-kit-island={island.id} data-lesson-step={step.id} data-watch-now={watchNow.length === 0 ? undefined : JSON.stringify(Object.fromEntries(watchNow))}>
       <KitScreen
         island={{ kicker: KIT_COPY.islandKicker, name: island.name }}
         objective={{
           objective: step.goal,
-          hint: null,
-          hintOpen: false,
-          onHintToggle: () => undefined,
-          walk: { label: stepOfTotal(index + 1, lesson.steps.length), pegs, title: step.title, onBack: index > 0 ? goBack : null },
+          hints: server?.hints ?? [],
+          hintsOpen: ladder.open,
+          hintsUnlocked: hintLevel,
+          hintAttention: hintLevel > seenLevel,
+          onNextHint: ladder.next,
+          hintOpen: panels.hintOpen,
+          onHintToggle: panels.toggleHint,
+          walk: { label: stepOfTotal(index + 1, lesson.steps.length), pegs, title: step.title, onBack: index > 0 ? goBack : null, ibTag: ibTag(lesson.concept, lesson.hl), onChallenge: cameFromChallenge ? onChallenge : null },
         }}
         level={bar === null ? null : { level: bar.level, xp: bar.into, xpForNext: bar.needed }}
         coins={bar === null ? null : bar.coins}
@@ -339,7 +414,7 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge }: Les
         sky={sky}
         sound={{ muted, onToggle: toggleMuted }}
         code={code}
-        run={{ state: "idle", disabled: needsPick || needsFill || watching, label, onRun: onPlank }}
+        run={{ state: serverStep.running ? "running" : "idle", disabled: needsPick || needsFill || watching || (server !== null && gate.kind !== "ready"), label, phase: done ? nextTag(last ? `${KIT_COPY.challenge} ${challengeTitle}` : stepOfTotal(index + 2, lesson.steps.length)) : null, tagged: done, onRun: onPlank }}
         results={{ open: false, rows: [], xp: null, onAgain: () => undefined, onClose: () => undefined }}
         view={{ onTour: () => requestCamera("tour"), onReset: () => requestCamera("reset") }}
         veil={null}

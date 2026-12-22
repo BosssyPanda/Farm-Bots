@@ -12,7 +12,7 @@
  */
 import { useLayoutEffect, type RefObject } from "react";
 import type { ShellArrangement } from "@/lib/design/theme.mjs";
-import { NO_WORLD_INSETS, setWorldInsets, type WorldInsets } from "@/lib/stores/cockpit";
+import { NO_WORLD_INSETS, requestCamera, setFieldView, setWorldInsets, type WorldInsets } from "@/lib/stores/cockpit";
 
 /** Who reports the world insets: the shell, from its docked chrome and panels, or the screen, from its own HUD. */
 export type WorldInsetSource = "panels" | "screen";
@@ -68,4 +68,19 @@ export function usePublishWorldInsets(insets: WorldInsets | null): void {
     setWorldInsets({ top, right, bottom, left });
   }, [top, right, bottom, left]);
   useLayoutEffect(() => () => setWorldInsets(NO_WORLD_INSETS), []);
+}
+
+/**
+ * A lesson step or a challenge is open (design.md change 1): the island camera takes the field close-up and holds
+ * it, no drift, while the screen is mounted. `key` names what is open (a step id, a challenge id); each new key asks
+ * the camera for the field again, so after Reset view the next step returns to it. Leaving the screen lets go.
+ */
+export function usePublishFieldView(key: string): void {
+  useLayoutEffect(() => {
+    setFieldView(true);
+    return () => setFieldView(false);
+  }, []);
+  useLayoutEffect(() => {
+    requestCamera("field");
+  }, [key]);
 }

@@ -14,6 +14,10 @@
  *   and Write show hint 1 after the 1st, hint 2 after the 2nd and hint 3 after the 3rd (brief v2 section 3.1).
  * - "Show me" opens after the 2nd wrong run and pays the shown-answer XP (1) through completeStep; it needs no server
  *   run.
+ * - A player who cannot get past the Gate or the compiler would be stuck for good, since a lesson has no Skip. So every
+ *   3rd run in a row that was refused or did not compile (a different text each time) counts as one assist: it earns
+ *   hints and "Show me" like a wrong run, but never marks a run wrong and never changes the try the XP records. A run
+ *   that ran the program, or a pass, ends the row.
  * The wrong-run counts live in memory per step (user question Q3, recommended): a reload starts the hints again and
  * never loses XP or a done step.
  */
@@ -81,11 +85,18 @@ export interface StepSessionOptions {
 }
 
 const SHOW_ME_AFTER = 2;
+/** This many runs in a row that never ran the program earn one assist. */
+export const ASSIST_AFTER = 3;
 const MAX_HINT = { tweak: 1, fix: 3, write: 3 } as const;
 
 interface Tries {
   wrongRuns: number;
   lastWrongFiles: string | null;
+  /** Runs in a row that never ran the program (compile error, refused edit), each of a different text. */
+  stuckRow: number;
+  lastStuckFiles: string | null;
+  /** Assists earned from those rows. */
+  assists: number;
 }
 
 /** Whether a reply ran the player's program and did not pass it. */
@@ -102,7 +113,12 @@ export function isWrongRun(response: RunResponseV2): boolean {
   }
 }
 
-/** Hints shown after this many wrong runs. */
+/** Whether a reply was the player's own text stopping before the program ran: a compile error or a refused edit. */
+export function isStuckRun(response: RunResponseV2): boolean {
+  return response.status === "compile_error" || response.status === "gate_error";
+}
+
+/** Hints shown after this many wrong runs (assists count as wrong runs here). */
 export function hintLevelFor(kind: ServerStepKind, wrongRuns: number): number {
   const earned = kind === "tweak" ? wrongRuns - 1 : wrongRuns;
   return Math.max(0, Math.min(MAX_HINT[kind], earned));
@@ -115,7 +131,7 @@ export function createStepSession(deps: StepSessionOptions): StepSession {
   function triesOf(stepId: string): Tries {
     let entry = tries.get(stepId);
     if (entry === undefined) {
-      entry = { wrongRuns: 0, lastWrongFiles: null };
+      entry = { wrongRuns: 0, lastWrongFiles: null, stuckRow: 0, lastStuckFiles: null, assists: 0 };
       tries.set(stepId, entry);
     }
     return entry;
@@ -132,12 +148,14 @@ export function createStepSession(deps: StepSessionOptions): StepSession {
   }
 
   function view(step: StepRef): StepView {
-    const wrongRuns = triesOf(step.id).wrongRuns;
+    const tried = triesOf(step.id);
+    const wrongRuns = tried.wrongRuns;
+    const earned = wrongRuns + tried.assists;
     const record = deps.saveStore.getSnapshot().save?.steps.records[step.id];
     return {
       wrongRuns,
-      hintLevel: hintLevelFor(step.kind, wrongRuns),
-      canShowMe: wrongRuns >= SHOW_ME_AFTER && record?.done !== true,
+      hintLevel: hintLevelFor(step.kind, earned),
+      canShowMe: earned >= SHOW_ME_AFTER && record?.done !== true,
       answerShown: record?.answerShown === true,
       done: record?.done === true,
     };
@@ -180,12 +198,27 @@ export function createStepSession(deps: StepSessionOptions): StepSession {
       }
       entry.wrongRuns = 0;
       entry.lastWrongFiles = null;
+      entry.stuckRow = 0;
+      entry.lastStuckFiles = null;
+      entry.assists = 0;
     } else if (isWrongRun(response)) {
       const sent = JSON.stringify(files);
+      entry.stuckRow = 0;
+      entry.lastStuckFiles = null;
       if (sent !== entry.lastWrongFiles) {
         entry.wrongRuns += 1;
         entry.lastWrongFiles = sent;
         wrong = true;
+      }
+    } else if (isStuckRun(response)) {
+      const sent = JSON.stringify(files);
+      if (sent !== entry.lastStuckFiles) {
+        entry.lastStuckFiles = sent;
+        entry.stuckRow += 1;
+        if (entry.stuckRow >= ASSIST_AFTER) {
+          entry.assists += 1;
+          entry.stuckRow = 0;
+        }
       }
     }
     notify();

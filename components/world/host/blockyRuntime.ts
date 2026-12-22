@@ -13,7 +13,7 @@ import type { PlotSize } from "@/lib/sim/types";
 import type { CameraRequest } from "@/lib/stores/cockpit";
 import type { SkyValues } from "@/lib/stores/sky";
 import { createBlockyEnv, type BlockyEnv } from "./blockyEnv";
-import { createCameraRequests, returnToHero, type CameraRequests } from "./cameraRequests";
+import { createCameraRequests, returnToField, returnToHero, type CameraRequests } from "./cameraRequests";
 import { hasLiveWork } from "./islandFrames";
 import { createSkyFollower, type SkyFollower } from "./skyFollower";
 import { createVictory, type Victory } from "./blockyVictory";
@@ -58,6 +58,11 @@ export interface BlockyRuntime {
   syncReplay(clock: ReplayClock, reduced: boolean, call: boolean, reply?: IslandReply | null): void;
   /** The kit's Tour and Reset view (cameraRequests.ts): the first request seen is the baseline, then each new id moves once. */
   cameraRequest(request: CameraRequest | null, reduced: boolean): void;
+  /**
+   * A lesson step or challenge opened (true) or the screen left (false): while open the camera never drifts and a run's
+   * end brings it back to the field close-up, not the hero pose. Turning it on takes the close-up (the rig cuts under reduced motion).
+   */
+  holdField(on: boolean): void;
   /** The kit's Sky popover (skyFollower.ts): the first values at once, then each change, cut under reduced motion. */
   applySky(values: SkyValues, reduced: boolean): void;
   /** A passed run's end: the sample's win (blockyVictory.ts): win pose, fireworks, Bossy's loop and cheer. */
@@ -116,6 +121,8 @@ function trackPointer(canvas: HTMLCanvasElement, pointer: WorldPointer, ledger: 
 export interface RuntimeStart {
   readonly plot: PlotSize | null;
   readonly instantView: boolean;
+  /** A lesson step or challenge is open as the island is built: it opens in the field close-up, no glide-in. */
+  readonly fieldView: boolean;
 }
 
 export function startBlockyRuntime(three: BlockyThree, scene: IslandScene, payload: IslandPayload, module: IslandWorldModule, start: RuntimeStart): BlockyRuntime {
@@ -131,6 +138,9 @@ export function startBlockyRuntime(three: BlockyThree, scene: IslandScene, paylo
   const rig = createRig(ctx);
   ctx.rig = rig;
   const victory = createVictory({ bus: ctx.bus, timeline: ctx.timeline, bossy: world.bossy, rig });
+  // While a lesson step or challenge is open the camera holds the field close-up (design.md change 1).
+  const view = { field: start.fieldView };
+  rig.holdStill(view.field);
   const unwire = [
     ctx.bus.on("run:start", () => rig.focusField()),
     ctx.bus.on("run:start", () => victory.reset()),
@@ -145,7 +155,7 @@ export function startBlockyRuntime(three: BlockyThree, scene: IslandScene, paylo
     tweens,
     timeline: ctx.timeline,
     resetVictory: () => victory.reset(),
-    returnToHero: (reduced) => returnToHero(rig, reduced),
+    returnToHero: (reduced) => (view.field ? returnToField(rig) : returnToHero(rig, reduced)),
   });
   const tick = (dt: number): void => {
     time.dt = dt;
@@ -162,9 +172,15 @@ export function startBlockyRuntime(three: BlockyThree, scene: IslandScene, paylo
   for (let i = 0; i < WARM_UP.ticks; i += 1) tick(WARM_UP.dt);
   time.frame = 0;
   const free = (): FreeReport => freeRuntime({ ctx, world, rig, env, listeners, unwire });
-  const handle = runtimeHandle({ islandId: payload.islandId, ctx, world, rig, env, time, tick, screen: scene.screen ?? null, demoOf: module.createDemo ?? null, replay, victory, camera: createCameraRequests(rig), sky: createSkyFollower(env, scene.sky.opening), free });
-  handle.openView(start.instantView);
+  const handle = runtimeHandle({ islandId: payload.islandId, ctx, world, rig, env, time, tick, screen: scene.screen ?? null, demoOf: module.createDemo ?? null, replay, victory, camera: createCameraRequests(rig), sky: createSkyFollower(env, scene.sky.opening), view, free });
+  if (start.fieldView) rig.pose("field", { instant: true });
+  else handle.openView(start.instantView);
   return handle;
+}
+
+/** Whether a lesson step or challenge is open, shared by the runtime's camera moves. */
+interface FieldHold {
+  field: boolean;
 }
 
 interface RuntimeParts {
@@ -181,6 +197,7 @@ interface RuntimeParts {
   readonly victory: Victory;
   readonly camera: CameraRequests;
   readonly sky: SkyFollower;
+  readonly view: FieldHold;
   readonly free: () => FreeReport;
 }
 
@@ -213,6 +230,12 @@ function runtimeHandle(parts: RuntimeParts): BlockyRuntime {
     syncReplay: (clock, reduced, call, reply = null) => parts.replay.sync(clock, reply, parts.time.t, reduced, call),
     win: (reduced) => parts.victory.win(reduced),
     cameraRequest: (request, reduced) => parts.camera.take(request, reduced),
+    holdField(on) {
+      const opened = on && !parts.view.field;
+      parts.view.field = on;
+      rig.holdStill(on);
+      if (opened) returnToField(rig);
+    },
     applySky: (values, reduced) => {
       parts.sky.follow(values, reduced, parts.time.t);
     },

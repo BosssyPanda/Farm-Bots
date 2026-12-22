@@ -1,14 +1,20 @@
 /**
- * The lesson steps the island kit shows (Watch, Predict and Fill of every Home Farm concept that has them), read from backend's generated step
+ * The lesson steps the island kit shows (all six kinds of every Home Farm concept that has them), read from backend's generated step
  * file (lib/content/steps/home-farm.generated.json), which holds every step in walk order, each naming its concept. For server components only, as
  * kitChallenges.ts is: the file holds every step's answer key, so it stays out of the browser bundle, and the page hands
  * the screen plain data (only the key parts the screen needs: Predict's right choice, Watch's lit lines). Anything the
  * screen cannot use throws, never guessed.
  */
 import { hasReplayStart, type ReplayRunPart, type RunPart } from "@/lib/ui/runTypes";
+import { getConcept } from "@/lib/ui/concepts";
+import type { Wrapper } from "@/lib/runner/contract";
+import type { IbCode } from "@/fixtures/engine/first-pass/types";
 import stepsJson from "@/lib/content/steps/home-farm.generated.json";
 
-export type LessonKind = "watch" | "predict" | "fill" | "tweak" | "write";
+export type LessonKind = "watch" | "predict" | "fill" | "tweak" | "fix" | "write";
+
+/** The kinds the server runs: the player edits code and the engine judges it (lib/client/stepSession.ts). */
+export type ServerKind = "tweak" | "fix" | "write";
 
 export interface LessonChoice {
   readonly text: string;
@@ -22,10 +28,35 @@ export interface LessonBlank {
   readonly otherwise: string;
 }
 
-/** A step the browser runs (Watch, Predict, Fill). */
+/**
+ * The part of the player's program that is theirs (0-based columns, 1-based lines, as the generated file has them): one
+ * token (Tweak), a block of whole lines (Write), or the whole file (Fix).
+ */
+export type StepRegion =
+  | { readonly kind: "token"; readonly line: number; readonly column: number; readonly length: number }
+  | { readonly kind: "lines"; readonly firstLine: number; readonly lastLine: number }
+  | { readonly kind: "all" };
+
+/** What a server-run step needs beyond the shared fields. The answer is kept here only for Show me. */
+export interface ServerPart {
+  readonly wrapper: Wrapper;
+  readonly region: StepRegion;
+  /** Tweak 1, Fix 3, Write 3; the session says how many are unlocked. */
+  readonly hints: readonly string[];
+  /** Fix only: the one line the engine shows for a wrong run. */
+  readonly symptom: string | null;
+  /** The whole file as the engine's scaffold has it (the trailing newline included): what a run sends outside the player's part. */
+  readonly source: string;
+  /** The text of the player's part once Show me puts the answer there: the token, the lines, or the whole fixed file. */
+  readonly shown: string;
+}
+
+/** A lesson step: a browser step (Watch, Predict, Fill) or a server-run one (Tweak, Fix, Write: `server` is set). */
 export interface LessonStep {
   readonly id: string;
-  readonly kind: "watch" | "predict" | "fill";
+  readonly kind: LessonKind;
+  /** Set for Tweak, Fix and Write; null for the browser kinds. */
+  readonly server: ServerPart | null;
   readonly title: string;
   readonly goal: string;
   readonly fileName: string;
@@ -45,15 +76,15 @@ export interface LessonStep {
 export interface LessonPeg {
   readonly id: string;
   readonly kind: LessonKind;
-  /** False for Tweak and Write: the server runs them (a later slice); Next step skips them. */
-  readonly browser: boolean;
 }
 
 export interface Lesson {
   readonly concept: string;
+  /** The concept is Higher Level only (concepts.json, a FIXTURE: tests/ui/ibLevels.test.ts holds it to the coverage doc); false is SL and HL. */
+  readonly hl: boolean;
   /** Every step of the concept's walk, in order: one peg each. */
   readonly pegs: readonly LessonPeg[];
-  /** The browser steps by id. */
+  /** Every step of the walk, in order: one per peg. */
   readonly steps: readonly LessonStep[];
 }
 
@@ -64,18 +95,22 @@ interface RawStep {
   readonly title: string;
   readonly goal: string;
   readonly files: readonly { readonly name: string; readonly content: string }[];
+  readonly wrapper?: Wrapper;
+  readonly region?: { readonly kind: string; readonly line?: number; readonly column?: number; readonly length?: number; readonly firstLine?: number; readonly lastLine?: number };
+  readonly hints?: readonly string[];
+  readonly symptom?: string | null;
+  readonly shown?: { readonly edit?: string; readonly files?: readonly { readonly name: string; readonly content: string }[] };
   readonly question?: { readonly text: string; readonly choices: readonly { readonly text: string; readonly slip?: string | null }[] };
   readonly blanks?: readonly LessonBlank[];
   readonly key?: { readonly choice?: number; readonly lines?: readonly ({ readonly file: string; readonly line: number } | null)[]; readonly run?: unknown };
 }
 
 const RAW: readonly RawStep[] = (stepsJson as unknown as { steps: readonly RawStep[] }).steps;
-const BROWSER_KINDS: readonly LessonKind[] = ["watch", "predict", "fill"];
+const SERVER_KINDS: readonly LessonKind[] = ["tweak", "fix", "write"];
 
 function stepOf(raw: RawStep): LessonStep {
   const file = raw.files[0];
   if (file === undefined) throw new Error(`step "${raw.id}" has no file`);
-  if (raw.kind !== "watch" && raw.kind !== "predict" && raw.kind !== "fill") throw new RangeError(`step "${raw.id}" is not a browser step`);
   let question: LessonStep["question"] = null;
   if (raw.kind === "predict") {
     const right = raw.key?.choice;
@@ -87,6 +122,7 @@ function stepOf(raw: RawStep): LessonStep {
   return {
     id: raw.id,
     kind: raw.kind,
+    server: serverPart(raw),
     title: raw.title,
     goal: raw.goal,
     fileName: file.name,
@@ -96,6 +132,74 @@ function stepOf(raw: RawStep): LessonStep {
     lines: lit,
     ...watchRun(raw),
   };
+}
+
+/** The 0-based start of a 1-based line of `text`. */
+function lineStart(text: string, line: number): number {
+  let at = 0;
+  for (let i = 1; i < line; i += 1) {
+    const next = text.indexOf("\n", at);
+    if (next < 0) throw new RangeError(`the file has no line ${line}`);
+    at = next + 1;
+  }
+  return at;
+}
+
+function regionOf(raw: RawStep): StepRegion {
+  const region = raw.region;
+  if (region === undefined) throw new Error(`step "${raw.id}" has no region`);
+  if (region.kind === "all") return { kind: "all" };
+  if (region.kind === "token" && region.line !== undefined && region.column !== undefined && region.length !== undefined) {
+    return { kind: "token", line: region.line, column: region.column, length: region.length };
+  }
+  if (region.kind === "lines" && region.firstLine !== undefined && region.lastLine !== undefined && region.firstLine <= region.lastLine) {
+    return { kind: "lines", firstLine: region.firstLine, lastLine: region.lastLine };
+  }
+  throw new RangeError(`step "${raw.id}" has a region this screen cannot use`);
+}
+
+/** The text of the player's part in `source`: the token, the lines (no final line break), or the whole file without its trailing line breaks. */
+export function partOf(source: string, region: StepRegion): string {
+  if (region.kind === "all") return source.replace(/\n+$/, "");
+  if (region.kind === "token") {
+    const start = lineStart(source, region.line) + region.column;
+    return source.slice(start, start + region.length);
+  }
+  const from = lineStart(source, region.firstLine);
+  const end = lineStart(source, region.lastLine + 1);
+  return source.slice(from, end).replace(/\n$/, "");
+}
+
+/** The whole program with the player's part set to `part`: the locked text is the scaffold's, byte for byte. */
+export function programWith(source: string, region: StepRegion, part: string): string {
+  if (region.kind === "all") return source.endsWith("\n") ? `${part.replace(/\n+$/, "")}\n` : part;
+  if (region.kind === "token") {
+    const start = lineStart(source, region.line) + region.column;
+    return `${source.slice(0, start)}${part}${source.slice(start + region.length)}`;
+  }
+  const from = lineStart(source, region.firstLine);
+  const end = lineStart(source, region.lastLine + 1);
+  const block = part === "" ? "" : `${part.replace(/\n$/, "")}\n`;
+  return `${source.slice(0, from)}${block}${source.slice(end)}`;
+}
+
+/** A server-run step's own data, or null for a browser step. Anything the screen cannot use throws. */
+function serverPart(raw: RawStep): ServerPart | null {
+  if (!SERVER_KINDS.includes(raw.kind)) return null;
+  const file = raw.files[0];
+  if (file === undefined) throw new Error(`step "${raw.id}" has no file`);
+  if (raw.wrapper === undefined || raw.hints === undefined || raw.shown === undefined) throw new Error(`server step "${raw.id}" lacks its wrapper, hints or shown answer`);
+  const region = regionOf(raw);
+  let shown: string;
+  if (raw.kind === "fix") {
+    const fixed = raw.shown.files?.[0];
+    if (fixed === undefined) throw new Error(`fix step "${raw.id}" has no shown file`);
+    shown = fixed.content.replace(/\n+$/, "");
+  } else {
+    if (raw.shown.edit === undefined) throw new Error(`step "${raw.id}" has no shown edit`);
+    shown = region.kind === "lines" ? raw.shown.edit.replace(/\n$/, "") : raw.shown.edit;
+  }
+  return { wrapper: raw.wrapper, region, hints: raw.hints, symptom: raw.symptom ?? null, source: file.content, shown };
 }
 
 /** A Watch step's reference run and its per-frame lines, when the run can be replayed on the island. */
@@ -115,12 +219,12 @@ function conceptsOf(): readonly string[] {
 export function homeFarmLesson(concept: string): Lesson {
   const own = RAW.filter((raw) => raw.concept === concept);
   if (own.length === 0) throw new RangeError(`concept "${concept}" has no steps`);
-  const pegs = own.map((raw): LessonPeg => ({ id: raw.id, kind: raw.kind, browser: BROWSER_KINDS.includes(raw.kind) }));
-  const steps = own.filter((raw) => BROWSER_KINDS.includes(raw.kind)).map(stepOf);
-  return { concept, pegs, steps };
+  const pegs = own.map((raw): LessonPeg => ({ id: raw.id, kind: raw.kind }));
+  const steps = own.map(stepOf);
+  return { concept, hl: getConcept(concept as IbCode).hl, pegs, steps };
 }
 
-/** Every Home Farm concept with at least one browser step, by concept code: the lessons the island can show. */
+/** Every Home Farm concept with at least one step, by concept code: the lessons the island can show. */
 export function homeFarmLessons(): Readonly<Record<string, Lesson>> {
   const out: Record<string, Lesson> = {};
   for (const concept of conceptsOf()) {

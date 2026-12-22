@@ -1,0 +1,157 @@
+"use client";
+/**
+ * The run of a server-run lesson step on the screen (Tweak, Fix, Write): the text of the player's part (kept per step while
+ * the page is open), Run through the kit's step session, the newest result, Show me, and the session's view (hints). The
+ * session counts the wrong runs, pays the XP and holds the hints (lib/client/stepSession.ts); this hook only keeps what
+ * the screen shows:
+ * - a second press while a run is out is ignored (the plank also shows its running face and takes no press);
+ * - a reply that arrives after the player left the step changes nothing on the screen (an epoch, bumped on leaving);
+ * - Bossy acts out the reply's case 0 on the island, through the session store's stageReplay as Watch does. The engine's
+ *   frames carry no source lines, so no line is lit.
+ * A reply the screen cannot show is thrown in render, for the error page, never hidden.
+ */
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { isIslandId } from "@/components/world/islands/registry";
+import type { StepRef, StepView } from "@/lib/client/stepSession";
+import { clearRun, useSessionStore } from "@/lib/stores/session";
+import { draftOf, keepDraft } from "@/lib/ui/kit/stepDrafts";
+import { partOf, programWith, type LessonStep, type ServerPart } from "@/lib/ui/lessonSteps";
+import { useRunKitGetter } from "@/lib/ui/run/runKitContext";
+import { hasReplayStart, type Diagnostic } from "@/lib/ui/runTypes";
+import type { ResultLine } from "./LessonSheet";
+import { stepResultView } from "./stepResult";
+
+const NO_VIEW: StepView = { wrongRuns: 0, hintLevel: 0, canShowMe: false, answerShown: false, done: false };
+let replays = 0;
+
+export interface ServerStep {
+  /** The player's part: the token, the block's lines or the file. Empty for a browser step. */
+  readonly text: string;
+  readonly setText: (text: string) => void;
+  readonly running: boolean;
+  /** The newest result's lines (empty before the first run, or once Show me ran). */
+  readonly lines: readonly ResultLine[];
+  /** Whether a run has answered since the step opened. */
+  readonly ran: boolean;
+  readonly markedLine: number | null;
+  readonly diagnostics: readonly Diagnostic[];
+  /** The step is finished here: passed, or the answer shown. */
+  readonly solved: boolean;
+  /** Show me put the answer in. */
+  readonly answerShown: boolean;
+  readonly view: StepView;
+  readonly run: () => void;
+  readonly showMe: () => void;
+}
+
+interface Work {
+  readonly stepId: string;
+  readonly running: boolean;
+  readonly lines: readonly ResultLine[];
+  readonly ran: boolean;
+  readonly markedLine: number | null;
+  readonly diagnostics: readonly Diagnostic[];
+  readonly solved: boolean;
+  readonly answerShown: boolean;
+}
+
+function fresh(stepId: string): Work {
+  return { stepId, running: false, lines: [], ran: false, markedLine: null, diagnostics: [], solved: false, answerShown: false };
+}
+
+function initialText(step: LessonStep): string {
+  if (step.server === null) return "";
+  return draftOf(step.id) ?? partOf(step.server.source, step.server.region);
+}
+
+function refOf(step: LessonStep, server: ServerPart): StepRef {
+  if (step.kind !== "tweak" && step.kind !== "fix" && step.kind !== "write") throw new RangeError(`step "${step.id}" has no server kind`);
+  return { id: step.id, kind: step.kind, wrapper: server.wrapper };
+}
+
+export function useServerStep(step: LessonStep, islandId: string, saveReady: boolean): ServerStep {
+  const getKit = useRunKitGetter();
+  const server = step.server;
+  const [work, setWork] = useState<Work>(() => fresh(step.id));
+  const [typed, setTyped] = useState<{ readonly stepId: string; readonly text: string }>(() => ({ stepId: step.id, text: initialText(step) }));
+  const [failure, setFailure] = useState<Error | null>(null);
+  const active = work.stepId === step.id ? work : fresh(step.id);
+  if (work.stepId !== step.id) setWork(active);
+  const text = typed.stepId === step.id ? typed.text : initialText(step);
+  if (typed.stepId !== step.id) setTyped({ stepId: step.id, text });
+  /** Bumped when the player leaves the step: a reply that was out for the old one is dropped. */
+  const epoch = useRef(0);
+  const out = useRef(false);
+
+  // The session's view of this step (wrong runs, hints, Show me), re-read on every change the session reports. The kit
+  // exists only in the browser, so the server render reads the empty view.
+  const seenView = useRef<StepView>(NO_VIEW);
+  const subscribe = useCallback((listener: () => void): (() => void) => (server === null ? () => undefined : getKit().stepSession.subscribe(listener)), [getKit, server]);
+  const read = useCallback((): StepView => {
+    if (server === null) return NO_VIEW;
+    const next = getKit().stepSession.view(refOf(step, server));
+    const known = seenView.current;
+    const same = known.wrongRuns === next.wrongRuns && known.hintLevel === next.hintLevel && known.canShowMe === next.canShowMe && known.answerShown === next.answerShown && known.done === next.done;
+    if (!same) seenView.current = next;
+    return seenView.current;
+  }, [getKit, server, step]);
+  const view = useSyncExternalStore(subscribe, read, () => NO_VIEW);
+
+  // Leaving the step (or the screen) drops a reply still out and takes the step's replay off the island.
+  useEffect(() => {
+    epoch.current += 1;
+    out.current = false;
+    const key = `step:${step.id}`;
+    return () => {
+      epoch.current += 1;
+      if (useSessionStore.getState().stageReplay.key.startsWith(key)) clearRun();
+    };
+  }, [step.id]);
+
+  const setText = useCallback(
+    (next: string): void => {
+      keepDraft(step.id, next);
+      setTyped({ stepId: step.id, text: next });
+    },
+    [step.id],
+  );
+
+  const run = useCallback((): void => {
+    if (server === null || out.current || !saveReady) return;
+    out.current = true;
+    const mine = epoch.current;
+    const stepId = step.id;
+    setWork((w) => (w.stepId === stepId ? { ...w, running: true } : w));
+    const program = programWith(server.source, server.region, text);
+    getKit()
+      .stepSession.run(refOf(step, server), [{ name: step.fileName, content: program }])
+      .then((result) => {
+        if (epoch.current !== mine) return;
+        out.current = false;
+        if (result.kind !== "done") {
+          setWork((w) => (w.stepId === stepId ? { ...w, running: false } : w));
+          return;
+        }
+        const shown = stepResultView(result);
+        const replay = result.response.run;
+        if (replay !== null && hasReplayStart(replay) && replay.frames.length > 0 && isIslandId(islandId)) {
+          replays += 1;
+          useSessionStore.setState({ stageReplay: { run: replay, islandId, key: `step:${stepId}:${replays}`, autoplay: true } });
+        }
+        const diagnostics = result.response.status === "compile_error" ? result.response.diagnostics : [];
+        setWork((w) => (w.stepId === stepId ? { ...w, running: false, ran: true, lines: shown.lines, markedLine: shown.markedLine, diagnostics, solved: w.solved || shown.passed } : w));
+      })
+      .catch((error: unknown) => setFailure(error instanceof Error ? error : new Error(String(error))));
+  }, [getKit, islandId, saveReady, server, step, text]);
+
+  const showMe = useCallback((): void => {
+    if (server === null) return;
+    const result = getKit().stepSession.showMe(refOf(step, server));
+    if (result.kind !== "shown") return;
+    setText(server.shown);
+    setWork((w) => (w.stepId === step.id ? { ...w, lines: [], markedLine: null, diagnostics: [], solved: true, answerShown: true } : w));
+  }, [getKit, server, setText, step]);
+
+  if (failure !== null) throw failure;
+  return { text, setText, running: active.running, lines: active.lines, ran: active.ran, markedLine: active.markedLine, diagnostics: active.diagnostics, solved: active.solved, answerShown: active.answerShown, view, run, showMe };
+}

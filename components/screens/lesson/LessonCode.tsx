@@ -6,7 +6,7 @@
 import { useEffect, useRef, type ReactElement } from "react";
 import { CODE_AREA_CLASS } from "@/components/screens/kit/CodeClipboard";
 import { blankName, KIT_COPY } from "@/components/screens/kit/copy";
-import { tokenizeLine } from "@/components/screens/kit/highlight";
+import { hang, tokenizeLine } from "@/components/screens/kit/highlight";
 import styles from "@/components/screens/kit/kit.module.css";
 import { cx } from "@/lib/ui/cx";
 import type { LessonBlank } from "@/lib/ui/lessonSteps";
@@ -55,7 +55,7 @@ export function LessonCode({ fileName, code, litLine, blanks }: LessonCodeProps)
         {rows.map((pieces, index) => (
           <li key={index} className={cx(s.ln, litLine === index + 1 && s["ln-lit"])} data-line={index + 1} data-lit={litLine === index + 1 ? "true" : undefined}>
             <span className={s.no} aria-hidden="true">{index + 1}</span>
-            <code className={s.tx}>
+            <code className={s.tx} style={hang(code.split("\n")[index] ?? "")}>
               {pieces.map((piece, k) => {
                 if (piece.kind === "text") return <Tokens key={k} text={piece.text} />;
                 if (blanks === null) return <span key={k}>________</span>;

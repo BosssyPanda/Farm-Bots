@@ -160,7 +160,7 @@ describe("results sheet motion", () => {
 describe("loading veil", () => {
   const base: KitScreenProps = {
     island: { kicker: "Island 01", name: "Home Farm" },
-    objective: { objective: "Plant", hint: null, hintOpen: false, onHintToggle: () => undefined },
+    objective: { objective: "Plant", hints: [], hintsOpen: 1, onNextHint: () => undefined, hintOpen: false, onHintToggle: () => undefined },
     level: null,
     coins: null,
     crops: null,

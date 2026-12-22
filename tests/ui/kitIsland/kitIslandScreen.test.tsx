@@ -86,12 +86,14 @@ describe("the island kit screen on /dev/island/home-farm", () => {
 
   it("sends Tour and Reset view to the camera, and R resets it too", async () => {
     render(await DevIslandPage(props));
+    // A challenge that opens asks the camera for the field close-up (request 1); the kit's own requests follow it.
+    expect(selectCameraRequest(useCockpitStore.getState())).toEqual({ kind: "field", id: 1 });
     fireEvent.click(screen.getByRole("button", { name: KIT_COPY.tour }));
-    expect(selectCameraRequest(useCockpitStore.getState())).toEqual({ kind: "tour", id: 1 });
+    expect(selectCameraRequest(useCockpitStore.getState())).toEqual({ kind: "tour", id: 2 });
     fireEvent.click(screen.getByRole("button", { name: KIT_COPY.resetView }));
-    expect(selectCameraRequest(useCockpitStore.getState())).toEqual({ kind: "reset", id: 2 });
-    fireEvent.keyDown(document.body, { key: "r" });
     expect(selectCameraRequest(useCockpitStore.getState())).toEqual({ kind: "reset", id: 3 });
+    fireEvent.keyDown(document.body, { key: "r" });
+    expect(selectCameraRequest(useCockpitStore.getState())).toEqual({ kind: "reset", id: 4 });
   });
 
   it("picking a time in the Sky popover stops the day cycle, as the sample does", async () => {

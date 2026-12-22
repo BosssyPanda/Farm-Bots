@@ -1,0 +1,12 @@
+{
+  "id": "A1.1.1/watch",
+  "kind": "watch",
+  "concept": "A1.1.1",
+  "title": "Follow the Accumulator",
+  "wrapper": "strategy-body",
+  "goal": "The control unit reads each instruction and sends it to the arithmetic logic unit (ALU), which does the sums. The accumulator ac holds the result. Bossy starts on (0, 0) and plants wheat after each instruction.",
+  "field": {
+    "width": 5,
+    "height": 1
+  }
+}

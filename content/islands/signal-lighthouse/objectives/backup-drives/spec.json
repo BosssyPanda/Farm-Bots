@@ -1,0 +1,57 @@
+{
+  "id": "backup-drives",
+  "title": "Backup Drives",
+  "ib": {
+    "primary": "A1.1.7",
+    "subskills": [
+      "count the files that fit on a drive of fixed capacity",
+      "count the drives a backup needs",
+      "work out how long a copy takes at a drive speed"
+    ]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    {
+      "kind": "requiresMethod",
+      "method": "filesThatFit",
+      "params": [
+        "int[]",
+        "int"
+      ],
+      "returns": "int",
+      "caller": "harness"
+    },
+    {
+      "kind": "requiresMethod",
+      "method": "drivesNeeded",
+      "params": [
+        "int[]",
+        "int"
+      ],
+      "returns": "int",
+      "caller": "harness"
+    },
+    {
+      "kind": "requiresMethod",
+      "method": "copySeconds",
+      "params": [
+        "int",
+        "int"
+      ],
+      "returns": "int",
+      "caller": "harness"
+    }
+  ],
+  "roots": [],
+  "hints": [
+    "Keep a count of the GB used on the drive. Before you save a file, check whether the used space plus its size is still within the capacity.",
+    "filesThatFit skips a file that does not fit and goes on. drivesNeeded starts a new drive with that file and sets the used space to 0. copySeconds divides and adds 1 second when GB are left over.",
+    "public int drivesNeeded(int[] sizes, int capacity) {\n    int drives = 1;\n    int used = 0;\n    for (int i = 0; i < sizes.length; i++) {\n        if (used + sizes[i] > ________) {\n            drives++;\n            used = ________;\n        }\n        used = used + ________;\n    }\n    return drives;\n}"
+  ],
+  "starter": {
+    "fails": "fit-right"
+  },
+  "fakes": []
+}

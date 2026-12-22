@@ -1,0 +1,59 @@
+{
+  "id": "A1.1.4/predict",
+  "kind": "predict",
+  "concept": "A1.1.4",
+  "title": "Count the Hits",
+  "wrapper": "none",
+  "goal": "The method countHits counts the requests that find their address in a cache with 2 slots. The farm calls it with the requests {1, 2, 1, 3, 1, 2}.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "countHits",
+    "params": [
+      "int[]",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        1,
+        2,
+        1,
+        3,
+        1,
+        2
+      ],
+      2
+    ]
+  },
+  "question": {
+    "text": "What does countHits return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "3",
+        "value": 3,
+        "slip": "That is a cache that never forgets. This one has 2 slots, so a new copy replaces the oldest one."
+      },
+      {
+        "text": "1",
+        "value": 1
+      },
+      {
+        "text": "2",
+        "value": 2,
+        "slip": "You kept the address that was read last. This cache replaces the copy that was saved first."
+      },
+      {
+        "text": "5",
+        "value": 5,
+        "slip": "5 counts the misses. A hit is a request whose address is already in a slot of the cache."
+      }
+    ]
+  }
+}

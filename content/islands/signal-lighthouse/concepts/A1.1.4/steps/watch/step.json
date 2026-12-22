@@ -1,0 +1,12 @@
+{
+  "id": "A1.1.4/watch",
+  "kind": "watch",
+  "concept": "A1.1.4",
+  "title": "Hits and Misses",
+  "wrapper": "strategy-body",
+  "goal": "A cache keeps copies of recent addresses. Bossy plants wheat when a request finds its address in the cache, a hit. Bossy starts on (0, 0) and moves east after each of 6 requests.",
+  "field": {
+    "width": 9,
+    "height": 1
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "id": "A1.1.4/write",
+  "kind": "write",
+  "concept": "A1.1.4",
+  "title": "Look in the Cache",
+  "wrapper": "none",
+  "goal": "The method isHit looks through every slot. Write 3 lines at most inside the loop: when a slot holds address, set found to true.",
+  "hints": [
+    "Check each slot in turn. A slot is a hit when its content is the same as address.",
+    "Use an if. Its test compares cache[slot] with address, and its block sets found to true.",
+    "if (cache[slot] ________ address) { found = true; }"
+  ],
+  "features": [],
+  "maxLines": 3,
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "isHit",
+      "params": [
+        "int[]",
+        "int"
+      ],
+      "returns": "boolean",
+      "args": [
+        {
+          "kind": "int[]",
+          "length": 3,
+          "min": 4,
+          "max": 4
+        },
+        {
+          "kind": "int",
+          "min": 4,
+          "max": 4
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600,
+    "pinned": {
+      "1": {
+        "args": [
+          [
+            1,
+            2,
+            3
+          ],
+          5
+        ]
+      },
+      "2": {
+        "args": [
+          [
+            3,
+            5,
+            2
+          ],
+          2
+        ]
+      }
+    }
+  },
+  "fakes": [
+    {
+      "name": "always-found",
+      "why": "Sets found to true in every round, so an address that is not in the cache counts as a hit.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "first-slot-only",
+      "why": "Looks only at slot 0, so a copy in a later slot is missed.",
+      "fails": "matches-goal"
+    }
+  ]
+}

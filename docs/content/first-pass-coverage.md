@@ -112,13 +112,13 @@ Every Workshop challenge is several files: a fixed driver `Strategy.java` (liste
 
 | Code | Concept (our words) | Class | Gate challenge | The player writes | Status |
 |---|---|---|---|---|---|
-| A1.1.1 | The main CPU parts and how they work together | – | – | – | no lesson yet (topic added 2026-12-22) |
-| A1.1.2 | What a GPU does | – | – | – | no lesson yet (topic added 2026-12-22) |
-| A1.1.3 | How the CPU and the GPU differ (HL) | – | – | – | no lesson yet (topic added 2026-12-22) |
-| A1.1.4 | The kinds of primary memory and what each is for | – | – | – | no lesson yet (topic added 2026-12-22) |
-| A1.1.5 | The fetch, decode and execute cycle | – | – | – | no lesson yet (topic added 2026-12-22) |
-| A1.1.6 | Pipelining on several cores (HL) | – | – | – | no lesson yet (topic added 2026-12-22) |
-| A1.1.7 | Internal and external secondary storage | – | – | – | no lesson yet (topic added 2026-12-22) |
+| A1.1.1 | The main CPU parts and how they work together: ALU, control unit, registers, buses, single and multi-core processors, co-processors | A | `tiny-processor` | `alu(operation, a, b)`, `runProgram(operations, values)` and `registers(operations, values)`: a tiny processor that runs instructions | written (content:verify pending) |
+| A1.1.2 | What a GPU does: many cores, one job on much data, graphics, machine learning, simulations | A | `pixel-crew` | `countRounds(pixels, cores)`, `busyCores(pixels, cores, round)` and `brighten(pixels, amount)`: many cores share the same job | written (content:verify pending) |
+| A1.1.3 | How the CPU and the GPU differ (HL): design, cores, power, memory, working together | A | `chip-race` | `cpuTicks`, `gpuTicks`, `faster` and `teamTicks(items, steps, cpuItems)`: a CPU and a GPU compared on the same job | written (content:verify pending) |
+| A1.1.4 | The kinds of primary memory and what each is for: RAM, ROM, cache levels, registers, cache hit and miss | A | `cache-keeper` | `countHits`, `countMisses` and `accessTicks(requests, slots)`: a small cache that replaces its oldest copy | written (content:verify pending) |
+| A1.1.5 | The fetch, decode and execute cycle: registers and the 3 buses | A | `fetch-and-run` | `runMemory(memory)`, `cycles(memory)` and `acTrace(memory)`: a machine with LOAD, ADD, STORE and HALT | written (content:verify pending) |
+| A1.1.6 | Pipelining on several cores (HL): stages that overlap, cores that run in parallel | A | `assembly-line` | `cyclesWithout`, `cyclesPipelined` and `cyclesOnCores(instructions, stages, cores)`: cycles with and without a pipeline | written (content:verify pending) |
+| A1.1.7 | Internal and external secondary storage: HDD, SSD, eMMC, optical, flash, memory cards, NAS | A | `backup-drives` | `filesThatFit`, `drivesNeeded` and `copySeconds(size, speed)`: files on drives of fixed capacity | written (content:verify pending) |
 | A1.2.1 | Binary and hexadecimal numbers and converting between them and decimal | A | `ones-and-zeros` | `toBinary`, `fromBinary`, `toHex`, `fromHex` by hand | verified |
 | A1.2.2 | How binary stores numbers, text, images and sound | A | `signal-codes` | `encode(word)` and `decode(bits)` (8 bits per character) and `imageBytes(width, height, colours)` | verified |
 | A1.2.3 | Logic gates: AND, OR, NOT, NAND, NOR, XOR, XNOR | A | `signal-lamp` | `nand`, `nor`, `xor`, `xnor` from `&&`, `\|\|`, `!`, and `lampOn(dark, ship, fog)`; judged on every input | verified |

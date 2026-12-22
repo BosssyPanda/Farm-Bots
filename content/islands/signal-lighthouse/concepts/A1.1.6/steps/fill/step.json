@@ -1,0 +1,62 @@
+{
+  "id": "A1.1.6/fill",
+  "kind": "fill",
+  "concept": "A1.1.6",
+  "title": "Finish the Count",
+  "wrapper": "none",
+  "goal": "The method cyclesPipelined counts the cycles of a pipeline. Fill the blanks: the cycles of the first instruction, where the loop stops and what each later instruction adds.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "cyclesPipelined",
+    "params": [
+      "int",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      6,
+      4
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "stages"
+      ],
+      "wrong": [
+        {
+          "form": "0",
+          "reason": "0 would skip the stages that the first instruction passes. It needs 1 cycle for each stage."
+        }
+      ],
+      "otherwise": "The first instruction passes every stage, 1 cycle each. Type the name that holds the number of stages."
+    },
+    {
+      "accepted": [
+        "instructions"
+      ],
+      "wrong": [
+        {
+          "form": "stages",
+          "reason": "That repeats the loop for the stages. The loop runs once for each later instruction."
+        }
+      ],
+      "otherwise": "The loop counts the instructions after the first. Type the name of the number of instructions."
+    },
+    {
+      "accepted": [
+        "1"
+      ],
+      "wrong": [
+        {
+          "form": "stages",
+          "reason": "A later instruction does not pass every stage alone. In a pipeline it ends 1 cycle after the one before."
+        }
+      ],
+      "otherwise": "Each later instruction ends 1 cycle after the one before. How many cycles does it add?"
+    }
+  ]
+}

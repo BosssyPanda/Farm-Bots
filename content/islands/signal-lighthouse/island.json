@@ -10,6 +10,13 @@
     "signal-codes",
     "signal-lamp",
     "truth-board",
-    "wire-it-up"
+    "wire-it-up",
+    "tiny-processor",
+    "pixel-crew",
+    "chip-race",
+    "cache-keeper",
+    "fetch-and-run",
+    "assembly-line",
+    "backup-drives"
   ]
 }

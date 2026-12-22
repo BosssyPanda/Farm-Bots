@@ -1,4 +1,4 @@
-// Ported as written from the founder-approved look sample (look-samples commit 587a904, blocky/islands/harbor/living.js). Changes: D0. To re-sync: copy the file again and re-apply the named changes.
+// Ported as written from the founder-approved look sample (look-samples commit 587a904, blocky/islands/harbor/living.js). Changes: D0. D19 (unused names removed for lint, no change in behaviour). To re-sync: copy the file again and re-apply the named changes.
 // The living world of Harbor Warehouse, moved cheaply from one update(dt, t, env). Nothing here builds geometry: it only sets
 // position, rotation, scale and visibility on the groups moveParts.js built, and it allocates nothing per frame (all state is
 // plain records made once), so tools/harbor-demo-check.mjs can run it with the real world and time it.
@@ -40,7 +40,7 @@ const ROUTES = {
   7: { pts: [[19, 2.5], [16.6, 3.1], [13.4, 2.4], [10.6, 1.75], [8.2, 1.75]], speed: 0.55, hold: 5, first: 14, every: 75 },
 };
 
-export function createLiving({ parts, stage, cast, life, glows = {}, bossy, pools = null, audio = null, reduced = false, seed = 4417 }) {
+export function createLiving({ parts, cast, life, glows = {}, bossy, pools = null, audio = null, reduced = false, seed = 4417 }) {
   const rnd = mulberry32(seed);
   const amp = reduced ? 0.3 : 1;
   let cheering = false;

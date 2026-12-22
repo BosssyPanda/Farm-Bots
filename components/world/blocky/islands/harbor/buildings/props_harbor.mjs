@@ -1,4 +1,4 @@
-// Ported as written from the founder-approved look sample (look-samples commit 587a904, blocky/islands/harbor/buildings/props_harbor.js). Changes: D0. To re-sync: copy the file again and re-apply the named changes.
+// Ported as written from the founder-approved look sample (look-samples commit 587a904, blocky/islands/harbor/buildings/props_harbor.js). Changes: D0. D19 (unused names removed for lint, no change in behaviour). To re-sync: copy the file again and re-apply the named changes.
 // Harbor Warehouse (island 3): the NEW harbour props. Blocks are 0.5 m; +z is SOUTH, +x EAST; y = 0 is the first course
 // above the deck (the deck surface is the top of y = -1). Every function is (kit, at, opts = {}) and `at` is the block the
 // footprint is centred on: a w x d footprint covers cells at.x - floor(w/2) .. at.x + w - 1 - floor(w/2), same in z.
@@ -199,7 +199,7 @@ export function buoy(rawKit, at, opts = {}) {
 }
 
 // ================================================================ lobster pot 3 x 2 x 2
-export function lobsterPot(rawKit, at, opts = {}) {
+export function lobsterPot(rawKit, at) {
   const kit = wrap(rawKit);
   const { x0, cz } = frame(at, 3, 2);
   const rows = [
@@ -235,7 +235,7 @@ export function lobsterPot(rawKit, at, opts = {}) {
 }
 
 // ================================================================ anchor 5 x 3 x 2
-export function anchorProp(rawKit, at, opts = {}) {
+export function anchorProp(rawKit, at) {
   const kit = wrap(rawKit);
   const { x0, z0 } = frame(at, 5, 3);
   const zc = z0 + 1.5;
@@ -264,7 +264,7 @@ export function anchorProp(rawKit, at, opts = {}) {
 }
 
 // ================================================================ rope coil 3 x 3 x 1
-export function ropeCoil(rawKit, at, opts = {}) {
+export function ropeCoil(rawKit, at) {
   const kit = wrap(rawKit);
   const { cx, cz } = frame(at, 3, 3);
   const b = [];
@@ -339,7 +339,7 @@ export function mooringPost(rawKit, at, opts = {}) {
 }
 
 // ================================================================ sea barrel 2 x 2 x 3
-export function seaBarrel(rawKit, at, opts = {}) {
+export function seaBarrel(rawKit, at) {
   const kit = wrap(rawKit);
   const { cx, cz } = frame(at, 2, 2);
   const layers = [

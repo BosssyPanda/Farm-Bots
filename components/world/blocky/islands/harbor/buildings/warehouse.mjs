@@ -1,4 +1,4 @@
-// Ported as written from the founder-approved look sample (look-samples commit 587a904, blocky/islands/harbor/buildings/warehouse.js). Changes: D0. To re-sync: copy the file again and re-apply the named changes.
+// Ported as written from the founder-approved look sample (look-samples commit 587a904, blocky/islands/harbor/buildings/warehouse.js). Changes: D0. D19 (unused names removed for lint, no change in behaviour). To re-sync: copy the file again and re-apply the named changes.
 // The Long Warehouse of Harbor Warehouse (island 3). Blue-hour quay shed: pier-stone base, blue plaster upper walls with
 // timber framing, a 45-degree slate roof, three roller doors on the south loading side, a raised plank loading dock in front,
 // and a hayloft hoist beam out of the east gable.
@@ -138,7 +138,6 @@ export function build(rawKit, at, opts = {}) {
   const lantern = (i, y, j) => kit.lantern(X0 + i, y, ZN + j);
 
   // Wall faces. Planes: S at j = 11, N at j = 1, E at i = 24, W at i = 0. u runs along the face in local i (S, N) or j (E, W).
-  const PLANE = { S: 11, N: 1, E: 24, W: 0 };
   const cell = (side, u, y, k) => (side === 'S' ? [u, y, 10 - k] : side === 'N' ? [u, y, 1 + k] : side === 'E' ? [23 - k, y, u] : [k, y, u]);
   const put = (side, u, y, k, c) => {
     const [i, yy, j] = cell(side, u, y, k);
@@ -474,7 +473,7 @@ export function build(rawKit, at, opts = {}) {
       set(i, 9, 10, 'window'); // k = 1, j = 10
       set(i, 10, 9, 'window'); // k = 2, j = 9
     }
-  for (const [a, b] of skyCells) {
+  for (const [a] of skyCells) {
     det(a - 0.1, 10.0, 10.1, a, 10.1, 11.1, 'metal');
   }
   for (const vi of [4, 19]) {

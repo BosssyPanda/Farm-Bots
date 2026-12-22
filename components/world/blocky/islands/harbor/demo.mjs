@@ -53,7 +53,6 @@ const lin = (v) => {
 };
 const DUST = { r: lin(205), g: lin(196), b: lin(178) };
 const SPARK = srgb(0xffd054, 3.2);
-const SPLASH = srgb(0xdfeef7);
 const CONFETTI = HUE_HEX.map((h) => srgb(h, 1.15));
 const easeInOut = (t) => -(Math.cos(PI * t) - 1) / 2;
 const easeOutQuad = (t) => 1 - (1 - t) * (1 - t);
@@ -112,7 +111,6 @@ export function createHarborDemo(ctx) {
   let waveHandles = [];
   let windUntil = -1;
   let lastKnock = -1;
-  let lastTick = -1;
   let lineNow = null;
   let sizeNow = 0;
   let gold = { t0: -1, kind: 0, extra: 0 };
@@ -157,16 +155,6 @@ export function createHarborDemo(ctx) {
         x: x + (rnd() - 0.5) * 0.9, y, z: z + (rnd() - 0.5) * 0.9,
         vx: (rnd() - 0.5) * 1.2, vy: 0.9 + rnd() * 1.4, vz: (rnd() - 0.5) * 1.2,
         life: 0.8, size: 0.13, endSize: 0.02, color: SPARK, gravity: 1.2, drag: 0.5,
-      });
-    }
-  }
-  function splash(x, z) {
-    if (reduced || !pools) return;
-    for (let k = 0; k < 8; k++) {
-      pools.soft.spawn({
-        x: x + (rnd() - 0.5) * 0.7, y: -0.05, z: z + (rnd() - 0.5) * 0.9,
-        vx: (rnd() - 0.5) * 1.0, vy: 0.8 + rnd() * 0.8, vz: (rnd() - 0.5) * 1.0,
-        life: 0.7, size: 0.16, endSize: 0.05, color: SPLASH, gravity: 3.5, drag: 0.4,
       });
     }
   }
@@ -419,11 +407,6 @@ export function createHarborDemo(ctx) {
   function status(text) {
     ui?.setStatus(text, 'running');
   }
-  function phaseText() {
-    if (loaded.length === 0 && departed.length === 0 && stack.length < 6 && !loadingStarted) return `Stacking · ${stack.length} of 6`;
-    return `Loading · ${loaded.length} of 6`;
-  }
-  let loadingStarted = false;
 
   // ---- the events, one cue each ---------------------------------------------------------------------------------------------------
   function doPush(e, t, instant) {
@@ -456,21 +439,12 @@ export function createHarborDemo(ctx) {
     flyCrate(idx, from, to, t, MOTION.pop.dur, 0.25, 1, null, instant);
     if (!instant) {
       audio?.play('chain');
-      loadingStarted = true;
       ui?.setPhase(`Loading · ${loaded.length} of 6`);
     }
     popped = idx;
   }
   let popped = -1;
   let handedOut = null; // the control record of the boat the dock has just handed out
-  function lineSlots(instant, t) {
-    // every boat in `line` goes to its slot
-    for (let i = 0; i < line.length; i++) {
-      const c = boatCtl(line[i]);
-      if (c === handedOut) continue;
-      moveBoat(c, CHANNEL_X, SLOT_Z[i], 0, t, MOTION.dequeue.dur, instant);
-    }
-  }
   function doDequeue(e, t, instant) {
     handedOut = boatCtl(e.boat);
     line = e.line_after.slice();
@@ -497,9 +471,7 @@ export function createHarborDemo(ctx) {
         audio?.play('bell', { delay: 0.4 });
       }
     }
-    handedOutPending = handedOut;
   }
-  let handedOutPending = null;
   function doLoad(e, t, instant) {
     const c = boatCtl(e.boat);
     const idx = popped;
@@ -707,7 +679,6 @@ export function createHarborDemo(ctx) {
     plan = planTimes(trace, offset);
     const list = [];
     const add = (t, kind, a = 0) => list.push({ t, kind, a });
-    let departs = 0;
     for (const ev of plan.events) {
       switch (ev.kind) {
         case 'for':
@@ -734,7 +705,6 @@ export function createHarborDemo(ctx) {
           add(ev.t0, 'line', 8);
           add(ev.t0, 'load', ev.n);
           add(ev.t0 + 0.85, 'depart', ev.n);
-          departs += 1;
           break;
         default:
       }
@@ -845,7 +815,6 @@ export function createHarborDemo(ctx) {
     waveHandles = [];
     bossyFree = false;
     executed.length = 0;
-    loadingStarted = false;
     popped = -1;
     handedOut = null;
     living.cheer(false);
@@ -961,7 +930,7 @@ export function createHarborDemo(ctx) {
     if (running) {
       while (ci < cues.length && cues[ci].t <= now) {
         const c = cues[ci++];
-        c.t = c.t; // eslint-disable-line no-self-assign
+        c.t = c.t;
         fire(c, false);
       }
       driveBossy(dt);

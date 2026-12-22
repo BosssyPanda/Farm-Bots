@@ -1,4 +1,4 @@
-// Ported as written from the founder-approved look sample (look-samples commit 587a904, blocky/islands/harbor/buildings/netloft.js). Changes: D0. To re-sync: copy the file again and re-apply the named changes.
+// Ported as written from the founder-approved look sample (look-samples commit 587a904, blocky/islands/harbor/buildings/netloft.js). Changes: D0. D19 (unused names removed for lint, no change in behaviour). To re-sync: copy the file again and re-apply the named changes.
 // The Net Loft of Harbor Warehouse (island 3): a tarred timber shed on a pier-stone footing, a steep slate roof with a
 // hoist gable (hayloft hatch + hoist beam), nets draped from the eaves over the south wall, a drying rack in front
 // and a small fish rack beside it. Blue hour: two wall lanterns and one lit window.
@@ -57,7 +57,7 @@ function kegBand(kit, X, Z, cx, cz, y0, y1, r, color) {
   d(a, -a, r, a);
 }
 
-export function build(rawKit, at, opts = {}) {
+export function build(rawKit, at) {
   const kit = splitDetails(rawKit);
   const X = at.x;
   const Z = at.z;

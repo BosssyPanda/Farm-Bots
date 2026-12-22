@@ -1,4 +1,4 @@
-// Ported as written from the founder-approved look sample (look-samples commit 587a904, blocky/islands/harbor/buildings/boats.js). Changes: D0. To re-sync: copy the file again and re-apply the named changes.
+// Ported as written from the founder-approved look sample (look-samples commit 587a904, blocky/islands/harbor/buildings/boats.js). Changes: D0. D19 (unused names removed for lint, no change in behaviour). To re-sync: copy the file again and re-apply the named changes.
 // The seven boats of Harbor Warehouse (island 3): movable models as plain data, plus a picture builder.
 // Units: METRES in the models. Every box edge sits on a 0.05 m lattice. +z is the model's front (the BOW), +x is the
 // starboard side as seen from the stern... in the world +z is SOUTH, +x EAST (boats lie bow to the south).
@@ -282,7 +282,7 @@ function wheelhouse(c) {
   V.clear(-0.3, 0.55, 0.4, -0.25, 0.6, 0.45);
   V.clear(0.25, 0.55, 0.4, 0.3, 0.6, 0.45);
   if (c.extra === 'buoy') {
-    for (const [x0, x1, sx] of [[0.25, 0.3, 1], [-0.3, -0.25, -1]]) {
+    for (const [x0, x1] of [[0.25, 0.3, 1], [-0.3, -0.25, -1]]) {
       for (let r = 0; r < 4; r++)
         for (let q = 0; q < 4; q++) {
           if ((r === 1 || r === 2) && (q === 1 || q === 2)) continue;

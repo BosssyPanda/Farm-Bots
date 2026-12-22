@@ -1,4 +1,4 @@
-// Ported as written from the founder-approved look sample (look-samples commit 587a904, blocky/islands/harbor/plan.js). Changes: D0. To re-sync: copy the file again and re-apply the named changes.
+// Ported as written from the founder-approved look sample (look-samples commit 587a904, blocky/islands/harbor/plan.js). Changes: D0. D19 (unused names removed for lint, no change in behaviour). To re-sync: copy the file again and re-apply the named changes.
 // Harbor Warehouse (island 3), the ground plan: landmass, quay, channel, link, basin, paving, lanes, lamps, pines, clutter,
 // hanging buoy lamps, two islets, and every building placed where the brief says (or the nearest checked spot).
 // One block = 0.5 m. +z is SOUTH (toward the camera), +x is EAST, y = 0 is the first course above the ground; the
@@ -605,7 +605,7 @@ export function buildIsland(parts = {}, opts = {}) {
     return out.sort((a, b) => a[2] - b[2]);
   };
   // mooring posts (also the gull perches): d = 3 cells so a 2 x 2 post sits just inside the wall
-  const postCells = ringAt(3).filter(([x, z]) => z > -12);
+  const postCells = ringAt(3).filter(([, z]) => z > -12);
   const posts = bySpacing(postCells, 7, 12, 0);
   const sevenPosts = posts.length === 7 ? posts : bySpacing(postCells, 7, 8, 0);
   sevenPosts.forEach(([x, z], i) => {
@@ -619,7 +619,7 @@ export function buildIsland(parts = {}, opts = {}) {
   const crabs = bySpacing(wallCells.slice().reverse(), 5, 14, 3);
   crabs.forEach(([x, z], i) => kit.anchor(`crabSpot${i}`, x + 0.5, 1, z + 0.5));
   // bollards along the pier edge, one per eight blocks
-  const bolCells = ringAt(4).filter(([x, z]) => z > -12);
+  const bolCells = ringAt(4).filter(([, z]) => z > -12);
   const bollards = [];
   let acc = 8;
   let prev = null;
@@ -790,7 +790,6 @@ export function buildIsland(parts = {}, opts = {}) {
   kit.anchor('stage', 0, 0, 10);
   kit.anchor('bossy', -11.5, 0, 4.5);
   kit.anchor('basin', 32, 0, 0);
-  const lip = canal.lip;
   kit.anchor('fall', (fall.x0 + fall.x1) / 2, 0, fall.z0);
   kit.anchor('fallBase', (fall.x0 + fall.x1) / 2, -52, fall.z0);
   const queue = SITE.queueSlots.map((s) => ({ n: s.n, x: s.x * 2, z: s.z * 2 }));

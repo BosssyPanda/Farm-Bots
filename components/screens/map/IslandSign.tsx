@@ -33,13 +33,13 @@ function swingVariants(reduced: boolean) {
     };
   }
   return {
-    enter: (way: MapWay) => ({ opacity: 0, rotate: -way * 22, x: -way * 70, y: -150 }),
+    enter: (way: MapWay) => ({ opacity: 0, rotate: -way * 7, x: -way * 60, y: -170 }),
     rest: { opacity: 1, rotate: 0, x: 0, y: 0, transition: { default: SWING, opacity: { duration: DURATION.standard, ease: EASE.standard } } },
     leave: (way: MapWay) => ({
       opacity: 0,
-      rotate: way * 30,
-      x: way * 140,
-      y: -110,
+      rotate: way * 12,
+      x: way * 160,
+      y: -120,
       transition: { duration: DURATION.slow, ease: EASE.exit },
     }),
   };

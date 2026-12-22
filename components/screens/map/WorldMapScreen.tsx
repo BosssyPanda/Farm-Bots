@@ -9,7 +9,6 @@
  * 190 px and the two window edges so the island stays free.
  */
 import { AnimatePresence } from "motion/react";
-import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, type ReactElement } from "react";
 import type { IslandId } from "@/fixtures/engine/first-pass/types";
 import { useMapView } from "@/lib/stores/mapView";
@@ -18,7 +17,7 @@ import { useMotionPolicy } from "@/lib/ui/motionPolicy";
 import { cx } from "@/lib/ui/cx";
 import { WorldView } from "../WorldView";
 import { ArrowPlank } from "./ArrowPlank";
-import { MAP_COPY, islandLinkName } from "./copy";
+import { islandLinkName } from "./copy";
 import { FlightPicker } from "./FlightPicker";
 import { IslandRow } from "./IslandRow";
 import { IslandSign } from "./IslandSign";

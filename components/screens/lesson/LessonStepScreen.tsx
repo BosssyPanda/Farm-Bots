@@ -16,7 +16,7 @@ import { watchesAtFrame } from "@/lib/sim/watchAt";
 import { cx } from "@/lib/ui/cx";
 import styles from "@/components/screens/kit/kit.module.css";
 import type { CodeClipboardProps } from "@/components/screens/kit/CodeClipboard";
-import { FILL_RIGHT_LINE, KIT_COPY, blankLine, blanksNote, ibTag, lineRunning, linesAreYours, nextTag, predictRightLine, stepOfTotal } from "@/components/screens/kit/copy";
+import { FILL_RIGHT_LINE, KIT_COPY, blankLine, islandKicker, blanksNote, ibTag, lineRunning, linesAreYours, nextTag, predictRightLine, stepOfTotal } from "@/components/screens/kit/copy";
 import { KitScreen } from "@/components/screens/kit/KitScreen";
 import { usePanels, useSky } from "@/components/screens/kitIsland/KitIslandScreen";
 import { useClipboardInsets } from "@/components/screens/kitIsland/useClipboardInsets";
@@ -45,7 +45,7 @@ const s = styles;
 export const LIT_MS = WATCH_BEAT_MS;
 
 export interface LessonStepScreenProps {
-  readonly island: { readonly id: string; readonly name: string };
+  readonly island: { readonly id: string; readonly name: string; readonly order: number };
   readonly lesson: Lesson;
   /** ?step=, a browser step id of the lesson; null opens the first one not done. */
   readonly stepParam: string | null;
@@ -396,7 +396,7 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
   return (
     <div ref={root} data-kit-island={island.id} data-lesson-step={step.id} data-watch-now={watchNow.length === 0 ? undefined : JSON.stringify(Object.fromEntries(watchNow))}>
       <KitScreen
-        island={{ kicker: KIT_COPY.islandKicker, name: island.name }}
+        island={{ kicker: islandKicker(island.order), name: island.name }}
         objective={{
           objective: step.goal,
           hints: server?.hints ?? [],

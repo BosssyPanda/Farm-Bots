@@ -5,10 +5,11 @@ import IslandPage, { dynamicParams, generateMetadata, generateStaticParams } fro
 import { SHELL_COPY } from "@/components/screens/copy";
 import { ISLAND_COPY } from "@/components/screens/island/copy";
 import { IslandScreen } from "@/components/screens/island/IslandScreen";
-import { KIT_COPY } from "@/components/screens/kit/copy";
+import { KIT_COPY, islandKicker } from "@/components/screens/kit/copy";
 import { KIT_ISLAND_COPY } from "@/components/screens/kitIsland/copy";
 import styles from "@/components/screens/shell.module.css";
 import { useCockpitStore } from "@/lib/stores/cockpit";
+import { INTRO_COPY } from "@/lib/ui/islandIntro";
 import { setTestKit } from "./lib/kitMock";
 import { ISLAND_IDS, getIsland, resetAvailability, setPlayable } from "./lib/registryMock";
 import { fakeSaveStore, freshSave, kitWithStore, snapshotOf, withConcept, withObjective } from "./lib/runFixtures";
@@ -41,6 +42,7 @@ beforeEach(() => {
 afterEach(() => {
   resetShellState();
   resetAvailability();
+  vi.unstubAllEnvs();
 });
 
 const paramsOf = (id: string): { params: Promise<{ id: string }> } => ({ params: Promise.resolve({ id }) });
@@ -78,8 +80,45 @@ describe("/island/home-farm: the Foreman's kit on the live kit (Update 5)", () =
   });
 });
 
-describe("a coming-soon island (every island but Home Farm today)", () => {
+describe("which islands open: decided on the server, from the deployment", () => {
+  const live = (id: string) => ({ ...paramsOf(id), searchParams: Promise.resolve({}) });
+
+  it("on the production deployment (VERCEL_ENV exactly production) Market Town, whose island.json says live false, stays coming soon: no kit", async () => {
+    vi.stubEnv("VERCEL_ENV", "production");
+    const { container } = renderWithLiveKit(await IslandPage(live("market-town")));
+    expect(screen.getByText(ISLAND_COPY.comingSoon)).toBeInTheDocument();
+    expect(container.querySelector("[data-kit-island]")).toBeNull();
+  });
+
+  it("on production Home Farm (live true) still opens: its greeting is up, and it is not coming soon", async () => {
+    vi.stubEnv("VERCEL_ENV", "production");
+    renderWithLiveKit(await IslandPage(live("home-farm")));
+    expect(screen.queryByText(ISLAND_COPY.comingSoon)).toBeNull();
+    expect(screen.getByRole("dialog", { name: INTRO_COPY.speaker })).toBeInTheDocument();
+  });
+
+  it.each([["development", undefined], ["a preview", "preview"], ["a local build", ""]])("in %s Market Town opens the kit, named from its own data, with its own lesson and no greeting", async (_where, env) => {
+    if (env !== undefined) vi.stubEnv("VERCEL_ENV", env);
+    const { container } = renderWithLiveKit(await IslandPage(live("market-town")));
+    expect(screen.queryByText(ISLAND_COPY.comingSoon)).toBeNull();
+    const kit = container.querySelector<HTMLElement>('[data-kit-island="market-town"]');
+    if (kit === null) throw new Error("no kit over Market Town");
+    expect(within(kit).getAllByText("Market Town").length).toBeGreaterThan(0);
+    expect(within(kit).getAllByText(islandKicker(2)).length).toBeGreaterThan(0);
+    expect(kit).toHaveAttribute("data-lesson-step", expect.stringMatching(/^B2\.2\.2\//));
+    expect(screen.queryByRole("dialog", { name: INTRO_COPY.speaker })).toBeNull();
+  });
+
+  it("an island with no game screen stays coming soon everywhere, a preview included", async () => {
+    vi.stubEnv("VERCEL_ENV", "preview");
+    render(await IslandPage(paramsOf("harbor-warehouse")));
+    expect(screen.getByText(ISLAND_COPY.comingSoon)).toBeInTheDocument();
+  });
+});
+
+describe("a coming-soon island", () => {
   it("shows only its name, its goal in quotes, Coming soon and a link back to the map, under the FIXTURE chip", async () => {
+    vi.stubEnv("VERCEL_ENV", "production");
     render(await IslandPage(paramsOf("market-town")));
     const main = screen.getByRole("main");
     const card = within(main).getByRole("region", { name: "Market Town" });
@@ -103,8 +142,8 @@ describe("a coming-soon island (every island but Home Farm today)", () => {
 
 describe("the full island screen, as a playable island without a kit screen shows it", () => {
   it("is what /island/<id> shows for a playable island the kit gate does not hold", async () => {
-    setPlayable("market-town");
-    render(await IslandPage(paramsOf("market-town")));
+    setPlayable("observatory");
+    render(await IslandPage(paramsOf("observatory")));
     expect(screen.getByRole("region", { name: ISLAND_COPY.concepts })).toBeInTheDocument();
     expect(screen.queryByText(ISLAND_COPY.comingSoon)).toBeNull();
   });
@@ -181,8 +220,8 @@ describe("the full island screen, as a playable island without a kit screen show
   });
 
   it("opens the column as a drawer below 1440 px with the Concepts button, and Escape closes it", async () => {
-    setPlayable("market-town");
-    render(await IslandPage(paramsOf("market-town")));
+    setPlayable("observatory");
+    render(await IslandPage(paramsOf("observatory")));
     const toggle = screen.getByRole("button", { name: ISLAND_COPY.concepts });
     const column = screen.getByRole("region", { name: ISLAND_COPY.concepts });
     expect(toggle).toHaveAttribute("aria-expanded", "false");

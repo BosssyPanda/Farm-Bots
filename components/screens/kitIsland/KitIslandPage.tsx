@@ -5,7 +5,8 @@
  * of them, read here on the server (lib/ui/kitChallenges.ts); on /dev/island/[id] the ones the FIXTURE kit can
  * answer (lib/ui/kit/fixtureChallenges.ts). The kit opens the one ?challenge= names, else the first not yet
  * passed (useOpenChallenge). kitKind is the kit the route's provider hands out: "live" or "fixture". A server
- * component; the kit is a client child, given only plain data.
+ * component; the kit is a client child, given only plain data. The live page also hands over the lessons of this island and no
+ * other (lib/ui/islandLessons.ts).
  */
 import type { ReactElement } from "react";
 import { AppShell } from "@/components/screens/AppShell";
@@ -16,13 +17,15 @@ import { fixtureChallenges } from "@/lib/ui/kit/fixtureChallenges";
 import { kitChallenges } from "@/lib/ui/kitChallenges";
 import { kitFontVariable } from "@/lib/ui/kitFont";
 import type { RunKitKind } from "@/lib/ui/run/runKit";
-import { homeFarmLessons, type Lesson } from "@/lib/ui/lessonSteps";
+import type { Lesson } from "@/lib/ui/lessonSteps";
 import { KitIslandRoot } from "./KitIslandRoot";
 
 export interface KitIslandPageProps {
   readonly island: IslandEntry;
   /** The kit the route's provider hands out. */
   readonly kitKind: RunKitKind;
+  /** The island's lessons by concept code, read on the server for this island only (lib/ui/islandLessons.ts); the dev pages hold none. */
+  readonly lessons?: Readonly<Record<string, Lesson>>;
   /** The page's ?challenge= value, or null when there is none. */
   readonly challengeParam?: string | null;
   /** The page's ?step= value (a lesson step id), or null. */
@@ -36,10 +39,9 @@ function challengesFor(island: IslandEntry, kitKind: RunKitKind): readonly KitCh
   return kitKind === "live" ? kitChallenges(island.id) : fixtureChallenges(island.id);
 }
 
-export function KitIslandPage({ island, kitKind, challengeParam = null, stepParam = null, arrangement }: KitIslandPageProps): ReactElement {
+export function KitIslandPage({ island, kitKind, lessons = {}, challengeParam = null, stepParam = null, arrangement }: KitIslandPageProps): ReactElement {
   const challenges = challengesFor(island, kitKind);
   if (challenges.length === 0) throw new Error(`island "${island.id}" has no challenges for the kit to hold`);
-  const lessons: Readonly<Record<string, Lesson>> = kitKind === "live" && island.id === "home-farm" ? homeFarmLessons() : {};
   return (
     <AppShell world topBar={false} worldInsets="screen" arrangement={arrangement}>
       <div className={kitFontVariable}>

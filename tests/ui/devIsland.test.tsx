@@ -5,7 +5,7 @@ import DevIslandPage, { dynamicParams, generateMetadata, generateStaticParams } 
 import { arrangementParam } from "@/components/screens/arrangement";
 import { SHELL_COPY } from "@/components/screens/copy";
 import { ISLAND_COPY } from "@/components/screens/island/copy";
-import { KIT_COPY } from "@/components/screens/kit/copy";
+import { KIT_COPY, islandKicker } from "@/components/screens/kit/copy";
 import { KIT_ISLAND_COPY } from "@/components/screens/kitIsland/copy";
 import { islandAvailability } from "@/lib/ui/availability";
 import { ISLAND_IDS, getIsland, resetAvailability } from "./lib/registryMock";
@@ -65,7 +65,7 @@ describe("/dev/island/[id], the private full island screen", () => {
     const kit = container.querySelector<HTMLElement>('[data-kit-island="home-farm"] [data-kit-root]');
     if (kit === null) throw new Error("no kit over the island");
     expect(within(kit).getByText("Home Farm")).toBeInTheDocument();
-    expect(within(kit).getByText(KIT_COPY.islandKicker)).toBeInTheDocument();
+    expect(within(kit).getByText(islandKicker(1))).toBeInTheDocument();
     const clipboard = screen.getByRole("complementary", { name: "Strategy.java" });
     expect(within(clipboard).getByText(KIT_ISLAND_COPY.fixtureTag)).toBeInTheDocument();
     expect(within(clipboard).getByRole("status")).toHaveTextContent(KIT_ISLAND_COPY.statusReady);
@@ -73,27 +73,27 @@ describe("/dev/island/[id], the private full island screen", () => {
     expect(screen.getByTestId("world-stage")).toBeInTheDocument();
   });
 
-  it("shows the full screen for any other island, coming soon or not: the bar and the Concepts column in the left slot", async () => {
-    expect(islandAvailability(getIsland("market-town"))).toBe("coming-soon");
-    const { container } = render(await DevIslandPage(propsOf("market-town")));
+  it("shows the full screen for any island without a game screen, coming soon or not: the bar and the Concepts column in the left slot", async () => {
+    expect(islandAvailability(getIsland("harbor-warehouse"), [])).toBe("coming-soon");
+    const { container } = render(await DevIslandPage(propsOf("harbor-warehouse")));
     const banner = screen.getByRole("banner");
     expect(within(banner).getByText(ISLAND_COPY.devPage)).toBeInTheDocument();
     expect(within(banner).getByText(SHELL_COPY.fixtureChip)).toBeInTheDocument();
     const slot = container.querySelector<HTMLElement>('[data-slot="left"]');
     if (!slot) throw new Error("no left slot");
-    expect(within(slot).getByRole("heading", { level: 1, name: "Market Town" })).toBeInTheDocument();
+    expect(within(slot).getByRole("heading", { level: 1, name: "Harbor Warehouse" })).toBeInTheDocument();
     expect(within(slot).getByRole("region", { name: ISLAND_COPY.concepts })).toBeInTheDocument();
     expect(screen.queryByText(ISLAND_COPY.comingSoon)).toBeNull();
     expect(container.querySelector(".ds")).toHaveAttribute("data-arrangement", "docked");
   });
 
   it("takes ?arrangement=floating or docked, and refuses anything else instead of ignoring it", async () => {
-    const { container } = render(await DevIslandPage(propsOf("market-town", { arrangement: "floating" })));
+    const { container } = render(await DevIslandPage(propsOf("harbor-warehouse", { arrangement: "floating" })));
     expect(container.querySelector(".ds")).toHaveAttribute("data-arrangement", "floating");
     expect(arrangementParam(undefined)).toBeUndefined();
     expect(arrangementParam("docked")).toBe("docked");
     expect(() => arrangementParam("stacked")).toThrow(RangeError);
     expect(() => arrangementParam(["floating", "docked"])).toThrow(RangeError);
-    await expect(DevIslandPage(propsOf("market-town", { arrangement: "sideways" }))).rejects.toThrow(RangeError);
+    await expect(DevIslandPage(propsOf("harbor-warehouse", { arrangement: "sideways" }))).rejects.toThrow(RangeError);
   });
 });

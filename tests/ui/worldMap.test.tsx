@@ -53,6 +53,7 @@ beforeEach(() => {
 afterEach(() => {
   resetShellState();
   resetAvailability();
+  vi.unstubAllEnvs();
   camera.calls.length = 0;
 });
 
@@ -65,7 +66,11 @@ const worldView = (): HTMLElement => {
   return view;
 };
 
-describe("/map, with every island but Home Farm coming soon (today's ruling; Home Farm opened by Update 5)", () => {
+describe("/map on the production deployment, with every island but Home Farm coming soon (Market Town's island.json says live false)", () => {
+  beforeEach(() => {
+    vi.stubEnv("VERCEL_ENV", "production");
+  });
+
   it("lists the 9 islands in unlock order; only Home Farm is enterable, the rest show a lock, a Coming soon tag and no href", () => {
     render(<MapPage />);
     const links = islandLinks();
@@ -153,6 +158,20 @@ describe("/map progress, read from the save store", () => {
   });
 });
 
+describe("/map in development and previews, where an island with a game screen opens", () => {
+  it.each([["development", undefined], ["a preview", "preview"]])("in %s Home Farm and Market Town are enterable, the other 7 stay coming soon", (_where, env) => {
+    if (env !== undefined) vi.stubEnv("VERCEL_ENV", env);
+    render(<MapPage />);
+    const links = islandLinks();
+    expect(links[0]).toHaveAttribute("href", "/island/home-farm");
+    expect(links[1]).toHaveAttribute("href", "/island/market-town");
+    for (const link of links.slice(2)) {
+      expect(link).not.toHaveAttribute("href");
+      expect(within(link).getByText(MAP_COPY.comingSoonTag)).toBeInTheDocument();
+    }
+  });
+});
+
 describe("/map with playable islands", () => {
   it("links each to its island view, marks the suggested one Next and tags the HL ones", () => {
     setPlayable(...ISLAND_IDS);
@@ -171,6 +190,7 @@ describe("/map with playable islands", () => {
   });
 
   it("never marks a coming-soon island Next, even when the progress suggests it", () => {
+    vi.stubEnv("VERCEL_ENV", "production");
     const homeMastered = islandConceptCodes("home-farm").reduce((next, code) => withConcept(next, code, { mastered: true }), freshSave());
     setTestKit(kitWithStore(fakeSaveStore(snapshotOf(homeMastered))));
     render(<MapPage />);

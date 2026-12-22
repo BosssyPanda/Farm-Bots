@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { homeFarmLessons, partOf, programWith, type LessonStep } from "@/lib/ui/lessonSteps";
+import { islandLessons } from "@/lib/ui/islandLessons";
+import { partOf, programWith, type LessonStep } from "@/lib/ui/lessonSteps";
 
-const STEPS: readonly LessonStep[] = Object.values(homeFarmLessons()).flatMap((lesson) => lesson.steps);
+const HOME_FARM = await islandLessons("home-farm");
+const STEPS: readonly LessonStep[] = Object.values(HOME_FARM).flatMap((lesson) => lesson.steps);
 const SERVER = STEPS.filter((step) => step.server !== null);
 
 describe("every Home Farm step loads", () => {
@@ -11,7 +13,7 @@ describe("every Home Farm step loads", () => {
     expect(SERVER.filter((s) => s.kind === "tweak")).toHaveLength(12);
     expect(SERVER.filter((s) => s.kind === "fix")).toHaveLength(2);
     expect(SERVER.filter((s) => s.kind === "write")).toHaveLength(12);
-    for (const lesson of Object.values(homeFarmLessons())) expect(lesson.pegs.map((p) => p.id)).toEqual(lesson.steps.map((s) => s.id));
+    for (const lesson of Object.values(HOME_FARM)) expect(lesson.pegs.map((p) => p.id)).toEqual(lesson.steps.map((s) => s.id));
   });
 
   it("every server step has a valid region inside its file, and the hints it needs", () => {

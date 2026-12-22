@@ -2,7 +2,8 @@
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LessonStepScreen } from "@/components/screens/lesson/LessonStepScreen";
-import { homeFarmLesson } from "@/lib/ui/lessonSteps";
+import { islandLessons } from "@/lib/ui/islandLessons";
+import type { Lesson } from "@/lib/ui/lessonSteps";
 import { createFixtureKit, type FixtureKit } from "@/lib/ui/run/kit";
 import { setMotionOverride } from "@/lib/stores/settings";
 import { useSessionStore } from "@/lib/stores/session";
@@ -16,6 +17,8 @@ vi.mock("@/components/world/islands/registry", () => import("./lib/registryMock"
 vi.mock("@/lib/ui/run/kit", async (importOriginal) => (await import("./lib/kitMock")).kitModule(importOriginal));
 vi.mock("@monaco-editor/react", () => ({ loader: { config: vi.fn(), init: vi.fn(() => new Promise(() => undefined)) } }));
 
+const HOME_FARM = await islandLessons("home-farm");
+const homeFarmLesson = (concept: string): Lesson => HOME_FARM[concept] as Lesson;
 const LESSON = homeFarmLesson("B1.1.1");
 const TWEAK = "B1.1.1/tweak";
 const WRITE = "B1.1.1/write";
@@ -24,7 +27,7 @@ const FIX = "B2.3.3/fix";
 let kit: FixtureKit;
 
 function show(stepId: string, concept = stepId.split("/")[0]!, onChallenge: () => void = () => undefined) {
-  return render(<LessonStepScreen island={{ id: "home-farm", name: "Home Farm" }} lesson={homeFarmLesson(concept)} stepParam={stepId} onChallenge={onChallenge} challengeTitle="First Sprout" />);
+  return render(<LessonStepScreen island={{ id: "home-farm", name: "Home Farm", order: 1 }} lesson={homeFarmLesson(concept)} stepParam={stepId} onChallenge={onChallenge} challengeTitle="First Sprout" />);
 }
 
 const plank = () => document.querySelector<HTMLElement>('[data-kit-part="run"] button') as HTMLElement;

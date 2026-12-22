@@ -1,12 +1,12 @@
 "use client";
 /**
- * What the island kit shows on Home Farm (founder answer line 176): before a challenge, the lesson of the concept it
+ * What the island kit shows on an island with lessons (founder answer line 176): before a challenge, the lesson of the concept it
  * teaches, while that concept's browser steps (Watch, Predict, Fill) are not all done. At the start that is the concept of
  * the next challenge the player has not passed (lib/ui/kit/lessonChoice.ts); a finished concept opens on its challenge. The
  * lesson's last plank, Challenge, opens the island's challenges. After a passed challenge, Next challenge hands over to the
  * next one's lesson when it has unfinished steps (onBeforeNext), else opens it in place as before. A ?challenge= opens that
- * challenge directly, and ?step= opens that step's lesson. Every other island, and the dev page, has no lessons and shows
- * the challenges at once. Once a lesson screen is up it stays until Challenge, so finishing the last step does not swap the
+ * challenge directly, and ?step= opens that step's lesson. An island with no lessons, and the dev page, shows the challenges
+ * at once. Once a lesson screen is up it stays until Challenge, so finishing the last step does not swap the
  * screen away from under the player.
  */
 import { useCallback, useState, type ReactElement } from "react";

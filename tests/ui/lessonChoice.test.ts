@@ -3,10 +3,10 @@ import walk331 from "@/content/islands/home-farm/concepts/B2.3.1/concept.json";
 import type { KitChallenge } from "@/lib/ui/kit/challenge";
 import { challengeAfterLesson, lessonBefore, lessonDone, nextUnpassed, openingLesson } from "@/lib/ui/kit/lessonChoice";
 import { kitChallenges } from "@/lib/ui/kitChallenges";
-import { homeFarmLesson, homeFarmLessons } from "@/lib/ui/lessonSteps";
+import { islandLessons } from "@/lib/ui/islandLessons";
 
 const CHALLENGES = kitChallenges("home-farm");
-const LESSONS = homeFarmLessons();
+const LESSONS = await islandLessons("home-farm");
 const idOf = (id: string): KitChallenge => CHALLENGES.find((c) => c.id === id) as KitChallenge;
 const doneAll = (concept: string): Record<string, { done: boolean; skipped: string | null }> =>
   Object.fromEntries((LESSONS[concept]?.steps ?? []).map((s) => [s.id, { done: true, skipped: null }]));
@@ -23,7 +23,7 @@ describe("home farm lessons", () => {
     }
   });
   it("B2.3.1's walk is unchanged: the step file's order matches its concept.json", () => {
-    expect(homeFarmLesson("B2.3.1").pegs.map((p) => p.id)).toEqual(walk331.steps.map((s) => `B2.3.1/${s}`));
+    expect(LESSONS["B2.3.1"]!.pegs.map((p) => p.id)).toEqual(walk331.steps.map((s) => `B2.3.1/${s}`));
   });
   it("every challenge's concept has a lesson", () => {
     for (const challenge of CHALLENGES) expect(LESSONS[challenge.ib.primary], challenge.id).toBeDefined();

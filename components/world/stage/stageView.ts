@@ -7,7 +7,7 @@
  */
 import { BLOCKY_SCENES } from "@/components/world/islands/blockyScenes";
 import { getIsland, isIslandId, type IslandId } from "@/components/world/islands/registry";
-import { islandAvailability } from "@/lib/ui/availability";
+import { islandAvailability, type OpenIslands } from "@/lib/ui/availability";
 
 /** "blocky": the approved block world (components/world/host); "placeholder": the stand-in primitives. */
 export type IslandLook = "blocky" | "placeholder";
@@ -46,13 +46,16 @@ function islandAfter(pathname: string, prefix: string): IslandId | null {
 }
 
 /**
- * The play side's gate (lib/ui/availability.ts): an island whose kit screen runs real code (today Home Farm) opens
- * while the registry still says coming-soon; the registry's look and availability stay as they are.
+ * The play side's gate (lib/ui/availability.ts): an island with a game screen is playable when the server's `open` list holds
+ * it (the server decided that from the deployment, lib/ui/openIslands.ts; the browser never does); the registry's look and
+ * availability stay as they are.
  */
-const playableOnPlayerRoutes = (id: IslandId): boolean => islandAvailability(getIsland(id)) === "playable";
+export const playableIn =
+  (open: OpenIslands) =>
+  (id: IslandId): boolean =>
+    islandAvailability(getIsland(id), open) === "playable";
 
-/** `playable` defaults to the play side's gate; tests pass their own to reach other cases. */
-export function stageViewFor(pathname: string, playable: (id: IslandId) => boolean = playableOnPlayerRoutes): StageView {
+export function stageViewFor(pathname: string, playable: (id: IslandId) => boolean): StageView {
   if (pathname === MAP_ROUTE) return MAP_STAGE;
   const devIsland = islandAfter(pathname, DEV_ISLAND_ROUTE_PREFIX);
   if (devIsland !== null) return { kind: "island", id: devIsland, look: lookOf(devIsland, true) };

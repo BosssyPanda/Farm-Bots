@@ -39,7 +39,7 @@ function lessonOf(...steps: readonly LessonStep[]): Lesson {
 
 function show(steps: readonly LessonStep[], stepId: string, challengeTitle = "First Sprout") {
   return render(
-    <LessonStepScreen island={{ id: "home-farm", name: "Home Farm" }} lesson={lessonOf(...steps)} stepParam={stepId} onChallenge={() => undefined} challengeTitle={challengeTitle} />,
+    <LessonStepScreen island={{ id: "home-farm", name: "Home Farm", order: 1 }} lesson={lessonOf(...steps)} stepParam={stepId} onChallenge={() => undefined} challengeTitle={challengeTitle} />,
   );
 }
 
@@ -122,7 +122,7 @@ describe("the tags on the lesson sign (founder, 2026-12-22)", () => {
     expect(lessonTag?.closest('[role="group"][aria-label="Lesson steps"]')).not.toBeNull();
   });
   it("a Higher Level concept reads HL", () => {
-    render(<LessonStepScreen island={{ id: "home-farm", name: "Home Farm" }} lesson={{ ...lessonOf(PREDICT), hl: true }} stepParam={PREDICT.id} onChallenge={() => undefined} challengeTitle="x" />);
+    render(<LessonStepScreen island={{ id: "home-farm", name: "Home Farm", order: 1 }} lesson={{ ...lessonOf(PREDICT), hl: true }} stepParam={PREDICT.id} onChallenge={() => undefined} challengeTitle="x" />);
     expect(document.querySelector('[data-kit-part="ibTag"]')?.textContent).toBe("IB B2.3.1 · HL");
   });
 });
@@ -130,7 +130,7 @@ describe("the tags on the lesson sign (founder, 2026-12-22)", () => {
 describe("the Challenge mini button on a lesson reached from a challenge", () => {
   it("goes straight back, and only shows when the Lesson button brought the player", () => {
     const onChallenge = vi.fn();
-    const props = { island: { id: "home-farm", name: "Home Farm" }, lesson: lessonOf(PREDICT, FILL), stepParam: PREDICT.id, onChallenge, challengeTitle: "First Sprout" } as const;
+    const props = { island: { id: "home-farm", name: "Home Farm", order: 1 }, lesson: lessonOf(PREDICT, FILL), stepParam: PREDICT.id, onChallenge, challengeTitle: "First Sprout" } as const;
     const { unmount } = render(<LessonStepScreen {...props} />);
     expect(screen.queryByRole("button", { name: "Challenge" })).toBeNull();
     unmount();

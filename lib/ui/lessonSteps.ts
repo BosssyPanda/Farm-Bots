@@ -1,7 +1,8 @@
 /**
- * The lesson steps the island kit shows (all six kinds of every Home Farm concept that has them), read from backend's generated step
- * file (lib/content/steps/home-farm.generated.json), which holds every step in walk order, each naming its concept. For server components only, as
- * kitChallenges.ts is: the file holds every step's answer key, so it stays out of the browser bundle, and the page hands
+ * The lesson steps the island kit shows (all six kinds of every concept that has them), built from the raw steps of backend's generated
+ * step file of ONE island (lib/content/steps/<island>.generated.json, read by lib/ui/islandLessons.ts), which holds every step in walk
+ * order, each naming its concept. For server components only, as kitChallenges.ts is: the file holds every step's answer key, so it
+ * stays out of the browser bundle (this module holds no file itself), and the page hands
  * the screen plain data (only the key parts the screen needs: Predict's right choice, Watch's lit lines). Anything the
  * screen cannot use throws, never guessed.
  */
@@ -9,7 +10,6 @@ import { hasReplayStart, type ReplayRunPart, type RunPart } from "@/lib/ui/runTy
 import { getConcept } from "@/lib/ui/concepts";
 import type { Wrapper } from "@/lib/runner/contract";
 import type { IbCode } from "@/fixtures/engine/first-pass/types";
-import stepsJson from "@/lib/content/steps/home-farm.generated.json";
 
 export type LessonKind = "watch" | "predict" | "fill" | "tweak" | "fix" | "write";
 
@@ -88,7 +88,8 @@ export interface Lesson {
   readonly steps: readonly LessonStep[];
 }
 
-interface RawStep {
+/** One step as the generated file has it (lib/content/steps/<island>.generated.json). */
+export interface RawStep {
   readonly id: string;
   readonly kind: LessonKind;
   readonly concept: string;
@@ -105,7 +106,6 @@ interface RawStep {
   readonly key?: { readonly choice?: number; readonly lines?: readonly ({ readonly file: string; readonly line: number } | null)[]; readonly run?: unknown };
 }
 
-const RAW: readonly RawStep[] = (stepsJson as unknown as { steps: readonly RawStep[] }).steps;
 const SERVER_KINDS: readonly LessonKind[] = ["tweak", "fix", "write"];
 
 function stepOf(raw: RawStep): LessonStep {
@@ -211,24 +211,24 @@ function watchRun(raw: RawStep): Pick<LessonStep, "run" | "frameLines"> {
 }
 
 /** The concepts that have steps, in the order the step file first names them. */
-function conceptsOf(): readonly string[] {
-  return [...new Set(RAW.map((raw) => raw.concept))];
+function conceptsOf(raws: readonly RawStep[]): readonly string[] {
+  return [...new Set(raws.map((raw) => raw.concept))];
 }
 
-/** The lesson of one concept of Home Farm: its steps in the file's walk order. Throws for a concept with no steps. */
-export function homeFarmLesson(concept: string): Lesson {
-  const own = RAW.filter((raw) => raw.concept === concept);
+/** The lesson of one concept of an island: its steps in the file's walk order. Throws for a concept with no steps. */
+export function lessonOf(raws: readonly RawStep[], concept: string): Lesson {
+  const own = raws.filter((raw) => raw.concept === concept);
   if (own.length === 0) throw new RangeError(`concept "${concept}" has no steps`);
   const pegs = own.map((raw): LessonPeg => ({ id: raw.id, kind: raw.kind }));
   const steps = own.map(stepOf);
   return { concept, hl: getConcept(concept as IbCode).hl, pegs, steps };
 }
 
-/** Every Home Farm concept with at least one step, by concept code: the lessons the island can show. */
-export function homeFarmLessons(): Readonly<Record<string, Lesson>> {
+/** Every concept of an island with at least one step, by concept code: the lessons the island can show. */
+export function lessonsOf(raws: readonly RawStep[]): Readonly<Record<string, Lesson>> {
   const out: Record<string, Lesson> = {};
-  for (const concept of conceptsOf()) {
-    const lesson = homeFarmLesson(concept);
+  for (const concept of conceptsOf(raws)) {
+    const lesson = lessonOf(raws, concept);
     if (lesson.steps.length > 0) out[concept] = lesson;
   }
   return out;

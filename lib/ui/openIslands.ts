@@ -1,0 +1,28 @@
+/**
+ * The islands a player may enter on this deployment, for SERVER code only (AppShell, the map page, the island
+ * pages): it reads VERCEL_ENV, which the browser does not have, so a browser caller would see "not production"
+ * and open everything. The result is plain data (`OpenIslands`) that the server hands down to the client parts
+ * (the world stage). The rule is lib/ui/availability.ts; the `live` flags come from the slim generated registry
+ * (lib/content/registry.generated.json, from each content/islands/<id>/island.json, which stays as it is).
+ * tests/ui/openIslands.test.ts keeps client modules from importing this file.
+ */
+import { KIT_ISLAND_IDS } from "@/components/screens/kitIsland/kitIslands";
+import type { IslandId } from "@/fixtures/engine/first-pass/types";
+import registryJson from "@/lib/content/registry.generated.json";
+import { openKitIslands, type OpenIslands } from "./availability";
+
+interface RegistryIsland {
+  readonly id: string;
+  readonly live: boolean;
+}
+
+const REGISTRY_ISLANDS: readonly RegistryIsland[] = (registryJson as unknown as { islands: readonly RegistryIsland[] }).islands;
+
+/** The deployment's environment variables, as process.env gives them. */
+export type DeploymentEnv = Readonly<Record<string, string | undefined>>;
+
+/** The islands with a game screen that are open here (see availability.ts). Throws for a game-screen island the registry lacks. */
+export function openIslandIds(env: DeploymentEnv = process.env, registry: readonly RegistryIsland[] = REGISTRY_ISLANDS): OpenIslands {
+  const live = new Map(registry.map((island) => [island.id, island.live === true]));
+  return openKitIslands(KIT_ISLAND_IDS, { production: env.VERCEL_ENV === "production", live: (id: IslandId) => live.get(id) });
+}

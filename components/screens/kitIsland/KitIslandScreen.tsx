@@ -18,7 +18,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from "react";
 import { CODE_AREA_CLASS, CodeLines, type CodeClipboardProps } from "@/components/screens/kit/CodeClipboard";
-import { KIT_COPY } from "@/components/screens/kit/copy";
+import { islandKicker } from "@/components/screens/kit/copy";
 import { KitScreen, type KitScreenProps } from "@/components/screens/kit/KitScreen";
 import type { SkyPlateProps } from "@/components/screens/kit/Plates";
 import type { PlayerFile } from "@/fixtures/engine/first-pass/types";
@@ -246,7 +246,7 @@ function screenProps({ model, run, panels, code, sky, muted, results, onNext, bo
   if (ticket === null) throw new Error("the island kit screen has no objective to show");
   const plank = results.celebrating ? CELEBRATION_PLANK : plankOf(model);
   return {
-    island: { kicker: KIT_COPY.islandKicker, name: model.island.name },
+    island: { kicker: islandKicker(model.island.order), name: model.island.name },
     objective: { objective: ticket.sign, hints: ticket.hints, hintsOpen: ladder.open, onNextHint: ladder.next, hintOpen: panels.hintOpen, onHintToggle: panels.toggleHint, onLesson },
     level: model.level,
     coins: model.coins,

@@ -3,9 +3,13 @@
  * Words marked SAMPLE are copied from the approved sample, look-samples commit 6362a5d (index.html and
  * shared/ui.js); words marked APPROVED name the founder answer that approved them; the rest are new DRAFT words.
  */
+/** SAMPLE: the island sign's small line, "Island 01" in the sample; the number is the island's own order (island.json), two digits. */
+export function islandKicker(order: number): string {
+  return `Island ${String(order).padStart(2, "0")}`;
+}
+
 export const KIT_COPY = {
   // SAMPLE: top bar
-  islandKicker: "Island 01",
   hintButton: "Hint",
   hintDialog: "Hint",
   hintObjectiveKicker: "Objective",

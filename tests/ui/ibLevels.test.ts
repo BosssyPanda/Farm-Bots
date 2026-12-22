@@ -13,8 +13,9 @@ import { describe, expect, it } from "vitest";
 import conceptsJson from "@/fixtures/engine/first-pass/concepts.json";
 import type { IbCode } from "@/fixtures/engine/first-pass/types";
 import { getConcept } from "@/lib/ui/concepts";
-import { homeFarmLessons } from "@/lib/ui/lessonSteps";
+import { islandLessons } from "@/lib/ui/islandLessons";
 
+const HOME_FARM = await islandLessons("home-farm");
 const ROOT = process.cwd();
 const COVERAGE = readFileSync(join(ROOT, "docs/content/first-pass-coverage.md"), "utf8");
 const SOURCES = readFileSync(join(ROOT, "content/ib/SOURCES.md"), "utf8");
@@ -85,7 +86,7 @@ describe("SL and HL of the 77 concepts (the lesson sign's IB tag)", () => {
   });
 
   it("the lessons carry the concept's level from the same fixture", () => {
-    for (const [concept, lesson] of Object.entries(homeFarmLessons())) expect(lesson.hl, concept).toBe(getConcept(concept as IbCode).hl);
-    expect(Object.values(homeFarmLessons()).every((lesson) => !lesson.hl)).toBe(true);
+    for (const [concept, lesson] of Object.entries(HOME_FARM)) expect(lesson.hl, concept).toBe(getConcept(concept as IbCode).hl);
+    expect(Object.values(HOME_FARM).every((lesson) => !lesson.hl)).toBe(true);
   });
 });

@@ -1,27 +1,39 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { ISLAND_IDS, isPlayable, type IslandId } from "@/components/world/islands/registry";
-import { BLOCKY_ON_PLAYER_ROUTES, stageViewFor } from "@/components/world/stage/stageView";
+import { BLOCKY_ON_PLAYER_ROUTES, playableIn, stageViewFor } from "@/components/world/stage/stageView";
 
 const everyIslandPlayable = (): boolean => true;
 const onlyHomeFarm = (id: IslandId): boolean => id === "home-farm";
+/** What the server hands the stage in development and previews: the islands with a game screen. */
+const DEV_OPEN = playableIn(["home-farm", "market-town"]);
+/** What it hands the stage on the production deployment today: only the islands whose island.json says live. */
+const PRODUCTION_OPEN = playableIn(["home-farm"]);
 
 describe("stageViewFor", () => {
   it("draws the World Map on /map", () => {
-    expect(stageViewFor("/map")).toEqual({ kind: "map" });
+    expect(stageViewFor("/map", PRODUCTION_OPEN)).toEqual({ kind: "map" });
   });
 
-  it("keeps every island coming soon in the registry, while the play side's gate opens Home Farm alone", () => {
+  it("keeps every island coming soon in the registry, while the play side's gate opens the islands the server lists", () => {
     expect(ISLAND_IDS.some(isPlayable)).toBe(false);
     for (const id of ISLAND_IDS) {
-      const expected = id === "home-farm" ? { kind: "island", id, look: "blocky" } : { kind: "map" };
-      expect(stageViewFor(`/island/${id}`), id).toEqual(expected);
+      const expected = id === "home-farm" || id === "market-town" ? { kind: "island", id, look: "blocky" } : { kind: "map" };
+      expect(stageViewFor(`/island/${id}`, DEV_OPEN), id).toEqual(expected);
     }
   });
 
-  it("draws Home Farm on /island/home-farm by default (its kit screen runs real code), and the map on /island/market-town", () => {
-    expect(stageViewFor("/island/home-farm")).toEqual({ kind: "island", id: "home-farm", look: "blocky" });
-    expect(stageViewFor("/island/market-town")).toEqual({ kind: "map" });
+  it("on production, where Market Town is not live, draws Home Farm on /island/home-farm and the map on /island/market-town", () => {
+    expect(stageViewFor("/island/home-farm", PRODUCTION_OPEN)).toEqual({ kind: "island", id: "home-farm", look: "blocky" });
+    expect(stageViewFor("/island/market-town", PRODUCTION_OPEN)).toEqual({ kind: "map" });
+  });
+
+  it("in development and previews draws Market Town's block world on /island/market-town", () => {
+    expect(stageViewFor("/island/market-town", DEV_OPEN)).toEqual({ kind: "island", id: "market-town", look: "blocky" });
+  });
+
+  it("an island with no game screen stays on the map whatever the server lists", () => {
+    expect(stageViewFor("/island/harbor-warehouse", playableIn(["harbor-warehouse"]))).toEqual({ kind: "map" });
   });
 
   it.each(ISLAND_IDS)("draws the map under the coming-soon page of /island/%s", (id) => {
@@ -40,18 +52,18 @@ describe("stageViewFor", () => {
 
   it.each(ISLAND_IDS)("draws island %s on the private /dev/island/<id>, coming soon or not", (id) => {
     const look = id === "home-farm" || id === "market-town" ? "blocky" : "placeholder";
-    expect(stageViewFor(`/dev/island/${id}`)).toEqual({ kind: "island", id, look });
+    expect(stageViewFor(`/dev/island/${id}`, PRODUCTION_OPEN)).toEqual({ kind: "island", id, look });
     expect(stageViewFor(`/dev/island/${id}`, () => false)).toEqual({ kind: "island", id, look });
   });
 
   it("shows the approved block world wherever an island has a block scene: /dev/island/<id>, and /island/<id> once playable", () => {
     expect(BLOCKY_ON_PLAYER_ROUTES).toBe(true);
-    expect(stageViewFor("/dev/island/home-farm")).toMatchObject({ look: "blocky" });
+    expect(stageViewFor("/dev/island/home-farm", PRODUCTION_OPEN)).toMatchObject({ look: "blocky" });
     expect(stageViewFor("/island/home-farm", onlyHomeFarm)).toMatchObject({ look: "blocky" });
     expect(stageViewFor("/island/home-farm", () => false)).toEqual({ kind: "map" });
-    expect(stageViewFor("/dev/island/market-town")).toMatchObject({ look: "blocky" });
+    expect(stageViewFor("/dev/island/market-town", PRODUCTION_OPEN)).toMatchObject({ look: "blocky" });
     expect(stageViewFor("/island/market-town", everyIslandPlayable)).toMatchObject({ look: "blocky" });
-    expect(stageViewFor("/dev/island/harbor-warehouse")).toMatchObject({ look: "placeholder" });
+    expect(stageViewFor("/dev/island/harbor-warehouse", PRODUCTION_OPEN)).toMatchObject({ look: "placeholder" });
     expect(stageViewFor("/island/harbor-warehouse", everyIslandPlayable)).toMatchObject({ look: "placeholder" });
   });
 
@@ -78,7 +90,7 @@ describe("stageViewFor", () => {
     "/maps",
     "/islands/home-farm",
   ])("draws nothing on %j", (pathname) => {
-    expect(stageViewFor(pathname)).toEqual({ kind: "none" });
+    expect(stageViewFor(pathname, PRODUCTION_OPEN)).toEqual({ kind: "none" });
     expect(stageViewFor(pathname, everyIslandPlayable)).toEqual({ kind: "none" });
   });
 });

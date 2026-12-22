@@ -59,5 +59,7 @@ export const WINDMILL_WORKS_SCENE: IslandScene = Object.freeze({
   sky: Object.freeze({ opening: "mill_dusk" as const, order: SKY_ORDER }),
   camera: WINDMILL_CAMERA,
   screen: WINDMILL_SCREEN,
+  // The lesson strip: the lawn south of the apron round the Mill Floor (z 12 m and on), clear of the pond to the east.
+  strip: Object.freeze({ x0: -5, z0: 11, y: 0 }),
   world: () => import("./blockyWorld"),
 });

@@ -55,5 +55,7 @@ export const CLOCKWORK_WORKSHOP_SCENE: IslandScene = Object.freeze({
   sky: Object.freeze({ opening: "coldnight" as const, order: SKY_ORDER }),
   camera: CLOCKWORK_CAMERA,
   screen: CLOCKWORK_SCREEN,
+  // The lesson strip: the lawn south of the test bed and both its lamp rows (z 14.5 m and on).
+  strip: Object.freeze({ x0: -2, z0: 14.5, y: 0 }),
   world: () => import("./blockyWorld"),
 });

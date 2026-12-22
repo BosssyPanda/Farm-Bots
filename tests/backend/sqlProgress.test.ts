@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import registryData from "@/lib/content/registry.generated.json";
 import sqlGenerated from "@/lib/content/sql/archive-tower.generated.json";
 import { applyRun, masteredConcepts } from "@/lib/game/progress";
-import { createEmptySave } from "@/lib/save/schema";
+import { createEmptySave, parseSave } from "@/lib/save/schema";
 import type { Save } from "@/lib/save/types";
 import type { SqlResponse } from "@/lib/runtimes/sql/core.mjs";
 import { buildSqlRegistry, freshRunSeed, sqlCrashResponse, sqlGradeResponse, sqlRunRequest } from "@/lib/runtimes/sql/progress";
@@ -44,6 +44,25 @@ describe("the registry with the SQL challenge", () => {
   it("refuses a SQL challenge that reuses a Java objective id", () => {
     const clash = { ...sqlGenerated, concepts: [{ ...sqlGenerated.concepts[0], challenge: { ...sqlGenerated.concepts[0].challenge!, id: "first-sprout" } }] };
     expect(() => buildSqlRegistry(registryData, registryData.steps, [clash])).toThrow("already a Java objective");
+  });
+});
+
+describe("the save after a SQL run", () => {
+  const reload = (current: Save) => parseSave(JSON.parse(JSON.stringify(current)));
+  it("can be read again on the next page load: after a wrong query, a query that hit the time limit and a pass", () => {
+    const wrong = run(save(), "SELECT 1", 5, false).save;
+    const crash = applyRun(wrong, registry, sqlRunRequest(ID, "SELECT 2"), sqlCrashResponse(ID, "time_limit"), NOW, 0).save;
+    const passed = run(crash, "SELECT name\nFROM patch", 6).save;
+    for (const current of [wrong, crash, passed]) expect(reload(current)).toEqual({ ok: true, value: current });
+  });
+  it("still refuses any other file name, 2 files, and a query over the size limit", () => {
+    const base = run(save(), "SELECT 1", 7).save;
+    const withFiles = (files: unknown) => reload({ ...base, code: { [ID]: { wrapper: "none", files } } } as unknown as Save);
+    expect(withFiles([{ name: "query.sql", content: "SELECT 1" }]).ok).toBe(true);
+    expect(withFiles([{ name: "other.sql", content: "SELECT 1" }]).ok).toBe(false);
+    expect(withFiles([{ name: "query.sql", content: "SELECT 1" }, { name: "Crop.java", content: "" }]).ok).toBe(false);
+    expect(withFiles([{ name: "query.sql", content: "x".repeat(40_961) }]).ok).toBe(false);
+    expect(withFiles([{ name: "query.sql", content: 1 }]).ok).toBe(false);
   });
 });
 

@@ -41,6 +41,8 @@ export const PRE_IMPORT_BACKUP_KEY = "farmbots.save.v2.before-import";
 /** Every v1 key: exact names, plus the per-objective code prefix. Leave them alone (step 10 does the cutover). */
 export const V1_KEYS: ReadonlyArray<string> = ["mm-farm-state", "fwr_layout", "fwr_practice"];
 export const V1_CODE_PREFIX = "mm-strategy-code:";
+/** The 1 file a database challenge's run leaves in the save: its query. Every other saved file is Java. */
+export const SQL_CODE_FILE = "query.sql";
 
 /** The export file (AGENTS.md §5.6): at most 2 MB (2 x 1,048,576 UTF-8 bytes). */
 export const MAX_EXPORT_BYTES = 2 * 1_048_576;

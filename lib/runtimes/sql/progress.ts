@@ -10,6 +10,7 @@
 
 import { runHash } from "@/lib/game/progress";
 import { type ConceptRegistry, type RegistryInput, buildRegistry } from "@/lib/game/registry";
+import { SQL_CODE_FILE } from "@/lib/save/types";
 import type { SqlResponse } from "./core.mjs";
 
 /** The part of lib/content/sql/<island>.generated.json the registry and the pass need. */
@@ -60,7 +61,7 @@ export function freshRunSeed(random: Crypto = globalThis.crypto): number {
 
 /** What applyRun reads as the player's files: 1 file, with its whitespace collapsed so a reflow is the same code. */
 export function sqlFiles(query: string): ReadonlyArray<{ readonly name: string; readonly content: string }> {
-  return [{ name: "query.sql", content: query.replace(/\s+/g, " ").trim() }];
+  return [{ name: SQL_CODE_FILE, content: query.replace(/\s+/g, " ").trim() }];
 }
 
 /** The request half of applyRun for a SQL grade. */

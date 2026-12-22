@@ -6,7 +6,7 @@
 
 import { parseRunSubmission } from "@/lib/runner/contract";
 import type { ConceptProgress, DrillProgress, ObjectiveProgress, PassRecord, SavedCode, SettingValue } from "./types";
-import { MAX_PASSES_PER_OBJECTIVE, MAX_SETTING_STRING_CHARS } from "./types";
+import { MAX_PASSES_PER_OBJECTIVE, MAX_SETTING_STRING_CHARS, SQL_CODE_FILE } from "./types";
 
 export const HEX16 = /^[0-9a-f]{16}$/;
 export const CONCEPT_CODE = /^[A-Za-z0-9.]{1,16}$/;
@@ -143,12 +143,16 @@ export function readConcept(value: unknown, path: string): ConceptProgress {
 
 export function readCode(value: unknown, path: string, objectiveId: string): SavedCode {
   const c = exact(value, path, ["wrapper", "files"]);
+  // A database challenge's query never goes to the server, so the contract's Java file name cannot hold for it; every other rule does.
+  const only: unknown = Array.isArray(c.files) && c.files.length === 1 ? c.files[0] : null;
+  const isQuery = isRecord(only) && only.name === SQL_CODE_FILE;
+  const files = isQuery ? [{ ...only, name: "Query.java" }] : c.files;
   // The submission rules (names, count, 40 KB, valid Unicode, strategy-body shape) are the contract's.
-  const checked = parseRunSubmission({ v: 2, mode: "run", objectiveId, wrapper: c.wrapper, files: c.files, save: null });
+  const checked = parseRunSubmission({ v: 2, mode: "run", objectiveId, wrapper: c.wrapper, files, save: null });
   if (!checked.ok) {
     bad(path, checked.message);
   }
-  return { wrapper: checked.value.wrapper, files: checked.value.files };
+  return { wrapper: checked.value.wrapper, files: isQuery ? [{ name: SQL_CODE_FILE, content: checked.value.files[0].content }] : checked.value.files };
 }
 
 export function readDrill(value: unknown, path: string): DrillProgress {

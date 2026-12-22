@@ -14,10 +14,10 @@ const BY_TOPIC = new Map(EXPLAIN_CARDS.map((card) => [card.topic, card]));
 const explainCardFor = (topic: string): ExplainCard | null => BY_TOPIC.get(topic) ?? null;
 
 describe("the Bossy explains cards (design.md change 3)", () => {
-  it("are 64 cards in 9 data files, one per island, each topic once, 2 to 4 parts each", async () => {
+  it("are 70 cards in 9 data files, one per island, each topic once, 2 to 4 parts each", async () => {
     expect(ISLAND_FILES).toHaveLength(9);
-    expect(EXPLAIN_CARDS).toHaveLength(64);
-    expect(BY_TOPIC.size).toBe(64);
+    expect(EXPLAIN_CARDS).toHaveLength(70);
+    expect(BY_TOPIC.size).toBe(70);
     for (const card of EXPLAIN_CARDS) {
       expect(card.parts.length).toBeGreaterThanOrEqual(2);
       expect(card.parts.length).toBeLessThanOrEqual(4);

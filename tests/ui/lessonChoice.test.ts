@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import walk331 from "@/content/islands/home-farm/concepts/B2.3.1/concept.json";
 import type { KitChallenge } from "@/lib/ui/kit/challenge";
-import { challengeAfterLesson, lessonBefore, lessonDone, nextUnpassed, openingLesson } from "@/lib/ui/kit/lessonChoice";
+import { challengeAfterLesson, firstUnsettled, lessonBefore, lessonDone, nextUnpassed, openingLesson } from "@/lib/ui/kit/lessonChoice";
 import { kitChallenges } from "@/lib/ui/kitChallenges";
 import { islandLessons } from "@/lib/ui/islandLessons";
 

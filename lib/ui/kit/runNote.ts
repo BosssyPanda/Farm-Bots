@@ -19,7 +19,8 @@ export type RunNoteReason =
   | "too-many-runs"
   | "runs-used-up"
   | "offline"
-  | "server-error";
+  | "server-error"
+  | "same-code";
 
 export interface NotYetNote {
   readonly kind: "not-yet";

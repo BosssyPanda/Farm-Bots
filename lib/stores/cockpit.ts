@@ -10,6 +10,7 @@
  */
 import { create } from "zustand";
 import type { IslandId } from "@/fixtures/engine/first-pass/types";
+import type { WrongTile } from "@/lib/runner/contract";
 import tokens from "@/lib/design/tokens.json";
 import type { PlotSize } from "@/lib/sim/types";
 
@@ -70,6 +71,12 @@ export interface CockpitState {
   readonly fieldView: boolean;
   /** The tiles the open lesson step uses (its own field); null for the island's whole field. Only meaningful while fieldView is true. */
   readonly fieldPlot: PlotSize | null;
+  /**
+   * The tiles of the visible field the last run got wrong, as plain data (engine run.wrongTiles), published at the
+   * end of a failed run and cleared when the next run starts or the screen is left; null for none. The world draws
+   * nothing from it yet: the look is the founder's.
+   */
+  readonly wrongTiles: ReadonlyArray<WrongTile> | null;
 }
 
 /** DRAFT defaults: both columns at their narrowest, leaving the most room for the world. */
@@ -83,6 +90,7 @@ const INITIAL_COCKPIT: CockpitState = {
   cameraRequest: null,
   fieldView: false,
   fieldPlot: null,
+  wrongTiles: null,
 };
 
 export const useCockpitStore = create<CockpitState>()(() => INITIAL_COCKPIT);
@@ -164,6 +172,11 @@ export function setFieldPlot(fieldPlot: PlotSize | null): void {
   });
 }
 
+/** The kit screens' end of a failed run (tiles) and its start or the screen's end (null): the world reads selectWrongTiles. */
+export function setWrongTiles(wrongTiles: ReadonlyArray<WrongTile> | null): void {
+  useCockpitStore.setState((state) => (state.wrongTiles === wrongTiles ? state : { wrongTiles }));
+}
+
 export function resetCockpit(): void {
   useCockpitStore.setState(INITIAL_COCKPIT, true);
 }
@@ -199,4 +212,9 @@ export function selectFieldView(state: CockpitState): boolean {
 /** For [world]'s stage: the tiles the open lesson step uses, or null for the whole field. */
 export function selectFieldPlot(state: CockpitState): PlotSize | null {
   return state.fieldPlot;
+}
+
+/** For [world]'s stage: the tiles the last failed run got wrong (x, y and the goal's crop, NONE for empty), or null. */
+export function selectWrongTiles(state: CockpitState): ReadonlyArray<WrongTile> | null {
+  return state.wrongTiles;
 }

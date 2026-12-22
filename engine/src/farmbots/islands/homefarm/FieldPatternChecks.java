@@ -123,4 +123,17 @@ public final class FieldPatternChecks implements ObjectiveChecks {
         result.fail("your code called drone.plant " + Values.count(all, "time", "times") + ", but " + (nested == 0 ? "none" : "only " + nested)
                 + " of those calls ran inside a loop that sits inside another loop" + HOW);
     }
+
+    /** Wheat on every tile of the triangle (x up to y on row y), every other tile empty. */
+    @Override
+    public Crop[] expectedField(Case kase) {
+        Crop[] field = ObjectiveChecks.emptyField(kase);
+        int width = kase.plot().width();
+        for (int y = 0; y < kase.plot().height(); y++) {
+            for (int x = 0; x <= y && x < width; x++) {
+                field[y * width + x] = Crop.WHEAT;
+            }
+        }
+        return field;
+    }
 }

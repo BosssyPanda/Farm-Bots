@@ -59,8 +59,14 @@ export interface LessonStep {
   readonly server: ServerPart | null;
   readonly title: string;
   readonly goal: string;
+  /** The file the screen opens on and the one the player changes (a server step's region file; a Fill's file with the blanks), else the first file. */
   readonly fileName: string;
   readonly code: string;
+  /**
+   * Every file of the step in file order, for the clipboard's tabs: `code` without trailing line breaks (what the clipboard shows),
+   * `content` as the generated file has it (what a run sends). More than one file only on Clockwork Workshop and Harbor Warehouse.
+   */
+  readonly files: readonly LessonFile[];
   /** Predict only. */
   readonly question: { readonly text: string; readonly choices: readonly LessonChoice[]; readonly right: number } | null;
   /** Fill only, one per blank in order of appearance. */
@@ -73,6 +79,16 @@ export interface LessonStep {
   readonly frameLines: readonly (number | null)[] | null;
   /** The size of the field the step uses (Predict, Fill and Watch have one); null for a step the server runs. The island tills it. */
   readonly plot: { readonly width: number; readonly height: number } | null;
+  /** Watch only: the file each entry of `frameLines` is a line of (null where no line is lit). Parallel to `frameLines`. */
+  readonly frameFiles: readonly (string | null)[] | null;
+  /** Watch only: the file each entry of `lines` is a line of. Parallel to `lines`. */
+  readonly lineFiles: readonly string[] | null;
+}
+
+export interface LessonFile {
+  readonly name: string;
+  readonly code: string;
+  readonly content: string;
 }
 
 export interface LessonPeg {
@@ -99,7 +115,7 @@ export interface RawStep {
   readonly goal: string;
   readonly files: readonly { readonly name: string; readonly content: string }[];
   readonly wrapper?: Wrapper;
-  readonly region?: { readonly kind: string; readonly line?: number; readonly column?: number; readonly length?: number; readonly firstLine?: number; readonly lastLine?: number };
+  readonly region?: { readonly file?: string; readonly kind: string; readonly line?: number; readonly column?: number; readonly length?: number; readonly firstLine?: number; readonly lastLine?: number };
   readonly hints?: readonly string[];
   readonly symptom?: string | null;
   readonly shown?: { readonly edit?: string; readonly files?: readonly { readonly name: string; readonly content: string }[] };
@@ -111,10 +127,24 @@ export interface RawStep {
 }
 
 const SERVER_KINDS: readonly LessonKind[] = ["tweak", "fix", "write"];
+/** A Fill blank in the generated code (8 underscores). */
+const BLANK_MARK = "________";
+
+/** The file a step opens on: a server step's own file (its region's), a Fill's file with the blanks, else the first. */
+function mainFileOf(raw: RawStep): { readonly name: string; readonly content: string } {
+  const first = raw.files[0];
+  if (first === undefined) throw new Error(`step "${raw.id}" has no file`);
+  let named: string | undefined;
+  if (SERVER_KINDS.includes(raw.kind)) named = raw.region?.file;
+  else if (raw.kind === "fill") named = raw.files.find((file) => file.content.includes(BLANK_MARK))?.name;
+  if (named === undefined) return first;
+  const found = raw.files.find((file) => file.name === named);
+  if (found === undefined) throw new Error(`step "${raw.id}" names the file "${named}", which it does not hold`);
+  return found;
+}
 
 function stepOf(raw: RawStep): LessonStep {
-  const file = raw.files[0];
-  if (file === undefined) throw new Error(`step "${raw.id}" has no file`);
+  const file = mainFileOf(raw);
   let question: LessonStep["question"] = null;
   if (raw.kind === "predict") {
     const right = raw.key?.choice;
@@ -122,7 +152,8 @@ function stepOf(raw: RawStep): LessonStep {
     question = { text: raw.question.text, right, choices: raw.question.choices.map((choice) => ({ text: choice.text, slip: choice.slip ?? null })) };
   }
   if (raw.kind === "fill" && raw.blanks === undefined) throw new Error(`fill step "${raw.id}" has no blanks`);
-  const lit = raw.kind === "watch" ? (raw.key?.lines ?? []).flatMap((entry) => (entry === null ? [] : [entry.line])) : null;
+  const litEntries = raw.kind === "watch" ? (raw.key?.lines ?? []).flatMap((entry) => (entry === null ? [] : [entry])) : null;
+  const lit = litEntries === null ? null : litEntries.map((entry) => entry.line);
   return {
     id: raw.id,
     kind: raw.kind,
@@ -131,10 +162,12 @@ function stepOf(raw: RawStep): LessonStep {
     goal: raw.goal,
     fileName: file.name,
     code: file.content.replace(/\n+$/, ""),
+    files: raw.files.map((each) => ({ name: each.name, code: each.content.replace(/\n+$/, ""), content: each.content })),
     question,
     blanks: raw.kind === "fill" ? (raw.blanks ?? null) : null,
     lines: lit,
     plot: raw.field === undefined ? null : { width: raw.field.width, height: raw.field.height },
+    lineFiles: litEntries === null ? null : litEntries.map((entry) => entry.file),
     ...watchRun(raw),
   };
 }
@@ -191,8 +224,7 @@ export function programWith(source: string, region: StepRegion, part: string): s
 /** A server-run step's own data, or null for a browser step. Anything the screen cannot use throws. */
 function serverPart(raw: RawStep): ServerPart | null {
   if (!SERVER_KINDS.includes(raw.kind)) return null;
-  const file = raw.files[0];
-  if (file === undefined) throw new Error(`step "${raw.id}" has no file`);
+  const file = mainFileOf(raw);
   if (raw.wrapper === undefined || raw.hints === undefined || raw.shown === undefined) throw new Error(`server step "${raw.id}" lacks its wrapper, hints or shown answer`);
   const region = regionOf(raw);
   let shown: string;
@@ -208,11 +240,13 @@ function serverPart(raw: RawStep): ServerPart | null {
 }
 
 /** A Watch step's reference run and its per-frame lines, when the run can be replayed on the island. */
-function watchRun(raw: RawStep): Pick<LessonStep, "run" | "frameLines"> {
+function watchRun(raw: RawStep): Pick<LessonStep, "run" | "frameLines" | "frameFiles"> {
   const run = raw.kind === "watch" ? (raw.key?.run as RunPart | null | undefined) : null;
-  if (run === null || run === undefined || !hasReplayStart(run)) return { run: null, frameLines: null };
-  const frameLines = (raw.key?.lines ?? []).map((entry) => (entry === null ? null : entry.line));
-  return frameLines.length === run.frames.length ? { run, frameLines } : { run: null, frameLines: null };
+  if (run === null || run === undefined || !hasReplayStart(run)) return { run: null, frameLines: null, frameFiles: null };
+  const entries = raw.key?.lines ?? [];
+  const frameLines = entries.map((entry) => (entry === null ? null : entry.line));
+  const frameFiles = entries.map((entry) => (entry === null ? null : entry.file));
+  return frameLines.length === run.frames.length ? { run, frameLines, frameFiles } : { run: null, frameLines: null, frameFiles: null };
 }
 
 /** The concepts that have steps, in the order the step file first names them. */

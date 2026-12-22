@@ -1,4 +1,4 @@
-// Ported as written from the founder-approved look sample (look-samples commit 6362a5d, blocky/grid.js). Changes: D0, D8, DH1, D21. To re-sync: copy the file again and re-apply the named changes.
+// Ported as written from the founder-approved look sample (look-samples commit 6362a5d, blocky/grid.js). Changes: D0, D8, DH1, D21, CW1, D25. To re-sync: copy the file again and re-apply the named changes.
 // The block world, without any drawing code (it runs in the browser and in the Node preview tool).
 // One block is HALF A METRE. Every block is one plain colour; neighbours differ by a shade, and patterns
 // (roof courses, wall boards, field furrows) come from which shade each block picks.
@@ -150,6 +150,42 @@ export const PALETTE = {
   shed_roof_indigo: { c: [0x383c7e, 0x424790], mode: 'rows', vary: 0.04 },
   shed_cap_indigo: { c: [0x262a5e], mode: 'mix', vary: 0.03 },
   cobble_cream: { c: [0xf2e8d0, 0xe8dcc0, 0xf6eeda], mode: 'mix', vary: 0.04 },
+  // D8: Windmill Works' colours (look-samples commit 9f34654, blocky/grid.js), appended after every earlier entry so no index changes (egg_yolk is Harbor's, same colour).
+  sail_indigo: { c: [0x5c74c0, 0x6a82cc], mode: 'mix', vary: 0.03 },
+  copper: { c: [0xb8693d, 0xc57548], mode: 'rows', vary: 0.03 },
+  flour: { c: [0xf2eee4, 0xeae5d8], mode: 'mix', vary: 0.02 },
+  barley: { c: [0x7fa54a], mode: 'mix', vary: 0.03 },
+  ember: { c: [0xe8873a, 0xff9a3c], mode: 'mix', vary: 0.02, emissive: 1, warm: 12 },
+  coal: { c: [0x2b2a2e, 0x35343a], mode: 'mix', vary: 0.03 },
+  roof_copper: { c: [0xb8693d, 0xc47548], mode: 'rows', vary: 0.05 },
+  roof_copper_cap: { c: [0x8f4d2b], mode: 'mix', vary: 0.03 },
+  roof_verd: { c: [0x4fa58c, 0x5bb198], mode: 'rows', vary: 0.05 },
+  roof_verd_cap: { c: [0x3a8470], mode: 'mix', vary: 0.03 },
+  deck_light: { c: [0xc4955e, 0xcc9d66], mode: 'mix', vary: 0.03 },
+  deck_light2: { c: [0xb98a55, 0xc0925c], mode: 'mix', vary: 0.03 },
+  brass_glow: { c: [0xd6a63c], mode: 'mix', vary: 0, emissive: 1, warm: 7 },
+  // CW1: Clockwork Workshop colours (look-samples commit b452884), appended after the last entry so no index changes. brass and verdigris are above; pier_stone is Harbor Warehouse's (same value); the sample's copper is named copper_cw because Windmill Works already holds copper.
+  copper_cw: { c: [0xb8733c, 0xc4804a, 0xa8672f], mode: 'mix', vary: 0.03 },
+  steel_blue: { c: [0x5e7a8c, 0x6b8798, 0x52707f], mode: 'mix', vary: 0.03 },
+  forge: { c: [0xff9a4a, 0xffb060], mode: 'mix', vary: 0.02, emissive: 1, warm: 13 },
+  blueprint: { c: [0x2e5e8e, 0x28557f], mode: 'rows', vary: 0.02 },
+  brass_lit: { c: [0xc9a04a], mode: 'mix', vary: 0.01 },
+  hot_water: { c: [0xffb070, 0xffc088], mode: 'mix', vary: 0.03, emissive: 0.55, warm: 6 },
+  steel_lit: { c: [0x8fa3b5], mode: 'mix', vary: 0.01 },
+  // D25: Archive Tower's colours (look-samples commit 8a8aeba), appended after every earlier entry so no index changes. egg_yolk is Harbor Warehouse's (the owl's eyes use it).
+  ink_blue: { c: [0x2b3a6b, 0x32447a], mode: 'mix', vary: 0.03 },
+  ink_glint: { c: [0x5a74b8], mode: 'mix', vary: 0.03 },
+  parchment: { c: [0xead9ae, 0xe2cf9e], mode: 'mix', vary: 0.03 },
+  oxblood: { c: [0x7e2d3b, 0x8e3646], mode: 'mix', vary: 0.03 },
+  patina: { c: [0x3f8f85, 0x4ba196, 0x357e75], mode: 'mix', vary: 0.03 },
+  ginkgo_gold: { c: [0xe6b93c, 0xf2d060, 0xd4a52e], mode: 'mix', vary: 0.04 },
+  ginkgo_deep: { c: [0xc98e2a, 0xb87e24, 0xd49a30], mode: 'mix', vary: 0.04 },
+  cypress: { c: [0x3e6b45, 0x35593a], mode: 'mix', vary: 0.05 },
+  book_green: { c: [0x3f6b52], mode: 'mix', vary: 0.03 },
+  book_blue: { c: [0x3c5e8f], mode: 'mix', vary: 0.03 },
+  glow_teal: { c: [0x8fe0c8], mode: 'mix', vary: 0, emissive: 1, warm: 6 },
+  glow_amber: { c: [0xffc15a], mode: 'mix', vary: 0, emissive: 1, warm: 12 },
+  strata_slate: { c: [0x46536b, 0x4d5a74, 0x3f4b63], mode: 'mix', vary: 0.04 },
 };
 
 export const BLOCK_NAMES = ['air', ...Object.keys(PALETTE)];

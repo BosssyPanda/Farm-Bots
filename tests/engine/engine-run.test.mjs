@@ -31,6 +31,7 @@ const RUN_KEYS = [
   "runtimeError",
   "watchNamesDropped",
   "call",
+  "wrongTiles",
 ];
 const MAX_ENVELOPE_BYTES = 2_000_000;
 const MAX_STDOUT_BYTES = 16 * 1024;

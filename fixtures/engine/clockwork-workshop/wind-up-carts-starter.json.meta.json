@@ -1,0 +1,6 @@
+{
+  "label": "fixture: a real engine run of wind-up-carts's starter (it fails) (contract v2, Clockwork Workshop)",
+  "removedBy": "the real run transport on Clockwork Workshop, when its kit screen opens",
+  "provenance": "real engine output, engineHash 763223df605de610, run in run mode on wind-up-carts's starter (content/islands/clockwork-workshop/objectives/wind-up-carts/starter) by the Clockwork Workshop island thread, 2026-12-22; only the run part and the verdict's passed flag are kept",
+  "sha256": "b7677fa35369ec546d617f01a0e0acd041636aeefa759ccb2ddad743a6ed228c"
+}

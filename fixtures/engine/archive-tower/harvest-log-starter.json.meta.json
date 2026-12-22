@@ -1,0 +1,6 @@
+{
+ "label": "fixture: a real engine run of its starter (contract v2, Archive Tower)",
+ "removedBy": "the real run transport on Archive Tower, when its kit screen opens",
+ "provenance": "real engine output, engineHash 4adf49aa217bb13b, run in run mode on its starter (content/islands/archive-tower/objectives/harvest-log/starter), which fails by the Archive Tower island thread, 2026-12-22; only the run part and the verdict's passed flag are kept. The file name in the call is the engine's random pick for that run.",
+ "sha256": "23b6f1e423dca77e835fa9d599417a2c49a74f4d21d421d6f01319c75f862901"
+}

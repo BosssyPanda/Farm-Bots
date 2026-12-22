@@ -1,0 +1,6 @@
+{
+ "label": "fixture: a real engine run of a variant whose method calls length() on a null String, so the call never returns (contract v2, Archive Tower)",
+ "removedBy": "the real run transport on Archive Tower, when its kit screen opens",
+ "provenance": "real engine output, engineHash 4adf49aa217bb13b, run in run mode on a variant whose method calls length() on a null String, so the call never returns by the Archive Tower island thread, 2026-12-22; only the run part and the verdict's passed flag are kept. The file name in the call is the engine's random pick for that run.",
+ "sha256": "0bccbef222be81cf5d36dd31dd2500a0b24dab54e286cf4389e5f477290269f1"
+}

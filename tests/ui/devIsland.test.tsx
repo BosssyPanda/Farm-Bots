@@ -74,26 +74,26 @@ describe("/dev/island/[id], the private full island screen", () => {
   });
 
   it("shows the full screen for any island without a game screen, coming soon or not: the bar and the Concepts column in the left slot", async () => {
-    expect(islandAvailability(getIsland("archive-tower"), [])).toBe("coming-soon");
-    const { container } = render(await DevIslandPage(propsOf("archive-tower")));
+    expect(islandAvailability(getIsland("signal-lighthouse"), [])).toBe("coming-soon");
+    const { container } = render(await DevIslandPage(propsOf("signal-lighthouse")));
     const banner = screen.getByRole("banner");
     expect(within(banner).getByText(ISLAND_COPY.devPage)).toBeInTheDocument();
     expect(within(banner).getByText(SHELL_COPY.fixtureChip)).toBeInTheDocument();
     const slot = container.querySelector<HTMLElement>('[data-slot="left"]');
     if (!slot) throw new Error("no left slot");
-    expect(within(slot).getByRole("heading", { level: 1, name: "Archive Tower" })).toBeInTheDocument();
+    expect(within(slot).getByRole("heading", { level: 1, name: "Signal Lighthouse" })).toBeInTheDocument();
     expect(within(slot).getByRole("region", { name: ISLAND_COPY.concepts })).toBeInTheDocument();
     expect(screen.queryByText(ISLAND_COPY.comingSoon)).toBeNull();
     expect(container.querySelector(".ds")).toHaveAttribute("data-arrangement", "docked");
   });
 
   it("takes ?arrangement=floating or docked, and refuses anything else instead of ignoring it", async () => {
-    const { container } = render(await DevIslandPage(propsOf("archive-tower", { arrangement: "floating" })));
+    const { container } = render(await DevIslandPage(propsOf("signal-lighthouse", { arrangement: "floating" })));
     expect(container.querySelector(".ds")).toHaveAttribute("data-arrangement", "floating");
     expect(arrangementParam(undefined)).toBeUndefined();
     expect(arrangementParam("docked")).toBe("docked");
     expect(() => arrangementParam("stacked")).toThrow(RangeError);
     expect(() => arrangementParam(["floating", "docked"])).toThrow(RangeError);
-    await expect(DevIslandPage(propsOf("archive-tower", { arrangement: "sideways" }))).rejects.toThrow(RangeError);
+    await expect(DevIslandPage(propsOf("signal-lighthouse", { arrangement: "sideways" }))).rejects.toThrow(RangeError);
   });
 });

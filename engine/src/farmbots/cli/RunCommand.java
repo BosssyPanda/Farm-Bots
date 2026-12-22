@@ -168,7 +168,7 @@ public final class RunCommand extends EngineCommand {
         RunSession shown = running.visibleSession();
         session = shown;
         Harness.VisibleOutcome outcome = running.runVisible();
-        Envelope.RunPart part = shown.runPart(outcome.thrown() == null ? null : runtimeError(outcome.thrown())).withCall(running.visibleCall());
+        Envelope.RunPart part = shown.runPart(outcome.thrown() == null ? null : runtimeError(outcome.thrown())).withCall(running.visibleCall()).withWrongTiles(running.visibleTiles());
         visible = new Visible(outcome.status(), part);
         Harness.Result result = running.run();
         if (result.status() == Status.COMPILE_ERROR) {

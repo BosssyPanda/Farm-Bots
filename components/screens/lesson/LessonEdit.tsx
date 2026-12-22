@@ -78,12 +78,10 @@ function TweakCode({ step, text, onText, locked, markedLine, attention }: Lesson
   if (region.kind !== "token") throw new RangeError(`step "${step.id}" is not a token step`);
   const input = useRef<HTMLInputElement>(null);
   const rows = step.code.split("\n");
-  // The step opens with the caret at the end of the token and nothing selected, so one key never wipes it (design.md change 4).
+  // The step opens with the cursor in the token and its old word selected, so typing replaces it.
   useEffect(() => {
-    const field = input.current;
-    if (field === null) return;
-    field.focus();
-    field.setSelectionRange(field.value.length, field.value.length);
+    input.current?.focus();
+    input.current?.select();
   }, [step.id]);
   const width = Math.max(region.length, text.length, 3) + 2;
   return (
@@ -202,11 +200,10 @@ export function LessonEdit(props: LessonEditProps): ReactElement {
         label={editLabel(step)}
         fontFamily={codeFontFamily}
         readOnly={locked}
-        fallback={<CodeLines code={text} marked={markedLine === null ? [] : [markedLine]} />}
+        fallback={<CodeLines code={text} marked={markedLine === null ? [] : [markedLine]} hanging={false} />}
         className={CODE_AREA_CLASS}
         markedLine={markedLine}
         documentKey={step.id}
-        autoFocus
       />
     );
   }

@@ -25,15 +25,19 @@ import { completeStep, setCurrentStep } from "@/lib/game/steps";
 import { topBar } from "@/lib/client/saveReadouts";
 import { requestCamera } from "@/lib/stores/cockpit";
 import { selectMuted, toggleMuted, useSettingsStore } from "@/lib/stores/settings";
+import { shownTab } from "@/lib/ui/kit/fileTabs";
+import { useErrorTab } from "@/lib/ui/kit/useErrorTab";
 import { useHintLadder } from "@/lib/ui/kit/hintLadder";
+import { useTabsSkin } from "@/lib/ui/kit/useTabsSkin";
 import { useClipboardFold } from "@/lib/ui/kit/useClipboardFold";
 import { useScreenKeys } from "@/lib/ui/kit/useScreenKeys";
 import type { Lesson, LessonStep } from "@/lib/ui/lessonSteps";
 import { useRunKitGetter } from "@/lib/ui/run/runKitContext";
 import { useSaveSnapshot } from "@/lib/ui/saveHooks";
 import { saveGate } from "@/lib/ui/saveStatus";
+import { firstTypedNoteShown, tilePairNoteShown } from "@/lib/ui/lessonNotes";
 import { KIT_ISLAND_COPY } from "@/components/screens/kitIsland/copy";
-import { checkFill, checkPredict, solvedOnTry } from "./lessonCheck";
+import { checkFill, checkPredict, solvedOnTry, splitBlanks } from "./lessonCheck";
 import { LessonCode, type BlankState } from "./LessonCode";
 import { LessonEdit } from "./LessonEdit";
 import { useServerStep } from "./useServerStep";
@@ -117,6 +121,29 @@ function lineAt(frameLines: readonly (number | null)[], index: number): number |
   return null;
 }
 
+/** The file of the line lit at a replay frame, found the way `lineAt` finds the line. */
+function fileAt(frameLines: readonly (number | null)[], frameFiles: readonly (string | null)[], index: number): string | null {
+  for (let i = Math.min(index, frameLines.length - 1); i >= 0; i -= 1) {
+    if (frameLines[i] !== null && frameLines[i] !== undefined) return frameFiles[i] ?? null;
+  }
+  return null;
+}
+
+/** How many Fill blanks a file holds. */
+function blanksIn(code: string): number {
+  return splitBlanks(code).reduce((sum, row) => sum + row.filter((piece) => piece.kind === "blank").length, 0);
+}
+
+/** The file that holds blank number `index` (0-based, counted over the files in order). */
+function fileOfBlank(files: LessonStep["files"], index: number): string | null {
+  let seen = 0;
+  for (const file of files) {
+    seen += blanksIn(file.code);
+    if (index < seen) return file.name;
+  }
+  return null;
+}
+
 export function LessonStepScreen({ island, lesson, stepParam, onChallenge, challengeTitle, cameFromChallenge = false }: LessonStepScreenProps): ReactElement {
   const getKit = useRunKitGetter();
   const [index, go] = useStepIndex(lesson, stepParam);
@@ -126,6 +153,8 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
   const [work, setWork] = useState<Work>(() => fresh(step));
   const active = work.stepId === step.id ? work : fresh(step);
   if (work.stepId !== step.id) setWork(active);
+  const [chosenTab, setChosenTab] = useState<{ readonly stepId: string; readonly name: string } | null>(null);
+  const skin = useTabsSkin();
   const root = useRef<HTMLDivElement>(null);
   const panels = usePanels();
   const sky = useSky(panels);
@@ -138,6 +167,12 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
   const server = step.server;
   const serverStep = useServerStep(step, island.id, gate.kind === "ready");
   const { run: runServer, solved: serverSolved } = serverStep;
+  // A compile error opens the tab of the file it is in.
+  useErrorTab(step.files, null, null, serverStep.diagnostics, (name) => setChosenTab({ stepId: step.id, name }));
+  // The short notes (founder sprint 2026-12-22): they wait while the save is read, and show until the player has done the thing once.
+  const records = gate.kind === "ready" ? gate.save.steps.records : null;
+  const tilePair = tilePairNoteShown(step, lesson.steps, records) ? KIT_COPY.tilePair : null;
+  const firstTyped = firstTypedNoteShown(step, records) ? KIT_COPY.firstTyped : null;
   const ladder = useHintLadder(step.id, server?.hints.length ?? 0);
   // The hint note closes when the step changes; the Hint button wears the attention mark from a hint unlocking until the note opens.
   const [seen, setSeen] = useState<{ readonly stepId: string; readonly level: number }>({ stepId: step.id, level: 0 });
@@ -271,6 +306,8 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
       } else {
         const wrong = result.blanks.flatMap((blank, i) => (blank.right || blank.line === null ? [] : [{ kind: "bad" as const, text: blankLine(i + 1, blank.typed, blank.line) }]));
         patch({ states, wrongChecks: active.wrongChecks + 1, lines: [...active.lines, ...wrong] });
+        const badFile = fileOfBlank(step.files, result.blanks.findIndex((blank) => !blank.right));
+        if (badFile !== null) setChosenTab({ stepId: step.id, name: badFile });
       }
     }
   }, [acting, active, advance, complete, patch, replayKey, server, serverSolved, runServer, stageIsland, step, watchEnded]);
@@ -288,6 +325,28 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
           ? null
           : lineAt(step.frameLines ?? [], replayIndex)
         : (litLines[Math.min(active.lit, litLines.length - 1)] ?? null);
+  const litFile: string | null =
+    step.kind !== "watch" || !active.played
+      ? null
+      : paced
+        ? replayIndex === null || step.frameLines === null || step.frameFiles === null
+          ? null
+          : fileAt(step.frameLines, step.frameFiles, replayIndex)
+        : (step.lineFiles?.[Math.min(active.lit, litLines.length - 1)] ?? null);
+  const ownTab = chosenTab !== null && chosenTab.stepId === step.id ? chosenTab.name : null;
+  // While a Watch plays, the tab follows the line that is lit; otherwise the player's own tab (the file to change opens first).
+  const openName = shownTab(step.files, step.kind === "watch" && active.played && !watchEnded && litFile !== null ? litFile : ownTab, step.fileName);
+  const openFile = step.files.find((file) => file.name === openName);
+  if (openFile === undefined) throw new Error(`step "${step.id}" has no file "${openName}"`);
+  const onMain = openName === step.fileName;
+  const blanksBefore = step.files.slice(0, step.files.indexOf(openFile)).reduce((sum, file) => sum + blanksIn(file.code), 0);
+  const blanksHere = step.kind === "fill" ? blanksIn(openFile.code) : 0;
+  /** A file the player cannot change on this step: another file of a Tweak, Fix or Write; a file of a Fill with no blank. */
+  const lockedFile = (name: string): boolean => {
+    if (server !== null) return name !== step.fileName;
+    if (step.kind === "fill") return blanksIn(step.files.find((file) => file.name === name)?.code ?? "") === 0;
+    return false;
+  };
   const watchLines: readonly ResultLine[] = step.kind === "watch" && active.played ? [{ kind: "info", text: watchEnded ? KIT_COPY.allLinesRan : litLine === null ? step.goal : lineRunning(litLine) }] : [];
   const lines = server !== null ? serverStep.lines : step.kind === "watch" ? watchLines : active.lines;
   const needsPick = step.kind === "predict" && !active.solved && active.picked === null;
@@ -325,32 +384,42 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
   // The pegs and "Step n of m" count the whole walk (founder answer line 174).
   const pegs = lesson.steps.map((_, i) => (i < index ? ("done" as const) : i === index ? ("now" as const) : ("todo" as const)));
 
+  const symptom = server !== null && step.kind === "fix" && server.symptom !== null && !serverStep.ran && !serverStep.solved ? server.symptom : null;
+  // The first-typed-line note goes while the step is unsolved: once the line is in, it has done its work.
+  const typedNote = firstTyped !== null && !serverStep.solved ? firstTyped : null;
+  const showMeOpen = server !== null && serverStep.view.canShowMe && !serverStep.solved;
+
   const code: CodeClipboardProps = {
-    fileName: step.fileName,
+    fileName: openName,
     tag: null,
-    code: step.code,
+    code: openFile.code,
     status: { text: KIT_ISLAND_COPY.statusReady, kind: "idle" },
     folded: fold.folded,
     onFoldChange: fold.setByPlayer,
     headNote:
       step.kind === "fill"
-        ? blanksNote(step.blanks?.length ?? 0)
-        : step.kind === "watch" || step.kind === "predict"
+        ? blanksHere === 0
+          ? KIT_COPY.readOnly
+          : blanksNote(blanksHere)
+        : step.kind === "watch" || step.kind === "predict" || !onMain
           ? KIT_COPY.readOnly
           : server !== null && server.region.kind === "lines"
             ? linesAreYours(server.region.firstLine, server.region.firstLine + serverStep.text.split("\n").length - 1)
             : null,
+    fileTabs: step.files.length > 1 ? { tabs: step.files.map((file) => ({ name: file.name, readOnly: lockedFile(file.name) })), active: openName, onSelect: (name) => setChosenTab({ stepId: step.id, name }), skin } : null,
     editor:
-      server !== null ? (
+      server !== null && onMain ? (
         <LessonEdit step={step} text={serverStep.text} onText={serverStep.setText} locked={serverStep.running || serverStep.solved} markedLine={serverStep.markedLine} diagnostics={serverStep.diagnostics} attention={!serverStep.ran && !serverStep.solved} />
       ) : (
       <LessonCode
-        fileName={step.fileName}
-        code={step.code}
-        litLine={litLine}
+        key={openName}
+        fileName={openName}
+        code={openFile.code}
+        litLine={litFile === null || litFile === openName ? litLine : null}
         blanks={
-          step.kind === "fill" && step.blanks !== null
+          step.kind === "fill" && step.blanks !== null && blanksHere > 0
             ? {
+                base: blanksBefore,
                 defs: step.blanks,
                 values: active.values,
                 states: active.states,
@@ -362,35 +431,62 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
         }
       />
       ),
-    below:
-      server !== null && step.kind === "fix" && server.symptom !== null && !serverStep.ran && !serverStep.solved ? (
-        <div className={s["lesson-below"]} data-kit-part="symptom">
+    below: step.kind === "predict" && step.question !== null ? (
+      <Choices
+        question={step.question.text}
+        choices={step.question.choices}
+        picked={active.picked}
+        struck={active.struck}
+        right={active.solved ? step.question.right : null}
+        attention={!active.solved && active.picked === null}
+        onPick={(i) => patch({ picked: i })}
+        note={tilePair}
+      />
+    ) : symptom !== null || tilePair !== null || typedNote !== null ? (
+      <div className={s["lesson-below"]} data-kit-part={symptom !== null ? "symptom" : "stepNotes"}>
+        {symptom !== null && server !== null && (
           <p>
             <b>{KIT_COPY.whatHappensNow}</b> {server.symptom}
           </p>
-        </div>
-      ) : step.kind === "predict" && step.question !== null ? (
-        <Choices
-          question={step.question.text}
-          choices={step.question.choices}
-          picked={active.picked}
-          struck={active.struck}
-          right={active.solved ? step.question.right : null}
-          attention={!active.solved && active.picked === null}
-          onPick={(i) => patch({ picked: i })}
-        />
-      ) : null,
+        )}
+        {tilePair !== null && (
+          <p className={s["step-note"]} data-kit-part="tilePairNote">
+            {tilePair}
+          </p>
+        )}
+        {typedNote !== null && (
+          <p className={s["step-note"]} data-kit-part="firstTypedNote">
+            {typedNote}
+          </p>
+        )}
+      </div>
+    ) : null,
     foot: (
       <>
         <ResultLines lines={lines} reason={reason} />
-        {server !== null && serverStep.view.canShowMe && !serverStep.solved && (
-          <button type="button" className={cx(s.mini, s["show-me"])} onClick={serverStep.showMe}>
-            <span>{KIT_COPY.showMe}</span>
-          </button>
+        {server !== null && !serverStep.solved && (
+          <>
+            {/* The live region stays mounted so a screen reader announces the words when the button opens (design.md change 2). */}
+            <p className={styles["sr-only"]} role="status" aria-live="polite" data-kit-part="showMeOpenAnnounce">
+              {showMeOpen ? KIT_COPY.showMeOpen : ""}
+            </p>
+            {showMeOpen && (
+              <div className={s["show-me-row"]}>
+                <button type="button" className={cx(s.mini, s["show-me"])} onClick={serverStep.showMe}>
+                  <span>{KIT_COPY.showMe}</span>
+                </button>
+                <p className={s["step-note"]} aria-hidden="true" data-kit-part="showMeOpenNote">
+                  {KIT_COPY.showMeOpen}
+                </p>
+              </div>
+            )}
+          </>
         )}
       </>
     ),
     onReach: undefined,
+    paperKey: step.id,
+    resultTick: server !== null ? serverStep.runs : active.wrongChecks + active.lines.length,
   };
 
   return (

@@ -10,6 +10,7 @@ import farmbots.harness.Check;
 import farmbots.harness.CheckResult;
 import farmbots.harness.ObjectiveChecks;
 import farmbots.harness.Values;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 
@@ -88,5 +89,13 @@ public final class SweepTheFieldChecks implements ObjectiveChecks {
         }
         result.fail("your code called drone.plant " + Values.count(all, "time", "times") + ", but " + (nested == 0 ? "none" : "only " + nested)
                 + " of those calls ran inside a loop that sits inside another loop" + HOW);
+    }
+
+    /** Wheat on every tile. */
+    @Override
+    public Crop[] expectedField(Case kase) {
+        Crop[] field = ObjectiveChecks.emptyField(kase);
+        Arrays.fill(field, Crop.WHEAT);
+        return field;
     }
 }

@@ -2,7 +2,7 @@ import { act, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import IslandPage from "@/app/island/[id]/page";
 import { KIT_COPY } from "@/components/screens/kit/copy";
-import { recordRun } from "@/lib/stores/session";
+import { recordRun, useSessionStore } from "@/lib/stores/session";
 import { renderWithLiveKit } from "../lib/fixtureKitProvider";
 import { realDone } from "../lib/kitReplies";
 import { resetShellState, stubShellGlobals } from "../lib/shellEnv";
@@ -61,6 +61,17 @@ describe("the results board on /island/home-farm", () => {
     expect(region.getByTestId("board-returned")).toHaveTextContent(/^0$/);
     expect(region.getByTestId("board-expected")).toHaveTextContent(/^401$/);
     expect(region.getByText(KIT_COPY.notYet)).toBeInTheDocument();
+  });
+
+  it("holds its verdict while Bossy acts the run out, and stamps it when he is done (design.md change 7)", async () => {
+    renderWithLiveKit(await IslandPage(pageWith("split-the-harvest")));
+    act(() => recordRun(realDone("splitStarter"), "home-farm"));
+    act(() => useSessionStore.setState({ sessionPhase: "playing" }));
+    expect(within(board()).queryByText(KIT_COPY.notYet)).toBeNull();
+    expect(within(board()).getByTestId("board-returned")).toHaveTextContent(/^.$/);
+    act(() => useSessionStore.setState({ sessionPhase: "editing" }));
+    expect(within(board()).getByText(KIT_COPY.notYet)).toBeInTheDocument();
+    expect(within(board()).getByTestId("board-returned")).toHaveTextContent(/^0$/);
   });
 
   it("has none where Bossy acts the run out", async () => {

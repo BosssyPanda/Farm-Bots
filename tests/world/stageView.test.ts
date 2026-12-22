@@ -6,7 +6,7 @@ import { BLOCKY_ON_PLAYER_ROUTES, playableIn, stageViewFor } from "@/components/
 const everyIslandPlayable = (): boolean => true;
 const onlyHomeFarm = (id: IslandId): boolean => id === "home-farm";
 /** What the server hands the stage in development and previews: the islands with a game screen. */
-const DEV_OPEN = playableIn(["home-farm", "market-town", "harbor-warehouse", "observatory"]);
+const DEV_OPEN = playableIn(["home-farm", "market-town", "harbor-warehouse", "observatory", "windmill-works", "clockwork-workshop", "archive-tower"]);
 /** What it hands the stage on the production deployment today: only the islands whose island.json says live. */
 const PRODUCTION_OPEN = playableIn(["home-farm"]);
 
@@ -18,7 +18,7 @@ describe("stageViewFor", () => {
   it("keeps every island coming soon in the registry, while the play side's gate opens the islands the server lists", () => {
     expect(ISLAND_IDS.some(isPlayable)).toBe(false);
     for (const id of ISLAND_IDS) {
-      const expected = id === "home-farm" || id === "market-town" || id === "harbor-warehouse" || id === "observatory" ? { kind: "island", id, look: "blocky" } : { kind: "map" };
+      const expected = id === "home-farm" || id === "market-town" || id === "harbor-warehouse" || id === "observatory" || id === "windmill-works" || id === "clockwork-workshop" || id === "archive-tower" ? { kind: "island", id, look: "blocky" } : { kind: "map" };
       expect(stageViewFor(`/island/${id}`, DEV_OPEN), id).toEqual(expected);
     }
   });
@@ -33,7 +33,7 @@ describe("stageViewFor", () => {
   });
 
   it("an island with no game screen stays on the map whatever the server lists", () => {
-    expect(stageViewFor("/island/archive-tower", playableIn(["archive-tower"]))).toEqual({ kind: "map" });
+    expect(stageViewFor("/island/signal-lighthouse", playableIn(["signal-lighthouse"]))).toEqual({ kind: "map" });
   });
 
   it.each(ISLAND_IDS)("draws the map under the coming-soon page of /island/%s", (id) => {
@@ -41,7 +41,7 @@ describe("stageViewFor", () => {
   });
 
   it.each(ISLAND_IDS)("draws island %s on /island/<id> once it is playable", (id) => {
-    const look = id === "home-farm" || id === "market-town" || id === "harbor-warehouse" || id === "hedge-maze" || id === "observatory" ? "blocky" : "placeholder";
+    const look = id === "home-farm" || id === "market-town" || id === "harbor-warehouse" || id === "hedge-maze" || id === "observatory" || id === "windmill-works" || id === "clockwork-workshop" || id === "archive-tower" ? "blocky" : "placeholder";
     expect(stageViewFor(`/island/${id}`, everyIslandPlayable)).toEqual({ kind: "island", id, look });
   });
 
@@ -51,7 +51,7 @@ describe("stageViewFor", () => {
   });
 
   it.each(ISLAND_IDS)("draws island %s on the private /dev/island/<id>, coming soon or not", (id) => {
-    const look = id === "home-farm" || id === "market-town" || id === "harbor-warehouse" || id === "hedge-maze" || id === "observatory" ? "blocky" : "placeholder";
+    const look = id === "home-farm" || id === "market-town" || id === "harbor-warehouse" || id === "hedge-maze" || id === "observatory" || id === "windmill-works" || id === "clockwork-workshop" || id === "archive-tower" ? "blocky" : "placeholder";
     expect(stageViewFor(`/dev/island/${id}`, PRODUCTION_OPEN)).toEqual({ kind: "island", id, look });
     expect(stageViewFor(`/dev/island/${id}`, () => false)).toEqual({ kind: "island", id, look });
   });
@@ -63,8 +63,8 @@ describe("stageViewFor", () => {
     expect(stageViewFor("/island/home-farm", () => false)).toEqual({ kind: "map" });
     expect(stageViewFor("/dev/island/market-town", PRODUCTION_OPEN)).toMatchObject({ look: "blocky" });
     expect(stageViewFor("/island/market-town", everyIslandPlayable)).toMatchObject({ look: "blocky" });
-    expect(stageViewFor("/dev/island/archive-tower", PRODUCTION_OPEN)).toMatchObject({ look: "placeholder" });
-    expect(stageViewFor("/island/archive-tower", everyIslandPlayable)).toMatchObject({ look: "placeholder" });
+    expect(stageViewFor("/dev/island/signal-lighthouse", PRODUCTION_OPEN)).toMatchObject({ look: "placeholder" });
+    expect(stageViewFor("/island/signal-lighthouse", everyIslandPlayable)).toMatchObject({ look: "placeholder" });
   });
 
   it.each([

@@ -42,12 +42,19 @@ export interface ChoicesProps {
   readonly onPick: (index: number) => void;
   /** Marks the choices as the thing to click while none is picked (founder answer line 180). */
   readonly attention?: boolean;
+  /** A short note under the question (the tile-pair note); null for none. */
+  readonly note?: string | null;
 }
 
-export function Choices({ question, choices, picked, struck, right, onPick, attention = false }: ChoicesProps): ReactElement {
+export function Choices({ question, choices, picked, struck, right, onPick, attention = false, note = null }: ChoicesProps): ReactElement {
   return (
     <div className={s["sheet-q"]} data-kit-part="question">
       <p className={s.q}>{question}</p>
+      {note !== null && (
+        <p className={s["step-note"]} data-kit-part="tilePairNote">
+          {note}
+        </p>
+      )}
       <div className={s.choices} role="group" aria-label={KIT_COPY.choicesGroup} data-attention={attention ? "true" : undefined}>
         {choices.map((choice, index) => {
           const isRight = right === index;

@@ -1,5 +1,7 @@
 package farmbots.harness;
 
+import farmbots.api.Crop;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 
@@ -25,6 +27,23 @@ public interface ObjectiveChecks {
     /** The API methods whose calls the checks count (see ObjectiveSpec.sampledApis): code beside the checks that read them. */
     default Set<String> sampledApis() {
         return Set.of();
+    }
+
+    /**
+     * The field the checks demand at the end of the case, row by row (index y * width + x, Crop.NONE for a tile that
+     * stays empty), for the run reply's wrong tiles (run.wrongTiles). Null when the checks name no single right field:
+     * the default. Override it only where a check compares every tile with one expected crop, and compute it from the
+     * case alone, by the same rule the checks judge with; runs no player code.
+     */
+    default Crop[] expectedField(Case kase) {
+        return null;
+    }
+
+    /** A field of the case's size with every tile empty, the start of an {@link #expectedField} answer. */
+    static Crop[] emptyField(Case kase) {
+        Crop[] field = new Crop[kase.plot().width() * kase.plot().height()];
+        Arrays.fill(field, Crop.NONE);
+        return field;
     }
 
     /**

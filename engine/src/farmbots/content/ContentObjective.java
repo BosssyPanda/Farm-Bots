@@ -1,5 +1,6 @@
 package farmbots.content;
 
+import farmbots.api.Crop;
 import farmbots.harness.Case;
 import farmbots.harness.CaseRng;
 import farmbots.harness.Check;
@@ -66,6 +67,11 @@ public final class ContentObjective implements ObjectiveSpec {
     @Override
     public List<Check> checks() {
         return checks.checks();
+    }
+
+    @Override
+    public Crop[] expectedField(Case kase) {
+        return checks.expectedField(kase);
     }
 
     @Override

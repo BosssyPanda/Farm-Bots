@@ -2,6 +2,7 @@ import { render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AppShell } from "@/components/screens/AppShell";
 import { WorldHost, isHostedPath } from "@/components/screens/ShellLayers";
+import { usePlainStage } from "@/lib/stores/plainStage";
 import { resetShellState, stubShellGlobals } from "./lib/shellEnv";
 
 const route = vi.hoisted(() => ({ pathname: "/map" }));
@@ -49,6 +50,17 @@ describe("the persistent world layer", () => {
     expect(layers(container)).toHaveLength(1);
     // the layer sits in the page's own shell, next to its main
     expect(layers(container)[0].parentElement?.contains(container.querySelector("main"))).toBe(true);
+  });
+
+  it("marks a plain page's still as given way at once when the stage already ran on the map", () => {
+    usePlainStage.setState({ ready: true });
+    route.pathname = "/settings";
+    const { container } = render(page);
+    expect(container.querySelector("[data-plain-ready='true']")).not.toBeNull();
+    route.pathname = "/map";
+    const map = render(page);
+    expect(map.container.querySelector("[data-plain-ready]")).toBeNull();
+    usePlainStage.setState({ ready: false });
   });
 
   it("knows its paths", () => {

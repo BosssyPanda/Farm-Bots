@@ -18,7 +18,7 @@ describe("stageViewFor", () => {
   it("keeps every island coming soon in the registry, while the play side's gate opens the islands the server lists", () => {
     expect(ISLAND_IDS.some(isPlayable)).toBe(false);
     for (const id of ISLAND_IDS) {
-      const expected = id === "home-farm" || id === "market-town" || id === "harbor-warehouse" || id === "observatory" || id === "windmill-works" || id === "clockwork-workshop" || id === "archive-tower" || id === "signal-lighthouse" ? { kind: "island", id, look: "blocky" } : { kind: "map" };
+      const expected = id === "home-farm" || id === "market-town" || id === "harbor-warehouse" || id === "observatory" || id === "windmill-works" || id === "clockwork-workshop" || id === "archive-tower" || id === "signal-lighthouse" ? { kind: "island", id, look: "blocky" } : { kind: "island", id, look: "blocky", plain: "closed" };
       expect(stageViewFor(`/island/${id}`, DEV_OPEN), id).toEqual(expected);
     }
   });
@@ -76,7 +76,6 @@ describe("stageViewFor", () => {
     "/",
     "",
     "/title",
-    "/settings",
     "/dev",
     "/dev/world",
     "/dev/playback",

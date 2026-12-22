@@ -1,0 +1,33 @@
+{
+  "id": "B4.1.4/fill",
+  "kind": "fill",
+  "concept": "B4.1.4",
+  "title": "Insert a New Node",
+  "wrapper": "none",
+  "goal": "The method added inserts 40, 20 and value into a tree. insert calls itself: an empty tree (null) gets a new node, and any other tree returns its top node. Fill the blanks.",
+  "field": { "width": 5, "height": 1 },
+  "call": { "method": "added", "params": ["int"], "returns": "int", "args": [10] },
+  "blanks": [
+    {
+      "accepted": ["value"],
+      "wrong": [
+        { "form": "node.value", "reason": "node is null here, so it has no value. The new node holds the number being inserted: type the parameter's name." }
+      ],
+      "otherwise": "insert must work for any number, not only 10. Type value, the parameter's name."
+    },
+    {
+      "accepted": ["left"],
+      "wrong": [
+        { "form": "right", "reason": "The call passes node.left, so its result goes back into node.left. Type left." }
+      ],
+      "otherwise": "The if is for a smaller value, and the call passes node.left. Type the name of the same link."
+    },
+    {
+      "accepted": ["node"],
+      "wrong": [
+        { "form": "root", "reason": "root is not a name inside insert: the caller owns it. insert returns its own top node, the parameter node." }
+      ],
+      "otherwise": "insert returns the top node of the tree it was given, so the caller keeps the root. Type the name of that parameter."
+    }
+  ]
+}

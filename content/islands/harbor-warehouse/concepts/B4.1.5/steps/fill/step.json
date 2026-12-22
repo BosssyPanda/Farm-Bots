@@ -1,0 +1,33 @@
+{
+  "id": "B4.1.5/fill",
+  "kind": "fill",
+  "concept": "B4.1.5",
+  "title": "Labels on Both Lists",
+  "wrapper": "none",
+  "goal": "The method matches returns how many different labels are on both lists: the intersection of 2 sets. The set early holds the morning labels. Fill the blanks.",
+  "field": { "width": 5, "height": 1 },
+  "call": { "method": "matches", "params": ["int[]", "int[]"], "returns": "int", "args": [[1, 2, 2, 3], [2, 3, 3, 4]] },
+  "blanks": [
+    {
+      "accepted": ["contains"],
+      "wrong": [
+        { "form": "add", "reason": "add puts a value in. Here the if must ask whether early already holds the label: type the method that asks." }
+      ],
+      "otherwise": "The if asks whether early holds the evening label. Type the method that asks if a value is in a set."
+    },
+    {
+      "accepted": ["add"],
+      "wrong": [
+        { "form": "contains", "reason": "contains only asks and changes nothing, so both stays empty. Type the method that puts a value in." }
+      ],
+      "otherwise": "A shared label goes into the set both. Type the method that puts a value in a set."
+    },
+    {
+      "accepted": ["size"],
+      "wrong": [
+        { "form": "length", "reason": "A set has no length. An array has length; a set counts its values with size." }
+      ],
+      "otherwise": "The method returns how many values both holds. Type the method that counts the values of a set."
+    }
+  ]
+}

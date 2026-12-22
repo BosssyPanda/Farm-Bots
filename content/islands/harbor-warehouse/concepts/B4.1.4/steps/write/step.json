@@ -1,0 +1,33 @@
+{
+  "id": "B4.1.4/write",
+  "kind": "write",
+  "concept": "B4.1.4",
+  "title": "Link Past the Node",
+  "wrapper": "none",
+  "goal": "The tree holds 50, middle and low. Delete (remove) the node middle: it has 1 child, low. Write the 1 line that links parent.left to that child.",
+  "hints": [
+    "parent.left holds the node to remove. After the edit it must hold the child of that node instead. The child is node.left.",
+    "Copy the link: parent.left must hold the same node as node.left. One line with = does it.",
+    "parent.________ = node.________;"
+  ],
+  "features": [],
+  "maxLines": 3,
+  "compare": { "ops": "equal", "position": false, "ticks": false },
+  "cases": {
+    "call": {
+      "method": "removeOne",
+      "params": ["int", "int"],
+      "returns": "int",
+      "args": [
+        { "kind": "int", "min": 20, "max": 45 },
+        { "kind": "int", "min": 1, "max": 19 }
+      ]
+    },
+    "plot": { "width": 5, "height": 1 },
+    "tickLimit": 600
+  },
+  "fakes": [
+    { "name": "wrong-side", "why": "Links the child to parent.right, the wrong side, so parent.left still holds the old node.", "fails": "matches-goal" },
+    { "name": "moves-only-node", "why": "Moves the variable node down to the child, but parent.left still holds the old node.", "fails": "matches-goal" }
+  ]
+}

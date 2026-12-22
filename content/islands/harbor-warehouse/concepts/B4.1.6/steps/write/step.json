@@ -1,0 +1,35 @@
+{
+  "id": "B4.1.6/write",
+  "kind": "write",
+  "concept": "B4.1.6",
+  "title": "Look Up a Price",
+  "wrapper": "none",
+  "goal": "The method price looks up name in the HashMap table. found starts at 0 and stays 0 when name is not stored. Write the if block, 3 lines at most, that stores the price in found.",
+  "hints": [
+    "get returns null for a key that is not stored. Putting null into an int crashes the method. Ask containsKey first, then read the price.",
+    "Put table.containsKey(name) in an if. Inside it, store the price that get gives in found. When the name is missing, found stays 0.",
+    "if (table.________(name)) {\n    found = table.________(name);\n}"
+  ],
+  "features": [],
+  "maxLines": 3,
+  "compare": { "ops": "equal", "position": false, "ticks": false },
+  "cases": {
+    "call": {
+      "method": "price",
+      "params": ["String"],
+      "returns": "int",
+      "args": [
+        { "kind": "String", "pool": ["CORN", "BEAN", "KALE"] }
+      ]
+    },
+    "plot": { "width": 5, "height": 1 },
+    "pinned": {
+      "1": { "args": ["LEEK"] }
+    },
+    "tickLimit": 600
+  },
+  "fakes": [
+    { "name": "counts-the-hit", "why": "Asks containsKey correctly but adds 1 to found instead of reading the price with get, so found is 1.", "fails": "matches-goal" },
+    { "name": "stores-the-test", "why": "Stores the answer of containsKey, a boolean, in the int found, so it does not compile.", "fails": "compile" }
+  ]
+}

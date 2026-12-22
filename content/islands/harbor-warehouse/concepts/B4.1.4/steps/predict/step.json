@@ -1,0 +1,21 @@
+{
+  "id": "B4.1.4/predict",
+  "kind": "predict",
+  "concept": "B4.1.4",
+  "title": "Insert Calls Itself",
+  "wrapper": "none",
+  "goal": "The method added builds a binary search tree with insert, which calls itself. It inserts 40, then 30, then 20.",
+  "field": { "width": 5, "height": 1 },
+  "call": { "method": "added", "params": [], "returns": "int", "args": [] },
+  "question": {
+    "text": "What does added return?",
+    "form": "choices",
+    "measure": { "kind": "returns" },
+    "choices": [
+      { "text": "40", "value": 40, "slip": "40 is the root. root.left is the node on the left of the root, a different node." },
+      { "text": "30", "value": 30 },
+      { "text": "20", "value": 20, "slip": "20 is the last value inserted. It went left of 30, so it sits 2 levels down. root.left is 1 level down." },
+      { "text": "90", "value": 90, "slip": "That adds the 3 values. added returns the value of 1 node: root.left." }
+    ]
+  }
+}

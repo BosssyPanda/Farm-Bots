@@ -1,0 +1,9 @@
+{
+  "id": "B4.1.4/watch",
+  "kind": "watch",
+  "concept": "B4.1.4",
+  "title": "A Search Follows 1 Path",
+  "wrapper": "none",
+  "goal": "Watch Bossy search the tree for 30. He starts at (0, 0) and moves 1 tile east for each node he leaves, then plants wheat. != means not equal.",
+  "field": { "width": 5, "height": 1 }
+}

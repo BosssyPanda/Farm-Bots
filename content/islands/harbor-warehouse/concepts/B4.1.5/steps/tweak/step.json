@@ -1,0 +1,29 @@
+{
+  "id": "B4.1.5/tweak",
+  "kind": "tweak",
+  "concept": "B4.1.5",
+  "title": "Count Only New Labels",
+  "wrapper": "none",
+  "goal": "The method arrivals returns how many different labels are on today's list but not on yesterday's: the difference of 2 sets. It counts every different label of today now. Change 1 name so the if asks the right set.",
+  "hints": [
+    "The if should ask: was this label on yesterday's list? Look at which set holds yesterday's labels."
+  ],
+  "features": [],
+  "compare": { "ops": "equal", "position": false, "ticks": false },
+  "cases": {
+    "call": {
+      "method": "arrivals",
+      "params": ["int[]", "int[]"],
+      "returns": "int",
+      "args": [
+        { "kind": "int[]", "length": [8, 10], "min": 1, "max": 4 },
+        { "kind": "int[]", "length": [8, 10], "min": 1, "max": 6 }
+      ]
+    },
+    "plot": { "width": 5, "height": 1 },
+    "tickLimit": 600
+  },
+  "fakes": [
+    { "name": "asks-the-array", "why": "Asks the array yesterday, which has no contains method, so it does not compile.", "fails": "compile" }
+  ]
+}

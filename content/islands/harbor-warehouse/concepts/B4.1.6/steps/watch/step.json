@@ -1,0 +1,9 @@
+{
+  "id": "B4.1.6/watch",
+  "kind": "watch",
+  "concept": "B4.1.6",
+  "title": "Hash a Key to a Bucket",
+  "wrapper": "none",
+  "goal": "Watch Bossy hash the key FIG into 1 of 8 buckets. The 8 tiles are the buckets. He starts at (0, 0), walks east to the tile that matches the bucket number, and plants wheat.",
+  "field": { "width": 8, "height": 1 }
+}

@@ -8,7 +8,7 @@
  */
 import type { IslandId } from "@/fixtures/engine/first-pass/types";
 
-export const KIT_ISLAND_IDS: readonly IslandId[] = ["home-farm", "market-town"];
+export const KIT_ISLAND_IDS: readonly IslandId[] = ["home-farm", "market-town", "observatory"];
 
 export function hasKitScreen(id: IslandId): boolean {
   return KIT_ISLAND_IDS.includes(id);

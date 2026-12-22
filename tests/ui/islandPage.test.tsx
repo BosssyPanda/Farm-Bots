@@ -131,7 +131,7 @@ describe("a coming-soon island", () => {
   });
 
   it("has no concepts, no cockpit slots and no scene of its own: the stage behind it shows the map", async () => {
-    const { container } = render(await IslandPage(paramsOf("observatory")));
+    const { container } = render(await IslandPage(paramsOf("archive-tower")));
     expect(screen.queryByRole("region", { name: ISLAND_COPY.concepts })).toBeNull();
     expect(screen.queryByRole("button", { name: ISLAND_COPY.concepts })).toBeNull();
     expect(container.querySelector("[data-slot]")).toBeNull();
@@ -142,8 +142,8 @@ describe("a coming-soon island", () => {
 
 describe("the full island screen, as a playable island without a kit screen shows it", () => {
   it("is what /island/<id> shows for a playable island the kit gate does not hold", async () => {
-    setPlayable("observatory");
-    render(await IslandPage(paramsOf("observatory")));
+    setPlayable("archive-tower");
+    render(await IslandPage(paramsOf("archive-tower")));
     expect(screen.getByRole("region", { name: ISLAND_COPY.concepts })).toBeInTheDocument();
     expect(screen.queryByText(ISLAND_COPY.comingSoon)).toBeNull();
   });
@@ -220,8 +220,8 @@ describe("the full island screen, as a playable island without a kit screen show
   });
 
   it("opens the column as a drawer below 1440 px with the Concepts button, and Escape closes it", async () => {
-    setPlayable("observatory");
-    render(await IslandPage(paramsOf("observatory")));
+    setPlayable("archive-tower");
+    render(await IslandPage(paramsOf("archive-tower")));
     const toggle = screen.getByRole("button", { name: ISLAND_COPY.concepts });
     const column = screen.getByRole("region", { name: ISLAND_COPY.concepts });
     expect(toggle).toHaveAttribute("aria-expanded", "false");

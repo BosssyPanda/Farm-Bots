@@ -28,9 +28,10 @@ describe("openIslandIds: the islands with a game screen that this deployment let
     const registry = [
       { id: "home-farm", live: true },
       { id: "market-town", live: true },
+      { id: "observatory", live: false },
     ];
     expect(openIslandIds({ VERCEL_ENV: "production" }, registry)).toEqual(["home-farm", "market-town"]);
-    expect(openIslandIds({ VERCEL_ENV: "production" }, [{ id: "home-farm", live: false }, { id: "market-town", live: true }])).toEqual(["market-town"]);
+    expect(openIslandIds({ VERCEL_ENV: "production" }, [{ id: "home-farm", live: false }, { id: "market-town", live: true }, { id: "observatory", live: false }])).toEqual(["market-town"]);
   });
 
   it("throws for an island with a game screen that the registry does not hold, never guesses", () => {

@@ -7,7 +7,7 @@
  * (components/screens/explain/GreetingSheet.tsx, driven by LessonStepScreen); this module holds what decides whether it is up.
  */
 import { useCallback, useSyncExternalStore } from "react";
-import { ISLAND_INTROS, introSeen, markIntroSeen } from "@/lib/ui/islandIntro";
+import { ISLAND_INTROS, introLinesFor, introSeen, markIntroSeen } from "@/lib/ui/islandIntro";
 
 /** Islands dismissed this visit, so the intro closes even where storage is blocked. */
 const dismissed = new Set<string>();
@@ -37,13 +37,14 @@ export interface IslandIntroState {
 /** The intro for this island, shown once per player; null for an island without intro words, once seen, and on the server. */
 export function useIslandIntro(islandId: string, returning: boolean): IslandIntroState | null {
   const open = useIslandIntroOpen(islandId, returning);
+  // Read only once the intro is up, which is in the browser: a finished Basics tutorial shortens Home Farm's hello.
+  const lines = open ? introLinesFor(islandId) : undefined;
   const done = useCallback((): void => {
     markIntroSeen(islandId);
     dismissed.add(islandId);
     for (const listener of listeners) listener();
   }, [islandId]);
-  const lines = ISLAND_INTROS[islandId];
-  return open && lines !== undefined ? { lines, done } : null;
+  return lines !== undefined ? { lines, done } : null;
 }
 
 /** Forgets this visit's dismissals (tests). */

@@ -1,0 +1,663 @@
+{
+ "status": "DRAFT words, version 2 (after the never-coded reader), 22 Dec 2026. The founder has NOT approved them yet, except the button words Next, Skip and Basics and the first greeting sentence.",
+ "chapters": [
+  {
+   "id": "values",
+   "title": "Values",
+   "steps": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  {
+   "id": "boxes",
+   "title": "Boxes with names",
+   "steps": [
+    8,
+    9
+   ]
+  },
+  {
+   "id": "groups",
+   "title": "Groups",
+   "steps": [
+    10,
+    11,
+    12,
+    13,
+    14
+   ]
+  }
+ ],
+ "buttons": {
+  "basics": "Basics",
+  "next": "Next",
+  "back": "Back",
+  "skip": "Skip",
+  "glossary": "Word list",
+  "closeGlossary": "Close",
+  "showStep": "See it",
+  "toIslands": "To the islands",
+  "progress": "Step 9 of 14",
+  "tryLabel": "Your turn"
+ },
+ "steps": [
+  {
+   "n": 1,
+   "id": "value",
+   "title": "What is a value?",
+   "speech": "Hi, I'm Bossy! You use code to tell me what to do. Code is a list of instructions.",
+   "text": "Code works with small pieces of information, like the number 3 or the name Sunny. 1 piece is called a value.",
+   "java": null,
+   "word": "value",
+   "model": "A nest with 3 eggs and the tag 3. A name sign with the tag Sunny. A flag with the tag C.",
+   "motion": "The 3 things drop in one after the other with a small bounce, then each tag swings down on a string.",
+   "try": {
+    "kind": "pick",
+    "ask": "Click the value that says how many eggs there are.",
+    "answer": "3",
+    "options": [
+     "3",
+     "Sunny",
+     "C"
+    ],
+    "wrong": "That one is not about the eggs. Look for a number.",
+    "right": "Yes. 3 is a value."
+   }
+  },
+  {
+   "n": 2,
+   "id": "boolean",
+   "title": "Yes or no",
+   "text": "This code is written in a language called Java. Some questions have only 2 answers: yes or no. Java writes yes as true and no as false.",
+   "java": "false",
+   "javaAfter": "true",
+   "word": "boolean",
+   "wordLine": "A yes-or-no value is called a boolean.",
+   "model": "A big wooden gate across a path, a sheep waiting behind it, a flip board above that shows false.",
+   "motion": "The sheep walks up and stops at the closed gate. On the click the gate swings open, the flip board turns to true, the sheep hops through.",
+   "try": {
+    "kind": "tap",
+    "ask": "Is the gate open? No, so the value is false. Click the gate to open it.",
+    "right": "The gate is open now, so the value is true."
+   }
+  },
+  {
+   "n": 3,
+   "id": "int",
+   "title": "Whole numbers",
+   "text": "Eggs are counted in whole numbers: 0, 1, 2, 3. Java calls a number like this an int. That is short for integer, another word for whole number.",
+   "java": "0",
+   "javaAfter": "5",
+   "word": "int",
+   "model": "A hen on a box, a nest tray with 5 hollows, a number board.",
+   "motion": "Each click: the hen squats, an egg pops out, rolls into the next hollow, the number board flips 1 up.",
+   "try": {
+    "kind": "count",
+    "ask": "Click the hen until there are 5 eggs.",
+    "target": 5,
+    "right": "5 eggs. 5 is an int."
+   }
+  },
+  {
+   "n": 4,
+   "id": "double",
+   "title": "Numbers with a point",
+   "text": "Not every number is whole. This pumpkin weighs 2.5 kilos. The dot in 2.5 is called a point. Java calls a number like this a double.",
+   "java": "2.5",
+   "word": "double",
+   "model": "A wooden scale with a round dial from 0 to 5 and a pumpkin on it. In front, 3 price tags: 4, 2.5 and 10.",
+   "motion": "The pumpkin lands on the scale, the needle swings past 2, settles halfway to 3 and the dial reads 2.5.",
+   "try": {
+    "kind": "pick",
+    "ask": "Click the tag that holds a double.",
+    "answer": "2.5",
+    "options": [
+     "4",
+     "2.5",
+     "10"
+    ],
+    "wrong": "That number is whole. Look for the one with a point.",
+    "right": "2.5 has a point, so it is a double."
+   }
+  },
+  {
+   "n": 5,
+   "id": "char",
+   "title": "1 letter",
+   "text": "Each field has a flag with 1 letter on it. Java calls 1 letter or symbol a char. It goes between 2 small marks called single quotes: 'C'.",
+   "java": "'C'",
+   "word": "char",
+   "wordLine": "char is short for character, which means 1 letter or symbol.",
+   "model": "A wooden pole with a big empty cloth flag, low on the pole. Bossy holds the rope.",
+   "motion": "On a key press Bossy pulls the rope, the flag shoots up the pole, snaps open in the wind and shows the letter. The code shows the same letter between single quotes.",
+   "try": {
+    "kind": "key",
+    "ask": "Press a letter key on your keyboard to put it on the flag.",
+    "wrong": "For this flag, press a letter key, like C.",
+    "right": "That is a char: 1 letter between single quotes."
+   }
+  },
+  {
+   "n": 6,
+   "id": "string",
+   "title": "Text",
+   "text": "Java calls text a String, with a capital S. Text goes between double quotes: \"Bossy\". Even 1 letter in double quotes, like \"B\", is a String.",
+   "java": "\"Bossy\"",
+   "word": "String",
+   "model": "A long empty name board on 2 chains.",
+   "motion": "Each typed letter drops onto the board as its own small plate. On Enter the board swings and 2 double quotes snap on at both ends of the code.",
+   "try": {
+    "kind": "text",
+    "ask": "Type a name for your farm, then press Enter.",
+    "max": 12,
+    "wrong": "Type at least 1 letter first.",
+    "right": "That is a String: text between double quotes."
+   }
+  },
+  {
+   "n": 7,
+   "id": "types",
+   "title": "Every value has a type",
+   "text": "The kind of a value is called its type. You know 5 types now. Put each value in the basket with its type.",
+   "java": null,
+   "word": "type",
+   "model": "5 big baskets with the names boolean, int, double, char and String. 5 values as wooden plates in front: 12, false, 0.5, 'B' and \"12\".",
+   "motion": "A right value hops into its basket and the basket gives a happy shake. A wrong one bounces off the edge and lands back in front.",
+   "try": {
+    "kind": "sort",
+    "ask": "Click a value, then click its basket.",
+    "pairs": {
+     "12": "int",
+     "false": "boolean",
+     "0.5": "double",
+     "'B'": "char",
+     "\"12\"": "String"
+    },
+    "wrongFor": {
+     "12": "12 is a whole number. That is an int.",
+     "false": "false is a no. A yes-or-no value is a boolean.",
+     "0.5": "0.5 has a point. That is a double.",
+     "'B'": "1 letter between single quotes is a char.",
+     "\"12\"": "The double quotes make it text, even when it looks like a number. That is a String."
+    },
+    "right": "All 5 values are in the right basket."
+   }
+  },
+  {
+   "n": 8,
+   "id": "variable",
+   "title": "A box with a name",
+   "text": "Code has to remember values. A variable is a box with a name that keeps 1 value. The value can change, but the type of the box cannot.",
+   "java": null,
+   "word": "variable",
+   "model": "3 boxes with name plates and a value inside: eggs with 5, gateOpen with true, farmName with the name typed in step 6. A hen beside the first one.",
+   "motion": "The box eggs opens and shows 5. The hen lays 1 egg, the 5 hops out and a 6 hops in. The name plate stays.",
+   "try": {
+    "kind": "pick",
+    "ask": "Which box says if the gate is open? Click it.",
+    "answer": "gateOpen",
+    "options": [
+     "eggs",
+     "gateOpen",
+     "farmName"
+    ],
+    "wrong": "Read the names on the boxes. Which name is about the gate?",
+    "right": "gateOpen holds true. A name has no spaces, so gate open is written gateOpen."
+   }
+  },
+  {
+   "n": 9,
+   "id": "write",
+   "title": "Write a variable",
+   "text": "This line makes the box eggs. First the type, then the name. = puts the value in the box. The ; ends the instruction, like the dot at the end of a sentence.",
+   "java": "int eggs = 5;",
+   "word": "variable",
+   "model": "The line int eggs = 5; as 5 wooden blocks on a rail, each with a small tag: type, name, put in, value, end. Under it the box eggs with a 5 inside. Then an empty rail with 5 slots and 5 loose blocks: 2.5, double, ;, weight, =.",
+   "motion": "The blocks of the first line clack onto the rail one by one while the box builds itself: type gives it its colour, name puts the plate on, = opens the lid, the value drops in, ; claps the lid shut.",
+   "try": {
+    "kind": "build",
+    "ask": "Your turn. Make a box called weight that holds 2.5.",
+    "answer": [
+     "double",
+     "weight",
+     "=",
+     "2.5",
+     ";"
+    ],
+    "wrongAt": [
+     "Start with the type. 2.5 has a point, so it is a double.",
+     "Now the name of the box: weight.",
+     "Now =, which puts the value in the box.",
+     "Now the value: 2.5.",
+     "Last comes ; to end the instruction."
+    ],
+    "right": "You wrote a line of real Java. Later, weight = 3.5; changes the value. The type is written only once."
+   }
+  },
+  {
+   "n": 10,
+   "id": "array",
+   "title": "A row of boxes",
+   "text": "An array is a row of boxes with 1 name, all of 1 type. Each box has a number, its index. The first index is 0.",
+   "java": "int[] nests = {4, 7, 9, 3};",
+   "word": "array",
+   "wordLine": "[ ] means a row. { } holds the values, with a comma between them.",
+   "model": "4 nests in a row on 1 long board with the name nests. Each has a number plate below, 0 to 3, and holds 4, 7, 9 and 3 eggs.",
+   "motion": "The board slides in, the nests drop on it from left to right, then the number plates flip up one by one: 0, 1, 2, 3.",
+   "try": {
+    "kind": "pick",
+    "ask": "Click the nest with index 2.",
+    "answer": "2",
+    "options": [
+     "0",
+     "1",
+     "2",
+     "3"
+    ],
+    "wrong": "That is index {n}. The first nest is 0, so count 0, 1, 2.",
+    "right": "nests[2] is 9. Here [2] asks for the box with index 2."
+   },
+   "speech": "1 box keeps 1 value, but a farm has many! A way to keep many values together is called a data structure."
+  },
+  {
+   "n": 11,
+   "id": "grid",
+   "title": "Rows and columns",
+   "text": "A field is a grid of tiles. A row goes from left to right, a column from top to bottom. (2, 1) means 2 to the right and 1 down. Both start at 0.",
+   "java": null,
+   "word": "grid",
+   "wordLine": "In Java, int[ ] is a row of whole numbers and int[ ][ ] is a grid of them.",
+   "model": "A small field of 4 by 3 tiles with a number post along the top (0 to 3) and down the left side (0 to 2). Crops on some tiles.",
+   "motion": "The field unrolls row by row. A lit line runs right along the top posts, then down, and lights 1 example tile: (0, 1).",
+   "try": {
+    "kind": "tile",
+    "ask": "Click tile (2, 1).",
+    "answer": [
+     2,
+     1
+    ],
+    "size": [
+     4,
+     3
+    ],
+    "wrong": "That is ({x}, {y}). Go 2 right, then 1 down. Start at 0.",
+    "right": "That is (2, 1). The islands number their tiles the same way."
+   }
+  },
+  {
+   "n": 12,
+   "id": "list",
+   "title": "A list that grows",
+   "text": "An array never gets longer. A list can. Java has a list called ArrayList. This line tells the list animals to add Goat at the end.",
+   "java": "animals.add(\"Goat\");",
+   "word": "ArrayList",
+   "model": "A little wooden train with the name plate animals and 2 wagons, Hen and Cow. Beside the track 3 animals wait: Goat, Pig and Sheep.",
+   "motion": "On a click the animal hops up, a new wagon rolls in and couples onto the end with a clack, the animal lands in it, the count board goes 1 up.",
+   "try": {
+    "kind": "add",
+    "ask": "Add 2 animals to the train.",
+    "target": 2,
+    "options": [
+     "Goat",
+     "Pig",
+     "Sheep"
+    ],
+    "right": "The list grew from 2 to 4 values."
+   },
+   "wordLine": "The dot asks the list to do a job. The ( ) hold what the job needs."
+  },
+  {
+   "n": 13,
+   "id": "stack",
+   "title": "A stack",
+   "text": "A stack is a pile of values, like these blocks of hay. The last one put on is the first one taken off. You can only take the top one.",
+   "java": "stack.pop();",
+   "word": "stack",
+   "wordLine": "push puts 1 on top. pop takes the top one off.",
+   "model": "4 blocks of hay in a pile with the numbers 1 to 4, 4 on top. A small hook above.",
+   "motion": "The bales land one by one with the word push at each thud. On the right click the hook takes the top bale away with the word pop.",
+   "try": {
+    "kind": "pick",
+    "ask": "Take 1 block off the stack.",
+    "answer": "4",
+    "options": [
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "wrong": "That block is stuck under another one. Only the top one can come off.",
+    "right": "The last one on came off first."
+   }
+  },
+  {
+   "n": 14,
+   "id": "queue",
+   "title": "A queue",
+   "text": "Sheep wait for water, one behind the other. That is a queue, said like the letter Q. Values can queue too: the first one in is the first one out.",
+   "java": "queue.remove();",
+   "word": "queue",
+   "wordLine": "A new value joins at the back. remove takes the one at the front.",
+   "model": "4 sheep in a line in front of a water trough, numbered 1 to 4, 1 at the trough.",
+   "motion": "The sheep trot in one behind the other. On the right click sheep 1 drinks and trots off, the others move up 1 place.",
+   "try": {
+    "kind": "pick",
+    "ask": "Whose turn is it to drink? Click that sheep.",
+    "answer": "1",
+    "options": [
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "wrong": "That sheep has to wait. The first one in the queue goes first.",
+    "right": "First in, first out."
+   },
+   "finale": "You know 5 types, variables and 5 data structures: array, grid, list, stack and queue. The islands are next."
+  }
+ ],
+ "glossary": [
+  {
+   "group": "Values",
+   "terms": [
+    {
+     "term": "value",
+     "means": "1 piece of information that code works with.",
+     "example": "5",
+     "step": 1
+    },
+    {
+     "term": "type",
+     "means": "The kind of a value.",
+     "example": "int",
+     "step": 7
+    },
+    {
+     "term": "boolean",
+     "means": "A yes-or-no value: true or false.",
+     "example": "true",
+     "step": 2
+    },
+    {
+     "term": "true, false",
+     "means": "Java's words for yes and no.",
+     "example": "false",
+     "step": 2
+    },
+    {
+     "term": "int",
+     "means": "A whole number, up to about 2 billion. Short for integer.",
+     "example": "12",
+     "step": 3
+    },
+    {
+     "term": "double",
+     "means": "A number with a point.",
+     "example": "2.5",
+     "step": 4
+    },
+    {
+     "term": "char",
+     "means": "1 letter or symbol between single quotes. Short for character.",
+     "example": "'C'",
+     "step": 5
+    },
+    {
+     "term": "String",
+     "means": "Text between double quotes.",
+     "example": "\"Bossy\"",
+     "step": 6
+    }
+   ]
+  },
+  {
+   "group": "Boxes with names",
+   "terms": [
+    {
+     "term": "variable",
+     "means": "A box with a name that keeps 1 value. The value can change, the type cannot.",
+     "example": "int eggs = 5;",
+     "step": 8
+    },
+    {
+     "term": "name",
+     "means": "The word on the box. No spaces and no number at the start. Big and small letters matter.",
+     "example": "gateOpen",
+     "step": 8
+    }
+   ]
+  },
+  {
+   "group": "Groups",
+   "terms": [
+    {
+     "term": "data structure",
+     "means": "A way to keep many values together.",
+     "example": "ArrayList",
+     "step": 10
+    },
+    {
+     "term": "array",
+     "means": "A row of boxes with 1 name, all of 1 type. Its length never changes.",
+     "example": "{4, 7, 9, 3}",
+     "step": 10
+    },
+    {
+     "term": "index",
+     "means": "The number of a box in a row. The first one is 0.",
+     "example": "nests[2]",
+     "step": 10
+    },
+    {
+     "term": "grid",
+     "means": "Rows and columns of boxes, also called a 2D array. Java picks the row first, then the column.",
+     "example": "field[1][2]",
+     "step": 11
+    },
+    {
+     "term": "row, column",
+     "means": "A row runs from left to right. A column runs from top to bottom.",
+     "example": null,
+     "step": 11
+    },
+    {
+     "term": "tile",
+     "means": "1 square of a field. (2, 1) is 2 to the right and 1 down.",
+     "example": "(2, 1)",
+     "step": 11
+    },
+    {
+     "term": "ArrayList",
+     "means": "A list that can grow and shrink.",
+     "example": "animals.add(\"Goat\");",
+     "step": 12
+    },
+    {
+     "term": "add",
+     "means": "Puts a new value at the end of a list.",
+     "example": "animals.add(\"Pig\");",
+     "step": 12
+    },
+    {
+     "term": "stack",
+     "means": "A pile. The last one on is the first one off.",
+     "example": "stack.pop();",
+     "step": 13
+    },
+    {
+     "term": "push, pop",
+     "means": "push puts 1 on top of a stack. pop takes the top one off.",
+     "example": "stack.push(7);",
+     "step": 13
+    },
+    {
+     "term": "queue",
+     "means": "A waiting line. The first one in is the first one out.",
+     "example": "queue.remove();",
+     "step": 14
+    },
+    {
+     "term": "remove",
+     "means": "Takes a value out. From a queue, it takes the one at the front.",
+     "example": "queue.remove();",
+     "step": 14
+    }
+   ]
+  },
+  {
+   "group": "Signs",
+   "terms": [
+    {
+     "term": "' '",
+     "means": "Single quotes go around a char.",
+     "example": "'C'",
+     "step": 5
+    },
+    {
+     "term": "\" \"",
+     "means": "Double quotes go around a String.",
+     "example": "\"Bossy\"",
+     "step": 6
+    },
+    {
+     "term": "=",
+     "means": "Puts the value on the right into the box on the left.",
+     "example": "eggs = 6;",
+     "step": 9
+    },
+    {
+     "term": ";",
+     "means": "Ends an instruction, like the dot at the end of a sentence.",
+     "example": "eggs = 6;",
+     "step": 9
+    },
+    {
+     "term": "[ ]",
+     "means": "After a type: a row of boxes. After a name: picks 1 box.",
+     "example": "nests[0]",
+     "step": 10
+    },
+    {
+     "term": "{ }",
+     "means": "Hold a group of values, or a group of lines.",
+     "example": "{4, 7, 9, 3}",
+     "step": 10
+    },
+    {
+     "term": ",",
+     "means": "Goes between 2 values.",
+     "example": "{4, 7}",
+     "step": 10
+    },
+    {
+     "term": ".",
+     "means": "Asks something to do a job.",
+     "example": "animals.add(\"Pig\");",
+     "step": 12
+    },
+    {
+     "term": "( )",
+     "means": "Hold what a job needs. Empty ( ) means it needs nothing.",
+     "example": "stack.pop();",
+     "step": 12
+    },
+    {
+     "term": ">",
+     "means": "More than.",
+     "example": "eggs > 5",
+     "step": null
+    }
+   ]
+  },
+  {
+   "group": "Words on the islands",
+   "terms": [
+    {
+     "term": "code",
+     "means": "Text that tells a computer what to do.",
+     "example": "drone.moveEast();",
+     "step": 1
+    },
+    {
+     "term": "program",
+     "means": "A list of instructions. It runs from the top line down.",
+     "example": null,
+     "step": 1
+    },
+    {
+     "term": "Java",
+     "means": "The language this code is written in.",
+     "example": null,
+     "step": 2
+    },
+    {
+     "term": "Run",
+     "means": "The wooden button that starts your program.",
+     "example": null,
+     "step": null
+    },
+    {
+     "term": "drone",
+     "means": "Bossy's name in code.",
+     "example": "drone.moveEast();",
+     "step": null
+    },
+    {
+     "term": "method",
+     "means": "A named job that code can do. ( ) after the name starts it.",
+     "example": "moveEast()",
+     "step": null
+    },
+    {
+     "term": "return",
+     "means": "Sends a value back when a method is done.",
+     "example": "return 5;",
+     "step": null
+    },
+    {
+     "term": "if",
+     "means": "Runs its lines only when a yes-or-no test is true.",
+     "example": "if (eggs > 5)",
+     "step": null
+    },
+    {
+     "term": "loop",
+     "means": "Runs the same lines again and again while a test is true.",
+     "example": "while (gateOpen)",
+     "step": null
+    },
+    {
+     "term": "comment",
+     "means": "A note for people. It starts with // and Java skips it.",
+     "example": "// the henhouse",
+     "step": null
+    },
+    {
+     "term": "bug",
+     "means": "A mistake in code.",
+     "example": null,
+     "step": null
+    }
+   ]
+  }
+ ],
+ "homeFarmGreeting": {
+  "today": [
+   "Hi, I'm Bossy! Welcome to Home Farm.",
+   "These fields are empty. I can move, plant and harvest, but only when someone tells me how.",
+   "You tell me with code: a list of instructions, 1 on each line. In code, my name is drone.",
+   "Press Run and I follow your lines in order, from the top down. Ready? Let's plant your first field."
+  ],
+  "proposedAfterTutorial": [
+   "Welcome to Home Farm! These fields are empty. I can move, plant and harvest, but only when someone tells me how.",
+   "In code, my name is drone. Press Run and I follow your lines in order, from the top down. Ready? Let's plant your first field."
+  ],
+  "note": "Players who skipped the tutorial still get today's 4 approved lines."
+ }
+}

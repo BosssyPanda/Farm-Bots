@@ -8,7 +8,8 @@
 import type { Metadata } from "next";
 import type { ReactElement } from "react";
 import { AppShell } from "@/components/screens/AppShell";
-import { PLAY_ENTRY, playHref } from "@/components/screens/kit/playEntry";
+import { BasicsLink } from "@/components/screens/basics/BasicsLink";
+import { PlayLink } from "@/components/screens/basics/PlayLink";
 import { PressableLink } from "@/components/ui/PressableLink";
 import { cx } from "@/lib/ui/cx";
 import { SKY_GRADIENT } from "@/lib/ui/sky";
@@ -22,9 +23,8 @@ export default function TitlePage(): ReactElement {
       <div className="flex flex-col items-center gap-10 px-8 text-center">
         <h1 className="font-display text-display-xl text-bg">{TITLE_COPY.heading}</h1>
         <div className="flex items-center gap-4">
-          <PressableLink href={playHref(PLAY_ENTRY)} variant="primary" size="lg">
-            {TITLE_COPY.play}
-          </PressableLink>
+          <PlayLink>{TITLE_COPY.play}</PlayLink>
+          <BasicsLink />
           <PressableLink href="/settings" variant="secondary" size="lg">
             {TITLE_COPY.settings}
           </PressableLink>

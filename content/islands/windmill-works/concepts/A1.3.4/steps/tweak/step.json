@@ -1,0 +1,48 @@
+{
+  "id": "A1.3.4/tweak",
+  "kind": "tweak",
+  "concept": "A1.3.4",
+  "title": "Start the Work",
+  "wrapper": "none",
+  "goal": "The method interruptWork adds up the units that interrupts cost. It starts with some units already spent. Change the starting value so that no work is counted before the first tick.",
+  "hints": [
+    "Look at the line that creates work. How many units have been spent before the first tick is read?"
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "interruptWork",
+      "params": [
+        "int[]",
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int[]",
+          "length": [
+            6,
+            12
+          ],
+          "min": 0,
+          "max": 1
+        },
+        {
+          "kind": "int",
+          "min": 1,
+          "max": 4
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  }
+}

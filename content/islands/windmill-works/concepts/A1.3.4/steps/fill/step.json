@@ -1,0 +1,62 @@
+{
+  "id": "A1.3.4/fill",
+  "kind": "fill",
+  "concept": "A1.3.4",
+  "title": "Wait for the Poll",
+  "wrapper": "none",
+  "goal": "The method pollLag returns how many ticks an event waits for the next poll. Polls happen at ticks 0, interval, 2 times interval and so on. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "pollLag",
+    "params": [
+      "int",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      7,
+      3
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "=="
+      ],
+      "wrong": [
+        {
+          "form": "!=",
+          "reason": "That returns 0 for an event that is off the poll rhythm. A rest of 0 means the event is on a poll."
+        }
+      ],
+      "otherwise": "A rest of 0 means the event falls exactly on a poll. Which sign tests that 2 numbers are equal?"
+    },
+    {
+      "accepted": [
+        "interval"
+      ],
+      "wrong": [
+        {
+          "form": "event",
+          "reason": "event is the tick of the event. The next poll is 1 interval after the last one: start from interval."
+        }
+      ],
+      "otherwise": "Start from the length of 1 whole interval. It is a parameter of the method."
+    },
+    {
+      "accepted": [
+        "rest"
+      ],
+      "wrong": [
+        {
+          "form": "event",
+          "reason": "Take away the part of the interval that has already passed. That is the rest of the division."
+        }
+      ],
+      "otherwise": "Take away the part of the interval that has passed. The variable above holds it."
+    }
+  ]
+}

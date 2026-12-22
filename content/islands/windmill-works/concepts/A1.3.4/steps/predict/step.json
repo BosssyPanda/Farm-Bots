@@ -1,0 +1,52 @@
+{
+  "id": "A1.3.4/predict",
+  "kind": "predict",
+  "concept": "A1.3.4",
+  "title": "Count the Polls",
+  "wrapper": "none",
+  "goal": "The method countChecks counts how often the CPU polls a device during a number of ticks. The farm calls it with length 10 and interval 3.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "countChecks",
+    "params": [
+      "int",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      10,
+      3
+    ]
+  },
+  "question": {
+    "text": "What does countChecks return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "4",
+        "value": 4
+      },
+      {
+        "text": "3",
+        "value": 3,
+        "slip": "That is 10 / 3 with the rest dropped. The poll at tick 0 counts too: ticks 0, 3, 6 and 9."
+      },
+      {
+        "text": "10",
+        "value": 10,
+        "slip": "That is a check on every tick. The CPU polls only when t % interval is 0."
+      },
+      {
+        "text": "5",
+        "value": 5,
+        "slip": "That polls every 2 ticks. The loop tests t % interval == 0, and interval is 3."
+      }
+    ]
+  }
+}

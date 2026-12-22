@@ -44,7 +44,7 @@ describe("the Lesson and Challenge mini buttons (founder, 2026-12-22)", () => {
   it("where there are no lessons Lesson opens the topic's card, with no All steps button on it", async () => {
     renderWithKit(await DevIslandPage({ params: Promise.resolve({ id: "home-farm" }), searchParams: Promise.resolve({}) }));
     fireEvent.click(screen.getByRole("button", { name: "Lesson" }));
-    expect(screen.getByText("Lines run in order")).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Lines run in order" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "All steps" })).toBeNull();
   });
 
@@ -53,7 +53,7 @@ describe("the Lesson and Challenge mini buttons (founder, 2026-12-22)", () => {
     const mine = "drone.plant(Crop.WHEAT); // mine\n";
     fireEvent.change(within(clipboard()).getByRole("textbox"), { target: { value: mine } });
     fireEvent.click(screen.getByRole("button", { name: "Lesson" }));
-    expect(screen.getByText("Lines run in order")).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Lines run in order" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Got it" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Got it" }));
     expect(screen.queryByText("Lines run in order")).toBeNull();

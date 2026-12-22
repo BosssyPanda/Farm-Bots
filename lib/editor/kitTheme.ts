@@ -17,7 +17,7 @@ export const KIT_THEME_NAME = "farmbots-kit";
 export const KIT_CODE_COLORS = Object.freeze({
   paper: "#FAF4E6",
   ink: "#2B1D14",
-  lineNumber: "#7A6C5D",
+  lineNumber: "#6B5A4A",
   keyword: "#B4401F",
   type: "#7A5200",
   method: "#1F6E54",

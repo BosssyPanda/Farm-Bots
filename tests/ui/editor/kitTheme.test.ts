@@ -29,7 +29,7 @@ describe("the kit editor theme", () => {
     expect(KIT_CODE_COLORS).toMatchObject({
       paper: "#FAF4E6",
       ink: "#2B1D14",
-      lineNumber: "#7A6C5D",
+      lineNumber: "#6B5A4A",
       keyword: "#B4401F",
       type: "#7A5200",
       method: "#1F6E54",

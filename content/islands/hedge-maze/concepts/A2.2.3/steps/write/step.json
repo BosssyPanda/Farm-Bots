@@ -1,0 +1,73 @@
+{
+  "id": "A2.2.3/write",
+  "kind": "write",
+  "concept": "A2.2.3",
+  "title": "Compare the Models",
+  "wrapper": "none",
+  "goal": "The method loadGap compares the 2 models. It returns how many more requests the server answers than the busiest peer. Write 1 line: set gap with busiestLoad.",
+  "hints": [
+    "The gap compares 2 loads: what the server answers and what the busiest peer answers. The method busiestLoad works out both.",
+    "Call busiestLoad twice: with false for the server and with true for the peers. Subtract the peer load from the server load.",
+    "gap = busiestLoad(requests, machines, ________) - busiestLoad(requests, machines, ________);"
+  ],
+  "features": [],
+  "maxLines": 3,
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "loadGap",
+      "params": [
+        "int",
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int",
+          "min": 6,
+          "max": 40
+        },
+        {
+          "kind": "int",
+          "min": 2,
+          "max": 6
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600,
+    "pinned": {
+      "1": {
+        "args": [
+          10,
+          4
+        ]
+      },
+      "2": {
+        "args": [
+          13,
+          5
+        ]
+      }
+    }
+  },
+  "fakes": [
+    {
+      "name": "swapped-models",
+      "why": "Subtracts the server load from the peer load, so the gap is negative.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "rounds-down",
+      "why": "Rounds the peer share down, so the gap is too big when requests are left over.",
+      "fails": "matches-goal"
+    }
+  ]
+}

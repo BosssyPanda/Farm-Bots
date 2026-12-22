@@ -1,0 +1,58 @@
+{
+  "id": "share-the-load",
+  "title": "Share the Load",
+  "ib": {
+    "primary": "A2.2.3",
+    "subskills": [
+      "work out the busiest load in each model",
+      "check if the service survives a failure",
+      "compare the 2 models as a gap"
+    ]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    {
+      "kind": "requiresMethod",
+      "method": "busiestLoad",
+      "params": [
+        "int",
+        "int",
+        "boolean"
+      ],
+      "returns": "int",
+      "caller": "harness"
+    },
+    {
+      "kind": "requiresMethod",
+      "method": "stillWorks",
+      "params": [
+        "int[]",
+        "boolean"
+      ],
+      "returns": "boolean",
+      "caller": "harness"
+    },
+    {
+      "kind": "requiresMethod",
+      "method": "loadGap",
+      "params": [
+        "int",
+        "int"
+      ],
+      "returns": "int",
+      "caller": "harness"
+    }
+  ],
+  "roots": [],
+  "hints": [
+    "Start with busiestLoad. The server answers every request. Peers share the requests: each gets requests / machines, and the leftover requests go to 1 peer each, so the busiest peer answers 1 more when there is a leftover.",
+    "The leftover is requests % machines. When it is more than 0, add 1 to the share. For stillWorks, check up[0] for a server, and go through up looking for a 1 for peers. loadGap subtracts the peer load from the server load, so call busiestLoad twice.",
+    "public int loadGap(int requests, int machines) {\n    int server = busiestLoad(requests, machines, ________);\n    int peer = busiestLoad(requests, machines, ________);\n    return server - peer;\n}"
+  ],
+  "starter": {
+    "fails": "load-right"
+  },
+  "fakes": []
+}

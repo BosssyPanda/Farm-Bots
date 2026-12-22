@@ -157,7 +157,7 @@ A1.2.3 to A1.2.5 are Java forms (founder ruling 2026-12-13: "Yes, Java form now"
 | A2.1.5 | The TCP/IP model (HL) | none | – | – | – | no lesson yet (topic added 2026-12-22) |
 | A2.2.1 | Network topologies and where they are used | none | – | – | – | no lesson yet (topic added 2026-12-22) |
 | A2.2.2 | What servers do (HL) | none | A | `server-desk` | `lookup`, `leaseAddress`, `serversNeeded`: the address a name server finds, the address a DHCP server lends and the servers a load needs | verified (content:lint and content:verify pass 2026-12-22; lesson 5 steps) |
-| A2.2.3 | Networking models compared | none | – | – | – | no lesson yet (topic added 2026-12-22) |
+| A2.2.3 | Networking models compared | none | A | `share-the-load` | `busiestLoad`, `stillWorks`, `loadGap`: the busiest machine of each networking model, whether the service survives a failure and the gap between the models | verified (content:lint and content:verify pass 2026-12-22; lesson 5 steps) |
 | A2.2.4 | Network segmentation | none | – | – | – | no lesson yet (topic added 2026-12-22) |
 | A2.3.1 | Kinds of IP addressing | none | – | – | – | no lesson yet (topic added 2026-12-22) |
 | A2.3.2 | Media that carry data, compared | none | – | – | – | no lesson yet (topic added 2026-12-22) |

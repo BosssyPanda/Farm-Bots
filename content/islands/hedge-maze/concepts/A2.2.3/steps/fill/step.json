@@ -1,0 +1,64 @@
+{
+  "id": "A2.2.3/fill",
+  "kind": "fill",
+  "concept": "A2.2.3",
+  "title": "Round the Share Up",
+  "wrapper": "none",
+  "goal": "The method busiestLoad returns the load of the busiest machine. Fill the blanks: the flag that picks the model, the sign that finds the leftover and the value to return.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "busiestLoad",
+    "params": [
+      "int",
+      "int",
+      "boolean"
+    ],
+    "returns": "int",
+    "args": [
+      8,
+      4,
+      true
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "peerToPeer"
+      ],
+      "wrong": [
+        {
+          "form": "false",
+          "reason": "false gives every call the server answer. Type the parameter that says which model is used."
+        }
+      ],
+      "otherwise": "The server answers every request unless the peers share them. Type the parameter that tells which model applies."
+    },
+    {
+      "accepted": [
+        "%"
+      ],
+      "wrong": [
+        {
+          "form": "/",
+          "reason": "/ is true for any share above 0, so share always grows. The leftover of a division comes from %."
+        }
+      ],
+      "otherwise": "The leftover requests are what a division cannot share out. Which sign gives the leftover?"
+    },
+    {
+      "accepted": [
+        "share"
+      ],
+      "wrong": [
+        {
+          "form": "requests",
+          "reason": "requests is the whole load. A peer answers its share of it."
+        }
+      ],
+      "otherwise": "Return the load of the busiest peer. Type the variable that holds it."
+    }
+  ]
+}

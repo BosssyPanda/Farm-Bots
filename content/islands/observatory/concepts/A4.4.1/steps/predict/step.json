@@ -1,0 +1,21 @@
+{
+  "id": "A4.4.1/predict",
+  "kind": "predict",
+  "concept": "A4.4.1",
+  "title": "Find the Gap",
+  "wrapper": "none",
+  "goal": "The method rateGap compares the 2 villages. The farm calls it with village {0, 0, 1, 0, 0, 0, 1, 0} and approved {1, 1, 0, 1, 1, 0, 1, 1}.",
+  "field": { "width": 5, "height": 1 },
+  "call": { "method": "rateGap", "params": ["int[]", "int[]"], "returns": "int", "args": [[0, 0, 1, 0, 0, 0, 1, 0], [1, 1, 0, 1, 1, 0, 1, 1]] },
+  "question": {
+    "text": "What does rateGap return?",
+    "form": "choices",
+    "measure": { "kind": "returns" },
+    "choices": [
+      { "text": "50", "value": 50, "slip": "That divides both counts by all 8 requests. Each village's rate divides by its own requests." },
+      { "text": "83", "value": 83, "slip": "83 is the rate of Hill alone. The gap subtracts the rate of Dale from it." },
+      { "text": "33", "value": 33 },
+      { "text": "-33", "value": -33, "slip": "A gap is never negative. Math.abs drops the minus sign." }
+    ]
+  }
+}

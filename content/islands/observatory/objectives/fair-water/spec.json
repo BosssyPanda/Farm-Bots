@@ -1,0 +1,24 @@
+{
+  "id": "fair-water",
+  "title": "Fair Water",
+  "ib": {
+    "primary": "A4.4.1",
+    "subskills": ["work out each group's approval rate", "compare 2 rates as a gap", "flag a gap above a limit"]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    { "kind": "requiresMethod", "method": "approvalRate", "params": ["int[]", "int[]", "int"], "returns": "double", "caller": "harness" },
+    { "kind": "requiresMethod", "method": "gap", "params": ["int[]", "int[]"], "returns": "double", "caller": "harness" },
+    { "kind": "requiresMethod", "method": "isUnfair", "params": ["int[]", "int[]", "double"], "returns": "boolean", "caller": "harness" }
+  ],
+  "roots": [],
+  "hints": [
+    "Look at one village at a time. Request i belongs to village[i], and approved[i] says whether it got water. To rate a village, count its requests and count how many of them were approved. Divide the second count by the first.",
+    "Loop over all the requests and use an if to keep only the ones from the village you want. Divide by that village's own requests, not by all of them. Dividing 2 ints drops the fraction, so cast one side to a double first. For gap and isUnfair, reuse approvalRate.",
+    "public double gap(int[] village, int[] approved) {\n    double hill = approvalRate(village, approved, ________);\n    double dale = approvalRate(village, approved, ________);\n    return Math.________(hill - dale);\n}"
+  ],
+  "starter": { "fails": "rate-right" },
+  "fakes": []
+}

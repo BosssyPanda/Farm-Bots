@@ -1,7 +1,7 @@
 /**
  * The SL or HL on the lesson sign's IB tag comes from fixtures/engine/first-pass/concepts.json (a FIXTURE: lib/ui/concepts.ts).
- * This holds all 77 codes of the fixture to the two written sources: docs/content/first-pass-coverage.md (its island headings
- * and its "(HL)" row marks) and content/ib/SOURCES.md (the 44 and 33 totals). A disagreement fails here, naming the codes.
+ * This holds all 112 codes of the fixture to the two written sources: docs/content/first-pass-coverage.md (its island headings
+ * and its "(HL)" row marks) and content/ib/SOURCES.md (its totals, which still say 77: 44 and 33). A disagreement fails here, naming the codes.
  *
  * What the docs can and cannot say: every island but two names its levels in the heading ("13 HL") or marks each HL row. Harbor
  * Warehouse ("2 SL + 6 HL") and Clockwork Workshop ("5 SL + 5 HL") give only counts, so for those two the check is the count
@@ -44,17 +44,25 @@ function docIslands(): readonly DocIsland[] {
   return islands;
 }
 
+/** The 35 theory topics that joined on 2026-12-22 (no lesson yet); SOURCES.md counts the other 77. */
+const NEW_THEORY = new Set([
+  "A1.1.1", "A1.1.2", "A1.1.3", "A1.1.4", "A1.1.5", "A1.1.6", "A1.1.7",
+  "A1.3.1", "A1.3.2", "A1.3.4", "A1.3.5", "A1.4.1", "A2.4.1",
+  "A1.1.9", "A2.1.1", "A2.1.2", "A2.1.3", "A2.1.4", "A2.1.5", "A2.2.1", "A2.2.2", "A2.2.3", "A2.2.4", "A2.3.1", "A2.3.2", "A2.3.3", "A2.3.4",
+  "A3.4.1", "A3.4.2", "A3.4.3", "A3.4.4", "A4.1.1", "A4.1.2", "A4.4.1", "A4.4.2",
+]);
+
 const fixture = (conceptsJson as unknown as readonly { code: string; island: string; hl: boolean }[]);
 
-describe("SL and HL of the 77 concepts (the lesson sign's IB tag)", () => {
+describe("SL and HL of the 112 concepts (the lesson sign's IB tag)", () => {
   const islands = docIslands();
 
-  it("the doc names the 9 islands and the same 77 codes as the fixture", () => {
+  it("the doc names the 9 islands and the same 112 codes as the fixture", () => {
     expect(islands.map((island) => island.id).sort()).toEqual([...new Set(fixture.map((entry) => entry.island))].sort());
     for (const island of islands) {
       expect(island.rows.map((row) => row.code).sort(), island.id).toEqual(fixture.filter((entry) => entry.island === island.id).map((entry) => entry.code).sort());
     }
-    expect(fixture).toHaveLength(77);
+    expect(fixture).toHaveLength(112);
   });
 
   it("every code the doc can place agrees with the fixture; the two count-only islands agree on their counts", () => {
@@ -78,11 +86,14 @@ describe("SL and HL of the 77 concepts (the lesson sign's IB tag)", () => {
     expect(disagree).toEqual([]);
   });
 
-  it("the totals match content/ib/SOURCES.md: 77 codes, 44 SL and HL, 33 HL only", () => {
+  it("the totals are 112 codes: 68 SL and HL, 44 HL only (content/ib/SOURCES.md still says 77: 44 and 33, the 35 theory topics are not counted there yet)", () => {
     const totals = /\| In scope for Farm Bots \| (\d+): (\d+) SL\+HL and (\d+) HL-only/.exec(SOURCES);
     expect(totals).not.toBeNull();
     const hl = fixture.filter((entry) => entry.hl).length;
-    expect([fixture.length, fixture.length - hl, hl]).toEqual([Number(totals?.[1]), Number(totals?.[2]), Number(totals?.[3])]);
+    expect([fixture.length, fixture.length - hl, hl]).toEqual([112, 68, 44]);
+    const first77 = fixture.filter((entry) => !NEW_THEORY.has(entry.code));
+    const hl77 = first77.filter((entry) => entry.hl).length;
+    expect([first77.length, first77.length - hl77, hl77]).toEqual([Number(totals?.[1]), Number(totals?.[2]), Number(totals?.[3])]);
   });
 
   it("the lessons carry the concept's level from the same fixture", () => {

@@ -367,7 +367,7 @@ final class FilesTests {
             attempts.put("try { new FileReader(\"a\").read(new char[3]); } catch (IOException e) { }", "java.io.Reader.read(char[])");
             attempts.put("try { new FileWriter(\"a\", true).write(\"ab\", 0, 1); } catch (IOException e) { }", "java.io.OutputStreamWriter.write(String, int, int)");
             attempts.put("try { new BufferedReader(new FileReader(\"a\"), 8); } catch (IOException e) { }", "new java.io.BufferedReader(Reader, int)");
-            attempts.put("try { new FileWriter(new java.io.FileDescriptor()); } catch (Exception e) { }", "new java.io.FileDescriptor");
+            attempts.put("try { new FileWriter(new java.io.FileDescriptor()); } catch (Exception e) { }", "new java.io.FileWriter(FileDescriptor)");
             attempts.put("System.setIn(null);", "java.lang.System.setIn");
             attempts.put("Runtime.getRuntime().exec(\"ls\");", "java.lang.Runtime");
             attempts.put("new File(\"a\").exists().getClass();", "javac error");

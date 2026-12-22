@@ -15,7 +15,7 @@
  */
 import { memo, type CSSProperties, type ReactElement } from "react";
 import type { IslandId } from "@/fixtures/engine/first-pass/types";
-import { CLOUDS, FRAME_H, FRAME_W, ISLAND_ART, MIST_BLOCKS, MISTS, pathStones } from "./mapArt";
+import { CLOUDS, FRAME_H, FRAME_W, ISLAND_ART, MIST_BLOCKS, MISTS, frameFit, pathStones } from "./mapArt";
 import styles from "./map.module.css";
 
 export interface MapPictureProps {
@@ -29,12 +29,6 @@ export interface MapPictureProps {
   /** The island the camera glides to, or null. */
   readonly gliding: IslandId | null;
   readonly reduced: boolean;
-}
-
-/** The scale and shift that fit the frame into the view. */
-export function frameFit(width: number, height: number): { scale: number; x: number; y: number } {
-  const scale = Math.min(width / FRAME_W, height / FRAME_H);
-  return { scale, x: (width - FRAME_W * scale) / 2, y: (height - FRAME_H * scale) / 2 };
 }
 
 /** Half way into an island's close view: zoom 1.6x on it, its centre moved toward the middle of the view. */
@@ -63,19 +57,6 @@ function MapPictureImpl({ width, height, highlighted, suggested, closed, gliding
             ))}
           </div>
         ))}
-        <svg className={styles.path} width={FRAME_W} height={FRAME_H} viewBox={`0 0 ${FRAME_W} ${FRAME_H}`}>
-          {stones.map((stone, index) => (
-            <rect
-              key={index}
-              x={stone.x - stone.size / 2}
-              y={stone.y - stone.size / 2}
-              width={stone.size}
-              height={stone.size}
-              transform={`rotate(45 ${stone.x} ${stone.y})`}
-              className={stone.first ? styles.stoneFirst : styles.stone}
-            />
-          ))}
-        </svg>
         {Object.entries(ISLAND_ART).map(([key, art]) => {
           const id = key as IslandId;
           const sunk = gliding !== null && gliding !== id;
@@ -93,6 +74,13 @@ function MapPictureImpl({ width, height, highlighted, suggested, closed, gliding
               {suggested === id && <div className={styles.ringSuggested} />}
               {highlighted === id && <div className={styles.ringHighlight} />}
               <div className={styles.bob} style={{ animationDelay: `${-art.phase}s`, animationDuration: `${art.seconds}s` }}>
+                {isClosed && (
+                  <div className={styles.mist} style={{ opacity: Math.min(1, MISTS[id] * 2.2) }}>
+                    {MIST_BLOCKS.map(([fx, fy, fw, fh], block) => (
+                      <i key={block} style={{ left: `${fx * 100}%`, top: `${fy * 100}%`, width: `${fw * 100}%`, height: `${fh * 100}%` }} />
+                    ))}
+                  </div>
+                )}
                 {/* eslint-disable-next-line @next/next/no-img-element -- fixed pictures sized by the frame; next/image would add a server hop for nothing */}
                 <img
                   src={`/map/${id}-1440.webp`}
@@ -104,18 +92,24 @@ function MapPictureImpl({ width, height, highlighted, suggested, closed, gliding
                   decoding="async"
                   draggable={false}
                 />
-                {isClosed && (
-                  <div className={styles.mist} style={{ opacity: MISTS[id] }}>
-                    {MIST_BLOCKS.map(([fx, fy, fw, fh], block) => (
-                      <i key={block} style={{ left: `${fx * 100}%`, top: `${fy * 100}%`, width: `${fw * 100}%`, height: `${fh * 100}%` }} />
-                    ))}
-                  </div>
-                )}
               </div>
               {id === "signal-lighthouse" && <div className={styles.beam} />}
             </div>
           );
         })}
+        <svg className={styles.path} width={FRAME_W} height={FRAME_H} viewBox={`0 0 ${FRAME_W} ${FRAME_H}`}>
+          {stones.map((stone, index) => (
+            <rect
+              key={index}
+              x={stone.x - stone.size / 2}
+              y={stone.y - stone.size / 2}
+              width={stone.size}
+              height={stone.size}
+              transform={`rotate(45 ${stone.x} ${stone.y})`}
+              className={stone.first ? styles.stoneFirst : styles.stone}
+            />
+          ))}
+        </svg>
       </div>
     </div>
   );

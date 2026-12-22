@@ -43,6 +43,23 @@ export const ISLAND_ART: Readonly<Record<IslandId, IslandArt>> = {
 };
 /* ART_DATA_END */
 
+/** The part of the frame that holds the islands (x 10 to 1330, y 140 to 890): the view shows this, centred below the top bar. */
+const CONTENT = { x: 10, y: 140, w: 1320, h: 750 } as const;
+/** The top bar's height over the world view, CSS px. */
+const BAR_PX = 64;
+/** A little air around the content. */
+const FIT = 0.97;
+
+/** The scale and shift that fit the islands into the view, below the top bar and centred; the sky fills what is left. */
+export function frameFit(width: number, height: number): { scale: number; x: number; y: number } {
+  const scale = Math.min(width / CONTENT.w, (height - BAR_PX) / CONTENT.h) * FIT;
+  return {
+    scale,
+    x: (width - CONTENT.w * scale) / 2 - CONTENT.x * scale,
+    y: BAR_PX + (height - BAR_PX - CONTENT.h * scale) / 2 - CONTENT.y * scale,
+  };
+}
+
 /** The island order along the path: 1 to 9. */
 export const PATH_ORDER: readonly IslandId[] = [
   "home-farm",
@@ -137,7 +154,7 @@ export function pathStones(): readonly Stone[] {
       stones.push({
         x: u * u * from.x + 2 * u * t * bend.x + t * t * to.x,
         y: u * u * from.y + 2 * u * t * bend.y + t * t * to.y,
-        size: leg === 0 ? 11 : 8,
+        size: leg === 0 ? 13 : 10,
         first: leg === 0,
       });
     }
@@ -145,21 +162,22 @@ export function pathStones(): readonly Stone[] {
   return stones;
 }
 
+/** Islands whose label stands higher (frame px), where the island below would otherwise sit under it. */
+const LABEL_LIFT: Readonly<Partial<Record<IslandId, number>>> = { "signal-lighthouse": 75, "archive-tower": 25, "clockwork-workshop": 20 };
+
 /**
  * Each island's label anchor in the world view: the frame is scaled to fit the view and centred (MapPicture.frameFit),
- * the label's top edge sits 30 px above the picture's bottom and its centre under the island, so the labels
+ * the label's top edge sits 30 px above the picture's bottom (less LABEL_LIFT) and its centre under the island, so the labels
  * never cover the islands' tops. placeLabel clamps the result 16 px inside the view.
  */
 export function pictureAnchors(view: { readonly width: number; readonly height: number }): Readonly<Record<IslandId, ScreenAnchor>> {
-  const scale = Math.min(view.width / FRAME_W, view.height / FRAME_H);
-  const offsetX = (view.width - FRAME_W * scale) / 2;
-  const offsetY = (view.height - FRAME_H * scale) / 2;
+  const { scale, x: offsetX, y: offsetY } = frameFit(view.width, view.height);
   const anchors = {} as Record<IslandId, ScreenAnchor>;
   for (const id of PATH_ORDER) {
     const art = ISLAND_ART[id];
     anchors[id] = {
       x: offsetX + art.cx * scale,
-      y: offsetY + (art.y + art.h) * scale - 30 - MAP_LABEL_BOX.top,
+      y: offsetY + (art.y + art.h - (LABEL_LIFT[id] ?? 0)) * scale - 30 - MAP_LABEL_BOX.top,
       visible: true,
     };
   }

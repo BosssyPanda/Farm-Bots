@@ -1,0 +1,77 @@
+{
+  "id": "A2.1.1/write",
+  "kind": "write",
+  "concept": "A2.1.1",
+  "title": "Find the Longest",
+  "wrapper": "none",
+  "goal": "The method farthestKind gives the kind of the longest link. Write 3 lines at most inside the loop: keep the longest link seen so far in longest.",
+  "hints": [
+    "The loop looks at 1 link each turn: links[i]. longest holds the longest link seen so far. Compare the 2.",
+    "If links[i] is longer than longest, it becomes the new longest. Otherwise longest stays.",
+    "if (links[i] ________ longest) { longest = links[i]; }"
+  ],
+  "features": [],
+  "maxLines": 3,
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "farthestKind",
+      "params": [
+        "int[]"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int[]",
+          "length": [
+            3,
+            6
+          ],
+          "min": 11,
+          "max": 3000
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600,
+    "pinned": {
+      "1": {
+        "args": [
+          [
+            600,
+            700,
+            4
+          ]
+        ]
+      },
+      "2": {
+        "args": [
+          [
+            5000,
+            3,
+            8
+          ]
+        ]
+      }
+    }
+  },
+  "fakes": [
+    {
+      "name": "adds-links",
+      "why": "Adds every link to longest, so a network looks as wide as all its links together.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "keeps-last",
+      "why": "Keeps the last link seen, not the longest.",
+      "fails": "matches-goal"
+    }
+  ]
+}

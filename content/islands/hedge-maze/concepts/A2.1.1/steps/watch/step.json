@@ -1,0 +1,12 @@
+{
+  "id": "A2.1.1/watch",
+  "kind": "watch",
+  "concept": "A2.1.1",
+  "title": "Name the Network",
+  "wrapper": "strategy-body",
+  "goal": "Watch Bossy visit 4 links of different lengths. Wheat marks a PAN, corn a LAN and pumpkin a WAN. The inspector shows each kind. Bossy starts on (0, 0).",
+  "field": {
+    "width": 5,
+    "height": 1
+  }
+}

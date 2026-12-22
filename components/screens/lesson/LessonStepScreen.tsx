@@ -19,10 +19,11 @@ import type { CodeClipboardProps } from "@/components/screens/kit/CodeClipboard"
 import { FILL_RIGHT_LINE, KIT_COPY, blankLine, islandKicker, blanksNote, ibTag, lineRunning, linesAreYours, nextTag, predictRightLine, stepOfTotal } from "@/components/screens/kit/copy";
 import { KitScreen } from "@/components/screens/kit/KitScreen";
 import { cardHasTabs, ExplainCardBody } from "@/components/screens/explain/ExplainCardBody";
+import { ExplainSheet } from "@/components/screens/explain/ExplainSheet";
 import { GreetingSheet } from "@/components/screens/explain/GreetingSheet";
 import { useSheetFocus } from "@/components/screens/explain/useSheetFocus";
 import type { IslandIntroState } from "@/components/screens/kitIsland/IslandIntro";
-import { cardHandedOn } from "@/lib/ui/explainCards";
+import { cardHandedOn, markOwnCardShown, ownCardShown } from "@/lib/ui/explainCards";
 import { useExplainCard } from "@/lib/ui/explainCardsContext";
 import { INTRO_COPY } from "@/lib/ui/islandIntro";
 import { usePanels, useSky } from "@/components/screens/kitIsland/KitIslandScreen";
@@ -198,7 +199,13 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
   const firstRecord = gate.kind === "ready" ? gate.save.steps.records[lesson.steps[0]?.id ?? ""] : undefined;
   const firstStepOpen = firstRecord === undefined || (!firstRecord.done && firstRecord.skipped === null);
   const autoCard = card !== null && gate.kind !== "reading" && index === 0 && firstStepOpen && !cardSeen;
-  const sheet: "greeting" | "card" | null = intro !== null ? "greeting" : card !== null && (cardWanted || autoCard) ? "card" : null;
+  // A step's own "New code" card (B2.3.2/tweak) opens by itself when the step opens, once per page load, while the step is not done.
+  const stepCard = useExplainCard(step.id);
+  const [, rerender] = useState(0);
+  const stepCardGone = ownCardShown(step.id);
+  const stepRecord = gate.kind === "ready" ? gate.save.steps.records[step.id] : undefined;
+  const stepCardOpen = stepCard !== null && gate.kind === "ready" && !stepCardGone && (stepRecord === undefined || (!stepRecord.done && stepRecord.skipped === null));
+  const sheet: "greeting" | "card" | "own" | null = intro !== null ? "greeting" : stepCardOpen ? "own" : card !== null && (cardWanted || autoCard) ? "card" : null;
   const suspended = sheet !== null;
   const server = step.server;
   const serverStep = useServerStep(step, island.id, gate.kind === "ready");
@@ -369,9 +376,14 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
       else intro.done();
       return;
     }
+    if (sheet === "own") {
+      markOwnCardShown(step.id);
+      rerender((n) => n + 1);
+      return;
+    }
     setCardWanted(false);
     setCardSeen(true);
-  }, [sheet, intro, introIndex, setIntroIndex, setCardWanted, setCardSeen]);
+  }, [sheet, intro, introIndex, setIntroIndex, setCardWanted, setCardSeen, step.id]);
   const skipGreeting = intro === null ? null : intro.done;
   // A sheet takes the focus to the plank when it opens and when it closes: the step is exactly as it was and Enter carries on.
   useSheetFocus(root, sheet);
@@ -573,7 +585,9 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
     sheet:
       sheet === "greeting" && intro !== null
         ? { title: island.name, body: <GreetingSheet lines={intro.lines} index={introIndex} onSkip={intro.done} /> }
-        : sheet === "card" && card !== null
+        : sheet === "own" && stepCard !== null
+          ? { title: stepCard.title, tabs: false, body: <ExplainSheet card={stepCard} /> }
+          : sheet === "card" && card !== null
           ? { title: card.title, tabs: cardHasTabs(card.topic, null), body: <ExplainCardBody card={card} /> }
           : null,
   };

@@ -1,3 +1,4 @@
+import { markOwnCardShown } from "@/lib/ui/explainCards";
 import { act, fireEvent, renderHook, screen, waitFor, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { renderWithKit, renderWithLiveKit } from "../lib/fixtureKitProvider";
@@ -92,6 +93,8 @@ afterEach(() => {
 describe("Next challenge opens the island's next challenge in place", () => {
   it("shows the next goal and starter, names it in the address bar, clears the run, focuses the goal sign, remounts nothing", async () => {
     const next = challengeIn(DEV, "store-the-reading");
+    // Its own "New code" card would open by itself and take the focus; tests/ui/kitIsland/beginnerHelp.test.tsx covers that.
+    markOwnCardShown(next.id);
     renderWithKit(await DevIslandPage(page({})));
     const screenRoot = document.querySelector('[data-kit-island="home-farm"]');
     await passOnFixtureKit();

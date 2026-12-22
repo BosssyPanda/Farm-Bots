@@ -16,17 +16,19 @@ import styles from "./lesson.module.css";
 const WORDS = { lesson: "Full lesson", task: "Full task", tryAgain: "Try again" } as const;
 
 /** Whether the card of this topic gets tabs (the clipboard reserves the head's slot for them). */
-export function cardHasTabs(topic: string, taskId: string | null): boolean {
-  return hasText("lessons", topic) || (taskId !== null && hasText("tasks", taskId));
+export function cardHasTabs(topic: string, taskId: string | null, hasOwn = false): boolean {
+  return hasOwn || hasText("lessons", topic) || (taskId !== null && hasText("tasks", taskId));
 }
 
-type Tab = "sheet" | "lesson" | "task";
+type Tab = "own" | "sheet" | "lesson" | "task";
 
 export interface ExplainCardBodyProps {
   readonly card: ExplainCard;
   readonly onAllSteps?: (() => void) | null;
   /** In a challenge: its objective id, for the "Full task" tab; null in a lesson step. */
   readonly taskId?: string | null;
+  /** In a challenge: its own "New code" card, the first tab (the card opens on it); null or omitted: none. */
+  readonly own?: ExplainCard | null;
 }
 
 type Loaded = { readonly state: "loading" } | { readonly state: "error" } | { readonly state: "ready"; readonly text: LessonText };
@@ -89,24 +91,28 @@ function Paper({ id, labelledBy, height, title, chip, loaded, retry }: { readonl
   );
 }
 
-export function ExplainCardBody({ card, onAllSteps = null, taskId = null }: ExplainCardBodyProps): ReactElement {
+export function ExplainCardBody({ card, onAllSteps = null, taskId = null, own = null }: ExplainCardBodyProps): ReactElement {
   const head = useSheetHead();
   const lessonOn = hasText("lessons", card.topic);
   const taskOn = taskId !== null && hasText("tasks", taskId);
-  const [tab, setTab] = useState<Tab>("sheet");
+  const [tab, setTab] = useState<Tab>(own !== null ? "own" : "sheet");
   const [height, setHeight] = useState<number | null>(null);
   const sheetBox = useRef<HTMLDivElement>(null);
+  const ownBox = useRef<HTMLDivElement>(null);
   const lesson = useText("lessons", lessonOn ? card.topic : null);
   const task = useText("tasks", taskOn ? taskId : null);
-  const tabs: { readonly id: Tab; readonly label: string }[] = [{ id: "sheet", label: card.title }];
+  const tabs: { readonly id: Tab; readonly label: string }[] = [];
+  if (own !== null) tabs.push({ id: "own", label: own.title });
+  tabs.push({ id: "sheet", label: card.title });
   if (lessonOn) tabs.push({ id: "lesson", label: WORDS.lesson });
   if (taskOn) tabs.push({ id: "task", label: WORDS.task });
   const base = `${card.topic}-tab`;
   const choose = (next: Tab): void => {
     // The paper is as tall as the sheet was, but never taller than the card's visible body (a big text size or a short window scrolls the sheet inside it).
-    if (tab === "sheet" && sheetBox.current !== null) {
-      const visible = sheetBox.current.parentElement?.clientHeight ?? Infinity;
-      setHeight(Math.round(Math.min(sheetBox.current.getBoundingClientRect().height, visible)));
+    const box = tab === "own" ? ownBox.current : tab === "sheet" ? sheetBox.current : null;
+    if (box !== null) {
+      const visible = box.parentElement?.clientHeight ?? Infinity;
+      setHeight(Math.round(Math.min(box.getBoundingClientRect().height, visible)));
     }
     setTab(next);
   };
@@ -123,7 +129,7 @@ export function ExplainCardBody({ card, onAllSteps = null, taskId = null }: Expl
     choose(next.id);
     event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[to]?.focus();
   };
-  if (!lessonOn && !taskOn) return <ExplainSheet card={card} onAllSteps={onAllSteps} />;
+  if (!lessonOn && !taskOn && own === null) return <ExplainSheet card={card} onAllSteps={onAllSteps} />;
   const list =
     head === null
       ? null
@@ -136,7 +142,7 @@ export function ExplainCardBody({ card, onAllSteps = null, taskId = null }: Expl
                 role="tab"
                 id={`${base}-${item.id}`}
                 className={styles.tab}
-                data-title={item.id === "sheet" ? "true" : undefined}
+                data-title={item.id === "sheet" || item.id === "own" ? "true" : undefined}
                 aria-selected={tab === item.id}
                 aria-controls={`${base}-panel-${item.id}`}
                 tabIndex={tab === item.id ? 0 : -1}
@@ -152,6 +158,11 @@ export function ExplainCardBody({ card, onAllSteps = null, taskId = null }: Expl
   return (
     <>
       {list}
+      {own !== null && (
+        <div ref={ownBox} id={`${base}-panel-own`} role="tabpanel" aria-labelledby={`${base}-own`} hidden={tab !== "own"}>
+          <ExplainSheet card={own} />
+        </div>
+      )}
       <div ref={sheetBox} id={`${base}-panel-sheet`} role="tabpanel" aria-labelledby={`${base}-sheet`} hidden={tab !== "sheet"}>
         <ExplainSheet card={card} onAllSteps={onAllSteps} />
       </div>

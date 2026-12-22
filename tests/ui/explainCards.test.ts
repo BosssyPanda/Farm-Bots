@@ -10,20 +10,24 @@ const CARD_DIR = join(process.cwd(), "lib/ui/cards");
 const ISLAND_FILES = readdirSync(CARD_DIR).filter((name) => name.endsWith(".json")).sort();
 /** Every card of every island's data file, as the island page hands them to the kit. */
 const EXPLAIN_CARDS: readonly ExplainCard[] = ISLAND_FILES.flatMap((name) => cardsFromRaw(JSON.parse(readFileSync(join(CARD_DIR, name), "utf8")) as RawCard[]));
-const BY_TOPIC = new Map(EXPLAIN_CARDS.map((card) => [card.topic, card]));
+/** An own "New code" card (a challenge's or a lesson step's) is found by its challenge id or step id; the 112 others by topic. */
+const isOwn = (card: ExplainCard): boolean => card.title === "New code";
+const BY_TOPIC = new Map(EXPLAIN_CARDS.filter((card) => !isOwn(card)).map((card) => [card.topic, card]));
 const explainCardFor = (topic: string): ExplainCard | null => BY_TOPIC.get(topic) ?? null;
 
 describe("the Bossy explains cards (design.md change 3)", () => {
-  it("are 112 cards in 9 data files, one per island, each topic once, 2 to 4 parts each", async () => {
+  it("are 112 topic cards in 9 data files, one per island, each topic once, 2 to 4 parts each, plus 10 own New code cards on Home Farm (1 to 4 parts)", async () => {
     expect(ISLAND_FILES).toHaveLength(9);
-    expect(EXPLAIN_CARDS).toHaveLength(112);
+    expect(EXPLAIN_CARDS.filter((card) => !isOwn(card))).toHaveLength(112);
+    expect(EXPLAIN_CARDS.filter(isOwn)).toHaveLength(10);
     expect(BY_TOPIC.size).toBe(112);
     for (const card of EXPLAIN_CARDS) {
-      expect(card.parts.length).toBeGreaterThanOrEqual(2);
+      expect(card.parts.length).toBeGreaterThanOrEqual(isOwn(card) ? 1 : 2);
       expect(card.parts.length).toBeLessThanOrEqual(4);
     }
     const home = await islandCards("home-farm");
-    expect(Object.keys(home)).toEqual(HOME_FARM_CONCEPTS);
+    expect(Object.keys(home).filter((key) => HOME_FARM_CONCEPTS.includes(key))).toEqual(HOME_FARM_CONCEPTS);
+    expect(Object.keys(home).filter((key) => !HOME_FARM_CONCEPTS.includes(key))).toEqual(["store-the-reading", "split-the-harvest", "valve-check", "threshold-flag", "field-grader", "the-long-rows", "sum-the-row", "sweep-the-field", "harvest-til-done", "B2.3.2/tweak"]);
     expect(Object.keys(await islandCards("market-town")).sort()).toEqual(["B2.2.1", "B2.2.2", "B2.4.1", "B2.4.2", "B2.4.3"]);
     expect(explainCardFor("B2.3.3")?.title).toBe("The for loop");
     expect(explainCardFor("B9.9.9")).toBeNull();
@@ -35,7 +39,7 @@ describe("the Bossy explains cards (design.md change 3)", () => {
       for (const part of card.parts) {
         expect(part.say.trim()).toBe(part.say);
         expect(part.say.length).toBeGreaterThan(5);
-        if (part.marks.length === 1) expect(card.code[part.marks[0]?.line ?? 0]?.slice(part.marks[0]?.from, part.marks[0]?.to)).toBe(part.part);
+        if (part.marks.length === 1 && !isOwn(card)) expect(card.code[part.marks[0]?.line ?? 0]?.slice(part.marks[0]?.from, part.marks[0]?.to)).toBe(part.part);
       }
     }
   });

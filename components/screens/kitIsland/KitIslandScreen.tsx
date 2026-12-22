@@ -42,10 +42,11 @@ import { useMotionPolicy } from "@/lib/ui/motionPolicy";
 import type { RunKitKind } from "@/lib/ui/run/runKit";
 import { useRunKitGetter } from "@/lib/ui/run/runKitContext";
 import { useSaveSnapshot } from "@/lib/ui/saveHooks";
+import { saveGate } from "@/lib/ui/saveStatus";
 import { KIT_COPY } from "@/components/screens/kit/copy";
 import { cardHasTabs, ExplainCardBody } from "@/components/screens/explain/ExplainCardBody";
 import { useSheetFocus } from "@/components/screens/explain/useSheetFocus";
-import { handCardOn, type ExplainCard } from "@/lib/ui/explainCards";
+import { handCardOn, markOwnCardShown, ownCardShown, type ExplainCard } from "@/lib/ui/explainCards";
 import { useExplainCard } from "@/lib/ui/explainCardsContext";
 import { conceptOf } from "@/lib/ui/kit/lessonChoice";
 import { KIT_ISLAND_COPY } from "./copy";
@@ -202,6 +203,8 @@ interface ResultsState {
 /** The "Bossy explains" card over the challenge's code: which card, whether it is open, and its buttons. */
 interface CardOver {
   readonly card: ExplainCard;
+  /** The challenge's own "New code" card (its first tab), or null when it has none. */
+  readonly own: ExplainCard | null;
   /** The challenge's objective id: its briefing is the card's "Full task" tab. */
   readonly taskId: string;
   readonly open: boolean;
@@ -267,7 +270,7 @@ function useClipboard(model: KitViewModel, editorFiles: EditorFiles, panels: Pan
     paperKey: file.document,
     headNote: file.readOnly ? KIT_COPY.readOnly : null,
     fileTabs: files.length > 1 ? { tabs: tabsOf(files), active: file.name, onSelect: choose } : null,
-    sheet: over !== null && over.open ? { title: over.card.title, tabs: cardHasTabs(over.card.topic, over.taskId), body: <ExplainCardBody card={over.card} onAllSteps={over.allSteps} taskId={over.taskId} /> } : null,
+    sheet: over !== null && over.open ? { title: over.own !== null ? over.own.title : over.card.title, tabs: cardHasTabs(over.card.topic, over.taskId, over.own !== null), body: <ExplainCardBody key={over.taskId} card={over.card} own={over.own} onAllSteps={over.allSteps} taskId={over.taskId} /> } : null,
   };
 }
 
@@ -343,12 +346,24 @@ export function KitIslandScreen({ island, challenges, challengeParam, kitKind, o
   useClipboardInsets(root, fold.folded);
   usePublishFieldView(objective.id);
   const card = useExplainCard(conceptOf(objective));
+  const own = useExplainCard(objective.id);
   const [cardFor, setCardFor] = useState<string | null>(null);
+  // The challenge's own "New code" card opens by itself once per page load: when the challenge is not passed, its code is still the starter, and the card was not shown yet.
+  const gate = saveGate(useSaveSnapshot());
+  const passedHere = gate.kind === "ready" && gate.save.progress.objectives[objective.id]?.status === "passed";
+  const codeNow = useSessionStore(selectEditorFiles(objective.id)) ?? opening ?? objective.starter;
+  const starterKept = codeNow.every((file) => objective.starter.find((start) => start.name === file.name)?.content === file.content);
+  const saveRead = gate.kind === "ready" && opening !== null;
+  useEffect(() => {
+    if (own === null || card === null || !saveRead || passedHere || !starterKept || ownCardShown(objective.id)) return;
+    markOwnCardShown(objective.id);
+    setCardFor(objective.id);
+  }, [own, card, saveRead, passedHere, starterKept, objective.id]);
   const cardOpen = card !== null && cardFor === objective.id;
   const allSteps = lessonFor === null ? null : lessonFor(objective);
   const over: CardOver | null = useMemo(
-    () => (card === null ? null : { card, taskId: objective.id, open: cardOpen, show: () => setCardFor(objective.id), close: () => setCardFor(null), allSteps: allSteps === null ? null : () => { handCardOn(card.topic); allSteps(); } }),
-    [card, cardOpen, objective.id, allSteps],
+    () => (card === null ? null : { card, own, taskId: objective.id, open: cardOpen, show: () => setCardFor(objective.id), close: () => setCardFor(null), allSteps: allSteps === null ? null : () => { handCardOn(card.topic); allSteps(); } }),
+    [card, own, cardOpen, objective.id, allSteps],
   );
   useSheetFocus(root, cardOpen ? "card" : null);
   const { setByPlayer: setFolded } = fold;

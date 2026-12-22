@@ -7,7 +7,7 @@
   "goal": "The method bunches gets a number of carrots. Write the 1 line that returns how many full bunches of 5 they fill: bunches(17) is 3.",
   "hints": [
     "A method returns its answer with the word return. Dividing an int by an int drops what is left over, so 17 / 5 is 3.",
-    "Divide carrots by 5 and return the result, all in 1 line. The parameter carrots holds the number that came in.",
+    "Divide carrots by 5 and return the result, all in 1 line. The name carrots holds the number that came in.",
     "return ________ / ________;"
   ],
   "features": [],

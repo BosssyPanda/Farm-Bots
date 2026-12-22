@@ -14,7 +14,7 @@
   "hints": [
     "The field is farm.width() tiles wide and farm.height() rows tall, and every tile starts empty. Bossy starts on (0, 0), the top-left tile.",
     "Use 2 loops, one inside the other. The inner loop plants one row, moving east between tiles. After each row, walk back to the west edge and move south, unless it was the last row.",
-    "for (int y = 0; y < farm.height(); y++) {\n    for (int x = 0; x < farm.________(); x++) {\n        drone.plant(Crop.WHEAT);\n        // move east unless this is the last tile of the row\n    }\n    // walk back west, then move south unless this is the last row\n}"
+    "for (int y = 0; y < farm.height(); y++) {\n    for (int x = 0; x < farm.________(); x++) {\n        drone.plant(Crop.WHEAT);\n        // move east unless this is the last tile of the row\n    }\n    // walk back west: this loop runs width - 1 times\n    for (int back = 1; back < farm.width(); back++) {\n        drone.moveWest();\n    }\n    // then move south unless this is the last row\n}"
   ],
   "starter": { "fails": "gate:requires-nested-loop" },
   "fakes": [

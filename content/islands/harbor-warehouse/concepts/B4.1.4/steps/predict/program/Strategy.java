@@ -1,6 +1,6 @@
 public class Strategy {
-    // A method that calls itself is recursive. insert calls itself on a smaller part of the tree.
-    // null is an empty tree: it gets a new node. insert returns the top node, so root keeps the root.
+    // A method that calls itself is recursive. insert runs again on node.left or node.right.
+    // A run on null makes a new node and stops. The result is stored back. insert returns the top node.
     public int added() {
         TreeNode root = insert(null, 40);
         root = insert(root, 30);

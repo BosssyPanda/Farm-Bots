@@ -105,6 +105,19 @@ describe("STRICT, foreign keys and the page cap", () => {
     db.close();
   });
 
+  it("tells a failed DELETE or key change from a row that points nowhere", () => {
+    const db = visible();
+    const parent = Number(db.exec("SELECT patch_id FROM harvest LIMIT 1")[0].values[0][0]);
+    const stays = "Another table still points at this row, so it has to stay.";
+    expect(runText(db, `DELETE FROM patch WHERE id = ${parent}`, "write").error?.message).toBe(stays);
+    expect(runText(db, `UPDATE patch SET id = 9999 WHERE id = ${parent}`, "write").error?.message).toBe(stays);
+    const nowhere = "That row points at a row in another table that does not exist.";
+    expect(runText(db, "UPDATE harvest SET patch_id = 4242", "write").error?.message).toBe(nowhere);
+    expect(runText(db, "INSERT INTO harvest VALUES (999, 4242, 'Corn', 1, 5)", "write").error?.message).toBe(nowhere);
+    expect(friendlyError(new Error("FOREIGN KEY constraint failed"))).toBe(nowhere);
+    db.close();
+  });
+
   it("stops a database that grows past the page cap", () => {
     const db = openDatabase(SQL, []);
     runText(db, "CREATE TABLE big (a TEXT)", "write");

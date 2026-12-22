@@ -14,7 +14,7 @@
   "hints": [
     "The field has farm.height() rows, and every tile starts empty. Row 0 needs 1 seedling, on (0, 0). Row 1 needs 2, on (0, 1) and (1, 1). Row y needs y + 1, from (0, y) to (y, y).",
     "Use 2 loops, one inside the other. The outer loop goes through the rows. The inner loop plants one row, so it runs y + 1 times: its limit uses the outer loop's counter. After each row, walk back west to x = 0, then move south unless it was the last row.",
-    "for (int y = 0; y < farm.height(); y++) {\n    for (int x = 0; x <= ________; x++) {\n        drone.plant(Crop.WHEAT);\n        if (x < y) {\n            drone.________();\n        }\n    }\n    // walk back west to x = 0, then move south unless this is the last row\n}"
+    "for (int y = 0; y < farm.height(); y++) {\n    for (int x = 0; x <= ________; x++) {\n        drone.plant(Crop.WHEAT);\n        if (x < y) {\n            drone.________();\n        }\n    }\n    // walk back west to x = 0: this loop runs y times\n    for (int back = 0; back < y; back++) {\n        drone.moveWest();\n    }\n    // then move south unless this is the last row\n}"
   ],
   "starter": { "fails": "triangle-planted" },
   "fakes": [

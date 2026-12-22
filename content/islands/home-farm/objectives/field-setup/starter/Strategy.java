@@ -1,4 +1,10 @@
 public class Strategy {
+    // The fence length all the way round. For a 3 by 4 field it is 14 metres.
+    // This one is done for you: call it from fenceCost and gateCost.
+    public int perimeter(int width, int height) {
+        return 2 * (width + height);
+    }
+
     // Fence all the way round at 3 coins a metre: for a 3 by 4 field the fence is 14 metres, so 42.
     public int fenceCost(int width, int height) {
         return 0;

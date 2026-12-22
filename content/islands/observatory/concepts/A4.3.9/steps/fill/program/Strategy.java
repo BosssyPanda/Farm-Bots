@@ -1,4 +1,6 @@
 public class Strategy {
+    // r, c: where the kernel sits. i, j: a spot inside the kernel.
+    // The field cell under the kernel spot is [r + i][c + j].
     public int[][] convolve(int[][] field, int[][] kernel) {
         int size = kernel.length;
         int rows = field.length - size + ________;

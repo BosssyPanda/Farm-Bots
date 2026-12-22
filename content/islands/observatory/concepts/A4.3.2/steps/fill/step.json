@@ -49,7 +49,7 @@
       "wrong": [
         {
           "form": "ones",
-          "reason": "ones * 2 is always more than ones, so any crop vote wins. Compare it with the number of labels."
+          "reason": "ones * 2 beats ones whenever 1 vote is a crop, so the crop wins too often. Compare it with the number of labels."
         }
       ],
       "otherwise": "More than half of the votes means ones * 2 beats the total number of votes. Type the array's name, a dot, then length."

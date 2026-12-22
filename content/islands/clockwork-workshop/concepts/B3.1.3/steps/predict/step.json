@@ -25,7 +25,7 @@
       {
         "text": "3",
         "value": 3,
-        "slip": "That adds b's serial 2 and a built of 1. built is static: all 3 robots share 1 count, so it is 3."
+        "slip": "That adds b's serial 2 to a built of 1. But built is 3, because all 3 robots share 1 count."
       },
       {
         "text": "6",

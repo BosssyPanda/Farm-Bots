@@ -1,6 +1,6 @@
 public class Strategy {
-    // The farm calls each method below.
-    // Change what comes after return.
+    // A method is a named job. The numbers in ( ) are what the farm hands in.
+    // return sends the answer back. Change what comes after return.
     // int / int drops the rest: 18 / 4 is 4.
     // (double) keeps it: (double) 18 / 4 is 4.5.
     // Return how many baskets the crops fill completely: fullBaskets(18, 4) is 4.

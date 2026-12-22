@@ -17,7 +17,7 @@
   "hints": [
     "In merge, every row gets about half as many columns. New column j comes from old columns 2 * j and 2 * j + 1. With an odd number of columns, the last old column has no partner. In gridCells, the answer is steps multiplied by itself features times, and it can be very large.",
     "merge: make the new table with the same number of rows and (columns + 1) / 2 columns. For each row, loop j from 0 up to columns / 2 and store the whole-number average of the pair. When columns is odd, copy the last old column into the last new column. gridCells: start a long at 1 and multiply it by steps, features times.",
-    "public long gridCells(int steps, int features) {\n    long cells = ________;\n    for (int i = 0; i < ________; i++) {\n        cells = cells * ________;\n    }\n    return cells;\n}"
+    "public long gridCells(int steps, int features) {\n    long cells = ________;\n    for (int i = 0; i < ________; i++) {\n        cells = cells * ________;\n    }\n    return cells;\n}\n\npublic int[][] merge(int[][] rows) {\n    int cols = rows[0].length;\n    int newCols = (cols + 1) / 2;\n    int[][] merged = new int[rows.length][newCols];\n    for (int r = 0; r < rows.length; r++) {\n        for (int j = 0; j < cols / 2; j++) {\n            merged[r][j] = (rows[r][2 * ________] + rows[r][2 * j + ________]) / 2;\n        }\n        // an odd number of columns: copy the last old column into the last new column\n    }\n    return merged;\n}"
   ],
   "starter": { "fails": "merge-right" },
   "fakes": []

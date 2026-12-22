@@ -4,7 +4,7 @@
   "concept": "A2.3.3",
   "title": "Packets Take Routes",
   "wrapper": "strategy-body",
-  "goal": "Packets 0 to 3 leave together, each by its own route. Each tile is 1 time step, and wheat marks a step where a packet arrives. The watch shows which packet.",
+  "goal": "Packets 0 to 3 leave together, each by its own route. Each tile is 1 time step, and wheat marks a step where a packet arrives. A small tag shows which packet.",
   "field": {
     "width": 6,
     "height": 1

@@ -4,7 +4,7 @@
   "concept": "B2.4.4",
   "title": "Plant Every Piece",
   "wrapper": "none",
-  "goal": "Watch the hedge of 6 split in half again and again. The watch length shows each piece. Bossy plants carrot only when a piece has length 1.",
+  "goal": "Watch the hedge of 6 split in half again and again. A small tag shows the length of each piece. Bossy plants carrot only when a piece has length 1.",
   "field": {
     "width": 7,
     "height": 1

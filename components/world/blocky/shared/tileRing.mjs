@@ -4,12 +4,12 @@
  * The ring's blocks: 5 along each of the top and bottom sides and 3 between them down each of the other two, with a
  * hair of ground showing between blocks so it reads as a row of low blocks, not a bar.
  */
-export function addTileRing(builder, { x, z, y = 0, size = 0.94, thick = 0.09, height = 0.07, color }) {
+export function addTileRing(builder, { x, z, y = 0, size = 0.94, thick = 0.09, height = 0.07, color, emissive = 0 }) {
   const half = size / 2;
   const gap = 0.02;
   const across = (size - gap * 4) / 5;
   const down = (size - thick * 2 - gap * 4) / 3;
-  const put = (x0, z0, x1, z1) => builder.box(x + x0, y, z + z0, x + x1, y + height, z + z1, color);
+  const put = (x0, z0, x1, z1) => builder.box(x + x0, y, z + z0, x + x1, y + height, z + z1, color, { emissive });
   for (let i = 0; i < 5; i += 1) {
     const x0 = -half + i * (across + gap);
     put(x0, -half, x0 + across, -half + thick);

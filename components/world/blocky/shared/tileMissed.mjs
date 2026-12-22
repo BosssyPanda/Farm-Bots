@@ -10,22 +10,24 @@ import { createField } from '../bits.mjs';
 import { addTileRing } from './tileRing.mjs';
 
 const RING = { color: 'cream', y: 0.012, height: 0.09, thick: 0.105 };
+// On dark soil (the planter box) the frame has its own light, a thicker bar and a paler, denser crop.
+const LIT = { height: 0.12, thick: 0.13, emissive: 0.7, pale: 0.55, opacity: 0.92 };
 const GHOST = { opacity: 0.78, pale: 0.28, stage: 3 };
 const BLOCK_METRES = 0.5;
 
-function ringGeometry(tiles, field) {
+function ringGeometry(tiles, field, lit) {
   const builder = new GeoBuilder();
-  for (const { x, y } of tiles) addTileRing(builder, { x: field.x0 + x + 0.5, z: field.z0 + y + 0.5, ...RING });
+  for (const { x, y } of tiles) addTileRing(builder, { x: field.x0 + x + 0.5, z: field.z0 + y + 0.5, ...RING, ...(lit ? { height: LIT.height, thick: LIT.thick, emissive: LIT.emissive } : {}) });
   return builder.empty ? null : toGeometry(builder.toArrays());
 }
 
 /** The ghost crop's own field (blocks, like the island): the crop's ripe shape, pale and half see-through. */
-function createGhost(materials, tweens, field) {
+function createGhost(materials, tweens, field, lit) {
   const material = materials.bit.clone();
   material.defines = { BIT: '' };
   material.onBeforeCompile = materials.bit.onBeforeCompile;
   material.customProgramCacheKey = () => 'blocky2-bit-ghost';
-  Object.assign(material, { transparent: true, opacity: GHOST.opacity, depthWrite: false });
+  Object.assign(material, { transparent: true, opacity: lit ? LIT.opacity : GHOST.opacity, depthWrite: false });
   const crops = createField(material, { bx0: field.x0 / BLOCK_METRES, bz0: field.z0 / BLOCK_METRES, cols: field.cols, rows: field.rows, y: 0 }, tweens);
   crops.clear();
   crops.update();
@@ -37,7 +39,7 @@ function createGhost(materials, tweens, field) {
     crops.preset((c, r) => (at.has(`${c},${r}`) ? GHOST.stage : 0));
     crops.update();
     const colors = crops.mesh.instanceColor.array;
-    for (let i = 0; i < colors.length; i += 3) for (let k = 0; k < 3; k += 1) colors[i + k] += (cream[k] - colors[i + k]) * GHOST.pale;
+    for (let i = 0; i < colors.length; i += 3) for (let k = 0; k < 3; k += 1) colors[i + k] += (cream[k] - colors[i + k]) * (lit ? LIT.pale : GHOST.pale);
     crops.mesh.instanceColor.needsUpdate = true;
     crops.mesh.visible = tiles.length > 0;
   };
@@ -55,7 +57,8 @@ function createGhost(materials, tweens, field) {
 export function createMissedMarks({ materials, tweens, field }) {
   const group = new THREE.Group();
   group.name = 'missed-tiles';
-  const ghost = createGhost(materials, tweens, field);
+  const lit = (field.y ?? 0) > 0;
+  const ghost = createGhost(materials, tweens, field, lit);
   group.add(ghost.group);
   let ring = null;
   const clear = () => {
@@ -70,7 +73,7 @@ export function createMissedMarks({ materials, tweens, field }) {
     group,
     show(tiles) {
       clear();
-      const geometry = ringGeometry(tiles, field);
+      const geometry = ringGeometry(tiles, field, lit);
       if (geometry) {
         ring = new THREE.Mesh(geometry, materials.block);
         ring.name = 'missed-frames';

@@ -59,6 +59,8 @@ export interface FlightFxState {
   readonly sky: number;
   /** 0 to 1: the warm glow at the vanishing point. */
   readonly glow: number;
+  /** The glow's colour (default warm gold); a night island's arrival uses a cool moon tone. */
+  readonly glowColor?: Color;
   /** "out" or "in": the half of the flight (each half has its own few big clouds that pass very close). */
   readonly half: "out" | "in";
   /** The flight lets a few very big clouds pass close. */
@@ -86,6 +88,8 @@ const SCALE = new Vector3();
 const RIGHT = new Vector3();
 const UPV = new Vector3();
 const AXIS_Y = new Vector3(0, 1, 0);
+
+const GOLD_GLOW = new Color(1.0, 0.82, 0.5);
 
 export function createFlightFx(seed = 4242): FlightFx {
   const rnd = mulberry32(seed);
@@ -179,14 +183,15 @@ export function createFlightFx(seed = 4242): FlightFx {
       uHorizon: { value: new Color() },
       uGlowDir: { value: new Vector3(0, 0, -1) },
       uGlow: { value: 0 },
+      uGlowColor: { value: new Color(1.0, 0.82, 0.5) },
       uOpacity: { value: 0 },
     },
     vertexShader: "varying vec3 vDir; void main() { vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
     fragmentShader:
-      "uniform vec3 uTop; uniform vec3 uHorizon; uniform vec3 uGlowDir; uniform float uGlow; uniform float uOpacity; varying vec3 vDir;" +
+      "uniform vec3 uTop; uniform vec3 uHorizon; uniform vec3 uGlowDir; uniform float uGlow; uniform vec3 uGlowColor; uniform float uOpacity; varying vec3 vDir;" +
       "void main() { vec3 d = normalize(vDir); float t = smoothstep(-0.15, 0.7, d.y); vec3 col = mix(uHorizon, uTop, t);" +
       " float g = max(dot(d, normalize(uGlowDir)), 0.0); float glow = pow(g, 50.0) * 1.8 + pow(g, 8.0) * 0.9 + pow(g, 2.0) * 0.22;" +
-      " col += vec3(1.0, 0.82, 0.5) * glow * uGlow; gl_FragColor = vec4(col, uOpacity); }",
+      " col += uGlowColor * glow * uGlow; gl_FragColor = vec4(col, uOpacity); }",
     side: BackSide,
     transparent: true,
     depthWrite: false,
@@ -306,6 +311,7 @@ export function createFlightFx(seed = 4242): FlightFx {
       skyMaterial.uniforms.uHorizon.value.copy(state.skyHorizon);
       skyMaterial.uniforms.uGlowDir.value.copy(state.forward);
       skyMaterial.uniforms.uGlow.value = state.glow;
+      skyMaterial.uniforms.uGlowColor.value.copy(state.glowColor ?? GOLD_GLOW);
       skyMaterial.uniforms.uOpacity.value = clamp(state.sky, 0, 1);
       skySphere.visible = state.sky > 0.004;
       cluster.forEach((c, i) => writeCluster(i, c, stretch, state.size));

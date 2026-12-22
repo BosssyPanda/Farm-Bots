@@ -139,6 +139,9 @@ export function createMapDirector(camera: PerspectiveCamera): MapDirector {
   const toTop = new Color();
   const toHorizon = new Color();
   const pivotTop = new Color();
+  const glowTint = new Color();
+  const MOON_GLOW = new Color(0xcfe0ff);
+  const GOLD_GLOW = new Color(1.0, 0.82, 0.5);
   const pivotHorizon = new Color();
   const skyTop = new Color();
   const skyHorizon = new Color();
@@ -532,6 +535,9 @@ export function createMapDirector(camera: PerspectiveCamera): MapDirector {
             skyHorizon.copy(pivotHorizon).lerp(toHorizon, j * 2 - 1);
           }
         }
+        // Arriving at a night island, the glow is a cool moon tone, not a warm sun on blue (that mixes to grey).
+        glowTint.copy(GOLD_GLOW);
+        if (stage === "in" && toTop.r * 0.3 + toTop.g * 0.59 + toTop.b * 0.11 <= 0.45) glowTint.lerp(MOON_GLOW, smooth(clamp((1 - cover) / 0.35, 0, 1)));
         if (flightOn) coverColor.copy(skyHorizon);
         else {
           tintOf(coverColor, drawn);
@@ -549,7 +555,7 @@ export function createMapDirector(camera: PerspectiveCamera): MapDirector {
         fx.attach(showing.scene);
         fx.update(
           dt,
-          { camera: finalPose, forward: aim, speed: step?.speed ?? 0, spawnMax: flightOn ? spawnMax : 0, cover, coverColor, size: flightOn ? size : 0, skyTop, skyHorizon, sky, glow, half: stage === "in" ? "in" : "out", giants: flight?.giants ?? false, foam: step?.foam ?? 0 },
+          { camera: finalPose, forward: aim, speed: step?.speed ?? 0, spawnMax: flightOn ? spawnMax : 0, cover, coverColor, size: flightOn ? size : 0, skyTop, skyHorizon, sky, glow, glowColor: glowTint, half: stage === "in" ? "in" : "out", giants: flight?.giants ?? false, foam: step?.foam ?? 0 },
           freshFx,
         );
         freshFx = false;

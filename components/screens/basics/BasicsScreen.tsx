@@ -79,6 +79,7 @@ export function BasicsScreen({ loadStage = loadBasicsStage }: BasicsScreenProps)
   const stateRef = useRef<BasicsState>(FRESH_STATE);
   const [answer, setAnswer] = useState<Answer | null>(null);
   const [spots, setSpots] = useState<readonly StageSpot[]>([]);
+  const [turnReady, setTurnReady] = useState(false);
   const [stageCode, setStageCode] = useState<{ readonly step: number; readonly code: string | null } | null>(null);
   const [shownStep, setShownStep] = useState<number | null>(null);
   const [stageFailed, setStageFailed] = useState(false);
@@ -131,6 +132,7 @@ export function BasicsScreen({ loadStage = loadBasicsStage }: BasicsScreenProps)
     // Only what the stage shows for the current step counts; a change from a step being left is not read.
     if (stage === null || shownRef.current !== stateRef.current.step) return;
     setSpots(stage.spots());
+    setTurnReady(stage.ready?.() ?? true);
     setStageCode({ step: stateRef.current.step, code: stage.code() });
   }, []);
 
@@ -176,6 +178,7 @@ export function BasicsScreen({ loadStage = loadBasicsStage }: BasicsScreenProps)
     setAnswer(null);
     setField("");
     setSpots([]);
+    setTurnReady(false);
     setShownStep(null);
   }
 
@@ -366,7 +369,7 @@ export function BasicsScreen({ loadStage = loadBasicsStage }: BasicsScreenProps)
             </div>
             {step.wordLine !== undefined && <div className={styles.wordLine}>{step.wordLine}</div>}
           </div>
-          <div className={cx(styles.tag, styles.turn)}>
+          <div className={cx(styles.tag, styles.turn)} data-ready={turnReady}>
             <div className={styles.turnLabel}>{BUTTONS.tryLabel}</div>
             <div id="basics-ask" className={styles.turnText}>
               {askText(step)}

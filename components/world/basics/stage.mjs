@@ -337,6 +337,7 @@ export function createBasicsStage(canvas, { reduced: reducedStart = false, words
   let stepGroup = null;
   let carryState = {};
   let showTicket = 0;
+  let introDone = false;
   let fontsReady = null;
   const listeners = new Set();
   const emit = () => listeners.forEach((fn) => fn());
@@ -478,6 +479,7 @@ export function createBasicsStage(canvas, { reduced: reducedStart = false, words
     const [mod] = await Promise.all([import(`./steps/${stepId}.mjs`), fontsReady]);
     if (ticket !== showTicket) return;
     disposeStep();
+    introDone = false;
     carryState = { ...carry };
     stepGroup = new THREE.Group();
     stepGroup.name = `step:${stepId}`;
@@ -504,6 +506,7 @@ export function createBasicsStage(canvas, { reduced: reducedStart = false, words
     Promise.resolve(step.enter()).then(
       () => {
         if (ticket !== showTicket) return;
+        introDone = true;
         dirty = 3;
         emit();
       },
@@ -579,6 +582,8 @@ export function createBasicsStage(canvas, { reduced: reducedStart = false, words
     act,
     spots,
     code: () => step?.code?.() ?? null,
+    /** True once the shown step's intro has ended: from then on the step takes the player's clicks and keys. */
+    ready: () => introDone,
     carry: () => ({ ...carryState, ...(step?.carry?.() || {}) }),
     setReduced(b) {
       reduced = !!b;

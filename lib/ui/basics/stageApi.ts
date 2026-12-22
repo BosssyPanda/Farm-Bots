@@ -28,6 +28,8 @@ export interface BasicsStage {
   act(spotId: string, data?: unknown): StageOutcome;
   spots(): readonly StageSpot[];
   code(): string | null;
+  /** True once the shown step's intro has ended and the step takes the player's clicks and keys. A stand-in without it is always ready. */
+  ready?(): boolean;
   carry(): Readonly<Record<string, unknown>>;
   setReduced(reduced: boolean): void;
   resize(): void;

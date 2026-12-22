@@ -56,6 +56,8 @@ export interface BasicsStage {
   spots(): Spot[];
   /** The Java line next to the paper, or null. */
   code(): string | null;
+  /** True once the shown step's intro has ended: from then on the step takes clicks and keys. False while it plays. */
+  ready(): boolean;
   /** What the steps so far hand on (for example the farm name typed in step 6). */
   carry(): Record<string, unknown>;
   setReduced(reduced: boolean): void;

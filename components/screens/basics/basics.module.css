@@ -156,7 +156,9 @@
 .wordLabel { font-size: 1.8em; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: #5b3d24; }
 .wordName { font-size: 3em; font-weight: 700; line-height: 1.1; }
 .wordLine { font-size: 2.1em; font-weight: 500; line-height: 1.25; }
-.turn { padding: .7em 1.6em 1em; background: #FFC85A; transform: rotate(.3deg); }
+.turn { padding: .7em 1.6em 1em; background: #FFC85A; transform: rotate(.3deg); transition: opacity .3s ease-out; }
+/* While the step's intro plays, nothing takes a click: the line stays out (it keeps its room, so nothing jumps) until the step is ready. */
+.turn[data-ready="false"] { opacity: 0; visibility: hidden; }
 .turnLabel { font-size: 2em; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: #7a2f1a; }
 .turnText { font-size: 2.4em; line-height: 1.22; font-weight: 600; }
 .field {
@@ -297,7 +299,9 @@
 @keyframes pop { from { transform: scale(.94); opacity: 0; } to { transform: none; opacity: 1; } }
 
 .reduce .answer, .reduce .btn:active, .reduce .seeIt:active { animation: none; transform: none; }
+.reduce .turn { transition: none; }
 @media (prefers-reduced-motion: reduce) {
   .answer { animation: none; }
+  .turn { transition: none; }
   .btn:active:not(:disabled), .seeIt:active { transform: none; }
 }

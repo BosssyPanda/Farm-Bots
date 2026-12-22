@@ -124,7 +124,7 @@ describe("which islands open: decided on the server, from the deployment", () =>
 });
 
 describe("a coming-soon island", () => {
-  it("shows only its name, its goal in quotes, Coming soon and a link back to the map, under the FIXTURE chip", async () => {
+  it("shows only its name, its goal in quotes, Coming soon and a link back to the map", async () => {
     vi.stubEnv("VERCEL_ENV", "production");
     render(await IslandPage(paramsOf("market-town")));
     const main = screen.getByRole("main");
@@ -133,17 +133,15 @@ describe("a coming-soon island", () => {
     expect(within(card).getByText("“Stalls are chaos. Sort them.”")).toBeInTheDocument();
     expect(within(card).getByText(ISLAND_COPY.comingSoon)).toBeInTheDocument();
     expect(within(card).getByRole("link", { name: ISLAND_COPY.backLabel })).toHaveAttribute("href", "/map");
-    expect(card.className).toContain(styles.interactive);
-    expect(within(screen.getByRole("banner")).getByText(SHELL_COPY.fixtureChip)).toBeInTheDocument();
+    expect(screen.queryByText(SHELL_COPY.fixtureChip)).toBeNull();
   });
 
-  it("has no concepts, no cockpit slots and no scene of its own: the stage behind it shows the map", async () => {
+  it("has no concepts, no cockpit slots and no 3D scene: a still picture of the island is behind it", async () => {
     const { container } = render(await IslandPage(paramsOf("signal-lighthouse")));
     expect(screen.queryByRole("region", { name: ISLAND_COPY.concepts })).toBeNull();
     expect(screen.queryByRole("button", { name: ISLAND_COPY.concepts })).toBeNull();
     expect(container.querySelector("[data-slot]")).toBeNull();
-    expect(container.querySelectorAll('[data-testid="world-stage"]')).toHaveLength(1);
-    expect(screen.getByRole("main").className).toContain(styles.panels);
+    expect(container.querySelectorAll('[data-testid="world-stage"]')).toHaveLength(0);
   });
 });
 
@@ -173,7 +171,7 @@ describe("the full island screen, as a playable island without a kit screen show
     expect(container.querySelectorAll('[data-testid="world-stage"]')).toHaveLength(1);
   });
 
-  it("lists the island's concepts with code, working title and status, under the FIXTURE chip", async () => {
+  it("lists the island's concepts with code, working title and status", async () => {
     setPlayable("home-farm");
     render(<IslandScreen island={getIsland("home-farm")} />);
     const column = screen.getByRole("region", { name: ISLAND_COPY.concepts });

@@ -1,6 +1,7 @@
 {
   "id": "seed-breeder",
   "title": "Seed Breeder",
+  "goal": "Score, cross and mutate seeds, then pick 1 best.",
   "ib": {
     "primary": "A4.3.7",
     "subskills": ["score a candidate with a fitness function", "mix two parents with crossover", "flip one gene to mutate", "select the fittest candidate"]

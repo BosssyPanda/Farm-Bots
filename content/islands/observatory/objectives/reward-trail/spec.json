@@ -1,6 +1,7 @@
 {
   "id": "reward-trail",
   "title": "Reward Trail",
+  "goal": "Learn what a move is worth, then choose a move.",
   "ib": {
     "primary": "A4.3.6",
     "subskills": ["update a value from a reward and the best next value", "pick the best known action", "balance exploring against exploiting"]

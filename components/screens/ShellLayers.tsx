@@ -62,7 +62,8 @@ export interface ShellLayersProps extends ShellSlots {
   readonly children?: ReactNode;
 }
 
-const HEADER = "flex items-center gap-x-6 border-b border-surface-3 bg-surface px-5 py-2 max-laptop:hidden";
+/** No bar behind the signs: they float on the sky (the wooden signs of the plain pages). 76 px stay free at the top. */
+const HEADER = "pointer-events-none flex items-start justify-between gap-x-6 px-5 max-laptop:hidden";
 const MAIN = "flex min-h-0 flex-1 flex-col focus-visible:outline-none focus-visible:[box-shadow:none]";
 const HUD_PARTS = [
   ["nameBadge", "hud-name-badge"],
@@ -115,7 +116,7 @@ export function ShellLayers(props: ShellLayersProps): ReactElement {
   return (
     <>
       {hasHeader && (
-        <header ref={headerRef} className={cx(HEADER, styles.chrome)}>
+        <header ref={headerRef} className={cx(HEADER, styles.chrome)} style={{ height: 76 }}>
           {header}
         </header>
       )}

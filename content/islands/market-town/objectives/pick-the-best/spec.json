@@ -1,6 +1,7 @@
 {
   "id": "pick-the-best",
   "title": "Pick the Best",
+  "goal": "Sort the prices high to low, each with its crop.",
   "ib": {
     "primary": "B2.4.3",
     "subskills": ["find the largest item in the unsorted part", "swap it into the next place, keeping parallel data together"]

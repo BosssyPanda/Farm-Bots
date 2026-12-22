@@ -25,6 +25,8 @@ export interface MapPictureProps {
   readonly height: number;
   /** What the top of the view keeps free for the bar signs (mapArt.frameFit). */
   readonly reserve: number;
+  /** How far the view's top lies below the window's top (the docked bar): the picture reaches up by this much, the stage moves back down, so the sky fills the window and nothing else moves. */
+  readonly lift: number;
   readonly highlighted: IslandId | null;
   /** The island the camera glides to, or null. */
   readonly gliding: IslandId | null;
@@ -43,6 +45,12 @@ function stageTransform(width: number, height: number, reserve: number, gliding:
   const cy = (art.y + art.h / 2) * scale + y;
   return `translate(${width / 2 - (cx - x) * GLIDE_ZOOM}px, ${height * 0.55 - (cy - y) * GLIDE_ZOOM}px) scale(${zoom})`;
 }
+
+/** Home Farm's picture ends at the frame's bottom edge (its waterfall is cut there): its last 50 px fade out softly, still. */
+const FRAME_CUT_FADE: CSSProperties = {
+  WebkitMaskImage: "linear-gradient(#000 calc(100% - 50px), transparent)",
+  maskImage: "linear-gradient(#000 calc(100% - 50px), transparent)",
+};
 
 /** How far the clouds slip away from the pointer, px at the view's edge. */
 const SLIP_X = 18;
@@ -66,7 +74,7 @@ function Layer({ name, art, className }: { readonly name: "clouds" | "stones"; r
   );
 }
 
-function MapPictureImpl({ width, height, reserve, highlighted, gliding, reduced }: MapPictureProps): ReactElement {
+function MapPictureImpl({ width, height, reserve, lift, highlighted, gliding, reduced }: MapPictureProps): ReactElement {
   const rootRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const root = rootRef.current;
@@ -88,9 +96,9 @@ function MapPictureImpl({ width, height, reserve, highlighted, gliding, reduced 
     };
   }, [reduced]);
   const fit = frameFit(width, height, reserve);
-  const stage: CSSProperties = { width: FRAME_W, height: FRAME_H, transform: stageTransform(width, height, reserve, gliding) };
+  const stage: CSSProperties = { top: lift, width: FRAME_W, height: FRAME_H, transform: stageTransform(width, height, reserve, gliding) };
   return (
-    <div ref={rootRef} className={styles.picture} data-reduce={reduced ? "true" : "false"} data-gliding={gliding ?? ""} aria-hidden="true">
+    <div ref={rootRef} className={styles.picture} style={{ top: -lift }} data-reduce={reduced ? "true" : "false"} data-gliding={gliding ?? ""} aria-hidden="true">
       {/* eslint-disable-next-line @next/next/no-img-element -- the backdrop fills the view and paints first */}
       <img className={styles.backdrop} src="/map/backdrop-1440.webp" srcSet="/map/backdrop-1440.webp 1440w, /map/backdrop-2160.webp 2160w" sizes="100vw" alt="" decoding="sync" fetchPriority="high" draggable={false} />
       <div className={styles.vignette} />
@@ -122,6 +130,7 @@ function MapPictureImpl({ width, height, reserve, highlighted, gliding, reduced 
                   height={art.h}
                   decoding="async"
                   draggable={false}
+                  style={id === "home-farm" ? FRAME_CUT_FADE : undefined}
                 />
               </div>
             </div>

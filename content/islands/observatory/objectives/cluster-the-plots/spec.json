@@ -1,6 +1,7 @@
 {
   "id": "cluster-the-plots",
   "title": "Cluster the Plots",
+  "goal": "Group plots by centre, then move each centre.",
   "ib": {
     "primary": "A4.3.4",
     "subskills": ["assign each item to its nearest centre", "move each centre to the mean of its group", "run one round of k-means"]

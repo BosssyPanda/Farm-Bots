@@ -1,6 +1,7 @@
 {
   "id": "find-the-crop",
   "title": "Find the Crop",
+  "goal": "Find the first stall that sells the crop.",
   "ib": {
     "primary": "B2.4.2",
     "subskills": ["check each item in turn until one matches", "return -1 when no item matches"]

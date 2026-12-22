@@ -1,6 +1,7 @@
 {
   "id": "pick-the-model",
   "title": "Pick the Model",
+  "goal": "Pick the model with the smallest error.",
   "ib": {
     "primary": "A4.3.10",
     "subskills": ["measure error with squared differences", "compare models on held-out data", "pick the model with the smallest error"]

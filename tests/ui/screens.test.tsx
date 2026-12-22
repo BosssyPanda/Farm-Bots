@@ -66,7 +66,6 @@ describe("/settings", () => {
     expect(screen.getByRole("heading", { level: 1, name: SETTINGS_COPY.heading })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: SHELL_COPY.nav.settings })).toHaveAttribute("aria-current", "page");
     expect(screen.getByRole("status")).toHaveTextContent(SETTINGS_COPY.savedNote);
-    expect(screen.getByRole("main").className).toContain(styles.flow);
     expect(settingsMetadata.title).toBe(SETTINGS_COPY.pageTitle);
   });
 

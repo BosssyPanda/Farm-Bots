@@ -1,6 +1,7 @@
 {
   "id": "greenhouse-thermostat",
   "title": "Greenhouse Thermostat",
+  "goal": "Choose heater, vent or off for each hour.",
   "ib": {
     "primary": "A1.3.7",
     "subskills": ["pick an output from a sensor reading with a rule chain", "use the last mode to make a dead band", "feed each output back into the next reading"]

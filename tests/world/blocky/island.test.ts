@@ -6,11 +6,11 @@ import { SITE, buildIsland } from "@/components/world/blocky/island.mjs";
 
 const sha256 = (a: ArrayBufferView): string => createHash("sha256").update(Buffer.from(a.buffer, a.byteOffset, a.byteLength)).digest("hex");
 
-// Pinned from the original at look-samples commit 6362a5d on 2026-12-13; byte-identical to the port at pin time.
+// Pinned from the original at look-samples commit 6362a5d on 2026-12-13; re-pinned 2026-12-22 for the gate and its two lamps (cells, positions, vertex data).
 const ORIGINAL = {
-  cells: "f9db9d645ae240b9bb65095b0cfa50599fa6cb8a718c67202489c862b274d4af",
-  position: "da6a3a02bdc03e7664f1f25b01a5a8cc2555ce25272d3fe8fe35a638ed03c993",
-  aData: "a0485932b7d0bdab6897fef99137679b4c29df1bd11449cc30925af8f68027d2",
+  cells: "661669b7da6fd405ef744a5188184dd3131ca078ffdfc377afe14002fcefc0a0",
+  position: "f6fc574fc0619846464fe103ce72127e41fc8cf69d00dcbf6a78947794111570",
+  aData: "c508c9ab98012406b0d7ca968be2116a512f7a56b9a7b20d7533ccfe81162e35",
   index: "5298a3c4c4ba3312f854be7bb6d2340ce23bdddb1e17b3dd39a03f02d7a3513d",
   bits: "63e5daaa9d8aea5c7760d03d2e87fcc34207db410bea0d6ec095019e6088498d",
 };
@@ -26,7 +26,7 @@ describe("buildIsland", () => {
   it("builds the same cells twice", () => {
     const again = buildIsland();
     expect(sha256(again.world.cells)).toBe(sha256(island.world.cells));
-    expect(sha256(island.world.cells)).toBe("f9db9d645ae240b9bb65095b0cfa50599fa6cb8a718c67202489c862b274d4af");
+    expect(sha256(island.world.cells)).toBe("661669b7da6fd405ef744a5188184dd3131ca078ffdfc377afe14002fcefc0a0");
   });
 
   it("pins the triangle and plant-bit counts at 6362a5d", () => {

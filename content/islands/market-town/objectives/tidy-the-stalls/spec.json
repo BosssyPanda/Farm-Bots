@@ -1,6 +1,7 @@
 {
   "id": "tidy-the-stalls",
   "title": "Tidy the Stalls",
+  "goal": "Sort the prices by swapping neighbours.",
   "ib": {
     "primary": "B2.4.3",
     "subskills": ["compare neighbours and swap them when they are out of order", "repeat passes until the whole list is in order"]

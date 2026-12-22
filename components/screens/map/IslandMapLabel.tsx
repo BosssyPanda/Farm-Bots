@@ -89,14 +89,16 @@ export interface IslandMapLabelProps {
   readonly onOpen?: (id: IslandId, event: MouseEvent<HTMLAnchorElement>) => void;
   /** The island the camera glides to: its sign stays while the others fade. */
   readonly chosen?: boolean;
+  /** Pointed at or focused (the screen's highlight): the "Coming soon" tag shows. */
+  readonly active?: boolean;
 }
 
-export function IslandMapLabel({ island, index, suggested, position, onHighlight, onOpen, chosen = false }: IslandMapLabelProps): ReactElement {
+export function IslandMapLabel({ island, index, suggested, position, onHighlight, onOpen, chosen = false, active = false }: IslandMapLabelProps): ReactElement {
   const name = islandLinkName({ ...island, suggested, comingSoon: comingSoon(island) });
   const style: CSSProperties = { width: SIGN_BOX.width, height: SIGN_BOX.height, ...(position ?? {}) };
   const closed = island.locked || comingSoon(island);
   return (
-    <li data-island={island.id} data-chosen={chosen ? "true" : undefined} className={cx(styles.item, "absolute", !position && "invisible")} style={style}>
+    <li data-island={island.id} data-chosen={chosen ? "true" : undefined} data-active={active ? "true" : undefined} className={cx(styles.item, "absolute", !position && "invisible")} style={style}>
       {closed ? (
         <span role="link" aria-disabled="true" aria-label={name} tabIndex={0} className={styles.sign} {...hoverHandlers(island, onHighlight)}>
           <SignContent island={island} index={index} suggested={suggested} />

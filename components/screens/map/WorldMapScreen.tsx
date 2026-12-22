@@ -62,8 +62,10 @@ export function WorldMapScreen({ islands, suggested }: WorldMapScreenProps): Rea
   const viewRef = useRef<HTMLDivElement>(null);
   const size = useElementSize(viewRef);
   const [reserve, setReserve] = useState(TOP_FREE_PX);
+  const [lift, setLift] = useState(0);
   useEffect(() => {
     const top = viewRef.current?.getBoundingClientRect().top ?? 0;
+    setLift(Math.max(0, top));
     setReserve(Math.max(0, TOP_FREE_PX - Math.max(0, top)));
   }, [size]);
   const anchors = useMemo(() => (size ? pictureAnchors(size, reserve) : null), [size, reserve]);
@@ -101,6 +103,7 @@ export function WorldMapScreen({ islands, suggested }: WorldMapScreenProps): Rea
           height={size.height}
           highlighted={chosen}
           reserve={reserve}
+          lift={lift}
           gliding={gliding}
           reduced={reduced}
         />
@@ -117,6 +120,7 @@ export function WorldMapScreen({ islands, suggested }: WorldMapScreenProps): Rea
               onHighlight={highlight}
               onOpen={open}
               chosen={island.id === gliding}
+              active={island.id === chosen}
             />
           ))}
         </ol>

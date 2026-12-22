@@ -21,6 +21,7 @@ import { createIslandWorld, buildLandmass, paveRect, pavePath, paveBorder, carve
 import { mulberry32 } from '../../shared/util.mjs';
 import * as hprops from '../../buildings/props.mjs';
 import * as trees from '../../buildings/trees.mjs';
+import { stripZoneTest } from '../../shared/stripZone.mjs';
 import * as stageB from './stage.mjs';
 import * as P from './props.mjs';
 import { splitKit } from './kitx.mjs';
@@ -203,15 +204,17 @@ export function buildIsland(parts = {}) {
   report.counts.clutter = items.length + 1;
 
   // ------------------------------------------------------------ greenery
+  // The lesson box stands on the lawn south of the apron (strip x0 -5, z0 10.3): no bush or flower patch in its zone.
+  const onBox = stripZoneTest({ x0: -5, z0: 10.3 });
   for (const [x, z, sd, flowers] of [
     [-40, -18, 1, null], [-44, 8, 2, 'flower_cream'], [-8, -36, 3, null], [38, -28, 4, 'flower_yellow'], [-30, 22, 5, 'flower_cream'],
     [-17, -30, 7, null], [16, -26, 8, 'flower_pink'], [8, -33, 9, null], [41, -20, 10, 'flower_cream'], [-3, 25, 11, 'flower_yellow'],
     [10, 26, 12, null], [-21, 25, 13, null], [40, 12, 14, null], [-44, -2, 15, 'flower_yellow'],
-  ]) if (land.free(x, z) && OVAL(x, z) < 0.82) trees.bush(kit, x, z, { seed: sd, flowers });
+  ]) if (land.free(x, z) && OVAL(x, z) < 0.82 && !onBox(x, z)) trees.bush(kit, x, z, { seed: sd, flowers });
   for (const [x, z, c, n] of [
     [-8, 24, 'flower_yellow', 8], [8, 24, 'flower_red', 8], [-14, -17, 'flower_cream', 7], [14, -17, 'flower_yellow', 7],
     [-28, 0, 'flower_red', 6], [24, 9, 'flower_cream', 6], [-38, 8, 'flower_cream', 6], [38, 8, 'flower_yellow', 6],
-  ]) if (land.free(x, z)) hprops.flowerPatch(kit, x, z, c, n);
+  ]) if (land.free(x, z) && !onBox(x, z)) hprops.flowerPatch(kit, x, z, c, n);
   // grass: wind tufts lean east; grain stalks beside the granary
   let tufts = 0;
   const trng = mulberry32(seed ^ 0x77aa);

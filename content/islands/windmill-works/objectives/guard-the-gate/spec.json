@@ -1,6 +1,7 @@
 {
   "id": "guard-the-gate",
   "title": "Guard the Gate",
+  "goal": "Check names, make text safe and test passwords.",
   "ib": {
     "primary": "A2.4.3",
     "subskills": ["allow only the characters that are permitted", "replace special characters one by one while building a new text", "check a password for several kinds of character"]

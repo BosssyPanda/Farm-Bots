@@ -163,7 +163,8 @@
 }
 
 .sign:hover .soon,
-.sign:focus .soon {
+.sign:focus .soon,
+.item[data-active="true"] .soon {
   opacity: 1;
 }
 
@@ -209,6 +210,8 @@
 }
 
 .cloudLayer img {
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 90px), transparent);
+  mask-image: linear-gradient(#000 calc(100% - 90px), transparent);
   display: block;
   width: 100%;
   height: 100%;

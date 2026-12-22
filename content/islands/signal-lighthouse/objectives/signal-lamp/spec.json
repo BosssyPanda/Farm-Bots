@@ -1,6 +1,7 @@
 {
   "id": "signal-lamp",
   "title": "Signal Lamp",
+  "goal": "Write 4 logic gates and the rule for the lamp.",
   "ib": {
     "primary": "A1.2.3",
     "subskills": ["build NAND, NOR, XOR and XNOR from AND, OR and NOT", "combine gates into one decision", "read a truth table of a gate"]

@@ -1,0 +1,12 @@
+{
+  "id": "A2.4.1/watch",
+  "kind": "watch",
+  "concept": "A2.4.1",
+  "title": "Guard the Gate",
+  "wrapper": "strategy-body",
+  "goal": "Watch Bossy from (0, 0). 5 packets arrive, 1 tile for each. A firewall blocks port 7. Bossy plants wheat on each packet that passes, and the inspector counts them.",
+  "field": {
+    "width": 6,
+    "height": 1
+  }
+}

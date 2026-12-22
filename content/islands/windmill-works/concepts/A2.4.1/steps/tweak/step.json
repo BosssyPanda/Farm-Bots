@@ -1,0 +1,48 @@
+{
+  "id": "A2.4.1/tweak",
+  "kind": "tweak",
+  "concept": "A2.4.1",
+  "title": "Start at the First",
+  "wrapper": "none",
+  "goal": "The method countOpen counts the packets that pass a firewall. It skips the first packet. Change 1 number.",
+  "hints": [
+    "Look at the line with the for loop. Which index holds the first packet?"
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "countOpen",
+      "params": [
+        "int[]",
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int[]",
+          "length": [
+            4,
+            8
+          ],
+          "min": 1,
+          "max": 5
+        },
+        {
+          "kind": "int",
+          "min": 9,
+          "max": 9
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  }
+}

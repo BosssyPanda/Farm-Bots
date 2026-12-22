@@ -1,0 +1,65 @@
+{
+  "id": "A2.4.1/predict",
+  "kind": "predict",
+  "concept": "A2.4.1",
+  "title": "What the List Stops",
+  "wrapper": "none",
+  "goal": "The method countPassed counts the packets that a blacklist lets in. The farm calls it with blocked {3, 7} and ports {5, 3, 8, 7, 3, 4, 6, 3, 5}.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "countPassed",
+    "params": [
+      "int[]",
+      "int[]"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        3,
+        7
+      ],
+      [
+        5,
+        3,
+        8,
+        7,
+        3,
+        4,
+        6,
+        3,
+        5
+      ]
+    ]
+  },
+  "question": {
+    "text": "What does countPassed return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "4",
+        "value": 4,
+        "slip": "That is how many packets the firewall stopped. The method counts the ones that pass."
+      },
+      {
+        "text": "9",
+        "value": 9,
+        "slip": "That counts every packet. A packet whose port is on the list does not pass."
+      },
+      {
+        "text": "6",
+        "value": 6,
+        "slip": "That blocks only port 3. The helper checks every port on the list, so port 7 is blocked too."
+      },
+      {
+        "text": "5",
+        "value": 5
+      }
+    ]
+  }
+}

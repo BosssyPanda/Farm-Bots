@@ -1,0 +1,72 @@
+{
+  "id": "A2.4.1/fill",
+  "kind": "fill",
+  "concept": "A2.4.1",
+  "title": "Whitelist Count",
+  "wrapper": "none",
+  "goal": "The method countAllowed counts the packets that a whitelist lets in. Fill the blanks: how far the loop goes, which helper to call and what to return.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "countAllowed",
+    "params": [
+      "int[]",
+      "int[]"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        5,
+        8,
+        3
+      ],
+      [
+        7,
+        5,
+        3,
+        8,
+        7
+      ]
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "ports.length"
+      ],
+      "wrong": [
+        {
+          "form": "allowed.length",
+          "reason": "allowed is the list of ports to let in. The loop visits each packet, so use the length of the packets."
+        }
+      ],
+      "otherwise": "The loop visits every packet. Use the length of the array that holds the packets."
+    },
+    {
+      "accepted": [
+        "listed"
+      ],
+      "wrong": [
+        {
+          "form": "!listed",
+          "reason": "A whitelist lets a packet in when its port is on the list. Do not turn the answer round."
+        }
+      ],
+      "otherwise": "A packet passes when its port is on the list. Call the helper that asks that."
+    },
+    {
+      "accepted": [
+        "passed"
+      ],
+      "wrong": [
+        {
+          "form": "0",
+          "reason": "That throws the count away. Return the variable that holds the packets let in."
+        }
+      ],
+      "otherwise": "Return the variable that counts the packets that passed."
+    }
+  ]
+}

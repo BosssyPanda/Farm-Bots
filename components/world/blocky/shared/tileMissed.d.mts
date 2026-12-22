@@ -3,7 +3,7 @@ import type * as THREE from 'three';
 import type { BlockyMaterials } from './../materials.mjs';
 import type { Tweens } from './util.mjs';
 
-export type MissedOption = 'missed-1' | 'missed-2' | 'missed-3';
+export type MissedOption = 'missed-1' | 'missed-2';
 export const MISSED_OPTIONS: Readonly<Record<MissedOption, string>>;
 
 /** A tile that should have a crop and has none: column, row and the crop's name in capitals. */

@@ -3,9 +3,10 @@
  * option the founder compares in pictures, and the picked one is built into the game later. Production builds never
  * start it (the NODE_ENV check folds away) and a page without `opt` is untouched.
  * - numbers-1, numbers-2, numbers-3 (tile numbers): the lesson step's field close-up with its numbers shown; the
- *   field is bare, as the step's own data says (`crops: []`). `&plot=5x1` tills the step's own plot (Predict
- *   B2.3.1 is 5 x 1) instead of the whole 12 x 8 field; `&asked=0.0,1.0` names the tiles option 3 frames.
- * - missed-1, missed-2, missed-3 (tiles a wrong run missed): with `&challenge=<id>`, when a replay ends on its last
+ *   field is bare, as the step's own data says (`crops: []`), and the numbers follow whatever field the world has
+ *   (the step's own, since the stage tills it). `&plot=5x1` forces a plot; `&asked=0.0,1.0` names the tiles option 3
+ *   frames. Bossy hovers 1 m higher while they show, so he never covers one.
+ * - missed-1, missed-2 (tiles a wrong run missed): with `&challenge=<id>`, when a replay ends on its last
  *   frame and the run did not pass, the tiles that should have had their crop and have none are marked for 3 s and
  *   Bossy shrugs. The expected tiles are a stand-in table here: the engine's reply carries no hidden-test expectation yet.
  */
@@ -89,31 +90,53 @@ function plotOf(raw: string | null): PlotSize | null {
   return { width, height };
 }
 
+/** Bossy hovers this much higher while a numbers option shows, so his body never stands over a tile's number (the pairs are on the ground, the pegs at the near and left edges). */
+const BOSSY_HOVER_M = 1;
+
+const fieldSig = (f: { x0: number; z0: number; cols: number; rows: number }): string => `${f.x0},${f.z0},${f.cols},${f.rows}`;
+
 function startNumbers(option: NumberOption, parts: DevOptionParts, asked: ReadonlyArray<readonly [number, number]>, plot: PlotSize | null): DevOption {
   let mesh: Mesh | null = null;
-  // The replay driver tills the free plot when it first sees the step's empty clock, so a plot named in the address
-  // is laid on the first frame after that, and the numbers are built for the field that is then there.
+  let builtFor = "";
+  let resting = true;
+  const drop = (): void => {
+    mesh?.removeFromParent();
+    mesh?.geometry.dispose();
+    mesh = null;
+  };
+  // Built for the field the world has now (the step's own plot, laid by the replay driver on the first frame, or the one the address names); laid again whenever the field changes.
   const place = (): void => {
-    if (plot !== null) parts.setPlot(plot);
+    drop();
+    const field = requireField(parts.field);
     parts.world.presetField("clear");
-    mesh = new Mesh(toGeometry(buildTileNumbers(option, requireField(parts.field), asked).toArrays()), parts.world.materials.block);
+    mesh = new Mesh(toGeometry(buildTileNumbers(option, field, asked).toArrays()), parts.world.materials.block);
     mesh.name = `look-${option}`;
-    mesh.receiveShadow = true;
+    // Never in the fence's or a tree's shadow: the digits stay bright wherever the sun is blocked.
+    mesh.receiveShadow = false;
     mesh.userData.noPick = true;
     parts.scene.add(mesh);
+    builtFor = fieldSig(field);
   };
   return {
     open() {
+      if (plot !== null) parts.setPlot(plot);
       parts.rig.pose("field", { instant: true });
-      if (plot === null) place();
+      place();
     },
-    update() {},
-    frame() {
-      if (plot !== null && mesh === null) place();
+    update() {
+      const field = requireField(parts.field);
+      if (fieldSig(field) !== builtFor) place();
+      // After the world's own update has set his position for this frame (it is assigned there, never accumulated).
+      if (resting) {
+        const { position } = parts.world.bossy.root;
+        position.y += BOSSY_HOVER_M;
+      }
+    },
+    frame(clock) {
+      resting = clock.frameCount === 0;
     },
     free() {
-      mesh?.removeFromParent();
-      mesh?.geometry.dispose();
+      drop();
     },
   };
 }

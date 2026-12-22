@@ -12,6 +12,7 @@
     "hedge-cutter",
     "cloud-stack",
     "network-reach",
-    "shared-nodes"
+    "shared-nodes",
+    "packet-path"
   ]
 }

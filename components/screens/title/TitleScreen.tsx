@@ -17,6 +17,7 @@ import { BASICS_LABEL } from "@/lib/ui/basics/size";
 import { RESTART_HREF } from "@/lib/ui/basics/progress";
 import { restartBasics } from "../basics/BasicsLink";
 import { usePlayHref } from "../basics/PlayLink";
+import { useTitleHold } from "@/lib/stores/titleHold";
 import { cx } from "@/lib/ui/cx";
 import { kitFontVariable } from "@/lib/ui/kitFont";
 import styles from "./title.module.css";
@@ -68,7 +69,16 @@ export function TitleScreen({ play, settings }: TitleScreenProps): ReactElement 
   const open = useCallback((): void => {
     if (opened.current) return;
     opened.current = true;
-    router.push(hrefRef.current);
+    // The flight's last picture stays over the next page until the world's first frame (a copy taken now, before the title is freed).
+    const href = hrefRef.current;
+    if (href === "/map" || href.startsWith("/map?") || href.startsWith("/island/")) {
+      try {
+        useTitleHold.getState().hold(sceneRef.current?.snapshot() ?? null);
+      } catch {
+        useTitleHold.getState().hold(null);
+      }
+    }
+    router.push(href);
   }, [router]);
 
   useEffect(() => {

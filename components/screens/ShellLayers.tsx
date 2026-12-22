@@ -24,6 +24,7 @@ import type { OpenIslands } from "@/lib/ui/availability";
 import { cx } from "@/lib/ui/cx";
 import styles from "./shell.module.css";
 import { useWorldInsets, type InsetTargets, type WorldInsetSource } from "./useWorldInsets";
+import { TitleHoldLayer } from "./TitleHoldLayer";
 import { usePlainStage } from "@/lib/stores/plainStage";
 import { LazyWorldStage } from "./worldStage";
 
@@ -140,6 +141,7 @@ export function WorldHost({ openIslands, children }: { readonly openIslands: Ope
       <div style={{ display: "contents" }} data-world-hosted={hosted ? "true" : undefined} data-plain-ready={plain && drawn ? "true" : undefined}>
         {children}
       </div>
+      <TitleHoldLayer />
     </WorldHostedContext.Provider>
   );
 }

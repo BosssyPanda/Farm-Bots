@@ -15,7 +15,7 @@
   "roots": [],
   "hints": [
     "tokens[tokens.length - 1] is the last tile. After the pass, index 0 holds what the last tile held, and every other index i holds what index i - 1 held before.",
-    "Save the last value in a variable first. Then copy each value one place right, starting from the end: tokens[i] = tokens[i - 1], with i going down to 1. Going down means you copy each value before you write over it. Last, put the saved value into tokens[0].",
+    "Save the last value in a variable first. Then copy each value one place right, starting from the end: tokens[i] = tokens[i - 1], with i going down to 1. i-- takes 1 off i, so the loop counts down: 4, 3, 2, 1. i > 0 stops it before 0. Going down means you copy each value before you write over it. Last, put the saved value into tokens[0].",
     "int last = tokens[________];\nfor (int i = tokens.length - 1; i > 0; i--) {\n    tokens[i] = tokens[________];\n}\ntokens[0] = ________;"
   ],
   "starter": { "fails": "tokens-shifted" },

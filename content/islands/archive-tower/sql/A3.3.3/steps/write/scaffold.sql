@@ -1,2 +1,2 @@
--- Delete the harvests from day 26 or later.
+-- Delete the harvests after day 25.
 -- Start with DELETE FROM, and end with a WHERE line.

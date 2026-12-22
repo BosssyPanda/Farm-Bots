@@ -23,7 +23,7 @@
           "x": 3,
           "y": 0
         },
-        "slip": "Only 1 of the blocks moves Bossy: try when all goes well, catch when a line fails."
+        "slip": "Only 1 of the 2 blocks runs: try when all goes well, catch when a line fails."
       },
       {
         "text": "(2, 0)",

@@ -229,7 +229,8 @@ export function applyRun(
   if (request.mode !== "run") {
     return ignored("not-run-mode");
   }
-  if (isRecord(response) && response.v === 2 && typeof response.status === "string" && CRASH_STATUSES.includes(response.status)) {
+  if (isRecord(response) && response.v === 2 && typeof response.status === "string" && CRASH_STATUSES.includes(response.status) &&
+    !(response.status === "time_limit" && response.run === null)) {
     const crashConcepts = registry.conceptsOf.get(request.objectiveId);
     if (response.objectiveId !== request.objectiveId) {
       return ignored("objective-mismatch");

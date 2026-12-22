@@ -4,7 +4,7 @@
   "concept": "B3.2.1",
   "title": "Let the Subclass In",
   "wrapper": "none",
-  "goal": "Press uses power from Machine, but power is private, so the code does not compile. Change 1 word so that subclasses of Machine may use power.",
+  "goal": "Press uses power from Machine, but power is private, so Java refuses the code. Change 1 word so that subclasses of Machine may use power.",
   "hints": [
     "The comment above Machine lists the access modifiers. Read what each one allows. Which one lets a subclass use power?"
   ],

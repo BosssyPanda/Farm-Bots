@@ -77,6 +77,8 @@ describe("wrong runs and hints", () => {
     expect((await kit.run(WRITE, "a", { passed: false })) as object).toMatchObject({ wrong: false, view: { wrongRuns: 1 } });
     expect((await kit.run(WRITE, "b", { status: "runtime_error" })) as object).toMatchObject({ wrong: true, view: { wrongRuns: 2 } });
     expect((await kit.run(WRITE, "c", { status: "time_limit" })) as object).toMatchObject({ wrong: true, view: { wrongRuns: 3 } });
+    // time_limit with run null struck before the program began (the reference phase): not a wrong try.
+    expect((await kit.run(WRITE, "d", { status: "time_limit", overrides: { run: null } })) as object).toMatchObject({ wrong: false, view: { wrongRuns: 3 } });
   });
 
   it("does not count a compile error, a refused edit, a busy server or a network failure", async () => {

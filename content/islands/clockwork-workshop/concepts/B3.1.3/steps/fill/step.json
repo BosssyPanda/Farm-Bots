@@ -23,7 +23,7 @@
       "wrong": [
         {
           "form": "public",
-          "reason": "Only 1 modifier fits, and private is already there. Type the word for 1 copy for the whole class."
+          "reason": "A line takes only 1 access modifier, and private is already there. Type the word for 1 copy for the whole class."
         }
       ],
       "otherwise": "Type the word that gives the whole class 1 shared copy of built."

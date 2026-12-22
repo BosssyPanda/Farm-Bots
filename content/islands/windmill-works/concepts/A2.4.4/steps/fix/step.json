@@ -7,7 +7,7 @@
   "goal": "The method seal returns message to the power key, as a remainder on dividing by modulus: seal(4, 3, 33) is 31. It has 1 bug. Find it and fix it. The return line is correct.",
   "symptom": "For small keys the answer is right. For big keys it is wrong.",
   "hints": [
-    "Trace seal(4, 3, 33) by hand, then think of a key of 30. How large does result grow before the last line takes its remainder?",
+    "Trace seal(4, 3, 33) by hand. Then try seal(100, 30, 33): result grows to 100 to the power 30, far more than a long holds.",
     "A long can hold only so many digits, so a huge result overflows. Take the remainder after every multiplication, inside the loop.",
     "result = result * message ________ modulus;"
   ],

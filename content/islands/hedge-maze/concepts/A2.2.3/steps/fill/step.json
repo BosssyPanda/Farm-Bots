@@ -4,7 +4,7 @@
   "concept": "A2.2.3",
   "title": "Round the Share Up",
   "wrapper": "none",
-  "goal": "The method busiestLoad returns the load of the busiest machine. Fill the blanks: the flag that picks the model, the sign that finds the leftover and the value to return.",
+  "goal": "The method busiestLoad returns the load of the busiest machine. Fill the blanks: the boolean that picks the model, the sign that finds the leftover and the value to return.",
   "field": {
     "width": 5,
     "height": 1

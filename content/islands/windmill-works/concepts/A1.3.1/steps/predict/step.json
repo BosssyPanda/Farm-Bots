@@ -36,7 +36,7 @@
       {
         "text": "2",
         "value": 2,
-        "slip": "That stops at the first app that does not fit. The OS goes on to the next app."
+        "slip": "That misses 1 app. After apps 0 and 2, 2 units are left, and app 3 asks for only 1."
       },
       {
         "text": "3",

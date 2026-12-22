@@ -4,7 +4,7 @@
   "concept": "A1.1.4",
   "title": "Fill the Cache",
   "wrapper": "none",
-  "goal": "The method countHits runs a small cache. Fill the blanks: what found becomes on a hit, the slot that a miss fills and the wrap point.",
+  "goal": "The method countHits runs a small cache. Fill the blanks: what found becomes on a hit, the slot that a miss fills and the number that % divides by, so next goes back to 0 after the last slot.",
   "field": {
     "width": 5,
     "height": 1

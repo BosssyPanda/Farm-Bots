@@ -18,7 +18,7 @@ import { usePublishFieldView } from "@/components/screens/useWorldInsets";
 import { LessonCode, type BlankState } from "@/components/screens/lesson/LessonCode";
 import { Choices, ResultLines, answerToneOf, type ResultLine } from "@/components/screens/lesson/LessonSheet";
 import { useAnswerTone } from "@/components/ui/useAnswerTone";
-import { ExplainSheet } from "@/components/screens/explain/ExplainSheet";
+import { cardHasTabs, ExplainCardBody } from "@/components/screens/explain/ExplainCardBody";
 import { useSheetFocus } from "@/components/screens/explain/useSheetFocus";
 import { cardHandedOn, handCardOn } from "@/lib/ui/explainCards";
 import { useExplainCard } from "@/lib/ui/explainCardsContext";
@@ -558,7 +558,7 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
     onReach: editable ? requestMonaco : undefined,
     paperKey: id,
     resultTick: work.runs + work.lines.length,
-    sheet: cardUp && card !== null ? { title: card.title, body: <ExplainSheet card={card} onAllSteps={allSteps} /> } : null,
+    sheet: cardUp && card !== null ? { title: card.title, tabs: cardHasTabs(card.topic, challenge?.id ?? null), body: <ExplainCardBody key={challenge?.id ?? step?.id} card={card} onAllSteps={allSteps} taskId={challenge?.id ?? null} /> } : null,
   };
 
   const objective = {

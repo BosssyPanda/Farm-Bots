@@ -6,7 +6,7 @@
   "wrapper": "none",
   "goal": "The method gridCells returns the exact number of cells, but its answer overflows for many features. Change 1 word so the variable cells has room for the answer.",
   "hints": [
-    "Look at the type in the line that starts the method. The variable cells feeds the return line, so it needs room for the same size of number."
+    "Look at the type of cells in the first line inside the method. The return type is already long. The variable cells feeds the return line, so it needs room for the same size of number."
   ],
   "features": [],
   "compare": {

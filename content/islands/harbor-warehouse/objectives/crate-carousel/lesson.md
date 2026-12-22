@@ -1,6 +1,6 @@
 # Crate Carousel
 
-Crates ride round and round on a carousel at the dock, and a crate can join or leave at any point. You build the ring in Ring.java. The driver, Strategy, holds a pointer to the current crate, called current. DNode.java is given: each node has a value, a next link and a prev link.
+Crates ride round and round on a carousel at the dock, and a crate can join or leave at any point. You build the ring in Ring.java. The driver, Strategy, keeps the current crate in a variable called current. DNode.java is given: each node has a value, a next link and a prev link.
 
 An empty ring is null. Your Ring needs 3 public methods:
 

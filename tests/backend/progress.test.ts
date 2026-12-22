@@ -309,7 +309,8 @@ describe("crashes and endless loops (user ruling 2026-12-12)", () => {
   const crashStatuses = ["runtime_error", "time_limit", "memory_limit"] as const;
 
   function crashReply(objectiveId: string, status: (typeof crashStatuses)[number]): RunResponseV2 {
-    return { ...response(objectiveId, { passed: false, hash: 0, seed: 0 }), status, verdict: null };
+    // A crash or an endless loop of the player's program has a run part (frames so far); time_limit with run null never reached it.
+    return { ...response(objectiveId, { passed: false, hash: 0, seed: 0 }), status, verdict: null, run: { frames: [] } as never };
   }
 
   function crash(save: Save, objectiveId: string, n: number, status: (typeof crashStatuses)[number] = "runtime_error") {

@@ -19,6 +19,7 @@ public class Strategy {
 
     public long cuts(int length) {
         if (length <= 2) { return 0; }
+        // The left piece is length / 2. The right piece is the rest: length - length / 2.
         return 1 + cuts(length / 2) + cuts(length - length / 2);
     }
 }

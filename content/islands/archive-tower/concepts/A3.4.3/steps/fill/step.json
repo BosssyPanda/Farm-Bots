@@ -35,8 +35,8 @@
       ],
       "wrong": [
         {
-          "form": "values.length - 1",
-          "reason": "That divides by 1 too few. Every value counts, so divide by how many values there are."
+          "form": "5",
+          "reason": "5 is 1 too few here. The list holds 6 values. Every value counts, so divide by how many values there are."
         }
       ],
       "otherwise": "The average divides the total by how many values there are. Type the length of values."

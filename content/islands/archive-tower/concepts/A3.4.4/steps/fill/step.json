@@ -4,20 +4,20 @@
   "concept": "A3.4.4",
   "title": "Write the Transfer",
   "wrapper": "none",
-  "goal": "The method transfer moves money between 2 accounts, all or nothing. It refuses when the sender holds too little. Fill the blanks: the test and the 2 signs.",
+  "goal": "The method gapAfter moves money between 2 accounts, all or nothing, and returns the receiver balance minus the sender balance. Fill the blanks: the test and the 2 signs.",
   "field": {
     "width": 5,
     "height": 1
   },
   "call": {
-    "method": "transfer",
+    "method": "gapAfter",
     "params": [
       "int[]",
       "int",
       "int",
       "int"
     ],
-    "returns": "boolean",
+    "returns": "int",
     "args": [
       [
         8,

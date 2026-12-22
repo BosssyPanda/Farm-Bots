@@ -8,6 +8,8 @@ import { WorldStage } from "@/components/world/stage/WorldStage";
 import { NO_INSETS, type WorldInsets } from "@/components/world/stage/insets";
 import { WORLD_STRINGS, islandSceneLabel } from "@/components/world/worldStrings";
 import { FREE_PLOT_START } from "@/lib/sim/types";
+import { useMapView } from "@/lib/stores/mapView";
+import { usePlainStage } from "@/lib/stores/plainStage";
 import { detachPlayback, pausePlayback, usePlaybackStore } from "@/lib/stores/playback";
 import type { RunPhase, StageReplay } from "@/lib/stores/session";
 import { REAL_HARVEST_FRAMES, realHarvestRun } from "./helpers/realRuns";
@@ -17,6 +19,9 @@ const STAGE_SKY = vi.hoisted(() => Object.freeze({ time: "golden", cycle: false,
 const probe = vi.hoisted(() => ({
   pathname: "/map",
   webgl: true as boolean,
+  /** The window the stage sees: its width (the plain pages need 1024) and the OS reduce-motion setting. */
+  width: 1440,
+  reduce: false,
   canvasMounts: 0,
   islandMounts: [] as string[],
   islandProps: null as unknown,
@@ -119,12 +124,13 @@ function stageAt(pathname: string): { readonly container: HTMLElement; readonly 
 const contents = (container: HTMLElement): string | null => container.querySelector("[data-contents]")?.getAttribute("data-contents") ?? null;
 const islandProps = (): IslandContentsProps => probe.islandProps as IslandContentsProps;
 const blockyProps = (): BlockyIslandProps => probe.blockyProps as BlockyIslandProps;
-const mapProps = (): MapContentsProps => probe.mapProps as MapContentsProps;
 
 beforeEach(() => {
   Object.assign(probe, {
     pathname: "/map",
     webgl: true,
+    width: 1440,
+    reduce: false,
     canvasMounts: 0,
     islandMounts: [],
     islandProps: null,
@@ -134,6 +140,19 @@ beforeEach(() => {
     runPhase: "idle",
     replay: { run: null, islandId: null, key: "reply-0", autoplay: false } satisfies StageReplay,
   });
+  useMapView.setState({ at: null, to: null, phase: "opening" });
+  usePlainStage.setState({ island: null, ready: false });
+  vi.stubGlobal("matchMedia", (query: string) => ({
+    matches: query.includes("min-width") ? probe.width >= 1024 : query.includes("reduced-motion") ? probe.reduce : false,
+    media: query,
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+  }));
+  vi.stubGlobal("requestIdleCallback", (run: () => void) => {
+    run();
+    return 1;
+  });
+  vi.stubGlobal("cancelIdleCallback", () => undefined);
   vi.stubGlobal("requestAnimationFrame", () => 0);
   vi.stubGlobal("cancelAnimationFrame", () => undefined);
 });
@@ -145,20 +164,22 @@ afterEach(() => {
 });
 
 describe("WorldStage: one canvas for the World Map and the islands", () => {
-  it.each(["/", "/settings", "/dev/world", "/island/atlantis"])("draws nothing and mounts no canvas on %s", (pathname) => {
+  it.each(["/", "/dev/world", "/island/atlantis"])("draws nothing and mounts no canvas on %s", (pathname) => {
     const { container } = stageAt(pathname);
     expect(container).toBeEmptyDOMElement();
     expect(probe.canvasMounts).toBe(0);
   });
 
   it("keeps one canvas mounted from the map to an island and back, swapping only its contents", () => {
-    // A coming-soon island's page shows the old map contents; /map itself draws the live map (stageView.ts, mapfly/).
-    const { container, go } = stageAt("/island/market-town");
-    expect(contents(container)).toBe("map");
+    // A coming-soon island's page draws that island itself, running beside its paper (stageView.ts "plain").
+    const { container, go } = stageAt("/map");
+    go("/island/market-town");
+    expect(contents(container)).toBe("blocky:market-town");
     go("/dev/island/home-farm");
     expect(contents(container)).toBe("blocky:home-farm");
-    go("/island/market-town");
-    expect(contents(container)).toBe("map");
+    go("/settings");
+    expect(contents(container)).toBe("blocky:home-farm");
+    go("/map");
     expect(probe.canvasMounts).toBe(1);
   });
 
@@ -170,11 +191,31 @@ describe("WorldStage: one canvas for the World Map and the islands", () => {
     expect(probe.canvasMounts).toBe(1);
   });
 
-  it("never mounts a coming-soon island's scene outside /dev/: /island/market-town gets the map", () => {
+  it("draws a coming-soon island itself, running but never playable: no application, no keys, no stand-in scene", () => {
     const { container } = stageAt("/island/market-town");
-    expect(contents(container)).toBe("map");
-    expect(probe.islandMounts).toEqual([]);
-    expect(container.querySelector("[data-stage-view]")).toHaveAttribute("data-stage-view", "map");
+    expect(contents(container)).toBe("blocky:market-town");
+    expect(probe.islandMounts).toEqual(["blocky:market-town"]);
+    expect(container.querySelector("[data-stage-view]")).toHaveAttribute("data-stage-view", "island");
+    expect(screen.queryByRole("application")).toBeNull();
+    expect(container.querySelector("[data-tile]")).toBeNull();
+  });
+
+  it("draws the running island beside the settings paper: the one the map stood on, Home Farm first", () => {
+    const { container } = stageAt("/settings");
+    expect(contents(container)).toBe("blocky:home-farm");
+    expect(probe.canvasMounts).toBe(1);
+  });
+
+  it.each(["/settings", "/island/market-town"])("mounts no canvas on %s under 1024 px, or with motion turned down (the still stays)", (pathname) => {
+    probe.width = 1000;
+    const narrow = stageAt(pathname);
+    expect(narrow.container).toBeEmptyDOMElement();
+    narrow.container.remove();
+    probe.width = 1440;
+    probe.reduce = true;
+    const reduced = stageAt(pathname);
+    expect(reduced.container).toBeEmptyDOMElement();
+    expect(probe.canvasMounts).toBe(0);
   });
 
   it("mounts Home Farm's block island on /island/home-farm, opened by the play side's gate (its kit screen runs real code)", () => {
@@ -183,14 +224,13 @@ describe("WorldStage: one canvas for the World Map and the islands", () => {
     expect(probe.islandMounts).toEqual(["blocky:home-farm"]);
   });
 
-  it("gives the map its highlight, suggestion and insets, and names it as one image", () => {
-    const insets: WorldInsets = { top: 56, right: 420, bottom: 120, left: 360 };
-    probe.insets = insets;
-    const { container } = stageAt("/island/market-town");
-    expect(mapProps()).toMatchObject({ highlighted: "archive-tower", suggested: "market-town", insets });
-    const root = container.querySelector("[data-stage-view]");
-    expect(root).toHaveAttribute("data-highlighted", "archive-tower");
-    expect(root).toHaveAttribute("aria-busy", "false");
+  it("frames the island beside the paper by what the paper covers, not by the kit's panels, and names it to no reader", () => {
+    probe.insets = { top: 56, right: 420, bottom: 120, left: 360 } satisfies WorldInsets;
+    const { container } = stageAt("/settings");
+    expect(blockyProps()).toMatchObject({ reserve: 684, reserveTop: 76, reserveBottom: 0, reserveLeft: 0 });
+    expect(container.querySelector("[data-stage-view]")).toHaveAttribute("aria-hidden", "true");
+    stageAt("/island/market-town");
+    expect(blockyProps()).toMatchObject({ reserve: 526, reserveTop: 76 });
   });
 
   it("makes an island a focusable application, busy until it is drawn, with the run phase and insets", () => {

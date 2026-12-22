@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { Component, useEffect, useState, useSyncExternalStore, type ErrorInfo, type ReactElement, type ReactNode } from "react";
+import { Component, useEffect, useState, useSyncExternalStore, type ReactElement, type ReactNode } from "react";
 import { probeWebGL2 } from "@/components/world/fallback/webgl";
 import { LazyStageCanvas } from "./LazyStageCanvas";
 import type { OpenIslands } from "@/lib/ui/availability";
@@ -45,8 +45,9 @@ function useWideWindow(): boolean {
 /** The 3D code is fetched when the browser is idle (at the latest after 1.5 s), so the page can be used first. */
 function whenIdle(run: () => void): () => void {
   if (typeof window.requestIdleCallback === "function") {
+    const cancel = window.cancelIdleCallback;
     const id = window.requestIdleCallback(run, { timeout: 1500 });
-    return () => window.cancelIdleCallback(id);
+    return () => cancel.call(window, id);
   }
   const id = window.setTimeout(run, 200);
   return () => window.clearTimeout(id);
@@ -63,7 +64,7 @@ class StageBoundary extends Component<BoundaryProps, { readonly error: unknown; 
   static getDerivedStateFromError(error: unknown): { readonly error: unknown; readonly failed: boolean } {
     return { error, failed: true };
   }
-  componentDidCatch(error: unknown, _info: ErrorInfo): void {
+  componentDidCatch(error: unknown): void {
     usePlainStage.getState().setReady(false);
     // Quiet for the player (the still stays), but never unseen: the console and the error reporting get it.
     if (this.props.quiet) queueMicrotask(() => reportError(error));
@@ -85,14 +86,9 @@ export function WorldStage({ openIslands }: WorldStageProps): ReactElement | nul
   const reduced = useMotionPolicy() === "reduce";
   const shown = view.kind !== "none" && (!plain || (wide && !reduced));
   const [armed, setArmed] = useState(false);
-  useEffect(() => {
-    if (!shown) return undefined;
-    if (!plain) {
-      setArmed(true);
-      return undefined;
-    }
-    return whenIdle(() => setArmed(true));
-  }, [shown, plain]);
+  // A stage that ran on the map or an island is armed for good: a plain page opening later keeps the canvas without waiting.
+  if (shown && !plain && !armed) setArmed(true);
+  useEffect(() => (shown && plain ? whenIdle(() => setArmed(true)) : undefined), [shown, plain]);
   useEffect(() => {
     if (shown && (armed || !plain)) void probeWebGL2();
   }, [shown, armed, plain]);

@@ -257,8 +257,9 @@ export function StageCanvas({ view }: StageCanvasProps): ReactElement {
     if (visiting !== null) useMapView.getState().visit(visiting);
   }, [visiting]);
   const { islandId, webgl, replay, insets, plain } = stage;
-  // The still picture gives way once the island's first frame is drawn (two frames after it is built, so it is on screen).
-  const drawnPlain = plain !== null && stage.island.ready;
+  // The running stage says it has drawn (two frames after the island is built, so it is on screen), on the map and the islands too:
+  // a plain page that opens over a stage already running never shows its still picture (WorldHost reads this for the plain pages only).
+  const drawnPlain = stage.island.ready;
   useEffect(() => {
     if (!drawnPlain) return undefined;
     let second = 0;

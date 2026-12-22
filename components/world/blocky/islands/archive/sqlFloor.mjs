@@ -422,9 +422,9 @@ export function createSqlFloor({ scene, materials, ledger = null, bossy = null, 
   function sparkle() {
     if (pools === null || bossy === null) return;
     const p = bossy.position;
-    for (let i = 0; i < 9; i++) {
-      const a = (i / 9) * Math.PI * 2;
-      pools.glow.spawn({ x: p.x, y: p.y + 0.3, z: p.z, vx: Math.cos(a) * 1.3, vy: 1.6 + (i % 3) * 0.4, vz: Math.sin(a) * 1.3, life: 0.9, size: 0.22, endSize: 0, color: sparkTint, gravity: 2.4 });
+    for (let i = 0; i < 14; i++) {
+      const a = (i / 14) * Math.PI * 2;
+      pools.glow.spawn({ x: p.x, y: p.y + 0.3, z: p.z, vx: Math.cos(a) * 1.3, vy: 1.6 + (i % 3) * 0.4, vz: Math.sin(a) * 1.3, life: 1.1, size: 0.4, endSize: 0, color: sparkTint, gravity: 2.4 });
     }
   }
 

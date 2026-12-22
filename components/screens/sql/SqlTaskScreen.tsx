@@ -231,7 +231,7 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
   );
 
   const grade = useCallback(async (): Promise<void> => {
-    const def = challenge ?? (step !== null && (step.kind === "tweak" || step.kind === "fix" || step.kind === "write") ? step : null);
+    const def = challenge ?? (step !== null && (step.kind === "tweak" || step.kind === "fix" || step.kind === "write" || step.kind === "fill") ? step : null);
     if (def === null) return;
     if (step !== null && step.kind === "tweak") {
       const typed = (work.values[0] ?? "").trim();
@@ -266,7 +266,7 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
         patch({ busy: false, solved: true, runs: work.runs + 1, lines: [], resultsOpen: true, passedXp: xp, passedCases: response.cases });
       } else {
         const xp = pay(wrongs + 1, false);
-        patch({ busy: false, solved: true, runs: work.runs + 1, lines: [{ kind: "ok", text: allTestsMatch(response.cases.total), xp }] });
+        patch({ busy: false, solved: true, runs: work.runs + 1, lines: [{ kind: "ok", text: step !== null && step.kind === "fill" ? FILL_RIGHT_LINE : allTestsMatch(response.cases.total), xp }], ...(step !== null && step.kind === "fill" ? { states: step.blanks.map((): BlankState => "ok") } : {}) });
       }
       return;
     }
@@ -275,6 +275,13 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
       lastNotPassed.current = queryNow;
       bump();
       if (challenge !== null) getKit().saveStore.update((save) => applyRun(save, catalogRegistry, sqlRunRequest(challenge.id, queryNow), sqlGradeResponse(challenge.id, queryNow, seed, response), Date.now(), -new Date().getTimezoneOffset()).save);
+    }
+    if (step !== null && step.kind === "fill") {
+      // The run decides; the accepted words and their "otherwise" lines only explain a run that failed.
+      const states = step.blanks.map((blank, i): BlankState => (blank.accepted.some((form) => form.toLowerCase() === (work.values[i] ?? "").trim().toLowerCase()) ? "ok" : "bad"));
+      const wrong = states.flatMap((state, i) => (state === "ok" ? [] : [{ kind: "bad" as const, text: blankLine(i + 1, (work.values[i] ?? "").trim(), step.blanks[i]?.otherwise ?? "") }]));
+      patch({ busy: false, runs: work.runs + 1, states, lines: wrong.length > 0 ? wrong : [{ kind: "bad", text: message }] });
+      return;
     }
     patch({ busy: false, runs: work.runs + 1, lines: [{ kind: "bad", text: message }] });
   }, [asked, board, bump, challenge, database, getKit, mode, patch, pay, queryNow, step, work.runs, work.values, wrongs]);
@@ -323,21 +330,7 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
       }
       return;
     }
-    if (step !== null && step.kind === "fill") {
-      const states = step.blanks.map((blank, i): BlankState => (blank.accepted.some((form) => form.toLowerCase() === (work.values[i] ?? "").trim().toLowerCase()) ? "ok" : "bad"));
-      if (states.every((state) => state === "ok")) {
-        patch({ states });
-        void showTruth("step").then((ok) => {
-          if (!ok || !live.current) return;
-          const xp = pay(work.runs + 1, false);
-          patch({ busy: false, solved: true, runs: work.runs + 1, lines: [{ kind: "ok", text: FILL_RIGHT_LINE, xp }] });
-        });
-      } else {
-        const wrong = states.flatMap((state, i) => (state === "ok" ? [] : [{ kind: "bad" as const, text: blankLine(i + 1, (work.values[i] ?? "").trim(), step.blanks[i]?.otherwise ?? "") }]));
-        patch({ states, runs: work.runs + 1, lines: wrong });
-      }
-      return;
-    }
+    if (step !== null && step.kind === "fill") return void grade();
     if (graded) void grade();
   }, [advance, board.ready, challenge, graded, grade, pay, patch, showTruth, step, work]);
 

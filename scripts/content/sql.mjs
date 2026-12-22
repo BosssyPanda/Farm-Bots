@@ -283,12 +283,6 @@ function runOnce(SQL, database, seed, text) {
 
 const resultHash = (result) => sha(JSON.stringify(result.rows));
 
-/** The text of a marked scaffold with the edit applied (tweak). */
-function applyEdit(marked, replacement) {
-  const p = parseEdit(marked);
-  return p.text.slice(0, p.start) + replacement + p.text.slice(p.end);
-}
-
 function fillWith(query, picks) {
   let n = 0;
   return query.replace(/(?<![A-Za-z0-9])_{8}(?![A-Za-z0-9_])/g, () => picks[n++]);

@@ -21,6 +21,7 @@ import { clearRun, useSessionStore } from "@/lib/stores/session";
 import { draftOf, keepDraft } from "@/lib/ui/kit/stepDrafts";
 import { partOf, programWith, type LessonStep, type ServerPart } from "@/lib/ui/lessonSteps";
 import { useRunKitGetter } from "@/lib/ui/run/runKitContext";
+import { wrongTilesShown } from "@/lib/ui/wrongTilesShown";
 import { hasReplayStart, type Diagnostic } from "@/lib/ui/runTypes";
 import type { ResultLine } from "./LessonSheet";
 import { stepResultView } from "./stepResult";
@@ -62,12 +63,14 @@ interface Work {
   readonly answerShown: boolean;
   /** The newest failed run's wrong tiles (engine run.wrongTiles), null for none; they go to the world once its replay has ended. */
   readonly wrongTiles: ReadonlyArray<WrongTile> | null;
+  /** The code the run that got those tiles wrong was sent with: the tiles stay while the editor still holds it. */
+  readonly wrongFor: string | null;
   /** How many frames that run's replay has: the playback is over when it holds that many and stands on the last. */
   readonly replayFrames: number;
 }
 
 function fresh(stepId: string): Work {
-  return { stepId, running: false, lines: [], ran: false, runs: 0, markedLine: null, diagnostics: [], solved: false, answerShown: false, wrongTiles: null, replayFrames: 0 };
+  return { stepId, running: false, lines: [], ran: false, runs: 0, markedLine: null, diagnostics: [], solved: false, answerShown: false, wrongTiles: null, wrongFor: null, replayFrames: 0 };
 }
 
 function initialText(step: LessonStep): string {
@@ -140,7 +143,7 @@ export function useServerStep(step: LessonStep, islandId: string, saveReady: boo
     }
     out.current = true;
     const mine = epoch.current;
-    setWork((w) => (w.stepId === stepId ? { ...w, running: true, wrongTiles: null, replayFrames: 0 } : w));
+    setWork((w) => (w.stepId === stepId ? { ...w, running: true, wrongTiles: null, wrongFor: null, replayFrames: 0 } : w));
     getKit()
       .stepSession.run(
         refOf(step, server),
@@ -164,7 +167,7 @@ export function useServerStep(step: LessonStep, islandId: string, saveReady: boo
           useSessionStore.setState({ stageReplay: { run: replay, islandId, key: `step:${stepId}:${replays}`, autoplay: true } });
         }
         const diagnostics = result.response.status === "compile_error" ? result.response.diagnostics : [];
-        setWork((w) => (w.stepId === stepId ? { ...w, running: false, ran: true, runs: w.runs + 1, lines: shown.lines, markedLine: shown.markedLine, diagnostics, solved: w.solved || shown.passed, wrongTiles: shown.passed ? null : (replay?.wrongTiles ?? null), replayFrames } : w));
+        setWork((w) => (w.stepId === stepId ? { ...w, running: false, ran: true, runs: w.runs + 1, lines: shown.lines, markedLine: shown.markedLine, diagnostics, solved: w.solved || shown.passed, wrongTiles: shown.passed ? null : (replay?.wrongTiles ?? null), wrongFor: text, replayFrames } : w));
       })
       .catch((error: unknown) => setFailure(error instanceof Error ? error : new Error(String(error))));
   }, [getKit, islandId, saveReady, server, step, text]);
@@ -174,12 +177,13 @@ export function useServerStep(step: LessonStep, islandId: string, saveReady: boo
     const result = getKit().stepSession.showMe(refOf(step, server));
     if (result.kind !== "shown") return;
     setText(server.shown);
-    setWork((w) => (w.stepId === step.id ? { ...w, lines: [], markedLine: null, diagnostics: [], solved: true, answerShown: true, wrongTiles: null, replayFrames: 0 } : w));
+    setWork((w) => (w.stepId === step.id ? { ...w, lines: [], markedLine: null, diagnostics: [], solved: true, answerShown: true, wrongTiles: null, wrongFor: null, replayFrames: 0 } : w));
   }, [getKit, server, setText, step]);
 
   // The wrong tiles reach the world when Bossy has finished acting the run out (no replay to wait for: at once).
   const replayEnded = usePlaybackStore((state) => active.replayFrames === 0 || (state.frameCount === active.replayFrames && !state.playing && state.frameIndex >= state.frameCount - 1));
-  usePublishWrongTiles(active.wrongTiles !== null && replayEnded ? active.wrongTiles : null);
+  // They stay until the player changes the code or presses Run; the hint and the card open and close without taking them off.
+  usePublishWrongTiles(wrongTilesShown({ tiles: active.wrongTiles, replayEnded, ranCode: active.wrongFor, nowCode: text }));
   if (failure !== null) throw failure;
   return { text, setText, running: active.running, lines: active.lines, ran: active.ran, runs: active.runs, markedLine: active.markedLine, diagnostics: active.diagnostics, solved: active.solved, answerShown: active.answerShown, view, run, showMe };
 }

@@ -26,7 +26,7 @@ import { cardHandedOn, explainCardFor } from "@/lib/ui/explainCards";
 import { INTRO_COPY } from "@/lib/ui/islandIntro";
 import { usePanels, useSky } from "@/components/screens/kitIsland/KitIslandScreen";
 import { useClipboardInsets } from "@/components/screens/kitIsland/useClipboardInsets";
-import { usePublishFieldView } from "@/components/screens/useWorldInsets";
+import { usePublishAskedTiles, usePublishFieldView } from "@/components/screens/useWorldInsets";
 import { completeStep, setCurrentStep } from "@/lib/game/steps";
 import { topBar } from "@/lib/client/saveReadouts";
 import { requestCamera } from "@/lib/stores/cockpit";
@@ -44,6 +44,7 @@ import { useSaveSnapshot } from "@/lib/ui/saveHooks";
 import { saveGate } from "@/lib/ui/saveStatus";
 import { firstTypedNoteShown, tilePairNoteShown } from "@/lib/ui/lessonNotes";
 import { KIT_ISLAND_COPY } from "@/components/screens/kitIsland/copy";
+import { askedTilesOf } from "@/lib/ui/askedTiles";
 import { checkFill, checkPredict, solvedOnTry, splitBlanks } from "./lessonCheck";
 import { LessonCode, type BlankState } from "./LessonCode";
 import { LessonEdit } from "./LessonEdit";
@@ -182,7 +183,7 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
   const muted = useSettingsStore(selectMuted);
   const fold = useClipboardFold({ busy: false, root });
   useClipboardInsets(root, fold.folded);
-  usePublishFieldView(step.id);
+  usePublishFieldView(step.id, step.plot);
   const gate = saveGate(useSaveSnapshot());
   const bar = topBar(gate.kind === "ready" ? gate.save : null);
   // The sheet on the clipboard: the island's first greeting, else the topic's "Bossy explains" card (design.md change 3). The card
@@ -439,6 +440,9 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
   /** The step is finished: solved, or a Watch that has run to its last line. The tag above the plank names what comes next. */
   const solved = server !== null ? serverStep.solved : active.solved;
   const done = solved || watchEnded;
+  // The tiles the open question names get the orange frame on the island until the step is solved (founder pick 2026-12-22).
+  const asked = useMemo(() => askedTilesOf(step, solved), [step, solved]);
+  usePublishAskedTiles(asked);
   const label = solved ? (last ? KIT_COPY.challenge : KIT_COPY.nextStep) : step.kind === "watch" ? (watchEnded ? KIT_COPY.gotIt : KIT_COPY.run) : server !== null ? KIT_COPY.run : KIT_COPY.check;
 
   const goBack = useCallback((): void => {

@@ -13,6 +13,7 @@ import { judgedTheCode, runNote, sameCodeNote } from "@/lib/client/runNote";
 import type { PlaybackSnapshot } from "@/lib/sim/playbackController";
 import { selectFrameCount, selectFrameIndex, useCropsThisRun, usePlaybackPage, usePlaybackStore, useRunPhase } from "@/lib/stores/playback";
 import { selectEditorFiles, selectSessionPhase, sourceFiles, useSessionStore } from "@/lib/stores/session";
+import { wrongTilesShown } from "@/lib/ui/wrongTilesShown";
 import { buildKitViewModel, type KitIsland, type KitObjectiveSource, type KitViewModel } from "@/lib/ui/kit/viewModel";
 import { pageLoop, usePageRunState } from "@/lib/ui/loop";
 import { useRunKitGetter } from "@/lib/ui/run/runKitContext";
@@ -111,7 +112,16 @@ export function useKitRun(island: KitIsland, objective: KitObjectiveSource): Kit
   }, [getKit, objective, key, controller.phase]);
   const closeResults = useCallback((): void => pageLoop(getKit).dismissResult(), [getKit]);
   // The tiles the failed run got wrong go to the world once the replay has ended and the note shows (design.md change 6).
-  usePublishWrongTiles(model.run.kind === "not-yet" && controller.phase === "done" ? (controller.response.run?.wrongTiles ?? null) : null);
+  // They stay while the code is the code that ran: the results card and the hints open and close without taking them off.
+  const settled = controller.phase === "done" && controller.submission.objectiveId === objective.id && sessionPhase !== "playing" && sessionPhase !== "submitting";
+  usePublishWrongTiles(
+    wrongTilesShown({
+      tiles: settled && judgedTheCode(controller.response) && controller.response.verdict?.passed !== true ? (controller.response.run?.wrongTiles ?? null) : null,
+      replayEnded: settled,
+      ranCode: controller.phase === "done" ? JSON.stringify(controller.submission.files) : null,
+      nowCode: key,
+    }),
+  );
   if (failure !== null) throw failure;
   const passedRun = model.results !== null && controller.phase === "done" ? controller : null;
   return { model, passedRun, run, closeResults };

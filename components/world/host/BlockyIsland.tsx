@@ -4,6 +4,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { NoToneMapping, PerspectiveCamera } from "three";
 import type { SceneActivity } from "@/components/world/scene/sceneBridge";
+import type { WrongTile } from "@/lib/runner/contract";
 import type { PlotSize } from "@/lib/sim/types";
 import { BLOCKY_CANVAS } from "./blockyCanvas";
 import { createBlockyComposer, type BlockyComposer, type ComposerOptions } from "./blockyComposer";
@@ -17,6 +18,7 @@ import { createWorldCache } from "./worldCache";
 import type { CameraRequest } from "@/lib/stores/cockpit";
 import type { SkyValues } from "@/lib/stores/sky";
 import { winDue } from "./blockyVictory";
+import { fieldInUse, type AskedTile } from "./fieldLooks";
 import { useIslandFrames } from "./islandFrames";
 import { useFrameWatch, useRenderSettings } from "./useBlockyQuality";
 import type { RenderSettings } from "./qualitySettings";
@@ -32,6 +34,9 @@ export interface BlockyIslandProps {
   readonly reducedMotion: boolean;
   /** The kit's right-hand reserve in CSS px (open card or folded tab): the sample's `ui:code { reserve }`. */
   readonly reserve: number;
+  /** The px the task sign (top) and the Run plank (bottom) cover: the field close-up is framed between them. Omitted: 0. */
+  readonly reserveTop?: number;
+  readonly reserveBottom?: number;
   /** The plot the island is built with; null tills its whole field. A replay's own plot re-lays it later. */
   readonly plot: PlotSize | null;
   /** The playback store's clock: the world follows its frames (the stage). Omitted, the world keeps its own field (dev pages). */
@@ -46,6 +51,12 @@ export interface BlockyIslandProps {
   readonly cameraRequest?: CameraRequest | null;
   /** A lesson step or challenge is open (lib/stores/cockpit.ts fieldView): the island opens in the field close-up and the camera never drifts. */
   readonly fieldView?: boolean;
+  /** The open lesson step has a field of its own (a Predict, Fill or Watch step): an island with no farm field of its own stands one for it. */
+  readonly lessonField?: boolean;
+  /** The tiles the open question names (the step's own answer choices), or null: they get the orange frame with their number pair. */
+  readonly askedTiles?: ReadonlyArray<AskedTile> | null;
+  /** The tiles the last failed run got wrong, once its replay has ended (engine run.wrongTiles), or null: a pale frame and crop each. */
+  readonly wrongTiles?: ReadonlyArray<WrongTile> | null;
   /** The kit's Sky popover values (lib/stores/sky.ts); null on pages without the kit. */
   readonly sky?: SkyValues | null;
   /** The hero pose at once instead of the glide-in (dev pictures). */
@@ -216,7 +227,7 @@ function useRuntimeCallbacks(runtime: BlockyRuntime | null, onRuntime: BlockyIsl
  * lit, fogged and post-processed like the sample, framed by the sample's rig with the kit's reserve kept clear.
  */
 export function BlockyIsland(props: BlockyIslandProps): null {
-  const { islandId, activity, reducedMotion, reserve, plot, clock = null, replyPassed = false, callReply = false, reply = null, cameraRequest = null, fieldView = false, sky = null, instantView = false, frozen = false, onRuntime, onReady } = props;
+  const { islandId, activity, reducedMotion, reserve, reserveTop = 0, reserveBottom = 0, plot, clock = null, replyPassed = false, callReply = false, reply = null, cameraRequest = null, fieldView = false, lessonField = false, askedTiles = null, wrongTiles = null, sky = null, instantView = false, frozen = false, onRuntime, onReady } = props;
   const wonFor = useRef<ReplayClock | null>(null);
   const size = useThree((state) => state.size);
   const invalidate = useThree((state) => state.invalidate);
@@ -225,17 +236,43 @@ export function BlockyIsland(props: BlockyIslandProps): null {
   useInputWake();
   const { settings } = useRenderSettings();
   const composer = useComposer(camera, settings);
-  const runtime = useRuntime(islandId, camera, { plot, instantView, fieldView }, reducedMotion);
+  const live = useRef({ plot, instantView, fieldView, reserve: { top: reserveTop, right: reserve, bottom: reserveBottom } });
+  useLayoutEffect(() => {
+    live.current = { plot, instantView, fieldView, reserve: { top: reserveTop, right: reserve, bottom: reserveBottom } };
+  }, [plot, instantView, fieldView, reserve, reserveTop, reserveBottom]);
+  // Read when the island is built (the world code loads first), so a plot or a reserve that arrived meanwhile is the one it opens with.
+  const [start] = useState<RuntimeStart>(() => ({
+    get plot() {
+      return live.current.plot;
+    },
+    get instantView() {
+      return live.current.instantView;
+    },
+    get fieldView() {
+      return live.current.fieldView;
+    },
+    get reserve() {
+      return live.current.reserve;
+    },
+  }));
+  const runtime = useRuntime(islandId, camera, start, reducedMotion);
   useBlockyPainter(runtime, activity, composer, settings);
   useFrameWatch(runtime, activity);
   useActivitySignals(runtime, activity, !reducedMotion && !frozen);
   useRuntimeCallbacks(runtime, onRuntime, onReady);
   useEffect(() => runtime?.rig.resize(size.width, size.height), [runtime, size.width, size.height]);
-  useEffect(() => runtime?.rig.setSideReserve(reserve), [runtime, reserve]);
+  useEffect(() => runtime?.rig.setReserve({ top: reserveTop, right: reserve, bottom: reserveBottom }), [runtime, reserve, reserveTop, reserveBottom]);
   useEffect(() => {
     runtime?.holdField(fieldView);
     invalidate();
   }, [runtime, fieldView, invalidate]);
+  // The field looks (fieldLooks.ts): the numbers on the field in use, the frames on the asked tiles, the marks on the missed ones.
+  const inUse = fieldInUse(islandId, fieldView, lessonField);
+  const resting = clock === null || clock.frameCount === 0;
+  useEffect(() => {
+    runtime?.looks({ inUse, asked: askedTiles, wrong: wrongTiles, resting });
+    invalidate();
+  }, [runtime, inUse, askedTiles, wrongTiles, resting, invalidate]);
   useIslandFrames(runtime, invalidate, { cameraRequest, sky, clock, reduced: reducedMotion });
   useFrame((_, delta) => {
     if (runtime === null) return;

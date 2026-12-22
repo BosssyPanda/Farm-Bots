@@ -81,6 +81,8 @@ export interface LessonStep {
   readonly frameFiles: readonly (string | null)[] | null;
   /** Watch only: the file each entry of `lines` is a line of. Parallel to `lines`. */
   readonly lineFiles: readonly string[] | null;
+  /** The size of the field the step uses (Predict, Fill and Watch have one); null for a step the server runs. The island tills it. */
+  readonly plot: { readonly width: number; readonly height: number } | null;
 }
 
 export interface LessonFile {
@@ -119,6 +121,8 @@ export interface RawStep {
   readonly shown?: { readonly edit?: string; readonly files?: readonly { readonly name: string; readonly content: string }[] };
   readonly question?: { readonly text: string; readonly choices: readonly { readonly text: string; readonly slip?: string | null }[] };
   readonly blanks?: readonly LessonBlank[];
+  /** A browser step's own field: its size (the tiles it uses) and what stands on it. */
+  readonly field?: { readonly width: number; readonly height: number };
   readonly key?: { readonly choice?: number; readonly lines?: readonly ({ readonly file: string; readonly line: number } | null)[]; readonly run?: unknown };
 }
 
@@ -163,6 +167,7 @@ function stepOf(raw: RawStep): LessonStep {
     blanks: raw.kind === "fill" ? (raw.blanks ?? null) : null,
     lines: lit,
     lineFiles: litEntries === null ? null : litEntries.map((entry) => entry.file),
+    plot: raw.field === undefined ? null : { width: raw.field.width, height: raw.field.height },
     ...watchRun(raw),
   };
 }

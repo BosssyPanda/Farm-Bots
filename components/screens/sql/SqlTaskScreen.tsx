@@ -441,7 +441,7 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
     ),
     below:
       step !== null && step.kind === "predict" ? (
-        <Choices question={step.question.text} choices={step.question.choices} picked={work.picked} struck={work.struck} right={work.solved ? step.question.choices.findIndex((c) => c.value === step.answer) : null} attention={!work.solved && work.picked === null} onPick={(i) => patch({ picked: i })} />
+        <Choices question={step.question.text} choices={step.question.choices.map((c) => ({ text: c.text, slip: c.slip ?? null }))} picked={work.picked} struck={work.struck} right={work.solved ? step.question.choices.findIndex((c) => c.value === step.answer) : null} attention={!work.solved && work.picked === null} onPick={(i) => patch({ picked: i })} />
       ) : symptom !== null ? (
         <div className={s["lesson-below"]} data-kit-part="symptom">
           <p>

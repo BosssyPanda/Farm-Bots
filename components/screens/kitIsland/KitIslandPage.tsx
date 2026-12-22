@@ -19,6 +19,7 @@ import { kitChallenges } from "@/lib/ui/kitChallenges";
 import { kitFontVariable } from "@/lib/ui/kitFont";
 import type { RunKitKind } from "@/lib/ui/run/runKit";
 import type { Lesson } from "@/lib/ui/lessonSteps";
+import type { SqlLesson } from "@/lib/ui/sqlTypes";
 import { KitIslandRoot } from "./KitIslandRoot";
 
 export interface KitIslandPageProps {
@@ -26,7 +27,9 @@ export interface KitIslandPageProps {
   /** The kit the route's provider hands out. */
   readonly kitKind: RunKitKind;
   /** The island's lessons by concept code, read on the server for this island only (lib/ui/islandLessons.ts); the dev pages hold none. */
-  readonly lessons?: Readonly<Record<string, Lesson>>;
+  readonly lessons?: Readonly<Record<string, Lesson | SqlLesson>>;
+  /** The island's database challenges (Archive Tower), in island order, after its Java ones; the kit shows them on the database screen. */
+  readonly sqlChallenges?: readonly KitChallenge[];
   /** The page's ?challenge= value, or null when there is none. */
   readonly challengeParam?: string | null;
   /** The page's ?step= value (a lesson step id), or null. */
@@ -45,8 +48,9 @@ function challengesFor(island: IslandEntry, kitKind: RunKitKind): readonly KitCh
   return kitKind === "live" ? kitChallenges(island.id) : fixtureChallenges(island.id);
 }
 
-export function KitIslandPage({ island, kitKind, lessons = {}, challengeParam = null, stepParam = null, arrangement, challengesFrom }: KitIslandPageProps): ReactElement {
-  const challenges = challengesFrom === undefined ? challengesFor(island, kitKind) : kitChallenges(challengesFrom);
+export function KitIslandPage({ island, kitKind, lessons = {}, sqlChallenges = [], challengeParam = null, stepParam = null, arrangement, challengesFrom }: KitIslandPageProps): ReactElement {
+  const own = challengesFrom === undefined ? challengesFor(island, kitKind) : kitChallenges(challengesFrom);
+  const challenges = sqlChallenges.length === 0 ? own : [...own, ...sqlChallenges];
   if (challenges.length === 0) throw new Error(`island "${island.id}" has no challenges for the kit to hold`);
   return (
     <AppShell world topBar={false} worldInsets="screen" arrangement={arrangement}>

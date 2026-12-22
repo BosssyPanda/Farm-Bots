@@ -47,7 +47,7 @@ export async function probeVisible(database: SqlDatabaseDef): Promise<{ readonly
   const reply = await send({ kind: "run", mode: "write", setup: visibleSetup(database), query: "SELECT 1" });
   if (reply.kind !== "reply") return reply;
   const { response } = reply;
-  if (!response.ok || !("state" in response) || response.state === undefined) throw new Error("the database engine did not answer with its tables");
+  if (!response.ok || !("state" in response) || response.state === undefined || response.state === null) throw new Error("the database engine did not answer with its tables");
   return { kind: "state", state: response.state };
 }
 

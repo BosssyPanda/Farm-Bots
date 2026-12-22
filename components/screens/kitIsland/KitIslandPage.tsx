@@ -19,6 +19,7 @@ import { kitChallenges } from "@/lib/ui/kitChallenges";
 import { kitFontVariable } from "@/lib/ui/kitFont";
 import type { RunKitKind } from "@/lib/ui/run/runKit";
 import type { Lesson } from "@/lib/ui/lessonSteps";
+import type { ExplainCard } from "@/lib/ui/explainCards";
 import { KitIslandRoot } from "./KitIslandRoot";
 
 export interface KitIslandPageProps {
@@ -27,6 +28,8 @@ export interface KitIslandPageProps {
   readonly kitKind: RunKitKind;
   /** The island's lessons by concept code, read on the server for this island only (lib/ui/islandLessons.ts); the dev pages hold none. */
   readonly lessons?: Readonly<Record<string, Lesson>>;
+  /** The island's "Bossy explains" cards by concept code, read on the server for this island only (lib/ui/islandCards.ts); the dev pages read the island's own file too. */
+  readonly cards?: Readonly<Record<string, ExplainCard>>;
   /** The page's ?challenge= value, or null when there is none. */
   readonly challengeParam?: string | null;
   /** The page's ?step= value (a lesson step id), or null. */
@@ -45,7 +48,7 @@ function challengesFor(island: IslandEntry, kitKind: RunKitKind): readonly KitCh
   return kitKind === "live" ? kitChallenges(island.id) : fixtureChallenges(island.id);
 }
 
-export function KitIslandPage({ island, kitKind, lessons = {}, challengeParam = null, stepParam = null, arrangement, challengesFrom }: KitIslandPageProps): ReactElement {
+export function KitIslandPage({ island, kitKind, lessons = {}, cards = {}, challengeParam = null, stepParam = null, arrangement, challengesFrom }: KitIslandPageProps): ReactElement {
   const challenges = challengesFrom === undefined ? challengesFor(island, kitKind) : kitChallenges(challengesFrom);
   if (challenges.length === 0) throw new Error(`island "${island.id}" has no challenges for the kit to hold`);
   return (
@@ -53,6 +56,7 @@ export function KitIslandPage({ island, kitKind, lessons = {}, challengeParam = 
       <div className={kitFontVariable}>
         <KitIslandRoot
           lessons={lessons}
+          cards={cards}
           stepParam={stepParam}
           island={{ id: island.id, name: island.name, order: island.order }}
           challenges={challenges}

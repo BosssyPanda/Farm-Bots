@@ -1,0 +1,21 @@
+{
+  "id": "typed-sale-table",
+  "title": "Typed Sale Table",
+  "mode": "write",
+  "goal": "Build the sale table with fitting types, then add 12 bushels of Corn.",
+  "orderBy": [],
+  "hints": [
+    "Create the table first, then add the row. Each column needs the type that fits its facts.",
+    "A name is TEXT, a count of bushels is INTEGER, a price with decimals is REAL, and a day is DATE or TEXT. The row you add must fit.",
+    "CREATE TABLE sale (\n  id ________ PRIMARY KEY,\n  crop ________,\n  bushels ________,\n  price ________,\n  sold_on ________\n);\nINSERT INTO sale (crop, bushels, price, sold_on)\nVALUES ('Corn', 12, 2.75, '2026-06-02')"
+  ],
+  "ib": {
+    "primary": "A3.2.3",
+    "secondary": [],
+    "subskills": [
+      "choose a data type for each column",
+      "a value must fit its column's type",
+      "school type names such as VARCHAR and DATE"
+    ]
+  }
+}

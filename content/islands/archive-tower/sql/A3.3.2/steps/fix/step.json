@@ -8,7 +8,7 @@
   "bugLines": [3],
   "hints": [
     "Read the JOIN line. It says which column of harvest matches which column of patch.",
-    "A harvest points at its patch with one column. The JOIN line uses a different column of harvest.",
+    "A harvest points at its patch with 1 column. The JOIN line uses a different column of harvest.",
     "JOIN patch ON harvest.________ = patch.id"
   ],
   "orderBy": [{ "col": 1, "dir": "desc" }]

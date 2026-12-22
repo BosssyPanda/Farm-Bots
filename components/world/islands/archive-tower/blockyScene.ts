@@ -50,5 +50,7 @@ export const ARCHIVE_TOWER_SCENE: IslandScene = Object.freeze({
   sky: Object.freeze({ opening: "day" as const, order: SKY_ORDER }),
   camera: ARCHIVE_CAMERA,
   screen: ARCHIVE_SCREEN,
+  // The lesson strip: the lawn south of the stool and the mailbox (z 16 m); both stand north of it.
+  strip: Object.freeze({ x0: -3, z0: 16, y: 0 }),
   world: () => import("./blockyWorld"),
 });

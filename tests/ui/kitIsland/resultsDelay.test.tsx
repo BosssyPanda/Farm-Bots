@@ -6,6 +6,7 @@ import { KIT_COPY } from "@/components/screens/kit/copy";
 import { KIT_ISLAND_COPY } from "@/components/screens/kitIsland/copy";
 import { RESULTS_DELAY_MS, useResultsDelay } from "@/components/screens/kitIsland/useResultsDelay";
 import { detachPlayback, usePlaybackStore } from "@/lib/stores/playback";
+import { markRunShown } from "@/lib/stores/runShown";
 import { selectSessionPhase, useSessionStore } from "@/lib/stores/session";
 import { setMotionOverride } from "@/lib/stores/settings";
 import { getObjective } from "@/lib/ui/content";
@@ -115,6 +116,8 @@ function endReplay(): void {
   act(() => {
     usePlaybackStore.setState({ playing: true, cause: "clock", frameIndex: 3, frameCount: 5 });
     usePlaybackStore.setState({ playing: false, cause: "clock", frameIndex: 4, frameCount: 5 });
+    // The island host says the stage has shown the run (lib/stores/runShown.ts).
+    markRunShown(usePlaybackStore.getState().target);
   });
 }
 

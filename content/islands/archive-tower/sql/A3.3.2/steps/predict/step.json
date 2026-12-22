@@ -3,17 +3,17 @@
   "kind": "predict",
   "concept": "A3.3.2",
   "title": "Count the Groups",
-  "visibleRows": { "harvest": 15 },
-  "goal": "The harvest table has 15 rows. This query groups them by crop.",
+  "visibleRows": { "harvest": 7 },
+  "goal": "The harvest table has 7 rows. This query groups them by crop.",
   "question": {
     "text": "How many rows does the query return?",
     "form": "choices",
     "measure": { "kind": "row-count" },
     "choices": [
       { "text": "1 row", "value": 1, "slip": "GROUP BY makes 1 row for each different crop, not 1 row in all." },
-      { "text": "5 rows", "value": 5 },
-      { "text": "10 rows", "value": 10, "slip": "10 is not the count of rows or of crops. Count the different crop names." },
-      { "text": "15 rows", "value": 15, "slip": "15 is every harvest. GROUP BY merges the rows that share a crop." }
+      { "text": "4 rows", "value": 4 },
+      { "text": "5 rows", "value": 5, "slip": "5 is not the count of rows or of crops. Count the different crop names." },
+      { "text": "7 rows", "value": 7, "slip": "7 is every harvest. GROUP BY merges the rows that share a crop." }
     ]
   }
 }

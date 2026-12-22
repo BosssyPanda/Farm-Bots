@@ -1,0 +1,20 @@
+{
+  "id": "build-the-crop-table",
+  "title": "Build the Crop Table",
+  "mode": "write",
+  "goal": "Build the physical schema for the crop table from its logical design.",
+  "orderBy": [],
+  "hints": [
+    "CREATE TABLE names the table. The columns go in brackets, each with a name and a type.",
+    "Whole numbers are INTEGER, numbers with decimals are REAL and words are TEXT. The key column ends with PRIMARY KEY.",
+    "CREATE TABLE crop (\n  id ________ PRIMARY KEY,\n  name ________,\n  price ________,\n  days ________\n)"
+  ],
+  "ib": {
+    "primary": "A3.2.1",
+    "secondary": [],
+    "subskills": [
+      "conceptual, logical and physical schema",
+      "turn a logical design into a CREATE TABLE statement"
+    ]
+  }
+}

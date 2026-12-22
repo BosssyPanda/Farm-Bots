@@ -55,5 +55,7 @@ export const HEDGE_MAZE_SCENE: IslandScene = Object.freeze({
   sky: Object.freeze({ opening: "silver" as const, order: SKY_ORDER }),
   camera: HEDGE_CAMERA,
   screen: HEDGE_SCREEN,
+  // The lesson strip: the south lawn in front of the Call Rail (rail z 15 .. 17 m), between the two flower beds (x -6 .. 5.8 m): 10 tiles across.
+  strip: Object.freeze({ x0: -5, z0: 18.5, y: 0 }),
   world: () => import("./blockyWorld"),
 });

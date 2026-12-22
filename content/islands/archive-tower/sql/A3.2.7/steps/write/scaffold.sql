@@ -1,0 +1,2 @@
+-- Add 1 harvest row: patch 3 (Hill Top), Pumpkin, 25 bushels.
+-- Remember the copy of the patch name.

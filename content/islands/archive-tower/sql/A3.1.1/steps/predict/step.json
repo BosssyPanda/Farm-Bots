@@ -1,0 +1,36 @@
+{
+  "id": "A3.1.1/predict",
+  "kind": "predict",
+  "concept": "A3.1.1",
+  "title": "Copies Make Extra Work",
+  "mode": "write",
+  "goal": "The old notebook table, old_log, copies the patch name into every row. This UPDATE renames Windy Edge to Berry Lane.",
+  "question": {
+    "text": "How many rows must change?",
+    "form": "choices",
+    "measure": {
+      "kind": "rows-changed"
+    },
+    "choices": [
+      {
+        "text": "1 row",
+        "value": 1,
+        "slip": "1 row is enough in the patch table. Here every row copies the name."
+      },
+      {
+        "text": "3 rows",
+        "value": 3
+      },
+      {
+        "text": "2 rows",
+        "value": 2,
+        "slip": "Count the rows that say Windy Edge again."
+      },
+      {
+        "text": "6 rows",
+        "value": 6,
+        "slip": "6 is every row. Only the Windy Edge rows change."
+      }
+    ]
+  }
+}

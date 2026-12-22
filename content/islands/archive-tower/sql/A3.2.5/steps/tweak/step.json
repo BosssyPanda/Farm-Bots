@@ -1,0 +1,11 @@
+{
+  "id": "A3.2.5/tweak",
+  "kind": "tweak",
+  "concept": "A3.2.5",
+  "title": "Find the Repeating Column",
+  "orderBy": [],
+  "goal": "In picking, each row is 1 picking of a patch on 1 day, so patch and day together are the key. 1 column holds the same value in every Creek Bend row. Change 1 word to show that column.",
+  "hints": [
+    "Run the query first. Which column changes from row to row, and which one stays the same?"
+  ]
+}

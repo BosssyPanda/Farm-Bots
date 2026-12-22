@@ -11,7 +11,7 @@ import type { Diagnostic } from "@/lib/ui/runTypes";
 const loader = vi.hoisted(() => ({ config: vi.fn(), init: vi.fn() }));
 vi.mock("@monaco-editor/react", () => ({ loader }));
 
-const LINE_HEIGHT = 24;
+const LINE_HEIGHT = 26;
 
 interface FakeModel {
   value: string;

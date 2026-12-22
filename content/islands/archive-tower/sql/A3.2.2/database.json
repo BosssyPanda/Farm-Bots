@@ -1,0 +1,110 @@
+{
+  "v": 1,
+  "visibleSeed": 2,
+  "variantPool": [
+    3,
+    4,
+    7,
+    8,
+    11,
+    13,
+    15,
+    16
+  ],
+  "tables": [
+    {
+      "name": "patch",
+      "ddl": "CREATE TABLE patch (id INTEGER PRIMARY KEY, name TEXT NOT NULL, acres INTEGER NOT NULL)",
+      "count": [
+        5,
+        6
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "kind": "seq"
+        },
+        {
+          "name": "name",
+          "kind": "unique",
+          "pool": [
+            "North Slope",
+            "Creek Bend",
+            "Hill Top",
+            "Low Meadow",
+            "Orchard Row",
+            "Mill Corner",
+            "Stone Gap",
+            "Windy Edge",
+            "Sunny Slope",
+            "Old Pasture"
+          ]
+        },
+        {
+          "name": "acres",
+          "kind": "int",
+          "min": 2,
+          "max": 20
+        }
+      ]
+    },
+    {
+      "name": "helper",
+      "ddl": "CREATE TABLE helper (id INTEGER PRIMARY KEY, name TEXT NOT NULL)",
+      "count": [
+        4,
+        5
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "kind": "seq"
+        },
+        {
+          "name": "name",
+          "kind": "unique",
+          "pool": [
+            "Pip",
+            "Moss",
+            "Tilly",
+            "Rook",
+            "Juno",
+            "Fern"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "shift",
+      "ddl": "CREATE TABLE shift (id INTEGER PRIMARY KEY, helper_id INTEGER NOT NULL REFERENCES helper(id), patch_id INTEGER NOT NULL REFERENCES patch(id), day INTEGER NOT NULL)",
+      "count": [
+        6,
+        7
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "kind": "seq"
+        },
+        {
+          "name": "helper_id",
+          "kind": "ref",
+          "table": "helper",
+          "column": "id"
+        },
+        {
+          "name": "patch_id",
+          "kind": "ref",
+          "table": "patch",
+          "column": "id"
+        },
+        {
+          "name": "day",
+          "kind": "int",
+          "min": 1,
+          "max": 30
+        }
+      ]
+    }
+  ]
+}

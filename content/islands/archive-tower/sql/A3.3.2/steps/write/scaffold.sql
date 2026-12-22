@@ -1,2 +1,2 @@
--- List the name of each patch that had a Pumpkin harvest.
+-- List the name of each patch that had a Carrot harvest.
 -- Show each name once, in A to Z order.

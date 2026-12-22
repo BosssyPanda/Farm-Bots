@@ -1,0 +1,14 @@
+{
+  "id": "A3.3.3/write",
+  "kind": "write",
+  "concept": "A3.3.3",
+  "title": "Write a DELETE",
+  "mode": "write",
+  "goal": "Write a DELETE that removes the harvests from day 26 or later. Keep every other harvest.",
+  "hints": [
+    "DELETE FROM names the table. WHERE says which rows to remove.",
+    "The WHERE line compares the column day with a number.",
+    "DELETE FROM harvest\nWHERE day > ________"
+  ],
+  "orderBy": []
+}

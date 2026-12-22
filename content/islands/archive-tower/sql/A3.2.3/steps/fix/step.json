@@ -1,0 +1,18 @@
+{
+  "id": "A3.2.3/fix",
+  "kind": "fix",
+  "concept": "A3.2.3",
+  "title": "Fix the Value",
+  "mode": "write",
+  "goal": "The price column holds numbers, but Bossy wrote the price of Corn as words in quotes. Fix the INSERT so the price is the number 2.75.",
+  "symptom": "The Archive says crop.price holds REAL values, and TEXT does not fit.",
+  "bugLines": [
+    3
+  ],
+  "hints": [
+    "Read the error. It names the column and the type that does not fit.",
+    "Words go in quotes. A number does not, and it has no words after it.",
+    "VALUES ('Corn', ________)"
+  ],
+  "orderBy": []
+}

@@ -1,0 +1,3 @@
+-- 1. Patch 4 is now called Pond Edge and has 12 acres.
+-- 2. Every harvest of patch 4 keeps a copy of the name. Change it.
+-- 3. Patch 4 harvested 30 bushels of Corn. Add the row.

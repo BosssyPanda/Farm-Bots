@@ -1,0 +1,18 @@
+{
+  "id": "A3.3.5/fix",
+  "kind": "fix",
+  "concept": "A3.3.5",
+  "title": "Hide the Bushels",
+  "mode": "write",
+  "orderBy": [],
+  "goal": "The market stall may see which crop was picked and when, but never how many bushels. This view shows too much. Fix it.",
+  "symptom": "Anyone who reads the view can see the bushels of every harvest.",
+  "bugLines": [
+    2
+  ],
+  "hints": [
+    "A view shows only the columns its SELECT line names. Which column must the stall not see?",
+    "Take the column bushels out of the SELECT line.",
+    "SELECT crop, ________"
+  ]
+}

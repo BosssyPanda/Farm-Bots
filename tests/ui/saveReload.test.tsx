@@ -2,7 +2,7 @@
 // must still load with its challenge progress. Two save stores over one key-value store stand for two page loads.
 import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
-import { IslandIntro, resetIslandIntros } from "@/components/screens/kitIsland/IslandIntro";
+import { resetIslandIntros, useIslandIntroOpen } from "@/components/screens/kitIsland/IslandIntro";
 import { createSaveStore } from "@/lib/client/saveStore";
 import { catalogRegistry } from "@/lib/game/catalogRegistry";
 import { completeStep, setCurrentStep } from "@/lib/game/steps";
@@ -11,6 +11,10 @@ import { type Save, SAVE_KEY } from "@/lib/save/types";
 import { hasIslandProgress, markIntroSeen } from "@/lib/ui/islandIntro";
 
 const NOW = 1_800_000_000_000;
+
+function IntroProbe() {
+  return <p>{useIslandIntroOpen("home-farm", false) ? "intro" : "no intro"}</p>;
+}
 
 function pageLoad(kv: KeyValueStore) {
   return createSaveStore({ kv, now: () => NOW, registry: catalogRegistry, newId: () => "save-1" });
@@ -66,8 +70,8 @@ describe("progress survives a reload (founder answer line 178)", () => {
     expect(again.steps.records["B2.3.1/watch"]?.done).toBe(true);
     expect(again.steps.current).toBe("B2.3.1/predict");
     resetIslandIntros();
-    render(<IslandIntro islandId="home-farm" />);
-    expect(screen.queryByRole("dialog")).toBeNull();
+    render(<IntroProbe />);
+    expect(screen.getByText("no intro")).toBeInTheDocument();
   });
 
   it("c: a save from before this change (schema 2) still loads with its challenge progress, and gets no intro", () => {

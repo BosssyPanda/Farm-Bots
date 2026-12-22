@@ -1,0 +1,38 @@
+{
+  "id": "A3.3.6/predict",
+  "kind": "predict",
+  "concept": "A3.3.6",
+  "title": "Undo With ROLLBACK",
+  "mode": "write",
+  "goal": "COMMIT saves a transaction. ROLLBACK ends it the other way. This script takes 30 bushels out of barn 1, then ends with ROLLBACK. Predict what the SELECT shows.",
+  "question": {
+    "text": "How many bushels does barn 1 hold at the end?",
+    "form": "choices",
+    "measure": {
+      "kind": "cell",
+      "row": 0,
+      "col": 0
+    },
+    "choices": [
+      {
+        "text": "30 bushels",
+        "value": 30,
+        "slip": "30 is how many bushels the UPDATE takes out. The SELECT shows what barn 1 holds."
+      },
+      {
+        "text": "31 bushels",
+        "value": 31,
+        "slip": "31 is what barn 1 would hold after the UPDATE. ROLLBACK undoes every step since BEGIN."
+      },
+      {
+        "text": "61 bushels",
+        "value": 61
+      },
+      {
+        "text": "91 bushels",
+        "value": 91,
+        "slip": "The UPDATE takes bushels out of barn 1. It never adds 30."
+      }
+    ]
+  }
+}

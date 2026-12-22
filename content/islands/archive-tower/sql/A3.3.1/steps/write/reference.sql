@@ -1,0 +1,2 @@
+CREATE TABLE tool (id INTEGER PRIMARY KEY, name TEXT);
+INSERT INTO tool (name) VALUES ('Hoe')

@@ -1,0 +1,18 @@
+{
+  "id": "A3.2.7/fix",
+  "kind": "fix",
+  "concept": "A3.2.7",
+  "title": "Fix the Rename",
+  "mode": "write",
+  "orderBy": [],
+  "goal": "Patch 2 is now Sunny Slope. The second statement must update every copy of the name in harvest. Fix it.",
+  "symptom": "Only harvest 2 shows Sunny Slope. The other harvests of patch 2 still show Creek Bend.",
+  "bugLines": [
+    2
+  ],
+  "hints": [
+    "Harvest 2 is only 1 of the harvests of patch 2. Which column says which patch a harvest belongs to?",
+    "The WHERE line uses id, which picks 1 row. Use the column that holds the id of the patch.",
+    "WHERE ________ = 2;"
+  ]
+}

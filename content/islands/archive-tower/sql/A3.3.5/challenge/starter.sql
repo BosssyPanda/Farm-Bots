@@ -1,0 +1,2 @@
+-- 1. Save the view harvest_report: for each harvest, the patch name, the crop and the bushels.
+-- 2. Save the view patch_total, built on harvest_report: for each patch, the total bushels.

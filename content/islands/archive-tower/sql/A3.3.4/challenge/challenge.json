@@ -1,0 +1,25 @@
+{
+  "id": "patch-averages",
+  "title": "Patch Averages",
+  "goal": "Show each patch name with its harvest count and average bushels, best first.",
+  "ib": {
+    "primary": "A3.3.4",
+    "secondary": [],
+    "subskills": [
+      "count rows with COUNT",
+      "average a column with AVG",
+      "make 1 row for each group with GROUP BY"
+    ]
+  },
+  "orderBy": [
+    {
+      "col": 2,
+      "dir": "desc"
+    }
+  ],
+  "hints": [
+    "The patch name is in the patch table, and the bushels are in the harvest table. Join them, then let COUNT and AVG turn the rows of each patch into 1 row.",
+    "Group by the patch name. Sort by the average, with the biggest first.",
+    "SELECT patch.name, ________(*), ________(harvest.bushels)\nFROM harvest\nJOIN patch ON harvest.patch_id = patch.id\nGROUP BY patch.________\nORDER BY ________(harvest.bushels) DESC"
+  ]
+}

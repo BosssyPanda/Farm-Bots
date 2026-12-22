@@ -1,0 +1,18 @@
+{
+  "id": "A3.3.1/fix",
+  "kind": "fix",
+  "concept": "A3.3.1",
+  "title": "Change the Shape",
+  "mode": "write",
+  "goal": "Bossy wants a new column soil in the patch table. Changing the shape of a table is DDL, and this statement starts with the wrong word. Fix it.",
+  "symptom": "The Archive stops at the word TABLE, and the patch table does not change.",
+  "bugLines": [
+    1
+  ],
+  "hints": [
+    "UPDATE changes rows. Which statement changes the shape of a table?",
+    "The DDL statement that changes a table that already exists starts with ALTER.",
+    "________ TABLE patch ADD COLUMN soil TEXT"
+  ],
+  "orderBy": []
+}

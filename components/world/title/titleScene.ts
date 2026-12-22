@@ -34,7 +34,7 @@ import { createBeatHandler, createFrameWatch, type FrameWatch } from "@/componen
 import { settingsFor, type RenderSettings } from "@/components/world/host/qualitySettings";
 import type { IslandPayload } from "@/components/world/host/islandPayload";
 import { createIslandWorkerClient, spawnIslandWorker } from "@/components/world/host/islandWorkerClient";
-import { SILENT_AUDIO } from "@/components/world/host/silentAudio";
+import { acquireWorldAudio } from "@/lib/audio/worldAudio";
 import { HOME_FARM_SCENE } from "@/components/world/islands/home-farm/blockyScene";
 import { lowerDetectedTier, selectEffectiveTier, useQualityStore } from "@/lib/stores/quality";
 import { FLIGHT_END, FLIGHT_SECONDS, TITLE_VIEW, titleLens, titlePosition } from "./titleFrame";
@@ -158,13 +158,15 @@ export async function mountTitleScene(options: TitleSceneOptions): Promise<Title
   // ---- the game's own Home Farm world ----
   const tweens = new Tweens();
   const timeline = new Timeline();
+  // The world's sound on the game's audio bus: silent until the player's first press, and after the warm-up.
+  const audio = acquireWorldAudio({ armed: false });
   const ctx: WorldContext = {
     scene,
     bus: new Emitter(),
     tweens,
     timeline,
     camera,
-    audio: SILENT_AUDIO,
+    audio,
     rig: { addTrauma: () => undefined },
     renderer: { getPixelRatio: () => renderer.getPixelRatio() },
     points: {},
@@ -339,6 +341,7 @@ export async function mountTitleScene(options: TitleSceneOptions): Promise<Title
       if (!state.landed) {
         state.landed = true;
         puff(top.x, top.y, top.z - 2.5, 2.2 * (BOSSY_SCALE / 3), 1.3, 0.8, 0.8 * (BOSSY_SCALE / 3));
+        audio.play("pop");
         bossy.state.cheer = 0;
       }
       bossy.state.lift = -0.1 * Math.exp(-6 * since) * Math.cos(18 * since);
@@ -353,6 +356,7 @@ export async function mountTitleScene(options: TitleSceneOptions): Promise<Title
     timeline.update(dt);
     animate();
     world.update(dt, WARM_UP.from + 5 + state.t);
+    audio.update(dt, { night: env.night, rain: env.rain, wind: env.wind, waterfallDist: camera.position.distanceTo(world.life.fallPoint), zoom: 0.5 });
     bossy.update(dt, WARM_UP.from + 5 + state.t);
     bossy.root.rotation.y = LETTER_AZIMUTH;
     for (const pool of Object.values(pools)) pool.update(dt);
@@ -384,6 +388,7 @@ export async function mountTitleScene(options: TitleSceneOptions): Promise<Title
   }
   advance(0);
   render(true);
+  audio.arm();
 
   // ---- the loop ----
   const watch: FrameWatch = createFrameWatch();
@@ -487,6 +492,7 @@ export async function mountTitleScene(options: TitleSceneOptions): Promise<Title
     dispose() {
       disposed = true;
       stop();
+      audio.release();
       unsubscribeQuality();
       observer.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);

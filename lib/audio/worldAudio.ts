@@ -263,8 +263,8 @@ export function createWorldAudioHub(deps: WorldAudioDeps): { acquire(options?: A
 }
 
 async function loadBrowserSynth(): Promise<SynthFactory> {
-  const module = await import("@/components/world/blocky/shared/audio.mjs");
-  return (io) => module.createAudio({}, io) as unknown as Synth;
+  const synthModule = await import("@/components/world/blocky/shared/audio.mjs");
+  return (io) => synthModule.createAudio({}, io) as unknown as Synth;
 }
 
 let shared: { acquire(options?: AcquireOptions): WorldAudio } | null = null;

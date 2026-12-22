@@ -1,0 +1,45 @@
+{
+  "id": "database-matcher",
+  "title": "Match the Database",
+  "ib": {
+    "primary": "A3.4.1",
+    "subskills": [
+      "match a job to the type of database that suits it",
+      "count the jobs that suit one type"
+    ]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    {
+      "kind": "requiresMethod",
+      "method": "modelFor",
+      "params": [
+        "String"
+      ],
+      "returns": "String",
+      "caller": "harness"
+    },
+    {
+      "kind": "requiresMethod",
+      "method": "countModel",
+      "params": [
+        "String[]",
+        "String"
+      ],
+      "returns": "int",
+      "caller": "harness"
+    }
+  ],
+  "roots": [],
+  "hints": [
+    "Read what each job needs. The lesson says what each of the 4 types is good at. Decide the type for 1 job, then return its name with the exact spelling.",
+    "In modelFor, use if with equals to test the job and return the type's name. Return NoSQL when no other test fits. In countModel, loop over the jobs and ask modelFor about each one.",
+    "if (job.equals(\"map\")) {\n    return \"________\";\n}\n...\nif (modelFor(jobs[i]).________(model)) {\n    total++;\n}"
+  ],
+  "starter": {
+    "fails": "model-right"
+  },
+  "fakes": []
+}

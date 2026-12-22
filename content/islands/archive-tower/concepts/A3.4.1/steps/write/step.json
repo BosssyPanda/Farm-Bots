@@ -1,0 +1,62 @@
+{
+  "id": "A3.4.1/write",
+  "kind": "write",
+  "concept": "A3.4.1",
+  "title": "Write the Cloud Rule",
+  "wrapper": "none",
+  "goal": "The method modelFor returns the database type for a job. Write 3 lines at most: when the job is hosted or rented, set model to \"cloud\".",
+  "hints": [
+    "The type is chosen by a test on the job. The tests above show how a job is compared with a word.",
+    "Use if with equals, as the lines above do. Two jobs lead to cloud, so join the 2 tests with ||.",
+    "if (job.equals(\"hosted\") ________ job.equals(\"rented\")) {\n    model = \"cloud\";\n}"
+  ],
+  "features": [],
+  "maxLines": 3,
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "modelFor",
+      "params": [
+        "String"
+      ],
+      "returns": "String",
+      "args": [
+        {
+          "kind": "String",
+          "pool": [
+            "hosted",
+            "rented"
+          ]
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600,
+    "pinned": {
+      "1": {
+        "args": [
+          "shop"
+        ]
+      },
+      "2": {
+        "args": [
+          "rented"
+        ]
+      }
+    }
+  },
+  "fakes": [
+    {
+      "name": "forgets-rented",
+      "why": "Handles the job hosted only, so the job rented stays NoSQL.",
+      "fails": "matches-goal"
+    }
+  ]
+}

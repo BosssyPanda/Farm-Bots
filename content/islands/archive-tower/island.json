@@ -6,6 +6,7 @@
   "hlOnly": false,
   "live": false,
   "objectives": [
-    "harvest-log"
+    "harvest-log",
+    "database-matcher"
   ]
 }

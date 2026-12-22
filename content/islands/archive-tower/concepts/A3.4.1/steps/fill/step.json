@@ -1,0 +1,70 @@
+{
+  "id": "A3.4.1/fill",
+  "kind": "fill",
+  "concept": "A3.4.1",
+  "title": "Stalls Near the Farm",
+  "wrapper": "none",
+  "goal": "The method countNear counts the stalls within maxDist tiles of the farm. Fill the blanks: where to measure from, the limit and the counter.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "countNear",
+    "params": [
+      "int[]",
+      "int",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        1,
+        4,
+        6,
+        9,
+        2
+      ],
+      5,
+      2
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "farmX"
+      ],
+      "wrong": [
+        {
+          "form": "maxDist",
+          "reason": "maxDist is the limit, not a place. A distance is measured from the farm: type its name."
+        }
+      ],
+      "otherwise": "The distance runs from the stall to the farm. Type the parameter that holds the farm's place."
+    },
+    {
+      "accepted": [
+        "maxDist"
+      ],
+      "wrong": [
+        {
+          "form": "farmX",
+          "reason": "farmX is a place. A stall is near when its distance is at most the limit: type the limit."
+        }
+      ],
+      "otherwise": "A stall counts when its distance is at most the limit. Type the parameter that holds the limit."
+    },
+    {
+      "accepted": [
+        "nearCount"
+      ],
+      "wrong": [
+        {
+          "form": "farmX",
+          "reason": "That changes the farm's place, and the count stays at 0. Type the variable that counts the stalls."
+        }
+      ],
+      "otherwise": "Each stall that is close enough adds 1 to the count. Type the variable that holds the count."
+    }
+  ]
+}

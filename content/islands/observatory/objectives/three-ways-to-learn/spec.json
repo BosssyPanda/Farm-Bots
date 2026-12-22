@@ -1,0 +1,59 @@
+{
+  "id": "three-ways-to-learn",
+  "title": "3 Ways to Learn",
+  "ib": {
+    "primary": "A4.1.1",
+    "subskills": [
+      "copy the label of the closest labelled example",
+      "find groups in data that has no labels",
+      "pick the action that earned the largest reward"
+    ]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    {
+      "kind": "requiresMethod",
+      "method": "labelOf",
+      "params": [
+        "int[]",
+        "int[]",
+        "int"
+      ],
+      "returns": "int",
+      "caller": "harness"
+    },
+    {
+      "kind": "requiresMethod",
+      "method": "countGroups",
+      "params": [
+        "int[]",
+        "int"
+      ],
+      "returns": "int",
+      "caller": "harness"
+    },
+    {
+      "kind": "requiresMethod",
+      "method": "bestAction",
+      "params": [
+        "int[]",
+        "int[]",
+        "int"
+      ],
+      "returns": "int",
+      "caller": "harness"
+    }
+  ],
+  "roots": [],
+  "hints": [
+    "Each method learns from its data in a different way. 1 compares distances, 1 looks for big jumps and 1 adds up rewards. Work out what the data offers before you write the loop.",
+    "In labelOf, keep the place of the closest example and return its label. In countGroups, start with 1 group and add 1 at each big jump. In bestAction, add each reward to the score of its action, then find the largest score.",
+    "if (Math.abs(size[i] - newSize) ________ Math.abs(size[near] - newSize)) {\n    near = i;\n}\n...\nscore[action[i]] = score[action[i]] + ________;"
+  ],
+  "starter": {
+    "fails": "label-right"
+  },
+  "fakes": []
+}

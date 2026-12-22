@@ -1,0 +1,48 @@
+{
+  "id": "A4.1.1/tweak",
+  "kind": "tweak",
+  "concept": "A4.1.1",
+  "title": "Count the Groups",
+  "wrapper": "none",
+  "goal": "The method countGroups counts the groups in a list of values. The first value starts the first group, but the count starts too low. Change 1 number.",
+  "hints": [
+    "Look at the line that creates groups. How many groups exist after the first value, before the loop looks at any jump?"
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "countGroups",
+      "params": [
+        "int[]",
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int[]",
+          "length": [
+            4,
+            8
+          ],
+          "min": 0,
+          "max": 30
+        },
+        {
+          "kind": "int",
+          "min": 2,
+          "max": 5
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  }
+}

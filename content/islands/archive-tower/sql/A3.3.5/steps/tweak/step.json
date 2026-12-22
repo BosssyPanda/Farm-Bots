@@ -1,0 +1,12 @@
+{
+  "id": "A3.3.5/tweak",
+  "kind": "tweak",
+  "concept": "A3.3.5",
+  "title": "Pick the View Rows",
+  "mode": "write",
+  "orderBy": [],
+  "goal": "This script saves the view corn_harvest, but its query picks the Wheat rows. Change 1 word so the view shows the Corn rows.",
+  "hints": [
+    "Look at the WHERE line inside the view. It names the crop in quotes."
+  ]
+}

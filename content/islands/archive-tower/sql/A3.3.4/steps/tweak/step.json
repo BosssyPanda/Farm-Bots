@@ -1,0 +1,11 @@
+{
+  "id": "A3.3.4/tweak",
+  "kind": "tweak",
+  "concept": "A3.3.4",
+  "title": "Smallest to Biggest",
+  "orderBy": [],
+  "goal": "This query shows the smallest harvest. Change 1 word so it shows the biggest harvest instead.",
+  "hints": [
+    "One of the 5 aggregate functions gives the biggest value of a column."
+  ]
+}

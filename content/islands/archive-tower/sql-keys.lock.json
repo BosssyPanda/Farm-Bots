@@ -11,6 +11,10 @@
         "patch": 5
       }
     },
+    "patch-averages": {
+      "hash": "fa980e75e021e428",
+      "rows": 4
+    },
     "same-fact-everywhere": {
       "hash": "80462e561ba731fd",
       "tables": {
@@ -33,6 +37,13 @@
         "helper_info": 3,
         "job_book": 7,
         "task_info": 4
+      }
+    },
+    "two-views": {
+      "hash": "29620acbc55ee85e",
+      "tables": {
+        "harvest": 7,
+        "patch": 5
       }
     }
   },
@@ -215,6 +226,71 @@
       "hash": "76bc8667a2c0504f",
       "tables": {
         "harvest": 5,
+        "patch": 5
+      }
+    },
+    "A3.3.4/fill": {
+      "hash": "3810ccf3daa77a3c",
+      "rows": 4
+    },
+    "A3.3.4/fix": {
+      "hash": "431776723570b674",
+      "rows": 4
+    },
+    "A3.3.4/predict": {
+      "answer": 94,
+      "hash": "fbaa9060a80e3774"
+    },
+    "A3.3.4/tweak": {
+      "hash": "1d356977cc585cf1",
+      "rows": 1
+    },
+    "A3.3.4/watch": {
+      "columns": 5,
+      "hash": "0b6eb09b01899433",
+      "rows": 1
+    },
+    "A3.3.4/write": {
+      "hash": "3474ba3e1c2f9469",
+      "rows": 4
+    },
+    "A3.3.5/fill": {
+      "hash": "9127fd815c023759",
+      "tables": {
+        "harvest": 7,
+        "patch": 5
+      }
+    },
+    "A3.3.5/fix": {
+      "hash": "c5889d811619c220",
+      "tables": {
+        "harvest": 7,
+        "patch": 5
+      }
+    },
+    "A3.3.5/predict": {
+      "answer": 5,
+      "hash": "e8d75b0ef79c1783"
+    },
+    "A3.3.5/tweak": {
+      "hash": "a772d8b44b6ea777",
+      "tables": {
+        "harvest": 7,
+        "patch": 5
+      }
+    },
+    "A3.3.5/watch": {
+      "changes": null,
+      "hash": "71fec925213af7a0",
+      "tables": {
+        "harvest": 7,
+        "patch": 5
+      }
+    },
+    "A3.3.5/write": {
+      "hash": "ef6b71b91d1891b7",
+      "tables": {
+        "harvest": 7,
         "patch": 5
       }
     }

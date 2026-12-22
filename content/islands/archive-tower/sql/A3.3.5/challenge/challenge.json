@@ -1,0 +1,21 @@
+{
+  "id": "two-views",
+  "title": "Views on Views",
+  "goal": "Save the view harvest_report, then the view patch_total built on it.",
+  "mode": "write",
+  "ib": {
+    "primary": "A3.3.5",
+    "secondary": [],
+    "subskills": [
+      "save a query as a view with CREATE VIEW",
+      "read a view like a table",
+      "hide a JOIN or a column behind a view"
+    ]
+  },
+  "orderBy": [],
+  "hints": [
+    "Save the JOIN query as the view harvest_report first. The second view reads harvest_report, as if it were a table.",
+    "harvest_report shows the columns name, crop and bushels. patch_total groups harvest_report by name, and calls its columns patch_name and total.",
+    "CREATE VIEW harvest_report AS\nSELECT patch.name, harvest.crop, harvest.bushels\nFROM harvest\nJOIN patch ON harvest.patch_id = patch.id;\nCREATE VIEW patch_total AS\nSELECT name AS patch_name, SUM(bushels) AS total\nFROM ________\nGROUP BY name;"
+  ]
+}

@@ -1,0 +1,2 @@
+-- Save a view named big_patch.
+-- It shows the name and acres of the patches with more than 8 acres.

@@ -44,6 +44,10 @@ import type { RunKitKind } from "@/lib/ui/run/runKit";
 import { useRunKitGetter } from "@/lib/ui/run/runKitContext";
 import { useSaveSnapshot } from "@/lib/ui/saveHooks";
 import { KIT_COPY } from "@/components/screens/kit/copy";
+import { ExplainSheet } from "@/components/screens/explain/ExplainSheet";
+import { useSheetFocus } from "@/components/screens/explain/useSheetFocus";
+import { explainCardFor, handCardOn, type ExplainCard } from "@/lib/ui/explainCards";
+import { conceptOf } from "@/lib/ui/kit/lessonChoice";
 import { KIT_ISLAND_COPY } from "./copy";
 import { CELEBRATION_PLANK, markedLinesOf, plankOf, printoutOf, resultRows, statusOf } from "./kitProps";
 import { useClipboardInsets } from "./useClipboardInsets";
@@ -195,7 +199,18 @@ interface ResultsState {
   readonly celebrating: boolean;
 }
 
-function useKitKeys(model: KitViewModel, run: KitRun, panels: Panels, fold: ClipboardFold, results: ResultsState): void {
+/** The "Bossy explains" card over the challenge's code: which card, whether it is open, and its buttons. */
+interface CardOver {
+  readonly card: ExplainCard;
+  readonly open: boolean;
+  readonly show: () => void;
+  readonly close: () => void;
+  /** The card's "All steps" button; null when the island has no lesson for the concept. */
+  readonly allSteps: (() => void) | null;
+}
+
+function useKitKeys(model: KitViewModel, run: KitRun, panels: Panels, fold: ClipboardFold, results: ResultsState, over: CardOver | null): void {
+  const covered = over !== null && over.open;
   useScreenKeys(
     {
       letters: true,
@@ -203,10 +218,10 @@ function useKitKeys(model: KitViewModel, run: KitRun, panels: Panels, fold: Clip
       hasHint: model.objective !== null && model.objective.hints.length > 0,
       popoverOpen: panels.hintOpen || panels.skyOpen,
       resultsOpen: results.open,
-      canRun: model.runBlock === null && !results.celebrating,
+      canRun: covered || (model.runBlock === null && !results.celebrating),
     },
     {
-      onRun: run.run,
+      onRun: covered ? over.close : run.run,
       onClosePopover: panels.closePopovers,
       onCloseResults: run.closeResults,
       onMute: toggleMuted,
@@ -217,7 +232,7 @@ function useKitKeys(model: KitViewModel, run: KitRun, panels: Panels, fold: Clip
   );
 }
 
-function useClipboard(model: KitViewModel, editorFiles: EditorFiles, panels: Panels, fold: ClipboardFold, tag: string | null): CodeClipboardProps {
+function useClipboard(model: KitViewModel, editorFiles: EditorFiles, panels: Panels, fold: ClipboardFold, tag: string | null, over: CardOver | null): CodeClipboardProps {
   const { file, files, choose } = editorFiles;
   const skin = useTabsSkin();
   const marked = markedLinesOf(model.markedLine, file.name);
@@ -251,6 +266,7 @@ function useClipboard(model: KitViewModel, editorFiles: EditorFiles, panels: Pan
     paperKey: file.document,
     headNote: file.readOnly ? KIT_COPY.readOnly : null,
     fileTabs: files.length > 1 ? { tabs: tabsOf(files), active: file.name, onSelect: choose, skin } : null,
+    sheet: over !== null && over.open ? { title: over.card.title, body: <ExplainSheet card={over.card} onAllSteps={over.allSteps} /> } : null,
   };
 }
 
@@ -269,9 +285,11 @@ interface ScreenParts {
   readonly ladder: HintLadder;
   /** The Lesson mini button's action; null when there is no lesson for the challenge. */
   readonly onLesson: (() => void) | null;
+  /** The card over the code, when the challenge's topic has one. */
+  readonly over: CardOver | null;
 }
 
-function screenProps({ model, run, panels, code, sky, muted, results, onNext, board, ladder, onLesson }: ScreenParts): KitScreenProps {
+function screenProps({ model, run, panels, code, sky, muted, results, onNext, board, ladder, onLesson, over }: ScreenParts): KitScreenProps {
   const ticket = model.objective;
   if (ticket === null) throw new Error("the island kit screen has no objective to show");
   const plank = results.celebrating ? CELEBRATION_PLANK : plankOf(model);
@@ -284,7 +302,7 @@ function screenProps({ model, run, panels, code, sky, muted, results, onNext, bo
     sky,
     sound: { muted, onToggle: toggleMuted },
     code,
-    run: { ...plank, onRun: run.run },
+    run: over !== null && over.open ? { state: "idle", disabled: false, label: KIT_COPY.gotIt, phase: null, tagged: false, onRun: over.close } : { ...plank, onRun: run.run },
     results: {
       open: results.open,
       rows: resultRows(model.results),
@@ -323,16 +341,39 @@ export function KitIslandScreen({ island, challenges, challengeParam, kitKind, o
   const fold = useClipboardFold({ busy: model.run.kind === "running" || model.results !== null, root });
   useClipboardInsets(root, fold.folded);
   usePublishFieldView(objective.id);
-  useKitKeys(model, run, panels, fold, results);
+  const card = explainCardFor(conceptOf(objective));
+  const [cardFor, setCardFor] = useState<string | null>(null);
+  const cardOpen = card !== null && cardFor === objective.id;
+  const allSteps = lessonFor === null ? null : lessonFor(objective);
+  const over: CardOver | null = useMemo(
+    () => (card === null ? null : { card, open: cardOpen, show: () => setCardFor(objective.id), close: () => setCardFor(null), allSteps: allSteps === null ? null : () => { handCardOn(card.topic); allSteps(); } }),
+    [card, cardOpen, objective.id, allSteps],
+  );
+  useSheetFocus(root, cardOpen ? "card" : null);
+  const { setByPlayer: setFolded } = fold;
+  useEffect(() => {
+    if (cardOpen) setFolded(false);
+  }, [cardOpen, setFolded]);
+  useEffect(() => {
+    if (!cardOpen) return undefined;
+    const onKey = (event: KeyboardEvent): void => {
+      if (event.key !== "Escape" || panels.hintOpen || panels.skyOpen) return;
+      event.preventDefault();
+      setCardFor(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [cardOpen, panels.hintOpen, panels.skyOpen]);
+  useKitKeys(model, run, panels, fold, results, over);
   const editorFiles = useEditorFiles(objective.id, opening ?? objective.starter, model);
-  const code = useClipboard(model, editorFiles, panels, fold, stampOf(kitKind));
+  const code = useClipboard(model, editorFiles, panels, fold, stampOf(kitKind), over);
   const sky = useSky(panels);
   const muted = useSettingsStore(selectMuted);
   const board = useBoard(objective);
   const ladder = useHintLadder(objective.id, objective.hints.length);
   return (
     <div ref={root} data-kit-island={island.id}>
-      <KitScreen {...screenProps({ model, run, panels, code, sky, muted, results, onNext, board, ladder, onLesson: lessonFor === null ? null : lessonFor(objective) })} />
+      <KitScreen {...screenProps({ model, run, panels, code, sky, muted, results, onNext, board, ladder, onLesson: over !== null ? over.show : allSteps, over })} />
     </div>
   );
 }

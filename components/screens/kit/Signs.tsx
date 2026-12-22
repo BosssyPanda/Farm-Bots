@@ -66,6 +66,8 @@ export interface ObjectiveTicketProps {
     readonly ibTag?: string;
     /** The Challenge mini button that goes straight back to the challenge the player came from; null or omitted: no button. */
     readonly onChallenge?: (() => void) | null;
+    /** The Lesson button, in the look of Back, that opens the topic's "Bossy explains" card; null or omitted: no button, and the word Lesson is not shown. */
+    readonly onLesson?: (() => void) | null;
   } | null;
   /** Opens the lesson of this challenge's concept (the Lesson mini button beside Hint); null or omitted: no button. */
   readonly onLesson?: (() => void) | null;
@@ -99,7 +101,7 @@ export function ObjectiveTicket({ objective, hints, hintsOpen, hintsUnlocked, hi
           <span className={s["walk-title"]}>{walk.title}</span>
           <span className={s["walk-end"]}>
             {walk.onBack !== null && <button type="button" className={s["walk-back"]} onClick={walk.onBack}>{KIT_COPY.back}</button>}
-            {walk.ibTag !== undefined && <span className={s["tag-lesson"]} data-kit-part="lessonTag">{KIT_COPY.lesson}</span>}
+            {walk.onLesson != null && <button type="button" className={s["walk-back"]} data-kit-part="lessonButton" onClick={walk.onLesson}>{KIT_COPY.lesson}</button>}
             {walk.ibTag !== undefined && <span className={s["tag-ib"]} data-kit-part="ibTag">{walk.ibTag}</span>}
           </span>
         </div>

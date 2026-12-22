@@ -3,6 +3,7 @@ import { act, fireEvent, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { KIT_COPY } from "@/components/screens/kit/copy";
 import { LessonStepScreen } from "@/components/screens/lesson/LessonStepScreen";
+import { cardHandedOn, handCardOn, resetHandedOn } from "@/lib/ui/explainCards";
 import type { Lesson, LessonStep } from "@/lib/ui/lessonSteps";
 import { setMotionOverride } from "@/lib/stores/settings";
 import { renderWithKit as render } from "./lib/fixtureKitProvider";
@@ -52,8 +53,11 @@ const lines = () => document.querySelectorAll('[data-kit-part="lessonLines"] [da
 beforeEach(() => {
   stubShellGlobals();
   setMotionOverride("reduce");
+  // B2.3.1 has a "Bossy explains" card that opens by itself before its first step; the tests below are about the step, so the card was already handed on.
+  handCardOn("B2.3.1");
 });
 afterEach(() => {
+  resetHandedOn();
   vi.useRealTimers();
   resetShellState();
 });
@@ -112,16 +116,21 @@ describe("a Watch that has ended", () => {
 });
 
 describe("the tags on the lesson sign (founder, 2026-12-22)", () => {
-  it("the right end of the step row carries the flat Lesson tag and the IB tag, and neither is a button", () => {
+  it("the right end of the step row carries the Lesson button, which opens the card, and the flat IB tag", () => {
     show([PREDICT], PREDICT.id);
-    const lessonTag = document.querySelector<HTMLElement>('[data-kit-part="lessonTag"]');
+    const lessonButton = document.querySelector<HTMLElement>('[data-kit-part="lessonButton"]');
     const ib = document.querySelector<HTMLElement>('[data-kit-part="ibTag"]');
-    expect(lessonTag?.textContent).toBe("Lesson");
+    expect(lessonButton?.textContent).toBe("Lesson");
     expect(ib?.textContent).toBe("IB B2.3.1 · SL");
-    expect(lessonTag?.tagName).toBe("SPAN");
+    expect(lessonButton?.tagName).toBe("BUTTON");
     expect(ib?.tagName).toBe("SPAN");
-    expect(screen.queryByRole("button", { name: "Lesson" })).toBeNull();
-    expect(lessonTag?.closest('[role="group"][aria-label="Lesson steps"]')).not.toBeNull();
+    expect(screen.getByRole("button", { name: "Lesson" })).toBe(lessonButton);
+    expect(lessonButton?.closest('[role="group"][aria-label="Lesson steps"]')).not.toBeNull();
+  });
+  it("a topic without a card shows no Lesson word at all", () => {
+    render(<LessonStepScreen island={{ id: "home-farm", name: "Home Farm", order: 1 }} lesson={{ ...lessonOf(PREDICT), concept: "B9.9.9" }} stepParam={PREDICT.id} onChallenge={() => undefined} challengeTitle="x" />);
+    expect(screen.queryByText("Lesson")).toBeNull();
+    expect(document.querySelector('[data-kit-part="lessonButton"]')).toBeNull();
   });
   it("a Higher Level concept reads HL", () => {
     render(<LessonStepScreen island={{ id: "home-farm", name: "Home Farm", order: 1 }} lesson={{ ...lessonOf(PREDICT), hl: true }} stepParam={PREDICT.id} onChallenge={() => undefined} challengeTitle="x" />);
@@ -139,5 +148,47 @@ describe("the Challenge mini button on a lesson reached from a challenge", () =>
     render(<LessonStepScreen {...props} cameFromChallenge />);
     fireEvent.click(screen.getByRole("button", { name: "Challenge" }));
     expect(onChallenge).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("the Bossy explains card on a lesson (design.md change 3)", () => {
+  const sheet = () => document.querySelector('[data-sheet]');
+  const card = () => screen.queryByText("Lines run in order");
+
+  it("opens by itself before the first step, with Got it on the plank (no triangle, no Next tag) and the focus on it", () => {
+    resetHandedOn();
+    show([PREDICT, FILL], PREDICT.id);
+    expect(card()).not.toBeNull();
+    expect(sheet()).not.toBeNull();
+    expect(plank().textContent).toContain(KIT_COPY.gotIt);
+    expect(plank().querySelector("svg")).toBeNull();
+    expect(tag()?.textContent ?? "").toBe("");
+    expect(document.activeElement).toBe(plank());
+  });
+
+  it("goes with Got it, leaving the step as it was, and comes back with the Lesson button", () => {
+    resetHandedOn();
+    show([PREDICT, FILL], PREDICT.id);
+    fireEvent.click(plank());
+    expect(card()).toBeNull();
+    expect(screen.getByRole("button", { name: "(0, 0)" })).toBeTruthy();
+    expect(plank().textContent).not.toContain(KIT_COPY.gotIt);
+    fireEvent.click(screen.getByRole("button", { name: "Lesson" }));
+    expect(card()).not.toBeNull();
+    expect(plank().textContent).toContain(KIT_COPY.gotIt);
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(card()).toBeNull();
+  });
+
+  it("does not open by itself on a later step", () => {
+    resetHandedOn();
+    show([PREDICT, FILL], FILL.id);
+    expect(card()).toBeNull();
+  });
+
+  it("does not open again when the player came from the card's All steps button", () => {
+    expect(cardHandedOn("B2.3.1")).toBe(true);
+    show([PREDICT, FILL], PREDICT.id);
+    expect(card()).toBeNull();
   });
 });

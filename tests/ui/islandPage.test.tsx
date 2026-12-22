@@ -9,7 +9,7 @@ import { KIT_COPY, islandKicker } from "@/components/screens/kit/copy";
 import { KIT_ISLAND_COPY } from "@/components/screens/kitIsland/copy";
 import styles from "@/components/screens/shell.module.css";
 import { useCockpitStore } from "@/lib/stores/cockpit";
-import { INTRO_COPY } from "@/lib/ui/islandIntro";
+import { INTRO_COPY, ISLAND_INTROS } from "@/lib/ui/islandIntro";
 import { setTestKit } from "./lib/kitMock";
 import { ISLAND_IDS, getIsland, resetAvailability, setPlayable } from "./lib/registryMock";
 import { fakeSaveStore, freshSave, kitWithStore, snapshotOf, withConcept, withObjective } from "./lib/runFixtures";
@@ -100,7 +100,8 @@ describe("which islands open: decided on the server, from the deployment", () =>
     vi.stubEnv("VERCEL_ENV", "production");
     renderWithLiveKit(await IslandPage(live("home-farm")));
     expect(screen.queryByText(ISLAND_COPY.comingSoon)).toBeNull();
-    expect(screen.getByRole("dialog", { name: INTRO_COPY.speaker })).toBeInTheDocument();
+    expect(screen.getByText(ISLAND_INTROS["home-farm"]?.[0] ?? "")).toBeInTheDocument();
+    expect(screen.getByText(INTRO_COPY.speaker)).toBeInTheDocument();
   });
 
   it.each([["development", undefined], ["a preview", "preview"], ["a local build", ""]])("in %s Market Town opens the kit, named from its own data, with its own lesson and no greeting", async (_where, env) => {
@@ -112,7 +113,7 @@ describe("which islands open: decided on the server, from the deployment", () =>
     expect(within(kit).getAllByText("Market Town").length).toBeGreaterThan(0);
     expect(within(kit).getAllByText(islandKicker(2)).length).toBeGreaterThan(0);
     expect(kit).toHaveAttribute("data-lesson-step", expect.stringMatching(/^B2\.2\.2\//));
-    expect(screen.queryByRole("dialog", { name: INTRO_COPY.speaker })).toBeNull();
+    expect(screen.queryByText(ISLAND_INTROS["home-farm"]?.[0] ?? "")).toBeNull();
   });
 
   it("an island with no game screen stays coming soon everywhere, a preview included", async () => {

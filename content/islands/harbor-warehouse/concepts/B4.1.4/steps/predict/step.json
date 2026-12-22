@@ -4,7 +4,7 @@
   "concept": "B4.1.4",
   "title": "Insert Calls Itself",
   "wrapper": "none",
-  "goal": "The method added builds a binary search tree with insert, which calls itself. insert runs again on node.left or node.right. A run on null makes a new node and stops. The result is stored back. It inserts 40, then 30, then 20.",
+  "goal": "The method added builds a binary search tree with insert, which calls itself. It inserts 40, then 30, then 20.",
   "field": { "width": 5, "height": 1 },
   "call": { "method": "added", "params": [], "returns": "int", "args": [] },
   "question": {

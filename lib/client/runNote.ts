@@ -220,7 +220,7 @@ function typoLine(diagnostic: Diagnostic, n: number, context: TypoContext): stri
       const method = /^method (\w+) in /.exec(head);
       const required = /^\s*required:\s*(.+)$/m.exec(message);
       if (method === null || required === null) return null;
-      const need = required[1].trim() === "no arguments" ? "no values" : required[1].trim();
+      const need = required[1].trim() === "no arguments" ? "no values" : required[1].trim().replace(PACKAGE_PREFIX, "");
       return typoText(TYPO_LINES.wrongValues, { n, name: method[1] }) + typoText(TYPO_LINES.needs, { name: method[1], required: need });
     }
     case "compiler.err.cant.apply.symbols": {
@@ -239,7 +239,8 @@ function typoLine(diagnostic: Diagnostic, n: number, context: TypoContext): stri
       return access === null ? null : typoText(TYPO_LINES.privateAccess, { n, name: access[1], owner: access[2].replace(PACKAGE_PREFIX, "") });
     }
     case "compiler.err.illegal.start.of.expr":
-      return text !== null && /^(public|private|static)\b/.test(text) ? typoText(TYPO_LINES.wrongPlace, { n }) : null;
+      // Line 1 has no lines above it to check, so the line stays the general one there.
+      return n > 1 && text !== null && /^(public|private|static)\b/.test(text) ? typoText(TYPO_LINES.wrongPlace, { n }) : null;
     default:
       return null;
   }

@@ -240,7 +240,7 @@ describe("runNote", () => {
         expect(line(code, "illegal character: '#'", "# plant")).toBe("Line 1 has the sign #, which Java does not know");
       });
       it("wrong values in a call: what it needs, 'no values' for no arguments", () => {
-        const one = "method plant in interface Drone cannot be applied to given types;\n  required: Crop\n  found:    no arguments\n  reason: actual and formal argument lists differ in length";
+        const one = "method plant in interface farmbots.api.Drone cannot be applied to given types;\n  required: farmbots.api.Crop\n  found:    no arguments\n  reason: actual and formal argument lists differ in length";
         expect(line("compiler.err.cant.apply.symbol", one, "drone.plant();")).toBe("Line 1 calls plant with the wrong values in the ( ). plant needs: Crop");
         const none = "method harvest in interface Drone cannot be applied to given types;\n  required: no arguments\n  found:    int\n  reason: actual and formal argument lists differ in length";
         expect(line("compiler.err.cant.apply.symbol", none, "drone.harvest(3);")).toBe("Line 1 calls harvest with the wrong values in the ( ). harvest needs: no values");
@@ -258,6 +258,7 @@ describe("runNote", () => {
         const code = "compiler.err.illegal.start.of.expr";
         expect(line(code, "illegal start of expression", "a\nb\npublic boolean ripe() {", 3)).toBe("Line 3 starts in the wrong place. Check the lines above it for a missing } or )");
         expect(line(code, "illegal start of expression", "a\nb\nint a = ;", 3)).toBe(general(3));
+        expect(line(code, "illegal start of expression", "public void go() {", 1)).toBe(general(1));
       });
       it("no files: the general line", () => {
         expect(runNote(bare("compile_error", [diagnostic({ code: "compiler.err.not.stmt", message: "not a statement", line: 3 })])))

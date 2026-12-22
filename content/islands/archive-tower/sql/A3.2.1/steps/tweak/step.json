@@ -4,7 +4,7 @@
   "concept": "A3.2.1",
   "title": "Pick the Column Type",
   "mode": "write",
-  "goal": "A conceptual schema holds only the ideas: a barn keeps tools. The logical design adds columns and keys, and says capacity is a whole number. Change 1 word so the physical schema gives capacity that type.",
+  "goal": "A conceptual schema holds the ideas: a barn keeps tools. The logical design adds columns and keys, and says capacity is a whole number. Change 1 word so the physical schema gives capacity its exact type.",
   "hints": [
     "Look at the type after capacity. Whole numbers have their own type."
   ],

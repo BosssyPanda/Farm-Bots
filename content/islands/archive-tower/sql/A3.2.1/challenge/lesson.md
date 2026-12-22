@@ -2,9 +2,9 @@
 
 A schema is the design of a database, written at 3 levels:
 
-- The conceptual schema holds only the ideas. Bossy sells crops, and a crop has a name, a price and the days it takes to grow.
-- The logical schema turns the ideas into a table design: the tables, their columns and their keys, with no types yet.
-- The physical schema is the real table in 1 database, with a type for each column.
+- The conceptual schema holds the ideas: the things and how they relate. Bossy sells crops, and a crop has a name, a price and the days it takes to grow.
+- The logical schema turns the ideas into a table design: the tables, their columns, their keys and their links. It is the same for any database program.
+- The physical schema is the real table in 1 database, with the exact type of each column.
 
 Here is the logical design of the crop table:
 

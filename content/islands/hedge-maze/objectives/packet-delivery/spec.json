@@ -1,0 +1,64 @@
+{
+  "id": "packet-delivery",
+  "title": "Packet Delivery",
+  "ib": {
+    "primary": "A2.1.4",
+    "subskills": [
+      "count what UDP delivers",
+      "count the sends TCP needs",
+      "name the port of HTTP and HTTPS",
+      "lease the lowest free address like DHCP"
+    ]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    {
+      "kind": "requiresMethod",
+      "method": "udpArrived",
+      "params": [
+        "int[]"
+      ],
+      "returns": "int",
+      "caller": "harness"
+    },
+    {
+      "kind": "requiresMethod",
+      "method": "tcpSends",
+      "params": [
+        "int[]"
+      ],
+      "returns": "int",
+      "caller": "harness"
+    },
+    {
+      "kind": "requiresMethod",
+      "method": "webPort",
+      "params": [
+        "boolean"
+      ],
+      "returns": "int",
+      "caller": "harness"
+    },
+    {
+      "kind": "requiresMethod",
+      "method": "leaseAddress",
+      "params": [
+        "int[]"
+      ],
+      "returns": "int",
+      "caller": "harness"
+    }
+  ],
+  "roots": [],
+  "hints": [
+    "Look at the lost list. UDP sends each packet once, so the lost ones never arrive. TCP sends the lost ones again. HTTP and HTTPS differ in their port. DHCP looks for a gap from the lowest address up.",
+    "Loop over lost and count. For udpArrived count the 0 entries. For tcpSends add 1 for every packet and 1 more for each lost one. For leaseAddress start at 1 and move up while the address is taken.",
+    "public int webPort(boolean secure) {\n    if (secure) {\n        return ________;\n    }\n    return ________;\n}"
+  ],
+  "starter": {
+    "fails": "udp-right"
+  },
+  "fakes": []
+}

@@ -13,6 +13,7 @@
     "cloud-stack",
     "network-reach",
     "shared-nodes",
-    "packet-path"
+    "packet-path",
+    "packet-delivery"
   ]
 }

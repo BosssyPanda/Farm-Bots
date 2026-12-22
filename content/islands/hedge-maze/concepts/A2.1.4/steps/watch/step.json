@@ -1,0 +1,12 @@
+{
+  "id": "A2.1.4/watch",
+  "kind": "watch",
+  "concept": "A2.1.4",
+  "title": "Send the Packets",
+  "wrapper": "strategy-body",
+  "goal": "Watch Bossy send 6 packets. Wheat marks a packet that arrives on its first send. The inspector counts what UDP delivers and the sends TCP needs. Bossy starts on (0, 0).",
+  "field": {
+    "width": 7,
+    "height": 1
+  }
+}

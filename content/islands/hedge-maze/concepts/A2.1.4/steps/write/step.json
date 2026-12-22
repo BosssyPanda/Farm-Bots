@@ -1,0 +1,78 @@
+{
+  "id": "A2.1.4/write",
+  "kind": "write",
+  "concept": "A2.1.4",
+  "title": "Lease an Address",
+  "wrapper": "none",
+  "goal": "The method leaseAddress returns the lowest address from 1 that is not taken. Write 3 lines at most: set address, then move it up while it is taken.",
+  "hints": [
+    "DHCP tries addresses from the lowest. Which address does the search start at? Then ask isTaken whether it is free.",
+    "While isTaken says the address is taken, move to the next address: add 1.",
+    "while (isTaken(taken, address)) { address = address ________ 1; }"
+  ],
+  "features": [],
+  "maxLines": 3,
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "leaseAddress",
+      "params": [
+        "int[]"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int[]",
+          "length": [
+            3,
+            6
+          ],
+          "min": 1,
+          "max": 8
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600,
+    "pinned": {
+      "1": {
+        "args": [
+          [
+            1,
+            2,
+            4,
+            5
+          ]
+        ]
+      },
+      "2": {
+        "args": [
+          [
+            2,
+            3,
+            5
+          ]
+        ]
+      }
+    }
+  },
+  "fakes": [
+    {
+      "name": "after-last",
+      "why": "Gives the address after the last count of taken addresses, so a free gap is never used.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "never-moves",
+      "why": "Starts at 1 and never moves on, so it leases an address that is taken.",
+      "fails": "matches-goal"
+    }
+  ]
+}

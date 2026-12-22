@@ -2,6 +2,31 @@
 // animals wait: Goat, Pig and Sheep. Add step: the player clicks an animal (a spot's id is its name); it hops up, a new wagon rolls in and
 // couples onto the end of the train with a clack, the animal lands in it and the count board goes 1 up. After try.target (2) animals the
 // answer is 'right'; the first one answers 'more'. The count board shows only the number (the model of words.json has no word for it).
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+// Draw calls: a part made of many block meshes is merged into 1 mesh once it no longer moves in pieces (the budget is 80 calls a view).
+const freezeInto = (THREE, root, material) => {
+  root.updateWorldMatrix(true, true);
+  const inv = new THREE.Matrix4().copy(root.matrixWorld).invert();
+  const geos = [];
+  const meshes = [];
+  root.traverse((o) => {
+    if (o.isMesh && o.material === material) {
+      meshes.push(o);
+      geos.push(o.geometry.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld)));
+    }
+  });
+  const merged = mergeGeometries(geos);
+  geos.forEach((g) => g.dispose());
+  if (!merged) throw new Error('basics step: the parts could not be merged (different attributes)');
+  const mesh = new THREE.Mesh(merged, material);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  meshes.forEach((m) => m.removeFromParent());
+  root.add(mesh);
+  return mesh;
+};
+
 const S = 0.8; // the whole train and its animals are drawn at this scale so that 4 wagons fit the view
 const TRACK_Z = -0.2;
 const ENGINE_X = 3.5;
@@ -44,6 +69,7 @@ export function createStep(ctx) {
     wagons.push(entry);
     return entry;
   };
+  const frozen = []; // the merged meshes (freed with the step)
   const hen = k.hen({ s: 1.25 });
   const cow = k.cow({ s: S });
   const first = [addWagon('Hen', SLOTS[0], hen), addWagon('Cow', SLOTS[1], cow)];
@@ -52,6 +78,8 @@ export function createStep(ctx) {
     e.animal.root.visible = false;
   });
   hen.root.rotation.y = Math.PI / 2;
+  // nothing in this step moves an animal in pieces, so each is 1 mesh
+  for (const e of first) frozen.push(freezeInto(THREE, e.animal.root, k.M));
 
   // the animals that wait beside the track, each with a name plate on the bench
   const waiting = names.map((name) => {
@@ -63,6 +91,7 @@ export function createStep(ctx) {
     plate.root.rotation.x = -0.2;
     animal.root.visible = false;
     plate.root.visible = false;
+    frozen.push(freezeInto(THREE, animal.root, k.M));
     const hit = k.hit(name, name, () => new THREE.Box3(new THREE.Vector3(x - 0.95, 0, WAIT_Z - 0.7), new THREE.Vector3(x + 0.95, 1.9, WAIT_Z + 1.6)), 0);
     return { name, animal, plate, hit, taken: false, x };
   });
@@ -137,6 +166,7 @@ export function createStep(ctx) {
     busy: () => !ready || flying > 0,
     dispose() {
       bossy.idle();
+      frozen.forEach((m) => m.geometry.dispose());
     },
   };
 }

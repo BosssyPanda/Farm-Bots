@@ -1195,8 +1195,8 @@ export function createKit(env) {
       g.add(S.blob(0, 0, cols * T + 1.8, rows * T + 1.8, 0.6, { parent: null }));
       const at = (c, r) => ({ x: x0 + (c + 0.5) * T, z: z0 + (r + 0.5) * T });
       const posts = { cols: [], rows: [] };
-      for (let c = 0; c < cols; c++) posts.cols.push(numberPost(String(c), { parent: g, x: at(c, 0).x, z: z0 - 0.55, h: 0.42 }));
-      for (let r = 0; r < rows; r++) posts.rows.push(numberPost(String(r), { parent: g, x: x0 - 0.65, z: at(0, r).z, h: 0.42 }));
+      for (let c = 0; c < cols; c++) posts.cols.push(numberPost(String(c), { parent: g, x: at(c, 0).x, z: z0 - 0.55, h: 0.34 }));
+      for (let r = 0; r < rows; r++) posts.rows.push(numberPost(String(r), { parent: g, x: x0 - 0.65, z: at(0, r).z, h: 0.34 }));
       const lights = new Map();
       const cropsAt = new Map();
       const key = (c, r) => `${c},${r}`;

@@ -4,7 +4,7 @@
   "concept": "A4.3.9",
   "title": "Slide Over the Field",
   "wrapper": "none",
-  "goal": "The method convolve slides a square kernel over the field and returns the feature map. Each map cell adds up the field numbers under the kernel, each times its kernel number. Fill the blanks.",
+  "goal": "The method convolve slides a square kernel over the field and returns the feature map. Each map cell adds up the field numbers under the kernel, each times its kernel number. r, c: where the kernel sits. i, j: a spot inside the kernel. The field cell under it is [r + i][c + j]. Fill the blanks.",
   "field": {
     "width": 5,
     "height": 1

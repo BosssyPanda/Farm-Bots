@@ -232,6 +232,8 @@ export function createLessonStrip(parts: LessonStripParts): LessonStrip {
         get busy(): boolean {
           return inner.busy;
         },
+        // The island's own stage draws a database task's tables; the strip never does, so the call goes straight on.
+        showSql: inner.showSql === undefined ? undefined : (view, isReduced) => inner.showSql?.(view, isReduced),
       };
     },
     hold(next) {

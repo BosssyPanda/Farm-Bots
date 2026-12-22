@@ -11,7 +11,7 @@ import { addTileRing } from './tileRing.mjs';
 
 const RING = { color: 'cream', y: 0.012, height: 0.09, thick: 0.105 };
 // On dark soil (the planter box) the frame has its own light, a thicker bar and a paler, denser crop.
-const LIT = { height: 0.12, thick: 0.13, emissive: 0.7, pale: 0.55, opacity: 0.92 };
+const LIT = { height: 0.12, thick: 0.13, emissive: 0.2, pale: 0.55, opacity: 0.92 };
 const GHOST = { opacity: 0.78, pale: 0.28, stage: 3 };
 const BLOCK_METRES = 0.5;
 

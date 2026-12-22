@@ -163,7 +163,7 @@
 }
 
 .sign:hover .soon,
-.sign:focus-visible .soon {
+.sign:focus .soon {
   opacity: 1;
 }
 

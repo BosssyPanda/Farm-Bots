@@ -103,8 +103,8 @@ export const SIGN_BOX = Object.freeze({ width: 248, height: 52 } as const);
 const SIGN_AT: Readonly<Record<IslandId, { readonly x: number; readonly y: number }>> = {
   "home-farm": { x: 226, y: 846 },
   "market-town": { x: 556, y: 850 },
-  "clockwork-workshop": { x: 851, y: 831 },
-  "harbor-warehouse": { x: 1136, y: 786 },
+  "clockwork-workshop": { x: 831, y: 831 },
+  "harbor-warehouse": { x: 1170, y: 786 },
   "archive-tower": { x: 1180, y: 557 },
   "signal-lighthouse": { x: 878, y: 569 },
   "windmill-works": { x: 581, y: 540 },

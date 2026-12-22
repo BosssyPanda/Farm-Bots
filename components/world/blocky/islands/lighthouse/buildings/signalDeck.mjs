@@ -127,7 +127,6 @@ export function build(kit, at) {
   kit.fill(X(-12), 0, Z(0), X(11), 0, Z(6), 'lh_navy');
   kit.fill(X(-12), 0, Z(0), X(11), 0, Z(0), 'brass');
   kit.fill(X(-12), 0, Z(6), X(11), 0, Z(6), 'brass');
-  const wy = 1.0; // top of the slab
   const sockets = [{ c: -4, name: 'AND' }, { c: 1, name: 'OR' }, { c: 6, name: 'XOR' }]; // cells c-2 .. c+1
   // D24: the wire run (teal when it carries a signal, slate when not) is drawn by deckReadout.mjs
   for (const s of sockets) {

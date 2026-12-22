@@ -23,7 +23,7 @@ const SAIL_SECONDS = 5;
 const MIST_RINGS = 3;
 const MIST_GAP = 1.3;
 
-export function createWinFx({ ctx, pools, materials, flock, ships, beam, deck, anchors, control }) {
+export function createWinFx({ ctx, pools, materials, flock, ships, deck, anchors, control }) {
   const { tweens, timeline } = ctx;
   const rnd = mulberry32(0x5167a1);
   const state = { flash: 1, beamFlash: 0, windows: 1 };

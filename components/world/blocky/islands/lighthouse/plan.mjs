@@ -11,10 +11,9 @@
 // Option A only (D16): the tall slim banded tower on a 3 m knoll, a stair of stone steps up to its door.
 
 import { B, bakeLight } from '../../grid.mjs';
-import { createIslandWorld, buildLandmass, paveRect, pavePath, paveBorder, carveCanal, buildIslet } from '../../land.mjs';
+import { createIslandWorld, buildLandmass, pavePath, paveBorder, carveCanal, buildIslet } from '../../land.mjs';
 import { fbm2, hash2, clamp, mulberry32 } from '../../shared/util.mjs';
 import * as trees from '../../buildings/trees.mjs';
-import * as bprops from '../../buildings/props.mjs';
 
 const M = (xm, zm) => ({ x: Math.floor(xm * 2), z: Math.floor(zm * 2) });
 const sm = (a, b, x) => {
@@ -51,7 +50,7 @@ function liftedKit(kit, dy) {
   });
 }
 
-export function buildIsland(parts = {}, opts = {}) {
+export function buildIsland(parts = {}) {
   const option = 'A'; // D16: only option A (the tall slim banded tower on its knoll) is ported; the cliff-tower option B is not
   const { rx, rz, depth } = SITE.oval;
   const seed = 20261221;

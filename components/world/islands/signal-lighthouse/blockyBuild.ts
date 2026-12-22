@@ -38,7 +38,7 @@ function isletPart(spec: LighthouseIslet): IsletPart {
 }
 
 export function buildSignalLighthouse(): IslandBuild<LighthouseSite> {
-  const island = buildIsland(BUILD_PARTS, { option: "A" }).finish(meshWorld);
+  const island = buildIsland(BUILD_PARTS).finish(meshWorld);
   if (island.mesh === null) throw new TypeError("Signal Lighthouse was not meshed");
   const main = mainIslandPartOf(island.mesh, island.kit, island.world);
   const lamp3 = island.kit.anchors.deck_lamp3;

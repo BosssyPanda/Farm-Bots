@@ -199,7 +199,7 @@ export function createLighthouseWorld(ctx, input) {
   // The stage takes Bossy and the beam over while it plays: it sets these, and the cursor look and the turn rest.
   const control = { bossyBusy: false, beamHold: 0, beamPulse: 0 };
 
-  const winFx = createWinFx({ ctx, pools, materials, flock, ships, beam, deck, anchors: A, control });
+  const winFx = createWinFx({ ctx, pools, materials, flock, ships, deck, anchors: A, control });
   bus.on('run:win', () => {
     winFx.start();
     bossy.moveTo(WIN_STAND[0], WIN_STAND[1], 0.6);

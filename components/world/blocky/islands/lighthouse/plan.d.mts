@@ -67,4 +67,4 @@ export interface LighthouseIsland {
   finish(meshWorld: typeof MeshWorld): LighthouseIsland;
 }
 
-export function buildIsland(parts?: LighthouseBuildParts, opts?: { option?: string }): LighthouseIsland;
+export function buildIsland(parts?: LighthouseBuildParts): LighthouseIsland;

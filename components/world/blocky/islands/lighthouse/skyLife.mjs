@@ -177,7 +177,7 @@ export function createShips({ scene, materials, beam, origin }) {
     ships,
     update(t, dt) {
       const yawBeam = beam ? beam.yaw : 0;
-      ships.forEach((s, i) => {
+      ships.forEach((s) => {
         // a slow loop of 10 m radius at 0.8 m/s: the heading follows the circle, so nothing ever pops
         const w = 0.8 / 10;
         const a = s.phase + t * w;

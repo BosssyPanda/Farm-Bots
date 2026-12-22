@@ -9,7 +9,7 @@
 //            cottageDoor (foot of the door, outside), cottageHook (the keeper skin's hook beside the door), cottageLantern0/1 (wall lanterns).
 // Walls: ground floor y0..5 (stone base y0..1, plaster y2..5), roof y6..10 as a gable along x, gable ends in plaster with a round window.
 
-export function build(kit, at, opts = {}) {
+export function build(kit, at) {
   const X0 = at.x - 6;
   const Z0 = at.z - 5;
   const F = (u0, y0, v0, u1, y1, v1, c) => kit.fill(X0 + u0, y0, Z0 + v0, X0 + u1, y1, Z0 + v1, c);

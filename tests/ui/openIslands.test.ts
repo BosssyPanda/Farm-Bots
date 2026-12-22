@@ -29,9 +29,10 @@ describe("openIslandIds: the islands with a game screen that this deployment let
       { id: "home-farm", live: true },
       { id: "market-town", live: true },
       { id: "harbor-warehouse", live: true },
+      { id: "signal-lighthouse", live: true },
     ];
-    expect(openIslandIds({ VERCEL_ENV: "production" }, registry)).toEqual(["home-farm", "market-town", "harbor-warehouse"]);
-    expect(openIslandIds({ VERCEL_ENV: "production" }, [{ id: "home-farm", live: false }, { id: "market-town", live: true }, { id: "harbor-warehouse", live: false }])).toEqual(["market-town"]);
+    expect(openIslandIds({ VERCEL_ENV: "production" }, registry)).toEqual(["home-farm", "market-town", "harbor-warehouse", "signal-lighthouse"]);
+    expect(openIslandIds({ VERCEL_ENV: "production" }, [{ id: "home-farm", live: false }, { id: "market-town", live: true }, { id: "harbor-warehouse", live: false }, { id: "signal-lighthouse", live: false }])).toEqual(["market-town"]);
   });
 
   it("throws for an island with a game screen that the registry does not hold, never guesses", () => {

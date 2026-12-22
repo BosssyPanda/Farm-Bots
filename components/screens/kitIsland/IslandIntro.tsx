@@ -6,7 +6,7 @@
  * every screen (Escape skips too). Start or Skip marks the island's intro seen; the lesson step under it carries on.
  */
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactElement } from "react";
-import { INTRO_COPY, ISLAND_INTROS, introSeen, markIntroSeen } from "@/lib/ui/islandIntro";
+import { INTRO_COPY, ISLAND_INTROS, introLinesFor, introSeen, markIntroSeen } from "@/lib/ui/islandIntro";
 import styles from "./islandIntro.module.css";
 
 /** Islands dismissed this visit, so the intro closes even where storage is blocked. */
@@ -36,8 +36,9 @@ export function useIslandIntroOpen(islandId: string, returning: boolean): boolea
 
 /** The intro for this island, shown once per player; nothing for an island without intro words, nothing on the server. */
 export function IslandIntro({ islandId, returning = false }: IslandIntroProps): ReactElement | null {
-  const lines = ISLAND_INTROS[islandId];
   const open = useIslandIntroOpen(islandId, returning);
+  // Read only once the intro is up, which is in the browser: a finished Basics tutorial shortens Home Farm's hello.
+  const lines = open ? introLinesFor(islandId) : undefined;
   const done = useCallback((): void => {
     markIntroSeen(islandId);
     dismissed.add(islandId);

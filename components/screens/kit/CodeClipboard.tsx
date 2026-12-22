@@ -1,7 +1,8 @@
-import { useEffect, useId, useRef, type CSSProperties, type ReactElement, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties, type ReactElement, type ReactNode } from "react";
 import { cx } from "@/lib/ui/cx";
 import { ChevronIcon } from "./icons";
 import { FileTabs, tabId, type FileTabsProps } from "./FileTabs";
+import { SheetHeadContext } from "@/components/screens/explain/SheetHead";
 import { hang, tokenizeLine, type Token } from "./highlight";
 import { KIT_COPY } from "./copy";
 import { PrintoutStrip, type PrintoutStripProps } from "./PrintoutStrip";
@@ -45,7 +46,7 @@ export interface CodeClipboardProps {
    * A sheet of paper on the clipboard in place of the code (the "Bossy explains" card, the first greeting): the head shows its
    * title, the code stays mounted but hidden, so nothing typed or picked is lost. null or omitted: the code, as always.
    */
-  readonly sheet?: { readonly title: string; readonly body: ReactNode } | null;
+  readonly sheet?: { readonly title: string; readonly body: ReactNode; readonly tabs?: boolean } | null;
 }
 
 function codeAreaClass(): string {
@@ -99,6 +100,7 @@ export function CodeClipboard(props: CodeClipboardProps): ReactElement {
   const openTab = fileTabs === null ? undefined : fileTabs.tabs[openIndex];
   if (fileTabs !== null && openTab === undefined) throw new RangeError(`the open tab "${fileTabs.active}" is not one of the files`);
   const tabbed = fileTabs !== null && sheet === null;
+  const [headSlot, setHeadSlot] = useState<HTMLElement | null>(null);
   const paper = editor ?? <CodeView code={code} label={fileName} marked={markedLines} />;
   const stack = useRef<HTMLDivElement | null>(null);
   const body = useRef<HTMLDivElement | null>(null);
@@ -172,10 +174,11 @@ export function CodeClipboard(props: CodeClipboardProps): ReactElement {
       <div ref={stack} className={s.stack} style={fit.shift > 0 ? ({ "--stack-shift": `${-fit.shift}px` } as CSSProperties) : undefined}>
       <aside id={cardId} className={cx(s.card, s.glass)} aria-labelledby={titleId} inert={folded} data-kit-part="card" data-sheet={sheet === null ? undefined : "true"} data-tabs={fileTabs === null || sheet !== null ? undefined : "paper"}>
         {fileTabs !== null && <div hidden={sheet !== null}><FileTabs {...fileTabs} panelId={panelId} idBase={`${cardId}-tab`} /></div>}
-        <div className={s["card-head"]}>
+        <div className={s["card-head"]} style={sheet?.tabs === true ? { position: "relative" } : undefined}>
           <span className={s["card-dot"]} aria-hidden="true" />
           {/* With tabs the file's name stands only on its tab: the head keeps the arrow and Read only, the name stays for screen readers. */}
-          <h2 className={tabbed ? s["sr-only"] : s["card-file"]} id={titleId}>{sheet === null ? fileName : sheet.title}</h2>
+          <h2 className={tabbed || sheet?.tabs === true ? s["sr-only"] : s["card-file"]} id={titleId}>{sheet === null ? fileName : sheet.title}</h2>
+          {sheet?.tabs === true && <div ref={setHeadSlot} style={{ position: "absolute", inset: 0, pointerEvents: "none" }} />}
           {tabbed && <span className={s["card-gap"]} aria-hidden="true" />}
           {sheet === null && headNote !== null && <span className={s["head-note"]}>{headNote}</span>}
           {sheet === null && headNote === null && tag !== null && <span className={s.tag}>{tag}</span>}
@@ -184,7 +187,7 @@ export function CodeClipboard(props: CodeClipboardProps): ReactElement {
           </button>
         </div>
         <div ref={body} className={s["card-body"]}>
-        {sheet !== null && sheet.body}
+        {sheet !== null && <SheetHeadContext.Provider value={headSlot}>{sheet.body}</SheetHeadContext.Provider>}
         <div hidden={sheet !== null}>
         {fileTabs === null ? (
           paper

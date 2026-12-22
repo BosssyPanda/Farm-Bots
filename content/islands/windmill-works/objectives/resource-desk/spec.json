@@ -1,0 +1,57 @@
+{
+  "id": "resource-desk",
+  "title": "Resource Desk",
+  "ib": {
+    "primary": "A1.3.1",
+    "subskills": [
+      "give each app what fits, in order",
+      "count the units left over",
+      "count the apps turned away"
+    ]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    {
+      "kind": "requiresMethod",
+      "method": "grant",
+      "params": [
+        "int[]",
+        "int"
+      ],
+      "returns": "int[]",
+      "caller": "harness"
+    },
+    {
+      "kind": "requiresMethod",
+      "method": "unused",
+      "params": [
+        "int[]",
+        "int"
+      ],
+      "returns": "int",
+      "caller": "harness"
+    },
+    {
+      "kind": "requiresMethod",
+      "method": "denied",
+      "params": [
+        "int[]",
+        "int"
+      ],
+      "returns": "int",
+      "caller": "harness"
+    }
+  ],
+  "roots": [],
+  "hints": [
+    "Go through the apps in order and keep a count of the units that are still free. Serve an app only when its whole request fits in that count. Then take the request away from the count.",
+    "Make an array given as long as wants. When wants[i] is at most the units left, store wants[i] in given[i] and take it from left. Otherwise leave given[i] at 0 and go on to the next app. unused and denied can reuse grant.",
+    "public int[] grant(int[] wants, int free) {\n    int[] given = new int[wants.length];\n    int left = free;\n    for (int i = 0; i < wants.length; i++) {\n        if (wants[i] ________ left) {\n            given[i] = ________;\n            left = left - ________;\n        }\n    }\n    return given;\n}"
+  ],
+  "starter": {
+    "fails": "grant-right"
+  },
+  "fakes": []
+}

@@ -12,6 +12,7 @@
     "mill-governor",
     "greenhouse-thermostat",
     "spot-the-attack",
-    "guard-the-gate"
+    "guard-the-gate",
+    "resource-desk"
   ]
 }

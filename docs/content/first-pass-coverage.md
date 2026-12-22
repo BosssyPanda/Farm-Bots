@@ -134,7 +134,7 @@ A1.2.3 to A1.2.5 are Java forms (founder ruling 2026-12-13: "Yes, Java form now"
 | A1.1.8 | Compression: lossless and lossy, run-length encoding | A | `squeeze-the-sacks` | `compress(row)` and `expand(packed)`: run-length encoding that round-trips | verified |
 | A1.3.3 | CPU scheduling: first come first served, round robin, priority | A | `mill-schedule` | `fcfsWait(minutes)`, `roundRobinFinish(minutes, slice)`, `priorityOrder(priority)` | verified |
 | A2.4.4 | Encryption: symmetric and asymmetric keys | A | `millers-cipher` | `lock` and `unlock` with one shared key (shift cipher); `seal(message, key, modulus)` for a public and private key pair | verified |
-| A1.3.1 | What an operating system is for | – | – | – | no lesson yet (topic added 2026-12-22) |
+| A1.3.1 | What an operating system is for: abstraction and managing resources | A | `resource-desk` | `grant(wants, free)`, `unused(wants, free)` and `denied(wants, free)`: serve apps in order from a shared pool | verified (content:lint and content:verify pass 2026-12-22; lesson 5 steps) |
 | A1.3.2 | The functions of an operating system | – | – | – | no lesson yet (topic added 2026-12-22) |
 | A1.3.4 | Polling compared with interrupt handling | – | – | – | no lesson yet (topic added 2026-12-22) |
 | A2.4.1 | How well firewalls protect a network | – | – | – | no lesson yet (topic added 2026-12-22) |

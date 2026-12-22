@@ -37,8 +37,8 @@ export const ISLAND_ART: Readonly<Record<IslandId, IslandArt>> = {
   "harbor-warehouse": { x: 957, y: 600, w: 314, h: 241, cx: 1129.6, px1: 314, px2: 471, seconds: 5.95, phase: 5.1 },
   "archive-tower": { x: 992, y: 367, w: 332, h: 224, cx: 1172.9, px1: 332, px2: 498, seconds: 7.05, phase: 6.8 },
   "signal-lighthouse": { x: 644, y: 372, w: 491, h: 298, cx: 881.6, px1: 491, px2: 737, seconds: 5.40, phase: 8.5 },
-  "windmill-works": { x: 439, y: 343, w: 279, h: 217, cx: 577.2, px1: 279, px2: 419, seconds: 6.50, phase: 10.2 },
-  "hedge-maze": { x: 205, y: 183, w: 279, h: 158, cx: 337.7, px1: 279, px2: 419, seconds: 7.60, phase: 11.9 },
+  "windmill-works": { x: 439, y: 343, w: 279, h: 217, cx: 577.2, px1: 279, px2: 418, seconds: 6.50, phase: 10.2 },
+  "hedge-maze": { x: 205, y: 183, w: 279, h: 158, cx: 337.7, px1: 279, px2: 418, seconds: 7.60, phase: 11.9 },
   observatory: { x: 533, y: 160, w: 248, h: 147, cx: 654.9, px1: 248, px2: 372, seconds: 5.95, phase: 13.6 },
 };
 /* ART_DATA_END */

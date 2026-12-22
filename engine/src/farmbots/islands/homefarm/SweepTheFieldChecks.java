@@ -21,11 +21,12 @@ import java.util.Set;
  * "nested-loop rules": v1's tiles started as ripe wheat and planting threw).
  *
  * <p>Nesting is proven twice: the Gate's requiresNestedLoop rule (a loop inside a loop in code that runs,
- * from the structure facts) and runtime evidence here: at least half the plants ran 2 loops deep. Every plant
- * is sampled ({@link #sampledApis()}), so plants made after a case's first engine calls count too. A nested
- * loop that exists but does no work (an empty inner loop, or one in a branch that never runs) while a flat
- * loop plants fails the evidence check; so does planting the first rows from nested loops and the rest of
- * the 8 by 6 field from a flat one.
+ * from the structure facts) and runtime evidence here: at least half the plants ran 2 loops deep, or, since the
+ * player may plant row 0 before the outer loop, at least as many as there are tiles below row 0 and east of
+ * column 0 (2 of the 6 on the 3 by 2 field). Every plant is sampled ({@link #sampledApis()}), so plants made
+ * after a case's first engine calls count too. A nested loop that exists but does no work (an empty inner loop,
+ * or one in a branch that never runs) while a flat loop plants fails the evidence check; so does planting the
+ * first rows from nested loops and the rest of the 8 by 6 field from a flat one.
  */
 public final class SweepTheFieldChecks implements ObjectiveChecks {
     private static final int MIN_WIDTH = 3;
@@ -75,11 +76,15 @@ public final class SweepTheFieldChecks implements ObjectiveChecks {
         result.pass();
     }
 
-    /** Runtime evidence: at least as many plants ran 2 loops deep as ran shallower, and at least one did. */
+    /**
+     * Runtime evidence: at least one plant ran 2 loops deep, and as many as ran shallower or as many as a program needs
+     * that plants row 0 before the outer loop and each later row's first tile before the inner one.
+     */
     private static void nestedLoopsUsed(CaseState state, CheckResult result) {
         int all = state.sampledCalls(PLANT);
         int nested = state.sampledCallsInLoops(PLANT, NESTED);
-        if (nested > 0 && nested >= all - nested) {
+        int rowZeroApart = (state.width() - 1) * (state.height() - 1);
+        if (nested > 0 && nested >= Math.min(all - nested, rowZeroApart)) {
             result.pass();
             return;
         }

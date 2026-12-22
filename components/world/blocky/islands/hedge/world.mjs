@@ -206,8 +206,8 @@ export function createHedgeWorld(ctx, input) {
     stage: metresOf(A.mazeCentre),
   });
 
-  // Where Bossy hovers while a call plays: in front of the first slot of the rail, as high as the cube's tag.
-  const stand = [rail.slot.x, rail.slot.z + 2.2];
+  // Where Bossy hovers while a call plays: beside the first slot of the rail, so the cube and its tag stay in view.
+  const stand = [rail.slot.x - 2.2, rail.slot.z + 1.4];
 
   // Bossy watches the cursor (as at Home Farm). D1: the host writes `input.pointer`.
   const pointer = new THREE.Vector2(0, 0);

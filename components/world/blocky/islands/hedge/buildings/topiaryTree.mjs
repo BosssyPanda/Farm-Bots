@@ -107,8 +107,6 @@ export function build(kit, at, opts = {}) {
     if (h > -0.2) return 'hedge_moon';
     return 'hedge_yew';
   };
-  const bud = (cx, cy, cz, r) => sphere(cx, cy, cz, r, (h) => (h > 0.5 ? 'leaf_moon' : h > -0.2 ? 'hedge_moon' : 'hedge_yew'));
-
   // --- the planter: a round stone ring, soil inside, a flagstone cap, four lantern posts
   const oct = (x, z) => {
     const dx = Math.abs(x + 0.5);

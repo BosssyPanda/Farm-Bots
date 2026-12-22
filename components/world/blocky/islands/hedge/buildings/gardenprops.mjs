@@ -61,7 +61,7 @@ export function entranceArch(kit, at, o = {}) {
 // ---------------------------------------------------------------- fountain: 8 x 8 blocks (4 m) basin, 4 tall at the pedestal top
 // Marble basin ring, water, a pedestal with two stacked bowls; the jet is a particle effect that starts at the anchor
 // fountain_jet (absolute blocks, the top of the pedestal). at = the middle of the basin.
-export function fountain(kit, at, o = {}) {
+export function fountain(kit, at) {
   const x0 = at.x - 4;
   const z0 = at.z - 4;
   for (let z = z0; z < z0 + 8; z++) {

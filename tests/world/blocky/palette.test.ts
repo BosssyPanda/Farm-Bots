@@ -115,6 +115,14 @@ describe("blocky palette", () => {
         "hair_dark",
         "hair_brown",
         "hair_grey",
+        "hedge_moon",
+        "leaf_moon",
+        "hedge_yew",
+        "marble",
+        "trail_amber",
+        "trail_violet",
+        "glass",
+        "pier_stone",
       ]
     `);
     expect(BLOCK_NAMES[0]).toBe("air");

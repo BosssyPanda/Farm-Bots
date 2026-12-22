@@ -61,7 +61,7 @@ export function build(kit, at) {
   kit.anchor('glasshouse_door', cx, 0, z1 + 3);
 
   // ------------------------------------------------------------ inside: benches, 12 pots, a hanging lantern, light
-  for (const [bz, side] of [[z0 + 1, 'N'], [z1 - 2, 'S']]) {
+  for (const [bz] of [[z0 + 1, 'N'], [z1 - 2, 'S']]) {
     kit.fill(x0 + 1, 1, bz, x1 - 1, 1, bz + 1, 'plank_dark');
     for (let k = 0; k < 6; k++) {
       const px = x0 + 2 + k * 2;

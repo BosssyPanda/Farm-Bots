@@ -17,15 +17,15 @@ import { GeoBuilder } from '../../voxels.mjs';
 
 const CUBE = 0.94;
 const RIM = 0.5; // the trough's rim height: the cube stands on it
-const TAG_Y = 2.15; // the tag's centre above the rim-level origin of the group
+const TAG_Y = 3.3; // the tag's centre above the rim: clear of the arch's lintel from the field camera
 const DROP_FROM = 3;
 const DROP_SECONDS = 0.38;
 const SQUASH_SECONDS = 0.12;
 const POP_SECONDS = 0.26;
 const SHAKE_SECONDS = 0.3;
 const SHAKE_METRES = 0.1;
-const TAG_WIDTH_MAX = 3.0; // a long number never makes the tag wider than this
-const PIXEL_MAX = 0.14;
+const TAG_WIDTH_MAX = 3.6; // a long number never makes the tag wider than this
+const PIXEL_MAX = 0.2;
 
 // 3 x 5 block font: digits, a minus sign and a comma (the arguments of a call are written "6,4").
 const FONT = {
@@ -90,7 +90,7 @@ export function tagBoxes(text, tone) {
 function cubeBoxes(tone) {
   const h = CUBE / 2;
   return [
-    [-h, 0, -h, h, CUBE, h, TONES[tone].cube],
+    [-h, 0, -h, h, CUBE, h, TONES[tone].cube, TONES[tone].emissive],
     [-h - 0.03, 0, -h - 0.03, h + 0.03, 0.07, h + 0.03, 'brass'],
     [-h - 0.03, CUBE - 0.07, -h - 0.03, h + 0.03, CUBE, h + 0.03, 'brass'],
   ];

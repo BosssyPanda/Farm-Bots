@@ -4,6 +4,7 @@
 import { describe, expect, it } from "vitest";
 import {
   MAX_CALL_RETURNED_CHARS,
+  MAX_WRONG_TILES,
   MAX_ENVELOPE_BYTES,
   MAX_SOURCE_BYTES,
   PLAYER_CODE_MARKER,
@@ -239,6 +240,49 @@ describe("engine envelope", () => {
     expect(end.a === "end" && end.shelf).toEqual([3, 5, 9]);
     const swap = frames[1];
     expect(swap.a === "swap" && [swap.i, swap.j]).toEqual([0, 1]);
+  });
+
+  describe("run.wrongTiles, the tiles of the visible field that ended wrong", () => {
+    const FIELD = { width: 5, height: 3, x: 0, y: 0, d: {}, shelf: null, ledger: null };
+    const parsedTiles = (value: unknown) => parseEnvelope(line(envelope({}, { start: FIELD, wrongTiles: value })), request());
+
+    it("accepts null, an absent key (a reply recorded before the key existed) and a list in reading order", () => {
+      expect(parsedTiles(null).ok).toBe(true);
+      const absent = parseEnvelope(line(envelope({}, { start: FIELD })), request());
+      expect(absent.ok && absent.value.run?.wrongTiles).toBeUndefined();
+      const listed = parsedTiles([
+        { x: 1, y: 0, crop: "WHEAT" },
+        { x: 4, y: 0, crop: "NONE" },
+        { x: 0, y: 2, crop: "CARROT" },
+      ]);
+      expect(listed.ok && listed.value.run?.wrongTiles).toEqual([
+        { x: 1, y: 0, crop: "WHEAT" },
+        { x: 4, y: 0, crop: "NONE" },
+        { x: 0, y: 2, crop: "CARROT" },
+      ]);
+    });
+
+    it("accepts 24 tiles and refuses 25, an empty list, a tile off the field, a repeat, a wrong order, an unknown crop and extra keys", () => {
+      const row = (count: number) => Array.from({ length: count }, (_, k) => ({ x: k % 5, y: Math.floor(k / 5), crop: "WHEAT" }));
+      expect(parsedTiles(row(MAX_WRONG_TILES)).ok).toBe(true);
+      for (const bad of [
+        row(MAX_WRONG_TILES + 1),
+        [],
+        [{ x: 5, y: 0, crop: "WHEAT" }],
+        [{ x: 0, y: 3, crop: "WHEAT" }],
+        [{ x: -1, y: 0, crop: "WHEAT" }],
+        [{ x: 1, y: 0, crop: "WHEAT" }, { x: 1, y: 0, crop: "WHEAT" }],
+        [{ x: 2, y: 0, crop: "WHEAT" }, { x: 1, y: 0, crop: "WHEAT" }],
+        [{ x: 1, y: 0, crop: "BEET" }],
+        [{ x: 1, y: 0 }],
+        [{ x: 1, y: 0, crop: "WHEAT", extra: 1 }],
+        [{ x: "1", y: 0, crop: "WHEAT" }],
+        "WHEAT",
+        {},
+      ]) {
+        expect(parsedTiles(bad).ok, JSON.stringify(bad)).toBe(false);
+      }
+    });
   });
 
   describe("run.call, the visible call of a method challenge", () => {

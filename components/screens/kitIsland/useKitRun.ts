@@ -8,6 +8,7 @@
  * A loop that rejects (a bug, never a run outcome) is thrown in render, for the error page.
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { usePublishWrongTiles } from "@/components/screens/useWorldInsets";
 import { runNote } from "@/lib/client/runNote";
 import type { PlaybackSnapshot } from "@/lib/sim/playbackController";
 import { selectFrameCount, selectFrameIndex, useCropsThisRun, usePlaybackPage, usePlaybackStore, useRunPhase } from "@/lib/stores/playback";
@@ -79,6 +80,8 @@ export function useKitRun(island: KitIsland, objective: KitObjectiveSource): Kit
       .catch((error: unknown) => setFailure(asError(error)));
   }, [getKit, objective]);
   const closeResults = useCallback((): void => pageLoop(getKit).dismissResult(), [getKit]);
+  // The tiles the failed run got wrong go to the world once the replay has ended and the note shows (design.md change 6).
+  usePublishWrongTiles(model.run.kind === "not-yet" && controller.phase === "done" ? (controller.response.run?.wrongTiles ?? null) : null);
   if (failure !== null) throw failure;
   const passedRun = model.results !== null && controller.phase === "done" ? controller : null;
   return { model, passedRun, run, closeResults };

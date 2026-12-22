@@ -12,7 +12,8 @@
  */
 import { useLayoutEffect, type RefObject } from "react";
 import type { ShellArrangement } from "@/lib/design/theme.mjs";
-import { NO_WORLD_INSETS, requestCamera, setFieldView, setWorldInsets, type WorldInsets } from "@/lib/stores/cockpit";
+import type { WrongTile } from "@/lib/runner/contract";
+import { NO_WORLD_INSETS, requestCamera, setFieldView, setWorldInsets, setWrongTiles, type WorldInsets } from "@/lib/stores/cockpit";
 
 /** Who reports the world insets: the shell, from its docked chrome and panels, or the screen, from its own HUD. */
 export type WorldInsetSource = "panels" | "screen";
@@ -83,4 +84,15 @@ export function usePublishFieldView(key: string): void {
   useLayoutEffect(() => {
     requestCamera("field");
   }, [key]);
+}
+
+/**
+ * The tiles a failed run got wrong, as plain data for the world (design.md change 6): the screen passes them once the run
+ * has ended (null while a run is out, after a pass, or when the engine named none), and they go when the screen does.
+ */
+export function usePublishWrongTiles(tiles: ReadonlyArray<WrongTile> | null): void {
+  useLayoutEffect(() => {
+    setWrongTiles(tiles);
+  }, [tiles]);
+  useLayoutEffect(() => () => setWrongTiles(null), []);
 }

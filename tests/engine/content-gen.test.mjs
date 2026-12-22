@@ -359,8 +359,8 @@ describe("content:gen", () => {
     expect(content.islands.map((island) => island.id)).toEqual([
       "home-farm",
       "market-town",
-      "harbor-warehouse",
       "clockwork-workshop",
+      "harbor-warehouse",
       "archive-tower",
       "signal-lighthouse",
       "windmill-works",

@@ -24,8 +24,8 @@ const VIEWPORTS: ReadonlyArray<Viewport> = [
 ];
 const ARC: ReadonlyArray<IslandId> = [
   "market-town",
-  "harbor-warehouse",
   "clockwork-workshop",
+  "harbor-warehouse",
   "archive-tower",
   "signal-lighthouse",
   "windmill-works",

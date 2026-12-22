@@ -1,0 +1,58 @@
+{
+  "id": "pick-the-cable",
+  "title": "Pick the Cable",
+  "ib": {
+    "primary": "A2.3.2",
+    "subskills": [
+      "work out the signal left after a distance",
+      "count the repeaters a long run needs",
+      "compare media by a weighted score"
+    ]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    {
+      "kind": "requiresMethod",
+      "method": "signalLeft",
+      "params": [
+        "int",
+        "int",
+        "int"
+      ],
+      "returns": "int",
+      "caller": "harness"
+    },
+    {
+      "kind": "requiresMethod",
+      "method": "repeatersNeeded",
+      "params": [
+        "int",
+        "int"
+      ],
+      "returns": "int",
+      "caller": "harness"
+    },
+    {
+      "kind": "requiresMethod",
+      "method": "bestMedium",
+      "params": [
+        "int[][]",
+        "int[]"
+      ],
+      "returns": "int",
+      "caller": "harness"
+    }
+  ],
+  "roots": [],
+  "hints": [
+    "signalLeft takes lossPerUnit away for every unit: strength - lossPerUnit * distance. A signal below 0 counts as 0. repeatersNeeded counts how many times the range must be added before it covers the distance.",
+    "For bestMedium, work out the total of each medium in a loop over its ratings: add weights[j] * media[m][j]. Keep the medium with the highest total so far. Replace it only when a total is higher, so a tie keeps the lower number.",
+    "public int signalLeft(int strength, int lossPerUnit, int distance) {\n    int left = strength - lossPerUnit * ________;\n    if (left < ________) {\n        left = 0;\n    }\n    return left;\n}"
+  ],
+  "starter": {
+    "fails": "signal-right"
+  },
+  "fakes": []
+}

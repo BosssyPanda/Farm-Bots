@@ -1,0 +1,44 @@
+{
+  "id": "A2.3.2/tweak",
+  "kind": "tweak",
+  "concept": "A2.3.2",
+  "title": "Count the Repeaters",
+  "wrapper": "none",
+  "goal": "The method repeatersNeeded should return how many repeaters a run needs. It counts 1 too many. Change 1 number.",
+  "hints": [
+    "Look at the line that creates repeaters. How many have been placed before the loop has done anything?"
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "repeatersNeeded",
+      "params": [
+        "int",
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int",
+          "min": 1,
+          "max": 60
+        },
+        {
+          "kind": "int",
+          "min": 2,
+          "max": 9
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "id": "A2.3.2/write",
+  "kind": "write",
+  "concept": "A2.3.2",
+  "title": "Find the Best Score",
+  "wrapper": "none",
+  "goal": "The method bestScore returns the highest weighted total among the media. Write 3 lines at most: if the score of medium m beats best, store it in best.",
+  "hints": [
+    "The method score already works out the total of 1 medium. Compare it with best, the highest total so far.",
+    "Use an if. When score(media[m], weights) is more than best, give best that score.",
+    "if (score(media[m], weights) ________ best) { best = score(media[m], weights); }"
+  ],
+  "features": [],
+  "maxLines": 3,
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "bestScore",
+      "params": [
+        "int[][]",
+        "int[]"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int[][]",
+          "rows": [
+            3,
+            4
+          ],
+          "cols": [
+            3,
+            3
+          ],
+          "min": 1,
+          "max": 5
+        },
+        {
+          "kind": "int[]",
+          "length": [
+            3,
+            3
+          ],
+          "min": 1,
+          "max": 4
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  },
+  "fakes": [
+    {
+      "name": "adds-all",
+      "why": "Adds every score to best, so best becomes the sum of all totals.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "keeps-the-lowest",
+      "why": "Tests for a score below best, so best stays 0 and the method returns 0.",
+      "fails": "matches-goal"
+    }
+  ]
+}

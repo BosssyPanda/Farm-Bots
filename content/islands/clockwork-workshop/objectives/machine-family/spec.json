@@ -1,6 +1,7 @@
 {
   "id": "machine-family",
   "title": "Machine Family",
+  "goal": "Write Press and Mill, 2 classes from Machine.",
   "ib": {
     "primary": "B3.2.1",
     "subskills": ["extend a class with extends", "call the parent with super", "override a method in a subclass", "pick an access modifier"]

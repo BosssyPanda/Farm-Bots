@@ -1,6 +1,7 @@
 {
   "id": "mill-schedule",
   "title": "Mill Schedule",
+  "goal": "Schedule the jobs in 3 different ways.",
   "ib": {
     "primary": "A1.3.3",
     "subskills": ["first come first served with a running clock", "round robin with time slices", "pick the highest priority first"]

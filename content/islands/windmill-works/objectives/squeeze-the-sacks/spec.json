@@ -1,6 +1,7 @@
 {
   "id": "squeeze-the-sacks",
   "title": "Squeeze the Sacks",
+  "goal": "Pack a row of sacks into counts, then unpack it.",
   "ib": {
     "primary": "A1.1.8",
     "subskills": ["count the length of each run of equal letters", "build the packed text with a StringBuilder", "read a number made of several digits"]

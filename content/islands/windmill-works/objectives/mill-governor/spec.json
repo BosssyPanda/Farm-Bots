@@ -1,6 +1,7 @@
 {
   "id": "mill-governor",
   "title": "Mill Governor",
+  "goal": "Correct half of the speed error after each gust.",
   "ib": {
     "primary": "A1.3.6",
     "subskills": ["compute a correction from the error", "run a feedback loop one step at a time", "record the output of each step"]

@@ -1,6 +1,7 @@
 {
   "id": "basket-rules",
   "title": "Basket Rules",
+  "goal": "Count baskets with both items, then the percent.",
   "ib": {
     "primary": "A4.3.5",
     "subskills": ["count the baskets that hold two items", "work out the confidence of a rule", "see that a rule runs one way"]

@@ -1,6 +1,7 @@
 {
   "id": "assembly-bench",
   "title": "Assembly Bench",
+  "goal": "Build the class Tractor with 2 ways to start it.",
   "ib": {
     "primary": "B3.1.4",
     "subskills": ["define a class with private variables", "write a constructor that sets the starting state", "write two constructors with different parameters", "create objects with new"]

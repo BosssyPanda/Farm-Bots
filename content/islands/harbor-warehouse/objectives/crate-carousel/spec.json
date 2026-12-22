@@ -1,6 +1,7 @@
 {
   "id": "crate-carousel",
   "title": "Crate Carousel",
+  "goal": "Insert, remove and step in a ring of crates.",
   "ib": {
     "primary": "B4.1.3",
     "subskills": ["insert a node into a circular doubly linked list", "unlink a node by fixing its neighbours", "walk forward or backward along the links"]

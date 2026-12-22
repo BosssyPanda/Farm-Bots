@@ -1,6 +1,7 @@
 {
   "id": "shared-depot",
   "title": "Shared Depot",
+  "goal": "Write Loader, so 2 loaders can share 1 depot.",
   "ib": {
     "primary": "B3.2.4",
     "subskills": ["tell composition from aggregation", "keep an object that was handed in", "build an object a class owns", "use the parts through their methods"]

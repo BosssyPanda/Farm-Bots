@@ -1,6 +1,7 @@
 {
   "id": "tool-rack",
   "title": "Tool Rack",
+  "goal": "Write Hammer, Saw and Drill, 3 kinds of Tool.",
   "ib": {
     "primary": "B3.2.2",
     "subskills": ["override a method in a subclass", "call different objects through one type", "overload a method with another parameter list", "mark overrides with @Override"]

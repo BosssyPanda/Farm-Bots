@@ -1,6 +1,7 @@
 {
   "id": "seed-sorter",
   "title": "Seed Sorter",
+  "goal": "Label a new seed by its k nearest seeds.",
   "ib": {
     "primary": "A4.3.2",
     "subskills": ["measure the distance between two points", "find the k nearest labelled items", "take the majority label of the neighbours"]

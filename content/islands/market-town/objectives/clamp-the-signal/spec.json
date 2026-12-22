@@ -1,6 +1,7 @@
 {
   "id": "clamp-the-signal",
   "title": "Clamp the Signal",
+  "goal": "Limit the values to 2000 and count the changes.",
   "ib": {
     "primary": "B2.2.2",
     "subskills": ["change an array's elements in place", "count the elements you change"]

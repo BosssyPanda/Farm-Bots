@@ -1,6 +1,7 @@
 {
   "id": "recursive-power",
   "title": "Recursive Power",
+  "goal": "Find a power with a method that calls itself.",
   "ib": {
     "primary": "B2.4.5",
     "subskills": ["write a base case that stops the calls", "shrink one argument while the other stays the same"]

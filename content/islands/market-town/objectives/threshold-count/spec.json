@@ -1,6 +1,7 @@
 {
   "id": "threshold-count",
   "title": "Threshold Count",
+  "goal": "Count the levels below 50 and add up the others.",
   "ib": {
     "primary": "B2.2.2",
     "subskills": ["count the elements of an array that pass a test", "add up only the elements that pass a test", "decide whether every element passes a test"]

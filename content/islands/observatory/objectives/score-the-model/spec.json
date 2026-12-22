@@ -1,6 +1,7 @@
 {
   "id": "score-the-model",
   "title": "Score the Model",
+  "goal": "Work out accuracy, precision, recall and F1.",
   "ib": {
     "primary": "A4.3.3",
     "subskills": ["count true and false positives and negatives", "work out accuracy, precision and recall", "combine precision and recall into F1"]

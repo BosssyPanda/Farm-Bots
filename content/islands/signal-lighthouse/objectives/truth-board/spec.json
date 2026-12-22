@@ -1,6 +1,7 @@
 {
   "id": "truth-board",
   "title": "Truth Board",
+  "goal": "Work out a circuit's output for every input.",
   "ib": {
     "primary": "A1.2.4",
     "subskills": ["build a truth table for a circuit", "list every input row in counting order", "compare two circuits by their tables"]

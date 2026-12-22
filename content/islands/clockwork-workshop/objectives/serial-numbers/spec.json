@@ -1,6 +1,7 @@
 {
   "id": "serial-numbers",
   "title": "Serial Numbers",
+  "goal": "Give every new Robot the next serial number.",
   "ib": {
     "primary": "B3.1.3",
     "subskills": ["tell a static variable from an instance variable", "write a static method called on the class", "count objects with a class-wide variable"]

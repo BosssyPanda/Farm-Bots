@@ -1,6 +1,7 @@
 {
   "id": "pick-the-signal",
   "title": "Pick the Signal",
+  "goal": "Find the column that best follows the harvest.",
   "ib": {
     "primary": "A4.2.2",
     "subskills": ["score each feature against the target", "make a score positive", "pick the best feature and break ties"]

@@ -1,6 +1,7 @@
 {
   "id": "hedge-cutter",
   "title": "Hedge Cutter",
+  "goal": "Find the cost and the layers of cutting a hedge.",
   "ib": {
     "primary": "B2.4.4",
     "subskills": ["write a base case that stops the recursion", "call the method on smaller pieces of the same problem", "work out two recursive results and combine them"]

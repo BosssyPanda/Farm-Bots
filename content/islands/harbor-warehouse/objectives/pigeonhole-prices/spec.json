@@ -1,6 +1,7 @@
 {
   "id": "pigeonhole-prices",
   "title": "Pigeonhole Prices",
+  "goal": "Find a label's bucket and what an order costs.",
   "ib": {
     "primary": "B4.1.6",
     "subskills": ["write a simple hash function with a remainder", "spot a collision between two keys", "look up a key's value in a HashMap"]

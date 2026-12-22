@@ -1,6 +1,7 @@
 {
   "id": "crate-bag",
   "title": "Crate Bag",
+  "goal": "Build a bag to add, remove and count crates.",
   "ib": {
     "primary": "B4.1.1",
     "subskills": ["describe a data type by its operations", "keep the contents in a private variable", "give the same answers with a different inside"]

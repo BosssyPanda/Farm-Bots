@@ -1,6 +1,7 @@
 {
   "id": "pressure-tank",
   "title": "Pressure Tank",
+  "goal": "Build a Tank that stays between empty and full.",
   "ib": {
     "primary": "B3.1.5",
     "subskills": ["keep data private and guard it with public methods", "refuse or trim a bad request so a rule always holds", "write getters"]

@@ -1,6 +1,7 @@
 {
   "id": "millers-cipher",
   "title": "Miller's Cipher",
+  "goal": "Lock and unlock a message, then seal a number.",
   "ib": {
     "primary": "A2.4.4",
     "subskills": ["shift a letter and wrap round the alphabet", "undo a shift with the same key", "raise a number to a power with a remainder at every step"]

@@ -1,6 +1,7 @@
 {
   "id": "stock-the-stall",
   "title": "Stock the Stall",
+  "goal": "Find the total, lowest and highest price.",
   "ib": {
     "primary": "B2.2.2",
     "subskills": ["read an array element by its index", "visit every element of an array with a loop", "keep a running total, a lowest value and a highest value"]

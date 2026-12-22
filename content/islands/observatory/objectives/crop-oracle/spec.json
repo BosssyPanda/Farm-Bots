@@ -1,6 +1,7 @@
 {
   "id": "crop-oracle",
   "title": "Crop Oracle",
+  "goal": "Fit a line to old seasons and predict a harvest.",
   "ib": {
     "primary": "A4.3.1",
     "subskills": ["fit a straight line with least squares", "work out the slope and the intercept", "predict a value from the line"]

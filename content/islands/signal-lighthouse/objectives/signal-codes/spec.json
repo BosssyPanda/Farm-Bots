@@ -1,6 +1,7 @@
 {
   "id": "signal-codes",
   "title": "Signal Codes",
+  "goal": "Turn words into bits and back, then size images.",
   "ib": {
     "primary": "A1.2.2",
     "subskills": ["store text as binary character codes", "decode binary back into text", "work out the size of an image"]

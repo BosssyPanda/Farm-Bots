@@ -1,6 +1,7 @@
 {
   "id": "grid-totals",
   "title": "Grid Totals",
+  "goal": "Find the sum and the largest number of a grid.",
   "ib": {
     "primary": "B2.2.2",
     "subskills": ["read a two-dimensional array by row and column", "visit every element of a two-dimensional array"]

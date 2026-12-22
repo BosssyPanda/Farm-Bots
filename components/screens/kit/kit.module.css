@@ -1725,6 +1725,5 @@
 .menu-line:active { transform: translateY(2px); box-shadow: 0 2px 0 #2B1D14, inset 0 2px 0 rgba(255, 255, 255, 0.2); }
 .menu-back { justify-content: center; margin-top: 16px; background: #FFD27A; color: #2B1D14; text-shadow: none; }
 .menu-back:hover { filter: none; background: #FFE29F; }
-=======
 /* The watched values at the lit line (design.md change 3): a small paper tag at the end of the line, for example i = 1. */
 .watch-tag { flex: none; align-self: center; margin: 0 8px 0 0; padding: 0 7px; border: 2px solid #2B1D14; border-radius: 3px; background: #FFFDF6; font: 700 calc(var(--code-size) * 0.85) / 1.5 var(--mono); color: #2B1D14; white-space: nowrap; }

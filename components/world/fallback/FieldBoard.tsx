@@ -1,12 +1,13 @@
 "use client";
 
-import { useMemo, type ReactElement } from "react";
+import { useEffect, useMemo, type ReactElement } from "react";
 import styles from "@/components/world/scene/scene.module.css";
 import { WORLD_STRINGS as S } from "@/components/world/worldStrings";
 import { diorama } from "@/lib/design/tokens";
 import { START_INDEX, viewAt, type FarmModel } from "@/lib/sim/farmModel";
 import type { CropName } from "@/lib/sim/types";
 import { selectFrameIndex, selectTarget, usePlaybackPage } from "@/lib/stores/playback";
+import { markRunShown } from "@/lib/stores/runShown";
 import { selectPinned, useSelectionStore } from "@/lib/stores/selection";
 
 /** Each crop's colour on the board: diorama tokens only. */
@@ -45,6 +46,11 @@ export function FieldBoard({ display, clock, label }: FieldBoardProps): ReactEle
   const pageIndex = usePlaybackPage(selectFrameIndex);
   const index = attached ? pageIndex : START_INDEX;
   const view = useMemo(() => viewAt(display, index), [display, index]);
+  // A drawn frame has no motion left here, so the last one is the moment the run has been shown (design.md change 7).
+  const ended = attached && clock.frameCount > 0 && index === clock.frameCount - 1;
+  useEffect(() => {
+    if (ended) markRunShown(clock);
+  }, [clock, ended]);
   const pinned = useSelectionStore(selectPinned);
   const { width, height } = display.plot;
   const onPlot = pinned.filter((tile) => tile.x < width && tile.y < height);

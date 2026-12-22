@@ -46,8 +46,8 @@ export function endedOnLastFrame(state: PlaybackSnapshot, previous: PlaybackSnap
 
 /**
  * The replay's end is not the run's end: the verdict, "Not yet", the missed tiles and the results wait until the island
- * has shown what the code did (lib/stores/runShown.ts; design.md change 7). With no island host to say so (no WebGL, the
- * map), the wait ends SHOWN_MAX_SECONDS after the clock stopped, plus a little for the host's own bound to come first.
+ * has shown what the code did (lib/stores/runShown.ts; design.md change 7). Without WebGL the 2D board says so. With nobody
+ * to say so (the map), the wait ends SHOWN_MAX_SECONDS after the clock stopped, plus a little for the host's own bound to come first.
  */
 export function waitForShownRun(finish: () => void): () => void {
   let waiting: { readonly target: object; readonly timer: ReturnType<typeof setTimeout> } | null = null;

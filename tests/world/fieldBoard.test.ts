@@ -9,6 +9,7 @@ import { diorama } from "@/lib/design/tokens";
 import { FarmModel, farmModelOf } from "@/lib/sim/farmModel";
 import { FREE_PLOT_START, type ReplayRun } from "@/lib/sim/types";
 import { attachPlayback, detachPlayback, seekPlayback } from "@/lib/stores/playback";
+import { isRunShown } from "@/lib/stores/runShown";
 import { clearSelection, pinTile } from "@/lib/stores/selection";
 import { readHandMadeRun } from "./helpers/handMade";
 
@@ -53,6 +54,19 @@ describe("FieldBoard: the 2D board for WebGL off or lost", () => {
     expect(fillOf(container, "4,0")).toBe(diorama.accent);
     expect(fillOf(container, "0,2")).toBe(diorama.ok);
     expect(fillOf(container, "3,1")).toBe(diorama.soil);
+  });
+
+  it("says the run has been shown when its last frame is on the board, so RIGHT and the results come at once", () => {
+    const run = readHandMadeRun("start-frame/ripe-start.json");
+    const { clock, display } = replayOf(run);
+    render(createElement(FieldBoard, { display, clock, label: LABEL }));
+    act(() => {
+      attachPlayback(clock);
+      seekPlayback(run.frames.length - 2);
+    });
+    expect(isRunShown(clock)).toBe(false);
+    act(() => seekPlayback(run.frames.length - 1));
+    expect(isRunShown(clock)).toBe(true);
   });
 
   it("follows the page's frame once its clock is attached, Bossy included", () => {

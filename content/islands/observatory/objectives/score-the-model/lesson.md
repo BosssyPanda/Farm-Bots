@@ -37,6 +37,8 @@ A **hyperparameter** is a setting you choose before training, such as k in k-nea
 
 **Overfitting** means the model learned the noise in the training data, so it scores well there and badly on new data. **Underfitting** means the model is too simple to see the pattern at all.
 
+A poor setting hurts the score. A tiny k overfits and a huge k underfits. Tuning looks for the setting between.
+
 ### Worked example
 
 ```java

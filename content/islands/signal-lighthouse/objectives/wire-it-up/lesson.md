@@ -27,6 +27,7 @@ A **logic diagram** shows gates as symbols joined by wires. Signals flow from le
 - **NOT**: a triangle with a small circle at its tip. The small circle means "flip the signal".
 - **NAND** and **NOR**: an AND or OR with a small circle on the output, which means NOT is applied after it.
 - **XOR**: an OR with a second curved line at the back.
+- **XNOR**: an XOR with a small circle on the output, which means NOT is applied after it.
 
 AND, OR and NOT are enough to build every other gate and every circuit. A list of gates and their wires, like the one in this challenge, holds the same facts as the picture.
 

@@ -3,7 +3,8 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 import { resetIslandIntros, useIslandIntro, useIslandIntroOpen } from "@/components/screens/kitIsland/IslandIntro";
 import { catalogRegistry } from "@/lib/game/catalogRegistry";
-import { INTRO_COPY, INTRO_SEEN_KEY, ISLAND_INTROS, hasIslandProgress, introSeen, introsSeen, markIntroSeen } from "@/lib/ui/islandIntro";
+import { BASICS_KEY } from "@/lib/ui/basics/progress";
+import { HOME_FARM_AFTER_BASICS, INTRO_COPY, INTRO_SEEN_KEY, ISLAND_INTROS, hasIslandProgress, introSeen, introsSeen, markIntroSeen } from "@/lib/ui/islandIntro";
 
 const HOME_FARM = ISLAND_INTROS["home-farm"] ?? [];
 
@@ -32,6 +33,16 @@ describe("the island intro (founder answer line 176)", () => {
     expect(HOME_FARM).toHaveLength(4);
     expect(HOME_FARM[0]).toBe("Hi, I'm Bossy! Welcome to Home Farm.");
     expect(Object.keys(ISLAND_INTROS)).toEqual(["home-farm"]);
+  });
+
+  it("after a finished tutorial Home Farm greets with the 2 short lines", () => {
+    window.localStorage.setItem(BASICS_KEY, JSON.stringify({ v: 1, status: "done", step: 14, done: [], carry: null }));
+    render(<Greeting islandId="home-farm" />);
+    expect(HOME_FARM_AFTER_BASICS).toHaveLength(2);
+    expect(screen.getByText(HOME_FARM_AFTER_BASICS[0])).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: INTRO_COPY.next }));
+    expect(screen.getByText(HOME_FARM_AFTER_BASICS[1])).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: INTRO_COPY.start })).toBeInTheDocument();
   });
 
   it("greets a first visit line by line: Next, Next, Next, Start, then is gone and stays seen", () => {

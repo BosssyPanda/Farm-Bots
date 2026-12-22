@@ -87,6 +87,8 @@ function DevControls({ runtime, onReserve, fixtures, onPlay }: DevProps & { read
 export function BlockyDevWorld({ runs = [] }: { readonly runs?: ReadonlyArray<DevRunFixture> }): ReactElement {
   const params = useSearchParams();
   const still = params.get("still") === "1";
+  /** `?ui=0` shows the island alone, for clean pictures (the sample's own switch). */
+  const labels = params.get("ui") !== "0";
   const islandId = params.get("island") ?? DEFAULT_ISLAND;
   blockySceneOf(islandId);
   const fixtures = islandId === "market-town" ? runs : [];
@@ -137,17 +139,19 @@ export function BlockyDevWorld({ runs = [] }: { readonly runs?: ReadonlyArray<De
         <RunPlayback player={player} />
         <DevHooks runtime={runtime} onReserve={setReserve} runs={hooks.current} />
       </WorldCanvas>
-      <p className={styles.badge}>
-        <strong>{S.demoLabel}</strong>
-        <span className={styles.note}>{S.demoNote}</span>
-      </p>
-      {fixtures.length === 0 ? null : (
+      {labels ? (
+        <p className={styles.badge}>
+          <strong>{S.demoLabel}</strong>
+          <span className={styles.note}>{S.demoNote}</span>
+        </p>
+      ) : null}
+      {fixtures.length === 0 || !labels ? null : (
         <p className={styles.runsLabel}>
           <strong>{S.runsLabel}</strong>
           <span className={styles.note}>{S.runsNote}</span>
         </p>
       )}
-      {still ? null : <DevControls runtime={runtime} onReserve={setReserve} runs={hooks.current} fixtures={fixtures} onPlay={hooks.current.play} />}
+      {still || !labels ? null : <DevControls runtime={runtime} onReserve={setReserve} runs={hooks.current} fixtures={fixtures} onPlay={hooks.current.play} />}
     </main>
   );
 }

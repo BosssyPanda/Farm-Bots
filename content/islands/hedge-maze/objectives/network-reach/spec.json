@@ -1,6 +1,7 @@
 {
   "id": "network-reach",
   "title": "Network Reach",
+  "goal": "Name each link by its reach: PAN, LAN or WAN.",
   "ib": {
     "primary": "A2.1.1",
     "subskills": [

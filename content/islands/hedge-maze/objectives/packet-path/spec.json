@@ -1,6 +1,7 @@
 {
   "id": "packet-path",
   "title": "Packet Path",
+  "goal": "Send each frame to the right port.",
   "ib": {
     "primary": "A2.1.3",
     "subskills": [

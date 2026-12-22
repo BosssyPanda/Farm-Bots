@@ -4,11 +4,11 @@
   "concept": "A2.1.2",
   "title": "Requests Left",
   "wrapper": "none",
-  "goal": "The method requestsLeft returns the requests that a system still handles when down of its nodes have failed. Write 3 lines at most: set left.",
+  "goal": "The method requestsLeft returns the requests that a system still handles after downCount of its nodeCount nodes have failed. Write 3 lines at most: set leftCount.",
   "hints": [
     "Some of the nodes have failed. How many nodes still work? Subtract the nodes that are down from all the nodes.",
     "Each working node takes perNode requests. Multiply the working nodes by perNode.",
-    "left = (nodes ________ down) * perNode;"
+    "leftCount = (nodeCount ________ downCount) * perNode;"
   ],
   "features": [],
   "maxLines": 3,

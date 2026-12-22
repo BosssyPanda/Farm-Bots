@@ -1,6 +1,7 @@
 {
   "id": "topology-pick",
   "title": "Topology Pick",
+  "goal": "Pick the best topology for the link budget.",
   "ib": {
     "primary": "A2.2.1",
     "subskills": [

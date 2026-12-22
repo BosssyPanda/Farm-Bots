@@ -3,7 +3,7 @@
 Bossy's farm must link a number of devices, called nodes. The farm numbers the topologies: 1 is a star, 2 is a mesh and 3 is a hybrid. A star links each node to 1 central switch. A mesh links every node to every other node. In this game a hybrid is 2 stars of equal size whose centres are linked. The number of nodes is even. The farm calls 3 methods.
 
 - links: how many links the topology needs for that many nodes. A star needs 1 for each node. A mesh needs 1 for each pair of nodes. A hybrid needs 1 more than a star.
-- nodesLeft: how many nodes can still talk after the busiest device fails. In a star that device is the centre. In a mesh it is any 1 node. In a hybrid it is 1 of the 2 centres.
+- nodesLeft: how many nodes can still talk after the busiest device fails. In a star that device is the centre, and no node can talk without it. In a mesh it is any 1 node. In a hybrid it is 1 of the 2 centres: the star around it is cut off and the other star keeps talking.
 - bestFor: the most reliable topology that needs at most budget links. A mesh is more reliable than a hybrid, and a hybrid more than a star. Return 0 when no topology fits.
 
 Example: for 8 nodes a star needs 8 links, a hybrid 9 and a mesh 28. With a budget of 20, bestFor returns 3, the hybrid. nodesLeft returns 0, 7 and 4 for the 3 topologies.
@@ -22,7 +22,7 @@ A **network topology** is the layout of the links between the devices of a netwo
 
 - **Reliability**: does the network keep working when a device or link fails?
 - **Transmission speed**: how fast can data move?
-- **Scalability**: how easily can devices be added?
+- **Scalability**: how well does the network grow when devices are added?
 - **Data collisions**: a collision happens when 2 devices send on the same link at the same moment, and both signals are spoiled. A shared link makes collisions likely.
 - **Cost**: how many cables and devices are needed?
 
@@ -34,7 +34,7 @@ A **network topology** is the layout of the links between the devices of a netwo
 | Collisions | Few with a switch | None: no shared link | Few |
 | Cost | Low | Highest | In between |
 
-A **star** joins every device to a central switch. It suits a home or a small office. There a low price matters, and the centre can be guarded in 1 place. A **mesh** joins every device to every other, or to several others. Use it where a failure is very costly. Examples are the core routers of the internet and a wireless mesh over a campus. A **hybrid** mixes topologies. A company can use a star on each floor and a mesh between the floors. Large settings, such as corporations, government departments and college campuses, use hybrids.
+A **star** joins every device to a central switch. It suits a home or a small office. There a low price matters, and the centre can be guarded in 1 place. A **mesh** joins every device to every other, or to several others. Use it where a failure is costly. Examples are the core routers of the internet and a wireless mesh over a campus. A **hybrid** mixes topologies. A company can use a star on each floor and a mesh between the floors. Large settings, such as corporations, government departments and college campuses, use hybrids.
 
 ### Worked example
 
@@ -58,7 +58,7 @@ star 8, mesh 28, hybrid 9
 
 ### Walk through it
 
-A mesh has 8 nodes, and each node links to the 7 others. 8 * 7 is 56, but every link has 2 ends, so each link was counted twice. 56 / 2 is 28. The star needs 8 links and the hybrid 9. The mesh costs about 3 times as much for 8 nodes. For 20 nodes a mesh needs 190 links. A star needs 20.
+A mesh has 8 nodes, and each node links to the 7 others. 8 * 7 is 56, but every link has 2 ends, so each link was counted twice. 56 / 2 is 28. The star needs 8 links and the hybrid 9. The mesh needs 3.5 times as many links for 8 nodes. For 20 nodes a mesh needs 190 links. A star needs 20.
 
 ### Watch out
 

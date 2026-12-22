@@ -22,7 +22,7 @@ A **network** is a group of devices joined so they can exchange data. Its purpos
 
 - **Personal area network (PAN)**: reaches a few metres around 1 person. It joins a phone to earbuds or a watch. 1 person owns it, and it is usually wireless.
 - **Local area network (LAN)**: covers 1 site, such as a home, a school or an office. 1 organisation owns it and its cables, so it can set the rules. It is fast and cheap to run per device.
-- **Wide area network (WAN)**: joins sites over a large area, such as cities or countries. It usually runs on lines rented from telecom companies, so it is slower, costs more and has no single owner. The internet is the largest WAN.
+- **Wide area network (WAN)**: joins sites over a large area, such as cities or countries. It usually runs on lines rented from telecom companies, so it is slower and costs more. The internet is the largest WAN and has no single owner.
 - **Virtual private network (VPN)**: makes a private network on top of a public one. Encryption wraps the data in a protected tunnel. A worker at home can then reach the school LAN as if on site. The benefit is security and remote access. The limits are slower speed, because of the encryption, and a dependence on the public network under it.
 
 ### Worked example
@@ -62,6 +62,8 @@ Output:
 | 5000 metres | no test matches | 3, a WAN |
 
 kind starts at 3. Each test runs in order, and the first one that matches sets the kind. A link of 4 metres also passes the second test, so the order of the tests matters.
+
+A method that returns a boolean can return a test directly, as in `return encrypted && overPublic;`. The && joins 2 tests, and the result is true only when both are true. That is how isVpn needs both parts.
 
 ### Watch out
 

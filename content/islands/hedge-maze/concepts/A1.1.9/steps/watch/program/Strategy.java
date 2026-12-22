@@ -1,9 +1,10 @@
-// Index 0 is IaaS, 1 is PaaS and 2 is SaaS. A cloud stack has 4 layers, 0 to 3.
+// Service 1 is IaaS, 2 is PaaS and 3 is SaaS. A cloud stack has 4 layers, 0 to 3.
 // firstOwn is the lowest layer the customer manages. The provider manages the layers below it.
 int[] firstOwn = {1, 3, 4};
-for (int service = 0; service < 3; service++) {
-    int customerLayers = 4 - firstOwn[service];
-    int providerLayers = firstOwn[service];
+for (int service = 1; service <= 3; service++) {
+    // A list starts at entry 0, so service 1 reads entry 0.
+    int customerLayers = 4 - firstOwn[service - 1];
+    int providerLayers = firstOwn[service - 1];
     if (customerLayers > 0) {
         drone.plant(Crop.WHEAT);
     }

@@ -1,6 +1,7 @@
 {
   "id": "shared-nodes",
   "title": "Shared Nodes",
+  "goal": "Count what the working nodes still handle.",
   "ib": {
     "primary": "A2.1.2",
     "subskills": [

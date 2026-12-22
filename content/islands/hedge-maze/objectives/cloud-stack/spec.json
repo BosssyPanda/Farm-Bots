@@ -1,6 +1,7 @@
 {
   "id": "cloud-stack",
   "title": "Cloud Stack",
+  "goal": "Pick the cloud service that fits the control.",
   "ib": {
     "primary": "A1.1.9",
     "subskills": [

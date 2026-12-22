@@ -37,10 +37,10 @@ public class Example {
     public static void main(String[] args) {
         int[] firstOwn = {1, 3, 4};
         String[] name = {"IaaS", "PaaS", "SaaS"};
-        for (int service = 0; service < 3; service++) {
-            int customer = 4 - firstOwn[service];
-            int provider = firstOwn[service];
-            System.out.println(name[service] + ": customer " + customer + ", provider " + provider);
+        for (int service = 1; service <= 3; service++) {
+            int customer = 4 - firstOwn[service - 1];
+            int provider = firstOwn[service - 1];
+            System.out.println(name[service - 1] + ": customer " + customer + ", provider " + provider);
         }
     }
 }
@@ -62,7 +62,7 @@ SaaS: customer 0, provider 4
 | PaaS | 1 layer: application | 3 layers | Middle |
 | SaaS | 0 layers | All 4 layers | Lowest |
 
-firstOwn holds the lowest layer that the customer manages: 1, 3 and 4. The customer manages every layer from there up to layer 3, so the count is 4 minus firstOwn. The provider manages the layers below, so its count is firstOwn.
+Service numbers start at 1 and lists start at 0, so the code reads entry service - 1. firstOwn holds the lowest layer that the customer manages: 1, 3 and 4. The customer manages every layer from there up to layer 3, so the count is 4 minus firstOwn. The provider manages the layers below, so its count is firstOwn.
 
 ### Watch out
 

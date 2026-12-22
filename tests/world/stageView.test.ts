@@ -41,7 +41,7 @@ describe("stageViewFor", () => {
   });
 
   it.each(ISLAND_IDS)("draws island %s on /island/<id> once it is playable", (id) => {
-    const look = id === "home-farm" || id === "market-town" || id === "harbor-warehouse" ? "blocky" : "placeholder";
+    const look = id === "home-farm" || id === "market-town" || id === "harbor-warehouse" || id === "hedge-maze" ? "blocky" : "placeholder";
     expect(stageViewFor(`/island/${id}`, everyIslandPlayable)).toEqual({ kind: "island", id, look });
   });
 
@@ -51,7 +51,7 @@ describe("stageViewFor", () => {
   });
 
   it.each(ISLAND_IDS)("draws island %s on the private /dev/island/<id>, coming soon or not", (id) => {
-    const look = id === "home-farm" || id === "market-town" || id === "harbor-warehouse" ? "blocky" : "placeholder";
+    const look = id === "home-farm" || id === "market-town" || id === "harbor-warehouse" || id === "hedge-maze" ? "blocky" : "placeholder";
     expect(stageViewFor(`/dev/island/${id}`, PRODUCTION_OPEN)).toEqual({ kind: "island", id, look });
     expect(stageViewFor(`/dev/island/${id}`, () => false)).toEqual({ kind: "island", id, look });
   });

@@ -124,6 +124,13 @@ describe("blocky palette", () => {
         "container_oxblood",
         "egg_yolk",
         "fog",
+        "hedge_moon",
+        "leaf_moon",
+        "hedge_yew",
+        "marble",
+        "trail_amber",
+        "trail_violet",
+        "glass",
       ]
     `);
     expect(BLOCK_NAMES[0]).toBe("air");

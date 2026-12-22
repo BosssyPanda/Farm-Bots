@@ -130,6 +130,14 @@ export const PALETTE = {
   container_oxblood: { c: [0x8c3a32], mode: 'mix', vary: 0.03 },
   egg_yolk: { c: [0xf5c842], mode: 'mix', vary: 0.02 },
   fog: { c: [0xc9d6e0], mode: 'mix', vary: 0.02 },
+  // Hedge Maze (island 8), option B (look-samples commit 59f111a): the silver-blue hedges and the island brief's section 4 blocks.
+  hedge_moon: { c: [0x2f5a4a, 0x356350], mode: 'mix', vary: 0.05 },
+  leaf_moon: { c: [0x4b8a5f, 0x3f7a5f, 0x44835f], mode: 'mix', vary: 0.05 },
+  hedge_yew: { c: [0x2f5a2e, 0x386637], mode: 'mix', vary: 0.05 },
+  marble: { c: [0xe6e1d6, 0xdad5c9], mode: 'mix', vary: 0.02 },
+  trail_amber: { c: [0xf2a93b], mode: 'mix', vary: 0.02, emissive: 0.6, warm: 7 },
+  trail_violet: { c: [0x7b63b8], mode: 'mix', vary: 0.02, emissive: 1, cool: 3 },
+  glass: { c: [0xbfe3e0], mode: 'mix', vary: 0.02 },
 };
 
 export const BLOCK_NAMES = ['air', ...Object.keys(PALETTE)];

@@ -11,6 +11,7 @@ export type IslandBuilderLoader = () => Promise<IslandBuilder>;
 
 export const BLOCKY_BUILDER_LOADERS: Readonly<Partial<Record<IslandId, IslandBuilderLoader>>> = Object.freeze({
   "harbor-warehouse": () => import("./harbor-warehouse/blockyBuild").then((module) => module.buildHarborWarehouse),
+  "hedge-maze": () => import("./hedge-maze/blockyBuild").then((module) => module.buildHedgeMazeIsland),
   "home-farm": () => import("./home-farm/blockyBuild").then((module) => module.buildHomeFarm),
   "market-town": () => import("./market-town/blockyBuild").then((module) => module.buildMarketTown),
 });

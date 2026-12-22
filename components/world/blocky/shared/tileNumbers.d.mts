@@ -18,4 +18,4 @@ export interface FieldTile {
 }
 
 /** Pegs with the column and row numbers, and an orange frame with its pair on each asked tile; in metres, from the ground up. */
-export function buildFieldNumbers(field: NumberField, asked?: ReadonlyArray<FieldTile>): GeoBuilder;
+export function buildFieldNumbers(field: NumberField, asked?: ReadonlyArray<FieldTile>, glow?: number): GeoBuilder;

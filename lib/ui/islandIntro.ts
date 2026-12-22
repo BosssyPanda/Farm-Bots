@@ -3,6 +3,8 @@
  * superseding the title's 3-screen welcome of lines 167 and 168). The words are per island; only Home Farm has
  * them so far. "Seen" is kept per island under its own key, beside the save.
  */
+import { readBasicsState, type BasicsStatus } from "./basics/progress";
+
 /** APPROVED (founder answer line 177, as written): Home Farm's intro, one screen per line. */
 export const ISLAND_INTROS: Readonly<Partial<Record<string, readonly string[]>>> = {
   "home-farm": [
@@ -12,6 +14,21 @@ export const ISLAND_INTROS: Readonly<Partial<Record<string, readonly string[]>>>
     "Press Run and I follow your lines in order, from the top down. Ready? Let's plant your first field.",
   ],
 };
+
+/**
+ * The shorter hello for a player who finished the Basics tutorial (words.json homeFarmGreeting.proposedAfterTutorial;
+ * a test pins it to that file). A player who skipped the tutorial, or never opened it, gets the four lines above.
+ */
+export const HOME_FARM_AFTER_BASICS: readonly string[] = [
+  "Welcome to Home Farm! These fields are empty. I can move, plant and harvest, but only when someone tells me how.",
+  "In code, my name is drone. Press Run and I follow your lines in order, from the top down. Ready? Let's plant your first field.",
+];
+
+/** The lines an island greets with: Home Farm's shorter hello after a finished Basics tutorial, else its four lines. */
+export function introLinesFor(islandId: string, basicsStatus: BasicsStatus = readBasicsState().status): readonly string[] | undefined {
+  if (islandId === "home-farm" && basicsStatus === "done") return HOME_FARM_AFTER_BASICS;
+  return ISLAND_INTROS[islandId];
+}
 
 /** APPROVED (founder answer line 168): the buttons, kept for the island intro. "Bossy" names the speaker. */
 export const INTRO_COPY = { speaker: "Bossy", next: "Next", start: "Start", skip: "Skip" } as const;

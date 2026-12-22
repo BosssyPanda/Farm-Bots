@@ -1,4 +1,4 @@
-// Ported as written from the founder-approved look sample (look-samples commit 6362a5d, blocky/grid.js). Changes: D0, D8. To re-sync: copy the file again and re-apply the named changes.
+// Ported as written from the founder-approved look sample (look-samples commit 6362a5d, blocky/grid.js). Changes: D0, D8, D25. To re-sync: copy the file again and re-apply the named changes.
 // The block world, without any drawing code (it runs in the browser and in the Node preview tool).
 // One block is HALF A METRE. Every block is one plain colour; neighbours differ by a shade, and patterns
 // (roof courses, wall boards, field furrows) come from which shade each block picks.
@@ -120,6 +120,21 @@ export const PALETTE = {
   hair_dark: { c: [0x2f2622], mode: 'mix', vary: 0.03 },
   hair_brown: { c: [0x7a4e2c], mode: 'mix', vary: 0.03 },
   hair_grey: { c: [0xb9b4ad], mode: 'mix', vary: 0.03 },
+  // D25: Archive Tower's colours (look-samples commit 8a8aeba), appended after every earlier entry so no index changes. egg_yolk is Harbor Warehouse's (the owl's eyes use it).
+  egg_yolk: { c: [0xf5c842], mode: 'mix', vary: 0.02 },
+  ink_blue: { c: [0x2b3a6b, 0x32447a], mode: 'mix', vary: 0.03 },
+  ink_glint: { c: [0x5a74b8], mode: 'mix', vary: 0.03 },
+  parchment: { c: [0xead9ae, 0xe2cf9e], mode: 'mix', vary: 0.03 },
+  oxblood: { c: [0x7e2d3b, 0x8e3646], mode: 'mix', vary: 0.03 },
+  patina: { c: [0x3f8f85, 0x4ba196, 0x357e75], mode: 'mix', vary: 0.03 },
+  ginkgo_gold: { c: [0xe6b93c, 0xf2d060, 0xd4a52e], mode: 'mix', vary: 0.04 },
+  ginkgo_deep: { c: [0xc98e2a, 0xb87e24, 0xd49a30], mode: 'mix', vary: 0.04 },
+  cypress: { c: [0x3e6b45, 0x35593a], mode: 'mix', vary: 0.05 },
+  book_green: { c: [0x3f6b52], mode: 'mix', vary: 0.03 },
+  book_blue: { c: [0x3c5e8f], mode: 'mix', vary: 0.03 },
+  glow_teal: { c: [0x8fe0c8], mode: 'mix', vary: 0, emissive: 1, warm: 6 },
+  glow_amber: { c: [0xffc15a], mode: 'mix', vary: 0, emissive: 1, warm: 12 },
+  strata_slate: { c: [0x46536b, 0x4d5a74, 0x3f4b63], mode: 'mix', vary: 0.04 },
 };
 
 export const BLOCK_NAMES = ['air', ...Object.keys(PALETTE)];

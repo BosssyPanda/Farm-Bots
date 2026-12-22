@@ -64,6 +64,29 @@ export const PRESETS = {
     emissive: 3.4, lamps: 1.7, stars: 1, night: 1,
     water: 0x7088cc, exposure: 1.1, disc: 0xdfe8ff, discPower: 3.2,
   },
+  // D20: Hedge Maze's two lights (look-samples commit 59f111a, shared/timeofday.js). verdant is its "Dusk": a violet sky that warms to
+  // gold at the horizon, the sun a gold coin low in the west, every lamp lit. silver is its opening light, "Moonlit": a near-black indigo
+  // sky, a bright square moon, silver-blue light, every lamp warm, stars out.
+  verdant: {
+    keyAz: -100, keyEl: 20, discAz: -148, discEl: 2.2, moon: 0,
+    sun: 0xffb85c, sunPower: 2.6,
+    hemiSky: 0x9cc8c0, hemiGround: 0x4a3c22, hemiPower: 0.95,
+    skyTop: 0x5b4b8a, skyMid: 0xb06fa0, skyHorizon: 0xf2b872, skyDeep: 0x2a2056, skyGlow: 0xffc86a, glowPower: 1.0,
+    fog: 0xa87db2, fogNear: 170, fogFar: 720,
+    cloud: 0xe8b4d0, cloudGlow: 0x6c4f98,
+    emissive: 2.6, lamps: 1.1, stars: 0.25, night: 0.5,
+    water: 0xd8ecc8, exposure: 1.05, disc: 0xffd470, discPower: 5.0,
+  },
+  silver: {
+    keyAz: 42, keyEl: 46, discAz: -158, discEl: 7, moon: 1,
+    sun: 0xaec6f5, sunPower: 1.7,
+    hemiSky: 0x5a78c0, hemiGround: 0x1c2640, hemiPower: 1.0,
+    skyTop: 0x050a1c, skyMid: 0x0e1f48, skyHorizon: 0x2f5f86, skyDeep: 0x050914, skyGlow: 0xa9c8ff, glowPower: 0.55,
+    fog: 0x1a3358, fogNear: 160, fogFar: 700,
+    cloud: 0x5d72a4, cloudGlow: 0x1c2850,
+    emissive: 3.4, lamps: 1.8, stars: 1, night: 1,
+    water: 0x93a9e0, exposure: 1.1, disc: 0xe8f0ff, discPower: 3.6,
+  },
 };
 
 const COLOR_KEYS = ['sun', 'hemiSky', 'hemiGround', 'skyTop', 'skyMid', 'skyHorizon', 'skyDeep', 'skyGlow', 'fog', 'cloud', 'cloudGlow', 'water', 'disc'];

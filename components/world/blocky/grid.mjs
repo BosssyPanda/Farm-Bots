@@ -120,6 +120,16 @@ export const PALETTE = {
   hair_dark: { c: [0x2f2622], mode: 'mix', vary: 0.03 },
   hair_brown: { c: [0x7a4e2c], mode: 'mix', vary: 0.03 },
   hair_grey: { c: [0xb9b4ad], mode: 'mix', vary: 0.03 },
+  // Hedge Maze (island 8), option B (look-samples commit 59f111a): the silver-blue hedges and the island brief's section 4 blocks.
+  hedge_moon: { c: [0x2f5a4a, 0x356350], mode: 'mix', vary: 0.05 },
+  leaf_moon: { c: [0x4b8a5f, 0x3f7a5f, 0x44835f], mode: 'mix', vary: 0.05 },
+  hedge_yew: { c: [0x2f5a2e, 0x386637], mode: 'mix', vary: 0.05 },
+  marble: { c: [0xe6e1d6, 0xdad5c9], mode: 'mix', vary: 0.02 },
+  trail_amber: { c: [0xf2a93b], mode: 'mix', vary: 0.02, emissive: 0.6, warm: 7 },
+  trail_violet: { c: [0x7b63b8], mode: 'mix', vary: 0.02, emissive: 1, cool: 3 },
+  glass: { c: [0xbfe3e0], mode: 'mix', vary: 0.02 },
+  // The glasshouse's sill: Harbor Warehouse's pier_stone, same value (look-samples grid.js).
+  pier_stone: { c: [0x7c8791, 0x8a949d], mode: 'mix', vary: 0.04 },
 };
 
 export const BLOCK_NAMES = ['air', ...Object.keys(PALETTE)];

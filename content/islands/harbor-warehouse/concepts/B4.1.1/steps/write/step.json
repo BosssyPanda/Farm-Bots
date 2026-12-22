@@ -1,0 +1,35 @@
+{
+  "id": "B4.1.1/write",
+  "kind": "write",
+  "concept": "B4.1.1",
+  "title": "Guard the Remove",
+  "wrapper": "none",
+  "goal": "takeOut returns -1 when no crate carries the label. Otherwise it takes 1 crate out and returns the total of the labels left. Write the if block, 3 lines at most, for the -1 case.",
+  "hints": [
+    "indexOf returns -1 when no crate carries the label. Test index against -1 before remove runs, and return the value the goal names.",
+    "Write an if. Its test compares index with -1. Inside its braces, return -1, so the method stops before remove runs.",
+    "if (index == ________) {\n    return ________;\n}"
+  ],
+  "features": [],
+  "maxLines": 3,
+  "compare": { "ops": "equal", "position": false, "ticks": false },
+  "cases": {
+    "call": {
+      "method": "takeOut",
+      "params": ["int[]", "int"],
+      "returns": "int",
+      "args": [
+        { "kind": "int[]", "length": [6, 8], "min": 1, "max": 6 },
+        { "kind": "int", "min": 7, "max": 9 }
+      ]
+    },
+    "plot": { "width": 5, "height": 1 },
+    "tickLimit": 600,
+    "pinned": {
+      "2": { "args": [[4, 2, 5, 1, 3, 6], 3] }
+    }
+  },
+  "fakes": [
+    { "name": "returns-zero", "why": "Returns 0 when no crate carries the label, but the method must return -1.", "fails": "matches-goal" }
+  ]
+}

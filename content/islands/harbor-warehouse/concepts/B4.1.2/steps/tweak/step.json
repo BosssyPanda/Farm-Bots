@@ -1,0 +1,21 @@
+{
+  "id": "B4.1.2/tweak",
+  "kind": "tweak",
+  "concept": "B4.1.2",
+  "title": "Walk to the Value",
+  "wrapper": "none",
+  "goal": "Bossy starts at (0, 0) and moves east 1 tile for each link he follows. This code plants corn on (1, 0). Change 1 number so the corn lands on (2, 0).",
+  "hints": [
+    "Read the linked list drawn in the comment. The while line stops at the first node whose value equals the number. Count the links from head to the node you want."
+  ],
+  "features": [],
+  "compare": { "ops": "equal", "position": false, "ticks": false },
+  "cases": {
+    "call": { "run": true },
+    "plot": { "width": 5, "height": 1 },
+    "tickLimit": 600
+  },
+  "fakes": [
+    { "name": "stops-at-head", "why": "Uses the value of the first node, so the loop never runs and Bossy never moves.", "fails": "matches-goal" }
+  ]
+}

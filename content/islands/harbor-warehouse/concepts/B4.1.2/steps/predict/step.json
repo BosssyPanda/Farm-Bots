@@ -1,0 +1,46 @@
+{
+  "id": "B4.1.2/predict",
+  "kind": "predict",
+  "concept": "B4.1.2",
+  "title": "Skip a Node",
+  "wrapper": "none",
+  "goal": "This code builds the linked list 3, 5, 8, then changes 1 link. The variables previous and current each refer to a node.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "check",
+    "params": [],
+    "returns": "int",
+    "args": []
+  },
+  "question": {
+    "text": "What does check return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "3",
+        "value": 3,
+        "slip": "That is the value of head. The return line reads head.next, the node after head."
+      },
+      {
+        "text": "5",
+        "value": 5,
+        "slip": "That node was after head before the change. previous.next now refers to the node after current."
+      },
+      {
+        "text": "16",
+        "value": 16,
+        "slip": "That adds all 3 values. The return line reads the value of 1 node."
+      },
+      {
+        "text": "8",
+        "value": 8
+      }
+    ]
+  }
+}

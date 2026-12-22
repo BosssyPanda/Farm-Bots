@@ -1,0 +1,9 @@
+{
+  "id": "B4.1.2/watch",
+  "kind": "watch",
+  "concept": "B4.1.2",
+  "title": "Follow the Links",
+  "wrapper": "none",
+  "goal": "Watch Bossy start at (0, 0). The comments draw a linked list: 3 nodes, each with a value and a reference to the next node. Bossy follows the links from head to the last node, then plants wheat.",
+  "field": { "width": 5, "height": 1 }
+}

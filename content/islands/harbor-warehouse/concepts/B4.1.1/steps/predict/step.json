@@ -1,0 +1,21 @@
+{
+  "id": "B4.1.1/predict",
+  "kind": "predict",
+  "concept": "B4.1.1",
+  "title": "Count the Crates",
+  "wrapper": "none",
+  "goal": "The farm calls the method check. This Bag has the operations add and count. Its data structure is a table of counts, not a list.",
+  "field": { "width": 5, "height": 1 },
+  "call": { "method": "check", "params": [], "returns": "int", "args": [] },
+  "question": {
+    "text": "What does check return?",
+    "form": "choices",
+    "measure": { "kind": "returns" },
+    "choices": [
+      { "text": "1", "value": 1, "slip": "A bag keeps repeats. Each add puts 1 more crate in, so label 4 added twice counts more than 1." },
+      { "text": "2", "value": 2 },
+      { "text": "3", "value": 3, "slip": "That is how many crates are in the whole bag. count(4) counts only the crates labelled 4." },
+      { "text": "4", "value": 4, "slip": "That is the label. count returns how many crates carry the label, not the label itself." }
+    ]
+  }
+}

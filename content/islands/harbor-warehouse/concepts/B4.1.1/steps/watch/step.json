@@ -1,0 +1,9 @@
+{
+  "id": "B4.1.1/watch",
+  "kind": "watch",
+  "concept": "B4.1.1",
+  "title": "Meet the Bag",
+  "wrapper": "none",
+  "goal": "Watch Bossy start at (0, 0). Bag is an abstract data type (ADT): code outside Bag uses only its operations, add and size. Its data structure, how it stores the crates, is private. Bossy moves 1 tile per crate.",
+  "field": { "width": 6, "height": 1 }
+}

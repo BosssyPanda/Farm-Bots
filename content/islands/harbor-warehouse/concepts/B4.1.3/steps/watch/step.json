@@ -1,0 +1,12 @@
+{
+  "id": "B4.1.3/watch",
+  "kind": "watch",
+  "concept": "B4.1.3",
+  "title": "Round the Ring",
+  "wrapper": "none",
+  "goal": "Watch Bossy start at (0, 0). The comment draws a circular doubly linked list, a ring: each node has next and prev links, and the last node links back to the first. Bossy follows next 4 times.",
+  "field": {
+    "width": 6,
+    "height": 1
+  }
+}

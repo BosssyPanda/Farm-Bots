@@ -1,0 +1,52 @@
+{
+  "id": "B4.1.2/write",
+  "kind": "write",
+  "concept": "B4.1.2",
+  "title": "Reach the Last Node",
+  "wrapper": "none",
+  "goal": "The method last returns the value of the last node. Each new value goes in front. Write the loop, 3 lines at most, that moves current to the last node. The last node's next is null.",
+  "hints": [
+    "The last node is the one whose next is null. The loop must stop on that node, not after it. The first step's loop did the same: look at its test.",
+    "Use a while loop that keeps going while current.next is not null. In its braces, move current to the node after it.",
+    "while (current.________ != null) {\n    current = current.________;\n}"
+  ],
+  "features": [],
+  "maxLines": 3,
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "last",
+      "params": [
+        "int[]"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int[]",
+          "length": [
+            3,
+            6
+          ],
+          "min": 1,
+          "max": 9999
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  },
+  "fakes": [
+    {
+      "name": "hops-once",
+      "why": "Uses if, not while, so current moves 1 node only and ends on the second node from the end.",
+      "fails": "matches-goal"
+    }
+  ]
+}

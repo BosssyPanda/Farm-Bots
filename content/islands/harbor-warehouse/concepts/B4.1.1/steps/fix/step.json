@@ -1,0 +1,37 @@
+{
+  "id": "B4.1.1/fix",
+  "kind": "fix",
+  "concept": "B4.1.1",
+  "title": "Remove the Right Crate",
+  "wrapper": "none",
+  "goal": "takeOut takes 1 crate with the given label out of a list, then returns the total of the labels left. It has 1 bug. Find it and fix it. The line with indexOf is correct.",
+  "symptom": "The total is wrong. A crate with a different label is taken out, not the crate with the given label.",
+  "hints": [
+    "Trace takeOut with the labels 4, 2, 5, 1, 3, 6 and the label 3. What index does indexOf find? Which line uses the label where an index belongs?",
+    "crates.remove(x) with an int x takes out the crate at index x, not the crate labelled x. indexOf already gave the index and stored it in index. Use index.",
+    "crates.remove(________);"
+  ],
+  "bugLines": [11],
+  "features": [],
+  "compare": { "ops": "equal", "position": false, "ticks": false },
+  "cases": {
+    "call": {
+      "method": "takeOut",
+      "params": ["int[]", "int"],
+      "returns": "int",
+      "args": [
+        { "kind": "int[]", "length": [6, 8], "min": 1, "max": 6 },
+        { "kind": "int", "min": 1, "max": 6 }
+      ]
+    },
+    "plot": { "width": 5, "height": 1 },
+    "tickLimit": 600,
+    "pinned": {
+      "1": { "args": [[4, 2, 5, 1, 3, 6], 3] },
+      "2": { "args": [[6, 1, 4, 2, 5, 3, 1], 5] }
+    }
+  },
+  "fakes": [
+    { "name": "removes-the-first", "why": "Always takes out the crate at index 0, whatever its label.", "fails": "matches-goal" }
+  ]
+}

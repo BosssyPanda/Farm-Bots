@@ -1,0 +1,42 @@
+{
+  "id": "B4.1.1/tweak",
+  "kind": "tweak",
+  "concept": "B4.1.1",
+  "title": "Change the Inside",
+  "wrapper": "none",
+  "goal": "Bossy starts at (0, 0). Strategy adds 3 crates, then moves 1 tile for each crate. count returns the number of crates. The corn lands on (6, 0). Change 1 number in Bag so it lands on (3, 0).",
+  "hints": [
+    "Strategy adds 3 crates, so count(5) should be 3. Look at the line inside add: how much does 1 add put on the count?"
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "run": true
+    },
+    "plot": {
+      "width": [
+        8,
+        10
+      ],
+      "height": 1
+    },
+    "tickLimit": 600
+  },
+  "fakes": [
+    {
+      "name": "adds-nothing",
+      "why": "Adds 0 on each add, so count stays 0 and Bossy never moves.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "takes-one-away",
+      "why": "Adds -1 on each add, so count is below 0 and Bossy never moves.",
+      "fails": "matches-goal"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "id": "A1.3.2/watch",
+  "kind": "watch",
+  "concept": "A1.3.2",
+  "title": "Find a Hole",
+  "wrapper": "strategy-body",
+  "goal": "Watch Bossy from (0, 0). A program needs 4 units of memory. Bossy checks each free hole in order and plants wheat on the first hole that is big enough.",
+  "field": {
+    "width": 4,
+    "height": 1
+  }
+}

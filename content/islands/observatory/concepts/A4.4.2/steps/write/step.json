@@ -4,11 +4,11 @@
   "concept": "A4.4.2",
   "title": "Grow the Users",
   "wrapper": "none",
-  "goal": "The method yearsToReview counts the years until the users pass reviewAt. Write 2 lines inside the loop: add growth to users, and add 1 to years.",
+  "goal": "The method yearsToReview counts the years until the users pass reviewAt. Write a for loop of 3 lines. It starts at users, adds growth each round and counts 1 year per round.",
   "hints": [
-    "Each round of the loop is 1 year. 2 things change in a year: the users and the number of years.",
-    "Add growth to users and add 1 to years. Without a change in users, the loop would never end.",
-    "users = users ________ growth;\nyears++;"
+    "Each round of the loop is 1 year. The loop variable holds the users of that year, and years counts the rounds.",
+    "Start now at users, continue while now is at most reviewAt, and add growth to now after each round. The body adds 1 to years.",
+    "for (int now = users; now ________ reviewAt; now = now + growth) {\n    years++;\n}"
   ],
   "features": [],
   "maxLines": 3,
@@ -52,8 +52,13 @@
   },
   "fakes": [
     {
+      "name": "never-counts",
+      "why": "Adds growth to users but never adds 1 to years, so it always returns 0.",
+      "fails": "matches-goal"
+    },
+    {
       "name": "forgets-the-users",
-      "why": "Counts the years but never adds growth to users, so the loop never ends and the run stops on the tick limit.",
+      "why": "Counts the years from 0 users and ignores the users the technology has now.",
       "fails": "matches-goal"
     }
   ]

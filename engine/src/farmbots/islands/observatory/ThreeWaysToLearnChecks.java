@@ -41,6 +41,24 @@ public final class ThreeWaysToLearnChecks implements ObjectiveChecks {
         return near;
     }
 
+    /** Draws a size 0 to 40 that differs from the sizes before place i, so no size is there twice. */
+    private static int nextNew(CaseRng rng, int[] size, int i) {
+        int value = rng.nextInt(0, 41);
+        boolean again = true;
+        while (again) {
+            again = false;
+            for (int j = 0; j < i; j++) {
+                if (size[j] == value) {
+                    again = true;
+                }
+            }
+            if (again) {
+                value = rng.nextInt(0, 41);
+            }
+        }
+        return value;
+    }
+
     /** Whether 2 examples are equally close to newSize (then no single closest example exists). */
     private static boolean tied(int[] size, int newSize) {
         int best = Math.abs(size[closest(size, newSize)] - newSize);
@@ -104,7 +122,7 @@ public final class ThreeWaysToLearnChecks implements ObjectiveChecks {
             int[] size = new int[length];
             int[] label = new int[length];
             for (int i = 0; i < length; i++) {
-                size[i] = rng.nextInt(0, 41);
+                size[i] = nextNew(rng, size, i);
                 label[i] = rng.nextInt(0, 3);
             }
             int newSize = rng.nextInt(0, 41);

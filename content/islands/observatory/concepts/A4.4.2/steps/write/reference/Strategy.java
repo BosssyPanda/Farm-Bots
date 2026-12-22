@@ -3,12 +3,11 @@ public class Strategy {
     // Each year it gains growth users. Then its guidelines must be reassessed.
     public int yearsToReview(int users, int growth, int reviewAt) {
         int years = 0;
-        while (users <= reviewAt) {
-            //<edit>
-            users = users + growth;
+        //<edit>
+        for (int now = users; now <= reviewAt; now = now + growth) {
             years++;
-            //</edit>
         }
+        //</edit>
         return years;
     }
 }

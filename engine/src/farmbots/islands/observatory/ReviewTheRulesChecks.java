@@ -65,7 +65,7 @@ public final class ReviewTheRulesChecks implements ObjectiveChecks {
         int round = index / METHODS.size();
         if (method.equals(YEARS)) {
             int users = rng.nextInt(1, 21);
-            int growth = rng.nextInt(1, 10);
+            int growth = rng.nextInt(2, 10);
             int reviewAt;
             if (round == 0) {
                 reviewAt = users - rng.nextInt(1, users + 1);

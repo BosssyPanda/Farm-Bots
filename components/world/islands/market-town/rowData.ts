@@ -85,7 +85,7 @@ export function fitsRow(values: ReadonlyArray<number>): boolean {
 export function heightsOf(values: ReadonlyArray<number>): number[] {
   const low = Math.min(...values);
   const high = Math.max(...values);
-  if (high === low) return values.map(() => Math.round((MIN_BLOCKS + MAX_BLOCKS) / 2));
+  if (high === low) return values.map(() => Math.floor((MIN_BLOCKS + MAX_BLOCKS) / 2));
   return values.map((v) => MIN_BLOCKS + Math.round(((v - low) / (high - low)) * (MAX_BLOCKS - MIN_BLOCKS)));
 }
 

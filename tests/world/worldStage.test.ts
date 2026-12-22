@@ -150,9 +150,9 @@ describe("WorldStage: one canvas for the World Map and the islands", () => {
 
   it("mounts each island's contents fresh, in the same canvas: Home Farm in its block look, the rest as stand-ins", () => {
     const { go } = stageAt("/dev/island/home-farm");
-    go("/dev/island/market-town");
+    go("/dev/island/harbor-warehouse");
     go("/dev/island/home-farm");
-    expect(probe.islandMounts).toEqual(["blocky:home-farm", "market-town", "blocky:home-farm"]);
+    expect(probe.islandMounts).toEqual(["blocky:home-farm", "harbor-warehouse", "blocky:home-farm"]);
     expect(probe.canvasMounts).toBe(1);
   });
 
@@ -181,11 +181,11 @@ describe("WorldStage: one canvas for the World Map and the islands", () => {
 
   it("makes an island a focusable application, busy until it is drawn, with the run phase and insets", () => {
     probe.runPhase = "waiting" satisfies RunPhase;
-    stageAt("/dev/island/market-town");
-    const region = screen.getByRole("application", { name: islandSceneLabel("Market Town") });
+    stageAt("/dev/island/harbor-warehouse");
+    const region = screen.getByRole("application", { name: islandSceneLabel("Harbor Warehouse") });
     expect(region).toHaveAttribute("tabindex", "0");
     expect(region).toHaveAttribute("aria-busy", "false");
-    expect(islandProps()).toMatchObject({ islandId: "market-town", runPhase: "waiting", insets: NO_INSETS });
+    expect(islandProps()).toMatchObject({ islandId: "harbor-warehouse", runPhase: "waiting", insets: NO_INSETS });
   });
 
   it("draws Home Farm's approved block look on /dev/island/home-farm, framed clear of the kit's right inset", () => {
@@ -210,7 +210,7 @@ describe("WorldStage replays a reply only on its own island", () => {
 
   it("shows another island's empty start, and the map's, without playing anything", () => {
     probe.replay = { run: realHarvestRun(), islandId: "home-farm", key: "reply-1", autoplay: true } satisfies StageReplay;
-    const { go } = stageAt("/dev/island/market-town");
+    const { go } = stageAt("/dev/island/harbor-warehouse");
     expect(islandProps().replay.clock.frameCount).toBe(0);
     expect(islandProps().replay.clock.plot).toEqual({ width: FREE_PLOT_START.width, height: FREE_PLOT_START.height });
     expect(usePlaybackStore.getState().playing).toBe(false);

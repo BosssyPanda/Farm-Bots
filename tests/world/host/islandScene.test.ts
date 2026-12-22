@@ -4,6 +4,7 @@ import { IslandSceneError, checkIslandScene, type IslandScene } from "@/componen
 import { BLOCKY_BUILDERS } from "@/components/world/islands/blockyBuilders";
 import { BLOCKY_SCENES, blockySceneOf } from "@/components/world/islands/blockyScenes";
 import { HOME_FARM_SCENE } from "@/components/world/islands/home-farm/blockyScene";
+import { MARKET_TOWN_SCENE } from "@/components/world/islands/market-town/blockyScene";
 import { ISLAND_IDS } from "@/components/world/islands/registry";
 import type { SkyTime } from "@/lib/stores/sky";
 
@@ -15,6 +16,9 @@ const BAD_SCENES: ReadonlyArray<readonly [string, IslandScene, RegExp]> = [
   ["a repeated preset", withSky({ order: ["golden", "golden"] }), /repeats/],
   ["an opening the cycle never reaches", withSky({ opening: "night", order: ["golden", "day"] }), /never reaches/],
   ["an unknown time of day", withSky({ order: ["golden", "noon" as SkyTime] }), /unknown times of day noon/],
+  ["a screen whose first time is not the opening light", { ...MARKET_TOWN_SCENE, screen: { ...MARKET_TOWN_SCENE.screen!, times: [{ value: "day", label: "Day" }] } }, /first time of day must be its opening light/],
+  ["an empty screen text", { ...MARKET_TOWN_SCENE, screen: { ...MARKET_TOWN_SCENE.screen!, hint: " " } }, /"hint" is empty/],
+  ["a camera tour naming a pose it has not got", { ...MARKET_TOWN_SCENE, camera: { ...MARKET_TOWN_SCENE.camera!, tour: ["hero", "windmill"] } }, /poses it has not got: windmill/],
   ["no world loader", { ...HOME_FARM_SCENE, world: undefined as unknown as IslandScene["world"] }, /no world loader/],
 ];
 
@@ -28,7 +32,17 @@ describe("island scenes: islands as data for the blocky host", () => {
 
   it("looks islands up by id and refuses one without an approved block look", () => {
     expect(blockySceneOf("home-farm")).toBe(HOME_FARM_SCENE);
-    expect(() => blockySceneOf("market-town")).toThrow(/market-town/);
+    expect(blockySceneOf("market-town")).toBe(MARKET_TOWN_SCENE);
+    expect(() => blockySceneOf("harbor-warehouse")).toThrow(/harbor-warehouse/);
+  });
+
+  it("holds Market Town's sample values: opens in the morning light, cycles morning, day, dusk, night, has its own camera and words", () => {
+    const { id, sky, camera, screen } = MARKET_TOWN_SCENE;
+    expect({ id, sky }).toEqual({ id: "market-town", sky: { opening: "morning", order: ["morning", "day", "dusk", "night"] } });
+    expect(camera?.tour).toEqual(["hero", "tower", "field", "canal", "under", "wide", "hero"]);
+    expect(screen?.name).toBe("Market Town");
+    expect(screen?.times.map((time) => time.value)).toEqual(["morning", "day", "dusk", "night"]);
+    expect(checkIslandScene(MARKET_TOWN_SCENE)).toBe(MARKET_TOWN_SCENE);
   });
 
   it("keeps the page's scenes and the worker's builds in step, each under a real island id", () => {
@@ -43,6 +57,6 @@ describe("island scenes: islands as data for the blocky host", () => {
   it.each(BAD_SCENES)("refuses %s, naming the island", (_case, scene, problem) => {
     expect(() => checkIslandScene(scene)).toThrow(IslandSceneError);
     expect(() => checkIslandScene(scene)).toThrow(problem);
-    expect(() => checkIslandScene(scene)).toThrow(/island "home-farm"/);
+    expect(() => checkIslandScene(scene)).toThrow(new RegExp(`island "${scene.id}"`));
   });
 });

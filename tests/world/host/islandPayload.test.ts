@@ -54,7 +54,7 @@ describe("buildIslandPayload: what the island worker sends back (real build, loo
   });
 
   it("refuses an island that has no block build yet", () => {
-    expect(() => buildIslandPayload({ ...request, islandId: "market-town" }, BLOCKY_BUILDERS)).toThrow(/market-town/);
+    expect(() => buildIslandPayload({ ...request, islandId: "harbor-warehouse" }, BLOCKY_BUILDERS)).toThrow(/harbor-warehouse/);
   });
 
   it("is what the worker's registry builds for home-farm", () => {

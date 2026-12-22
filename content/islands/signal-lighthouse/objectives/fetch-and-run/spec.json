@@ -1,6 +1,7 @@
 {
   "id": "fetch-and-run",
   "title": "Fetch and Run",
+  "goal": "Fetch, decode and execute a small program.",
   "ib": {
     "primary": "A1.1.5",
     "subskills": [

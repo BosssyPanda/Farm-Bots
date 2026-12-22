@@ -1,6 +1,7 @@
 {
   "id": "backup-drives",
   "title": "Backup Drives",
+  "goal": "Fit the files on the drives and time a copy.",
   "ib": {
     "primary": "A1.1.7",
     "subskills": [

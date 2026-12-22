@@ -1,6 +1,7 @@
 {
   "id": "pixel-crew",
   "title": "Pixel Crew",
+  "goal": "Count the rounds a GPU needs for a picture.",
   "ib": {
     "primary": "A1.1.2",
     "subskills": [

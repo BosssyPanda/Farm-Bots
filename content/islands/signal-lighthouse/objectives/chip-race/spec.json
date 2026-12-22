@@ -1,6 +1,7 @@
 {
   "id": "chip-race",
   "title": "Chip Race",
+  "goal": "Find out which chip finishes a job first.",
   "ib": {
     "primary": "A1.1.3",
     "subskills": [

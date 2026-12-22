@@ -1,6 +1,7 @@
 {
   "id": "assembly-line",
   "title": "Assembly Line",
+  "goal": "Count the cycles with and without a pipeline.",
   "ib": {
     "primary": "A1.1.6",
     "subskills": [

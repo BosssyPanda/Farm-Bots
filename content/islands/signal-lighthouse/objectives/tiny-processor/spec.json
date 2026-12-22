@@ -1,6 +1,7 @@
 {
   "id": "tiny-processor",
   "title": "Tiny Processor",
+  "goal": "Run a program on a tiny CPU.",
   "ib": {
     "primary": "A1.1.1",
     "subskills": [

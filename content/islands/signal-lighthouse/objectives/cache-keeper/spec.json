@@ -1,6 +1,7 @@
 {
   "id": "cache-keeper",
   "title": "Cache Keeper",
+  "goal": "Count the hits and misses of a small cache.",
   "ib": {
     "primary": "A1.1.4",
     "subskills": [

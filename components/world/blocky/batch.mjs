@@ -7,7 +7,6 @@
 import * as THREE from 'three';
 
 const HIDDEN_LAYER = 31;
-const ZERO = new THREE.Matrix4().makeScale(0, 0, 0);
 
 const shownInHierarchy = (object) => {
   for (let o = object; o; o = o.parent) if (!o.visible) return false;

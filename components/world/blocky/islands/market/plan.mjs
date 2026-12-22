@@ -1,4 +1,4 @@
-// Ported as written from the founder-approved look sample (look-samples commit 3541bc7, blocky/islands/market/plan.js). Changes: D0. To re-sync: copy the file again and re-apply the named changes.
+// Ported as written from the founder-approved look sample (look-samples commit 3541bc7, blocky/islands/market/plan.js). Changes: D0. D19 (unused names removed for lint, no change in behaviour). To re-sync: copy the file again and re-apply the named changes.
 // Market Town (island 2), the ground plan: landmass, paving, canal, and every building placed where the brief says.
 // Layout follows ../../../../islands/market-town-brief.md section 3 (metres there, blocks here: multiply by 2).
 // One block = half a metre. +z is SOUTH (toward the camera), +x is EAST, y = 0 is the first course above the ground.
@@ -14,7 +14,7 @@
 // Footprint convention for the boxes: a w x d footprint centred on at covers cells at.x - floor(w/2) .. at.x + w - 1 - floor(w/2)
 // and the same in z, exactly as the building scripts do.
 
-import { B, bakeLight } from '../../grid.mjs';
+import { bakeLight } from '../../grid.mjs';
 import { createIslandWorld, buildLandmass, paveRect, pavePath, paveBorder, carveCanal, scatterTufts, countObstacles } from '../../land.mjs';
 import * as trees from '../../buildings/trees.mjs';
 import * as props from '../../buildings/props.mjs';
@@ -167,7 +167,7 @@ export function buildIsland(parts = {}) {
   SITE.archBridges.forEach((m) => piece('kit', 'archBridge', m, { canal: false }));
   piece('kit', 'binSilo', SITE.binSilo.m);
   SITE.berryBeds.forEach((m) => piece('props', 'berryBed', m));
-  SITE.flowerStrips.forEach((m, i) => piece('props', 'flowerStrip', m, { pennant: true }));
+  SITE.flowerStrips.forEach((m) => piece('props', 'flowerStrip', m, { pennant: true }));
   piece('props', 'rimCrane', SITE.rimCrane);
 
   // ------------------------------------------------------------ greenery: bushes, flower patches, tufts

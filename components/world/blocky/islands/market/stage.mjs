@@ -20,13 +20,6 @@ const toGeo = (boxes) => {
   for (const [x0, y0, z0, x1, y1, z1, colour] of boxes) b.box(x0, y0, z0, x1, y1, z1, Array.isArray(colour) ? colour.map(lin) : colour);
   return b.build();
 };
-const mesh = (boxes, material, shadow = true) => {
-  const m = new THREE.Mesh(toGeo(boxes), material);
-  m.castShadow = shadow;
-  m.receiveShadow = true;
-  m.userData.noPick = true;
-  return m;
-};
 
 // D17: one geometry per shape. A stack's crates depend on its height only, a plate's digits on its number only.
 const shapeCache = new Map();

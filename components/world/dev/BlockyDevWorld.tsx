@@ -94,7 +94,7 @@ export function BlockyDevWorld({ runs = [] }: { readonly runs?: ReadonlyArray<De
   const fixtures = islandId === "market-town" ? runs : [];
   const [player, setPlayer] = useState<DevRunPlayer | null>(null);
   const playerRef = useRef<DevRunPlayer | null>(null);
-  const hooks = useRef<DevRunHooks>({
+  const [hooks] = useState<DevRunHooks>(() => ({
     play(id) {
       const fixture = fixtures.find((candidate) => candidate.id === id);
       if (fixture === undefined) throw new Error(`no captured run is named ${id}`);
@@ -114,7 +114,7 @@ export function BlockyDevWorld({ runs = [] }: { readonly runs?: ReadonlyArray<De
       const current = playerRef.current;
       return current === null ? null : { id: current.fixture.id, index: current.clock.index, frameCount: current.clock.frameCount, playing: current.controller.playing };
     },
-  });
+  }));
   const [activity] = useState(createSceneActivity);
   const reducedMotion = useReducedMotion();
   const [reserve, setReserve] = useState<number>(KIT_RESERVE.open);
@@ -137,7 +137,7 @@ export function BlockyDevWorld({ runs = [] }: { readonly runs?: ReadonlyArray<De
           callReply={player !== null && (player.fixture.run.call ?? null) !== null}
         />
         <RunPlayback player={player} />
-        <DevHooks runtime={runtime} onReserve={setReserve} runs={hooks.current} />
+        <DevHooks runtime={runtime} onReserve={setReserve} runs={hooks} />
       </WorldCanvas>
       {labels ? (
         <p className={styles.badge}>
@@ -151,7 +151,7 @@ export function BlockyDevWorld({ runs = [] }: { readonly runs?: ReadonlyArray<De
           <span className={styles.note}>{S.runsNote}</span>
         </p>
       )}
-      {still || !labels ? null : <DevControls runtime={runtime} onReserve={setReserve} runs={hooks.current} fixtures={fixtures} onPlay={hooks.current.play} />}
+      {still || !labels ? null : <DevControls runtime={runtime} onReserve={setReserve} runs={hooks} fixtures={fixtures} onPlay={hooks.play} />}
     </main>
   );
 }

@@ -1,4 +1,4 @@
-// Ported as written from the founder-approved look sample (look-samples commit 3541bc7, blocky/islands/market/living.js). Changes: D0. To re-sync: copy the file again and re-apply the named changes.
+// Ported as written from the founder-approved look sample (look-samples commit 3541bc7, blocky/islands/market/living.js). Changes: D0. D19 (unused names removed for lint, no change in behaviour). To re-sync: copy the file again and re-apply the named changes.
 // The living cast and the clock tower of Market Town, moved cheaply from one update(dt, t). No three.js in here: it only sets
 // position, rotation and scale on the groups that cast.js, creatureKit.js and moveParts.js built, and allocates nothing per
 // frame (all state is in plain records made once), so tools/market-demo-check.mjs can time it with stub objects.
@@ -26,7 +26,6 @@ export function createLiving({ cast, parts, bossy, reduced = false, clockSeconds
   const rnd = mulberry32(seed);
   const amp = reduced ? 0.3 : 1;
   let cheering = false;
-  let winTime = 0;
 
   // ---------------------------------------------------------------- shoppers
   const shoppers = cast.shoppers.map((e, i) => {
@@ -350,7 +349,6 @@ export function createLiving({ cast, parts, bossy, reduced = false, clockSeconds
     updateCat(dt, t);
     for (let i = 0; i < pigeons.length; i++) updatePigeon(pigeons[i], dt, t);
     updateClock(dt, t);
-    if (cheering) winTime += dt;
   }
 
   return {
@@ -365,7 +363,6 @@ export function createLiving({ cast, parts, bossy, reduced = false, clockSeconds
     // The win moment: shoppers stop, face the Sorting Row and clap; false lets them walk again.
     cheer(on) {
       cheering = !!on;
-      winTime = 0;
       for (const s of shoppers) {
         if (cheering) {
           s.walking = false;

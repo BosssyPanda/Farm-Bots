@@ -1,4 +1,4 @@
-// Ported as written from the founder-approved look sample (look-samples commit 3541bc7, blocky/islands/market/buildings/plazaKit.js). Changes: D0. To re-sync: copy the file again and re-apply the named changes.
+// Ported as written from the founder-approved look sample (look-samples commit 3541bc7, blocky/islands/market/buildings/plazaKit.js). Changes: D0. D19 (unused names removed for lint, no change in behaviour). To re-sync: copy the file again and re-apply the named changes.
 // Plaza furniture for Market Town. One block = half a metre; y = 0 is the first course above the ground; +z is SOUTH, +x EAST.
 // Every function takes (kit, at, opts = {}) and builds around at = { x, z }, the block its footprint is centred on:
 //   lampPost      1 x 1, 6 blocks tall (iron post, lit lantern on top)
@@ -11,7 +11,7 @@
 // ---------------------------------------------------------------- lamp post
 // Flagstone foot, a thin iron post with a collar, a small platform and a lit lantern on top (the Home Farm way:
 // kit.lantern does the glow and the light). Returns the lantern centre [x, y, z].
-export function lampPost(kit, at, opts = {}) {
+export function lampPost(kit, at) {
   return lampPostAt(kit, at.x, at.z);
 }
 function lampPostAt(kit, x, z) {
@@ -94,7 +94,7 @@ export function treePlanter(kit, at, opts = {}) {
 // A 6 x 6 stone pool (cells at.x-3 .. at.x+2, at.z-3 .. at.z+2; the corner cells are clipped), water one block deep,
 // a stone plinth 2 x 2 and a three-tier brass column. Anchors: fountainJet (top of the column) and fountainSpout0..3
 // (the rims of the middle tier).
-export function fountain(kit, at, opts = {}) {
+export function fountain(kit, at) {
   const { x, z } = at;
   // pool floor and water: 6 x 6 cells, ring of wall cells one block high, 4 x 4 of water inside (surface at y 1)
   for (let v = -3; v <= 2; v++)
@@ -227,7 +227,7 @@ export function archBridge(kit, at, opts = {}) {
 // a plank back wall 6 tall with battens and a hoist beam, front boards with a blank brass-framed number plate each,
 // a flagstone apron. Some bins are heaped with hay, wheat or gold; a few cubes spill over the front.
 // Anchors bin0..bin7 = plate centres (front faces).
-export function binSilo(kit, at, opts = {}) {
+export function binSilo(kit, at) {
   const { x, z } = at;
   const x0 = x - 4;
   const z0 = z - 2;

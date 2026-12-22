@@ -34,7 +34,8 @@
     },
     {
       "accepted": [
-        "needed"
+        "needed",
+        "4 - lowestNeeded"
       ],
       "wrong": [
         {

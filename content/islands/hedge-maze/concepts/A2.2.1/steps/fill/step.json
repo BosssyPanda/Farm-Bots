@@ -34,7 +34,8 @@
     },
     {
       "accepted": [
-        "perNode"
+        "perNode",
+        "(nodes - 1)"
       ],
       "wrong": [
         {

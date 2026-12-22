@@ -28,7 +28,8 @@
     },
     {
       "accepted": [
-        "position"
+        "position",
+        "this.position"
       ],
       "wrong": [
         {

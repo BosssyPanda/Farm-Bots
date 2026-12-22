@@ -38,7 +38,8 @@
     },
     {
       "accepted": [
-        "c"
+        "c",
+        "packed.charAt(i)"
       ],
       "wrong": [
         {

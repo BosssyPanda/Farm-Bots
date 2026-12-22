@@ -45,7 +45,8 @@
     },
     {
       "accepted": [
-        "mid - 1"
+        "mid - 1",
+        "-1 + mid"
       ],
       "otherwise": "prices[mid] is higher than target, so the target is left of mid. Type mid, a minus sign and 1."
     }

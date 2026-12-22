@@ -42,7 +42,8 @@
     },
     {
       "accepted": [
-        "fog"
+        "fog",
+        "fog == true"
       ],
       "wrong": [
         {

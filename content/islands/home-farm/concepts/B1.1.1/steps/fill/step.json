@@ -29,7 +29,8 @@
     {
       "accepted": [
         "1",
-        "\"1\""
+        "\"1\"",
+        "'1'"
       ],
       "otherwise": "The packs come last. Type how many packs size crops make."
     }

@@ -43,7 +43,8 @@
     },
     {
       "accepted": [
-        "average"
+        "average",
+        "sum / values.length"
       ],
       "wrong": [
         {

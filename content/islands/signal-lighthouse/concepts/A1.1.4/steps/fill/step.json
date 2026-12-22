@@ -55,7 +55,8 @@
     },
     {
       "accepted": [
-        "slots"
+        "slots",
+        "cache.length"
       ],
       "wrong": [
         {

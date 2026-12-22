@@ -700,7 +700,7 @@ public final class Harness {
         failed[0] = failure;
         if (failure == null) {
             CaseState state = new CaseState(kase, session.world(), session.drone(), budget, probe, sampledApis, compilation.structure(),
-                    invocation.returned, invocation.value, judged, invocation.args);
+                    invocation.returned, invocation.value, judged, invocation.args, session.folder().snapshot());
             for (int k = 0; k < checks.size(); k++) {
                 Check check = checks.get(k);
                 CheckResult result = new CheckResult();
@@ -833,6 +833,7 @@ public final class Harness {
 
     /** What the case calls, on its own loader, with its arguments built from the case's session. */
     private Invocation invocation(Call call, PlayerClassLoader loader, RunSession session) {
+        loader.attachFolder(session.folder());
         if (call.isRun()) {
             return new Invocation(EntryPoint.find(loader).orElseThrow(() -> new IllegalStateException("Strategy.run vanished between cases")), null,
                     null);

@@ -38,6 +38,8 @@ public final class RunSession {
     private final FarmWorld world;
     private final FrameRecorder recorder;
     private final DroneImpl drone;
+    /** The Archive folder this run's player code reads and writes (docs/content/files.md): the plot's files at the start. */
+    private final VirtualFolder folder;
     /** The cap's last torn write before this session started (a harness case before this one), or null. */
     private final StackOverflowError tornBefore;
 
@@ -55,6 +57,7 @@ public final class RunSession {
         this.output = output;
         this.tornBefore = output.tornWrite().orElse(null);
         this.recorder = new FrameRecorder(plot, START_X, START_Y, START_TICK, recordFrames);
+        this.folder = new VirtualFolder(plot.files());
         this.world = new FarmWorld(plot, budget, recorder);
         this.drone = new DroneImpl(world, budget, recorder, START_X, START_Y);
     }
@@ -119,6 +122,11 @@ public final class RunSession {
     private Envelope.Ops counted() {
         OpCounter ops = world.ops();
         return new Envelope.Ops(ops.compares(), ops.swaps(), ops.probes());
+    }
+
+    /** The run's Archive folder: player code reaches it only through the farmbots.files types. */
+    public VirtualFolder folder() {
+        return folder;
     }
 
     public DroneImpl drone() {

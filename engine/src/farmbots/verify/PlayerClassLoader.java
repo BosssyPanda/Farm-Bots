@@ -1,6 +1,8 @@
 package farmbots.verify;
 
+import farmbots.core.VirtualFolder;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 /**
@@ -14,10 +16,27 @@ public final class PlayerClassLoader extends ClassLoader {
     private static final String DESCRIBED = "(loader '" + NAME + "') @[0-9a-f]+";
 
     private final Map<String, byte[]> classes;
+    private volatile VirtualFolder folder;
 
     public PlayerClassLoader(Map<String, byte[]> classes) {
         super(NAME, PlayerClassLoader.class.getClassLoader());
         this.classes = Map.copyOf(classes);
+        // The file shims (docs/content/files.md) sit in a package the module does not export; each case loader's own
+        // unnamed module gets it, and no one else does.
+        Module engine = PlayerClassLoader.class.getModule();
+        if (engine.isNamed() && engine.getPackages().contains(FilePackage.NAME)) {
+            engine.addExports(FilePackage.NAME, getUnnamedModule());
+        }
+    }
+
+    /** Gives this case's player code its Archive folder (the one its run session holds); the file shims find it from here. */
+    public void attachFolder(VirtualFolder folder) {
+        this.folder = Objects.requireNonNull(folder, "folder");
+    }
+
+    /** The Archive folder of the case this loader runs, or null when none was attached. */
+    public VirtualFolder folder() {
+        return folder;
     }
 
     /**

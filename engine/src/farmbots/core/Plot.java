@@ -2,6 +2,9 @@ package farmbots.core;
 
 import farmbots.api.Crop;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.Map;
+import java.util.TreeMap;
 import java.util.Objects;
 
 /**
@@ -33,6 +36,8 @@ public final class Plot {
     private final int[] shelf;
     /** null: the plot has no ledger. */
     private final int[] ledger;
+    /** The Archive folder's starting files, by name (VirtualFolder); empty when the plot has none. */
+    private final Map<String, String> files;
 
     private Plot(Builder b) {
         if (b.width < 1 || b.height < 1) {
@@ -49,6 +54,7 @@ public final class Plot {
         this.grid = b.grid;
         this.shelf = b.shelf;
         this.ledger = b.ledger;
+        this.files = b.files;
     }
 
     /** An empty field of this size: no crops, moisture 0, empty data arrays, no shelf and no ledger. */
@@ -209,6 +215,31 @@ public final class Plot {
         return ledger.clone();
     }
 
+    /**
+     * The same plot with this file in the Archive folder at the start (VirtualFolder: a plain name, text of at most
+     * VirtualFolder.MAX_CHARS characters). A name given twice keeps the last text.
+     */
+    public Plot withFile(String name, String text) {
+        VirtualFolder.checkName(name);
+        Objects.requireNonNull(text, "text");
+        Builder b = copy();
+        Map<String, String> next = new TreeMap<>(files);
+        next.put(name, text);
+        new VirtualFolder(next);
+        b.files = Collections.unmodifiableMap(next);
+        return new Plot(b);
+    }
+
+    /** Whether the plot starts with any file in the Archive folder. */
+    public boolean hasFiles() {
+        return !files.isEmpty();
+    }
+
+    /** The files the Archive folder starts with, by name in alphabetical order (immutable). */
+    public Map<String, String> files() {
+        return files;
+    }
+
     private int index(int x, int y) {
         if (x < 0 || x >= width || y < 0 || y >= height) {
             throw new IllegalArgumentException("(" + x + ", " + y + ") is outside the " + width + "x" + height + " plot");
@@ -229,6 +260,7 @@ public final class Plot {
         b.grid = grid;
         b.shelf = shelf;
         b.ledger = ledger;
+        b.files = files;
         return b;
     }
 
@@ -265,5 +297,6 @@ public final class Plot {
         private int[][] grid = new int[0][];
         private int[] shelf;
         private int[] ledger;
+        private Map<String, String> files = Map.of();
     }
 }

@@ -36,7 +36,14 @@ export interface SceneActivity {
   setWaiting(waiting: boolean): void;
   /** Holds the frames until the returned release runs; releasing twice is harmless. */
   hold(): () => void;
+  /** Listens to the governor's heartbeat (null stops); the block island's frame watch reads it. */
+  setBeat(listener: BeatListener | null): void;
+  /** The governor's heartbeat: called on every animation frame it ran, with whether a frame was due; `due: false` also when it stops. */
+  beat(due: boolean, now: number): void;
 }
+
+/** `due`: the governor asked for a frame on this animation frame; `now`: performance.now(). */
+export type BeatListener = (due: boolean, now: number) => void;
 
 export interface CameraCommands {
   /** Back to the Home view: the field plus 1 m at tilt 50°. */
@@ -73,6 +80,7 @@ export function createSceneActivity(): SceneActivity {
   let state = STILL;
   let holds = 0;
   let painter: ScenePainter | null = null;
+  let listener: BeatListener | null = null;
   const setHolds = (count: number): void => {
     holds = count;
     if (state.held !== holds > 0) state = { ...state, held: holds > 0 };
@@ -98,6 +106,10 @@ export function createSceneActivity(): SceneActivity {
     setWaiting: (waiting) => {
       if (state.waiting !== waiting) state = { ...state, waiting };
     },
+    setBeat: (next) => {
+      listener = next;
+    },
+    beat: (due, now) => listener?.(due, now),
     hold: () => {
       setHolds(holds + 1);
       let released = false;

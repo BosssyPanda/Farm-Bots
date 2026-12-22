@@ -32,6 +32,8 @@ export interface BlockyEnv {
   setWeather(weather: SkyWeather, instant?: boolean): void;
   /** Per frame, before the world updates: blends or cycles the presets, eases the rain, sets lights and fog. */
   apply(t: number, dt: number): void;
+  /** The key light's shadow map side in texels; the map is made again at the new size on its next draw. */
+  setShadowSize(size: number): void;
   /** Removes the lights (and their shadow map) and the fog. */
   dispose(): void;
 }
@@ -144,6 +146,12 @@ export function createBlockyEnv(scene: Scene, renderer: ExposureTarget, tweens: 
       if (Math.abs(sky.rainGoal - env.rain) < RAIN.settle) env.rain = sky.rainGoal;
       env.wind = clamp(0.32 + noise2(t * 0.11, 4.2) * 0.5 + env.rain * 0.3, 0, 1);
       lightsFromEnv();
+    },
+    setShadowSize(size) {
+      if (key.shadow.mapSize.x === size) return;
+      key.shadow.mapSize.set(size, size);
+      key.shadow.map?.dispose();
+      key.shadow.map = null;
     },
     dispose() {
       sky.blend?.cancel();

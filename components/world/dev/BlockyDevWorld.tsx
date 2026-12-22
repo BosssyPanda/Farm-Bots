@@ -3,10 +3,10 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type ReactElement } from "react";
-import { BLOCKY_CANVAS } from "@/components/world/host/blockyCanvas";
+import { useBlockyMaxDpr } from "@/components/world/host/useBlockyQuality";
 import { BlockyIsland } from "@/components/world/host/BlockyIsland";
 import type { BlockyRuntime } from "@/components/world/host/blockyRuntime";
-import { createSceneActivity } from "@/components/world/scene/sceneBridge";
+import { createSceneActivity, type SceneActivity } from "@/components/world/scene/sceneBridge";
 import { useReducedMotion } from "@/components/world/scene/useReducedMotion";
 import { WorldCanvas } from "@/components/world/scene/WorldCanvas";
 import styles from "./blockyDev.module.css";
@@ -19,24 +19,25 @@ const DEFAULT_ISLAND = "home-farm";
 const FIRST_FRAME_MS_CAP = 250;
 
 interface DevProps {
+  readonly activity: SceneActivity;
   readonly runtime: BlockyRuntime | null;
   readonly onReserve: (px: number) => void;
   readonly runs: DevRunHooks;
 }
 
 /** Inside the canvas: puts the picture handle on `window.__blocky` while the island runs. */
-function DevHooks({ runtime, onReserve, runs }: DevProps): null {
+function DevHooks({ activity, runtime, onReserve, runs }: DevProps): null {
   const invalidate = useThree((state) => state.invalidate);
   const gl = useThree((state) => state.gl);
   const scene = useThree((state) => state.scene);
   const camera = useThree((state) => state.camera);
   useEffect(() => {
     if (runtime === null) return undefined;
-    window.__blocky = createBlockyDevHooks(runtime, onReserve, invalidate, runs, gl, scene, camera);
+    window.__blocky = createBlockyDevHooks(runtime, onReserve, invalidate, runs, gl, scene, camera, activity);
     return () => {
       window.__blocky = undefined;
     };
-  }, [runtime, onReserve, invalidate, runs, gl, scene, camera]);
+  }, [activity, runtime, onReserve, invalidate, runs, gl, scene, camera]);
   return null;
 }
 
@@ -52,7 +53,7 @@ function RunPlayback({ player }: { readonly player: DevRunPlayer | null }): null
 }
 
 /** Run folds the kit as the clipboard does (the player's choice wins in the game; here it simply folds). */
-function DevControls({ runtime, onReserve, fixtures, onPlay }: DevProps & { readonly fixtures: ReadonlyArray<DevRunFixture>; readonly onPlay: (id: string) => void }): ReactElement {
+function DevControls({ runtime, onReserve, fixtures, onPlay }: Omit<DevProps, "activity"> & { readonly fixtures: ReadonlyArray<DevRunFixture>; readonly onPlay: (id: string) => void }): ReactElement {
   const run = (): void => {
     if (runtime === null) return;
     onReserve(KIT_RESERVE.folded);
@@ -119,9 +120,10 @@ export function BlockyDevWorld({ runs = [] }: { readonly runs?: ReadonlyArray<De
   const reducedMotion = useReducedMotion();
   const [reserve, setReserve] = useState<number>(KIT_RESERVE.open);
   const [runtime, setRuntime] = useState<BlockyRuntime | null>(null);
+  const maxDpr = useBlockyMaxDpr();
   return (
     <main className={styles.world}>
-      <WorldCanvas activity={activity} reducedMotion={reducedMotion} maxDpr={BLOCKY_CANVAS.maxDpr} label={S.title}>
+      <WorldCanvas activity={activity} reducedMotion={reducedMotion} maxDpr={maxDpr} label={S.title}>
         <BlockyIsland
           islandId={islandId}
           activity={activity}
@@ -137,7 +139,7 @@ export function BlockyDevWorld({ runs = [] }: { readonly runs?: ReadonlyArray<De
           callReply={player !== null && (player.fixture.run.call ?? null) !== null}
         />
         <RunPlayback player={player} />
-        <DevHooks runtime={runtime} onReserve={setReserve} runs={hooks} />
+        <DevHooks activity={activity} runtime={runtime} onReserve={setReserve} runs={hooks} />
       </WorldCanvas>
       {labels ? (
         <p className={styles.badge}>

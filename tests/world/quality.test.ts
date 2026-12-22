@@ -22,11 +22,11 @@ describe("quality store (AGENTS.md §6.2)", () => {
     expect(QUALITY_TIERS).toEqual(["lite", "medium", "high"]);
   });
 
-  it("has no tier until the probe (M2 step 7) or a settings override sets one", () => {
+  it("starts a visit on high, with no override", () => {
     expect([selectDetectedTier(state()), selectQualityOverride(state()), selectEffectiveTier(state())]).toEqual([
+      "high",
       null,
-      null,
-      null,
+      "high",
     ]);
   });
 

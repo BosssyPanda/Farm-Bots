@@ -4,7 +4,7 @@
   "concept": "A3.4.1",
   "title": "Stalls Near the Farm",
   "wrapper": "none",
-  "goal": "The method countNear counts the stalls within maxDist tiles of the farm. Math.abs drops a minus sign, so Math.abs(-3) is 3. Here it gives the gap between a stall and the farm. Fill the blanks: where to measure from, the limit and the counter.",
+  "goal": "The method countNear counts the stalls within maxDist tiles of the farm. Fill the blanks: where to measure from, the limit and the counter.",
   "field": {
     "width": 5,
     "height": 1

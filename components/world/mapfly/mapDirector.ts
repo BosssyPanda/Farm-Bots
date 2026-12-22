@@ -12,6 +12,7 @@ import { useMapView, type MapFlight, type MapWay } from "@/lib/stores/mapView";
 import { closeOrbit, createMapCam, type MapCam } from "./mapCam";
 import { blendPose, clamp, copyPose, easeInOutCubic, lerp, makePose, orbitPose, readCamera, smooth, writeCamera, type Orbit } from "./camPose";
 import { createFlightBossy, type FlightBossy } from "./flightBossy";
+import { createClosedMist, MIST_FOG, type ClosedMist } from "./closedMist";
 import { createFlightFx, type FlightFx } from "./flightFx";
 import { collectFitPoints, fitClose, measureIsland, projectBounds, type FitPoints, type Measured } from "./mapFit";
 import { beginFlight, type FlightRun, type FlightStep } from "./flights";
@@ -111,6 +112,8 @@ const tintOf = (out: Color, runtime: BlockyRuntime): Color => out.copy(runtime.e
 export function createMapDirector(camera: PerspectiveCamera): MapDirector {
   const cam: MapCam = createMapCam();
   const fx: FlightFx = createFlightFx();
+  const mist: ClosedMist = createClosedMist();
+  const mistColor = new Color();
   const rigPose = makePose();
   const mapPose = makePose();
   const finalPose = makePose();
@@ -436,6 +439,18 @@ export function createMapDirector(camera: PerspectiveCamera): MapDirector {
 
       // The camera: the island rig's pose (it has just been written), the map's, or the flight's.
       const showing = current ?? drawn;
+      // A closed island on the map: thick mist, and a slow ring of block clouds round it.
+      if (mapView && (state.closed as ReadonlyArray<string>).includes(showing.islandId)) {
+        const fog = showing.scene.fog;
+        if (fog instanceof Fog) {
+          fog.color.lerp(tintOf(mistColor, showing), 0.9);
+          fog.near = MIST_FOG.near;
+          fog.far = MIST_FOG.far;
+        }
+        mist.attach(showing.scene);
+        const middle = closeOf(showing, width, height);
+        mist.update(dt, middle.tx, middle.ty, middle.tz);
+      } else mist.detach();
       readCamera(rigPose, camera);
       rigPose.fov = RIG_FOV;
       if (step !== null) copyPose(finalPose, step.pose);
@@ -523,6 +538,7 @@ export function createMapDirector(camera: PerspectiveCamera): MapDirector {
     dispose() {
       restoreOld();
       showBossies();
+      mist.dispose();
       pilot?.dispose();
       fx.dispose();
     },

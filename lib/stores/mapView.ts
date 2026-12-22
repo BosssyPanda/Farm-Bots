@@ -30,6 +30,8 @@ export interface MapViewState {
   readonly phase: MapPhase;
   readonly wish: IslandId | null;
   readonly flight: MapFlight;
+  /** The islands the map shows closed ("Coming soon", or locked): the 3D map stands them in mist. Set by the map screen. */
+  readonly closed: ReadonlyArray<IslandId>;
   /** The map screen opens: `start` is the island the save suggests, used only when no island was visited before. */
   readonly open: (order: ReadonlyArray<IslandId>, start: IslandId) => void;
   /** An island's own page is on show, so the map opens on that island next time. */
@@ -39,6 +41,8 @@ export interface MapViewState {
   readonly step: (way: MapWay) => void;
   readonly enter: () => void;
   readonly pickFlight: (flight: MapFlight) => void;
+  /** Which islands are closed (the signs and the 3D map must agree). */
+  readonly setClosed: (ids: ReadonlyArray<IslandId>) => void;
   /** The 3D map: the island is drawn and the camera has settled on it. */
   readonly arrived: () => void;
 }
@@ -58,6 +62,7 @@ export const useMapView = create<MapViewState>()((set, get) => ({
   phase: "opening",
   wish: null,
   flight: 1,
+  closed: [],
   open: (order, start) => {
     if (!order.includes(start)) throw new RangeError(`the map has no island "${start}"`);
     const { at, to } = get();
@@ -84,6 +89,10 @@ export const useMapView = create<MapViewState>()((set, get) => ({
     if (get().phase === "here") set({ phase: "entering" });
   },
   pickFlight: (flight) => set({ flight }),
+  setClosed: (ids) => {
+    const now = get().closed;
+    if (now.length !== ids.length || now.some((id, i) => id !== ids[i])) set({ closed: ids });
+  },
   arrived: () => {
     const state = get();
     if (state.phase !== "opening" && state.phase !== "flying") return;

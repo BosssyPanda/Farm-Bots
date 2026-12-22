@@ -44,6 +44,7 @@ export function createStep(ctx) {
   let solved = false;
   let added = 0;
   let joined = 0;
+  let lastAdded = null; // the animal the player added last: the code line names it
   let flying = 0;
   let chain = Promise.resolve();
 
@@ -154,6 +155,7 @@ export function createStep(ctx) {
       if (!w) throw new Error(`list step: no spot "${id}"`);
       if (w.taken || solved) return { result: 'more' };
       w.taken = true;
+      lastAdded = w.name;
       const slot = 2 + added;
       added++;
       chain = chain.then(() => join(w, slot));
@@ -162,7 +164,8 @@ export function createStep(ctx) {
       chain = chain.then(() => bossy.cheer(1.2)).then(() => bossy.idle());
       return { result: 'right' };
     },
-    code: () => step.java ?? null,
+    // the line with the animal the player just added (the approved line names the first option, Goat)
+    code: () => (step.java && lastAdded ? step.java.replace(`"${names[0]}"`, `"${lastAdded}"`) : step.java ?? null),
     busy: () => !ready || flying > 0,
     dispose() {
       bossy.idle();

@@ -1,6 +1,6 @@
 // Step 5 "1 letter" (id: char). A key step: a pole with a big empty cloth flag, low. Any letter key sends the flag shooting up,
 // it snaps open and shows the letter; the code line shows the same letter between single quotes. Other keys answer wrong.
-const PX = -2.6; // the pole
+const PX = -0.7; // the pole: next to Bossy (who pulls its rope), and clear of the hanging lantern
 const PZ = 0.5;
 const PS = 1.5; // its size
 const H = 3.4;

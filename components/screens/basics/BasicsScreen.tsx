@@ -91,6 +91,7 @@ export function BasicsScreen({ loadStage = loadBasicsStage }: BasicsScreenProps)
   const titleRef = useRef<HTMLHeadingElement>(null);
   const columnRef = useRef<HTMLDivElement>(null);
   const glossaryButton = useRef<HTMLButtonElement>(null);
+  const fieldRef = useRef<HTMLInputElement>(null);
   const focusTitle = useRef(false);
   const focusGlossary = useRef(false);
   /** The step the stage has finished building; null while it builds. */
@@ -204,6 +205,13 @@ export function BasicsScreen({ loadStage = loadBasicsStage }: BasicsScreenProps)
       current = false;
     };
   }, [stageReady, state.step, refresh]);
+
+  // The write-a-text step: once the step takes input, the paper field is ready to type in (unless the focus is already on a control the player chose).
+  useEffect(() => {
+    if (!turnReady || tryKind !== "text") return;
+    const active = document.activeElement;
+    if (active === null || active === document.body || active === titleRef.current) fieldRef.current?.focus();
+  }, [turnReady, tryKind, state.step]);
 
   useEffect(() => {
     if (!focusTitle.current) return;
@@ -377,6 +385,7 @@ export function BasicsScreen({ loadStage = loadBasicsStage }: BasicsScreenProps)
             {tryKind === "text" && (
               <input
                 key={step.id}
+                ref={fieldRef}
                 className={styles.field}
                 type="text"
                 value={field}

@@ -4,7 +4,7 @@
 const COUNTS = [4, 7, 9, 3]; // int[] nests = {4, 7, 9, 3};
 const CX = -0.2;
 const PITCH = 2.35;
-const NEST_S = 2.0;
+const NEST_S = 2.15;
 const BOARD_LEN = 9.6;
 const BOARD_TOP = 0.42;
 const PLATE_Z = 2.15;
@@ -45,11 +45,11 @@ export function createStep(ctx) {
     const eggs = [];
     const rows = ROWS[n];
     rows.forEach((cnt, r) => {
-      const z = rows.length === 1 ? 0 : -0.28 + (0.56 * r) / (rows.length - 1);
+      const z = rows.length === 1 ? 0 : -0.3 + (0.6 * r) / (rows.length - 1);
       for (let c = 0; c < cnt; c++) {
         const ex = (c - (cnt - 1) / 2) * 0.3;
         const e = k.egg({ parent: nest.root, x: ex, y: 0.1 + (rows.length - 1 - r) * 0.035, z });
-        e.root.scale.setScalar(0.8);
+        e.root.scale.setScalar(0.6);
         eggs.push(e.root);
       }
     });

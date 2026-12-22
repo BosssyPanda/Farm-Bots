@@ -21,7 +21,10 @@ export function createStep(ctx) {
   const answer = step.try.answer; // ['double', 'weight', '=', '2.5', ';']
   const kinds = ['type', 'name', 'eq', 'value', 'end'];
   const R = k.grp('write');
-  R.position.set(-0.2, 0, -0.65);
+  // the whole line is drawn 10% smaller, its left end where it was, so that the box at the right end stays inside the window
+  const SC = 0.9;
+  R.scale.setScalar(SC);
+  R.position.set(-5.3 + 5.1 * SC, 0, -0.65);
   let ready = false;
   let cursor = 0; // the place the player has to fill next
   let flying = 0;
@@ -172,7 +175,7 @@ export function createStep(ctx) {
   }
 
   const boxOfLoose = (t) => () =>
-    new THREE.Box3(new THREE.Vector3(t.root.position.x - t.w / 2 - 0.2 + R.position.x, 0, t.root.position.z - 0.5 + R.position.z), new THREE.Vector3(t.root.position.x + t.w / 2 + 0.2 + R.position.x, 1.15, t.root.position.z + 0.5 + R.position.z));
+    new THREE.Box3(new THREE.Vector3((t.root.position.x - t.w / 2 - 0.2) * SC + R.position.x, 0, (t.root.position.z - 0.5) * SC + R.position.z), new THREE.Vector3((t.root.position.x + t.w / 2 + 0.2) * SC + R.position.x, 1.15 * SC, (t.root.position.z + 0.5) * SC + R.position.z));
 
   return {
     enter: () => intro(),
@@ -215,7 +218,8 @@ export function createStep(ctx) {
       });
       return { result: 'right' };
     },
-    code: () => step.java ?? null,
+    // the example line until the player has built theirs; then the line they built (their own blocks, in their order)
+    code: () => (solved ? `${answer.slice(0, -1).join(' ')}${answer.at(-1)}` : step.java ?? null),
     busy: () => !ready || flying > 0,
     dispose() {
       bossy.idle();

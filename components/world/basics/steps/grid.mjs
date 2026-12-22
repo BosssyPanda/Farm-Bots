@@ -45,7 +45,7 @@ export function createStep(ctx) {
     }
     setUnroll(1);
     for (const [c, r, kind] of CROPS) {
-      field.setCrop(c, r, kind, 0.9).grow(0.4);
+      field.setCrop(c, r, kind, 0.75).grow(0.4);
       await k.wait(0.08);
     }
     await k.wait(0.3);

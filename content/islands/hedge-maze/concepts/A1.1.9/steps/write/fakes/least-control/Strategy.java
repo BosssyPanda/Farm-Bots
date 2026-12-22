@@ -13,9 +13,8 @@ public class Strategy {
     public int moreControl(int a, int b) {
         int winner = 0;
         //<edit>
-        if (customerLayers(b) < customerLayers(a)) {
-            winner = b;
-        }
+        winner = a;
+        if (customerLayers(b) < customerLayers(a)) { winner = b; }
         //</edit>
         return winner;
     }

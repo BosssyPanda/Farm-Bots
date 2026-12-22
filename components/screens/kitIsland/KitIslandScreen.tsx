@@ -26,7 +26,7 @@ import { KitEditor } from "@/lib/editor/KitEditor";
 import { requestMonaco } from "@/lib/editor/monacoLoad";
 import { requestCamera } from "@/lib/stores/cockpit";
 import { openChallenge, selectEditorFiles, selectLastCall, selectLastRun, selectRunPhase, setEditorFile, useSessionStore } from "@/lib/stores/session";
-import { selectMuted, toggleMuted, useSettingsStore } from "@/lib/stores/settings";
+import { selectMuted, selectSingleKeys, toggleMuted, useSettingsStore } from "@/lib/stores/settings";
 import { selectSkyCycle, selectSkyTime, selectSkyWeather, setCycle, setTime, setWeather, useSkyStore, type SkyTime } from "@/lib/stores/sky";
 import { codeFontFamily } from "@/lib/ui/fonts";
 import { kitBoard, type KitBoard } from "@/lib/ui/kit/board";
@@ -219,9 +219,10 @@ interface CardOver {
 
 function useKitKeys(model: KitViewModel, run: KitRun, panels: Panels, fold: ClipboardFold, results: ResultsState, over: CardOver | null): void {
   const covered = over !== null && over.open;
+  const singleKeys = useSettingsStore(selectSingleKeys);
   useScreenKeys(
     {
-      letters: true,
+      letters: singleKeys,
       blocked: false,
       hasHint: model.objective !== null && model.objective.hints.length > 0,
       popoverOpen: panels.hintOpen || panels.skyOpen,

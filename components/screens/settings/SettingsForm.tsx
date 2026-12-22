@@ -2,7 +2,7 @@
 /**
  * The settings that work today, wired straight to the settings store: motion
  * (System / Reduce / Full), text size (100-150 %, applied by the AppShell), mute
- * and the four bus volumes. Every change applies at once and is saved in this
+ * the four bus volumes and the single-key shortcuts switch. Every change applies at once and is saved in this
  * browser; when the saved value cannot be read, one line says the next change
  * will replace it.
  */
@@ -20,11 +20,13 @@ import {
   selectMotionOverride,
   selectMuted,
   selectPrefsStatus,
+  selectSingleKeys,
   selectTextScale,
   selectVolumes,
   setBusVolume,
   setMotionOverride,
   setMuted,
+  setSingleKeys,
   setTextScale,
   useSettingsStore,
   type AudioBusName,
@@ -109,6 +111,15 @@ function SoundSettings(): ReactElement {
   );
 }
 
+function SingleKeysSetting(): ReactElement {
+  const singleKeys = useSettingsStore(selectSingleKeys);
+  return (
+    <Group title={SETTINGS_COPY.singleKeys}>
+      <PlankSwitch label={SETTINGS_COPY.singleKeys} checked={singleKeys} onCheckedChange={setSingleKeys} />
+    </Group>
+  );
+}
+
 /** What the status line says for each prefsStatus. */
 const SAVED_NOTES: Readonly<Record<PrefsStatus, string>> = {
   stored: SETTINGS_COPY.savedNote,
@@ -150,6 +161,7 @@ export function SettingsForm({ backTo = null }: SettingsFormProps): ReactElement
         <MotionSetting />
         <TextSizeSetting />
         <SoundSettings />
+        <SingleKeysSetting />
       </div>
     </div>
   );

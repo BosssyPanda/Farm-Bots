@@ -15,7 +15,7 @@ vi.mock("@/components/world/islands/registry", () => import("./lib/registryMock"
 vi.mock("@/lib/ui/run/kit", async (importOriginal) => (await import("./lib/kitMock")).kitModule(importOriginal));
 vi.mock("@monaco-editor/react", () => ({ loader: { config: vi.fn(), init: vi.fn(() => new Promise(() => undefined)) } }));
 
-const base = { server: null, goal: "Goal.", fileName: "Strategy.java", question: null, blanks: null, lines: null, run: null, frameLines: null, frameFiles: null, lineFiles: null, plot: null } as const;
+const base = { server: null, goal: "Goal.", fileName: "Strategy.java", question: null, blanks: null, lines: null, run: null, answerRun: null, frameLines: null, frameFiles: null, lineFiles: null, plot: null } as const;
 /** One-file steps: the file list is the step's own code. */
 const oneFile = (step: Omit<LessonStep, "files">): LessonStep => ({ ...step, files: [{ name: step.fileName, code: step.code, content: `${step.code}\n` }] });
 const WATCH: LessonStep = oneFile({ ...base, id: "B2.3.1/watch", kind: "watch", title: "Watch", code: "drone.moveEast();\ndrone.moveEast();", lines: [1, 2] });

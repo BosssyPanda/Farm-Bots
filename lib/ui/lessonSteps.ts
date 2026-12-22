@@ -81,6 +81,11 @@ export interface LessonStep {
   readonly frameFiles: readonly (string | null)[] | null;
   /** Watch only: the file each entry of `lines` is a line of. Parallel to `lines`. */
   readonly lineFiles: readonly string[] | null;
+  /**
+   * Predict and Fill only: the reference run when it has moves (more than 1 frame) and can be replayed on the island. After a right
+   * answer Bossy acts it out before RIGHT shows (design.md change 7); null: the answer shows at once.
+   */
+  readonly answerRun: ReplayRunPart | null;
   /** The size of the field the step uses (Predict, Fill and Watch have one); null for a step the server runs. The island tills it. */
   readonly plot: { readonly width: number; readonly height: number } | null;
 }
@@ -168,6 +173,7 @@ function stepOf(raw: RawStep): LessonStep {
     lines: lit,
     lineFiles: litEntries === null ? null : litEntries.map((entry) => entry.file),
     plot: raw.field === undefined ? null : { width: raw.field.width, height: raw.field.height },
+    answerRun: answerRunOf(raw),
     ...watchRun(raw),
   };
 }
@@ -247,6 +253,13 @@ function watchRun(raw: RawStep): Pick<LessonStep, "run" | "frameLines" | "frameF
   const frameLines = entries.map((entry) => (entry === null ? null : entry.line));
   const frameFiles = entries.map((entry) => (entry === null ? null : entry.file));
   return frameLines.length === run.frames.length ? { run, frameLines, frameFiles } : { run: null, frameLines: null, frameFiles: null };
+}
+
+/** A Predict or Fill step's reference run, when it has moves to act out (see LessonStep.answerRun). */
+function answerRunOf(raw: RawStep): ReplayRunPart | null {
+  if (raw.kind !== "predict" && raw.kind !== "fill") return null;
+  const run = raw.key?.run as RunPart | null | undefined;
+  return run !== null && run !== undefined && hasReplayStart(run) && run.frames.length > 1 ? run : null;
 }
 
 /** The concepts that have steps, in the order the step file first names them. */

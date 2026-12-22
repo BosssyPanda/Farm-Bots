@@ -39,7 +39,7 @@ class MemoryStorage implements PrefsStorage {
   }
 }
 
-const PREFS: PlayerPrefs = { motion: "reduce", textScale: 120, muted: true, volumes: { music: 0.2, sfx: 0.4, voice: 0.6, ambient: 0.8 } };
+const PREFS: PlayerPrefs = { motion: "reduce", textScale: 120, muted: true, singleKeys: false, volumes: { music: 0.2, sfx: 0.4, voice: 0.6, ambient: 0.8 } };
 const stored = (overrides: Record<string, unknown> = {}): string => JSON.stringify({ ...JSON.parse(serializePrefs(PREFS)), ...overrides });
 
 let stops: (() => void)[] = [];
@@ -74,7 +74,7 @@ describe("farmbots.prefs.v1 format", () => {
     writePrefs(storage, { ...PREFS, prefsStatus: "stored", progress: [1, 2], files: "class Strategy {}" } as PlayerPrefs);
     expect(storage.writes.map(([key]) => key)).toEqual([PREFS_KEY]);
     const written = JSON.parse(storage.writes[0][1]) as Record<string, unknown>;
-    expect(Object.keys(written).sort()).toEqual(["motion", "muted", "textScale", "v", "volumes"]);
+    expect(Object.keys(written).sort()).toEqual(["motion", "muted", "singleKeys", "textScale", "v", "volumes"]);
     expect(Object.keys(written.volumes as object).sort()).toEqual(["ambient", "music", "sfx", "voice"]);
   });
 
@@ -90,6 +90,7 @@ describe("farmbots.prefs.v1 format", () => {
       [stored({ muted: "yes" }), /mute "yes"/],
       [stored({ volumes: { music: 2, sfx: 0, voice: 0, ambient: 0 } }), /volumes/],
       [stored({ volumes: { music: 0, sfx: 0, voice: 0 } }), /volumes/],
+      [stored({ singleKeys: "yes" }), /single-key shortcuts "yes"/],
       [stored({ progress: { home: 3 } }), /fields are/],
     ];
     for (const [raw, reason] of cases) {
@@ -97,6 +98,19 @@ describe("farmbots.prefs.v1 format", () => {
       expect(read.status, raw).toBe("unreadable");
       expect(read.status === "unreadable" ? read.reason : "", raw).toMatch(reason);
     }
+  });
+
+  it("reads preferences saved before the single-key switch existed exactly as they were, with the switch on", () => {
+    const { singleKeys: _dropped, ...before } = PREFS;
+    void _dropped;
+    const old = JSON.stringify({ v: PREFS_VERSION, ...before });
+    expect(Object.keys(JSON.parse(old) as object)).not.toContain("singleKeys");
+    expect(parsePrefs(old)).toEqual({ status: "stored", prefs: { ...before, singleKeys: true } });
+    const storage = new MemoryStorage();
+    storage.values.set(PREFS_KEY, old);
+    start(storage);
+    expect(getSettings()).toMatchObject({ motion: "reduce", textScale: 120, muted: true, volumes: PREFS.volumes, singleKeys: true, prefsStatus: "stored" });
+    expect(storage.writes).toEqual([]);
   });
 
   it("treats a browser that refuses storage as unavailable, not as a bad saved value (lead ruling, wave 3d)", () => {

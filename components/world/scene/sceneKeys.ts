@@ -1,8 +1,9 @@
 /**
  * Keys on the focused scene region (AGENTS.md §6.6): arrows move the tile cursor (the same hover state
- * the pointer drives), Enter pins the tile under it, F focuses Bossy and Home resets the camera.
+ * the pointer drives), Enter pins the tile under it, F focuses Bossy (not when Settings turned the single-key shortcuts off) and Home resets the camera.
  */
 import { isCursorKey, moveTileCursor, tileCenter, type CursorKey, type FieldPlacement } from "@/components/world/cursor/pick";
+import { getSettings } from "@/lib/stores/settings";
 import { hoverTile, useSelectionStore, type TileRef } from "@/lib/stores/selection";
 import type { CameraCommands, SceneBridge } from "./sceneBridge";
 
@@ -42,7 +43,7 @@ export function handleSceneKey(key: string, context: SceneKeyContext): boolean {
     if (tile !== null) context.pin(tile);
     return true;
   }
-  if (key === "f" || key === "F") {
+  if ((key === "f" || key === "F") && getSettings().singleKeys) {
     cameraOf(context.bridge).focusBossy();
     return true;
   }

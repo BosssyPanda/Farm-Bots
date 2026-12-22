@@ -17,13 +17,15 @@ export type BusVolumes = Readonly<Record<AudioBusName, number>>;
 export const TEXT_SCALES = [100, 110, 120, 130, 140, 150] as const;
 export type TextScale = (typeof TEXT_SCALES)[number];
 
-/** The four groups that persist; nothing else the settings store holds is saved. */
+/** The groups that persist; nothing else the settings store holds is saved. */
 export interface PlayerPrefs {
   readonly motion: MotionOverride;
   /** 0 (silent) to 1 (full), per bus. */
   readonly volumes: BusVolumes;
   readonly muted: boolean;
   readonly textScale: TextScale;
+  /** Single-letter and single-digit shortcuts on (the default; WCAG 2.1.4). Preferences saved before it existed read as on. */
+  readonly singleKeys: boolean;
 }
 
 /** The OS setting that System follows. */

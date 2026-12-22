@@ -22,6 +22,7 @@ import { createWorldCache, type WorldCache } from "./worldCache";
 import type { CameraRequest } from "@/lib/stores/cockpit";
 import type { SkyValues } from "@/lib/stores/sky";
 import { useSqlStage } from "@/lib/stores/sqlStage";
+import { useStepWin } from "@/lib/stores/stepWin";
 import { winDue } from "./blockyVictory";
 import { fieldInUse, type AskedTile } from "./fieldLooks";
 import { createRunShownTracker } from "./runShown";
@@ -361,6 +362,13 @@ export function BlockyIsland(props: BlockyIslandProps): null {
     runtime.showSql(sqlView, reducedRef.current);
     invalidate();
   }, [runtime, sqlView, invalidate]);
+  // The small win of a right answer in a lesson step (the screen fires it with RIGHT): a hop and sparkles; none (cleared) stops it.
+  const stepWin = useStepWin((state) => state.win);
+  useEffect(() => {
+    if (runtime === null || mapShown) return;
+    runtime.smallWin(stepWin);
+    invalidate();
+  }, [runtime, stepWin, mapShown, invalidate]);
   // The map keeps every island in its own light: the player's Sky popover belongs to the island's page.
   useIslandFrames(runtime, invalidate, { cameraRequest, sky: mapShown ? null : sky, clock, reduced: reducedMotion });
   // A flight, a blend or a wish wakes the frame loop.

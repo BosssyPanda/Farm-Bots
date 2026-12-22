@@ -1,10 +1,13 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useEffect, type ReactElement } from "react";
+import { Component, useEffect, useState, useSyncExternalStore, type ErrorInfo, type ReactElement, type ReactNode } from "react";
 import { probeWebGL2 } from "@/components/world/fallback/webgl";
 import { LazyStageCanvas } from "./LazyStageCanvas";
 import type { OpenIslands } from "@/lib/ui/availability";
+import { useMapView } from "@/lib/stores/mapView";
+import { usePlainStage } from "@/lib/stores/plainStage";
+import { useMotionPolicy } from "@/lib/ui/motionPolicy";
 import { playableIn, stageViewFor } from "./stageView";
 
 /**
@@ -12,17 +15,91 @@ import { playableIn, stageViewFor } from "./stageView";
  * mounts it once; it draws the World Map on /map and an island on /island/<id> on one full-window canvas
  * that stays mounted between them. Any other route draws nothing and never loads three.js. The WebGL probe
  * starts while the canvas code downloads.
+ *
+ * Beside the paper of the plain pages (/settings, a closed island) the same stage draws the running island, but only where
+ * it can: from 1024 px, with motion not turned down, once the page is usable (idle), and if the 3D world fails the page keeps
+ * its still picture. Anywhere else the still stays and no 3D code loads.
  */
 export interface WorldStageProps {
   /** The islands with a game screen that this deployment lets players enter, decided on the server (lib/ui/openIslands.ts). */
   readonly openIslands: OpenIslands;
 }
 
+const WIDE_QUERY = "(min-width: 1024px)";
+
+function subscribeWide(notify: () => void): () => void {
+  const list = window.matchMedia(WIDE_QUERY);
+  list.addEventListener("change", notify);
+  return () => list.removeEventListener("change", notify);
+}
+
+/** True from 1024 px (false on the server and where there is no matchMedia). */
+function useWideWindow(): boolean {
+  return useSyncExternalStore(
+    subscribeWide,
+    () => typeof window.matchMedia === "function" && window.matchMedia(WIDE_QUERY).matches,
+    () => false,
+  );
+}
+
+/** The 3D code is fetched when the browser is idle (at the latest after 1.5 s), so the page can be used first. */
+function whenIdle(run: () => void): () => void {
+  if (typeof window.requestIdleCallback === "function") {
+    const id = window.requestIdleCallback(run, { timeout: 1500 });
+    return () => window.cancelIdleCallback(id);
+  }
+  const id = window.setTimeout(run, 200);
+  return () => window.clearTimeout(id);
+}
+
+interface BoundaryProps {
+  /** A plain page's world fails quietly (its still stays); the map and the islands raise it as before. */
+  readonly quiet: boolean;
+  readonly children: ReactNode;
+}
+
+class StageBoundary extends Component<BoundaryProps, { readonly error: unknown; readonly failed: boolean }> {
+  state = { error: null as unknown, failed: false };
+  static getDerivedStateFromError(error: unknown): { readonly error: unknown; readonly failed: boolean } {
+    return { error, failed: true };
+  }
+  componentDidCatch(error: unknown, _info: ErrorInfo): void {
+    usePlainStage.getState().setReady(false);
+    // Quiet for the player (the still stays), but never unseen: the console and the error reporting get it.
+    if (this.props.quiet) queueMicrotask(() => reportError(error));
+  }
+  render(): ReactNode {
+    if (!this.state.failed) return this.props.children;
+    if (this.props.quiet) return null;
+    throw this.state.error;
+  }
+}
+
 export function WorldStage({ openIslands }: WorldStageProps): ReactElement | null {
-  const view = stageViewFor(usePathname(), playableIn(openIslands));
-  const shown = view.kind !== "none";
+  const pathname = usePathname();
+  const settingsIsland = usePlainStage((state) => state.island);
+  const mapAt = useMapView((state) => state.at);
+  const view = stageViewFor(pathname, playableIn(openIslands), settingsIsland ?? mapAt ?? "home-farm");
+  const plain = view.kind === "island" && view.plain !== undefined;
+  const wide = useWideWindow();
+  const reduced = useMotionPolicy() === "reduce";
+  const shown = view.kind !== "none" && (!plain || (wide && !reduced));
+  const [armed, setArmed] = useState(false);
   useEffect(() => {
-    if (shown) void probeWebGL2();
-  }, [shown]);
-  return view.kind === "none" ? null : <LazyStageCanvas view={view} />;
+    if (!shown) return undefined;
+    if (!plain) {
+      setArmed(true);
+      return undefined;
+    }
+    return whenIdle(() => setArmed(true));
+  }, [shown, plain]);
+  useEffect(() => {
+    if (shown && (armed || !plain)) void probeWebGL2();
+  }, [shown, armed, plain]);
+  if (view.kind === "none" || !shown || (plain && !armed)) return null;
+  return (
+    <StageBoundary quiet={plain}>
+      <LazyStageCanvas view={view} />
+    </StageBoundary>
+  );
 }

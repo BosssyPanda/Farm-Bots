@@ -33,7 +33,7 @@ import { completeStep, setCurrentStep } from "@/lib/game/steps";
 import { sqlCrashResponse, sqlGradeResponse, sqlRunRequest, freshRunSeed } from "@/lib/runtimes/sql/progress";
 import type { SqlResponse } from "@/lib/runtimes/sql/core.mjs";
 import { requestCamera } from "@/lib/stores/cockpit";
-import { selectMuted, toggleMuted, useSettingsStore } from "@/lib/stores/settings";
+import { selectMuted, selectSingleKeys, toggleMuted, useSettingsStore } from "@/lib/stores/settings";
 import { codeFontFamily } from "@/lib/ui/fonts";
 import { cx } from "@/lib/ui/cx";
 import { useHintLadder } from "@/lib/ui/kit/hintLadder";
@@ -179,6 +179,7 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
   const panels = usePanels();
   const sky = useSky(panels);
   const muted = useSettingsStore(selectMuted);
+  const singleKeys = useSettingsStore(selectSingleKeys);
   const fold = useClipboardFold({ busy: work.resultsOpen, root });
   useSqlInsets(root, fold.folded);
   usePublishFieldView(id);
@@ -414,7 +415,7 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
   }, [cardUp, closeCard, panels.hintOpen, panels.skyOpen]);
 
   useScreenKeys(
-    { letters: true, blocked: false, hasHint: hintLevel > 0, popoverOpen: panels.skyOpen || panels.hintOpen, resultsOpen: work.resultsOpen, canRun: cardUp || !work.busy },
+    { letters: singleKeys, blocked: false, hasHint: hintLevel > 0, popoverOpen: panels.skyOpen || panels.hintOpen, resultsOpen: work.resultsOpen, canRun: cardUp || !work.busy },
     { onRun: cardUp ? closeCard : onPlank, onClosePopover: panels.closePopovers, onCloseResults: () => patch({ resultsOpen: false }), onMute: toggleMuted, onToggleHint: panels.toggleHint, onFoldClipboard: fold.toggleByPlayer, onResetView: () => requestCamera("reset") },
   );
   useEffect(() => panels.closePopovers, [id]); // eslint-disable-line react-hooks/exhaustive-deps -- the hint note closes when the task changes

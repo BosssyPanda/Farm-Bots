@@ -26,3 +26,12 @@ export function askedTilesOf(step: Pick<LessonStep, "question" | "plot">, solved
   }
   return tiles.length === 0 ? null : tiles;
 }
+
+/** The tile a picked answer names, when the step's question asks for tiles and the answer is one of them; else null. */
+export function tileOfAnswer(step: Pick<LessonStep, "question" | "plot">, answer: string): NamedTile | null {
+  const asked = askedTilesOf(step, false);
+  const match = PAIR.exec(answer.trim());
+  if (asked === null || match === null) return null;
+  const tile = { x: Number(match[1]), y: Number(match[2]) };
+  return asked.some((each) => each.x === tile.x && each.y === tile.y) ? tile : null;
+}

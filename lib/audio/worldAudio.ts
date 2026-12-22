@@ -269,15 +269,19 @@ async function loadBrowserSynth(): Promise<SynthFactory> {
 
 let shared: { acquire(options?: AcquireOptions): WorldAudio } | null = null;
 
+/** A browser with no Web Audio (and the server render) has nothing to sound: the bus answers "unsupported" there too. */
+const NO_SOUND: WorldAudio = Object.freeze({ play: () => undefined, windmillTick: () => undefined, update: () => undefined, arm: () => undefined, release: () => undefined });
+
 /** Takes a handle on the page's one world sound; give it back with release() when the stage or screen goes. */
 export function acquireWorldAudio(options: AcquireOptions = {}): WorldAudio {
+  if (typeof window === "undefined" || typeof window.AudioContext !== "function") return NO_SOUND;
   shared ??= createWorldAudioHub({
     bus: getAudioBus,
     loadSynth: loadBrowserSynth,
     settings: getSettings,
     now: () => performance.now(),
-    eventTarget: () => (typeof window === "undefined" ? null : window),
+    eventTarget: () => window,
   });
-  if (process.env.NODE_ENV !== "production" && typeof window !== "undefined") (window as unknown as { __fbAudioLog?: unknown }).__fbAudioLog = LOG;
+  if (process.env.NODE_ENV !== "production") (window as unknown as { __fbAudioLog?: unknown }).__fbAudioLog = LOG;
   return shared.acquire(options);
 }

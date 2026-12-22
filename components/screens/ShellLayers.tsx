@@ -125,7 +125,10 @@ export function WorldHost({ openIslands, children }: { readonly openIslands: Ope
           </div>
         </DsRoot>
       )}
-      {children}
+      {/* While the stage lives here, the page shell's own backdrop is clear (shell.module.css), so the world shows through it. */}
+      <div style={{ display: "contents" }} data-world-hosted={hosted ? "true" : undefined}>
+        {children}
+      </div>
     </WorldHostedContext.Provider>
   );
 }

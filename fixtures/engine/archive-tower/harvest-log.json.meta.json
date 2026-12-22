@@ -1,0 +1,6 @@
+{
+ "label": "fixture: a real engine run of its reference solution (contract v2, Archive Tower)",
+ "removedBy": "the real run transport on Archive Tower, when its kit screen opens",
+ "provenance": "real engine output, engineHash 4adf49aa217bb13b, run in run mode on its reference solution (content/islands/archive-tower/objectives/harvest-log/solution) by the Archive Tower island thread, 2026-12-22; only the run part and the verdict's passed flag are kept. The file name in the call is the engine's random pick for that run.",
+ "sha256": "5931ac4a30b347a9eb0b72b9080ffa00762d5342ada2d57fd233af2df308a1f6"
+}

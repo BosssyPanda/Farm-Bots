@@ -1543,7 +1543,10 @@
 .choice-wrong { color: #8A7B6B; background: #F1E9DA; text-decoration: line-through 2px #B4401F; }
 .choice-right, .choice-right[aria-pressed='true'] { border-color: #2F7D3A; box-shadow: 0 4px 0 #2F7D3A; background: #E4F0DA; }
 .choice:disabled { cursor: default; }
-.choice-mark { position: absolute; top: 4px; right: 5px; padding: 1px 5px; white-space: nowrap; border-radius: 3px; font: 700 calc(13px * var(--ts))/calc(14px * var(--ts)) var(--display); letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; color: #FAF4E6; transform: rotate(3deg); }
+/* the mark stands inside the choice, at the right; the answer keeps clear of it */
+.choice-wrong { padding-right: 86px; }
+.choice-right { padding-right: 66px; }
+.choice-mark { position: absolute; top: calc(50% - 11px); right: 6px; padding: 1px 5px; white-space: nowrap; border-radius: 3px; font: 700 calc(13px * var(--ts))/calc(14px * var(--ts)) var(--display); letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; color: #FAF4E6; transform: rotate(3deg); }
 .choice-mark-bad { background: #B4401F; border: 2px solid #B4401F; }
 .choice-mark-ok { background: #2F7D3A; border: 2px solid #2F7D3A; }
 
@@ -1619,7 +1622,7 @@
 .stack .card { display: flex; flex-direction: column; min-height: 0; }
 .card-head { flex: none; }
 .card-gap { flex: 1; min-width: 0; }
-.card-body { flex: 0 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.card-body { flex: 0 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; }
 
 /* The challenge sign wraps like the lesson sign: 1, 2 or 3 lines, never an ellipsis; the sign grows down, and --sign-bottom moves the dock. */
 .chip-objective:not(.ticket-lesson) { height: auto; min-height: var(--pill-h); padding-top: 6px; padding-bottom: 6px; }
@@ -1742,7 +1745,9 @@
 
 /* The Bossy explains card (and every paper that scrolls): a visible, thin scroll bar in wood colours, and a soft paper fade
    at the lower edge while there is more below (CodeClipboard sets data-more). */
-.card-body { scrollbar-color: #8A5A3E #EFE3C8; scrollbar-width: thin; }
+@supports not selector(::-webkit-scrollbar) {
+  .card-body { scrollbar-color: #8A5A3E #EFE3C8; scrollbar-width: thin; }
+}
 .card-body::-webkit-scrollbar { width: 10px; }
 .card-body::-webkit-scrollbar-track { background: #EFE3C8; border-left: 2px solid #2B1D14; }
 .card-body::-webkit-scrollbar-thumb { background: #8A5A3E; border: 2px solid #2B1D14; border-radius: 5px; }
@@ -1751,9 +1756,9 @@
   position: sticky;
   bottom: 0;
   display: block;
-  height: 36px;
-  margin-top: -36px;
-  background: linear-gradient(rgba(250, 244, 230, 0), #FAF4E6 85%);
+  height: 44px;
+  margin-top: -44px;
+  background: linear-gradient(rgba(250, 244, 230, 0), #FAF4E6 90%);
   pointer-events: none;
   opacity: 0;
 }

@@ -48,6 +48,7 @@ describe("the plan the content tool reads", () => {
       ["solution", "solution", "pass"],
       ["starter", "starter", "gate:requires-nested-loop"],
       ["variants/fencepost", "variant", "pass"],
+      ["variants/row-zero-apart", "variant", "pass"],
       ["variants/snake", "variant", "pass"],
       ["fakes/empty-inner-loop", "fake", "nested-loops-used"],
       ["fakes/dead-branch", "fake", "nested-loops-used"],
@@ -241,7 +242,7 @@ describe.runIf(runJdkTests)("content:lint and content:verify on the real content
     expect(run.status).toBe(0);
     expect(run.stdout).toMatch(/content:verify: harvest-til-done: reference median \d+ ms per seed \(slowest \d+ ms\) over 3 seeds/);
     // 9 programs (solution, starter, 2 variants, 5 fakes), each on the first seed.
-    expect(run.stdout).toMatch(/content:verify: 9 verdicts match between 2 JVMs/);
+    expect(run.stdout).toMatch(/content:verify: 10 verdicts match between 2 JVMs/);
     expect(run.stdout).toMatch(/content:verify: 1 objective, 0 problems\n$/);
   }, 300_000);
 

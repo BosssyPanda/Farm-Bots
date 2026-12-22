@@ -15,7 +15,7 @@ const BLOCK = 0.5;
 const MAX_GLOWS = 96;
 const WARM = 0xffb04e;
 
-export function createClockworkLife({ scene, materials, island, pools, seed = 5151, option = 'A' }) {
+export function createClockworkLife({ scene, materials, island, pools, seed = 5151 }) {
   const rnd = mulberry32(seed);
   const m = (p) => new THREE.Vector3(p[0] * BLOCK, p[1] * BLOCK, p[2] * BLOCK);
   const root = new THREE.Group();
@@ -83,7 +83,6 @@ export function createClockworkLife({ scene, materials, island, pools, seed = 51
   ].filter((e) => e.p);
   const arches = [0, 1, 2, 3].map((i) => at(`arch${i}`)).filter(Boolean);
   const steamColor = srgb(0xf4f0ec);
-  const smokeColor = srgb(0xcfd6e4);
   const mistColor = srgb(0xf0ece6);
   const sparkColor = srgb(0xffa24a, 3.4);
   const slagColor = srgb(0xff8a30, 3.2);

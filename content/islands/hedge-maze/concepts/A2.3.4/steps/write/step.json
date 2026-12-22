@@ -1,0 +1,53 @@
+{
+  "id": "A2.3.4/write",
+  "kind": "write",
+  "concept": "A2.3.4",
+  "title": "Table Entries by Hand",
+  "wrapper": "none",
+  "goal": "The method entriesToSet returns how many table entries a static network needs. Each of the routers needs 1 entry for every other router. Write 1 line: set entries.",
+  "hints": [
+    "Each router needs 1 entry for every router except itself. How many routers is that for 1 router?",
+    "1 router needs routers - 1 entries, and there are routers routers. Multiply the 2 numbers.",
+    "entries = routers * (routers ________ 1);"
+  ],
+  "features": [],
+  "maxLines": 3,
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "entriesToSet",
+      "params": [
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int",
+          "min": 3,
+          "max": 12
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  },
+  "fakes": [
+    {
+      "name": "counts-itself",
+      "why": "Gives every router an entry for itself too, so the total is too big.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "one-table",
+      "why": "Counts the entries of 1 router only.",
+      "fails": "matches-goal"
+    }
+  ]
+}

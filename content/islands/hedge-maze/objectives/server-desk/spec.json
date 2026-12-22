@@ -1,0 +1,59 @@
+{
+  "id": "server-desk",
+  "title": "Server Desk",
+  "goal": "Answer names, lend addresses, plan servers.",
+  "ib": {
+    "primary": "A2.2.2",
+    "subskills": [
+      "look up the address of a name",
+      "lend the lowest free address",
+      "plan the servers a load needs, with spares"
+    ]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    {
+      "kind": "requiresMethod",
+      "method": "lookup",
+      "params": [
+        "int[]",
+        "int[]",
+        "int"
+      ],
+      "returns": "int",
+      "caller": "harness"
+    },
+    {
+      "kind": "requiresMethod",
+      "method": "leaseAddress",
+      "params": [
+        "int[]"
+      ],
+      "returns": "int",
+      "caller": "harness"
+    },
+    {
+      "kind": "requiresMethod",
+      "method": "serversNeeded",
+      "params": [
+        "int",
+        "int",
+        "int"
+      ],
+      "returns": "int",
+      "caller": "harness"
+    }
+  ],
+  "roots": [],
+  "hints": [
+    "Work on one method at a time. For lookup, check each place i: when names[i] is the asked name, its address sits at addresses[i]. For leaseAddress, go through the list from the start and stop at the first 0.",
+    "A method that finds nothing returns -1: lookup when no name matches, leaseAddress when no address is free. For serversNeeded, keep taking capacity away from the requests until none are left, count each round, then add the spares.",
+    "public int lookup(int[] names, int[] addresses, int name) {\n    for (int i = 0; i < names.length; i++) {\n        if (names[i] == ________) {\n            return ________[i];\n        }\n    }\n    return ________;\n}"
+  ],
+  "starter": {
+    "fails": "lookup-right"
+  },
+  "fakes": []
+}

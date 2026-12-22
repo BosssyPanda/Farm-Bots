@@ -1,0 +1,107 @@
+{
+  "id": "A2.2.4/write",
+  "kind": "write",
+  "concept": "A2.2.4",
+  "title": "Reach the Segment",
+  "wrapper": "none",
+  "goal": "The method broadcastReach counts the other devices in the sender's segment. Write 3 lines at most: count device d when it is not the sender and shares the sender's segment.",
+  "hints": [
+    "A device d receives the broadcast when 2 things are true: it is not the sender, and it shares the sender's segment.",
+    "Join both tests with && inside 1 if. When the if is true, add 1 to reached.",
+    "if (d != sender && segment[d] == segment[________]) { reached++; }"
+  ],
+  "features": [],
+  "maxLines": 3,
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "broadcastReach",
+      "params": [
+        "int[]",
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int[]",
+          "length": [
+            14,
+            16
+          ],
+          "min": 0,
+          "max": 1
+        },
+        {
+          "kind": "int",
+          "min": 0,
+          "max": 13
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600,
+    "pinned": {
+      "1": {
+        "args": [
+          [
+            0,
+            0,
+            1,
+            1,
+            0,
+            1,
+            0,
+            1,
+            1,
+            0,
+            0,
+            1,
+            1,
+            0
+          ],
+          4
+        ]
+      },
+      "2": {
+        "args": [
+          [
+            1,
+            0,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0,
+            1,
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          7
+        ]
+      }
+    }
+  },
+  "fakes": [
+    {
+      "name": "counts-the-sender",
+      "why": "Leaves out the test d != sender, so the sender is counted as well.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "counts-other-segments",
+      "why": "Counts the devices of the other segments instead of the sender's segment.",
+      "fails": "matches-goal"
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "id": "A2.2.4/tweak",
+  "kind": "tweak",
+  "concept": "A2.2.4",
+  "title": "Find the Subnet",
+  "wrapper": "none",
+  "goal": "The method subnetOf should return the block that holds an address. It returns far too big a number. Change 1 sign.",
+  "hints": [
+    "Look at the line that sets subnet. The blocks are cut by division. Which sign divides a number?"
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "subnetOf",
+      "params": [
+        "int",
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int",
+          "min": 1,
+          "max": 60
+        },
+        {
+          "kind": "int",
+          "min": 2,
+          "max": 8
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  }
+}

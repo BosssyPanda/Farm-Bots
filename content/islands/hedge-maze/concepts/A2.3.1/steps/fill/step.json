@@ -1,0 +1,50 @@
+{
+  "id": "A2.3.1/fill",
+  "kind": "fill",
+  "concept": "A2.3.1",
+  "title": "The 172 Range",
+  "wrapper": "none",
+  "goal": "The method isPrivate tells a private address from a public one. Fill the blanks: where the private range of 172 starts and where it ends.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "isPrivate",
+    "params": [
+      "int",
+      "int"
+    ],
+    "returns": "boolean",
+    "args": [
+      172,
+      16
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "16"
+      ],
+      "wrong": [
+        {
+          "form": "17",
+          "reason": "17 leaves out the address 172.16, which is private. The range starts 1 lower."
+        }
+      ],
+      "otherwise": "The first private second number after 172 is the lowest of the range. Look at the Watch step for it."
+    },
+    {
+      "accepted": [
+        "31"
+      ],
+      "wrong": [
+        {
+          "form": "15",
+          "reason": "15 ends the range before it starts. The range ends at a higher number."
+        }
+      ],
+      "otherwise": "The range ends with the highest private second number after 172."
+    }
+  ]
+}

@@ -16,6 +16,13 @@
     "packet-path",
     "packet-delivery",
     "layer-wrap",
-    "topology-pick"
+    "topology-pick",
+    "server-desk",
+    "share-the-load",
+    "split-the-network",
+    "address-office",
+    "pick-the-cable",
+    "packet-post",
+    "route-planner"
   ]
 }

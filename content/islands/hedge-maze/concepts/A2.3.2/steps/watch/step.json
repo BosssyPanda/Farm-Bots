@@ -1,0 +1,12 @@
+{
+  "id": "A2.3.2/watch",
+  "kind": "watch",
+  "concept": "A2.3.2",
+  "title": "Fade Along the Cable",
+  "wrapper": "strategy-body",
+  "goal": "A signal starts with strength 9 and weakens by 2 on every tile: attenuation. Watch Bossy plant wheat where the signal is 3 or more. Bossy starts on (0, 0).",
+  "field": {
+    "width": 9,
+    "height": 1
+  }
+}

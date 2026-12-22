@@ -1,0 +1,12 @@
+{
+  "id": "A2.2.3/watch",
+  "kind": "watch",
+  "concept": "A2.2.3",
+  "title": "Share the Requests",
+  "wrapper": "strategy-body",
+  "goal": "Watch 6 requests reach 3 machines. A server takes all 6. Peers share them, and Bossy plants wheat on each peer that answers. Bossy starts on (0, 0) and moves east once for each machine.",
+  "field": {
+    "width": 6,
+    "height": 1
+  }
+}

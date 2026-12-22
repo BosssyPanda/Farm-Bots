@@ -1,0 +1,42 @@
+{
+  "id": "A2.2.2/tweak",
+  "kind": "tweak",
+  "concept": "A2.2.2",
+  "title": "Count the Leases",
+  "wrapper": "none",
+  "goal": "The method countLeases should return how many addresses are in use. It counts 1 too many. Change 1 number.",
+  "hints": [
+    "Look at the line that creates inUse. What should the count be before the loop has checked an address?"
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "countLeases",
+      "params": [
+        "int[]"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int[]",
+          "length": [
+            5,
+            9
+          ],
+          "min": 0,
+          "max": 1
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  }
+}

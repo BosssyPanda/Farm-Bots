@@ -68,6 +68,11 @@ export interface AppShellProps extends ShellSlots {
    * "screen" leaves it to a screen that draws its own HUD over the world (the kit island screen).
    */
   readonly worldInsets?: WorldInsetSource;
+  /**
+   * False when the screen draws its own picture of the world (the map: pictures of the islands, no WebGL): the
+   * persistent 3D stage is then not mounted. Default true.
+   */
+  readonly stage?: boolean;
 }
 
 function TopBar({ current, children }: { readonly current?: ShellRoute; readonly children?: ReactNode }): ReactElement {
@@ -115,7 +120,7 @@ function NarrowNotice(): ReactElement {
 }
 
 export function AppShell(props: AppShellProps): ReactElement {
-  const { children, topBar = true, current, barContent, world = false, contentClassName, arrangement, worldInsets, ...slots } = props;
+  const { children, topBar = true, current, barContent, world = false, contentClassName, arrangement, worldInsets, stage = true, ...slots } = props;
   return (
     <DsRoot className={styles.root} arrangement={arrangement ?? shell.arrangement}>
       <PrefsSync />
@@ -130,6 +135,7 @@ export function AppShell(props: AppShellProps): ReactElement {
         notice={<NarrowNotice />}
         world={world}
         worldInsets={worldInsets}
+        stage={stage}
         contentClassName={contentClassName}
         openIslands={openIslandIds()}
         {...slots}

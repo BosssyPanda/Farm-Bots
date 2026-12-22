@@ -1,0 +1,21 @@
+{
+  "id": "helpers-and-shifts",
+  "title": "Helpers and Shifts",
+  "mode": "write",
+  "goal": "Build helper and the link table shift, then add the helper Pip and 1 shift.",
+  "orderBy": [],
+  "hints": [
+    "Build helper first, then shift, which points at helper and at patch. Add the rows last, and the helper row before the shift row.",
+    "shift has 4 columns: id, helper_id, patch_id and day, all whole numbers. helper_id references helper(id), and patch_id references patch(id).",
+    "CREATE TABLE helper (id INTEGER PRIMARY KEY, name TEXT);\nCREATE TABLE shift (\n  id INTEGER PRIMARY KEY,\n  helper_id INTEGER REFERENCES ________(id),\n  patch_id INTEGER REFERENCES ________(id),\n  day INTEGER\n);"
+  ],
+  "ib": {
+    "primary": "A3.2.4",
+    "secondary": [],
+    "subskills": [
+      "primary keys",
+      "foreign keys with REFERENCES",
+      "a link table holds 2 foreign keys"
+    ]
+  }
+}

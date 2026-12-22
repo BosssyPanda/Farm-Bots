@@ -12,6 +12,15 @@
       "hash": "c01043587601267c",
       "rows": 2
     },
+    "helpers-and-shifts": {
+      "hash": "8c9bc4023776bbd2",
+      "tables": {
+        "harvest": 7,
+        "helper": 1,
+        "patch": 5,
+        "shift": 1
+      }
+    },
     "record-and-rename": {
       "hash": "def93de7798613b2",
       "tables": {
@@ -189,6 +198,50 @@
       "hash": "6c48ca135cd46ccb",
       "tables": {
         "delivery": 0,
+        "harvest": 7,
+        "patch": 5
+      }
+    },
+    "A3.2.4/fill": {
+      "hash": "5e4cdde75929b8cf",
+      "tables": {
+        "barn": 0,
+        "harvest": 7,
+        "patch": 5,
+        "tool": 0
+      }
+    },
+    "A3.2.4/fix": {
+      "hash": "489f17a639620646",
+      "tables": {
+        "barn": 1,
+        "harvest": 7,
+        "patch": 5,
+        "tool": 1
+      }
+    },
+    "A3.2.4/predict": {
+      "answer": 3,
+      "hash": "ae1a0005825036c2"
+    },
+    "A3.2.4/tweak": {
+      "hash": "5e4cdde75929b8cf",
+      "tables": {
+        "barn": 0,
+        "harvest": 7,
+        "patch": 5,
+        "tool": 0
+      }
+    },
+    "A3.2.4/watch": {
+      "columns": 8,
+      "hash": "112bd575beed4ea2",
+      "rows": 1
+    },
+    "A3.2.4/write": {
+      "hash": "7fe291d98fbcaaea",
+      "tables": {
+        "crate": 0,
         "harvest": 7,
         "patch": 5
       }

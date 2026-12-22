@@ -1,0 +1,65 @@
+{
+  "id": "A3.2.4/watch",
+  "kind": "watch",
+  "concept": "A3.2.4",
+  "title": "Find the Foreign Key",
+  "mode": "read",
+  "goal": "Tables are linked by keys. Watch the Archive list the foreign keys of the harvest table: the columns that point at another table.",
+  "diagram": {
+    "tables": [
+      {
+        "name": "patch",
+        "columns": [
+          {
+            "name": "id",
+            "key": "primary"
+          },
+          {
+            "name": "name"
+          },
+          {
+            "name": "acres"
+          }
+        ]
+      },
+      {
+        "name": "harvest",
+        "columns": [
+          {
+            "name": "id",
+            "key": "primary"
+          },
+          {
+            "name": "patch_id",
+            "key": "foreign"
+          },
+          {
+            "name": "crop"
+          },
+          {
+            "name": "day"
+          },
+          {
+            "name": "bushels"
+          }
+        ]
+      }
+    ],
+    "lines": [
+      {
+        "from": "harvest.patch_id",
+        "to": "patch.id"
+      }
+    ]
+  },
+  "beats": [
+    {
+      "mark": "SELECT *",
+      "say": "SELECT * shows every column of the answer. Every table has a primary key: the column id, whose value is different in every row, names that row."
+    },
+    {
+      "mark": "FROM pragma_foreign_key_list('harvest')",
+      "say": "The harvest table has 1 foreign key. The row says: the column patch_id (from) points at the column id (to) of the table patch (table). That pointer links the 2 tables."
+    }
+  ]
+}

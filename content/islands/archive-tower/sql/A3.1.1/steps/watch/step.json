@@ -55,7 +55,7 @@
   "beats": [
     {
       "mark": "ALTER TABLE patch",
-      "say": "A table is a grid. The patch table has 1 row for each patch, and a row is 1 record. Each column holds 1 kind of fact, such as name or acres."
+      "say": "A table is a grid: 1 row for each patch, and each row is 1 record. Each column holds 1 kind of fact, such as name or acres. ALTER TABLE changes the design of a table."
     },
     {
       "mark": "ADD COLUMN soil TEXT",
@@ -63,7 +63,7 @@
     },
     {
       "mark": "WHERE id = 2",
-      "say": "The column id is the primary key: no 2 patches share a value, so id 2 finds exactly 1 row. Only that row gets Clay."
+      "say": "UPDATE changes a row that is already there, and WHERE picks it. The column id is the primary key: no 2 patches share a value, so id 2 finds exactly 1 row."
     }
   ]
 }

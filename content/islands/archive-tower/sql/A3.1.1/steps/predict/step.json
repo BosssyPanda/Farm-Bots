@@ -4,7 +4,7 @@
   "concept": "A3.1.1",
   "title": "Copies Make Extra Work",
   "mode": "write",
-  "goal": "The old notebook table, old_log, copies the patch name into every row. Windy Edge is renamed Berry Lane.",
+  "goal": "The old notebook table, old_log, copies the patch name into every row. This UPDATE renames Windy Edge to Berry Lane.",
   "question": {
     "text": "How many rows must change?",
     "form": "choices",

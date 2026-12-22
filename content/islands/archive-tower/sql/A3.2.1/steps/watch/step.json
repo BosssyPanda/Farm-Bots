@@ -63,7 +63,7 @@
     },
     {
       "mark": "WHERE name = 'harvest'",
-      "say": "WHERE picks the harvest row. The text shows the types INTEGER and TEXT, plus PRIMARY KEY and REFERENCES: the physical schema. The picture shows the logical schema: tables, columns and keys, with no types."
+      "say": "WHERE picks the harvest row. The text shows the types INTEGER and TEXT and the keys: the physical schema. The picture shows the logical schema: tables, columns and keys, with no types."
     }
   ]
 }

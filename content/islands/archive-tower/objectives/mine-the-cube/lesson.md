@@ -18,7 +18,7 @@ The warehouse holds years of sales, and nobody can read them all. The farm needs
 
 ### Explain
 
-**Online analytical processing (OLAP)** is a set of tools for answering analysis questions quickly on the large data of a warehouse. The data is viewed as a **cube**: each **dimension** is a way to group the data, such as shop, month or product, and each cell holds a measure, such as crates sold. OLAP supports **business intelligence** because managers can look at the same data from many sides within seconds. Its main moves are these.
+**Online analytical processing (OLAP)** is a set of tools that answer questions about the large data of a warehouse, fast. The data is viewed as a **cube**. Each **dimension** is a way to group the data, such as shop, month or product. Each cell holds a measure, such as crates sold. OLAP supports **business intelligence** because managers can look at the same data from many sides within seconds. Its main moves are these.
 
 - **Roll up**: summarise to a higher level, such as total sales of a shop over all months.
 - **Drill down**: the reverse. Go from a total to finer detail, such as a month, then a day.

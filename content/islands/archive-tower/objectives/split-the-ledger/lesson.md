@@ -19,7 +19,7 @@ The ledger grows every harvest, and 1 computer can break. The tower now keeps th
 
 ### Explain
 
-A **distributed database** stores its data on several computers, called nodes, that are joined by a network and act as 1 database. To **describe** it, say what its features are and what each does.
+A **distributed database** stores its data on several computers called nodes. A network joins them, and they act as 1 database. To **describe** it, say what its features are and what each does.
 
 - **Data partitioning**: the data is split into parts, and each part lives on 1 node. A key such as an account number decides the part.
 - **Replication**: copies of the same data live on more than 1 node.
@@ -27,12 +27,12 @@ A **distributed database** stores its data on several computers, called nodes, t
 - **Scalability**: more nodes can be added to handle more data and more users.
 - **Distribution transparency**: users and programs do not see that the data is spread out.
 - **Location transparency**: a part of that. A user asks for data without knowing which node holds it.
-- **Global query processing**: 1 question is split into parts, each node answers its own part, and the answers are joined.
-- **Concurrency control**: many users change data at the same time, and rules such as locks stop them from spoiling each other's work.
+- **Global query processing**: 1 question is split into parts. Each node answers its own part, and the answers are joined.
+- **Concurrency control**: many users change data at the same time. Rules such as locks stop them from spoiling each other's work.
 - **Data security**: data is protected on every node and while it travels between nodes.
-- **Data consistency**: every copy must hold the same value. Copies can differ for a short time when an update has reached 1 node and not another, so the system needs rules to keep them in step.
+- **Data consistency**: every copy must hold the same value. Copies can differ for a short time, when an update has reached 1 node and not another. The system needs rules to keep them in step.
 
-A **transaction** is a group of steps that must be treated as 1 job, such as taking money from 1 account and adding it to another. **ACID** names 4 properties that make transactions reliable.
+A **transaction** is a group of steps treated as 1 job. Example: taking money from 1 account and adding it to another. **ACID** names 4 properties that make transactions reliable.
 
 - **Atomicity**: all of the steps happen, or none of them.
 - **Consistency**: the data moves from 1 valid state to another and keeps its rules, such as an unchanged total.

@@ -2,7 +2,7 @@
 
 The tower keeps a warehouse of sales: 1 value for each day, counted in dollars. Each night, 2 kinds of shops send in new sales. Shops of the first kind count in dollars. Shops of the second kind count in cents, and 100 cents are 1 dollar. The farm gives you 3 lists and calls 2 methods.
 
-- load: returns a new list with the old history first, then the dollars values, then each cents value turned into whole dollars. Whole dollars drop the leftover cents. The old history must stay exactly as it was.
+- load: returns a new list. The old history comes first, then the dollars values, then each cents value in whole dollars. Whole dollars drop the leftover cents. The old history must stay exactly as it was.
 - runningTotal: returns a list as long as the history. Place i holds the total of the history from place 0 up to place i.
 
 Example: the history {5, 7}, the dollars {3} and the cents {450, 99}. The cents become 4 and 0, so load returns {5, 7, 3, 4, 0}. For that list, runningTotal returns {5, 12, 15, 19, 19}.
@@ -20,7 +20,7 @@ The tower records every harvest, and the farm now wants to study years of them. 
 A **data warehouse** is a large store of historical data, collected from many sources and kept for analysis. Its main job is **business intelligence**: using the data to see patterns and to make decisions. The IB asks you to **explain** its objectives, which means to give the reasons and the causes. The warehouse has 6 traits, and each one has a reason.
 
 - **Append-only data**: new data is added at the end, and old data is not edited or deleted. This keeps the full history safe.
-- **Subject-oriented data**: data is grouped by subject, such as sales or harvests, and not by the program that made it. A question about 1 subject finds all its data in 1 place.
+- **Subject-oriented data**: data is grouped by subject, such as sales, and not by the program that made it. A question about 1 subject finds all its data in 1 place.
 - **Integrated data**: data from many sources is changed to 1 format, with the same units, names and codes. Without this, dollars and cents would be added together by mistake.
 - **Time-variant data**: every record carries a time, such as the day. This shows how a value changes over time, so trends can be compared.
 - **Non-volatile data**: once data is stored, normal use does not change it or remove it. Analysts get the same answer today and next month.
@@ -96,7 +96,7 @@ day 4: 0, total 19
 | Time-variant | Each place is 1 day, in order |
 | Query performance | Totals are made once, then read |
 
-The new history has 5 values. The cents 450 and 99 become 4 and 0, because 450 / 100 is 4 and 99 / 100 is 0. The totals are 5, 12, 15, 19 and 19. A question such as "what were the sales up to day 2?" now reads place 2.
+The new history has 5 values. The cents 450 and 99 become 4 and 0 dollars. Dividing 2 ints drops the fraction. The totals are 5, 12, 15, 19 and 19. A question such as "what were the sales up to day 2?" now reads place 2.
 
 ### Watch out
 

@@ -39,7 +39,7 @@
       {
         "text": "-4",
         "value": -4,
-        "slip": "-4 is 5 - 9, but the test on the first line comes first. Read what it does when the balance is too low."
+        "slip": "-4 is 5 minus 9, but the test on the first line comes first. Read what it does when the balance is too low."
       },
       {
         "text": "9",

@@ -14,7 +14,7 @@ The 4 database types are "NoSQL", "cloud", "spatial" and "in-memory". The farm c
 - modelFor: returns the name of the type that suits 1 job, spelled as above.
 - countModel: returns how many jobs in a list suit the type model.
 
-Example: jobs {"map", "shop", "feed"} and model "NoSQL". Two jobs suit NoSQL, so countModel returns 2. Every job in every test is 1 of the 6 words above.
+Example: jobs {"map", "shop", "feed"} and model "NoSQL". 2 jobs suit NoSQL, so countModel returns 2. Every job in every test is 1 of the 6 words above.
 
 The starter returns an empty String from modelFor and 0 from countModel.
 
@@ -28,9 +28,9 @@ The tower stores records for many jobs, and no single database suits all of them
 
 The IB asks you to **outline** the types. To outline is to give the main points without full detail. Each type below is a way of storing data, called a **database model**.
 
-- **NoSQL** databases do not force data into fixed tables of rows and columns. Each record can hold its own fields, so products or posts that look different still fit. They also spread across many servers with ease. Real use: **e-commerce platforms**, where each product has its own details, and **social media platforms**, where posts arrive in huge numbers.
-- **Cloud** databases run on a provider's servers and are reached over the internet. The provider can look after backups, updates and growth. This is a **managed service**. The customer pays for what is used and can add space fast. Real use: managed services, and **SaaS** (software as a service), which is software that customers rent and open in a browser.
-- **Spatial** databases store places: points, lines and areas with coordinates. They answer questions such as "which stalls lie within 2 tiles of the farm?" Real use: a **geographic information system (GIS)**, which draws and analyses maps.
+- **NoSQL** databases do not force data into fixed tables of rows and columns. Each record can hold its own fields, so products or posts that look different still fit. They also spread across many servers with ease. Real uses: **e-commerce platforms**, where each product has its own details. Also **social media platforms**, where posts arrive in huge numbers.
+- **Cloud** databases run on a provider's servers and are reached over the internet. The provider can look after backups, updates and growth. This is a **managed service**. The customer pays for what is used and can add space fast. Real uses: managed services and **SaaS** (software as a service). SaaS is software that customers rent and open in a browser.
+- **Spatial** databases store places: points, lines and areas with coordinates. They answer questions about places, such as how many stalls lie within 2 tiles of the farm. Real use: a **geographic information system (GIS)**, which draws and analyses maps.
 - **In-memory** databases keep all data in the computer's main memory, not on a disk. Memory is much faster to read, so answers come back in a blink. Memory costs more, and a power cut can wipe it, so copies must be saved elsewhere. Real use: **real-time analytics**, where a live board must update at once.
 
 ### Worked example

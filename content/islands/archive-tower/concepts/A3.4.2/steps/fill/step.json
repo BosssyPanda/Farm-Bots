@@ -4,7 +4,7 @@
   "concept": "A3.4.2",
   "title": "Append, Never Edit",
   "wrapper": "none",
-  "goal": "The method appendRecord returns a new history 1 value longer and leaves the old one as it was. Fill the blanks: the extra room, the value to copy and the new value.",
+  "goal": "The method appendRecord returns a new history 1 value longer and leaves the old history as it was. Fill the blanks: the extra room, the value to copy and the new value.",
   "field": {
     "width": 5,
     "height": 1

@@ -29,7 +29,7 @@
 .root, .root *, .root *::before, .root *::after { box-sizing: border-box; }
 .root :where(p, h1, h2, h3, ul) { margin: 0; padding: 0; }
 .root :where(ul) { list-style: none; }
-.root button { font: inherit; }
+.root :where(button) { font: inherit; }
 
 .srOnly { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
@@ -68,7 +68,7 @@
   background: linear-gradient(#95623A 0 32%, #6B4528 32% 35%, #8D5C36 35% 66%, #6B4528 66% 69%, #855631 69% 100%);
   transform: rotate(-.4deg);
 }
-.title { margin: 0; padding: 0 1.2em; font-size: 4.2em; font-weight: 700; line-height: 1.05; text-align: center; outline: none; }
+.title { margin: 0; padding: 0 .5em; font-size: 4.2em; font-weight: 700; line-height: 1.05; text-align: center; outline: none; }
 .plank[data-long='true'] .title { font-size: 3.8em; }
 .nailL, .nailR {
   position: absolute;

@@ -1,6 +1,7 @@
 {
   "id": "fair-water",
   "title": "Fair Water",
+  "goal": "Flag the village that gets too little water.",
   "ib": {
     "primary": "A4.4.1",
     "subskills": ["work out each group's approval rate", "compare 2 rates as a gap", "flag a gap above a limit"]

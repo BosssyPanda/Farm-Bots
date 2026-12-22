@@ -6,7 +6,7 @@ The farm must link 2 buildings. It can use a fibre optic cable, a twisted pair c
 - repeatersNeeded: a cable carries a signal up to range units. A repeater renews the signal, so that it can go on for another range units. Return how many repeaters a run of distance units needs. A run of exactly range units needs 0.
 - bestMedium: media[m][j] is the rating of medium m for factor j, from 1 to 5. weights[j] says how much factor j matters. The total of a medium is the sum of weights[j] times media[m][j]. Return the number of the medium with the highest total. When 2 media tie, return the lower number.
 
-Example: signalLeft with strength 10, loss 3 and distance 2 returns 4. repeatersNeeded for distance 250 and range 100 returns 2. For media {{5, 2, 4}, {2, 4, 1}} and weights {3, 1, 2}, the totals are 25 and 12, so bestMedium returns 0. Every test has a distance of at least 1 and a range of at least 2.
+Example: signalLeft with strength 10, loss 3 and distance 2 returns 4. repeatersNeeded for distance 250 and range 100 returns 2. Take media {{5, 2, 4}, {2, 4, 1}} and weights {3, 1, 2}. The totals are 25 and 12, so bestMedium returns 0. Every test has a distance of at least 1 and a range of at least 2.
 
 The starter returns 0 from every method.
 
@@ -24,7 +24,16 @@ A **transmission medium** is what carries the signal. 3 are in use.
 - **Twisted pair cable** sends electrical signals along pairs of copper wires that are twisted together, which cuts interference.
 - **Wireless** sends radio waves through the air, so no cable is laid.
 
-To **compare** the media, rate each one on the same factors. The factors are **bandwidth** (how much data per second), **complexity of installation**, **cost**, **range** (how far a signal goes), **susceptibility to interference** (how easily other signals disturb it), **attenuation** (how fast the signal gets weaker), **reliability** and **security**.
+To **compare** the media, rate each one on the same factors.
+
+- **Bandwidth:** how much data the medium carries each second.
+- **Complexity of installation:** how hard it is to set up.
+- **Cost:** what the medium and its installation cost.
+- **Range:** how far a signal goes before it is too weak.
+- **Susceptibility to interference:** how strongly other signals disturb it.
+- **Attenuation:** how fast the signal gets weaker.
+- **Reliability:** how often the link works when it is needed.
+- **Security:** how hard it is to listen in.
 
 | Factor | Fibre optic | Twisted pair | Wireless |
 |---|---|---|---|

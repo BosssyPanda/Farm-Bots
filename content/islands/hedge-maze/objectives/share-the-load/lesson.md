@@ -38,7 +38,7 @@ To **compare** the models is to say what they share: both let computers exchange
 
 Real-world applications show both models.
 
-- Web browsing, email services and online banking are client-server. A browser asks a web server, a mail server holds the mail and the bank keeps accounts in 1 trusted place.
+- Web browsing, email services and online banking are client-server. A browser asks a web server. A mail server holds the mail. A bank keeps accounts in 1 trusted place.
 - File sharing is often peer-to-peer. Each peer that has a file can send pieces of it to others.
 - VoIP services carry calls over the internet. Many let 2 users talk directly as peers, with a server only to help them find each other.
 - A blockchain is peer-to-peer. Every peer keeps a copy of the record, so no 1 machine can change it alone.

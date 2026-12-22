@@ -2,7 +2,7 @@
 
 The farm network hands out numbers. An IPv4 address is made of 4 numbers. The farm gives you only the first 2 when it needs them. The farm calls 3 methods with its own numbers and checks what each returns.
 
-- isPrivate: private addresses are for use inside 1 network only. Every address that starts with 10 is private. So is every address that starts with 172 and has a second number from 16 to 31, and every address that starts with 192 and has a second number of 168. Return true for a private address.
+- isPrivate: private addresses are for use inside 1 network only. There are 3 kinds. The first number is 10. Or the first number is 172 and the second is from 16 to 31. Or the first number is 192 and the second is 168. Return true for a private address.
 - addressCount: an address is made of bits, and each bit is 0 or 1. Return how many different addresses bits bits can make.
 - natPort: a router hides the hosts of a private network behind 1 public address. The first host in the list hosts gets the public port 5000, the next gets 5001, and so on. Return the public port of host, or -1 when the host is not in the list.
 
@@ -14,7 +14,7 @@ The starter returns 0 and false.
 
 ### Why here
 
-Every device on the farm network needs an address, or no message can find it. Bossy must know which kinds of address exist, which ones the internet can reach and how a whole farm can share 1 of them.
+Every device on the farm network needs an address, or no message can find it. Bossy must know which kinds of address exist. Some can be reached from the internet, and a whole farm can share 1 of them.
 
 ### Explain
 
@@ -83,6 +83,6 @@ An address of 32 bits would double 32 times and give 4,294,967,296. That is why 
 ### Watch out
 
 - The range 172.16 to 172.31 is private, but 172.15 and 172.32 are public. Check the second number as well as the first.
-- IPv6 is not just a longer IPv4. It has more bits and a different way of writing the address.
+- IPv6 is more than a longer IPv4. It has more bits and a different way of writing the address.
 - A private address is not secret. It only cannot be reached from the internet without the router.
 - A NAT table keeps a different port for each host, so replies reach the host that asked.

@@ -15,7 +15,7 @@ The starter returns 0 from every method.
 
 ### Why here
 
-When the path to the barn network breaks, data must find another. Bossy must know how a router decides, who keeps its table up to date and what it costs to keep it right.
+When the path to the barn network breaks, data must find another. Bossy must know how a router decides and who keeps its table up to date. It must also know what that costs.
 
 ### Explain
 
@@ -95,11 +95,11 @@ after 2 rounds 3 of 5 routers know the change
 | 2 | 9 | yes | no | yes |
 | 3 | 6 | yes | no | yes |
 
-The static router is stuck with route 1, which is down, so its cost is -1 and its data stops. The dynamic router skips route 1 and takes the cheapest of the others, route 3 at cost 6. For 5 routers, each needs 4 entries, so a static network needs 5 * 4 = 20 entries. It grows fast with network size. After 2 rounds the news has travelled 2 hops, so only the routers 0, 1 and 2 hops away know of it.
+The static router is stuck with route 1, which is down, so its cost is -1 and its data stops. The dynamic router skips route 1 and takes the cheapest of the others, route 3 at cost 6. For 5 routers, each needs 4 entries, so a static network needs 5 * 4 = 20 entries. It grows fast with network size. After 2 rounds the news has travelled 2 hops. Only the routers 0, 1 and 2 hops away know of it.
 
 ### Watch out
 
 - Static routing is not bad. It suits a small network that rarely changes.
 - Dynamic routing picks the cheapest route that works, not the cheapest route. A route that is down must be skipped.
 - Convergence takes time. Until the news has spread, some routers still use the old table.
-- A static network needs a table entry for every pair of routers, so the work grows much faster than the number of routers.
+- A static network needs a table entry for every pair of routers. The work grows much faster than the number of routers.

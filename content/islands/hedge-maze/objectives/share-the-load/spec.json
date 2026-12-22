@@ -47,7 +47,7 @@
   ],
   "roots": [],
   "hints": [
-    "Start with busiestLoad. The server answers every request. Peers share the requests: each gets requests / machines, and the leftover requests go to 1 peer each, so the busiest peer answers 1 more when there is a leftover.",
+    "Peers share the requests: each gets requests / machines. Leftover requests go to 1 peer each, so the busiest peer answers 1 more when some are left.",
     "The leftover is requests % machines. When it is more than 0, add 1 to the share. For stillWorks, check up[0] for a server, and go through up looking for a 1 for peers. loadGap subtracts the peer load from the server load, so call busiestLoad twice.",
     "public int loadGap(int requests, int machines) {\n    int server = busiestLoad(requests, machines, ________);\n    int peer = busiestLoad(requests, machines, ________);\n    return server - peer;\n}"
   ],

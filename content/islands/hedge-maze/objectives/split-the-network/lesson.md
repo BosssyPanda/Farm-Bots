@@ -20,7 +20,7 @@ The office network is 1 big space. Every broadcast reaches every device, and a v
 
 **Network segmentation** means dividing 1 network into smaller parts, called **segments**. Traffic moves freely inside a segment. Traffic between segments passes a router, switch or firewall that can check it. Segmentation is used for 3 reasons.
 
-- **Network performance:** a **broadcast** is a message sent to every device. In a small segment it reaches few devices, so there is less **congestion**, which is too much traffic for the links.
+- **Network performance:** a **broadcast** is a message sent to every device. In a small segment it reaches few devices. That gives less **congestion**, which is too much traffic for the links.
 - **Security:** a break-in stays inside 1 segment. Guests, staff and payment systems can each have their own segment with their own rules.
 - **Managing resources efficiently:** each segment gets the capacity and the rules it needs. A busy segment can be given faster links without paying for the whole network.
 
@@ -28,7 +28,7 @@ There are 3 ways to segment, and each has its own role.
 
 - **Segmenting** is the general idea: splitting the network with separate switches, routers or firewalls.
 - **Subnetting** divides a range of IP addresses into smaller ranges, called **subnets**. Each subnet is its own segment. A router carries traffic between subnets. In the farm model, address / blockSize gives the subnet.
-- A **virtual local area network (VLAN)** is a segment made in switch software. Devices in different rooms can share 1 VLAN, and a device can move to another VLAN by changing a setting, not a cable. Each device carries a VLAN number, like segment[d] in the code.
+- A **virtual local area network (VLAN)** is a segment made in switch software. Devices in different rooms can share 1 VLAN. A device moves to another VLAN by changing a setting, not a cable. Each device carries a VLAN number, like segment[d] in the code.
 
 ### Worked example
 

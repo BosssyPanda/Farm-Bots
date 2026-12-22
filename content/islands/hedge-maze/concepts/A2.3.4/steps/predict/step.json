@@ -4,7 +4,7 @@
   "concept": "A2.3.4",
   "title": "Pick the Cheapest Route",
   "wrapper": "none",
-  "goal": "The method dynamicCost picks a route for a dynamic router. The farm calls it with costs {7, 4, 9, 6} and up {1, 0, 1, 1}, where 1 means the route works.",
+  "goal": "The method dynamicCost picks a route for a dynamic router. The farm calls it with costs {7, 4, 9, 6} and up {1, 0, 1, 1}. A 1 means the route works.",
   "field": {
     "width": 5,
     "height": 1

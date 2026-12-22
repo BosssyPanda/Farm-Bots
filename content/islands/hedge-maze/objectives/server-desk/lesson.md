@@ -6,7 +6,7 @@ The farm office has a small network. Your Strategy gives it 3 helpers. The farm 
 - leaseAddress: taken[a] is 1 when address a is in use and 0 when it is free. Return the lowest free address, or -1 when every address is in use.
 - serversNeeded: each server answers at most capacity requests at once. Return how many servers the requests fill, plus spares extra servers that wait in case one breaks.
 
-Example: names {7, 3, 9} with addresses {40, 41, 42}. lookup for name 3 returns 41. The list taken {1, 1, 0, 1} gives the lease 2. For 10 requests, capacity 4 and 1 spare, serversNeeded returns 4: 3 carry the load and 1 waits. Every name in a test is different, and every test has at least 1 request and a capacity of at least 2.
+Example: names {7, 3, 9} with addresses {40, 41, 42}. lookup for name 3 returns 41. The list taken {1, 1, 0, 1} gives the lease 2. For 10 requests, capacity 4 and 1 spare, serversNeeded returns 4: 3 carry the load and 1 waits. Every name in a test is different. Every test has at least 1 request and a capacity of at least 2.
 
 The starter returns 0 from every method.
 
@@ -20,8 +20,8 @@ The farm office shares one network. Every machine asks for something: an address
 
 A **server** is a computer that answers requests. The computers that ask are **clients**. A network has several kinds of server. Each has its own **function**, the job it does.
 
-- **Domain name server (DNS):** keeps a table that turns a name people can read into the numeric address that computers use.
-- **Dynamic host configuration protocol (DHCP) server:** lends an address to each device that joins the network, so nobody sets addresses by hand. It takes the address back when the device leaves.
+- **Domain name server (DNS):** keeps a table of names and addresses. It turns a name that people can read into the numeric address that computers use.
+- **Dynamic host configuration protocol (DHCP) server:** lends addresses to devices that join the network. Nobody sets them by hand. It takes an address back when the device leaves.
 - **File server:** stores shared files, so many users can open, save and back up files in one place.
 - **Mail server:** receives email, stores it and sends it on until the user collects it.
 - **Proxy server:** sits between users and the internet. It passes requests on, keeps copies of popular pages and can block sites.
@@ -88,6 +88,6 @@ Each result shows one function. The count of web servers shows scalability: more
 
 - A lookup returns -1 only after the loop has checked every name. Return the address at once when the names match.
 - A lease is the lowest free address, not the last free one. Stop at the first 0.
-- Round the number of servers up. 10 requests at 4 for each server need 3 servers, not 2, because the last 2 requests still need a server.
+- Round the number of servers up. 10 requests at 4 for each server need 3 servers, not 2. The last 2 requests still need a server.
 - A spare is added after the load is counted. It does not answer requests while every other server works.
 - Scalability and reliability are different. A big server can answer many requests, but when it fails there is no spare to take over.

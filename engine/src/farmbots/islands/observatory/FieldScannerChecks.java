@@ -190,11 +190,11 @@ public final class FieldScannerChecks implements ObjectiveChecks {
         }
         for (int r = 0; r < rows; r++) {
             if (got[r] == null) {
-                return start + "a table whose row " + r + " is null; every row needs " + cols + " cells" + end;
+                return start + "a table whose row " + r + " is null; every row needs " + Values.count(cols, "cell", "cells") + end;
             }
             if (got[r].length != cols) {
-                return start + "a table whose row " + r + " has " + got[r].length + " cells; the right answer has " + cols
-                        + " cells in each row: " + rule;
+                return start + "a table whose row " + r + " has " + Values.count(got[r].length, "cell", "cells") + "; the right answer has "
+                        + Values.count(cols, "cell", "cells") + " in each row: " + rule;
             }
         }
         return null;

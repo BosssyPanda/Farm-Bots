@@ -210,6 +210,31 @@ describe("runNote", () => {
         expect(line(code, "not a statement", "drone.harvest;")).toBe("Line 1 does nothing yet. A call ends with (), and a sum needs a name and = in front");
         expect(line(code, "not a statement", "int 2a = 3;")).toBe(general(1));
       });
+      it("== where = is meant: only when the line starts with a name and ==", () => {
+        const code = "compiler.err.not.stmt";
+        const line2 = "Line 2 compares with ==. To store a value, type = instead";
+        expect(line(code, "not a statement", "int a = 1;\na == 2;", 2)).toBe(line2);
+        expect(line(code, "not a statement", "int[] a = {1, 2};\na[0] == 3;", 2)).toBe(line2);
+        expect(line(code, "not a statement", "int a = 1;\na + 1;", 2)).toBe("Line 2 does nothing yet. A call ends with (), and a sum needs a name and = in front");
+      });
+      it("a call without (): only for a method of the game, of a text or of a list that takes no values", () => {
+        const code = "compiler.err.cant.resolve.location";
+        const missing = (name: string, location: string) => `cannot find symbol\n  symbol:   variable ${name}\n  location: ${location}`;
+        expect(line(code, missing("ripe", "interface farmbots.api.Tile"), "if (drone.scan().ripe) {")).toBe("Line 1 uses ripe without (). A call ends with (), so type ripe()");
+        expect(line(code, missing("x", "variable drone of type farmbots.api.Drone"), "int a = drone.x;")).toBe("Line 1 uses x without (). A call ends with (), so type x()");
+        expect(line(code, missing("length", "variable s of type java.lang.String"), "int n = s.length;")).toBe("Line 1 uses length without (). A call ends with (), so type length()");
+        expect(line("compiler.err.report.access", "size has private access in java.util.ArrayList", "int n = list.size;")).toBe("Line 1 uses size without (). A call ends with (), so type size()");
+        // A name no type has, and a name that stands without a dot, stay a spelling question.
+        expect(line(code, missing("rpe", "interface farmbots.api.Tile"), "if (drone.scan().rpe) {")).toBe("Line 1 uses rpe, which Java does not know. Check the spelling");
+        expect(line(code, missing("x", "class Strategy"), "int a = x;")).toBe("Line 1 uses x, which Java does not know. Check the spelling");
+      });
+      it("length() on an array: only when Java names an array", () => {
+        const code = "compiler.err.cant.resolve.location.args";
+        const missing = (location: string) => `cannot find symbol\n  symbol:   method length()\n  location: ${location}`;
+        expect(line(code, missing("variable a of type int[]"), "int b = a.length();")).toBe("Line 1 calls length() on an array. Leave out the ()");
+        expect(line(code, missing("class int[]"), "int b = g[0].length();")).toBe("Line 1 calls length() on an array. Leave out the ()");
+        expect(line(code, missing("variable list of type java.util.ArrayList<java.lang.Integer>"), "int b = list.length();")).toBe("Line 1 calls length, which Java does not know. Check the spelling");
+      });
       it("the same name made twice: a variable, never a method; a for with commas is the comma line", () => {
         const code = "compiler.err.already.defined";
         expect(line(code, "variable count is already defined in method run(Drone,Farm)", "int count = 1;\nint count = 2;", 2))

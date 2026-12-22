@@ -68,7 +68,7 @@ export interface RunNoteOptions {
 }
 
 /**
- * PENDING THE FOUNDER'S YES (words-24-typos-17 page, part B): every sentence of the plain reasons for a typo stands here,
+ * PENDING THE FOUNDER'S YES (words-29-typos-20 page, part B): every sentence of the plain reasons for a typo stands here,
  * so a changed word is a one-line edit. {n} is the line number, the other {names} come from the message or the code.
  * A line shows only when the checks in typoLine prove it right; every other case gets `general`.
  */
@@ -77,6 +77,9 @@ export const TYPO_LINES = {
   closeBrace: "Line {n} has a } with no { before it",
   capital: "Line {n} has a capital letter too many. A name such as drone starts small",
   notStatement: "Line {n} does nothing yet. A call ends with (), and a sum needs a name and = in front",
+  compareAlone: "Line {n} compares with ==. To store a value, type = instead",
+  callWithoutBrackets: "Line {n} uses {name} without (). A call ends with (), so type {name}()",
+  arrayLength: "Line {n} calls length() on an array. Leave out the ()",
   alreadyDefined: "Line {n} makes {name} again. To change {name}, leave out the type. For a second value, use a new name",
   commaFor: "Line {n} needs a ; between the 3 parts of the for, not a comma",
   forMissing: "Line {n} is missing a ; between the parts of the for",
@@ -177,6 +180,23 @@ function isKnownName(name: string, all: string): boolean {
   return new RegExp(`[\\w\\]>]\\s+${name}\\s*(?:=|;|,|\\))`).test(all);
 }
 
+/** The methods that take no values, by the type javac names: a name of this table without () is a forgotten call, not a spelling mistake. */
+const CALLS_WITHOUT_VALUES: Readonly<Record<string, readonly string[]>> = {
+  Drone: ["moveNorth", "moveSouth", "moveEast", "moveWest", "x", "y", "harvest", "scan"],
+  Farm: ["width", "height", "tick", "prices", "crops", "moisture", "grid", "shelf", "ledger"],
+  Tile: ["crop", "ripe", "moisture"],
+  Shelf: ["size"],
+  Ledger: ["size"],
+  String: ["length"],
+  ArrayList: ["size"],
+};
+
+function callWithoutBrackets(name: string, owner: string, n: number): string | null {
+  const type = owner.replace(PACKAGE_PREFIX, "").replace(/<.*$/, "");
+  const calls = Object.prototype.hasOwnProperty.call(CALLS_WITHOUT_VALUES, type) ? CALLS_WITHOUT_VALUES[type] : [];
+  return calls.includes(name) ? typoText(TYPO_LINES.callWithoutBrackets, { n, name }) : null;
+}
+
 const CURLY_QUOTES = new Set(["\u2018", "\u2019", "\u201c", "\u201d"]);
 
 /**
@@ -198,7 +218,15 @@ function typoLine(diagnostic: Diagnostic, n: number, context: TypoContext): stri
       return isKnownName(small, context.all) ? typoText(TYPO_LINES.capital, { n }) : null;
     }
     case "compiler.err.not.stmt":
-      return text !== null && !/\d[A-Za-z_]/.test(text) ? typoText(TYPO_LINES.notStatement, { n }) : null;
+      if (text === null || /\d[A-Za-z_]/.test(text)) return null;
+      return typoText(/^[A-Za-z_]\w*(?:\[[^\]]*\]|\.\w+)*\s*==/.test(text) ? TYPO_LINES.compareAlone : TYPO_LINES.notStatement, { n });
+    case "compiler.err.cant.resolve.location": {
+      const missing = /^\s*symbol:\s+variable (\w+)$/m.exec(message);
+      const place = /^\s*location:\s+(?:interface|class|variable \w+ of type) (\S+)$/m.exec(message);
+      return missing === null || place === null ? null : callWithoutBrackets(missing[1], place[1], n);
+    }
+    case "compiler.err.cant.resolve.location.args":
+      return /^\s*symbol:\s+method length\(\)$/m.test(message) && /^\s*location:.*\[\]$/m.test(message) ? typoText(TYPO_LINES.arrayLength, { n }) : null;
     case "compiler.err.already.defined": {
       if (text !== null && /^for\s*\(/.test(text) && text.includes(",") && !text.includes(";")) return typoText(TYPO_LINES.commaFor, { n });
       const variable = /^variable (\S+) is already defined/.exec(head);
@@ -236,7 +264,8 @@ function typoLine(diagnostic: Diagnostic, n: number, context: TypoContext): stri
     }
     case "compiler.err.report.access": {
       const access = /^(\S+) has private access in (\S+)$/.exec(head);
-      return access === null ? null : typoText(TYPO_LINES.privateAccess, { n, name: access[1], owner: access[2].replace(PACKAGE_PREFIX, "") });
+      if (access === null) return null;
+      return callWithoutBrackets(access[1], access[2], n) ?? typoText(TYPO_LINES.privateAccess, { n, name: access[1], owner: access[2].replace(PACKAGE_PREFIX, "") });
     }
     case "compiler.err.illegal.start.of.expr":
       // Line 1 has no lines above it to check, so the line stays the general one there.

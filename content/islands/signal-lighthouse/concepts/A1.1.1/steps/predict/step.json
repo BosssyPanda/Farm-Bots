@@ -39,8 +39,8 @@
     },
     "choices": [
       {
-        "text": "10",
-        "value": 10,
+        "text": "16",
+        "value": 16,
         "slip": "You added every value. Operation 1 means subtract, so check the operations list for each value."
       },
       {

@@ -39,8 +39,10 @@ The **CPU** (central processing unit) is the chip that runs the instructions of 
 | program counter | PC | the place of the next instruction |
 | instruction register | IR | the instruction that runs now |
 | memory address register | MAR | the address in memory to read or write |
-| memory data register | MDR | the data just read, or about to be written |
+| memory data register | MDR | the data that was read, or will be written |
 | accumulator | AC | the result of the ALU |
+
+**How the parts interact.** The CU copies the instruction at the address in the PC into the IR. Then it tells the ALU what to do. The ALU works on the AC and the data in the MDR, and leaves its answer in the AC.
 
 How the parts connect:
 

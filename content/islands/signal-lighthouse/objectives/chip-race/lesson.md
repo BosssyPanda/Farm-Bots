@@ -22,7 +22,7 @@ The lighthouse has both chips. Bossy must decide which chip gets a job, and when
 The CPU and the GPU are both processors, but their designers wanted different things.
 
 - **Design philosophy.** A CPU is general purpose. It must run any program well and finish each task fast, so it is built for low delay. A GPU is specialised. It is built for high throughput, which means the most work done in total, even when 1 task is slower.
-- **Usage scenarios.** A CPU runs the operating system, programs with many decisions and tasks that follow each other in order. A GPU runs graphics, machine learning and simulations, where the same step repeats on a mass of data.
+- **Usage scenarios.** A CPU runs the operating system, programs with many decisions and tasks that come in order. A GPU runs graphics, machine learning and simulations, where the same step repeats on a mass of data.
 
 | Feature | CPU | GPU |
 |---|---|---|

@@ -14,7 +14,7 @@ The starter returns 0 from all 3 methods.
 
 ### Why here
 
-The lighthouse must keep its logs when the power goes out. Primary memory cannot do that. Bossy needs to know which drive suits which job.
+The lighthouse must keep its logs when the power goes out. RAM cannot do that. Bossy needs to know which drive suits which job.
 
 ### Explain
 

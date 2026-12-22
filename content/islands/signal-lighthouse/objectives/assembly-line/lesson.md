@@ -25,13 +25,13 @@ An instruction goes through stages. These are the stages of this lesson.
 - **Execute** does the work.
 - **Write-back** saves the result in a register or in memory.
 
-Without overlap, a stage waits while the other stages sit idle. **Pipelining** overlaps the instructions, like an assembly line. While 1 instruction is in execute, the next is in decode and the one after is in fetch. Every stage is busy in every cycle. The hardware has 1 unit for each stage.
+Without overlap, a stage waits while the other stages sit idle. **Pipelining** overlaps the instructions, like an assembly line. While 1 instruction is in execute, the next is in decode and the one after is in fetch. Once the pipeline is full, every stage is busy in every cycle. The hardware has 1 unit for each stage.
 
 - A pipeline does not make 1 instruction faster. The first one still needs all the stages.
 - After that, 1 instruction finishes in every cycle. This is more work done in the same time, so the overall performance of the system rises.
 - With n instructions and s stages, a pipeline needs `s + n - 1` cycles. Without it, the job needs `n * s` cycles.
 
-**Multi-core.** A multi-core processor has several cores, and each core has its own pipeline, registers and control unit. The cores work independently and in parallel, each on its own stream of instructions. If a job is shared out evenly, it ends when the busiest core ends. So the 2 ideas work together. Each core is faster because of its pipeline. The job is shorter because of the extra cores.
+**Multi-core.** A multi-core processor has several cores, and each core has its own pipeline, registers and control unit. The cores work independently and in parallel, each on its own stream of instructions. If a job is shared out evenly, it ends when the busiest core ends. So the 2 ideas work together. Each core finishes more instructions because of its pipeline. The job is shorter because of the extra cores.
 
 ### Worked example
 
@@ -69,13 +69,13 @@ pipeline on 2 cores: 7 cycles
 
 ### Walk through it
 
-| Cycle | Fetch | Decode | Execute | Write-back |
-|---|---|---|---|---|
-| 1 | I1 | | | |
-| 2 | I2 | I1 | | |
-| 3 | I3 | I2 | I1 | |
-| 4 | I4 | I3 | I2 | I1 |
-| 5 | I5 | I4 | I3 | I2 |
+| Cycle | In the stages, fetch first | Done |
+|---|---|---|
+| 1 | I1 | none |
+| 2 | I2, I1 | none |
+| 3 | I3, I2, I1 | none |
+| 4 | I4, I3, I2, I1 | I1 |
+| 5 | I5, I4, I3, I2 | I2 |
 
 I1 is done after 4 cycles. After that 1 more instruction is done in each cycle. 8 instructions end in cycle 4 + 7 = 11. 2 cores with 4 instructions each end in cycle 4 + 3 = 7.
 

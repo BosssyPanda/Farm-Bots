@@ -32,9 +32,12 @@ describe("an island scene's replays", () => {
     expect(islandFieldFor({ width: 1, height: 1 }).plot).toEqual({ width: 1, height: 1 });
   });
 
-  it("refuses a plot the 12 x 8 socket cannot hold", () => {
+  it("islandFieldFor refuses a plot the 12 x 8 socket cannot hold", () => {
     expect(() => islandFieldFor({ width: 13, height: 8 })).toThrow("the run's 13 x 8 plot does not fit the island's 12 x 8 field socket");
-    expect(() => pickIslandReplay(modelOn(12, 9), modelOn(12, 9))).toThrow(RangeError);
+  });
+
+  it("takes a lesson step larger than the socket as given, from the socket's corner (the lesson strip draws it)", () => {
+    expect(pickIslandReplay(modelOn(6, 10), modelOn(6, 10))?.field).toEqual({ originX: ISLAND_FIELD.originX, originZ: ISLAND_FIELD.originZ, plot: { width: 6, height: 10 } });
   });
 
   it("builds an empty 12 x 8 plot: no frames, every tile untouched, two separate models", () => {

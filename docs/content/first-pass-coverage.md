@@ -113,7 +113,7 @@ Every Workshop challenge is several files: a fixed driver `Strategy.java` (liste
 | Code | Concept (our words) | Class | Gate challenge | The player writes | Status |
 |---|---|---|---|---|---|
 | A1.1.1 | The main CPU parts and how they work together: ALU, control unit, registers, buses, single and multi-core processors, co-processors | A | `tiny-processor` | `alu(operation, a, b)`, `runProgram(operations, values)` and `registers(operations, values)`: a tiny processor that runs instructions | written (content:verify pending) |
-| A1.1.2 | What a GPU does | – | – | – | no lesson yet (topic added 2026-12-22) |
+| A1.1.2 | What a GPU does: many cores, one job on much data, graphics, machine learning, simulations | A | `pixel-crew` | `countRounds(pixels, cores)`, `busyCores(pixels, cores, round)` and `brighten(pixels, amount)`: many cores share the same job | written (content:verify pending) |
 | A1.1.3 | How the CPU and the GPU differ (HL) | – | – | – | no lesson yet (topic added 2026-12-22) |
 | A1.1.4 | The kinds of primary memory and what each is for | – | – | – | no lesson yet (topic added 2026-12-22) |
 | A1.1.5 | The fetch, decode and execute cycle | – | – | – | no lesson yet (topic added 2026-12-22) |

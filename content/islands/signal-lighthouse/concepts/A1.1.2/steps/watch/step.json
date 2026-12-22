@@ -1,0 +1,12 @@
+{
+  "id": "A1.1.2/watch",
+  "kind": "watch",
+  "concept": "A1.1.2",
+  "title": "Brighten in Rounds",
+  "wrapper": "strategy-body",
+  "goal": "A graphics processing unit (GPU) has many cores, workers that all run at the same time. Bossy brightens 8 pixels, 4 at a time, and plants wheat for each. Bossy starts on (0, 0).",
+  "field": {
+    "width": 9,
+    "height": 1
+  }
+}

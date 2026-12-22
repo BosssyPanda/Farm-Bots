@@ -18,7 +18,11 @@ import { pageLoop, usePageRunState } from "@/lib/ui/loop";
 import { useRunKitGetter } from "@/lib/ui/run/runKitContext";
 import type { RunDone } from "@/lib/ui/runTypes";
 import { useSaveSnapshot } from "@/lib/ui/saveHooks";
+import { isRunShown, SHOWN_MAX_SECONDS, useRunShownStore } from "@/lib/stores/runShown";
 import { passedChallenges } from "./useOpenChallenge";
+
+/** Extra seconds the page waits beyond the host's own bound, so the host's moment comes first. */
+const HOST_GRACE_SECONDS = 0.5;
 
 export interface KitRun {
   readonly model: KitViewModel;
@@ -37,6 +41,38 @@ export interface KitRun {
 export function endedOnLastFrame(state: PlaybackSnapshot, previous: PlaybackSnapshot): boolean {
   const last = state.frameCount - 1;
   return previous.playing && !state.playing && state.cause === "clock" && state.frameCount > 0 && state.frameIndex === last;
+}
+
+/**
+ * The replay's end is not the run's end: the verdict, "Not yet", the missed tiles and the results wait until the island
+ * has shown what the code did (lib/stores/runShown.ts; design.md change 7). With no island host to say so (no WebGL, the
+ * map), the wait ends SHOWN_MAX_SECONDS after the clock stopped, plus a little for the host's own bound to come first.
+ */
+export function waitForShownRun(finish: () => void): () => void {
+  let waiting: { readonly target: object; readonly timer: ReturnType<typeof setTimeout> } | null = null;
+  const stop = (): void => {
+    if (waiting !== null) clearTimeout(waiting.timer);
+    waiting = null;
+  };
+  const done = (): void => {
+    stop();
+    finish();
+  };
+  const offPlayback = usePlaybackStore.subscribe((state, previous) => {
+    if (endedOnLastFrame(state, previous)) {
+      stop();
+      if (isRunShown(state.target)) finish();
+      else waiting = { target: state.target, timer: setTimeout(done, (SHOWN_MAX_SECONDS + HOST_GRACE_SECONDS) * 1000) };
+    } else if (waiting !== null && (state.playing || state.target !== waiting.target)) stop();
+  });
+  const offShown = useRunShownStore.subscribe((state) => {
+    if (waiting !== null && state.shown === waiting.target) done();
+  });
+  return () => {
+    stop();
+    offPlayback();
+    offShown();
+  };
 }
 
 function asError(error: unknown): Error {
@@ -91,13 +127,7 @@ export function useKitRun(island: KitIsland, objective: KitObjectiveSource): Kit
   }, [controller]);
   const sameCode = repeated !== null && repeated.objectiveId === objective.id && repeated.key === key && controller.phase !== "running";
   const model = useMemo(() => (sameCode ? { ...built, run: sameCodeNote(), markedLine: null } : built), [built, sameCode]);
-  useEffect(
-    () =>
-      usePlaybackStore.subscribe((state, previous) => {
-        if (endedOnLastFrame(state, previous)) pageLoop(getKit).finishReplay();
-      }),
-    [getKit],
-  );
+  useEffect(() => waitForShownRun(() => pageLoop(getKit).finishReplay()), [getKit]);
   const run = useCallback((): void => {
     const last = lastNotPassed.current;
     if (key !== null && last !== null && last.objectiveId === objective.id && last.key === key && controller.phase !== "running") {

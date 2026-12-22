@@ -17,6 +17,7 @@ import { createWorldCache } from "./worldCache";
 import type { CameraRequest } from "@/lib/stores/cockpit";
 import type { SkyValues } from "@/lib/stores/sky";
 import { winDue } from "./blockyVictory";
+import { createRunShownTracker } from "./runShown";
 import { useIslandFrames } from "./islandFrames";
 import { useFrameWatch, useRenderSettings } from "./useBlockyQuality";
 import type { RenderSettings } from "./qualitySettings";
@@ -218,6 +219,7 @@ function useRuntimeCallbacks(runtime: BlockyRuntime | null, onRuntime: BlockyIsl
 export function BlockyIsland(props: BlockyIslandProps): null {
   const { islandId, activity, reducedMotion, reserve, plot, clock = null, replyPassed = false, callReply = false, reply = null, cameraRequest = null, fieldView = false, sky = null, instantView = false, frozen = false, onRuntime, onReady } = props;
   const wonFor = useRef<ReplayClock | null>(null);
+  const [tracker] = useState(createRunShownTracker);
   const size = useThree((state) => state.size);
   const invalidate = useThree((state) => state.invalidate);
   const camera = useBlockyCamera();
@@ -241,7 +243,9 @@ export function BlockyIsland(props: BlockyIslandProps): null {
     if (runtime === null) return;
     if (clock !== null) {
       runtime.syncReplay(clock, reducedMotion, callReply, reply);
-      if (winDue(clock, replyPassed, wonFor.current)) {
+      // The ending waits until the island has shown what the code did (design.md change 7).
+      const shown = tracker.update(clock, runtime.stageBusy, reducedMotion, runtime.time.t);
+      if (shown && winDue(clock, replyPassed, wonFor.current)) {
         wonFor.current = clock;
         runtime.win(reducedMotion);
       }

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { FarmModel, START_INDEX, farmModelOf } from "@/lib/sim/farmModel";
+import { PLAYBACK_MS_PER_FRAME } from "@/lib/sim/playbackController";
 import { FREE_PLOT_START, type ReplayRun, type StartFrame } from "@/lib/sim/types";
 import {
   advancePlayback,
@@ -14,6 +15,10 @@ import {
   usePlaybackStore,
 } from "@/lib/stores/playback";
 import { useAnimationFrameLoop } from "./useAnimationFrameLoop";
+
+/** A run of 1 frame (islands 2 to 9) first shows what went in for this long, then what came back (design.md change 7). */
+export const ONE_FRAME_RUN_MS = 800;
+const frameBudget = (frameCount: number): number => (frameCount === 1 ? ONE_FRAME_RUN_MS : PLAYBACK_MS_PER_FRAME);
 
 /** A run's two replays: `clock` is what the playback store moves, `display` follows the page's frame. */
 export interface RunReplay {
@@ -51,7 +56,7 @@ export function useRunReplay(run: ReplayRun | null, key: string, autoplay: boole
   const { clock } = replay;
 
   useEffect(() => {
-    attachPlayback(clock);
+    attachPlayback(clock, { budget: frameBudget });
     return () => detachPlayback();
   }, [clock]);
   useEffect(() => {

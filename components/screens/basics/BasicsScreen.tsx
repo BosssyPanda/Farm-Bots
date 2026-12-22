@@ -90,7 +90,9 @@ export function BasicsScreen({ loadStage = loadBasicsStage }: BasicsScreenProps)
   /** The step the stage has finished building; null while it builds. */
   const shownRef = useRef<number | null>(null);
   const reducedRef = useRef(reduced);
-  reducedRef.current = reduced;
+  useLayoutEffect(() => {
+    reducedRef.current = reduced;
+  }, [reduced]);
 
   const step = stepAt(state.step);
   const tryKind = step.try.kind;
@@ -162,12 +164,18 @@ export function BasicsScreen({ loadStage = loadBasicsStage }: BasicsScreenProps)
     stageRef.current?.setReduced(reduced);
   }, [reduced, stageReady]);
 
-  // Each step: the stage builds it; the answer and the field start empty.
-  useEffect(() => {
+  // A new step starts with no answer, an empty field and no spots (adjusted during the render, not in an effect).
+  const [seenStep, setSeenStep] = useState(state.step);
+  if (seenStep !== state.step) {
+    setSeenStep(state.step);
     setAnswer(null);
     setField("");
     setSpots([]);
     setShownStep(null);
+  }
+
+  // Each step: the stage builds it.
+  useEffect(() => {
     shownRef.current = null;
     const stage = stageRef.current;
     if (!stageReady || stage === null) return undefined;

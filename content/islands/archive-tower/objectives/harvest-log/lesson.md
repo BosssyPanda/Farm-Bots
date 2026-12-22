@@ -9,65 +9,100 @@ Every harvest on the farm is written down in the Archive. The day's harvest file
 
 The starter returns 0 and writes nothing, so it is wrong whenever the file holds a harvest.
 
-## Lesson: Reading and Writing Text Files
+## Lesson: Reading and writing text files (B2.5.1)
 
 ### Why here
 
-The Archive keeps the farm's records in files, so they are still there tomorrow. Bossy needs to read the day's harvest from one file and add the total to another.
+The farm's records must still be there tomorrow. Variables vanish when the program ends, but a file stays. Bossy reads the day's harvest from 1 file and adds to the log in another.
 
 ### Explain
 
-A **text file** is a file that holds plain text, such as numbers and words. Your program can **read** a file to get the text out of it, and **write** a file to put text in. In this game, every file lives in the Archive's own folder, and that folder holds only the files the farm puts there.
+A **text file** holds plain text on the disk. A program opens a file in 1 of 3 **modes**:
 
-To read a file, make a `Scanner` from a `File`. A `File` stands for the file with that name. A `Scanner` reads the text one piece at a time. `hasNextInt()` asks whether a whole number comes next, `nextInt()` reads it, and `hasNextLine()` and `nextLine()` do the same for a whole line. `close()` says you are done with the file.
+- **Read**: take text out of an existing file. The file stays as it is.
+- **Write**: put text in. The file starts again, so its old text is lost.
+- **Append**: put text in at the end. The old text stays.
 
-A `BufferedReader` is another way to read. Write `new BufferedReader(new FileReader("harvest.txt"))`. Its `readLine()` gives the next line. At the end of the file it gives `null`, which means no line is left.
+**Reading**: a `Scanner` made from a `File` reads the text piece by piece. `new File("log.txt")` stands for the file with that name.
 
-To write a file, make a `FileWriter` with the file's name. `write` puts text in. Writing a `\n` ends a line. A writer keeps its text until you call `close()`, so a writer that is never closed loses what you wrote.
+`hasNextLine()` asks whether a line is left, and `nextLine()` reads it. `hasNextInt()` and `nextInt()` do the same for whole numbers.
 
-A `FileWriter` made with just a name starts the file again, which throws away what it held. Add `true` as the second value, as in `new FileWriter("log.txt", true)`, and it **appends**: the new text goes at the end and the old lines stay.
+A `BufferedReader` made from a `FileReader` reads a line with `readLine()`. At the end of the file, it gives `null`, which means no value.
 
-Reading and writing can fail. An **exception** is Java's way of saying that something went wrong while the program ran. Reading a file that is not there throws a `FileNotFoundException`, and writing can throw an `IOException`. Put the risky lines in a `try` block, and the lines that deal with the problem in a `catch` block. Java makes you do this for files.
+**Writing**: a `FileWriter` made with only a name is in write mode. Add `true` as a second value, as in `new FileWriter("log.txt", true)`, for append mode. `write` puts text in, and `\n` ends a line.
+
+**Closing**: `close()` says the work is done. A writer holds its text until it is closed, so an unclosed writer can lose what was written. Close a reader too, to free the file.
+
+Files can fail. A missing file raises a `FileNotFoundException` when it is opened to read. Writing can raise an `IOException`. `FileNotFoundException` is a kind of `IOException`.
+
+Put the file lines in `try`, and the answer to the failure in `catch`.
 
 ### Worked example
 
+`main` is where the program starts. The `import` lines fetch the file tools, and `static` makes the example run: ignore both. `System.out.println(x)` shows `x` as 1 line of output.
+
 ```java
+import java.io.BufferedReader;
 import java.io.File;
-import java.io.FileNotFoundException;
+import java.io.FileReader;
+import java.io.FileWriter;
+import java.io.IOException;
 import java.util.Scanner;
 
 public class Example {
-    public int countLines(String fileName) {
-        int count = 0;
+    public static void main(String[] args) {
         try {
-            Scanner in = new Scanner(new File(fileName));
+            FileWriter first = new FileWriter("log.txt");
+            first.write("Crates: 12\n");
+            first.close();
+            FileWriter more = new FileWriter("log.txt", true);
+            more.write("Crates: 7\n");
+            more.close();
+
+            Scanner in = new Scanner(new File("log.txt"));
+            int lines = 0;
             while (in.hasNextLine()) {
-                in.nextLine();
-                count = count + 1;
+                System.out.println(in.nextLine());
+                lines = lines + 1;
             }
             in.close();
-        } catch (FileNotFoundException e) {
-            return -1;
+            System.out.println(lines + " lines");
+
+            BufferedReader reader = new BufferedReader(new FileReader("log.txt"));
+            System.out.println("first: " + reader.readLine());
+            reader.close();
+
+            Scanner missing = new Scanner(new File("none.txt"));
+            System.out.println("not reached");
+        } catch (IOException e) {
+            System.out.println("no file");
         }
-        return count;
     }
 }
 ```
 
-If crates.txt holds the lines 12, 7 and 20, countLines("crates.txt") returns 3. If the file is not there, it returns -1.
+Output:
+
+```text
+Crates: 12
+Crates: 7
+2 lines
+first: Crates: 12
+no file
+```
 
 ### Walk through it
 
-| Step | What happens | count |
+| Step | Mode | File holds afterwards |
 |---|---|---|
-| Start | The Scanner opens crates.txt | 0 |
-| Line 1 | hasNextLine is true, nextLine reads 12 | 1 |
-| Line 2 | hasNextLine is true, nextLine reads 7 | 2 |
-| Line 3 | hasNextLine is true, nextLine reads 20 | 3 |
-| End | hasNextLine is false, the loop stops | 3 |
+| FileWriter("log.txt"), write, close | write | Crates: 12 |
+| FileWriter("log.txt", true), write, close | append | Crates: 12 and Crates: 7 |
+| Scanner loop | read | Unchanged. 2 lines are printed. |
+| BufferedReader, readLine | read | Unchanged. The first line is printed. |
+| Scanner on none.txt | read | The file is missing, so the catch block runs. |
 
 ### Watch out
 
-- A file that is not in the folder throws an exception. Catch it, or the program stops.
-- Call `close()` on a writer. Without it, the text is lost.
-- `new FileWriter("log.txt")` starts the file again. Add `true` to keep the old lines.
+- Without the `true`, a writer starts the file again. The old lines are gone.
+- Without `close()`, the last text may never reach the file.
+- A `Scanner` loop must ask `hasNextLine()` before `nextLine()`. Reading past the end throws an error.

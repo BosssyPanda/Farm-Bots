@@ -1,0 +1,78 @@
+{
+  "id": "A1.2.2/tweak",
+  "kind": "tweak",
+  "concept": "A1.2.2",
+  "title": "Round Up to Bytes",
+  "wrapper": "none",
+  "goal": "A pixel is 1 dot of a picture. imageBytes divides the total bits by 8. 9 bits need 2 bytes, but it returns 1. Change 1 number so a part byte counts as 1, and 16 bits stays 2.",
+  "hints": [
+    "9 bits reach 2 bytes only when the sum is at least 16. 16 bits stay at 2 bytes only when the sum is below 24. Pick a number that does both."
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "imageBytes",
+      "params": [
+        "int",
+        "int",
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int",
+          "min": 3,
+          "max": 3
+        },
+        {
+          "kind": "int",
+          "min": 3,
+          "max": 3
+        },
+        {
+          "kind": "int",
+          "min": 2,
+          "max": 128
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600,
+    "pinned": {
+      "1": {
+        "args": [
+          3,
+          3,
+          2
+        ]
+      },
+      "2": {
+        "args": [
+          4,
+          4,
+          2
+        ]
+      }
+    }
+  },
+  "fakes": [
+    {
+      "name": "adds-eight",
+      "why": "Adds 8, which rounds up 9 bits but gives 1 byte too many for 16 bits.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "adds-one",
+      "why": "Adds 1, which rounds 9 bits to 1 byte, not 2.",
+      "fails": "matches-goal"
+    }
+  ]
+}

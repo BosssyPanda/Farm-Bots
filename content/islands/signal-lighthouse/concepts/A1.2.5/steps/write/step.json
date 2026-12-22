@@ -1,0 +1,65 @@
+{
+  "id": "A1.2.5/write",
+  "kind": "write",
+  "concept": "A1.2.5",
+  "title": "Wire the NOR Gate",
+  "wrapper": "none",
+  "goal": "circuit(0) returns the NAND list. Write 1 line for circuit(1), NOR: row 0 is an OR of wire 0 and wire 1, and row 1 is a NOT of the output of row 0.",
+  "hints": [
+    "NAND was an AND, then a NOT. NOR is an OR, then a NOT. Row 0 makes wire 2, so the NOT in row 1 reads wire 2.",
+    "Copy the NAND line from circuit(0). Change the code of row 0 from AND to OR. The NOT row stays the same.",
+    "return new int[][] {{________, 0, 1}, {2, ________, 0}};"
+  ],
+  "features": [],
+  "maxLines": 3,
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "circuit",
+      "params": [
+        "int"
+      ],
+      "returns": "int[][]",
+      "args": [
+        {
+          "kind": "int",
+          "min": 0,
+          "max": 1
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600,
+    "pinned": {
+      "1": {
+        "args": [
+          1
+        ]
+      },
+      "2": {
+        "args": [
+          1
+        ]
+      }
+    }
+  },
+  "fakes": [
+    {
+      "name": "still-and",
+      "why": "Returns the NAND list again, so row 0 is an AND, not an OR.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "not-reads-b",
+      "why": "Makes the NOT read wire 1, which is B, so the list is NOT B.",
+      "fails": "matches-goal"
+    }
+  ]
+}

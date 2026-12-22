@@ -1,0 +1,45 @@
+{
+  "id": "A1.2.3/write",
+  "kind": "write",
+  "concept": "A1.2.3",
+  "title": "Write the XNOR Gate",
+  "wrapper": "none",
+  "goal": "The method xnor returns true when a and b are the same. XNOR is NOT XOR, the gate in the Predict step. Write 1 line that returns it.",
+  "hints": [
+    "XNOR is NOT XOR. The xor line in the Predict step was (a || b) && !(a && b). XNOR is true on the rows where that line is false.",
+    "Keep the whole xor expression and put brackets around it. Then put ! in front of the brackets, so it flips the result.",
+    "return ________((a || b) && !(a && b));"
+  ],
+  "features": [],
+  "maxLines": 3,
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "column",
+      "params": [],
+      "returns": "String",
+      "args": []
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  },
+  "fakes": [
+    {
+      "name": "still-xor",
+      "why": "Returns XOR, true when the inputs differ: the opposite of XNOR.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "and-only",
+      "why": "Returns AND, which is false for false, false, where XNOR is true.",
+      "fails": "matches-goal"
+    }
+  ]
+}

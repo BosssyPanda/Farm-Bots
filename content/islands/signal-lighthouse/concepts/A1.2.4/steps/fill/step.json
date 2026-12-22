@@ -1,0 +1,65 @@
+{
+  "id": "A1.2.4/fill",
+  "kind": "fill",
+  "concept": "A1.2.4",
+  "title": "Fill the Column",
+  "wrapper": "none",
+  "goal": "The method table fills a column for (A AND B) OR C. column[row] is the element at index row: the output of that row. row counts from 0. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "table",
+    "params": [],
+    "returns": "int[]",
+    "args": []
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "8",
+        "2*2*2"
+      ],
+      "wrong": [
+        {
+          "form": "4",
+          "reason": "4 elements are too few. 3 inputs make 2 x 2 x 2 rows. Type the number that comes to."
+        },
+        {
+          "form": "3",
+          "reason": "3 is the number of inputs, not rows. 3 inputs make 2 x 2 x 2 rows. Type the number that comes to."
+        }
+      ],
+      "otherwise": "The column needs 1 element for each row Bossy walked. Type how many rows 3 inputs make."
+    },
+    {
+      "accepted": [
+        "row"
+      ],
+      "wrong": [
+        {
+          "form": "a",
+          "reason": "a is the loop count of 1 input, not the row. Type the variable that counts rows."
+        }
+      ],
+      "otherwise": "The index of an element is the row number. Type the variable that counts the rows."
+    },
+    {
+      "accepted": [
+        "1"
+      ],
+      "wrong": [
+        {
+          "form": "0",
+          "reason": "Adding 0 never moves row on, so every output lands at index 0. Move on 1 row at a time."
+        },
+        {
+          "form": "2",
+          "reason": "Adding 2 skips a row each pass. Move on 1 row at a time."
+        }
+      ],
+      "otherwise": "After each row, move to the next row. Type how many rows to move on."
+    }
+  ]
+}

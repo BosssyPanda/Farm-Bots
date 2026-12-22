@@ -1,0 +1,46 @@
+{
+  "id": "A1.2.3/predict",
+  "kind": "predict",
+  "concept": "A1.2.3",
+  "title": "Read the XOR Column",
+  "wrapper": "none",
+  "goal": "The method xor joins a and b with OR, AND and NOT. column() runs it on the 4 rows in the order false false, false true, true false, true true, and writes 1 for true.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "column",
+    "params": [],
+    "returns": "String",
+    "args": []
+  },
+  "question": {
+    "text": "What does column return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "0110",
+        "value": "0110"
+      },
+      {
+        "text": "0111",
+        "value": "0111",
+        "slip": "That is OR alone. The brackets !(a && b) turn the last row off."
+      },
+      {
+        "text": "1110",
+        "value": "1110",
+        "slip": "That is only !(a && b). The part (a || b) must be true too, so row 0 is 0."
+      },
+      {
+        "text": "1001",
+        "value": "1001",
+        "slip": "Row 0 is false, false. There a || b is false, so xor is false and the first digit is 0."
+      }
+    ]
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "id": "A1.2.5/predict",
+  "kind": "predict",
+  "concept": "A1.2.5",
+  "title": "Count the Outputs On",
+  "wrapper": "none",
+  "goal": "A is on and B is off. Each row of wiring is a gate {code, in1, in2}, and row i makes wire 2 + i. The method runs the gates in order.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "wiresOn",
+    "params": [],
+    "returns": "int",
+    "args": []
+  },
+  "question": {
+    "text": "How many gate outputs are on?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "3",
+        "value": 3,
+        "slip": "A is an input, not a gate output. Count wires 2, 3 and 4 only. Wire 2 is off."
+      },
+      {
+        "text": "2",
+        "value": 2
+      },
+      {
+        "text": "1",
+        "value": 1,
+        "slip": "Trace rows 1 and 2 again. A NOT flips its input, and an OR is on when at least 1 input is on."
+      },
+      {
+        "text": "0",
+        "value": 0,
+        "slip": "Row 1 is a NOT of wire 2, which is off, so wire 3 is on."
+      }
+    ]
+  }
+}

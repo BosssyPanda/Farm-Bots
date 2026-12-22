@@ -1,0 +1,64 @@
+{
+  "id": "A1.2.5/fill",
+  "kind": "fill",
+  "concept": "A1.2.5",
+  "title": "Wire a Circuit",
+  "wrapper": "none",
+  "goal": "Wire A AND (NOT B). Row 0 is a NOT of B, and row 1 is an AND of A with the output of row 0. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "circuit",
+    "params": [],
+    "returns": "int[][]",
+    "args": []
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "2"
+      ],
+      "wrong": [
+        {
+          "form": "0",
+          "reason": "Code 0 is AND. A NOT gate has code 2."
+        },
+        {
+          "form": "1",
+          "reason": "Code 1 is OR. A NOT gate has code 2."
+        }
+      ],
+      "otherwise": "Row 0 is a NOT gate. Check the codes in the comment and type the code for NOT."
+    },
+    {
+      "accepted": [
+        "1"
+      ],
+      "wrong": [
+        {
+          "form": "0",
+          "reason": "Wire 0 is A. The NOT must read B: type the wire for B."
+        }
+      ],
+      "otherwise": "The NOT reads B. Type the wire number of B."
+    },
+    {
+      "accepted": [
+        "2"
+      ],
+      "wrong": [
+        {
+          "form": "1",
+          "reason": "Wire 1 is B. The AND needs the output of row 0, and row 0 makes wire 2."
+        },
+        {
+          "form": "3",
+          "reason": "Wire 3 is the output of row 1, the row you are writing. Row 0 makes wire 2."
+        }
+      ],
+      "otherwise": "The AND reads the output of row 0. Row i makes wire 2 + i, so type the wire row 0 makes."
+    }
+  ]
+}

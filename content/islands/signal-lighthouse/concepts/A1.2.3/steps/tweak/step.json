@@ -1,0 +1,42 @@
+{
+  "id": "A1.2.3/tweak",
+  "kind": "tweak",
+  "concept": "A1.2.3",
+  "title": "Turn NAND Into NOR",
+  "wrapper": "none",
+  "goal": "The method nor is built like NAND, NOT (a AND b). Change 1 sign so it works as NOR, NOT (a OR b): true only when both inputs are false.",
+  "hints": [
+    "Look at the sign between a and b. Java writes AND as && and OR as ||. The ! in front flips the result."
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "column",
+      "params": [],
+      "returns": "String",
+      "args": []
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  },
+  "fakes": [
+    {
+      "name": "equal-sign",
+      "why": "Writes !(a == b), which is XOR: it is true when the inputs differ, not when both are false.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "not-equal-sign",
+      "why": "Writes !(a != b), which is XNOR: it is true when the inputs match, so it is also true for true, true.",
+      "fails": "matches-goal"
+    }
+  ]
+}

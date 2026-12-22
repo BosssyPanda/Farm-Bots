@@ -1,0 +1,53 @@
+{
+  "id": "A1.2.2/write",
+  "kind": "write",
+  "concept": "A1.2.2",
+  "title": "Take the Place Away",
+  "wrapper": "none",
+  "goal": "The method bitsOf writes a code as 8 binary digits. Write 2 lines for the places the code reaches. bitsOf(65) returns 01000001.",
+  "hints": [
+    "Look at the else branch: it adds 0 to bits. The branch you write adds 1, and it must also change code, so the places after it see what is left.",
+    "Line 1 adds \"1\" to bits, like the else branch adds \"0\". Line 2 takes place away from code and stores the result in code.",
+    "bits = bits + \"________\";\ncode = code - ________;"
+  ],
+  "features": [],
+  "maxLines": 3,
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "bitsOf",
+      "params": [
+        "int"
+      ],
+      "returns": "String",
+      "args": [
+        {
+          "kind": "int",
+          "min": 1,
+          "max": 254
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  },
+  "fakes": [
+    {
+      "name": "keeps-the-code",
+      "why": "Adds 1 but never takes place away, so the next places count the same code again.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "writes-a-zero",
+      "why": "Adds 0 where a 1 belongs, so every digit is 0.",
+      "fails": "matches-goal"
+    }
+  ]
+}

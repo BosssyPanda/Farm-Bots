@@ -1,0 +1,42 @@
+{
+  "id": "A1.2.5/tweak",
+  "kind": "tweak",
+  "concept": "A1.2.5",
+  "title": "Wire the NOT Right",
+  "wrapper": "none",
+  "goal": "This wiring list should be NAND: row 0 ANDs wire 0 and wire 1, and row 1 NOTs the result. The NOT reads wire 0, which is A. Change 1 number so it reads the AND gate's output wire.",
+  "hints": [
+    "Row 0 makes wire 2, and row i makes wire 2 + i. Find the wire number in row 1 that does not name the output of row 0."
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "circuit",
+      "params": [],
+      "returns": "int[][]",
+      "args": []
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  },
+  "fakes": [
+    {
+      "name": "reads-b",
+      "why": "Makes the NOT read wire 1, which is B, so the list is NOT B, not NAND.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "reads-itself",
+      "why": "Makes the NOT read wire 3, its own output, which does not exist yet when the row runs.",
+      "fails": "matches-goal"
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "id": "A1.2.1/write",
+  "kind": "write",
+  "concept": "A1.2.1",
+  "title": "Read Hex Digits",
+  "wrapper": "none",
+  "goal": "The method fromHex reads a hex String from the left, like fromBinary did. Write 2 lines: find the value of digit i in the String digits, then update total for base 16. fromHex(\"1B\") is 27.",
+  "hints": [
+    "Look at the Tweak step: digits.indexOf(hex.charAt(...)) turns a hex character into its value. In fromBinary, total doubled and then added the digit.",
+    "Line 1 stores the digit's value in digit, using indexOf and charAt(i). Line 2 sets total to total times the base, plus digit: the shape of fromBinary with a bigger base.",
+    "int digit = digits.________(hex.charAt(i));\ntotal = total * ________ + digit;"
+  ],
+  "features": [],
+  "maxLines": 3,
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "fromHex",
+      "params": [
+        "String"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "String",
+          "pool": [
+            "1B",
+            "A0",
+            "FF",
+            "3C9",
+            "9E2",
+            "D07",
+            "B4A",
+            "7F"
+          ]
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  },
+  "fakes": [
+    {
+      "name": "keeps-base-2",
+      "why": "Doubles total as fromBinary did, so every place is worth too little.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "digit-code",
+      "why": "Subtracts '0' as fromBinary did, which gives wrong values for the letters A to F.",
+      "fails": "matches-goal"
+    }
+  ]
+}

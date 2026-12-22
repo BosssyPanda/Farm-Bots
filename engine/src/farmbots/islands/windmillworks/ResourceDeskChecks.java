@@ -161,7 +161,7 @@ public final class ResourceDeskChecks implements ObjectiveChecks {
             result.pass();
             return;
         }
-        result.fail("your " + method + " method returned " + got + "; the right answer is " + want + ": serve the apps in order "
-                + Values.list(given(wants, free)) + " is what they get, then " + (method.equals(UNUSED) ? "count the units nobody took" : "count the apps that got 0"));
+        result.fail("your " + method + " method returned " + got + "; the right answer is " + want + ": serving the apps in order gives them "
+                + Values.list(given(wants, free)) + ", so " + (method.equals(UNUSED) ? "count the units nobody took" : "count the apps that got 0"));
     }
 }

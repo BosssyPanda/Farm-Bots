@@ -24,6 +24,8 @@ A **firewall** is hardware or software that inspects traffic between a network a
 - A **blacklist** names what is blocked. Everything else passes. It is flexible, but it cannot stop an attack that nobody has listed yet.
 - **Rules** combine these tests, such as "allow port 443 to the web server, block the rest".
 
+To **discuss** how well a firewall protects a network, weigh its strengths against its limits.
+
 **Strengths**: it stops unwanted traffic before it reaches any device. It hides closed ports and keeps a log. It is a single place to set policy. Outgoing rules can stop malware from calling home.
 
 **Limitations**: it cannot see inside traffic that it allows. A phishing email or a harmful file from an allowed port gets through. It cannot stop a threat that starts inside the network, such as an infected USB stick. Encrypted traffic hides its content. A wrong rule opens a hole, and old rules miss new attacks.

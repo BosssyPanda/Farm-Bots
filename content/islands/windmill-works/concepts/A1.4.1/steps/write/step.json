@@ -7,7 +7,7 @@
   "goal": "The method interpretedRun returns how many lines an interpreter runs. It stops at the error line. Write 3 lines at most: when errorLine is not -1, set ran to errorLine.",
   "hints": [
     "With no error, every line runs, so ran keeps its value. Change ran only when there is an error.",
-    "Use an if that tests errorLine against -1. Inside it, ran gets the value of errorLine.",
+    "Use an if that tests errorLine against -1. Not equal is written !=. Inside it, ran gets the value of errorLine.",
     "if (errorLine ________ -1) {\n    ran = errorLine;\n}"
   ],
   "features": [],

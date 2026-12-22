@@ -1,6 +1,7 @@
 {
   "id": "port-guard",
   "title": "Port Guard",
+  "goal": "Count the packets a firewall lets in.",
   "ib": {
     "primary": "A2.4.1",
     "subskills": [

@@ -14,7 +14,7 @@ import java.util.List;
 /**
  * os-duties (Windmill Works, IB A1.3.2 the functions of an operating system): three duties as three methods.
  * {@code boolean allowed(int userLevel, int fileLevel)} is security (the user's level is at least the file's),
- * {@code int usage(int[] owner, int[] minutes, int who)} is accounting (the minutes that user who ran) and
+ * {@code int usage(int[] owner, int[] minutes, int userId)} is accounting (the minutes that user userId ran) and
  * {@code int firstFit(int[] holes, int size)} is memory management (the index of the first hole of at least size
  * units, or -1). The harness calls each method itself (wrapper none): case i calls METHODS.get(i % 3) and each
  * check judges only its own method's cases.
@@ -69,21 +69,21 @@ public final class OsDutiesChecks implements ObjectiveChecks {
             owner[i] = rng.nextInt(0, 3);
             minutes[i] = rng.nextInt(1, 10);
         }
-        int who = rng.nextInt(0, 4);
+        int userId = rng.nextInt(0, 4);
         if (round == 0) {
             owner[1] = owner[0];
             owner[2] = owner[0];
-            who = owner[0];
+            userId = owner[0];
         } else if (round == 1) {
-            who = 3;
+            userId = 3;
         } else if (round == 2) {
             for (int i = 0; i < jobs; i++) {
                 owner[i] = i == 0 ? 3 : owner[i] % 3;
             }
-            who = 3;
+            userId = 3;
         }
-        String label = "the owners are " + Values.list(owner) + ", the minutes are " + Values.list(minutes) + " and who is " + who;
-        return new Case(label, Plot.of(1, 1), Call.method(USAGE, Call.of(owner), Call.of(minutes), Call.of(who)));
+        String label = "the owners are " + Values.list(owner) + ", the minutes are " + Values.list(minutes) + " and userId is " + userId;
+        return new Case(label, Plot.of(1, 1), Call.method(USAGE, Call.of(owner), Call.of(minutes), Call.of(userId)));
     }
 
     private static Case fitCase(CaseRng rng, int round) {
@@ -110,10 +110,10 @@ public final class OsDutiesChecks implements ObjectiveChecks {
         return new Case("the holes are " + Values.list(holes) + " and the size is " + size, Plot.of(1, 1), Call.method(FIT, Call.of(holes), Call.of(size)));
     }
 
-    private static int usageOf(int[] owner, int[] minutes, int who) {
+    private static int usageOf(int[] owner, int[] minutes, int userId) {
         int total = 0;
         for (int i = 0; i < minutes.length; i++) {
-            if (owner[i] == who) {
+            if (owner[i] == userId) {
                 total += minutes[i];
             }
         }
@@ -176,15 +176,15 @@ public final class OsDutiesChecks implements ObjectiveChecks {
         }
         int[] owner = state.call().args().get(0).intArray();
         int[] minutes = state.call().args().get(1).intArray();
-        int who = state.call().args().get(2).intValue();
-        int want = usageOf(owner, minutes, who);
+        int userId = state.call().args().get(2).intValue();
+        int want = usageOf(owner, minutes, userId);
         int got = state.returnedInt();
         if (got == want) {
             result.pass();
             return;
         }
         result.fail("your usage method returned " + got + "; the right answer is " + want + ": add the minutes of only the jobs that user "
-                + who + " ran, and 0 when that user ran none");
+                + userId + " ran, and 0 when that user ran none");
     }
 
     private static void judgeFit(CaseState state, CheckResult result) {

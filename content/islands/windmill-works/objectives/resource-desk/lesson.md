@@ -72,5 +72,5 @@ The apps never touch the memory themselves. They ask, and the OS answers by look
 - Use at most, written as <=. An app that asks for exactly what is left still fits. With free 5 and wants {5}, the app is granted.
 - Do not stop at the first refusal. A later, smaller app may still fit, so the loop goes on to the next app.
 - Take the request away from left only when you grant it. A refused app takes nothing.
-- Reading the answer as a count of apps is a mistake. unused counts units, denied counts apps, and grant lists the units of each app.
+- Do not mix the 3 answers. grant lists the units of each app. unused counts units. denied counts apps.
 - The OS does not make the hardware bigger. It shares what exists, so a refusal is a normal answer, not an error.

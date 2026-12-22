@@ -7,8 +7,9 @@ public class Strategy {
     }
 
     // Accounting: owner[i] is the user who ran job i and minutes[i] is how long it ran.
-    // Return the total minutes that user who ran. Owner {0, 1, 0}, minutes {5, 3, 4} and who 0 give 9.
-    public int usage(int[] owner, int[] minutes, int who) {
+    // Return the total minutes of the jobs that user userId ran.
+    // Owner {0, 1, 0}, minutes {5, 3, 4} and userId 0 give 9.
+    public int usage(int[] owner, int[] minutes, int userId) {
         return 0;
     }
 

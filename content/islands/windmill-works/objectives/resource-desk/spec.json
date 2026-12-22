@@ -1,6 +1,7 @@
 {
   "id": "resource-desk",
   "title": "Resource Desk",
+  "goal": "Share the memory between the apps in order.",
   "ib": {
     "primary": "A1.3.1",
     "subskills": [

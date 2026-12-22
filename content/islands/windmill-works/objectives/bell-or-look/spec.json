@@ -1,6 +1,7 @@
 {
   "id": "bell-or-look",
   "title": "Bell or Look",
+  "goal": "Count what polling and interrupts cost.",
   "ib": {
     "primary": "A1.3.4",
     "subskills": [
@@ -48,7 +49,7 @@
   "roots": [],
   "hints": [
     "Think of time as ticks 0, 1, 2 and so on. The CPU polls at tick 0 and then every interval ticks. An event at tick t waits until the next poll at or after t.",
-    "pollChecks: count the ticks t where t % interval is 0. pollDelay: for each event, the wait is interval minus t % interval. It is 0 when t % interval is already 0. pollingCheaper: count the events. Then compare pollChecks with events times cost.",
+    "Count the ticks t where t % interval is 0 for pollChecks. For pollDelay, each event waits interval minus t % interval, or 0 when the rest is 0. For pollingCheaper, count the events. Then compare pollChecks with events times cost.",
     "public int pollChecks(int[] signal, int interval) {\n    int checks = 0;\n    for (int t = 0; t < signal.length; t++) {\n        if (t ________ interval == ________) {\n            checks++;\n        }\n    }\n    return checks;\n}"
   ],
   "starter": {

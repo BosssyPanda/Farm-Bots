@@ -3,10 +3,10 @@
 The mill's operating system does many jobs. This challenge covers 3 of them, and the farm calls 3 methods.
 
 - allowed: security. A user may open a file only when userLevel is at least fileLevel. It returns true or false.
-- usage: accounting. owner[i] is the user who ran job i and minutes[i] is how long it ran. It returns the total minutes that user who ran.
+- usage: accounting. owner[i] is the user who ran job i and minutes[i] is how long it ran. It returns the total minutes of the jobs that user userId ran.
 - firstFit: memory management. holes[i] is the size of free hole i. It returns the index of the first hole that is at least size big, or -1 when none is.
 
-Example: owner {0, 1, 0}, minutes {5, 3, 4}: usage for who 0 returns 9. Holes {3, 9, 5} and size 4: firstFit returns 1. Hole 0 is too small and hole 1 is the first that fits. Levels 2 and 2: allowed returns true.
+Example: owner {0, 1, 0}, minutes {5, 3, 4}: usage for userId 0 returns 9. Holes {3, 9, 5} and size 4: firstFit returns 1. Hole 0 is too small and hole 1 is the first that fits. Levels 2 and 2: allowed returns true.
 
 The starter returns false, 0 and -1.
 

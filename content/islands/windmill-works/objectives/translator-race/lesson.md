@@ -26,7 +26,7 @@ To **evaluate** is to weigh both sides and give a judgement.
 - **Translation time**: a compiler pays a wait first, then the program starts fast. An interpreter starts at once but pays again on every run.
 - **Execution speed**: compiled machine code runs faster, since the translating is already done.
 - **Portability**: an executable fits 1 kind of processor and system. Source code for an interpreter runs on any machine that has the interpreter.
-- **Applicability**: different jobs suit different translators.
+- **Applicability**: how well a translator fits the job, as the 3 cases below show.
 
 Java mixes both. The compiler turns source code into **bytecode**. Bytecode is a compact code for a virtual machine, the JVM. The JVM interprets the bytecode, so 1 file runs on any platform. **Just-in-time (JIT) compilation** adds speed. The JVM spots code that runs often and compiles it to machine code while the program runs.
 

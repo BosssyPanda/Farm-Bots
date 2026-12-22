@@ -1,0 +1,50 @@
+{
+  "id": "A2.2.1/predict",
+  "kind": "predict",
+  "concept": "A2.2.1",
+  "title": "Mesh Versus Star",
+  "wrapper": "none",
+  "goal": "The method extraLinks compares the cost of 2 topologies for a number of nodes. The farm calls it with 7 nodes.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "extraLinks",
+    "params": [
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      7
+    ]
+  },
+  "question": {
+    "text": "What does extraLinks return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "21",
+        "value": 21,
+        "slip": "That is all the links of the mesh. extraLinks takes away the 7 links of the star."
+      },
+      {
+        "text": "14",
+        "value": 14
+      },
+      {
+        "text": "42",
+        "value": 42,
+        "slip": "7 * 6 counts each mesh link twice, once from each end. Divide by 2 before you subtract."
+      },
+      {
+        "text": "7",
+        "value": 7,
+        "slip": "That is the star's links. The mesh needs more than 7 more."
+      }
+    ]
+  }
+}

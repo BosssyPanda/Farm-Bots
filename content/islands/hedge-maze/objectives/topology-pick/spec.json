@@ -1,0 +1,57 @@
+{
+  "id": "topology-pick",
+  "title": "Topology Pick",
+  "ib": {
+    "primary": "A2.2.1",
+    "subskills": [
+      "count the links of a star, a mesh and a hybrid",
+      "count the nodes left after a failure",
+      "choose the most reliable topology within a budget"
+    ]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    {
+      "kind": "requiresMethod",
+      "method": "links",
+      "params": [
+        "int",
+        "int"
+      ],
+      "returns": "int",
+      "caller": "harness"
+    },
+    {
+      "kind": "requiresMethod",
+      "method": "nodesLeft",
+      "params": [
+        "int",
+        "int"
+      ],
+      "returns": "int",
+      "caller": "harness"
+    },
+    {
+      "kind": "requiresMethod",
+      "method": "bestFor",
+      "params": [
+        "int",
+        "int"
+      ],
+      "returns": "int",
+      "caller": "harness"
+    }
+  ],
+  "roots": [],
+  "hints": [
+    "Look at how each topology joins its nodes. A star needs 1 link for each node. A mesh needs 1 for each pair. A hybrid needs 1 more than a star. For a failure, ask which device carries the most traffic.",
+    "links and nodesLeft can use an if for each topology. For bestFor, check the star, then the hybrid, then the mesh, and let each topology that fits replace the pick, so the most reliable one wins.",
+    "public int links(int topology, int nodes) {\n    if (topology == 1) {\n        return nodes;\n    }\n    if (topology == 2) {\n        return nodes * (nodes - ________) / ________;\n    }\n    return nodes + 1;\n}"
+  ],
+  "starter": {
+    "fails": "links-right"
+  },
+  "fakes": []
+}

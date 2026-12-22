@@ -15,6 +15,7 @@
     "shared-nodes",
     "packet-path",
     "packet-delivery",
-    "layer-wrap"
+    "layer-wrap",
+    "topology-pick"
   ]
 }

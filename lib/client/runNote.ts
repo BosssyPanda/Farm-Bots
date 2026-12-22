@@ -223,9 +223,11 @@ export function judgedTheCode(response: RunResponseV2): boolean {
     case "compile_error":
     case "gate_error":
     case "runtime_error":
-    case "time_limit":
     case "memory_limit":
       return true;
+    case "time_limit":
+      // run null: the limit struck before the player's own program began (a step's reference phase), so nothing of theirs was judged.
+      return response.run !== null;
     case "objective_locked":
     case "runner_busy":
     case "quota_exhausted":
@@ -263,7 +265,10 @@ export function runNote(response: RunResponseV2, options: RunNoteOptions = {}): 
     case "runtime_error":
       return crashNote(response.run === null ? null : response.run.runtimeError);
     case "time_limit":
-      return notYet("time-limit", "The code took too long. A loop may never end");
+      // run null: the limit struck before the player's program began. That is not their loop: the same words as any server trouble.
+      return response.run === null
+        ? notYet("server-error", "Something went wrong on our side. Run again")
+        : notYet("time-limit", "The code took too long. A loop may never end");
     case "memory_limit":
       return notYet("memory-limit", "The code used too much memory");
     case "objective_locked":

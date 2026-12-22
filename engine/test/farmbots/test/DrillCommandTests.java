@@ -383,6 +383,7 @@ final class DrillCommandTests {
             equal(0, result.code(), "exit code");
             Map<?, ?> envelope = result.envelope();
             equal("ok", envelope.get("status"), "status: " + result.stdout());
+            equal(List.of(), result.halts(), "no watchdog write or halt: 5 s is past deadline + grace (3.25 s), yet nothing struck before the marker");
             equal(true, at(envelope, "verdict", "passed"), "passed: " + envelope.get("verdict"));
         });
 

@@ -304,6 +304,7 @@ final class RunCommandTests {
             equal(0, result.code(), "exit code");
             Map<?, ?> envelope = result.envelope();
             equal("ok", envelope.get("status"), "status: " + result.stdout());
+            equal(List.of(), result.halts(), "no watchdog write or halt: 10 s is past deadline + grace (6.25 s), yet nothing struck before the marker");
             equal(List.of("move", "end"), kinds(envelope), "frames");
             long elapsed = (Long) at(envelope, "meta", "elapsedMs");
             check(elapsed >= 10_000, "elapsedMs still counts from the JVM start: " + elapsed);

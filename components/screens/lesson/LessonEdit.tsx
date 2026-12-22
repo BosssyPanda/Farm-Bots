@@ -13,7 +13,7 @@
 import { useEffect, useRef, type ChangeEvent, type ReactElement, type ReactNode } from "react";
 import { CODE_AREA_CLASS, CodeLines } from "@/components/screens/kit/CodeClipboard";
 import { KIT_COPY } from "@/components/screens/kit/copy";
-import { tokenizeLine } from "@/components/screens/kit/highlight";
+import { hang, tokenizeLine } from "@/components/screens/kit/highlight";
 import styles from "@/components/screens/kit/kit.module.css";
 import { KIT_ISLAND_COPY } from "@/components/screens/kitIsland/copy";
 import { KitEditor, onTypeAheadKey } from "@/lib/editor/KitEditor";
@@ -52,17 +52,19 @@ function Tokens({ text }: { readonly text: string }): ReactElement {
 
 interface RowProps {
   readonly no: number;
+  /** The row's text, for its hanging indent; omitted where a textarea laid over the rows cannot hang (the Write block). */
+  readonly hangs?: string;
   readonly locked?: boolean;
   readonly marked: boolean;
   readonly children: ReactNode;
 }
 
-function Row({ no, locked = false, marked, children }: RowProps): ReactElement {
+function Row({ no, hangs, locked = false, marked, children }: RowProps): ReactElement {
   return (
     <li className={cx(s.ln, locked && s["ln-locked"], marked && s["ln-marked"])} data-line={no} data-locked={locked ? "true" : undefined} data-marked={marked ? "true" : undefined}>
       <span className={s.no} aria-hidden="true">{no}</span>
       {marked && <span className="sr-only">{KIT_COPY.markedLine}</span>}
-      <code className={s.tx}>{children}</code>
+      <code className={s.tx} style={hangs === undefined ? undefined : hang(hangs)}>{children}</code>
     </li>
   );
 }
@@ -76,10 +78,12 @@ function TweakCode({ step, text, onText, locked, markedLine, attention }: Lesson
   if (region.kind !== "token") throw new RangeError(`step "${step.id}" is not a token step`);
   const input = useRef<HTMLInputElement>(null);
   const rows = step.code.split("\n");
-  // The step opens with the cursor in the token and its text selected.
+  // The step opens with the caret at the end of the token and nothing selected, so one key never wipes it (design.md change 4).
   useEffect(() => {
-    input.current?.focus();
-    input.current?.select();
+    const field = input.current;
+    if (field === null) return;
+    field.focus();
+    field.setSelectionRange(field.value.length, field.value.length);
   }, [step.id]);
   const width = Math.max(region.length, text.length, 3) + 2;
   return (
@@ -88,13 +92,13 @@ function TweakCode({ step, text, onText, locked, markedLine, attention }: Lesson
         const no = index + 1;
         if (no !== region.line) {
           return (
-            <Row key={no} no={no} marked={markedLine === no}>
+            <Row key={no} no={no} hangs={row} marked={markedLine === no}>
               <Tokens text={row} />
             </Row>
           );
         }
         return (
-          <Row key={no} no={no} marked={markedLine === no}>
+          <Row key={no} no={no} hangs={row} marked={markedLine === no}>
             <Tokens text={row.slice(0, region.column)} />
             <input
               ref={input}
@@ -126,15 +130,19 @@ function WriteCode({ step, text, onText, locked, markedLine, attention }: Lesson
   const before = rows.slice(0, region.firstLine - 1);
   const after = rows.slice(region.lastLine);
   const edit = text.split("\n");
+  // The caret opens at the start of the player's part, nothing selected: the starter there is a comment, and typed
+  // code in front of it still runs, where code typed after a `//` would not.
   useEffect(() => {
-    input.current?.focus();
-    input.current?.select();
+    const field = input.current;
+    if (field === null) return;
+    field.focus();
+    field.setSelectionRange(0, 0);
   }, [step.id]);
   return (
     <>
       <ol className={s.code} role="list" aria-label={KIT_COPY.codeLines}>
         {before.map((row, index) => (
-          <Row key={index} no={index + 1} locked marked={markedLine === index + 1}>
+          <Row key={index} no={index + 1} hangs={row} locked marked={markedLine === index + 1}>
             <Tokens text={row} />
           </Row>
         ))}
@@ -170,7 +178,7 @@ function WriteCode({ step, text, onText, locked, markedLine, attention }: Lesson
         {after.map((row, index) => {
           const no = region.firstLine + edit.length + index;
           return (
-            <Row key={index} no={no} locked marked={markedLine === no}>
+            <Row key={index} no={no} hangs={row} locked marked={markedLine === no}>
               <Tokens text={row} />
             </Row>
           );
@@ -198,6 +206,7 @@ export function LessonEdit(props: LessonEditProps): ReactElement {
         className={CODE_AREA_CLASS}
         markedLine={markedLine}
         documentKey={step.id}
+        autoFocus
       />
     );
   }

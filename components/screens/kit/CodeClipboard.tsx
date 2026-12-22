@@ -1,7 +1,7 @@
 import { useId, useRef, type CSSProperties, type ReactElement, type ReactNode } from "react";
 import { cx } from "@/lib/ui/cx";
 import { ChevronIcon } from "./icons";
-import { tokenizeLine } from "./highlight";
+import { hang, tokenizeLine } from "./highlight";
 import { KIT_COPY } from "./copy";
 import { PrintoutStrip, type PrintoutStripProps } from "./PrintoutStrip";
 import { usePrintoutFit } from "./usePrintoutFit";
@@ -54,7 +54,7 @@ export function CodeLines({ code, marked }: { readonly code: string; readonly ma
         <li className={cx(s.ln, marked.includes(index + 1) && s["ln-marked"])} key={index} data-line={index + 1} data-marked={marked.includes(index + 1) ? "true" : undefined}>
           <span className={s.no} aria-hidden="true">{index + 1}</span>
           {marked.includes(index + 1) && <span className="sr-only">{KIT_COPY.markedLine}</span>}
-          <code className={s.tx}>
+          <code className={s.tx} style={hang(line)}>
             {tokenizeLine(line).map((token, k) =>
               token.kind === null ? token.text : <span key={k} className={s[token.kind]}>{token.text}</span>,
             )}

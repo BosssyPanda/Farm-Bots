@@ -192,9 +192,11 @@ describe("the pre-paint script", () => {
   it("applies a stored text size and motion on the new screens, as TextScaleSync does", () => {
     run("/map", serializePrefs(PREFS));
     expect(root.style.fontSize).toBe("120%");
+    expect(root.style.getPropertyValue("--text-scale")).toBe("1.2");
     expect(root).toHaveAttribute("data-motion", "reduce");
     run("/island/home-farm", serializePrefs({ ...PREFS, motion: "full", textScale: 150 }));
     expect(root.style.fontSize).toBe("150%");
+    expect(root.style.getPropertyValue("--text-scale")).toBe("1.5");
     expect(root).toHaveAttribute("data-motion", "full");
   });
 

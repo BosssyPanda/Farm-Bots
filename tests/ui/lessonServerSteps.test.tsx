@@ -58,12 +58,13 @@ describe("the walk counts every step", () => {
 });
 
 describe("Tweak", () => {
-  it("opens with the token in one focused, selected input; the guide line shows; a pass shows only the Right line and the plank moves on", async () => {
+  it("opens with the token in one focused input, nothing selected; the guide line shows; a pass shows only the Right line and the plank moves on", async () => {
     await act(async () => void show(TWEAK));
     const input = tweakInput();
     expect(input.value).toBe("+");
     expect(document.activeElement).toBe(input);
-    expect(input.selectionStart).toBe(0);
+    // The caret sits at the end of the token and nothing is selected, so one key never wipes it (design.md change 4).
+    expect(input.selectionStart).toBe(1);
     expect(input.selectionEnd).toBe(1);
     expect(screen.getByText("Change the highlighted part, then press Run.")).toBeTruthy();
     expect(screen.queryByText("Next hint")).toBeNull();
@@ -150,8 +151,9 @@ describe("Write", () => {
     await act(async () => void show(WRITE));
     const area = screen.getByRole("textbox", { name: "Strategy.java code" }) as HTMLTextAreaElement;
     expect(document.activeElement).toBe(area);
+    // The caret opens at the start of the player's part and nothing is selected (design.md change 4).
     expect(area.selectionStart).toBe(0);
-    expect(area.selectionEnd).toBe(area.value.length);
+    expect(area.selectionEnd).toBe(0);
     expect(screen.getByText("Line 3 is yours")).toBeTruthy();
     expect(screen.getByText("Write your code on the yellow lines, then press Run.")).toBeTruthy();
     expect(screen.getAllByRole("textbox")).toHaveLength(1);

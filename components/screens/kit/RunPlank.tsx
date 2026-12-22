@@ -48,7 +48,7 @@ export interface RunPlankProps {
   readonly away?: boolean;
   /** The in-game motion setting is Reduce (the OS setting also counts): a press runs at once, no burst. */
   readonly reduced?: boolean;
-  /** The plank's word; omitted: Run. Lesson steps use Check, Got it, Next step and Challenge. */
+  /** The plank's word; omitted: Run. Lesson steps use Check, Got it, Next step and Challenge. The play triangle shows on Run only. */
   readonly label?: string;
   /** Fires after the wind-up (at once under reduced motion). */
   readonly onRun: () => void;
@@ -127,7 +127,7 @@ export function RunPlank({ state, disabled = false, progress = 0, phase = null, 
       <div ref={slot} className={s["run-slot"]} data-kit-part="run">
         <button type="button" className={s.run} data-state={shownState} aria-disabled={blocked} onClick={press}>
           <span className={s["run-content"]}>
-            <PlayIcon />
+            {(label === undefined || label === KIT_COPY.run) && <PlayIcon />}
             <span className={s["run-dot"]} aria-hidden="true" />
             <span>{shownState === "running" ? KIT_COPY.running : (label ?? KIT_COPY.run)}</span>
           </span>

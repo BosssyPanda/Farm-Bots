@@ -1,0 +1,62 @@
+{
+  "id": "A2.3.4/predict",
+  "kind": "predict",
+  "concept": "A2.3.4",
+  "title": "Pick the Cheapest Route",
+  "wrapper": "none",
+  "goal": "The method dynamicCost picks a route for a dynamic router. The farm calls it with costs {7, 4, 9, 6} and up {1, 0, 1, 1}, where 1 means the route works.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "dynamicCost",
+    "params": [
+      "int[]",
+      "int[]"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        7,
+        4,
+        9,
+        6
+      ],
+      [
+        1,
+        0,
+        1,
+        1
+      ]
+    ]
+  },
+  "question": {
+    "text": "What does dynamicCost return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "4",
+        "value": 4,
+        "slip": "Route 1 costs 4, but it is down. A dynamic router skips routes that are down."
+      },
+      {
+        "text": "7",
+        "value": 7,
+        "slip": "7 is the first route that works, not the cheapest. Compare each working route with best."
+      },
+      {
+        "text": "6",
+        "value": 6
+      },
+      {
+        "text": "9",
+        "value": 9,
+        "slip": "9 is the dearest working route. The method keeps the lowest cost that it sees."
+      }
+    ]
+  }
+}

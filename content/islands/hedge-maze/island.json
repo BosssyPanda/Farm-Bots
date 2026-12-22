@@ -15,6 +15,7 @@
     "split-the-network",
     "address-office",
     "pick-the-cable",
-    "packet-post"
+    "packet-post",
+    "route-planner"
   ]
 }

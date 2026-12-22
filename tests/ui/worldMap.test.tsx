@@ -113,6 +113,20 @@ describe("Play", () => {
     expect(router.push).toHaveBeenCalledExactlyOnceWith("/island/home-farm");
   });
 
+  it("a click on a sign that is leaving does nothing: only the sign at rest plays", async () => {
+    openMap();
+    const link = await waitFor(() => {
+      const found = playLink();
+      if (!found) throw new Error("no Play yet");
+      return found;
+    });
+    act(() => map().step(1));
+    expect(map().phase).toBe("flying");
+    fireEvent.click(link);
+    expect(router.push).not.toHaveBeenCalled();
+    expect(map().phase).toBe("flying");
+  });
+
   it("is missing on a closed island, which shows the lock and Coming soon", async () => {
     openMap({ soon: true });
     expect(await screen.findByRole("heading", { name: "Home Farm" })).toBeInTheDocument();
@@ -197,6 +211,14 @@ describe("the wheel", () => {
     // quiet for WHEEL_QUIET_MS: a new notch counts
     wheel(100, 0, 1000 + 20 * 16 + 10 + WHEEL_QUIET_MS + 1);
     expect(map()).toMatchObject({ phase: "flying", to: "clockwork-workshop" });
+  });
+
+  it("leaves a pinch zoom (wheel with ctrl) and a cmd-scroll alone", () => {
+    openMap();
+    for (const flags of [{ ctrlKey: true }, { metaKey: true }]) {
+      act(() => void window.dispatchEvent(new WheelEvent("wheel", { deltaY: 100, bubbles: true, ...flags })));
+      expect(map().phase).toBe("here");
+    }
   });
 
   it("does not listen over a text field or a dialog", () => {

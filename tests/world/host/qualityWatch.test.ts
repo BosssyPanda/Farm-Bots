@@ -2,6 +2,8 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { createSceneActivity } from "@/components/world/scene/sceneBridge";
 import { createBeatHandler, createFrameWatch, FRAME_WATCH, middleValue, type FrameWatch } from "@/components/world/host/qualityWatch";
+import { needsScene } from "@/components/world/host/blockyComposer";
+import { mapIsMoving } from "@/components/world/host/useBlockyQuality";
 import { RENDER_SETTINGS } from "@/components/world/host/qualitySettings";
 import { QUALITY_TIERS, lowerDetectedTier, lowerTier, selectEffectiveTier, setQualityOverride, START_TIER, useQualityStore } from "@/lib/stores/quality";
 
@@ -260,5 +262,34 @@ describe("the tiers", () => {
       expect(lower!.bloomLevels).toBeLessThanOrEqual(upper!.bloomLevels);
       expect(Number(lower!.fxaa)).toBeLessThanOrEqual(Number(upper!.fxaa));
     }
+  });
+});
+
+describe("the quality step and the world map", () => {
+  it("a new composer (the step made one on the stage's empty scene) is given the shown island's scene again", () => {
+    const island = {};
+    const first = {};
+    expect(needsScene(null, island, first)).toBe(true);
+    expect(needsScene({ island, composer: first }, island, first)).toBe(false);
+    expect(needsScene({ island, composer: first }, {}, first)).toBe(true);
+    expect(needsScene({ island, composer: first }, island, {})).toBe(true);
+  });
+
+  it("the step never lands while the map flies, fades or reveals: not calm, so the window empties", () => {
+    expect(mapIsMoving(null)).toBe(false);
+    expect(mapIsMoving({ stage: "idle", blend: 1 })).toBe(false);
+    expect(mapIsMoving({ stage: "idle", blend: 0 })).toBe(false);
+    for (const stage of ["reveal", "out", "in", "fade-out", "fade-in"]) expect(mapIsMoving({ stage, blend: 1 })).toBe(true);
+    expect(mapIsMoving({ stage: "idle", blend: 0.5 })).toBe(true);
+    const watch = createFrameWatch();
+    watch.restart(0);
+    let stage = "out";
+    let downs = 0;
+    const handler = createBeatHandler(watch, { visible: () => true, calm: () => !mapIsMoving({ stage, blend: 1 }), lower: () => (downs += 1) });
+    for (let k = 1; k <= 400; k += 1) handler(true, k * 40);
+    expect(downs).toBe(0);
+    stage = "idle";
+    for (let k = 401; k <= 800; k += 1) handler(true, k * 40);
+    expect(downs).toBeGreaterThanOrEqual(1);
   });
 });

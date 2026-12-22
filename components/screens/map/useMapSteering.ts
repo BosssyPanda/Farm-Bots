@@ -36,6 +36,8 @@ export function useMapSteering(): void {
       const quiet = now - lastWheel;
       lastWheel = now;
       if (isIn(event.target, WHEEL_SKIP)) return;
+      // A pinch on a trackpad arrives as a wheel event with ctrlKey set (and cmd-scroll zooms): that is zoom, not a flight.
+      if (event.ctrlKey || event.metaKey) return;
       const { phase, step } = useMapView.getState();
       if (deaf) {
         if (phase === "here" && quiet >= WHEEL_QUIET_MS) deaf = false;

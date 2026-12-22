@@ -27,6 +27,8 @@ export interface MapHands {
   enter(): void;
   /** Holds the running flight at this second since take-off; null lets it go on. */
   hold(seconds: number | null): void;
+  /** Holds the next island back this many seconds after the earliest swap time (null: no delay). */
+  late(seconds: number | null): void;
   state(): Record<string, unknown>;
   /** Starts timing the frames; `stop` gives the longest gap and the frames over 50 ms. */
   timeStart(): void;
@@ -70,6 +72,7 @@ function ensure(): MapHands {
     step: (way) => useMapView.getState().step(way),
     enter: () => useMapView.getState().enter(),
     hold: () => undefined,
+    late: () => undefined,
     state: () => ({ store: { ...useMapView.getState(), order: undefined } }),
     timeStart: () => undefined,
     slow: () => [],
@@ -123,6 +126,7 @@ export function installMapHands(director: MapDirector, invalidate: () => void, g
       director.hold(seconds);
       invalidate();
     },
+    late: (seconds: number | null) => director.late(seconds),
     state: () => ({ ...director.state, store: { ...useMapView.getState(), order: undefined }, calls: gl.info.render.calls }),
     slow: () => slowFrames,
     timeStart: () => {

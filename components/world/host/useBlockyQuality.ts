@@ -21,9 +21,14 @@ export function useBlockyMaxDpr(): number {
   return useRenderSettings().settings.maxDpr;
 }
 
+/** Whether the world map's camera is on the move (a flight, a fade, the first reveal, the blend to or from an island's page): not calm, so the quality step never lands there. */
+export function mapIsMoving(state: { readonly stage: string; readonly blend: number } | null): boolean {
+  return state !== null && (state.stage !== "idle" || (state.blend > 0 && state.blend < 1));
+}
+
 /** Whether the island is calm: no run plays or waits for its reply and no win or other scripted moment is on. */
-function isCalm(activity: SceneActivity, runtime: BlockyRuntime): boolean {
-  return selectRunPhase(useSessionStore.getState()) === "idle" && !usePlaybackStore.getState().playing && !activity.read().waiting && !runtime.animating;
+function isCalm(activity: SceneActivity, runtime: BlockyRuntime, moving: () => boolean): boolean {
+  return !moving() && selectRunPhase(useSessionStore.getState()) === "idle" && !usePlaybackStore.getState().playing && !activity.read().waiting && !runtime.animating;
 }
 
 /**
@@ -32,19 +37,19 @@ function isCalm(activity: SceneActivity, runtime: BlockyRuntime): boolean {
  * arrived; the step it reaches is kept in the store, so the next island starts there and nothing goes up again.
  * With a Settings override or at lite there is nothing to take, so it does not watch.
  */
-export function useFrameWatch(runtime: BlockyRuntime | null, activity: SceneActivity): void {
+export function useFrameWatch(runtime: BlockyRuntime | null, activity: SceneActivity, mapState: () => { readonly stage: string; readonly blend: number } | null = () => null): void {
   const overridden = useQualityStore((state) => selectQualityOverride(state) !== null);
   const lite = useQualityStore((state) => selectEffectiveTier(state) === "lite");
   useEffect(() => {
     if (runtime === null || overridden || lite) return undefined;
     const watch = createFrameWatch();
     watch.restart(performance.now());
-    activity.setBeat(createBeatHandler(watch, { visible: () => document.visibilityState === "visible", calm: () => isCalm(activity, runtime), lower: lowerDetectedTier }));
+    activity.setBeat(createBeatHandler(watch, { visible: () => document.visibilityState === "visible", calm: () => isCalm(activity, runtime, () => mapIsMoving(mapState())), lower: lowerDetectedTier }));
     const onVisibility = (): void => watch.interrupt();
     document.addEventListener("visibilitychange", onVisibility);
     return () => {
       document.removeEventListener("visibilitychange", onVisibility);
       activity.setBeat(null);
     };
-  }, [runtime, activity, overridden, lite]);
+  }, [runtime, activity, overridden, lite, mapState]);
 }

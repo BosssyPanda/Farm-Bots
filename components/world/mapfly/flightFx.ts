@@ -300,7 +300,7 @@ export function createFlightFx(seed = 4242): FlightFx {
       }
       giant.forEach((c, i) => writeGiant(i, c, stretch, state.size));
       giantMesh.instanceMatrix.needsUpdate = true;
-      giantMaterial.emissive.copy(state.skyHorizon).multiplyScalar(0.12);
+      giantMaterial.emissive.copy(state.skyHorizon).multiplyScalar(0.42);
       skySphere.position.copy(state.camera.pos);
       skyMaterial.uniforms.uTop.value.copy(state.skyTop);
       skyMaterial.uniforms.uHorizon.value.copy(state.skyHorizon);

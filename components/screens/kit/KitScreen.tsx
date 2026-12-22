@@ -10,6 +10,7 @@ import { ResultsSheet, type ResultsSheetProps } from "./ResultsSheet";
 import { RunPlank, type RunPlankProps } from "./RunPlank";
 import { ResultsBoard } from "./ResultsBoard";
 import { CoinsSign, CropsSign, IslandSign, LevelSign, ObjectiveTicket, type IslandSignProps, type LevelSignProps, type ObjectiveTicketProps } from "./Signs";
+import { MenuTags } from "./MenuTags";
 import { HelpLabel, ViewControls, type ViewControlsProps } from "./ViewControls";
 import styles from "./kit.module.css";
 
@@ -70,7 +71,10 @@ export function KitScreen(props: KitScreenProps): ReactElement {
     <div ref={root} className={cx(s.root, reduce && s.reduce)} inert={veil !== null} data-kit-root>
       <header className={s.top}>
         <div className={s["top-left"]}>
-          <IslandSign {...island} />
+          <div className={s["island-slot"]}>
+            <IslandSign kicker={island.kicker} name={island.name} />
+            <MenuTags islandId={island.id} />
+          </div>
           <ObjectiveTicket {...objective} />
         </div>
         <div className={s["top-right"]}>

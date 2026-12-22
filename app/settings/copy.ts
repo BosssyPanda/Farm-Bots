@@ -4,6 +4,8 @@ import type { AudioBusName, MotionOverride } from "@/lib/stores/settings";
 export const SETTINGS_COPY = {
   pageTitle: "Settings · Aetherscript",
   heading: "Settings",
+  /** APPROVED (founder pick 2026-12-22, "The open Menu", design.md change 5; the words are the founder's): the button on Settings when it was opened from an island; it returns to that island. */
+  backToGame: "Back to the game",
   /** The four preference groups persist in this browser (lib/ui/prefsStorage.ts). */
   savedNote: "Settings are saved in this browser.",
   /** prefsStatus "unreadable": said before the player's next change, which replaces the unreadable value. */

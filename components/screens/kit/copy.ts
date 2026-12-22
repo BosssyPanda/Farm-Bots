@@ -113,6 +113,13 @@ export const KIT_COPY = {
   choicesGroup: "Choices",
   /** DRAFT: the walk's accessible name. */
   walkGroup: "Lesson steps",
+  /** APPROVED (founder pick 2026-12-22, "Under the island sign", design.md change 5; words as the founder wrote them): the two wooden tags under the island sign. */
+  menu: "Menu",
+  map: "Map",
+  /** APPROVED (same pick, "The open Menu"): the small wooden panel's three lines. */
+  menuSettings: "Settings",
+  menuTitle: "Title screen",
+  menuBack: "Back to the game",
 } as const;
 
 /** APPROVED (founder, 2026-12-22): the Right line on a server-run step, "All 3 tests match." (3 = the reply's case total). */

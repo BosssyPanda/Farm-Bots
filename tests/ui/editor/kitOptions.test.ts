@@ -12,34 +12,37 @@ const INPUT: KitEditorOptionInput = {
 };
 
 describe("the clipboard editor's options", () => {
-  it("sets the static code view's type: JetBrains Mono by its next/font family, 15 px on 24 px lines (design.md change 4, kit.module.css --code-px and --lh)", () => {
+  it("sets the static code view's type: JetBrains Mono by its next/font family, 15 px on 26 px lines under 1280 px (design.md change 4, kit.module.css --code-px and --code-line)", () => {
     const options = kitEditorOptions(INPUT);
     expect(options.fontFamily).toBe(INPUT.fontFamily);
     expect(options.fontSize).toBe(15);
-    expect(options.lineHeight).toBe(24);
+    expect(options.lineHeight).toBe(26);
     expect(options.fontWeight).toBe("400");
     expect(options.letterSpacing).toBe(0);
   });
 
-  it("takes the type the page resolves, so the Settings text size reaches the editor: 150% is 22.5 px on 36 px lines", () => {
-    const options = kitEditorOptions({ ...INPUT, metrics: { fontSizePx: 22.5, lineHeightPx: 36 } });
-    expect(options.fontSize).toBe(22.5);
-    expect(options.lineHeight).toBe(36);
+  it("takes the type the page resolves, so the Settings text size reaches the editor: 150% of the 1280 px and wider size is 25.5 px on 45 px lines", () => {
+    const options = kitEditorOptions({ ...INPUT, metrics: { fontSizePx: 25.5, lineHeightPx: 45, codeLeftPx: 90 } });
+    expect(options.fontSize).toBe(25.5);
+    expect(options.lineHeight).toBe(45);
   });
 
-  it("starts the code where the static view does: after the 3-digit number column and a 14 px gap (kit.module.css --code-left, 41 px at 15 px)", () => {
+  it("starts the code where the static view does: after the 4-digit number column and the rest of the gutter (kit.module.css --code-left: 56 px at 15 px, 60 px at 17 px, 90 px at 17 px and 150%)", () => {
     const options = kitEditorOptions(INPUT);
-    expect(KIT_CODE_METRICS.codeGapPx).toBe(14);
     expect(options.glyphMargin).toBe(false);
     expect(options.folding).toBe(false);
     expect(options.lineNumbers).toBe("on");
-    expect(options.lineNumbersMinChars).toBe(3);
+    expect(options.lineNumbersMinChars).toBe(4);
     const digit = KIT_CODE_METRICS.fontSizePx * KIT_CODE_METRICS.digitAdvanceEm;
-    expect(numberColumnWidth(digit) + Number(options.lineDecorationsWidth)).toBe(41);
+    expect(numberColumnWidth(digit) + Number(options.lineDecorationsWidth)).toBe(56);
+    for (const [fontSizePx, lineHeightPx, codeLeftPx] of [[17, 30, 60], [25.5, 45, 90], [22.5, 39, 84]] as const) {
+      const sized = kitEditorOptions({ ...INPUT, metrics: { fontSizePx, lineHeightPx, codeLeftPx } });
+      expect(numberColumnWidth(fontSizePx * KIT_CODE_METRICS.digitAdvanceEm) + Number(sized.lineDecorationsWidth)).toBe(codeLeftPx);
+    }
   });
 
-  it("rounds the number column as Monaco does: three 7.5 px digits make 23 px", () => {
-    expect(numberColumnWidth(7.5)).toBe(23);
+  it("rounds the number column as Monaco does: four 7.5 px digits make 30 px", () => {
+    expect(numberColumnWidth(7.5)).toBe(30);
   });
 
   it("adds no padding: it sits in the clipboard's code area, which pads 10 px top and bottom", () => {

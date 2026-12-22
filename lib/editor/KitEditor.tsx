@@ -221,9 +221,30 @@ function useLiveEditor({ props, reduced, monaco, host, mount, input }: LiveEdito
   return { live, ready, height };
 }
 
+/**
+ * The code's size as the page resolves it now, as one string that changes only when a number does: the letters change
+ * size when the window crosses 1280 px (kit.module.css), so a resize asks the page again and the editor follows.
+ */
+function useCodeSizeKey(host: RefObject<HTMLElement | null>): string {
+  const [key, setKey] = useState("");
+  useLayoutEffect(() => {
+    const node = host.current;
+    if (node === null) return undefined;
+    const read = (): void => {
+      const metrics = readCodeMetrics(node);
+      setKey(`${metrics.fontSizePx}/${metrics.lineHeightPx}/${metrics.codeLeftPx}`);
+    };
+    read();
+    window.addEventListener("resize", read);
+    return () => window.removeEventListener("resize", read);
+  }, [host]);
+  return key;
+}
+
 /** Keeps the live editor in step with the screen: the code, the run's markers and the options. */
 function useEditorSync(live: RefObject<LiveEditor | null>, host: RefObject<HTMLElement | null>, ready: boolean, props: KitEditorProps, reduced: boolean): void {
   const { code, diagnostics, fileName, fontFamily, label, readOnly = false, documentKey } = props;
+  const sizeKey = useCodeSizeKey(host);
   /** The document the live model holds; an editor made later starts on the document of its day, with no history. */
   const shownDocument = useRef(documentKey);
   useEffect(() => {
@@ -243,7 +264,7 @@ function useEditorSync(live: RefObject<LiveEditor | null>, host: RefObject<HTMLE
   useEffect(() => {
     if (!ready || live.current === null) return;
     live.current.editor.updateOptions(kitEditorOptions({ fontFamily, ariaLabel: label, readOnly, reduced, metrics: host.current === null ? undefined : readCodeMetrics(host.current) }));
-  }, [live, host, ready, fontFamily, label, readOnly, reduced]);
+  }, [live, host, ready, fontFamily, label, readOnly, reduced, sizeKey]);
 }
 
 /** The run note's line, marked in the editor as on the static view; a line the code no longer has is not marked. */

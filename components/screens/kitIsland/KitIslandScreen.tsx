@@ -275,7 +275,7 @@ function screenProps({ model, run, panels, code, sky, muted, results, onNext, bo
   if (ticket === null) throw new Error("the island kit screen has no objective to show");
   const plank = results.celebrating ? CELEBRATION_PLANK : plankOf(model);
   return {
-    island: { kicker: islandKicker(model.island.order), name: model.island.name },
+    island: { id: model.island.id, kicker: islandKicker(model.island.order), name: model.island.name },
     objective: { objective: ticket.sign, hints: ticket.hints, hintsOpen: ladder.open, onNextHint: ladder.next, hintOpen: panels.hintOpen, onHintToggle: panels.toggleHint, onLesson },
     level: model.level,
     coins: model.coins,

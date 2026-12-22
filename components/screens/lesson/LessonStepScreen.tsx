@@ -457,7 +457,7 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
   return (
     <div ref={root} data-kit-island={island.id} data-lesson-step={step.id} data-watch-now={watchNow.length === 0 ? undefined : JSON.stringify(Object.fromEntries(watchNow))}>
       <KitScreen
-        island={{ kicker: islandKicker(island.order), name: island.name }}
+        island={{ id: island.id, kicker: islandKicker(island.order), name: island.name }}
         objective={{
           objective: step.goal,
           hints: server?.hints ?? [],

@@ -1,0 +1,86 @@
+{
+  "id": "A2.1.5/write",
+  "kind": "write",
+  "concept": "A2.1.5",
+  "title": "Size on the Wire",
+  "wrapper": "none",
+  "goal": "The method wireBytes returns the size of a message on the wire. Write 3 lines at most: set total to the payload plus the headers. headerBytes adds up the headers.",
+  "hints": [
+    "The wire carries the payload and the header of every layer. headerBytes already adds the headers.",
+    "Add the payload to the result of headerBytes.",
+    "total = payload ________ headerBytes(headers);"
+  ],
+  "features": [],
+  "maxLines": 3,
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "wireBytes",
+      "params": [
+        "int",
+        "int[]"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int",
+          "min": 20,
+          "max": 200
+        },
+        {
+          "kind": "int[]",
+          "length": [
+            3,
+            5
+          ],
+          "min": 1,
+          "max": 60
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600,
+    "pinned": {
+      "1": {
+        "args": [
+          100,
+          [
+            5,
+            4,
+            3,
+            2
+          ]
+        ]
+      },
+      "2": {
+        "args": [
+          64,
+          [
+            20,
+            20,
+            14
+          ]
+        ]
+      }
+    }
+  },
+  "fakes": [
+    {
+      "name": "forgets-payload",
+      "why": "Returns only the headers and forgets the message itself.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "counts-headers-twice",
+      "why": "Adds each header twice.",
+      "fails": "matches-goal"
+    }
+  ]
+}

@@ -14,6 +14,7 @@
     "network-reach",
     "shared-nodes",
     "packet-path",
-    "packet-delivery"
+    "packet-delivery",
+    "layer-wrap"
   ]
 }

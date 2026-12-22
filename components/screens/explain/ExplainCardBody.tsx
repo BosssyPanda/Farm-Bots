@@ -37,7 +37,6 @@ function useText(kind: TextKind, key: string | null): { readonly loaded: Loaded;
   useEffect(() => {
     if (key === null) return undefined;
     let live = true;
-    setLoaded({ state: "loading" });
     loadText(kind, key).then(
       (text) => live && setLoaded({ state: "ready", text }),
       () => live && setLoaded({ state: "error" }),
@@ -46,7 +45,13 @@ function useText(kind: TextKind, key: string | null): { readonly loaded: Loaded;
       live = false;
     };
   }, [kind, key, attempt]);
-  return { loaded, retry: () => setAttempt((n) => n + 1) };
+  return {
+    loaded,
+    retry: () => {
+      setLoaded({ state: "loading" });
+      setAttempt((n) => n + 1);
+    },
+  };
 }
 
 function Paper({ id, labelledBy, height, title, chip, loaded, retry }: { readonly id: string; readonly labelledBy: string; readonly height: number | null; readonly title: string; readonly chip: string | null; readonly loaded: Loaded; readonly retry: () => void }): ReactElement {

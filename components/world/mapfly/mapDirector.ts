@@ -39,6 +39,8 @@ export interface DirectorInput {
   readonly target: BlockyRuntime | null;
   /** Compiles an object's shaders for this scene without stopping the frame (the flights' materials, ahead of the first take-off). */
   readonly compile?: (object: Object3D, scene: Scene) => void;
+  /** Draws a built island once off screen (its first draw makes its shaders, buffers and shadow map). */
+  readonly warm?: (world: BlockyRuntime) => void;
   /** Advances one island's world by dt (the stage's tick, with its step limit). */
   readonly tick: (runtime: BlockyRuntime, dt: number) => void;
 }
@@ -114,6 +116,7 @@ export function createMapDirector(camera: PerspectiveCamera): MapDirector {
   const fx: FlightFx = createFlightFx();
   const mist: ClosedMist = createClosedMist();
   const mistColor = new Color();
+  const warmed = new WeakSet<BlockyRuntime>();
   const DOME_COLOURS = ["uTop", "uHorizon", "uMid", "uDeep", "uGlow", "uBelow"] as const;
   const domes = new WeakMap<BlockyRuntime, ShaderMaterial | null>();
   function domeOf(runtime: BlockyRuntime): ShaderMaterial | null {
@@ -138,6 +141,8 @@ export function createMapDirector(camera: PerspectiveCamera): MapDirector {
   const fromHorizon = new Color();
   const toTop = new Color();
   const toHorizon = new Color();
+  const pivotTop = new Color();
+  const pivotHorizon = new Color();
   const skyTop = new Color();
   const skyHorizon = new Color();
   const closeTarget = new Vector3();
@@ -357,6 +362,16 @@ export function createMapDirector(camera: PerspectiveCamera): MapDirector {
         }
       }
 
+      // After that, the island beside this one (built by the host while the player looks) is drawn once, off screen, so a flight never pays for its first draw.
+      if (input.warm !== undefined && input.target !== null && mapView && stage === "idle" && blend >= 1 && state.phase === "here" && warmStep >= 2 && !reduced && !warmed.has(input.target)) {
+        warmWait += dtRaw;
+        if (warmWait > 0.3) {
+          warmWait = 0;
+          warmed.add(input.target);
+          input.warm(input.target);
+        }
+      }
+
       // Take-off, or the first sight.
       if (mapView && stage === "idle" && state.phase === "flying" && state.to !== null && blend >= 0.999) {
         if (reduced) {
@@ -468,7 +483,7 @@ export function createMapDirector(camera: PerspectiveCamera): MapDirector {
           for (const key of DOME_COLOURS) dome.uniforms[key]?.value.copy(fog.color);
         }
         const middle = closeOf(showing, width, height);
-        mist.update(dt, middle.tx, middle.ty, middle.tz);
+        mist.update(reduced ? 0 : dt, middle.tx, middle.ty, middle.tz);
       } else mist.detach();
       readCamera(rigPose, camera);
       rigPose.fov = RIG_FOV;
@@ -515,9 +530,20 @@ export function createMapDirector(camera: PerspectiveCamera): MapDirector {
           skyTop.copy(fromTop).lerp(midTop, k);
           skyHorizon.copy(fromHorizon).lerp(midHorizon, k);
         } else {
-          const k = smooth(p * 2 - 1);
-          skyTop.copy(midTop).lerp(toTop, k);
-          skyHorizon.copy(midHorizon).lerp(toHorizon, k);
+          // The new island's own sky stands before the island is first seen (cover 0.65 and lower). The way there goes through
+          // near white by day, and through the new horizon's own light tone by night: never straight from gold to blue (grey).
+          const j = smooth(clamp((1 - cover) / 0.35, 0, 1));
+          const day = toTop.r * 0.3 + toTop.g * 0.59 + toTop.b * 0.11 > 0.45;
+          if (day) pivotTop.setRGB(0.97, 0.97, 0.96);
+          else pivotTop.copy(toHorizon);
+          pivotHorizon.copy(day ? pivotTop : toHorizon);
+          if (j < 0.5) {
+            skyTop.copy(midTop).lerp(pivotTop, j * 2);
+            skyHorizon.copy(midHorizon).lerp(pivotHorizon, j * 2);
+          } else {
+            skyTop.copy(pivotTop).lerp(toTop, j * 2 - 1);
+            skyHorizon.copy(pivotHorizon).lerp(toHorizon, j * 2 - 1);
+          }
         }
         if (flightOn) coverColor.copy(skyHorizon);
         else {

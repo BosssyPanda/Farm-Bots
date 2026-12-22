@@ -1,7 +1,7 @@
 /**
  * Which world the persistent stage draws for a route (brief-world-w4 step 0, and its 23:15 addendum: the
  * placeholder islands stay private). "/map" is the World Map (live: the running islands and the flights between them). "/island/<id>" is that island only once it is
- * playable; a coming-soon island gives the map, which its coming-soon page sits over. "/dev/island/<id>"
+ * playable; a coming-soon island is drawn itself, running, beside its coming-soon page ("plain"), as is the island beside /settings. "/dev/island/<id>"
  * (a private route) is any island. Anything else, an id the registry does not know included, draws
  * nothing, so those routes never load the 3D code. Decided from the path and the registry only.
  */
@@ -16,11 +16,15 @@ export type StageView =
   | { readonly kind: "none" }
   /** `live`: the World Map screen (/map), drawn as the real running island the map stands on and the flights between the 9; without it the map is the old one (under a coming-soon island's page). */
   | { readonly kind: "map"; readonly live?: true }
-  | { readonly kind: "island"; readonly id: IslandId; readonly look: IslandLook };
+  /** `plain`: the island lives beside the paper of a plain page (settings, a closed island): no input, no replay, no 2D board (PlainShell). */
+  | { readonly kind: "island"; readonly id: IslandId; readonly look: IslandLook; readonly plain?: PlainKind };
+/** Which plain page the island stands beside. */
+export type PlainKind = "settings" | "closed";
 /** A view the stage draws. */
 export type StageShown = Exclude<StageView, { readonly kind: "none" }>;
 
 export const MAP_ROUTE = "/map";
+export const SETTINGS_ROUTE = "/settings";
 export const ISLAND_ROUTE_PREFIX = "/island/";
 export const DEV_ISLAND_ROUTE_PREFIX = "/dev/island/";
 
@@ -37,7 +41,6 @@ function lookOf(id: IslandId, devRoute: boolean): IslandLook {
 }
 
 const NO_STAGE: StageView = Object.freeze({ kind: "none" });
-const MAP_STAGE: StageView = Object.freeze({ kind: "map" });
 const LIVE_MAP_STAGE: StageView = Object.freeze({ kind: "map", live: true });
 
 /** The registry island right after the prefix, or null. */
@@ -57,11 +60,13 @@ export const playableIn =
   (id: IslandId): boolean =>
     islandAvailability(getIsland(id), open) === "playable";
 
-export function stageViewFor(pathname: string, playable: (id: IslandId) => boolean): StageView {
+/** `settingsIsland`: the island the settings page shows beside the paper (the one the player comes from, else Home Farm). */
+export function stageViewFor(pathname: string, playable: (id: IslandId) => boolean, settingsIsland: IslandId = "home-farm"): StageView {
   if (pathname === MAP_ROUTE) return LIVE_MAP_STAGE;
+  if (pathname === SETTINGS_ROUTE) return { kind: "island", id: settingsIsland, look: lookOf(settingsIsland, false), plain: "settings" };
   const devIsland = islandAfter(pathname, DEV_ISLAND_ROUTE_PREFIX);
   if (devIsland !== null) return { kind: "island", id: devIsland, look: lookOf(devIsland, true) };
   const island = islandAfter(pathname, ISLAND_ROUTE_PREFIX);
   if (island === null) return NO_STAGE;
-  return playable(island) ? { kind: "island", id: island, look: lookOf(island, false) } : MAP_STAGE;
+  return playable(island) ? { kind: "island", id: island, look: lookOf(island, false) } : { kind: "island", id: island, look: lookOf(island, false), plain: "closed" };
 }

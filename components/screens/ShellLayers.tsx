@@ -24,6 +24,7 @@ import type { OpenIslands } from "@/lib/ui/availability";
 import { cx } from "@/lib/ui/cx";
 import styles from "./shell.module.css";
 import { useWorldInsets, type InsetTargets, type WorldInsetSource } from "./useWorldInsets";
+import { usePlainStage } from "@/lib/stores/plainStage";
 import { LazyWorldStage } from "./worldStage";
 
 /** The page brief's HUD pieces (founder asks 2026-12-12: "Game HUD pieces"). */
@@ -108,25 +109,35 @@ function slotWidths(left: number | null, right: number | null): CSSProperties {
  */
 const WorldHostedContext = createContext(false);
 
-/** The pages the persistent stage lives under: /map and /island/<id>. Every other page mounts its own layer. */
+/** The pages the persistent stage lives under: /map, /island/<id> and /settings (the island beside the paper). Every other page mounts its own layer. */
 export function isHostedPath(pathname: string): boolean {
-  return pathname === "/map" || pathname.startsWith("/island/");
+  return pathname === "/map" || pathname === "/settings" || pathname.startsWith("/island/");
+}
+
+/** The pages where the running island stands beside the paper: settings, and an island that is not open (its coming-soon page). */
+function isPlainPath(pathname: string, openIslands: OpenIslands): boolean {
+  if (pathname === "/settings") return true;
+  if (!pathname.startsWith("/island/")) return false;
+  return !(openIslands as ReadonlyArray<string>).includes(pathname.slice("/island/".length));
 }
 
 /** Mounted once by the root layout. Hosts the stage on the map and the island pages and tells their shells not to. */
 export function WorldHost({ openIslands, children }: { readonly openIslands: OpenIslands; readonly children?: ReactNode }): ReactElement {
-  const hosted = isHostedPath(usePathname());
+  const pathname = usePathname();
+  const hosted = isHostedPath(pathname);
+  const plain = isPlainPath(pathname, openIslands);
+  const drawn = usePlainStage((state) => state.ready);
   return (
     <WorldHostedContext.Provider value={hosted}>
       {hosted && (
         <DsRoot>
-          <div data-layer="world" className={styles.world}>
+          <div data-layer="world" className={cx(styles.world, plain && styles.worldPlain)}>
             <LazyWorldStage openIslands={openIslands} />
           </div>
         </DsRoot>
       )}
       {/* While the stage lives here, the page shell's own backdrop is clear (shell.module.css), so the world shows through it. */}
-      <div style={{ display: "contents" }} data-world-hosted={hosted ? "true" : undefined}>
+      <div style={{ display: "contents" }} data-world-hosted={hosted ? "true" : undefined} data-plain-ready={plain && drawn ? "true" : undefined}>
         {children}
       </div>
     </WorldHostedContext.Provider>

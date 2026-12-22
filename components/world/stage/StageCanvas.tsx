@@ -11,6 +11,7 @@ import { getIsland, type IslandId } from "@/components/world/islands/registry";
 import { useIslandView, type IslandViewState } from "@/components/world/islands/useIslandView";
 import { MapSky } from "@/components/world/map/MapSky";
 import { useMapView } from "@/lib/stores/mapView";
+import { usePlainStage } from "@/lib/stores/plainStage";
 import { installStoreHands } from "@/components/world/mapfly/mapHands";
 import { useRunReplay } from "@/components/world/run/useRunReplay";
 import styles from "@/components/world/scene/scene.module.css";
@@ -43,7 +44,16 @@ import {
   useStageWrongTiles,
 } from "./stageInputs";
 import { stageRunFor } from "./stageRun";
-import type { IslandLook, StageShown } from "./stageView";
+import type { IslandLook, PlainKind, StageShown } from "./stageView";
+
+/**
+ * What the paper of a plain page covers, in CSS px (plain.module.css): the settings sheet is 640 px wide with a 44 px margin,
+ * the closed island's clipboard 470 px with 56 px of padding, and the signs take the top 76 px. The island is framed in the rest.
+ */
+const PLAIN_INSETS: Readonly<Record<PlainKind, WorldInsets>> = Object.freeze({
+  settings: { top: 76, right: 684, bottom: 0, left: 0 },
+  closed: { top: 76, right: 526, bottom: 0, left: 0 },
+});
 
 export interface StageCanvasProps {
   readonly view: StageShown;
@@ -51,6 +61,8 @@ export interface StageCanvasProps {
 
 interface StageState {
   readonly islandId: IslandId | null;
+  /** The island stands beside the paper of a plain page: nothing to touch, nothing to replay. */
+  readonly plain: PlainKind | null;
   readonly look: IslandLook | null;
   /** The World Map screen: the running island the map stands on (null until the map has opened) is drawn, with the flights. */
   readonly mapLive: boolean;
@@ -95,13 +107,15 @@ interface StageState {
 function useStageState(view: StageShown): StageState {
   const islandId = view.kind === "island" ? view.id : null;
   const look = view.kind === "island" ? view.look : null;
+  const plain = view.kind === "island" ? (view.plain ?? null) : null;
   const mapLive = view.kind === "map" && view.live === true;
   const mapAt = useMapView((state) => state.at);
   const [activity] = useState(createSceneActivity);
   const [mapReady, setMapReady] = useState(false);
   const stageReplay = useStageReplay();
   const island = useIslandView(islandId);
-  const stageRun = stageRunFor(islandId, stageReplay);
+  // Beside the paper no run replays: the island stands as it was built.
+  const stageRun = stageRunFor(plain === null ? islandId : null, stageReplay);
   const fieldView = useStageFieldView();
   const fieldPlot = useStageFieldPlot();
   const askedTiles = useStageAskedTiles();
@@ -113,7 +127,8 @@ function useStageState(view: StageShown): StageState {
   const replay = useMemo(() => islandReplayOf(run.clock, run.display), [run]);
   const reducedMotion = useReducedMotion();
   const webgl = useWebGL(false);
-  const insets = useStageWorldInsets();
+  const storeInsets = useStageWorldInsets();
+  const insets = plain === null ? storeInsets : PLAIN_INSETS[plain];
   const highlighted = useStageMapHighlight();
   const suggested = useStageSuggestedNext();
   const runPhase = useStageRunPhase();
@@ -121,7 +136,7 @@ function useStageState(view: StageShown): StageState {
   const cameraRequest = useStageCameraRequest();
   const sky = useStageSky();
   const callReply = (stageRun.run?.call ?? null) !== null;
-  return { islandId, look, mapLive, mapAt, activity, reducedMotion, webgl, insets, highlighted, suggested, runPhase, passed, callReply, reply: stageRun.run, cameraRequest, fieldView, lesson: fieldView ? fieldPlot : null, lessonField: fieldPlot !== null, askedTiles, wrongTiles, sky, replay, island, mapReady, onMapReady: setMapReady };
+  return { islandId, plain, look, mapLive, mapAt, activity, reducedMotion, webgl, insets, highlighted, suggested, runPhase, passed, callReply, reply: stageRun.run, cameraRequest, fieldView, lesson: fieldView ? fieldPlot : null, lessonField: fieldPlot !== null, askedTiles, wrongTiles, sky, replay, island, mapReady, onMapReady: setMapReady };
 }
 
 /** The area the docked panels leave visible; the 2D board and the pin note sit inside it. */
@@ -213,6 +228,7 @@ type RegionProps = HTMLAttributes<HTMLDivElement> & { readonly "data-island"?: I
  */
 function regionProps(stage: StageState, label: string): RegionProps {
   const { islandId, webgl, island } = stage;
+  if (stage.plain !== null) return { "aria-hidden": true, "data-island": islandId ?? undefined };
   if (islandId === null) return { "aria-busy": webgl !== false && !stage.mapReady, "data-highlighted": stage.highlighted ?? "" };
   if (webgl === false) return { "aria-busy": false, "data-island": islandId };
   return {
@@ -240,10 +256,24 @@ export function StageCanvas({ view }: StageCanvasProps): ReactElement {
   useEffect(() => {
     if (visiting !== null) useMapView.getState().visit(visiting);
   }, [visiting]);
-  const { islandId, webgl, replay, insets } = stage;
+  const { islandId, webgl, replay, insets, plain } = stage;
+  // The still picture gives way once the island's first frame is drawn (two frames after it is built, so it is on screen).
+  const drawnPlain = plain !== null && stage.island.ready;
+  useEffect(() => {
+    if (!drawnPlain) return undefined;
+    let second = 0;
+    const first = requestAnimationFrame(() => {
+      second = requestAnimationFrame(() => usePlainStage.getState().setReady(true));
+    });
+    return () => {
+      cancelAnimationFrame(first);
+      cancelAnimationFrame(second);
+      usePlainStage.getState().setReady(false);
+    };
+  }, [drawnPlain]);
   const label = islandId === null ? S.mapLabel : islandSceneLabel(getIsland(islandId).name);
   const fallback =
-    islandId === null ? (
+    plain !== null ? null : islandId === null ? (
       <MapSky />
     ) : (
       <VisibleArea insets={insets}>
@@ -264,7 +294,7 @@ export function StageCanvas({ view }: StageCanvasProps): ReactElement {
         </WorldCanvas>
       ) : null}
       {webgl === false ? fallback : null}
-      {islandId === null ? null : (
+      {islandId === null || plain !== null ? null : (
         <>
           <TileTooltip display={replay.display} clock={replay.clock} plot={replay.field.plot} />
           <VisibleArea insets={insets}>

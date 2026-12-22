@@ -32,6 +32,7 @@ import type { Lesson, LessonStep } from "@/lib/ui/lessonSteps";
 import { useRunKitGetter } from "@/lib/ui/run/runKitContext";
 import { useSaveSnapshot } from "@/lib/ui/saveHooks";
 import { saveGate } from "@/lib/ui/saveStatus";
+import { firstTypedNoteShown, tilePairNoteShown } from "@/lib/ui/lessonNotes";
 import { KIT_ISLAND_COPY } from "@/components/screens/kitIsland/copy";
 import { checkFill, checkPredict, solvedOnTry } from "./lessonCheck";
 import { LessonCode, type BlankState } from "./LessonCode";
@@ -138,6 +139,10 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
   const server = step.server;
   const serverStep = useServerStep(step, island.id, gate.kind === "ready");
   const { run: runServer, solved: serverSolved } = serverStep;
+  // The short notes (founder sprint 2026-12-22): they wait while the save is read, and show until the player has done the thing once.
+  const records = gate.kind === "ready" ? gate.save.steps.records : null;
+  const tilePair = tilePairNoteShown(step, lesson.steps, records) ? KIT_COPY.tilePair : null;
+  const firstTyped = firstTypedNoteShown(step, records) ? KIT_COPY.firstTyped : null;
   const ladder = useHintLadder(step.id, server?.hints.length ?? 0);
   // The hint note closes when the step changes; the Hint button wears the attention mark from a hint unlocking until the note opens.
   const [seen, setSeen] = useState<{ readonly stepId: string; readonly level: number }>({ stepId: step.id, level: 0 });
@@ -325,6 +330,11 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
   // The pegs and "Step n of m" count the whole walk (founder answer line 174).
   const pegs = lesson.steps.map((_, i) => (i < index ? ("done" as const) : i === index ? ("now" as const) : ("todo" as const)));
 
+  const symptom = server !== null && step.kind === "fix" && server.symptom !== null && !serverStep.ran && !serverStep.solved ? server.symptom : null;
+  // The first-typed-line note goes while the step is unsolved: once the line is in, it has done its work.
+  const typedNote = firstTyped !== null && !serverStep.solved ? firstTyped : null;
+  const showMeOpen = server !== null && serverStep.view.canShowMe && !serverStep.solved;
+
   const code: CodeClipboardProps = {
     fileName: step.fileName,
     tag: null,
@@ -362,31 +372,56 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
         }
       />
       ),
-    below:
-      server !== null && step.kind === "fix" && server.symptom !== null && !serverStep.ran && !serverStep.solved ? (
-        <div className={s["lesson-below"]} data-kit-part="symptom">
+    below: step.kind === "predict" && step.question !== null ? (
+      <Choices
+        question={step.question.text}
+        choices={step.question.choices}
+        picked={active.picked}
+        struck={active.struck}
+        right={active.solved ? step.question.right : null}
+        attention={!active.solved && active.picked === null}
+        onPick={(i) => patch({ picked: i })}
+        note={tilePair}
+      />
+    ) : symptom !== null || tilePair !== null || typedNote !== null ? (
+      <div className={s["lesson-below"]} data-kit-part={symptom !== null ? "symptom" : "stepNotes"}>
+        {symptom !== null && server !== null && (
           <p>
             <b>{KIT_COPY.whatHappensNow}</b> {server.symptom}
           </p>
-        </div>
-      ) : step.kind === "predict" && step.question !== null ? (
-        <Choices
-          question={step.question.text}
-          choices={step.question.choices}
-          picked={active.picked}
-          struck={active.struck}
-          right={active.solved ? step.question.right : null}
-          attention={!active.solved && active.picked === null}
-          onPick={(i) => patch({ picked: i })}
-        />
-      ) : null,
+        )}
+        {tilePair !== null && (
+          <p className={s["step-note"]} data-kit-part="tilePairNote">
+            {tilePair}
+          </p>
+        )}
+        {typedNote !== null && (
+          <p className={s["step-note"]} data-kit-part="firstTypedNote">
+            {typedNote}
+          </p>
+        )}
+      </div>
+    ) : null,
     foot: (
       <>
         <ResultLines lines={lines} reason={reason} />
-        {server !== null && serverStep.view.canShowMe && !serverStep.solved && (
-          <button type="button" className={cx(s.mini, s["show-me"])} onClick={serverStep.showMe}>
-            <span>{KIT_COPY.showMe}</span>
-          </button>
+        {server !== null && !serverStep.solved && (
+          <>
+            {/* The live region stays mounted so a screen reader announces the words when the button opens (design.md change 2). */}
+            <p className={styles["sr-only"]} role="status" aria-live="polite" data-kit-part="showMeOpenAnnounce">
+              {showMeOpen ? KIT_COPY.showMeOpen : ""}
+            </p>
+            {showMeOpen && (
+              <div className={s["show-me-row"]}>
+                <button type="button" className={cx(s.mini, s["show-me"])} onClick={serverStep.showMe}>
+                  <span>{KIT_COPY.showMe}</span>
+                </button>
+                <p className={s["step-note"]} aria-hidden="true" data-kit-part="showMeOpenNote">
+                  {KIT_COPY.showMeOpen}
+                </p>
+              </div>
+            )}
+          </>
         )}
       </>
     ),

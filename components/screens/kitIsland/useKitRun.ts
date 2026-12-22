@@ -7,17 +7,18 @@
  * ends a replay, so this hook calls the loop's finishReplay when the replay clock stops on its last frame.
  * A loop that rejects (a bug, never a run outcome) is thrown in render, for the error page.
  */
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePublishWrongTiles } from "@/components/screens/useWorldInsets";
-import { runNote } from "@/lib/client/runNote";
+import { judgedTheCode, runNote, sameCodeNote } from "@/lib/client/runNote";
 import type { PlaybackSnapshot } from "@/lib/sim/playbackController";
 import { selectFrameCount, selectFrameIndex, useCropsThisRun, usePlaybackPage, usePlaybackStore, useRunPhase } from "@/lib/stores/playback";
-import { selectSessionPhase, useSessionStore } from "@/lib/stores/session";
+import { selectEditorFiles, selectSessionPhase, sourceFiles, useSessionStore } from "@/lib/stores/session";
 import { buildKitViewModel, type KitIsland, type KitObjectiveSource, type KitViewModel } from "@/lib/ui/kit/viewModel";
 import { pageLoop, usePageRunState } from "@/lib/ui/loop";
 import { useRunKitGetter } from "@/lib/ui/run/runKitContext";
 import type { RunDone } from "@/lib/ui/runTypes";
 import { useSaveSnapshot } from "@/lib/ui/saveHooks";
+import { passedChallenges } from "./useOpenChallenge";
 
 export interface KitRun {
   readonly model: KitViewModel;
@@ -42,6 +43,11 @@ function asError(error: unknown): Error {
   return error instanceof Error ? error : new Error(String(error));
 }
 
+/** The code a run would send, as one string: two runs of equal text have equal keys. */
+function codeKey(files: ReturnType<ReturnType<typeof selectEditorFiles>>): string | null {
+  return files === null ? null : JSON.stringify(sourceFiles(files));
+}
+
 export function useKitRun(island: KitIsland, objective: KitObjectiveSource): KitRun {
   const getKit = useRunKitGetter();
   const controller = usePageRunState();
@@ -52,7 +58,16 @@ export function useKitRun(island: KitIsland, objective: KitObjectiveSource): Kit
   const frameIndex = usePlaybackPage(selectFrameIndex);
   const frameCount = usePlaybackPage(selectFrameCount);
   const [failure, setFailure] = useState<Error | null>(null);
-  const model = useMemo(
+  // The first failed run says what the hidden tests are, and so does each one after it until a challenge has been passed.
+  const passed = passedChallenges(save);
+  const explainHiddenTests = passed !== null && passed.size === 0;
+  const files = useSessionStore(selectEditorFiles(objective.id));
+  const key = codeKey(files);
+  // The last run that did not pass, by challenge and code (a reply that never judged the code does not count), and the
+  // code a Run was refused on because it matched: the note shows until the code changes.
+  const lastNotPassed = useRef<{ readonly objectiveId: string; readonly key: string } | null>(null);
+  const [repeated, setRepeated] = useState<{ readonly objectiveId: string; readonly key: string } | null>(null);
+  const built = useMemo(
     () =>
       buildKitViewModel({
         island,
@@ -63,10 +78,19 @@ export function useKitRun(island: KitIsland, objective: KitObjectiveSource): Kit
         runPhase,
         cropsThisRun,
         playback: { frameIndex, frameCount },
-        note: runNote,
+        note: (response) => runNote(response, { explainHiddenTests }),
       }),
-    [island, objective, controller, sessionPhase, save, runPhase, cropsThisRun, frameIndex, frameCount],
+    [island, objective, controller, sessionPhase, save, runPhase, cropsThisRun, frameIndex, frameCount, explainHiddenTests],
   );
+  useEffect(() => {
+    if (controller.phase !== "done" || !judgedTheCode(controller.response)) return;
+    const { response, submission } = controller;
+    if (response.status === "ok" && response.verdict === null) return;
+    const cleared = response.status === "ok" && response.verdict !== null && response.verdict.passed;
+    lastNotPassed.current = cleared ? null : { objectiveId: submission.objectiveId, key: JSON.stringify(submission.files) };
+  }, [controller]);
+  const sameCode = repeated !== null && repeated.objectiveId === objective.id && repeated.key === key && controller.phase !== "running";
+  const model = useMemo(() => (sameCode ? { ...built, run: sameCodeNote(), markedLine: null } : built), [built, sameCode]);
   useEffect(
     () =>
       usePlaybackStore.subscribe((state, previous) => {
@@ -75,10 +99,16 @@ export function useKitRun(island: KitIsland, objective: KitObjectiveSource): Kit
     [getKit],
   );
   const run = useCallback((): void => {
+    const last = lastNotPassed.current;
+    if (key !== null && last !== null && last.objectiveId === objective.id && last.key === key && controller.phase !== "running") {
+      setRepeated({ objectiveId: objective.id, key });
+      return;
+    }
+    setRepeated(null);
     pageLoop(getKit)
       .run(objective)
       .catch((error: unknown) => setFailure(asError(error)));
-  }, [getKit, objective]);
+  }, [getKit, objective, key, controller.phase]);
   const closeResults = useCallback((): void => pageLoop(getKit).dismissResult(), [getKit]);
   // The tiles the failed run got wrong go to the world once the replay has ended and the note shows (design.md change 6).
   usePublishWrongTiles(model.run.kind === "not-yet" && controller.phase === "done" ? (controller.response.run?.wrongTiles ?? null) : null);

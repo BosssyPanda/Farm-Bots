@@ -12,6 +12,7 @@
  */
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { isIslandId } from "@/components/world/islands/registry";
+import { SAME_CODE_LINE, judgedTheCode } from "@/lib/client/runNote";
 import type { StepRef, StepView } from "@/lib/client/stepSession";
 import { usePublishWrongTiles } from "@/components/screens/useWorldInsets";
 import type { WrongTile } from "@/lib/runner/contract";
@@ -89,6 +90,8 @@ export function useServerStep(step: LessonStep, islandId: string, saveReady: boo
   /** Bumped when the player leaves the step: a reply that was out for the old one is dropped. */
   const epoch = useRef(0);
   const out = useRef(false);
+  /** The program of the step's last run that did not pass (a reply that never judged the code does not count): Run on it again sends nothing. */
+  const lastNotPassed = useRef<{ readonly stepId: string; readonly program: string } | null>(null);
 
   // The session's view of this step (wrong runs, hints, Show me), re-read on every change the session reports. The kit
   // exists only in the browser, so the server render reads the empty view.
@@ -125,11 +128,16 @@ export function useServerStep(step: LessonStep, islandId: string, saveReady: boo
 
   const run = useCallback((): void => {
     if (server === null || out.current || !saveReady) return;
+    const program = programWith(server.source, server.region, text);
+    const stepId = step.id;
+    const last = lastNotPassed.current;
+    if (last !== null && last.stepId === stepId && last.program === program) {
+      setWork((w) => (w.stepId === stepId ? { ...w, lines: [{ kind: "bad", text: SAME_CODE_LINE }], ran: true } : w));
+      return;
+    }
     out.current = true;
     const mine = epoch.current;
-    const stepId = step.id;
     setWork((w) => (w.stepId === stepId ? { ...w, running: true, wrongTiles: null, replayFrames: 0 } : w));
-    const program = programWith(server.source, server.region, text);
     getKit()
       .stepSession.run(refOf(step, server), [{ name: step.fileName, content: program }])
       .then((result) => {
@@ -140,6 +148,8 @@ export function useServerStep(step: LessonStep, islandId: string, saveReady: boo
           return;
         }
         const shown = stepResultView(result);
+        if (shown.passed) lastNotPassed.current = null;
+        else if (judgedTheCode(result.response)) lastNotPassed.current = { stepId, program };
         const replay = result.response.run;
         let replayFrames = 0;
         if (replay !== null && hasReplayStart(replay) && replay.frames.length > 0 && isIslandId(islandId)) {

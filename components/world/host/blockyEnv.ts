@@ -6,15 +6,14 @@
 import { Color, DirectionalLight, Fog, HemisphereLight, type Scene } from "three";
 import { blendEnv, cycleEnv, makeEnv, type Env } from "@/components/world/blocky/shared/timeofday.mjs";
 import { clamp, ease, noise2, type Cancelable, type Tweens } from "@/components/world/blocky/shared/util.mjs";
-import type { SkyTime, SkyWeather } from "@/lib/stores/sky";
+import type { PresetName } from "@/components/world/blocky/shared/timeofday.mjs";
+import type { SkyWeather } from "@/lib/stores/sky";
 
 const KEY_LIGHT = Object.freeze({ intensity: 3, mapSize: 2048, box: 36, near: 20, far: 260, bias: -0.0004, normalBias: 0.035, distance: 130 });
 const HEMI_LIGHT = Object.freeze({ sky: 0xffffff, ground: 0x888888, intensity: 1 });
 const FOG = Object.freeze({ color: 0xffffff, near: 150, far: 620 });
 const PRESET_BLEND_SECONDS = 3;
 const CYCLE_PERIOD_SECONDS = 120;
-/** main.js ui:cycle: where each preset sits in the 120 s cycle, so the cycle starts from the sky on show. */
-const CYCLE_OFFSET_SECONDS: Readonly<Record<SkyTime, number>> = Object.freeze({ golden: 0, dusk: 30, night: 60, day: 90 });
 const START_WIND = 0.5;
 const RAIN = Object.freeze({ grey: 0x8f9bb0, easePerSecond: 0.9, settle: 0.003 });
 
@@ -26,7 +25,7 @@ export interface ExposureTarget {
 export interface BlockyEnv {
   readonly env: Env;
   /** Blends to the preset over 3 s; `instant` cuts to it (reduced motion, and the sky chosen before the island opened). */
-  setPreset(preset: SkyTime, instant?: boolean): void;
+  setPreset(preset: PresetName, instant?: boolean): void;
   /** On: the cycle starts from the preset on show. Off: the sky stays on the cycle's nearest preset (main.js ui:cycle). */
   setCycle(on: boolean, now: number): void;
   /** Eases the rain in or out; `instant` sets it at once. */
@@ -38,15 +37,15 @@ export interface BlockyEnv {
 }
 
 interface SkyBlend {
-  from: SkyTime;
-  to: SkyTime;
+  from: PresetName;
+  to: PresetName;
   k: number;
   cycle: boolean;
   cycleStart: number;
   rainGoal: number;
   blend: Cancelable | null;
   /** The preset on show: the blend's target, or the cycle's nearest preset while it cycles. */
-  shown: SkyTime;
+  shown: PresetName;
 }
 
 function createLights(scene: Scene): { key: DirectionalLight; hemi: HemisphereLight } {
@@ -62,7 +61,16 @@ function createLights(scene: Scene): { key: DirectionalLight; hemi: HemisphereLi
   return { key, hemi };
 }
 
-export function createBlockyEnv(scene: Scene, renderer: ExposureTarget, tweens: Tweens, opening: SkyTime): BlockyEnv {
+/**
+ * main.js ui:cycle: where a preset sits in the island's day cycle, so the cycle starts from the sky on show. Home Farm's
+ * order (golden, dusk, night, day) gives 0, 30, 60 and 90 s of 120; a preset the order never reaches starts the cycle at 0.
+ */
+function cycleOffset(order: ReadonlyArray<PresetName>, shown: PresetName): number {
+  const at = order.indexOf(shown);
+  return at < 0 ? 0 : (at * CYCLE_PERIOD_SECONDS) / order.length;
+}
+
+export function createBlockyEnv(scene: Scene, renderer: ExposureTarget, tweens: Tweens, opening: PresetName, order: ReadonlyArray<PresetName>): BlockyEnv {
   const env = makeEnv();
   Object.assign(env, { rain: 0, wind: START_WIND });
   scene.fog = new Fog(FOG.color, FOG.near, FOG.far);
@@ -113,7 +121,7 @@ export function createBlockyEnv(scene: Scene, renderer: ExposureTarget, tweens: 
       if (on === sky.cycle) return;
       sky.cycle = on;
       if (on) {
-        sky.cycleStart = now - CYCLE_OFFSET_SECONDS[sky.shown];
+        sky.cycleStart = now - cycleOffset(order, sky.shown);
         return;
       }
       sky.blend?.cancel();
@@ -127,7 +135,7 @@ export function createBlockyEnv(scene: Scene, renderer: ExposureTarget, tweens: 
       if (instant) env.rain = sky.rainGoal;
     },
     apply(t, dt) {
-      if (sky.cycle) sky.shown = cycleEnv(env, t - sky.cycleStart, CYCLE_PERIOD_SECONDS);
+      if (sky.cycle) sky.shown = cycleEnv(env, t - sky.cycleStart, CYCLE_PERIOD_SECONDS, order);
       else {
         blendEnv(env, sky.from, sky.to, sky.k);
         sky.shown = sky.to;

@@ -18,6 +18,7 @@ import { SCENE_THEME } from "@/components/world/scene/sceneTheme";
 import { useReducedMotion } from "@/components/world/scene/useReducedMotion";
 import { WorldCanvas } from "@/components/world/scene/WorldCanvas";
 import { WORLD_STRINGS as S, islandSceneLabel } from "@/components/world/worldStrings";
+import type { ReplayRun } from "@/lib/sim/types";
 import type { CameraRequest } from "@/lib/stores/cockpit";
 import type { SkyValues } from "@/lib/stores/sky";
 import type { WorldInsets } from "./insets";
@@ -53,8 +54,10 @@ interface StageState {
   readonly runPhase: RunPhase;
   /** The latest reply passed: the block island's win moment at its replay's end. */
   readonly passed: boolean;
-  /** The reply is a method challenge's (run.call set): the block island moves nothing for it. */
+  /** The reply is a method challenge's (run.call set): a drone island moves nothing for it. */
   readonly callReply: boolean;
+  /** The reply's run (start frame and visible call), for islands that show a method's arrays. */
+  readonly reply: ReplayRun | null;
   /** The kit's latest Tour or Reset view request, for the block island's rig. */
   readonly cameraRequest: CameraRequest | null;
   /** The kit's Sky popover values, for the block island's light. */
@@ -89,7 +92,7 @@ function useStageState(view: StageShown): StageState {
   const cameraRequest = useStageCameraRequest();
   const sky = useStageSky();
   const callReply = (stageRun.run?.call ?? null) !== null;
-  return { islandId, look, activity, reducedMotion, webgl, insets, highlighted, suggested, runPhase, passed, callReply, cameraRequest, sky, replay, island, mapReady, onMapReady: setMapReady };
+  return { islandId, look, activity, reducedMotion, webgl, insets, highlighted, suggested, runPhase, passed, callReply, reply: stageRun.run, cameraRequest, sky, replay, island, mapReady, onMapReady: setMapReady };
 }
 
 /** The area the docked panels leave visible; the 2D board and the pin note sit inside it. */
@@ -114,6 +117,7 @@ function BlockyContents({ stage, islandId }: { readonly stage: StageState; reado
       clock={stage.replay.clock}
       replyPassed={stage.passed}
       callReply={stage.callReply}
+      reply={stage.reply}
       cameraRequest={stage.cameraRequest}
       sky={stage.sky}
       onReady={stage.island.onReady}

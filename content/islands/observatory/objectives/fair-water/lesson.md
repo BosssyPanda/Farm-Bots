@@ -1,6 +1,6 @@
 # Fair Water
 
-The observatory runs a rule that decides which request gets water. The rule learned from past answers. The farm gives you two lists with one entry for each request. village[i] is 0 when request i came from Hill and 1 when it came from Dale. approved[i] is 1 when the rule gave that request water, else 0. The farm calls three methods with them.
+The observatory runs a rule that decides which request gets water. The rule learned from past answers. The farm gives you 2 lists with one entry for each request. village[i] is 0 when request i came from Hill and 1 when it came from Dale. approved[i] is 1 when the rule gave that request water, else 0. The farm calls 3 methods with them.
 
 - approvalRate: the share of the requests of one village that the rule approved, as a double from 0.0 to 1.0. The village is the third argument, group.
 - gap: how far apart the rates of Hill and Dale are. A gap is never negative.
@@ -73,6 +73,6 @@ The villages are rated one at a time: each rate divides by that village's own re
 ### Watch out
 
 - Divide by the village's own requests, not by all the requests. Dividing by all 8 would give 62 and 12, and a gap of 50.
-- Dividing two ints drops the fraction: 5 / 6 is 0. Make one side a double first, as in (double) water / asked.
+- Dividing 2 ints drops the fraction: 5 / 6 is 0. Make one side a double first, as in (double) water / asked.
 - Take the absolute value of the difference with Math.abs, or the gap goes negative when Dale does better than Hill.
 - A gap is a warning, not proof. People must still look at the data and ask who is accountable.

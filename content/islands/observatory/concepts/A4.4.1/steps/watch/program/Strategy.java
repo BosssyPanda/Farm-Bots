@@ -1,5 +1,5 @@
-// A rule learned from past answers decides which request gets water. Most examples came from Hill, so it is biased.
-// village 0 is Hill and village 1 is Dale. approved 1 means the rule said yes. A fair rule gives both villages a similar rate.
+// A rule learned from past answers decides who gets water. Most examples came from Hill.
+// village 0 is Hill, 1 is Dale. approved 1 means yes. A fair rule gives similar rates.
 int[] village = {0, 0, 1, 0, 0, 0, 1, 0};
 int[] approved = {1, 1, 0, 1, 1, 0, 1, 1};
 int hillAsked = 0;

@@ -4,11 +4,11 @@
   "concept": "A4.4.1",
   "title": "Write the Gap",
   "wrapper": "none",
-  "goal": "The method gap returns how far apart the rates of the 2 villages are. Write 3 lines at most: set difference to that gap. A gap is never negative, even when Dale does better than Hill.",
+  "goal": "The method rateGap returns how far apart the rates of the 2 villages are. Write 3 lines at most: set gapSize to that gap. A gap is never negative, even when Dale does better than Hill.",
   "hints": [
     "The gap is the difference of the 2 rates. Subtract one from the other. Then ask: what if the first is the smaller one?",
     "A minus result is not a gap. Math.abs drops the sign of a number: Math.abs(-5) is 5.",
-    "difference = Math.abs(hill ________ dale);"
+    "gapSize = Math.abs(hill ________ dale);"
   ],
   "features": [],
   "maxLines": 3,
@@ -19,7 +19,7 @@
   },
   "cases": {
     "call": {
-      "method": "gap",
+      "method": "rateGap",
       "params": [
         "int[]",
         "int[]"

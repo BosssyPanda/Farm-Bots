@@ -4,9 +4,9 @@
   "concept": "A4.4.1",
   "title": "Rate of a Village",
   "wrapper": "none",
-  "goal": "The method percent returns the share of one village's requests that got water. Fill the blanks: which village counts, what to add and what to divide by.",
+  "goal": "The method ratePercent returns the share of one village's requests that got water. Fill the blanks: which village counts, what to add and what to divide by.",
   "field": { "width": 5, "height": 1 },
-  "call": { "method": "percent", "params": ["int[]", "int[]", "int"], "returns": "int", "args": [[0, 0, 1, 0, 0, 0, 1, 0], [1, 1, 0, 1, 1, 0, 1, 1], 1] },
+  "call": { "method": "ratePercent", "params": ["int[]", "int[]", "int"], "returns": "int", "args": [[0, 0, 1, 0, 0, 0, 1, 0], [1, 1, 0, 1, 1, 0, 1, 1], 1] },
   "blanks": [
     {
       "accepted": ["group"],

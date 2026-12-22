@@ -169,7 +169,7 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
   const panels = usePanels();
   const sky = useSky(panels);
   const muted = useSettingsStore(selectMuted);
-  const fold = useClipboardFold({ busy: false, root });
+  const fold = useClipboardFold({ busy: work.resultsOpen, root });
   useSqlInsets(root, fold.folded);
   usePublishFieldView(id);
   const gate = saveGate(useSaveSnapshot());
@@ -223,7 +223,7 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
   const asked = useCallback(
     async (ask: () => Promise<Reply>): Promise<SqlResponse | null> => {
       out.current = true;
-      patch({ busy: true, stopped: null });
+      patch({ busy: true, stopped: null, lines: [] });
       const reply = await ask();
       out.current = false;
       if (!live.current) return null;
@@ -492,7 +492,7 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
     foot: (
       <>
         <ResultLines lines={lines} reason={reason} />
-        {board.line !== null && work.runs > 0 && (
+        {board.line !== null && work.runs > 0 && !work.busy && (
           <p className={sql.line} data-kit-part="sqlLine">
             {board.line}
           </p>
@@ -565,7 +565,7 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
         veil={null}
         board={null}
       >
-        <SqlSheet state={board.sheet} root={root} diagram={(step ?? challenge)?.diagram ?? null} lead={step !== null && "query" in step ? step.query : (step ?? challenge)?.reference ?? ""} />
+        <SqlSheet state={board.sheet} root={root} away={work.resultsOpen} diagram={(step ?? challenge)?.diagram ?? null} lead={step !== null && "query" in step ? step.query : (step ?? challenge)?.reference ?? ""} />
       </KitScreen>
     </div>
   );

@@ -1,130 +1,142 @@
 "use client";
 /**
- * The World Map's screen: the picture of the 9 islands (MapPicture) and one DOM label per island in unlock
- * order over it, inside the AppShell's world view. The labels are placed from the picture's anchors
- * (mapArt.ts, pictureAnchors) in the box a ResizeObserver measures. The island under the pointer, else
- * the one with keyboard focus, is "chosen": the picture lifts and rings it, and the cockpit store keeps it
- * (selectMapHighlight); leaving the map clears it. A click on an open island glides the camera half way to
- * it (the others sink back, the other labels fade) and opens its page after GLIDE_MS; a second click goes
- * at once. Reduced motion: no glide, the page opens at once.
+ * The World Map's signs and steering, over the shared 3D stage (the owner's pick of 22 Dec 2026, "Fly island to island"):
+ * 1 living island fills the screen, and everything here is DOM above it. `lib/stores/mapView.ts` is the only contact
+ * with the 3D map: this screen calls open, goTo, step, enter and pickFlight and reads at, to, way and phase; the 3D map
+ * calls arrived and visit.
+ *
+ * The layer lets the pointer through everywhere except on a sign (drag belongs to the 3D canvas). It keeps to the bottom
+ * 190 px and the two window edges so the island stays free.
  */
-import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, type ReactElement } from "react";
-import type { ScreenAnchor } from "@/components/world/map/mapCamera";
+import { AnimatePresence } from "motion/react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, type ReactElement } from "react";
 import type { IslandId } from "@/fixtures/engine/first-pass/types";
-import { setMapHighlight } from "@/lib/stores/cockpit";
+import { useMapView } from "@/lib/stores/mapView";
+import { kitFontVariable } from "@/lib/ui/kitFont";
 import { useMotionPolicy } from "@/lib/ui/motionPolicy";
 import { cx } from "@/lib/ui/cx";
-import { kitFontVariable } from "@/lib/ui/kitFont";
 import { WorldView } from "../WorldView";
-import { MAP_COPY } from "./copy";
-import { IslandMapLabel, type Highlight, type MapIsland } from "./IslandMapLabel";
-import { MapPicture } from "./MapPicture";
-import { GLIDE_MS, SIGN_BOX, TOP_FREE_PX, pictureAnchors } from "./mapArt";
-import styles from "./map.module.css";
-import { placeLabel, type LabelPosition } from "./placeLabel";
-import { useElementSize, type ElementSize } from "./useElementSize";
+import { ArrowPlank } from "./ArrowPlank";
+import { islandLinkName } from "./copy";
+import { FlightPicker } from "./FlightPicker";
+import { IslandRow } from "./IslandRow";
+import { IslandSign } from "./IslandSign";
+import { isClosed, type MapIsland } from "./mapTypes";
+import styles from "./signs.module.css";
+import { useMapSteering } from "./useMapSteering";
 
-export type { MapIsland } from "./IslandMapLabel";
+export type { MapIsland } from "./mapTypes";
 
 export interface WorldMapScreenProps {
-  /** In unlock order: the DOM order is the tab order. */
+  /** In unlock order. */
   readonly islands: readonly MapIsland[];
   /** The save's suggested island (WorldMapFromSave), null while it is not read; only a playable one shows "Next". */
   readonly suggested: IslandId | null;
+  /** The save is read (or would not load): until then the map does not open, so the first visit lands on the suggested island. */
+  readonly ready?: boolean;
 }
 
-type Anchors = Readonly<Record<IslandId, ScreenAnchor>>;
-
-function positionOf(anchors: Anchors | null, size: ElementSize | null, id: IslandId): LabelPosition | null {
-  if (!anchors || !size) return null;
-  const anchor: ScreenAnchor | undefined = anchors[id];
-  if (!anchor) throw new Error(`mapAnchors gave no anchor for island "${id}"`);
-  return placeLabel(anchor, size, { ...SIGN_BOX, top: 0 });
+function startIsland(islands: readonly MapIsland[], suggested: IslandId | null): IslandId {
+  const first = islands[0];
+  if (first === undefined) throw new RangeError("the map needs at least 1 island");
+  const open = islands.find((island) => !isClosed(island));
+  return islands.find((island) => island.id === suggested)?.id ?? open?.id ?? first.id;
 }
 
-/** The pointer wins over keyboard focus, as before; the cockpit store holds the result, and `onChange` the picture's copy. */
-function useMapHighlight(onChange: (id: IslandId | null) => void): Highlight {
-  const [hovered, setHovered] = useState<IslandId | null>(null);
-  const [focused, setFocused] = useState<IslandId | null>(null);
-  useEffect(() => {
-    setMapHighlight(hovered ?? focused);
-    onChange(hovered ?? focused);
-  }, [hovered, focused, onChange]);
-  useEffect(() => () => setMapHighlight(null), []);
-  return useCallback<Highlight>((id, source, on) => {
-    const set = source === "hover" ? setHovered : setFocused;
-    set((current) => (on ? id : current === id ? null : current));
-  }, []);
-}
-
-export function WorldMapScreen({ islands, suggested }: WorldMapScreenProps): ReactElement {
-  const viewRef = useRef<HTMLDivElement>(null);
-  const size = useElementSize(viewRef);
-  const [reserve, setReserve] = useState(TOP_FREE_PX);
-  const [lift, setLift] = useState(0);
-  useEffect(() => {
-    const top = viewRef.current?.getBoundingClientRect().top ?? 0;
-    setLift(Math.max(0, top));
-    setReserve(Math.max(0, TOP_FREE_PX - Math.max(0, top)));
-  }, [size]);
-  const anchors = useMemo(() => (size ? pictureAnchors(size, reserve) : null), [size, reserve]);
-  const [chosen, setChosen] = useState<IslandId | null>(null);
-  const [gliding, setGliding] = useState<IslandId | null>(null);
-  const glideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const router = useRouter();
+export function WorldMapScreen({ islands, suggested, ready = true }: WorldMapScreenProps): ReactElement {
+  const { at, to, wish, way, phase, goTo } = useMapView();
   const reduced = useMotionPolicy() === "reduce";
-  const highlight = useMapHighlight(setChosen);
-  useEffect(() => () => (glideTimer.current === null ? undefined : clearTimeout(glideTimer.current)), []);
-  const open = useCallback(
-    (id: IslandId, event: MouseEvent<HTMLAnchorElement>): void => {
-      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      const href = `/island/${id}`;
-      if (reduced || glideTimer.current !== null) {
-        if (glideTimer.current !== null) clearTimeout(glideTimer.current);
-        glideTimer.current = null;
-        router.push(href);
-        return;
-      }
-      setGliding(id);
-      glideTimer.current = setTimeout(() => {
-        glideTimer.current = null;
-        router.push(href);
-      }, GLIDE_MS);
-    },
-    [reduced, router],
-  );
+  useMapSteering();
+
+  const orderKey = islands.map((island) => island.id).join(",");
+  const start = startIsland(islands, suggested);
+  const opened = useRef(false);
+  useEffect(() => {
+    if (!ready || opened.current) return;
+    opened.current = true;
+    useMapView.getState().open(
+      islands.map((island) => island.id),
+      start,
+    );
+    // The map opens once per visit; a later save change must not pull the player back (the island on show stays).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, orderKey]);
+
+  const byId = useMemo(() => new Map(islands.map((island, index) => [island.id, { island, index }])), [islands]);
+  const target = wish ?? to ?? at;
+  const targetIndex = target === null ? -1 : (byId.get(target)?.index ?? -1);
+  const back = targetIndex > 0 ? islands[targetIndex - 1] : undefined;
+  const next = targetIndex >= 0 ? islands[targetIndex + 1] : undefined;
+  const shown = at !== null && phase !== "opening" && phase !== "flying" ? byId.get(at) : undefined;
+  const suggestedOpen = islands.find((island) => island.id === suggested && !isClosed(island))?.id ?? null;
+
+  // Focus never gets lost when signs change: when the focused sign or arrow leaves, the number of the island on show takes it.
+  const buttons = useRef(new Map<IslandId, HTMLButtonElement>());
+  const layer = useRef<HTMLDivElement>(null);
+  const lastFocus = useRef<Element | null>(null);
+  useEffect(() => {
+    const node = layer.current;
+    if (!node) return undefined;
+    const remember = (event: FocusEvent): void => {
+      lastFocus.current = event.target instanceof Element ? event.target : null;
+    };
+    node.addEventListener("focusin", remember);
+    return () => node.removeEventListener("focusin", remember);
+  }, []);
+  useLayoutEffect(() => {
+    const lost = lastFocus.current;
+    if (lost === null || document.contains(lost) || (document.activeElement !== document.body && document.activeElement !== null)) return;
+    lastFocus.current = null;
+    if (target !== null) buttons.current.get(target)?.focus({ preventScroll: true });
+  });
+  // A flight starts while focus is inside the leaving sign (its Play plank): hand the focus over before the sign unmounts.
+  useLayoutEffect(() => {
+    if (phase !== "flying" || target === null) return;
+    const active = document.activeElement;
+    if (active instanceof Element && active.closest("[data-island-sign]")) buttons.current.get(target)?.focus({ preventScroll: true });
+  }, [phase, target]);
+
+  const setButton = useCallback((id: IslandId, node: HTMLButtonElement | null) => {
+    if (node) buttons.current.set(id, node);
+    else buttons.current.delete(id);
+  }, []);
+
+  const announce = shown
+    ? islandLinkName({ ...shown.island, suggested: shown.island.id === suggestedOpen, comingSoon: shown.island.availability === "coming-soon" })
+    : "";
+
   return (
-    <WorldView ref={viewRef}>
-      {size && (
-        <MapPicture
-          width={size.width}
-          height={size.height}
-          highlighted={chosen}
-          reserve={reserve}
-          lift={lift}
-          gliding={gliding}
-          reduced={reduced}
-        />
-      )}
-      <nav aria-label={MAP_COPY.islandsLabel} className={cx(kitFontVariable, "pointer-events-none absolute inset-0", gliding !== null && styles.labelsGlide)}>
-        <ol>
-          {islands.map((island, index) => (
-            <IslandMapLabel
-              key={island.id}
-              island={island}
-              index={index}
-              suggested={island.id === suggested && island.availability === "playable"}
-              position={positionOf(anchors, size, island.id)}
-              onHighlight={highlight}
-              onOpen={open}
-              chosen={island.id === gliding}
-              active={island.id === chosen}
-            />
-          ))}
-        </ol>
-      </nav>
+    <WorldView>
+      <div ref={layer} className={cx(kitFontVariable, styles.layer)} data-map-layer data-phase={phase}>
+        <FlightPicker />
+        {back && (
+          <ArrowPlank
+            way={-1}
+            name={back.name}
+            label={islandLinkName({ ...back, suggested: back.id === suggestedOpen, comingSoon: back.availability === "coming-soon" })}
+            onPress={() => goTo(back.id)}
+          />
+        )}
+        {next && (
+          <ArrowPlank
+            way={1}
+            name={next.name}
+            label={islandLinkName({ ...next, suggested: next.id === suggestedOpen, comingSoon: next.availability === "coming-soon" })}
+            onPress={() => goTo(next.id)}
+          />
+        )}
+        <div className={styles.bottom}>
+          <div className={styles.signArea}>
+            <AnimatePresence mode="wait" custom={way} initial>
+              {shown && <IslandSign key={shown.island.id} island={shown.island} index={shown.index} suggested={shown.island.id === suggestedOpen} way={way} reduced={reduced} />}
+            </AnimatePresence>
+          </div>
+          <IslandRow islands={islands} current={target} suggested={suggestedOpen} onGo={goTo} buttonRef={setButton} />
+        </div>
+        <p role="status" aria-live="polite" className="sr-only">
+          {announce}
+        </p>
+      </div>
     </WorldView>
   );
 }

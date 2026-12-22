@@ -1,0 +1,18 @@
+import type { IslandId } from "@/fixtures/engine/first-pass/types";
+import type { IslandAvailability } from "@/lib/ui/availability";
+
+/** One island as the map's signs need it (WorldMapFromSave adds the save's count). */
+export interface MapIsland {
+  readonly id: IslandId;
+  readonly name: string;
+  readonly hlOnly: boolean;
+  readonly locked: boolean;
+  /** [world]'s registry: "coming-soon" islands can be visited on the map but not entered. */
+  readonly availability: IslandAvailability;
+  /** Concepts done, from the save; null while it is not read or would not load. */
+  readonly done: number | null;
+  readonly total: number;
+}
+
+/** Closed: locked by progress or "coming soon". Its sign shows the lock and no Play plank. */
+export const isClosed = (island: MapIsland): boolean => island.locked || island.availability === "coming-soon";

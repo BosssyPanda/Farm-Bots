@@ -1,0 +1,492 @@
+/* The World Map's signs (WorldMapScreen): planks #95623A / #8D5C36 / #855631 with #6B4528 grooves, ink #2B1D14, paper #FAF4E6,
+   yellow #FFD27A for the current thing, green #8FE07A for the painted arrow (the kit's Run plank, title.module.css).
+   Sizes are CSS px on purpose: the text-size setting must not grow a sign out of its box. Only transform and opacity move.
+   The layer lets the pointer through everywhere except on a sign, so a drag reaches the 3D canvas. */
+.layer {
+  --plank: linear-gradient(#95623a 0 32%, #6b4528 32% 35%, #8d5c36 35% 66%, #6b4528 66% 69%, #855631 69% 100%);
+  --display: var(--font-fredoka), "Fredoka", ui-rounded, "Arial Rounded MT Bold", system-ui, sans-serif;
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  font-family: var(--display);
+}
+
+.layer button,
+.layer a {
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ---- bottom: the board, then the row of 9 numbers; together they stay inside the bottom 190 px ---- */
+.bottom {
+  position: absolute;
+  right: 0;
+  bottom: 14px;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.signArea {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 104px;
+}
+
+.swing {
+  position: relative;
+  isolation: isolate;
+  transform-origin: 50% 100%;
+}
+
+/* 2 wooden posts: the board stands on them, and they go down behind the row of numbers */
+.swing::before,
+.swing::after {
+  content: "";
+  position: absolute;
+  top: 66px;
+  z-index: -1;
+  width: 16px;
+  height: 100px;
+  border: 3px solid #2b1d14;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #8d5c36 0 55%, #6b4528 55%);
+  box-sizing: border-box;
+}
+
+.swing::before {
+  left: 14%;
+}
+
+.swing::after {
+  right: 14%;
+}
+
+.board {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  height: 92px;
+  padding: 8px;
+  border: 3px solid #2b1d14;
+  border-radius: 12px;
+  background: var(--plank);
+  box-shadow: 0 5px 0 #2b1d14, inset 0 3px 0 rgba(255, 255, 255, 0.22);
+}
+
+.board[data-closed="true"] {
+  filter: saturate(0.75) brightness(0.92);
+}
+
+.paper {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 14px;
+  box-sizing: border-box;
+  height: 100%;
+  padding: 0 18px 0 12px;
+  border: 3px solid #2b1d14;
+  border-radius: 8px;
+  background: #faf4e6;
+  color: #2b1d14;
+}
+
+.chip {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 3px solid #2b1d14;
+  border-radius: 50%;
+  background: #ffd27a;
+  box-sizing: border-box;
+}
+
+.chipNumber {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 56px;
+  height: 56px;
+  margin: -28px 0 0 -28px;
+  color: #3f9b3a;
+}
+
+.ring[data-progress^="0/"],
+.ring[data-progress="unknown"] {
+  display: none;
+}
+
+.words {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.name {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 34px;
+  white-space: nowrap;
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 20px;
+  color: #6b4528;
+  white-space: nowrap;
+}
+
+.lock {
+  flex: none;
+  color: #6b4528;
+}
+
+.next {
+  padding: 0 8px;
+  border: 2px solid #2b1d14;
+  border-radius: 6px;
+  background: #ffd27a;
+  color: #2b1d14;
+  font-size: 14px;
+  line-height: 16px;
+}
+
+/* ---- the Play plank: the Run plank's look; the ledge behind it is still, so the face can sink onto it ---- */
+.slot {
+  position: relative;
+  flex: none;
+  align-self: center;
+  margin-bottom: 6px;
+}
+
+.slot::before {
+  content: "";
+  position: absolute;
+  inset: 9px 3px -5px;
+  border-radius: 6px;
+  background: #6b4528;
+  box-shadow: 0 0 0 3px #2b1d14;
+}
+
+.play {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-sizing: border-box;
+  min-width: 176px;
+  height: 64px;
+  padding: 0 28px;
+  border: 3px solid #2b1d14;
+  border-radius: 8px;
+  background: var(--plank);
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.22);
+  color: #fff6e3;
+  font: 700 32px/1 var(--display);
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  text-shadow: 0 3px 0 rgba(43, 29, 20, 0.7);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 160ms var(--spring);
+}
+
+.play:hover {
+  transform: translateY(-2px);
+}
+
+.play:active {
+  transform: translateY(6px);
+  transition-duration: 60ms;
+  transition-timing-function: ease-out;
+}
+
+.playArrow {
+  color: #8fe07a;
+  filter: drop-shadow(0 3px 0 rgba(43, 29, 20, 0.7));
+}
+
+/* ---- the row of 9 number signs ---- */
+.row {
+  pointer-events: none;
+}
+
+.rowList {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rowItem {
+  position: relative;
+}
+
+.number {
+  position: relative;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 3px solid #2b1d14;
+  border-radius: 8px;
+  background: var(--plank);
+  box-shadow: 0 4px 0 #2b1d14, inset 0 2px 0 rgba(255, 255, 255, 0.22);
+  color: #fff6e3;
+  font: 700 22px/1 var(--display);
+  text-shadow: 0 2px 0 rgba(43, 29, 20, 0.7);
+  cursor: pointer;
+  transition: transform 160ms var(--spring);
+}
+
+.number:hover {
+  transform: translateY(-2px);
+}
+
+.number:active {
+  transform: translateY(3px);
+  transition-duration: 60ms;
+  transition-timing-function: ease-out;
+}
+
+.number[data-current="true"] {
+  background: #ffd27a;
+  color: #2b1d14;
+  text-shadow: none;
+  box-shadow: 0 0 0 3px #ffd27a, 0 4px 0 #2b1d14;
+}
+
+.number[data-state="closed"] {
+  filter: saturate(0.7) brightness(0.9);
+}
+
+.badge {
+  position: absolute;
+  top: -9px;
+  right: -6px;
+  box-sizing: content-box;
+  padding: 1px;
+  border: 2px solid #2b1d14;
+  border-radius: 50%;
+  text-shadow: none;
+}
+
+.badgeTick {
+  background: #8fe07a;
+  color: #2b1d14;
+}
+
+.badgeLock {
+  background: #faf4e6;
+  color: #6b4528;
+}
+
+/* the name, on hover and on keyboard focus */
+.tag {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 50%;
+  padding: 4px 10px;
+  border: 2px solid #2b1d14;
+  border-radius: 6px;
+  background: #faf4e6;
+  color: #2b1d14;
+  font: 600 16px/20px var(--display);
+  text-shadow: none;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-50%, 4px);
+  transition: opacity 140ms linear, transform 160ms var(--spring);
+  pointer-events: none;
+}
+
+.number:hover .tag,
+.number:focus-visible .tag {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* ---- arrow planks at the window edge, half way up ---- */
+.arrowSlot {
+  position: absolute;
+  top: 50%;
+  margin-top: -52px;
+}
+
+.arrowBack {
+  left: 12px;
+}
+
+.arrowNext {
+  right: 12px;
+}
+
+.arrowNext .arrowShape {
+  transform: scaleX(-1);
+}
+
+.arrow {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 104px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transition: transform 160ms var(--spring);
+}
+
+.arrow:hover {
+  transform: translateX(var(--nudge, 0)) translateY(-2px);
+}
+
+.arrowBack .arrow {
+  --nudge: -3px;
+}
+
+.arrowNext .arrow {
+  --nudge: 3px;
+}
+
+.arrow:active {
+  transform: translateY(4px);
+  transition-duration: 60ms;
+  transition-timing-function: ease-out;
+}
+
+.arrowShape {
+  display: block;
+  filter: drop-shadow(0 2px 0 rgba(43, 29, 20, 0.35));
+}
+
+.arrowName {
+  max-width: 150px;
+  padding: 3px 10px;
+  border: 2px solid #2b1d14;
+  border-radius: 6px;
+  background: #faf4e6;
+  color: #2b1d14;
+  font: 600 16px/20px var(--display);
+  text-align: center;
+}
+
+/* ---- the choice of flight, for the owner's trial only ---- */
+.flights {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  display: flex;
+  gap: 6px;
+  transform: translateX(-50%);
+}
+
+.flight {
+  min-width: 88px;
+  height: 44px;
+  padding: 0 14px;
+  border: 3px solid #2b1d14;
+  border-radius: 8px;
+  background: var(--plank);
+  box-shadow: 0 3px 0 #2b1d14, inset 0 2px 0 rgba(255, 255, 255, 0.22);
+  color: #fff6e3;
+  font: 600 16px/1 var(--display);
+  text-shadow: 0 2px 0 rgba(43, 29, 20, 0.7);
+  cursor: pointer;
+  transition: transform 160ms var(--spring);
+}
+
+.flight[aria-pressed="true"] {
+  background: #ffd27a;
+  color: #2b1d14;
+  text-shadow: none;
+}
+
+.flight:hover {
+  transform: translateY(-1px);
+}
+
+.flight:active {
+  transform: translateY(2px);
+  transition-duration: 60ms;
+}
+
+/* ---- focus ring, as in design.md: dark ring with a cream halo ---- */
+.play:focus-visible,
+.number:focus-visible,
+.flight:focus-visible {
+  outline: 3px solid #1a0f0a;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px #fff6e3;
+}
+
+.arrow:focus-visible {
+  outline: 3px solid #1a0f0a;
+  outline-offset: 2px;
+  border-radius: 8px;
+  box-shadow: 0 0 0 3px #fff6e3;
+}
+
+/* ---- reduced motion (the OS setting, or the game's own Reduce): the planks never move ---- */
+@media (prefers-reduced-motion: reduce) {
+  :global(html:not([data-motion="full"])) .layer * {
+    transition: none !important;
+  }
+
+  :global(html:not([data-motion="full"])) .play:hover,
+  :global(html:not([data-motion="full"])) .play:active,
+  :global(html:not([data-motion="full"])) .number:hover,
+  :global(html:not([data-motion="full"])) .number:active,
+  :global(html:not([data-motion="full"])) .arrow:hover,
+  :global(html:not([data-motion="full"])) .arrow:active,
+  :global(html:not([data-motion="full"])) .flight:hover,
+  :global(html:not([data-motion="full"])) .flight:active {
+    transform: none;
+  }
+}
+
+:global(html[data-motion="reduce"]) .layer * {
+  transition: none !important;
+}
+
+:global(html[data-motion="reduce"]) .play:hover,
+:global(html[data-motion="reduce"]) .play:active,
+:global(html[data-motion="reduce"]) .number:hover,
+:global(html[data-motion="reduce"]) .number:active,
+:global(html[data-motion="reduce"]) .arrow:hover,
+:global(html[data-motion="reduce"]) .arrow:active,
+:global(html[data-motion="reduce"]) .flight:hover,
+:global(html[data-motion="reduce"]) .flight:active {
+  transform: none;
+}

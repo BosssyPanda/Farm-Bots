@@ -46,11 +46,12 @@ import { useSaveSnapshot } from "@/lib/ui/saveHooks";
 import { saveGate } from "@/lib/ui/saveStatus";
 import { firstTypedNoteShown, tilePairNoteShown } from "@/lib/ui/lessonNotes";
 import { KIT_ISLAND_COPY } from "@/components/screens/kitIsland/copy";
-import { askedTilesOf } from "@/lib/ui/askedTiles";
+import { askedTilesOf, tileOfAnswer, type NamedTile } from "@/lib/ui/askedTiles";
+import { clearStepWin, fireStepWin, motionIsReduced } from "@/lib/stores/stepWin";
 import { checkFill, checkPredict, solvedOnTry, splitBlanks } from "./lessonCheck";
 import { LessonCode, type BlankState } from "./LessonCode";
 import { LessonEdit } from "./LessonEdit";
-import { useServerStep } from "./useServerStep";
+import { showOnceActedOut, useServerStep } from "./useServerStep";
 import { Choices, ResultLines, answerToneOf, type ResultLine } from "./LessonSheet";
 import { useAnswerTone } from "@/components/ui/useAnswerTone";
 
@@ -91,6 +92,10 @@ interface Work {
   /** Watch: the island did not take the replay in time, so the lines light on the timer for this run. */
   readonly timed: boolean;
 }
+
+/** The stage keys of the answer replays on this page, never reused. */
+let answerReplays = 0;
+const NOTHING = (): void => undefined;
 
 /** What the player typed or picked on each Predict and Fill step, for as long as the page is open (memory only, like lib/ui/kit/stepDrafts.ts). */
 const keptWork = placeMemory<Work>();
@@ -210,11 +215,27 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
   const server = step.server;
   const serverStep = useServerStep(step, island.id, gate.kind === "ready");
   const { run: runServer, solved: serverSolved } = serverStep;
+  // A right Predict or Fill answer whose run has moves: Bossy acts the run out first, then RIGHT, the XP and the small win come together.
+  const [answering, setAnswering] = useState<string | null>(null);
+  const dropAnswer = useRef<() => void>(NOTHING);
+  const answeringNow = answering === step.id;
+  const pending = serverStep.running || answeringNow;
   // The XP and coins on the signs move with the answer: while a run is out they keep the save from before it (design.md change 7).
   const liveSave = gate.kind === "ready" ? gate.save : null;
   const [signSave, setSignSave] = useState(liveSave);
-  if (!serverStep.running && signSave !== liveSave) setSignSave(liveSave);
-  const bar = topBar(serverStep.running ? signSave : liveSave);
+  if (!pending && signSave !== liveSave) setSignSave(liveSave);
+  const bar = topBar(pending ? signSave : liveSave);
+  // Leaving the step (Next, Back, Map, any screen) stops the acting-out and the small win: Bossy never stays in the air.
+  useEffect(
+    () => () => {
+      dropAnswer.current();
+      dropAnswer.current = NOTHING;
+      setAnswering(null);
+      clearStepWin();
+      if (useSessionStore.getState().stageReplay.key.startsWith(`answer:${step.id}:`)) clearRun();
+    },
+    [step.id],
+  );
   // A compile error opens the tab of the file it is in.
   useErrorTab(step.files, null, null, serverStep.diagnostics, (name) => setChosenTab({ stepId: step.id, name }));
   // The short notes (founder sprint 2026-12-22): they wait while the save is read, and show until the player has done the thing once.
@@ -328,7 +349,39 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
     go(index + 1);
   }, [getKit, go, index, last, lesson.steps, onChallenge]);
 
+  /**
+   * A right Predict or Fill answer: the step is paid at once. Without moves to act out (or with motion turned down, or no island) RIGHT
+   * and the small win come now; with moves Bossy acts the run out first and they come when he is done. A win names the tile the answer
+   * is, if it is one, else it rises round Bossy.
+   */
+  const rightAnswer = useCallback(
+    (tries: number, finish: (xp: number) => void, tile: NamedTile | null): void => {
+      const moves = step.answerRun;
+      const acts = moves !== null && stageIsland !== null && !motionIsReduced();
+      if (!acts) {
+        finish(complete(tries));
+        fireStepWin(tile);
+        return;
+      }
+      setAnswering(step.id);
+      const xp = complete(tries);
+      answerReplays += 1;
+      const stageReplay = { run: moves, islandId: stageIsland, key: `answer:${step.id}:${answerReplays}`, autoplay: true };
+      dropAnswer.current = showOnceActedOut(
+        () => useSessionStore.setState({ stageReplay }),
+        () => {
+          dropAnswer.current = NOTHING;
+          setAnswering(null);
+          finish(xp);
+          fireStepWin(tile);
+        },
+      );
+    },
+    [complete, setAnswering, stageIsland, step.answerRun, step.id],
+  );
+
   const onPlank = useCallback((): void => {
+    if (answeringNow) return;
     if (server !== null) return serverSolved ? advance() : runServer();
     if (active.solved) return advance();
     if (step.kind === "watch") {
@@ -347,8 +400,7 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
       const choice = step.question.choices[picked];
       if (choice === undefined) return;
       if (checkPredict(picked, step.question.right).right) {
-        const xp = complete(solvedOnTry(active.wrongChecks));
-        patch({ solved: true, lines: [{ kind: "ok", text: predictRightLine(choice.text), xp }] });
+        rightAnswer(solvedOnTry(active.wrongChecks), (xp) => patch({ solved: true, lines: [{ kind: "ok", text: predictRightLine(choice.text), xp }] }), tileOfAnswer(step, choice.text));
       } else {
         patch({ picked: null, struck: [...active.struck, picked], wrongChecks: active.wrongChecks + 1, lines: [...active.lines, { kind: "bad", lead: choice.text, text: choice.slip ?? "" }] });
       }
@@ -358,8 +410,7 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
       const result = checkFill(step.blanks, active.values);
       const states = result.blanks.map((blank): BlankState => (blank.right ? "ok" : "bad"));
       if (result.right) {
-        const xp = complete(solvedOnTry(active.wrongChecks));
-        patch({ solved: true, states, lines: [{ kind: "ok", text: FILL_RIGHT_LINE, xp }] });
+        rightAnswer(solvedOnTry(active.wrongChecks), (xp) => patch({ solved: true, states, lines: [{ kind: "ok", text: FILL_RIGHT_LINE, xp }] }), null);
       } else {
         const wrong = result.blanks.flatMap((blank, i) => (blank.right || blank.line === null ? [] : [{ kind: "bad" as const, text: blankLine(i + 1, blank.typed, blank.line) }]));
         patch({ states, wrongChecks: active.wrongChecks + 1, lines: wrong });
@@ -367,7 +418,7 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
         if (badFile !== null) setChosenTab({ stepId: step.id, name: badFile });
       }
     }
-  }, [acting, active, advance, complete, patch, replayKey, server, serverSolved, runServer, stageIsland, step, watchEnded]);
+  }, [acting, active, advance, answeringNow, complete, patch, replayKey, rightAnswer, server, serverSolved, runServer, stageIsland, step, watchEnded]);
 
   /** The plank while a sheet is up: Next or Start on the greeting, Got it on the card. */
   const onSheet = useCallback((): void => {
@@ -404,7 +455,7 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
   }, [sheet, skipGreeting, onSheet, panels.hintOpen, panels.skyOpen]);
 
   useScreenKeys(
-    { letters: singleKeys, blocked: false, hasHint: hintLevel > 0, popoverOpen: panels.skyOpen || panels.hintOpen, resultsOpen: false, canRun: sheet !== null || !serverStep.running },
+    { letters: singleKeys, blocked: false, hasHint: hintLevel > 0, popoverOpen: panels.skyOpen || panels.hintOpen, resultsOpen: false, canRun: sheet !== null || !pending },
     { onRun: sheet !== null ? onSheet : onPlank, onClosePopover: panels.closePopovers, onCloseResults: () => undefined, onMute: toggleMuted, onToggleHint: panels.toggleHint, onFoldClipboard: fold.toggleByPlayer, onResetView: () => requestCamera("reset") },
   );
 
@@ -520,7 +571,7 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
                 defs: step.blanks,
                 values: active.values,
                 states: active.states,
-                locked: active.solved,
+                locked: active.solved || answeringNow,
                 attention: !active.solved,
                 onChange: (i, value) => patch({ values: active.values.map((v, k) => (k === i ? value : v)), states: active.states.map((s, k) => (k === i ? "open" : s)) }),
               }
@@ -536,7 +587,7 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
         struck={active.struck}
         right={active.solved ? step.question.right : null}
         attention={!active.solved && active.picked === null}
-        onPick={(i) => patch({ picked: i })}
+        onPick={(i) => (answeringNow ? undefined : patch({ picked: i }))}
         note={tilePair}
       />
     ) : symptom !== null || tilePair !== null || typedNote !== null ? (
@@ -618,7 +669,7 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
         run={
           sheet !== null
             ? { state: "idle", disabled: false, label: sheet === "greeting" ? (intro !== null && introIndex === intro.lines.length - 1 ? INTRO_COPY.start : INTRO_COPY.next) : KIT_COPY.gotIt, phase: null, tagged: false, onRun: onSheet }
-            : { state: serverStep.running ? "running" : "idle", disabled: needsPick || needsFill || watching || (server !== null && gate.kind !== "ready"), label, phase: done ? nextTag(last ? `${KIT_COPY.challenge} ${challengeTitle}` : stepOfTotal(index + 2, lesson.steps.length)) : null, tagged: done, onRun: onPlank }
+            : { state: pending ? "running" : "idle", disabled: needsPick || needsFill || watching || (server !== null && gate.kind !== "ready"), label, phase: done ? nextTag(last ? `${KIT_COPY.challenge} ${challengeTitle}` : stepOfTotal(index + 2, lesson.steps.length)) : null, tagged: done, onRun: onPlank }
         }
         results={{ open: false, rows: [], xp: null, onAgain: () => undefined, onClose: () => undefined }}
         view={{ onTour: () => requestCamera("tour"), onReset: () => requestCamera("reset") }}

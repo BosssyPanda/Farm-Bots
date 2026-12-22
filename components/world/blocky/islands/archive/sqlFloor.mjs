@@ -15,6 +15,7 @@
 import * as THREE from 'three';
 import { GeoBuilder } from '../../voxels.mjs';
 import { nameBoxes } from './stage.mjs';
+import { HOP_SECONDS, hopLift, sparkleBurst } from '../../shared/smallWin.mjs';
 
 /** Where the tables may lie: inside the floor and clear of the screen's paper sheet at the left (about 300 px at 1440: floor x up to about -2.2 m) and the clipboard at the right. */
 export const FLOOR_REGION = { x0: -2.0, x1: 5.6, z0: 1.4, z1: 8.4 };
@@ -37,7 +38,6 @@ const T_MARKS = 0.25; // seconds after the picture appears: the marks start
 const LIFT_USED = 0.4;
 const LIFT_CHANGED = 0.2;
 const DROP_HEIGHT = 3;
-const HOP_SECONDS = 0.7;
 const WIN_GAP = 0.25;
 
 const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
@@ -217,7 +217,6 @@ export function createSqlFloor({ scene, materials, ledger = null, bossy = null, 
   let announced = true;
   let winAt = null; // content time when the win starts
   let hop = null; // { t0 }
-  const sparkTint = new THREE.Color(0xffd27a);
   const lookTarget = new THREE.Vector3();
 
   const geometries = new Set();
@@ -422,11 +421,7 @@ export function createSqlFloor({ scene, materials, ledger = null, bossy = null, 
 
   function sparkle() {
     if (pools === null || bossy === null) return;
-    const p = bossy.position;
-    for (let i = 0; i < 14; i++) {
-      const a = (i / 14) * Math.PI * 2;
-      pools.glow.spawn({ x: p.x, y: p.y + 0.3, z: p.z, vx: Math.cos(a) * 1.3, vy: 1.6 + (i % 3) * 0.4, vz: Math.sin(a) * 1.3, life: 1.1, size: 0.4, endSize: 0, color: sparkTint, gravity: 2.4 });
-    }
+    sparkleBurst(pools.glow, bossy.position);
   }
 
   function afterShown() {
@@ -551,7 +546,7 @@ export function createSqlFloor({ scene, materials, ledger = null, bossy = null, 
             bossy.state.lift = 0.5;
             hop = null;
             if (control !== null) control.bossyBusy = false;
-          } else bossy.state.lift = 0.5 + 0.8 * Math.sin(Math.PI * k);
+          } else bossy.state.lift = 0.5 + hopLift(k);
         }
       }
     },

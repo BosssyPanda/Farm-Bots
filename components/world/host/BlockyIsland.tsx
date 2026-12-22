@@ -16,6 +16,7 @@ import { useWorldLease } from "./useWorldLease";
 import { createWorldCache } from "./worldCache";
 import type { CameraRequest } from "@/lib/stores/cockpit";
 import type { SkyValues } from "@/lib/stores/sky";
+import { useSqlStage } from "@/lib/stores/sqlStage";
 import { winDue } from "./blockyVictory";
 import { useIslandFrames } from "./islandFrames";
 import { useFrameWatch, useRenderSettings } from "./useBlockyQuality";
@@ -236,6 +237,15 @@ export function BlockyIsland(props: BlockyIslandProps): null {
     runtime?.holdField(fieldView);
     invalidate();
   }, [runtime, fieldView, invalidate]);
+  // A database task's picture (the screen writes it): the island's floor draws it and asks for frames while it plays.
+  const sqlView = useSqlStage((state) => state.view);
+  const reducedRef = useRef(reducedMotion);
+  reducedRef.current = reducedMotion;
+  useEffect(() => {
+    if (runtime === null) return;
+    runtime.showSql(sqlView, reducedRef.current);
+    invalidate();
+  }, [runtime, sqlView, invalidate]);
   useIslandFrames(runtime, invalidate, { cameraRequest, sky, clock, reduced: reducedMotion });
   useFrame((_, delta) => {
     if (runtime === null) return;

@@ -4,6 +4,7 @@
  * main.js), and the one-time free. The host names no island: the island's data and code come from its scene
  * (camera poses, sky order, screen text) and from its world module (the world, and the stage a run plays on).
  */
+import type { SqlStageView } from "@/lib/stores/sqlStage";
 import type { PerspectiveCamera, Scene, WebGLRenderer } from "three";
 import { createRig, type PoseName, type Rig, type RigIsland } from "@/components/world/blocky/shared/camera.mjs";
 import { Emitter, Timeline, Tweens } from "@/components/world/blocky/shared/util.mjs";
@@ -56,6 +57,8 @@ export interface BlockyRuntime {
   /** Each drawn frame on the stage: brings the world to the playback clock's frame (the island's stage module). */
   /** `call`: the reply is a method challenge's (run.call set); `reply`: the run itself, for stages that show its call. */
   syncReplay(clock: ReplayClock, reduced: boolean, call: boolean, reply?: IslandReply | null): void;
+  /** A database task's picture for the island's floor (lib/stores/sqlStage.ts; null: no task open). A no-op on islands without one. */
+  showSql(view: SqlStageView | null, reduced: boolean): void;
   /** The kit's Tour and Reset view (cameraRequests.ts): the first request seen is the baseline, then each new id moves once. */
   cameraRequest(request: CameraRequest | null, reduced: boolean): void;
   /**
@@ -228,6 +231,7 @@ function runtimeHandle(parts: RuntimeParts): BlockyRuntime {
     },
     pose: (name) => rig.pose(name, { instant: true }),
     syncReplay: (clock, reduced, call, reply = null) => parts.replay.sync(clock, reply, parts.time.t, reduced, call),
+    showSql: (view, reduced) => parts.replay.showSql?.(view, reduced),
     win: (reduced) => parts.victory.win(reduced),
     cameraRequest: (request, reduced) => parts.camera.take(request, reduced),
     holdField(on) {

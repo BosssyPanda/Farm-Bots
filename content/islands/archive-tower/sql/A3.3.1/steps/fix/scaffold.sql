@@ -1,0 +1,1 @@
+UPDATE TABLE patch ADD COLUMN soil TEXT

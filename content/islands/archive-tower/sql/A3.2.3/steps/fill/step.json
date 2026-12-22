@@ -1,0 +1,33 @@
+{
+  "id": "A3.2.3/fill",
+  "kind": "fill",
+  "concept": "A3.2.3",
+  "title": "Pick the Type to Fit",
+  "mode": "write",
+  "goal": "Give each blank the type that fits its column: words, true or false, and a day. The row below must fit the table.",
+  "blanks": [
+    {
+      "accepted": [
+        "TEXT",
+        "VARCHAR(30)"
+      ],
+      "otherwise": "name holds words. Which type holds text?"
+    },
+    {
+      "accepted": [
+        "BOOLEAN",
+        "INTEGER",
+        "INT"
+      ],
+      "otherwise": "is_open is true or false. The Archive stores it as 1 or 0."
+    },
+    {
+      "accepted": [
+        "DATE",
+        "TEXT"
+      ],
+      "otherwise": "built_on holds a day, such as 2026-03-14. Which type holds a day?"
+    }
+  ],
+  "orderBy": []
+}

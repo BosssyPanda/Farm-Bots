@@ -1,0 +1,19 @@
+{
+  "id": "A3.3.3/watch",
+  "kind": "watch",
+  "concept": "A3.3.3",
+  "title": "INSERT Adds a Row",
+  "mode": "write",
+  "goal": "Watch 1 SQL statement add a new patch. A table holds rows, and each row is 1 record. INSERT adds a new row.",
+  "diagram": {
+    "tables": [
+      { "name": "patch", "columns": [{ "name": "id", "key": "primary" }, { "name": "name" }, { "name": "acres" }] },
+      { "name": "harvest", "columns": [{ "name": "id", "key": "primary" }, { "name": "patch_id", "key": "foreign" }, { "name": "crop" }, { "name": "day" }, { "name": "bushels" }] }
+    ],
+    "lines": [{ "from": "harvest.patch_id", "to": "patch.id" }]
+  },
+  "beats": [
+    { "mark": "INSERT INTO patch (name, acres)", "say": "INSERT INTO names the table that gets a new row. The brackets list the columns to fill. A column is 1 kind of fact, such as name." },
+    { "mark": "VALUES ('Pond Edge', 6)", "say": "VALUES gives the facts for the new row, in the same order as the columns. The id is not listed, so the table makes the next id itself." }
+  ]
+}

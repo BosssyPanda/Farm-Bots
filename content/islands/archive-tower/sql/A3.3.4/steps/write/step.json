@@ -1,0 +1,13 @@
+{
+  "id": "A3.3.4/write",
+  "kind": "write",
+  "concept": "A3.3.4",
+  "title": "Count the Harvests",
+  "orderBy": [],
+  "goal": "Write a query that shows each crop with the number of harvests of that crop.",
+  "hints": [
+    "COUNT(*) counts rows. GROUP BY makes 1 row for each crop.",
+    "Show the column crop and COUNT(*), and group by crop.",
+    "SELECT crop, ________(*)\nFROM harvest\nGROUP BY ________"
+  ]
+}

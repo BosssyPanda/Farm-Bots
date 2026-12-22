@@ -1,0 +1,2 @@
+-- Logical design: helper (id is the key, name is text, wage has decimals)
+-- Write the CREATE TABLE statement for it.

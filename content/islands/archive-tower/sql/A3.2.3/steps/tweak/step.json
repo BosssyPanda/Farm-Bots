@@ -1,0 +1,12 @@
+{
+  "id": "A3.2.3/tweak",
+  "kind": "tweak",
+  "concept": "A3.2.3",
+  "title": "Make the Row Fit",
+  "mode": "write",
+  "goal": "The Archive refuses the price 2.75 for this column. Change 1 word so the row fits.",
+  "hints": [
+    "Read the error. Which type holds numbers with decimals?"
+  ],
+  "orderBy": []
+}

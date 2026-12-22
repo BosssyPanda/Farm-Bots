@@ -1,0 +1,18 @@
+{
+  "id": "A3.2.6/fix",
+  "kind": "fix",
+  "concept": "A3.2.6",
+  "title": "Copy Each Patch Once",
+  "mode": "write",
+  "orderBy": [],
+  "goal": "This script builds patch_info, which keeps each patch once with its acres. It stops with an error. Fix 1 line.",
+  "symptom": "The run stops with an error: patch_info.patch must be different for every row, and this value is already used.",
+  "bugLines": [
+    3
+  ],
+  "hints": [
+    "The error says a patch is copied more than once. Which word removes repeated rows?",
+    "Line 3 copies every row of farm_book, so a patch with 2 harvests is copied 2 times. Add the word that drops repeats.",
+    "SELECT ________ patch, patch_acres FROM farm_book;"
+  ]
+}

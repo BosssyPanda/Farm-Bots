@@ -1,0 +1,2 @@
+-- Rename the patch Windy Edge to Reed Bank.
+-- Start with UPDATE patch, and end with a WHERE line.

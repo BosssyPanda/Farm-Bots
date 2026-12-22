@@ -1,0 +1,22 @@
+{
+  "id": "A3.3.4/fill",
+  "kind": "fill",
+  "concept": "A3.3.4",
+  "title": "Total for Each Patch",
+  "orderBy": [],
+  "goal": "Show each patch id with its total bushels, 1 row for each patch. Fill the 2 blanks.",
+  "blanks": [
+    {
+      "accepted": [
+        "SUM"
+      ],
+      "otherwise": "1 word adds up the values of a column. It is 1 of the 5 aggregate functions."
+    },
+    {
+      "accepted": [
+        "GROUP"
+      ],
+      "otherwise": "1 word before BY makes 1 row for each different patch id."
+    }
+  ]
+}

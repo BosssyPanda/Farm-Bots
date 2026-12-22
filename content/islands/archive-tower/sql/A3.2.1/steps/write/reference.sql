@@ -1,0 +1,1 @@
+CREATE TABLE helper (id INTEGER PRIMARY KEY, name TEXT, wage REAL)

@@ -1,0 +1,1 @@
+CREATE TABLE crop (id INTEGER PRIMARY KEY, name TEXT, price REAL, days INTEGER)

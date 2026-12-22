@@ -1,0 +1,2 @@
+-- 1. Find the 2 columns of job_book that repeat a fact.
+-- 2. For each one: make a table, copy the rows, drop the column.

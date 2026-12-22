@@ -1,0 +1,46 @@
+{
+  "id": "A3.3.6/watch",
+  "kind": "watch",
+  "concept": "A3.3.6",
+  "title": "Move Bushels as 1 Job",
+  "mode": "write",
+  "diagram": {
+    "tables": [
+      {
+        "name": "barn",
+        "columns": [
+          {
+            "name": "id",
+            "key": "primary"
+          },
+          {
+            "name": "name"
+          },
+          {
+            "name": "bushels"
+          }
+        ]
+      }
+    ],
+    "lines": []
+  },
+  "goal": "Watch a transaction move 30 bushels from barn 1 to barn 2, in 2 steps that belong together.",
+  "beats": [
+    {
+      "mark": "BEGIN;",
+      "say": "BEGIN starts a transaction: a group of steps that count as 1 job. Moving bushels takes 2 steps, one out of a barn and one into another."
+    },
+    {
+      "mark": "bushels = bushels - 30",
+      "say": "Step 1 takes 30 bushels out of barn 1. If the job stopped here, 30 bushels would vanish."
+    },
+    {
+      "mark": "bushels = bushels + 30",
+      "say": "Step 2 puts the 30 bushels into barn 2. A transaction is all or nothing: both steps happen, or none. That is atomicity, the A of ACID."
+    },
+    {
+      "mark": "COMMIT;",
+      "say": "COMMIT saves the whole job. After COMMIT the change stays, even if the power goes off right away. That is durability, the D of ACID."
+    }
+  ]
+}

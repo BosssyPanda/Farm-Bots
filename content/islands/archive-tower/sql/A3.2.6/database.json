@@ -1,0 +1,138 @@
+{
+  "v": 1,
+  "visibleSeed": 31,
+  "variantPool": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "tables": [
+    {
+      "name": "farm_book",
+      "ddl": "CREATE TABLE farm_book (id INTEGER PRIMARY KEY, patch TEXT NOT NULL, patch_acres INTEGER NOT NULL, crop TEXT NOT NULL, crop_price INTEGER NOT NULL, bushels INTEGER NOT NULL)",
+      "count": [
+        6,
+        7
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "kind": "seq"
+        },
+        {
+          "name": "patch",
+          "kind": "pick",
+          "pool": [
+            "North Field",
+            "Creek Bend",
+            "Hill Top",
+            "Low Meadow"
+          ]
+        },
+        {
+          "name": "patch_acres",
+          "kind": "follow",
+          "column": "patch",
+          "map": {
+            "North Field": 12,
+            "Creek Bend": 8,
+            "Hill Top": 15,
+            "Low Meadow": 6
+          }
+        },
+        {
+          "name": "crop",
+          "kind": "pick",
+          "pool": [
+            "Wheat",
+            "Corn",
+            "Carrot",
+            "Pumpkin"
+          ]
+        },
+        {
+          "name": "crop_price",
+          "kind": "follow",
+          "column": "crop",
+          "map": {
+            "Wheat": 3,
+            "Corn": 4,
+            "Carrot": 2,
+            "Pumpkin": 6
+          }
+        },
+        {
+          "name": "bushels",
+          "kind": "int",
+          "min": 4,
+          "max": 40
+        }
+      ]
+    },
+    {
+      "name": "job_book",
+      "ddl": "CREATE TABLE job_book (id INTEGER PRIMARY KEY, helper TEXT NOT NULL, helper_barn TEXT NOT NULL, task TEXT NOT NULL, task_pay INTEGER NOT NULL, hours INTEGER NOT NULL)",
+      "count": [
+        6,
+        7
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "kind": "seq"
+        },
+        {
+          "name": "helper",
+          "kind": "pick",
+          "pool": [
+            "Bolt",
+            "Pip",
+            "Rook"
+          ]
+        },
+        {
+          "name": "helper_barn",
+          "kind": "follow",
+          "column": "helper",
+          "map": {
+            "Bolt": "Red Barn",
+            "Pip": "Blue Barn",
+            "Rook": "Old Barn"
+          }
+        },
+        {
+          "name": "task",
+          "kind": "pick",
+          "pool": [
+            "Plant",
+            "Water",
+            "Pick",
+            "Haul"
+          ]
+        },
+        {
+          "name": "task_pay",
+          "kind": "follow",
+          "column": "task",
+          "map": {
+            "Plant": 4,
+            "Water": 3,
+            "Pick": 5,
+            "Haul": 6
+          }
+        },
+        {
+          "name": "hours",
+          "kind": "int",
+          "min": 1,
+          "max": 8
+        }
+      ]
+    }
+  ]
+}

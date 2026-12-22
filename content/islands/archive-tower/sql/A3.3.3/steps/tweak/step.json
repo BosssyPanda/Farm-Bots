@@ -1,0 +1,10 @@
+{
+  "id": "A3.3.3/tweak",
+  "kind": "tweak",
+  "concept": "A3.3.3",
+  "title": "Pick the Crop to Delete",
+  "mode": "write",
+  "goal": "This statement deletes the Wheat harvests. DELETE removes whole rows. Change 1 word so it deletes the Carrot harvests.",
+  "hints": ["Look at the WHERE line. It names the crop in quotes."],
+  "orderBy": []
+}

@@ -1,0 +1,21 @@
+{
+  "id": "A3.3.4/watch",
+  "kind": "watch",
+  "concept": "A3.3.4",
+  "title": "Many Rows, 1 Answer",
+  "goal": "Watch 1 query turn all the harvest rows into a single row of facts.",
+  "beats": [
+    {
+      "mark": "COUNT(*)",
+      "say": "COUNT(*) counts the rows of the table. It tells how many harvests there are."
+    },
+    {
+      "mark": "SUM(bushels), AVG(bushels)",
+      "say": "SUM adds up all the bushels. AVG gives the average: the sum divided by the number of rows."
+    },
+    {
+      "mark": "MIN(bushels), MAX(bushels)",
+      "say": "MIN gives the smallest bushels and MAX the biggest. COUNT, SUM, AVG, MIN and MAX are aggregate functions: each turns many rows into 1 value."
+    }
+  ]
+}

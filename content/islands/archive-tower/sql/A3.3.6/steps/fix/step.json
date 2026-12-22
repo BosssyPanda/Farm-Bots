@@ -1,0 +1,18 @@
+{
+  "id": "A3.3.6/fix",
+  "kind": "fix",
+  "concept": "A3.3.6",
+  "title": "Keep the Total the Same",
+  "mode": "write",
+  "orderBy": [],
+  "goal": "A transaction must leave the data consistent: the total bushels must not change. This job moves 20 bushels from barn 1 to barn 3, but the total changes. Fix it.",
+  "symptom": "After the job, the barns hold 40 bushels less in total than before.",
+  "bugLines": [
+    3
+  ],
+  "hints": [
+    "What barn 1 loses, barn 3 must gain. Which step does not do that?",
+    "Line 3 takes bushels out of barn 3. It must put them in.",
+    "UPDATE barn SET bushels = bushels ________ 20 WHERE id = 3;"
+  ]
+}

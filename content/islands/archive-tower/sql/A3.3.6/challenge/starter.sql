@@ -1,0 +1,3 @@
+-- Job 1: add the barn Pond Barn with 15 bushels, taken from barn 1. Keep it.
+-- Job 2: move 25 bushels from barn 2 to barn 1. The road is closed, so cancel it.
+-- Job 3: move 10 bushels from barn 1 to barn 3. Keep it.

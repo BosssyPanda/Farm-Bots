@@ -1,0 +1,17 @@
+{
+  "id": "A3.3.4/fix",
+  "kind": "fix",
+  "concept": "A3.3.4",
+  "title": "Group the Crops",
+  "orderBy": [],
+  "goal": "This query should list each crop with its total bushels, 1 row for each crop. Fix it.",
+  "symptom": "The result has only 1 row. It shows 1 crop next to the total of all the crops.",
+  "bugLines": [
+    3
+  ],
+  "hints": [
+    "SUM turns many rows into 1 row. Which line tells SQL to make 1 row for each crop?",
+    "Add a GROUP BY line that names the column crop.",
+    "GROUP BY ________"
+  ]
+}

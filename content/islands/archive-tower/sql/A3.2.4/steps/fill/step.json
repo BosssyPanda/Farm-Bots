@@ -1,0 +1,25 @@
+{
+  "id": "A3.2.4/fill",
+  "kind": "fill",
+  "concept": "A3.2.4",
+  "title": "Declare the Keys",
+  "mode": "write",
+  "goal": "Build 2 linked tables. The key of barn is its id, and the column barn_id of tool is a foreign key to barn.id. Fill the 2 blanks with the key words.",
+  "blanks": [
+    {
+      "accepted": [
+        "PRIMARY",
+        "primary"
+      ],
+      "otherwise": "The key that names each row has 2 words, and the second is KEY. What is the first?"
+    },
+    {
+      "accepted": [
+        "REFERENCES",
+        "references"
+      ],
+      "otherwise": "1 word says that a column points at a column of another table."
+    }
+  ],
+  "orderBy": []
+}

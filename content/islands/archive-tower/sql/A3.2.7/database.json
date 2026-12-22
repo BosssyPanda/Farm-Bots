@@ -1,0 +1,94 @@
+{
+  "v": 1,
+  "visibleSeed": 160,
+  "variantPool": [
+    1,
+    3,
+    4,
+    5,
+    6,
+    7,
+    9,
+    10
+  ],
+  "tables": [
+    {
+      "name": "patch",
+      "ddl": "CREATE TABLE patch (id INTEGER PRIMARY KEY, name TEXT NOT NULL, acres INTEGER NOT NULL)",
+      "count": 5,
+      "columns": [
+        {
+          "name": "id",
+          "kind": "seq"
+        },
+        {
+          "name": "name",
+          "kind": "follow",
+          "column": "id",
+          "map": {
+            "1": "North Field",
+            "2": "Creek Bend",
+            "3": "Hill Top",
+            "4": "Low Meadow",
+            "5": "Orchard Row"
+          }
+        },
+        {
+          "name": "acres",
+          "kind": "int",
+          "min": 2,
+          "max": 20
+        }
+      ]
+    },
+    {
+      "name": "harvest",
+      "ddl": "CREATE TABLE harvest (id INTEGER PRIMARY KEY, patch_id INTEGER NOT NULL REFERENCES patch(id), patch_name TEXT NOT NULL, crop TEXT NOT NULL, bushels INTEGER NOT NULL)",
+      "count": [
+        6,
+        7
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "kind": "seq"
+        },
+        {
+          "name": "patch_id",
+          "kind": "ref",
+          "table": "patch",
+          "column": "id"
+        },
+        {
+          "name": "patch_name",
+          "kind": "follow",
+          "column": "patch_id",
+          "map": {
+            "1": "North Field",
+            "2": "Creek Bend",
+            "3": "Hill Top",
+            "4": "Low Meadow",
+            "5": "Orchard Row"
+          }
+        },
+        {
+          "name": "crop",
+          "kind": "pick",
+          "pool": [
+            "Wheat",
+            "Corn",
+            "Carrot",
+            "Pumpkin",
+            "Potato"
+          ]
+        },
+        {
+          "name": "bushels",
+          "kind": "int",
+          "min": 4,
+          "max": 40
+        }
+      ]
+    }
+  ]
+}

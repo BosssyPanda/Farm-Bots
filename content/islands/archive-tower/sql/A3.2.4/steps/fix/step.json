@@ -1,0 +1,19 @@
+{
+  "id": "A3.2.4/fix",
+  "kind": "fix",
+  "concept": "A3.2.4",
+  "title": "Parent Row First",
+  "mode": "write",
+  "goal": "Bossy adds the tool Hoe to the barn Red Barn, but the Archive refuses the tool. A foreign key can only point at a row that exists. Fix the order of the 2 INSERT lines.",
+  "symptom": "The Archive says the row points at a row in another table that does not exist.",
+  "bugLines": [
+    3,
+    4
+  ],
+  "hints": [
+    "The tool points at barn 1. Does barn 1 exist when the tool is added?",
+    "The barn row must be added before the tool row that points at it.",
+    "Line 3 adds the ________, and line 4 adds the ________."
+  ],
+  "orderBy": []
+}

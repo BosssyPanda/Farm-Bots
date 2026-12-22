@@ -1,0 +1,21 @@
+{
+  "id": "same-fact-everywhere",
+  "title": "One Fact in Every Row",
+  "goal": "Update the Corn price and the Creek Bend acres in every row that holds them.",
+  "mode": "write",
+  "ib": {
+    "primary": "A3.2.5",
+    "secondary": [],
+    "subskills": [
+      "spot a list in a cell (1NF)",
+      "spot a column that depends on part of the key (2NF)",
+      "spot a column that depends on a non-key column (3NF)"
+    ]
+  },
+  "orderBy": [],
+  "hints": [
+    "2 facts are repeated: the price of a crop in sale, and the acres of a patch in picking. Each one needs 1 UPDATE.",
+    "Pick the rows by what the fact belongs to: the crop for the price, the patch for the acres. End each statement with a semicolon.",
+    "UPDATE sale SET price = ________\nWHERE crop = '________';\nUPDATE picking SET patch_acres = ________\nWHERE patch = '________';"
+  ]
+}

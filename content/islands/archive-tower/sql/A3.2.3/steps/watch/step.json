@@ -1,0 +1,30 @@
+{
+  "id": "A3.2.3/watch",
+  "kind": "watch",
+  "concept": "A3.2.3",
+  "title": "One Type for Each Column",
+  "mode": "write",
+  "goal": "Every column holds 1 type of data. Watch a table get a type for each column, then watch 1 row that fits them.",
+  "beats": [
+    {
+      "mark": "id INTEGER PRIMARY KEY",
+      "say": "INTEGER holds whole numbers, such as 1, 2 and 3. A key column of this kind makes its numbers itself."
+    },
+    {
+      "mark": "name VARCHAR(20)",
+      "say": "VARCHAR(20) holds text of up to 20 characters. The Archive stores it as TEXT and does not check the size."
+    },
+    {
+      "mark": "price DECIMAL(6,2)",
+      "say": "DECIMAL(6,2) holds a number with decimals, such as 2.75. The Archive stores it as REAL."
+    },
+    {
+      "mark": "ripe BOOLEAN",
+      "say": "BOOLEAN holds true or false. The Archive stores 1 for true and 0 for false, as an INTEGER."
+    },
+    {
+      "mark": "planted DATE",
+      "say": "DATE holds a day. The Archive stores it as text in the form 2026-05-01: year, month, day."
+    }
+  ]
+}

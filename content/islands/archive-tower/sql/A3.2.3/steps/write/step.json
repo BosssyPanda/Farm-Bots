@@ -1,0 +1,14 @@
+{
+  "id": "A3.2.3/write",
+  "kind": "write",
+  "concept": "A3.2.3",
+  "title": "Write a Typed Table",
+  "mode": "write",
+  "goal": "Write the CREATE TABLE statement for delivery: id is the key, item is text, kilos has decimals, and done is true or false.",
+  "hints": [
+    "CREATE TABLE names the table. The columns go in brackets, each with a name and a type.",
+    "Words are TEXT. Numbers with decimals are REAL. True or false is BOOLEAN, or INTEGER with 1 and 0.",
+    "CREATE TABLE delivery (\n  id ________ PRIMARY KEY,\n  item ________,\n  kilos ________,\n  done ________\n)"
+  ],
+  "orderBy": []
+}

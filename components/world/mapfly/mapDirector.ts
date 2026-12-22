@@ -4,7 +4,7 @@
  * page, the flights between 2 islands) and tells the store when an island has arrived. It runs each frame inside the
  * stage's frame loop, around the shown island's tick. It never builds an island: the stage hands it the runtimes.
  */
-import { Color, Fog, Vector3, type PerspectiveCamera } from "three";
+import { Color, Fog, Vector3, type Object3D, type PerspectiveCamera, type Scene } from "three";
 import { heroPoseOf } from "@/components/world/blocky/shared/camera.mjs";
 import type { BlockyRuntime } from "@/components/world/host/blockyRuntime";
 import { blockySceneOf } from "@/components/world/islands/blockyScenes";
@@ -19,7 +19,7 @@ import { beginFlight, type FlightRun, type FlightStep } from "./flights";
 export const PAGE_BLEND_SECONDS = 1.6;
 /** The first sight of the map: the island comes out of the cloud over this long. */
 const REVEAL_SECONDS = 1.7;
-const FADE_SECONDS = 0.25;
+const FADE_SECONDS = 0.1;
 /** The fog a flight's cover pulls the island's own fog to. */
 const COVER_FOG = Object.freeze({ near: 12, far: 140 });
 const WHITE = new Color(0xffffff);
@@ -35,6 +35,8 @@ export interface DirectorInput {
   readonly shown: BlockyRuntime | null;
   /** The runtime of the flight's target, once built. */
   readonly target: BlockyRuntime | null;
+  /** Compiles an object's shaders for this scene without stopping the frame (the flights' materials, ahead of the first take-off). */
+  readonly compile?: (object: Object3D, scene: Scene) => void;
   /** Advances one island's world by dt (the stage's tick, with its step limit). */
   readonly tick: (runtime: BlockyRuntime, dt: number) => void;
 }
@@ -103,6 +105,8 @@ export function createMapDirector(camera: PerspectiveCamera): MapDirector {
   let pilot: FlightBossy | null = null;
   const bossyHidden = new Set<BlockyRuntime>();
   let pilotOn = false;
+  let warmStep = 0;
+  let warmWait = 0;
 
   function bind(runtime: BlockyRuntime, width: number, height: number): void {
     cam.reset(closeOf(runtime, width, height));
@@ -230,6 +234,20 @@ export function createMapDirector(camera: PerspectiveCamera): MapDirector {
       const wantMap = mapView && state.phase !== "entering" ? 1 : 0;
       if (dt > 0) blend = reduced ? wantMap : clamp(blend + Math.sign(wantMap - blend) * (dt / PAGE_BLEND_SECONDS), Math.min(blend, wantMap), Math.max(blend, wantMap));
       else if (held !== null) blend = 1;
+
+      // Right after the first island is ready, the flights' shaders compile in idle moments (0.4 s apart), so no frame of the first flight has to.
+      if (input.compile !== undefined && mapView && stage === "idle" && blend >= 1 && state.phase === "here" && warmStep < 2 && !reduced) {
+        warmWait += dtRaw;
+        if (warmWait > 0.4) {
+          warmWait = 0;
+          if (warmStep === 0) input.compile(fx.root, drawn.scene);
+          else {
+            pilot ??= createFlightBossy();
+            input.compile(pilot.root, drawn.scene);
+          }
+          warmStep += 1;
+        }
+      }
 
       // Take-off, or the first sight.
       if (mapView && stage === "idle" && state.phase === "flying" && state.to !== null && blend >= 0.999) {

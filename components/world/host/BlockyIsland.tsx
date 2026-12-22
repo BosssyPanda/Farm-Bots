@@ -377,7 +377,7 @@ export function BlockyIsland(props: BlockyIslandProps): null {
       runtime.tick(step);
       activity.setCameraMoving(!frozen && (runtime.rig.busy || runtime.rig.userActive));
     } else {
-      const frame = director.frame(step, { mapView: onMap, reduced: reducedMotion, width: size.width, height: size.height, shown: runtime, target, tick: (rt, dt) => rt.tick(dt) });
+      const frame = director.frame(step, { mapView: onMap, reduced: reducedMotion, width: size.width, height: size.height, shown: runtime, target, tick: (rt, dt) => rt.tick(dt), compile: (object, scene) => void gl.compileAsync(object, camera, scene) });
       drawn.current = frame.drawn;
       const live = frame.drawn ?? runtime;
       activity.setCameraMoving(!frozen && (frame.moving || live.rig.busy || live.rig.userActive));

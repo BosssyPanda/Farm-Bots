@@ -163,7 +163,7 @@ function bossyFlight({ way, from, bossyAt }: FlightStart): FlightRun {
   const boss: BossyStep = { pos, dir, bank: 0, wave: 0 };
   let t = 0;
   /** Looks past Bossy, so that he stands low in the middle of the picture (his feet about 15 % above the lower edge). */
-  const lookPast = (out: Vector3, from3: Vector3, at: Vector3): Vector3 => out.copy(at).sub(from3).normalize().addScaledVector(UP, 0.45).normalize().multiplyScalar(60).add(from3);
+  const lookPast = (out: Vector3, from3: Vector3, at: Vector3): Vector3 => out.copy(at).sub(from3).normalize().addScaledVector(UP, 0.58).normalize().multiplyScalar(60).add(from3);
   const out = (dt: number): FlightStep => {
     const step = Math.min(dt, 1 / 30);
     t += dt;

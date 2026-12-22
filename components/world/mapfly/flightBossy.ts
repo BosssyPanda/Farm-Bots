@@ -3,7 +3,7 @@
  * whichever island's scene is on show, flies along the flight's path and takes away again. Each island keeps its own
  * Bossy standing in the world; the director hides that one while this one flies and shows it again on arrival.
  */
-import { Scene, type Mesh, type Vector3 } from "three";
+import { Scene, type Mesh, type Object3D, type Vector3 } from "three";
 import { createBossy } from "@/components/world/blocky/bossy.mjs";
 import { createMaterials } from "@/components/world/blocky/materials.mjs";
 import { Particles } from "@/components/world/blocky/shared/fx.mjs";
@@ -24,6 +24,8 @@ export interface BossyStep {
 }
 
 export interface FlightBossy {
+  /** For compiling his materials ahead of the first flight. */
+  readonly root: Object3D;
   attach(scene: Scene): void;
   detach(): void;
   /** `lamps`: the island's lamp gain (his materials are lit like the island's). */
@@ -44,6 +46,7 @@ export function createFlightBossy(): FlightBossy {
   let clock = 0;
 
   return {
+    root: bossy.root,
     attach(scene) {
       if (bossy.root.parent !== scene) scene.add(bossy.root);
     },

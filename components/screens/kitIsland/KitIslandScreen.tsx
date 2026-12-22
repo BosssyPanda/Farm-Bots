@@ -46,7 +46,8 @@ import { useSaveSnapshot } from "@/lib/ui/saveHooks";
 import { KIT_COPY } from "@/components/screens/kit/copy";
 import { ExplainSheet } from "@/components/screens/explain/ExplainSheet";
 import { useSheetFocus } from "@/components/screens/explain/useSheetFocus";
-import { explainCardFor, handCardOn, type ExplainCard } from "@/lib/ui/explainCards";
+import { handCardOn, type ExplainCard } from "@/lib/ui/explainCards";
+import { useExplainCard } from "@/lib/ui/explainCardsContext";
 import { conceptOf } from "@/lib/ui/kit/lessonChoice";
 import { KIT_ISLAND_COPY } from "./copy";
 import { CELEBRATION_PLANK, markedLinesOf, plankOf, printoutOf, resultRows, statusOf } from "./kitProps";
@@ -341,7 +342,7 @@ export function KitIslandScreen({ island, challenges, challengeParam, kitKind, o
   const fold = useClipboardFold({ busy: model.run.kind === "running" || model.results !== null, root });
   useClipboardInsets(root, fold.folded);
   usePublishFieldView(objective.id);
-  const card = explainCardFor(conceptOf(objective));
+  const card = useExplainCard(conceptOf(objective));
   const [cardFor, setCardFor] = useState<string | null>(null);
   const cardOpen = card !== null && cardFor === objective.id;
   const allSteps = lessonFor === null ? null : lessonFor(objective);

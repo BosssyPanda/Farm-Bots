@@ -1,6 +1,10 @@
 /** Types for build.mjs (Archive Tower's build: the island, its islets, and the data the scene reads). Keep in step with the implementation. */
 import type { Kit, VoxelWorld } from '../../grid.mjs';
 import type { FallBox, IslandMesh } from '../../island.mjs';
+import type { GeoBuilder } from '../../voxels-core.mjs';
+
+/** The island's mesh and, for Archive Tower, the Ledger Floor's file and table cells apart (plan.mjs D27). */
+export type ArchiveMesh = IslandMesh & { ledger?: GeoBuilder };
 
 export interface ArchiveIsletBuild {
   readonly name: string;
@@ -26,7 +30,7 @@ export interface ArchiveCrown {
 export interface ArchiveTowerBuild {
   readonly world: VoxelWorld;
   readonly kit: Kit & { tealGlows: ReadonlyArray<readonly [number, number, number]> };
-  mesh: IslandMesh;
+  mesh: ArchiveMesh;
   readonly fallBox: FallBox;
   readonly islets: ReadonlyArray<ArchiveIsletBuild>;
   readonly crowns: ReadonlyArray<ArchiveCrown>;

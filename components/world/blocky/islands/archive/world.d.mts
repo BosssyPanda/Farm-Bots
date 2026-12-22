@@ -4,9 +4,11 @@ import type { Bossy } from '../../bossy.mjs';
 import type { FallBox } from '../../island.mjs';
 import type { BlockyMaterials } from '../../materials.mjs';
 import type { Particles } from '../../shared/fx.mjs';
+import type { MeshArrays } from '../../voxels-core.mjs';
 import type { Env } from '../../shared/timeofday.mjs';
 import type { WorldContext, WorldPart, WorldIsland, WorldPointer } from '../../world.mjs';
 import type { FileTag, ResultWall, WaxSeal } from './stage.mjs';
+import type { SqlFloor } from './sqlFloor.mjs';
 
 /** The island worker's site data for Archive Tower (components/world/islands/archive-tower/blockyBuild.ts ArchiveSite). */
 export interface ArchiveWorldSite {
@@ -17,6 +19,8 @@ export interface ArchiveWorldSite {
   isletGlows: ReadonlyArray<ReadonlyArray<readonly [number, number, number]>>;
   isletTealGlows: ReadonlyArray<ReadonlyArray<readonly [number, number, number]>>;
   clutter: number;
+  /** The Ledger Floor's file strips and table cells as their own mesh (build.mjs, plan.mjs D27); null when there are none. */
+  ledger: MeshArrays | null;
 }
 
 export interface ArchiveWorldInput {
@@ -42,6 +46,8 @@ export interface ArchiveWorld {
   pools: { solid: Particles; soft: Particles; glow: Particles };
   /** Set while a stage plays on Bossy: the cursor look rests. */
   control: { bossyBusy: boolean };
+  /** D28: the tables of a database task as block trays on the Ledger Floor. */
+  sqlFloor: SqlFloor;
   /** Where Bossy hovers while a run plays (x, z in metres). */
   stand: readonly [number, number];
   roots: THREE.Object3D[];

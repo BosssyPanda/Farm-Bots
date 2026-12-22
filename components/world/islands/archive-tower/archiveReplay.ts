@@ -12,12 +12,15 @@
  * The win (bus "run:win", on a pass): the world's half plays (fireworks from the tower's roof, the golden wave, the presses, the owl, every lantern,
  * the Great Filing: the 20 drawers, the swirling pages, the wax seal on the wall). Reduced motion: the plate and the digits show at once, the seal
  * appears, nothing flies.
+ * A database task (lib/stores/sqlStage.ts) is drawn on the floor by the world's sqlFloor (blocky/islands/archive/sqlFloor.mjs): showSql() hands it the
+ * screen's view and tells the store when the rows have been shown.
  */
 import { fileNameOf, wallText } from "@/components/world/blocky/islands/archive/stage.mjs";
 import type { ArchiveWorld } from "@/components/world/blocky/islands/archive/world.mjs";
 import type { Cancelable } from "@/components/world/blocky/shared/util.mjs";
 import type { IslandReply, IslandStage, IslandStageHost } from "@/components/world/host/islandScene";
 import type { ReplayClock } from "@/components/world/host/replayDriver";
+import { useSqlStage, type SqlStageView } from "@/lib/stores/sqlStage";
 
 /** The seconds from the run's start to the call's return: the plate pops in and Bossy arrives first. */
 export const RETURN_DELAY_SECONDS = 0.7;
@@ -101,7 +104,14 @@ export function createArchiveStage(host: IslandStageHost): IslandStage {
 
   return {
     get busy(): boolean {
-      return wall.busy || tag.busy || seal.busy || pending !== null;
+      return wall.busy || tag.busy || seal.busy || pending !== null || world.sqlFloor.busy;
+    },
+    showSql(view: SqlStageView | null, reduced: boolean): void {
+      if (view === null) {
+        world.sqlFloor.rest();
+        return;
+      }
+      world.sqlFloor.show(view, { reduced, onShown: () => useSqlStage.getState().markShown(view.run) });
     },
     sync(clock, reply, _now, reduced) {
       if (clock !== shownClock) begin(clock, reply, reduced);

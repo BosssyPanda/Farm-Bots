@@ -1,0 +1,49 @@
+{
+ "objectiveId": "manifest-match",
+ "status": "ok",
+ "passed": true,
+ "run": {
+  "start": {
+   "width": 1,
+   "height": 1,
+   "x": 0,
+   "y": 0,
+   "d": {},
+   "shelf": null,
+   "ledger": null
+  },
+  "frames": [
+   {
+    "t": 0,
+    "a": "end",
+    "x": 0,
+    "y": 0,
+    "d": {},
+    "w": {},
+    "shelf": null
+   }
+  ],
+  "frameCount": 1,
+  "framesTruncated": false,
+  "ticks": 0,
+  "ops": {
+   "compares": 0,
+   "swaps": 0,
+   "probes": 0
+  },
+  "tickLimit": 5000,
+  "stdout": "",
+  "stdoutTruncated": false,
+  "runtimeError": null,
+  "watchNamesDropped": 0,
+  "call": {
+   "method": "shared",
+   "args": [
+    "{8, 11, 1}",
+    "{8, 8, 6, 11, 1, 2, 3, 6}"
+   ],
+   "returned": "3",
+   "expected": "3"
+  }
+ }
+}

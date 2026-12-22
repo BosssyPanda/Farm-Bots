@@ -28,9 +28,10 @@ describe("openIslandIds: the islands with a game screen that this deployment let
     const registry = [
       { id: "home-farm", live: true },
       { id: "market-town", live: true },
+      { id: "harbor-warehouse", live: true },
     ];
-    expect(openIslandIds({ VERCEL_ENV: "production" }, registry)).toEqual(["home-farm", "market-town"]);
-    expect(openIslandIds({ VERCEL_ENV: "production" }, [{ id: "home-farm", live: false }, { id: "market-town", live: true }])).toEqual(["market-town"]);
+    expect(openIslandIds({ VERCEL_ENV: "production" }, registry)).toEqual(["home-farm", "market-town", "harbor-warehouse"]);
+    expect(openIslandIds({ VERCEL_ENV: "production" }, [{ id: "home-farm", live: false }, { id: "market-town", live: true }, { id: "harbor-warehouse", live: false }])).toEqual(["market-town"]);
   });
 
   it("throws for an island with a game screen that the registry does not hold, never guesses", () => {
@@ -47,8 +48,8 @@ describe("islandAvailability and isComingSoon read the server's list", () => {
   });
 
   it("an island without a game screen keeps the registry's value whatever the list says", () => {
-    expect(islandAvailability(entry("harbor-warehouse"), ["harbor-warehouse"])).toBe("coming-soon");
-    expect(islandAvailability({ id: "harbor-warehouse", availability: "playable" }, [])).toBe("playable");
+    expect(islandAvailability(entry("archive-tower"), ["archive-tower"])).toBe("coming-soon");
+    expect(islandAvailability({ id: "archive-tower", availability: "playable" }, [])).toBe("playable");
   });
 
   it("openKitIslands applies the production lock to the islands it is given only", () => {

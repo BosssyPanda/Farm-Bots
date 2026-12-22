@@ -1,4 +1,4 @@
-// Ported as written from the founder-approved look sample (look-samples commit 6362a5d, blocky/grid.js). Changes: D0, D8, D22. To re-sync: copy the file again and re-apply the named changes.
+// Ported as written from the founder-approved look sample (look-samples commit 6362a5d, blocky/grid.js). Changes: D0, D8, DH1, D22. To re-sync: copy the file again and re-apply the named changes.
 // The block world, without any drawing code (it runs in the browser and in the Node preview tool).
 // One block is HALF A METRE. Every block is one plain colour; neighbours differ by a shade, and patterns
 // (roof courses, wall boards, field furrows) come from which shade each block picks.
@@ -120,8 +120,17 @@ export const PALETTE = {
   hair_dark: { c: [0x2f2622], mode: 'mix', vary: 0.03 },
   hair_brown: { c: [0x7a4e2c], mode: 'mix', vary: 0.03 },
   hair_grey: { c: [0xb9b4ad], mode: 'mix', vary: 0.03 },
-  // D22: Signal Lighthouse's colours (look-samples commit 012bd1c, option A), appended after every earlier entry so no index changes.
+  // DH1: Harbor Warehouse's colours (look-samples commit 587a904, blocky/grid.js), appended after the last entry so no index changes.
+  pier_stone: { c: [0x7c8791, 0x8a949d], mode: 'mix', vary: 0.04 },
   wet_plank: { c: [0x8f6b45, 0x9a7650], mode: 'rows', vary: 0.04 },
+  crane_orange: { c: [0xe8742a, 0xd9651f], mode: 'mix', vary: 0.03 },
+  container_teal: { c: [0x2e8b8b], mode: 'mix', vary: 0.03 },
+  container_mustard: { c: [0xd9a23a], mode: 'mix', vary: 0.03 },
+  container_navy: { c: [0x35557a], mode: 'mix', vary: 0.03 },
+  container_oxblood: { c: [0x8c3a32], mode: 'mix', vary: 0.03 },
+  egg_yolk: { c: [0xf5c842], mode: 'mix', vary: 0.02 },
+  fog: { c: [0xc9d6e0], mode: 'mix', vary: 0.02 },
+  // D22: Signal Lighthouse's colours (look-samples commit 012bd1c, option A), appended after every earlier entry so no index changes.
   lh_navy: { c: [0x2e4a78], mode: 'mix', vary: 0.03 },
   beacon: { c: [0xfff3c4], mode: 'mix', vary: 0, emissive: 1, warm: 15 },
   teal_glow: { c: [0x35b6b2], mode: 'mix', vary: 0, emissive: 1, cool: 10 },

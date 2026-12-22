@@ -1,0 +1,6 @@
+{
+  "label": "fixture: a real engine run of chain-of-crates's reference solution (contract v2, Harbor Warehouse)",
+  "removedBy": "the real run transport on Harbor Warehouse, when its kit screen opens",
+  "provenance": "real engine output, engineHash 18a71204fb82e5a3, run in run mode on chain-of-crates's reference solution (content/islands/harbor-warehouse/objectives/chain-of-crates/solution) by the Harbor Warehouse island thread, 2026-12-22; only the run part and the verdict's passed flag are kept",
+  "sha256": "786c5679c3903d34d90e8b73b92dcdc2c9e998bc7e621347ed97b2e28f58704c"
+}

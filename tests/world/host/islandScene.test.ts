@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { IslandSceneError, checkIslandScene, type IslandScene } from "@/components/world/host/islandScene";
 import { BLOCKY_BUILDER_LOADERS } from "@/components/world/islands/blockyBuilders";
 import { BLOCKY_SCENES, blockySceneOf } from "@/components/world/islands/blockyScenes";
+import { HARBOR_WAREHOUSE_SCENE } from "@/components/world/islands/harbor-warehouse/blockyScene";
 import { HOME_FARM_SCENE } from "@/components/world/islands/home-farm/blockyScene";
 import { MARKET_TOWN_SCENE } from "@/components/world/islands/market-town/blockyScene";
 import { ISLAND_IDS } from "@/components/world/islands/registry";
@@ -33,7 +34,8 @@ describe("island scenes: islands as data for the blocky host", () => {
   it("looks islands up by id and refuses one without an approved block look", () => {
     expect(blockySceneOf("home-farm")).toBe(HOME_FARM_SCENE);
     expect(blockySceneOf("market-town")).toBe(MARKET_TOWN_SCENE);
-    expect(() => blockySceneOf("harbor-warehouse")).toThrow(/harbor-warehouse/);
+    expect(blockySceneOf("harbor-warehouse")).toBe(HARBOR_WAREHOUSE_SCENE);
+    expect(() => blockySceneOf("archive-tower")).toThrow(/archive-tower/);
   });
 
   it("holds Market Town's sample values: opens in the morning light, cycles morning, day, dusk, night, has its own camera and words", () => {
@@ -43,6 +45,16 @@ describe("island scenes: islands as data for the blocky host", () => {
     expect(screen?.name).toBe("Market Town");
     expect(screen?.times.map((time) => time.value)).toEqual(["morning", "day", "dusk", "night"]);
     expect(checkIslandScene(MARKET_TOWN_SCENE)).toBe(MARKET_TOWN_SCENE);
+  });
+
+  it("holds Harbor Warehouse's sample values: opens at blue hour, cycles blue, night, day, dusk, has its own camera and words", () => {
+    const { id, sky, camera, screen } = HARBOR_WAREHOUSE_SCENE;
+    expect({ id, sky }).toEqual({ id: "harbor-warehouse", sky: { opening: "blue", order: ["blue", "night", "day", "dusk"] } });
+    expect(camera?.tour).toEqual(["hero", "crane", "field", "quay", "basin", "under", "wide", "hero"]);
+    expect(screen?.kicker).toBe("Island 04");
+    expect(screen?.name).toBe("Harbor Warehouse");
+    expect(screen?.times.map((time) => time.value)).toEqual(["blue", "day", "dusk", "night"]);
+    expect(checkIslandScene(HARBOR_WAREHOUSE_SCENE)).toBe(HARBOR_WAREHOUSE_SCENE);
   });
 
   it("keeps the page's scenes and the worker's builds in step, each under a real island id", () => {

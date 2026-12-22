@@ -16,8 +16,8 @@ import type { BlockyWorld, WorldContext, WorldPointer } from "@/components/world
 import type { PlotSize, ReplayRun } from "@/lib/sim/types";
 import type { PresetName } from "@/components/world/blocky/shared/timeofday.mjs";
 
-/** The times of day the host knows: the store's four, and "morning", which only an island that opens on it uses (Market Town), and Signal Lighthouse's own dusk. */
-export const SKY_TIMES: ReadonlyArray<PresetName> = Object.freeze(["golden", "morning", "day", "dusk", "night", "lh_teal"]);
+/** The times of day the host knows: the store's four, and "morning" and "blue", which only an island that opens on them uses (Market Town, Harbor Warehouse), and Signal Lighthouse's own dusk. */
+export const SKY_TIMES: ReadonlyArray<PresetName> = Object.freeze(["golden", "morning", "blue", "day", "dusk", "night", "lh_teal"]);
 type SkyTime = PresetName;
 import type { IslandPayload } from "./islandPayload";
 import type { ReplayClock } from "./replayDriver";

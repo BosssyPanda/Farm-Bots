@@ -1,4 +1,4 @@
-// Ported as written from the founder-approved look sample (look-samples commit 6362a5d, shared/timeofday.js). Changes: D0, D9, D23. To re-sync: copy the file again and re-apply the named changes.
+// Ported as written from the founder-approved look sample (look-samples commit 6362a5d, shared/timeofday.js). Changes: D0, D9, DH2, D23. To re-sync: copy the file again and re-apply the named changes.
 // Time-of-day presets (BRIEF.md section 5) and blending between them.
 // Angles in degrees. Azimuth 0 = the light sits due south (+z); positive swings east (+x), negative west.
 // "key" is the light that casts shadows. "disc" is where the painted sun or moon sits in the sky:
@@ -63,6 +63,28 @@ export const PRESETS = {
     cloud: 0x343946, cloudGlow: 0x0d101b,
     emissive: 3.4, lamps: 1.7, stars: 1, night: 1,
     water: 0x7088cc, exposure: 1.1, disc: 0xdfe8ff, discPower: 3.2,
+  },
+  // DH2: Harbor Warehouse's opening light (look-samples commit 587a904, shared/timeofday.js).
+  // Harbor Warehouse's opening light, "Blue hour" (islands/harbor-warehouse-brief.md section 5): the sun 6 degrees below the
+  // horizon in the west (the painted disc sits there but discPower 0 means "no sun disc": the Harbor world hides it, see
+  // blocky/islands/harbor/index.js), a cool key light from the west, lanterns and windows on at full (night 0.75 drives the glow
+  // sprites, lamps/emissive drive the baked lantern light and the lit windows), first stars at 30 percent. skyGlow is the thin
+  // warm band #E9A77C: the dome shader paints it on the side of the disc, hugging the horizon.
+  // water is a TINT of the water shader's own blues (applyEnv multiplies it by 0.55 + 0.45 * (1 - night)), chosen so the
+  // surface lands near the brief's #2C5E86. The Day preset keeps white (the shader's own #3E8FB0-ish blues).
+  blue: {
+    keyAz: -90, keyEl: 20, discAz: -100, discEl: -6, moon: 0,
+    sun: 0x8fa9e0, sunPower: 1.1,
+    hemiSky: 0x7f98d6, hemiGround: 0x2f3a60, hemiPower: 1.55,
+    skyTop: 0x16244f, skyMid: 0x2f4c8c, skyHorizon: 0x6e8fc4, skyDeep: 0x0f1a3d, skyGlow: 0xe9a77c, glowPower: 0.42,
+    fog: 0x5a6f99, fogNear: 180, fogFar: 760,
+    // cloud was 0x6f7fae: under the cool lights it came out a saturated royal blue (#1b488e on screen), darker than the haze, and read as
+    // slabs. 0xa9b0cc lands as a soft slate-periwinkle bank, so the lantern-lit island is the brightest thing in the picture.
+    cloud: 0xa9b0cc, cloudGlow: 0x2a3358,
+    emissive: 3.0, lamps: 1.4, stars: 0.3, night: 0.75,
+    // water measured on screen in the browser (basin, 2026-12-13): 0xd9cbe9 gave #3f7196 / #5287ad; 0xb4b4c8 with Harbor's lower foam
+    // glow gives #13577e / #2c7096, which averages to the brief's #2C5E86.
+    water: 0xb4b4c8, exposure: 1.05, disc: 0xe9a77c, discPower: 0,
   },
   // D23: Signal Lighthouse's opening light (look-samples commit 012bd1c, shared/timeofday.js lh_teal, option A).
   // Signal Lighthouse (island 06): teal-green dusk. The sun has just set in the west (painted disc hidden, discPower 0, as at Harbor Warehouse);

@@ -22,7 +22,8 @@ import { ExplainSheet } from "@/components/screens/explain/ExplainSheet";
 import { GreetingSheet } from "@/components/screens/explain/GreetingSheet";
 import { useSheetFocus } from "@/components/screens/explain/useSheetFocus";
 import type { IslandIntroState } from "@/components/screens/kitIsland/IslandIntro";
-import { cardHandedOn, explainCardFor } from "@/lib/ui/explainCards";
+import { cardHandedOn } from "@/lib/ui/explainCards";
+import { useExplainCard } from "@/lib/ui/explainCardsContext";
 import { INTRO_COPY } from "@/lib/ui/islandIntro";
 import { usePanels, useSky } from "@/components/screens/kitIsland/KitIslandScreen";
 import { useClipboardInsets } from "@/components/screens/kitIsland/useClipboardInsets";
@@ -188,7 +189,7 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
   const bar = topBar(gate.kind === "ready" ? gate.save : null);
   // The sheet on the clipboard: the island's first greeting, else the topic's "Bossy explains" card (design.md change 3). The card
   // opens by itself before the first step of the topic while that step is not done, and again whenever the Lesson button is pressed.
-  const card = explainCardFor(lesson.concept);
+  const card = useExplainCard(lesson.concept);
   const [introIndex, setIntroIndex] = useState(0);
   const [cardWanted, setCardWanted] = useState(false);
   const [cardSeen, setCardSeen] = useState(() => card !== null && cardHandedOn(card.topic));

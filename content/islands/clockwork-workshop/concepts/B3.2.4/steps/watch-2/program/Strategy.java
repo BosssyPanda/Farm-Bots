@@ -1,11 +1,8 @@
 public class Strategy {
     public void run(Drone drone, Farm farm) {
-        Tally tally = new Tally();
-        Digger digger = new Digger(tally);
-        Seeder seeder = new Seeder(tally);
-        digger.dig(drone);
-        seeder.seed(drone);
-        digger.dig(drone);
-        seeder.seed(drone);
+        Meter shared = new Meter();
+        new Loader(shared).run(drone);
+        new Loader(shared).run(drone);
+        new Loader(shared).run(drone);
     }
 }

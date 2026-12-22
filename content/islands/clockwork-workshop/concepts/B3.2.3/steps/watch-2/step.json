@@ -6,7 +6,7 @@
   "wrapper": "none",
   "goal": "sow is written once in Patch. Each subclass answers crop() in its own way, so the first patch is wheat and the second is pumpkin.",
   "field": {
-    "width": 7,
+    "width": 3,
     "height": 1
   }
 }

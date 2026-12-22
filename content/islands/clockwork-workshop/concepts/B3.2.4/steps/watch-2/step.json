@@ -2,11 +2,11 @@
   "id": "B3.2.4/watch-2",
   "kind": "watch",
   "concept": "B3.2.4",
-  "title": "Sharing Between Classes",
+  "title": "1 Meter, 3 Loaders",
   "wrapper": "none",
-  "goal": "Digger and Seeder are handed the same Tally. Watch jobs count 1, 2, 3, 4: both classes add to the 1 shared Tally.",
+  "goal": "Watch the count. The Meter is built outside and handed in: aggregation. All 3 Loaders share it, so the count goes 1, 2, 3. In step 1 each Loader built its own Meter.",
   "field": {
-    "width": 5,
+    "width": 4,
     "height": 1
   }
 }

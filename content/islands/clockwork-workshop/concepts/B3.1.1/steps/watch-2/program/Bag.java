@@ -1,9 +1,7 @@
 public class Bag {
     private int seeds;
-    public void load(int count) {
+    public int load(int count) {
         seeds = seeds + count;
-    }
-    public int seeds() {
         return seeds;
     }
     // A method may take a Crop as a parameter, like any other value.

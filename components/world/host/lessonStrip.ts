@@ -6,7 +6,7 @@
  * edited (blockyRuntime.ts). The strip is one bed mesh, one crop mesh and one small particle pool under one group, freed with the island.
  * The camera frames the strip through ctx.field (shared/camera.mjs D4). Look: shared/lessonStrip.mjs.
  */
-import { Group, Mesh, type Material, type Scene } from "three";
+import { Group, Mesh, type InstancedMesh, type Material, type Scene } from "three";
 import { createField } from "@/components/world/blocky/bits.mjs";
 import { Particles, srgb } from "@/components/world/blocky/shared/fx.mjs";
 import { buildStrip, type StripLook } from "@/components/world/blocky/shared/lessonStrip.mjs";
@@ -248,9 +248,11 @@ export function createLessonStrip(parts: LessonStripParts): LessonStrip {
       freed = true;
       for (const off of offs) off();
       dropBuilt();
-      dust.mesh.geometry.dispose();
-      (dust.mesh.material as Material).dispose();
-      dust.mesh.dispose();
+      // Particles keeps its InstancedMesh as `mesh` (fx.mjs); the type file does not list it.
+      const dustMesh = (dust as unknown as { readonly mesh: InstancedMesh }).mesh;
+      dustMesh.geometry.dispose();
+      (dustMesh.material as Material).dispose();
+      dustMesh.dispose();
       root.removeFromParent();
     },
   };

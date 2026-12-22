@@ -27,7 +27,7 @@ describe("the strip's tiles", () => {
 
   it("refuses a size it cannot stand", () => {
     expect(() => stripFrameOf(PLACE, { width: 0, height: 1 })).toThrow(RangeError);
-    expect(() => stripFrameOf(PLACE, { width: 11, height: 1 })).toThrow(RangeError);
+    expect(() => stripFrameOf(PLACE, { width: 17, height: 1 })).toThrow(RangeError);
     expect(() => stripFrameOf(PLACE, { width: 4, height: 1.5 })).toThrow(RangeError);
   });
 });

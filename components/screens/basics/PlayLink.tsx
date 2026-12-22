@@ -7,6 +7,7 @@
 import { useSyncExternalStore, type ReactElement, type ReactNode } from "react";
 import { PressableLink } from "@/components/ui/PressableLink";
 import { MAP_HREF, playTarget } from "@/lib/ui/basics/progress";
+import { PLAY_ENTRY, playHref } from "../kit/playEntry";
 
 function subscribe(onChange: () => void): () => void {
   window.addEventListener("storage", onChange);
@@ -14,7 +15,9 @@ function subscribe(onChange: () => void): () => void {
 }
 
 export function PlayLink({ children }: { readonly children: ReactNode }): ReactElement {
-  const href = useSyncExternalStore(subscribe, () => playTarget(), () => MAP_HREF);
+  const target = useSyncExternalStore(subscribe, () => playTarget(), () => MAP_HREF);
+  // Past the tutorial, Play goes where the title's Play always went (the founder's one setting, playEntry.ts).
+  const href = target === MAP_HREF ? playHref(PLAY_ENTRY) : target;
   return (
     <PressableLink href={href} variant="primary" size="lg">
       {children}

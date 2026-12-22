@@ -1,4 +1,4 @@
-import { useId, useRef, type CSSProperties, type ReactElement, type ReactNode } from "react";
+import { useEffect, useId, useRef, type CSSProperties, type ReactElement, type ReactNode } from "react";
 import { cx } from "@/lib/ui/cx";
 import { ChevronIcon } from "./icons";
 import { hang, tokenizeLine } from "./highlight";
@@ -34,6 +34,10 @@ export interface CodeClipboardProps {
   readonly below?: ReactNode;
   /** A lesson step's result lines, in place of the status footer. */
   readonly foot?: ReactNode;
+  /** Names the paper on show (a lesson step, a challenge): when it changes, the scrolled paper goes back to its top. */
+  readonly paperKey?: string;
+  /** Counts the results shown on this paper: a change scrolls the result into view even when its words are the same as before. */
+  readonly resultTick?: number;
 }
 
 function codeAreaClass(): string {
@@ -45,8 +49,11 @@ function codeAreaClass(): string {
 /** The code area's class, for an editor that takes the static code's place. */
 export const CODE_AREA_CLASS: string = codeAreaClass();
 
-/** The static code's numbered, coloured lines; an editor shows them until it is ready. */
-export function CodeLines({ code, marked }: { readonly code: string; readonly marked: readonly number[] }): ReactElement {
+/**
+ * The static code's numbered, coloured lines; an editor shows them until it is ready. A wrapped line hangs its indent
+ * unless `hanging` is false: an editor's type-ahead textarea laid over these lines cannot hang, so its stand-in lines must not.
+ */
+export function CodeLines({ code, marked, hanging = true }: { readonly code: string; readonly marked: readonly number[]; readonly hanging?: boolean }): ReactElement {
   const lines = code.split("\n");
   return (
     <ol className={s.code} role="list" aria-label={`${KIT_COPY.codeLines}, ${lines.length} lines`}>
@@ -54,7 +61,7 @@ export function CodeLines({ code, marked }: { readonly code: string; readonly ma
         <li className={cx(s.ln, marked.includes(index + 1) && s["ln-marked"])} key={index} data-line={index + 1} data-marked={marked.includes(index + 1) ? "true" : undefined}>
           <span className={s.no} aria-hidden="true">{index + 1}</span>
           {marked.includes(index + 1) && <span className="sr-only">{KIT_COPY.markedLine}</span>}
-          <code className={s.tx} style={hang(line)}>
+          <code className={s.tx} style={hanging ? hang(line) : undefined}>
             {tokenizeLine(line).map((token, k) =>
               token.kind === null ? token.text : <span key={k} className={s[token.kind]}>{token.text}</span>,
             )}
@@ -75,12 +82,44 @@ function CodeView({ code, label, marked }: { readonly code: string; readonly lab
 
 /** Bossy's clipboard: header, ruled code, status footer. It folds to a "Code" tab on the right edge. */
 export function CodeClipboard(props: CodeClipboardProps): ReactElement {
-  const { fileName, tag, code, status, markedLines = [], printout = null, folded, onFoldChange, editor = null, onReach, headNote = null, below = null, foot = null } = props;
+  const { fileName, tag, code, status, markedLines = [], printout = null, folded, onFoldChange, editor = null, onReach, headNote = null, below = null, foot = null, paperKey, resultTick = 0 } = props;
   const reach = (): void => onReach?.();
   const cardId = useId();
   const titleId = `${cardId}-title`;
   const stack = useRef<HTMLDivElement | null>(null);
+  const body = useRef<HTMLDivElement | null>(null);
+  const result = useRef<HTMLDivElement | null>(null);
+  const shown = useRef("");
+  const ticked = useRef(resultTick);
   const fit = usePrintoutFit(stack, printout !== null, printout?.expanded ?? false);
+  // The paper scrolls inside the card when the card is taller than the dock (a big text size, a long answer sheet): a new
+  // result, a Not yet line or a Right line, is brought into view, so a run or a check never ends below the window. A paper
+  // that has just opened shows its top (the code), whatever lines it already carries.
+  const resultText = (): string => {
+    const line = result.current;
+    if (line === null) return "";
+    return foot !== null || status.kind === "fail" || status.kind === "pass" ? (line.textContent ?? "") : "";
+  };
+  useEffect(() => {
+    shown.current = resultText();
+    ticked.current = resultTick;
+    if (body.current !== null) body.current.scrollTop = 0;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only a new paper restarts the scroll
+  }, [paperKey]);
+  useEffect(() => {
+    const scroller = body.current;
+    const line = result.current;
+    const text = resultText();
+    const again = ticked.current !== resultTick;
+    ticked.current = resultTick;
+    if (scroller === null || line === null || (text === shown.current && !again)) return;
+    shown.current = text;
+    if (text === "") return;
+    const box = scroller.getBoundingClientRect();
+    const at = line.getBoundingClientRect();
+    if (at.height >= box.height || at.top < box.top) scroller.scrollTop += at.top - box.top;
+    else if (at.bottom > box.bottom) scroller.scrollTop += at.bottom - box.bottom;
+  });
   return (
     <div className={cx(s.dock, folded && s["is-folded"])} onPointerEnter={reach} onFocus={reach}>
       <div ref={stack} className={s.stack} style={fit.shift > 0 ? ({ "--stack-shift": `${-fit.shift}px` } as CSSProperties) : undefined}>
@@ -94,10 +133,11 @@ export function CodeClipboard(props: CodeClipboardProps): ReactElement {
             <ChevronIcon direction="right" />
           </button>
         </div>
+        <div ref={body} className={s["card-body"]}>
         {editor ?? <CodeView code={code} label={fileName} marked={markedLines} />}
         {below}
-        {foot !== null ? <div className={s["lesson-foot"]}>{foot}</div> : null}
-        <div hidden={foot !== null} className={cx(s["card-foot"], status.kind === "fail" && s["card-foot-fail"])}>
+        {foot !== null ? <div ref={result} className={s["lesson-foot"]}>{foot}</div> : null}
+        <div ref={foot === null ? result : undefined} hidden={foot !== null} className={cx(s["card-foot"], status.kind === "fail" && s["card-foot-fail"])}>
           <p className={cx(s.status, status.kind === "fail" && s["status-fail"])} role="status" aria-live="polite" data-kind={status.kind}>
             {status.kind === "fail" ? (
               <>
@@ -111,6 +151,7 @@ export function CodeClipboard(props: CodeClipboardProps): ReactElement {
               </>
             )}
           </p>
+        </div>
         </div>
       </aside>
       {printout !== null && <PrintoutStrip {...printout} bodyMax={fit.bodyMax} />}

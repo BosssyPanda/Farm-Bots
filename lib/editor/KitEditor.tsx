@@ -65,8 +65,6 @@ export interface KitEditorProps {
    * change of code alone is an edit Undo can take back.
    */
   readonly documentKey?: string;
-  /** Opens with the caret in the editor, nothing selected: on mount and whenever `documentKey` changes (a lesson step's Fix). */
-  readonly autoFocus?: boolean;
 }
 
 interface LiveEditor {
@@ -355,15 +353,6 @@ export function KitEditor(props: KitEditorProps): ReactElement {
     const element = input.current;
     if (element !== null) element.scrollTop = 0;
   }, [props.code]);
-
-  // Opens with the caret in the code: the type-ahead textarea first, and the full editor takes the focus when it is made
-  // (useLiveEditor carries the focus over). A caret only; nothing is selected.
-  const { autoFocus = false, documentKey } = props;
-  useEffect(() => {
-    if (!autoFocus) return;
-    if (live.current !== null) live.current.editor.focus();
-    else input.current?.focus({ preventScroll: true });
-  }, [autoFocus, documentKey, live]);
 
   // A focus on the area itself (a click on its padding) goes on to the textarea, which takes the typing.
   const onFocus = (event: FocusEvent<HTMLDivElement>): void => {

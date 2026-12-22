@@ -391,6 +391,8 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
       </>
     ),
     onReach: undefined,
+    paperKey: step.id,
+    resultTick: server !== null ? serverStep.runs : active.wrongChecks + active.lines.length,
   };
 
   return (

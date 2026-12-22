@@ -204,7 +204,7 @@ function useClipboard(model: KitViewModel, file: EditorFile, panels: Panels, fol
       diagnostics={model.diagnostics}
       label={`${file.name} ${KIT_ISLAND_COPY.editorLabel}`}
       fontFamily={codeFontFamily}
-      fallback={<CodeLines code={file.code} marked={marked} />}
+      fallback={<CodeLines code={file.code} marked={marked} hanging={false} />}
       className={CODE_AREA_CLASS}
       markedLine={marked[0] ?? null}
       documentKey={file.document}
@@ -221,6 +221,7 @@ function useClipboard(model: KitViewModel, file: EditorFile, panels: Panels, fol
     onFoldChange: fold.setByPlayer,
     editor,
     onReach: requestMonaco,
+    paperKey: file.document,
   };
 }
 

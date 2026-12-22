@@ -159,13 +159,14 @@ describe("/map progress, read from the save store", () => {
 });
 
 describe("/map in development and previews, where an island with a game screen opens", () => {
-  it.each([["development", undefined], ["a preview", "preview"]])("in %s Home Farm and Market Town are enterable, the other 7 stay coming soon", (_where, env) => {
+  it.each([["development", undefined], ["a preview", "preview"]])("in %s Home Farm, Market Town and Clockwork Workshop are enterable, the other 6 stay coming soon", (_where, env) => {
     if (env !== undefined) vi.stubEnv("VERCEL_ENV", env);
     render(<MapPage />);
     const links = islandLinks();
     expect(links[0]).toHaveAttribute("href", "/island/home-farm");
     expect(links[1]).toHaveAttribute("href", "/island/market-town");
-    for (const link of links.slice(2)) {
+    expect(links[2]).toHaveAttribute("href", "/island/clockwork-workshop");
+    for (const link of links.slice(3)) {
       expect(link).not.toHaveAttribute("href");
       expect(within(link).getByText(MAP_COPY.comingSoonTag)).toBeInTheDocument();
     }

@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import type { Metadata } from "next";
 import { Suspense, type ReactElement } from "react";
@@ -11,11 +11,12 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-const RUN_DIR = path.join("fixtures", "engine", "market-town");
+const DEFAULT_RUN_ISLAND = "home-farm";
 
 /** The captured real engine runs of Market Town (each file has a `.meta.json` sidecar that says so), by challenge id. */
-function readRuns(): DevRunFixture[] {
-  const dir = path.join(process.cwd(), RUN_DIR);
+function readRuns(islandId: string): DevRunFixture[] {
+  const dir = path.join(process.cwd(), "fixtures", "engine", islandId);
+  if (!/^[a-z0-9-]+$/.test(islandId) || !existsSync(dir)) return [];
   return readdirSync(dir)
     .filter((name) => name.endsWith(".json") && !name.endsWith(".meta.json"))
     .sort()
@@ -27,10 +28,12 @@ function readRuns(): DevRunFixture[] {
 }
 
 /** The world-only dev page: the approved block island with the look sample's scripted demo run, for look checks. */
-export default function BlockyDevPage(): ReactElement {
+export default async function BlockyDevPage({ searchParams }: { readonly searchParams: Promise<Readonly<Record<string, string | string[] | undefined>>> }): Promise<ReactElement> {
+  const island = (await searchParams).island;
+  const runs = readRuns(typeof island === "string" ? island : DEFAULT_RUN_ISLAND);
   return (
     <Suspense fallback={<p>{S.loading}</p>}>
-      <BlockyDevWorld runs={readRuns()} />
+      <BlockyDevWorld runs={runs} />
     </Suspense>
   );
 }

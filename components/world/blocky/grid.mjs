@@ -1,4 +1,4 @@
-// Ported as written from the founder-approved look sample (look-samples commit 6362a5d, blocky/grid.js). Changes: D0, D8. To re-sync: copy the file again and re-apply the named changes.
+// Ported as written from the founder-approved look sample (look-samples commit 6362a5d, blocky/grid.js). Changes: D0, D8 (Market Town and Clockwork Workshop colours). To re-sync: copy the file again and re-apply the named changes.
 // The block world, without any drawing code (it runs in the browser and in the Node preview tool).
 // One block is HALF A METRE. Every block is one plain colour; neighbours differ by a shade, and patterns
 // (roof courses, wall boards, field furrows) come from which shade each block picks.
@@ -120,6 +120,15 @@ export const PALETTE = {
   hair_dark: { c: [0x2f2622], mode: 'mix', vary: 0.03 },
   hair_brown: { c: [0x7a4e2c], mode: 'mix', vary: 0.03 },
   hair_grey: { c: [0xb9b4ad], mode: 'mix', vary: 0.03 },
+  // D8: Clockwork Workshop colours (look-samples commit b452884), appended after the last entry so no index changes. brass and verdigris are above.
+  pier_stone: { c: [0x7c8791, 0x8a949d], mode: 'mix', vary: 0.04 }, // the mill's plinth; Harbor Warehouse's sample defines it too (same value)
+  copper: { c: [0xb8733c, 0xc4804a, 0xa8672f], mode: 'mix', vary: 0.03 },
+  steel_blue: { c: [0x5e7a8c, 0x6b8798, 0x52707f], mode: 'mix', vary: 0.03 },
+  forge: { c: [0xff9a4a, 0xffb060], mode: 'mix', vary: 0.02, emissive: 1, warm: 13 },
+  blueprint: { c: [0x2e5e8e, 0x28557f], mode: 'rows', vary: 0.02 },
+  brass_lit: { c: [0xc9a04a], mode: 'mix', vary: 0.01 },
+  hot_water: { c: [0xffb070, 0xffc088], mode: 'mix', vary: 0.03, emissive: 0.55, warm: 6 },
+  steel_lit: { c: [0x8fa3b5], mode: 'mix', vary: 0.01 },
 };
 
 export const BLOCK_NAMES = ['air', ...Object.keys(PALETTE)];

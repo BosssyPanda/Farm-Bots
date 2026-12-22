@@ -6,7 +6,7 @@ import { BLOCKY_ON_PLAYER_ROUTES, playableIn, stageViewFor } from "@/components/
 const everyIslandPlayable = (): boolean => true;
 const onlyHomeFarm = (id: IslandId): boolean => id === "home-farm";
 /** What the server hands the stage in development and previews: the islands with a game screen. */
-const DEV_OPEN = playableIn(["home-farm", "market-town"]);
+const DEV_OPEN = playableIn(["home-farm", "market-town", "clockwork-workshop"]);
 /** What it hands the stage on the production deployment today: only the islands whose island.json says live. */
 const PRODUCTION_OPEN = playableIn(["home-farm"]);
 
@@ -18,7 +18,7 @@ describe("stageViewFor", () => {
   it("keeps every island coming soon in the registry, while the play side's gate opens the islands the server lists", () => {
     expect(ISLAND_IDS.some(isPlayable)).toBe(false);
     for (const id of ISLAND_IDS) {
-      const expected = id === "home-farm" || id === "market-town" ? { kind: "island", id, look: "blocky" } : { kind: "map" };
+      const expected = id === "home-farm" || id === "market-town" || id === "clockwork-workshop" ? { kind: "island", id, look: "blocky" } : { kind: "map" };
       expect(stageViewFor(`/island/${id}`, DEV_OPEN), id).toEqual(expected);
     }
   });
@@ -41,7 +41,7 @@ describe("stageViewFor", () => {
   });
 
   it.each(ISLAND_IDS)("draws island %s on /island/<id> once it is playable", (id) => {
-    const look = id === "home-farm" || id === "market-town" ? "blocky" : "placeholder";
+    const look = id === "home-farm" || id === "market-town" || id === "clockwork-workshop" ? "blocky" : "placeholder";
     expect(stageViewFor(`/island/${id}`, everyIslandPlayable)).toEqual({ kind: "island", id, look });
   });
 
@@ -51,7 +51,7 @@ describe("stageViewFor", () => {
   });
 
   it.each(ISLAND_IDS)("draws island %s on the private /dev/island/<id>, coming soon or not", (id) => {
-    const look = id === "home-farm" || id === "market-town" ? "blocky" : "placeholder";
+    const look = id === "home-farm" || id === "market-town" || id === "clockwork-workshop" ? "blocky" : "placeholder";
     expect(stageViewFor(`/dev/island/${id}`, PRODUCTION_OPEN)).toEqual({ kind: "island", id, look });
     expect(stageViewFor(`/dev/island/${id}`, () => false)).toEqual({ kind: "island", id, look });
   });

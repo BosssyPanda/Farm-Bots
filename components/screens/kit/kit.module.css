@@ -1774,6 +1774,8 @@
 .card[data-tabs] .card-head { position: static; height: 2px; padding: 0; border-bottom: 0; }
 .card[data-tabs] .card-head .icon-btn { position: absolute; z-index: 3; top: 8px; right: 14px; }
 .card[data-tabs] .file-tabs { padding-right: 46px; }
+/* The head note (Read only, Line 6 is yours) has no row there: the lock on the tab and the yellow lines show it, and screen readers still read it. */
+.card[data-tabs] .head-note { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* Windows under 1280 px: the open Menu panel stands under its button, left edges aligned, and the task sign fades back
    behind it so that no half sentence reads through. */

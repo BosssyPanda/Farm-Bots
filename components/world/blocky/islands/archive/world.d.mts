@@ -4,6 +4,7 @@ import type { Bossy } from '../../bossy.mjs';
 import type { FallBox } from '../../island.mjs';
 import type { BlockyMaterials } from '../../materials.mjs';
 import type { Particles } from '../../shared/fx.mjs';
+import type { MeshArrays } from '../../voxels-core.mjs';
 import type { Env } from '../../shared/timeofday.mjs';
 import type { WorldContext, WorldPart, WorldIsland, WorldPointer } from '../../world.mjs';
 import type { FileTag, ResultWall, WaxSeal } from './stage.mjs';
@@ -17,6 +18,8 @@ export interface ArchiveWorldSite {
   isletGlows: ReadonlyArray<ReadonlyArray<readonly [number, number, number]>>;
   isletTealGlows: ReadonlyArray<ReadonlyArray<readonly [number, number, number]>>;
   clutter: number;
+  /** The Ledger Floor's file strips and table cells as their own mesh (build.mjs, plan.mjs D27); null when there are none. */
+  ledger: MeshArrays | null;
 }
 
 export interface ArchiveWorldInput {

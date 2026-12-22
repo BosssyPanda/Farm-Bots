@@ -11,7 +11,7 @@ import { lightProbeOf } from "@/components/world/host/lightProbe";
 import type { ArchiveSite } from "./blockyBuild";
 import { createArchiveStage } from "./archiveReplay";
 
-const SITE_KEYS = ["fall", "tealGlows", "hanging", "crowns", "isletGlows", "isletTealGlows", "clutter"] as const;
+const SITE_KEYS = ["fall", "tealGlows", "hanging", "crowns", "isletGlows", "isletTealGlows", "clutter", "ledger"] as const;
 
 function isArchiveSite(site: unknown): site is ArchiveSite {
   return typeof site === "object" && site !== null && SITE_KEYS.every((key) => key in site);

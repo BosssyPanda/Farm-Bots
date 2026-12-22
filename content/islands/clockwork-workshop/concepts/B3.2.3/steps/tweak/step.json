@@ -2,7 +2,7 @@
   "id": "B3.2.3/tweak",
   "kind": "tweak",
   "concept": "B3.2.3",
-  "title": "Compare Any Two Panels",
+  "title": "Compare Any 2 Panels",
   "wrapper": "none",
   "goal": "bigger is written once in Panel, so it works for every subclass. It should return true when this panel's area is larger than the other panel's. Change 1 sign so it does.",
   "hints": [

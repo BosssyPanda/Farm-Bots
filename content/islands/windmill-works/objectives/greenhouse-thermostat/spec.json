@@ -15,8 +15,8 @@
   ],
   "roots": [],
   "hints": [
-    "The thermostat reads one number, the temperature, and also remembers its last mode. Two limits start the heater or the vent: below 18 and above 26. The middle value 22 decides when a running heater or vent may stop. Order matters: the first rule that fits wins.",
-    "In mode, write the rules from the brief in order with if and else if (or separate if statements that each return). Check the two outer limits first, then the keep-going rules that use lastMode, and return 0 last. In simulate, keep two variables, the temperature and the mode. Each hour, call mode, change the temperature for the heater or vent, add the weather, and store the result.",
+    "The thermostat reads one number, the temperature, and also remembers its last mode. 2 limits start the heater or the vent: below 18 and above 26. The middle value 22 decides when a running heater or vent may stop. Order matters: the first rule that fits wins.",
+    "In mode, write the rules from the brief in order with if and else if (or separate if statements that each return). Check the 2 outer limits first, then the keep-going rules that use lastMode, and return 0 last. In simulate, keep 2 variables, the temperature and the mode. Each hour, call mode, change the temperature for the heater or vent, add the weather, and store the result.",
     "public int mode(int temperature, int lastMode) {\n    if (________ < 18) {\n        return 1;\n    }\n    if (temperature > 26) {\n        return 2;\n    }\n    if (lastMode == 1 && ________) {\n        return 1;\n    }\n    if (lastMode == 2 && ________) {\n        return 2;\n    }\n    return 0;\n}"
   ],
   "starter": { "fails": "mode-right" },

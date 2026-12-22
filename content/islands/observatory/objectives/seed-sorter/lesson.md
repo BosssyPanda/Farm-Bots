@@ -1,10 +1,10 @@
 # Seed Sorter
 
-The observatory keeps records of seeds it has already tested. Known seed i sits at (xs[i], ys[i]), its size and its weight, and carries labels[i]: 0 for a weed, 1 for a crop. The farm calls two methods.
+The observatory keeps records of seeds it has already tested. Known seed i sits at (xs[i], ys[i]), its size and its weight, and carries labels[i]: 0 for a weed, 1 for a crop. The farm calls 2 methods.
 
-- distance: return the squared distance between two points: (x1 - x2) times itself plus (y1 - y2) times itself. distance(1, 2, 4, 6) is 25.
-- classify: the new seed sits at (qx, qy). Find the k known seeds nearest to it, by squared distance. When two seeds are equally near, the one with the lower index counts as nearer. Return the label that most of those k seeds carry. k is odd, so there is never a tie in the vote, and k is never more than the number of known seeds.
-- Example: with xs {4, 7, 8}, ys {0, 0, 0}, labels {0, 1, 1} and a new seed at (5, 0), classify with k 1 is 0 (the nearest seed is a weed) and with k 3 it is 1 (two of the three are crops).
+- distance: return the squared distance between 2 points: (x1 - x2) times itself plus (y1 - y2) times itself. distance(1, 2, 4, 6) is 25.
+- classify: the new seed sits at (qx, qy). Find the k known seeds nearest to it, by squared distance. When 2 seeds are equally near, the one with the lower index counts as nearer. Return the label that most of those k seeds carry. k is odd, so there is never a tie in the vote, and k is never more than the number of known seeds.
+- Example: with xs {4, 7, 8}, ys {0, 0, 0}, labels {0, 1, 1} and a new seed at (5, 0), classify with k 1 is 0 (the nearest seed is a weed) and with k 3 it is 1 (2 of the 3 are crops).
 
 The starter returns 0 from both methods, so it calls every seed a weed and every distance zero.
 
@@ -33,7 +33,7 @@ The squared distance is enough for comparing, because the nearest seed has the s
 
 Choosing k matters. A k of 1 follows one single seed, even if that seed was a mistake. A very large k blurs the classes, because far away seeds join the vote.
 
-A **decision tree** is another method. It asks one question at a time, such as "is the size above 6?". Each answer leads to the next question or to a **leaf**, which holds a class. A tree of two questions has at most four leaves. A decision tree is built from labelled data. It can suggest a diagnosis from a patient's symptoms. K-NN can recommend films by finding users with similar tastes.
+A **decision tree** is another method. It asks one question at a time, such as "is the size above 6?". Each answer leads to the next question or to a **leaf**, which holds a class. A tree of 2 questions has at most 4 leaves. A decision tree is built from labelled data. It can suggest a diagnosis from a patient's symptoms. K-NN can recommend films by finding users with similar tastes.
 
 ### Worked example
 

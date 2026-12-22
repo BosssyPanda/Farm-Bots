@@ -2,14 +2,14 @@
 
 The crates on the loading chain are linked one to the next. The farm calls a fixed driver, Strategy, which uses your Chain class to build chains and to search them. You write Chain.java. Node.java is given.
 
-A chain is known by its first node, the head. An empty chain is null. Your Chain needs four public methods, each given the head:
+A chain is known by its first node, the head. An empty chain is null. Your Chain needs 4 public methods, each given the head:
 
 - Node addFirst(Node head, int value): put a new node in front and return the new head. addFirst(null, 4) returns a node holding 4.
 - Node addLast(Node head, int value): put a new node at the end and return the head. When the chain was empty, return the new node itself.
 - Node remove(Node head, int value): unlink the FIRST node that holds value and return the head. The head changes when the first node is the one removed. When no node holds the value, return the chain unchanged.
 - int indexOf(Node head, int value): the position, counting from 0, of the first node that holds value, or -1 when none does.
 
-The driver reads the codes 1, 2 and 3 as addFirst, addLast and remove. After addFirst 1, addFirst 2, addFirst 3 the chain reads 3, 2, 1. The starter returns the head unchanged, so the chain never grows. Make the four methods work.
+The driver reads the codes 1, 2 and 3 as addFirst, addLast and remove. After addFirst 1, addFirst 2, addFirst 3 the chain reads 3, 2, 1. The starter returns the head unchanged, so the chain never grows. Make the 4 methods work.
 
 ## Lesson: Linked lists and when to use them (B4.1.2)
 
@@ -21,10 +21,10 @@ The loading chain grows and shrinks all day. Crates join at the front and leave 
 
 A **linked list** is a row of **nodes** joined by links. Each node holds a value and a **link**, a reference to the next node. The first node is the **head**. The last node's link is null.
 
-There are three common kinds:
+There are 3 common kinds:
 
 - A **singly** linked list has one link in each node, to the next node.
-- A **doubly** linked list has two links, to the next node and back to the previous one.
+- A **doubly** linked list has 2 links, to the next node and back to the previous one.
 - A **circular** list has a last node that links back to the first.
 
 Compare a linked list with an array or an ArrayList:

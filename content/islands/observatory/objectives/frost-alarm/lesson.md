@@ -1,6 +1,6 @@
 # Frost Alarm
 
-A single artificial neuron decides whether to sound the frost alarm. The farm calls your two methods.
+A single artificial neuron decides whether to sound the frost alarm. The farm calls your 2 methods.
 
 - fire: multiply each input by its weight, add them all up, then add the bias. Return 1 when the total is above 0, otherwise 0. fire({1, 2}, {3, -1}, -1) is 0, because 3 - 2 - 1 = 0, which is not above 0.
 - learn: one training step. error is wanted minus what fire gives. Each new weight is the weight plus error times its input. The new bias is the bias plus error. Return the new weights followed by the new bias, so the array is one longer than weights. learn({1, 2}, {3, -1}, -1, 1) is {4, 1, 0}: fire gave 0, so error is 1.

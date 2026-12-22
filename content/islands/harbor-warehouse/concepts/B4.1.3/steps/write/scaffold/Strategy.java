@@ -12,7 +12,7 @@ public class Strategy {
         current.prev = a;
         c.prev = current;
         //<edit>
-        // Write 2 lines here: make current's two neighbours join up.
+        // Write 2 lines here: make current's 2 neighbours join up.
         //</edit>
         return a.next.value + c.prev.value;
     }

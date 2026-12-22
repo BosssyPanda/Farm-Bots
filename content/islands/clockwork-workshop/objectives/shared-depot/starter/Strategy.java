@@ -1,6 +1,6 @@
 // The farm calls this file. You do not change it.
 public class Strategy {
-    // Two loaders share one depot. For each i, loader loaders[i] (0 is the first, anything else the second) runs units[i].
+    // 2 loaders share one depot. For each i, loader loaders[i] (0 is the first, anything else the second) runs units[i].
     // Return {what the first loader moved, what the second moved, what the depot has left}.
     // workDay(10, {0, 1}, {4, 9}) is {4, 6, 0}: the second loader gets only the 6 that were left.
     public int[] workDay(int fuel, int[] loaders, int[] units) {

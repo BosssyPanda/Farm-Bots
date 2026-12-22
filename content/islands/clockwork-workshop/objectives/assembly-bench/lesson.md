@@ -1,6 +1,6 @@
 # Assembly Bench
 
-The assembly bench builds tractors, one at a time. You build the class Tractor in Tractor.java. The farm calls two methods of Strategy, which build tractors in different ways and report on them. Strategy.java is given, so you do not change it.
+The assembly bench builds tractors, one at a time. You build the class Tractor in Tractor.java. The farm calls 2 methods of Strategy, which build tractors in different ways and report on them. Strategy.java is given, so you do not change it.
 
 Tractor needs these members, with private variables behind them:
 
@@ -11,7 +11,7 @@ Tractor needs these members, with private variables behind them:
 - public int tilesDriven(): the total tiles driven so far.
 - public String describe(): the name, a space, then (fuel N). A tractor named Red with 7 fuel gives "Red (fuel 7)".
 
-A trip is always 1 tile or more. The starter has both constructors empty and every method returning 0 or "". Give the tractor its data and its two ways to start.
+A trip is always 1 tile or more. The starter has both constructors empty and every method returning 0 or "". Give the tractor its data and its 2 ways to start.
 
 ## Lesson: Classes, objects and constructors (B3.1.4)
 
@@ -77,9 +77,9 @@ Ferry seats 40
 | Line | Constructor that runs | name | seats |
 |---|---|---|---|
 | new Boat("Skiff") | the one with one parameter | Skiff | 4 |
-| new Boat("Ferry", 40) | the one with two parameters | Ferry | 40 |
+| new Boat("Ferry", 40) | the one with 2 parameters | Ferry | 40 |
 
-Java chose each constructor by counting the arguments. skiff and ferry are two objects, and each keeps its own name and seats. describe then joins the name, the word seats and the number.
+Java chose each constructor by counting the arguments. skiff and ferry are 2 objects, and each keeps its own name and seats. describe then joins the name, the word seats and the number.
 
 ### Watch out
 

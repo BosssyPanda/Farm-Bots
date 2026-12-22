@@ -1,4 +1,4 @@
-// Build the Tank class. Keep the water level and the capacity in two private variables,
+// Build the Tank class. Keep the water level and the capacity in 2 private variables,
 // so that no other code can break the rule: the level is never below 0 and never above the capacity.
 public class Tank {
     // An empty tank that holds up to capacity litres. Example: new Tank(20) is empty with capacity 20.

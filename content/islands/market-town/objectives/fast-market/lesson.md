@@ -1,6 +1,6 @@
 # Fast Market
 
-The price board lists every price on sale, from lowest to highest, and no two prices are the same. Your method foundIndex gets the board, prices, and the price to look for, target.
+The price board lists every price on sale, from lowest to highest, and no 2 prices are the same. Your method foundIndex gets the board, prices, and the price to look for, target.
 
 Return the index of target on the board, or -1 if the board does not list it. Each probe takes time, so the market allows only a few:
 

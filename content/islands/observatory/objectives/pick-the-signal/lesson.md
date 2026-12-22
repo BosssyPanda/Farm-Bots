@@ -3,7 +3,7 @@
 The Observatory keeps a table of past seasons: one row per season, one column per feature (rain, sun, wind, and so on). Every value is 0 to 100. The list harvest holds each season's harvest, also 0 to 100. The table has 4 to 8 seasons and 2 to 5 features.
 
 - score: how strongly one column moves with the harvest. With n seasons, x the column's values and y the harvests, the score is n * (sum of x * y) - (sum of x) * (sum of y). If that is negative, return it as a positive number: a feature that falls as the harvest rises is just as useful. Use long sums. For rows {{1}, {2}, {3}} and harvest {2, 4, 6}, column 0: n = 3, sum of x * y = 28, sum of x = 6, sum of y = 12, so the score is 3 * 28 - 6 * 12 = 12.
-- bestFeature: return the column with the largest score. When two columns tie, return the lower column number.
+- bestFeature: return the column with the largest score. When 2 columns tie, return the lower column number.
 
 The starter returns 0 from both methods. Make them find the signal.
 
@@ -17,7 +17,7 @@ The Observatory measures many things each season, and not all of them help. Boss
 
 A **feature** is one measured column of the data, such as rain or sun. More features are not always better. A useless or repeated feature slows training, adds noise and can cause **overfitting**: the model learns the quirks of the past data and then predicts new data badly.
 
-**Feature selection** keeps the informative features and drops the rest. There are three families of methods:
+**Feature selection** keeps the informative features and drops the rest. There are 3 families of methods:
 
 - **Filter methods** score each feature on its own against the target, then keep the best scores. This challenge is a filter.
 - **Wrapper methods** train a model on different subsets of features and keep the subset that works best. They are slower, but they see how features work together.

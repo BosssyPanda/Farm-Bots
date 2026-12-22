@@ -5,7 +5,7 @@ public class Strategy {
         return "";
     }
 
-    // The reverse: expand("4W2C1P") is "WWWWCCP". A length can have two digits: expand("12W") is twelve W.
+    // The reverse: expand("4W2C1P") is "WWWWCCP". A length can have 2 digits: expand("12W") is 12 W.
     public String expand(String packed) {
         return "";
     }

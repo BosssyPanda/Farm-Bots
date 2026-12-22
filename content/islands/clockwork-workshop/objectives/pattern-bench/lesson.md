@@ -1,13 +1,13 @@
 # Pattern Bench
 
-The pattern bench builds three small tools. The farm calls three methods of Strategy, and Strategy uses your three classes. Strategy.java, Listener.java, Counter.java, Gadget.java, Whistle.java and Lamp.java are given.
+The pattern bench builds 3 small tools. The farm calls 3 methods of Strategy, and Strategy uses your 3 classes. Strategy.java, Listener.java, Counter.java, Gadget.java, Whistle.java and Lamp.java are given.
 
-- Registry (Registry.java) is a singleton. Its constructor is private. public static Registry getInstance() always returns the same one Registry, made the first time it is asked for. public void add(int amount) adds to a count, and public int count() returns the sum of all amounts added. If the amounts 5, 7 and 2 go in through two names, count() must say 14.
+- Registry (Registry.java) is a singleton. Its constructor is private. public static Registry getInstance() always returns the same one Registry, made the first time it is asked for. public void add(int amount) adds to a count, and public int count() returns the sum of all amounts added. If the amounts 5, 7 and 2 go in through 2 names, count() must say 14.
 - GadgetFactory (GadgetFactory.java): public Gadget make(int kind) returns a new Whistle for kind 1, a new Lamp for kind 2, and a plain Gadget for any other kind. Prices are 3, 8 and 1.
 - Bell (Bell.java): public void addListener(Listener listener) keeps the listener (never more than 5 are added). public void ring(int rings) calls heard(rings) on every listener kept so far, in the order they were added.
 - registry returns the first name's count. priceList adds up the prices of the gadgets made. bell returns each counter's total. A counter is added just before the ring with its own position, so counter 1 misses ring 0.
 
-The starter hands out a new Registry on every call, so the two names hold two Registries. The factory always makes a plain Gadget, and the Bell tells nobody.
+The starter hands out a new Registry on every call, so the 2 names hold 2 Registries. The factory always makes a plain Gadget, and the Bell tells nobody.
 
 ## Lesson: Design patterns (B3.2.5)
 
@@ -17,7 +17,7 @@ Workshops meet the same problems again and again. Programmers have named good an
 
 ### Explain
 
-A **design pattern** is a named, tested way to solve a problem that keeps coming up. It is not a library. It is a shape for your classes. Three are common.
+A **design pattern** is a named, tested way to solve a problem that keeps coming up. It is not a library. It is a shape for your classes. 3 are common.
 
 - **Singleton**: only one object of a class may exist, and any code can reach it through a static method. Make the constructor private, keep the one object in a private static field, and return it from getInstance(). Use it for something that must be shared, such as one settings object or one registry.
 - **Factory**: one place decides which class to build. The rest of the code asks the factory for "a gadget" and does not name Whistle or Lamp. When a new kind appears, only the factory changes.
@@ -75,7 +75,7 @@ true
 | b.next() | the one Sign | 2 | 2 |
 | a == b | the same object | 2 | true |
 
-a and b are two names for one object. That is why the second next() continued from 1. new Sign() cannot be written outside Sign, because the constructor is private.
+a and b are 2 names for one object. That is why the second next() continued from 1. new Sign() cannot be written outside Sign, because the constructor is private.
 
 ### Watch out
 

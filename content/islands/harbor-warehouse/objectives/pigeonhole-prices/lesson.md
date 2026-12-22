@@ -1,6 +1,6 @@
 # Pigeonhole Prices
 
-The market stalls are numbered buckets, and the price list is a table. The farm calls two methods.
+The market stalls are numbered buckets, and the price list is a table. The farm calls 2 methods.
 
 - bucket: the bucket a label goes in. Add up the character codes of the label's letters, then take the remainder on dividing by buckets. bucket("AB", 8) is 3, because 65 + 66 = 131 and 131 % 8 is 3. A label is 1 to 8 capital letters; buckets is 2 to 16.
 - orderTotal: names[i] costs prices[i]. The order lists 0 to 12 names, and a name can repeat. Return the total price, counting a name each time it is ordered. A name that is not on the price list costs 0. orderTotal({"CORN", "BEAN"}, {5, 8}, {"CORN", "KALE", "CORN"}) is 10.
@@ -19,7 +19,7 @@ A **hash function** turns a key, such as a name, into a number. A simple one add
 
 A **hash table** is an array of buckets. It stores each key in the bucket its hash function names. To find a key, hash it and look in that one bucket. That takes about one step, however many keys are stored.
 
-Two keys can land in the same bucket. This is a **collision**. "AB" and "BA" have the same letters, so they add up to the same number and always collide. Two ways to handle it:
+2 keys can land in the same bucket. This is a **collision**. "AB" and "BA" have the same letters, so they add up to the same number and always collide. 2 ways to handle it:
 
 - **Chaining**: each bucket keeps a short list of the keys that landed there.
 - **Open addressing**: a key that finds its bucket taken steps on to the next free bucket.
@@ -86,5 +86,5 @@ Each lookup goes straight to one key. The program never scans the earlier crops.
 ### Watch out
 
 - get returns null for a missing key. Adding null to a total crashes the program. Test containsKey first, or test the result against null.
-- Two keys in the same bucket is normal, not a bug. The table must keep both.
+- 2 keys in the same bucket is normal, not a bug. The table must keep both.
 - A HashMap does not keep its keys in the order you added them. Never depend on that order.

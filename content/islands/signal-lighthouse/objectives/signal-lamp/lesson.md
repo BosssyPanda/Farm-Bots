@@ -1,6 +1,6 @@
 # Signal Lamp
 
-The lamp has to decide when to shine. The farm calls your five methods with every kind of input, true and false.
+The lamp has to decide when to shine. The farm calls your 5 methods with every kind of input, true and false.
 
 - nand(a, b): false only when both are true.
 - nor(a, b): true only when both are false.
@@ -20,7 +20,7 @@ The lamp decides with logic. Every choice a computer makes, and every sum it add
 
 ### Explain
 
-A **logic gate** takes one or two inputs that are 1 or 0 (true or false) and gives one output. A **truth table** lists the output for every row of inputs. There are seven standard gates:
+A **logic gate** takes 1 or 2 inputs that are 1 or 0 (true or false) and gives one output. A **truth table** lists the output for every row of inputs. There are 7 standard gates:
 
 | Inputs (a b) | AND | OR | NAND | NOR | XOR | XNOR |
 |---|---|---|---|---|---|---|

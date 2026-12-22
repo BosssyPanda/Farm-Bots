@@ -1,6 +1,6 @@
 // The farm calls this file. You do not change it.
 public class Strategy {
-    // Two carts, first and second, make the same list of moves.
+    // 2 carts, first and second, make the same list of moves.
     // carts[i] is 0 for the first cart and anything else for the second.
     // A positive steps[i] winds the cart forward; a negative one winds it back by -steps[i].
     public int[] wind(int[] carts, int[] steps) {

@@ -15,8 +15,8 @@
   ],
   "roots": [],
   "hints": [
-    "Seed i is a point at (xs[i], ys[i]) and carries the label labels[i]. You need two things: how far apart two points are, and which known seeds are closest to the new one. A squared distance needs only subtraction and multiplication, so there is no square root.",
-    "In distance, subtract the x values and the y values, multiply each difference by itself and add the two results. In classify, repeat k times: scan every seed that is not used yet, remember the nearest one (a strict less-than keeps the lower index on a tie), mark it used and add its label to a running total. Return 1 when more than half of the k labels are 1.",
+    "Seed i is a point at (xs[i], ys[i]) and carries the label labels[i]. You need 2 things: how far apart 2 points are, and which known seeds are closest to the new one. A squared distance needs only subtraction and multiplication, so there is no square root.",
+    "In distance, subtract the x values and the y values, multiply each difference by itself and add the 2 results. In classify, repeat k times: scan every seed that is not used yet, remember the nearest one (a strict less-than keeps the lower index on a tie), mark it used and add its label to a running total. Return 1 when more than half of the k labels are 1.",
     "public int classify(int[] xs, int[] ys, int[] labels, int qx, int qy, int k) {\n    boolean[] used = new boolean[xs.length];\n    int ones = 0;\n    for (int round = 0; round < k; round++) {\n        int best = -1;\n        for (int i = 0; i < xs.length; i++) {\n            if (!used[i] && (best == -1 || distance(xs[i], ys[i], qx, qy) < ________)) {\n                best = i;\n            }\n        }\n        used[best] = true;\n        ones = ones + ________;\n    }\n    if (________) {\n        return 1;\n    }\n    return 0;\n}"
   ],
   "starter": { "fails": "distance-right" },

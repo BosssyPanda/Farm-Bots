@@ -1,6 +1,6 @@
 public class Strategy {
     // For each point, return the index of the nearest centre (smallest difference, ignoring the sign).
-    // When two centres are equally near, the lower index wins. assign({1, 9, 5}, {0, 10}) is {0, 1, 0}.
+    // When 2 centres are equally near, the lower index wins. assign({1, 9, 5}, {0, 10}) is {0, 1, 0}.
     public int[] assign(int[] points, int[] centres) {
         return new int[0];
     }

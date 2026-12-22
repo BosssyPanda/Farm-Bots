@@ -1,6 +1,6 @@
 # Guard the Gate
 
-Bossy puts three guards on the mill's order form. The farm calls your three methods with many texts.
+Bossy puts 3 guards on the mill's order form. The farm calls your 3 methods with many texts.
 
 - validName: return true when the name has 3 to 12 characters and every one is a letter (A-Z or a-z) or a digit. validName("abc") is true; validName("ab") is false; validName("red barn") is false, because of the space.
 - escape: return the text made safe to show on a page. Replace `&` with `&amp;`, `<` with `&lt;`, `>` with `&gt;`, `"` with `&quot;` and `'` with `&#39;`. Each character of the input is replaced once, so an `&` that your method writes is never replaced again. `escape("<b>")` is `"&lt;b&gt;"`; `escape("&lt;")` is `"&amp;lt;"`.
@@ -21,7 +21,7 @@ A **countermeasure** is a step that blocks or limits an attack. Some of the main
 - **Input validation**: check every input before the program uses it. An **allow-list**, also called a **whitelist**, says what is permitted (letters and digits only) and rejects everything else. A **block-list**, also called a **blacklist**, says what is banned and lets the rest through. The allow-list is safer, because attackers are good at finding marks nobody thought to ban.
 - **Output encoding**: change special characters so a page shows them as text instead of running them. A script tag turns into harmless words, because `<` becomes `&lt;`. This is called escaping.
 - **Password rules**: a minimum length and a mix of capital letters, small letters and digits make guessing harder.
-- **Multi-factor authentication**: a login needs two or more proofs, such as a password plus a code from a phone.
+- **Multi-factor authentication**: a login needs 2 or more proofs, such as a password plus a code from a phone.
 
 One line each for other defences:
 
@@ -82,4 +82,4 @@ The check lists what is allowed (digits) and rejects the rest. It does not try t
 
 - Replace `&` first when you chain replace calls, or the `&` in `&lt;` gets replaced again. A character loop avoids this, because each character is handled once.
 - An allow-list loop must return false at the first bad character, and true only after the whole loop.
-- A password needs all three kinds of character, so use three separate flags, not one.
+- A password needs all 3 kinds of character, so use 3 separate flags, not one.

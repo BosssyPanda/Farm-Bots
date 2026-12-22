@@ -1,8 +1,8 @@
 # Panel Shop
 
-The panel shop cuts and paints panels. The farm calls two methods of Strategy, and Strategy builds your panels. Only Strategy.java is given. You write all three panel classes.
+The panel shop cuts and paints panels. The farm calls 2 methods of Strategy, and Strategy builds your panels. Only Strategy.java is given. You write all 3 panel classes.
 
-- Panel (Panel.java) is an abstract class. It has an abstract method area(). It has two ordinary methods that every panel shares. paintCost() is area() * 3 + 5: 3 coins for each unit of area and a 5-coin setup fee. A panel with area 6 costs 23. bigger(Panel other) is true when this panel's area is larger than the other panel's area. Equal areas give false.
+- Panel (Panel.java) is an abstract class. It has an abstract method area(). It has 2 ordinary methods that every panel shares. paintCost() is area() * 3 + 5: 3 coins for each unit of area and a 5-coin setup fee. A panel with area 6 costs 23. bigger(Panel other) is true when this panel's area is larger than the other panel's area. Equal areas give false.
 - RectPanel (RectPanel.java): constructor RectPanel(int width, int height). Its area is width * height.
 - SquarePanel (SquarePanel.java): constructor SquarePanel(int side). Its area is side * side.
 - cost builds a rectangle or a square and returns its paintCost. firstBigger asks whether a rectangle is bigger than a square.

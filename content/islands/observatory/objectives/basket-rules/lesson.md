@@ -1,10 +1,10 @@
 # Basket Rules
 
-Each row of baskets is one market basket: the item numbers in it, from 1 to 6, with no repeats inside a basket. The farm calls two methods with two different items a and b.
+Each row of baskets is one market basket: the item numbers in it, from 1 to 6, with no repeats inside a basket. The farm calls 2 methods with 2 different items a and b.
 
 - together: return how many baskets hold both item a and item b.
 - confidence: look at the baskets that hold a. Return the percentage of them that also hold b, as a whole number with the fraction dropped: together * 100 / (baskets that hold a). At least one basket holds a.
-- Example with baskets {{1, 2}, {1, 3}, {1, 2, 3}, {2}}: together(baskets, 1, 2) is 2. Three baskets hold item 1 and two of them hold item 2, so confidence(baskets, 1, 2) is 66.
+- Example with baskets {{1, 2}, {1, 3}, {1, 2, 3}, {2}}: together(baskets, 1, 2) is 2. 3 baskets hold item 1 and 2 of them hold item 2, so confidence(baskets, 1, 2) is 66.
 
 The starter returns 0 from both methods.
 
@@ -18,7 +18,7 @@ The market sells many things at once. Bossy wants to know which goods people buy
 
 **Association rule mining** looks through many records for rules of the form "if a is there, then often b is there too". Each record is a basket of items.
 
-Two numbers describe a rule:
+2 numbers describe a rule:
 
 - **Support** is how often the items appear together. It is the count of baskets that hold both, or that count as a share of all baskets.
 - **Confidence** is how often b is there when a is there. It is the baskets with both, divided by the baskets with a.
@@ -69,7 +69,7 @@ item 3 is in 3 baskets
 | {3} | no | no | yes |
 | Total | 2 | 4 | 3 |
 
-The outer loop takes one item at a time. For that item, the inner loops look at every basket and every place in it. Items do not repeat inside a basket, so each basket adds at most 1 to the total. Counting one item is the first step toward counting two items together.
+The outer loop takes one item at a time. For that item, the inner loops look at every basket and every place in it. Items do not repeat inside a basket, so each basket adds at most 1 to the total. Counting one item is the first step toward counting 2 items together.
 
 ### Watch out
 - Test the item against every entry of the row. A basket that holds the item in its last place still holds it.

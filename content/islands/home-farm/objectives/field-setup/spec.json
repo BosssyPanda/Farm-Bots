@@ -17,8 +17,8 @@
   ],
   "roots": [],
   "hints": [
-    "Read the briefing again and list the three small costs: fence, seed and gate. Each one needs only the width and the height. None of them needs the answer of another, so you can solve them in any order.",
-    "Solve each part on its own, one method at a time. Then let setupCost call the other three methods and add what they return. The fence length, 2 * (width + height), is used by two parts.",
+    "Read the briefing again and list the 3 small costs: fence, seed and gate. Each one needs only the width and the height. None of them needs the answer of another, so you can solve them in any order.",
+    "Solve each part on its own, one method at a time. Then let setupCost call the other 3 methods and add what they return. The fence length, 2 * (width + height), is used by 2 parts.",
     "public int gateCost(int width, int height) {\n    if (2 * (width + height) > ________) {\n        return ________;\n    }\n    return 10;\n}\n\npublic int setupCost(int width, int height) {\n    return fenceCost(width, height) + ________ + gateCost(width, height);\n}"
   ],
   "starter": { "fails": "fence-right" },

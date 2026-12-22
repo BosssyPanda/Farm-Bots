@@ -1,6 +1,6 @@
 # Count the Steps
 
-The market grows every season, and Bossy wants to know which jobs will still be quick with a million items. The farm calls your three methods with n from 1 to 1,000,000. Each returns the exact worst-case number of checks (the most checks the code can make) that piece of code makes for n items.
+The market grows every season, and Bossy wants to know which jobs will still be quick with a million items. The farm calls your 3 methods with n from 1 to 1,000,000. Each returns the exact worst-case number of checks (the most checks the code can make) that piece of code makes for n items.
 
 - scanChecks: one loop looks at every price once. scanChecks(5) is 5.
   `for (int i = 0; i < n; i++) { /* check price i */ }`
@@ -21,12 +21,12 @@ A stall with 20 items can use any method. A market with a million items cannot. 
 
 A stopwatch depends on the machine. Instead, **count the steps**: how many times the busiest line runs, as a formula in n, the number of items.
 
-**Big O notation** describes how that count grows when n grows. Two rules turn a formula into Big O:
+**Big O notation** describes how that count grows when n grows. 2 rules turn a formula into Big O:
 
 - Keep only the fastest-growing part. In n * n + 5 * n + 9, the n * n part wins for large n.
 - Drop constant multipliers. 3 * n and n grow the same way.
 
-These classes come up most. Steps are counted for three sizes of n.
+These classes come up most. Steps are counted for 3 sizes of n.
 
 | Class | Name | n = 10 | n = 100 | n = 1000 |
 |---|---|---|---|---|

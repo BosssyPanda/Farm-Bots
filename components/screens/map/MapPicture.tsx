@@ -5,7 +5,7 @@
  * plain CSS colour. No live 3D runs here, so the page costs no WebGL and keeps 60 fps on every laptop.
  *
  * Layers, back to front: sky, clouds, the path of stones, then each island (halo and ring under it, mist over
- * a closed one). The design frame is 1440 x 900 (mapPicture.ts); it is scaled to fit the world view and centred,
+ * a closed one). The design frame is 1440 x 900 (mapArt.ts); it is scaled to fit the world view and centred,
  * and the sky fills what is left. Everything that moves uses transform and opacity only:
  *   - each island bobs 4 to 5 px, the clouds drift (both stop under reduced motion),
  *   - the pointed island lifts 8 px and gets a ring (the old scene's lift and ring),
@@ -15,7 +15,7 @@
  */
 import { memo, type CSSProperties, type ReactElement } from "react";
 import type { IslandId } from "@/fixtures/engine/first-pass/types";
-import { CLOUDS, FRAME_H, FRAME_W, ISLAND_ART, MIST_BLOCKS, MISTS, pathStones } from "./mapPicture";
+import { CLOUDS, FRAME_H, FRAME_W, ISLAND_ART, MIST_BLOCKS, MISTS, pathStones } from "./mapArt";
 import styles from "./map.module.css";
 
 export interface MapPictureProps {

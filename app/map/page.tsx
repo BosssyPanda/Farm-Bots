@@ -36,7 +36,7 @@ function mapIslands(): readonly MapIslandFacts[] {
 
 export default function MapPage(): ReactElement {
   return (
-    <AppShell current="map" world barContent={<SaveNotices />}>
+    <AppShell current="map" world stage={false} barContent={<SaveNotices />}>
       <h1 className="sr-only">{MAP_COPY.heading}</h1>
       <WorldMapFromSave islands={mapIslands()} />
     </AppShell>

@@ -2,7 +2,7 @@
 /**
  * The World Map's screen: the picture of the 9 islands (MapPicture) and one DOM label per island in unlock
  * order over it, inside the AppShell's world view. The labels are placed from the picture's anchors
- * (mapPicture.ts, pictureAnchors) in the box a ResizeObserver measures. The island under the pointer, else
+ * (mapArt.ts, pictureAnchors) in the box a ResizeObserver measures. The island under the pointer, else
  * the one with keyboard focus, is "chosen": the picture lifts and rings it, and the cockpit store keeps it
  * (selectMapHighlight); leaving the map clears it. A click on an open island glides the camera half way to
  * it (the others sink back, the other labels fade) and opens its page after GLIDE_MS; a second click goes
@@ -19,7 +19,7 @@ import { WorldView } from "../WorldView";
 import { MAP_COPY } from "./copy";
 import { IslandMapLabel, type Highlight, type MapIsland } from "./IslandMapLabel";
 import { MapPicture } from "./MapPicture";
-import { GLIDE_MS, pictureAnchors } from "./mapPicture";
+import { GLIDE_MS, pictureAnchors } from "./mapArt";
 import styles from "./map.module.css";
 import { placeLabel, type LabelPosition } from "./placeLabel";
 import { useElementSize, type ElementSize } from "./useElementSize";
@@ -76,11 +76,15 @@ export function WorldMapScreen({ islands, suggested }: WorldMapScreenProps): Rea
       const href = `/island/${id}`;
       if (reduced || glideTimer.current !== null) {
         if (glideTimer.current !== null) clearTimeout(glideTimer.current);
+        glideTimer.current = null;
         router.push(href);
         return;
       }
       setGliding(id);
-      glideTimer.current = setTimeout(() => router.push(href), GLIDE_MS);
+      glideTimer.current = setTimeout(() => {
+        glideTimer.current = null;
+        router.push(href);
+      }, GLIDE_MS);
     },
     [reduced, router],
   );

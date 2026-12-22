@@ -241,7 +241,7 @@ export function createSqlFloor({ scene, materials, ledger = null, bossy = null, 
     content = null;
   }
 
-  function build(view, reduced) {
+  function build(view) {
     const tables = view.tables;
     const { scale, places } = layoutTables(tables, region);
     const hasMarks = tables.some((t) => t.marks.some((m) => m !== null));
@@ -494,7 +494,7 @@ export function createSqlFloor({ scene, materials, ledger = null, bossy = null, 
       }
       clearContent();
       previous = before;
-      content = build(view, reduced);
+      content = build(view);
       for (const table of content.tables) {
         const old = oldCells.get(table.name);
         if (old === undefined) continue;

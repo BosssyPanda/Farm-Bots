@@ -240,7 +240,9 @@ export function BlockyIsland(props: BlockyIslandProps): null {
   // A database task's picture (the screen writes it): the island's floor draws it and asks for frames while it plays.
   const sqlView = useSqlStage((state) => state.view);
   const reducedRef = useRef(reducedMotion);
-  reducedRef.current = reducedMotion;
+  useEffect(() => {
+    reducedRef.current = reducedMotion;
+  }, [reducedMotion]);
   useEffect(() => {
     if (runtime === null) return;
     runtime.showSql(sqlView, reducedRef.current);

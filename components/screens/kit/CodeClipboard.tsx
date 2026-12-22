@@ -219,7 +219,15 @@ export function CodeClipboard(props: CodeClipboardProps): ReactElement {
     ticked.current = resultTick;
     if (scroller === null || line === null || (text === shown.current && !again)) return;
     shown.current = text;
-    if (text !== "") reveal(scroller, line);
+    if (text === "") return;
+    reveal(scroller, line);
+    // A wrong Fill check: the first wrong blank's code line comes into view with its Not yet line when the paper has the room.
+    const wrongRow = scroller.querySelector('input[aria-invalid="true"]')?.closest("li") ?? null;
+    if (wrongRow === null) return;
+    const box = scroller.getBoundingClientRect();
+    const row = wrongRow.getBoundingClientRect();
+    const end = line.getBoundingClientRect();
+    if (row.top < box.top && end.bottom - row.top <= box.height) scroller.scrollTop += row.top - box.top;
   });
   return (
     <div className={cx(s.dock, folded && s["is-folded"])} onPointerEnter={reach} onFocus={reach}>

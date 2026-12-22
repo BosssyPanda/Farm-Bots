@@ -1,0 +1,50 @@
+{
+  "id": "B2.4.4/fill",
+  "kind": "fill",
+  "concept": "B2.4.4",
+  "title": "Split Into Two Pieces",
+  "wrapper": "none",
+  "goal": "The method pieces counts the pieces a hedge splits into. A hedge of 2 or less is 1 piece, and pieces(5) is 3. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "pieces",
+    "params": [
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      5
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "1"
+      ],
+      "wrong": [
+        {
+          "form": "0",
+          "reason": "0 would lose a piece. A hedge of 2 or less is still 1 piece."
+        }
+      ],
+      "otherwise": "A hedge of 2 or less is not split. Type how many pieces it is."
+    },
+    {
+      "accepted": [
+        "length - length / 2",
+        "length - (length / 2)",
+        "(length + 1) / 2"
+      ],
+      "wrong": [
+        {
+          "form": "length / 2",
+          "reason": "That is the left piece again. A hedge of 5 splits into 2 and 3: the right piece is length - length / 2."
+        }
+      ],
+      "otherwise": "The right piece is what is left after the left piece. Type length, a minus sign, then the left piece length / 2."
+    }
+  ]
+}

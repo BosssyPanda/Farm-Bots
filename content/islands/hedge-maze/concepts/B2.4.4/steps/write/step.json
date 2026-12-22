@@ -1,0 +1,65 @@
+{
+  "id": "B2.4.4/write",
+  "kind": "write",
+  "concept": "B2.4.4",
+  "title": "Cost of Both Pieces",
+  "wrapper": "none",
+  "goal": "The method trimCost returns the coins to trim a hedge. A hedge of 2 or less costs 1. A longer one costs 3 for the cut plus its 2 pieces. trimCost(5) is 9. Write the 1 line.",
+  "hints": [
+    "trimCost(5) is 3 for the cut, plus trimCost(2), plus trimCost(3). A hedge of 5 splits into 2 and 3.",
+    "Add 3 and 2 calls of trimCost: 1 for the left piece length / 2 and 1 for the right piece length - length / 2.",
+    "return 3 + trimCost(________) + trimCost(________);"
+  ],
+  "features": [],
+  "maxLines": 1,
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "trimCost",
+      "params": [
+        "int"
+      ],
+      "returns": "long",
+      "args": [
+        {
+          "kind": "int",
+          "min": 1,
+          "max": 60
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600,
+    "pinned": {
+      "1": {
+        "args": [
+          5
+        ]
+      }
+    }
+  },
+  "fakes": [
+    {
+      "name": "same-piece-twice",
+      "why": "Calls trimCost on length / 2 twice, so an odd hedge loses the extra tile of its right piece.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "one-piece-only",
+      "why": "Cuts only the left piece and forgets the right piece.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "forgets-the-cut",
+      "why": "Adds the 2 pieces but not the 3 coins for this cut.",
+      "fails": "matches-goal"
+    }
+  ]
+}

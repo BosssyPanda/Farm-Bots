@@ -1,0 +1,50 @@
+{
+  "id": "B2.4.5/predict",
+  "kind": "predict",
+  "concept": "B2.4.5",
+  "title": "Follow the Call Stack",
+  "wrapper": "none",
+  "goal": "The farm calls sumDoubles with 4. Each call adds its own 2 * n to the answer of the next smaller call.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "sumDoubles",
+    "params": [
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      4
+    ]
+  },
+  "question": {
+    "text": "What does sumDoubles(4) return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "8",
+        "value": 8,
+        "slip": "That is 2 * n alone. The last line also adds the answer of sumDoubles(3)."
+      },
+      {
+        "text": "30",
+        "value": 30,
+        "slip": "That is sumDoubles(5). Add 8, 6, 4 and 2, then stop at 0."
+      },
+      {
+        "text": "20",
+        "value": 20
+      },
+      {
+        "text": "12",
+        "value": 12,
+        "slip": "That is sumDoubles(3). sumDoubles(4) adds its own 2 * 4 to that answer."
+      }
+    ]
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "id": "B2.4.4/fix",
+  "kind": "fix",
+  "concept": "B2.4.4",
+  "title": "The Calls Never Stop",
+  "wrapper": "none",
+  "goal": "The method cuts returns how many cuts a hedge needs: cuts(5) is 2, and a hedge of 2 or less needs 0. For most lengths the calls never stop. It has 1 bug. Find it and fix it.",
+  "symptom": "The run stops with an error: too many calls are waiting on the call stack, a stack overflow.",
+  "hints": [
+    "Trace cuts(3). It splits into a piece of 1 and a piece of 2. What does cuts(1) do at the if?",
+    "The base case tests for a length of exactly 2. A piece of 1 never matches it, so it splits again and again. Test for 2 or less.",
+    "if (length ________ 2) {"
+  ],
+  "bugLines": [
+    3
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "cuts",
+      "params": [
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int",
+          "min": 3,
+          "max": 40
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600,
+    "pinned": {
+      "1": {
+        "args": [
+          5
+        ]
+      }
+    }
+  },
+  "fakes": [
+    {
+      "name": "equals-one",
+      "why": "Tests for a length of 1, so a piece of 2 is cut again and cuts(3) returns 2, not 1.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "flipped-sign",
+      "why": "Tests for 2 or more, so every long hedge returns 0 and pieces of 1 are cut forever.",
+      "fails": "matches-goal"
+    }
+  ]
+}

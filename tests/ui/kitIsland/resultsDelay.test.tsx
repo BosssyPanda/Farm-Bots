@@ -37,6 +37,8 @@ vi.mock("@/lib/ui/run/kit", async (importOriginal) => (await import("../lib/kitM
 vi.mock("@monaco-editor/react", () => ({ loader: { config: vi.fn(), init: vi.fn(() => new Promise(() => undefined)) } }));
 
 const JUST_BEFORE_MS = 2790;
+/** Longer than the level sign needs to fill its bar and bounce (useXpDisplay). */
+const SIGN_SETTLES_MS = 2000;
 const props = { params: Promise.resolve({ id: "home-farm" }), searchParams: Promise.resolve({}) };
 const phase = () => selectSessionPhase(useSessionStore.getState());
 const clipboard = () => screen.getByRole("complementary", { name: "Strategy.java" });
@@ -47,6 +49,14 @@ function plankButton(): HTMLElement {
   const slot = document.querySelector<HTMLElement>('[data-kit-part="run"]');
   if (slot === null) throw new Error("the Run plank is not on the page");
   return within(slot).getByRole("button");
+}
+
+/** The level sign's name (level and XP) and the coins sign's words. */
+function signs(): readonly (string | null)[] {
+  const level = document.querySelector('[data-kit-part="level"]');
+  const coins = document.querySelector('[data-kit-part="coins"]');
+  if (level === null || coins === null) throw new Error("the signs are not on the page");
+  return [level.getAttribute("aria-label"), coins.textContent];
 }
 
 afterEach(() => {
@@ -135,7 +145,7 @@ describe("the island kit screen holds the results card while a pass celebrates",
     stubShellGlobals();
   });
 
-  it("keeps the card closed and the plank busy for 2.8 s after the result, so Run cannot restart, then opens it", async () => {
+  it("keeps the card closed and takes no press for 2.8 s after the result, so Run cannot restart, then opens it", async () => {
     setMotionOverride("full");
     render(await DevIslandPage(props));
     await runToReplay();
@@ -144,7 +154,9 @@ describe("the island kit screen holds the results card while a pass celebrates",
     expect(within(clipboard()).getByRole("status")).toHaveTextContent(KIT_ISLAND_COPY.statusPassed);
     expect(resultsCard()).toHaveAttribute("inert");
     expect(plankButton()).toHaveAttribute("aria-disabled", "true");
-    expect(plankButton()).toHaveAttribute("data-state", "running");
+    // The last move is done, so the plank no longer says Running (design.md change 7).
+    expect(plankButton()).toHaveAttribute("data-state", "idle");
+    expect(plankButton()).toHaveTextContent(KIT_COPY.run);
     fireEvent.click(plankButton());
     fireEvent.keyDown(document.body, { key: "Enter", metaKey: true });
     fireEvent.keyDown(document.body, { key: "Enter", ctrlKey: true });
@@ -154,6 +166,20 @@ describe("the island kit screen holds the results card while a pass celebrates",
     act(() => vi.advanceTimersByTime(RESULTS_DELAY_MS - JUST_BEFORE_MS));
     expect(resultsCard()).not.toHaveAttribute("inert");
     expect(within(resultsCard()).getByText(KIT_ISLAND_COPY.linesOfCode)).toBeInTheDocument();
+  });
+
+  it("keeps the level, the XP and the coins on the signs until the island has shown the run", async () => {
+    setMotionOverride("full");
+    render(await DevIslandPage(props));
+    await waitFor(() => expect(plankButton()).toHaveAttribute("aria-disabled", "false"));
+    const before = signs();
+    await runToReplay();
+    expect(getFixtureKit().saveStore.getSnapshot().save?.progress.objectives["first-sprout"]?.status).toBe("passed");
+    act(() => vi.advanceTimersByTime(SIGN_SETTLES_MS));
+    expect(signs()).toEqual(before);
+    endReplay();
+    act(() => vi.advanceTimersByTime(SIGN_SETTLES_MS));
+    expect(signs()).not.toEqual(before);
   });
 
   it("opens the card at once under reduced motion", async () => {

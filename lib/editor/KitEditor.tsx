@@ -385,7 +385,7 @@ export function KitEditor(props: KitEditorProps): ReactElement {
     const element = input.current;
     if (caretAtEnd && element !== null) element.setSelectionRange(element.value.length, element.value.length);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only when a document opens, never while the player types
-  }, [documentKey, caretAtEnd]);
+  }, [props.documentKey, caretAtEnd]);
 
   // A focus on the area itself (a click on its padding) goes on to the textarea, which takes the typing.
   const onFocus = (event: FocusEvent<HTMLDivElement>): void => {

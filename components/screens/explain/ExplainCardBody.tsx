@@ -13,7 +13,7 @@ import { TextBody } from "./LessonText";
 import { useSheetHead } from "./SheetHead";
 import styles from "./lesson.module.css";
 
-const WORDS = { lesson: "Full lesson", task: "Full task", tryAgain: "Try again" } as const;
+const WORDS = { lessonTab: "Lesson", lesson: "Full lesson", task: "Full task", tryAgain: "Try again" } as const;
 
 /** Whether the card of this topic gets tabs (the clipboard reserves the head's slot for them). */
 export function cardHasTabs(topic: string, taskId: string | null, hasOwn = false): boolean {
@@ -103,7 +103,7 @@ export function ExplainCardBody({ card, onAllSteps = null, taskId = null, own = 
   const task = useText("tasks", taskOn ? taskId : null);
   const tabs: { readonly id: Tab; readonly label: string }[] = [];
   if (own !== null) tabs.push({ id: "own", label: own.title });
-  tabs.push({ id: "sheet", label: card.title });
+  tabs.push({ id: "sheet", label: own !== null && !lessonOn ? WORDS.lessonTab : card.title });
   if (lessonOn) tabs.push({ id: "lesson", label: WORDS.lesson });
   if (taskOn) tabs.push({ id: "task", label: WORDS.task });
   const base = `${card.topic}-tab`;

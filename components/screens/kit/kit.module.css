@@ -823,6 +823,7 @@
 /* ---- Results card ------------------------------------------------------------------- */
 
 .results {
+  z-index: 6;
   position: absolute;
   left: 50%;
   bottom: 24px;
@@ -1085,7 +1086,7 @@
 .kicker { color: #FFF6E3; text-shadow: 0 1px 0 rgba(43, 29, 20, 0.6); }
 
 /* the objective is a paper work ticket on one string */
-.chip-objective { background: #FAF4E6; border-radius: 3px; box-shadow: 0 4px 0 #2B1D14; color: #2B1D14; text-shadow: none; padding: 0 5px 0 12px; transform: rotate(0.6deg); transform-origin: 50% -24px; }
+.chip-objective { z-index: 4; background: #FAF4E6; border-radius: 3px; box-shadow: 0 4px 0 #2B1D14; color: #2B1D14; text-shadow: none; padding: 0 5px 0 12px; transform: rotate(0.6deg); transform-origin: 50% -24px; }
 .top .chip-objective::before { left: 50%; width: 2px; margin-left: -1px; }
 .top .chip-objective::after { display: none; }
 .objective-text { font-weight: 600; font-size: calc(16px * var(--ts)); }
@@ -1657,7 +1658,7 @@
    Two small wooden tags on rope, hung inside the island sign's own box (.island-slot), so no other sign moves: under the
    sign from 1280 px up; below that the work ticket hangs under the sign, so the tags sit to its right on the sign's row.
    Wood, ink and cream of the kit, hard edges, no blur. The open Menu is a small wooden board with three planks. */
-.island-slot { position: relative; z-index: 3; flex: none; }
+.island-slot { position: relative; z-index: 5; flex: none; }
 .menu-tags { --rope-h: 16px; position: absolute; left: 14px; top: calc(100% + 20px); }
 .menu-row { display: flex; gap: 14px; }
 .menu-tag {

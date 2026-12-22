@@ -63,7 +63,7 @@ describe("a beginner's help in a challenge (founder 2026-12-22)", () => {
   it("opens the challenge's own New code card by itself, once; Got it closes it and it does not open again", async () => {
     const { rerender } = await render();
     expect(await screen.findByRole("tab", { name: "New code" })).toHaveAttribute("aria-selected", "true");
-    expect(screen.getByText("% gives what is left over after dividing.")).toBeTruthy();
+    expect(screen.getByText("17 % 5 is 2. % gives what is left over after dividing.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Got it" }));
     expect(screen.queryByRole("tab", { name: "New code" })).toBeNull();
     rerender(<><Probe />{await page()}</>);

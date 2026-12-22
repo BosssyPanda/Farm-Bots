@@ -4,9 +4,11 @@
  * Wheel: 1 notch or 1 trackpad swipe, up-down or sideways, is exactly 1 flight. The trackpad's run-out keeps firing wheel
  * events for about a second, so after a flight is asked the wheel is deaf until the flight has ended AND the wheel
  * was quiet for WHEEL_QUIET_MS (every wheel event, heard or not, restarts that quiet time).
- * Keys: Right and Down go to the next island, Left and Up back; never while a text field has the focus.
+ * Keys: Right and Down go to the next island, Left and Up back, 1 to 9 go straight to that island, Enter plays the island on show
+ * (onPlay); never while a text field has the focus. No key works twice: a held key (repeat) is ignored, and Enter is left to
+ * whatever has the focus when that is a button, link or field (it presses itself), so the Play link and the Enter key never both fire.
  */
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useMapView, type MapWay } from "@/lib/stores/mapView";
 
 export const WHEEL_QUIET_MS = 150;
@@ -27,7 +29,19 @@ export function wheelWay(deltaX: number, deltaY: number): MapWay | null {
 
 const KEY_WAY: Readonly<Record<string, MapWay>> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
 
-export function useMapSteering(): void {
+const NATIVE_ENTER = "a, button, input, select, textarea, summary, [role='button'], [role='link'], [role='tab'], [role='menuitem'], [contenteditable]:not([contenteditable='false'])";
+
+/** The island of a digit key "1" to "9" among `order`, or null. */
+export function digitIsland<T>(key: string, order: ReadonlyArray<T>): T | null {
+  if (!/^[1-9]$/.test(key)) return null;
+  return order[Number(key) - 1] ?? null;
+}
+
+export function useMapSteering(onPlay: () => void): void {
+  const play = useRef(onPlay);
+  useEffect(() => {
+    play.current = onPlay;
+  });
   useEffect(() => {
     let deaf = false;
     let lastWheel = Number.NEGATIVE_INFINITY;
@@ -50,12 +64,25 @@ export function useMapSteering(): void {
       step(way);
     };
     const onKey = (event: KeyboardEvent): void => {
-      const way = KEY_WAY[event.key];
-      if (way === undefined || event.repeat || event.defaultPrevented) return;
+      if (event.repeat || event.defaultPrevented) return;
       if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
       if (isIn(event.target, TEXT_FIELD)) return;
-      const { phase, step } = useMapView.getState();
+      const { phase, step, goTo, order } = useMapView.getState();
       if (phase === "entering") return;
+      if (event.key === "Enter") {
+        if (isIn(event.target, NATIVE_ENTER)) return;
+        event.preventDefault();
+        play.current();
+        return;
+      }
+      const island = digitIsland(event.key, order);
+      if (island !== null) {
+        event.preventDefault();
+        goTo(island);
+        return;
+      }
+      const way = KEY_WAY[event.key];
+      if (way === undefined) return;
       event.preventDefault();
       step(way);
     };

@@ -45,6 +45,18 @@ function swingVariants(reduced: boolean) {
   };
 }
 
+/** Play: the camera goes down into the island and its page opens at once. Shared by the Play link and the Enter key. */
+export function usePlayIsland(): (id: string) => void {
+  const router = useRouter();
+  const enter = useMapView((state) => state.enter);
+  return (id) => {
+    // A quick click on a sign that is leaving would open the island just left: only the sign at rest plays.
+    if (useMapView.getState().phase !== "here") return;
+    enter();
+    router.push(`/island/${id}`);
+  };
+}
+
 export interface IslandSignProps {
   readonly island: MapIsland;
   /** The island's place in the unlock order, 0 to 8. */
@@ -56,17 +68,13 @@ export interface IslandSignProps {
 }
 
 export function IslandSign({ island, index, suggested, way, reduced }: IslandSignProps): ReactElement {
-  const router = useRouter();
-  const enter = useMapView((state) => state.enter);
+  const playIsland = usePlayIsland();
   const closed = isClosed(island);
   const href = `/island/${island.id}`;
   const play = (event: MouseEvent<HTMLAnchorElement>): void => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    // A quick click on a sign that is leaving would open the island just left: only the sign at rest plays.
-    if (useMapView.getState().phase !== "here") return;
-    enter();
-    router.push(href);
+    playIsland(island.id);
   };
   const progress = island.done === null ? null : conceptsDoneText(island.done, island.total);
   return (

@@ -21,10 +21,10 @@ A long message does not travel as 1 piece. If it did, 1 slow route or 1 lost pie
 **Packet switching** sends data across a network as small units called **packets**. It works in 3 steps.
 
 - **Segmenting:** the data is cut into packets of a fixed size. The last packet may be shorter.
-- **Routing header:** each packet gets a header of control information. It holds the destination address, the source address and the sequence number. The header travels with its packet, so each packet is sent independently and can take its own route.
+- **Routing header:** each packet gets a header of control information. It holds the destination address, the source address and the sequence number. The header is control information: data about the packet, not part of the message. It travels with its packet, so each packet is sent independently and can take its own route.
 - **Reassembly:** at the destination the packets are put in order by sequence number. Packets often arrive out of order. If one never arrives, the destination asks for that packet alone to be sent again.
 
-Two kinds of device move packets.
+2 kinds of device move packets.
 
 - A **switch** connects the devices inside 1 local network. It reads the address of the device on each packet and forwards it only to the port of that device.
 - A **router** connects different networks. It reads the destination address in the header and chooses the next link on the way to that network.

@@ -4,7 +4,7 @@
   "concept": "A2.3.1",
   "title": "Find the Port",
   "wrapper": "none",
-  "goal": "The method natPort acts as a router that hides hosts behind 1 public address. The farm calls it with hosts {12, 7, 30, 19} and host 30.",
+  "goal": "The method natPort acts as a router that hides hosts behind 1 public address. A port is a number that sends replies back. The farm calls it with hosts {12, 7, 30, 19} and host 30.",
   "field": {
     "width": 5,
     "height": 1

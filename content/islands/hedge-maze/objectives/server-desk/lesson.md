@@ -27,12 +27,12 @@ A **server** is a computer that answers requests. The computers that ask are **c
 - **Proxy server:** sits between users and the internet. It passes requests on, keeps copies of popular pages and can block sites.
 - **Web server:** stores the pages of a website and sends them to any browser that asks.
 
-Four factors decide whether a server fits its job.
+4 factors decide whether a server fits its job.
 
 - **Function:** does the server do the job that the network needs?
 - **Scalability:** how well the service copes when requests grow. A group of servers that share the load scales better than 1 server.
 - **Reliability:** how often the service works when it is needed. A spare server or a copy of the data keeps the service running when 1 server fails.
-- **Security:** who may reach the server and what they may do. A server holds the data of many users, so it needs passwords, updates and a firewall.
+- **Security:** who may reach the server and what they may do. A server holds the data of many users, so it needs passwords, updates and a firewall, a filter that blocks unwanted traffic.
 
 ### Worked example
 

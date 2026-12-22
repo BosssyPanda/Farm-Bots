@@ -1,6 +1,7 @@
 {
   "id": "pick-the-cable",
   "title": "Pick the Cable",
+  "goal": "Fade the signal and choose the best cable.",
   "ib": {
     "primary": "A2.3.2",
     "subskills": [

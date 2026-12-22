@@ -2,7 +2,7 @@
   "id": "A2.3.1/tweak",
   "kind": "tweak",
   "concept": "A2.3.1",
-  "title": "Time Left on a Lease",
+  "title": "Lease Time Left",
   "wrapper": "none",
   "goal": "The method leaseLeft should return how many minutes a dynamic address stays valid. It returns too many. Change 1 sign.",
   "hints": [

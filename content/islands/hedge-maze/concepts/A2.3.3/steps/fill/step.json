@@ -4,7 +4,7 @@
   "concept": "A2.3.3",
   "title": "Put Data in Place",
   "wrapper": "none",
-  "goal": "The method payloadAt rebuilds a message from packets. Fill the blanks: the list that gives the place of each packet, the list that holds its data and the place to read.",
+  "goal": "The method payloadAt rebuilds a message from packets. Fill the blanks: the list of places, the list of data and the place to read.",
   "field": {
     "width": 5,
     "height": 1

@@ -1,6 +1,7 @@
 {
   "id": "split-the-network",
   "title": "Split the Network",
+  "goal": "Cut the network and count who hears a broadcast.",
   "ib": {
     "primary": "A2.2.4",
     "subskills": [
@@ -47,7 +48,7 @@
   "roots": [],
   "hints": [
     "For subnetOf, divide the address by the block size: the whole number you get is the block. For broadcastReach, look at every device d. It gets the message when it is not the sender and its segment equals the sender's segment.",
-    "segmentSize counts the devices whose segment equals wanted: keep a count that starts at 0 and add 1 for each match. broadcastReach is the same count for the sender's own segment, without the sender itself.",
+    "segmentSize counts the devices whose segment equals wanted. Keep a count that starts at 0 and add 1 for each match. broadcastReach is the same count for the sender's own segment, without the sender itself.",
     "public int broadcastReach(int[] segment, int sender) {\n    int reached = 0;\n    for (int d = 0; d < segment.length; d++) {\n        if (d != ________ && segment[d] == segment[________]) {\n            reached++;\n        }\n    }\n    return reached;\n}"
   ],
   "starter": {

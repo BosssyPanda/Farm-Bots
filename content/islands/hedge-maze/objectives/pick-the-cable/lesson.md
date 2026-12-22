@@ -97,6 +97,8 @@ medium 1 scores 12
 
 Medium 0 scores 3 * 5 + 1 * 2 + 2 * 4 = 25. Medium 1 scores 3 * 2 + 1 * 4 + 2 * 1 = 12. The weights show what the farm cares about. A farm that cares most about the first factor picks medium 0.
 
+bestMedium returns the number of the medium, not its total. Keep 2 variables: bestTotal and best. When the total of medium m is more than bestTotal, set best = m and bestTotal = total.
+
 ### Watch out
 
 - There is no best medium for every job. The answer depends on which factors matter most.

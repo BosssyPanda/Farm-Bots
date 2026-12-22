@@ -1,6 +1,7 @@
 {
   "id": "route-planner",
   "title": "Route Planner",
+  "goal": "Choose routes and count the table entries.",
   "ib": {
     "primary": "A2.3.4",
     "subskills": [
@@ -56,7 +57,7 @@
   ],
   "roots": [],
   "hints": [
-    "staticCost looks at 1 route only: when up[fixed] is 1, return costs[fixed], else -1. dynamicCost looks at every route: it skips a route that is down and keeps the lowest cost that it has seen.",
+    "staticCost looks at 1 route only: when up[fixed] is 1, return costs[fixed], else -1. dynamicCost looks at every route. It skips a route that is down and keeps the lowest cost that it has seen.",
     "Start dynamicCost with best set to -1, which means none yet. A route that works becomes the new best when best is -1 or when its cost is lower. routersInformed counts the hops that are at most rounds. entriesToSet is routers * (routers - 1).",
     "public int staticCost(int[] costs, int fixed, int[] up) {\n    if (up[fixed] == ________) {\n        return costs[________];\n    }\n    return -1;\n}"
   ],

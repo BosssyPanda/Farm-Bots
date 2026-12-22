@@ -1,6 +1,7 @@
 {
   "id": "packet-post",
   "title": "Packet Post",
+  "goal": "Cut a message into packets and rebuild it.",
   "ib": {
     "primary": "A2.3.3",
     "subskills": [

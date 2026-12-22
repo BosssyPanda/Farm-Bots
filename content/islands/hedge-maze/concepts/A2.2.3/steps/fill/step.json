@@ -43,7 +43,7 @@
       "wrong": [
         {
           "form": "/",
-          "reason": "/ is true for any share above 0, so share always grows. The leftover of a division comes from %."
+          "reason": "/ gives the share, not the leftover. The leftover of a division comes from %."
         }
       ],
       "otherwise": "The leftover requests are what a division cannot share out. Which sign gives the leftover?"

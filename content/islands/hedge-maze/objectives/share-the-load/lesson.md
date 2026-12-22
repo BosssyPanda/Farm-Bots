@@ -2,7 +2,7 @@
 
 The farm office must decide how its machines work together. In a client-server model, 1 machine, the server, answers every request. In a peer-to-peer model, every machine is a peer and the requests are shared out. The farm calls 3 methods with its own numbers and checks what each returns.
 
-- busiestLoad: machine 0 is the server, and machines is the number of machines. When peerToPeer is false, the server answers all requests: return requests. When it is true, the peers share the requests as equally as they can: return how many the busiest peer answers.
+- busiestLoad: machine 0 is the server, and machines is the number of machines. When peerToPeer is false, the server answers all requests: return requests. When it is true, the peers share the requests as equally as they can. Return how many the busiest peer answers.
 - stillWorks: up[m] is 1 when machine m works and 0 when it is down. A client-server service works only when machine 0 is up. A peer-to-peer service works when at least 1 machine is up. Return true when the service works.
 - loadGap: return how many more requests the server answers than the busiest peer.
 
@@ -18,7 +18,7 @@ Bossy must choose how the farm's machines work together. The choice decides whic
 
 ### Explain
 
-A **networking model** describes how computers share work on a network. Two models matter.
+A **networking model** describes how computers share work on a network. 2 models matter.
 
 - **Client-server:** 1 or more servers hold the data and answer requests. The **clients** only ask. Clients do not answer each other.
 - **Peer-to-peer (P2P):** every machine is a **peer**. Each peer is both client and server, so peers hold data and answer each other directly.

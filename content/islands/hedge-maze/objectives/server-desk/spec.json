@@ -1,6 +1,7 @@
 {
   "id": "server-desk",
   "title": "Server Desk",
+  "goal": "Answer names, lend addresses, plan servers.",
   "ib": {
     "primary": "A2.2.2",
     "subskills": [

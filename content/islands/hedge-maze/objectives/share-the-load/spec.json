@@ -1,6 +1,7 @@
 {
   "id": "share-the-load",
   "title": "Share the Load",
+  "goal": "Compare how 2 models share the requests.",
   "ib": {
     "primary": "A2.2.3",
     "subskills": [

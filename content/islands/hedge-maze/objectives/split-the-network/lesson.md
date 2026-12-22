@@ -27,7 +27,7 @@ The office network is 1 big space. Every broadcast reaches every device, and a v
 There are 3 ways to segment, and each has its own role.
 
 - **Segmenting** is the general idea: splitting the network with separate switches, routers or firewalls.
-- **Subnetting** divides a range of IP addresses into smaller ranges, called **subnets**. Each subnet is its own segment. A router carries traffic between subnets. In the farm model, address / blockSize gives the subnet.
+- **Subnetting** divides a range of IP addresses into smaller ranges, called **subnets**. Each subnet is its own segment. A router carries traffic between subnets. In the farm model, address / blockSize gives the subnet. A broadcast stays inside its subnet, so each subnet carries less traffic.
 - A **virtual local area network (VLAN)** is a segment made in switch software. Devices in different rooms can share 1 VLAN. A device moves to another VLAN by changing a setting, not a cable. Each device carries a VLAN number, like segment[d] in the code.
 
 ### Worked example

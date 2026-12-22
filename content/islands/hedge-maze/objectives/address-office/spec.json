@@ -1,6 +1,7 @@
 {
   "id": "address-office",
   "title": "Address Office",
+  "goal": "Sort addresses, count them and map NAT ports.",
   "ib": {
     "primary": "A2.3.1",
     "subskills": [

@@ -4,7 +4,7 @@
   "concept": "A2.2.4",
   "title": "Send a Broadcast",
   "wrapper": "strategy-body",
-  "goal": "8 devices stand on tiles 0 to 7 in 2 segments. Device 1 sends a broadcast. Watch Bossy plant wheat on each device that receives it. Bossy starts on (0, 0).",
+  "goal": "A segment is 1 part of a split network. Devices 0 to 7 sit in 2 segments. Device 1 sends a broadcast, a message to all it reaches. Bossy starts on (0, 0) and plants wheat on each receiver.",
   "field": {
     "width": 9,
     "height": 1

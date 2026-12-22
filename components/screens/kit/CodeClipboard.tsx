@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, type CSSProperties, type ReactElement, type ReactNode } from "react";
 import { cx } from "@/lib/ui/cx";
 import { ChevronIcon } from "./icons";
+import { FileTabs, tabId, type FileTabsProps } from "./FileTabs";
 import { hang, tokenizeLine } from "./highlight";
 import { KIT_COPY } from "./copy";
 import { PrintoutStrip, type PrintoutStripProps } from "./PrintoutStrip";
@@ -38,6 +39,8 @@ export interface CodeClipboardProps {
   readonly paperKey?: string;
   /** Counts the results shown on this paper: a change scrolls the result into view even when its words are the same as before. */
   readonly resultTick?: number;
+  /** One tab per file, for a task with several files; omitted or null for one file (the head names it, as before). */
+  readonly fileTabs?: Omit<FileTabsProps, "panelId" | "idBase"> | null;
 }
 
 function codeAreaClass(): string {
@@ -82,10 +85,15 @@ function CodeView({ code, label, marked }: { readonly code: string; readonly lab
 
 /** Bossy's clipboard: header, ruled code, status footer. It folds to a "Code" tab on the right edge. */
 export function CodeClipboard(props: CodeClipboardProps): ReactElement {
-  const { fileName, tag, code, status, markedLines = [], printout = null, folded, onFoldChange, editor = null, onReach, headNote = null, below = null, foot = null, paperKey, resultTick = 0 } = props;
+  const { fileName, tag, code, status, markedLines = [], printout = null, folded, onFoldChange, editor = null, onReach, headNote = null, below = null, foot = null, paperKey, resultTick = 0, fileTabs = null } = props;
   const reach = (): void => onReach?.();
   const cardId = useId();
   const titleId = `${cardId}-title`;
+  const panelId = `${cardId}-panel`;
+  const openIndex = fileTabs === null ? -1 : fileTabs.tabs.findIndex((tab) => tab.name === fileTabs.active);
+  const openTab = fileTabs === null ? undefined : fileTabs.tabs[openIndex];
+  if (fileTabs !== null && openTab === undefined) throw new RangeError(`the open tab "${fileTabs.active}" is not one of the files`);
+  const paper = editor ?? <CodeView code={code} label={fileName} marked={markedLines} />;
   const stack = useRef<HTMLDivElement | null>(null);
   const body = useRef<HTMLDivElement | null>(null);
   const result = useRef<HTMLDivElement | null>(null);
@@ -131,7 +139,8 @@ export function CodeClipboard(props: CodeClipboardProps): ReactElement {
   return (
     <div className={cx(s.dock, folded && s["is-folded"])} onPointerEnter={reach} onFocus={reach}>
       <div ref={stack} className={s.stack} style={fit.shift > 0 ? ({ "--stack-shift": `${-fit.shift}px` } as CSSProperties) : undefined}>
-      <aside id={cardId} className={cx(s.card, s.glass)} aria-labelledby={titleId} inert={folded} data-kit-part="card">
+      <aside id={cardId} className={cx(s.card, s.glass)} aria-labelledby={titleId} inert={folded} data-kit-part="card" data-tabs={fileTabs === null ? undefined : fileTabs.skin}>
+        {fileTabs !== null && <FileTabs {...fileTabs} panelId={panelId} idBase={`${cardId}-tab`} />}
         <div className={s["card-head"]}>
           <span className={s["card-dot"]} aria-hidden="true" />
           <h2 className={s["card-file"]} id={titleId}>{fileName}</h2>
@@ -142,7 +151,19 @@ export function CodeClipboard(props: CodeClipboardProps): ReactElement {
           </button>
         </div>
         <div ref={body} className={s["card-body"]}>
-        {editor ?? <CodeView code={code} label={fileName} marked={markedLines} />}
+        {fileTabs === null ? (
+          paper
+        ) : (
+          <div
+            id={panelId}
+            role="tabpanel"
+            aria-labelledby={tabId(`${cardId}-tab`, openIndex)}
+            className={s["file-panel"]}
+            data-readonly={openTab?.readOnly === true ? "true" : undefined}
+          >
+            {paper}
+          </div>
+        )}
         {below}
         {foot !== null ? <div ref={result} className={s["lesson-foot"]}>{foot}</div> : null}
         <div ref={foot === null ? result : undefined} hidden={foot !== null} className={cx(s["card-foot"], status.kind === "fail" && s["card-foot-fail"])}>

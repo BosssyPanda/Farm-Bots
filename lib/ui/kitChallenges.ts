@@ -14,22 +14,8 @@ import { kitChallengeOf, type KitChallenge } from "@/lib/ui/kit/challenge";
 /** Checked at load: a drifted file fails the first module that imports this one, with a ChallengeCatalogError. */
 const CATALOG: ChallengeCatalog = parseChallengeCatalog(challengesJson);
 
-/**
- * A challenge starts with a read-only file, which the kit's editor cannot lock yet. Only later islands have such
- * files (Harbor Warehouse and Clockwork Workshop today); the lock comes before those islands open in the kit.
- */
-export class ReadOnlyStarterError extends Error {
-  constructor(challengeId: string, fileName: string) {
-    super(`challenge "${challengeId}" starts with the read-only file "${fileName}", which the kit's editor cannot lock yet`);
-    this.name = "ReadOnlyStarterError";
-  }
-}
-
 function starterOf(challenge: Challenge): readonly PlayerFile[] {
-  return challenge.starter.map(({ name, content, readOnly }) => {
-    if (readOnly) throw new ReadOnlyStarterError(challenge.id, name);
-    return { name, content, readOnly };
-  });
+  return challenge.starter.map(({ name, content, readOnly }) => ({ name, content, readOnly }));
 }
 
 export function kitChallenges(islandId: IslandId): readonly KitChallenge[] {

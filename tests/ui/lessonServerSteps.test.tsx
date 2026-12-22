@@ -18,6 +18,7 @@ vi.mock("@/lib/ui/run/kit", async (importOriginal) => (await import("./lib/kitMo
 vi.mock("@monaco-editor/react", () => ({ loader: { config: vi.fn(), init: vi.fn(() => new Promise(() => undefined)) } }));
 
 const HOME_FARM = await islandLessons("home-farm");
+const CLOCKWORK = await islandLessons("clockwork-workshop");
 const homeFarmLesson = (concept: string): Lesson => HOME_FARM[concept] as Lesson;
 const LESSON = homeFarmLesson("B1.1.1");
 const TWEAK = "B1.1.1/tweak";
@@ -244,5 +245,49 @@ describe("Bossy acts out the reply", () => {
     await waitFor(() => expect(useSessionStore.getState().stageReplay.key.startsWith(`step:${TWEAK}:`)).toBe(true));
     expect(useSessionStore.getState().stageReplay.run).not.toBeNull();
     expect(useSessionStore.getState().stageReplay.islandId).toBe("home-farm");
+  });
+});
+
+describe("a step with several files (Clockwork Workshop's Cart)", () => {
+  const cartLesson = CLOCKWORK["B3.1.1"] as Lesson;
+  const showCart = (stepId: string) =>
+    render(<LessonStepScreen island={{ id: "clockwork-workshop", name: "Clockwork Workshop", order: 3 }} lesson={cartLesson} stepParam={stepId} onChallenge={() => undefined} challengeTitle="Wind-Up Carts" />);
+
+  it("opens on the file to change, locks the other file's tab, and Run sends both files with the player's edit in Cart.java only", async () => {
+    const run = vi.spyOn(kit.stepSession, "run").mockReturnValue(new Promise(() => undefined));
+    await act(async () => void showCart("B3.1.1/tweak"));
+    const tabs = screen.getAllByRole("tab");
+    expect(tabs.map((tab) => tab.textContent)).toEqual(["Cart.java", "Strategy.java"]);
+    expect(tabs[0]).toHaveAttribute("aria-selected", "true");
+    expect(tabs[1]).toHaveAttribute("data-readonly", "true");
+    const token = cartLesson.steps.find((step) => step.id === "B3.1.1/tweak")?.server?.shown;
+    fireEvent.change(screen.getByRole("textbox", { name: "Cart.java code" }), { target: { value: "xyz" } });
+    fireEvent.click(plank());
+    expect(run).toHaveBeenCalledTimes(1);
+    const sent = run.mock.calls[0]?.[1] ?? [];
+    expect(sent.map((file) => file.name)).toEqual(["Cart.java", "Strategy.java"]);
+    expect(sent[0]?.content).toContain("xyz");
+    expect(token).toBeDefined();
+    const strategy = cartLesson.steps.find((step) => step.id === "B3.1.1/tweak")?.files.find((file) => file.name === "Strategy.java");
+    expect(sent[1]?.content).toBe(strategy?.content);
+  });
+
+  it("shows the other file read only, with its own code", async () => {
+    await act(async () => void showCart("B3.1.1/tweak"));
+    fireEvent.click(screen.getByRole("tab", { name: /^Strategy\.java/ }));
+    expect(screen.getByRole("tabpanel")).toHaveAttribute("data-readonly", "true");
+    expect(screen.getByText("Read only", { selector: "span" })).toBeTruthy();
+    expect(screen.queryAllByRole("textbox")).toHaveLength(0);
+  });
+
+  it("a Fill with blanks in 2 files counts the blanks on across the tabs", async () => {
+    await act(async () => void showCart("B3.1.1/fill"));
+    const step = cartLesson.steps.find((candidate) => candidate.id === "B3.1.1/fill");
+    const total = step?.blanks?.length ?? 0;
+    const here = screen.getAllByRole("textbox").length;
+    expect(here).toBeGreaterThan(0);
+    expect(here).toBeLessThan(total);
+    fireEvent.click(screen.getAllByRole("tab").find((tab) => tab.getAttribute("aria-selected") !== "true") as HTMLElement);
+    expect(here + screen.getAllByRole("textbox").length).toBe(total);
   });
 });

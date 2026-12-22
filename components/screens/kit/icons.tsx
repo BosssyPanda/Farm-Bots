@@ -125,3 +125,13 @@ export function StarIcon(): ReactElement {
     </svg>
   );
 }
+
+/** A small padlock: the mark on the tab of a file the player can read but not change. */
+export function LockIcon({ size = 12 }: IconProps): ReactElement {
+  return (
+    <svg viewBox="0 0 12 12" width={size} height={size} aria-hidden="true" focusable="false">
+      <path d="M3.5 5.5V4a2.5 2.5 0 0 1 5 0v1.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
+      <rect x="2" y="5.5" width="8" height="5.5" fill="currentColor" />
+    </svg>
+  );
+}

@@ -89,6 +89,8 @@ export const KIT_COPY = {
   fillFirst: "Fill every blank to check them.",
   /** DRAFT: the head note over the code. */
   readOnly: "Read only",
+  /** DRAFT (not approved): the tab list's name for a screen reader; never drawn. */
+  filesLabel: "Files",
   /** APPROVED (founder, 2026-12-22, "Use them all (rec)"): the Watch line once the last line has run. */
   allLinesRan: "All the lines have run.",
   /** APPROVED (same answer): a Fill blank that differs from an accepted form only in capitals. */

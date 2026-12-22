@@ -127,7 +127,10 @@ export function useServerStep(step: LessonStep, islandId: string, saveReady: boo
     setWork((w) => (w.stepId === stepId ? { ...w, running: true } : w));
     const program = programWith(server.source, server.region, text);
     getKit()
-      .stepSession.run(refOf(step, server), [{ name: step.fileName, content: program }])
+      .stepSession.run(
+        refOf(step, server),
+        step.files.map((file) => ({ name: file.name, content: file.name === step.fileName ? program : file.content })),
+      )
       .then((result) => {
         if (epoch.current !== mine) return;
         out.current = false;

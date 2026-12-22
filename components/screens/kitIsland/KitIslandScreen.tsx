@@ -31,7 +31,10 @@ import { selectSkyCycle, selectSkyTime, selectSkyWeather, setCycle, setTime, set
 import { codeFontFamily } from "@/lib/ui/fonts";
 import { kitBoard, type KitBoard } from "@/lib/ui/kit/board";
 import type { KitChallenge } from "@/lib/ui/kit/challenge";
+import { firstEditable, shownTab, tabsOf } from "@/lib/ui/kit/fileTabs";
+import { useErrorTab } from "@/lib/ui/kit/useErrorTab";
 import { useHintLadder, type HintLadder } from "@/lib/ui/kit/hintLadder";
+import { useTabsSkin } from "@/lib/ui/kit/useTabsSkin";
 import { openingFiles } from "@/lib/ui/kit/openingCode";
 import { useClipboardFold, type ClipboardFold } from "@/lib/ui/kit/useClipboardFold";
 import { useScreenKeys } from "@/lib/ui/kit/useScreenKeys";
@@ -40,6 +43,7 @@ import { useMotionPolicy } from "@/lib/ui/motionPolicy";
 import type { RunKitKind } from "@/lib/ui/run/runKit";
 import { useRunKitGetter } from "@/lib/ui/run/runKitContext";
 import { useSaveSnapshot } from "@/lib/ui/saveHooks";
+import { KIT_COPY } from "@/components/screens/kit/copy";
 import { KIT_ISLAND_COPY } from "./copy";
 import { CELEBRATION_PLANK, markedLinesOf, plankOf, printoutOf, resultRows, statusOf } from "./kitProps";
 import { useClipboardInsets } from "./useClipboardInsets";
@@ -80,16 +84,27 @@ function stampOf(kind: RunKitKind): string | null {
 function useBoard(challenge: KitChallenge): KitBoard | null {
   const lastRun = useSessionStore(selectLastRun);
   const lastCall = useSessionStore(selectLastCall(challenge.id));
-  const running = useSessionStore(selectRunPhase) === "waiting";
+  // The board holds its verdict until Bossy has acted the run out (design.md change 7): it is "out" while the reply is awaited and while it replays.
+  const phase = useSessionStore(selectRunPhase);
+  const running = phase === "waiting" || phase === "replay";
   return kitBoard(challenge, { lastRun, lastCall, running });
 }
 
+/** The open tab's file, as the clipboard shows it. */
 interface EditorFile {
-  /** The challenge the file belongs to: the editor starts a fresh history when it changes (Next challenge). */
+  /** The challenge and file the editor shows: the editor starts a fresh history when either changes (Next challenge, another tab). */
   readonly document: string;
   readonly name: string;
   readonly code: string;
+  readonly readOnly: boolean;
   readonly onChange: (code: string) => void;
+}
+
+/** Every file of the challenge, the open one, and how to open another tab. */
+interface EditorFiles {
+  readonly files: readonly PlayerFile[];
+  readonly file: EditorFile;
+  readonly choose: (name: string) => void;
 }
 
 export interface Panels {
@@ -100,13 +115,6 @@ export interface Panels {
   readonly toggleSky: () => void;
   readonly togglePrintout: () => void;
   readonly closePopovers: () => void;
-}
-
-/** The clipboard shows the objective's first file the player can edit (every Home Farm objective has one: Strategy.java). */
-function editableFile(files: readonly PlayerFile[], objectiveId: string): PlayerFile {
-  const file = files.find((candidate) => candidate.readOnly !== true);
-  if (file === undefined) throw new Error(`objective "${objectiveId}" has no file the player can edit`);
-  return file;
 }
 
 /**
@@ -125,13 +133,28 @@ function useOpenInSession(challenge: KitChallenge): readonly PlayerFile[] | null
   return opening;
 }
 
-/** The session's files for the challenge, or `opening` (what it opens on) until the session holds them. */
-function useEditorFile(objectiveId: string, opening: readonly PlayerFile[]): EditorFile {
+const NO_EDIT = (): void => undefined;
+
+/**
+ * The session's files for the challenge, or `opening` (what it opens on) until the session holds them. The file the player has to
+ * change opens first (the first one that is not read only); a settled run whose error points at another file opens that file's tab.
+ * Edits in every tab stay in the session (setEditorFile), so switching tabs loses nothing.
+ */
+function useEditorFiles(objectiveId: string, opening: readonly PlayerFile[], model: KitViewModel): EditorFiles {
   const files = useSessionStore(selectEditorFiles(objectiveId)) ?? opening;
-  const file = editableFile(files, objectiveId);
-  const name = file.name;
+  const [chosen, setChosen] = useState<{ readonly document: string; readonly name: string } | null>(null);
+  const first = firstEditable(files, objectiveId).name;
+  const name = shownTab(files, chosen !== null && chosen.document === objectiveId ? chosen.name : null, first);
+  const file = files.find((candidate) => candidate.name === name);
+  if (file === undefined) throw new Error(`objective "${objectiveId}" has no file "${name}"`);
+  const markedFile = model.markedLine?.file ?? null;
+  const markedAt = model.markedLine?.line ?? null;
+  const { diagnostics } = model;
+  const choose = useCallback((next: string): void => setChosen({ document: objectiveId, name: next }), [objectiveId]);
+  useErrorTab(files, markedFile, markedAt, diagnostics, choose);
+  const readOnly = file.readOnly === true;
   const onChange = useCallback((code: string): void => setEditorFile(objectiveId, name, code), [objectiveId, name]);
-  return { document: objectiveId, name, code: file.content, onChange };
+  return { files, file: { document: `${objectiveId}/${name}`, name, code: file.content, readOnly, onChange: readOnly ? NO_EDIT : onChange }, choose };
 }
 
 export function usePanels(): Panels {
@@ -193,7 +216,9 @@ function useKitKeys(model: KitViewModel, run: KitRun, panels: Panels, fold: Clip
   );
 }
 
-function useClipboard(model: KitViewModel, file: EditorFile, panels: Panels, fold: ClipboardFold, tag: string | null): CodeClipboardProps {
+function useClipboard(model: KitViewModel, editorFiles: EditorFiles, panels: Panels, fold: ClipboardFold, tag: string | null): CodeClipboardProps {
+  const { file, files, choose } = editorFiles;
+  const skin = useTabsSkin();
   const marked = markedLinesOf(model.markedLine, file.name);
   const printout = printoutOf(model.printout);
   const editor = (
@@ -203,6 +228,7 @@ function useClipboard(model: KitViewModel, file: EditorFile, panels: Panels, fol
       onChange={file.onChange}
       diagnostics={model.diagnostics}
       label={`${file.name} ${KIT_ISLAND_COPY.editorLabel}`}
+      readOnly={file.readOnly}
       fontFamily={codeFontFamily}
       fallback={<CodeLines code={file.code} marked={marked} hanging={false} />}
       className={CODE_AREA_CLASS}
@@ -222,6 +248,8 @@ function useClipboard(model: KitViewModel, file: EditorFile, panels: Panels, fol
     editor,
     onReach: requestMonaco,
     paperKey: file.document,
+    headNote: file.readOnly ? KIT_COPY.readOnly : null,
+    fileTabs: files.length > 1 ? { tabs: tabsOf(files), active: file.name, onSelect: choose, skin } : null,
   };
 }
 
@@ -292,8 +320,8 @@ export function KitIslandScreen({ island, challenges, challengeParam, kitKind, o
   useClipboardInsets(root, fold.folded);
   usePublishFieldView(objective.id);
   useKitKeys(model, run, panels, fold, results);
-  const file = useEditorFile(objective.id, opening ?? objective.starter);
-  const code = useClipboard(model, file, panels, fold, stampOf(kitKind));
+  const editorFiles = useEditorFiles(objective.id, opening ?? objective.starter, model);
+  const code = useClipboard(model, editorFiles, panels, fold, stampOf(kitKind));
   const sky = useSky(panels);
   const muted = useSettingsStore(selectMuted);
   const board = useBoard(objective);

@@ -100,10 +100,22 @@ export function CodeClipboard(props: CodeClipboardProps): ReactElement {
     if (line === null) return "";
     return foot !== null || status.kind === "fail" || status.kind === "pass" ? (line.textContent ?? "") : "";
   };
+  /** Scrolls the paper just enough to show `line`: its top when it is taller than the paper or above it, else its bottom. */
+  const reveal = (scroller: HTMLElement, line: HTMLElement): void => {
+    const box = scroller.getBoundingClientRect();
+    const at = line.getBoundingClientRect();
+    if (at.height >= box.height || at.top < box.top) scroller.scrollTop += at.top - box.top;
+    else if (at.bottom > box.bottom) scroller.scrollTop += at.bottom - box.bottom;
+  };
   useEffect(() => {
     shown.current = resultText();
     ticked.current = resultTick;
-    if (body.current !== null) body.current.scrollTop = 0;
+    const scroller = body.current;
+    if (scroller === null) return;
+    scroller.scrollTop = 0;
+    // A step that opens with the caret in its part (Tweak, Write, Fill) shows that part, not the top of the paper.
+    const caret = document.activeElement;
+    if (caret instanceof HTMLElement && caret !== scroller && scroller.contains(caret)) reveal(scroller, caret);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only a new paper restarts the scroll
   }, [paperKey]);
   useEffect(() => {
@@ -114,11 +126,7 @@ export function CodeClipboard(props: CodeClipboardProps): ReactElement {
     ticked.current = resultTick;
     if (scroller === null || line === null || (text === shown.current && !again)) return;
     shown.current = text;
-    if (text === "") return;
-    const box = scroller.getBoundingClientRect();
-    const at = line.getBoundingClientRect();
-    if (at.height >= box.height || at.top < box.top) scroller.scrollTop += at.top - box.top;
-    else if (at.bottom > box.bottom) scroller.scrollTop += at.bottom - box.bottom;
+    if (text !== "") reveal(scroller, line);
   });
   return (
     <div className={cx(s.dock, folded && s["is-folded"])} onPointerEnter={reach} onFocus={reach}>

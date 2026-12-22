@@ -25,6 +25,7 @@ import { useSqlStage } from "@/lib/stores/sqlStage";
 import { winDue } from "./blockyVictory";
 import { fieldInUse, type AskedTile } from "./fieldLooks";
 import { createRunShownTracker } from "./runShown";
+import { useTitleHold } from "@/lib/stores/titleHold";
 import { useIslandFrames } from "./islandFrames";
 import { useFrameWatch, useRenderSettings } from "./useBlockyQuality";
 import type { RenderSettings } from "./qualitySettings";
@@ -399,6 +400,7 @@ export function BlockyIsland(props: BlockyIslandProps): null {
       input.target = target;
       const frame = director.frame(step, input);
       drawn.current = frame.drawn;
+      if (frame.drawn !== null && useTitleHold.getState().image !== null) useTitleHold.getState().release();
       const live = frame.drawn ?? runtime;
       activity.setCameraMoving(!frozen && (frame.moving || live.rig.busy || live.rig.userActive));
     }

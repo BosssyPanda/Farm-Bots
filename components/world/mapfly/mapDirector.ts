@@ -4,7 +4,7 @@
  * page, the flights between 2 islands) and tells the store when an island has arrived. It runs each frame inside the
  * stage's frame loop, around the shown island's tick. It never builds an island: the stage hands it the runtimes.
  */
-import { Color, Fog, ShaderMaterial, Vector3, type Light, type Mesh, type Object3D, type PerspectiveCamera, type Scene } from "three";
+import { Color, Fog, PerspectiveCamera, ShaderMaterial, Vector3, type Light, type Mesh, type Object3D, type Scene } from "three";
 import { heroPoseOf } from "@/components/world/blocky/shared/camera.mjs";
 import type { BlockyRuntime } from "@/components/world/host/blockyRuntime";
 import { blockySceneOf } from "@/components/world/islands/blockyScenes";
@@ -12,6 +12,8 @@ import { useMapView, type MapFlight, type MapWay } from "@/lib/stores/mapView";
 import { closeOrbit, createMapCam, type MapCam } from "./mapCam";
 import { blendPose, clamp, copyPose, easeInOutCubic, lerp, makePose, orbitPose, readCamera, smooth, writeCamera, type Orbit } from "./camPose";
 import { createFlightBossy, type FlightBossy } from "./flightBossy";
+import { FLIGHT_END } from "@/components/world/title/titleFrame";
+import { useTitleHold } from "@/lib/stores/titleHold";
 import { createClosedMist, MIST_FOG, type ClosedMist } from "./closedMist";
 import { createFlightFx, type FlightFx } from "./flightFx";
 import { collectFitPoints, fitClose, measureIsland, projectBounds, type FitPoints, type Measured } from "./mapFit";
@@ -21,6 +23,8 @@ import { beginFlight, type FlightRun, type FlightStep } from "./flights";
 export const PAGE_BLEND_SECONDS = 1.6;
 /** The first sight of the map: the island comes out of the cloud over this long. */
 const REVEAL_SECONDS = 1.7;
+/** The map opening out of the title's flight: the camera starts where the flight ended and rises to the close view (no mist, no far start). */
+const TITLE_REVEAL_SECONDS = 1.6;
 const FADE_SECONDS = 0.1;
 /** The fog a flight's cover pulls the island's own fog to. */
 const COVER_FOG = Object.freeze({ near: 12, far: 140 });
@@ -114,6 +118,17 @@ export function createMapDirector(camera: PerspectiveCamera): MapDirector {
   const fx: FlightFx = createFlightFx();
   const mist: ClosedMist = createClosedMist();
   const mistColor = new Color();
+  let revealTitle = false;
+  const titlePose = makePose();
+  const baseMapPose = makePose();
+  {
+    const view = new PerspectiveCamera();
+    view.position.set(...FLIGHT_END.position);
+    view.lookAt(...FLIGHT_END.target);
+    view.updateMatrixWorld();
+    readCamera(titlePose, view);
+    titlePose.fov = FLIGHT_END.fov;
+  }
   const DOME_COLOURS = ["uTop", "uHorizon", "uMid", "uDeep", "uGlow", "uBelow"] as const;
   const domes = new WeakMap<BlockyRuntime, ShaderMaterial | null>();
   function domeOf(runtime: BlockyRuntime): ShaderMaterial | null {
@@ -372,6 +387,7 @@ export function createMapDirector(camera: PerspectiveCamera): MapDirector {
       if (held !== null) revealPending = false;
       if (mapView && stage === "idle" && revealPending) {
         stage = "reveal";
+        revealTitle = useTitleHold.getState().image !== null && drawn.islandId === "home-farm" && !reduced;
         stageTime = 0;
         blend = 1;
         revealPending = false;
@@ -434,8 +450,8 @@ export function createMapDirector(camera: PerspectiveCamera): MapDirector {
         moving = true;
       } else if (stage === "reveal") {
         stageTime += dt;
-        const u = reduced ? 1 : clamp(stageTime / REVEAL_SECONDS, 0, 1);
-        cover = 1 - smooth(u / 0.9);
+        const u = reduced ? 1 : clamp(stageTime / (revealTitle ? TITLE_REVEAL_SECONDS : REVEAL_SECONDS), 0, 1);
+        cover = revealTitle ? 0 : 1 - smooth(u / 0.9);
         moving = true;
         if (u >= 1) stage = "idle";
       }
@@ -480,7 +496,11 @@ export function createMapDirector(camera: PerspectiveCamera): MapDirector {
       if (step !== null) copyPose(finalPose, step.pose);
       else {
         orbitPose(mapPose, cam.orbit, RIG_FOV);
-        if (stage === "reveal" && !reduced) {
+        if (stage === "reveal" && !reduced && revealTitle) {
+          const rise = easeInOutCubic(clamp(stageTime / TITLE_REVEAL_SECONDS, 0, 1));
+          copyPose(baseMapPose, mapPose);
+          blendPose(mapPose, titlePose, baseMapPose, rise);
+        } else if (stage === "reveal" && !reduced) {
           const lift = 1 - easeInOutCubic(clamp(stageTime / REVEAL_SECONDS, 0, 1));
           orbitPose(mapPose, { ...cam.orbit, distance: cam.orbit.distance * (1 + 0.6 * lift), azimuth: cam.orbit.azimuth - 0.55 * lift }, RIG_FOV + 14 * lift);
         }

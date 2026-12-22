@@ -15,18 +15,14 @@ export function TitleHoldLayer(): ReactElement | null {
   const path = usePathname();
   const host = useRef<HTMLDivElement>(null);
   const [shown, setShown] = useState<HTMLCanvasElement | null>(null);
-  const [fading, setFading] = useState(false);
+  // A new held picture is taken into state while rendering (the documented way to adjust state to a changed value).
+  if (image !== null && image !== shown) setShown(image);
+  const fading = image === null && shown !== null;
   useEffect(() => {
-    if (image !== null) {
-      setShown(image);
-      setFading(false);
-      return undefined;
-    }
-    if (shown === null) return undefined;
-    setFading(true);
+    if (!fading) return undefined;
     const done = window.setTimeout(() => setShown(null), FADE_MS + 50);
     return () => window.clearTimeout(done);
-  }, [image, shown]);
+  }, [fading]);
   useEffect(() => {
     if (!isHostedPath(path) && path !== "/title") useTitleHold.getState().release();
   }, [path]);

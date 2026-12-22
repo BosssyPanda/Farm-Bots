@@ -24,6 +24,7 @@ import type { OpenIslands } from "@/lib/ui/availability";
 import { cx } from "@/lib/ui/cx";
 import styles from "./shell.module.css";
 import { useWorldInsets, type InsetTargets, type WorldInsetSource } from "./useWorldInsets";
+import { TitleHoldLayer } from "./TitleHoldLayer";
 import { LazyWorldStage } from "./worldStage";
 
 /** The page brief's HUD pieces (founder asks 2026-12-12: "Game HUD pieces"). */
@@ -129,6 +130,7 @@ export function WorldHost({ openIslands, children }: { readonly openIslands: Ope
       <div style={{ display: "contents" }} data-world-hosted={hosted ? "true" : undefined}>
         {children}
       </div>
+      <TitleHoldLayer />
     </WorldHostedContext.Provider>
   );
 }

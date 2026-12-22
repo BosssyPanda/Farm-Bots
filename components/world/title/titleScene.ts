@@ -73,6 +73,8 @@ export interface TitleScene {
   readonly flying: boolean;
   /** Plays the camera flight into the farm (once); `onFlightEnd` follows. */
   fly(): void;
+  /** Draws one frame and returns a copy of it (the picture the next page holds); null when the copy cannot be made. */
+  snapshot(): HTMLCanvasElement | null;
   /** Stops the loop and frees the world, the letters, the composer and the context. */
   dispose(): void;
 }
@@ -488,6 +490,18 @@ export async function mountTitleScene(options: TitleSceneOptions): Promise<Title
     fly() {
       if (state.flightStart >= 0) return;
       state.flightStart = state.t;
+    },
+    snapshot() {
+      if (disposed || lost) return null;
+      render(false);
+      const copy = document.createElement("canvas");
+      copy.width = canvas.width;
+      copy.height = canvas.height;
+      copy.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block";
+      const ctx = copy.getContext("2d");
+      if (ctx === null) return null;
+      ctx.drawImage(canvas, 0, 0);
+      return copy;
     },
     dispose() {
       disposed = true;

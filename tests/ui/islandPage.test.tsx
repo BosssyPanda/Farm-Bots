@@ -111,7 +111,7 @@ describe("which islands open: decided on the server, from the deployment", () =>
 
   it("an island with no game screen stays coming soon everywhere, a preview included", async () => {
     vi.stubEnv("VERCEL_ENV", "preview");
-    render(await IslandPage(paramsOf("harbor-warehouse")));
+    render(await IslandPage(paramsOf("archive-tower")));
     expect(screen.getByText(ISLAND_COPY.comingSoon)).toBeInTheDocument();
   });
 });

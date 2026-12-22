@@ -1,0 +1,38 @@
+{
+  "id": "A3.2.1/predict",
+  "kind": "predict",
+  "concept": "A3.2.1",
+  "title": "Find the Column Type",
+  "mode": "read",
+  "goal": "This query asks the Archive for the name and the type of each column of the patch table. Types are part of the physical schema.",
+  "question": {
+    "text": "Which type does the column acres have?",
+    "form": "choices",
+    "measure": {
+      "kind": "cell",
+      "row": 2,
+      "col": 1
+    },
+    "choices": [
+      {
+        "text": "TEXT",
+        "value": "TEXT",
+        "slip": "TEXT holds words, such as Hill Top. Acres are numbers."
+      },
+      {
+        "text": "REAL",
+        "value": "REAL",
+        "slip": "REAL holds numbers with decimals. The acres in the table are whole numbers."
+      },
+      {
+        "text": "INTEGER",
+        "value": "INTEGER"
+      },
+      {
+        "text": "BLOB",
+        "value": "BLOB",
+        "slip": "BLOB holds raw data, such as a picture. Acres are plain numbers."
+      }
+    ]
+  }
+}

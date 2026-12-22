@@ -1,0 +1,2 @@
+-- Logical design: crop (id is the key, name is text, price has decimals, days is a whole number)
+-- Write the CREATE TABLE statement for it.

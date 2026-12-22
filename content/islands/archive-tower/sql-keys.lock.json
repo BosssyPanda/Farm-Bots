@@ -1,5 +1,13 @@
 {
   "challenges": {
+    "build-the-crop-table": {
+      "hash": "8710cb511305fa00",
+      "tables": {
+        "crop": 0,
+        "harvest": 7,
+        "patch": 5
+      }
+    },
     "harvest-report": {
       "hash": "c01043587601267c",
       "rows": 2
@@ -59,6 +67,47 @@
       "tables": {
         "harvest": 6,
         "old_log": 6,
+        "patch": 5
+      }
+    },
+    "A3.2.1/fill": {
+      "hash": "1a0cdcc23397dda5",
+      "tables": {
+        "harvest": 7,
+        "patch": 5,
+        "tool": 0
+      }
+    },
+    "A3.2.1/fix": {
+      "hash": "799524b7593e94f3",
+      "tables": {
+        "crate": 0,
+        "harvest": 7,
+        "patch": 5
+      }
+    },
+    "A3.2.1/predict": {
+      "answer": "INTEGER",
+      "hash": "10ecd6caf2fd2151"
+    },
+    "A3.2.1/tweak": {
+      "hash": "a1da07d9d089aa03",
+      "tables": {
+        "barn": 0,
+        "harvest": 7,
+        "patch": 5
+      }
+    },
+    "A3.2.1/watch": {
+      "columns": 1,
+      "hash": "bdb02b74cb56ddc0",
+      "rows": 1
+    },
+    "A3.2.1/write": {
+      "hash": "7c300b7cc6ad9948",
+      "tables": {
+        "harvest": 7,
+        "helper": 0,
         "patch": 5
       }
     },

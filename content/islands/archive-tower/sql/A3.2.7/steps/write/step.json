@@ -1,0 +1,14 @@
+{
+  "id": "A3.2.7/write",
+  "kind": "write",
+  "concept": "A3.2.7",
+  "title": "Add a Harvest With Its Copy",
+  "mode": "write",
+  "orderBy": [],
+  "goal": "Hill Top is patch 3. It harvested 25 bushels of Pumpkin. Write 1 INSERT that adds the row. The table keeps a copy of the patch name, so fill that column too.",
+  "hints": [
+    "INSERT INTO names the columns to fill. VALUES gives the facts in the same order. Leave out id: the table makes it.",
+    "Fill 4 columns: patch_id, patch_name, crop and bushels.",
+    "INSERT INTO harvest (patch_id, patch_name, crop, bushels)\nVALUES (3, '________', '________', ________)"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "id": "A3.2.7/tweak",
+  "kind": "tweak",
+  "concept": "A3.2.7",
+  "title": "Read From the Copy",
+  "orderBy": [],
+  "goal": "This report reads the copy of the patch name, so it needs no JOIN. It reads from the wrong table. Change 1 word.",
+  "hints": [
+    "Which table holds the column patch_name?"
+  ]
+}

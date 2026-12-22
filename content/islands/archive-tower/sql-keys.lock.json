@@ -4,6 +4,13 @@
       "hash": "c01043587601267c",
       "rows": 2
     },
+    "keep-every-copy-true": {
+      "hash": "fa1e2a00bbe20912",
+      "tables": {
+        "harvest": 8,
+        "patch": 5
+      }
+    },
     "same-fact-everywhere": {
       "hash": "80462e561ba731fd",
       "tables": {
@@ -110,6 +117,40 @@
         "crop_info": 3,
         "farm_book": 7,
         "job_book": 7
+      }
+    },
+    "A3.2.7/fill": {
+      "hash": "188dde1577bb30ec",
+      "tables": {
+        "harvest": 7,
+        "patch": 5
+      }
+    },
+    "A3.2.7/fix": {
+      "hash": "188dde1577bb30ec",
+      "tables": {
+        "harvest": 7,
+        "patch": 5
+      }
+    },
+    "A3.2.7/predict": {
+      "answer": "Creek Bend",
+      "hash": "d2df93c7abe708f3"
+    },
+    "A3.2.7/tweak": {
+      "hash": "def87292386caac4",
+      "rows": 7
+    },
+    "A3.2.7/watch": {
+      "columns": 3,
+      "hash": "def87292386caac4",
+      "rows": 7
+    },
+    "A3.2.7/write": {
+      "hash": "c9a58f53d7dfa128",
+      "tables": {
+        "harvest": 8,
+        "patch": 5
       }
     },
     "A3.3.2/fill": {

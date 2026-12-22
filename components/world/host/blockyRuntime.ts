@@ -106,7 +106,10 @@ function hostContext(three: BlockyThree, tweens: Tweens, island: RigIsland | und
     camera: three.camera,
     canvas: three.gl.domElement,
     renderer: three.gl,
-    reducedMotion: three.reducedMotion,
+    // Live, not a copy: the world modules read ctx.reducedMotion each frame and the setting can change mid-visit.
+    get reducedMotion(): boolean {
+      return three.reducedMotion;
+    },
     bus: new Emitter(),
     tweens,
     timeline: new Timeline(),
@@ -175,7 +178,7 @@ export function startBlockyRuntime(three: BlockyThree, scene: IslandScene, paylo
     resetVictory: () => victory.reset(),
     returnToHero: (reduced) => (view.field ? returnToField(rig) : returnToHero(rig, reduced)),
   });
-  const looks = createFieldLooks({ scene: three.scene, world, tweens, reduced: three.reducedMotion, field: () => ctx.field });
+  const looks = createFieldLooks({ scene: three.scene, world, tweens, reduced: () => three.reducedMotion, field: () => ctx.field });
   // An island with a place for the lesson strip gets the host's row of tiles in front of its own stage (lessonStrip.ts).
   const strip =
     scene.strip === undefined

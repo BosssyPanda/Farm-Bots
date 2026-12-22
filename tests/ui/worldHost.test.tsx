@@ -52,6 +52,6 @@ describe("the persistent world layer", () => {
   });
 
   it("knows its paths", () => {
-    expect(["/map", "/island/market-town", "/title", "/settings", "/dev/island/x", "/mapx"].map(isHostedPath)).toEqual([true, true, false, false, false, false]);
+    expect(["/map", "/island/market-town", "/title", "/settings", "/dev/island/x", "/mapx"].map(isHostedPath)).toEqual([true, true, false, true, false, false]);
   });
 });

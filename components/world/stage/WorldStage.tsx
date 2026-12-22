@@ -63,8 +63,10 @@ class StageBoundary extends Component<BoundaryProps, { readonly error: unknown; 
   static getDerivedStateFromError(error: unknown): { readonly error: unknown; readonly failed: boolean } {
     return { error, failed: true };
   }
-  componentDidCatch(_error: unknown, _info: ErrorInfo): void {
+  componentDidCatch(error: unknown, _info: ErrorInfo): void {
     usePlainStage.getState().setReady(false);
+    // Quiet for the player (the still stays), but never unseen: the console and the error reporting get it.
+    if (this.props.quiet) queueMicrotask(() => reportError(error));
   }
   render(): ReactNode {
     if (!this.state.failed) return this.props.children;

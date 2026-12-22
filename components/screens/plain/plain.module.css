@@ -35,15 +35,17 @@
   -webkit-font-smoothing: antialiased;
 }
 .page, .page *, .page *::before, .page *::after { box-sizing: border-box; }
-/* The paper stands above the running island (the world layer is z 1 over the still picture). */
-.shell > main { position: relative; z-index: 2; }
+
 .page :where(h1, h2, p) { margin: 0; }
 
 /* One focus ring on every page (the kit's): cream ring inside an ink ring, visible on sky, wood and paper. */
 .page :focus-visible { outline: 3px solid #2B1D14; outline-offset: 3px; box-shadow: 0 0 0 3px #FFF6E3; }
 
 /* ---- the still picture of the real island behind the page ---- */
-.sky { position: fixed; inset: 0; z-index: 0; overflow: hidden; background: #F2B07A; }
+.sky { position: fixed; inset: 0; z-index: 0; overflow: hidden; background: #F2B07A; transition: opacity 0.2s linear; }
+/* Where the stage runs the island (WorldHost): the page's backdrop is clear, and the still gives way once the island's first frame is drawn (it comes back if that goes). */
+:global([data-world-hosted="true"]) .page { background: transparent; }
+:global([data-plain-ready="true"]) .sky { opacity: 0; }
 .sky img { display: block; width: 100%; height: 100%; object-fit: cover; }
 @media (width >= 1024px) {
   .sky img { transform: translateX(-14%) scale(1.3); }

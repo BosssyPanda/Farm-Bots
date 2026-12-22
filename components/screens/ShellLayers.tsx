@@ -131,13 +131,13 @@ export function WorldHost({ openIslands, children }: { readonly openIslands: Ope
     <WorldHostedContext.Provider value={hosted}>
       {hosted && (
         <DsRoot>
-          <div data-layer="world" className={cx(styles.world, plain && styles.worldPlain)} data-plain={plain ? "true" : undefined} data-ready={plain && drawn ? "true" : undefined}>
+          <div data-layer="world" className={cx(styles.world, plain && styles.worldPlain)}>
             <LazyWorldStage openIslands={openIslands} />
           </div>
         </DsRoot>
       )}
       {/* While the stage lives here, the page shell's own backdrop is clear (shell.module.css), so the world shows through it. */}
-      <div style={{ display: "contents" }} data-world-hosted={hosted ? "true" : undefined}>
+      <div style={{ display: "contents" }} data-world-hosted={hosted ? "true" : undefined} data-plain-ready={plain && drawn ? "true" : undefined}>
         {children}
       </div>
     </WorldHostedContext.Provider>

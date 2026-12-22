@@ -110,7 +110,7 @@ describe("the island gate on the real registry", () => {
     expect(need("clockwork-workshop")).toEqual([10, 8]);
     expect(need("harbor-warehouse")).toEqual([8, 6]);
     expect(need("archive-tower")).toEqual([5, 4]);
-    expect(need("hedge-maze")).toEqual([2, 2]);
+    expect(need("hedge-maze")).toEqual([16, 12]);
     for (const island of realRegistry.islands) {
       expect(gateRequired(realRegistry, island.id)).toBe(required(gatesOf(island.id)));
     }

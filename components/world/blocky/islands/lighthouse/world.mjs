@@ -259,8 +259,16 @@ export function createLighthouseWorld(ctx, input) {
     const visible = 0.55 + 0.45 * Math.max(env.night, 1 - Math.min(1, env.sunPower / 3));
     // held south, the beam points at the player and would wash out the deck: it stays a faint shaft until the run is over (D26)
     const k = visible * (1 - 0.4 * env.rain) * (1 + 0.2 * signalGlow) * (1 + 0.8 * control.beamPulse) * (1 - 0.8 * hold);
-    beam.mat.opacity = 0.24 * k;
-    beam.coreMat.opacity = Math.min(1, 0.55 * k);
+    // On the world map only (the director sets beam.mapFade): the beam pointing at the camera (within 25 degrees) falls to 35 percent, so it never hides the tower.
+    let facing = 1;
+    if (beam.mapFade) {
+      const toCam = Math.atan2(camera.position.x - lampAt.x, camera.position.z - lampAt.z);
+      const off = Math.abs(shortest(beam.yaw, toCam));
+      const u = Math.min(1, Math.max(0, (off - 10 * (Math.PI / 180)) / (15 * (Math.PI / 180))));
+      facing = 0.35 + 0.65 * u * u * (3 - 2 * u);
+    }
+    beam.mat.opacity = 0.24 * k * facing;
+    beam.coreMat.opacity = Math.min(1, 0.55 * k * facing);
     lens.rotation.y = beam.yaw;
     const turn = ((beam.yaw % TAU) + TAU) % TAU;
     lastFlare = reduced ? 0 : Math.max(0, 1 - Math.abs(turn - Math.PI) * 2.2);

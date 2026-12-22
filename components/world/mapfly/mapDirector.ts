@@ -309,6 +309,9 @@ export function createMapDirector(camera: PerspectiveCamera): MapDirector {
       const drawn = current;
       if (drawn === null) return { drawn: null, moving: false };
       drawn.rig.setInput(!mapView);
+      // Signal Lighthouse: its beam softens when it points at the map's camera (the world reads this flag).
+      const lamp = (drawn.world as unknown as { beam?: { mapFade?: boolean } }).beam;
+      if (lamp !== undefined) lamp.mapFade = mapView;
       if (boundTo !== drawn.islandId) bind(drawn, width, height);
       else if (stage === "idle" && (boundW !== width || boundH !== height)) {
         // The window was resized while nothing flies: the camera stands at the new close distance.

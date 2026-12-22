@@ -28,17 +28,17 @@ public final class PickTheHardwareChecks implements ObjectiveChecks {
     private static final String DEVICE = "bestDevice";
     /** Case i calls METHODS.get(i % 3). */
     private static final List<String> METHODS = List.of(ROUNDS, MACHINES, DEVICE);
-    private static final String[] NAMES = {"laptop", "GPU", "TPU"};
-    private static final int[] UNITS = {4, 64, 256};
+    private static final List<String> NAMES = List.of("laptop", "GPU", "TPU");
+    private static final List<Integer> UNITS = List.of(4, 64, 256);
 
     private static int ceilDiv(int amount, int size) {
         return (amount + size - 1) / size;
     }
 
     private static String deviceFor(int work, int maxRounds) {
-        for (int i = 0; i < NAMES.length; i++) {
-            if (ceilDiv(work, UNITS[i]) <= maxRounds) {
-                return NAMES[i];
+        for (int i = 0; i < NAMES.size(); i++) {
+            if (ceilDiv(work, UNITS.get(i)) <= maxRounds) {
+                return NAMES.get(i);
             }
         }
         return "HPC";

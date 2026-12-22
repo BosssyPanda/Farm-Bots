@@ -71,6 +71,8 @@ export interface LessonStep {
   readonly run: ReplayRunPart | null;
   /** Watch only: the 1-based line lit at each frame of `run` (null where none is), so the highlight follows Bossy. */
   readonly frameLines: readonly (number | null)[] | null;
+  /** The size of the field the step uses (Predict, Fill and Watch have one); null for a step the server runs. The island tills it. */
+  readonly plot: { readonly width: number; readonly height: number } | null;
 }
 
 export interface LessonPeg {
@@ -103,6 +105,8 @@ export interface RawStep {
   readonly shown?: { readonly edit?: string; readonly files?: readonly { readonly name: string; readonly content: string }[] };
   readonly question?: { readonly text: string; readonly choices: readonly { readonly text: string; readonly slip?: string | null }[] };
   readonly blanks?: readonly LessonBlank[];
+  /** A browser step's own field: its size (the tiles it uses) and what stands on it. */
+  readonly field?: { readonly width: number; readonly height: number };
   readonly key?: { readonly choice?: number; readonly lines?: readonly ({ readonly file: string; readonly line: number } | null)[]; readonly run?: unknown };
 }
 
@@ -130,6 +134,7 @@ function stepOf(raw: RawStep): LessonStep {
     question,
     blanks: raw.kind === "fill" ? (raw.blanks ?? null) : null,
     lines: lit,
+    plot: raw.field === undefined ? null : { width: raw.field.width, height: raw.field.height },
     ...watchRun(raw),
   };
 }

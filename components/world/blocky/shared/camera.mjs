@@ -1,4 +1,4 @@
-// Ported as written from the founder-approved look sample (look-samples commit 6362a5d, shared/camera.js). Changes: D0, D10, and D1 (holdStill: no idle drift while a lesson step or challenge is open). To re-sync: copy the file again and re-apply the named changes.
+// Ported as written from the founder-approved look sample (look-samples commit 6362a5d, shared/camera.js). Changes: D0, D10, D1 (holdStill: no idle drift while a lesson step or challenge is open), and D4 (the field view frames the tiles the open step really uses, plus Bossy, inside the area no paper covers: setReserve for the sign, the clipboard and the plank). To re-sync: copy the file again and re-apply the named changes.
 // Orbit camera rig: owns ctx.camera and all pointer / wheel input on ctx.canvas.
 import * as THREE from 'three';
 import { Tweens, clamp, ease } from './util.mjs';
@@ -28,7 +28,15 @@ const FAR = 2000;
 
 // Width kept clear on the right until the page reports the code card's real size (its folded tab + gap).
 const CARD_RESERVE_PX = 44 + 16;
-const HOME_FIELD = { cx: 0, cy: 0.5, cz: 5, halfW: 7, halfD: 5, elevation: 50 * DEG, fillW: 0.78, fillH: 0.7 };
+// D4: the field view fits the tiles in use plus a 1 m border and Bossy's head, at the same 50 degrees. The whole 12 x 8
+// field (a 14 m wide box) keeps today's fill; a small field (7 m wide or less) fills more of the free area and so comes closer.
+const HOME_FIELD = { cy: 0.5, border: 1, bossyHeight: 3.4, elevation: 50 * DEG, small: { box: 7, fillW: 0.9, fillH: 0.86 }, big: { box: 14, fillW: 0.78, fillH: 0.7 } };
+// The field the world has when it writes none (the island's whole fenced field, in metres).
+const WHOLE_FIELD = Object.freeze({ x0: -6, z0: 1, cols: 12, rows: 8 });
+// The closest a field view may stand (a 4 x 1 field), below the player's own MIN_DIST zoom limit.
+const FIELD_MIN_DIST = 6;
+// An island that writes no ctx.field of its own (every island but Home Farm) keeps its fixed box for a challenge: { cx, cy, cz, halfW, halfD, fillW, fillH }.
+const LEGACY_FILL_H = 0.7;
 
 const HOME_POSES = {
   hero: { tx: 0.15, ty: 4, tz: 0.35, distance: 104, azimuth: 25 * DEG, elevation: 9 * DEG, span: 48 },
@@ -61,7 +69,7 @@ function applyIsland(tables, island) {
     for (const k of Object.keys(tables.POSES)) delete tables.POSES[k];
     Object.assign(tables.POSES, island.poses);
   }
-  if (island.field) Object.assign(tables.FIELD, island.field);
+  if (island.field) tables.LEGACY = { fillH: LEGACY_FILL_H, ...island.field };
   if (island.win) Object.assign(tables.WIN_POSE, island.win);
   if (island.tour) tables.TOUR.splice(0, tables.TOUR.length, ...island.tour);
 }
@@ -69,7 +77,7 @@ function applyIsland(tables, island) {
 export function createRig(ctx) {
   const { camera, canvas, scene } = ctx;
   const reduced = !!ctx.reducedMotion;
-  const tables = { POSES: { ...HOME_POSES }, FIELD: { ...HOME_FIELD }, WIN_POSE: { ...HOME_WIN_POSE }, TOUR: [...HOME_TOUR] };
+  const tables = { POSES: { ...HOME_POSES }, FIELD: { ...HOME_FIELD }, LEGACY: null, WIN_POSE: { ...HOME_WIN_POSE }, TOUR: [...HOME_TOUR] };
   if (ctx.island) applyIsland(tables, ctx.island);
   const { POSES, FIELD, WIN_POSE, TOUR } = tables;
 
@@ -94,7 +102,16 @@ export function createRig(ctx) {
   // Pixels on the right covered by the code card (open) or its tab (folded); the picture slides left by half.
   let sideGoal = CARD_RESERVE_PX;
   let sideCur = CARD_RESERVE_PX;
+  // D4: pixels covered by the task sign at the top and the Run plank at the bottom; the picture slides down by half the difference.
+  let topGoal = 0;
+  let topCur = 0;
+  let bottomGoal = 0;
+  let bottomCur = 0;
+  let minDist = MIN_DIST;
+  // D4: the field (x0, z0, cols, rows) the current field pose was fitted to, to notice a step with another field.
+  let fieldSig = '';
   let lastShift = 0;
+  let lastShiftY = 0;
   let shakeT = 0;
   let viewW = 1;
   let viewH = 1;
@@ -112,7 +129,7 @@ export function createRig(ctx) {
     dst.elevation = src.elevation;
   }
 
-  // ---- field pose: fit the 14 x 10 m field-plus-border into the area left of the code card ----
+  // ---- field pose: fit the tiles in use (plus a border and Bossy) into the area no paper covers ----
 
   let fitMinX = 0;
   let fitMaxX = 0;
@@ -121,24 +138,62 @@ export function createRig(ctx) {
   let fitOk = true;
   let shiftX = 0;
   let shiftZ = 0;
+  let fitPoints = [];
+  let fitCx = 0;
+  let fitCz = 0;
+  let fitCy = FIELD.cy;
+
+  // The tiles the world has laid now (ctx.field follows setField in place). null: the world wrote none and the island has its own fixed box.
+  function currentField() {
+    const f = ctx.field;
+    if (f && f.cols > 0 && f.rows > 0) return f;
+    return tables.LEGACY ? null : WHOLE_FIELD;
+  }
+
+  const signatureOf = (f) => (f ? `${f.x0},${f.z0},${f.cols},${f.rows}` : 'island');
+
+  // An island's own fixed box (its challenge field): the four corners on the ground.
+  function legacyPoints(L) {
+    const y = L.cy ?? 0;
+    return [
+      [L.cx - L.halfW, y, L.cz - L.halfD],
+      [L.cx + L.halfW, y, L.cz - L.halfD],
+      [L.cx - L.halfW, y, L.cz + L.halfD],
+      [L.cx + L.halfW, y, L.cz + L.halfD],
+    ];
+  }
+
+  // The points that must be seen: the tiles plus the border on the ground, and the top of Bossy (about 2.6 m tall, plus the 0.8 m of a hop or a hover), who stands on tile (0, 0).
+  function fieldPoints(f) {
+    const x0 = f.x0 - FIELD.border;
+    const x1 = f.x0 + f.cols + FIELD.border;
+    const z0 = f.z0 - FIELD.border;
+    const z1 = f.z0 + f.rows + FIELD.border;
+    const y = FIELD.cy;
+    return [
+      [x0, y, z0],
+      [x1, y, z0],
+      [x0, y, z1],
+      [x1, y, z1],
+      [f.x0 + 0.5, y + FIELD.bossyHeight, f.z0 + 0.5],
+    ];
+  }
 
   function projectField(d, sx, sz, tanV, tanH) {
     const sinE = Math.sin(FIELD.elevation);
     const cosE = Math.cos(FIELD.elevation);
-    const px = FIELD.cx + sx;
-    const py = FIELD.cy + d * sinE;
-    const pz = FIELD.cz + sz + d * cosE;
+    const px = fitCx + sx;
+    const py = fitCy + d * sinE;
+    const pz = fitCz + sz + d * cosE;
     fitMinX = Infinity;
     fitMaxX = -Infinity;
     fitMinY = Infinity;
     fitMaxY = -Infinity;
     fitOk = true;
-    for (let i = 0; i < 4; i++) {
-      const qx = FIELD.cx + (i & 1 ? FIELD.halfW : -FIELD.halfW);
-      const qz = FIELD.cz + (i & 2 ? FIELD.halfD : -FIELD.halfD);
-      const vx = qx - px;
-      const vy = -py;
-      const vz = qz - pz;
+    for (const q of fitPoints) {
+      const vx = q[0] - px;
+      const vy = q[1] - py;
+      const vz = q[2] - pz;
       const depth = -vy * sinE - vz * cosE;
       if (depth < 0.01) {
         fitOk = false;
@@ -153,7 +208,7 @@ export function createRig(ctx) {
     }
   }
 
-  // Shifts the target so the projected rectangle is centred on (wantX, 0) in NDC.
+  // Shifts the target so the projected box is centred on (wantX, 0) in NDC.
   function centreField(d, wantX, tanV, tanH) {
     const sinE = Math.sin(FIELD.elevation);
     shiftX = 0;
@@ -170,14 +225,26 @@ export function createRig(ctx) {
   function computeFieldPose() {
     const tanV = Math.tan(camera.fov * DEG * 0.5);
     const tanH = tanV * camera.aspect;
-    // Sized to fit the width the code card leaves free; the sideways slide in update() centres it there.
+    const f = currentField();
+    const L = tables.LEGACY;
+    fieldSig = signatureOf(f);
+    fitPoints = f ? fieldPoints(f) : legacyPoints(L);
+    fitCx = f ? f.x0 + f.cols / 2 : L.cx;
+    fitCz = f ? f.z0 + f.rows / 2 : L.cz;
+    fitCy = f ? FIELD.cy : (L.cy ?? 0);
+    // Sized to fit the area the sign, the clipboard and the plank leave free; the slide in update() centres it there.
     const freeW = Math.max(viewW - sideGoal, viewW * 0.4);
-    const freeFrac = freeW / viewW;
+    const freeH = Math.max(viewH - topGoal - bottomGoal, viewH * 0.4);
     const wantX = 0;
-    const maxW = FIELD.fillW * 2 * freeFrac;
-    const maxH = FIELD.fillH * 2;
+    // A small field fills more of the free area than the whole 12 x 8 one, which keeps today's fill.
+    const boxW = f ? f.cols + 2 * FIELD.border : 0;
+    const t = clamp((boxW - FIELD.small.box) / (FIELD.big.box - FIELD.small.box), 0, 1);
+    const fillW = f ? FIELD.small.fillW + (FIELD.big.fillW - FIELD.small.fillW) * t : L.fillW;
+    const fillH = f ? FIELD.small.fillH + (FIELD.big.fillH - FIELD.small.fillH) * t : L.fillH;
+    const maxW = fillW * 2 * (freeW / viewW);
+    const maxH = fillH * 2 * (freeH / viewH);
 
-    let lo = 10;
+    let lo = 3;
     let hi = 600;
     for (let i = 0; i < 32; i++) {
       const mid = (lo + hi) * 0.5;
@@ -185,14 +252,16 @@ export function createRig(ctx) {
       if (fitOk && fitMaxX - fitMinX <= maxW && fitMaxY - fitMinY <= maxH) hi = mid;
       else lo = mid;
     }
-    const d = clamp(hi, MIN_DIST, MAX_DIST);
+    const d = clamp(hi, f ? FIELD_MIN_DIST : MIN_DIST, MAX_DIST);
     centreField(d, wantX, tanV, tanH);
-    fieldPose.tx = FIELD.cx + shiftX;
-    fieldPose.ty = FIELD.cy;
-    fieldPose.tz = FIELD.cz + shiftZ;
+    fieldPose.tx = fitCx + shiftX;
+    fieldPose.ty = fitCy;
+    fieldPose.tz = fitCz + shiftZ;
     fieldPose.distance = d;
     fieldPose.azimuth = 0;
     fieldPose.elevation = FIELD.elevation;
+    // The player may zoom in as far as the field view itself stands.
+    minDist = Math.min(MIN_DIST, d);
     return fieldPose;
   }
 
@@ -210,6 +279,7 @@ export function createRig(ctx) {
 
   function poseState(name) {
     if (name === 'field') return computeFieldPose();
+    minDist = MIN_DIST;
     return fitPose(POSES[name] || null);
   }
 
@@ -370,7 +440,7 @@ export function createRig(ctx) {
   }
 
   function zoomBy(factor) {
-    goal.distance = clamp(goal.distance * factor, MIN_DIST, MAX_DIST);
+    goal.distance = clamp(goal.distance * factor, minDist, MAX_DIST);
   }
 
   function panBy(dxPx, dyPx) {
@@ -510,6 +580,9 @@ export function createRig(ctx) {
       goal.elevation = f.elevation;
     }
 
+    // D4: the open step lays another field (the replay's setField changed ctx.field): the camera glides to the new one.
+    if (activePose === 'field' && fieldSig !== signatureOf(currentField())) scriptedPose('field', 1.1);
+
     // The game view stays still so the field reads; drift resumes once the player leaves it.
     if (!reduced && !scripted && !still && activePose !== 'field' && !isUserActive()) goal.azimuth += DRIFT_RATE * dt;
 
@@ -560,21 +633,44 @@ export function createRig(ctx) {
     if (dirty) camera.updateProjectionMatrix();
 
     // Slide the whole picture sideways so the island sits in the middle of the space the card leaves free.
-    sideCur += (sideGoal - sideCur) * (reduced ? 1 : 1 - Math.exp(-dt * 7));
+    // D4: and down or up by half of what the sign covers more than the plank, so it sits in the middle of the free band.
+    const ease7 = reduced ? 1 : 1 - Math.exp(-dt * 7);
+    sideCur += (sideGoal - sideCur) * ease7;
     if (Math.abs(sideGoal - sideCur) < 0.3) sideCur = sideGoal;
+    topCur += (topGoal - topCur) * ease7;
+    if (Math.abs(topGoal - topCur) < 0.3) topCur = topGoal;
+    bottomCur += (bottomGoal - bottomCur) * ease7;
+    if (Math.abs(bottomGoal - bottomCur) < 0.3) bottomCur = bottomGoal;
     const shift = Math.round(sideCur * 0.5);
-    if (shift !== lastShift || dirty) {
+    const shiftY = -Math.round((topCur - bottomCur) * 0.5);
+    if (shift !== lastShift || shiftY !== lastShiftY || dirty) {
       lastShift = shift;
-      if (shift === 0) camera.clearViewOffset();
-      else camera.setViewOffset(viewW, viewH, shift, 0, viewW, viewH);
+      lastShiftY = shiftY;
+      if (shift === 0 && shiftY === 0) camera.clearViewOffset();
+      else camera.setViewOffset(viewW, viewH, shift, shiftY, viewW, viewH);
     }
   }
 
-  function setSideReserve(px) {
-    const next = clamp(Number(px) || 0, 0, viewW * 0.6);
-    if (next === sideGoal) return;
-    sideGoal = next;
+  // D4: what the papers cover, in px from each window edge (right: the clipboard or its tab, top: the task sign, bottom:
+  // the Run plank). A side left out stays as it is. `snap` takes the new area at once, with no slide.
+  function setReserve(reserve, opts = {}) {
+    const side = reserve.right === undefined ? sideGoal : clamp(Number(reserve.right) || 0, 0, viewW * 0.6);
+    const top = reserve.top === undefined ? topGoal : clamp(Number(reserve.top) || 0, 0, viewH * 0.4);
+    const bottom = reserve.bottom === undefined ? bottomGoal : clamp(Number(reserve.bottom) || 0, 0, viewH * 0.4);
+    if (side === sideGoal && top === topGoal && bottom === bottomGoal) return;
+    sideGoal = side;
+    topGoal = top;
+    bottomGoal = bottom;
     fieldDirty = true;
+    if (!opts.snap) return;
+    sideCur = side;
+    topCur = top;
+    bottomCur = bottom;
+    if (activePose === 'field') pose('field', { instant: true });
+  }
+
+  function setSideReserve(px) {
+    setReserve({ right: px });
   }
 
   function resize(w, h) {
@@ -635,6 +731,7 @@ export function createRig(ctx) {
     reset,
     resize,
     setSideReserve,
+    setReserve,
     nudge,
     addTrauma,
     dispose,

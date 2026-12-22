@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { FarmModel, START_INDEX, farmModelOf } from "@/lib/sim/farmModel";
-import { FREE_PLOT_START, type ReplayRun, type StartFrame } from "@/lib/sim/types";
+import { FREE_PLOT_START, emptyStart, type PlotSize, type ReplayRun, type StartFrame } from "@/lib/sim/types";
 import {
   advancePlayback,
   attachPlayback,
@@ -27,9 +27,10 @@ export interface RunReplay {
  * Both replays of `run` from its own start frame, or of the untouched free plot when nothing ran. A run
  * outside the contract throws its typed FarmModelError; nothing is repaired or skipped.
  */
-export function buildRunReplay(run: ReplayRun | null, key: string): RunReplay {
+export function buildRunReplay(run: ReplayRun | null, key: string, plot: PlotSize | null = null): RunReplay {
   if (run === null) {
-    return { clock: new FarmModel([], FREE_PLOT_START), display: new FarmModel([], FREE_PLOT_START), start: FREE_PLOT_START, key };
+    const start = plot === null ? FREE_PLOT_START : emptyStart(plot);
+    return { clock: new FarmModel([], start), display: new FarmModel([], start), start, key };
   }
   return { clock: farmModelOf(run), display: farmModelOf(run), start: run.start, key };
 }
@@ -41,11 +42,11 @@ export function buildRunReplay(run: ReplayRun | null, key: string): RunReplay {
  * frame loop that moves the clock while it plays, and detaches on unmount. [qa]'s ReplayRunPart is a
  * ReplayRun, so the cockpit passes it as is.
  */
-export function useRunReplay(run: ReplayRun | null, key: string, autoplay: boolean): RunReplay {
-  const [built, setBuilt] = useState(() => buildRunReplay(run, key));
+export function useRunReplay(run: ReplayRun | null, key: string, autoplay: boolean, plot: PlotSize | null = null): RunReplay {
+  const [built, setBuilt] = useState(() => buildRunReplay(run, key, plot));
   let replay = built;
   if (built.key !== key) {
-    replay = buildRunReplay(run, key);
+    replay = buildRunReplay(run, key, plot);
     setBuilt(replay);
   }
   const { clock } = replay;

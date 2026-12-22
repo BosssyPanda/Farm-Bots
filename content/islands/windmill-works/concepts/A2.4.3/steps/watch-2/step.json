@@ -1,0 +1,12 @@
+{
+  "id": "A2.4.3/watch-2",
+  "kind": "watch",
+  "concept": "A2.4.3",
+  "title": "Empty and Capital",
+  "wrapper": "strategy-body",
+  "goal": "Watch a check on 4 names. Bossy plants wheat when a name has only letters a to z. The empty name has no char to refuse, so it is allowed. The capital C in Corn is refused.",
+  "field": {
+    "width": 5,
+    "height": 1
+  }
+}

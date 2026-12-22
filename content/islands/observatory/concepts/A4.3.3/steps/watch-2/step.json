@@ -1,0 +1,12 @@
+{
+  "id": "A4.3.3/watch-2",
+  "kind": "watch",
+  "concept": "A4.3.3",
+  "title": "The Lazy Model",
+  "wrapper": "strategy-body",
+  "goal": "This model always says 0: healthy. Bossy plants wheat on a plot it got right and corn on a plot it missed. A tag names each outcome.",
+  "field": {
+    "width": 7,
+    "height": 1
+  }
+}

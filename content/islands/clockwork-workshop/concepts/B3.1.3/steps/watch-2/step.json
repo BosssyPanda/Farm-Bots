@@ -1,0 +1,12 @@
+{
+  "id": "B3.1.3/watch-2",
+  "kind": "watch",
+  "concept": "B3.1.3",
+  "title": "Change It Once",
+  "wrapper": "none",
+  "goal": "Both stalls exist before the price changes. setPrice changes the 1 copy that belongs to the class, so stall b plants 3 tiles.",
+  "field": {
+    "width": 6,
+    "height": 1
+  }
+}

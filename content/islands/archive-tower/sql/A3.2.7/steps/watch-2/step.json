@@ -1,0 +1,18 @@
+{
+  "id": "A3.2.7/watch-2",
+  "kind": "watch",
+  "concept": "A3.2.7",
+  "title": "A Copy Falls Behind",
+  "mode": "write",
+  "goal": "Only patch 5 was renamed, so only its copy is out of date. The other 2 rows still match.",
+  "beats": [
+    {
+      "mark": "UPDATE patch SET name = 'Stone Gap' WHERE id = 5",
+      "say": "This renames patch 5 in the patch table only. The copies in harvest are not touched."
+    },
+    {
+      "mark": "harvest.patch_name, patch.name",
+      "say": "The copy is on the left. The real name from patch is on the right. For harvest 5 they differ."
+    }
+  ]
+}

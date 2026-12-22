@@ -1,0 +1,12 @@
+{
+  "id": "A2.1.1/watch-2",
+  "kind": "watch",
+  "concept": "A2.1.1",
+  "title": "On the Limit",
+  "wrapper": "strategy-body",
+  "goal": "Watch 4 links that sit right at the limits. 10 metres is still wheat and 1000 metres is still corn, because <= includes the limit. 11 and 1001 go 1 kind up.",
+  "field": {
+    "width": 5,
+    "height": 1
+  }
+}

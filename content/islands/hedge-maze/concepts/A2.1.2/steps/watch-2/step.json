@@ -1,0 +1,12 @@
+{
+  "id": "A2.1.2/watch-2",
+  "kind": "watch",
+  "concept": "A2.1.2",
+  "title": "Every Node Down",
+  "wrapper": "strategy-body",
+  "goal": "Watch 4 nodes that are all down. Pumpkin marks a node that is down. At the end a small tag shows false for both systems, because even a distributed system needs 1 node.",
+  "field": {
+    "width": 5,
+    "height": 1
+  }
+}

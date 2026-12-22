@@ -1,0 +1,12 @@
+{
+  "id": "B2.3.1/watch-2",
+  "kind": "watch",
+  "concept": "B2.3.1",
+  "title": "Plant Before You Move",
+  "wrapper": "strategy-body",
+  "goal": "Watch the order. The first line plants pumpkin on (0, 0), where Bossy stands. Each later line runs after the one above it.",
+  "field": {
+    "width": 3,
+    "height": 1
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "id": "A2.4.2/watch-2",
+  "kind": "watch",
+  "concept": "A2.4.2",
+  "title": "Guards Can Be Wrong",
+  "wrapper": "strategy-body",
+  "goal": "Watch a guard check 4 inputs. It looks only for a single quote or a semicolon. Bossy plants corn when it says attack and wheat when it says safe. On tiles 0 and 1 the guard is wrong.",
+  "field": {
+    "width": 5,
+    "height": 1
+  }
+}

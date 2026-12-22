@@ -1,0 +1,22 @@
+{
+  "id": "A3.3.3/watch-2",
+  "kind": "watch",
+  "concept": "A3.3.3",
+  "title": "When WHERE Finds Nothing",
+  "mode": "write",
+  "goal": "UPDATE changes the 3 harvests with more than 50 bushels. No harvest says Leek, so DELETE removes no row and gives no error.",
+  "beats": [
+    {
+      "mark": "SET day = day + 1",
+      "say": "SET works out the new value from the old one. Each chosen row moves 1 day later."
+    },
+    {
+      "mark": "WHERE bushels > 50",
+      "say": "WHERE picks the 3 harvests with more than 50 bushels. Only these rows change."
+    },
+    {
+      "mark": "WHERE crop = 'Leek'",
+      "say": "No row says Leek, so WHERE picks nothing. DELETE removes no row, and the table stays as it was."
+    }
+  ]
+}

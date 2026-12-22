@@ -1,0 +1,12 @@
+{
+  "id": "A1.4.1/watch-2",
+  "kind": "watch",
+  "concept": "A1.4.1",
+  "title": "Translate Then Run",
+  "wrapper": "strategy-body",
+  "goal": "Watch a compiler on a program of 4 lines with no error. Bossy first walks all 4 lines to translate them and plants nothing. Then he goes back and runs them, planting wheat.",
+  "field": {
+    "width": 5,
+    "height": 1
+  }
+}

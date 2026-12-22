@@ -1,0 +1,18 @@
+{
+  "id": "A3.2.1/watch-2",
+  "kind": "watch",
+  "concept": "A3.2.1",
+  "title": "Read the Column List",
+  "mode": "read",
+  "goal": "The list has 1 row for each column of harvest. The column pk is 1 for the primary key and 0 for the rest.",
+  "beats": [
+    {
+      "mark": "FROM pragma_table_info('harvest')",
+      "say": "The Archive keeps a list of the columns of each table. This asks for the list of harvest."
+    },
+    {
+      "mark": "SELECT name, type, pk",
+      "say": "name and type are the physical schema of each column. pk is 1 for the key column id, and 0 for the others."
+    }
+  ]
+}

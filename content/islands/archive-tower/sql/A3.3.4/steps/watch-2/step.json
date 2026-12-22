@@ -1,0 +1,21 @@
+{
+  "id": "A3.3.4/watch-2",
+  "kind": "watch",
+  "concept": "A3.3.4",
+  "title": "Aggregates After WHERE",
+  "goal": "WHERE runs first: the 2 acre patch is left out. The 3 aggregates then work on the 4 rows that are left.",
+  "beats": [
+    {
+      "mark": "FROM patch",
+      "say": "This time the rows come from the table patch."
+    },
+    {
+      "mark": "WHERE acres > 5",
+      "say": "WHERE keeps 4 of the 5 patches. Mill Corner has 2 acres, so it is out."
+    },
+    {
+      "mark": "SELECT COUNT(*), SUM(acres), MAX(acres)",
+      "say": "The 3 aggregates work on the 4 kept rows only. Each turns them into 1 value."
+    }
+  ]
+}

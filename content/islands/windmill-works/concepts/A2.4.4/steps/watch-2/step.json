@@ -1,0 +1,12 @@
+{
+  "id": "A2.4.4/watch-2",
+  "kind": "watch",
+  "concept": "A2.4.4",
+  "title": "Only Y Wraps",
+  "wrapper": "strategy-body",
+  "goal": "Watch SKY locked with the key 2. For Y, moved is 26, past the end of the alphabet. Bossy plants corn there and the letter wraps to A.",
+  "field": {
+    "width": 4,
+    "height": 1
+  }
+}

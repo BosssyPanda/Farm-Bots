@@ -1,0 +1,22 @@
+{
+  "id": "A3.2.3/watch-2",
+  "kind": "watch",
+  "concept": "A3.2.3",
+  "title": "Types Read Back",
+  "mode": "write",
+  "goal": "Look at the working column: true shows as 1 and false as 0. Dates are text with the year first, so they sort oldest first.",
+  "beats": [
+    {
+      "mark": "tank DECIMAL(4,1)",
+      "say": "DECIMAL(4,1) holds a number with 1 digit after the point, such as 45.5."
+    },
+    {
+      "mark": "working BOOLEAN",
+      "say": "BOOLEAN holds true or false. The Archive shows true as 1 and false as 0."
+    },
+    {
+      "mark": "ORDER BY serviced",
+      "say": "A DATE is text with the year first. So sorting by the text also sorts by the day, oldest first."
+    }
+  ]
+}

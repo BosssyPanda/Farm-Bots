@@ -1,0 +1,12 @@
+{
+  "id": "A4.3.6/watch-2",
+  "kind": "watch",
+  "concept": "A4.3.6",
+  "title": "The Value Falls",
+  "wrapper": "strategy-body",
+  "goal": "This action gives a reward of -8.0, a penalty. Watch value drop below 0. Bossy plants wheat only while value is above 0.",
+  "field": {
+    "width": 6,
+    "height": 1
+  }
+}

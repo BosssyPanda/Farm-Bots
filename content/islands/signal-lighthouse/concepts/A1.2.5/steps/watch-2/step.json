@@ -1,0 +1,12 @@
+{
+  "id": "A1.2.5/watch-2",
+  "kind": "watch",
+  "concept": "A1.2.5",
+  "title": "A Wire Stays Off",
+  "wrapper": "strategy-body",
+  "goal": "A and B are off. Tile 0 shows wire 2 (A AND B). Tile 1 shows wire 3 (NOT B). Tile 2 shows wire 4 (wire 2 OR wire 3). Wheat marks the wires that are on.",
+  "field": {
+    "width": 6,
+    "height": 1
+  }
+}

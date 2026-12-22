@@ -1,0 +1,12 @@
+{
+  "id": "A1.1.9/watch-2",
+  "kind": "watch",
+  "concept": "A1.1.9",
+  "title": "The 4 Layers",
+  "wrapper": "strategy-body",
+  "goal": "Bossy walks along the 4 layers of service 1, IaaS. Carrot marks a layer the provider manages and wheat a layer the customer manages. A small tag shows which layer Bossy is on.",
+  "field": {
+    "width": 5,
+    "height": 1
+  }
+}

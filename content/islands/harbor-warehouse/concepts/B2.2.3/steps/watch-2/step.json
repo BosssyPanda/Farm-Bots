@@ -1,0 +1,12 @@
+{
+  "id": "B2.2.3/watch-2",
+  "kind": "watch",
+  "concept": "B2.2.3",
+  "title": "A Full Stack",
+  "wrapper": "strategy-body",
+  "goal": "Watch Bossy push 4 crates onto a stack that holds 3. The first 3 pushes plant a carrot. The 4th does not fit, so the tag rejected shows 13.",
+  "field": {
+    "width": 5,
+    "height": 1
+  }
+}

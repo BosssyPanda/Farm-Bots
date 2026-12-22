@@ -1,0 +1,12 @@
+{
+  "id": "A1.3.3/watch-2",
+  "kind": "watch",
+  "concept": "A1.3.3",
+  "title": "A Long Job First",
+  "wrapper": "strategy-body",
+  "goal": "Watch a long job come first. Process 0 needs 4 minutes, so processes 1 and 2 wait for it. Look at wait: it jumps to 4, then 5.",
+  "field": {
+    "width": 7,
+    "height": 1
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "id": "B2.2.4/watch-2",
+  "kind": "watch",
+  "concept": "B2.2.4",
+  "title": "Boats Join and Leave",
+  "wrapper": "strategy-body",
+  "goal": "Watch the tags. Boat 12 joins and is served first. Then boat 4 joins and becomes the front boat.",
+  "field": {
+    "width": 5,
+    "height": 1
+  }
+}

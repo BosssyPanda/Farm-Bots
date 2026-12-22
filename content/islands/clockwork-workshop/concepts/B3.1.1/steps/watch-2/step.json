@@ -1,0 +1,12 @@
+{
+  "id": "B3.1.1/watch-2",
+  "kind": "watch",
+  "concept": "B3.1.1",
+  "title": "2 Bags, 2 Counts",
+  "wrapper": "none",
+  "goal": "Watch 2 bags built from 1 class. Look at the 2 watched values: each bag keeps its own seeds. Loading 1 bag never changes the other.",
+  "field": {
+    "width": 6,
+    "height": 1
+  }
+}

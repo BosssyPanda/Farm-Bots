@@ -1,0 +1,12 @@
+{
+  "id": "B4.1.1/watch-2",
+  "kind": "watch",
+  "concept": "B4.1.1",
+  "title": "Same Calls, New Inside",
+  "wrapper": "none",
+  "goal": "Watch Bossy add 4 crates and plant 1 crop for each. This Bag keeps only a counter, no labels. The calls in Strategy are the same.",
+  "field": {
+    "width": 6,
+    "height": 1
+  }
+}

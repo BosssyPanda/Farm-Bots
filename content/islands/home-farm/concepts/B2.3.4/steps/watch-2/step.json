@@ -1,0 +1,12 @@
+{
+  "id": "B2.3.4/watch-2",
+  "kind": "watch",
+  "concept": "B2.3.4",
+  "title": "Call It Twice",
+  "wrapper": "none",
+  "goal": "Line 3 calls shift 2 times: shift(1) gives 3 and shift(2) gives 4. So moves is 7 and Bossy walks 7 tiles.",
+  "field": {
+    "width": 8,
+    "height": 1
+  }
+}

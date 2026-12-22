@@ -1,0 +1,14 @@
+int[] queue = new int[5];
+int head = 0;
+int tail = 0;
+queue[tail] = 12;
+drone.plant(Crop.PUMPKIN);
+tail = tail + 1;
+drone.moveEast();
+drone.watch("served", queue[head]);
+head = head + 1;
+queue[tail] = 4;
+drone.plant(Crop.CARROT);
+tail = tail + 1;
+drone.moveEast();
+drone.watch("front", queue[head]);

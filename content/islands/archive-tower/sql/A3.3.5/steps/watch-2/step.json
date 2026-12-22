@@ -1,0 +1,22 @@
+{
+  "id": "A3.3.5/watch-2",
+  "kind": "watch",
+  "concept": "A3.3.5",
+  "title": "Filter a View",
+  "mode": "write",
+  "goal": "late_harvest is read like a table. The query on it adds its own WHERE and ORDER BY.",
+  "beats": [
+    {
+      "mark": "WHERE day > 15",
+      "say": "The view keeps the harvests after day 15. It holds the query, not rows."
+    },
+    {
+      "mark": "FROM late_harvest",
+      "say": "The second query reads the view like a table."
+    },
+    {
+      "mark": "ORDER BY bushels DESC",
+      "say": "The second query filters the view again and sorts it, biggest first."
+    }
+  ]
+}

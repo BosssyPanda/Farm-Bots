@@ -1,0 +1,12 @@
+{
+  "id": "A4.3.9/watch-2",
+  "kind": "watch",
+  "concept": "A4.3.9",
+  "title": "A Kernel of 3",
+  "wrapper": "strategy-body",
+  "goal": "The row holds brightness numbers. This kernel has 3 weights, so it looks at 3 cells at a time. Bossy plants wheat where the cell value is above 0: a thin bright line.",
+  "field": {
+    "width": 6,
+    "height": 1
+  }
+}

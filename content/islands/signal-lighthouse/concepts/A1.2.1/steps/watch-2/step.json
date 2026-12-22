@@ -1,0 +1,12 @@
+{
+  "id": "A1.2.1/watch-2",
+  "kind": "watch",
+  "concept": "A1.2.1",
+  "title": "Place Values Add Up",
+  "wrapper": "strategy-body",
+  "goal": "Bossy writes 22 in binary. Wheat marks each bit that is 1. Each wheat tile adds its place value to total, so total ends at 22.",
+  "field": {
+    "width": 6,
+    "height": 1
+  }
+}

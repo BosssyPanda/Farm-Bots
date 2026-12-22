@@ -1,0 +1,12 @@
+{
+  "id": "A1.2.3/watch-2",
+  "kind": "watch",
+  "concept": "A1.2.3",
+  "title": "Walk the OR Table",
+  "wrapper": "strategy-body",
+  "goal": "Watch Bossy walk the 4 rows of OR, from tile 0 to tile 3. Bossy plants wheat when a OR b is true, else carrot. Only the first row gives carrot.",
+  "field": {
+    "width": 6,
+    "height": 1
+  }
+}

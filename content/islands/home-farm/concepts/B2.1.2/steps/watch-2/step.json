@@ -1,0 +1,12 @@
+{
+  "id": "B2.1.2/watch-2",
+  "kind": "watch",
+  "concept": "B2.1.2",
+  "title": "Swap a Letter",
+  "wrapper": "strategy-body",
+  "goal": "replace swaps every C in CWC for a P, so made is PWP. The loop reads made 1 letter at a time: P gets pumpkin, any other letter gets wheat.",
+  "field": {
+    "width": 4,
+    "height": 1
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "id": "A1.3.5/watch-2",
+  "kind": "watch",
+  "concept": "A1.3.5",
+  "title": "A Chain That Ends",
+  "wrapper": "strategy-body",
+  "goal": "Watch Bossy follow the waits from task 0. Task 2 waits for none, shown as -1. The chain ends there, so there is no deadlock.",
+  "field": {
+    "width": 3,
+    "height": 1
+  }
+}

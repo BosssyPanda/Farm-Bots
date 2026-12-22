@@ -1,0 +1,12 @@
+{
+  "id": "A2.1.4/watch-2",
+  "kind": "watch",
+  "concept": "A2.1.4",
+  "title": "A Bad Connection",
+  "wrapper": "strategy-body",
+  "goal": "On this network 4 of 5 packets are lost. Wheat marks a packet that UDP delivers and carrot a packet that TCP sends again. A small tag counts the TCP sends: it goes up fast.",
+  "field": {
+    "width": 6,
+    "height": 1
+  }
+}

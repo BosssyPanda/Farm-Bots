@@ -1,0 +1,12 @@
+{
+  "id": "A2.3.2/watch-2",
+  "kind": "watch",
+  "concept": "A2.3.2",
+  "title": "A Repeater Renews",
+  "wrapper": "strategy-body",
+  "goal": "The signal starts at 8 and loses 3 on every tile. A signal below 2 is too weak to read, so a repeater renews it to 8. Carrot marks a repeater, wheat a normal tile.",
+  "field": {
+    "width": 8,
+    "height": 1
+  }
+}

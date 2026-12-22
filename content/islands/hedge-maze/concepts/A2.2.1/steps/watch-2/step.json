@@ -1,0 +1,12 @@
+{
+  "id": "A2.2.1/watch-2",
+  "kind": "watch",
+  "concept": "A2.2.1",
+  "title": "Grow a Mesh",
+  "wrapper": "strategy-body",
+  "goal": "Each tile adds 1 node to a mesh. The new node links to every node already there, so each tile adds more links. Corn marks a node that adds 3 or more.",
+  "field": {
+    "width": 7,
+    "height": 1
+  }
+}

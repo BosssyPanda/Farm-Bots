@@ -1,0 +1,20 @@
+{
+  "id": "B2.5.1/watch-2",
+  "kind": "watch",
+  "concept": "B2.5.1",
+  "title": "A Word in the File",
+  "wrapper": "none",
+  "goal": "The file stock.txt holds 8, 15, the word end and 6. Bossy plants 1 carrot for each number. At the word end, hasNextInt is false, so the loop stops and Bossy plants pumpkin. The 6 is never read.",
+  "field": {
+    "width": 6,
+    "height": 1,
+    "files": {
+      "stock.txt": [
+        "8",
+        "15",
+        "end",
+        "6"
+      ]
+    }
+  }
+}

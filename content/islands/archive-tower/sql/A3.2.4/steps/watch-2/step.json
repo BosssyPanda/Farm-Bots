@@ -1,0 +1,18 @@
+{
+  "id": "A3.2.4/watch-2",
+  "kind": "watch",
+  "concept": "A3.2.4",
+  "title": "Any Name Will Do",
+  "mode": "write",
+  "goal": "The foreign key column is called source, not harvest_id. REFERENCES harvest(id) is what makes it a foreign key.",
+  "beats": [
+    {
+      "mark": "source INTEGER REFERENCES harvest(id)",
+      "say": "REFERENCES points the column source at the column id of the table harvest. The name source is free to choose."
+    },
+    {
+      "mark": "FROM pragma_foreign_key_list('visit')",
+      "say": "The list has 1 row. from is source, table is harvest and to is id."
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "id": "B3.1.5/watch-2",
+  "kind": "watch",
+  "concept": "B3.1.5",
+  "title": "The Hidden Code",
+  "wrapper": "none",
+  "goal": "The attribute code is private and has no getter. Other classes can only try guesses with tryCode. After guess 4 hits the code, open stays true.",
+  "field": {
+    "width": 7,
+    "height": 1
+  }
+}

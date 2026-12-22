@@ -1,0 +1,12 @@
+{
+  "id": "B4.1.4/watch-2",
+  "kind": "watch",
+  "concept": "B4.1.4",
+  "title": "A Search That Fails",
+  "wrapper": "none",
+  "goal": "Watch Bossy search the tree for 65. He moves east once per node, 3 times. The path ends on null, so found is false.",
+  "field": {
+    "width": 5,
+    "height": 1
+  }
+}

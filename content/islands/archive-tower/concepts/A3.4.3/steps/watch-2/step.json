@@ -1,0 +1,12 @@
+{
+  "id": "A3.4.3/watch-2",
+  "kind": "watch",
+  "concept": "A3.4.3",
+  "title": "Find the Best Month",
+  "wrapper": "strategy-body",
+  "goal": "This table has 3 shops. Bossy totals each month and keeps the biggest total so far in best. He plants a pumpkin each time a month beats all the months before it. The last month does not.",
+  "field": {
+    "width": 4,
+    "height": 1
+  }
+}

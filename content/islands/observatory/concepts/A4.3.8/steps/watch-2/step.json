@@ -1,0 +1,12 @@
+{
+  "id": "A4.3.8/watch-2",
+  "kind": "watch",
+  "concept": "A4.3.8",
+  "title": "A Neuron That Stays Quiet",
+  "wrapper": "strategy-body",
+  "goal": "Watch total change on each tile. At the end it is -1, not above 0, so the neuron does not fire. Bossy plants a pumpkin, not wheat.",
+  "field": {
+    "width": 5,
+    "height": 1
+  }
+}

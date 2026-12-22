@@ -1,0 +1,21 @@
+{
+  "id": "A3.1.1/watch-2",
+  "kind": "watch",
+  "concept": "A3.1.1",
+  "title": "Same Crop, Many Rows",
+  "goal": "Many harvests share the crop Corn, so WHERE finds 3 rows. Look at the id column: no id repeats.",
+  "beats": [
+    {
+      "mark": "FROM harvest",
+      "say": "FROM reads the table that has 1 row for each harvest."
+    },
+    {
+      "mark": "WHERE crop = 'Corn'",
+      "say": "WHERE keeps the rows that say Corn. The crop is not a key, so many rows can share it."
+    },
+    {
+      "mark": "SELECT id, crop, day",
+      "say": "The id is the primary key. It shows 3 different numbers, so each row can be found alone."
+    }
+  ]
+}

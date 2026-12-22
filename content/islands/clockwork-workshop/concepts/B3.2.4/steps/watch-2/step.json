@@ -1,0 +1,12 @@
+{
+  "id": "B3.2.4/watch-2",
+  "kind": "watch",
+  "concept": "B3.2.4",
+  "title": "1 Meter, 3 Loaders",
+  "wrapper": "none",
+  "goal": "Watch the count. The Meter is built outside and handed in: aggregation. All 3 Loaders share it, so the count goes 1, 2, 3. In step 1 each Loader built its own Meter.",
+  "field": {
+    "width": 4,
+    "height": 1
+  }
+}

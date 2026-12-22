@@ -1,0 +1,12 @@
+{
+  "id": "A3.4.1/watch-2",
+  "kind": "watch",
+  "concept": "A3.4.1",
+  "title": "Jobs With No Match",
+  "wrapper": "strategy-body",
+  "goal": "Only map and live have a test of their own. The jobs photos and notes match neither test, so the else branch runs and Bossy plants wheat for NoSQL.",
+  "field": {
+    "width": 5,
+    "height": 1
+  }
+}

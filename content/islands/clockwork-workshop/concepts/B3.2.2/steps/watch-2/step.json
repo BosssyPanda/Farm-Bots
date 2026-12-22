@@ -1,0 +1,12 @@
+{
+  "id": "B3.2.2/watch-2",
+  "kind": "watch",
+  "concept": "B3.2.2",
+  "title": "1 Call, 3 Results",
+  "wrapper": "none",
+  "goal": "Watch Bossy. The loop makes the same call work(drone) on 4 tools. Each real object runs its own work: a Hammer plants corn, a Saw plants a carrot, a Tool takes 1 step.",
+  "field": {
+    "width": 3,
+    "height": 1
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "id": "B2.4.5/watch-2",
+  "kind": "watch",
+  "concept": "B2.4.5",
+  "title": "Work After the Call",
+  "wrapper": "none",
+  "goal": "Bossy walks east to tile 3 and plants nothing. Then the calls return 1 by 1. Each one steps west and plants pumpkin, and a small tag shows which call finishes.",
+  "field": {
+    "width": 5,
+    "height": 1
+  }
+}

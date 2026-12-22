@@ -1,0 +1,12 @@
+{
+  "id": "A4.1.1/watch-2",
+  "kind": "watch",
+  "concept": "A4.1.1",
+  "title": "Rewards and Penalties",
+  "wrapper": "strategy-body",
+  "goal": "Bossy tries an action 6 times. The actions are numbered 0 to 3. A reward below 0 is a penalty and gets a pumpkin. Watch the score of an action fall.",
+  "field": {
+    "width": 7,
+    "height": 1
+  }
+}

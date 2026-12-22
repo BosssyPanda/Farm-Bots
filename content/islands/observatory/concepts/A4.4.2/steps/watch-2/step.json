@@ -1,0 +1,12 @@
+{
+  "id": "A4.4.2/watch-2",
+  "kind": "watch",
+  "concept": "A4.4.2",
+  "title": "Users Double",
+  "wrapper": "strategy-body",
+  "goal": "This technology doubles its users each year. Watch users: it grows faster each year. Bossy plants a pumpkin for each year until users pass 100.",
+  "field": {
+    "width": 7,
+    "height": 1
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "id": "A2.2.4/watch-2",
+  "kind": "watch",
+  "concept": "A2.2.4",
+  "title": "Blocks of Addresses",
+  "wrapper": "strategy-body",
+  "goal": "Bossy walks along 7 addresses. Subnetting cuts them into blocks of 3: wheat is block 0, corn block 1 and pumpkin block 2. A small tag shows the block.",
+  "field": {
+    "width": 8,
+    "height": 1
+  }
+}

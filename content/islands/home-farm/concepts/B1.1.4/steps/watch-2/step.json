@@ -1,0 +1,29 @@
+{
+  "id": "B1.1.4/watch-2",
+  "kind": "watch",
+  "concept": "B1.1.4",
+  "title": "The Answer Is No",
+  "wrapper": "strategy-body",
+  "goal": "Watch the chart on 3 tiles. The tile with 40 gets the answer No. The No arrow leads to no box, so Bossy only moves on.",
+  "field": {
+    "width": 5,
+    "height": 1,
+    "moisture": [
+      {
+        "x": 0,
+        "y": 0,
+        "value": 85
+      },
+      {
+        "x": 1,
+        "y": 0,
+        "value": 40
+      },
+      {
+        "x": 2,
+        "y": 0,
+        "value": 90
+      }
+    ]
+  }
+}

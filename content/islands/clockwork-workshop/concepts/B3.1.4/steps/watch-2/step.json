@@ -1,0 +1,12 @@
+{
+  "id": "B3.1.4/watch-2",
+  "kind": "watch",
+  "concept": "B3.1.4",
+  "title": "Arguments Match by Place",
+  "wrapper": "none",
+  "goal": "Watch 2 strips built from the same 2 crops in a different order. The first argument goes to the first parameter, so the crops swap places.",
+  "field": {
+    "width": 6,
+    "height": 1
+  }
+}

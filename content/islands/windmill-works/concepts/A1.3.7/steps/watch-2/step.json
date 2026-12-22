@@ -1,0 +1,12 @@
+{
+  "id": "A1.3.7/watch-2",
+  "kind": "watch",
+  "concept": "A1.3.7",
+  "title": "Dry Soil Valve",
+  "wrapper": "strategy-body",
+  "goal": "Watch an irrigation controller. A reading below 30 means dry soil: the valve opens and Bossy plants corn. A reading of exactly 30 is not below 30, so the valve stays closed.",
+  "field": {
+    "width": 6,
+    "height": 1
+  }
+}

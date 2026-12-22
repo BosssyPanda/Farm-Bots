@@ -59,19 +59,18 @@ describe("the walk of a database topic", () => {
     cpSync(join(ROOT, "content/islands/archive-tower/sql"), join(root, "content/islands/archive-tower/sql"), { recursive: true });
     return root;
   };
-  const addSecond = (root) => {
-    const topic = join(root, "content/islands/archive-tower/sql/A3.1.1");
-    cpSync(join(topic, "steps/watch"), join(topic, "steps/watch-2"), { recursive: true });
-    const spec = JSON.parse(readFileSync(join(topic, "steps/watch-2/step.json"), "utf8"));
-    writeFileSync(join(topic, "steps/watch-2/step.json"), JSON.stringify({ ...spec, id: "A3.1.1/watch-2" }));
-    const concept = JSON.parse(readFileSync(join(topic, "concept.json"), "utf8"));
-    writeFileSync(join(topic, "concept.json"), JSON.stringify({ ...concept, steps: concept.steps.flatMap((key) => (key === "fill" ? ["watch-2", key] : [key])) }));
+  // The repo's A3.1.1 lists watch-2; a copy whose concept.json does not list it is the "without" walk (its folder is simply not listed).
+  const withoutSecond = (root) => {
+    const file = join(root, "content/islands/archive-tower/sql/A3.1.1/concept.json");
+    const concept = JSON.parse(readFileSync(file, "utf8"));
+    writeFileSync(file, JSON.stringify({ ...concept, steps: concept.steps.filter((key) => key !== "watch-2") }));
   };
   it("is valid without and with watch-2, and the lesson list holds it right before fill", () => {
     const plain = copy("plain");
+    withoutSecond(plain);
     expect(sqlLintProblems(plain, "archive-tower").filter((line) => line.includes("A3.1.1"))).toEqual([]);
+    expect(JSON.parse(renderSqlGenerated(plain, "archive-tower")).concepts.find((item) => item.code === "A3.1.1").steps).toHaveLength(6);
     const withSecond = copy("with");
-    addSecond(withSecond);
     expect(sqlLintProblems(withSecond, "archive-tower").filter((line) => line.includes("A3.1.1") && !line.includes("answer key"))).toEqual([]);
     const topic = JSON.parse(renderSqlGenerated(withSecond, "archive-tower")).concepts.find((item) => item.code === "A3.1.1");
     expect(topic.steps.map((step) => step.id)).toEqual(["A3.1.1/watch", "A3.1.1/predict", "A3.1.1/tweak", "A3.1.1/watch-2", "A3.1.1/fill", "A3.1.1/fix", "A3.1.1/write"]);

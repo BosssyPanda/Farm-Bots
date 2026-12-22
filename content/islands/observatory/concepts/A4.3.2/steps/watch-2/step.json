@@ -1,0 +1,12 @@
+{
+  "id": "A4.3.2/watch-2",
+  "kind": "watch",
+  "concept": "A4.3.2",
+  "title": "A Crop Neighbour",
+  "wrapper": "strategy-body",
+  "goal": "The new seed has size 7. Bossy finds the known seed nearest to it and walks east to it. That seed is a crop (label 1), so he plants corn.",
+  "field": {
+    "width": 10,
+    "height": 1
+  }
+}

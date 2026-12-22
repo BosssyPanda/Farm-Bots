@@ -1,0 +1,12 @@
+{
+  "id": "B2.1.3/watch-2",
+  "kind": "watch",
+  "concept": "B2.1.3",
+  "title": "Stop Midway",
+  "wrapper": "strategy-body",
+  "goal": "The text 12a is not a number, so line 5 fails. Pumpkin is planted before that. The rest of the try block is skipped, and the catch block plants carrot. Then the code carries on and plants corn.",
+  "field": {
+    "width": 4,
+    "height": 1
+  }
+}

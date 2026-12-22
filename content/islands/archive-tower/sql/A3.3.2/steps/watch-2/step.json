@@ -1,0 +1,25 @@
+{
+  "id": "A3.3.2/watch-2",
+  "kind": "watch",
+  "concept": "A3.3.2",
+  "title": "Patch With No Harvest",
+  "goal": "Windy Edge has 3 harvests over 10 bushels, so it shows 3 times. Sunny Slope has no harvest, so it never shows.",
+  "beats": [
+    {
+      "mark": "FROM patch",
+      "say": "FROM starts with the table patch. All 5 patches are ready to be paired."
+    },
+    {
+      "mark": "JOIN harvest ON patch.id = harvest.patch_id",
+      "say": "JOIN pairs a patch with each harvest that points at it. Windy Edge gets 3 pairs. Sunny Slope gets none, so it drops out."
+    },
+    {
+      "mark": "WHERE harvest.bushels > 10",
+      "say": "WHERE keeps the pairs with more than 10 bushels."
+    },
+    {
+      "mark": "ORDER BY patch.name",
+      "say": "ORDER BY puts the names in A to Z order, so the 3 Windy Edge rows sit together."
+    }
+  ]
+}

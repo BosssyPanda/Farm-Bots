@@ -1,0 +1,12 @@
+{
+  "id": "A1.1.5/watch-2",
+  "kind": "watch",
+  "concept": "A1.1.5",
+  "title": "A Longer Program",
+  "wrapper": "strategy-body",
+  "goal": "Bossy runs 4 instructions, 1 cycle each. Cell 5 is read twice. Watch ir and ac: the program stops when it fetches the 0 in cell 4.",
+  "field": {
+    "width": 5,
+    "height": 1
+  }
+}

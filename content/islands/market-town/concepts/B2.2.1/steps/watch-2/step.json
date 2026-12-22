@@ -1,0 +1,12 @@
+{
+  "id": "B2.2.1/watch-2",
+  "kind": "watch",
+  "concept": "B2.2.1",
+  "title": "A List Shrinks",
+  "wrapper": "none",
+  "goal": "The list orders grows to 4 elements, 1 for each corn tile. Then 2 remove lines take out the elements at index 3 and index 2. The size is now 2.",
+  "field": {
+    "width": 5,
+    "height": 1
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "id": "A2.4.1/watch-2",
+  "kind": "watch",
+  "concept": "A2.4.1",
+  "title": "2 Ports Blocked",
+  "wrapper": "strategy-body",
+  "goal": "Watch a firewall that blocks ports 2 and 6. A packet passes only when its port is not on the list. Bossy plants wheat on each packet that passes, and passed counts them.",
+  "field": {
+    "width": 7,
+    "height": 1
+  }
+}

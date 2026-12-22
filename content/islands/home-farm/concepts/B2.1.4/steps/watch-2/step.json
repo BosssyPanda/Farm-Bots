@@ -1,0 +1,12 @@
+{
+  "id": "B2.1.4/watch-2",
+  "kind": "watch",
+  "concept": "B2.1.4",
+  "title": "A Stuck Counter",
+  "wrapper": "strategy-body",
+  "goal": "Bossy should count 4 plants, but planted shows 1 on every pass. The line planted = 1 sets it again each time, so it never grows.",
+  "field": {
+    "width": 5,
+    "height": 1
+  }
+}

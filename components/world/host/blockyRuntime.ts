@@ -17,6 +17,7 @@ import { createCameraRequests, returnToField, returnToHero, type CameraRequests 
 import { hasLiveWork } from "./islandFrames";
 import { createSkyFollower, type SkyFollower } from "./skyFollower";
 import { createVictory, type Victory } from "./blockyVictory";
+import { createFieldLooks, type FieldLooks, type LooksInput } from "./fieldLooks";
 import { createListenerLedger, freeWorldResources, type FreeReport } from "./disposeWorld";
 import type { IslandPayload } from "./islandPayload";
 import type { IslandDemo, IslandReply, IslandScene, IslandScreen, IslandStage, IslandWorld, IslandWorldModule } from "./islandScene";
@@ -53,6 +54,8 @@ export interface BlockyRuntime {
   /** The look sample's scripted run, for dev pages only: its code loads (its own chunk) on first use. */
   demo(): Promise<IslandDemo>;
   readonly demoRunning: boolean;
+  /** What the stage says about the field in use: which tiles the question names, which tiles a wrong run missed (fieldLooks.ts). */
+  looks(input: LooksInput): void;
   /** A tween or a scheduled callback is still to run (islandFrames.ts): the frame loop keeps going until it has. */
   readonly animating: boolean;
   /** The first view: the sample's glide-in, or the hero pose at once (reduced motion, pictures). */
@@ -167,6 +170,7 @@ export function startBlockyRuntime(three: BlockyThree, scene: IslandScene, paylo
     resetVictory: () => victory.reset(),
     returnToHero: (reduced) => (view.field ? returnToField(rig) : returnToHero(rig, reduced)),
   });
+  const looks = createFieldLooks({ scene: three.scene, world, tweens, reduced: three.reducedMotion, field: () => ctx.field });
   // An island with a place for the lesson strip gets the host's row of tiles in front of its own stage (lessonStrip.ts).
   const strip =
     scene.strip === undefined
@@ -194,15 +198,17 @@ export function startBlockyRuntime(three: BlockyThree, scene: IslandScene, paylo
     world.applyEnv(env.env);
     world.update(dt, time.t);
     strip?.update(dt);
+    looks.update(dt);
     rig.update(dt);
   };
   for (let i = 0; i < WARM_UP.ticks; i += 1) tick(WARM_UP.dt);
   time.frame = 0;
   const free = (): FreeReport => {
     strip?.free();
+    looks.free();
     return freeRuntime({ ctx, world, rig, env, listeners, unwire });
   };
-  const handle = runtimeHandle({ islandId: payload.islandId, ctx, world, rig, env, time, tick, strip, screen: scene.screen ?? null, demoOf: module.createDemo ?? null, replay, victory, camera: createCameraRequests(rig), sky: createSkyFollower(env, scene.sky.opening), view, free });
+  const handle = runtimeHandle({ islandId: payload.islandId, ctx, world, rig, env, time, tick, strip, looks, screen: scene.screen ?? null, demoOf: module.createDemo ?? null, replay, victory, camera: createCameraRequests(rig), sky: createSkyFollower(env, scene.sky.opening), view, free });
   strip?.hold(start.lesson);
   if (start.fieldView) rig.pose("field", { instant: true });
   else handle.openView(start.instantView);
@@ -223,6 +229,7 @@ interface RuntimeParts {
   readonly time: { t: number; dt: number; frame: number };
   readonly tick: (dt: number) => void;
   readonly strip: LessonStrip | null;
+  readonly looks: FieldLooks;
   readonly screen: IslandScreen | null;
   readonly demoOf: ((host: { ctx: WorldContext; world: IslandWorld; stepOnce(step: number): void }) => Promise<IslandDemo>) | null;
   readonly replay: IslandStage;
@@ -252,7 +259,7 @@ function runtimeHandle(parts: RuntimeParts): BlockyRuntime {
       return ctx.demo;
     },
     get animating() {
-      return hasLiveWork(ctx.tweens, ctx.timeline) || parts.replay.busy;
+      return hasLiveWork(ctx.tweens, ctx.timeline) || parts.replay.busy || parts.looks.busy;
     },
     get demoRunning() {
       return ctx.demo?.running ?? false;
@@ -274,6 +281,7 @@ function runtimeHandle(parts: RuntimeParts): BlockyRuntime {
     applySky: (values, reduced) => {
       parts.sky.follow(values, reduced, parts.time.t);
     },
+    looks: (input) => parts.looks.set(input),
     tick: parts.tick,
     free: parts.free,
   };

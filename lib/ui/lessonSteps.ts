@@ -77,12 +77,12 @@ export interface LessonStep {
   readonly run: ReplayRunPart | null;
   /** Watch only: the 1-based line lit at each frame of `run` (null where none is), so the highlight follows Bossy. */
   readonly frameLines: readonly (number | null)[] | null;
-  /** The size of the field the step uses (Predict, Fill and Watch have one); null for a step the server runs. The island tills it. */
-  readonly plot: { readonly width: number; readonly height: number } | null;
   /** Watch only: the file each entry of `frameLines` is a line of (null where no line is lit). Parallel to `frameLines`. */
   readonly frameFiles: readonly (string | null)[] | null;
   /** Watch only: the file each entry of `lines` is a line of. Parallel to `lines`. */
   readonly lineFiles: readonly string[] | null;
+  /** The size of the field the step uses (Predict, Fill and Watch have one); null for a step the server runs. The island tills it. */
+  readonly plot: { readonly width: number; readonly height: number } | null;
 }
 
 export interface LessonFile {
@@ -166,8 +166,8 @@ function stepOf(raw: RawStep): LessonStep {
     question,
     blanks: raw.kind === "fill" ? (raw.blanks ?? null) : null,
     lines: lit,
-    plot: raw.field === undefined ? null : { width: raw.field.width, height: raw.field.height },
     lineFiles: litEntries === null ? null : litEntries.map((entry) => entry.file),
+    plot: raw.field === undefined ? null : { width: raw.field.width, height: raw.field.height },
     ...watchRun(raw),
   };
 }

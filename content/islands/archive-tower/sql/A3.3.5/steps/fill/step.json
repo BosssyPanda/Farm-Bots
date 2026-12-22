@@ -1,0 +1,23 @@
+{
+  "id": "A3.3.5/fill",
+  "kind": "fill",
+  "concept": "A3.3.5",
+  "title": "Save a Total as a View",
+  "mode": "write",
+  "orderBy": [],
+  "goal": "A view can hold a total. Fill the 2 blanks so the Archive saves this query as the view patch_totals.",
+  "blanks": [
+    {
+      "accepted": [
+        "VIEW"
+      ],
+      "otherwise": "1 word names what CREATE makes here: a saved query. It is the word in the watch step."
+    },
+    {
+      "accepted": [
+        "AS"
+      ],
+      "otherwise": "1 short word comes between the name of the view and the query."
+    }
+  ]
+}

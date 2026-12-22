@@ -1,0 +1,2 @@
+-- 1. Add a Corn harvest on patch 2: day 12, 40 bushels.
+-- 2. Rename the patch Low Meadow to Fern Hollow.

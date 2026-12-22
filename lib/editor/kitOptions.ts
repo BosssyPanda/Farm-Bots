@@ -2,8 +2,8 @@
  * The clipboard editor's options, set so Monaco lays the code out exactly as the static code view does
  * (look-samples 6362a5d ui.css .code, .ln, .no, .tx, resized by design.md change 4): JetBrains Mono at the kit's
  * code size on its lines (kit.module.css --code-size and --lh, read from the page by readCodeMetrics, so the founder's
- * one number and the Settings text size reach the editor), the code after the number column and 14 px of gap
- * (--code-left), no padding of its own (it sits in the code area, which pads 10 px top and
+ * one set of numbers, the window width and the Settings text size reach the editor), the line numbers in a 4-digit
+ * column and the code starting at --code-left (the rest of the gutter is the gap), no padding of its own (it sits in the code area, which pads 10 px top and
  * bottom), no lit line, no minimap, rulers, guides or visible scrollbars. Suggestions stay quiet until the
  * game's own completion provider exists.
  */
@@ -12,15 +12,15 @@ import { KIT_JAVA_LANGUAGE_ID } from "./kitJava";
 import { KIT_THEME_NAME } from "./kitTheme";
 
 export const KIT_CODE_METRICS = Object.freeze({
-  /** What the page says when no kit is around to ask (dev pages, tests): the kit's 15 px code on 24 px lines at text size 100%. */
+  /** What the page says when no kit is around to ask (dev pages, tests): the kit's code under 1280 px at text size 100%: 15 px on 26 px lines. */
   fontSizePx: 15,
-  lineHeightPx: 24,
-  /** The gap after the number column (kit.module.css --code-left: 1.8 em of number column + 14 px). */
-  codeGapPx: 14,
+  lineHeightPx: 26,
+  /** Where the code starts (kit.module.css --code-left: a 44 px gutter plus 12 px at 15 px). */
+  codeLeftPx: 56,
   /** JetBrains Mono advances 600 units per 1000 em, digits included. */
   digitAdvanceEm: 0.6,
-  /** Digits the number column always makes room for. */
-  numberMinChars: 3,
+  /** Digits the number column always makes room for (kit.module.css --code-num is 2.4 em: 4 digits of 0.6 em). */
+  numberMinChars: 4,
 });
 
 /** Spaces per indent stop, in the full editor and in the textarea standing in for it. */
@@ -33,20 +33,24 @@ export const KIT_MODEL_OPTIONS: editor.ITextModelUpdateOptions = { tabSize: KIT_
 export interface CodeMetrics {
   readonly fontSizePx: number;
   readonly lineHeightPx: number;
+  /** Where the code starts, from the clipboard's left edge of the code area (--code-left). */
+  readonly codeLeftPx: number;
 }
 
-/** The kit's code size and line height at this host, text size included: asks the page what --code-size and --lh resolve to. */
+/** The kit's code size, line height and code start at this host, text size and window width included: asks the page what --code-size, --lh and --code-left resolve to. */
 export function readCodeMetrics(host: HTMLElement): CodeMetrics {
   const probe = host.ownerDocument.createElement("span");
-  probe.style.cssText = `position:absolute;visibility:hidden;font:400 var(--code-size, ${KIT_CODE_METRICS.fontSizePx}px)/var(--lh, ${KIT_CODE_METRICS.lineHeightPx}px) monospace`;
+  probe.style.cssText = `position:absolute;visibility:hidden;font:400 var(--code-size, ${KIT_CODE_METRICS.fontSizePx}px)/var(--lh, ${KIT_CODE_METRICS.lineHeightPx}px) monospace;width:var(--code-left, ${KIT_CODE_METRICS.codeLeftPx}px)`;
   host.append(probe);
   const style = host.ownerDocument.defaultView?.getComputedStyle(probe);
   const fontSizePx = Number.parseFloat(style?.fontSize ?? "");
   const lineHeightPx = Number.parseFloat(style?.lineHeight ?? "");
+  const codeLeftPx = Number.parseFloat(style?.width ?? "");
   probe.remove();
   return {
     fontSizePx: Number.isFinite(fontSizePx) ? fontSizePx : KIT_CODE_METRICS.fontSizePx,
     lineHeightPx: Number.isFinite(lineHeightPx) ? lineHeightPx : KIT_CODE_METRICS.lineHeightPx,
+    codeLeftPx: Number.isFinite(codeLeftPx) ? codeLeftPx : KIT_CODE_METRICS.codeLeftPx,
   };
 }
 
@@ -76,7 +80,8 @@ function layoutOptions(metrics: CodeMetrics): editor.IStandaloneEditorConstructi
     padding: { top: 0, bottom: 0 },
     lineNumbers: "on",
     lineNumbersMinChars: KIT_CODE_METRICS.numberMinChars,
-    lineDecorationsWidth: KIT_CODE_METRICS.codeGapPx,
+    // The rest of the gutter, so the code starts at --code-left whatever the size.
+    lineDecorationsWidth: Math.max(0, metrics.codeLeftPx - numberColumnWidth(metrics.fontSizePx * KIT_CODE_METRICS.digitAdvanceEm)),
     glyphMargin: false,
     folding: false,
     // A line longer than the clipboard wraps at word breaks, as the static view does (kit.module.css .tx): no code is clipped.

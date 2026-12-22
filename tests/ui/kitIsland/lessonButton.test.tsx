@@ -41,19 +41,34 @@ describe("the Lesson and Challenge mini buttons (founder, 2026-12-22)", () => {
     expect(labels).toEqual(["Hint", "Lesson"]);
   });
 
-  it("an island without lessons shows no Lesson button", async () => {
+  it("where there are no lessons Lesson opens the topic's card, with no All steps button on it", async () => {
     renderWithKit(await DevIslandPage({ params: Promise.resolve({ id: "home-farm" }), searchParams: Promise.resolve({}) }));
-    expect(screen.queryByRole("button", { name: "Lesson" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Lesson" }));
+    expect(screen.getByText("Lines run in order")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "All steps" })).toBeNull();
   });
 
-  it("Lesson opens the concept's lesson with a Challenge button, and Challenge returns with the player's code kept", async () => {
+  it("Lesson opens the topic's card over the code, and Got it brings the player's code back unchanged", async () => {
     renderWithLiveKit(await IslandPage(page({ challenge: "first-sprout" })));
     const mine = "drone.plant(Crop.WHEAT); // mine\n";
     fireEvent.change(within(clipboard()).getByRole("textbox"), { target: { value: mine } });
     fireEvent.click(screen.getByRole("button", { name: "Lesson" }));
+    expect(screen.getByText("Lines run in order")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Got it" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Got it" }));
+    expect(screen.queryByText("Lines run in order")).toBeNull();
+    expect(within(clipboard()).getByRole("textbox")).toHaveValue(mine);
+  });
+
+  it("All steps on the card opens the concept's whole lesson with a Challenge button, and Challenge returns with the player's code kept", async () => {
+    renderWithLiveKit(await IslandPage(page({ challenge: "first-sprout" })));
+    const mine = "drone.plant(Crop.WHEAT); // mine\n";
+    fireEvent.change(within(clipboard()).getByRole("textbox"), { target: { value: mine } });
+    fireEvent.click(screen.getByRole("button", { name: "Lesson" }));
+    fireEvent.click(screen.getByRole("button", { name: "All steps" }));
     expect(document.querySelector("[data-lesson-step]")).not.toBeNull();
     expect(document.querySelector('[data-lesson-step]')?.getAttribute("data-lesson-step")).toMatch(/^B2\.3\.1\//);
-    expect(screen.queryByRole("button", { name: "Lesson" })).toBeNull();
+    expect(screen.queryByText("Lines run in order")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Challenge" }));
     expect(document.querySelector("[data-lesson-step]")).toBeNull();
     expect(screen.getByRole("group", { name: goalName(FIRST.goal) })).toBeInTheDocument();

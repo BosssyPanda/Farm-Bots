@@ -4,6 +4,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { NoToneMapping, PerspectiveCamera } from "three";
 import type { SceneActivity } from "@/components/world/scene/sceneBridge";
+import type { WrongTile } from "@/lib/runner/contract";
 import type { PlotSize } from "@/lib/sim/types";
 import { BLOCKY_CANVAS } from "./blockyCanvas";
 import { createBlockyComposer, type BlockyComposer, type ComposerOptions } from "./blockyComposer";
@@ -17,6 +18,7 @@ import { createWorldCache } from "./worldCache";
 import type { CameraRequest } from "@/lib/stores/cockpit";
 import type { SkyValues } from "@/lib/stores/sky";
 import { winDue } from "./blockyVictory";
+import { fieldInUse, type AskedTile } from "./fieldLooks";
 import { useIslandFrames } from "./islandFrames";
 import { useFrameWatch, useRenderSettings } from "./useBlockyQuality";
 import type { RenderSettings } from "./qualitySettings";
@@ -51,6 +53,12 @@ export interface BlockyIslandProps {
   readonly cameraRequest?: CameraRequest | null;
   /** A lesson step or challenge is open (lib/stores/cockpit.ts fieldView): the island opens in the field close-up and the camera never drifts. */
   readonly fieldView?: boolean;
+  /** The open lesson step has a field of its own (a Predict, Fill or Watch step): an island with no farm field of its own stands one for it. */
+  readonly lessonField?: boolean;
+  /** The tiles the open question names (the step's own answer choices), or null: they get the orange frame with their number pair. */
+  readonly askedTiles?: ReadonlyArray<AskedTile> | null;
+  /** The tiles the last failed run got wrong, once its replay has ended (engine run.wrongTiles), or null: a pale frame and crop each. */
+  readonly wrongTiles?: ReadonlyArray<WrongTile> | null;
   /** The kit's Sky popover values (lib/stores/sky.ts); null on pages without the kit. */
   readonly sky?: SkyValues | null;
   /** The hero pose at once instead of the glide-in (dev pictures). */
@@ -221,7 +229,7 @@ function useRuntimeCallbacks(runtime: BlockyRuntime | null, onRuntime: BlockyIsl
  * lit, fogged and post-processed like the sample, framed by the sample's rig with the kit's reserve kept clear.
  */
 export function BlockyIsland(props: BlockyIslandProps): null {
-  const { islandId, activity, reducedMotion, reserve, reserveTop = 0, reserveBottom = 0, lesson = null, plot, clock = null, replyPassed = false, callReply = false, reply = null, cameraRequest = null, fieldView = false, sky = null, instantView = false, frozen = false, onRuntime, onReady } = props;
+  const { islandId, activity, reducedMotion, reserve, reserveTop = 0, reserveBottom = 0, lesson = null, plot, clock = null, replyPassed = false, callReply = false, reply = null, cameraRequest = null, fieldView = false, lessonField = false, askedTiles = null, wrongTiles = null, sky = null, instantView = false, frozen = false, onRuntime, onReady } = props;
   const wonFor = useRef<ReplayClock | null>(null);
   const size = useThree((state) => state.size);
   const invalidate = useThree((state) => state.invalidate);
@@ -270,6 +278,13 @@ export function BlockyIsland(props: BlockyIslandProps): null {
     runtime?.holdField(fieldView);
     invalidate();
   }, [runtime, fieldView, invalidate]);
+  // The field looks (fieldLooks.ts): the numbers on the field in use, the frames on the asked tiles, the marks on the missed ones.
+  const inUse = fieldInUse(islandId, fieldView, lessonField);
+  const resting = clock === null || clock.frameCount === 0;
+  useEffect(() => {
+    runtime?.looks({ inUse, asked: askedTiles, wrong: wrongTiles, resting });
+    invalidate();
+  }, [runtime, inUse, askedTiles, wrongTiles, resting, invalidate]);
   useIslandFrames(runtime, invalidate, { cameraRequest, sky, clock, reduced: reducedMotion });
   useFrame((_, delta) => {
     if (runtime === null) return;

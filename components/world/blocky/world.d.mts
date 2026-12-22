@@ -22,9 +22,9 @@ export interface WorldContext {
   /** Set by the host after createWorld (the sample's order); read when a firework bursts. */
   rig: Pick<Rig, 'addTrauma'> | null;
   renderer: { getPixelRatio(): number };
-  /** Written by createWorld: the field's origin and size in metres and tiles. */
+  /** Written by createWorld: the field's origin and size in metres and tiles; `y` the ground height in metres where it is not 0 (the lesson strip). */
   /** `ownNumbers`: the field draws its own tile numbers (the lesson strip's planter box), so nothing else may paint a second set. */
-  field?: { x0: number; z0: number; cols: number; rows: number; ownNumbers?: boolean };
+  field?: { x0: number; z0: number; cols: number; rows: number; y?: number; ownNumbers?: boolean };
   /** Written by createWorld: named points in metres. */
   points: Record<string, THREE.Vector3>;
   env?: Env;

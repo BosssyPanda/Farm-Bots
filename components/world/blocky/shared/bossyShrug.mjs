@@ -1,8 +1,6 @@
-// New file (look options for the beginner fixes, development only until one is picked). Bossy's shrug after a wrong
-// run: shoulders up, paws out, head tilted, about 1.2 s, then calm again; under reduced motion a still pose held for
-// the same time. It is laid over his pose each frame AFTER bossy.update (the arms' rotation and the head's position
-// are assigned there, never accumulated, and the head's z rotation is never written), so nothing of it is left behind.
-
+// Bossy shrugs once after a wrong run (founder pick 2026-12-22): shoulders up, paws out, head tilted, about 1.2 s, then calm again;
+// under reduced motion the host never plays it. It is laid over his pose each frame AFTER bossy.update (the arms' rotation
+// and the head's position are assigned there, never accumulated, and the head's z rotation is never written), so nothing of it is left behind.
 import { ease } from './util.mjs';
 
 export const SHRUG_SECONDS = 1.2;

@@ -1,0 +1,31 @@
+{
+  "id": "A3.2.1/fill",
+  "kind": "fill",
+  "concept": "A3.2.1",
+  "title": "From Design to Real Table",
+  "mode": "write",
+  "goal": "Turn the logical design in the comment into a physical schema. Write the type of each column in the blanks.",
+  "blanks": [
+    {
+      "accepted": [
+        "INTEGER",
+        "INT"
+      ],
+      "otherwise": "id is a whole number. Which type holds whole numbers?"
+    },
+    {
+      "accepted": [
+        "TEXT"
+      ],
+      "otherwise": "name holds words. Which type holds words?"
+    },
+    {
+      "accepted": [
+        "REAL",
+        "FLOAT"
+      ],
+      "otherwise": "weight has decimals, such as 2.5. Which type holds numbers with decimals?"
+    }
+  ],
+  "orderBy": []
+}

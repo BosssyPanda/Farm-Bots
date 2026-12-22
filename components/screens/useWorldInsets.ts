@@ -12,9 +12,9 @@
  */
 import { useLayoutEffect, type RefObject } from "react";
 import type { ShellArrangement } from "@/lib/design/theme.mjs";
-import type { WrongTile } from "@/lib/runner/contract";
 import type { PlotSize } from "@/lib/sim/types";
-import { NO_WORLD_INSETS, requestCamera, setFieldPlot, setFieldView, setWorldInsets, setWrongTiles, type WorldInsets } from "@/lib/stores/cockpit";
+import type { WrongTile } from "@/lib/runner/contract";
+import { NO_WORLD_INSETS, requestCamera, setAskedTiles, setFieldPlot, setFieldView, setWorldInsets, setWrongTiles, type AskedTile, type WorldInsets } from "@/lib/stores/cockpit";
 
 /** Who reports the world insets: the shell, from its docked chrome and panels, or the screen, from its own HUD. */
 export type WorldInsetSource = "panels" | "screen";
@@ -103,4 +103,12 @@ export function usePublishWrongTiles(tiles: ReadonlyArray<WrongTile> | null): vo
     setWrongTiles(tiles);
   }, [tiles]);
   useLayoutEffect(() => () => setWrongTiles(null), []);
+}
+
+/** The tiles the open lesson question names (lib/ui/askedTiles.ts), or null for none or once the step is solved: they get the orange frame with their pair. They go when the screen does. */
+export function usePublishAskedTiles(tiles: ReadonlyArray<AskedTile> | null): void {
+  useLayoutEffect(() => {
+    setAskedTiles(tiles);
+  }, [tiles]);
+  useLayoutEffect(() => () => setAskedTiles(null), []);
 }

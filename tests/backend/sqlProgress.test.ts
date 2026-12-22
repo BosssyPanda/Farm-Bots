@@ -39,7 +39,7 @@ describe("the registry with the SQL challenge", () => {
   it("leaves the Java objectives as they were", () => {
     const javaOnly = buildSqlRegistry(registryData, registryData.steps, []);
     for (const [id, codes] of javaOnly.conceptsOf) expect(registry.conceptsOf.get(id)).toEqual(codes);
-    expect(registry.conceptsOf.size).toBe(javaOnly.conceptsOf.size + 1);
+    expect(registry.conceptsOf.size).toBe(javaOnly.conceptsOf.size + sqlGenerated.concepts.length);
   });
   it("refuses a SQL challenge that reuses a Java objective id", () => {
     const clash = { ...sqlGenerated, concepts: [{ ...sqlGenerated.concepts[0], challenge: { ...sqlGenerated.concepts[0].challenge!, id: "first-sprout" } }] };

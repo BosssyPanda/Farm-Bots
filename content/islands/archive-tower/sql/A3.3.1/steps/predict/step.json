@@ -1,0 +1,39 @@
+{
+  "id": "A3.3.1/predict",
+  "kind": "predict",
+  "concept": "A3.3.1",
+  "title": "Count the Rows After",
+  "mode": "write",
+  "visibleRows": {
+    "patch": 5
+  },
+  "goal": "The patch table has 5 rows. This script changes the rows with INSERT and DELETE, then reads them with SELECT.",
+  "question": {
+    "text": "How many rows does the final SELECT show?",
+    "form": "choices",
+    "measure": {
+      "kind": "row-count"
+    },
+    "choices": [
+      {
+        "text": "4 rows",
+        "value": 4,
+        "slip": "That counts the DELETE but forgets the 2 INSERT lines."
+      },
+      {
+        "text": "5 rows",
+        "value": 5,
+        "slip": "5 is where the table started. The 2 INSERT lines add rows, and DELETE removes 1."
+      },
+      {
+        "text": "6 rows",
+        "value": 6
+      },
+      {
+        "text": "7 rows",
+        "value": 7,
+        "slip": "That counts the 2 INSERT lines but forgets that DELETE removes 1 row."
+      }
+    ]
+  }
+}

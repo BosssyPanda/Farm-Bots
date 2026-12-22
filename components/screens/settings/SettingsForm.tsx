@@ -7,6 +7,8 @@
  * will replace it.
  */
 import type { ReactElement } from "react";
+import { PressableLink } from "@/components/ui/PressableLink";
+import type { IslandId } from "@/fixtures/engine/first-pass/types";
 import { Panel } from "@/components/ui/Panel";
 import { SegmentedControl, type SegmentOption } from "@/components/ui/SegmentedControl";
 import { Slider } from "@/components/ui/Slider";
@@ -118,9 +120,21 @@ function SavedNote(): ReactElement {
   );
 }
 
-export function SettingsForm(): ReactElement {
+export interface SettingsFormProps {
+  /** The island the player came from (the Menu's Settings line, ?island=): a button returns there. null: no button. */
+  readonly backTo?: IslandId | null;
+}
+
+export function SettingsForm({ backTo = null }: SettingsFormProps): ReactElement {
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-8 py-10">
+      {backTo !== null && (
+        <div>
+          <PressableLink href={`/island/${backTo}`} variant="primary" data-settings-back="">
+            {SETTINGS_COPY.backToGame}
+          </PressableLink>
+        </div>
+      )}
       <div className="flex flex-col gap-2">
         <h1 className="font-display text-display-lg text-ink">{SETTINGS_COPY.heading}</h1>
         <SavedNote />

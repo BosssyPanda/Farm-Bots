@@ -1,0 +1,51 @@
+{
+  "id": "A3.2.6/watch",
+  "kind": "watch",
+  "concept": "A3.2.6",
+  "title": "Split a Table in Two",
+  "mode": "write",
+  "diagram": {
+    "tables": [
+      {
+        "name": "farm_book",
+        "columns": [
+          {
+            "name": "id",
+            "key": "primary"
+          },
+          {
+            "name": "patch"
+          },
+          {
+            "name": "patch_acres"
+          },
+          {
+            "name": "crop"
+          },
+          {
+            "name": "crop_price"
+          },
+          {
+            "name": "bushels"
+          }
+        ]
+      }
+    ],
+    "lines": []
+  },
+  "goal": "Watch 3 statements split 1 big table in 2. The acres of each patch move to a table of their own.",
+  "beats": [
+    {
+      "mark": "CREATE TABLE patch_info (patch TEXT PRIMARY KEY, acres INTEGER);",
+      "say": "The new table patch_info keeps each patch once, with its acres. PRIMARY KEY makes patch the key, so no patch can appear twice."
+    },
+    {
+      "mark": "SELECT DISTINCT patch, patch_acres",
+      "say": "DISTINCT drops repeated rows. Each patch and its acres are copied 1 time, however many harvests the patch had."
+    },
+    {
+      "mark": "ALTER TABLE farm_book DROP COLUMN patch_acres;",
+      "say": "The acres now live in patch_info, so farm_book drops its copies. Each patch is stored once. When every repeated fact has its own table like this, the database is in third normal form (3NF)."
+    }
+  ]
+}

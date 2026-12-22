@@ -1,0 +1,21 @@
+{
+  "id": "split-the-job-book",
+  "title": "Split the Job Book",
+  "goal": "Split job_book so that every repeated fact has a table of its own.",
+  "mode": "write",
+  "ib": {
+    "primary": "A3.2.6",
+    "secondary": [],
+    "subskills": [
+      "find the columns that depend on a non-key column",
+      "move each repeated fact to its own table with a primary key",
+      "drop the repeated columns from the original table"
+    ]
+  },
+  "orderBy": [],
+  "hints": [
+    "Look for 2 columns whose value is the same in every row of a helper, or in every row of a task.",
+    "Each repeated fact needs 3 statements: CREATE TABLE, INSERT with SELECT DISTINCT, and ALTER TABLE to drop the column. Do it twice.",
+    "CREATE TABLE ________ (________ TEXT PRIMARY KEY, ________ ________);\nINSERT INTO ________\nSELECT DISTINCT ________, ________ FROM job_book;\nALTER TABLE job_book DROP COLUMN ________;"
+  ]
+}

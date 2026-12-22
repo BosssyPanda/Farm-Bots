@@ -1,0 +1,41 @@
+{
+  "id": "night-shift",
+  "title": "Barn Night Shift",
+  "goal": "Run 3 jobs as transactions: keep jobs 1 and 3, and cancel job 2.",
+  "mode": "write",
+  "ib": {
+    "primary": "A3.3.6",
+    "secondary": [],
+    "subskills": [
+      "group steps into 1 transaction with BEGIN",
+      "keep a job with COMMIT",
+      "undo a job with ROLLBACK"
+    ]
+  },
+  "orderBy": [],
+  "diagram": {
+    "tables": [
+      {
+        "name": "barn",
+        "columns": [
+          {
+            "name": "id",
+            "key": "primary"
+          },
+          {
+            "name": "name"
+          },
+          {
+            "name": "bushels"
+          }
+        ]
+      }
+    ],
+    "lines": []
+  },
+  "hints": [
+    "Each job is its own transaction. A job that is cancelled leaves nothing behind, so it needs the word that undoes it.",
+    "Job 1 has 2 steps: take 15 bushels out of barn 1, and add the barn Pond Barn with 15 bushels. Put both between BEGIN and COMMIT.",
+    "BEGIN;\nINSERT INTO barn (name, bushels) VALUES ('Pond Barn', ________);\nUPDATE barn SET bushels = bushels - ________ WHERE id = 1;\nCOMMIT;"
+  ]
+}

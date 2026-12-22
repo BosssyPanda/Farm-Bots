@@ -1,0 +1,14 @@
+{
+  "id": "A3.2.4/write",
+  "kind": "write",
+  "concept": "A3.2.4",
+  "title": "Write a Linked Table",
+  "mode": "write",
+  "goal": "Write the CREATE TABLE statement for crate: id is the key, label is text, and patch_id is a whole number and a foreign key to patch.id.",
+  "hints": [
+    "CREATE TABLE names the table. The columns go in brackets, each with a name and a type.",
+    "A foreign key column has a type, then REFERENCES, then the table and its key column in brackets.",
+    "CREATE TABLE crate (\n  id INTEGER PRIMARY KEY,\n  label TEXT,\n  patch_id INTEGER REFERENCES ________(________)\n)"
+  ],
+  "orderBy": []
+}

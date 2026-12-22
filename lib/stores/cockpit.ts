@@ -14,6 +14,12 @@ import type { WrongTile } from "@/lib/runner/contract";
 import tokens from "@/lib/design/tokens.json";
 import type { PlotSize } from "@/lib/sim/types";
 
+/** A tile (column x, row y) of the field in use. */
+export interface AskedTile {
+  readonly x: number;
+  readonly y: number;
+}
+
 export const COCKPIT_COLUMNS = ["left", "right"] as const;
 export type CockpitColumn = (typeof COCKPIT_COLUMNS)[number];
 
@@ -69,14 +75,16 @@ export interface CockpitState {
   readonly cameraRequest: CameraRequest | null;
   /** A lesson step or a challenge is open on the island (design.md change 1): the camera holds the field close-up and never drifts. */
   readonly fieldView: boolean;
-  /** The tiles the open lesson step uses (its own field); null for the island's whole field. Only meaningful while fieldView is true. */
-  readonly fieldPlot: PlotSize | null;
   /**
    * The tiles of the visible field the last run got wrong, as plain data (engine run.wrongTiles), published at the
-   * end of a failed run and cleared when the next run starts or the screen is left; null for none. The world draws
-   * nothing from it yet: the look is the founder's.
+   * end of a failed run (once its replay has ended) and cleared when the code changes, the next run starts or the screen
+   * is left; null for none. The world draws a pale frame and a see-through crop on each (host/fieldLooks.ts).
    */
   readonly wrongTiles: ReadonlyArray<WrongTile> | null;
+  /** The tiles the open lesson question names (from its own answer choices), or null: they get the orange frame with their number pair. */
+  readonly askedTiles: ReadonlyArray<AskedTile> | null;
+  /** The tiles the open lesson step uses (its own field); null for the island's whole field. Only meaningful while fieldView is true. */
+  readonly fieldPlot: PlotSize | null;
 }
 
 /** DRAFT defaults: both columns at their narrowest, leaving the most room for the world. */
@@ -89,8 +97,9 @@ const INITIAL_COCKPIT: CockpitState = {
   worldInsets: NO_WORLD_INSETS,
   cameraRequest: null,
   fieldView: false,
-  fieldPlot: null,
   wrongTiles: null,
+  askedTiles: null,
+  fieldPlot: null,
 };
 
 export const useCockpitStore = create<CockpitState>()(() => INITIAL_COCKPIT);
@@ -163,6 +172,20 @@ export function setFieldView(fieldView: boolean): void {
   useCockpitStore.setState((state) => (state.fieldView === fieldView ? state : { fieldView }));
 }
 
+/** The kit screens' end of a failed run (tiles) and its start or the screen's end (null): the world reads selectWrongTiles. */
+export function setWrongTiles(wrongTiles: ReadonlyArray<WrongTile> | null): void {
+  useCockpitStore.setState((state) => (state.wrongTiles === wrongTiles ? state : { wrongTiles }));
+}
+
+/** The open question's named tiles (null: none, or the step is solved). A list with the same tiles keeps the stored one. */
+export function setAskedTiles(askedTiles: ReadonlyArray<AskedTile> | null): void {
+  useCockpitStore.setState((state) => {
+    const was = state.askedTiles;
+    if (was === askedTiles || (was !== null && askedTiles !== null && was.length === askedTiles.length && was.every((tile, i) => tile.x === askedTiles[i]?.x && tile.y === askedTiles[i]?.y))) return state;
+    return { askedTiles };
+  });
+}
+
 /** The open lesson step's own field (null: the island's whole field); the stage tills it from the first frame. The same size keeps the stored object. */
 export function setFieldPlot(fieldPlot: PlotSize | null): void {
   useCockpitStore.setState((state) => {
@@ -170,11 +193,6 @@ export function setFieldPlot(fieldPlot: PlotSize | null): void {
     if (was === fieldPlot || (was !== null && fieldPlot !== null && was.width === fieldPlot.width && was.height === fieldPlot.height)) return state;
     return { fieldPlot };
   });
-}
-
-/** The kit screens' end of a failed run (tiles) and its start or the screen's end (null): the world reads selectWrongTiles. */
-export function setWrongTiles(wrongTiles: ReadonlyArray<WrongTile> | null): void {
-  useCockpitStore.setState((state) => (state.wrongTiles === wrongTiles ? state : { wrongTiles }));
 }
 
 export function resetCockpit(): void {
@@ -209,12 +227,17 @@ export function selectFieldView(state: CockpitState): boolean {
   return state.fieldView;
 }
 
-/** For [world]'s stage: the tiles the open lesson step uses, or null for the whole field. */
-export function selectFieldPlot(state: CockpitState): PlotSize | null {
-  return state.fieldPlot;
-}
-
 /** For [world]'s stage: the tiles the last failed run got wrong (x, y and the goal's crop, NONE for empty), or null. */
 export function selectWrongTiles(state: CockpitState): ReadonlyArray<WrongTile> | null {
   return state.wrongTiles;
+}
+
+/** For [world]'s stage: the tiles the open question names, or null. */
+export function selectAskedTiles(state: CockpitState): ReadonlyArray<AskedTile> | null {
+  return state.askedTiles;
+}
+
+/** For [world]'s stage: the tiles the open lesson step uses, or null for the whole field. */
+export function selectFieldPlot(state: CockpitState): PlotSize | null {
+  return state.fieldPlot;
 }

@@ -90,7 +90,7 @@ export function createLessonStrip(parts: LessonStripParts): LessonStrip {
   const rnd = mulberry32(0x5712);
   // ctx.field for the camera and the replay: this object, changed in place.
   // ownNumbers: the planter box paints its own numbers on its front board; a second set (the tile numbers of play/field-looks) must not appear.
-  const frame = { x0: place.x0, z0: place.z0, cols: 0, rows: 0, ownNumbers: true };
+  const frame: { x0: number; z0: number; cols: number; rows: number; y?: number; ownNumbers: true } = { x0: place.x0, z0: place.z0, cols: 0, rows: 0, ownNumbers: true };
   const bus = new Emitter();
   let built: Built | null = null;
   let driver: ReplayDriver | null = null;
@@ -144,8 +144,9 @@ export function createLessonStrip(parts: LessonStripParts): LessonStrip {
   function lay(next: PlotSize): void {
     const laid = stripFrameOf(place, next);
     dropBuilt();
-    Object.assign(frame, { x0: laid.x0, z0: laid.z0, cols: laid.cols, rows: laid.rows });
     const { builder, soilTop } = buildStrip(laid);
+    // y: the soil's height, so the field looks (orange and pale frames, see-through crops) sit on the soil of the box, not inside it.
+    Object.assign(frame, { x0: laid.x0, z0: laid.z0, cols: laid.cols, rows: laid.rows, y: soilTop });
     const bed = new Mesh(toGeometry(builder.toArrays()), materials.block);
     bed.name = "lesson-strip-bed";
     bed.castShadow = true;

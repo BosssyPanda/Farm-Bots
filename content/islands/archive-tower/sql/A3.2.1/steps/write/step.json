@@ -1,0 +1,14 @@
+{
+  "id": "A3.2.1/write",
+  "kind": "write",
+  "concept": "A3.2.1",
+  "title": "Build From the Design",
+  "mode": "write",
+  "goal": "Logical design: helper (id is the key, name is text, wage has decimals). Write the CREATE TABLE statement that builds the physical table.",
+  "hints": [
+    "CREATE TABLE names the table. The columns go in brackets, each with a name and a type.",
+    "The key column ends with PRIMARY KEY. Words are TEXT, and numbers with decimals are REAL.",
+    "CREATE TABLE helper (\n  id ________ PRIMARY KEY,\n  name ________,\n  wage ________\n)"
+  ],
+  "orderBy": []
+}

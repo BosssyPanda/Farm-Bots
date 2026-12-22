@@ -1,0 +1,68 @@
+{
+  "id": "A3.2.7/watch",
+  "kind": "watch",
+  "concept": "A3.2.7",
+  "title": "A Report Needs a JOIN",
+  "diagram": {
+    "tables": [
+      {
+        "name": "patch",
+        "columns": [
+          {
+            "name": "id",
+            "key": "primary"
+          },
+          {
+            "name": "name"
+          },
+          {
+            "name": "acres"
+          }
+        ]
+      },
+      {
+        "name": "harvest",
+        "columns": [
+          {
+            "name": "id",
+            "key": "primary"
+          },
+          {
+            "name": "patch_id",
+            "key": "foreign"
+          },
+          {
+            "name": "patch_name"
+          },
+          {
+            "name": "crop"
+          },
+          {
+            "name": "bushels"
+          }
+        ]
+      }
+    ],
+    "lines": [
+      {
+        "from": "harvest.patch_id",
+        "to": "patch.id"
+      }
+    ]
+  },
+  "goal": "Watch the Archive build a report from 2 tables. The report shows the name of each patch next to each harvest.",
+  "beats": [
+    {
+      "mark": "SELECT patch.name, harvest.crop, harvest.bushels",
+      "say": "The report needs a patch name, a crop and bushels. The name lives in the patch table, and the crop and bushels live in harvest."
+    },
+    {
+      "mark": "JOIN patch ON harvest.patch_id = patch.id",
+      "say": "JOIN glues each harvest to its patch by id. The Archive does this work again every time the report runs."
+    },
+    {
+      "mark": "FROM harvest",
+      "say": "The harvest table also holds patch_name, a copy of the patch name. A report can read that copy and skip the JOIN. Copying a fact on purpose is denormalisation."
+    }
+  ]
+}

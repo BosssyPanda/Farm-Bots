@@ -1,0 +1,14 @@
+{
+  "id": "A3.2.5/write",
+  "kind": "write",
+  "concept": "A3.2.5",
+  "title": "Write the Price Update",
+  "mode": "write",
+  "orderBy": [],
+  "goal": "Pumpkin costs 8 now. Write 1 UPDATE statement so every Pumpkin sale shows price 8.",
+  "hints": [
+    "UPDATE names the table. SET gives the new value. WHERE says which rows.",
+    "The price sits in every Pumpkin sale, so pick the rows by their crop.",
+    "UPDATE sale\nSET price = ________\nWHERE crop = '________'"
+  ]
+}

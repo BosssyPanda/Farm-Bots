@@ -1,0 +1,23 @@
+{
+  "id": "A3.2.7/fill",
+  "kind": "fill",
+  "concept": "A3.2.7",
+  "title": "Update Every Copy",
+  "mode": "write",
+  "orderBy": [],
+  "goal": "A copy costs work: when the fact changes, every copy must change too. Fill the 2 blanks so every harvest of patch 2 shows the new name.",
+  "blanks": [
+    {
+      "accepted": [
+        "SET"
+      ],
+      "otherwise": "After the table name, 1 word starts the list of new values for the columns."
+    },
+    {
+      "accepted": [
+        "WHERE"
+      ],
+      "otherwise": "1 word starts the line that picks which rows change. Without it, every row changes."
+    }
+  ]
+}

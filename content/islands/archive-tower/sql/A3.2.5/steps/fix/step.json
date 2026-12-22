@@ -1,0 +1,18 @@
+{
+  "id": "A3.2.5/fix",
+  "kind": "fix",
+  "concept": "A3.2.5",
+  "title": "Fix the Corn Price",
+  "mode": "write",
+  "orderBy": [],
+  "goal": "Corn costs 5 now. In sale, price depends on crop, not on the sale. Third normal form (3NF) says a column must depend on the key and nothing else. Fix the statement so every Corn sale shows 5.",
+  "symptom": "Only the sale with id 2 shows price 5. The other Corn sale still shows 4.",
+  "bugLines": [
+    3
+  ],
+  "hints": [
+    "The price is the same for every Corn sale. Which line picks the rows to change?",
+    "The WHERE line picks 1 row by its id. Pick the rows by their crop instead.",
+    "WHERE crop = '________'"
+  ]
+}

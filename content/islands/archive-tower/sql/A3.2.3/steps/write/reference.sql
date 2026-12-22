@@ -1,0 +1,1 @@
+CREATE TABLE delivery (id INTEGER PRIMARY KEY, item TEXT, kilos REAL, done BOOLEAN)

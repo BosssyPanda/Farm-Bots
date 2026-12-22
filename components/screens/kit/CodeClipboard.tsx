@@ -7,9 +7,14 @@ import { hang, tokenizeLine, type Token } from "./highlight";
 import { KIT_COPY } from "./copy";
 import { PrintoutStrip, type PrintoutStripProps } from "./PrintoutStrip";
 import { usePrintoutFit } from "./usePrintoutFit";
+import { useKitReduced } from "./useKitReduced";
 import styles from "./kit.module.css";
 
 const s = styles;
+
+/** The lit line follows Bossy in this long, and keeps clear of the soft fade at the paper's lower edge. */
+const LIT_SCROLL_MS = 200;
+const LIT_FADE_PX = 44;
 
 export type StatusKind = "idle" | "running" | "pass" | "fail";
 
@@ -159,10 +164,57 @@ export function CodeClipboard(props: CodeClipboardProps): ReactElement {
       if (frame !== 0) window.cancelAnimationFrame(frame);
     };
   }, []);
+  // A Watch plays: the lit line (with its value tag) follows Bossy. It stays fully in view with a line of code above and below
+  // it and clear of the paper fade, going down and back up. Only a new line, tag, file or paper brings the paper back to it:
+  // a re-render does not, so a player who scrolled by hand is left alone. While a line is lit the result text is not chased.
+  const litKey = useRef("");
+  const litFrame = useRef(0);
+  const noMotion = useKitReduced(false);
+  useEffect(() => () => window.cancelAnimationFrame(litFrame.current), []);
+  useEffect(() => {
+    const scroller = body.current;
+    const row = scroller?.querySelector<HTMLElement>('li[data-lit="true"]') ?? null;
+    if (scroller === null || row === null) {
+      litKey.current = "";
+      return;
+    }
+    const key = [paperKey ?? "", fileTabs?.active ?? "", row.dataset.line ?? "", row.querySelector('[data-kit-part="watchTag"]')?.textContent ?? ""].join("|");
+    if (key === litKey.current) return;
+    litKey.current = key;
+    const box = scroller.getBoundingClientRect();
+    const at = row.getBoundingClientRect();
+    const above = row.previousElementSibling instanceof HTMLElement ? row.previousElementSibling.getBoundingClientRect().height : 0;
+    const next = row.nextElementSibling instanceof HTMLElement ? row.nextElementSibling.getBoundingClientRect().height : 0;
+    const top = box.top + above;
+    const bottom = box.bottom - (next === 0 ? 0 : Math.max(next, LIT_FADE_PX));
+    let delta = 0;
+    if (at.height >= bottom - top || at.top < top) delta = at.top - top;
+    else if (at.bottom > bottom) delta = at.bottom - bottom;
+    window.cancelAnimationFrame(litFrame.current);
+    if (delta === 0) return;
+    const from = scroller.scrollTop;
+    const to = Math.max(0, Math.min(scroller.scrollHeight - scroller.clientHeight, from + delta));
+    if (noMotion) {
+      scroller.scrollTop = to;
+      return;
+    }
+    const start = performance.now();
+    const step = (now: number): void => {
+      const k = Math.min(1, (now - start) / LIT_SCROLL_MS);
+      scroller.scrollTop = from + (to - from) * (1 - Math.pow(1 - k, 3));
+      if (k < 1) litFrame.current = window.requestAnimationFrame(step);
+    };
+    litFrame.current = window.requestAnimationFrame(step);
+  });
   useEffect(() => {
     const scroller = body.current;
     const line = result.current;
     const text = resultText();
+    if (scroller?.querySelector('li[data-lit="true"]') != null) {
+      shown.current = text;
+      ticked.current = resultTick;
+      return;
+    }
     const again = ticked.current !== resultTick;
     ticked.current = resultTick;
     if (scroller === null || line === null || (text === shown.current && !again)) return;

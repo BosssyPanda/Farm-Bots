@@ -25,12 +25,13 @@ const PAD = 0.14;
 const HEAD_D = 1.15;
 const GAP = 0.4;
 const TRAY_Y = 0.1;
-const HEAD_Y = 0.28;
+/** The head stands taller than the highest lifted row (a used row rises LIFT_USED), so its name is never hidden by one. */
+const HEAD_Y = 0.95;
 /** Table scale steps, tried from the biggest: all tables whole inside the region at the first one that fits. */
 const SCALES = [1.3, 1.15, 1, 0.88, 0.76, 0.66, 0.56, 0.48];
 
-/** Where Bossy watches from: south of the floor, west of the gate, clear of the tables, the paper sheet and the clipboard. */
-export const SQL_STAND = [-3.6, 10.4];
+/** Where Bossy watches from: south of the floor, in the middle of the free part, clear of the tables, the papers, the Run plank and the hedge. */
+export const SQL_STAND = [4, 11.6];
 
 const T_MARKS = 0.25; // seconds after the picture appears: the marks start
 const LIFT_USED = 0.4;
@@ -244,7 +245,7 @@ export function createSqlFloor({ scene, materials, ledger = null, bossy = null, 
   function build(view) {
     const tables = view.tables;
     const { scale, places } = layoutTables(tables, region);
-    const hasMarks = tables.some((t) => t.marks.some((m) => m !== null));
+    const hasMarks = view.usedNone === true || tables.some((t) => t.marks.some((m) => m !== null));
     const first = previous.size === 0;
     const out = [];
     let addedCount = 0;

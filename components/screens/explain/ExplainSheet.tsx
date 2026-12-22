@@ -5,7 +5,8 @@
  * sentence. The sentences stand directly under their own code line (lib/ui/explainLayout.ts has the rules); no line touches a letter.
  * The sheet measures itself (the size of the code follows the width of the paper) and draws the lines in an SVG over it.
  */
-import { useCallback, useLayoutEffect, useRef, useState, type CSSProperties, type ReactElement } from "react";
+import { useCallback, useLayoutEffect, useRef, useState, type CSSProperties, type ReactElement, type ReactNode } from "react";
+import { tokenizeSql } from "@/components/screens/kit/highlight";
 import { KIT_COPY } from "@/components/screens/kit/copy";
 import type { ExplainCard } from "@/lib/ui/explainCards";
 import { PAPER_COLOURS } from "@/lib/ui/explainColours";
@@ -27,6 +28,15 @@ interface Plan {
 interface Drawn {
   readonly underlines: readonly { readonly part: number; readonly d: string }[];
   readonly wires: readonly { readonly part: number; readonly d: string; readonly dot: Point | null }[];
+}
+
+/** The paper colours of the code in a database card's plain stretches (the editor's SQL kinds, on paper). */
+const SQL_INK: Readonly<Record<string, string>> = { k: "#B4401F", t: "#7A5200", m: "#1F6E54", n: "#7B2F7A", c: "#6F6253" };
+
+/** A plain stretch of a database card in SQL colours; a Java card's stays plain. */
+function plain(text: string, sql: boolean): ReactNode {
+  if (!sql) return text;
+  return tokenizeSql(text).map((token, i) => (token.kind === null ? token.text : <span key={i} style={{ color: SQL_INK[token.kind] }}>{token.text}</span>));
 }
 
 const NOTHING: { readonly plan: Plan; readonly drawn: Drawn } = { plan: { groups: [] }, drawn: { underlines: [], wires: [] } };
@@ -190,7 +200,7 @@ export function ExplainSheet({ card, onAllSteps = null }: ExplainSheetProps): Re
           return (
             <div key={line} className={styles.row}>
               <p ref={(node) => { lines.current[line] = node; }} className={styles.code} data-line={line + 1}>
-                {runs.map((run, k) => (run.part < 0 ? <span key={k}>{run.text}</span> : <span key={k} className={styles.mark} style={colour(run.part)}>{run.text}</span>))}
+                {runs.map((run, k) => (run.part < 0 ? <span key={k}>{plain(run.text, card.topic.startsWith("A3."))}</span> : <span key={k} className={styles.mark} style={colour(run.part)}>{run.text}</span>))}
               </p>
               {group.length > 0 && (
                 <ol className={styles.notes} style={{ marginTop: layout?.gap ?? 20 }}>

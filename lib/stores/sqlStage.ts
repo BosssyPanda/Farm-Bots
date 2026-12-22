@@ -30,6 +30,8 @@ export interface SqlStageView {
   readonly tables: ReadonlyArray<SqlStageTable>;
   /** What follows once the rows have been shown: nothing, the small win of a lesson step, or the island's win scene. */
   readonly win: "none" | "step" | "challenge";
+  /** A read run that is known to have used no row at all (an empty list, not an unknown one): every row fades. */
+  readonly usedNone?: boolean;
 }
 
 /** The longest the screen waits for the stage. */

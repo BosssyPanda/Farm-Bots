@@ -63,8 +63,10 @@ export interface Rig {
   reset(): void;
   resize(width: number, height: number): void;
   setSideReserve(px: number): void;
+  /** A database task's close-up box (metres), or null for the island's own box. */
+  setFieldBox(box: { cx: number; cz: number; halfW: number; halfD: number; fillW: number; fillH?: number } | null): void;
   /** What the papers cover, in px from each window edge: the clipboard (right), the task sign (top), the Run plank (bottom). A side left out stays as it is; `snap` takes the new area with no slide. */
-  setReserve(reserve: { top?: number; right?: number; bottom?: number }, options?: { snap?: boolean }): void;
+  setReserve(reserve: { top?: number; right?: number; bottom?: number; left?: number }, options?: { snap?: boolean }): void;
   nudge(dAzDeg?: number, dElDeg?: number, zoomFactor?: number): void;
   addTrauma(amount: number): void;
   dispose(): void;

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ScreenState } from "@/lib/runtimes/sql/core.mjs";
 import { changedSheet, stageView, usedSheet } from "@/lib/ui/sqlMarks";
+import { missingWord } from "@/lib/ui/sqlTask";
 
 function table(name: string, rows: (string | number)[][]): ScreenState["tables"][number] {
   return { name, columns: [{ name: "id", type: "INTEGER", notNull: true, primary: true }, { name: "crop", type: "TEXT", notNull: false, primary: false }], foreignKeys: [], rows, rowCount: rows.length };
@@ -40,5 +41,12 @@ describe("the Tables sheet marks what a run did", () => {
     expect(view.tables[0]?.rows).toHaveLength(8);
     expect(view.tables[0]?.marks).toContain("used");
     expect(view.run).toBe(1);
+  });
+
+  it("asks for a word a challenge needs: comments and quotes do not count, small letters do", () => {
+    expect(missingWord("BEGIN;\nUPDATE barn SET name = 'ROLLBACK';\n-- ROLLBACK\nCOMMIT;", ["ROLLBACK"])).toBe("ROLLBACK");
+    expect(missingWord("begin;\nrollback;", ["ROLLBACK"])).toBe("ROLLBACK");
+    expect(missingWord("BEGIN;\nUPDATE barn SET bushels = 1;\nROLLBACK;", ["ROLLBACK"])).toBeNull();
+    expect(missingWord("anything", undefined)).toBeNull();
   });
 });

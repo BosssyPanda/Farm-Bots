@@ -137,6 +137,7 @@ function BlockyContents({ stage, islandId }: { readonly stage: StageState; reado
       reserve={stage.insets.right}
       reserveTop={stage.insets.top}
       reserveBottom={stage.insets.bottom}
+      reserveLeft={stage.insets.left}
       plot={stage.replay.field.plot}
       clock={stage.replay.clock}
       replyPassed={stage.passed}

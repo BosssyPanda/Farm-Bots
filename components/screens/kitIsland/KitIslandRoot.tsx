@@ -190,6 +190,7 @@ function KitIslandView({ lessons, stepParam, ...screen }: Omit<KitIslandRootProp
               }
         }
         onLesson={lessonFor(chosen)}
+        concept={conceptOf(chosen)}
       />
     );
   }

@@ -32,6 +32,9 @@ const WARM_UP = Object.freeze({ ticks: 150, dt: 1 / 30 });
 /** [ui]'s crops sign: harvest sparkles fly to it (brief item 8). */
 const CROPS_SIGN_SELECTOR = '[data-kit-target="crops"]';
 
+/** The database close-up box in metres: the floor's region (x -2..5.6, z 1.4..8.4) plus Bossy's stand in front of it. */
+const SQL_VIEW_BOX = { cx: 1.8, cz: 6.7, halfW: 4.1, halfD: 5.3, fillW: 0.97, fillH: 0.95 } as const;
+
 export interface BlockyThree {
   readonly scene: Scene;
   readonly camera: PerspectiveCamera;
@@ -142,7 +145,7 @@ export interface RuntimeStart {
   /** A lesson step is open as the island is built, with this field (the strip stands at once); null: none. */
   readonly lesson: PlotSize | null;
   /** What the kit's papers cover, in px from each window edge: the sign (top), the clipboard (right), the plank (bottom). */
-  readonly reserve: { readonly top: number; readonly right: number; readonly bottom: number };
+  readonly reserve: { readonly top: number; readonly right: number; readonly bottom: number; readonly left?: number };
 }
 
 export function startBlockyRuntime(three: BlockyThree, scene: IslandScene, payload: IslandPayload, module: IslandWorldModule, start: RuntimeStart): BlockyRuntime {
@@ -281,7 +284,11 @@ function runtimeHandle(parts: RuntimeParts): BlockyRuntime {
     },
     pose: (name) => rig.pose(name, { instant: true }),
     syncReplay: (clock, reduced, call, reply = null) => parts.replay.sync(clock, reply, parts.time.t, reduced, call),
-    showSql: (view, reduced) => parts.replay.showSql?.(view, reduced),
+    showSql: (view, reduced) => {
+      // A database task: the close-up fits the tables and Bossy (not the whole floor), so they stay as big as the papers allow.
+      rig.setFieldBox(view === null ? null : SQL_VIEW_BOX);
+      parts.replay.showSql?.(view, reduced);
+    },
     win: (reduced) => parts.victory.win(reduced),
     cameraRequest: (request, reduced) => parts.camera.take(request, reduced),
     holdField(on) {

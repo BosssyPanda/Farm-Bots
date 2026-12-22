@@ -2,10 +2,10 @@
 
 import { useLayoutEffect, useState, type RefObject } from "react";
 
-/** DRAFT sizes from brief-kit-notpassed.md: 16 px under the strip, 12 px to the Run plank, body at least 60 px, header 28 px, torn edge 8 px. */
+/** DRAFT sizes from brief-kit-notpassed.md: 16 px under the strip, 12 px to the Run plank, body at least 72 px (3 printed rows), header 28 px, torn edge 8 px. */
 const WINDOW_GAP_PX = 16;
 const PLANK_GAP_PX = 12;
-const MIN_BODY_PX = 60;
+const MIN_BODY_PX = 72;
 const HEADER_PX = 28;
 const TORN_EDGE_PX = 8;
 /** The HUD signs end here; the clipboard never rides up under them. */
@@ -29,7 +29,7 @@ function appliedOffsetY(element: HTMLElement): number {
 
 /**
  * Fits the printout strip under the clipboard: it ends at least 16 px above the window's bottom (and clear of
- * the Run plank when they share columns), its body scrolls inside what is left (never under 60 px), and when
+ * the Run plank when they share columns), its body scrolls inside what is left (never under 72 px), and when
  * even that does not fit the clipboard rides up. Measures the DOM; presentational pieces stay unaware.
  *
  * Geometry is read back to the un-shifted layout from the transform actually applied, so a measurement taken

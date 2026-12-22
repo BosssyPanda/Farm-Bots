@@ -22,6 +22,7 @@ import { createListenerLedger, freeWorldResources, type FreeReport } from "./dis
 import type { IslandPayload } from "./islandPayload";
 import type { IslandDemo, IslandReply, IslandScene, IslandScreen, IslandStage, IslandWorld, IslandWorldModule } from "./islandScene";
 import type { IslandWorkerClient } from "./islandWorkerClient";
+import { createLessonStrip, type LessonStrip } from "./lessonStrip";
 import type { ReplayClock } from "./replayDriver";
 import { SILENT_AUDIO } from "./silentAudio";
 
@@ -44,8 +45,12 @@ export interface BlockyRuntime {
   readonly env: BlockyEnv;
   readonly bus: Emitter;
   readonly time: { readonly t: number; readonly frame: number };
+  /** A lesson step is open with this field (the island's lesson strip stands, if it has a place for one) or none is (a challenge, or no screen): see lessonStrip.ts. */
+  holdStrip(plot: PlotSize | null): void;
   /** The island's signs (its scene's screen text), or null when the page's own words stand. */
   readonly screen: IslandScreen | null;
+  /** A lesson step is open with this field (the island's lesson strip stands, if it has a place for one), or none is (a challenge, or no screen): lessonStrip.ts. */
+  holdStrip(plot: PlotSize | null): void;
   /** The look sample's scripted run, for dev pages only: its code loads (its own chunk) on first use. */
   demo(): Promise<IslandDemo>;
   readonly demoRunning: boolean;
@@ -53,6 +58,8 @@ export interface BlockyRuntime {
   looks(input: LooksInput): void;
   /** A tween or a scheduled callback is still to run (islandFrames.ts): the frame loop keeps going until it has. */
   readonly animating: boolean;
+  /** The island's stage still has motion to play for the run on show (islandScene.ts IslandStage.busy). */
+  readonly stageBusy: boolean;
   /** The first view: the sample's glide-in, or the hero pose at once (reduced motion, pictures). */
   openView(instant: boolean): void;
   pose(name: PoseName): boolean;
@@ -126,6 +133,8 @@ export interface RuntimeStart {
   readonly instantView: boolean;
   /** A lesson step or challenge is open as the island is built: it opens in the field close-up, no glide-in. */
   readonly fieldView: boolean;
+  /** A lesson step is open as the island is built, with this field (the strip stands at once); null: none. */
+  readonly lesson: PlotSize | null;
   /** What the kit's papers cover, in px from each window edge: the sign (top), the clipboard (right), the plank (bottom). */
   readonly reserve: { readonly top: number; readonly right: number; readonly bottom: number };
 }
@@ -152,7 +161,7 @@ export function startBlockyRuntime(three: BlockyThree, scene: IslandScene, paylo
     ctx.bus.on("run:start", () => victory.reset()),
     ctx.bus.on("run:win", () => rig.pullBackWin()),
   ];
-  const replay = module.createStage({
+  const islandStage = module.createStage({
     ctx,
     world,
     payload,
@@ -164,6 +173,22 @@ export function startBlockyRuntime(three: BlockyThree, scene: IslandScene, paylo
     returnToHero: (reduced) => (view.field ? returnToField(rig) : returnToHero(rig, reduced)),
   });
   const looks = createFieldLooks({ scene: three.scene, world, tweens, reduced: three.reducedMotion, field: () => ctx.field });
+  // An island with a place for the lesson strip gets the host's row of tiles in front of its own stage (lessonStrip.ts).
+  const strip =
+    scene.strip === undefined
+      ? null
+      : createLessonStrip({
+          scene: three.scene,
+          ctx,
+          world,
+          tweens,
+          islandId: payload.islandId,
+          place: scene.strip,
+          reduced: three.reducedMotion,
+          resetVictory: () => victory.reset(),
+          returnToField: () => returnToField(rig),
+        });
+  const replay = strip === null ? islandStage : strip.wrap(islandStage);
   const tick = (dt: number): void => {
     time.dt = dt;
     time.t += dt;
@@ -174,16 +199,19 @@ export function startBlockyRuntime(three: BlockyThree, scene: IslandScene, paylo
     env.apply(time.t, dt);
     world.applyEnv(env.env);
     world.update(dt, time.t);
+    strip?.update(dt);
     looks.update(dt);
     rig.update(dt);
   };
   for (let i = 0; i < WARM_UP.ticks; i += 1) tick(WARM_UP.dt);
   time.frame = 0;
   const free = (): FreeReport => {
+    strip?.free();
     looks.free();
     return freeRuntime({ ctx, world, rig, env, listeners, unwire });
   };
-  const handle = runtimeHandle({ islandId: payload.islandId, ctx, world, rig, env, time, tick, looks, screen: scene.screen ?? null, demoOf: module.createDemo ?? null, replay, victory, camera: createCameraRequests(rig), sky: createSkyFollower(env, scene.sky.opening), view, free });
+  const handle = runtimeHandle({ islandId: payload.islandId, ctx, world, rig, env, time, tick, strip, looks, screen: scene.screen ?? null, demoOf: module.createDemo ?? null, replay, victory, camera: createCameraRequests(rig), sky: createSkyFollower(env, scene.sky.opening), view, free });
+  strip?.hold(start.lesson);
   if (start.fieldView) rig.pose("field", { instant: true });
   else handle.openView(start.instantView);
   return handle;
@@ -202,6 +230,7 @@ interface RuntimeParts {
   readonly env: BlockyEnv;
   readonly time: { t: number; dt: number; frame: number };
   readonly tick: (dt: number) => void;
+  readonly strip: LessonStrip | null;
   readonly looks: FieldLooks;
   readonly screen: IslandScreen | null;
   readonly demoOf: ((host: { ctx: WorldContext; world: IslandWorld; stepOnce(step: number): void }) => Promise<IslandDemo>) | null;
@@ -223,6 +252,9 @@ function runtimeHandle(parts: RuntimeParts): BlockyRuntime {
     bus: ctx.bus,
     time: parts.time,
     screen: parts.screen,
+    holdStrip(plot) {
+      parts.strip?.hold(plot);
+    },
     async demo() {
       if (parts.demoOf === null) throw new Error(`island "${parts.islandId}" has no scripted demo run`);
       ctx.demo ??= await parts.demoOf({ ctx, world, stepOnce: parts.tick });
@@ -230,6 +262,9 @@ function runtimeHandle(parts: RuntimeParts): BlockyRuntime {
     },
     get animating() {
       return hasLiveWork(ctx.tweens, ctx.timeline) || parts.replay.busy || parts.looks.busy;
+    },
+    get stageBusy() {
+      return parts.replay.busy;
     },
     get demoRunning() {
       return ctx.demo?.running ?? false;

@@ -35,7 +35,6 @@ import { selectMuted, toggleMuted, useSettingsStore } from "@/lib/stores/setting
 import { shownTab } from "@/lib/ui/kit/fileTabs";
 import { useErrorTab } from "@/lib/ui/kit/useErrorTab";
 import { useHintLadder } from "@/lib/ui/kit/hintLadder";
-import { useTabsSkin } from "@/lib/ui/kit/useTabsSkin";
 import { useClipboardFold } from "@/lib/ui/kit/useClipboardFold";
 import { keepStepId, placeMemory, stepIdOf } from "@/lib/ui/kit/place";
 import { useScreenKeys } from "@/lib/ui/kit/useScreenKeys";
@@ -177,7 +176,6 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
   const active = work.stepId === step.id ? work : fresh(step);
   if (work.stepId !== step.id) setWork(active);
   const [chosenTab, setChosenTab] = useState<{ readonly stepId: string; readonly name: string } | null>(null);
-  const skin = useTabsSkin();
   const root = useRef<HTMLDivElement>(null);
   const panels = usePanels();
   const sky = useSky(panels);
@@ -481,7 +479,7 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
           : server !== null && server.region.kind === "lines"
             ? linesAreYours(server.region.firstLine, server.region.firstLine + serverStep.text.split("\n").length - 1)
             : null,
-    fileTabs: step.files.length > 1 ? { tabs: step.files.map((file) => ({ name: file.name, readOnly: lockedFile(file.name) })), active: openName, onSelect: (name) => setChosenTab({ stepId: step.id, name }), skin } : null,
+    fileTabs: step.files.length > 1 ? { tabs: step.files.map((file) => ({ name: file.name, readOnly: lockedFile(file.name) })), active: openName, onSelect: (name) => setChosenTab({ stepId: step.id, name }) } : null,
     editor:
       server !== null && onMain ? (
         <LessonEdit step={step} text={serverStep.text} onText={serverStep.setText} locked={serverStep.running || serverStep.solved} markedLine={serverStep.markedLine} diagnostics={serverStep.diagnostics} attention={!serverStep.ran && !serverStep.solved} />

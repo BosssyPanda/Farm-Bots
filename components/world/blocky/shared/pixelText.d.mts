@@ -2,6 +2,8 @@
 import type { GeoBuilder } from '../voxels-core.mjs';
 
 export const GLYPH_ROWS: number;
+/** The glyph table: rows of '#' (lit) and '.' (dark), 5 rows each. */
+export const GLYPHS: Readonly<Record<string, readonly string[]>>;
 /** The columns a text takes (throws on a character without a glyph). */
 export function textColumns(text: string): number;
 
@@ -16,7 +18,7 @@ export interface PixelTextOptions {
   pz: number;
   h: number;
   /** A palette name. */
-  color: string;
+  color: string | readonly number[];
 }
 
 export function addPixelText(builder: GeoBuilder, text: string, options: PixelTextOptions): void;

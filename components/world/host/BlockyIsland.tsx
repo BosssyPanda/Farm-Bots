@@ -19,6 +19,7 @@ import type { CameraRequest } from "@/lib/stores/cockpit";
 import type { SkyValues } from "@/lib/stores/sky";
 import { winDue } from "./blockyVictory";
 import { fieldInUse, type AskedTile } from "./fieldLooks";
+import { createRunShownTracker } from "./runShown";
 import { useIslandFrames } from "./islandFrames";
 import { useFrameWatch, useRenderSettings } from "./useBlockyQuality";
 import type { RenderSettings } from "./qualitySettings";
@@ -37,6 +38,8 @@ export interface BlockyIslandProps {
   /** The px the task sign (top) and the Run plank (bottom) cover: the field close-up is framed between them. Omitted: 0. */
   readonly reserveTop?: number;
   readonly reserveBottom?: number;
+  /** A lesson step is open with this field: an island with a lesson strip stands it (lessonStrip.ts); null: none, or a challenge. */
+  readonly lesson?: PlotSize | null;
   /** The plot the island is built with; null tills its whole field. A replay's own plot re-lays it later. */
   readonly plot: PlotSize | null;
   /** The playback store's clock: the world follows its frames (the stage). Omitted, the world keeps its own field (dev pages). */
@@ -227,8 +230,9 @@ function useRuntimeCallbacks(runtime: BlockyRuntime | null, onRuntime: BlockyIsl
  * lit, fogged and post-processed like the sample, framed by the sample's rig with the kit's reserve kept clear.
  */
 export function BlockyIsland(props: BlockyIslandProps): null {
-  const { islandId, activity, reducedMotion, reserve, reserveTop = 0, reserveBottom = 0, plot, clock = null, replyPassed = false, callReply = false, reply = null, cameraRequest = null, fieldView = false, lessonField = false, askedTiles = null, wrongTiles = null, sky = null, instantView = false, frozen = false, onRuntime, onReady } = props;
+  const { islandId, activity, reducedMotion, reserve, reserveTop = 0, reserveBottom = 0, lesson = null, plot, clock = null, replyPassed = false, callReply = false, reply = null, cameraRequest = null, fieldView = false, lessonField = false, askedTiles = null, wrongTiles = null, sky = null, instantView = false, frozen = false, onRuntime, onReady } = props;
   const wonFor = useRef<ReplayClock | null>(null);
+  const [tracker] = useState(createRunShownTracker);
   const size = useThree((state) => state.size);
   const invalidate = useThree((state) => state.invalidate);
   const camera = useBlockyCamera();
@@ -236,10 +240,10 @@ export function BlockyIsland(props: BlockyIslandProps): null {
   useInputWake();
   const { settings } = useRenderSettings();
   const composer = useComposer(camera, settings);
-  const live = useRef({ plot, instantView, fieldView, reserve: { top: reserveTop, right: reserve, bottom: reserveBottom } });
+  const live = useRef({ plot, instantView, fieldView, lesson, reserve: { top: reserveTop, right: reserve, bottom: reserveBottom } });
   useLayoutEffect(() => {
-    live.current = { plot, instantView, fieldView, reserve: { top: reserveTop, right: reserve, bottom: reserveBottom } };
-  }, [plot, instantView, fieldView, reserve, reserveTop, reserveBottom]);
+    live.current = { plot, instantView, fieldView, lesson, reserve: { top: reserveTop, right: reserve, bottom: reserveBottom } };
+  }, [plot, instantView, fieldView, lesson, reserve, reserveTop, reserveBottom]);
   // Read when the island is built (the world code loads first), so a plot or a reserve that arrived meanwhile is the one it opens with.
   const [start] = useState<RuntimeStart>(() => ({
     get plot() {
@@ -250,6 +254,9 @@ export function BlockyIsland(props: BlockyIslandProps): null {
     },
     get fieldView() {
       return live.current.fieldView;
+    },
+    get lesson() {
+      return live.current.lesson;
     },
     get reserve() {
       return live.current.reserve;
@@ -262,6 +269,13 @@ export function BlockyIsland(props: BlockyIslandProps): null {
   useRuntimeCallbacks(runtime, onRuntime, onReady);
   useEffect(() => runtime?.rig.resize(size.width, size.height), [runtime, size.width, size.height]);
   useEffect(() => runtime?.rig.setReserve({ top: reserveTop, right: reserve, bottom: reserveBottom }), [runtime, reserve, reserveTop, reserveBottom]);
+  const lessonWidth = lesson?.width ?? 0;
+  const lessonHeight = lesson?.height ?? 0;
+  // Before holdField: the strip's tiles are what the field close-up frames.
+  useEffect(() => {
+    runtime?.holdStrip(lessonWidth > 0 && lessonHeight > 0 ? { width: lessonWidth, height: lessonHeight } : null);
+    invalidate();
+  }, [runtime, lessonWidth, lessonHeight, invalidate]);
   useEffect(() => {
     runtime?.holdField(fieldView);
     invalidate();
@@ -278,7 +292,9 @@ export function BlockyIsland(props: BlockyIslandProps): null {
     if (runtime === null) return;
     if (clock !== null) {
       runtime.syncReplay(clock, reducedMotion, callReply, reply);
-      if (winDue(clock, replyPassed, wonFor.current)) {
+      // The ending waits until the island has shown what the code did (design.md change 7).
+      const shown = tracker.update(clock, runtime.stageBusy, reducedMotion, runtime.time.t);
+      if (shown && winDue(clock, replyPassed, wonFor.current)) {
         wonFor.current = clock;
         runtime.win(reducedMotion);
       }

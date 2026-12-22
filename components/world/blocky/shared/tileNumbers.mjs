@@ -39,10 +39,11 @@ function addAskedTile(builder, field, { x: c, y: r }) {
   addPixelText(builder, label, { x: field.x0 + c + 0.5, z: field.z0 + r + 0.5 + PAIR.offset, y: PAIR.lift, px, pz, h: PAIR.h, color: PAINT });
 }
 
-/** The boxes for `field` ({ x0, z0, cols, rows }, metres and tiles) and the tiles ({ x, y } in tile units) the question names. */
+/** The boxes for `field` ({ x0, z0, cols, rows, ownNumbers? }, metres and tiles) and the tiles ({ x, y } in tile units) the question names. */
 export function buildFieldNumbers(field, asked = []) {
   const builder = new GeoBuilder();
-  addPegs(builder, field);
+  // A field that paints its own numbers (the lesson strip's planter box) gets no pegs: nothing is numbered twice.
+  if (!field.ownNumbers) addPegs(builder, field);
   for (const tile of asked) addAskedTile(builder, field, tile);
   return builder;
 }

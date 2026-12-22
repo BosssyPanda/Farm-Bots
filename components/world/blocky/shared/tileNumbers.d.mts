@@ -7,6 +7,8 @@ export interface NumberField {
   z0: number;
   cols: number;
   rows: number;
+  /** The field paints its own numbers (the lesson strip's planter box): no pegs. */
+  ownNumbers?: boolean;
 }
 
 /** A tile in tile units (column x, row y). */

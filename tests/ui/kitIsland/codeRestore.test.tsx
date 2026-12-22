@@ -5,6 +5,7 @@ import DevIslandPage from "@/app/dev/island/[id]/page";
 import { KIT_COPY, xpGain } from "@/components/screens/kit/copy";
 import { LevelSign } from "@/components/screens/kit/Signs";
 import { detachPlayback, usePlaybackStore } from "@/lib/stores/playback";
+import { markRunShown } from "@/lib/stores/runShown";
 import { selectSessionPhase, useSessionStore } from "@/lib/stores/session";
 import { setMotionOverride } from "@/lib/stores/settings";
 import type { Save, SavedCode } from "@/lib/save/types";
@@ -63,6 +64,7 @@ async function passOpenChallenge(): Promise<void> {
   act(() => {
     usePlaybackStore.setState({ playing: true, cause: "clock", frameIndex: 3, frameCount: 5 });
     usePlaybackStore.setState({ playing: false, cause: "clock", frameIndex: 4, frameCount: 5 });
+    markRunShown(usePlaybackStore.getState().target);
   });
   expect(resultsCard()).not.toHaveAttribute("inert");
 }

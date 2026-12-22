@@ -34,7 +34,12 @@ export function islandReplayOf(clock: FarmModel, display: FarmModel): IslandRepl
   if (clock.plot.width !== display.plot.width || clock.plot.height !== display.plot.height) {
     throw new RangeError(`the clock's ${clock.plot.width} x ${clock.plot.height} plot differs from the display's ${display.plot.width} x ${display.plot.height}`);
   }
-  return { clock, display, field: islandFieldFor(clock.plot) };
+  // A lesson step larger than the socket (Observatory 6 x 10 and 16 x 1) is drawn by the lesson strip, which stands tiles of any size
+  // up to 16 x 12; the stand-in islands' pick layer takes the plot as given, from the same corner.
+  const { plot } = clock;
+  const fits = plot.width <= ISLAND_FIELD.plot.width && plot.height <= ISLAND_FIELD.plot.height;
+  const field = fits ? islandFieldFor(plot) : Object.freeze({ originX: ISLAND_FIELD.originX, originZ: ISLAND_FIELD.originZ, plot: Object.freeze({ width: plot.width, height: plot.height }) });
+  return { clock, display, field };
 }
 
 /** A run's replays, or null when the scene has no run (it then draws an empty plot). */

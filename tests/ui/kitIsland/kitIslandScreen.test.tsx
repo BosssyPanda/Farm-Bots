@@ -7,6 +7,7 @@ import { KIT_ISLAND_COPY } from "@/components/screens/kitIsland/copy";
 import { endedOnLastFrame } from "@/components/screens/kitIsland/useKitRun";
 import { selectCameraRequest, selectWorldInsets, useCockpitStore } from "@/lib/stores/cockpit";
 import { detachPlayback, usePlaybackStore } from "@/lib/stores/playback";
+import { markRunShown } from "@/lib/stores/runShown";
 import { selectSessionPhase, useSessionStore } from "@/lib/stores/session";
 import { selectMuted, setMotionOverride, useSettingsStore } from "@/lib/stores/settings";
 import { getFixtureKit } from "@/lib/ui/run/kit";
@@ -69,6 +70,8 @@ function endReplay(): void {
   act(() => {
     usePlaybackStore.setState({ playing: true, cause: "clock", frameIndex: 3, frameCount: 5 });
     usePlaybackStore.setState({ playing: false, cause: "clock", frameIndex: 4, frameCount: 5 });
+    // The island host says the stage has shown the run (lib/stores/runShown.ts).
+    markRunShown(usePlaybackStore.getState().target);
   });
 }
 

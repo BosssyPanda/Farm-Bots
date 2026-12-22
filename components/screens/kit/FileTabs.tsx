@@ -2,12 +2,11 @@
 /**
  * The tabs on Bossy's clipboard: one tab per file, each with its file name, a padlock on the files that cannot be changed. A real
  * tab list: one tab stop (the open tab), Left and Right Arrow move to the neighbour and open it (wrapping), Home and End go to the
- * first and last. The open tab controls the panel that holds the code (`panelId`). Two looks are drawn from the same markup
- * (data-skin): 1 paper index tabs standing up from the sheet's top edge, 2 small wooden tabs on the board's upper edge.
- * The rows wrap when the files do not fit one row (a challenge can have 9).
+ * first and last. The open tab controls the panel that holds the code (`panelId`). The look is paper index tabs standing up from
+ * the sheet's top edge (founder pick 2026-12-22); the open file is one piece with its tab. The rows wrap when the files do not fit one row (a challenge can have 9).
  */
 import { useRef, type KeyboardEvent, type ReactElement } from "react";
-import type { FileTab, TabsSkin } from "@/lib/ui/kit/fileTabs";
+import type { FileTab } from "@/lib/ui/kit/fileTabs";
 import { KIT_COPY } from "./copy";
 import { LockIcon } from "./icons";
 import styles from "./kit.module.css";
@@ -23,7 +22,6 @@ export interface FileTabsProps {
   readonly panelId: string;
   /** Ids of the tabs are `${idBase}-${index}`, so the panel can name its tab. */
   readonly idBase: string;
-  readonly skin: TabsSkin;
 }
 
 /** The id of the tab at `index`. */
@@ -31,7 +29,7 @@ export function tabId(idBase: string, index: number): string {
   return `${idBase}-${index}`;
 }
 
-export function FileTabs({ tabs, active, onSelect, panelId, idBase, skin }: FileTabsProps): ReactElement {
+export function FileTabs({ tabs, active, onSelect, panelId, idBase }: FileTabsProps): ReactElement {
   const list = useRef<HTMLDivElement>(null);
   const move = (event: KeyboardEvent<HTMLButtonElement>, index: number): void => {
     let to: number;
@@ -47,7 +45,7 @@ export function FileTabs({ tabs, active, onSelect, panelId, idBase, skin }: File
     list.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[to]?.focus();
   };
   return (
-    <div ref={list} className={s["file-tabs"]} role="tablist" aria-label={KIT_COPY.filesLabel} data-skin={skin} data-kit-part="fileTabs">
+    <div ref={list} className={s["file-tabs"]} role="tablist" aria-label={KIT_COPY.filesLabel} data-kit-part="fileTabs">
       {tabs.map((tab, index) => {
         const open = tab.name === active;
         return (

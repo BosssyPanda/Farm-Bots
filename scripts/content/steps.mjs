@@ -764,8 +764,13 @@ export function stepClientBody(step) {
     files: step.scaffold.files.map((file) => ({ name: file.name, content: file.text })),
     region: regionOut(step),
     shown: shownOf(step),
+    // The size of the tiles the step runs on, the same key the browser-checked steps carry (lesson strip, the island stage).
+    field: { width: widest(spec.cases.plot.width), height: widest(spec.cases.plot.height) },
   };
 }
+
+/** A plot size is a number or a [min, max] range the hidden cases draw from; the browser stands the tiles for the widest. */
+const widest = (size) => (Array.isArray(size) ? size[1] : size);
 
 /** The compact payload the engine reads (StepIndex.json): everything it needs to run the step, nothing it does not. */
 export function stepEnginePayload(step) {

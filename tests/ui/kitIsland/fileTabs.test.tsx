@@ -7,7 +7,7 @@ import { detachPlayback } from "@/lib/stores/playback";
 import { selectEditorFiles, useSessionStore } from "@/lib/stores/session";
 import { setMotionOverride } from "@/lib/stores/settings";
 import { buildSubmission } from "@/lib/ui/loop";
-import { errorTab, firstEditable, shownTab, skinFromSearch, tabsOf } from "@/lib/ui/kit/fileTabs";
+import { errorTab, firstEditable, shownTab, tabsOf } from "@/lib/ui/kit/fileTabs";
 import { kitChallenges } from "@/lib/ui/kitChallenges";
 import { resetShellState, stubShellGlobals } from "../lib/shellEnv";
 
@@ -23,7 +23,7 @@ vi.mock("@/lib/ui/run/kit", async (importOriginal) => (await import("../lib/kitM
 vi.mock("@monaco-editor/react", () => ({ loader: { config: vi.fn(), init: vi.fn(() => new Promise(() => undefined)) } }));
 
 /** The dev page over Market Town's world holding Clockwork Workshop's challenge. */
-const pageFor = (challenge: string, tabs?: string) => ({ params: Promise.resolve({ id: "market-town" }), searchParams: Promise.resolve({ challenges: "clockwork-workshop", challenge, ...(tabs === undefined ? {} : { tabs }) }) });
+const pageFor = (challenge: string) => ({ params: Promise.resolve({ id: "market-town" }), searchParams: Promise.resolve({ challenges: "clockwork-workshop", challenge }) });
 const TOOL_RACK = kitChallenges("clockwork-workshop").find((challenge) => challenge.id === "tool-rack");
 const tab = (name: string | RegExp) => screen.getByRole("tab", { name });
 
@@ -59,13 +59,6 @@ describe("file tab rules (lib/ui/kit/fileTabs.ts)", () => {
   });
   it("marks read-only files in the tab list", () => {
     expect(tabsOf(files).map((entry) => entry.readOnly)).toEqual([true, false, false]);
-  });
-  it("reads ?tabs= only on a development server: 2 is the wooden tabs, everything else the default", () => {
-    expect(skinFromSearch("?tabs=2", true)).toBe(2);
-    expect(skinFromSearch("?tabs=1", true)).toBe(1);
-    expect(skinFromSearch("?tabs=9", true)).toBe(1);
-    expect(skinFromSearch("", true)).toBe(1);
-    expect(skinFromSearch("?tabs=2", false)).toBe(1);
   });
 });
 

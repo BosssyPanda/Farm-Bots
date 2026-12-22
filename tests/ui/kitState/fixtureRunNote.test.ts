@@ -52,7 +52,8 @@ describe("FIXTURE_NOTE_SAMPLES: the four not-passed sample states, keyed by reas
     const threeOfTen = verdictWith({ passed: false, cases: { ...base.cases, passed: 3, total: 10 } });
     expect(runNote(reply({ verdict: threeOfTen }))).toEqual(FIXTURE_NOTE_SAMPLES["checks-failed"]);
     expect(runNote(reply({ ...NO_PARTS, status: "compile_error", diagnostics: [MISSING_SEMICOLON] }))).toEqual(FIXTURE_NOTE_SAMPLES["compile-error"]);
-    expect(runNote(reply({ ...NO_PARTS, status: "time_limit" }))).toEqual(FIXTURE_NOTE_SAMPLES["time-limit"]);
+    // run present: the player's program ran and looped; with run null it is the server's trouble (1753cadb).
+    expect(runNote(reply({ ...NO_PARTS, run: { frames: [] } as never, status: "time_limit" }))).toEqual(FIXTURE_NOTE_SAMPLES["time-limit"]);
     expect(runNote(reply({ ...NO_PARTS, status: "runner_busy" }))).toEqual(FIXTURE_NOTE_SAMPLES["too-many-runs"]);
   });
 

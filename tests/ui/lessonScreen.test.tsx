@@ -165,7 +165,8 @@ describe("the Challenge mini button on a lesson reached from a challenge", () =>
 
 describe("the Bossy explains card on a lesson (design.md change 3)", () => {
   const sheet = () => document.querySelector('[data-sheet]');
-  const card = () => screen.queryByText("Lines run in order");
+  // The title stands twice while the card is open (its hidden heading and the Lesson tab, 4ce3afb8).
+  const card = () => (screen.queryAllByText("Lines run in order").length > 0 ? true : null);
 
   it("opens by itself before the first step, with Got it on the plank (no triangle, no Next tag) and the focus on it", () => {
     resetHandedOn();

@@ -3,7 +3,9 @@ import type { ReactNode } from "react";
 // Fonts before globals.css, as in v1, so the font and v1 stylesheets keep their order.
 import { fontVariables } from "@/lib/ui/fonts";
 import AppMotionConfig from "@/components/AppMotionConfig";
+import { WorldHost } from "@/components/screens/ShellLayers";
 import GameMusic from "@/components/ui/GameMusic";
+import { openIslandIds } from "@/lib/ui/openIslands";
 import { prefsPrepaintScript } from "@/lib/ui/prefsStorage";
 import "./globals.css";
 
@@ -28,7 +30,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en" className={fontVariables} suppressHydrationWarning>
       <body>
         <script dangerouslySetInnerHTML={PREFS_PREPAINT} />
-        <AppMotionConfig>{children}</AppMotionConfig>
+        <AppMotionConfig>
+          <WorldHost openIslands={openIslandIds()}>{children}</WorldHost>
+        </AppMotionConfig>
         <GameMusic />
       </body>
     </html>

@@ -11,6 +11,7 @@
     "recursive-power",
     "hedge-cutter",
     "cloud-stack",
-    "network-reach"
+    "network-reach",
+    "shared-nodes"
   ]
 }

@@ -1,0 +1,81 @@
+{
+  "id": "A2.1.2/write",
+  "kind": "write",
+  "concept": "A2.1.2",
+  "title": "Requests Left",
+  "wrapper": "none",
+  "goal": "The method requestsLeft returns the requests that a system still handles when down of its nodes have failed. Write 3 lines at most: set left.",
+  "hints": [
+    "Some of the nodes have failed. How many nodes still work? Subtract the nodes that are down from all the nodes.",
+    "Each working node takes perNode requests. Multiply the working nodes by perNode.",
+    "left = (nodes ________ down) * perNode;"
+  ],
+  "features": [],
+  "maxLines": 3,
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "requestsLeft",
+      "params": [
+        "int",
+        "int",
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int",
+          "min": 6,
+          "max": 9
+        },
+        {
+          "kind": "int",
+          "min": 1,
+          "max": 4
+        },
+        {
+          "kind": "int",
+          "min": 10,
+          "max": 50
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600,
+    "pinned": {
+      "1": {
+        "args": [
+          9,
+          2,
+          30
+        ]
+      },
+      "2": {
+        "args": [
+          7,
+          4,
+          10
+        ]
+      }
+    }
+  },
+  "fakes": [
+    {
+      "name": "counts-failed",
+      "why": "Multiplies the nodes that are down, not the nodes that are up.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "ignores-failures",
+      "why": "Counts every node as working, even the ones that failed.",
+      "fails": "matches-goal"
+    }
+  ]
+}

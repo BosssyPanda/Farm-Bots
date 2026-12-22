@@ -1,0 +1,55 @@
+{
+  "id": "shared-nodes",
+  "title": "Shared Nodes",
+  "ib": {
+    "primary": "A2.1.2",
+    "subskills": [
+      "tell when a central system works",
+      "tell when a distributed system works",
+      "count the requests the working nodes handle"
+    ]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    {
+      "kind": "requiresMethod",
+      "method": "centralWorks",
+      "params": [
+        "int[]"
+      ],
+      "returns": "boolean",
+      "caller": "harness"
+    },
+    {
+      "kind": "requiresMethod",
+      "method": "distributedWorks",
+      "params": [
+        "int[]"
+      ],
+      "returns": "boolean",
+      "caller": "harness"
+    },
+    {
+      "kind": "requiresMethod",
+      "method": "requestsHandled",
+      "params": [
+        "int[]",
+        "int"
+      ],
+      "returns": "int",
+      "caller": "harness"
+    }
+  ],
+  "roots": [],
+  "hints": [
+    "Look at which nodes are up. A central system needs node 0. A distributed system needs any node. Capacity comes from the working nodes only: count them first.",
+    "centralWorks tests one entry of up. distributedWorks loops over up and returns true at the first node that is 1. requestsHandled counts the nodes that are 1, then multiplies by perNode.",
+    "public int requestsHandled(int[] up, int perNode) {\n    int nodes = ________;\n    for (int i = 0; i < up.length; i++) {\n        if (up[i] == ________) {\n            nodes++;\n        }\n    }\n    return nodes * perNode;\n}"
+  ],
+  "starter": {
+    "fails": "central-right"
+  },
+  "fakes": []
+}

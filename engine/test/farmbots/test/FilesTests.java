@@ -313,6 +313,25 @@ final class FilesTests {
             equal("java/io/FileLjava/io/File;", ran.files().get("s.txt"), "literals unchanged at run time");
         });
 
+        kit.test("files: a ?: of two types, which javac types as Serializable, runs: the remapper's audit keeps that marker interface", () -> {
+            Ran mixed = run("boolean b = 2 > 1; String s = \"got \" + (b ? \"a\" : 1); try { FileWriter w = new FileWriter(\"s.txt\"); w.write(s); w.close(); } "
+                    + "catch (IOException e) { }", files());
+            equal(Status.OK, mixed.status(), "status " + mixed.thrown());
+            equal("got a", mixed.files().get("s.txt"), "the string and int sides of ?:");
+            Ran equals = run("boolean b = 2 > 1; boolean same = (b ? \"a\" : Integer.valueOf(1)).equals(\"a\"); "
+                    + "try { FileWriter w = new FileWriter(\"t.txt\"); w.write(\"\" + same); w.close(); } catch (IOException e) { }", files());
+            equal(Status.OK, equals.status(), "status " + equals.thrown());
+            equal("true", equals.files().get("t.txt"), "a method called on the ?: result");
+        });
+
+        kit.test("files: a ?: of a reader and a writer runs: the audit keeps the Closeable marker javac names for it", () -> {
+            Ran ran = run("boolean b = 2 > 1; try { BufferedReader in = new BufferedReader(new FileReader(\"a.txt\")); FileWriter out = new FileWriter(\"o.txt\"); "
+                    + "FileWriter w = new FileWriter(\"p.txt\"); w.write((b ? in : out) == null ? \"n\" : \"y\"); w.close(); } catch (IOException e) { }",
+                    files("a.txt", "x\n"));
+            equal(Status.OK, ran.status(), "status " + ran.thrown());
+            equal("y", ran.files().get("p.txt"), "the reader side of ?:");
+        });
+
         kit.test("files: ClassRemapper refuses a class that still names a real file type after remapping", () -> {
             // FileInputStream has no shim and no allowlist rule; allow it in a test list to get its bytes through javac, then remap.
             AllowList wide = AllowList.STANDARD.with(AllowList.TypeRule.allExcept("java.io.FileInputStream").withFeature("java.files"),

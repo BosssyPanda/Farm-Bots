@@ -21,14 +21,17 @@ import java.util.Set;
  * "java/io/File" is never touched.
  *
  * <p>Then it audits the type positions: none may still name a type of java.io, java.nio, java.net, java.util.Scanner
- * or java.util.InputMismatchException, except java/io/PrintStream (System.out). The Gate lets no such program through,
+ * or java.util.InputMismatchException, except java/io/PrintStream (System.out) and the marker interfaces Serializable,
+ * Closeable and Flushable that javac names for a ?: of two types. The Gate lets no such program through,
  * so a failure here is an engine defect: IllegalStateException, never a quiet run.
  */
 public final class ClassRemapper {
     /** The real type in internal form, and the shim that stands in for it. */
     static final Map<String, String> SHIMS = shims();
     private static final String SHIM_PACKAGE = "farmbots/files/";
-    private static final Set<String> KEPT = Set.of("java/io/PrintStream");
+    // Marker interfaces javac writes where two ?: sides differ in type (Serializable for "a" : 1; Closeable and Flushable
+    // for a reader against a writer). They declare no I/O: the Gate allows a program no name of them.
+    private static final Set<String> KEPT = Set.of("java/io/PrintStream", "java/io/Serializable", "java/io/Closeable", "java/io/Flushable");
     private static final List<String> FORBIDDEN = List.of("java/io/", "java/nio/", "java/net/", "java/util/Scanner", "java/util/InputMismatchException");
     private static final int MAX_POOL = 0xFFFF;
 

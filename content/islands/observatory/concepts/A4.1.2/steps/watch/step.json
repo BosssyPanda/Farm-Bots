@@ -4,7 +4,7 @@
   "concept": "A4.1.2",
   "title": "Work in Rounds",
   "wrapper": "strategy-body",
-  "goal": "Watch Bossy do 12 operations on a device with 4 units. Each operation gets wheat. The inspector shows the round. Bossy starts on (0, 0) and moves east after each operation.",
+  "goal": "Watch Bossy do 12 operations on a device with 4 units. Each operation gets wheat. A small tag shows the round. Bossy starts on (0, 0) and moves east after each operation.",
   "field": {
     "width": 13,
     "height": 1

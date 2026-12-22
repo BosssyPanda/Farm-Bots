@@ -4,7 +4,7 @@
   "concept": "A1.3.1",
   "title": "Share the Memory",
   "wrapper": "strategy-body",
-  "goal": "Watch Bossy from (0, 0). 3 apps ask the system for memory. Bossy plants wheat where the system grants the request, and the inspector shows the free units.",
+  "goal": "Watch Bossy from (0, 0). 3 apps ask the system for memory. Bossy plants wheat where the system grants the request, and a small tag shows the free units.",
   "field": {
     "width": 4,
     "height": 1

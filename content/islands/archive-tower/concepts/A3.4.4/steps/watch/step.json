@@ -4,7 +4,7 @@
   "concept": "A3.4.4",
   "title": "Spread Over Nodes",
   "wrapper": "strategy-body",
-  "goal": "Watch Bossy place 6 keys on 3 nodes. Each node is a column and each key is a row. The inspector shows the key and its node. Bossy starts on (0, 0).",
+  "goal": "Watch Bossy place 6 keys on 3 nodes. Each node is a column and each key is a row. A small tag shows the key and its node. Bossy starts on (0, 0).",
   "field": {
     "width": 3,
     "height": 7

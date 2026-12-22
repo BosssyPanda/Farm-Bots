@@ -4,6 +4,6 @@
   "concept": "A4.4.1",
   "title": "Count the Water",
   "wrapper": "strategy-body",
-  "goal": "Watch Bossy go through 8 requests. Where the rule said yes, Bossy plants wheat. The inspector shows how many yes answers each village has, then each village's rate. Bossy starts on (0, 0) and moves east after each request.",
+  "goal": "Watch Bossy go through 8 requests. Where the rule said yes, Bossy plants wheat. A small tag shows how many yes answers each village has, then each village's rate. Bossy starts on (0, 0) and moves east after each request.",
   "field": { "width": 9, "height": 1 }
 }

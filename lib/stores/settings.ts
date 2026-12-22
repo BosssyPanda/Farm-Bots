@@ -45,6 +45,7 @@ export const DEFAULT_SETTINGS: SettingsState = {
   volumes: { music: MUSIC_DEFAULT_VOLUME, sfx: 0.8, voice: 1, ambient: 0.5 },
   muted: false,
   textScale: 100,
+  singleKeys: true,
   prefsStatus: "default",
 };
 
@@ -77,9 +78,13 @@ export function setTextScale(percent: number): void {
   useSettingsStore.setState({ textScale: percent });
 }
 
-/** Just the four persisted groups, copied: what prefsStorage writes. */
+export function setSingleKeys(singleKeys: boolean): void {
+  useSettingsStore.setState({ singleKeys });
+}
+
+/** Just the persisted groups, copied: what prefsStorage writes. */
 export function pickPrefs(state: PlayerPrefs): PlayerPrefs {
-  return { motion: state.motion, volumes: { ...state.volumes }, muted: state.muted, textScale: state.textScale };
+  return { motion: state.motion, volumes: { ...state.volumes }, muted: state.muted, textScale: state.textScale, singleKeys: state.singleKeys };
 }
 
 export function samePrefs(a: PlayerPrefs, b: PlayerPrefs): boolean {
@@ -87,6 +92,7 @@ export function samePrefs(a: PlayerPrefs, b: PlayerPrefs): boolean {
     a.motion === b.motion &&
     a.muted === b.muted &&
     a.textScale === b.textScale &&
+    a.singleKeys === b.singleKeys &&
     AUDIO_BUSES.every((bus) => a.volumes[bus] === b.volumes[bus])
   );
 }
@@ -96,6 +102,7 @@ export function applyStoredPrefs(prefs: PlayerPrefs): void {
   if (!isMotionOverride(prefs.motion)) throw new RangeError(`stored motion "${prefs.motion}" is not an override`);
   if (!isTextScale(prefs.textScale)) throw new RangeError(`stored text size ${prefs.textScale} is not a text size`);
   if (typeof prefs.muted !== "boolean") throw new RangeError("stored mute must be true or false");
+  if (typeof prefs.singleKeys !== "boolean") throw new RangeError("stored single-key shortcuts must be true or false");
   for (const bus of AUDIO_BUSES) {
     if (!isVolume(prefs.volumes[bus])) throw new RangeError(`stored ${bus} volume ${prefs.volumes[bus]} is not between 0 and 1`);
   }
@@ -122,6 +129,7 @@ export function subscribeSettings(listener: (state: SettingsState, previous: Set
 export const selectMotionOverride = (state: SettingsState): MotionOverride => state.motion;
 export const selectMuted = (state: SettingsState): boolean => state.muted;
 export const selectVolumes = (state: SettingsState): BusVolumes => state.volumes;
+export const selectSingleKeys = (state: SettingsState): boolean => state.singleKeys;
 export const selectTextScale = (state: SettingsState): TextScale => state.textScale;
 export const selectPrefsStatus = (state: SettingsState): PrefsStatus => state.prefsStatus;
 

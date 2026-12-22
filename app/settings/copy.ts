@@ -22,6 +22,8 @@ export const SETTINGS_COPY = {
   mute: "Mute all sound",
   /** DRAFT (not founder-approved yet): the game music switch, founder request 2026-12-14. */
   music: "Play music",
+  /** APPROVED (founder, 13 Dec, WCAG 2.1.4): the last row of Settings; on by default. Also the group's title. */
+  singleKeys: "Single-key shortcuts",
   buses: { music: "Music", sfx: "Effects", voice: "Voice", ambient: "Ambient" } satisfies Readonly<Record<AudioBusName, string>>,
 } as const;
 

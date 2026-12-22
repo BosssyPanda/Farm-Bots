@@ -526,7 +526,6 @@ export function createBasicsStage(canvas, { reduced: reducedStart = false, words
   // ------------------------------------------------------------------ the loop
   let t = 0;
   let last = 0;
-  let acc = 0;
   let dirty = 3;
   let raf = 0;
   let sigClock = 0;
@@ -538,11 +537,9 @@ export function createBasicsStage(canvas, { reduced: reducedStart = false, words
     if (document.hidden) return;
     const active = busy();
     if (reduced && !active && dirty <= 0) return;
-    // ambient (nothing moving but the dust and Bossy's bob): 30 fps
-    acc += dtReal;
-    if (!active && !reduced && dirty <= 0 && acc < 1 / 30) return;
-    const dt = Math.min(0.05, acc);
-    acc = 0;
+    // every display frame draws (founder, 14 Dec: "fps should be smooth, not frame by frame"); a hidden tab and
+    // motion turned down with nothing moving still stop above
+    const dt = dtReal;
     t += dt;
     tweens.update(dt);
     kit.update(dt, t);

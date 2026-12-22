@@ -125,13 +125,13 @@ describe("settings store", () => {
 
   it("starts with prefsStatus default and takes stored preferences in one step, marked stored", () => {
     expect(selectPrefsStatus(getSettings())).toBe("default");
-    const stored: PlayerPrefs = { motion: "reduce", textScale: 130, muted: true, volumes: { music: 0, sfx: 0.25, voice: 0.5, ambient: 1 } };
+    const stored: PlayerPrefs = { motion: "reduce", textScale: 130, muted: true, singleKeys: false, volumes: { music: 0, sfx: 0.25, voice: 0.5, ambient: 1 } };
     applyStoredPrefs(stored);
     expect(pickPrefs(getSettings())).toEqual(stored);
     expect(selectPrefsStatus(getSettings())).toBe("stored");
     expect(samePrefs(getSettings(), stored)).toBe(true);
     expect(samePrefs(getSettings(), { ...stored, volumes: { ...stored.volumes, ambient: 0.9 } })).toBe(false);
-    expect(Object.keys(pickPrefs(getSettings())).sort()).toEqual(["motion", "muted", "textScale", "volumes"]);
+    expect(Object.keys(pickPrefs(getSettings())).sort()).toEqual(["motion", "muted", "singleKeys", "textScale", "volumes"]);
   });
 
   it("refuses stored preferences that break a rule, and an unknown status", () => {

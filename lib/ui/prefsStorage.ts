@@ -1,6 +1,6 @@
 /**
  * The player's real preferences in this browser (brief-ui-w3b step 7): the motion override, the
- * text size, the audio bus volumes and mute, as versioned JSON under farmbots.prefs.v1. This is
+ * text size, the audio bus volumes, mute and the single-key switch, as versioned JSON under farmbots.prefs.v1. This is
  * the one module that reads or writes that key, the pre-paint script included, so the later SaveV2
  * migration (farmbots.save.v2) has one place to change. Nothing else is ever written there: no
  * progress, no editor files, no fixture data.
@@ -27,7 +27,9 @@ import {
 export const PREFS_KEY = "farmbots.prefs.v1";
 export const PREFS_VERSION = 1;
 /** The stored object's fields, sorted: exactly these, nothing more. */
-const STORED_FIELDS = ["motion", "muted", "textScale", "v", "volumes"] as const;
+const STORED_FIELDS = ["motion", "muted", "singleKeys", "textScale", "v", "volumes"] as const;
+/** What was saved before the single-key switch existed: still read, and the switch counts as on. */
+const LEGACY_FIELDS = ["motion", "muted", "textScale", "v", "volumes"] as const;
 const SORTED_BUSES = [...AUDIO_BUSES].sort().join();
 /** The new screens that mount the AppShell's TextScaleSync; v1's page at / never gets the text size. */
 export const PREPAINT_PATH_PREFIXES = ["/title", "/map", "/island", "/settings", "/dev/island"] as const;
@@ -58,12 +60,14 @@ function readVolumes(value: unknown): BusVolumes | null {
 
 function readFields(fields: Fields): PrefsRead {
   const { motion, textScale, muted } = fields;
+  const singleKeys = "singleKeys" in fields ? fields.singleKeys : true;
+  if (typeof singleKeys !== "boolean") return unreadable(`single-key shortcuts ${JSON.stringify(singleKeys)} is not true or false`);
   if (!isMotionOverride(motion)) return unreadable(`motion ${JSON.stringify(motion)} is not one of ${MOTION_OVERRIDES.join(", ")}`);
   if (!isTextScale(textScale)) return unreadable(`text size ${JSON.stringify(textScale)} is not one of ${TEXT_SCALES.join(", ")}`);
   if (typeof muted !== "boolean") return unreadable(`mute ${JSON.stringify(muted)} is not true or false`);
   const volumes = readVolumes(fields.volumes);
   if (volumes === null) return unreadable(`volumes ${JSON.stringify(fields.volumes)} are not ${SORTED_BUSES} between 0 and 1`);
-  return { status: "stored", prefs: { motion, textScale, muted, volumes } };
+  return { status: "stored", prefs: { motion, textScale, muted, singleKeys, volumes } };
 }
 
 export function parsePrefs(raw: string): PrefsRead {
@@ -76,7 +80,8 @@ export function parsePrefs(raw: string): PrefsRead {
   if (!isFields(value)) return unreadable("the saved value is not an object");
   if (typeof value.v === "number" && value.v > PREFS_VERSION) return unreadable(`a newer version (v${value.v}) saved it`);
   if (value.v !== PREFS_VERSION) return unreadable(`its version ${JSON.stringify(value.v)} is not ${PREFS_VERSION}`);
-  if (fieldNames(value) !== STORED_FIELDS.join()) return unreadable(`its fields are ${fieldNames(value)}, not ${STORED_FIELDS.join()}`);
+  const names = fieldNames(value);
+  if (names !== STORED_FIELDS.join() && names !== LEGACY_FIELDS.join()) return unreadable(`its fields are ${names}, not ${STORED_FIELDS.join()}`);
   return readFields(value);
 }
 
@@ -84,7 +89,7 @@ export function parsePrefs(raw: string): PrefsRead {
 export function serializePrefs(prefs: PlayerPrefs): string {
   const { music, sfx, voice, ambient } = prefs.volumes;
   const volumes = { music, sfx, voice, ambient };
-  return JSON.stringify({ v: PREFS_VERSION, motion: prefs.motion, textScale: prefs.textScale, volumes, muted: prefs.muted });
+  return JSON.stringify({ v: PREFS_VERSION, motion: prefs.motion, textScale: prefs.textScale, volumes, muted: prefs.muted, singleKeys: prefs.singleKeys });
 }
 
 /** null storage, or a read that throws, means the browser refused it (blocked cookies and site data): unavailable. */
@@ -125,7 +130,7 @@ export function prefsPrepaintScript(): string {
   const config = JSON.stringify({
     key: PREFS_KEY,
     version: PREFS_VERSION,
-    fields: STORED_FIELDS.join(),
+    fields: [STORED_FIELDS.join(), LEGACY_FIELDS.join()],
     motions: MOTION_OVERRIDES,
     scales: TEXT_SCALES,
     buses: SORTED_BUSES,
@@ -138,7 +143,8 @@ var path=location.pathname;
 if(!c.paths.some(function(p){return path===p||path.indexOf(p+"/")===0;}))return;
 var raw=localStorage.getItem(c.key);if(raw===null)return;
 var p=JSON.parse(raw),ok=function(o){return o!==null&&typeof o==="object"&&!Array.isArray(o);};
-if(!ok(p)||p.v!==c.version||Object.keys(p).sort().join()!==c.fields)return;
+if(!ok(p)||p.v!==c.version||c.fields.indexOf(Object.keys(p).sort().join())<0)return;
+if("singleKeys" in p&&typeof p.singleKeys!=="boolean")return;
 if(c.motions.indexOf(p.motion)<0||c.scales.indexOf(p.textScale)<0||typeof p.muted!=="boolean")return;
 var v=p.volumes;if(!ok(v)||Object.keys(v).sort().join()!==c.buses)return;
 var b=c.buses.split(",");for(var i=0;i<b.length;i++){var x=v[b[i]];if(typeof x!=="number"||!isFinite(x)||x<0||x>1)return;}

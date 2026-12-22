@@ -3,7 +3,10 @@
  * while that concept's steps are not all done (done or skipped). A finished concept opens on its challenge. Plain
  * data and pure rules, safe on the server and in the browser.
  */
-import type { Lesson } from "@/lib/ui/lessonSteps";
+/** What the choice rules need of a lesson: its steps' ids (a Java lesson or a database one). */
+interface Lesson {
+  readonly steps: readonly { readonly id: string }[];
+}
 import { firstChallenge, namedChallenge, type KitChallenge } from "./challenge";
 
 export type StepRecords = Readonly<Record<string, { readonly done: boolean; readonly skipped: string | null } | undefined>>;

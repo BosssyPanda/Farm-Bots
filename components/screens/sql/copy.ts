@@ -33,8 +33,10 @@ export const SQL_COPY = {
   rowAdded: "added",
   rowChanged: "changed",
   rowRemoved: "removed",
-  /** DRAFT: what to do on a Predict step whose query changes data. */
-  predictHowRun: "Click the answer you think is right, then press Check.",
+  /** DRAFT: what to do on a Write step (the Java line speaks of yellow lines, which this screen has none). */
+  writeHow: "Write your query under the notes, then press Run.",
+  /** DRAFT: the line while the database engine is not ready. */
+  waitEngine: "Bossy is getting the tables. You can already read the task.",
   /** DRAFT: the line under a query that changed data (no row can be "used"). */
   changedLine: (rows: number): string => `${rows} ${rows === 1 ? "row" : "rows"} changed.`,
   /** PICKED (in part): "Used the glowing rows. 3 rows came out." */

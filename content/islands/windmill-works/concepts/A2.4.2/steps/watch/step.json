@@ -1,0 +1,12 @@
+{
+  "id": "A2.4.2/watch",
+  "kind": "watch",
+  "concept": "A2.4.2",
+  "title": "Spot SQL Injection",
+  "wrapper": "none",
+  "goal": "Watch Bossy. Bossy starts on (0, 0) and checks 1 input on each tile. Bossy plants corn where injection returns true: the guard spotted an attack.",
+  "field": {
+    "width": 5,
+    "height": 1
+  }
+}

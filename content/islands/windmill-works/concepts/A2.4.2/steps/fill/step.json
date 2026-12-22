@@ -1,0 +1,64 @@
+{
+  "id": "A2.4.2/fill",
+  "kind": "fill",
+  "concept": "A2.4.2",
+  "title": "Slide the Window",
+  "wrapper": "none",
+  "goal": "The method script returns true when the input has <script in any mix of capital and small letters. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "script",
+    "params": [
+      "String"
+    ],
+    "returns": "boolean",
+    "args": [
+      "hi <SCRIPT"
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "<="
+      ],
+      "wrong": [
+        {
+          "form": "<",
+          "reason": "< misses a <script at the very end. Look at the loop line in the Predict and copy its sign."
+        }
+      ],
+      "otherwise": "The window must still fit in the input. Type the sign that allows i + 7 to equal the length."
+    },
+    {
+      "accepted": [
+        "7"
+      ],
+      "wrong": [
+        {
+          "form": "6",
+          "reason": "<script has 7 characters: <, s, c, r, i, p and t. The window must be 7 wide."
+        },
+        {
+          "form": "8",
+          "reason": "A window of 8 characters is longer than <script, so it never matches. Count the characters of <script."
+        }
+      ],
+      "otherwise": "The window is as wide as <script. Count its characters and type the number."
+    },
+    {
+      "accepted": [
+        "equalsIgnoreCase"
+      ],
+      "wrong": [
+        {
+          "form": "equals",
+          "reason": "equals sees <SCRIPT and <script as different. The method that ignores capitals has IgnoreCase in its name."
+        }
+      ],
+      "otherwise": "Type the method that compares 2 texts and ignores capital and small letters. It was in the Predict."
+    }
+  ]
+}

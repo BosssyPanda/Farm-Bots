@@ -1,0 +1,50 @@
+{
+  "id": "A1.3.7/predict",
+  "kind": "predict",
+  "concept": "A1.3.7",
+  "title": "Where Does the Heater Stop?",
+  "wrapper": "none",
+  "goal": "The method finish warms the greenhouse for 3 hours from the temperature start. The method pick uses the last mode, so the heater has a dead band.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "finish",
+    "params": [
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      17
+    ]
+  },
+  "question": {
+    "text": "What does finish(17) return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "19",
+        "value": 19,
+        "slip": "The heater does not stop at 18. The test with lastMode keeps it on below 22."
+      },
+      {
+        "text": "23",
+        "value": 23
+      },
+      {
+        "text": "22",
+        "value": 22,
+        "slip": "At 21 the temperature is still below 22, so the heater adds 2 more."
+      },
+      {
+        "text": "21",
+        "value": 21,
+        "slip": "That counts 2 hours. The loop runs 3 times."
+      }
+    ]
+  }
+}

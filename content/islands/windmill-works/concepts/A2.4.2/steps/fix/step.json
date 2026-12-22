@@ -1,0 +1,69 @@
+{
+  "id": "A2.4.2/fix",
+  "kind": "fix",
+  "concept": "A2.4.2",
+  "title": "Fix the Password Check",
+  "wrapper": "none",
+  "goal": "weakPassword returns true for a weak password. It has 1 bug. Find it and fix it. The return false inside the loop is correct.",
+  "symptom": "weakPassword(\"carrots9\") returns true, but the password is not weak.",
+  "hints": [
+    "Trace weakPassword(\"carrots9\"). It has 8 characters, so the length test passes. Then the loop checks each char. Which chars does the digit test accept?",
+    "The digit test accepts '0' to '8' only, so the digit '9' is never accepted. Compare the sign before '9' with the one before '0'.",
+    "if (c >= '0' && c ________ '9') {"
+  ],
+  "bugLines": [
+    12
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "weakPassword",
+      "params": [
+        "String"
+      ],
+      "returns": "boolean",
+      "args": [
+        {
+          "kind": "String",
+          "pool": [
+            "carrots9"
+          ]
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600,
+    "pinned": {
+      "1": {
+        "args": [
+          "beet-root"
+        ]
+      },
+      "2": {
+        "args": [
+          "mushroom7"
+        ]
+      }
+    }
+  },
+  "fakes": [
+    {
+      "name": "stops-at-8",
+      "why": "Changes the limit to '8', so the digit 9 is still not accepted.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "no-lower-limit",
+      "why": "Drops the test against '0', so a dash or a space counts as a digit.",
+      "fails": "matches-goal"
+    }
+  ]
+}

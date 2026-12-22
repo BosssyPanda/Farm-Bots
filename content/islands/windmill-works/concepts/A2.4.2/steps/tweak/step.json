@@ -1,0 +1,68 @@
+{
+  "id": "A2.4.2/tweak",
+  "kind": "tweak",
+  "concept": "A2.4.2",
+  "title": "Match at the Start",
+  "wrapper": "none",
+  "goal": "injection(\";x\") should return true: the semicolon is at index 0. The method returns false now. Change 1 sign so a match at index 0 counts.",
+  "hints": [
+    "indexOf returns 0 when the match is the first character, and -1 when there is no match. Look at the sign that compares the index with 0."
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "injection",
+      "params": [
+        "String"
+      ],
+      "returns": "boolean",
+      "args": [
+        {
+          "kind": "String",
+          "pool": [
+            ";x"
+          ]
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600,
+    "pinned": {
+      "1": {
+        "args": [
+          "a;b"
+        ]
+      },
+      "2": {
+        "args": [
+          "abc"
+        ]
+      }
+    }
+  },
+  "fakes": [
+    {
+      "name": "flipped-sign",
+      "why": "Uses <, so it spots only inputs with no semicolon.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "only-the-start",
+      "why": "Uses ==, so it spots a semicolon only at index 0 and misses one later in the input.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "not-the-start",
+      "why": "Uses !=, so a semicolon at index 0 is missed and an input without a semicolon is spotted.",
+      "fails": "matches-goal"
+    }
+  ]
+}

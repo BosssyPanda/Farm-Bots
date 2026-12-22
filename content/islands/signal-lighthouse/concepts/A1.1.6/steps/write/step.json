@@ -1,0 +1,81 @@
+{
+  "id": "A1.1.6/write",
+  "kind": "write",
+  "concept": "A1.1.6",
+  "title": "Round Up the Share",
+  "wrapper": "none",
+  "goal": "The method cyclesOnCores shares the instructions out. Write 3 lines at most: when instructions do not divide evenly by cores, add 1 to busiest.",
+  "hints": [
+    "The busiest core gets 1 more instruction when some are left over after dividing. Which symbol gives what is left over?",
+    "Use an if with the left over of instructions divided by cores. When it is above 0, add 1 to busiest.",
+    "if (instructions ________ cores > 0) { busiest++; }"
+  ],
+  "features": [],
+  "maxLines": 3,
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "cyclesOnCores",
+      "params": [
+        "int",
+        "int",
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int",
+          "min": 10,
+          "max": 10
+        },
+        {
+          "kind": "int",
+          "min": 4,
+          "max": 4
+        },
+        {
+          "kind": "int",
+          "min": 4,
+          "max": 4
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600,
+    "pinned": {
+      "1": {
+        "args": [
+          12,
+          4,
+          4
+        ]
+      },
+      "2": {
+        "args": [
+          9,
+          4,
+          2
+        ]
+      }
+    }
+  },
+  "fakes": [
+    {
+      "name": "always-one-more",
+      "why": "Adds 1 to busiest every time, so an even share gets 1 instruction too many.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "ignores-cores",
+      "why": "Gives the busiest core every instruction, as if there was 1 core.",
+      "fails": "matches-goal"
+    }
+  ]
+}

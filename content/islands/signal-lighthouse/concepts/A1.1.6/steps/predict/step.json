@@ -1,0 +1,52 @@
+{
+  "id": "A1.1.6/predict",
+  "kind": "predict",
+  "concept": "A1.1.6",
+  "title": "Count the Cycles",
+  "wrapper": "none",
+  "goal": "The method cyclesPipelined counts the cycles of a pipeline. The farm calls it with 6 instructions and 4 stages.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "cyclesPipelined",
+    "params": [
+      "int",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      6,
+      4
+    ]
+  },
+  "question": {
+    "text": "What does cyclesPipelined return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "9",
+        "value": 9
+      },
+      {
+        "text": "24",
+        "value": 24,
+        "slip": "24 is 6 times 4, as if each instruction waited for the one before. In a pipeline they overlap."
+      },
+      {
+        "text": "10",
+        "value": 10,
+        "slip": "10 adds all 6 instructions to the 4 stages. The first instruction is already inside the stages, so the loop starts at 1."
+      },
+      {
+        "text": "6",
+        "value": 6,
+        "slip": "6 forgets to fill the pipeline. The first instruction needs 4 cycles before it finishes."
+      }
+    ]
+  }
+}

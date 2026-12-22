@@ -378,6 +378,21 @@ export interface RunPart {
    * visible case appears; hidden cases never reach the envelope. The key is always written. Stable (M1 step 10).
    */
   readonly call: VisibleCall | null;
+  /**
+   * The tiles of the visible field that ended other than the goal says, in reading order (row by row from the top),
+   * at most {@link MAX_WRONG_TILES}: null when nothing differs, the visible run passed or did not finish, or the
+   * objective names no single right field (today the Home Farm challenges that plant a fixed pattern, and every lesson
+   * step). Only the visible case ever fills it, never a hidden one. The engine always writes the key; it is optional
+   * here only so replies recorded before 2026-12-22 still read. Stable (2026-12-22).
+   */
+  readonly wrongTiles?: ReadonlyArray<WrongTile> | null;
+}
+
+/** A tile of the visible field that ended wrong: where it is and the crop the goal has there (`NONE`: it should be empty). */
+export interface WrongTile {
+  readonly x: number;
+  readonly y: number;
+  readonly crop: CropName;
 }
 
 /**
@@ -811,6 +826,8 @@ export const MAX_OBJECTIVE_ID_CHARS = 64;
 export const MAX_WATCH_NAMES_DROPPED = 1_000;
 /** run.call.returned is cut at this many characters before its "…" marker. */
 export const MAX_CALL_RETURNED_CHARS = 1_000;
+/** The most tiles run.wrongTiles lists (engine Limits.MAX_WRONG_TILES). */
+export const MAX_WRONG_TILES = 24;
 export const MIN_CASES = 10;
 /** A step run (a drill) judges 3 mini-cases (engine Limits.STEP_CASES), so its verdict counts fewer than an objective's. */
 export const STEP_CASES = 3;
@@ -868,6 +885,7 @@ const RUN_KEYS = [
 ] as const;
 const OPS_KEYS = ["compares", "swaps", "probes"] as const;
 const CALL_KEYS = ["method", "args", "returned", "expected"] as const;
+const WRONG_TILE_KEYS = ["x", "y", "crop"] as const;
 const START_KEYS = ["width", "height", "x", "y", "d", "shelf", "ledger"] as const;
 const FRAME_KEYS = ["t", "a", "x", "y", "d", "w"] as const;
 const TILE_KEYS = ["crop", "plantedAt", "moisture"] as const;
@@ -1302,7 +1320,7 @@ function checkRuntimeError(value: unknown, path: string): RuntimeError | null {
 }
 
 function checkRunPart(value: unknown, path: string): RunPart {
-  const part = record(value, path, RUN_KEYS);
+  const part = record(value, path, RUN_KEYS, ["wrongTiles"]);
   const start = checkStart(part.start, `${path}.start`);
   const tickLimit = integer(part.tickLimit, `${path}.tickLimit`, 1);
   const ticks = integer(part.ticks, `${path}.ticks`, 0, tickLimit);
@@ -1318,6 +1336,7 @@ function checkRunPart(value: unknown, path: string): RunPart {
   checkRuntimeError(part.runtimeError, `${path}.runtimeError`);
   integer(part.watchNamesDropped, `${path}.watchNamesDropped`, 0, MAX_WATCH_NAMES_DROPPED);
   checkVisibleCall(part.call, `${path}.call`);
+  checkWrongTiles(part.wrongTiles, `${path}.wrongTiles`, start);
   return part as unknown as RunPart;
 }
 
@@ -1326,6 +1345,30 @@ function checkOps(value: unknown, path: string): void {
   for (const key of OPS_KEYS) {
     integer(ops[key], `${path}.${key}`);
   }
+}
+
+/** run.wrongTiles: absent or null, else 1 to 24 distinct tiles inside the field, in reading order, each with a crop name. */
+function checkWrongTiles(value: unknown, path: string, start: StartFrame): void {
+  if (value === undefined || value === null) {
+    return;
+  }
+  const tiles = array(value, path);
+  if (tiles.length < 1 || tiles.length > MAX_WRONG_TILES) {
+    shape(path, `holds ${tiles.length} tiles, not 1 to ${MAX_WRONG_TILES}`);
+  }
+  let before = -1;
+  tiles.forEach((entry, index) => {
+    const where = `${path}[${index}]`;
+    const tile = record(entry, where, WRONG_TILE_KEYS);
+    const y = integer(tile.y, `${where}.y`, 0, start.height - 1);
+    const x = integer(tile.x, `${where}.x`, 0, start.width - 1);
+    oneOf(tile.crop, `${where}.crop`, CROP_NAMES);
+    const position = y * start.width + x;
+    if (position <= before) {
+      shape(where, "is not after the tile before it in reading order");
+    }
+    before = position;
+  });
 }
 
 function checkVisibleCall(value: unknown, path: string): void {

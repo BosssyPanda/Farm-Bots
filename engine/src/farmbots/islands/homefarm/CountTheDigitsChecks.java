@@ -160,4 +160,15 @@ public final class CountTheDigitsChecks implements ObjectiveChecks {
         }
         result.pass();
     }
+
+    /** Wheat on (0, 0) to (digits - 1, 0), one for each digit of the number; every other tile empty. */
+    @Override
+    public Crop[] expectedField(Case kase) {
+        Crop[] field = ObjectiveChecks.emptyField(kase);
+        int digits = digits(kase.plot().moistureAt(0, ROW));
+        for (int x = 0; x < digits; x++) {
+            field[ROW * kase.plot().width() + x] = Crop.WHEAT;
+        }
+        return field;
+    }
 }

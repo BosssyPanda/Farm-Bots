@@ -4,6 +4,7 @@ import static farmbots.test.TestKit.check;
 import static farmbots.test.TestKit.equal;
 import static farmbots.test.TestKit.thrown;
 
+import farmbots.api.Crop;
 import farmbots.core.Diagnostic;
 import farmbots.core.Envelope;
 import farmbots.core.FrameRecorder;
@@ -99,7 +100,7 @@ final class EnvelopeTests {
                     + "\"frames\":" + frames + ",\"frameCount\":2,\"framesTruncated\":false,\"ticks\":1,"
                     + "\"ops\":{\"compares\":0,\"swaps\":0,\"probes\":0},\"tickLimit\":5000,"
                     + "\"stdout\":\"hi\\n\",\"stdoutTruncated\":false,\"runtimeError\":{\"type\":\"ArithmeticException\",\"message\":\"/ by zero\","
-                    + "\"file\":\"Strategy.java\",\"line\":3},\"watchNamesDropped\":0,\"call\":null},\"verdict\":null,"), "run section: " + json);
+                    + "\"file\":\"Strategy.java\",\"line\":3},\"watchNamesDropped\":0,\"call\":null,\"wrongTiles\":null},\"verdict\":null,"), "run section: " + json);
             check(json.endsWith("\"frameBytes\":" + JsonOut.utf8Length(frames) + "}}"), "frameBytes: " + json);
         });
 
@@ -114,11 +115,19 @@ final class EnvelopeTests {
             Envelope.RunPart plain = new Envelope.RunPart(recording(0, 1, 1), 0, 5_000, "", false, null);
             Envelope.RunPart returned = plain.withCall(new Envelope.VisibleCall("find", List.of("ledger", "\"a\\\"\""), "-1", "2"));
             check(text(new Envelope(Status.OK, "r", "o", List.of(), returned, HASH, 1))
-                    .contains("\"watchNamesDropped\":0,\"call\":{\"method\":\"find\",\"args\":[\"ledger\",\"\\\"a\\\\\\\"\\\"\"],\"returned\":\"-1\",\"expected\":\"2\"}},"),
+                    .contains("\"watchNamesDropped\":0,\"call\":{\"method\":\"find\",\"args\":[\"ledger\",\"\\\"a\\\\\\\"\\\"\"],\"returned\":\"-1\",\"expected\":\"2\"},\"wrongTiles\":null},"),
                     "returned call");
             Envelope.RunPart threw = plain.withCall(new Envelope.VisibleCall("f", List.of(), null, null));
-            check(text(new Envelope(Status.OK, "r", "o", List.of(), threw, HASH, 1)).contains("\"call\":{\"method\":\"f\",\"args\":[],\"returned\":null,\"expected\":null}},"),
+            check(text(new Envelope(Status.OK, "r", "o", List.of(), threw, HASH, 1)).contains("\"call\":{\"method\":\"f\",\"args\":[],\"returned\":null,\"expected\":null},\"wrongTiles\":null},"),
                     "null return and no expected value");
+        });
+
+        kit.test("envelope: the run's wrongTiles come after call: x, y, then the goal's crop name (NONE for an empty tile), in the order given", () -> {
+            Envelope.RunPart plain = new Envelope.RunPart(recording(0, 1, 1), 0, 5_000, "", false, null);
+            Envelope.RunPart wrong = plain.withWrongTiles(List.of(new Envelope.WrongTile(3, 0, Crop.WHEAT), new Envelope.WrongTile(0, 2, Crop.NONE)));
+            check(text(new Envelope(Status.OK, "r", "o", List.of(), wrong, HASH, 1))
+                    .contains("\"call\":null,\"wrongTiles\":[{\"x\":3,\"y\":0,\"crop\":\"WHEAT\"},{\"x\":0,\"y\":2,\"crop\":\"NONE\"}]},"), "wrong tiles written");
+            check(wrong.withCall(null).wrongTiles().size() == 2 && wrong.withOps(new Envelope.Ops(1, 1, 1)).wrongTiles().size() == 2, "withCall and withOps keep them");
         });
 
         kit.test("envelope: a runtime error without a player line has file and line null; no runtime error is null", () -> {

@@ -81,6 +81,8 @@ public final class Limits {
     /** The envelope's JSON text: 2 MB read as 2,000,000 bytes, which also satisfies 2 x 1,048,576. */
     public static final int MAX_ENVELOPE_BYTES = 2_000_000;
     public static final int MAX_DIAGNOSTICS = 50;
+    /** The most tiles a failed visible run lists as differing from the goal (run.wrongTiles). */
+    public static final int MAX_WRONG_TILES = 24;
     public static final int MAX_WATCH_NAMES = 32;
     /** A watched String value longer than this is cut to this many characters, ending in an ellipsis. */
     public static final int MAX_WATCH_VALUE_CHARS = 120;

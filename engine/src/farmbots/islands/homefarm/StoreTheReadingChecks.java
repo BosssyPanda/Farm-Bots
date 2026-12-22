@@ -110,4 +110,14 @@ public final class StoreTheReadingChecks implements ObjectiveChecks {
         }
         result.pass();
     }
+
+    /** The two tiles hold each other's starting crop, every other tile empty. */
+    @Override
+    public Crop[] expectedField(Case kase) {
+        Crop[] field = ObjectiveChecks.emptyField(kase);
+        int width = kase.plot().width();
+        field[ROW * width + LEFT] = kase.plot().cropAt(RIGHT, ROW);
+        field[ROW * width + RIGHT] = kase.plot().cropAt(LEFT, ROW);
+        return field;
+    }
 }

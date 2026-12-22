@@ -188,4 +188,17 @@ public final class SumTheRowChecks implements ObjectiveChecks {
         result.fail("your code read a tile " + Values.count(all, "time", "times") + ", but " + (inLoops == 0 ? "none" : "only " + inLoops)
                 + " of those reads ran inside a loop" + HOW);
     }
+
+    /** The row's last tile holds wheat when the readings add up to WET_ENOUGH or more, carrot when less; every other tile empty. */
+    @Override
+    public Crop[] expectedField(Case kase) {
+        Crop[] field = ObjectiveChecks.emptyField(kase);
+        int width = kase.plot().width();
+        int total = 0;
+        for (int x = 0; x < width; x++) {
+            total += kase.plot().moistureAt(x, ROW);
+        }
+        field[ROW * width + width - 1] = total >= WET_ENOUGH ? Crop.WHEAT : Crop.CARROT;
+        return field;
+    }
 }

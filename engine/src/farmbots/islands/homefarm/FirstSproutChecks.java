@@ -73,4 +73,14 @@ public final class FirstSproutChecks implements ObjectiveChecks {
         }
         result.pass();
     }
+
+    /** Wheat on the targets, every other tile empty. */
+    @Override
+    public Crop[] expectedField(Case kase) {
+        Crop[] field = ObjectiveChecks.emptyField(kase);
+        for (int x = FIRST_TARGET; x <= LAST_TARGET; x++) {
+            field[TARGET_ROW * kase.plot().width() + x] = Crop.WHEAT;
+        }
+        return field;
+    }
 }

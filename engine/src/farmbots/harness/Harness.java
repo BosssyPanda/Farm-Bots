@@ -1,5 +1,6 @@
 package farmbots.harness;
 
+import farmbots.api.Crop;
 import farmbots.api.Drone;
 import farmbots.api.Farm;
 import farmbots.api.Ledger;
@@ -138,6 +139,11 @@ public final class Harness {
      * [k] check k's failure, null where it did not fail. Null before, and in a run with no visible case.
      */
     private volatile String[] visibleFailures;
+    /**
+     * The tiles of the visible field that ended other than the goal says, when the visible case failed and the spec names
+     * the field it demands (ObjectiveSpec.expectedField); null otherwise. Only the visible case fills it, never a hidden one.
+     */
+    private volatile List<Envelope.WrongTile> visibleTiles;
     private Budget visibleBudget;
     private Invocation visibleInvocation;
 
@@ -295,6 +301,15 @@ public final class Harness {
             return new VisibleOutcome(Status.OK, null);
         }
         return new VisibleOutcome(Status.RUNTIME_ERROR, describe(outcome.thrown()));
+    }
+
+    /**
+     * The tiles the visible run got wrong (run.wrongTiles): at most {@link Limits#MAX_WRONG_TILES}, row by row from the top,
+     * each with the crop the goal has there (Crop.NONE: the tile should be empty). Null when the visible case passed, did
+     * not finish, or the objective names no single right field. Runs no player code; call it after {@link #runVisible()}.
+     */
+    public List<Envelope.WrongTile> visibleTiles() {
+        return visibleTiles;
     }
 
     /**
@@ -714,7 +729,38 @@ public final class Harness {
                 }
             }
         }
+        if (!hidden && failure == null) {
+            visibleTiles = anyFailed(failed) ? wrongTiles(kase, session) : null;
+        }
         return new Findings(failed, stop);
+    }
+
+    private static boolean anyFailed(String[] failed) {
+        for (String message : failed) {
+            if (message != null) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** The visible field's tiles that differ from the spec's expected field, in reading order, capped; null when none or unknown. */
+    private List<Envelope.WrongTile> wrongTiles(Case kase, RunSession session) {
+        Crop[] goal = spec.expectedField(kase);
+        int width = session.world().columns();
+        int height = session.world().rows();
+        if (goal == null || goal.length != width * height) {
+            return null;
+        }
+        List<Envelope.WrongTile> wrong = new ArrayList<>();
+        for (int y = 0; y < height && wrong.size() < Limits.MAX_WRONG_TILES; y++) {
+            for (int x = 0; x < width && wrong.size() < Limits.MAX_WRONG_TILES; x++) {
+                if (session.world().cropAt(x, y) != goal[y * width + x]) {
+                    wrong.add(new Envelope.WrongTile(x, y, goal[y * width + x]));
+                }
+            }
+        }
+        return wrong.isEmpty() ? null : wrong;
     }
 
     /** The run stopped at this hidden case: it fails completes, and every check that has not failed did not judge it. */

@@ -1,5 +1,6 @@
 package farmbots.harness;
 
+import farmbots.api.Crop;
 import farmbots.core.Limits;
 import farmbots.verify.StructureRules;
 import java.util.List;
@@ -73,6 +74,15 @@ public interface ObjectiveSpec {
      */
     default Set<String> sampledApis() {
         return Set.of();
+    }
+
+    /**
+     * The field the checks demand at the end of this case, row by row (index y * width + x), or null when the checks
+     * name no single right field (see ObjectiveChecks.expectedField). Only the visible case is ever asked, to name the
+     * tiles a failed run got wrong.
+     */
+    default Crop[] expectedField(Case kase) {
+        return null;
     }
 
     /** The one right return value of the case's call, or null when there is none (see ObjectiveChecks.expected). */

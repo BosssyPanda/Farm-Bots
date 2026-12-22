@@ -1,16 +1,13 @@
 // Step 7 "Every value has a type" (id: types). A sort step: 5 baskets named after the 5 types, 5 value plates in front. The player
 // clicks a value, then its basket. A right value hops in and the basket shakes happy; a wrong one bounces off the edge and lands
 // back. The 5th right placement answers right; a wrong one answers wrong with say.value = the value, for its own wrong words.
-// The 3 baskets with the long names stand at the back, the 2 with the short names in the gaps between them, further forward,
-// so that no name plate hides behind another basket.
-const BS = 0.85; // basket size
-const BACK = [-4.3, -0.5, 3.3];
-const FRONT = [-2.4, 1.4];
-const BACK_Z = -1.4;
-const FRONT_Z = 0.0;
-const VAL_XS = [-3.6, -2.0, -0.4, 1.2, 2.8];
+// The 5 baskets stand in 1 row, the same size, the same distance apart, so that every name plate sits at the same height under its own basket.
+const BS = 0.75; // basket size
+const ROW = [-3.6, -1.8, 0, 1.8, 3.6];
+const ROW_Z = -0.2;
+const VAL_XS = [-3.3, -1.65, 0, 1.65, 3.3];
 const VAL_Z = 2.5;
-const PLATE_W = 1.45;
+const PLATE_W = 1.5;
 const PLATE_H = 0.85;
 const LEAN = -0.32; // value plates lean back like a card
 
@@ -26,18 +23,16 @@ export function createStep(ctx) {
   let flying = 0;
   const placed = new Set();
 
-  const longNames = typeNames.filter((n) => n.length > 4);
-  const shortNames = typeNames.filter((n) => n.length <= 4);
-  if (longNames.length !== BACK.length || shortNames.length !== FRONT.length) throw new Error('types step: the baskets no longer fit the layout');
-  const basketPos = (name) => (longNames.includes(name) ? { x: BACK[longNames.indexOf(name)], z: BACK_Z } : { x: FRONT[shortNames.indexOf(name)], z: FRONT_Z });
+  if (typeNames.length !== ROW.length) throw new Error('types step: the baskets no longer fit the layout');
+  const basketPos = (name) => ({ x: ROW[typeNames.indexOf(name)], z: ROW_Z });
   const baskets = typeNames.map((name) => {
     const p = basketPos(name);
     const b = k.basket(name, { x: p.x, z: p.z, w: 2.0, d: 1.4, s: BS });
-    return { name, b, p, hit: k.hit(name, name, new THREE.Box3(new THREE.Vector3(p.x - 1.0, 0, p.z - 0.7), new THREE.Vector3(p.x + 1.0, 1.7, p.z + 0.9)), 0.05) };
+    return { name, b, p, hit: k.hit(name, name, new THREE.Box3(new THREE.Vector3(p.x - 0.85, 0, p.z - 0.7), new THREE.Vector3(p.x + 0.85, 1.7, p.z + 0.9)), 0) };
   });
   const values = pairs.map(([text, type], i) => {
     const home = { x: VAL_XS[i], z: VAL_Z };
-    const plate = k.plate(text, PLATE_W, PLATE_H, { bg: '#78B052', fg: '#2B1D14', mono: true, size: 0.5, x: home.x, z: home.z });
+    const plate = k.plate(text, PLATE_W, PLATE_H, { bg: '#78B052', fg: '#2B1D14', mono: true, size: 0.42, x: home.x, z: home.z });
     plate.root.rotation.x = LEAN;
     return { text, type, home, plate, hit: k.hit(text, text, new THREE.Box3(new THREE.Vector3(home.x - 0.85, 0, home.z - 0.3), new THREE.Vector3(home.x + 0.85, 1.2, home.z + 0.4)), 0.05) };
   });

@@ -750,7 +750,7 @@ export function createKit(env) {
         b.box(w / 2 - 0.24, h, -d / 2 + 0.02, w / 2 - 0.1, h + 0.8, -d / 2 + 0.14, col(0x7a5233, 0.02));
         b.box(-w / 2 + 0.1, h + 0.8, -d / 2 + 0.02, w / 2 - 0.1, h + 0.94, -d / 2 + 0.14, col(0x7a5233, 0.02));
       }));
-      const np = plate(name, Math.max(1.5, name.length * 0.3 + 0.8), 0.56, { bg: YELLOW, size: 0.34, mono: true, bodyHex: 0x4a3323, parent: g, y: 0.18, z: d / 2 + 0.16 });
+      const np = plate(name, Math.max(1.3, name.length * 0.22 + 0.45), 0.56, { bg: YELLOW, size: 0.34, mono: true, bodyHex: 0x4a3323, parent: g, y: 0.18, z: d / 2 + 0.16 });
       np.root.rotation.x = -0.12;
       g.add(S.blob(0, 0.2, w + 1.1, d + 1.3, 0.6, { parent: null }));
       return mount2(o, { root: g, name, w, d, h, slot: new THREE.Vector3(0, 0.5, 0), shake: (a) => shake(g, { amp: 0.06, ...a }) });

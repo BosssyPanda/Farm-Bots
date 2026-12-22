@@ -1,5 +1,5 @@
 /**
- * /map (brief-ui-w2 step 5; brief-ui-w3b; brief-ui-w3d; brief-ui-w5-kitprep Update 5): the World Map's
+ * /map (brief-ui-w2 step 5; the stage's live map, 22 Dec 2026: the real running island and the flights between the 9; brief-ui-w3b; brief-ui-w3d; brief-ui-w5-kitprep Update 5): the World Map's
  * labels over [world]'s stage, which the AppShell's world layer mounts. The island list and availability
  * come from [world]'s registry (the islands with a game screen opened by the server's gate, lib/ui/availability.ts and openIslands.ts) and each
  * island's concepts from concepts.json, rendered on the server at build; the counts and the suggested
@@ -40,7 +40,6 @@ export default function MapPage(): ReactElement {
     <AppShell
       current="map"
       world
-      stage={false}
       barContent={
         <>
           <BasicsLink variant="ghost" size="sm" />

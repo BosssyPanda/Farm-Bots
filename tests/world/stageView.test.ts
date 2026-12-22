@@ -12,7 +12,7 @@ const PRODUCTION_OPEN = playableIn(["home-farm"]);
 
 describe("stageViewFor", () => {
   it("draws the World Map on /map", () => {
-    expect(stageViewFor("/map", PRODUCTION_OPEN)).toEqual({ kind: "map" });
+    expect(stageViewFor("/map", PRODUCTION_OPEN)).toEqual({ kind: "map", live: true });
   });
 
   it("keeps every island coming soon in the registry, while the play side's gate opens the islands the server lists", () => {

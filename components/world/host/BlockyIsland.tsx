@@ -2,7 +2,7 @@
 
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
-import { NoToneMapping, PerspectiveCamera } from "three";
+import { NoToneMapping, PerspectiveCamera, Scene } from "three";
 import type { SceneActivity } from "@/components/world/scene/sceneBridge";
 import type { WrongTile } from "@/lib/runner/contract";
 import type { PlotSize } from "@/lib/sim/types";
@@ -14,7 +14,11 @@ import type { IslandPayload } from "./islandPayload";
 import type { IslandReply } from "./islandScene";
 import { createIslandWorkerClient, spawnIslandWorker, type IslandWorkerClient } from "./islandWorkerClient";
 import { useWorldLease } from "./useWorldLease";
-import { createWorldCache } from "./worldCache";
+import { useMapView } from "@/lib/stores/mapView";
+import { SIGN_AREA_PX } from "@/components/world/mapfly/mapCam";
+import { createMapDirector, type MapDirector } from "@/components/world/mapfly/mapDirector";
+import { installMapHands } from "@/components/world/mapfly/mapHands";
+import { createWorldCache, type WorldCache } from "./worldCache";
 import type { CameraRequest } from "@/lib/stores/cockpit";
 import type { SkyValues } from "@/lib/stores/sky";
 import { useSqlStage } from "@/lib/stores/sqlStage";
@@ -64,6 +68,13 @@ export interface BlockyIslandProps {
   readonly wrongTiles?: ReadonlyArray<WrongTile> | null;
   /** The kit's Sky popover values (lib/stores/sky.ts); null on pages without the kit. */
   readonly sky?: SkyValues | null;
+  /**
+   * The stage's island (the world map's flights and its camera): every island lives in a scene of its own, the world map's
+   * director owns the camera while the map is shown, and the same running world serves /map and /island/<id>.
+   */
+  readonly mapAware?: boolean;
+  /** The stage shows the world map (not the island's page): the island stands in the map's close view. Needs `mapAware`. */
+  readonly mapView?: boolean;
   /** The hero pose at once instead of the glide-in (dev pictures). */
   readonly instantView?: boolean;
   /** Holds the clock: frames draw only when asked and the world does not advance (dev pictures step it). */
@@ -152,8 +163,8 @@ function useComposer(camera: PerspectiveCamera, { bloomLevels, fxaa }: ComposerO
   return composer;
 }
 
-/** Leases the island's running world from a per-canvas cache: built once, freed once, StrictMode included. */
-function useRuntime(islandId: string, camera: PerspectiveCamera, start: RuntimeStart, reducedMotion: boolean): BlockyRuntime | null {
+/** The per-canvas cache of built worlds: built once, freed once, StrictMode included. */
+function useRuntimeCache(camera: PerspectiveCamera, start: RuntimeStart, reducedMotion: boolean, ownScenes: boolean): WorldCache<BlockyRuntime> {
   const gl = useThree((state) => state.gl);
   const scene = useThree((state) => state.scene);
   // The island is built once (the cache keeps it until freed), but the motion setting can change while it stays
@@ -162,25 +173,33 @@ function useRuntime(islandId: string, camera: PerspectiveCamera, start: RuntimeS
   useEffect(() => {
     reducedNow.current = reducedMotion;
   }, [reducedMotion]);
-  const [first] = useState(() => ({
-    three: {
-      gl,
-      scene,
-      camera,
-      get reducedMotion(): boolean {
-        return reducedNow.current;
-      },
-    } satisfies BlockyThree,
-    start,
-  }));
+  const [first] = useState(() => ({ base: { gl, camera }, scene, start, ownScenes }));
   const [cache] = useState(() =>
     createWorldCache<BlockyRuntime>({
-      build: (id) => buildBlockyRuntime(first.three, id, first.start, workerClient()),
+      build: (id) =>
+        buildBlockyRuntime(
+          {
+            gl: first.base.gl,
+            scene: first.ownScenes ? new Scene() : first.scene,
+            camera: first.base.camera,
+            get reducedMotion(): boolean {
+              return reducedNow.current;
+            },
+          },
+          id,
+          first.start,
+          workerClient(),
+        ),
       free: (runtime) => {
         runtime.free();
       },
     }),
   );
+  return cache;
+}
+
+/** Leases the island's running world from the cache (null: none wanted). */
+function useRuntime(cache: WorldCache<BlockyRuntime>, islandId: string | null): BlockyRuntime | null {
   const lease = useWorldLease(cache, islandId);
   if (lease.status === "error") throw lease.error;
   return lease.status === "ready" ? lease.world : null;
@@ -190,10 +209,11 @@ function useRuntime(islandId: string, camera: PerspectiveCamera, start: RuntimeS
  * Draws through the composer in place of the stage's plain render, refreshing shadows every `shadowEvery`
  * frames (every other frame on high), and at once when the shadow map was made again at another size.
  */
-function useBlockyPainter(runtime: BlockyRuntime | null, activity: SceneActivity, composer: RefObject<BlockyComposer | null>, settings: RenderSettings): void {
+function useBlockyPainter(runtime: BlockyRuntime | null, drawn: RefObject<BlockyRuntime | null>, activity: SceneActivity, composer: RefObject<BlockyComposer | null>, settings: RenderSettings): void {
   const gl = useThree((state) => state.gl);
   const { shadowEvery, shadowSize } = settings;
   const remade = useRef(true);
+  const painted = useRef<BlockyRuntime | null>(null);
   useEffect(() => {
     if (runtime === null) return undefined;
     runtime.env.setShadowSize(shadowSize);
@@ -204,15 +224,23 @@ function useBlockyPainter(runtime: BlockyRuntime | null, activity: SceneActivity
     if (runtime === null) return undefined;
     activity.setPainter((delta) => {
       const target = composer.current;
+      const showing = drawn.current ?? runtime;
       if (target === null) return;
-      gl.shadowMap.needsUpdate = remade.current || runtime.time.frame % shadowEvery === 0;
+      if (painted.current !== showing) {
+        // Another island's scene (a flight's swap): its shadow map is drawn at once, at the tier's size.
+        painted.current = showing;
+        target.setScene(showing.scene);
+        showing.env.setShadowSize(shadowSize);
+        remade.current = true;
+      }
+      gl.shadowMap.needsUpdate = remade.current || showing.time.frame % shadowEvery === 0;
       remade.current = false;
       gl.info.reset();
-      target.applyNight(runtime.env.env.night);
+      target.applyNight(showing.env.env.night);
       target.render(delta);
     });
     return () => activity.setPainter(null);
-  }, [runtime, activity, composer, gl, shadowEvery]);
+  }, [runtime, drawn, activity, composer, gl, shadowEvery, shadowSize]);
 }
 
 /** Frames hold until the island is built; then smoke, water and petals ask for ambient frames unless held still. */
@@ -247,7 +275,8 @@ function useRuntimeCallbacks(runtime: BlockyRuntime | null, onRuntime: BlockyIsl
  * lit, fogged and post-processed like the sample, framed by the sample's rig with the kit's reserve kept clear.
  */
 export function BlockyIsland(props: BlockyIslandProps): null {
-  const { islandId, activity, reducedMotion, reserve, reserveTop = 0, reserveBottom = 0, reserveLeft = 0, lesson = null, plot, clock = null, replyPassed = false, callReply = false, reply = null, cameraRequest = null, fieldView = false, lessonField = false, askedTiles = null, wrongTiles = null, sky = null, instantView = false, frozen = false, onRuntime, onReady } = props;
+  const { islandId, activity, reducedMotion, reserve, reserveTop = 0, reserveBottom = 0, reserveLeft = 0, lesson = null, plot, clock = null, replyPassed = false, callReply = false, reply = null, cameraRequest = null, fieldView = false, lessonField = false, askedTiles = null, wrongTiles = null, sky = null, mapAware = false, mapView: onMap = false, instantView = false, frozen = false, onRuntime, onReady } = props;
+  const mapShown = mapAware && onMap;
   const wonFor = useRef<ReplayClock | null>(null);
   const [tracker] = useState(createRunShownTracker);
   const size = useThree((state) => state.size);
@@ -257,10 +286,12 @@ export function BlockyIsland(props: BlockyIslandProps): null {
   useInputWake();
   const { settings } = useRenderSettings();
   const composer = useComposer(camera, settings);
-  const live = useRef({ plot, instantView, fieldView, lesson, reserve: { top: reserveTop, right: reserve, bottom: reserveBottom, left: reserveLeft } });
+  // On the map the signs cover the bottom of the window and nothing else: the island is framed above them.
+  const wantReserve = mapShown ? { top: 0, right: 0, bottom: SIGN_AREA_PX, left: 0 } : { top: reserveTop, right: reserve, bottom: reserveBottom, left: reserveLeft };
+  const live = useRef({ plot, instantView: instantView || mapShown, fieldView: fieldView && !mapShown, lesson: mapShown ? null : lesson, reserve: wantReserve });
   useLayoutEffect(() => {
-    live.current = { plot, instantView, fieldView, lesson, reserve: { top: reserveTop, right: reserve, bottom: reserveBottom, left: reserveLeft } };
-  }, [plot, instantView, fieldView, lesson, reserve, reserveTop, reserveBottom, reserveLeft]);
+    live.current = { plot, instantView: instantView || mapShown, fieldView: fieldView && !mapShown, lesson: mapShown ? null : lesson, reserve: wantReserve };
+  });
   // Read when the island is built (the world code loads first), so a plot or a reserve that arrived meanwhile is the one it opens with.
   const [start] = useState<RuntimeStart>(() => ({
     get plot() {
@@ -279,26 +310,37 @@ export function BlockyIsland(props: BlockyIslandProps): null {
       return live.current.reserve;
     },
   }));
-  const runtime = useRuntime(islandId, camera, start, reducedMotion);
-  useBlockyPainter(runtime, activity, composer, settings);
+  const cache = useRuntimeCache(camera, start, reducedMotion, mapAware);
+  const runtime = useRuntime(cache, islandId);
+  // During a flight the next island is built beside this one, from the same cache (at most 2 worlds, only while it lasts).
+  const flightTo = useMapView((state) => (state.phase === "flying" ? state.to : null));
+  const target = useRuntime(cache, mapAware && onMap && flightTo !== islandId ? flightTo : null);
+  const drawn = useRef<BlockyRuntime | null>(null);
+  const [director] = useState<MapDirector | null>(() => (mapAware ? createMapDirector(camera) : null));
+  useEffect(() => () => director?.dispose(), [director]);
+  const gl = useThree((state) => state.gl);
+  useEffect(() => (director === null ? undefined : installMapHands(director, invalidate, gl)), [director, invalidate, gl]);
+  useEffect(() => (director === null ? undefined : director.listen(gl.domElement, invalidate)), [director, invalidate, gl]);
+  useBlockyPainter(runtime, drawn, activity, composer, settings);
   useFrameWatch(runtime, activity);
   useActivitySignals(runtime, activity, !reducedMotion && !frozen);
   useRuntimeCallbacks(runtime, onRuntime, onReady);
   useEffect(() => runtime?.rig.resize(size.width, size.height), [runtime, size.width, size.height]);
-  useEffect(() => runtime?.rig.setReserve({ top: reserveTop, right: reserve, bottom: reserveBottom }), [runtime, reserve, reserveTop, reserveBottom, reserveLeft]);
+  useEffect(() => target?.rig.resize(size.width, size.height), [target, size.width, size.height]);
+  useEffect(() => runtime?.rig.setReserve({ top: wantReserve.top, right: wantReserve.right, bottom: wantReserve.bottom }), [runtime, wantReserve.top, wantReserve.right, wantReserve.bottom]);
   const lessonWidth = lesson?.width ?? 0;
   const lessonHeight = lesson?.height ?? 0;
   // Before holdField: the strip's tiles are what the field close-up frames.
   useEffect(() => {
-    runtime?.holdStrip(lessonWidth > 0 && lessonHeight > 0 ? { width: lessonWidth, height: lessonHeight } : null);
+    runtime?.holdStrip(!mapShown && lessonWidth > 0 && lessonHeight > 0 ? { width: lessonWidth, height: lessonHeight } : null);
     invalidate();
-  }, [runtime, lessonWidth, lessonHeight, invalidate]);
+  }, [runtime, lessonWidth, lessonHeight, mapShown, invalidate]);
   useEffect(() => {
-    runtime?.holdField(fieldView);
+    runtime?.holdField(fieldView && !mapShown);
     invalidate();
-  }, [runtime, fieldView, invalidate]);
+  }, [runtime, fieldView, mapShown, invalidate]);
   // The field looks (fieldLooks.ts): the numbers on the field in use, the frames on the asked tiles, the marks on the missed ones.
-  const inUse = fieldInUse(islandId, fieldView, lessonField);
+  const inUse = fieldInUse(islandId, fieldView && !mapShown, lessonField && !mapShown);
   const resting = clock === null || clock.frameCount === 0;
   useEffect(() => {
     runtime?.looks({ inUse, asked: askedTiles, wrong: wrongTiles, resting });
@@ -315,9 +357,13 @@ export function BlockyIsland(props: BlockyIslandProps): null {
     runtime.showSql(sqlView, reducedRef.current);
     invalidate();
   }, [runtime, sqlView, invalidate]);
-  useIslandFrames(runtime, invalidate, { cameraRequest, sky, clock, reduced: reducedMotion });
+  // The map keeps every island in its own light: the player's Sky popover belongs to the island's page.
+  useIslandFrames(runtime, invalidate, { cameraRequest, sky: mapShown ? null : sky, clock, reduced: reducedMotion });
+  // A flight, a blend or a wish wakes the frame loop.
+  useEffect(() => (mapAware ? useMapView.subscribe(() => invalidate()) : undefined), [mapAware, invalidate]);
   useFrame((_, delta) => {
     if (runtime === null) return;
+    const step = frozen ? 0 : Math.min(Math.max(delta, 0), MAX_STEP_SECONDS);
     if (clock !== null) {
       runtime.syncReplay(clock, reducedMotion, callReply, reply);
       // The ending waits until the island has shown what the code did (design.md change 7).
@@ -327,8 +373,15 @@ export function BlockyIsland(props: BlockyIslandProps): null {
         runtime.win(reducedMotion);
       }
     }
-    runtime.tick(frozen ? 0 : Math.min(Math.max(delta, 0), MAX_STEP_SECONDS));
-    activity.setCameraMoving(!frozen && (runtime.rig.busy || runtime.rig.userActive));
+    if (director === null) {
+      runtime.tick(step);
+      activity.setCameraMoving(!frozen && (runtime.rig.busy || runtime.rig.userActive));
+    } else {
+      const frame = director.frame(step, { mapView: onMap, reduced: reducedMotion, width: size.width, height: size.height, shown: runtime, target, tick: (rt, dt) => rt.tick(dt) });
+      drawn.current = frame.drawn;
+      const live = frame.drawn ?? runtime;
+      activity.setCameraMoving(!frozen && (frame.moving || live.rig.busy || live.rig.userActive));
+    }
     activity.setBossyMoving(!frozen && (runtime.demoRunning || runtime.animating));
   });
   return null;

@@ -21,10 +21,11 @@ const LOADING = { status: "loading" } as const;
  * the world is built once and freed once. A result that belongs to an island no longer asked for is never
  * shown: switching islands reads "loading" until the new world is ready.
  */
-export function useWorldLease<W>(cache: WorldCache<W>, islandId: string): WorldLeaseState<W> {
+export function useWorldLease<W>(cache: WorldCache<W>, islandId: string | null): WorldLeaseState<W> {
   const [settled, setSettled] = useState<Settled<W> | null>(null);
 
   useEffect(() => {
+    if (islandId === null) return undefined;
     const lease = cache.acquire(islandId);
     let live = true;
     lease.world.then(
@@ -41,5 +42,8 @@ export function useWorldLease<W>(cache: WorldCache<W>, islandId: string): WorldL
     };
   }, [cache, islandId]);
 
-  return settled !== null && settled.islandId === islandId ? settled.state : LOADING;
+  // A world another lease already holds is ready at once (the map's flights hand an island from one lease to the next without a blank frame).
+  const held = islandId === null ? null : cache.peek(islandId);
+  if (held !== null) return { status: "ready", world: held };
+  return islandId !== null && settled !== null && settled.islandId === islandId ? settled.state : LOADING;
 }

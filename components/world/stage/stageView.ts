@@ -1,6 +1,6 @@
 /**
  * Which world the persistent stage draws for a route (brief-world-w4 step 0, and its 23:15 addendum: the
- * placeholder islands stay private). "/map" is the World Map. "/island/<id>" is that island only once it is
+ * placeholder islands stay private). "/map" is the World Map (live: the running islands and the flights between them). "/island/<id>" is that island only once it is
  * playable; a coming-soon island gives the map, which its coming-soon page sits over. "/dev/island/<id>"
  * (a private route) is any island. Anything else, an id the registry does not know included, draws
  * nothing, so those routes never load the 3D code. Decided from the path and the registry only.
@@ -14,7 +14,8 @@ export type IslandLook = "blocky" | "placeholder";
 
 export type StageView =
   | { readonly kind: "none" }
-  | { readonly kind: "map" }
+  /** `live`: the World Map screen (/map), drawn as the real running island the map stands on and the flights between the 9; without it the map is the old one (under a coming-soon island's page). */
+  | { readonly kind: "map"; readonly live?: true }
   | { readonly kind: "island"; readonly id: IslandId; readonly look: IslandLook };
 /** A view the stage draws. */
 export type StageShown = Exclude<StageView, { readonly kind: "none" }>;
@@ -37,6 +38,7 @@ function lookOf(id: IslandId, devRoute: boolean): IslandLook {
 
 const NO_STAGE: StageView = Object.freeze({ kind: "none" });
 const MAP_STAGE: StageView = Object.freeze({ kind: "map" });
+const LIVE_MAP_STAGE: StageView = Object.freeze({ kind: "map", live: true });
 
 /** The registry island right after the prefix, or null. */
 function islandAfter(pathname: string, prefix: string): IslandId | null {
@@ -56,7 +58,7 @@ export const playableIn =
     islandAvailability(getIsland(id), open) === "playable";
 
 export function stageViewFor(pathname: string, playable: (id: IslandId) => boolean): StageView {
-  if (pathname === MAP_ROUTE) return MAP_STAGE;
+  if (pathname === MAP_ROUTE) return LIVE_MAP_STAGE;
   const devIsland = islandAfter(pathname, DEV_ISLAND_ROUTE_PREFIX);
   if (devIsland !== null) return { kind: "island", id: devIsland, look: lookOf(devIsland, true) };
   const island = islandAfter(pathname, ISLAND_ROUTE_PREFIX);

@@ -1,3 +1,4 @@
+// Map changes (22 Dec 2026): setInput(false) leaves the canvas's pointer and wheel to the world map's own camera; heroPoseOf reads an island's hero pose.
 // Ported as written from the founder-approved look sample (look-samples commit 6362a5d, shared/camera.js). Changes: D0, D10, D1 (holdStill: no idle drift while a lesson step or challenge is open), and D4 (the field view frames the tiles the open step really uses, plus Bossy, inside the area no paper covers: setReserve for the sign, the clipboard and the plank). To re-sync: copy the file again and re-apply the named changes.
 // Orbit camera rig: owns ctx.camera and all pointer / wheel input on ctx.canvas.
 import * as THREE from 'three';
@@ -56,6 +57,11 @@ const HOME_TOUR = ['hero', 'windmill', 'field', 'waterfall', 'under', 'wide', 'h
 const TOUR_MOVE = 3.2;
 const TOUR_HOLD = 1.6;
 
+/** An island's hero pose (its own table, or Home Farm's when it has none), as a copy. */
+export function heroPoseOf(island) {
+  return { ...((island && island.poses && island.poses.hero) || HOME_POSES.hero) };
+}
+
 const shortestDelta = (from, to) => {
   const d = (to - from + Math.PI) % TAU;
   return (d < 0 ? d + TAU : d) - Math.PI;
@@ -99,6 +105,8 @@ export function createRig(ctx) {
   let scripted = false;
   // D1: set while a lesson step or challenge is open; the view then never drifts by itself, in any pose.
   let still = false;
+  // Map: false leaves the canvas to the world map's own camera (this rig keeps its goal but reads no pointer or wheel).
+  let inputOn = true;
   let activePose = null;
   let fieldDirty = false;
   let trauma = 0;
@@ -478,7 +486,7 @@ export function createRig(ctx) {
   }
 
   function onPointerDown(e) {
-    if (drag.id !== -1) return;
+    if (!inputOn || drag.id !== -1) return;
     let mode = null;
     if (e.button === 0) mode = e.shiftKey ? 'pan' : 'orbit';
     else if (e.button === 2 || e.button === 1) mode = 'pan';
@@ -496,7 +504,7 @@ export function createRig(ctx) {
   }
 
   function onPointerMove(e) {
-    if (e.pointerId !== drag.id) return;
+    if (!inputOn || e.pointerId !== drag.id) return;
     if (!drag.live) {
       if (Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) < DRAG_THRESHOLD_PX) return;
       drag.live = true;
@@ -520,6 +528,7 @@ export function createRig(ctx) {
   }
 
   function onWheel(e) {
+    if (!inputOn) return;
     e.preventDefault();
     let dy = e.deltaY;
     if (e.deltaMode === 1) dy *= 16;
@@ -537,6 +546,7 @@ export function createRig(ctx) {
   }
 
   function onDblClick(e) {
+    if (!inputOn) return;
     markInput();
     const rect = canvas.getBoundingClientRect();
     if (rect.width === 0 || rect.height === 0) return;
@@ -553,6 +563,7 @@ export function createRig(ctx) {
   }
 
   function onContextMenu(e) {
+    if (!inputOn) return;
     e.preventDefault();
   }
 
@@ -749,6 +760,13 @@ export function createRig(ctx) {
     glideIn,
     focusField,
     holdStill,
+    setInput(on) {
+      inputOn = !!on;
+      if (!inputOn) {
+        drag.id = -1;
+        drag.live = false;
+      }
+    },
     pullBackWin,
     tour,
     flyTo,

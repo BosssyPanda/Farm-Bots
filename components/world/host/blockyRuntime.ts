@@ -5,7 +5,7 @@
  * (camera poses, sky order, screen text) and from its world module (the world, and the stage a run plays on).
  */
 import type { SqlStageView } from "@/lib/stores/sqlStage";
-import type { PerspectiveCamera, Scene, WebGLRenderer } from "three";
+import type { PerspectiveCamera, Scene, Vector3, WebGLRenderer } from "three";
 import { createRig, type PoseName, type Rig, type RigIsland } from "@/components/world/blocky/shared/camera.mjs";
 import { Emitter, Timeline, Tweens } from "@/components/world/blocky/shared/util.mjs";
 import type { WorldContext, WorldPointer } from "@/components/world/blocky/world.mjs";
@@ -44,7 +44,11 @@ export interface BlockyThree {
 
 export interface BlockyRuntime {
   readonly islandId: string;
+  /** The scene this island lives in: the stage's own, or (the world map keeps one island per scene) one made for it. */
+  readonly scene: Scene;
   readonly world: IslandWorld;
+  /** Where the island's waterfall leaves its rim (metres, the island's own space): the world map's third flight dives down it. */
+  readonly fallAt: Vector3 | null;
   readonly rig: Rig;
   readonly env: BlockyEnv;
   readonly bus: Emitter;
@@ -219,7 +223,7 @@ export function startBlockyRuntime(three: BlockyThree, scene: IslandScene, paylo
     looks.free();
     return freeRuntime({ ctx, world, rig, env, listeners, unwire });
   };
-  const handle = runtimeHandle({ islandId: payload.islandId, ctx, world, rig, env, time, tick, strip, looks, screen: scene.screen ?? null, demoOf: module.createDemo ?? null, replay, victory, camera: createCameraRequests(rig), sky: createSkyFollower(env, scene.sky.opening), view, free });
+  const handle = runtimeHandle({ islandId: payload.islandId, scene: three.scene, ctx, world, rig, env, time, tick, strip, looks, screen: scene.screen ?? null, demoOf: module.createDemo ?? null, replay, victory, camera: createCameraRequests(rig), sky: createSkyFollower(env, scene.sky.opening), view, free });
   strip?.hold(start.lesson);
   if (start.fieldView) rig.pose("field", { instant: true });
   else handle.openView(start.instantView);
@@ -233,6 +237,7 @@ interface FieldHold {
 
 interface RuntimeParts {
   readonly islandId: string;
+  readonly scene: Scene;
   readonly ctx: HostContext;
   readonly world: IslandWorld;
   readonly rig: Rig;
@@ -255,7 +260,9 @@ function runtimeHandle(parts: RuntimeParts): BlockyRuntime {
   const { ctx, world, rig } = parts;
   return {
     islandId: parts.islandId,
+    scene: parts.scene,
     world,
+    fallAt: ctx.points.waterfall ?? null,
     rig,
     env: parts.env,
     bus: ctx.bus,

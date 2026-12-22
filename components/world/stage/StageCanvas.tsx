@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useMemo, useState, type HTMLAttributes, type ReactElement, type ReactNode } from "react";
+import { Suspense, useEffect, useMemo, useState, type HTMLAttributes, type ReactElement, type ReactNode } from "react";
 import type { RunPhase } from "@/components/world/bossy/prep";
 import { PinNote } from "@/components/world/cursor/PinNote";
 import { TileTooltip } from "@/components/world/cursor/TileTooltip";
@@ -10,6 +10,8 @@ import { islandReplayOf, type IslandReplay } from "@/components/world/islands/is
 import { getIsland, type IslandId } from "@/components/world/islands/registry";
 import { useIslandView, type IslandViewState } from "@/components/world/islands/useIslandView";
 import { MapSky } from "@/components/world/map/MapSky";
+import { useMapView } from "@/lib/stores/mapView";
+import { installStoreHands } from "@/components/world/mapfly/mapHands";
 import { useRunReplay } from "@/components/world/run/useRunReplay";
 import styles from "@/components/world/scene/scene.module.css";
 import { createSceneActivity, type SceneActivity } from "@/components/world/scene/sceneBridge";
@@ -50,6 +52,9 @@ export interface StageCanvasProps {
 interface StageState {
   readonly islandId: IslandId | null;
   readonly look: IslandLook | null;
+  /** The World Map screen: the running island the map stands on (null until the map has opened) is drawn, with the flights. */
+  readonly mapLive: boolean;
+  readonly mapAt: IslandId | null;
   readonly activity: SceneActivity;
   readonly reducedMotion: boolean;
   /** Null until the WebGL probe has run. */
@@ -90,6 +95,8 @@ interface StageState {
 function useStageState(view: StageShown): StageState {
   const islandId = view.kind === "island" ? view.id : null;
   const look = view.kind === "island" ? view.look : null;
+  const mapLive = view.kind === "map" && view.live === true;
+  const mapAt = useMapView((state) => state.at);
   const [activity] = useState(createSceneActivity);
   const [mapReady, setMapReady] = useState(false);
   const stageReplay = useStageReplay();
@@ -114,7 +121,7 @@ function useStageState(view: StageShown): StageState {
   const cameraRequest = useStageCameraRequest();
   const sky = useStageSky();
   const callReply = (stageRun.run?.call ?? null) !== null;
-  return { islandId, look, activity, reducedMotion, webgl, insets, highlighted, suggested, runPhase, passed, callReply, reply: stageRun.run, cameraRequest, fieldView, lesson: fieldView ? fieldPlot : null, lessonField: fieldPlot !== null, askedTiles, wrongTiles, sky, replay, island, mapReady, onMapReady: setMapReady };
+  return { islandId, look, mapLive, mapAt, activity, reducedMotion, webgl, insets, highlighted, suggested, runPhase, passed, callReply, reply: stageRun.run, cameraRequest, fieldView, lesson: fieldView ? fieldPlot : null, lessonField: fieldPlot !== null, askedTiles, wrongTiles, sky, replay, island, mapReady, onMapReady: setMapReady };
 }
 
 /** The area the docked panels leave visible; the 2D board and the pin note sit inside it. */
@@ -128,10 +135,12 @@ function VisibleArea({ insets, children }: { readonly insets: WorldInsets; reado
 
 /** The island in its approved block look: the kit's right-hand reserve frames it as in the sample. */
 function BlockyContents({ stage, islandId }: { readonly stage: StageState; readonly islandId: IslandId }): ReactElement {
+  // No key: the same running world serves the map and the island's page, and a flight hands it on to the next island.
   return (
     <LazyBlockyContents
-      key={islandId}
       islandId={islandId}
+      mapAware
+      mapView={stage.mapLive}
       activity={stage.activity}
       reducedMotion={stage.reducedMotion}
       reserve={stage.insets.right}
@@ -158,13 +167,15 @@ function BlockyContents({ stage, islandId }: { readonly stage: StageState; reado
 /** Inside the canvas: the view's contents, each loaded on first use; frames hold while that code loads. */
 function StageContents({ stage }: { readonly stage: StageState }): ReactElement {
   const { islandId, activity, reducedMotion, insets } = stage;
-  if (islandId !== null && stage.look === "blocky") {
+  const blockyId = islandId !== null ? (stage.look === "blocky" ? islandId : null) : stage.mapLive ? stage.mapAt : null;
+  if (blockyId !== null) {
     return (
       <Suspense fallback={<FrameHold activity={activity} />}>
-        <BlockyContents stage={stage} islandId={islandId} />
+        <BlockyContents stage={stage} islandId={blockyId} />
       </Suspense>
     );
   }
+  if (stage.mapLive) return <FrameHold activity={activity} />;
   return (
     <Suspense fallback={<FrameHold activity={activity} />}>
       {islandId === null ? (
@@ -223,6 +234,12 @@ function regionProps(stage: StageState, label: string): RegionProps {
 export function StageCanvas({ view }: StageCanvasProps): ReactElement {
   const stage = useStageState(view);
   const blockyMaxDpr = useBlockyMaxDpr();
+  const visiting = view.kind === "island" ? view.id : null;
+  useEffect(() => installStoreHands(), []);
+  // The map opens on the island the player was last on (lib/stores/mapView.ts).
+  useEffect(() => {
+    if (visiting !== null) useMapView.getState().visit(visiting);
+  }, [visiting]);
   const { islandId, webgl, replay, insets } = stage;
   const label = islandId === null ? S.mapLabel : islandSceneLabel(getIsland(islandId).name);
   const fallback =
@@ -239,7 +256,7 @@ export function StageCanvas({ view }: StageCanvasProps): ReactElement {
         <WorldCanvas
           activity={stage.activity}
           reducedMotion={stage.reducedMotion}
-          maxDpr={stage.look === "blocky" ? blockyMaxDpr : undefined}
+          maxDpr={stage.look === "blocky" || stage.mapLive ? blockyMaxDpr : undefined}
           label={islandId === null ? label : undefined}
           whenLost={fallback}
         >

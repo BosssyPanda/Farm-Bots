@@ -1,0 +1,12 @@
+{
+  "id": "A3.1.1/tweak",
+  "kind": "tweak",
+  "concept": "A3.1.1",
+  "title": "Rename the Patch Once",
+  "mode": "write",
+  "goal": "Hill Top is renamed Berry Lane. The patch table stores each name once, so 1 UPDATE is enough. Change 1 word so the right patch is renamed.",
+  "hints": [
+    "Look at the WHERE line. It names the patch to rename, in quotes."
+  ],
+  "orderBy": []
+}

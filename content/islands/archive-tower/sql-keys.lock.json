@@ -4,6 +4,14 @@
       "hash": "c01043587601267c",
       "rows": 2
     },
+    "record-and-rename": {
+      "hash": "def93de7798613b2",
+      "tables": {
+        "harvest": 7,
+        "old_log": 6,
+        "patch": 5
+      }
+    },
     "season-cleanup": {
       "hash": "afeb7dd1f823b8ba",
       "tables": {
@@ -13,6 +21,47 @@
     }
   },
   "steps": {
+    "A3.1.1/fill": {
+      "hash": "a95afd151a097291",
+      "rows": 6
+    },
+    "A3.1.1/fix": {
+      "hash": "ac1609d8cc5ac087",
+      "tables": {
+        "harvest": 7,
+        "old_log": 6,
+        "patch": 5
+      }
+    },
+    "A3.1.1/predict": {
+      "answer": 3,
+      "hash": "9cf15de63ac8f66c"
+    },
+    "A3.1.1/tweak": {
+      "hash": "11bed2e946faa473",
+      "tables": {
+        "harvest": 6,
+        "old_log": 6,
+        "patch": 5
+      }
+    },
+    "A3.1.1/watch": {
+      "changes": 1,
+      "hash": "f5bd9be136b7d306",
+      "tables": {
+        "harvest": 6,
+        "old_log": 6,
+        "patch": 5
+      }
+    },
+    "A3.1.1/write": {
+      "hash": "db8a90027fe5b1e1",
+      "tables": {
+        "harvest": 6,
+        "old_log": 6,
+        "patch": 5
+      }
+    },
     "A3.3.2/fill": {
       "hash": "0f2609b3867a586a",
       "rows": 7

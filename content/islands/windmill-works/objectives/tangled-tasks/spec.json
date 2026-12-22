@@ -1,0 +1,56 @@
+{
+  "id": "tangled-tasks",
+  "title": "Tangled Tasks",
+  "ib": {
+    "primary": "A1.3.5",
+    "subskills": [
+      "count the tasks that want 1 resource",
+      "spot a task in a circle of waits",
+      "count the tasks that are in a deadlock"
+    ]
+  },
+  "wrapper": "none",
+  "unlocks": [],
+  "caseCount": 24,
+  "structureRules": [
+    {
+      "kind": "requiresMethod",
+      "method": "contenders",
+      "params": [
+        "int[]",
+        "int"
+      ],
+      "returns": "int",
+      "caller": "harness"
+    },
+    {
+      "kind": "requiresMethod",
+      "method": "inDeadlock",
+      "params": [
+        "int[]",
+        "int"
+      ],
+      "returns": "boolean",
+      "caller": "harness"
+    },
+    {
+      "kind": "requiresMethod",
+      "method": "deadlockedCount",
+      "params": [
+        "int[]"
+      ],
+      "returns": "int",
+      "caller": "harness"
+    }
+  ],
+  "roots": [],
+  "hints": [
+    "For contenders, go through wants and count the tasks that need that resource. For inDeadlock, start at the task and follow the waits one at a time. If you come back to the task, the waits form a circle.",
+    "A wait of -1 means the task waits for none, so the chain ends there. Follow at most waitsFor.length waits. Otherwise a chain that runs into a circle without the task in it never ends. deadlockedCount can call inDeadlock for each task.",
+    "public boolean inDeadlock(int[] waitsFor, int task) {\n    int current = task;\n    for (int step = 0; step < waitsFor.length; step++) {\n        current = waitsFor[________];\n        if (current == ________) {\n            return false;\n        }\n        if (current == ________) {\n            return true;\n        }\n    }\n    return false;\n}"
+  ],
+  "starter": {
+    "fails": "contenders-right"
+  },
+  "fakes": []
+}

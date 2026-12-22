@@ -142,7 +142,7 @@ A1.2.3 to A1.2.5 are Java forms (founder ruling 2026-12-13: "Yes, Java form now"
 | A1.3.7 | Control systems in real devices (HL) | A | `greenhouse-thermostat` | `mode(temperature, lastMode)` and `simulate(start, weather)`: heater, vent or hold, with a dead band | verified |
 | A2.4.2 | Network vulnerabilities: SQL injection, XSS, weak passwords (HL) | A | `spot-the-attack` | `injection(input)`, `script(input)`, `weakPassword(password)`: recognise each attack | verified |
 | A2.4.3 | Network countermeasures: input validation, encoding, password rules (HL) | A | `guard-the-gate` | `validName(name)`, `escape(text)`, `strongPassword(password)` | verified |
-| A1.3.5 | Multitasking and sharing resources in the operating system (HL) | – | – | – | no lesson yet (topic added 2026-12-22) |
+| A1.3.5 | Multitasking and sharing resources in the operating system: task scheduling, resource contention, deadlock (HL) | A | `tangled-tasks` | `contenders(wants, resource)`, `inDeadlock(waitsFor, task)` and `deadlockedCount(waitsFor)`: contention and a circle of waits | verified (content:lint and content:verify pass 2026-12-22; lesson 5 steps) |
 | A1.4.1 | Compilers, interpreters, bytecode and just-in-time translation (HL) | – | – | – | no lesson yet (topic added 2026-12-22) |
 
 ## Hedge Maze (16: 11 SL + 5 HL)

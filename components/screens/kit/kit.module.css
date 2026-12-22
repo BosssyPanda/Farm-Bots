@@ -669,7 +669,8 @@
   transition: opacity 160ms linear, transform 200ms var(--out);
 }
 
-.run-dock[data-running='true'] .run-phase:not(:empty) {
+.run-dock[data-running='true'] .run-phase:not(:empty),
+.run-dock[data-tagged='true'] .run-phase:not(:empty) {
   opacity: 1;
   transform: translateY(0);
 }

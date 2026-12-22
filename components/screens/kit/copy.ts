@@ -98,6 +98,11 @@ export const KIT_COPY = {
   walkGroup: "Lesson steps",
 } as const;
 
+/** APPROVED (founder, 2026-12-22): the tag above the plank once a step is solved, "Next: Step 3 of 5" or "Next: Challenge First Sprout". */
+export function nextTag(what: string): string {
+  return `Next: ${what}`;
+}
+
 /** DRAFT: "Step {n} of {total}" over the walk's pegs. */
 export function stepOfTotal(n: number, total: number): string {
   return `Step ${n} of ${total}`;

@@ -4,7 +4,7 @@
  * data and pure rules, safe on the server and in the browser.
  */
 import type { Lesson } from "@/lib/ui/lessonSteps";
-import type { KitChallenge } from "./challenge";
+import { firstChallenge, namedChallenge, type KitChallenge } from "./challenge";
 
 export type StepRecords = Readonly<Record<string, { readonly done: boolean; readonly skipped: string | null } | undefined>>;
 
@@ -37,4 +37,14 @@ export function nextUnpassed(challenges: readonly KitChallenge[], passed: Readon
 export function openingLesson(challenges: readonly KitChallenge[], lessons: Readonly<Record<string, Lesson>>, passed: ReadonlySet<string>, records: StepRecords): string | null {
   const next = nextUnpassed(challenges, passed);
   return next === null ? null : lessonBefore(next, lessons, records);
+}
+
+/**
+ * The challenge a lesson's last plank opens, the same one the island opens on Challenge: the one Next challenge or the
+ * Lesson button brought the player from (`then`), else the one ?challenge= names, else the first not yet passed, else the first.
+ */
+export function challengeAfterLesson(challenges: readonly KitChallenge[], then: string | null, param: string | null, passed: ReadonlySet<string>): KitChallenge {
+  const id = then ?? namedChallenge(challenges, param);
+  const named = id === null ? undefined : challenges.find((challenge) => challenge.id === id);
+  return named ?? nextUnpassed(challenges, passed) ?? firstChallenge(challenges);
 }

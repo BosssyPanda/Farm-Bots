@@ -12,7 +12,7 @@
 import { useCallback, useState, type ReactElement } from "react";
 import { LessonStepScreen } from "@/components/screens/lesson/LessonStepScreen";
 import { CHALLENGE_PARAM, type KitChallenge } from "@/lib/ui/kit/challenge";
-import { conceptOf, lessonBefore, openingLesson } from "@/lib/ui/kit/lessonChoice";
+import { challengeAfterLesson, conceptOf, lessonBefore, openingLesson } from "@/lib/ui/kit/lessonChoice";
 import { hasIslandProgress } from "@/lib/ui/islandIntro";
 import type { Lesson } from "@/lib/ui/lessonSteps";
 import { useSaveProgress, useSaveSnapshot } from "@/lib/ui/saveHooks";
@@ -99,6 +99,7 @@ export function KitIslandRoot({ lessons, stepParam, ...screen }: KitIslandRootPr
         lesson={lesson}
         stepParam={stepParam !== null && conceptOfStep(stepParam) === lesson.concept ? stepParam : null}
         onChallenge={() => toChallenges(current.then)}
+        challengeTitle={challengeAfterLesson(screen.challenges, current.then, screen.challengeParam, passedChallenges(snapshot) ?? new Set()).title}
       />
     );
   }

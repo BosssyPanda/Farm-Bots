@@ -13,7 +13,7 @@ import { WATCH_BEAT_MS, holdBeat, lastLitFrame, replayTaken, watchFallback } fro
 import { clearRun, useSessionStore } from "@/lib/stores/session";
 import { useCallback, useEffect, useRef, useState, type ReactElement } from "react";
 import type { CodeClipboardProps } from "@/components/screens/kit/CodeClipboard";
-import { FILL_RIGHT_LINE, KIT_COPY, blankLine, blanksNote, lineRunning, predictRightLine, stepOfTotal } from "@/components/screens/kit/copy";
+import { FILL_RIGHT_LINE, KIT_COPY, blankLine, blanksNote, lineRunning, nextTag, predictRightLine, stepOfTotal } from "@/components/screens/kit/copy";
 import { KitScreen } from "@/components/screens/kit/KitScreen";
 import { usePanels, useSky } from "@/components/screens/kitIsland/KitIslandScreen";
 import { useClipboardInsets } from "@/components/screens/kitIsland/useClipboardInsets";
@@ -42,6 +42,8 @@ export interface LessonStepScreenProps {
   readonly stepParam: string | null;
   /** The plank after the last browser step: the island's challenges. */
   readonly onChallenge: () => void;
+  /** The title of the challenge the last plank opens, for the tag "Next: Challenge {title}". */
+  readonly challengeTitle: string;
 }
 
 interface Work {
@@ -104,7 +106,7 @@ function lineAt(frameLines: readonly (number | null)[], index: number): number |
   return null;
 }
 
-export function LessonStepScreen({ island, lesson, stepParam, onChallenge }: LessonStepScreenProps): ReactElement {
+export function LessonStepScreen({ island, lesson, stepParam, onChallenge, challengeTitle }: LessonStepScreenProps): ReactElement {
   const getKit = useRunKitGetter();
   const [index, go] = useStepIndex(lesson, stepParam);
   const step = lesson.steps[index];
@@ -263,6 +265,8 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge }: Les
   const how = step.kind === "watch" ? (active.played ? null : KIT_COPY.watchHow) : step.kind === "predict" ? KIT_COPY.predictHow : step.kind === "fill" ? KIT_COPY.fillHow : null;
   const reason = active.solved || active.lines.length > 0 ? (needsPick ? KIT_COPY.pickFirst : needsFill ? KIT_COPY.fillFirst : null) : how;
   const watching = step.kind === "watch" && active.played && !watchEnded;
+  /** The step is finished: solved, or a Watch that has run to its last line. The tag above the plank names what comes next. */
+  const done = active.solved || watchEnded;
   const label = active.solved ? (last ? KIT_COPY.challenge : KIT_COPY.nextStep) : step.kind === "watch" ? (watchEnded ? KIT_COPY.gotIt : KIT_COPY.run) : KIT_COPY.check;
 
   const goBack = useCallback((): void => {
@@ -339,7 +343,7 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge }: Les
         sky={sky}
         sound={{ muted, onToggle: toggleMuted }}
         code={code}
-        run={{ state: "idle", disabled: needsPick || needsFill || watching, label, onRun: onPlank }}
+        run={{ state: "idle", disabled: needsPick || needsFill || watching, label, phase: done ? nextTag(last ? `${KIT_COPY.challenge} ${challengeTitle}` : stepOfTotal(index + 2, lesson.steps.length)) : null, tagged: done, onRun: onPlank }}
         results={{ open: false, rows: [], xp: null, onAgain: () => undefined, onClose: () => undefined }}
         view={{ onTour: () => requestCamera("tour"), onReset: () => requestCamera("reset") }}
         veil={null}

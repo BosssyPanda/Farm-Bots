@@ -30,6 +30,18 @@ describe("the block island follows the kit's Sky popover (look-samples commit 63
     expect(calls).toEqual(["preset:night:cut", "weather:rain:cut"]);
   });
 
+  it("leaves an island on its own opening light when nobody chose a time (the store's default), but keeps a chosen one", () => {
+    const untouched = fakeEnv();
+    createSkyFollower(untouched.target, "morning").follow(GOLDEN, false, 0);
+    expect(untouched.calls).toEqual(["weather:clear:cut"]);
+    const chosen = fakeEnv();
+    createSkyFollower(chosen.target, "morning").follow({ ...GOLDEN, time: "dusk" }, false, 0);
+    expect(chosen.calls).toEqual(["preset:dusk:cut", "weather:clear:cut"]);
+    const home = fakeEnv();
+    createSkyFollower(home.target, "golden").follow(GOLDEN, false, 0);
+    expect(home.calls).toEqual(["preset:golden:cut", "weather:clear:cut"]);
+  });
+
   it("blends to a new time once, and turns a running cycle off first", () => {
     const { target, calls } = fakeEnv();
     const sky = createSkyFollower(target);

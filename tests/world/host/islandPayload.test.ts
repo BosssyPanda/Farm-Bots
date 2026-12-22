@@ -6,6 +6,7 @@ import { buildIslandPayload } from "@/components/world/host/islandPayload";
 import { BLOCKY_BUILDERS } from "@/components/world/islands/blockyBuilders";
 import { buildHomeFarm } from "@/components/world/islands/home-farm/blockyBuild";
 import { HOME_FARM_SCENE } from "@/components/world/islands/home-farm/blockyScene";
+import { buildMarketTown } from "@/components/world/islands/market-town/blockyBuild";
 import { collectTransferables } from "@/components/world/host/islandWorkerProtocol";
 import { lightProbeOf } from "@/components/world/host/lightProbe";
 
@@ -76,5 +77,21 @@ describe("lightProbeOf: createGrowth's light lookups without the voxel world", (
   it("throws for a position no bit asked about, instead of returning darkness", () => {
     const probe = lightProbeOf(buildIslandPayload(request, HOME_FARM_ONLY).island);
     expect(() => probe.lightAt(9999, 0, 9999)).toThrow(/no baked light/);
+  });
+});
+
+describe("buildIslandPayload: Market Town (look-samples commit 3541bc7)", () => {
+  const payload = buildIslandPayload({ ...request, islandId: "market-town", seed: 0 }, { "market-town": buildMarketTown });
+
+  it("builds the town, its two islets and the site its scene reads", () => {
+    expect(payload.islets).toHaveLength(2);
+    expect(payload.counts.solidTriangles).toBeGreaterThan(100000);
+    expect(Object.keys(payload.site as object).sort()).toEqual(["dress", "fall", "petals"]);
+    expect(Object.keys((payload.site as { dress: object }).dress).sort()).toEqual(["bell", "cast", "chimneys", "clockCentre", "clutter", "lines", "perches", "roof3", "signs", "spire"]);
+  });
+
+  it("survives a structured clone with every typed array transferred, and holds no functions", () => {
+    const copy = structuredClone(payload, { transfer: collectTransferables(payload) });
+    expect(copy.counts).toEqual(payload.counts);
   });
 });

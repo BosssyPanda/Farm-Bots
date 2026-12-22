@@ -101,5 +101,6 @@ export function sqlGradeResponse(objectiveId: string, query: string, runSeed: nu
 
 /** A query that hit the 2 s limit counts like a Java time_limit: a failed run, no pass. */
 export function sqlCrashResponse(objectiveId: string, status: "time_limit" | "runtime_error") {
-  return { v: 2, runId: null, objectiveId, status, diagnostics: [], run: null, verdict: null, meta: { engineHash: "0000000000000000", elapsedMs: 0, frameBytes: 0 } };
+  // A time_limit with run null means "before the player's program began", the server's trouble (1753cadb); the query did run, so it carries a run.
+  return { v: 2, runId: null, objectiveId, status, diagnostics: [], run: status === "time_limit" ? { frames: [] } : null, verdict: null, meta: { engineHash: "0000000000000000", elapsedMs: 0, frameBytes: 0 } };
 }

@@ -53,6 +53,7 @@ describe("the runs a browser step makes", () => {
       "blank-2-accepted-2",
       "blank-2-accepted-3",
       "blank-2-accepted-4",
+      "blank-2-accepted-5",
       "blank-2-wrong-1",
       "blank-2-wrong-2",
     ]);

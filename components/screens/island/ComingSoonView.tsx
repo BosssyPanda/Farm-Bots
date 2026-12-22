@@ -1,39 +1,38 @@
 /**
- * /island/<id> for a coming-soon island (brief-ui-w3b addendum 1): the island's name, its goal in
- * Bossy's words, "Coming soon" and a link back to the map, on the notice card's existing look. No
- * concepts, no cockpit and no island scene: the stage shows the map behind it, and the island's
- * lessons and challenges stay locked with it. The name and goal come from the registry's catalog
- * FIXTURE, so the bar shows the FIXTURE chip. Static: no motion.
+ * /island/<id> for a coming-soon island (brief-ui-w3b addendum 1): the island's name, its goal in Bossy's words,
+ * "Coming soon" and a link back to the map, on a paper clipboard beside the island's own picture (the plain pages'
+ * look, owner's pick 2026-12-22). No concepts, no cockpit and no 3D scene: a still picture of the island. The
+ * island's lessons and challenges stay locked with it. Static: no motion.
  */
+import Link from "next/link";
 import type { ReactElement } from "react";
-import { Badge } from "@/components/ui/Badge";
-import { PressableLink } from "@/components/ui/PressableLink";
 import type { IslandEntry } from "@/components/world/islands/registry";
-import { cx } from "@/lib/ui/cx";
-import { AppShell } from "../AppShell";
-import { FixtureChip } from "../FixtureChip";
-import shell from "../shell.module.css";
+import { BossyPhoto } from "../plain/PlainParts";
+import { PlainShell } from "../plain/PlainShell";
+import styles from "../plain/plain.module.css";
 import { ISLAND_COPY, quotedGoal } from "./copy";
 
 const HEADING_ID = "fb-coming-soon";
-/** The narrow-window notice's card (AppShell.tsx), so no new look. */
-const CARD = "flex max-w-md flex-col items-center gap-4 rounded-xl bg-surface-2 px-8 py-10 text-center shadow-overlay";
 
 export function ComingSoonView({ island }: { readonly island: IslandEntry }): ReactElement {
   return (
-    <AppShell world barContent={<FixtureChip />}>
-      <div className="flex flex-1 items-center justify-center p-6">
-        <section aria-labelledby={HEADING_ID} data-island={island.id} className={cx(shell.interactive, CARD)}>
-          <h1 id={HEADING_ID} className="font-display text-display-md text-ink">
-            {island.name}
-          </h1>
-          <p className="font-ui text-ui-md text-ink-dim">{quotedGoal(island.goal)}</p>
-          <Badge caps={false}>{ISLAND_COPY.comingSoon}</Badge>
-          <PressableLink href="/map" variant="secondary" icon="chevron" iconClassName="rotate-180">
-            {ISLAND_COPY.backLabel}
-          </PressableLink>
+    <PlainShell island={island.id}>
+      <div className={styles.stage}>
+        <section aria-labelledby={HEADING_ID} data-island={island.id} className={`${styles.board} ${styles.stageBoard}`}>
+          <div className={`${styles.sheet} ${styles.sheetCentre}`}>
+            <h1 id={HEADING_ID} className={styles.h1}>
+              {island.name}
+            </h1>
+            <p className={styles.quote}>{quotedGoal(island.goal)}</p>
+            <span className={styles.pill}>{ISLAND_COPY.comingSoon}</span>
+            <Link href="/map" className={`${styles.btn} ${styles.secondary}`}>
+              <i className={`${styles.chev} ${styles.chevBack}`} aria-hidden="true" />
+              {ISLAND_COPY.backLabel}
+            </Link>
+          </div>
+          <BossyPhoto className={styles.photo} />
         </section>
       </div>
-    </AppShell>
+    </PlainShell>
   );
 }

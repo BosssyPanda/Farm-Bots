@@ -11,6 +11,7 @@
  * Structure only, unstyled until the page brief places it; DRAFT copy. Static: no motion.
  */
 import { useEffect, useState, type ReactElement } from "react";
+import plain from "@/components/screens/plain/plain.module.css";
 import { Button } from "@/components/ui/Button";
 import { useRunKitGetter } from "@/lib/ui/run/runKitContext";
 import { connectSave, useSaveSnapshot } from "@/lib/ui/saveHooks";
@@ -85,7 +86,7 @@ export function SaveNotices({ reload = reloadPage }: SaveNoticesProps): ReactEle
   const notices = snapshot === null ? [] : saveNotices(snapshot);
   if (notices.length === 0) return null;
   return (
-    <div data-save-notices="">
+    <div data-save-notices="" className={plain.notice}>
       {notices.map((notice) => (
         <Notice key={notice.kind} notice={notice} reload={reload} />
       ))}

@@ -28,7 +28,8 @@
       "accepted": [
         "tail + 1",
         "1 + tail",
-        "i + 1"
+        "i + 1",
+        "1 + i"
       ],
       "wrong": [
         {

@@ -16,7 +16,7 @@
       "otherwise": "Count the tiles the goal names. The loop needs that many runs."
     },
     {
-      "accepted": ["i++", "i += 1", "i = i + 1", "++i"],
+      "accepted": ["i++", "i += 1", "i = i + 1", "++i", "i = 1 + i"],
       "wrong": [
         { "form": "i--", "reason": "That counts down, so i never reaches 4 and the loop never stops on its own." },
         { "form": "i + 1", "reason": "That works out i + 1 but never stores it, so i does not change." }

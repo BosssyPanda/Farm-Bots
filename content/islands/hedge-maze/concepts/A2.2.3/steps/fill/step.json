@@ -26,7 +26,8 @@
   "blanks": [
     {
       "accepted": [
-        "peerToPeer"
+        "peerToPeer",
+        "peerToPeer == true"
       ],
       "wrong": [
         {

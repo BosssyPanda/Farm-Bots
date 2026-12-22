@@ -36,7 +36,10 @@
       "accepted": [
         "length - length / 2",
         "length - (length / 2)",
-        "(length + 1) / 2"
+        "(length + 1) / 2",
+        "length / 2 + length % 2",
+        "(1 + length) / 2",
+        "length % 2 + length / 2"
       ],
       "wrong": [
         {

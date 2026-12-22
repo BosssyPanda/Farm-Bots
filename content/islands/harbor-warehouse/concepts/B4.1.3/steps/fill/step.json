@@ -18,7 +18,8 @@
   "blanks": [
     {
       "accepted": [
-        "current.next"
+        "current.next",
+        "node.prev.next"
       ],
       "wrong": [
         {

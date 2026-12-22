@@ -34,7 +34,8 @@
     },
     {
       "accepted": [
-        "16"
+        "16",
+        "digits.length()"
       ],
       "wrong": [
         {
@@ -50,7 +51,8 @@
     },
     {
       "accepted": [
-        "16"
+        "16",
+        "digits.length()"
       ],
       "wrong": [
         {

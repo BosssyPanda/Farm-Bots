@@ -48,7 +48,8 @@
     },
     {
       "accepted": [
-        "rest"
+        "rest",
+        "event % interval"
       ],
       "wrong": [
         {

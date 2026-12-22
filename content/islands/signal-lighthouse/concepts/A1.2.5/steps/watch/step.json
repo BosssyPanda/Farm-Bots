@@ -1,0 +1,12 @@
+{
+  "id": "A1.2.5/watch",
+  "kind": "watch",
+  "concept": "A1.2.5",
+  "title": "Follow the Signal",
+  "wrapper": "strategy-body",
+  "goal": "Bossy starts on tile 0. A and B are on. Tile 0 shows wire 2 (NOT B), tile 1 shows wire 3 (A OR wire 2). Wheat marks each gate output that is on.",
+  "field": {
+    "width": 6,
+    "height": 1
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "id": "B3.1.5/predict",
+  "kind": "predict",
+  "concept": "B3.1.5",
+  "title": "Fill Past the Limit",
+  "wrapper": "none",
+  "goal": "The method fill returns the litres really added. The farm calls test, which builds an empty tank of 10 litres, then fills it twice.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "test",
+    "params": [],
+    "returns": "int",
+    "args": []
+  },
+  "question": {
+    "text": "What does the method return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "13",
+        "value": 13,
+        "slip": "That adds both requests. The second fill has room for only 4, so it trims the request and returns 4."
+      },
+      {
+        "text": "10",
+        "value": 10
+      },
+      {
+        "text": "6",
+        "value": 6,
+        "slip": "That is the first fill alone. Add what the second fill really added."
+      },
+      {
+        "text": "4",
+        "value": 4,
+        "slip": "That is the second fill alone. Add the 6 that the first fill added."
+      }
+    ]
+  }
+}

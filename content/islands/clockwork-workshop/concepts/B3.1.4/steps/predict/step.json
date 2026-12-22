@@ -1,0 +1,46 @@
+{
+  "id": "B3.1.4/predict",
+  "kind": "predict",
+  "concept": "B3.1.4",
+  "title": "Which Constructor Runs",
+  "wrapper": "none",
+  "goal": "The class Tractor has 2 constructors. The farm calls test, which builds 2 tractors.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "test",
+    "params": [],
+    "returns": "int",
+    "args": []
+  },
+  "question": {
+    "text": "What does the method return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "7",
+        "value": 7,
+        "slip": "That counts dot as 0 fuel. new Tractor(\"Dot\") has 1 argument, so the constructor with 1 parameter runs and sets 10."
+      },
+      {
+        "text": "14",
+        "value": 14,
+        "slip": "That gives dot the same fuel as red. dot has no fuel argument, so the constructor that sets 10 runs."
+      },
+      {
+        "text": "10",
+        "value": 10,
+        "slip": "That is dot alone. The method adds red's fuel too: red was built with 7."
+      },
+      {
+        "text": "17",
+        "value": 17
+      }
+    ]
+  }
+}

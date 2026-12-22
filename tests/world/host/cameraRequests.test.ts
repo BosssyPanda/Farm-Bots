@@ -11,6 +11,9 @@ function fakeRig() {
     reset: () => {
       calls.push("reset");
     },
+    focusField: () => {
+      calls.push("field");
+    },
     pose: (name: "hero", opts: { instant: boolean }) => {
       calls.push(`pose:${name}:${opts.instant ? "instant" : "moved"}`);
       return true;
@@ -21,6 +24,7 @@ function fakeRig() {
 
 const tour = (id: number): CameraRequest => ({ kind: "tour", id });
 const reset = (id: number): CameraRequest => ({ kind: "reset", id });
+const field = (id: number): CameraRequest => ({ kind: "field", id });
 
 describe("the kit's Tour and Reset view on the block island (look-samples commit 6362a5d, main.js ui:tour, ui:reset)", () => {
   it("ignores the request standing when the island comes up, and never replays it", () => {
@@ -39,6 +43,16 @@ describe("the kit's Tour and Reset view on the block island (look-samples commit
     expect(calls).toEqual(["tour"]);
     requests.take(reset(2), false);
     expect(calls).toEqual(["tour", "reset"]);
+  });
+
+  it("takes the field close-up for each new field request, so after Reset view the next step returns to it (design.md change 1)", () => {
+    const { rig, calls } = fakeRig();
+    const requests = createCameraRequests(rig);
+    requests.take(null, false);
+    requests.take(field(1), false);
+    requests.take(reset(2), false);
+    requests.take(field(3), true);
+    expect(calls).toEqual(["field", "reset", "field"]);
   });
 
   it("does nothing for the same id again, also when only the motion setting changes", () => {

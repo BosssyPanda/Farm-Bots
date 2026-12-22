@@ -1,0 +1,46 @@
+{
+  "id": "B4.1.3/predict",
+  "kind": "predict",
+  "concept": "B4.1.3",
+  "title": "Walk Backward",
+  "wrapper": "none",
+  "goal": "This code builds a circular doubly linked list of 3 nodes, then follows prev in a loop. The loop counter i counts down.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "check",
+    "params": [],
+    "returns": "int",
+    "args": []
+  },
+  "question": {
+    "text": "What does check return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "5",
+        "value": 5
+      },
+      {
+        "text": "3",
+        "value": 3,
+        "slip": "That is where 4 steps along next end. This loop follows prev, which goes backward."
+      },
+      {
+        "text": "7",
+        "value": 7,
+        "slip": "That is 3 steps back. The loop runs for i = 0, -1, -2 and -3: 4 steps. The ring wraps."
+      },
+      {
+        "text": "15",
+        "value": 15,
+        "slip": "That adds all 3 values. The return line reads the value of 1 node."
+      }
+    ]
+  }
+}

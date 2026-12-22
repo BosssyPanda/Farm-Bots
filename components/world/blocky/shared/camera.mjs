@@ -1,4 +1,4 @@
-// Ported as written from the founder-approved look sample (look-samples commit 6362a5d, shared/camera.js). Changes: D0, D10. To re-sync: copy the file again and re-apply the named changes.
+// Ported as written from the founder-approved look sample (look-samples commit 6362a5d, shared/camera.js). Changes: D0, D10, and D1 (holdStill: no idle drift while a lesson step or challenge is open). To re-sync: copy the file again and re-apply the named changes.
 // Orbit camera rig: owns ctx.camera and all pointer / wheel input on ctx.canvas.
 import * as THREE from 'three';
 import { Tweens, clamp, ease } from './util.mjs';
@@ -86,6 +86,8 @@ export function createRig(ctx) {
   let clock = 0;
   let lastInput = -Infinity;
   let scripted = false;
+  // D1: set while a lesson step or challenge is open; the view then never drifts by itself, in any pose.
+  let still = false;
   let activePose = null;
   let fieldDirty = false;
   let trauma = 0;
@@ -303,6 +305,10 @@ export function createRig(ctx) {
     scriptedPose('hero', 1.2);
   }
 
+  function holdStill(on) {
+    still = !!on;
+  }
+
   function pullBackWin() {
     startScript();
     activePose = null;
@@ -505,7 +511,7 @@ export function createRig(ctx) {
     }
 
     // The game view stays still so the field reads; drift resumes once the player leaves it.
-    if (!reduced && !scripted && activePose !== 'field' && !isUserActive()) goal.azimuth += DRIFT_RATE * dt;
+    if (!reduced && !scripted && !still && activePose !== 'field' && !isUserActive()) goal.azimuth += DRIFT_RATE * dt;
 
     if (scripted) {
       copyState(cur, goal);
@@ -622,6 +628,7 @@ export function createRig(ctx) {
     pose,
     glideIn,
     focusField,
+    holdStill,
     pullBackWin,
     tour,
     flyTo,

@@ -1,0 +1,27 @@
+{
+  "id": "A4.3.6/tweak",
+  "kind": "tweak",
+  "concept": "A4.3.6",
+  "title": "Find the Best Action",
+  "wrapper": "none",
+  "goal": "The method greedy should return the index of the highest value. It returns the index of the lowest. Change 1 sign.",
+  "hints": [
+    "The loop keeps best, the index of the best value so far. Read the if: when should element i replace best? Compare that with the sign in the code."
+  ],
+  "features": [],
+  "compare": { "ops": "equal", "position": false, "ticks": false },
+  "cases": {
+    "call": {
+      "method": "greedy",
+      "params": ["int[]"],
+      "returns": "int",
+      "args": [ { "kind": "int[]", "length": [4, 6], "min": 0, "max": 99 } ]
+    },
+    "plot": { "width": 5, "height": 1 },
+    "tickLimit": 600,
+    "pinned": { "1": { "args": [[3, 9, 9, 2]] } }
+  },
+  "fakes": [
+    { "name": "ties-go-late", "why": "Uses >= so a later equal value replaces best. A tie must keep the lowest index.", "fails": "matches-goal" }
+  ]
+}

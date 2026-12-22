@@ -1,0 +1,12 @@
+{
+  "id": "A4.3.10/watch",
+  "kind": "watch",
+  "concept": "A4.3.10",
+  "title": "Miss by How Much",
+  "wrapper": "strategy-body",
+  "goal": "Watch Bossy. Bossy starts at (0, 0) and moves 1 tile for each plot. miss is the actual harvest minus the prediction. squared is the miss times itself.",
+  "field": {
+    "width": 4,
+    "height": 1
+  }
+}

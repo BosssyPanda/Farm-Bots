@@ -1,0 +1,54 @@
+{
+  "id": "B3.2.4/fill",
+  "kind": "fill",
+  "concept": "B3.2.4",
+  "title": "Keep and Build",
+  "wrapper": "none",
+  "goal": "The Loader keeps the drone it is handed (aggregation) and builds a Meter of its own (composition). Each run adds 1 to its Meter. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "drone"
+      ],
+      "wrong": [
+        {
+          "form": "new Drone()",
+          "reason": "A Loader does not build the drone. It keeps the one handed in: the name of the constructor's parameter."
+        },
+        {
+          "form": "null",
+          "reason": "null keeps nothing, so run fails. Keep the drone handed in: it is the parameter of the constructor."
+        }
+      ],
+      "otherwise": "The drone arrives as the constructor's parameter. Type its name, to keep it in the field."
+    },
+    {
+      "accepted": [
+        "new"
+      ],
+      "wrong": [
+        {
+          "form": "this",
+          "reason": "this is the Loader itself, not a Meter. Look at the Watch step: the Meter is built with the word in front of Meter()."
+        }
+      ],
+      "otherwise": "A Loader builds its own Meter. Type the word that builds an object, as in the Watch step."
+    },
+    {
+      "accepted": [
+        "add"
+      ],
+      "wrong": [
+        {
+          "form": "total",
+          "reason": "total is a field of Meter, not a method to call. Type the name of the Meter method that takes an amount."
+        }
+      ],
+      "otherwise": "Call the Meter method that takes an amount and returns the total. Look at Meter in the Watch step."
+    }
+  ]
+}

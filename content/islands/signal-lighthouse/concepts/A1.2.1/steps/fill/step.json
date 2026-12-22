@@ -1,0 +1,68 @@
+{
+  "id": "A1.2.1/fill",
+  "kind": "fill",
+  "concept": "A1.2.1",
+  "title": "Write It in Hex",
+  "wrapper": "none",
+  "goal": "The method toHex writes a number in hex, the way Bossy wrote bits. Each pass divides by the base and keeps the remainder as the next digit. toHex(27) returns 1B. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "toHex",
+    "params": [
+      "int"
+    ],
+    "returns": "String",
+    "args": [
+      27
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "0"
+      ],
+      "wrong": [
+        {
+          "form": "1",
+          "reason": "That stops the loop at 1 and drops the last digit. Bossy's loop ran while rest was above 0."
+        }
+      ],
+      "otherwise": "The loop runs while some number is left. Look at the loop Bossy ran, and type the number it compared rest with."
+    },
+    {
+      "accepted": [
+        "16"
+      ],
+      "wrong": [
+        {
+          "form": "2",
+          "reason": "2 is the base of binary. Hex is base 16: type its base."
+        },
+        {
+          "form": "10",
+          "reason": "10 is the base of decimal. Hex is base 16: type its base."
+        }
+      ],
+      "otherwise": "The remainder after dividing by the base is the next digit. Type the base of hex."
+    },
+    {
+      "accepted": [
+        "16"
+      ],
+      "wrong": [
+        {
+          "form": "2",
+          "reason": "2 is the base of binary. Hex is base 16: type its base."
+        },
+        {
+          "form": "10",
+          "reason": "10 is the base of decimal. Hex is base 16: type its base."
+        }
+      ],
+      "otherwise": "Divide by the same base as the remainder line. Type the base of hex."
+    }
+  ]
+}

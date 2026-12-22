@@ -4,7 +4,7 @@
  */
 import { useMemo } from "react";
 import type { IslandId } from "@/components/world/islands/registry";
-import { selectCameraRequest, selectMapHighlight, selectWorldInsets, useCockpitStore, type CameraRequest } from "@/lib/stores/cockpit";
+import { selectCameraRequest, selectFieldView, selectMapHighlight, selectWorldInsets, useCockpitStore, type CameraRequest } from "@/lib/stores/cockpit";
 import {
   selectRunPhase,
   selectStageReplay,
@@ -42,6 +42,11 @@ export function useStageReplay(): StageReplay {
 /** The kit's latest Tour or Reset view request (and the R key); null before the first. */
 export function useStageCameraRequest(): CameraRequest | null {
   return useCockpitStore(selectCameraRequest);
+}
+
+/** Whether a lesson step or challenge is open on the island: the camera holds the field close-up and never drifts. */
+export function useStageFieldView(): boolean {
+  return useCockpitStore(selectFieldView);
 }
 
 /** The kit's Sky popover values, one object while they stay the same. */

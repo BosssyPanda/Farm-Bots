@@ -1,0 +1,59 @@
+{
+  "id": "A4.3.8/tweak",
+  "kind": "tweak",
+  "concept": "A4.3.8",
+  "title": "Start From the Bias",
+  "wrapper": "none",
+  "goal": "The method weighted returns the weighted sum plus the bias: weighted({1, 2}, {3, -1}, -1) is 0. This code leaves the bias out. Change the 0 so the bias counts.",
+  "hints": [
+    "total is where the sum starts. The bias is added once, whatever the inputs are. Which name in the method holds it?"
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "weighted",
+      "params": [
+        "int[]",
+        "int[]",
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int[]",
+          "length": 3,
+          "min": 0,
+          "max": 5
+        },
+        {
+          "kind": "int[]",
+          "length": 3,
+          "min": -5,
+          "max": 5
+        },
+        {
+          "kind": "int",
+          "min": -5,
+          "max": -1
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  },
+  "fakes": [
+    {
+      "name": "starts-at-1",
+      "why": "Starts the sum at 1, so every total is off by the bias and 1.",
+      "fails": "matches-goal"
+    }
+  ]
+}

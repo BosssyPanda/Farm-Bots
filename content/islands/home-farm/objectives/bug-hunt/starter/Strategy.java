@@ -1,4 +1,6 @@
 public class Strategy {
+    // No drone here. To see a value while it runs:
+    // System.out.println(run);
     // Return the length of the longest unbroken run of R (ripe) tiles in the row; U is unripe.
     // longestRun("URRUR") is 2, and longestRun("UUU") is 0.
     // This code has two bugs. Find them and fix them.

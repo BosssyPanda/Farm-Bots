@@ -1,0 +1,46 @@
+{
+  "id": "A1.2.4/predict",
+  "kind": "predict",
+  "concept": "A1.2.4",
+  "title": "Work Out the Column",
+  "wrapper": "none",
+  "goal": "The circuit is (A OR B) AND C. gate(code, x, y) is AND for code 0, OR for code 1. table returns the output column, 1 or 0 per row.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "table",
+    "params": [],
+    "returns": "String",
+    "args": []
+  },
+  "question": {
+    "text": "What does table return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "01111111",
+        "value": "01111111",
+        "slip": "That uses OR at both gates. The second gate is AND: it is 1 only when C is 1."
+      },
+      {
+        "text": "00011111",
+        "value": "00011111",
+        "slip": "That joins B with C first. Work out A OR B for each row, then AND the result with C."
+      },
+      {
+        "text": "00010101",
+        "value": "00010101"
+      },
+      {
+        "text": "00000001",
+        "value": "00000001",
+        "slip": "That is (A AND B) AND C. The first gate is OR, which is 1 on more rows."
+      }
+    ]
+  }
+}

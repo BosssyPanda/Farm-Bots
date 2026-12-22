@@ -1,0 +1,31 @@
+{
+  "id": "A4.3.3/tweak",
+  "kind": "tweak",
+  "concept": "A4.3.3",
+  "title": "Pick the Right Count",
+  "wrapper": "none",
+  "goal": "The method recall should return the share of the diseased plots that the model found. It divides by the wrong count. Change 1 name in the division.",
+  "hints": [
+    "The plots that really were diseased are the true positives and the false negatives. Read the comment, then check which 2 counts the division adds."
+  ],
+  "features": [],
+  "compare": { "ops": "equal", "position": false, "ticks": false },
+  "cases": {
+    "call": {
+      "method": "recall",
+      "params": ["int", "int", "int"],
+      "returns": "double",
+      "args": [
+        { "kind": "int", "min": 1, "max": 20 },
+        { "kind": "int", "min": 0, "max": 9 },
+        { "kind": "int", "min": 10, "max": 20 }
+      ]
+    },
+    "plot": { "width": 5, "height": 1 },
+    "tickLimit": 600
+  },
+  "fakes": [
+    { "name": "doubles-the-hits", "why": "Divides tp by tp + tp, so recall is always 0.5.", "fails": "matches-goal" },
+    { "name": "adds-nothing", "why": "Divides tp by tp + 0, so recall is always 1.0.", "fails": "matches-goal" }
+  ]
+}

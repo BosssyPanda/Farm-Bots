@@ -1,0 +1,78 @@
+{
+  "id": "B2.2.4/write",
+  "kind": "write",
+  "concept": "B2.2.4",
+  "title": "Write isEmpty",
+  "wrapper": "none",
+  "goal": "A queue is empty when head equals tail. The method isEmpty gets head and tail. Write the 1 line that returns true when the queue is empty and false when a boat waits.",
+  "hints": [
+    "isEmpty returns true or false. No boat waits when head and tail mark the same place, so the answer comes from a test on both.",
+    "A test such as a == b works out to true or false. Return that test straight away, in 1 line.",
+    "return head ________ tail;"
+  ],
+  "features": [],
+  "maxLines": 1,
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "isEmpty",
+      "params": [
+        "int",
+        "int"
+      ],
+      "returns": "boolean",
+      "args": [
+        {
+          "kind": "int",
+          "min": 0,
+          "max": 5
+        },
+        {
+          "kind": "int",
+          "min": 0,
+          "max": 5
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600,
+    "pinned": {
+      "1": {
+        "args": [
+          2,
+          2
+        ]
+      },
+      "2": {
+        "args": [
+          1,
+          4
+        ]
+      }
+    }
+  },
+  "fakes": [
+    {
+      "name": "flipped-test",
+      "why": "Tests head != tail, so it returns true when a boat waits: the opposite answer.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "assigns-instead",
+      "why": "Writes = where the test needs ==, so it does not compile: an int is not a boolean.",
+      "fails": "compile"
+    },
+    {
+      "name": "checks-tail-only",
+      "why": "Tests whether tail is 0, so it ignores head and is wrong once boats were served.",
+      "fails": "matches-goal"
+    }
+  ]
+}

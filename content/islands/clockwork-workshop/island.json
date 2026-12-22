@@ -1,7 +1,7 @@
 {
   "id": "clockwork-workshop",
   "name": "Clockwork Workshop",
-  "order": 4,
+  "order": 3,
   "goal": "Machines need blueprints.",
   "hlOnly": false,
   "live": false,

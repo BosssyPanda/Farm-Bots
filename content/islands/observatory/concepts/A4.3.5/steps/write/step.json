@@ -1,0 +1,33 @@
+{
+  "id": "A4.3.5/write",
+  "kind": "write",
+  "concept": "A4.3.5",
+  "title": "Write the Confidence",
+  "wrapper": "none",
+  "goal": "withA is how many baskets hold item a. both is how many of those also hold item b. Write the 1 return line that returns the percent as a whole number: confidence(3, 2) is 66.",
+  "hints": [
+    "Confidence is both as a share of withA. A percent is a share times 100. Dividing 2 ints drops the fraction, so 2 * 100 / 3 is 66.",
+    "Multiply both by 100 first, then divide by withA. If you divide first, the fraction is dropped before the 100 can use it.",
+    "return ________ * 100 / ________;"
+  ],
+  "features": [],
+  "maxLines": 1,
+  "compare": { "ops": "equal", "position": false, "ticks": false },
+  "cases": {
+    "call": {
+      "method": "confidence",
+      "params": ["int", "int"],
+      "returns": "int",
+      "args": [
+        { "kind": "int", "min": 10, "max": 20 },
+        { "kind": "int", "min": 1, "max": 9 }
+      ]
+    },
+    "plot": { "width": 5, "height": 1 },
+    "tickLimit": 600
+  },
+  "fakes": [
+    { "name": "divides-first", "why": "Divides before it multiplies, so the fraction is dropped and the result is 0.", "fails": "matches-goal" },
+    { "name": "flips-the-share", "why": "Divides withA by both, so it works out the wrong share.", "fails": "matches-goal" }
+  ]
+}

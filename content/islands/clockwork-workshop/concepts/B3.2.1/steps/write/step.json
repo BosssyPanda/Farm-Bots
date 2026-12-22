@@ -1,0 +1,59 @@
+{
+  "id": "B3.2.1/write",
+  "kind": "write",
+  "concept": "B3.2.1",
+  "title": "Override Output",
+  "wrapper": "none",
+  "goal": "The method output in Press should return the superclass's output plus 10 more for each hour. For power 4 and 3 hours it returns 4 * 3 + 10 * 3 = 42. Write the 1 line.",
+  "hints": [
+    "super.output(hours) runs the output that Press inherits from its superclass. It works out power * hours. Your line returns that value plus something more.",
+    "Return super.output(hours), then add 10 for each hour: 10 * hours. Join them with +, as the Press in the Predict step did with hours.",
+    "return ________.output(hours) + ________ * hours;"
+  ],
+  "features": [],
+  "maxLines": 3,
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "made",
+      "params": [
+        "int",
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int",
+          "min": 1,
+          "max": 9
+        },
+        {
+          "kind": "int",
+          "min": 2,
+          "max": 20
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  },
+  "fakes": [
+    {
+      "name": "skips-super",
+      "why": "Returns only 10 * hours, so the inherited output is lost.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "adds-ten-once",
+      "why": "Adds a flat 10, not 10 for each hour, so it is wrong for 2 hours or more.",
+      "fails": "matches-goal"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "id": "B2.4.5/watch",
+  "kind": "watch",
+  "concept": "B2.4.5",
+  "title": "A Method Calls Itself",
+  "wrapper": "none",
+  "goal": "Watch Bossy. walk is a recursive method: a method that calls itself. A call with steps left moves 1 tile, then calls walk with 1 step fewer. At 0 steps the base case plants wheat and the calls stop.",
+  "field": {
+    "width": 6,
+    "height": 1
+  }
+}

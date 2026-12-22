@@ -1,0 +1,12 @@
+{
+  "id": "A1.3.7/watch",
+  "kind": "watch",
+  "concept": "A1.3.7",
+  "title": "A Thermostat Is a Loop",
+  "wrapper": "none",
+  "goal": "Watch Bossy. Bossy starts on (0, 0). Each tile is 1 hour. When the reading is below the threshold, 18, the heater turns on: Bossy plants wheat.",
+  "field": {
+    "width": 5,
+    "height": 1
+  }
+}

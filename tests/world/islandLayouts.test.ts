@@ -29,8 +29,8 @@ import { LANDMARK_FOOTPRINTS as WINDMILLS } from "@/components/world/islands/win
 /** The 8 new islands (brief step 4). Home Farm's own layout test is homeFarmLayout.test.ts. */
 const NEW_ISLANDS: ReadonlyArray<readonly [string, ReadonlyArray<Footprint>]> = [
   ["market-town", MARKET],
-  ["harbor-warehouse", HARBOR],
   ["clockwork-workshop", WORKSHOP],
+  ["harbor-warehouse", HARBOR],
   ["archive-tower", ARCHIVE],
   ["signal-lighthouse", LIGHTHOUSE],
   ["windmill-works", WINDMILLS],

@@ -1,0 +1,78 @@
+{
+  "id": "B4.1.2/fill",
+  "kind": "fill",
+  "concept": "B4.1.2",
+  "title": "Count the Nodes",
+  "wrapper": "none",
+  "goal": "The method length counts the nodes in a linked list. The loop traverses the list from head and stops after the last node. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "length",
+    "params": [
+      "int[]"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        3,
+        8,
+        2,
+        6
+      ]
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "null"
+      ],
+      "wrong": [
+        {
+          "form": "0",
+          "reason": "0 is a number, not a reference. The test needs the word for a reference that refers to no node."
+        },
+        {
+          "form": "head",
+          "reason": "head refers to the first node, so the loop would stop at once. Use the word for no node."
+        }
+      ],
+      "otherwise": "The loop stops when current refers to no node. Type the word for that."
+    },
+    {
+      "accepted": [
+        "count + 1",
+        "1 + count"
+      ],
+      "wrong": [
+        {
+          "form": "count",
+          "reason": "That never changes count. Add 1 to the old value of count."
+        },
+        {
+          "form": "1",
+          "reason": "That sets count to 1 on every pass. Add 1 to the old value of count instead."
+        }
+      ],
+      "otherwise": "Each pass counts 1 more node. Type count plus 1."
+    },
+    {
+      "accepted": [
+        "next"
+      ],
+      "wrong": [
+        {
+          "form": "value",
+          "reason": "value is the number in a node. To move to the node after it, name the link instead."
+        },
+        {
+          "form": "prev",
+          "reason": "A Node has no prev. Its link to the next node has a different name: look in the Node file."
+        }
+      ],
+      "otherwise": "current must move to the node after it. Look in the Node file for the name of that link."
+    }
+  ]
+}

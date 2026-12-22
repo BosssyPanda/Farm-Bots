@@ -1,0 +1,73 @@
+{
+  "id": "A1.3.7/write",
+  "kind": "write",
+  "concept": "A1.3.7",
+  "title": "Write the Vent Rule",
+  "wrapper": "none",
+  "goal": "A vent that is open (lastMode 2) must stay open while the temperature is above 22. Write the if block, 3 lines at most, that returns 2 for it.",
+  "hints": [
+    "The vent rule mirrors the heater rule above it. Look at how the heater rule tests lastMode and the temperature together.",
+    "Test lastMode == 2 and temperature > 22 together with &&. Inside the braces, return 2. The heater rule has the same shape, with the signs flipped.",
+    "if (lastMode == ________ && temperature ________ 22) {\n    return ________;\n}"
+  ],
+  "maxLines": 3,
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "mode",
+      "params": [
+        "int",
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int",
+          "min": 24,
+          "max": 24
+        },
+        {
+          "kind": "int",
+          "min": 2,
+          "max": 2
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600,
+    "pinned": {
+      "1": {
+        "args": [
+          24,
+          0
+        ]
+      },
+      "2": {
+        "args": [
+          22,
+          2
+        ]
+      }
+    }
+  },
+  "fakes": [
+    {
+      "name": "wrong-sign",
+      "why": "Tests temperature < 22, so an open vent closes while the greenhouse is still hot.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "forgets-last-mode",
+      "why": "Leaves out lastMode, so the vent opens at 24 even when it was not open before.",
+      "fails": "matches-goal"
+    }
+  ]
+}

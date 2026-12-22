@@ -1,0 +1,65 @@
+{
+  "id": "B3.1.5/write",
+  "kind": "write",
+  "concept": "B3.1.5",
+  "title": "Trim the Drain",
+  "wrapper": "none",
+  "goal": "The tank starts with 8 litres. drain removes water but never more than the level. Write the if block, 3 lines at most, that trims a request over the level.",
+  "hints": [
+    "Look at the if block above the gap. Write the same shape for a removed that is over level.",
+    "Test removed against level. When removed is more than level, set removed to level.",
+    "if (removed ________ level) {\n    removed = ________;\n}"
+  ],
+  "features": [],
+  "maxLines": 3,
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "test",
+      "params": [
+        "int"
+      ],
+      "returns": "int[]",
+      "args": [
+        {
+          "kind": "int",
+          "min": 0,
+          "max": 20
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600,
+    "pinned": {
+      "1": {
+        "args": [
+          15
+        ]
+      },
+      "2": {
+        "args": [
+          3
+        ]
+      }
+    }
+  },
+  "fakes": [
+    {
+      "name": "flipped-test",
+      "why": "Tests with <, so a small request is raised to the level and the tank empties.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "sets-the-level",
+      "why": "Changes the attribute level instead of removed, so the request is never trimmed.",
+      "fails": "matches-goal"
+    }
+  ]
+}

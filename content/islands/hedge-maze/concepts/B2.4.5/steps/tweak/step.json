@@ -1,0 +1,40 @@
+{
+  "id": "B2.4.5/tweak",
+  "kind": "tweak",
+  "concept": "B2.4.5",
+  "title": "Change the Base Case",
+  "wrapper": "none",
+  "goal": "Bossy starts on (0, 0). This code plants corn on (7, 0), because the base case returns 1. Change 1 number so the corn lands on (6, 0).",
+  "hints": [
+    "Look at the number the base case returns. Every call above it adds its own n to that number."
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "run": true
+    },
+    "plot": {
+      "width": [
+        9,
+        11
+      ],
+      "height": [
+        1,
+        2
+      ]
+    },
+    "tickLimit": 600
+  },
+  "fakes": [
+    {
+      "name": "returns-two",
+      "why": "The base case returns 2, so every answer is 1 too big again and the corn lands on (8, 0).",
+      "fails": "matches-goal"
+    }
+  ]
+}

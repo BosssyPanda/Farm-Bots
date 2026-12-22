@@ -1,0 +1,43 @@
+{
+  "id": "B3.2.4/write",
+  "kind": "write",
+  "concept": "B3.2.4",
+  "title": "Write the Constructor",
+  "wrapper": "none",
+  "goal": "Write 2 constructor lines: for aggregation, keep the drone handed in; for composition, build the Loader's own Meter. Both Loaders must move Bossy 2 tiles east.",
+  "hints": [
+    "The constructor gets 1 parameter, drone. One field must hold that same drone. The other field, meter, needs a new Meter built inside the constructor.",
+    "Line 1 stores the parameter in the field: this.drone = drone. Line 2 builds the part with new, as the Watch step did.",
+    "this.drone = ________;\nthis.meter = ________ Meter();"
+  ],
+  "features": [],
+  "maxLines": 3,
+  "compare": {
+    "ops": "equal",
+    "position": true,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "run": true
+    },
+    "plot": {
+      "width": [
+        5,
+        8
+      ],
+      "height": [
+        1,
+        2
+      ]
+    },
+    "tickLimit": 600
+  },
+  "fakes": [
+    {
+      "name": "builds-its-own-drone",
+      "why": "Builds a drone with new, but Drone is an interface and the Loader must keep the one handed in, so it does not compile.",
+      "fails": "compile"
+    }
+  ]
+}

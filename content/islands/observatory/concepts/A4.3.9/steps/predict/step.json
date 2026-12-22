@@ -1,0 +1,41 @@
+{
+  "id": "A4.3.9/predict",
+  "kind": "predict",
+  "concept": "A4.3.9",
+  "title": "Size the Feature Map",
+  "wrapper": "strategy-body",
+  "goal": "This code makes a field of 4 rows and 5 columns, a kernel of 3 rows and 3 columns, and a feature map.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "question": {
+    "text": "How many cells does the feature map hold?",
+    "form": "choices",
+    "measure": {
+      "kind": "watch",
+      "name": "cells"
+    },
+    "choices": [
+      {
+        "text": "20",
+        "value": 20,
+        "slip": "That is the field's own size, 4 * 5. The kernel stays inside the edges, so the map is smaller."
+      },
+      {
+        "text": "9",
+        "value": 9,
+        "slip": "That is the kernel's size, 3 * 3. Count the rows and columns of the map, not the kernel."
+      },
+      {
+        "text": "2",
+        "value": 2,
+        "slip": "That leaves out the + 1. Rows and columns are both field size - kernel size + 1."
+      },
+      {
+        "text": "6",
+        "value": 6
+      }
+    ]
+  }
+}

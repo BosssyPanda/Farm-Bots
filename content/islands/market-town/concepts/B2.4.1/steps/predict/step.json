@@ -1,0 +1,41 @@
+{
+  "id": "B2.4.1/predict",
+  "kind": "predict",
+  "concept": "B2.4.1",
+  "title": "Count the Turns",
+  "wrapper": "strategy-body",
+  "goal": "This loop starts with 20 items and halves them on each turn. The variable steps counts the turns.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "question": {
+    "text": "What does steps hold at the end?",
+    "form": "choices",
+    "measure": {
+      "kind": "watch",
+      "name": "steps"
+    },
+    "choices": [
+      {
+        "text": "10",
+        "value": 10,
+        "slip": "10 is the value of items after the first turn. steps counts the turns, so count how many turns run until items is 0."
+      },
+      {
+        "text": "5",
+        "value": 5
+      },
+      {
+        "text": "4",
+        "value": 4,
+        "slip": "That misses the last turn. When items is 1, the loop still runs once, and 1 / 2 is 0. Count that turn too."
+      },
+      {
+        "text": "20",
+        "value": 20,
+        "slip": "20 is what a scan of all 20 items makes. This loop halves items each turn, so it needs far fewer turns. Count them."
+      }
+    ]
+  }
+}

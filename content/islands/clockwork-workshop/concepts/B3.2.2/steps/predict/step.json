@@ -1,0 +1,50 @@
+{
+  "id": "B3.2.2/predict",
+  "kind": "predict",
+  "concept": "B3.2.2",
+  "title": "Which Work Runs?",
+  "wrapper": "none",
+  "goal": "The farm calls the method total with 6 minutes. The rack has the type Tool[] and holds a Hammer and a Saw.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "total",
+    "params": [
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      6
+    ]
+  },
+  "question": {
+    "text": "What does total(6) return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "14",
+        "value": 14
+      },
+      {
+        "text": "8",
+        "value": 8,
+        "slip": "That runs Tool's work on the Hammer, which gives 6. Java runs the real object's version: the Hammer's work doubles minutes."
+      },
+      {
+        "text": "18",
+        "value": 18,
+        "slip": "That runs Tool's work on the Saw, which gives 6. The real object is a Saw, so its own work runs: minutes / 3."
+      },
+      {
+        "text": "12",
+        "value": 12,
+        "slip": "That is the Hammer's work alone. The method also adds the Saw's work: minutes / 3."
+      }
+    ]
+  }
+}

@@ -15,8 +15,8 @@ You write real Java 17 to run **Bossy**, a confident-foreman panda with a drone-
 |---|---|---|---|---|---|
 | 1 | Home Farm (hub) | "Fields won't plant themselves." | Specs and flowcharts, variables, strings, exceptions, debugging, selection, loops, methods | SL | M2 |
 | 2 | Market Town | "Stalls are chaos. Sort them." | Arrays, ArrayList, Big-O, linear and binary search, bubble and selection sort | SL | M3 |
-| 3 | Harbor Warehouse | "Crates in, crates out." | Stacks, queues; HL: linked lists, BST, sets, hash maps | SL + HL wing | M4, M12 |
-| 4 | Clockwork Workshop | "Machines need blueprints." | Classes, UML, encapsulation; HL: inheritance, polymorphism, design patterns | SL + HL wing | M5, M11 |
+| 3 | Clockwork Workshop | "Machines need blueprints." | Classes, UML, encapsulation; HL: inheritance, polymorphism, design patterns | SL + HL wing | M5, M11 |
+| 4 | Harbor Warehouse | "Crates in, crates out." | Stacks, queues; HL: linked lists, BST, sets, hash maps | SL + HL wing | M4, M12 |
 | 5 | Archive Tower | "Every harvest gets recorded." | File I/O, database design, SQL; HL: aggregates, views, transactions | SL + HL wing | M6, M13 |
 | 6 | Signal Lighthouse | "Talk to ships in ones and zeros." | Binary and hex, logic gates, truth tables, K-maps | SL | M7 |
 | 7 | Windmill Works | "Keep the mill turning." | Run-length encoding, scheduling, encryption; HL: control loops, SQL injection and XSS, input validation | SL + HL wing | M8, M14 |
@@ -67,7 +67,7 @@ The v1 code today runs Next.js 15, three 0.184, Motion 12, GSAP 3 and `@monaco-e
 | M0 | Relocate out of iCloud, JDK 17, baseline, docs | Done: approved 2026-12-06 (the Blender bridge start is pending) |
 | M1 | Foundation: sealed engine, Sandbox execution, hidden tests, saves; fix the known bugs | In progress: spikes done; engine module, run mode, Gate, hidden-test harness and the content platform built, with all 33 v1 objectives ported onto hidden tests; contract v2, runner selection and objective runs; SaveV2 and the progress reducer; the RunController and client save store; the SandboxRunner on golden snapshot G; route hardening (steps 1-10 of 12; step 11 moved to M2). Universe plan v2: U1 done (save schema 3 with the island chain, XP, streak and coins reducers; `run.ops` for personal bests); 85 first-pass challenges in (2026-12-13); U2 stage 1 done (the lesson-step format); stages 2 and 3 wait for the allowance reset on 2026-12-18 (user ruling 2026-12-13: play lane first) |
 | M2 | Home Farm slice: new 3D world, Bossy, cockpit, screens, 20 objectives | In progress: the art and play lanes started 2026-12-07, while M1 finishes. Since 2026-12-08 the first full pass replaces the slice order (below) |
-| M3-M8 | SL islands: Market Town, Harbor Warehouse, Clockwork Workshop, Archive Tower, Signal Lighthouse, Windmill Works | Planned |
+| M3-M8 | SL islands: Market Town, Harbor Warehouse, Clockwork Workshop (M4 and M5 keep their numbers; players meet Clockwork Workshop first since 2026-12-22), Archive Tower, Signal Lighthouse, Windmill Works | Planned |
 | M9 | SL gate: four-layer check, then the production ask | Planned |
 | M10-M15 | HL: Hedge Maze, the Workshop, Harbor, Archive and Windmill wings, Observatory | Planned |
 | M16 | Final four-layer check, then the production ask | Planned |

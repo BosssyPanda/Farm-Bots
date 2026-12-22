@@ -3,7 +3,7 @@
 Scope table of the challenges lane (branch `claude/content-challenges-b6747d`, cut from `m1-foundation` at 65bbccf). The first full pass gives each of the 77 in-scope IB understandings a lesson and one challenge graded by hidden random tests (user ruling 2026-12-08, AGENTS.md §2 "Breadth-first"). This file says, code by code, which challenge covers it, or what must exist first.
 
 - Concept wording is ours, written from transcription 1 of [content/ib/SOURCES.md](../../content/ib/SOURCES.md) (read 2026-12-13). `content/ib/syllabus.ts` does not exist yet; when it lands it wins.
-- Island placement follows AGENTS.md §3 and the universe brief v2 §4 and §8.2 (approved by the founder as the plan on 2026-12-13; its XP and coin numbers wait for the balance check and are not used here).
+- Island placement follows AGENTS.md §3 and the universe brief v2 §4 and §8.2 (approved by the founder as the plan on 2026-12-13; its XP and coin numbers wait for the balance check and are not used here). Since 2026-12-22 (AGENTS.md §2 "Island order") Clockwork Workshop is island 3 and Harbor Warehouse island 4; the island tables below follow that order.
 - **Class A:** can be authored and verified today with the engine and harness on this branch: the harness calls a method of the player's `Strategy` with random arguments and judges what it returns (`"wrapper": "none"`), or the challenge uses only farm API that exists.
 - **Class B:** needs engine, harness or runtime work first; the exact need is in "Class B needs" below.
 - **Status** is `existing` (an objective ported in M1 covers it), `verified` (written, blind-solved, reviewed, and passing `content:lint` and `content:verify`; output under `proof/content-first-pass/`) or `blocked` (class B). All 52 class A challenges are `verified` as of 2026-12-13; the lane is parked after that by the founder's pace ruling of the same day.
@@ -14,8 +14,8 @@ Scope table of the challenges lane (branch `claude/content-challenges-b6747d`, c
 |---|---|---|---|---|
 | Home Farm | 12 | 6 | 6 | 0 |
 | Market Town | 5 | 3 | 2 | 0 |
-| Harbor Warehouse | 8 | 0 | 8 | 0 |
 | Clockwork Workshop | 10 | 0 | 10 | 0 |
+| Harbor Warehouse | 8 | 0 | 8 | 0 |
 | Archive Tower | 15 | 0 | 0 | 15 |
 | Signal Lighthouse | 5 | 0 | 5 | 0 |
 | Windmill Works | 7 | 0 | 7 | 0 |
@@ -52,19 +52,6 @@ The six new Home Farm challenges are the "thinking topics" (founder rulings 2026
 | B2.4.2 | Linear and binary search | `find-the-crop`, `fast-market` | – | – | – | existing |
 | B2.4.3 | Bubble sort and selection sort | `tidy-the-stalls`, `pick-the-best` | – | – | – | existing |
 
-## Harbor Warehouse (8: 2 SL + 6 HL)
-
-| Code | Concept (our words) | Class | Gate challenge | The player writes | Status |
-|---|---|---|---|---|---|
-| B2.2.3 | Stack: last in, first out (push, pop, peek, isEmpty) | A | `crate-stacker` | A stack by hand on an array: `loaded(moves)` and `top(moves)` | verified |
-| B2.2.4 | Queue: first in, first out (enqueue, dequeue, front, isEmpty) | A | `dock-queue` | A queue by hand on an array: `served(events)` and `nextUp(events)` | verified |
-| B4.1.1 | Abstract data types: operations described without their implementation | A | `crate-bag` | Class `CrateBag` (add, remove, count, size) behind a fixed driver; the inside is the player's choice | verified |
-| B4.1.2 | Evaluate linked lists against other structures | A | `chain-of-crates` | Class `Chain` on a given `Node`: addFirst, addLast, remove, indexOf by relinking | verified |
-| B4.1.3 | Build and use singly, doubly and circular linked lists | A | `crate-carousel` | Class `Ring` on a given `DNode` (prev and next): insertAfter, remove, step both ways round a circular list | verified |
-| B4.1.4 | Binary search trees: insert, search, delete, traverse | A | `crate-ledger` | Class `CrateTree` on a given `TreeNode`: insert, contains, remove (leaf, one child, two children) | verified |
-| B4.1.5 | Sets as an ADT: union, intersection, difference, subset | A | `manifest-match` | `shared`, `either`, `onlyFirst`, `covers` on two crate lists with `HashSet`; unlocks `java.hashset` | verified |
-| B4.1.6 | Hash tables: hashing, collisions, HashMap and HashSet | A | `pigeonhole-prices` | `bucket(label, buckets)` (a hash function by hand) and `orderTotal(names, prices, order)` with `HashMap`; unlocks `java.hashmap` | verified |
-
 ## Clockwork Workshop (10: 5 SL + 5 HL)
 
 Every Workshop challenge is several files: a fixed driver `Strategy.java` (listed in `readOnly`) that the harness calls, and the player's class files.
@@ -81,6 +68,19 @@ Every Workshop challenge is several files: a fixed driver `Strategy.java` (liste
 | B3.2.3 | Abstraction and abstract classes | A | `panel-shop` | Abstract `Panel` with abstract `area()` and a shared `paintCost()`; `RectPanel`, `SquarePanel` | verified |
 | B3.2.4 | Composition and aggregation | A | `shared-depot` | `Loader` owns its own `Meter` (composition) and draws on one shared `Depot` (aggregation) | verified |
 | B3.2.5 | Design patterns: singleton, factory, observer | A | `pattern-bench` | `Registry` (singleton), `GadgetFactory` (factory), `Bell` (observer) | verified |
+
+## Harbor Warehouse (8: 2 SL + 6 HL)
+
+| Code | Concept (our words) | Class | Gate challenge | The player writes | Status |
+|---|---|---|---|---|---|
+| B2.2.3 | Stack: last in, first out (push, pop, peek, isEmpty) | A | `crate-stacker` | A stack by hand on an array: `loaded(moves)` and `top(moves)` | verified |
+| B2.2.4 | Queue: first in, first out (enqueue, dequeue, front, isEmpty) | A | `dock-queue` | A queue by hand on an array: `served(events)` and `nextUp(events)` | verified |
+| B4.1.1 | Abstract data types: operations described without their implementation | A | `crate-bag` | Class `CrateBag` (add, remove, count, size) behind a fixed driver; the inside is the player's choice | verified |
+| B4.1.2 | Evaluate linked lists against other structures | A | `chain-of-crates` | Class `Chain` on a given `Node`: addFirst, addLast, remove, indexOf by relinking | verified |
+| B4.1.3 | Build and use singly, doubly and circular linked lists | A | `crate-carousel` | Class `Ring` on a given `DNode` (prev and next): insertAfter, remove, step both ways round a circular list | verified |
+| B4.1.4 | Binary search trees: insert, search, delete, traverse | A | `crate-ledger` | Class `CrateTree` on a given `TreeNode`: insert, contains, remove (leaf, one child, two children) | verified |
+| B4.1.5 | Sets as an ADT: union, intersection, difference, subset | A | `manifest-match` | `shared`, `either`, `onlyFirst`, `covers` on two crate lists with `HashSet`; unlocks `java.hashset` | verified |
+| B4.1.6 | Hash tables: hashing, collisions, HashMap and HashSet | A | `pigeonhole-prices` | `bucket(label, buckets)` (a hash function by hand) and `orderTotal(names, prices, order)` with `HashMap`; unlocks `java.hashmap` | verified |
 
 ## Archive Tower (15: 12 SL + 3 HL)
 
@@ -213,7 +213,7 @@ Not blockers for class A, but found on the way:
 
 New challenges are appended to the end of each island's `objectives` list (coordinator ruling 2026-12-13; the six Home Farm thinking topics come "after the coding basics", founder ruling the same day). Every new concept has one challenge, so it is that concept's gate from the start. Feature unlocks added: `java.arraylist` (`growing-list`), `java.hashset` (`manifest-match`) and `java.hashmap` (`pigeonhole-prices`), in that order, because `HashMap.keySet()` returns a `Set`.
 
-Order of the new entries inside each island: Home Farm `safe-reading`, `bug-hunt`, `field-setup`, `hay-pyramid`, `follow-the-chart`, `test-the-packer`; Market Town `growing-list`, `count-the-steps`; Harbor Warehouse `crate-stacker`, `dock-queue`, `crate-bag`, `chain-of-crates`, `crate-carousel`, `crate-ledger`, `manifest-match`, `pigeonhole-prices`; Clockwork Workshop `wind-up-carts`, `assembly-bench`, `blueprint-gear`, `serial-numbers`, `pressure-tank`, `machine-family`, `tool-rack`, `panel-shop`, `shared-depot`, `pattern-bench`; Signal Lighthouse, Windmill Works and Observatory in the order of their tables above; Hedge Maze `hedge-cutter` last.
+Order of the new entries inside each island: Home Farm `safe-reading`, `bug-hunt`, `field-setup`, `hay-pyramid`, `follow-the-chart`, `test-the-packer`; Market Town `growing-list`, `count-the-steps`; Clockwork Workshop `wind-up-carts`, `assembly-bench`, `blueprint-gear`, `serial-numbers`, `pressure-tank`, `machine-family`, `tool-rack`, `panel-shop`, `shared-depot`, `pattern-bench`; Harbor Warehouse `crate-stacker`, `dock-queue`, `crate-bag`, `chain-of-crates`, `crate-carousel`, `crate-ledger`, `manifest-match`, `pigeonhole-prices`; Signal Lighthouse, Windmill Works and Observatory in the order of their tables above; Hedge Maze `hedge-cutter` last.
 
 ### Gate order of existing entries (founder ruling 2026-12-13: the gate is the challenge the lesson teaches)
 

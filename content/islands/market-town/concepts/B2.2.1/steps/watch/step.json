@@ -1,0 +1,12 @@
+{
+  "id": "B2.2.1/watch",
+  "kind": "watch",
+  "concept": "B2.2.1",
+  "title": "A List Grows",
+  "wrapper": "none",
+  "goal": "Watch Bossy plant 4 tiles, starting on (0, 0). The list crates starts empty and grows by 1 element on each run of the loop. An array could not grow like this.",
+  "field": {
+    "width": 6,
+    "height": 1
+  }
+}

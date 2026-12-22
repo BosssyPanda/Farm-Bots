@@ -1,0 +1,50 @@
+{
+  "id": "A1.2.1/predict",
+  "kind": "predict",
+  "concept": "A1.2.1",
+  "title": "Read the Bits",
+  "wrapper": "none",
+  "goal": "The farm calls fromBinary with the String 1011. charAt(i) reads the character at index i, counting from 0. Subtracting '0' turns the character into its number.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "fromBinary",
+    "params": [
+      "String"
+    ],
+    "returns": "int",
+    "args": [
+      "1011"
+    ]
+  },
+  "question": {
+    "text": "What does fromBinary return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "13",
+        "value": 13,
+        "slip": "That gives the left bit the value 1. The right bit is worth 1, and here the left bit is worth 8."
+      },
+      {
+        "text": "11",
+        "value": 11
+      },
+      {
+        "text": "22",
+        "value": 22,
+        "slip": "That adds the bit before doubling. The line doubles total first, then adds the bit."
+      },
+      {
+        "text": "15",
+        "value": 15,
+        "slip": "That adds every place value. Trace total pass by pass: a 0 bit adds nothing."
+      }
+    ]
+  }
+}

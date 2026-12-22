@@ -1,0 +1,49 @@
+{
+  "id": "A1.1.8/tweak",
+  "kind": "tweak",
+  "concept": "A1.1.8",
+  "title": "Read a Two-Digit Length",
+  "wrapper": "none",
+  "goal": "The method expand undoes run-length encoding: expand(\"12W\") should return 12 W letters, but it returns only 3: WWW. Change 1 number so a length with 2 digits is read right.",
+  "hints": [
+    "Read the digits of 12 one at a time. After the digit 1, count holds 1. Reading the digit 2 must make count 12. What must count be multiplied by first?"
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "expand",
+      "params": [
+        "String"
+      ],
+      "returns": "String",
+      "args": [
+        {
+          "kind": "String",
+          "pool": [
+            "12W",
+            "3C11P",
+            "10B2W",
+            "2C13W"
+          ]
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  },
+  "fakes": [
+    {
+      "name": "doubles",
+      "why": "Multiplies by 2, so the length 12 is read as 4.",
+      "fails": "matches-goal"
+    }
+  ]
+}

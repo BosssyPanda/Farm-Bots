@@ -1,0 +1,35 @@
+{
+  "id": "B4.1.1/fill",
+  "kind": "fill",
+  "concept": "B4.1.1",
+  "title": "Count with a List",
+  "wrapper": "none",
+  "goal": "Bag keeps its crates in a list again. count returns how many crates carry the label. The loop reads each index in turn. Fill the blanks.",
+  "field": { "width": 5, "height": 1 },
+  "call": { "method": "check", "params": [], "returns": "int", "args": [] },
+  "blanks": [
+    {
+      "accepted": ["get"],
+      "wrong": [
+        { "form": "size", "reason": "size() takes no index. To read the element at index i, use the ArrayList method named in the first step's comment." },
+        { "form": "add", "reason": "add puts a label in. To read the label at index i, use the ArrayList method named in the first step's comment." }
+      ],
+      "otherwise": "Read the label at index i with the ArrayList method named in the first step's comment. Type its name."
+    },
+    {
+      "accepted": ["label"],
+      "wrong": [
+        { "form": "i", "reason": "i is an index, not a label. Compare with the label that was given to count: look at the brackets of count." }
+      ],
+      "otherwise": "Compare the crate's label with the label that was given to count. Look at the name in count's brackets."
+    },
+    {
+      "accepted": ["found + 1", "1 + found"],
+      "wrong": [
+        { "form": "found", "reason": "That never changes found, so the count stays 0. Add 1 to the old value of found." },
+        { "form": "1", "reason": "That sets found to 1 on every match. Add 1 to the old value of found instead." }
+      ],
+      "otherwise": "Each match adds 1 crate to the count. Type found plus 1, the way sum grew in an earlier loop."
+    }
+  ]
+}

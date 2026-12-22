@@ -1,0 +1,21 @@
+{
+  "id": "B4.1.5/predict",
+  "kind": "predict",
+  "concept": "B4.1.5",
+  "title": "Add Labels to a Set",
+  "wrapper": "none",
+  "goal": "The farm calls the method kinds with the labels 2, 5, 2, 7 and 5, in that order. The loop adds each label to a set.",
+  "field": { "width": 5, "height": 1 },
+  "call": { "method": "kinds", "params": ["int[]"], "returns": "int", "args": [[2, 5, 2, 7, 5]] },
+  "question": {
+    "text": "What does kinds return?",
+    "form": "choices",
+    "measure": { "kind": "returns" },
+    "choices": [
+      { "text": "5", "value": 5, "slip": "That is the length of the list. A set holds each value once, so repeated labels do not count again." },
+      { "text": "3", "value": 3 },
+      { "text": "2", "value": 2, "slip": "That is how many labels repeat, 2 and 5. size counts every different label, repeated or not." },
+      { "text": "4", "value": 4, "slip": "That drops only 1 repeat. The labels 2 and 5 both appear twice, so 2 entries are repeats." }
+    ]
+  }
+}

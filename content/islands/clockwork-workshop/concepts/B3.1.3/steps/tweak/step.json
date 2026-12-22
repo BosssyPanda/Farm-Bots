@@ -1,0 +1,50 @@
+{
+  "id": "B3.1.3/tweak",
+  "kind": "tweak",
+  "concept": "B3.1.3",
+  "title": "Copy the Count",
+  "wrapper": "none",
+  "goal": "Each robot's serial number is the count after it is built: the 3rd robot gets 3. Change the highlighted number to a variable, so serial copies the count.",
+  "hints": [
+    "The line above adds 1 to a static variable. The serial of each robot must copy the value of that variable. Look at its name."
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "last",
+      "params": [
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int",
+          "min": 3,
+          "max": 9
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  },
+  "fakes": [
+    {
+      "name": "always-two",
+      "why": "Gives every robot serial 2, so the serials do not follow the count.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "copies-itself",
+      "why": "serial = serial copies the attribute onto itself, so every serial stays 0.",
+      "fails": "matches-goal"
+    }
+  ]
+}

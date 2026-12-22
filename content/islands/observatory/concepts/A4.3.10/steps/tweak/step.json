@@ -1,0 +1,53 @@
+{
+  "id": "A4.3.10/tweak",
+  "kind": "tweak",
+  "concept": "A4.3.10",
+  "title": "Square the Miss",
+  "wrapper": "none",
+  "goal": "The method error returns the squared error: each miss multiplied by itself, then added up. error({10, 20}, {12, 17}) is 13. Change 1 sign so each miss is squared.",
+  "hints": [
+    "Look at the line that changes total. Try a miss of 3 by hand. A squared miss of 3 is 9. Which sign takes 3 and 3 to 9?"
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "error",
+      "params": [
+        "int[]",
+        "int[]"
+      ],
+      "returns": "long",
+      "args": [
+        {
+          "kind": "int[]",
+          "length": 5,
+          "min": 0,
+          "max": 100
+        },
+        {
+          "kind": "int[]",
+          "length": 5,
+          "min": 0,
+          "max": 100
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  },
+  "fakes": [
+    {
+      "name": "minus",
+      "why": "Subtracts the miss from itself, so every plot adds 0 and the error is always 0.",
+      "fails": "matches-goal"
+    }
+  ]
+}

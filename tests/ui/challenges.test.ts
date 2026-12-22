@@ -36,7 +36,7 @@ function testCatalog(): Json {
     islands: [
       { id: "market-town", name: "Market Town", order: 2, challenges: [testChallenge("test-market-one", "run")] },
       { id: "home-farm", name: "Home Farm", order: 1, challenges: [testChallenge("test-farm-one", "run"), testChallenge("test-farm-two", "method"), testChallenge("test-farm-three", "run", "none")] },
-      { id: "harbor-warehouse", name: "Harbor Warehouse", order: 3, challenges: [] },
+      { id: "harbor-warehouse", name: "Harbor Warehouse", order: 4, challenges: [] },
     ],
   };
 }

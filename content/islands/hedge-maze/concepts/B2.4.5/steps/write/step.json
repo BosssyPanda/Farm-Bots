@@ -1,0 +1,65 @@
+{
+  "id": "B2.4.5/write",
+  "kind": "write",
+  "concept": "B2.4.5",
+  "title": "Write the Recursive Case",
+  "wrapper": "none",
+  "goal": "The method pow2 returns 2 multiplied by itself n times: pow2(3) is 8 and pow2(0) is 1. The base case is written. Write the 1 line for the recursive case.",
+  "hints": [
+    "pow2(3) is 2 * pow2(2), and pow2(2) is 2 * pow2(1). Each answer is 2 times the answer for the next smaller n.",
+    "Return 2, a times sign, then a call of pow2 with n - 1. The call gives the answer for the next smaller n.",
+    "return ________ * pow2(________);"
+  ],
+  "features": [],
+  "maxLines": 1,
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "pow2",
+      "params": [
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int",
+          "min": 0,
+          "max": 14
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600,
+    "pinned": {
+      "1": {
+        "args": [
+          5
+        ]
+      }
+    }
+  },
+  "fakes": [
+    {
+      "name": "adds-the-two",
+      "why": "Adds 2 to the smaller answer instead of multiplying, so pow2(5) returns 11, not 32.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "multiplies-by-n",
+      "why": "Multiplies by n, so it returns n! (1 * 2 * ... * n) instead of a power of 2.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "drops-the-two",
+      "why": "Returns the smaller answer unchanged, so every n gives 1.",
+      "fails": "matches-goal"
+    }
+  ]
+}

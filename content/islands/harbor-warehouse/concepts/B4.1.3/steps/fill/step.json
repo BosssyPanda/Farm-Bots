@@ -1,0 +1,60 @@
+{
+  "id": "B4.1.3/fill",
+  "kind": "fill",
+  "concept": "B4.1.3",
+  "title": "Insert in the Ring",
+  "wrapper": "none",
+  "goal": "insertAfter puts a new node between current and the node after it in a circular list. The first node added to an empty list links to itself. Fill the blanks so the other 3 links are right.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "check",
+    "params": [],
+    "returns": "int",
+    "args": []
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "current.next"
+      ],
+      "wrong": [
+        {
+          "form": "null",
+          "reason": "A ring has no null link. node.next must refer to the node that comes after the new node."
+        },
+        {
+          "form": "node",
+          "reason": "That points node at itself. node.next must refer to the node that comes after the new node."
+        }
+      ],
+      "otherwise": "node.next must refer to the node that now follows the new node. Which link of current leads to that node?"
+    },
+    {
+      "accepted": [
+        "node"
+      ],
+      "wrong": [
+        {
+          "form": "current",
+          "reason": "current is the node before the new node. The node after it must point back at the new node."
+        }
+      ],
+      "otherwise": "The old next node must point back at the new node. Type the name of the new node."
+    },
+    {
+      "accepted": [
+        "node"
+      ],
+      "wrong": [
+        {
+          "form": "current.next",
+          "reason": "current.next already refers to the old next node. It must now refer to the new node."
+        }
+      ],
+      "otherwise": "current.next must now refer to the new node. Type the name of the new node."
+    }
+  ]
+}

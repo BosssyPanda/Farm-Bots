@@ -1,0 +1,12 @@
+{
+  "id": "A1.2.2/watch",
+  "kind": "watch",
+  "concept": "A1.2.2",
+  "title": "Characters Are Numbers",
+  "wrapper": "strategy-body",
+  "goal": "Watch Bossy. The loop turns each character of Dog into its code number with (int), joins the codes with spaces, and turns each code back into a character with (char). Bossy plants 1 wheat per character.",
+  "field": {
+    "width": 6,
+    "height": 1
+  }
+}

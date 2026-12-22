@@ -1,0 +1,37 @@
+{
+  "id": "B4.1.5/write",
+  "kind": "write",
+  "concept": "B4.1.5",
+  "title": "Is the Order Covered?",
+  "wrapper": "none",
+  "goal": "The method covered returns true when every label in order is also in stock: order is a subset of stock. Write the if block, 3 lines at most, inside the loop. return false ends the method at once.",
+  "hints": [
+    "The loop gives you order[i], 1 label of the order. Ask the set held whether it holds that label.",
+    "Use if with ! (not) and contains. When held lacks the label, return false at once: the order is not covered.",
+    "if (!held.________(order[i])) {\n    return ________;\n}"
+  ],
+  "features": [],
+  "maxLines": 3,
+  "compare": { "ops": "equal", "position": false, "ticks": false },
+  "cases": {
+    "call": {
+      "method": "covered",
+      "params": ["int[]", "int[]"],
+      "returns": "boolean",
+      "args": [
+        { "kind": "int[]", "length": [8, 10], "min": 1, "max": 3 },
+        { "kind": "int[]", "length": [4, 6], "min": 4, "max": 6 }
+      ]
+    },
+    "plot": { "width": 5, "height": 1 },
+    "pinned": {
+      "1": { "args": [[1, 2, 3, 1, 2], [3, 3, 1]] },
+      "2": { "args": [[2, 4, 6, 8], [2, 4, 8, 9]] }
+    },
+    "tickLimit": 600
+  },
+  "fakes": [
+    { "name": "inverted-test", "why": "Returns false when held DOES hold the label, so a covered order gives false.", "fails": "matches-goal" },
+    { "name": "true-too-early", "why": "Returns true as soon as 1 label is held, before it has checked the rest of the order.", "fails": "matches-goal" }
+  ]
+}

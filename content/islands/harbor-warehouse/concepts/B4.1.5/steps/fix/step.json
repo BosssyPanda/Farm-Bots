@@ -1,0 +1,33 @@
+{
+  "id": "B4.1.5/fix",
+  "kind": "fix",
+  "concept": "B4.1.5",
+  "title": "Count Each Label Once",
+  "wrapper": "none",
+  "goal": "The method kinds returns how many different labels are on at least 1 of 2 lists: the union of 2 sets. The set all holds them. It has 1 bug. Find it and fix it. The 2 loops are correct.",
+  "symptom": "kinds returns too big a number whenever a label is on a list more than once.",
+  "hints": [
+    "Trace kinds with the lists 1, 1 and 1, 2. How many different labels are there? What does the return line give?",
+    "The return line adds the lengths of the 2 lists, and a length counts repeats. The set all already holds each label once. Return how many values it holds.",
+    "return ________.________();"
+  ],
+  "bugLines": [12],
+  "features": [],
+  "compare": { "ops": "equal", "position": false, "ticks": false },
+  "cases": {
+    "call": {
+      "method": "kinds",
+      "params": ["int[]", "int[]"],
+      "returns": "int",
+      "args": [
+        { "kind": "int[]", "length": [8, 10], "min": 1, "max": 4 },
+        { "kind": "int[]", "length": [8, 10], "min": 1, "max": 4 }
+      ]
+    },
+    "plot": { "width": 5, "height": 1 },
+    "tickLimit": 600
+  },
+  "fakes": [
+    { "name": "set-length", "why": "Asks the set for length, which a set does not have, so it does not compile.", "fails": "compile" }
+  ]
+}

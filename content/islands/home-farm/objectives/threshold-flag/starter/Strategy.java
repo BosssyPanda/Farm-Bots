@@ -3,6 +3,7 @@
 // (1, 0) range flag: moisture from 30 to 60.
 // (2, 0) cool flag: temperature not above 35.
 // Right now this raises all three. Decide each flag from the readings.
+// || means or. ! means not.
 int moisture = farm.moisture()[0];
 int temperature = farm.moisture()[1];
 drone.plant(Crop.WHEAT);

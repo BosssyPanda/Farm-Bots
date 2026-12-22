@@ -1,0 +1,65 @@
+{
+  "id": "A4.3.1/write",
+  "kind": "write",
+  "concept": "A4.3.1",
+  "title": "Predict the Harvest",
+  "wrapper": "none",
+  "goal": "The method predict gets the slope, the intercept and the rain of the next season. Write 1 line that returns the harvest the line gives: predict(2, 1, 10) is 21.",
+  "hints": [
+    "A method returns its answer with the word return. The line is harvest = slope * rain + intercept, and the next season's rain is nextRain.",
+    "Multiply slope by nextRain, add intercept, and return the result, all in 1 line.",
+    "return ________ * ________ + ________;"
+  ],
+  "features": [],
+  "maxLines": 1,
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "predict",
+      "params": [
+        "int",
+        "int",
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int",
+          "min": 1,
+          "max": 9
+        },
+        {
+          "kind": "int",
+          "min": 1,
+          "max": 9
+        },
+        {
+          "kind": "int",
+          "min": 1,
+          "max": 50
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  },
+  "fakes": [
+    {
+      "name": "adds-everything",
+      "why": "Adds the slope instead of multiplying it by the rain.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "forgets-the-intercept",
+      "why": "Returns only slope * nextRain, so the harvest at 0 rain is missing.",
+      "fails": "matches-goal"
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "id": "B3.1.4/write",
+  "kind": "write",
+  "concept": "B3.1.4",
+  "title": "Write a Constructor",
+  "wrapper": "none",
+  "goal": "A tractor built with only a name starts with 10 fuel. Write the 2 lines inside the second constructor: keep the name, then set the fuel.",
+  "hints": [
+    "Look at the first constructor. It stores the name with this.name = name. The second constructor receives only the name.",
+    "Store the name as the first constructor does. Then give the attribute fuel the number from the goal. No parameter holds the fuel.",
+    "this.name = ________;\nthis.fuel = ________;"
+  ],
+  "features": [],
+  "maxLines": 3,
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "test",
+      "params": [
+        "String"
+      ],
+      "returns": "String",
+      "args": [
+        {
+          "kind": "String",
+          "pool": [
+            "Red",
+            "Dot",
+            "Max",
+            "Ann",
+            "Joy"
+          ]
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  },
+  "fakes": [
+    {
+      "name": "name-set-to-itself",
+      "why": "Without this, name = name copies the parameter onto itself, so the attribute stays null.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "fuel-set-to-itself",
+      "why": "This constructor has no fuel parameter, so fuel is the attribute itself and stays 0.",
+      "fails": "matches-goal"
+    }
+  ]
+}

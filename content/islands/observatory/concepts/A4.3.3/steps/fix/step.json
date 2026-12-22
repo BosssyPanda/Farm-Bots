@@ -1,0 +1,35 @@
+{
+  "id": "A4.3.3/fix",
+  "kind": "fix",
+  "concept": "A4.3.3",
+  "title": "Accuracy Comes Out as 0.0",
+  "wrapper": "none",
+  "goal": "The method accuracy should return the share of all plots the model got right. It has 1 bug. Find it and fix it. The lines that set right and all are correct.",
+  "symptom": "accuracy(3, 2, 1, 2) returns 0.0. It should return 0.625.",
+  "hints": [
+    "Work it out by hand for accuracy(3, 2, 1, 2). right is 5 and all is 8. Then ask what Java gives for 5 / 8 when both are ints.",
+    "Dividing 2 ints drops the fraction. Turn 1 of the 2 numbers into a double before the division, with a cast. Put the cast in front of a variable.",
+    "The return line should look like this: return (________) right / all;"
+  ],
+  "bugLines": [7],
+  "features": [],
+  "compare": { "ops": "equal", "position": false, "ticks": false },
+  "cases": {
+    "call": {
+      "method": "accuracy",
+      "params": ["int", "int", "int", "int"],
+      "returns": "double",
+      "args": [
+        { "kind": "int", "min": 1, "max": 20 },
+        { "kind": "int", "min": 0, "max": 20 },
+        { "kind": "int", "min": 1, "max": 20 },
+        { "kind": "int", "min": 1, "max": 20 }
+      ]
+    },
+    "plot": { "width": 5, "height": 1 },
+    "tickLimit": 600
+  },
+  "fakes": [
+    { "name": "casts-too-late", "why": "Casts after the division, so the fraction is already dropped and the result is still 0.0.", "fails": "matches-goal" }
+  ]
+}

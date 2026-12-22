@@ -1,0 +1,50 @@
+{
+  "id": "B3.2.1/predict",
+  "kind": "predict",
+  "concept": "B3.2.1",
+  "title": "Which Output Runs?",
+  "wrapper": "none",
+  "goal": "The farm calls the method made with 3 hours. The Press has power 2 and overrides output.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "made",
+    "params": [
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      3
+    ]
+  },
+  "question": {
+    "text": "What does made(3) return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "6",
+        "value": 6,
+        "slip": "That is Machine's output, 2 * 3. Press overrides output, so its own version runs and adds more."
+      },
+      {
+        "text": "3",
+        "value": 3,
+        "slip": "That is only the hours the Press adds. The override first runs super.output(hours), then adds."
+      },
+      {
+        "text": "9",
+        "value": 9
+      },
+      {
+        "text": "12",
+        "value": 12,
+        "slip": "That counts the inherited output twice. The override calls super.output(hours) once, then adds hours."
+      }
+    ]
+  }
+}

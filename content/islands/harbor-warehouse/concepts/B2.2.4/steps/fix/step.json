@@ -1,0 +1,76 @@
+{
+  "id": "B2.2.4/fix",
+  "kind": "fix",
+  "concept": "B2.2.4",
+  "title": "Move the Right Index",
+  "wrapper": "none",
+  "goal": "In events, 1 to 99 enqueues that boat and a 0 dequeues the front boat. A 0 on an empty queue does nothing. howMany counts the boats dequeued. It has 1 bug. The else block is correct.",
+  "symptom": "The method counts too many boats served.",
+  "hints": [
+    "Trace events 5, 0, 0. After the first 0 serves boat 5, the queue is empty. Which index should have moved: head or tail?",
+    "A dequeue serves the front boat, so it moves head. Only an enqueue moves tail. Line 10 moves the wrong index.",
+    "________ = ________ + 1;"
+  ],
+  "bugLines": [
+    10
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "howMany",
+      "params": [
+        "int[]"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int[]",
+          "length": [
+            4,
+            10
+          ],
+          "min": 0,
+          "max": 3
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600,
+    "pinned": {
+      "1": {
+        "args": [
+          [
+            5,
+            0,
+            0
+          ]
+        ]
+      },
+      "2": {
+        "args": [
+          [
+            0,
+            4,
+            0,
+            0
+          ]
+        ]
+      }
+    }
+  },
+  "fakes": [
+    {
+      "name": "moves-head-back",
+      "why": "Takes 1 off head instead of adding 1, so head moves the wrong way and the queue never looks empty.",
+      "fails": "matches-goal"
+    }
+  ]
+}

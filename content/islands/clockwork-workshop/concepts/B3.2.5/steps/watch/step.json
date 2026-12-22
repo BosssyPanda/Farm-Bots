@@ -1,0 +1,12 @@
+{
+  "id": "B3.2.5/watch",
+  "kind": "watch",
+  "concept": "B3.2.5",
+  "title": "One Registry Only",
+  "wrapper": "none",
+  "goal": "Watch Bossy, who starts at (0, 0). Both calls ask for the Registry. If getInstance returns the same one both times, the count goes 1, then 2.",
+  "field": {
+    "width": 5,
+    "height": 1
+  }
+}

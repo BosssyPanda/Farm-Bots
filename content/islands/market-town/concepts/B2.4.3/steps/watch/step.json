@@ -1,0 +1,12 @@
+{
+  "id": "B2.4.3/watch",
+  "kind": "watch",
+  "concept": "B2.4.3",
+  "title": "Bubble Up the Highest",
+  "wrapper": "strategy-body",
+  "goal": "Watch Bossy start on (0, 0). A bubble sort compares neighbours and swaps them when the left price is higher. Bossy takes 1 step east on each swap, so his tile counts the swaps.",
+  "field": {
+    "width": 6,
+    "height": 1
+  }
+}

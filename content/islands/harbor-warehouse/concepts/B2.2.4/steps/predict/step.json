@@ -1,0 +1,41 @@
+{
+  "id": "B2.2.4/predict",
+  "kind": "predict",
+  "concept": "B2.2.4",
+  "title": "Trace the Queue",
+  "wrapper": "strategy-body",
+  "goal": "Trace this code, which means follow it line by line. It enqueues 3 boats, then dequeues 1.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "question": {
+    "text": "Which boat is at the front now?",
+    "form": "choices",
+    "measure": {
+      "kind": "watch",
+      "name": "front"
+    },
+    "choices": [
+      {
+        "text": "8",
+        "value": 8
+      },
+      {
+        "text": "5",
+        "value": 5,
+        "slip": "Boat 5 was just served. The front is the next boat in line."
+      },
+      {
+        "text": "2",
+        "value": 2,
+        "slip": "That boat joined last, at the back. The front boat is at index head."
+      },
+      {
+        "text": "1",
+        "value": 1,
+        "slip": "That is head, an index. The question asks for the boat stored at that index."
+      }
+    ]
+  }
+}

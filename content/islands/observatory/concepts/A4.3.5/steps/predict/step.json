@@ -1,0 +1,21 @@
+{
+  "id": "A4.3.5/predict",
+  "kind": "predict",
+  "concept": "A4.3.5",
+  "title": "Which Way Does It Run?",
+  "wrapper": "none",
+  "goal": "The method rule works on 5 baskets: {1, 2}, {2, 3}, {1, 2, 3}, {2} and {1}. The farm calls rule with a as 2 and b as 1.",
+  "field": { "width": 5, "height": 1 },
+  "call": { "method": "rule", "params": ["int[][]", "int", "int"], "returns": "int", "args": [[[1, 2], [2, 3], [1, 2, 3], [2], [1]], 2, 1] },
+  "question": {
+    "text": "What does rule return?",
+    "form": "choices",
+    "measure": { "kind": "returns" },
+    "choices": [
+      { "text": "66", "value": 66, "slip": "That is the rule from item 1 to item 2. This call has a as 2: count the baskets that hold item 2." },
+      { "text": "40", "value": 40, "slip": "That divides by all 5 baskets. The return line divides by withA, the baskets that hold item a." },
+      { "text": "50", "value": 50 },
+      { "text": "2", "value": 2, "slip": "That is both: the baskets with item 2 and item 1. The return line turns it into a percent with * 100 / withA." }
+    ]
+  }
+}

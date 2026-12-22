@@ -1,0 +1,56 @@
+{
+  "id": "B2.4.5/fix",
+  "kind": "fix",
+  "concept": "B2.4.5",
+  "title": "The Answer Gets Lost",
+  "wrapper": "none",
+  "goal": "The method sumDoubles should return 2 + 4 + ... + 2 * n: sumDoubles(3) is 12. It returns 0 for every n. The base case is correct. It has 1 bug. Find it and fix it.",
+  "symptom": "Every answer comes back as 0.",
+  "hints": [
+    "Trace sumDoubles(2). The call for 0 returns 0. What does the call for 1 return to the call for 2?",
+    "Each call should add its own 2 * n to the answer below it. The last line returns the answer below it and drops the 2 * n.",
+    "return ________ + sumDoubles(n - 1);"
+  ],
+  "bugLines": [
+    6
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "sumDoubles",
+      "params": [
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int",
+          "min": 1,
+          "max": 12
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  },
+  "fakes": [
+    {
+      "name": "multiplies",
+      "why": "Multiplies 2 * n by the smaller answer, so the 0 from the base case makes every answer 0.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "returns-n",
+      "why": "Returns 2 * n alone and never uses the smaller call, so it returns 2 * n instead of the sum.",
+      "fails": "matches-goal"
+    }
+  ]
+}

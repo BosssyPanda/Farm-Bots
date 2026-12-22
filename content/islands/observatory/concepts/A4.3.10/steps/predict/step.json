@@ -1,0 +1,41 @@
+{
+  "id": "A4.3.10/predict",
+  "kind": "predict",
+  "concept": "A4.3.10",
+  "title": "Score a Model",
+  "wrapper": "strategy-body",
+  "goal": "This code compares 4 predictions with the 4 actual harvests. It adds up 1 number for each plot.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "question": {
+    "text": "What does total hold at the end?",
+    "form": "choices",
+    "measure": {
+      "kind": "watch",
+      "name": "total"
+    },
+    "choices": [
+      {
+        "text": "9",
+        "value": 9,
+        "slip": "That adds the plain size of each miss. The code squares each miss first."
+      },
+      {
+        "text": "29",
+        "value": 29
+      },
+      {
+        "text": "-5",
+        "value": -5,
+        "slip": "That adds the misses with their signs, so plus and minus cancel. The code squares each one."
+      },
+      {
+        "text": "25",
+        "value": 25,
+        "slip": "That squares 1 time, after adding. The code squares each miss, then adds."
+      }
+    ]
+  }
+}

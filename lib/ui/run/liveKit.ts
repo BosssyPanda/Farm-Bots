@@ -13,6 +13,7 @@
  */
 import { createRunController, type RunTransport } from "@/lib/client/runController";
 import { createSaveStore } from "@/lib/client/saveStore";
+import { createStepSession } from "@/lib/client/stepSession";
 import { catalogRegistry } from "@/lib/game/catalogRegistry";
 import { dismissRecap, viewSolution } from "@/lib/game/progress";
 import { browserStore, type KeyValueStore } from "@/lib/save/storage";
@@ -73,11 +74,13 @@ export function createLiveKit(options: LiveKitOptions): RunKit {
     registry,
     onError: state.report("run-controller"),
   });
+  const stepSession = createStepSession({ controller, saveStore, now, offsetMinutes });
   return {
     kind: "live",
     controller,
     saveStore,
     registry,
+    stepSession,
     subscribe: subscribeTo(state),
     getSnapshot: state.get,
     viewSolution: (objectiveId) => act(saveStore, (save) => viewSolution(save, registry, objectiveId, now())),

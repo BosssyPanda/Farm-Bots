@@ -1,0 +1,25 @@
+{
+  "id": "B2.2.2/fix",
+  "kind": "fix",
+  "concept": "B2.2.2",
+  "title": "Fix the Lowest Price",
+  "wrapper": "none",
+  "goal": "The method lowest should return the lowest price of a stall: for the prices 7, 4 and 9 it returns 4. It has 1 bug. Find it and fix it. The for line is correct.",
+  "symptom": "The method returns 0 for every stall, even when no price is 0.",
+  "hints": [
+    "Trace the method with the prices 7, 4 and 9. What does lowest hold before the loop starts? Does any price ever beat it?",
+    "lowest starts at 0, and no price is below 0, so it never changes. Start it from a real price: the price at index 0. The loop then checks the rest.",
+    "int lowest = ________;"
+  ],
+  "bugLines": [3],
+  "features": [],
+  "compare": { "ops": "equal", "position": false, "ticks": false },
+  "cases": {
+    "call": { "method": "lowest", "params": ["int[]"], "returns": "int", "args": [{ "kind": "int[]", "length": [3, 8], "min": 1, "max": 9999 }] },
+    "plot": { "width": 5, "height": 1 },
+    "tickLimit": 600
+  },
+  "fakes": [
+    { "name": "flips-the-sign", "why": "Starts from the first price but compares with >, so it returns the highest price, not the lowest.", "fails": "matches-goal" }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "id": "A1.3.7/fill",
+  "kind": "fill",
+  "concept": "A1.3.7",
+  "title": "Run the Thermostat",
+  "wrapper": "none",
+  "goal": "The method simulate runs the thermostat for each hour of weather. The new temperature is the next reading: that is feedback. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "simulate",
+    "params": [
+      "int",
+      "int[]"
+    ],
+    "returns": "int[]",
+    "args": [
+      16,
+      [
+        0,
+        0,
+        0
+      ]
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "weather.length"
+      ],
+      "wrong": [
+        {
+          "form": "weather",
+          "reason": "weather is the whole array. Its size is weather, a dot, then length."
+        },
+        {
+          "form": "weather.length()",
+          "reason": "An array's length has no brackets after it. Type weather.length."
+        }
+      ],
+      "otherwise": "The array holds 1 temperature for each hour. Type the array's name, a dot, then the word for how many slots it has."
+    },
+    {
+      "accepted": [
+        "current"
+      ],
+      "wrong": [
+        {
+          "form": "0",
+          "reason": "0 forgets the last mode, so the heater stops at 18. Pass the mode from the hour before."
+        },
+        {
+          "form": "mode",
+          "reason": "mode is the method. The variable that holds the last mode is current."
+        },
+        {
+          "form": "lastMode",
+          "reason": "lastMode is only a name inside mode. In simulate, the mode from the hour before is in current."
+        }
+      ],
+      "otherwise": "The method needs the last mode. Type the variable that holds it."
+    },
+    {
+      "accepted": [
+        "temperature"
+      ],
+      "wrong": [
+        {
+          "form": "current",
+          "reason": "current is the mode, 1 or 0. The result holds temperatures."
+        },
+        {
+          "form": "weather[i]",
+          "reason": "weather[i] is only the change from the weather. Store the temperature."
+        },
+        {
+          "form": "start",
+          "reason": "start is the first temperature only. Store the temperature of this hour."
+        }
+      ],
+      "otherwise": "Store the temperature at the end of this hour. Type the variable that holds it."
+    }
+  ]
+}

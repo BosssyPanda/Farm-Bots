@@ -1,0 +1,68 @@
+{
+  "id": "B3.1.4/fill",
+  "kind": "fill",
+  "concept": "B3.1.4",
+  "title": "Finish the Tractor",
+  "wrapper": "none",
+  "goal": "The farm builds a tractor with only a name and reads its fuel. Fill the blanks. A constructor has the name of the class. The word before .name points at the object being built.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "test",
+    "params": [],
+    "returns": "int",
+    "args": []
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "String"
+      ],
+      "wrong": [
+        {
+          "form": "int",
+          "reason": "int holds a whole number. name holds a word, so it needs the type for text."
+        },
+        {
+          "form": "string",
+          "reason": "Java is case-sensitive: the type for text starts with a capital S."
+        }
+      ],
+      "otherwise": "name holds text. Type the type for text, with a capital first letter."
+    },
+    {
+      "accepted": [
+        "this"
+      ],
+      "wrong": [
+        {
+          "form": "name",
+          "reason": "name is the parameter, a String, and it has no attribute called name. Use the word that points at the object."
+        },
+        {
+          "form": "Tractor",
+          "reason": "Tractor is the class, not 1 object. Use the word that points at the object being built."
+        }
+      ],
+      "otherwise": "The left side must be the attribute of this object. Type the word that points at the object."
+    },
+    {
+      "accepted": [
+        "Tractor"
+      ],
+      "wrong": [
+        {
+          "form": "tractor",
+          "reason": "A constructor has exactly the name of the class, capital T included."
+        },
+        {
+          "form": "void",
+          "reason": "A constructor has no return type, not even void. Its name is the name of the class."
+        }
+      ],
+      "otherwise": "A constructor has the name of the class. Copy it from the line above."
+    }
+  ]
+}

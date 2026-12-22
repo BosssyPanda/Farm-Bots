@@ -1,0 +1,12 @@
+{
+  "id": "B3.1.2/watch",
+  "kind": "watch",
+  "concept": "B3.1.2",
+  "title": "Read the Class Box",
+  "wrapper": "none",
+  "goal": "Watch Bossy. A UML class diagram draws a class as a box: name, attributes, methods. A minus sign means private. A plus sign means public. Each attribute or method in the box becomes 1 part of the Java class.",
+  "field": {
+    "width": 5,
+    "height": 1
+  }
+}

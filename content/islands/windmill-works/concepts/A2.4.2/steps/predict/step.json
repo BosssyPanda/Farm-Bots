@@ -1,0 +1,50 @@
+{
+  "id": "A2.4.2/predict",
+  "kind": "predict",
+  "concept": "A2.4.2",
+  "title": "Count the Windows",
+  "wrapper": "none",
+  "goal": "The method count slides a window of 7 characters along the input, 1 index at a time. It counts the windows that match <script.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "count",
+    "params": [
+      "String"
+    ],
+    "returns": "int",
+    "args": [
+      "<SCRIPT>x<script"
+    ]
+  },
+  "question": {
+    "text": "What does count(\"<SCRIPT>x<script\") return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "2",
+        "value": 2
+      },
+      {
+        "text": "1",
+        "value": 1,
+        "slip": "equalsIgnoreCase ignores capital letters, so the window <SCRIPT counts as well as <script."
+      },
+      {
+        "text": "3",
+        "value": 3,
+        "slip": "Only 2 windows read <script. Check the window at each index, and count only the matches."
+      },
+      {
+        "text": "0",
+        "value": 0,
+        "slip": "equalsIgnoreCase matches <SCRIPT and <script, so the count is more than 0."
+      }
+    ]
+  }
+}

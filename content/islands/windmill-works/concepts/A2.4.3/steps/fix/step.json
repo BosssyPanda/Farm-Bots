@@ -1,0 +1,69 @@
+{
+  "id": "A2.4.3/fix",
+  "kind": "fix",
+  "concept": "A2.4.3",
+  "title": "Check Every Character",
+  "wrapper": "none",
+  "goal": "validName returns true when the name has 3 to 12 characters, all letters or digits. It has 1 bug. Find it and fix it. The if (!ok) lines are correct.",
+  "symptom": "validName(\"abc!\") returns true, but ! is not a letter or a digit.",
+  "hints": [
+    "Trace validName(\"abc!\"). The length test passes. How many times does the loop run? Which indexes does it check?",
+    "The loop stops 1 index early, so the last char is never checked. An allow-list must check every char, from index 0 to the last index.",
+    "for (int i = 0; i < ________; i++) {"
+  ],
+  "bugLines": [
+    11
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "validName",
+      "params": [
+        "String"
+      ],
+      "returns": "boolean",
+      "args": [
+        {
+          "kind": "String",
+          "pool": [
+            "abc!"
+          ]
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600,
+    "pinned": {
+      "1": {
+        "args": [
+          "!abc"
+        ]
+      },
+      "2": {
+        "args": [
+          "ab12cd"
+        ]
+      }
+    }
+  },
+  "fakes": [
+    {
+      "name": "stops-2-early",
+      "why": "Stops 2 indexes early, so the last 2 chars are never checked.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "skips-the-first",
+      "why": "Starts at index 1 as well as stopping early, so the first char is never checked.",
+      "fails": "matches-goal"
+    }
+  ]
+}

@@ -1,10 +1,10 @@
 /**
  * Which lesson the island shows (founder answer line 176): the concept of the next challenge the player has not passed,
- * while that concept's browser steps are not all done (done or skipped). A finished concept opens on its challenge. Plain
+ * while that concept's steps are not all done (done or skipped). A finished concept opens on its challenge. Plain
  * data and pure rules, safe on the server and in the browser.
  */
 import type { Lesson } from "@/lib/ui/lessonSteps";
-import type { KitChallenge } from "./challenge";
+import { firstChallenge, namedChallenge, type KitChallenge } from "./challenge";
 
 export type StepRecords = Readonly<Record<string, { readonly done: boolean; readonly skipped: string | null } | undefined>>;
 
@@ -13,7 +13,7 @@ export function conceptOf(challenge: KitChallenge): string {
   return challenge.ib.primary;
 }
 
-/** True when every browser step of the lesson is done or skipped in the save's step records. */
+/** True when every step of the lesson is done or skipped in the save's step records. */
 export function lessonDone(lesson: Lesson, records: StepRecords): boolean {
   return lesson.steps.every((step) => {
     const record = records[step.id];
@@ -21,7 +21,7 @@ export function lessonDone(lesson: Lesson, records: StepRecords): boolean {
   });
 }
 
-/** The lesson to show before this challenge: its concept's, when one exists and has unfinished browser steps; else null. */
+/** The lesson to show before this challenge: its concept's, when one exists and has unfinished steps; else null. */
 export function lessonBefore(challenge: KitChallenge, lessons: Readonly<Record<string, Lesson>>, records: StepRecords): string | null {
   const concept = conceptOf(challenge);
   const lesson = lessons[concept];
@@ -37,4 +37,14 @@ export function nextUnpassed(challenges: readonly KitChallenge[], passed: Readon
 export function openingLesson(challenges: readonly KitChallenge[], lessons: Readonly<Record<string, Lesson>>, passed: ReadonlySet<string>, records: StepRecords): string | null {
   const next = nextUnpassed(challenges, passed);
   return next === null ? null : lessonBefore(next, lessons, records);
+}
+
+/**
+ * The challenge a lesson's last plank opens, the same one the island opens on Challenge: the one Next challenge or the
+ * Lesson button brought the player from (`then`), else the one ?challenge= names, else the first not yet passed, else the first.
+ */
+export function challengeAfterLesson(challenges: readonly KitChallenge[], then: string | null, param: string | null, passed: ReadonlySet<string>): KitChallenge {
+  const id = then ?? namedChallenge(challenges, param);
+  const named = id === null ? undefined : challenges.find((challenge) => challenge.id === id);
+  return named ?? nextUnpassed(challenges, passed) ?? firstChallenge(challenges);
 }

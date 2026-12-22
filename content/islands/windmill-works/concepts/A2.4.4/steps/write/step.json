@@ -1,0 +1,63 @@
+{
+  "id": "A2.4.4/write",
+  "kind": "write",
+  "concept": "A2.4.4",
+  "title": "Write the Unlock Line",
+  "wrapper": "none",
+  "goal": "The method unlock undoes a shift cipher. Write the 1 line that appends the capital letter that is key places back from c, wrapping from A round to Z.",
+  "hints": [
+    "Take the letter's place, c - 'A'. Move it back by key. Add 26 before the remainder so the number never goes below 0.",
+    "Put the shifted place after 'A' + and turn the sum into a char with (char). The remainder after 26 wraps the alphabet.",
+    "message.append((char) ('A' + (c - 'A' ________ key + ________) % 26));"
+  ],
+  "features": [],
+  "maxLines": 1,
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "unlock",
+      "params": [
+        "String",
+        "int"
+      ],
+      "returns": "String",
+      "args": [
+        {
+          "kind": "String",
+          "pool": [
+            "ABC",
+            "DAB CD",
+            "BAKER",
+            "CAB MAN"
+          ]
+        },
+        {
+          "kind": "int",
+          "min": 1,
+          "max": 12
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  },
+  "fakes": [
+    {
+      "name": "forward",
+      "why": "Adds key, so unlock moves each letter on, as lock does, and does not undo it.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "no-wrap-fix",
+      "why": "Leaves out + 26, so a letter near A goes below 0 and lands on a wrong character.",
+      "fails": "matches-goal"
+    }
+  ]
+}

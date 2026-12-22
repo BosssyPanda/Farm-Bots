@@ -1,0 +1,49 @@
+{
+  "id": "A1.3.3/tweak",
+  "kind": "tweak",
+  "concept": "A1.3.3",
+  "title": "Break the Tie",
+  "wrapper": "none",
+  "goal": "priorityOrder returns the order processes run in. A bigger number means higher priority, which runs first. Equal priorities run in index order. For {2, 5, 2} it should return {1, 0, 2} but returns {1, 2, 0}. Change 1 sign.",
+  "hints": [
+    "Look at the test that compares priority[i] with priority[best]. When the 2 priorities are equal, should the later process replace the earlier one?"
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "priorityOrder",
+      "params": [
+        "int[]"
+      ],
+      "returns": "int[]",
+      "args": [
+        {
+          "kind": "int[]",
+          "length": [
+            4,
+            6
+          ],
+          "min": 1,
+          "max": 3
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  },
+  "fakes": [
+    {
+      "name": "lowest-first",
+      "why": "Replaces best when a priority is lower, so the lowest priority runs first.",
+      "fails": "matches-goal"
+    }
+  ]
+}

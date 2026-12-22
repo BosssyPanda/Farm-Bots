@@ -1,0 +1,70 @@
+{
+  "id": "A4.3.2/fill",
+  "kind": "fill",
+  "concept": "A4.3.2",
+  "title": "Count the Votes",
+  "wrapper": "none",
+  "goal": "The method vote gets the labels of the k nearest seeds: 0 is a weed, 1 is a crop. It returns 1 only when more than half of the labels are 1. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "vote",
+    "params": [
+      "int[]"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        1,
+        0,
+        0,
+        1,
+        0
+      ]
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "labels[i]"
+      ],
+      "wrong": [
+        {
+          "form": "i",
+          "reason": "i is the index, not the label at that index. Name the array, then put i in square brackets."
+        },
+        {
+          "form": "1",
+          "reason": "That adds 1 on every run, so ones counts every seed. Add the label, which is 1 only for a crop."
+        }
+      ],
+      "otherwise": "ones counts the votes for a crop. Add the label of seed i: name the array, then put i in square brackets."
+    },
+    {
+      "accepted": [
+        "labels.length"
+      ],
+      "wrong": [
+        {
+          "form": "ones",
+          "reason": "ones * 2 is always more than ones, so any crop vote wins. Compare it with the number of labels."
+        }
+      ],
+      "otherwise": "More than half of the votes means ones * 2 beats the total number of votes. Type the array's name, a dot, then length."
+    },
+    {
+      "accepted": [
+        "0"
+      ],
+      "wrong": [
+        {
+          "form": "1",
+          "reason": "That returns the crop label again. The crop did not win here, so return the weed label."
+        }
+      ],
+      "otherwise": "When the crop does not win, the weed wins. Type the label of a weed."
+    }
+  ]
+}

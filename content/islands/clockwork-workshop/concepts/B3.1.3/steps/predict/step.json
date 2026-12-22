@@ -1,0 +1,46 @@
+{
+  "id": "B3.1.3/predict",
+  "kind": "predict",
+  "concept": "B3.1.3",
+  "title": "Count the Robots",
+  "wrapper": "none",
+  "goal": "The class Robot has a static variable built and an instance variable serial. The farm calls test, which builds 3 robots.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "test",
+    "params": [],
+    "returns": "int",
+    "args": []
+  },
+  "question": {
+    "text": "What does the method return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "3",
+        "value": 3,
+        "slip": "That adds b's serial 2 and a built of 1. built is static: all 3 robots share 1 count, so it is 3."
+      },
+      {
+        "text": "6",
+        "value": 6,
+        "slip": "That uses 3 for the serial too. serial is an instance variable: b keeps its own serial, 2."
+      },
+      {
+        "text": "5",
+        "value": 5
+      },
+      {
+        "text": "2",
+        "value": 2,
+        "slip": "That is b's serial alone. The method adds Robot.built(), the count shared by all 3 robots."
+      }
+    ]
+  }
+}

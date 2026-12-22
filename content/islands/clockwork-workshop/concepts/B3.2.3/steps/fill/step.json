@@ -1,0 +1,65 @@
+{
+  "id": "B3.2.3/fill",
+  "kind": "fill",
+  "concept": "B3.2.3",
+  "title": "Make Panel Abstract",
+  "wrapper": "none",
+  "goal": "Panel is abstract and has 1 abstract method, area. paintCost uses the area of the panel it runs on. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "cost",
+    "params": [
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      4
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "abstract"
+      ],
+      "wrong": [
+        {
+          "form": "public",
+          "reason": "public is already in the line. Type the word for a class that cannot be built with new."
+        }
+      ],
+      "otherwise": "Type the word that marks a class as one that is only extended, as in the Watch step."
+    },
+    {
+      "accepted": [
+        "abstract"
+      ],
+      "wrong": [
+        {
+          "form": "static",
+          "reason": "static does not remove a method's body. Type the word for a method with no body, as in the Watch step."
+        }
+      ],
+      "otherwise": "Type the word for a method with no body that every subclass must write, as in the Watch step."
+    },
+    {
+      "accepted": [
+        "area()",
+        "this.area()"
+      ],
+      "wrong": [
+        {
+          "form": "area",
+          "reason": "area alone is only a name. To run the method, put brackets after it."
+        },
+        {
+          "form": "side",
+          "reason": "Panel has no field side. Ask the subclass through the abstract method: its name and brackets."
+        }
+      ],
+      "otherwise": "paintCost needs the panel's area. Call the abstract method: its name, then brackets, as in the Predict step."
+    }
+  ]
+}

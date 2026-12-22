@@ -85,16 +85,16 @@
       }
     },
     {
-      "id": "harbor-warehouse",
-      "name": "Harbor Warehouse",
+      "id": "clockwork-workshop",
+      "name": "Clockwork Workshop",
       "order": 3,
-      "goal": "Crates in, crates out.",
+      "goal": "Machines need blueprints.",
       "hlOnly": false,
       "objectives": [],
       "availability": "coming-soon",
       "world": {
         "v": 1,
-        "id": "harbor-warehouse",
+        "id": "clockwork-workshop",
         "look": "placeholder",
         "anchor": {
           "x": -35,
@@ -109,16 +109,16 @@
       }
     },
     {
-      "id": "clockwork-workshop",
-      "name": "Clockwork Workshop",
+      "id": "harbor-warehouse",
+      "name": "Harbor Warehouse",
       "order": 4,
-      "goal": "Machines need blueprints.",
+      "goal": "Crates in, crates out.",
       "hlOnly": false,
       "objectives": [],
       "availability": "coming-soon",
       "world": {
         "v": 1,
-        "id": "clockwork-workshop",
+        "id": "harbor-warehouse",
         "look": "placeholder",
         "anchor": {
           "x": -12.5,

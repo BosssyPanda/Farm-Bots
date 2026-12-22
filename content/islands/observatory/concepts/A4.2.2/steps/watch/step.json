@@ -1,0 +1,12 @@
+{
+  "id": "A4.2.2/watch",
+  "kind": "watch",
+  "concept": "A4.2.2",
+  "title": "Does the Feature Move?",
+  "wrapper": "strategy-body",
+  "goal": "Watch Bossy walk the 4 changes from one season to the next. He plants wheat when rain and harvest both rose or both fell. A tile with no wheat is a change where they split.",
+  "field": {
+    "width": 5,
+    "height": 1
+  }
+}

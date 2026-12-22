@@ -1,0 +1,12 @@
+{
+  "id": "B2.4.4/watch",
+  "kind": "watch",
+  "concept": "B2.4.4",
+  "title": "Cut the Hedge in Half",
+  "wrapper": "none",
+  "goal": "Watch Bossy. The method cuts calls itself on each half of the hedge. That is recursion: a method calling itself on a smaller piece. Bossy moves 1 tile for each cut.",
+  "field": {
+    "width": 8,
+    "height": 1
+  }
+}

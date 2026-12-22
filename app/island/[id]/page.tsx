@@ -1,10 +1,11 @@
 /**
- * /island/[id] (brief-ui-w2 step 6; brief-ui-w3b addendum 1; brief-ui-w5-kitprep Update 5 item 3): Home
- * Farm shows the Foreman's kit over its world, with real runs through /api/run on the live kit (the gate
- * is components/screens/kitIsland/kitIslands.ts); a coming-soon island, every other island today, gets
- * the coming-soon view over the map; a playable one would get the full island screen. Prerendered for the
- * 9 registry islands only; any other id answers 404. The full screen for any island lives at
- * /dev/island/[id], never shown to the founder.
+ * /island/[id] (brief-ui-w2 step 6; brief-ui-w3b addendum 1; brief-ui-w5-kitprep Update 5 item 3): an island
+ * with a game screen (components/screens/kitIsland/kitIslands.ts: the islands with a 3D world in the game) shows
+ * the Foreman's kit over its world, with real runs through /api/run on the live kit, when this deployment lets
+ * players in (lib/ui/openIslands.ts decides on the server: on production only an island whose island.json says live;
+ * in development and previews every island with a game screen); any other island gets the coming-soon view over
+ * the map. Prerendered for the 9 registry islands only; any other id answers 404. The full screen for any
+ * island lives at /dev/island/[id], never shown to the founder.
  */
 import type { Metadata } from "next";
 import type { ReactElement } from "react";
@@ -13,11 +14,12 @@ import { islandPageTitle } from "@/components/screens/island/copy";
 import { IslandScreen } from "@/components/screens/island/IslandScreen";
 import { islandFromParams, type IslandParams } from "@/components/screens/island/route";
 import { KitIslandPage } from "@/components/screens/kitIsland/KitIslandPage";
-import { hasKitScreen } from "@/components/screens/kitIsland/kitIslands";
 import { ISLAND_IDS } from "@/components/world/islands/registry";
 import type { IslandId } from "@/fixtures/engine/first-pass/types";
 import { isComingSoon } from "@/lib/ui/availability";
 import { challengeParamOf, stepParamOf } from "@/lib/ui/kit/challengeParam";
+import { islandLessons } from "@/lib/ui/islandLessons";
+import { openIslandIds } from "@/lib/ui/openIslands";
 
 interface IslandPageProps {
   readonly params: IslandParams;
@@ -39,6 +41,8 @@ export async function generateMetadata({ params }: IslandPageProps): Promise<Met
 
 export default async function IslandPage({ params, searchParams }: IslandPageProps): Promise<ReactElement> {
   const island = await islandFromParams(params);
-  if (hasKitScreen(island.id)) return <KitIslandPage island={island} kitKind="live" challengeParam={challengeParamOf(await searchParams)} stepParam={stepParamOf(await searchParams)} />;
-  return isComingSoon(island) ? <ComingSoonView island={island} /> : <IslandScreen island={island} />;
+  const open = openIslandIds();
+  if (isComingSoon(island, open)) return <ComingSoonView island={island} />;
+  if (open.includes(island.id)) return <KitIslandPage island={island} kitKind="live" lessons={await islandLessons(island.id)} challengeParam={challengeParamOf(await searchParams)} stepParam={stepParamOf(await searchParams)} />;
+  return <IslandScreen island={island} />;
 }

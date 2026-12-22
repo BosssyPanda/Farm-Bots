@@ -20,6 +20,7 @@ import { DsRoot } from "@/components/ui/DsRoot";
 import { PressableLink } from "@/components/ui/PressableLink";
 import type { ShellArrangement } from "@/lib/design/theme.mjs";
 import { shell } from "@/lib/design/shell";
+import { openIslandIds } from "@/lib/ui/openIslands";
 import { SHELL_COPY } from "./copy";
 import { PrefsSync } from "./PrefsSync";
 import { ShellLayers, type ShellSlots } from "./ShellLayers";
@@ -130,6 +131,7 @@ export function AppShell(props: AppShellProps): ReactElement {
         world={world}
         worldInsets={worldInsets}
         contentClassName={contentClassName}
+        openIslands={openIslandIds()}
         {...slots}
       >
         {children}

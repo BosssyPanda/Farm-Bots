@@ -1,0 +1,59 @@
+{
+  "id": "B3.2.2/write",
+  "kind": "write",
+  "concept": "B3.2.2",
+  "title": "Write the Overload",
+  "wrapper": "none",
+  "goal": "Drill already overrides work(int minutes). Write a second method with the same name that also takes a speed and returns minutes * speed: 5 minutes at speed 3 gives 15. Write the 3 lines.",
+  "hints": [
+    "An overload has the same name as another method but a different parameter list. Look at the parameters in the Tweak step's overload: minutes, then speed.",
+    "Write a whole method: public int work, then the brackets with int minutes and int speed, then a body with 1 return line.",
+    "public int work(int minutes, int ________) {\n    return minutes * ________;\n}"
+  ],
+  "features": [],
+  "maxLines": 3,
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "fast",
+      "params": [
+        "int",
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int",
+          "min": 1,
+          "max": 30
+        },
+        {
+          "kind": "int",
+          "min": 2,
+          "max": 9
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  },
+  "fakes": [
+    {
+      "name": "same-parameters",
+      "why": "Repeats work(int minutes), the parameter list of the override, so Java sees 2 identical methods and does not compile.",
+      "fails": "compile"
+    },
+    {
+      "name": "ignores-speed",
+      "why": "Takes the speed but returns minutes * 4, so every speed gives the same answer.",
+      "fails": "matches-goal"
+    }
+  ]
+}

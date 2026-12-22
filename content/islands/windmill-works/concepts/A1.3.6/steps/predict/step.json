@@ -1,0 +1,41 @@
+{
+  "id": "A1.3.6/predict",
+  "kind": "predict",
+  "concept": "A1.3.6",
+  "title": "Gusts and Corrections",
+  "wrapper": "strategy-body",
+  "goal": "This code starts a speed on its target. 2 gusts of wind hit it, 1 after the other. After each gust, the controller corrects half the error.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "question": {
+    "text": "What is speed at the end?",
+    "form": "choices",
+    "measure": {
+      "kind": "watch",
+      "name": "speed"
+    },
+    "choices": [
+      {
+        "text": "60",
+        "value": 60,
+        "slip": "That rounds -9 / 2 down to -5. Java drops the half toward 0, so -9 / 2 is -4."
+      },
+      {
+        "text": "61",
+        "value": 61
+      },
+      {
+        "text": "65",
+        "value": 65,
+        "slip": "That is 60 + 9 - 4, with no correction at all. The loop adds the correction on every pass."
+      },
+      {
+        "text": "73",
+        "value": 73,
+        "slip": "That adds the correction the wrong way. The error is target - speed, so a speed above the target gives a negative error."
+      }
+    ]
+  }
+}

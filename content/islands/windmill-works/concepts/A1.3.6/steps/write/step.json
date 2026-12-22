@@ -1,0 +1,69 @@
+{
+  "id": "A1.3.6/write",
+  "kind": "write",
+  "concept": "A1.3.6",
+  "title": "Write the Loop Body",
+  "wrapper": "none",
+  "goal": "govern runs the loop for each gust. Write the 3 lines, at most, that run on each pass: the wind adds the gust, the controller works out the correction, and the actuator (the sails) adds it to the speed.",
+  "hints": [
+    "Each pass has 3 moves in order: the wind changes the speed, the sensor and controller work out the correction, and the actuator (the sails) applies it.",
+    "Add gusts[i] to speed first. Then ask correction(speed, target) and keep the answer in fix. Last, add fix to speed.",
+    "speed = speed + ________;\nint fix = correction(________, target);\nspeed = speed + ________;"
+  ],
+  "features": [],
+  "maxLines": 3,
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "govern",
+      "params": [
+        "int",
+        "int",
+        "int[]"
+      ],
+      "returns": "int[]",
+      "args": [
+        {
+          "kind": "int",
+          "min": 20,
+          "max": 100
+        },
+        {
+          "kind": "int",
+          "min": 40,
+          "max": 80
+        },
+        {
+          "kind": "int[]",
+          "length": [
+            4,
+            8
+          ],
+          "min": -20,
+          "max": 20
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  },
+  "fakes": [
+    {
+      "name": "reads-before-the-gust",
+      "why": "Reads the speed before the gust is added, so the correction answers the old speed.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "forgets-the-gust",
+      "why": "Never adds the gust, so the speed only moves by corrections and the recorded speeds are wrong.",
+      "fails": "matches-goal"
+    }
+  ]
+}

@@ -175,9 +175,9 @@ function upgradedRun(run: unknown): unknown {
 }
 
 /** A handoff 1 envelope in the real shape, echoing this run's ids, checked by parseEnvelope. */
-async function legacyBase(name: LegacyName, submission: RunSubmissionV2, runId: string): Promise<RunResponseV2> {
+async function legacyBase(name: LegacyName, submission: RunSubmissionV2, runId: string, verdict: unknown = null): Promise<RunResponseV2> {
   const envelope = await loadObject(LEGACY[name], name);
-  const upgraded = { ...envelope, runId, objectiveId: submission.objectiveId, run: upgradedRun(envelope.run) };
+  const upgraded = { ...envelope, runId, objectiveId: submission.objectiveId, run: upgradedRun(envelope.run), ...(verdict === null ? {} : { verdict }) };
   return checked(upgraded, submission, runId, name);
 }
 
@@ -212,6 +212,43 @@ async function withVerdict(
 ): Promise<RunResponseV2> {
   const [base, verdict] = await Promise.all([legacyBase(runSource, submission, runId), drillVerdict(verdictSource)]);
   return finished({ ...base, status: "ok", diagnostics: [], verdict }, submission, runId, runSource);
+}
+
+/** DRAFT, FIXTURE: the matches-goal message of a canned wrong step run (a real one carries the engine's counterexample or the Fix step's symptom). */
+export const FIXTURE_STEP_FAIL_MESSAGE = "FIXTURE: a canned wrong result for this step. Your code was not run.";
+
+/**
+ * A canned step run (a drill on a step id: Tweak, Fix, Write) in the real shape: the case-0 replay of a handoff 1 run, and
+ * a verdict of the two checks the engine writes, `completes` and `matches-goal`, over 3 cases. Nothing was judged.
+ */
+export async function stepReply(passes: boolean, submission: RunSubmissionV2, runId: string): Promise<RunResponseV2> {
+  const drill = await drillVerdict("passFirstSprout");
+  const verdict = {
+    ...(drill as JsonObject),
+    passed: passes,
+    checks: [
+      { id: "completes", passed: true, message: null },
+      { id: "matches-goal", passed: passes, message: passes ? null : FIXTURE_STEP_FAIL_MESSAGE },
+    ],
+    cases: { passed: passes ? 3 : 1, total: 3 },
+  };
+  const base = await legacyBase("okMix", submission, runId, verdict);
+  return finished({ ...base, status: "ok", diagnostics: [] }, submission, runId, "step run");
+}
+
+/** A canned step run whose program crashed in case 0: the crash's run part, and a verdict whose first check failed. */
+export async function stepCrashReply(submission: RunSubmissionV2, runId: string): Promise<RunResponseV2> {
+  const drill = await drillVerdict("passFirstSprout");
+  const verdict = {
+    ...(drill as JsonObject),
+    passed: false,
+    checks: [
+      { id: "completes", passed: false, message: FIXTURE_STEP_FAIL_MESSAGE },
+      { id: "matches-goal", passed: false, message: FIXTURE_STEP_FAIL_MESSAGE },
+    ],
+    cases: { passed: 0, total: 3 },
+  };
+  return runtimeErrorReply(submission, runId, verdict);
 }
 
 /** A 1-based line moved inside a file of `lineCount` lines; 0 kept as "no position". */
@@ -258,13 +295,13 @@ async function gateReply(submission: RunSubmissionV2, runId: string): Promise<Ru
   return finished({ ...base, diagnostics }, submission, runId, "gateError");
 }
 
-async function runtimeErrorReply(submission: RunSubmissionV2, runId: string): Promise<RunResponseV2> {
+async function runtimeErrorReply(submission: RunSubmissionV2, runId: string, verdict: unknown = null): Promise<RunResponseV2> {
   const file = firstFile(submission, "runtime-error");
-  const base = await legacyBase("runtimeError", submission, runId);
+  const base = await legacyBase("runtimeError", submission, runId, verdict);
   const { run } = base;
   if (run === null || run.runtimeError === null) throw new FixtureReplyError("runtimeError", "has no runtime error");
   const moved = { ...run, runtimeError: reanchorRuntimeError(run.runtimeError, file) };
-  return finished({ ...base, run: moved }, submission, runId, "runtimeError");
+  return finished({ ...base, run: moved, verdict }, submission, runId, "runtimeError");
 }
 
 async function timeLimitReply(submission: RunSubmissionV2, runId: string): Promise<RunResponseV2> {

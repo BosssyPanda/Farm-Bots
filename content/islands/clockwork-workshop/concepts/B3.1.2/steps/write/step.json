@@ -1,0 +1,59 @@
+{
+  "id": "B3.1.2/write",
+  "kind": "write",
+  "concept": "B3.1.2",
+  "title": "Write the Teeth Passed",
+  "wrapper": "none",
+  "goal": "The box line + teethPassed(): int says the method returns an int. A gear with 12 teeth that turned 3 times passes 36 teeth. Write the 1 line that returns the teeth passed.",
+  "hints": [
+    "Look at the 2 private attributes of Gear. The teeth passed need both of them.",
+    "Start with return. Then multiply the 2 attributes with the * sign.",
+    "return ________ * ________;"
+  ],
+  "features": [],
+  "maxLines": 3,
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "test",
+      "params": [
+        "int",
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int",
+          "min": 2,
+          "max": 30
+        },
+        {
+          "kind": "int",
+          "min": 1,
+          "max": 12
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  },
+  "fakes": [
+    {
+      "name": "adds-them",
+      "why": "Adds the teeth and the turns, so 12 teeth and 3 turns return 15, not 36.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "teeth-only",
+      "why": "Returns only the teeth, so the turns never count.",
+      "fails": "matches-goal"
+    }
+  ]
+}

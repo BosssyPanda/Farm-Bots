@@ -1,0 +1,70 @@
+{
+  "id": "A1.3.3/fill",
+  "kind": "fill",
+  "concept": "A1.3.3",
+  "title": "Finish Round Robin",
+  "wrapper": "none",
+  "goal": "The method roundRobinFinish returns the minute each process finishes. The parameter slice holds the time slice. A turn runs for the smaller of the slice and the minutes left. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "roundRobinFinish",
+    "params": [
+      "int[]",
+      "int"
+    ],
+    "returns": "int[]",
+    "args": [
+      [
+        5,
+        3,
+        2
+      ],
+      2
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "slice"
+      ],
+      "wrong": [
+        {
+          "form": "minutes[i]",
+          "reason": "minutes[i] is the whole job. A turn runs at most 1 time slice: type the parameter that holds it."
+        },
+        {
+          "form": "left[i]",
+          "reason": "left[i] is already the second number. Type the parameter that holds the time slice."
+        }
+      ],
+      "otherwise": "A turn runs for the smaller of 2 numbers: the time slice and the minutes left. Type the parameter that holds the time slice."
+    },
+    {
+      "accepted": [
+        "run"
+      ],
+      "wrong": [
+        {
+          "form": "minutes[i]",
+          "reason": "minutes[i] is the whole job, not this turn. Type the name of the int made on the Math.min line."
+        }
+      ],
+      "otherwise": "left drops by the minutes this turn ran. Type the name of the int made on the Math.min line."
+    },
+    {
+      "accepted": [
+        "clock"
+      ],
+      "wrong": [
+        {
+          "form": "run",
+          "reason": "run is only the length of this turn. The finish time is the clock when the process ends."
+        }
+      ],
+      "otherwise": "A process finishes when left reaches 0. Type the name of the variable that counts the minutes passed."
+    }
+  ]
+}

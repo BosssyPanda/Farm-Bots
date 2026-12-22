@@ -1,0 +1,26 @@
+{
+  "id": "A4.3.5/fill",
+  "kind": "fill",
+  "concept": "A4.3.5",
+  "title": "Does the Basket Hold It?",
+  "wrapper": "none",
+  "goal": "The method holds returns true when the basket has the item in it. It returns false when no element matches. Fill the blanks.",
+  "field": { "width": 5, "height": 1 },
+  "call": { "method": "holds", "params": ["int[]", "int"], "returns": "boolean", "args": [[4, 7, 3], 7] },
+  "blanks": [
+    {
+      "accepted": ["item"],
+      "wrong": [ { "form": "j", "reason": "j is an index, not an element. Compare the element basket[j] with the number that came in. Type the parameter's name." } ],
+      "otherwise": "Compare the element basket[j] with the number that came in. Type the parameter's name."
+    },
+    {
+      "accepted": ["true"],
+      "wrong": [ { "form": "false", "reason": "This line runs when an element matched, so the basket does hold the item. Type the word for yes." } ],
+      "otherwise": "This line runs when an element matched. Type the Boolean value that means the basket holds the item."
+    },
+    {
+      "accepted": ["false"],
+      "otherwise": "This line runs after the loop, when no element matched. Type the Boolean value that means the basket does not hold it."
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 /**
  * /map (brief-ui-w2 step 5; brief-ui-w3b; brief-ui-w3d; brief-ui-w5-kitprep Update 5): the World Map's
  * labels over [world]'s stage, which the AppShell's world layer mounts. The island list and availability
- * come from [world]'s registry (Home Farm opened by the play-side gate, lib/ui/availability.ts) and each
+ * come from [world]'s registry (the islands with a game screen opened by the server's gate, lib/ui/availability.ts and openIslands.ts) and each
  * island's concepts from concepts.json, rendered on the server at build; the counts and the suggested
  * island come from the save in the browser (WorldMapFromSave). The save is the live kit's, kept in browser
  * storage, so the bar shows only the save store's notices: no FIXTURE wording on a player route.
@@ -15,6 +15,7 @@ import { SaveNotices } from "@/components/screens/save/SaveNotices";
 import { listIslands } from "@/components/world/islands/registry";
 import { islandAvailability } from "@/lib/ui/availability";
 import { islandConceptCodes } from "@/lib/ui/concepts";
+import { openIslandIds } from "@/lib/ui/openIslands";
 
 export const metadata: Metadata = { title: MAP_COPY.pageTitle };
 
@@ -22,12 +23,13 @@ export const metadata: Metadata = { title: MAP_COPY.pageTitle };
 const PROGRESSION_LOCKED = false;
 
 function mapIslands(): readonly MapIslandFacts[] {
+  const open = openIslandIds();
   return listIslands().map((island) => ({
     id: island.id,
     name: island.name,
     hlOnly: island.hlOnly,
     locked: PROGRESSION_LOCKED,
-    availability: islandAvailability(island),
+    availability: islandAvailability(island, open),
     codes: islandConceptCodes(island.id),
   }));
 }

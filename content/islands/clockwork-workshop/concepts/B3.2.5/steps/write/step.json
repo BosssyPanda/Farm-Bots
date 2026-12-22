@@ -1,0 +1,48 @@
+{
+  "id": "B3.2.5/write",
+  "kind": "write",
+  "concept": "B3.2.5",
+  "title": "Write the Ring",
+  "wrapper": "none",
+  "goal": "Observer pattern: Bell's ring must tell every listener kept so far. Write the 3-line loop: for each of the count listeners, call heard(drone). Bossy starts at (0, 0) and must end at (2, 0).",
+  "hints": [
+    "Bell keeps its listeners in the array listeners and counts them in count. The loop must visit the slots from 0 up to, but not including, count.",
+    "Write a for loop with i from 0 while i < count. Inside it, call heard(drone) on listeners[i]. The Tweak step had the same loop.",
+    "for (int i = 0; i < ________; i++) {\n    listeners[i].________(drone);\n}"
+  ],
+  "features": [],
+  "maxLines": 3,
+  "compare": {
+    "ops": "equal",
+    "position": true,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "run": true
+    },
+    "plot": {
+      "width": [
+        5,
+        8
+      ],
+      "height": [
+        1,
+        2
+      ]
+    },
+    "tickLimit": 600
+  },
+  "fakes": [
+    {
+      "name": "only-the-first",
+      "why": "Tells only listeners[0], so the second listener never hears.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "starts-at-1",
+      "why": "Starts the loop at 1, so the first listener never hears.",
+      "fails": "matches-goal"
+    }
+  ]
+}

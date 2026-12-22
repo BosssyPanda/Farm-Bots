@@ -1,0 +1,52 @@
+{
+  "id": "B2.4.5/fill",
+  "kind": "fill",
+  "concept": "B2.4.5",
+  "title": "Finish the Recursive Method",
+  "wrapper": "none",
+  "goal": "The method sumDoubles adds 2 + 4 + ... + 2 * n: sumDoubles(4) is 20. Fill the blanks: the n of the base case, then the n for the next, smaller call.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "sumDoubles",
+    "params": [
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      4
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "0"
+      ],
+      "wrong": [
+        {
+          "form": "1",
+          "reason": "With 1 here, sumDoubles(1) returns 0 and loses its 2. The calls count down 4, 3, 2, 1, then 0."
+        }
+      ],
+      "otherwise": "The base case is the smallest n. The calls count down 4, 3, 2, 1, then which number?"
+    },
+    {
+      "accepted": [
+        "n - 1"
+      ],
+      "wrong": [
+        {
+          "form": "n",
+          "reason": "sumDoubles(n) calls itself with the same n, so it never reaches the base case. Type n, a minus sign and 1."
+        },
+        {
+          "form": "n + 1",
+          "reason": "n + 1 counts up, away from the base case. Type n - 1 to count down."
+        }
+      ],
+      "otherwise": "Each call needs a smaller number than n. Type n, a minus sign and 1."
+    }
+  ]
+}

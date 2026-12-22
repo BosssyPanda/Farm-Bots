@@ -1,0 +1,12 @@
+{
+  "id": "A1.2.1/watch",
+  "kind": "watch",
+  "concept": "A1.2.1",
+  "title": "Remainders Make Bits",
+  "wrapper": "strategy-body",
+  "goal": "Watch Bossy turn 10 into binary. Each pass divides by 2 and keeps the remainder: the next bit, from the right. Bossy starts on tile 0 and plants wheat on each tile whose bit is 1.",
+  "field": {
+    "width": 6,
+    "height": 1
+  }
+}

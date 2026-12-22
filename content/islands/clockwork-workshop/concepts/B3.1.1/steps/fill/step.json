@@ -1,0 +1,58 @@
+{
+  "id": "B3.1.1/fill",
+  "kind": "fill",
+  "concept": "B3.1.1",
+  "title": "Finish the Cart",
+  "wrapper": "none",
+  "goal": "The farm winds a new cart and reads its position. Fill the blanks. The attribute must be hidden from other classes.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "test",
+    "params": [
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      4
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "private"
+      ],
+      "otherwise": "Type the access modifier that lets only the code inside Cart use the attribute."
+    },
+    {
+      "accepted": [
+        "position"
+      ],
+      "wrong": [
+        {
+          "form": "steps",
+          "reason": "steps exists only inside forward. position() must return the attribute that holds the cart's place."
+        },
+        {
+          "form": "0",
+          "reason": "0 is a fixed number. Return the attribute, so the answer follows the cart."
+        }
+      ],
+      "otherwise": "Return the attribute that holds where the cart stands. Type its name."
+    },
+    {
+      "accepted": [
+        "new"
+      ],
+      "wrong": [
+        {
+          "form": "Cart",
+          "reason": "Cart is the class name and comes after the missing word. Type the word that builds an object."
+        }
+      ],
+      "otherwise": "Type the word that builds an object from the class."
+    }
+  ]
+}

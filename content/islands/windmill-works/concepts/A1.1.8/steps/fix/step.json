@@ -1,0 +1,56 @@
+{
+  "id": "A1.1.8/fix",
+  "kind": "fix",
+  "concept": "A1.1.8",
+  "title": "Fix the Missing Last Run",
+  "wrapper": "none",
+  "goal": "The method compress should return the run-length encoding of a row: compress(\"WWCC\") is \"2W2C\". It has 1 bug. Find it and fix it. The if line is correct.",
+  "symptom": "The packed text misses its last run: compress(\"WWCC\") returns \"2W\".",
+  "hints": [
+    "Trace compress(\"WWCC\") by hand. Which index does the loop reach last? Which letter does it never count?",
+    "The last index is row.length() - 1, but the for line stops 1 index before it. The if line is correct. Fix the loop test.",
+    "for (int i = 0; i < ________; i++) {"
+  ],
+  "bugLines": [
+    5
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "compress",
+      "params": [
+        "String"
+      ],
+      "returns": "String",
+      "args": [
+        {
+          "kind": "String",
+          "pool": [
+            "WWWWCCP",
+            "CPPB",
+            "BBBBBBBBBBBB",
+            "WCWCW",
+            "PPPCCCBBBW"
+          ]
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  },
+  "fakes": [
+    {
+      "name": "drops-the-end-test",
+      "why": "Removes the last-index test from the if line but leaves the loop short, so the last run is still lost.",
+      "fails": "matches-goal"
+    }
+  ]
+}

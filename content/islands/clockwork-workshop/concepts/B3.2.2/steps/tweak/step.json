@@ -1,0 +1,45 @@
+{
+  "id": "B3.2.2/tweak",
+  "kind": "tweak",
+  "concept": "B3.2.2",
+  "title": "Pick the Speed",
+  "wrapper": "none",
+  "goal": "The call work(minutes, 1) has 2 arguments, so Java picks the overload that takes a speed. Change 1 number so that fast returns 5 times the minutes.",
+  "hints": [
+    "The overload returns minutes * speed. The second number in the call is the speed. Look at which number the call passes."
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "fast",
+      "params": [
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int",
+          "min": 1,
+          "max": 30
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  },
+  "fakes": [
+    {
+      "name": "copies-the-four",
+      "why": "Passes 4, copied from the override's minutes * 4, so fast returns 4 times the minutes.",
+      "fails": "matches-goal"
+    }
+  ]
+}

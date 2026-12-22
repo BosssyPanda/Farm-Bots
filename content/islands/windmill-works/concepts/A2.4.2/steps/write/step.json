@@ -1,0 +1,71 @@
+{
+  "id": "A2.4.2/write",
+  "kind": "write",
+  "concept": "A2.4.2",
+  "title": "Write the Injection Guard",
+  "wrapper": "none",
+  "goal": "Write the 1 line that returns true when the input has a single quote, a semicolon or 2 dashes in a row: injection(\"admin--\") is true.",
+  "hints": [
+    "You need 3 tests joined by or. The Watch used indexOf and >= 0 for the quote and the semicolon. Add the 3rd mark, 2 dashes in a row.",
+    "Join 3 tests with ||. Each test is input.indexOf(mark) >= 0. The marks are \"'\", \";\" and \"--\". The dashes mark has 2 characters.",
+    "return input.indexOf(\"'\") >= 0 || input.indexOf(\";\") >= 0 || input.indexOf(________) >= ________;"
+  ],
+  "maxLines": 3,
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "injection",
+      "params": [
+        "String"
+      ],
+      "returns": "boolean",
+      "args": [
+        {
+          "kind": "String",
+          "pool": [
+            "admin--"
+          ]
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600,
+    "pinned": {
+      "1": {
+        "args": [
+          "well-known"
+        ]
+      },
+      "2": {
+        "args": [
+          "a;b"
+        ]
+      }
+    }
+  },
+  "fakes": [
+    {
+      "name": "one-dash",
+      "why": "Looks for 1 dash, so a name such as well-known is called an attack.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "two-marks-only",
+      "why": "Leaves out the dashes, so admin-- gets through.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "and-not-or",
+      "why": "Joins the tests with &&, so an input needs all 3 marks to be spotted.",
+      "fails": "matches-goal"
+    }
+  ]
+}

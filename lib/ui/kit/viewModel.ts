@@ -27,7 +27,8 @@ export interface KitObjective {
   readonly title: string;
   /** The work ticket's text: content's goal, else the briefing's first sentence within 48 characters (KitChallenge.goal). */
   readonly sign: string;
-  readonly hint: string | null;
+  /** The challenge's hints in order, for the hint note's ladder (hintLadder.ts); empty when it has none. */
+  readonly hints: readonly string[];
 }
 
 export interface KitPlayback {
@@ -135,7 +136,7 @@ export function buildKitViewModel(input: KitViewModelInput): KitViewModel {
 }
 
 function kitObjective(objective: KitObjectiveSource): KitObjective {
-  return { id: objective.id, title: objective.title, sign: objective.goal, hint: objective.hints[0] };
+  return { id: objective.id, title: objective.title, sign: objective.goal, hints: objective.hints };
 }
 
 /** A settled run: the note itself. */

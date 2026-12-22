@@ -1,0 +1,12 @@
+{
+  "id": "B3.1.5/watch",
+  "kind": "watch",
+  "concept": "B3.1.5",
+  "title": "The Tank Guards Its Level",
+  "wrapper": "none",
+  "goal": "Watch Bossy. The attribute level is private, so only the methods of Tank can change it. fill trims a request that is too big. Bossy starts on (0, 0) and walks 1 tile for each litre in the tank.",
+  "field": {
+    "width": 6,
+    "height": 1
+  }
+}

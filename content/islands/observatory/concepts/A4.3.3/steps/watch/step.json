@@ -1,0 +1,9 @@
+{
+  "id": "A4.3.3/watch",
+  "kind": "watch",
+  "concept": "A4.3.3",
+  "title": "Sort Plots Into 4 Outcomes",
+  "wrapper": "strategy-body",
+  "goal": "Watch Bossy. The model checks 4 plots, 1 on each tile. Bossy starts on (0, 0) and moves east after each plot. The inspector names the outcome of each plot.",
+  "field": { "width": 5, "height": 1 }
+}

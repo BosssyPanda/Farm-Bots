@@ -1,0 +1,56 @@
+{
+  "id": "A1.3.3/fix",
+  "kind": "fix",
+  "concept": "A1.3.3",
+  "title": "Fix the Waiting Time",
+  "wrapper": "none",
+  "goal": "The method fcfsWait returns how long each process waits before it starts: fcfsWait({5, 3, 2}) is {0, 5, 8}. It has 1 bug. Find it and fix it.",
+  "symptom": "Every wait is too long: fcfsWait({5, 3, 2}) returns {5, 8, 10}.",
+  "hints": [
+    "Trace fcfsWait({5, 3, 2}). What has clock become when waits[0] is stored? The first process should wait 0 minutes.",
+    "A process waits for the processes before it, not for itself. Store the clock in waits[i] first. Then add the process's minutes to clock.",
+    "waits[i] = ________;\nclock = clock + minutes[i];"
+  ],
+  "bugLines": [
+    6,
+    7
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "fcfsWait",
+      "params": [
+        "int[]"
+      ],
+      "returns": "int[]",
+      "args": [
+        {
+          "kind": "int[]",
+          "length": [
+            3,
+            6
+          ],
+          "min": 1,
+          "max": 9
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  },
+  "fakes": [
+    {
+      "name": "stores-the-minutes",
+      "why": "Stores each process's own minutes, so waits[i] ignores the processes before it.",
+      "fails": "matches-goal"
+    }
+  ]
+}

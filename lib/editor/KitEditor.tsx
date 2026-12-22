@@ -38,7 +38,7 @@ import { EDITOR_COPY } from "./copy";
 import marks from "./kitEditor.module.css";
 import { KIT_JAVA_LANGUAGE_ID } from "./kitJava";
 import { registerKitMonaco } from "./kitMonaco";
-import { KIT_CODE_METRICS, KIT_MODEL_OPTIONS, KIT_TAB_SIZE, kitEditorOptions } from "./kitOptions";
+import { KIT_CODE_METRICS, KIT_MODEL_OPTIONS, KIT_TAB_SIZE, kitEditorOptions, readCodeMetrics } from "./kitOptions";
 import { MARKER_OWNER, diagnosticsToMarkers } from "./markers";
 import { requestMonaco, useMonacoLoad, type Monaco } from "./monacoLoad";
 
@@ -65,6 +65,8 @@ export interface KitEditorProps {
    * change of code alone is an edit Undo can take back.
    */
   readonly documentKey?: string;
+  /** Opens with the caret in the editor, nothing selected: on mount and whenever `documentKey` changes (a lesson step's Fix). */
+  readonly autoFocus?: boolean;
 }
 
 interface LiveEditor {
@@ -184,7 +186,7 @@ function useLiveEditor({ props, reduced, monaco, host, mount, input }: LiveEdito
     if (value !== undefined && value !== props.code) props.onChange(value);
   });
   const create = useLatestCallback((loaded: Monaco, element: HTMLElement): LiveEditor => {
-    const options = kitEditorOptions({ fontFamily: props.fontFamily, ariaLabel: props.label, readOnly: props.readOnly ?? false, reduced });
+    const options = kitEditorOptions({ fontFamily: props.fontFamily, ariaLabel: props.label, readOnly: props.readOnly ?? false, reduced, metrics: readCodeMetrics(element) });
     return createLiveEditor(loaded, element, props.code, options, { onContent: () => onContent(), onHeight: setHeight });
   });
 
@@ -222,7 +224,7 @@ function useLiveEditor({ props, reduced, monaco, host, mount, input }: LiveEdito
 }
 
 /** Keeps the live editor in step with the screen: the code, the run's markers and the options. */
-function useEditorSync(live: RefObject<LiveEditor | null>, ready: boolean, props: KitEditorProps, reduced: boolean): void {
+function useEditorSync(live: RefObject<LiveEditor | null>, host: RefObject<HTMLElement | null>, ready: boolean, props: KitEditorProps, reduced: boolean): void {
   const { code, diagnostics, fileName, fontFamily, label, readOnly = false, documentKey } = props;
   /** The document the live model holds; an editor made later starts on the document of its day, with no history. */
   const shownDocument = useRef(documentKey);
@@ -242,8 +244,8 @@ function useEditorSync(live: RefObject<LiveEditor | null>, ready: boolean, props
   }, [live, ready, diagnostics, fileName]);
   useEffect(() => {
     if (!ready || live.current === null) return;
-    live.current.editor.updateOptions(kitEditorOptions({ fontFamily, ariaLabel: label, readOnly, reduced }));
-  }, [live, ready, fontFamily, label, readOnly, reduced]);
+    live.current.editor.updateOptions(kitEditorOptions({ fontFamily, ariaLabel: label, readOnly, reduced, metrics: host.current === null ? undefined : readCodeMetrics(host.current) }));
+  }, [live, host, ready, fontFamily, label, readOnly, reduced]);
 }
 
 /** The run note's line, marked in the editor as on the static view; a line the code no longer has is not marked. */
@@ -300,7 +302,7 @@ function indentAtCaret(input: HTMLTextAreaElement): void {
 }
 
 /** The stand-in's keys that must behave as in the full editor: Mod+A selects all, Tab indents and stays in the code. */
-function onTypeAheadKey(event: KeyboardEvent<HTMLTextAreaElement>): void {
+export function onTypeAheadKey(event: KeyboardEvent<HTMLTextAreaElement>): void {
   if (isSelectAll(event)) {
     event.preventDefault();
     event.currentTarget.select();
@@ -346,13 +348,22 @@ export function KitEditor(props: KitEditorProps): ReactElement {
   const input = useRef<HTMLTextAreaElement>(null);
   const monaco = load.status === "ready" ? load.monaco : null;
   const { live, ready, height } = useLiveEditor({ props, reduced, monaco, host, mount, input });
-  useEditorSync(live, ready, props, reduced);
+  useEditorSync(live, host, ready, props, reduced);
   useMarkedLine(live, ready, props.markedLine ?? null, props.code);
   // The textarea never scrolls by itself: the code area grows with the code, so its text stays on the coloured text.
   useLayoutEffect(() => {
     const element = input.current;
     if (element !== null) element.scrollTop = 0;
   }, [props.code]);
+
+  // Opens with the caret in the code: the type-ahead textarea first, and the full editor takes the focus when it is made
+  // (useLiveEditor carries the focus over). A caret only; nothing is selected.
+  const { autoFocus = false, documentKey } = props;
+  useEffect(() => {
+    if (!autoFocus) return;
+    if (live.current !== null) live.current.editor.focus();
+    else input.current?.focus({ preventScroll: true });
+  }, [autoFocus, documentKey, live]);
 
   // A focus on the area itself (a click on its padding) goes on to the textarea, which takes the typing.
   const onFocus = (event: FocusEvent<HTMLDivElement>): void => {

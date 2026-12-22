@@ -1,0 +1,21 @@
+{
+  "id": "B4.1.6/predict",
+  "kind": "predict",
+  "concept": "B4.1.6",
+  "title": "Read the Price List",
+  "wrapper": "none",
+  "goal": "The method total calls put 3 times on a HashMap. It adds the prices of the keys it finds, then adds the price of CORN.",
+  "field": { "width": 5, "height": 1 },
+  "call": { "method": "total", "params": [], "returns": "int", "args": [] },
+  "question": {
+    "text": "What does total return?",
+    "form": "choices",
+    "measure": { "kind": "returns" },
+    "choices": [
+      { "text": "19", "value": 19, "slip": "That counts 2 prices for CORN, 5 and 6. A key is stored once: the second put replaced the 5." },
+      { "text": "13", "value": 13, "slip": "That uses 5 for CORN. The second put stored 6 under CORN, and get returns the stored 6." },
+      { "text": "8", "value": 8, "slip": "That is only BEAN. The return line adds the price of CORN to sum as well." },
+      { "text": "14", "value": 14 }
+    ]
+  }
+}

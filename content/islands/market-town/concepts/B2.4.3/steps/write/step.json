@@ -1,0 +1,57 @@
+{
+  "id": "B2.4.3/write",
+  "kind": "write",
+  "concept": "B2.4.3",
+  "title": "Find the Smallest",
+  "wrapper": "none",
+  "goal": "The method selection is a selection sort. For each start index, it finds the smallest price from start on and swaps it into place. Construct the if block, 3 lines at most, that remembers the index of the smallest price.",
+  "hints": [
+    "smallest holds an index: where the lowest price seen so far sits. The loop gives you i. Compare prices[i] with prices[smallest].",
+    "Test prices[i] < prices[smallest] in an if. When it is true, store i, not the price, in smallest.",
+    "if (prices[i] < prices[________]) {\n    smallest = ________;\n}"
+  ],
+  "features": [],
+  "maxLines": 3,
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "selection",
+      "params": [
+        "int[]"
+      ],
+      "returns": "int[]",
+      "args": [
+        {
+          "kind": "int[]",
+          "length": [
+            7,
+            9
+          ],
+          "min": 1,
+          "max": 9999
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  },
+  "fakes": [
+    {
+      "name": "compares-with-start",
+      "why": "Compares with prices[start], not prices[smallest], so it can pick a price that is not the lowest.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "finds-the-highest",
+      "why": "Tests with >, so it picks the highest price and the array ends highest first.",
+      "fails": "matches-goal"
+    }
+  ]
+}

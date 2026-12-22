@@ -4,7 +4,7 @@
   "concept": "B2.1.1",
   "title": "Track the Wheat",
   "wrapper": "strategy-body",
-  "goal": "This code picks the wheat and the corn, then plants each crop again.",
+  "goal": "Wheat is on (0, 0) and corn is on (1, 0). This code picks both, then plants each crop again.",
   "field": {
     "width": 5,
     "height": 1,

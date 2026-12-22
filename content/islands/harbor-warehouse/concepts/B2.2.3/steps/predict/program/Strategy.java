@@ -1,0 +1,14 @@
+int[] stack = new int[5];
+int size = 0;
+stack[size] = 4;
+size = size + 1;
+drone.moveEast();
+stack[size] = 9;
+size = size + 1;
+drone.moveEast();
+stack[size] = 6;
+size = size + 1;
+drone.moveEast();
+size = size - 1;
+drone.moveWest();
+drone.watch("popped", stack[size]);

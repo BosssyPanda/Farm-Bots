@@ -1,0 +1,62 @@
+{
+  "id": "A2.4.4/fill",
+  "kind": "fill",
+  "concept": "A2.4.4",
+  "title": "Lock the Message",
+  "wrapper": "none",
+  "goal": "The method lock moves each capital letter key places on, wrapping from Z round to A. Spaces are copied as they are. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "lock",
+    "params": [
+      "String",
+      "int"
+    ],
+    "returns": "String",
+    "args": [
+      "WHEAT MILL",
+      4
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "key"
+      ],
+      "wrong": [
+        {
+          "form": "26",
+          "reason": "26 is the number of letters. The shift is the key: type the parameter that holds it."
+        }
+      ],
+      "otherwise": "Each letter moves key places on. Type the name of the parameter that holds the shared key."
+    },
+    {
+      "accepted": [
+        "26"
+      ],
+      "wrong": [
+        {
+          "form": "25",
+          "reason": "Z is place 25, but the alphabet has 26 letters. The remainder must wrap after 26."
+        }
+      ],
+      "otherwise": "The % wraps a place back to the start of the alphabet. Type the number of letters in the alphabet."
+    },
+    {
+      "accepted": [
+        "c"
+      ],
+      "wrong": [
+        {
+          "form": "i",
+          "reason": "i is an index, a number. Append the char variable that holds the character."
+        }
+      ],
+      "otherwise": "A space is copied as it is. Type the name of the char variable that holds the character."
+    }
+  ]
+}

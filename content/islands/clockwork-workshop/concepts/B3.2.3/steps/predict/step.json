@@ -1,0 +1,52 @@
+{
+  "id": "B3.2.3/predict",
+  "kind": "predict",
+  "concept": "B3.2.3",
+  "title": "Price a Panel",
+  "wrapper": "none",
+  "goal": "The farm calls the method cost with width 2 and height 3. paintCost is written once, in the abstract class Panel.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "cost",
+    "params": [
+      "int",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      2,
+      3
+    ]
+  },
+  "question": {
+    "text": "What does cost(2, 3) return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "18",
+        "value": 18,
+        "slip": "That is the area times 3 only. paintCost also adds 5 at the end."
+      },
+      {
+        "text": "20",
+        "value": 20,
+        "slip": "That uses 2 + 3 as the area. The RectPanel's area method multiplies width by height."
+      },
+      {
+        "text": "11",
+        "value": 11,
+        "slip": "That adds the area and 5 but skips * 3. paintCost multiplies the area by 3 first."
+      },
+      {
+        "text": "23",
+        "value": 23
+      }
+    ]
+  }
+}

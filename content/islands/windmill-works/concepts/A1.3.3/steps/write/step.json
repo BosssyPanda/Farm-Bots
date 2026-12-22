@@ -1,0 +1,57 @@
+{
+  "id": "A1.3.3/write",
+  "kind": "write",
+  "concept": "A1.3.3",
+  "title": "Pick the Top Priority",
+  "wrapper": "none",
+  "goal": "The method priorityOrder picks the next process for each place. Write the if block, 3 lines at most, that makes best the unused process with the highest priority. Equal priorities keep the lower index.",
+  "hints": [
+    "Test 2 things for index i: the process is not used yet, and it beats the best so far. At first no best exists: best is -1.",
+    "! means not, && means and, || means or. A higher priority is priority[i] > priority[best]. Inside the braces, set best to i.",
+    "if (!used[i] && (best == -1 || priority[i] ________ priority[best])) {\n    best = ________;\n}"
+  ],
+  "features": [],
+  "maxLines": 3,
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "priorityOrder",
+      "params": [
+        "int[]"
+      ],
+      "returns": "int[]",
+      "args": [
+        {
+          "kind": "int[]",
+          "length": [
+            4,
+            6
+          ],
+          "min": 1,
+          "max": 3
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  },
+  "fakes": [
+    {
+      "name": "later-tie-wins",
+      "why": "Tests with >=, so of 2 equal priorities the later process runs first.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "forgets-used",
+      "why": "Never checks used[i], so a process that already has a place can be picked again.",
+      "fails": "matches-goal"
+    }
+  ]
+}

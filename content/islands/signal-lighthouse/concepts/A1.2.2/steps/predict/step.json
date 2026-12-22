@@ -1,0 +1,50 @@
+{
+  "id": "A1.2.2/predict",
+  "kind": "predict",
+  "concept": "A1.2.2",
+  "title": "Write a Code in Bits",
+  "wrapper": "none",
+  "goal": "The farm calls bitsOf with 65, the code of A. The loop walks the places from 128 down to 1. It writes 1 when the code is at least the place, then takes the place away.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "bitsOf",
+    "params": [
+      "int"
+    ],
+    "returns": "String",
+    "args": [
+      65
+    ]
+  },
+  "question": {
+    "text": "What does bitsOf return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "10000010",
+        "value": "10000010",
+        "slip": "That is the bits backwards. The first digit belongs to the place 128, not to 1."
+      },
+      {
+        "text": "01000010",
+        "value": "01000010",
+        "slip": "That is 66, the code of B. Work out 65 again: 64 + 1."
+      },
+      {
+        "text": "01100001",
+        "value": "01100001",
+        "slip": "That is 97, the code of a. After 64, the 1 left over is below the places 32, 16, 8, 4 and 2."
+      },
+      {
+        "text": "01000001",
+        "value": "01000001"
+      }
+    ]
+  }
+}

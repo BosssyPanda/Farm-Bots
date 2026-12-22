@@ -1,0 +1,60 @@
+{
+  "id": "A1.2.3/fill",
+  "kind": "fill",
+  "concept": "A1.2.3",
+  "title": "Light the Lamp",
+  "wrapper": "none",
+  "goal": "The lamp is on when it is dark AND a ship is near, OR when there is fog. column() asks lampOn about all 8 rows and writes 1 for true. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "column",
+    "params": [],
+    "returns": "String",
+    "args": []
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "&&"
+      ],
+      "wrong": [
+        {
+          "form": "||",
+          "reason": "|| is OR. The lamp needs dark AND a ship near: type the sign for AND."
+        }
+      ],
+      "otherwise": "Both dark and ship must be true here. Type the sign Bossy saw for AND."
+    },
+    {
+      "accepted": [
+        "||"
+      ],
+      "wrong": [
+        {
+          "form": "&&",
+          "reason": "&& is AND. Fog alone lights the lamp, so the sign is OR: type the sign for OR."
+        }
+      ],
+      "otherwise": "Fog lights the lamp on its own. Type the sign for OR."
+    },
+    {
+      "accepted": [
+        "fog"
+      ],
+      "wrong": [
+        {
+          "form": "ship",
+          "reason": "ship is in the first bracket already. Fog lights the lamp on its own: type the fog sensor."
+        },
+        {
+          "form": "dark",
+          "reason": "dark is in the first bracket already. Fog lights the lamp on its own: type the fog sensor."
+        }
+      ],
+      "otherwise": "Fog lights the lamp on its own. Type the name of the fog input from the method line."
+    }
+  ]
+}

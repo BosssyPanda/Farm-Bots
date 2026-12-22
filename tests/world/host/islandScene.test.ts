@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { IslandSceneError, checkIslandScene, type IslandScene } from "@/components/world/host/islandScene";
-import { BLOCKY_BUILDERS } from "@/components/world/islands/blockyBuilders";
+import { BLOCKY_BUILDER_LOADERS } from "@/components/world/islands/blockyBuilders";
 import { BLOCKY_SCENES, blockySceneOf } from "@/components/world/islands/blockyScenes";
 import { HARBOR_WAREHOUSE_SCENE } from "@/components/world/islands/harbor-warehouse/blockyScene";
 import { HOME_FARM_SCENE } from "@/components/world/islands/home-farm/blockyScene";
@@ -59,7 +59,7 @@ describe("island scenes: islands as data for the blocky host", () => {
 
   it("keeps the page's scenes and the worker's builds in step, each under a real island id", () => {
     const scenes = Object.keys(BLOCKY_SCENES).sort();
-    expect(Object.keys(BLOCKY_BUILDERS).sort()).toEqual(scenes);
+    expect(Object.keys(BLOCKY_BUILDER_LOADERS).sort()).toEqual(scenes);
     for (const id of scenes) {
       expect(ISLAND_IDS).toContain(id);
       expect(blockySceneOf(id).id).toBe(id);

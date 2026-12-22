@@ -1,0 +1,64 @@
+{
+  "id": "B3.2.3/tweak",
+  "kind": "tweak",
+  "concept": "B3.2.3",
+  "title": "Compare Any Two Panels",
+  "wrapper": "none",
+  "goal": "bigger is written once in Panel, so it works for every subclass. It should return true when this panel's area is larger than the other panel's. Change 1 sign so it does.",
+  "hints": [
+    "Read the test in bigger. It compares area() of this panel with other.area(). Which sign means larger than?"
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "firstBigger",
+      "params": [
+        "int",
+        "int"
+      ],
+      "returns": "boolean",
+      "args": [
+        {
+          "kind": "int",
+          "min": 1,
+          "max": 20
+        },
+        {
+          "kind": "int",
+          "min": 1,
+          "max": 20
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600,
+    "pinned": {
+      "1": {
+        "args": [
+          6,
+          6
+        ]
+      }
+    }
+  },
+  "fakes": [
+    {
+      "name": "larger-or-equal",
+      "why": "Uses >=, so two panels of equal area also count as bigger.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "equal-only",
+      "why": "Uses ==, so it is true only when the areas are equal.",
+      "fails": "matches-goal"
+    }
+  ]
+}

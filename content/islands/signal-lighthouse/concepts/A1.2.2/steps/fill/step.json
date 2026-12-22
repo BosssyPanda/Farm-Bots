@@ -1,0 +1,68 @@
+{
+  "id": "A1.2.2/fill",
+  "kind": "fill",
+  "concept": "A1.2.2",
+  "title": "Read Bits as Text",
+  "wrapper": "none",
+  "goal": "The method decode turns bits back into characters, 1 code at a time. A code is 1 byte, then a space. decode(\"01001000 01101001\") returns Hi. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "decode",
+    "params": [
+      "String"
+    ],
+    "returns": "String",
+    "args": [
+      "01001000 01101001"
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "8"
+      ],
+      "wrong": [
+        {
+          "form": "7",
+          "reason": "7 skips the last bit of the code. A byte holds more bits: type how many."
+        },
+        {
+          "form": "9",
+          "reason": "9 reads the space too. The space comes after the code, so type how many bits a byte holds."
+        }
+      ],
+      "otherwise": "Each code is 1 byte. Type how many bits a byte holds."
+    },
+    {
+      "accepted": [
+        "2"
+      ],
+      "wrong": [
+        {
+          "form": "10",
+          "reason": "10 is the base of decimal numbers. Binary digits count in base 2."
+        },
+        {
+          "form": "8",
+          "reason": "8 is the bits in a byte, not the base. Type the base of binary."
+        }
+      ],
+      "otherwise": "Each pass moves the earlier bits 1 place left. Type the base of binary."
+    },
+    {
+      "accepted": [
+        "(char)"
+      ],
+      "wrong": [
+        {
+          "form": "(int)",
+          "reason": "(int) turns a character into a number. This line needs a number turned into a character: type (char)."
+        }
+      ],
+      "otherwise": "Put a type in brackets before code to turn the number into a character. Bossy used it in the first step."
+    }
+  ]
+}

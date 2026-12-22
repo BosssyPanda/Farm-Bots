@@ -108,7 +108,7 @@ describe("ResultsBoard", () => {
 describe("the board on the kit screen", () => {
   const base: KitScreenProps = {
     island: { kicker: "Island 01", name: "Home Farm" },
-    objective: { objective: "Count the full baskets, then the exact number.", hint: null, hintOpen: false, onHintToggle: () => undefined },
+    objective: { objective: "Count the full baskets, then the exact number.", hints: [], hintsOpen: 1, onNextHint: () => undefined, hintOpen: false, onHintToggle: () => undefined },
     level: null,
     coins: null,
     crops: null,

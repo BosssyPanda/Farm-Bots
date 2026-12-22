@@ -1,0 +1,12 @@
+{
+  "id": "B3.1.1/watch",
+  "kind": "watch",
+  "concept": "B3.1.1",
+  "title": "Build a Cart",
+  "wrapper": "none",
+  "goal": "Watch Bossy. The class Cart is a plan. new Cart() builds 1 object from it. The object keeps its own attribute, position. Bossy starts on (0, 0) and walks to the cart.",
+  "field": {
+    "width": 5,
+    "height": 1
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "id": "A4.3.7/predict",
+  "kind": "predict",
+  "concept": "A4.3.7",
+  "title": "Mix 2 Parents",
+  "wrapper": "strategy-body",
+  "goal": "This code mixes 2 parents into a child, then counts the child's 1s. It shows the count as ones.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "question": {
+    "text": "What does ones hold at the end?",
+    "form": "choices",
+    "measure": {
+      "kind": "watch",
+      "name": "ones"
+    },
+    "choices": [
+      {
+        "text": "4",
+        "value": 4,
+        "slip": "That takes only 1 gene from mum. Cut 2 means indexes 0 and 1 are mum's."
+      },
+      {
+        "text": "6",
+        "value": 6,
+        "slip": "That takes 3 genes from mum. Mum's genes stop before index cut, so after index 1."
+      },
+      {
+        "text": "5",
+        "value": 5
+      },
+      {
+        "text": "3",
+        "value": 3,
+        "slip": "That counts the 1s in dad. The child takes mum's genes first, then dad's."
+      }
+    ]
+  }
+}

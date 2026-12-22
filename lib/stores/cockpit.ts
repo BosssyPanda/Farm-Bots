@@ -42,8 +42,11 @@ export interface WorldInsets {
 export const WORLD_INSET_SIDES = ["top", "right", "bottom", "left"] as const;
 export const NO_WORLD_INSETS: WorldInsets = Object.freeze({ top: 0, right: 0, bottom: 0, left: 0 });
 
-/** What the kit's view controls ask the island camera to do: fly the island once round, or go back to its framing. */
-export type CameraRequestKind = "tour" | "reset";
+/**
+ * What the kit's view controls ask the island camera to do: fly the island once round, or go back to its framing.
+ * "field" is the lesson screens': a step or challenge opened, so the camera takes the field close-up.
+ */
+export type CameraRequestKind = "tour" | "reset" | "field";
 
 /** One press of Tour or Reset view; id grows with every request, so the same kind twice is two requests. */
 export interface CameraRequest {
@@ -62,6 +65,8 @@ export interface CockpitState {
   readonly worldInsets: WorldInsets;
   /** The latest camera request; null until the first. */
   readonly cameraRequest: CameraRequest | null;
+  /** A lesson step or a challenge is open on the island (design.md change 1): the camera holds the field close-up and never drifts. */
+  readonly fieldView: boolean;
 }
 
 /** DRAFT defaults: both columns at their narrowest, leaving the most room for the world. */
@@ -73,6 +78,7 @@ const INITIAL_COCKPIT: CockpitState = {
   mapHighlight: null,
   worldInsets: NO_WORLD_INSETS,
   cameraRequest: null,
+  fieldView: false,
 };
 
 export const useCockpitStore = create<CockpitState>()(() => INITIAL_COCKPIT);
@@ -140,6 +146,11 @@ export function requestCamera(kind: CameraRequestKind): void {
   useCockpitStore.setState((state) => ({ cameraRequest: { kind, id: (state.cameraRequest?.id ?? 0) + 1 } }));
 }
 
+/** A lesson step or challenge is open (true) or the screen left (false): the island camera holds the field close-up and never drifts while it is. */
+export function setFieldView(fieldView: boolean): void {
+  useCockpitStore.setState((state) => (state.fieldView === fieldView ? state : { fieldView }));
+}
+
 export function resetCockpit(): void {
   useCockpitStore.setState(INITIAL_COCKPIT, true);
 }
@@ -165,4 +176,9 @@ export function selectWorldInsets(state: CockpitState): WorldInsets {
 /** For [world]'s camera: the latest Tour or Reset view request; act once per id. */
 export function selectCameraRequest(state: CockpitState): CameraRequest | null {
   return state.cameraRequest;
+}
+
+/** For [world]'s camera: whether a lesson step or challenge is open (the field close-up, no drift). */
+export function selectFieldView(state: CockpitState): boolean {
+  return state.fieldView;
 }

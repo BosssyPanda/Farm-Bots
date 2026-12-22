@@ -1,0 +1,30 @@
+{
+  "id": "A4.3.5/tweak",
+  "kind": "tweak",
+  "concept": "A4.3.5",
+  "title": "Both, Not Either",
+  "wrapper": "none",
+  "goal": "The method together should count the baskets that hold both item a and item b. It counts the baskets that hold either item. Change 1 sign.",
+  "hints": [
+    "Look at the sign between the 2 holds calls. In the Watch step, which sign made Bossy plant corn only when the basket held item 1 and item 2?"
+  ],
+  "features": [],
+  "compare": { "ops": "equal", "position": false, "ticks": false },
+  "cases": {
+    "call": {
+      "method": "together",
+      "params": ["int[][]", "int", "int"],
+      "returns": "int",
+      "args": [
+        { "kind": "int[][]", "rows": [14, 16], "cols": [4, 5], "min": 1, "max": 6 },
+        { "kind": "int", "min": 1, "max": 3 },
+        { "kind": "int", "min": 4, "max": 6 }
+      ]
+    },
+    "plot": { "width": 5, "height": 1 },
+    "tickLimit": 600
+  },
+  "fakes": [
+    { "name": "writes-and", "why": "Writes the word and, which is not Java, so the code does not compile.", "fails": "compile" }
+  ]
+}

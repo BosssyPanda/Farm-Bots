@@ -1,0 +1,12 @@
+{
+  "id": "B3.2.2/watch",
+  "kind": "watch",
+  "concept": "B3.2.2",
+  "title": "One Call, Many Forms",
+  "wrapper": "none",
+  "goal": "Watch Bossy, who starts at (0, 0). The rack holds 3 tools. The loop makes the same call work(drone) on each one. Bossy shows which version of work runs for each.",
+  "field": {
+    "width": 5,
+    "height": 1
+  }
+}

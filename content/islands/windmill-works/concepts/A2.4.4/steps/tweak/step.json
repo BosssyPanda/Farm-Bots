@@ -1,0 +1,55 @@
+{
+  "id": "A2.4.4/tweak",
+  "kind": "tweak",
+  "concept": "A2.4.4",
+  "title": "Unlock Goes Backward",
+  "wrapper": "none",
+  "goal": "The method unlock undoes a symmetric shift cipher with the same key. unlock(\"ABC\", 3) should return \"XYZ\" but returns \"DEF\". Change 1 sign.",
+  "hints": [
+    "Look at the sign in front of key. Does unlock move each letter forward or back through the alphabet?"
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "unlock",
+      "params": [
+        "String",
+        "int"
+      ],
+      "returns": "String",
+      "args": [
+        {
+          "kind": "String",
+          "pool": [
+            "ABC",
+            "KHOOR ZRUOG",
+            "XYZ",
+            "DAB CD"
+          ]
+        },
+        {
+          "kind": "int",
+          "min": 1,
+          "max": 12
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  },
+  "fakes": [
+    {
+      "name": "times",
+      "why": "Multiplies the key in, so every letter lands in the wrong place.",
+      "fails": "matches-goal"
+    }
+  ]
+}

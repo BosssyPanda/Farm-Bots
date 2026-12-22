@@ -1,0 +1,76 @@
+{
+  "id": "A4.3.8/fill",
+  "kind": "fill",
+  "concept": "A4.3.8",
+  "title": "Fire the Neuron",
+  "wrapper": "none",
+  "goal": "The method fire returns 1 when the weighted sum plus the bias is above 0, and 0 otherwise. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "fire",
+    "params": [
+      "int[]",
+      "int[]",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        1,
+        1,
+        1
+      ],
+      [
+        3,
+        1,
+        2
+      ],
+      -4
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "weights"
+      ],
+      "wrong": [
+        {
+          "form": "inputs",
+          "reason": "inputs[i] is the input already. Each input is multiplied by the weight at the same index."
+        }
+      ],
+      "otherwise": "Each input is multiplied by its own weight. Type the name of the array that holds the weights."
+    },
+    {
+      "accepted": [
+        ">"
+      ],
+      "wrong": [
+        {
+          "form": "<",
+          "reason": "< fires when the total is below 0. The step fires only when the total is above 0."
+        },
+        {
+          "form": "==",
+          "reason": "== fires only on a total of exactly 0. Above 0 means more than 0."
+        }
+      ],
+      "otherwise": "The neuron fires when the total is above 0. Type the sign for above."
+    },
+    {
+      "accepted": [
+        "1"
+      ],
+      "wrong": [
+        {
+          "form": "0",
+          "reason": "0 is the quiet answer, and the last line returns it. A neuron that fires gives 1."
+        }
+      ],
+      "otherwise": "When the total is above 0 the neuron gives 1. Type that number."
+    }
+  ]
+}

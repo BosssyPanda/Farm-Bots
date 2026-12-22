@@ -1,0 +1,48 @@
+{
+  "id": "B3.2.5/fill",
+  "kind": "fill",
+  "concept": "B3.2.5",
+  "title": "Make the Singleton",
+  "wrapper": "none",
+  "goal": "Registry must be a singleton: the field belongs to the class, the constructor is closed to other classes, and an empty field is null. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "static"
+      ],
+      "wrong": [
+        {
+          "form": "public",
+          "reason": "private is already in the line. Type the word that makes 1 copy for the whole class, as in the Watch step."
+        }
+      ],
+      "otherwise": "The one Registry belongs to the class, not to an object. Type the word from the comment in the Watch step."
+    },
+    {
+      "accepted": [
+        "private"
+      ],
+      "otherwise": "Only Registry itself may build a Registry. Type the word that means this class only, as above the constructor in the Watch step."
+    },
+    {
+      "accepted": [
+        "null"
+      ],
+      "wrong": [
+        {
+          "form": "0",
+          "reason": "instance holds a Registry, so it cannot equal 0. Type the word for no object yet."
+        },
+        {
+          "form": "false",
+          "reason": "instance holds a Registry, so it cannot equal false. Type the word for no object yet."
+        }
+      ],
+      "otherwise": "Before the first call, instance holds no object. Type the word for no object, as in the Watch step."
+    }
+  ]
+}

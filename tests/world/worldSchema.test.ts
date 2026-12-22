@@ -22,8 +22,8 @@ const VALID = {
 const RULED_ANCHORS = [
   ["home-farm", 0, 0],
   ["market-town", -52, -18],
-  ["harbor-warehouse", -35, -37],
-  ["clockwork-workshop", -12.5, -47],
+  ["clockwork-workshop", -35, -37],
+  ["harbor-warehouse", -12.5, -47],
   ["archive-tower", 12.5, -47],
   ["signal-lighthouse", 35, -37],
   ["windmill-works", 52, -18],

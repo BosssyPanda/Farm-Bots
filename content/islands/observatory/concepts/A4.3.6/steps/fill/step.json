@@ -1,0 +1,26 @@
+{
+  "id": "A4.3.6/fill",
+  "kind": "fill",
+  "concept": "A4.3.6",
+  "title": "Finish the Policy",
+  "wrapper": "none",
+  "goal": "The method choose explores when roll is below explorePercent: it returns roll % values.length. Otherwise it exploits with greedy. Fill the blanks.",
+  "field": { "width": 5, "height": 1 },
+  "call": { "method": "choose", "params": ["int[]", "int", "int"], "returns": "int", "args": [[7, 3, 9, 5], 13, 40] },
+  "blanks": [
+    {
+      "accepted": ["<"],
+      "wrong": [ { "form": ">", "reason": "With > the drone would explore when the roll is high. Explore when the roll is below the percent. Type the sign for below." } ],
+      "otherwise": "The drone explores when roll is below explorePercent. Type the sign that means below."
+    },
+    {
+      "accepted": ["%"],
+      "wrong": [ { "form": "/", "reason": "/ gives the quotient: 13 / 4 is 3. An index needs the remainder. Type the remainder sign from the Predict step." } ],
+      "otherwise": "The explore index is the remainder of roll divided by the number of values. Type the remainder sign."
+    },
+    {
+      "accepted": ["greedy"],
+      "otherwise": "Otherwise the drone exploits. Type the name of the method below that finds the best value."
+    }
+  ]
+}

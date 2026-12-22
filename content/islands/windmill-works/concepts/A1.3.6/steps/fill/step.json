@@ -1,0 +1,71 @@
+{
+  "id": "A1.3.6/fill",
+  "kind": "fill",
+  "concept": "A1.3.6",
+  "title": "Finish the Governor",
+  "wrapper": "none",
+  "goal": "The method govern is a closed loop. For each gust it adds the gust, reads the speed, applies the correction, and records the new speed. It returns the recorded speeds. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "govern",
+    "params": [
+      "int",
+      "int",
+      "int[]"
+    ],
+    "returns": "int[]",
+    "args": [
+      60,
+      65,
+      [
+        3,
+        -2
+      ]
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "gusts.length"
+      ],
+      "wrong": [
+        {
+          "form": "gusts",
+          "reason": "gusts is the whole array. Ask it for its length: the name, a dot, then length."
+        }
+      ],
+      "otherwise": "The array needs 1 place for each gust. Type the gusts array's name, a dot, then the word for how many places it has."
+    },
+    {
+      "accepted": [
+        "speed"
+      ],
+      "wrong": [
+        {
+          "form": "fix",
+          "reason": "fix is only the correction. Record the speed after the correction is added."
+        },
+        {
+          "form": "gusts[i]",
+          "reason": "gusts[i] is the gust, not the speed. Record the speed after the correction is added."
+        }
+      ],
+      "otherwise": "Each place records the new speed after the correction. Type the name of the variable that holds the speed."
+    },
+    {
+      "accepted": [
+        "recorded"
+      ],
+      "wrong": [
+        {
+          "form": "speed",
+          "reason": "speed is 1 number. The method returns an array: type the array that holds the recorded speeds."
+        }
+      ],
+      "otherwise": "The method returns the speeds, 1 for each gust. Type the name of the array that holds them."
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "id": "B2.4.2/write",
+  "kind": "write",
+  "concept": "B2.4.2",
+  "title": "Write the Found Test",
+  "wrapper": "none",
+  "goal": "The method guesses is a binary search for a secret from 1 to 100. Construct (write) the if block, 3 lines at most, that returns count when mid is the secret.",
+  "hints": [
+    "Construct means write it yourself. A guess is right when mid equals secret. Then the search is over, and the method returns how many guesses so far: count.",
+    "Test mid == secret in the brackets of an if. Inside its braces, return count. == tests for equal, while a single = would store a value.",
+    "if (mid ________ secret) {\n    return ________;\n}"
+  ],
+  "features": [],
+  "maxLines": 3,
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "guesses",
+      "params": [
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int",
+          "min": 1,
+          "max": 100
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  },
+  "fakes": [
+    {
+      "name": "returns-mid",
+      "why": "Returns mid, the number that was guessed, instead of how many guesses it took.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "stops-too-soon",
+      "why": "Tests mid > secret, so it returns count at the first guess that is too high.",
+      "fails": "matches-goal"
+    }
+  ]
+}

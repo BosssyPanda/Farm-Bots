@@ -1,0 +1,40 @@
+{
+  "id": "B2.4.4/tweak",
+  "kind": "tweak",
+  "concept": "B2.4.4",
+  "title": "Pick the Larger Piece",
+  "wrapper": "none",
+  "goal": "Bossy starts on (0, 0). The method rounds counts the rounds of cutting: 1 plus the larger of left and right. This code plants corn on (2, 0). Change 1 sign so the corn lands on (3, 0).",
+  "hints": [
+    "Look at the sign in the brackets of the if. It decides which of left and right the method uses."
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "run": true
+    },
+    "plot": {
+      "width": [
+        6,
+        8
+      ],
+      "height": [
+        1,
+        2
+      ]
+    },
+    "tickLimit": 600
+  },
+  "fakes": [
+    {
+      "name": "less-or-equal",
+      "why": "Uses <=, which still keeps the left answer when it is smaller, so the corn lands on (2, 0).",
+      "fails": "matches-goal"
+    }
+  ]
+}

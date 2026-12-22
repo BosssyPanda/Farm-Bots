@@ -1,0 +1,34 @@
+{
+  "id": "B4.1.6/tweak",
+  "kind": "tweak",
+  "concept": "B4.1.6",
+  "title": "When Do Keys Collide?",
+  "wrapper": "none",
+  "goal": "The method collide returns true when 2 keys land in the same bucket: a collision. == asks if 2 numbers are equal, != asks if they differ. It returns the opposite now. Change 1 sign.",
+  "hints": [
+    "Look at the sign between the 2 bucket calls. Ask: when 2 keys land in the same bucket, are their bucket numbers equal or different?"
+  ],
+  "features": [],
+  "compare": { "ops": "equal", "position": false, "ticks": false },
+  "cases": {
+    "call": {
+      "method": "collide",
+      "params": ["String", "String"],
+      "returns": "boolean",
+      "args": [
+        { "kind": "String", "pool": ["AB", "FIG", "COW", "HEN", "PIG", "OAT", "KALE", "BEAN"] },
+        { "kind": "String", "pool": ["BA", "GIF", "WOC", "NEH", "GIP", "TAO", "AJ", "NAEB"] }
+      ]
+    },
+    "plot": { "width": 5, "height": 1 },
+    "pinned": {
+      "1": { "args": ["AB", "BA"] },
+      "2": { "args": ["AB", "AJ"] }
+    },
+    "tickLimit": 600
+  },
+  "fakes": [
+    { "name": "smaller-bucket", "why": "Tests if the first bucket is smaller than the second, so 2 equal buckets give false.", "fails": "matches-goal" },
+    { "name": "larger-bucket", "why": "Tests if the first bucket is larger than the second, so 2 equal buckets give false.", "fails": "matches-goal" }
+  ]
+}

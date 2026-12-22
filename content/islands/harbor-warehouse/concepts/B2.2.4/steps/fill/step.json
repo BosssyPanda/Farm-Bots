@@ -1,0 +1,79 @@
+{
+  "id": "B2.2.4/fill",
+  "kind": "fill",
+  "concept": "B2.2.4",
+  "title": "Serve the First Boat",
+  "wrapper": "none",
+  "goal": "The method afterServing enqueues every boat, dequeues 1 boat, then returns the front boat. For the boats 6, 2 and 9 it returns 2. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "afterServing",
+    "params": [
+      "int[]"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        6,
+        2,
+        9
+      ]
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "tail + 1",
+        "1 + tail",
+        "i + 1"
+      ],
+      "wrong": [
+        {
+          "form": "tail",
+          "reason": "That never moves tail, so every boat lands on index 0. An enqueue adds 1 to tail."
+        },
+        {
+          "form": "tail - 1",
+          "reason": "That moves tail back. An enqueue moves tail forward."
+        }
+      ],
+      "otherwise": "After a boat is written at tail, tail moves on to the next free place. Type what tail becomes."
+    },
+    {
+      "accepted": [
+        "head + 1",
+        "1 + head"
+      ],
+      "wrong": [
+        {
+          "form": "head - 1",
+          "reason": "That moves head back. A dequeue serves the front boat and moves head forward."
+        },
+        {
+          "form": "tail",
+          "reason": "That serves every boat at once. A dequeue adds 1 to head."
+        }
+      ],
+      "otherwise": "A dequeue serves the front boat. Type what head becomes after it."
+    },
+    {
+      "accepted": [
+        "head"
+      ],
+      "wrong": [
+        {
+          "form": "0",
+          "reason": "Index 0 holds the boat that was just served. The front boat is at head."
+        },
+        {
+          "form": "tail",
+          "reason": "tail is the next free place, behind the last boat. The front boat is at head."
+        }
+      ],
+      "otherwise": "Return the front boat. Type the variable that holds the index of the front boat."
+    }
+  ]
+}

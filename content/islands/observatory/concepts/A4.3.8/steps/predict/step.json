@@ -1,0 +1,41 @@
+{
+  "id": "A4.3.8/predict",
+  "kind": "predict",
+  "concept": "A4.3.8",
+  "title": "Add Up the Signals",
+  "wrapper": "strategy-body",
+  "goal": "This code adds up weighted inputs and a bias, the way a neuron does. It shows the result as total.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "question": {
+    "text": "What does total hold at the end?",
+    "form": "choices",
+    "measure": {
+      "kind": "watch",
+      "name": "total"
+    },
+    "choices": [
+      {
+        "text": "2",
+        "value": 2
+      },
+      {
+        "text": "-2",
+        "value": -2,
+        "slip": "That leaves out the bias. total starts at the bias, 4."
+      },
+      {
+        "text": "10",
+        "value": 10,
+        "slip": "That adds the inputs without their weights. Multiply each input by its weight first."
+      },
+      {
+        "text": "14",
+        "value": 14,
+        "slip": "That drops the minus signs. A weight of -1 takes away from the total."
+      }
+    ]
+  }
+}

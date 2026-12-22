@@ -1,0 +1,68 @@
+{
+  "id": "A4.2.2/write",
+  "kind": "write",
+  "concept": "A4.2.2",
+  "title": "Add the Three Sums",
+  "wrapper": "none",
+  "goal": "The method score needs 3 sums over all seasons. Write the 3 lines in the loop: add the feature's value to sumX, the harvest to sumY, and their product to sumXY.",
+  "hints": [
+    "rows[r][column] is the value of the feature in season r: r picks the row, column picks the feature. harvest[r] is that season's harvest.",
+    "Each of the 3 lines adds 1 new term to 1 sum. The third term multiplies the first 2 terms together.",
+    "sumX = sumX + ________;\nsumY = sumY + ________;\nsumXY = sumXY + ________ * ________;"
+  ],
+  "features": [],
+  "maxLines": 3,
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "score",
+      "params": [
+        "int[][]",
+        "int[]",
+        "int"
+      ],
+      "returns": "long",
+      "args": [
+        {
+          "kind": "int[][]",
+          "rows": 4,
+          "cols": 4,
+          "min": 0,
+          "max": 100
+        },
+        {
+          "kind": "int[]",
+          "length": 4,
+          "min": 0,
+          "max": 100
+        },
+        {
+          "kind": "int",
+          "min": 0,
+          "max": 3
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  },
+  "fakes": [
+    {
+      "name": "swaps-the-indexes",
+      "why": "Reads rows[column][r], so it takes a row of the table where it needs a column.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "forgets-the-harvest",
+      "why": "Adds the feature's value to sumXY instead of the product, so sumXY ignores the harvest.",
+      "fails": "matches-goal"
+    }
+  ]
+}

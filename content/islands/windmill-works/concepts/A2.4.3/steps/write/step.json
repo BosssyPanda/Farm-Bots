@@ -1,0 +1,66 @@
+{
+  "id": "A2.4.3/write",
+  "kind": "write",
+  "concept": "A2.4.3",
+  "title": "Write the Small Letter Check",
+  "wrapper": "none",
+  "goal": "strongPassword needs a digit, a capital and a small letter. The digit and capital checks are done. Write the if block, 3 lines at most, that sets hasSmall.",
+  "hints": [
+    "A flag is a boolean that starts false. The loop sets it true when it sees that kind of char. The capital check above has the same shape.",
+    "Test c >= 'a' && c <= 'z' in the brackets of an if. Inside the braces, set hasSmall to true. Copy the shape of the capital check.",
+    "if (c >= ________ && c <= ________) {\n    hasSmall = ________;\n}"
+  ],
+  "maxLines": 3,
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "strongPassword",
+      "params": [
+        "String"
+      ],
+      "returns": "boolean",
+      "args": [
+        {
+          "kind": "String",
+          "pool": [
+            "Ab3defgh"
+          ]
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600,
+    "pinned": {
+      "1": {
+        "args": [
+          "ABCDEFG1"
+        ]
+      },
+      "2": {
+        "args": [
+          "abcdefg1"
+        ]
+      }
+    }
+  },
+  "fakes": [
+    {
+      "name": "range-too-wide",
+      "why": "Tests c <= 'z' with 'A' as the lower limit, so a capital counts as a small letter.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "sets-the-wrong-flag",
+      "why": "Finds the small letter but sets hasDigit, so hasSmall stays false.",
+      "fails": "matches-goal"
+    }
+  ]
+}

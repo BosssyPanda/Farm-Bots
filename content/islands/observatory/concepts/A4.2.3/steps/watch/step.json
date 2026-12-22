@@ -1,0 +1,12 @@
+{
+  "id": "A4.2.3/watch",
+  "kind": "watch",
+  "concept": "A4.2.3",
+  "title": "Cells Multiply",
+  "wrapper": "strategy-body",
+  "goal": "Watch Bossy. He starts at x = 0 and plants 1 wheat per cell: row 0 for 1 feature, row 1 for 2 features, row 2 for 3 features. Each new feature doubles the cells.",
+  "field": {
+    "width": 9,
+    "height": 4
+  }
+}

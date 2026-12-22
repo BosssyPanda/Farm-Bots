@@ -1,0 +1,53 @@
+{
+  "id": "B2.4.2/fix",
+  "kind": "fix",
+  "concept": "B2.4.2",
+  "title": "Fix the Guessing Game",
+  "wrapper": "none",
+  "goal": "The method guesses is a binary search for a secret number from 1 to 100. It returns how many guesses it takes. It has 1 bug. Find it and fix it. The while and mid lines are correct.",
+  "symptom": "guesses(80) returns -1. Almost every secret ends with -1, though each one is between 1 and 100.",
+  "hints": [
+    "Trace guesses(80) by hand. The first mid is 50. Is 80 above or below 50? Which of low and high should change?",
+    "When mid is lower than the secret, the secret is above mid, so everything up to mid is out. Check which variable each branch changes.",
+    "if (mid < secret) {\n    ________ = mid + 1;\n} else {\n    ________ = mid - 1;\n}"
+  ],
+  "bugLines": [
+    14,
+    15,
+    16
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "guesses",
+      "params": [
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int",
+          "min": 1,
+          "max": 100
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  },
+  "fakes": [
+    {
+      "name": "moves-low-only",
+      "why": "Moves low in both branches, so a secret below mid is dropped and the method returns -1.",
+      "fails": "matches-goal"
+    }
+  ]
+}

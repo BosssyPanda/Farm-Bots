@@ -1,0 +1,47 @@
+{
+  "id": "A4.3.9/tweak",
+  "kind": "tweak",
+  "concept": "A4.3.9",
+  "title": "Keep the Strongest",
+  "wrapper": "none",
+  "goal": "Max pooling keeps the largest number of each 2 x 2 block. Math.max(a, b) returns the larger of 2 numbers. The last line of the loop keeps the wrong one. Change 1 word.",
+  "hints": [
+    "Compare the last line of the loop with the 2 lines above it. top and bottom each hold the largest of 2 cells. Which Math method keeps the larger?"
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "pool",
+      "params": [
+        "int[][]"
+      ],
+      "returns": "int[][]",
+      "args": [
+        {
+          "kind": "int[][]",
+          "rows": 4,
+          "cols": 6,
+          "min": 0,
+          "max": 9
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  },
+  "fakes": [
+    {
+      "name": "abs-instead",
+      "why": "Math.abs takes 1 number, not 2, so the line does not compile.",
+      "fails": "compile"
+    }
+  ]
+}

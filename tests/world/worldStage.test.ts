@@ -44,6 +44,7 @@ vi.mock("@/components/world/stage/stageInputs", () => ({
   useStageReplay: () => probe.replay,
   useStageReplyPassed: () => false,
   useStageCameraRequest: () => null,
+  useStageFieldView: () => false,
   useStageSky: () => STAGE_SKY,
 }));
 vi.mock("@/components/world/scene/WorldCanvas", async () => {

@@ -1,0 +1,50 @@
+{
+  "id": "B2.4.4/predict",
+  "kind": "predict",
+  "concept": "B2.4.4",
+  "title": "Count the Calls",
+  "wrapper": "none",
+  "goal": "The method countCalls counts its own calls. Each call counts itself, then adds the counts of 2 smaller pieces. The farm calls it with 4.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "countCalls",
+    "params": [
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      4
+    ]
+  },
+  "question": {
+    "text": "What does countCalls(4) return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "9",
+        "value": 9
+      },
+      {
+        "text": "8",
+        "value": 8,
+        "slip": "That leaves out the call of countCalls(4) itself. The 1 + counts it."
+      },
+      {
+        "text": "5",
+        "value": 5,
+        "slip": "That is countCalls(3) alone. countCalls(4) adds countCalls(2) too."
+      },
+      {
+        "text": "4",
+        "value": 4,
+        "slip": "That counts 1 call per n. Add 1, then countCalls(3), which is 5, then countCalls(2), which is 3."
+      }
+    ]
+  }
+}

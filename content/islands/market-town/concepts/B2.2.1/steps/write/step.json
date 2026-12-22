@@ -1,0 +1,57 @@
+{
+  "id": "B2.2.1/write",
+  "kind": "write",
+  "concept": "B2.2.1",
+  "title": "Double Every Price",
+  "wrapper": "none",
+  "goal": "The method doubled puts the prices in a list, doubles each element, and copies the list back to an array. Construct the 1 line that sets the element at index i to twice its value.",
+  "hints": [
+    "set replaces the element at an index: set(0, 9) put 9 at index 0. get reads the element at an index. Both take the index first.",
+    "Call set on list with the index i, then the new value. The new value is the element at index i, read with get, times 2.",
+    "list.set(i, list.________(i) * ________);"
+  ],
+  "features": [],
+  "maxLines": 1,
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "doubled",
+      "params": [
+        "int[]"
+      ],
+      "returns": "int[]",
+      "args": [
+        {
+          "kind": "int[]",
+          "length": [
+            3,
+            8
+          ],
+          "min": 1,
+          "max": 99
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  },
+  "fakes": [
+    {
+      "name": "sets-to-2",
+      "why": "Sets every element to 2, not twice its own value.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "adds-2",
+      "why": "Adds 2 to each element instead of doubling it.",
+      "fails": "matches-goal"
+    }
+  ]
+}

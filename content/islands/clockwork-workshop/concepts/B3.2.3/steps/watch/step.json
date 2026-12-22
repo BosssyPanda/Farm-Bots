@@ -1,0 +1,12 @@
+{
+  "id": "B3.2.3/watch",
+  "kind": "watch",
+  "concept": "B3.2.3",
+  "title": "Shared Code Asks the Subclass",
+  "wrapper": "none",
+  "goal": "Watch Bossy, who starts at (0, 0). paint is written once, in the abstract class Panel. It asks area() how many tiles to plant, and the subclass answers.",
+  "field": {
+    "width": 5,
+    "height": 1
+  }
+}

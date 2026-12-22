@@ -1,0 +1,9 @@
+{
+  "id": "B4.1.5/watch",
+  "kind": "watch",
+  "concept": "B4.1.5",
+  "title": "A Set Keeps Each Value Once",
+  "wrapper": "none",
+  "goal": "Watch Bossy walk along the labels 3, 1, 3, 2. He starts at (0, 0) and moves 1 tile east on each label. He plants wheat only when the set has not seen the label.",
+  "field": { "width": 5, "height": 1 }
+}

@@ -1,0 +1,21 @@
+{
+  "id": "B2.2.2/tweak",
+  "kind": "tweak",
+  "concept": "B2.2.2",
+  "title": "Find the Last Price",
+  "wrapper": "none",
+  "goal": "The method last should return a stall's last price, but it returns the price before it. Change 1 number so it returns the last price of any stall.",
+  "hints": [
+    "prices.length counts the prices from 1, but indexes count from 0. A stall with 4 prices has indexes 0 to 3. Compare the last index with 4."
+  ],
+  "features": [],
+  "compare": { "ops": "equal", "position": false, "ticks": false },
+  "cases": {
+    "call": { "method": "last", "params": ["int[]"], "returns": "int", "args": [{ "kind": "int[]", "length": [3, 8], "min": 1, "max": 99 }] },
+    "plot": { "width": 5, "height": 1 },
+    "tickLimit": 600
+  },
+  "fakes": [
+    { "name": "three-back", "why": "Counts 3 slots back from the length, so it returns the 3rd price from the end, not the last.", "fails": "matches-goal" }
+  ]
+}

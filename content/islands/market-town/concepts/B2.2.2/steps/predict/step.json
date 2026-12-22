@@ -1,0 +1,21 @@
+{
+  "id": "B2.2.2/predict",
+  "kind": "predict",
+  "concept": "B2.2.2",
+  "title": "Read a Slot",
+  "wrapper": "none",
+  "goal": "The farm calls the method pick with the prices 7, 14, 9 and 20, in that order. The method adds 2 of them.",
+  "field": { "width": 5, "height": 1 },
+  "call": { "method": "pick", "params": ["int[]"], "returns": "int", "args": [[7, 14, 9, 20]] },
+  "question": {
+    "text": "What does pick return?",
+    "form": "choices",
+    "measure": { "kind": "returns" },
+    "choices": [
+      { "text": "16", "value": 16, "slip": "That counts indexes from 1. Indexes start at 0, so prices[1] is the 2nd price, 14." },
+      { "text": "34", "value": 34 },
+      { "text": "23", "value": 23, "slip": "prices[3] is index 3, the 4th price. Count the indexes 0, 1, 2, 3 along the prices." },
+      { "text": "21", "value": 21, "slip": "That adds indexes 0 and 1. The brackets name indexes 1 and 3." }
+    ]
+  }
+}

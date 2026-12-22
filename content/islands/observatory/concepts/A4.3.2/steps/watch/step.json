@@ -1,0 +1,12 @@
+{
+  "id": "A4.3.2/watch",
+  "kind": "watch",
+  "concept": "A4.3.2",
+  "title": "Ask the Nearest Seed",
+  "wrapper": "strategy-body",
+  "goal": "Watch Bossy find the known seed nearest to the new seed, which has size 5. He walks east to it and plants wheat for a weed (label 0) or corn for a crop (label 1).",
+  "field": {
+    "width": 10,
+    "height": 1
+  }
+}

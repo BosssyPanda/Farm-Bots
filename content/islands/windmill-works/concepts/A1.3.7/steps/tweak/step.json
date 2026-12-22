@@ -1,0 +1,70 @@
+{
+  "id": "A1.3.7/tweak",
+  "kind": "tweak",
+  "concept": "A1.3.7",
+  "title": "Set the Stop Limit",
+  "wrapper": "none",
+  "goal": "A running heater must stay on until the temperature reaches 22. Change 1 number so mode(21, 1) returns 1 and mode(22, 1) returns 0.",
+  "hints": [
+    "Look at the second test, the one that uses lastMode. It keeps a running heater on while the temperature is below a limit. Check that limit."
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "mode",
+      "params": [
+        "int",
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int",
+          "min": 21,
+          "max": 21
+        },
+        {
+          "kind": "int",
+          "min": 1,
+          "max": 1
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600,
+    "pinned": {
+      "1": {
+        "args": [
+          22,
+          1
+        ]
+      },
+      "2": {
+        "args": [
+          19,
+          1
+        ]
+      }
+    }
+  },
+  "fakes": [
+    {
+      "name": "start-limit",
+      "why": "Reuses the start limit 18, so a running heater stops as soon as the temperature reaches 18.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "vent-limit",
+      "why": "Uses the vent limit 26, so a running heater does not stop at 22.",
+      "fails": "matches-goal"
+    }
+  ]
+}

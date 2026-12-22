@@ -1,0 +1,12 @@
+{
+  "id": "A2.4.3/watch",
+  "kind": "watch",
+  "concept": "A2.4.3",
+  "title": "Allow Only Small Letters",
+  "wrapper": "none",
+  "goal": "Watch Bossy. Bossy starts on (0, 0) and checks 1 name on each tile. Bossy plants wheat where letters returns true: the name is allowed.",
+  "field": {
+    "width": 5,
+    "height": 1
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "id": "A4.3.10/fix",
+  "kind": "fix",
+  "concept": "A4.3.10",
+  "title": "Return the Index",
+  "wrapper": "none",
+  "goal": "The method pick should return the index of the model with the smallest error: pick({10, 20}, {{12, 17}, {10, 22}}) is 1. It has 1 bug. Find it and fix it. The loop starts at 1 on purpose.",
+  "symptom": "The method returns a number such as 10, which is not the index of any model.",
+  "hints": [
+    "Trace pick({10, 20}, {{12, 17}, {10, 22}}). Which value does best hold at the end? Look at what the last line returns.",
+    "best holds the index of the best model. The last line returns 1 of that model's predictions instead. Return the index itself.",
+    "return ________;"
+  ],
+  "bugLines": [
+    19
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "pick",
+      "params": [
+        "int[]",
+        "int[][]"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int[]",
+          "length": 5,
+          "min": 0,
+          "max": 100
+        },
+        {
+          "kind": "int[][]",
+          "rows": [
+            2,
+            4
+          ],
+          "cols": 5,
+          "min": 0,
+          "max": 100
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600,
+    "pinned": {
+      "1": {
+        "args": [
+          [
+            10,
+            20
+          ],
+          [
+            [
+              12,
+              17
+            ],
+            [
+              10,
+              22
+            ]
+          ]
+        ]
+      }
+    }
+  },
+  "fakes": [
+    {
+      "name": "returns-m",
+      "why": "Returns m, but m is a loop variable that does not exist after the loop, so it does not compile.",
+      "fails": "compile"
+    },
+    {
+      "name": "off-by-one",
+      "why": "Returns best + 1, so the index is 1 too high.",
+      "fails": "matches-goal"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "id": "A1.2.4/tweak",
+  "kind": "tweak",
+  "concept": "A1.2.4",
+  "title": "Show All 8 Rows",
+  "wrapper": "none",
+  "goal": "A circuit with 3 inputs has 8 rows. This table for (A OR B) AND C lists only 4 of them. Change 1 number so it lists all 8.",
+  "hints": [
+    "Compare the 3 loops. 2 of them give their input both values, 0 and 1. Look at which loop does not."
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "table",
+      "params": [],
+      "returns": "String",
+      "args": []
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  },
+  "fakes": [
+    {
+      "name": "three-values",
+      "why": "Gives C the values 0, 1 and 2, so the table has 12 rows, not 8.",
+      "fails": "matches-goal"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "id": "A4.3.3/predict",
+  "kind": "predict",
+  "concept": "A4.3.3",
+  "title": "Count Then Divide",
+  "wrapper": "none",
+  "goal": "The method percent compares 2 arrays of 5 plots. 1 means diseased, 0 means healthy. The farm calls it with actual 1, 1, 0, 1, 0 and predicted 1, 0, 1, 1, 1.",
+  "field": { "width": 5, "height": 1 },
+  "call": { "method": "percent", "params": ["int[]", "int[]"], "returns": "int", "args": [[1, 1, 0, 1, 0], [1, 0, 1, 1, 1]] },
+  "question": {
+    "text": "What does percent return?",
+    "form": "choices",
+    "measure": { "kind": "returns" },
+    "choices": [
+      { "text": "66", "value": 66, "slip": "That divides by the plots that really were diseased. The code divides by tp + fp: count the plots where predicted is 1." },
+      { "text": "40", "value": 40, "slip": "That divides by all 5 plots. The code divides by tp + fp. Count tp and fp, then add them." },
+      { "text": "0", "value": 0, "slip": "The code multiplies by 100 first, so no fraction is lost. Work out tp * 100, then divide." },
+      { "text": "50", "value": 50 }
+    ]
+  }
+}

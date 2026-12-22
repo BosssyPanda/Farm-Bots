@@ -1,0 +1,12 @@
+{
+  "id": "B2.4.2/watch",
+  "kind": "watch",
+  "concept": "B2.4.2",
+  "title": "Check Each Price in Turn",
+  "wrapper": "none",
+  "goal": "Watch Bossy do a linear search for the price 18. Bossy starts on (0, 0), and tile x holds index x. Bossy traverses the array and plants corn on the tile where the search ends.",
+  "field": {
+    "width": 6,
+    "height": 1
+  }
+}

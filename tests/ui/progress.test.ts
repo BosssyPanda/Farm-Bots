@@ -11,8 +11,8 @@ import { conceptStatus, getProgress, islandProgress, parseProgressView } from "@
 const ORDER = [
   "home-farm",
   "market-town",
-  "harbor-warehouse",
   "clockwork-workshop",
+  "harbor-warehouse",
   "archive-tower",
   "signal-lighthouse",
   "windmill-works",
@@ -63,7 +63,7 @@ describe("progress accessor (lib/ui/progress.ts)", () => {
   });
 
   it.each([
-    ["a done count above the total", (copy: Record<string, unknown>) => (islandAt(copy, 2).conceptsDone = 9), /islands\[2\]\.conceptsDone/],
+    ["a done count above the total", (copy: Record<string, unknown>) => (islandAt(copy, 2).conceptsDone = 11), /islands\[2\]\.conceptsDone/],
     ["a total that is not the concept count", (copy: Record<string, unknown>) => (islandAt(copy, 0).conceptsTotal = 11), /islands\[0\]\.conceptsTotal/],
     ["islands out of catalog order", (copy: Record<string, unknown>) => (copy.islands as unknown[]).reverse(), /islands\[0\]\.id/],
     ["an unknown suggested island", (copy: Record<string, unknown>) => (copy.suggestedNext = "atlantis"), /suggestedNext/],

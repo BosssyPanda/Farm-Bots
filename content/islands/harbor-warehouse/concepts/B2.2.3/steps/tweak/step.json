@@ -1,0 +1,73 @@
+{
+  "id": "B2.2.3/tweak",
+  "kind": "tweak",
+  "concept": "B2.2.3",
+  "title": "Peek at the Top",
+  "wrapper": "none",
+  "goal": "The method peek returns the crate on top of the stack, without removing it. It returns the wrong crate. Change 1 number to fix it. The lines above the return are correct.",
+  "hints": [
+    "A stack with 3 crates uses indexes 0, 1 and 2. Compare the index of the top crate with size, then look at the number the return line subtracts."
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "peek",
+      "params": [
+        "int[]",
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int[]",
+          "length": [
+            5,
+            8
+          ],
+          "min": 1,
+          "max": 9999
+        },
+        {
+          "kind": "int",
+          "min": 3,
+          "max": 4
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600,
+    "pinned": {
+      "1": {
+        "args": [
+          [
+            5,
+            8,
+            3,
+            6
+          ],
+          0
+        ]
+      }
+    }
+  },
+  "fakes": [
+    {
+      "name": "reads-the-free-place",
+      "why": "Subtracts 0, so it reads index size, the next free place, not the top crate.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "three-back",
+      "why": "Subtracts 3, so it reads 3 places below the free place and not the top crate.",
+      "fails": "matches-goal"
+    }
+  ]
+}

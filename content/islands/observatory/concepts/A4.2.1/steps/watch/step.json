@@ -1,0 +1,12 @@
+{
+  "id": "A4.2.1/watch",
+  "kind": "watch",
+  "concept": "A4.2.1",
+  "title": "Bossy Cleans the Readings",
+  "wrapper": "strategy-body",
+  "goal": "Watch Bossy. He starts at x = 0 and reads 1 sensor value per tile. He plants wheat only on a good reading. A tile with no wheat is a reading that was dropped.",
+  "field": {
+    "width": 7,
+    "height": 1
+  }
+}

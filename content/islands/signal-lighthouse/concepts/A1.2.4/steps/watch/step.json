@@ -1,0 +1,12 @@
+{
+  "id": "A1.2.4/watch",
+  "kind": "watch",
+  "concept": "A1.2.4",
+  "title": "Walk the 8 Rows",
+  "wrapper": "strategy-body",
+  "goal": "Watch Bossy walk the 8 rows of the table, from tile 0 to tile 7, in counting order. Tile 0 is row 000, and tile 7 is row 111. Bossy plants wheat on each row where the circuit gives 1.",
+  "field": {
+    "width": 9,
+    "height": 1
+  }
+}

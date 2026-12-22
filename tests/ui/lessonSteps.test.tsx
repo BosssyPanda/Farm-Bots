@@ -4,7 +4,8 @@ import { describe, expect, it, vi } from "vitest";
 import { checkBlank, checkFill, checkPredict, solvedOnTry, splitBlanks } from "@/components/screens/lesson/lessonCheck";
 import { Choices, ResultLines } from "@/components/screens/lesson/LessonSheet";
 import { LessonCode } from "@/components/screens/lesson/LessonCode";
-import { homeFarmLessons, type LessonBlank } from "@/lib/ui/lessonSteps";
+import { islandLessons } from "@/lib/ui/islandLessons";
+import type { LessonBlank } from "@/lib/ui/lessonSteps";
 
 const BLANKS: readonly LessonBlank[] = [
   { accepted: ["moveEast"], wrong: [{ form: "moveSouth", reason: "South goes down a row." }], otherwise: "Bossy needs a move here." },
@@ -21,6 +22,28 @@ describe("answer checking", () => {
     expect(checkBlank(BLANKS[1]!, "carrot")).toMatchObject({ right: false, line: "Crop names are written in capitals." });
     expect(checkBlank(BLANKS[1]!, "WHEAT")).toMatchObject({ right: false, line: "Name the crop." });
     expect(checkBlank(BLANKS[1]!, "")).toMatchObject({ right: false, line: "Name the crop." });
+  });
+  it("a blank that differs only in capitals gets the approved capitals line (founder, 2026-12-22)", () => {
+    expect(checkBlank(BLANKS[0]!, "MoveEast")).toMatchObject({ right: false, line: "Java is exact about capital letters." });
+    expect(checkBlank(BLANKS[0]!, "MOVEEAST")).toMatchObject({ right: false, line: "Java is exact about capital letters." });
+  });
+  it("brackets, a dot or a semicolon around an accepted name get the approved name-only line", () => {
+    for (const typed of ["moveEast()", "moveEast;", ".moveEast", "(moveEast)", "[moveEast]", "{moveEast}", "moveEast().", " moveEast(); "]) {
+      expect(checkBlank(BLANKS[0]!, typed), typed).toMatchObject({ right: false, line: "The brackets are already in the code. Type only the name." });
+    }
+  });
+  it("a listed wrong form keeps its own reason, and any other text gets the blank's otherwise line", () => {
+    expect(checkBlank(BLANKS[1]!, "carrot")).toMatchObject({ line: "Crop names are written in capitals." });
+    expect(checkBlank(BLANKS[0]!, "moveSouth")).toMatchObject({ line: "South goes down a row." });
+    expect(checkBlank(BLANKS[0]!, "moveWest()")).toMatchObject({ line: "Bossy needs a move here." });
+    expect(checkBlank(BLANKS[0]!, "()")).toMatchObject({ line: "Bossy needs a move here." });
+    expect(checkBlank(BLANKS[0]!, "")).toMatchObject({ line: "Bossy needs a move here." });
+  });
+  it("a listed wrong form wins over the capitals and bracket lines", () => {
+    const blank: LessonBlank = { accepted: ["equals"], wrong: [{ form: "equals()", reason: "Write only the name." }, { form: "Equals", reason: "Listed first." }], otherwise: "x" };
+    expect(checkBlank(blank, "equals()").line).toBe("Write only the name.");
+    expect(checkBlank(blank, "Equals").line).toBe("Listed first.");
+    expect(checkBlank(blank, "EQUALS").line).toBe("Java is exact about capital letters.");
   });
   it("Fill is right only when every blank is", () => {
     expect(checkFill(BLANKS, ["moveEast", "CARROT"]).right).toBe(true);
@@ -106,8 +129,8 @@ describe("what to click (founder answer line 180)", () => {
 });
 
 describe("Bossy acts out a Watch (founder answer line 183)", () => {
-  it("every Home Farm Watch step carries a replayable run whose frames line up with its lit lines", () => {
-    const watches = Object.values(homeFarmLessons()).flatMap((lesson) => lesson.steps.filter((step) => step.kind === "watch"));
+  it("every Home Farm Watch step carries a replayable run whose frames line up with its lit lines", async () => {
+    const watches = Object.values(await islandLessons("home-farm")).flatMap((lesson) => lesson.steps.filter((step) => step.kind === "watch"));
     expect(watches.length).toBe(12);
     for (const step of watches) {
       expect(step.run, step.id).not.toBeNull();

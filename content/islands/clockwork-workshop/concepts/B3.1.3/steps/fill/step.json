@@ -1,0 +1,56 @@
+{
+  "id": "B3.1.3/fill",
+  "kind": "fill",
+  "concept": "B3.1.3",
+  "title": "Finish the Robot",
+  "wrapper": "none",
+  "goal": "The farm builds 2 robots, then asks the class for the cost of that many jobs. Fill the blanks. A static method belongs to the class, so it is called on the class name.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "test",
+    "params": [],
+    "returns": "int",
+    "args": []
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "static"
+      ],
+      "wrong": [
+        {
+          "form": "public",
+          "reason": "Only 1 modifier fits, and private is already there. Type the word for 1 copy for the whole class."
+        }
+      ],
+      "otherwise": "Type the word that gives the whole class 1 shared copy of built."
+    },
+    {
+      "accepted": [
+        "static"
+      ],
+      "wrong": [
+        {
+          "form": "public",
+          "reason": "public is already there. Type the word that makes the method belong to the class."
+        }
+      ],
+      "otherwise": "Type the word that makes built() a method of the class, with no robot needed."
+    },
+    {
+      "accepted": [
+        "Robot"
+      ],
+      "wrong": [
+        {
+          "form": "robot",
+          "reason": "The class name starts with a capital R. Type it exactly."
+        }
+      ],
+      "otherwise": "A static method is called on the class name. Type the name of the class."
+    }
+  ]
+}

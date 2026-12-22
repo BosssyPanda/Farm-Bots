@@ -8,6 +8,7 @@
  * kitState and act are the parts both kits share: the snapshot and its subscribers, and one player action
  * applied through the store.
  */
+import type { StepSession } from "@/lib/client/stepSession";
 import type { ConceptRegistry } from "@/lib/game/registry";
 import type { RunController, Save, SaveError, SaveStore } from "@/lib/ui/runTypes";
 
@@ -44,6 +45,8 @@ export interface RunKit {
   /** Read with useSyncExternalStore(saveStore.subscribe, saveStore.getSnapshot). */
   readonly saveStore: SaveStore;
   readonly registry: ConceptRegistry;
+  /** The server-run lesson steps' session (Tweak, Fix, Write): one per kit, over the kit's controller and save store. */
+  readonly stepSession: StepSession;
   subscribe(listener: () => void): () => void;
   getSnapshot(): RunKitSnapshot;
   /** The player opens the worked solution: allowed once unlocked; the objective's next pass is assisted. */

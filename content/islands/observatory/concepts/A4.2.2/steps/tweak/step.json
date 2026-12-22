@@ -1,0 +1,53 @@
+{
+  "id": "A4.2.2/tweak",
+  "kind": "tweak",
+  "concept": "A4.2.2",
+  "title": "Fix the Score Formula",
+  "wrapper": "none",
+  "goal": "The method strength scores how strongly x moves with y: n * sumXY - sumX * sumY, made positive. 1 name in the formula is wrong. Change it.",
+  "hints": [
+    "The score is n * (sum of x * y), minus (sum of x) * (sum of y). Compare the last term in the code with that."
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "strength",
+      "params": [
+        "int[]",
+        "int[]"
+      ],
+      "returns": "long",
+      "args": [
+        {
+          "kind": "int[]",
+          "length": 5,
+          "min": 1,
+          "max": 99
+        },
+        {
+          "kind": "int[]",
+          "length": 5,
+          "min": 1,
+          "max": 99
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  },
+  "fakes": [
+    {
+      "name": "uses-the-product-sum",
+      "why": "Multiplies sumX by sumXY, so the second term is the wrong sum.",
+      "fails": "matches-goal"
+    }
+  ]
+}

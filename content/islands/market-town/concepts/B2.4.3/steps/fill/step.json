@@ -1,0 +1,71 @@
+{
+  "id": "B2.4.3/fill",
+  "kind": "fill",
+  "concept": "B2.4.3",
+  "title": "Finish the Bubble Sort",
+  "wrapper": "none",
+  "goal": "The method tidy is a bubble sort from lowest to highest. After each pass, the highest element left sits at the end. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "tidy",
+    "params": [
+      "int[]"
+    ],
+    "returns": "int[]",
+    "args": [
+      [
+        5,
+        2,
+        9,
+        4,
+        1
+      ]
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "pass"
+      ],
+      "wrong": [
+        {
+          "form": "i",
+          "reason": "i is the index being compared, so it cannot set where its own loop stops. Type pass, the variable that counts the passes."
+        }
+      ],
+      "otherwise": "After each pass, the highest elements sit at the end, so the loop stops earlier. Type the variable that counts the passes."
+    },
+    {
+      "accepted": [
+        "i + 1",
+        "1 + i"
+      ],
+      "wrong": [
+        {
+          "form": "i",
+          "reason": "That compares prices[i] with itself, so no pair swaps. A neighbour sits at the next index: type i, a plus sign and 1."
+        },
+        {
+          "form": "i - 1",
+          "reason": "That compares with the left neighbour, and at i = 0 there is none. The swap lines use the right one: type i + 1."
+        }
+      ],
+      "otherwise": "A neighbour is the element at the next index. The swap lines below use it too: type i, a plus sign and 1."
+    },
+    {
+      "accepted": [
+        "temp"
+      ],
+      "wrong": [
+        {
+          "form": "prices[i]",
+          "reason": "prices[i] already holds the new price, so both indexes end equal. Type the variable that kept the old price."
+        }
+      ],
+      "otherwise": "The old price was saved in a variable on an earlier line. Type that variable's name."
+    }
+  ]
+}

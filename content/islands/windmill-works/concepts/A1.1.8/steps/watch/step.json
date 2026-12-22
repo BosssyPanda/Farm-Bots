@@ -1,0 +1,12 @@
+{
+  "id": "A1.1.8/watch",
+  "kind": "watch",
+  "concept": "A1.1.8",
+  "title": "Runs Become Counts",
+  "wrapper": "strategy-body",
+  "goal": "Watch Bossy walk the row WWWCC from (0, 0), 1 tile per letter. He plants corn on the last tile of each run and wheat on the others. The text packed grows 1 run at a time.",
+  "field": {
+    "width": 6,
+    "height": 1
+  }
+}

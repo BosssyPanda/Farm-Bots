@@ -1,0 +1,14 @@
+int[] queue = new int[5];
+int head = 0;
+int tail = 0;
+queue[tail] = 5;
+tail = tail + 1;
+drone.moveEast();
+queue[tail] = 8;
+tail = tail + 1;
+drone.moveEast();
+queue[tail] = 2;
+tail = tail + 1;
+drone.moveEast();
+head = head + 1;
+drone.watch("front", queue[head]);

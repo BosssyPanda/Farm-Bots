@@ -31,8 +31,8 @@ import { WCAG22_AA_TAGS, runAxe, type AxeSummary } from "../qa/lib/axe";
 const ISLANDS = [
   "home-farm",
   "market-town",
-  "harbor-warehouse",
   "clockwork-workshop",
+  "harbor-warehouse",
   "archive-tower",
   "signal-lighthouse",
   "windmill-works",

@@ -1,0 +1,86 @@
+{
+  "id": "A4.3.10/fill",
+  "kind": "fill",
+  "concept": "A4.3.10",
+  "title": "Pick the Best Model",
+  "wrapper": "none",
+  "goal": "The method pick returns the index of the model with the smallest error. A tie keeps the lowest index. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "pick",
+    "params": [
+      "int[]",
+      "int[][]"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        10,
+        20
+      ],
+      [
+        [
+          12,
+          17
+        ],
+        [
+          10,
+          22
+        ],
+        [
+          10,
+          22
+        ]
+      ]
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "<"
+      ],
+      "wrong": [
+        {
+          "form": ">",
+          "reason": "> keeps the model with the biggest error. The smallest error wins."
+        },
+        {
+          "form": "<=",
+          "reason": "<= lets a tie replace the best model, so a tie keeps the later one. A tie keeps the lowest index."
+        }
+      ],
+      "otherwise": "A model replaces the best one only when its error is smaller. Type the sign for smaller."
+    },
+    {
+      "accepted": [
+        "best"
+      ],
+      "wrong": [
+        {
+          "form": "m",
+          "reason": "m is the model being tested. Compare it with best, the best model so far."
+        },
+        {
+          "form": "0",
+          "reason": "0 compares with the first model every time. Compare with best, the best model so far."
+        }
+      ],
+      "otherwise": "Compare model m with the best model so far. Type the name of the variable that holds its index."
+    },
+    {
+      "accepted": [
+        "m"
+      ],
+      "wrong": [
+        {
+          "form": "0",
+          "reason": "0 goes back to the first model. Store the index of the model that won, which is m."
+        }
+      ],
+      "otherwise": "The model that won is the one at index m. Type the name of the loop variable."
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "id": "A2.4.3/predict",
+  "kind": "predict",
+  "concept": "A2.4.3",
+  "title": "Watch the Replace Order",
+  "wrapper": "none",
+  "goal": "The method shield should make a text safe to show on a page. It replaces < first, then replaces &.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "shield",
+    "params": [
+      "String"
+    ],
+    "returns": "String",
+    "args": [
+      "<b>"
+    ]
+  },
+  "question": {
+    "text": "What does shield(\"<b>\") return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "\"&lt;b>\"",
+        "value": "&lt;b>",
+        "slip": "That is the text after the first replace. The second replace also changes the & inside &lt;."
+      },
+      {
+        "text": "\"<b>\"",
+        "value": "<b>",
+        "slip": "replace returns a new text, and out holds it. The first replace changes < to &lt;."
+      },
+      {
+        "text": "\"&lt;b&gt;\"",
+        "value": "&lt;b&gt;",
+        "slip": "No line replaces >. Only < and & are replaced, so the > stays as it is."
+      },
+      {
+        "text": "\"&amp;lt;b>\"",
+        "value": "&amp;lt;b>"
+      }
+    ]
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "id": "B3.2.3/write",
+  "kind": "write",
+  "concept": "B3.2.3",
+  "title": "Write the Area",
+  "wrapper": "none",
+  "goal": "SquarePanel must write the abstract method area of Panel. A square with side 3 has the area 9. Write the 1 line that returns the area.",
+  "hints": [
+    "The area of a square is its side times itself. The field side holds the length. The RectPanel in the Predict step returns width * height.",
+    "Return the product of side with side, in 1 line. Join the 2 sides with *.",
+    "return ________ * ________;"
+  ],
+  "features": [],
+  "maxLines": 3,
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "cost",
+      "params": [
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int",
+          "min": 3,
+          "max": 12
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  },
+  "fakes": [
+    {
+      "name": "doubles-the-side",
+      "why": "Returns side * 2, which is the area only for a side of 2.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "adds-the-side",
+      "why": "Returns side + side, which is the perimeter half, not the area.",
+      "fails": "matches-goal"
+    }
+  ]
+}

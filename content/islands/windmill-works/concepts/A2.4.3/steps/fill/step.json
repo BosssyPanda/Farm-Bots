@@ -1,0 +1,68 @@
+{
+  "id": "A2.4.3/fill",
+  "kind": "fill",
+  "concept": "A2.4.3",
+  "title": "Escape Every Mark",
+  "wrapper": "none",
+  "goal": "The method escape swaps each special character for its safe text, once per character. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "escape",
+    "params": [
+      "String"
+    ],
+    "returns": "String",
+    "args": [
+      "a<b'"
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "append"
+      ],
+      "wrong": [
+        {
+          "form": "add",
+          "reason": "A StringBuilder has no add. The method that adds a piece to the end is append."
+        }
+      ],
+      "otherwise": "Type the StringBuilder method that adds a piece to the end. The other branches use it."
+    },
+    {
+      "accepted": [
+        "'\\''"
+      ],
+      "wrong": [
+        {
+          "form": "'''",
+          "reason": "Java cannot read ''' as a char. Put a backslash before the quote inside, as in the comment."
+        },
+        {
+          "form": "\"'\"",
+          "reason": "Double quotes make a text, but c is a char. Use single quotes with a backslash before the quote inside."
+        }
+      ],
+      "otherwise": "c is a char, so type a char in single quotes. A quote inside needs a backslash first, as in the comment."
+    },
+    {
+      "accepted": [
+        "toString"
+      ],
+      "wrong": [
+        {
+          "form": "toString()",
+          "reason": "The brackets are already in the code. Type only the name."
+        },
+        {
+          "form": "append",
+          "reason": "append adds a piece. The method that gives the finished text is toString."
+        }
+      ],
+      "otherwise": "Type the method that turns the StringBuilder into a finished text. The brackets are already there."
+    }
+  ]
+}

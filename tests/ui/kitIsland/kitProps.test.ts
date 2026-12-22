@@ -9,7 +9,7 @@ const NOT_YET = { kind: "not-yet", reason: "compile-error", line: "Line 4 is mis
 function model(patch: Partial<KitViewModel>): KitViewModel {
   return {
     island: { id: "home-farm", name: "Home Farm", order: 1 },
-    objective: { id: "first-sprout", title: "First Sprout", sign: "Bossy needs wheat on three tiles of the top…", hint: "Plant three times." },
+    objective: { id: "first-sprout", title: "First Sprout", sign: "Bossy needs wheat on three tiles of the top…", hints: ["Plant three times."] },
     level: null,
     coins: null,
     lifetimeCrops: null,

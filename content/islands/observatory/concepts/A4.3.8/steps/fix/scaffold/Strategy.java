@@ -1,0 +1,23 @@
+public class Strategy {
+    public int fire(int[] inputs, int[] weights, int bias) {
+        int total = bias;
+        for (int i = 0; i < inputs.length; i++) {
+            total = total + inputs[i] * weights[i];
+        }
+        if (total > 0) {
+            return 1;
+        }
+        return 0;
+    }
+
+    // Training: error is wanted minus what fire returns. The new bias goes last.
+    public int[] learn(int[] inputs, int[] weights, int bias, int wanted) {
+        int error = fire(inputs, weights, bias) - wanted;
+        int[] result = new int[weights.length + 1];
+        for (int i = 0; i < weights.length; i++) {
+            result[i] = weights[i] + error * inputs[i];
+        }
+        result[weights.length] = bias + error;
+        return result;
+    }
+}

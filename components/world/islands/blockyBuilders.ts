@@ -1,15 +1,23 @@
 /**
- * The block build of each island in blockyScenes.ts, by island id: one line per island. Worker-only (imported by
+ * The block build of each island in blockyScenes.ts, by island id: one loader per island. Worker-only (imported by
  * the island worker's entry), because the builds import the voxel build; the page never imports this file.
+ * Each loader is a dynamic import, so the worker fetches only the build of the island it is asked for (Home Farm's
+ * visit does not download Market Town's build code); each island added here costs the others nothing.
  */
-import type { IslandBuilder, IslandBuilders } from "@/components/world/host/islandPayload";
-import { buildHarborWarehouse } from "./harbor-warehouse/blockyBuild";
-import { buildHomeFarm } from "./home-farm/blockyBuild";
-import { buildMarketTown } from "./market-town/blockyBuild";
+import type { IslandBuilder } from "@/components/world/host/islandPayload";
 import type { IslandId } from "./registry";
 
-export const BLOCKY_BUILDERS: IslandBuilders = Object.freeze({
-  "harbor-warehouse": buildHarborWarehouse,
-  "home-farm": buildHomeFarm,
-  "market-town": buildMarketTown,
-} satisfies Partial<Record<IslandId, IslandBuilder>>);
+export type IslandBuilderLoader = () => Promise<IslandBuilder>;
+
+export const BLOCKY_BUILDER_LOADERS: Readonly<Partial<Record<IslandId, IslandBuilderLoader>>> = Object.freeze({
+  "harbor-warehouse": () => import("./harbor-warehouse/blockyBuild").then((module) => module.buildHarborWarehouse),
+  "home-farm": () => import("./home-farm/blockyBuild").then((module) => module.buildHomeFarm),
+  "market-town": () => import("./market-town/blockyBuild").then((module) => module.buildMarketTown),
+});
+
+/** The build of one island; rejects for an island that has no block build yet. */
+export async function loadIslandBuilder(islandId: string): Promise<IslandBuilder> {
+  const load = (BLOCKY_BUILDER_LOADERS as Readonly<Record<string, IslandBuilderLoader | undefined>>)[islandId];
+  if (load === undefined) throw new RangeError(`island "${islandId}" has no block build yet`);
+  return load();
+}

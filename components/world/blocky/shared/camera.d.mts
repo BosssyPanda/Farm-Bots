@@ -55,6 +55,8 @@ export interface Rig {
   pose(name: string, options?: { instant?: boolean }): boolean;
   glideIn(): void;
   focusField(): void;
+  /** On while a lesson step or challenge is open: the view never drifts by itself (user input and scripted moves still move it). */
+  holdStill(on: boolean): void;
   pullBackWin(): void;
   tour(): void;
   flyTo(point: THREE.Vector3): void;

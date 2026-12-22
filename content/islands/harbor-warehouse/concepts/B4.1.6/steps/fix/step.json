@@ -1,0 +1,37 @@
+{
+  "id": "B4.1.6/fix",
+  "kind": "fix",
+  "concept": "B4.1.6",
+  "title": "Keys Share a Bucket",
+  "wrapper": "none",
+  "goal": "The method bucket adds up the character codes of a key's letters, then takes the remainder on dividing by 8. It has 1 bug. Find it and fix it. The return line is correct.",
+  "symptom": "Keys that end with the same letter always land in the same bucket.",
+  "hints": [
+    "Trace bucket(\"AB\") by hand. What does sum hold after each run of the loop?",
+    "The loop line replaces sum with 1 letter's code, so only the last letter counts. It must add each code to what sum already holds.",
+    "sum = ________ + key.charAt(i);"
+  ],
+  "bugLines": [5],
+  "features": [],
+  "compare": { "ops": "equal", "position": false, "ticks": false },
+  "cases": {
+    "call": {
+      "method": "bucket",
+      "params": ["String"],
+      "returns": "int",
+      "args": [
+        { "kind": "String", "pool": ["AB", "BA", "FIG", "COW", "HEN", "PIG", "OAT", "KALE"] }
+      ]
+    },
+    "plot": { "width": 5, "height": 1 },
+    "pinned": {
+      "1": { "args": ["AB"] },
+      "2": { "args": ["FIG"] }
+    },
+    "tickLimit": 600
+  },
+  "fakes": [
+    { "name": "adds-the-index", "why": "Adds the index i of each letter, not its character code, so the bucket does not depend on the letters.", "fails": "matches-goal" },
+    { "name": "counts-letters", "why": "Adds 1 for each letter, so the sum is only the length of the key.", "fails": "matches-goal" }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "id": "A4.2.1/predict",
+  "kind": "predict",
+  "concept": "A4.2.1",
+  "title": "Mean of the Good Readings",
+  "wrapper": "none",
+  "goal": "The method meanOfGood averages the good readings. The farm calls it with the readings 40, -1, 55, 250 and 70.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "meanOfGood",
+    "params": [
+      "int[]"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        40,
+        -1,
+        55,
+        250,
+        70
+      ]
+    ]
+  },
+  "question": {
+    "text": "What does meanOfGood return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "82",
+        "value": 82,
+        "slip": "That adds every reading, the -1 and the 250 too, and divides by 5. Only the good readings count."
+      },
+      {
+        "text": "55",
+        "value": 55
+      },
+      {
+        "text": "165",
+        "value": 165,
+        "slip": "That is sum before the division. The last line divides it by good."
+      },
+      {
+        "text": "33",
+        "value": 33,
+        "slip": "That divides 165 by all 5 readings. The variable good counts only the good ones."
+      }
+    ]
+  }
+}

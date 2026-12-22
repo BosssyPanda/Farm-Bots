@@ -1,0 +1,73 @@
+{
+  "id": "B3.1.1/write",
+  "kind": "write",
+  "concept": "B3.1.1",
+  "title": "Write the Back Method",
+  "wrapper": "none",
+  "goal": "The method back winds a cart back by steps. The lines below the gap keep the position from going under 0. Write the 1 line that takes steps off position.",
+  "hints": [
+    "back does the opposite of forward. Look at the line inside forward and think about which sign changes.",
+    "Store a new value in the attribute with =. The new value is the old position with steps taken off. The if below then lifts a position under 0 back to 0.",
+    "position = position ________ steps;"
+  ],
+  "features": [],
+  "maxLines": 3,
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "ride",
+      "params": [
+        "int",
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int",
+          "min": 5,
+          "max": 20
+        },
+        {
+          "kind": "int",
+          "min": 1,
+          "max": 30
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600,
+    "pinned": {
+      "1": {
+        "args": [
+          10,
+          25
+        ]
+      },
+      "2": {
+        "args": [
+          20,
+          5
+        ]
+      }
+    }
+  },
+  "fakes": [
+    {
+      "name": "adds-steps",
+      "why": "Adds steps, as forward does, so back moves the cart the wrong way.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "changes-the-parameter",
+      "why": "Stores the answer in the parameter steps, so the attribute position never changes.",
+      "fails": "matches-goal"
+    }
+  ]
+}

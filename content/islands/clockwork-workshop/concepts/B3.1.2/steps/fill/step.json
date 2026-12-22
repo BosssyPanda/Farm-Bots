@@ -1,0 +1,54 @@
+{
+  "id": "B3.1.2/fill",
+  "kind": "fill",
+  "concept": "B3.1.2",
+  "title": "Build the Gear From the Box",
+  "wrapper": "none",
+  "goal": "Build the class from the box. Fill the blanks. A minus sign hides the attribute from other classes. The box names the constructor and the getter.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "test",
+    "params": [],
+    "returns": "int",
+    "args": []
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "private"
+      ],
+      "otherwise": "A minus sign in the box means hidden from other classes. Type the access modifier for that."
+    },
+    {
+      "accepted": [
+        "Gear"
+      ],
+      "wrong": [
+        {
+          "form": "gear",
+          "reason": "A constructor has exactly the name of the class, capital G included. Copy it from the box."
+        }
+      ],
+      "otherwise": "A constructor has the name of the class. Copy the name from the box."
+    },
+    {
+      "accepted": [
+        "getTeeth"
+      ],
+      "wrong": [
+        {
+          "form": "getteeth",
+          "reason": "Names are case-sensitive. Copy the box's spelling, with a capital T."
+        },
+        {
+          "form": "teeth",
+          "reason": "teeth is the attribute. The box names the method getTeeth."
+        }
+      ],
+      "otherwise": "Copy the method name from the box line that ends in : int."
+    }
+  ]
+}

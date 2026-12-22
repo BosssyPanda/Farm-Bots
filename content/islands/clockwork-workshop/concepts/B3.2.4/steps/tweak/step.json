@@ -1,0 +1,51 @@
+{
+  "id": "B3.2.4/tweak",
+  "kind": "tweak",
+  "concept": "B3.2.4",
+  "title": "Hand In the Same Depot",
+  "wrapper": "none",
+  "goal": "Aggregation: the 2 Loaders draw on 2 different Depots, so workDay returns the fuel left in the second one only. Change 1 name so both Loaders are handed the same Depot.",
+  "hints": [
+    "Find the 2 lines that build a Depot and the 2 lines that build a Loader. Which Depot does each Loader get? Both must get the same one."
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "workDay",
+      "params": [
+        "int",
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int",
+          "min": 1,
+          "max": 4
+        },
+        {
+          "kind": "int",
+          "min": 1,
+          "max": 4
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  },
+  "fakes": [
+    {
+      "name": "type-not-variable",
+      "why": "Writes the type name Depot where a Depot variable is needed, so the code does not compile.",
+      "fails": "compile"
+    }
+  ]
+}

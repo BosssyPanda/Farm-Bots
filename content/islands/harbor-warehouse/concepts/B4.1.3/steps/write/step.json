@@ -1,0 +1,65 @@
+{
+  "id": "B4.1.3/write",
+  "kind": "write",
+  "concept": "B4.1.3",
+  "title": "Unlink a Node",
+  "wrapper": "none",
+  "goal": "unlink removes the middle node from a circular list of 3. Write the 2 lines that make current's two neighbours join up, so the list skips current. The return line reads 2 links.",
+  "hints": [
+    "Draw the 3 nodes. The first node's next must refer to the last node, and the last node's prev must refer to the first. Which nodes are current's prev and next?",
+    "Make the neighbours join up. Set the next link of current.prev, then the prev link of current.next. Each one takes the neighbour on the other side of current.",
+    "current.prev.next = ________;\ncurrent.next.prev = ________;"
+  ],
+  "features": [],
+  "maxLines": 3,
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "unlink",
+      "params": [
+        "int",
+        "int",
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int",
+          "min": 1,
+          "max": 9999
+        },
+        {
+          "kind": "int",
+          "min": 1,
+          "max": 9999
+        },
+        {
+          "kind": "int",
+          "min": 1,
+          "max": 9999
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  },
+  "fakes": [
+    {
+      "name": "one-link-only",
+      "why": "Sets only the next link, so the last node's prev still refers to the removed node.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "copies-the-line",
+      "why": "Copies the first line but keeps current.next on the second, so the last node's prev refers to itself.",
+      "fails": "matches-goal"
+    }
+  ]
+}

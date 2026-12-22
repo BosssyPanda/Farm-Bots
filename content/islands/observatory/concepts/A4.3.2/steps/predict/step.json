@@ -1,0 +1,56 @@
+{
+  "id": "A4.3.2/predict",
+  "kind": "predict",
+  "concept": "A4.3.2",
+  "title": "Squared Distance",
+  "wrapper": "none",
+  "goal": "The method distance measures how far apart 2 seeds are. The farm calls it with seed 1 at size 2, weight 9 and seed 2 at size 6, weight 6.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "distance",
+    "params": [
+      "int",
+      "int",
+      "int",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      2,
+      9,
+      6,
+      6
+    ]
+  },
+  "question": {
+    "text": "What does distance return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "5",
+        "value": 5,
+        "slip": "That is the real distance, the square root of the answer. The method returns the squared distance."
+      },
+      {
+        "text": "25",
+        "value": 25
+      },
+      {
+        "text": "7",
+        "value": 7,
+        "slip": "That adds 4 and 3 and skips the squares. Multiply each difference by itself first."
+      },
+      {
+        "text": "49",
+        "value": 49,
+        "slip": "That squares 4 + 3. Square each difference on its own, then add the 2 results."
+      }
+    ]
+  }
+}

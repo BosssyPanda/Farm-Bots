@@ -1,0 +1,72 @@
+{
+  "id": "B3.2.1/fill",
+  "kind": "fill",
+  "concept": "B3.2.1",
+  "title": "Build the Mill",
+  "wrapper": "none",
+  "goal": "A Mill is a Machine with sails. Its output is the superclass's output times its sails. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "made",
+    "params": [
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      2
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "extends"
+      ],
+      "wrong": [
+        {
+          "form": "implements",
+          "reason": "implements is for something else. Read the first line of Press in the Watch step for the word that links a subclass to its superclass."
+        },
+        {
+          "form": "inherits",
+          "reason": "Java has no word inherits. Read the first line of Press in the Watch step for the right word."
+        }
+      ],
+      "otherwise": "Type the word that links a subclass to its superclass, as in the first line of Press."
+    },
+    {
+      "accepted": [
+        "super"
+      ],
+      "wrong": [
+        {
+          "form": "this",
+          "reason": "this(power) would call a constructor of Mill itself. The power must go up to Machine: use the word for the superclass."
+        },
+        {
+          "form": "Machine",
+          "reason": "Java does not use the class name here. Type super, the word before (power) in the Predict step's Press."
+        }
+      ],
+      "otherwise": "The constructor passes power up to Machine. Type the word for the superclass, as in the Press constructor."
+    },
+    {
+      "accepted": [
+        "super"
+      ],
+      "wrong": [
+        {
+          "form": "this",
+          "reason": "this.output runs Mill's own output again and never ends. To reach the inherited output, use the word for the superclass."
+        },
+        {
+          "form": "Machine",
+          "reason": "Machine.output does not work: output belongs to an object. Use the word that reaches the superclass's version, as in Press."
+        }
+      ],
+      "otherwise": "Run the inherited output first. Type the same word as in super.output(hours) in the Press of the Predict step."
+    }
+  ]
+}

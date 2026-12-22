@@ -1,0 +1,66 @@
+{
+  "id": "A4.3.7/write",
+  "kind": "write",
+  "concept": "A4.3.7",
+  "title": "Count the Matches",
+  "wrapper": "none",
+  "goal": "The method fitness counts the positions where genes and target hold the same value. Write the if block, 3 lines at most, that adds 1 to same when genes[i] matches target[i].",
+  "hints": [
+    "An if tests 1 gene against the target. The loop gives you i, the index of the gene. The variable same counts the matches.",
+    "Test genes[i] == target[i] in the brackets of the if. Inside its braces, add 1 to same.",
+    "if (genes[i] ________ target[i]) {\n    ________;\n}"
+  ],
+  "features": [],
+  "maxLines": 3,
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "fitness",
+      "params": [
+        "int[]",
+        "int[]"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int[]",
+          "length": 5,
+          "min": 0,
+          "max": 1
+        },
+        {
+          "kind": "int[]",
+          "length": 5,
+          "min": 0,
+          "max": 1
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  },
+  "fakes": [
+    {
+      "name": "one-equals",
+      "why": "Uses = instead of ==, which stores a value and is not a test, so it does not compile.",
+      "fails": "compile"
+    },
+    {
+      "name": "counts-the-misses",
+      "why": "Tests with !=, so it counts the positions that differ and returns the wrong score.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "stores-the-index",
+      "why": "Stores the index i in same instead of adding 1, so it returns an index.",
+      "fails": "matches-goal"
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "id": "B2.2.3/fix",
+  "kind": "fix",
+  "concept": "B2.2.3",
+  "title": "A 0 on an Empty Stack",
+  "wrapper": "none",
+  "goal": "In moves, 1 to 99 pushes that crate and a 0 pops a crate onto the boat. A 0 on an empty stack does nothing. lifted counts the pops. It has 1 bug. The else block is correct.",
+  "symptom": "The method counts too many pops, or stops with an error.",
+  "hints": [
+    "Trace moves 0, 5, 0. The first move is a 0 on an empty stack. Does the method skip it? Look at the test that guards the pop.",
+    "A pop is allowed only when the stack holds a crate. size is 0 when the stack is empty, so the test must be true only for a size above 0. Check the sign.",
+    "if (size ________ 0) {"
+  ],
+  "bugLines": [
+    8
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "lifted",
+      "params": [
+        "int[]"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int[]",
+          "length": [
+            4,
+            10
+          ],
+          "min": 0,
+          "max": 3
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600,
+    "pinned": {
+      "1": {
+        "args": [
+          [
+            0,
+            5,
+            0
+          ]
+        ]
+      },
+      "2": {
+        "args": [
+          [
+            4,
+            0,
+            0,
+            7
+          ]
+        ]
+      }
+    }
+  },
+  "fakes": [
+    {
+      "name": "skips-the-last-crate",
+      "why": "The test is size > 1, so a pop is refused when only 1 crate is on the stack and that pop is not counted.",
+      "fails": "matches-goal"
+    }
+  ]
+}

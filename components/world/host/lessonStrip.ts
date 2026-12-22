@@ -223,8 +223,8 @@ export function createLessonStrip(parts: LessonStripParts): LessonStrip {
       return {
         sync(clock: ReplayClock, reply: IslandReply | null, now: number, isReduced: boolean, call: boolean): void {
           reduced = isReduced;
-          if (routeOf(open, call) === "strip" && driver !== null && plot !== null) {
-            driver.sync(clock, now, isReduced, false);
+          if (routeOf(open) === "strip" && driver !== null && plot !== null) {
+            driver.sync(clock, now, isReduced, call);
             return;
           }
           inner.sync(clock, reply, now, isReduced, call);

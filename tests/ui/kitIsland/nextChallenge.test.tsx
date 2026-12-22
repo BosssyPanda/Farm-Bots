@@ -8,6 +8,7 @@ import { KIT_COPY, goalName } from "@/components/screens/kit/copy";
 import { KIT_ISLAND_COPY } from "@/components/screens/kitIsland/copy";
 import { challengeAfter, useOpenChallenge } from "@/components/screens/kitIsland/useOpenChallenge";
 import { detachPlayback, usePlaybackStore } from "@/lib/stores/playback";
+import { markRunShown } from "@/lib/stores/runShown";
 import { clearRun, openChallenge, selectSessionPhase, setEditorFile, transitionSession, useSessionStore } from "@/lib/stores/session";
 import { setMotionOverride } from "@/lib/stores/settings";
 import { challengeIn, type KitChallenge } from "@/lib/ui/kit/challenge";
@@ -70,6 +71,7 @@ async function passOnFixtureKit(): Promise<void> {
   act(() => {
     usePlaybackStore.setState({ playing: true, cause: "clock", frameIndex: 3, frameCount: 5 });
     usePlaybackStore.setState({ playing: false, cause: "clock", frameIndex: 4, frameCount: 5 });
+    markRunShown(usePlaybackStore.getState().target);
   });
   expect(phase()).toBe("result");
   expect(resultsCard()).not.toHaveAttribute("inert");

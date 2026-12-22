@@ -34,7 +34,6 @@ import type { KitChallenge } from "@/lib/ui/kit/challenge";
 import { firstEditable, shownTab, tabsOf } from "@/lib/ui/kit/fileTabs";
 import { useErrorTab } from "@/lib/ui/kit/useErrorTab";
 import { useHintLadder, type HintLadder } from "@/lib/ui/kit/hintLadder";
-import { useTabsSkin } from "@/lib/ui/kit/useTabsSkin";
 import { openingFiles } from "@/lib/ui/kit/openingCode";
 import { useClipboardFold, type ClipboardFold } from "@/lib/ui/kit/useClipboardFold";
 import { useScreenKeys } from "@/lib/ui/kit/useScreenKeys";
@@ -234,7 +233,6 @@ function useKitKeys(model: KitViewModel, run: KitRun, panels: Panels, fold: Clip
 
 function useClipboard(model: KitViewModel, editorFiles: EditorFiles, panels: Panels, fold: ClipboardFold, tag: string | null, over: CardOver | null): CodeClipboardProps {
   const { file, files, choose } = editorFiles;
-  const skin = useTabsSkin();
   const marked = markedLinesOf(model.markedLine, file.name);
   const printout = printoutOf(model.printout);
   const editor = (
@@ -265,7 +263,7 @@ function useClipboard(model: KitViewModel, editorFiles: EditorFiles, panels: Pan
     onReach: requestMonaco,
     paperKey: file.document,
     headNote: file.readOnly ? KIT_COPY.readOnly : null,
-    fileTabs: files.length > 1 ? { tabs: tabsOf(files), active: file.name, onSelect: choose, skin } : null,
+    fileTabs: files.length > 1 ? { tabs: tabsOf(files), active: file.name, onSelect: choose } : null,
     sheet: over !== null && over.open ? { title: over.card.title, body: <ExplainSheet card={over.card} onAllSteps={over.allSteps} /> } : null,
   };
 }

@@ -149,13 +149,13 @@ A1.2.3 to A1.2.5 are Java forms (founder ruling 2026-12-13: "Yes, Java form now"
 
 | Code | Concept (our words) | Existing objectives | Class | Gate challenge | The player writes | Status |
 |---|---|---|---|---|---|---|
-| A1.1.9 | The service types of cloud computing | none | – | – | – | no lesson yet (topic added 2026-12-22) |
-| A2.1.1 | Purpose and traits of networks | none | – | – | – | no lesson yet (topic added 2026-12-22) |
-| A2.1.2 | Modern digital infrastructure: benefits and limits | none | – | – | – | no lesson yet (topic added 2026-12-22) |
-| A2.1.3 | What network devices do | none | – | – | – | no lesson yet (topic added 2026-12-22) |
-| A2.1.4 | Transport and application protocols | none | – | – | – | no lesson yet (topic added 2026-12-22) |
-| A2.1.5 | The TCP/IP model (HL) | none | – | – | – | no lesson yet (topic added 2026-12-22) |
-| A2.2.1 | Network topologies and where they are used | none | – | – | – | no lesson yet (topic added 2026-12-22) |
+| A1.1.9 | The service types of cloud computing | A | `cloud-stack` | `customerLayers(service)`, `providerLayers(service)` and `chooseService(lowestNeeded)`: the layers each cloud service type leaves to the customer, and the service that fits the control needed | verified (content:lint and content:verify pass 2026-12-22; lesson 5 steps) |
+| A2.1.1 | Purpose and traits of networks | A | `network-reach` | `networkKind(metres)`, `isVpn(encrypted, overPublic)` and `farthestKind(links)`: PAN, LAN or WAN from the reach, the VPN test and the kind of the longest link | verified (content:lint and content:verify pass 2026-12-22; lesson 5 steps) |
+| A2.1.2 | Modern digital infrastructure: benefits and limits | A | `shared-nodes` | `centralWorks(up)`, `distributedWorks(up)` and `requestsHandled(up, perNode)`: a central and a distributed system when nodes fail, and the capacity left | verified (content:lint and content:verify pass 2026-12-22; lesson 5 steps) |
+| A2.1.3 | What network devices do | A | `packet-path` | `layerOf(device)`, `switchPort(table, address)` and `firewallAllows(blocked, port)`: the TCP/IP layer of a device, a switch lookup and a firewall rule | verified (content:lint and content:verify pass 2026-12-22; lesson 5 steps) |
+| A2.1.4 | Transport and application protocols | A | `packet-delivery` | `udpArrived(lost)`, `tcpSends(lost)`, `webPort(secure)` and `leaseAddress(taken)`: what UDP delivers, what TCP sends, the HTTP and HTTPS ports and a DHCP lease | verified (content:lint and content:verify pass 2026-12-22; lesson 5 steps) |
+| A2.1.5 | The TCP/IP model (HL) | A | `layer-wrap` | `segments(bytes, size)`, `wireBytes(payload, headers)` and `nextExpected(arrived)`: segments, the header of each layer and the first missing segment | verified (content:lint and content:verify pass 2026-12-22; lesson 5 steps) |
+| A2.2.1 | Network topologies and where they are used | A | `topology-pick` | `links(topology, nodes)`, `nodesLeft(topology, nodes)` and `bestFor(nodes, budget)`: links of a star, a mesh and a hybrid, the nodes left after a failure and the best fit for a budget | verified (content:lint and content:verify pass 2026-12-22; lesson 5 steps) |
 | A2.2.2 | What servers do (HL) | none | – | – | – | no lesson yet (topic added 2026-12-22) |
 | A2.2.3 | Networking models compared | none | – | – | – | no lesson yet (topic added 2026-12-22) |
 | A2.2.4 | Network segmentation | none | – | – | – | no lesson yet (topic added 2026-12-22) |

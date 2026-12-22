@@ -1,0 +1,12 @@
+{
+  "id": "A1.1.9/watch",
+  "kind": "watch",
+  "concept": "A1.1.9",
+  "title": "Who Manages What",
+  "wrapper": "strategy-body",
+  "goal": "Watch Bossy visit 3 cloud services in turn: IaaS, PaaS and SaaS. Wheat marks a service where the customer manages a layer. Bossy starts on (0, 0).",
+  "field": {
+    "width": 5,
+    "height": 1
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "id": "A1.1.9/predict",
+  "kind": "predict",
+  "concept": "A1.1.9",
+  "title": "Count the Provider",
+  "wrapper": "none",
+  "goal": "The method providerLayers counts the stack layers that the cloud provider runs. The farm calls it with 2, which stands for PaaS.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "providerLayers",
+    "params": [
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      2
+    ]
+  },
+  "question": {
+    "text": "What does providerLayers return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "3",
+        "value": 3
+      },
+      {
+        "text": "1",
+        "value": 1,
+        "slip": "That is what the customer manages for PaaS. The provider manages the other layers of the 4."
+      },
+      {
+        "text": "4",
+        "value": 4,
+        "slip": "The provider manages all 4 layers only for SaaS. PaaS leaves layer 3 to the customer."
+      },
+      {
+        "text": "2",
+        "value": 2,
+        "slip": "That is the service number, not a count of layers. Follow firstOwn(2) to count them."
+      }
+    ]
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "id": "A2.2.1/fill",
+  "kind": "fill",
+  "concept": "A2.2.1",
+  "title": "Links of a Mesh",
+  "wrapper": "none",
+  "goal": "The method meshLinks counts the links of a mesh. Fill the blanks: the other nodes each node links to, what to multiply by and what to divide by.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "meshLinks",
+    "params": [
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      6
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "1"
+      ],
+      "wrong": [
+        {
+          "form": "2",
+          "reason": "A node links to all the other nodes, which is nodes - 1. With 2 taken away it would miss 1 link."
+        }
+      ],
+      "otherwise": "A node does not link to itself, so it links to all the others. Type the number to take away."
+    },
+    {
+      "accepted": [
+        "perNode"
+      ],
+      "wrong": [
+        {
+          "form": "nodes",
+          "reason": "nodes * nodes counts a link from a node to itself too. Multiply by the links each node has: type its variable."
+        }
+      ],
+      "otherwise": "Every node has the same number of links. Type the variable that holds it."
+    },
+    {
+      "accepted": [
+        "2"
+      ],
+      "wrong": [
+        {
+          "form": "1",
+          "reason": "Dividing by 1 keeps the count of ends. Each link has 2 ends, so every link was counted twice."
+        }
+      ],
+      "otherwise": "Each link has 2 ends, so it was counted from both. Type the number to divide by."
+    }
+  ]
+}

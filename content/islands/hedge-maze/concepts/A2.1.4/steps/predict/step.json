@@ -1,0 +1,56 @@
+{
+  "id": "A2.1.4/predict",
+  "kind": "predict",
+  "concept": "A2.1.4",
+  "title": "Count the Sends",
+  "wrapper": "none",
+  "goal": "The method tcpSends counts every send that TCP makes. The farm calls it with the lost list {0, 1, 1, 0, 0}.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "tcpSends",
+    "params": [
+      "int[]"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        0,
+        1,
+        1,
+        0,
+        0
+      ]
+    ]
+  },
+  "question": {
+    "text": "What does tcpSends return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "7",
+        "value": 7
+      },
+      {
+        "text": "5",
+        "value": 5,
+        "slip": "That counts each packet once. TCP sends a lost packet again, and every send counts."
+      },
+      {
+        "text": "3",
+        "value": 3,
+        "slip": "That is the number of packets that arrive on the first send. TCP counts every send."
+      },
+      {
+        "text": "2",
+        "value": 2,
+        "slip": "That is the number of lost packets. Add the 5 first sends to it."
+      }
+    ]
+  }
+}

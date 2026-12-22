@@ -1,0 +1,12 @@
+{
+  "id": "A2.1.5/watch",
+  "kind": "watch",
+  "concept": "A2.1.5",
+  "title": "Wrap the Message",
+  "wrapper": "strategy-body",
+  "goal": "Watch Bossy send a message down 4 layers and back up. Wheat marks a layer that adds a header, corn a layer that removes it. The inspector shows the size. Bossy starts on (0, 0).",
+  "field": {
+    "width": 9,
+    "height": 1
+  }
+}

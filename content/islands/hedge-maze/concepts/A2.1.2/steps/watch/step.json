@@ -1,0 +1,12 @@
+{
+  "id": "A2.1.2/watch",
+  "kind": "watch",
+  "concept": "A2.1.2",
+  "title": "Count the Nodes",
+  "wrapper": "strategy-body",
+  "goal": "Watch Bossy check 6 nodes of a distributed system. Wheat marks a node that is up. The inspector counts the working nodes. Bossy starts on (0, 0).",
+  "field": {
+    "width": 7,
+    "height": 1
+  }
+}

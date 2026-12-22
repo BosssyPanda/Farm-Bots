@@ -58,6 +58,8 @@ export interface KitIslandScreenProps {
   readonly kitKind: RunKitKind;
   /** Offered the next challenge when Next challenge is pressed; true means the caller took over (its lesson comes first). */
   readonly onBeforeNext?: ((next: KitChallenge) => boolean) | null;
+  /** Gives the Lesson mini button's action for a challenge, or null when the island has no lesson for its concept. */
+  readonly lessonFor?: ((challenge: KitChallenge) => (() => void) | null) | null;
 }
 
 /** The page expected one kit and its provider handed out the other. */
@@ -234,15 +236,17 @@ interface ScreenParts {
   readonly board: KitBoard | null;
   /** The hint note's open hints for this challenge (lib/ui/kit/hintLadder.ts). */
   readonly ladder: HintLadder;
+  /** The Lesson mini button's action; null when there is no lesson for the challenge. */
+  readonly onLesson: (() => void) | null;
 }
 
-function screenProps({ model, run, panels, code, sky, muted, results, onNext, board, ladder }: ScreenParts): KitScreenProps {
+function screenProps({ model, run, panels, code, sky, muted, results, onNext, board, ladder, onLesson }: ScreenParts): KitScreenProps {
   const ticket = model.objective;
   if (ticket === null) throw new Error("the island kit screen has no objective to show");
   const plank = results.celebrating ? CELEBRATION_PLANK : plankOf(model);
   return {
     island: { kicker: KIT_COPY.islandKicker, name: model.island.name },
-    objective: { objective: ticket.sign, hints: ticket.hints, hintsOpen: ladder.open, onNextHint: ladder.next, hintOpen: panels.hintOpen, onHintToggle: panels.toggleHint },
+    objective: { objective: ticket.sign, hints: ticket.hints, hintsOpen: ladder.open, onNextHint: ladder.next, hintOpen: panels.hintOpen, onHintToggle: panels.toggleHint, onLesson },
     level: model.level,
     coins: model.coins,
     crops: model.cropsThisRun,
@@ -265,7 +269,7 @@ function screenProps({ model, run, panels, code, sky, muted, results, onNext, bo
   };
 }
 
-export function KitIslandScreen({ island, challenges, challengeParam, kitKind, onBeforeNext = null }: KitIslandScreenProps): ReactElement {
+export function KitIslandScreen({ island, challenges, challengeParam, kitKind, onBeforeNext = null, lessonFor = null }: KitIslandScreenProps): ReactElement {
   const getKit = useRunKitGetter();
   const opened = useOpenChallenge(challenges, challengeParam);
   const objective = opened.challenge;
@@ -293,7 +297,7 @@ export function KitIslandScreen({ island, challenges, challengeParam, kitKind, o
   const ladder = useHintLadder(objective.id, objective.hints.length);
   return (
     <div ref={root} data-kit-island={island.id}>
-      <KitScreen {...screenProps({ model, run, panels, code, sky, muted, results, onNext, board, ladder })} />
+      <KitScreen {...screenProps({ model, run, panels, code, sky, muted, results, onNext, board, ladder, onLesson: lessonFor === null ? null : lessonFor(objective) })} />
     </div>
   );
 }

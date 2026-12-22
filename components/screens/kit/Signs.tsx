@@ -58,11 +58,15 @@ export interface ObjectiveTicketProps {
     readonly onBack: (() => void) | null;
     /** The paper tag at the right end of the row, "IB B2.3.1 · SL"; omitted: no tag (and no Lesson tag). */
     readonly ibTag?: string;
+    /** The Challenge mini button that goes straight back to the challenge the player came from; null or omitted: no button. */
+    readonly onChallenge?: (() => void) | null;
   } | null;
+  /** Opens the lesson of this challenge's concept (the Lesson mini button beside Hint); null or omitted: no button. */
+  readonly onLesson?: (() => void) | null;
 }
 
 /** The paper work ticket on one string, with the Hint mini button and its note. */
-export function ObjectiveTicket({ objective, hints, hintsOpen, onNextHint, hintOpen, onHintToggle, walk = null }: ObjectiveTicketProps): ReactElement {
+export function ObjectiveTicket({ objective, hints, hintsOpen, onNextHint, hintOpen, onHintToggle, walk = null, onLesson = null }: ObjectiveTicketProps): ReactElement {
   const popId = useId();
   const note = useRef<HTMLDivElement | null>(null);
   /** Set by Next hint: the new hint takes the focus once it shows (never on first opening the note). */
@@ -119,6 +123,8 @@ export function ObjectiveTicket({ objective, hints, hintsOpen, onNextHint, hintO
           </div>
         </div>
       )}
+      {onLesson !== null && <button type="button" className={s.mini} onClick={onLesson}><span>{KIT_COPY.lesson}</span></button>}
+      {walk?.onChallenge != null && <button type="button" className={s.mini} onClick={walk.onChallenge}><span>{KIT_COPY.challenge}</span></button>}
       </div>
     </div>
   );

@@ -42,6 +42,8 @@ export interface LessonStepScreenProps {
   readonly stepParam: string | null;
   /** The plank after the last browser step: the island's challenges. */
   readonly onChallenge: () => void;
+  /** The Lesson button on a challenge's ticket brought the player here: the ticket shows a Challenge button that goes straight back (the last plank returns there too). */
+  readonly cameFromChallenge?: boolean;
   /** The title of the challenge the last plank opens, for the tag "Next: Challenge {title}". */
   readonly challengeTitle: string;
 }
@@ -106,7 +108,7 @@ function lineAt(frameLines: readonly (number | null)[], index: number): number |
   return null;
 }
 
-export function LessonStepScreen({ island, lesson, stepParam, onChallenge, challengeTitle }: LessonStepScreenProps): ReactElement {
+export function LessonStepScreen({ island, lesson, stepParam, onChallenge, challengeTitle, cameFromChallenge = false }: LessonStepScreenProps): ReactElement {
   const getKit = useRunKitGetter();
   const [index, go] = useStepIndex(lesson, stepParam);
   const step = lesson.steps[index];
@@ -337,7 +339,7 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
           onNextHint: () => undefined,
           hintOpen: false,
           onHintToggle: () => undefined,
-          walk: { label: stepOfTotal(index + 1, lesson.steps.length), pegs, title: step.title, onBack: index > 0 ? goBack : null, ibTag: ibTag(lesson.concept, lesson.hl) },
+          walk: { label: stepOfTotal(index + 1, lesson.steps.length), pegs, title: step.title, onBack: index > 0 ? goBack : null, ibTag: ibTag(lesson.concept, lesson.hl), onChallenge: cameFromChallenge ? onChallenge : null },
         }}
         level={bar === null ? null : { level: bar.level, xp: bar.into, xpForNext: bar.needed }}
         coins={bar === null ? null : bar.coins}

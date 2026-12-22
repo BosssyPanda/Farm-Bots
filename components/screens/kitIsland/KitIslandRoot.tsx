@@ -32,7 +32,14 @@ export interface KitIslandRootProps extends KitIslandScreenProps {
 }
 
 type View =
-  | { readonly kind: "lesson"; readonly concept: string; /** The challenge Challenge opens, when Next challenge brought the player here. */ readonly then: string | null }
+  | {
+      readonly kind: "lesson";
+      readonly concept: string;
+      /** The challenge Challenge opens, when Next challenge or the Lesson button brought the player here. */
+      readonly then: string | null;
+      /** The Lesson button brought the player from this challenge: the lesson's ticket shows a Challenge button that goes straight back. */
+      readonly back: boolean;
+    }
   | { readonly kind: "challenges"; readonly target: string | null };
 
 /** The concept code of a step id such as "B2.3.1/tweak". */
@@ -58,12 +65,12 @@ export function KitIslandRoot({ lessons, stepParam, ...screen }: KitIslandRootPr
   const named = stepParam === null && screen.challengeParam !== null;
   const stepConcept = stepParam !== null && lessons[conceptOfStep(stepParam)] !== undefined ? conceptOfStep(stepParam) : null;
   if (hasLessons && view === null && (stepConcept !== null || named || gate.kind !== "reading")) {
-    if (stepConcept !== null) setView({ kind: "lesson", concept: stepConcept, then: null });
+    if (stepConcept !== null) setView({ kind: "lesson", concept: stepConcept, then: null, back: false });
     else if (named) setView({ kind: "challenges", target: null });
     else {
       const records = gate.kind === "ready" ? gate.save.steps.records : {};
       const concept = openingLesson(screen.challenges, lessons, passedChallenges(snapshot) ?? new Set(), records);
-      setView(concept === null ? { kind: "challenges", target: null } : { kind: "lesson", concept, then: null });
+      setView(concept === null ? { kind: "challenges", target: null } : { kind: "lesson", concept, then: null, back: false });
     }
   }
   const records = gate.kind === "ready" ? gate.save.steps.records : null;
@@ -72,10 +79,22 @@ export function KitIslandRoot({ lessons, stepParam, ...screen }: KitIslandRootPr
       const concept = lessonBefore(next, lessons, records ?? {});
       if (concept === null) return false;
       dropParams(CHALLENGE_PARAM, "step");
-      setView({ kind: "lesson", concept, then: next.id });
+      setView({ kind: "lesson", concept, then: next.id, back: false });
       return true;
     },
     [lessons, records, setView],
+  );
+  /** The Lesson button's action for a challenge: its concept's lesson, remembering the challenge; null when the island has none. */
+  const lessonFor = useCallback(
+    (challenge: KitChallenge): (() => void) | null => {
+      const concept = conceptOf(challenge);
+      if (lessons[concept] === undefined) return null;
+      return () => {
+        dropParams("step");
+        setView({ kind: "lesson", concept, then: challenge.id, back: true });
+      };
+    },
+    [lessons, setView],
   );
   const toChallenges = useCallback(
     (then: string | null): void => {
@@ -87,7 +106,7 @@ export function KitIslandRoot({ lessons, stepParam, ...screen }: KitIslandRootPr
   // Until the save is read the screen draws the first challenge's lesson, as the server did.
   const first = screen.challenges[0];
   const fallback = first === undefined ? null : conceptOf(first);
-  const current: View | null = view ?? (hasLessons && fallback !== null && lessons[fallback] !== undefined ? { kind: "lesson", concept: fallback, then: null } : null);
+  const current: View | null = view ?? (hasLessons && fallback !== null && lessons[fallback] !== undefined ? { kind: "lesson", concept: fallback, then: null, back: false } : null);
   if (current !== null && current.kind === "lesson") {
     const lesson = lessons[current.concept];
     if (lesson === undefined) throw new RangeError(`no lesson for concept "${current.concept}"`);
@@ -97,12 +116,13 @@ export function KitIslandRoot({ lessons, stepParam, ...screen }: KitIslandRootPr
         key={lesson.concept}
         island={screen.island}
         lesson={lesson}
-        stepParam={stepParam !== null && conceptOfStep(stepParam) === lesson.concept ? stepParam : null}
+        stepParam={!current.back && stepParam !== null && conceptOfStep(stepParam) === lesson.concept ? stepParam : null}
+        cameFromChallenge={current.back}
         onChallenge={() => toChallenges(current.then)}
         challengeTitle={challengeAfterLesson(screen.challenges, current.then, screen.challengeParam, passedChallenges(snapshot) ?? new Set()).title}
       />
     );
   }
   const target = current !== null && current.kind === "challenges" ? current.target : null;
-  return <KitIslandScreen {...screen} challengeParam={target ?? screen.challengeParam} onBeforeNext={hasLessons ? beforeNext : null} />;
+  return <KitIslandScreen {...screen} challengeParam={target ?? screen.challengeParam} onBeforeNext={hasLessons ? beforeNext : null} lessonFor={hasLessons ? lessonFor : null} />;
 }

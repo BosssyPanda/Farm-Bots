@@ -126,3 +126,16 @@ describe("the tags on the lesson sign (founder, 2026-12-22)", () => {
     expect(document.querySelector('[data-kit-part="ibTag"]')?.textContent).toBe("IB B2.3.1 · HL");
   });
 });
+
+describe("the Challenge mini button on a lesson reached from a challenge", () => {
+  it("goes straight back, and only shows when the Lesson button brought the player", () => {
+    const onChallenge = vi.fn();
+    const props = { island: { id: "home-farm", name: "Home Farm" }, lesson: lessonOf(PREDICT, FILL), stepParam: PREDICT.id, onChallenge, challengeTitle: "First Sprout" } as const;
+    const { unmount } = render(<LessonStepScreen {...props} />);
+    expect(screen.queryByRole("button", { name: "Challenge" })).toBeNull();
+    unmount();
+    render(<LessonStepScreen {...props} cameFromChallenge />);
+    fireEvent.click(screen.getByRole("button", { name: "Challenge" }));
+    expect(onChallenge).toHaveBeenCalledTimes(1);
+  });
+});

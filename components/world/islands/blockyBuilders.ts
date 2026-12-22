@@ -4,8 +4,10 @@
  */
 import type { IslandBuilder, IslandBuilders } from "@/components/world/host/islandPayload";
 import { buildHomeFarm } from "./home-farm/blockyBuild";
+import { buildMarketTown } from "./market-town/blockyBuild";
 import type { IslandId } from "./registry";
 
 export const BLOCKY_BUILDERS: IslandBuilders = Object.freeze({
   "home-farm": buildHomeFarm,
+  "market-town": buildMarketTown,
 } satisfies Partial<Record<IslandId, IslandBuilder>>);

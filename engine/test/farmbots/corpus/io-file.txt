@@ -5,7 +5,7 @@ wrapper: none
 feature: java.files | harvest-log | The Harvest Log | Archive Tower
 expect: deny:feature-locked
 at: 3:25
-message: unlocks at Archive Tower, in the objective "The Harvest Log".
+message: unlocks at Archive Tower, in the challenge "The Harvest Log".
 --- Strategy.java
 public class Strategy {
     public void run(Drone drone, Farm farm) {

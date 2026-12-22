@@ -10,7 +10,7 @@ The lighthouse engineer draws circuits as diagrams. You write a diagram as a lis
 
 For NAND, {{0, 0, 1}, {2, 2, 0}} works: an AND of wires 0 and 1 (its output is wire 2), then a NOT of wire 2.
 
-The starter returns an empty list, so it has no gates at all.
+The code you start with returns an empty list, so it has no gates at all.
 
 ## Lesson: Logic diagrams (A1.2.5)
 

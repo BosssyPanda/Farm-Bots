@@ -84,7 +84,7 @@ public final class CloudStackChecks implements ObjectiveChecks {
             result.pass();
             return;
         }
-        String detail = "your " + method + " method returned " + got + " for " + arg + "; the right answer is " + want;
+        String detail = "your " + method + " method returned " + got + "; the right answer is " + want;
         if (method.equals(CUSTOMER)) {
             detail += ": IaaS (1) leaves 3 layers to the customer, PaaS (2) leaves 1 and SaaS (3) leaves 0";
         } else if (method.equals(PROVIDER)) {

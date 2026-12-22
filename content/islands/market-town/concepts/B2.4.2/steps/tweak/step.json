@@ -6,7 +6,7 @@
   "wrapper": "none",
   "goal": "The method find does a linear search: it returns the index of target, or -1 when the array does not hold it. Right now a missing target gives 0. Change 1 number.",
   "hints": [
-    "Index 0 holds the first element, so a result of 0 says the target is there. Look at what the method returns when the loop ends with no match, and at the number the Watch step used for a miss."
+    "Index 0 holds the first element, so a result of 0 says the target is there. Look at what the method returns when the loop ends with no match, and at the number step 1 used for a miss."
   ],
   "features": [],
   "compare": {

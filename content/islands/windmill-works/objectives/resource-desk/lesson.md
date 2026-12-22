@@ -8,7 +8,7 @@ The mill has a desk that shares memory between apps. The farm gives you wants: w
 
 Example: wants {2, 3, 4} and free 6. grant returns {2, 3, 0}, unused returns 1 and denied returns 1. Every request is at least 1, so an app with 0 units was always refused.
 
-The starter returns 0 or an array of zeros.
+The code you start with returns 0 or an array of zeros.
 
 ## Lesson: Operating Systems (A1.3.1)
 

@@ -8,7 +8,7 @@ The farm office has a small network. Your Strategy gives it 3 helpers. The farm 
 
 Example: names {7, 3, 9} with addresses {40, 41, 42}. lookup for name 3 returns 41. The list taken {1, 1, 0, 1} gives the lease 2. For 10 requests, capacity 4 and 1 spare, serversNeeded returns 4: 3 carry the load and 1 waits. Every name in a test is different. Every test has at least 1 request and a capacity of at least 2.
 
-The starter returns 0 from every method.
+The code you start with returns 0 from every method.
 
 ## Lesson: What Servers Do (A2.2.2)
 

@@ -6,7 +6,7 @@
   "wrapper": "none",
   "goal": "The method fromHex reads a hex String from the left, like fromBinary did. Write 2 lines: find the value of digit i in the String digits, then update total for base 16. fromHex(\"1B\") is 27.",
   "hints": [
-    "Look at the Tweak step: digits.indexOf(hex.charAt(...)) turns a hex character into its value. In fromBinary, total doubled and then added the digit.",
+    "Look at step 3: digits.indexOf(hex.charAt(...)) turns a hex character into its value. In fromBinary, total doubled and then added the digit.",
     "Line 1 stores the digit's value in digit, using indexOf and charAt(i). Line 2 sets total to total times the base, plus digit: the shape of fromBinary with a bigger base.",
     "int digit = digits.________(hex.charAt(i));\ntotal = total * ________ + digit;"
   ],

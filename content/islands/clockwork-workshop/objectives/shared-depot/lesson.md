@@ -8,7 +8,7 @@
 - moved(): the meter's total.
 - Strategy returns {first loader's moved, second loader's moved, depot's left}. With fuel 10, the first loader running 4 and the second running 9 gives {4, 6, 0}: the second gets only the 6 that were left.
 
-The starter keeps nothing and moves nothing, so each loader reports 0 and the depot never changes.
+The code you start with keeps nothing and moves nothing, so each loader reports 0 and the depot never changes.
 
 ## Lesson: Composition and aggregation (B3.2.4)
 

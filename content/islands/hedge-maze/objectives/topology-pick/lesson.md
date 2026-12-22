@@ -8,7 +8,7 @@ Bossy's farm must link a number of devices, called nodes. The farm numbers the t
 
 Example: for 8 nodes a star needs 8 links, a hybrid 9 and a mesh 28. With a budget of 20, bestFor returns 3, the hybrid. nodesLeft returns 0, 7 and 4 for the 3 topologies.
 
-The starter returns 0 from every method.
+The code you start with returns 0 from every method.
 
 ## Lesson: Topologies (A2.2.1)
 

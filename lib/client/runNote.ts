@@ -51,10 +51,51 @@ export const FIRST_FAIL_LINE =
 /** APPROVED words ("sameCode"): Run was pressed with exactly the code of the last run that did not pass; no run is sent. */
 export const SAME_CODE_LINE = "This is the same code as your last run, and it did not pass. Change a line first, then press Run.";
 
+/** One file of the code that was sent: its text lets a compile note name what is surely wrong on the line (typo lines). */
+export interface NoteFile {
+  readonly name: string;
+  readonly content: string;
+  /** A page the player only reads: a mistake that shows there says where to make the change. */
+  readonly readOnly?: boolean;
+}
+
 /** What the screen knows that the reply does not. */
 export interface RunNoteOptions {
   /** Say what the hidden tests are after the count (firstFail): true until the player has passed a challenge once. */
   readonly explainHiddenTests?: boolean;
+  /** The files that were sent. Without them every compile mistake gets the general line. */
+  readonly files?: readonly NoteFile[];
+}
+
+/**
+ * PENDING THE FOUNDER'S YES (words-24-typos-17 page, part B): every sentence of the plain reasons for a typo stands here,
+ * so a changed word is a one-line edit. {n} is the line number, the other {names} come from the message or the code.
+ * A line shows only when the checks in typoLine prove it right; every other case gets `general`.
+ */
+export const TYPO_LINES = {
+  general: "Java refuses line {n}. The mistake is there or just before it",
+  closeBrace: "Line {n} has a } with no { before it",
+  capital: "Line {n} has a capital letter too many. A name such as drone starts small",
+  notStatement: "Line {n} does nothing yet. A call ends with (), and a sum needs a name and = in front",
+  alreadyDefined: "Line {n} makes {name} again. To change {name}, leave out the type. For a second value, use a new name",
+  commaFor: "Line {n} needs a ; between the 3 parts of the for, not a comma",
+  forMissing: "Line {n} is missing a ; between the parts of the for",
+  semicolonMiddle: "Line {n} needs a ; or a sign in the middle, or a name has a space. A name is 1 word, such as myCount",
+  elseNoIf: "The else on line {n} has no if. Check for a ; right after the if, and check the { }",
+  unreachable: "Line {n} can never run. The code before it always returns, stops the loop or never ends",
+  singleQuotes: "Line {n} puts text in ' '. Text needs \" \"",
+  illegalSign: "Line {n} has the sign {sign}, which Java does not know",
+  illegalSignCurly: ". Type \" instead",
+  wrongValues: "Line {n} calls {name} with the wrong values in the ( ).",
+  needs: " {name} needs: {required}",
+  operands: "Line {n} uses {op} on {a} and {b}. They do not fit together",
+  privateAccess: "Line {n} uses {name}, but {name} is private in {owner}",
+  wrongPlace: "Line {n} starts in the wrong place. Check the lines above it for a missing } or )",
+  locked: ". {locked} is locked: make your change in {editable}",
+} as const;
+
+function typoText(template: string, values: Readonly<Record<string, string | number>>): string {
+  return template.replace(/\{(\w+)\}/g, (_all, key: string) => String(values[key] ?? ""));
 }
 
 // "Out of ticks." on the visible field, "Out of ticks on another hidden test." on a hidden one (Harness.java).
@@ -114,7 +155,98 @@ function withArticle(javacType: string): string {
  * Null when the table does not know the message, or when the line it needs is missing: the caller then says only
  * that the code does not compile.
  */
-function plainCompileError(diagnostic: Diagnostic, codeLine: number | null): string | null {
+/** The line a mistake is on and the whole text of its file, from the files that were sent. */
+interface TypoContext {
+  readonly lineText: string | null;
+  readonly all: string;
+}
+
+const NO_CONTEXT: TypoContext = { lineText: null, all: "" };
+
+function contextOf(files: readonly NoteFile[] | undefined, file: string | null, codeLine: number | null): TypoContext {
+  if (files === undefined || file === null || codeLine === null) return NO_CONTEXT;
+  const found = files.find((each) => each.name === file);
+  if (found === undefined) return NO_CONTEXT;
+  const lineText = found.content.split("\n")[codeLine - 1];
+  return lineText === undefined ? NO_CONTEXT : { lineText: lineText.trim(), all: found.content };
+}
+
+/** One of drone, farm or a name the player declared, written with a small first letter. */
+function isKnownName(name: string, all: string): boolean {
+  if (name === "drone" || name === "farm") return true;
+  return new RegExp(`[\\w\\]>]\\s+${name}\\s*(?:=|;|,|\\))`).test(all);
+}
+
+const CURLY_QUOTES = new Set(["\u2018", "\u2019", "\u201c", "\u201d"]);
+
+/**
+ * The typo line for a javac error, or null when the check does not prove it right (the caller then says the general
+ * line). Every condition is listed in typos-brief.md; the words are TYPO_LINES.
+ */
+function typoLine(diagnostic: Diagnostic, n: number, context: TypoContext): string | null {
+  const message = diagnostic.message;
+  const head = message.split("\n", 1)[0];
+  const text = context.lineText;
+  switch (diagnostic.code) {
+    case "compiler.err.expected4":
+      return text !== null && text.startsWith("}") ? typoText(TYPO_LINES.closeBrace, { n }) : null;
+    case "compiler.err.non-static.cant.be.ref": {
+      if (text === null) return null;
+      const capital = /\b([A-Z][A-Za-z0-9_]*)\./.exec(text);
+      if (capital === null) return null;
+      const small = capital[1].charAt(0).toLowerCase() + capital[1].slice(1);
+      return isKnownName(small, context.all) ? typoText(TYPO_LINES.capital, { n }) : null;
+    }
+    case "compiler.err.not.stmt":
+      return text !== null && !/\d[A-Za-z_]/.test(text) ? typoText(TYPO_LINES.notStatement, { n }) : null;
+    case "compiler.err.already.defined": {
+      if (text !== null && /^for\s*\(/.test(text) && text.includes(",") && !text.includes(";")) return typoText(TYPO_LINES.commaFor, { n });
+      const variable = /^variable (\S+) is already defined/.exec(head);
+      return variable === null ? null : typoText(TYPO_LINES.alreadyDefined, { n, name: variable[1] });
+    }
+    case "compiler.err.else.without.if":
+      return typoText(TYPO_LINES.elseNoIf, { n });
+    case "compiler.err.unreachable.stmt":
+      return typoText(TYPO_LINES.unreachable, { n });
+    case "compiler.err.unclosed.char.lit":
+      return text !== null && /'[A-Za-z]{2,}'/.test(text) ? typoText(TYPO_LINES.singleQuotes, { n }) : null;
+    case "compiler.err.illegal.char": {
+      const sign = /^illegal character: '(.+)'$/.exec(head);
+      if (sign === null) return null;
+      const shown = /^\\u([0-9a-fA-F]{4})$/.exec(sign[1]) === null ? sign[1] : String.fromCharCode(parseInt(sign[1].slice(2), 16));
+      return typoText(TYPO_LINES.illegalSign, { n, sign: shown }) + (CURLY_QUOTES.has(shown) ? TYPO_LINES.illegalSignCurly : "");
+    }
+    case "compiler.err.cant.apply.symbol": {
+      const method = /^method (\w+) in /.exec(head);
+      const required = /^\s*required:\s*(.+)$/m.exec(message);
+      if (method === null || required === null) return null;
+      const need = required[1].trim() === "no arguments" ? "no values" : required[1].trim().replace(PACKAGE_PREFIX, "");
+      return typoText(TYPO_LINES.wrongValues, { n, name: method[1] }) + typoText(TYPO_LINES.needs, { name: method[1], required: need });
+    }
+    case "compiler.err.cant.apply.symbols": {
+      const method = /^no suitable method found for (\w+)\(/.exec(head);
+      return method === null ? null : typoText(TYPO_LINES.wrongValues, { n, name: method[1] }).replace(/\.$/, "");
+    }
+    case "compiler.err.operator.cant.be.applied.1": {
+      const op = /^bad operand types for binary operator '(.+)'$/.exec(head);
+      const first = /^\s*first type:\s*(\S+)/m.exec(message);
+      const second = /^\s*second type:\s*(\S+)/m.exec(message);
+      if (op === null || first === null || second === null) return null;
+      return typoText(TYPO_LINES.operands, { n, op: op[1], a: withArticle(first[1]), b: withArticle(second[1]) });
+    }
+    case "compiler.err.report.access": {
+      const access = /^(\S+) has private access in (\S+)$/.exec(head);
+      return access === null ? null : typoText(TYPO_LINES.privateAccess, { n, name: access[1], owner: access[2].replace(PACKAGE_PREFIX, "") });
+    }
+    case "compiler.err.illegal.start.of.expr":
+      // Line 1 has no lines above it to check, so the line stays the general one there.
+      return n > 1 && text !== null && /^(public|private|static)\b/.test(text) ? typoText(TYPO_LINES.wrongPlace, { n }) : null;
+    default:
+      return null;
+  }
+}
+
+function plainCompileError(diagnostic: Diagnostic, codeLine: number | null, context: TypoContext = NO_CONTEXT): string | null {
   const message = diagnostic.message;
   const head = message.split("\n", 1)[0];
   if (diagnostic.code === ENTRY_POINT) {
@@ -132,13 +264,26 @@ function plainCompileError(diagnostic: Diagnostic, codeLine: number | null): str
     return null;
   }
   const at = `Line ${codeLine}`;
+  const typo = typoLine(diagnostic, codeLine, context);
+  if (typo !== null) {
+    return typo;
+  }
   switch (diagnostic.code) {
     case "compiler.err.expected": {
       const token = /^'(.)' expected$/.exec(head);
       if (token === null) {
         return null;
       }
-      return token[1] === ";" ? `${at} is missing a ; at the end` : `${at} is missing a ${token[1]}`;
+      if (token[1] !== ";") {
+        return `${at} is missing a ${token[1]}`;
+      }
+      const text = context.lineText;
+      if (text !== null && /^for\s*\(/.test(text)) {
+        if (text.includes(",") && !text.includes(";")) return typoText(TYPO_LINES.commaFor, { n: codeLine });
+        if (text.split(";").length === 2) return typoText(TYPO_LINES.forMissing, { n: codeLine });
+      }
+      if (text !== null && (text.endsWith(";") || text.endsWith("{"))) return typoText(TYPO_LINES.semicolonMiddle, { n: codeLine });
+      return `${at} is missing a ; at the end`;
     }
     case "compiler.err.cant.resolve":
     case "compiler.err.cant.resolve.args":
@@ -240,6 +385,15 @@ export function judgedTheCode(response: RunResponseV2): boolean {
   }
 }
 
+/** The second sentence for a mistake on a page the player only reads: it names the page that takes the change. */
+function lockedSentence(files: readonly NoteFile[] | undefined, file: string | null): string {
+  if (files === undefined || file === null) return "";
+  const shown = files.find((each) => each.name === file);
+  const editable = files.find((each) => each.readOnly !== true);
+  if (shown === undefined || shown.readOnly !== true || editable === undefined) return "";
+  return typoText(TYPO_LINES.locked, { locked: file, editable: editable.name });
+}
+
 export function runNote(response: RunResponseV2, options: RunNoteOptions = {}): RunNote {
   const status = response.status;
   const first = response.diagnostics[0];
@@ -249,13 +403,13 @@ export function runNote(response: RunResponseV2, options: RunNoteOptions = {}): 
     case "compile_error": {
       const error = response.diagnostics.find((diagnostic) => diagnostic.line > 0 && diagnostic.file !== null) ?? first;
       const where = positioned(error);
-      const plain = error === undefined ? null : plainCompileError(error, where.codeLine);
-      if (plain !== null) {
-        return notYet("compile-error", plain, where.file, where.codeLine);
+      const context = contextOf(options.files, where.file, where.codeLine);
+      const plain = error === undefined ? null : plainCompileError(error, where.codeLine, context);
+      if (where.codeLine === null) {
+        return plain !== null ? notYet("compile-error", plain) : notYet("compile-error", "The code does not compile");
       }
-      return where.codeLine === null
-        ? notYet("compile-error", "The code does not compile")
-        : notYet("compile-error", `Line ${where.codeLine} does not compile`, where.file, where.codeLine);
+      const line = plain ?? typoText(TYPO_LINES.general, { n: where.codeLine });
+      return notYet("compile-error", line + lockedSentence(options.files, where.file), where.file, where.codeLine);
     }
     case "gate_error": {
       const where = positioned(first);

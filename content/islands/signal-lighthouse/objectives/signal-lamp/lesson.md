@@ -10,7 +10,7 @@ The lamp has to decide when to shine. The farm calls your 5 methods with every k
 
 nand(true, true) is false. xor(true, false) is true. lampOn(true, false, true) is true, because of the fog.
 
-The lesson builds each gate from Java's AND (&&), OR (||) and NOT (!), and any correct Java is accepted. The starter returns false every time, so it is wrong from the first input.
+The lesson builds each gate from Java's AND (&&), OR (||) and NOT (!), and any correct Java is accepted. The code you start with returns false every time, so it is wrong from the first input.
 
 ## Lesson: Logic gates (A1.2.3)
 

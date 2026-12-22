@@ -6,7 +6,7 @@ Bossy's scout drone learns which way to fly by trying moves and collecting rewar
 - greedy: return the index of the largest number in values. A tie goes to the lowest index: greedy({3, 9, 9}) is 1.
 - choose: roll is a dice roll from 0 to 99. When roll is below explorePercent, the drone explores: return roll % values.length. Otherwise it exploits: return greedy(values). choose({4, 8, 6}, 8, 30) is 2, because 8 is below 30 and 8 % 3 is 2. choose({4, 8, 6}, 40, 30) is 1.
 
-The starter returns 0 from every method, so the drone never learns anything.
+The code you start with returns 0 from every method, so the drone never learns anything.
 
 ## Lesson: Learning from rewards (A4.3.6)
 

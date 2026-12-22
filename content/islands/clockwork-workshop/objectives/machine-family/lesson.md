@@ -6,7 +6,7 @@ The workshop runs a line of machines. The farm calls 2 methods of Strategy, and 
 - Mill (Mill.java): constructor Mill(int power, int sails). Its output(hours) is the normal output times its number of sails. A mill with power 4 and 3 sails for 3 hours makes 4 * 3 * 3 = 36. Its name() is "Mill".
 - total adds up the output of every machine in the line. names joins the name() of every machine with single spaces: "Machine Press Mill Mill".
 
-The starter has both classes, but they override nothing. Every press and mill acts like a plain Machine, so the totals are too low and every name says Machine.
+The code you start with has both classes, but they override nothing. Every press and mill acts like a plain Machine, so the totals are too low and every name says Machine.
 
 ## Lesson: Inheritance (B3.2.1)
 

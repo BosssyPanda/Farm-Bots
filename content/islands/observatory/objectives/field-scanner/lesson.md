@@ -7,7 +7,7 @@ The observatory photographs the field as a grid of brightness numbers from 0 to 
 
 Kernel values can be negative. The field can be wider than it is tall, and the kernel is 2 x 2 or 3 x 3.
 
-The starter returns an empty table from both methods.
+The code you start with returns an empty table from both methods.
 
 ## Lesson: Seeing patterns in a picture (A4.3.9)
 

@@ -10,7 +10,7 @@ The lighthouse CPU asks memory for addresses, 1 request at a time. A cache with 
 
 Example: requests {1, 2, 1, 2, 3, 1} and 2 slots. There are 2 hits and 4 misses, so accessTicks returns 42. Every test has at least 1 request.
 
-The starter returns 0 from all 3 methods.
+The code you start with returns 0 from all 3 methods.
 
 ## Lesson: Primary Memory (A1.1.4)
 

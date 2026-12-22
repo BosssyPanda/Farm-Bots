@@ -83,7 +83,7 @@ public final class SharedNodesChecks implements ObjectiveChecks {
         }
         String why = method.equals(CENTRAL) ? "a central system needs node 0, and node 0 is " + (up[0] == 1 ? "up" : "down")
                 : "a distributed system works while at least 1 node is up, and " + working(up) + " are up";
-        result.fail("your " + method + " method returned " + !want + " for the nodes " + Values.list(up) + "; the right answer is " + want + ": " + why);
+        result.fail("your " + method + " method returned " + !want + "; the right answer is " + want + ": " + why);
     }
 
     private static void judgeHandled(CaseState state, CheckResult result) {
@@ -98,7 +98,7 @@ public final class SharedNodesChecks implements ObjectiveChecks {
             result.pass();
             return;
         }
-        result.fail("your requestsHandled method returned " + state.returnedInt() + " for the nodes " + Values.list(up) + " and " + perNode
-                + " requests for each node; the right answer is " + want + ": " + working(up) + " nodes are up, and only a working node handles requests");
+        result.fail("your requestsHandled method returned " + state.returnedInt()
+                + "; the right answer is " + want + ": " + working(up) + " nodes are up, and only a working node handles requests");
     }
 }

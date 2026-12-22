@@ -8,7 +8,7 @@ The observatory's rules for its machines were written years ago, and the machine
 
 Example: yearsToReview with 3 users, growth 4 and reviewAt 20 returns 5. The users are 3, 7, 11, 15, 19 and then 23. countPervasive with reach {50, 900, 300, 1200} and reviewAt 400 returns 2. accessGap with {70, 20, 55} returns 50.
 
-In every test, the users never reach reviewAt exactly in a year, and no reach equals reviewAt. The starter returns 0 from all 3 methods.
+In every test, the users never reach reviewAt exactly in a year, and no reach equals reviewAt. The code you start with returns 0 from all 3 methods.
 
 ## Lesson: Technology and Society (A4.4.2)
 
@@ -20,7 +20,7 @@ The observatory's machines now watch, predict and decide in many parts of daily 
 
 To **discuss** is to give a balanced review. It has arguments for and against, from more than 1 point of view, and a conclusion. The question here is how far computer technology belongs in daily life.
 
-**Why guidelines must be reassessed.** Technology changes faster than rules. A guideline written for an old tool can miss a new risk, such as a camera that now recognises faces. More users also change the stakes. A harm to 10 people is small, and the same harm to 10 million is not. So guidelines need review dates and triggers, such as growth past a set number of users. People who are affected should have a voice in the review.
+**Why guidelines must be reassessed.** Technology changes faster than rules. A guideline written for an old tool can miss a new risk, such as a camera that now recognizes faces. More users also change the stakes. A harm to 10 people is small, and the same harm to 10 million is not. So guidelines need review dates and triggers, such as growth past a set number of users. People who are affected should have a voice in the review.
 
 **Emerging technologies** and their effects on society, individual rights, privacy and equity:
 

@@ -6,7 +6,7 @@
   "wrapper": "none",
   "goal": "The method misses counts the false negatives: plots that really were diseased, but the model said healthy. Write the if block, 3 lines at most, that counts them.",
   "hints": [
-    "A false negative is a plot where actual is 1 and predicted is 0. The table in the Watch step shows it. The loop gives you plot i on each run.",
+    "A false negative is a plot where actual is 1 and predicted is 0. The table in step 1 shows it. The loop gives you plot i on each run.",
     "Test both arrays in 1 if, joined by &&. Inside the braces, add 1 to fn with fn++.",
     "if (actual[i] == ________ && predicted[i] == ________) {\n    fn++;\n}"
   ],

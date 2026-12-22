@@ -6,7 +6,7 @@ The plots lie along one road. points[i] is the position of plot i, from 0 to 100
 - update: groups[i] is the group of point i. Return an int[] with the new centre of each group 0 to k - 1: the sum of its points divided by how many there are, as a whole number. update({1, 9, 5}, {0, 1, 0}, 2) is {3, 9}.
 - Every group has at least one point, so you never divide by 0.
 
-The starter returns an empty array from both methods.
+The code you start with returns an empty array from both methods.
 
 ## Lesson: Finding groups (A4.3.4)
 

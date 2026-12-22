@@ -44,7 +44,7 @@ public final class MillScheduleChecks implements ObjectiveChecks {
         int round = index / METHODS.size();
         if (method.equals(FCFS)) {
             int[] minutes = minutes(rng, round == 0 ? 1 : round == 1 ? MOST_JOBS : rng.nextInt(1, MOST_JOBS + 1));
-            return new Case("the jobs " + Values.list(minutes) + " minutes", Plot.of(1, 1), Call.method(FCFS, Call.of(minutes)));
+            return new Case("jobs of " + Values.list(minutes) + " minutes", Plot.of(1, 1), Call.method(FCFS, Call.of(minutes)));
         }
         if (method.equals(ROUND_ROBIN)) {
             return roundRobinCase(rng, round);
@@ -81,7 +81,7 @@ public final class MillScheduleChecks implements ObjectiveChecks {
                 minutes = minutes(rng, rng.nextInt(1, MOST_JOBS + 1));
                 break;
         }
-        return new Case("the jobs " + Values.list(minutes) + " minutes and the slice " + slice, Plot.of(1, 1),
+        return new Case("jobs of " + Values.list(minutes) + " minutes and the slice " + slice, Plot.of(1, 1),
                 Call.method(ROUND_ROBIN, Call.of(minutes), Call.of(slice)));
     }
 

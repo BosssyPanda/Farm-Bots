@@ -7,7 +7,7 @@ The workshop keeps its tools on a rack. The farm calls 3 methods of Strategy, an
 - Drill: work(minutes) is minutes * 4. label() is "drill". Drill also has a second method with the same name, work(int minutes, int speed), that returns minutes * speed. Drill with 5 minutes at speed 3 does 15.
 - shift gives each tool's work for the minutes. fastDrill uses the 2-number work. labels joins the labels with single spaces.
 
-The starter has empty Hammer and Saw classes and a Drill with only the 2-number method returning 0. Every tool on the rack does the plain Tool work, and every label says tool.
+The code you start with has empty Hammer and Saw classes and a Drill with only the 2-number method returning 0. Every tool on the rack does the plain Tool work, and every label says tool.
 
 ## Lesson: Polymorphism (B3.2.2)
 

@@ -10,7 +10,7 @@ Your CrateTree needs 3 public methods:
 
 The driver has 2 methods. shape inserts every value in inserts, then removes every value in removes, and returns the tree in pre-order: the node, then its left subtree, then its right subtree. Inserting 5, 2, 8 gives 5, 2, 8. lookups inserts the values and returns 1 or 0 for each query, 1 when the tree contains it.
 
-The starter changes nothing and contains finds nothing, so every tree is empty. Build the tree rules.
+The code you start with changes nothing and contains finds nothing, so every tree is empty. Build the tree rules.
 
 ## Lesson: Binary search trees (B4.1.4)
 

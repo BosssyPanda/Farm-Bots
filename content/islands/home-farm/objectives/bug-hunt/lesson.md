@@ -4,7 +4,7 @@ A row of tiles is written as text: R is a ripe tile and U is an unripe one. The 
 
 - longestRun: return the length of the longest unbroken run of R. longestRun("URRUR") is 2. longestRun("UUU") is 0.
 
-The starter already has a loop that tries to do this, but it has 2 bugs. Find them and fix them. Do not rewrite it from nothing: use the techniques below to see where it goes wrong.
+The code you start with already has a loop that tries to do this, but it has 2 bugs. Find them and fix them. Do not rewrite it from nothing: use the techniques below to see where it goes wrong.
 
 ## Lesson: Finding and fixing bugs (B2.1.4)
 

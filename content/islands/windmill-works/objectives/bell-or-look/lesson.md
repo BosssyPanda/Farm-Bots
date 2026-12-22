@@ -8,7 +8,7 @@ A device at the mill sends events, such as a bell at the gate. The farm gives yo
 
 Example: 9 ticks with events at ticks 1 and 6, and interval 3. pollChecks returns 3 and pollDelay returns 2. With cost 2, pollingCheaper returns true. No test has equal costs.
 
-The starter returns 0 or false.
+The code you start with returns 0 or false.
 
 ## Lesson: Polling and Interrupts (A1.3.4)
 

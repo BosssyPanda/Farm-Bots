@@ -42,7 +42,7 @@ An index has a price. Each change to the table must change the list too:
 
 So an index makes reading quicker and writing slower. The more indexes a table has, the more work each change costs.
 
-After many changes, the list can become untidy, and searches slow down. The database then rebuilds the index, which makes it again from scratch, or reorganises it, which tidies it in place. A big batch of changes is a good time to do this.
+After many changes, the list can become untidy, and searches slow down. The database then rebuilds the index, which makes it again from scratch, or reorganizes it, which tidies it in place. A big batch of changes is a good time to do this.
 
 ### Worked example
 

@@ -1,11 +1,11 @@
 # Hedge Cutter
 
-The hedge cutter trims a hedge by cutting it in half again and again. The farm calls your 2 methods with many hedge lengths, from 1 to 100,000.
+The hedge cutter trims a hedge by cutting it in half again and again. The farm calls your 2 methods with many hedge lengths, from 1 to 100,000. Write both as methods that call themselves.
 
 - cutCost: return the total cost in coins. A hedge of length 2 or less needs no cut: cost 0. A longer hedge is cut once through the middle, which costs length coins; then both pieces are trimmed the same way. The left piece has length / 2 and the right piece the rest, length - length / 2. cutCost(5) is 8: 5 for the first cut, then pieces 2 (cost 0) and 3 (cost 3).
 - layers: return how many rounds of cutting the longest chain of pieces goes through. It is 0 when the length is 2 or less; otherwise 1 more than the larger of layers(left piece) and layers(right piece). layers(5) is 2, layers(4) is 1, layers(3) is 1.
 
-The starter returns 0 for every hedge, which is right only for lengths 1 and 2.
+The code you start with returns 0 for every hedge, which is right only for lengths 1 and 2.
 
 ## Lesson: Recursion and where it fits (B2.4.4)
 

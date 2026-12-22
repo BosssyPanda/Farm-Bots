@@ -5,7 +5,7 @@ The lighthouse board shows what a circuit does for every input. Gates have codes
 - table(first, second): return the circuit's output column, 8 numbers that are each 1 or 0. The rows go in counting order, A B C = 000, 001, 010, 011, 100, 101, 110, 111, with A as the left-most bit. table(0, 0) is {0, 0, 0, 0, 0, 0, 0, 1}, because (A AND B) AND C is 1 only on the last row.
 - same(first, second, third, fourth): return true when the circuit (A first B) second C and the circuit (A third B) fourth C give the same output on every row. same(0, 0, 0, 0) is true.
 
-The starter returns a column of zeros and false, so it is wrong from the first circuit.
+The code you start with returns a column of zeros and false, so it is wrong from the first circuit.
 
 ## Lesson: Truth tables (A1.2.4)
 

@@ -8,6 +8,7 @@ import farmbots.harness.CaseState;
 import farmbots.harness.Check;
 import farmbots.harness.CheckResult;
 import farmbots.harness.ObjectiveChecks;
+import farmbots.harness.Values;
 import java.util.List;
 
 /**
@@ -258,8 +259,8 @@ public final class SignalCodesChecks implements ObjectiveChecks {
             result.pass();
             return;
         }
-        result.fail("your imageBytes method returned " + got + "; the right answer is " + want + ": " + colours + " colours need " + bits
-                + " bits a pixel, so " + width + " x " + height + " x " + bits + " = " + totalBits + " bits, and " + totalBits
-                + " bits rounded up to whole bytes is " + want);
+        result.fail("your imageBytes method returned " + got + "; the right answer is " + want + ": " + Values.count(colours, "colour", "colours") + " need " + Values.count(bits, "bit", "bits")
+                + " a pixel, so " + width + " x " + height + " x " + bits + " = " + Values.count(totalBits, "bit", "bits") + ", and " + Values.count(totalBits, "bit", "bits")
+                + " rounded up to whole bytes is " + want);
     }
 }

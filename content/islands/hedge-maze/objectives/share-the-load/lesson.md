@@ -8,7 +8,7 @@ The farm office must decide how its machines work together. In a client-server m
 
 Example: 10 requests and 4 machines. The server answers 10. The peers answer 3, 3, 2 and 2, so the busiest peer answers 3 and loadGap returns 7. For up {0, 1, 1, 1}, stillWorks returns false for client-server and true for peer-to-peer. Every test has at least 6 requests and at least 2 machines.
 
-The starter returns 0 and false.
+The code you start with returns 0 and false.
 
 ## Lesson: Networking Models (A2.2.3)
 

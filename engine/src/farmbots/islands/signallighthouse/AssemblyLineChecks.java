@@ -8,6 +8,7 @@ import farmbots.harness.CaseState;
 import farmbots.harness.Check;
 import farmbots.harness.CheckResult;
 import farmbots.harness.ObjectiveChecks;
+import farmbots.harness.Values;
 import java.util.List;
 
 /**
@@ -41,7 +42,7 @@ public final class AssemblyLineChecks implements ObjectiveChecks {
             if (round == 0) {
                 instructions = 1;
             }
-            return new Case(instructions + " instructions and " + stages + " stages", Plot.of(1, 1),
+            return new Case(Values.count(instructions, "instruction", "instructions") + " and " + Values.count(stages, "stage", "stages"), Plot.of(1, 1),
                     Call.method(method, Call.of(instructions), Call.of(stages)));
         }
         int cores = rng.nextInt(1, 7);
@@ -57,7 +58,7 @@ public final class AssemblyLineChecks implements ObjectiveChecks {
             cores = rng.nextInt(2, 6);
             instructions = cores * rng.nextInt(1, 5) + rng.nextInt(1, cores);
         }
-        return new Case(instructions + " instructions, " + stages + " stages and " + cores + " cores", Plot.of(1, 1),
+        return new Case(Values.count(instructions, "instruction", "instructions") + ", " + Values.count(stages, "stage", "stages") + " and " + Values.count(cores, "core", "cores"), Plot.of(1, 1),
                 Call.method(CORES, Call.of(instructions), Call.of(stages), Call.of(cores)));
     }
 
@@ -108,7 +109,7 @@ public final class AssemblyLineChecks implements ObjectiveChecks {
         String working;
         if (method.equals(WITHOUT)) {
             want = withoutOf(instructions, stages);
-            working = "each of " + instructions + " instructions needs all " + stages + " stages before the next one starts";
+            working = "each of " + Values.count(instructions, "instruction", "instructions") + " needs all " + Values.count(stages, "stage", "stages") + " before the next one starts";
         } else if (method.equals(PIPELINED)) {
             want = pipelinedOf(instructions, stages);
             working = "the first instruction needs " + stages + " cycles, and each of the other " + (instructions - 1) + " ends 1 cycle later";
@@ -116,7 +117,7 @@ public final class AssemblyLineChecks implements ObjectiveChecks {
             int cores = state.call().args().get(2).intValue();
             want = coresOf(instructions, stages, cores);
             int busiest = (instructions + cores - 1) / cores;
-            working = "the busiest core gets " + busiest + " instructions (the share rounded up), and its pipeline needs " + want + " cycles";
+            working = "the busiest core gets " + Values.count(busiest, "instruction", "instructions") + " (the share rounded up), and its pipeline needs " + want + " cycles";
         }
         if (state.returnedInt() == want) {
             result.pass();

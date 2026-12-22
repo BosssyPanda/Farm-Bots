@@ -8,6 +8,7 @@ import farmbots.harness.CaseState;
 import farmbots.harness.Check;
 import farmbots.harness.CheckResult;
 import farmbots.harness.ObjectiveChecks;
+import farmbots.harness.Values;
 import java.util.List;
 
 /**
@@ -64,7 +65,7 @@ public final class FieldSetupChecks implements ObjectiveChecks {
             width = rng.nextInt(1, MAX_SIDE + 1);
             height = rng.nextInt(1, MAX_SIDE + 1);
         }
-        return new Case("a field " + width + " metres wide and " + height + " metres high", Plot.of(1, 1),
+        return new Case("a field " + Values.count(width, "metre", "metres") + " wide and " + Values.count(height, "metre", "metres") + " high", Plot.of(1, 1),
                 Call.method(method, Call.of(width), Call.of(height)));
     }
 
@@ -153,7 +154,7 @@ public final class FieldSetupChecks implements ObjectiveChecks {
             return;
         }
         result.fail("your seedCost method returned " + got + "; the right answer is " + want + ": the field is "
-                + width + " * " + height + " = " + (width * height) + " square metres at " + SEED_COINS + " coins, so " + want);
+                + width + " * " + height + " = " + Values.count(width * height, "square metre", "square metres") + " at " + SEED_COINS + " coins, so " + want);
     }
 
     private static void gateRight(CaseState state, CheckResult result) {

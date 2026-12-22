@@ -27,11 +27,11 @@
       "wrong": [
         {
           "form": "implements",
-          "reason": "implements is for something else. Read the first line of Press in the Watch step for the word that links a subclass to its superclass."
+          "reason": "implements is for something else. Read the first line of Press in step 1 for the word that links a subclass to its superclass."
         },
         {
           "form": "inherits",
-          "reason": "Java has no word inherits. Read the first line of Press in the Watch step for the right word."
+          "reason": "Java has no word inherits. Read the first line of Press in step 1 for the right word."
         }
       ],
       "otherwise": "Type the word that links a subclass to its superclass, as in the first line of Press."
@@ -47,7 +47,7 @@
         },
         {
           "form": "Machine",
-          "reason": "Java does not use the class name here. Type super, the word before (power) in the Predict step's Press."
+          "reason": "Java does not use the class name here. Type super, the word before (power) in the Press of step 2."
         }
       ],
       "otherwise": "The constructor passes power up to Machine. Type the word for the superclass, as in the Press constructor."
@@ -66,7 +66,7 @@
           "reason": "Machine.output does not work: output belongs to an object. Use the word that reaches the superclass's version, as in Press."
         }
       ],
-      "otherwise": "Run the inherited output first. Type the same word as in super.output(hours) in the Press of the Predict step."
+      "otherwise": "Run the inherited output first. Type the same word as in super.output(hours) in the Press of step 2."
     }
   ]
 }

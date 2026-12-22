@@ -11,20 +11,20 @@ Find the rule, then write 2 methods. The farm calls them with many different siz
 - balesNeeded: return the bales a pyramid with that many layers needs. The layers run from 0 to 200. balesNeeded(0) is 0, balesNeeded(3) is 6 and balesNeeded(200) is 20100.
 - fullLayers: return the most complete layers you can build with that many bales, from 0 to 20000. fullLayers(6) is 3, fullLayers(7) is 3 (one bale is left over), fullLayers(5) is 2 and fullLayers(0) is 0.
 
-The starter returns 0 from both methods.
+The code you start with returns 0 from both methods.
 
 ## Lesson: Using computational thinking (B1.1.3)
 
 ### Why here
 
-Bossy cannot test every pyramid by stacking it. She needs a rule that works for 4 layers and for 200. Computational thinking is how you find one.
+Bossy cannot test every pyramid by stacking it. He needs a rule that works for 4 layers and for 200. Computational thinking is how you find one.
 
 ### Explain
 
 **Computational thinking** is a way to solve a problem so that a computer, or a person, can carry out the answer. It has 4 parts:
 
 - **Pattern recognition**: spot what repeats or follows a rule in examples. Here, each layer has one more bale than the one above.
-- **Abstraction**: keep only the details that matter and drop the rest. Only the layer number matters. The color of the hay and the size of the field do not.
+- **Abstraction**: keep only the details that matter and drop the rest. Only the layer number matters. The colour of the hay and the size of the field do not.
 - **Decomposition**: split a big problem into smaller ones. Here there are 2 questions: how many bales for these layers, and how many layers for these bales.
 - **Algorithm design**: write clear steps that work for any size, not just the examples. A loop is often the answer when the same step repeats.
 

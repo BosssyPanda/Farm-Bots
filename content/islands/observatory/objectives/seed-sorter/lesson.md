@@ -6,7 +6,7 @@ The observatory keeps records of seeds it has already tested. Known seed i sits 
 - classify: the new seed sits at (qx, qy). Find the k known seeds nearest to it, by squared distance. When 2 seeds are equally near, the one with the lower index counts as nearer. Return the label that most of those k seeds carry. k is odd, so there is never a tie in the vote, and k is never more than the number of known seeds.
 - Example: with xs {4, 7, 8}, ys {0, 0, 0}, labels {0, 1, 1} and a new seed at (5, 0), classify with k 1 is 0 (the nearest seed is a weed) and with k 3 it is 1 (2 of the 3 are crops).
 
-The starter returns 0 from both methods, so it calls every seed a weed and every distance zero.
+The code you start with returns 0 from both methods, so it calls every seed a weed and every distance zero.
 
 ## Lesson: Sorting things into classes (A4.3.2)
 

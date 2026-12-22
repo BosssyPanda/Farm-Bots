@@ -19,7 +19,7 @@
       "accepted": ["i++", "i += 1", "i = i + 1", "++i", "i = 1 + i"],
       "wrong": [
         { "form": "i--", "reason": "That counts down, so i never reaches 4 and the loop never stops on its own." },
-        { "form": "i + 1", "reason": "That works out i + 1 but never stores it, so i does not change." }
+        { "form": "i + 1", "reason": "Java refuses this. i + 1 works out a number but never stores it. i++ does." }
       ],
       "otherwise": "This part runs after each pass. It must move i 1 step closer to 4."
     }

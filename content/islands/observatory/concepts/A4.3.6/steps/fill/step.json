@@ -15,7 +15,7 @@
     },
     {
       "accepted": ["%"],
-      "wrong": [ { "form": "/", "reason": "/ gives the quotient: 13 / 4 is 3. An index needs the remainder. Type the remainder sign from the Predict step." } ],
+      "wrong": [ { "form": "/", "reason": "/ gives the quotient: 13 / 4 is 3. An index needs the remainder. Type the remainder sign from step 2." } ],
       "otherwise": "The explore index is the remainder of roll divided by the number of values. Type the remainder sign."
     },
     {

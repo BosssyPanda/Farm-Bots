@@ -8,7 +8,7 @@ The mill runs many tasks at once, and they share machines. The farm calls 3 meth
 
 Example: wants {0, 1, 0, 2} and resource 0: contenders returns 2. Waits {1, 2, 1, 0}: tasks 1 and 2 wait for each other, so deadlockedCount returns 2. Task 0 waits into that circle but is not in it, so inDeadlock returns false for task 0.
 
-The starter returns 0 or false.
+The code you start with returns 0 or false.
 
 ## Lesson: Multitasking (A1.3.5)
 

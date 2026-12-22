@@ -2,13 +2,13 @@
 
 Bossy's farm sends a message to a far barn. The TCP/IP model splits the job into 4 layers: application, transport, internet and network interface. On the way down, each layer adds its own header, a small note with the facts that layer needs. The farm calls 3 methods.
 
-- segments: the transport layer cuts a message of bytes bytes into numbered segments of at most size bytes. Return how many segments there are. The last one may be shorter, and it still counts.
+- segments: bytes is how long a message is. The transport layer cuts it into numbered segments of at most size bytes. Return how many segments there are. The last one may be shorter, and it still counts.
 - wireBytes: the message has payload bytes. headers holds the header size of each of the 4 layers, in this order: application, transport, internet, network interface. Return the total size on the wire.
 - nextExpected: arrived lists the segment numbers that have arrived, in any order. Numbers start at 0. Return the lowest number that has not arrived. That is the segment the receiver asks for.
 
 Example: 250 bytes with the size 100 give 3 segments. A payload of 100 with the headers {5, 4, 3, 2} gives 114. The numbers {2, 0} give 1.
 
-The starter returns 0 from every method.
+The code you start with returns 0 from every method.
 
 ## Lesson: TCP/IP Layers (A2.1.5)
 

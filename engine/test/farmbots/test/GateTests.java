@@ -379,7 +379,7 @@ final class GateTests {
             equal("java.arraylist", locked.feature(), "feature");
             equal("market-1", locked.unlockedBy(), "unlockedBy");
             // Q8 (fix round 1): the message names the unlocking objective by its title; the id stays in unlockedBy.
-            equal("List unlocks at Market Town, in the objective \"Stock the Stall\".", locked.message(), "message");
+            equal("List unlocks at Market Town, in the challenge \"Stock the Stall\".", locked.message(), "message");
             Gates.passes(Gates.body(Gates.unlocking(registry, Set.of("java.arraylist")), viaMember));
             Diagnostic unknown = Gates.denied(Gates.body(Gates.unlocking(Map.of(), Set.of()), viaMember), "feature-locked", 1, 9);
             equal(null, unknown.unlockedBy(), "no registry entry, no unlocking objective");
@@ -479,7 +479,7 @@ final class GateTests {
         kit.test("gate: a strategy body auto-imports java.util: a locked ArrayList gets the feature lock at its line and column", () -> {
             String body = "drone.moveEast();\nArrayList<Integer> rows = new ArrayList<>();\nrows.add(1);\n";
             Diagnostic locked = Gates.denied(Gates.body(Gates.unlocking(registry, Set.of()), body), "feature-locked", 2, 1);
-            equal("ArrayList unlocks at Market Town, in the objective \"Stock the Stall\".", locked.message(), "message");
+            equal("ArrayList unlocks at Market Town, in the challenge \"Stock the Stall\".", locked.message(), "message");
             Gates.passes(Gates.body(Gates.unlocking(registry, Set.of("java.arraylist")), body));
         });
 

@@ -67,7 +67,7 @@ public final class CacheKeeperChecks implements ObjectiveChecks {
                 requests[i] = rng.nextInt(1, MOST_ADDRESS + 1);
             }
         }
-        return new Case("the requests " + Values.list(requests) + " and " + slots + " slots", Plot.of(1, 1),
+        return new Case("the requests " + Values.list(requests) + " and " + Values.count(slots, "slot", "slots"), Plot.of(1, 1),
                 Call.method(method, Call.of(requests), Call.of(slots)));
     }
 
@@ -134,8 +134,8 @@ public final class CacheKeeperChecks implements ObjectiveChecks {
             return;
         }
         int hits = hitsOf(requests, slots);
-        result.fail("your " + method + " method returned " + state.returnedInt() + "; the right answer is " + want + ": with " + slots
-                + " slots, " + requests.length + " requests give " + hits + " hits and " + (requests.length - hits)
-                + " misses, and a miss replaces the oldest copy");
+        result.fail("your " + method + " method returned " + state.returnedInt() + "; the right answer is " + want + ": with " + Values.count(slots, "slot", "slots")
+                + ", " + Values.count(requests.length, "request", "requests") + (requests.length == 1 ? " gives " : " give ") + Values.count(hits, "hit", "hits") + " and "
+                + Values.count(requests.length - hits, "miss", "misses") + ", and a miss replaces the oldest copy");
     }
 }

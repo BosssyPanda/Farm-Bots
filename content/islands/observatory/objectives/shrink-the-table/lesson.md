@@ -5,7 +5,7 @@ The Observatory's table has too many columns. The farm calls your 2 methods.
 - merge: halve the number of columns by averaging neighbours. In every row, new column j is (row[2j] + row[2j + 1]) / 2, with whole-number division, so the half is dropped. When the number of columns is odd, the last column is copied as it is. merge({{10, 20, 30}}) is {{15, 30}}. Tables have 1 to 5 rows and 2 to 6 columns, with values 0 to 100.
 - gridCells: cut each feature's range into steps bands. A table with that many features has steps to the power features different cells that a data point could fall in. gridCells(10, 3) is 1000. Steps is 2 to 10 and features is 1 to 12. The largest answer is 1,000,000,000,000, so it needs a long.
 
-The starter returns an empty table and 0. Make both methods work.
+The code you start with returns an empty table and 0. Make both methods work.
 
 ## Lesson: Too many dimensions (A4.2.3)
 

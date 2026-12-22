@@ -7,7 +7,7 @@ The panel shop cuts and paints panels. The farm calls 2 methods of Strategy, and
 - SquarePanel (SquarePanel.java): constructor SquarePanel(int side). Its area is side * side.
 - cost builds a rectangle or a square and returns its paintCost. firstBigger asks whether a rectangle is bigger than a square.
 
-The starter has the classes but every area is 0, paintCost returns 0 and bigger returns false.
+The code you start with has the classes but every area is 0, paintCost returns 0 and bigger returns false.
 
 ## Lesson: Abstract classes (B3.2.3)
 

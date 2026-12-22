@@ -13,7 +13,7 @@ Robot needs these members, with private variables behind them:
 
 On a fresh farm, build a robot with charge 10 and a second with charge 5. The first has serial 1, the second serial 2, and built() is 2. After work(7) on the second robot, its charge is 0.
 
-The starter has every member as an empty shell, so everything reports 0. Decide which variable is shared by the whole class and which belongs to each robot.
+The code you start with has every member as an empty shell, so everything reports 0. Decide which variable is shared by the whole class and which belongs to each robot.
 
 ## Lesson: Static and instance members (B3.1.3)
 

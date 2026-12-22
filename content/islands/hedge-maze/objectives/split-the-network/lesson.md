@@ -8,7 +8,7 @@ The farm office network has grown. Cutting it into smaller parts keeps the traff
 
 Example: segment {0, 1, 0, 1, 1, 0}. A broadcast from device 2 reaches devices 0 and 5, so broadcastReach returns 2. segmentSize for segment 1 returns 3. With blockSize 64, address 130 is in block 2, so subnetOf returns 2. Every test has at least 5 devices, a valid sender and a blockSize of at least 2.
 
-The starter returns 0 from every method.
+The code you start with returns 0 from every method.
 
 ## Lesson: Segmentation (A2.2.4)
 

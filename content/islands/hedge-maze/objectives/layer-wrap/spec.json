@@ -47,7 +47,7 @@
   "roots": [],
   "hints": [
     "Look at what each layer does. The transport layer cuts the message and numbers the pieces. Every layer adds a header on the way down. The receiver asks for the first number that is missing.",
-    "For segments, divide the bytes by the size and add 1 more when some bytes are left over. For wireBytes, start with the payload and add every header in a loop. For nextExpected, start at 0 and move up while the number has arrived. Check that with a helper method that loops over arrived, like has in the Predict step.",
+    "For segments, divide the bytes by the size and add 1 more when some bytes are left over. For wireBytes, start with the payload and add every header in a loop. For nextExpected, start at 0 and move up while the number has arrived. Check that with a helper method that loops over arrived, like has in step 2 of the lesson.",
     "public int segments(int bytes, int size) {\n    int count = bytes / size;\n    if (bytes % size > ________) {\n        count = count + ________;\n    }\n    return count;\n}"
   ],
   "starter": {

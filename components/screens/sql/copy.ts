@@ -10,6 +10,8 @@ export const SQL_COPY = {
   result: "Result",
   /** PICKED: the query's file name on the clipboard. */
   fileName: "Query.sql",
+  /** Word fix 22 (db-watch, awaiting the owner): the line before Run on a database Watch step. */
+  watchHow: "Press Run to watch the query work, 1 line at a time.",
   /** APPROVED (22 Dec 2026): the editor's accessible name. */
   editorLabel: "SQL query",
   /** APPROVED (22 Dec 2026): the code view's accessible name. */

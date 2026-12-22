@@ -130,8 +130,8 @@ public final class PixelCrewChecks implements ObjectiveChecks {
             result.pass();
             return;
         }
-        String detail = "your countRounds method returned " + state.returnedInt() + "; with " + pixels + " pixels and " + cores
-                + " cores the right answer is " + want + ": each round brightens " + cores + " pixels";
+        String detail = "your countRounds method returned " + state.returnedInt()
+                + "; the right answer is " + want + ": each round brightens " + cores + " pixels";
         if (pixels % cores != 0) {
             detail += ", and the " + (pixels % cores) + " pixels left over need 1 more round";
         }
@@ -152,7 +152,7 @@ public final class PixelCrewChecks implements ObjectiveChecks {
             return;
         }
         int left = Math.max(0, pixels - cores * (round - 1));
-        result.fail("your busyCores method returned " + state.returnedInt() + "; with " + pixels + " pixels and " + cores + " cores, round "
+        result.fail("your busyCores method returned " + state.returnedInt() + "; round "
                 + round + " starts with " + left + " pixels left, so the right answer is " + want);
     }
 

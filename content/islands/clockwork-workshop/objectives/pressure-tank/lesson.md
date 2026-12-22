@@ -13,7 +13,7 @@ Tank needs these members, with private variables behind them:
 
 The rule the class must keep, whatever is asked of it: the level is never below 0 and never above the capacity.
 
-The starter has every method returning 0 or false. Make the tank guard its own level.
+The code you start with has every method returning 0 or false. Make the tank guard its own level.
 
 ## Lesson: Encapsulation (B3.1.5)
 

@@ -8,7 +8,7 @@ The lighthouse keeps its logs on drives. Sizes and capacities are in GB, whole n
 
 Example: sizes {4, 3, 5, 2} and capacity 10. filesThatFit returns 3, because the 5 does not fit after 7 GB, and the 2 does. drivesNeeded returns 2: drive 1 holds 4 and 3, drive 2 holds 5 and 2. copySeconds(11, 5) returns 3. Every test has at least 1 file.
 
-The starter returns 0 from all 3 methods.
+The code you start with returns 0 from all 3 methods.
 
 ## Lesson: Secondary Storage (A1.1.7)
 

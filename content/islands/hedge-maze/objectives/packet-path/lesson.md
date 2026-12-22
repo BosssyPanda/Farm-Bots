@@ -8,7 +8,7 @@ Bossy's farm network has 7 kinds of devices. The farm numbers them: 1 modem, 2 n
 
 Example: for the table {12, 40, 7, 33} and the address 7, switchPort returns 2. For the address 99 it returns -1. For blocked {80, 443} and port 22, firewallAllows returns true.
 
-The starter returns 0, 0 and false.
+The code you start with returns 0, 0 and false.
 
 ## Lesson: Network Devices (A2.1.3)
 

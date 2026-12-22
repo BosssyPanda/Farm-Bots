@@ -5,7 +5,7 @@ The Observatory keeps a table of past seasons: one row per season, one column pe
 - score: how strongly one column moves with the harvest. With n seasons, x the column's values and y the harvests, the score is n * (sum of x * y) - (sum of x) * (sum of y). If that is negative, return it as a positive number: a feature that falls as the harvest rises is just as useful. Use long sums. For rows {{1}, {2}, {3}} and harvest {2, 4, 6}, column 0: n = 3, sum of x * y = 28, sum of x = 6, sum of y = 12, so the score is 3 * 28 - 6 * 12 = 12.
 - bestFeature: return the column with the largest score. When 2 columns tie, return the lower column number.
 
-The starter returns 0 from both methods. Make them find the signal.
+The code you start with returns 0 from both methods. Make them find the signal.
 
 ## Lesson: Choosing features (A4.2.2)
 

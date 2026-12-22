@@ -42,7 +42,7 @@ public final class TangledTasksChecks implements ObjectiveChecks {
         }
         int n = rng.nextInt(4, 8);
         int[] waitsFor = graph(rng, round, n);
-        String label = "the tasks wait for " + Values.list(waitsFor);
+        String label = "tasks that wait for " + Values.list(waitsFor);
         if (method.equals(COUNT)) {
             return new Case(label, Plot.of(1, 1), Call.method(COUNT, Call.of(waitsFor)));
         }
@@ -52,7 +52,7 @@ public final class TangledTasksChecks implements ObjectiveChecks {
         } else if (round == 3) {
             task = 3;
         }
-        return new Case(label + " and the task is " + task, Plot.of(1, 1), Call.method(IN_DEADLOCK, Call.of(waitsFor), Call.of(task)));
+        return new Case(label + " and the task " + task, Plot.of(1, 1), Call.method(IN_DEADLOCK, Call.of(waitsFor), Call.of(task)));
     }
 
     private static Case contendersCase(CaseRng rng, int round) {
@@ -75,7 +75,7 @@ public final class TangledTasksChecks implements ObjectiveChecks {
             }
             wants[rng.nextInt(n)] = resource;
         }
-        return new Case("the tasks need " + Values.list(wants) + " and the resource is " + resource, Plot.of(1, 1), Call.method(CONTENDERS, Call.of(wants), Call.of(resource)));
+        return new Case("tasks that need " + Values.list(wants) + " and the resource " + resource, Plot.of(1, 1), Call.method(CONTENDERS, Call.of(wants), Call.of(resource)));
     }
 
     private static int[] graph(CaseRng rng, int round, int n) {

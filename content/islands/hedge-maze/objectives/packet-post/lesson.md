@@ -8,7 +8,7 @@ The farm sends a long message to the next farm. The network cuts the message int
 
 Example: with packetSize 4, item 9 is in packet 2. For sequence {2, 0, 3, 1} and payload {30, 10, 40, 20}, reassemble returns {10, 20, 30, 40}. For sequence {2, 0, 3} and total 4, firstMissing returns 1.
 
-The starter returns 0 from packetOf and firstMissing, and an empty list from reassemble.
+The code you start with returns 0 from packetOf and firstMissing, and an empty list from reassemble.
 
 ## Lesson: Packet Switching (A2.3.3)
 

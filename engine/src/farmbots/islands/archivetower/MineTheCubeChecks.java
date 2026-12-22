@@ -162,7 +162,7 @@ public final class MineTheCubeChecks implements ObjectiveChecks {
             int[] values = state.call().args().get(0).intArray();
             int maxGap = state.call().args().get(1).intValue();
             want = countOf(values, maxGap);
-            working = "the average is " + averageOf(values) + " and " + want + " values lie more than " + maxGap + " away from it";
+            working = "the average is " + averageOf(values) + " and " + Values.count(want, "value lies", "values lie") + " more than " + maxGap + " away from it";
         }
         int got = state.returnedInt();
         if (got == want) {

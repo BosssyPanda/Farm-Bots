@@ -6,7 +6,7 @@ The Archive keeps 3 tables. `crop_list` says what each patch grows, `picking` re
 
 Repeated facts cause missing data too. A new crop with no sale cannot be saved with its price. Deleting the last sale of a crop deletes its price.
 
-Normalisation splits a table so each fact is stored once. It has levels, and each level adds a rule:
+Normalization splits a table so each fact is stored once. It has levels, and each level adds a rule:
 
 - **1NF**: every cell is atomic, so it holds 1 value. Every row also has a unique key.
 - A **functional dependency** means 1 column decides another: crop decides price.
@@ -26,7 +26,7 @@ A table that repeats facts goes wrong in 3 ways. The normal forms are the rules 
 
 ### Explain
 
-**Normalisation** splits tables so that each fact is stored once. An unnormalised table has these issues:
+**Normalization** splits tables so that each fact is stored once. An unnormalized table has these issues:
 
 - **Data duplication**: a fact sits in many rows. When it changes, every copy must change. A missed copy leaves 2 versions of the truth.
 - **Missing data**: a fact cannot be saved alone. A new crop with a price has no row until a sale exists. Deleting the last sale of a crop also deletes its price.

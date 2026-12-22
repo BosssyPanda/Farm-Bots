@@ -7,7 +7,7 @@
   "goal": "The method output in Press should return the superclass's output plus 10 more for each hour. For power 4 and 3 hours it returns 4 * 3 + 10 * 3 = 42. Write the 1 line.",
   "hints": [
     "super.output(hours) runs the output that Press inherits from its superclass. It works out power * hours. Your line returns that value plus something more.",
-    "Return super.output(hours), then add 10 for each hour: 10 * hours. Join them with +, as the Press in the Predict step did with hours.",
+    "Return super.output(hours), then add 10 for each hour: 10 * hours. Join them with +, as the Press in step 2 did with hours.",
     "return ________.output(hours) + ________ * hours;"
   ],
   "features": [],

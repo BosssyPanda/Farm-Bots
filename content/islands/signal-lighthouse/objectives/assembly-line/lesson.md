@@ -8,7 +8,7 @@ The lighthouse CPU runs a block of instructions. Every instruction passes throug
 
 Example: 8 instructions and 4 stages. Without a pipeline that is 8 * 4 = 32 cycles. With a pipeline it is 4 + 7 = 11 cycles. On 2 cores each core gets 4 instructions, so it is 4 + 3 = 7 cycles. Every test has at least 1 instruction, 1 stage and 1 core.
 
-The starter returns 0 from all 3 methods.
+The code you start with returns 0 from all 3 methods.
 
 ## Lesson: Pipelining (A1.1.6)
 

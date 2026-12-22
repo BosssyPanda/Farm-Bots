@@ -7,7 +7,7 @@ The moisture sensor sends its readings as text, and some arrive garbled. The far
 
 A good text is 1 to 4 digits and nothing else. A garbled text has a letter, a dot, a space or a symbol in it, or is empty. No text has a plus or minus sign. A garbled text counts first: share("x", "0") is -1, not -2.
 
-The starter crashes on the first garbled text. Make it safe.
+The code you start with crashes on the first garbled text. Make it safe.
 
 ## Lesson: Handling errors with try and catch (B2.1.3)
 

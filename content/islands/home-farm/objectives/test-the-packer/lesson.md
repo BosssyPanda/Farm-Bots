@@ -10,7 +10,7 @@ The farm has a new packing press. Here is its specification:
 
 You do not write the packer. You write the test plan. The farm calls your method tests with a pack size. Return 1 to 8 tests, separated by single spaces, each written crops:packs. For size 4, "0:0 3:0 4:1" has 3 tests: 0 crops make 0 packs, 3 make 0, 4 make 1. Every test must be right by the spec.
 
-The farm then runs a hidden packer with one bug in it. Your plan passes when at least one of its tests gets a different answer from that packer. The starter has one test, and it misses most bugs.
+The farm then runs a hidden packer with one bug in it. Your plan passes when at least one of its tests gets a different answer from that packer. The code you start with has one test, and it misses most bugs.
 
 ## Lesson: Writing a problem specification (B1.1.1)
 

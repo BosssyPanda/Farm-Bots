@@ -7,7 +7,7 @@
   "goal": "Write 2 constructor lines: for aggregation, keep the drone handed in; for composition, build the Loader's own Meter. Both Loaders must move Bossy 2 tiles east.",
   "hints": [
     "The constructor gets 1 parameter, drone. One field must hold that same drone. The other field, meter, needs a new Meter built inside the constructor.",
-    "Line 1 stores the parameter in the field: this.drone = drone. Line 2 builds the part with new, as the Watch step did.",
+    "Line 1 stores the parameter in the field: this.drone = drone. Line 2 builds the part with new, as step 1 did.",
     "this.drone = ________;\nthis.meter = ________ Meter();"
   ],
   "features": [],

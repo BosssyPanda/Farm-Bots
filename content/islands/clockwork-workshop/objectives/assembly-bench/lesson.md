@@ -11,7 +11,7 @@ Tractor needs these members, with private variables behind them:
 - public int tilesDriven(): the total tiles driven so far.
 - public String describe(): the name, a space, then (fuel N). A tractor named Red with 7 fuel gives "Red (fuel 7)".
 
-A trip is always 1 tile or more. The starter has both constructors empty and every method returning 0 or "". Give the tractor its data and its 2 ways to start.
+A trip is always 1 tile or more. The code you start with has both constructors empty and every method returning 0 or "". Give the tractor its data and its 2 ways to start.
 
 ## Lesson: Classes, objects and constructors (B3.1.4)
 

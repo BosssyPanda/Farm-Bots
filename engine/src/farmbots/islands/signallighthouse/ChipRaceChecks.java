@@ -8,6 +8,7 @@ import farmbots.harness.CaseState;
 import farmbots.harness.Check;
 import farmbots.harness.CheckResult;
 import farmbots.harness.ObjectiveChecks;
+import farmbots.harness.Values;
 import java.util.List;
 
 /**
@@ -74,7 +75,7 @@ public final class ChipRaceChecks implements ObjectiveChecks {
             } else if (round == 2) {
                 items = cores * rng.nextInt(1, MOST_ITEMS / cores) + 1;
             }
-            return new Case(items + " items with " + steps + " steps", Plot.of(1, 1), Call.method(method, Call.of(items), Call.of(steps)));
+            return new Case(Values.count(items, "item", "items") + " with " + Values.count(steps, "step", "steps"), Plot.of(1, 1), Call.method(method, Call.of(items), Call.of(steps)));
         }
         if (method.equals(FASTER)) {
             if (round == 0) {
@@ -85,7 +86,7 @@ public final class ChipRaceChecks implements ObjectiveChecks {
             while (cpuOf(items, steps) == gpuOf(items, steps)) {
                 items++;
             }
-            return new Case(items + " items with " + steps + " steps", Plot.of(1, 1), Call.method(FASTER, Call.of(items), Call.of(steps)));
+            return new Case(Values.count(items, "item", "items") + " with " + Values.count(steps, "step", "steps"), Plot.of(1, 1), Call.method(FASTER, Call.of(items), Call.of(steps)));
         }
         items = rng.nextInt(8, MOST_ITEMS + 1);
         int cpuItems = rng.nextInt(0, items + 1);
@@ -99,7 +100,7 @@ public final class ChipRaceChecks implements ObjectiveChecks {
                 cpuItems = 1;
             }
         }
-        return new Case(items + " items with " + steps + " steps, " + cpuItems + " of them on the CPU", Plot.of(1, 1),
+        return new Case(Values.count(items, "item", "items") + " with " + Values.count(steps, "step", "steps") + ", " + cpuItems + " of them on the CPU", Plot.of(1, 1),
                 Call.method(TEAM, Call.of(items), Call.of(steps), Call.of(cpuItems)));
     }
 
@@ -141,15 +142,15 @@ public final class ChipRaceChecks implements ObjectiveChecks {
         String working;
         if (method.equals(CPU)) {
             want = cpuOf(items, steps);
-            working = "the 4 CPU cores need " + roundsOf(items, CPU_CORES) + " rounds, each with " + steps + " steps of 1 tick";
+            working = "the 4 CPU cores need " + Values.count(roundsOf(items, CPU_CORES), "round", "rounds") + ", each with " + Values.count(steps, "step", "steps") + " of 1 tick";
         } else if (method.equals(GPU)) {
             want = gpuOf(items, steps);
-            working = "the 16 GPU cores need " + roundsOf(items, GPU_CORES) + " rounds, each with " + steps + " steps of 3 ticks";
+            working = "the 16 GPU cores need " + Values.count(roundsOf(items, GPU_CORES), "round", "rounds") + ", each with " + Values.count(steps, "step", "steps") + " of 3 ticks";
         } else {
             int cpuItems = state.call().args().get(2).intValue();
             want = teamOf(items, steps, cpuItems);
-            working = "the CPU needs " + cpuOf(cpuItems, steps) + " ticks for " + cpuItems + " items and the GPU needs "
-                    + gpuOf(items - cpuItems, steps) + " ticks for " + (items - cpuItems) + " items, and the job ends with the slower chip";
+            working = "the CPU needs " + Values.count(cpuOf(cpuItems, steps), "tick", "ticks") + " for " + Values.count(cpuItems, "item", "items") + " and the GPU needs "
+                    + Values.count(gpuOf(items - cpuItems, steps), "tick", "ticks") + " for " + Values.count(items - cpuItems, "item", "items") + ", and the job ends with the slower chip";
         }
         if (state.returnedInt() == want) {
             result.pass();
@@ -170,7 +171,7 @@ public final class ChipRaceChecks implements ObjectiveChecks {
             result.pass();
             return;
         }
-        result.fail("your faster method returned \"" + state.returnedString() + "\"; the CPU needs " + cpuOf(items, steps) + " ticks and the GPU needs "
-                + gpuOf(items, steps) + " ticks, so the right answer is \"" + want + "\"");
+        result.fail("your faster method returned \"" + state.returnedString() + "\"; the CPU needs " + Values.count(cpuOf(items, steps), "tick", "ticks") + " and the GPU needs "
+                + Values.count(gpuOf(items, steps), "tick", "ticks") + ", so the right answer is \"" + want + "\"");
     }
 }

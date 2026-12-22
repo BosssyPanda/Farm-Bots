@@ -9,7 +9,7 @@ Labels are whole numbers from 1 to 99. The CrateBag class needs these 4 public m
 - int count(int label): how many crates in the bag carry this label. After add(5) twice, count(5) is 2.
 - int size(): how many crates are in the bag. A new bag has size 0.
 
-How the bag stores its crates is up to you. The driver only calls the 4 methods. The starter does nothing: add forgets every crate, so the answers are wrong. Choose how to store the crates and make the 4 operations true.
+How the bag stores its crates is up to you. The driver only calls the 4 methods. The code you start with does nothing: add forgets every crate, so the answers are wrong. Choose how to store the crates and make the 4 operations true.
 
 ## Lesson: Abstract data types (B4.1.1)
 

@@ -180,13 +180,13 @@ public final class FieldScannerChecks implements ObjectiveChecks {
     /** A plain sentence when the table has the wrong shape (null, rows, a null row, a row length), else null. */
     private static String shapeProblem(String method, int[][] got, int rows, int cols, String rule) {
         String start = "your " + method + " method returned ";
-        String end = ": " + rule + ", " + rows + " rows of " + cols + " cells";
+        String end = ": " + rule + ", " + Values.count(rows, "row", "rows") + " of " + Values.count(cols, "cell", "cells");
         if (got == null) {
             return start + "null; return a new table" + end;
         }
         if (got.length != rows) {
-            return start + "a table with " + got.length + " rows; the right answer has " + rows + " rows of " + cols
-                    + " cells: " + rule;
+            return start + "a table with " + Values.count(got.length, "row", "rows") + "; the right answer has " + Values.count(rows, "row", "rows") + " of "
+                    + Values.count(cols, "cell", "cells") + ": " + rule;
         }
         for (int r = 0; r < rows; r++) {
             if (got[r] == null) {

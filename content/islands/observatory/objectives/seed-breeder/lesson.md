@@ -7,7 +7,7 @@ A seed's genes are a list of 0s and 1s, 4 to 8 of them. The breeder wants seeds 
 - mutate: return a copy of genes with the gene at position flipped, so 0 becomes 1 and 1 becomes 0. mutate({1, 0, 1}, 1) is {1, 1, 1}.
 - fittest: population holds 2 to 5 seeds, one per row. Return the index of the row with the highest fitness. A tie goes to the lowest index.
 
-The starter returns 0 or an empty array from every method.
+The code you start with returns 0 or an empty array from every method.
 
 ## Lesson: Breeding answers (A4.3.7)
 

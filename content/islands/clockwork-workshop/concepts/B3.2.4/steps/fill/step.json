@@ -33,10 +33,10 @@
       "wrong": [
         {
           "form": "this",
-          "reason": "this is the Loader itself, not a Meter. Look at the Watch step: the Meter is built with the word in front of Meter()."
+          "reason": "this is the Loader itself, not a Meter. Look at step 1: the Meter is built with the word in front of Meter()."
         }
       ],
-      "otherwise": "A Loader builds its own Meter. Type the word that builds an object, as in the Watch step."
+      "otherwise": "A Loader builds its own Meter. Type the word that builds an object, as in step 1."
     },
     {
       "accepted": [
@@ -48,7 +48,7 @@
           "reason": "total is a field of Meter, not a method to call. Type the name of the Meter method that takes an amount."
         }
       ],
-      "otherwise": "Call the Meter method that takes an amount and returns the total. Look at Meter in the Watch step."
+      "otherwise": "Call the Meter method that takes an amount and returns the total. Look at Meter in step 1."
     }
   ]
 }

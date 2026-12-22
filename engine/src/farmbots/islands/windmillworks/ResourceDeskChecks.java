@@ -72,7 +72,7 @@ public final class ResourceDeskChecks implements ObjectiveChecks {
             wants = requests(rng, rng.nextInt(3, 7), 6);
             free = rng.nextInt(4, 15);
         }
-        String label = "the apps ask " + Values.list(wants) + " and " + free + " units are free";
+        String label = "the requests " + Values.list(wants) + " and " + Values.count(free, "free unit", "free units");
         return new Case(label, Plot.of(1, 1), Call.method(method, Call.of(wants), Call.of(free)));
     }
 

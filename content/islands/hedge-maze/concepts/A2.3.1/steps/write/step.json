@@ -4,7 +4,7 @@
   "concept": "A2.3.1",
   "title": "Count the Addresses",
   "wrapper": "none",
-  "goal": "The method addressCount returns how many addresses bits bits can make. Each extra bit doubles the number. Write 1 line inside the loop.",
+  "goal": "The method addressCount gets a number of bits and returns how many addresses they can make. Each extra bit doubles the number. Write 1 line inside the loop.",
   "hints": [
     "With 0 bits there is 1 address. Each bit you add gives every address 2 versions: one that ends in 0 and one that ends in 1.",
     "Inside the loop, give count a new value that is 2 times the old value.",

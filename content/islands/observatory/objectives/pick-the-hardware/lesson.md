@@ -8,7 +8,7 @@ The observatory trains its models on hardware of many sizes. The farm describes 
 
 Example: roundsNeeded with work 10 and units 4 returns 3. machinesNeeded with data 25 and machines of 10 returns 3. bestDevice with work 300 and maxRounds 6 returns "GPU": the laptop needs 75 rounds, and the GPU needs 5.
 
-In every test, work and data are at least 1. No device needs exactly maxRounds rounds. The starter returns 0 from the numbers and an empty String from bestDevice.
+In every test, work and data are at least 1. No device needs exactly maxRounds rounds. The code you start with returns 0 from the numbers and an empty String from bestDevice.
 
 ## Lesson: Hardware for Learning (A4.1.2)
 

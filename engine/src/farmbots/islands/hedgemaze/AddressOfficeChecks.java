@@ -53,7 +53,7 @@ public final class AddressOfficeChecks implements ObjectiveChecks {
             } else {
                 bits = rng.nextInt(2, 20);
             }
-            return new Case(bits + " bits", Plot.of(1, 1), Call.method(COUNT, Call.of(bits)));
+            return new Case(Values.count(bits, "bit", "bits"), Plot.of(1, 1), Call.method(COUNT, Call.of(bits)));
         }
         return portCase(rng, round);
     }
@@ -177,7 +177,7 @@ public final class AddressOfficeChecks implements ObjectiveChecks {
             result.pass();
             return;
         }
-        result.fail("your isPrivate method returned " + !want + " for " + first + "." + second + "; the right answer is " + want
+        result.fail("your isPrivate method returned " + !want + "; the right answer is " + want
                 + ": private means first is 10, or first is 172 with second from 16 to 31, or first is 192 with second 168");
     }
 
@@ -194,7 +194,7 @@ public final class AddressOfficeChecks implements ObjectiveChecks {
             return;
         }
         String working = method.equals(COUNT)
-                ? "each bit doubles the count, so start from 1 and double it once for each of the " + args.get(0).intValue() + " bits"
+                ? "each bit doubles the count, so start from 1 and double it once for " + (args.get(0).intValue() == 1 ? "the 1 bit" : "each of the " + args.get(0).intValue() + " bits")
                 : want == -1 ? "the host is not in the list, so the answer is -1" : "the host is at place " + (want - FIRST_PORT) + " of the list, so its port is " + FIRST_PORT + " plus that place";
         result.fail("your " + method + " method returned " + got + "; the right answer is " + want + ": " + working);
     }

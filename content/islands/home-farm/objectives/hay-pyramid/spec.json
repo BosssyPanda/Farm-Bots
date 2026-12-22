@@ -15,7 +15,7 @@
   ],
   "roots": [],
   "hints": [
-    "Look at the table of examples in the briefing. Write down how many bales each layer adds: 1, then 2, then 3. Ask what the total for 5 layers would be, and how you got it. Then ask the same question backwards: given the bales, how many layers fit?",
+    "Press Lesson, then Full task, and look at the table of examples. Write down how many bales each layer adds: 1, then 2, then 3. Ask what the total for 5 layers would be, and how you got it. Then ask the same question backwards: given the bales, how many layers fit?",
     "balesNeeded adds the layers together: 1 + 2 + 3 and so on up to the last layer, so use a loop that counts the layers. fullLayers builds the pyramid layer by layer and stops when the next layer would need more bales than are left.",
     "public int balesNeeded(int layers) {\n    int total = 0;\n    for (int layer = 1; layer <= ________; layer++) {\n        total = total + ________;\n    }\n    return total;\n}\n\npublic int fullLayers(int bales) {\n    int layers = 0;\n    while (balesNeeded(layers + 1) <= ________) {\n        layers++;\n    }\n    return layers;\n}"
   ],

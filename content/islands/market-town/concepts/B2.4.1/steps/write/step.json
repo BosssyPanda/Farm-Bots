@@ -4,7 +4,7 @@
   "concept": "B2.4.1",
   "title": "Add Up the Grid",
   "wrapper": "none",
-  "goal": "The method total adds up every element of the 2D array grid. Construct the 1 line inside both loops that adds the element in row row and column col to total.",
+  "goal": "The method total adds up every element of the 2D array grid. Construct the 1 line inside both loops that adds the element at this row and col to total.",
   "hints": [
     "grid[row][col] reads 1 element: row picks the row, and col picks the element in that row. Add that element to the sum so far.",
     "total already holds the sum so far. Store total plus the element back in total with =.",

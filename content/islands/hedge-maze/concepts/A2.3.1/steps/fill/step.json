@@ -32,7 +32,7 @@
           "reason": "17 leaves out the address 172.16, which is private. The range starts 1 lower."
         }
       ],
-      "otherwise": "The first private second number after 172 is the lowest of the range. Look at the Watch step for it."
+      "otherwise": "The first private second number after 172 is the lowest of the range. Look at step 1 for it."
     },
     {
       "accepted": [

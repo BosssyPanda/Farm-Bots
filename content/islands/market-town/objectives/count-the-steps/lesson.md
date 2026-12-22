@@ -9,7 +9,7 @@ The market grows every season, and Bossy wants to know which jobs will still be 
 - pairChecks: compare every stall with every other stall once. pairChecks(1) is 0 and pairChecks(4) is 6.
   `for (i = 0; i < n; i++) { for (j = i + 1; j < n; j++) { /* compare i and j */ } }`
 
-n goes up to a million, so running the loops to count them is far too slow for pairs. Work out a formula. The pair answer can pass 400 billion, which does not fit in an int, so use long. The starter returns 0 for every n.
+n goes up to a million, so running the loops to count them is far too slow for pairs. Work out a formula. The pair answer can pass 400 billion, which does not fit in an int, so use long. The code you start with returns 0 for every n.
 
 ## Lesson: How work grows: Big O (B2.4.1)
 

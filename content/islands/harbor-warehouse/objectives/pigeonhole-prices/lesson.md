@@ -5,7 +5,7 @@ The market stalls are numbered buckets, and the price list is a table. The farm 
 - bucket: the bucket a label goes in. Add up the character codes of the label's letters, then take the remainder on dividing by buckets. bucket("AB", 8) is 3, because 65 + 66 = 131 and 131 % 8 is 3. A label is 1 to 8 capital letters; buckets is 2 to 16.
 - orderTotal: names[i] costs prices[i]. The order lists 0 to 12 names, and a name can repeat. Return the total price, counting a name each time it is ordered. A name that is not on the price list costs 0. orderTotal({"CORN", "BEAN"}, {5, 8}, {"CORN", "KALE", "CORN"}) is 10.
 
-Names on the price list are all different. The starter returns 0 for both methods.
+Names on the price list are all different. The code you start with returns 0 for both methods.
 
 ## Lesson: Hash tables (B4.1.6)
 

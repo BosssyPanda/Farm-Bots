@@ -7,7 +7,7 @@ The pattern bench builds 3 small tools. The farm calls 3 methods of Strategy, an
 - Bell (Bell.java): public void addListener(Listener listener) keeps the listener (never more than 5 are added). public void ring(int rings) calls heard(rings) on every listener kept so far, in the order they were added.
 - registry returns the first name's count. priceList adds up the prices of the gadgets made. bell returns each counter's total. A counter is added just before the ring with its own position, so counter 1 misses ring 0.
 
-The starter hands out a new Registry on every call, so the 2 names hold 2 Registries. The factory always makes a plain Gadget, and the Bell tells nobody.
+The code you start with hands out a new Registry on every call, so the 2 names hold 2 Registries. The factory always makes a plain Gadget, and the Bell tells nobody.
 
 ## Lesson: Design patterns (B3.2.5)
 

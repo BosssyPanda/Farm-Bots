@@ -17,13 +17,13 @@ Bossy drew the sprinkler's plan as a flowchart. The farm calls your method with 
 
 - minutes: return the number the chart outputs. minutes(60) is 0, because step 4 answers No at once. minutes(59) is 1. minutes(0) is 7: moisture goes 0, 12, 24, 36, 43, 50, 57, 64.
 
-The starter ignores the chart and always returns 0.
+The code you start with ignores the chart and always returns 0.
 
 ## Lesson: Reading a flowchart (B1.1.4)
 
 ### Why here
 
-Before Bossy writes code, she draws the plan. A flowchart shows every step and every choice on one page, so a mistake is easy to spot before it costs a harvest.
+Before Bossy writes code, he draws the plan. A flowchart shows every step and every choice on one page, so a mistake is easy to spot before it costs a harvest.
 
 ### Explain
 

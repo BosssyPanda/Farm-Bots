@@ -17,7 +17,7 @@ Each cycle fetches the instruction at pc, decodes it and executes it. The progra
 
 Example: memory {14, 25, 36, 0, 4, 3, 0, 0}. LOAD 4 gives ac 4, ADD 5 gives 7 and STORE 6 writes 7. runMemory returns {14, 25, 36, 0, 4, 3, 7, 0}, cycles returns 4 and acTrace returns {4, 7, 7}.
 
-The starter returns the memory unchanged from runMemory, and 0 from the other methods.
+The code you start with returns the memory unchanged from runMemory, and 0 from the other methods.
 
 ## Lesson: Fetch, Decode, Execute (A1.1.5)
 

@@ -5,7 +5,7 @@ public class Strategy {
         return n;
     }
 
-    // Return how many checks the halving search makes on n sorted prices (see the briefing).
+    // Return how many checks the halving search makes on n sorted prices (see Lesson, Full task).
     // Examples: n = 1 gives 1, n = 7 gives 3, n = 8 gives 4.
     public long halvingChecks(int n) {
         long checks = 0;
@@ -15,7 +15,7 @@ public class Strategy {
         return checks;
     }
 
-    // Return how many pairs of stalls the double loop compares for n stalls (see the briefing).
+    // Return how many pairs of stalls the double loop compares for n stalls (see Lesson, Full task).
     // Examples: n = 1 gives 0, n = 4 gives 6.
     public long pairChecks(int n) {
         long total = 0;

@@ -16,7 +16,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, describe, expect, it } from "vitest";
-import { CATALOG_PATH, CHALLENGES_PATH, INDEX_PATH, REGISTRY_PATH, STEP_INDEX_PATH, engineCatalogHash, generateContent, renderStepBodies } from "../../scripts/content/gen.mjs";
+import { CATALOG_PATH, CHALLENGES_PATH, INDEX_PATH, REGISTRY_PATH, STEP_INDEX_PATH, engineCatalogHash, generateContent, renderLessonTexts, renderStepBodies } from "../../scripts/content/gen.mjs";
 import { loadContent } from "../../scripts/content/lib.mjs";
 import { buildEngine } from "../../scripts/engine-build.mjs";
 import { resolveJava17 } from "../../scripts/java-env.mjs";
@@ -55,7 +55,10 @@ describe("content:gen determinism", () => {
     // Plus one step body file per island that has lesson steps (Home Farm since the pilot landed on 2026-12-13).
     const stepBodies = Object.keys(renderStepBodies(loadContent(REPO_ROOT)));
     expect(stepBodies.length).toBeGreaterThan(0);
-    const outputs = [INDEX_PATH, CATALOG_PATH, REGISTRY_PATH, CHALLENGES_PATH, STEP_INDEX_PATH, ...stepBodies, ...SQL_PATHS];
+    // Plus the long lesson texts of the card's "Full lesson" tab: one file per island, and their index.
+    const lessonTexts = Object.keys(renderLessonTexts(REPO_ROOT, loadContent(REPO_ROOT)));
+    expect(lessonTexts.length).toBeGreaterThan(0);
+    const outputs = [INDEX_PATH, CATALOG_PATH, REGISTRY_PATH, CHALLENGES_PATH, STEP_INDEX_PATH, ...stepBodies, ...lessonTexts, ...SQL_PATHS];
     expect(generateContent({ root: first }).changed).toEqual(outputs);
     expect(generateContent({ root: second }).changed).toEqual(outputs);
     for (const rel of outputs) {

@@ -221,3 +221,7 @@
   .stage { justify-content: center; padding: 120px 16px 32px; }
   .photo { left: auto; right: 8px; top: -118px; bottom: auto; }
 }
+
+/* The save's notices in the map's top bar: a sheet of paper with the ink border (bare text was lost on the sky). */
+.notice { max-width: 420px; padding: 8px 12px; background: #FAF4E6; border: 3px solid #2B1D14; border-radius: 5px; box-shadow: 0 4px 0 #2B1D14; color: #2B1D14; font: 500 0.9375rem/1.35 var(--font-instrument-sans, 'Instrument Sans'), system-ui, sans-serif; pointer-events: auto; }
+.notice p { margin: 0 0 6px; }

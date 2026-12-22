@@ -27,7 +27,7 @@ export interface ParsedTable {
   readonly foreign: ReadonlyArray<{ from: string; table: string; to: string | null }>;
 }
 export function parseTable(ddl: string): ParsedTable | null;
-export function friendlyError(raw: unknown): string;
+export function friendlyError(raw: unknown, statement?: string, db?: SqlDb | null): string;
 export function makeRng(seed: number): () => number;
 export function generateDatabase(spec: DatabaseSpec, seed: number): string[];
 export function drawVariantSeeds(pool: ReadonlyArray<number>, runSeed: number, count?: number): number[];

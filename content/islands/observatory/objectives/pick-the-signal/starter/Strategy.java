@@ -6,7 +6,7 @@ public class Strategy {
         return 0;
     }
 
-    // The column with the largest score. When two columns tie, return the lower column.
+    // The column with the largest score. When 2 columns tie, return the lower column.
     // Example: scores 5, 9, 9 give column 1.
     public int bestFeature(int[][] rows, int[] harvest) {
         return 0;

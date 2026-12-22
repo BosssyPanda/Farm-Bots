@@ -1,6 +1,6 @@
 # Wind-Up Carts
 
-The workshop runs two wind-up carts on one rail. You build the class Cart. The farm calls Strategy.wind, which makes two carts and winds them. Strategy.java is given, so you do not change it. You write Cart.java.
+The workshop runs 2 wind-up carts on one rail. You build the class Cart. The farm calls Strategy.wind, which makes 2 carts and winds them. Strategy.java is given, so you do not change it. You write Cart.java.
 
 Keep the cart's data in private variables and give it these public methods:
 
@@ -11,7 +11,7 @@ Keep the cart's data in private variables and give it these public methods:
 
 A new cart stands at position 0 and has made 0 moves. On a new cart, forward(5) and then back(8) leave position() at 0 and moves() at 2.
 
-The starter has the four methods with empty bodies, so every cart reports 0. Give each cart its own two variables.
+The starter has the 4 methods with empty bodies, so every cart reports 0. Give each cart its own 2 variables.
 
 ## Lesson: Objects: data and behaviour together (B3.1.1)
 
@@ -24,7 +24,7 @@ The workshop is full of things that have a state and can do jobs: carts, gears, 
 Object-oriented programming models a real thing in code. You describe the thing once, then build as many copies as you need.
 
 - A **class** is the plan. It says what a kind of thing knows and what it can do.
-- An **object** is one thing built from the plan. Two carts are two objects of the class Cart.
+- An **object** is one thing built from the plan. 2 carts are 2 objects of the class Cart.
 - An **attribute** is a piece of data that an object keeps, such as a cart's position.
 - A **method** is something an object can do, such as forward.
 
@@ -97,7 +97,7 @@ false true
 | hall.on() and desk.off() | false | true | |
 | last println | false | true | false true |
 
-Lamp is the class. desk and hall are two objects built from it. lit is the attribute, and on, off and isOn are the methods. Each lamp has its own lit, so turning one on leaves the other alone.
+Lamp is the class. desk and hall are 2 objects built from it. lit is the attribute, and on, off and isOn are the methods. Each lamp has its own lit, so turning one on leaves the other alone.
 
 ### Watch out
 

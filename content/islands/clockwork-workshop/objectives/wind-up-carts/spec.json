@@ -15,8 +15,8 @@
   "roots": [],
   "readOnly": ["Strategy.java"],
   "hints": [
-    "Each cart must remember its own position and its own number of moves. Look at what forward and back have to change, and at what position() and moves() must report. Two carts built from the same class must not share these numbers.",
-    "Write two private variables at the top of the class: one for the position and one for the moves. forward adds steps to the position. back takes steps off the position, and if the position would drop below 0 it becomes 0. Both methods add 1 to the moves. position() and moves() return the variables.",
+    "Each cart must remember its own position and its own number of moves. Look at what forward and back have to change, and at what position() and moves() must report. 2 carts built from the same class must not share these numbers.",
+    "Write 2 private variables at the top of the class: one for the position and one for the moves. forward adds steps to the position. back takes steps off the position, and if the position would drop below 0 it becomes 0. Both methods add 1 to the moves. position() and moves() return the variables.",
     "public class Cart {\n    private int position;\n    private int moves;\n\n    public void back(int steps) {\n        position = position - steps;\n        if (position < 0) {\n            position = ________;\n        }\n        ________ = moves + 1;\n    }\n}"
   ],
   "starter": { "fails": "carts-right" },

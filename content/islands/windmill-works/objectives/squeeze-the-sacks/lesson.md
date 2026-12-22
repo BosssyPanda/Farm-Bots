@@ -1,11 +1,11 @@
 # Squeeze the Sacks
 
-The mill stores a row of sacks as capital letters, one letter per sack: W wheat, C corn, P pumpkin, B bean. A long row takes room, so Bossy wants it packed. The farm calls your two methods with many different rows.
+The mill stores a row of sacks as capital letters, one letter per sack: W wheat, C corn, P pumpkin, B bean. A long row takes room, so Bossy wants it packed. The farm calls your 2 methods with many different rows.
 
-- compress: return the packed text. Each run of the same letter becomes the run's length, then the letter. compress("WWWWCCP") is "4W2C1P". A run can be 10 or longer: twelve W in a row give "12W". An empty row gives "".
-- expand: the reverse. expand("4W2C1P") is "WWWWCCP". expand("12W") is twelve W, so read all the digits before a letter as one number.
+- compress: return the packed text. Each run of the same letter becomes the run's length, then the letter. compress("WWWWCCP") is "4W2C1P". A run can be 10 or longer: 12 W in a row give "12W". An empty row gives "".
+- expand: the reverse. expand("4W2C1P") is "WWWWCCP". expand("12W") is 12 W, so read all the digits before a letter as one number.
 
-A row has 0 to 24 letters. Two neighbouring runs never share a letter. A row with no repeats packs to a longer text: "WCP" gives "1W1C1P".
+A row has 0 to 24 letters. 2 neighbouring runs never share a letter. A row with no repeats packs to a longer text: "WCP" gives "1W1C1P".
 
 The starter returns an empty text every time, so it fails on the first row that is not empty.
 
@@ -17,12 +17,12 @@ Sacks, files and photos all pile up. Packing the row into a short text saves roo
 
 ### Explain
 
-**Compression** stores data in fewer bits. There are two families.
+**Compression** stores data in fewer bits. There are 2 families.
 
 - **Lossless** compression keeps everything: the exact original comes back after unpacking. Run-length encoding is lossless. So are dictionary methods, which replace repeated pieces with short codes from a list.
 - **Lossy** compression throws away detail that the eye or ear barely misses, for a much smaller file. JPEG pictures and MP3 sound are lossy. They use **transform coding**. It changes the data into a form where the weak parts stand out. Then it drops them and keeps the strong parts. The lost detail never comes back.
 
-**Run-length encoding** (RLE) replaces each run of the same value with the value and the length of the run. It helps only when runs are long. When no two neighbours match, every run has length 1 and the packed text is longer than the original.
+**Run-length encoding** (RLE) replaces each run of the same value with the value and the length of the run. It helps only when runs are long. When no 2 neighbours match, every run has length 1 and the packed text is longer than the original.
 
 - Use lossless when every bit matters, such as a program or a spreadsheet.
 - Use lossy when small size matters more than perfect detail, such as a holiday photo.

@@ -1,5 +1,5 @@
 public class Strategy {
-    // Return the squared distance between two points: (x1 - x2) squared plus (y1 - y2) squared.
+    // Return the squared distance between 2 points: (x1 - x2) squared plus (y1 - y2) squared.
     // distance(1, 2, 4, 6) is 25. This starter returns 0 for every pair.
     public int distance(int x1, int y1, int x2, int y2) {
         return 0;

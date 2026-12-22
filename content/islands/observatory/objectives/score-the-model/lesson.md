@@ -1,13 +1,13 @@
 # Score the Model
 
-The observatory has a model that looks at each plot and says diseased (1) or healthy (0). actual[i] is what plot i really was, and predicted[i] is what the model said. The farm calls four methods with the same two lists. Each returns a double.
+The observatory has a model that looks at each plot and says diseased (1) or healthy (0). actual[i] is what plot i really was, and predicted[i] is what the model said. The farm calls 4 methods with the same 2 lists. Each returns a double.
 
 - accuracy: the share of plots the model got right, (TP + TN) / n.
 - precision: TP / (TP + FP). Of the plots flagged diseased, the share that really were.
 - recall: TP / (TP + FN). Of the plots that really were diseased, the share the model found.
 - f1: 2 * precision * recall / (precision + recall).
 
-Here n is the number of plots (4 to 12 in the tests). TP is a plot that is 1 and was predicted 1, FP is 0 and predicted 1, FN is 1 and predicted 0, and TN is 0 and predicted 0. Example: actual {1, 1, 0, 0} and predicted {1, 0, 1, 0} give 0.5 for all four methods. Every test has at least one plot that is diseased and was predicted diseased, so you never divide by 0.
+Here n is the number of plots (4 to 12 in the tests). TP is a plot that is 1 and was predicted 1, FP is 0 and predicted 1, FN is 1 and predicted 0, and TN is 0 and predicted 0. Example: actual {1, 1, 0, 0} and predicted {1, 0, 1, 0} give 0.5 for all 4 methods. Every test has at least one plot that is diseased and was predicted diseased, so you never divide by 0.
 
 The starter returns 0.0 from every method.
 
@@ -19,14 +19,14 @@ A model that guesses is useless to the farm. Bossy needs a number that says how 
 
 ### Explain
 
-Each prediction falls into one of four outcomes. A table that counts them is a **confusion matrix**.
+Each prediction falls into one of 4 outcomes. A table that counts them is a **confusion matrix**.
 
 | | Predicted 1 | Predicted 0 |
 |---|---|---|
 | Actually 1 | true positive (TP) | false negative (FN) |
 | Actually 0 | false positive (FP) | true negative (TN) |
 
-Four scores come from these counts:
+4 scores come from these counts:
 
 - **Accuracy** is the share of all predictions that were right. It misleads when one class is rare: a model that always says healthy is right 95 times in 100 if only 5 plots are sick, yet it finds none.
 - **Precision** asks: of the plots the model flagged, how many were right?
@@ -89,9 +89,9 @@ TN 2
 | 4 | 0 | 0 | TN |
 | 5 | 0 | 0 | TN |
 
-Each plot lands in exactly one branch, so the four counts add up to 6.
+Each plot lands in exactly one branch, so the 4 counts add up to 6.
 
 ### Watch out
-- Dividing two ints drops the fraction: 2 / 3 is 0. Cast one side to double first, as in (double) tp / (tp + fp).
+- Dividing 2 ints drops the fraction: 2 / 3 is 0. Cast one side to double first, as in (double) tp / (tp + fp).
 - Precision and recall have different bottoms: precision divides by TP + FP, recall by TP + FN.
 - A high accuracy alone does not make a model good when one class is rare.

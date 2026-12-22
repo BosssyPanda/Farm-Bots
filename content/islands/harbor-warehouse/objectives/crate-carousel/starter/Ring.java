@@ -2,7 +2,7 @@
 // The driver holds the current node and passes it in; each method returns the new current node.
 public class Ring {
     // Make a new node holding value. When current is null it is alone and both its links point to itself.
-    // Otherwise it goes between current and current.next (four links change). Return the new node.
+    // Otherwise it goes between current and current.next (4 links change). Return the new node.
     public DNode insertAfter(DNode current, int value) {
         return new DNode(value);
     }

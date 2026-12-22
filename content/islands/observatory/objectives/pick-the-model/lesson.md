@@ -1,6 +1,6 @@
 # Pick the Model
 
-Several models each predicted the harvest of the same plots. The plots were held back: no model was trained on them. The farm calls your two methods.
+Several models each predicted the harvest of the same plots. The plots were held back: no model was trained on them. The farm calls your 2 methods.
 
 - error: return the sum of squared differences. Add up (actual[i] - predicted[i]) squared for every plot. error({10, 20}, {12, 17}) is 4 + 9 = 13. The result is a long.
 - pick: each row of predictions is one model's guesses for the plots in actual. Return the index of the model with the smallest error. A tie goes to the lowest index. pick({10, 20}, {{12, 17}, {10, 22}}) is 1, because model 0 has error 13 and model 1 has error 4.
@@ -19,7 +19,7 @@ The observatory has several ways to predict the harvest. Bossy has to choose one
 
 No one model is best for every job. To compare models fairly, test them on **held-out data**: plots they have not seen. A model scored on its own **training data** looks better than it is.
 
-Two problems show up when a model is too simple or too flexible:
+2 problems show up when a model is too simple or too flexible:
 
 - A model **underfits** when it is too simple to catch the pattern. It misses on training data and on new data.
 - A model **overfits** when it is so flexible that it learns the noise in the training data. It scores well on training data and badly on held-out data.
@@ -31,7 +31,7 @@ Choose by the problem and by the data:
 - Also weigh speed and how easy the model is to explain to a farmer.
 - Keep some data back as a test set. For classes, count how many the model got right (accuracy).
 
-Then compare the error on held-out data. **Squared error** adds up each miss multiplied by itself, so a big miss counts far more than a small one. Another choice, absolute error, adds up the misses as they are. The two can disagree about which model is best.
+Then compare the error on held-out data. **Squared error** adds up each miss multiplied by itself, so a big miss counts far more than a small one. Another choice, absolute error, adds up the misses as they are. The 2 can disagree about which model is best.
 
 ### Worked example
 

@@ -1,6 +1,6 @@
 # Stock the Stall
 
-Each market stall keeps its prices in an int[] array, one price for each crop it sells. Write three methods. The farm calls them with a different stall each time, from 1 price up to 12.
+Each market stall keeps its prices in an int[] array, one price for each crop it sells. Write 3 methods. The farm calls them with a different stall each time, from 1 price up to 12.
 
 - total(prices) returns all the prices added together.
 - lowest(prices) returns the lowest price.

@@ -1,6 +1,6 @@
 # Seed Breeder
 
-A seed's genes are a list of 0s and 1s, 4 to 8 of them. The breeder wants seeds that match a target list. The farm calls your four methods.
+A seed's genes are a list of 0s and 1s, 4 to 8 of them. The breeder wants seeds that match a target list. The farm calls your 4 methods.
 
 - fitness: return how many positions hold the same value in genes and target. fitness({1, 0, 1, 1}, {1, 1, 1, 0}) is 2.
 - crossover: return a new array with mum's genes before index cut and dad's genes from index cut on. crossover({1, 1, 1, 1}, {0, 0, 0, 0}, 1) is {1, 0, 0, 0}. Cut runs from 0 to the length.
@@ -22,7 +22,7 @@ A **genetic algorithm** finds good answers by copying how living things evolve.
 - A **population** is a group of candidate answers. Each candidate is a list of genes, here 0s and 1s.
 - A **fitness function** gives each candidate a score. A higher score means a better answer.
 - **Selection** keeps the fitter candidates as parents.
-- **Crossover** mixes two parents into a child. The child takes the front of one parent and the back of the other.
+- **Crossover** mixes 2 parents into a child. The child takes the front of one parent and the back of the other.
 - **Mutation** makes a small random change, such as flipping one gene. It lets new ideas appear that no parent had.
 
 The algorithm repeats this for many generations: score, select, cross, mutate. A **termination** rule says when to stop. Common rules are "a candidate is good enough" and "a set number of generations has passed".

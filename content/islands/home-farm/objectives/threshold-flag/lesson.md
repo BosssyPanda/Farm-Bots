@@ -1,6 +1,6 @@
 # Threshold Flag
 
-Three flags stand in the top row: the water flag on (0, 0), the range flag on (1, 0) and the cool flag on (2, 0). Raise a flag by planting wheat on its tile. Leave the tile empty to keep the flag down.
+3 flags stand in the top row: the water flag on (0, 0), the range flag on (1, 0) and the cool flag on (2, 0). Raise a flag by planting wheat on its tile. Leave the tile empty to keep the flag down.
 
 farm.moisture() holds the day's readings: [0] is the moisture and [1] is the temperature.
 

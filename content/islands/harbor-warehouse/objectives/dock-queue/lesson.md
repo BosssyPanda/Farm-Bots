@@ -17,14 +17,14 @@ A harbor serves boats in the order they arrive. The boat that has waited longest
 
 A **queue** is a list where items join at one end, the back, and leave from the other end, the front. The first item in is the first item out. This rule is called **FIFO**: first in, first out.
 
-A queue has four basic actions:
+A queue has 4 basic actions:
 
 - **enqueue** adds a new item at the back.
 - **dequeue** removes the item at the front and gives it back.
 - **front** looks at the front item without removing it.
 - **isEmpty** says whether the queue holds nothing.
 
-You can build a queue from an array and two index numbers:
+You can build a queue from an array and 2 index numbers:
 
 - **head** is the index of the front item.
 - **tail** is the index where the next new item will be written.

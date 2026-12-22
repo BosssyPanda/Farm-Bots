@@ -1,6 +1,6 @@
 # Field Scanner
 
-The observatory photographs the field as a grid of brightness numbers from 0 to 9. The farm calls your two methods.
+The observatory photographs the field as a grid of brightness numbers from 0 to 9. The farm calls your 2 methods.
 
 - convolve: slide the square kernel over the field one cell at a time, without hanging over the edge. Each output cell is the sum of field times kernel over the cells the kernel covers: out[r][c] is the sum of field[r + i][c + j] * kernel[i][j]. If the kernel is k by k, the output has (rows - k + 1) by (columns - k + 1) cells. convolve({{1, 2}, {3, 4}}, {{1, 0}, {0, 1}}) is {{5}}, because 1 * 1 + 4 * 1 = 5.
 - pool: 2 x 2 max pooling. Cut the map into 2 x 2 blocks and keep the largest number of each block. The map's rows and columns are both even. pool({{1, 5}, {2, 3}}) is {{5}}.

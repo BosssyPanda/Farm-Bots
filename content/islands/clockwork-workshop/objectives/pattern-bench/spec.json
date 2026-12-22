@@ -17,7 +17,7 @@
   "readOnly": ["Strategy.java", "Listener.java", "Counter.java", "Gadget.java", "Whistle.java", "Lamp.java"],
   "roots": [],
   "hints": [
-    "Read Strategy.java to see how each of your three classes is used. It asks for the Registry twice and expects the same object both times. It asks a GadgetFactory for gadgets and never writes new Whistle or new Lamp itself. It gives the Bell listeners and then rings it.",
+    "Read Strategy.java to see how each of your 3 classes is used. It asks for the Registry twice and expects the same object both times. It asks a GadgetFactory for gadgets and never writes new Whistle or new Lamp itself. It gives the Bell listeners and then rings it.",
     "Registry: a private static field holds the one Registry, and getInstance() makes it the first time and returns it every time. Keep the constructor private. GadgetFactory.make uses if and else to pick which class to build. Bell keeps the listeners in an array or an ArrayList of Listener, and ring calls heard on each one, in the order they were added.",
     "public class GadgetFactory {\n    public Gadget make(int kind) {\n        if (kind == ________) {\n            return new Whistle();\n        } else if (kind == ________) {\n            return new ________();\n        } else {\n            return new Gadget();\n        }\n    }\n}"
   ],

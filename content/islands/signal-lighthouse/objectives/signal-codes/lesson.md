@@ -1,6 +1,6 @@
 # Signal Codes
 
-The lighthouse sends words as bits and sizes pictures in bytes. The farm calls your three methods with many words, bit texts and picture sizes.
+The lighthouse sends words as bits and sizes pictures in bytes. The farm calls your 3 methods with many words, bit texts and picture sizes.
 
 - encode: each character of the word becomes its character code written as 8 binary digits. Join the codes with single spaces. encode("Hi") is "01001000 01101001". The word has 0 to 6 characters from A-Z, a-z and 0-9, and an empty word gives "".
 - decode: the reverse. decode("01001000 01101001") is "Hi". An empty text gives "".
@@ -61,7 +61,7 @@ g has code 103
 | 1 | o | 111 | 2 |
 | 2 | g | 103 | 3 |
 
-Each letter is stored as one number, and each number fits in one byte, so a three-letter word takes three bytes.
+Each letter is stored as one number, and each number fits in one byte, so a 3-letter word takes 3 bytes.
 
 ### Watch out
 

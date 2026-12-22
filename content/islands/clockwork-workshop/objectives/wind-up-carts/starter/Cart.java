@@ -1,5 +1,5 @@
 // Build the Cart class. A new cart stands at position 0 and has made 0 moves.
-// Give each cart its own data: add two private variables, one for the position and one for the moves.
+// Give each cart its own data: add 2 private variables, one for the position and one for the moves.
 public class Cart {
     // Wind the cart forward: the position goes up by steps. This counts as one move.
     // Example: on a new cart, forward(3) makes position() 3 and moves() 1.

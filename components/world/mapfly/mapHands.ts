@@ -27,7 +27,7 @@ export interface MapHands {
   state(): Record<string, unknown>;
   /** Starts timing the frames; `stop` gives the longest gap and the frames over 50 ms. */
   timeStart(): void;
-  timeStop(): { frames: number; seconds: number; longestMs: number; over50: number; over34: number; medianMs: number };
+  timeStop(): { frames: number; seconds: number; longestMs: number; over50: number; over34: number; medianMs: number; medianFps: number; worstSecondFps: number };
   memory(): { geometries: number; textures: number; programs: number; calls: number; triangles: number };
 }
 
@@ -38,6 +38,23 @@ declare global {
 }
 
 const enabled = process.env.NODE_ENV !== "production" || process.env.NEXT_PUBLIC_MAP_HANDS === "1";
+
+/** The fewest frames drawn in any whole second of the run (null-safe: runs shorter than a second give their own rate). */
+function worstSecond(gaps: number[]): number {
+  let worst = Infinity;
+  let elapsed = 0;
+  let frames = 0;
+  for (const gap of gaps) {
+    elapsed += gap;
+    frames += 1;
+    if (elapsed >= 1000) {
+      worst = Math.min(worst, (frames * 1000) / elapsed);
+      elapsed = 0;
+      frames = 0;
+    }
+  }
+  return Number.isFinite(worst) ? Math.round(worst * 10) / 10 : 0;
+}
 
 function ensure(): MapHands {
   window.__map ??= {
@@ -50,7 +67,7 @@ function ensure(): MapHands {
     hold: () => undefined,
     state: () => ({ store: { ...useMapView.getState(), order: undefined } }),
     timeStart: () => undefined,
-    timeStop: () => ({ frames: 0, seconds: 0, longestMs: 0, over50: 0, over34: 0, medianMs: 0 }),
+    timeStop: () => ({ frames: 0, seconds: 0, longestMs: 0, over50: 0, over34: 0, medianMs: 0, medianFps: 0, worstSecondFps: 0 }),
     memory: () => ({ geometries: 0, textures: 0, programs: 0, calls: 0, triangles: 0 }),
   };
   return window.__map;
@@ -95,7 +112,7 @@ export function installMapHands(director: MapDirector, invalidate: () => void, g
     timeStop: () => {
       const done = log;
       log = null;
-      if (done === null) return { frames: 0, seconds: 0, longestMs: 0, over50: 0, over34: 0, medianMs: 0 };
+      if (done === null) return { frames: 0, seconds: 0, longestMs: 0, over50: 0, over34: 0, medianMs: 0, medianFps: 0, worstSecondFps: 0 };
       cancelAnimationFrame(done.request);
       const gaps = done.gaps.slice(1);
       const sorted = [...gaps].sort((a, b) => a - b);
@@ -107,6 +124,8 @@ export function installMapHands(director: MapDirector, invalidate: () => void, g
         over50: gaps.filter((gap) => gap > 50).length,
         over34: gaps.filter((gap) => gap > 34).length,
         medianMs: Math.round((sorted[Math.floor(sorted.length / 2)] ?? 0) * 10) / 10,
+        medianFps: Math.round(10000 / Math.max(1, sorted[Math.floor(sorted.length / 2)] ?? 1000)) / 10,
+        worstSecondFps: worstSecond(gaps),
       };
     },
     memory: () => ({ geometries: gl.info.memory.geometries, textures: gl.info.memory.textures, programs: gl.info.programs?.length ?? 0, calls: gl.info.render.calls, triangles: gl.info.render.triangles }),

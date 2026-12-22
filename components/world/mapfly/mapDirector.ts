@@ -385,7 +385,7 @@ export function createMapDirector(camera: PerspectiveCamera): MapDirector {
         fx.attach(showing.scene);
         fx.update(
           dt,
-          { camera: finalPose, forward: aim, speed: step?.speed ?? 0, spawnMax: flightOn ? spawnMax : 0, cover, coverColor, size: flightOn ? size : 0, skyTop, skyHorizon, sky, glow, half: stage === "in" ? "in" : "out" },
+          { camera: finalPose, forward: aim, speed: step?.speed ?? 0, spawnMax: flightOn ? spawnMax : 0, cover, coverColor, size: flightOn ? size : 0, skyTop, skyHorizon, sky, glow, half: stage === "in" ? "in" : "out", giants: flight?.giants ?? false, foam: step?.foam ?? 0 },
           freshFx,
         );
         freshFx = false;

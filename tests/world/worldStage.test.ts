@@ -152,11 +152,12 @@ describe("WorldStage: one canvas for the World Map and the islands", () => {
   });
 
   it("keeps one canvas mounted from the map to an island and back, swapping only its contents", () => {
-    const { container, go } = stageAt("/map");
+    // A coming-soon island's page shows the old map contents; /map itself draws the live map (stageView.ts, mapfly/).
+    const { container, go } = stageAt("/island/market-town");
     expect(contents(container)).toBe("map");
     go("/dev/island/home-farm");
     expect(contents(container)).toBe("blocky:home-farm");
-    go("/map");
+    go("/island/market-town");
     expect(contents(container)).toBe("map");
     expect(probe.canvasMounts).toBe(1);
   });
@@ -185,7 +186,7 @@ describe("WorldStage: one canvas for the World Map and the islands", () => {
   it("gives the map its highlight, suggestion and insets, and names it as one image", () => {
     const insets: WorldInsets = { top: 56, right: 420, bottom: 120, left: 360 };
     probe.insets = insets;
-    const { container } = stageAt("/map");
+    const { container } = stageAt("/island/market-town");
     expect(mapProps()).toMatchObject({ highlighted: "archive-tower", suggested: "market-town", insets });
     const root = container.querySelector("[data-stage-view]");
     expect(root).toHaveAttribute("data-highlighted", "archive-tower");

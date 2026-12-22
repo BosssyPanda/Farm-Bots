@@ -41,12 +41,16 @@ export interface FlightStep {
   readonly cover: number;
   /** 1 to 0: how much of the flight's clouds is left (they dissolve at the end). */
   readonly size: number;
+  /** 0 to 1: foam and water streaks fill the picture (flight 3, where the water meets the cloud). */
+  readonly foam?: number;
   /** Bossy as the pilot (flight 2 only). */
   readonly bossy?: BossyStep;
 }
 
 export interface FlightRun {
   readonly mid: FlightMid;
+  /** A few very big clouds pass close in this flight. */
+  readonly giants: boolean;
   /** This flight shows Bossy flying: the island's own Bossy is hidden while it lasts. */
   readonly pilot: boolean;
   /** Seconds the first half lasts before the swap may happen (the cover must be whole by then). */
@@ -106,6 +110,7 @@ function cloudsFlight({ way, from }: FlightStart): FlightRun {
   const start: Orbit = { tx: 0, ty: 0, tz: 0, distance: 0, azimuth: 0, elevation: 0 };
   return {
     mid: GOLD,
+    giants: true,
     pilot: false,
     outMinimum: OUT + 0.15,
     inSeconds: IN,
@@ -217,6 +222,7 @@ function bossyFlight({ way, from, bossyAt }: FlightStart): FlightRun {
   };
   return {
     mid: GOLD,
+    giants: true,
     pilot: true,
     outMinimum: OUT + 0.15,
     inSeconds: IN,
@@ -285,7 +291,7 @@ function fallFlight({ way, from, fallAt }: FlightStart): FlightRun {
     aim(pose, pos, look, way * 6 * DEG * Math.sin(Math.PI * clamp(t / 1.6, 0, 1)));
     pose.fov = lerp(30, 66, easeInOutCubic(t / 0.95));
     forward.copy(look).sub(pos).normalize();
-    return { pose, forward, speed: Math.min(speed, 320), cover: smooth((t - 0.9) / 0.4), size: 1 };
+    return { pose, forward, speed: Math.min(speed, 320), cover: smooth((t - 1.02) / 0.26), size: 1, foam: smooth((t - 0.7) / 0.35) };
   };
   const arrivePose = makePose();
   const risePose = makePose();
@@ -297,6 +303,7 @@ function fallFlight({ way, from, fallAt }: FlightStart): FlightRun {
   const outward = new Vector3();
   return {
     mid: MIST,
+    giants: false,
     pilot: false,
     outMinimum: OUT + 0.15,
     inSeconds: IN,
@@ -305,16 +312,17 @@ function fallFlight({ way, from, fallAt }: FlightStart): FlightRun {
       const u = clamp(seconds / IN, 0, 1);
       const entry = rim(to.fallAt, close, outward);
       const rise = easeOutCubic(clamp(u / 0.72, 0, 1));
-      const y = lerp(-150, RIM_Y + 14, rise);
+      // The rise starts above the cloud that catches the fall's foot (y -36), so that cloud lies below the camera, never across the view.
+      const y = lerp(-30, RIM_Y + 14, rise);
       arrivePos.set(entry.fall.x, y, entry.fall.z).addScaledVector(entry.outward, lerp(13, 24, smooth(u)));
-      arriveLook.set(entry.fall.x, y + lerp(38, 6, smooth(u / 0.72)), entry.fall.z).lerp(closeAt.set(close.tx, close.ty, close.tz), smooth(u / 0.55));
+      arriveLook.set(entry.fall.x, y + lerp(12, 3, smooth(u / 0.72)), entry.fall.z).lerp(closeAt.set(close.tx, close.ty, close.tz), smooth(u / 0.4));
       aim(risePose, arrivePos, arriveLook, -way * 5 * DEG * Math.sin(Math.PI * u));
       risePose.fov = lerp(66, 36, smooth(u));
       orbitPose(closePose, close, 30);
       blendPose(arrivePose, risePose, closePose, easeInOutCubic((u - 0.42) / 0.58));
       arriveForward.copy(arriveLook).sub(arrivePos).normalize();
       const speed = ((RIM_Y + 156) * 3 * (1 - rise) ** 2 * (u < 0.72 ? 1 : 0)) / (0.72 * IN);
-      return { pose: arrivePose, forward: arriveForward, speed: Math.max(speed, 0), cover: 1 - smooth(u / 0.16), size: 1 - smooth((u - 0.28) / 0.34), done: u >= 1 };
+      return { pose: arrivePose, forward: arriveForward, speed: Math.max(speed, 0), cover: 1 - smooth(u / 0.1), size: 1 - smooth((u - 0.28) / 0.34), foam: 1 - smooth(u / 0.2), done: u >= 1 };
     },
   };
 }

@@ -46,7 +46,7 @@ describe("declarations match the modules", () => {
       "pumpkin", "rock", "scarecrow", "signpost", "steppingStones", "toolRack", "trough", "woodpile",
     ]);
     expect(exported(audio)).toEqual(["createAudio"]);
-    expect(exported(camera)).toEqual(["createRig"]);
+    expect(exported(camera)).toEqual(["createRig", "heroPoseOf"]);
     expect(exported(demo)).toEqual(["createDemo"]);
     expect(exported(fx)).toEqual(["FIREWORK_PALETTES", "Particles", "launchFirework", "srgb"]);
     expect(exported(timeofday)).toEqual(["PRESETS", "blendEnv", "cycleEnv", "makeEnv"]);

@@ -26,6 +26,7 @@ const CLUSTERS = 64;
 const BOXES_PER_CLUSTER = 7;
 const LINES = 34;
 const GIANTS = 4;
+const FOAM = 500;
 const SKY_RADIUS = 700;
 /** Cloud clusters are met this far ahead of the camera at the nearest and (while the way is open) the farthest, in metres. */
 const SPAWN = Object.freeze({ nearest: 55, farthest: 420, lateralMin: 15, lateralMax: 75, behind: 30 });
@@ -60,6 +61,10 @@ export interface FlightFxState {
   readonly glow: number;
   /** "out" or "in": the half of the flight (each half has its own few big clouds that pass very close). */
   readonly half: "out" | "in";
+  /** The flight lets a few very big clouds pass close. */
+  readonly giants: boolean;
+  /** 0 to 1: the foam of the waterfall fills the picture. */
+  readonly foam: number;
 }
 
 export interface FlightFx {
@@ -192,6 +197,18 @@ export function createFlightFx(seed = 4242): FlightFx {
   skySphere.renderOrder = -6;
   skySphere.userData.noPick = true;
 
+  // ---- the foam where the waterfall meets the cloud: many small light-blue and white blocks that streak past
+  const foamMaterial = new MeshBasicMaterial({ color: 0xffffff, fog: false });
+  const foamMesh = new InstancedMesh(unit, foamMaterial, FOAM);
+  foamMesh.frustumCulled = false;
+  foamMesh.userData.noPick = true;
+  const FOAM_COLOURS = [0xffffff, 0xffffff, 0xcfeaff, 0x9bd3ff];
+  const foamSlots = Array.from({ length: FOAM }, (_, i) => {
+    foamMesh.setColorAt(i, new Color(FOAM_COLOURS[i % FOAM_COLOURS.length]));
+    return { x: (rnd() - 0.5) * 2, y: (rnd() - 0.5) * 2, u: rnd(), size: 0.25 + rnd() * 0.55 };
+  });
+  foamMesh.visible = false;
+
   // ---- wind lines
   const lineMaterial = new MeshBasicMaterial({ color: 0xfff1d2, transparent: true, opacity: 0.5, depthWrite: false, fog: false });
   const lines = new InstancedMesh(unit, lineMaterial, LINES);
@@ -214,7 +231,7 @@ export function createFlightFx(seed = 4242): FlightFx {
   shell.renderOrder = -4;
   shell.userData.noPick = true;
 
-  root.add(skySphere, clouds, giantMesh, lines, shell);
+  root.add(skySphere, clouds, giantMesh, foamMesh, lines, shell);
   root.visible = false;
 
   let dealt = false;
@@ -259,7 +276,7 @@ export function createFlightFx(seed = 4242): FlightFx {
       giantWait -= dt;
       for (const c of giant) {
         if (c.alive && POS.copy(c.pos).sub(state.camera.pos).dot(state.forward) < -50) c.alive = false;
-        if (!c.alive && giantBudget > 0 && giantWait <= 0 && state.speed > 90) {
+        if (!c.alive && state.giants && giantBudget > 0 && giantWait <= 0 && state.speed > 90) {
           giantSide = -giantSide;
           const size = 20 + rnd() * 10;
           const lateral = giantSide * (10 + size * 0.65 + rnd() * 5);
@@ -295,6 +312,25 @@ export function createFlightFx(seed = 4242): FlightFx {
       clouds.instanceMatrix.needsUpdate = true;
       clouds.count = CLUSTERS * BOXES_PER_CLUSTER;
 
+      foamMesh.visible = state.foam > 0.01;
+      if (foamMesh.visible) {
+        RIGHT.set(1, 0, 0).applyQuaternion(state.camera.quat);
+        UPV.set(0, 1, 0).applyQuaternion(state.camera.quat);
+        foamSlots.forEach((slot, i) => {
+          slot.u -= (Math.max(state.speed, 60) * dt) / 40;
+          if (slot.u < 0) slot.u += 1;
+          const depth = 9 + slot.u * 34;
+          const reach = 0.55 + slot.u * 0.9;
+          const long = 0.6 + state.speed * 0.02 * slot.size;
+          const grow = state.foam * (0.35 + 0.65 * Math.sin(Math.PI * Math.min(slot.u * 1.0, 1)) ** 0.5);
+          POS.copy(state.camera.pos).addScaledVector(state.forward, depth).addScaledVector(RIGHT, slot.x * depth * 0.62 * reach).addScaledVector(UPV, slot.y * depth * 0.4 * reach);
+          SCALE.set(slot.size * grow, slot.size * grow, long * grow);
+          MATRIX.compose(POS, state.camera.quat, SCALE);
+          foamMesh.setMatrixAt(i, MATRIX);
+        });
+        foamMesh.instanceMatrix.needsUpdate = true;
+      }
+
       // Lines: they ride in the camera's frame and slide backwards at the flight's speed.
       const fast = clamp((state.speed - 25) / 90, 0, 1);
       lineMaterial.opacity = 0.5 * fast;
@@ -320,7 +356,7 @@ export function createFlightFx(seed = 4242): FlightFx {
 
       shell.position.copy(state.camera.pos);
       shellMaterial.color.copy(state.coverColor);
-      cloudMaterial.emissive.copy(state.skyHorizon).multiplyScalar(0.5);
+      cloudMaterial.emissive.copy(state.skyHorizon).multiplyScalar(state.giants ? 0.5 : 0.9);
       shellMaterial.opacity = clamp(state.cover, 0, 1);
       shell.visible = state.cover > 0.005;
     },
@@ -335,6 +371,8 @@ export function createFlightFx(seed = 4242): FlightFx {
       lineMaterial.dispose();
       giantMaterial.dispose();
       giantMesh.dispose();
+      foamMaterial.dispose();
+      foamMesh.dispose();
       skyMaterial.dispose();
       skySphere.geometry.dispose();
       shell.geometry.dispose();

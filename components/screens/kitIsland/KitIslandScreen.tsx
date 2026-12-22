@@ -48,6 +48,7 @@ import { KIT_ISLAND_COPY } from "./copy";
 import { CELEBRATION_PLANK, markedLinesOf, plankOf, printoutOf, resultRows, statusOf } from "./kitProps";
 import { useClipboardInsets } from "./useClipboardInsets";
 import { usePublishFieldView } from "@/components/screens/useWorldInsets";
+import { keepChallengeId } from "@/lib/ui/kit/place";
 import { useKitRun, type KitRun } from "./useKitRun";
 import { useNextChallenge } from "./useNextChallenge";
 import { useOpenChallenge } from "./useOpenChallenge";
@@ -308,6 +309,9 @@ export function KitIslandScreen({ island, challenges, challengeParam, kitKind, o
     if (actual !== kitKind) throw new RunKitKindMismatchError(kitKind, actual);
   }, [getKit, kitKind]);
   const opening = useOpenInSession(objective);
+  // The open challenge is kept, so Back to the game, the Map and the Title screen bring the player back to it (lib/ui/kit/place.ts).
+  const { id: openId } = objective;
+  useEffect(() => keepChallengeId(island.id, openId), [island.id, openId]);
   const root = useRef<HTMLDivElement>(null);
   const onNext = useNextChallenge(opened, getKit, root, onBeforeNext);
   const run = useKitRun(island, objective);

@@ -598,7 +598,7 @@
 .tx {
   flex: 1 1 auto;
   min-width: 0;
-  padding-right: 8px;
+  padding-right: 4px;
   /* A wrapped line keeps its indent: --ind is the line's leading spaces (kit/highlight.ts indentOf), hung out by the first line. */
   padding-left: calc(var(--ind, 0) * 1ch);
   text-indent: calc(var(--ind, 0) * -1ch);
@@ -1541,7 +1541,7 @@
 
 .ln-lit { background: #FFE29F; box-shadow: inset 4px 0 0 #D9961F; }
 .ln-lit .no { color: #2B1D14; font-weight: 700; }
-.blank { display: inline-block; height: var(--blank-h); margin: calc((var(--lh) - var(--blank-h)) / 2) 3px; padding: 0 8px; vertical-align: top; border: 2px solid #2B1D14; border-radius: 3px; background: #FFFDF6; font: 700 var(--code-size) / 1.2 var(--mono); color: #2B1D14; text-align: center; }
+.blank { display: inline-block; height: var(--blank-h); margin: calc((var(--lh) - var(--blank-h)) / 2) 2px; padding: 0 8px; vertical-align: top; border: 2px solid #2B1D14; border-radius: 3px; background: #FFFDF6; font: 700 var(--code-size) / 1.2 var(--mono); color: #2B1D14; text-align: center; }
 .blank::selection { background: #FFD27A; color: #2B1D14; }
 .blank:focus-visible { outline: 3px solid #D9961F; outline-offset: 1px; }
 .blank-ok { border-color: #2F7D3A; background: #E4F0DA; }

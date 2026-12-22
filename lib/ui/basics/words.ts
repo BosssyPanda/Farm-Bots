@@ -133,3 +133,10 @@ export function markWord(step: BasicsStep): { readonly before: string; readonly 
   if (match === null) return null;
   return { before: step.text.slice(0, match.index), word: match[0], after: step.text.slice(match.index + match[0].length) };
 }
+
+/** The longest of the words a step's try can answer with (right or any wrong), for the room the answer paper needs. */
+export function longestAnswer(step: BasicsStep): string {
+  const t = step.try;
+  const all = [t.right, t.wrong, ...Object.values(t.wrongFor ?? {}), ...(t.wrongAt ?? [])].filter((text): text is string => text !== undefined);
+  return all.reduce((longest, text) => (text.length > longest.length ? text : longest), "");
+}

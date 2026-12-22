@@ -84,11 +84,14 @@
 
 /* ---- the column of papers on the left */
 .column {
+  /* --fit (set by the screen) shrinks the papers' text together when a step's words would not fit the window's height; 1 = the design size. */
+  --fit: 1;
   position: absolute;
-  left: 2.8em;
-  top: 14.8em;
-  width: 40.4em;
-  max-height: calc(100vh - 14.8em - 8.6em);
+  left: calc(var(--e) * 2.8);
+  top: calc(var(--e) * 14.8);
+  width: calc(var(--e) * 40.4);
+  max-height: calc(100vh - var(--e) * 23.4);
+  font-size: calc(var(--e) * var(--fit));
   overflow-y: auto;
   overscroll-behavior: contain;
   display: flex;
@@ -172,7 +175,11 @@
   user-select: text;
   -webkit-user-select: text;
 }
-.answerSlot { flex: none; min-height: 0; }
+.answerSlot { flex: none; position: relative; }
+/* The longest answer this step can give, drawn invisible, so the column keeps the room and nothing jumps when an answer appears. */
+.answerReserve { visibility: hidden; }
+.answerReserve[data-reserve]::before { content: attr(data-reserve); }
+.answerSlot > .answer:not(.answerReserve) { position: absolute; left: 0; right: 0; top: 0; }
 .answer { padding: calc(var(--e) * .7) calc(var(--e) * 1.4) calc(var(--e) * .9); font-size: calc(var(--e) * 2.2); line-height: 1.25; font-weight: 600; animation: pop .18s ease-out; }
 .right { background: #CDE8B5; }
 .wrong { background: #F6C9B8; }

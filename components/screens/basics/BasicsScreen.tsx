@@ -39,6 +39,7 @@ import {
   BASICS_WORDS,
   answerText,
   askText,
+  longestAnswer,
   markWord,
   progressText,
   stepAt,
@@ -50,6 +51,8 @@ import { loadBasicsStage } from "./loadStage";
 import styles from "./basics.module.css";
 
 const BUTTONS = BASICS_WORDS.buttons;
+/** The smallest the column's text may shrink to when a step's words are tall; below it the column scrolls. */
+const MIN_FIT = 0.72;
 const CHAPTER_SIZES = BASICS_WORDS.chapters.map((chapter) => chapter.steps.length);
 /** Keys the key step never sees: they move around the page or are modifiers. */
 const IGNORED_KEYS: ReadonlySet<string> = new Set(["Tab", "Escape", "Enter", " ", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Shift", "Control", "Alt", "Meta", "AltGraph", "CapsLock", "Fn", "FnLock", "NumLock", "ScrollLock", "OS", "ContextMenu"]);
@@ -85,6 +88,7 @@ export function BasicsScreen({ loadStage = loadBasicsStage }: BasicsScreenProps)
   const stageRef = useRef<BasicsStage | null>(null);
   const [stageReady, setStageReady] = useState(false);
   const titleRef = useRef<HTMLHeadingElement>(null);
+  const columnRef = useRef<HTMLDivElement>(null);
   const glossaryButton = useRef<HTMLButtonElement>(null);
   const focusTitle = useRef(false);
   /** The step the stage has finished building; null while it builds. */
@@ -203,6 +207,27 @@ export function BasicsScreen({ loadStage = loadBasicsStage }: BasicsScreenProps)
     titleRef.current?.focus();
   }, [state.step]);
 
+  // The column's words always fit the window's height: when a step's papers are taller than the room, their text shrinks together.
+  const fitColumn = useCallback((): void => {
+    const column = columnRef.current;
+    if (column === null) return;
+    column.style.setProperty("--fit", "1");
+    const room = Number.parseFloat(getComputedStyle(column).maxHeight);
+    let fit = 1;
+    for (let pass = 0; pass < 4 && column.scrollHeight > room + 0.5 && fit > MIN_FIT; pass++) {
+      fit = Math.max(MIN_FIT, fit * (room / column.scrollHeight));
+      column.style.setProperty("--fit", fit.toFixed(3));
+    }
+  }, []);
+  useLayoutEffect(() => {
+    fitColumn();
+  }, [fitColumn, state.step, textScale, stageFailed]);
+  useEffect(() => {
+    window.addEventListener("resize", fitColumn);
+    if ("fonts" in document) void document.fonts.ready.then(fitColumn);
+    return () => window.removeEventListener("resize", fitColumn);
+  }, [fitColumn]);
+
   const act = useCallback(
     (id: string, data?: unknown): void => {
       const stage = stageRef.current;
@@ -289,7 +314,7 @@ export function BasicsScreen({ loadStage = loadBasicsStage }: BasicsScreenProps)
           </h2>
           <span className={styles.nailR} aria-hidden="true" />
         </div>
-        <div className={styles.column}>
+        <div ref={columnRef} className={styles.column}>
           <div className={cx(styles.paper, styles.progress)}>
             <div className={styles.progressText}>{progressText(state.step)}</div>
             <div className={styles.marks} aria-hidden="true">
@@ -362,13 +387,18 @@ export function BasicsScreen({ loadStage = loadBasicsStage }: BasicsScreenProps)
             )}
           </div>
           <div className={styles.answerSlot} role="status" aria-live="polite">
+            <div className={cx(styles.tag, styles.answer, styles.answerReserve)} aria-hidden="true" data-reserve={longestAnswer(step)} />
             {answer !== null && (
               <div key={`${state.step}-${answer.kind}-${answer.text}`} className={cx(styles.tag, styles.answer, answer.kind === "right" ? styles.right : styles.wrong)}>
                 {answer.text}
               </div>
             )}
           </div>
-          {showFinale && <div className={cx(styles.paper, styles.finale)}>{step.finale}</div>}
+          {step.finale !== undefined && (
+            <div className={cx(styles.paper, styles.finale, !showFinale && styles.answerReserve)} aria-hidden={showFinale ? undefined : true}>
+              {step.finale}
+            </div>
+          )}
         </div>
         {stageFailed && (
           <p className={cx(styles.paper, styles.failed)} role="alert">

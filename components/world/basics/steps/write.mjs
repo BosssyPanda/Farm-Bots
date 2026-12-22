@@ -202,6 +202,10 @@ export function createStep(ctx) {
       solved = true;
       halo.visible = false;
       arrow.visible = false;
+      // The emptied tray stays in front of the box's name plate, so it leaves once the last tile has landed.
+      k.wait(0.8).then(() => {
+        tray.visible = false;
+      });
       k.wait(1.8).then(() => {
         flying++;
         return Promise.all([k.glow(weightBox.root, { w: 3.6, d: 3 }), bossy.cheer(1.2)]).then(() => {

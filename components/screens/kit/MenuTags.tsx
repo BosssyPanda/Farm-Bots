@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type ReactElement, type RefObject } from "react";
+import { RESTART_HREF, readBasicsState, restarted, writeBasicsState } from "@/lib/ui/basics/progress";
+import { BASICS_LABEL } from "@/lib/ui/basics/size";
 import { cx } from "@/lib/ui/cx";
 import { KIT_COPY } from "./copy";
 import styles from "./kit.module.css";
@@ -44,7 +46,7 @@ export interface MenuTagsProps {
 
 /**
  * Two small wooden tags on rope under the island sign, on every island: Map goes to the islands, Menu opens a small wooden
- * panel (Settings, Title screen, Back to the game). Below 1280 px the work ticket hangs under the island sign, so the tags
+ * panel (Settings, Basics, Title screen, Back to the game). Below 1280 px the work ticket hangs under the island sign, so the tags
  * sit to its right (kit.module.css). Placed inside the island sign's own box, so no other sign moves.
  */
 export function MenuTags({ islandId }: MenuTagsProps): ReactElement {
@@ -83,6 +85,9 @@ export function MenuTags({ islandId }: MenuTagsProps): ReactElement {
         <div ref={panel} className={s["menu-panel"]} role="dialog" aria-label={KIT_COPY.menu} data-kit-part="menuPanel">
           <Link ref={first} href={settingsHref(islandId)} className={s["menu-line"]}>
             {KIT_COPY.menuSettings}
+          </Link>
+          <Link href={RESTART_HREF} className={s["menu-line"]} onClick={() => writeBasicsState(restarted(readBasicsState()))}>
+            {BASICS_LABEL}
           </Link>
           <Link href="/title" className={s["menu-line"]}>
             {KIT_COPY.menuTitle}

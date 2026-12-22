@@ -1,0 +1,171 @@
+"use client";
+/**
+ * The title screen: the founder-picked "Golden evening" (22 Dec 2026). Paint order: the page shows a still picture of the
+ * scene and the 3 planks at once; after the page can be used the live 3D scene (components/world/title/titleScene.ts, its own
+ * chunk, nothing here imports it statically) loads and fades in over the picture at the same camera. Play flies the camera
+ * into the farm (at most 1.2 s) and then opens the same address as before; a second click or Enter goes at once. Under
+ * reduced motion only the picture shows and Play goes straight away. The buttons go where they always went: Basics to the
+ * tutorial from step 1, Play to the tutorial the first time (else the map), Settings to the settings.
+ */
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useRef, useState, type MouseEvent, type ReactElement } from "react";
+import { playPressClick } from "@/components/ui/usePressable";
+import type { TitleScene } from "@/components/world/title/titleScene";
+import { useMotionPolicy } from "@/lib/ui/motionPolicy";
+import { BASICS_LABEL } from "@/lib/ui/basics/size";
+import { RESTART_HREF } from "@/lib/ui/basics/progress";
+import { restartBasics } from "../basics/BasicsLink";
+import { usePlayHref } from "../basics/PlayLink";
+import { cx } from "@/lib/ui/cx";
+import { kitFontVariable } from "@/lib/ui/kitFont";
+import styles from "./title.module.css";
+
+/** The 3 sizes of the still picture; the browser takes the one that fits the window (made from the live scene itself). */
+const STILLS = Object.freeze([
+  { src: "/title/title-1920x1080.webp", media: "(min-width: 1700px)" },
+  { src: "/title/title-1440x900.webp", media: "(min-width: 1200px)" },
+]);
+const STILL_DEFAULT = Object.freeze({ src: "/title/title-1024x768.webp", width: 1024, height: 768 });
+/** The flight takes 1.1 s; if frames stall, the address still opens by 1.2 s. */
+const FLIGHT_LIMIT_MS = 1200;
+
+export interface TitleScreenProps {
+  readonly play: string;
+  readonly settings: string;
+}
+
+function PlayArrow(): ReactElement {
+  return (
+    <svg className={styles.arrow} viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
+      <path d="M7 5l12 7-12 7z" fill="currentColor" stroke="currentColor" strokeWidth="3" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function rethrow(error: unknown): void {
+  queueMicrotask(() => {
+    throw error instanceof Error ? error : new Error(String(error));
+  });
+}
+
+export function TitleScreen({ play, settings }: TitleScreenProps): ReactElement {
+  const policy = useMotionPolicy();
+  const router = useRouter();
+  const playHref = usePlayHref();
+  const stillRef = useRef<HTMLImageElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const sceneRef = useRef<TitleScene | null>(null);
+  const hrefRef = useRef(playHref);
+  const opened = useRef(false);
+  const [live, setLive] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+
+  useEffect(() => {
+    hrefRef.current = playHref;
+  }, [playHref]);
+
+  const open = useCallback((): void => {
+    if (opened.current) return;
+    opened.current = true;
+    router.push(hrefRef.current);
+  }, [router]);
+
+  useEffect(() => {
+    if (policy === "reduce") return undefined;
+    let cancelled = false;
+    let mounted: TitleScene | null = null;
+    let idle = 0;
+    const run = async (): Promise<void> => {
+      const canvas = canvasRef.current;
+      const still = stillRef.current;
+      if (canvas === null || still === null) return;
+      // The picture comes first: wait until it is decoded, so the live scene never fades in over a blank page.
+      await still.decode().catch(() => undefined);
+      const { mountTitleScene } = await import("@/components/world/title/titleScene");
+      if (cancelled) return;
+      const scene = await mountTitleScene({
+        canvas,
+        stillAspect: () => (still.naturalHeight > 0 ? still.naturalWidth / still.naturalHeight : Number.NaN),
+        onFlightEnd: open,
+        onFailed: () => setLive(false),
+      });
+      if (cancelled) {
+        scene.dispose();
+        return;
+      }
+      mounted = scene;
+      sceneRef.current = scene;
+      setLive(true);
+    };
+    const begin = (): void => {
+      const go = (): void => void run().catch(rethrow);
+      if (typeof window.requestIdleCallback === "function") idle = window.requestIdleCallback(go, { timeout: 1500 });
+      else idle = window.setTimeout(go, 250);
+    };
+    if (document.readyState === "complete") begin();
+    else window.addEventListener("load", begin, { once: true });
+    return () => {
+      cancelled = true;
+      window.removeEventListener("load", begin);
+      if (typeof window.cancelIdleCallback === "function") window.cancelIdleCallback(idle);
+      window.clearTimeout(idle);
+      sceneRef.current = null;
+      mounted?.dispose();
+      setLive(false);
+    };
+  }, [policy, open]);
+
+  const onPlay = (event: MouseEvent<HTMLAnchorElement>): void => {
+    playPressClick();
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const scene = sceneRef.current;
+    if (scene === null || policy === "reduce") return; // the link opens on its own
+    event.preventDefault();
+    if (scene.flying) {
+      open(); // a second click or Enter goes at once
+      return;
+    }
+    scene.fly();
+    setLeaving(true);
+    window.setTimeout(open, FLIGHT_LIMIT_MS);
+  };
+
+  const onBasics = (): void => {
+    playPressClick();
+    restartBasics();
+  };
+
+  return (
+    <>
+      <div className={styles.stage} aria-hidden="true">
+        <picture>
+          {STILLS.map((still) => (
+            <source key={still.src} media={still.media} srcSet={still.src} />
+          ))}
+          {/* A plain img inside picture: next/image cannot pick a source by window width. */}
+          <img ref={stillRef} className={styles.still} src={STILL_DEFAULT.src} width={STILL_DEFAULT.width} height={STILL_DEFAULT.height} alt="" fetchPriority="high" decoding="async" />
+        </picture>
+        {policy === "reduce" ? null : <canvas ref={canvasRef} className={styles.canvas} data-live={live} />}
+      </div>
+      <div className={cx(kitFontVariable, styles.planks)} data-leaving={leaving}>
+        <div className={cx(styles.slot, styles.sideSlot)}>
+          <Link href={RESTART_HREF} className={cx(styles.plank, styles.side)} onClick={onBasics}>
+            {BASICS_LABEL}
+          </Link>
+        </div>
+        <div className={styles.slot}>
+          <Link href={playHref} className={styles.plank} onClick={onPlay}>
+            <PlayArrow />
+            <span>{play}</span>
+          </Link>
+        </div>
+        <div className={cx(styles.slot, styles.sideSlot)}>
+          <Link href="/settings" className={cx(styles.plank, styles.side)} onClick={playPressClick}>
+            {settings}
+          </Link>
+        </div>
+      </div>
+    </>
+  );
+}

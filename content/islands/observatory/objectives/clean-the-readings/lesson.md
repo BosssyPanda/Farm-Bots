@@ -16,11 +16,14 @@ The Observatory predicts the harvest from sensor data. A model learns whatever i
 
 ### Explain
 
-Real data is messy. Three common problems:
+Real data is messy. Six common problems:
 
 - **Missing values** are readings that were never recorded. Here the sensor writes -1.
 - **Outliers** are values far outside the normal range. A moisture reading of 250 cannot be right.
 - **Duplicates** are rows that appear twice and count twice.
+- **Wrong values** are plain mistakes, such as 55 typed where 5 was meant.
+- **Wrong format** means data in an odd shape, such as a date written 3 ways. Transform it into 1 format.
+- **Irrelevant data** does not help the prediction. Filter it out.
 
 Two ways to fix a bad value:
 

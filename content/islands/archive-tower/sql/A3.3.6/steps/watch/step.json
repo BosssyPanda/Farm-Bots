@@ -28,7 +28,7 @@
   "beats": [
     {
       "mark": "BEGIN;",
-      "say": "BEGIN starts a transaction: a group of steps that count as 1 job. Moving bushels takes 2 steps: 1 out of a barn and 1 into another."
+      "say": "BEGIN TRANSACTION starts a transaction: a group of steps that count as 1 job. BEGIN alone also works here. Moving bushels takes 2 steps: 1 out of a barn and 1 into another."
     },
     {
       "mark": "bushels = bushels - 30",

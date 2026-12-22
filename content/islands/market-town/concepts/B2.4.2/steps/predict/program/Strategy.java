@@ -1,5 +1,6 @@
 public class Strategy {
     // A binary search needs a sorted array: the prices run from lowest to highest.
+    // For an unsorted array, use a linear search, or sort the array first.
     // It checks the middle element, then drops the half that cannot hold the target.
     // low and high are the first and last index still in play. mid is the middle index.
     // Each check drops half of what is left, so it needs far fewer checks than a linear search.

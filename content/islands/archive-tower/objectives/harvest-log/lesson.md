@@ -21,6 +21,8 @@ A **text file** is a file that holds plain text, such as numbers and words. Your
 
 To read a file, make a `Scanner` from a `File`. A `File` stands for the file with that name. A `Scanner` reads the text one piece at a time. `hasNextInt()` asks whether a whole number comes next, `nextInt()` reads it, and `hasNextLine()` and `nextLine()` do the same for a whole line. `close()` says you are done with the file.
 
+A `BufferedReader` is another way to read. Write `new BufferedReader(new FileReader("harvest.txt"))`. Its `readLine()` gives the next line. At the end of the file it gives `null`, which means no line is left.
+
 To write a file, make a `FileWriter` with the file's name. `write` puts text in. Writing a `\n` ends a line. A writer keeps its text until you call `close()`, so a writer that is never closed loses what you wrote.
 
 A `FileWriter` made with just a name starts the file again, which throws away what it held. Add `true` as the second value, as in `new FileWriter("log.txt", true)`, and it **appends**: the new text goes at the end and the old lines stay.

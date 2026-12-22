@@ -4,7 +4,7 @@
   "concept": "A3.2.1",
   "title": "Find the Column Type",
   "mode": "read",
-  "goal": "This query asks the Archive for the name and the type of each column of the patch table. Types are part of the physical schema.",
+  "goal": "This query asks the Archive for the name and the type of each column of the patch table. Types are part of the physical schema. You do not need pragma_table_info for the exam.",
   "question": {
     "text": "Which type does the column acres have?",
     "form": "choices",

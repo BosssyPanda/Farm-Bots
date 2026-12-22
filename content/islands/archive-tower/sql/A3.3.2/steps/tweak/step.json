@@ -3,7 +3,7 @@
   "kind": "tweak",
   "concept": "A3.3.2",
   "title": "Pick the Crop",
-  "goal": "This query lists the Wheat harvests with their patch names. Change 1 word so it lists the Carrot harvests.",
-  "hints": ["Look at the WHERE line. It names the crop in quotes."],
+  "goal": "This query uses LIKE to list the Wheat harvests with their patch names. LIKE finds a pattern, and % stands for any letters, or none. Change the pattern so it lists the Carrot harvests.",
+  "hints": ["Look at the WHERE line. The pattern is the start of the crop name, then %. C% would also find Corn, so use 2 letters."],
   "orderBy": [{ "col": 1, "dir": "desc" }]
 }

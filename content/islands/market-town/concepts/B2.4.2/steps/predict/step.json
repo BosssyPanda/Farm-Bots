@@ -4,7 +4,7 @@
   "concept": "B2.4.2",
   "title": "Trace the Halving",
   "wrapper": "none",
-  "goal": "Trace this binary search by hand. The farm calls find with the prices 4, 9, 15, 22, 30, 41 and 57, and the target 57.",
+  "goal": "Trace this binary search by hand. Binary search needs sorted prices. Check the middle one. If it is below the target, drop the left half. If above, drop the right half. The farm calls find with the prices 4, 9, 15, 22, 30, 41 and 57, and the target 57.",
   "field": {
     "width": 5,
     "height": 1

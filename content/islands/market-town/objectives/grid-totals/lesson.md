@@ -1,6 +1,6 @@
 # Grid Totals
 
-The field's numbers come in an int[][] array: a grid made of rows. grid[r][c] is the number in row r, column c. grid.length is the number of rows, and grid[r].length is the number of columns in row r. Every row of a grid has the same length.
+The field's numbers come in an int[][] array. int[][] is a grid of rows. grid[r][c] is the number in row r, column c. grid.length counts rows. grid[r].length counts the columns in row r. Every row of a grid has the same length.
 
 Write 2 methods. The farm calls them with a different grid each time, from 1 row of 1 up to 6 rows of 8.
 

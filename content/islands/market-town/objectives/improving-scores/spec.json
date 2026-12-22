@@ -16,7 +16,7 @@
   "roots": [],
   "hints": [
     "Compare each score with the one just before it: scores[i] and scores[i - 1]. Start i at 1, because index 0 has nothing before it. The back half starts at index scores.length / 2, and whole-number division drops the remainder.",
-    "In improved, return false as soon as scores[i] < scores[i - 1], and return true if the loop ends without finding one. In finalAverage, call improved(scores) to pick the start index, then add the scores from there to the end and divide by how many you added.",
+    "In improved, return false as soon as scores[i] < scores[i - 1], and return true if the loop ends without finding one. In finalAverage, call improved(scores) to pick the start index, then add the scores from there to the end. From index start to the end there are scores.length - start scores. Divide the sum by that.",
     "public int finalAverage(int[] scores) {\n    int start = 0;\n    if (improved(scores)) {\n        start = ________;\n    }\n    int sum = 0;\n    for (int i = start; i < scores.length; i++) {\n        sum = sum + scores[i];\n    }\n    return sum / (________);\n}"
   ],
   "starter": { "fails": "improvement-spotted" },

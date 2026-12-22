@@ -17,7 +17,7 @@ Each sensor on the farm adds one more column. Past a point, more columns make th
 
 Each feature is a **dimension** of the data. A table with 3 features is a point in a 3-dimensional space.
 
-The **curse of dimensionality** is what happens as dimensions grow. The number of possible cases grows as a power of the number of features. Ten bands per feature gives 10 cells for 1 feature, 100 for 2 and 1000 for 3. The same amount of data then spreads over far more cells. The data becomes **sparse**: most cells are empty. Distances between points stop meaning much, and a model finds it easy to **overfit**, which means it memorises the past data and predicts new data badly.
+The **curse of dimensionality** is what happens as dimensions grow. The number of possible cases grows as a power of the number of features. Ten bands per feature gives 10 cells for 1 feature, 100 for 2 and 1000 for 3. The same amount of data then spreads over far more cells. The data becomes **sparse**: most cells are empty. Distances between points stop meaning much, and a model finds it easy to **overfit**, which means it memorises the past data and predicts new data badly. More features also cost more training time and more memory. They need far more samples to fill the space.
 
 **Dimensionality reduction** makes fewer, richer features. Ways to do it:
 

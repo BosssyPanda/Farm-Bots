@@ -9,6 +9,7 @@
 import type { Metadata } from "next";
 import type { ReactElement } from "react";
 import { AppShell } from "@/components/screens/AppShell";
+import { BasicsLink } from "@/components/screens/basics/BasicsLink";
 import { MAP_COPY } from "@/components/screens/map/copy";
 import { WorldMapFromSave, type MapIslandFacts } from "@/components/screens/map/WorldMapFromSave";
 import { SaveNotices } from "@/components/screens/save/SaveNotices";
@@ -36,7 +37,17 @@ function mapIslands(): readonly MapIslandFacts[] {
 
 export default function MapPage(): ReactElement {
   return (
-    <AppShell current="map" world barContent={<SaveNotices />}>
+    <AppShell
+      current="map"
+      world
+      stage={false}
+      barContent={
+        <>
+          <BasicsLink variant="ghost" size="sm" />
+          <SaveNotices />
+        </>
+      }
+    >
       <h1 className="sr-only">{MAP_COPY.heading}</h1>
       <WorldMapFromSave islands={mapIslands()} />
     </AppShell>

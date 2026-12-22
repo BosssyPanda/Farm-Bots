@@ -13,6 +13,8 @@ import { resetShellState, stubShellGlobals } from "./lib/shellEnv";
 
 vi.mock("@/lib/audio/bus", () => ({ getAudioBus: () => ({ playSfx: () => undefined, unlock: async () => "running" }) }));
 vi.mock("@/components/screens/worldStage", () => import("./lib/worldStageMock"));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: () => undefined }), usePathname: () => "/title" }));
+vi.mock("next/font/local", () => ({ default: (options: { readonly variable?: string }) => ({ className: "nf", variable: options.variable ?? "v", style: { fontFamily: "x" } }) }));
 
 beforeEach(() => {
   stubShellGlobals();
@@ -23,11 +25,12 @@ afterEach(() => {
 });
 
 describe("/title", () => {
-  it("shows the poster title, Play to the map and Settings, with no top bar", () => {
+  it("shows the poster title, Play to the Basics tutorial for a new player, Basics, and Settings, with no top bar", () => {
     render(<TitlePage />);
     expect(screen.getByRole("heading", { level: 1, name: TITLE_COPY.heading })).toBeInTheDocument();
     const main = screen.getByRole("main");
-    expect(within(main).getByRole("link", { name: TITLE_COPY.play })).toHaveAttribute("href", "/map");
+    expect(within(main).getByRole("link", { name: TITLE_COPY.play })).toHaveAttribute("href", "/basics");
+    expect(within(main).getByRole("link", { name: "Basics" })).toHaveAttribute("href", "/basics?step=1");
     expect(within(main).getByRole("link", { name: TITLE_COPY.settings })).toHaveAttribute("href", "/settings");
     expect(screen.queryByRole("banner")).toBeNull();
     expect(main.className).toContain(styles.flow);
@@ -35,11 +38,24 @@ describe("/title", () => {
   });
 });
 
+describe("/title: Play after the tutorial", () => {
+  it("opens the map once the tutorial is finished or skipped, and for a player with progress", () => {
+    window.localStorage.setItem("farmbots.basics.v1", JSON.stringify({ v: 1, status: "skipped", step: 3, done: [], carry: null }));
+    const { unmount } = render(<TitlePage />);
+    expect(within(screen.getByRole("main")).getByRole("link", { name: TITLE_COPY.play })).toHaveAttribute("href", "/map");
+    unmount();
+    window.localStorage.clear();
+    window.localStorage.setItem("farmbots.save.v2", JSON.stringify({ progress: { objectives: { a: {} } } }));
+    render(<TitlePage />);
+    expect(within(screen.getByRole("main")).getByRole("link", { name: TITLE_COPY.play })).toHaveAttribute("href", "/map");
+  });
+});
+
 describe("/ (founder answer line 157: the root address opens the remake)", () => {
   it("shows the title screen, with the title page's own page title", () => {
     render(<RootPage />);
     expect(screen.getByRole("heading", { level: 1, name: TITLE_COPY.heading })).toBeInTheDocument();
-    expect(within(screen.getByRole("main")).getByRole("link", { name: TITLE_COPY.play })).toHaveAttribute("href", "/map");
+    expect(within(screen.getByRole("main")).getByRole("link", { name: TITLE_COPY.play })).toHaveAttribute("href", "/basics");
     expect(rootMetadata).toBe(titleMetadata);
   });
 });

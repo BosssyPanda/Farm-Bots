@@ -29,6 +29,14 @@ Early layers find simple things, such as edges. Later layers combine them into s
 
 Training lowers the **loss function**: a number that measures how wrong the network is. The kernel values are the weights that training adjusts.
 
+The settings of a network change how it sees images:
+
+- A bigger kernel sees a wider patch, but gives a smaller feature map.
+- A bigger stride skips cells, so the map is smaller and fine detail is lost.
+- More layers can build more complex shapes, but they train slower.
+- The activation function decides which signals pass on. A perceptron used a step. A CNN often keeps only positive values.
+- The loss function sets what training tries to lower, so it shapes what the kernels learn.
+
 ### Worked example
 
 ```java

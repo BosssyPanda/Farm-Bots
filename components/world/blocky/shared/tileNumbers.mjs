@@ -31,19 +31,20 @@ function addPegs(builder, { x0, z0, cols, rows }) {
 }
 
 /** The orange frame of one named tile with its own pair painted on the frame's near bar (the comma reads at 1440). */
-function addAskedTile(builder, field, { x: c, y: r }) {
-  addTileRing(builder, { x: field.x0 + c + 0.5, z: field.z0 + r + 0.5, y: FRAME.y, height: FRAME.height, color: FRAME.color });
+function addAskedTile(builder, field, { x: c, y: r }, glow) {
+  addTileRing(builder, { x: field.x0 + c + 0.5, z: field.z0 + r + 0.5, y: FRAME.y, height: FRAME.height, color: FRAME.color, emissive: glow });
   const label = `${c},${r}`;
   const px = Math.min(PAIR.px, PAIR.maxWidth / textColumns(label));
   const pz = px * (PAIR.pz / PAIR.px);
-  addPixelText(builder, label, { x: field.x0 + c + 0.5, z: field.z0 + r + 0.5 + PAIR.offset, y: PAIR.lift, px, pz, h: PAIR.h, color: PAINT });
+  addPixelText(builder, label, { x: field.x0 + c + 0.5, z: field.z0 + r + 0.5 + PAIR.offset, y: PAIR.lift, px, pz, h: PAIR.h, color: PAINT, emissive: glow });
 }
 
 /** The boxes for `field` ({ x0, z0, cols, rows, ownNumbers? }, metres and tiles) and the tiles ({ x, y } in tile units) the question names. */
-export function buildFieldNumbers(field, asked = []) {
+/** `glow`: the frames' and pairs' own light, for a field on dark soil (the planter box); 0 on Home Farm's. */
+export function buildFieldNumbers(field, asked = [], glow = 0) {
   const builder = new GeoBuilder();
   // A field that paints its own numbers (the lesson strip's planter box) gets no pegs: nothing is numbered twice.
   if (!field.ownNumbers) addPegs(builder, field);
-  for (const tile of asked) addAskedTile(builder, field, tile);
+  for (const tile of asked) addAskedTile(builder, field, tile, glow);
   return builder;
 }

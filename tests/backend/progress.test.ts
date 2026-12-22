@@ -3,6 +3,7 @@
 // worked-solution unlock, and bug C15 (a non-ok reply leaves the save unchanged, byte for byte).
 import { describe, expect, it } from "vitest";
 import catalog from "@/lib/content/catalog.generated.json";
+import sqlRegistry from "@/lib/content/sql/registry.generated.json";
 import { catalogRegistry } from "@/lib/game/catalogRegistry";
 import { applyRun, dismissRecap, masteredConcepts, runHash, setCurrentObjective, viewSolution } from "@/lib/game/progress";
 import { buildRegistry } from "@/lib/game/registry";
@@ -52,7 +53,9 @@ const empty = (): Save => ({ ...createEmptySave("test-save", NOW), unlocks: { id
 
 describe("the catalog registry", () => {
   it("reads concepts from the generated catalog, primary and secondary, without duplicates", () => {
-    expect(registry.conceptsOf.size).toBe(catalog.objectives.length);
+    // The database topics' challenges join the Java ones (lib/game/catalogRegistry.ts).
+    const sqlChallenges = sqlRegistry.islands.flatMap((island) => island.concepts.filter((concept) => concept.challenge !== null));
+    expect(registry.conceptsOf.size).toBe(catalog.objectives.length + sqlChallenges.length);
     for (const objective of catalog.objectives) {
       const codes = registry.conceptsOf.get(objective.id) ?? [];
       expect(codes[0]).toBe(objective.ib.primary);

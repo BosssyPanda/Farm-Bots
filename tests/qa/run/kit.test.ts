@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from "vitest";
 import registryData from "@/lib/content/registry.generated.json";
+import sqlRegistry from "@/lib/content/sql/registry.generated.json";
 import {
   FIXTURE_RUN_OUTCOMES,
   FixtureKitServerError,
@@ -53,7 +54,9 @@ afterEach(() => {
 describe("the registry", () => {
   it("is backend's registry of the shipped catalog: each objective's primary code first, then its secondary codes, once each", () => {
     const { registry } = createFixtureKit({ delayMs: 0 });
-    expect(registry.conceptsOf.size).toBe(registryData.objectives.length);
+    // The database topics' challenges join the Java ones (lib/game/catalogRegistry.ts).
+    const sqlChallenges = sqlRegistry.islands.flatMap((island) => island.concepts.flatMap((concept) => (concept.challenge === null ? [] : [concept.challenge.id])));
+    expect(registry.conceptsOf.size).toBe(registryData.objectives.length + sqlChallenges.length);
     for (const objective of registryData.objectives) {
       const codes = [...new Set([objective.ib.primary, ...objective.ib.secondary])];
       expect(registry.conceptsOf.get(objective.id)).toEqual(codes);

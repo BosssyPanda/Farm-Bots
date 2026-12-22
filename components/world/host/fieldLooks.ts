@@ -124,7 +124,7 @@ export function createFieldLooks(parts: FieldLooksParts): FieldLooks {
     const next = sig(field, keyOf(frames));
     if (numbers?.sig === next) return;
     dropNumbers();
-    const mesh = new Mesh(toGeometry(buildFieldNumbers(field, frames).toArrays()), materials.block);
+    const mesh = new Mesh(toGeometry(buildFieldNumbers(field, frames, (field.y ?? 0) > 0 ? 0.2 : 0).toArrays()), materials.block);
     mesh.name = "field-numbers";
     // Never in the fence's or a tree's shadow: the digits stay bright wherever the sun is blocked.
     mesh.receiveShadow = false;

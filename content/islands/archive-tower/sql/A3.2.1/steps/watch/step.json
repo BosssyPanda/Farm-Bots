@@ -59,7 +59,7 @@
     },
     {
       "mark": "FROM sqlite_master",
-      "say": "FROM names the table to read. sqlite_master is the Archive's own list of its tables, with a row for each."
+      "say": "FROM names the table to read. sqlite_master is the Archive's own list of its tables, with a row for each. Other database programs list tables in their own way. You do not need sqlite_master for the exam."
     },
     {
       "mark": "WHERE name = 'harvest'",

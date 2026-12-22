@@ -118,7 +118,8 @@ describe("content:gen", () => {
   it("writes ContentIndex.java and the catalog, byte-identical on a second run", () => {
     const root = fixture("twice");
     const first = generateContent({ root });
-    expect(first.changed).toEqual([INDEX_PATH, CATALOG_PATH, REGISTRY_PATH, CHALLENGES_PATH, STEP_INDEX_PATH]);
+    // Home Farm's lesson texts (its lesson.md files) come with it: its own file and the index.
+    expect(first.changed).toEqual([INDEX_PATH, CATALOG_PATH, REGISTRY_PATH, CHALLENGES_PATH, STEP_INDEX_PATH, "lib/content/lessons/home-farm.generated.json", "lib/content/lessons/index.generated.json"]);
     const index = read(root, INDEX_PATH);
     const catalog = read(root, CATALOG_PATH);
     const registry = read(root, REGISTRY_PATH);
@@ -277,7 +278,7 @@ describe("content:gen", () => {
     const bare = { PATH: "", HOME: process.env.HOME ?? "" };
     const generated = spawnSync(process.execPath, [GEN_SCRIPT, "--root", root], { encoding: "utf8", env: bare });
     expect(generated.status, generated.stderr).toBe(0);
-    expect(generated.stdout).toMatch(/content:gen: 5 files written/);
+    expect(generated.stdout).toMatch(/content:gen: 7 files written/);
 
     const fresh = spawnSync(process.execPath, [GEN_SCRIPT, "--root", root, "--check"], { encoding: "utf8", env: bare });
     expect(fresh.status, fresh.stderr).toBe(0);

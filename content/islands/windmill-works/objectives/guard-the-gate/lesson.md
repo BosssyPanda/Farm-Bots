@@ -18,7 +18,7 @@ You can now spot an attack. A guard goes further: it stops the bad input from do
 
 A **countermeasure** is a step that blocks or limits an attack. Some of the main ones:
 
-- **Input validation**: check every input before the program uses it. An **allow-list** says what is permitted (letters and digits only) and rejects everything else. A **block-list** says what is banned and lets the rest through. The allow-list is safer, because attackers are good at finding marks nobody thought to ban.
+- **Input validation**: check every input before the program uses it. An **allow-list**, also called a **whitelist**, says what is permitted (letters and digits only) and rejects everything else. A **block-list**, also called a **blacklist**, says what is banned and lets the rest through. The allow-list is safer, because attackers are good at finding marks nobody thought to ban.
 - **Output encoding**: change special characters so a page shows them as text instead of running them. A script tag turns into harmless words, because `<` becomes `&lt;`. This is called escaping.
 - **Password rules**: a minimum length and a mix of capital letters, small letters and digits make guessing harder.
 - **Multi-factor authentication**: a login needs two or more proofs, such as a password plus a code from a phone.
@@ -30,6 +30,10 @@ One line each for other defences:
 - A **firewall** filters traffic by rules; intrusion detection spots suspicious traffic and intrusion prevention blocks it.
 - **Email filtering** catches phishing and malware before a person sees them.
 - **Keeping software updated** closes known flaws.
+- A **content security policy** tells a browser which scripts a page may run. It blocks hidden scripts.
+- **DDoS mitigation tools** counter a DDoS attack: a flood of requests from many computers. They spot the flood and filter it out, so real users still get in.
+- **Regular security testing** finds weak spots before an attacker does. **Staff training** teaches people to spot phishing.
+- A wireless network can filter by **MAC** address, a number that names each device. A **whitelist** lets only listed devices join. A **blacklist** bans listed ones.
 
 ### Worked example
 

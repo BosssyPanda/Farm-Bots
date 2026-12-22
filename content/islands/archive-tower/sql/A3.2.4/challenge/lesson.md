@@ -4,6 +4,8 @@ A primary key names each row of a table, and its value is different in every row
 
 A helper works on many patches, and a patch has many helpers. A link table, `shift`, links them: each row is 1 helper on 1 patch on 1 day, so `shift` holds 2 foreign keys.
 
+A **composite key** joins 2 or more columns into 1 primary key. A **concatenated key** is another name for it. A link table can use its foreign keys as its key. Here `shift` has its own `id`, but `helper_id`, `patch_id` and `day` together would also find exactly 1 row: `PRIMARY KEY (helper_id, patch_id, day)`.
+
 Build 2 new tables and add 2 rows:
 
 1. `helper`: `id` is the key, `name` is text.

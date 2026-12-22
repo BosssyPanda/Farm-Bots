@@ -4,6 +4,6 @@
   "concept": "B2.3.3",
   "title": "The Loop Repeats",
   "wrapper": "strategy-body",
-  "goal": "Watch Bossy. The lines inside the braces run 3 times. See i count 0, 1, 2.",
+  "goal": "Watch Bossy. The lines inside the braces run 3 times. See i count 0, 1, 2. A loop whose test never turns false runs forever. That is an infinite loop. Make sure the loop moves toward its end.",
   "field": { "width": 5, "height": 1 }
 }

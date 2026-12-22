@@ -43,6 +43,9 @@ function sha256(bytes) {
   return createHash("sha256").update(bytes).digest("hex");
 }
 
+// The database content of Archive Tower: its file and the registry the game reads (lib/content/sql/).
+const SQL_PATHS = ["lib/content/sql/archive-tower.generated.json", "lib/content/sql/registry.generated.json"];
+
 describe("content:gen determinism", () => {
   it("generates byte-identical files from two copies of the repo's content written at different times", () => {
     const first = copyInputs("first");
@@ -52,7 +55,7 @@ describe("content:gen determinism", () => {
     // Plus one step body file per island that has lesson steps (Home Farm since the pilot landed on 2026-12-13).
     const stepBodies = Object.keys(renderStepBodies(loadContent(REPO_ROOT)));
     expect(stepBodies.length).toBeGreaterThan(0);
-    const outputs = [INDEX_PATH, CATALOG_PATH, REGISTRY_PATH, CHALLENGES_PATH, STEP_INDEX_PATH, ...stepBodies];
+    const outputs = [INDEX_PATH, CATALOG_PATH, REGISTRY_PATH, CHALLENGES_PATH, STEP_INDEX_PATH, ...stepBodies, ...SQL_PATHS];
     expect(generateContent({ root: first }).changed).toEqual(outputs);
     expect(generateContent({ root: second }).changed).toEqual(outputs);
     for (const rel of outputs) {

@@ -35,6 +35,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { checksClass, islandPackage, loadContent } from "./lib.mjs";
 import { browserStepClientBody } from "./browser-steps.mjs";
 import { sqlOutputs } from "./sql.mjs";
+import { lessonTexts } from "./lesson-text.mjs";
 import { SERVER_KINDS, stepCatalogEntry, stepClientBody, stepEnginePayload } from "./steps.mjs";
 
 export { loadContent };
@@ -48,6 +49,7 @@ export const CHALLENGES_PATH = "lib/content/challenges.generated.json";
 const CHALLENGE_HINTS = 3;
 export const STEP_INDEX_PATH = "engine/src/farmbots/content/StepIndex.java";
 export const STEP_BODIES_DIR = "lib/content/steps";
+export const LESSON_TEXT_DIR = "lib/content/lessons";
 export const API_DIR = "engine/src/farmbots/api";
 export const CROP_FILE = `${API_DIR}/Crop.java`;
 export const CATALOG_VERSION = 1;
@@ -470,6 +472,24 @@ export function renderStepBodies(content) {
   return files;
 }
 
+/**
+ * The long lesson texts for the lesson card's "Full lesson" tab: one file per island that has any (lib/content/lessons/<island>.generated.json:
+ * {island, lessons: {<IB code>: {title, blocks}}, tasks: {<objective id>: {title, blocks}}}, which the game loads only when a card opens) and index.generated.json ({lessons: {<IB code>: <island>}, tasks: {<objective id>: <island>}}),
+ * the small list that tells the card at once whether a topic has a text. scripts/content/lesson-text.mjs holds the block shapes.
+ */
+export function renderLessonTexts(root, content) {
+  const texts = lessonTexts(root, content.islands.map((island) => island.id));
+  const files = {};
+  const index = { lessons: {}, tasks: {} };
+  for (const [island, { lessons, tasks }] of Object.entries(texts)) {
+    files[`${LESSON_TEXT_DIR}/${island}.generated.json`] = renderCatalog({ island, lessons, tasks });
+    for (const code of Object.keys(lessons)) index.lessons[code] = island;
+    for (const id of Object.keys(tasks)) index.tasks[id] = island;
+  }
+  files[`${LESSON_TEXT_DIR}/index.generated.json`] = renderCatalog(index);
+  return files;
+}
+
 function sameText(file, text) {
   return existsSync(file) && readFileSync(file, "utf8") === text;
 }
@@ -499,6 +519,7 @@ export function generateContent({ root = ROOT, check = false } = {}) {
   const catalogHash = engineCatalogHash(catalog);
   const indexText = renderContentIndex(content, parseCropGrowTicks(root), catalogHash);
   const bodies = renderStepBodies(content);
+  const lessons = renderLessonTexts(root, content);
   const outputs = [
     [INDEX_PATH, indexText],
     [CATALOG_PATH, catalogText],
@@ -506,6 +527,7 @@ export function generateContent({ root = ROOT, check = false } = {}) {
     [CHALLENGES_PATH, renderCatalog(buildChallenges(catalog, content))],
     [STEP_INDEX_PATH, renderStepIndex(content)],
     ...Object.entries(bodies),
+    ...Object.entries(lessons),
     // SQL concepts live apart from the Java content (scripts/content/sql.mjs) and add only their own files.
     ...sqlOutputs(root),
   ];
@@ -516,6 +538,12 @@ export function generateContent({ root = ROOT, check = false } = {}) {
         .filter((name) => name.endsWith(".generated.json") && !(`${STEP_BODIES_DIR}/${name}` in bodies))
         .map((name) => `${STEP_BODIES_DIR}/${name}`)
     : [];
+  const lessonOrphans = existsSync(join(root, LESSON_TEXT_DIR))
+    ? readdirSync(join(root, LESSON_TEXT_DIR))
+        .filter((name) => name.endsWith(".generated.json") && !(`${LESSON_TEXT_DIR}/${name}` in lessons))
+        .map((name) => `${LESSON_TEXT_DIR}/${name}`)
+    : [];
+  orphans.push(...lessonOrphans);
   if (check) {
     const problems = [...stale.map(([rel]) => rel), ...orphans];
     if (problems.length > 0) throw new Error(problems.map((rel) => `content:gen: ${rel} is stale: run npm run content:gen`).join("\n"));

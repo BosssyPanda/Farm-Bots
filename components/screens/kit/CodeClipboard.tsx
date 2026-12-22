@@ -98,6 +98,7 @@ export function CodeClipboard(props: CodeClipboardProps): ReactElement {
   const openIndex = fileTabs === null ? -1 : fileTabs.tabs.findIndex((tab) => tab.name === fileTabs.active);
   const openTab = fileTabs === null ? undefined : fileTabs.tabs[openIndex];
   if (fileTabs !== null && openTab === undefined) throw new RangeError(`the open tab "${fileTabs.active}" is not one of the files`);
+  const tabbed = fileTabs !== null && sheet === null;
   const paper = editor ?? <CodeView code={code} label={fileName} marked={markedLines} />;
   const stack = useRef<HTMLDivElement | null>(null);
   const body = useRef<HTMLDivElement | null>(null);
@@ -144,11 +145,13 @@ export function CodeClipboard(props: CodeClipboardProps): ReactElement {
   return (
     <div className={cx(s.dock, folded && s["is-folded"])} onPointerEnter={reach} onFocus={reach}>
       <div ref={stack} className={s.stack} style={fit.shift > 0 ? ({ "--stack-shift": `${-fit.shift}px` } as CSSProperties) : undefined}>
-      <aside id={cardId} className={cx(s.card, s.glass)} aria-labelledby={titleId} inert={folded} data-kit-part="card" data-sheet={sheet === null ? undefined : "true"} data-tabs={fileTabs === null || sheet !== null ? undefined : fileTabs.skin}>
+      <aside id={cardId} className={cx(s.card, s.glass)} aria-labelledby={titleId} inert={folded} data-kit-part="card" data-sheet={sheet === null ? undefined : "true"} data-tabs={fileTabs === null || sheet !== null ? undefined : "paper"}>
         {fileTabs !== null && <div hidden={sheet !== null}><FileTabs {...fileTabs} panelId={panelId} idBase={`${cardId}-tab`} /></div>}
         <div className={s["card-head"]}>
           <span className={s["card-dot"]} aria-hidden="true" />
-          <h2 className={s["card-file"]} id={titleId}>{sheet === null ? fileName : sheet.title}</h2>
+          {/* With tabs the file's name stands only on its tab: the head keeps the arrow and Read only, the name stays for screen readers. */}
+          <h2 className={tabbed ? s["sr-only"] : s["card-file"]} id={titleId}>{sheet === null ? fileName : sheet.title}</h2>
+          {tabbed && <span className={s["card-gap"]} aria-hidden="true" />}
           {sheet === null && headNote !== null && <span className={s["head-note"]}>{headNote}</span>}
           {sheet === null && headNote === null && tag !== null && <span className={s.tag}>{tag}</span>}
           <button type="button" className={s["icon-btn"]} aria-expanded={!folded} aria-controls={cardId} aria-label={KIT_COPY.foldLabel} aria-keyshortcuts="C" onClick={() => onFoldChange(true)}>

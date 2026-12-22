@@ -1610,14 +1610,15 @@
 .stack { display: flex; flex-direction: column; max-height: 100%; }
 .stack .card { display: flex; flex-direction: column; min-height: 0; }
 .card-head { flex: none; }
+.card-gap { flex: 1; min-width: 0; }
 .card-body { flex: 0 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
 
 /* The challenge sign wraps like the lesson sign: 1, 2 or 3 lines, never an ellipsis; the sign grows down, and --sign-bottom moves the dock. */
 .chip-objective:not(.ticket-lesson) { height: auto; min-height: var(--pill-h); padding-top: 6px; padding-bottom: 6px; }
 .chip-objective:not(.ticket-lesson) .objective-text { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.3; overflow-wrap: anywhere; }
 
-/* ---- File tabs on the clipboard (founder pick: 1 tab per file). One markup, two looks: data-skin 1 = paper index tabs standing up from the
-   sheet's top edge, 2 = small wooden tabs on the board's upper edge. The strip sits under the clip, so the board gets 14 px more on top;
+/* ---- File tabs on the clipboard (founder pick: 1 tab per file). Paper index tabs standing up from the sheet's top edge (founder pick 2026-12-22); the open
+   file is one piece with its tab, and the file's name stands only on the tab (the head keeps Read only and the arrow). The strip sits under the clip, so the board gets 14 px more on top;
    rows wrap when the files do not fit one row (a challenge can have 9). A file that cannot be changed has a padlock, a dashed outline
    and a greyer sheet. Palette: paper #FAF4E6, ink #2B1D14, wood #8D5C36, yellow #FFD27A. ---- */
 .card[data-tabs] { padding-top: 40px; }
@@ -1626,18 +1627,12 @@
 .file-tab-name { overflow: hidden; text-overflow: ellipsis; }
 .file-tab svg { flex: none; }
 
-.file-tabs[data-skin='1'] { gap: 4px 3px; margin-bottom: -2px; }
-.file-tabs[data-skin='1'] .file-tab { min-height: calc(25px * var(--ts)); background: #E4D6B8; border: 2px solid #2B1D14; border-radius: 6px 6px 0 0; }
-.file-tabs[data-skin='1'] .file-tab:hover { background: #EFE3C8; }
-.file-tabs[data-skin='1'] .file-tab[aria-selected='true'] { min-height: calc(29px * var(--ts)); background: #FAF4E6; border-bottom-color: #FAF4E6; box-shadow: inset 0 4px 0 #FFD27A; }
-.file-tabs[data-skin='1'] .file-tab[data-readonly='true'] { color: #5F5040; border-top-style: dashed; border-left-style: dashed; border-right-style: dashed; }
+.file-tabs { gap: 4px 3px; margin-bottom: -2px; }
+.file-tabs .file-tab { min-height: calc(25px * var(--ts)); background: #E4D6B8; border: 2px solid #2B1D14; border-radius: 6px 6px 0 0; }
+.file-tabs .file-tab:hover { background: #EFE3C8; }
+.file-tabs .file-tab[aria-selected='true'] { min-height: calc(29px * var(--ts)); background: #FAF4E6; border-bottom-color: #FAF4E6; box-shadow: inset 0 4px 0 #FFD27A; }
+.file-tabs .file-tab[data-readonly='true'] { color: #5F5040; border-top-style: dashed; border-left-style: dashed; border-right-style: dashed; }
 
-.file-tabs[data-skin='2'] { gap: 8px 6px; margin-bottom: 9px; }
-.file-tabs[data-skin='2'] .file-tab { min-height: calc(26px * var(--ts)); background: #8D5C36; color: #FFF6E3; text-shadow: 0 2px 0 rgba(43, 29, 20, 0.6); border: 2px solid #2B1D14; border-radius: 5px; box-shadow: 0 3px 0 #2B1D14, inset 0 2px 0 rgba(255, 255, 255, 0.2); }
-.file-tabs[data-skin='2'] .file-tab:hover { background: #96633A; }
-.file-tabs[data-skin='2'] .file-tab[aria-selected='true'] { background: #FFD27A; color: #2B1D14; text-shadow: none; transform: translateY(2px); box-shadow: 0 1px 0 #2B1D14, inset 0 2px 0 rgba(255, 255, 255, 0.35); }
-.file-tabs[data-skin='2'] .file-tab[data-readonly='true'] { background: #6F6256; border-style: dashed; }
-.file-tabs[data-skin='2'] .file-tab[data-readonly='true'][aria-selected='true'] { background: #FFD27A; }
 
 .file-panel { display: block; }
 .file-panel[data-readonly='true'] .code-wrap { background-color: #EFE7D3; }

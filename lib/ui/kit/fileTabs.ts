@@ -1,7 +1,7 @@
 /**
  * The clipboard's file tabs (founder pick: one tab per file, with its file name). Pure rules shared by the challenge screen and the
- * lesson screen: which tab opens first, which tab a compile error opens, what the tab list holds and which of the two looks a
- * development page draws (?tabs=1 paper index tabs, ?tabs=2 small wooden tabs; 1 is the default; production never reads it).
+ * lesson screen: which tab opens first, which tab a compile error opens and what the tab list holds. The look is the founder's
+ * pick (2026-12-22): paper index tabs.
  */
 import type { PlayerFile } from "@/fixtures/engine/first-pass/types";
 
@@ -10,14 +10,6 @@ export interface FileTab {
   readonly name: string;
   readonly readOnly: boolean;
 }
-
-/** The two looks the founder picks from (design pictures only). */
-export type TabsSkin = 1 | 2;
-
-export const DEFAULT_TABS_SKIN: TabsSkin = 1;
-
-/** The query parameter that picks the look on a development page. */
-export const TABS_PARAM = "tabs";
 
 /** The tab list of a file list, in file order. */
 export function tabsOf(files: readonly { readonly name: string; readonly readOnly?: boolean }[]): readonly FileTab[] {
@@ -42,10 +34,4 @@ export function errorTab(files: readonly { readonly name: string }[], markedFile
   if (markedFile !== null && names.has(markedFile)) return markedFile;
   for (const file of diagnosticFiles) if (file !== null && names.has(file)) return file;
   return null;
-}
-
-/** `?tabs=` as a development page reads it: "2" is the wooden tabs, anything else the default. */
-export function skinFromSearch(search: string, development: boolean): TabsSkin {
-  if (!development) return DEFAULT_TABS_SKIN;
-  return new URLSearchParams(search).get(TABS_PARAM) === "2" ? 2 : DEFAULT_TABS_SKIN;
 }

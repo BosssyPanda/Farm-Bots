@@ -53,6 +53,8 @@ export interface BlockyRuntime {
   looks(input: LooksInput): void;
   /** A tween or a scheduled callback is still to run (islandFrames.ts): the frame loop keeps going until it has. */
   readonly animating: boolean;
+  /** The island's stage still has motion to play for the run on show (islandScene.ts IslandStage.busy). */
+  readonly stageBusy: boolean;
   /** The first view: the sample's glide-in, or the hero pose at once (reduced motion, pictures). */
   openView(instant: boolean): void;
   pose(name: PoseName): boolean;
@@ -230,6 +232,9 @@ function runtimeHandle(parts: RuntimeParts): BlockyRuntime {
     },
     get animating() {
       return hasLiveWork(ctx.tweens, ctx.timeline) || parts.replay.busy || parts.looks.busy;
+    },
+    get stageBusy() {
+      return parts.replay.busy;
     },
     get demoRunning() {
       return ctx.demo?.running ?? false;

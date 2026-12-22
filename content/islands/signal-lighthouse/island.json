@@ -10,6 +10,7 @@
     "signal-codes",
     "signal-lamp",
     "truth-board",
-    "wire-it-up"
+    "wire-it-up",
+    "tiny-processor"
   ]
 }

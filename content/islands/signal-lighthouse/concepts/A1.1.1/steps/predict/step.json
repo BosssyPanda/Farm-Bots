@@ -1,0 +1,62 @@
+{
+  "id": "A1.1.1/predict",
+  "kind": "predict",
+  "concept": "A1.1.1",
+  "title": "Run the Program",
+  "wrapper": "none",
+  "goal": "The method runProgram makes the ALU do each instruction in turn. The farm calls it with operations {0, 1, 0, 1} and values {6, 2, 3, 5}.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "runProgram",
+    "params": [
+      "int[]",
+      "int[]"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        0,
+        1,
+        0,
+        1
+      ],
+      [
+        6,
+        2,
+        3,
+        5
+      ]
+    ]
+  },
+  "question": {
+    "text": "What does runProgram return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "10",
+        "value": 10,
+        "slip": "You added every value. Operation 1 means subtract, so check the operations list for each value."
+      },
+      {
+        "text": "-2",
+        "value": -2,
+        "slip": "You swapped the operations. In alu, operation 0 adds and operation 1 subtracts."
+      },
+      {
+        "text": "7",
+        "value": 7,
+        "slip": "7 is the result after 3 instructions. The loop in runProgram runs all 4, one for each operation."
+      },
+      {
+        "text": "2",
+        "value": 2
+      }
+    ]
+  }
+}

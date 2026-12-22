@@ -1,0 +1,73 @@
+{
+  "id": "A1.1.1/fill",
+  "kind": "fill",
+  "concept": "A1.1.1",
+  "title": "Wire the Parts",
+  "wrapper": "none",
+  "goal": "The method runProgram runs 1 instruction at a time. Fill the blanks: where the loop stops, what the ALU receives from the accumulator and what the method returns.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "runProgram",
+    "params": [
+      "int[]",
+      "int[]"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        0,
+        1,
+        0,
+        1
+      ],
+      [
+        6,
+        2,
+        3,
+        5
+      ]
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "operations.length",
+        "values.length"
+      ],
+      "wrong": [
+        {
+          "form": "operations",
+          "reason": "operations is the whole list. The loop needs a number: how many instructions the program has."
+        }
+      ],
+      "otherwise": "The loop must visit every instruction. Use the length of a list."
+    },
+    {
+      "accepted": [
+        "ac"
+      ],
+      "wrong": [
+        {
+          "form": "0",
+          "reason": "0 forgets the earlier results. The ALU needs what the accumulator holds now."
+        }
+      ],
+      "otherwise": "The ALU needs the result so far. Type the name of the accumulator."
+    },
+    {
+      "accepted": [
+        "ac"
+      ],
+      "wrong": [
+        {
+          "form": "pc",
+          "reason": "pc is the place of the next instruction. The method returns the accumulator, which holds the result."
+        }
+      ],
+      "otherwise": "Return the register that holds the result of the program."
+    }
+  ]
+}

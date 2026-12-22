@@ -1,0 +1,46 @@
+{
+  "id": "A1.1.1/tweak",
+  "kind": "tweak",
+  "concept": "A1.1.1",
+  "title": "Empty Accumulator",
+  "wrapper": "none",
+  "goal": "The method runProgram returns the result of a short program. The result is 1 too big, because the accumulator ac starts with the wrong number. Change 1 number.",
+  "hints": [
+    "Look at the line that creates ac. What should the accumulator hold before the first instruction runs?"
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "runProgram",
+      "params": [
+        "int[]",
+        "int[]"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int[]",
+          "length": 6,
+          "min": 0,
+          "max": 1
+        },
+        {
+          "kind": "int[]",
+          "length": 6,
+          "min": 0,
+          "max": 9
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  }
+}

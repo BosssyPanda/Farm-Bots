@@ -1,6 +1,7 @@
 {
   "id": "mine-the-cube",
   "title": "Mine the Cube",
+  "goal": "Slice and roll up sales, then find odd values.",
   "ib": {
     "primary": "A3.4.3",
     "subskills": [

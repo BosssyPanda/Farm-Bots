@@ -6,7 +6,7 @@ The observatory trains programs in 3 ways. The farm gives you the training data 
 - countGroups: the values come in order, smallest first. It returns how many groups there are. The first value starts the first group. Each value more than maxJump above the value before it starts a new group.
 - bestAction: action[i] is the action tried in trial i and reward[i] is the reward it earned. The actions are numbered from 0 up to actions minus 1. It returns the action with the largest total reward.
 
-Example: size {2, 6, 9}, label {0, 1, 2} and new size 7. The closest example is size 6, so labelOf returns 1. For the values {1, 2, 3, 10, 11, 20} and maxJump 3, countGroups returns 3. For action {0, 1, 2, 0, 1, 2}, reward {1, 4, 2, 3, 5, 0} and 3 actions, the totals are 4, 9 and 2, so bestAction returns 1.
+Example: size {2, 6, 9}, label {0, 1, 2} and new size 7. The closest example is size 6, so labelOf returns 1. For the values {1, 2, 3, 10, 11, 20} and maxJump 3, countGroups returns 3. For action {0, 1, 2, 0, 1, 2}, reward {1, 4, 2, 3, 5, 0} and 3 actions, the totals are 4, 9 and 2. So bestAction returns 1.
 
 In every test, 1 example alone is closest and 1 action alone is best. No jump is exactly maxJump. The starter returns 0 from all 3 methods.
 

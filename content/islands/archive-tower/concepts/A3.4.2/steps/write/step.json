@@ -2,7 +2,7 @@
   "id": "A3.4.2/write",
   "kind": "write",
   "concept": "A3.4.2",
-  "title": "Total Up to a Day",
+  "title": "Running Total",
   "wrapper": "none",
   "goal": "The method totalUpTo returns the total sales from day 0 up to and including day. Write 3 lines at most: add the values to total, 1 day at a time.",
   "hints": [

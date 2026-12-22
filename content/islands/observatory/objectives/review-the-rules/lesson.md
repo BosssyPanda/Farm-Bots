@@ -32,7 +32,7 @@ To **discuss** is to give a balanced review. It has arguments for and against, f
 
 ### Worked example
 
-The 3 methods count the years to a review, find technologies that touch many people and measure the gap in access.
+The 3 methods count the years to a review, find widely used technologies and measure the gap in access.
 
 ```java
 public class Example {

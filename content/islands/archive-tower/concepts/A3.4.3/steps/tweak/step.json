@@ -2,7 +2,7 @@
   "id": "A3.4.3/tweak",
   "kind": "tweak",
   "concept": "A3.4.3",
-  "title": "Roll Up From the Start",
+  "title": "Roll Up Every Month",
   "wrapper": "none",
   "goal": "The method rollUp totals 1 shop across all months, but it skips the first month. Change 1 number so that every month is added.",
   "hints": [

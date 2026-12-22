@@ -7,7 +7,7 @@
   "goal": "The method modelFor returns the database type for a job. Write 3 lines at most: when the job is hosted or rented, set model to \"cloud\".",
   "hints": [
     "The type is chosen by a test on the job. The tests above show how a job is compared with a word.",
-    "Use if with equals, as the lines above do. Two jobs lead to cloud, so join the 2 tests with ||.",
+    "Use if with equals, as the lines above do. 2 jobs lead to cloud, so join the 2 tests with ||.",
     "if (job.equals(\"hosted\") ________ job.equals(\"rented\")) {\n    model = \"cloud\";\n}"
   ],
   "features": [],

@@ -4,7 +4,7 @@
   "concept": "A3.4.3",
   "title": "Cut the Cube",
   "wrapper": "none",
-  "goal": "The method slice works on a table of 3 shops and 3 months: {{3, 1, 4}, {2, 5, 1}, {6, 2, 7}}. The farm calls slice with month 2.",
+  "goal": "The method slice works on this table, with 1 inner list for each shop and 1 place for each month: {{3, 1, 4}, {2, 5, 1}, {6, 2, 7}}. The farm calls it with month 2.",
   "field": {
     "width": 5,
     "height": 1

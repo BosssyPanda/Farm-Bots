@@ -1,6 +1,7 @@
 {
   "id": "warehouse-load",
   "title": "Load the Warehouse",
+  "goal": "Load new sales without editing the old ones.",
   "ib": {
     "primary": "A3.4.2",
     "subskills": [

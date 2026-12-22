@@ -1,6 +1,7 @@
 {
   "id": "pick-the-hardware",
   "title": "Pick the Hardware",
+  "goal": "Pick the cheapest device that is fast enough.",
   "ib": {
     "primary": "A4.1.2",
     "subskills": [

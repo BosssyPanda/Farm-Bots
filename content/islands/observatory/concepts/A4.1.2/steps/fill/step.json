@@ -4,7 +4,7 @@
   "concept": "A4.1.2",
   "title": "Round Up the Work",
   "wrapper": "none",
-  "goal": "The method roundsNeeded returns how many rounds a job needs. A part round still takes a whole round. Fill the blanks: the test, the sign and the value to return.",
+  "goal": "The method roundsNeeded returns how many rounds a job needs. A part round still takes a whole round. Fill the blanks: the sign for the remainder, the sign that adds and the value to return.",
   "field": {
     "width": 5,
     "height": 1

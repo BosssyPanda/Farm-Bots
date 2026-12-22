@@ -1,6 +1,7 @@
 {
   "id": "split-the-ledger",
   "title": "Split the Ledger",
+  "goal": "Spread the ledger over nodes and keep it safe.",
   "ib": {
     "primary": "A3.4.4",
     "subskills": [

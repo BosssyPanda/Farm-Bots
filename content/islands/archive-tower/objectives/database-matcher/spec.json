@@ -1,6 +1,7 @@
 {
   "id": "database-matcher",
   "title": "Match the Database",
+  "goal": "Match each job to its database type.",
   "ib": {
     "primary": "A3.4.1",
     "subskills": [

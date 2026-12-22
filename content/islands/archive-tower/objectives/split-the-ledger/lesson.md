@@ -7,7 +7,7 @@ The tower's ledger of accounts is too big for 1 computer. It is split over sever
 - transfer: moves amount from account from to account to in the list balance. When the account from holds less than amount, it returns false and changes nothing. Otherwise it moves all of the amount and returns true.
 - globalTotal: node[n] is the list of values stored on node n. It returns the total of the values on all nodes.
 
-Example: with 3 nodes, key 7 lives on node 1 and its copy on node 2. Key 5 lives on node 2 and its copy on node 0. With the balances {8, 3, 4}, transfer from 0 to 1 with amount 5 returns true and leaves {3, 8, 4}. With amount 9 it returns false and leaves {8, 3, 4}. For node {{1, 2}, {}, {4}} globalTotal returns 7.
+Example: with 3 nodes, key 7 lives on node 1 and its copy on node 2. Key 5 lives on node 2 and its copy on node 0. With the balances {8, 3, 4}, transfer from 0 to 1 with amount 5 returns true. It leaves {3, 8, 4}. With amount 9 it returns false and leaves {8, 3, 4}. For node {{1, 2}, {}, {4}} globalTotal returns 7.
 
 Every test has at least 2 nodes. The accounts from and to are always different, and no transfer asks for exactly what the account holds. The starter returns 0 or false.
 

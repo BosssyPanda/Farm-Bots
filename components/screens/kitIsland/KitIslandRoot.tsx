@@ -19,6 +19,8 @@ import { useSaveProgress, useSaveSnapshot } from "@/lib/ui/saveHooks";
 import { saveGate } from "@/lib/ui/saveStatus";
 import { challengeIdOf, keepView, viewOf, type IslandView } from "@/lib/ui/kit/place";
 import { preloadIslandWorld } from "@/components/world/stage/preloadIslandWorld";
+import type { ExplainCard } from "@/lib/ui/explainCards";
+import { ExplainCardsProvider } from "@/lib/ui/explainCardsContext";
 import { useIslandIntro } from "./IslandIntro";
 import { KitIslandScreen, type KitIslandScreenProps } from "./KitIslandScreen";
 import { passedChallenges } from "./useOpenChallenge";
@@ -30,6 +32,8 @@ export interface KitIslandRootProps extends KitIslandScreenProps {
   /** The island's lessons by concept code; empty when the island has none. */
   readonly lessons: Readonly<Record<string, Lesson>>;
   readonly stepParam: string | null;
+  /** The island's "Bossy explains" cards by concept code (lib/ui/islandCards.ts); empty when the page hands over none. */
+  readonly cards?: Readonly<Record<string, ExplainCard>>;
 }
 
 type View = IslandView;
@@ -53,7 +57,15 @@ function returnView(islandId: string, lessons: Readonly<Record<string, Lesson>>,
   return { kind: "challenges", target: challengeIdOf(islandId, challenges.map((challenge) => challenge.id)) ?? kept.target };
 }
 
-export function KitIslandRoot({ lessons, stepParam, ...screen }: KitIslandRootProps): ReactElement {
+export function KitIslandRoot({ cards = {}, ...rest }: KitIslandRootProps): ReactElement {
+  return (
+    <ExplainCardsProvider cards={cards}>
+      <KitIslandView {...rest} />
+    </ExplainCardsProvider>
+  );
+}
+
+function KitIslandView({ lessons, stepParam, ...screen }: Omit<KitIslandRootProps, "cards">): ReactElement {
   const snapshot = useSaveSnapshot();
   const gate = saveGate(snapshot);
   const progress = useSaveProgress();

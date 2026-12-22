@@ -19,7 +19,6 @@ import { kitChallenges } from "@/lib/ui/kitChallenges";
 import { kitFontVariable } from "@/lib/ui/kitFont";
 import type { RunKitKind } from "@/lib/ui/run/runKit";
 import type { Lesson } from "@/lib/ui/lessonSteps";
-import { ExplainCardsProvider } from "@/lib/ui/explainCardsContext";
 import type { ExplainCard } from "@/lib/ui/explainCards";
 import { KitIslandRoot } from "./KitIslandRoot";
 
@@ -55,16 +54,15 @@ export function KitIslandPage({ island, kitKind, lessons = {}, cards = {}, chall
   return (
     <AppShell world topBar={false} worldInsets="screen" arrangement={arrangement}>
       <div className={kitFontVariable}>
-        <ExplainCardsProvider cards={cards}>
-          <KitIslandRoot
-            lessons={lessons}
-            stepParam={stepParam}
-            island={{ id: island.id, name: island.name, order: island.order }}
-            challenges={challenges}
-            challengeParam={challengeParam}
-            kitKind={kitKind}
-          />
-        </ExplainCardsProvider>
+        <KitIslandRoot
+          lessons={lessons}
+          cards={cards}
+          stepParam={stepParam}
+          island={{ id: island.id, name: island.name, order: island.order }}
+          challenges={challenges}
+          challengeParam={challengeParam}
+          kitKind={kitKind}
+        />
       </div>
     </AppShell>
   );

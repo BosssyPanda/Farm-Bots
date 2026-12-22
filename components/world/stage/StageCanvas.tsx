@@ -22,7 +22,7 @@ import type { ReplayRun } from "@/lib/sim/types";
 import type { CameraRequest } from "@/lib/stores/cockpit";
 import type { SkyValues } from "@/lib/stores/sky";
 import type { WorldInsets } from "./insets";
-import { BLOCKY_CANVAS } from "@/components/world/host/blockyCanvas";
+import { useBlockyMaxDpr } from "@/components/world/host/useBlockyQuality";
 import { LazyBlockyContents, LazyIslandContents, LazyMapContents } from "./lazyContents";
 import {
   useStageCameraRequest,
@@ -197,6 +197,7 @@ function regionProps(stage: StageState, label: string): RegionProps {
  */
 export function StageCanvas({ view }: StageCanvasProps): ReactElement {
   const stage = useStageState(view);
+  const blockyMaxDpr = useBlockyMaxDpr();
   const { islandId, webgl, replay, insets } = stage;
   const label = islandId === null ? S.mapLabel : islandSceneLabel(getIsland(islandId).name);
   const fallback =
@@ -213,7 +214,7 @@ export function StageCanvas({ view }: StageCanvasProps): ReactElement {
         <WorldCanvas
           activity={stage.activity}
           reducedMotion={stage.reducedMotion}
-          maxDpr={stage.look === "blocky" ? BLOCKY_CANVAS.maxDpr : undefined}
+          maxDpr={stage.look === "blocky" ? blockyMaxDpr : undefined}
           label={islandId === null ? label : undefined}
           whenLost={fallback}
         >

@@ -63,7 +63,9 @@ export function GovernorDriver({ activity, reducedMotion, onScreen, contextLost 
     const tick = (): void => {
       request = requestAnimationFrame(tick);
       const now = current();
-      if (!frameDue(decideFrameRate(inputFor(now, shown, props)))) return;
+      const due = frameDue(decideFrameRate(inputFor(now, shown, props)));
+      activity.beat(due, performance.now());
+      if (!due) return;
       shown = now;
       invalidate();
       // R3F's demand loop stops after a render that leaves no frames, and an invalidate from outside its loop
@@ -73,7 +75,10 @@ export function GovernorDriver({ activity, reducedMotion, onScreen, contextLost 
       get().internal.frames = 2;
     };
     request = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(request);
+    return () => {
+      cancelAnimationFrame(request);
+      activity.beat(false, performance.now());
+    };
   }, [activity, contextLost, get, invalidate, onScreen, reducedMotion]);
   return null;
 }

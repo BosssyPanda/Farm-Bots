@@ -5,6 +5,9 @@
  */
 import type { PoseName } from "@/components/world/blocky/shared/camera.mjs";
 import type { BlockyRuntime } from "@/components/world/host/blockyRuntime";
+import type { SceneActivity } from "@/components/world/scene/sceneBridge";
+import { setTuning, type RenderSettings } from "@/components/world/host/qualitySettings";
+import { lowerDetectedTier, selectEffectiveTier, setQualityOverride, useQualityStore, type QualityTier } from "@/lib/stores/quality";
 import type { BufferGeometry, Camera, Object3D, Scene, WebGLRenderer } from "three";
 import { Frustum, Matrix4 } from "three";
 
@@ -38,6 +41,20 @@ export interface BlockyDevHooks {
   readonly runs: DevRunHooks;
   /** Draw calls and triangles of each of `frames` consecutive drawn frames (shadow pass and post-processing included). */
   renderStats(frames?: number): Promise<RenderStats>;
+  /** The island's scene, for measuring what a part of it costs (hide it, measure, show it). */
+  readonly scene: Scene;
+  /** The tier on show (store). `setTier` picks one like the Settings override; null hands it back to the frame watch. */
+  tier(): QualityTier;
+  setTier(tier: QualityTier | null): void;
+  /** One step down, as the frame watch takes it. */
+  stepDown(): QualityTier | null;
+  /** Overrides single switches of the tier (qualitySettings.ts) for measuring one at a time; null clears. */
+  tune(patch: Partial<RenderSettings> | null): void;
+  /**
+   * Milliseconds per frame over `frames` frames drawn back to back, the world's own tick included, with the
+   * graphics card waited for at the end, so the number is the real cost of a frame and not the display's refresh.
+   */
+  frameCost(frames?: number): { readonly cpuMs: number; readonly totalMs: number };
   /** Who draws: visible, in-frustum drawables grouped by their top-level owner, with calls and triangles for the colour and the shadow pass. */
   sceneReport(): ReadonlyArray<SceneReportRow>;
 }
@@ -77,10 +94,30 @@ function afterFrames(count: number): Promise<void> {
   });
 }
 
-export function createBlockyDevHooks(runtime: BlockyRuntime, onReserve: (px: number) => void, invalidate: (frames?: number) => void, runs: DevRunHooks, gl: WebGLRenderer, scene: Scene, camera: Camera): BlockyDevHooks {
+export function createBlockyDevHooks(runtime: BlockyRuntime, onReserve: (px: number) => void, invalidate: (frames?: number) => void, runs: DevRunHooks, gl: WebGLRenderer, scene: Scene, camera: Camera, activity: SceneActivity): BlockyDevHooks {
   return {
     ready: true,
     runs,
+    scene,
+    tier: () => selectEffectiveTier(useQualityStore.getState()),
+    setTier: (tier) => setQualityOverride(tier),
+    stepDown: lowerDetectedTier,
+    tune: setTuning,
+    frameCost(frames = 30) {
+      const paint = activity.painter();
+      if (paint === null) throw new Error("the island is not drawn yet");
+      const context = gl.getContext();
+      const pixel = new Uint8Array(4);
+      const start = performance.now();
+      for (let k = 0; k < frames; k += 1) {
+        runtime.tick(1 / 60);
+        paint(1 / 60);
+      }
+      const submitted = performance.now();
+      context.readPixels(0, 0, 1, 1, context.RGBA, context.UNSIGNED_BYTE, pixel);
+      const done = performance.now();
+      return { cpuMs: (submitted - start) / frames, totalMs: (done - start) / frames };
+    },
     sceneReport() {
       return reportOf(scene, camera);
     },

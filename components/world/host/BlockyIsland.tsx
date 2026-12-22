@@ -6,7 +6,7 @@ import { NoToneMapping, PerspectiveCamera } from "three";
 import type { SceneActivity } from "@/components/world/scene/sceneBridge";
 import type { PlotSize } from "@/lib/sim/types";
 import { BLOCKY_CANVAS } from "./blockyCanvas";
-import { createBlockyComposer, type BlockyComposer } from "./blockyComposer";
+import { createBlockyComposer, type BlockyComposer, type ComposerOptions } from "./blockyComposer";
 import { buildBlockyRuntime, type BlockyRuntime, type BlockyThree, type RuntimeStart } from "./blockyRuntime";
 import type { ReplayClock } from "./replayDriver";
 import type { IslandPayload } from "./islandPayload";
@@ -18,6 +18,8 @@ import type { CameraRequest } from "@/lib/stores/cockpit";
 import type { SkyValues } from "@/lib/stores/sky";
 import { winDue } from "./blockyVictory";
 import { useIslandFrames } from "./islandFrames";
+import { useFrameWatch, useRenderSettings } from "./useBlockyQuality";
+import type { RenderSettings } from "./qualitySettings";
 
 /** main.js: a frame advances at most 50 ms, so a stalled tab does not jump the world. */
 const MAX_STEP_SECONDS = 0.05;
@@ -114,22 +116,23 @@ function useInputWake(): void {
   }, [gl, invalidate]);
 }
 
-/** The composer for this canvas and camera, sized with the canvas and its pixel ratio, disposed with the island. */
-function useComposer(camera: PerspectiveCamera): RefObject<BlockyComposer | null> {
+/** The composer for this canvas and camera, sized with the canvas and its pixel ratio, disposed with the island; made again when the tier changes its passes. */
+function useComposer(camera: PerspectiveCamera, { bloomLevels, fxaa }: ComposerOptions): RefObject<BlockyComposer | null> {
   const gl = useThree((state) => state.gl);
   const scene = useThree((state) => state.scene);
   const size = useThree((state) => state.size);
   const dpr = useThree((state) => state.viewport.dpr);
   const composer = useRef<BlockyComposer | null>(null);
   useEffect(() => {
-    const made = createBlockyComposer(gl, scene, camera);
+    const made = createBlockyComposer(gl, scene, camera, { bloomLevels, fxaa });
     composer.current = made;
     return () => {
       made.dispose();
       composer.current = null;
     };
-  }, [gl, scene, camera]);
-  useEffect(() => composer.current?.setSize(size.width, size.height), [size.width, size.height, dpr]);
+  }, [gl, scene, camera, bloomLevels, fxaa]);
+  // Runs after the effect above in the same commit, so a composer made for a new tier is sized at once.
+  useEffect(() => composer.current?.setSize(size.width, size.height), [size.width, size.height, dpr, bloomLevels, fxaa]);
   return composer;
 }
 
@@ -152,21 +155,33 @@ function useRuntime(islandId: string, camera: PerspectiveCamera, start: RuntimeS
   return lease.status === "ready" ? lease.world : null;
 }
 
-/** Draws through the composer in place of the stage's plain render, refreshing shadows every other frame. */
-function useBlockyPainter(runtime: BlockyRuntime | null, activity: SceneActivity, composer: RefObject<BlockyComposer | null>): void {
+/**
+ * Draws through the composer in place of the stage's plain render, refreshing shadows every `shadowEvery`
+ * frames (every other frame on high), and at once when the shadow map was made again at another size.
+ */
+function useBlockyPainter(runtime: BlockyRuntime | null, activity: SceneActivity, composer: RefObject<BlockyComposer | null>, settings: RenderSettings): void {
   const gl = useThree((state) => state.gl);
+  const { shadowEvery, shadowSize } = settings;
+  const remade = useRef(true);
+  useEffect(() => {
+    if (runtime === null) return undefined;
+    runtime.env.setShadowSize(shadowSize);
+    remade.current = true;
+    return undefined;
+  }, [runtime, shadowSize]);
   useEffect(() => {
     if (runtime === null) return undefined;
     activity.setPainter((delta) => {
       const target = composer.current;
       if (target === null) return;
-      gl.shadowMap.needsUpdate = runtime.time.frame % 2 === 0;
+      gl.shadowMap.needsUpdate = remade.current || runtime.time.frame % shadowEvery === 0;
+      remade.current = false;
       gl.info.reset();
       target.applyNight(runtime.env.env.night);
       target.render(delta);
     });
     return () => activity.setPainter(null);
-  }, [runtime, activity, composer, gl]);
+  }, [runtime, activity, composer, gl, shadowEvery]);
 }
 
 /** Frames hold until the island is built; then smoke, water and petals ask for ambient frames unless held still. */
@@ -208,9 +223,11 @@ export function BlockyIsland(props: BlockyIslandProps): null {
   const camera = useBlockyCamera();
   useBlockyRenderer();
   useInputWake();
-  const composer = useComposer(camera);
+  const { settings } = useRenderSettings();
+  const composer = useComposer(camera, settings);
   const runtime = useRuntime(islandId, camera, { plot, instantView, fieldView }, reducedMotion);
-  useBlockyPainter(runtime, activity, composer);
+  useBlockyPainter(runtime, activity, composer, settings);
+  useFrameWatch(runtime, activity);
   useActivitySignals(runtime, activity, !reducedMotion && !frozen);
   useRuntimeCallbacks(runtime, onRuntime, onReady);
   useEffect(() => runtime?.rig.resize(size.width, size.height), [runtime, size.width, size.height]);

@@ -35,7 +35,16 @@ export interface BlockyComposer {
   dispose(): void;
 }
 
-export function createBlockyComposer(renderer: WebGLRenderer, scene: Scene, camera: Camera): BlockyComposer {
+/** The passes a quality tier keeps (qualitySettings.ts); the tone mapping, colour grade, vignette and grain always stay. */
+export interface ComposerOptions {
+  /** Bloom's blur levels; 0 leaves the glow out. */
+  readonly bloomLevels: number;
+  readonly fxaa: boolean;
+}
+
+export const FULL_COMPOSER: ComposerOptions = Object.freeze({ bloomLevels: BLOOM.levels, fxaa: true });
+
+export function createBlockyComposer(renderer: WebGLRenderer, scene: Scene, camera: Camera, options: ComposerOptions = FULL_COMPOSER): BlockyComposer {
   const composer = new EffectComposer(renderer, { frameBufferType: HalfFloatType, multisampling: 0 });
   composer.addPass(new RenderPass(scene, camera));
   const saturation = new HueSaturationEffect({ saturation: SATURATION.day });
@@ -44,7 +53,7 @@ export function createBlockyComposer(renderer: WebGLRenderer, scene: Scene, came
   composer.addPass(
     new EffectPass(
       camera,
-      new BloomEffect(BLOOM),
+      ...(options.bloomLevels > 0 ? [new BloomEffect({ ...BLOOM, levels: options.bloomLevels })] : []),
       new ToneMappingEffect({ mode: ToneMappingMode.AGX }),
       saturation,
       new BrightnessContrastEffect(CONTRAST),
@@ -52,7 +61,7 @@ export function createBlockyComposer(renderer: WebGLRenderer, scene: Scene, came
       grain,
     ),
   );
-  composer.addPass(new EffectPass(camera, new FXAAEffect()));
+  if (options.fxaa) composer.addPass(new EffectPass(camera, new FXAAEffect()));
   return {
     render: (delta) => composer.render(delta),
     setSize: (width, height) => composer.setSize(width, height),

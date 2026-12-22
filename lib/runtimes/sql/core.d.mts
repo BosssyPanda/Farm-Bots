@@ -52,8 +52,10 @@ export interface ScreenState {
 export type SqlRequest =
   | { kind: "run"; mode?: SqlMode; setup: string[]; query: string }
   | { kind: "grade"; mode?: SqlMode; setup: string[]; variants: string[][]; reference: string; orderBy?: OrderKey[]; query: string };
+/** By table: the rows (numbers from 0, in the table's own order) the result was made from; null when it cannot be told. Read mode only. */
+export type SqlUsedRows = Readonly<Record<string, ReadonlyArray<number>>>;
 export type SqlResponse =
   | { ok: false; error: SqlProblem }
-  | { ok: true; columns: string[]; rows: SqlValue[][]; rowCount: number; notes?: string[]; state?: ScreenState }
-  | { ok: true; passed: boolean; cases: { passed: number; total: number }; shown: { columns: string[]; rows: SqlValue[][]; rowCount: number } | null; failure: { case: string; code: string; message: string } | null; notes?: string[]; state?: ScreenState | null };
+  | { ok: true; columns: string[]; rows: SqlValue[][]; rowCount: number; notes?: string[]; state?: ScreenState; used?: SqlUsedRows | null }
+  | { ok: true; passed: boolean; cases: { passed: number; total: number }; shown: { columns: string[]; rows: SqlValue[][]; rowCount: number } | null; failure: { case: string; code: string; message: string } | null; notes?: string[]; state?: ScreenState | null; used?: SqlUsedRows | null };
 export function handleRequest(SQL: SqlJs, request: SqlRequest): SqlResponse;

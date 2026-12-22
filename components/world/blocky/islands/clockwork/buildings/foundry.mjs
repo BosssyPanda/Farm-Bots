@@ -1,4 +1,4 @@
-// Ported as written from the founder-approved look sample (look-samples commit b452884, blocky/islands/clockwork/buildings/foundry.js, option B only). Changes: D0. To re-sync: copy the file again and re-apply the named changes.
+// Ported as written from the founder-approved look sample (look-samples commit b452884, blocky/islands/clockwork/buildings/foundry.js, option B only). Changes: D0, CW1 (the belt's five parts are drawn and moved by the world, not baked). To re-sync: copy the file again and re-apply the named changes.
 // Clockwork Workshop: the Foundry. 14 x 8 m = 28 x 16 blocks (x, z), brick, three saw-tooth roofs to 6.5 m (13 blocks), two brick
 // smokestacks to 9 m (18 blocks), four forge-lit arches in the south face, a 12 m conveyor in front of it.
 // FOOTPRINT (relative to at, at = centre block; x -14..13, z -8..7 cells): the building proper is 28 x 16; the conveyor stands 2..5
@@ -133,9 +133,7 @@ export function build(rawKit, at, opts = {}) {
   kit.detail(bx0, 2.0, cz - 0.1, bx1 + 1, 2.4, cz, 'iron'); // side guard rails
   kit.detail(bx0, 2.0, cz + 2, bx1 + 1, 2.4, cz + 2.1, 'iron');
   // parts riding the belt: little steel plates, gears and brass blocks, spaced
-  [[3, 'steel'], [7, 'copper'], [11, 'brass'], [15, 'steel_blue'], [19, 'copper']].forEach(([o, c]) => {
-    kit.detail(bx0 + o + 0.1, 2, cz + 0.3, bx0 + o + 1.4, 3, cz + 1.7, c);
-  });
+  // CW1: the five parts are not baked: the world moves them along the belt (world.mjs BELT_PARTS), from these same places.
   kit.anchor('belt0', bx0, 2, cz + 1);
   kit.anchor('belt1', bx1, 2, cz + 1);
   kit.anchor('door', x0, 0, z0 + 8);

@@ -11,7 +11,8 @@ import { isIslandId } from "@/components/world/islands/registry";
 import { pausePlayback, playPlayback, usePlaybackStore } from "@/lib/stores/playback";
 import { WATCH_BEAT_MS, holdBeat, lastLitFrame, replayTaken, watchFallback } from "@/lib/ui/watchPace";
 import { clearRun, useSessionStore } from "@/lib/stores/session";
-import { useCallback, useEffect, useRef, useState, type ReactElement } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from "react";
+import { watchesAtFrame } from "@/lib/sim/watchAt";
 import { cx } from "@/lib/ui/cx";
 import styles from "@/components/screens/kit/kit.module.css";
 import type { CodeClipboardProps } from "@/components/screens/kit/CodeClipboard";
@@ -19,6 +20,7 @@ import { FILL_RIGHT_LINE, KIT_COPY, blankLine, blanksNote, ibTag, lineRunning, l
 import { KitScreen } from "@/components/screens/kit/KitScreen";
 import { usePanels, useSky } from "@/components/screens/kitIsland/KitIslandScreen";
 import { useClipboardInsets } from "@/components/screens/kitIsland/useClipboardInsets";
+import { usePublishFieldView } from "@/components/screens/useWorldInsets";
 import { completeStep, setCurrentStep } from "@/lib/game/steps";
 import { topBar } from "@/lib/client/saveReadouts";
 import { requestCamera } from "@/lib/stores/cockpit";
@@ -130,6 +132,7 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
   const muted = useSettingsStore(selectMuted);
   const fold = useClipboardFold({ busy: false, root });
   useClipboardInsets(root, fold.folded);
+  usePublishFieldView(step.id);
   const gate = saveGate(useSaveSnapshot());
   const bar = topBar(gate.kind === "ready" ? gate.save : null);
   const server = step.server;
@@ -158,6 +161,9 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
   const onStage = useSessionStore((state) => state.stageReplay.key === replayKey);
   const frame = usePlaybackStore((state) => (state.frameCount === (step.run?.frames.length ?? -1) ? state : null));
   const replayIndex = acting && active.played && onStage && frame !== null ? frame.frameIndex : null;
+  // The watched values at the line that runs (design.md change 6b): data for the screen, offered on the step's root as
+  // data-watch-now, a JSON object by name; nothing draws it yet.
+  const watchNow = useMemo(() => (step.run === null || replayIndex === null ? [] : watchesAtFrame(step.run.frames, replayIndex)), [step.run, replayIndex]);
   const taken = replayTaken(step.frameLines ?? [], replayIndex);
   /** The replay paces the lines, unless the island did not take it in time (then the timer does, to the end). */
   const paced = acting && !active.timed;
@@ -295,9 +301,8 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
         ? null
         : how
       : active.solved || active.lines.length > 0
-        ? needsPick
-          ? KIT_COPY.pickFirst
-          : needsFill
+        ? // No "pick an answer" line once an answer was checked: the wrong line says what happened (design.md change 4).
+          needsFill
             ? KIT_COPY.fillFirst
             : null
         : how;
@@ -389,7 +394,7 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
   };
 
   return (
-    <div ref={root} data-kit-island={island.id} data-lesson-step={step.id}>
+    <div ref={root} data-kit-island={island.id} data-lesson-step={step.id} data-watch-now={watchNow.length === 0 ? undefined : JSON.stringify(Object.fromEntries(watchNow))}>
       <KitScreen
         island={{ kicker: KIT_COPY.islandKicker, name: island.name }}
         objective={{

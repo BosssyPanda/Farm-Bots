@@ -145,7 +145,7 @@
   text-shadow: none;
   overflow: hidden;
 }
-.code { font-family: var(--mono); font-weight: 700; font-size: 2.5em; white-space: pre; }
+.code { font-family: var(--mono); font-weight: 700; font-size: 2.5em; white-space: pre; font-variant-ligatures: none; }
 .k { color: #B4401F; }
 .t { color: #7A5200; }
 .m { color: #1F6E54; }

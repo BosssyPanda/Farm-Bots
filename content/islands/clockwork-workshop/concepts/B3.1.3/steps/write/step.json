@@ -1,0 +1,53 @@
+{
+  "id": "B3.1.3/write",
+  "kind": "write",
+  "concept": "B3.1.3",
+  "title": "Count Each New Robot",
+  "wrapper": "none",
+  "goal": "Every new robot adds 1 to the static variable built, then copies it into its own serial. Write the 2 lines inside the constructor. The 3rd robot built gets serial 3.",
+  "hints": [
+    "Look at built and serial at the top of the class. built is shared by all robots. serial belongs to 1 robot.",
+    "First add 1 to built. Then store the new value of built in serial. The order matters: count first, copy second.",
+    "built = ________ + 1;\nserial = ________;"
+  ],
+  "features": [],
+  "maxLines": 3,
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "test",
+      "params": [
+        "int"
+      ],
+      "returns": "int[]",
+      "args": [
+        {
+          "kind": "int",
+          "min": 3,
+          "max": 9
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  },
+  "fakes": [
+    {
+      "name": "copies-first",
+      "why": "Copies the count before adding 1, so every serial is 1 too low.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "resets-the-count",
+      "why": "Sets built to 1 on every robot, so every serial is 1 and the count never grows.",
+      "fails": "matches-goal"
+    }
+  ]
+}

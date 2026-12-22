@@ -1,0 +1,50 @@
+{
+  "id": "B3.1.1/tweak",
+  "kind": "tweak",
+  "concept": "B3.1.1",
+  "title": "Count the Moves",
+  "wrapper": "none",
+  "goal": "The attribute moves counts how many times a cart was wound. Each call of forward is 1 move. Change the highlighted word to a number, so moves goes up by 1 on each call.",
+  "hints": [
+    "Look at what the highlighted word adds to moves on each call. Does a call add the same amount every time, or the distance it was wound?"
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "count",
+      "params": [
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int",
+          "min": 3,
+          "max": 9
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  },
+  "fakes": [
+    {
+      "name": "two-per-call",
+      "why": "Adds 2 on each call, so moves ends at twice the number of calls.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "times",
+      "why": "times is a name from the other class. Cart cannot see it, so the code does not compile.",
+      "fails": "compile"
+    }
+  ]
+}

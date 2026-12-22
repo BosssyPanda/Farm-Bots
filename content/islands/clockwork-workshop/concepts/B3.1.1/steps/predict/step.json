@@ -1,0 +1,46 @@
+{
+  "id": "B3.1.1/predict",
+  "kind": "predict",
+  "concept": "B3.1.1",
+  "title": "Two Carts, Two Positions",
+  "wrapper": "none",
+  "goal": "The farm calls the method test. It builds 2 carts from the class Cart and winds them. Every new cart starts at position 0.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "test",
+    "params": [],
+    "returns": "int",
+    "args": []
+  },
+  "question": {
+    "text": "What does the method return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "6",
+        "value": 6,
+        "slip": "That adds blue's 1 to red. Each cart keeps its own position, so blue.forward(1) never moves red."
+      },
+      {
+        "text": "5",
+        "value": 5
+      },
+      {
+        "text": "3",
+        "value": 3,
+        "slip": "That stops after the first call. red.forward(2) adds 2 more to red's position."
+      },
+      {
+        "text": "2",
+        "value": 2,
+        "slip": "That is the last call alone. forward adds to the position: it does not replace it."
+      }
+    ]
+  }
+}

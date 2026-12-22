@@ -1,0 +1,50 @@
+{
+  "id": "B3.1.2/tweak",
+  "kind": "tweak",
+  "concept": "B3.1.2",
+  "title": "Match the Return Type",
+  "wrapper": "none",
+  "goal": "The box says + getTurns(): int. The text after the colon is the return type. The Java line does not match the box. Change 1 word so it does.",
+  "hints": [
+    "Compare the line of getTurns with its line in the box. The box says what the method returns. Look at the word after public."
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "count",
+      "params": [
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int",
+          "min": 2,
+          "max": 9
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600
+  },
+  "fakes": [
+    {
+      "name": "text-type",
+      "why": "Returns text, but turns is a number, so the code does not compile.",
+      "fails": "compile"
+    },
+    {
+      "name": "yes-or-no-type",
+      "why": "Returns true or false, but turns is a number, so the code does not compile.",
+      "fails": "compile"
+    }
+  ]
+}

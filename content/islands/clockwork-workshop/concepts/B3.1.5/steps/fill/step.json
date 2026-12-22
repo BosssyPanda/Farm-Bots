@@ -1,0 +1,59 @@
+{
+  "id": "B3.1.5/fill",
+  "kind": "fill",
+  "concept": "B3.1.5",
+  "title": "Finish the Tank",
+  "wrapper": "none",
+  "goal": "The farm fills a tank with -3, then with 10. A negative request must add nothing. isFull is true when level equals capacity. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "test",
+    "params": [],
+    "returns": "boolean",
+    "args": []
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "private"
+      ],
+      "otherwise": "Type the access modifier that keeps other classes away from the attribute."
+    },
+    {
+      "accepted": [
+        "0"
+      ],
+      "wrong": [
+        {
+          "form": "litres",
+          "reason": "That keeps the negative amount, so the level drops. A negative request must add nothing: type the number for nothing."
+        },
+        {
+          "form": "1",
+          "reason": "1 still adds a litre. A negative request must add nothing."
+        }
+      ],
+      "otherwise": "A negative request adds nothing. Type the number for nothing."
+    },
+    {
+      "accepted": [
+        "==",
+        ">="
+      ],
+      "wrong": [
+        {
+          "form": "=",
+          "reason": "A single = stores a value. To compare 2 numbers, use the longer sign."
+        },
+        {
+          "form": ">",
+          "reason": "> asks whether level is bigger than capacity, and 10 is not bigger than 10. Type the sign that tests for equal."
+        }
+      ],
+      "otherwise": "Compare level with capacity. Type the sign that tests whether 2 numbers are equal."
+    }
+  ]
+}

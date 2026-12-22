@@ -1,0 +1,12 @@
+{
+  "id": "B3.1.3/watch",
+  "kind": "watch",
+  "concept": "B3.1.3",
+  "title": "One Count for Every Robot",
+  "wrapper": "none",
+  "goal": "Watch Bossy. A static variable has 1 copy for the whole class, so every robot shares built. An instance variable, like serial, has 1 copy for each robot.",
+  "field": {
+    "width": 5,
+    "height": 1
+  }
+}

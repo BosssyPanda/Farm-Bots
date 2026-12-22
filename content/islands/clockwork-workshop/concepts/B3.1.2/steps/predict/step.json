@@ -1,0 +1,46 @@
+{
+  "id": "B3.1.2/predict",
+  "kind": "predict",
+  "concept": "B3.1.2",
+  "title": "Turn the Gear",
+  "wrapper": "none",
+  "goal": "The box shows the class Gear. The farm calls test, which builds a gear and turns it twice. A new gear has made 0 turns.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "test",
+    "params": [],
+    "returns": "int",
+    "args": []
+  },
+  "question": {
+    "text": "What does the method return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "5",
+        "value": 5
+      },
+      {
+        "text": "3",
+        "value": 3,
+        "slip": "That is the last call alone. turn adds times to turns: it does not replace turns."
+      },
+      {
+        "text": "6",
+        "value": 6,
+        "slip": "That multiplies 2 by 3. The line inside turn adds times to turns."
+      },
+      {
+        "text": "2",
+        "value": 2,
+        "slip": "That is the first call alone. The second call adds 3 more."
+      }
+    ]
+  }
+}

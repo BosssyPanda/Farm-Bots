@@ -1,0 +1,57 @@
+{
+  "id": "B3.1.5/tweak",
+  "kind": "tweak",
+  "concept": "B3.1.5",
+  "title": "Trim the Request",
+  "wrapper": "none",
+  "goal": "The tank holds 10 litres. fill must trim a request that is too big to the room left. Change 1 sign so fill returns only the litres that fit.",
+  "hints": [
+    "Look at the sign in the if line. Does it test for a request bigger than the room, or smaller than the room?"
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "method": "test",
+      "params": [
+        "int"
+      ],
+      "returns": "int",
+      "args": [
+        {
+          "kind": "int",
+          "min": 11,
+          "max": 30
+        }
+      ]
+    },
+    "plot": {
+      "width": 5,
+      "height": 1
+    },
+    "tickLimit": 600,
+    "pinned": {
+      "1": {
+        "args": [
+          4
+        ]
+      }
+    }
+  },
+  "fakes": [
+    {
+      "name": "only-equal",
+      "why": "Trims only when the request equals the room, so a bigger request goes straight into the tank.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "at-most",
+      "why": "Trims a request that is smaller than the room, and lets a bigger one through.",
+      "fails": "matches-goal"
+    }
+  ]
+}

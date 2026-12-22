@@ -1,0 +1,45 @@
+{
+  "id": "B3.1.4/tweak",
+  "kind": "tweak",
+  "concept": "B3.1.4",
+  "title": "Pick the Fuel",
+  "wrapper": "none",
+  "goal": "Bossy starts on (0, 0). red.drive(7) asks the tractor for 7 tiles, but it drives no more than its fuel. Change 1 number so the corn lands on (6, 0).",
+  "hints": [
+    "The number in new Tractor(...) goes into the attribute fuel. drive returns the smaller of the tiles asked for and the fuel."
+  ],
+  "features": [],
+  "compare": {
+    "ops": "equal",
+    "position": false,
+    "ticks": false
+  },
+  "cases": {
+    "call": {
+      "run": true
+    },
+    "plot": {
+      "width": [
+        8,
+        10
+      ],
+      "height": [
+        1,
+        2
+      ]
+    },
+    "tickLimit": 600
+  },
+  "fakes": [
+    {
+      "name": "asked-for-tiles",
+      "why": "Gives the tractor 7 fuel, so drive(7) drives all 7 tiles and the corn lands on (7, 0).",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "five",
+      "why": "Stops 1 tile short: with 5 fuel the corn lands on (5, 0).",
+      "fails": "matches-goal"
+    }
+  ]
+}

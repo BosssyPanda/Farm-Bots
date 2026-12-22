@@ -28,9 +28,9 @@ const ACCEPTANCE = ["system-runtime-exit-unicode-escape", "reflection-class-forn
  * names the island and the objective instead. Same denial, same position; only the message differs here.
  */
 const REGISTRY_MESSAGES = new Map([
-  ["features-locked-without-registry", 'ArrayList unlocks at Market Town, in the objective "The Growing List".'],
-  ["features-arraylist-auto-import-locked", 'ArrayList unlocks at Market Town, in the objective "The Growing List".'],
-  ["features-iterate-list-locked", 'List unlocks at Market Town, in the objective "The Growing List".'],
+  ["features-locked-without-registry", 'ArrayList unlocks at Market Town, in the challenge "The Growing List".'],
+  ["features-arraylist-auto-import-locked", 'ArrayList unlocks at Market Town, in the challenge "The Growing List".'],
+  ["features-iterate-list-locked", 'List unlocks at Market Town, in the challenge "The Growing List".'],
 ]);
 /** One or more per group, all on the run-mode Gate (nothing unlocked, no structure rules; the real feature registry). */
 const REPRESENTATIVE = [

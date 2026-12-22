@@ -121,7 +121,7 @@ describe("runNote", () => {
 
   it("compile-error with a line", () => {
     expect(runNote(bare("compile_error", [diagnostic({ line: 7 })]))).toEqual(
-      notYet("compile-error", "Line 7 does not compile", "Strategy.java", 7),
+      notYet("compile-error", "Java refuses line 7. The mistake is there or just before it", "Strategy.java", 7),
     );
   });
 
@@ -170,7 +170,7 @@ describe("runNote", () => {
       ["compiler.err.prob.found.req", "incompatible types: unexpected return value"],
       ["compiler.err.cant.resolve.location", "cannot find symbol"],
     ])("a message the table does not know keeps the plain fallback: %s: %s", (code, message) => {
-      expect(runNote(at4(code, message))).toEqual(notYet("compile-error", "Line 4 does not compile", "Strategy.java", 4));
+      expect(runNote(at4(code, message))).toEqual(notYet("compile-error", "Java refuses line 4. The mistake is there or just before it", "Strategy.java", 4));
     });
 
     it("a line-bound message without a place falls back to the code as a whole", () => {
@@ -181,7 +181,95 @@ describe("runNote", () => {
     it("the first placed error decides, as javac's later errors often follow from it", () => {
       const first = diagnostic({ code: "compiler.err.expected", message: "<identifier> expected", line: 3 });
       const second = diagnostic({ code: "compiler.err.prob.found.req", message: "incompatible types: int cannot be converted to boolean", line: 5 });
-      expect(runNote(bare("compile_error", [first, second]))).toEqual(notYet("compile-error", "Line 3 does not compile", "Strategy.java", 3));
+      expect(runNote(bare("compile_error", [first, second]))).toEqual(notYet("compile-error", "Java refuses line 3. The mistake is there or just before it", "Strategy.java", 3));
+    });
+
+    describe("typo lines: a plain reason only when the player's own line proves it", () => {
+      // The messages are javac's own from the real engine (mistakes.mjs to mistakes4.mjs, 2026-12-23).
+      const line = (code: string, message: string, content: string, n = 1): string => {
+        const result = runNote(bare("compile_error", [diagnostic({ code, message, line: n })]), { files: [{ name: "Strategy.java", content }] });
+        if (result.kind !== "not-yet") throw new Error("not a not-yet note");
+        return result.line;
+      };
+      const general = (n: number) => `Java refuses line ${n}. The mistake is there or just before it`;
+
+      it("a } with no { before it: only when the line starts with }", () => {
+        const code = "compiler.err.expected4";
+        expect(line(code, "class, interface, enum, or record expected", "drone.harvest();\n}", 2)).toBe("Line 2 has a } with no { before it");
+        expect(line(code, "class, interface, enum, or record expected", "int a = 1;\ndrone.harvest();", 2)).toBe(general(2));
+      });
+      it("a capital letter too many: only when the small form is a known name", () => {
+        const code = "compiler.err.non-static.cant.be.ref";
+        const message = "non-static method harvest() cannot be referenced from a static context";
+        expect(line(code, message, "Drone.harvest();")).toBe("Line 1 has a capital letter too many. A name such as drone starts small");
+        expect(line(code, message, "Robot.harvest();")).toBe(general(1));
+        expect(line(code, message, "int count = 1;\nCount.harvest();", 2)).toBe("Line 2 has a capital letter too many. A name such as drone starts small");
+      });
+      it("not a statement: not when a number is stuck to a letter", () => {
+        const code = "compiler.err.not.stmt";
+        expect(line(code, "not a statement", "drone.harvest;")).toBe("Line 1 does nothing yet. A call ends with (), and a sum needs a name and = in front");
+        expect(line(code, "not a statement", "int 2a = 3;")).toBe(general(1));
+      });
+      it("the same name made twice: a variable, never a method; a for with commas is the comma line", () => {
+        const code = "compiler.err.already.defined";
+        expect(line(code, "variable count is already defined in method run(Drone,Farm)", "int count = 1;\nint count = 2;", 2))
+          .toBe("Line 2 makes count again. To change count, leave out the type. For a second value, use a new name");
+        expect(line(code, "method run(Drone,Farm) is already defined in class Strategy", "public void run() {}", 1)).toBe(general(1));
+        expect(line(code, "variable i is already defined in method run(Drone,Farm)", "for (int i = 0, i < 3, i++) {"))
+          .toBe("Line 1 needs a ; between the 3 parts of the for, not a comma");
+      });
+      it("a ; missing: in a for, in the middle, or at the end", () => {
+        const code = "compiler.err.expected";
+        expect(line(code, "';' expected", "for (int i = 0; i < 3 i++) {")).toBe("Line 1 is missing a ; between the parts of the for");
+        expect(line(code, "';' expected", "int my count = 3;")).toBe("Line 1 needs a ; or a sign in the middle, or a name has a space. A name is 1 word, such as myCount");
+        expect(line(code, "';' expected", "int a = 1")).toBe("Line 1 is missing a ; at the end");
+      });
+      it("else without if and a line after return: always", () => {
+        expect(line("compiler.err.else.without.if", "'else' without 'if'", "} else {", 3)).toBe("The else on line 3 has no if. Check for a ; right after the if, and check the { }");
+        expect(line("compiler.err.unreachable.stmt", "unreachable statement", "count = count + 1;", 2))
+          .toBe("Line 2 can never run. The code before it always returns, stops the loop or never ends");
+      });
+      it("text in single quotes: only with 2 or more letters between", () => {
+        const code = "compiler.err.unclosed.char.lit";
+        expect(line(code, "unclosed character literal", "String a = 'wheat';")).toBe("Line 1 puts text in ' '. Text needs \" \"");
+        expect(line(code, "unclosed character literal", "char a = 'a;")).toBe(general(1));
+      });
+      it("a sign Java does not know: names it, and curly quotes say what to type", () => {
+        const code = "compiler.err.illegal.char";
+        expect(line(code, "illegal character: '\\u201c'", "String a = \u201cwheat\u201d;")).toBe("Line 1 has the sign \u201c, which Java does not know. Type \" instead");
+        expect(line(code, "illegal character: '#'", "# plant")).toBe("Line 1 has the sign #, which Java does not know");
+      });
+      it("wrong values in a call: what it needs, 'no values' for no arguments", () => {
+        const one = "method plant in interface Drone cannot be applied to given types;\n  required: Crop\n  found:    no arguments\n  reason: actual and formal argument lists differ in length";
+        expect(line("compiler.err.cant.apply.symbol", one, "drone.plant();")).toBe("Line 1 calls plant with the wrong values in the ( ). plant needs: Crop");
+        const none = "method harvest in interface Drone cannot be applied to given types;\n  required: no arguments\n  found:    int\n  reason: actual and formal argument lists differ in length";
+        expect(line("compiler.err.cant.apply.symbol", none, "drone.harvest(3);")).toBe("Line 1 calls harvest with the wrong values in the ( ). harvest needs: no values");
+        expect(line("compiler.err.cant.apply.symbols", "no suitable method found for watch(int)\n    method Drone.watch(String,int) is not applicable", "drone.watch(3);"))
+          .toBe("Line 1 calls watch with the wrong values in the ( )");
+      });
+      it("a sign between 2 things that do not fit: the 2 types", () => {
+        const message = "bad operand types for binary operator '>'\n  first type:  java.lang.String\n  second type: int";
+        expect(line("compiler.err.operator.cant.be.applied.1", message, "if (\"a\" > 1) {")).toBe("Line 1 uses > on a String and an int. They do not fit together");
+      });
+      it("a private value in another class: the name and the class", () => {
+        expect(line("compiler.err.report.access", "power has private access in Machine", "return power * hours;", 7)).toBe("Line 7 uses power, but power is private in Machine");
+      });
+      it("a method started inside a method: only when the line starts with public, private or static", () => {
+        const code = "compiler.err.illegal.start.of.expr";
+        expect(line(code, "illegal start of expression", "a\nb\npublic boolean ripe() {", 3)).toBe("Line 3 starts in the wrong place. Check the lines above it for a missing } or )");
+        expect(line(code, "illegal start of expression", "a\nb\nint a = ;", 3)).toBe(general(3));
+      });
+      it("no files: the general line", () => {
+        expect(runNote(bare("compile_error", [diagnostic({ code: "compiler.err.not.stmt", message: "not a statement", line: 3 })])))
+          .toEqual(notYet("compile-error", general(3), "Strategy.java", 3));
+      });
+      it("a mistake on a page the player only reads says where to make the change", () => {
+        const files = [{ name: "Press.java", content: "int a = 1\n", readOnly: true }, { name: "Machine.java", content: "class Machine {}\n" }];
+        const locked = runNote(bare("compile_error", [diagnostic({ file: "Press.java", line: 7, code: "compiler.err.cant.resolve", message: "cannot find symbol" })]), { files });
+        expect(locked).toEqual(notYet("compile-error", `${general(7)}. Press.java is locked: make your change in Machine.java`, "Press.java", 7));
+        const open = runNote(bare("compile_error", [diagnostic({ file: "Machine.java", line: 1, code: "compiler.err.cant.resolve", message: "cannot find symbol" })]), { files });
+        expect(open).toEqual(notYet("compile-error", general(1), "Machine.java", 1));
+      });
     });
 
     it("entry-point: names the method the engine looked for, with no place (it is found by reflection, not at a line)", () => {

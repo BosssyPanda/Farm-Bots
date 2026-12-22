@@ -350,7 +350,7 @@ final class FilesTests {
                 Diagnostic d = Gates.denied(Gates.files(locked, new SourceFile("Strategy.java", HEAD + "public class Strategy {\n    public void run(Drone drone, "
                         + "Farm farm) {\n        try { " + body + " } catch (Exception e) { }\n    }\n}\n")));
                 equal("feature-locked", d.code(), "code for " + body + ": " + d);
-                check(d.message().contains("unlocks at Archive Tower, in the objective \"The Harvest Log\"."), d.message());
+                check(d.message().contains("unlocks at Archive Tower, in the challenge \"The Harvest Log\"."), d.message());
             }
         });
 

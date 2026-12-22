@@ -3,7 +3,7 @@ group: features
 feature: java.hashset | harbor-3 | Find the Duplicates | Harbor
 expect: deny:feature-locked
 at: 1:1
-message: unlocks at Harbor, in the objective "Find the Duplicates".
+message: unlocks at Harbor, in the challenge "Find the Duplicates".
 --- Strategy.java
 java.util.Set<String> seen = new java.util.HashSet<String>();
 seen.add("wheat");

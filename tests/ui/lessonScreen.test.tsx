@@ -14,7 +14,7 @@ vi.mock("@/components/world/islands/registry", () => import("./lib/registryMock"
 vi.mock("@/lib/ui/run/kit", async (importOriginal) => (await import("./lib/kitMock")).kitModule(importOriginal));
 vi.mock("@monaco-editor/react", () => ({ loader: { config: vi.fn(), init: vi.fn(() => new Promise(() => undefined)) } }));
 
-const base = { goal: "Goal.", fileName: "Strategy.java", question: null, blanks: null, lines: null, run: null, frameLines: null } as const;
+const base = { server: null, goal: "Goal.", fileName: "Strategy.java", question: null, blanks: null, lines: null, run: null, frameLines: null } as const;
 const WATCH: LessonStep = { ...base, id: "B2.3.1/watch", kind: "watch", title: "Watch", code: "drone.moveEast();\ndrone.moveEast();", lines: [1, 2] };
 const PREDICT: LessonStep = {
   ...base,
@@ -34,7 +34,7 @@ const FILL: LessonStep = {
 };
 
 function lessonOf(...steps: readonly LessonStep[]): Lesson {
-  return { concept: "B2.3.1", hl: false, pegs: steps.map((step) => ({ id: step.id, kind: step.kind, browser: true })), steps };
+  return { concept: "B2.3.1", hl: false, pegs: steps.map((step) => ({ id: step.id, kind: step.kind })), steps };
 }
 
 function show(steps: readonly LessonStep[], stepId: string, challengeTitle = "First Sprout") {

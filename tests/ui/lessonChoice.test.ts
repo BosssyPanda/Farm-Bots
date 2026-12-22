@@ -17,9 +17,9 @@ describe("home farm lessons", () => {
     expect(order.slice(0, 4)).toEqual(["B2.3.1", "B2.1.1", "B2.3.2", "B2.3.3"]);
     expect(Object.keys(LESSONS).length).toBe(12);
     for (const lesson of Object.values(LESSONS)) {
-      expect(lesson.steps.map((s) => s.kind).every((k) => k === "watch" || k === "predict" || k === "fill")).toBe(true);
       expect(lesson.steps.length).toBeGreaterThan(0);
-      expect(lesson.pegs.length).toBeGreaterThanOrEqual(lesson.steps.length);
+      expect(lesson.pegs.map((p) => p.id)).toEqual(lesson.steps.map((s) => s.id));
+      expect(lesson.steps.some((s) => s.server !== null)).toBe(true);
     }
   });
   it("B2.3.1's walk is unchanged: the step file's order matches its concept.json", () => {
@@ -45,6 +45,13 @@ describe("which lesson shows", () => {
     const records = Object.fromEntries(lesson.steps.map((s, i) => [s.id, i === 0 ? { done: false, skipped: "later" } : { done: true, skipped: null }]));
     expect(lessonDone(lesson, records)).toBe(true);
     expect(lessonDone(lesson, { ...records, [lesson.steps[1]!.id]: { done: false, skipped: null } })).toBe(false);
+  });
+  it("a lesson is finished only when its Tweak, Fix and Write steps are done or skipped too", () => {
+    const lesson = LESSONS["B2.1.1"]!;
+    const server = lesson.steps.find((s) => s.server !== null)!;
+    const records = { ...doneAll("B2.1.1"), [server.id]: { done: false, skipped: null } };
+    expect(lessonDone(lesson, records)).toBe(false);
+    expect(lessonDone(lesson, { ...records, [server.id]: { done: false, skipped: "later" } })).toBe(true);
   });
   it("with every challenge passed there is no lesson", () => {
     expect(nextUnpassed(CHALLENGES, new Set(CHALLENGES.map((c) => c.id)))).toBeNull();

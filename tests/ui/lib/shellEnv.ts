@@ -9,6 +9,7 @@ import { resetCockpit } from "@/lib/stores/cockpit";
 import { resetSession } from "@/lib/stores/session";
 import { resetSettings } from "@/lib/stores/settings";
 import { resetHintLadders } from "@/lib/ui/kit/hintLadder";
+import { resetStepDrafts } from "@/lib/ui/kit/stepDrafts";
 import { disconnectPrefs } from "@/lib/ui/prefsSync";
 import { FakeResizeObserver } from "./fakeResizeObserver";
 import { resetTestKit } from "./kitMock";
@@ -25,6 +26,7 @@ export function resetShellState(): void {
   resetSession();
   resetTestKit();
   resetHintLadders();
+  resetStepDrafts();
   window.localStorage.clear();
   vi.unstubAllGlobals();
   FakeResizeObserver.reset();

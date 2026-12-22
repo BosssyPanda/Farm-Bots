@@ -3,7 +3,7 @@
 // alone turns its reply into progress (the RunController never does, applyRun answers "not-run-mode"), counts wrong
 // runs by the AGENTS.md rule, levels the hints and runs "Show me".
 import { describe, expect, it } from "vitest";
-import { createStepSession, hintLevelFor, isWrongRun, type StepRef } from "@/lib/client/stepSession";
+import { createStepSession, hintLevelFor, isStuckRun, isWrongRun, type StepRef } from "@/lib/client/stepSession";
 import { STEP_XP } from "@/content/economy/params";
 import type { RunResponseV2 } from "@/lib/runner/contract";
 import { envelope, reply, rig, submission } from "./fixtures/runReplies";
@@ -91,6 +91,44 @@ describe("wrong runs and hints", () => {
     const offline = kit.session.run(WRITE, files("y"));
     kit.net.answer(new Error("network"));
     expect(await offline).toMatchObject({ wrong: false, view: { wrongRuns: 0 } });
+  });
+
+  it("a player stuck on compile errors earns hints and Show me from every 3rd run, with no wrong mark", async () => {
+    const kit = setup();
+    const sub = submission({ mode: "drill", objectiveId: WRITE.id, wrapper: "none" }, "a");
+    const diag = [{ code: "x", file: "Strategy.java", line: 3, col: 1, endLine: 3, endCol: 2, message: "x" }];
+    const stuck = async (text: string) => {
+      const pending = kit.session.run(WRITE, files(text));
+      kit.net.answer(reply(200, { ...envelope(sub, { status: "compile_error" }), run: null, verdict: null, diagnostics: diag, meta: { engineHash: "0123456789abcdef", elapsedMs: 1, frameBytes: 0 } }));
+      return pending;
+    };
+    await stuck("1");
+    await stuck("1");
+    expect(kit.session.view(WRITE)).toMatchObject({ hintLevel: 0, canShowMe: false });
+    await stuck("2");
+    await stuck("3");
+    expect(await stuck("4")).toMatchObject({ wrong: false, view: { wrongRuns: 0, hintLevel: 1, canShowMe: false } });
+    await stuck("5");
+    expect(await stuck("6")).toMatchObject({ wrong: false, view: { wrongRuns: 0, hintLevel: 2, canShowMe: true } });
+    expect(kit.session.showMe(WRITE)).toMatchObject({ kind: "shown", xp: 1 });
+    expect(records(kit)[WRITE.id]).toMatchObject({ done: true, answerShown: true, solvedOnTry: 1 });
+  });
+
+  it("a run that ran the program ends the row of stuck runs", async () => {
+    const kit = setup();
+    const sub = submission({ mode: "drill", objectiveId: WRITE.id, wrapper: "none" }, "a");
+    const stuck = async (text: string) => {
+      const pending = kit.session.run(WRITE, files(text));
+      kit.net.answer(reply(200, { ...envelope(sub, { status: "gate_error" }), run: null, verdict: null, diagnostics: [], meta: { engineHash: "0123456789abcdef", elapsedMs: 1, frameBytes: 0 } }));
+      return pending;
+    };
+    await stuck("1");
+    await stuck("2");
+    await kit.run(WRITE, "w", { passed: false });
+    await stuck("3");
+    expect(await stuck("4")).toMatchObject({ view: { wrongRuns: 1, hintLevel: 1 } });
+    expect(isStuckRun({ status: "compile_error" } as unknown as RunResponseV2)).toBe(true);
+    expect(isStuckRun({ status: "runner_busy" } as unknown as RunResponseV2)).toBe(false);
   });
 
   it("levels the hints: Tweak after the 2nd wrong run, Fix and Write after each", () => {

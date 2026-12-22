@@ -117,6 +117,7 @@ export function createMapDirector(camera: PerspectiveCamera): MapDirector {
   const mist: ClosedMist = createClosedMist();
   const mistColor = new Color();
   const warmed = new WeakSet<BlockyRuntime>();
+  const compiled = new WeakSet<BlockyRuntime>();
   const DOME_COLOURS = ["uTop", "uHorizon", "uMid", "uDeep", "uGlow", "uBelow"] as const;
   const domes = new WeakMap<BlockyRuntime, ShaderMaterial | null>();
   function domeOf(runtime: BlockyRuntime): ShaderMaterial | null {
@@ -365,10 +366,16 @@ export function createMapDirector(camera: PerspectiveCamera): MapDirector {
       // After that, the island beside this one (built by the host while the player looks) is drawn once, off screen, so a flight never pays for its first draw.
       if (input.warm !== undefined && input.target !== null && mapView && stage === "idle" && blend >= 1 && state.phase === "here" && warmStep >= 2 && !reduced && !warmed.has(input.target)) {
         warmWait += dtRaw;
-        if (warmWait > 0.3) {
+        // First its programs are compiled in parallel (compileAsync, no stall), then, half a second later, it is drawn once.
+        if (warmWait > 0.5) {
           warmWait = 0;
-          warmed.add(input.target);
-          input.warm(input.target);
+          if (compiled.has(input.target)) {
+            warmed.add(input.target);
+            input.warm(input.target);
+          } else {
+            compiled.add(input.target);
+            input.compile?.(input.target.scene, input.target.scene);
+          }
         }
       }
 

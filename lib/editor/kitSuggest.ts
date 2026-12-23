@@ -4,7 +4,7 @@
  */
 import type { IDisposable, editor, languages } from "monaco-editor";
 import type { Monaco } from "./monacoLoad";
-import { MAX_SUGGESTIONS, suggest, type SuggestSource } from "./suggest";
+import { suggest, type SuggestSource } from "./suggest";
 
 /** Options that turn the list on: it opens by itself while typing, after a dot, never in comments or texts in quotes. */
 export function suggestOptions(fontSizePx: number): editor.IStandaloneEditorConstructionOptions {
@@ -24,7 +24,7 @@ const SUGGEST_OPTIONS: editor.IStandaloneEditorConstructionOptions = {
   acceptSuggestionOnCommitCharacter: false,
   wordBasedSuggestions: "off",
   suggestSelection: "first",
-  suggest: { showWords: false, showSnippets: false, showIcons: false, showStatusBar: false, preview: false, maxVisibleSuggestions: MAX_SUGGESTIONS, filterGraceful: false, localityBonus: false, shareSuggestSelections: false },
+  suggest: { showWords: false, showSnippets: false, showIcons: false, showStatusBar: false, preview: false, filterGraceful: false, localityBonus: false, shareSuggestSelections: false },
 };
 
 const KIND = (monaco: Monaco, kind: "method" | "constant" | "word" | "variable"): languages.CompletionItemKind => {

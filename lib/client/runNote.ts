@@ -144,6 +144,10 @@ export const TYPO_LINES = {
   privateAccess: "Line {n} uses {name}, but {name} is private in {owner}",
   wrongPlace: "Line {n} starts in the wrong place. Check the lines above it for a missing } or )",
   locked: ". {locked} is locked: make your change in {editable}",
+  // PENDING THE OWNER'S YES (24 December 2026): a word Java does not know, when the code shows what is wrong with it.
+  cropAlone: "Line {n} uses {name} alone. A crop needs Crop. in front: {right}",
+  capitalsOnly: "Line {n} uses {name}. Java is exact about capital letters: type {right}",
+  newVariable: "Line {n} gives {name} a value, but {name} is new. A new variable starts with its type, such as int or Crop",
 } as const;
 
 function typoText(template: string, values: Readonly<Record<string, string | number>>): string {
@@ -245,6 +249,32 @@ function callWithoutBrackets(name: string, owner: string, n: number): string | n
   const type = owner.replace(PACKAGE_PREFIX, "").replace(/<.*$/, "");
   const calls = Object.prototype.hasOwnProperty.call(CALLS_WITHOUT_VALUES, type) ? CALLS_WITHOUT_VALUES[type] : [];
   return calls.includes(name) ? typoText(TYPO_LINES.callWithoutBrackets, { n, name }) : null;
+}
+
+const CROP_NAMES: ReadonlySet<string> = new Set(["WHEAT", "CORN", "CARROT", "PUMPKIN", "SUNFLOWER", "BERRY", "PETAL", "MELON", "CLOVER", "GOURD"]);
+/** Names every program may use, by what javac calls them; the names the player's own code declares come on top. */
+const KNOWN_WORDS: Readonly<Record<string, readonly string[]>> = {
+  class: ["Crop", "Tile", "String", "System", "Math", "Integer", "ArrayList", "HashMap", "HashSet", "int", "double", "boolean", "char", "long", "void"],
+  variable: ["drone", "farm", "Crop", "System", "Math", "Integer"],
+  method: [...Object.values(CALLS_WITHOUT_VALUES).flat(), "plant", "rest", "watch", "println", "print", "charAt", "substring", "equals", "parseInt"],
+};
+const DECLARED: Readonly<Record<string, RegExp>> = {
+  class: /\bclass\s+(\w+)/g,
+  variable: /[\w\]>]\s+(\w+)\s*(?:=(?!=)|;|,|\)|:)/g,
+  method: /[\w\]>]\s+(\w+)\s*\([^)]*\)\s*\{/g,
+};
+
+/** The line for a word Java does not know: what is wrong with it when the code proves it, else the general line. */
+function unknownWord(kind: string, name: string, owner: string | null, n: number, { lineText, all }: TypoContext): string {
+  const inCrop = owner !== null && /(?:^|\.)Crop$/.test(owner);
+  const declared = [...all.matchAll(DECLARED[kind])].map((match) => match[1]);
+  const right = (inCrop ? [...CROP_NAMES] : [...declared, ...KNOWN_WORDS[kind]]).find((word) => word !== name && word.toLowerCase() === name.toLowerCase());
+  if (right !== undefined) return typoText(TYPO_LINES.capitalsOnly, { n, name, right });
+  if (kind === "variable" && !inCrop) {
+    if (CROP_NAMES.has(name.toUpperCase())) return typoText(TYPO_LINES.cropAlone, { n, name, right: `Crop.${name.toUpperCase()}` });
+    if (lineText !== null && new RegExp(`^(?:for\\s*\\(\\s*)?${name}\\s*=(?!=)`).test(lineText)) return typoText(TYPO_LINES.newVariable, { n, name });
+  }
+  return `Line ${n} ${kind === "method" ? "calls" : "uses"} ${name}, which Java does not know. Check the spelling`;
 }
 
 const CURLY_QUOTES = new Set(["\u2018", "\u2019", "\u201c", "\u201d"]);
@@ -372,7 +402,8 @@ function plainCompileError(diagnostic: Diagnostic, codeLine: number | null, cont
       if (symbol === null) {
         return null;
       }
-      return `${at} ${symbol[1] === "method" ? "calls" : "uses"} ${symbol[2]}, which Java does not know. Check the spelling`;
+      const owner = /^\s*location:\s+(?:class|interface)\s+([\w$.]+)/m.exec(message);
+      return unknownWord(symbol[1], symbol[2], owner === null ? null : owner[1], codeLine, context);
     }
     case "compiler.err.prob.found.req": {
       const lossy = /^incompatible types: possible lossy conversion from (\S+) to (\S+)$/.exec(head);

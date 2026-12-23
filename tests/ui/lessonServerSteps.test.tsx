@@ -66,6 +66,23 @@ describe("the walk counts every step", () => {
 });
 
 describe("Tweak", () => {
+  it("a click into the untouched word takes all of it, so the new word never lands in its middle; a changed word keeps the caret where it is", async () => {
+    await act(async () => void show("B2.1.1/tweak"));
+    const input = tweakInput();
+    expect(input.value).toBe("WHEAT");
+    input.setSelectionRange(3, 3);
+    fireEvent.click(input);
+    expect([input.selectionStart, input.selectionEnd]).toEqual([0, 5]);
+    // A part the player selected on purpose stays selected.
+    input.setSelectionRange(1, 3);
+    fireEvent.click(input);
+    expect([input.selectionStart, input.selectionEnd]).toEqual([1, 3]);
+    fireEvent.change(input, { target: { value: "CORM" } });
+    input.setSelectionRange(3, 3);
+    fireEvent.click(input);
+    expect([input.selectionStart, input.selectionEnd]).toEqual([3, 3]);
+  });
+
   it("opens with the token in one focused input, its old word selected; the guide line shows; a pass shows only the Right line and the plank moves on", async () => {
     await act(async () => void show(TWEAK));
     const input = tweakInput();

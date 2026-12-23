@@ -369,9 +369,9 @@ export function BlockyIsland(props: BlockyIslandProps): ReactElement | null {
   const resting = clock === null || clock.frameCount === 0;
   const standing = lesson?.crops ?? null;
   useEffect(() => {
-    runtime?.looks({ inUse, asked: askedTiles, wrong: wrongTiles, resting, standing });
+    runtime?.looks({ inUse, asked: askedTiles, wrong: wrongTiles, resting, standing, run: clock });
     invalidate();
-  }, [runtime, inUse, askedTiles, wrongTiles, resting, standing, invalidate]);
+  }, [runtime, inUse, askedTiles, wrongTiles, resting, standing, clock, invalidate]);
   // A database task's picture (the screen writes it): the island's floor draws it and asks for frames while it plays.
   const sqlView = useSqlStage((state) => state.view);
   const reducedRef = useRef(reducedMotion);

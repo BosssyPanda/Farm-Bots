@@ -130,6 +130,11 @@ function TweakCode({ step, text, onText, locked, markedLine, attention, onEnter 
               readOnly={locked}
               value={text}
               onChange={(event) => onText(event.target.value)}
+              onClick={(event) => {
+                // The old word is there to be replaced: while nobody has changed it a click takes all of it, or the new word would land in its middle.
+                const field = event.currentTarget;
+                if (!locked && text === row.slice(region.column, region.column + region.length) && field.selectionStart === field.selectionEnd) field.select();
+              }}
               onKeyDown={(event) => {
                 if (event.key !== "Enter" || event.shiftKey || event.altKey || event.ctrlKey || event.metaKey || event.nativeEvent.isComposing || locked || text.trim() === "") return;
                 event.preventDefault();

@@ -228,6 +228,27 @@ describe("runNote", () => {
         expect(line(code, missing("rpe", "interface farmbots.api.Tile"), "if (drone.scan().rpe) {")).toBe("Line 1 uses rpe, which Java does not know. Check the spelling");
         expect(line(code, missing("x", "class Strategy"), "int a = x;")).toBe("Line 1 uses x, which Java does not know. Check the spelling");
       });
+      it("a word Java does not know: says what is wrong with it when the code shows it (2026-12-24, the natural mistakes of the first variable lesson)", () => {
+        const code = "compiler.err.cant.resolve.location";
+        const missing = (kind: string, name: string, location = "class Strategy") => `cannot find symbol\n  symbol:   ${kind} ${name}\n  location: ${location}`;
+        // The task says "holds PUMPKIN", so many write only that.
+        expect(line(code, missing("variable", "PUMPKIN"), "Crop seed = PUMPKIN;")).toBe("Line 1 uses PUMPKIN alone. A crop needs Crop. in front: Crop.PUMPKIN");
+        expect(line(code, missing("variable", "pumpkin"), "drone.plant(pumpkin);")).toBe("Line 1 uses pumpkin alone. A crop needs Crop. in front: Crop.PUMPKIN");
+        // Right but for its capital letters: a type, a crop after Crop., the drone, a name the player made, a method.
+        expect(line(code, missing("class", "crop"), "crop seed = pumpkin")).toBe("Line 1 uses crop. Java is exact about capital letters: type Crop");
+        expect(line(code, missing("class", "string"), "string name = \"Bossy\";")).toBe("Line 1 uses string. Java is exact about capital letters: type String");
+        expect(line(code, missing("variable", "pumpkin", "class farmbots.api.Crop"), "drone.plant(Crop.pumpkin);")).toBe("Line 1 uses pumpkin. Java is exact about capital letters: type PUMPKIN");
+        expect(line(code, missing("variable", "Drone"), "Drone.moveEast();")).toBe("Line 1 uses Drone. Java is exact about capital letters: type drone");
+        expect(line(code, missing("variable", "Seed"), "Crop seed = Crop.CORN;\ndrone.plant(Seed);", 2)).toBe("Line 2 uses Seed. Java is exact about capital letters: type seed");
+        expect(line("compiler.err.cant.resolve.location.args", missing("method", "moveeast()", "variable drone of type farmbots.api.Drone"), "drone.moveeast();")).toBe("Line 1 uses moveeast. Java is exact about capital letters: type moveEast");
+        // A variable without its type, also in a for.
+        expect(line(code, missing("variable", "seed"), "seed = Crop.CORN;")).toBe("Line 1 gives seed a value, but seed is new. A new variable starts with its type, such as int or Crop");
+        expect(line(code, missing("variable", "i"), "for (i = 0; i < 5; i++) {")).toBe("Line 1 gives i a value, but i is new. A new variable starts with its type, such as int or Crop");
+        // Nothing the code proves: the general line.
+        expect(line(code, missing("variable", "seeds"), "drone.plant(seeds);")).toBe("Line 1 uses seeds, which Java does not know. Check the spelling");
+        expect(line(code, missing("variable", "seed"), "if (seed == Crop.CORN) {")).toBe("Line 1 uses seed, which Java does not know. Check the spelling");
+        expect(line(code, missing("variable", "GRAPE", "class farmbots.api.Crop"), "drone.plant(Crop.GRAPE);")).toBe("Line 1 uses GRAPE, which Java does not know. Check the spelling");
+      });
       it("length() on an array: only when Java names an array", () => {
         const code = "compiler.err.cant.resolve.location.args";
         const missing = (location: string) => `cannot find symbol\n  symbol:   method length()\n  location: ${location}`;

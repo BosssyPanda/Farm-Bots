@@ -4,7 +4,7 @@
   "concept": "B2.1.1",
   "title": "Make a Variable",
   "wrapper": "strategy-body",
-  "goal": "The code moves Bossy to (1, 0). Write 2 lines: make a Crop variable named seed that holds PUMPKIN, then plant seed.",
+  "goal": "The code moves Bossy to (1, 0). Write 2 lines: make a Crop variable named seed that holds Crop.PUMPKIN, then plant seed.",
   "hints": [
     "A variable line has 4 parts in order: the type, a name, an equals sign and the value. The type for a crop is Crop.",
     "Make the variable first: its name is seed and its value is Crop.PUMPKIN. Then plant, with the variable's name between the brackets.",

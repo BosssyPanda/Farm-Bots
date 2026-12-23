@@ -18,4 +18,7 @@ export interface FieldTile {
 }
 
 /** Pegs with the column and row numbers, and an orange frame with its pair on each asked tile; in metres, from the ground up. */
-export function buildFieldNumbers(field: NumberField, asked?: ReadonlyArray<FieldTile>, glow?: number): GeoBuilder;
+export function buildFieldNumbers(field: NumberField, asked?: ReadonlyArray<FieldTile>, glow?: number, behind?: ReadonlyArray<FieldTile>): GeoBuilder;
+
+/** Only the pairs of these tiles (buildFieldNumbers leaves out the ones in `behind`), for the host to draw in front of the plant that stands there. */
+export function buildPairs(field: NumberField, tiles: ReadonlyArray<FieldTile>, glow?: number): GeoBuilder;

@@ -60,6 +60,7 @@
       "name": "copies-the-line",
       "why": "Copies the first line but keeps current.next on the second, so the last node's prev refers to itself.",
       "fails": "matches-goal"
-    }
+    },
+    {"name": "joins-to-itself", "fails": "matches-goal", "why": "Sets each neighbour's link to that same neighbour, so the first node and the last node refer to themselves."}
   ]
 }

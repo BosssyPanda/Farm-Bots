@@ -35,6 +35,22 @@
       "width": 5,
       "height": 1
     },
-    "tickLimit": 600
-  }
+    "tickLimit": 600,
+    "pinned": {
+      "1": {
+        "args": [
+          6
+        ]
+      },
+      "2": {
+        "args": [
+          5
+        ]
+      }
+    }
+  },
+  "fakes": [
+    {"name": "more-than-6", "fails": "matches-goal", "why": "Tests crops > 6, so exactly 6 crops make no basket."},
+    {"name": "from-5", "fails": "matches-goal", "why": "Tests crops >= 5, so 5 crops make a basket that is not full."}
+  ]
 }

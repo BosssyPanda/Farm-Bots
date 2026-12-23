@@ -19,5 +19,7 @@
     "int total = 0;\ntry {\n    Scanner in = new Scanner(new File(________));\n    while (in.hasNextInt()) {\n        total = total + in.________();\n    }\n    in.close();\n} catch (FileNotFoundException e) {\n    return ________;\n}\n\ntry {\n    FileWriter out = new FileWriter(\"log.txt\", ________);\n    out.________(\"Total: \" + total + \"\\n\");\n    out.close();\n} catch (IOException e) {\n    return -1;\n}\nreturn total;"
   ],
   "starter": { "fails": "total-right" },
-  "fakes": []
+  "fakes": [
+    {"name": "no-line-break", "fails": "log-right", "why": "Writes the line Total: N with no line break at the end, so the next day's line joins it."}
+  ]
 }

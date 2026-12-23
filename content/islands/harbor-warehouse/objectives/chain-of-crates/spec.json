@@ -21,5 +21,7 @@
     "if (current.value == ________) {\n    if (previous == ________) {\n        return current.________;\n    }\n    previous.next = current.________;\n    return head;\n}"
   ],
   "starter": { "fails": "chain-right" },
-  "fakes": []
+  "fakes": [
+    {"name": "keeps-walking", "fails": "chain-right", "why": "After it unlinks a node it does not return, so it keeps walking and can unlink more nodes with the same value."}
+  ]
 }

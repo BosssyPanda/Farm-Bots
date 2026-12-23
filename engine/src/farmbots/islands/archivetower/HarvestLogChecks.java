@@ -142,7 +142,7 @@ public final class HarvestLogChecks implements ObjectiveChecks {
         result.fail("your logHarvest method returned " + got + "; the right answer is " + want + ", the numbers of all the harvests added up");
     }
 
-    /** log.txt ends as it started plus one new line "Total: N"; a missing file leaves log.txt as it was. */
+    /** log.txt ends as it started plus one new line "Total: N" that ends with a line break; a missing file leaves log.txt as it was. */
     private static void logRight(CaseState state, CheckResult result) {
         String name = state.call().args().get(0).stringValue();
         int total = expectedTotal(state.plot(), name);
@@ -159,6 +159,10 @@ public final class HarvestLogChecks implements ObjectiveChecks {
         List<String> want = new ArrayList<>(before);
         want.add(TOTAL + total);
         if (after.equals(want)) {
+            if (!state.file(LOG).endsWith("\n")) {
+                result.fail("the line " + TOTAL + total + " in " + LOG + " has no line break at its end, so the next line would join it. Write \"\\n\" after the total");
+                return;
+            }
             result.pass();
             return;
         }

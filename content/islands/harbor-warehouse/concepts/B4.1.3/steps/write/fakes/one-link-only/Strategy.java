@@ -14,6 +14,6 @@ public class Strategy {
         //<edit>
         current.prev.next = current.next;
         //</edit>
-        return a.next.value + c.prev.value;
+        return a.next.value - c.prev.value;
     }
 }

@@ -10,7 +10,7 @@ public class Strategy {
         return 0;
     }
 
-    // Return "CPU" or "GPU": the chip that needs fewer ticks. 20 items with 5 steps return "CPU".
+    // Return "CPU" or "GPU": the chip that needs fewer ticks. A tie returns "CPU". 20 items with 5 steps return "CPU".
     public String faster(int items, int steps) {
         return "CPU";
     }

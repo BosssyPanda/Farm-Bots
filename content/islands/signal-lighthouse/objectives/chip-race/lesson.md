@@ -4,7 +4,7 @@ The lighthouse can run a job on its CPU, on its GPU or on both. A job has items,
 
 - cpuTicks(items, steps): returns the ticks the CPU needs for the whole job.
 - gpuTicks(items, steps): returns the ticks the GPU needs for the whole job.
-- faster(items, steps): returns "CPU" or "GPU", the chip that needs fewer ticks. A test never has a tie.
+- faster(items, steps): returns "CPU" or "GPU", the chip that needs fewer ticks. When both need the same ticks, it returns "CPU".
 - teamTicks(items, steps, cpuItems): the CPU takes cpuItems items and the GPU takes the rest, at the same time. The job ends when the slower chip ends. A chip with no items needs 0 ticks.
 
 Example: 20 items with 5 steps. The CPU needs 5 rounds, so 5 * 5 * 1 = 25 ticks. The GPU needs 2 rounds, so 2 * 5 * 3 = 30 ticks. So faster returns "CPU". teamTicks(20, 5, 8) returns 15. Every test has at least 1 item and 1 step.

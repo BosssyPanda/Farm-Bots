@@ -19,11 +19,12 @@ import java.util.List;
  * teamTicks(int items, int steps, int cpuItems)} (the CPU takes cpuItems, the GPU the rest, at the same time; the
  * larger of the 2 results; a chip with no items needs 0 ticks). The harness calls each method itself (wrapper none):
  * case i calls METHODS.get(i % 4), and each check judges only its own method's cases. Every case has at least 1
- * item and 1 step, and no faster case is a tie (the items are raised until the 2 chips differ).
+ * item and 1 step, and no faster case is a tie except round 2 (in the other rounds the items are raised until the 2 chips
+ * differ).
  *
  * <p>Rounds (case index / 4), the same shape on every seed. cpuTicks: round 0 fits 1 round, round 1 divides exactly,
  * round 2 leaves 1 item over. gpuTicks: the same shapes with 16 cores. faster: round 0 has 1 to 4 items (the CPU
- * wins), round 1 has 41 to 64 items (the GPU wins). teamTicks: round 0 gives the GPU everything, round 1 gives the
+ * wins), round 1 has 41 to 64 items (the GPU wins), round 2 has 9 to 12 items, a tie that the CPU wins (the GPU must need fewer ticks). teamTicks: round 0 gives the GPU everything, round 1 gives the
  * CPU everything, round 2 splits so that both chips work. The other rounds are random.
  */
 public final class ChipRaceChecks implements ObjectiveChecks {
@@ -39,6 +40,10 @@ public final class ChipRaceChecks implements ObjectiveChecks {
     private static final int GPU_TICKS = 3;
     private static final int MOST_ITEMS = 64;
     private static final int MOST_STEPS = 8;
+    /** faster round 2 is a tie: 9 to 12 items need 3 rounds on the CPU and 1 round of 3 ticks on the GPU. */
+    private static final int TIE_ROUND = 2;
+    private static final int TIE_LOW = 9;
+    private static final int TIE_HIGH = 12;
 
     private static int roundsOf(int items, int cores) {
         return (items + cores - 1) / cores;
@@ -83,7 +88,10 @@ public final class ChipRaceChecks implements ObjectiveChecks {
             } else if (round == 1) {
                 items = rng.nextInt(41, MOST_ITEMS + 1);
             }
-            while (cpuOf(items, steps) == gpuOf(items, steps)) {
+            if (round == TIE_ROUND) {
+                items = rng.nextInt(TIE_LOW, TIE_HIGH + 1);
+            }
+            while (round != TIE_ROUND && cpuOf(items, steps) == gpuOf(items, steps)) {
                 items++;
             }
             return new Case(Values.count(items, "item", "items") + " with " + Values.count(steps, "step", "steps"), Plot.of(1, 1), Call.method(FASTER, Call.of(items), Call.of(steps)));

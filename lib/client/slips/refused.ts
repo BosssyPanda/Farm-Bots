@@ -165,7 +165,7 @@ export function refusedSlip(diagnostics: readonly Diagnostic[], files: readonly 
   const file = files.find((each) => each.name === first.file);
   if (file === undefined) return null;
   const all = bareCode(file.content);
-  const extra = extraBrace(all);
+  const extra = first.code === "compiler.err.else.without.if" ? 0 : extraBrace(all);
   if (extra > 0) return { text: say("braceExtra", { n: extra }), file: file.name, line: extra };
   const line = all.split("\n")[first.line - 1]?.trim();
   const text = file.content.split("\n")[first.line - 1]?.trim();

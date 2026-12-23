@@ -105,9 +105,9 @@ function fresh(stepId: string): Work {
   return { stepId, running: false, lines: [], ran: false, runs: 0, markedLine: null, diagnostics: [], solved: false, answerShown: false, wrongTiles: null, wrongFor: null, replayFrames: 0, heldView: null };
 }
 
-function initialText(step: LessonStep): string {
+function initialText(step: LessonStep, restart: boolean): string {
   if (step.server === null) return "";
-  return draftOf(step.id) ?? partOf(step.server.source, step.server.region);
+  return (restart ? undefined : draftOf(step.id)) ?? partOf(step.server.source, step.server.region);
 }
 
 function refOf(step: LessonStep, server: ServerPart): StepRef {
@@ -115,15 +115,16 @@ function refOf(step: LessonStep, server: ServerPart): StepRef {
   return { id: step.id, kind: step.kind, wrapper: server.wrapper };
 }
 
-export function useServerStep(step: LessonStep, islandId: string, saveReady: boolean): ServerStep {
+/** `restart`: a practice question starts from the lesson's original code, never from what the player typed in the lesson. */
+export function useServerStep(step: LessonStep, islandId: string, saveReady: boolean, restart = false): ServerStep {
   const getKit = useRunKitGetter();
   const server = step.server;
   const [work, setWork] = useState<Work>(() => fresh(step.id));
-  const [typed, setTyped] = useState<{ readonly stepId: string; readonly text: string }>(() => ({ stepId: step.id, text: initialText(step) }));
+  const [typed, setTyped] = useState<{ readonly stepId: string; readonly text: string }>(() => ({ stepId: step.id, text: initialText(step, restart) }));
   const [failure, setFailure] = useState<Error | null>(null);
   const active = work.stepId === step.id ? work : fresh(step.id);
   if (work.stepId !== step.id) setWork(active);
-  const text = typed.stepId === step.id ? typed.text : initialText(step);
+  const text = typed.stepId === step.id ? typed.text : initialText(step, restart);
   if (typed.stepId !== step.id) setTyped({ stepId: step.id, text });
   /** Bumped when the player leaves the step: a reply that was out for the old one is dropped. */
   const epoch = useRef(0);

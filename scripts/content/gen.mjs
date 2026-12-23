@@ -501,6 +501,17 @@ export function renderPracticeBodies(content, root = ROOT) {
     Object.assign(index, sql.index);
     if (sql.text !== null) files[`${PRACTICE_DIR}/sql-${island}.generated.json`] = sql.text;
   }
+  // The lesson names practice shows (the title of a topic's own "Bossy explains" card, lib/ui/cards/<island>.json): one small file, code to title.
+  const titles = {};
+  const cardsDir = join(root, "lib", "ui", "cards");
+  if (existsSync(cardsDir)) {
+    for (const name of readdirSync(cardsDir).filter((file) => file.endsWith(".json")).sort()) {
+      for (const card of JSON.parse(readFileSync(join(cardsDir, name), "utf8"))) {
+        if (typeof card.topic === "string" && typeof card.title === "string" && titles[card.topic] === undefined) titles[card.topic] = card.title;
+      }
+    }
+  }
+  if (Object.keys(titles).length > 0 && Object.keys(index).length > 0) files[`${PRACTICE_DIR}/titles.generated.json`] = renderCatalog(Object.fromEntries(Object.entries(titles).sort(([x], [y]) => (x < y ? -1 : 1))));
   if (Object.keys(index).length > 0) files[`${PRACTICE_DIR}/index.generated.json`] = renderCatalog(Object.fromEntries(Object.entries(index).sort(([a], [b]) => (a < b ? -1 : 1))));
   return files;
 }

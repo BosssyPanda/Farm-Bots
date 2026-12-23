@@ -18,6 +18,7 @@
 import { REVIEW_CHALLENGE_WRONG_RUNS, REVIEW_FIRST_RETURN_LESSONS, REVIEW_GAP_DAYS, REVIEW_MIN_FINISHED, REVIEW_RETRY_DAYS, REVIEW_SHOW_ME_TRIES, REVIEW_CARDS_PER_DAY } from "@/content/economy/params";
 import type { ReviewGroup, ReviewTopic, Save } from "@/lib/save/types";
 import { addDays, dayNumber } from "./clock";
+import { lessonDone } from "@/lib/ui/kit/lessonChoice";
 import type { ConceptRegistry } from "./registry";
 
 /** The content the rules need: the registry (steps of a concept in walk order) and each concept's practice question ids. */
@@ -93,11 +94,8 @@ export function missedTopics(save: Save, registry: ConceptRegistry): ReadonlyMap
 
 /** Whether the player finished a lesson: every step of the topic's walk is done, or skipped because its gate challenge passed. */
 export function lessonFinished(save: Save, registry: ConceptRegistry, concept: string): boolean {
-  const steps = registry.stepsOf(concept);
-  return steps.length > 0 && steps.every((id) => {
-    const record = save.steps.records[id];
-    return record !== undefined && (record.done || record.skipped !== null);
-  });
+  const steps = registry.stepsOf(concept).map((id) => ({ id }));
+  return steps.length > 0 && lessonDone({ steps }, save.steps.records);
 }
 
 /** How many lessons the player has finished in all. */

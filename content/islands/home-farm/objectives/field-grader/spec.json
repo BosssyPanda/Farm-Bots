@@ -8,6 +8,7 @@
   },
   "wrapper": "strategy-body",
   "unlocks": [],
+  "farmUnlocks": ["machine:sprinkler-post"],
   "caseCount": 24,
   "structureRules": [],
   "roots": [],

@@ -9,6 +9,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Deque;
 import java.util.HashSet;
 import java.util.List;
@@ -69,6 +70,7 @@ public final class Rehearsal {
                 .withMoisture(LOW, HIGH, HIGH).withPrices(LOW, HIGH).withCropNames(SAMPLE).withMoistureReadings(HIGH).withGrid(new int[][] {{LOW, HIGH}});
         RunSession session = new RunSession(budget, output, plot, true);
         List<String> called = callApi(session);
+        called = withFarm(called, budget, output);
         for (int i = 0; i <= Limits.MAX_WATCH_NAMES; i++) {
             session.drone().watch(SAMPLE + i, i);
         }
@@ -77,6 +79,27 @@ public final class Rehearsal {
         session.run((drone, farm) -> drone.scan());
         envelopes(session);
         return called;
+    }
+
+    /**
+     * The player's own farm (farm mode) has the machines and the seasons an ordinary plot refuses, so its API objects are
+     * rehearsed too, on a farm with everything unlocked, a ripe crop and a packs method; and its farm part is rendered.
+     */
+    private static List<String> withFarm(List<String> called, Budget budget, OutputCap output) {
+        Plot farm = Plot.of(PLOT_SIDE, PLOT_SIDE).withFarmCrop(LOW, LOW, Crop.WHEAT, LOW).withMoisture(LOW, HIGH, HIGH);
+        farm = farm.withFarm(new FarmSetup(LOW, new int[] {2 * Crop.WHEAT.growTicks(), LOW, LOW, LOW}, Set.of("crop:corn", "crop:carrot",
+                "crop:pumpkin", "crop:sunflower", "machine:seed-hopper", "machine:sprinkler-post", "machine:row-cart", "machine:packing-press")));
+        RunSession session = new RunSession(budget, output, farm, true);
+        session.world().setPacker(crops -> crops);
+        List<String> all = new ArrayList<>(called);
+        for (String signature : callApi(session)) {
+            if (!all.contains(signature)) {
+                all.add(signature);
+            }
+        }
+        session.farmJson();
+        Collections.sort(all);
+        return all;
     }
 
     /** Every method of every API object reachable from the drone and the farm, each with every sample. */

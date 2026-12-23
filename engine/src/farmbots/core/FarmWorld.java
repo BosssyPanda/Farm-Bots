@@ -3,9 +3,14 @@ package farmbots.core;
 import farmbots.api.Crop;
 import farmbots.api.Farm;
 import farmbots.api.Ledger;
+import farmbots.api.PackingPress;
+import farmbots.api.RowCart;
+import farmbots.api.SeedHopper;
 import farmbots.api.Shelf;
+import farmbots.api.SprinklerPost;
 import farmbots.api.Tile;
 import java.util.Objects;
+import java.util.function.IntUnaryOperator;
 
 /**
  * The field's mutable state. Player code sees it only as {@link Farm}: every Farm method counts one
@@ -39,6 +44,12 @@ public final class FarmWorld implements Farm {
     private final ShelfImpl shelf;
     /** null: the plot has no ledger. */
     private final LedgerImpl ledger;
+    /** null: an ordinary plot. Set: the player's own farm, whose world lives (see Living). */
+    private final Living living;
+    /** The farm's machines, wired by RunSession once the drone exists; null until then and on an ordinary plot. */
+    private FarmMachines machines;
+    /** The player's packs(int) method for the Packing Press, or null when the program has none. */
+    private volatile IntUnaryOperator packer;
     private int tick;
 
     /** An empty plot at tick 0: no crops, moisture 0, no data arrays, no shelf and no ledger. */
@@ -81,6 +92,13 @@ public final class FarmWorld implements Farm {
         this.cropNames = plot.cropNames();
         this.moistureReadings = plot.moistureReadings();
         this.grid = plot.grid();
+        FarmSetup farm = plot.farm();
+        if (farm == null) {
+            this.living = null;
+        } else {
+            this.tick = farm.tick();
+            this.living = new Living(farm, width, height, crops, moisture);
+        }
     }
 
     // Player API: one step each, reads only.
@@ -208,10 +226,118 @@ public final class FarmWorld implements Farm {
         }
     }
 
+    @Override
+    public SeedHopper hopper() {
+        try {
+            budget.step(ApiMethod.FARM_HOPPER);
+            return machine(FarmMachines.HOPPER_UNLOCK, machines == null ? null : machines.hopper());
+        } catch (StackOverflowError e) {
+            budget.torn = e;
+            throw e;
+        }
+    }
+
+    @Override
+    public SprinklerPost post() {
+        try {
+            budget.step(ApiMethod.FARM_POST);
+            return machine(FarmMachines.POST_UNLOCK, machines == null ? null : machines.post());
+        } catch (StackOverflowError e) {
+            budget.torn = e;
+            throw e;
+        }
+    }
+
+    @Override
+    public RowCart cart() {
+        try {
+            budget.step(ApiMethod.FARM_CART);
+            return machine(FarmMachines.CART_UNLOCK, machines == null ? null : machines.cart());
+        } catch (StackOverflowError e) {
+            budget.torn = e;
+            throw e;
+        }
+    }
+
+    @Override
+    public PackingPress press() {
+        try {
+            budget.step(ApiMethod.FARM_PRESS);
+            return machine(FarmMachines.PRESS_UNLOCK, machines == null ? null : machines.press());
+        } catch (StackOverflowError e) {
+            budget.torn = e;
+            throw e;
+        }
+    }
+
+    @Override
+    public int seasonLength() {
+        try {
+            budget.step(ApiMethod.FARM_SEASON_LENGTH);
+            if (living == null) {
+                throw new IllegalStateException("Only your own farm has seasons.");
+            }
+            return living.seasonLength();
+        } catch (StackOverflowError e) {
+            budget.torn = e;
+            throw e;
+        }
+    }
+
+    private <T> T machine(String unlockId, T machine) {
+        if (machine == null) {
+            throw new IllegalStateException("Only your own farm has machines.");
+        }
+        requireUnlocked(unlockId);
+        return machine;
+    }
+
     /** The API type's name: no engine class name and no identity hash reach player output (outcome C1). */
     @Override
     public String toString() {
         return NAME;
+    }
+
+    // Farm mode: unlocks and wiring (engine side, no step charge).
+
+    /**
+     * Stops the run with one plain line when the player's own farm has not unlocked what the program uses (a crop or a
+     * machine). The line is the unlock id until the unlock data can name the lesson that opens it. Ordinary plots allow everything.
+     */
+    void requireUnlocked(String unlockId) {
+        if (living != null && !living.isUnlocked(unlockId)) {
+            throw new IllegalStateException(living.lockLine(unlockId));
+        }
+    }
+
+    /** The crop must be unlocked on the player's own farm (wheat always is). */
+    void requireCrop(Crop crop) {
+        if (living != null && crop != Crop.WHEAT) {
+            requireUnlocked("crop:" + crop.name().toLowerCase(java.util.Locale.ROOT));
+        }
+    }
+
+    /** Wires the machines (RunSession, farm mode only). */
+    void attach(FarmMachines wired) {
+        this.machines = wired;
+    }
+
+    /** Gives the Packing Press the player's packs method (FarmEntry); null when the program has none. */
+    public void setPacker(IntUnaryOperator packs) {
+        this.packer = packs;
+    }
+
+    IntUnaryOperator packer() {
+        return packer;
+    }
+
+    Living living() {
+        return living;
+    }
+
+    /** Whether this is the player's own farm. */
+    public boolean isFarm() {
+        return living != null;
     }
 
     // Engine-side reads: no step charge.
@@ -298,6 +424,9 @@ public final class FarmWorld implements Farm {
 
     public boolean ripeAt(int x, int y) {
         int i = index(x, y);
+        if (living != null) {
+            return living.ripe(i);
+        }
         return crops[i] != Crop.NONE && tick - plantedAt[i] >= crops[i].growTicks();
     }
 
@@ -309,13 +438,30 @@ public final class FarmWorld implements Farm {
     // Mutators: package-private, called by DroneImpl after it has validated and paid for the action.
 
     void advance(int ticks) {
-        tick += ticks;
+        if (living == null) {
+            tick += ticks;
+            return;
+        }
+        for (int k = 0; k < ticks; k++) {
+            tick++;
+            living.tick(tick);
+        }
     }
 
     void plant(int x, int y, Crop crop) {
         int i = index(x, y);
         crops[i] = crop;
         plantedAt[i] = tick;
+        if (living != null) {
+            living.planted(i);
+        }
+    }
+
+    /** Waters the tile: +40 up to 100, nothing at 70 or more. Returns the tile's new state for the frame. */
+    Frame.TileState water(int x, int y) {
+        int i = index(x, y);
+        moisture[i] = Living.watered(moisture[i]);
+        return new Frame.TileState(x, y, crops[i], plantedAt[i], moisture[i]);
     }
 
     /** Clears a ripe tile and returns its crop; an empty or unripe tile is left alone and gives NONE. */
@@ -325,8 +471,13 @@ public final class FarmWorld implements Farm {
         }
         int i = index(x, y);
         Crop harvested = crops[i];
+        String bonus = living == null ? null : living.bonusFor(x, y);
         crops[i] = Crop.NONE;
         plantedAt[i] = NOT_PLANTED;
+        if (living != null) {
+            living.cleared(i);
+            living.harvested(tick, x, y, harvested, bonus);
+        }
         return harvested;
     }
 

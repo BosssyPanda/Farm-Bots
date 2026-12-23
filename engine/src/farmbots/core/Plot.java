@@ -38,6 +38,8 @@ public final class Plot {
     private final int[] ledger;
     /** The Archive folder's starting files, by name (VirtualFolder); empty when the plot has none. */
     private final Map<String, String> files;
+    /** null: an ordinary plot. Set: the player's own farm (farm mode), whose world lives (moisture falls, growth follows it). */
+    private final FarmSetup farm;
 
     private Plot(Builder b) {
         if (b.width < 1 || b.height < 1) {
@@ -55,6 +57,7 @@ public final class Plot {
         this.shelf = b.shelf;
         this.ledger = b.ledger;
         this.files = b.files;
+        this.farm = b.farm;
     }
 
     /** An empty field of this size: no crops, moisture 0, empty data arrays, no shelf and no ledger. */
@@ -85,6 +88,40 @@ public final class Plot {
         b.crops[i] = crop;
         b.plantedAt[i] = plantedTick;
         return new Plot(b);
+    }
+
+    /**
+     * The same plot with a crop of the player's own farm on (x, y), planted at farm tick plantedTick (any tick up to the
+     * farm clock: a farm's crops were planted in earlier runs). Refuses Crop.NONE and a tile off the field.
+     */
+    public Plot withFarmCrop(int x, int y, Crop crop, int plantedTick) {
+        Objects.requireNonNull(crop, "crop");
+        if (crop == Crop.NONE) {
+            throw new IllegalArgumentException("Crop.NONE marks an empty tile; leave the tile out instead");
+        }
+        int i = index(x, y);
+        Builder b = copy();
+        b.crops = crops == null ? emptyCrops(width * height) : crops.clone();
+        b.plantedAt = plantedAt == null ? notPlanted(width * height) : plantedAt.clone();
+        b.crops[i] = crop;
+        b.plantedAt[i] = plantedTick;
+        return new Plot(b);
+    }
+
+    /** The same plot as the player's own farm (farm mode): its clock, growth and unlocks. */
+    public Plot withFarm(FarmSetup setup) {
+        Objects.requireNonNull(setup, "setup");
+        if (setup.growth().length != width * height) {
+            throw new IllegalArgumentException("a farm's growth has one entry per tile (" + width * height + "), not " + setup.growth().length);
+        }
+        Builder b = copy();
+        b.farm = setup;
+        return new Plot(b);
+    }
+
+    /** The farm setup, or null for an ordinary plot. */
+    public FarmSetup farm() {
+        return farm;
     }
 
     /** The same plot with this moisture on (x, y) (0 or more). */
@@ -261,6 +298,7 @@ public final class Plot {
         b.shelf = shelf;
         b.ledger = ledger;
         b.files = files;
+        b.farm = farm;
         return b;
     }
 
@@ -298,5 +336,6 @@ public final class Plot {
         private int[] shelf;
         private int[] ledger;
         private Map<String, String> files = Map.of();
+        private FarmSetup farm;
     }
 }

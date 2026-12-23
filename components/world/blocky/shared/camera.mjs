@@ -48,6 +48,20 @@ const HOME_POSES = {
   under: { tx: 0, ty: -8, tz: 0, distance: 70, azimuth: 40 * DEG, elevation: -14 * DEG },
   waterfall: { tx: 18, ty: -5, tz: 10, distance: 38, azimuth: 62 * DEG, elevation: 9 * DEG },
   wide: { tx: 0, ty: 0, tz: 0, distance: 120, azimuth: 15 * DEG, elevation: 22 * DEG, span: 48 },
+  // the player's own farm (picture tool poses): the lesson view pulled back, steep, and one close pose per machine
+  farm1: { tx: 0, ty: 0.2, tz: 4.7, distance: 20, azimuth: 5 * DEG, elevation: 55 * DEG, span: 15.6 },
+  farm3: { tx: 0, ty: 0, tz: 5, distance: 20, azimuth: 0, elevation: 68 * DEG, span: 16 },
+  m_hopper: { tx: -5.3, ty: 0.9, tz: 0.35, distance: 8, azimuth: 0, elevation: 34 * DEG },
+  m_sprinkler: { tx: -3.5, ty: 0.9, tz: 0.4, distance: 8, azimuth: 0, elevation: 34 * DEG },
+  m_press: { tx: -1.0, ty: 0.9, tz: 0.4, distance: 8, azimuth: 0, elevation: 34 * DEG },
+  m_board: { tx: 2.2, ty: 0.9, tz: 0.2, distance: 8.5, azimuth: 0, elevation: 30 * DEG },
+  m_silo: { tx: 5.1, ty: 0.6, tz: 0.4, distance: 7, azimuth: 0, elevation: 34 * DEG },
+  m_stacker: { tx: 6.8, ty: 0.6, tz: 2.6, distance: 9, azimuth: -55 * DEG, elevation: 30 * DEG },
+  m_shelf: { tx: 6.8, ty: 0.6, tz: 6.0, distance: 9, azimuth: -55 * DEG, elevation: 30 * DEG },
+  m_tractors: { tx: -6.0, ty: 0.4, tz: 5, distance: 13, azimuth: -70 * DEG, elevation: 32 * DEG },
+  m_cart: { tx: 0, ty: 0.3, tz: 9.7, distance: 11, azimuth: 0, elevation: 30 * DEG },
+  farmM: { tx: 0, ty: 0.6, tz: 12.2, distance: 12, azimuth: 0, elevation: 24 * DEG, span: 18 },
+  farmW: { tx: -8.4, ty: 0.6, tz: 3.2, distance: 12, azimuth: -40 * DEG, elevation: 26 * DEG, span: 10 },
 };
 const GLIDE_START = { tx: 0, ty: -6, tz: 0, distance: 100, azimuth: -55 * DEG, elevation: -10 * DEG };
 const HOME_WIN_POSE = { tx: 0, ty: 0, tz: 0, distance: 96, azimuth: 5 * DEG, elevation: 16 * DEG, span: 48 };

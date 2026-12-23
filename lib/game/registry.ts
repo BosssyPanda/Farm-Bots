@@ -16,6 +16,8 @@ export interface RegistryObjectiveInput {
   readonly ib: { readonly primary: string; readonly secondary: ReadonlyArray<string> };
   /** Feature ids the objective unlocks on its gate challenge's first pass; empty today. */
   readonly unlocks?: ReadonlyArray<string>;
+  /** Farm unlock ids the objective opens on its first pass, gate or not: crop:corn, machine:row-cart, field:8x6. */
+  readonly farmUnlocks?: ReadonlyArray<string>;
 }
 
 export interface RegistryIslandInput {
@@ -51,6 +53,8 @@ export interface ConceptRegistry {
   readonly gateConceptsOf: ReadonlyMap<string, ReadonlyArray<string>>;
   /** Objective id -> the feature ids it unlocks. */
   readonly unlocksOf: ReadonlyMap<string, ReadonlyArray<string>>;
+  /** Objective id -> the farm unlock ids (crops, machines, field sizes) its first pass opens. */
+  readonly farmUnlocksOf: ReadonlyMap<string, ReadonlyArray<string>>;
   /** The step ids of a concept, in walk order; empty until step content exists (items U2 and U3). */
   stepsOf(concept: string): ReadonlyArray<string>;
 }
@@ -84,6 +88,7 @@ export function buildRegistry(input: RegistryInput, steps: Readonly<Record<strin
   const objectivesOf = new Map<string, string[]>();
   const islandOf = new Map<string, string>();
   const unlocksOf = new Map<string, ReadonlyArray<string>>();
+  const farmUnlocksOf = new Map<string, ReadonlyArray<string>>();
   const gateOf = new Map<string, string>();
   const gateConcepts = new Map<string, string[]>(islands.map((island) => [island.id, []]));
   for (const objective of catalogOrder) {
@@ -91,6 +96,7 @@ export function buildRegistry(input: RegistryInput, steps: Readonly<Record<strin
     conceptsOf.set(objective.id, codes);
     islandOf.set(objective.id, objective.island);
     unlocksOf.set(objective.id, [...(objective.unlocks ?? [])]);
+    farmUnlocksOf.set(objective.id, [...(objective.farmUnlocks ?? [])]);
     for (const code of codes) {
       const covering = objectivesOf.get(code);
       if (covering === undefined) {
@@ -117,6 +123,7 @@ export function buildRegistry(input: RegistryInput, steps: Readonly<Record<strin
     gateOf,
     gateConceptsOf: gateConcepts,
     unlocksOf,
+    farmUnlocksOf,
     stepsOf: (concept) => steps[concept] ?? [],
   };
 }

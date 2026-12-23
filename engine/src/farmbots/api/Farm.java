@@ -34,4 +34,22 @@ public interface Farm {
 
     /** The ledger of values to probe; throws IllegalStateException when this plot has none. */
     Ledger ledger();
+
+    /** Your farm's Seed Hopper; only your own farm has one, and only once you have unlocked it. */
+    SeedHopper hopper();
+
+    /** Your farm's Sprinkler Post; only your own farm has one, and only once you have unlocked it. */
+    SprinklerPost post();
+
+    /** Your farm's Row Cart; only your own farm has one, and only once you have unlocked it. */
+    RowCart cart();
+
+    /** Your farm's Packing Press; only your own farm has one, and only once you have unlocked it. */
+    PackingPress press();
+
+    /**
+     * This season's strip length: 2, 3, 4 or 5. A strip of exactly this many sunflowers in a row, all ripe, pays the
+     * strip bonus. The season changes every 600 ticks of farm time. Only your own farm has seasons.
+     */
+    int seasonLength();
 }

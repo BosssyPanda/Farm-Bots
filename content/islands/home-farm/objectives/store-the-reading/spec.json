@@ -8,6 +8,7 @@
   },
   "wrapper": "strategy-body",
   "unlocks": [],
+  "farmUnlocks": ["machine:seed-hopper"],
   "caseCount": 24,
   "structureRules": [],
   "roots": [],

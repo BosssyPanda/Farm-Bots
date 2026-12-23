@@ -8,6 +8,7 @@
   },
   "wrapper": "none",
   "unlocks": [],
+  "farmUnlocks": ["crop:sunflower", "machine:packing-press", "field:12x8"],
   "caseCount": 24,
   "structureRules": [
     { "kind": "requiresMethod", "method": "packs", "params": ["int"], "returns": "int", "caller": "harness" }

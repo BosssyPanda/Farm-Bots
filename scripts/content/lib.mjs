@@ -70,7 +70,11 @@ const MAX_TITLE_CHARS = 60;
 const ISLAND_KEYS = ["id", "name", "order", "goal", "hlOnly", "live", "objectives"];
 // No featuresUnlocked: loadContent derives it from the unlocks before each objective (golden rule 5, fix round 1).
 const SPEC_REQUIRED = ["id", "title", "ib", "wrapper", "unlocks", "caseCount", "structureRules", "roots", "hints", "starter", "fakes"];
-const SPEC_OPTIONAL = ["judgesThrows", "readOnly", "goal"];
+const SPEC_OPTIONAL = ["judgesThrows", "readOnly", "goal", "farmUnlocks"];
+// What a challenge's first pass opens on the player's own farm: a crop, a machine or a field size (brief 4.2 to 4.4).
+const FARM_UNLOCK_ID = /^(crop:[a-z]+|machine:[a-z]+(-[a-z]+)*|field:(6x4|8x6|10x8|12x8))$/;
+// The crops the plan names that the engine does not have yet (brief 4.2): their unlocks may already be filled in.
+const LATER_CROPS = ["BERRY", "PETAL", "MELON", "CLOVER", "GOURD"];
 // The island sign's one line (2026-12-13). The play lane measured the sign on the production build: it holds 49 to 55
 // characters at 1280 x 800, the tightest width, so 48 fits every window from 1024 px wide at the default text size.
 export const MAX_GOAL_CHARS = 48;
@@ -139,6 +143,21 @@ function stringList(value, pattern, rel, name, errors, { unique = true } = {}) {
   }
   if (unique && new Set(value).size !== value.length) errors.push(`${rel}: ${name} lists an entry twice`);
   return value;
+}
+
+/** farmUnlocks: the ids a first pass opens on the player's own farm: crop:corn, machine:row-cart, field:8x6. */
+function validateFarmUnlocks(list, rel, errors) {
+  if (!Array.isArray(list) || list.length === 0) {
+    errors.push(`${rel}: farmUnlocks must be a non-empty list of ids such as crop:corn, machine:row-cart or field:8x6`);
+    return;
+  }
+  const ids = new Set();
+  for (const [index, id] of list.entries()) {
+    const where = `${rel}: farmUnlocks[${index}]`;
+    if (typeof id !== "string" || !FARM_UNLOCK_ID.test(id)) errors.push(`${where}: must be crop:<crop>, machine:<name> or field:<WxH of 6x4, 8x6, 10x8, 12x8>`);
+    else if (ids.has(id)) errors.push(`${where}: ${id} is listed twice`);
+    else ids.add(id);
+  }
 }
 
 /** A starter's or fake's expected failure: a check id, or gate:<finding code>. */
@@ -234,6 +253,7 @@ export function validateSpec(spec, rel, folder) {
   if (spec.wrapper !== undefined && !WRAPPERS.includes(spec.wrapper)) errors.push(`${rel}: wrapper must be "strategy-body" or "none"`);
   // content:lint's tool checks that the AllowList gates each id (fix round 1); here only the shape.
   if (spec.unlocks !== undefined) stringList(spec.unlocks, FEATURE_ID, rel, "unlocks", errors);
+  if (spec.farmUnlocks !== undefined) validateFarmUnlocks(spec.farmUnlocks, rel, errors);
   if (spec.caseCount !== undefined && (!Number.isInteger(spec.caseCount) || spec.caseCount < ENGINE_MIN_CASES || spec.caseCount > ENGINE_MAX_CASES)) {
     errors.push(`${rel}: caseCount must be an integer from ${ENGINE_MIN_CASES} to ${ENGINE_MAX_CASES}`);
   }
@@ -427,6 +447,7 @@ export function loadContent(root, options = {}) {
     derived.push({ ...objective, featuresUnlocked: [...unlockedBy.keys()].sort() });
   }
   const crops = readCropNames(root);
+  errors.push(...farmUnlockProblems(objectives, crops));
   const concepts = [];
   const steps = [];
   const browserSteps = [];
@@ -446,6 +467,24 @@ export function loadContent(root, options = {}) {
   }
   errors.push(...crossStepProblems(steps));
   return { islands, objectives: derived, concepts, steps, browserSteps, pendingBrowserSteps, keyLocks, errors };
+}
+
+/** Across objectives: a farm unlock is opened by one objective only, and a crop must be one of farmbots.api.Crop or a later crop of the plan. */
+function farmUnlockProblems(objectives, crops) {
+  const problems = [];
+  const owner = new Map();
+  for (const objective of objectives) {
+    for (const id of objective.spec.farmUnlocks ?? []) {
+      if (typeof id !== "string") continue;
+      const where = `${objective.dir}/spec.json`;
+      if (owner.has(id)) problems.push(`${where}: farmUnlocks ${id}, which ${owner.get(id)} already opens`);
+      else owner.set(id, objective.id);
+      if (id.startsWith("crop:") && !crops.has(id.slice(5).toUpperCase()) && !LATER_CROPS.includes(id.slice(5).toUpperCase())) {
+        problems.push(`${where}: farmUnlocks ${id} is not a crop of farmbots.api.Crop or of the plan`);
+      }
+    }
+  }
+  return problems;
 }
 
 /** The crop names (not NONE) of farmbots.api.Crop, read from its source: the crops a step's cases may plant. */

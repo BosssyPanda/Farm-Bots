@@ -9,7 +9,8 @@ public enum Crop {
     WHEAT(4),
     CORN(6),
     PUMPKIN(10),
-    CARROT(5);
+    CARROT(5),
+    SUNFLOWER(8);
 
     private final int growTicks;
 

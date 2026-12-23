@@ -8,6 +8,7 @@
   },
   "wrapper": "none",
   "unlocks": [],
+  "farmUnlocks": ["machine:assembly-bench"],
   "caseCount": 24,
   "structureRules": [
     { "kind": "requiresMethod", "method": "trips", "params": ["int", "int[]"], "returns": "int[]", "caller": "harness" },

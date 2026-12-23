@@ -70,7 +70,7 @@ import { levelOf } from "./level";
 import { isObjectiveIslandOpen, openIslands } from "./islands";
 import { type ConceptRegistry, isGateChallenge } from "./registry";
 import { markTestOut } from "./steps";
-import { grantUnlocks, unlockIdsOf } from "./unlocks";
+import { grantFarmUnlocks, grantUnlocks, unlockIdsOf } from "./unlocks";
 import { payXp } from "./xp";
 
 const HEX16 = /^[0-9a-f]{16}$/;
@@ -324,6 +324,12 @@ export function applyRun(
     const testOut = markTestOut(next, registry, concepts[0]);
     next = testOut.save;
     stepsSkipped = testOut.skipped;
+  }
+  if (firstPass) {
+    // What the challenge opens on the farm (crops, machines, field sizes): any first pass pays, gate or extra, helped or not.
+    const farm = grantFarmUnlocks(next, registry, request.objectiveId);
+    next = farm.save;
+    unlocked = [...unlocked, ...farm.granted];
   }
   const islands = openIslands(next, registry, now);
   next = islands.save;

@@ -10,7 +10,7 @@ import type { CropName, TileState } from "./types";
 /** Every crop that grows: all crop names but NONE. */
 export type GrowingCrop = Exclude<CropName, "NONE">;
 
-export const GROWING_CROPS: ReadonlyArray<GrowingCrop> = Object.freeze(["WHEAT", "CORN", "PUMPKIN", "CARROT"]);
+export const GROWING_CROPS: ReadonlyArray<GrowingCrop> = Object.freeze(["WHEAT", "CORN", "PUMPKIN", "CARROT", "SUNFLOWER"]);
 
 /** Ticks from planting to ripe. */
 export const CROP_GROW_TICKS: Readonly<Record<GrowingCrop, number>> = Object.freeze({
@@ -18,6 +18,7 @@ export const CROP_GROW_TICKS: Readonly<Record<GrowingCrop, number>> = Object.fre
   CORN: 6,
   PUMPKIN: 10,
   CARROT: 5,
+  SUNFLOWER: 8,
 });
 
 /** none: empty tile; sprout: the plant tick; growing: after it, before ripe; ripe: grow ticks have passed. */
@@ -79,6 +80,7 @@ export const CROP_STAGE_TABLES: Readonly<Record<GrowingCrop, CropStageTable>> = 
   CORN: Object.freeze({ growingFrom: 3 }),
   PUMPKIN: Object.freeze({ growingFrom: 5 }),
   CARROT: Object.freeze({ growingFrom: 3 }),
+  SUNFLOWER: Object.freeze({ growingFrom: 4 }),
 });
 
 /** The tile's look in the block field at the tick. Throws, like growth(), on a tile that breaks the contract. */

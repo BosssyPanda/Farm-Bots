@@ -8,6 +8,7 @@
   },
   "wrapper": "none",
   "unlocks": [],
+  "farmUnlocks": ["machine:crate-stacker"],
   "caseCount": 24,
   "structureRules": [
     { "kind": "requiresMethod", "method": "loaded", "params": ["int[]"], "returns": "int[]", "caller": "harness" },

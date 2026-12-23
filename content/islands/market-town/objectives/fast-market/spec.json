@@ -8,6 +8,7 @@
   },
   "wrapper": "none",
   "unlocks": [],
+  "farmUnlocks": ["machine:price-ledger"],
   "caseCount": 24,
   "structureRules": [
     { "kind": "requiresMethod", "method": "foundIndex", "params": ["Ledger", "int"], "returns": "int", "caller": "harness" }

@@ -78,7 +78,7 @@ final class RepairerTests {
         kit.test("repairer: NEVER numbers, signs, quoted text, an extra (), another known word, a missing comma", () -> {
             untouched("int n = 5 +;");
             untouched("if (drone.x() = 3) {\n    drone.moveEast();\n}");
-            equal("System.out.println(\"helo\");", fixed("System.out.printn(\"helo\");"));
+            equal("drone.watch(\"helo\", 3);", fixed("drone.wtach(\"helo\", 3);"));
             untouched("int[] prices = new int[3];\nint n = prices.length();");
             untouched("drone.moveWest(1);");
             untouched("drone.plant(Crop.WHEAT Crop.CORN);");

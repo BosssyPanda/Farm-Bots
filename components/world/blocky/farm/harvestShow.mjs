@@ -1,7 +1,7 @@
 // The harvest's show in a running world: it keeps the crops that are in the air, the cart that rolls after them, what lies in the
 // cart and the number over Bossy, and asks harvestFx.mjs for the cubes of this moment. The host draws them (harvestPool.mjs), so
-// this file knows no three.js and is tested without a picture. The own farm (farm.mjs), Home Farm's lesson field (../world.mjs) and
-// the lesson strip of the other islands (host/lessonStrip.ts) use the same show.
+// this file knows no three.js and is tested without a picture. The own farm (farm.mjs) and Home Farm's lesson field (../world.mjs) use
+// the same show. No lesson on the other islands harvests, so their rows (host/lessonStrip.ts) keep their small sparkle.
 //
 // In a row: harvests less than STREAK_GAP seconds apart. The number starts at 2 ("x2"), the tone goes up one step per harvest.
 // The cart stands in front of the field, rolls to the column of the crop that lands next, and keeps its load until the next run.

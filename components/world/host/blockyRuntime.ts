@@ -312,7 +312,7 @@ function runtimeHandle(parts: RuntimeParts): BlockyRuntime {
       return ctx.demo;
     },
     get animating() {
-      return hasLiveWork(ctx.tweens, ctx.timeline) || parts.replay.busy || parts.looks.busy || parts.smallWin.busy || world.harvesting === true || parts.strip?.busy === true;
+      return hasLiveWork(ctx.tweens, ctx.timeline) || parts.replay.busy || parts.looks.busy || parts.smallWin.busy || world.harvesting === true;
     },
     get stageBusy() {
       return parts.replay.busy;

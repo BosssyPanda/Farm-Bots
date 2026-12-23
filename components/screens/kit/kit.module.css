@@ -22,6 +22,8 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+  /* The island's loading page keeps the kit at opacity 0 (IslandLoading.tsx); it comes in when that page is gone. */
+  transition: opacity 260ms ease-out;
 }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 

@@ -134,6 +134,8 @@ const outCubic = (p: number): number => 1 - (1 - p) ** 3;
 /** How much bigger than on the island Bossy stands while he rides the landing pieces (about a quarter of the window's height). */
 const BOSSY_BIG = 3.2;
 
+const KIT_AWAY = "[data-kit-root]{opacity:0}";
+
 export function IslandLoading({ islandId }: { readonly islandId: IslandId }): ReactElement {
   const version = useSyncExternalStore(subscribeLoading, loadingVersion, loadingVersion);
   const view = readLoading();
@@ -263,6 +265,8 @@ export function IslandLoading({ islandId }: { readonly islandId: IslandId }): Re
       {visible && typeof document !== "undefined"
         ? createPortal(
             <div data-island-loading="" style={LAYER}>
+              {/* The game's signs, card and plank stay out of sight while the picture is up, also while it fades: they come in with the flight. */}
+              <style>{KIT_AWAY}</style>
               <div ref={wrapper} style={{ position: "absolute", inset: 0 }}>
                 <canvas ref={canvas} aria-hidden="true" style={FILL} />
                 <div style={SIGN} aria-hidden="true">

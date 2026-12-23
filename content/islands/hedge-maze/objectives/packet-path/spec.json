@@ -1,7 +1,7 @@
 {
   "id": "packet-path",
   "title": "Packet Path",
-  "goal": "Name each device's layer, find a switch port and decide which ports a firewall allows.",
+  "goal": "Name layers, find ports, set firewall rules.",
   "ib": {
     "primary": "A2.1.3",
     "subskills": [

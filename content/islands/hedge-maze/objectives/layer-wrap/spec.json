@@ -1,7 +1,7 @@
 {
   "id": "layer-wrap",
   "title": "Layer Wrap",
-  "goal": "Count the segments, add the 4 headers and find the missing segment.",
+  "goal": "Count segments, add headers, find the gap.",
   "ib": {
     "primary": "A2.1.5",
     "subskills": [

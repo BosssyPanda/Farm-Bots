@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { getIsland, type IslandId } from "@/components/world/islands/registry";
 import { backdropColours } from "./islandBackdrop";
 import { NAIL, NAILS, nameStyle, POST, SIGN } from "./bootStyle";
-import { fallOf, loadingActive, loadingUnavailable, loadingVersion, readLoading, setLoadingPieces, subscribeLoading } from "./loadingHub";
+import { endBoot, fallOf, loadingActive, loadingUnavailable, loadingVersion, readLoading, setLoadingPieces, subscribeLoading } from "./loadingHub";
 
 /**
  * The island's loading page (order loading-v2, owner pick "The island builds itself"): that island's sky with slow blocky clouds,
@@ -168,7 +168,7 @@ export function IslandLoading({ islandId }: { readonly islandId: IslandId }): Re
   // The page's own first moment (IslandBoot, in the HTML) goes once this page has taken over, or when none is coming.
   useEffect(() => {
     // (A plan is only there once the stage has begun; before that the idle view must not count as "the island is there".)
-    if (visible || (view.islandThere && loadingActive())) document.getElementById("island-boot")?.remove();
+    if (visible || (view.islandThere && loadingActive())) endBoot();
   }, [visible, view.islandThere]);
 
   useEffect(() => {

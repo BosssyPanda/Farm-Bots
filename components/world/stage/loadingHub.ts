@@ -31,6 +31,22 @@ function changed(): void {
   if (next !== null) timer = setTimeout(changed, next + 1);
 }
 
+let bootOver = false;
+
+/**
+ * The first picture in the page's own HTML (IslandBoot) is over: the loading page has taken over, or none is coming. It belongs to the
+ * first load of the site in a tab, so it never comes back: a player who walks from the map to an island has the world drawn already.
+ */
+export function endBoot(): void {
+  if (bootOver) return;
+  bootOver = true;
+  changed();
+}
+
+export function bootIsOver(): boolean {
+  return bootOver;
+}
+
 /** An island's page opened and no island is drawn yet. */
 export function beginLoading(reduced: boolean, pieces = 0): void {
   plan = createLoadingPlan({ reduced });

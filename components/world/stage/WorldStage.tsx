@@ -5,7 +5,7 @@ import { Component, useEffect, useState, useSyncExternalStore, type ReactElement
 import { probeWebGL2, useWebGL } from "@/components/world/fallback/webgl";
 import { LazyStageCanvas } from "./LazyStageCanvas";
 import { IslandLoading } from "./IslandLoading";
-import { beginLoading, endLoading, markStep, measureMode } from "./loadingHub";
+import { beginLoading, endBoot, endLoading, markStep, measureMode } from "./loadingHub";
 import { useTitleHold } from "@/lib/stores/titleHold";
 import type { OpenIslands } from "@/lib/ui/availability";
 import { useMapView } from "@/lib/stores/mapView";
@@ -102,10 +102,10 @@ export function WorldStage({ openIslands }: WorldStageProps): ReactElement | nul
   const loadingId = shown && wide && !plain && view.kind === "island" && webgl !== false && measureMode() !== "off" ? view.id : null;
   const drawn = usePlainStage((state) => state.ready);
   // A 3D fault takes the stage away (the game's own error page shows): the page's first moment must not stay over it.
-  useEffect(() => () => document.getElementById("island-boot")?.remove(), []);
+  useEffect(() => () => endBoot(), []);
   useEffect(() => {
     // Where no loading page is coming (no 3D, a closed island, measuring without it) the page's own first moment (IslandBoot) goes at once.
-    if (loadingId === null && wide) document.getElementById("island-boot")?.remove();
+    if (loadingId === null && wide) endBoot();
     if (loadingId === null) {
       endLoading();
       return undefined;

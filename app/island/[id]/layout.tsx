@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { BootGate } from "@/components/world/stage/BootGate";
 import { IslandBoot } from "@/components/world/stage/IslandBoot";
 import { ISLAND_IDS, type IslandId } from "@/components/world/islands/registry";
 
@@ -8,7 +9,11 @@ export default async function IslandPageLayout({ children, params }: { readonly 
   const known = (ISLAND_IDS as ReadonlyArray<string>).includes(id);
   return (
     <>
-      {known ? <IslandBoot islandId={id as IslandId} /> : null}
+      {known ? (
+        <BootGate>
+          <IslandBoot islandId={id as IslandId} />
+        </BootGate>
+      ) : null}
       {children}
     </>
   );

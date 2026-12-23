@@ -427,6 +427,8 @@ export function mountSkillScene(options: SkillSceneOptions): SkillScene {
         pools.petals.spawn({ x: pick.at.x * BLOCK + (rnd() - 0.5), y: pick.at.y * BLOCK, z: pick.at.z * BLOCK + (rnd() - 0.5), vx: (rnd() - 0.5) * 0.6, vy: 0.1, vz: (rnd() - 0.5) * 0.6, life: 4.5, size: 0.16, endSize: 0.1, gravity: 0.5, drag: 0.5, spin: 2, color: petal });
       }
     }
+    // he keeps facing the camera of this branch: standing still would turn him back to the south after 0.7 s
+    bossy.state.idle = 0;
     bossy.update(dt, clock);
     for (const pool of Object.values(pools)) pool.update(dt);
     if (layoutDue && flight >= 1) {

@@ -96,10 +96,10 @@ export function buildRoom() {
   bale(4.4, 0, 1.0, 1.3, 0.9, 0.8); bale(5.8, 0, 1.1, 1.3, 0.9, 0.8); bale(5.0, 0.9, 1.05, 1.3, 0.9, 0.8);
   box(6.6, 0, 1.2, 6.68, 1.9, 1.28, hex(0xb88a55));
   // ---- the lantern on a hook from the beam, beside the rack
-  box(-3.2, 5.9, WALL_Z + 0.3, -3.1, 6.4, WALL_Z + 0.4, hex(0x3a3d42));
-  box(-3.2, 5.82, WALL_Z + 0.3, -2.4, 5.9, WALL_Z + 0.4, hex(0x3a3d42));
-  box(-2.5, 5.2, WALL_Z + 0.32, -2.46, 5.82, WALL_Z + 0.36, hex(0x3a3d42));
-  const lamp = { x: -2.48, y: 5.0, z: WALL_Z + 0.34 };
+  box(-4.3, 5.9, WALL_Z + 0.3, -4.2, 6.4, WALL_Z + 0.4, hex(0x3a3d42));
+  box(-4.3, 5.82, WALL_Z + 0.3, -3.5, 5.9, WALL_Z + 0.4, hex(0x3a3d42));
+  box(-3.6, 5.2, WALL_Z + 0.32, -3.56, 5.82, WALL_Z + 0.36, hex(0x3a3d42));
+  const lamp = { x: -3.58, y: 5.0, z: WALL_Z + 0.34 };
   box(lamp.x - 0.2, lamp.y - 0.3, lamp.z - 0.2, lamp.x + 0.2, lamp.y + 0.25, lamp.z + 0.2, paletteColor('lantern'), { emissive: 1, warm: 1 });
   box(lamp.x - 0.26, lamp.y + 0.25, lamp.z - 0.26, lamp.x + 0.26, lamp.y + 0.36, lamp.z + 0.26, hex(0x3a3d42));
   box(lamp.x - 0.26, lamp.y - 0.4, lamp.z - 0.26, lamp.x + 0.26, lamp.y - 0.3, lamp.z + 0.26, hex(0x3a3d42));

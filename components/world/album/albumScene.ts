@@ -149,7 +149,7 @@ export function mountAlbumScene(options: AlbumSceneOptions): AlbumScene {
   const env = makeEnv();
   blendEnv(env, "golden", "golden", 1);
   // cool evening light from the door at the left (it throws the shadows), a warm lamp above the rack, brown-violet corners
-  const key = new DirectionalLight(0xaec4f2, 2.4);
+  const key = new DirectionalLight(0xaec4f2, 1.7);
   key.position.set(-24, 7, 12);
   key.target.position.set(0, 8, 0);
   key.castShadow = true;
@@ -158,9 +158,9 @@ export function mountAlbumScene(options: AlbumSceneOptions): AlbumScene {
   key.shadow.bias = -0.0005;
   key.shadow.normalBias = 0.03;
   const hemi = new HemisphereLight(0x7a6488, 0x2e211c, 0.9);
-  const warm = new PointLight(0xffa94d, 70, 26, 1.2);
+  const warm = new PointLight(0xffa94d, 26, 22, 1.4);
   scene.add(key, key.target, hemi, warm);
-  renderer.toneMappingExposure = env.exposure;
+  renderer.toneMappingExposure = 0.85;
   materials.shared.uBlockGain.value = 0.7;
   materials.shared.uEmissiveGain.value = 1.2;
 
@@ -238,7 +238,7 @@ export function mountAlbumScene(options: AlbumSceneOptions): AlbumScene {
 
   function addBoxes(builder: GeoBuilder, boxes: readonly ItemBox[], scale: number, cx: number, y: number, dark: boolean): void {
     for (const [x0, y0, z0, x1, y1, z1, c, e] of boxes) {
-      builder.box(cx + x0 * scale, y + y0 * scale, z + z0 * scale, cx + x1 * scale, y + y1 * scale, z + z1 * scale, dark ? darkRgb : colourOf(c as string), e ? { emissive: e, warm: 1 } : dark ? {} : { emissive: 0.22 });
+      builder.box(cx + x0 * scale, y + y0 * scale, z + z0 * scale, cx + x1 * scale, y + y1 * scale, z + z1 * scale, dark ? darkRgb : colourOf(c as string), e ? { emissive: e, warm: 1 } : dark ? {} : { emissive: 0.05 });
     }
   }
   function clearMesh(mesh: Mesh | null): void {
@@ -417,7 +417,7 @@ export function mountAlbumScene(options: AlbumSceneOptions): AlbumScene {
     const layout = layouts[page];
     if (layout === undefined) return;
     bossy.state.baseY = layout.centreY - 1.1;
-    if (instant || options.reduced) bossy.place(RACK.half + 1.2, 0.9);
+    if (instant || options.reduced) bossy.place(RACK.half + 0.9, 0.9);
     faceDir = 0.35;
     bossy.face(faceDir);
   }
@@ -531,7 +531,7 @@ export function mountAlbumScene(options: AlbumSceneOptions): AlbumScene {
     if (layout !== undefined) {
       const wantY = layout.centreY - 1.1;
       bossy.state.baseY += (wantY - bossy.state.baseY) * Math.min(1, dt * 4);
-      bossy.state.x += (RACK.half + 1.2 - bossy.state.x) * Math.min(1, dt * 4);
+      bossy.state.x += (RACK.half + 0.9 - bossy.state.x) * Math.min(1, dt * 4);
       bossy.state.z += (0.9 - bossy.state.z) * Math.min(1, dt * 4);
       if (hover !== null && hover.page === current) {
         const place = layout.rows.flatMap((row) => row.items).find((entry) => entry.id === hover?.id);

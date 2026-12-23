@@ -30,7 +30,7 @@ const CONFIG = {
   machines: { split: (n) => rowsOf(n, 3), clear: 1.0 },
   skins: { split: (n) => rowsOf(n, 3), clear: 0.95 },
   decorations: { split: (n) => rowsOf(n, 3), clear: 0.85 },
-  badges: { split: (n) => rowsOf(n, 3), clear: 0.7 },
+  badges: { split: (n) => rowsOf(n, 3), clear: 0.7, extra: 0.3 },
 };
 
 /** `pages`: [{ page, ids: [...] }] in album order. Returns the page layouts. */
@@ -39,7 +39,7 @@ export function albumLayout(pages) {
   return pages.map(({ page, ids }) => {
     const cfg = CONFIG[page];
     const sizes = cfg.split(ids.length).filter((n) => n > 0);
-    const rowH = cfg.clear + 0.58;
+    const rowH = cfg.clear + 0.58 + (cfg.extra ?? 0);
     const spans = ids.map((id) => (page === 'machines' ? (SPAN[id] ?? 1) : 1));
     let cursor = 0;
     const rows = sizes.map((count) => {

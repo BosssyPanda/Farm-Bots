@@ -76,6 +76,11 @@ export function readLoading(): LoadingView {
   return view;
 }
 
+/** A loading plan is under way (the page may still be waiting for its first moment). */
+export function loadingActive(): boolean {
+  return plan !== null;
+}
+
 export function fallOf(index: number): number {
   return plan === null ? 0 : plan.fall(index, clock());
 }

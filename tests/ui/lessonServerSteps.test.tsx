@@ -175,6 +175,26 @@ describe("Write", () => {
     expect(after).toEqual(["1", "2", "3", "6", "7"]);
   });
 
+  it("Enter keeps the indent, 1 step more after a {, and a } typed first on its line steps back", async () => {
+    await act(async () => void show(WRITE));
+    const area = screen.getByRole("textbox", { name: "Strategy.java code" }) as HTMLTextAreaElement;
+    const type = (text: string): void => {
+      area.setRangeText(text, area.selectionStart, area.selectionEnd, "end");
+      fireEvent.input(area);
+    };
+    type("if (size > 0) {");
+    fireEvent.keyDown(area, { key: "Enter" });
+    expect(area.value).toBe("        if (size > 0) {\n            ");
+    type("return \"x\";");
+    fireEvent.keyDown(area, { key: "Enter" });
+    fireEvent.keyDown(area, { key: "}" });
+    expect(area.value).toBe("        if (size > 0) {\n            return \"x\";\n        }");
+    fireEvent.keyDown(area, { key: "Enter" });
+    expect(area.value.endsWith("        }\n        ")).toBe(true);
+    expect(area.selectionStart).toBe(area.value.length);
+    expect(screen.getByText("Lines 4 to 7 are yours")).toBeTruthy();
+  });
+
   it("sends the whole program with the locked lines untouched, and Mod+Enter runs", async () => {
     await act(async () => void show(WRITE));
     const area = screen.getByRole("textbox", { name: "Strategy.java code" });

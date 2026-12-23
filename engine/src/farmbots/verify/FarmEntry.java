@@ -18,16 +18,22 @@ import java.util.Optional;
  */
 public final class FarmEntry implements PlayerProgram {
     public static final String PACKS_METHOD = "packs";
+    public static final String TRACTOR_CLASS = "Tractor";
 
     private final Constructor<?> constructor;
     private final Method run;
     /** null: the program has no usable packs method. */
     private final Method packs;
+    /** null: the program has no class Tractor with Tractor(int) and drive(Drone, Farm). */
+    private final Constructor<?> tractor;
+    private final Method drive;
 
-    private FarmEntry(Constructor<?> constructor, Method run, Method packs) {
+    private FarmEntry(Constructor<?> constructor, Method run, Method packs, Constructor<?> tractor, Method drive) {
         this.constructor = constructor;
         this.run = run;
         this.packs = packs;
+        this.tractor = tractor;
+        this.drive = drive;
     }
 
     /** The Farm Program's entry point among the loader's classes, or empty when it has no usable class Strategy with run. */
@@ -49,7 +55,24 @@ public final class FarmEntry implements PlayerProgram {
             } catch (NoSuchMethodException e) {
                 // No packs method: the Packing Press then stops the run with its one plain line.
             }
-            return Optional.of(new FarmEntry(constructor, run, packs));
+            Constructor<?> tractor = null;
+            Method drive = null;
+            if (loader.classNames().contains(TRACTOR_CLASS)) {
+                try {
+                    Class<?> tractorType = Class.forName(TRACTOR_CLASS, false, loader);
+                    if (Modifier.isPublic(tractorType.getModifiers()) && !Modifier.isAbstract(tractorType.getModifiers())) {
+                        tractor = tractorType.getConstructor(int.class);
+                        drive = tractorType.getMethod("drive", Drone.class, Farm.class);
+                        if (Modifier.isStatic(drive.getModifiers())) {
+                            tractor = null;
+                            drive = null;
+                        }
+                    }
+                } catch (NoSuchMethodException e) {
+                    // No usable Tractor: the Tractor Bench then stops the run with its one plain line.
+                }
+            }
+            return Optional.of(new FarmEntry(constructor, run, packs, tractor, drive));
         } catch (ClassNotFoundException | NoSuchMethodException e) {
             throw new IllegalStateException("the compiled class " + EntryPoint.CLASS_NAME + " could not be used", e);
         }
@@ -62,11 +85,35 @@ public final class FarmEntry implements PlayerProgram {
             if (packs != null && farm instanceof FarmWorld world) {
                 world.setPacker(crops -> callPacks(program, crops));
             }
+            if (tractor != null && farm instanceof FarmWorld world) {
+                world.setTractors(row -> buildTractor(row));
+            }
             run.invoke(program, drone, farm);
         } catch (InvocationTargetException e) {
             throw e.getCause();
         } catch (ExceptionInInitializerError e) {
             throw e.getCause() == null ? e : e.getCause();
+        }
+    }
+
+    /** One Tractor of the player's class for a row; its drive method, with the reflection wrappers removed. */
+    private farmbots.core.TractorProgram buildTractor(int row) {
+        try {
+            Object built = tractor.newInstance(row);
+            return (drone, farm) -> {
+                try {
+                    drive.invoke(built, drone, farm);
+                } catch (InvocationTargetException e) {
+                    throw e.getCause();
+                }
+            };
+        } catch (InvocationTargetException e) {
+            Throwable cause = e.getCause();
+            return (drone, farm) -> {
+                throw cause;
+            };
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
         }
     }
 

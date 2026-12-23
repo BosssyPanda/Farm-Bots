@@ -25,6 +25,8 @@ public final class DroneImpl implements Drone {
     private final FrameRecorder recorder;
     private int x;
     private int y;
+    /** The row a Tractor must stay in, or -1 (Bossy and the tests' drones are free). */
+    private int confinedRow = -1;
 
     public DroneImpl(FarmWorld world, Budget budget, FrameRecorder recorder, int startX, int startY) {
         this.world = Objects.requireNonNull(world, "world");
@@ -58,6 +60,9 @@ public final class DroneImpl implements Drone {
             int nextY = y + direction.dy();
             if (!world.contains(nextX, nextY)) {
                 throw new IllegalStateException("Bossy can't move " + direction + " from (" + x + ", " + y + "): that is off the field.");
+            }
+            if (confinedRow >= 0 && nextY != confinedRow) {
+                throw new IllegalStateException("A tractor stays in its row.");
             }
             budget.spendTicks(Limits.MOVE_TICKS);
             world.advance(Limits.MOVE_TICKS);
@@ -264,6 +269,11 @@ public final class DroneImpl implements Drone {
     /** Engine side, no step: the drone's column (x), for the hidden harness's checks. */
     public int column() {
         return x;
+    }
+
+    /** Engine side: this drone is a Tractor, which may never leave the row it is in. */
+    void confineToRow() {
+        this.confinedRow = y;
     }
 
     /** Engine side, no step: the Row Cart carries the drone to another tile of the field. */

@@ -15,8 +15,9 @@ import { usePanels, useSky } from "@/components/screens/kitIsland/KitIslandScree
 import { useClipboardInsets } from "@/components/screens/kitIsland/useClipboardInsets";
 import { usePublishFieldView } from "@/components/screens/useWorldInsets";
 import { probeWebGL2 } from "@/components/world/fallback/webgl";
-import type { FarmCoinFlight, FarmCropId, FarmMachineId, FarmStep } from "@/components/world/blocky/farm/farm.mjs";
+import type { FarmCoinFlight, FarmStep } from "@/components/world/blocky/farm/farm.mjs";
 import { FIRST_FARM_PROGRAM } from "@/content/farm/firstProgram";
+import { openedOf } from "@/lib/client/farmOpened";
 import { createFarmSession, nextRunNumber } from "@/lib/client/farmSession";
 import { fieldViewOf } from "@/lib/client/farmSteps";
 import { FARM_WORDS, payLines, paperLine } from "@/lib/client/farmWords";
@@ -65,16 +66,6 @@ function stepSeconds(step: FarmStep): number {
   }
 }
 
-function openedOf(ids: readonly string[]): { crops: FarmCropId[]; machines: FarmMachineId[] } {
-  const crops: FarmCropId[] = ["WHEAT"];
-  const machines: FarmMachineId[] = [];
-  for (const id of ids) {
-    if (id.startsWith("crop:")) crops.push(id.slice(5).toUpperCase() as FarmCropId);
-    if (id.startsWith("machine:")) machines.push(id.slice(8).replace(/^sprinkler-post$/, "sprinkler") as FarmMachineId);
-  }
-  return { crops: [...new Set(crops)], machines: [...new Set(machines)] };
-}
-
 export function FarmScreen(): ReactElement {
   const getKit = useRunKitGetter();
   const kit = getKit();
@@ -91,6 +82,8 @@ export function FarmScreen(): ReactElement {
   const [speed, setSpeed] = useState<1 | 4>(1);
   const [progress, setProgress] = useState(0);
   const [flown, setFlown] = useState(0);
+  // The crops of this run that the player has seen being picked: the crop sign counts them while Bossy works, as in the lessons.
+  const [picked, setPicked] = useState(0);
   const [boardOnly, setBoardOnly] = useState(false);
   const [inWorld, setInWorld] = useState(false);
   const line = useMemo(() => createFarmLine(), []);
@@ -136,7 +129,10 @@ export function FarmScreen(): ReactElement {
       if (last !== undefined && "x" in last) line.send({ kind: "stand", x: last.x, y: last.y, seconds: 0 });
     }
     session.finish();
-  }, [line, session]);
+    // Refused (another tab ran the farm on): the field shows what is saved, not what this run did.
+    const farm = kit.saveStore.getSnapshot().save?.farm;
+    if (play !== null && session.getState().last === null && farm !== undefined) line.send({ kind: "settle", field: fieldViewOf(farm) });
+  }, [kit.saveStore, line, session]);
   useEffect(() => {
     const play = state.play;
     if (state.phase !== "playing" || play === null) return undefined;
@@ -157,6 +153,7 @@ export function FarmScreen(): ReactElement {
       const step = play.steps[at]!;
       at += 1;
       line.send({ kind: "step", step });
+      if (step.kind === "harvest") setPicked((n) => n + 1);
       setProgress(at / play.steps.length);
       timer = window.setTimeout(next, (stepSeconds(step) * 1000) / speedRef.current);
     };
@@ -171,6 +168,7 @@ export function FarmScreen(): ReactElement {
     (code: string): void => {
       clearFix();
       setFlown(0);
+      setPicked(0);
       setProgress(0);
       speedRef.current = 1;
       setSpeed(1);
@@ -279,7 +277,8 @@ export function FarmScreen(): ReactElement {
         objective={{ objective: paperLine(runNumber), hints: [], hintsOpen: 1, onNextHint: () => undefined, hintOpen: false, onHintToggle: () => undefined }}
         level={bar === null ? null : { level: bar.level, xp: bar.into, xpForNext: bar.needed }}
         coins={coins}
-        crops={save.coins.cropsSeen}
+        crops={busy ? picked : save.coins.cropsSeen}
+        cropsMode={busy ? "run" : "all"}
         sky={sky}
         sound={{ muted, onToggle: toggleMuted }}
         code={code}

@@ -33,7 +33,7 @@ const soilStep = (m) => (m < 10 ? 0 : m < 40 ? 1 : m < 70 ? 2 : 3);
 const outBack = (t) => 1 + 2.7 * Math.pow(t - 1, 3) + 1.7 * Math.pow(t - 1, 2);
 const outCubic = (t) => 1 - Math.pow(1 - t, 3);
 
-const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _c = new THREE.Color(), _e = new THREE.Euler();
+const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _c = new THREE.Color();
 
 function instanced(material, capacity, shadow) {
   const geometry = new THREE.BoxGeometry(1, 1, 1);
@@ -220,7 +220,7 @@ export function mountFarm(mount) {
   const dur = (s) => (reduced ? 0 : s / speed);
   const play = (seconds, onUpdate, onDone) => {
     const d = dur(seconds);
-    if (d <= 0.0001) { onUpdate(1); onDone && onDone(); return; }
+    if (d <= 0.0001) { onUpdate(1); if (onDone) onDone(); return; }
     anims.push({ t: 0, d, onUpdate, onDone });
   };
   const tileAt = (x, y) => (x >= 0 && y >= 0 && x < fw && y < fh ? tiles[y * COLS + x] : null);
@@ -317,7 +317,7 @@ export function mountFarm(mount) {
         const a = anims[i];
         if (a.wait > 0) { a.wait -= dt; busy = true; continue; }
         a.t += d; const k = Math.min(1, a.t / a.d); a.onUpdate(k); busy = true;
-        if (k >= 1) { anims.splice(i, 1); a.onDone && a.onDone(); }
+        if (k >= 1) { anims.splice(i, 1); if (a.onDone) a.onDone(); }
       }
       if (parts.length) {
         for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.age += d; if (p.age >= p.life) { parts.splice(i, 1); continue; } p.vy -= p.grav * d; p.x += p.vx * d; p.y += p.vy * d; p.z += p.vz * d; if (p.y < SOIL_TOP && p.grav > 0) { p.y = SOIL_TOP; p.vy *= -0.3; } }

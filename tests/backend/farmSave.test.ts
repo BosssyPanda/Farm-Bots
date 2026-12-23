@@ -93,17 +93,48 @@ describe("applyFarmRunResponse", () => {
 
   it("refuses a field that is not the saved one", () => {
     const bigger = { ...grown(10, []), field: { ...grown(10, []).field, width: 8, tiles: Array.from({ length: 32 }, () => ({ crop: null, plantedAt: 0, growth: 0, moisture: 0 })) } };
-    expect(applyFarmRunResponse(freshSave(), response("ok", bigger), program, NOW, 0).ok).toBe(false);
+    const before = freshSave();
+    const written = applyFarmRunResponse(before, response("ok", bigger), program, NOW, 0);
+    if (!written.ok) throw new Error("rejected");
+    expect(written.value).toMatchObject({ outcome: null, refused: true });
+    expect(written.value.save.farm).toEqual({ ...before.farm, program }); // the field stays, the typed program is kept
+    expect(written.value.save.coins).toBe(before.coins);
   });
 
-  it("the store action returns the same save when it cannot write, and hands out the outcome once", () => {
+  it("pays the same crops once when 2 tabs run the farm from the same field", () => {
+    const start = freshSave();
+    const reply = response("ok", grown(50, [{ crop: "WHEAT", bonus: null }]));
+    const first = applyFarmRunResponse(start, reply, program, NOW, 0, start.farm.tick);
+    if (!first.ok) throw new Error("rejected");
+    expect(first.value.outcome?.coinsPaid).toBe(2);
+    // The second tab's reply started on the same clock (0), but the save has moved on: also with the same or a later tick.
+    for (const tick of [50, 80]) {
+      const second = applyFarmRunResponse(first.value.save, response("ok", grown(tick, [{ crop: "WHEAT", bonus: null }])), program, NOW + 1, 0, start.farm.tick);
+      if (!second.ok) throw new Error("rejected");
+      expect(second.value).toMatchObject({ outcome: null, refused: true });
+      expect(second.value.save.coins).toBe(first.value.save.coins);
+      expect(second.value.save.daily).toBe(first.value.save.daily);
+      expect(second.value.save.farm.tick).toBe(50);
+    }
+  });
+
+  it("counts the harvest in the crop sign's ALL TIME", () => {
+    const written = applyFarmRunResponse(freshSave(), response("ok", grown(50, [{ crop: "WHEAT", bonus: null }, { crop: "WHEAT", bonus: null }])), program, NOW, 0);
+    if (!written.ok) throw new Error("rejected");
+    expect(written.value.save.coins.cropsSeen).toBe(2);
+  });
+
+  it("the store action keeps the field and the coins when it cannot write, and hands out the outcome once", () => {
     const save = freshSave();
     const seen: unknown[] = [];
-    const next = farmRunAction(response("ok", grown(50, [{ crop: "WHEAT", bonus: null }])), program, NOW, 0, (o) => seen.push(o))(save);
+    const next = farmRunAction(response("ok", grown(50, [{ crop: "WHEAT", bonus: null }])), program, NOW, 0, undefined, (o) => seen.push(o))(save);
     expect(next.coins.count).toBe(2 + FIRST_HARVEST_BONUS);
     expect(seen).toHaveLength(1);
     const bad = { ...grown(10, []), field: { ...grown(10, []).field, height: 3 } };
-    expect(farmRunAction(response("ok", bad), program, NOW, 0)(save)).toBe(save);
+    const kept = farmRunAction(response("ok", bad), program, NOW, 0, undefined, (o) => seen.push(o))(save);
+    expect(kept.coins).toBe(save.coins);
+    expect(kept.farm).toEqual({ ...save.farm, program });
+    expect(seen).toEqual([expect.objectContaining({ coinsPaid: 2 }), null]);
   });
 
   it("round-trips through the save parser (the saved farm group is a valid schema 3 farm)", () => {

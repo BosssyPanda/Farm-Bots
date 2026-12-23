@@ -47,9 +47,16 @@
 .placeLayer { position: fixed; inset: 0; z-index: 4; pointer-events: none; }
 .placeLayer > * { pointer-events: auto; }
 .placeNote { position: fixed; left: 50%; top: 76px; transform: translateX(-50%); padding: 7px 16px 6px; background: var(--paper); border: 3px solid var(--ink); border-radius: 6px; box-shadow: 0 4px 0 var(--ink); font: 700 1.0625rem/1.1 var(--display); }
-.pegHit { position: fixed; width: 56px; height: 56px; margin: -28px 0 0 -28px; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
+/* A free place: a wooden peg with a warm pulsing ring, 40 px wide on the screen (the button itself, over the island). A filled place: the same
+   peg with a solid green ring and a yellow dot. */
+.pegHit { position: fixed; width: 44px; height: 44px; margin: -22px 0 0 -22px; padding: 0; border: 0; background: transparent; cursor: pointer; }
 .pegHit:disabled { cursor: default; }
-.pegHit[data-standing='true'] { border: 3px dashed rgba(255, 210, 122, 0.9); }
+.pegRing { position: absolute; inset: 0; border-radius: 50%; border: 5px solid #FFD27A; background: radial-gradient(circle, #8D5C36 0 34%, rgba(141, 92, 54, 0.55) 35% 100%); box-shadow: 0 0 0 3px var(--ink), 0 0 14px 4px rgba(255, 210, 122, 0.85); animation: shop-peg 1.4s ease-in-out infinite; }
+.pegHit:hover .pegRing, .pegHit:focus-visible .pegRing { background: radial-gradient(circle, #FFD27A 0 34%, rgba(141, 92, 54, 0.6) 35% 100%); }
+.pegHit[data-standing='true'] .pegRing { border-color: #4FA63A; animation: none; background: radial-gradient(circle, #FFD27A 0 30%, rgba(43, 29, 20, 0.5) 31% 100%); }
+@keyframes shop-peg { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.18); opacity: 0.8; } }
+@media (prefers-reduced-motion: reduce) { .pegRing { animation: none; } }
+:global(html[data-motion='reduce']) .pegRing { animation: none; }
 .signs { position: fixed; display: flex; flex-direction: column; gap: 6px; margin: 12px 0 0 30px; }
 .sign { min-height: 38px; padding: 0 14px; border: 3px solid var(--ink); border-radius: 6px; background: var(--plank); color: var(--cream); font: 700 0.9375rem/1 var(--display); text-shadow: 0 2px 0 rgba(43, 29, 20, 0.7); box-shadow: 0 3px 0 var(--ink); cursor: pointer; }
 .doneBtn { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); min-height: 56px; padding: 0 34px; border: 3px solid var(--ink); border-radius: 8px; background: var(--plank); color: var(--cream); font: 700 1.375rem/1 var(--display); text-shadow: 0 2px 0 rgba(43, 29, 20, 0.7); box-shadow: 0 4px 0 var(--ink); cursor: pointer; }

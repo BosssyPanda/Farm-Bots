@@ -21,3 +21,10 @@ export function setPegSink(fn: ((list: ReadonlyArray<PegScreen>) => void) | null
 export function sendPegScreens(list: ReadonlyArray<PegScreen>): void;
 export function announcePut(slot: number): void;
 export function onPut(fn: (slot: number) => void): () => void;
+export interface PegGhost {
+  slot: number;
+  item: string;
+}
+export function getGhost(): PegGhost | null;
+export function setGhost(next: PegGhost | null): void;
+export function watchGhost<T extends object>(target: T, fn: (target: T, ghost: PegGhost | null) => void): () => void;

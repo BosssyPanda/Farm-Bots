@@ -175,6 +175,56 @@ final class Living {
         }
     }
 
+    /** One tick of the farm clock for row y alone (a Tractor's row catching up with the slowest tractor). */
+    void tickRow(int y, int farmTick) {
+        for (int i = y * width; i < (y + 1) * width; i++) {
+            Crop crop = crops[i];
+            if (crop != Crop.NONE) {
+                int wet = moisture[i];
+                int rate = wet >= Limits.MOIST_ENOUGH ? 2 : 1;
+                if (crop == Crop.CARROT && wet > Limits.CARROT_TOO_WET) {
+                    rate = 1;
+                }
+                growth[i] = Math.min(2 * crop.growTicks(), growth[i] + rate);
+            }
+        }
+        if (farmTick % Limits.MOISTURE_DECAY_EVERY == 0) {
+            for (int i = y * width; i < (y + 1) * width; i++) {
+                if (moisture[i] > 0) {
+                    moisture[i]--;
+                }
+            }
+        }
+    }
+
+    /** A copy of the per-tile growth and numbers, to rewind the world to (Tractor Bench). */
+    int[][] snapshot() {
+        return new int[][] {growth.clone(), numbers.clone()};
+    }
+
+    /** Takes tile i's growth and number from a snapshot. */
+    void takeTile(int[][] state, int i) {
+        growth[i] = state[0][i];
+        numbers[i] = state[1][i];
+    }
+
+    void restore(int[][] state) {
+        System.arraycopy(state[0], 0, growth, 0, growth.length);
+        System.arraycopy(state[1], 0, numbers, 0, numbers.length);
+    }
+
+    /** Turns the harvests of events from..to (exclusive) into unpaid ones: a Tractor that stopped on a mistake. */
+    void unpay(int from, int to) {
+        for (int i = from; i < to && i < harvests.size(); i++) {
+            Harvest old = harvests.get(i);
+            harvests.set(i, new Harvest(old.tick(), old.x(), old.y(), old.crop(), UNPAID, 0));
+        }
+    }
+
+    int harvestEvents() {
+        return harvests.size();
+    }
+
     /** The moisture after one watering: +40 up to 100; 70 or more wastes the water. */
     static int watered(int moisture) {
         return moisture >= Limits.WASTE_MOISTURE ? moisture : Math.min(Limits.MAX_MOISTURE, moisture + Limits.WATER_AMOUNT);
@@ -431,7 +481,9 @@ final class Living {
     }
 
     List<Harvest> harvests() {
-        return List.copyOf(harvests);
+        List<Harvest> sorted = new ArrayList<>(harvests);
+        sorted.sort(java.util.Comparator.comparingInt(Harvest::tick));
+        return List.copyOf(sorted);
     }
 
     List<Packed> packedEvents() {

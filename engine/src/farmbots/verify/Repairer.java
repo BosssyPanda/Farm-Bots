@@ -40,6 +40,11 @@ public final class Repairer {
     static final int MAX_COMPILES = 40;
     static final long MAX_NANOS = 4_000_000_000L;
     private static final double HALF = 0.5;
+    /** Names longer than this are never repaired. */
+    static final int MAX_NAME = 64;
+    /** Unknown names looked at per state, and candidates kept per name. */
+    static final int MAX_WORDS = 8;
+    static final int MAX_CANDIDATES = 6;
 
     /** What the repair needs to know besides the files. given: the code the player got, by file name (null: none); allowed: the step's own edit rule on the repaired files; avoidAsk: words an ask may not offer. */
     public record Context(Map<String, String> given, Predicate<List<SourceFile>> allowed, Set<String> avoidAsk) {
@@ -189,6 +194,9 @@ public final class Repairer {
     static double cost(String typed, String word) {
         int letters = word.length();
         int limit = letters >= 6 ? 2 : letters >= 3 ? 1 : 0;
+        if (typed.length() > MAX_NAME || letters > MAX_NAME || Math.abs(typed.length() - letters) > limit) {
+            return -1;
+        }
         int edits = distance(typed, word, true);
         if (edits > limit || typed.equals(word)) {
             return -1;
@@ -384,6 +392,13 @@ public final class Repairer {
         return String.join("\u0000", texts);
     }
 
+    private boolean late() {
+        if (System.nanoTime() > deadline) {
+            exhausted = true;
+        }
+        return exhausted;
+    }
+
     private PlayerCompiler.Compilation compiled(List<String> texts) {
         String key = key(texts);
         PlayerCompiler.Compilation known = cache.get(key);
@@ -419,7 +434,11 @@ public final class Repairer {
         if (comp.status() != Status.COMPILE_ERROR || fixesLeft == 0 || comp.diagnostics().get(0).line() == 0) {
             return FAIL;
         }
-        for (Slot slot : slots(state, comp)) {
+        List<Slot> slotList = slots(state, comp);
+        if (late()) {
+            return FAIL;
+        }
+        for (Slot slot : slotList) {
             List<Candidate> worked = new ArrayList<>();
             List<Outcome> outcomes = new ArrayList<>();
             for (Candidate candidate : slot.candidates()) {
@@ -613,16 +632,30 @@ public final class Repairer {
         known.addAll(KEYWORDS);
         known.addAll(vocabulary.types());
         known.addAll(vocabulary.members());
-        for (int f = 0; f < state.texts().size(); f++) {
+        Map<String, List<Edit>> index = new HashMap<>();
+        for (int f = 0; f < tokenLists.size(); f++) {
+            for (Token token : tokenLists.get(f)) {
+                if (token.kind() == Token.ID && token.text().length() <= MAX_NAME) {
+                    index.computeIfAbsent(token.text(), k -> new ArrayList<>()).add(new Edit(f, token.start(), token.end(), token.text()));
+                }
+            }
+        }
+        int words = 0;
+        for (int f = 0; f < state.texts().size() && words < MAX_WORDS; f++) {
             String text = state.texts().get(f);
             Set<String> locked = lockedLines(typed.get(f).name(), text);
             List<Token> tokens = tokenLists.get(f);
-            for (int i = 0; i < tokens.size(); i++) {
+            for (int i = 0; i < tokens.size() && words < MAX_WORDS; i++) {
+                if (late()) {
+                    return List.of();
+                }
                 Token t = tokens.get(i);
-                if (t.kind() != Token.ID || known.contains(t.text()) || isLocked(text, t.start(), locked) || t.text().length() < 2) {
+                if (t.kind() != Token.ID || t.text().length() > MAX_NAME || known.contains(t.text()) || isLocked(text, t.start(), locked)
+                        || t.text().length() < 2) {
                     continue;
                 }
-                Slot slot = wordSlot(state, f, tokens, i, declaredNames, tokenLists);
+                words++;
+                Slot slot = wordSlot(state, f, tokens, i, declaredNames, index);
                 if (slot != null) {
                     slots.add(slot);
                 }
@@ -660,7 +693,13 @@ public final class Repairer {
         return -1;
     }
 
+    private final Map<String, Set<String>> lockCache = new HashMap<>();
+
     private Set<String> lockedLines(String file, String text) {
+        return lockCache.computeIfAbsent(file, this::givenLines);
+    }
+
+    private Set<String> givenLines(String file) {
         String given = context.given().get(file);
         Set<String> lines = new HashSet<>();
         if (given != null) {
@@ -690,7 +729,7 @@ public final class Repairer {
         return wrapper == Wrapper.STRATEGY_BODY ? Set.of("drone", "farm") : Set.of();
     }
 
-    private Slot wordSlot(State state, int f, List<Token> tokens, int index, Set<String> declaredNames, List<List<Token>> tokenLists) {
+    private Slot wordSlot(State state, int f, List<Token> tokens, int index, Set<String> declaredNames, Map<String, List<Edit>> uses) {
         Token t = tokens.get(index);
         Token before = index > 0 ? tokens.get(index - 1) : null;
         Token after = index + 1 < tokens.size() ? tokens.get(index + 1) : null;
@@ -713,6 +752,9 @@ public final class Repairer {
         List<Candidate> candidates = new ArrayList<>();
         Set<String> given = Set.of();
         for (String word : pool) {
+            if (late()) {
+                return null;
+            }
             double cost = cost(t.text(), word);
             if (cost < 0 || word.equals(t.text())) {
                 continue;
@@ -721,7 +763,7 @@ public final class Repairer {
                     "return", "switch", "break", "continue", "try", "catch", "finally", "throw").contains(word)) {
                 continue;
             }
-            List<Edit> edits = declaredNames.contains(word) ? renameEdits(state, f, t, word, tokenLists) : List.of(new Edit(f, t.start(), t.end(), word));
+            List<Edit> edits = declaredNames.contains(word) ? renameEdits(state, t, word, uses) : List.of(new Edit(f, t.start(), t.end(), word));
             if (edits == null || edits.isEmpty()) {
                 continue;
             }
@@ -734,6 +776,9 @@ public final class Repairer {
             return null;
         }
         candidates.sort(Comparator.comparingDouble(Candidate::cost));
+        if (candidates.size() > MAX_CANDIDATES) {
+            candidates = new ArrayList<>(candidates.subList(0, MAX_CANDIDATES));
+        }
         return new Slot(f, t.start(), t.end(), t.text(), candidates);
     }
 
@@ -742,9 +787,9 @@ public final class Repairer {
      * the typo, the later one when they stand equally often. From the highest start down; null when a place that has to
      * change is given code.
      */
-    private List<Edit> renameEdits(State state, int f, Token t, String word, List<List<Token>> tokenLists) {
-        List<Edit> typedUses = uses(tokenLists, t.text());
-        List<Edit> wordUses = uses(tokenLists, word);
+    private List<Edit> renameEdits(State state, Token t, String word, Map<String, List<Edit>> uses) {
+        List<Edit> typedUses = uses.getOrDefault(t.text(), List.of());
+        List<Edit> wordUses = uses.getOrDefault(word, List.of());
         boolean changeWord;
         if (wordUses.size() != typedUses.size()) {
             changeWord = wordUses.size() < typedUses.size();

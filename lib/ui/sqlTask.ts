@@ -148,9 +148,9 @@ export function findChallenge(def: SqlIslandDef, challengeId: string): { readonl
   return null;
 }
 
-/** The first of `needs` the query does not hold: comments and text in quotes do not count, capital letters do. A need of 2 words ("FROM harvest_report") holds when they stand in that order, with any space between. Null when all are there. */
+/** The first of `needs` the query does not hold: comments and text in quotes do not count, and SQL takes small letters as well as capital ones. A need of 2 words ("FROM harvest_report") holds when they stand in that order, with any space between. Null when all are there. */
 export function missingWord(query: string, needs: readonly string[] | undefined): string | null {
   if (needs === undefined) return null;
   const bare = query.replace(/--.*$/gm, " ").replace(/\/\*[\s\S]*?\*\//g, " ").replace(/'(?:[^']|'')*'/g, " ");
-  return needs.find((word) => !new RegExp(`\\b${word.replace(/ +/g, "\\s+")}\\b`).test(bare)) ?? null;
+  return needs.find((word) => !new RegExp(`\\b${word.replace(/ +/g, "\\s+")}\\b`, "i").test(bare)) ?? null;
 }

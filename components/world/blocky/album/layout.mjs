@@ -13,7 +13,7 @@ const GAP_BETWEEN_PAGES = 0.35;
 export const FOV = 30;
 
 /** How many slots wide a machine stands (the long ones take more room). */
-export const SPAN = { 'row-cart': 1.6, 'price-board': 1.6, 'sorting-shelf': 1.6, 'tractor-bench': 1.6, 'packing-press': 1.3, 'bin-silo': 1.3, 'crate-stacker': 1.3 };
+export const SPAN = { 'row-cart': 1.6, 'price-board': 1.6, 'sorting-shelf': 1.6, 'tractor-bench': 1.6, 'packing-press': 1.3, 'bin-silo': 1.3, 'crate-stacker': 1.6 };
 
 const rowsOf = (n, count) => {
   const out = [];

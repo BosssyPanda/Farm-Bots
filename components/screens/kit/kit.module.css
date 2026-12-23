@@ -1832,7 +1832,7 @@
 .best-line { display: flex; align-items: center; justify-content: space-between; height: 36px; border-bottom: 1px solid #DDD3BE; }
 .best-value { display: inline-flex; align-items: center; gap: 10px; font: 700 20px/1 var(--display); font-variant-numeric: tabular-nums; color: #2B1D14; }
 .best-tag { padding: 3px 8px 2px; border: 2px solid #2B1D14; border-radius: 4px; background: #FFD27A; font: 700 12px/1 var(--display); letter-spacing: 0.06em; text-transform: uppercase; }
-.best-old { margin-top: 4px; font: 500 14px/1.2 var(--sans); color: #6B5A4A; }
+.best-old { display: flex; align-items: center; gap: 10px; margin-top: 4px; font: 500 14px/1.2 var(--sans); color: #6B5A4A; }
 .stars-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; font: 600 15px/1 var(--display); color: #2B1D14; }
 .stars { display: inline-flex; gap: 2px; color: #E0A526; }
 .stars svg { width: 20px; height: 20px; }

@@ -39,7 +39,6 @@ export const KIT_COPY = {
   recapTitle: "A quick look back",
   fullLesson: "Full lesson",
   /** APPROVED (founder, 23 Dec 2026, "On the paper", picks/results.jpg look 1): the words of the results paper's extras. */
-  fewestSteps: "Fewest steps",
   newBest: "New best",
   oldBest: (steps: number): string => `Old best was ${steps}.`,
   rightInRow: (n: number): string => `${n} right in a row`,

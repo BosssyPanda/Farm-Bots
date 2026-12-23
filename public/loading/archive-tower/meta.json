@@ -1,1 +1,1 @@
-{"id":"archive-tower","width":1536,"height":960,"groups":192,"bossyBox":[801,614,104,81],"bossyFeet":[858,687]}
+{"id":"archive-tower","width":1536,"height":960,"groups":191,"bossyBox":[800,614,105,81],"bossyFeet":[858,687],"sky":["rgb(115,183,225)","rgb(105,183,236)","rgb(63,161,224)"],"bossyBig":{"width":359,"height":273,"zoom":3.5}}

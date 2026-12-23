@@ -10,6 +10,7 @@ import { useId, type ReactElement, type ReactNode } from "react";
 import Link from "next/link";
 import type { IslandId } from "@/fixtures/engine/first-pass/types";
 import styles from "@/components/screens/plain/plain.module.css";
+import { DailySettings } from "./DailySettings";
 import { SaveFileSection } from "./SaveFileSection";
 import { PlankSegmented, PlankSlider, PlankSwitch, type SegmentOption } from "./PlankControls";
 import { SETTINGS_COPY, percentText } from "@/app/settings/copy";
@@ -163,6 +164,7 @@ export function SettingsForm({ backTo = null }: SettingsFormProps): ReactElement
         <TextSizeSetting />
         <SoundSettings />
         <SingleKeysSetting />
+        <DailySettings />
         <SaveFileSection />
       </div>
     </div>

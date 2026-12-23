@@ -16,8 +16,10 @@ export interface SegmentOption<V extends string> {
   readonly label: string;
 }
 
-export function PlankSegmented<V extends string>({ label, options, value, onChange }: {
+export function PlankSegmented<V extends string>({ label, options, value, onChange, columns }: {
   readonly label: string;
+  /** How many segments stand in a row (3 by default); more than 3 options give 4 or 8 columns. */
+  readonly columns?: number;
   readonly options: readonly SegmentOption<V>[];
   readonly value: V;
   readonly onChange: (value: V) => void;
@@ -33,7 +35,7 @@ export function PlankSegmented<V extends string>({ label, options, value, onChan
     buttons.current[target]?.focus();
   };
   return (
-    <div role="radiogroup" aria-label={label} className={styles.seg} onKeyDown={handleKeyDown}>
+    <div role="radiogroup" aria-label={label} className={styles.seg} onKeyDown={handleKeyDown} style={columns === undefined ? undefined : { gridTemplateColumns: `repeat(${columns}, 1fr)` }}>
       {options.map((option, index) => (
         <button
           key={option.value}

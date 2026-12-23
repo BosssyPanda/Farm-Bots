@@ -18,6 +18,7 @@ import { useMapView } from "@/lib/stores/mapView";
 import { SIGN_AREA_PX } from "@/components/world/mapfly/mapCam";
 import { createMapDirector, type MapDirector, type MutableDirectorInput } from "@/components/world/mapfly/mapDirector";
 import { installMapHands } from "@/components/world/mapfly/mapHands";
+import { createSunRig, type SunRig } from "@/components/world/mapfly/dailySun";
 import { createWorldCache, type WorldCache } from "./worldCache";
 import type { CameraRequest } from "@/lib/stores/cockpit";
 import type { SkyValues } from "@/lib/stores/sky";
@@ -321,6 +322,9 @@ export function BlockyIsland(props: BlockyIslandProps): null {
   const drawn = useRef<BlockyRuntime | null>(null);
   const [director] = useState<MapDirector | null>(() => (mapAware ? createMapDirector(camera) : null));
   useEffect(() => () => director?.dispose(), [director]);
+  // The daily goal sun stands behind whichever island is drawn on the map (components/world/mapfly/dailySun.ts).
+  const [sunRig] = useState<SunRig | null>(() => (mapAware ? createSunRig() : null));
+  useEffect(() => () => sunRig?.dispose(), [sunRig]);
   const gl = useThree((state) => state.gl);
   const directorInput = useRef<MutableDirectorInput | null>(null);
   useEffect(() => (director === null ? undefined : installMapHands(director, invalidate, gl)), [director, invalidate, gl]);
@@ -410,7 +414,9 @@ export function BlockyIsland(props: BlockyIslandProps): null {
       drawn.current = frame.drawn;
       if (frame.drawn !== null && useTitleHold.getState().image !== null) useTitleHold.getState().release();
       const live = frame.drawn ?? runtime;
-      activity.setCameraMoving(!frozen && (frame.moving || live.rig.busy || live.rig.userActive));
+      const mapPhase = useMapView.getState().phase;
+      sunRig?.frame(live.scene, camera, size.width, size.height, step, onMap && (mapPhase === "here" || mapPhase === "opening"), reducedMotion);
+      activity.setCameraMoving(!frozen && (frame.moving || live.rig.busy || live.rig.userActive || (sunRig?.busy ?? false)));
     }
     activity.setBossyMoving(!frozen && (runtime.demoRunning || runtime.animating));
   });

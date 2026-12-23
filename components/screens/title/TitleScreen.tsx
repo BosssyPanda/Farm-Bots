@@ -18,6 +18,7 @@ import { RESTART_HREF } from "@/lib/ui/basics/progress";
 import { restartBasics } from "../basics/BasicsLink";
 import { usePlayHref } from "../basics/PlayLink";
 import { useTitleHold } from "@/lib/stores/titleHold";
+import { TitleLine } from "./TitleLine";
 import { DROP_GIVE_UP_MS, dropWanted, hasDropped, markDropped } from "./titleDrop";
 import { cx } from "@/lib/ui/cx";
 import { kitFontVariable } from "@/lib/ui/kitFont";
@@ -191,6 +192,7 @@ export function TitleScreen({ play, settings }: TitleScreenProps): ReactElement 
         {policy === "reduce" ? null : <canvas ref={canvasRef} className={styles.canvas} data-live={live} />}
       </div>
       <div className={cx(kitFontVariable, styles.planks)} data-leaving={leaving}>
+        <TitleLine />
         <div className={cx(styles.slot, styles.sideSlot)}>
           <Link href={RESTART_HREF} className={cx(styles.plank, styles.side)} onClick={onBasics}>
             {BASICS_LABEL}

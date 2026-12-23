@@ -127,44 +127,62 @@ export function digitBoxes(n, y0, colour = 0xfff3c9) {
 }
 export const MAX_CROP_BOXES = 40;
 
-// ---- machines: static boxes [x0, y0, z0, x1, y1, z1, paletteName] in machine-local metres, built into one merged mesh
+// ---- machines: static boxes [x0, y0, z0, x1, y1, z1, paletteName] in machine-local metres (local +z faces the camera; the east ones are turned
+// to face west), built into one merged mesh. They stand on the 1.2 m strips inside the fence around the field (north, east, west, south):
+// the places a player sees in the farm camera with the signs and the clipboard open. None of them touches a lamp, sign, bush or bed of the island.
 const B = (x0, y0, z0, x1, y1, z1, c) => [x0, y0, z0, x1, y1, z1, c];
 export const MACHINE_AT = Object.freeze({
-  'seed-hopper': { x: -8.9, z: -0.6, ry: 0.3 }, 'sprinkler': { x: 8.0, z: -0.6, ry: 0 }, 'row-cart': { x: 0, z: 9.6, ry: 0 },
-  'packing-press': { x: -4.6, z: 12.4, ry: 0 }, 'bin-silo': { x: -1.2, z: 12.4, ry: 0 }, 'price-board': { x: 2.4, z: 12.6, ry: 0 },
-  'sorting-shelf': { x: 5.9, z: 12.4, ry: 0 }, 'crate-stacker': { x: 9.6, z: 9.4, ry: -1.2 }, 'tractor-bench': { x: -8.7, z: 5, ry: 0 },
+  'seed-hopper': { x: -4.55, z: 0.35, ry: 0 }, 'sprinkler': { x: -2.95, z: 0.4, ry: 0 }, 'packing-press': { x: -1.0, z: 0.35, ry: 0 },
+  'price-board': { x: 2.2, z: 0.2, ry: 0 }, 'bin-silo': { x: 5.1, z: 0.35, ry: 0 },
+  'crate-stacker': { x: 6.8, z: 2.6, ry: -Math.PI / 2 }, 'sorting-shelf': { x: 6.8, z: 6.0, ry: -Math.PI / 2 },
+  'tractor-bench': { x: -6.75, z: 1.0, ry: 0 }, 'row-cart': { x: 0, z: 9.7, ry: 0 },
+});
+/** Where the moving parts stand, in world metres (used by farm.mjs). */
+export const MOVERS = Object.freeze({
+  hopperLoad: [-4.55, 1.46, 0.35], sprarm: [-2.95, 1.62, 0.4], packs: [-0.1, 0.62, 0.62],
+  bins: Array.from({ length: 8 }, (_, i) => [4.38 + (i % 4) * 0.48, 0.12, i < 4 ? 0.12 : 0.62]),
+  priceBars: Array.from({ length: 8 }, (_, i) => [2.2 - 1.12 + i * 0.32, 0.48, 0.3]),
+  melons: Array.from({ length: 8 }, (_, i) => [6.62, 0.92, 4.45 + i * 0.4]),
+  crates: [6.8, 0.12, 1.15], tractors: -6.95,
 });
 export function machineStatic(id, farm) {
   const out = [];
   if (id === 'seed-hopper') {
-    out.push(B(-0.5, 0, -0.5, 0.5, 0.15, 0.5, 'plank_dark'));
-    for (const [x, z] of [[-0.42, -0.42], [0.42, -0.42], [-0.42, 0.42], [0.42, 0.42]]) out.push(B(x - 0.06, 0.15, z - 0.06, x + 0.06, 0.95, z + 0.06, 'timber'));
-    out.push(B(-0.55, 0.95, -0.55, 0.55, 1.5, 0.55, 'plank')); out.push(B(-0.5, 1.5, -0.5, 0.5, 1.56, 0.5, 'hay')); out.push(B(-0.15, 0.75, -0.15, 0.15, 0.95, 0.15, 'iron')); out.push(B(-0.08, 0.55, -0.08, 0.08, 0.75, 0.08, 'metal'));
+    out.push(B(-0.5, 0, -0.35, 0.5, 0.12, 0.35, 'plank_dark'));
+    for (const [x, z] of [[-0.42, -0.28], [0.42, -0.28], [-0.42, 0.28], [0.42, 0.28]]) out.push(B(x - 0.06, 0.12, z - 0.06, x + 0.06, 0.95, z + 0.06, 'timber'));
+    out.push(B(-0.55, 0.95, -0.4, 0.55, 1.5, 0.4, 'plank')); out.push(B(-0.5, 1.5, -0.35, 0.5, 1.58, 0.35, 'plank_dark')); out.push(B(-0.18, 0.72, -0.18, 0.18, 0.95, 0.18, 'iron')); out.push(B(-0.1, 0.5, -0.1, 0.1, 0.72, 0.1, 'metal'));
+    out.push(B(-0.5, 0.55, 0.42, 0.5, 0.62, 0.7, 'plank'));          // the little trough the seeds pour into
   } else if (id === 'sprinkler') {
-    out.push(B(-0.3, 0, -0.3, 0.3, 0.2, 0.3, 'iron')); out.push(B(-0.08, 0.2, -0.08, 0.08, 1.5, 0.08, 'iron')); out.push(B(-0.16, 1.5, -0.16, 0.16, 1.7, 0.16, 'brass')); out.push(B(-0.4, 0.5, 0.08, -0.08, 0.7, 0.3, 'cloth_blue'));
+    out.push(B(-0.32, 0, -0.32, 0.32, 0.2, 0.32, 'iron')); out.push(B(-0.08, 0.2, -0.08, 0.08, 1.5, 0.08, 'iron')); out.push(B(-0.18, 1.5, -0.18, 0.18, 1.7, 0.18, 'brass'));
+    out.push(B(-0.5, 0.45, 0.1, -0.12, 0.85, 0.5, 'cloth_blue')); out.push(B(-0.46, 0.85, 0.14, -0.16, 0.9, 0.46, 'iron'));
   } else if (id === 'row-cart') {
     const w = farm.width;
     for (let x = -w / 2 - 0.5; x < w / 2 + 0.5; x += 0.5) { out.push(B(x, 0, -0.34, x + 0.5, 0.07, -0.26, 'iron')); out.push(B(x, 0, 0.26, x + 0.5, 0.07, 0.34, 'iron')); }
     for (let x = -w / 2 - 0.4; x < w / 2 + 0.5; x += 1.2) out.push(B(x, 0, -0.42, x + 0.18, 0.05, 0.42, 'timber'));
     out.push(B(-w / 2 - 0.9, 0, -0.45, -w / 2 - 0.55, 0.45, 0.45, 'iron')); out.push(B(w / 2 + 0.55, 0, -0.45, w / 2 + 0.9, 0.45, 0.45, 'iron'));
   } else if (id === 'packing-press') {
-    out.push(B(-0.9, 0, -0.6, 0.9, 0.7, 0.6, 'plank')); out.push(B(-0.95, 0.7, -0.65, 0.95, 0.8, 0.65, 'plank_dark'));
-    for (const x of [-0.8, 0.8]) out.push(B(x - 0.08, 0.8, -0.5, x + 0.08, 2.0, -0.34, 'iron')); out.push(B(-0.9, 2.0, -0.5, 0.9, 2.2, -0.3, 'iron')); out.push(B(-0.35, 0.8, 0.15, 0.35, 1.0, 0.45, 'cream'));
-    for (let i = 0; i < 3; i++) out.push(B(-0.8 + i * 0.55, 0.8, 0.5, -0.4 + i * 0.55, 1.1, 0.55, 'cloth_red'));
+    out.push(B(-0.95, 0, -0.45, 0.95, 0.55, 0.45, 'plank')); out.push(B(-1.0, 0.55, -0.5, 1.0, 0.65, 0.5, 'plank_dark'));
+    for (const x of [-0.85, 0.35]) out.push(B(x - 0.08, 0.65, -0.35, x + 0.08, 1.9, -0.2, 'iron')); out.push(B(-0.95, 1.9, -0.4, 0.5, 2.1, -0.15, 'iron'));
+    out.push(B(-0.5, 0.65, 0.0, 0.2, 0.75, 0.4, 'cream'));
+    out.push(B(0.55, 0.65, 0.05, 0.95, 0.7, 0.45, 'plank_dark'));
   } else if (id === 'bin-silo') {
-    for (let i = 0; i < 8; i++) { const x = -1.35 + (i % 4) * 0.9, z = i < 4 ? -0.5 : 0.5; out.push(B(x - 0.34, 0, z - 0.34, x + 0.34, 1.1, z + 0.34, 'plank_dark')); out.push(B(x - 0.38, 0.2, z - 0.38, x + 0.38, 0.26, z + 0.38, 'iron')); out.push(B(x - 0.38, 0.8, z - 0.38, x + 0.38, 0.86, z + 0.38, 'iron')); }
+    for (let i = 0; i < 8; i++) { const x = 4.38 + (i % 4) * 0.48 - 5.1, z = i < 4 ? 0.12 - 0.35 : 0.62 - 0.35; out.push(B(x - 0.22, 0, z - 0.22, x + 0.22, 1.0, z + 0.22, 'plank_dark')); out.push(B(x - 0.235, 0.18, z - 0.235, x + 0.235, 0.24, z + 0.235, 'iron')); out.push(B(x - 0.235, 0.78, z - 0.235, x + 0.235, 0.84, z + 0.235, 'iron')); }
   } else if (id === 'price-board') {
-    out.push(B(-1.2, 0, -0.06, -1.1, 2.3, 0.06, 'timber')); out.push(B(1.1, 0, -0.06, 1.2, 2.3, 0.06, 'timber')); out.push(B(-1.25, 0.9, -0.1, 1.25, 2.3, 0.0, 'plank_dark')); out.push(B(-1.25, 2.3, -0.12, 1.25, 2.4, 0.04, 'timber'));
-    out.push(B(-1.0, 0.15, 0.1, 1.0, 0.7, 0.5, 'plank'));
+    out.push(B(-1.4, 0, -0.05, -1.3, 1.9, 0.07, 'timber')); out.push(B(1.3, 0, -0.05, 1.4, 1.9, 0.07, 'timber')); out.push(B(-1.4, 0.35, -0.08, 1.4, 1.75, 0.02, 'plank_dark')); out.push(B(-1.45, 1.75, -0.1, 1.45, 1.85, 0.06, 'timber')); out.push(B(-1.45, 0.3, -0.1, 1.45, 0.38, 0.06, 'timber'));
   } else if (id === 'sorting-shelf') {
-    out.push(B(-1.6, 0, -0.35, 1.6, 0.1, 0.35, 'plank_dark')); for (const x of [-1.6, -0.55, 0.55, 1.5]) out.push(B(x, 0, -0.35, x + 0.1, 1.0, 0.35, 'timber')); out.push(B(-1.6, 0.9, -0.35, 1.6, 1.0, 0.35, 'plank'));
+    out.push(B(-0.3, 0, -1.7, 0.3, 0.1, 1.7, 'plank_dark')); for (const z of [-1.7, -0.55, 0.55, 1.6]) out.push(B(-0.3, 0, z, 0.3, 0.8, z + 0.1, 'timber')); out.push(B(-0.35, 0.8, -1.7, 0.35, 0.9, 1.7, 'plank'));
   } else if (id === 'crate-stacker') {
-    out.push(B(-0.9, 0, -0.9, 0.9, 0.12, 0.9, 'plank_dark')); out.push(B(-0.9, 0, 0.9, -0.8, 1.5, 1.0, 'timber')); out.push(B(0.8, 0, 0.9, 0.9, 1.5, 1.0, 'timber')); out.push(B(1.1, 0, -0.5, 1.9, 0.9, 0.5, 'iron')); out.push(B(1.1, 0.9, -0.5, 1.9, 1.5, 0.1, 'cream'));
-    for (let x = -1.4; x < 1.2; x += 0.4) out.push(B(x - 0.03, 0.13, -1.1, x + 0.03, 0.17, -0.9, 'iron'));
+    // a truck (bed along z) with a list board standing beside it
+    out.push(B(-0.5, 0.25, 0.1, 0.5, 0.35, 1.5, 'plank_dark')); out.push(B(-0.5, 0.35, 0.1, -0.42, 0.7, 1.5, 'plank')); out.push(B(0.42, 0.35, 0.1, 0.5, 0.7, 1.5, 'plank')); out.push(B(-0.5, 0.35, 1.42, 0.5, 0.7, 1.5, 'plank'));
+    out.push(B(-0.5, 0.25, 1.55, 0.5, 0.95, 2.05, 'barn_red')); out.push(B(-0.45, 0.95, 1.6, 0.45, 1.0, 2.0, 'iron')); out.push(B(-0.4, 0.55, 2.04, 0.4, 0.85, 2.08, 'window'));
+    for (const [x, z] of [[-0.5, 0.35], [0.5, 0.35], [-0.5, 1.7], [0.5, 1.7]]) out.push(B(x - 0.08, 0, z - 0.2, x + 0.08, 0.3, z + 0.2, 'iron'));
+    out.push(B(-1.4, 0, -0.5, -1.3, 1.6, -0.4, 'timber')); out.push(B(-0.9, 0, -0.5, -0.8, 1.6, -0.4, 'timber')); out.push(B(-1.45, 0.6, -0.55, -0.75, 1.6, -0.45, 'cream'));
+    for (let i = 0; i < 4; i++) out.push(B(-1.38, 1.35 - i * 0.2, -0.45, -0.85, 1.42 - i * 0.2, -0.42, 'ink'));
+    out.push(B(-0.5, 0, -1.0, 0.5, 0.12, 0.0, 'plank_dark'));
   } else if (id === 'tractor-bench') {
     const rows = Math.min(8, farm.height);
-    out.push(B(-0.7, 0, -0.1, 0.7, 0.18, rows + 0.1, 'plank_dark')); out.push(B(-0.8, 0.18, -0.15, -0.6, 0.85, rows + 0.15, 'plank')); out.push(B(-0.8, 0.85, -0.15, 0.5, 1.0, rows + 0.15, 'plank_dark'));
-    for (let r = 0; r <= rows; r++) out.push(B(-0.75, 0.18, r - 0.04, 0.6, 0.62, r + 0.04, 'timber'));
+    out.push(B(-0.55, 0, -0.5, 0.2, 0.15, rows - 0.5, 'plank_dark')); out.push(B(-0.6, 0.15, -0.5, -0.45, 0.8, rows - 0.5, 'plank')); out.push(B(-0.6, 0.8, -0.5, -0.2, 0.92, rows - 0.5, 'plank_dark'));
+    for (let r = 0; r <= rows; r++) out.push(B(-0.55, 0.15, r - 0.55, 0.15, 0.2, r - 0.45, 'timber'));
   }
   return out;
 }

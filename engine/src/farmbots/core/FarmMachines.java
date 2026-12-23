@@ -1,9 +1,12 @@
 package farmbots.core;
 
 import farmbots.api.Crop;
+import farmbots.api.CrateStack;
 import farmbots.api.PackingPress;
 import farmbots.api.RowCart;
 import farmbots.api.SeedHopper;
+import farmbots.api.Shelf;
+import farmbots.api.Silo;
 import farmbots.api.SprinklerPost;
 import java.util.ArrayList;
 import java.util.List;
@@ -22,6 +25,10 @@ final class FarmMachines {
     static final String POST_UNLOCK = "machine:sprinkler-post";
     static final String CART_UNLOCK = "machine:row-cart";
     static final String PRESS_UNLOCK = "machine:packing-press";
+    static final String SILO_UNLOCK = "machine:bin-silo";
+    static final String STACKER_UNLOCK = "machine:crate-stacker";
+    static final String SHELF_UNLOCK = "machine:sorting-shelf";
+    static final String BOARD_UNLOCK = "machine:price-ledger";
     /** Loading the hopper takes 2 ticks (the brief: "reloading costs 2 ticks"); a pour plants in 1 tick instead of plant()'s 2. */
     static final int LOAD_TICKS = 2;
     static final int POUR_TICKS = 1;
@@ -33,6 +40,9 @@ final class FarmMachines {
     private final Post post;
     private final Cart cart;
     private final Press press;
+    private final SiloMachine silo;
+    private final Stacker stacker;
+    private final RowShelf shelf;
 
     FarmMachines(FarmWorld world, DroneImpl drone, Budget budget, FrameRecorder recorder) {
         Objects.requireNonNull(world, "world");
@@ -41,6 +51,21 @@ final class FarmMachines {
         this.post = new Post(world, drone, budget, recorder, living);
         this.cart = new Cart(world, drone, budget, recorder);
         this.press = new Press(world, drone, budget, recorder, living);
+        this.silo = new SiloMachine(world, drone, budget, recorder, living);
+        this.stacker = new Stacker(world, drone, budget, recorder, living);
+        this.shelf = new RowShelf(world, drone, budget, recorder);
+    }
+
+    Silo silo() {
+        return silo;
+    }
+
+    CrateStack stacker() {
+        return stacker;
+    }
+
+    Shelf shelf() {
+        return shelf;
     }
 
     SeedHopper hopper() {
@@ -271,6 +296,174 @@ final class FarmMachines {
         @Override
         public String toString() {
             return "PackingPress";
+        }
+    }
+
+    private static final class SiloMachine extends Machine implements Silo {
+        private final Living living;
+
+        SiloMachine(FarmWorld world, DroneImpl drone, Budget budget, FrameRecorder recorder, Living living) {
+            super(world, drone, budget, recorder);
+            this.living = living;
+        }
+
+        @Override
+        public int[] bins() {
+            try {
+                budget.step(ApiMethod.SILO_BINS);
+                return living.bins();
+            } catch (StackOverflowError e) {
+                budget.torn = e;
+                throw e;
+            }
+        }
+
+        @Override
+        public int waiting() {
+            try {
+                budget.step(ApiMethod.SILO_WAITING);
+                return living.harvestedCount();
+            } catch (StackOverflowError e) {
+                budget.torn = e;
+                throw e;
+            }
+        }
+
+        @Override
+        public String toString() {
+            return "Silo";
+        }
+    }
+
+    private static final class Stacker extends Machine implements CrateStack {
+        private final Living living;
+        private final java.util.ArrayDeque<Integer> stack = new java.util.ArrayDeque<>();
+
+        Stacker(FarmWorld world, DroneImpl drone, Budget budget, FrameRecorder recorder, Living living) {
+            super(world, drone, budget, recorder);
+            this.living = living;
+        }
+
+        @Override
+        public void push(int crate) {
+            try {
+                budget.step(ApiMethod.STACK_PUSH);
+                budget.spendTicks(1);
+                world.advance(1);
+                stack.push(crate);
+                record(Frame.Kind.LOAD, List.of());
+            } catch (StackOverflowError e) {
+                budget.torn = e;
+                throw e;
+            }
+        }
+
+        @Override
+        public int pop() {
+            try {
+                budget.step(ApiMethod.STACK_POP);
+                if (stack.isEmpty()) {
+                    throw new IllegalStateException("The stack is empty.");
+                }
+                budget.spendTicks(1);
+                world.advance(1);
+                int crate = stack.pop();
+                living.delivered(crate);
+                record(Frame.Kind.PACK, List.of());
+                return crate;
+            } catch (StackOverflowError e) {
+                budget.torn = e;
+                throw e;
+            }
+        }
+
+        @Override
+        public int peek() {
+            try {
+                budget.step(ApiMethod.STACK_PEEK);
+                if (stack.isEmpty()) {
+                    throw new IllegalStateException("The stack is empty.");
+                }
+                return stack.peek();
+            } catch (StackOverflowError e) {
+                budget.torn = e;
+                throw e;
+            }
+        }
+
+        @Override
+        public boolean isEmpty() {
+            try {
+                budget.step(ApiMethod.STACK_EMPTY);
+                return stack.isEmpty();
+            } catch (StackOverflowError e) {
+                budget.torn = e;
+                throw e;
+            }
+        }
+
+        @Override
+        public String toString() {
+            return "CrateStack";
+        }
+    }
+
+    /** The Sorting Shelf: the melons of Bossy's row, compared by their numbers; a swap swaps the two melons. */
+    private static final class RowShelf extends Machine implements Shelf {
+        RowShelf(FarmWorld world, DroneImpl drone, Budget budget, FrameRecorder recorder) {
+            super(world, drone, budget, recorder);
+        }
+
+        @Override
+        public int size() {
+            try {
+                budget.step(ApiMethod.SHELF_SIZE);
+                return world.columns();
+            } catch (StackOverflowError e) {
+                budget.torn = e;
+                throw e;
+            }
+        }
+
+        @Override
+        public int compare(int i, int j) {
+            try {
+                budget.step(ApiMethod.SHELF_COMPARE);
+                check(i, j);
+                budget.spendTicks(Limits.COMPARE_TICKS);
+                world.advance(Limits.COMPARE_TICKS);
+                return Integer.compare(world.numberAt(i, drone.row()), world.numberAt(j, drone.row()));
+            } catch (StackOverflowError e) {
+                budget.torn = e;
+                throw e;
+            }
+        }
+
+        @Override
+        public void swap(int i, int j) {
+            try {
+                budget.step(ApiMethod.SHELF_SWAP);
+                check(i, j);
+                budget.spendTicks(Limits.SWAP_TICKS);
+                world.advance(Limits.SWAP_TICKS);
+                int row = drone.row();
+                world.swapTiles(i, row, j, row);
+                record(Frame.Kind.SHUFFLE, List.of(tileState(i, row), tileState(j, row)));
+            } catch (StackOverflowError e) {
+                budget.torn = e;
+                throw e;
+            }
+        }
+
+        private void check(int i, int j) {
+            if (i < 0 || i >= world.columns() || j < 0 || j >= world.columns()) {
+                throw new IllegalArgumentException("The shelf's places run from 0 to " + (world.columns() - 1) + ".");
+            }
+        }
+
+        @Override
+        public String toString() {
+            return "Shelf";
         }
     }
 }

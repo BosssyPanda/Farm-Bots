@@ -5,6 +5,10 @@ import static farmbots.test.TestKit.equal;
 import static farmbots.test.TestKit.thrown;
 
 import farmbots.api.Crop;
+import farmbots.api.CrateStack;
+import farmbots.api.Ledger;
+import farmbots.api.Shelf;
+import farmbots.api.Silo;
 import farmbots.api.Drone;
 import farmbots.api.Farm;
 import farmbots.api.PackingPress;
@@ -386,6 +390,136 @@ final class FarmTests {
             equal(4, count(frames.get(2), "\"moisture\":"), "4 tiles around the corner");
         });
 
+        kit.test("farm later crops: a berry pays only if its number is higher than every berry west of it, whether the others are harvested or not", () -> {
+            Run all = Run.of(ripeRow(Crop.BERRY, new int[] {3, 1, 4, 1, 5}));
+            for (int x = 0; x < 5; x++) {
+                all.drone.harvest();
+                if (x < 4) {
+                    all.drone.moveEast();
+                }
+            }
+            equal(List.of("null+0", "unpaid+0", "null+0", "unpaid+0", "null+0"), bonuses(all), "harvesting all: the records 3, 4 and 5 pay");
+            Run skip = Run.of(ripeRow(Crop.BERRY, new int[] {3, 1, 4, 1, 5}));
+            skip.drone.harvest();
+            skip.drone.moveEast();
+            skip.drone.moveEast();
+            skip.drone.harvest();
+            skip.drone.moveEast();
+            skip.drone.moveEast();
+            skip.drone.harvest();
+            equal(List.of("null+0", "null+0", "null+0"), bonuses(skip), "skipping the others changes nothing");
+            equal(4, Run.of(ripeRow(Crop.BERRY, new int[] {3, 1, 4, 1, 5})).farm.tile(2, 0).number(), "the number of the berry at x = 2 is readable");
+        });
+
+        kit.test("farm later crops: only the tallest petal flower of a row pays, once; a melon pays when bigger than every melon harvested before", () -> {
+            Run petals = Run.of(ripeRow(Crop.PETAL, new int[] {3, 7, 2, 9, 4, 9}));
+            for (int x = 0; x < 6; x++) {
+                petals.drone.harvest();
+                if (x < 5) {
+                    petals.drone.moveEast();
+                }
+            }
+            equal(List.of("unpaid+0", "unpaid+0", "unpaid+0", "null+0", "unpaid+0", "unpaid+0"), bonuses(petals), "the first 9 pays, the other 9 does not");
+            Run melons = Run.of(ripeRow(Crop.MELON, new int[] {4, 2, 7, 1, 5}));
+            for (int x = 0; x < 5; x++) {
+                melons.drone.harvest();
+                if (x < 4) {
+                    melons.drone.moveEast();
+                }
+            }
+            equal(List.of("null+0", "unpaid+0", "null+0", "unpaid+0", "unpaid+0"), bonuses(melons), "melons harvested as they stand: 4 and 7 pay");
+        });
+
+        kit.test("farm later crops: a clover adds 1 coin to each crop touching it, and a gourd group pays double only when harvested whole", () -> {
+            Plot plot = Plot.of(3, 1).withFarmCrop(0, 0, Crop.WHEAT, 0).withFarmCrop(1, 0, Crop.CLOVER, 0).withFarmCrop(2, 0, Crop.WHEAT, 0);
+            Run clover = Run.of(farmWith(plot, new int[] {8, 6, 8}, 0));
+            clover.drone.harvest();
+            clover.drone.moveEast();
+            clover.drone.moveEast();
+            clover.drone.harvest();
+            equal(List.of("null+1", "null+1"), bonuses(clover), "both wheat touch the clover");
+            Plot gourds = Plot.of(4, 1).withFarmCrop(0, 0, Crop.GOURD, 0).withFarmCrop(1, 0, Crop.GOURD, 0).withFarmCrop(3, 0, Crop.GOURD, 0);
+            int full = 2 * Crop.GOURD.growTicks();
+            Run whole = Run.of(farmWith(gourds, new int[] {full, full, 0, full}, 0));
+            whole.drone.harvest();
+            whole.drone.moveEast();
+            whole.drone.harvest();
+            whole.drone.moveEast();
+            whole.drone.moveEast();
+            whole.drone.harvest();
+            equal(List.of("group+0", "group+0", "null+0"), bonuses(whole), "the pair harvested whole pays double, the lone gourd 15");
+            Run half = Run.of(farmWith(gourds, new int[] {full, full, 0, full}, 0));
+            half.drone.harvest();
+            equal(List.of("null+0"), bonuses(half), "half a group stays at the plain value");
+        });
+
+        kit.test("farm later machines: the silo keeps up to 10 crops a bin and never more than were harvested; the board and stacker make deals", () -> {
+            Run r = Run.of(ripeRow(Crop.WHEAT, new int[6], "machine:bin-silo", "machine:row-cart"));
+            RowCart cart = r.farm.cart();
+            while (!cart.atEnd()) {
+                cart.advance();
+            }
+            Silo silo = r.farm.silo();
+            equal(6, silo.waiting(), "crops harvested this run");
+            silo.bins()[0] = 50;
+            silo.bins()[1] = 3;
+            check(r.session.farmJson().contains("\"what\":\"silo\",\"count\":6"), "13 fit the bins but only 6 were harvested: " + r.session.farmJson());
+            int[] boardPrices = new int[64];
+            for (int p = 0; p < 64; p++) {
+                boardPrices[p] = 3 * p + 1;
+            }
+            Run board = Run.of(Plot.of(2, 1).withLedger(boardPrices).withFarm(new FarmSetup(0, new int[2], Set.of("machine:price-ledger"))));
+            Ledger prices = board.farm.ledger();
+            equal(64, prices.size(), "64 prices");
+            int lo = 0;
+            int hi = 63;
+            while (lo < hi) {
+                int mid = (lo + hi) / 2;
+                if (prices.probe(mid) < 100) {
+                    lo = mid + 1;
+                } else {
+                    hi = mid;
+                }
+            }
+            check(!prices.sell(lo - 1), "the entry before is not the first of 100 or more");
+            check(prices.sell(lo), "the first entry of 100 or more");
+            check(!prices.sell(lo), "once a run");
+            check(board.session.farmJson().contains("\"what\":\"board\",\"count\":6"), "6 probes by halving: " + board.session.farmJson());
+            Run stack = Run.of(farm(2, 1, 0, "machine:crate-stacker"));
+            CrateStack stacker = stack.farm.stacker();
+            int[] belt = stack.farm.belt();
+            equal(6, belt.length, "6 crates");
+            int next = 1;
+            for (int crate : belt) {
+                stacker.push(crate);
+                while (!stacker.isEmpty() && stacker.peek() == next) {
+                    stacker.pop();
+                    next++;
+                }
+            }
+            equal(7, next, "a stack puts all 6 in turn");
+            check(stack.session.farmJson().contains("\"what\":\"stacker\",\"count\":6"), "6 in turn");
+            thrown(IllegalStateException.class, stacker::pop);
+        });
+
+        kit.test("farm later machines: the shelf swaps two melons of Bossy's row, so a sorted row pays every melon", () -> {
+            Run r = Run.of(ripeRow(Crop.MELON, new int[] {4, 2, 7, 1, 5}, "machine:sorting-shelf", "machine:row-cart"));
+            Shelf s = r.farm.shelf();
+            for (int p = 0; p < s.size() - 1; p++) {
+                for (int i = 0; i < s.size() - 1 - p; i++) {
+                    if (s.compare(i, i + 1) > 0) {
+                        s.swap(i, i + 1);
+                    }
+                }
+            }
+            RowCart cart = r.farm.cart();
+            while (!cart.atEnd()) {
+                cart.advance();
+            }
+            equal(List.of("null+0", "null+0", "null+0", "null+0", "null+0"), bonuses(r), "all 5 melons pay");
+            equal(15 + 5, r.session.runPart(null).ticks(), "15 shelf steps and 5 cart steps");
+        });
+
         kit.test("farm command: a program plants, waters and harvests a 6 by 4 field, and the reply carries the field afterwards and the events", () -> {
             RunCommandResult run = runFarm(PROGRAM, emptyFarm(6, 4, 0), List.of("crop:corn"));
             equal("ok", run.status, "status");
@@ -439,6 +573,26 @@ final class FarmTests {
             equal(7, ((List<?>) run.farm.get("harvests")).size(), "7 harvests");
             equal(1, ((List<?>) run.farm.get("packs")).size(), "1 pack event");
         });
+    }
+
+    /** A row of ripe crops of one kind with these numbers, at farm clock 0 and everything unlocked that the later crops and machines need. */
+    private static Plot ripeRow(Crop crop, int[] numbers, String... unlocks) {
+        Plot plot = Plot.of(numbers.length, 1);
+        int[] growth = new int[numbers.length];
+        for (int x = 0; x < numbers.length; x++) {
+            plot = plot.withFarmCrop(x, 0, crop, 0);
+            growth[x] = 2 * crop.growTicks();
+        }
+        return plot.withFarm(new FarmSetup(0, growth, Set.of(unlocks), Map.of(), numbers));
+    }
+
+    private static List<String> bonuses(Run r) {
+        List<String> out = new ArrayList<>();
+        String farm = r.session.farmJson();
+        for (java.util.regex.Matcher m = java.util.regex.Pattern.compile("\"bonus\":(null|\"\\w+\"),\"plus\":(\\d)").matcher(farm); m.find();) {
+            out.add(m.group(1).replace("\"", "") + "+" + m.group(2));
+        }
+        return out;
     }
 
     /** A program: plant wheat on every tile, water, come back and harvest, on a 6 by 4 field. */

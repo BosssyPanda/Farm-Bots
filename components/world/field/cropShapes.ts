@@ -20,6 +20,12 @@ export const CROP_SHAPES: Readonly<Record<GrowingCrop, CropShape>> = Object.free
   CARROT: { height: 0.4, color: WORLD_COLORS.carrot },
   // Stand-in shape and colour: the Sunflower's look is the founder's call and not decided yet.
   SUNFLOWER: { height: 1.0, color: WORLD_COLORS.corn },
+  // Stand-ins for the five later crops (looks not decided yet).
+  BERRY: { height: 0.5, color: WORLD_COLORS.pumpkin },
+  PETAL: { height: 0.6, color: WORLD_COLORS.wheat },
+  MELON: { height: 0.5, color: WORLD_COLORS.grass },
+  CLOVER: { height: 0.2, color: WORLD_COLORS.grass },
+  GOURD: { height: 0.7, color: WORLD_COLORS.pumpkin },
 });
 
 const RADIAL_SEGMENTS = 8;
@@ -31,6 +37,11 @@ const BUILDERS: Readonly<Record<GrowingCrop, () => BufferGeometry>> = {
   PUMPKIN: () => new SphereGeometry(CROP_SHAPES.PUMPKIN.height / 2, PUMPKIN_SEGMENTS.width, PUMPKIN_SEGMENTS.height),
   CARROT: () => new ConeGeometry(0.16, CROP_SHAPES.CARROT.height, RADIAL_SEGMENTS),
   SUNFLOWER: () => new CylinderGeometry(0.1, 0.1, CROP_SHAPES.SUNFLOWER.height, RADIAL_SEGMENTS),
+  BERRY: () => new SphereGeometry(CROP_SHAPES.BERRY.height / 2, PUMPKIN_SEGMENTS.width, PUMPKIN_SEGMENTS.height),
+  PETAL: () => new ConeGeometry(0.2, CROP_SHAPES.PETAL.height, RADIAL_SEGMENTS),
+  MELON: () => new SphereGeometry(CROP_SHAPES.MELON.height / 2, PUMPKIN_SEGMENTS.width, PUMPKIN_SEGMENTS.height),
+  CLOVER: () => new ConeGeometry(0.12, CROP_SHAPES.CLOVER.height, RADIAL_SEGMENTS),
+  GOURD: () => new SphereGeometry(CROP_SHAPES.GOURD.height / 2, PUMPKIN_SEGMENTS.width, PUMPKIN_SEGMENTS.height),
 };
 
 /** The crop's ripe shape, base at y = 0. The caller owns (and disposes) the geometry. */

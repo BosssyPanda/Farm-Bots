@@ -5,9 +5,9 @@ import type { CropName, TileState } from "@/lib/sim/types";
 const tile = (crop: CropName, plantedAt: number): TileState => ({ crop, plantedAt, moisture: 0 });
 
 describe("crops: grow ticks", () => {
-  it("match the engine: WHEAT 4, CORN 6, PUMPKIN 10, CARROT 5, SUNFLOWER 8", () => {
-    expect(CROP_GROW_TICKS).toEqual({ WHEAT: 4, CORN: 6, PUMPKIN: 10, CARROT: 5, SUNFLOWER: 8 });
-    expect(GROWING_CROPS).toEqual(["WHEAT", "CORN", "PUMPKIN", "CARROT", "SUNFLOWER"]);
+  it("match the engine: WHEAT 4, CORN 6, PUMPKIN 10, CARROT 5, SUNFLOWER 8, BERRY 7, PETAL 5, MELON 12, CLOVER 3, GOURD 14", () => {
+    expect(CROP_GROW_TICKS).toEqual({ WHEAT: 4, CORN: 6, PUMPKIN: 10, CARROT: 5, SUNFLOWER: 8, BERRY: 7, PETAL: 5, MELON: 12, CLOVER: 3, GOURD: 14 });
+    expect(GROWING_CROPS).toEqual(["WHEAT", "CORN", "PUMPKIN", "CARROT", "SUNFLOWER", "BERRY", "PETAL", "MELON", "CLOVER", "GOURD"]);
   });
 });
 

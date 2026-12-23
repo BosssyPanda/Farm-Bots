@@ -10,7 +10,12 @@ public enum Crop {
     CORN(6),
     PUMPKIN(10),
     CARROT(5),
-    SUNFLOWER(8);
+    SUNFLOWER(8),
+    BERRY(7),
+    PETAL(5),
+    MELON(12),
+    CLOVER(3),
+    GOURD(14);
 
     private final int growTicks;
 

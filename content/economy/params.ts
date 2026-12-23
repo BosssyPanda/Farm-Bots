@@ -104,16 +104,36 @@ export const FARM_PAY_REDUCED_PERCENT = 25;
 export const FIRST_HARVEST_BONUS = 25;
 
 /**
- * Coins per harvested crop (brief 4.2 and 5.1). Only the five Home Farm crops are in the engine so far; the other five
- * (Berry, Petal, Melon, Clover, Gourd: 5, 7, 12, 1, 15) arrive with their islands.
+ * Coins per harvested crop (brief 4.2 and 5.1). All ten crops are in the engine (2026-12-23).
  */
-export const CROP_VALUE: Readonly<Record<string, number>> = { WHEAT: 2, CARROT: 3, CORN: 4, SUNFLOWER: 6, PUMPKIN: 8 };
+export const CROP_VALUE: Readonly<Record<string, number>> = {
+  WHEAT: 2,
+  CARROT: 3,
+  CORN: 4,
+  SUNFLOWER: 6,
+  PUMPKIN: 8,
+  BERRY: 5,
+  PETAL: 7,
+  MELON: 12,
+  CLOVER: 1,
+  GOURD: 15,
+};
 /** Corn harvested on a tile where (x + y) % 2 == 0 pays this many times its value (brief 5.1: 4 becomes 8). */
 export const CHECKERBOARD_MULTIPLIER = 2;
 /** A full row of ripe pumpkins pays this on top, once per row (brief 5.1). */
 export const ROW_BONUS = 20;
 /** A strip of ripe sunflowers exactly the season's length pays this on top, once per strip (brief 4.2, U-K05). */
 export const STRIP_BONUS = 10;
+/** Gourds of a group harvested whole pay this many times their value (farm rules page: 30 instead of 15). */
+export const GROUP_MULTIPLIER = 2;
+/** Each clover touching a harvested crop adds this to it. */
+export const CLOVER_COINS = 1;
+/** The Bin Silo pays this for each crop kept in a bin at the end of the run. */
+export const SILO_COINS = 2;
+/** The Price Board pays this minus 1 for every probe made, never below 0. */
+export const BOARD_COINS = 40;
+/** The Crate Stacker pays this for each crate that reaches the truck in its turn. */
+export const STACKER_COINS = 4;
 /** The Packing Press pays this for each full pack of 6 (brief 4.3, U-M04). */
 export const PACK_COINS = 5;
 

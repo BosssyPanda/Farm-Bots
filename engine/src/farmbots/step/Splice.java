@@ -25,8 +25,6 @@ public final class Splice {
      */
     private static final Pattern SINGLE_TOKEN = Pattern.compile("(-\\s*)?\\d+(\\.\\d+)?[LlDd]?|[A-Za-z_$][\\w$]*|[+\\-*/%<>!=|&^~]+");
 
-    private static final Pattern BRACES = Pattern.compile("[\\s{}]*");
-
     private Splice() {
     }
 
@@ -55,11 +53,15 @@ public final class Splice {
         return text.isEmpty() || text.startsWith("//") || text.startsWith("/*") || text.startsWith("*");
     }
 
+    private static boolean onlyBraces(String line) {
+        return line.chars().allMatch(sign -> sign == '{' || sign == '}' || Character.isWhitespace(sign));
+    }
+
     /** The number of lines of text that hold code; a line of its own for a { or } is a matter of style and does not count. */
     public static int codeLines(String text) {
         int count = 0;
         for (String line : text.split("\n", -1)) {
-            if (!isCommentOrBlank(line) && !BRACES.matcher(line).matches()) {
+            if (!isCommentOrBlank(line) && !onlyBraces(line)) {
                 count++;
             }
         }

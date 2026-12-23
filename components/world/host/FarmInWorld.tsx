@@ -7,7 +7,8 @@
  */
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useRef, type ReactElement } from "react";
-import type { Camera, Scene } from "three";
+import { Plane, Raycaster, Vector2, Vector3, type Camera, type Scene } from "three";
+import { MACHINE_AT } from "@/components/world/blocky/farm/models.mjs";
 import type { Bossy } from "@/components/world/blocky/bossy.mjs";
 import { mountFarm, type FarmHandle } from "@/components/world/blocky/farm/farm.mjs";
 import type { SceneActivity } from "@/components/world/scene/sceneBridge";
@@ -75,6 +76,63 @@ export function FarmInWorld({ activity, scene, camera, bossy }: { readonly activ
       invalidate();
     };
   }, [port, scene, camera, activity, invalidate, bossy]);
+  // Pointing at a crop or an open machine: a name tag and a pointer; a click that is no drag opens its page.
+  const gl = useThree((state) => state.gl);
+  useEffect(() => {
+    if (port === null) return undefined;
+    const element = gl.domElement;
+    const ray = new Raycaster();
+    const ground = new Plane(new Vector3(0, 1, 0), -0.07);
+    const spot = new Vector3();
+    const ndc = new Vector2();
+    const hit = (event: PointerEvent): string | null => {
+      const box = element.getBoundingClientRect();
+      ndc.set(((event.clientX - box.left) / box.width) * 2 - 1, -((event.clientY - box.top) / box.height) * 2 + 1);
+      ray.setFromCamera(ndc, camera);
+      if (ray.ray.intersectPlane(ground, spot) === null) return null;
+      const tx = Math.floor(spot.x - FIELD_X0);
+      const ty = Math.floor(spot.z - FIELD_Z0);
+      if (tx >= 0 && ty >= 0 && tx < port.field.width && ty < port.field.height) {
+        const crop = port.cropAt(tx, ty);
+        if (crop !== null) return crop;
+      }
+      for (const id of port.opened.machines) {
+        const at = MACHINE_AT[id];
+        if (at !== undefined && Math.abs(spot.x - at.x) < 1.2 && Math.abs(spot.z - at.z) < 1.2) return id;
+      }
+      return null;
+    };
+    let down: { x: number; y: number; at: number } | null = null;
+    const onDown = (event: PointerEvent): void => {
+      down = { x: event.clientX, y: event.clientY, at: performance.now() };
+    };
+    const onMove = (event: PointerEvent): void => {
+      const id = port.canPick() && event.buttons === 0 ? hit(event) : null;
+      element.style.cursor = id === null ? "" : "pointer";
+      port.hover(id === null ? null : { id, x: event.clientX, y: event.clientY });
+    };
+    const onUp = (event: PointerEvent): void => {
+      const start = down;
+      down = null;
+      if (start === null || !port.canPick()) return;
+      if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > 5 || performance.now() - start.at > 450) return;
+      const id = hit(event);
+      if (id !== null) port.pick(id);
+    };
+    const onLeave = (): void => port.hover(null);
+    element.addEventListener("pointerdown", onDown);
+    element.addEventListener("pointermove", onMove);
+    element.addEventListener("pointerup", onUp);
+    element.addEventListener("pointerleave", onLeave);
+    return () => {
+      element.removeEventListener("pointerdown", onDown);
+      element.removeEventListener("pointermove", onMove);
+      element.removeEventListener("pointerup", onUp);
+      element.removeEventListener("pointerleave", onLeave);
+      element.style.cursor = "";
+      port.hover(null);
+    };
+  }, [port, gl, camera]);
   useEffect(() => {
     handle.current?.resize(size.width, size.height);
   }, [size.width, size.height]);

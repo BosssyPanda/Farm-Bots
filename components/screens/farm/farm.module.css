@@ -102,3 +102,162 @@
 .tile[data-stage="3"] {
   background: #ffd27a;
 }
+
+/* ---- "How it works", the second tab of the clipboard ---- */
+.guide {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px 14px;
+  background: #faf4e6;
+  min-height: 100%;
+  color: #2b1d14;
+  font: 500 15px/1.4 var(--font-fredoka), "Fredoka", ui-rounded, system-ui, sans-serif;
+}
+
+.guide-row {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+  padding: 10px 6px 4px 0;
+  margin-top: -6px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+}
+
+.guide-button {
+  flex: none;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 3px solid #2b1d14;
+  border-radius: 8px;
+  background: #f1e6cd;
+  cursor: pointer;
+}
+
+.guide-button[data-open="true"] {
+  background: #ffd27a;
+}
+
+.guide-thumb {
+  width: 40px;
+  height: 40px;
+}
+
+.guide-glyph {
+  font: 700 20px/1 var(--font-fredoka), "Fredoka", ui-rounded, system-ui, sans-serif;
+}
+
+.guide-new {
+  position: absolute;
+  top: -9px;
+  right: -9px;
+  padding: 1px 5px;
+  border: 2px solid #2b1d14;
+  border-radius: 6px;
+  background: #8fe07a;
+  font: 700 11px/1.2 var(--font-fredoka), "Fredoka", ui-rounded, system-ui, sans-serif;
+}
+
+.guide-page {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.guide-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.guide-big {
+  width: 72px;
+  height: 72px;
+  flex: none;
+}
+
+.guide-name {
+  margin: 0;
+  font: 700 24px/1.1 var(--font-fredoka), "Fredoka", ui-rounded, system-ui, sans-serif;
+}
+
+.guide-numbers {
+  margin: 4px 0 0;
+  font-weight: 700;
+  color: #6b4528;
+}
+
+.guide-rule {
+  margin: 0;
+}
+
+.guide-program {
+  margin: 0;
+  padding: 8px 10px;
+  border: 2px solid #2b1d14;
+  border-radius: 6px;
+  background: #faf4e6;
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: pre;
+  overflow-x: auto;
+}
+
+.guide-words {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+}
+
+.guide-words dt {
+  display: inline;
+  font-weight: 700;
+}
+
+.guide-words dd {
+  display: inline;
+  margin: 0 0 0 6px;
+}
+
+.guide-more {
+  margin: 0;
+  color: #6b4528;
+  font-size: 13px;
+}
+
+/* the small wooden name tag over a crop or machine on the field */
+.nametag {
+  position: fixed;
+  z-index: 7;
+  padding: 4px 10px;
+  border: 2px solid #2b1d14;
+  border-radius: 6px;
+  background: #8d5c36;
+  color: #fff6e3;
+  font: 700 14px/1.2 var(--font-fredoka), "Fredoka", ui-rounded, system-ui, sans-serif;
+  pointer-events: none;
+  transform: translate(12px, -34px);
+}
+
+.guide-file {
+  margin: 0 0 2px;
+  font: 700 12px/1.2 var(--font-fredoka), "Fredoka", ui-rounded, system-ui, sans-serif;
+  color: #6b4528;
+}
+
+/* a soft fade at the paper's lower edge: more follows below */
+.guide-fade {
+  position: sticky;
+  bottom: -14px;
+  height: 28px;
+  margin: -6px -14px -14px;
+  pointer-events: none;
+  background: linear-gradient(rgba(250, 244, 230, 0), #faf4e6 85%);
+}

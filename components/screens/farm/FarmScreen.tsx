@@ -34,6 +34,9 @@ import { useMotionPolicy } from "@/lib/ui/motionPolicy";
 import { useRunKitGetter } from "@/lib/ui/run/runKitContext";
 import { useSaveSnapshot } from "@/lib/ui/saveHooks";
 import { KIT_ISLAND_COPY } from "@/components/screens/kitIsland/copy";
+import { FarmGuide } from "./FarmGuide";
+import { FARM_GUIDE } from "@/lib/content/farmGuide";
+import { type GuidePage, GUIDE_WORDS, openPagesOf, pageOfFarmId, stillClosed } from "@/lib/ui/farmGuide";
 import s from "./farm.module.css";
 
 const FILE = "Strategy.java";
@@ -66,6 +69,16 @@ function stepSeconds(step: FarmStep): number {
   }
 }
 
+const SEEN_KEY = "farmbots.farm.guideSeen";
+function readSeen(): readonly string[] {
+  try {
+    const value: unknown = JSON.parse(window.localStorage.getItem(SEEN_KEY) ?? "[]");
+    return Array.isArray(value) ? value.filter((entry): entry is string => typeof entry === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
 export function FarmScreen(): ReactElement {
   const getKit = useRunKitGetter();
   const kit = getKit();
@@ -86,6 +99,28 @@ export function FarmScreen(): ReactElement {
   const [picked, setPicked] = useState(0);
   const [boardOnly, setBoardOnly] = useState(false);
   const [inWorld, setInWorld] = useState(false);
+  const [tab, setTab] = useState<"code" | "guide">("code");
+  const [guideId, setGuideId] = useState("your-field");
+  const [seen, setSeen] = useState<readonly string[]>(() => readSeen());
+  const [hover, setHover] = useState<{ readonly id: string; readonly x: number; readonly y: number } | null>(null);
+  const markSeen = useCallback((id: string): void => {
+    setSeen((before) => {
+      if (before.includes(id)) return before;
+      const next = [...before, id];
+      window.localStorage.setItem(SEEN_KEY, JSON.stringify(next));
+      return next;
+    });
+  }, []);
+  const showPage = useCallback(
+    (id: string): void => {
+      setGuideId(id);
+      markSeen(id);
+    },
+    [markSeen],
+  );
+  const fieldNow = useRef(fieldViewOf(save.farm));
+  const busyNow = useRef(false);
+  const pagesRef = useRef<readonly GuidePage[]>([]);
   const line = useMemo(() => createFarmLine(), []);
   const speedRef = useRef<1 | 4>(1);
   const pendingRef = useRef(state.pending);
@@ -108,6 +143,16 @@ export function FarmScreen(): ReactElement {
       },
       listen: line.listen,
       mounted: setInWorld,
+      cropAt: (x, y) => fieldNow.current.tiles[y * fieldNow.current.width + x]?.crop ?? null,
+      canPick: () => !busyNow.current,
+      pick: (id) => {
+        const page = pageOfFarmId(pagesRef.current, id);
+        if (page === undefined) return;
+        showPage(page.id);
+        setTab("guide");
+        setHover(null);
+      },
+      hover: setHover,
     });
     void probeWebGL2().then((ok) => setBoardOnly(!ok));
     const leave = (): void => session.leave();
@@ -117,7 +162,7 @@ export function FarmScreen(): ReactElement {
       session.leave();
       setFarmPort(null);
     };
-  }, [line, session, reducedMotion]);
+  }, [line, session, reducedMotion, showPage]);
 
   // The show: the steps one after the other, shortened by the speed; the end settles the field the run really ended on.
   const finishShow = useCallback((): void => {
@@ -220,6 +265,20 @@ export function FarmScreen(): ReactElement {
   useEffect(() => requestCamera("field"), []);
   const bar = topBar(save);
   const busy = state.phase !== "idle";
+  useEffect(() => {
+    busyNow.current = busy;
+    fieldNow.current = fieldViewOf(save.farm);
+  }, [busy, save.farm]);
+  // "How it works": the open crops and machines, and which pages were opened once
+  const pages = useMemo(() => openPagesOf(FARM_GUIDE, save.unlocks.ids), [save.unlocks.ids]);
+  useEffect(() => {
+    pagesRef.current = pages;
+  }, [pages]);
+  const closed = useMemo(() => stillClosed(FARM_GUIDE, save.unlocks.ids), [save.unlocks.ids]);
+  const fresh = useMemo(() => new Set(pages.filter((page) => page.kind !== "intro" && !seen.includes(page.id)).map((page) => page.id)), [pages, seen]);
+  useEffect(() => {
+    if (tab === "guide") fold.setByPlayer(false);
+  }, [tab, fold]);
   const runNumber = nextRunNumber(save, clockNow(), clockOffset());
   const coins = busy ? save.coins.count + Math.floor(flown) : save.coins.count;
   const marks = fixesStanding(shown, SCOPE, FILE, text);
@@ -243,13 +302,26 @@ export function FarmScreen(): ReactElement {
     code: text,
     status: failedLine !== null && !busy ? { text: failedLine, kind: "fail" as const, reason: failedLine } : busy ? { text: KIT_ISLAND_COPY.statusRunning, kind: "running" as const } : { text: KIT_ISLAND_COPY.statusReady, kind: "idle" as const },
     markedLines: markedLine === null ? [] : [markedLine],
+    fileTabs: {
+      tabs: [
+        { name: SHOWN_FILE, readOnly: false },
+        { name: GUIDE_WORDS.tab, readOnly: false },
+      ],
+      active: tab === "guide" ? GUIDE_WORDS.tab : SHOWN_FILE,
+      onSelect: (name: string) => {
+        setTab(name === GUIDE_WORDS.tab ? "guide" : "code");
+        if (name === GUIDE_WORDS.tab) markSeen(guideId);
+      },
+    },
     folded: fold.folded,
     onFoldChange: fold.setByPlayer,
     onReach: requestMonaco,
     paperKey: SCOPE,
     resultTick: state.response === null ? 0 : 1,
-    foot: below,
-    editor: (
+    foot: tab === "guide" ? <span /> : below,
+    editor: tab === "guide" ? (
+      <FarmGuide pages={pages} openId={guideId} onOpen={showPage} fresh={fresh} closed={closed} />
+    ) : (
       <KitEditor
         code={text}
         fileName={FILE}
@@ -298,6 +370,7 @@ export function FarmScreen(): ReactElement {
           </div>
         )}
       </KitScreen>
+      {hover !== null && tab !== "guide" ? <span className={s.nametag} style={{ left: hover.x, top: hover.y }}>{pageOfFarmId(pages, hover.id)?.name ?? hover.id}</span> : null}
       {boardOnly && <Board2D field={state.play?.finalField ?? fieldViewOf(save.farm)} />}
     </div>
   );

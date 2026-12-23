@@ -4,7 +4,7 @@
  */
 import type { FarmCropId, FarmMachineId } from "@/components/world/blocky/farm/farm.mjs";
 
-const ON_THE_FIELD: Readonly<Record<string, FarmMachineId>> = { "sprinkler-post": "sprinkler", "price-ledger": "price-board", "assembly-bench": "tractor-bench" };
+export const MACHINE_OF_UNLOCK: Readonly<Record<string, FarmMachineId>> = { "sprinkler-post": "sprinkler", "price-ledger": "price-board", "assembly-bench": "tractor-bench" };
 
 export interface FarmOpened {
   readonly crops: FarmCropId[];
@@ -17,7 +17,7 @@ export function openedOf(ids: readonly string[]): FarmOpened {
   const machines = new Set<FarmMachineId>();
   for (const id of ids) {
     if (id.startsWith("crop:")) crops.add(id.slice(5).toUpperCase() as FarmCropId);
-    if (id.startsWith("machine:")) machines.add(ON_THE_FIELD[id.slice(8)] ?? (id.slice(8) as FarmMachineId));
+    if (id.startsWith("machine:")) machines.add(MACHINE_OF_UNLOCK[id.slice(8)] ?? (id.slice(8) as FarmMachineId));
   }
   return { crops: [...crops], machines: [...machines] };
 }

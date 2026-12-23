@@ -15,7 +15,7 @@ import { fixesStanding, useFixStore } from "@/lib/ui/kit/fixState";
 import { lazy, Suspense, useEffect, useRef, type ChangeEvent, type ReactElement, type ReactNode } from "react";
 import { CODE_AREA_CLASS, CodeLines, MarkedTokens } from "@/components/screens/kit/CodeClipboard";
 import { KIT_COPY } from "@/components/screens/kit/copy";
-import { hang, tokenizeLine } from "@/components/screens/kit/highlight";
+import { blankWidth, hang, tokenizeLine } from "@/components/screens/kit/highlight";
 import styles from "@/components/screens/kit/kit.module.css";
 import { KIT_ISLAND_COPY } from "@/components/screens/kitIsland/copy";
 import { KitEditor, onTypeAheadKey } from "@/lib/editor/KitEditor";
@@ -102,7 +102,7 @@ function TweakCode({ step, text, onText, locked, markedLine, attention, onEnter 
     input.current?.focus();
     input.current?.select();
   }, [step.id]);
-  const width = Math.max(region.length, text.length, 3) + 2;
+  const width = Math.max(region.length, text.length, 3);
   return (
     <ol className={s.code} role="list" aria-label={KIT_COPY.codeLines}>
       {rows.map((row, index) => {
@@ -121,7 +121,7 @@ function TweakCode({ step, text, onText, locked, markedLine, attention, onEnter 
               ref={input}
               type="text"
               className={cx(s.blank, s["blank-tweak"], repaired && s["blank-fixed"])}
-              style={{ width: `${width}ch` }}
+              style={{ width: blankWidth(width) }}
               data-attention={attention ? "true" : undefined}
               aria-label={editLabel(step)}
               autoComplete="off"

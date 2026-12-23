@@ -60,6 +60,14 @@ export function indentOf(line: string): number {
   return width;
 }
 
+/**
+ * The width of a word field in the code (kit.module.css .blank) that shows `chars` letters whole: its padding and border take
+ * 20 px, the cursor behind the last letter 2 px. Narrower, and the field scrolls and cuts the first letter.
+ */
+export function blankWidth(chars: number): string {
+  return `calc(${chars}ch + 22px)`;
+}
+
 /** The style that makes a code line's wrapped rows hang by its indent (kit.module.css .tx). */
 export function hang(line: string): CSSProperties {
   return { "--ind": indentOf(line) } as CSSProperties;

@@ -45,8 +45,9 @@ export interface KitScreenProps {
 
 /**
  * The task sign grows downward with its text (1, 2 or 3 lines), so what hangs below it moves down: the sign's bottom edge,
- * plus a 16 px gap, goes to the root as --sign-bottom (kit.module.css .dock). Measured after every render (a new step or
- * hint changes the text) and when the window is resized (it re-wraps).
+ * plus a 16 px gap, goes to the root as --sign-bottom (kit.module.css .dock). In a small window the sign ends before the
+ * clipboard begins: then nothing moves down, and the clipboard keeps the room (4 answers, a sentence, more code lines).
+ * Measured after every render (a new step or hint changes the text) and when the window is resized (it re-wraps).
  */
 function useSignBottom(root: RefObject<HTMLDivElement | null>): void {
   useLayoutEffect(() => measureSignBottom(root.current));
@@ -60,7 +61,10 @@ function useSignBottom(root: RefObject<HTMLDivElement | null>): void {
 function measureSignBottom(node: HTMLDivElement | null): void {
   const sign = node?.querySelector<HTMLElement>('[data-kit-part="objective"]') ?? null;
   if (node === null || sign === null) return;
-  const bottom = `${Math.ceil(sign.getBoundingClientRect().bottom + 16)}px`;
+  const dock = node.querySelector<HTMLElement>("[data-kit-dock]");
+  const box = sign.getBoundingClientRect();
+  const beside = dock !== null && box.right + 16 <= dock.getBoundingClientRect().left;
+  const bottom = beside ? "0px" : `${Math.ceil(box.bottom + 16)}px`;
   if (node.style.getPropertyValue("--sign-bottom") !== bottom) node.style.setProperty("--sign-bottom", bottom);
 }
 

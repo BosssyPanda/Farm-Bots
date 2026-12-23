@@ -26,7 +26,8 @@ const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const HASH_PREFIX_CHARS = 16;
 const ONE_DAY_MS = 86_400_000;
 const scratch = mkdtempSync(join(tmpdir(), "farm-bots-content-drift-"));
-afterAll(() => rmSync(scratch, { recursive: true, force: true }));
+// A big folder: on a busy computer taking it away needs more than the usual 10 s.
+afterAll(() => rmSync(scratch, { recursive: true, force: true }), 120_000);
 
 const runJdkTests = jdk17Available() || process.env.ALLOW_NO_JDK !== "1";
 

@@ -34,6 +34,8 @@
   background: #F2B07A;
   -webkit-font-smoothing: antialiased;
 }
+/* The paper's own top margin stays inside the page; outside it would push the whole page down, and the signs would lie on the paper. */
+.shell { display: flow-root; }
 .page, .page *, .page *::before, .page *::after { box-sizing: border-box; }
 
 .page :where(h1, h2, p) { margin: 0; }

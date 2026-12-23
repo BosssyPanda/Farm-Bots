@@ -22,5 +22,7 @@
     "HashSet<Integer> left = new HashSet<Integer>();\nfor (int i = 0; i < ________.length; i++) {\n    if (!secondSet.contains(________)) {\n        left.add(________);\n    }\n}\nreturn left.________();"
   ],
   "starter": { "fails": "only-first-right" },
-  "fakes": []
+  "fakes": [
+    {"name": "counts-repeats", "fails": "only-first-right", "why": "Counts every place in first whose label is not in second, so a label listed twice counts twice."}
+  ]
 }

@@ -23,12 +23,14 @@
     "plot": { "width": 5, "height": 1 },
     "pinned": {
       "1": { "args": ["AB", "BA"] },
-      "2": { "args": ["AB", "AJ"] }
+      "2": { "args": ["AB", "AC"] }
     },
     "tickLimit": 600
   },
   "fakes": [
     { "name": "smaller-bucket", "why": "Tests if the first bucket is smaller than the second, so 2 equal buckets give false.", "fails": "matches-goal" },
-    { "name": "larger-bucket", "why": "Tests if the first bucket is larger than the second, so 2 equal buckets give false.", "fails": "matches-goal" }
+    { "name": "larger-bucket", "why": "Tests if the first bucket is larger than the second, so 2 equal buckets give false.", "fails": "matches-goal" },
+    {"name": "at-most-bucket", "fails": "matches-goal", "why": "Tests if the first bucket is at most the second, so a first bucket that is smaller gives true."},
+    {"name": "at-least-bucket", "fails": "matches-goal", "why": "Tests if the first bucket is at least the second, so a first bucket that is larger gives true."}
   ]
 }

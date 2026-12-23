@@ -44,6 +44,21 @@
       "width": 5,
       "height": 1
     },
-    "tickLimit": 600
-  }
+    "tickLimit": 600,
+    "pinned": {
+      "1": {
+        "args": [
+          "x"
+        ]
+      },
+      "2": {
+        "args": [
+          "2.5"
+        ]
+      }
+    }
+  },
+  "fakes": [
+    {"name": "returns-zero", "fails": "matches-goal", "why": "Returns 0 when the text is not a number, not 1."}
+  ]
 }

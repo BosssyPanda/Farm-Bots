@@ -21,5 +21,7 @@
     "public int orderTotal(String[] names, int[] prices, String[] order) {\n    HashMap<String, Integer> map = new HashMap<String, Integer>();\n    for (int i = 0; i < names.length; i++) {\n        map.put(________, ________);\n    }\n    int total = 0;\n    for (int i = 0; i < order.length; i++) {\n        if (map.containsKey(order[i])) {\n            total = total + ________;\n        }\n    }\n    return total;\n}"
   ],
   "starter": { "fails": "bucket-right" },
-  "fakes": []
+  "fakes": [
+    {"name": "compares-text-with-double-equals", "fails": "total-right", "why": "Compares the names with ==, which asks if 2 texts are the same object, so a name that only has the same letters is not found."}
+  ]
 }

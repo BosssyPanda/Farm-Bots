@@ -45,6 +45,16 @@
     },
     "tickLimit": 600,
     "pinned": {
+      "1": {
+        "args": [
+          [
+            5,
+            8,
+            0,
+            0
+          ]
+        ]
+      },
       "0": {
         "args": [
           [
@@ -71,6 +81,7 @@
       "name": "moves-head-back",
       "why": "Takes 1 off head instead of adding 1, so head moves the wrong way and the queue never looks empty.",
       "fails": "matches-goal"
-    }
+    },
+    {"name": "head-jumps-to-tail", "fails": "matches-goal", "why": "Sets head to tail, so after 1 serve the queue looks empty and later boats are not counted."}
   ]
 }

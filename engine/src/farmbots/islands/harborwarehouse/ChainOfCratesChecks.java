@@ -25,7 +25,8 @@ import java.util.List;
  * <p>Rounds (case index / 2), the same on every seed. build: round 0 addFirst three different values; round 1
  * addLast three; round 2 addLast three then remove the first; round 3 remove the last; round 4 remove a value
  * that is not there; round 5 add one then remove it (empty chain); round 6 remove on an empty chain, then
- * addFirst; round 7 addLast a, b, a then remove a (only the first a goes). find: round 0 the target is the first
+ * addFirst; round 7 addLast a, b, a then remove a (only the first a goes); round 8 addLast a, b, b, b then remove b (a b that is not at the front goes alone,
+ * and the chain keeps its other b nodes). find: round 0 the target is the first
  * value; round 1 the last (all values different); round 2 not in the list; round 3 an empty list; round 4 the
  * target appears twice (the first position counts). The other rounds are random.
  */
@@ -83,6 +84,8 @@ public final class ChainOfCratesChecks implements ObjectiveChecks {
                 return new int[][] {{REMOVE, ADD_FIRST}, {b, a}};
             case 7:
                 return new int[][] {{ADD_LAST, ADD_LAST, ADD_LAST, REMOVE}, {a, b, a, a}};
+            case 8:
+                return new int[][] {{ADD_LAST, ADD_LAST, ADD_LAST, ADD_LAST, REMOVE}, {a, b, b, b, b}};
             default: {
                 int[] ops = new int[MOST_OPS];
                 int[] values = new int[MOST_OPS];

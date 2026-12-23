@@ -18,7 +18,7 @@ public class Strategy {
         return rounds * steps * 3;
     }
 
-    // Return "CPU" or "GPU": the chip that needs fewer ticks. 20 items with 5 steps return "CPU".
+    // Return "CPU" or "GPU": the chip that needs fewer ticks. A tie returns "CPU". 20 items with 5 steps return "CPU".
     public String faster(int items, int steps) {
         String winner = "CPU";
         if (gpuTicks(items, steps) < cpuTicks(items, steps)) {

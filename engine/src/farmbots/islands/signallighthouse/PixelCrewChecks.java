@@ -23,7 +23,7 @@ import java.util.List;
  * <p>Rounds (case index / 3), the same shape on every seed. countRounds: round 0 divides exactly, round 1 has fewer
  * pixels than cores (1 round), round 2 has 1 core, round 3 leaves exactly 1 pixel over, the rest are random.
  * busyCores: rounds 0 and 3 ask for a full round (round 3 is also the last), round 1 for the partly filled last round,
- * round 2 for a round after the last one, the rest are random. brighten: random lists of 3 to 8 pixels.
+ * round 2 for a round after the last one, the rest are random. brighten: random lists of 3 to 8 pixels, and the list it is given must stay as it was.
  */
 public final class PixelCrewChecks implements ObjectiveChecks {
     private static final String ROUNDS = "countRounds";
@@ -173,6 +173,10 @@ public final class PixelCrewChecks implements ObjectiveChecks {
         int[] pixels = state.call().args().get(0).intArray();
         int amount = state.call().args().get(1).intValue();
         int[] want = brightenOf(pixels, amount);
+        if (!Arrays.equals(state.argumentIntArray(0), pixels)) {
+            result.fail("your brighten method changed the original list to " + Values.list(state.argumentIntArray(0)) + ". Make a new list and leave pixels as it was");
+            return;
+        }
         int[] got = state.returnedIntArray();
         if (Arrays.equals(got, want)) {
             result.pass();

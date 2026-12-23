@@ -44,5 +44,7 @@
   "starter": {
     "fails": "load-right"
   },
-  "fakes": []
+  "fakes": [
+    {"name": "edits-the-history", "fails": "total-right", "why": "Adds up inside the history list and returns it, so the old history changes."}
+  ]
 }

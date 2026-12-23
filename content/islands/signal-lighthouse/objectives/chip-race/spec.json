@@ -65,5 +65,7 @@
   "starter": {
     "fails": "cpu-right"
   },
-  "fakes": []
+  "fakes": [
+    {"name": "tie-goes-to-gpu", "fails": "faster-right", "why": "Tests gpuTicks <= cpuTicks, so when both chips need the same ticks it returns GPU."}
+  ]
 }

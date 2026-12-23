@@ -13,6 +13,7 @@ public class Strategy {
 
     // Return how many pairs of stalls the double loop compares for n stalls (see Lesson, Full task).
     // Examples: n = 1 gives 0, n = 4 gives 6. For a big n the answer does not fit in an int.
+    // n can be 1,000,000, so a loop is too slow. Use a formula.
     public long pairChecks(int n) {
         return 0;
     }

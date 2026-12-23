@@ -66,5 +66,11 @@
   "starter": {
     "fails": "node-right"
   },
-  "fakes": []
+  "fakes": [
+    {
+      "name": "refuses-the-whole-balance",
+      "fails": "transfer-right",
+      "why": "Tests balance[from] <= amount, so a transfer of exactly the whole balance is refused."
+    }
+  ]
 }

@@ -25,7 +25,7 @@ import java.util.List;
  * letters with 16 buckets; the other rounds are random. orderTotal: round 0 an empty order; round 1 one listed
  * name ordered three times; round 2 only unknown names (the answer is 0); round 3 every listed name once, in a
  * shuffled order; the other rounds are random, about 1 order name in 5 unknown. Listed names come from a pool of
- * 13 crop names and unknown names from a second pool that shares none of them.
+ * 13 crop names and unknown names from a second pool that shares none of them. Every ordered name is a new String object with the same letters, so comparing text with == finds nothing: only equals matches.
  */
 public final class PigeonholePricesChecks implements ObjectiveChecks {
     private static final String BUCKET = "bucket";
@@ -93,6 +93,9 @@ public final class PigeonholePricesChecks implements ObjectiveChecks {
             prices[i] = rng.nextInt(1, MOST_PRICE + 1);
         }
         String[] order = order(rng, round, names);
+        for (int i = 0; i < order.length; i++) {
+            order[i] = new String(order[i]);
+        }
         return new Case("the names " + Values.strings(names) + ", the prices " + Values.list(prices) + " and the order "
                 + Values.strings(order), Plot.of(1, 1),
                 Call.method(ORDER_TOTAL, Call.of(names), Call.of(prices), Call.of(order)));

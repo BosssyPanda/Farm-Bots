@@ -83,6 +83,7 @@ export function FarmScreen(): ReactElement {
   const [progress, setProgress] = useState(0);
   const [flown, setFlown] = useState(0);
   const [boardOnly, setBoardOnly] = useState(false);
+  const [inWorld, setInWorld] = useState(false);
   const line = useMemo(() => createFarmLine(), []);
   const speedRef = useRef<1 | 4>(1);
   const pendingRef = useRef(state.pending);
@@ -102,7 +103,7 @@ export function FarmScreen(): ReactElement {
         setFlown((n) => n + (flight.coins * percent) / 100);
       },
       listen: line.listen,
-      mounted: () => undefined,
+      mounted: setInWorld,
     });
     void probeWebGL2().then((ok) => setBoardOnly(!ok));
     const leave = (): void => session.leave();
@@ -235,7 +236,8 @@ export function FarmScreen(): ReactElement {
     onFoldChange: fold.setByPlayer,
     onReach: requestMonaco,
     paperKey: SCOPE,
-    below,
+    resultTick: state.response === null ? 0 : 1,
+    foot: below,
     editor: (
       <KitEditor
         code={text}
@@ -258,7 +260,7 @@ export function FarmScreen(): ReactElement {
   };
 
   return (
-    <div ref={root} data-farm-screen>
+    <div ref={root} data-farm-screen data-farm-3d={inWorld ? "true" : "false"}>
       <KitScreen
         island={{ id: "home-farm", kicker: islandKicker(1), name: "Home Farm" }}
         objective={{ objective: paperLine(runNumber), hints: [], hintsOpen: 1, onNextHint: () => undefined, hintOpen: false, onHintToggle: () => undefined }}

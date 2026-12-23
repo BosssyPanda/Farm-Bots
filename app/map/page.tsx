@@ -11,6 +11,7 @@ import type { ReactElement } from "react";
 import { AppShell } from "@/components/screens/AppShell";
 import { BasicsLink } from "@/components/screens/basics/BasicsLink";
 import { MAP_COPY } from "@/components/screens/map/copy";
+import { ShopLink } from "@/components/screens/shop/ShopLink";
 import { WorldMapFromSave, type MapIslandFacts } from "@/components/screens/map/WorldMapFromSave";
 import { SaveNotices } from "@/components/screens/save/SaveNotices";
 import { listIslands } from "@/components/world/islands/registry";
@@ -43,6 +44,7 @@ export default function MapPage(): ReactElement {
       barContent={
         <>
           <BasicsLink variant="ghost" size="sm" />
+          <ShopLink />
           <SaveNotices />
         </>
       }

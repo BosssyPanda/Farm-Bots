@@ -1,0 +1,54 @@
+/* The shop, look 3 "Catalogue" (owner pick, 2026-12-23): paper on the clipboard beside the living island; Bossy stands on a round
+   wooden base and wears what the player points at. Tokens come from the plain pages (.page in plain.module.css). Motion: opacity and
+   transform only; none under reduced motion. */
+.shop { position: relative; z-index: 2; display: grid; grid-template-columns: minmax(260px, 1fr) minmax(480px, 640px); gap: 24px; min-height: 100dvh; padding: 82px 44px 32px 44px; align-items: center; }
+.stand { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.trying { padding: 8px 18px 7px; background: var(--paper); border: 3px solid var(--ink); border-radius: 6px; box-shadow: 0 4px 0 var(--ink); font: 700 1.25rem/1.1 var(--display); color: var(--ink); }
+.figure { position: relative; width: 190px; height: 250px; }
+.base { position: absolute; left: 50%; bottom: 0; width: 190px; height: 54px; margin-left: -95px; border: 3px solid var(--ink); border-radius: 50%; background: var(--plank); box-shadow: 0 6px 0 var(--ink); }
+.bossy { position: absolute; left: 50%; bottom: 30px; width: 110px; margin-left: -55px; display: flex; flex-direction: column; align-items: center; }
+.head { width: 96px; height: 76px; border: 3px solid var(--ink); border-radius: 14px; background: #FAF4E6; display: flex; align-items: center; justify-content: space-around; padding: 0 12px; }
+.eye { width: 22px; height: 26px; border-radius: 8px; background: var(--ink); }
+.body { width: 110px; height: 96px; margin-top: -3px; border: 3px solid var(--ink); border-radius: 12px; }
+.hop { animation: shop-hop 520ms cubic-bezier(0.2, 0.8, 0.3, 1); }
+@keyframes shop-hop { 0% { transform: translateY(0); } 40% { transform: translateY(-26px); } 100% { transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .hop { animation: none; } .coin { display: none; } }
+:global(html[data-motion='reduce']) .hop { animation: none; }
+:global(html[data-motion='reduce']) .coin { display: none; }
+.decoView { width: 120px; height: 120px; border: 3px solid var(--ink); border-radius: 10px; margin-bottom: 20px; }
+
+.clip { position: relative; padding: 14px 14px 18px; background: var(--board); border: 3px solid var(--ink); border-radius: 10px; box-shadow: 0 6px 0 var(--ink); }
+.paper { display: flex; flex-direction: column; gap: 10px; padding: 12px 18px 16px; background-color: var(--paper); border: 2px solid var(--ink); border-radius: 3px; }
+.head2 { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.h1 { font: 700 1.75rem/1.1 var(--display); }
+.coins { position: relative; padding: 5px 14px 4px; border: 3px solid var(--ink); border-radius: 5px; background: var(--yellow); font: 700 1.125rem/1 var(--display); }
+.tabs { display: flex; gap: 8px; }
+.tab { min-height: 40px; padding: 0 18px; border: 3px solid var(--ink); border-radius: 8px; background: var(--paper); font: 700 1.0625rem/1 var(--display); cursor: pointer; color: var(--ink); }
+.tab[aria-pressed='true'] { background: var(--yellow); box-shadow: 0 3px 0 var(--ink); }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.card { display: flex; flex-direction: column; align-items: stretch; gap: 4px; width: 100%; min-height: 150px; padding: 8px; border: 3px solid var(--ink); border-radius: 8px; background: var(--cream); color: var(--ink); cursor: pointer; text-align: center; font: inherit; }
+.card[aria-pressed='true'] { background: var(--yellow); box-shadow: 0 4px 0 var(--ink); }
+.card[data-closed='true'] { cursor: default; background: #E9E1CE; }
+.pic { height: 64px; border: 2px solid var(--ink); border-radius: 6px; }
+.pic[data-silhouette='true'] { background: #5B4B3A !important; }
+.name { font: 700 0.9375rem/1.15 var(--display); }
+.price { font: 600 0.875rem/1.1 var(--sans); }
+.short { color: #6B5A4A; }
+.tag { font: 700 0.875rem/1.1 var(--display); color: #2F7D3A; }
+.pager { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.pageNote { font: 600 0.9375rem/1 var(--sans); color: var(--muted); }
+.act { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.status { min-height: 1.4em; font: 600 0.9375rem/1.3 var(--sans); color: var(--ink); }
+.coin { position: absolute; width: 16px; height: 16px; border: 2px solid var(--ink); border-radius: 50%; background: var(--yellow); pointer-events: none; animation: shop-coin 600ms ease-in forwards; }
+@keyframes shop-coin { 0% { opacity: 1; transform: translate(0, 0); } 100% { opacity: 0; transform: translate(-70px, 150px); } }
+.places { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.peg { min-height: 44px; border: 3px solid var(--ink); border-radius: 8px; background: var(--plank); color: var(--cream); font: 700 0.9375rem/1 var(--display); cursor: pointer; text-shadow: 0 2px 0 rgba(43, 29, 20, 0.7); }
+.peg[data-taken='true'] { background: var(--paper); color: var(--ink); text-shadow: none; }
+.standing { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.standRow { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+@media (width < 1180px) { .shop { grid-template-columns: minmax(200px, 0.6fr) minmax(460px, 1fr); padding: 82px 24px 24px; } .figure { transform: scale(0.85); } }
+/* The Shop sign's short glow the first time it shows: opacity only, off under reduced motion. */
+.glow { animation: shop-glow 1.2s ease-in-out 3; }
+@keyframes shop-glow { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+@media (prefers-reduced-motion: reduce) { .glow { animation: none; } }
+:global(html[data-motion='reduce']) .glow { animation: none; }

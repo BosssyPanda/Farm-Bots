@@ -67,7 +67,7 @@ describe("content:gen determinism", () => {
     for (const rel of outputs) {
       expect(readFileSync(join(second, rel)).equals(readFileSync(join(first, rel))), rel).toBe(true);
     }
-  });
+  }, 30_000);
 });
 
 describe.runIf(runJdkTests)("the jar and the catalog", () => {

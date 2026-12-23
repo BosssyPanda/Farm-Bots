@@ -16,7 +16,7 @@
 @media (prefers-reduced-motion: reduce) { .start:active { transform: none; } }
 
 .signWrap { position: relative; display: inline-flex; }
-.sign { cursor: pointer; font-family: inherit; }
+.sign { cursor: pointer; }
 .badge { position: absolute; right: -14px; top: -12px; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: #FFD27A; border: 3px solid #2B1D14; box-shadow: 0 3px 0 #2B1D14; font: 700 19px var(--display, Fredoka), ui-rounded, sans-serif; color: #2B1D14; text-shadow: none; pointer-events: none; }
 
 /* The gold stamp MASTERED lands like CHALLENGE PASSED: big, a little crooked, a thud, a short burst of gold sparks. */

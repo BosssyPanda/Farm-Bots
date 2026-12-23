@@ -88,7 +88,7 @@ function Group({ table, fade }: { readonly table: SheetTable; readonly fade: boo
               {table.columns.map((column) => (
                 <th key={column.name} scope="col" data-num={column.numeric ? "true" : undefined}>
                   {column.name}
-                  {column.key !== null && <span className={s.key} data-key={column.key} aria-label={column.key === "both" ? "primary and foreign key" : `${column.key} key`}>{column.key === "primary" ? "PK" : column.key === "foreign" ? "FK" : "PK FK"}</span>}
+                  {column.key !== null && <span className={s.key} data-key={column.key} role="img" aria-label={column.key === "both" ? "primary and foreign key" : `${column.key} key`}>{column.key === "primary" ? "PK" : column.key === "foreign" ? "FK" : "PK FK"}</span>}
                 </th>
               ))}
             </tr>

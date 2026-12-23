@@ -191,6 +191,16 @@
   opacity: 0.92;
 }
 
+.tag .spoken {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .tag[data-found="false"] {
   background: linear-gradient(#7a5a3d, #5c4030);
   color: #e7d9c0;

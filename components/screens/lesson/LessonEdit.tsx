@@ -167,7 +167,7 @@ function WriteCode({ step, text, onText, locked, markedLine, attention, words }:
   }, [step.id]);
   return (
     <>
-      <ol className={s.code} role="list" aria-label={KIT_COPY.codeLines}>
+      <ol className={s.code} role="list" aria-label={KIT_COPY.codeLines} aria-hidden={before.length === 0 ? true : undefined}>
         {before.map((row, index) => (
           <Row key={index} no={index + 1} hangs={row} locked marked={markedLine === index + 1}>
             <Tokens text={row} />
@@ -204,7 +204,7 @@ function WriteCode({ step, text, onText, locked, markedLine, attention, words }:
           <WordList fieldRef={input} source={words} before={before.map((row) => `${row}\n`).join("")} after={after.map((row) => `\n${row}`).join("")} />
         </Suspense>
       </div>
-      <ol className={s.code} role="list" aria-label={KIT_COPY.codeLines}>
+      <ol className={s.code} role="list" aria-label={KIT_COPY.codeLines} aria-hidden={after.length === 0 ? true : undefined}>
         {after.map((row, index) => {
           const no = region.firstLine + edit.length + index;
           return (

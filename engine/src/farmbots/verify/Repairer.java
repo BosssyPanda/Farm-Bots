@@ -104,15 +104,15 @@ public final class Repairer {
     private record Vocabulary(Set<String> types, Set<String> members) {
     }
 
-    private static volatile Vocabulary builtVocabulary;
+    private static final class Holder {
+        static final Vocabulary VOCABULARY = buildVocabulary();
+
+        private Holder() {
+        }
+    }
 
     private static Vocabulary vocabulary() {
-        Vocabulary known = builtVocabulary;
-        if (known == null) {
-            known = buildVocabulary();
-            builtVocabulary = known;
-        }
-        return known;
+        return Holder.VOCABULARY;
     }
 
     private static Vocabulary buildVocabulary() {
@@ -563,15 +563,15 @@ public final class Repairer {
         return -1;
     }
 
-    private static final String[][] TWINS = {{"east", "west"}, {"north", "south"}};
+    private static final List<List<String>> TWINS = List.of(List.of("east", "west"), List.of("north", "south"));
 
     private static String twinWord(String word) {
         String lower = word.toLowerCase(Locale.ROOT);
-        for (String[] pair : TWINS) {
+        for (List<String> pair : TWINS) {
             for (int side = 0; side < 2; side++) {
-                int at = lower.indexOf(pair[side]);
-                if (at >= 0 && at + pair[side].length() == lower.length()) {
-                    String other = pair[1 - side];
+                int at = lower.indexOf(pair.get(side));
+                if (at >= 0 && at + pair.get(side).length() == lower.length()) {
+                    String other = pair.get(1 - side);
                     String rest = word.substring(0, at);
                     String tail = word.substring(at);
                     String cased = Character.isUpperCase(tail.charAt(0)) ? Character.toUpperCase(other.charAt(0)) + other.substring(1) : other;
@@ -937,7 +937,7 @@ public final class Repairer {
         return uses;
     }
 
-    private static final Pattern SYMBOL = Pattern.compile("symbol:\\s+(variable|method|class)\\s+(\\w+)");
+    
 
     private Slot diagnosticSlot(State state, int f, Diagnostic diagnostic, List<Token> tokens, Set<String> declaredNames, Map<String, List<Edit>> index) {
         String text = state.texts().get(f);
@@ -965,7 +965,7 @@ public final class Repairer {
             }
             return insertion(state, f, semicolon, "()", locked, text);
         }
-        Matcher symbol = SYMBOL.matcher(message);
+        Matcher symbol = Pattern.compile("symbol:\\s+(variable|method|class)\\s+(\\w+)").matcher(message);
         if (code.startsWith("compiler.err.cant.resolve") && symbol.find()) {
             String name = symbol.group(2);
             int line = lineStart(text, diagnostic.line());

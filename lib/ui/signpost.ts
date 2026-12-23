@@ -22,6 +22,8 @@ export const PLACES: readonly Place[] = [
   { id: "shop", name: "Shop", href: "/shop", open: (save) => save.coins.lifetime > 0 },
   // 1 challenge later than the farm, so a beginner never gets 2 new boards at once.
   { id: "skills", name: "Skill map", href: "/skills", open: (save) => passedChallenges(save) >= 2 },
+  // From the third passed challenge on: by then there are enough words to look up.
+  { id: "words", name: "Java words", href: "/words", open: (save) => passedChallenges(save) >= 3 },
 ];
 
 export function openPlaces(save: Save): readonly Place[] {

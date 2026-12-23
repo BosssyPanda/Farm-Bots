@@ -28,6 +28,7 @@ import { AnswersProvider } from "@/lib/ui/answersContext";
 import type { ChallengeAnswer } from "@/lib/ui/islandAnswers";
 import { useIslandIntro } from "./IslandIntro";
 import { FlyInGate } from "./FlyInGate";
+import { WordsHost } from "./WordsHost";
 import { KitIslandScreen, type KitIslandScreenProps } from "./KitIslandScreen";
 import { passedChallenges } from "./useOpenChallenge";
 
@@ -79,6 +80,7 @@ export function KitIslandRoot({ cards = {}, answers = {}, ...rest }: KitIslandRo
       <AnswersProvider answers={answers}>
         <KitIslandView {...rest} />
         <FlyInGate />
+        <WordsHost />
       </AnswersProvider>
     </ExplainCardsProvider>
   );

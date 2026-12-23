@@ -414,7 +414,7 @@ describe("runNote", () => {
 
   it("time-limit: the player's program ran (run present): the loop words", () => {
     const ran = { ...bare("time_limit"), run: { frames: [] } } as unknown as RunResponseV2;
-    expect(runNote(ran)).toEqual(notYet("time-limit", "The code took too long. A loop may never end"));
+    expect(runNote(ran)).toEqual(notYet("time-limit", "The code took too long. A loop may never end, or run far too often"));
     expect(judgedTheCode(ran)).toBe(true);
   });
 

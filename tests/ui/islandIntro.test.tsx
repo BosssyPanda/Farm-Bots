@@ -96,7 +96,7 @@ describe("the island intro (founder answer line 176)", () => {
     fireEvent.click(screen.getByRole("button", { name: INTRO_COPY.skip }));
     expect(screen.queryByRole("region")).toBeNull();
     expect(introSeen("home-farm")).toBe(true);
-    render(<Greeting islandId="market-town" />);
+    render(<Greeting islandId="an-island-without-words" />);
     expect(screen.queryByRole("region")).toBeNull();
   });
 

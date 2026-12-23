@@ -111,7 +111,7 @@ describe("where a sign goes: the editor", () => {
     const typed: string[] = [];
     const focused: string[] = [];
     document.body.innerHTML = '<div data-kit-editor=""><textarea id="m"></textarea></div>';
-    registerSignsEditor({ insert: (text) => typed.push(text), focus: () => focused.push("yes") });
+    registerSignsEditor({ insert: (text) => typed.push(text), focus: () => focused.push("yes"), writable: () => true });
     (document.getElementById("m") as HTMLTextAreaElement).focus();
     render(<SignsRow task={CALL} language="java" />);
     (document.getElementById("m") as HTMLTextAreaElement).focus();

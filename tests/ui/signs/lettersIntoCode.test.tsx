@@ -22,7 +22,7 @@ vi.mock("@monaco-editor/react", () => ({ loader: { config: vi.fn(), init: vi.fn(
 
 const HOME_FARM = await islandLessons("home-farm");
 const show = async (stepId: string): Promise<void> => {
-  await act(async () => void render(<LessonStepScreen island={{ id: "home-farm", name: "Home Farm", order: 1 }} lesson={HOME_FARM[stepId.split("/")[0]!] as Lesson} stepParam={stepId} onChallenge={() => undefined} />));
+  await act(async () => void render(<LessonStepScreen island={{ id: "home-farm", name: "Home Farm", order: 1 }} lesson={HOME_FARM[stepId.split("/")[0]!] as Lesson} stepParam={stepId} challengeTitle={null} onChallenge={() => undefined} />));
 };
 const field = (): HTMLTextAreaElement => screen.getByRole("textbox", { name: "Strategy.java code" }) as HTMLTextAreaElement;
 const muted = (): boolean => useSettingsStore.getState().muted;

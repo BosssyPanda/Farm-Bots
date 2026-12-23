@@ -49,6 +49,7 @@ describe("the plan the content tool reads", () => {
       ["starter", "starter", "gate:requires-nested-loop"],
       ["variants/fencepost", "variant", "pass"],
       ["variants/row-zero-apart", "variant", "pass"],
+      ["variants/size-first", "variant", "pass"],
       ["variants/snake", "variant", "pass"],
       ["fakes/empty-inner-loop", "fake", "nested-loops-used"],
       ["fakes/dead-branch", "fake", "nested-loops-used"],

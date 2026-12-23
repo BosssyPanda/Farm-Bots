@@ -87,7 +87,7 @@ describe("credit", () => {
     expect(save.progress.concepts["B2.3.1"].credits).toBe(1);
   });
 
-  it("masters a one-objective concept from 3 different variants and not before", () => {
+  it("counts 3 credits from 3 different variants of a one-objective concept, and no longer masters it (the gold stamp needs the 2 questions)", () => {
     // name-scan is the only objective of B2.1.2.
     expect(registry.objectivesOf.get("B2.1.2")).toEqual(["name-scan"]);
     let save = empty();
@@ -95,11 +95,11 @@ describe("credit", () => {
     save = run(save, "name-scan", { passed: true, hash: 2, seed: 2 }).save;
     expect(save.progress.concepts["B2.1.2"]).toMatchObject({ credits: 2, mastered: false });
     const third = run(save, "name-scan", { passed: true, hash: 3, seed: 3 });
-    expect(third.change).toMatchObject({ kind: "pass", credited: true, newlyMastered: ["B2.1.2"] });
-    expect(third.save.progress.concepts["B2.1.2"]).toMatchObject({ credits: 3, mastered: true });
+    expect(third.change).toMatchObject({ kind: "pass", credited: true, newlyMastered: [] });
+    expect(third.save.progress.concepts["B2.1.2"]).toMatchObject({ credits: 3, mastered: false });
   });
 
-  it("does not master a several-objective concept from one objective alone", () => {
+  it("counts credits across a several-objective concept (still no mastery from passes alone)", () => {
     // B2.2.2 is covered by 7 objectives; 3 credits from grid-totals alone are not enough.
     let save = empty();
     for (let i = 1; i <= 3; i++) {
@@ -107,10 +107,10 @@ describe("credit", () => {
     }
     expect(save.progress.concepts["B2.2.2"]).toMatchObject({ credits: 3, mastered: false });
     save = run(save, "field-stats", { passed: true, hash: 10, seed: 10 }).save;
-    expect(save.progress.concepts["B2.2.2"]).toMatchObject({ credits: 4, mastered: true });
+    expect(save.progress.concepts["B2.2.2"]).toMatchObject({ credits: 4, mastered: false });
   });
 
-  it("every concept in the catalog can be mastered, and a credit survives a save round trip (bug F3: no stall)", () => {
+  it("every concept in the catalog earns its credits, and a credit survives a save round trip (bug F3: no stall)", () => {
     for (const [concept, objectives] of registry.objectivesOf) {
       let save = empty();
       let n = 1;
@@ -123,7 +123,7 @@ describe("credit", () => {
         expect(reloaded.ok).toBe(true);
         save = reloaded.ok ? reloaded.value : save;
       }
-      expect(save.progress.concepts[concept]?.mastered, concept).toBe(true);
+      expect(save.progress.concepts[concept]?.credits, concept).toBe(3);
     }
   });
 
@@ -505,7 +505,7 @@ describe("saved code and the current objective", () => {
 });
 
 describe("a custom registry", () => {
-  it("masters a concept from the objectives it is given", () => {
+  it("counts credits over the objectives it is given", () => {
     const custom = buildRegistry({
       islands: [{ id: "x", order: 1, objectives: ["a-one", "b-two"] }],
       objectives: [
@@ -521,7 +521,7 @@ describe("a custom registry", () => {
     go("a-one", 2);
     expect(save.progress.concepts["Z1"].mastered).toBe(false);
     go("b-two", 3);
-    expect(save.progress.concepts["Z1"].mastered).toBe(true);
+    expect(save.progress.concepts["Z1"]).toMatchObject({ credits: 3, mastered: false });
     expect(save.progress.concepts["Z2"]).toMatchObject({ credits: 2, mastered: false });
   });
 });

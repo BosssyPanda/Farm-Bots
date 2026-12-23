@@ -45,6 +45,8 @@ export interface ResultsExtras {
   readonly bar: { readonly fraction: number; readonly text: string } | null;
   /** The gold stamp: the topics this pass mastered, and the XP each paid. */
   readonly mastered: ReadonlyArray<{ readonly title: string; readonly xp: number }>;
+  /** "Go for gold": the 2 questions for the stamp (null: the topic has none to ask, or it is mastered). `quiet`: a wrong answer today, so "Try again tomorrow." */
+  readonly gold: { readonly quiet: boolean; readonly onGo: () => void } | null;
 }
 
 export interface ResultsSheetProps {

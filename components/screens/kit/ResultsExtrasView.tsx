@@ -53,7 +53,17 @@ export function ExtrasMiddle({ extras, shown }: { readonly extras: ResultsExtras
   );
 }
 
-/** The line under Run again. */
+/** The line under Run again, and the small "Go for gold" button after a clean pass. */
 export function ExtrasNote({ extras }: { readonly extras: ResultsExtras }): ReactElement | null {
-  return extras.best === null ? null : <p className={s["again-note"]}>{KIT_COPY.fewerThan(extras.best.steps)}</p>;
+  return (
+    <>
+      {extras.gold !== null && (
+        <div className={s["gold-go"]} data-kit-part="goForGold">
+          <button type="button" className={s["gold-btn"]} aria-disabled={extras.gold.quiet} onClick={() => !extras.gold?.quiet && extras.gold?.onGo()}>{KIT_COPY.goForGold}</button>
+          {extras.gold.quiet && <span className={s["again-note"]}>{KIT_COPY.tryTomorrow}</span>}
+        </div>
+      )}
+      {extras.best !== null && <p className={s["again-note"]}>{KIT_COPY.fewerThan(extras.best.steps)}</p>}
+    </>
+  );
 }

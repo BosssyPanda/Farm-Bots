@@ -1863,3 +1863,9 @@
 
 /* The results paper with its extras is taller: on a short window it sits lower so it never covers the signs on top. */
 @media (max-height: 840px) { .results { bottom: 20px; padding-top: 22px; padding-bottom: 14px; } }
+
+/* "Go for gold": a small button with a gold edge, on the results paper and in the lists */
+.gold-go { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.gold-btn { height: 32px; padding: 0 12px; border: 3px solid #B9801C; border-radius: 6px; background: #FAF4E6; box-shadow: 0 3px 0 #7A5410; font: 700 14px/1 var(--display); color: #4A3008; cursor: pointer; }
+.gold-btn:hover { background: #FFF3C4; }
+.gold-btn[aria-disabled='true'] { opacity: 0.55; cursor: default; }

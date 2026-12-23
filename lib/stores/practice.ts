@@ -15,11 +15,13 @@ export interface PracticeRun {
   readonly from: "lesson" | "map";
   /** The last card was answered right and the closing line is up. */
   readonly closing: boolean;
+  /** "Go for gold": the topic whose 2 questions these are (lib/game/gold.ts); omitted in an ordinary practice. */
+  readonly gold?: string;
 }
 
 export interface PracticeState {
   readonly run: PracticeRun | null;
-  readonly start: (cards: readonly PracticeCard[], from: PracticeRun["from"]) => void;
+  readonly start: (cards: readonly PracticeCard[], from: PracticeRun["from"], gold?: string) => void;
   /** To the next card, or to the closing line after the last. */
   readonly next: () => void;
   /** Ends the practice (after the closing line, or when the player leaves). */
@@ -30,10 +32,10 @@ let runs = 0;
 
 export const usePracticeStore = create<PracticeState>()((set, get) => ({
   run: null,
-  start: (cards, from) => {
+  start: (cards, from, gold) => {
     if (cards.length > 0) {
       runs += 1;
-      set({ run: { id: runs, cards, index: 0, from, closing: false } });
+      set({ run: { id: runs, cards, index: 0, from, closing: false, ...(gold === undefined ? {} : { gold }) } });
     }
   },
   next: () => {

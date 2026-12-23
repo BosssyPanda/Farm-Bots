@@ -67,6 +67,7 @@ import {
   ok,
 } from "@/lib/save/types";
 import { levelOf } from "./level";
+import { noteCleanPass } from "./gold";
 import { isObjectiveIslandOpen, openIslands } from "./islands";
 import { type ConceptRegistry, isGateChallenge } from "./registry";
 import { markTestOut } from "./steps";
@@ -294,14 +295,13 @@ export function applyRun(
   const newlyMastered: string[] = [];
   for (const concept of concepts) {
     const before = conceptMap[concept] ?? EMPTY_CONCEPT;
-    const { credits, mastered } = masteryOf(objectives, registry.objectivesOf.get(concept) ?? []);
-    const nowMastered = before.mastered || mastered;
-    if (nowMastered && !before.mastered) {
-      newlyMastered.push(concept);
-    }
-    conceptMap[concept] = { credits, failStreak: 0, recapDue: before.recapDue, mastered: nowMastered };
+    // The credited passes are still counted, but they no longer master a topic: the gold stamp comes with "Pass + 2 questions" (gold.ts).
+    const { credits } = masteryOf(objectives, registry.objectivesOf.get(concept) ?? []);
+    conceptMap[concept] = { credits, failStreak: 0, recapDue: before.recapDue, mastered: before.mastered };
   }
   let next = withUpdate(save, now, { code, progress: { ...save.progress, objectives, concepts: conceptMap } });
+  // A pass without Show me opens the topic's 2 questions for the gold stamp.
+  for (const concept of concepts) next = noteCleanPass(next, concept, assisted);
   const firstPass = previous.status !== "passed";
   const gate = isGateChallenge(registry, request.objectiveId);
 

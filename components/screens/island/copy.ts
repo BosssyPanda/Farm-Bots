@@ -9,9 +9,8 @@ export const ISLAND_COPY = {
   /** The dev route's label (brief-ui-w3b addendum 2): the full island screen, never shown to the founder. */
   devPage: "Dev page: full island screen",
   concepts: "Concepts",
-  /** PROPOSAL (not founder-approved yet): the gold stamp and the small marks before it, in the concept list. */
+  /** The gold stamp in the concept list (the owner's "Mastered"); a passed topic shows a green tick instead. */
   goldStamp: "Mastered",
-  creditMarks: (earned: number): string => `${earned} of 3 clean passes`,
   closeConcepts: "Close concepts",
   status: {
     "not-started": "Not started",

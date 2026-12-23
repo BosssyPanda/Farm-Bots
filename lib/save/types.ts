@@ -400,6 +400,16 @@ export interface ReviewGroup {
   readonly seen: { readonly [concept: string]: string };
   /** The day the "Quick practice" card was last offered after a lesson (once a day); null: never. */
   readonly offered: string | null;
+  /** "Go for gold" notes, one per topic (lib/game/gold.ts); an older save loads with none. */
+  readonly gold: { readonly [concept: string]: GoldNote };
+}
+
+/** A topic on its way to the gold stamp: its challenge was passed without Show me, which of the 2 practice questions were right on the first try, and the day of the last wrong answer. */
+export interface GoldNote {
+  readonly clean: boolean;
+  readonly predict: boolean;
+  readonly fill: boolean;
+  readonly retry: string | null;
 }
 
 export const MAX_REVIEW_TOPICS = 256;

@@ -37,7 +37,7 @@ import { useHintLadder, type HintLadder } from "@/lib/ui/kit/hintLadder";
 import { openingFiles } from "@/lib/ui/kit/openingCode";
 import { useClipboardFold, type ClipboardFold } from "@/lib/ui/kit/useClipboardFold";
 import { useScreenKeys } from "@/lib/ui/kit/useScreenKeys";
-import type { KitIsland, KitViewModel } from "@/lib/ui/kit/viewModel";
+import type { KitIsland, KitObjectiveSource, KitViewModel } from "@/lib/ui/kit/viewModel";
 import { useMotionPolicy } from "@/lib/ui/motionPolicy";
 import { fireStepWin } from "@/lib/stores/stepWin";
 import { useAnswerTone } from "@/components/ui/useAnswerTone";
@@ -59,6 +59,10 @@ import { useSheetFocus } from "@/components/screens/explain/useSheetFocus";
 import { handCardOn, markOwnCardShown, ownCardShown, type ExplainCard } from "@/lib/ui/explainCards";
 import { useExplainCard } from "@/lib/ui/explainCardsContext";
 import { useAnswer } from "@/lib/ui/answersContext";
+import { dayKey } from "@/lib/game/clock";
+import { goldMissing, goldState } from "@/lib/game/gold";
+import { usePracticeStore } from "@/lib/stores/practice";
+import { practiceContentOf } from "@/lib/ui/practice/content";
 import dynamic from "next/dynamic";
 import { ShowMeRow } from "./ShowMeRow";
 import { recapShows } from "@/lib/ui/kit/recap";
@@ -359,8 +363,10 @@ function screenProps({ model, run, panels, code, sky, muted, results, onNext, bo
 }
 
 /** The results paper's extras for a passed run: from the run's reward (best, row, mastery) and the save (the closest bar). null before a pass. */
-function useResultsExtras(model: KitViewModel, islandId: string): ResultsExtras | null {
+function useResultsExtras(model: KitViewModel, islandId: string, objective: KitObjectiveSource): ResultsExtras | null {
+  const getKit = useRunKitGetter();
   const progress = useSaveProgress();
+  const [today] = useState(() => dayKey(Date.now(), -new Date().getTimezoneOffset()));
   const pass = model.results === null ? null : model.results.extras;
   const masteredTitle = useExplainCard(pass?.mastered[0] ?? "")?.title ?? pass?.mastered[0] ?? null;
   return useMemo(() => {
@@ -373,13 +379,30 @@ function useResultsExtras(model: KitViewModel, islandId: string): ResultsExtras 
       const need = getOpenHere().length === 0 && after !== undefined && !isIslandOpen(progress.save, after.id) ? chainNeed(progress.save, progress.registry, after.id) : null;
       bar = closestBar({ level, into, needed }, need === null || after === undefined ? null : { have: need.have, required: need.required, next: after.name });
     }
+    const concept = conceptOf(objective);
+    const kit = getKit();
+    const content = practiceContentOf(kit.registry);
+    const questions = content.practiceOf(concept);
+    const goldState_ = progress === null ? "not-yet" : goldState(progress.save, concept, today);
+    const gold =
+      progress !== null && questions.length === 2 && (goldState_ === "ready" || goldState_ === "tomorrow")
+        ? {
+            quiet: goldState_ === "tomorrow",
+            onGo: (): void => {
+              const missing = goldMissing(progress.save, concept);
+              const cards = missing.map((kind) => ({ concept, kind, step: kind === "predict-2" ? questions[0] : questions[1], filler: false, tries: 0 }));
+              usePracticeStore.getState().start(cards, "lesson", concept);
+            },
+          }
+        : null;
     return {
+      gold,
       best: pass.best,
       rightRow: pass.rightRow,
       bar,
       mastered: pass.mastered.map((code, index) => ({ title: index === 0 && masteredTitle !== null ? masteredTitle : code, xp: MASTERY_XP })),
     };
-  }, [pass, model.results, progress, islandId, masteredTitle]);
+  }, [pass, model.results, progress, islandId, masteredTitle, objective, getKit, today]);
 }
 
 export function KitIslandScreen({ island, challenges, challengeParam, kitKind, onBeforeNext = null, lessonFor = null }: KitIslandScreenProps): ReactElement {
@@ -410,7 +433,7 @@ export function KitIslandScreen({ island, challenges, challengeParam, kitKind, o
   useAnswerTone(model.run.kind === "passed" ? "right" : model.run.kind === "not-yet" ? "wrong" : null, model.run.kind, objective.id);
   const open = useResultsDelay(run.passedRun, useMotionPolicy() === "reduce");
   const results: ResultsState = { open, celebrating: model.results !== null && !open };
-  const resultsExtras = useResultsExtras(model, island.id);
+  const resultsExtras = useResultsExtras(model, island.id, objective);
   const panels = usePanels();
   // A pass keeps the fold it had while running through the celebration, and while its card is open.
   const fold = useClipboardFold({ busy: model.run.kind === "running" || model.results !== null, root });

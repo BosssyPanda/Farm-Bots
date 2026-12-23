@@ -9,6 +9,11 @@ export const PRACTICE_COPY = {
   sign: "Practice",
   /** The ticket: "Practice 1 of 3". */
   ticket: (n: number, total: number): string => `Practice ${n} of ${total}`,
+  /** PROPOSAL: the ticket of the 2 questions for gold (the owner's words: "For gold 1 of 2"). */
+  goldTicket: (n: number, total: number): string => `For gold ${n} of ${total}`,
+  /** PROPOSAL: after the 2 questions, 1 kind line when the topic is not mastered yet. */
+  goldPartly: (right: number, total: number): string => `${right} of ${total} right. Try the other one again tomorrow.`,
+  goldMastered: (topic: string): string => `Mastered: ${topic}`,
   /** The card's text: the number is the real number of questions due. 2 and 3 are approved; 1 is a proposal. */
   offer: (count: number): string => (count === 1 ? "1 question from a lesson you found hard. About 1 minute." : `${count} questions from lessons you found hard. About 2 minutes.`),
   /** PROPOSAL: the sign's words for a screen reader. */

@@ -4,6 +4,11 @@
  * of questions, one line per topic, Start and Later) and the closing line after the last question. They are the body of a clipboard
  * sheet, like the "Bossy explains" card, so they sit where it sits.
  */
+import { xpGain } from "@/components/screens/kit/copy";
+import { MASTERY_XP } from "@/content/economy/params";
+import { usePracticeStore } from "@/lib/stores/practice";
+import { useExplainCard } from "@/lib/ui/explainCardsContext";
+import { useSaveProgress } from "@/lib/ui/saveHooks";
 import type { ReactElement } from "react";
 import titles from "@/lib/content/practice/titles.generated.json";
 import { getConcept } from "@/lib/ui/concepts";
@@ -52,13 +57,26 @@ export function PracticeOffer({ topics, onStart, onLater }: PracticeOfferProps):
   );
 }
 
+/** After the 2 questions for gold: the stamp's words when the topic is mastered, else 1 kind line (the rule is lib/game/gold.ts). */
+function useGoldLine(): string | null {
+  const concept = usePracticeStore((state) => state.run?.gold);
+  const progress = useSaveProgress();
+  const card = useExplainCard(concept ?? "");
+  if (concept === undefined || progress === null) return null;
+  if (progress.save.progress.concepts[concept]?.mastered === true) return `${PRACTICE_COPY.goldMastered(card?.title ?? concept)}  ${xpGain(MASTERY_XP)}`;
+  const note = progress.save.review.gold[concept];
+  const right = (note?.predict === true ? 1 : 0) + (note?.fill === true ? 1 : 0);
+  return PRACTICE_COPY.goldPartly(right, 2);
+}
+
 export function PracticeClosing(): ReactElement {
+  const gold = useGoldLine();
   return (
     <div className={styles.paper} data-practice="closing" role="group" aria-label={PRACTICE_COPY.title}>
       <div className={styles.body}>
         <p className={styles.chip}>Bossy</p>
         <p className={styles.say} aria-live="polite">
-          {PRACTICE_COPY.closing}
+          {gold ?? PRACTICE_COPY.closing}
         </p>
       </div>
     </div>

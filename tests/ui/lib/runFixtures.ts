@@ -67,6 +67,7 @@ const ATTEMPTED: ObjectiveProgress = {
   status: "open",
   passes: [],
   failedRuns: 1,
+  notRightRuns: 1,
   lastRunHash: "fixture-run-hash",
   solutionUnlocked: false,
   assistNext: false,

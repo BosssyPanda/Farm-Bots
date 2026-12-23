@@ -6,7 +6,7 @@
  */
 import type { SqlStageView } from "@/lib/stores/sqlStage";
 import type { StepWin } from "@/lib/stores/stepWin";
-import type { PerspectiveCamera, Scene, Vector3, WebGLRenderer } from "three";
+import type { PerspectiveCamera, Scene, WebGLRenderer } from "three";
 import { createRig, type PoseName, type Rig, type RigIsland } from "@/components/world/blocky/shared/camera.mjs";
 import { Emitter, Timeline, Tweens } from "@/components/world/blocky/shared/util.mjs";
 import type { WorldContext, WorldPointer } from "@/components/world/blocky/world.mjs";
@@ -49,8 +49,6 @@ export interface BlockyRuntime {
   /** The scene this island lives in: the stage's own, or (the world map keeps one island per scene) one made for it. */
   readonly scene: Scene;
   readonly world: IslandWorld;
-  /** Where the island's waterfall leaves its rim (metres, the island's own space): the world map's third flight dives down it. */
-  readonly fallAt: Vector3 | null;
   readonly rig: Rig;
   readonly env: BlockyEnv;
   readonly bus: Emitter;
@@ -275,7 +273,6 @@ function runtimeHandle(parts: RuntimeParts): BlockyRuntime {
     islandId: parts.islandId,
     scene: parts.scene,
     world,
-    fallAt: ctx.points.waterfall ?? null,
     rig,
     env: parts.env,
     bus: ctx.bus,

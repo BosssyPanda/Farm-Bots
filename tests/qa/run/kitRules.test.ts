@@ -112,6 +112,7 @@ describe("a pass", () => {
       status: "passed",
       passes: [{ at: expect.any(Number), codeHash: firstSproutReference.verdict.codeHash, seed: firstSproutReference.verdict.seed, assisted: false, credited: true }],
       failedRuns: 0,
+      notRightRuns: 0,
       lastRunHash: expect.stringMatching(/^[0-9a-f]{16}$/),
       solutionUnlocked: false,
       assistNext: false,
@@ -148,7 +149,7 @@ describe("crash replies", () => {
     expect([crash.response.status, crash.saveCommitted]).toEqual([status, true]);
     const after = saveOf(kit);
     const objective = `progress/objectives/${FIRST_SPROUT}`;
-    const expected = [`${objective}/failedRuns`, `${objective}/lastRunHash`, `${objective}/solutionUnlocked`, ...conceptsOf(FIRST_SPROUT).map((concept) => `progress/concepts/${concept}/failStreak`), "updatedAt"];
+    const expected = [`${objective}/failedRuns`, `${objective}/notRightRuns`, `${objective}/lastRunHash`, `${objective}/solutionUnlocked`, ...conceptsOf(FIRST_SPROUT).map((concept) => `progress/concepts/${concept}/failStreak`), "updatedAt"];
     expect([...changedPaths(before, after)].sort()).toEqual([...expected].sort());
     expect(after.progress.objectives[FIRST_SPROUT].failedRuns).toBe(2);
     const repeat = await run(kit, FIRST_SPROUT, outcome, "B");
@@ -165,6 +166,7 @@ describe("crash replies", () => {
       status: "open",
       passes: [],
       failedRuns: 1,
+      notRightRuns: 1,
       lastRunHash: expect.stringMatching(/^[0-9a-f]{16}$/),
       solutionUnlocked: false,
       assistNext: false,
@@ -200,17 +202,20 @@ describe("the help flow", () => {
   });
 });
 
-describe("replies that never count", () => {
+describe("replies that are not a failed run", () => {
   it.each([
     ["compile-error", "valve-check", "compile_error"],
     ["gate-error", "valve-check", "gate_error"],
     ["fail", "sweep-the-field", "gate_error"],
-  ] as const)("%s on %s (%s) leaves the save alone", async (outcome, objectiveId, status) => {
+  ] as const)("%s on %s (%s) moves only the Show me counter, never failedRuns, recaps or the code", async (outcome, objectiveId, status) => {
     const kit = freshKit();
     const before = saveOf(kit);
     const done = await run(kit, objectiveId, outcome, "A");
-    expect([done.response.status, done.saveCommitted]).toEqual([status, false]);
-    expect(saveOf(kit)).toBe(before);
+    expect([done.response.status, done.saveCommitted]).toEqual([status, true]);
+    const after = saveOf(kit);
+    expect(after.progress.objectives[objectiveId]).toMatchObject({ failedRuns: 0, notRightRuns: 1, solutionUnlocked: false, lastRunHash: null });
+    expect(after.progress.concepts).toEqual(before.progress.concepts);
+    expect(after.code).toEqual(before.code);
   });
 });
 

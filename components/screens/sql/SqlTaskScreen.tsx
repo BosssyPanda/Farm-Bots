@@ -24,13 +24,13 @@ import { cardHandedOn, handCardOn } from "@/lib/ui/explainCards";
 import { useExplainCard } from "@/lib/ui/explainCardsContext";
 import { KitEditor } from "@/lib/editor/KitEditor";
 import { requestMonaco } from "@/lib/editor/monacoLoad";
-import { SAME_CODE_LINE } from "@/lib/client/runNote";
+import { SAME_CODE_LINE, withShowMeLine, type ShowMeProgress } from "@/lib/client/runNote";
 import { hintLevelFor, type ServerStepKind } from "@/lib/client/stepSession";
 import { topBar } from "@/lib/client/saveReadouts";
 import { applyRun } from "@/lib/game/progress";
 import { catalogRegistry } from "@/lib/game/catalogRegistry";
 import { completeStep, setCurrentStep } from "@/lib/game/steps";
-import { sqlCrashResponse, sqlGradeResponse, sqlRunRequest, freshRunSeed } from "@/lib/runtimes/sql/progress";
+import { sqlCrashResponse, sqlGradeResponse, sqlNotStartedResponse, sqlRunRequest, freshRunSeed } from "@/lib/runtimes/sql/progress";
 import type { SqlResponse } from "@/lib/runtimes/sql/core.mjs";
 import { requestCamera } from "@/lib/stores/cockpit";
 import { selectMuted, selectSingleKeys, toggleMuted, useSettingsStore } from "@/lib/stores/settings";
@@ -101,6 +101,8 @@ interface Work {
   readonly values: readonly string[];
   readonly states: readonly BlankState[];
   readonly lines: readonly ResultLine[];
+  /** The `lines` array of the last run that was not right, in a challenge (the same object while it still shows): it ends with what to do next, read live. */
+  readonly notRightLines: readonly ResultLine[] | null;
   readonly solved: boolean;
   readonly answerShown: boolean;
   readonly busy: boolean;
@@ -112,6 +114,13 @@ interface Work {
   readonly resultsOpen: boolean;
   readonly passedXp: number | null;
   readonly passedCases: { readonly passed: number; readonly total: number } | null;
+}
+
+/** The lines under the code: a beat's words, else the last result; a challenge's miss ends with the Show me line that is true now. */
+function linesShown(beatSay: string | null, shown: readonly ResultLine[], notRight: readonly ResultLine[] | null, showMe: ShowMeProgress): readonly ResultLine[] {
+  if (beatSay !== null) return [{ kind: "info", text: beatSay }];
+  if (notRight === null || notRight !== shown) return shown;
+  return shown.map((line, i) => (i === shown.length - 1 ? { ...line, text: withShowMeLine(line.text, showMe) } : line));
 }
 
 const lineOf = (text: string, index: number): number => text.slice(0, index).split("\n").length;
@@ -134,7 +143,7 @@ function initialValues(step: SqlStep | null): string[] {
 
 function fresh(step: SqlStep | null): Work {
   const values = initialValues(step);
-  return { picked: null, struck: [], values, states: values.map((): BlankState => "open"), lines: [], solved: false, answerShown: false, busy: false, runs: 0, played: false, beat: -1, watched: false, stopped: null, resultsOpen: false, passedXp: null, passedCases: null };
+  return { picked: null, struck: [], values, states: values.map((): BlankState => "open"), lines: [], notRightLines: null, solved: false, answerShown: false, busy: false, runs: 0, played: false, beat: -1, watched: false, stopped: null, resultsOpen: false, passedXp: null, passedCases: null };
 }
 
 function startText(step: SqlStep | null, challenge: SqlChallengeDef | null): string {
@@ -201,7 +210,7 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
   const hints: readonly string[] = challenge !== null ? challenge.hints : step !== null && "hints" in step ? step.hints : [];
   const hintLevel = challenge !== null ? hints.length : kind === "tweak" || kind === "fix" || kind === "write" ? hintLevelFor(kind as ServerStepKind, wrongs) : 0;
   const ladder = useHintLadder(id, hints.length);
-  // A challenge's Show me (founder 2026-12-22): not passed, every hint open, 2 counted wrong runs (the save's solutionUnlocked); it writes the reference query, and the pass that follows pays 1 XP.
+  // A challenge's Show me (founder 2026-12-22): not passed, every hint open, 2 not-right runs, typos included (the save's solutionUnlocked); it writes the reference query, and the pass that follows pays 1 XP.
   const challengeRecord = challenge !== null && gate.kind === "ready" ? gate.save.progress.objectives[challenge.id] : undefined;
   const canShowMeChallenge = challenge !== null && challengeRecord?.solutionUnlocked === true && challengeRecord.status !== "passed" && ladder.open >= hints.length && !work.busy && !work.solved && !work.resultsOpen;
   const canShowMe = challenge === null && (kind === "tweak" || kind === "fix" || kind === "write") && wrongs >= 2 && !work.solved;
@@ -293,7 +302,8 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
       if (!live.current) return;
       lastNotPassed.current = queryNow;
       bump();
-      patch({ busy: false, runs: work.runs + 1, lines: [{ kind: "bad", text: SQL_COPY.needsWord(lacks) }] });
+      const missing: readonly ResultLine[] = [{ kind: "bad", text: SQL_COPY.needsWord(lacks) }];
+      patch({ busy: false, runs: work.runs + 1, lines: missing, notRightLines: challenge !== null ? missing : null });
       return;
     }
     const stuck = response.failure !== null && !COMPARED.has(response.failure.code);
@@ -320,6 +330,9 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
       lastNotPassed.current = queryNow;
       bump();
       if (challenge !== null) getKit().saveStore.update((save) => applyRun(save, catalogRegistry, sqlRunRequest(challenge.id, queryNow), sqlGradeResponse(challenge.id, queryNow, seed, response), Date.now(), -new Date().getTimezoneOffset()).save);
+    } else if (challenge !== null) {
+      // A query that did not start counts toward Show me, as a Java program that does not compile does (founder, "Typos count too").
+      getKit().saveStore.update((save) => applyRun(save, catalogRegistry, sqlRunRequest(challenge.id, queryNow), sqlNotStartedResponse(challenge.id), Date.now(), -new Date().getTimezoneOffset()).save);
     }
     if (step !== null && step.kind === "fill") {
       // The run decides; the accepted words and their "otherwise" lines only explain a run that failed.
@@ -328,7 +341,8 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
       patch({ busy: false, runs: work.runs + 1, states, lines: wrong.length > 0 ? wrong : [{ kind: "bad", text: message }] });
       return;
     }
-    patch({ busy: false, runs: work.runs + 1, lines: [{ kind: "bad", text: message }] });
+    const miss: readonly ResultLine[] = [{ kind: "bad", text: message }];
+    patch({ busy: false, runs: work.runs + 1, lines: miss, notRightLines: challenge !== null ? miss : null });
   }, [asked, board, bump, challenge, database, getKit, mode, patch, pay, queryNow, step, work.runs, work.values, wrongs]);
 
   // Watch: each beat lights its part of the query, one after the other; when the last has been lit the query runs.
@@ -439,7 +453,15 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
                 ? KIT_COPY.fixHow
                 : SQL_COPY.writeHow;
   const reason = work.runs > 0 || work.solved ? null : how;
-  const lines: readonly ResultLine[] = beatSay !== null ? [{ kind: "info", text: beatSay }] : work.lines;
+  // After a run that was not right, a challenge's note ends with what to do next: true now, so read from the live hints and save.
+  // After a run that was not right, a challenge's note ends with what to do next: true now, so read from the live hints and save.
+  const hintsClosed = ladder.open < hints.length;
+  const notRightRuns = challengeRecord?.notRightRuns ?? 0;
+  const unlocked = challengeRecord?.solutionUnlocked === true && challengeRecord.status !== "passed";
+  const lines = useMemo(
+    () => linesShown(beatSay, work.lines, work.notRightLines, { hintsClosed, answerReady: true, notRightRuns, unlocked }),
+    [beatSay, work.lines, work.notRightLines, hintsClosed, notRightRuns, unlocked],
+  );
   useAnswerTone(answerToneOf(lines), work.runs + work.lines.length, id);
   const needsPick = step !== null && step.kind === "predict" && !work.solved && work.picked === null;
   const needsFill = step !== null && step.kind === "fill" && !work.solved && work.values.some((value) => value.trim() === "");

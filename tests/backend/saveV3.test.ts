@@ -172,7 +172,8 @@ describe("the 2-to-3 migration", () => {
     const old = v2Fixture();
     expect(result.value.fromSchema).toBe(2);
     expect(save).toMatchObject({ schema: 3, saveId: "old-save", updatedAt: NOW - 1000, openedAt: NOW - 1000 });
-    expect(save.progress).toEqual(old.progress);
+    // A save written before notRightRuns existed reads it as its failed runs (1 here).
+    expect(save.progress).toEqual({ ...old.progress, objectives: { "first-sprout": { ...old.progress.objectives["first-sprout"], notRightRuns: 1 } } });
     expect(save.code).toEqual(old.code);
     expect(save.practice).toEqual(old.practice);
     expect(save.settings).toEqual(old.settings);

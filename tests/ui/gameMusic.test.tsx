@@ -78,7 +78,7 @@ afterEach(() => {
 
 describe("the songs and the defaults (founder answer line 159)", () => {
   it("lists exactly the 21 songs in public/music, unchanged", () => {
-    const files = readdirSync(path.join(process.cwd(), "public", "music")).filter((name) => name.endsWith(".mp3"));
+    const files = readdirSync(path.join(process.cwd(), "public", "music")).filter((name) => name.endsWith(".m4a"));
     expect(MUSIC_TRACKS).toHaveLength(21);
     expect([...MUSIC_TRACKS].sort()).toEqual(files.map((name) => `/music/${name}`).sort());
   });

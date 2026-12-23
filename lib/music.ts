@@ -10,7 +10,7 @@ export interface MusicHandle {
   dispose(): void;
 }
 
-// served from public/music (see public/music/*.mp3)
+// served from public/music (see public/music/*.m4a)
 const TRACKS = [
   // original 10
   "Steps_Through_the_Grove",
@@ -35,7 +35,7 @@ const TRACKS = [
   "The_Final_Gallop",
   "Crown_of_the_Ancient_Peak",
   "Statues_in_the_Rising_Tide",
-].map((name) => `/music/${name}.mp3`);
+].map((name) => `/music/${name}.m4a`);
 
 const VOLUME = 0.5;
 const GAP_MIN_MS = 30_000; // silent gap between tracks (Minecraft-style)

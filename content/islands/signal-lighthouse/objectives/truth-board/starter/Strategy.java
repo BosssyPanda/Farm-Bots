@@ -28,10 +28,10 @@ public class Strategy {
         for (int a = 0; a <= 1; a++) {
             for (int b = 0; b <= 1; b++) {
                 for (int c = 0; c <= 1; c++) {
-                    // WRITE 6 LINES HERE, 1 for each row, in this order:
+                    // WRITE 6 LINES HERE (they run once for each row), in this order:
                     // 1. middle: the output of gate first on A and B (a == 1 is true when a is 1).
                     // 2. out: the output of gate second on middle and C.
-                    // 3. When out is true, put 1 in column at index row.
+                    // 3. When out is true, put 1 in column at index row (3 lines: the if, its line and the closing brace).
                     // 4. Then add 1 to row.
                 }
             }

@@ -275,6 +275,14 @@ export function CodeClipboard(props: CodeClipboardProps): ReactElement {
     const end = line.getBoundingClientRect();
     if (row.top < box.top && end.bottom - row.top <= box.height) scroller.scrollTop += row.top - box.top;
   });
+  // The printout that comes under the clipboard takes some of its height (usePrintoutFit): the result line stays in view.
+  const { cardMax } = fit;
+  useEffect(() => {
+    const scroller = body.current;
+    const line = result.current;
+    if (cardMax !== null && scroller !== null && line !== null && resultText() !== "") reveal(scroller, line);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only a new height of the clipboard
+  }, [cardMax]);
   return (
     <div className={cx(s.dock, folded && s["is-folded"])} onPointerEnter={reach} onFocus={reach}>
       <div ref={stack} className={s.stack} style={{ ...(fit.shift > 0 ? { "--stack-shift": `${-fit.shift}px` } : {}), ...(fit.cardMax === null ? {} : { "--card-max": `${fit.cardMax}px` }) } as CSSProperties}>

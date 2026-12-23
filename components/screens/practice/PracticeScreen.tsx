@@ -76,7 +76,7 @@ export function PracticeScreen({ island }: PracticeScreenProps): ReactElement | 
         const today = dayKey(now, offset);
         let xp = 0;
         kit.saveStore.update((save) => {
-          const paid = recordReviewCard(save, kit.registry, now, offset);
+          const paid = recordReviewCard(save, now, offset);
           xp = paid.ok ? paid.value.xp : 0;
           return answerCard(paid.ok ? paid.value.save : save, practiceContentOf(kit.registry), card, rightFirstTry, today);
         });

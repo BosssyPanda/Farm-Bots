@@ -33,11 +33,8 @@ export const MASTERY_XP = 100;
 /** One Daily Review card (brief 5.4, D7). */
 export const REVIEW_CARD_XP = 6;
 
-/** Daily Review cards per day: 3 cards of 6 XP make the 18 XP cap (brief 5.4, D7). */
+/** Daily Review cards per day: 3 cards of 6 XP make the 18 XP cap (brief 5.4, D7). They pay from the first day on (owner, 2026-12-23; before: only after 2 passed gate challenges). */
 export const REVIEW_CARDS_PER_DAY = 3;
-
-/** Daily Review opens once this many concepts have a passed gate challenge (brief 5.4, D7, conflict C9). */
-export const REVIEW_MIN_CONCEPTS = 2;
 
 // ---- Practice: what the player got wrong comes back (lib/game/practice.ts) ---------------------------------
 

@@ -7,7 +7,7 @@ import { registerOpen } from "@/lib/game/day";
 import { earnBadge, completeSet, markSeen } from "@/lib/game/album";
 import { applyFarmRun, payPercent } from "@/lib/game/coins";
 import { buyDecoration, buySkin, equip, grantSetReward, move, place, remove } from "@/lib/game/cosmetics";
-import { recordReviewCard, reviewUnlocked, setGoal, setRestWeekday } from "@/lib/game/daily";
+import { recordReviewCard, setGoal, setRestWeekday } from "@/lib/game/daily";
 import { exportReminderDue, hasSeenNotice, markNoticeShown, scheduleExportReminder } from "@/lib/game/notices";
 import { payXp } from "@/lib/game/xp";
 import { parseSave } from "@/lib/save/schema";
@@ -198,31 +198,28 @@ describe("daily goal and Daily Review", () => {
     /** Two passed gates (g1, g2) on island a. */
     const ready = (): Save => pass(pass(saveWith(["a"]), small, "g1", 1, {}, at(0) - DAY).save, small, "g2", 2, {}, at(0) - DAY).save;
 
-    it("opens only after 2 concepts have a passed gate", () => {
-      const one = pass(saveWith(["a"]), small, "g1", 1).save;
-      expect(reviewUnlocked(one, small)).toBe(false);
-      expect(recordReviewCard(one, small, at(0), 0).ok).toBe(false);
-      expect(reviewUnlocked(ready(), small)).toBe(true);
+    it("pays from the first day on, with no passed challenge", () => {
+      expect(value(recordReviewCard(start(), at(0), 0)).xp).toBe(6);
     });
     it("pays 6 XP a card, 3 cards a day, 18 XP at most, and resets the next day", () => {
       let save = ready();
       const before = save.xp.total;
       for (let card = 1; card <= 3; card++) {
-        const done = value(recordReviewCard(save, small, at(0), 0));
+        const done = value(recordReviewCard(save, at(0), 0));
         expect(done.xp).toBe(6);
         save = done.save;
         expect(save.daily.reviewCards).toBe(card);
       }
       expect(save.xp.total - before).toBe(18);
-      expect(recordReviewCard(save, small, at(0), 0).ok).toBe(false);
-      expect(value(recordReviewCard(save, small, at(1), 0)).save.daily.reviewCards).toBe(1);
+      expect(recordReviewCard(save, at(0), 0).ok).toBe(false);
+      expect(value(recordReviewCard(save, at(1), 0)).save.daily.reviewCards).toBe(1);
     });
     it("counts toward the day and the streak without a key", () => {
       const save = ready();
       let next = save;
-      next = value(recordReviewCard(next, small, at(5), 0)).save;
-      next = value(recordReviewCard(next, small, at(5), 0)).save;
-      next = value(recordReviewCard(next, small, at(5), 0)).save;
+      next = value(recordReviewCard(next, at(5), 0)).save;
+      next = value(recordReviewCard(next, at(5), 0)).save;
+      next = value(recordReviewCard(next, at(5), 0)).save;
       expect(next.daily.xp).toBe(18);
       expect(next.streak.lastDay).toBe(dayKey(at(5), 0));
       expect(next.streak.count).toBe(1);

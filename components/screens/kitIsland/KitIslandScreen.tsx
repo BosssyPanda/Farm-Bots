@@ -44,6 +44,7 @@ import type { RunKitKind } from "@/lib/ui/run/runKit";
 import { useRunKitGetter } from "@/lib/ui/run/runKitContext";
 import { useSaveSnapshot } from "@/lib/ui/saveHooks";
 import { saveGate } from "@/lib/ui/saveStatus";
+import { farmIsOpen } from "@/lib/game/farmGate";
 import { KIT_COPY } from "@/components/screens/kit/copy";
 import { cardHasTabs, ExplainCardBody } from "@/components/screens/explain/ExplainCardBody";
 import { useSheetFocus } from "@/components/screens/explain/useSheetFocus";
@@ -293,6 +294,8 @@ function useClipboard(model: KitViewModel, editorFiles: EditorFiles, panels: Pan
 }
 
 interface ScreenParts {
+  /** Home Farm's menu gets its "My farm" line. */
+  readonly farmMenu: boolean;
   readonly model: KitViewModel;
   readonly run: KitRun;
   readonly panels: Panels;
@@ -311,12 +314,13 @@ interface ScreenParts {
   readonly over: CardOver | null;
 }
 
-function screenProps({ model, run, panels, code, sky, muted, results, onNext, board, ladder, onLesson, over }: ScreenParts): KitScreenProps {
+function screenProps({ farmMenu, model, run, panels, code, sky, muted, results, onNext, board, ladder, onLesson, over }: ScreenParts): KitScreenProps {
   const ticket = model.objective;
   if (ticket === null) throw new Error("the island kit screen has no objective to show");
   const plank = results.celebrating ? CELEBRATION_PLANK : plankOf(model);
   return {
     island: { id: model.island.id, kicker: islandKicker(model.island.order), name: model.island.name },
+    farmMenu,
     objective: { objective: ticket.sign, hints: ticket.hints, hintsOpen: ladder.open, onNextHint: ladder.next, hintOpen: panels.hintOpen, onHintToggle: panels.toggleHint, onLesson },
     level: model.level,
     coins: model.coins,
@@ -424,7 +428,7 @@ export function KitIslandScreen({ island, challenges, challengeParam, kitKind, o
   const board = useBoard(objective);
   return (
     <div ref={root} data-kit-island={island.id}>
-      <KitScreen {...screenProps({ model, run, panels, code, sky, muted, results, onNext, board, ladder, onLesson: over !== null ? over.show : allSteps, over })} />
+      <KitScreen {...screenProps({ farmMenu: island.id === "home-farm" && gate.kind === "ready" && farmIsOpen(gate.save), model, run, panels, code, sky, muted, results, onNext, board, ladder, onLesson: over !== null ? over.show : allSteps, over })} />
     </div>
   );
 }

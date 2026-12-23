@@ -18,6 +18,8 @@ const s = styles;
 
 export interface KitScreenProps {
   readonly island: IslandSignProps;
+  /** The island's menu holds a "My farm" line (Home Farm once First Sprout is passed; never on the farm page itself). */
+  readonly farmMenu?: boolean;
   readonly objective: ObjectiveTicketProps;
   readonly level: LevelSignProps["level"];
   /** null shows a dash: not counted yet. */
@@ -67,7 +69,7 @@ function measureSignBottom(node: HTMLDivElement | null): void {
  * (lib/ui/kitFont.ts and lib/ui/fonts.ts) come from a parent element.
  */
 export function KitScreen(props: KitScreenProps): ReactElement {
-  const { island, objective, level, coins, crops, cropsMode = "all", sky, sound, code, run, results, view, veil = null, reduce = false, board = null, children = null } = props;
+  const { island, farmMenu = false, objective, level, coins, crops, cropsMode = "all", sky, sound, code, run, results, view, veil = null, reduce = false, board = null, children = null } = props;
   const root = useRef<HTMLDivElement>(null);
   useSignBottom(root);
   return (
@@ -77,7 +79,7 @@ export function KitScreen(props: KitScreenProps): ReactElement {
         <div className={s["top-left"]}>
           <div className={s["island-slot"]}>
             <IslandSign kicker={island.kicker} name={island.name} />
-            <MenuTags islandId={island.id} />
+            <MenuTags islandId={island.id} farm={farmMenu} />
           </div>
           <ObjectiveTicket {...objective} />
         </div>

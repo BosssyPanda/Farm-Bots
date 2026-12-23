@@ -106,6 +106,23 @@ export default function StepPaper(): ReactElement | null {
     const target = scrollTargetFor(row.offsetTop, row.offsetHeight, box.scrollTop, box.clientHeight);
     if (target !== null) box.scrollTo({ top: Math.max(0, target), behavior: still ? "auto" : "smooth" });
   }, [index, lit, file, still]);
+  // The strip must always be whole: the code window takes only the height the clipboard has left (the shelf and the sentence have fixed
+  // heights, so nothing moves between steps). Measured when the paper opens and when the window changes size.
+  useEffect(() => {
+    const host = paper.current;
+    const scroller = host?.parentElement ?? null;
+    const box = area.current;
+    if (host === null || scroller === null || box === null) return undefined;
+    const fit = (): void => {
+      host.style.setProperty("--code-max", "4000px");
+      const natural = box.offsetHeight;
+      const over = scroller.scrollHeight - scroller.clientHeight;
+      host.style.setProperty("--code-max", over > 0 ? `${Math.max(60, natural - over)}px` : "4000px");
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, [file]);
   // The keys work as soon as the paper is open: it takes the focus.
   useEffect(() => {
     paper.current?.focus({ preventScroll: true });
@@ -134,10 +151,12 @@ export default function StepPaper(): ReactElement | null {
             ))}
           </ol>
         </div>
-        <div className={s.shelf} role="list" aria-label={STEP_COPY.tags}>
-          {tags.map((tag) => (
-            <Tag key={`${index}-${tag.n}`} tag={tag} pop={!still} />
-          ))}
+        <div className={s.shelf}>
+          <div className={s.tags} role="list" aria-label={STEP_COPY.tags}>
+            {tags.map((tag) => (
+              <Tag key={`${index}-${tag.n}`} tag={tag} pop={!still} />
+            ))}
+          </div>
           {rest.length > 0 && (
             <p className={s.rest} aria-label={STEP_COPY.others}>
               <span className={s["rest-label"]}>{STEP_COPY.others}</span>

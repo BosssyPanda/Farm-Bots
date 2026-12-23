@@ -280,7 +280,8 @@ function useClipboard(model: KitViewModel, editorFiles: EditorFiles, panels: Pan
     code: file.code,
     status: statusOf(model.run),
     markedLines: marked,
-    printout: printout === null ? null : { ...printout, expanded: panels.printoutOpen, onToggle: panels.togglePrintout },
+    // While Step by step is open its paper has the clipboard to itself: the printout strip waits (it comes back on close).
+    printout: printout === null || stepSheet !== null ? null : { ...printout, expanded: panels.printoutOpen, onToggle: panels.togglePrintout },
     folded: fold.folded,
     onFoldChange: fold.setByPlayer,
     editor,

@@ -1,0 +1,4074 @@
+[
+ {
+  "name": "semicolon after for",
+  "files": {
+   "Strategy.java": "int total = 0;\nfor (int i = 0; i < 3; i++);\n    total = total + i;\ndrone.moveEast();\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "file": "Strategy.java",
+    "line": 3,
+    "col": 21,
+    "endLine": 3,
+    "endCol": 22,
+    "message": "cannot find symbol\n  symbol:   variable i\n  location: class Strategy"
+   }
+  ],
+  "crash": null,
+  "says": "Line 2 has a ; right after the ( ). The for ends there. Take the ; away"
+ },
+ {
+  "name": "semicolon after if with else",
+  "files": {
+   "Strategy.java": "int a = 1;\nif (a > 2); {\n    drone.moveEast();\n} else {\n    drone.moveWest();\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.else.without.if",
+    "file": "Strategy.java",
+    "line": 4,
+    "col": 3,
+    "endLine": 6,
+    "endCol": 2,
+    "message": "'else' without 'if'"
+   }
+  ],
+  "crash": null,
+  "says": "Line 2 has a ; right after the ( ). The if ends there. Take the ; away"
+ },
+ {
+  "name": "semicolon after if then return",
+  "files": {
+   "Strategy.java": "public class Strategy {\n    public void run(Drone drone, Farm farm) {\n        drone.watch(\"a\", half(3));\n    }\n    int half(int index) {\n        if (index == -1);\n            return -1;\n        return 2;\n    }\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.unreachable.stmt",
+    "file": "Strategy.java",
+    "line": 8,
+    "col": 9,
+    "endLine": 8,
+    "endCol": 18,
+    "message": "unreachable statement"
+   }
+  ],
+  "crash": null,
+  "says": "Line 6 has a ; right after the ( ). The if ends there. Take the ; away"
+ },
+ {
+  "name": "brace missing",
+  "files": {
+   "Strategy.java": "int count = 0;\nfor (int i = 0; i < 3; i++) {\n    if (i > 1) {\n        count = count + 1;\n}\nfor (int i = 0; i < 2; i++) {\n    drone.moveEast();\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.already.defined",
+    "file": "Strategy.java",
+    "line": 6,
+    "col": 10,
+    "endLine": 6,
+    "endCol": 15,
+    "message": "variable i is already defined in method run(farmbots.api.Drone,farmbots.api.Farm)"
+   },
+   {
+    "code": "compiler.err.premature.eof",
+    "file": "Strategy.java",
+    "line": 9,
+    "col": 1,
+    "endLine": 9,
+    "endCol": 1,
+    "message": "reached end of file while parsing"
+   }
+  ],
+  "crash": null,
+  "says": "The code ends too soon: a } is missing"
+ },
+ {
+  "name": "new missing",
+  "files": {
+   "Meter.java": "public class Meter {\n    int value = 1;\n}\n",
+   "Strategy.java": "public class Strategy {\n    public void run(Drone drone, Farm farm) {\n        Meter meter = Meter();\n    }\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location.args",
+    "file": "Strategy.java",
+    "line": 3,
+    "col": 23,
+    "endLine": 3,
+    "endCol": 28,
+    "message": "cannot find symbol\n  symbol:   method Meter()\n  location: class Strategy"
+   }
+  ],
+  "crash": null,
+  "says": "Line 3 uses Meter without new. To make one, type new Meter()"
+ },
+ {
+  "name": "new missing and brackets",
+  "files": {
+   "Meter.java": "public class Meter {\n    int value = 1;\n}\n",
+   "Strategy.java": "public class Strategy {\n    public void run(Drone drone, Farm farm) {\n        Meter meter = Meter;\n    }\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "file": "Strategy.java",
+    "line": 3,
+    "col": 23,
+    "endLine": 3,
+    "endCol": 28,
+    "message": "cannot find symbol\n  symbol:   variable Meter\n  location: class Strategy"
+   }
+  ],
+  "crash": null,
+  "says": "Line 3 uses Meter without new. To make one, type new Meter( )"
+ },
+ {
+  "name": "new without brackets",
+  "files": {
+   "Meter.java": "public class Meter {\n    int value = 1;\n}\n",
+   "Strategy.java": "public class Strategy {\n    public void run(Drone drone, Farm farm) {\n        Meter meter = new Meter;\n    }\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.expected2",
+    "file": "Strategy.java",
+    "line": 3,
+    "col": 32,
+    "endLine": 3,
+    "endCol": 32,
+    "message": "'(' or '[' expected"
+   }
+  ],
+  "crash": null,
+  "says": "Line 3 needs ( ) behind new Meter: type new Meter( )"
+ },
+ {
+  "name": "array has no contains",
+  "files": {
+   "Strategy.java": "int[] stock = {1, 2};\nif (stock.contains(2)) {\n    drone.moveEast();\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location.args",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 10,
+    "endLine": 2,
+    "endCol": 19,
+    "message": "cannot find symbol\n  symbol:   method contains(int)\n  location: variable stock of type int[]"
+   }
+  ],
+  "crash": null,
+  "says": "Line 2: stock is an array, and that has no contains. An array has only .length and [ ]"
+ },
+ {
+  "name": "array size()",
+  "files": {
+   "Strategy.java": "int[] stock = {1, 2};\nint n = stock.size();\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location.args",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 14,
+    "endLine": 2,
+    "endCol": 19,
+    "message": "cannot find symbol\n  symbol:   method size()\n  location: variable stock of type int[]"
+   }
+  ],
+  "crash": null,
+  "says": "Line 2: stock is an array, and that has no size. Type stock.length"
+ },
+ {
+  "name": "list length()",
+  "files": {
+   "Strategy.java": "ArrayList<Integer> list = new ArrayList<Integer>();\nint n = list.length();\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location.args",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 13,
+    "endLine": 2,
+    "endCol": 20,
+    "message": "cannot find symbol\n  symbol:   method length()\n  location: variable list of type java.util.ArrayList<java.lang.Integer>"
+   }
+  ],
+  "crash": null,
+  "says": "Line 2: list is an ArrayList, and that has no length. Type list.size()"
+ },
+ {
+  "name": "list length",
+  "files": {
+   "Strategy.java": "ArrayList<Integer> list = new ArrayList<Integer>();\nint n = list.length;\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 13,
+    "endLine": 2,
+    "endCol": 20,
+    "message": "cannot find symbol\n  symbol:   variable length\n  location: variable list of type java.util.ArrayList<java.lang.Integer>"
+   }
+  ],
+  "crash": null,
+  "says": "Line 2: list is an ArrayList, and that has no length. Type list.size()"
+ },
+ {
+  "name": "map contains",
+  "files": {
+   "Strategy.java": "HashMap<String, Integer> table = new HashMap<String, Integer>();\nif (table.contains(\"a\")) {\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location.args",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 10,
+    "endLine": 2,
+    "endCol": 19,
+    "message": "cannot find symbol\n  symbol:   method contains(java.lang.String)\n  location: variable table of type java.util.HashMap<java.lang.String,java.lang.Integer>"
+   }
+  ],
+  "crash": null,
+  "says": "Line 2: table is a HashMap, and that has no contains. Type table.containsKey(\"a\")"
+ },
+ {
+  "name": "= in if",
+  "files": {
+   "Strategy.java": "int kind = 2;\nif (kind = 1) {\n    drone.moveEast();\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 10,
+    "endLine": 2,
+    "endCol": 13,
+    "message": "incompatible types: int cannot be converted to boolean"
+   }
+  ],
+  "crash": null,
+  "says": "Line 2 has =, which stores a value. To compare, type =="
+ },
+ {
+  "name": "= after return",
+  "files": {
+   "Strategy.java": "public class Strategy {\n    public void run(Drone drone, Farm farm) {\n    }\n    boolean full(int level) {\n        return level = 3;\n    }\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "file": "Strategy.java",
+    "line": 5,
+    "col": 22,
+    "endLine": 5,
+    "endCol": 25,
+    "message": "incompatible types: int cannot be converted to boolean"
+   }
+  ],
+  "crash": null,
+  "says": "Line 5 has =, which stores a value. To compare, type =="
+ },
+ {
+  "name": "== alone in a boolean method",
+  "files": {
+   "Strategy.java": "public class Strategy {\n    public void run(Drone drone, Farm farm) {\n    }\n    boolean empty(int size) {\n        size == 0;\n    }\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.not.stmt",
+    "file": "Strategy.java",
+    "line": 5,
+    "col": 14,
+    "endLine": 5,
+    "endCol": 18,
+    "message": "not a statement"
+   }
+  ],
+  "crash": null,
+  "says": "Line 5 works out a value and drops it. To give it back, type return in front"
+ },
+ {
+  "name": "sum alone in a method",
+  "files": {
+   "Strategy.java": "public class Strategy {\n    public void run(Drone drone, Farm farm) {\n    }\n    int half(int size) {\n        size / 2;\n    }\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.not.stmt",
+    "file": "Strategy.java",
+    "line": 5,
+    "col": 14,
+    "endLine": 5,
+    "endCol": 17,
+    "message": "not a statement"
+   }
+  ],
+  "crash": null,
+  "says": "Line 5 works out a value and drops it. To give it back, type return in front"
+ },
+ {
+  "name": "field of a node alone",
+  "files": {
+   "Node.java": "public class Node {\n    int value;\n    Node next;\n}\n",
+   "Strategy.java": "public class Strategy {\n    public void run(Drone drone, Farm farm) {\n        Node current = new Node();\n        while (current.next != null) {\n            current = next;\n        }\n    }\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "file": "Strategy.java",
+    "line": 5,
+    "col": 23,
+    "endLine": 5,
+    "endCol": 27,
+    "message": "cannot find symbol\n  symbol:   variable next\n  location: class Strategy"
+   }
+  ],
+  "crash": null,
+  "says": "Line 5 uses next alone. It belongs to a Node: type current.next"
+ },
+ {
+  "name": "made inside the loop",
+  "files": {
+   "Strategy.java": "for (int i = 0; i < 3; i++) {\n    int sum = 0;\n    sum = sum + i;\n}\ndrone.watch(\"sum\", sum);\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "file": "Strategy.java",
+    "line": 5,
+    "col": 20,
+    "endLine": 5,
+    "endCol": 23,
+    "message": "cannot find symbol\n  symbol:   variable sum\n  location: class Strategy"
+   }
+  ],
+  "crash": null,
+  "says": "Line 5 uses sum, but sum was made inside the { } above and ended there. Make it before them"
+ },
+ {
+  "name": "made further down",
+  "files": {
+   "Strategy.java": "drone.watch(\"sum\", sum);\nint sum = 0;\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "file": "Strategy.java",
+    "line": 1,
+    "col": 20,
+    "endLine": 1,
+    "endCol": 23,
+    "message": "cannot find symbol\n  symbol:   variable sum\n  location: class Strategy"
+   }
+  ],
+  "crash": null,
+  "says": "Line 1 uses sum, but sum is only made on line 2. Make it first"
+ },
+ {
+  "name": "outside the class",
+  "files": {
+   "Strategy.java": "private int crates = 0;\npublic class Strategy {\n    public void run(Drone drone, Farm farm) {\n    }\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.expected4",
+    "file": "Strategy.java",
+    "line": 1,
+    "col": 9,
+    "endLine": 1,
+    "endCol": 9,
+    "message": "class, interface, enum, or record expected"
+   }
+  ],
+  "crash": null,
+  "says": "Line 1 stands outside the class. Put it between the { } of the class"
+ },
+ {
+  "name": "after the class",
+  "files": {
+   "Strategy.java": "public class Strategy {\n    public void run(Drone drone, Farm farm) {\n    }\n}\n    int half(int n) {\n        return n / 2;\n    }\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.expected4",
+    "file": "Strategy.java",
+    "line": 5,
+    "col": 5,
+    "endLine": 5,
+    "endCol": 5,
+    "message": "class, interface, enum, or record expected"
+   },
+   {
+    "code": "compiler.err.expected4",
+    "file": "Strategy.java",
+    "line": 7,
+    "col": 5,
+    "endLine": 7,
+    "endCol": 5,
+    "message": "class, interface, enum, or record expected"
+   }
+  ],
+  "crash": null,
+  "says": "Line 5 stands outside the class. Put it between the { } of the class"
+ },
+ {
+  "name": "word or",
+  "files": {
+   "Strategy.java": "int a = 1;\nif (a == 1 or a == 2) {\n    drone.moveEast();\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.expected",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 11,
+    "endLine": 2,
+    "endCol": 11,
+    "message": "')' expected"
+   },
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 12,
+    "endLine": 2,
+    "endCol": 14,
+    "message": "cannot find symbol\n  symbol:   class or\n  location: class Strategy"
+   },
+   {
+    "code": "compiler.err.variable.not.allowed",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 15,
+    "endLine": 2,
+    "endCol": 17,
+    "message": "variable declaration not allowed here"
+   },
+   {
+    "code": "compiler.err.expected",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 16,
+    "endLine": 2,
+    "endCol": 16,
+    "message": "';' expected"
+   }
+  ],
+  "crash": null,
+  "says": "Line 2 uses the word or. Java writes ||"
+ },
+ {
+  "name": "word or with brackets",
+  "files": {
+   "Strategy.java": "String job = \"a\";\nif (job.equals(\"a\") or job.equals(\"b\")) {\n    drone.moveEast();\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.expected",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 20,
+    "endLine": 2,
+    "endCol": 20,
+    "message": "')' expected"
+   },
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 21,
+    "endLine": 2,
+    "endCol": 23,
+    "message": "cannot find symbol\n  symbol:   class or\n  location: class Strategy"
+   },
+   {
+    "code": "compiler.err.variable.not.allowed",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 24,
+    "endLine": 2,
+    "endCol": 27,
+    "message": "variable declaration not allowed here"
+   },
+   {
+    "code": "compiler.err.expected",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 27,
+    "endLine": 2,
+    "endCol": 27,
+    "message": "';' expected"
+   },
+   {
+    "code": "compiler.err.expected",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 39,
+    "endLine": 2,
+    "endCol": 39,
+    "message": "';' expected"
+   }
+  ],
+  "crash": null,
+  "says": "Line 2 uses the word or. Java writes ||"
+ },
+ {
+  "name": "word and",
+  "files": {
+   "Strategy.java": "int a = 1;\nif (a > 1 and a < 2) {\n    drone.moveEast();\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.expected",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 10,
+    "endLine": 2,
+    "endCol": 10,
+    "message": "')' expected"
+   },
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 11,
+    "endLine": 2,
+    "endCol": 14,
+    "message": "cannot find symbol\n  symbol:   class and\n  location: class Strategy"
+   },
+   {
+    "code": "compiler.err.variable.not.allowed",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 15,
+    "endLine": 2,
+    "endCol": 17,
+    "message": "variable declaration not allowed here"
+   },
+   {
+    "code": "compiler.err.expected",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 16,
+    "endLine": 2,
+    "endCol": 16,
+    "message": "';' expected"
+   },
+   {
+    "code": "compiler.err.illegal.start.of.type",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 19,
+    "endLine": 2,
+    "endCol": 19,
+    "message": "illegal start of type"
+   }
+  ],
+  "crash": null,
+  "says": "Line 2 uses the word and. Java writes &&"
+ },
+ {
+  "name": "word bigger",
+  "files": {
+   "Strategy.java": "int a = 1;\nif (a bigger 2) {\n    drone.moveEast();\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 5,
+    "endLine": 2,
+    "endCol": 6,
+    "message": "incompatible types: int cannot be converted to boolean"
+   },
+   {
+    "code": "compiler.err.expected",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 6,
+    "endLine": 2,
+    "endCol": 6,
+    "message": "')' expected"
+   },
+   {
+    "code": "compiler.err.not.stmt",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 7,
+    "endLine": 2,
+    "endCol": 13,
+    "message": "not a statement"
+   },
+   {
+    "code": "compiler.err.expected",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 13,
+    "endLine": 2,
+    "endCol": 13,
+    "message": "';' expected"
+   }
+  ],
+  "crash": null,
+  "says": "Line 2 uses the word bigger. Java writes >"
+ },
+ {
+  "name": "word is",
+  "files": {
+   "Strategy.java": "int a = 1;\nif (a is 2) {\n    drone.moveEast();\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 5,
+    "endLine": 2,
+    "endCol": 6,
+    "message": "incompatible types: int cannot be converted to boolean"
+   },
+   {
+    "code": "compiler.err.expected",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 6,
+    "endLine": 2,
+    "endCol": 6,
+    "message": "')' expected"
+   },
+   {
+    "code": "compiler.err.not.stmt",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 7,
+    "endLine": 2,
+    "endCol": 9,
+    "message": "not a statement"
+   },
+   {
+    "code": "compiler.err.expected",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 9,
+    "endLine": 2,
+    "endCol": 9,
+    "message": "';' expected"
+   }
+  ],
+  "crash": null,
+  "says": "Line 2 uses the word is. Java writes =="
+ },
+ {
+  "name": "array with ( )",
+  "files": {
+   "Strategy.java": "int[] history = {1, 2};\nint a = history(1);\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location.args",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 9,
+    "endLine": 2,
+    "endCol": 16,
+    "message": "cannot find symbol\n  symbol:   method history(int)\n  location: class Strategy"
+   }
+  ],
+  "crash": null,
+  "says": "Line 2 uses ( ) on history. A place in an array needs [ ]: type history[1]"
+ },
+ {
+  "name": "=<",
+  "files": {
+   "Strategy.java": "int a = 1;\nif (a =< 2) {\n    drone.moveEast();\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 7,
+    "endLine": 2,
+    "endCol": 10,
+    "message": "incompatible types: int cannot be converted to boolean"
+   },
+   {
+    "code": "compiler.err.illegal.start.of.type",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 10,
+    "endLine": 2,
+    "endCol": 10,
+    "message": "illegal start of type"
+   },
+   {
+    "code": "compiler.err.expected",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 11,
+    "endLine": 2,
+    "endCol": 11,
+    "message": "';' expected"
+   }
+  ],
+  "crash": null,
+  "says": "Line 2 has =<. Java writes <="
+ },
+ {
+  "name": "=>",
+  "files": {
+   "Strategy.java": "int a = 1;\nif (a => 2) {\n    drone.moveEast();\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 7,
+    "endLine": 2,
+    "endCol": 11,
+    "message": "incompatible types: int cannot be converted to boolean"
+   },
+   {
+    "code": "compiler.err.illegal.start.of.expr",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 8,
+    "endLine": 2,
+    "endCol": 8,
+    "message": "illegal start of expression"
+   }
+  ],
+  "crash": null,
+  "says": "Line 2 has =>. Java writes >="
+ },
+ {
+  "name": "int and null",
+  "files": {
+   "Strategy.java": "int a = 1;\nif (a == null) {\n    drone.moveEast();\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.operator.cant.be.applied.1",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 7,
+    "endLine": 2,
+    "endCol": 14,
+    "message": "bad operand types for binary operator '=='\n  first type:  int\n  second type: <nulltype>"
+   }
+  ],
+  "crash": null,
+  "says": "Line 2 compares a number with null. A number is never null"
+ },
+ {
+  "name": "constructor values",
+  "files": {
+   "Node.java": "public class Node {\n    int value;\n    Node(int value) {\n        this.value = value;\n    }\n}\n",
+   "Strategy.java": "public class Strategy {\n    public void run(Drone drone, Farm farm) {\n        Node node = new Node();\n    }\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.apply.symbol",
+    "file": "Strategy.java",
+    "line": 3,
+    "col": 21,
+    "endLine": 3,
+    "endCol": 31,
+    "message": "constructor Node in class Node cannot be applied to given types;\n  required: int\n  found:    no arguments\n  reason: actual and formal argument lists differ in length"
+   }
+  ],
+  "crash": null,
+  "says": "Line 3 makes a Node with the wrong values in the ( ). Node needs: int"
+ },
+ {
+  "name": "static context",
+  "files": {
+   "Robot.java": "public class Robot {\n    int built = 0;\n    static int count() {\n        return built;\n    }\n}\n",
+   "Strategy.java": "public class Strategy {\n    public void run(Drone drone, Farm farm) {\n    }\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.non-static.cant.be.ref",
+    "file": "Robot.java",
+    "line": 4,
+    "col": 16,
+    "endLine": 4,
+    "endCol": 21,
+    "message": "non-static variable built cannot be referenced from a static context"
+   }
+  ],
+  "crash": null,
+  "says": "Line 4 is inside a static method, but built is not static. Type static in front of its type"
+ },
+ {
+  "name": "static method missing",
+  "files": {
+   "Robot.java": "public class Robot {\n    int costOf(int n) {\n        return n;\n    }\n}\n",
+   "Strategy.java": "public class Strategy {\n    public void run(Drone drone, Farm farm) {\n        int a = Robot.costOf(2);\n    }\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.non-static.cant.be.ref",
+    "file": "Strategy.java",
+    "line": 3,
+    "col": 22,
+    "endLine": 3,
+    "endCol": 29,
+    "message": "non-static method costOf(int) cannot be referenced from a static context"
+   }
+  ],
+  "crash": null,
+  "says": "Line 3 calls costOf on the class, but costOf is not static. Type static in front of its type"
+ },
+ {
+  "name": "void constructor",
+  "files": {
+   "Tractor.java": "public class Tractor {\n    String name;\n    public void Tractor(String name) {\n        this.name = name;\n    }\n}\n",
+   "Strategy.java": "public class Strategy {\n    public void run(Drone drone, Farm farm) {\n        Tractor t = new Tractor(\"a\");\n    }\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.apply.symbol",
+    "file": "Strategy.java",
+    "line": 3,
+    "col": 21,
+    "endLine": 3,
+    "endCol": 37,
+    "message": "constructor Tractor in class Tractor cannot be applied to given types;\n  required: no arguments\n  found:    java.lang.String\n  reason: actual and formal argument lists differ in length"
+   }
+  ],
+  "crash": null,
+  "says": "Line 3 has void in front of Tractor. A constructor has no type in front"
+ },
+ {
+  "name": "params without types",
+  "files": {
+   "Strategy.java": "public class Strategy {\n    public void run(Drone drone, Farm farm) {\n    }\n    public int work(minutes, speed) {\n        return minutes * speed;\n    }\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "file": "Strategy.java",
+    "line": 4,
+    "col": 21,
+    "endLine": 4,
+    "endCol": 28,
+    "message": "cannot find symbol\n  symbol:   class minutes\n  location: class Strategy"
+   },
+   {
+    "code": "compiler.err.expected",
+    "file": "Strategy.java",
+    "line": 4,
+    "col": 28,
+    "endLine": 4,
+    "endCol": 28,
+    "message": "<identifier> expected"
+   },
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "file": "Strategy.java",
+    "line": 4,
+    "col": 30,
+    "endLine": 4,
+    "endCol": 35,
+    "message": "cannot find symbol\n  symbol:   class speed\n  location: class Strategy"
+   },
+   {
+    "code": "compiler.err.expected",
+    "file": "Strategy.java",
+    "line": 4,
+    "col": 35,
+    "endLine": 4,
+    "endCol": 35,
+    "message": "<identifier> expected"
+   },
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "file": "Strategy.java",
+    "line": 5,
+    "col": 16,
+    "endLine": 5,
+    "endCol": 23,
+    "message": "cannot find symbol\n  symbol:   variable minutes\n  location: class Strategy"
+   },
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "file": "Strategy.java",
+    "line": 5,
+    "col": 26,
+    "endLine": 5,
+    "endCol": 31,
+    "message": "cannot find symbol\n  symbol:   variable speed\n  location: class Strategy"
+   }
+  ],
+  "crash": null,
+  "says": "Line 4 needs a type in front of each name in the ( ), such as int minutes"
+ },
+ {
+  "name": "no return type",
+  "files": {
+   "Strategy.java": "public class Strategy {\n    public void run(Drone drone, Farm farm) {\n    }\n    public work(int minutes) {\n        return minutes;\n    }\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.invalid.meth.decl.ret.type.req",
+    "file": "Strategy.java",
+    "line": 4,
+    "col": 12,
+    "endLine": 4,
+    "endCol": 12,
+    "message": "invalid method declaration; return type required"
+   },
+   {
+    "code": "compiler.err.prob.found.req",
+    "file": "Strategy.java",
+    "line": 5,
+    "col": 16,
+    "endLine": 5,
+    "endCol": 23,
+    "message": "incompatible types: unexpected return value"
+   }
+  ],
+  "crash": null,
+  "says": "Line 4 needs a type in front of work: what it gives back, such as int, or void for nothing"
+ },
+ {
+  "name": "override",
+  "files": {
+   "Tool.java": "public class Tool {\n    int work(int a) {\n        return a;\n    }\n}\n",
+   "Drill.java": "public class Drill extends Tool {\n    @Override\n    int work(int a, int b) {\n        return a;\n    }\n}\n",
+   "Strategy.java": "public class Strategy {\n    public void run(Drone drone, Farm farm) {\n    }\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.method.does.not.override.superclass",
+    "file": "Drill.java",
+    "line": 2,
+    "col": 5,
+    "endLine": 2,
+    "endCol": 14,
+    "message": "method does not override or implement a method from a supertype"
+   }
+  ],
+  "crash": null,
+  "says": "Line 2 changes nothing: the superclass has no such method. Match its name and ( ), or take @Override away"
+ },
+ {
+  "name": "[ ] on a list",
+  "files": {
+   "Strategy.java": "ArrayList<Integer> crates = new ArrayList<Integer>();\nint a = crates[0];\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.array.req.but.found",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 15,
+    "endLine": 2,
+    "endCol": 18,
+    "message": "array required, but java.util.ArrayList<java.lang.Integer> found"
+   }
+  ],
+  "crash": null,
+  "says": "Line 2 uses [ ] on crates, but crates is an ArrayList. Type crates.get(0)"
+ },
+ {
+  "name": "[ ] on an int",
+  "files": {
+   "Strategy.java": "int day = 3;\nint a = day[0];\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.array.req.but.found",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 12,
+    "endLine": 2,
+    "endCol": 15,
+    "message": "array required, but int found"
+   }
+  ],
+  "crash": null,
+  "says": "Line 2 uses [ ] on day, but day is a number, not an array"
+ },
+ {
+  "name": "[ ] on a String",
+  "files": {
+   "Strategy.java": "String name = \"abc\";\nchar a = name[0];\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.array.req.but.found",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 14,
+    "endLine": 2,
+    "endCol": 17,
+    "message": "array required, but java.lang.String found"
+   }
+  ],
+  "crash": null,
+  "says": "Line 2 uses [ ] on name, but name is a text. Type name.charAt(0)"
+ },
+ {
+  "name": "int in < >",
+  "files": {
+   "Strategy.java": "ArrayList<int> crates = new ArrayList<int>();\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.type.found.req",
+    "file": "Strategy.java",
+    "line": 1,
+    "col": 11,
+    "endLine": 1,
+    "endCol": 14,
+    "message": "unexpected type\n  required: reference\n  found:    int"
+   },
+   {
+    "code": "compiler.err.type.found.req",
+    "file": "Strategy.java",
+    "line": 1,
+    "col": 39,
+    "endLine": 1,
+    "endCol": 42,
+    "message": "unexpected type\n  required: reference\n  found:    int"
+   }
+  ],
+  "crash": null,
+  "says": "Line 1 puts int between < >. There it is written Integer"
+ },
+ {
+  "name": "missing return",
+  "files": {
+   "Strategy.java": "public class Strategy {\n    public void run(Drone drone, Farm farm) {\n    }\n    boolean empty(int size) {\n        if (size == 0) return true;\n    }\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.missing.ret.stmt",
+    "file": "Strategy.java",
+    "line": 6,
+    "col": 5,
+    "endLine": 6,
+    "endCol": 6,
+    "message": "missing return statement"
+   }
+  ],
+  "crash": null,
+  "says": "The method that ends on line 6 can end without a return, such as when an if is false. Every way needs one"
+ },
+ {
+  "name": "quotes missing",
+  "files": {
+   "Strategy.java": "String job = \"a\";\nif (job.equals(hosted)) {\n    drone.moveEast();\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 16,
+    "endLine": 2,
+    "endCol": 22,
+    "message": "cannot find symbol\n  symbol:   variable hosted\n  location: class Strategy"
+   }
+  ],
+  "crash": null,
+  "says": "Line 2 uses hosted, which Java does not know. A text needs quotes: \"hosted\""
+ },
+ {
+  "name": "quotes missing, class name near",
+  "files": {
+   "Saw.java": "public class Saw {\n    String label() {\n        return saw;\n    }\n}\n",
+   "Strategy.java": "public class Strategy {\n    public void run(Drone drone, Farm farm) {\n    }\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "file": "Saw.java",
+    "line": 3,
+    "col": 16,
+    "endLine": 3,
+    "endCol": 19,
+    "message": "cannot find symbol\n  symbol:   variable saw\n  location: class Saw"
+   }
+  ],
+  "crash": null,
+  "says": "Line 3 uses saw, which Java does not know. A text needs quotes: \"saw\""
+ },
+ {
+  "name": "own method without ()",
+  "files": {
+   "Strategy.java": "public class Strategy {\n    public void run(Drone drone, Farm farm) {\n        drone.watch(\"a\", area);\n    }\n    int area() {\n        return 4;\n    }\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "file": "Strategy.java",
+    "line": 3,
+    "col": 26,
+    "endLine": 3,
+    "endCol": 30,
+    "message": "cannot find symbol\n  symbol:   variable area\n  location: class Strategy"
+   }
+  ],
+  "crash": null,
+  "says": "Line 3 uses area without ( ). A call has ( ) behind its name: area( )"
+ },
+ {
+  "name": "type again for a field",
+  "files": {
+   "Cart.java": "public class Cart {\n    int position = 0;\n    void back(int steps) {\n        int position = position - steps;\n    }\n}\n",
+   "Strategy.java": "public class Strategy {\n    public void run(Drone drone, Farm farm) {\n    }\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.var.might.not.have.been.initialized",
+    "file": "Cart.java",
+    "line": 4,
+    "col": 24,
+    "endLine": 4,
+    "endCol": 32,
+    "message": "variable position might not have been initialized"
+   }
+  ],
+  "crash": null,
+  "says": "Line 4 makes position again. To change position, leave out the type"
+ },
+ {
+  "name": "+ =",
+  "files": {
+   "Strategy.java": "int total = 0;\ntotal + = 2;\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.illegal.start.of.expr",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 9,
+    "endLine": 2,
+    "endCol": 9,
+    "message": "illegal start of expression"
+   }
+  ],
+  "crash": null,
+  "says": "Line 2 has a space inside +=. Type it as 1 sign"
+ },
+ {
+  "name": "loop i in brackets",
+  "files": {
+   "Strategy.java": "int[] a = {1, 2};\nfor (int i = 0, i < 2, i++) {\n    drone.moveEast();\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.already.defined",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 17,
+    "endLine": 2,
+    "endCol": 18,
+    "message": "variable i is already defined in method run(farmbots.api.Drone,farmbots.api.Farm)"
+   },
+   {
+    "code": "compiler.err.expected",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 18,
+    "endLine": 2,
+    "endCol": 18,
+    "message": "';' expected"
+   },
+   {
+    "code": "compiler.err.illegal.start.of.type",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 21,
+    "endLine": 2,
+    "endCol": 21,
+    "message": "illegal start of type"
+   }
+  ],
+  "crash": null,
+  "says": "Line 2 needs a ; between the 3 parts of the for, not a comma"
+ },
+ {
+  "name": "text plus",
+  "files": {
+   "Strategy.java": "String a = \"x\";\nint b = a + 1;\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 11,
+    "endLine": 2,
+    "endCol": 14,
+    "message": "incompatible types: java.lang.String cannot be converted to int"
+   }
+  ],
+  "crash": null,
+  "says": "Line 2 uses a String where an int is needed"
+ },
+ {
+  "name": "char and text",
+  "files": {
+   "Strategy.java": "String a = \"xyz\";\nif (a.charAt(0) == \"x\") {\n    drone.moveEast();\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.operator.cant.be.applied.1",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 17,
+    "endLine": 2,
+    "endCol": 23,
+    "message": "bad operand types for binary operator '=='\n  first type:  char\n  second type: java.lang.String"
+   }
+  ],
+  "crash": null,
+  "says": "Line 2 compares a letter with a text. A letter stands in ' ': type 'x'"
+ },
+ {
+  "name": "double to int",
+  "files": {
+   "Strategy.java": "int a = 2.5;\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "file": "Strategy.java",
+    "line": 1,
+    "col": 9,
+    "endLine": 1,
+    "endCol": 12,
+    "message": "incompatible types: possible lossy conversion from double to int"
+   }
+  ],
+  "crash": null,
+  "says": "Line 1 turns a double into an int and could lose part of it"
+ },
+ {
+  "name": "two types",
+  "files": {
+   "Strategy.java": "int total = 0;\nint total = total + 1;\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.already.defined",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 5,
+    "endLine": 2,
+    "endCol": 23,
+    "message": "variable total is already defined in method run(farmbots.api.Drone,farmbots.api.Farm)"
+   }
+  ],
+  "crash": null,
+  "says": "Line 2 makes total again. To change total, leave out the type. For a second value, use a new name"
+ },
+ {
+  "name": "a tile's word behind the drone",
+  "files": {
+   "Strategy.java": "if (drone.ripe()) {\n    drone.harvest();\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location.args",
+    "file": "Strategy.java",
+    "line": 1,
+    "col": 10,
+    "endLine": 1,
+    "endCol": 15,
+    "message": "cannot find symbol\n  symbol:   method ripe()\n  location: variable drone of type farmbots.api.Drone"
+   }
+  ],
+  "crash": null,
+  "says": "Line 1 asks drone for ripe, but ripe belongs behind drone.scan(): type drone.scan().ripe()"
+ },
+ {
+  "name": "a } too many, plain lines",
+  "files": {
+   "Strategy.java": "if (1 < 2) {\n    drone.moveEast();\n}}\ndrone.moveEast();\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.doesnt.exist",
+    "file": "Strategy.java",
+    "line": 4,
+    "col": 6,
+    "endLine": 4,
+    "endCol": 15,
+    "message": "package drone does not exist"
+   },
+   {
+    "code": "compiler.err.expected",
+    "file": "Strategy.java",
+    "line": 4,
+    "col": 15,
+    "endLine": 4,
+    "endCol": 15,
+    "message": "<identifier> expected"
+   },
+   {
+    "code": "compiler.err.expected4",
+    "file": "Strategy.java",
+    "line": 5,
+    "col": 1,
+    "endLine": 5,
+    "endCol": 1,
+    "message": "class, interface, enum, or record expected"
+   }
+  ],
+  "crash": null,
+  "says": "Line 3 has a } with no { before it"
+ },
+ {
+  "name": "import missing",
+  "files": {
+   "Strategy.java": "public class Strategy {\n    public void run(Drone drone, Farm farm) {\n        File file = new File(\"a.txt\");\n    }\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "file": "Strategy.java",
+    "line": 3,
+    "col": 9,
+    "endLine": 3,
+    "endCol": 13,
+    "message": "cannot find symbol\n  symbol:   class File\n  location: class Strategy"
+   },
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "file": "Strategy.java",
+    "line": 3,
+    "col": 25,
+    "endLine": 3,
+    "endCol": 29,
+    "message": "cannot find symbol\n  symbol:   class File\n  location: class Strategy"
+   }
+  ],
+  "crash": null,
+  "says": "Line 3 uses File. Java finds it only with this line at the top: import java.io.File;"
+ },
+ {
+  "name": "number word",
+  "files": {
+   "Strategy.java": "int hits = 2;\nint a = hits * ten;\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 16,
+    "endLine": 2,
+    "endCol": 19,
+    "message": "cannot find symbol\n  symbol:   variable ten\n  location: class Strategy"
+   }
+  ],
+  "crash": null,
+  "says": "Line 2 uses the word ten. Write the number with digits: 10"
+ },
+ {
+  "name": "name cut short",
+  "files": {
+   "Strategy.java": "int result = 2;\nres = result + 1;\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 1,
+    "endLine": 2,
+    "endCol": 4,
+    "message": "cannot find symbol\n  symbol:   variable res\n  location: class Strategy"
+   }
+  ],
+  "crash": null,
+  "says": "Line 2 gives res a value, but there is no res. Is it result?"
+ },
+ {
+  "name": "new variable without a type",
+  "files": {
+   "Strategy.java": "seed = Crop.CORN;\ndrone.plant(seed);\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "file": "Strategy.java",
+    "line": 1,
+    "col": 1,
+    "endLine": 1,
+    "endCol": 5,
+    "message": "cannot find symbol\n  symbol:   variable seed\n  location: class Strategy"
+   },
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 13,
+    "endLine": 2,
+    "endCol": 17,
+    "message": "cannot find symbol\n  symbol:   variable seed\n  location: class Strategy"
+   }
+  ],
+  "crash": null,
+  "says": "Line 1 gives seed a value, but seed is new. A new variable starts with its type, such as int or Crop"
+ },
+ {
+  "name": "new loop variable without a type",
+  "files": {
+   "Strategy.java": "for (i = 0; i < 3; i++) {\n    drone.moveEast();\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "file": "Strategy.java",
+    "line": 1,
+    "col": 6,
+    "endLine": 1,
+    "endCol": 7,
+    "message": "cannot find symbol\n  symbol:   variable i\n  location: class Strategy"
+   },
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "file": "Strategy.java",
+    "line": 1,
+    "col": 13,
+    "endLine": 1,
+    "endCol": 14,
+    "message": "cannot find symbol\n  symbol:   variable i\n  location: class Strategy"
+   },
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "file": "Strategy.java",
+    "line": 1,
+    "col": 20,
+    "endLine": 1,
+    "endCol": 21,
+    "message": "cannot find symbol\n  symbol:   variable i\n  location: class Strategy"
+   }
+  ],
+  "crash": null,
+  "says": "Line 1 gives i a value, but i is new. A new variable starts with its type, such as int or Crop"
+ },
+ {
+  "name": "indexOf alone",
+  "files": {
+   "Strategy.java": "String digits = \"0123\";\nint a = indexOf('2');\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location.args",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 9,
+    "endLine": 2,
+    "endCol": 16,
+    "message": "cannot find symbol\n  symbol:   method indexOf(char)\n  location: class Strategy"
+   }
+  ],
+  "crash": null,
+  "says": "Line 2 uses indexOf alone. It needs digits. in front: type digits.indexOf('2')"
+ },
+ {
+  "name": "charAt with [ ]",
+  "files": {
+   "Strategy.java": "String hex = \"0A\";\nchar c = hex.charAt[0];\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 13,
+    "endLine": 2,
+    "endCol": 20,
+    "message": "cannot find symbol\n  symbol:   variable charAt\n  location: variable hex of type java.lang.String"
+   }
+  ],
+  "crash": null,
+  "says": "Line 2 uses charAt without ( ). A call has ( ) behind its name: charAt( )"
+ },
+ {
+  "name": "equals on numbers",
+  "files": {
+   "Strategy.java": "int a = 1;\nint b = 2;\nif (a.equals(b)) {\n    drone.moveEast();\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.deref",
+    "file": "Strategy.java",
+    "line": 3,
+    "col": 6,
+    "endLine": 3,
+    "endCol": 13,
+    "message": "int cannot be dereferenced"
+   }
+  ],
+  "crash": null,
+  "says": "Line 3 puts a dot behind a number. A number has no calls: compare with ==, < or >"
+ },
+ {
+  "name": "NOT as a word",
+  "files": {
+   "Strategy.java": "boolean a = true;\nboolean b = NOT(a);\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location.args",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 13,
+    "endLine": 2,
+    "endCol": 16,
+    "message": "cannot find symbol\n  symbol:   method NOT(boolean)\n  location: class Strategy"
+   }
+  ],
+  "crash": null,
+  "says": "Line 2 uses the word NOT. Java writes AND as &&, OR as || and NOT as !"
+ },
+ {
+  "name": "or inside NOT",
+  "files": {
+   "Strategy.java": "public class Strategy {\n    public void run(Drone drone, Farm farm) {\n    }\n    boolean dark(boolean a, boolean b) {\n        return !(a or b);\n    }\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.unexpected.lambda",
+    "file": "Strategy.java",
+    "line": 5,
+    "col": 17,
+    "endLine": 5,
+    "endCol": 24,
+    "message": "lambda expression not expected here"
+   },
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "file": "Strategy.java",
+    "line": 5,
+    "col": 18,
+    "endLine": 5,
+    "endCol": 19,
+    "message": "cannot find symbol\n  symbol:   class a\n  location: class Strategy"
+   },
+   {
+    "code": "compiler.err.expected3",
+    "file": "Strategy.java",
+    "line": 5,
+    "col": 22,
+    "endLine": 5,
+    "endCol": 22,
+    "message": "',', ')', or '[' expected"
+   },
+   {
+    "code": "compiler.err.expected",
+    "file": "Strategy.java",
+    "line": 5,
+    "col": 24,
+    "endLine": 5,
+    "endCol": 24,
+    "message": "';' expected"
+   }
+  ],
+  "crash": null,
+  "says": "Line 5 uses the word or. Java writes ||"
+ },
+ {
+  "name": "type twice",
+  "files": {
+   "Strategy.java": "int int digit = 3;\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.not.stmt",
+    "file": "Strategy.java",
+    "line": 1,
+    "col": 1,
+    "endLine": 1,
+    "endCol": 4,
+    "message": "not a statement"
+   },
+   {
+    "code": "compiler.err.expected",
+    "file": "Strategy.java",
+    "line": 1,
+    "col": 4,
+    "endLine": 1,
+    "endCol": 4,
+    "message": "';' expected"
+   }
+  ],
+  "crash": null,
+  "says": "Line 1 has the type int twice. Type it once"
+ },
+ {
+  "name": "one ) too many",
+  "files": {
+   "Strategy.java": "int a = (1 + 2));\ndrone.moveEast();\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.expected",
+    "file": "Strategy.java",
+    "line": 1,
+    "col": 16,
+    "endLine": 1,
+    "endCol": 16,
+    "message": "';' expected"
+   }
+  ],
+  "crash": null,
+  "says": "Line 1 has a ) too many. Every ( needs one )"
+ },
+ {
+  "name": "comma between groups",
+  "files": {
+   "Strategy.java": "public class Strategy {\n    public void run(Drone drone, Farm farm) {\n    }\n    int[][] wires() {\n        return new int[][] {{1, 0, 1} {2, 2, 0}};\n    }\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.expected",
+    "file": "Strategy.java",
+    "line": 5,
+    "col": 38,
+    "endLine": 5,
+    "endCol": 38,
+    "message": "'}' expected"
+   },
+   {
+    "code": "compiler.err.not.stmt",
+    "file": "Strategy.java",
+    "line": 5,
+    "col": 40,
+    "endLine": 5,
+    "endCol": 41,
+    "message": "not a statement"
+   },
+   {
+    "code": "compiler.err.expected",
+    "file": "Strategy.java",
+    "line": 5,
+    "col": 41,
+    "endLine": 5,
+    "endCol": 41,
+    "message": "';' expected"
+   },
+   {
+    "code": "compiler.err.expected4",
+    "file": "Strategy.java",
+    "line": 7,
+    "col": 1,
+    "endLine": 7,
+    "endCol": 1,
+    "message": "class, interface, enum, or record expected"
+   }
+  ],
+  "crash": null,
+  "says": "Line 5 needs a comma between 2 groups: type }, {"
+ },
+ {
+  "name": "capitals text into a String",
+  "files": {
+   "Strategy.java": "int gpu = 1;\nString winner = \"CPU\";\nwinner = GPU;\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "file": "Strategy.java",
+    "line": 3,
+    "col": 10,
+    "endLine": 3,
+    "endCol": 13,
+    "message": "cannot find symbol\n  symbol:   variable GPU\n  location: class Strategy"
+   }
+  ],
+  "crash": null,
+  "says": "Line 3 uses GPU, which Java does not know. A text needs quotes: \"GPU\""
+ },
+ {
+  "name": "crop name in a file without crops",
+  "files": {
+   "Strategy.java": "public class Strategy {\n    public int price(String name) {\n        if (name == CORN) {\n            return 3;\n        }\n        return 1;\n    }\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "file": "Strategy.java",
+    "line": 3,
+    "col": 21,
+    "endLine": 3,
+    "endCol": 25,
+    "message": "cannot find symbol\n  symbol:   variable CORN\n  location: class Strategy"
+   }
+  ],
+  "crash": null,
+  "says": "Line 3 uses CORN, which Java does not know. A text needs quotes: \"CORN\""
+ },
+ {
+  "name": "crop alone",
+  "files": {
+   "Strategy.java": "Crop seed = PUMPKIN;\ndrone.plant(seed);\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "file": "Strategy.java",
+    "line": 1,
+    "col": 13,
+    "endLine": 1,
+    "endCol": 20,
+    "message": "cannot find symbol\n  symbol:   variable PUMPKIN\n  location: class Strategy"
+   }
+  ],
+  "crash": null,
+  "says": "Line 1 uses PUMPKIN alone. A crop needs Crop. in front: Crop.PUMPKIN"
+ },
+ {
+  "name": "plant without drone",
+  "files": {
+   "Strategy.java": "Crop seed = Crop.PUMPKIN;\nplant(seed);\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location.args",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 1,
+    "endLine": 2,
+    "endCol": 6,
+    "message": "cannot find symbol\n  symbol:   method plant(farmbots.api.Crop)\n  location: class Strategy"
+   }
+  ],
+  "crash": null,
+  "says": "Line 2 uses plant alone. It needs drone. in front: type drone.plant(seed)"
+ },
+ {
+  "name": "plant without drone and ( )",
+  "files": {
+   "Strategy.java": "Crop seed = Crop.PUMPKIN;\nplant seed;\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 1,
+    "endLine": 2,
+    "endCol": 6,
+    "message": "cannot find symbol\n  symbol:   class plant\n  location: class Strategy"
+   },
+   {
+    "code": "compiler.err.already.defined",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 7,
+    "endLine": 2,
+    "endCol": 12,
+    "message": "variable seed is already defined in method run(farmbots.api.Drone,farmbots.api.Farm)"
+   }
+  ],
+  "crash": null,
+  "says": "Line 2 uses plant alone. It needs drone. in front: type drone.plant(seed)"
+ },
+ {
+  "name": "drone.plant without ( )",
+  "files": {
+   "Strategy.java": "Crop seed = Crop.PUMPKIN;\ndrone.plant seed;\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.doesnt.exist",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 6,
+    "endLine": 2,
+    "endCol": 12,
+    "message": "package drone does not exist"
+   },
+   {
+    "code": "compiler.err.already.defined",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 13,
+    "endLine": 2,
+    "endCol": 18,
+    "message": "variable seed is already defined in method run(farmbots.api.Drone,farmbots.api.Farm)"
+   }
+  ],
+  "crash": null,
+  "says": "Line 2 is missing the ( ) around seed: type drone.plant(seed)"
+ },
+ {
+  "name": "drone.plant alone",
+  "files": {
+   "Strategy.java": "drone.plant;\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.not.stmt",
+    "file": "Strategy.java",
+    "line": 1,
+    "col": 6,
+    "endLine": 1,
+    "endCol": 12,
+    "message": "not a statement"
+   }
+  ],
+  "crash": null,
+  "says": "Line 1 uses plant without ( ). What it needs goes between them, such as plant(Crop.WHEAT)"
+ },
+ {
+  "name": "drone.plantseed",
+  "files": {
+   "Strategy.java": "Crop seed = Crop.PUMPKIN;\ndrone.plantseed;\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.not.stmt",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 6,
+    "endLine": 2,
+    "endCol": 16,
+    "message": "not a statement"
+   }
+  ],
+  "crash": null,
+  "says": "Line 2 uses plantseed, which Java does not know. Check the spelling"
+ },
+ {
+  "name": "drone.move East()",
+  "files": {
+   "Strategy.java": "drone.move East();\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.doesnt.exist",
+    "file": "Strategy.java",
+    "line": 1,
+    "col": 6,
+    "endLine": 1,
+    "endCol": 11,
+    "message": "package drone does not exist"
+   },
+   {
+    "code": "compiler.err.expected",
+    "file": "Strategy.java",
+    "line": 1,
+    "col": 16,
+    "endLine": 1,
+    "endCol": 16,
+    "message": "';' expected"
+   }
+  ],
+  "crash": null,
+  "says": "Line 1 has a space inside a name. A name is 1 word: type drone.moveEast()"
+ },
+ {
+  "name": "moveEast alone",
+  "files": {
+   "Strategy.java": "moveEast;\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.not.stmt",
+    "file": "Strategy.java",
+    "line": 1,
+    "col": 1,
+    "endLine": 1,
+    "endCol": 9,
+    "message": "not a statement"
+   }
+  ],
+  "crash": null,
+  "says": "Line 1 uses moveEast alone. It needs drone. in front: type drone.moveEast()"
+ },
+ {
+  "name": "moveEast(3)",
+  "files": {
+   "Strategy.java": "drone.moveEast(3);\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.apply.symbol",
+    "file": "Strategy.java",
+    "line": 1,
+    "col": 6,
+    "endLine": 1,
+    "endCol": 15,
+    "message": "method moveEast in interface farmbots.api.Drone cannot be applied to given types;\n  required: no arguments\n  found:    int\n  reason: actual and formal argument lists differ in length"
+   }
+  ],
+  "crash": null,
+  "says": "Line 1 puts something between the ( ) of moveEast. They stay empty: type moveEast()"
+ },
+ {
+  "name": "crop in quotes",
+  "files": {
+   "Strategy.java": "drone.plant(\"WHEAT\");\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "file": "Strategy.java",
+    "line": 1,
+    "col": 13,
+    "endLine": 1,
+    "endCol": 20,
+    "message": "incompatible types: java.lang.String cannot be converted to farmbots.api.Crop"
+   }
+  ],
+  "crash": null,
+  "says": "Line 1 needs a crop, not a text: type Crop.WHEAT without quotes"
+ },
+ {
+  "name": "ripe alone",
+  "files": {
+   "Strategy.java": "if (ripe()) {\n    drone.harvest();\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location.args",
+    "file": "Strategy.java",
+    "line": 1,
+    "col": 5,
+    "endLine": 1,
+    "endCol": 9,
+    "message": "cannot find symbol\n  symbol:   method ripe()\n  location: class Strategy"
+   }
+  ],
+  "crash": null,
+  "says": "Line 1 uses ripe alone. It needs drone.scan(). in front: type drone.scan().ripe()"
+ },
+ {
+  "name": "moisture alone",
+  "files": {
+   "Strategy.java": "int m = moisture();\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location.args",
+    "file": "Strategy.java",
+    "line": 1,
+    "col": 9,
+    "endLine": 1,
+    "endCol": 17,
+    "message": "cannot find symbol\n  symbol:   method moisture()\n  location: class Strategy"
+   }
+  ],
+  "crash": null,
+  "says": "Line 1 uses moisture alone. It needs drone.scan(). in front: type drone.scan().moisture()"
+ },
+ {
+  "name": "sum alone, no method",
+  "files": {
+   "Strategy.java": "int a = 1;\na + 1;\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.not.stmt",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 3,
+    "endLine": 2,
+    "endCol": 6,
+    "message": "not a statement"
+   }
+  ],
+  "crash": null,
+  "says": "Line 2 does nothing yet. A call ends with (), and a sum needs a name and = in front"
+ },
+ {
+  "name": "field null",
+  "files": {
+   "Bag.java": "public class Bag {\n    private ArrayList<Integer> crates;\n    void put(int n) {\n        crates.add(n);\n    }\n}\n",
+   "Strategy.java": "public class Strategy {\n    public void run(Drone drone, Farm farm) {\n        Bag bag = new Bag();\n        bag.put(3);\n    }\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "file": "Bag.java",
+    "line": 2,
+    "col": 13,
+    "endLine": 2,
+    "endCol": 22,
+    "message": "cannot find symbol\n  symbol:   class ArrayList\n  location: class Bag"
+   }
+  ],
+  "crash": null,
+  "says": "Line 2 uses ArrayList. Java finds it only with this line at the top: import java.util.ArrayList;"
+ },
+ {
+  "name": "value stored in itself",
+  "files": {
+   "Meter.java": "public class Meter {\n    private Drone drone;\n    Meter(Drone drone) {\n        drone = drone;\n    }\n    void show() {\n        drone.watch(\"a\", 1);\n    }\n}\n",
+   "Strategy.java": "public class Strategy {\n    public void run(Drone drone, Farm farm) {\n        Meter meter = new Meter(drone);\n        meter.show();\n    }\n}\n"
+  },
+  "diagnostics": [],
+  "crash": {
+   "type": "NullPointerException",
+   "message": "Cannot invoke \"farmbots.api.Drone.watch(String, int)\" because \"this.drone\" is null",
+   "file": "Meter.java",
+   "line": 7
+  },
+  "says": "Line 4 stores drone in itself. Type this.drone = drone; to fill the object's own drone. Line 7 crashed: drone is null, so it holds nothing yet"
+ },
+ {
+  "name": "near miss that must stay general",
+  "files": {
+   "Strategy.java": "int a = zzz;\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "file": "Strategy.java",
+    "line": 1,
+    "col": 9,
+    "endLine": 1,
+    "endCol": 12,
+    "message": "cannot find symbol\n  symbol:   variable zzz\n  location: class Strategy"
+   }
+  ],
+  "crash": null,
+  "says": "Line 1 uses zzz, but the code has no zzz. Check the spelling, or use a name from the code"
+ },
+ {
+  "name": "Crop without its dot",
+  "files": {
+   "Strategy.java": "Crop seed = Crop PUMPKIN;\ndrone.plant(seed);\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "file": "Strategy.java",
+    "line": 1,
+    "col": 13,
+    "endLine": 1,
+    "endCol": 17,
+    "message": "cannot find symbol\n  symbol:   variable Crop\n  location: class Strategy"
+   },
+   {
+    "code": "compiler.err.expected",
+    "file": "Strategy.java",
+    "line": 1,
+    "col": 17,
+    "endLine": 1,
+    "endCol": 17,
+    "message": "';' expected"
+   },
+   {
+    "code": "compiler.err.not.stmt",
+    "file": "Strategy.java",
+    "line": 1,
+    "col": 18,
+    "endLine": 1,
+    "endCol": 25,
+    "message": "not a statement"
+   }
+  ],
+  "crash": null,
+  "says": "Line 1 has Crop without the dot behind it: type Crop.PUMPKIN"
+ },
+ {
+  "name": "Crop with a comma",
+  "files": {
+   "Strategy.java": "Crop seed = Crop,PUMPKIN;\ndrone.plant(seed);\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "file": "Strategy.java",
+    "line": 1,
+    "col": 13,
+    "endLine": 1,
+    "endCol": 17,
+    "message": "cannot find symbol\n  symbol:   variable Crop\n  location: class Strategy"
+   }
+  ],
+  "crash": null,
+  "says": "Line 1 has Crop without the dot behind it: type Crop.PUMPKIN"
+ },
+ {
+  "name": "plant(Crop)",
+  "files": {
+   "Strategy.java": "drone.plant(Crop);\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "file": "Strategy.java",
+    "line": 1,
+    "col": 13,
+    "endLine": 1,
+    "endCol": 17,
+    "message": "cannot find symbol\n  symbol:   variable Crop\n  location: class Strategy"
+   }
+  ],
+  "crash": null,
+  "says": "Line 1 does not say which crop. Put a dot and a name behind Crop, such as Crop.WHEAT"
+ },
+ {
+  "name": "plant(Crop PUMPKIN)",
+  "files": {
+   "Strategy.java": "drone.plant(Crop PUMPKIN);\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "file": "Strategy.java",
+    "line": 1,
+    "col": 13,
+    "endLine": 1,
+    "endCol": 17,
+    "message": "cannot find symbol\n  symbol:   variable Crop\n  location: class Strategy"
+   },
+   {
+    "code": "compiler.err.expected",
+    "file": "Strategy.java",
+    "line": 1,
+    "col": 17,
+    "endLine": 1,
+    "endCol": 17,
+    "message": "')' expected"
+   },
+   {
+    "code": "compiler.err.not.stmt",
+    "file": "Strategy.java",
+    "line": 1,
+    "col": 18,
+    "endLine": 1,
+    "endCol": 25,
+    "message": "not a statement"
+   },
+   {
+    "code": "compiler.err.expected",
+    "file": "Strategy.java",
+    "line": 1,
+    "col": 25,
+    "endLine": 1,
+    "endCol": 25,
+    "message": "';' expected"
+   }
+  ],
+  "crash": null,
+  "says": "Line 1 has Crop without the dot behind it: type Crop.PUMPKIN"
+ },
+ {
+  "name": "Crop.PUMPKIN()",
+  "files": {
+   "Strategy.java": "drone.plant(Crop.PUMPKIN());\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location.args",
+    "file": "Strategy.java",
+    "line": 1,
+    "col": 17,
+    "endLine": 1,
+    "endCol": 25,
+    "message": "cannot find symbol\n  symbol:   method PUMPKIN()\n  location: class farmbots.api.Crop"
+   }
+  ],
+  "crash": null,
+  "says": "Line 1 puts ( ) behind a crop. A crop has none: type Crop.PUMPKIN"
+ },
+ {
+  "name": "a type and no name",
+  "files": {
+   "Strategy.java": "Crop = Crop.PUMPKIN;\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "file": "Strategy.java",
+    "line": 1,
+    "col": 1,
+    "endLine": 1,
+    "endCol": 5,
+    "message": "cannot find symbol\n  symbol:   variable Crop\n  location: class Strategy"
+   }
+  ],
+  "crash": null,
+  "says": "Line 1 has the type Crop but no name behind it, such as Crop seed"
+ },
+ {
+  "name": "catch without }",
+  "files": {
+   "Strategy.java": "public class Strategy {\n    public void run(Drone drone, Farm farm) {\n    }\n    int rows(String text) {\n        try {\n            return Integer.parseInt(text);\n        catch (NumberFormatException e) {\n            return 1;\n        }\n    }\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.crash",
+    "file": null,
+    "line": 0,
+    "col": 0,
+    "endLine": 0,
+    "endCol": 0,
+    "message": "The compiler could not handle this code; simplify deeply nested code."
+   }
+  ],
+  "crash": null,
+  "says": "Line 7 starts with catch, but its try has no } yet. Close the try with } first"
+ },
+ {
+  "name": "near name, crop word",
+  "files": {
+   "Strategy.java": "public class Strategy {\n    public void run(Drone drone, Farm farm) {\n    }\n    int bunches(int carrots) {\n        return carrot / 5;\n    }\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "file": "Strategy.java",
+    "line": 5,
+    "col": 16,
+    "endLine": 5,
+    "endCol": 22,
+    "message": "cannot find symbol\n  symbol:   variable carrot\n  location: class Strategy"
+   }
+  ],
+  "crash": null,
+  "says": "Line 5 uses carrot, which Java does not know. Is it carrots?"
+ },
+ {
+  "name": "the method's own name gets a value",
+  "files": {
+   "Strategy.java": "public class Strategy {\n    public void run(Drone drone, Farm farm) {\n    }\n    int border(int side) {\n        border = 4 * side - 4;\n    }\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "file": "Strategy.java",
+    "line": 5,
+    "col": 9,
+    "endLine": 5,
+    "endCol": 15,
+    "message": "cannot find symbol\n  symbol:   variable border\n  location: class Strategy"
+   }
+  ],
+  "crash": null,
+  "says": "Line 5 gives border a value, but border is the method. To give the answer back, type return"
+ },
+ {
+  "name": "else with a test",
+  "files": {
+   "Strategy.java": "int a = 1;\nif (a > 2) {\n    drone.moveEast();\n} else (a > 1) {\n    drone.moveWest();\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.not.stmt",
+    "file": "Strategy.java",
+    "line": 4,
+    "col": 8,
+    "endLine": 4,
+    "endCol": 15,
+    "message": "not a statement"
+   },
+   {
+    "code": "compiler.err.expected",
+    "file": "Strategy.java",
+    "line": 4,
+    "col": 15,
+    "endLine": 4,
+    "endCol": 15,
+    "message": "';' expected"
+   }
+  ],
+  "crash": null,
+  "says": "Line 4 gives else a test. Type else if, or leave the ( ) away"
+ },
+ {
+  "name": "then",
+  "files": {
+   "Strategy.java": "int a = 1;\nif (a > 2) then {\n    drone.moveEast();\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.not.stmt",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 12,
+    "endLine": 2,
+    "endCol": 16,
+    "message": "not a statement"
+   },
+   {
+    "code": "compiler.err.expected",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 16,
+    "endLine": 2,
+    "endCol": 16,
+    "message": "';' expected"
+   }
+  ],
+  "crash": null,
+  "says": "Line 2 uses the word then. Java has none: the { comes right behind the ( )"
+ },
+ {
+  "name": "for with only a test",
+  "files": {
+   "Strategy.java": "int a = 9;\nfor (a >= 6) {\n    a = a - 6;\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.not.stmt",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 8,
+    "endLine": 2,
+    "endCol": 12,
+    "message": "not a statement"
+   },
+   {
+    "code": "compiler.err.expected",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 12,
+    "endLine": 2,
+    "endCol": 12,
+    "message": "';' expected"
+   }
+  ],
+  "crash": null,
+  "says": "Line 2: a for has 3 parts with ; between them. To repeat while a test is true, type while"
+ },
+ {
+  "name": "new variable with ==",
+  "files": {
+   "Strategy.java": "Crop seed == Crop.PUMPKIN;\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.expected",
+    "file": "Strategy.java",
+    "line": 1,
+    "col": 10,
+    "endLine": 1,
+    "endCol": 10,
+    "message": "';' expected"
+   },
+   {
+    "code": "compiler.err.not.stmt",
+    "file": "Strategy.java",
+    "line": 1,
+    "col": 18,
+    "endLine": 1,
+    "endCol": 26,
+    "message": "not a statement"
+   }
+  ],
+  "crash": null,
+  "says": "Line 1 compares with ==. To store a value, type = instead"
+ },
+ {
+  "name": "elseif",
+  "files": {
+   "Strategy.java": "int a = 1;\nif (a > 2) {\n    drone.moveEast();\n} elseif (a > 1) {\n    drone.moveWest();\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location.args",
+    "file": "Strategy.java",
+    "line": 4,
+    "col": 3,
+    "endLine": 4,
+    "endCol": 9,
+    "message": "cannot find symbol\n  symbol:   method elseif(boolean)\n  location: class Strategy"
+   },
+   {
+    "code": "compiler.err.expected",
+    "file": "Strategy.java",
+    "line": 4,
+    "col": 17,
+    "endLine": 4,
+    "endCol": 17,
+    "message": "';' expected"
+   }
+  ],
+  "crash": null,
+  "says": "Line 4 has elseif. Java writes it as 2 words: else if"
+ },
+ {
+  "name": "! before a number",
+  "files": {
+   "Strategy.java": "int heat = 3;\nboolean cool = !heat > 35;\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.operator.cant.be.applied",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 16,
+    "endLine": 2,
+    "endCol": 21,
+    "message": "bad operand type int for unary operator '!'"
+   }
+  ],
+  "crash": null,
+  "says": "Line 2 has ! in front of a number. Put the whole test in ( ): !( )"
+ },
+ {
+  "name": "text minus number",
+  "files": {
+   "Strategy.java": "int size = 3;\nString s = \"0:0 \" + size - 1 + \":0\";\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.operator.cant.be.applied.1",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 26,
+    "endLine": 2,
+    "endCol": 29,
+    "message": "bad operand types for binary operator '-'\n  first type:  java.lang.String\n  second type: int"
+   }
+  ],
+  "crash": null,
+  "says": "Line 2 takes a number from a text. Put ( ) around the numbers: (size - 1)"
+ },
+ {
+  "name": "type inside a call",
+  "files": {
+   "Strategy.java": "public class Strategy {\n    public void run(Drone drone, Farm farm) {\n    }\n    int tiles(int rows, int columns) {\n        return rows * columns;\n    }\n    int fence(int rows, int columns) {\n        return 4 * tiles(int rows, int columns);\n    }\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.unexpected.type",
+    "file": "Strategy.java",
+    "line": 8,
+    "col": 26,
+    "endLine": 8,
+    "endCol": 30,
+    "message": "unexpected type\n  required: value\n  found:    class"
+   },
+   {
+    "code": "compiler.err.dot.class.expected",
+    "file": "Strategy.java",
+    "line": 8,
+    "col": 30,
+    "endLine": 8,
+    "endCol": 30,
+    "message": "'.class' expected"
+   },
+   {
+    "code": "compiler.err.expected",
+    "file": "Strategy.java",
+    "line": 8,
+    "col": 34,
+    "endLine": 8,
+    "endCol": 34,
+    "message": "';' expected"
+   },
+   {
+    "code": "compiler.err.already.defined",
+    "file": "Strategy.java",
+    "line": 8,
+    "col": 40,
+    "endLine": 8,
+    "endCol": 47,
+    "message": "variable columns is already defined in method fence(int,int)"
+   },
+   {
+    "code": "compiler.err.expected",
+    "file": "Strategy.java",
+    "line": 8,
+    "col": 47,
+    "endLine": 8,
+    "endCol": 47,
+    "message": "';' expected"
+   }
+  ],
+  "crash": null,
+  "says": "Line 8 has a type inside the ( ) of a call. Write only the names: type tiles(rows, columns)"
+ },
+ {
+  "name": "plant(Crop seed)",
+  "files": {
+   "Strategy.java": "Crop seed = Crop.CORN;\ndrone.plant(Crop seed);\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 13,
+    "endLine": 2,
+    "endCol": 17,
+    "message": "cannot find symbol\n  symbol:   variable Crop\n  location: class Strategy"
+   },
+   {
+    "code": "compiler.err.expected",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 17,
+    "endLine": 2,
+    "endCol": 17,
+    "message": "')' expected"
+   },
+   {
+    "code": "compiler.err.not.stmt",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 18,
+    "endLine": 2,
+    "endCol": 22,
+    "message": "not a statement"
+   },
+   {
+    "code": "compiler.err.expected",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 22,
+    "endLine": 2,
+    "endCol": 22,
+    "message": "';' expected"
+   }
+  ],
+  "crash": null,
+  "says": "Line 2 has a type inside the ( ) of a call. Write only the names: type plant(seed)"
+ },
+ {
+  "name": "comma inside [ ]",
+  "files": {
+   "Strategy.java": "int[][] grid = farm.grid();\nint a = grid[0, 1];\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 13,
+    "endLine": 2,
+    "endCol": 15,
+    "message": "incompatible types: int[] cannot be converted to int"
+   },
+   {
+    "code": "compiler.err.expected",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 15,
+    "endLine": 2,
+    "endCol": 15,
+    "message": "']' expected"
+   },
+   {
+    "code": "compiler.err.expected",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 16,
+    "endLine": 2,
+    "endCol": 16,
+    "message": "<identifier> expected"
+   }
+  ],
+  "crash": null,
+  "says": "Line 2 has a comma inside [ ]. Each number needs its own [ ]: type grid[0][1]"
+ },
+ {
+  "name": "get alone",
+  "files": {
+   "Strategy.java": "ArrayList<Integer> list = new ArrayList<Integer>();\nlist.add(3);\nint a = get(0);\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location.args",
+    "file": "Strategy.java",
+    "line": 3,
+    "col": 9,
+    "endLine": 3,
+    "endCol": 12,
+    "message": "cannot find symbol\n  symbol:   method get(int)\n  location: class Strategy"
+   }
+  ],
+  "crash": null,
+  "says": "Line 3 uses get alone. It needs list. in front: type list.get(0)"
+ },
+ {
+  "name": "list(0)",
+  "files": {
+   "Strategy.java": "ArrayList<Integer> list = new ArrayList<Integer>();\nlist.add(3);\nint a = list(0);\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location.args",
+    "file": "Strategy.java",
+    "line": 3,
+    "col": 9,
+    "endLine": 3,
+    "endCol": 13,
+    "message": "cannot find symbol\n  symbol:   method list(int)\n  location: class Strategy"
+   }
+  ],
+  "crash": null,
+  "says": "Line 3 uses ( ) on list. For a place in a list, type list.get(0)"
+ },
+ {
+  "name": "a number with ( )",
+  "files": {
+   "Strategy.java": "int stalls = 4;\nint a = stalls(stalls - 1) / 2;\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location.args",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 9,
+    "endLine": 2,
+    "endCol": 15,
+    "message": "cannot find symbol\n  symbol:   method stalls(int)\n  location: class Strategy"
+   }
+  ],
+  "crash": null,
+  "says": "Line 2 uses ( ) on stalls, but stalls is a number. For times, type *"
+ },
+ {
+  "name": "' ' around a letter for a String",
+  "files": {
+   "Strategy.java": "String grade = \"B\";\ngrade = 'A';\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 9,
+    "endLine": 2,
+    "endCol": 12,
+    "message": "incompatible types: char cannot be converted to java.lang.String"
+   }
+  ],
+  "crash": null,
+  "says": "Line 2 puts text in ' '. Text needs \" \""
+ },
+ {
+  "name": "equals on a letter",
+  "files": {
+   "Strategy.java": "String row = \"RGB\";\nif (row.charAt(0).equals(\"R\")) {\n    drone.moveEast();\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.deref",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 18,
+    "endLine": 2,
+    "endCol": 25,
+    "message": "char cannot be dereferenced"
+   }
+  ],
+  "crash": null,
+  "says": "Line 2 puts a dot behind a letter. Compare letters with ==, such as == 'R'"
+ },
+ {
+  "name": "while without {",
+  "files": {
+   "Strategy.java": "public class Strategy {\n    public void run(Drone drone, Farm farm) {\n    }\n    int packs(int crops) {\n        int packs = 0;\n        while (crops >= 6)\n            packs = packs + 1;\n            crops = crops - 6;\n        }\n        return packs;\n    }\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.illegal.start.of.type",
+    "file": "Strategy.java",
+    "line": 10,
+    "col": 9,
+    "endLine": 10,
+    "endCol": 9,
+    "message": "illegal start of type"
+   },
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "file": "Strategy.java",
+    "line": 10,
+    "col": 16,
+    "endLine": 10,
+    "endCol": 21,
+    "message": "cannot find symbol\n  symbol:   class packs\n  location: class Strategy"
+   },
+   {
+    "code": "compiler.err.expected",
+    "file": "Strategy.java",
+    "line": 10,
+    "col": 21,
+    "endLine": 10,
+    "endCol": 21,
+    "message": "<identifier> expected"
+   },
+   {
+    "code": "compiler.err.expected4",
+    "file": "Strategy.java",
+    "line": 12,
+    "col": 1,
+    "endLine": 12,
+    "endCol": 1,
+    "message": "class, interface, enum, or record expected"
+   }
+  ],
+  "crash": null,
+  "says": "Line 6 has no { at its end. The { opens the block"
+ },
+ {
+  "name": "} too many after a method",
+  "files": {
+   "Strategy.java": "public class Strategy {\n    public void run(Drone drone, Farm farm) {\n    }\n    int total(int a) {\n        return a;\n    }\n}\n    public int lowest(int a) {\n        return a;\n    }\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.expected4",
+    "file": "Strategy.java",
+    "line": 8,
+    "col": 12,
+    "endLine": 8,
+    "endCol": 12,
+    "message": "class, interface, enum, or record expected"
+   },
+   {
+    "code": "compiler.err.expected4",
+    "file": "Strategy.java",
+    "line": 10,
+    "col": 5,
+    "endLine": 10,
+    "endCol": 5,
+    "message": "class, interface, enum, or record expected"
+   }
+  ],
+  "crash": null,
+  "says": "Line 8 stands outside the class: a } above it is too many"
+ },
+ {
+  "name": "declared again in the loop",
+  "files": {
+   "Strategy.java": "public class Strategy {\n    public void run(Drone drone, Farm farm) {\n    }\n    int total(int[] a) {\n        for (int x : a) {\n            sum = sum + x;\n        }\n        return sum;\n    }\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "file": "Strategy.java",
+    "line": 6,
+    "col": 13,
+    "endLine": 6,
+    "endCol": 16,
+    "message": "cannot find symbol\n  symbol:   variable sum\n  location: class Strategy"
+   },
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "file": "Strategy.java",
+    "line": 6,
+    "col": 19,
+    "endLine": 6,
+    "endCol": 22,
+    "message": "cannot find symbol\n  symbol:   variable sum\n  location: class Strategy"
+   },
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "file": "Strategy.java",
+    "line": 8,
+    "col": 16,
+    "endLine": 8,
+    "endCol": 19,
+    "message": "cannot find symbol\n  symbol:   variable sum\n  location: class Strategy"
+   }
+  ],
+  "crash": null,
+  "says": "Line 6 changes sum, but sum is not made yet. Make it above first, such as int sum = 0;"
+ },
+ {
+  "name": "String for int",
+  "files": {
+   "Strategy.java": "int a = \"3\";\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "file": "Strategy.java",
+    "line": 1,
+    "col": 9,
+    "endLine": 1,
+    "endCol": 12,
+    "message": "incompatible types: java.lang.String cannot be converted to int"
+   }
+  ],
+  "crash": null,
+  "says": "Line 1 has a number in quotes. Type 3 without them"
+ },
+ {
+  "name": "int for String",
+  "files": {
+   "Strategy.java": "String s = 3;\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "file": "Strategy.java",
+    "line": 1,
+    "col": 12,
+    "endLine": 1,
+    "endCol": 13,
+    "message": "incompatible types: int cannot be converted to java.lang.String"
+   }
+  ],
+  "crash": null,
+  "says": "Line 1 uses an int where a String is needed"
+ },
+ {
+  "name": "if without ( )",
+  "files": {
+   "Strategy.java": "int a = 1;\nif a > 2 {\n    drone.moveEast();\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.expected",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 3,
+    "endLine": 2,
+    "endCol": 3,
+    "message": "'(' expected"
+   },
+   {
+    "code": "compiler.err.expected",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 9,
+    "endLine": 2,
+    "endCol": 9,
+    "message": "')' expected"
+   }
+  ],
+  "crash": null,
+  "says": "Line 2 is missing a ("
+ },
+ {
+  "name": "for without int",
+  "files": {
+   "Strategy.java": "for (i < 3) {\n    drone.moveEast();\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "file": "Strategy.java",
+    "line": 1,
+    "col": 6,
+    "endLine": 1,
+    "endCol": 7,
+    "message": "cannot find symbol\n  symbol:   class i\n  location: class Strategy"
+   },
+   {
+    "code": "compiler.err.not.stmt",
+    "file": "Strategy.java",
+    "line": 1,
+    "col": 8,
+    "endLine": 1,
+    "endCol": 10,
+    "message": "not a statement"
+   },
+   {
+    "code": "compiler.err.illegal.start.of.type",
+    "file": "Strategy.java",
+    "line": 1,
+    "col": 10,
+    "endLine": 1,
+    "endCol": 10,
+    "message": "illegal start of type"
+   },
+   {
+    "code": "compiler.err.expected",
+    "file": "Strategy.java",
+    "line": 1,
+    "col": 11,
+    "endLine": 1,
+    "endCol": 11,
+    "message": "';' expected"
+   }
+  ],
+  "crash": null,
+  "says": "Line 1: a for has 3 parts with ; between them. To repeat while a test is true, type while"
+ },
+ {
+  "name": "return in run",
+  "files": {
+   "Strategy.java": "int a = 1;\nreturn a;\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 8,
+    "endLine": 2,
+    "endCol": 9,
+    "message": "incompatible types: unexpected return value"
+   }
+  ],
+  "crash": null,
+  "says": "Line 2 gives a value back, but nothing waits for one here. Take the value away"
+ },
+ {
+  "name": "print",
+  "files": {
+   "Strategy.java": "print(\"hello\");\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location.args",
+    "file": "Strategy.java",
+    "line": 1,
+    "col": 1,
+    "endLine": 1,
+    "endCol": 6,
+    "message": "cannot find symbol\n  symbol:   method print(java.lang.String)\n  location: class Strategy"
+   }
+  ],
+  "crash": null,
+  "says": "Line 1 uses print alone. It needs System.out. in front: type System.out.print(\"hello\")"
+ },
+ {
+  "name": "System.out.printn",
+  "files": {
+   "Strategy.java": "int a = 3;\nSystem.out.printline(a);\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location.args",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 11,
+    "endLine": 2,
+    "endCol": 21,
+    "message": "cannot find symbol\n  symbol:   method printline(int)\n  location: variable out of type java.io.PrintStream"
+   }
+  ],
+  "crash": null,
+  "says": "Line 2: out is a PrintStream, and that has no printline. Type System.out.println(a)"
+ },
+ {
+  "name": "drone.plant.WHEAT",
+  "files": {
+   "Strategy.java": "drone.plant.WHEAT;\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "file": "Strategy.java",
+    "line": 1,
+    "col": 6,
+    "endLine": 1,
+    "endCol": 12,
+    "message": "cannot find symbol\n  symbol:   variable plant\n  location: variable drone of type farmbots.api.Drone"
+   },
+   {
+    "code": "compiler.err.not.stmt",
+    "file": "Strategy.java",
+    "line": 1,
+    "col": 12,
+    "endLine": 1,
+    "endCol": 18,
+    "message": "not a statement"
+   }
+  ],
+  "crash": null,
+  "says": "Line 1 uses plant without ( ). What it needs goes between them, such as plant(Crop.WHEAT)"
+ },
+ {
+  "name": "plant wheat words",
+  "files": {
+   "Strategy.java": "plant wheat\nmove east\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "file": "Strategy.java",
+    "line": 1,
+    "col": 1,
+    "endLine": 1,
+    "endCol": 6,
+    "message": "cannot find symbol\n  symbol:   class plant\n  location: class Strategy"
+   },
+   {
+    "code": "compiler.err.expected",
+    "file": "Strategy.java",
+    "line": 1,
+    "col": 12,
+    "endLine": 1,
+    "endCol": 12,
+    "message": "';' expected"
+   },
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 1,
+    "endLine": 2,
+    "endCol": 5,
+    "message": "cannot find symbol\n  symbol:   class move\n  location: class Strategy"
+   },
+   {
+    "code": "compiler.err.expected",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 10,
+    "endLine": 2,
+    "endCol": 10,
+    "message": "';' expected"
+   }
+  ],
+  "crash": null,
+  "says": "Line 1 uses plant alone. It needs drone. in front: type drone.plant(Crop.WHEAT)"
+ },
+ {
+  "name": "Drone.plant",
+  "files": {
+   "Strategy.java": "Drone.plant(Crop.WHEAT);\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.non-static.cant.be.ref",
+    "file": "Strategy.java",
+    "line": 1,
+    "col": 6,
+    "endLine": 1,
+    "endCol": 12,
+    "message": "non-static method plant(farmbots.api.Crop) cannot be referenced from a static context"
+   }
+  ],
+  "crash": null,
+  "says": "Line 1 has a capital letter too many. A name such as drone starts small"
+ },
+ {
+  "name": "spaces in a call",
+  "files": {
+   "Strategy.java": "drone . plant ( Crop . WHEAT ) ;\ndrone.moveeast();\ndrone.MoveEast();\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location.args",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 6,
+    "endLine": 2,
+    "endCol": 15,
+    "message": "cannot find symbol\n  symbol:   method moveeast()\n  location: variable drone of type farmbots.api.Drone"
+   },
+   {
+    "code": "compiler.err.cant.resolve.location.args",
+    "file": "Strategy.java",
+    "line": 3,
+    "col": 6,
+    "endLine": 3,
+    "endCol": 15,
+    "message": "cannot find symbol\n  symbol:   method MoveEast()\n  location: variable drone of type farmbots.api.Drone"
+   }
+  ],
+  "crash": null,
+  "says": "Line 2 uses moveeast. Java is exact about capital letters: type moveEast"
+ },
+ {
+  "name": "min without Math",
+  "files": {
+   "Strategy.java": "int a = min(3, 4);\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location.args",
+    "file": "Strategy.java",
+    "line": 1,
+    "col": 9,
+    "endLine": 1,
+    "endCol": 12,
+    "message": "cannot find symbol\n  symbol:   method min(int,int)\n  location: class Strategy"
+   }
+  ],
+  "crash": null,
+  "says": "Line 1 uses min alone. It needs Math. in front: type Math.min(3, 4)"
+ },
+ {
+  "name": "charAt alone with 1 text",
+  "files": {
+   "Strategy.java": "String row = \"abc\";\nchar c = charAt(1);\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location.args",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 10,
+    "endLine": 2,
+    "endCol": 16,
+    "message": "cannot find symbol\n  symbol:   method charAt(int)\n  location: class Strategy"
+   }
+  ],
+  "crash": null,
+  "says": "Line 2 uses charAt alone. It needs row. in front: type row.charAt(1)"
+ },
+ {
+  "name": "the end of a name",
+  "files": {
+   "Strategy.java": "int userLevel = 3;\nint fileLevel = 2;\nint userAge = 9;\nboolean ok = Age >= fileLevel;\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "file": "Strategy.java",
+    "line": 4,
+    "col": 14,
+    "endLine": 4,
+    "endCol": 17,
+    "message": "cannot find symbol\n  symbol:   variable Age\n  location: class Strategy"
+   }
+  ],
+  "crash": null,
+  "says": "Line 4 uses Age, which Java does not know. Is it userAge?"
+ },
+ {
+  "name": "4lines",
+  "files": {
+   "Strategy.java": "int lines = 3;\nint a = 4lines * 2;\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 9,
+    "endLine": 2,
+    "endCol": 11,
+    "message": "incompatible types: possible lossy conversion from long to int"
+   },
+   {
+    "code": "compiler.err.expected",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 11,
+    "endLine": 2,
+    "endCol": 11,
+    "message": "';' expected"
+   },
+   {
+    "code": "compiler.err.not.stmt",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 16,
+    "endLine": 2,
+    "endCol": 19,
+    "message": "not a statement"
+   }
+  ],
+  "crash": null,
+  "says": "Line 2 has a number right before a name. For times, type 4 * lines"
+ },
+ {
+  "name": "<>",
+  "files": {
+   "Strategy.java": "int a = 1;\nif (a <> 2) {\n    drone.moveEast();\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.illegal.start.of.expr",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 8,
+    "endLine": 2,
+    "endCol": 8,
+    "message": "illegal start of expression"
+   }
+  ],
+  "crash": null,
+  "says": "Line 2 has <>. Java writes !="
+ },
+ {
+  "name": "maths sign",
+  "files": {
+   "Strategy.java": "int a = 1;\nif (a ≥ 2) {\n    drone.moveEast();\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 5,
+    "endLine": 2,
+    "endCol": 6,
+    "message": "incompatible types: int cannot be converted to boolean"
+   },
+   {
+    "code": "compiler.err.illegal.char",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 7,
+    "endLine": 2,
+    "endCol": 7,
+    "message": "illegal character: '\\u2265'"
+   }
+  ],
+  "crash": null,
+  "says": "Line 2 has ≥. Java writes >="
+ },
+ {
+  "name": "maths times",
+  "files": {
+   "Strategy.java": "int a = 3 × 4;\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.illegal.char",
+    "file": "Strategy.java",
+    "line": 1,
+    "col": 11,
+    "endLine": 1,
+    "endCol": 11,
+    "message": "illegal character: '\\u00d7'"
+   }
+  ],
+  "crash": null,
+  "says": "Line 1 has ×. Java writes *"
+ },
+ {
+  "name": "after a return",
+  "files": {
+   "Strategy.java": "public class Strategy {\n    public void run(Drone drone, Farm farm) {\n    }\n    boolean ok(int a, int b) {\n        boolean ok = false;\n        return a >= b;\n        return ok;\n    }\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.unreachable.stmt",
+    "file": "Strategy.java",
+    "line": 7,
+    "col": 9,
+    "endLine": 7,
+    "endCol": 19,
+    "message": "unreachable statement"
+   }
+  ],
+  "crash": null,
+  "says": "Line 7 can never run: the return on line 6 ends the method first"
+ },
+ {
+  "name": "three quotes",
+  "files": {
+   "Strategy.java": "String s = \"a\";\nint i = s.indexOf(''');\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.empty.char.lit",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 19,
+    "endLine": 2,
+    "endCol": 19,
+    "message": "empty character literal"
+   },
+   {
+    "code": "compiler.err.unclosed.char.lit",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 21,
+    "endLine": 2,
+    "endCol": 21,
+    "message": "unclosed character literal"
+   }
+  ],
+  "crash": null,
+  "says": "Line 2 has a ' inside ' '. Put it into a text: \"'\""
+ },
+ {
+  "name": "two signs in ' '",
+  "files": {
+   "Strategy.java": "String s = \"a\";\nint i = s.indexOf('--');\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.unclosed.char.lit",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 19,
+    "endLine": 2,
+    "endCol": 19,
+    "message": "unclosed character literal"
+   },
+   {
+    "code": "compiler.err.unclosed.char.lit",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 22,
+    "endLine": 2,
+    "endCol": 22,
+    "message": "unclosed character literal"
+   }
+  ],
+  "crash": null,
+  "says": "Line 2 puts text in ' '. Text needs \" \""
+ },
+ {
+  "name": "append alone",
+  "files": {
+   "Strategy.java": "public class Strategy {\n    public void run(Drone drone, Farm farm) {\n    }\n    String pack(String row) {\n        StringBuilder packed = new StringBuilder();\n        append(3);\n        return packed.toString();\n    }\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location.args",
+    "file": "Strategy.java",
+    "line": 6,
+    "col": 9,
+    "endLine": 6,
+    "endCol": 15,
+    "message": "cannot find symbol\n  symbol:   method append(int)\n  location: class Strategy"
+   }
+  ],
+  "crash": null,
+  "says": "Line 6 uses append alone. It needs packed. in front: type packed.append(3)"
+ },
+ {
+  "name": "add on a StringBuilder",
+  "files": {
+   "Strategy.java": "public class Strategy {\n    public void run(Drone drone, Farm farm) {\n    }\n    String pack(String row) {\n        StringBuilder packed = new StringBuilder();\n        packed.add(3);\n        return packed.toString();\n    }\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location.args",
+    "file": "Strategy.java",
+    "line": 6,
+    "col": 15,
+    "endLine": 6,
+    "endCol": 19,
+    "message": "cannot find symbol\n  symbol:   method add(int)\n  location: variable packed of type java.lang.StringBuilder"
+   }
+  ],
+  "crash": null,
+  "says": "Line 6: packed is a StringBuilder, and that has no add. Type packed.append(3)"
+ },
+ {
+  "name": "at least",
+  "files": {
+   "Strategy.java": "int userLevel = 3;\nint fileLevel = 2;\nboolean ok = userLevel at least fileLevel;\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "file": "Strategy.java",
+    "line": 3,
+    "col": 14,
+    "endLine": 3,
+    "endCol": 23,
+    "message": "incompatible types: int cannot be converted to boolean"
+   },
+   {
+    "code": "compiler.err.expected",
+    "file": "Strategy.java",
+    "line": 3,
+    "col": 23,
+    "endLine": 3,
+    "endCol": 23,
+    "message": "';' expected"
+   },
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "file": "Strategy.java",
+    "line": 3,
+    "col": 24,
+    "endLine": 3,
+    "endCol": 26,
+    "message": "cannot find symbol\n  symbol:   class at\n  location: class Strategy"
+   },
+   {
+    "code": "compiler.err.expected",
+    "file": "Strategy.java",
+    "line": 3,
+    "col": 32,
+    "endLine": 3,
+    "endCol": 32,
+    "message": "';' expected"
+   },
+   {
+    "code": "compiler.err.not.stmt",
+    "file": "Strategy.java",
+    "line": 3,
+    "col": 33,
+    "endLine": 3,
+    "endCol": 42,
+    "message": "not a statement"
+   }
+  ],
+  "crash": null,
+  "says": "Line 3 uses the word at least. Java writes >="
+ },
+ {
+  "name": "helper never written",
+  "files": {
+   "Strategy.java": "public class Strategy {\n    public void run(Drone drone, Farm farm) {\n    }\n    boolean open(int port) {\n        return listed(port);\n    }\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location.args",
+    "file": "Strategy.java",
+    "line": 5,
+    "col": 16,
+    "endLine": 5,
+    "endCol": 22,
+    "message": "cannot find symbol\n  symbol:   method listed(int)\n  location: class Strategy"
+   }
+  ],
+  "crash": null,
+  "says": "Line 5 calls listed, but there is no method listed. Check the spelling, or write it"
+ },
+ {
+  "name": "the task's sentence as code",
+  "files": {
+   "Strategy.java": "Make near equal to the last one\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "file": "Strategy.java",
+    "line": 1,
+    "col": 1,
+    "endLine": 1,
+    "endCol": 5,
+    "message": "cannot find symbol\n  symbol:   class Make\n  location: class Strategy"
+   },
+   {
+    "code": "compiler.err.expected",
+    "file": "Strategy.java",
+    "line": 1,
+    "col": 10,
+    "endLine": 1,
+    "endCol": 10,
+    "message": "';' expected"
+   },
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "file": "Strategy.java",
+    "line": 1,
+    "col": 11,
+    "endLine": 1,
+    "endCol": 16,
+    "message": "cannot find symbol\n  symbol:   class equal\n  location: class Strategy"
+   },
+   {
+    "code": "compiler.err.expected",
+    "file": "Strategy.java",
+    "line": 1,
+    "col": 19,
+    "endLine": 1,
+    "endCol": 19,
+    "message": "';' expected"
+   },
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "file": "Strategy.java",
+    "line": 1,
+    "col": 20,
+    "endLine": 1,
+    "endCol": 23,
+    "message": "cannot find symbol\n  symbol:   class the\n  location: class Strategy"
+   },
+   {
+    "code": "compiler.err.expected",
+    "file": "Strategy.java",
+    "line": 1,
+    "col": 28,
+    "endLine": 1,
+    "endCol": 28,
+    "message": "';' expected"
+   },
+   {
+    "code": "compiler.err.not.stmt",
+    "file": "Strategy.java",
+    "line": 1,
+    "col": 29,
+    "endLine": 1,
+    "endCol": 32,
+    "message": "not a statement"
+   },
+   {
+    "code": "compiler.err.expected",
+    "file": "Strategy.java",
+    "line": 1,
+    "col": 32,
+    "endLine": 1,
+    "endCol": 32,
+    "message": "';' expected"
+   }
+  ],
+  "crash": null,
+  "says": "Line 1 is a sentence, not code. Code has names, signs and a ; at the end"
+ },
+ {
+  "name": "the task's sentence with a full stop",
+  "files": {
+   "Strategy.java": "int near = 1;\nset near to the last example, when it is closer.\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 1,
+    "endLine": 2,
+    "endCol": 4,
+    "message": "cannot find symbol\n  symbol:   class set\n  location: class Strategy"
+   },
+   {
+    "code": "compiler.err.already.defined",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 5,
+    "endLine": 2,
+    "endCol": 10,
+    "message": "variable near is already defined in method run(farmbots.api.Drone,farmbots.api.Farm)"
+   },
+   {
+    "code": "compiler.err.expected",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 9,
+    "endLine": 2,
+    "endCol": 9,
+    "message": "';' expected"
+   },
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 10,
+    "endLine": 2,
+    "endCol": 12,
+    "message": "cannot find symbol\n  symbol:   class to\n  location: class Strategy"
+   },
+   {
+    "code": "compiler.err.expected",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 16,
+    "endLine": 2,
+    "endCol": 16,
+    "message": "';' expected"
+   },
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 17,
+    "endLine": 2,
+    "endCol": 21,
+    "message": "cannot find symbol\n  symbol:   class last\n  location: class Strategy"
+   },
+   {
+    "code": "compiler.err.expected",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 35,
+    "endLine": 2,
+    "endCol": 35,
+    "message": "';' expected"
+   },
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 36,
+    "endLine": 2,
+    "endCol": 38,
+    "message": "cannot find symbol\n  symbol:   class it\n  location: class Strategy"
+   },
+   {
+    "code": "compiler.err.expected",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 41,
+    "endLine": 2,
+    "endCol": 41,
+    "message": "';' expected"
+   },
+   {
+    "code": "compiler.err.not.stmt",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 48,
+    "endLine": 3,
+    "endCol": 1,
+    "message": "not a statement"
+   },
+   {
+    "code": "compiler.err.expected",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 49,
+    "endLine": 2,
+    "endCol": 49,
+    "message": "<identifier> expected"
+   }
+  ],
+  "crash": null,
+  "says": "Line 2 is a sentence, not code. Code has names, signs and a ; at the end"
+ },
+ {
+  "name": "* left out before ( )",
+  "files": {
+   "Strategy.java": "double rate = 0.5;\ndouble a = 2 + rate (3 + 4);\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location.args",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 16,
+    "endLine": 2,
+    "endCol": 20,
+    "message": "cannot find symbol\n  symbol:   method rate(int)\n  location: class Strategy"
+   }
+  ],
+  "crash": null,
+  "says": "Line 2 uses ( ) on rate, but rate is a number. For times, type *"
+ },
+ {
+  "name": "two ( ) in an if",
+  "files": {
+   "Strategy.java": "int a = 1;\nint b = 2;\nif (a == 1) && (b == 0) {\n    drone.moveEast();\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.illegal.start.of.expr",
+    "file": "Strategy.java",
+    "line": 3,
+    "col": 13,
+    "endLine": 3,
+    "endCol": 13,
+    "message": "illegal start of expression"
+   },
+   {
+    "code": "compiler.err.expected",
+    "file": "Strategy.java",
+    "line": 3,
+    "col": 24,
+    "endLine": 3,
+    "endCol": 24,
+    "message": "';' expected"
+   }
+  ],
+  "crash": null,
+  "says": "Line 3 closes the ( ) too early. The whole test stands in one ( ), with && inside"
+ },
+ {
+  "name": "double(x)",
+  "files": {
+   "Strategy.java": "int right = 3;\ndouble a = double(right) / 4;\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.unexpected.type",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 12,
+    "endLine": 2,
+    "endCol": 18,
+    "message": "unexpected type\n  required: value\n  found:    class"
+   },
+   {
+    "code": "compiler.err.dot.class.expected",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 18,
+    "endLine": 2,
+    "endCol": 18,
+    "message": "'.class' expected"
+   },
+   {
+    "code": "compiler.err.not.stmt",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 19,
+    "endLine": 2,
+    "endCol": 24,
+    "message": "not a statement"
+   },
+   {
+    "code": "compiler.err.expected",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 24,
+    "endLine": 2,
+    "endCol": 24,
+    "message": "';' expected"
+   }
+  ],
+  "crash": null,
+  "says": "Line 2 writes (double) the wrong way. It stands in front of the name: type (double) right"
+ },
+ {
+  "name": "(double x)",
+  "files": {
+   "Strategy.java": "int right = 3;\ndouble a = (double right) / 4;\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 12,
+    "endLine": 2,
+    "endCol": 30,
+    "message": "incompatible types: double is not a functional interface"
+   },
+   {
+    "code": "compiler.err.already.defined",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 20,
+    "endLine": 2,
+    "endCol": 25,
+    "message": "variable right is already defined in method run(farmbots.api.Drone,farmbots.api.Farm)"
+   },
+   {
+    "code": "compiler.err.expected",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 26,
+    "endLine": 2,
+    "endCol": 26,
+    "message": "-> expected"
+   },
+   {
+    "code": "compiler.err.illegal.start.of.expr",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 27,
+    "endLine": 2,
+    "endCol": 27,
+    "message": "illegal start of expression"
+   }
+  ],
+  "crash": null,
+  "says": "Line 2 writes (double) the wrong way. It stands in front of the name: type (double) right"
+ },
+ {
+  "name": "double x / y",
+  "files": {
+   "Strategy.java": "public class Strategy {\n    public void run(Drone drone, Farm farm) {\n    }\n    double share(int tp, int fp) {\n        return double tp / (tp + fp);\n    }\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.unexpected.type",
+    "file": "Strategy.java",
+    "line": 5,
+    "col": 16,
+    "endLine": 5,
+    "endCol": 23,
+    "message": "unexpected type\n  required: value\n  found:    class"
+   },
+   {
+    "code": "compiler.err.dot.class.expected",
+    "file": "Strategy.java",
+    "line": 5,
+    "col": 23,
+    "endLine": 5,
+    "endCol": 23,
+    "message": "'.class' expected"
+   },
+   {
+    "code": "compiler.err.not.stmt",
+    "file": "Strategy.java",
+    "line": 5,
+    "col": 26,
+    "endLine": 5,
+    "endCol": 37,
+    "message": "not a statement"
+   }
+  ],
+  "crash": null,
+  "says": "Line 5 writes (double) the wrong way. It stands in front of the name: type (double) tp"
+ },
+ {
+  "name": "**",
+  "files": {
+   "Strategy.java": "int steps = 3;\nint a = steps ** 2;\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.illegal.start.of.expr",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 16,
+    "endLine": 2,
+    "endCol": 16,
+    "message": "illegal start of expression"
+   }
+  ],
+  "crash": null,
+  "says": "Line 2 has **, which Java does not know. Multiply with *, once for each time"
+ },
+ {
+  "name": "===",
+  "files": {
+   "Strategy.java": "int a = 3;\nif (a === 2) {\n    drone.moveEast();\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.illegal.start.of.expr",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 9,
+    "endLine": 2,
+    "endCol": 9,
+    "message": "illegal start of expression"
+   }
+  ],
+  "crash": null,
+  "says": "Line 2 has ===. Java writes =="
+ },
+ {
+  "name": "= with a sum in an if",
+  "files": {
+   "Strategy.java": "int a = 3;\nif (a % 2 = 1) {\n    drone.moveEast();\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.unexpected.type",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 7,
+    "endLine": 2,
+    "endCol": 10,
+    "message": "unexpected type\n  required: variable\n  found:    value"
+   }
+  ],
+  "crash": null,
+  "says": "Line 2 has =, which stores a value. To compare, type =="
+ },
+ {
+  "name": "= with a sum after return",
+  "files": {
+   "Strategy.java": "public class Strategy {\n    public void run(Drone drone, Farm farm) {\n    }\n    boolean even(int tick) {\n        return tick % 2 = 0;\n    }\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.unexpected.type",
+    "file": "Strategy.java",
+    "line": 5,
+    "col": 21,
+    "endLine": 5,
+    "endCol": 24,
+    "message": "unexpected type\n  required: variable\n  found:    value"
+   }
+  ],
+  "crash": null,
+  "says": "Line 5 has =, which stores a value. To compare, type =="
+ },
+ {
+  "name": "Arrays without import",
+  "files": {
+   "Strategy.java": "public class Strategy {\n    public void run(Drone drone, Farm farm) {\n        int[] a = {1, 2};\n        int[] b = Arrays.copyOf(a, 2);\n    }\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "file": "Strategy.java",
+    "line": 4,
+    "col": 19,
+    "endLine": 4,
+    "endCol": 25,
+    "message": "cannot find symbol\n  symbol:   variable Arrays\n  location: class Strategy"
+   }
+  ],
+  "crash": null,
+  "says": "Line 4 uses Arrays. Java finds it only with this line at the top: import java.util.Arrays;"
+ },
+ {
+  "name": "own class in front",
+  "files": {
+   "Strategy.java": "public class Strategy {\n    public void run(Drone drone, Farm farm) {\n        int a = Strategy.half(4);\n    }\n    int half(int n) {\n        return n / 2;\n    }\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.non-static.cant.be.ref",
+    "file": "Strategy.java",
+    "line": 3,
+    "col": 25,
+    "endLine": 3,
+    "endCol": 30,
+    "message": "non-static method half(int) cannot be referenced from a static context"
+   }
+  ],
+  "crash": null,
+  "says": "Line 3 has Strategy. in front of half. Inside the class, leave it out: type half(4)"
+ },
+ {
+  "name": "a name from a note",
+  "files": {
+   "Strategy.java": "public class Strategy {\n    // IaaS gives 3 layers, PaaS 2.\n    public int layers(String service) {\n        if (service == iaas) {\n            return 3;\n        }\n        return 1;\n    }\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "file": "Strategy.java",
+    "line": 4,
+    "col": 24,
+    "endLine": 4,
+    "endCol": 28,
+    "message": "cannot find symbol\n  symbol:   variable iaas\n  location: class Strategy"
+   }
+  ],
+  "crash": null,
+  "says": "Line 4 uses iaas, which Java does not know. A text needs quotes: \"iaas\""
+ },
+ {
+  "name": "a number is no true or false",
+  "files": {
+   "Strategy.java": "int[] taken = {0, 1};\nif (taken[0] == false) {\n    drone.moveEast();\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.incomparable.types",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 14,
+    "endLine": 2,
+    "endCol": 22,
+    "message": "incomparable types: int and boolean"
+   }
+  ],
+  "crash": null,
+  "says": "Line 2 compares a number with true or false. Compare it with a number, such as == 0"
+ },
+ {
+  "name": "1 <= x <= 4",
+  "files": {
+   "Strategy.java": "int device = 3;\nif (1 <= device <= 4) {\n    drone.moveEast();\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.operator.cant.be.applied.1",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 17,
+    "endLine": 2,
+    "endCol": 21,
+    "message": "bad operand types for binary operator '<='\n  first type:  boolean\n  second type: int"
+   }
+  ],
+  "crash": null,
+  "says": "Line 2 compares twice in a row. Write 2 tests with && between them"
+ },
+ {
+  "name": "} too many inside a method",
+  "files": {
+   "Strategy.java": "public class Strategy {\n    public void run(Drone drone, Farm farm) {\n    }\n    int winner(int a, int b) {\n        int winner = a;\n        if (b > a) { winner = b; } }\n        return winner;\n    }\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.illegal.start.of.type",
+    "file": "Strategy.java",
+    "line": 7,
+    "col": 9,
+    "endLine": 7,
+    "endCol": 9,
+    "message": "illegal start of type"
+   },
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "file": "Strategy.java",
+    "line": 7,
+    "col": 16,
+    "endLine": 7,
+    "endCol": 22,
+    "message": "cannot find symbol\n  symbol:   class winner\n  location: class Strategy"
+   },
+   {
+    "code": "compiler.err.expected",
+    "file": "Strategy.java",
+    "line": 7,
+    "col": 22,
+    "endLine": 7,
+    "endCol": 22,
+    "message": "<identifier> expected"
+   },
+   {
+    "code": "compiler.err.expected4",
+    "file": "Strategy.java",
+    "line": 9,
+    "col": 1,
+    "endLine": 9,
+    "endCol": 1,
+    "message": "class, interface, enum, or record expected"
+   }
+  ],
+  "crash": null,
+  "says": "Line 7 comes after a } too many. Every } needs its own {"
+ },
+ {
+  "name": "a word that is nowhere",
+  "files": {
+   "Strategy.java": "public class Strategy {\n    public void run(Drone drone, Farm farm) {\n    }\n    int left(int nodeCount, int downCount) {\n        int leftCount = 0;\n        set leftCount = nodeCount - downCount;\n        return leftCount;\n    }\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "file": "Strategy.java",
+    "line": 6,
+    "col": 9,
+    "endLine": 6,
+    "endCol": 12,
+    "message": "cannot find symbol\n  symbol:   class set\n  location: class Strategy"
+   },
+   {
+    "code": "compiler.err.already.defined",
+    "file": "Strategy.java",
+    "line": 6,
+    "col": 13,
+    "endLine": 6,
+    "endCol": 47,
+    "message": "variable leftCount is already defined in method left(int,int)"
+   }
+  ],
+  "crash": null,
+  "says": "Line 6 starts with the word set, which Java does not know. Leave it out"
+ },
+ {
+  "name": "none",
+  "files": {
+   "Strategy.java": "public class Strategy {\n    public void run(Drone drone, Farm farm) {\n    }\n    int left(int nodeCount, int downCount) {\n        int count = none;\n        return count;\n    }\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "file": "Strategy.java",
+    "line": 5,
+    "col": 21,
+    "endLine": 5,
+    "endCol": 25,
+    "message": "cannot find symbol\n  symbol:   variable none\n  location: class Strategy"
+   }
+  ],
+  "crash": null,
+  "says": "Line 5 uses none, but the code has no none. Check the spelling, or use a name from the code"
+ },
+ {
+  "name": "best = score with no best",
+  "files": {
+   "Strategy.java": "public class Strategy {\n    public void run(Drone drone, Farm farm) {\n    }\n    int pick(int[] scores) {\n        int most = 0;\n        for (int i = 0; i < scores.length; i++) {\n            if (scores[i] > most) {\n                most = scores[i];\n                bestIndex = i;\n            }\n        }\n        return most;\n    }\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "file": "Strategy.java",
+    "line": 9,
+    "col": 17,
+    "endLine": 9,
+    "endCol": 26,
+    "message": "cannot find symbol\n  symbol:   variable bestIndex\n  location: class Strategy"
+   }
+  ],
+  "crash": null,
+  "says": "Line 9 gives bestIndex a value, but bestIndex is new. A new variable starts with its type, such as int or Crop"
+ }
+]

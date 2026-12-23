@@ -10,6 +10,7 @@ import { hasReplayStart, type ReplayRunPart, type RunPart } from "@/lib/ui/runTy
 import { getConcept } from "@/lib/ui/concepts";
 import type { Wrapper } from "@/lib/runner/contract";
 import type { StartField } from "@/lib/sim/startField";
+import type { BetweenLine } from "@/lib/ui/watchPace";
 import type { IbCode } from "@/fixtures/engine/first-pass/types";
 
 export type LessonKind = "watch" | "predict" | "fill" | "tweak" | "fix" | "write";
@@ -80,6 +81,8 @@ export interface LessonStep {
   readonly frameLines: readonly (number | null)[] | null;
   /** Watch only: the file each entry of `frameLines` is a line of (null where no line is lit). Parallel to `frameLines`. */
   readonly frameFiles: readonly (string | null)[] | null;
+  /** Watch only: the lines the program runs between 2 frames, in order (scripts/content/path.mjs); null when the key has none. */
+  readonly between: readonly BetweenLine[] | null;
   /** Watch only: the file each entry of `lines` is a line of. Parallel to `lines`. */
   readonly lineFiles: readonly string[] | null;
   /**
@@ -129,7 +132,7 @@ export interface RawStep {
   readonly blanks?: readonly LessonBlank[];
   /** A browser step's own field: its size (the tiles it uses) and what stands on it. */
   readonly field?: StartField;
-  readonly key?: { readonly choice?: number; readonly lines?: readonly ({ readonly file: string; readonly line: number } | null)[]; readonly run?: unknown };
+  readonly key?: { readonly choice?: number; readonly lines?: readonly ({ readonly file: string; readonly line: number } | null)[]; readonly run?: unknown; readonly path?: readonly (readonly (number | string | null)[])[] };
 }
 
 const SERVER_KINDS: readonly LessonKind[] = ["tweak", "fix", "write"];
@@ -283,13 +286,20 @@ function serverPart(raw: RawStep): ServerPart | null {
 }
 
 /** A Watch step's reference run and its per-frame lines, when the run can be replayed on the island. */
-function watchRun(raw: RawStep): Pick<LessonStep, "run" | "frameLines" | "frameFiles"> {
+function watchRun(raw: RawStep): Pick<LessonStep, "run" | "frameLines" | "frameFiles" | "between"> {
   const run = raw.kind === "watch" ? (raw.key?.run as RunPart | null | undefined) : null;
-  if (run === null || run === undefined || !hasReplayStart(run)) return { run: null, frameLines: null, frameFiles: null };
+  if (run === null || run === undefined || !hasReplayStart(run)) return { run: null, frameLines: null, frameFiles: null, between: null };
   const entries = raw.key?.lines ?? [];
   const frameLines = entries.map((entry) => (entry === null ? null : entry.line));
   const frameFiles = entries.map((entry) => (entry === null ? null : entry.file));
-  return frameLines.length === run.frames.length ? { run, frameLines, frameFiles } : { run: null, frameLines: null, frameFiles: null };
+  if (frameLines.length !== run.frames.length) return { run: null, frameLines: null, frameFiles: null, between: null };
+  return { run, frameLines, frameFiles, between: raw.key?.path === undefined ? null : raw.key.path.map((entry) => betweenLine(raw.id, entry)) };
+}
+
+/** One [after, line, tag?, file?] of a Watch key's path (scripts/content/path.mjs). */
+function betweenLine(id: string, [after, line, tag = null, file = null]: readonly (number | string | null)[]): BetweenLine {
+  if (typeof after !== "number" || typeof line !== "number" || typeof tag === "number" || typeof file === "number") throw new Error(`step "${id}": a path entry must be [frame, line, tag, file]`);
+  return { after, line, tag, file };
 }
 
 /** A Predict or Fill step's reference run, when it has moves to act out (see LessonStep.answerRun). */

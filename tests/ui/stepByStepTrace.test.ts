@@ -126,7 +126,8 @@ describe("what the reviewers found (23 Dec): plain stop lines, true words, varia
   const base: DebugStep = { f: 0, l: 3, d: 0, m: "run", k: "stop", i: 0 };
   it("a crash is said with the plain reasons of the run note, never raw Java", () => {
     expect(sentenceAt([{ ...base, e: "ArithmeticException: / by zero" }], 0)).toBe("Line 3: crashed: division by zero.");
-    expect(sentenceAt([{ ...base, e: "ArrayIndexOutOfBoundsException: Index 5 out of bounds for length 3" }], 0)).toBe("Line 3: crashed: an index is outside the list.");
+    expect(sentenceAt([{ ...base, e: "ArrayIndexOutOfBoundsException: Index 5 out of bounds for length 3" }], 0)).toBe("Line 3: crashed: it asks for index 5, but the last index is 2.");
+    expect(sentenceAt([{ ...base, e: "IllegalStateException: Bossy can't move WEST from (0, 0): that is off the field." }], 0)).toBe("Line 3: Bossy can't move WEST from (0, 0): that is off the field.");
   });
   it("no word ticks anywhere a player reads", () => {
     const text = sentenceAt([{ ...base, e: "The program used up all the steps it may take." }], 0);

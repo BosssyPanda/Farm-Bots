@@ -207,8 +207,8 @@ describe("runNote", () => {
       });
       it("not a statement: not when a number is stuck to a letter", () => {
         const code = "compiler.err.not.stmt";
-        expect(line(code, "not a statement", "drone.harvest;")).toBe("Line 1 does nothing yet. A call ends with (), and a sum needs a name and = in front");
-        expect(line(code, "not a statement", "int 2a = 3;")).toBe(general(1));
+        expect(line(code, "not a statement", "drone.harvest;")).toBe("Line 1 uses harvest without (). A call ends with (), so type harvest()");
+        expect(line(code, "not a statement", "int 2a = 3;")).toBe("Line 1 makes a name that starts with a digit. A name starts with a letter");
       });
       it("== where = is meant: only when the line starts with a name and ==", () => {
         const code = "compiler.err.not.stmt";
@@ -226,7 +226,7 @@ describe("runNote", () => {
         expect(line("compiler.err.report.access", "size has private access in java.util.ArrayList", "int n = list.size;")).toBe("Line 1 uses size without (). A call ends with (), so type size()");
         // A name no type has, and a name that stands without a dot, stay a spelling question.
         expect(line(code, missing("rpe", "interface farmbots.api.Tile"), "if (drone.scan().rpe) {")).toBe("Line 1 uses rpe, which Java does not know. Check the spelling");
-        expect(line(code, missing("x", "class Strategy"), "int a = x;")).toBe("Line 1 uses x, which Java does not know. Check the spelling");
+        expect(line(code, missing("x", "class Strategy"), "int a = x;")).toBe("Line 1 uses x, but the code has no x. Check the spelling, or use a name from the code");
       });
       it("a word Java does not know: says what is wrong with it when the code shows it (2026-12-24, the natural mistakes of the first variable lesson)", () => {
         const code = "compiler.err.cant.resolve.location";
@@ -254,7 +254,7 @@ describe("runNote", () => {
         const missing = (location: string) => `cannot find symbol\n  symbol:   method length()\n  location: ${location}`;
         expect(line(code, missing("variable a of type int[]"), "int b = a.length();")).toBe("Line 1 calls length() on an array. Leave out the ()");
         expect(line(code, missing("class int[]"), "int b = g[0].length();")).toBe("Line 1 calls length() on an array. Leave out the ()");
-        expect(line(code, missing("variable list of type java.util.ArrayList<java.lang.Integer>"), "int b = list.length();")).toBe("Line 1 calls length, which Java does not know. Check the spelling");
+        expect(line(code, missing("variable list of type java.util.ArrayList<java.lang.Integer>"), "int b = list.length();")).toBe("Line 1: list is an ArrayList, and that has no length. Type list.size()");
       });
       it("the same name made twice: a variable, never a method; a for with commas is the comma line", () => {
         const code = "compiler.err.already.defined";
@@ -289,7 +289,7 @@ describe("runNote", () => {
         const one = "method plant in interface farmbots.api.Drone cannot be applied to given types;\n  required: farmbots.api.Crop\n  found:    no arguments\n  reason: actual and formal argument lists differ in length";
         expect(line("compiler.err.cant.apply.symbol", one, "drone.plant();")).toBe("Line 1 calls plant with the wrong values in the ( ). plant needs: Crop");
         const none = "method harvest in interface Drone cannot be applied to given types;\n  required: no arguments\n  found:    int\n  reason: actual and formal argument lists differ in length";
-        expect(line("compiler.err.cant.apply.symbol", none, "drone.harvest(3);")).toBe("Line 1 calls harvest with the wrong values in the ( ). harvest needs: no values");
+        expect(line("compiler.err.cant.apply.symbol", none, "drone.harvest(3);")).toBe("Line 1 puts something between the ( ) of harvest. They stay empty: type harvest()");
         expect(line("compiler.err.cant.apply.symbols", "no suitable method found for watch(int)\n    method Drone.watch(String,int) is not applicable", "drone.watch(3);"))
           .toBe("Line 1 calls watch with the wrong values in the ( )");
       });
@@ -372,6 +372,31 @@ describe("runNote", () => {
       ["IllegalStateException", "IllegalStateException"],
     ])("%s", (type, plain) => {
       expect(crash(type)).toEqual(notYet("crash", `Line 5 crashed: ${plain}`, "Strategy.java", 5));
+    });
+
+    // Java's own message names the number, the text or the variable (each captured from the engine's JDK 17 on 2026-12-24).
+    it.each([
+      ["ArrayIndexOutOfBoundsException", "Index 3 out of bounds for length 3", "crashed: it asks for index 3, but the last index is 2"],
+      ["IndexOutOfBoundsException", "Index -1 out of bounds for length 3", "crashed: it asks for index -1, but the first index is 0"],
+      ["IndexOutOfBoundsException", "Index 0 out of bounds for length 0", "crashed: it asks for index 0, but the list is empty"],
+      ["StringIndexOutOfBoundsException", "String index out of range: 6", "crashed: it asks for letter 6, but the text ends before that. The first letter is 0"],
+      ["StringIndexOutOfBoundsException", "String index out of range: -1", "crashed: it asks for letter -1, but the first letter is 0"],
+      ["StringIndexOutOfBoundsException", "begin 5, end 7, length 6", "crashed: it takes a part up to 7, but the text has 6 letters"],
+      ["StringIndexOutOfBoundsException", "begin 5, end 3, length 6", "crashed: an index is outside the list"],
+      ["NullPointerException", 'Cannot invoke "String.length()" because "found" is null', "crashed: found is null, so it holds nothing yet"],
+      ["NullPointerException", 'Cannot read field "next" because "this.head" is null', "crashed: head is null, so it holds nothing yet"],
+      ["NullPointerException", 'Cannot read field "next" because "<local4>" is null', "crashed: something is null"],
+      ["NumberFormatException", 'For input string: "CARROT"', 'crashed: the text "CARROT" is not a number'],
+      ["ArithmeticException", "/ by zero", "crashed: division by zero"],
+      // The farm's own errors are sentences: they stand on the paper as they are, never as the name of a Java type.
+      ["IllegalStateException", "Tile (1, 0) already has CORN: harvest it first.", "crashed. Tile (1, 0) already has CORN: harvest it first."],
+      ["IllegalStateException", "Bossy can't move WEST from (0, 0): that is off the field.", "crashed. Bossy can't move WEST from (0, 0): that is off the field."],
+      ["IllegalArgumentException", "plant needs a crop, such as Crop.WHEAT.", "crashed. plant needs a crop, such as Crop.WHEAT."],
+      ["IllegalArgumentException", "too big", "crashed: too big"],
+      ["TankFullException", "The tank is full.", "crashed: TankFullException: The tank is full."],
+    ])("%s with its message: %s", (type, message, words) => {
+      const response = asResponse(envelope(sub, { status: "runtime_error", runPart: { runtimeError: { type, message, file: "Strategy.java", line: 5 } } }));
+      expect(runNote(response)).toEqual(notYet("crash", `Line 5 ${words}`, "Strategy.java", 5));
     });
 
     it("without a line", () => {

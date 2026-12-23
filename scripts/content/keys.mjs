@@ -7,6 +7,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { BLANK, KEYS_LOCK_FILE, KEYS_VERSION } from "./browser-steps.mjs";
+import { watchPath } from "./path.mjs";
 import { DEFAULT_TICK_LIMIT, harnessIdOf } from "./steps.mjs";
 
 /** What a run that did not end well did, for the problem lines. */
@@ -61,6 +62,8 @@ export function keyPlanStep(step) {
     tickLimit: step.spec.tickLimit ?? DEFAULT_TICK_LIMIT,
     field: step.spec.field,
     programs: keyPrograms(step).map(({ name, files }) => ({ name, files })),
+    // A Watch also needs every line its program runs, not only the lines of its actions (path.mjs).
+    ...(step.kind === "watch" ? { trace: true } : {}),
   };
 }
 
@@ -190,7 +193,8 @@ export function stepKey(step, runs) {
     if (shown.lines.length < 2) {
       return { problems: [`${step.id}: its program takes no action; a watch step needs at least 1 action to show (a move, plant, harvest or scan)`] };
     }
-    return { key: base };
+    const path = watchPath(main.trace, shown.run, programs[0].files);
+    return { key: path === null ? base : { ...base, path } };
   }
   if (step.kind === "predict") return predictKey(step, main, base);
   const problems = fillProblems(step, programs, runOf, main);

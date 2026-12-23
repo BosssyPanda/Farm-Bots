@@ -1766,13 +1766,15 @@
 @media (max-width: 1319.98px) { .next-plank { height: 46px; padding: 0 14px; font-size: 20px; } }
 @media (max-width: 1239.98px) { .next-plank { right: auto; left: calc(50% - 128px); bottom: 124px; } .root:has(.next-plank) .help { visibility: visible; } }
 @media (max-width: 1099.98px) { .next-plank { left: calc(50% - 130px); } }
-.fly-row { position: absolute; left: 0; right: 0; bottom: 24px; display: flex; justify-content: center; align-items: flex-end; gap: 28px; }
+.fly-row { position: absolute; left: 0; right: 0; bottom: 24px; display: flex; justify-content: center; align-items: flex-end; gap: 28px; animation: fly-row-show 1ms linear 600ms both; }
 .fly-row .run { min-width: 330px; }
 .fly-row .side-plank { margin-bottom: 9px; }
 /* The planks come as Bossy arrives (his flight in takes 1.5 s). */
-@media (prefers-reduced-motion: no-preference) { .fly-row { animation: fly-row-in 260ms var(--out) 1100ms both; } }
-:global(html[data-motion='reduce']) .fly-row, .reduce .fly-row { animation: none; }
-@keyframes fly-row-in { from { opacity: 0; transform: translateY(16px); } }
+/* visibility, not only opacity: until they are seen the planks take no click, and they stand where Run stood a moment ago. */
+@media (prefers-reduced-motion: no-preference) { .fly-row { animation: fly-row-in 260ms var(--out) 1600ms both; } }
+:global(html[data-motion='reduce']) .fly-row, .reduce .fly-row { animation: fly-row-show 1ms linear 600ms both; }
+@keyframes fly-row-show { from { visibility: hidden; } }
+@keyframes fly-row-in { from { opacity: 0; visibility: hidden; transform: translateY(16px); } }
 
 /* The watched values at the lit line (design.md change 3): a small paper tag at the end of the line, for example i = 1. */
 .watch-tag { flex: none; align-self: center; margin: 2px 8px 2px auto; padding: 0 7px; border: 2px solid #2B1D14; border-radius: 3px; background: #FFFDF6; font: 700 max(13px, calc(var(--code-size) * 0.85)) / 1.5 var(--mono); color: #2B1D14; white-space: nowrap; font-variant-ligatures: none; }

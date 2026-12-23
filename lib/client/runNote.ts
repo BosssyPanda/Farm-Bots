@@ -14,6 +14,9 @@ import {
 } from "@/lib/runner/contract";
 import { SOLUTION_UNLOCK_FAILS } from "@/lib/save/types";
 import { codeInNoteLine, JAVA_NOTE } from "./codeInNote";
+import { bareCode } from "./slips/code";
+import { legalSlip } from "./slips/legal";
+import { refusedSlip } from "./slips/refused";
 
 export type NotYetReason =
   | "checks-failed"
@@ -174,7 +177,65 @@ const CRASH_REASONS: Readonly<Record<string, string>> = {
   NumberFormatException: "the text is not a number",
   ClassCastException: "a value has the wrong type",
   ConcurrentModificationException: "a list changed while it was being looped over",
+  // PENDING THE OWNER'S YES (24 December 2026), with CRASH_LINES below.
+  EmptyStackException: "the stack is empty, so nothing can come off it",
+  NoSuchElementException: "nothing is left to take out",
+  NegativeArraySizeException: "an array cannot have fewer than 0 places",
+  UnsupportedOperationException: "this list cannot be changed",
 };
+
+/** A crash with the number, text or name that Java's own message holds: {i} the index asked for, {last} the last one there is. */
+export const CRASH_LINES = {
+  indexTooBig: "it asks for index {i}, but the last index is {last}",
+  indexBelowZero: "it asks for index {i}, but the first index is 0",
+  indexInEmpty: "it asks for index {i}, but the list is empty",
+  letterTooBig: "it asks for letter {i}, but the text ends before that. The first letter is 0",
+  letterBelowZero: "it asks for letter {i}, but the first letter is 0",
+  partTooLong: "it takes a part up to {i}, but the text has {n} letters",
+  isNull: "{name} is null, so it holds nothing yet",
+  notANumber: 'the text "{text}" is not a number',
+} as const;
+
+function indexWords(i: number, length: number): string {
+  if (i < 0) return typoText(CRASH_LINES.indexBelowZero, { i });
+  return length === 0 ? typoText(CRASH_LINES.indexInEmpty, { i }) : typoText(CRASH_LINES.indexTooBig, { i, last: length - 1 });
+}
+
+/**
+ * The plain words of a crash, from the exception's type and Java's own message (the forms of JDK 17). The farm's own errors
+ * (IllegalStateException: "Tile (1, 0) already has CORN: harvest it first.") are plain sentences already: they stay as they are.
+ */
+export function crashWords(type: string, message: string): string {
+  const index = /^Index (-?\d+) out of bounds for length (\d+)$/.exec(message);
+  if (index !== null) return indexWords(Number(index[1]), Number(index[2]));
+  switch (type) {
+    case "StringIndexOutOfBoundsException": {
+      const part = /^begin -?\d+, end (-?\d+), length (\d+)$/.exec(message);
+      if (part !== null && Number(part[1]) > Number(part[2])) return typoText(CRASH_LINES.partTooLong, { i: part[1], n: part[2] });
+      const letter = /^(?:String index out of range: |index )(-?\d+)/.exec(message);
+      if (letter === null) return crashReason(type);
+      return typoText(Number(letter[1]) < 0 ? CRASH_LINES.letterBelowZero : CRASH_LINES.letterTooBig, { i: letter[1] });
+    }
+    case "NullPointerException": {
+      const name = /because "([^"<]+)" is null$/.exec(message);
+      return name === null ? crashReason(type) : typoText(CRASH_LINES.isNull, { name: name[1].replace(/^this\./, "") });
+    }
+    case "NumberFormatException": {
+      const text = /^For input string: "([^"]{0,40})"/.exec(message);
+      return text === null ? crashReason(type) : typoText(CRASH_LINES.notANumber, { text: text[1] });
+    }
+    default: {
+      const plain = crashReason(type);
+      if (plain !== type || message.trim() === "") return plain;
+      return type === "IllegalStateException" || type === "IllegalArgumentException" ? message.trim() : `${type}: ${message.trim()}`;
+    }
+  }
+}
+
+/** Whether the words of a crash are a sentence of their own ("Tile (1, 0) already has CORN: ..."), so they follow a full stop, not a colon. */
+function isSentence(words: string): boolean {
+  return /[.!?]$/.test(words) && !/^[A-Z]\w*(?:Exception|Error)\b/.test(words);
+}
 
 function notYet(reason: NotYetReason, line: string, file: string | null = null, codeLine: number | null = null): RunNote {
   return { kind: "not-yet", reason, line, file, codeLine };
@@ -193,11 +254,12 @@ export function crashReason(type: string): string {
 }
 
 function crashNote(error: RuntimeError | null): RunNote {
-  const reason = error === null ? "something went wrong" : crashReason(error.type);
+  const reason = error === null ? "something went wrong" : crashWords(error.type, error.message);
+  const said = `crashed${isSentence(reason) ? "." : ":"} ${reason}`;
   if (error !== null && error.file !== null && error.line !== null && error.line > 0) {
-    return notYet("crash", `Line ${error.line} crashed: ${reason}`, error.file, error.line);
+    return notYet("crash", `Line ${error.line} ${said}`, error.file, error.line);
   }
-  return notYet("crash", `The code crashed: ${reason}`);
+  return notYet("crash", `The code ${said}`);
 }
 
 function withArticle(javacType: string): string {
@@ -267,12 +329,16 @@ const DECLARED: Readonly<Record<string, RegExp>> = {
 /** The line for a word Java does not know: what is wrong with it when the code proves it, else the general line. */
 function unknownWord(kind: string, name: string, owner: string | null, n: number, { lineText, all }: TypoContext): string {
   const inCrop = owner !== null && /(?:^|\.)Crop$/.test(owner);
-  const declared = [...all.matchAll(DECLARED[kind])].map((match) => match[1]);
+  // Names in the code only: a word of a note ("IaaS gives 3 layers") is no name.
+  const declared = [...bareCode(all).matchAll(DECLARED[kind])].map((match) => match[1]);
+  // A crop name in a program that has crops; elsewhere CORN is as likely a text without its quotes.
+  if (kind === "variable" && !inCrop && CROP_NAMES.has(name.toUpperCase()) && (/\b(?:Crop|drone)\b/.test(all) || all === "")) {
+    return typoText(TYPO_LINES.cropAlone, { n, name, right: `Crop.${name.toUpperCase()}` });
+  }
   const right = (inCrop ? [...CROP_NAMES] : [...declared, ...KNOWN_WORDS[kind]]).find((word) => word !== name && word.toLowerCase() === name.toLowerCase());
   if (right !== undefined) return typoText(TYPO_LINES.capitalsOnly, { n, name, right });
-  if (kind === "variable" && !inCrop) {
-    if (CROP_NAMES.has(name.toUpperCase())) return typoText(TYPO_LINES.cropAlone, { n, name, right: `Crop.${name.toUpperCase()}` });
-    if (lineText !== null && new RegExp(`^(?:for\\s*\\(\\s*)?${name}\\s*=(?!=)`).test(lineText)) return typoText(TYPO_LINES.newVariable, { n, name });
+  if (kind === "variable" && !inCrop && lineText !== null && new RegExp(`^(?:for\\s*\\(\\s*)?${name}\\s*=(?!=)`).test(lineText)) {
+    return typoText(TYPO_LINES.newVariable, { n, name });
   }
   return `Line ${n} ${kind === "method" ? "calls" : "uses"} ${name}, which Java does not know. Check the spelling`;
 }
@@ -299,7 +365,13 @@ function typoLine(diagnostic: Diagnostic, n: number, context: TypoContext): stri
     }
     case "compiler.err.not.stmt":
       if (text === null || /\d[A-Za-z_]/.test(text)) return null;
-      return typoText(/^[A-Za-z_]\w*(?:\[[^\]]*\]|\.\w+)*\s*==/.test(text) ? TYPO_LINES.compareAlone : TYPO_LINES.notStatement, { n });
+      if (/^[A-Za-z_]\w*(?:\[[^\]]*\]|\.\w+)*\s*==/.test(text)) return typoText(TYPO_LINES.compareAlone, { n });
+      {
+        // drone.plantseed; is no sum and no call: the word behind the dot is the mistake.
+        const word = /^(?:drone|farm)\.(\w+)\s*;?$/.exec(text);
+        if (word !== null) return callWithoutBrackets(word[1], "Drone", n) ?? unknownWord("variable", word[1], "Drone", n, context);
+      }
+      return typoText(TYPO_LINES.notStatement, { n });
     case "compiler.err.cant.resolve.location": {
       const missing = /^\s*symbol:\s+variable (\w+)$/m.exec(message);
       const place = /^\s*location:\s+(?:interface|class|variable \w+ of type) (\S+)$/m.exec(message);
@@ -504,9 +576,12 @@ function lockedSentence(files: readonly NoteFile[] | undefined, file: string | n
   return typoText(TYPO_LINES.locked, { locked: file, editable: editable.name });
 }
 
+/** The runs in which the player's own code was judged and a line of it can be the cause. */
+const LINE_REASONS: ReadonlySet<NotYetReason> = new Set<NotYetReason>(["checks-failed", "structure-check", "compile-error", "crash", "out-of-moves", "time-limit"]);
+
 /** Code behind `//` never ran, so for a run that was not right that is the first thing to say. */
 function withCodeInNote(note: RunNote, { files = [], start = [] }: RunNoteOptions): RunNote {
-  if (note.kind !== "not-yet" || (note.reason !== "checks-failed" && note.reason !== "structure-check")) return note;
+  if (note.kind !== "not-yet" || !LINE_REASONS.has(note.reason)) return note;
   for (const file of files) {
     const given = start.find((each) => each.name === file.name);
     const said = given === undefined || file.readOnly === true ? null : codeInNoteLine(file.content, given.content, JAVA_NOTE);
@@ -515,8 +590,15 @@ function withCodeInNote(note: RunNote, { files = [], start = [] }: RunNoteOption
   return note;
 }
 
+/** A line that is legal Java and still surely wrong, such as `if (x > 2);`: said before what the run did (a refused program names it itself). */
+function withLegalSlip(note: RunNote, { files = [], start = [] }: RunNoteOptions): RunNote {
+  if (note.kind !== "not-yet" || note.reason === "compile-error" || !LINE_REASONS.has(note.reason)) return note;
+  const found = legalSlip(files, start);
+  return found === null ? note : { ...note, line: `${found.slip.text}. ${note.line}`, file: found.slip.file, codeLine: found.slip.line };
+}
+
 export function runNote(response: RunResponseV2, options: RunNoteOptions = {}): RunNote {
-  const note = withCodeInNote(noteOf(response, options), options);
+  const note = withCodeInNote(withLegalSlip(noteOf(response, options), options), options);
   if (options.showMe === undefined || note.kind !== "not-yet" || !OWN_FAILURE_REASONS.has(note.reason)) return note;
   return { ...note, line: withShowMeLine(note.line, options.showMe) };
 }
@@ -531,6 +613,8 @@ function noteOf(response: RunResponseV2, options: RunNoteOptions): RunNote {
       const error = response.diagnostics.find((diagnostic) => diagnostic.line > 0 && diagnostic.file !== null) ?? first;
       const where = positioned(error);
       const context = contextOf(options.files, where.file, where.codeLine);
+      const slip = refusedSlip(response.diagnostics, options.files ?? [], options.start ?? []);
+      if (slip !== null) return notYet("compile-error", slip.text + lockedSentence(options.files, slip.file), slip.file, slip.line);
       const plain = error === undefined ? null : plainCompileError(error, where.codeLine, context);
       if (where.codeLine === null) {
         return plain !== null ? notYet("compile-error", plain) : notYet("compile-error", "The code does not compile");

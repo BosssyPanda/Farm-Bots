@@ -163,7 +163,7 @@ describe("farm unlocks", () => {
 
   it("lists the plan's table: the challenge that opens each crop, machine and field step", () => {
     const open = (id: string) => registry.farmUnlocksOf.get(id);
-    expect(open("valve-check")).toEqual(["crop:corn"]);
+    expect(open("ripeness-check")).toEqual(["crop:corn"]);
     expect(open("classify-moisture")).toEqual(["crop:carrot"]);
     expect(open("field-grader")).toEqual(["machine:sprinkler-post"]);
     expect(open("the-long-rows")).toEqual(["crop:pumpkin", "field:8x6"]);
@@ -177,10 +177,10 @@ describe("farm unlocks", () => {
 
   it("an extra challenge opens its crop on the first pass, a field step raises the level and never lowers it", () => {
     const save = freshSave();
-    const corn = grantFarmUnlocks(save, registry, "valve-check");
-    expect(corn.save.unlocks.ids).toEqual(["crop:corn"]);
-    const rows = grantFarmUnlocks(corn.save, registry, "the-long-rows");
-    expect(rows.save.unlocks.ids).toEqual(["crop:corn", "crop:pumpkin"]);
+    const carrot = grantFarmUnlocks(save, registry, "classify-moisture");
+    expect(carrot.save.unlocks.ids).toEqual(["crop:carrot"]);
+    const rows = grantFarmUnlocks(carrot.save, registry, "the-long-rows");
+    expect(rows.save.unlocks.ids).toEqual(["crop:carrot", "crop:pumpkin"]);
     expect(rows.save.unlocks.fieldLevel).toBe(1);
     const sweep = grantFarmUnlocks(rows.save, registry, "sweep-the-field");
     expect(sweep.save.unlocks.fieldLevel).toBe(2);
@@ -189,7 +189,7 @@ describe("farm unlocks", () => {
   });
 
   it("reconcile gives the unlocks to a player who passed the challenge before, gate or extra, and twice is once", () => {
-    let save = passed(passed(passed(freshSave(), "valve-check"), "the-long-rows"), "harvest-til-done");
+    let save = passed(passed(passed(freshSave(), "ripeness-check"), "the-long-rows"), "harvest-til-done");
     save = reconcile(save, registry, NOW);
     expect(save.unlocks.ids).toEqual(expect.arrayContaining(["crop:corn", "crop:pumpkin", "machine:row-cart"]));
     expect(save.unlocks.fieldLevel).toBe(1);

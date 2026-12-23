@@ -14,6 +14,7 @@ import farmbots.core.Plot;
 import farmbots.core.Rehearsal;
 import farmbots.core.RunSession;
 import farmbots.core.Status;
+import farmbots.core.TraceRecorder;
 import farmbots.core.Watchdog;
 import farmbots.harness.Call;
 import farmbots.harness.Case;
@@ -54,6 +55,8 @@ final class KeyMaker {
     private static final String LABEL = "the step's field";
     private static final String ENGINE = "content-tool";
     private static final String RUN_ID = "key";
+    /** Where the probes of an instrumented program look for their recorder (RunCommand's debug mode uses the same key). */
+    private static final String TRACE_KEY = "farmbots.trace";
     private static final long NANOS_PER_MILLI = 1_000_000L;
     private static final long MILLIS_PER_SECOND = 1_000L;
 
@@ -129,7 +132,7 @@ final class KeyMaker {
             return;
         }
         if (!compilation.ok()) {
-            report.browserRun(new ToolReport.BrowserRun(id, name, compilation.status().wire(), StepChecker.first(compilation), null, null, null));
+            report.browserRun(new ToolReport.BrowserRun(id, name, compilation.status().wire(), StepChecker.first(compilation), null, null, null, null));
             return;
         }
         OutputCap cap = new OutputCap(Limits.MAX_STDOUT_BYTES);
@@ -143,31 +146,19 @@ final class KeyMaker {
         }
         Optional<Diagnostic> missing = harness.missingMethod();
         if (missing.isPresent()) {
-            report.browserRun(new ToolReport.BrowserRun(id, name, Status.COMPILE_ERROR.wire(), missing.get().message(), null, null, null));
+            report.browserRun(new ToolReport.BrowserRun(id, name, Status.COMPILE_ERROR.wire(), missing.get().message(), null, null, null, null));
             return;
         }
         Rehearsal.run();
         RunSession session = harness.visibleSession();
         String[] lines = new String[Limits.MAX_FRAMES];
         session.listen(index -> lines[index] = lineOf(compilation));
-        PrintStream out = System.out;
-        PrintStream err = System.err;
-        PrintStream capture = new PrintStream(cap, true, StandardCharsets.UTF_8);
-        long started = System.nanoTime();
-        Watchdog watchdog = Watchdog.start(Clock.SYSTEM, started + ContentChecker.RUN_DEADLINE_MILLIS * NANOS_PER_MILLI,
-                started + (ContentChecker.RUN_DEADLINE_MILLIS + ContentChecker.RUN_GRACE_MILLIS) * NANOS_PER_MILLI, harness::expire, () -> hung(id, name));
         Harness.VisibleOutcome outcome;
         try {
-            System.setOut(capture);
-            System.setErr(capture);
-            outcome = harness.runVisible();
+            outcome = visible(harness, cap, id, name);
         } catch (SpecError e) {
             report.problem(id, name, "cannot be judged: " + e.getMessage());
             return;
-        } finally {
-            System.setOut(out);
-            System.setErr(err);
-            watchdog.cancel();
         }
         runs++;
         CaseState.Thrown thrown = outcome.thrown();
@@ -177,7 +168,50 @@ final class KeyMaker {
         boolean outOfTicks = outcome.status() == Status.OK && session.limitReached().filter(reason -> reason == BudgetStop.Reason.TICKS).isPresent();
         String envelope = new String(new Envelope(outcome.status(), RUN_ID, step.harnessId(), List.of(), part, ENGINE, 0).toJson(), StandardCharsets.UTF_8);
         report.browserRun(new ToolReport.BrowserRun(id, name, outOfTicks ? OUT_OF_TICKS : outcome.status().wire(), thrown == null ? null : describe(thrown),
-                envelope, lines(lines, part.recording().frames().size()), end(session, harness)));
+                envelope, lines(lines, part.recording().frames().size()), end(session, harness),
+                step.traced() && thrown == null && !outOfTicks ? trace(step, spec, gate, program, compilation) : null));
+    }
+
+    /** The visible run with the player's output captured, under the run's deadline. */
+    private Harness.VisibleOutcome visible(Harness harness, OutputCap cap, String id, String name) {
+        PrintStream out = System.out;
+        PrintStream err = System.err;
+        PrintStream capture = new PrintStream(cap, true, StandardCharsets.UTF_8);
+        long started = System.nanoTime();
+        Watchdog watchdog = Watchdog.start(Clock.SYSTEM, started + ContentChecker.RUN_DEADLINE_MILLIS * NANOS_PER_MILLI,
+                started + (ContentChecker.RUN_DEADLINE_MILLIS + ContentChecker.RUN_GRACE_MILLIS) * NANOS_PER_MILLI, harness::expire, () -> hung(id, name));
+        try {
+            System.setOut(capture);
+            System.setErr(capture);
+            return harness.runVisible();
+        } finally {
+            System.setOut(out);
+            System.setErr(err);
+            watchdog.cancel();
+        }
+    }
+
+    /**
+     * Every line the program runs, in order (the step debugger's trace): the same program once more, with probes in it, on a
+     * field of its own. Null when the probed text does not compile: the step then lights only the lines of its actions.
+     */
+    private String trace(KeyPlan.Step step, KeySpec spec, Gate gate, KeyPlan.Program program, PlayerCompiler.Compilation compilation) {
+        PlayerCompiler.Compilation probed = compiler.instrumented(step.wrapper(), program.files(), gate, compilation);
+        if (probed == null) {
+            return null;
+        }
+        OutputCap cap = new OutputCap(Limits.MAX_STDOUT_BYTES);
+        Harness harness = new Harness(spec, probed, cap, Clock.SYSTEM, Harness.VISIBLE_SEED, Hashes.codeHash(step.wrapper(), program.files()),
+                ContentChecker.CASE_DEADLINE_MILLIS);
+        TraceRecorder trace = new TraceRecorder(harness.visibleSession()::frameCount);
+        System.getProperties().put(TRACE_KEY, trace);
+        try {
+            visible(harness, cap, step.id(), program.name());
+        } finally {
+            System.getProperties().remove(TRACE_KEY);
+        }
+        trace.finish(null, null, null);
+        return trace.json();
     }
 
     /** The innermost player frame on this thread's stack as {"file", "line"} in the editor's lines, or null when there is none. */

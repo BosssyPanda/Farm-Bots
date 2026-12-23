@@ -9,7 +9,7 @@
  */
 import { isIslandId } from "@/components/world/islands/registry";
 import { pausePlayback, playPlayback, useCropsThisRun, usePlaybackStore } from "@/lib/stores/playback";
-import { beatMs, holdBeat, lastLitFrame, replayTaken, watchFallback } from "@/lib/ui/watchPace";
+import { beatMs, holdBeat, lastLitFrame, replayTaken, walkBetween, watchFallback } from "@/lib/ui/watchPace";
 import { clearRun, useSessionStore } from "@/lib/stores/session";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from "react";
 import { watchesAtFrame } from "@/lib/sim/watchAt";
@@ -108,6 +108,10 @@ interface Work {
   readonly beat: number;
   /** Watch: the island did not take the replay in time, so the lines light on the timer for this run. */
   readonly timed: boolean;
+  /** Watch: the place in `between` of the line that is lit between 2 frames; null when a frame's own line is lit. */
+  readonly mid: number | null;
+  /** Watch: Run was pressed and the lines before Bossy's first action are lighting; the replay starts after them. */
+  readonly lead: boolean;
   /** Fill: the small typos Bossy repaired on the last Check (shared form, `line` is the blank's number); empty when none. Cleared by the next key press. */
   readonly fixes: readonly Fix[];
   /** Fill: 2 words fit a typo about equally, Bossy asks; null when not. */
@@ -138,7 +142,7 @@ const keptWork = placeMemory<Work>();
 
 function fresh(step: LessonStep): Work {
   const count = step.blanks?.length ?? 0;
-  return { stepId: step.id, picked: null, struck: [], values: Array.from({ length: count }, () => ""), states: Array.from({ length: count }, (): BlankState => "open"), wrongChecks: 0, helps: 0, lines: [], solved: false, lit: 0, played: false, beat: -1, timed: false, fixes: [], ask: null };
+  return { stepId: step.id, picked: null, struck: [], values: Array.from({ length: count }, () => ""), states: Array.from({ length: count }, (): BlankState => "open"), wrongChecks: 0, helps: 0, lines: [], solved: false, lit: 0, played: false, beat: -1, timed: false, mid: null, lead: false, fixes: [], ask: null };
 }
 
 /** What the step index needs of a lesson: its steps' ids in order (a Java lesson or a database one). */
@@ -336,12 +340,12 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
   /** The replay paces the lines, unless the island did not take it in time (then the timer does, to the end). */
   const paced = acting && !active.timed;
   useEffect(() => {
-    if (!acting || !active.played || active.timed || taken || suspended) return undefined;
+    if (!acting || !active.played || active.lead || active.timed || taken || suspended) return undefined;
     return watchFallback(
       () => false,
       () => setWork((w) => (w.stepId === step.id ? { ...w, timed: true, lit: 0 } : w)),
     );
-  }, [acting, active.played, active.timed, taken, step.id, suspended]);
+  }, [acting, active.played, active.lead, active.timed, taken, step.id, suspended]);
   /** A Watch run has ended once Run was pressed and the last line has lit (at once when no line lights). */
   const watchEnded =
     step.kind === "watch" &&
@@ -349,13 +353,28 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
     (paced
       ? replayIndex !== null && frame !== null && !frame.playing && replayIndex >= frame.frameCount - 1 && active.beat >= lastLitFrame(step.frameLines ?? [])
       : active.lit >= litLines.length - 1);
-  // Each lit line of the replay gets its beat: the replay holds on that frame, then plays on.
+  // Each lit line of the replay gets its beat: the replay holds on that frame, lights the lines that run before the next action, then plays on.
+  const lightMid = useCallback((mid: number | null): void => setWork((w) => (w.stepId === step.id && w.mid !== mid ? { ...w, mid } : w)), [step.id]);
   useEffect(() => {
     if (!paced || suspended || replayIndex === null || step.frameLines === null) return undefined;
-    return holdBeat(step.frameLines, replayIndex, { pause: pausePlayback, play: playPlayback }, (index) =>
-      setWork((w) => (w.stepId === step.id ? { ...w, beat: Math.max(w.beat, index) } : w)),
+    return holdBeat(
+      step.frameLines,
+      replayIndex,
+      { pause: pausePlayback, play: playPlayback },
+      (index) => setWork((w) => (w.stepId === step.id ? { ...w, beat: Math.max(w.beat, index) } : w)),
+      undefined,
+      { lines: step.between ?? [], onLine: lightMid },
     );
-  }, [paced, suspended, replayIndex, step.frameLines, step.id]);
+  }, [paced, suspended, replayIndex, step.frameLines, step.between, step.id, lightMid]);
+  // The lines before Bossy's first action light before the replay starts.
+  useEffect(() => {
+    if (!active.lead || suspended || step.run === null) return undefined;
+    const { run } = step;
+    return walkBetween(step.between ?? [], -1, lightMid, () => {
+      useSessionStore.setState({ stageReplay: { run, islandId: stageIsland, key: replayKey, autoplay: true } });
+      setWork((w) => (w.stepId === step.id ? { ...w, lead: false } : w));
+    });
+  }, [active.lead, suspended, step, stageIsland, replayKey, lightMid]);
   // While a sheet is on the clipboard a running Watch stands still, and goes on where it was when the sheet is gone.
   const watchRunning = step.kind === "watch" && active.played && paced && !watchEnded;
   useEffect(() => {
@@ -469,8 +488,7 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
     if (step.kind === "watch") {
       // Founder answer line 180: the player starts the Watch with Run; Got it comes once the last line has run.
       if (!active.played) {
-        if (acting && step.run !== null) useSessionStore.setState({ stageReplay: { run: step.run, islandId: stageIsland, key: replayKey, autoplay: true } });
-        return patch({ played: true, lit: 0 });
+        return patch({ played: true, lit: 0, lead: acting && step.run !== null });
       }
       if (!watchEnded) return;
       complete(1);
@@ -520,7 +538,7 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
         if (badFile !== null) setChosenTab({ stepId: step.id, name: badFile });
       }
     }
-  }, [acting, active, advance, answeringNow, complete, patch, practice, replayKey, rightAnswer, server, serverSolved, runServer, stageIsland, step, watchEnded]);
+  }, [acting, active, advance, answeringNow, complete, patch, practice, rightAnswer, server, serverSolved, runServer, step, watchEnded]);
 
   /**
    * Fill's Show me (owner order 2026-12-23): the first accepted form goes into every blank that is not right yet, a blank the player
@@ -606,10 +624,13 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
     { onRun: sheet !== null ? onSheet : onPlank, onClosePopover: panels.closePopovers, onCloseResults: () => undefined, onMute: toggleMuted, onToggleHint: panels.toggleHint, onFoldClipboard: fold.toggleByPlayer, onResetView: () => requestCamera("reset") },
   );
 
+  const mid = step.kind === "watch" && active.played && paced && active.mid !== null ? (step.between?.[active.mid] ?? null) : null;
   const litLine =
     step.kind !== "watch" || !active.played
       ? null
-      : paced
+      : mid !== null
+        ? mid.line
+        : paced
         ? replayIndex === null
           ? null
           : lineAt(step.frameLines ?? [], replayIndex)
@@ -617,7 +638,9 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
   const litFile: string | null =
     step.kind !== "watch" || !active.played
       ? null
-      : paced
+      : mid !== null
+        ? mid.file
+        : paced
         ? replayIndex === null || step.frameLines === null || step.frameFiles === null
           ? null
           : fileAt(step.frameLines, step.frameFiles, replayIndex)
@@ -753,7 +776,7 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
         fileName={openName}
         code={openFile.code}
         litLine={litFile === null || litFile === openName ? litLine : null}
-        watchTag={litFile === null || litFile === openName ? watchTag : null}
+        watchTag={litFile === null || litFile === openName ? (mid?.tag ?? watchTag) : null}
         blanks={
           step.kind === "fill" && step.blanks !== null && blanksHere > 0
             ? {

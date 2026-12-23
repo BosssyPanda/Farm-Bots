@@ -182,7 +182,7 @@ describe("useOpenChallenge: the next challenge and opening one in place", () => 
     expect(result.current.next?.id).toBe("store-the-reading");
     act(() => result.current.open("store-the-reading"));
     expect(result.current.challenge.id).toBe("store-the-reading");
-    expect(result.current.next?.id).toBe("split-the-harvest");
+    expect(result.current.next?.id).toBe("ripeness-check");
     expect(replace).toHaveBeenLastCalledWith(null, "", expect.stringMatching(/\?challenge=store-the-reading$/));
     expect(() => result.current.open("not-a-challenge")).toThrow(RangeError);
   });

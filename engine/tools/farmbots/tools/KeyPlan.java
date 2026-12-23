@@ -38,8 +38,9 @@ record KeyPlan(List<Step> steps) {
     }
 
     /** A browser step; call and field stay as the plan gives them, and KeyMaker reads them. */
+    /** traced: the step's program also runs with the step debugger's probes in it, for the lines a Watch lights between 2 actions. */
     record Step(String id, String harnessId, Wrapper wrapper, Set<String> features, Map<?, ?> call, int tickLimit, Map<?, ?> field,
-            List<Program> programs) {
+            List<Program> programs, boolean traced) {
         Step {
             Objects.requireNonNull(id, "id");
             features = Set.copyOf(features);
@@ -77,7 +78,7 @@ record KeyPlan(List<Step> steps) {
                 programs.add(new Program(Plan.string(program, "name"), files));
             }
             steps.add(new Step(id, Plan.string(step, "harnessId"), wrapper, features, Plan.object(step.get("call"), id + ": call"),
-                    Plan.count(step, "tickLimit"), Plan.object(step.get("field"), id + ": field"), programs));
+                    Plan.count(step, "tickLimit"), Plan.object(step.get("field"), id + ": field"), programs, Boolean.TRUE.equals(step.get("trace"))));
         }
         return new KeyPlan(steps);
     }

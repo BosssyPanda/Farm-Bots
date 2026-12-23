@@ -3,7 +3,7 @@
  * made in the browser from the parts of a step (the engine sends no sentences). Pure: no React, no I/O.
  * The words are DRAFT until the founder approves them; the first 5 examples are the ones of the approved picture and brief.
  */
-import { crashReason } from "@/lib/client/runNote";
+import { crashWords } from "@/lib/client/runNote";
 import type { DebugStep } from "./trace";
 
 export const MAX_SENTENCE_WORDS = 14;
@@ -110,8 +110,11 @@ function returnSentence(step: DebugStep): string[] {
 /** The plain words of a stop line: "ArithmeticException: / by zero" becomes "crashed: division by zero."; a line the engine already made plain stays. */
 function stopWords(e: string | undefined): string {
   if (e === undefined || e === "") return "something went wrong.";
-  const typed = /^([A-Za-z]+(?:Exception|Error))(?::|$)/.exec(e);
-  if (typed !== null) return `crashed: ${crashReason(typed[1] ?? "")}.`;
+  const typed = /^([A-Za-z]+(?:Exception|Error))(?::\s*([^]*))?$/.exec(e);
+  if (typed !== null) {
+    const words = crashWords(typed[1] ?? "", typed[2] ?? "");
+    return /[.!?]$/.test(words) ? words : `crashed: ${words}.`;
+  }
   return e;
 }
 

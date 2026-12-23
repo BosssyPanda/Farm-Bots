@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { FixNote } from "@/components/screens/kit/FixNote";
+import { CodeLines, MarkedTokens } from "@/components/screens/kit/CodeClipboard";
 import { applyRun } from "@/lib/game/progress";
 import { catalogRegistry } from "@/lib/game/catalogRegistry";
 import { createEmptySave } from "@/lib/save/schema";
@@ -86,5 +87,21 @@ describe("a reply that only asks is not a run of the player's", () => {
     const result = applyRun(save, catalogRegistry, request, reply, 5, 0);
     expect(result.change).toEqual({ kind: "ignored", reason: "asked" });
     expect(result.save).toBe(save);
+  });
+});
+
+describe("the yellow mark in every place the text is drawn", () => {
+  it("MarkedTokens puts the repaired columns on the yellow class and leaves the rest as it is", () => {
+    const { container } = render(<MarkedTokens text="drone.moveEast();" ranges={[{ col: 7, endCol: 15 }]} />);
+    const marked = container.querySelector("[class*='fixed-word']");
+    expect(marked?.textContent).toBe("moveEast");
+    expect(container.textContent).toBe("drone.moveEast();");
+  });
+
+  it("CodeLines (the view before the editor loads) marks the word and its line", () => {
+    const { container } = render(<CodeLines code={"a();\ndrone.moveEast();"} marked={[]} fixMarks={[{ line: 2, col: 7, endCol: 15 }]} />);
+    expect(container.querySelector("[class*='fixed-word']")?.textContent).toBe("moveEast");
+    expect(container.querySelectorAll("li")[1]?.className).toMatch(/ln-fixed/);
+    expect(container.querySelectorAll("li")[0]?.className).not.toMatch(/ln-fixed/);
   });
 });

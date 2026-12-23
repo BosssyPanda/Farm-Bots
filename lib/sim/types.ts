@@ -10,9 +10,6 @@
  * reconciliation merge (chore/m2-reconcile). Until then this file is the play lane's copy.
  */
 
-import type { StartFrame } from "@/fixtures/engine/first-pass/types";
-
-export type { StartFrame, StartTileState } from "@/fixtures/engine/first-pass/types";
 
 /** The handoff's provenance line, copied verbatim (handoff README, "Provenance line to copy"). */
 export const CONTRACT_PROVENANCE =
@@ -25,7 +22,7 @@ export const HANDOFF_ENGINE_HASH = "6b123dcf32b97d19";
  * Crop names (farmbots.api.Crop), in the order of FarmModel's crop codes (NONE = 0).
  * @unstable Later islands add crops, additively.
  */
-export const CROP_NAMES = ["NONE", "WHEAT", "CORN", "PUMPKIN", "CARROT"] as const;
+export const CROP_NAMES = ["NONE", "WHEAT", "CORN", "PUMPKIN", "CARROT", "SUNFLOWER"] as const;
 export type CropName = (typeof CROP_NAMES)[number];
 
 /** A tile's state after it changed: a `d` entry (Frame.TileState). */
@@ -45,6 +42,20 @@ export type WatchValue = number | boolean | string | null;
 
 /** A tile key: `"x,y"`, such as `"3,0"`. */
 export type TileKey = `${number},${number}`;
+
+/** A start frame's tile: the same fields as {@link TileState} (the pinned first-pass fixture type predates Sunflower). */
+export type StartTileState = TileState;
+
+/** The field before the first action (contract.ts StartFrame): the plot, the drone, the non-empty tiles, the shelf and the ledger. */
+export interface StartFrame {
+  readonly width: number;
+  readonly height: number;
+  readonly x: number;
+  readonly y: number;
+  readonly d: Readonly<Record<TileKey, StartTileState>>;
+  readonly shelf: ReadonlyArray<number> | null;
+  readonly ledger: ReadonlyArray<number> | null;
+}
 
 /** The actions engine 7d4b440 records (core/Frame.java, Frame.Kind). */
 export type KnownFrameAction = "move" | "plant" | "harvest" | "scan" | "end";

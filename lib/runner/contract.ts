@@ -100,11 +100,14 @@ export type RunStatus = EngineStatus | RunnerStatus;
  * - `drill`: a lesson step's run (U2: Tweak, Fix, Write). `objectiveId` carries the step id (`B2.3.1/tweak`), `save` is
  *   null. The engine compares the program with the step's reference on 3 mini-cases and returns the case 0 replay in
  *   `run` plus a verdict (`completes`, `matches-goal`).
+ * - `farm`: one run of the player's own farm (Farm Program on the saved field, 600 ticks, a living world).
+ *   `objectiveId` is `farm`; `save` is {@link FarmRunSave}; the reply's `run.farm` carries the field afterwards and the
+ *   harvest events when the run ended ok (engine/src/farmbots/cli/FarmCommand.java).
  * - `debug`: runs with statement probes and returns a trace (§5.4).
  * @unstable The engine has no debug mode until M2 step 5: a debug request ends infra_error (LocalRunner
  * answers it without starting the engine).
  */
-export type RunMode = "run" | "debug" | "drill";
+export type RunMode = "run" | "debug" | "drill" | "farm";
 
 /**
  * How the files become a program (verify/Wrapper.java). Stable.
@@ -326,6 +329,47 @@ export interface StartFrame {
   readonly ledger: ReadonlyArray<number> | null;
 }
 
+/** One tile of the farm, in the shape of the save's farm group (lib/save/types.ts FarmTile). */
+export interface FarmFieldTile {
+  readonly crop: Exclude<CropName, "NONE"> | null;
+  readonly plantedAt: number;
+  /** Half ticks of growth: 2 for each tick at full speed; ripe at twice the crop's grow ticks. */
+  readonly growth: number;
+  readonly moisture: number;
+}
+
+/** Which bonus rule a harvest earned: corn on (x + y) % 2 == 0, a full ripe pumpkin row, a ripe sunflower strip of the season's length. */
+export type FarmBonus = "checkerboard" | "row" | "strip";
+
+/** One harvested crop; `t` is the farm clock after the harvest. */
+export interface FarmHarvest {
+  readonly t: number;
+  readonly x: number;
+  readonly y: number;
+  readonly crop: Exclude<CropName, "NONE">;
+  readonly bonus: FarmBonus | null;
+}
+
+/** One Packing Press call that made packs. */
+export interface FarmPack {
+  readonly t: number;
+  readonly crops: number;
+  readonly packs: number;
+}
+
+/** run.farm (core/FarmResult.java). Coins are not counted by the engine: lib/game/farmPay.ts adds them up. */
+export interface FarmPart {
+  readonly field: { readonly tick: number; readonly width: number; readonly height: number; readonly tiles: ReadonlyArray<FarmFieldTile> };
+  readonly harvests: ReadonlyArray<FarmHarvest>;
+  readonly packs: ReadonlyArray<FarmPack>;
+}
+
+/** The `save` of a farm request (cli/FarmRequest.java): the saved field and the unlock ids (crop:corn, machine:row-cart, feature:...). */
+export interface FarmRunSave {
+  readonly farm: { readonly tick: number; readonly width: number; readonly height: number; readonly tiles: ReadonlyArray<FarmFieldTile> };
+  readonly unlocks: ReadonlyArray<string>;
+}
+
 /** What M1 step 6 added to handoff 1's RunPart (contract handoff 1b's name); RunPart includes it. Stable. */
 export interface RunPartStart {
   readonly start: StartFrame;
@@ -388,6 +432,11 @@ export interface RunPart {
    * here only so replies recorded before 2026-12-22 still read. Stable (2026-12-22).
    */
   readonly wrongTiles?: ReadonlyArray<WrongTile> | null;
+  /**
+   * Only on a farm run that ended ok (mode `farm`): the field afterwards and one event per harvested crop. Absent on
+   * every other run, and on a farm run that crashed or timed out: then the browser keeps the field as it was. Stable.
+   */
+  readonly farm?: FarmPart;
 }
 
 /** A tile of the visible field that ended wrong: where it is and the crop the goal has there (`NONE`: it should be empty). */
@@ -442,7 +491,7 @@ export interface VisibleCall {
  * @unstable M1 step 9 adds `water` (drone.water()), additively. Replay an unknown action as a plain
  * delta: apply `d` and `w` and put the drone at `x`, `y`.
  */
-export type DroneAction = "move" | "plant" | "harvest" | "scan";
+export type DroneAction = "move" | "plant" | "harvest" | "scan" | "water" | "load" | "pack";
 
 /**
  * What a frame records: a drone action, a shelf or ledger operation (M1 step 6), then `end`. Stable.
@@ -531,7 +580,7 @@ export type Frame = DroneFrame | ShelfFrame | LedgerFrame | EndFrame;
  * client through the content catalog.
  * @unstable Later islands add crops, additively.
  */
-export type CropName = "NONE" | "WHEAT" | "CORN" | "PUMPKIN" | "CARROT";
+export type CropName = "NONE" | "WHEAT" | "CORN" | "PUMPKIN" | "CARROT" | "SUNFLOWER";
 
 /** A tile's state: a `d` entry (Frame.TileState). Stable. */
 export interface TileState {
@@ -853,7 +902,10 @@ export const INFRA_RUNNER = "infra-runner";
 /** The objective id that runs on the free plot: the only id besides the registered ones the run API accepts (M1 step 8). */
 export const FREE_PLOT_ID = "free-plot";
 
-export const RUN_MODES: ReadonlyArray<RunMode> = ["run", "debug", "drill"];
+/** The objectiveId of a farm run (mode `farm`); the reply echoes it. */
+export const FARM_ID = "farm";
+
+export const RUN_MODES: ReadonlyArray<RunMode> = ["run", "debug", "drill", "farm"];
 export const WRAPPERS: ReadonlyArray<Wrapper> = ["strategy-body", "none"];
 export const ENGINE_STATUSES: ReadonlyArray<EngineStatus> = [
   "ok",
@@ -866,7 +918,7 @@ export const ENGINE_STATUSES: ReadonlyArray<EngineStatus> = [
   "infra_error",
 ];
 export const DRONE_ACTIONS: ReadonlyArray<DroneAction> = ["move", "plant", "harvest", "scan"];
-export const CROP_NAMES: ReadonlyArray<CropName> = ["NONE", "WHEAT", "CORN", "PUMPKIN", "CARROT"];
+export const CROP_NAMES: ReadonlyArray<CropName> = ["NONE", "WHEAT", "CORN", "PUMPKIN", "CARROT", "SUNFLOWER"];
 
 const SUBMISSION_KEYS = ["v", "mode", "objectiveId", "wrapper", "files", "save"] as const;
 const FILE_KEYS = ["name", "content"] as const;
@@ -993,10 +1045,14 @@ export function parseRunSubmission(body: unknown): Parsed<RunSubmissionV2> {
   }
   const mode = body.mode;
   if (typeof mode !== "string" || !(RUN_MODES as ReadonlyArray<string>).includes(mode)) {
-    return refuse(`mode must be "run", "debug" or "drill", not ${echo(mode)}`);
+    return refuse(`mode must be "run", "debug", "drill" or "farm", not ${echo(mode)}`);
   }
   const objectiveId = body.objectiveId;
-  if (mode === "drill") {
+  if (mode === "farm") {
+    if (objectiveId !== FARM_ID) {
+      return refuse(`a farm request's objectiveId must be "${FARM_ID}"`);
+    }
+  } else if (mode === "drill") {
     if (typeof objectiveId !== "string" || objectiveId.length > MAX_STEP_ID_CHARS || !STEP_ID_PATTERN.test(objectiveId)) {
       return refuse(`a drill's objectiveId must be a step id such as B2.3.1/tweak, at most ${MAX_STEP_ID_CHARS} characters`);
     }
@@ -1014,6 +1070,9 @@ export function parseRunSubmission(body: unknown): Parsed<RunSubmissionV2> {
   const save = body.save;
   if (save !== null && !isRecord(save)) {
     return refuse("save must be an object or null");
+  }
+  if (mode === "farm" && save === null) {
+    return refuse("a farm request carries save: the farm and the unlocks");
   }
   if (mode === "drill" && save !== null) {
     return refuse("a drill carries save: null (a step run never reads the save)");
@@ -1270,7 +1329,7 @@ function checkFrames(value: unknown, path: string, start: StartFrame, ticks: num
     if (!isRecord(entry)) {
       shape(where, "is not an object");
     }
-    const action = oneOf(entry.a, `${where}.a`, ["move", "plant", "harvest", "scan", "compare", "swap", "probe", "end"] as const);
+    const action = oneOf(entry.a, `${where}.a`, ["move", "plant", "harvest", "scan", "water", "load", "pack", "compare", "swap", "probe", "end"] as const);
     const extra = action === "compare" || action === "swap" ? ["i", "j"] : action === "probe" ? ["i"] : action === "end" ? ["shelf"] : [];
     const frame = record(entry, where, [...FRAME_KEYS, ...extra]);
     const t = integer(frame.t, `${where}.t`, previous, ticks);
@@ -1322,7 +1381,7 @@ function checkRuntimeError(value: unknown, path: string): RuntimeError | null {
 }
 
 function checkRunPart(value: unknown, path: string): RunPart {
-  const part = record(value, path, RUN_KEYS, ["wrongTiles"]);
+  const part = record(value, path, RUN_KEYS, ["wrongTiles", "farm"]);
   const start = checkStart(part.start, `${path}.start`);
   const tickLimit = integer(part.tickLimit, `${path}.tickLimit`, 1);
   const ticks = integer(part.ticks, `${path}.ticks`, 0, tickLimit);
@@ -1339,7 +1398,63 @@ function checkRunPart(value: unknown, path: string): RunPart {
   integer(part.watchNamesDropped, `${path}.watchNamesDropped`, 0, MAX_WATCH_NAMES_DROPPED);
   checkVisibleCall(part.call, `${path}.call`);
   checkWrongTiles(part.wrongTiles, `${path}.wrongTiles`, start);
+  if (hasOwn(part, "farm")) {
+    checkFarm(part.farm, `${path}.farm`);
+  }
   return part as unknown as RunPart;
+}
+
+const FARM_PART_KEYS = ["field", "harvests", "packs"] as const;
+const FARM_FIELD_KEYS = ["tick", "width", "height", "tiles"] as const;
+const FARM_TILE_KEYS = ["crop", "plantedAt", "growth", "moisture"] as const;
+const FARM_HARVEST_KEYS = ["t", "x", "y", "crop", "bonus"] as const;
+const FARM_PACK_KEYS = ["t", "crops", "packs"] as const;
+const FARM_BONUSES = ["checkerboard", "row", "strip"] as const;
+const FARM_MAX_EVENTS = 1_000;
+
+function checkFarm(value: unknown, path: string): void {
+  const farm = record(value, path, FARM_PART_KEYS);
+  const field = record(farm.field, `${path}.field`, FARM_FIELD_KEYS);
+  integer(field.tick, `${path}.field.tick`);
+  const width = integer(field.width, `${path}.field.width`, 1);
+  const height = integer(field.height, `${path}.field.height`, 1);
+  const tiles = array(field.tiles, `${path}.field.tiles`);
+  if (tiles.length !== width * height) {
+    shape(`${path}.field.tiles`, "is not width x height tiles");
+  }
+  tiles.forEach((entry, index) => {
+    const where = `${path}.field.tiles[${index}]`;
+    const tile = record(entry, where, FARM_TILE_KEYS);
+    if (tile.crop !== null) {
+      const crop = oneOf(tile.crop, `${where}.crop`, CROP_NAMES);
+      if (crop === "NONE") {
+        shape(`${where}.crop`, "is NONE: an empty tile has crop null");
+      }
+    }
+    integer(tile.plantedAt, `${where}.plantedAt`, Number.MIN_SAFE_INTEGER);
+    integer(tile.growth, `${where}.growth`);
+    integer(tile.moisture, `${where}.moisture`, 0, 100);
+  });
+  array(farm.harvests, `${path}.harvests`, FARM_MAX_EVENTS).forEach((entry, index) => {
+    const where = `${path}.harvests[${index}]`;
+    const harvest = record(entry, where, FARM_HARVEST_KEYS);
+    integer(harvest.t, `${where}.t`);
+    integer(harvest.x, `${where}.x`, 0, width - 1);
+    integer(harvest.y, `${where}.y`, 0, height - 1);
+    if (oneOf(harvest.crop, `${where}.crop`, CROP_NAMES) === "NONE") {
+      shape(`${where}.crop`, "is NONE");
+    }
+    if (harvest.bonus !== null) {
+      oneOf(harvest.bonus, `${where}.bonus`, FARM_BONUSES);
+    }
+  });
+  array(farm.packs, `${path}.packs`, FARM_MAX_EVENTS).forEach((entry, index) => {
+    const where = `${path}.packs[${index}]`;
+    const pack = record(entry, where, FARM_PACK_KEYS);
+    integer(pack.t, `${where}.t`);
+    integer(pack.crops, `${where}.crops`);
+    integer(pack.packs, `${where}.packs`);
+  });
 }
 
 function checkOps(value: unknown, path: string): void {

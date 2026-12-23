@@ -18,6 +18,8 @@ export const CROP_SHAPES: Readonly<Record<GrowingCrop, CropShape>> = Object.free
   CORN: { height: 1.3, color: WORLD_COLORS.corn },
   PUMPKIN: { height: 0.6, color: WORLD_COLORS.pumpkin },
   CARROT: { height: 0.4, color: WORLD_COLORS.carrot },
+  // Stand-in shape and colour: the Sunflower's look is the founder's call and not decided yet.
+  SUNFLOWER: { height: 1.0, color: WORLD_COLORS.corn },
 });
 
 const RADIAL_SEGMENTS = 8;
@@ -28,6 +30,7 @@ const BUILDERS: Readonly<Record<GrowingCrop, () => BufferGeometry>> = {
   CORN: () => new CylinderGeometry(0.14, 0.14, CROP_SHAPES.CORN.height, RADIAL_SEGMENTS),
   PUMPKIN: () => new SphereGeometry(CROP_SHAPES.PUMPKIN.height / 2, PUMPKIN_SEGMENTS.width, PUMPKIN_SEGMENTS.height),
   CARROT: () => new ConeGeometry(0.16, CROP_SHAPES.CARROT.height, RADIAL_SEGMENTS),
+  SUNFLOWER: () => new CylinderGeometry(0.1, 0.1, CROP_SHAPES.SUNFLOWER.height, RADIAL_SEGMENTS),
 };
 
 /** The crop's ripe shape, base at y = 0. The caller owns (and disposes) the geometry. */

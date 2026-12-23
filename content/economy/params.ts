@@ -103,6 +103,20 @@ export const FARM_PAY_REDUCED_PERCENT = 25;
 /** The first harvest of each crop pays this once (brief 5.1). */
 export const FIRST_HARVEST_BONUS = 25;
 
+/**
+ * Coins per harvested crop (brief 4.2 and 5.1). Only the five Home Farm crops are in the engine so far; the other five
+ * (Berry, Petal, Melon, Clover, Gourd: 5, 7, 12, 1, 15) arrive with their islands.
+ */
+export const CROP_VALUE: Readonly<Record<string, number>> = { WHEAT: 2, CARROT: 3, CORN: 4, SUNFLOWER: 6, PUMPKIN: 8 };
+/** Corn harvested on a tile where (x + y) % 2 == 0 pays this many times its value (brief 5.1: 4 becomes 8). */
+export const CHECKERBOARD_MULTIPLIER = 2;
+/** A full row of ripe pumpkins pays this on top, once per row (brief 5.1). */
+export const ROW_BONUS = 20;
+/** A strip of ripe sunflowers exactly the season's length pays this on top, once per strip (brief 4.2, U-K05). */
+export const STRIP_BONUS = 10;
+/** The Packing Press pays this for each full pack of 6 (brief 4.3, U-M04). */
+export const PACK_COINS = 5;
+
 // ---- Islands (brief 4.5, D1, D10) -------------------------------------------------------------------
 
 /** The island open from the start (brief 4.5, U-I01). */

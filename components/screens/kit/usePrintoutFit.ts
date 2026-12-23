@@ -2,10 +2,12 @@
 
 import { useLayoutEffect, useState, type RefObject } from "react";
 
-/** DRAFT sizes from brief-kit-notpassed.md: 16 px under the strip, 12 px to the Run plank, body at least 72 px (3 printed rows), header 28 px, torn edge 8 px. */
+/** DRAFT sizes from brief-kit-notpassed.md: 16 px under the strip, 12 px to the Run plank, body at least 74 px (3 printed rows), header 28 px, torn edge 8 px. */
 const WINDOW_GAP_PX = 16;
 const PLANK_GAP_PX = 12;
-const MIN_BODY_PX = 72;
+const MIN_BODY_PX = 74;
+/** 5 printed rows: the reason why a run was not right shows whole, and the clipboard over it gives way. */
+const READ_BODY_PX = 114;
 const HEADER_PX = 28;
 const TORN_EDGE_PX = 8;
 /** A result slip asks for its head and this many rows (measured, so it follows the text size). */
@@ -53,7 +55,7 @@ function appliedOffsetY(element: HTMLElement): number {
 
 /**
  * Fits the printout strip under the clipboard: it ends at least 16 px above the window's bottom (and clear of the Run plank and of
- * "Step by step" when they share columns), its body scrolls inside what is left (never under 72 px), and when even that does not fit the
+ * "Step by step" when they share columns), its body scrolls inside what is left (never under 74 px), and when even that does not fit the
  * clipboard rides up and, once it is under the signs, gets shorter. Measures the DOM; presentational pieces stay unaware.
  *
  * Geometry is read back to the un-shifted layout from the transform actually applied, so a measurement taken
@@ -75,7 +77,7 @@ export function usePrintoutFit(stackRef: RefObject<HTMLDivElement | null>, prese
       const limit = Math.min(window.innerHeight - WINDOW_GAP_PX, topUnder(stripRect, root?.querySelector('[data-kit-part="run"]')), topUnder(stripRect, document.querySelector(STEP_BUTTON)));
       const body = strip.querySelector<HTMLElement>('[data-kit="rules"]');
       const minBody = strip.hasAttribute("data-slip") && body !== null ? Math.max(MIN_BODY_PX, slipMinBody(body) ?? 0) : MIN_BODY_PX;
-      const natural = expanded && body !== null ? Math.min(minBody, body.scrollHeight) : 0;
+      const natural = expanded && body !== null ? Math.min(Math.max(minBody, READ_BODY_PX), body.scrollHeight) : 0;
       const stackTop = stack.getBoundingClientRect().top - applied;
       const wanted = Math.max(0, Math.ceil(top + HEADER_PX + natural + TORN_EDGE_PX - limit));
       const shift = Math.min(wanted, Math.max(0, Math.floor(stackTop - HUD_BOTTOM_PX)));

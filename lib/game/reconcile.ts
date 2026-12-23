@@ -10,6 +10,7 @@
 
 import { EXTRA_CHALLENGE_XP, GATE_CHALLENGE_XP, MASTERY_XP } from "@/content/economy/params";
 import type { Save } from "@/lib/save/types";
+import { noteCleanPasses } from "./gold";
 import { openIslands } from "./islands";
 import { type ConceptRegistry, isGateChallenge } from "./registry";
 import { markTestOut } from "./steps";
@@ -42,6 +43,7 @@ export function reconcile(save: Save, registry: ConceptRegistry, now: number, al
       next = addOwedXp(next, `mastery:${concept}`, MASTERY_XP);
     }
   }
+  next = noteCleanPasses(next, registry);
   next = openIslands(next, registry, now).save;
   const missing = registry.islands.map((island) => island.id).filter((id) => alwaysOpen.includes(id) && !next.unlocks.islands.includes(id));
   if (missing.length > 0) next = { ...next, unlocks: { ...next.unlocks, islands: [...next.unlocks.islands, ...missing] } };

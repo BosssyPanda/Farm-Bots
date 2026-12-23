@@ -42,7 +42,7 @@ import { useScreenKeys } from "@/lib/ui/kit/useScreenKeys";
 import { draftOf, keepDraft } from "@/lib/ui/kit/stepDrafts";
 import { useMotionPolicy } from "@/lib/ui/motionPolicy";
 import type { ResultsExtras } from "@/components/screens/kit/ResultsSheet";
-import { dayKey } from "@/lib/game/clock";
+import { todayKey } from "@/lib/ui/practice/today";
 import { goldMissing, goldState } from "@/lib/game/gold";
 import { usePracticeStore } from "@/lib/stores/practice";
 import { practiceContentOf } from "@/lib/ui/practice/content";
@@ -214,7 +214,6 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
   useSqlInsets(root, fold.folded);
   usePublishFieldView(id);
   const gate = saveGate(useSaveSnapshot());
-  const [today] = useState(() => dayKey(Date.now(), -new Date().getTimezoneOffset()));
   const bar = topBar(gate.kind === "ready" ? gate.save : null);
   // The topic's "Bossy explains" card: by itself before the first step while it is not done, and whenever the Lesson button is pressed.
   const card = useExplainCard(concept);
@@ -419,12 +418,13 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
       const values = repairedValues ?? work.values;
       const states = step.blanks.map((blank, i): BlankState => (blank.accepted.some((form) => form.toLowerCase() === (values[i] ?? "").trim().toLowerCase()) ? "ok" : "bad"));
       const wrong = states.flatMap((state, i) => (state === "ok" ? [] : [{ kind: "bad" as const, text: blankLine(i + 1, (values[i] ?? "").trim(), step.blanks[i]?.otherwise ?? "") }]));
+      practice?.onWrong();
       patch({ busy: false, runs: work.runs + 1, states, fixes, ask, lines: [...notes, ...(wrong.length > 0 ? wrong : [{ kind: "bad" as const, text: message }])] });
       return;
     }
     const miss: readonly ResultLine[] = [{ kind: "bad", text: message }];
     patch({ busy: false, runs: work.runs + 1, fixes, ask, lines: miss, notRightLines: challenge !== null ? miss : null });
-  }, [asked, goal, setText, board, bump, challenge, database, getKit, mode, patch, pay, queryNow, step, work.runs, work.values, wrongs]);
+  }, [asked, goal, setText, board, bump, challenge, database, getKit, mode, patch, pay, practice, queryNow, step, work.runs, work.values, wrongs]);
 
   // A press on one of the 2 words puts it in (the blank, or the typed query) and grades at once; the text is in before the grade reads it.
   const blankKind = step !== null && (step.kind === "fill" || step.kind === "tweak");
@@ -482,13 +482,14 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
           patch({ busy: false, solved: true, runs: work.runs + 1, lines: [{ kind: "ok", text: predictRightLine(choice.text), xp }] });
         });
       } else {
+        practice?.onWrong();
         patch({ picked: null, struck: [...work.struck, work.picked], lines: [...work.lines, { kind: "bad", text: `${choice.text} ${choice.slip ?? ""}`.trim() }], runs: work.runs + 1 });
       }
       return;
     }
     if (step !== null && step.kind === "fill") return void grade();
     if (graded) void grade();
-  }, [advance, board.ready, challenge, graded, grade, pay, patch, showTruth, step, work]);
+  }, [advance, board.ready, challenge, graded, grade, pay, patch, practice, showTruth, step, work]);
 
   const showMeChallenge = useCallback((): void => {
     if (challenge === null) return;
@@ -702,7 +703,7 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
   const goldExtras = useMemo((): ResultsExtras | null => {
     if (challenge === null || gate.kind !== "ready") return null;
     const questions = practiceContentOf(catalogRegistry).practiceOf(concept);
-    const state = goldState(gate.save, concept, today);
+    const state = goldState(gate.save, concept, todayKey());
     if (questions.length !== 2 || (state !== "ready" && state !== "tomorrow")) return null;
     return {
       best: null,
@@ -717,7 +718,7 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
         },
       },
     };
-  }, [challenge, gate, concept, today]);
+  }, [challenge, gate, concept]);
 
   const objective = {
     objective: goal,

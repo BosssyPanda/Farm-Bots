@@ -10,6 +10,8 @@ export interface PracticeMode {
   readonly closing: boolean;
   /** The question was answered right: records it and pays the card; returns the XP paid. `rightFirstTry`: no wrong answer before. */
   onAnswered(rightFirstTry: boolean): number;
+  /** The first wrong try of this question: written to the save at once (a gold question waits for tomorrow, a schedule card comes back later). */
+  onWrong(): void;
   /** To the next question, or to the closing line after the last. */
   onNext(): void;
   /** The closing line's plank: the practice is over, the player goes back to where they came from. */

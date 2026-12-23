@@ -456,6 +456,7 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
         rightAnswer(solvedOnTry(active.wrongChecks), (xp) => patch({ solved: true, lines: [{ kind: "ok", text: predictRightLine(choice.text), xp }] }), tileOfAnswer(step, choice.text));
       } else {
         breakRow();
+        practice?.onWrong();
         patch({ picked: null, struck: [...active.struck, picked], wrongChecks: active.wrongChecks + 1, lines: [...active.lines, { kind: "bad", lead: choice.text, text: choice.slip ?? "" }] });
       }
       return;
@@ -484,6 +485,7 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
       } else {
         const wrong = result.blanks.flatMap((blank, i) => (blank.right || blank.line === null ? [] : [{ kind: "bad" as const, text: blankLine(i + 1, blank.typed, blank.line) }]));
         breakRow();
+        practice?.onWrong();
         patch({ states, wrongChecks: active.wrongChecks + 1, lines: wrong });
         const badFile = fileOfBlank(step.files, result.blanks.findIndex((blank) => !blank.right));
         if (badFile !== null) setChosenTab({ stepId: step.id, name: badFile });

@@ -43,8 +43,8 @@ describe("when a crate comes", () => {
     expect(cratesState(withLessons(fresh(), 19), registry).earned).toBe(1);
     expect(cratesState(withLessons(fresh(), 20), registry).earned).toBe(2);
   });
-  it("does not count a lesson that was skipped by a test (its steps paid nothing)", () => {
-    expect(lessonsDone(withLessons(fresh(), 10, 3), registry)).toBe(7);
+  it("counts a lesson passed by test too: a pass finishes the lesson (the owner)", () => {
+    expect(lessonsDone(withLessons(fresh(), 10, 3), registry)).toBe(10);
   });
   it("is 11 in the whole game, however many lessons", () => {
     expect(CRATE_COUNT).toBe(11);

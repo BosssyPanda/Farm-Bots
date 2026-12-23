@@ -10,10 +10,9 @@ import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, type ReactElement } from "react";
 import { LessonStepScreen } from "@/components/screens/lesson/LessonStepScreen";
-import { dayKey } from "@/lib/game/clock";
-import { recordReviewCard } from "@/lib/game/daily";
-import { answerGold } from "@/lib/game/gold";
-import { answerCard } from "@/lib/game/practice";
+import { applyPracticeAnswer } from "@/lib/game/practiceAnswer";
+import { todayKey } from "@/lib/ui/practice/today";
+import { useEndOnLeave } from "@/lib/ui/practice/useEndOnLeave";
 import { usePracticeStore } from "@/lib/stores/practice";
 import { islandOfConcept, practiceContentOf } from "@/lib/ui/practice/content";
 import { loadPracticeLesson } from "@/lib/ui/practice/loadLesson";
@@ -35,6 +34,8 @@ export interface PracticeScreenProps {
 
 /** The questions already answered in this page (practice id and place), so a question pays its card once. */
 const ANSWERED = new Set<string>();
+/** The questions whose first wrong try was written already (the same question is not marked twice). */
+const WRONG = new Set<string>();
 
 interface Loaded {
   readonly key: string;
@@ -46,6 +47,7 @@ export function PracticeScreen({ island }: PracticeScreenProps): ReactElement | 
   const next = usePracticeStore((state) => state.next);
   const end = usePracticeStore((state) => state.end);
   const getKit = useRunKitGetter();
+  useEndOnLeave();
   const router = useRouter();
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [failure, setFailure] = useState<Error | null>(null);
@@ -83,17 +85,21 @@ export function PracticeScreen({ island }: PracticeScreenProps): ReactElement | 
         const kit = getKit();
         const now = Date.now();
         const offset = -new Date(now).getTimezoneOffset();
-        const today = dayKey(now, offset);
         let xp = 0;
         kit.saveStore.update((save) => {
-          const paid = recordReviewCard(save, kit.registry, now, offset);
-          xp = paid.ok ? paid.value.xp : 0;
-          const answered = answerCard(paid.ok ? paid.value.save : save, practiceContentOf(kit.registry), card, rightFirstTry, today);
-          // Ordinary practice counts for the gold stamp too: a right question after a clean pass (lib/game/gold.ts).
-          if (card.kind === "step") return answered;
-          return answerGold(answered, card.concept, card.kind, rightFirstTry, today, now, offset).save;
+          const answered = applyPracticeAnswer(save, practiceContentOf(kit.registry), card, rightFirstTry, run.gold !== undefined, todayKey(now), now, offset);
+          xp = answered.xp;
+          return answered.save;
         });
         return xp;
+      },
+      onWrong: () => {
+        const once = `${run.id}:${key}`;
+        if (WRONG.has(once) || ANSWERED.has(once)) return;
+        WRONG.add(once);
+        const kit = getKit();
+        const now = Date.now();
+        kit.saveStore.update((save) => applyPracticeAnswer(save, practiceContentOf(kit.registry), card, false, run.gold !== undefined, todayKey(now), now, -new Date(now).getTimezoneOffset(), true).save);
       },
       onNext: next,
       onEnd: () => {

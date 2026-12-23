@@ -19,6 +19,8 @@ const TAN_HALF_FOV = Math.tan(15 * DEG);
 const HEIGHT_PER_SPAN = 0.74;
 /** What the signs at the bottom cover, in px (the brief: about 190). */
 export const SIGN_AREA_PX = 190;
+/** The top band of the window that stays sky for the daily goal's arc, sun and sign (components/world/mapfly/dailySun.ts): islands are framed below it. */
+export const SKY_BAND_PX = 110;
 
 /** The island's close view: its hero view's target and angles, at the distance where the land fills the window's width (and its height fits above the signs). */
 export function closeOrbit(hero: RigPose, viewW: number, viewH: number): Orbit {
@@ -26,7 +28,7 @@ export function closeOrbit(hero: RigPose, viewW: number, viewH: number): Orbit {
   const span = Math.max(hero.span ?? 48, MIN_SPAN);
   const aspect = viewW / Math.max(1, viewH);
   const byWidth = span / (2 * TAN_HALF_FOV * aspect * LAND_FILL);
-  const free = Math.max(0.5, (viewH - SIGN_AREA_PX) / viewH);
+  const free = Math.max(0.5, (viewH - SIGN_AREA_PX - SKY_BAND_PX) / viewH);
   const byHeight = (span * HEIGHT_PER_SPAN) / (2 * TAN_HALF_FOV * free);
   return { tx: hero.tx, ty: hero.ty, tz: hero.tz, distance: Math.max(byWidth, byHeight), azimuth: hero.azimuth, elevation: clamp(hero.elevation, MAP_ELEVATION.min, MAP_ELEVATION.max) };
 }

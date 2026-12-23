@@ -17,6 +17,7 @@ import { useMotionPolicy } from "@/lib/ui/motionPolicy";
 import { cx } from "@/lib/ui/cx";
 import { WorldView } from "../WorldView";
 import { ArrowPlank } from "./ArrowPlank";
+import { DailySunSign } from "./DailySunSign";
 import { islandLinkName } from "./copy";
 import { IslandRow } from "./IslandRow";
 import { IslandSign, usePlayIsland } from "./IslandSign";
@@ -117,6 +118,7 @@ export function WorldMapScreen({ islands, suggested, ready = true }: WorldMapScr
   return (
     <WorldView>
       <div ref={layer} className={cx(kitFontVariable, styles.layer)} data-map-layer data-phase={phase}>
+        <DailySunSign />
         {back && (
           <ArrowPlank
             way={-1}

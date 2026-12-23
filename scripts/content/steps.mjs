@@ -150,9 +150,9 @@ export function isCommentOrBlank(line) {
   return text === "" || text.startsWith("//") || text.startsWith("/*") || text.startsWith("*");
 }
 
-/** The lines of text that hold code, for a Write edit's line cap. */
+/** The lines of text that hold code, for a Write edit's line cap (a lone { or } does not count; mirrors Splice.codeLines). */
 export function codeLines(text) {
-  return text.split("\n").filter((line) => !isCommentOrBlank(line));
+  return text.split("\n").filter((line) => !isCommentOrBlank(line) && !/^[\s{}]*$/.test(line));
 }
 
 // ---------------------------------------------------------------------------------------------------

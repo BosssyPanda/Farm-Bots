@@ -61,6 +61,11 @@ final class RepairerTests {
             equal("while (drone.x() < 3) {\n    drone.moveEast();\n}", fixed("while (drone.x() < 3) {\n    drone.moveEast();"));
             untouched("while (drone.x() < 3) {\ndrone.moveEast();");
         });
+        kit.test("repairer: only the capital letters wrong: that is the word, with no question about a word near it", () -> {
+            equal("drone.moveEast();", fixed("drone.moveeast();"));
+            equal("drone.moveNorth();", fixed("drone.MoveNorth();"));
+            equal("int sumX = 1;\nint sumXY = 2;\nsumXY = sumXY + sumX;", fixed("int sumX = 1;\nint sumXY = 2;\nsumXy = sumXY + sumX;"));
+        });
         kit.test("repairer: 2 words that fit equally ask, in the typed text's positions", () -> {
             Repairer.Result result = repair("drone.moveEst();", Repairer.Context.NONE);
             check(result != null && result.ask() != null, "an ask");

@@ -236,6 +236,8 @@ final class StepTests {
             }
             equal(2, Splice.codeLines("a\n// b\n\n/* c */\n* d\n x\n"), "code lines");
             equal(0, Splice.codeLines(""), "an empty edit has none");
+            equal(2, Splice.codeLines("while (open) {\n    next();\n}\n"), "a } on its own line is style, not code");
+            equal(3, Splice.codeLines("if (a)\n{\n    b();\n}\nelse {\n}\n"), "nor is a {");
             StepDef def = StepDef.parse(StepFixtures.tweak());
             check(Splice.sameFiles(def, List.of(new SourceFile("Strategy.java", ""))), "the scaffold's names");
             check(!Splice.sameFiles(def, List.of(new SourceFile("Other.java", ""))), "another name");

@@ -18,6 +18,7 @@
  * The stamp speaks for the shown test alone: with both values known, PASSED when Returned equals Expected, else NOT YET
  * (hidden tests that failed do not show here; the clipboard says them). Without a value to compare it follows the run's verdict.
  */
+import { plainNumbers } from "@/lib/client/plainNumbers";
 import { runNote } from "@/lib/client/runNote";
 import type { ChallengeVisibleCall } from "@/lib/ui/challenges";
 import type { RunDone, VisibleCall } from "@/lib/ui/runTypes";
@@ -66,8 +67,8 @@ export interface BoardInputs {
 
 /** The method line: the visible call's method and its parameter names, as Java. */
 const methodLine = (call: ChallengeVisibleCall): string => `${call.method}(${call.params.join(", ")})`;
-const javaCall = (call: VisibleCall): string => `${call.method}(${call.args.join(", ")})`;
-const literal = (text: string): BoardValue => ({ kind: "literal", text });
+const javaCall = (call: VisibleCall): string => plainNumbers(`${call.method}(${call.args.join(", ")})`);
+const literal = (text: string): BoardValue => ({ kind: "literal", text: plainNumbers(text) });
 const NOTHING: BoardValue = { kind: "nothing" };
 const PENDING: BoardValue = { kind: "pending" };
 

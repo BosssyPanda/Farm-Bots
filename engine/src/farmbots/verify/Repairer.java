@@ -540,6 +540,11 @@ public final class Repairer {
         }
         order.sort(Comparator.comparingDouble(i -> worked.get(i).cost()));
         int top = order.get(0);
+        // Only the capital letters are wrong (moveeast, sumXy): that is the word, whatever else is near.
+        String now = state.texts().get(slot.file()).substring(slot.start(), slot.end());
+        if (worked.get(top).word().equalsIgnoreCase(now) && worked.stream().filter(candidate -> candidate.word().equalsIgnoreCase(now)).count() == 1) {
+            return prefix(worked.get(top), outcomes.get(top));
+        }
         boolean sole = worked.size() == 1;
         boolean tie = !sole && worked.get(order.get(1)).cost() - worked.get(top).cost() <= HALF;
         int twin = sole ? -1 : twinOf(worked, order, top);

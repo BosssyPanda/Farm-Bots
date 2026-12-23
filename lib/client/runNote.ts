@@ -14,6 +14,7 @@ import {
 } from "@/lib/runner/contract";
 import { SOLUTION_UNLOCK_FAILS } from "@/lib/save/types";
 import { codeInNoteLine, JAVA_NOTE } from "./codeInNote";
+import { plainNumbers } from "./plainNumbers";
 import { slipRules } from "./slipRules";
 
 export type NotYetReason =
@@ -519,7 +520,7 @@ function okNote(response: RunResponseV2, options: RunNoteOptions): RunNote {
   if (goal !== undefined) {
     const stopped = completes !== undefined && !completes.passed ? completes : goal;
     if (!stopped.passed && stopped.message.length > 0) {
-      return notYet("checks-failed", stopped.message);
+      return notYet("checks-failed", plainNumbers(stopped.message));
     }
   }
   if (verdict.cases.passed >= verdict.cases.total) {
@@ -631,7 +632,7 @@ function noteOf(response: RunResponseV2, options: RunNoteOptions): RunNote {
       // run null: the limit struck before the player's program began. That is not their loop: the same words as any server trouble.
       return response.run === null
         ? notYet("server-error", "Something went wrong on our side. Run again")
-        : notYet("time-limit", "The code took too long. A loop may never end");
+        : notYet("time-limit", "The code took too long. A loop may never end, or run far too often");
     case "memory_limit":
       return notYet("memory-limit", "The code used too much memory");
     case "objective_locked":

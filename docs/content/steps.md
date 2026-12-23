@@ -95,7 +95,7 @@ The reference file carries the same markers around its answer. Outside the marke
 | `hints` | tweak 1, fix 3, write 3; each at most 40 words; each blank is exactly 8 underscores (`________`). Tweak's one hint follows STYLE section 7's hint 1 rule: what to look at, no answer |
 | `symptom` | fix only, required: what the player sees going wrong now, in plain words (at most 40 words); never the fix or the faulty line. A Fix's goal states what right looks like; the symptom states what goes wrong |
 | `bugLines` | fix only, required: the scaffold's line numbers the reference changes, 1 to 3 of them, equal to the real line diff. Use one file in a fix step |
-| `maxLines` | write only, optional: 1 to 3 (default 3). Comment-only and blank lines do not count |
+| `maxLines` | write only, optional: 1 to 3 (default 3). Comment-only and blank lines and a lone `{` or `}` do not count |
 | `features` | extra Java feature ids the step may use (such as `java.arraylist`) beyond the default |
 | `compare.ops` | `equal` (the default), `atMost` or `ignore`: how counted operations (compares, swaps, probes) are compared |
 | `compare.position`, `compare.ticks` | `true` to also require the same final drone position, or the same tick count |

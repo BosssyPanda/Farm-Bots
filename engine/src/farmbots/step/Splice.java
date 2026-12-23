@@ -11,7 +11,7 @@ import java.util.regex.Pattern;
  * javac sees it. The scaffold's edit region is {@code prefix + edit + suffix}: the submitted file must start with the
  * prefix and end with the suffix, every other file must equal the scaffold, and what lies between is the player's
  * edit. A Tweak's edit is one Java token; a Write's edit holds at most the step's cap of code lines (blank and
- * comment-only lines do not count); a Fix has no region and no check beyond its file names. A refusal is a
+ * comment-only lines and a lone { or } do not count); a Fix has no region and no check beyond its file names. A refusal is a
  * gate_error with a code of its own, placed in the player's own line numbers.
  */
 public final class Splice {
@@ -24,6 +24,8 @@ public final class Splice {
      * one run of sign characters such as =>, = or | (javac then says what it makes of it). Mirrors scripts/content/steps.mjs isSingleToken.
      */
     private static final Pattern SINGLE_TOKEN = Pattern.compile("(-\\s*)?\\d+(\\.\\d+)?[LlDd]?|[A-Za-z_$][\\w$]*|[+\\-*/%<>!=|&^~]+");
+
+    private static final Pattern BRACES = Pattern.compile("[\\s{}]*");
 
     private Splice() {
     }
@@ -53,11 +55,11 @@ public final class Splice {
         return text.isEmpty() || text.startsWith("//") || text.startsWith("/*") || text.startsWith("*");
     }
 
-    /** The number of lines of text that hold code. */
+    /** The number of lines of text that hold code; a line of its own for a { or } is a matter of style and does not count. */
     public static int codeLines(String text) {
         int count = 0;
         for (String line : text.split("\n", -1)) {
-            if (!isCommentOrBlank(line)) {
+            if (!isCommentOrBlank(line) && !BRACES.matcher(line).matches()) {
                 count++;
             }
         }

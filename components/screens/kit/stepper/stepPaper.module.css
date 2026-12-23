@@ -52,3 +52,12 @@
 /* Motion turned down: the tags only change, nothing hops (the in-game Reduce setting, or the OS setting) */
 .still .tag[data-pop='true'] { animation: none; }
 @media (prefers-reduced-motion: reduce) { .tag[data-pop='true'] { animation: none; } .key:active:not([aria-disabled='true']) { transform: none; } }
+
+/* A low window: the paper slims down so the strip stays whole (StepPaper.tsx fit) */
+.paper[data-compact='true'] .shelf { height: 80px; padding-top: 6px; }
+.paper[data-compact='true'] .tags { height: 64px; padding-top: 4px; }
+.paper[data-compact='true'] .rest { display: none; }
+.paper[data-compact='true'] .sentence { padding-top: 6px; height: calc(24px * var(--ts) * 2 + 6px); font-size: calc(17px * var(--ts)); line-height: calc(24px * var(--ts)); }
+.paper[data-compact='true'] .key { height: 48px; }
+.paper[data-compact='true'] .close { height: 40px; width: 40px; }
+.paper[data-compact='true'] .strip { padding: 6px; }

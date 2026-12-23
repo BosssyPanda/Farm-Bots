@@ -113,11 +113,20 @@ export default function StepPaper(): ReactElement | null {
     const scroller = host?.parentElement ?? null;
     const box = area.current;
     if (host === null || scroller === null || box === null) return undefined;
-    const fit = (): void => {
+    const measure = (): number => {
       host.style.setProperty("--code-max", "4000px");
       const natural = box.offsetHeight;
       const over = scroller.scrollHeight - scroller.clientHeight;
       host.style.setProperty("--code-max", over > 0 ? `${Math.max(60, natural - over)}px` : "4000px");
+      return over > 0 ? over - (natural - 60) : 0;
+    };
+    const fit = (): void => {
+      delete host.dataset.compact;
+      // Still too tall with the smallest code window (a low window): the compact paper drops the row of other values and slims the strip.
+      if (measure() > 0) {
+        host.dataset.compact = "true";
+        measure();
+      }
     };
     fit();
     window.addEventListener("resize", fit);

@@ -22,6 +22,8 @@ export function shortMethod(method: string): string {
 const PLANT = /\.plant\s*\(\s*(?:Crop\.)?(\w+)/;
 const MOVE = /\.move(\w+)\s*\(/;
 const HARVEST = /\.harvest\s*\(/;
+const REST = /\.rest\s*\(/;
+const WATER = /\.water\s*\(/;
 const SCAN = /\.scan\s*\(/;
 const LOOP_LINE = /^\s*(?:\}\s*)?(?:for|while|do)\b/;
 
@@ -31,6 +33,8 @@ function answerWords(q: string, a: string): string | null {
   if (move !== null) return `Bossy moves 1 tile ${(move[1] ?? "").toLowerCase()}.`;
   const plant = PLANT.exec(q);
   if (plant !== null) return `Bossy plants ${(plant[1] ?? "").toLowerCase()}.`;
+  if (REST.test(q)) return "Bossy waits a moment.";
+  if (WATER.test(q)) return "Bossy waters the tile.";
   if (HARVEST.test(q)) {
     // Said from the line alone (a statement carries no answer), the sentence cannot know what came back: it claims nothing.
     if (a === "" || a === "void") return "Bossy tries to harvest here.";

@@ -62,7 +62,7 @@ In write mode a `.sql` file may hold several statements (end each with a semicol
 How a grade works: the reference and the player's statements each run on their own copy of the 4 databases. Then the end states are compared:
 
 - the same tables and the same views, by name (upper and lower case do not matter);
-- the same columns of each table: name, kind of type (INTEGER, REAL, TEXT, BLOB), NOT NULL, primary key, and foreign keys;
+- the same columns of each table: name, kind of type (INTEGER, REAL, TEXT, BLOB), primary key, and foreign keys (NOT NULL is not compared: no lesson teaches it);
 - the same rows in each table and view, in any order;
 - the result of the last statement, when the reference ends with a SELECT (the player must end with a SELECT too; `orderBy` works as in read mode).
 
@@ -74,7 +74,7 @@ A `write` step's `scaffold.sql` and a write challenge's `starter.sql` may be com
 
 ## School type names
 
-`VARCHAR(20)`, `CHAR(3)`, `DATE`, `DECIMAL(6,2)`, `FLOAT`, `BOOLEAN` and `INT` work in CREATE TABLE. The Archive stores them as TEXT (VARCHAR, CHAR, DATE), REAL (DECIMAL, FLOAT) or INTEGER (BOOLEAN, INT), and the answer carries a note for each change, never silently: `VARCHAR(20) is stored as TEXT. The size is not checked.` The notes come back in `notes` of a run or a grade for the screen to show. A reference may use either form; both give the same table. Any other type name still gets the friendly error that names INTEGER, REAL, TEXT and BLOB.
+`VARCHAR(20)`, `CHAR(3)`, `DATE`, `DECIMAL(6,2)`, `FLOAT`, `BOOLEAN` and `INT` work in CREATE TABLE, and so do `BOOL`, `BIGINT`, `DOUBLE` and `NUMERIC`. The Archive stores them as TEXT (VARCHAR, CHAR, DATE), REAL (DECIMAL, FLOAT, DOUBLE, NUMERIC) or INTEGER (BOOLEAN, BOOL, INT, BIGINT), and the answer carries a note for each change, never silently: `VARCHAR(20) is stored as TEXT. The size is not checked.` The notes come back in `notes` of a run or a grade for the screen to show. A reference may use either form; both give the same table. Any other type name still gets the friendly error that names INTEGER, REAL, TEXT and BOOLEAN.
 
 ## Steps
 

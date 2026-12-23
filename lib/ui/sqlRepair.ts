@@ -21,6 +21,10 @@ export const SQL_KEYWORDS = [
   "ADD", "ALTER", "AS", "ASC", "AVG", "BEGIN", "BETWEEN", "BLOB", "BOOLEAN", "BY", "CHECK", "COLUMN", "COMMIT", "COUNT", "CREATE", "DATE", "DECIMAL", "DEFAULT", "DELETE", "DESC", "DISTINCT", "DROP", "FALSE", "FLOAT", "FOREIGN", "FROM", "GROUP", "HAVING", "IN", "INNER", "INSERT", "INT", "INTEGER", "INTO", "IS", "JOIN", "KEY", "LEFT", "LIKE", "LIMIT", "MAX", "MIN", "NOT", "NULL", "OFFSET", "ON", "OR", "AND", "ORDER", "OUTER", "PRIMARY", "REAL", "REFERENCES", "RENAME", "ROLLBACK", "SELECT", "SET", "SUM", "TABLE", "TEXT", "TO", "TRUE", "UNION", "UNIQUE", "UPDATE", "VALUES", "VARCHAR", "VIEW", "WHERE", "WITH", "ROUND", "LENGTH", "UPPER", "LOWER", "ABS", "IFNULL", "COALESCE", "CAST", "CASE", "WHEN", "THEN", "ELSE", "END", "EXISTS", "ALL", "ANY", "TRANSACTION", "STRICT", "AUTOINCREMENT", "CONSTRAINT", "CROSS", "NATURAL", "USING", "EXCEPT", "INTERSECT", "PRAGMA", "TEMP", "IF", "REPLACE", "IGNORE", "CHAR", "NUMERIC", "TIMESTAMP",
 ] as const;
 
+/** Words SQL knows that no lesson here teaches: a typed word is never repaired into one of them (it would be offered as "did you mean WHEN"), though a player who types one is left alone. */
+const NOT_TAUGHT = new Set(["case", "when", "then", "else", "end", "cross", "natural", "using", "except", "intersect", "union", "outer", "exists", "all", "any", "cast", "coalesce", "ifnull", "abs", "length", "upper", "lower", "autoincrement", "constraint", "temp", "if", "ignore", "replace", "timestamp", "offset", "strict", "pragma", "check", "default"]);
+const taught = (words: Iterable<string>): string[] => [...words].filter((word) => !NOT_TAUGHT.has(word));
+
 const READ_FIRST = ["SELECT", "WITH"];
 const WRITE_FIRST = ["SELECT", "WITH", "CREATE", "INSERT", "UPDATE", "DELETE", "DROP", "ALTER", "PRAGMA", "BEGIN", "COMMIT", "ROLLBACK"];
 const WORD = /[A-Za-z_][A-Za-z0-9_]*/g;
@@ -138,7 +142,7 @@ export function planRepair(query: string, mode: SqlMode, vocab: SqlVocab, file: 
     counts.set(key, (counts.get(key) ?? 0) + 1);
   }
   // The words the query makes up are found on a copy where the plain keyword typos (CRETE TABLE) are already read right, so a typo in CREATE does not hide them. Edits keep the word count, so token i is token i.
-  const keywordPool = SQL_KEYWORDS.map((word) => word.toLowerCase());
+  const keywordPool = taught(SQL_KEYWORDS.map((word) => word.toLowerCase()));
   let shadow = flat;
   for (const token of [...all].reverse()) {
     if (vocab.words.has(token.word.toLowerCase()) || token.word.length < 3) continue;
@@ -171,7 +175,7 @@ export function planRepair(query: string, mode: SqlMode, vocab: SqlVocab, file: 
     // a name the query made up and uses more often than this word is what this word was meant to be (equally often: nobody can tell which is the typo, so nothing is changed)
     const own = counts.get(key) ?? 0;
     const madeUp = [...counts.keys()].filter((other) => other !== key && !vocab.words.has(other) && other.length >= 4 && (counts.get(other) ?? 0) > own);
-    const pool = atStart ? startWords : before === "insert" ? ["into"] : [...vocab.words.keys(), ...madeUp];
+    const pool = atStart ? startWords : before === "insert" ? ["into"] : [...taught(vocab.words.keys()), ...madeUp];
     const decision = decideWord(key, pool);
     if (decision.kind === "none") continue;
     if (decision.kind === "ask") {
@@ -261,7 +265,7 @@ function missingBracket(flat: string): Edit[][] {
 export function repairWord(typed: string, vocab: SqlVocab, before: string): { kind: "fix"; to: string } | { kind: "ask"; options: readonly [string, string] } | { kind: "none" } {
   const key = typed.toLowerCase();
   if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(typed) || typed.length < 3 || vocab.words.has(key)) return { kind: "none" };
-  const pool = [...vocab.words.keys()].filter((word) => word !== before.toLowerCase());
+  const pool = taught(vocab.words.keys()).filter((word) => word !== before.toLowerCase());
   const decision = decideWord(key, pool);
   if (decision.kind === "fix") return { kind: "fix", to: written(vocab, typed, decision.to) };
   if (decision.kind === "ask") {

@@ -8,7 +8,7 @@ import type { NoteRule } from "@/lib/client/codeInNote";
 export const SQL_NOTE: NoteRule = {
   sign: "--",
   says: "Line {n} starts with --, so SQL skips it. Put your query on a new line.",
-  code: /;|\b(?:select|from|where|insert|update|delete|create|begin|commit|rollback)\b/i,
+  code: /;|\b(?:select|from|where|insert|update|delete|create|begin|commit|rollback)\b|\b(?:group|order)\s+by\b|\balter\s+table\b|\bdrop\s+(?:table|column|view)\b|\bjoin\s+\w+\s+on\b|\bset\s+\w+\s*=|\bvalues\s*\(/i,
 };
 
 export const SQL_COPY = {

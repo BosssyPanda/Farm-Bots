@@ -9,7 +9,7 @@
  * Page Down turn the page.
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactElement } from "react";
-import { DECORATIONS, SKINS, skinById, type Decoration, type Skin } from "@/content/economy/shop";
+import { DECORATIONS, GIFTS, SKINS, skinById, type Decoration, type Skin } from "@/content/economy/shop";
 import { getIsland } from "@/components/world/islands/registry";
 import type { IslandId } from "@/fixtures/engine/first-pass/types";
 import { setWorldInsets } from "@/lib/stores/cockpit";
@@ -37,8 +37,19 @@ interface Place {
 
 type Good = { readonly kind: "skin"; readonly item: Skin } | { readonly kind: "decoration"; readonly item: Decoration };
 
-function goodsOf(kind: GoodKind): readonly Good[] {
-  return kind === "skin" ? SKINS.map((item): Good => ({ kind: "skin", item })) : DECORATIONS.map((item): Good => ({ kind: "decoration", item }));
+/** The skins, or the decorations with the gifts the player has won in front (a full shelf of the album gives 1; a gift has no price). */
+function goodsOf(kind: GoodKind, won: readonly string[]): readonly Good[] {
+  if (kind === "skin") return SKINS.map((item): Good => ({ kind: "skin", item }));
+  const gifts = GIFTS.filter((gift) => won.includes(gift.id)).map((gift): Decoration => ({ ...gift, look: "", price: 0, island: "home-farm" }));
+  return [...gifts, ...DECORATIONS].map((item): Good => ({ kind: "decoration", item }));
+}
+
+const isGift = (id: string): boolean => GIFTS.some((gift) => gift.id === id);
+const NO_GIFTS: readonly string[] = [];
+
+/** The thing the album sends the player here to put down ("/shop?place=golden-scarecrow"). */
+function askedThing(): string | null {
+  return typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("place");
 }
 
 function islandName(id: string): string {
@@ -84,7 +95,19 @@ export function ShopScreen(): ReactElement {
   }, [isPlacing]);
 
   const save: Save | null = progress === null ? null : progress.save;
-  const goods = useMemo(() => goodsOf(kind), [kind]);
+  const won = save?.cosmetics.setRewards ?? NO_GIFTS;
+  const goods = useMemo(() => goodsOf(kind, won), [kind, won]);
+  // From the album: placing starts at once, when the thing is the player's and not on the farm yet.
+  const [asked, setAsked] = useState<string | null>(askedThing);
+  if (save !== null && asked !== null) {
+    setAsked(null);
+    if (unplacedCopies(save, asked) > 0) {
+      setKind("decoration");
+      setPage(Math.max(0, Math.floor(goodsOf("decoration", won).findIndex((good) => good.item.id === asked) / PAGE_SIZE)));
+      setPickedId(asked);
+      setPlacing(asked);
+    }
+  }
   const pages = Math.ceil(goods.length / PAGE_SIZE);
   const shown = goods.slice(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE);
   const picked = goods.find((good) => good.item.id === pickedId) ?? shown[0] ?? null;
@@ -195,6 +218,7 @@ export function ShopScreen(): ReactElement {
     } else if (unplacedCopies(save, good.item.id) > 0) {
       return { label: SHOP_COPY.putOnFarm, disabled: false, does: "place", note: SHOP_COPY.yourThings(unplacedCopies(save, good.item.id)) };
     }
+    if (isGift(good.item.id)) return { label: SHOP_COPY.owned, disabled: true, does: "none", note: "" };
     const short = coinsShort(save, good.item.price);
     // No free place it fits on: nothing is spent, and the button says why.
     const nowhere = good.kind === "decoration" && places !== null && freeSlotsFor(save, good.item.id, places).length === 0;
@@ -227,14 +251,14 @@ export function ShopScreen(): ReactElement {
           <div className={styles.tabs} role="group" aria-label={SHOP_COPY.tabsLabel}>
             {(["skin", "decoration"] as const).map((tab) => (
               <button key={tab} type="button" className={styles.tab} aria-pressed={kind === tab} onClick={() => selectTab(tab)}>
-                {SHOP_COPY.tabCount(SHOP_COPY.tabs[tab], tab === "skin" ? SKINS.length : DECORATIONS.length)}
+                {SHOP_COPY.tabCount(SHOP_COPY.tabs[tab], goodsOf(tab, won).length)}
               </button>
             ))}
           </div>
           <ul ref={grid} className={styles.grid} onKeyDown={onGridKey} data-kit-part="shopGrid">
             {shown.map((good) => {
               const open = islandOpen(save, good.item.island);
-              const owned = good.kind === "skin" ? ownsSkin(save, good.item.id) : false;
+              const owned = good.kind === "skin" ? ownsSkin(save, good.item.id) : isGift(good.item.id);
               const isWorn = good.kind === "skin" && worn === good.item.id;
               const short = coinsShort(save, good.item.price);
               const status = !open ? SHOP_COPY.opensWith(islandName(good.item.island)) : owned ? (isWorn ? SHOP_COPY.wearingTag : SHOP_COPY.owned) : short > 0 ? SHOP_COPY.moreCoins(short) : SHOP_COPY.priceText(good.item.price);

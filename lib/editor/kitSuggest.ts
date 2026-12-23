@@ -1,31 +1,10 @@
 /**
  * The suggestion list inside Monaco: the editor's own list widget, fed by lib/editor/suggest.ts and dressed in the kit's paper
- * and wood (suggestList.css). One provider per editor, answering only for its own model.
+ * and wood (suggestList.css). One provider per editor, answering only for its own model. Loaded with the editor, not with the page.
  */
 import type { IDisposable, editor, languages } from "monaco-editor";
 import type { Monaco } from "./monacoLoad";
 import { suggest, type SuggestSource } from "./suggest";
-
-/** Options that turn the list on: it opens by itself while typing, after a dot, never in comments or texts in quotes. */
-export function suggestOptions(fontSizePx: number): editor.IStandaloneEditorConstructionOptions {
-  return {
-    ...SUGGEST_OPTIONS,
-    // Readable at 1024 px and at big text size: the list's letters and rows follow the code's size.
-    suggestFontSize: Math.round(fontSizePx),
-    suggestLineHeight: Math.round(fontSizePx * 1.9),
-  };
-}
-
-const SUGGEST_OPTIONS: editor.IStandaloneEditorConstructionOptions = {
-  quickSuggestions: { other: true, comments: false, strings: false },
-  suggestOnTriggerCharacters: true,
-  // "smart": Enter takes the entry only when that changes the text, so Enter on a fully typed first entry makes a new line.
-  acceptSuggestionOnEnter: "smart",
-  acceptSuggestionOnCommitCharacter: false,
-  wordBasedSuggestions: "off",
-  suggestSelection: "first",
-  suggest: { showWords: false, showSnippets: false, showIcons: false, showStatusBar: false, preview: false, filterGraceful: false, localityBonus: false, shareSuggestSelections: false },
-};
 
 const KIND = (monaco: Monaco, kind: "method" | "constant" | "word" | "variable"): languages.CompletionItemKind => {
   const kinds = monaco.languages.CompletionItemKind;

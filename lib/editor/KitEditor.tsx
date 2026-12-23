@@ -43,7 +43,6 @@ import { registerKitMonaco } from "./kitMonaco";
 import { KIT_CODE_METRICS, KIT_MODEL_OPTIONS, KIT_TAB_SIZE, kitEditorOptions, readCodeMetrics } from "./kitOptions";
 import { MARKER_OWNER, diagnosticsToMarkers } from "./markers";
 import { requestMonaco, useMonacoLoad, type Monaco } from "./monacoLoad";
-import { attachSuggest } from "./kitSuggest";
 import type { SuggestSource } from "./suggest";
 
 const NO_FIX_MARKS: readonly FixMark[] = [];
@@ -155,6 +154,21 @@ function fontsReady(fontFamily: string): Promise<unknown> {
   return fonts === undefined ? Promise.resolve() : fonts.load(`${KIT_CODE_METRICS.fontSizePx}px ${fontFamily}`);
 }
 
+/** The suggestion list, loaded once an editor stands; gone with it, also when it had not arrived yet. */
+function suggestWhenLoaded(monaco: Monaco, languageId: string, model: editor.ITextModel, getSource: () => SuggestSource | null): IDisposable {
+  let attached: IDisposable | null = null;
+  let gone = false;
+  void import("./kitSuggest").then((list) => {
+    if (!gone) attached = list.attachSuggest(monaco, languageId, model, getSource);
+  });
+  return {
+    dispose: () => {
+      gone = true;
+      attached?.dispose();
+    },
+  };
+}
+
 function createLiveEditor(
   monaco: Monaco,
   element: HTMLElement,
@@ -171,7 +185,7 @@ function createLiveEditor(
   const subscriptions: readonly IDisposable[] = [
     model.onDidChangeContent(() => listeners.onContent()),
     created.onDidContentSizeChange((event) => listeners.onHeight(event.contentHeight)),
-    attachSuggest(monaco, language === "sql" ? KIT_SQL_LANGUAGE_ID : KIT_JAVA_LANGUAGE_ID, model, getSource),
+    suggestWhenLoaded(monaco, language === "sql" ? KIT_SQL_LANGUAGE_ID : KIT_JAVA_LANGUAGE_ID, model, getSource),
   ];
   const dispose = (): void => {
     subscriptions.forEach((subscription) => subscription.dispose());

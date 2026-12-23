@@ -9,6 +9,7 @@
 import { DECORATIONS, SKINS } from "@/content/economy/shop";
 import { completeSet } from "@/lib/game/album";
 import { grantSetReward } from "@/lib/game/cosmetics";
+import { CROP_NAMES, MACHINES as FARM_MACHINES } from "@/lib/game/flyInWords";
 import type { Save } from "@/lib/save/types";
 import { catalogIslandOrder } from "./catalog";
 import { islandConceptCodes } from "./concepts";
@@ -54,18 +55,18 @@ const GIFTS: Readonly<Record<AlbumPage, { id: string; name: string }>> = {
 const OPENS = opens as Readonly<Record<string, string>>;
 const challenge = (unlock: string): string => `Opens with the challenge ${OPENS[unlock] ?? "on its island"}`;
 
-const CROPS: ReadonlyArray<readonly [string, string]> = [["wheat", "Wheat"], ["corn", "Corn"], ["carrot", "Carrot"], ["pumpkin", "Pumpkin"], ["sunflower", "Sunflower"], ["berry", "Berry"], ["petal", "Petal"], ["melon", "Melon"], ["clover", "Clover"], ["gourd", "Gourd"]];
-/** [the model's id (components/world/blocky/farm), the unlock id the save holds, the name]. */
-const MACHINES: ReadonlyArray<readonly [string, string, string]> = [
-  ["seed-hopper", "seed-hopper", "Seed Hopper"],
-  ["sprinkler", "sprinkler-post", "Sprinkler Post"],
-  ["row-cart", "row-cart", "Row Cart"],
-  ["packing-press", "packing-press", "Packing Press"],
-  ["bin-silo", "bin-silo", "Bin Silo"],
-  ["price-board", "price-ledger", "Price Ledger"],
-  ["sorting-shelf", "sorting-shelf", "Sorting Shelf"],
-  ["crate-stacker", "crate-stacker", "Crate Stacker"],
-  ["tractor-bench", "assembly-bench", "Assembly Bench"],
+const CROPS = ["wheat", "corn", "carrot", "pumpkin", "sunflower", "berry", "petal", "melon", "clover", "gourd"] as const;
+/** [the model's id (components/world/blocky/farm), the unlock id the save holds]; the names are the farm's own (lib/game/flyInWords.ts). */
+const MACHINES: ReadonlyArray<readonly [string, string]> = [
+  ["seed-hopper", "seed-hopper"],
+  ["sprinkler", "sprinkler-post"],
+  ["row-cart", "row-cart"],
+  ["packing-press", "packing-press"],
+  ["bin-silo", "bin-silo"],
+  ["price-board", "price-ledger"],
+  ["sorting-shelf", "sorting-shelf"],
+  ["crate-stacker", "crate-stacker"],
+  ["tractor-bench", "assembly-bench"],
 ];
 /** Days in a row that earn a medal. */
 export const STREAK_MEDALS = [3, 7, 30, 100] as const;
@@ -94,8 +95,8 @@ export function albumShelves(save: Save | null): readonly AlbumShelf[] {
   const decorations = save?.cosmetics.decorations ?? {};
   const earned = new Map((save?.album.badges ?? []).map((badge) => [badge.id, badge.at]));
   const harvested = save?.coins.firstHarvest ?? {};
-  const crops = CROPS.map(([id, name]) => item("crops", id, name, id === "wheat" || unlocked.has(`crop:${id}`), false, challenge(`crop:${id}`), harvested[id] ?? harvested[id.toUpperCase()] ?? null));
-  const machines = MACHINES.map(([id, unlock, name]) => item("machines", id, name, unlocked.has(`machine:${unlock}`), false, challenge(`machine:${unlock}`)));
+  const crops = CROPS.map((id) => item("crops", id, CROP_NAMES[id] ?? id, id === "wheat" || unlocked.has(`crop:${id}`), false, challenge(`crop:${id}`), harvested[id] ?? harvested[id.toUpperCase()] ?? null));
+  const machines = MACHINES.map(([id, unlock]) => item("machines", id, FARM_MACHINES[id]?.name ?? id, unlocked.has(`machine:${unlock}`), false, challenge(`machine:${unlock}`)));
   const skinItems = SKINS.map((skin) => item("skins", skin.id, skin.name, skins.has(skin.id), true, "In the shop"));
   const decorItems = DECORATIONS.map((decoration) => item("decorations", decoration.id, decoration.name, (decorations[decoration.id] ?? 0) > 0, true, "In the shop"));
   const medals: AlbumItem[] = catalogIslandOrder().map((island) => {

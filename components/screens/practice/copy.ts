@@ -13,7 +13,10 @@ export const PRACTICE_COPY = {
   goldTicket: (n: number, total: number): string => `For gold ${n} of ${total}`,
   /** PROPOSAL: after the 2 questions, 1 kind line when the topic is not mastered yet. */
   goldPartly: (right: number, total: number): string => `${right} of ${total} right. Try the other one again tomorrow.`,
-  goldMastered: (topic: string): string => `Mastered: ${topic}`,
+  /** The big stamp's word (the owner: "gold stamp Mastered"). */
+  goldStamp: "Mastered",
+  /** The plank after the stamp (the coordinator's word). */
+  goldNext: "Next",
   /** The card's text: the number is the real number of questions due. 2 and 3 are approved; 1 is a proposal. */
   offer: (count: number): string => (count === 1 ? "1 question from a lesson you found hard. About 1 minute." : `${count} questions from lessons you found hard. About 2 minutes.`),
   /** PROPOSAL: the sign's words for a screen reader. */

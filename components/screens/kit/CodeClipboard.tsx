@@ -277,7 +277,7 @@ export function CodeClipboard(props: CodeClipboardProps): ReactElement {
   });
   return (
     <div className={cx(s.dock, folded && s["is-folded"])} onPointerEnter={reach} onFocus={reach}>
-      <div ref={stack} className={s.stack} style={fit.shift > 0 ? ({ "--stack-shift": `${-fit.shift}px` } as CSSProperties) : undefined}>
+      <div ref={stack} className={s.stack} style={{ ...(fit.shift > 0 ? { "--stack-shift": `${-fit.shift}px` } : {}), ...(fit.cardMax === null ? {} : { "--card-max": `${fit.cardMax}px` }) } as CSSProperties}>
       <aside id={cardId} className={cx(s.card, s.glass)} aria-labelledby={titleId} inert={folded} data-kit-part="card" data-sheet={sheet === null ? undefined : "true"} data-tabs={fileTabs === null || sheet !== null ? undefined : "paper"}>
         {fileTabs !== null && <div hidden={sheet !== null}><FileTabs {...fileTabs} panelId={panelId} idBase={`${cardId}-tab`} /></div>}
         <div className={s["card-head"]} style={sheet?.tabs === true ? { position: "relative" } : undefined}>

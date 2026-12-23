@@ -95,6 +95,8 @@ describe("the island kit screen on /dev/island/home-farm", () => {
     expect(selectCameraRequest(useCockpitStore.getState())).toEqual({ kind: "tour", id: 2 });
     fireEvent.click(screen.getByRole("button", { name: KIT_COPY.resetView }));
     expect(selectCameraRequest(useCockpitStore.getState())).toEqual({ kind: "reset", id: 3 });
+    // With the code in view a letter goes into it (owner pick 2026-12-24); with the paper folded away it is the shortcut.
+    fireEvent.click(screen.getByRole("button", { name: KIT_COPY.foldLabel }));
     fireEvent.keyDown(document.body, { key: "r" });
     expect(selectCameraRequest(useCockpitStore.getState())).toEqual({ kind: "reset", id: 4 });
   });
@@ -116,6 +118,7 @@ describe("the island kit screen on /dev/island/home-farm", () => {
     render(await DevIslandPage(props));
     fireEvent.click(screen.getByRole("button", { name: KIT_COPY.muteLabel }));
     expect(selectMuted(useSettingsStore.getState())).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: KIT_COPY.foldLabel }));
     fireEvent.keyDown(document.body, { key: "m" });
     expect(selectMuted(useSettingsStore.getState())).toBe(false);
   });

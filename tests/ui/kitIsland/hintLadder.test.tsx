@@ -50,6 +50,8 @@ describe("the hint ladder on a challenge's ticket (founder, 2026-12-22)", () => 
   it("H toggles the note and Escape closes it, with the opened hints kept", async () => {
     renderWithLiveKit(await IslandPage(page({ challenge: "first-sprout" })));
     const button = screen.getByRole("button", { name: "Hint" });
+    // With the code in view an h is typed into it (owner pick 2026-12-24); with the paper folded away it is the shortcut.
+    fireEvent.click(screen.getByRole("button", { name: "Fold code card" }));
     fireEvent.keyDown(document.body, { key: "h" });
     expect(button).toHaveAttribute("aria-expanded", "true");
     fireEvent.click(within(note()).getByRole("button", { name: "Next hint" }));

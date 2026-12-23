@@ -2,6 +2,7 @@
 import { act, fireEvent, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LessonStepScreen } from "@/components/screens/lesson/LessonStepScreen";
+import { completeStep } from "@/lib/game/steps";
 import { islandLessons } from "@/lib/ui/islandLessons";
 import type { Lesson } from "@/lib/ui/lessonSteps";
 import { createFixtureKit, type FixtureKit } from "@/lib/ui/run/kit";
@@ -82,6 +83,18 @@ describe("the row of code signs (owner pick 2026-12-23)", () => {
     expect((screen.getAllByRole("textbox") as HTMLInputElement[])[1]!.value).toBe("<");
     expect((screen.getAllByRole("textbox") as HTMLInputElement[])[0]!.value).toBe("");
     expect(document.activeElement).toBe(blanks[1]);
+  });
+
+  it("is there again when a finished step is opened once more, as in practice", async () => {
+    act(() =>
+      kit.saveStore.update((save) => {
+        const outcome = completeStep(save, { stepId: WRITE, kind: "write", solvedOnTry: 1, answerShown: false }, Date.now(), 0);
+        if (!outcome.ok) throw new Error(JSON.stringify(outcome.error));
+        return outcome.value.save;
+      }),
+    );
+    await act(async () => void show(WRITE));
+    expect(toolbar()).toBeTruthy();
   });
 
   it("is not on a Watch or a Predict step", async () => {

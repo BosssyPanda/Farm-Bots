@@ -276,12 +276,14 @@ function readUnlocks(value: unknown): UnlocksGroup {
 }
 
 function readTile(value: unknown, path: string): FarmTile {
-  const t = exact(value, path, ["crop", "plantedAt", "growth", "moisture"]);
+  const hasNumber = typeof value === "object" && value !== null && Object.prototype.hasOwnProperty.call(value, "number");
+  const t = exact(value, path, hasNumber ? ["crop", "plantedAt", "growth", "number", "moisture"] : ["crop", "plantedAt", "growth", "moisture"]);
   return {
     crop: nullable(t.crop, (entry) => str(entry, `${path}.crop`, CROP_ID_PATTERN)),
     // A crop planted before tick 0 has a negative plantedAt (contract: harvest-til-done).
     plantedAt: int(t.plantedAt, `${path}.plantedAt`, Number.MIN_SAFE_INTEGER),
     growth: int(t.growth, `${path}.growth`),
+    ...(hasNumber ? { number: int(t.number, `${path}.number`, 0, 9) } : {}),
     moisture: int(t.moisture, `${path}.moisture`, 0, 100),
   };
 }

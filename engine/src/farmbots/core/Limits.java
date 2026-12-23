@@ -148,6 +148,14 @@ public final class Limits {
     public static final int SEASON_LENGTHS = 4;
     /** A pack holds this many crops. */
     public static final int PACK_SIZE = 6;
+    /** The Bin Silo: bins, crops per bin, coins per kept crop are the browser's; the engine only knows the first two. */
+    public static final int SILO_BINS = 8;
+    public static final int SILO_BIN_SIZE = 10;
+    /** The Price Board: entries, and the price the first sale must reach. */
+    public static final int BOARD_SIZE = 64;
+    public static final int BOARD_TARGET = 100;
+    /** The Crate Stacker's belt carries the crates 1 to this number. */
+    public static final int BELT_CRATES = 6;
     /** The Sprinkler Post's pulses per run. */
     public static final int POST_PULSES = 5;
     /** A farm request names at most this many unlock ids. */

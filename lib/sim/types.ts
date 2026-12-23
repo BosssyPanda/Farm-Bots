@@ -22,7 +22,7 @@ export const HANDOFF_ENGINE_HASH = "6b123dcf32b97d19";
  * Crop names (farmbots.api.Crop), in the order of FarmModel's crop codes (NONE = 0).
  * @unstable Later islands add crops, additively.
  */
-export const CROP_NAMES = ["NONE", "WHEAT", "CORN", "PUMPKIN", "CARROT", "SUNFLOWER"] as const;
+export const CROP_NAMES = ["NONE", "WHEAT", "CORN", "PUMPKIN", "CARROT", "SUNFLOWER", "BERRY", "PETAL", "MELON", "CLOVER", "GOURD"] as const;
 export type CropName = (typeof CROP_NAMES)[number];
 
 /** A tile's state after it changed: a `d` entry (Frame.TileState). */

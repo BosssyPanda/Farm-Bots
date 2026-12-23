@@ -374,11 +374,17 @@ export interface FarmFieldTile {
   readonly plantedAt: number;
   /** Half ticks of growth: 2 for each tick at full speed; ripe at twice the crop's grow ticks. */
   readonly growth: number;
+  /** The number on a berry (sweetness), petal flower (height) or melon (size), 1 to 9; 0 elsewhere. Absent in a save made before 2026-12-23. */
+  readonly number?: number;
   readonly moisture: number;
 }
 
-/** Which bonus rule a harvest earned: corn on (x + y) % 2 == 0, a full ripe pumpkin row, a ripe sunflower strip of the season's length. */
-export type FarmBonus = "checkerboard" | "row" | "strip";
+/**
+ * Which rule a harvest met: corn on (x + y) % 2 == 0 pays double (checkerboard), a full ripe pumpkin row +20 (row), a ripe sunflower
+ * strip of the season's length +10 (strip), a gourd of a group harvested whole pays double (group); unpaid: a berry not higher than
+ * the berries west of it, a petal flower that is not the row's tallest, a melon not bigger than those harvested before: it pays nothing.
+ */
+export type FarmBonus = "checkerboard" | "row" | "strip" | "unpaid" | "group";
 
 /** One harvested crop; `t` is the farm clock after the harvest. */
 export interface FarmHarvest {
@@ -387,6 +393,8 @@ export interface FarmHarvest {
   readonly y: number;
   readonly crop: Exclude<CropName, "NONE">;
   readonly bonus: FarmBonus | null;
+  /** Extra coins: 1 for each clover touching the crop (0 elsewhere). */
+  readonly plus: number;
 }
 
 /** One Packing Press call that made packs. */
@@ -396,11 +404,19 @@ export interface FarmPack {
   readonly packs: number;
 }
 
+/** A payment that is not a crop or a pack: the Bin Silo (crops kept), the Price Board (probes made), the Crate Stacker (crates in turn). */
+export interface FarmDeal {
+  readonly t: number;
+  readonly what: "silo" | "board" | "stacker";
+  readonly count: number;
+}
+
 /** run.farm (core/FarmResult.java). Coins are not counted by the engine: lib/game/farmPay.ts adds them up. */
 export interface FarmPart {
   readonly field: { readonly tick: number; readonly width: number; readonly height: number; readonly tiles: ReadonlyArray<FarmFieldTile> };
   readonly harvests: ReadonlyArray<FarmHarvest>;
   readonly packs: ReadonlyArray<FarmPack>;
+  readonly deals: ReadonlyArray<FarmDeal>;
 }
 
 /** The `save` of a farm request (cli/FarmRequest.java): the saved field and the unlock ids (crop:corn, machine:row-cart, feature:...). */
@@ -530,7 +546,7 @@ export interface VisibleCall {
  * @unstable M1 step 9 adds `water` (drone.water()), additively. Replay an unknown action as a plain
  * delta: apply `d` and `w` and put the drone at `x`, `y`.
  */
-export type DroneAction = "move" | "plant" | "harvest" | "scan" | "water" | "rest" | "load" | "pack";
+export type DroneAction = "move" | "plant" | "harvest" | "scan" | "water" | "rest" | "load" | "pack" | "shuffle";
 
 /**
  * What a frame records: a drone action, a shelf or ledger operation (M1 step 6), then `end`. Stable.
@@ -619,7 +635,7 @@ export type Frame = DroneFrame | ShelfFrame | LedgerFrame | EndFrame;
  * client through the content catalog.
  * @unstable Later islands add crops, additively.
  */
-export type CropName = "NONE" | "WHEAT" | "CORN" | "PUMPKIN" | "CARROT" | "SUNFLOWER";
+export type CropName = "NONE" | "WHEAT" | "CORN" | "PUMPKIN" | "CARROT" | "SUNFLOWER" | "BERRY" | "PETAL" | "MELON" | "CLOVER" | "GOURD";
 
 /** A tile's state: a `d` entry (Frame.TileState). Stable. */
 export interface TileState {
@@ -957,7 +973,7 @@ export const ENGINE_STATUSES: ReadonlyArray<EngineStatus> = [
   "infra_error",
 ];
 export const DRONE_ACTIONS: ReadonlyArray<DroneAction> = ["move", "plant", "harvest", "scan"];
-export const CROP_NAMES: ReadonlyArray<CropName> = ["NONE", "WHEAT", "CORN", "PUMPKIN", "CARROT", "SUNFLOWER"];
+export const CROP_NAMES: ReadonlyArray<CropName> = ["NONE", "WHEAT", "CORN", "PUMPKIN", "CARROT", "SUNFLOWER", "BERRY", "PETAL", "MELON", "CLOVER", "GOURD"];
 
 const SUBMISSION_KEYS = ["v", "mode", "objectiveId", "wrapper", "files", "save"] as const;
 const FILE_KEYS = ["name", "content"] as const;
@@ -1374,7 +1390,7 @@ function checkFrames(value: unknown, path: string, start: StartFrame, ticks: num
     if (!isRecord(entry)) {
       shape(where, "is not an object");
     }
-    const action = oneOf(entry.a, `${where}.a`, ["move", "plant", "harvest", "scan", "water", "rest", "load", "pack", "compare", "swap", "probe", "end"] as const);
+    const action = oneOf(entry.a, `${where}.a`, ["move", "plant", "harvest", "scan", "water", "rest", "load", "pack", "shuffle", "compare", "swap", "probe", "end"] as const);
     const extra = action === "compare" || action === "swap" ? ["i", "j"] : action === "probe" ? ["i"] : action === "end" ? ["shelf"] : [];
     const frame = record(entry, where, [...FRAME_KEYS, ...extra]);
     const t = integer(frame.t, `${where}.t`, previous, ticks);
@@ -1449,12 +1465,13 @@ function checkRunPart(value: unknown, path: string): RunPart {
   return part as unknown as RunPart;
 }
 
-const FARM_PART_KEYS = ["field", "harvests", "packs"] as const;
+const FARM_PART_KEYS = ["field", "harvests", "packs", "deals"] as const;
+const FARM_DEAL_KEYS = ["t", "what", "count"] as const;
 const FARM_FIELD_KEYS = ["tick", "width", "height", "tiles"] as const;
-const FARM_TILE_KEYS = ["crop", "plantedAt", "growth", "moisture"] as const;
-const FARM_HARVEST_KEYS = ["t", "x", "y", "crop", "bonus"] as const;
+const FARM_TILE_KEYS = ["crop", "plantedAt", "growth", "number", "moisture"] as const;
+const FARM_HARVEST_KEYS = ["t", "x", "y", "crop", "bonus", "plus"] as const;
 const FARM_PACK_KEYS = ["t", "crops", "packs"] as const;
-const FARM_BONUSES = ["checkerboard", "row", "strip"] as const;
+const FARM_BONUSES = ["checkerboard", "row", "strip", "unpaid", "group"] as const;
 const FARM_MAX_EVENTS = 1_000;
 
 function checkFarm(value: unknown, path: string): void {
@@ -1478,6 +1495,7 @@ function checkFarm(value: unknown, path: string): void {
     }
     integer(tile.plantedAt, `${where}.plantedAt`, Number.MIN_SAFE_INTEGER);
     integer(tile.growth, `${where}.growth`);
+    integer(tile.number, `${where}.number`, 0, 9);
     integer(tile.moisture, `${where}.moisture`, 0, 100);
   });
   array(farm.harvests, `${path}.harvests`, FARM_MAX_EVENTS).forEach((entry, index) => {
@@ -1492,6 +1510,14 @@ function checkFarm(value: unknown, path: string): void {
     if (harvest.bonus !== null) {
       oneOf(harvest.bonus, `${where}.bonus`, FARM_BONUSES);
     }
+    integer(harvest.plus, `${where}.plus`, 0, 4);
+  });
+  array(farm.deals, `${path}.deals`, FARM_MAX_EVENTS).forEach((entry, index) => {
+    const where = `${path}.deals[${index}]`;
+    const deal = record(entry, where, FARM_DEAL_KEYS);
+    integer(deal.t, `${where}.t`);
+    oneOf(deal.what, `${where}.what`, ["silo", "board", "stacker"] as const);
+    integer(deal.count, `${where}.count`);
   });
   array(farm.packs, `${path}.packs`, FARM_MAX_EVENTS).forEach((entry, index) => {
     const where = `${path}.packs[${index}]`;

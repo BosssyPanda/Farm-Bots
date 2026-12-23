@@ -45,10 +45,11 @@ record FarmRequest(Plot plot, Set<String> features) {
         }
         Plot plot = Plot.of(width, height);
         int[] growth = new int[width * height];
+        int[] numbers = new int[width * height];
         for (int i = 0; i < tiles.size(); i++) {
             String where = "save.farm.tiles[" + i + "]";
             Map<?, ?> tile = object(tiles.get(i), where);
-            keys(tile, TILE_KEYS, where);
+            keys(tile, TILE_KEYS, where, "number");
             int x = i % width;
             int y = i / width;
             plot = plot.withMoisture(x, y, integer(tile.get("moisture"), where + ".moisture", 0, Limits.MAX_MOISTURE));
@@ -67,6 +68,7 @@ record FarmRequest(Plot plot, Set<String> features) {
             }
             plot = plot.withFarmCrop(x, y, crop, planted);
             growth[i] = grown;
+            numbers[i] = tile.containsKey("number") ? integer(tile.get("number"), where + ".number", 0, 9) : 0;
         }
         Set<String> unlocks = unlocks(save.get("unlocks"));
         Set<String> features = new HashSet<>();
@@ -75,7 +77,18 @@ record FarmRequest(Plot plot, Set<String> features) {
                 features.add(id.substring(FEATURE_PREFIX.length()));
             }
         }
-        return new FarmRequest(plot.withFarm(new FarmSetup(tick, growth, unlocks, challenges)), Set.copyOf(features));
+        int[] prices = new int[Limits.BOARD_SIZE];
+        int shift = seasonShift(tick);
+        for (int p = 0; p < prices.length; p++) {
+            prices[p] = 3 * p + 1 + shift;
+        }
+        plot = plot.withLedger(prices);
+        return new FarmRequest(plot.withFarm(new FarmSetup(tick, growth, unlocks, challenges, numbers)), Set.copyOf(features));
+    }
+
+    /** The Price Board's prices rise by 3 from entry to entry and start 0 to 3 higher in each season (the season's strip length minus 2). */
+    private static int seasonShift(int tick) {
+        return FarmSetup.seasonLengthAt(tick) - Limits.SEASON_BASE_LENGTH;
     }
 
     private static Set<String> unlocks(Object value) throws RequestException {
@@ -121,9 +134,9 @@ record FarmRequest(Plot plot, Set<String> features) {
         return (Map<?, ?>) value;
     }
 
-    private static void keys(Map<?, ?> fields, List<String> allowed, String what) throws RequestException {
+    private static void keys(Map<?, ?> fields, List<String> allowed, String what, String... optional) throws RequestException {
         for (Object key : fields.keySet()) {
-            if (!allowed.contains(key)) {
+            if (!allowed.contains(key) && !List.of(optional).contains(key)) {
                 throw new RequestException("unknown key in " + what);
             }
         }

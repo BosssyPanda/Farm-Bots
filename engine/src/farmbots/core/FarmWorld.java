@@ -2,10 +2,12 @@ package farmbots.core;
 
 import farmbots.api.Crop;
 import farmbots.api.Farm;
+import farmbots.api.CrateStack;
 import farmbots.api.Ledger;
 import farmbots.api.PackingPress;
 import farmbots.api.RowCart;
 import farmbots.api.SeedHopper;
+import farmbots.api.Silo;
 import farmbots.api.Shelf;
 import farmbots.api.SprinklerPost;
 import farmbots.api.Tile;
@@ -51,6 +53,8 @@ public final class FarmWorld implements Farm {
     /** The player's packs(int) method for the Packing Press, or null when the program has none. */
     private volatile IntUnaryOperator packer;
     private int tick;
+    /** The farm clock where the run started (0 on an ordinary plot). */
+    private int startTick;
 
     /** An empty plot at tick 0: no crops, moisture 0, no data arrays, no shelf and no ledger. */
     public FarmWorld(int width, int height, Budget budget) {
@@ -97,6 +101,7 @@ public final class FarmWorld implements Farm {
             this.living = null;
         } else {
             this.tick = farm.tick();
+            this.startTick = farm.tick();
             this.living = new Living(farm, width, height, crops, moisture);
         }
     }
@@ -202,6 +207,9 @@ public final class FarmWorld implements Farm {
     public Shelf shelf() {
         try {
             budget.step(ApiMethod.FARM_SHELF);
+            if (living != null) {
+                return machine(FarmMachines.SHELF_UNLOCK, machines == null ? null : machines.shelf());
+            }
             if (shelf == null) {
                 throw new IllegalStateException("This plot has no shelf.");
             }
@@ -216,10 +224,50 @@ public final class FarmWorld implements Farm {
     public Ledger ledger() {
         try {
             budget.step(ApiMethod.FARM_LEDGER);
+            if (living != null) {
+                requireUnlocked(FarmMachines.BOARD_UNLOCK);
+            }
             if (ledger == null) {
                 throw new IllegalStateException("This plot has no ledger.");
             }
             return ledger;
+        } catch (StackOverflowError e) {
+            budget.torn = e;
+            throw e;
+        }
+    }
+
+    @Override
+    public Silo silo() {
+        try {
+            budget.step(ApiMethod.FARM_SILO);
+            return machine(FarmMachines.SILO_UNLOCK, machines == null ? null : machines.silo());
+        } catch (StackOverflowError e) {
+            budget.torn = e;
+            throw e;
+        }
+    }
+
+    @Override
+    public CrateStack stacker() {
+        try {
+            budget.step(ApiMethod.FARM_STACKER);
+            return machine(FarmMachines.STACKER_UNLOCK, machines == null ? null : machines.stacker());
+        } catch (StackOverflowError e) {
+            budget.torn = e;
+            throw e;
+        }
+    }
+
+    @Override
+    public int[] belt() {
+        try {
+            budget.step(ApiMethod.FARM_BELT);
+            if (living == null) {
+                throw new IllegalStateException("Only your own farm has a belt.");
+            }
+            requireUnlocked(FarmMachines.STACKER_UNLOCK);
+            return living.belt(startTick);
         } catch (StackOverflowError e) {
             budget.torn = e;
             throw e;
@@ -331,6 +379,33 @@ public final class FarmWorld implements Farm {
         return packer;
     }
 
+    /** The Price Board's prices, for a sale (farm mode). */
+    boolean sellAtBoard(int i) {
+        return living != null && living.sellAtBoard(tick, ops.probes(), ledger.values(), i);
+    }
+
+    int numberAt(int x, int y) {
+        return living.number(index(x, y));
+    }
+
+    /** Swaps the crops (with their growth, planting tick and number) of two tiles; the soil's moisture stays where it is. */
+    void swapTiles(int x1, int y1, int x2, int y2) {
+        int a = index(x1, y1);
+        int b = index(x2, y2);
+        Crop crop = crops[a];
+        crops[a] = crops[b];
+        crops[b] = crop;
+        int planted = plantedAt[a];
+        plantedAt[a] = plantedAt[b];
+        plantedAt[b] = planted;
+        living.swap(a, b);
+    }
+
+    /** The farm clock where this run started. */
+    int startTick() {
+        return startTick;
+    }
+
     Living living() {
         return living;
     }
@@ -432,7 +507,7 @@ public final class FarmWorld implements Farm {
 
     /** An immutable reading of the tile at (x, y). */
     public TileImpl tile(int x, int y) {
-        return new TileImpl(cropAt(x, y), ripeAt(x, y), moistureAt(x, y));
+        return new TileImpl(cropAt(x, y), ripeAt(x, y), moistureAt(x, y), living == null ? 0 : living.number(y * width + x));
     }
 
     // Mutators: package-private, called by DroneImpl after it has validated and paid for the action.
@@ -453,7 +528,7 @@ public final class FarmWorld implements Farm {
         crops[i] = crop;
         plantedAt[i] = tick;
         if (living != null) {
-            living.planted(i);
+            living.planted(i, x, y, tick, crop);
         }
     }
 
@@ -476,7 +551,7 @@ public final class FarmWorld implements Farm {
         plantedAt[i] = NOT_PLANTED;
         if (living != null) {
             living.cleared(i);
-            living.harvested(tick, x, y, harvested, bonus);
+            living.harvested(tick, x, y, harvested, bonus, i);
         }
         return harvested;
     }

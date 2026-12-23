@@ -42,7 +42,7 @@ describe("lib/sim/types", () => {
   });
 
   it("mirrors the contract's crops, the empty tile and the free plot (rule 1)", () => {
-    expect(CROP_NAMES).toEqual(["NONE", "WHEAT", "CORN", "PUMPKIN", "CARROT", "SUNFLOWER"]);
+    expect(CROP_NAMES).toEqual(["NONE", "WHEAT", "CORN", "PUMPKIN", "CARROT", "SUNFLOWER", "BERRY", "PETAL", "MELON", "CLOVER", "GOURD"]);
     expect(EMPTY_TILE).toEqual({ crop: "NONE", plantedAt: -1, moisture: 0 });
     expect(FREE_PLOT).toEqual({ width: 12, height: 8 });
   });
@@ -101,7 +101,7 @@ describe("parseReplayEnvelope rejects malformed input with the failing path", ()
 
   it("rejects a crop outside the contract", () => {
     const envelope = rawEnvelope("1-ok-mix");
-    rawFrames(envelope)[0].d = { "0,0": { crop: "BERRY", plantedAt: 2, moisture: 0 } };
+    rawFrames(envelope)[0].d = { "0,0": { crop: "TOMATO", plantedAt: 2, moisture: 0 } };
     expect(parseErrorPath(envelope)).toBe('run.frames[0].d["0,0"].crop');
   });
 

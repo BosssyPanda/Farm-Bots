@@ -64,6 +64,23 @@ public final class LedgerImpl implements Ledger {
         }
     }
 
+    @Override
+    public boolean sell(int i) {
+        try {
+            budget.step(ApiMethod.LEDGER_SELL);
+            if (!world.isFarm()) {
+                throw new IllegalStateException("Only your own farm's Price Board takes sales.");
+            }
+            if (i < 0 || i >= values.length) {
+                throw new IllegalArgumentException("sell(" + i + "): the board's entries run from 0 to " + (values.length - 1) + ".");
+            }
+            return world.sellAtBoard(i);
+        } catch (StackOverflowError e) {
+            budget.torn = e;
+            throw e;
+        }
+    }
+
     /** The API type's name: no engine class name and no identity hash reach player output (outcome C1). */
     @Override
     public String toString() {

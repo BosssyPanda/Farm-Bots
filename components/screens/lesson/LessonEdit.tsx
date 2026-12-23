@@ -4,7 +4,8 @@
  * the rest of the program is drawn as read-only rows, so no beginner can break it (the engine refuses a changed locked part
  * anyway, and lib/ui/lessonSteps.ts programWith keeps it byte for byte):
  * - Tweak: the one token is a text input inside its code line, already holding the current token.
- * - Write: the lines of the part are one yellow block of the kit's coloured code with a plain textarea laid exactly over it
+ * - Write: the note that says what to write is a locked line; under it the player's own lines, empty at first (lib/ui/lessonSteps.ts
+ *   withOwnLine), are one yellow block of the kit's coloured code with a plain textarea laid exactly over it
  *   (the type-ahead pattern of lib/editor/KitEditor.tsx: same font, same 22 px lines, Tab indents), growing with the lines
  *   typed; the locked lines above and below are greyed and the numbers run on.
  * - Fix: the whole file is theirs, in the same KitEditor as a challenge.
@@ -145,13 +146,12 @@ function WriteCode({ step, text, onText, locked, markedLine, attention, words }:
   const before = rows.slice(0, region.firstLine - 1);
   const after = rows.slice(region.lastLine);
   const edit = text.split("\n");
-  // The caret opens at the start of the player's part, nothing selected: the starter there is a comment, and typed
-  // code in front of it still runs, where code typed after a `//` would not.
+  // The caret opens where the typing goes on, nothing selected: after the indent of the empty line, or after what the player wrote before.
   useEffect(() => {
     const field = input.current;
     if (field === null) return;
     field.focus();
-    field.setSelectionRange(0, 0);
+    field.setSelectionRange(field.value.length, field.value.length);
   }, [step.id]);
   return (
     <>

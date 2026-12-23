@@ -77,6 +77,14 @@ describe("the player's part of a repaired program", () => {
       expect(partFrom(source, region, programWith(source, region, partOf(source, region)))).toBe(partOf(source, region));
     }
   });
+
+  it("keeps every line the player wrote, also when they are more or fewer than the block had at the start", () => {
+    const one: StepRegion = { kind: "lines", firstLine: 4, lastLine: 4 };
+    for (const part of ["    drone.moveEast();", "    drone.moveEast();\n    drone.plant();\n    drone.moveEast();", ""]) {
+      expect(partFrom(source, one, programWith(source, one, part))).toBe(part);
+      expect(partFrom(source, lines, programWith(source, lines, part))).toBe(part);
+    }
+  });
 });
 
 describe("a reply that only asks is not a run of the player's", () => {

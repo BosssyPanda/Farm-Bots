@@ -148,7 +148,29 @@ function mainFileOf(raw: RawStep): { readonly name: string; readonly content: st
   return found;
 }
 
-function stepOf(raw: RawStep): LessonStep {
+/** The notes a Write step's lines start as: "// Write 1 line here: ...". */
+const isNote = (row: string): boolean => row.trimStart().startsWith("//");
+
+/**
+ * A Write step with a line of the player's own. In the scaffold the player's lines are only notes; a player who clicks into them types
+ * behind the `//`, where Java skips the code (found playing the first lesson as a beginner, 2026-12-23). So the note stays as a locked
+ * line, and the player's part is an empty line under it, indented like the note. The engine takes both: its editable part is the whole block.
+ */
+function withOwnLine(raw: RawStep): RawStep {
+  const { region } = raw;
+  if (raw.kind !== "write" || region?.kind !== "lines" || region.firstLine === undefined || region.lastLine === undefined) return raw;
+  const file = mainFileOf(raw);
+  const rows = file.content.split("\n");
+  const notes = rows.slice(region.firstLine - 1, region.lastLine);
+  if (notes.length === 0 || !notes.every(isNote)) throw new Error(`write step "${raw.id}" starts with more than notes`);
+  const last = notes[notes.length - 1]!;
+  const own = region.lastLine + 1;
+  const content = [...rows.slice(0, region.lastLine), last.slice(0, last.length - last.trimStart().length), ...rows.slice(region.lastLine)].join("\n");
+  return { ...raw, files: raw.files.map((each) => (each === file ? { ...each, content } : each)), region: { ...region, firstLine: own, lastLine: own } };
+}
+
+function stepOf(given: RawStep): LessonStep {
+  const raw = withOwnLine(given);
   const file = mainFileOf(raw);
   let question: LessonStep["question"] = null;
   if (raw.kind === "predict") {
@@ -223,18 +245,18 @@ export function programWith(source: string, region: StepRegion, part: string): s
   }
   const from = lineStart(source, region.firstLine);
   const end = lineStart(source, region.lastLine + 1);
-  const block = part === "" ? "" : `${part.replace(/\n$/, "")}\n`;
-  return `${source.slice(0, from)}${block}${source.slice(end)}`;
+  // An empty part keeps its line, so the numbers on the clipboard are the program's own.
+  return `${source.slice(0, from)}${part.replace(/\n$/, "")}\n${source.slice(end)}`;
 }
 
 /**
- * The player's part of a program that autocorrect repaired: programWith's inverse. A repair never adds or removes a line, so a block
- * or a token is found where it stood.
+ * The player's part of a program that autocorrect repaired: programWith's inverse. A repair never adds or removes a line, so a token is
+ * found where it stood, and a block is everything between the locked lines above and below it, however many lines the player wrote.
  */
 export function partFrom(source: string, region: StepRegion, program: string): string {
   if (region.kind === "all") return program.replace(/\n+$/, "");
   const lines = program.split("\n");
-  if (region.kind === "lines") return lines.slice(region.firstLine - 1, region.lastLine).join("\n");
+  if (region.kind === "lines") return lines.slice(region.firstLine - 1, lines.length - (source.split("\n").length - region.lastLine)).join("\n");
   const line = lines[region.line - 1];
   const original = source.split("\n")[region.line - 1];
   if (line === undefined || original === undefined) throw new RangeError(`the program has no line ${region.line}`);

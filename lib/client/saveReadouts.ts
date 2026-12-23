@@ -14,6 +14,8 @@ export interface TopBar {
   readonly into: number;
   readonly needed: number;
   readonly coins: number;
+  /** Every crop harvested in a run the player saw (the crop sign at rest). */
+  readonly crops: number;
 }
 
 /** The top bar's numbers, or null before a save is loaded. The level comes from the XP total (lib/game/level.ts). */
@@ -22,7 +24,7 @@ export function topBar(save: Save | null): TopBar | null {
     return null;
   }
   const { level, into, needed } = levelProgress(save.xp.total);
-  return { level, into, needed, coins: save.coins.count };
+  return { level, into, needed, coins: save.coins.count, crops: save.coins.cropsSeen };
 }
 
 /** A challenge's latest saved submission (its wrapper and files), or null when there is none or no save is loaded. */

@@ -21,6 +21,15 @@ const REGISTRY_ISLANDS: readonly RegistryIsland[] = (registryJson as unknown as 
 /** The deployment's environment variables, as process.env gives them. */
 export type DeploymentEnv = Readonly<Record<string, string | undefined>>;
 
+/**
+ * The islands every save keeps open on this deployment whatever its progress: all the open ones on any copy that is
+ * not the public site (so a pass there counts), none on the public site, where only the chain opens islands
+ * (lib/game/islands.ts). Server code only, like openIslandIds.
+ */
+export function alwaysOpenIslandIds(env: DeploymentEnv = process.env, registry: readonly RegistryIsland[] = REGISTRY_ISLANDS): OpenIslands {
+  return env.VERCEL_ENV === "production" ? [] : openIslandIds(env, registry);
+}
+
 /** The islands with a game screen that are open here (see availability.ts). Throws for a game-screen island the registry lacks. */
 export function openIslandIds(env: DeploymentEnv = process.env, registry: readonly RegistryIsland[] = REGISTRY_ISLANDS): OpenIslands {
   const live = new Map(registry.map((island) => [island.id, island.live === true]));

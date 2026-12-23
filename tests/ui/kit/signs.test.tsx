@@ -107,7 +107,7 @@ describe("kit signs", () => {
     const coins = screen.getByRole("group", { name: "Coins: not counted yet" });
     const crops = screen.getByRole("group", { name: "Crops harvested: not counted yet" });
     expect(coins.textContent).toBe("\u2014");
-    expect(crops.textContent).toBe("\u2014");
+    expect(crops.textContent).toBe("\u2014All time");
     expect(crops.textContent).not.toMatch(/\d/);
   });
 

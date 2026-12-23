@@ -282,7 +282,7 @@ describe("coins and farm pay", () => {
 });
 
 describe("cosmetics and placement", () => {
-  const rich = (islands = ["home-farm"]): Save => ({ ...saveWith(islands), coins: { count: 1000, lifetime: 1000, firstHarvest: {}, harvested: {} } });
+  const rich = (islands = ["home-farm"]): Save => ({ ...saveWith(islands), coins: { count: 1000, lifetime: 1000, firstHarvest: {}, harvested: {}, cropsSeen: 0 } });
   const piece = (item: string, slot: number) => ({ item, slot, x: 2, y: -3, rotation: 1 });
 
   it("buys a skin once, for its price, and wears only an owned skin", () => {

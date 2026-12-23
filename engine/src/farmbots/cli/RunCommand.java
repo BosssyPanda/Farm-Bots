@@ -9,6 +9,7 @@ import farmbots.core.Halter;
 import farmbots.core.Limits;
 import farmbots.core.RunSession;
 import farmbots.core.Status;
+import farmbots.content.ContentIndex;
 import farmbots.harness.CaseState;
 import farmbots.harness.Harness;
 import farmbots.harness.Hashes;
@@ -20,6 +21,7 @@ import farmbots.verify.FeatureSet;
 import farmbots.verify.Gate;
 import farmbots.verify.PlayerClassLoader;
 import farmbots.verify.PlayerCompiler;
+import farmbots.verify.Repairer;
 import farmbots.verify.SourceMap;
 import java.io.PrintStream;
 import java.util.List;
@@ -105,6 +107,20 @@ public final class RunCommand extends EngineCommand {
         this.features = Map.copyOf(features);
     }
 
+    /** The code the objective gives the player is never touched by autocorrect; a free-plot run has none. */
+    @Override
+    Repairer.Context repairContext(RunRequest parsed) {
+        String[] starter = ContentIndex.starter(parsed.objectiveId());
+        if (starter == null) {
+            return Repairer.Context.NONE;
+        }
+        Map<String, String> given = new java.util.HashMap<>();
+        for (int i = 0; i + 1 < starter.length; i += 2) {
+            given.put(starter[i], starter[i + 1]);
+        }
+        return new Repairer.Context(given, files -> true, Set.of());
+    }
+
     private static Function<String, Gate> fixed(Gate gate) {
         Objects.requireNonNull(gate, "gate");
         return objectiveId -> gate;
@@ -142,7 +158,7 @@ public final class RunCommand extends EngineCommand {
         }
         Harness created;
         try {
-            created = new Harness(spec, compilation, output(), clock(), Hashes.seedFor(parsed.runId()), Hashes.codeHash(parsed.wrapper(), parsed.files()),
+            created = new Harness(spec, compilation, output(), clock(), Hashes.seedFor(parsed.runId()), Hashes.codeHash(parsed.wrapper(), files(parsed)),
                     Limits.CASE_DEADLINE_MILLIS);
         } catch (SpecError e) {
             return infra(ENGINE_CODE, "the objective cannot be run: " + e.getMessage());

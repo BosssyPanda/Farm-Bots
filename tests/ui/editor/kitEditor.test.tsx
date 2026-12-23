@@ -465,4 +465,15 @@ describe("KitEditor: the kit's code area", () => {
     rerenderWith({ markedLine: 40 });
     expect(fake.editors[0].decorations).toEqual([]);
   });
+
+  it("marks a repaired word on #FFD27A and its line, and drops the mark when the marks go (autocorrect)", async () => {
+    const { rerenderWith } = renderEditor({ fixMarks: [{ line: 2, col: 7, endCol: 14 }] });
+    await reachForTheCode();
+    expect(fake.editors[0].decorations).toEqual([
+      { range: { startLineNumber: 2, startColumn: 1, endLineNumber: 2, endColumn: 1 }, options: expect.objectContaining({ isWholeLine: true, lineNumberClassName: expect.any(String), marginClassName: expect.any(String) }) },
+      { range: { startLineNumber: 2, startColumn: 7, endLineNumber: 2, endColumn: 14 }, options: expect.objectContaining({ inlineClassName: expect.any(String) }) },
+    ]);
+    rerenderWith({ fixMarks: [] });
+    expect(fake.editors[0].decorations).toEqual([]);
+  });
 });

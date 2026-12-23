@@ -14,6 +14,8 @@ const WORD_SIGNS: Readonly<Record<string, string>> = {
 const TYPES = "int|double|boolean|String|char|long|Crop|Tile";
 /** Signs of maths that a keyboard or a copied text may bring, and Java's own. */
 const MATHS: Readonly<Record<string, string>> = { "\u2265": ">=", "\u2264": "<=", "\u2260": "!=", "\u00d7": "*", "\u00f7": "/", "\u2212": "-", "\u2013": "-" };
+/** A name as an example behind each type. */
+const NAMES: Readonly<Record<string, string>> = { int: "count", double: "half", boolean: "done", String: "word", char: "letter", long: "total", Crop: "seed", Tile: "tile" };
 const own = <T>(record: Readonly<Record<string, T>>, key: string): T | undefined => (Object.prototype.hasOwnProperty.call(record, key) ? record[key] : undefined);
 const count = (sign: string, code: string): number => code.split(sign).length - 1;
 
@@ -94,7 +96,8 @@ function cropWords({ n, line }: Place): string | null {
   if (apart !== null) return say("cropDot", { n, right: `Crop.${apart[1]}` });
   const called = /\bCrop\.([A-Z]{3,})\s*\(/.exec(line);
   if (called !== null) return say("cropCall", { n, right: `Crop.${called[1]}` });
-  if (/^Crop\s*=(?!=)/.test(line)) return say("noName", { n, type: "Crop", example: "seed" });
+  const nameless = /^(?:(?:private|public|static|final)\s+)*(int|double|boolean|String|char|long|Crop|Tile|ArrayList|HashMap|LinkedList)(?:<[\w\s,<>[\]]*>)?(?:\[\])*\s*=(?!=)/.exec(line);
+  if (nameless !== null) return say("noName", { n, type: nameless[1], example: NAMES[nameless[1]] ?? "names" });
   return /[(=]\s*Crop\s*[);]/.test(line) ? say("cropWhich", { n }) : null;
 }
 

@@ -1,6 +1,6 @@
 // The Watch replay's pace (coordinator check of PR 21): every lit line holds for at least one beat of 1.1 s.
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { BETWEEN_BEAT_MS, BETWEEN_FAST_BEAT_MS, WATCH_BEAT_MS, WATCH_FAST_BEAT_MS, WATCH_TAKE_MS, beatMs, litCount, holdBeat, lastLitFrame, replayTaken, walkBetween, watchFallback, type BetweenLine } from "@/lib/ui/watchPace";
+import { BETWEEN_BEAT_MS, BETWEEN_FAST_BEAT_MS, BETWEEN_TURN_BEAT_MS, betweenBeats, WATCH_BEAT_MS, WATCH_FAST_BEAT_MS, WATCH_TAKE_MS, beatMs, litCount, holdBeat, lastLitFrame, replayTaken, walkBetween, watchFallback, type BetweenLine } from "@/lib/ui/watchPace";
 
 afterEach(() => {
   vi.useRealTimers();
@@ -161,15 +161,24 @@ describe("the lines between 2 actions of Bossy", () => {
     expect(done).not.toHaveBeenCalled();
   });
 
-  it("after the first 10 they race: a Watch with 80 of them grows by 17 s, not by 72", () => {
+  it("after the first 8, lines the player has seen race by: a Watch with 80 of them grows by 17 s, not by 72", () => {
     vi.useFakeTimers();
-    const many = Array.from({ length: 80 }, (_, i) => line(0, i + 1));
+    const many = Array.from({ length: 80 }, (_, i) => line(0, (i % 4) + 1));
     const done = vi.fn();
     walkBetween(many, 0, () => undefined, done);
-    vi.advanceTimersByTime(10 * BETWEEN_BEAT_MS + 70 * BETWEEN_FAST_BEAT_MS - 1);
+    // The first 8 and the last one hold.
+    const all = 9 * BETWEEN_BEAT_MS + 71 * BETWEEN_FAST_BEAT_MS;
+    vi.advanceTimersByTime(all - 1);
     expect(done).not.toHaveBeenCalled();
     vi.advanceTimersByTime(1);
     expect(done).toHaveBeenCalledTimes(1);
-    expect(10 * BETWEEN_BEAT_MS + 70 * BETWEEN_FAST_BEAT_MS).toBe(17_400);
+    expect(all).toBe(16_620);
+  });
+
+  it("the moment a loop ends or an if changes its answer never races by, nor does a new line", () => {
+    const tagged = (at: number, tag: string | null): BetweenLine => ({ ...line(0, at), tag });
+    const loop = Array.from({ length: 12 }, (_, i) => tagged((i % 2) + 1, i % 2 === 0 ? `${i / 2} < 6 is true` : null));
+    const beats = betweenBeats([...loop, tagged(1, "6 < 6 is false"), tagged(9, "sum = 4"), tagged(1, "0 < 6 is true"), tagged(2, null), tagged(2, null)]);
+    expect(beats.slice(8)).toEqual([BETWEEN_FAST_BEAT_MS, BETWEEN_FAST_BEAT_MS, BETWEEN_FAST_BEAT_MS, BETWEEN_FAST_BEAT_MS, BETWEEN_TURN_BEAT_MS, BETWEEN_BEAT_MS, BETWEEN_TURN_BEAT_MS, BETWEEN_FAST_BEAT_MS, BETWEEN_BEAT_MS]);
   });
 });

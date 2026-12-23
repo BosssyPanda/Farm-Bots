@@ -1,0 +1,68 @@
+{
+  "id": "A2.2.4/predict-2",
+  "kind": "predict",
+  "concept": "A2.2.4",
+  "title": "Traffic in a Segment",
+  "wrapper": "none",
+  "goal": "The method segmentTraffic adds the data that 1 segment's devices send. The farm calls it with segment {0, 1, 1, 0, 2, 1}. sent is {5, 3, 4, 8, 6, 2} and wanted is 1.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "segmentTraffic",
+    "params": [
+      "int[]",
+      "int[]",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        0,
+        1,
+        1,
+        0,
+        2,
+        1
+      ],
+      [
+        5,
+        3,
+        4,
+        8,
+        6,
+        2
+      ],
+      1
+    ]
+  },
+  "question": {
+    "text": "What does segmentTraffic return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "28",
+        "value": 28,
+        "slip": "28 adds every device. Only the devices in segment wanted count."
+      },
+      {
+        "text": "9",
+        "value": 9
+      },
+      {
+        "text": "3",
+        "value": 3,
+        "slip": "3 counts the devices of the segment. Add the data that they send, not 1 for each."
+      },
+      {
+        "text": "13",
+        "value": 13,
+        "slip": "13 is the traffic of segment 0. The segment asked for is wanted."
+      }
+    ]
+  }
+}

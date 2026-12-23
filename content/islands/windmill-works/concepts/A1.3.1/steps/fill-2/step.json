@@ -1,0 +1,55 @@
+{
+  "id": "A1.3.1/fill-2",
+  "kind": "fill",
+  "concept": "A1.3.1",
+  "title": "First App Refused",
+  "wrapper": "none",
+  "goal": "The OS serves apps in order from free units. wants[i] is what app i asks for. The method firstRefused returns the first app that does not fit, or -1 when all fit. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "firstRefused",
+    "params": [
+      "int[]",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        2,
+        6,
+        3,
+        4
+      ],
+      11
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        ">"
+      ],
+      "wrong": [
+        {
+          "form": ">=",
+          "reason": "An app that asks for exactly what is left still fits."
+        }
+      ],
+      "otherwise": "The request does not fit when it is bigger than the units that are left."
+    },
+    {
+      "accepted": [
+        "i"
+      ],
+      "wrong": [
+        {
+          "form": "wants[i]",
+          "reason": "wants[i] is how much the app asks for. The method returns the number of the app."
+        }
+      ],
+      "otherwise": "Return the number of the app that was refused. Which variable holds the number of the app?"
+    }
+  ]
+}

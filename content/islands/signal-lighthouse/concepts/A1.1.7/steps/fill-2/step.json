@@ -1,0 +1,70 @@
+{
+  "id": "A1.1.7/fill-2",
+  "kind": "fill",
+  "concept": "A1.1.7",
+  "title": "Space Left Over",
+  "wrapper": "none",
+  "goal": "A file is saved when it still fits, even if it fills the drive exactly. freeSpace returns the GB that stay free. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "freeSpace",
+    "params": [
+      "int[]",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        4,
+        5,
+        3
+      ],
+      9
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "<="
+      ],
+      "wrong": [
+        {
+          "form": "<",
+          "reason": "A file that fills the drive exactly does not pass this test. The goal says it is saved."
+        }
+      ],
+      "otherwise": "A file that fills the drive exactly is saved. Which sign allows that the total equals capacity?"
+    },
+    {
+      "accepted": [
+        "used"
+      ],
+      "wrong": [
+        {
+          "form": "capacity",
+          "reason": "capacity is the size of the drive. The new total is the old space used plus the file."
+        },
+        {
+          "form": "0",
+          "reason": "0 forgets the files that were saved before."
+        }
+      ],
+      "otherwise": "A saved file adds its size to the total of the files saved so far."
+    },
+    {
+      "accepted": [
+        "used"
+      ],
+      "wrong": [
+        {
+          "form": "sizes.length",
+          "reason": "sizes.length is the number of files. The space used is a total of sizes."
+        }
+      ],
+      "otherwise": "The free space is what is left of the drive after the saved files are taken away."
+    }
+  ]
+}

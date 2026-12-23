@@ -99,6 +99,10 @@
       "hash": "0f8735d68832e1d3",
       "rows": 2
     },
+    "A3.1.1/fill-2": {
+      "hash": "99bd49e09e7d87fa",
+      "rows": 1
+    },
     "A3.1.1/fix": {
       "hash": "ab3dafe64ef30631",
       "rows": 1
@@ -106,6 +110,10 @@
     "A3.1.1/predict": {
       "answer": 3,
       "hash": "2a6ea58851ecb3c3"
+    },
+    "A3.1.1/predict-2": {
+      "answer": 1,
+      "hash": "043f347c2cdc0d8c"
     },
     "A3.1.1/tweak": {
       "hash": "aa11db3b90c9b6d3",
@@ -133,6 +141,14 @@
         "tool": 0
       }
     },
+    "A3.2.1/fill-2": {
+      "hash": "3c0da21739c77ac6",
+      "tables": {
+        "harvest": 7,
+        "patch": 5,
+        "seed": 0
+      }
+    },
     "A3.2.1/fix": {
       "hash": "799524b7593e94f3",
       "tables": {
@@ -144,6 +160,10 @@
     "A3.2.1/predict": {
       "answer": "INTEGER",
       "hash": "10ecd6caf2fd2151"
+    },
+    "A3.2.1/predict-2": {
+      "answer": "crop",
+      "hash": "2e52f212da386286"
     },
     "A3.2.1/tweak": {
       "hash": "a1da07d9d089aa03",
@@ -175,6 +195,10 @@
       "hash": "913f308a93596c8e",
       "rows": 6
     },
+    "A3.2.2/fill-2": {
+      "hash": "f365fa54e08a8a7f",
+      "rows": 3
+    },
     "A3.2.2/fix": {
       "hash": "913f308a93596c8e",
       "rows": 6
@@ -182,6 +206,10 @@
     "A3.2.2/predict": {
       "answer": 3,
       "hash": "22a90cea19caaae2"
+    },
+    "A3.2.2/predict-2": {
+      "answer": "Pip",
+      "hash": "e18f2e9d5afdbb55"
     },
     "A3.2.2/tweak": {
       "hash": "821e1d313790d59f",
@@ -209,6 +237,14 @@
         "patch": 5
       }
     },
+    "A3.2.3/fill-2": {
+      "hash": "9ed89aa624c6a7fa",
+      "tables": {
+        "harvest": 7,
+        "patch": 5,
+        "stall": 1
+      }
+    },
     "A3.2.3/fix": {
       "hash": "e5c56d97012b5f27",
       "tables": {
@@ -220,6 +256,10 @@
     "A3.2.3/predict": {
       "answer": 18,
       "hash": "3c764ccbffcd9db6"
+    },
+    "A3.2.3/predict-2": {
+      "answer": 7,
+      "hash": "f61d0f7aee2b3c93"
     },
     "A3.2.3/tweak": {
       "hash": "59bb6758b18b1384",
@@ -264,6 +304,15 @@
         "tool": 0
       }
     },
+    "A3.2.4/fill-2": {
+      "hash": "f2d14709ce81eabd",
+      "tables": {
+        "driver": 0,
+        "harvest": 7,
+        "patch": 5,
+        "trip": 0
+      }
+    },
     "A3.2.4/fix": {
       "hash": "489f17a639620646",
       "tables": {
@@ -276,6 +325,10 @@
     "A3.2.4/predict": {
       "answer": 3,
       "hash": "ae1a0005825036c2"
+    },
+    "A3.2.4/predict-2": {
+      "answer": 2,
+      "hash": "744a307976c57f75"
     },
     "A3.2.4/tweak": {
       "hash": "5e4cdde75929b8cf",
@@ -316,6 +369,10 @@
         "sale": 7
       }
     },
+    "A3.2.5/fill-2": {
+      "hash": "9fbe29cc0f508b5b",
+      "rows": 6
+    },
     "A3.2.5/fix": {
       "hash": "24e2e725caaa088c",
       "tables": {
@@ -327,6 +384,10 @@
     "A3.2.5/predict": {
       "answer": 1,
       "hash": "d2df96e2be0c2c2a"
+    },
+    "A3.2.5/predict-2": {
+      "answer": 3,
+      "hash": "258b0fabf620d656"
     },
     "A3.2.5/tweak": {
       "hash": "fe92886a8fa46022",
@@ -363,6 +424,15 @@
         "job_book": 7
       }
     },
+    "A3.2.6/fill-2": {
+      "hash": "660c4cb43e420c4a",
+      "tables": {
+        "farm_book": 7,
+        "job_book": 7,
+        "tool_info": 2,
+        "tool_log": 3
+      }
+    },
     "A3.2.6/fix": {
       "hash": "fc1368769c2a2923",
       "tables": {
@@ -374,6 +444,10 @@
     "A3.2.6/predict": {
       "answer": 3,
       "hash": "a6c1629195bd5149"
+    },
+    "A3.2.6/predict-2": {
+      "answer": 6,
+      "hash": "055b996080241405"
     },
     "A3.2.6/tweak": {
       "hash": "b03eb862d021a138",
@@ -416,6 +490,10 @@
         "patch": 5
       }
     },
+    "A3.2.7/fill-2": {
+      "hash": "fc0ed24f08121218",
+      "rows": 4
+    },
     "A3.2.7/fix": {
       "hash": "188dde1577bb30ec",
       "tables": {
@@ -426,6 +504,10 @@
     "A3.2.7/predict": {
       "answer": "Creek Bend",
       "hash": "d2df93c7abe708f3"
+    },
+    "A3.2.7/predict-2": {
+      "answer": "Bridge End",
+      "hash": "3ee25e43c3da653a"
     },
     "A3.2.7/tweak": {
       "hash": "def87292386caac4",
@@ -458,6 +540,14 @@
         "patch": 6
       }
     },
+    "A3.3.1/fill-2": {
+      "hash": "bfed2360f0128d02",
+      "tables": {
+        "bin": 1,
+        "harvest": 7,
+        "patch": 5
+      }
+    },
     "A3.3.1/fix": {
       "hash": "44ef536ba1c98c91",
       "tables": {
@@ -468,6 +558,10 @@
     "A3.3.1/predict": {
       "answer": 6,
       "hash": "06977546f8472908"
+    },
+    "A3.3.1/predict-2": {
+      "answer": 5,
+      "hash": "7548d1e30e43d9d8"
     },
     "A3.3.1/tweak": {
       "hash": "8535f8b89287c908",
@@ -548,6 +642,13 @@
         "patch": 5
       }
     },
+    "A3.3.3/fill-2": {
+      "hash": "07bb4dc59ce1ad31",
+      "tables": {
+        "harvest": 5,
+        "patch": 5
+      }
+    },
     "A3.3.3/fix": {
       "hash": "b826d8bf690d9f94",
       "tables": {
@@ -558,6 +659,10 @@
     "A3.3.3/predict": {
       "answer": 2,
       "hash": "e3e1010f1692ebb0"
+    },
+    "A3.3.3/predict-2": {
+      "answer": 47,
+      "hash": "2124d41ffeb1bfc5"
     },
     "A3.3.3/tweak": {
       "hash": "859298e9a95ed751",
@@ -593,6 +698,10 @@
       "hash": "3810ccf3daa77a3c",
       "rows": 4
     },
+    "A3.3.4/fill-2": {
+      "hash": "619bb267a3438d1a",
+      "rows": 3
+    },
     "A3.3.4/fix": {
       "hash": "431776723570b674",
       "rows": 4
@@ -600,6 +709,10 @@
     "A3.3.4/predict": {
       "answer": 94,
       "hash": "fbaa9060a80e3774"
+    },
+    "A3.3.4/predict-2": {
+      "answer": 4,
+      "hash": "119b714d831408db"
     },
     "A3.3.4/tweak": {
       "hash": "1d356977cc585cf1",
@@ -626,6 +739,13 @@
         "patch": 5
       }
     },
+    "A3.3.5/fill-2": {
+      "hash": "114502c398cca569",
+      "tables": {
+        "harvest": 7,
+        "patch": 5
+      }
+    },
     "A3.3.5/fix": {
       "hash": "c5889d811619c220",
       "tables": {
@@ -636,6 +756,10 @@
     "A3.3.5/predict": {
       "answer": 5,
       "hash": "e8d75b0ef79c1783"
+    },
+    "A3.3.5/predict-2": {
+      "answer": 1,
+      "hash": "779fce3a7950ce5c"
     },
     "A3.3.5/tweak": {
       "hash": "a772d8b44b6ea777",
@@ -673,6 +797,12 @@
         "barn": 5
       }
     },
+    "A3.3.6/fill-2": {
+      "hash": "ebbedc2eb2d362c3",
+      "tables": {
+        "barn": 5
+      }
+    },
     "A3.3.6/fix": {
       "hash": "a15348476cc1a0d7",
       "tables": {
@@ -682,6 +812,10 @@
     "A3.3.6/predict": {
       "answer": 61,
       "hash": "71952e379dc53317"
+    },
+    "A3.3.6/predict-2": {
+      "answer": 75,
+      "hash": "50795e9a7121eef1"
     },
     "A3.3.6/tweak": {
       "hash": "c21813b59e649418",

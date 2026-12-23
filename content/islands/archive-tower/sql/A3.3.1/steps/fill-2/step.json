@@ -1,0 +1,35 @@
+{
+  "id": "A3.3.1/fill-2",
+  "kind": "fill",
+  "concept": "A3.3.1",
+  "title": "Make Then Change",
+  "mode": "write",
+  "goal": "Make a table named bin, add 1 row, then change the label of that row. Fill the 2 blanks.",
+  "blanks": [
+    {
+      "accepted": [
+        "CREATE"
+      ],
+      "wrong": [
+        {
+          "form": "INSERT",
+          "reason": "INSERT adds rows to a table that exists. The table does not exist yet."
+        }
+      ],
+      "otherwise": "1 word starts a new table, and it is a DDL word because it defines the shape."
+    },
+    {
+      "accepted": [
+        "UPDATE"
+      ],
+      "wrong": [
+        {
+          "form": "INSERT",
+          "reason": "INSERT adds a new row. This line must change the row that is there."
+        }
+      ],
+      "otherwise": "1 word changes a fact in rows that are there already."
+    }
+  ],
+  "orderBy": []
+}

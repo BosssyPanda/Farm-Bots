@@ -1,0 +1,50 @@
+{
+  "id": "B1.1.4/predict-2",
+  "kind": "predict",
+  "concept": "B1.1.4",
+  "title": "Trace Two Decisions",
+  "wrapper": "none",
+  "goal": "This method is the code of the flowchart in its comment. Trace it with limit 8: follow every Yes and No.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "total",
+    "params": [
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      8
+    ]
+  },
+  "question": {
+    "text": "What does total(8) return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "20",
+        "value": 20,
+        "slip": "The first Decision asks n < limit, so n = 8 never gets into the loop."
+      },
+      {
+        "text": "12",
+        "value": 12
+      },
+      {
+        "text": "28",
+        "value": 28,
+        "slip": "The inner Decision lets only some values of n into sum."
+      },
+      {
+        "text": "3",
+        "value": 3,
+        "slip": "sum adds n itself. It does not count how often the Decision says Yes."
+      }
+    ]
+  }
+}

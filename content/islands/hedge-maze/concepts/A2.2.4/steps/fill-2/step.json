@@ -1,0 +1,52 @@
+{
+  "id": "A2.2.4/fill-2",
+  "kind": "fill",
+  "concept": "A2.2.4",
+  "title": "Same Block Check",
+  "wrapper": "none",
+  "goal": "The method sameBlock tells whether 2 addresses lie in the same block. Fill the blanks: the address whose block is found and the sign that compares the 2 blocks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "sameBlock",
+    "params": [
+      "int",
+      "int",
+      "int"
+    ],
+    "returns": "boolean",
+    "args": [
+      70,
+      140,
+      32
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "b"
+      ],
+      "wrong": [
+        {
+          "form": "a",
+          "reason": "a is the first address again. This line finds the block of the other address."
+        }
+      ],
+      "otherwise": "The line above finds the block of a. This line must find the block of the other address."
+    },
+    {
+      "accepted": [
+        "=="
+      ],
+      "wrong": [
+        {
+          "form": "!=",
+          "reason": "This is true when the addresses are in different blocks. The method asks for the same block."
+        }
+      ],
+      "otherwise": "The method answers true when both addresses are in the same block. Which sign tests equality?"
+    }
+  ]
+}

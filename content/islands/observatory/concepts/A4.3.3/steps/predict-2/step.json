@@ -1,0 +1,66 @@
+{
+  "id": "A4.3.3/predict-2",
+  "kind": "predict",
+  "concept": "A4.3.3",
+  "title": "Find the Positives",
+  "wrapper": "none",
+  "goal": "The method recallPercent compares frost nights with alarm nights: 1 means yes, 0 means no. The farm calls it with actual 1, 1, 0, 1, 0, 1 and predicted 1, 0, 1, 1, 1, 1.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "recallPercent",
+    "params": [
+      "int[]",
+      "int[]"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        1,
+        1,
+        0,
+        1,
+        0,
+        1
+      ],
+      [
+        1,
+        0,
+        1,
+        1,
+        1,
+        1
+      ]
+    ]
+  },
+  "question": {
+    "text": "What does recallPercent return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "75",
+        "value": 75
+      },
+      {
+        "text": "60",
+        "value": 60,
+        "slip": "That divides by every night the alarm rang. Look at the nights frost really came."
+      },
+      {
+        "text": "50",
+        "value": 50,
+        "slip": "That is the share of all nights that the alarm got right, not the share of frost nights found."
+      },
+      {
+        "text": "25",
+        "value": 25,
+        "slip": "That is the share of frost nights the alarm missed. The method counts the ones it found."
+      }
+    ]
+  }
+}

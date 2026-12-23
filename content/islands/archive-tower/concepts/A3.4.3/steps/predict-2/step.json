@@ -1,0 +1,53 @@
+{
+  "id": "A3.4.3/predict-2",
+  "kind": "predict",
+  "concept": "A3.4.3",
+  "title": "Totals by Shop",
+  "wrapper": "strategy-body",
+  "goal": "The table sales holds 1 inner list for each shop and 1 place for each month. Bossy adds up each shop and plants wheat where the total is above 9. He starts on (0, 0).",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "question": {
+    "text": "Where does the wheat land?",
+    "form": "choices",
+    "measure": {
+      "kind": "tile-with",
+      "crop": "WHEAT"
+    },
+    "choices": [
+      {
+        "text": "(2, 0)",
+        "value": {
+          "x": 2,
+          "y": 0
+        },
+        "slip": "That moves first and plants after, but each round plants first and moves second."
+      },
+      {
+        "text": "(0, 0)",
+        "value": {
+          "x": 0,
+          "y": 0
+        },
+        "slip": "Bossy starts on (0, 0), and wheat is planted only where the total is above 9."
+      },
+      {
+        "text": "(3, 0)",
+        "value": {
+          "x": 3,
+          "y": 0
+        },
+        "slip": "Bossy ends on (3, 0) after the last move, and the wheat is planted before each move."
+      },
+      {
+        "text": "(1, 0)",
+        "value": {
+          "x": 1,
+          "y": 0
+        }
+      }
+    ]
+  }
+}

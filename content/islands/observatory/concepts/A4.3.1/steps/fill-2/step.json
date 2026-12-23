@@ -1,0 +1,54 @@
+{
+  "id": "A4.3.1/fill-2",
+  "kind": "fill",
+  "concept": "A4.3.1",
+  "title": "Rise Over Run",
+  "wrapper": "none",
+  "goal": "The method slopeOf returns the slope of the line through 2 points, with its decimals. The slope is the rise divided by the run. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "slopeOf",
+    "params": [
+      "int",
+      "int",
+      "int",
+      "int"
+    ],
+    "returns": "double",
+    "args": [
+      1,
+      4,
+      3,
+      5
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "x2"
+      ],
+      "wrong": [
+        {
+          "form": "y2",
+          "reason": "y2 is a height. The run is a change along x."
+        }
+      ],
+      "otherwise": "The run is how far the line goes along x between the 2 points."
+    },
+    {
+      "accepted": [
+        "double"
+      ],
+      "wrong": [
+        {
+          "form": "int",
+          "reason": "A cast to int keeps only whole numbers, so the decimals would be cut off."
+        }
+      ],
+      "otherwise": "A whole number division would cut off the decimals. Cast rise to the type that keeps them."
+    }
+  ]
+}

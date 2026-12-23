@@ -1,0 +1,36 @@
+{
+  "id": "A3.1.1/fill-2",
+  "kind": "fill",
+  "concept": "A3.1.1",
+  "title": "Pick the Columns",
+  "goal": "Show what was picked and the day of harvest 5. Fill the 2 blanks: the column that says what was picked, and the column that names each harvest.",
+  "blanks": [
+    {
+      "accepted": [
+        "crop",
+        "harvest.crop"
+      ],
+      "wrong": [
+        {
+          "form": "bushels",
+          "reason": "bushels says how much was picked, not which plant."
+        }
+      ],
+      "otherwise": "Look at the columns of harvest: which 1 says what was picked?"
+    },
+    {
+      "accepted": [
+        "id",
+        "harvest.id"
+      ],
+      "wrong": [
+        {
+          "form": "patch_id",
+          "reason": "patch_id names the patch of the harvest. It does not name the harvest."
+        }
+      ],
+      "otherwise": "Each row of harvest has 1 column that names it. Which column is it?"
+    }
+  ],
+  "orderBy": []
+}

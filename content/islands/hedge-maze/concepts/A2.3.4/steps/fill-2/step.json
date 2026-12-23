@@ -1,0 +1,55 @@
+{
+  "id": "A2.3.4/fill-2",
+  "kind": "fill",
+  "concept": "A2.3.4",
+  "title": "Rounds to Converge",
+  "wrapper": "none",
+  "goal": "The method roundsToConverge returns after how many rounds every router knows of a change. The change spreads 1 hop in each round. The list hops holds how far each router is from the change. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "roundsToConverge",
+    "params": [
+      "int[]"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        0,
+        3,
+        1,
+        5,
+        2
+      ]
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        ">",
+        ">="
+      ],
+      "wrong": [
+        {
+          "form": "<",
+          "reason": "This keeps the smallest value. Convergence waits for the router that is farthest away."
+        }
+      ],
+      "otherwise": "The last router to hear decides the time. Keep a hop count when it is more than the one kept so far."
+    },
+    {
+      "accepted": [
+        "hops[r]"
+      ],
+      "wrong": [
+        {
+          "form": "r",
+          "reason": "r is the number of the router, not how far it is from the change."
+        }
+      ],
+      "otherwise": "Keep the hop count of the router that you just tested."
+    }
+  ]
+}

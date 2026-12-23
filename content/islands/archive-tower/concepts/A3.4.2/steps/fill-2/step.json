@@ -1,0 +1,48 @@
+{
+  "id": "A3.4.2/fill-2",
+  "kind": "fill",
+  "concept": "A3.4.2",
+  "title": "Hours and Minutes",
+  "wrapper": "none",
+  "goal": "The method split writes minutes as whole hours and the minutes left over. For example, 130 minutes are 2 hours and 10 minutes. Fill the 2 blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "split",
+    "params": [
+      "int"
+    ],
+    "returns": "String",
+    "args": [
+      205
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "/"
+      ],
+      "wrong": [
+        {
+          "form": "%",
+          "reason": "% gives what is left over, not the whole hours."
+        }
+      ],
+      "otherwise": "Whole hours are how many times 60 fits into minutes, so which sign divides and drops the rest?"
+    },
+    {
+      "accepted": [
+        "%"
+      ],
+      "wrong": [
+        {
+          "form": "/",
+          "reason": "/ gives the whole hours. The minutes left over come from another sign."
+        }
+      ],
+      "otherwise": "The minutes left over are the remainder after dividing by 60, so which sign gives a remainder?"
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "id": "A1.3.6/fill-2",
+  "kind": "fill",
+  "concept": "A1.3.6",
+  "title": "Close Enough",
+  "wrapper": "none",
+  "goal": "The method settled returns true when the speed is within a set gap of the target, either way. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "settled",
+    "params": [
+      "int",
+      "int",
+      "int"
+    ],
+    "returns": "boolean",
+    "args": [
+      57,
+      50,
+      3
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "<",
+        "<="
+      ],
+      "wrong": [
+        {
+          "form": ">",
+          "reason": "This flips the error when it is already positive, so a negative error stays negative."
+        }
+      ],
+      "otherwise": "The error is negative when the speed is above the target. Turn a negative error into a positive one."
+    },
+    {
+      "accepted": [
+        "tolerance"
+      ],
+      "wrong": [
+        {
+          "form": "speed",
+          "reason": "speed is the reading. The size of the error is compared with the gap that is allowed."
+        }
+      ],
+      "otherwise": "Compare the size of the error with the gap that is allowed. Type the parameter that holds it."
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "id": "A3.2.3/predict-2",
+  "kind": "predict",
+  "concept": "A3.2.3",
+  "title": "Bushels Per Day",
+  "visibleRows": {
+    "harvest": 7
+  },
+  "goal": "The columns bushels and day are INTEGER: whole numbers. This query divides the bushels of harvest 7 by its day.",
+  "question": {
+    "text": "What does the query show?",
+    "form": "choices",
+    "measure": {
+      "kind": "cell",
+      "row": 0,
+      "col": 0
+    },
+    "choices": [
+      {
+        "text": "7",
+        "value": 7
+      },
+      {
+        "text": "8",
+        "value": 8,
+        "slip": "SQL does not round up, it drops what is left over."
+      },
+      {
+        "text": "7.125",
+        "value": 7.125,
+        "slip": "7.125 has decimals, but dividing 1 INTEGER column by another gives a whole number."
+      },
+      {
+        "text": "49",
+        "value": 49,
+        "slip": "49 is the bushels minus the day, but the sign in the query is a division."
+      }
+    ]
+  }
+}

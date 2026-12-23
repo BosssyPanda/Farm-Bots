@@ -1,0 +1,57 @@
+{
+  "id": "A2.3.3/predict-2",
+  "kind": "predict",
+  "concept": "A2.3.3",
+  "title": "Count the Late Packets",
+  "wrapper": "none",
+  "goal": "The method outOfOrder counts the packets that arrive late. A packet is late when its sequence number is lower than the one before it. The farm calls it with {0, 3, 1, 2, 5, 4}.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "outOfOrder",
+    "params": [
+      "int[]"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        0,
+        3,
+        1,
+        2,
+        5,
+        4
+      ]
+    ]
+  },
+  "question": {
+    "text": "What does outOfOrder return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "5",
+        "value": 5,
+        "slip": "5 counts every packet that is not at its own place. The method compares each packet with the one before it."
+      },
+      {
+        "text": "2",
+        "value": 2
+      },
+      {
+        "text": "3",
+        "value": 3,
+        "slip": "3 counts the packets that are higher than the one before. The test asks for lower."
+      },
+      {
+        "text": "6",
+        "value": 6,
+        "slip": "6 counts every packet. Only a packet that is lower than the one before it is late."
+      }
+    ]
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "id": "B3.2.4/fill-2",
+  "kind": "fill",
+  "concept": "B3.2.4",
+  "title": "Same Pond, 2 Buckets",
+  "wrapper": "none",
+  "goal": "Both buckets must draw from the same water source, which starts with 9 litres. The farm wants second.dip(4) to return 2. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "test",
+    "params": [],
+    "returns": "int",
+    "args": []
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "pond"
+      ],
+      "wrong": [
+        {
+          "form": "new Pond()",
+          "reason": "That builds a pond of its own inside the bucket. The bucket must keep the one it was handed."
+        }
+      ],
+      "otherwise": "Keep the object that was handed in. Type the name of the parameter."
+    },
+    {
+      "accepted": [
+        "pond"
+      ],
+      "wrong": [
+        {
+          "form": "new Pond()",
+          "reason": "That is a 2nd pond with 9 litres. The 2 buckets would not share."
+        }
+      ],
+      "otherwise": "Hand the 2nd bucket the object the 1st bucket already has."
+    }
+  ]
+}

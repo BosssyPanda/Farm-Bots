@@ -1,0 +1,35 @@
+{
+  "id": "A3.3.5/fill-2",
+  "kind": "fill",
+  "concept": "A3.3.5",
+  "title": "Save the Big Ones",
+  "mode": "write",
+  "goal": "Save the harvests of more than 40 bushels as a saved query named top_harvest. Fill the 2 blanks.",
+  "blanks": [
+    {
+      "accepted": [
+        "VIEW"
+      ],
+      "wrong": [
+        {
+          "form": "TABLE",
+          "reason": "TABLE would store rows. A saved query stores the question, not the rows."
+        }
+      ],
+      "otherwise": "A saved query has a name and is read like a table. 1 word makes it."
+    },
+    {
+      "accepted": [
+        "WHERE"
+      ],
+      "wrong": [
+        {
+          "form": "HAVING",
+          "reason": "HAVING tests the total of a group. This query has no groups."
+        }
+      ],
+      "otherwise": "Only the harvests of more than 40 bushels belong in it. 1 word tests single rows."
+    }
+  ],
+  "orderBy": []
+}

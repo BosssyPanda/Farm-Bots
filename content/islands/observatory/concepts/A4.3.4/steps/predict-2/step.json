@@ -1,0 +1,61 @@
+{
+  "id": "A4.3.4/predict-2",
+  "kind": "predict",
+  "concept": "A4.3.4",
+  "title": "Move the Centre",
+  "wrapper": "none",
+  "goal": "The method newCentre gives each point to the nearer centre. It returns the mean of the points sent to c1. The points are 1, 2, 7, 9, 11 and 3. The centres are 2 and 10.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "newCentre",
+    "params": [
+      "int[]",
+      "int",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        1,
+        2,
+        7,
+        9,
+        11,
+        3
+      ],
+      2,
+      10
+    ]
+  },
+  "question": {
+    "text": "What does newCentre return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "5",
+        "value": 5,
+        "slip": "Only the points that are nearer to c1 enter the sum and the count, not every point."
+      },
+      {
+        "text": "27",
+        "value": 27,
+        "slip": "The sum still has to be divided by the number of points in the group."
+      },
+      {
+        "text": "3",
+        "value": 3,
+        "slip": "3 is the number of points in the group. The method returns their mean."
+      },
+      {
+        "text": "9",
+        "value": 9
+      }
+    ]
+  }
+}

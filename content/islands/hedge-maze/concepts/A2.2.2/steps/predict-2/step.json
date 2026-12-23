@@ -1,0 +1,58 @@
+{
+  "id": "A2.2.2/predict-2",
+  "kind": "predict",
+  "concept": "A2.2.2",
+  "title": "Hits in the Cache",
+  "wrapper": "none",
+  "goal": "The method cacheHits counts the requests that a proxy server answers from its cache. A page enters the cache at its first request. The farm calls it with asked {4, 7, 4, 2, 7, 7, 7}.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "cacheHits",
+    "params": [
+      "int[]"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        4,
+        7,
+        4,
+        2,
+        7,
+        7,
+        7
+      ]
+    ]
+  },
+  "question": {
+    "text": "What does cacheHits return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "3",
+        "value": 3,
+        "slip": "3 counts the pages fetched from the web. A hit is a request that finds its page already in the cache."
+      },
+      {
+        "text": "4",
+        "value": 4
+      },
+      {
+        "text": "7",
+        "value": 7,
+        "slip": "7 counts every request. The first request for a page is a miss, so it is not answered from the cache."
+      },
+      {
+        "text": "2",
+        "value": 2,
+        "slip": "2 counts the pages that come again, once each. Every later request for a page is a hit."
+      }
+    ]
+  }
+}

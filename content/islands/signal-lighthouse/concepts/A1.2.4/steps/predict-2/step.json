@@ -1,0 +1,46 @@
+{
+  "id": "A1.2.4/predict-2",
+  "kind": "predict",
+  "concept": "A1.2.4",
+  "title": "Rows That Light Up",
+  "wrapper": "none",
+  "goal": "The method onRows tests a circuit on all 8 rows of a table with 3 inputs. It counts the rows where the circuit is on. Row 5 means a on, b off, c on.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "onRows",
+    "params": [],
+    "returns": "int",
+    "args": []
+  },
+  "question": {
+    "text": "What does onRows return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "6",
+        "value": 6,
+        "slip": "6 lets every row with a on pass. A row with a and b both on fails the test a && !b."
+      },
+      {
+        "text": "4",
+        "value": 4,
+        "slip": "4 counts only the rows where c is on. The other side of the OR can pass as well."
+      },
+      {
+        "text": "5",
+        "value": 5
+      },
+      {
+        "text": "2",
+        "value": 2,
+        "slip": "2 counts only the rows that pass a && !b. A row with c on passes too."
+      }
+    ]
+  }
+}

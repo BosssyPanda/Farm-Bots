@@ -1,0 +1,52 @@
+{
+  "id": "B2.5.1/fill-2",
+  "kind": "fill",
+  "concept": "B2.5.1",
+  "title": "Read 1 Number",
+  "wrapper": "none",
+  "goal": "The method firstNumber returns the first whole number in crates.txt, or -1 when the file is missing. Fill the 2 blanks: the call that reads a whole number and the kind of problem to catch.",
+  "field": {
+    "width": 5,
+    "height": 1,
+    "files": {
+      "crates.txt": [
+        "12",
+        "7",
+        "20"
+      ]
+    }
+  },
+  "call": {
+    "method": "firstNumber",
+    "params": [],
+    "returns": "int",
+    "args": []
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "nextInt"
+      ],
+      "wrong": [
+        {
+          "form": "hasNextInt",
+          "reason": "hasNextInt only asks whether a number is left. It does not return the number."
+        }
+      ],
+      "otherwise": "This call reads the next whole number from the Scanner, so type its name."
+    },
+    {
+      "accepted": [
+        "FileNotFoundException",
+        "Exception"
+      ],
+      "wrong": [
+        {
+          "form": "Scanner",
+          "reason": "Scanner reads a file. The catch part needs the kind of problem, not a reader."
+        }
+      ],
+      "otherwise": "The catch part handles a file that is not in the folder, so type its class name."
+    }
+  ]
+}

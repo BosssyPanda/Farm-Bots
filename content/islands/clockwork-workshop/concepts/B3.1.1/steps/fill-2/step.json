@@ -1,0 +1,60 @@
+{
+  "id": "B3.1.1/fill-2",
+  "kind": "fill",
+  "concept": "B3.1.1",
+  "title": "Use the Bin",
+  "wrapper": "none",
+  "goal": "The farm builds a bin, adds n crates to it, then reads how many crates the bin holds. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "test",
+    "params": [
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      4
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "new"
+      ],
+      "wrong": [
+        {
+          "form": "Bin",
+          "reason": "Bin is the class name. The word that builds an object comes before it."
+        }
+      ],
+      "otherwise": "Type the word that makes an object from a class."
+    },
+    {
+      "accepted": [
+        "add"
+      ],
+      "wrong": [
+        {
+          "form": "remove",
+          "reason": "remove takes crates out of the bin. The goal puts crates in."
+        }
+      ],
+      "otherwise": "Pick the method of Bin that puts crates into the bin."
+    },
+    {
+      "accepted": [
+        "count"
+      ],
+      "wrong": [
+        {
+          "form": "crates",
+          "reason": "crates is the private attribute. Other classes read it by calling a method."
+        }
+      ],
+      "otherwise": "Pick the method of Bin that hands back the number of crates."
+    }
+  ]
+}

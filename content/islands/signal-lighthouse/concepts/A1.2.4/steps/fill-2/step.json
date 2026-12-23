@@ -1,0 +1,54 @@
+{
+  "id": "A1.2.4/fill-2",
+  "kind": "fill",
+  "concept": "A1.2.4",
+  "title": "Read the Row Number",
+  "wrapper": "none",
+  "goal": "Row numbers count in binary: row 5 is A on, B off, C on. The circuit gives on when A is on and at least 1 of B and C is on. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "outputOf",
+    "params": [
+      "int"
+    ],
+    "returns": "boolean",
+    "args": [
+      4
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "2"
+      ],
+      "wrong": [
+        {
+          "form": "4",
+          "reason": "4 is the place of A. B is the middle digit of the row number."
+        }
+      ],
+      "otherwise": "B is the middle digit of the row number. Which number gets the middle digit to the end?"
+    },
+    {
+      "accepted": [
+        "2"
+      ],
+      "otherwise": "C is the last digit of the row number. Which number leaves the last digit as the remainder?"
+    },
+    {
+      "accepted": [
+        "&&"
+      ],
+      "wrong": [
+        {
+          "form": "||",
+          "reason": "This is true when only B or C is on. A must be on as well."
+        }
+      ],
+      "otherwise": "A must be on, and the bracket must be true as well. Which sign needs both sides true?"
+    }
+  ]
+}

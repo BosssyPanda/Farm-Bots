@@ -1,0 +1,56 @@
+{
+  "id": "A1.1.3/predict-2",
+  "kind": "predict",
+  "concept": "A1.1.3",
+  "title": "Ticks for One Chip",
+  "wrapper": "none",
+  "goal": "The method ticksNeeded works out how long 1 chip needs for a job. The farm calls it with 20 items, 3 steps for each item, 6 cores and 4 ticks per step.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "ticksNeeded",
+    "params": [
+      "int",
+      "int",
+      "int",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      20,
+      3,
+      6,
+      4
+    ]
+  },
+  "question": {
+    "text": "What does ticksNeeded return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "36",
+        "value": 36,
+        "slip": "20 items do not divide evenly by 6 cores. A part round still takes the ticks of a whole round."
+      },
+      {
+        "text": "16",
+        "value": 16,
+        "slip": "16 leaves out steps. The return line multiplies by steps as well."
+      },
+      {
+        "text": "48",
+        "value": 48
+      },
+      {
+        "text": "12",
+        "value": 12,
+        "slip": "12 leaves out ticks. Each step takes ticks ticks on this chip."
+      }
+    ]
+  }
+}

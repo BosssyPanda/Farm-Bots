@@ -1,0 +1,46 @@
+{
+  "id": "B4.1.1/predict-2",
+  "kind": "predict",
+  "concept": "B4.1.1",
+  "title": "Tally the Labels",
+  "wrapper": "none",
+  "goal": "The class Tally keeps a table of counts for the labels 0 to 19. The farm calls test, which adds and removes crates by label. A new table holds 0 for every label.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "test",
+    "params": [],
+    "returns": "int",
+    "args": []
+  },
+  "question": {
+    "text": "What does the method return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "31",
+        "value": 31,
+        "slip": "That skips remove. remove takes 1 crate with that label out of the table."
+      },
+      {
+        "text": "21",
+        "value": 21
+      },
+      {
+        "text": "1",
+        "value": 1,
+        "slip": "That removes every crate labelled 7. remove takes out only 1 crate."
+      },
+      {
+        "text": "12",
+        "value": 12,
+        "slip": "That swaps the 2 counts. count(7) is the one multiplied by 10."
+      }
+    ]
+  }
+}

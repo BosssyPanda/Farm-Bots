@@ -1,0 +1,62 @@
+{
+  "id": "A4.1.2/fill-2",
+  "kind": "fill",
+  "concept": "A4.1.2",
+  "title": "Count the Idle Units",
+  "wrapper": "none",
+  "goal": "The method idleUnits returns how many unit slots stay unused in all rounds together. The last round may have fewer operations than units. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "idleUnits",
+    "params": [
+      "int",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      20,
+      8
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "roundsNeeded"
+      ],
+      "wrong": [
+        {
+          "form": "rounds",
+          "reason": "rounds is a variable inside another method. Here the method itself must be called."
+        }
+      ],
+      "otherwise": "The number of rounds comes from the method above. Call it with work and units."
+    },
+    {
+      "accepted": [
+        "*"
+      ],
+      "wrong": [
+        {
+          "form": "+",
+          "reason": "A sum does not give the slots of all rounds. Each round offers the same number of units."
+        }
+      ],
+      "otherwise": "Each round offers units slots. Which sign gives the slots of all rounds together?"
+    },
+    {
+      "accepted": [
+        "-"
+      ],
+      "wrong": [
+        {
+          "form": "+",
+          "reason": "This adds the used slots to the offered ones. The idle slots are what is left over."
+        }
+      ],
+      "otherwise": "The slots that stay unused are what is left after the work has used its slots."
+    }
+  ]
+}

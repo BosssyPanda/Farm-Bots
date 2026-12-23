@@ -1,0 +1,46 @@
+{
+  "id": "B3.1.5/predict-2",
+  "kind": "predict",
+  "concept": "B3.1.5",
+  "title": "Clamp the Dial",
+  "wrapper": "none",
+  "goal": "The method set guards the private attribute level. The farm calls test, which sets a dial 2 times and adds the 2 readings.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "test",
+    "params": [],
+    "returns": "int",
+    "args": []
+  },
+  "question": {
+    "text": "What does the method return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "15",
+        "value": 15,
+        "slip": "That adds the raw requests 20 and -5. set checks a value before it stores it."
+      },
+      {
+        "text": "3",
+        "value": 3,
+        "slip": "That trims the first request but not the second. The guard also covers a value below the lowest level."
+      },
+      {
+        "text": "21",
+        "value": 21,
+        "slip": "That trims the second request but not the first. The guard also covers a value above the highest level."
+      },
+      {
+        "text": "9",
+        "value": 9
+      }
+    ]
+  }
+}

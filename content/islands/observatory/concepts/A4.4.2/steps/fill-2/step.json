@@ -1,0 +1,53 @@
+{
+  "id": "A4.4.2/fill-2",
+  "kind": "fill",
+  "concept": "A4.4.2",
+  "title": "Price Spread",
+  "wrapper": "none",
+  "goal": "The method priceSpread returns the dearest price minus the cheapest price in the list. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "priceSpread",
+    "params": [
+      "int[]"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        62,
+        15,
+        88,
+        40
+      ]
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "max"
+      ],
+      "wrong": [
+        {
+          "form": "min",
+          "reason": "min keeps the smaller number, so high would end up as the lowest price."
+        }
+      ],
+      "otherwise": "high keeps the larger of 2 numbers each time. Which Math method picks the larger?"
+    },
+    {
+      "accepted": [
+        "min"
+      ],
+      "wrong": [
+        {
+          "form": "max",
+          "reason": "max keeps the larger number, so low would end up as the highest price."
+        }
+      ],
+      "otherwise": "low keeps the smaller of 2 numbers each time. Which Math method picks the smaller?"
+    }
+  ]
+}

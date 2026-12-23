@@ -1,0 +1,52 @@
+{
+  "id": "A2.4.2/predict-2",
+  "kind": "predict",
+  "concept": "A2.4.2",
+  "title": "Where It Starts",
+  "wrapper": "none",
+  "goal": "The method firstAt looks for word in text, in any mix of capital and small letters. It returns the index where the first match starts, or -1.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "firstAt",
+    "params": [
+      "String",
+      "String"
+    ],
+    "returns": "int",
+    "args": [
+      "Say HELLO, hello",
+      "hello"
+    ]
+  },
+  "question": {
+    "text": "What does firstAt(\"Say HELLO, hello\", \"hello\") return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "4",
+        "value": 4
+      },
+      {
+        "text": "11",
+        "value": 11,
+        "slip": "equalsIgnoreCase accepts HELLO as well as hello, so a match comes sooner."
+      },
+      {
+        "text": "9",
+        "value": 9,
+        "slip": "The method returns where the match starts, not where it ends."
+      },
+      {
+        "text": "-1",
+        "value": -1,
+        "slip": "The loop returns as soon as a window matches, and a window of HELLO matches."
+      }
+    ]
+  }
+}

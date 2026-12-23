@@ -1,0 +1,50 @@
+{
+  "id": "A1.1.8/predict-2",
+  "kind": "predict",
+  "concept": "A1.1.8",
+  "title": "How Many Runs",
+  "wrapper": "none",
+  "goal": "The method runs counts the runs in a row of letters. A run is a stretch of the same letter. The farm calls it with the row KQQKQQ.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "runs",
+    "params": [
+      "String"
+    ],
+    "returns": "int",
+    "args": [
+      "KQQKQQ"
+    ]
+  },
+  "question": {
+    "text": "What does runs return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "3",
+        "value": 3,
+        "slip": "3 counts the places where the letter changes. A run is a stretch, not a change."
+      },
+      {
+        "text": "2",
+        "value": 2,
+        "slip": "2 counts the different letters. A letter that comes back starts a new run."
+      },
+      {
+        "text": "6",
+        "value": 6,
+        "slip": "6 counts every letter. A run is a stretch of the same letter."
+      },
+      {
+        "text": "4",
+        "value": 4
+      }
+    ]
+  }
+}

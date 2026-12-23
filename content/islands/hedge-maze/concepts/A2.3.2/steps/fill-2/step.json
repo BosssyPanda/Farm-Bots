@@ -1,0 +1,73 @@
+{
+  "id": "A2.3.2/fill-2",
+  "kind": "fill",
+  "concept": "A2.3.2",
+  "title": "Points a Medium Lacks",
+  "wrapper": "none",
+  "goal": "The method shortfall adds up the rating points that a medium lacks. A factor rated below what the farm needs adds the gap. Fill the blanks: the test, the value that the rating must reach and the value to return.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "shortfall",
+    "params": [
+      "int[]",
+      "int[]"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        4,
+        2,
+        5,
+        1
+      ],
+      [
+        3,
+        4,
+        5,
+        4
+      ]
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "<",
+        "<="
+      ],
+      "wrong": [
+        {
+          "form": ">",
+          "reason": "This adds when the rating is above the need. A gap exists only when the rating falls short."
+        }
+      ],
+      "otherwise": "A factor adds a gap only when its rating is lower than what is needed."
+    },
+    {
+      "accepted": [
+        "need[j]"
+      ],
+      "wrong": [
+        {
+          "form": "rating[j]",
+          "reason": "rating[j] is what the medium has. The gap starts from what the farm needs."
+        }
+      ],
+      "otherwise": "The gap is the need minus the rating. Add the need for factor j first."
+    },
+    {
+      "accepted": [
+        "missing"
+      ],
+      "wrong": [
+        {
+          "form": "0",
+          "reason": "0 ignores all the gaps that the loop added up."
+        }
+      ],
+      "otherwise": "Return the running total that the loop builds up."
+    }
+  ]
+}

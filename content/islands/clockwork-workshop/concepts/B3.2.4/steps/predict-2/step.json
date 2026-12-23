@@ -1,0 +1,46 @@
+{
+  "id": "B3.2.4/predict-2",
+  "kind": "predict",
+  "concept": "B3.2.4",
+  "title": "A Tank for Each Truck",
+  "wrapper": "none",
+  "goal": "Each Truck builds its own Tank inside its constructor. The farm calls test, which builds 2 trucks and loads them.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "test",
+    "params": [],
+    "returns": "int",
+    "args": []
+  },
+  "question": {
+    "text": "What does the method return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "88",
+        "value": 88,
+        "slip": "That shares 1 tank between the 2 trucks. Each truck builds a tank of its own."
+      },
+      {
+        "text": "62",
+        "value": 62
+      },
+      {
+        "text": "12",
+        "value": 12,
+        "slip": "That keeps only the last load of each truck. load adds to the level that is there."
+      },
+      {
+        "text": "26",
+        "value": 26,
+        "slip": "That swaps the 2 trucks. a.level() is the one multiplied by 10."
+      }
+    ]
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "id": "A3.4.1/predict-2",
+  "kind": "predict",
+  "concept": "A3.4.1",
+  "title": "Type for a Request",
+  "wrapper": "none",
+  "goal": "The method advice picks a database type from a request and a number of places. The farm calls it with the request orders and 5 places.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "advice",
+    "params": [
+      "String",
+      "int"
+    ],
+    "returns": "String",
+    "args": [
+      "orders",
+      5
+    ]
+  },
+  "question": {
+    "text": "What does advice return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "relational",
+        "value": "relational",
+        "slip": "That is the value before any test runs, but 1 of the tests is true."
+      },
+      {
+        "text": "cloud",
+        "value": "cloud"
+      },
+      {
+        "text": "spatial",
+        "value": "spatial",
+        "slip": "spatial needs the request route or region, and orders is neither."
+      },
+      {
+        "text": "orders",
+        "value": "orders",
+        "slip": "orders is the request the farm sends, while the method returns a database type."
+      }
+    ]
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "id": "A3.2.7/fill-2",
+  "kind": "fill",
+  "concept": "A3.2.7",
+  "title": "Names in Harvest",
+  "goal": "Every harvest keeps a copy of its patch name. List each copied name only once. Fill the 2 blanks.",
+  "blanks": [
+    {
+      "accepted": [
+        "DISTINCT"
+      ],
+      "wrong": [
+        {
+          "form": "ALL",
+          "reason": "ALL keeps every row, repeats included."
+        }
+      ],
+      "otherwise": "The copy repeats in many harvests, so 1 word before the column shows each value once."
+    },
+    {
+      "accepted": [
+        "patch_name",
+        "harvest.patch_name"
+      ],
+      "wrong": [
+        {
+          "form": "name",
+          "reason": "harvest has no column called name. The copy has a longer name."
+        }
+      ],
+      "otherwise": "The copy lives in harvest, in a column with a longer name than the one in patch."
+    }
+  ],
+  "orderBy": []
+}

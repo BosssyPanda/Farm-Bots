@@ -1,0 +1,44 @@
+{
+  "id": "B3.2.2/fill-2",
+  "kind": "fill",
+  "concept": "B3.2.2",
+  "title": "Two Methods, 1 Name",
+  "wrapper": "none",
+  "goal": "The class Scale needs a 2nd method with the same name as its first. The farm calls it with 3 crates and a sack, and wants 34. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "test",
+    "params": [],
+    "returns": "int",
+    "args": []
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "weigh"
+      ],
+      "wrong": [
+        {
+          "form": "weighSack",
+          "reason": "A different name makes a new method, not a 2nd form of the first. The call needs the same name."
+        }
+      ],
+      "otherwise": "Java tells the 2 methods apart by their parameters. Give the new method the name of the first one."
+    },
+    {
+      "accepted": [
+        "4"
+      ],
+      "wrong": [
+        {
+          "form": "34",
+          "reason": "34 is the whole result. The sack is added to 3 * 10."
+        }
+      ],
+      "otherwise": "The result is crates * 10 + sack. Which sack makes 34?"
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "id": "A1.1.4/predict-2",
+  "kind": "predict",
+  "concept": "A1.1.4",
+  "title": "Misses in 1 Slot",
+  "wrapper": "none",
+  "goal": "The method countMisses watches a cache with 1 slot. The slot keeps only the last address that was read. The farm calls it with the requests {6, 6, 2, 9, 6, 6, 2}.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "countMisses",
+    "params": [
+      "int[]"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        6,
+        6,
+        2,
+        9,
+        6,
+        6,
+        2
+      ]
+    ]
+  },
+  "question": {
+    "text": "What does countMisses return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "3",
+        "value": 3,
+        "slip": "3 is the number of different addresses. A cache with 1 slot forgets an address when another one is read."
+      },
+      {
+        "text": "7",
+        "value": 7,
+        "slip": "7 is every request. A request that repeats the last address is a hit."
+      },
+      {
+        "text": "5",
+        "value": 5
+      },
+      {
+        "text": "2",
+        "value": 2,
+        "slip": "2 is the number of hits. countMisses counts the other requests."
+      }
+    ]
+  }
+}

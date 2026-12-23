@@ -1,0 +1,58 @@
+{
+  "id": "A1.1.7/predict-2",
+  "kind": "predict",
+  "concept": "A1.1.7",
+  "title": "The Second Drive",
+  "wrapper": "none",
+  "goal": "The method onSecond saves each file on the first drive when it fits. The rest go to the second drive. The farm calls it with sizes {6, 5, 3, 1, 2} and capacity 13 GB.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "onSecond",
+    "params": [
+      "int[]",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        6,
+        5,
+        3,
+        1,
+        2
+      ],
+      13
+    ]
+  },
+  "question": {
+    "text": "What does onSecond return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "3",
+        "value": 3,
+        "slip": "3 is the number of files saved on the first drive. The method counts the other files."
+      },
+      {
+        "text": "2",
+        "value": 2
+      },
+      {
+        "text": "1",
+        "value": 1,
+        "slip": "1 counts only the first file that did not fit. Every file that does not fit goes to the second drive."
+      },
+      {
+        "text": "5",
+        "value": 5,
+        "slip": "5 is every file. The files that fit are saved on the first drive."
+      }
+    ]
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "id": "A4.3.1/predict-2",
+  "kind": "predict",
+  "concept": "A4.3.1",
+  "title": "Harvest From a Line",
+  "wrapper": "none",
+  "goal": "The method total adds slope * rain + intercept for each rain value 0, 1, 2 and so on. It stops after days values. The farm calls it with slope 3, intercept 2 and days 4.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "total",
+    "params": [
+      "int",
+      "int",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      3,
+      2,
+      4
+    ]
+  },
+  "question": {
+    "text": "What does total return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "24",
+        "value": 24,
+        "slip": "slope multiplies rain, and intercept is added in each round. They do not swap places."
+      },
+      {
+        "text": "18",
+        "value": 18,
+        "slip": "intercept is added in each round, as well as slope * rain."
+      },
+      {
+        "text": "38",
+        "value": 38,
+        "slip": "rain starts at 0, so the first round adds only the intercept."
+      },
+      {
+        "text": "26",
+        "value": 26
+      }
+    ]
+  }
+}

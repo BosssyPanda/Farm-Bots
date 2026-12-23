@@ -1,0 +1,41 @@
+{
+  "id": "B2.4.3/predict-2",
+  "kind": "predict",
+  "concept": "B2.4.3",
+  "title": "One Pass Only",
+  "wrapper": "strategy-body",
+  "goal": "This code makes 1 pass of a bubble sort over 5 prices. Bossy takes 1 step east on each swap.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "question": {
+    "text": "What does prices[2] hold after the pass?",
+    "form": "choices",
+    "measure": {
+      "kind": "watch",
+      "name": "middle"
+    },
+    "choices": [
+      {
+        "text": "6",
+        "value": 6,
+        "slip": "One pass does not sort the whole row. Only the highest price is sure to reach the end."
+      },
+      {
+        "text": "8",
+        "value": 8,
+        "slip": "The 8 swapped with the next price on its way, so slot 2 holds something else."
+      },
+      {
+        "text": "7",
+        "value": 7,
+        "slip": "The 7 sits in slot 1 after the pass. Look at what the swaps put in slot 2."
+      },
+      {
+        "text": "2",
+        "value": 2
+      }
+    ]
+  }
+}

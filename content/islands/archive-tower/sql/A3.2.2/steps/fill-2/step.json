@@ -1,0 +1,27 @@
+{
+  "id": "A3.2.2/fill-2",
+  "kind": "fill",
+  "concept": "A3.2.2",
+  "title": "Start From the Patch",
+  "goal": "Show each patch name with the day of each shift of helper 1, starting from patch. Fill the blank: the test that matches a shift with its patch.",
+  "blanks": [
+    {
+      "accepted": [
+        "patch.id = shift.patch_id",
+        "shift.patch_id = patch.id"
+      ],
+      "wrong": [
+        {
+          "form": "shift.id = patch.id",
+          "reason": "shift.id names the shift, not its patch. Use the column of shift that points at patch."
+        },
+        {
+          "form": "patch.id = shift.helper_id",
+          "reason": "helper_id points at helper. The column that points at patch is the other one."
+        }
+      ],
+      "otherwise": "A shift belongs to the patch whose id is the same as 1 column of shift, so write that test."
+    }
+  ],
+  "orderBy": []
+}

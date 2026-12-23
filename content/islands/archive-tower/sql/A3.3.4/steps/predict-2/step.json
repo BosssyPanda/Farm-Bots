@@ -1,0 +1,40 @@
+{
+  "id": "A3.3.4/predict-2",
+  "kind": "predict",
+  "concept": "A3.3.4",
+  "title": "Count After WHERE",
+  "visibleRows": {
+    "harvest": 7
+  },
+  "goal": "The harvest table has 7 rows. COUNT(*) counts the rows that are left after WHERE. This query counts the harvests after day 15.",
+  "question": {
+    "text": "What number does the query show?",
+    "form": "choices",
+    "measure": {
+      "kind": "cell",
+      "row": 0,
+      "col": 0
+    },
+    "choices": [
+      {
+        "text": "4",
+        "value": 4
+      },
+      {
+        "text": "5",
+        "value": 5,
+        "slip": "Day 15 is not after day 15, so that harvest is not counted."
+      },
+      {
+        "text": "7",
+        "value": 7,
+        "slip": "7 is every harvest, but WHERE runs first and keeps only the harvests after day 15."
+      },
+      {
+        "text": "96",
+        "value": 96,
+        "slip": "96 adds up the days, but COUNT counts rows and adds nothing."
+      }
+    ]
+  }
+}

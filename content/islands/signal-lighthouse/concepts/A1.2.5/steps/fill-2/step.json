@@ -1,0 +1,48 @@
+{
+  "id": "A1.2.5/fill-2",
+  "kind": "fill",
+  "concept": "A1.2.5",
+  "title": "Wire a Small Circuit",
+  "wrapper": "none",
+  "goal": "Wire (A AND B) OR C. Wires 0, 1 and 2 are A, B and C. Row i makes wire 3 + i. Code 0 is AND and code 1 is OR. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "circuit",
+    "params": [],
+    "returns": "int[][]",
+    "args": []
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "1"
+      ],
+      "wrong": [
+        {
+          "form": "2",
+          "reason": "Wire 2 is C. The AND gate reads A and B."
+        }
+      ],
+      "otherwise": "The first row ANDs A with B. Which wire number is B?"
+    },
+    {
+      "accepted": [
+        "3"
+      ],
+      "wrong": [
+        {
+          "form": "0",
+          "reason": "Wire 0 is A. The OR gate must read the output of the AND gate."
+        },
+        {
+          "form": "1",
+          "reason": "Wire 1 is B. The OR gate must read the output of the AND gate."
+        }
+      ],
+      "otherwise": "The second row ORs C with the output of the AND gate. Which wire carries that output?"
+    }
+  ]
+}

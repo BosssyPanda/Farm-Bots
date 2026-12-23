@@ -1,0 +1,73 @@
+{
+  "id": "A4.3.10/fill-2",
+  "kind": "fill",
+  "concept": "A4.3.10",
+  "title": "Mean Squared Error",
+  "wrapper": "none",
+  "goal": "The method meanError returns the squares of the errors added up and divided by the number of plots. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "meanError",
+    "params": [
+      "int[]",
+      "int[]"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        6,
+        10,
+        15,
+        20
+      ],
+      [
+        5,
+        13,
+        15,
+        22
+      ]
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "guess[i]"
+      ],
+      "wrong": [
+        {
+          "form": "guess",
+          "reason": "guess is the whole array. The error of plot i needs the place i."
+        }
+      ],
+      "otherwise": "The error compares plot i of the real harvest with plot i of the guess."
+    },
+    {
+      "accepted": [
+        "off"
+      ],
+      "wrong": [
+        {
+          "form": "2",
+          "reason": "off * 2 doubles the error. A square multiplies the error by itself."
+        }
+      ],
+      "otherwise": "An error is squared by multiplying it by itself. Which variable holds the error?"
+    },
+    {
+      "accepted": [
+        "real.length",
+        "guess.length"
+      ],
+      "wrong": [
+        {
+          "form": "total",
+          "reason": "total divided by total is always 1. The mean needs the number of plots."
+        }
+      ],
+      "otherwise": "The mean divides by how many plots there are. Ask the array how long it is."
+    }
+  ]
+}

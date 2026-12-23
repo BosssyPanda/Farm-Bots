@@ -1,0 +1,57 @@
+{
+  "id": "A2.4.3/fill-2",
+  "kind": "fill",
+  "concept": "A2.4.3",
+  "title": "Digits Needed",
+  "wrapper": "none",
+  "goal": "The method enoughDigits returns true when the password has at least 3 digits. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "enoughDigits",
+    "params": [
+      "String"
+    ],
+    "returns": "boolean",
+    "args": [
+      "x4y5z6"
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "&&",
+        "&"
+      ],
+      "otherwise": "A digit is at least '0' and also at most '9'. Which sign joins 2 tests that must both hold?"
+    },
+    {
+      "accepted": [
+        "++",
+        "+= 1",
+        "= digits + 1"
+      ],
+      "wrong": [
+        {
+          "form": "--",
+          "reason": "This counts down, so digits would never reach the number the goal asks for."
+        }
+      ],
+      "otherwise": "Each digit adds 1 to the count. Type the short form that adds 1."
+    },
+    {
+      "accepted": [
+        ">="
+      ],
+      "wrong": [
+        {
+          "form": ">",
+          "reason": "With exactly the needed digits this test is false, but the goal says at least."
+        }
+      ],
+      "otherwise": "Exactly the needed number of digits is enough, and so are more. Choose the sign that allows both."
+    }
+  ]
+}

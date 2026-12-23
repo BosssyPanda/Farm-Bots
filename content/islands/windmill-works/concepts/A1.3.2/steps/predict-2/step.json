@@ -1,0 +1,59 @@
+{
+  "id": "A1.3.2/predict-2",
+  "kind": "predict",
+  "concept": "A1.3.2",
+  "title": "Bill After Free Minutes",
+  "wrapper": "none",
+  "goal": "The OS keeps accounts of the minutes that each user runs. The method billed returns the coins to pay. The farm calls it with minutes {30, 45, 20, 50}, free 100 and rate 2.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "billed",
+    "params": [
+      "int[]",
+      "int",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        30,
+        45,
+        20,
+        50
+      ],
+      100,
+      2
+    ]
+  },
+  "question": {
+    "text": "What does billed return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "290",
+        "value": 290,
+        "slip": "290 charges every minute. The free minutes cost nothing."
+      },
+      {
+        "text": "90",
+        "value": 90
+      },
+      {
+        "text": "45",
+        "value": 45,
+        "slip": "45 is the number of minutes above the free ones. Each of them costs rate coins."
+      },
+      {
+        "text": "190",
+        "value": 190,
+        "slip": "190 takes the free minutes away after the pricing. They come off the minutes before the price."
+      }
+    ]
+  }
+}

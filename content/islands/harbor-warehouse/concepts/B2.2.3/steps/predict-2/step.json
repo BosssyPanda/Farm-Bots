@@ -1,0 +1,41 @@
+{
+  "id": "B2.2.3/predict-2",
+  "kind": "predict",
+  "concept": "B2.2.3",
+  "title": "Top After 2 Pops",
+  "wrapper": "strategy-body",
+  "goal": "Trace this code. It pushes 4 crates onto a stack, then pops 2. Bossy steps east for each push and west for each pop.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "question": {
+    "text": "Which crate is on top now?",
+    "form": "choices",
+    "measure": {
+      "kind": "watch",
+      "name": "top"
+    },
+    "choices": [
+      {
+        "text": "5",
+        "value": 5,
+        "slip": "That crate is still in the array, but a pop took it off. The top is the last crate that stays."
+      },
+      {
+        "text": "8",
+        "value": 8,
+        "slip": "That is the crate pushed last. The 2 pops took it off first."
+      },
+      {
+        "text": "2",
+        "value": 2
+      },
+      {
+        "text": "7",
+        "value": 7,
+        "slip": "That is the bottom crate. It was pushed first and no pop reaches it."
+      }
+    ]
+  }
+}

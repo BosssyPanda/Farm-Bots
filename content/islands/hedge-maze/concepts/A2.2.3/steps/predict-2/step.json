@@ -1,0 +1,56 @@
+{
+  "id": "A2.2.3/predict-2",
+  "kind": "predict",
+  "concept": "A2.2.3",
+  "title": "Count the Refused",
+  "wrapper": "none",
+  "goal": "The method refused returns how many requests the busiest machine must refuse, because it is over its limit. Peers share them equally. The farm calls it with 60 requests, 5 machines, limit 8 and peerToPeer true.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "refused",
+    "params": [
+      "int",
+      "int",
+      "int",
+      "boolean"
+    ],
+    "returns": "int",
+    "args": [
+      60,
+      5,
+      8,
+      true
+    ]
+  },
+  "question": {
+    "text": "What does refused return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "52",
+        "value": 52,
+        "slip": "52 is what a lone server refuses. With peerToPeer true, the peers share the requests first."
+      },
+      {
+        "text": "12",
+        "value": 12,
+        "slip": "12 is the load of 1 peer. The method returns only the part of it above limit."
+      },
+      {
+        "text": "4",
+        "value": 4
+      },
+      {
+        "text": "0",
+        "value": 0,
+        "slip": "0 would mean that every peer copes. A peer with 12 requests is over a limit of 8."
+      }
+    ]
+  }
+}

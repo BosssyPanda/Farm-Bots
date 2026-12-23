@@ -1,0 +1,64 @@
+{
+  "id": "B2.2.3/fill-2",
+  "kind": "fill",
+  "concept": "B2.2.3",
+  "title": "Push If There Is Room",
+  "wrapper": "none",
+  "goal": "The method stored pushes each crate onto a stack with room for 3. It skips a crate when the stack is full. It returns the final size. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "stored",
+    "params": [
+      "int[]"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        5,
+        6,
+        7,
+        8
+      ]
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "<",
+        "!="
+      ],
+      "wrong": [
+        {
+          "form": "<=",
+          "reason": "With size equal to the length, this still pushes and writes past the end of the array."
+        },
+        {
+          "form": "==",
+          "reason": "This is true only when the stack is full, so the first crate is skipped."
+        }
+      ],
+      "otherwise": "A push is allowed while the stack is not full yet. Which sign asks for less than?"
+    },
+    {
+      "accepted": [
+        "size + 1",
+        "1 + size",
+        "++size"
+      ],
+      "wrong": [
+        {
+          "form": "size",
+          "reason": "That leaves size where it was, so every crate lands on the same place."
+        },
+        {
+          "form": "size - 1",
+          "reason": "That moves size down. A push moves it up."
+        }
+      ],
+      "otherwise": "After a push, the stack holds 1 more crate. Move size on by 1."
+    }
+  ]
+}

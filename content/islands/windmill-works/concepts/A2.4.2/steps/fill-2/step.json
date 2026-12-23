@@ -1,0 +1,63 @@
+{
+  "id": "A2.4.2/fill-2",
+  "kind": "fill",
+  "concept": "A2.4.2",
+  "title": "File Ending Check",
+  "wrapper": "none",
+  "goal": "The method hasEnding returns true when name ends with ending in any mix of capital and small letters. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "hasEnding",
+    "params": [
+      "String",
+      "String"
+    ],
+    "returns": "boolean",
+    "args": [
+      "photo.JPG",
+      ".jpg"
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "ending.length()"
+      ],
+      "wrong": [
+        {
+          "form": "name.length()",
+          "reason": "This makes start 0, so the whole name would be compared with the ending."
+        }
+      ],
+      "otherwise": "The last part of name is as long as ending. Ask the ending how long it is."
+    },
+    {
+      "accepted": [
+        "start",
+        "name.length() - ending.length()"
+      ],
+      "wrong": [
+        {
+          "form": "0",
+          "reason": "This cuts the whole name, which is longer than the ending, so the 2 texts would differ."
+        }
+      ],
+      "otherwise": "Cut the text from the place where the ending would begin. A variable above holds that place."
+    },
+    {
+      "accepted": [
+        "equalsIgnoreCase"
+      ],
+      "wrong": [
+        {
+          "form": "equals",
+          "reason": "This method sees capital and small letters as different, so .JPG would not match .jpg."
+        }
+      ],
+      "otherwise": "The goal says any mix of capital and small letters. Type the method that ignores that difference."
+    }
+  ]
+}

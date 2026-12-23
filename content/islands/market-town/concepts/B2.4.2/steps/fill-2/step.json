@@ -1,0 +1,71 @@
+{
+  "id": "B2.4.2/fill-2",
+  "kind": "fill",
+  "concept": "B2.4.2",
+  "title": "First Price Below",
+  "wrapper": "none",
+  "goal": "firstBelow returns the index of the first price below limit. It returns -1 when no price is below it. firstBelow({9, 5, 8, 4}, 5) is 3. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "firstBelow",
+    "params": [
+      "int[]",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        9,
+        5,
+        8,
+        4
+      ],
+      5
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "prices.length"
+      ],
+      "wrong": [
+        {
+          "form": "prices.length - 1",
+          "reason": "This stops 1 slot early, so a last price below limit would be missed."
+        }
+      ],
+      "otherwise": "The loop must visit every index of the array. How many slots does it have?"
+    },
+    {
+      "accepted": [
+        "<"
+      ],
+      "wrong": [
+        {
+          "form": "<=",
+          "reason": "A price equal to limit is not below it, but this sign accepts it."
+        },
+        {
+          "form": ">",
+          "reason": "This finds a price above limit, not below it."
+        }
+      ],
+      "otherwise": "A price equal to limit does not count as below it. Which sign says smaller?"
+    },
+    {
+      "accepted": [
+        "i"
+      ],
+      "wrong": [
+        {
+          "form": "prices[i]",
+          "reason": "That returns the price itself, not the index where it sits."
+        }
+      ],
+      "otherwise": "The answer is the index of the first match, not its price."
+    }
+  ]
+}

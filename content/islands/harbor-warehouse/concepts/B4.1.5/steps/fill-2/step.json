@@ -1,0 +1,66 @@
+{
+  "id": "B4.1.5/fill-2",
+  "kind": "fill",
+  "concept": "B4.1.5",
+  "title": "Labels the Truck Lacks",
+  "wrapper": "none",
+  "goal": "The method stay counts the different labels in barn that the truck does not carry. The set loaded holds the labels of the truck. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "stay",
+    "params": [
+      "int[]"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        4,
+        7,
+        4,
+        9,
+        7
+      ]
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "!"
+      ],
+      "wrong": [
+        {
+          "form": "not",
+          "reason": "Java has no word not for tests. A sign in front of the test turns it around."
+        }
+      ],
+      "otherwise": "The label must be put in left only when the truck lacks it. Which sign turns a test around?"
+    },
+    {
+      "accepted": [
+        "contains"
+      ],
+      "wrong": [
+        {
+          "form": "has",
+          "reason": "has is not a method of a set. The method for asking is named for what it does."
+        }
+      ],
+      "otherwise": "Ask the set loaded if it holds a value. Type the method that asks that."
+    },
+    {
+      "accepted": [
+        "add"
+      ],
+      "wrong": [
+        {
+          "form": "put",
+          "reason": "put is for pairs of a key and a value. A set holds single values."
+        }
+      ],
+      "otherwise": "Put the label into the set, so that each different label counts once. Type the method that puts a value in a set."
+    }
+  ]
+}

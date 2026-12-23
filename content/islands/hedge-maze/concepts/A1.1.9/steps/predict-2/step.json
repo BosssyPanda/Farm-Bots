@@ -1,0 +1,54 @@
+{
+  "id": "A1.1.9/predict-2",
+  "kind": "predict",
+  "concept": "A1.1.9",
+  "title": "Work of the Provider",
+  "wrapper": "none",
+  "goal": "A company runs 3 apps on cloud services: 1 is IaaS, 2 is PaaS and 3 is SaaS. The method providerTotal adds up the layers the provider manages. The farm calls it with {3, 1, 2}.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "providerTotal",
+    "params": [
+      "int[]"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        3,
+        1,
+        2
+      ]
+    ]
+  },
+  "question": {
+    "text": "What does providerTotal return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "12",
+        "value": 12,
+        "slip": "12 is every layer of the 3 stacks. The provider manages only the layers that the customer does not."
+      },
+      {
+        "text": "8",
+        "value": 8
+      },
+      {
+        "text": "4",
+        "value": 4,
+        "slip": "4 is the total of the customers' layers. The method adds the layers of the provider."
+      },
+      {
+        "text": "7",
+        "value": 7,
+        "slip": "7 gives the SaaS app only 3 layers. With SaaS the customer manages 0, so the provider manages the whole stack."
+      }
+    ]
+  }
+}

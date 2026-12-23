@@ -1,0 +1,41 @@
+{
+  "id": "B2.2.4/predict-2",
+  "kind": "predict",
+  "concept": "B2.2.4",
+  "title": "Front After 2 Serves",
+  "wrapper": "strategy-body",
+  "goal": "Trace this code. It enqueues 4 trucks, then dequeues 2. Bossy steps east for each enqueue.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "question": {
+    "text": "Which truck is at the front now?",
+    "form": "choices",
+    "measure": {
+      "kind": "watch",
+      "name": "front"
+    },
+    "choices": [
+      {
+        "text": "6",
+        "value": 6,
+        "slip": "That truck was served by the 1st dequeue. head moved on past it."
+      },
+      {
+        "text": "1",
+        "value": 1,
+        "slip": "That truck was served by the 2nd dequeue. head moved on past it too."
+      },
+      {
+        "text": "4",
+        "value": 4,
+        "slip": "That truck waits at the back. The front is the place head points to."
+      },
+      {
+        "text": "9",
+        "value": 9
+      }
+    ]
+  }
+}

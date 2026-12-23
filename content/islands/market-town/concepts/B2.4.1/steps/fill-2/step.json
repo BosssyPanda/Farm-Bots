@@ -1,0 +1,52 @@
+{
+  "id": "B2.4.1/fill-2",
+  "kind": "fill",
+  "concept": "B2.4.1",
+  "title": "Grow Until Done",
+  "wrapper": "none",
+  "goal": "items starts at 1 and grows by the same factor on each turn. turns counts the turns until items is n or more: turns(8) is 3. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "turns",
+    "params": [
+      "int"
+    ],
+    "returns": "long",
+    "args": [
+      8
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "<"
+      ],
+      "wrong": [
+        {
+          "form": "<=",
+          "reason": "With 8, items reaches 8 and the test is still true, so 1 turn too many is counted."
+        },
+        {
+          "form": ">",
+          "reason": "This test is false at the start, so the loop never runs."
+        }
+      ],
+      "otherwise": "The loop must stop once items is n or more. Which sign keeps it running while items is still smaller?"
+    },
+    {
+      "accepted": [
+        "2"
+      ],
+      "wrong": [
+        {
+          "form": "3",
+          "reason": "Multiplying by 3 gives 1, 3 and 9, so turns(8) would be 2, not 3."
+        }
+      ],
+      "otherwise": "Each turn changes items by the same factor. Find the factor that gives 3 turns for 8."
+    }
+  ]
+}

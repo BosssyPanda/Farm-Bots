@@ -1,0 +1,41 @@
+{
+  "id": "A3.2.7/predict-2",
+  "kind": "predict",
+  "concept": "A3.2.7",
+  "title": "Read Through a JOIN",
+  "mode": "write",
+  "visibleRows": {
+    "harvest": 7
+  },
+  "goal": "Every harvest keeps the id of its patch and a copy of its name. This script renames patch 5, then reads the name of the patch of harvest 5 through a JOIN.",
+  "question": {
+    "text": "What does the SELECT show?",
+    "form": "choices",
+    "measure": {
+      "kind": "cell",
+      "row": 0,
+      "col": 0
+    },
+    "choices": [
+      {
+        "text": "Bridge End",
+        "value": "Bridge End"
+      },
+      {
+        "text": "Orchard Row",
+        "value": "Orchard Row",
+        "slip": "The JOIN reads the name from the patch table, where the UPDATE already changed it."
+      },
+      {
+        "text": "Carrot",
+        "value": "Carrot",
+        "slip": "Carrot is the crop of harvest 5. The query shows a name from patch."
+      },
+      {
+        "text": "Patch 5",
+        "value": "Patch 5",
+        "slip": "That label is built from the id 5. The query shows the name column of patch."
+      }
+    ]
+  }
+}

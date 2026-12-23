@@ -1,0 +1,50 @@
+{
+  "id": "B3.1.2/fill-2",
+  "kind": "fill",
+  "concept": "B3.1.2",
+  "title": "Finish the Crate Class",
+  "wrapper": "none",
+  "goal": "Finish the class from the box. A minus sign means hidden from other classes. A plus sign means any class may use it. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "test",
+    "params": [],
+    "returns": "int",
+    "args": []
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "private"
+      ],
+      "otherwise": "A minus sign in the box means hidden from other classes. Type the access modifier for that."
+    },
+    {
+      "accepted": [
+        "public"
+      ],
+      "wrong": [
+        {
+          "form": "private",
+          "reason": "private would stop Strategy from building a Crate. The constructor has a plus sign."
+        }
+      ],
+      "otherwise": "A plus sign in the box means any class may use it. Strategy must build a Crate."
+    },
+    {
+      "accepted": [
+        "public"
+      ],
+      "wrong": [
+        {
+          "form": "private",
+          "reason": "private would stop Strategy from calling getWeight. The box shows a plus sign."
+        }
+      ],
+      "otherwise": "A plus sign in the box means any class may call the method."
+    }
+  ]
+}

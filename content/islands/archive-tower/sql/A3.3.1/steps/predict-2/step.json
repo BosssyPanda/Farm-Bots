@@ -1,0 +1,39 @@
+{
+  "id": "A3.3.1/predict-2",
+  "kind": "predict",
+  "concept": "A3.3.1",
+  "title": "Rows Left Standing",
+  "mode": "write",
+  "visibleRows": {
+    "harvest": 7
+  },
+  "goal": "The harvest table has 7 rows. This script changes the shape, changes some rows and removes others. The last line reads the rows.",
+  "question": {
+    "text": "How many rows does the final SELECT show?",
+    "form": "choices",
+    "measure": {
+      "kind": "row-count"
+    },
+    "choices": [
+      {
+        "text": "5 rows",
+        "value": 5
+      },
+      {
+        "text": "4 rows",
+        "value": 4,
+        "slip": "Day 24 is not above 25, so that row stays."
+      },
+      {
+        "text": "7 rows",
+        "value": 7,
+        "slip": "7 is where the table started, but DELETE removes the rows after day 25."
+      },
+      {
+        "text": "8 rows",
+        "value": 8,
+        "slip": "ALTER TABLE adds a column, not a row."
+      }
+    ]
+  }
+}

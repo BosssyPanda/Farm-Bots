@@ -1,0 +1,66 @@
+{
+  "id": "A4.2.2/predict-2",
+  "kind": "predict",
+  "concept": "A4.2.2",
+  "title": "Both Above the Limit",
+  "wrapper": "none",
+  "goal": "The method bothHigh counts the rows where wind and heat are both above limit. The farm calls it with wind 7, 2, 9, 6, 1, heat 3, 8, 9, 7, 6 and limit 5.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "bothHigh",
+    "params": [
+      "int[]",
+      "int[]",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        7,
+        2,
+        9,
+        6,
+        1
+      ],
+      [
+        3,
+        8,
+        9,
+        7,
+        6
+      ],
+      5
+    ]
+  },
+  "question": {
+    "text": "What does bothHigh return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "2",
+        "value": 2
+      },
+      {
+        "text": "3",
+        "value": 3,
+        "slip": "Both wind[i] and heat[i] must be above limit, not only wind[i]."
+      },
+      {
+        "text": "4",
+        "value": 4,
+        "slip": "Both tests must hold for the same row, not only the test on heat[i]."
+      },
+      {
+        "text": "5",
+        "value": 5,
+        "slip": "&& needs both tests true. A row with only 1 of them above limit does not count."
+      }
+    ]
+  }
+}

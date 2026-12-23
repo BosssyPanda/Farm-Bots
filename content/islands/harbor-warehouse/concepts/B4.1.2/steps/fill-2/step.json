@@ -1,0 +1,48 @@
+{
+  "id": "B4.1.2/fill-2",
+  "kind": "fill",
+  "concept": "B4.1.2",
+  "title": "Put a Node in Front",
+  "wrapper": "none",
+  "goal": "Each new item goes in front of the list. After 3 items, the method returns the value of the second item. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "check",
+    "params": [],
+    "returns": "int",
+    "args": []
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "head"
+      ],
+      "wrong": [
+        {
+          "form": "node",
+          "reason": "That makes the node point at itself, so the old list is lost."
+        },
+        {
+          "form": "null",
+          "reason": "null cuts the old list off. The new node must point at the list that exists."
+        }
+      ],
+      "otherwise": "The new node must point at the list that exists already. Which variable refers to its first node?"
+    },
+    {
+      "accepted": [
+        "node"
+      ],
+      "wrong": [
+        {
+          "form": "head",
+          "reason": "That leaves head where it was, so the new node is not the front."
+        }
+      ],
+      "otherwise": "Now the new item becomes the front of the list. Move the variable that marks the front."
+    }
+  ]
+}

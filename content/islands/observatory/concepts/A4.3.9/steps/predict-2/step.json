@@ -1,0 +1,41 @@
+{
+  "id": "A4.3.9/predict-2",
+  "kind": "predict",
+  "concept": "A4.3.9",
+  "title": "Size of the Map",
+  "wrapper": "strategy-body",
+  "goal": "This code makes a picture of 6 rows and 8 columns and a kernel of 2 rows and 3 columns. Then it makes a feature map.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "question": {
+    "text": "How many cells does the feature map hold?",
+    "form": "choices",
+    "measure": {
+      "kind": "watch",
+      "name": "cells"
+    },
+    "choices": [
+      {
+        "text": "30",
+        "value": 30
+      },
+      {
+        "text": "48",
+        "value": 48,
+        "slip": "The map is smaller than the picture, because the kernel cannot hang over the edge."
+      },
+      {
+        "text": "35",
+        "value": 35,
+        "slip": "The columns of the map depend on the columns of the kernel, which has its own length."
+      },
+      {
+        "text": "28",
+        "value": 28,
+        "slip": "The rows of the map use the rows of the kernel. The columns use the columns of the kernel."
+      }
+    ]
+  }
+}

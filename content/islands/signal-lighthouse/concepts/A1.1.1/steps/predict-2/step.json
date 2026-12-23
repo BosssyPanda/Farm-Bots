@@ -1,0 +1,62 @@
+{
+  "id": "A1.1.1/predict-2",
+  "kind": "predict",
+  "concept": "A1.1.1",
+  "title": "Start From One",
+  "wrapper": "none",
+  "goal": "The method runSteps sends each operation and value to the ALU. The farm calls it with operations {0, 1, 0, 1} and values {2, 3, 1, 4}.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "runSteps",
+    "params": [
+      "int[]",
+      "int[]"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        0,
+        1,
+        0,
+        1
+      ],
+      [
+        2,
+        3,
+        1,
+        4
+      ]
+    ]
+  },
+  "question": {
+    "text": "What does runSteps return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "10",
+        "value": 10,
+        "slip": "10 is the result after 3 instructions. The loop runs once for each of the 4 operations."
+      },
+      {
+        "text": "40",
+        "value": 40
+      },
+      {
+        "text": "28",
+        "value": 28,
+        "slip": "The accumulator ac starts at 1 here, not 0. Check the first line of runSteps."
+      },
+      {
+        "text": "9",
+        "value": 9,
+        "slip": "Operation 0 adds and operation 1 multiplies. Check which one the ALU does for each number."
+      }
+    ]
+  }
+}

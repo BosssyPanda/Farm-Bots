@@ -1,0 +1,41 @@
+{
+  "id": "B2.1.4/predict-2",
+  "kind": "predict",
+  "concept": "B2.1.4",
+  "title": "Trace With a Test",
+  "wrapper": "strategy-body",
+  "goal": "This loop adds some values of i to count. Trace it: write down i and count after each pass.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "question": {
+    "text": "What does count hold at the end?",
+    "form": "choices",
+    "measure": {
+      "kind": "watch",
+      "name": "count"
+    },
+    "choices": [
+      {
+        "text": "28",
+        "value": 28,
+        "slip": "The if line lets only some values of i into count."
+      },
+      {
+        "text": "2",
+        "value": 2,
+        "slip": "count adds i itself. It does not count how often the test is true."
+      },
+      {
+        "text": "6",
+        "value": 6,
+        "slip": "count keeps a running total, so each match is added to what is already there."
+      },
+      {
+        "text": "9",
+        "value": 9
+      }
+    ]
+  }
+}

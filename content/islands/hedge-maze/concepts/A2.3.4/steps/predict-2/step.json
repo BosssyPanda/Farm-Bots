@@ -1,0 +1,63 @@
+{
+  "id": "A2.3.4/predict-2",
+  "kind": "predict",
+  "concept": "A2.3.4",
+  "title": "Links That Are Down",
+  "wrapper": "none",
+  "goal": "A static table sends each destination over 1 link. The method lostDestinations counts destinations whose link is down. linkOf is {0, 2, 1, 2, 0, 1}. up is {1, 0, 1}. 1 means the link works.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "lostDestinations",
+    "params": [
+      "int[]",
+      "int[]"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        0,
+        2,
+        1,
+        2,
+        0,
+        1
+      ],
+      [
+        1,
+        0,
+        1
+      ]
+    ]
+  },
+  "question": {
+    "text": "What does lostDestinations return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "1",
+        "value": 1,
+        "slip": "1 counts the links that are down. The method counts the destinations that use them."
+      },
+      {
+        "text": "4",
+        "value": 4,
+        "slip": "4 counts the destinations that still work. The method counts the ones that are lost."
+      },
+      {
+        "text": "2",
+        "value": 2
+      },
+      {
+        "text": "6",
+        "value": 6,
+        "slip": "6 counts every destination. Only a destination whose link is down is lost."
+      }
+    ]
+  }
+}

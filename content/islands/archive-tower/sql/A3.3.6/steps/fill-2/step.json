@@ -1,0 +1,37 @@
+{
+  "id": "A3.3.6/fill-2",
+  "kind": "fill",
+  "concept": "A3.3.6",
+  "title": "Change of Mind",
+  "mode": "write",
+  "goal": "Bossy takes 20 bushels out of barn 4. Then he starts a job that takes 5 more, and changes his mind. The 5 must stay in the barn. Fill the 2 blanks.",
+  "blanks": [
+    {
+      "accepted": [
+        "BEGIN",
+        "BEGIN TRANSACTION"
+      ],
+      "wrong": [
+        {
+          "form": "COMMIT",
+          "reason": "COMMIT ends a job. A job must start before it can end."
+        }
+      ],
+      "otherwise": "1 word starts a job that can be undone, and nothing is saved until the job ends."
+    },
+    {
+      "accepted": [
+        "ROLLBACK",
+        "ROLLBACK TRANSACTION"
+      ],
+      "wrong": [
+        {
+          "form": "COMMIT",
+          "reason": "COMMIT saves the 5 bushels taken out for good. They must go back."
+        }
+      ],
+      "otherwise": "1 word ends a job by undoing every step of it."
+    }
+  ],
+  "orderBy": []
+}

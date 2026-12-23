@@ -1,0 +1,55 @@
+{
+  "id": "A3.4.2/predict-2",
+  "kind": "predict",
+  "concept": "A3.4.2",
+  "title": "After the Append",
+  "wrapper": "none",
+  "goal": "The method append returns a new history 1 value longer. The method oldSize calls it, then reads history. The farm calls oldSize with {6, 2, 5, 9}.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "oldSize",
+    "params": [
+      "int[]"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        6,
+        2,
+        5,
+        9
+      ]
+    ]
+  },
+  "question": {
+    "text": "What does oldSize return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "5",
+        "value": 5,
+        "slip": "append returns a new longer list and leaves history itself as it was."
+      },
+      {
+        "text": "9",
+        "value": 9,
+        "slip": "9 is the last value of history, but the method returns its length."
+      },
+      {
+        "text": "4",
+        "value": 4
+      },
+      {
+        "text": "3",
+        "value": 3,
+        "slip": "3 is the last place of the list, and the length counts every value."
+      }
+    ]
+  }
+}

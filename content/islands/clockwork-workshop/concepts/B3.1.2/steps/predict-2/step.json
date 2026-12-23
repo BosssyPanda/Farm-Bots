@@ -1,0 +1,46 @@
+{
+  "id": "B3.1.2/predict-2",
+  "kind": "predict",
+  "concept": "B3.1.2",
+  "title": "Pour From the Barrel",
+  "wrapper": "none",
+  "goal": "The box shows the class Barrel. The farm calls test, which builds a barrel with 20 litres and pours 2 times.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "test",
+    "params": [],
+    "returns": "int",
+    "args": []
+  },
+  "question": {
+    "text": "What does the method return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "12",
+        "value": 12,
+        "slip": "That applies the last pour alone. Each pour starts from what the earlier pour left."
+      },
+      {
+        "text": "13",
+        "value": 13,
+        "slip": "That adds up the 2 pours and forgets the litres the barrel started with."
+      },
+      {
+        "text": "7",
+        "value": 7
+      },
+      {
+        "text": "15",
+        "value": 15,
+        "slip": "That is the level after the first pour only. The second pour follows it."
+      }
+    ]
+  }
+}

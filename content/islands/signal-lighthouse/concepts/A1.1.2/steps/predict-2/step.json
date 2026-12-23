@@ -1,0 +1,54 @@
+{
+  "id": "A1.1.2/predict-2",
+  "kind": "predict",
+  "concept": "A1.1.2",
+  "title": "Two Pixels a Round",
+  "wrapper": "none",
+  "goal": "The method countRounds counts the rounds of a GPU. Each core brightens perCore pixels in every round, all cores at the same time. The farm calls it with 18 pixels, 4 cores and 2 for perCore.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "countRounds",
+    "params": [
+      "int",
+      "int",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      18,
+      4,
+      2
+    ]
+  },
+  "question": {
+    "text": "What does countRounds return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "5",
+        "value": 5,
+        "slip": "5 would be right if each core brightened only 1 pixel. The loop takes cores * perCore away in each round."
+      },
+      {
+        "text": "9",
+        "value": 9,
+        "slip": "9 is the number of rounds for 1 core. All the cores work in every round."
+      },
+      {
+        "text": "3",
+        "value": 3
+      },
+      {
+        "text": "2",
+        "value": 2,
+        "slip": "After 2 rounds some pixels are still left, so the loop runs again. A part round counts as a round."
+      }
+    ]
+  }
+}

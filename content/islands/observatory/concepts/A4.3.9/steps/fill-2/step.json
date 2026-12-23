@@ -1,0 +1,63 @@
+{
+  "id": "A4.3.9/fill-2",
+  "kind": "fill",
+  "concept": "A4.3.9",
+  "title": "Kernel at a Spot",
+  "wrapper": "none",
+  "goal": "The method sumAt lays the kernel on the row from index start. It adds the products of the kernel and the cells under it. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "sumAt",
+    "params": [
+      "int[]",
+      "int[]",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        2,
+        5,
+        3,
+        8,
+        1
+      ],
+      [
+        1,
+        0,
+        -1
+      ],
+      1
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "kernel.length"
+      ],
+      "wrong": [
+        {
+          "form": "row.length",
+          "reason": "The kernel has its own length. A loop over the row would run past the end of the kernel."
+        }
+      ],
+      "otherwise": "The loop visits each weight of the kernel. Ask the kernel how long it is."
+    },
+    {
+      "accepted": [
+        "start + j",
+        "j + start"
+      ],
+      "wrong": [
+        {
+          "form": "j",
+          "reason": "This always reads the first cells of the row, not the cells where the kernel sits."
+        }
+      ],
+      "otherwise": "The kernel sits on the row from index start. Weight j meets the cell that is j places on from there."
+    }
+  ]
+}

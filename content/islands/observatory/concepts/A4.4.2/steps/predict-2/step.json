@@ -1,0 +1,52 @@
+{
+  "id": "A4.4.2/predict-2",
+  "kind": "predict",
+  "concept": "A4.4.2",
+  "title": "Filling Sacks",
+  "wrapper": "none",
+  "goal": "The method sacksFilled fills sacks from grain, sackSize at a time, while enough grain is left. The farm calls it with grain 45 and sackSize 9.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "sacksFilled",
+    "params": [
+      "int",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      45,
+      9
+    ]
+  },
+  "question": {
+    "text": "What does sacksFilled return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "5",
+        "value": 5
+      },
+      {
+        "text": "4",
+        "value": 4,
+        "slip": "When grain equals sackSize, the test grain >= sackSize is still true, so there is 1 more pass."
+      },
+      {
+        "text": "6",
+        "value": 6,
+        "slip": "The loop stops when grain is below sackSize. Grain 0 is below 9, so there is no pass with nothing left."
+      },
+      {
+        "text": "0",
+        "value": 0,
+        "slip": "0 is the grain that is left at the end. The method returns the number of sacks."
+      }
+    ]
+  }
+}

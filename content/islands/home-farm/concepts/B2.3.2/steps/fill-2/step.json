@@ -21,11 +21,17 @@
       "accepted": [
         "&&"
       ],
-      "otherwise": "Both tests must be true. In Java, and is written &&."
+      "otherwise": "Both tests must be true. Which sign joins 2 tests like that?"
     },
     {
       "accepted": [
         "<"
+      ],
+      "wrong": [
+        {
+          "form": ">",
+          "reason": "This asks for more than 70. The goal says below 70."
+        }
       ],
       "otherwise": "The second test must be true when the moisture is below 70."
     }

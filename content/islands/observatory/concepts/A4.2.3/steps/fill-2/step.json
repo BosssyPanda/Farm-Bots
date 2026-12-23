@@ -1,0 +1,52 @@
+{
+  "id": "A4.2.3/fill-2",
+  "kind": "fill",
+  "concept": "A4.2.3",
+  "title": "Bands Multiply",
+  "wrapper": "none",
+  "goal": "The method cellsOf returns how many boxes a reading can fall into. Feature i has bands[i] bands. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "cellsOf",
+    "params": [
+      "int[]"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        3,
+        2,
+        4
+      ]
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "1"
+      ],
+      "wrong": [
+        {
+          "form": "0",
+          "reason": "0 times any number stays 0, so cells would never grow."
+        }
+      ],
+      "otherwise": "The count starts before any feature is looked at. Choose the start that leaves a product unchanged."
+    },
+    {
+      "accepted": [
+        "*"
+      ],
+      "wrong": [
+        {
+          "form": "+",
+          "reason": "A sum counts too few boxes, because each new feature multiplies them."
+        }
+      ],
+      "otherwise": "Every feature multiplies the boxes of the features before it. Choose the sign for that."
+    }
+  ]
+}

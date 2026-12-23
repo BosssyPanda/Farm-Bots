@@ -1,0 +1,41 @@
+{
+  "id": "A3.3.3/predict-2",
+  "kind": "predict",
+  "concept": "A3.3.3",
+  "title": "The New Bushels",
+  "mode": "write",
+  "visibleRows": {
+    "harvest": 7
+  },
+  "goal": "UPDATE changes rows that are already there. This script lowers the bushels of every Carrot harvest, then reads harvest 5, a Carrot harvest.",
+  "question": {
+    "text": "How many bushels does the SELECT show?",
+    "form": "choices",
+    "measure": {
+      "kind": "cell",
+      "row": 0,
+      "col": 0
+    },
+    "choices": [
+      {
+        "text": "47",
+        "value": 47
+      },
+      {
+        "text": "57",
+        "value": 57,
+        "slip": "57 is the value before the UPDATE, but the SELECT runs after it."
+      },
+      {
+        "text": "10",
+        "value": 10,
+        "slip": "10 is the amount that comes off, not what is left."
+      },
+      {
+        "text": "67",
+        "value": 67,
+        "slip": "67 adds the amount, but the sign in the UPDATE takes it away."
+      }
+    ]
+  }
+}

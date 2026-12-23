@@ -1,0 +1,59 @@
+{
+  "id": "A2.1.2/fill-2",
+  "kind": "fill",
+  "concept": "A2.1.2",
+  "title": "Is Anyone Up",
+  "wrapper": "none",
+  "goal": "A distributed system works while at least 1 node works. anyUp answers whether the system still works. An entry of 1 in up means that a node works.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "anyUp",
+    "params": [
+      "int[]"
+    ],
+    "returns": "boolean",
+    "args": [
+      [
+        0,
+        0,
+        1,
+        0
+      ]
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "up.length"
+      ],
+      "wrong": [
+        {
+          "form": "up",
+          "reason": "up is the whole list. The loop needs a number: how many nodes there are."
+        }
+      ],
+      "otherwise": "The loop must visit every node. Use the length of the list."
+    },
+    {
+      "accepted": [
+        "true"
+      ],
+      "wrong": [
+        {
+          "form": "false",
+          "reason": "A working node means that the system still works, so the answer is yes."
+        }
+      ],
+      "otherwise": "One working node is enough. What does the method answer then?"
+    },
+    {
+      "accepted": [
+        "false"
+      ],
+      "otherwise": "The loop found no working node. What does the method answer then?"
+    }
+  ]
+}

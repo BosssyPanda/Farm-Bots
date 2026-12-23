@@ -1,0 +1,53 @@
+{
+  "id": "B4.1.6/fill-2",
+  "kind": "fill",
+  "concept": "B4.1.6",
+  "title": "Find a Free Slot",
+  "wrapper": "none",
+  "goal": "The key hashes to the number of its letters, remainder on dividing by 4. Slots 1 and 2 are taken. On a collision the method tries the next slot until one is free. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "place",
+    "params": [
+      "String"
+    ],
+    "returns": "int",
+    "args": [
+      "ONION"
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "length"
+      ],
+      "wrong": [
+        {
+          "form": "size",
+          "reason": "size belongs to lists. A String uses a method with another name."
+        }
+      ],
+      "otherwise": "A String answers how many letters it has with a method. Type its name."
+    },
+    {
+      "accepted": [
+        "slot + 1",
+        "1 + slot",
+        "(slot + 1) % 4",
+        "(1 + slot) % 4",
+        "(slot + 1) % taken.length",
+        "++slot"
+      ],
+      "wrong": [
+        {
+          "form": "slot - 1",
+          "reason": "That tries the slot before. The method tries the one after."
+        }
+      ],
+      "otherwise": "A taken slot is a collision. Move on to the slot after the current one."
+    }
+  ]
+}

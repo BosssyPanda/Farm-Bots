@@ -1,0 +1,40 @@
+{
+  "id": "A3.2.2/predict-2",
+  "kind": "predict",
+  "concept": "A3.2.2",
+  "title": "Whose Shift Is It?",
+  "visibleRows": {
+    "shift": 6
+  },
+  "goal": "The table shift links helpers to patches: each row holds a helper_id and a patch_id. This query finds the name of the helper of shift 4.",
+  "question": {
+    "text": "What does the query show?",
+    "form": "choices",
+    "measure": {
+      "kind": "cell",
+      "row": 0,
+      "col": 0
+    },
+    "choices": [
+      {
+        "text": "Pip",
+        "value": "Pip"
+      },
+      {
+        "text": "Tilly",
+        "value": "Tilly",
+        "slip": "4 is the id of the shift, not the id of a helper."
+      },
+      {
+        "text": "2",
+        "value": "2",
+        "slip": "2 is the helper_id of that row, but the query shows the name taken from helper."
+      },
+      {
+        "text": "Windy Edge",
+        "value": "Windy Edge",
+        "slip": "Windy Edge is the patch of that shift, but this query reads the name of the helper."
+      }
+    ]
+  }
+}

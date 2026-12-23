@@ -1,0 +1,52 @@
+{
+  "id": "B1.1.2/predict-2",
+  "kind": "predict",
+  "concept": "B1.1.2",
+  "title": "Pass the Right Value",
+  "wrapper": "none",
+  "goal": "The farm calls total with x as 10 and y as 6. total passes 1 of its numbers to half and adds the other. Both methods have a variable named x.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "total",
+    "params": [
+      "int",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      10,
+      6
+    ]
+  },
+  "question": {
+    "text": "What does total(10, 6) return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "15",
+        "value": 15,
+        "slip": "The x inside half is a new variable. A call puts the value in the brackets into it."
+      },
+      {
+        "text": "16",
+        "value": 16,
+        "slip": "half divides the number it is given, so it changes the sum."
+      },
+      {
+        "text": "13",
+        "value": 13
+      },
+      {
+        "text": "8",
+        "value": 8,
+        "slip": "Only y goes into half. The x is added to the answer afterwards."
+      }
+    ]
+  }
+}

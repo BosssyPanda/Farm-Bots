@@ -1,0 +1,52 @@
+{
+  "id": "A1.2.2/predict-2",
+  "kind": "predict",
+  "concept": "A1.2.2",
+  "title": "Shift the Letters",
+  "wrapper": "none",
+  "goal": "The method shiftUp moves each letter up the alphabet by step places. The farm calls it with the word HAL and a step of 3.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "shiftUp",
+    "params": [
+      "String",
+      "int"
+    ],
+    "returns": "String",
+    "args": [
+      "HAL",
+      3
+    ]
+  },
+  "question": {
+    "text": "What does shiftUp return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "EXI",
+        "value": "EXI",
+        "slip": "step is added, not taken away. Letters move up the alphabet, not down."
+      },
+      {
+        "text": "KDO",
+        "value": "KDO"
+      },
+      {
+        "text": "756879",
+        "value": "756879",
+        "slip": "The (char) cast turns each new code back into a letter. The result is text, not numbers."
+      },
+      {
+        "text": "KAL",
+        "value": "KAL",
+        "slip": "Every letter moves up, not only the first one."
+      }
+    ]
+  }
+}

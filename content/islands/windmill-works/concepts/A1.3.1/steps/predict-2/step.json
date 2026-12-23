@@ -1,0 +1,63 @@
+{
+  "id": "A1.3.1/predict-2",
+  "kind": "predict",
+  "concept": "A1.3.1",
+  "title": "Stay in Your Memory",
+  "wrapper": "none",
+  "goal": "The OS blocks an access outside the memory of an app. The method blockedAccesses counts them. The farm calls it with address {12, 30, 25, 19, 14, 24, 8, 16}, start 10 and size 15.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "blockedAccesses",
+    "params": [
+      "int[]",
+      "int",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        12,
+        30,
+        25,
+        19,
+        14,
+        24,
+        8,
+        16
+      ],
+      10,
+      15
+    ]
+  },
+  "question": {
+    "text": "What does blockedAccesses return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "5",
+        "value": 5,
+        "slip": "5 counts the accesses that stay inside the memory. The method counts the ones that are blocked."
+      },
+      {
+        "text": "3",
+        "value": 3
+      },
+      {
+        "text": "2",
+        "value": 2,
+        "slip": "2 lets address 25 stay inside. Memory that starts at 10 with size 15 ends at 24."
+      },
+      {
+        "text": "8",
+        "value": 8,
+        "slip": "8 counts every access. An access inside the memory of the app is allowed."
+      }
+    ]
+  }
+}

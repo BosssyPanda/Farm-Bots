@@ -1,0 +1,41 @@
+{
+  "id": "A4.3.8/predict-2",
+  "kind": "predict",
+  "concept": "A4.3.8",
+  "title": "Which Plots Fire?",
+  "wrapper": "strategy-body",
+  "goal": "Bossy checks 4 plots, 1 per tile. a and b hold the inputs of a plot. A neuron with weights 2 and -3 and bias -1 fires when its total is above 0.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "question": {
+    "text": "What does fires hold at the end?",
+    "form": "choices",
+    "measure": {
+      "kind": "watch",
+      "name": "fires"
+    },
+    "choices": [
+      {
+        "text": "1",
+        "value": 1
+      },
+      {
+        "text": "2",
+        "value": 2,
+        "slip": "A total of exactly 0 does not fire. The test needs a total above 0."
+      },
+      {
+        "text": "4",
+        "value": 4,
+        "slip": "The weight of b is -3, so a bigger b pulls the total down."
+      },
+      {
+        "text": "0",
+        "value": 0,
+        "slip": "The first plot has a total above 0, so it does fire."
+      }
+    ]
+  }
+}

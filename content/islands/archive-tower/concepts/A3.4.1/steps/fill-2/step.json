@@ -1,0 +1,50 @@
+{
+  "id": "A3.4.1/fill-2",
+  "kind": "fill",
+  "concept": "A3.4.1",
+  "title": "Price of a Read",
+  "wrapper": "none",
+  "goal": "The method ticksFor returns what some reads cost. An in-memory database costs 1 tick for each read, a cloud database 5 and any other type 4. Fill the 2 blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "ticksFor",
+    "params": [
+      "String",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      "cloud",
+      3
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "\"cloud\""
+      ],
+      "wrong": [
+        {
+          "form": "cloud",
+          "reason": "Without quotes, cloud is read as the name of a variable. A word in code needs quotes."
+        }
+      ],
+      "otherwise": "Type the word for a cloud database, written as the line above writes its word."
+    },
+    {
+      "accepted": [
+        "count"
+      ],
+      "wrong": [
+        {
+          "form": "perRead",
+          "reason": "That multiplies the price by itself. The cost is the price times the number of reads."
+        }
+      ],
+      "otherwise": "The cost is the price of 1 read times the number of reads, so type the parameter that holds it."
+    }
+  ]
+}

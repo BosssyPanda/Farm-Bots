@@ -1,0 +1,52 @@
+{
+  "id": "B2.4.5/predict-2",
+  "kind": "predict",
+  "concept": "B2.4.5",
+  "title": "Chase the Remainder",
+  "wrapper": "none",
+  "goal": "The method gcd finds the largest whole number that divides both a and b. The farm calls it with a 100 and b 64.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "gcd",
+    "params": [
+      "int",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      100,
+      64
+    ]
+  },
+  "question": {
+    "text": "What does gcd(100, 64) return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "8",
+        "value": 8,
+        "slip": "8 is the value of a one call before the last. The calls go on until b is 0."
+      },
+      {
+        "text": "4",
+        "value": 4
+      },
+      {
+        "text": "0",
+        "value": 0,
+        "slip": "0 is the value of b in the last call. The base case returns a."
+      },
+      {
+        "text": "36",
+        "value": 36,
+        "slip": "36 is the first remainder. The calls go on with smaller numbers."
+      }
+    ]
+  }
+}

@@ -9,6 +9,9 @@ export function chainSentence(need: ChainNeed, previousName: string): string {
   return `Opens after ${need.required} of ${need.total} lesson challenges on ${previousName}. You have ${need.have}.`;
 }
 
+/** The save notice that marks an island's opening as shown (the id pattern allows letters, digits, . _ and -). */
+export const arrivalNotice = (islandId: string): string => `island-opened.${islandId}`;
+
 /** "4 of 9 passed": the map sign's tag. */
 export function chainTag(need: ChainNeed): string {
   return `${need.have} of ${need.required} passed`;

@@ -12,7 +12,7 @@ import { chainNeed, isIslandOpen } from "@/lib/game/islands";
 import { hasSeenNotice, markNoticeShown } from "@/lib/game/notices";
 import { useMapView } from "@/lib/stores/mapView";
 import { useRunKitGetter } from "@/lib/ui/run/runKitContext";
-import { chainSentence, chainTag } from "@/lib/ui/chainWords";
+import { arrivalNotice, chainSentence, chainTag } from "@/lib/ui/chainWords";
 import { useSaveProgress, useSaveSnapshot } from "@/lib/ui/saveHooks";
 import { islandCounts, suggestedIsland } from "@/lib/ui/saveProgress";
 import { WorldMapScreen, type MapIsland } from "./WorldMapScreen";
@@ -20,7 +20,6 @@ import { WorldMapScreen, type MapIsland } from "./WorldMapScreen";
 /** What the server knows of an island: everything but the save's count. */
 /** How long an island that has just opened shows closed before the mist goes. */
 const REVEAL_DELAY_MS = 1500;
-const arrivalNotice = (id: string): string => `island-opened:${id}`;
 
 export interface MapIslandFacts extends Omit<MapIsland, "done" | "total"> {
   /** The island's concepts, in concepts.json order. */

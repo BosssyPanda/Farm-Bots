@@ -517,7 +517,8 @@ export function KitIslandScreen({ island, challenges, challengeParam, kitKind, o
     useFlyIn.getState().setResultsBusy(signWaits);
     return () => useFlyIn.getState().setResultsBusy(false);
   }, [signWaits]);
-  const code = useClipboard(model, editorFiles, panels, fold, stampOf(kitKind), over, <><FixNote lines={run.fix.lines} ask={run.fix.ask} onPick={run.fix.pick} /><ShowMeRow open={showMeOpen} onShow={showMe} />{recapOn && card !== null && <RecapPaper card={card} onFullLesson={() => over?.show()} />}</>, stepper.sheet, suggestSource);
+  const paper = useClipboard(model, editorFiles, panels, fold, stampOf(kitKind), over, <><FixNote lines={run.fix.lines} ask={run.fix.ask} onPick={run.fix.pick} /><ShowMeRow open={showMeOpen} onShow={showMe} />{recapOn && card !== null && <RecapPaper card={card} onFullLesson={() => over?.show()} />}</>, stepper.sheet, suggestSource);
+  const code = { ...paper, resultTick: stepper.closes };
   const sky = useSky(panels);
   const muted = useSettingsStore(selectMuted);
   const board = useBoard(objective);

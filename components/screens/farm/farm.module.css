@@ -47,6 +47,8 @@
 }
 
 .plank {
+  /* the kit lets clicks through to the field; a button says for itself that it takes them */
+  pointer-events: auto;
   min-width: 112px;
   height: 46px;
   padding: 0 16px;

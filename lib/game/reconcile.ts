@@ -13,7 +13,7 @@ import type { Save } from "@/lib/save/types";
 import { openIslands } from "./islands";
 import { type ConceptRegistry, isGateChallenge } from "./registry";
 import { markTestOut } from "./steps";
-import { grantUnlocks, unlockIdsOf } from "./unlocks";
+import { grantFarmUnlocks, grantUnlocks, unlockIdsOf } from "./unlocks";
 import { addOwedXp } from "./xp";
 
 export function reconcile(save: Save, registry: ConceptRegistry, now: number): Save {
@@ -22,6 +22,7 @@ export function reconcile(save: Save, registry: ConceptRegistry, now: number): S
     if (progress.status !== "passed" || !registry.conceptsOf.has(objectiveId)) {
       continue;
     }
+    next = grantFarmUnlocks(next, registry, objectiveId).save;
     const gate = isGateChallenge(registry, objectiveId);
     next = addOwedXp(next, `challenge:${objectiveId}`, gate ? GATE_CHALLENGE_XP : EXTRA_CHALLENGE_XP);
     if (gate) {

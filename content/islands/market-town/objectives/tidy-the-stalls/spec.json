@@ -8,6 +8,7 @@
   },
   "wrapper": "none",
   "unlocks": [],
+  "farmUnlocks": ["crop:melon"],
   "caseCount": 24,
   "structureRules": [
     { "kind": "requiresMethod", "method": "tidy", "params": ["Shelf"], "returns": "void", "caller": "harness" }

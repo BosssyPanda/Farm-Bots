@@ -1,5 +1,6 @@
 package farmbots.core;
 
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
@@ -11,9 +12,10 @@ import java.util.Set;
  *
  * @param tick the farm clock at the start of the run, 0 up to {@link Limits#FARM_MAX_CLOCK}
  * @param growth per tile, row by row: half ticks of growth
- * @param unlocks the player's unlock ids: crop:wheat, machine:seed-hopper, feature:java.arraylist, ...
+ * @param unlocks the player's unlock ids: crop:corn, machine:seed-hopper, feature:java.arraylist, ...
+ * @param challenges unlock id to the challenge that opens it ("Valve Check", "Fast Market on Market Town") (the generated content), for the locked line; may lack an id
  */
-public record FarmSetup(int tick, int[] growth, Set<String> unlocks) {
+public record FarmSetup(int tick, int[] growth, Set<String> unlocks, Map<String, String> challenges) {
     public FarmSetup {
         if (tick < 0 || tick > Limits.FARM_MAX_CLOCK) {
             throw new IllegalArgumentException("the farm clock is 0 to " + Limits.FARM_MAX_CLOCK + ", not " + tick);
@@ -25,6 +27,12 @@ public record FarmSetup(int tick, int[] growth, Set<String> unlocks) {
             }
         }
         unlocks = Set.copyOf(unlocks);
+        challenges = Map.copyOf(challenges);
+    }
+
+    /** A setup that knows no challenge names: a locked line then names the unlock id. */
+    public FarmSetup(int tick, int[] growth, Set<String> unlocks) {
+        this(tick, growth, unlocks, Map.of());
     }
 
     @Override

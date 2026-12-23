@@ -8,6 +8,7 @@
   },
   "wrapper": "none",
   "unlocks": [],
+  "farmUnlocks": ["crop:gourd"],
   "caseCount": 20,
   "structureRules": [
     { "kind": "requiresMethod", "method": "sumTo", "params": ["int"], "returns": "int", "caller": "harness" },

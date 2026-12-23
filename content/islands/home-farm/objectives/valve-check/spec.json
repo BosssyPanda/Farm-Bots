@@ -8,6 +8,7 @@
   },
   "wrapper": "none",
   "unlocks": [],
+  "farmUnlocks": ["crop:corn"],
   "caseCount": 24,
   "structureRules": [
     { "kind": "requiresMethod", "method": "remainder", "params": ["int"], "returns": "int", "caller": "harness" },

@@ -192,6 +192,14 @@ final class FarmTests {
             equal("Only your own farm has seasons.", thrown(IllegalStateException.class, f.world::seasonLength).getMessage(), "no seasons");
         });
 
+        kit.test("farm unlocks: with the content's challenge names the locked line says which challenge opens it", () -> {
+            Plot plot = Plot.of(2, 1).withFarm(new FarmSetup(0, new int[2], Set.of(), Map.of("crop:corn", "Valve Check", "machine:row-cart", "Harvest til Done", "machine:silo", "Clamp the Signal on Market Town")));
+            Run r = Run.of(plot);
+            equal("Corn opens with the challenge Valve Check.", thrown(IllegalStateException.class, () -> r.drone.plant(Crop.CORN)).getMessage(), "crop");
+            equal("Row Cart opens with the challenge Harvest til Done.", thrown(IllegalStateException.class, r.farm::cart).getMessage(), "machine");
+            equal("machine:seed-hopper is not unlocked yet.", thrown(IllegalStateException.class, r.farm::hopper).getMessage(), "no lesson known: the id");
+        });
+
         kit.test("farm crops: corn on a tile where (x + y) % 2 == 0 is harvested with the checkerboard bonus", () -> {
             Plot plot = Plot.of(2, 2).withMoisture(0, 0, 20).withMoisture(1, 0, 20);
             Run r = Run.of(farmWith(plot, new int[4], 0, "crop:corn"));
@@ -381,7 +389,7 @@ final class FarmTests {
             equal(null, crash.farm, "no farm after a crash: the field stays as it was");
             RunCommandResult locked = runFarm("drone.plant(Crop.CORN);", emptyFarm(2, 1, 0), List.of());
             equal("runtime_error", locked.status, "a locked crop");
-            equal("crop:corn is not unlocked yet.", locked.runtimeMessage, "its one plain line");
+            equal("Corn opens with the challenge Valve Check.", locked.runtimeMessage, "its one plain line names the challenge");
             equal(null, locked.farm, "no farm");
         });
 
@@ -484,7 +492,7 @@ final class FarmTests {
         try {
             Files.writeString(path, requestJson, StandardCharsets.UTF_8);
             RunCommandTests.Result result = RunCommandTests.execute(path.toString(), out -> out,
-                    (sink, errors, halter) -> new FarmCommand(Clock.SYSTEM, RunCommandTests.STARTED_NOW, sink, errors, halter, 6_000, 250, Map.of()));
+                    (sink, errors, halter) -> new FarmCommand(Clock.SYSTEM, RunCommandTests.STARTED_NOW, sink, errors, halter, 6_000, 250, Map.of(), Map.of("crop:corn", "Valve Check")));
             Map<?, ?> envelope = result.envelope();
             Map<?, ?> run = (Map<?, ?>) envelope.get("run");
             Map<?, ?> error = run == null ? null : (Map<?, ?>) run.get("runtimeError");

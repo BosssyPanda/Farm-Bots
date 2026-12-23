@@ -30,7 +30,7 @@ record FarmRequest(Plot plot, Set<String> features) {
     private static final List<String> UNLOCK_KINDS = List.of("feature:", "command:", "crop:", "machine:");
     private static final String FEATURE_PREFIX = "feature:";
 
-    static FarmRequest of(Map<?, ?> save) throws RequestException {
+    static FarmRequest of(Map<?, ?> save, Map<String, String> challenges) throws RequestException {
         if (save == null) {
             throw new RequestException("a farm request carries save: the farm and the unlocks");
         }
@@ -75,7 +75,7 @@ record FarmRequest(Plot plot, Set<String> features) {
                 features.add(id.substring(FEATURE_PREFIX.length()));
             }
         }
-        return new FarmRequest(plot.withFarm(new FarmSetup(tick, growth, unlocks)), Set.copyOf(features));
+        return new FarmRequest(plot.withFarm(new FarmSetup(tick, growth, unlocks, challenges)), Set.copyOf(features));
     }
 
     private static Set<String> unlocks(Object value) throws RequestException {

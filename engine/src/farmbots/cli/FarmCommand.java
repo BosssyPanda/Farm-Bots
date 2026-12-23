@@ -41,21 +41,23 @@ public final class FarmCommand extends EngineCommand {
     private static final String UNREADABLE_MESSAGE = "(its message could not be read)";
 
     private final Map<String, FeatureSet.Unlock> features;
+    private final Map<String, String> challenges;
     private final Budget budget = new Budget(Limits.FARM_TICK_LIMIT, Limits.RUN_STEP_LIMIT);
     private volatile RunSession session;
 
-    /** features is the registry the Gate names unlocking objectives from (Content.features()). */
+    /** features is the registry the Gate names unlocking objectives from (Content.features()); challenges names the lesson that opens each crop and machine. */
     public FarmCommand(Clock clock, JvmStart jvmStart, EnvelopeSink sink, PrintStream errors, Halter halter, long deadlineMillis,
-            long graceMillis, Map<String, FeatureSet.Unlock> features) {
+            long graceMillis, Map<String, FeatureSet.Unlock> features, Map<String, String> challenges) {
         super(MODE, clock, jvmStart, sink, errors, halter, deadlineMillis, graceMillis);
         this.features = Map.copyOf(features);
+        this.challenges = Map.copyOf(challenges);
     }
 
     @Override
     Envelope run(RunRequest parsed) {
         FarmRequest farm;
         try {
-            farm = FarmRequest.of(parsed.save());
+            farm = FarmRequest.of(parsed.save(), challenges);
         } catch (RequestException e) {
             return infra(REQUEST_CODE, e.getMessage());
         }

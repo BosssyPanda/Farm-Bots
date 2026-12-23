@@ -3,6 +3,8 @@ package farmbots.core;
 import farmbots.api.Crop;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -38,6 +40,7 @@ final class Living {
     private final int[] moisture;
     private final int[] growth;
     private final Set<String> unlocks;
+    private final Map<String, String> challenges;
     private final int seasonLength;
     private final List<Harvest> harvests = new ArrayList<>();
     private final List<Packed> packed = new ArrayList<>();
@@ -52,6 +55,7 @@ final class Living {
         this.moisture = moisture;
         this.growth = setup.growth();
         this.unlocks = setup.unlocks();
+        this.challenges = setup.challenges();
         this.seasonLength = seasonLengthAt(setup.tick());
     }
 
@@ -66,6 +70,22 @@ final class Living {
 
     boolean isUnlocked(String id) {
         return unlocks.contains(id);
+    }
+
+    /**
+     * The one plain line of a locked crop or machine: "Corn opens with the challenge Valve Check." when the content
+     * names the challenge, else the unlock id with "is not unlocked yet."
+     */
+    String lockLine(String id) {
+        String challenge = challenges.get(id);
+        if (challenge == null) {
+            return id + " is not unlocked yet.";
+        }
+        StringBuilder thing = new StringBuilder();
+        for (String word : id.substring(id.indexOf(':') + 1).split("-")) {
+            thing.append(thing.length() == 0 ? "" : " ").append(word.substring(0, 1).toUpperCase(Locale.ROOT)).append(word.substring(1));
+        }
+        return thing + " opens with the challenge " + challenge + ".";
     }
 
     boolean ripe(int i) {

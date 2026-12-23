@@ -40,7 +40,7 @@ public final class Main {
                             Limits.WATCHDOG_GRACE_MILLIS, Content::runGate, Content.registry(), Content.features())
                     : FarmCommand.MODE.equals(args[0])
                     ? new FarmCommand(Clock.SYSTEM, JvmStart.RUNTIME, sink, stderr, Halter.RUNTIME, Limits.RUN_DEADLINE_MILLIS,
-                            Limits.WATCHDOG_GRACE_MILLIS, Content.features())
+                            Limits.WATCHDOG_GRACE_MILLIS, Content.features(), farmbots.content.ContentIndex.farmChallenges())
                     : new DrillCommand(Clock.SYSTEM, JvmStart.RUNTIME, sink, stderr, Halter.RUNTIME, Limits.DRILL_DEADLINE_MILLIS,
                             Limits.WATCHDOG_GRACE_MILLIS, StepIndex::json, Content.features());
             // halt, not exit: player shutdown hooks and threads must not delay or change the exit.

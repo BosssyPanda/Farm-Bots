@@ -306,7 +306,7 @@ public final class FarmWorld implements Farm {
      */
     void requireUnlocked(String unlockId) {
         if (living != null && !living.isUnlocked(unlockId)) {
-            throw new IllegalStateException(unlockId + " is not unlocked yet.");
+            throw new IllegalStateException(living.lockLine(unlockId));
         }
     }
 

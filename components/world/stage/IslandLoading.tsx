@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useSyncExternalStore, type ReactElement } from "react";
+import { createPortal } from "react-dom";
 import { getIsland, type IslandId } from "@/components/world/islands/registry";
 import { backdropColours } from "./islandBackdrop";
 import { fallOf, loadingUnavailable, loadingVersion, readLoading, setLoadingPieces, subscribeLoading } from "./loadingHub";
@@ -259,20 +260,21 @@ export function IslandLoading({ islandId }: { readonly islandId: IslandId }): Re
       <p style={SR_ONLY} role="status" aria-live="polite">
         {view.status === null ? "" : `Loading ${name}`}
       </p>
-      {visible ? (
+      {visible && typeof document !== "undefined" ? createPortal(
         <div ref={wrapper} data-island-loading="" style={LAYER}>
           <canvas ref={canvas} aria-hidden="true" style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} />
           <div style={SIGN} aria-hidden="true">
             <p style={NAME}>{name}</p>
             <span style={{ ...POST, left: "18%" }} />
           </div>
-        </div>
+        </div>,
+        document.body,
       ) : null}
     </>
   );
 }
 
-const LAYER = { position: "fixed", inset: 0, zIndex: 1000, overflow: "hidden", pointerEvents: "auto", cursor: "progress" } as const;
+const LAYER = { position: "fixed", inset: 0, zIndex: 9000, overflow: "hidden", pointerEvents: "auto", cursor: "progress" } as const;
 const SR_ONLY = { position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap" } as const;
 const SIGN = {
   position: "absolute",

@@ -2,7 +2,7 @@
  * The words of the player's own farm page. The ones the owner quoted are marked QUOTED (23 Dec 2026); every other line is a
  * PROPOSAL in the same tone, for the owner to read. Pure.
  */
-import { FARM_PAY_FULL_RUNS, FARM_PAY_REDUCED_UNTIL_RUN } from "@/content/economy/params";
+import { FARM_PAY_FULL_RUNS, FARM_PAY_REDUCED_UNTIL_RUN, FIRST_HARVEST_BONUS } from "@/content/economy/params";
 import type { FarmRunOutcome } from "@/lib/game/coins";
 
 export const FARM_WORDS = {
@@ -49,11 +49,6 @@ export function payLines(outcome: FarmRunOutcome, crops: number): readonly strin
     const total = outcome.coinsPaid;
     lines.push(`${crops} ${crops === 1 ? "crop" : "crops"} harvested. +${total} ${total === 1 ? "coin" : "coins"}.${outcome.percent < 100 ? " This run paid a quarter." : ""}`);
   }
-  for (const crop of outcome.newCrops) lines.push(`First ${cropWord(crop).toLowerCase()}: ${outcome.bonus === 0 ? 0 : firstBonusOf(outcome)} extra coins.`);
+  for (const crop of outcome.newCrops) lines.push(`First ${cropWord(crop).toLowerCase()}: ${FIRST_HARVEST_BONUS} extra coins.`);
   return lines;
-}
-
-/** The first-harvest bonus of one crop: the run's bonus coins split over the new crops. */
-function firstBonusOf(outcome: FarmRunOutcome): number {
-  return outcome.newCrops.length === 0 ? 0 : outcome.bonus / outcome.newCrops.length;
 }

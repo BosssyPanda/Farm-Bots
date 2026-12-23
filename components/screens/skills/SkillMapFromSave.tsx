@@ -5,12 +5,12 @@
  * works on). Until the save is read nothing claims progress.
  */
 import { useRouter } from "next/navigation";
-import { useCallback, useMemo, useState, type ReactElement } from "react";
+import { useCallback, useMemo, type ReactElement } from "react";
 import type { IslandId } from "@/fixtures/engine/first-pass/types";
-import { dayKey } from "@/lib/game/clock";
 import { goldMissing, goldState } from "@/lib/game/gold";
 import { usePracticeStore } from "@/lib/stores/practice";
 import { islandOfConcept, practiceContentOf } from "@/lib/ui/practice/content";
+import { todayKey } from "@/lib/ui/practice/today";
 import { useRunKitGetter } from "@/lib/ui/run/runKitContext";
 import { useSaveProgress, useSaveSnapshot } from "@/lib/ui/saveHooks";
 import { catalogIslands, suggestedIsland } from "@/lib/ui/saveProgress";
@@ -33,7 +33,6 @@ export function SkillMapFromSave({ islands }: SkillMapFromSaveProps): ReactEleme
   const progress = useSaveProgress();
   const getKit = useRunKitGetter();
   const router = useRouter();
-  const [today] = useState(() => dayKey(Date.now(), -new Date().getTimezoneOffset()));
   const ready = useSaveSnapshot() !== null && progress !== null;
   const save = progress?.save ?? null;
   const registry = progress?.registry ?? null;
@@ -47,7 +46,7 @@ export function SkillMapFromSave({ islands }: SkillMapFromSaveProps): ReactEleme
       const kit = getKit();
       const questions = practiceContentOf(kit.registry).practiceOf(code);
       const island = islandOfConcept(kit.registry, code);
-      const now = goldState(progress.save, code, today);
+      const now = goldState(progress.save, code, todayKey());
       if (questions.length !== 2 || island === null || (now !== "ready" && now !== "tomorrow")) return null;
       return {
         quiet: now === "tomorrow",
@@ -58,7 +57,7 @@ export function SkillMapFromSave({ islands }: SkillMapFromSaveProps): ReactEleme
         },
       };
     },
-    [progress, getKit, router, today],
+    [progress, getKit, router],
   );
   return <SkillMapScreen state={state} ready={ready} initialBranch={initial} goForGold={goForGold} storage={browserStorage()} />;
 }

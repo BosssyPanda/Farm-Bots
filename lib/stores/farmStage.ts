@@ -24,6 +24,14 @@ export interface FarmPort {
   readonly listen: (listener: (command: FarmCommand) => void) => () => void;
   /** The world tells the page it is mounted (true) or gone (false). */
   readonly mounted: (mounted: boolean) => void;
+  /** The crop standing on this tile now (an id such as WHEAT), or null. The world asks when the player points at the field. */
+  readonly cropAt: (x: number, y: number) => string | null;
+  /** True while a click on the field may open a page (not while Bossy works). */
+  readonly canPick: () => boolean;
+  /** A click (not a drag) on a crop or an open machine: its id. */
+  readonly pick: (id: string) => void;
+  /** The pointer is over a crop or a machine (its id and the window position), or over nothing (null). */
+  readonly hover: (over: { readonly id: string; readonly x: number; readonly y: number } | null) => void;
 }
 
 interface FarmStageStore {

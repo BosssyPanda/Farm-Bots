@@ -1789,7 +1789,7 @@
 :global(html[data-motion='reduce']) .root:has(.menu-panel) .chip-objective { transition: none; }
 
 /* Autocorrect's note (owner pick "Bossy fixes it", row 1): plain ink on the paper under the code, then the 2 wooden buttons when 2 words fit. */
-.fix-note { padding: 8px 12px 0; }
+.fix-note { margin-top: 6px; padding: 8px 12px; background: #FAF4E6; border-radius: 6px; box-shadow: inset 0 0 0 2px #2B1D14; }
 .fix-note-empty { display: none; }
 .fix-text { margin: 0; font: 600 calc(14px * var(--ts))/calc(20px * var(--ts)) var(--sans); color: #2B1D14; overflow-wrap: anywhere; }
 .fix-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; }

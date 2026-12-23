@@ -22,7 +22,10 @@ export function FixNote({ lines, ask, onPick }: FixNoteProps): ReactElement {
   // The question takes the focus to its first word, so Tab and Enter answer it.
   const question = ask === null ? null : ask.text;
   useEffect(() => {
-    if (question !== null) buttons.current?.querySelector<HTMLButtonElement>("button")?.focus();
+    if (question === null) return undefined;
+    // After the run's own focus moves (the plank, the editor) have settled.
+    const timer = window.setTimeout(() => buttons.current?.querySelector<HTMLButtonElement>("button")?.focus(), 150);
+    return () => window.clearTimeout(timer);
   }, [question]);
   return (
     <div className={cx(styles["fix-note"], text === "" && styles["fix-note-empty"])} data-kit-part="fixNote">

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { FixNote } from "@/components/screens/kit/FixNote";
 import { applyRun } from "@/lib/game/progress";
@@ -48,12 +48,12 @@ describe("the note component", () => {
     expect(container.querySelector("[data-kit-part='fixNote']")?.className).toMatch(/empty/);
   });
 
-  it("asks with exactly the 2 words as buttons, focus on the first, and a press hands the word on", () => {
+  it("asks with exactly the 2 words as buttons, focus on the first, and a press hands the word on", async () => {
     const onPick = vi.fn();
     render(<FixNote lines={[]} ask={{ text: "Line 2: did you mean moveEast or moveWest?", options: ["moveEast", "moveWest"] }} onPick={onPick} />);
     const buttons = screen.getAllByRole("button");
     expect(buttons.map((button) => button.textContent)).toEqual(["moveEast", "moveWest"]);
-    expect(buttons[0]).toHaveFocus();
+    await waitFor(() => expect(buttons[0]).toHaveFocus());
     fireEvent.click(buttons[1]);
     expect(onPick).toHaveBeenCalledWith("moveWest");
   });

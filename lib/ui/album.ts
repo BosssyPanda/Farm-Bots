@@ -93,7 +93,8 @@ export function albumShelves(save: Save | null): readonly AlbumShelf[] {
   const skins = new Set(["foreman-classic", ...(save?.cosmetics.skins ?? [])]);
   const decorations = save?.cosmetics.decorations ?? {};
   const earned = new Map((save?.album.badges ?? []).map((badge) => [badge.id, badge.at]));
-  const crops = CROPS.map(([id, name]) => item("crops", id, name, id === "wheat" || unlocked.has(`crop:${id}`), false, challenge(`crop:${id}`)));
+  const harvested = save?.coins.firstHarvest ?? {};
+  const crops = CROPS.map(([id, name]) => item("crops", id, name, id === "wheat" || unlocked.has(`crop:${id}`), false, challenge(`crop:${id}`), harvested[id] ?? harvested[id.toUpperCase()] ?? null));
   const machines = MACHINES.map(([id, unlock, name]) => item("machines", id, name, unlocked.has(`machine:${unlock}`), false, challenge(`machine:${unlock}`)));
   const skinItems = SKINS.map((skin) => item("skins", skin.id, skin.name, skins.has(skin.id), true, "In the shop"));
   const decorItems = DECORATIONS.map((decoration) => item("decorations", decoration.id, decoration.name, (decorations[decoration.id] ?? 0) > 0, true, "In the shop"));

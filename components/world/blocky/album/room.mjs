@@ -10,20 +10,20 @@ const rnd = (() => {
   let s = 20261223;
   return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
 })();
-const BROWNS = [0x7a5233, 0x6b4a2f, 0x86603f, 0x5c4030, 0x8a6240, 0x714a2e, 0x7d5a38];
+const BROWNS = [0x95623a, 0x8d5c36, 0x855631, 0x6b4528];
 const brown = () => hex(BROWNS[Math.floor(rnd() * BROWNS.length)]);
 
 /** Rack geometry shared with the scene: width, depth and the posts. */
-export const RACK = { half: 3.7, depth: 0.6, z: 0.1, top: 18.2 };
+export const RACK = { half: 2.85, depth: 0.6, z: 0.1, top: 24.6 };
 /** The door in the back wall: x range and height. */
-export const DOOR = { x0: -7.2, x1: -3.9, h: 4.6 };
+export const DOOR = { x0: -6.6, x1: -3.4, h: 4.6 };
 export const WALL_Z = -1.0;
 
 export function buildRoom() {
   const b = new GeoBuilder();
   const box = (x0, y0, z0, x1, y1, z1, c, o) => b.box(x0, y0, z0, x1, y1, z1, c, o);
   // ---- floor: long planks with gaps, a few hay straws
-  for (let x = -12; x < 12; x += 0.34) box(x, -0.12, -1.4, x + 0.32, 0, 7, brown());
+  for (let x = -12; x < 12; x += 0.34) box(x, -0.12, -1.4, x + 0.32, 0, 7, hex([0x6b4528, 0x855631, 0x6b4528, 0x8d5c36][Math.floor(rnd() * 4)]));
   for (let k = 0; k < 40; k++) {
     const x = -8 + rnd() * 16;
     const z = 0.8 + rnd() * 4.5;
@@ -34,9 +34,9 @@ export function buildRoom() {
     const c = brown();
     const inDoor = x + 0.26 > DOOR.x0 && x < DOOR.x1;
     if (inDoor) {
-      box(x, DOOR.h, WALL_Z - 0.12, x + 0.25, 20, WALL_Z, c);
+      box(x, DOOR.h, WALL_Z - 0.12, x + 0.25, 27, WALL_Z, c);
     } else {
-      box(x, 0, WALL_Z - 0.12, x + 0.25, 20, WALL_Z, c);
+      box(x, 0, WALL_Z - 0.12, x + 0.25, 27, WALL_Z, c);
     }
   }
   // door frame
@@ -44,11 +44,11 @@ export function buildRoom() {
   box(DOOR.x1, 0, WALL_Z - 0.2, DOOR.x1 + 0.22, DOOR.h + 0.22, WALL_Z + 0.1, hex(0x4a3323));
   box(DOOR.x0 - 0.22, DOOR.h, WALL_Z - 0.2, DOOR.x1 + 0.22, DOOR.h + 0.22, WALL_Z + 0.1, hex(0x4a3323));
   // ---- beams: posts at the rack's sides, cross beams, roof rafters
-  for (const x of [-9.5, -3.45, 3.95, 9.5]) box(x - 0.16, 0, WALL_Z, x + 0.16, 10.8, WALL_Z + 0.34, hex(0x4a3323));
-  for (const y of [3.0, 6.4, 9.9, 13.6, 17.0]) box(-12, y, WALL_Z, 12, y + 0.26, WALL_Z + 0.3, hex(0x4a3323));
+  for (const x of [-9.5, -3.2, 3.3, 9.5]) box(x - 0.16, 0, WALL_Z, x + 0.16, 10.8, WALL_Z + 0.34, hex(0x4a3323));
+  for (const y of [3.0, 6.4, 9.9, 13.6, 17.0, 20.5, 24.0]) box(-12, y, WALL_Z, 12, y + 0.26, WALL_Z + 0.3, hex(0x4a3323));
   for (let i = 0; i < 7; i++) {
     const x = -9 + i * 3;
-    box(x - 0.1, 19.1, WALL_Z + 0.2, x + 0.1, 20.2, 4.5, hex(0x5c4030));
+    box(x - 0.1, 26.1, WALL_Z + 0.2, x + 0.1, 27.2, 4.5, hex(0x5c4030));
   }
   // ---- the big red door, half open at an angle: two leaves with white X braces
   const leaf = (x0, x1, z1, tilt) => {
@@ -105,7 +105,7 @@ export function buildRoom() {
   box(lamp.x - 0.26, lamp.y - 0.4, lamp.z - 0.26, lamp.x + 0.26, lamp.y - 0.3, lamp.z + 0.26, hex(0x3a3d42));
   // ---- the rack: 2 posts, a board for each row (the scene adds the boards it needs through `rackBoards`)
   const posts = { x0: -RACK.half - 0.12, x1: RACK.half + 0.12 };
-  for (const x of [posts.x0, RACK.half - 0.02]) box(x, 0, RACK.z - RACK.depth / 2, x + 0.14, RACK.top, RACK.z + RACK.depth / 2, hex(0x9a6a40));
+  for (const x of [posts.x0, RACK.half - 0.02]) box(x, 0, RACK.z - RACK.depth / 2, x + 0.14, RACK.top, RACK.z + RACK.depth / 2, hex(0x95623a));
   return { arrays: b.toArrays(), lamp: [lamp.x, lamp.y, lamp.z] };
 }
 
@@ -113,8 +113,8 @@ export function buildRoom() {
 export function buildBoards(ys) {
   const b = new GeoBuilder();
   for (const y of ys) {
-    b.box(-RACK.half - 0.1, y - 0.09, RACK.z - RACK.depth / 2, RACK.half + 0.12, y, RACK.z + RACK.depth / 2, hex(0xb88a55));
-    b.box(-RACK.half - 0.1, y - 0.14, RACK.z + RACK.depth / 2 - 0.05, RACK.half + 0.12, y - 0.09, RACK.z + RACK.depth / 2, hex(0x8a6240));
+    b.box(-RACK.half - 0.1, y - 0.09, RACK.z - RACK.depth / 2, RACK.half + 0.12, y, RACK.z + RACK.depth / 2, hex(0xb87b4a));
+    b.box(-RACK.half - 0.1, y - 0.14, RACK.z + RACK.depth / 2 - 0.05, RACK.half + 0.12, y - 0.09, RACK.z + RACK.depth / 2, hex(0x95623a));
     b.box(-RACK.half - 0.1, y - 0.01, RACK.z - RACK.depth / 2, RACK.half + 0.12, y + 0.0, RACK.z - RACK.depth / 2 + 0.02, hex(0x7a5233));
   }
   return b.toArrays();

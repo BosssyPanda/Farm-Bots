@@ -5,17 +5,14 @@
  * The camera stands close to 1 page and glides up or down to the next. Loaded on its own by the /album screen.
  */
 import {
-  AdditiveBlending,
-  DirectionalLight,
+    DirectionalLight,
   Fog,
   Group,
   HemisphereLight,
   Mesh,
-  MeshBasicMaterial,
   NoToneMapping,
   PCFShadowMap,
   PerspectiveCamera,
-  PlaneGeometry,
   PointLight,
   Scene,
   Vector3,
@@ -150,17 +147,19 @@ export function mountAlbumScene(options: AlbumSceneOptions): AlbumScene {
 
   // ---- light: Home Farm's golden evening coming in through the door at the left, a warm lantern, a dim room ----
   const env = makeEnv();
-  blendEnv(env, "day", "golden", 0.45); // the golden evening, a little toward day so the colours of the things stay true
-  const key = new DirectionalLight(env.sun, env.sunPower * 0.95);
-  key.position.set(-24, 14, 14);
+  blendEnv(env, "golden", "golden", 1);
+  // cool evening light from the door at the left (it throws the shadows), a warm lamp above the rack, brown-violet corners
+  const key = new DirectionalLight(0xaec4f2, 2.4);
+  key.position.set(-24, 7, 12);
   key.target.position.set(0, 8, 0);
   key.castShadow = true;
-  Object.assign(key.shadow.camera, { left: -16, right: 16, top: 26, bottom: -4, near: 5, far: 90 });
+  Object.assign(key.shadow.camera, { left: -16, right: 16, top: 30, bottom: -4, near: 5, far: 90 });
   key.shadow.camera.updateProjectionMatrix();
   key.shadow.bias = -0.0005;
   key.shadow.normalBias = 0.03;
-  const hemi = new HemisphereLight(env.hemiSky, env.hemiGround, env.hemiPower * 0.55);
-  scene.add(key, key.target, hemi);
+  const hemi = new HemisphereLight(0x7a6488, 0x2e211c, 0.9);
+  const warm = new PointLight(0xffa94d, 70, 26, 1.2);
+  scene.add(key, key.target, hemi, warm);
   renderer.toneMappingExposure = env.exposure;
   materials.shared.uBlockGain.value = 0.7;
   materials.shared.uEmissiveGain.value = 1.2;
@@ -186,19 +185,20 @@ export function mountAlbumScene(options: AlbumSceneOptions): AlbumScene {
   skyBuilder.box(-6.6, 0.9, -7.45, -5.0, 2.2, -7.35, colourOf("#3f6f35") as readonly number[], { emissive: 0.5 });
   skyBuilder.box(-4.6, 0.9, -7.45, -4.1, 2.9, -7.35, colourOf("#b4483a") as readonly number[], { emissive: 0.8 });
   skyBuilder.box(-4.68, 2.9, -7.45, -4.02, 3.3, -7.35, colourOf("#8a2c24") as readonly number[], { emissive: 0.8 });
+  // the farm behind the door: Home Farm's windmill with its sails, a field strip and a lamp
+  skyBuilder.box(-6.0, 0.9, -7.45, -5.3, 3.0, -7.3, colourOf("#e9dfcc") as readonly number[], { emissive: 0.7 });
+  skyBuilder.box(-6.1, 3.0, -7.45, -5.2, 3.5, -7.3, colourOf("#b4583a") as readonly number[], { emissive: 0.7 });
+  for (let i = -5; i <= 5; i += 1) {
+    if (i === 0) continue;
+    skyBuilder.box(-5.66 + i * 0.22 - 0.05, 2.9 + i * 0.22 - 0.05, -7.4, -5.66 + i * 0.22 + 0.05, 2.9 + i * 0.22 + 0.05, -7.3, colourOf("#7a5233") as readonly number[], { emissive: 0.5 });
+    skyBuilder.box(-5.66 + i * 0.22 - 0.05, 2.9 - i * 0.22 - 0.05, -7.4, -5.66 + i * 0.22 + 0.05, 2.9 - i * 0.22 + 0.05, -7.3, colourOf("#7a5233") as readonly number[], { emissive: 0.5 });
+  }
+  skyBuilder.box(-4.2, 0.9, -7.45, -3.0, 1.1, -7.3, colourOf("#d8a84e") as readonly number[], { emissive: 0.8 });
   skyBuilder.box(-7.3, 2.1, -7.45, -6.8, 2.6, -7.35, colourOf("#fff0c4") as readonly number[], { emissive: 2.2 });
   const skyMesh = new Mesh(keep(toGeometry(skyBuilder.toArrays())), materials.block);
   sky.add(skyMesh);
   scene.add(sky);
-  // the beam of light from the door across the room (additive, faint) and dust in it
-  const beamMat = new MeshBasicMaterial({ color: 0xffc27a, transparent: true, opacity: 0.05, blending: AdditiveBlending, depthWrite: false, fog: false });
-  const beamGeo = keep(new PlaneGeometry(1, 1));
-  const beam = new Mesh(beamGeo, beamMat);
-  beam.scale.set(1.5, 9, 1);
-  beam.position.set(-3.2, 3.4, 0.9);
-  beam.rotation.set(0, 0, 0.98);
-  beam.renderOrder = 5;
-  scene.add(beam);
+  // dust turning in the light of the door
   const pools = { glow: new Particles(scene, 260, { glow: true }) };
   const dustRnd = mulberry32(2323);
   const dust = srgb(0xffd9a0, 1.6);
@@ -238,7 +238,7 @@ export function mountAlbumScene(options: AlbumSceneOptions): AlbumScene {
 
   function addBoxes(builder: GeoBuilder, boxes: readonly ItemBox[], scale: number, cx: number, y: number, dark: boolean): void {
     for (const [x0, y0, z0, x1, y1, z1, c, e] of boxes) {
-      builder.box(cx + x0 * scale, y + y0 * scale, z + z0 * scale, cx + x1 * scale, y + y1 * scale, z + z1 * scale, dark ? darkRgb : colourOf(c as string), e ? { emissive: e, warm: 1 } : {});
+      builder.box(cx + x0 * scale, y + y0 * scale, z + z0 * scale, cx + x1 * scale, y + y1 * scale, z + z1 * scale, dark ? darkRgb : colourOf(c as string), e ? { emissive: e, warm: 1 } : dark ? {} : { emissive: 0.22 });
     }
   }
   function clearMesh(mesh: Mesh | null): void {
@@ -416,7 +416,7 @@ export function mountAlbumScene(options: AlbumSceneOptions): AlbumScene {
   function parkBossy(page: number, instant: boolean): void {
     const layout = layouts[page];
     if (layout === undefined) return;
-    bossy.state.baseY = layout.centreY - 0.5;
+    bossy.state.baseY = layout.centreY - 1.1;
     if (instant || options.reduced) bossy.place(RACK.half + 1.2, 0.9);
     faceDir = 0.35;
     bossy.face(faceDir);
@@ -520,17 +520,23 @@ export function mountAlbumScene(options: AlbumSceneOptions): AlbumScene {
       const t = dustRnd();
       pools.glow.spawn({ x: -5.5 + t * 8 + (dustRnd() - 0.5) * 1.2, y: 1.2 + t * 8 + (dustRnd() - 0.5) * 1.5, z: 0.2 + dustRnd() * 1.4, vx: (dustRnd() - 0.5) * 0.15, vy: (dustRnd() - 0.5) * 0.12, vz: 0, life: 6, size: 0.03, endSize: 0.03, color: dust });
     }
+    if (layouts[current] !== undefined) {
+      const cy = layouts[current]?.centreY ?? 0;
+      warm.position.set(0.3, cy + 3.2, 2.6);
+      key.position.set(-24, cy - 1, 12);
+      key.target.position.set(0, cy, 0);
+    }
     // Bossy hovers beside the rack at the page's height and looks at the thing pointed at, else at the row
     const layout = layouts[current];
     if (layout !== undefined) {
-      const wantY = layout.centreY - 0.5;
+      const wantY = layout.centreY - 1.1;
       bossy.state.baseY += (wantY - bossy.state.baseY) * Math.min(1, dt * 4);
       bossy.state.x += (RACK.half + 1.2 - bossy.state.x) * Math.min(1, dt * 4);
       bossy.state.z += (0.9 - bossy.state.z) * Math.min(1, dt * 4);
       if (hover !== null && hover.page === current) {
         const place = layout.rows.flatMap((row) => row.items).find((entry) => entry.id === hover?.id);
-        if (place !== undefined) bossy.lookAt(look.set(place.x, place.y + 0.4, z));
-      } else bossy.lookAt(look.set(0, layout.centreY, z));
+        if (place !== undefined) bossy.lookAt(look.set(place.x, place.y + 0.5, z));
+      } else bossy.lookAt(look.set(-0.6, layout.centreY + 0.2, z));
     }
     bossy.state.idle = 0;
     bossy.state.yawGoal = faceDir;

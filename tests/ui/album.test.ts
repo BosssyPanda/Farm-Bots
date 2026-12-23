@@ -67,8 +67,8 @@ describe("the rack's layout (components/world/blocky/album/layout.mjs)", () => {
           const a = screenOf(view, 1.6, [place.x - place.width / 2, place.y, 0.1]);
           const b = screenOf(view, 1.6, [place.x + place.width / 2, place.y, 0.1]);
           expect((b.x - a.x) * 1440, `${layout.page} ${place.id}`).toBeGreaterThanOrEqual(90);
-          expect(a.x, `${layout.page} ${place.id} left`).toBeGreaterThan(0.12);
-          expect(b.x, `${layout.page} ${place.id} right`).toBeLessThan(0.86);
+          expect(a.x, `${layout.page} ${place.id} left`).toBeGreaterThan(0.25);
+          expect(b.x, `${layout.page} ${place.id} right`).toBeLessThan(0.9);
           expect(seen.has(`${place.x},${place.y}`)).toBe(false);
           seen.add(`${place.x},${place.y}`);
         }

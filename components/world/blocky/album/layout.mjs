@@ -5,9 +5,9 @@ import { RACK } from './room.mjs';
 
 export const PAGES = ['crops', 'machines', 'skins', 'decorations', 'badges'];
 /** Free width of a row (the rest of the board is the gift's). Rows start at x = ROW_X0. */
-export const ROW_W = 6.0;
-export const ROW_X0 = -3.5;
-export const GIFT_X = 3.12;
+export const ROW_W = 4.2;
+export const ROW_X0 = -2.7;
+export const GIFT_X = 2.2;
 const FLOOR_BOARD = 0.62;
 const GAP_BETWEEN_PAGES = 0.35;
 export const FOV = 30;
@@ -15,18 +15,22 @@ export const FOV = 30;
 /** How many slots wide a machine stands (the long ones take more room). */
 export const SPAN = { 'row-cart': 1.6, 'price-board': 1.6, 'sorting-shelf': 1.6, 'tractor-bench': 1.6, 'packing-press': 1.3, 'bin-silo': 1.3, 'crate-stacker': 1.3 };
 
-const thirds = (n) => {
-  const a = Math.ceil(n / 3);
-  const b = Math.ceil((n - a) / 2);
-  return [a, b, n - a - b];
+const rowsOf = (n, count) => {
+  const out = [];
+  let left = n;
+  for (let i = 0; i < count; i++) {
+    const take = Math.ceil(left / (count - i));
+    out.push(take);
+    left -= take;
+  }
+  return out;
 };
-const halves = (n) => [Math.ceil(n / 2), n - Math.ceil(n / 2)];
 const CONFIG = {
-  crops: { split: halves, clear: 1.0 },
-  machines: { split: halves, clear: 1.0 },
-  skins: { split: thirds, clear: 0.95 },
-  decorations: { split: thirds, clear: 0.85 },
-  badges: { split: (n) => (n <= 7 ? [n] : [7, n - 7]), clear: 0.7 },
+  crops: { split: (n) => rowsOf(n, 3), clear: 1.0 },
+  machines: { split: (n) => rowsOf(n, 3), clear: 1.0 },
+  skins: { split: (n) => rowsOf(n, 3), clear: 0.95 },
+  decorations: { split: (n) => rowsOf(n, 3), clear: 0.85 },
+  badges: { split: (n) => rowsOf(n, 3), clear: 0.7 },
 };
 
 /** `pages`: [{ page, ids: [...] }] in album order. Returns the page layouts. */
@@ -72,13 +76,13 @@ export function boardYs(layouts) {
 }
 
 /**
- * The camera for one page: position and target (metres), looking toward -z. The rack's left edge stands at 14% of the window's width
- * (the tabs are to its left) and Bossy has 2.2 m to the right of the rack.
+ * The camera for one page: position and target (metres), looking toward -z. The rack's left edge stands at 25% of the window's width
+ * (the tabs and a piece of the barn door are to its left) and Bossy has 1.6 m to the right of the rack.
  */
-export const LEFT = 0.14;
+export const LEFT = 0.25;
 export function pageView(layout, aspect) {
   const tanV = Math.tan((FOV * Math.PI) / 360);
-  const width = (RACK.half * 2 + 2.2) / (1 - LEFT - 0.02);
+  const width = (RACK.half * 2 + 1.6) / (1 - LEFT - 0.03);
   const halfH = (layout.top - layout.base) / 2 + 0.9;
   const dist = Math.max(width / (2 * tanV * aspect), halfH / tanV);
   const visible = 2 * tanV * aspect * dist;

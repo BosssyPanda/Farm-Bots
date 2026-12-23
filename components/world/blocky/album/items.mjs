@@ -24,10 +24,38 @@ function crop(id) {
   return settle(list);
 }
 
+// The moving parts of the farm's machines (blocky/farm/farm.mjs, the E(...) entries), at rest, in the machine's own coordinates: the
+// shelf shows each machine whole, as it stands on the farm. Boxes [x0, y0, z0, x1, y1, z1, colour].
+const mv = (x, y, z, list) => list.map(([a, b, c, d, e, f, col]) => [x + a, y + b, z + c, x + d, y + e, z + f, hex(col)]);
+function movers(id) {
+  switch (id) {
+    case 'row-cart':
+      return mv(0, 0.07, 0, [[-0.5, 0.28, -0.32, 0.5, 0.34, 0.32, 0x8a5a2e], [-0.5, 0.34, -0.32, 0.5, 0.62, -0.26, 0x6b4a2f], [-0.5, 0.34, 0.26, 0.5, 0.62, 0.32, 0x6b4a2f], [-0.5, 0.34, -0.32, -0.44, 0.62, 0.32, 0x6b4a2f], [0.44, 0.34, -0.32, 0.5, 0.62, 0.32, 0x6b4a2f], [-0.36, 0, -0.38, -0.12, 0.28, -0.32, 0x3a3d42], [0.12, 0, -0.38, 0.36, 0.28, -0.32, 0x3a3d42], [-0.36, 0, 0.32, -0.12, 0.28, 0.38, 0x3a3d42], [0.12, 0, 0.32, 0.36, 0.28, 0.38, 0x3a3d42], [-0.4, 0.34, -0.22, 0.05, 0.6, 0.22, 0xf0b73a]]);
+    case 'packing-press':
+      return [...mv(0, 0, 0, [[-0.55, 1.15, -0.4, 0.2, 1.3, -0.12, 0x9aa1a8], [-0.1, 0.75, -0.3, 0.1, 1.15, -0.2, 0x9aa1a8]]), ...[0, 1, 2].flatMap((i) => mv(-0.1 + i * 0.01, 0.62 + i * 0.0, 0.27, [[-0.2 + i * 0.1 - 0.05, 0, -0.1, -0.2 + i * 0.1 + 0.05, 0.1, 0.1, 0xd9b36a]]))];
+    case 'price-board':
+      return Array.from({ length: 8 }, (_, i) => mv(-1.12 + i * 0.32, 0.48, 0.1, [[-0.12, 0, 0, 0.12, 0.22 + i * 0.12, 0.05, 0xb98a55]])).flat();
+    case 'sorting-shelf': {
+      const sizes = [4, 2, 7, 1, 5, 8, 3, 6];
+      return sizes.flatMap((n, i) => { const w = 0.1 + 0.035 * n; return mv(-0.18, 0.92, -1.55 + i * 0.4, [[-w, 0, -w * 0.9, w, w * 1.6, w * 0.9, 0x2d7a36], [-w * 0.3, 0.02, -w * 0.92, w * 0.3, w * 1.5, w * 0.92, 0x7fcf62]]); });
+    }
+    case 'crate-stacker':
+      return [0, 1, 2, 3].flatMap((i) => mv(0, 0.12 + i * 0.3, -0.5, [[-0.38, 0, -0.38, 0.38, 0.28, 0.38, i % 2 ? 0xb88a55 : 0xc4955e], [-0.38, 0.12, -0.39, 0.38, 0.16, 0.39, 0x6b4a2f]]));
+    case 'tractor-bench':
+      return [0, 1, 2].flatMap((r) => mv(-0.2, 0.07, r, [[-0.38, 0.2, -0.24, 0.34, 0.5, 0.24, 0xd4483a], [-0.38, 0.5, -0.2, -0.02, 0.9, 0.2, 0xd4483a], [-0.42, 0.9, -0.24, 0.02, 0.98, 0.24, 0xf0c040], [0.12, 0.5, -0.08, 0.3, 0.7, 0.08, 0xd4483a], [-0.44, 0, -0.32, -0.04, 0.46, -0.2, 0x24201c], [-0.44, 0, 0.2, -0.04, 0.46, 0.32, 0x24201c], [0.1, 0, -0.28, 0.34, 0.26, -0.2, 0x24201c], [0.1, 0, 0.2, 0.34, 0.26, 0.28, 0x24201c]]));
+    case 'sprinkler':
+      return mv(0, 1.62, 0, [[-0.4, 0, -0.04, 0.4, 0.06, 0.04, 0xc8962e], [-0.04, 0, -0.4, 0.04, 0.06, 0.4, 0xc8962e]]);
+    default:
+      return [];
+  }
+}
+
 function machine(id) {
-  const raw = machineStatic(id, { width: 3, height: 3 });
-  // the sorting shelf runs along z: turn it a quarter so it faces the camera like the others
-  const turned = id === 'sorting-shelf' ? raw.map(([x0, y0, z0, x1, y1, z1, c]) => [z0, y0, -x1, z1, y1, -x0, c]) : raw;
+  // the cart's rails run the whole field: the shelf keeps only a short piece under the cart
+  const fixed = machineStatic(id, { width: 3, height: 3 }).filter((b) => id !== 'row-cart' || (b[0] > -0.95 && b[3] < 0.95));
+  const raw = [...fixed, ...movers(id)];
+  // the sorting shelf and the tractor bench run along z: turn them a quarter so they lie along the shelf like the others
+  const turned = id === 'sorting-shelf' || id === 'tractor-bench' || id === 'crate-stacker' ? raw.map(([x0, y0, z0, x1, y1, z1, c]) => [z0, y0, -x1, z1, y1, -x0, c]) : raw;
   return settle(turned);
 }
 

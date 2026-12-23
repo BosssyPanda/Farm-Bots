@@ -121,8 +121,8 @@ function boxesOf(page: ShelfInput["page"], id: string): ReturnType<typeof itemBo
 
 function fitted(page: ShelfInput["page"], id: string, width: number, clear: number): Scaled {
   const item = boxesOf(page, id);
-  const [w, h] = item.size;
-  return { boxes: item.boxes, scale: Math.min((width * (page === "skins" ? 1.18 : 0.9)) / Math.max(w, 0.05), clear / Math.max(h, 0.05)) };
+  const [w, h, d] = item.size;
+  return { boxes: item.boxes, scale: Math.min((width * (page === "skins" ? 1.18 : 0.9)) / Math.max(w, 0.05), clear / Math.max(h, 0.05), page === "machines" ? 0.5 / Math.max(d, 0.05) : Infinity) };
 }
 
 export function mountAlbumScene(options: AlbumSceneOptions): AlbumScene {

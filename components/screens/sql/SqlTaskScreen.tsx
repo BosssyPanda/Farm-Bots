@@ -24,7 +24,7 @@ import { cardHandedOn, handCardOn } from "@/lib/ui/explainCards";
 import { useExplainCard } from "@/lib/ui/explainCardsContext";
 import { KitEditor } from "@/lib/editor/KitEditor";
 import { requestMonaco } from "@/lib/editor/monacoLoad";
-import { SAME_CODE_LINE } from "@/lib/client/runNote";
+import { SAME_CODE_LINE, withShowMeLine, type ShowMeProgress } from "@/lib/client/runNote";
 import { hintLevelFor, type ServerStepKind } from "@/lib/client/stepSession";
 import { topBar } from "@/lib/client/saveReadouts";
 import { applyRun } from "@/lib/game/progress";
@@ -101,6 +101,8 @@ interface Work {
   readonly values: readonly string[];
   readonly states: readonly BlankState[];
   readonly lines: readonly ResultLine[];
+  /** The `lines` array of the last run that was not right, in a challenge (the same object while it still shows): it ends with what to do next, read live. */
+  readonly notRightLines: readonly ResultLine[] | null;
   readonly solved: boolean;
   readonly answerShown: boolean;
   readonly busy: boolean;
@@ -134,7 +136,7 @@ function initialValues(step: SqlStep | null): string[] {
 
 function fresh(step: SqlStep | null): Work {
   const values = initialValues(step);
-  return { picked: null, struck: [], values, states: values.map((): BlankState => "open"), lines: [], solved: false, answerShown: false, busy: false, runs: 0, played: false, beat: -1, watched: false, stopped: null, resultsOpen: false, passedXp: null, passedCases: null };
+  return { picked: null, struck: [], values, states: values.map((): BlankState => "open"), lines: [], notRightLines: null, solved: false, answerShown: false, busy: false, runs: 0, played: false, beat: -1, watched: false, stopped: null, resultsOpen: false, passedXp: null, passedCases: null };
 }
 
 function startText(step: SqlStep | null, challenge: SqlChallengeDef | null): string {
@@ -293,7 +295,8 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
       if (!live.current) return;
       lastNotPassed.current = queryNow;
       bump();
-      patch({ busy: false, runs: work.runs + 1, lines: [{ kind: "bad", text: SQL_COPY.needsWord(lacks) }] });
+      const missing: readonly ResultLine[] = [{ kind: "bad", text: SQL_COPY.needsWord(lacks) }];
+      patch({ busy: false, runs: work.runs + 1, lines: missing, notRightLines: challenge !== null ? missing : null });
       return;
     }
     const stuck = response.failure !== null && !COMPARED.has(response.failure.code);
@@ -331,7 +334,8 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
       patch({ busy: false, runs: work.runs + 1, states, lines: wrong.length > 0 ? wrong : [{ kind: "bad", text: message }] });
       return;
     }
-    patch({ busy: false, runs: work.runs + 1, lines: [{ kind: "bad", text: message }] });
+    const miss: readonly ResultLine[] = [{ kind: "bad", text: message }];
+    patch({ busy: false, runs: work.runs + 1, lines: miss, notRightLines: challenge !== null ? miss : null });
   }, [asked, board, bump, challenge, database, getKit, mode, patch, pay, queryNow, step, work.runs, work.values, wrongs]);
 
   // Watch: each beat lights its part of the query, one after the other; when the last has been lit the query runs.
@@ -442,7 +446,14 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
                 ? KIT_COPY.fixHow
                 : SQL_COPY.writeHow;
   const reason = work.runs > 0 || work.solved ? null : how;
-  const lines: readonly ResultLine[] = beatSay !== null ? [{ kind: "info", text: beatSay }] : work.lines;
+  // After a run that was not right, a challenge's note ends with what to do next: true now, so read from the live hints and save.
+  const showMeProgress: ShowMeProgress = { hintsClosed: ladder.open < hints.length, answerReady: true, notRightRuns: challengeRecord?.notRightRuns ?? 0, unlocked: challengeRecord?.solutionUnlocked === true && challengeRecord.status !== "passed" };
+  const lines: readonly ResultLine[] =
+    beatSay !== null
+      ? [{ kind: "info", text: beatSay }]
+      : work.notRightLines !== null && work.notRightLines === work.lines
+        ? work.lines.map((line, i) => (i === work.lines.length - 1 ? { ...line, text: withShowMeLine(line.text, showMeProgress) } : line))
+        : work.lines;
   useAnswerTone(answerToneOf(lines), work.runs + work.lines.length, id);
   const needsPick = step !== null && step.kind === "predict" && !work.solved && work.picked === null;
   const needsFill = step !== null && step.kind === "fill" && !work.solved && work.values.some((value) => value.trim() === "");

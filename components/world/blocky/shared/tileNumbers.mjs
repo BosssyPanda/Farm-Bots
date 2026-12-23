@@ -30,21 +30,35 @@ function addPegs(builder, { x0, z0, cols, rows }) {
   for (let r = 0; r < rows; r += 1) addPeg(builder, String(r), x0 - PEG.gap - 0.25, z0 + r + 0.5);
 }
 
-/** The orange frame of one named tile with its own pair painted on the frame's near bar (the comma reads at 1440). */
-function addAskedTile(builder, field, { x: c, y: r }, glow) {
-  addTileRing(builder, { x: field.x0 + c + 0.5, z: field.z0 + r + 0.5, y: FRAME.y, height: FRAME.height, color: FRAME.color, emissive: glow });
+/** One named tile's own pair, painted on the frame's near bar (the comma reads at 1440). */
+function addPair(builder, field, { x: c, y: r }, glow) {
   const label = `${c},${r}`;
   const px = Math.min(PAIR.px, PAIR.maxWidth / textColumns(label));
   const pz = px * (PAIR.pz / PAIR.px);
   addPixelText(builder, label, { x: field.x0 + c + 0.5, z: field.z0 + r + 0.5 + PAIR.offset, y: PAIR.lift, px, pz, h: PAIR.h, color: PAINT, emissive: glow });
 }
 
+/** The orange frame of one named tile. */
+function addAskedFrame(builder, field, { x: c, y: r }, glow) {
+  addTileRing(builder, { x: field.x0 + c + 0.5, z: field.z0 + r + 0.5, y: FRAME.y, height: FRAME.height, color: FRAME.color, emissive: glow });
+}
+
+/** Only the pairs of these tiles, for the ones a plant stands on: the host draws them in front of the plant. */
+export function buildPairs(field, tiles, glow = 0) {
+  const builder = new GeoBuilder();
+  for (const tile of tiles) addPair(builder, field, tile, glow);
+  return builder;
+}
+
 /** The boxes for `field` ({ x0, z0, cols, rows, ownNumbers? }, metres and tiles) and the tiles ({ x, y } in tile units) the question names. */
-/** `glow`: the frames' and pairs' own light, for a field on dark soil (the planter box); 0 on Home Farm's. */
-export function buildFieldNumbers(field, asked = [], glow = 0) {
+/** `glow`: the frames' and pairs' own light, for a field on dark soil (the planter box); 0 on Home Farm's. `behind`: tiles whose pair is not painted here (buildPairs). */
+export function buildFieldNumbers(field, asked = [], glow = 0, behind = []) {
   const builder = new GeoBuilder();
   // A field that paints its own numbers (the lesson strip's planter box) gets no pegs: nothing is numbered twice.
   if (!field.ownNumbers) addPegs(builder, field);
-  for (const tile of asked) addAskedTile(builder, field, tile, glow);
+  for (const tile of asked) {
+    addAskedFrame(builder, field, tile, glow);
+    if (!behind.some(({ x, y }) => x === tile.x && y === tile.y)) addPair(builder, field, tile, glow);
+  }
   return builder;
 }

@@ -11,13 +11,13 @@
  */
 import { createShrug, type Shrug } from "@/components/world/blocky/shared/bossyShrug.mjs";
 import { createMissedMarks, type MissedMarks } from "@/components/world/blocky/shared/tileMissed.mjs";
-import { buildFieldNumbers } from "@/components/world/blocky/shared/tileNumbers.mjs";
+import { buildFieldNumbers, buildPairs } from "@/components/world/blocky/shared/tileNumbers.mjs";
 import type { Tweens } from "@/components/world/blocky/shared/util.mjs";
 import { toGeometry } from "@/components/world/blocky/voxels.mjs";
 import type { BlockyMaterials } from "@/components/world/blocky/materials.mjs";
 import type { WrongTile } from "@/lib/runner/contract";
 import { Group, Mesh } from "three";
-import type { Object3D, Scene } from "three";
+import type { Material, Object3D, Scene } from "three";
 import { CROP_BOXES } from "@/components/world/blocky/farm/models.mjs";
 import type { StartCrop } from "@/lib/sim/startField";
 
@@ -133,6 +133,8 @@ export function createFieldLooks(parts: FieldLooksParts): FieldLooks {
   const shrug: Shrug = createShrug(world.bossy.root); // the shrug never plays under reduced motion (set() below), so it needs no reduced flag
   let input: LooksInput = { inUse: false, asked: null, wrong: null, resting: true, standing: null };
   let numbers: { readonly mesh: Mesh; readonly sig: string } | null = null;
+  // The block material for the pairs of tiles a plant stands on: drawn after the plants and over them.
+  let front: Material | null = null;
   let missed: { readonly marks: MissedMarks; readonly sig: string } | null = null;
   let shrugFor: ReadonlyArray<WrongTile> | null = null;
   let hover = 0;
@@ -142,7 +144,7 @@ export function createFieldLooks(parts: FieldLooksParts): FieldLooks {
   const dropNumbers = (): void => {
     if (numbers === null) return;
     numbers.mesh.removeFromParent();
-    numbers.mesh.geometry.dispose();
+    numbers.mesh.traverse((part) => part instanceof Mesh && part.geometry.dispose());
     numbers = null;
   };
   const dropMissed = (): void => {
@@ -150,11 +152,28 @@ export function createFieldLooks(parts: FieldLooksParts): FieldLooks {
     missed = null;
   };
 
-  function layNumbers(field: LooksField, frames: ReadonlyArray<AskedTile>): void {
-    const next = sig(field, keyOf(frames));
+  function frontMaterial(): Material {
+    if (front !== null) return front;
+    front = materials.block.clone();
+    front.onBeforeCompile = materials.block.onBeforeCompile;
+    front.customProgramCacheKey = materials.block.customProgramCacheKey;
+    front.depthTest = false;
+    return front;
+  }
+
+  function layNumbers(field: LooksField, frames: ReadonlyArray<AskedTile>, planted: ReadonlyArray<AskedTile>): void {
+    const next = sig(field, `${keyOf(frames)}/${keyOf(planted)}`);
     if (numbers?.sig === next) return;
     dropNumbers();
-    const mesh = new Mesh(toGeometry(buildFieldNumbers(field, frames, (field.y ?? 0) > 0 ? 0.2 : 0).toArrays()), materials.block);
+    const glow = (field.y ?? 0) > 0 ? 0.2 : 0;
+    const mesh = new Mesh(toGeometry(buildFieldNumbers(field, frames, glow, planted).toArrays()), materials.block);
+    if (planted.length > 0) {
+      const pairs = new Mesh(toGeometry(buildPairs(field, planted, glow).toArrays()), frontMaterial());
+      pairs.receiveShadow = false;
+      pairs.renderOrder = 5;
+      pairs.userData.noPick = true;
+      mesh.add(pairs);
+    }
     mesh.name = "field-numbers";
     // Never in the fence's or a tree's shadow: the digits stay bright wherever the sun is blocked.
     mesh.receiveShadow = false;
@@ -189,7 +208,8 @@ export function createFieldLooks(parts: FieldLooksParts): FieldLooks {
       const field = parts.field();
       const usable = input.inUse && field !== undefined && field.cols > 0 && field.rows > 0;
       const frames = usable ? framesFor(field, input.asked, input.wrong) : [];
-      if (usable) layNumbers(field, frames);
+      const standing = input.resting ? (input.standing ?? []) : [];
+      if (usable) layNumbers(field, frames, frames.filter((tile) => standing.some((crop) => crop.x === tile.x && crop.y === tile.y)));
       else dropNumbers();
       if (usable && input.wrong !== null) layMissed(field, input.wrong);
       else dropMissed();
@@ -210,6 +230,7 @@ export function createFieldLooks(parts: FieldLooksParts): FieldLooks {
       freed = true;
       dropNumbers();
       dropMissed();
+      front?.dispose();
       root.removeFromParent();
     },
   };

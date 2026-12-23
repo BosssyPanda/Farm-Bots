@@ -1,7 +1,7 @@
 {
   "id": "crate-stacker",
   "title": "Crate Stacker",
-  "goal": "Follow the crane's list of moves with a stack: you write the pop.",
+  "goal": "Follow the crane's moves: write the pop.",
   "ib": {
     "primary": "B2.2.3",
     "subskills": ["push a crate onto a stack kept in an array", "pop the top crate and peek at it", "check for an empty stack before popping"]

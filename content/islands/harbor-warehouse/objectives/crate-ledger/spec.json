@@ -1,7 +1,7 @@
 {
   "id": "crate-ledger",
   "title": "Crate Ledger",
-  "goal": "Find a number in a tree, and remove a node that has 2 children.",
+  "goal": "Find a number and remove a node in a tree.",
   "ib": {
     "primary": "B4.1.4",
     "subskills": ["insert a value into a binary search tree", "search a tree along one path", "delete a leaf, a node with one child and a node with two", "read a tree in pre-order"]

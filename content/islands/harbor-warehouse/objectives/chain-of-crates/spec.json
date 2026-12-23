@@ -1,7 +1,7 @@
 {
   "id": "chain-of-crates",
   "title": "Chain of Crates",
-  "goal": "Take a crate out of a linked list: you write remove.",
+  "goal": "Take a crate out of a linked list.",
   "ib": {
     "primary": "B4.1.2",
     "subskills": ["link nodes with next references", "walk a chain to its end or to a value", "unlink a node, including the first", "compare a linked list with an array"]

@@ -1,7 +1,7 @@
 {
   "id": "manifest-match",
   "title": "Manifest Match",
-  "goal": "Compare 2 lists of labels as sets: you write onlyFirst.",
+  "goal": "Compare 2 lists as sets: write onlyFirst.",
   "ib": {
     "primary": "B4.1.5",
     "subskills": ["count each different value once with a set", "find what two sets share or only one has", "test whether one set is part of another"]

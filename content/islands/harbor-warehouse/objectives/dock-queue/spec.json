@@ -1,7 +1,7 @@
 {
   "id": "dock-queue",
   "title": "Dock Queue",
-  "goal": "Serve the boats in order with a queue: you write the serving.",
+  "goal": "Serve the boats in order: write the serving.",
   "ib": {
     "primary": "B2.2.4",
     "subskills": ["enqueue at the tail of a queue kept in an array", "dequeue from the head and look at the front", "check for an empty queue before serving"]

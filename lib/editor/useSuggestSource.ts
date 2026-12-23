@@ -5,7 +5,7 @@ import { SQL_KEYWORDS } from "@/components/screens/kit/highlight";
 import type { SuggestSource } from "./suggest";
 
 /** The cards and the catalog behind them load after the page: nobody types in its first second. */
-const loadWords = () => Promise.all([import("./metCards"), import("./suggest")]);
+const loadWords = () => Promise.all([import("./metCards"), import("./suggest"), import("@/lib/ui/javaWords")]);
 
 export interface SuggestTask {
   /** A challenge's objective id or a step id such as "B2.3.1/fix". */
@@ -23,10 +23,10 @@ export function useSuggestSource(task: SuggestTask): SuggestSource | null {
   const key = JSON.stringify([task.taskId, task.language ?? "java", task.given, task.names ?? []]);
   useEffect(() => {
     let live = true;
-    void loadWords().then(async ([{ cardsUpTo, conceptOfTask }, { buildSource }]) => {
+    void loadWords().then(async ([{ cardsUpTo, conceptOfTask }, { buildSource }, { allWords }]) => {
       const cards = await cardsUpTo(conceptOfTask(task.taskId));
       if (!live) return;
-      setBuilt({ key, source: buildSource({ language: task.language, cards, given: task.given, sqlWords: SQL_KEYWORDS, extra: task.names }) });
+      setBuilt({ key, source: buildSource({ language: task.language, cards, lines: new Map(allWords().map((entry) => [entry.word, entry.line])), given: task.given, sqlWords: SQL_KEYWORDS, extra: task.names }) });
     });
     return () => {
       live = false;

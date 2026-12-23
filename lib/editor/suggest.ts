@@ -167,6 +167,8 @@ export interface SourceInput {
   readonly sqlWords?: ReadonlySet<string>;
   /** SQL: the task's tables and columns. */
   readonly extra?: ReadonlyArray<string>;
+  /** Word ("drone.plant", "int") -> its short line in the Java words list (lib/ui/javaWords.ts). */
+  readonly lines?: ReadonlyMap<string, string>;
 }
 
 export function buildSource(input: SourceInput): SuggestSource {
@@ -177,7 +179,14 @@ export function buildSource(input: SourceInput): SuggestSource {
   const names = new Set<string>([...words, ...extra]);
   for (const byName of members.values()) for (const name of byName.keys()) names.add(name);
   for (const receiver of members.keys()) names.delete(receiver);
-  return { language, members, words, says: saysFrom(input.cards, names), extra };
+  // The short lines of the Java words list win over the cards' longer ones: a line of help must fit its row.
+  // "drone.x" explains x only where x is not also a name of the player's own (a loop's x).
+  const short = [...(input.lines ?? [])].flatMap(([word, line]): [string, string][] => {
+    const name = word.slice(word.lastIndexOf(".") + 1);
+    const fits = word.includes(".") ? names.has(name) && !words.has(name) : words.has(name);
+    return fits ? [[name, line]] : [];
+  });
+  return { language, members, words, says: new Map([...saysFrom(input.cards, names), ...short]), extra };
 }
 
 /** Where the caret stands. */

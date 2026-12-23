@@ -113,3 +113,17 @@ describe("the database editor", () => {
     expect(ask(sql, "WHERE name = 'ac")).toEqual([]);
   });
 });
+
+describe("the line of help beside a name", () => {
+  const card: CardLike = { code: ["drone.plant(Crop.WHEAT);", "for (int x = 0; x < 3; x++) {", "    drone.moveEast();", "}"], parts: [{ part: "drone.moveEast()", say: "Moves Bossy 1 tile east, to the right. Every moveEast line is 1 more tile." }] };
+  const lines = new Map([["drone.plant", "Puts a crop into the soil on Bossy's tile."], ["drone.moveEast", "Moves Bossy 1 tile east."], ["drone.x", "The column Bossy stands in."], ["drone.water", "Not met yet."]]);
+  it("is the short line of the Java words list, else the card's; a loop's own x gets no line about Bossy's column", () => {
+    const source = buildSource({ cards: [card], given: [], lines });
+    expect(source.says.get("plant")).toBe("Puts a crop into the soil on Bossy's tile.");
+    expect(source.says.get("moveEast")).toBe("Moves Bossy 1 tile east.");
+    expect(source.says.has("x")).toBe(false);
+    expect(source.says.has("water")).toBe(false);
+    expect(buildSource({ cards: [card], given: [] }).says.get("moveEast")).toContain("Every moveEast line");
+  });
+});
+

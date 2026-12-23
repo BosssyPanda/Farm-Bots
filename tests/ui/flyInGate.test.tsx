@@ -50,6 +50,7 @@ describe("when Bossy may fly in", () => {
   });
 
   it.each([
+    ["the page's first picture", '<div id="island-boot"></div>'],
     ["the loading picture", '<div data-island-loading=""></div>'],
     ["a greeting or card", '<div data-kit-part="card" data-sheet="card"></div>'],
     ["an open results paper", '<section data-kit-part="results"></section>'],

@@ -178,7 +178,10 @@ export function createRunController(deps: RunControllerOptions): RunController {
       const applied: { change: RunChange | null } = { change: null };
       try {
         const result = deps.saveStore.update((save) => {
-          const outcome = applyRun(save, deps.registry, submission, response, deps.now(), deps.offsetMinutes());
+          // The text kept with a pass or a failure is the repaired text when autocorrect repaired it (the player sees that text).
+          const { repaired } = response;
+          const kept = repaired === undefined ? submission : { ...submission, files: submission.files.map((file) => ({ ...file, content: repaired.find((fixed) => fixed.name === file.name)?.content ?? file.content })) };
+          const outcome = applyRun(save, deps.registry, kept, response, deps.now(), deps.offsetMinutes());
           applied.change = outcome.change;
           return addCropsSeen(outcome.save, harvestFrames(response.run));
         });

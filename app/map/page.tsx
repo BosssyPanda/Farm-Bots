@@ -12,6 +12,7 @@ import { AppShell } from "@/components/screens/AppShell";
 import { BasicsLink } from "@/components/screens/basics/BasicsLink";
 import { MAP_COPY } from "@/components/screens/map/copy";
 import { PracticeSign } from "@/components/screens/practice/PracticeSign";
+import { ShopLink } from "@/components/screens/shop/ShopLink";
 import { WorldMapFromSave, type MapIslandFacts } from "@/components/screens/map/WorldMapFromSave";
 import { SaveNotices } from "@/components/screens/save/SaveNotices";
 import { listIslands } from "@/components/world/islands/registry";
@@ -42,6 +43,7 @@ export default function MapPage(): ReactElement {
         <>
           <BasicsLink variant="ghost" size="sm" />
           <PracticeSign />
+          <ShopLink />
           <SaveNotices />
         </>
       }

@@ -24,14 +24,14 @@ const WorldHostedContext = createContext(false);
 
 export const useWorldHosted = (): boolean => useContext(WorldHostedContext);
 
-/** The pages the persistent stage lives under: /map, /island/<id> and /settings (the island beside the paper). Every other page mounts its own layer. */
+/** The pages the persistent stage lives under: /map, /island/<id>, /settings and /shop (the island beside the paper). Every other page mounts its own layer. */
 export function isHostedPath(pathname: string): boolean {
-  return pathname === "/map" || pathname === "/settings" || pathname.startsWith("/island/");
+  return pathname === "/map" || pathname === "/settings" || pathname === "/shop" || pathname.startsWith("/island/");
 }
 
 /** The pages where the running island stands beside the paper: settings, and an island that is not open (its coming-soon page). */
 function isPlainPath(pathname: string, openIslands: OpenIslands): boolean {
-  if (pathname === "/settings") return true;
+  if (pathname === "/settings" || pathname === "/shop") return true;
   if (!pathname.startsWith("/island/")) return false;
   return !(openIslands as ReadonlyArray<string>).includes(pathname.slice("/island/".length));
 }

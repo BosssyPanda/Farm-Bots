@@ -1143,6 +1143,9 @@ export function parseRunSubmission(body: unknown): Parsed<RunSubmissionV2> {
   if (mode === "farm" && save === null) {
     return refuse("a farm request carries save: the farm and the unlocks");
   }
+  if (mode === "debug" && objectiveId === FARM_ID && save === null) {
+    return refuse("a debug request on the farm carries save: the farm and the unlocks of the run it looks back at");
+  }
   if (mode === "drill" && save !== null) {
     return refuse("a drill carries save: null (a step run never reads the save)");
   }
@@ -1749,6 +1752,9 @@ function checkEnvelope(value: unknown, request: RunRequestV2): RunResponseV2 {
   const diagnostics = array(envelope.diagnostics, "diagnostics", MAX_DIAGNOSTICS);
   diagnostics.forEach((entry, index) => checkDiagnostic(entry, `diagnostics[${index}]`));
   const run = envelope.run === null ? null : checkRunPart(envelope.run, "run");
+  if (request.mode === "debug" && run !== null && hasOwn(run as unknown as Record<string, unknown>, "farm")) {
+    shape("run.farm", "is present in a debug reply: a look back never carries the field and the harvests the browser saves and pays from");
+  }
   const verdict = envelope.verdict === null ? null : checkVerdict(envelope.verdict, "verdict", request.mode === "drill" ? STEP_CASES : MIN_CASES);
   const meta = record(envelope.meta, "meta", META_KEYS);
   if (typeof meta.engineHash !== "string" || !HEX16.test(meta.engineHash)) {

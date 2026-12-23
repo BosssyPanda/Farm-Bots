@@ -218,29 +218,6 @@ public final class RunCommand extends EngineCommand {
         }
     }
 
-    /** The end of the trace: a "stop" step with the plain error line when the program stopped on an error or on the tick limit, else "end". */
-    private void finishTrace(TraceRecorder trace, Envelope.RuntimeError error, boolean outOfTicks) {
-        if (trace == null) {
-            return;
-        }
-        String line = null;
-        if (error != null) {
-            line = error.message() == null || error.message().isBlank() ? error.type() : error.type() + ": " + error.message();
-        } else if (outOfTicks) {
-            line = "The program ran out of moves: it used all its ticks.";
-        }
-        trace.finish(line, error == null ? null : fileIndex(error.file()), error == null ? null : error.line());
-        addMembers("\"trace\":" + trace.json());
-    }
-
-    private static boolean outOfMoves(RunSession session) {
-        return session.limitReached().filter(reason -> reason == farmbots.core.BudgetStop.Reason.TICKS || reason == farmbots.core.BudgetStop.Reason.STEPS).isPresent();
-    }
-
-    private static Integer fileIndex(String name) {
-        return name == null ? null : Integer.valueOf(0);
-    }
-
     /** The visible run, then the hidden cases; on the main thread, after the rehearsal and the marker. */
     private Envelope objectiveRun(Harness running) {
         RunSession shown = running.visibleSession();

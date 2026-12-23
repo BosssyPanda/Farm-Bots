@@ -8,6 +8,8 @@ import farmbots.core.Halter;
 import farmbots.core.Limits;
 import farmbots.core.OutputCap;
 import farmbots.core.Rehearsal;
+import farmbots.core.RunSession;
+import farmbots.core.TraceRecorder;
 import farmbots.core.Status;
 import farmbots.core.Watchdog;
 import farmbots.verify.Gate;
@@ -165,6 +167,29 @@ public abstract sealed class EngineCommand permits RunCommand, DrillCommand, Far
     final void addMembers(String members) {
         String now = repairJson;
         repairJson = now == null ? members : now + "," + members;
+    }
+
+    /** The end of the trace: a "stop" step with the plain error line when the program stopped on an error or on the tick limit, else "end". */
+    final void finishTrace(TraceRecorder trace, Envelope.RuntimeError error, boolean outOfTicks) {
+        if (trace == null) {
+            return;
+        }
+        String line = null;
+        if (error != null) {
+            line = error.message() == null || error.message().isBlank() ? error.type() : error.type() + ": " + error.message();
+        } else if (outOfTicks) {
+            line = "The program ran out of moves: it used all its ticks.";
+        }
+        trace.finish(line, error == null ? null : fileIndex(error.file()), error == null ? null : error.line());
+        addMembers("\"trace\":" + trace.json());
+    }
+
+    static boolean outOfMoves(RunSession session) {
+        return session.limitReached().filter(reason -> reason == farmbots.core.BudgetStop.Reason.TICKS || reason == farmbots.core.BudgetStop.Reason.STEPS).isPresent();
+    }
+
+    static Integer fileIndex(String name) {
+        return name == null ? null : Integer.valueOf(0);
     }
 
     /** What autocorrect may not touch (the code the player got) and the step's edit rule; none by default (a free-plot run). */

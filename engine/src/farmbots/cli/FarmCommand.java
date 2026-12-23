@@ -8,6 +8,7 @@ import farmbots.core.EnvelopeSink;
 import farmbots.core.Halter;
 import farmbots.core.Limits;
 import farmbots.core.RunSession;
+import farmbots.core.TraceRecorder;
 import farmbots.core.Status;
 import farmbots.verify.AllowList;
 import farmbots.verify.FarmEntry;
@@ -43,12 +44,24 @@ public final class FarmCommand extends EngineCommand {
     private final Map<String, FeatureSet.Unlock> features;
     private final Map<String, String> challenges;
     private final Budget budget = new Budget(Limits.FARM_TICK_LIMIT, Limits.RUN_STEP_LIMIT);
+    private final boolean debug;
     private volatile RunSession session;
 
     /** features is the registry the Gate names unlocking objectives from (Content.features()); challenges names the lesson that opens each crop and machine. */
     public FarmCommand(Clock clock, JvmStart jvmStart, EnvelopeSink sink, PrintStream errors, Halter halter, long deadlineMillis,
             long graceMillis, Map<String, FeatureSet.Unlock> features, Map<String, String> challenges) {
-        super(MODE, clock, jvmStart, sink, errors, halter, deadlineMillis, graceMillis);
+        this(MODE, clock, jvmStart, sink, errors, halter, deadlineMillis, graceMillis, features, challenges);
+    }
+
+    /**
+     * As above for the given mode: "farm", or "debug" (Step by step on the own farm: the same request as the farm run that was
+     * just played, with mode "debug"; the reply is a look back, so it never carries the farm member the browser would save and
+     * pay from, and its trace holds the steps of the player's own program only: a machine at work inside a farm call has none).
+     */
+    public FarmCommand(String mode, Clock clock, JvmStart jvmStart, EnvelopeSink sink, PrintStream errors, Halter halter, long deadlineMillis,
+            long graceMillis, Map<String, FeatureSet.Unlock> features, Map<String, String> challenges) {
+        super(mode, clock, jvmStart, sink, errors, halter, deadlineMillis, graceMillis);
+        this.debug = RunCommand.DEBUG_MODE.equals(mode);
         this.features = Map.copyOf(features);
         this.challenges = Map.copyOf(challenges);
     }
@@ -66,17 +79,35 @@ public final class FarmCommand extends EngineCommand {
         if (!compilation.ok()) {
             return finished(compilation.status(), compilation.diagnostics(), null, null);
         }
+        boolean tracing = false;
+        if (debug) {
+            PlayerCompiler.Compilation probed = new PlayerCompiler().instrumented(parsed.wrapper(), files(parsed), gate, compilation);
+            tracing = probed != null;
+            compilation = probed != null ? probed : compilation;
+        }
         Optional<FarmEntry> entry = FarmEntry.find(new PlayerClassLoader(compilation.classes()));
         if (entry.isEmpty()) {
             return finished(Status.COMPILE_ERROR, List.of(EntryPoint.missing()), null, null);
         }
         RunSession run = new RunSession(budget, output(), farm.plot(), true);
         session = run;
-        RunSession.Outcome outcome = captured(() -> run.run(entry.get()));
+        TraceRecorder trace = tracing ? new TraceRecorder(run::frameCount) : null;
+        RunSession.Outcome outcome = captured(() -> {
+            if (trace != null) {
+                System.getProperties().put("farmbots.trace", trace);
+            }
+            try {
+                return run.run(entry.get());
+            } finally {
+                System.getProperties().remove("farmbots.trace");
+            }
+        });
         run.seal();
         Envelope.RuntimeError error = outcome.thrown() == null ? null : runtimeError(outcome.thrown(), compilation);
+        finishTrace(trace, error, outOfMoves(run));
         Envelope.RunPart part = run.runPart(error);
-        return finished(outcome.status(), List.of(), outcome.status() == Status.OK ? part.withFarm(run.farmJson()) : part, null);
+        // a look back (debug) never carries the field and the harvests: the browser saves and pays only from a farm run
+        return finished(outcome.status(), List.of(), outcome.status() == Status.OK && !debug ? part.withFarm(run.farmJson()) : part, null);
     }
 
     @Override

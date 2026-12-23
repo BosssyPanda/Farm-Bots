@@ -1,4 +1,7 @@
-// Build a bag of crates. Choose how to store the crates: add your own private variables.
+import java.util.ArrayList;
+
+// Build a bag of crates. First choose how to store them: write 1 private variable just under the line "public class CrateBag {".
+// You saw 2 ways in this lesson: a private ArrayList<Integer>, or a private int[] of counts. The import line above is for the ArrayList.
 public class CrateBag {
     // Put one crate with this label in the bag.
     public void add(int label) {

@@ -168,7 +168,7 @@ describe("the sign on the map", () => {
 
 describe("a practice question on the lesson step screen", () => {
   function mode(over: Partial<PracticeMode> = {}): PracticeMode {
-    return { label: "Practice 2 of 3", index: 1, total: 3, last: false, closing: false, onAnswered: vi.fn(() => 6), onNext: vi.fn(), onEnd: vi.fn(), ...over };
+    return { label: "Practice 2 of 3", index: 1, total: 3, last: false, closing: false, onAnswered: vi.fn(() => 6), onWrong: vi.fn(), onNext: vi.fn(), onEnd: vi.fn(), ...over };
   }
   const showQuestion = (practice: PracticeMode) => render(<LessonStepScreen island={{ id: "home-farm", name: "Home Farm", order: 1 }} lesson={lessonOf("B2.3.2", PREDICT)} stepParam={null} onChallenge={() => undefined} challengeTitle="" practice={practice} />);
 
@@ -194,6 +194,7 @@ describe("a practice question on the lesson step screen", () => {
     fireEvent.click(screen.getByRole("button", { name: "(1, 0)" }));
     await press();
     expect(practice.onAnswered).toHaveBeenCalledWith(false);
+    expect(practice.onWrong).toHaveBeenCalledTimes(1); // written at once, so leaving gives no second first try
     expect(plank().textContent).toContain("Done");
   });
 

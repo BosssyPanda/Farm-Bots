@@ -561,7 +561,7 @@ final class Instrumenter {
         }
         int ia = start(inner);
         int ib = end(inner);
-        insert(ia, 1, 2, ib - ia, "FbProbe.test(" + args + ", " + quote(source(inner)) + ", ");
+        insert(ia, 1, 2, ib - ia, "FbProbe.test(" + scopeArgs(ia, List.of()) + ", " + quote(source(inner)) + ", ");
         insert(ib, 0, 0, ib - ia, ")");
     }
 

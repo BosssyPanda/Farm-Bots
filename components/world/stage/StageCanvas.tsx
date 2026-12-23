@@ -51,7 +51,7 @@ import type { IslandLook, PlainKind, StageShown } from "./stageView";
  * What the paper of a plain page covers, in CSS px (plain.module.css): the settings sheet is 640 px wide with a 44 px margin,
  * the closed island's clipboard 470 px with 56 px of padding, and the signs take the top 76 px. The island is framed in the rest.
  */
-const PLAIN_INSETS: Readonly<Record<PlainKind, WorldInsets>> = Object.freeze({
+const PLAIN_INSETS: Readonly<Record<Exclude<PlainKind, "shop">, WorldInsets>> = Object.freeze({
   settings: { top: 76, right: 684, bottom: 0, left: 0 },
   closed: { top: 76, right: 526, bottom: 0, left: 0 },
 });
@@ -130,7 +130,8 @@ function useStageState(view: StageShown): StageState {
   const replay = useMemo(() => islandReplayOf(run.clock, run.display), [run]);
   const reducedMotion = useReducedMotion();
   const storeInsets = useStageWorldInsets();
-  const insets = plain === null ? storeInsets : PLAIN_INSETS[plain];
+  // The shop sets its own insets (the clipboard beside the island, none while a thing is being placed).
+  const insets = plain === null || plain === "shop" ? storeInsets : PLAIN_INSETS[plain];
   const highlighted = useStageMapHighlight();
   const suggested = useStageSuggestedNext();
   const runPhase = useStageRunPhase();

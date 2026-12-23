@@ -42,3 +42,22 @@ export function onPut(fn) {
   putWatchers.add(fn);
   return () => putWatchers.delete(fn);
 }
+
+// The thing being placed, shown half see-through on the place under the pointer or in focus: { slot, item } or null.
+let ghost = null;
+const ghostWatchers = new Set();
+export const getGhost = () => ghost;
+export function setGhost(next) {
+  if (JSON.stringify(next) === JSON.stringify(ghost)) return;
+  ghost = next;
+  for (const w of [...ghostWatchers]) {
+    const target = w.ref.deref();
+    if (!target) ghostWatchers.delete(w);
+    else w.fn(target, next);
+  }
+}
+export function watchGhost(target, fn) {
+  const w = { ref: new WeakRef(target), fn };
+  ghostWatchers.add(w);
+  return () => ghostWatchers.delete(w);
+}

@@ -2,7 +2,7 @@
 // The shop's rules on the save (lib/game/shop.ts): buying, not enough coins, wearing, placing, taking away, a closed island.
 import { describe, expect, it } from "vitest";
 import { DECORATIONS, SKINS } from "@/content/economy/shop";
-import { buyGood, coinsShort, freeSlots, putOnFarm, takeAway, turnPlaced, unplacedCopies, wear, wornSkin } from "@/lib/game/shop";
+import { buyGood, coinsShort, fitsPlace, freeSlots, freeSlotsFor, putOnFarm, takeAway, turnPlaced, unplacedCopies, wear, wornSkin } from "@/lib/game/shop";
 import { createEmptySave } from "@/lib/save/schema";
 import type { Save } from "@/lib/save/types";
 
@@ -112,5 +112,47 @@ describe("placing, turning and taking away", () => {
     expect(gone.value.cosmetics.placed).toHaveLength(0);
     expect(unplacedCopies(gone.value, "scarecrow")).toBe(1);
     expect(takeAway(gone.value, 2, NOW).ok).toBe(false);
+  });
+});
+
+describe("a decoration needs a place it fits on", () => {
+  const big = { slot: 0, w: 6, d: 4 };
+  const small = { slot: 1, w: 2, d: 2 };
+
+  it("fits a footprint on a place, a quarter turn allowed", () => {
+    expect(fitsPlace({ w: 4, d: 1 }, big)).toBe(true);
+    expect(fitsPlace({ w: 4, d: 1 }, { slot: 2, w: 1, d: 4 })).toBe(true);
+    expect(fitsPlace({ w: 5, d: 4 }, big)).toBe(true);
+    expect(fitsPlace({ w: 4, d: 4 }, { slot: 3, w: 3, d: 3 })).toBe(false);
+    expect(fitsPlace({ w: 3, d: 3 }, small)).toBe(false);
+  });
+
+  it("refuses before spending when no free place fits, and spends nothing", () => {
+    const save = withCoins(2000);
+    const tooSmall = buyGood(save, "decoration", "picnic-blanket", NOW, [small]);
+    expect(tooSmall.ok).toBe(false);
+    expect(save.coins.count).toBe(2000);
+    expect(buyGood(save, "decoration", "picnic-blanket", NOW, [big]).ok).toBe(true);
+  });
+
+  it("refuses when every place is taken, unless the player holds a copy that is not placed yet", () => {
+    let save = withCoins(2000);
+    const first = buyGood(save, "decoration", "scarecrow", NOW, [big]);
+    if (!first.ok) throw new Error("buy failed");
+    const placed = putOnFarm(first.value, "scarecrow", 0, NOW);
+    if (!placed.ok) throw new Error("place failed");
+    save = placed.value;
+    expect(freeSlotsFor(save, "scarecrow", [big])).toEqual([]);
+    expect(buyGood(save, "decoration", "scarecrow", NOW, [big]).ok).toBe(false);
+    const held = buyGood(withCoins(2000), "decoration", "scarecrow", NOW);
+    if (!held.ok) throw new Error("buy failed");
+    expect(buyGood(held.value, "decoration", "scarecrow", NOW, [{ slot: 0, w: 1, d: 1 }]).ok).toBe(true);
+  });
+
+  it("every decoration has at least 3 places on the first island (the 12 that are open from the start)", async () => {
+    const { PLACES } = await import("@/components/world/blocky/decor/index.mjs");
+    const open = (PLACES as readonly { slot: number; w: number; d: number }[]).filter((place) => place.slot < 12);
+    const counts = DECORATIONS.map((item) => [item.id, open.filter((place) => fitsPlace(item.footprint, place)).length] as const);
+    expect(counts.filter(([, count]) => count < 3)).toEqual([]);
   });
 });

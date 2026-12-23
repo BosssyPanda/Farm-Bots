@@ -8,11 +8,12 @@
  * happens on Home Farm itself (PlaceLayer). Everything works from the keyboard: Tab to a card, arrows move between cards, Page Up and
  * Page Down turn the page.
  */
-import { useCallback, useMemo, useRef, useState, type KeyboardEvent, type ReactElement } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactElement } from "react";
 import { DECORATIONS, SKINS, skinById, type Decoration, type Skin } from "@/content/economy/shop";
 import { getIsland } from "@/components/world/islands/registry";
 import type { IslandId } from "@/fixtures/engine/first-pass/types";
-import { buyGood, coinsShort, islandOpen, ownsSkin, unplacedCopies, wear, wornSkin, type GoodKind } from "@/lib/game/shop";
+import { setWorldInsets } from "@/lib/stores/cockpit";
+import { buyGood, coinsShort, freeSlotsFor, islandOpen, ownsSkin, unplacedCopies, wear, wornSkin, type GoodKind } from "@/lib/game/shop";
 import type { Result, Save } from "@/lib/save/types";
 import { useSaveProgress } from "@/lib/ui/saveHooks";
 import { useRunKitGetter } from "@/lib/ui/run/runKitContext";
@@ -27,6 +28,12 @@ const PAGE_SIZE = 6;
 /** A second press this soon after a buy is the same press (a double click). */
 const SAME_PRESS_MS = 700;
 const PICTURE_SIZE = 192;
+
+interface Place {
+  readonly slot: number;
+  readonly w: number;
+  readonly d: number;
+}
 
 type Good = { readonly kind: "skin"; readonly item: Skin } | { readonly kind: "decoration"; readonly item: Decoration };
 
@@ -54,8 +61,27 @@ export function ShopScreen(): ReactElement {
   const [message, setMessage] = useState("");
   const [hopKey, setHopKey] = useState(0);
   const [flyKey, setFlyKey] = useState(0);
+  const [places, setPlaces] = useState<readonly Place[] | null>(null);
   const lastBuy = useRef<{ readonly id: string; readonly at: number } | null>(null);
   const grid = useRef<HTMLUListElement>(null);
+
+  // The farm's places and their sizes (loaded with the shop): a decoration is bought only when there is a free place it fits on.
+  useEffect(() => {
+    let live = true;
+    void import("@/components/world/blocky/decor/index.mjs").then((decor) => {
+      if (live) setPlaces(decor.PLACES as readonly Place[]);
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  // The island is framed beside the clipboard; while a thing is being placed nothing covers it (the stage reads these).
+  const isPlacing = placing !== null;
+  useEffect(() => {
+    setWorldInsets(isPlacing ? { top: 70, right: 0, bottom: 90, left: 0 } : { top: 76, right: Math.min(640, window.innerWidth * 0.58) + 44, bottom: 0, left: 0 });
+    return () => setWorldInsets({ top: 0, right: 0, bottom: 0, left: 0 });
+  }, [isPlacing]);
 
   const save: Save | null = progress === null ? null : progress.save;
   const goods = useMemo(() => goodsOf(kind), [kind]);
@@ -144,7 +170,10 @@ export function ShopScreen(): ReactElement {
     const last = lastBuy.current;
     if (last !== null && last.id === good.item.id && now - last.at < SAME_PRESS_MS) return;
     lastBuy.current = { id: good.item.id, at: now };
-    if (!apply((current, at) => buyGood(current, good.kind, good.item.id, at))) return;
+    if (!apply((current, at) => buyGood(current, good.kind, good.item.id, at, good.kind === "decoration" ? places ?? [] : undefined))) {
+      if (good.kind === "decoration") setMessage(SHOP_COPY.noFreePlace);
+      return;
+    }
     setFlyKey((key) => key + 1);
     setMessage(SHOP_COPY.bought(good.item.name));
     if (good.kind === "skin") setHopKey((key) => key + 1);
@@ -167,7 +196,9 @@ export function ShopScreen(): ReactElement {
       return { label: SHOP_COPY.putOnFarm, disabled: false, does: "place", note: SHOP_COPY.yourThings(unplacedCopies(save, good.item.id)) };
     }
     const short = coinsShort(save, good.item.price);
-    return { label: SHOP_COPY.buy(good.item.name, good.item.price), disabled: short > 0, does: "buy", note: short > 0 ? SHOP_COPY.tooDear(short) : "" };
+    // No free place it fits on: nothing is spent, and the button says why.
+    const nowhere = good.kind === "decoration" && places !== null && freeSlotsFor(save, good.item.id, places).length === 0;
+    return { label: SHOP_COPY.buy(good.item.name, good.item.price), disabled: short > 0 || nowhere || (good.kind === "decoration" && places === null), does: "buy", note: nowhere ? SHOP_COPY.noFreePlace : short > 0 ? SHOP_COPY.tooDear(short) : "" };
   };
   const perform = (good: Good, does: "buy" | "wear" | "place" | "none"): void => {
     if (does === "buy") buy(good);

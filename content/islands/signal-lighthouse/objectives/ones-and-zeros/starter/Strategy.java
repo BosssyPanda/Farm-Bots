@@ -8,6 +8,7 @@ public class Strategy {
         String bits = "";
         int rest = number;
         // WRITE THE WHILE LOOP HERE (4 lines), the same shape as the loop in toHex below.
+        
         return bits;
     }
 
@@ -16,6 +17,7 @@ public class Strategy {
     public int fromBinary(String bits) {
         int total = 0;
         // WRITE THE FOR LOOP HERE (4 lines), the same shape as the loop in fromHex below.
+        
         return total;
     }
 

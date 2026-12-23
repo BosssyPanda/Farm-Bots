@@ -7,6 +7,7 @@ public class Strategy {
         for (int i = 0; i < minutes.length; i++) {
             // Write 2 lines: first store the clock as this job's wait,
             // then add this job's minutes to the clock.
+            
         }
         return waits;
     }
@@ -49,6 +50,7 @@ public class Strategy {
             for (int i = 0; i < priority.length; i++) {
                 // Write the if block (2 lines): when job i is not used yet and
                 // beats the best so far (or no best exists yet), best becomes i.
+                
             }
             used[best] = true;
             order[place] = best;

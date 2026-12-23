@@ -30,7 +30,8 @@ export class StepReplyError extends Error {
 
 type Done = Extract<StepRunResult, { readonly kind: "done" }>;
 
-export function stepResultView(done: Done, files?: readonly NoteFile[]): StepResultView {
+/** `files`: the code that ran; `start`: the code the step opened with. */
+export function stepResultView(done: Done, files?: readonly NoteFile[], start?: readonly NoteFile[]): StepResultView {
   const { response } = done;
   if (done.passed) {
     const total = response.verdict?.cases.total;
@@ -46,7 +47,7 @@ export function stepResultView(done: Done, files?: readonly NoteFile[]): StepRes
       if (limit !== null) return { lines: [{ kind: "bad", text: atMostLines(Number(limit[1])) }], markedLine: null, passed: false };
     }
   }
-  const note = runNote(response, { files });
+  const note = runNote(response, { files, start });
   if (note.kind !== "not-yet") throw new StepReplyError(`a step run answered "${response.status}" with no verdict to show`);
   return { lines: [{ kind: "bad", text: note.line }], markedLine: note.reason === "compile-error" ? note.codeLine : null, passed: false };
 }

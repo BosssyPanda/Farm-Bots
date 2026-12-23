@@ -2,6 +2,7 @@
 // farm.width() is the number of tiles in a row. farm.height() is the number of rows.
 // The loop below plants 1 whole row and moves east on every tile but the last.
 // Your turn, 1: start an outer loop here that runs once for each row of the field.
+
 for (int x = 0; x < farm.width(); x++) {
     drone.plant(Crop.WHEAT);
     if (x < farm.width() - 1) {

@@ -13,6 +13,7 @@ public class Strategy {
     public int finalAverage(int[] scores) {
         int start = 0;
         // Your turn, 2: if improved(scores) is true, set start to scores.length / 2.
+        
         int sum = 0;
         for (int i = start; i < scores.length; i++) {
             sum = sum + scores[i];

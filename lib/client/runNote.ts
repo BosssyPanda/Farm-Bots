@@ -13,6 +13,7 @@ import {
   type RuntimeError,
 } from "@/lib/runner/contract";
 import { SOLUTION_UNLOCK_FAILS } from "@/lib/save/types";
+import { codeInNoteLine } from "./codeInNote";
 
 export type NotYetReason =
   | "checks-failed"
@@ -66,6 +67,8 @@ export interface RunNoteOptions {
   readonly explainHiddenTests?: boolean;
   /** The files that were sent. Without them every compile mistake gets the general line. */
   readonly files?: readonly NoteFile[];
+  /** The code the task opened with: with it, a run that was not right says when the player's code stands in a note (codeInNote.ts). */
+  readonly start?: readonly NoteFile[];
   /** A challenge's help state at this moment: with it, a note for a run that was not right ends with what to do next (SHOW_ME_LINES). */
   readonly showMe?: ShowMeProgress;
 }
@@ -470,8 +473,19 @@ function lockedSentence(files: readonly NoteFile[] | undefined, file: string | n
   return typoText(TYPO_LINES.locked, { locked: file, editable: editable.name });
 }
 
+/** Code behind `//` never ran, so for a run that was not right that is the first thing to say. */
+function withCodeInNote(note: RunNote, { files = [], start = [] }: RunNoteOptions): RunNote {
+  if (note.kind !== "not-yet" || (note.reason !== "checks-failed" && note.reason !== "structure-check")) return note;
+  for (const file of files) {
+    const given = start.find((each) => each.name === file.name);
+    const said = given === undefined || file.readOnly === true ? null : codeInNoteLine(file.content, given.content, "//");
+    if (said !== null) return { ...note, line: `${said} ${note.line}` };
+  }
+  return note;
+}
+
 export function runNote(response: RunResponseV2, options: RunNoteOptions = {}): RunNote {
-  const note = noteOf(response, options);
+  const note = withCodeInNote(noteOf(response, options), options);
   if (options.showMe === undefined || note.kind !== "not-yet" || !OWN_FAILURE_REASONS.has(note.reason)) return note;
   return { ...note, line: withShowMeLine(note.line, options.showMe) };
 }

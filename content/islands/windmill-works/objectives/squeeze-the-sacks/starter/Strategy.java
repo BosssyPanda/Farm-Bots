@@ -9,6 +9,7 @@ public class Strategy {
             // Write here, in this order:
             // 1. an if that is true on the last index, or when the next letter is different
             // 2. inside it: add count to packed, add the letter, put count back to 0
+            
         }
         return packed.toString();
     }

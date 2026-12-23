@@ -5,6 +5,7 @@ public class Strategy {
         int arrived = 0;
         for (int i = 0; i < lost.length; i++) {
             // Write the if block (2 lines): when packet i is not lost, add 1 to arrived.
+            
         }
         return arrived;
     }
@@ -14,6 +15,7 @@ public class Strategy {
         int sends = 0;
         for (int i = 0; i < lost.length; i++) {
             // Write 1 line: add 1 send for the packet, plus lost[i] for the send again.
+            
         }
         return sends;
     }

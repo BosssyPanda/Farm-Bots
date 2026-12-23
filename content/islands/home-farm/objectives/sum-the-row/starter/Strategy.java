@@ -3,6 +3,7 @@
 int total = 0;
 for (int x = 0; x < farm.width(); x++) {
     // Your turn, 1: add the moisture of the tile Bossy stands on to total. Write it here.
+    
     // Bossy moves east on every tile but the last:
     if (x < farm.width() - 1) {
         drone.moveEast();

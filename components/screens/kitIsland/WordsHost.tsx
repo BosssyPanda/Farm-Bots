@@ -5,7 +5,11 @@
  * loads when it is first opened.
  */
 import { lazy, Suspense, useEffect, type ReactElement } from "react";
+import { selectSingleKeys, useSettingsStore } from "@/lib/stores/settings";
 import { useWords } from "@/lib/stores/words";
+
+/** The sign stands where the board of the visible test comes up; it steps aside while that board or the results paper is there. */
+const ASIDE = 'body:has([data-kit-part="results"]:not([inert])) [data-kit-part="words"]{visibility:hidden}';
 
 const WordsLoaded = lazy(() => import("@/components/screens/words/WordsLoaded"));
 
@@ -22,7 +26,7 @@ export function WordsHost(): ReactElement {
         useWords.getState().setOpen(false);
         return;
       }
-      if (event.key === "?" && !event.ctrlKey && !event.metaKey && !event.altKey && !typing(event.target)) {
+      if (event.key === "?" && selectSingleKeys(useSettingsStore.getState()) && !event.ctrlKey && !event.metaKey && !event.altKey && !typing(event.target)) {
         event.preventDefault();
         useWords.getState().toggle();
       }
@@ -32,6 +36,7 @@ export function WordsHost(): ReactElement {
   }, []);
   return (
     <>
+      <style>{ASIDE}</style>
       <button
         type="button"
         data-kit-part="words"

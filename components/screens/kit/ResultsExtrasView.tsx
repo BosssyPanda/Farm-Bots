@@ -63,7 +63,8 @@ export function ExtrasNote({ extras }: { readonly extras: ResultsExtras }): Reac
           {extras.gold.quiet && <span className={s["again-note"]}>{KIT_COPY.tryTomorrow}</span>}
         </div>
       )}
-      {extras.best !== null && <p className={s["again-note"]}>{KIT_COPY.fewerThan(extras.best.steps)}</p>}
+      {/* A challenge without moves passes with 0 steps, and nobody can take fewer than that. */}
+      {extras.best !== null && extras.best.steps > 1 && <p className={s["again-note"]}>{KIT_COPY.fewerThan(extras.best.steps)}</p>}
     </>
   );
 }

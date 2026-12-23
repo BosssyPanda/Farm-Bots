@@ -14,6 +14,7 @@ import { wheelSegment } from './buildings/smalls.mjs';
 import { BLOCK_NAMES } from './grid.mjs';
 import { Particles, launchFirework, FIREWORK_PALETTES, srgb } from './shared/fx.mjs';
 import { mulberry32, ease } from './shared/util.mjs';
+import { getPlacedDecor, watchPlacedDecor } from './shared/equipped.mjs';
 
 const BLOCK = 0.5;
 
@@ -87,6 +88,23 @@ export function createWorld(ctx, input) {
   const A = island.anchors;
   const metres = (p) => new THREE.Vector3(p[0] * BLOCK, p[1] * BLOCK, p[2] * BLOCK);
   const bossy = createBossy({ scene, materials, tweens, pools, start: [A.bossy[0] * BLOCK, 0, A.bossy[2] * BLOCK] });
+
+  // The decorations the player placed (save.cosmetics.placed): one fixed mesh and one moving mesh, loaded when the first one is placed.
+  let decorLayer = null;
+  let decorTicket = 0;
+  let worldGone = false;
+  land.userData.showDecor = (list) => {
+    if (list.length === 0 && decorLayer === null) return;
+    const ticket = ++decorTicket;
+    import('./decor/index.mjs').then((decor) => {
+      if (ticket !== decorTicket || worldGone) return;
+      if (decorLayer === null) decorLayer = decor.createDecorLayer({ materials });
+      if (!decorLayer.root.parent) scene.add(decorLayer.root);
+      decorLayer.setItems(decor.itemsFromPlaced(list));
+    });
+  };
+  watchPlacedDecor(land, (target, list) => target.userData.showDecor(list));
+  land.userData.showDecor(getPlacedDecor());
 
   // Two islets floating beside the island; they bob a little.
   // D1: built in the island worker, at the sample's places (look-samples commit 6362a5d, blocky/index.js).
@@ -255,6 +273,7 @@ export function createWorld(ctx, input) {
     updateCounterTarget();
     field.update();
     bossy.update(dt, t);
+    decorLayer?.update(dt, t);
     life.update(dt, t, ctx.env, bossy.position);
     for (const pool of Object.values(pools)) pool.update(dt);
     sky.update(t, ctx.renderer.getPixelRatio());
@@ -277,6 +296,8 @@ export function createWorld(ctx, input) {
     update,
     // D1: takes the world out of the scene; the host's free disposes what the roots hold.
     dispose() {
+      worldGone = true;
+      decorLayer?.dispose();
       for (const root of roots) root.removeFromParent();
     },
     setField,

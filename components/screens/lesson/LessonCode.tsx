@@ -6,7 +6,7 @@
 import { Fragment, useEffect, useRef, type CSSProperties, type KeyboardEvent, type ReactElement } from "react";
 import { CODE_AREA_CLASS } from "@/components/screens/kit/CodeClipboard";
 import { blankName, KIT_COPY } from "@/components/screens/kit/copy";
-import { hang, indentOf, tokenizeLine, type Token } from "@/components/screens/kit/highlight";
+import { blankWidth, hang, indentOf, tokenizeLine, type Token } from "@/components/screens/kit/highlight";
 import styles from "@/components/screens/kit/kit.module.css";
 import { cx } from "@/lib/ui/cx";
 import type { LessonBlank } from "@/lib/ui/lessonSteps";
@@ -99,7 +99,7 @@ export function LessonCode({ fileName, code, litLine, watchTag = null, blanks, t
                 const at = piece.index + (blanks.base ?? 0);
                 const def = blanks.defs[at];
                 if (def === undefined) throw new Error(`the file has more blanks than the step lists (${at + 1})`);
-                const longest = Math.max(8, ...def.accepted.map((form) => form.length)) + 2;
+                const longest = Math.max(8, ...def.accepted.map((form) => form.length));
                 const state = blanks.states[at] ?? "open";
                 return (
                   <input
@@ -107,7 +107,7 @@ export function LessonCode({ fileName, code, litLine, watchTag = null, blanks, t
                     type="text"
                     data-attention={blanks.attention && (blanks.values[at] ?? "").trim() === "" ? "true" : undefined}
                     className={cx(s.blank, state === "ok" && s["blank-ok"], state === "bad" && s["blank-bad"], blanks.fixed !== undefined && blanks.fixed.includes(at + 1) && s["blank-fixed"])}
-                    style={{ width: `${longest}ch` }}
+                    style={{ width: blankWidth(longest) }}
                     aria-label={blankName(at + 1, blanks.defs.length)}
                     aria-invalid={state === "bad" ? true : undefined}
                     autoComplete="off"

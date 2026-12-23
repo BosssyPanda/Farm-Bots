@@ -2,7 +2,8 @@
    round wooden base and wears what the player points at. Tokens come from the plain pages (.page in plain.module.css). Motion: opacity and
    transform only; none under reduced motion. The page fits the window without scrolling from 1024 x 768 up. */
 .shop { position: relative; z-index: 2; height: 100dvh; padding: 76px 40px 18px; display: flex; justify-content: flex-end; align-items: stretch; }
-.stand3d { position: fixed; left: 0; top: 64px; width: min(48vw, 760px); height: calc(100dvh - 120px); z-index: 1; pointer-events: none; transition: opacity 0.25s linear; }
+/* Never wider than the room beside the clipboard (.clip and the page's 40 px): in a small window his propeller would lie over the first card. */
+.stand3d { position: fixed; left: 0; top: 64px; width: min(48vw, 760px, 100vw - 40px - min(640px, 58vw)); height: calc(100dvh - 120px); z-index: 1; pointer-events: none; transition: opacity 0.25s linear; }
 .stand3d[data-hidden='true'] { opacity: 0; }
 .trying { position: fixed; z-index: 3; left: clamp(24px, 6vw, 110px); bottom: 22px; padding: 8px 18px 7px; background: var(--plank); border: 3px solid var(--ink); border-radius: 6px; box-shadow: 0 4px 0 var(--ink); font: 700 1.125rem/1.1 var(--display); color: var(--cream); text-shadow: 0 2px 0 rgba(43, 29, 20, 0.7); }
 .trying[data-hidden='true'] { display: none; }

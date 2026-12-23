@@ -92,6 +92,8 @@ describe("Tweak", () => {
     expect(input.selectionStart).toBe(0);
     expect(input.selectionEnd).toBe(1);
     expect(screen.getByText("Change the highlighted part, then press Run.")).toBeTruthy();
+    // Room for the letters, the field's padding and border, and the cursor: narrower, and the field scrolls and cuts the first letter.
+    expect(input.style.width).toBe("calc(3ch + 22px)");
     expect(screen.queryByText("Next hint")).toBeNull();
     // Only the token is typed in: every other part of the code is plain text, not a field.
     expect(screen.getAllByRole("textbox")).toHaveLength(1);

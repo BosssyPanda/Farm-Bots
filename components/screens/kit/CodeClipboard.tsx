@@ -285,7 +285,7 @@ export function CodeClipboard(props: CodeClipboardProps): ReactElement {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only a new height of the clipboard
   }, [cardMax]);
   return (
-    <div className={cx(s.dock, folded && s["is-folded"])} onPointerEnter={reach} onFocus={reach}>
+    <div className={cx(s.dock, folded && s["is-folded"])} data-kit-dock="" onPointerEnter={reach} onFocus={reach}>
       <div ref={stack} className={s.stack} style={{ ...(fit.shift > 0 ? { "--stack-shift": `${-fit.shift}px` } : {}), ...(fit.cardMax === null ? {} : { "--card-max": `${fit.cardMax}px` }) } as CSSProperties}>
       <aside id={cardId} className={cx(s.card, s.glass)} aria-labelledby={titleId} inert={folded} data-kit-part="card" data-sheet={sheet === null ? undefined : "true"} data-tabs={fileTabs === null || sheet !== null ? undefined : "paper"}>
         {fileTabs !== null && <div hidden={sheet !== null}><FileTabs {...fileTabs} panelId={panelId} idBase={`${cardId}-tab`} /></div>}

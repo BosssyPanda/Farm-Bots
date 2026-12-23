@@ -1,7 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { DASH, KIT_COPY } from "@/components/screens/kit/copy";
 import { KitScreen, type KitScreenProps } from "@/components/screens/kit/KitScreen";
 import { ResultsBoard } from "@/components/screens/kit/ResultsBoard";
@@ -129,6 +129,30 @@ describe("the board on the kit screen", () => {
     const { container } = render(<KitScreen {...base} board={BOARDS.notYet} />);
     expect(container.querySelector("header")?.contains(region())).toBe(false);
     expect(region().previousElementSibling?.getAttribute("data-kit-part")).toBe("results");
+  });
+
+  it("the clipboard hangs below the task sign only where the two would touch (1024: the sign ends before it begins)", () => {
+    const place = (signRight: number, dockLeft: number) =>
+      vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+        if (this.dataset.kitPart === "objective") return new DOMRect(16, 95, signRight - 16, 120);
+        if (this.dataset.kitDock !== undefined) return new DOMRect(dockLeft, 92, 440, 553);
+        return new DOMRect(0, 0, 0, 0);
+      });
+    const signBottom = () => {
+      const { container, unmount } = render(<KitScreen {...base} />);
+      const value = container.querySelector<HTMLElement>("[data-kit-root]")!.style.getPropertyValue("--sign-bottom");
+      unmount();
+      return value;
+    };
+    const small = place(428, 584);
+    expect(signBottom()).toBe("0px");
+    small.mockRestore();
+    const wide = place(843, 832);
+    expect(signBottom()).toBe("231px");
+    wide.mockRestore();
+    const touching = place(575, 584);
+    expect(signBottom()).toBe("231px");
+    touching.mockRestore();
   });
 });
 

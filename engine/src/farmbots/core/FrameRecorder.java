@@ -194,6 +194,40 @@ public final class FrameRecorder {
         }
     }
 
+    /**
+     * Adds a frame another recorder made (a Tractor's, with its "who" already in): counted and stored like an action frame, in
+     * the order the caller gives. The drone, the tick and the changed tiles are not touched: see {@link #noteTile} and {@link #setTick}.
+     */
+    public void appendMerged(String json) {
+        synchronized (lock) {
+            if (finished != null) {
+                return;
+            }
+            produced++;
+            if (!dropping) {
+                store(json);
+            }
+        }
+    }
+
+    /** Notes the final state of a tile the end keyframe must repeat (a tile a Tractor changed). */
+    public void noteTile(Frame.TileState tile) {
+        synchronized (lock) {
+            if (finished == null) {
+                changedTiles[tileIndex(tile)] = tile;
+            }
+        }
+    }
+
+    /** The clock the end frame shows (after tractors, the slowest tractor's end). */
+    public void setTick(int tick) {
+        synchronized (lock) {
+            if (finished == null) {
+                this.tick = tick;
+            }
+        }
+    }
+
     /** Sets a watched value; jsonValue is its JSON literal, already encoded and cut. */
     public void watch(String name, String jsonValue) {
         Objects.requireNonNull(name, "name");

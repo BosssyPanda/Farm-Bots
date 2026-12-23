@@ -10,6 +10,7 @@ import farmbots.api.SeedHopper;
 import farmbots.api.Silo;
 import farmbots.api.Shelf;
 import farmbots.api.SprinklerPost;
+import farmbots.api.TractorBench;
 import farmbots.api.Tile;
 import java.util.Objects;
 import java.util.function.IntUnaryOperator;
@@ -238,6 +239,17 @@ public final class FarmWorld implements Farm {
     }
 
     @Override
+    public TractorBench bench() {
+        try {
+            budget.step(ApiMethod.FARM_BENCH);
+            return machine(FarmMachines.BENCH_UNLOCK, machines == null ? null : machines.bench());
+        } catch (StackOverflowError e) {
+            budget.torn = e;
+            throw e;
+        }
+    }
+
+    @Override
     public Silo silo() {
         try {
             budget.step(ApiMethod.FARM_SILO);
@@ -377,6 +389,53 @@ public final class FarmWorld implements Farm {
 
     IntUnaryOperator packer() {
         return packer;
+    }
+
+    /** Everything a tractor can change, for rewinding the world to the start of the bench run (Tractor Bench). */
+    record WorldState(Crop[] crops, int[] plantedAt, int[] moisture, int[][] living) {
+    }
+
+    WorldState saveState() {
+        return new WorldState(crops.clone(), plantedAt.clone(), moisture.clone(), living.snapshot());
+    }
+
+    void restoreState(WorldState state) {
+        System.arraycopy(state.crops(), 0, crops, 0, crops.length);
+        System.arraycopy(state.plantedAt(), 0, plantedAt, 0, plantedAt.length);
+        System.arraycopy(state.moisture(), 0, moisture, 0, moisture.length);
+        living.restore(state.living());
+    }
+
+    /** Takes row r of the state over: its tiles as that tractor left them. */
+    void takeRow(WorldState state, int r) {
+        for (int i = r * width; i < (r + 1) * width; i++) {
+            crops[i] = state.crops()[i];
+            plantedAt[i] = state.plantedAt()[i];
+            moisture[i] = state.moisture()[i];
+            living.takeTile(state.living(), i);
+        }
+    }
+
+    /** Sets the farm clock directly (the bench run's end). */
+    void setClock(int farmTick) {
+        this.tick = farmTick;
+    }
+
+    /** One tick of the farm clock for row r alone. */
+    void tickRow(int r, int farmTick) {
+        living.tickRow(r, farmTick);
+    }
+
+    /** The Tractor class the player wrote, as a factory from a row to a tractor; null when the program has none. */
+    private volatile java.util.function.IntFunction<TractorProgram> tractors;
+
+    /** Gives the Tractor Bench the player's Tractor class (FarmEntry); null when the program has none. */
+    public void setTractors(java.util.function.IntFunction<TractorProgram> factory) {
+        this.tractors = factory;
+    }
+
+    java.util.function.IntFunction<TractorProgram> tractors() {
+        return tractors;
     }
 
     /** The Price Board's prices, for a sale (farm mode). */

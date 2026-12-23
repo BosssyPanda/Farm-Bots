@@ -7,6 +7,7 @@ import farmbots.api.RowCart;
 import farmbots.api.SeedHopper;
 import farmbots.api.Shelf;
 import farmbots.api.Silo;
+import farmbots.api.TractorBench;
 import farmbots.api.SprinklerPost;
 import java.util.ArrayList;
 import java.util.List;
@@ -29,6 +30,7 @@ final class FarmMachines {
     static final String STACKER_UNLOCK = "machine:crate-stacker";
     static final String SHELF_UNLOCK = "machine:sorting-shelf";
     static final String BOARD_UNLOCK = "machine:price-ledger";
+    static final String BENCH_UNLOCK = "machine:assembly-bench";
     /** Loading the hopper takes 2 ticks (the brief: "reloading costs 2 ticks"); a pour plants in 1 tick instead of plant()'s 2. */
     static final int LOAD_TICKS = 2;
     static final int POUR_TICKS = 1;
@@ -43,6 +45,7 @@ final class FarmMachines {
     private final SiloMachine silo;
     private final Stacker stacker;
     private final RowShelf shelf;
+    private final Bench bench;
 
     FarmMachines(FarmWorld world, DroneImpl drone, Budget budget, FrameRecorder recorder) {
         Objects.requireNonNull(world, "world");
@@ -54,6 +57,11 @@ final class FarmMachines {
         this.silo = new SiloMachine(world, drone, budget, recorder, living);
         this.stacker = new Stacker(world, drone, budget, recorder, living);
         this.shelf = new RowShelf(world, drone, budget, recorder);
+        this.bench = new Bench(world, drone, budget, recorder);
+    }
+
+    TractorBench bench() {
+        return bench;
     }
 
     Silo silo() {
@@ -466,4 +474,115 @@ final class FarmMachines {
             return "Shelf";
         }
     }
+
+    /**
+     * The Tractor Bench. The bench builds one Tractor per row and lets them all drive "at the same time" by running them one
+     * after another from the same start: before each tractor the world is put back as it was when the bench started; a tractor
+     * has its own drone (confined to its row), its own tick budget and its own recorder, and when it is done its row is kept. The
+     * run then spends the ticks of the slowest tractor, every row catches up to that clock, and the tractors' frames are merged in
+     * the order of their ticks, each marked with "who" (the tractor of row who - 1). A tractor that makes a mistake stops where it
+     * is and the harvests of its row pay nothing.
+     */
+    private static final class Bench extends Machine implements TractorBench {
+        Bench(FarmWorld world, DroneImpl drone, Budget budget, FrameRecorder recorder) {
+            super(world, drone, budget, recorder);
+        }
+
+        @Override
+        public void start() {
+            try {
+                budget.step(ApiMethod.BENCH_START);
+                java.util.function.IntFunction<TractorProgram> factory = world.tractors();
+                if (factory == null) {
+                    throw new IllegalStateException("The Tractor Bench needs your class Tractor with Tractor(int row) and drive(Drone drone, Farm farm).");
+                }
+                run(factory);
+            } catch (StackOverflowError e) {
+                budget.torn = e;
+                throw e;
+            }
+        }
+
+        private void run(java.util.function.IntFunction<TractorProgram> factory) {
+            Living living = world.living();
+            int start = world.currentTick();
+            int rows = world.rows();
+            int room = budget.tickLimit() - budget.ticks();
+            FarmWorld.WorldState before = world.saveState();
+            FarmWorld.WorldState[] after = new FarmWorld.WorldState[rows];
+            int[] spent = new int[rows];
+            List<List<String>> frames = new ArrayList<>();
+            for (int r = 0; r < rows; r++) {
+                world.restoreState(before);
+                world.setClock(start);
+                Budget own = new Budget(Math.max(1, room), TRACTOR_STEPS);
+                FrameRecorder rec = new FrameRecorder(Plot.of(world.columns(), rows), 0, r, start, true);
+                DroneImpl tractor = new DroneImpl(world, own, rec, 0, r);
+                tractor.confineToRow();
+                int firstEvent = living.harvestEvents();
+                boolean mistake = false;
+                try {
+                    factory.apply(r).drive(tractor, world);
+                } catch (BudgetStop stop) {
+                    // The tractor spent its ticks: it simply ends.
+                } catch (Exception | StackOverflowError e) {
+                    mistake = true;
+                } catch (Throwable t) {
+                    throw new IllegalStateException("a tractor failed", t);
+                }
+                if (mistake) {
+                    living.unpay(firstEvent, living.harvestEvents());
+                }
+                spent[r] = own.ticks();
+                after[r] = world.saveState();
+                List<String> mine = new ArrayList<>(rec.snapshot().frames());
+                mine.remove(mine.size() - 1);
+                frames.add(mine);
+            }
+            int slowest = 0;
+            for (int ticks : spent) {
+                slowest = Math.max(slowest, ticks);
+            }
+            budget.spendTicks(slowest);
+            world.restoreState(before);
+            for (int r = 0; r < rows; r++) {
+                world.takeRow(after[r], r);
+                for (int k = spent[r] + 1; k <= slowest; k++) {
+                    world.tickRow(r, start + k);
+                }
+            }
+            world.setClock(start + slowest);
+            merge(frames, rows);
+            for (int y = 0; y < rows; y++) {
+                for (int x = 0; x < world.columns(); x++) {
+                    recorder.noteTile(tileState(x, y));
+                }
+            }
+            recorder.setTick(start + slowest);
+        }
+
+        /** The tractors' frames in the order of their ticks (then by tractor), each with its "who". */
+        private void merge(List<List<String>> frames, int rows) {
+            List<int[]> order = new ArrayList<>();
+            for (int r = 0; r < rows; r++) {
+                for (int f = 0; f < frames.get(r).size(); f++) {
+                    String json = frames.get(r).get(f);
+                    order.add(new int[] {Integer.parseInt(json.substring(5, json.indexOf(','))), r, f});
+                }
+            }
+            order.sort((a, b) -> a[0] != b[0] ? Integer.compare(a[0], b[0]) : a[1] != b[1] ? Integer.compare(a[1], b[1]) : Integer.compare(a[2], b[2]));
+            for (int[] at : order) {
+                String json = frames.get(at[1]).get(at[2]);
+                recorder.appendMerged(json.substring(0, json.length() - 1) + ",\"who\":" + (at[1] + 1) + "}");
+            }
+        }
+
+        @Override
+        public String toString() {
+            return "TractorBench";
+        }
+    }
+
+    /** Engine calls one tractor may make: the run's 1,000,000 are shared with Bossy, so one tractor gets a share. */
+    private static final int TRACTOR_STEPS = 100_000;
 }

@@ -208,7 +208,7 @@ final class LoopEvidenceTests {
         kit.test("api ids: one per player API method, named as StackProbe names it; a mask refuses an unknown name", () -> {
             Set<String> methods = new TreeSet<>();
             for (Class<?> api : List.of(Drone.class, Farm.class, Shelf.class, Ledger.class, farmbots.api.SeedHopper.class,
-                    farmbots.api.SprinklerPost.class, farmbots.api.RowCart.class, farmbots.api.PackingPress.class, farmbots.api.Silo.class, farmbots.api.CrateStack.class)) {
+                    farmbots.api.SprinklerPost.class, farmbots.api.RowCart.class, farmbots.api.PackingPress.class, farmbots.api.Silo.class, farmbots.api.CrateStack.class, farmbots.api.TractorBench.class)) {
                 for (Method method : api.getMethods()) {
                     methods.add(api.getSimpleName() + "." + method.getName());
                 }

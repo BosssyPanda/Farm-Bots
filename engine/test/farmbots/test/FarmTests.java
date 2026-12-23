@@ -520,6 +520,41 @@ final class FarmTests {
             equal(15 + 5, r.session.runPart(null).ticks(), "15 shelf steps and 5 cart steps");
         });
 
+        kit.test("farm bench: one Tractor per row drives its row at the same time, the run spends the slowest tractor's ticks, frames say who", () -> {
+            String strategy = "public class Strategy { public void run(Drone drone, Farm farm) { farm.bench().start(); } }";
+            String tractor = "public class Tractor {\n    private int row;\n    public Tractor(int row) { this.row = row; }\n"
+                    + "    public void drive(Drone drone, Farm farm) {\n"
+                    + "        for (int x = 0; x < farm.width(); x++) {\n"
+                    + "            drone.harvest();\n"
+                    + "            if (row == 1 && x == 1) { drone.moveSouth(); }\n"
+                    + "            if (x < farm.width() - 1) { drone.moveEast(); }\n"
+                    + "        }\n    }\n}\n";
+            RunCommandResult run = runFiles("none", List.of(new String[] {"Strategy.java", strategy}, new String[] {"Tractor.java", tractor}), ripeFarm(4, 3), List.of("machine:assembly-bench"));
+            equal("ok", run.status, "status: " + run.runtimeMessage);
+            // rows 0 and 2 harvest 4 crops in 4 x 2 + 3 = 11 ticks; row 1 stops after 2 harvests and a mistake at tick 2 + 1 + 2 = 5 ticks
+            equal(61L, ((Map<?, ?>) run.farm.get("field")).get("tick"), "the farm clock moved from 50 by the slowest tractor, 11");
+            List<?> harvests = (List<?>) run.farm.get("harvests");
+            equal(4 + 4 + 2, harvests.size(), "rows 0 and 2 harvest 4 each, row 1 harvests 2 before it stops");
+            int unpaid = 0;
+            for (Object h : harvests) {
+                if ("unpaid".equals(((Map<?, ?>) h).get("bonus"))) {
+                    unpaid++;
+                }
+            }
+            equal(2, unpaid, "the stopped tractor's row pays nothing");
+            check(run.frames.contains("who=1") && run.frames.contains("who=2") && run.frames.contains("who=3"), "frames carry who 1 to 3");
+            equal(11, run.ticks, "the run spent 11 ticks, not 33");
+        });
+
+        kit.test("farm bench: no Tractor class stops the run with one plain line, and a tractor never leaves its row", () -> {
+            String strategy = "public class Strategy { public void run(Drone drone, Farm farm) { farm.bench().start(); } }";
+            RunCommandResult none = runFiles("none", List.<String[]>of(new String[] {"Strategy.java", strategy}), ripeFarm(2, 2), List.of("machine:assembly-bench"));
+            equal("runtime_error", none.status, "no Tractor");
+            equal("The Tractor Bench needs your class Tractor with Tractor(int row) and drive(Drone drone, Farm farm).", none.runtimeMessage, "its line");
+            RunCommandResult locked = runFiles("none", List.<String[]>of(new String[] {"Strategy.java", strategy}), ripeFarm(2, 2), List.of());
+            equal("machine:assembly-bench is not unlocked yet.", locked.runtimeMessage, "locked");
+        });
+
         kit.test("farm command: a program plants, waters and harvests a 6 by 4 field, and the reply carries the field afterwards and the events", () -> {
             RunCommandResult run = runFarm(PROGRAM, emptyFarm(6, 4, 0), List.of("crop:corn"));
             equal("ok", run.status, "status");
@@ -640,8 +675,21 @@ final class FarmTests {
         return "{\"farm\":{\"tick\":50,\"width\":" + width + ",\"height\":" + height + ",\"tiles\":[" + tiles + "]},\"unlocks\":[]}";
     }
 
-    /** What a farm run answered: its status, the run's farm member (null when absent) and its runtime error message. */
-    private record RunCommandResult(String status, Map<?, ?> farm, String runtimeMessage) {
+    /** What a farm run answered: its status, the run's farm member (null when absent), its runtime error message, its frames as text and its ticks. */
+    private record RunCommandResult(String status, Map<?, ?> farm, String runtimeMessage, String frames, int ticks) {
+    }
+
+    private static RunCommandResult runFiles(String wrapper, List<String[]> files, String saveJson, List<String> unlocks) throws Exception {
+        StringBuilder ids = new StringBuilder();
+        for (String id : unlocks) {
+            ids.append(ids.length() == 0 ? "" : ",").append(JsonOut.quote(id));
+        }
+        String save = saveJson.substring(0, saveJson.lastIndexOf("\"unlocks\":[") + "\"unlocks\":[".length()) + ids + "]}";
+        StringBuilder list = new StringBuilder();
+        for (String[] file : files) {
+            list.append(list.length() == 0 ? "" : ",").append("{\"name\":\"").append(file[0]).append("\",\"content\":").append(JsonOut.quote(file[1])).append('}');
+        }
+        return rawFarm("{\"v\":2,\"runId\":\"run-1\",\"mode\":\"farm\",\"objectiveId\":\"farm\",\"wrapper\":\"" + wrapper + "\",\"files\":[" + list + "],\"save\":" + save + "}");
     }
 
     private static RunCommandResult runFarm(String body, String saveJson, List<String> unlocks) throws Exception {
@@ -669,7 +717,8 @@ final class FarmTests {
             Map<?, ?> run = (Map<?, ?>) envelope.get("run");
             Map<?, ?> error = run == null ? null : (Map<?, ?>) run.get("runtimeError");
             return new RunCommandResult((String) envelope.get("status"), run == null ? null : (Map<?, ?>) run.get("farm"),
-                    error == null ? null : (String) error.get("message"));
+                    error == null ? null : (String) error.get("message"), run == null ? "" : String.valueOf(run.get("frames")),
+                    run == null ? 0 : ((Number) run.get("ticks")).intValue());
         } finally {
             Files.deleteIfExists(path);
         }

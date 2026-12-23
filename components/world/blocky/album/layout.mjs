@@ -28,7 +28,7 @@ const rowsOf = (n, count) => {
 const CONFIG = {
   crops: { split: (n) => rowsOf(n, 3), clear: 1.0 },
   machines: { split: (n) => rowsOf(n, 3), clear: 1.0 },
-  skins: { split: (n) => rowsOf(n, 3), clear: 0.95 },
+  skins: { split: (n) => rowsOf(n, 3), clear: 1.1 },
   decorations: { split: (n) => rowsOf(n, 3), clear: 0.85 },
   badges: { split: (n) => rowsOf(n, 3), clear: 0.7, extra: 0.3 },
 };

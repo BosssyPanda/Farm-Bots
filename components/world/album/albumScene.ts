@@ -122,7 +122,7 @@ function boxesOf(page: ShelfInput["page"], id: string): ReturnType<typeof itemBo
 function fitted(page: ShelfInput["page"], id: string, width: number, clear: number): Scaled {
   const item = boxesOf(page, id);
   const [w, h] = item.size;
-  return { boxes: item.boxes, scale: Math.min((width * 0.9) / Math.max(w, 0.05), clear / Math.max(h, 0.05)) };
+  return { boxes: item.boxes, scale: Math.min((width * (page === "skins" ? 1.18 : 0.9)) / Math.max(w, 0.05), clear / Math.max(h, 0.05)) };
 }
 
 export function mountAlbumScene(options: AlbumSceneOptions): AlbumScene {
@@ -149,7 +149,7 @@ export function mountAlbumScene(options: AlbumSceneOptions): AlbumScene {
   const env = makeEnv();
   blendEnv(env, "golden", "golden", 1);
   // cool evening light from the door at the left (it throws the shadows), a warm lamp above the rack, brown-violet corners
-  const key = new DirectionalLight(0xaec4f2, 1.7);
+  const key = new DirectionalLight(0xfff1e0, 1.4);
   key.position.set(-24, 7, 12);
   key.target.position.set(0, 8, 0);
   key.castShadow = true;
@@ -157,10 +157,10 @@ export function mountAlbumScene(options: AlbumSceneOptions): AlbumScene {
   key.shadow.camera.updateProjectionMatrix();
   key.shadow.bias = -0.0005;
   key.shadow.normalBias = 0.03;
-  const hemi = new HemisphereLight(0x7a6488, 0x2e211c, 0.9);
-  const warm = new PointLight(0xffa94d, 26, 22, 1.4);
+  const hemi = new HemisphereLight(0xb9c4e8, 0x3a2a2e, 1.55);
+  const warm = new PointLight(0xffd8b0, 9, 22, 1.4);
   scene.add(key, key.target, hemi, warm);
-  renderer.toneMappingExposure = 0.85;
+  renderer.toneMappingExposure = 1;
   materials.shared.uBlockGain.value = 0.7;
   materials.shared.uEmissiveGain.value = 1.2;
 
@@ -169,7 +169,7 @@ export function mountAlbumScene(options: AlbumSceneOptions): AlbumScene {
   const roomMesh = new Mesh(keep(toGeometry(room.arrays)), materials.block);
   roomMesh.receiveShadow = true;
   scene.add(roomMesh);
-  const lamp = new PointLight(0xffb04e, 22, 14, 1.6);
+  const lamp = new PointLight(0xffc98a, 14, 14, 1.6);
   lamp.position.set(room.lamp[0], room.lamp[1], room.lamp[2] + 0.5);
   scene.add(lamp);
   // the evening behind the door: a gradient card with a hill, the silo and the sun, drawn as emissive blocks
@@ -531,7 +531,12 @@ export function mountAlbumScene(options: AlbumSceneOptions): AlbumScene {
     if (layout !== undefined) {
       const wantY = layout.centreY - 1.1;
       bossy.state.baseY += (wantY - bossy.state.baseY) * Math.min(1, dt * 4);
-      bossy.state.x += (RACK.half + 0.9 - bossy.state.x) * Math.min(1, dt * 4);
+      {
+        const visible = 2 * Math.tan((to.fov * Math.PI) / 360) * aspect * (to.dist - 0.8);
+        const edge = to.target[0] + visible / 2;
+        const wantX = Math.max(RACK.half + 0.55, edge - 1.15);
+        bossy.state.x += (wantX - bossy.state.x) * Math.min(1, dt * 4);
+      }
       bossy.state.z += (0.9 - bossy.state.z) * Math.min(1, dt * 4);
       if (hover !== null && hover.page === current) {
         const place = layout.rows.flatMap((row) => row.items).find((entry) => entry.id === hover?.id);
@@ -552,7 +557,7 @@ export function mountAlbumScene(options: AlbumSceneOptions): AlbumScene {
     renderer.shadowMap.needsUpdate = shadows || shadowsDue;
     shadowsDue = false;
     renderer.info.reset();
-    composer.applyNight(0);
+    composer.applyNight(1.1); // the grade adds +0.34 saturation for the islands; the barn is brown wood, so it is nearly cancelled
     composer.render(1 / 60);
   }
 

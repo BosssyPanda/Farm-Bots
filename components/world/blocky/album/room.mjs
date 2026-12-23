@@ -10,7 +10,7 @@ const rnd = (() => {
   let s = 20261223;
   return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
 })();
-const BROWNS = [0x95623a, 0x8d5c36, 0x855631, 0x6b4528];
+const BROWNS = [0x8a6a52, 0x7d5d46, 0x70523d, 0x84644c];
 const brown = () => hex(BROWNS[Math.floor(rnd() * BROWNS.length)]);
 
 /** Rack geometry shared with the scene: width, depth and the posts. */
@@ -23,7 +23,7 @@ export function buildRoom() {
   const b = new GeoBuilder();
   const box = (x0, y0, z0, x1, y1, z1, c, o) => b.box(x0, y0, z0, x1, y1, z1, c, o);
   // ---- floor: long planks with gaps, a few hay straws
-  for (let x = -12; x < 12; x += 0.34) box(x, -0.12, -1.4, x + 0.32, 0, 7, hex([0x6b4528, 0x855631, 0x6b4528, 0x8d5c36][Math.floor(rnd() * 4)]));
+  for (let x = -12; x < 12; x += 0.34) box(x, -0.12, -1.4, x + 0.32, 0, 7, hex([0x70523d, 0x7d5d46, 0x70523d, 0x84644c][Math.floor(rnd() * 4)]));
   for (let k = 0; k < 40; k++) {
     const x = -8 + rnd() * 16;
     const z = 0.8 + rnd() * 4.5;

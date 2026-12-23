@@ -15,9 +15,9 @@
   ],
   "roots": [],
   "hints": [
-    "A circuit with 3 inputs has 2 x 2 x 2 = 8 rows. The rows are in counting order with A as the left-most bit: row 0 is A B C = 000, row 1 is 001, row 5 is 101 and row 7 is 111. A gate code names a rule that joins 2 true or false values.",
-    "Write a helper called gate that takes a gate code and 2 booleans and returns the gate's output. It has 1 if per code, such as if (code == 0) { return a && b; } and so on. For each row, work out A first B, then join that result and C with second, and store 1 or 0 in the column. For same, build both columns with table and compare them number by number: any difference means false.",
-    "public int[] table(int first, int second) {\n    int[] column = new int[8];\n    for (int row = 0; row < ________; row++) {\n        boolean a = row / ________ == 1;\n        boolean b = row / 2 % 2 == 1;\n        boolean c = row % 2 == 1;\n        boolean out = gate(second, gate(first, a, b), c);\n        if (out) {\n            column[row] = ________;\n        }\n    }\n    return column;\n}"
+    "Work inside the 3 loops: each pass is 1 row of the table. First join A and B with the gate first, then join that result and C with the gate second. gate does 1 join for you.",
+    "middle is gate(first, a == 1, b == 1). out is gate(second, middle, c == 1). When out is true, put 1 in column at index row. Then add 1 to row, as in the step Fill the Column.",
+    "boolean middle = gate(________, a == 1, b == 1);\nboolean out = gate(________, middle, c == 1);\nif (out) {\n    column[________] = 1;\n}\nrow = row + ________;"
   ],
   "starter": { "fails": "table-right" },
   "fakes": []

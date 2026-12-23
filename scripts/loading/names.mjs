@@ -18,10 +18,11 @@ const out = {};
 for (const [id, name] of Object.entries(${JSON.stringify(NAMES)})) {
   const c = document.createElement('canvas'); const x = c.getContext('2d');
   const px = 120; x.font = '700 ' + px + 'px "' + family + '"';
-  const w = Math.ceil(x.measureText(name).width) + 8;
+  // Room for the letter spacing set below and for the last letter's round edge; the empty rest is trimmed off afterwards.
+  const w = Math.ceil(x.measureText(name).width) + 2 * name.length + 40;
   c.width = w; c.height = Math.round(px * 1.25);
   x.font = '700 ' + px + 'px "' + family + '"'; x.textBaseline = 'middle'; x.letterSpacing = '2px';
-  x.fillStyle = '#faf4e6'; x.fillText(name, 4, c.height / 2);
+  x.fillStyle = '#faf4e6'; x.fillText(name, 20, c.height / 2);
   out[id] = c.toDataURL('image/png');
 }
 return 'NAMES|' + JSON.stringify(out);`;
@@ -38,5 +39,5 @@ for (const [id, url] of Object.entries(all)) {
   writeFileSync(png, Buffer.from(url.split(",")[1], "base64"));
   mkdirSync(join("public", "loading", id), { recursive: true });
   execFileSync("magick", [png, "-trim", "+repage", "-define", "webp:alpha-quality=100", "-quality", "95", join("public", "loading", id, "name.webp")]);
-  console.log(id, "ok");
+  console.log(id, execFileSync("magick", ["identify", "-format", "[%w, %h]", join("public", "loading", id, "name.webp")], { encoding: "utf8" }), "(goes into NAME_SIZE, components/world/stage/bootStyle.ts)");
 }

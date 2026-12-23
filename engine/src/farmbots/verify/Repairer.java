@@ -203,6 +203,10 @@ public final class Repairer {
             // a name with 2 or more letters cut off or added (machine, machineGb) is another name, not a slip of the pen
             return -1;
         }
+        if (a.equals(b + "s") || b.equals(a + "s") || a.equals(b + "es") || b.equals(a + "es")) {
+            // singular and plural are two names (stage, stages), never a slip of the pen
+            return -1;
+        }
         int edits = distance(typed, word, true);
         if (edits > limit || typed.equals(word)) {
             return -1;

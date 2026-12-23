@@ -60,7 +60,7 @@ export function FarmGuide({ pages, openId, onOpen, fresh, closed }: FarmGuidePro
       {page !== undefined && (
         <article className={s["guide-page"]} aria-label={page.name}>
           <div className={s["guide-head"]}>
-            {page.kind !== "intro" && <Shot page={page} size={96} className={s["guide-big"]} />}
+            {page.kind !== "intro" && <Shot page={page} size={72} className={s["guide-big"]} />}
             <div>
               <h3 className={s["guide-name"]}>{page.name}</h3>
               {page.paysLine !== "" && <p className={s["guide-numbers"]}>{page.paysLine}</p>}
@@ -73,14 +73,6 @@ export function FarmGuide({ pages, openId, onOpen, fresh, closed }: FarmGuidePro
             </p>
           ))}
           {page.before !== null && <p className={s["guide-rule"]}>{page.before}</p>}
-          {page.program?.files.map((file) => (
-            <div key={file.name}>
-              {page.program !== null && page.program.files.length > 1 && <p className={s["guide-file"]}>{file.name}</p>}
-              <pre className={s["guide-program"]} style={{ fontFamily: codeFontFamily }} aria-label={`${GUIDE_WORDS.programLabel} ${file.name}`}>
-                {file.lines.join("\n")}
-              </pre>
-            </div>
-          ))}
           {page.words.length > 0 && (
             <dl className={s["guide-words"]}>
               {page.words.map((entry) => (
@@ -91,8 +83,17 @@ export function FarmGuide({ pages, openId, onOpen, fresh, closed }: FarmGuidePro
               ))}
             </dl>
           )}
+          {page.program?.files.map((file) => (
+            <div key={file.name}>
+              {page.program !== null && page.program.files.length > 1 && <p className={s["guide-file"]}>{file.name}</p>}
+              <pre className={s["guide-program"]} style={{ fontFamily: codeFontFamily }} aria-label={`${GUIDE_WORDS.programLabel} ${file.name}`}>
+                {file.lines.join("\n")}
+              </pre>
+            </div>
+          ))}
         </article>
       )}
+      <div className={s["guide-fade"]} aria-hidden="true" />
       {closed > 0 && <p className={s["guide-more"]}>{GUIDE_WORDS.moreOpen(closed)}</p>}
     </div>
   );

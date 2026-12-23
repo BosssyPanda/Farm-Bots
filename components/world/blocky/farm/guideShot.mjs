@@ -23,6 +23,13 @@ function addBox(group, x0, y0, z0, x1, y1, z1, colour) {
   group.add(mesh);
 }
 
+// The cart and a tractor as the farm draws them (farm.mjs): box lists in the thing's own metres, bottom at y 0.
+const CART = [[-0.5, 0.28, -0.32, 0.5, 0.34, 0.32, 0x8a5a2e], [-0.5, 0.34, -0.32, 0.5, 0.62, -0.26, 0x6b4a2f], [-0.5, 0.34, 0.26, 0.5, 0.62, 0.32, 0x6b4a2f], [-0.5, 0.34, -0.32, -0.44, 0.62, 0.32, 0x6b4a2f], [0.44, 0.34, -0.32, 0.5, 0.62, 0.32, 0x6b4a2f], [-0.36, 0, -0.38, -0.12, 0.28, -0.32, 0x3a3d42], [0.12, 0, -0.38, 0.36, 0.28, -0.32, 0x3a3d42], [-0.36, 0, 0.32, -0.12, 0.28, 0.38, 0x3a3d42], [0.12, 0, 0.32, 0.36, 0.28, 0.38, 0x3a3d42], [-0.4, 0.34, -0.22, 0.05, 0.6, 0.22, 0xf0b73a]];
+const TRACTOR = [[-0.38, 0.2, -0.24, 0.34, 0.5, 0.24, 0xd4483a], [-0.38, 0.5, -0.2, -0.02, 0.9, 0.2, 0xd4483a], [-0.42, 0.9, -0.24, 0.02, 0.98, 0.24, 0xf0c040], [0.12, 0.5, -0.08, 0.3, 0.7, 0.08, 0xd4483a], [0.28, 0.5, -0.04, 0.34, 0.66, 0.04, 0x3a3d42], [-0.44, 0, -0.32, -0.04, 0.46, -0.2, 0x24201c], [-0.44, 0, 0.2, -0.04, 0.46, 0.32, 0x24201c], [0.1, 0, -0.28, 0.34, 0.26, -0.2, 0x24201c], [0.1, 0, 0.2, 0.34, 0.26, 0.28, 0x24201c], [-0.3, 0.98, -0.02, -0.26, 1.06, 0.02, 0xfaf4e6]];
+function addAll(group, boxes, dx, dy, dz) {
+  for (const [x0, y0, z0, x1, y1, z1, col] of boxes) addBox(group, x0 + dx, y0 + dy, z0 + dz, x1 + dx, y1 + dy, z1 + dz, col);
+}
+
 function subjectOf(id) {
   const group = new THREE.Group();
   if (FARM_CROPS.includes(id)) {
@@ -32,10 +39,14 @@ function subjectOf(id) {
     return group;
   }
   if (MACHINE_AT[id] === undefined) throw new Error(`guideShot: "${id}" is neither a crop nor a machine`);
-  for (const [x0, y0, z0, x1, y1, z1, name] of machineStatic(id, { width: 12, height: 8 })) {
+  // the rail is a short piece and the bench has 2 rows, so the thing itself is big enough to know in a small picture
+  const farm = id === 'row-cart' ? { width: 2, height: 1 } : id === 'tractor-bench' ? { width: 12, height: 2 } : { width: 12, height: 8 };
+  for (const [x0, y0, z0, x1, y1, z1, name] of machineStatic(id, farm)) {
     const [r, g, b] = paletteColor(name, 0);
     addBox(group, x0, y0, z0, x1, y1, z1, new THREE.Color().setRGB(r, g, b, THREE.LinearSRGBColorSpace));
   }
+  if (id === 'row-cart') addAll(group, CART, 0, 0.07, 0);
+  if (id === 'tractor-bench') addAll(group, TRACTOR, 0.95, 0.07, 0.5);
   return group;
 }
 

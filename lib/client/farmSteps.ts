@@ -11,7 +11,15 @@ import { tileViewOf, stageFor } from "@/components/world/blocky/farm/farm.mjs";
 import type { FarmField, FarmStage, FarmStep, FarmTileView } from "@/components/world/blocky/farm/farm.mjs";
 import type { FarmCropId } from "@/components/world/blocky/farm/farm.mjs";
 import { farmPay } from "@/lib/game/farmPay";
-import type { FarmFieldTile, FarmPart, RunResponseV2 } from "@/lib/runner/contract";
+import type { FarmPart, RunResponseV2 } from "@/lib/runner/contract";
+
+/** A saved or replied tile: the crop is a name here (the save keeps any string). */
+interface TileLike {
+  readonly crop: string | null;
+  readonly plantedAt: number;
+  readonly growth: number;
+  readonly moisture: number;
+}
 
 /** The ticks each drone action costs (contract.ts, Frame.t): the rest of a gap between 2 frames is the program resting. */
 const COST: Readonly<Record<string, number>> = { move: 1, plant: 2, harvest: 2, water: 2, scan: 0 };
@@ -24,7 +32,7 @@ export interface FarmPlay {
   readonly disagreement: number;
 }
 
-export function fieldViewOf(field: { readonly width: number; readonly height: number; readonly tiles: ReadonlyArray<FarmFieldTile> }): FarmField {
+export function fieldViewOf(field: { readonly width: number; readonly height: number; readonly tiles: ReadonlyArray<TileLike> }): FarmField {
   return { width: field.width, height: field.height, tiles: field.tiles.map((tile) => tileViewOf(tile)) };
 }
 
@@ -35,7 +43,7 @@ interface Live {
 }
 
 /** The steps of a finished farm run, or null when the reply holds no farm part (the run did not end ok). */
-export function farmPlayOf(response: RunResponseV2, start: { readonly tick: number; readonly width: number; readonly height: number; readonly tiles: ReadonlyArray<FarmFieldTile> }): FarmPlay | null {
+export function farmPlayOf(response: RunResponseV2, start: { readonly tick: number; readonly width: number; readonly height: number; readonly tiles: ReadonlyArray<TileLike> }): FarmPlay | null {
   const run = response.run;
   const farm: FarmPart | undefined = run?.farm;
   if (run === null || run === undefined || farm === undefined) return null;
@@ -95,7 +103,7 @@ export function farmPlayOf(response: RunResponseV2, start: { readonly tick: numb
 }
 
 /** How many tiles end differently when only the steps are replayed on the start field (crop present or not). */
-export function disagreementOf(start: { readonly width: number; readonly height: number; readonly tiles: ReadonlyArray<FarmFieldTile> }, steps: readonly FarmStep[], finalField: FarmField): number {
+export function disagreementOf(start: { readonly width: number; readonly height: number; readonly tiles: ReadonlyArray<TileLike> }, steps: readonly FarmStep[], finalField: FarmField): number {
   const crops: (string | null)[] = start.tiles.map((tile) => tile.crop);
   for (const step of steps) {
     if (step.kind === "plant") crops[step.y * start.width + step.x] = step.crop;

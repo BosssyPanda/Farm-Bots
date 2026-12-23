@@ -1,0 +1,303 @@
+"use client";
+/**
+ * The player's own farm (owner, 23 Dec 2026, look 1 "On the field"): the lessons' view pulled back so the whole field, Bossy and the
+ * program are on screen together; signs at the top, the clipboard on the right, the Run plank below, the paper "My farm · Run 2 of 4
+ * today: full pay". A run goes to /api/run in mode "farm" (lib/client/farmSession.ts); its steps play on the 3D field through the
+ * port in lib/stores/farmStage.ts; the coin sign counts up as coins arrive. Normal speed first, "Faster" plays it 4 times as fast,
+ * "Skip to the end" shows the finished field. No XP, no goal. Without 3D graphics the 2D board shows the field.
+ */
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactElement } from "react";
+import { CODE_AREA_CLASS, CodeLines } from "@/components/screens/kit/CodeClipboard";
+import { FixNote } from "@/components/screens/kit/FixNote";
+import { islandKicker } from "@/components/screens/kit/copy";
+import { KitScreen } from "@/components/screens/kit/KitScreen";
+import { usePanels, useSky } from "@/components/screens/kitIsland/KitIslandScreen";
+import { useClipboardInsets } from "@/components/screens/kitIsland/useClipboardInsets";
+import { usePublishFieldView } from "@/components/screens/useWorldInsets";
+import { probeWebGL2 } from "@/components/world/fallback/webgl";
+import type { FarmCoinFlight, FarmCropId, FarmMachineId, FarmStep } from "@/components/world/blocky/farm/farm.mjs";
+import { FIRST_FARM_PROGRAM } from "@/content/farm/firstProgram";
+import { askLine } from "@/lib/client/fixNote";
+import { createFarmSession, nextRunNumber } from "@/lib/client/farmSession";
+import { fieldViewOf } from "@/lib/client/farmSteps";
+import { FARM_WORDS, payLines, paperLine } from "@/lib/client/farmWords";
+import { topBar } from "@/lib/client/saveReadouts";
+import { KitEditor } from "@/lib/editor/KitEditor";
+import { requestMonaco } from "@/lib/editor/monacoLoad";
+import { createFarmLine, setFarmPort } from "@/lib/stores/farmStage";
+import { requestCamera } from "@/lib/stores/cockpit";
+import { selectMuted, toggleMuted, useSettingsStore } from "@/lib/stores/settings";
+import { codeFontFamily } from "@/lib/ui/fonts";
+import { askStanding, clearFix, fixSentences, fixesStanding, showAsk, showFixes, useFixStore, withWord } from "@/lib/ui/kit/fixState";
+import { useClipboardFold } from "@/lib/ui/kit/useClipboardFold";
+import { useMotionPolicy } from "@/lib/ui/motionPolicy";
+import { useRunKitGetter } from "@/lib/ui/run/runKitContext";
+import { useSaveSnapshot } from "@/lib/ui/saveHooks";
+import { KIT_ISLAND_COPY } from "@/components/screens/kitIsland/copy";
+import s from "./farm.module.css";
+
+const FILE = "Strategy.java";
+const SCOPE = "farm";
+
+/** Seconds one step takes at normal speed (the 3D farm shortens it by the speed). */
+function stepSeconds(step: FarmStep): number {
+  switch (step.kind) {
+    case "grow":
+      return 0;
+    case "rest":
+      return 0.06;
+    case "plant":
+    case "water":
+      return 0.2;
+    case "harvest":
+      return 0.26;
+    default:
+      return 0.15;
+  }
+}
+
+function openedOf(ids: readonly string[]): { crops: FarmCropId[]; machines: FarmMachineId[] } {
+  const crops: FarmCropId[] = ["WHEAT"];
+  const machines: FarmMachineId[] = [];
+  for (const id of ids) {
+    if (id.startsWith("crop:")) crops.push(id.slice(5).toUpperCase() as FarmCropId);
+    if (id.startsWith("machine:")) machines.push(id.slice(8) as FarmMachineId);
+  }
+  return { crops: [...new Set(crops)], machines: [...new Set(machines)] };
+}
+
+export function FarmScreen(): ReactElement {
+  const getKit = useRunKitGetter();
+  const kit = getKit();
+  const snapshot = useSaveSnapshot();
+  const save = snapshot?.save ?? null;
+  if (save === null) throw new Error("the farm screen opened with no save");
+  const reducedMotion = useMotionPolicy() === "reduce";
+  const session = useMemo(
+    () => createFarmSession({ fetch: (url, init) => globalThis.fetch(url, init), saveStore: kit.saveStore, now: () => Date.now(), offsetMinutes: () => -new Date().getTimezoneOffset() }),
+    [kit.saveStore],
+  );
+  const state = useSyncExternalStore(session.subscribe, session.getState, session.getState);
+  const [text, setText] = useState<string>(() => save.farm.program?.files.find((file) => file.name === FILE)?.content ?? FIRST_FARM_PROGRAM);
+  const [speed, setSpeed] = useState<1 | 4>(1);
+  const [progress, setProgress] = useState(0);
+  const [flown, setFlown] = useState(0);
+  const [boardOnly, setBoardOnly] = useState(false);
+  const line = useMemo(() => createFarmLine(), []);
+  const speedRef = useRef<1 | 4>(1);
+  const pendingRef = useRef(state.pending);
+  pendingRef.current = state.pending;
+
+  // The world's end of the farm: a port with the saved field. Leaving the page writes a run that is still being shown.
+  const mountedAt = useRef(save);
+  useEffect(() => {
+    const first = mountedAt.current;
+    const opened = openedOf(first.unlocks.ids);
+    setFarmPort({
+      field: fieldViewOf(first.farm),
+      opened,
+      reduced: reducedMotion,
+      coins: (flight: FarmCoinFlight) => {
+        const percent = pendingRef.current?.percent ?? 100;
+        setFlown((n) => n + (flight.coins * percent) / 100);
+      },
+      listen: line.listen,
+      mounted: () => undefined,
+    });
+    void probeWebGL2().then((ok) => setBoardOnly(!ok));
+    const leave = (): void => session.leave();
+    window.addEventListener("pagehide", leave);
+    return () => {
+      window.removeEventListener("pagehide", leave);
+      session.leave();
+      setFarmPort(null);
+    };
+  }, [line, session, reducedMotion]);
+
+  // The show: the steps one after the other, shortened by the speed; the end settles the field the run really ended on.
+  const finishShow = useCallback((): void => {
+    const play = session.getState().play;
+    if (play !== null) line.send({ kind: "settle", field: play.finalField });
+    session.finish();
+  }, [line, session]);
+  useEffect(() => {
+    const play = state.play;
+    if (state.phase !== "playing" || play === null) return undefined;
+    if (reducedMotion) {
+      finishShow();
+      return undefined;
+    }
+    let at = 0;
+    let timer = 0;
+    let stopped = false;
+    const next = (): void => {
+      if (stopped) return;
+      if (at >= play.steps.length) {
+        setProgress(1);
+        timer = window.setTimeout(finishShow, 700 / speedRef.current);
+        return;
+      }
+      const step = play.steps[at]!;
+      at += 1;
+      line.send({ kind: "step", step });
+      setProgress(at / play.steps.length);
+      timer = window.setTimeout(next, (stepSeconds(step) * 1000) / speedRef.current);
+    };
+    next();
+    return () => {
+      stopped = true;
+      window.clearTimeout(timer);
+    };
+  }, [state.play, state.phase, reducedMotion, line, finishShow]);
+
+  const go = useCallback(
+    (code: string): void => {
+      clearFix();
+      setFlown(0);
+      setProgress(0);
+      speedRef.current = 1;
+      setSpeed(1);
+      line.send({ kind: "speed", speed: 1 });
+      void session.run({ wrapper: "strategy-body", files: [{ name: FILE, content: code }] });
+    },
+    [line, session],
+  );
+  const faster = (): void => {
+    const next = speedRef.current === 1 ? 4 : 1;
+    speedRef.current = next;
+    setSpeed(next);
+    line.send({ kind: "speed", speed: next });
+  };
+  const skip = (): void => finishShow();
+
+  // Autocorrect on the farm run: the repaired text goes into the editor, marked, and said; 2 words that fit ask instead.
+  const shownFor = useRef<unknown>(null);
+  useEffect(() => {
+    const response = state.response;
+    if (response === null || shownFor.current === response) return;
+    shownFor.current = response;
+    if (response.fixes !== undefined && response.repaired !== undefined) {
+      const texts: Record<string, string> = {};
+      for (const file of response.repaired) texts[file.name] = file.content;
+      const mine = texts[FILE];
+      if (mine !== undefined) setText(mine);
+      showFixes(SCOPE, response.fixes, texts);
+    } else if (response.ask !== undefined) {
+      showAsk(SCOPE, response.ask, text);
+    }
+  }, [state.response, text]);
+
+  const shown = useFixStore((store) => store.shown);
+  const files = [{ name: FILE, content: text }];
+  const fixSay = fixSentences(shown, SCOPE, files);
+  const asking = askStanding(shown, SCOPE, files);
+  const pick = (word: string): void => {
+    if (asking === null) return;
+    const next = withWord(text, asking.ask, word);
+    setText(next);
+    go(next);
+  };
+
+  const root = useRef<HTMLDivElement>(null);
+  const panels = usePanels();
+  const sky = useSky(panels);
+  const muted = useSettingsStore(selectMuted);
+  const fold = useClipboardFold({ busy: state.phase !== "idle", root });
+  useClipboardInsets(root, fold.folded);
+  usePublishFieldView(SCOPE);
+  useEffect(() => requestCamera("field"), []);
+  const bar = topBar(save);
+  const busy = state.phase !== "idle";
+  const runNumber = nextRunNumber(save, Date.now(), -new Date().getTimezoneOffset());
+  const coins = busy ? save.coins.count + Math.floor(flown) : save.coins.count;
+  const marks = fixesStanding(shown, SCOPE, FILE, text);
+  const failedLine = state.note !== null && state.note.kind === "not-yet" ? state.note.line : null;
+  const markedLine = state.note !== null && state.note.kind === "not-yet" ? state.note.codeLine : null;
+  const payed = state.last === null ? [] : payLines(state.last, state.lastCrops);
+
+  const below = (
+    <>
+      <FixNote lines={fixSay} ask={asking === null ? null : { text: asking.text, options: asking.ask.options }} onPick={pick} />
+      <div data-farm-lines>
+        {busy && <p>{FARM_WORDS.working}</p>}
+        {!busy && failedLine !== null && <p data-farm-failed>{failedLine}</p>}
+        {!busy && payed.map((say) => <p key={say}>{say}</p>)}
+      </div>
+    </>
+  );
+  const code = {
+    fileName: FILE,
+    tag: null,
+    code: text,
+    status: failedLine !== null && !busy ? { text: failedLine, kind: "fail" as const, reason: failedLine } : busy ? { text: KIT_ISLAND_COPY.statusRunning, kind: "running" as const } : { text: KIT_ISLAND_COPY.statusReady, kind: "idle" as const },
+    markedLines: markedLine === null ? [] : [markedLine],
+    folded: fold.folded,
+    onFoldChange: fold.setByPlayer,
+    onReach: requestMonaco,
+    paperKey: SCOPE,
+    below,
+    editor: (
+      <KitEditor
+        code={text}
+        fileName={FILE}
+        onChange={(next) => {
+          setText(next);
+          if (shown !== null) clearFix();
+        }}
+        diagnostics={state.failed?.diagnostics ?? []}
+        label={`${FILE} ${KIT_ISLAND_COPY.editorLabel}`}
+        readOnly={busy}
+        fontFamily={codeFontFamily}
+        fallback={<CodeLines code={text} marked={markedLine === null ? [] : [markedLine]} hanging={false} fixMarks={marks} />}
+        className={CODE_AREA_CLASS}
+        markedLine={markedLine}
+        fixMarks={marks}
+        documentKey={`${SCOPE}/${FILE}`}
+      />
+    ),
+  };
+
+  return (
+    <div ref={root} data-farm-screen>
+      <KitScreen
+        island={{ id: "home-farm", kicker: islandKicker(1), name: "Home Farm" }}
+        objective={{ objective: paperLine(runNumber), hints: [], hintsOpen: 1, onNextHint: () => undefined, hintOpen: false, onHintToggle: () => undefined }}
+        level={bar === null ? null : { level: bar.level, xp: bar.into, xpForNext: bar.needed }}
+        coins={coins}
+        crops={save.coins.cropsSeen}
+        sky={sky}
+        sound={{ muted, onToggle: toggleMuted }}
+        code={code}
+        run={busy ? { state: "running", disabled: true, progress, phase: FARM_WORDS.working, onRun: () => undefined } : { state: "idle", disabled: false, progress: 0, phase: null, onRun: () => go(text) }}
+        results={{ open: false, rows: [], xp: null, next: null, onAgain: () => undefined, onClose: () => undefined }}
+        view={{ onTour: () => requestCamera("tour"), onReset: () => requestCamera("field") }}
+        reduce={reducedMotion}
+      >
+        {state.phase === "playing" && (
+          <div className={s.speed}>
+            <button type="button" className={s.plank} aria-pressed={speed === 4} onClick={faster}>
+              {speed === 4 ? FARM_WORDS.normalSpeed : FARM_WORDS.faster}
+            </button>
+            <button type="button" className={s.plank} onClick={skip}>
+              {FARM_WORDS.fastest}
+            </button>
+          </div>
+        )}
+      </KitScreen>
+      {boardOnly && <Board2D field={state.play?.finalField ?? fieldViewOf(save.farm)} />}
+    </div>
+  );
+}
+
+/** The field without 3D graphics: a grid of tiles with the crop's first letter. */
+function Board2D({ field }: { readonly field: ReturnType<typeof fieldViewOf> }): ReactElement {
+  return (
+    <div className={s.board} style={{ gridTemplateColumns: `repeat(${field.width}, 34px)` }} role="img" aria-label="Your field">
+      {field.tiles.map((tile, index) => (
+        <div key={index} className={s.tile} data-crop={tile.crop ?? undefined} data-stage={tile.crop === null ? undefined : tile.stage}>
+          {tile.crop === null ? "" : tile.crop.charAt(0)}
+        </div>
+      ))}
+    </div>
+  );
+}

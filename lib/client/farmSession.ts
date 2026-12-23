@@ -40,6 +40,8 @@ export interface FarmState {
   readonly note: RunNote | null;
   /** The reply of the last run that did not end well (so the screen can mark lines and show autocorrect); null otherwise. */
   readonly failed: RunResponseV2 | null;
+  /** The reply of the run that just came in (ok or not), so the screen can show autocorrect's repairs and question once; null before the first run. */
+  readonly response: RunResponseV2 | null;
 }
 
 export interface FarmSessionDeps {
@@ -60,7 +62,7 @@ export interface FarmSession {
   leave(): void;
 }
 
-const IDLE: FarmState = { phase: "idle", play: null, pending: null, crops: 0, last: null, lastCrops: 0, note: null, failed: null };
+const IDLE: FarmState = { phase: "idle", play: null, pending: null, crops: 0, last: null, lastCrops: 0, note: null, failed: null, response: null };
 
 /** The number the next run of the day will have (a new day starts again at 1). */
 export function nextRunNumber(save: Save, now: number, offsetMinutes: number): number {
@@ -99,7 +101,7 @@ export function createFarmSession(deps: FarmSessionDeps): FarmSession {
     waiting = null; // before anything else: a second call (the end of the show, then leaving) finds nothing to write
     let outcome: FarmRunOutcome | null = null;
     deps.saveStore.update(farmRunAction(job.response, job.program, deps.now(), deps.offsetMinutes(), (written) => (outcome = written)));
-    set({ ...IDLE, last: outcome, lastCrops: state.crops });
+    set({ ...IDLE, last: outcome, lastCrops: state.crops, response: state.response });
   };
 
   return {
@@ -108,11 +110,14 @@ export function createFarmSession(deps: FarmSessionDeps): FarmSession {
       listeners.add(listener);
       return () => void listeners.delete(listener);
     },
-    async run(program) {
+    async run(typed) {
       const save = deps.saveStore.getSnapshot().save;
       if (state.phase !== "idle" || save === null) return false;
       set({ ...IDLE, phase: "running", last: state.last, lastCrops: state.lastCrops });
-      const response = await reach(farmSubmission(save, program));
+      const response = await reach(farmSubmission(save, typed));
+      // The text kept is the repaired text when autocorrect repaired it: the player sees that text.
+      const { repaired } = response;
+      const program: SavedCode = repaired === undefined ? typed : { ...typed, files: typed.files.map((file) => ({ ...file, content: repaired.find((fixed) => fixed.name === file.name)?.content ?? file.content })) };
       const fresh = deps.saveStore.getSnapshot().save ?? save;
       const play = response.status === "ok" ? farmPlayOf(response, fresh.farm) : null;
       const written = play === null ? null : applyFarmRunResponse(fresh, response, program, deps.now(), deps.offsetMinutes());
@@ -120,11 +125,11 @@ export function createFarmSession(deps: FarmSessionDeps): FarmSession {
         // Nothing to show: the program is kept, the field, the clock and the coins stay (applyFarmRunResponse writes only the program).
         deps.saveStore.update(farmRunAction(response, program, deps.now(), deps.offsetMinutes()));
         const note = response.status === "ok" ? ({ kind: "not-yet", reason: "server-error", line: "The farm could not take this run. Your field is as it was.", file: null, codeLine: null } as RunNote) : runNote(response);
-        set({ ...IDLE, last: state.last, lastCrops: state.lastCrops, note, failed: response });
+        set({ ...IDLE, last: state.last, lastCrops: state.lastCrops, note, failed: response, response });
         return true;
       }
       waiting = { response, program };
-      set({ phase: "playing", play, pending: written.value.outcome, crops: response.run?.farm?.harvests.length ?? 0, last: null, lastCrops: 0, note: null, failed: null });
+      set({ phase: "playing", play, pending: written.value.outcome, crops: response.run?.farm?.harvests.length ?? 0, last: null, lastCrops: 0, note: null, failed: null, response });
       return true;
     },
     finish: commit,

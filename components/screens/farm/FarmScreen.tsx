@@ -34,7 +34,8 @@ import { useRunKitGetter } from "@/lib/ui/run/runKitContext";
 import { useSaveSnapshot } from "@/lib/ui/saveHooks";
 import { KIT_ISLAND_COPY } from "@/components/screens/kitIsland/copy";
 import { FarmGuide } from "./FarmGuide";
-import { GUIDE_WORDS, SAMPLE_PAGES, pagesFor } from "@/lib/ui/farmGuide";
+import { MACHINE_OF_UNLOCK } from "@/lib/ui/farmGuide";
+import { type GuidePage, GUIDE_WORDS, SAMPLE_PAGES, openPagesOf, pageOfFarmId, stillClosed } from "@/lib/ui/farmGuide";
 import s from "./farm.module.css";
 
 const FILE = "Strategy.java";
@@ -77,12 +78,13 @@ function readSeen(): readonly string[] {
   }
 }
 
+
 function openedOf(ids: readonly string[]): { crops: FarmCropId[]; machines: FarmMachineId[] } {
   const crops: FarmCropId[] = ["WHEAT"];
   const machines: FarmMachineId[] = [];
   for (const id of ids) {
     if (id.startsWith("crop:")) crops.push(id.slice(5).toUpperCase() as FarmCropId);
-    if (id.startsWith("machine:")) machines.push(id.slice(8).replace(/^sprinkler-post$/, "sprinkler") as FarmMachineId);
+    if (id.startsWith("machine:")) machines.push((MACHINE_OF_UNLOCK[id.slice(8)] ?? id.slice(8)) as FarmMachineId);
   }
   return { crops: [...new Set(crops)], machines: [...new Set(machines)] };
 }
@@ -106,7 +108,7 @@ export function FarmScreen(): ReactElement {
   const [boardOnly, setBoardOnly] = useState(false);
   const [inWorld, setInWorld] = useState(false);
   const [tab, setTab] = useState<"code" | "guide">("code");
-  const [guideId, setGuideId] = useState("field");
+  const [guideId, setGuideId] = useState("your-field");
   const [seen, setSeen] = useState<readonly string[]>(() => readSeen());
   const [hover, setHover] = useState<{ readonly id: string; readonly x: number; readonly y: number } | null>(null);
   const markSeen = useCallback((id: string): void => {
@@ -126,6 +128,7 @@ export function FarmScreen(): ReactElement {
   );
   const fieldNow = useRef(fieldViewOf(save.farm));
   const busyNow = useRef(false);
+  const pagesRef = useRef<readonly GuidePage[]>([]);
   const line = useMemo(() => createFarmLine(), []);
   const speedRef = useRef<1 | 4>(1);
   const pendingRef = useRef(state.pending);
@@ -151,7 +154,9 @@ export function FarmScreen(): ReactElement {
       cropAt: (x, y) => fieldNow.current.tiles[y * fieldNow.current.width + x]?.crop ?? null,
       canPick: () => !busyNow.current,
       pick: (id) => {
-        showPage(id);
+        const page = pageOfFarmId(pagesRef.current, id);
+        if (page === undefined) return;
+        showPage(page.id);
         setTab("guide");
         setHover(null);
       },
@@ -268,12 +273,12 @@ export function FarmScreen(): ReactElement {
     fieldNow.current = fieldViewOf(save.farm);
   }, [busy, save.farm]);
   // "How it works": the open crops and machines, and which pages were opened once
-  const openIds = useMemo(() => {
-    const opened = openedOf(save.unlocks.ids);
-    return [...opened.crops, ...opened.machines];
-  }, [save.unlocks.ids]);
-  const pages = useMemo(() => pagesFor(SAMPLE_PAGES, openIds), [openIds]);
-  const fresh = useMemo(() => new Set(pages.map((page) => page.id).filter((id) => id !== "field" && id !== "soil" && !seen.includes(id))), [pages, seen]);
+  const pages = useMemo(() => openPagesOf(SAMPLE_PAGES, save.unlocks.ids), [save.unlocks.ids]);
+  useEffect(() => {
+    pagesRef.current = pages;
+  }, [pages]);
+  const closed = useMemo(() => stillClosed(SAMPLE_PAGES, save.unlocks.ids), [save.unlocks.ids]);
+  const fresh = useMemo(() => new Set(pages.filter((page) => page.kind !== "intro" && !seen.includes(page.id)).map((page) => page.id)), [pages, seen]);
   useEffect(() => {
     if (tab === "guide") fold.setByPlayer(false);
   }, [tab, fold]);
@@ -318,7 +323,7 @@ export function FarmScreen(): ReactElement {
     resultTick: state.response === null ? 0 : 1,
     foot: tab === "guide" ? null : below,
     editor: tab === "guide" ? (
-      <FarmGuide pages={pages} openId={guideId} onOpen={showPage} fresh={fresh} closed={Math.max(0, 19 - openIds.length)} />
+      <FarmGuide pages={pages} openId={guideId} onOpen={showPage} fresh={fresh} closed={closed} />
     ) : (
       <KitEditor
         code={text}
@@ -367,7 +372,7 @@ export function FarmScreen(): ReactElement {
           </div>
         )}
       </KitScreen>
-      {hover !== null && tab !== "guide" ? <span className={s.nametag} style={{ left: hover.x, top: hover.y }}>{pages.find((page) => page.id === hover.id)?.name ?? hover.id}</span> : null}
+      {hover !== null && tab !== "guide" ? <span className={s.nametag} style={{ left: hover.x, top: hover.y }}>{pageOfFarmId(pages, hover.id)?.name ?? hover.id}</span> : null}
       {boardOnly && <Board2D field={state.play?.finalField ?? fieldViewOf(save.farm)} />}
     </div>
   );

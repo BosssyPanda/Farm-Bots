@@ -135,7 +135,7 @@ export const MACHINE_AT = Object.freeze({
   'seed-hopper': { x: -4.55, z: 0.35, ry: 0 }, 'sprinkler': { x: -2.95, z: 0.4, ry: 0 }, 'packing-press': { x: -1.0, z: 0.35, ry: 0 },
   'price-board': { x: 2.2, z: 0.2, ry: 0 }, 'bin-silo': { x: 5.1, z: 0.35, ry: 0 },
   'crate-stacker': { x: 7.9, z: 2.6, ry: -Math.PI / 2 }, 'sorting-shelf': { x: 7.8, z: 6.0, ry: -Math.PI / 2 },
-  'tractor-bench': { x: -6.75, z: 1.0, ry: 0 }, 'row-cart': { x: 0, z: 9.7, ry: 0 },
+  'tractor-bench': { x: -7.95, z: 1.0, ry: 0 }, 'row-cart': { x: 0, z: 9.7, ry: 0 },
 });
 /** Where the moving parts stand, in world metres (used by farm.mjs). */
 export const MOVERS = Object.freeze({
@@ -143,7 +143,7 @@ export const MOVERS = Object.freeze({
   bins: Array.from({ length: 8 }, (_, i) => [4.38 + (i % 4) * 0.48, 0.12, i < 4 ? 0.12 : 0.62]),
   priceBars: Array.from({ length: 8 }, (_, i) => [2.2 - 1.12 + i * 0.32, 0.48, 0.3]),
   melons: Array.from({ length: 8 }, (_, i) => [7.62, 0.92, 4.45 + i * 0.4]),
-  crates: [7.9, 0.12, 1.15], tractors: -6.95,
+  crates: [7.9, 0.12, 1.15], tractors: -8.15,
 });
 export function machineStatic(id, farm) {
   const out = [];

@@ -237,3 +237,9 @@
   pointer-events: none;
   transform: translate(12px, -34px);
 }
+
+.guide-file {
+  margin: 0 0 2px;
+  font: 700 12px/1.2 var(--font-fredoka), "Fredoka", ui-rounded, system-ui, sans-serif;
+  color: #6b4528;
+}

@@ -115,6 +115,24 @@ final class FarmTests {
             equal(4, later.farm.moistureAt(0, 0), "the clock's tick 10, not the run's");
         });
 
+        kit.test("farm world: rest() lets exactly 1 tick pass: crops grow and the soil dries, and it is a frame of its own", () -> {
+            Run r = Run.of(farmWith(Plot.of(2, 1).withMoisture(0, 0, 10), new int[2], 0));
+            r.drone.plant(Crop.WHEAT);
+            for (int i = 0; i < 3; i++) {
+                r.drone.rest();
+            }
+            check(!r.farm.ripeAt(0, 0), "3 rests: not ripe");
+            r.drone.rest();
+            check(r.farm.ripeAt(0, 0), "4 rests after planting: ripe");
+            equal(6, r.session.runPart(null).ticks(), "2 to plant, 4 to rest");
+            equal(List.of("plant", "rest", "rest", "rest", "rest", "end"), Fixture.kinds(r.session.runPart(null).recording().frames()), "frames");
+            Run dry = Run.of(farmWith(Plot.of(2, 1).withMoisture(0, 0, 5), new int[2], 0));
+            for (int i = 0; i < 10; i++) {
+                dry.drone.rest();
+            }
+            equal(4, dry.farm.moistureAt(0, 0), "10 rests: the soil lost 1");
+        });
+
         kit.test("farm world: wheat is ripe 4 ticks after planting on soil with moisture 10 or more, 8 on drier soil", () -> {
             Run wet = Run.of(farmWith(Plot.of(2, 1).withMoisture(0, 0, 10), new int[2], 0));
             wet.drone.plant(Crop.WHEAT);

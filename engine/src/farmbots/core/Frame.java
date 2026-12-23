@@ -38,6 +38,8 @@ public final class Frame {
         PROBE("probe"),
         /** Drone.water() or a Sprinkler Post pulse (farm mode): the tiles it wetted are the frame's d. */
         WATER("water"),
+        /** Drone.rest(): 1 tick passes, nothing changes. */
+        REST("rest"),
         /** Seed Hopper load (farm mode): the drone stays, nothing changes on the field. */
         LOAD("load"),
         /** Packing Press pack (farm mode): the drone stays, nothing changes on the field. */

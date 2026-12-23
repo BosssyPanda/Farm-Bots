@@ -39,6 +39,9 @@ public interface Drone {
      */
     void water();
 
+    /** Lets 1 tick pass and does nothing else: Bossy waits, so crops grow and the soil dries. Costs 1 tick. */
+    void rest();
+
     /** Reads the tile below. Costs no ticks. */
     Tile scan();
 

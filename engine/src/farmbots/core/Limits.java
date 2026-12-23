@@ -130,6 +130,8 @@ public final class Limits {
     public static final int FARM_MAX_CLOCK = 1_000_000_000;
     /** Drone.water() and the Seed Hopper's pour; the other machines' costs are in FarmMachines. */
     public static final int WATER_TICKS = 1;
+    /** Drone.rest(): one tick passes. */
+    public static final int REST_TICKS = 1;
     /** Moisture: water adds this much, the soil never holds more than MAX_MOISTURE, and 70 or more wastes the water. */
     public static final int WATER_AMOUNT = 40;
     public static final int MAX_MOISTURE = 100;

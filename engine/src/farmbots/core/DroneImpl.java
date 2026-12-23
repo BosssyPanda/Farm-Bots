@@ -186,6 +186,19 @@ public final class DroneImpl implements Drone {
     }
 
     @Override
+    public void rest() {
+        try {
+            budget.step(ApiMethod.DRONE_REST);
+            budget.spendTicks(Limits.REST_TICKS);
+            world.advance(Limits.REST_TICKS);
+            record(Frame.Kind.REST, null);
+        } catch (StackOverflowError e) {
+            budget.torn = e;
+            throw e;
+        }
+    }
+
+    @Override
     public Tile scan() {
         try {
             budget.step(ApiMethod.DRONE_SCAN);

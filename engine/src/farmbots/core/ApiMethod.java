@@ -54,6 +54,7 @@ public final class ApiMethod {
     public static final int CART_ADVANCE = 35;
     public static final int CART_AT_END = 36;
     public static final int PRESS_PACK = 37;
+    public static final int DRONE_REST = 38;
     /** An engine call that names no API method (Budget.step()): never always sampled. */
     public static final int NONE = 63;
 
@@ -62,7 +63,7 @@ public final class ApiMethod {
             "Drone.x", "Drone.y", "Drone.plant", "Drone.harvest", "Drone.scan", "Drone.watch", "Farm.width", "Farm.height", "Farm.tick", "Farm.tileAt",
             "Farm.prices", "Farm.crops", "Farm.moisture", "Farm.grid", "Farm.shelf", "Farm.ledger", "Shelf.size", "Shelf.compare", "Shelf.swap",
             "Ledger.size", "Ledger.probe", "Drone.water", "Farm.hopper", "Farm.post", "Farm.cart", "Farm.press", "Farm.seasonLength",
-            "SeedHopper.load", "SeedHopper.pour", "SprinklerPost.pulse", "RowCart.advance", "RowCart.atEnd", "PackingPress.pack");
+            "SeedHopper.load", "SeedHopper.pour", "SprinklerPost.pulse", "RowCart.advance", "RowCart.atEnd", "PackingPress.pack", "Drone.rest");
 
     private ApiMethod() {
     }

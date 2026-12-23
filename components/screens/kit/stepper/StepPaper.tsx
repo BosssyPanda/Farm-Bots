@@ -82,7 +82,7 @@ export default function StepPaper(): ReactElement | null {
   const still = useKitReduced(false);
   const paper = useRef<HTMLDivElement>(null);
   const area = useRef<HTMLDivElement>(null);
-  const steps = trace?.steps ?? [];
+  const steps = useMemo(() => trace?.steps ?? [], [trace]);
   const step = steps[index];
   const file = files[step?.f ?? 0] ?? files[0];
   const lines = useMemo(() => (file === undefined ? [] : file.content.split("\n")), [file]);

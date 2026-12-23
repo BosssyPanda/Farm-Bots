@@ -35,6 +35,7 @@ public class Chain {
             //    - if previous is null, current is the head: return current.next
             //    - otherwise set previous.next = current.next, then return head
             // The 2 lines below walk on when current is not the one: previous stays 1 node behind current.
+            
             previous = current;
             current = current.next;
         }

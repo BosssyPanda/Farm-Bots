@@ -26,6 +26,7 @@ import { KitEditor } from "@/lib/editor/KitEditor";
 import { useSuggestSource } from "@/lib/editor/useSuggestSource";
 import { requestMonaco } from "@/lib/editor/monacoLoad";
 import { bumpSameRun, useSameRuns } from "@/lib/ui/sameRuns";
+import { codeInNoteLine } from "@/lib/client/codeInNote";
 import { SAME_CODE_LINE, withShowMeLine, type ShowMeProgress } from "@/lib/client/runNote";
 import { hintLevelFor, maxHintFor, type ServerStepKind } from "@/lib/client/hintLevels";
 import { unlockSolution } from "@/lib/game/progress";
@@ -492,7 +493,10 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
       }
       return;
     }
-    const message = response.failure?.message ?? "";
+    const failed = response.failure?.message ?? "";
+    // A query typed behind the -- of a note never ran: said first, and in place of "The box is empty", which is not what the player sees.
+    const inNote = codeInNoteLine(ranQuery, startText(step, challenge), "--");
+    const message = inNote === null ? failed : response.failure?.code === "empty" ? inNote : `${inNote} ${failed}`;
     // A wrong run counts. So does a typo that could not be repaired, in a challenge (owner: "Typos count too"); an empty box never does.
     // Asking which of 2 words was meant is not a wrong try and not a typo run: nothing is counted and the text may run again.
     if (ask === null && (!stuck || (challenge !== null && response.failure?.code !== "empty"))) {

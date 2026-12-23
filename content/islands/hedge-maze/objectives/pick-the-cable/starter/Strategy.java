@@ -14,6 +14,7 @@ public class Strategy {
         int covered = range;
         // Write the while loop (3 lines): while covered is less than distance,
         // add 1 repeater and add range to covered.
+        
         return repeaters;
     }
 
@@ -26,6 +27,7 @@ public class Strategy {
         for (int m = 0; m < media.length; m++) {
             // Write the if block (3 lines): when the score of medium m is more than bestTotal,
             // best becomes m and bestTotal becomes that score. The method score is written for you below.
+            
         }
         return best;
     }

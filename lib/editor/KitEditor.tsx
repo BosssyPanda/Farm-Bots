@@ -403,15 +403,38 @@ function indentAtCaret(input: HTMLTextAreaElement): void {
   input.dispatchEvent(new Event("input", { bubbles: true }));
 }
 
-/** The stand-in's keys that must behave as in the full editor: Mod+A selects all, Tab indents and stays in the code. */
+/** The text of the caret's line in front of the caret. */
+function lineBeforeCaret(input: HTMLTextAreaElement): string {
+  return input.value.slice(input.value.lastIndexOf("\n", input.selectionStart - 1) + 1, input.selectionStart);
+}
+
+/** Enter: the new line starts where this one starts, and 1 step further in after a {. */
+function newLineAtCaret(input: HTMLTextAreaElement): void {
+  const line = lineBeforeCaret(input);
+  const indent = line.slice(0, line.length - line.trimStart().length) + (line.trimEnd().endsWith("{") ? " ".repeat(KIT_TAB_SIZE) : "");
+  input.setRangeText(`\n${indent}`, input.selectionStart, input.selectionEnd, "end");
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+}
+
+/** A } typed first on its line stands 1 step back, under the line that opened the block. */
+function closeAtCaret(input: HTMLTextAreaElement): void {
+  input.setRangeText("}", input.selectionStart - KIT_TAB_SIZE, input.selectionEnd, "end");
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+}
+
+/** The stand-in's keys that must behave as in the full editor: Mod+A selects all, Tab indents and stays in the code, Enter keeps the indent, } closes it. */
 export function onTypeAheadKey(event: KeyboardEvent<HTMLTextAreaElement>): void {
-  if (isSelectAll(event)) {
-    event.preventDefault();
-    event.currentTarget.select();
-  } else if (isPlainTab(event) && !event.currentTarget.readOnly) {
-    event.preventDefault();
-    indentAtCaret(event.currentTarget);
-  }
+  const input = event.currentTarget;
+  const plain = !event.altKey && !event.ctrlKey && !event.metaKey && !event.nativeEvent.isComposing && !input.readOnly;
+  let act: ((field: HTMLTextAreaElement) => void) | null = null;
+  if (isSelectAll(event)) act = (field) => field.select();
+  else if (isPlainTab(event) && !input.readOnly) act = indentAtCaret;
+  else if (plain && event.key === "Enter" && !event.shiftKey) act = newLineAtCaret;
+  // Only on a line under another one: the player's first line keeps the indent it was given.
+  else if (plain && event.key === "}" && /^ {4,}$/.test(lineBeforeCaret(input)) && input.value.lastIndexOf("\n", input.selectionStart - 1) >= 0) act = closeAtCaret;
+  if (act === null) return;
+  event.preventDefault();
+  act(input);
 }
 
 /**

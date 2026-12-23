@@ -33,6 +33,7 @@ public class Strategy {
                     // 2. out: the output of gate second on middle and C.
                     // 3. When out is true, put 1 in column at index row (3 lines: the if, its line and the closing brace).
                     // 4. Then add 1 to row.
+                    
                 }
             }
         }

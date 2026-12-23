@@ -29,13 +29,34 @@ describe("every Home Farm step loads", () => {
       } else if (region.kind === "lines") {
         expect(region.firstLine, step.id).toBeGreaterThanOrEqual(1);
         expect(region.lastLine, step.id).toBeLessThanOrEqual(lines.length);
-        expect(partOf(server.source, region), step.id).not.toBe("");
+        expect(partOf(server.source, region).trim(), step.id).toBe("");
       }
       expect(server.hints.length, step.id).toBe(step.kind === "tweak" ? 1 : 3);
       expect(server.shown, step.id).not.toBe("");
       expect(step.kind === "fix" ? server.symptom : null, step.id).toBe(step.kind === "fix" ? server.symptom : null);
       if (step.kind === "fix") expect(server.symptom, step.id).not.toBeNull();
     }
+  });
+
+  it("in every Write step of the 9 islands the note is locked and the player's own line under it is empty, indented like the note", async () => {
+    let seen = 0;
+    for (const island of ["home-farm", "market-town", "clockwork-workshop", "harbor-warehouse", "archive-tower", "signal-lighthouse", "windmill-works", "hedge-maze", "observatory"] as const) {
+      for (const lesson of Object.values(await islandLessons(island))) {
+        for (const step of lesson.steps.filter((each) => each.kind === "write" && each.server !== null)) {
+          const { source, region } = step.server!;
+          if (region.kind !== "lines") throw new Error(`${step.id} has no lines`);
+          const rows = source.split("\n");
+          const note = rows[region.firstLine - 2]!;
+          expect(region.lastLine, step.id).toBe(region.firstLine);
+          expect(note.trim().startsWith("//"), step.id).toBe(true);
+          expect(partOf(source, region), step.id).toBe(/^\s*/.exec(note)![0]);
+          // Typed code is a line of its own, never behind the note.
+          expect(programWith(source, region, "x = 1;").split("\n")[region.firstLine - 1], step.id).toBe("x = 1;");
+          seen += 1;
+        }
+      }
+    }
+    expect(seen).toBe(98);
   });
 
   it("an unedited part gives the scaffold back, byte for byte", () => {

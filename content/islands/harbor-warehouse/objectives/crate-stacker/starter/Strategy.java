@@ -14,6 +14,7 @@ public class Strategy {
                 // 2. take 1 off size
                 // 3. copy stack[size] into boat[count]
                 // 4. add 1 to count
+                
             } else {
                 stack[size] = moves[i];
                 size = size + 1;

@@ -9,6 +9,7 @@ public class Strategy {
             char c = name.charAt(i);
             // Write 2 things here: a boolean ok that is true when c is a small letter, a capital
             // or a digit (3 ranges joined with ||), then an if that returns false when ok is not true.
+            
         }
         // Change the next line: every char passed the check, so the name is allowed.
         return false;
@@ -55,6 +56,7 @@ public class Strategy {
                 hasCapital = true;
             }
             // Write the if block for a small letter here (2 lines).
+            
         }
         // Change the next line: the password is strong when all 3 flags are true.
         return false;

@@ -37,6 +37,8 @@ function typosOf(word: string): string[] {
 }
 
 const PLAIN = /^[A-Za-z_$][A-Za-z0-9_$]*$/;
+/** The typed word is an accepted word of the blank, only its capitals are wrong. */
+const onlyCapitals = (blank: LessonBlank, typed: string): boolean => blank.accepted.some((form) => PLAIN.test(form) && form !== typed && form.toLowerCase() === typed.toLowerCase());
 
 describe("autocorrect in the Fill blanks", () => {
   it("the typo set: repaired to exactly the accepted word, never to something else", () => {
@@ -82,6 +84,8 @@ describe("autocorrect in the Fill blanks", () => {
       fill.blanks.forEach((blank, index) => {
         const wrongs = [...blank.wrong.map((wrong) => wrong.form), ...fill.blanks.flatMap((b, k) => (k === index ? [] : b.accepted)), ...words];
         for (const typed of new Set(wrongs)) {
+          // The right word in the wrong capitals is a typo, listed or not: the next test.
+          if (!words.has(typed) && onlyCapitals(blank, typed)) continue;
           const right = fill.caseless ? blank.accepted.some((form) => form.toLowerCase() === typed.toLowerCase()) : checkBlank(blank, typed).right;
           if (right) continue;
           count.cases += 1;
@@ -99,5 +103,30 @@ describe("autocorrect in the Fill blanks", () => {
     console.log(`BLANK WRONG SET: ${JSON.stringify(count)}`);
     if (examples.length > 0) console.log(examples.slice(0, 20).join("\n"));
     expect(count.repaired).toBe(0);
+  });
+
+  it("the right word in the wrong capitals is repaired, also when the lesson lists it as a slip", () => {
+    const left: string[] = [];
+    let cases = 0;
+    for (const fill of fills().filter((each) => !each.caseless)) {
+      const words = new Set<string>(fill.code.replace(/_{8}/g, " ").match(/[A-Za-z_$][A-Za-z0-9_$]*/g) ?? []);
+      fill.blanks.forEach((blank, index) => {
+        for (const { form } of blank.wrong.filter((wrong) => onlyCapitals(blank, wrong.form) && !words.has(wrong.form))) {
+          cases += 1;
+          const values = fill.blanks.map((b, k) => (k === index ? form : b.accepted[0]!));
+          const repair = repairFill(fill.blanks, values, fill.code, "Strategy.java");
+          if (repair === null || repair.ask !== null || !checkBlank(blank, repair.values[index]!).right) left.push(`${fill.id} blank ${index + 1}: ${form}`);
+        }
+      });
+    }
+    expect(left).toEqual([]);
+    expect(cases).toBeGreaterThan(0);
+  });
+
+  it("the first lesson: moveeast and carrot are both repaired in 1 go", () => {
+    const fill = fills().find((each) => each.id === "B2.3.1/fill")!;
+    const repair = repairFill(fill.blanks, ["moveeast", "carrot"], fill.code, "Strategy.java");
+    expect(repair?.values).toEqual(["moveEast", "CARROT"]);
+    expect(repair?.fixes.map((fix) => [fix.line, fix.from, fix.to])).toEqual([[1, "moveeast", "moveEast"], [2, "carrot", "CARROT"]]);
   });
 });

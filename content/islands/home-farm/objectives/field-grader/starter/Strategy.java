@@ -5,6 +5,7 @@ int score = farm.moisture()[0];
 String grade = "F";
 // Your turn: write an if, else if, else ladder that sets grade. Test the highest grade first:
 // score 90 or more gives "A", then 80 or more gives "B", then 70 or more gives "C", else "F".
+
 if (grade.equals("A")) {
     drone.plant(Crop.PUMPKIN);
 } else if (grade.equals("B")) {

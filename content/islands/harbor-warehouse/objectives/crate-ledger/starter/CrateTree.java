@@ -55,6 +55,7 @@ public class CrateTree {
             smallest = smallest.left;
         }
         // Write here: 1. copy smallest.value into root.value. 2. set root.right to remove(root.right, smallest.value).
+        
         return root;
     }
 }

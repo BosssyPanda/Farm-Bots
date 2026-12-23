@@ -6,6 +6,7 @@ public class Strategy {
     public String encode(String word) {
         String result = "";
         // WRITE THE FOR LOOP HERE (7 lines)
+        
         return result;
     }
 

@@ -51,6 +51,7 @@ public class Strategy {
     // 5. Else (opcode 3), put ac into cells at address.
     private int execute(int[] cells, int ir, int ac) {
         // WRITE THE 9 LINES HERE
+        
         return ac;
     }
 }

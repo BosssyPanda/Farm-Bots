@@ -150,7 +150,7 @@ export function useKitRun(island: KitIsland, objective: KitObjectiveSource): Kit
         runPhase,
         cropsThisRun,
         playback: { frameIndex, frameCount },
-        note: (response) => runNote(response, { explainHiddenTests, files: files ?? undefined, showMe }),
+        note: (response) => runNote(response, { explainHiddenTests, files: files ?? undefined, start: objective.starter, showMe }),
       }),
     [island, objective, controller, sessionPhase, save, runPhase, cropsThisRun, frameIndex, frameCount, explainHiddenTests, files, showMe],
   );

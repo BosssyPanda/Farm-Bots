@@ -159,18 +159,40 @@ describe("Write", () => {
     await act(async () => void show(WRITE));
     const area = screen.getByRole("textbox", { name: "Strategy.java code" }) as HTMLTextAreaElement;
     expect(document.activeElement).toBe(area);
-    // The caret opens at the start of the player's part and nothing is selected (design.md change 4).
-    expect(area.selectionStart).toBe(0);
-    expect(area.selectionEnd).toBe(0);
-    expect(screen.getByText("Line 3 is yours")).toBeTruthy();
+    // The player's part is an empty line under the note, indented like it, with the caret where the typing starts.
+    expect(area.value).toBe("        ");
+    expect(area.selectionStart).toBe(8);
+    expect(area.selectionEnd).toBe(8);
+    expect(screen.getByText("Line 4 is yours")).toBeTruthy();
+    expect(document.querySelector('[data-line="3"][data-locked="true"]')?.textContent).toContain("// Write");
     expect(screen.getByText("Write your code on the yellow lines, then press Run.")).toBeTruthy();
     expect(screen.getAllByRole("textbox")).toHaveLength(1);
     const locked = [...document.querySelectorAll('[data-locked="true"]')].map((row) => row.getAttribute("data-line"));
-    expect(locked).toEqual(["1", "2", "4", "5"]);
+    expect(locked).toEqual(["1", "2", "3", "5", "6"]);
     fireEvent.change(area, { target: { value: "        return 1;\n        // more" } });
-    expect(screen.getByText("Lines 3 to 4 are yours")).toBeTruthy();
+    expect(screen.getByText("Lines 4 to 5 are yours")).toBeTruthy();
     const after = [...document.querySelectorAll('[data-locked="true"]')].map((row) => row.getAttribute("data-line"));
-    expect(after).toEqual(["1", "2", "5", "6"]);
+    expect(after).toEqual(["1", "2", "3", "6", "7"]);
+  });
+
+  it("Enter keeps the indent, 1 step more after a {, and a } typed first on its line steps back", async () => {
+    await act(async () => void show(WRITE));
+    const area = screen.getByRole("textbox", { name: "Strategy.java code" }) as HTMLTextAreaElement;
+    const type = (text: string): void => {
+      area.setRangeText(text, area.selectionStart, area.selectionEnd, "end");
+      fireEvent.input(area);
+    };
+    type("if (size > 0) {");
+    fireEvent.keyDown(area, { key: "Enter" });
+    expect(area.value).toBe("        if (size > 0) {\n            ");
+    type("return \"x\";");
+    fireEvent.keyDown(area, { key: "Enter" });
+    fireEvent.keyDown(area, { key: "}" });
+    expect(area.value).toBe("        if (size > 0) {\n            return \"x\";\n        }");
+    fireEvent.keyDown(area, { key: "Enter" });
+    expect(area.value.endsWith("        }\n        ")).toBe(true);
+    expect(area.selectionStart).toBe(area.value.length);
+    expect(screen.getByText("Lines 4 to 7 are yours")).toBeTruthy();
   });
 
   it("sends the whole program with the locked lines untouched, and Mod+Enter runs", async () => {
@@ -182,7 +204,7 @@ describe("Write", () => {
     const state = kit.controller.getState();
     if (state.phase !== "done") throw new Error("the run did not settle");
     const source = LESSON.steps.find((s) => s.id === WRITE)!.server!.source.split("\n");
-    expect(state.submission.files[0]?.content.split("\n")).toEqual([source[0], source[1], '        return "x";', ...source.slice(3)]);
+    expect(state.submission.files[0]?.content.split("\n")).toEqual([source[0], source[1], source[2], '        return "x";', ...source.slice(4)]);
     expect(document.querySelector('[data-kind="ok"]')?.textContent).toContain("+12 XP");
   });
 

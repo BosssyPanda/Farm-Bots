@@ -148,7 +148,7 @@ describe("a save without the list", () => {
     delete old.review;
     const loaded = parseSave(old);
     expect(loaded.ok).toBe(true);
-    if (loaded.ok) expect(loaded.value.review).toEqual({ topics: {}, learned: [], seen: {}, offered: null });
+    if (loaded.ok) expect(loaded.value.review).toEqual({ topics: {}, learned: [], seen: {}, offered: null, gold: {} });
     const withList = recordMiss(createEmptySave("new-save", 1_800_000_000_000), registry, "B2.3.2", "B2.3.2/fill", 3, D0);
     const again = parseSave(JSON.parse(JSON.stringify(withList)));
     expect(again.ok && again.value.review).toEqual(withList.review);

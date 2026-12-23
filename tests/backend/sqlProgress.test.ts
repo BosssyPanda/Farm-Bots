@@ -87,12 +87,13 @@ describe("a SQL pass", () => {
     expect(current.progress.objectives[ID].passes).toHaveLength(2);
     expect(credits(current)).toBe(1);
   });
-  it("masters A3.3.2 at 3 passes with 3 different queries on 3 different seeds, and not before", () => {
+  it("counts 3 credits for A3.3.2 with 3 different queries on 3 different seeds; the gold stamp needs the practice questions (their screen is not built yet)", () => {
     let current = run(save(), "SELECT 1", 101).save;
     current = run(current, "SELECT 2", 102).save;
     expect(masteredConcepts(current)).not.toContain("A3.3.2");
     current = run(current, "SELECT 3", 103).save;
-    expect(masteredConcepts(current)).toContain("A3.3.2");
+    expect(current.progress.concepts["A3.3.2"]).toMatchObject({ credits: 3, mastered: false });
+    expect(masteredConcepts(current)).not.toContain("A3.3.2");
   });
   it("records a failed grade as a failure, with no pass", () => {
     const result = run(save(), "SELECT 1", 7, false);

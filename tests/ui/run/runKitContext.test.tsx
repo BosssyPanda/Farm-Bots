@@ -9,6 +9,9 @@ import { getLiveKit } from "@/lib/ui/run/liveKit";
 import { MissingRunKitProviderError, useRunKitGetter } from "@/lib/ui/run/runKitContext";
 import { FixtureKitWrapper } from "../lib/fixtureKitProvider";
 
+// The map layout holds the surprise crate, which uses the kit's font (next/font).
+vi.mock("next/font/local", () => ({ default: (options: { readonly variable?: string }) => ({ className: "nf", variable: options.variable ?? "v", style: { fontFamily: "x" } }) }));
+
 /**
  * The page picks the kit (brief-ui-w5-kitprep Update 5 item 1): the player routes' layouts hand out the live
  * kit, the dev layout the FIXTURE kit, the nearer one wins, and a screen outside both throws.

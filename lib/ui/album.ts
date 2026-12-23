@@ -11,7 +11,7 @@ import { completeSet } from "@/lib/game/album";
 import { grantSetReward } from "@/lib/game/cosmetics";
 import { CROP_NAMES, MACHINES as FARM_MACHINES } from "@/lib/game/flyInWords";
 import type { Save } from "@/lib/save/types";
-import { catalogIslandOrder } from "./catalog";
+import { ISLAND_IDS } from "@/components/world/islands/registry";
 import { islandConceptCodes } from "./concepts";
 import opens from "./albumOpens.json";
 
@@ -99,7 +99,7 @@ export function albumShelves(save: Save | null): readonly AlbumShelf[] {
   const machines = MACHINES.map(([id, unlock]) => item("machines", id, FARM_MACHINES[id]?.name ?? id, unlocked.has(`machine:${unlock}`), false, challenge(`machine:${unlock}`)));
   const skinItems = SKINS.map((skin) => item("skins", skin.id, skin.name, skins.has(skin.id), true, "In the shop"));
   const decorItems = DECORATIONS.map((decoration) => item("decorations", decoration.id, decoration.name, (decorations[decoration.id] ?? 0) > 0, true, "In the shop"));
-  const medals: AlbumItem[] = catalogIslandOrder().map((island) => {
+  const medals: AlbumItem[] = ISLAND_IDS.map((island) => {
     const id = `island-${island}`;
     return item("badges", id, `${ISLAND_NAMES[island] ?? island} medal`, earned.has(id) || masteredAll(island), true, `Master every topic on ${ISLAND_NAMES[island] ?? island}`, earned.get(id) ?? null);
   });

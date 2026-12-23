@@ -6,7 +6,7 @@
  */
 import conceptsJson from "@/fixtures/engine/first-pass/concepts.json";
 import type { IbCode, IslandId } from "@/fixtures/engine/first-pass/types";
-import { catalogIslandOrder } from "./catalog";
+import { ISLAND_IDS } from "@/components/world/islands/registry";
 import { fieldReader } from "./fixtureFields";
 
 /** An IB DP CS understanding code (types.ts IbCode). */
@@ -45,7 +45,7 @@ export function parseConcepts(raw: unknown, order: readonly IslandId[]): Readonl
 let concepts: ReadonlyMap<IbCode, ConceptEntry> | null = null;
 
 function conceptMap(): ReadonlyMap<IbCode, ConceptEntry> {
-  concepts ??= parseConcepts(conceptsJson, catalogIslandOrder());
+  concepts ??= parseConcepts(conceptsJson, ISLAND_IDS);
   return concepts;
 }
 
@@ -69,7 +69,7 @@ let byIsland: ReadonlyMap<IslandId, readonly IbCode[]> | null = null;
 /** The island's concept codes in concepts.json order; throws a RangeError for an island the catalog does not hold. */
 export function islandConceptCodes(id: IslandId): readonly IbCode[] {
   byIsland ??= new Map(
-    catalogIslandOrder().map((island) => [island, [...conceptMap().values()].filter((entry) => entry.island === island).map((entry) => entry.code)]),
+    ISLAND_IDS.map((island) => [island, [...conceptMap().values()].filter((entry) => entry.island === island).map((entry) => entry.code)]),
   );
   const codes = byIsland.get(id);
   if (codes === undefined) throw new RangeError(`the catalog has no island "${id}"`);

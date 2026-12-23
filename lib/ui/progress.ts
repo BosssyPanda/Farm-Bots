@@ -14,7 +14,7 @@ import type {
   ProgressView,
   VerdictCases,
 } from "@/fixtures/engine/first-pass/types";
-import { catalogIslandOrder } from "./catalog";
+import { ISLAND_IDS } from "@/components/world/islands/registry";
 import { IB_CODE } from "./concepts";
 import { fieldReader, type FieldReader } from "./fixtureFields";
 
@@ -90,7 +90,7 @@ let progress: ProgressView | null = null;
 
 /** The validated progress fixture (validated on the first call, then cached). */
 export function getProgress(): ProgressView {
-  progress ??= parseProgressView(progressJson, catalogIslandOrder());
+  progress ??= parseProgressView(progressJson, ISLAND_IDS);
   return progress;
 }
 

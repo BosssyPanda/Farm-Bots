@@ -67,7 +67,7 @@ describe("changedTiles", () => {
   });
 
   it("counts the tiles of each crop", () => {
-    expect(cropCounts(before)).toEqual({ WHEAT: 1, CORN: 1, PUMPKIN: 0, CARROT: 0, SUNFLOWER: 0 });
+    expect(cropCounts(before)).toEqual({ WHEAT: 1, CORN: 1, PUMPKIN: 0, CARROT: 0, SUNFLOWER: 0, BERRY: 0, PETAL: 0, MELON: 0, CLOVER: 0, GOURD: 0 });
   });
 
   it.each<HandoffEnvelopeName>(["1-ok-mix", "2-watch-heavy", "3-runtime-error", "4-time-limit"])(

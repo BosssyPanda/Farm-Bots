@@ -30,10 +30,11 @@ const grown = (tick: number, harvests: ReadonlyArray<{ crop: string; bonus: stri
     tick,
     width: 6,
     height: 4,
-    tiles: Array.from({ length: 24 }, (_, i) => ({ crop: i === 0 ? "WHEAT" : null, plantedAt: i === 0 ? 5 : 0, growth: i === 0 ? 3 : 0, moisture: 20 })),
+    tiles: Array.from({ length: 24 }, (_, i) => ({ crop: i === 0 ? "WHEAT" : null, plantedAt: i === 0 ? 5 : 0, growth: i === 0 ? 3 : 0, number: 0, moisture: 20 })),
   },
-  harvests: harvests.map((h, i) => ({ t: i + 1, x: 0, y: 0, ...h })),
+  harvests: harvests.map((h, i) => ({ t: i + 1, x: 0, y: 0, plus: 0, ...h })),
   packs: [],
+  deals: [],
 });
 
 describe("farmSubmission", () => {
@@ -55,7 +56,7 @@ describe("applyFarmRunResponse", () => {
     if (!written.ok) return;
     const { save, outcome } = written.value;
     expect(save.farm.tick).toBe(206);
-    expect(save.farm.tiles[0]).toEqual({ crop: "WHEAT", plantedAt: 5, growth: 3, moisture: 20 });
+    expect(save.farm.tiles[0]).toEqual({ crop: "WHEAT", plantedAt: 5, growth: 3, number: 0, moisture: 20 });
     expect(save.farm.program).toEqual(program);
     expect(outcome?.coinsPaid).toBe(2 + 8);
     expect(outcome?.bonus).toBe(2 * FIRST_HARVEST_BONUS);

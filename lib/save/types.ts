@@ -322,6 +322,8 @@ export interface FarmTile {
   readonly crop: string | null;
   readonly plantedAt: number;
   readonly growth: number;
+  /** The number on a berry, petal flower or melon, 0 to 9 (a save made before 2026-12-23 has none: read as 0). */
+  readonly number?: number;
   /** 0 to 100. */
   readonly moisture: number;
 }

@@ -47,6 +47,15 @@ public interface Farm {
     /** Your farm's Packing Press; only your own farm has one, and only once you have unlocked it. */
     PackingPress press();
 
+    /** Your farm's Bin Silo; only your own farm has one, and only once you have unlocked it. */
+    Silo silo();
+
+    /** Your farm's Crate Stacker; only your own farm has one, and only once you have unlocked it. */
+    CrateStack stacker();
+
+    /** The crates on the belt, in the order they come: the numbers 1 to 6 mixed up. Only your own farm has a belt. */
+    int[] belt();
+
     /**
      * This season's strip length: 2, 3, 4 or 5. A strip of exactly this many sunflowers in a row, all ripe, pays the
      * strip bonus. The season changes every 600 ticks of farm time. Only your own farm has seasons.

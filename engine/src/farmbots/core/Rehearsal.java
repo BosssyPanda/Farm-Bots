@@ -86,9 +86,10 @@ public final class Rehearsal {
      * rehearsed too, on a farm with everything unlocked, a ripe crop and a packs method; and its farm part is rendered.
      */
     private static List<String> withFarm(List<String> called, Budget budget, OutputCap output) {
-        Plot farm = Plot.of(PLOT_SIDE, PLOT_SIDE).withFarmCrop(LOW, LOW, Crop.WHEAT, LOW).withMoisture(LOW, HIGH, HIGH);
+        Plot farm = Plot.of(PLOT_SIDE, PLOT_SIDE).withLedger(LOW, HIGH).withFarmCrop(LOW, LOW, Crop.WHEAT, LOW).withMoisture(LOW, HIGH, HIGH);
         farm = farm.withFarm(new FarmSetup(LOW, new int[] {2 * Crop.WHEAT.growTicks(), LOW, LOW, LOW}, Set.of("crop:corn", "crop:carrot",
-                "crop:pumpkin", "crop:sunflower", "machine:seed-hopper", "machine:sprinkler-post", "machine:row-cart", "machine:packing-press")));
+                "crop:pumpkin", "crop:sunflower", "machine:seed-hopper", "machine:sprinkler-post", "machine:row-cart", "machine:packing-press", "machine:bin-silo",
+                "machine:crate-stacker", "machine:sorting-shelf", "machine:price-ledger")));
         RunSession session = new RunSession(budget, output, farm, true);
         session.world().setPacker(crops -> crops);
         List<String> all = new ArrayList<>(called);

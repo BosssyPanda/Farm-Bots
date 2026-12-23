@@ -15,11 +15,17 @@ public final class TileImpl implements Tile {
     private final Crop crop;
     private final boolean ripe;
     private final int moisture;
+    private final int number;
 
     public TileImpl(Crop crop, boolean ripe, int moisture) {
+        this(crop, ripe, moisture, 0);
+    }
+
+    public TileImpl(Crop crop, boolean ripe, int moisture, int number) {
         this.crop = Objects.requireNonNull(crop, "crop");
         this.ripe = ripe;
         this.moisture = moisture;
+        this.number = number;
     }
 
     @Override
@@ -30,6 +36,11 @@ public final class TileImpl implements Tile {
     @Override
     public boolean ripe() {
         return ripe;
+    }
+
+    @Override
+    public int number() {
+        return number;
     }
 
     @Override

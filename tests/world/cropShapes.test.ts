@@ -21,6 +21,11 @@ describe("crop shapes", () => {
       "SphereGeometry",
       "ConeGeometry",
       "CylinderGeometry",
+      "SphereGeometry",
+      "ConeGeometry",
+      "SphereGeometry",
+      "ConeGeometry",
+      "SphereGeometry",
     ]);
     expect(CROP_SHAPES.CORN.height).toBeGreaterThan(CROP_SHAPES.WHEAT.height);
     expect(CROP_SHAPES.CARROT.height).toBeLessThan(CROP_SHAPES.WHEAT.height);

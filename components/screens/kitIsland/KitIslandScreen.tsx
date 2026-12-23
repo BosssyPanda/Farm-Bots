@@ -39,6 +39,7 @@ import { useClipboardFold, type ClipboardFold } from "@/lib/ui/kit/useClipboardF
 import { useScreenKeys } from "@/lib/ui/kit/useScreenKeys";
 import type { KitIsland, KitViewModel } from "@/lib/ui/kit/viewModel";
 import { useMotionPolicy } from "@/lib/ui/motionPolicy";
+import { fireStepWin } from "@/lib/stores/stepWin";
 import { useAnswerTone } from "@/components/ui/useAnswerTone";
 import type { RunKitKind } from "@/lib/ui/run/runKit";
 import { useRunKitGetter } from "@/lib/ui/run/runKitContext";
@@ -58,7 +59,7 @@ import { useSheetFocus } from "@/components/screens/explain/useSheetFocus";
 import { handCardOn, markOwnCardShown, ownCardShown, type ExplainCard } from "@/lib/ui/explainCards";
 import { useExplainCard } from "@/lib/ui/explainCardsContext";
 import { useAnswer } from "@/lib/ui/answersContext";
-import { RecapPaper } from "./RecapPaper";
+import dynamic from "next/dynamic";
 import { ShowMeRow } from "./ShowMeRow";
 import { recapShows } from "@/lib/ui/kit/recap";
 import { fixesStanding, useFixStore } from "@/lib/ui/kit/fixState";
@@ -73,6 +74,9 @@ import { useKitRun, type KitRun } from "./useKitRun";
 import { useNextChallenge } from "./useNextChallenge";
 import { useOpenChallenge } from "./useOpenChallenge";
 import { useResultsDelay } from "./useResultsDelay";
+
+// The recap loads when the 3rd wrong run brings it, not with the island page.
+const RecapPaper = dynamic(() => import("./RecapPaper").then((m) => m.RecapPaper), { ssr: false });
 
 export interface KitIslandScreenProps {
   readonly island: KitIsland;
@@ -103,7 +107,7 @@ function stampOf(kind: RunKitKind): string | null {
 
 /** The results board for the open challenge (lib/ui/kit/board.ts), or null on a drone challenge. */
 function useBoard(challenge: KitChallenge): KitBoard | null {
-  const lastRun = useSessionStore(selectLastRun);
+const lastRun = useSessionStore(selectLastRun);
   const lastCall = useSessionStore(selectLastCall(challenge.id));
   // The board holds its verdict until Bossy has acted the run out (design.md change 7): it is "out" while the reply is awaited and while it replays.
   const phase = useSessionStore(selectRunPhase);
@@ -395,6 +399,14 @@ export function KitIslandScreen({ island, challenges, challengeParam, kitKind, o
   const run = useKitRun(island, objective);
   const { model } = run;
   // The soft tone lands with Right or Not yet on the clipboard: the run state turns passed or not-yet only once Bossy has acted it out.
+  // A pass that is the 2nd or more in a row also throws a ring of sparkles, more for each (lib/stores/rightRow.ts): effects only, never XP.
+  const rowNow = model.results === null ? 0 : model.results.extras.rightRow;
+  const sparkedFor = useRef<unknown>(null);
+  useEffect(() => {
+    if (model.run.kind !== "passed" || model.results === null || rowNow < 2 || sparkedFor.current === model.results) return;
+    sparkedFor.current = model.results;
+    fireStepWin(null, rowNow);
+  }, [model.run.kind, model.results, rowNow]);
   useAnswerTone(model.run.kind === "passed" ? "right" : model.run.kind === "not-yet" ? "wrong" : null, model.run.kind, objective.id);
   const open = useResultsDelay(run.passedRun, useMotionPolicy() === "reduce");
   const results: ResultsState = { open, celebrating: model.results !== null && !open };

@@ -3,6 +3,8 @@ export const CRATE_COPY = {
   landed: "A crate landed on your farm.",
   inside: (name: string): string => `Inside: ${name}`,
   open: "Open the crate",
+  /** The button the coordinator named; it opens the shop's placing view. */
+  put: "Put it on your farm",
   later: "Later",
 } as const;
 

@@ -1,58 +1,88 @@
 "use client";
 /**
- * The surprise crate (founder pick "Every 10 lessons"): on the next visit of the map or of Home Farm a wooden crate of blocks falls
- * onto the island and waits; a click opens it, the decoration rises out of it, then the two lines and "Later". It stays until the
- * player opens it, also after a reload (lib/game/crates.ts keeps the count in the save). Motion turned down: the crate is simply
- * there. Nothing plays a sound. The decoration is a plain stand-in until ART's models land (sprint/skins-decor), and "Put it on your
- * farm" waits for the shop's placing view (sprint/shop), so only "Later" shows.
+ * The surprise crate's screen part (founder pick "Every 10 lessons"). The crate itself is in the map's 3D world
+ * (components/world/mapfly/crateScene.ts): it falls onto Home Farm's island when the player stands there on the map, waits with a soft
+ * glow, and opens at a click; this file holds what is flat: the click spot over the crate, and the small wooden sign with the two lines
+ * and the buttons. Never inside a lesson or a challenge. The crate stays until it is opened, also after a reload (lib/game/crates.ts
+ * keeps the count in the save). Motion turned down: the crate is simply there. Nothing plays a sound.
  */
-import { usePathname } from "next/navigation";
-import { useState, type ReactElement } from "react";
+import Link from "next/link";
+import { useEffect, useState, type ReactElement } from "react";
 import { cratesState, openCrate } from "@/lib/game/crates";
+import { useMapView } from "@/lib/stores/mapView";
 import { kitFontVariable } from "@/lib/ui/kitFont";
+import { useMotionPolicy } from "@/lib/ui/motionPolicy";
 import { useRunKitGetter } from "@/lib/ui/run/runKitContext";
 import { useSaveProgress } from "@/lib/ui/saveHooks";
 import { CRATE_COPY, decorationName } from "./copy";
 import styles from "./crate.module.css";
 
-const WHERE: ReadonlyArray<string> = ["/map", "/island/home-farm"];
+/** The lid and the rise take about 3 s in the 3D world; the sign comes when the decoration stands in its light. */
+const SIGN_AFTER_MS = 3200;
+/** The crate lands a moment after the map stands on Home Farm. */
+const LAND_AFTER_MS = 900;
 
 export function CrateMoment(): ReactElement | null {
-  const path = usePathname();
   const progress = useSaveProgress();
   const getKit = useRunKitGetter();
-  const [opened, setOpened] = useState<{ readonly item: string } | null>(null);
-  const [later, setLater] = useState(false);
-  if (!WHERE.includes(path) || later) return null;
+  const reduced = useMotionPolicy() === "reduce";
+  const crate = useMapView((state) => state.crate);
+  const at = useMapView((state) => state.at);
+  const phase = useMapView((state) => state.phase);
+  const [item, setItem] = useState<string | null>(null);
+  const [sign, setSign] = useState(false);
   const pending = progress === null ? null : cratesState(progress.save, progress.registry).pending;
-  if (opened === null && pending === null) return null;
+  const here = at === "home-farm" && phase === "here";
+  useEffect(() => {
+    if (!here || pending === null || crate.stage !== "none" || item !== null) return undefined;
+    const timer = setTimeout(() => useMapView.getState().crateLand(), reduced ? 0 : LAND_AFTER_MS);
+    return () => clearTimeout(timer);
+  }, [here, pending, crate.stage, item, reduced]);
+  useEffect(() => {
+    if (crate.stage !== "opening") return undefined;
+    const timer = setTimeout(() => setSign(true), reduced ? 0 : SIGN_AFTER_MS);
+    return () => clearTimeout(timer);
+  }, [crate.stage, reduced]);
+  // The crate leaves with the map's page.
+  useEffect(() => () => useMapView.getState().crateGo(), []);
   const open = (): void => {
     const kit = getKit();
-    let item: string | null = null;
+    let got: string | null = null;
     kit.saveStore.update((save) => {
       const result = openCrate(save, kit.registry, Date.now());
       if (!result.ok) return save;
-      item = result.value.item;
+      got = result.value.item;
       return result.value.save;
     });
-    if (item !== null) setOpened({ item });
+    if (got === null) return;
+    setItem(got);
+    useMapView.getState().crateOpen(got);
   };
-  return (
-    <div className={`${kitFontVariable} ${styles.layer}`} role="region" aria-label={CRATE_COPY.landed} data-crate={opened === null ? "closed" : "open"}>
-      {opened === null ? (
-        <button type="button" className={styles.crate} onClick={open} aria-label={`${CRATE_COPY.landed} ${CRATE_COPY.open}`}>
-          <span className={styles.lid} />
-          <span className={styles.slats} />
-          <span className={styles.dust} aria-hidden="true"><i /><i /><i /><i /></span>
-        </button>
-      ) : (
-        <div className={styles.card}>
-          <span className={styles.gift} aria-hidden="true" />
+  const close = (): void => {
+    setSign(false);
+    setItem(null);
+    useMapView.getState().crateGo();
+  };
+  if (crate.stage === "wait" && crate.spot !== null) {
+    return (
+      <div className={`${kitFontVariable} ${styles.layer}`} data-crate="closed">
+        <button type="button" className={styles.spot} style={{ left: crate.spot.x, top: crate.spot.y }} onClick={open} aria-label={`${CRATE_COPY.landed} ${CRATE_COPY.open}`} />
+      </div>
+    );
+  }
+  if (sign && item !== null) {
+    return (
+      <div className={`${kitFontVariable} ${styles.layer}`} role="region" aria-label={CRATE_COPY.landed} data-crate="open">
+        <div className={styles.sign}>
           <p className={styles.line}>{CRATE_COPY.landed}</p>
-          <p className={styles.line} data-crate-inside="">{CRATE_COPY.inside(decorationName(opened.item))}</p>
-          <button type="button" className={styles.later} onClick={() => setLater(true)}>{CRATE_COPY.later}</button>
+          <p className={styles.line} data-crate-inside="">{CRATE_COPY.inside(decorationName(item))}</p>
+          <div className={styles.buttons}>
+            <Link href={`/shop?place=${item}`} className={styles.put} onClick={close}>{CRATE_COPY.put}</Link>
+            <button type="button" className={styles.later} onClick={close}>{CRATE_COPY.later}</button>
+          </div>
         </div>
-      )}
-    </div>
-  );
+      </div>
+    );
+  }
+  return null;
 }

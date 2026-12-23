@@ -54,6 +54,7 @@ export const KIT_COPY = {
   // SAMPLE: bottom left
   tour: "Tour",
   resetView: "Reset view",
+  javaWords: "Java words",
   help: "Drag to look around · Scroll to zoom · Double-click to fly",
   // DRAFT: accessible names and the dash reading
   levelGroup: "Level and experience",

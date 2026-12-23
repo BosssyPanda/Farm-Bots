@@ -2,6 +2,7 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { ExtrasNote } from "@/components/screens/kit/ResultsExtrasView";
+import { ViewControls } from "@/components/screens/kit/ViewControls";
 import { WordsHost } from "@/components/screens/kitIsland/WordsHost";
 import { setSingleKeys } from "@/lib/stores/settings";
 import { useWords } from "@/lib/stores/words";
@@ -23,6 +24,21 @@ describe("the way into the Java words on an island", () => {
     act(() => setSingleKeys(true));
     fireEvent.keyDown(window, { key: "?" });
     expect(useWords.getState().open).toBe(true);
+  });
+});
+
+describe("the sign for the Java words", () => {
+  it("stands beside Reset view, only on a page that has the paper, and opens and closes it", () => {
+    const view = <ViewControls onTour={() => undefined} onReset={() => undefined} />;
+    const { rerender } = render(view);
+    expect(screen.queryByRole("button", { name: "Java words" })).toBeNull();
+    rerender(<>{view}<WordsHost /></>);
+    const sign = screen.getByRole("button", { name: "Java words" });
+    expect(sign.previousElementSibling?.textContent).toBe("Reset view");
+    fireEvent.click(sign);
+    expect(useWords.getState().open).toBe(true);
+    fireEvent.click(sign);
+    expect(useWords.getState().open).toBe(false);
   });
 });
 

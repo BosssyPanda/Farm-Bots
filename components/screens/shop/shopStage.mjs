@@ -114,8 +114,8 @@ export async function createShopStage(canvas, { reduced = false } = {}) {
     bossy.update(dt, t);
     if (item) item.update?.(dt, t);
     spin = reduced ? 0.35 : Math.sin(t * 0.5) * 0.5 + 0.3;
-    // Beside a decoration Bossy looks at it (toward the middle of the base) and the thing turns only a little.
-    holder.rotation.y = itemId !== null ? 2.3 + (reduced ? 0 : Math.sin(t * 0.5) * 0.12) : spin;
+    // Beside a decoration Bossy stands in three-quarter view: his face to the camera, turned a little toward the thing.
+    holder.rotation.y = itemId !== null ? 0.7 + (reduced ? 0 : Math.sin(t * 0.5) * 0.08) : spin;
     if (item) item.root.rotation.y = reduced ? 0 : Math.sin(t * 0.5) * 0.35;
     let lift = 0;
     if (hopAt >= 0) {

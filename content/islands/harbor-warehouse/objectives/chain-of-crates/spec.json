@@ -1,7 +1,7 @@
 {
   "id": "chain-of-crates",
   "title": "Chain of Crates",
-  "goal": "Add, remove and find crates in a linked list.",
+  "goal": "Take a crate out of a linked list: you write remove.",
   "ib": {
     "primary": "B4.1.2",
     "subskills": ["link nodes with next references", "walk a chain to its end or to a value", "unlink a node, including the first", "compare a linked list with an array"]
@@ -16,9 +16,9 @@
   "roots": [],
   "readOnly": ["Strategy.java", "Node.java"],
   "hints": [
-    "A chain is known by its first node, called the head, and an empty chain is null. Each Node holds a value and a next link to the node after it. Every Chain method gets the head and returns a head. Think about which operations can change the head: adding in front, and removing the first node.",
-    "addFirst: make a node, point its next at the old head and return the new node. addLast: when head is null return the new node; otherwise walk with a current node until current.next is null, link the new node there and return head. indexOf: walk the nodes and count the steps. remove: walk with current and keep a previous node one step behind. When current holds the value, link previous.next past it, or return current.next when it was the head.",
-    "public Node remove(Node head, int value) {\n    Node previous = null;\n    Node current = head;\n    while (current != null) {\n        if (current.value == value) {\n            if (previous == null) {\n                return ________;\n            }\n            previous.next = ________;\n            return head;\n        }\n        previous = current;\n        current = current.next;\n    }\n    return head;\n}"
+    "Chain.java already holds addFirst, addLast and indexOf. You write the missing lines inside the while loop of remove. Type first an if that asks whether current.value is the value to remove.",
+    "Inside that if there are 2 cases. When previous is null, current is the head, so return current.next. Otherwise make previous skip current with previous.next = current.next; and then return head.",
+    "if (current.value == ________) {\n    if (previous == ________) {\n        return current.________;\n    }\n    previous.next = current.________;\n    return head;\n}"
   ],
   "starter": { "fails": "chain-right" },
   "fakes": []

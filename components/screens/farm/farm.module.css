@@ -109,6 +109,8 @@
   flex-direction: column;
   gap: 10px;
   padding: 12px 14px 14px;
+  background: #faf4e6;
+  min-height: 100%;
   color: #2b1d14;
   font: 500 15px/1.4 var(--font-fredoka), "Fredoka", ui-rounded, system-ui, sans-serif;
 }

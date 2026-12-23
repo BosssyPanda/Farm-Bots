@@ -321,7 +321,7 @@ export function FarmScreen(): ReactElement {
     onReach: requestMonaco,
     paperKey: SCOPE,
     resultTick: state.response === null ? 0 : 1,
-    foot: tab === "guide" ? null : below,
+    foot: tab === "guide" ? <span /> : below,
     editor: tab === "guide" ? (
       <FarmGuide pages={pages} openId={guideId} onOpen={showPage} fresh={fresh} closed={closed} />
     ) : (

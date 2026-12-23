@@ -44,7 +44,7 @@ import { useSameRuns } from "@/lib/ui/sameRuns";
 import { useHelpTick, useStuck } from "@/lib/ui/useStuck";
 import { useWords } from "@/lib/stores/words";
 import { useFlyIn } from "@/lib/stores/flyIn";
-import { maxHintFor } from "@/lib/client/stepSession";
+import { maxHintFor } from "@/lib/client/hintLevels";
 import { useClipboardFold } from "@/lib/ui/kit/useClipboardFold";
 import { keepStepId, placeMemory, stepIdOf } from "@/lib/ui/kit/place";
 import { useScreenKeys } from "@/lib/ui/kit/useScreenKeys";

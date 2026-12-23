@@ -24,10 +24,11 @@
 import { breakRow, rightFirstTry, rightLate } from "@/lib/stores/rightRow";
 import { completeStep } from "@/lib/game/steps";
 import type { RunController, RunResponseV2, RunSubmissionV2, SourceFileV2, Wrapper } from "@/lib/runner/contract";
+import { hintLevelFor, maxHintFor, type ServerStepKind } from "./hintLevels";
 import type { SaveStore } from "./saveStore";
 
-/** The kinds that run on the server. */
-export type ServerStepKind = "tweak" | "fix" | "write";
+export { hintLevelFor, maxHintFor, type ServerStepKind } from "./hintLevels";
+
 
 /** The step a run is for: the id and kind from the generated step body, and its wrapper. */
 export interface StepRef {
@@ -93,12 +94,6 @@ export interface StepSessionOptions {
 const SHOW_ME_AFTER = 2;
 /** This many runs in a row that never ran the program earn one assist. */
 export const ASSIST_AFTER = 3;
-const MAX_HINT = { tweak: 1, fix: 3, write: 3 } as const;
-
-/** The most hints a step of this kind can show. */
-export function maxHintFor(kind: ServerStepKind): number {
-  return MAX_HINT[kind];
-}
 
 interface Tries {
   wrongRuns: number;
@@ -129,12 +124,6 @@ export function isWrongRun(response: RunResponseV2): boolean {
 /** Whether a reply was the player's own text stopping before the program ran: a compile error or a refused edit. */
 export function isStuckRun(response: RunResponseV2): boolean {
   return response.status === "compile_error" || response.status === "gate_error";
-}
-
-/** Hints shown after this many wrong runs (assists count as wrong runs here). */
-export function hintLevelFor(kind: ServerStepKind, wrongRuns: number): number {
-  const earned = kind === "tweak" ? wrongRuns - 1 : wrongRuns;
-  return Math.max(0, Math.min(MAX_HINT[kind], earned));
 }
 
 export function createStepSession(deps: StepSessionOptions): StepSession {
@@ -276,7 +265,7 @@ export function createStepSession(deps: StepSessionOptions): StepSession {
     const entry = triesOf(step.id);
     for (let guard = 0; guard < 4; guard += 1) {
       const now = view(step);
-      if (want === "hint" ? now.hintLevel > before.hintLevel || now.hintLevel >= MAX_HINT[step.kind] : now.canShowMe) break;
+      if (want === "hint" ? now.hintLevel > before.hintLevel || now.hintLevel >= maxHintFor(step.kind) : now.canShowMe) break;
       entry.assists += 1;
     }
     notify();

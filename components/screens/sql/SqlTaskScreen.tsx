@@ -27,7 +27,7 @@ import { useSuggestSource } from "@/lib/editor/useSuggestSource";
 import { requestMonaco } from "@/lib/editor/monacoLoad";
 import { bumpSameRun, useSameRuns } from "@/lib/ui/sameRuns";
 import { SAME_CODE_LINE, withShowMeLine, type ShowMeProgress } from "@/lib/client/runNote";
-import { hintLevelFor, maxHintFor, type ServerStepKind } from "@/lib/client/stepSession";
+import { hintLevelFor, maxHintFor, type ServerStepKind } from "@/lib/client/hintLevels";
 import { unlockSolution } from "@/lib/game/progress";
 import { act as saveAct } from "@/lib/ui/run/runKit";
 import { useWords } from "@/lib/stores/words";

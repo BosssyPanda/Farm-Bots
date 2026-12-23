@@ -20,11 +20,14 @@ import farmbots.step.StepSpec;
 import farmbots.verify.FeatureSet;
 import farmbots.verify.Gate;
 import farmbots.verify.PlayerCompiler;
+import farmbots.verify.Repairer;
+import farmbots.verify.SourceFile;
 import java.io.PrintStream;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Function;
 
 /**
@@ -68,6 +71,8 @@ public final class DrillCommand extends EngineCommand {
     /** Whether the running harness is the reference's. */
     private volatile boolean referencing;
     private volatile Visible visible;
+    /** The step being run: autocorrect's given code and edit rule come from it. */
+    private volatile StepDef stepDef;
 
     /** steps maps a step id to its JSON (StepIndex.json), null for an unknown id; no feature registry. */
     public DrillCommand(Clock clock, JvmStart jvmStart, EnvelopeSink sink, PrintStream errors, Halter halter, long deadlineMillis,
@@ -97,6 +102,7 @@ public final class DrillCommand extends EngineCommand {
         } catch (StepError e) {
             return infra(ENGINE_CODE, "the step cannot be run: " + e.getMessage());
         }
+        stepDef = def;
         if (parsed.wrapper() != def.wrapper() || !Splice.sameFiles(def, parsed.files())) {
             return infra(REQUEST_CODE, "the request's wrapper or files are not this step's");
         }
@@ -120,7 +126,7 @@ public final class DrillCommand extends EngineCommand {
         Harness mine;
         try {
             goal = new Harness(recording, reference, new OutputCap(REFERENCE_STDOUT_BYTES), clock(), seed, REFERENCE_HASH, Limits.CASE_DEADLINE_MILLIS);
-            mine = new Harness(StepSpec.comparing(recording), player, output(), clock(), seed, Hashes.codeHash(parsed.wrapper(), parsed.files()),
+            mine = new Harness(StepSpec.comparing(recording), player, output(), clock(), seed, Hashes.codeHash(parsed.wrapper(), files(parsed)),
                     Limits.CASE_DEADLINE_MILLIS);
         } catch (SpecError | StepError e) {
             return infra(ENGINE_CODE, "the step cannot be run: " + e.getMessage());
@@ -138,6 +144,27 @@ public final class DrillCommand extends EngineCommand {
         } catch (SpecError | StepError e) {
             return infra(ENGINE_CODE, "the step cannot judge the program: " + e.getMessage());
         }
+    }
+
+    /**
+     * The step's scaffold is the given code, never touched; after a repair the step's own edit rule runs again on the repaired
+     * files (Splice), and a Tweak never asks between two words when one of them is the word that stood there before.
+     */
+    @Override
+    Repairer.Context repairContext(RunRequest parsed) {
+        StepDef def = stepDef;
+        if (def == null) {
+            return Repairer.Context.NONE;
+        }
+        Map<String, String> given = new java.util.HashMap<>();
+        for (SourceFile file : def.scaffold()) {
+            given.put(file.name(), file.content());
+        }
+        Set<String> avoid = new java.util.HashSet<>();
+        if (def.region() != null && StepDef.Region.TOKEN.equals(def.region().kind())) {
+            avoid.add(def.region().given().trim());
+        }
+        return new Repairer.Context(given, files -> Splice.check(def, files).isEmpty(), avoid);
     }
 
     /** The reference's recording, then the player's visible run and judged cases; on the main thread, after the rehearsal and the marker. */

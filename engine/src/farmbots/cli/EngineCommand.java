@@ -12,6 +12,8 @@ import farmbots.core.Status;
 import farmbots.core.Watchdog;
 import farmbots.verify.Gate;
 import farmbots.verify.PlayerCompiler;
+import farmbots.verify.Repairer;
+import farmbots.verify.SourceFile;
 import java.io.IOException;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
@@ -65,6 +67,9 @@ public abstract sealed class EngineCommand permits RunCommand, DrillCommand, Far
     private volatile long startNanos = START_UNKNOWN;
     private volatile String engineHash;
     private volatile RunRequest request;
+    /** Autocorrect's reply fields for this run (Repairer.Result.json()), or null; set by compile. */
+    private volatile String repairJson;
+    private volatile List<SourceFile> repairedFiles;
 
     /**
      * mode is the subcommand (the request's mode must match it); jvmStart anchors the deadline (Main: the
@@ -134,12 +139,37 @@ public abstract sealed class EngineCommand permits RunCommand, DrillCommand, Far
 
     /** Compiles the request's files through gate; a compiler crash also goes to stderr as one line for developers (B7). */
     final PlayerCompiler.Compilation compile(RunRequest parsed, Gate gate) {
-        PlayerCompiler.Compilation compilation = new PlayerCompiler().compile(parsed.wrapper(), parsed.files(), gate);
+        PlayerCompiler compiler = new PlayerCompiler();
+        PlayerCompiler.Compilation compilation = compiler.compile(parsed.wrapper(), parsed.files(), gate);
         if (compilation.crashDetail() != null) {
             // The player's diagnostic is a plain sentence; the detail is for developers, as one stderr line.
             errors.println("farmbots: the compiler crashed: " + oneLine(compilation.crashDetail()));
         }
+        if (compilation.status() == Status.COMPILE_ERROR) {
+            // Autocorrect, before the marker line: it never uses the player's time. All or nothing: a repair stands only when
+            // the whole repaired text compiles and passes the Gate (and the step's own edit rule, see repairContext).
+            Repairer.Result repaired = Repairer.repair(parsed.wrapper(), parsed.files(), compilation,
+                    files -> compiler.compile(parsed.wrapper(), files, gate), repairContext(parsed));
+            if (repaired != null) {
+                repairJson = repaired.json();
+                if (repaired.ask() == null) {
+                    repairedFiles = repaired.files();
+                    return repaired.compilation();
+                }
+            }
+        }
         return compilation;
+    }
+
+    /** What autocorrect may not touch (the code the player got) and the step's edit rule; none by default (a free-plot run). */
+    Repairer.Context repairContext(RunRequest parsed) {
+        return Repairer.Context.NONE;
+    }
+
+    /** The files the run uses: the player's, or autocorrect's repair of them once compile has made one. */
+    final List<SourceFile> files(RunRequest parsed) {
+        List<SourceFile> repaired = repairedFiles;
+        return repaired == null ? parsed.files() : repaired;
     }
 
     /**
@@ -180,14 +210,14 @@ public abstract sealed class EngineCommand permits RunCommand, DrillCommand, Far
      * run whose visible run had already ended other than ok (RunCommand). The request must have been read.
      */
     final Envelope finished(Status status, List<Diagnostic> diagnostics, Envelope.RunPart run, String verdict) {
-        return new Envelope(status, request.runId(), request.objectiveId(), diagnostics, run, verdict, engineHash, elapsedMillis());
+        return new Envelope(status, request.runId(), request.objectiveId(), diagnostics, run, verdict, engineHash, elapsedMillis(), repairJson);
     }
 
     /** A time_limit envelope for {@link #timeLimit()}: the request's ids once it was read, else null. */
     final Envelope timedOut(List<Diagnostic> diagnostics, Envelope.RunPart run, String verdict) {
         RunRequest parsed = request;
         return new Envelope(Status.TIME_LIMIT, parsed == null ? null : parsed.runId(), parsed == null ? null : parsed.objectiveId(), diagnostics,
-                run, verdict, engineHash, elapsedMillis());
+                run, verdict, engineHash, elapsedMillis(), repairJson);
     }
 
     /** infra_error never echoes request values: runId and objectiveId are null. */

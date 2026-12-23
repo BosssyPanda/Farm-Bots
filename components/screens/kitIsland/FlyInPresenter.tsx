@@ -14,6 +14,8 @@ import { useFlyIn, type FlySign } from "@/lib/stores/flyIn";
 import { useRunKitGetter } from "@/lib/ui/run/runKitContext";
 
 const FOLD_CSS = '[data-fly-in-moment] :is([data-kit-part="card"],[data-kit-part="run"],[data-kit-part="objective"],[data-kit-part="question"],[data-kit-part="results"],[data-kit-part="printout"],[data-kit-part="board"],[data-kit-part="sky"],[data-kit-part="sound"],[data-kit-part="crops"],[data-kit-part="coins"],[data-kit-part="level"],[data-kit-part="tour"],[data-kit-part="reset"],[data-kit-part="help"],[data-kit-part="words"],[data-kit-part="cardTab"],[data-step-button-wrap]){opacity:0!important;visibility:hidden!important;transition:opacity .4s ease,visibility 0s .4s!important;pointer-events:none!important}';
+/** The page lets clicks through to the 3D world; whatever is to be clicked says so itself. */
+const CLICKABLE = { pointerEvents: "auto" } as const;
 const SR_ONLY = { position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap" } as const;
 
 function flySignOf(items: ReadonlyArray<FlyInItem>): FlySign | null {
@@ -93,7 +95,7 @@ export default function FlyInPresenter({ pending }: { readonly pending: Readonly
   );
   if (webgl === false) {
     return (
-      <div role="dialog" aria-label={sign.headline} style={{ position: "fixed", inset: 0, zIndex: 400, display: "grid", placeItems: "center", background: "rgba(43,29,20,0.35)" }}>
+      <div role="dialog" aria-label={sign.headline} style={{ position: "fixed", inset: 0, zIndex: 400, display: "grid", placeItems: "center", background: "rgba(43,29,20,0.35)", ...CLICKABLE }}>
         <div style={{ background: "#faf4e6", border: "4px solid #6b4528", borderRadius: 10, padding: "20px 28px", maxWidth: 420, textAlign: "center", boxShadow: "0 8px 0 rgba(43,29,20,0.3)", fontFamily: "inherit" }}>
           {words}
           <button ref={button} type="button" onClick={close} style={{ marginTop: 12, padding: "8px 22px", border: "3px solid #6b4528", borderRadius: 8, background: "#f4c95d", fontWeight: 700, cursor: "pointer" }}>
@@ -107,7 +109,7 @@ export default function FlyInPresenter({ pending }: { readonly pending: Readonly
     <div role="dialog" aria-label={sign.headline} data-fly-in={phase}>
       <style>{FOLD_CSS}</style>
       <div style={SR_ONLY}>{words}</div>
-      <button ref={button} type="button" aria-label="Close" onClick={close} style={{ position: "fixed", inset: 0, zIndex: 300, opacity: 0, cursor: "pointer", border: 0, background: "transparent" }} />
+      <button ref={button} type="button" aria-label="Close" onClick={close} style={{ position: "fixed", inset: 0, zIndex: 300, opacity: 0, cursor: "pointer", border: 0, background: "transparent", ...CLICKABLE }} />
     </div>
   );
 }

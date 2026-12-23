@@ -329,6 +329,15 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
     [getKit, step.id, step.kind],
   );
 
+  /** The test-out button on the lesson's first card: straight to the challenge. Passing it marks the lesson done by test (lib/game/progress.ts, 0 XP for the steps). */
+  const onKnowIt = useCallback((): void => {
+    getKit().saveStore.update((save) => {
+      const result = setCurrentStep(save, null, Date.now());
+      return result.ok ? result.value : save;
+    });
+    onChallenge();
+  }, [getKit, onChallenge]);
+
   const advance = useCallback((): void => {
     if (last) {
       getKit().saveStore.update((save) => {
@@ -639,7 +648,7 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
         : sheet === "own" && stepCard !== null
           ? { title: stepCard.title, tabs: false, body: <ExplainSheet card={stepCard} /> }
           : sheet === "card" && card !== null
-          ? { title: card.title, tabs: cardHasTabs(card.topic, null), body: <ExplainCardBody card={card} /> }
+          ? { title: card.title, tabs: cardHasTabs(card.topic, null), body: <ExplainCardBody card={card} onKnowIt={index === 0 ? onKnowIt : null} /> }
           : null,
   };
 

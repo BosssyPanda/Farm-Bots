@@ -46,6 +46,9 @@ export interface MapViewState {
   readonly setClosed: (ids: ReadonlyArray<IslandId>) => void;
   /** The 3D map: the island is drawn and the camera has settled on it. */
   readonly arrived: () => void;
+  /** An island has just opened on the chain: Bossy cheers there once the map is standing on it (the director reads `cheer.n`). */
+  readonly cheer: { readonly id: IslandId | null; readonly n: number };
+  readonly cheerOn: (id: IslandId) => void;
 }
 
 const wayTo = (order: ReadonlyArray<IslandId>, from: IslandId, to: IslandId): MapWay => (order.indexOf(to) < order.indexOf(from) ? -1 : 1);
@@ -64,6 +67,8 @@ export const useMapView = create<MapViewState>()((set, get) => ({
   wish: null,
   flight: 2,
   closed: [],
+  cheer: { id: null, n: 0 },
+  cheerOn: (id) => set((state) => ({ cheer: { id, n: state.cheer.n + 1 } })),
   open: (order, start) => {
     if (!order.includes(start)) throw new RangeError(`the map has no island "${start}"`);
     const { at, to } = get();

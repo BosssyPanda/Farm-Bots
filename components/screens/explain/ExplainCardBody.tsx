@@ -25,6 +25,8 @@ type Tab = "own" | "sheet" | "lesson" | "task";
 export interface ExplainCardBodyProps {
   readonly card: ExplainCard;
   readonly onAllSteps?: (() => void) | null;
+  /** A lesson's first card: the test-out button (ExplainSheet); omitted: none. */
+  readonly onKnowIt?: (() => void) | null;
   /** In a challenge: its objective id, for the "Full task" tab; null in a lesson step. */
   readonly taskId?: string | null;
   /** In a challenge: its own "New code" card, the first tab (the card opens on it); null or omitted: none. */
@@ -91,7 +93,7 @@ function Paper({ id, labelledBy, height, title, chip, loaded, retry }: { readonl
   );
 }
 
-export function ExplainCardBody({ card, onAllSteps = null, taskId = null, own = null }: ExplainCardBodyProps): ReactElement {
+export function ExplainCardBody({ card, onAllSteps = null, onKnowIt = null, taskId = null, own = null }: ExplainCardBodyProps): ReactElement {
   const head = useSheetHead();
   const lessonOn = hasText("lessons", card.topic);
   const taskOn = taskId !== null && hasText("tasks", taskId);
@@ -129,7 +131,7 @@ export function ExplainCardBody({ card, onAllSteps = null, taskId = null, own = 
     choose(next.id);
     event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[to]?.focus();
   };
-  if (!lessonOn && !taskOn && own === null) return <ExplainSheet card={card} onAllSteps={onAllSteps} />;
+  if (!lessonOn && !taskOn && own === null) return <ExplainSheet card={card} onAllSteps={onAllSteps} onKnowIt={onKnowIt} />;
   const list =
     head === null
       ? null
@@ -164,7 +166,7 @@ export function ExplainCardBody({ card, onAllSteps = null, taskId = null, own = 
         </div>
       )}
       <div ref={sheetBox} id={`${base}-panel-sheet`} role="tabpanel" aria-labelledby={`${base}-sheet`} hidden={tab !== "sheet"}>
-        <ExplainSheet card={card} onAllSteps={onAllSteps} />
+        <ExplainSheet card={card} onAllSteps={onAllSteps} onKnowIt={onKnowIt} />
       </div>
       {tab === "lesson" && <Paper id={`${base}-panel-lesson`} labelledBy={`${base}-lesson`} height={height} title={card.title} chip={card.topic} loaded={lesson.loaded} retry={lesson.retry} />}
       {tab === "task" && <Paper id={`${base}-panel-task`} labelledBy={`${base}-task`} height={height} title={card.title} chip={null} loaded={task.loaded} retry={task.retry} />}

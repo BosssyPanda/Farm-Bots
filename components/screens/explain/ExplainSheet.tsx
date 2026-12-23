@@ -49,9 +49,11 @@ export interface ExplainSheetProps {
   readonly card: ExplainCard;
   /** Challenge only: the small "All steps" button at the foot of the sheet; null or omitted: none. */
   readonly onAllSteps?: (() => void) | null;
+  /** A lesson's first card only: the test-out button, straight to the lesson's challenge; null or omitted: none. */
+  readonly onKnowIt?: (() => void) | null;
 }
 
-export function ExplainSheet({ card, onAllSteps = null }: ExplainSheetProps): ReactElement {
+export function ExplainSheet({ card, onAllSteps = null, onKnowIt = null }: ExplainSheetProps): ReactElement {
   const root = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
   const probe = useRef<HTMLSpanElement>(null);
@@ -232,6 +234,14 @@ export function ExplainSheet({ card, onAllSteps = null }: ExplainSheetProps): Re
             </div>
           );
         })}
+        {onKnowIt !== null && (
+          <div className={styles.knowIt}>
+            <button type="button" className={styles.allSteps} data-know-it="" onClick={onKnowIt}>
+              {KIT_COPY.knowIt}
+            </button>
+            <p className={styles.knowItNote}>{KIT_COPY.knowItNote}</p>
+          </div>
+        )}
         {onAllSteps !== null && (
           <div className={styles.foot}>
             <button type="button" className={styles.allSteps} onClick={onAllSteps}>

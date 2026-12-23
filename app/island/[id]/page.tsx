@@ -14,7 +14,9 @@ import { islandPageTitle } from "@/components/screens/island/copy";
 import { IslandScreen } from "@/components/screens/island/IslandScreen";
 import { islandFromParams, type IslandParams } from "@/components/screens/island/route";
 import { KitIslandPage } from "@/components/screens/kitIsland/KitIslandPage";
-import { ISLAND_IDS } from "@/components/world/islands/registry";
+import { ChainGate } from "@/components/screens/island/ChainGate";
+import { ChainNote } from "@/components/screens/island/ChainNote";
+import { ISLAND_IDS, listIslands } from "@/components/world/islands/registry";
 import type { IslandId } from "@/fixtures/engine/first-pass/types";
 import { isComingSoon } from "@/lib/ui/availability";
 import { challengeParamOf, stepParamOf } from "@/lib/ui/kit/challengeParam";
@@ -22,7 +24,7 @@ import { islandAnswers } from "@/lib/ui/islandAnswers";
 import { islandCards } from "@/lib/ui/islandCards";
 import { islandLessons } from "@/lib/ui/islandLessons";
 import { islandSql } from "@/lib/ui/sqlLessons";
-import { openIslandIds } from "@/lib/ui/openIslands";
+import { chainOn, openIslandIds } from "@/lib/ui/openIslands";
 
 interface IslandPageProps {
   readonly params: IslandParams;
@@ -50,7 +52,15 @@ export default async function IslandPage({ params, searchParams }: IslandPagePro
     // The island's database topics (Archive Tower) join its lessons and challenges, in the order the content tool writes.
     const sql = await islandSql(island.id);
     const lessons = { ...(await islandLessons(island.id)), ...sql.lessons };
-    return <KitIslandPage island={island} kitKind="live" lessons={lessons} cards={await islandCards(island.id)} answers={await islandAnswers(island.id)} sqlChallenges={sql.challenges} challengeParam={challengeParamOf(await searchParams)} stepParam={stepParamOf(await searchParams)} />;
+    const page = <KitIslandPage island={island} kitKind="live" lessons={lessons} cards={await islandCards(island.id)} answers={await islandAnswers(island.id)} sqlChallenges={sql.challenges} challengeParam={challengeParamOf(await searchParams)} stepParam={stepParamOf(await searchParams)} />;
+    // The public site: an island after the first opens by the chain, so the page waits for the save (ChainGate).
+    const before = listIslands()[listIslands().findIndex((entry) => entry.id === island.id) - 1];
+    if (!chainOn() || before === undefined) return page;
+    return (
+      <ChainGate islandId={island.id} closed={<ComingSoonView island={island} note={<ChainNote islandId={island.id} previousName={before.name} />} />}>
+        {page}
+      </ChainGate>
+    );
   }
   return <IslandScreen island={island} />;
 }

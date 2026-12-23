@@ -82,6 +82,9 @@ export const KIT_COPY = {
   lesson: "Lesson",
   /** APPROVED (founder, 2026-12-22, picks of the "Bossy explains" card): the small button on the card, during a challenge, that opens the whole lesson. */
   allSteps: "All steps",
+  /** PROPOSAL (not founder-approved yet): the test-out button on a lesson's first card and the line under it. */
+  knowIt: "I know this already",
+  knowItNote: "Pass the challenge and this lesson is done.",
   /** DRAFT: the plank's word while a Predict pick or Fill blanks wait to be checked. */
   check: "Check",
   /** DRAFT: the small button beside the walk's pegs that goes to the step before. */

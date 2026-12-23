@@ -10,7 +10,7 @@ A concept's lesson is a walk of steps. Three kinds run on the server in the sand
 
 | Kind | The player edits | Hints |
 |---|---|---|
-| tweak | one highlighted token (a name, a number or one sign) | 1 |
+| tweak | one highlighted token (a name, a number or one sign; any one run of sign characters such as `=>` counts as one sign, and `- 1` as one number, so javac answers what is typed) | 1 |
 | fix | any part of a program that has one planted bug | 3 |
 | write | one line, or a block of at most 3 code lines, where a comment sits | 3 |
 

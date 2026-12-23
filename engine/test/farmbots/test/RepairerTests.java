@@ -124,6 +124,35 @@ final class RepairerTests {
             check(result == null, "no repair");
             check(millis < 6000, "took " + millis + " ms");
         });
+        kit.test("repairer: of 2 known names the one with the fewest changes: packTimes is packTime, not pickTime; a plural alone is still not guessed", () -> {
+            String names = "int packTime = 2;\nint pickTime = 3;\nint total = packTime + pickTime;\n";
+            equal(names + "int all = packTime + packTime;", fixed(names + "int all = packTime + packTimes;"));
+            equal(names + "int all = packTime + packTime;", fixed(names + "int all = packTime + packtimes;"));
+            equal(names + "int all = pickTime + pickTime;", fixed(names + "int all = pickTime + pickTim;"));
+            untouched("int stage = 2;\nint total = stage + stages;");
+        });
+        kit.test("repairer: a name is never repaired into the method its line stands in, and one in another method still is", () -> {
+            String own = "public class Strategy {\n    public boolean xnor(boolean a, boolean b) {\n        return !xor(a, b);\n    }\n}\n";
+            List<SourceFile> files = List.of(new SourceFile("Strategy.java", own));
+            PlayerCompiler.Compilation first = COMPILER.compile(Wrapper.NONE, files, Gates.STANDARD);
+            check(!first.ok(), "the typed text must not compile");
+            check(Repairer.repair(Wrapper.NONE, files, first, f -> COMPILER.compile(Wrapper.NONE, f, Gates.STANDARD), Repairer.Context.NONE) == null,
+                    "xor is not made into xnor inside xnor");
+            String other = "public class Strategy {\n    public boolean xnor(boolean a, boolean b) {\n        return a == b;\n    }\n"
+                    + "    public boolean check(boolean a, boolean b) {\n        return !xnro(a, b);\n    }\n}\n";
+            List<SourceFile> otherFiles = List.of(new SourceFile("Strategy.java", other));
+            PlayerCompiler.Compilation otherFirst = COMPILER.compile(Wrapper.NONE, otherFiles, Gates.STANDARD);
+            Repairer.Result result = Repairer.repair(Wrapper.NONE, otherFiles, otherFirst, f -> COMPILER.compile(Wrapper.NONE, f, Gates.STANDARD), Repairer.Context.NONE);
+            check(result != null && result.ask() == null && result.files().get(0).content().contains("return !xnor(a, b);"), "xnro in check is xnor");
+        });
+        kit.test("repairer: integer written as a type is int, not Integer", () -> {
+            equal("int count = 0;\ncount = count + 1;", fixed("integer count = 0;\ncount = count + 1;"));
+            equal("int[] prices = new int[3];", fixed("integer[] prices = new int[3];"));
+            List<SourceFile> files = List.of(new SourceFile("Strategy.java", "public class Strategy {\n    public integer getTurns() {\n        return 3;\n    }\n}\n"));
+            PlayerCompiler.Compilation first = COMPILER.compile(Wrapper.NONE, files, Gates.STANDARD);
+            Repairer.Result result = Repairer.repair(Wrapper.NONE, files, first, f -> COMPILER.compile(Wrapper.NONE, f, Gates.STANDARD), Repairer.Context.NONE);
+            check(result != null && result.ask() == null && result.files().get(0).content().contains("public int getTurns()"), "a method head: int");
+        });
         kit.test("repairer: the reply fields are JSON members", () -> {
             Repairer.Result result = repair("drone.movEast();", Repairer.Context.NONE);
             equal("\"fixes\":[{\"file\":\"Strategy.java\",\"line\":1,\"col\":7,\"endCol\":15,\"from\":\"movEast\",\"to\":\"moveEast\"}],"

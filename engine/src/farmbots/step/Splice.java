@@ -19,8 +19,11 @@ public final class Splice {
     public static final String ONE_TOKEN = "step-one-token";
     public static final String TOO_LONG = "step-too-long";
 
-    /** One single Java token: a name, a number or one sign (mirrors scripts/content/steps.mjs isSingleToken). */
-    private static final Pattern SINGLE_TOKEN = Pattern.compile("-?\\d+(\\.\\d+)?[LlDd]?|[A-Za-z_$][\\w$]*|==|!=|<=|>=|&&|\\|\\||[+\\-*/%<>!]");
+    /**
+     * One single token a Tweak may hold: a name, a number (a minus, spaces allowed, may stand before it) or one sign, which is any
+     * one run of sign characters such as =>, = or | (javac then says what it makes of it). Mirrors scripts/content/steps.mjs isSingleToken.
+     */
+    private static final Pattern SINGLE_TOKEN = Pattern.compile("(-\\s*)?\\d+(\\.\\d+)?[LlDd]?|[A-Za-z_$][\\w$]*|[+\\-*/%<>!=|&^~]+");
 
     private Splice() {
     }
@@ -38,9 +41,10 @@ public final class Splice {
         return true;
     }
 
-    /** Whether text, trimmed, is exactly one Java token. */
+    /** Whether text, trimmed, is exactly one token. A run of signs that starts a comment is more than a sign. */
     public static boolean isSingleToken(String text) {
-        return SINGLE_TOKEN.matcher(text.trim()).matches();
+        String token = text.trim();
+        return SINGLE_TOKEN.matcher(token).matches() && !token.contains("//") && !token.contains("/*");
     }
 
     /** Whether a source line holds no code: blank or comment-only. */

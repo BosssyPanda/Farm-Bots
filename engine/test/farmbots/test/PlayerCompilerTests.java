@@ -178,6 +178,27 @@ final class PlayerCompilerTests {
             System.out.println("  deep nesting: " + crash.code() + ": " + crash.message() + " (detail: " + detail + ")");
         });
 
+        kit.test("compiler: a catch without the } that closes its try, and a catch with no try, are compile errors at the catch's own line, never the nesting sentence", () -> {
+            String[] programs = {
+                "try {\n    drone.moveEast();\ncatch (Exception e) {\n    drone.moveWest();\n}\n",
+                "drone.moveEast();\ncatch (Exception e) {\n    drone.moveWest();\n}\n",
+                "try {\n    int n = Integer.parseInt(\"x\");\ncatch (NumberFormatException e) {\n    drone.moveWest();\n}\n",
+                "try {\n    drone.moveEast();\n}\ncatch (Exception e) {\n    drone.moveWest();\n}\ncatch (Exception e) {\n}\n",
+            };
+            int[] lines = {3, 2, 3, -1};
+            for (int i = 0; i < programs.length; i++) {
+                PlayerCompiler.Compilation compilation = body(compiler, programs[i]);
+                equal(Status.COMPILE_ERROR, compilation.status(), "status of program " + i);
+                Diagnostic error = compilation.diagnostics().get(0);
+                check(!error.code().equals("compiler.crash") && error.line() > 0, "program " + i + " gets a normal diagnostic: " + error.code() + " line " + error.line()
+                        + " (" + compilation.crashDetail() + ")");
+                if (lines[i] > 0) {
+                    equal(lines[i], error.line(), "program " + i + ": the line of the catch");
+                }
+                equal(null, compilation.crashDetail(), "program " + i + ": nothing crashed");
+            }
+        });
+
         kit.test("compiler: a parsed tree that matches no player file is an engine bug, not a player error", () -> {
             JavaCompiler javac = ToolProvider.getSystemJavaCompiler();
             JavaFileObject stray = new SimpleJavaFileObject(URI.create("string:///Stray.java"), JavaFileObject.Kind.SOURCE) {

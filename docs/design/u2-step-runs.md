@@ -183,7 +183,7 @@ No new fields, but one rule changes: today a drill envelope has `run: null` (`pa
 - `verdict`: `passed`, `checks` = `completes` (every case finished) then `matches-goal`, `seed`, `codeHash`, `ops`, `cases {passed, total: 3}`.
 - The `matches-goal` message is **written by the engine [L D3, Q1, Q4]**:
   - Tweak and Write: the R5 counterexample of the first failing mini-case, with the expected value (AGENTS §5.3 R5, STYLE.md §6): "Wrong result. For the 6 by 2 field your code left (3, 0) without wheat; the goal has wheat there." For Write this is the plain counterexample the brief asks for.
-  - Fix: the step's authored `symptom` (brief §3.1 Fix row: "Run shows the symptom again"), in the same "Wrong result. ..." category frame, never the expected state.
+  - Fix: the step's authored `symptom` (brief §3.1 Fix row: "Run shows the symptom again"), in the same "Wrong result. ..." category frame, never the expected state, and only while the player's program still does what the given program does on that case (same result, field, arguments, counts; the engine runs the given program on a 100 ms case deadline, only for a wrong run). Any other wrong program gets the counterexample, as a Write does.
 - `status` as for objectives. The step pass is `status === "ok" && verdict.passed`.
 
 ### 2.3 Statuses and the new diagnostics

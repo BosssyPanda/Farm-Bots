@@ -227,10 +227,11 @@ final class StepTests {
         });
 
         kit.test("splice: one token is a name, a number or a sign; code lines skip blanks and comments; files are the scaffold's by name", () -> {
-            for (String token : List.of("WHEAT", " wheat ", "_x", "$y", "12", "-3", "4.5", "9L", "2.5d", "==", "!=", "<=", ">=", "&&", "||", "+", "-", "*", "/", "%", "<", ">", "!")) {
+            for (String token : List.of("WHEAT", " wheat ", "_x", "$y", "12", "-3", "4.5", "9L", "2.5d", "==", "!=", "<=", ">=", "&&", "||", "+", "-", "*", "/", "%", "<", ">", "!",
+                    "=>", "=<", "=", "|", "&", "^", "--", "+=", "- 1", "-  2.5", "- 3L")) {
                 check(Splice.isSingleToken(token), token + " is one token");
             }
-            for (String text : List.of("", " ", "a b", "1 2", "a.b", "f()", "x;", "=", "a+", "--", "+-", "\"s\"", "3.", "1e5")) {
+            for (String text : List.of("", " ", "a b", "1 2", "a.b", "f()", "x;", "a+", "- a", "1 -", "// c", "/*", "+//", "=;", "\"s\"", "3.", "1e5")) {
                 check(!Splice.isSingleToken(text), "'" + text + "' is not one token");
             }
             equal(2, Splice.codeLines("a\n// b\n\n/* c */\n* d\n x\n"), "code lines");

@@ -147,6 +147,50 @@ final class DrillCommandTests {
             equal(true, at(other, "verdict", "passed"), "another correct way passes: " + other.get("verdict"));
         });
 
+        kit.test("drill command: a wrong repair of a fix shows the counterexample, not the symptom of the bug it no longer has; the same bug in other words keeps the symptom", () -> {
+            String corn = "for (int x = 0; x < farm.width(); x++) {\n    drone.plant(Crop.CORN);\n    if (x < farm.width() - 1) {\n        drone.moveEast();\n    }\n}\n";
+            long passStarted = System.nanoTime();
+            envelope(body(StepFixtures.FIX_ID, StepFixtures.FIX_REFERENCE));
+            long passMillis = (System.nanoTime() - passStarted) / 1_000_000;
+            long wrongStarted = System.nanoTime();
+            Map<?, ?> wrong = envelope(body(StepFixtures.FIX_ID, corn));
+            long wrongMillis = (System.nanoTime() - wrongStarted) / 1_000_000;
+            System.out.println("  fix drill, in this JVM: right repair " + passMillis + " ms; wrong repair, with the given program run too " + wrongMillis + " ms (1-min load "
+                    + String.format("%.1f", java.lang.management.ManagementFactory.getOperatingSystemMXBean().getSystemLoadAverage()) + ")");
+            equal("ok", wrong.get("status"), "status");
+            equal(false, at(wrong, "verdict", "passed"), "still wrong");
+            String message = message(wrong, "matches-goal");
+            check(message.startsWith("Wrong result. For the ") && message.endsWith(" your code left corn at (0, 0); the goal has wheat there."),
+                    "the counterexample, not the symptom: " + message);
+            Map<?, ?> shorter = envelope(body(StepFixtures.FIX_ID, StepFixtures.FIX_SCAFFOLD.replace("farm.width() - 1; x++", "farm.width() - 2; x++")));
+            check(message(shorter, "matches-goal").startsWith("Wrong result. For the "), "a loop that is shorter still: " + message(shorter, "matches-goal"));
+            String same = "int last = farm.width() - 1;\nfor (int x = 0; x < last; x++) {\n    drone.plant(Crop.WHEAT);\n    if (x < farm.width() - 1) {\n"
+                    + "        drone.moveEast();\n    }\n}\n";
+            equal("Bossy leaves the last tile bare.", message(envelope(body(StepFixtures.FIX_ID, same)), "matches-goal"),
+                    "another way to write the same bug is still that bug");
+        });
+
+        kit.test("drill command: a fix whose bug is a crash: a program that no longer crashes but is wrong gets the counterexample; the given that never ends is no match either", () -> {
+            String crash = "drone.plant(Crop.WHEAT);\nint[] a = new int[1];\na[1] = 2;\n";
+            String id = "T3.1/fix";
+            Function<String, String> steps = StepFixtures.registryOf(id, StepFixtures.json(id, "fix", "strategy-body", StepFixtures.RUN_CASES,
+                    StepFixtures.COMPARE_DEFAULT, "null", "The method stops with an error and never plants.", crash, "null", "drone.plant(Crop.WHEAT);\n"));
+            Map<?, ?> wrong = drill(body(id, "drone.plant(Crop.CORN);\n"), steps).envelope();
+            equal(false, at(wrong, "verdict", "passed"), "wrong");
+            check(message(wrong, "matches-goal").startsWith("Wrong result. For the ") && message(wrong, "matches-goal").contains("left corn at (0, 0)"),
+                    "no crash any more: " + message(wrong, "matches-goal"));
+            equal(true, at(drill(body(id, "drone.plant(Crop.WHEAT);\n"), steps).envelope(), "verdict", "passed"), "the right repair passes");
+            String never = "T3.2/fix";
+            Function<String, String> loop = StepFixtures.registryOf(never, StepFixtures.json(never, "fix", "strategy-body", StepFixtures.RUN_CASES,
+                    StepFixtures.COMPARE_DEFAULT, "null", "Bossy never stops.", "drone.plant(Crop.WHEAT);\nwhile (true) {\n    drone.x();\n}\n", "null",
+                    "drone.plant(Crop.WHEAT);\n"));
+            long started = System.nanoTime();
+            Map<?, ?> other = drill(body(never, "drone.plant(Crop.CORN);\n"), loop).envelope();
+            long millis = (System.nanoTime() - started) / 1_000_000;
+            check(message(other, "matches-goal").startsWith("Wrong result. For the "), "counterexample: " + message(other, "matches-goal"));
+            check(millis < 4_000, "asking what the given program does costs well under a second (" + millis + " ms in all, on a busy machine)");
+        });
+
         kit.test("drill command: a write step compares the returned value; any code that returns the right answers passes", () -> {
             for (String answer : List.of("        return n * 2;\n", "        return n + n;\n", "        int twice = n;\n        twice += n;\n        return twice;\n")) {
                 Map<?, ?> envelope = envelope(file(StepFixtures.WRITE_ID, write(answer)));
@@ -184,6 +228,14 @@ final class DrillCommandTests {
             equal("step-one-token", at(blank, "diagnostics", 0, "code"), "an empty edit is no token");
             Map<?, ?> spaced = envelope(body(StepFixtures.TWEAK_ID, tweak(" WHEAT ")));
             equal(true, at(spaced, "verdict", "passed"), "spaces around the token do not count: " + spaced.get("verdict"));
+        });
+
+        kit.test("drill command: one sign or one number the player mistypes (=>, =, |, - 1) is not refused as more than one token: javac answers it", () -> {
+            for (String slip : List.of("=>", "=<", "=", "|", "&&&", "- 1")) {
+                Map<?, ?> envelope = envelope(body(StepFixtures.TWEAK_ID, tweak(slip)));
+                check(!"gate_error".equals(envelope.get("status")), slip + " reaches the compiler: " + envelope.get("status") + " " + envelope.get("diagnostics"));
+                equal("compile_error", envelope.get("status"), slip + ": the compiler's own complaint");
+            }
         });
 
         kit.test("drill command: a change outside the marked part is gate_error step-locked-part, on the first line changed", () -> {

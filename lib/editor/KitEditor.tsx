@@ -16,6 +16,7 @@
  * editor's own input, is its tab stop. The run note's line (markedLine) gets the static view's mark: a 4 px
  * red bar in the margin and a bold red number (kitEditor.module.css).
  */
+import { registerSignsEditor } from "@/lib/ui/signsTarget";
 import type { IDisposable, ISelection, editor } from "monaco-editor";
 import {
   useEffect,
@@ -278,6 +279,8 @@ function useLiveEditor({ props, reduced, monaco, host, mount, input }: LiveEdito
         const focusWasInside = typed?.focused === true || (host.current?.contains(document.activeElement) ?? false);
         takeTyped(created, typed);
         live.current = created;
+        // The row of code signs types into this editor the way a key does (lib/ui/signsTarget.ts).
+        registerSignsEditor({ insert: (text) => created.editor.trigger("keyboard", "type", { text }), focus: () => created.editor.focus() });
         flushSync(() => {
           setHeight(created.editor.getContentHeight());
           setReady(true);
@@ -289,6 +292,7 @@ function useLiveEditor({ props, reduced, monaco, host, mount, input }: LiveEdito
       });
     return () => {
       cancelled = true;
+      registerSignsEditor(null);
       live.current?.dispose();
       live.current = null;
     };

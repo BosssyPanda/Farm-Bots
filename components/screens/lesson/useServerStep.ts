@@ -13,6 +13,7 @@
  */
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { isIslandId } from "@/components/world/islands/registry";
+import { bumpSameRun } from "@/lib/ui/sameRuns";
 import { SAME_CODE_LINE, judgedTheCode } from "@/lib/client/runNote";
 import type { StepRef, StepView } from "@/lib/client/stepSession";
 import { waitForShownRun } from "@/components/screens/kitIsland/useKitRun";
@@ -182,6 +183,7 @@ export function useServerStep(step: LessonStep, islandId: string, saveReady: boo
     const stepId = step.id;
     const last = lastNotPassed.current;
     if (last !== null && last.stepId === stepId && last.program === program) {
+      bumpSameRun(stepId);
       setWork((w) => (w.stepId === stepId ? { ...w, lines: [{ kind: "bad", text: SAME_CODE_LINE }], ran: true } : w));
       return;
     }

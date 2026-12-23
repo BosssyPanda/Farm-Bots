@@ -380,6 +380,8 @@ export function FarmScreen(): ReactElement {
     paperKey: SCOPE,
     resultTick: (state.response === null ? 0 : 1) + stepper.closes,
     foot: tab === "guide" ? <span /> : below,
+    // The player's own farm has no hints: its code is what they see. The guide tab and the step-by-step paper have no row.
+    signs: tab === "guide" || stepper.sheet !== null ? null : { texts: [text], language: "java" as const, disabled: busy },
     sheet: stepper.sheet,
     editor: tab === "guide" ? (
       <FarmGuide pages={pages} openId={guideId} onOpen={showPage} fresh={fresh} closed={closed} />

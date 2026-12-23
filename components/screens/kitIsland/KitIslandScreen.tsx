@@ -21,6 +21,7 @@ import type { SuggestSource } from "@/lib/editor/suggest";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from "react";
 import { useFlyIn } from "@/lib/stores/flyIn";
 import { useWords } from "@/lib/stores/words";
+import { useSameRuns } from "@/lib/ui/sameRuns";
 import { useHelpTick, useStuck } from "@/lib/ui/useStuck";
 import { CODE_AREA_CLASS, CodeLines, type CodeClipboardProps } from "@/components/screens/kit/CodeClipboard";
 import { islandKicker } from "@/components/screens/kit/copy";
@@ -543,9 +544,10 @@ export function KitIslandScreen({ island, challenges, challengeParam, kitKind, o
     const kit = getKit();
     void import("@/lib/ui/run/unlockNow").then(({ unlockNow }) => unlockNow(kit, objective.id));
   };
+  const sameRuns = useSameRuns(objective.id);
   useStuck({
     taskKey: objective.id,
-    wrongRuns: gate.kind === "ready" ? (gate.save.progress.objectives[objective.id]?.notRightRuns ?? 0) : 0,
+    wrongRuns: (gate.kind === "ready" ? (gate.save.progress.objectives[objective.id]?.notRightRuns ?? 0) : 0) + sameRuns,
     quiet,
     helpTick,
     onHelp: () => {
@@ -558,7 +560,10 @@ export function KitIslandScreen({ island, challenges, challengeParam, kitKind, o
     },
   });
   const paper = useClipboard(model, editorFiles, panels, fold, stampOf(kitKind), over, <><FixNote lines={run.fix.lines} ask={run.fix.ask} onPick={run.fix.pick} /><ShowMeRow open={showMeOpen} glow onShow={showMe} />{recapOn && card !== null && <RecapPaper card={card} onFullLesson={() => over?.show()} />}</>, stepper.sheet, suggestSource);
-  const code = { ...paper, resultTick: stepper.closes };
+  // The row of code signs (lib/ui/signs.ts) reads the goal, the hints and the code on the paper; never on a card, the results paper, step by step, a solved or read-only file.
+  const signsShown = !cardOpen && !stepper.open && !results.open && !results.celebrating && !passedHere && editorFiles.file.readOnly !== true;
+  const signsTexts = useMemo(() => [objective.goal ?? "", ...objective.hints, ...editorFiles.files.map((file) => file.content)], [objective, editorFiles.files]);
+  const code = { ...paper, resultTick: stepper.closes, signs: signsShown ? { texts: signsTexts, language: "java" as const, disabled: acting } : null };
   const sky = useSky(panels);
   const muted = useSettingsStore(selectMuted);
   const board = useBoard(objective);

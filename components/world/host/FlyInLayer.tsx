@@ -24,7 +24,7 @@ const IN_SECONDS = 1.5;
 /** The camera goes back to the whole island first (about 1 s), then he comes. */
 const START_DELAY = 0.7;
 const OUT_SECONDS = 1.0;
-const BOSSY_HEIGHT_SHARE = 0.13;
+const BOSSY_HEIGHT_SHARE = 0.17;
 
 type Box = readonly [number, number, number, number, number, number, number | string, number?];
 
@@ -234,7 +234,7 @@ export function build(runtime: BlockyRuntime, sign: FlySign, reduced: boolean): 
       const lamps = runtime.env.env.lamps;
       bossy.update(Math.max(dt, 1 / 120), { pos: new Vector3(pos.x, pos.y - 0.7 * k + 1.6, pos.z), dir, bank: reduced ? 0 : -0.25 * (1 - arrive) * 1, wave: reduced ? 0 : smooth((clock - 1.4) / 0.2) * (1 - smooth((clock - 2.8) / 0.3)) }, lamps);
       // The sign: on 2 ropes from his hands, swinging while he flies and settling as he hovers.
-      const signW = 0.26 * W;
+      const signW = 0.28 * W;
       const signH = signW * 0.449;
       const rope = 0.07 * H;
       const swing = reduced ? 0 : (0.3 * (1 - arrive) + 0.07 * Math.exp(-0.35 * Math.max(0, clock - IN_SECONDS)) + 0.35 * awayE) * Math.sin(clock * 2.3);

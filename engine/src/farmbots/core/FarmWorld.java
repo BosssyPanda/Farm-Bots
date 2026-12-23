@@ -337,7 +337,7 @@ public final class FarmWorld implements Farm {
             if (living == null) {
                 throw new IllegalStateException("Only your own farm has seasons.");
             }
-            return living.seasonLength();
+            return living.seasonLength(tick);
         } catch (StackOverflowError e) {
             budget.torn = e;
             throw e;
@@ -605,7 +605,7 @@ public final class FarmWorld implements Farm {
         }
         int i = index(x, y);
         Crop harvested = crops[i];
-        String bonus = living == null ? null : living.bonusFor(x, y);
+        String bonus = living == null ? null : living.bonusFor(x, y, tick);
         crops[i] = Crop.NONE;
         plantedAt[i] = NOT_PLANTED;
         if (living != null) {

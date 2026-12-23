@@ -50,7 +50,6 @@ final class Living {
     private final int[] numbers;
     private final Set<String> unlocks;
     private final Map<String, String> challenges;
-    private final int seasonLength;
     private final List<Harvest> harvests = new ArrayList<>();
     private final List<Packed> packed = new ArrayList<>();
     /** Crops harvested and not yet packed. */
@@ -87,7 +86,6 @@ final class Living {
         this.berryRow = new int[height][];
         this.unlocks = setup.unlocks();
         this.challenges = setup.challenges();
-        this.seasonLength = seasonLengthAt(setup.tick());
     }
 
     /** The strip length of the season the farm clock is in: 2, 3, 4, 5, 2, ... a new one every 600 ticks. */
@@ -95,8 +93,9 @@ final class Living {
         return Limits.SEASON_BASE_LENGTH + farmTick / Limits.SEASON_TICKS % Limits.SEASON_LENGTHS;
     }
 
-    int seasonLength() {
-        return seasonLength;
+    /** The strip length of the season the farm clock is in right now: a run that crosses a multiple of 600 changes season. */
+    int seasonLength(int farmTick) {
+        return seasonLengthAt(farmTick);
     }
 
     boolean isUnlocked(String id) {
@@ -130,6 +129,16 @@ final class Living {
     /** A crop was planted on tile i at the farm clock: its growth starts at 0 and a berry, petal flower or melon gets its number. */
     void planted(int i, int x, int y, int farmTick, Crop crop) {
         growth[i] = 0;
+        // Berry, petal flower and melon rows are judged per planting: a new planting starts the row's judging again.
+        if (crop == Crop.BERRY) {
+            berryRow[y] = null;
+        } else if (crop == Crop.PETAL) {
+            rowPaid[y] = false;
+        } else if (crop == Crop.MELON) {
+            melonMax[y] = 0;
+        }
+        // A gourd planted on a tile of a former group is a new gourd.
+        groupOf.remove(i);
         numbers[i] = crop == Crop.BERRY || crop == Crop.PETAL || crop == Crop.MELON
                 ? 1 + Math.floorMod(x * 7 + y * 13 + farmTick * 3 + crop.ordinal() * 5, 9) : 0;
     }
@@ -236,7 +245,7 @@ final class Living {
      * pumpkin earns the row bonus; a sunflower harvested while the strip of ripe sunflowers it stands in (as far as it
      * reaches east and west) is exactly the season's length earns the strip bonus.
      */
-    String bonusFor(int x, int y) {
+    String bonusFor(int x, int y, int farmTick) {
         Crop crop = crops[y * width + x];
         if (crop == Crop.CORN && (x + y) % 2 == 0) {
             return CHECKERBOARD;
@@ -296,7 +305,7 @@ final class Living {
             while (to + 1 < width && isRipeSunflower(y * width + to + 1)) {
                 to++;
             }
-            return to - from + 1 == seasonLength ? STRIP : null;
+            return to - from + 1 == seasonLengthAt(farmTick) ? STRIP : null;
         }
         return null;
     }
@@ -320,6 +329,7 @@ final class Living {
         if (crop == Crop.GOURD && groupOf.containsKey(index)) {
             groupEvents.get(groupOf.get(index)).add(harvests.size() - 1);
             completeGroup(groupOf.get(index), index);
+            groupOf.remove(index);
         }
         unpacked++;
         harvestedCount++;
@@ -413,7 +423,7 @@ final class Living {
 
     /** A crate reaches the truck: in turn it counts. */
     void delivered(int crate) {
-        if (crate == nextCrate) {
+        if (crate == nextCrate && crate <= Limits.BELT_CRATES) {
             nextCrate++;
             crates++;
         }

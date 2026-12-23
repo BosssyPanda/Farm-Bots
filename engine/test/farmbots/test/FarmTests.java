@@ -484,7 +484,7 @@ final class FarmTests {
             check(!prices.sell(lo - 1), "the entry before is not the first of 100 or more");
             check(prices.sell(lo), "the first entry of 100 or more");
             check(!prices.sell(lo), "once a run");
-            check(board.session.farmJson().contains("\"what\":\"board\",\"count\":6"), "6 probes by halving: " + board.session.farmJson());
+            check(board.session.farmJson().contains("\"what\":\"board\",\"count\":7"), "6 probes by halving plus 1 wrong sale: " + board.session.farmJson());
             Run stack = Run.of(farm(2, 1, 0, "machine:crate-stacker"));
             CrateStack stacker = stack.farm.stacker();
             int[] belt = stack.farm.belt();
@@ -553,6 +553,136 @@ final class FarmTests {
             equal("The Tractor Bench needs your class Tractor with Tractor(int row) and drive(Drone drone, Farm farm).", none.runtimeMessage, "its line");
             RunCommandResult locked = runFiles("none", List.<String[]>of(new String[] {"Strategy.java", strategy}), ripeFarm(2, 2), List.of());
             equal("machine:assembly-bench is not unlocked yet.", locked.runtimeMessage, "locked");
+        });
+
+        kit.test("review fix 1: a second pass of the Row Cart over the same row works", () -> {
+            Run r = Run.of(ripeWheat(4, 1, 0, "machine:row-cart"));
+            RowCart cart = r.farm.cart();
+            while (!cart.atEnd()) {
+                cart.advance();
+            }
+            for (int x = 0; x < 3; x++) {
+                r.drone.moveWest();
+            }
+            for (int x = 0; x < 4; x++) {
+                r.drone.plant(Crop.WHEAT);
+                if (x < 3) {
+                    r.drone.moveEast();
+                }
+            }
+            for (int i = 0; i < 12; i++) {
+                r.drone.rest();
+            }
+            for (int x = 0; x < 3; x++) {
+                r.drone.moveWest();
+            }
+            check(!cart.atEnd(), "back on the first tile the cart has a row to do");
+            int advances = 0;
+            while (!cart.atEnd()) {
+                cart.advance();
+                advances++;
+            }
+            equal(4, advances, "the second pass made 4 advances");
+            equal(8, count(r.session.farmJson(), "\"crop\":\"WHEAT\""), "4 + 4 harvests");
+        });
+
+        kit.test("review fix 2: berry, petal and melon rows are judged per planting, not per run", () -> {
+            Plot plot = Plot.of(4, 1);
+            int[] growth = new int[4];
+            for (int x = 0; x < 4; x++) {
+                plot = plot.withFarmCrop(x, 0, Crop.BERRY, 0);
+                growth[x] = 2 * Crop.BERRY.growTicks();
+            }
+            Run r = Run.of(plot.withFarm(new FarmSetup(0, growth, Set.of("crop:berry", "crop:petal", "crop:melon"), Map.of(), new int[] {9, 9, 9, 9})));
+            for (int x = 0; x < 4; x++) {
+                r.drone.harvest();
+                if (x < 3) {
+                    r.drone.moveEast();
+                }
+            }
+            for (int x = 0; x < 4; x++) {
+                r.drone.plant(Crop.BERRY);
+                if (x < 3) {
+                    r.drone.moveWest();
+                }
+            }
+            for (int i = 0; i < 20; i++) {
+                r.drone.rest();
+            }
+            for (int x = 0; x < 4; x++) {
+                r.drone.harvest();
+                if (x < 3) {
+                    r.drone.moveEast();
+                }
+            }
+            List<String> all = bonuses(r);
+            check(all.subList(4, 8).contains("null+0"), "the new berries are compared with each other, not with the old row: " + all);
+            Plot petals = Plot.of(2, 1).withFarmCrop(0, 0, Crop.PETAL, 0).withFarmCrop(1, 0, Crop.PETAL, 0);
+            int petal = 2 * Crop.PETAL.growTicks();
+            Run p = Run.of(petals.withFarm(new FarmSetup(0, new int[] {petal, petal}, Set.of("crop:petal"), Map.of(), new int[] {5, 3})));
+            p.drone.harvest();
+            p.drone.moveEast();
+            p.drone.harvest();
+            p.drone.plant(Crop.PETAL);
+            p.drone.moveWest();
+            p.drone.plant(Crop.PETAL);
+            for (int i = 0; i < 12; i++) {
+                p.drone.rest();
+            }
+            p.drone.harvest();
+            p.drone.moveEast();
+            p.drone.harvest();
+            check(bonuses(p).subList(2, 4).contains("null+0"), "the new row's tallest petal pays: " + bonuses(p));
+        });
+
+        kit.test("review fix 3: the Crate Stacker pays only for crates that came from the belt, at most 6", () -> {
+            Run r = Run.of(farm(2, 1, 0, "machine:crate-stacker"));
+            CrateStack stack = r.farm.stacker();
+            for (int crate = 1; crate <= 40; crate++) {
+                stack.push(crate);
+                stack.pop();
+            }
+            check(r.session.farmJson().contains("\"what\":\"stacker\",\"count\":6"), "6 at most: " + r.session.farmJson());
+        });
+
+        kit.test("review fix 4: a lone gourd on a tile of a former group pays 15, not 30", () -> {
+            Plot plot = Plot.of(2, 1).withFarmCrop(0, 0, Crop.GOURD, 0).withFarmCrop(1, 0, Crop.GOURD, 0);
+            int full = 2 * Crop.GOURD.growTicks();
+            Run r = Run.of(plot.withFarm(new FarmSetup(0, new int[] {full, full}, Set.of("crop:gourd"), Map.of())));
+            r.drone.harvest();
+            r.drone.moveEast();
+            r.drone.harvest();
+            r.drone.moveWest();
+            r.drone.plant(Crop.GOURD);
+            for (int i = 0; i < 30; i++) {
+                r.drone.rest();
+            }
+            r.drone.harvest();
+            equal(List.of("group+0", "group+0", "null+0"), bonuses(r), "the pair pays double, the lone gourd later does not");
+        });
+
+        kit.test("review fix 5: the season changes in the middle of a run when the farm clock passes 600", () -> {
+            Run r = Run.of(farm(2, 1, 590));
+            equal(2, r.farm.seasonLength(), "season 0 at clock 590");
+            for (int i = 0; i < 12; i++) {
+                r.drone.rest();
+            }
+            equal(3, r.farm.seasonLength(), "season 1 at clock 602");
+        });
+
+        kit.test("review fix 6: a wrong sale at the Price Board costs 1 step and 1 coin like a look", () -> {
+            int[] boardPrices = new int[64];
+            for (int p = 0; p < 64; p++) {
+                boardPrices[p] = 3 * p + 1;
+            }
+            Run r = Run.of(Plot.of(2, 1).withLedger(boardPrices).withFarm(new FarmSetup(0, new int[2], Set.of("machine:price-ledger"))));
+            Ledger board = r.farm.ledger();
+            check(!board.sell(0), "a wrong place");
+            equal(1, r.session.runPart(null).ticks(), "a wrong sale takes 1 step");
+            for (int i = 0; i < 64 && !board.sell(i); i++) {
+                // trying every place
+            }
+            check(r.session.farmJson().contains("\"what\":\"board\",\"count\":34"), "34 wrong tries before the first place that fits: " + r.session.farmJson());
         });
 
         kit.test("farm command: a program plants, waters and harvests a 6 by 4 field, and the reply carries the field afterwards and the events", () -> {

@@ -25,12 +25,15 @@ import { FARM_WORDS, payLines, paperLine } from "@/lib/client/farmWords";
 import { topBar } from "@/lib/client/saveReadouts";
 import { KitEditor } from "@/lib/editor/KitEditor";
 import { requestMonaco } from "@/lib/editor/monacoLoad";
+import { gameOrder } from "@/lib/editor/metCards";
+import { useSuggestSource } from "@/lib/editor/useSuggestSource";
 import { useStepByStep } from "@/components/screens/kit/stepper/useStepByStep";
 import { createFarmLine, setFarmPort } from "@/lib/stores/farmStage";
 import { stepFrame, type StepHost } from "@/lib/stores/stepByStep";
 import { requestCamera } from "@/lib/stores/cockpit";
 import { selectMuted, toggleMuted, useSettingsStore } from "@/lib/stores/settings";
 import { codeFontFamily } from "@/lib/ui/fonts";
+import { startedTopics } from "@/lib/ui/javaWords";
 import { askStanding, clearFix, fixSentences, fixesStanding, showAsk, showFixes, useFixStore, withWord } from "@/lib/ui/kit/fixState";
 import { useClipboardFold } from "@/lib/ui/kit/useClipboardFold";
 import { useMotionPolicy } from "@/lib/ui/motionPolicy";
@@ -47,6 +50,8 @@ const FILE = "Strategy.java";
 /** The paper's head, as on the owner's picked picture; the request keeps Strategy.java. */
 const SHOWN_FILE = "Farm.java";
 const SCOPE = "farm";
+/** Before any lesson is begun (the farm opens with its challenge, First Sprout). */
+const FIRST_TOPIC = "B2.3.1";
 /** Development only (never in a production build): a recorded reply in localStorage answers the run in place of the engine, to look at a run in the middle. */
 function devReply(): Response | null {
   if (process.env.NODE_ENV !== "development") return null;
@@ -316,6 +321,13 @@ export function FarmScreen(): ReactElement {
     pagesRef.current = pages;
   }, [pages]);
   const closed = useMemo(() => stillClosed(FARM_GUIDE, save.unlocks.ids), [save.unlocks.ids]);
+  // The words offered while typing: every lesson up to the furthest one begun, the first program and the programs of the open pages.
+  const reached = useMemo(() => {
+    const begun = startedTopics(save);
+    return gameOrder().filter((entry) => begun.has(entry.concept)).at(-1)?.concept ?? FIRST_TOPIC;
+  }, [save]);
+  const given = useMemo(() => [FIRST_FARM_PROGRAM, ...pages.flatMap((page) => page.program?.files.map((file) => file.lines.join("\n")) ?? [])], [pages]);
+  const suggestSource = useSuggestSource({ taskId: `${reached}/farm`, given });
   const fresh = useMemo(() => new Set(pages.filter((page) => page.kind !== "intro" && !seen.includes(page.id)).map((page) => page.id)), [pages, seen]);
   useEffect(() => {
     if (tab === "guide") fold.setByPlayer(false);
@@ -380,6 +392,7 @@ export function FarmScreen(): ReactElement {
         markedLine={markedLine}
         fixMarks={marks}
         documentKey={`${SCOPE}/${FILE}`}
+        suggest={suggestSource}
       />
     ),
   };

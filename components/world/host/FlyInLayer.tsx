@@ -64,23 +64,27 @@ function fitLine(ctx: CanvasRenderingContext2D, u: number, text: string, size: n
   return width > max * u ? (size * max * u) / width : size;
 }
 
+/** The sign's height over its width: a low, wide board as in the picked picture. */
+const SIGN_SHAPE = 330 / 1024;
+
 /** The big sign: the kit's own wood (planks, a dark edge, 4 nails), the words in Fredoka, cream with a dark lower edge. */
 function drawSign(sign: FlySign): CanvasTexture {
-  const { canvas, ctx, u } = canvasOf(1024, 460);
+  const { canvas, ctx, u } = canvasOf(1024, 330);
   ctx.fillStyle = "#2B1D14";
   ctx.beginPath();
-  ctx.roundRect(0, 0, 1024 * u, 460 * u, 26 * u);
+  ctx.roundRect(0, 0, 1024 * u, 330 * u, 26 * u);
   ctx.fill();
-  const planks = ["#95623A", "#8D5C36", "#855631", "#8D5C36"];
-  const ph = (460 - 24) / planks.length;
+  // Paler than the kit's wood on purpose: the picture's colour grading adds the warmth, and on screen it is the kit's brown.
+  const planks = ["#7F604C", "#785A47", "#715442"];
+  const ph = (330 - 24) / planks.length;
   planks.forEach((color, i) => {
     ctx.fillStyle = color;
     ctx.fillRect(12 * u, (12 + i * ph) * u, 1000 * u, (ph - 4) * u);
-    ctx.fillStyle = "#6B4528";
+    ctx.fillStyle = "#594234";
     ctx.fillRect(12 * u, (12 + i * ph + ph - 8) * u, 1000 * u, 6 * u);
   });
   ctx.fillStyle = "#2b1d14";
-  for (const [x, y] of [[44, 44], [980, 44], [44, 416], [980, 416]] as const) {
+  for (const [x, y] of [[40, 40], [984, 40], [40, 290], [984, 290]] as const) {
     ctx.beginPath();
     ctx.arc(x * u, y * u, 11 * u, 0, Math.PI * 2);
     ctx.fill();
@@ -88,15 +92,15 @@ function drawSign(sign: FlySign): CanvasTexture {
   ctx.textAlign = "center";
   ctx.textBaseline = "alphabetic";
   const line = (text: string, y: number, size: number, color: string, shadow: string): void => {
-    const px = fitLine(ctx, u, text, size, 850);
+    const px = fitLine(ctx, u, text, size, 900);
     ctx.font = `700 ${px * u}px ${FAMILY}`;
     ctx.fillStyle = shadow;
     ctx.fillText(text, 512 * u, (y + px * 0.09) * u);
     ctx.fillStyle = color;
     ctx.fillText(text, 512 * u, y * u);
   };
-  line(sign.headline, 205, 118, "#faf4e6", "#2b1d14");
-  line(sign.detail, 320, 50, "#f6e9cf", "#3a2616");
+  line(sign.headline, 168, 114, "#faf4e6", "#2b1d14");
+  line(sign.detail, 256, 50, "#f6e9cf", "#3a2616");
   return textureOf(canvas);
 }
 
@@ -107,7 +111,7 @@ function drawPlank(text: string): CanvasTexture {
   ctx.beginPath();
   ctx.roundRect(0, 0, 1024 * u, 150 * u, 24 * u);
   ctx.fill();
-  ctx.fillStyle = "#f6cd6a";
+  ctx.fillStyle = "#ffdb90";
   ctx.beginPath();
   ctx.roundRect(8 * u, 8 * u, 1008 * u, 126 * u, 18 * u);
   ctx.fill();
@@ -174,7 +178,7 @@ export function build(runtime: BlockyRuntime, sign: FlySign, reduced: boolean): 
   const signGroup = new Group();
   // Kept under the bloom's threshold: the letters stay crisp, not blurry.
   const bright = new Color(0.9, 0.9, 0.9);
-  const panel = new Mesh(new PlaneGeometry(1, 0.449), new MeshBasicMaterial({ map: texture, side: DoubleSide, toneMapped: false, color: bright }));
+  const panel = new Mesh(new PlaneGeometry(1, SIGN_SHAPE), new MeshBasicMaterial({ map: texture, side: DoubleSide, toneMapped: false, color: bright }));
   signGroup.add(panel);
   const plankTextures = sign.also.slice(0, 3).map((text) => drawPlank(text));
   const planks = plankTextures.map((map) => {
@@ -222,8 +226,8 @@ export function build(runtime: BlockyRuntime, sign: FlySign, reduced: boolean): 
       const away = reduced ? (leaving ? 1 : 0) : clamp(outClock / OUT_SECONDS, 0, 1);
       const awayE = away * away * (3 - 2 * away);
       const bob = reduced ? 0 : Math.sin(clock * 1.7) * 0.012 * H * smooth((clock - 0.8) / 0.7);
-      const x = lerp(-0.85 * W, -0.1 * W, arrive) + awayE * 1.3 * W;
-      const y = 0.2 * H + bob + (leaving ? awayE * 0.05 * H : 0);
+      const x = lerp(-0.85 * W, -0.15 * W, arrive) + awayE * 1.3 * W;
+      const y = 0.13 * H + bob + (leaving ? awayE * 0.05 * H : 0);
       // Bossy: big and near, facing the way he flies, then the player.
       const k = (BOSSY_HEIGHT_SHARE * H) / 1.4;
       bossy.root.scale.setScalar(k);
@@ -233,9 +237,10 @@ export function build(runtime: BlockyRuntime, sign: FlySign, reduced: boolean): 
       const lamps = runtime.env.env.lamps;
       bossy.update(Math.max(dt, 1 / 120), { pos: new Vector3(pos.x, pos.y - 0.7 * k + 1.6, pos.z), dir, bank: reduced ? 0 : -0.25 * (1 - arrive) * 1, wave: reduced ? 0 : smooth((clock - 1.4) / 0.2) * (1 - smooth((clock - 2.8) / 0.3)) }, lamps);
       // The sign: on 2 ropes from his hands, swinging while he flies and settling as he hovers.
-      const signW = 0.28 * W;
-      const signH = signW * 0.449;
-      const rope = 0.07 * H;
+      // by the window's height: 346 px at 1024 x 768, 405 at 1440 x 900, 486 at 1920 x 1080
+      const signW = 0.45 * H;
+      const signH = signW * SIGN_SHAPE;
+      const rope = 0.035 * H;
       const swing = reduced ? 0 : (0.3 * (1 - arrive) + 0.07 * Math.exp(-0.35 * Math.max(0, clock - IN_SECONDS)) + 0.35 * awayE) * Math.sin(clock * 2.3);
       place(camera, pos, x, y - 0.06 * H, DISTANCE - 0.2);
       signGroup.position.copy(pos);
@@ -244,9 +249,9 @@ export function build(runtime: BlockyRuntime, sign: FlySign, reduced: boolean): 
       panel.scale.set(signW, signW, 1);
       panel.position.set(0, -rope - signH / 2, 0);
       planks.forEach((plank, i) => {
-        const w = signW * 0.42;
+        const w = signW * (planks.length === 1 ? 0.8 : 0.66);
         plank.scale.set(w, w, 1);
-        plank.position.set(0, -rope - signH - 0.012 * H - (i + 0.5) * (w * 0.146 + 0.012 * H) + w * 0.073 - w * 0.073, 0);
+        plank.position.set(0, -rope - signH - 0.008 * H - (i + 0.5) * w * 0.146 - i * 0.008 * H, 0);
       });
       ropes.forEach((r, i) => {
         const side = i === 0 ? -1 : 1;

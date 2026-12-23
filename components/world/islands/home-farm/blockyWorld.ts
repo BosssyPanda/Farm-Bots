@@ -87,11 +87,9 @@ export function createStage(host: IslandStageHost): IslandStage {
     host.returnToHero(reduced);
   };
   const driver = createReplayDriver(replayWorldOf({ bus: host.bus, world, field, setPlot, onIdle: () => host.resetVictory(), onReady }));
-  const site = siteOf(payload);
   return {
     sync: (clock, _reply, now, reduced, call) => driver.sync(clock, now, reduced, call),
     busy: false,
-    wholeField: () => setPlot({ width: site.field.cols, height: site.field.rows }),
   };
 }
 

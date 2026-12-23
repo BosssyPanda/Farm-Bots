@@ -90,6 +90,9 @@ describe("the way from the sign to the farm (owner pick \"Big plank\", 2026-12-2
   it("Go to my farm has the focus, closes the sign and opens the farm", async () => {
     render(<FlyInGate />);
     await later();
+    // Not before it stands there: a player who was typing would press it unseen.
+    expect(go()).not.toHaveFocus();
+    await later();
     expect(go()).toHaveFocus();
     fireEvent.click(go());
     expect(push).toHaveBeenCalledWith("/farm");
@@ -109,6 +112,18 @@ describe("the way from the sign to the farm (owner pick \"Big plank\", 2026-12-2
     fireEvent.keyDown(window, { key: "Escape" });
     expect(useFlyIn.getState().phase).toBe("out");
     expect(push).not.toHaveBeenCalled();
+  });
+
+  it("letters typed while Bossy is there reach none of the screen's keys", async () => {
+    const screenKeys = vi.fn();
+    window.addEventListener("keydown", screenKeys);
+    render(<FlyInGate />);
+    await later();
+    for (const key of ["m", "C", ";"]) fireEvent.keyDown(document.body, { key });
+    expect(screenKeys).not.toHaveBeenCalled();
+    fireEvent.keyDown(document.body, { key: "Tab" });
+    expect(screenKeys).toHaveBeenCalledTimes(1);
+    window.removeEventListener("keydown", screenKeys);
   });
 
   it("a title alone leads nowhere: it closes on a click anywhere, as before", async () => {

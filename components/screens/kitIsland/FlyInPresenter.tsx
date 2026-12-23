@@ -19,10 +19,12 @@ import { useFlyIn, type FlySign } from "@/lib/stores/flyIn";
 import { cx } from "@/lib/ui/cx";
 import { useRunKitGetter } from "@/lib/ui/run/runKitContext";
 
-const FOLD_CSS = '[data-fly-in-moment] :is([data-kit-part="card"],[data-kit-part="run"],[data-kit-part="objective"],[data-kit-part="question"],[data-kit-part="results"],[data-kit-part="printout"],[data-kit-part="board"],[data-kit-part="sky"],[data-kit-part="sound"],[data-kit-part="crops"],[data-kit-part="coins"],[data-kit-part="level"],[data-kit-part="tour"],[data-kit-part="reset"],[data-kit-part="help"],[data-kit-part="words"],[data-kit-part="cardTab"],[data-kit-part="nextPlank"],[data-step-button-wrap]){opacity:0!important;visibility:hidden!important;transition:opacity .4s ease,visibility 0s .4s!important;pointer-events:none!important}';
+const FOLD_CSS = '[data-fly-in-moment] :is([data-kit-part="card"],[data-kit-part="run"],[data-kit-part="objective"],[data-kit-part="question"],[data-kit-part="results"],[data-kit-part="printout"],[data-kit-part="board"],[data-kit-part="sky"],[data-kit-part="sound"],[data-kit-part="crops"],[data-kit-part="coins"],[data-kit-part="level"],[data-kit-part="tour"],[data-kit-part="reset"],[data-kit-part="help"],[data-kit-part="words"],[data-kit-part="cardTab"],[data-kit-part="nextPlank"],[data-kit-part="sqlSheet"],[data-step-button-wrap]){opacity:0!important;visibility:hidden!important;transition:opacity .4s ease,visibility 0s .4s!important;pointer-events:none!important}';
 /** The owner's words (picture "farm-way-1", 2026-12-24). */
 const GO = "Go to my farm";
 const LATER = "Later";
+/** When the 2 planks have come in (.fly-row in kit.module.css). */
+const PLANKS_AFTER_MS = 1100;
 /** The page lets clicks through to the 3D world; whatever is to be clicked says so itself. */
 const CLICKABLE = { pointerEvents: "auto" } as const;
 const PAPER_BUTTON = { marginTop: 12, padding: "8px 22px", border: "3px solid #6b4528", borderRadius: 8, background: "#f4c95d", fontWeight: 700, cursor: "pointer" } as const;
@@ -82,14 +84,21 @@ export default function FlyInPresenter({ pending }: { readonly pending: Readonly
     if (sign === null) return undefined;
     const onKey = (event: KeyboardEvent): void => {
       // With the 2 planks Enter and Space belong to the plank that has the focus.
-      if (sign.toFarm === true ? event.key !== "Escape" : !isCloseKey(event.key)) return;
+      const closes = sign.toFarm === true ? event.key === "Escape" : isCloseKey(event.key);
+      // A player who was typing when Bossy came: the letters go nowhere, also not to the screen's own keys (M switches the sound).
+      const typed = event.key.length === 1 && event.key !== " " && !event.ctrlKey && !event.metaKey && !event.altKey;
+      if (!closes && !typed) return;
       event.preventDefault();
       event.stopPropagation();
-      close();
+      if (closes) close();
     };
     window.addEventListener("keydown", onKey, true);
-    button.current?.focus({ preventScroll: true });
-    return () => window.removeEventListener("keydown", onKey, true);
+    // The planks get the focus when they stand there, so an Enter from the code never presses one unseen.
+    const focus = window.setTimeout(() => button.current?.focus({ preventScroll: true }), sign.toFarm === true ? PLANKS_AFTER_MS : 0);
+    return () => {
+      window.clearTimeout(focus);
+      window.removeEventListener("keydown", onKey, true);
+    };
   }, [sign, close]);
 
   // While the moment is on, the clipboard, plank, question sign and the sun and crate signs fold away (the whole island is in view);

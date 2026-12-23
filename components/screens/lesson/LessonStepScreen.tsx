@@ -124,7 +124,7 @@ function signTaskOf(step: LessonStep, server: LessonStep["server"]): SignTask {
   return step.kind === "fix" ? { start: server.source, finished: server.shown, fix: true } : { start: "", finished: server.shown };
 }
 
-/** The row of code signs for a step: Tweak, Fix, Write and Fill only, while it is open (lib/ui/signs.ts). */
+/** The row of code signs for a step: Tweak, Fix, Write and Fill only, while it is open (lib/ui/signs.ts); a step done before that is opened again, as in practice, is open too. */
 function rowFor(step: LessonStep, server: LessonStep["server"], finished: boolean, covered: boolean, blanksHere: number, busy: boolean): SignsRowProps | null {
   if (finished || covered || (step.kind !== "tweak" && step.kind !== "fix" && step.kind !== "write" && step.kind !== "fill")) return null;
   if (step.kind === "fill" && blanksHere === 0) return null;
@@ -810,7 +810,7 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
         )}
       </div>
     ) : null,
-    signs: rowFor(step, server, active.solved || serverStep.solved || stepRecord?.done === true, sheet !== null, blanksHere, pending),
+    signs: rowFor(step, server, active.solved || serverStep.solved, sheet !== null, blanksHere, pending),
     foot: (
       <>
         {server !== null && <FixNote lines={serverStep.fix.lines} ask={serverStep.fix.ask} onPick={serverStep.fix.pick} />}

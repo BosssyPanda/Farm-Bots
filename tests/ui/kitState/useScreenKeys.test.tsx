@@ -25,7 +25,8 @@ function sceneKeyDown(event: KeyboardEvent<HTMLDivElement>): void {
   if (["Enter", "r", "R", "f", "Home"].includes(event.key)) event.preventDefault();
 }
 
-function Screen({ options, on, onHostKey }: { options: ScreenKeyOptions; on: ScreenKeyHandlers; onHostKey?: () => void }): ReactElement {
+/** `written`: nothing is left to write on the page, so its letters are shortcuts (tests/ui/signs/lettersIntoCode.test.tsx has the other case). */
+function Screen({ options, on, onHostKey, written = false }: { options: ScreenKeyOptions; on: ScreenKeyHandlers; onHostKey?: () => void; written?: boolean }): ReactElement {
   useScreenKeys(options, on);
   const editorHost = { [EDITOR_HOST_ATTRIBUTE]: "" };
   return (
@@ -33,7 +34,7 @@ function Screen({ options, on, onHostKey }: { options: ScreenKeyOptions; on: Scr
       <button type="button">Run</button>
       <input aria-label="name" />
       <div {...editorHost} onKeyDown={onHostKey}>
-        <textarea aria-label="code" />
+        <textarea aria-label="code" readOnly={written} />
       </div>
       <div role="application" tabIndex={0} aria-label="Home Farm" onKeyDown={sceneKeyDown} />
     </main>
@@ -43,13 +44,22 @@ function Screen({ options, on, onHostKey }: { options: ScreenKeyOptions; on: Scr
 describe("useScreenKeys", () => {
   it("calls the handler a page key names", () => {
     const on = handlers();
-    render(<Screen options={OPTIONS} on={on} />);
+    render(<Screen options={OPTIONS} on={on} written />);
     fireEvent.keyDown(screen.getByRole("button", { name: "Run" }), { key: "m" });
     fireEvent.keyDown(document.body, { key: "c" });
     fireEvent.keyDown(document.body, { key: "h" });
     expect(on.onMute).toHaveBeenCalledTimes(1);
     expect(on.onFoldClipboard).toHaveBeenCalledTimes(1);
     expect(on.onToggleHint).toHaveBeenCalledTimes(1);
+  });
+
+  it("calls none of them for a letter while there is code to write: the letter goes there (owner pick 2026-12-24)", () => {
+    const on = handlers();
+    render(<Screen options={OPTIONS} on={on} />);
+    fireEvent.keyDown(screen.getByRole("button", { name: "Run" }), { key: "m" });
+    expect(on.onMute).not.toHaveBeenCalled();
+    expect(screen.getByRole("textbox", { name: "code" })).toHaveValue("m");
+    expect(screen.getByRole("textbox", { name: "code" })).toHaveFocus();
   });
 
   it("runs on Mod+Enter typed in the editor, before the editor can see it", () => {
@@ -80,7 +90,7 @@ describe("useScreenKeys", () => {
 
   it("leaves the scene region the keys it takes: R there is the scene's own reset", () => {
     const on = handlers();
-    render(<Screen options={OPTIONS} on={on} />);
+    render(<Screen options={OPTIONS} on={on} written />);
     fireEvent.keyDown(screen.getByRole("application"), { key: "r" });
     expect(on.onResetView).not.toHaveBeenCalled();
     fireEvent.keyDown(document.body, { key: "r" });

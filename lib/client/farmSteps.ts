@@ -74,6 +74,21 @@ export function farmPlayOf(response: RunResponseV2, start: { readonly tick: numb
   };
   for (const frame of run.frames) {
     if (frame.a === "end") continue;
+    const who = (frame as { who?: number }).who;
+    if (who !== undefined && who > 0) {
+      // A tractor's frame (the Tractor Bench): the tractor of row who - 1 is at x; its harvests and plants change the field but are not Bossy's moves.
+      steps.push({ kind: "tractors", t: frame.t, rows: [{ row: who - 1, x: frame.x, stopped: false }] });
+      if (frame.a === "harvest") {
+        const index = farm.harvests.findIndex((event, at) => !spent.has(at) && event.x === frame.x && event.y === frame.y && event.t === frame.t);
+        if (index >= 0) {
+          spent.add(index);
+          const event = farm.harvests[index]!;
+          live[frame.y * width + frame.x] = { crop: null, plantedAt: 0, stage: 0 };
+          steps.push({ ...({ kind: "harvest", t: frame.t, x: frame.x, y: frame.y, crop: event.crop as FarmCropId, coins: farmPay({ harvests: [event], packs: [], deals: [] }).coins, bonus: bonusOf(event.bonus, event.plus) } as const), who } as FarmStep);
+        }
+      }
+      continue;
+    }
     const cost = COST[frame.a] ?? 0;
     if (frame.t - before > cost && (frame.a === "move" || frame.a === "plant" || frame.a === "harvest" || frame.a === "water")) {
       for (let t = before + 1; t <= frame.t - cost; t += 1) {

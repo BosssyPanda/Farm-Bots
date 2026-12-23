@@ -43,6 +43,12 @@ export function FarmInWorld({ activity, scene, camera, bossy }: { readonly activ
       if (command.kind === "step") {
         const step = command.step;
         farm.apply(step);
+        // a tractor's harvest is the tractor's work: Bossy does not walk to it
+        if ("who" in step) {
+          activity.setAmbient(true);
+          invalidate();
+          return;
+        }
         if (step.kind === "move") stand(step.x, step.y, 0.15);
         else if (step.kind === "plant" || step.kind === "harvest" || step.kind === "water") {
           stand(step.x, step.y, 0.05);

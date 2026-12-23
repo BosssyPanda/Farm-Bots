@@ -12,7 +12,7 @@
  */
 import { fixesStanding, useFixStore } from "@/lib/ui/kit/fixState";
 import { useEffect, useRef, type ChangeEvent, type ReactElement, type ReactNode } from "react";
-import { CODE_AREA_CLASS, CodeLines } from "@/components/screens/kit/CodeClipboard";
+import { CODE_AREA_CLASS, CodeLines, MarkedTokens } from "@/components/screens/kit/CodeClipboard";
 import { KIT_COPY } from "@/components/screens/kit/copy";
 import { hang, tokenizeLine } from "@/components/screens/kit/highlight";
 import styles from "@/components/screens/kit/kit.module.css";
@@ -57,12 +57,14 @@ interface RowProps {
   readonly hangs?: string;
   readonly locked?: boolean;
   readonly marked: boolean;
+  /** Autocorrect repaired a word on this row: a yellow bar and a bold number. */
+  readonly fixed?: boolean;
   readonly children: ReactNode;
 }
 
-function Row({ no, hangs, locked = false, marked, children }: RowProps): ReactElement {
+function Row({ no, hangs, locked = false, marked, fixed = false, children }: RowProps): ReactElement {
   return (
-    <li className={cx(s.ln, locked && s["ln-locked"], marked && s["ln-marked"])} data-line={no} data-locked={locked ? "true" : undefined} data-marked={marked ? "true" : undefined}>
+    <li className={cx(s.ln, locked && s["ln-locked"], marked && s["ln-marked"], fixed && s["ln-fixed"])} data-line={no} data-locked={locked ? "true" : undefined} data-marked={marked ? "true" : undefined}>
       <span className={s.no} aria-hidden="true">{no}</span>
       {marked && <span className="sr-only">{KIT_COPY.markedLine}</span>}
       <code className={s.tx} style={hangs === undefined ? undefined : hang(hangs)}>{children}</code>
@@ -74,9 +76,17 @@ function editLabel(step: LessonStep): string {
   return `${step.fileName} ${KIT_ISLAND_COPY.editorLabel}`;
 }
 
+/** The repairs that still stand on this step's file (while the text is the repaired text). */
+function useStandingFixes(step: LessonStep, text: string): readonly { readonly line: number; readonly col: number; readonly endCol: number }[] {
+  const shown = useFixStore((state) => state.shown);
+  return fixesStanding(shown, step.id, step.fileName, text);
+}
+
 function TweakCode({ step, text, onText, locked, markedLine, attention }: LessonEditProps): ReactElement {
   const { region } = requiredServer(step);
+  const standing = useStandingFixes(step, text);
   if (region.kind !== "token") throw new RangeError(`step "${step.id}" is not a token step`);
+  const repaired = standing.some((fix) => fix.line === region.line);
   const input = useRef<HTMLInputElement>(null);
   const rows = step.code.split("\n");
   // The step opens with the cursor in the token and its old word selected, so typing replaces it.
@@ -102,7 +112,7 @@ function TweakCode({ step, text, onText, locked, markedLine, attention }: Lesson
             <input
               ref={input}
               type="text"
-              className={cx(s.blank, s["blank-tweak"])}
+              className={cx(s.blank, s["blank-tweak"], repaired && s["blank-fixed"])}
               style={{ width: `${width}ch` }}
               data-attention={attention ? "true" : undefined}
               aria-label={editLabel(step)}
@@ -123,6 +133,7 @@ function TweakCode({ step, text, onText, locked, markedLine, attention }: Lesson
 
 function WriteCode({ step, text, onText, locked, markedLine, attention }: LessonEditProps): ReactElement {
   const { region } = requiredServer(step);
+  const standing = useStandingFixes(step, text);
   if (region.kind !== "lines") throw new RangeError(`step "${step.id}" is not a lines step`);
   const input = useRef<HTMLTextAreaElement>(null);
   const rows = step.code.split("\n");
@@ -151,8 +162,8 @@ function WriteCode({ step, text, onText, locked, markedLine, attention }: Lesson
           {edit.map((row, index) => {
             const no = region.firstLine + index;
             return (
-              <Row key={index} no={no} marked={markedLine === no}>
-                <Tokens text={row} />
+              <Row key={index} no={no} marked={markedLine === no} fixed={standing.some((fix) => fix.line === no)}>
+                <MarkedTokens text={row} ranges={standing.filter((fix) => fix.line === no)} />
               </Row>
             );
           })}
@@ -203,7 +214,7 @@ export function LessonEdit(props: LessonEditProps): ReactElement {
         label={editLabel(step)}
         fontFamily={codeFontFamily}
         readOnly={locked}
-        fallback={<CodeLines code={text} marked={markedLine === null ? [] : [markedLine]} hanging={false} />}
+        fallback={<CodeLines code={text} marked={markedLine === null ? [] : [markedLine]} hanging={false} fixMarks={fixMarks} />}
         className={CODE_AREA_CLASS}
         markedLine={markedLine}
         fixMarks={fixMarks}

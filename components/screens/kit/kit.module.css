@@ -1806,3 +1806,11 @@
 }
 .fix-word:hover { background: #8D5C36; }
 .fix-word:focus-visible { outline: 3px solid #D9961F; outline-offset: 2px; }
+
+/* A blank whose word autocorrect repaired (owner pick "Bossy fixes it"): yellow #FFD27A, with ink text, until the next key press. */
+.blank.blank-fixed { background: #FFD27A; border-color: #D9961F; color: #2B1D14; }
+
+/* Autocorrect's mark in the static code, as in the editor: the repaired word on #FFD27A, its line with a yellow bar and a bold number. */
+.ln-fixed::before { content: ''; position: absolute; left: 0; top: 1px; bottom: 2px; width: 4px; background: #E8A33D; }
+.ln-fixed .no { color: #2B1D14; font-weight: 700; }
+.fixed-word { background: #FFD27A; border-radius: 3px; }

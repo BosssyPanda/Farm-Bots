@@ -266,7 +266,7 @@ function useClipboard(model: KitViewModel, editorFiles: EditorFiles, panels: Pan
       label={`${file.name} ${KIT_ISLAND_COPY.editorLabel}`}
       readOnly={file.readOnly}
       fontFamily={codeFontFamily}
-      fallback={<CodeLines code={file.code} marked={marked} hanging={false} />}
+      fallback={<CodeLines code={file.code} marked={marked} hanging={false} fixMarks={fixMarks} />}
       className={CODE_AREA_CLASS}
       markedLine={marked[0] ?? null}
       fixMarks={fixMarks}

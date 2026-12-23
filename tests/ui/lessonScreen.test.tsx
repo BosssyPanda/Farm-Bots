@@ -88,27 +88,28 @@ describe("a solved step (founder, 2026-12-22)", () => {
     expect(plank().textContent).toContain(KIT_COPY.challenge);
   });
 
-  it("Fill: capitals and wrapping get their approved lines", () => {
+  it("Fill: wrong capitals are repaired and said; wrapping keeps its approved line", () => {
     show([FILL], FILL.id);
     const input = screen.getByRole("textbox");
-    fireEvent.change(input, { target: { value: "MoveEast" } });
-    fireEvent.click(plank());
-    expect(screen.getByText(/Java is exact about capital letters\./)).toBeTruthy();
     fireEvent.change(input, { target: { value: "moveEast()" } });
     fireEvent.click(plank());
     expect(screen.getByText(/The brackets are already in the code\. Type only the name\./)).toBeTruthy();
+    fireEvent.change(input, { target: { value: "MoveEast" } });
+    fireEvent.click(plank());
+    expect(screen.getByText("Small typo fixed in blank 1: MoveEast is now moveEast.")).toBeTruthy();
+    expect((screen.getByRole("textbox") as HTMLInputElement).value).toBe("moveEast");
+    expect(screen.queryByText(/The brackets are already in the code\./)).toBeNull();
   });
 
   it("Fill: only the newest check's lines show", () => {
     show([FILL], FILL.id);
     const input = screen.getByRole("textbox");
-    fireEvent.change(input, { target: { value: "MoveEast" } });
-    fireEvent.click(plank());
-    expect(screen.getByText(/Java is exact about capital letters\./)).toBeTruthy();
     fireEvent.change(input, { target: { value: "moveEast()" } });
     fireEvent.click(plank());
     expect(screen.getByText(/The brackets are already in the code\. Type only the name\./)).toBeTruthy();
-    expect(screen.queryByText(/Java is exact about capital letters\./)).toBeNull();
+    fireEvent.change(input, { target: { value: "zzz" } });
+    fireEvent.click(plank());
+    expect(screen.queryByText(/The brackets are already in the code\./)).toBeNull();
   });
 });
 

@@ -145,7 +145,7 @@ public final class TypoSet {
         }
         Repairer.Result result = Repairer.repair(prog.wrapper, typed, first, f -> COMPILER.compile(prog.wrapper, f, setup.gate),
                 new Repairer.Context(setup.given, setup.allowed, setup.avoid));
-        String shown = text(typed).replace("\n", "\\n");
+        String shown = diff(typed, base);
         if (result == null) {
             counts.merge("left", 1, Integer::sum);
             if (tag.startsWith("typo")) {
@@ -168,9 +168,24 @@ public final class TypoSet {
             counts.merge("repairedExact", 1, Integer::sum);
         } else {
             counts.merge("repairedOther", 1, Integer::sum);
-            listed.add("OTHER " + tag + " | typed " + shown + " | repaired " + text(result.files()).replace("\n", "\\n") + " | wanted "
-                    + text(base).replace("\n", "\\n"));
+            listed.add("OTHER " + tag + " | typed " + shown + " | repaired " + diff(result.files(), base));
         }
+    }
+
+    /** The first line of files that differs from base, with the base's line: what the typo is. */
+    private static String diff(List<SourceFile> files, List<SourceFile> base) {
+        for (int f = 0; f < files.size(); f++) {
+            String[] a = files.get(f).content().split("\n", -1);
+            String[] b = base.get(f).content().split("\n", -1);
+            for (int i = 0; i < Math.max(a.length, b.length); i++) {
+                String x = i < a.length ? a[i] : "";
+                String y = i < b.length ? b[i] : "";
+                if (!x.equals(y)) {
+                    return "[" + files.get(f).name() + ":" + (i + 1) + "] " + x.trim() + "  (model: " + y.trim() + ")";
+                }
+            }
+        }
+        return "(same)";
     }
 
     private static List<SourceFile> apply(List<SourceFile> typed, Repairer.Ask ask, String option) {

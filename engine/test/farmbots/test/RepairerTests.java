@@ -86,6 +86,15 @@ final class RepairerTests {
             untouched("drone.moveWest(1);");
             untouched("drone.plant(Crop.WHEAT Crop.CORN);");
         });
+        kit.test("repairer: a missing ) that could go in 2 places is not guessed", () -> {
+            untouched("int a = Math.max(1, 2 + Math.min(3, 4);");
+        });
+        kit.test("repairer: a typo in a declaration whose uses are given code is repaired at the declaration", () -> {
+            Repairer.Context given = new Repairer.Context(Map.of("Strategy.java", "int total = 0;\ntotal = total + 1;\n"), f -> true, Set.of());
+            Repairer.Result result = repair("int totla = 0;\ntotal = total + 1;\n", given);
+            check(result != null && result.fixes().size() == 1, "1 fix");
+            equal("int total = 0;\ntotal = total + 1;\n", result.files().get(0).content());
+        });
         kit.test("repairer: all or nothing, and at most 3 fixes", () -> {
             untouched("drone.movEast();\ndrone.plant(Crop.WHEAT);\nint n = \"a\";");
             untouched("drone.movEast();\ndrone.movWest();\ndrone.moveNorht();\ndrone.moveSouht();");

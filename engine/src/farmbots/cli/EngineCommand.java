@@ -144,7 +144,6 @@ public abstract sealed class EngineCommand permits RunCommand, DrillCommand {
         if (compilation.crashDetail() != null) {
             // The player's diagnostic is a plain sentence; the detail is for developers, as one stderr line.
             errors.println("farmbots: the compiler crashed: " + oneLine(compilation.crashDetail()));
-            return compilation;
         }
         if (compilation.status() == Status.COMPILE_ERROR) {
             // Autocorrect, before the marker line: it never uses the player's time. All or nothing: a repair stands only when

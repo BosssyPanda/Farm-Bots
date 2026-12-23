@@ -34,7 +34,7 @@ for (const file of readdirSync(stepsDir).filter((f) => f.endsWith(".json")).sort
         if (f.name !== r.file) return f;
         const l = lines(f.content);
         const row = l[r.line - 1];
-        l[r.line - 1] = row.slice(0, r.column - 1) + tok + row.slice(r.column - 1 + r.length);
+        l[r.line - 1] = row.slice(0, r.column) + tok + row.slice(r.column + r.length);
         return { name: f.name, content: l.join("\n") };
       });
       model = swap(s.shown.edit);

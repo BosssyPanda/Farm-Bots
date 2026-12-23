@@ -26,4 +26,4 @@ const NAMES = [
   "Statues_in_the_Rising_Tide",
 ] as const;
 
-export const MUSIC_TRACKS: readonly string[] = Object.freeze(NAMES.map((name) => `/music/${name}.mp3`));
+export const MUSIC_TRACKS: readonly string[] = Object.freeze(NAMES.map((name) => `/music/${name}.m4a`));

@@ -3,7 +3,7 @@
  * its caret stands. This keeps the caret's line in the part of the paper that can be seen while the player types or walks with the arrow
  * keys. Without it, in a program longer than the paper, a player typed below the edge and saw nothing (found 2026-12-24).
  */
-import type { IDisposable, editor } from "monaco-editor";
+import type { IDisposable, IPosition, editor } from "monaco-editor";
 
 /** The scrolled paper of the clipboard, and what lies on its lower edge (components/screens/kit/CodeClipboard.tsx). */
 export const PAPER_ATTRIBUTE = "data-kit-paper";
@@ -26,16 +26,41 @@ export function paperShift(line: { readonly top: number; readonly height: number
   return above < 0 ? above : 0;
 }
 
-function bringIntoView(created: editor.IStandaloneCodeEditor): void {
-  const host = created.getContainerDomNode();
-  const paper = host.closest<HTMLElement>(`[${PAPER_ATTRIBUTE}]`);
-  const position = created.getPosition();
-  const at = position === null ? null : created.getScrolledVisiblePosition(position);
-  if (paper === null || at === null) return;
+/** Scrolls the paper around `inside` so that a line (its place on the screen) can be seen. */
+function showOnPaper(inside: HTMLElement, line: { readonly top: number; readonly height: number }): void {
+  const paper = inside.closest<HTMLElement>(`[${PAPER_ATTRIBUTE}]`);
+  if (paper === null) return;
   const box = paper.getBoundingClientRect();
   const edges = [...paper.querySelectorAll(LOWER_EDGE)].map((end) => end.getBoundingClientRect()).filter((end) => end.height > 0).map((end) => end.top);
-  const shift = paperShift({ top: host.getBoundingClientRect().top + at.top, height: at.height }, box.top, Math.min(box.bottom, ...edges));
+  const shift = paperShift(line, box.top, Math.min(box.bottom, ...edges));
   if (shift !== 0) paper.scrollTop += shift;
+}
+
+function bringIntoView(created: editor.IStandaloneCodeEditor, position: IPosition | null = created.getPosition()): void {
+  const host = created.getContainerDomNode();
+  const at = position === null ? null : created.getScrolledVisiblePosition(position);
+  if (at !== null) showOnPaper(host, { top: host.getBoundingClientRect().top + at.top, height: at.height });
+}
+
+/** The note and the printout come up with the reason and take room from the code: the line is brought into view again when they stand. */
+const SETTLED_MS = 260;
+
+/**
+ * Brings the line that the reason names into view, in the live editor or in the still page that stands there before it (`host` holds the page,
+ * its marked line has data-marked). Without it, "Line 14 …" stood under lines 1 to 4 in a small window (found 2026-12-24). Returns the clean-up.
+ */
+export function showMarkedLine(host: HTMLElement, created: editor.IStandaloneCodeEditor | null, line: number): () => void {
+  const show = (): void => {
+    if (created !== null) return bringIntoView(created, { lineNumber: line, column: 1 });
+    const row = host.querySelector('[data-marked="true"]')?.getBoundingClientRect();
+    if (row !== undefined) showOnPaper(host, row);
+  };
+  const frame = window.requestAnimationFrame(show);
+  const settled = window.setTimeout(show, SETTLED_MS);
+  return () => {
+    window.cancelAnimationFrame(frame);
+    window.clearTimeout(settled);
+  };
 }
 
 /** Follows the caret of a live editor until it is disposed. */

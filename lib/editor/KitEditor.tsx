@@ -16,7 +16,7 @@
  * editor's own input, is its tab stop. The run note's line (markedLine) gets the static view's mark: a 4 px
  * red bar in the margin and a bold red number (kitEditor.module.css).
  */
-import { followCaret } from "./followCaret";
+import { followCaret, showMarkedLine } from "./followCaret";
 import { insertInField, inView, registerSignsEditor } from "@/lib/ui/signsTarget";
 import type { IDisposable, ISelection, editor } from "monaco-editor";
 import {
@@ -479,6 +479,12 @@ export function KitEditor(props: KitEditorProps): ReactElement {
   const { live, ready, height } = useLiveEditor({ props, reduced, monaco, host, mount, input });
   useEditorSync(live, host, ready, props, reduced);
   useMarkedLine(live, ready, props.markedLine ?? null, props.code, props.fixMarks ?? NO_FIX_MARKS);
+  const markedLine = props.markedLine ?? null;
+  useEffect(() => {
+    if (host.current === null || markedLine === null) return;
+    return showMarkedLine(host.current, ready ? (live.current?.editor ?? null) : null, markedLine);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once for each reason: an editor that wakes later does not move the paper again
+  }, [markedLine]);
   // The textarea never scrolls by itself: the code area grows with the code, so its text stays on the coloured text.
   useLayoutEffect(() => {
     const element = input.current;

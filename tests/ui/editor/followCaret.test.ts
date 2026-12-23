@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { followCaret, paperShift } from "@/lib/editor/followCaret";
+import { followCaret, paperShift, showMarkedLine } from "@/lib/editor/followCaret";
 
 describe("the paper follows the caret", () => {
   const line = (top: number) => ({ top, height: 30 });
@@ -43,6 +43,35 @@ describe("the paper follows the caret", () => {
     // The line's lower edge and 1 line of air stand at the paper's lower edge.
     expect(paper.scrollTop).toBe(260);
     following.dispose();
+    vi.useRealTimers();
+  });
+
+  it("goes to the line that the reason names, in the live editor and in the still page before it, and once more when the note stands", () => {
+    vi.useFakeTimers({ toFake: ["requestAnimationFrame", "cancelAnimationFrame", "setTimeout", "clearTimeout"] });
+    const paper = document.createElement("div");
+    paper.setAttribute("data-kit-paper", "");
+    const host = document.createElement("div");
+    host.innerHTML = '<ol><li>1</li><li data-marked="true">14</li></ol>';
+    paper.append(host);
+    let bottom = 500;
+    paper.getBoundingClientRect = () => ({ top: 100, bottom, height: bottom - 100 }) as DOMRect;
+    host.getBoundingClientRect = () => ({ top: 100 - paper.scrollTop }) as DOMRect;
+    const row = host.querySelector<HTMLElement>("[data-marked]");
+    if (row !== null) row.getBoundingClientRect = () => ({ top: 700 - paper.scrollTop, height: 30 }) as DOMRect;
+    const stop = showMarkedLine(host, null, 14);
+    vi.advanceTimersByTime(20);
+    expect(paper.scrollTop).toBe(260);
+    bottom = 300;
+    vi.advanceTimersByTime(400);
+    expect(paper.scrollTop).toBe(460);
+    stop();
+    paper.scrollTop = 0;
+    const asked: number[] = [];
+    const created = { getContainerDomNode: () => host, getScrolledVisiblePosition: ({ lineNumber }: { lineNumber: number }) => (asked.push(lineNumber), { top: 600, left: 0, height: 30 }) };
+    const stopLive = showMarkedLine(host, created as never, 14);
+    vi.advanceTimersByTime(20);
+    expect([asked[0], paper.scrollTop]).toEqual([14, 460]);
+    stopLive();
     vi.useRealTimers();
   });
 });

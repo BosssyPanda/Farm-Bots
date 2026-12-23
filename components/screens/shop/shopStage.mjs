@@ -10,6 +10,9 @@ import { blendEnv, makeEnv } from '@/components/world/blocky/shared/timeofday.mj
 const FOV = 24;
 /** Bossy fills this much of the canvas height. */
 const FILL = 0.62;
+/** What must fit across the canvas, in world units: Bossy with the propellers of his drone-pack; the base with a decoration. */
+const BOSSY_SPAN = 3.8;
+const DECOR_SPAN = 2.6;
 const WOOD = 0x8d5c36;
 const WOOD_TOP = 0xa8714e;
 
@@ -78,7 +81,7 @@ export async function createShopStage(canvas, { reduced = false } = {}) {
     const wanted = small ? Math.max(itemHeight, bossyHeight * smallScale) : bossyHeight;
     const aspect = camera.aspect;
     const heightDist = (wanted / FILL / 2) / Math.tan(THREE.MathUtils.degToRad(FOV / 2));
-    const widthDist = (2.6 / 2) / (Math.tan(THREE.MathUtils.degToRad(FOV / 2)) * aspect);
+    const widthDist = ((small ? DECOR_SPAN : BOSSY_SPAN) / 2) / (Math.tan(THREE.MathUtils.degToRad(FOV / 2)) * aspect);
     const dist = Math.max(heightDist, widthDist) + 0.5;
     const centreY = wanted * 0.45;
     camera.position.set(0, centreY + dist * 0.14, dist);

@@ -19,6 +19,7 @@ import type { CodeClipboardProps } from "@/components/screens/kit/CodeClipboard"
 import { FILL_RIGHT_LINE, KIT_COPY, blankLine, islandKicker, blanksNote, ibTag, lineRunning, linesAreYours, nextTag, predictRightLine, stepOfTotal } from "@/components/screens/kit/copy";
 import { KitScreen } from "@/components/screens/kit/KitScreen";
 import type { SignsRowProps } from "@/components/screens/kit/SignsRow";
+import { signTexts } from "@/lib/ui/signs";
 import { cardHasTabs, ExplainCardBody } from "@/components/screens/explain/ExplainCardBody";
 import { ExplainSheet } from "@/components/screens/explain/ExplainSheet";
 import { FixNote } from "@/components/screens/kit/FixNote";
@@ -119,7 +120,7 @@ let answerReplays = 0;
 function rowFor(step: LessonStep, server: LessonStep["server"], finished: boolean, covered: boolean, blanksHere: number, busy: boolean): SignsRowProps | null {
   if (finished || covered || (step.kind !== "tweak" && step.kind !== "fix" && step.kind !== "write" && step.kind !== "fill")) return null;
   if (step.kind === "fill" && blanksHere === 0) return null;
-  return { texts: [step.goal, ...(server?.hints ?? []), ...step.files.map((file) => file.code)], language: "java", fill: step.kind === "fill", disabled: busy };
+  return { texts: signTexts(step.goal, server?.hints ?? [], step.files.map((file) => file.code)), language: "java", fill: step.kind === "fill", disabled: busy };
 }
 
 const NOTHING = (): void => undefined;

@@ -2,7 +2,7 @@
  * The row of code signs under the code (owner pick "Row under the code", 2026-12-23). Pure: which keys a task shows, in which order.
  * It reads only what the player can already see or open: the code on the paper, the hints and the goal (never the solution).
  * Signs come in groups, so a task that needs 1 sign of a group shows the whole group and never points at the answer:
- * `( )` `{ }` `[ ]` `< > =` (with `!`) `|| && !` `+ - * / %` `"` `;`. A Fill step always gets the whole set of its language.
+ * `( )` `{ }` `[ ]` `< > =` (with `!`) `|| && !` `+ - * / %` `"` `;`. A Fill step always gets the same fixed row of its language.
  */
 
 export type SignLanguage = "java" | "sql";
@@ -43,6 +43,15 @@ const PRIORITY: Readonly<Record<SignLanguage, readonly GroupId[]>> = {
   sql: ["paren", "semi", "apos", "comma", "compare", "star"],
 };
 
+/**
+ * A Fill step's own row, the same in every Fill: the signs the blanks of all lessons ask for (counted on 23 Dec 2026: < > = ! in 63 blanks,
+ * + - * / % in 46, [ ] in 34, ( ) in 12, || && in 10; braces, quotes and ; in 1). It may take 2 lines: a Fill has little code above it.
+ */
+const FILL: Readonly<Record<SignLanguage, readonly GroupId[]>> = {
+  java: ["compare", "not", "math", "logic", "bracket", "paren"],
+  sql: ["paren", "apos", "comma", "star", "compare", "semi"],
+};
+
 /** Operators as they stand in code: not the hyphen of a word, not a comment's slashes. */
 const MINUS = /(^|\s)-(\s|\d|$)|\d-\d|-=|--/;
 const TIMES = /(?<!\/)\*(?!\/)/;
@@ -73,14 +82,22 @@ function groupsIn(text: string, language: SignLanguage): Set<GroupId> {
   return found;
 }
 
+/** The last hint of a task shows the code that is missing, with blanks: then the hints say best which signs have to be typed, not the code that stands there. */
+const CODE_LINE = /[;{}]\s*$/m;
+
+/** What a task's row is made from: the goal and the hints; the code on the paper only when no hint shows code. */
+export function signTexts(goal: string, hints: readonly string[], code: readonly string[]): readonly string[] {
+  return hints.some((hint) => CODE_LINE.test(hint)) ? [goal, ...hints] : [goal, ...hints, ...code];
+}
+
 /**
  * The keys of a task: `texts` are what the player sees (goal, hints, the code on the paper). `fill`: a Fill step gets the whole set of
- * its language, never one made from its answers. The order is fixed; `room` (the number of keys that fit, default 12) drops whole
+ * its language, never one made from its answers, whatever the room. The order is fixed; `room` (the number of keys that fit, default 12) drops whole
  * groups, the last of the priority list first.
  */
 export function signsFor(texts: readonly string[], language: SignLanguage, options: { readonly fill?: boolean; readonly room?: number } = {}): readonly SignKey[] {
-  const wanted = options.fill === true ? new Set<GroupId>(ORDER[language]) : groupsIn(texts.join("\n"), language);
-  if (options.fill === true) wanted.delete("plus");
+  if (options.fill === true) return FILL[language].flatMap((id) => GROUPS[id]);
+  const wanted = groupsIn(texts.join("\n"), language);
   const room = options.room ?? 12;
   const kept = new Set<GroupId>();
   let used = 0;
@@ -91,7 +108,7 @@ export function signsFor(texts: readonly string[], language: SignLanguage, optio
     kept.add(id);
     used += size;
   }
-  // A Fill (and any task) never shows both `+` forms.
+  // Never both `+` forms.
   if (kept.has("math")) kept.delete("plus");
   return ORDER[language].flatMap((id) => (kept.has(id) ? GROUPS[id] : []));
 }

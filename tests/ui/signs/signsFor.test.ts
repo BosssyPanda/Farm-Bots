@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { signsFor } from "@/lib/ui/signs";
+import { signTexts, signsFor } from "@/lib/ui/signs";
 
 const texts = (list: readonly string[], language: "java" | "sql" = "java", options: { fill?: boolean; room?: number } = {}): string[] => signsFor(list, language, options).map((key) => key.text);
 
@@ -35,16 +35,31 @@ describe("signsFor: groups, never a single answer", () => {
   });
 });
 
+describe("signTexts: what a task's row is made from", () => {
+  it("is the goal and the hints when a hint shows the missing code, and the code on the paper only without one", () => {
+    const code = ["int[] list = { 1 };"];
+    expect(signTexts("Goal.", ["Think.", "if (a ________ b) {\n    x = 1;\n}"], code)).toEqual(["Goal.", "Think.", "if (a ________ b) {\n    x = 1;\n}"]);
+    expect(signTexts("Goal.", ["Think."], code)).toEqual(["Goal.", "Think.", ...code]);
+  });
+
+  it("gives Threshold Flag the row of the picked picture: ( ) < > = || && ! ;", () => {
+    const hints = ["Replace the 3 false values.", "|| means or. && means and. ! turns true into false.", "boolean needsWater = moisture < 30 ________ temperature > 35;\nboolean notHot = ________(temperature > 35);"];
+    expect(texts(signTexts("Raise the 3 flags that match the readings.", hints, ["int moisture = farm.moisture()[0];"]))).toEqual(["(", ")", "<", ">", "=", "||", "&&", "!", ";"]);
+  });
+});
+
 describe("signsFor: a Fill gets the whole set, and the cap drops the end of the priority list", () => {
   it("a Fill's keys do not depend on the step's words", () => {
     expect(texts(["a"], "java", { fill: true, room: 40 })).toEqual(texts(["completely different words ( ) { }"], "java", { fill: true, room: 40 }));
     expect(texts([""], "sql", { fill: true, room: 40 })).toEqual(texts(["SELECT *"], "sql", { fill: true, room: 40 }));
   });
-  it("the whole Java set, in order, when there is room", () => {
-    expect(texts([""], "java", { fill: true, room: 40 })).toEqual(["(", ")", "{", "}", "[", "]", "<", ">", "=", "||", "&&", "!", "+", "-", "*", "/", "%", '"', ";"]);
+  it("a Java Fill has the signs that blanks ask for, all of them, whatever the room", () => {
+    const row = ["<", ">", "=", "!", "+", "-", "*", "/", "%", "||", "&&", "[", "]", "(", ")"];
+    expect(texts([""], "java", { fill: true, room: 40 })).toEqual(row);
+    expect(texts([""], "java", { fill: true, room: 8 })).toEqual(row);
   });
   it("at 12 keys whole groups are dropped from the end, ; and ( ) always stay", () => {
-    const keys = texts([""], "java", { fill: true, room: 12 });
+    const keys = texts(["(a[0] + 1) * 2 < 3 || !b && c == \"x\"; { }"], "java", { room: 12 });
     expect(keys.length).toBeLessThanOrEqual(12);
     expect(keys).toContain(";");
     expect(keys).toContain("(");

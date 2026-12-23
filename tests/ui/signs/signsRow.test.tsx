@@ -70,10 +70,10 @@ describe("the row of code signs (owner pick 2026-12-23)", () => {
     expect(document.activeElement).toBe(field);
   });
 
-  it("a Fill step gets the whole set and a click types into the blank that was used last", async () => {
+  it("a Fill step gets its fixed set and a click types into the blank that was used last", async () => {
     await act(async () => void show("B1.1.1/fill"));
     const blanks = screen.getAllByRole("textbox") as HTMLInputElement[];
-    expect(key("opening curly bracket")).toBeTruthy();
+    expect(key("remainder")).toBeTruthy();
     blanks[1]!.focus();
     fireEvent.click(key("closing round bracket"));
     expect((screen.getAllByRole("textbox") as HTMLInputElement[])[1]!.value).toBe(")");

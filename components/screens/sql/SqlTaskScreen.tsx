@@ -31,6 +31,7 @@ import { hintLevelFor, maxHintFor, type ServerStepKind } from "@/lib/client/step
 import { unlockSolution } from "@/lib/game/progress";
 import { act as saveAct } from "@/lib/ui/run/runKit";
 import { useWords } from "@/lib/stores/words";
+import { signTexts } from "@/lib/ui/signs";
 import { useFlyIn } from "@/lib/stores/flyIn";
 import { useHelpTick, useStuck } from "@/lib/ui/useStuck";
 import { topBar } from "@/lib/client/saveReadouts";
@@ -738,7 +739,7 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
     signs:
       (!editable && !blankKind) || work.solved || work.resultsOpen || cardUp || (challenge === null && (step === null || step.kind === "watch" || step.kind === "predict"))
         ? null
-        : { texts: [goal, ...hints, startText(step, challenge), step !== null && step.kind === "fill" ? step.query : ""], language: "sql", fill: step !== null && step.kind === "fill", disabled: work.busy },
+        : { texts: signTexts(goal, hints, [startText(step, challenge)]), language: "sql", fill: step !== null && step.kind === "fill", disabled: work.busy },
     foot: (
       <>
         <FixNote lines={fixLines(work.fixes, blankKind ? "blank" : "line")} ask={work.ask === null ? null : { text: askLine(work.ask, blankKind ? "blank" : "line"), options: work.ask.options }} onPick={pickWord} />

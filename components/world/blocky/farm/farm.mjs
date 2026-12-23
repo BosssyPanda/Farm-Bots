@@ -4,7 +4,7 @@
 // evening light, the wind and the shadows are the island's. Nothing here is loaded before the farm opens.
 import * as THREE from 'three';
 import { GeoBuilder } from '../voxels.mjs';
-import { CROP_BOXES, MAX_CROP_BOXES, MACHINE_AT, digitBoxes, giantGourd, machineStatic } from './models.mjs';
+import { CROP_BOXES, MAX_CROP_BOXES, MACHINE_AT, MOVERS, digitBoxes, giantGourd, machineStatic } from './models.mjs';
 
 export const FARM_CROPS = Object.freeze(['WHEAT', 'CORN', 'CARROT', 'PUMPKIN', 'SUNFLOWER', 'BERRY', 'PETAL', 'MELON', 'CLOVER', 'GOURD']);
 export const FARM_MACHINES = Object.freeze(['seed-hopper', 'sprinkler', 'row-cart', 'packing-press', 'bin-silo', 'price-board', 'sorting-shelf', 'crate-stacker', 'tractor-bench']);
@@ -50,7 +50,7 @@ function instanced(material, capacity, shadow) {
 }
 
 export function mountFarm(mount) {
-  const { scene, camera } = mount;
+  const { scene } = mount; const camera = mount.camera ?? null;
   const land = mount.land ?? scene.getObjectByName('island');
   let blockMat = mount.blockMaterial ?? null, bitMat = null;
   land.traverse((o) => {
@@ -178,16 +178,16 @@ export function mountFarm(mount) {
     const box = (x0, y0, z0, x1, y1, z1, c) => [x0, y0, z0, x1, y1, z1, c];
     if (open('row-cart')) {
       const at = MACHINE_AT['row-cart'];
-      E('cart', [tileX(0), 0.07, at.z], [box(-0.5, 0.28, -0.32, 0.5, 0.34, 0.32, 0x8a5a2e), box(-0.5, 0.34, -0.32, 0.5, 0.62, -0.26, 0x6b4a2f), box(-0.5, 0.34, 0.26, 0.5, 0.62, 0.32, 0x6b4a2f), box(-0.5, 0.34, -0.32, -0.44, 0.62, 0.32, 0x6b4a2f), box(0.44, 0.34, -0.32, 0.5, 0.62, 0.32, 0x6b4a2f), box(-0.36, 0, -0.38, -0.12, 0.28, -0.32, 0x3a3d42), box(0.12, 0, -0.38, 0.36, 0.28, -0.32, 0x3a3d42), box(-0.36, 0, 0.32, -0.12, 0.28, 0.38, 0x3a3d42), box(0.12, 0, 0.32, 0.36, 0.28, 0.38, 0x3a3d42)], { load: 0 });
+      E('cart', [tileX(0), 0.07, at.z], [box(-0.5, 0.28, -0.32, 0.5, 0.34, 0.32, 0x8a5a2e), box(-0.5, 0.34, -0.32, 0.5, 0.62, -0.26, 0x6b4a2f), box(-0.5, 0.34, 0.26, 0.5, 0.62, 0.32, 0x6b4a2f), box(-0.5, 0.34, -0.32, -0.44, 0.62, 0.32, 0x6b4a2f), box(0.44, 0.34, -0.32, 0.5, 0.62, 0.32, 0x6b4a2f), box(-0.36, 0, -0.38, -0.12, 0.28, -0.32, 0x3a3d42), box(0.12, 0, -0.38, 0.36, 0.28, -0.32, 0x3a3d42), box(-0.36, 0, 0.32, -0.12, 0.28, 0.38, 0x3a3d42), box(0.12, 0, 0.32, 0.36, 0.28, 0.38, 0x3a3d42), box(-0.4, 0.34, -0.22, 0.05, 0.6, 0.22, 0xf0b73a)], { load: 0 });
     }
-    if (open('packing-press')) { const at = MACHINE_AT['packing-press']; E('press', [at.x, 0, at.z], [box(-0.75, 0, -0.34, 0.75, 0.3, -0.2, 0x3a3d42), box(-0.2, 0.3, -0.3, 0.2, 0.9, -0.24, 0x9aa1a8)], { y: 1.3 }); E('packs', [at.x, 0.8, at.z + 0.5], [], { n: 0 }); }
-    if (open('bin-silo')) { const at = MACHINE_AT['bin-silo']; for (let i = 0; i < 8; i++) { const x = at.x - 1.35 + (i % 4) * 0.9, z = at.z + (i < 4 ? -0.5 : 0.5); E('bin' + i, [x, 0.2, z], [], { level: 0, spill: 0 }); } }
-    if (open('price-board')) { const at = MACHINE_AT['price-board']; for (let i = 0; i < 8; i++) E('price' + i, [at.x - 0.98 + i * 0.28, 1.0, at.z + 0.01], [box(-0.11, 0, 0, 0.11, 1.15 - (i * 0.12), 0.06, 0xc4955e)], { lit: 0 }); }
-    if (open('sorting-shelf')) { const at = MACHINE_AT['sorting-shelf']; for (let i = 0; i < 8; i++) E('slot' + i, [at.x - 1.3 + i * 0.37, 1.0, at.z], [box(-0.14, 0, -0.14, 0.14, 0.18 + i * 0.03, 0.14, 0x7fcf62)], { size: i }); }
-    if (open('crate-stacker')) { const at = MACHINE_AT['crate-stacker']; for (let i = 0; i < 6; i++) E('crate' + i, [at.x, 0.12 + i * 0.3, at.z], [box(-0.45, 0, -0.45, 0.45, 0.28, 0.45, i % 2 ? 0xb88a55 : 0xc4955e)], { show: false }); }
-    if (open('tractor-bench')) { for (let r = 0; r < 8; r++) E('tractor' + r, [-8.2, 0.07, Z0 + r + 0.5], [box(-0.28, 0.1, -0.2, 0.28, 0.3, 0.2, 0xd4483a), box(-0.1, 0.3, -0.18, 0.2, 0.52, 0.18, 0xd4483a), box(0.2, 0.3, -0.16, 0.24, 0.62, 0.16, 0x3a3d42), box(-0.3, 0, -0.26, -0.1, 0.2, -0.18, 0x24201c), box(-0.3, 0, 0.18, -0.1, 0.2, 0.26, 0x24201c), box(0.1, 0, -0.24, 0.26, 0.14, -0.18, 0x24201c), box(0.1, 0, 0.18, 0.26, 0.14, 0.24, 0x24201c)], { show: r < fh }); }
-    if (open('sprinkler')) { const at = MACHINE_AT.sprinkler; E('sprarm', [at.x, 1.58, at.z], [box(-0.35, 0, -0.04, 0.35, 0.06, 0.04, 0xc8962e), box(-0.04, 0, -0.35, 0.04, 0.06, 0.35, 0xc8962e)], { spin: 0 }); }
-    if (open('seed-hopper')) { const at = MACHINE_AT['seed-hopper']; E('hopperLoad', [at.x, 1.5, at.z], [box(-0.45, 0, -0.45, 0.45, 0.06, 0.45, 0xe7bc62)], { fill: 0.1 }); }
+    if (open('packing-press')) { E('press', [-1.0, 0, 0.35], [box(-0.55, 1.15, -0.4, 0.2, 1.3, -0.12, 0x9aa1a8), box(-0.1, 0.75, -0.3, 0.1, 1.15, -0.2, 0x9aa1a8)]); E('packs', [MOVERS.packs[0], MOVERS.packs[1], MOVERS.packs[2]], [], { n: 3 }); }
+    if (open('bin-silo')) for (let i = 0; i < 8; i++) E('bin' + i, [MOVERS.bins[i][0], MOVERS.bins[i][1], MOVERS.bins[i][2] + 0.235], [], { level: [0.3, 0.6, 0.2, 0.8, 0.1, 0.5, 0.4, 0.7][i], spill: 0 });
+    if (open('price-board')) for (let i = 0; i < 8; i++) E('price' + i, [MOVERS.priceBars[i][0], MOVERS.priceBars[i][1], MOVERS.priceBars[i][2]], [box(-0.12, 0, 0, 0.12, 0.22 + i * 0.12, 0.05, 0xb98a55)], { lit: i === 3 ? 1 : 0 });
+    if (open('sorting-shelf')) { const sizes = [4, 2, 7, 1, 5, 8, 3, 6]; for (let i = 0; i < 8; i++) { const w = 0.1 + 0.035 * sizes[i]; E('slot' + i, [MOVERS.melons[i][0], MOVERS.melons[i][1], MOVERS.melons[i][2]], [box(-w, 0, -w * 0.9, w, w * 1.6, w * 0.9, 0x2d7a36), box(-w * 0.3, 0.02, -w * 0.92, w * 0.3, w * 1.5, w * 0.92, 0x7fcf62), box(-w * 0.2, w * 1.6, -0.02, w * 0.2, w * 1.75, 0.02, 0x4f8a3c)], { size: sizes[i] }); } }
+    if (open('crate-stacker')) for (let i = 0; i < 6; i++) E('crate' + i, [MOVERS.crates[0], MOVERS.crates[1] + i * 0.3, MOVERS.crates[2]], [box(-0.38, 0, -0.38, 0.38, 0.28, 0.38, i % 2 ? 0xb88a55 : 0xc4955e), box(-0.38, 0.12, -0.39, 0.38, 0.16, 0.39, 0x6b4a2f)], { show: i < 4 });
+    if (open('tractor-bench')) for (let r = 0; r < 8; r++) E('tractor' + r, [MOVERS.tractors, 0.07, Z0 + r + 0.5], [box(-0.38, 0.2, -0.24, 0.34, 0.5, 0.24, 0xd4483a), box(-0.38, 0.5, -0.2, -0.02, 0.9, 0.2, 0xd4483a), box(-0.42, 0.9, -0.24, 0.02, 0.98, 0.24, 0xf0c040), box(0.12, 0.5, -0.08, 0.3, 0.7, 0.08, 0xd4483a), box(0.28, 0.5, -0.04, 0.34, 0.66, 0.04, 0x3a3d42), box(-0.44, 0, -0.32, -0.04, 0.46, -0.2, 0x24201c), box(-0.44, 0, 0.2, -0.04, 0.46, 0.32, 0x24201c), box(0.1, 0, -0.28, 0.34, 0.26, -0.2, 0x24201c), box(0.1, 0, 0.2, 0.34, 0.26, 0.28, 0x24201c), box(-0.3, 0.98, -0.02, -0.26, 1.06, 0.02, 0xfaf4e6)], { show: r < fh });
+    if (open('sprinkler')) E('sprarm', [MOVERS.sprarm[0], MOVERS.sprarm[1], MOVERS.sprarm[2]], [box(-0.4, 0, -0.04, 0.4, 0.06, 0.04, 0xc8962e), box(-0.04, 0, -0.4, 0.04, 0.06, 0.4, 0xc8962e)], { spin: 0 });
+    if (open('seed-hopper')) E('hopperLoad', [MOVERS.hopperLoad[0], MOVERS.hopperLoad[1], MOVERS.hopperLoad[2]], [], { fill: 0.6 });
   };
   const flushDyn = () => {
     let i = 0;
@@ -196,12 +196,12 @@ export function mountFarm(mount) {
     for (const [name, e] of Object.entries(ent)) {
       if (!e.show) continue;
       if (name.startsWith('bin')) {
-        if (e.level > 0) { pos.set(e.at[0], 0.2 + e.level * 0.45, e.at[2]); siz.set(0.58, e.level * 0.9, 0.58); out.compose(pos, qq.identity(), siz); put(0xe7bc62); }
-        if (e.spill > 0) { pos.set(e.at[0], 1.15, e.at[2]); siz.set(0.5, 0.2, 0.5); out.compose(pos, qq.identity(), siz); put(0xffc21f); }
+        pos.set(e.at[0], 0.12 + 0.38, e.at[2] + 0.005); siz.set(0.2, 0.76, 0.03); out.compose(pos, qq.identity(), siz); put(0x3a2616); if (e.level > 0) { pos.set(e.at[0], 0.12 + e.level * 0.38, e.at[2] + 0.02); siz.set(0.2, e.level * 0.76, 0.03); out.compose(pos, qq.identity(), siz); put(0xffc21f); }
+        if (e.spill > 0) { pos.set(e.at[0], 1.08, e.at[2] - 0.2); siz.set(0.4, 0.14, 0.4); out.compose(pos, qq.identity(), siz); put(0xffc21f); }
         continue;
       }
       if (name === 'packs') { for (let k = 0; k < e.n; k++) { pos.set(e.at[0] - 0.4 + (k % 3) * 0.4, e.at[1] + Math.floor(k / 3) * 0.2, e.at[2]); siz.set(0.3, 0.18, 0.3); out.compose(pos, qq.identity(), siz); put(0xe7d3a0); } continue; }
-      if (name === 'hopperLoad') { pos.set(e.at[0], 1.56, e.at[2]); siz.set(0.9, 0.05 + e.fill * 0.9, 0.9); out.compose(pos, qq.identity(), siz); put(0xe7bc62); continue; }
+      if (name === 'hopperLoad') { pos.set(e.at[0], 1.5 + (0.05 + e.fill * 0.14) / 2, e.at[2]); siz.set(0.9, 0.05 + e.fill * 0.14, 0.72); out.compose(pos, qq.identity(), siz); put(0xe7bc62); continue; }
       qq.setFromEuler(ee.set(0, e.rot, 0));
       for (const [x0, y0, z0, x1, y1, z1, col] of e.boxes) {
         pos.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2).applyQuaternion(qq).add(_p.set(e.at[0], e.at[1], e.at[2]));
@@ -224,7 +224,7 @@ export function mountFarm(mount) {
     anims.push({ t: 0, d, onUpdate, onDone });
   };
   const tileAt = (x, y) => (x >= 0 && y >= 0 && x < fw && y < fh ? tiles[y * COLS + x] : null);
-  const screenOf = (x, y, z) => { _p.set(x, y, z).project(camera); return { x: (_p.x * 0.5 + 0.5) * width, y: (-_p.y * 0.5 + 0.5) * height }; };
+  const screenOf = (x, y, z) => { if (!camera) return { x: width / 2, y: height / 2 }; _p.set(x, y, z).project(camera); return { x: (_p.x * 0.5 + 0.5) * width, y: (-_p.y * 0.5 + 0.5) * height }; };
   const emitCoins = (t, coins) => { if (coinListeners.size === 0) return; const s = screenOf(tileX(t.x), 0.9, tileZ(t.y)); for (const cb of coinListeners) cb({ x: s.x, y: s.y, coins }); };
   const pop = (t, from = 0) => { t.dirty = true; play(0.3, (k) => { t.scale = from + (1 - from) * outBack(k); t.squash = 1 - 0.35 * (1 - outBack(k)) * 0.0 + (k < 1 ? 0 : 0); t.dirty = true; }); };
   const wave = (cells, key, delay, rise, fn) => { cells.forEach((t, i) => { const d0 = dur(delay * i); anims.push({ wait: d0, t: 0, d: Math.max(0.0001, dur(rise)), onUpdate: (k) => fn(t, Math.sin(Math.PI * k)), onDone: () => fn(t, 0) }); }); };
@@ -265,8 +265,7 @@ export function mountFarm(mount) {
         const e = ent.cart; if (e) { const from = e.at[0], to = tileX(step.x); play(0.22, (k) => { e.at[0] = from + (to - from) * k; }); }
       } else if (step.kind === 'pack') {
         const e = ent.packs; if (e) e.n = Math.min(9, e.n + step.packs);
-        const pr = ent.press; if (pr) play(0.4, (k) => { pr.boxes = []; });
-        const at = MACHINE_AT['packing-press']; const s = screenOf(at.x, 1.2, at.z); for (const cb of coinListeners) cb({ x: s.x, y: s.y, coins: step.coins }); coinsAt(at.x, 1.3, at.z, 6);
+        const at = MACHINE_AT['packing-press']; const s = screenOf(at.x, 1.2, at.z); for (const cb of coinListeners) cb({ x: s.x, y: s.y, coins: step.coins }); coinsAt(at.x, 1.5, at.z + 0.5, 6);
         // the press head thumps down and up
         pressHead(step);
       } else if (step.kind === 'silo') {
@@ -274,20 +273,21 @@ export function mountFarm(mount) {
       } else if (step.kind === 'board') {
         const at = MACHINE_AT['price-board']; const i = Math.max(0, Math.min(7, step.look));
         for (let k = 0; k < 8; k++) { const e = ent['price' + k]; if (e) { e.lit = k === i ? 1 : 0; } }
-        const e = ent['price' + i]; if (e) play(0.3, (k) => { e.at[1] = 1.0 + 0.08 * Math.sin(Math.PI * k); });
+        const e = ent['price' + i]; if (e) play(0.3, (k) => { e.at[1] = MOVERS.priceBars[i][1] + 0.08 * Math.sin(Math.PI * k); });
         if (step.sold) { const s = screenOf(at.x, 1.6, at.z); for (const cb of coinListeners) cb({ x: s.x, y: s.y, coins: step.coins }); coinsAt(at.x, 1.6, at.z, 5); }
       } else if (step.kind === 'shelf') {
         const [a, b] = step.swap; const ta = tileAt(a, 0), tb = tileAt(b, 0);
         const rowY = step.row ?? 0;
         const A = tileAt(a, rowY), Bt = tileAt(b, rowY);
+        const sa0 = ent['slot' + a], sb0 = ent['slot' + b]; if (sa0 && sb0) { const za = sa0.at[2], zb = sb0.at[2]; play(0.4, (k) => { const hop = Math.sin(Math.PI * k) * 0.5; sa0.at[2] = za + (zb - za) * k; sb0.at[2] = zb + (za - zb) * k; sa0.at[1] = MOVERS.melons[0][1] + hop; sb0.at[1] = MOVERS.melons[0][1] + hop; }, () => { sa0.at[1] = sb0.at[1] = MOVERS.melons[0][1]; ent['slot' + a] = sb0; ent['slot' + b] = sa0; }); }
         if (A && Bt) { const sa = { crop: A.crop, stage: A.stage, number: A.number }, sb = { crop: Bt.crop, stage: Bt.stage, number: Bt.number };
           play(0.4, (k) => { const hop = Math.sin(Math.PI * k) * 0.7; A.lift = hop; Bt.lift = hop; A.dirty = Bt.dirty = true; if (k > 0.5 && A.number !== sb.number) { Object.assign(A, sb); Object.assign(Bt, sa); A.dirty = Bt.dirty = true; } }, () => { A.lift = Bt.lift = 0; A.dirty = Bt.dirty = true; }); }
         void ta; void tb;
       } else if (step.kind === 'stacker') {
         const crates = Object.keys(ent).filter((n) => n.startsWith('crate'));
         const shown = crates.filter((n) => ent[n].show).length;
-        if (step.action === 'push' && shown < crates.length) { const e = ent['crate' + shown]; e.show = true; e.at[1] = 1.4; play(0.3, (k) => { e.at[1] = 1.4 + (0.12 + shown * 0.3 - 1.4) * outCubic(k); }); }
-        if (step.action === 'pop' && shown > 0) { const e = ent['crate' + (shown - 1)]; play(0.3, (k) => { e.at[1] = 0.12 + (shown - 1) * 0.3 + 1.4 * k; }, () => { e.show = false; }); }
+        if (step.action === 'push' && shown < crates.length) { const e = ent['crate' + shown]; const y1 = MOVERS.crates[1] + shown * 0.3; e.show = true; play(0.3, (k) => { e.at[1] = y1 + 1.4 * (1 - outCubic(k)); }); }
+        if (step.action === 'pop' && shown > 0) { const e = ent['crate' + (shown - 1)]; const y0 = e.at[1]; play(0.3, (k) => { e.at[1] = y0 + 1.4 * k; }, () => { e.show = false; e.at[1] = y0; }); }
       } else if (step.kind === 'tractors') {
         for (const r of step.rows) { const e = ent['tractor' + r.row]; if (e) { const to = tileX(r.x); const from = e.at[0]; e.show = true; play(0.25, (k) => { e.at[0] = from + (to - from) * k; }); } }
       }
@@ -342,7 +342,7 @@ export function mountFarm(mount) {
   function pressHead() {
     const pr = ent.press; if (!pr) return;
     const at = MACHINE_AT['packing-press'];
-    play(0.4, (k) => { pr.at[1] = Math.abs(Math.cos(k * Math.PI)) * 0.5; });
+    play(0.4, (k) => { pr.at[1] = -Math.sin(Math.PI * k) * 0.38; });
     void at;
   }
   flush(); flushDyn();

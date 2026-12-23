@@ -62,7 +62,7 @@ export type FarmStep =
   | { readonly kind: "pack"; readonly t: number; readonly crops: number; readonly packs: number; readonly coins: number }
   | { readonly kind: "silo"; readonly t: number; readonly bins: ReadonlyArray<number> }
   | { readonly kind: "board"; readonly t: number; readonly look: number; readonly sold: boolean; readonly coins: number }
-  | { readonly kind: "shelf"; readonly t: number; readonly swap: readonly [number, number] }
+  | { readonly kind: "shelf"; readonly t: number; readonly swap: readonly [number, number]; /** the field row the melons stand in (default 0) */ readonly row?: number }
   | { readonly kind: "stacker"; readonly t: number; readonly action: "push" | "pop"; readonly crate: number }
   | { readonly kind: "tractors"; readonly t: number; readonly rows: ReadonlyArray<{ readonly row: number; readonly x: number; readonly stopped: boolean }> };
 
@@ -106,12 +106,15 @@ export interface FarmHandle {
   /** Advances the moves by `dt` seconds (the host calls it from its frame loop) and returns whether it wants another frame. */
   update(dt: number): boolean;
   resize(width: number, height: number): void;
+  /** Counters for pictures and tests. */
+  stats(): { readonly crops: number; readonly parts: number; readonly anims: number };
   setReducedMotion(reduced: boolean): void;
   /** Takes the farm out of the scene and frees what it made. */
   dispose(): void;
 }
 
-/** Stands the farm in the running Home Farm world. Nothing of the approved island changes except its sample field being hidden. */
+/** Where the machines stand (world metres, the strips inside the fence: north, east, west, south) and what a run demo looks like: see models.mjs and demoRun.mjs.
+ * Stands the farm in the running Home Farm world. Nothing of the approved island changes except its sample field being hidden. */
 export function mountFarm(mount: FarmMount): FarmHandle;
 
 /** The stage of a saved tile: ripe at twice the crop's grow ticks (half ticks), in 4 steps. */

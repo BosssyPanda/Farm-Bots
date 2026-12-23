@@ -15,7 +15,6 @@ export const SHOP_COPY = {
   wearingTag: "Wearing",
   moreCoins: (missing: number): string => `${missing} more coins`,
   opensWith: (island: string): string => `Opens with ${island}`,
-  cardLabel: (name: string, status: string): string => `${name}, ${status}`,
   priceText: (price: number): string => (price === 0 ? "Free" : `${price} coins`),
   buy: (name: string, price: number): string => `Buy ${name} · ${price}`,
   wear: "Wear it",

@@ -21,7 +21,8 @@ export interface WordsPaperProps {
 function Example({ word }: { readonly word: JavaWord }): ReactElement {
   const [from, to] = word.marks[0] ?? [0, 0];
   return (
-    <p className={s.example} aria-label={`Example: ${word.example}`}>
+    <p className={s.example}>
+      <span className="sr-only">Example: </span>
       {word.example.slice(0, from)}
       <mark className={s.mark}>{word.example.slice(from, to)}</mark>
       {word.example.slice(to)}

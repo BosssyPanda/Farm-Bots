@@ -237,13 +237,14 @@ export function AlbumScreen({ shelves, ready, initialPage = 0, onGiftOpen, mapHr
                     data-found={entry.found ? "true" : "false"}
                     data-hot={hot === entry.id ? "true" : undefined}
                     style={{ left: point.x, top: point.y, width: Math.max(62, Math.min(150, point.width)) }}
-                    aria-label={`${entry.found || entry.named ? entry.name : "?"}, ${entry.found ? ALBUM_COPY.found : ALBUM_COPY.notFound}`}
                     onPointerEnter={() => setHot(entry.id)}
                     onPointerLeave={() => setHot((now) => (now === entry.id ? null : now))}
                     onFocus={() => setHot(entry.id)}
                     onBlur={() => setHot((now) => (now === entry.id ? null : now))}
                   >
                     {words.name}
+                    {/* The tag's own words are its spoken name: "Wheat, Found on 24 December"; "?, Not found yet". */}
+                    <span className={styles.spoken}>{`, ${entry.found ? "" : ALBUM_COPY.notFound}`}</span>
                     {words.line !== "" && <span>{words.line}</span>}
                   </button>
                 );

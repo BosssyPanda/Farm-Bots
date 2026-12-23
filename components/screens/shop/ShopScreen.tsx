@@ -272,7 +272,6 @@ export function ShopScreen(): ReactElement {
                     type="button"
                     className={styles.card}
                     aria-pressed={picked !== null && picked.item.id === good.item.id}
-                    aria-label={SHOP_COPY.cardLabel(good.item.name, status)}
                     data-closed={open ? undefined : "true"}
                     data-good={good.item.id}
                     onClick={() => choose(good)}
@@ -280,6 +279,8 @@ export function ShopScreen(): ReactElement {
                     {/* eslint-disable-next-line @next/next/no-img-element -- a data URL made in the browser */}
                     {picture !== undefined ? <img className={styles.pic} src={open ? picture.url : picture.silhouette} alt="" /> : <span className={styles.pic} style={{ background: open ? colourOf(good) : "#6a5a4a" }} aria-hidden="true" />}
                     <span className={styles.name}>{good.item.name}</span>
+                    {/* The card's own words are its spoken name: "Straw Hat, 150 more coins". */}
+                    <span className={styles.srOnly}>, </span>
                     <span className={`${styles.price} ${owned ? styles.tag : short > 0 && open ? styles.short : ""}`}>
                       {open && !owned && short <= 0 && <Coin />}
                       {status}

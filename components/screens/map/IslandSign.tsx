@@ -109,6 +109,7 @@ export function IslandSign({ island, index, suggested, way, reduced }: IslandSig
           </span>
         </div>
         {!closed && (
+          <span className={styles.slots}>
           <span className={styles.slot}>
             <Link href={href} aria-label={`Play, ${island.name}`} className={styles.play} onClick={play} data-play={island.id}>
               <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" focusable="false" className={styles.playArrow}>
@@ -116,6 +117,15 @@ export function IslandSign({ island, index, suggested, way, reduced }: IslandSig
               </svg>
               <span aria-hidden="true">Play</span>
             </Link>
+          </span>
+          {island.farmOpen === true && (
+            <Link href="/farm" className={styles.farmSign} data-farm-sign>
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false" className={styles.farmIcon}>
+                <path d="M12 21V9M12 12C8 12 6 9 6 5c4 0 6 3 6 7ZM12 14c4 0 6-3 6-7-4 0-6 3-6 7Z" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              <span>{MAP_COPY.myFarm}</span>
+            </Link>
+          )}
           </span>
         )}
       </div>

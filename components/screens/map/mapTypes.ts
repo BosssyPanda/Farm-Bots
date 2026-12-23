@@ -12,6 +12,8 @@ export interface MapIsland {
   /** Concepts done, from the save; null while it is not read or would not load. */
   readonly done: number | null;
   readonly total: number;
+  /** Home Farm only: the player's own farm is open (First Sprout passed), so its sign shows "My farm". Absent or false elsewhere. */
+  readonly farmOpen?: boolean;
 }
 
 /** Closed: locked by progress or "coming soon". Its sign shows the lock and no Play plank. */

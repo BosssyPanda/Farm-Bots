@@ -9,6 +9,7 @@
 import type { ReactElement } from "react";
 import type { IbCode } from "@/fixtures/engine/first-pass/types";
 import { useSaveProgress, useSaveSnapshot } from "@/lib/ui/saveHooks";
+import { farmIsOpen } from "@/lib/game/farmGate";
 import { islandCounts, suggestedIsland } from "@/lib/ui/saveProgress";
 import { WorldMapScreen, type MapIsland } from "./WorldMapScreen";
 
@@ -30,6 +31,7 @@ export function WorldMapFromSave({ islands }: WorldMapFromSaveProps): ReactEleme
     ...island,
     done: progress === null ? null : islandCounts(progress.save, progress.registry, codes).done,
     total: codes.length,
+    farmOpen: island.id === "home-farm" && progress !== null && farmIsOpen(progress.save),
   }));
   const suggested = progress === null ? null : suggestedIsland(progress.save, progress.registry, islands);
   return <WorldMapScreen islands={shown} suggested={suggested} ready={ready} />;

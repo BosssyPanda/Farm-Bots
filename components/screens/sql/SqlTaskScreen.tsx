@@ -394,7 +394,7 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
       return;
     }
     patch({ busy: false, runs: work.runs + 1, fixes, ask, lines: [...notes, { kind: "bad", text: message }] });
-  }, [asked, goal, board, bump, challenge, database, getKit, mode, patch, pay, queryNow, step, work.runs, work.values, wrongs]);
+  }, [asked, goal, setText, board, bump, challenge, database, getKit, mode, patch, pay, queryNow, step, work.runs, work.values, wrongs]);
 
   // Watch: each beat lights its part of the query, one after the other; when the last has been lit the query runs.
   const beats = step !== null && step.kind === "watch" ? step.beats : [];

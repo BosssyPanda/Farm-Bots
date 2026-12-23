@@ -15,7 +15,8 @@ let runner: SqlRunner | null = null;
 export function sqlRunner(): SqlRunner {
   runner ??= createSqlRunner({
     createWorker: () => new Worker(new URL("./worker.ts", import.meta.url), { type: "module" }) as unknown as ReturnType<Parameters<typeof createSqlRunner>[0]["createWorker"]>,
-    wasmUrl: WASM_URL,
+    // absolute: a worker made from a blob (the dev server's) has no base to read a path like /sql/... against
+    wasmUrl: new URL(WASM_URL, window.location.origin).href,
     // The player never waits longer than this on "Bossy is getting the tables": then the failed start and Try again.
     startMs: 8_000,
   });

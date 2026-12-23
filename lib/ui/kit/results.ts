@@ -11,12 +11,34 @@ export type ResultRow =
   | { readonly kind: "ticks"; readonly ticks: number; readonly limit: number }
   | { readonly kind: "lines"; readonly lines: number };
 
+/** The extras a pass brings to the results paper: the personal best, the row of right answers, the topics it mastered. */
+export interface PassExtras {
+  /** The fewest steps Bossy ever needed here after this run; `newBest` when this run beat an earlier best; null when the reply had no steps. */
+  readonly best: { readonly steps: number; readonly newBest: boolean; readonly oldBest: number | null } | null;
+  /** Right answers in a row this session, this one included (effects only, never XP). */
+  readonly rightRow: number;
+  /** Concept codes this pass mastered (the gold stamp). */
+  readonly mastered: readonly string[];
+}
+
+export const NO_EXTRAS: PassExtras = { best: null, rightRow: 0, mastered: [] };
+
+/** What the reward says about bests, the row and mastery; empty extras without a reward. */
+export function passExtras(reward: RunDone["reward"]): PassExtras {
+  if (reward === null) return NO_EXTRAS;
+  const { ticks, oldBestTicks } = reward;
+  const beat = ticks !== null && oldBestTicks !== null && ticks < oldBestTicks;
+  const best = ticks === null ? null : { steps: oldBestTicks === null ? ticks : Math.min(ticks, oldBestTicks), newBest: beat, oldBest: oldBestTicks };
+  return { best, rightRow: reward.rightRow, mastered: reward.mastered };
+}
+
 export interface RunResults {
   readonly rows: readonly ResultRow[];
   /** A method challenge's visible call and what it returned; null on a strategy objective. */
   readonly call: VisibleCall | null;
   /** What the pass paid (RunDone.reward), for the sheet's chip; null when it paid nothing or has no reward. */
   readonly xp: number | null;
+  readonly extras: PassExtras;
 }
 
 const LINE_COMMENT = /^\s*\/\//;
@@ -31,7 +53,7 @@ export function runResults(done: RunDone, objective: Pick<CatalogObjective, "sta
     { kind: "lines", lines: codeLines(done.submission, readOnlyNames(objective)) },
   ];
   const xp = done.reward !== null && done.reward.xp > 0 ? done.reward.xp : null;
-  return { rows: rows.filter((row): row is ResultRow => row !== null), call: run?.call ?? null, xp };
+  return { rows: rows.filter((row): row is ResultRow => row !== null), call: run?.call ?? null, xp, extras: passExtras(done.reward) };
 }
 
 /**

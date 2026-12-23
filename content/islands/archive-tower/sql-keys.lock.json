@@ -507,6 +507,10 @@
       "hash": "0f2609b3867a586a",
       "rows": 7
     },
+    "A3.3.2/fill-2": {
+      "hash": "f77ecead153f9d69",
+      "rows": 5
+    },
     "A3.3.2/fix": {
       "hash": "932d96f94759cb47",
       "rows": 2
@@ -514,6 +518,10 @@
     "A3.3.2/predict": {
       "answer": 4,
       "hash": "5d7fd6acfbee65f5"
+    },
+    "A3.3.2/predict-2": {
+      "answer": 4,
+      "hash": "334c7a71ad4a78f8"
     },
     "A3.3.2/tweak": {
       "hash": "8f8bf58fea3a9bed",

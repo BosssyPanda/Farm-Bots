@@ -47,6 +47,26 @@ export function isObjectiveIslandOpen(save: Save, registry: ConceptRegistry, obj
   return island !== undefined && isIslandOpen(save, island);
 }
 
+/** What an island still needs on the chain, for the words on the map and the closed page. */
+export interface ChainNeed {
+  /** The island before it, whose lesson challenges count. */
+  readonly previous: string;
+  /** Lesson challenges of that island the save has passed. */
+  readonly have: number;
+  /** How many open this island (75 percent of the total, rounded up, at least 1). */
+  readonly required: number;
+  /** All the lesson challenges of the island before. */
+  readonly total: number;
+}
+
+/** null for the first island and for an island the content does not have. */
+export function chainNeed(save: Save, registry: ConceptRegistry, islandId: string): ChainNeed | null {
+  const index = registry.islands.findIndex((island) => island.id === islandId);
+  if (index < 1) return null;
+  const previous = registry.islands[index - 1].id;
+  return { previous, have: gatesPassed(save, registry, previous), required: gateRequired(registry, previous), total: gateCount(registry, previous) };
+}
+
 /** The islands that open now, in game order, cascading (opening one may complete nothing further, but the walk is in order). */
 export function islandsToOpen(save: Save, registry: ConceptRegistry): ReadonlyArray<string> {
   const open = new Set(save.unlocks.islands);

@@ -11,6 +11,8 @@
  */
 import { useCallback, useEffect, useState, type ReactElement } from "react";
 import { LessonStepScreen } from "@/components/screens/lesson/LessonStepScreen";
+import { PracticeScreen } from "@/components/screens/practice/PracticeScreen";
+import { usePracticeStore } from "@/lib/stores/practice";
 import { SqlChallengeScreen, SqlLessonScreen } from "@/components/screens/sql/SqlScreens";
 import { isSqlLesson, type SqlLesson } from "@/lib/ui/sqlTypes";
 import { CHALLENGE_PARAM, type KitChallenge } from "@/lib/ui/kit/challenge";
@@ -141,6 +143,9 @@ function KitIslandView({ lessons, stepParam, ...screen }: Omit<KitIslandRootProp
     },
     [setView],
   );
+  // A practice that is on (the card after a lesson, or the map's sign) takes the screen until its closing line; the view under it stays as it was.
+  const practiceOn = usePracticeStore((state) => state.run !== null);
+  if (practiceOn) return <PracticeScreen island={screen.island} />;
   // Until the save is read the screen draws the first challenge's lesson, as the server did.
   const first = screen.challenges[0];
   const fallback = first === undefined ? null : conceptOf(first);

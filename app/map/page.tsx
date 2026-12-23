@@ -11,17 +11,15 @@ import type { ReactElement } from "react";
 import { AppShell } from "@/components/screens/AppShell";
 import { BasicsLink } from "@/components/screens/basics/BasicsLink";
 import { MAP_COPY } from "@/components/screens/map/copy";
+import { PracticeSign } from "@/components/screens/practice/PracticeSign";
 import { WorldMapFromSave, type MapIslandFacts } from "@/components/screens/map/WorldMapFromSave";
 import { SaveNotices } from "@/components/screens/save/SaveNotices";
 import { listIslands } from "@/components/world/islands/registry";
 import { islandAvailability } from "@/lib/ui/availability";
 import { islandConceptCodes } from "@/lib/ui/concepts";
-import { openIslandIds } from "@/lib/ui/openIslands";
+import { chainOn, openIslandIds } from "@/lib/ui/openIslands";
 
 export const metadata: Metadata = { title: MAP_COPY.pageTitle };
-
-/** SaveV2 holds no island locks yet (backend has no unlock rule), so no island is locked by progress. */
-const PROGRESSION_LOCKED = false;
 
 function mapIslands(): readonly MapIslandFacts[] {
   const open = openIslandIds();
@@ -29,7 +27,7 @@ function mapIslands(): readonly MapIslandFacts[] {
     id: island.id,
     name: island.name,
     hlOnly: island.hlOnly,
-    locked: PROGRESSION_LOCKED,
+    locked: false,
     availability: islandAvailability(island, open),
     codes: islandConceptCodes(island.id),
   }));
@@ -43,12 +41,13 @@ export default function MapPage(): ReactElement {
       barContent={
         <>
           <BasicsLink variant="ghost" size="sm" />
+          <PracticeSign />
           <SaveNotices />
         </>
       }
     >
       <h1 className="sr-only">{MAP_COPY.heading}</h1>
-      <WorldMapFromSave islands={mapIslands()} />
+      <WorldMapFromSave islands={mapIslands()} chain={chainOn()} />
     </AppShell>
   );
 }

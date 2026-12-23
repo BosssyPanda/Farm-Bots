@@ -642,13 +642,14 @@ export function createAudio(ctx, io) {
       },
     ],
     // D5, the one new sound: a soft answer to a right and to a wrong check. Quiet, short, from the pentatonic above.
-    [
-      'right',
+    // The row of right answers (founder, 23 Dec 2026): the same soft phrase, 1 step of the pentatonic higher for each right answer in the row, up to 5.
+    ...[0, 1, 2, 3, 4, 5].map((lift) => [
+      lift === 0 ? 'right' : `right${lift + 1}`,
       (t) => {
         const v = voice('right', events);
         [2, 4].forEach((step, i) => {
           const tn = t + i * 0.09;
-          const f = C5 * Math.pow(2, PENTATONIC[step] / 12);
+          const f = C5 * Math.pow(2, PENTATONIC[step + lift] / 12);
           const o = vOsc(v, 'triangle', f, tn, tn + 0.2);
           const lp = vFilter(v, 'lowpass', 3200, 0.5);
           const g = vGain(v, 0);
@@ -656,7 +657,7 @@ export function createAudio(ctx, io) {
           env(g.gain, tn, 0.006, db(-17), 0.15);
         });
       },
-    ],
+    ]),
     [
       'wrong',
       (t) => {

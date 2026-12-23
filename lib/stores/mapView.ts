@@ -20,6 +20,17 @@ export type MapWay = 1 | -1;
 /** The map's one flight ("Behind Bossy", the owner's pick). Kept as a field so a saved or test state still names it. */
 export type MapFlight = 2;
 
+/** The surprise crate's stage in the map's 3D world (components/world/mapfly/crateScene.ts): none, falling, waiting with its glow, opening (lid, decoration rising), open. */
+export type CrateStage = "none" | "fall" | "wait" | "opening" | "open";
+
+export interface CrateView {
+  readonly stage: CrateStage;
+  /** The decoration that comes out of it (set when it is opened). */
+  readonly decor: string | null;
+  /** The crate's top on the window in pixels, while it stands; null otherwise (the director writes it each frame it moves). */
+  readonly spot: { readonly x: number; readonly y: number } | null;
+}
+
 export interface MapViewState {
   /** Every island in unlock order; empty until the map has been opened. */
   readonly order: ReadonlyArray<IslandId>;
@@ -46,6 +57,17 @@ export interface MapViewState {
   readonly setClosed: (ids: ReadonlyArray<IslandId>) => void;
   /** The 3D map: the island is drawn and the camera has settled on it. */
   readonly arrived: () => void;
+  /** An island has just opened on the chain: Bossy cheers there once the map is standing on it (the director reads `cheer.n`). */
+  readonly cheer: { readonly id: IslandId | null; readonly n: number };
+  readonly cheerOn: (id: IslandId) => void;
+  /** The surprise crate: lands on Home Farm's map island and waits (`crateLand`), opens with its decoration (`crateOpen`), leaves (`crateGo`). */
+  readonly crate: CrateView;
+  readonly crateLand: () => void;
+  readonly crateOpen: (decor: string) => void;
+  /** The 3D crate has landed: the store follows (the click spot shows). */
+  readonly crateLanded: () => void;
+  readonly crateGo: () => void;
+  readonly crateSpot: (spot: { readonly x: number; readonly y: number } | null) => void;
 }
 
 const wayTo = (order: ReadonlyArray<IslandId>, from: IslandId, to: IslandId): MapWay => (order.indexOf(to) < order.indexOf(from) ? -1 : 1);
@@ -64,6 +86,19 @@ export const useMapView = create<MapViewState>()((set, get) => ({
   wish: null,
   flight: 2,
   closed: [],
+  cheer: { id: null, n: 0 },
+  crate: { stage: "none", decor: null, spot: null },
+  crateLand: () => set((state) => (state.crate.stage === "none" ? { crate: { stage: "fall", decor: null, spot: null } } : {})),
+  crateOpen: (decor) => set((state) => (state.crate.stage === "wait" ? { crate: { stage: "opening", decor, spot: state.crate.spot } } : {})),
+  crateLanded: () => set((state) => (state.crate.stage === "fall" ? { crate: { stage: "wait", decor: null, spot: null } } : {})),
+  crateGo: () => set({ crate: { stage: "none", decor: null, spot: null } }),
+  crateSpot: (spot) =>
+    set((state) => {
+      const was = state.crate.spot;
+      if (was === spot || (was !== null && spot !== null && was.x === spot.x && was.y === spot.y)) return {};
+      return { crate: { ...state.crate, spot } };
+    }),
+  cheerOn: (id) => set((state) => ({ cheer: { id, n: state.cheer.n + 1 } })),
   open: (order, start) => {
     if (!order.includes(start)) throw new RangeError(`the map has no island "${start}"`);
     const { at, to } = get();

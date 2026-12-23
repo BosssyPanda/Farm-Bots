@@ -30,6 +30,11 @@ export function alwaysOpenIslandIds(env: DeploymentEnv = process.env, registry: 
   return env.VERCEL_ENV === "production" ? [] : openIslandIds(env, registry);
 }
 
+/** True on the public site (VERCEL_ENV exactly "production"): islands open by the chain there, never by this copy's own list. */
+export function chainOn(env: DeploymentEnv = process.env): boolean {
+  return env.VERCEL_ENV === "production";
+}
+
 /** The islands with a game screen that are open here (see availability.ts). Throws for a game-screen island the registry lacks. */
 export function openIslandIds(env: DeploymentEnv = process.env, registry: readonly RegistryIsland[] = REGISTRY_ISLANDS): OpenIslands {
   const live = new Map(registry.map((island) => [island.id, island.live === true]));

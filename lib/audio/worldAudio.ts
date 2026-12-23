@@ -12,7 +12,7 @@
 import { getAudioBus, type AudioBus, type PlaySfxStatus } from "./bus";
 import { getSettings } from "@/lib/stores/settings";
 
-export type AnswerTone = "right" | "wrong";
+export type AnswerTone = "right" | "right2" | "right3" | "right4" | "right5" | "right6" | "wrong";
 
 /** What the synth takes from the game (mirrors AudioIo in shared/audio.d.mts). */
 export interface SynthIo {
@@ -92,7 +92,7 @@ export const SOUND_ALIASES: Readonly<Record<string, string | null>> = Object.fre
   lap: null,
 });
 
-const SYNTH_SOUNDS: ReadonlySet<string> = new Set(["click", "pluck", "pop", "whoosh", "firework", "crackle", "bell", "fanfare", "splash", "cluck", "right", "wrong"]);
+const SYNTH_SOUNDS: ReadonlySet<string> = new Set(["click", "pluck", "pop", "whoosh", "firework", "crackle", "bell", "fanfare", "splash", "cluck", "right", "right2", "right3", "right4", "right5", "right6", "wrong"]);
 /** The fanfare's length in the synth: 3 notes 0.12 s apart, the last one held 0.6 s with a 0.25 s tail, plus the world's delay. */
 export const FANFARE_SECONDS = 1.25;
 /** The synth's own creak limit (shared/audio.mjs), kept here so a throttled tick never counts against the bus's 12 a second. */

@@ -50,6 +50,11 @@ function ConceptList({ rows }: { readonly rows: readonly ConceptRow[] }): ReactE
           </span>
           <span data-status={row.status ?? undefined} className="shrink-0 pt-0.5 font-ui text-ui-xs text-muted">
             {row.status === null ? null : ISLAND_COPY.status[row.status]}
+            {row.status === "mastered" ? (
+              <span data-gold-stamp="" className="ml-1 inline-block rounded-full border border-[#7A5410] bg-[#E0A526] px-1.5 text-[#4A3008]">{ISLAND_COPY.goldStamp}</span>
+            ) : row.status === "done" ? (
+              <span data-passed-tick="" aria-hidden="true" className="ml-1 text-[#2F7D3A]">✓</span>
+            ) : null}
           </span>
         </li>
       ))}

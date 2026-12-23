@@ -98,7 +98,7 @@ export function IslandSign({ island, index, suggested, way, reduced }: IslandSig
             {closed ? (
               <p className={styles.line}>
                 <Icon name="lock" size={16} className={styles.lock} />
-                {MAP_COPY.comingSoonTag}
+                {island.availability !== "coming-soon" && island.locked ? (island.chainSentence ?? "") : MAP_COPY.comingSoonTag}
               </p>
             ) : (
               <p className={styles.line}>

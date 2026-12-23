@@ -21,6 +21,7 @@
  * The wrong-run counts live in memory per step (user question Q3, recommended): a reload starts the hints again and
  * never loses XP or a done step.
  */
+import { breakRow, rightFirstTry, rightLate } from "@/lib/stores/rightRow";
 import { completeStep } from "@/lib/game/steps";
 import type { RunController, RunResponseV2, RunSubmissionV2, SourceFileV2, Wrapper } from "@/lib/runner/contract";
 import type { SaveStore } from "./saveStore";
@@ -183,6 +184,8 @@ export function createStepSession(deps: StepSessionOptions): StepSession {
     let reward: { xp: number; replay: boolean; levelUp: boolean } | null = null;
     if (passed) {
       const solvedOnTry = entry.wrongRuns + 1;
+      if (solvedOnTry === 1) rightFirstTry();
+      else rightLate();
       const result = deps.saveStore.update((save) => {
         const outcome = completeStep(save, { stepId: step.id, kind: step.kind, solvedOnTry, answerShown: false }, deps.now(), deps.offsetMinutes());
         if (!outcome.ok) {
@@ -209,6 +212,7 @@ export function createStepSession(deps: StepSessionOptions): StepSession {
       entry.lastStuckFiles = null;
       if (sent !== entry.lastWrongFiles) {
         entry.wrongRuns += 1;
+        breakRow();
         entry.lastWrongFiles = sent;
         wrong = true;
       }

@@ -207,16 +207,14 @@ describe("what a run pays and changes", () => {
     expect(result.change).toMatchObject({ kind: "pass", assisted: true, xp: 1 });
   });
 
-  it("pays 100 XP once when a concept is mastered, and reports the level gained", () => {
+  it("pays no mastery XP for 3 credited passes: the gold stamp comes with the 2 questions (lib/game/gold.ts)", () => {
     let save = allOpen();
     save = pass(save, realRegistry, "name-scan", 1).save;
     save = pass(save, realRegistry, "name-scan", 2).save;
     const third = pass(save, realRegistry, "name-scan", 3);
-    expect(third.change).toMatchObject({ kind: "pass", newlyMastered: ["B2.1.2"], xp: 100, levelUp: [2, 3] });
-    expect(third.save.xp.paid["mastery:B2.1.2"]).toBe(100);
-    const fourth = pass(third.save, realRegistry, "name-scan", 4);
-    expect(fourth.change).toMatchObject({ xp: 0, levelUp: null });
-    expect(fourth.save.xp.total).toBe(160);
+    expect(third.change).toMatchObject({ kind: "pass", newlyMastered: [], xp: 0 });
+    expect(third.save.xp.paid["mastery:B2.1.2"]).toBeUndefined();
+    expect(third.save.progress.concepts["B2.1.2"]).toMatchObject({ credits: 3, mastered: false });
   });
 
   it("pays no XP for a failing run and leaves the XP groups alone", () => {
@@ -428,11 +426,11 @@ describe("reconcile", () => {
 
   it("pays the XP owed into total and paid only, never into the day or the streak", () => {
     const save = reconcile(migratedLike(), realRegistry, NOW);
-    // 9 gates x 60 + 1 extra x 20 + mastery of B2.1.2 (100).
-    expect(save.xp.total).toBe(9 * 60 + 20 + 100);
+    // 9 gates x 60 + 1 extra x 20 (3 passes no longer master B2.1.2).
+    expect(save.xp.total).toBe(9 * 60 + 20);
     expect(save.xp.paid["challenge:name-scan"]).toBe(60);
     expect(save.xp.paid["challenge:split-the-harvest"]).toBe(20);
-    expect(save.xp.paid["mastery:B2.1.2"]).toBe(100);
+    expect(save.xp.paid["mastery:B2.1.2"]).toBeUndefined();
     expect(save.daily).toMatchObject({ xp: 0, goalMet: false, day: null });
     expect(save.streak.count).toBe(0);
   });

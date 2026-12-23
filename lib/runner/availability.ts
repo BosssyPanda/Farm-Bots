@@ -12,7 +12,7 @@
  *   drill, and a step id has no run or debug.
  * - Any other id is unknown.
  */
-import { FREE_PLOT_ID, type RunMode } from "./contract";
+import { FARM_ID, FREE_PLOT_ID, type RunMode } from "./contract";
 
 /** The part of the generated catalog the lock reads (lib/content/catalog.generated.json). */
 export interface AvailabilityCatalog {
@@ -39,6 +39,10 @@ export function objectiveAvailability(
 ): Availability {
   if (mode === "drill") {
     return stepAvailability(objectiveId, catalog, env);
+  }
+  if (mode === "farm") {
+    // The player's own farm: always "farm" (parseRunSubmission); what it may use is the engine's unlock check.
+    return objectiveId === FARM_ID ? { kind: "open" } : { kind: "unknown", message: `a farm run's objectiveId is "${FARM_ID}".` };
   }
   if (objectiveId === FREE_PLOT_ID) {
     return { kind: "open" };

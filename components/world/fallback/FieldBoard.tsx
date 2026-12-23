@@ -17,6 +17,8 @@ const CROP_FILLS: Readonly<Record<CropName, string>> = {
   CORN: diorama.sun,
   PUMPKIN: diorama.accent,
   CARROT: diorama.ok,
+  // Stand-in colour: the Sunflower's look is the founder's call and not decided yet.
+  SUNFLOWER: diorama.sun,
 };
 /** Board units are tiles; the margin keeps the pin outlines on the edge tiles inside the picture. */
 const MARGIN = 0.25;

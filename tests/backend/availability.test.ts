@@ -21,6 +21,14 @@ const small: AvailabilityCatalog = {
 };
 
 describe("objectiveAvailability", () => {
+  it("a farm run is open on the objective id farm only, on production too", () => {
+    for (const env of [{}, { VERCEL_ENV: "production" }]) {
+      expect(objectiveAvailability("farm", "farm", small, env)).toEqual({ kind: "open" });
+      expect(objectiveAvailability("free-plot", "farm", small, env).kind).toBe("unknown");
+      expect(objectiveAvailability("first-sprout", "farm", small, env).kind).toBe("unknown");
+    }
+  });
+
   it("free-plot is always open (run, debug), on production too; a drill has no free plot", () => {
     for (const env of [{}, { VERCEL_ENV: "production" }]) {
       expect(objectiveAvailability("free-plot", "run", small, env)).toEqual({ kind: "open" });

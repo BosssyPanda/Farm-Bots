@@ -118,6 +118,20 @@ export const FARM_PAY_REDUCED_PERCENT = 25;
 /** The first harvest of each crop pays this once (brief 5.1). */
 export const FIRST_HARVEST_BONUS = 25;
 
+/**
+ * Coins per harvested crop (brief 4.2 and 5.1). Only the five Home Farm crops are in the engine so far; the other five
+ * (Berry, Petal, Melon, Clover, Gourd: 5, 7, 12, 1, 15) arrive with their islands.
+ */
+export const CROP_VALUE: Readonly<Record<string, number>> = { WHEAT: 2, CARROT: 3, CORN: 4, SUNFLOWER: 6, PUMPKIN: 8 };
+/** Corn harvested on a tile where (x + y) % 2 == 0 pays this many times its value (brief 5.1: 4 becomes 8). */
+export const CHECKERBOARD_MULTIPLIER = 2;
+/** A full row of ripe pumpkins pays this on top, once per row (brief 5.1). */
+export const ROW_BONUS = 20;
+/** A strip of ripe sunflowers exactly the season's length pays this on top, once per strip (brief 4.2, U-K05). */
+export const STRIP_BONUS = 10;
+/** The Packing Press pays this for each full pack of 6 (brief 4.3, U-M04). */
+export const PACK_COINS = 5;
+
 // ---- Islands (brief 4.5, D1, D10) -------------------------------------------------------------------
 
 /** The island open from the start (brief 4.5, U-I01). */
@@ -138,9 +152,22 @@ export const PLACE_COORD_MAX = 64;
 /** The starting field, U-F01: 6 x 4 = 24 tiles. */
 export const FARM_START_WIDTH = 6;
 export const FARM_START_HEIGHT = 4;
-/** The largest field, U-F06: 16 x 12 = 192 tiles. */
-export const FARM_MAX_WIDTH = 16;
-export const FARM_MAX_HEIGHT = 12;
+/** The largest field: 12 x 8 = 96 tiles (the founder's ruling of 2026-12-23). */
+export const FARM_MAX_WIDTH = 12;
+export const FARM_MAX_HEIGHT = 8;
+/**
+ * The farm sizes the lessons open, smallest first (brief 4.4 U-F01 to U-F04). The bigger 14 x 10 and 16 x 12 are dropped: the
+ * founder's ruling of 2026-12-23 stops the field at 12 x 8. The save's unlocks.fieldLevel is an index into this list.
+ */
+export const FARM_FIELD_SIZES: ReadonlyArray<{ readonly width: number; readonly height: number }> = [
+  { width: 6, height: 4 },
+  { width: 8, height: 6 },
+  { width: 10, height: 8 },
+  { width: 12, height: 8 },
+];
+/** The largest field an older save may hold and still load (the plan went up to 16 x 12 before 2026-12-23); the engine runs 12 x 8 at most. */
+export const FARM_LEGACY_MAX_WIDTH = 16;
+export const FARM_LEGACY_MAX_HEIGHT = 12;
 
 // ---- Notices (brief 9, D9) --------------------------------------------------------------------------
 

@@ -8,6 +8,7 @@
   },
   "wrapper": "none",
   "unlocks": ["java.hashmap"],
+  "farmUnlocks": ["crop:clover"],
   "caseCount": 24,
   "structureRules": [
     { "kind": "requiresMethod", "method": "bucket", "params": ["String", "int"], "returns": "int", "caller": "harness" },

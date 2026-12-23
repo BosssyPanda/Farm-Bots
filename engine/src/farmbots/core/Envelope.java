@@ -41,7 +41,7 @@ public record Envelope(Status status, String runId, String objectiveId, List<Dia
      * whatever the runId), the run's own on the free plot; the same encoding as the verdict's ops.
      */
     public record RunPart(FrameRecorder.Recording recording, int ticks, int tickLimit, String stdout, boolean stdoutTruncated,
-            RuntimeError runtimeError, VisibleCall call, Ops ops, List<WrongTile> wrongTiles) {
+            RuntimeError runtimeError, VisibleCall call, Ops ops, List<WrongTile> wrongTiles, String farm) {
         public RunPart {
             Objects.requireNonNull(ops, "ops");
             if (wrongTiles != null) {
@@ -55,23 +55,31 @@ public record Envelope(Status status, String runId, String objectiveId, List<Dia
         /** A part with no visible call (the free plot, a strategy-body objective) and no counted operations. */
         public RunPart(FrameRecorder.Recording recording, int ticks, int tickLimit, String stdout, boolean stdoutTruncated,
                 RuntimeError runtimeError) {
-            this(recording, ticks, tickLimit, stdout, stdoutTruncated, runtimeError, null, Ops.ZERO, null);
+            this(recording, ticks, tickLimit, stdout, stdoutTruncated, runtimeError, null, Ops.ZERO, null, null);
         }
 
         /** This part with the visible call (null: none). */
         public RunPart withCall(VisibleCall visible) {
-            return new RunPart(recording, ticks, tickLimit, stdout, stdoutTruncated, runtimeError, visible, ops, wrongTiles);
+            return new RunPart(recording, ticks, tickLimit, stdout, stdoutTruncated, runtimeError, visible, ops, wrongTiles, farm);
         }
 
         /** This part with these counted operations. */
         public RunPart withOps(Ops counted) {
-            return new RunPart(recording, ticks, tickLimit, stdout, stdoutTruncated, runtimeError, call, counted, wrongTiles);
+            return new RunPart(recording, ticks, tickLimit, stdout, stdoutTruncated, runtimeError, call, counted, wrongTiles, farm);
         }
 
         /** This part with the tiles that differ from the goal on the visible field (null or empty: none). */
         public RunPart withWrongTiles(List<WrongTile> tiles) {
             return new RunPart(recording, ticks, tickLimit, stdout, stdoutTruncated, runtimeError, call, ops,
-                    tiles == null || tiles.isEmpty() ? null : tiles);
+                    tiles == null || tiles.isEmpty() ? null : tiles, farm);
+        }
+
+        /**
+         * This part with the farm part of a farm run (RunSession.farmJson(): the field afterwards and the harvest events, one
+         * JSON object, written as the run's last member "farm"); null: none, and the member is left out.
+         */
+        public RunPart withFarm(String farmJson) {
+            return new RunPart(recording, ticks, tickLimit, stdout, stdoutTruncated, runtimeError, call, ops, wrongTiles, farmJson);
         }
     }
 
@@ -250,6 +258,9 @@ public record Envelope(Status status, String runId, String objectiveId, List<Dia
                         .append(",\"crop\":\"").append(tile.expected().name()).append("\"}");
             }
             out.append(']');
+        }
+        if (run.farm() != null) {
+            out.append(",\"farm\":").append(run.farm());
         }
         out.append('}');
         return out.append(tail(frameBytes)).toString();

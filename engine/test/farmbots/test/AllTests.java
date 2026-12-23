@@ -21,7 +21,12 @@ public final class AllTests {
             AllowListTests.class, GateTests.class, StructureRulesTests.class, CorpusTests.class, RunCommandTests.class, CaseRngTests.class,
             CaseLoaderTests.class, ShelfLedgerTests.class, ReplayFrameTests.class, CheckDslTests.class, ObjectiveSpecTests.class, HarnessTests.class,
             LoopEvidenceTests.class, PlotDataTests.class, ContentTests.class, ContentToolTests.class, StepToolTests.class, KeyToolTests.class, DrillCommandTests.class, StepTests.class, ObjectiveRunTests.class,
+<<<<<<< HEAD
             DeterminismTests.class, RunnerTests.class, VisibleCallTests.class, EngineRulesTests.class, FilesTests.class, WrongTilesTests.class, RepairerTests.class);
+=======
+            DeterminismTests.class, RunnerTests.class, VisibleCallTests.class, EngineRulesTests.class, FilesTests.class, WrongTilesTests.class, FarmTests.class,
+            DesignSketchTests.class);
+>>>>>>> sprint/farm-field
 
     private AllTests() {
     }

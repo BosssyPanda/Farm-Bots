@@ -10,10 +10,9 @@
  * screen away from under the player.
  */
 import { useCallback, useEffect, useState, type ReactElement } from "react";
+import dynamic from "next/dynamic";
 import { LessonStepScreen } from "@/components/screens/lesson/LessonStepScreen";
-import { PracticeScreen } from "@/components/screens/practice/PracticeScreen";
 import { usePracticeStore } from "@/lib/stores/practice";
-import { SqlChallengeScreen, SqlLessonScreen } from "@/components/screens/sql/SqlScreens";
 import { isSqlLesson, type SqlLesson } from "@/lib/ui/sqlTypes";
 import { CHALLENGE_PARAM, type KitChallenge } from "@/lib/ui/kit/challenge";
 import { challengeAfterLesson, conceptOf, lessonBefore, openingLesson } from "@/lib/ui/kit/lessonChoice";
@@ -33,6 +32,14 @@ import { passedChallenges } from "./useOpenChallenge";
 
 // The island page's code is running: start fetching the world's chunks now, all at once (preloadIslandWorld.ts).
 preloadIslandWorld();
+
+// The database screens and practice are chunks of their own: only Archive Tower and a practice need them, and the page's first load stays under 300 KB.
+const loadPractice = (): Promise<typeof import("@/components/screens/practice/PracticeScreen")> => import("@/components/screens/practice/PracticeScreen");
+const SqlLessonScreen = dynamic(() => import("@/components/screens/sql/SqlScreens").then((screens) => screens.SqlLessonScreen));
+const SqlChallengeScreen = dynamic(() => import("@/components/screens/sql/SqlScreens").then((screens) => screens.SqlChallengeScreen));
+const PracticeScreen = dynamic(() => loadPractice().then((screens) => screens.PracticeScreen));
+/** The practice chunk is fetched this long after the page opens, so Start shows the first question at once. */
+const PRACTICE_PRELOAD_MS = 6000;
 
 export interface KitIslandRootProps extends KitIslandScreenProps {
   /** The island's lessons by concept code; empty when the island has none. */
@@ -143,6 +150,10 @@ function KitIslandView({ lessons, stepParam, ...screen }: Omit<KitIslandRootProp
     },
     [setView],
   );
+  useEffect(() => {
+    const timer = window.setTimeout(() => void loadPractice(), PRACTICE_PRELOAD_MS);
+    return () => window.clearTimeout(timer);
+  }, []);
   // A practice that is on (the card after a lesson, or the map's sign) takes the screen until its closing line; the view under it stays as it was.
   const practiceOn = usePracticeStore((state) => state.run !== null);
   if (practiceOn) return <PracticeScreen island={screen.island} />;

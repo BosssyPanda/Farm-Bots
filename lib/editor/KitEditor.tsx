@@ -47,6 +47,7 @@ import type { SuggestSource } from "./suggest";
 
 const NO_FIX_MARKS: readonly FixMark[] = [];
 const LIST_LAYER_ID = "code-list-layer";
+const GAME_FONT = "--font-fredoka";
 
 /** A repaired word's place in the editor. */
 export interface FixMark {
@@ -159,13 +160,15 @@ function fontsReady(fontFamily: string): Promise<unknown> {
  * Where Monaco hangs its list: on the page itself. Inside the clipboard it would stand in the wrong place, because the clipboard moves
  * (a transform), and that moves everything fixed inside it. 1 layer for all editors, over the kit and under the dialogs.
  */
-function listLayer(): HTMLElement {
+function listLayer(code: HTMLElement): HTMLElement {
   const known = document.getElementById(LIST_LAYER_ID);
   if (known !== null) return known;
   const layer = document.createElement("div");
   layer.id = LIST_LAYER_ID;
   layer.className = "monaco-editor"; // the class Monaco's own list rules ask for
   Object.assign(layer.style, { position: "absolute", top: "0", left: "0", width: "0", height: "0", zIndex: "120" });
+  // The game's round lettering has its name only inside the kit; the list outside it is told.
+  layer.style.setProperty(GAME_FONT, getComputedStyle(code).getPropertyValue(GAME_FONT));
   return document.body.appendChild(layer);
 }
 
@@ -196,7 +199,7 @@ function createLiveEditor(
   registerKitMonaco(monaco);
   const model = monaco.editor.createModel(code, language === "sql" ? KIT_SQL_LANGUAGE_ID : KIT_JAVA_LANGUAGE_ID);
   model.updateOptions(KIT_MODEL_OPTIONS);
-  const created = monaco.editor.create(element, { ...options, model, overflowWidgetsDomNode: listLayer() });
+  const created = monaco.editor.create(element, { ...options, model, overflowWidgetsDomNode: listLayer(element) });
   const subscriptions: readonly IDisposable[] = [
     model.onDidChangeContent(() => listeners.onContent()),
     created.onDidContentSizeChange((event) => listeners.onHeight(event.contentHeight)),

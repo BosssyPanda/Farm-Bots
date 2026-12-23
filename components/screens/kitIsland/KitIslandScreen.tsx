@@ -97,6 +97,8 @@ export interface KitIslandScreenProps {
   readonly kitKind: RunKitKind;
   /** Offered the next challenge when Next challenge is pressed; true means the caller took over (its lesson comes first). */
   readonly onBeforeNext?: ((next: KitChallenge) => boolean) | null;
+  /** True when that challenge's lesson opens first: the results button then says Next lesson. */
+  readonly lessonFirst?: ((next: KitChallenge) => boolean) | null;
   /** Gives the Lesson mini button's action for a challenge, or null when the island has no lesson for its concept. */
   readonly lessonFor?: ((challenge: KitChallenge) => (() => void) | null) | null;
 }
@@ -338,9 +340,11 @@ interface ScreenParts {
   readonly over: CardOver | null;
   /** The results paper's extras: best, row, the closest bar, the gold stamp. */
   readonly extras: ResultsExtras | null;
+  /** The words on the results paper's main button. */
+  readonly nextLabel: string;
 }
 
-function screenProps({ farmMenu, model, run, panels, code, sky, muted, results, onNext, board, ladder, onLesson, over, extras }: ScreenParts): KitScreenProps {
+function screenProps({ farmMenu, model, run, panels, code, sky, muted, results, onNext, nextLabel, board, ladder, onLesson, over, extras }: ScreenParts): KitScreenProps {
   const ticket = model.objective;
   if (ticket === null) throw new Error("the island kit screen has no objective to show");
   const plank = results.celebrating ? CELEBRATION_PLANK : plankOf(model);
@@ -361,7 +365,7 @@ function screenProps({ farmMenu, model, run, panels, code, sky, muted, results, 
       rows: resultRows(model.results),
       xp: model.results?.xp ?? null,
       extras,
-      next: onNext === null ? null : { label: KIT_ISLAND_COPY.nextChallenge, onNext },
+      next: onNext === null ? null : { label: nextLabel, onNext },
       againDisabled: plank.disabled,
       onAgain: run.run,
       onClose: run.closeResults,
@@ -415,7 +419,7 @@ function useResultsExtras(model: KitViewModel, islandId: string, objective: KitO
   }, [pass, model.results, progress, islandId, masteredTitle, objective, getKit]);
 }
 
-export function KitIslandScreen({ island, challenges, challengeParam, kitKind, onBeforeNext = null, lessonFor = null }: KitIslandScreenProps): ReactElement {
+export function KitIslandScreen({ island, challenges, challengeParam, kitKind, onBeforeNext = null, lessonFirst = null, lessonFor = null }: KitIslandScreenProps): ReactElement {
   const getKit = useRunKitGetter();
   const opened = useOpenChallenge(challenges, challengeParam);
   const objective = opened.challenge;
@@ -429,6 +433,7 @@ export function KitIslandScreen({ island, challenges, challengeParam, kitKind, o
   useEffect(() => keepChallengeId(island.id, openId), [island.id, openId]);
   const root = useRef<HTMLDivElement>(null);
   const onNext = useNextChallenge(opened, getKit, root, onBeforeNext);
+  const nextLabel = opened.next !== null && lessonFirst !== null && lessonFirst(opened.next) ? KIT_ISLAND_COPY.nextLesson : KIT_ISLAND_COPY.nextChallenge;
   const run = useKitRun(island, objective);
   const { model } = run;
   // The soft tone lands with Right or Not yet on the clipboard: the run state turns passed or not-yet only once Bossy has acted it out.
@@ -524,7 +529,7 @@ export function KitIslandScreen({ island, challenges, challengeParam, kitKind, o
   const board = useBoard(objective);
   return (
     <div ref={root} data-kit-island={island.id}>
-      <KitScreen {...screenProps({ farmMenu: island.id === "home-farm" && gate.kind === "ready" && farmIsOpen(gate.save), model, run, panels, code, sky, muted, results: stepper.open ? { ...results, open: false } : results, onNext, board, ladder, onLesson: over !== null ? over.show : allSteps, over, extras: resultsExtras })}>
+      <KitScreen {...screenProps({ farmMenu: island.id === "home-farm" && gate.kind === "ready" && farmIsOpen(gate.save), model, run, panels, code, sky, muted, results: stepper.open ? { ...results, open: false } : results, onNext, nextLabel, board, ladder, onLesson: over !== null ? over.show : allSteps, over, extras: resultsExtras })}>
         {stepper.button}
         {stepper.reads}
       </KitScreen>

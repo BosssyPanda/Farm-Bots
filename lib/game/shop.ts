@@ -52,6 +52,8 @@ export interface PlaceSize {
   readonly slot: number;
   readonly w: number;
   readonly d: number;
+  /** Not seen from the placing camera: never offered. */
+  readonly hidden?: boolean;
 }
 
 /** True when a thing of this footprint fits on a place, a quarter turn allowed. */
@@ -64,7 +66,7 @@ export function freeSlotsFor(save: Save, itemId: string, places: readonly PlaceS
   const item = thingById(itemId);
   if (item === undefined) return [];
   const free = new Set(freeSlots(save));
-  return places.filter((place) => free.has(place.slot) && fitsPlace(item.footprint, place)).map((place) => place.slot);
+  return places.filter((place) => place.hidden !== true && free.has(place.slot) && fitsPlace(item.footprint, place)).map((place) => place.slot);
 }
 
 /**

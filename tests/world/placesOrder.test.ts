@@ -13,10 +13,20 @@ const apart = (a: { x: number; y: number; w: number; d: number }, b: { x: number
   return Math.hypot(gapX, gapZ) * BLOCK;
 };
 
+describe("the places that are offered", () => {
+  it("are all places the ray tests saw from the placing camera, at least 24 of them, the first 12 among them; every other place is hidden", () => {
+    const seen = new Set<number>(sight.seenFromPlacingCamera);
+    const offered = PLACES.filter((place) => (place as { hidden?: boolean }).hidden !== true);
+    expect(offered.map((place) => place.slot).sort((a, b) => a - b)).toEqual([...seen].sort((a, b) => a - b));
+    expect(offered.length).toBeGreaterThanOrEqual(24);
+    expect(PLACES.slice(0, 12).every((place) => seen.has(place.slot))).toBe(true);
+  });
+});
+
 describe("the first 12 places", () => {
   const first = PLACES.slice(0, 12);
 
-  it("are the ones the ray tests saw from both cameras (the last 2 are listed as not verified)", () => {
+  it("are the ones the ray tests saw from both cameras", () => {
     const seen = new Set<number>(sight.seenFromBoth);
     expect(first.filter((place) => !seen.has(place.slot)).map((place) => place.slot)).toEqual(sight.notVerified);
   });

@@ -149,6 +149,12 @@ describe("a decoration needs a place it fits on", () => {
     expect(buyGood(held.value, "decoration", "scarecrow", NOW, [{ slot: 0, w: 1, d: 1 }]).ok).toBe(true);
   });
 
+  it("never offers a hidden place", () => {
+    const places = [{ slot: 0, w: 6, d: 4, hidden: true }, { slot: 1, w: 6, d: 4 }];
+    expect(freeSlotsFor(withCoins(0), "scarecrow", places)).toEqual([1]);
+    expect(freeSlotsFor(withCoins(0), "scarecrow", [places[0]!])).toEqual([]);
+  });
+
   it("every decoration has at least 3 places on the first island (the 12 that are open from the start)", async () => {
     const { PLACES } = await import("@/components/world/blocky/decor/index.mjs");
     const open = (PLACES as readonly { slot: number; w: number; d: number }[]).filter((place) => place.slot < 12);

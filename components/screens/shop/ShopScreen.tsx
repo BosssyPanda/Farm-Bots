@@ -12,7 +12,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, 
 import { DECORATIONS, GIFTS, SKINS, skinById, type Decoration, type Skin } from "@/content/economy/shop";
 import { getIsland } from "@/components/world/islands/registry";
 import type { IslandId } from "@/fixtures/engine/first-pass/types";
-import { setWorldInsets } from "@/lib/stores/cockpit";
+import { requestCamera, setWorldInsets } from "@/lib/stores/cockpit";
 import { buyGood, coinsShort, freeSlotsFor, islandOpen, ownsSkin, unplacedCopies, wear, wornSkin, type GoodKind } from "@/lib/game/shop";
 import type { Result, Save } from "@/lib/save/types";
 import { useSaveProgress } from "@/lib/ui/saveHooks";
@@ -86,6 +86,9 @@ export function ShopScreen(): ReactElement {
       live = false;
     };
   }, []);
+
+  // The whole island stands behind the counter, whatever the page before looked at (the field of a lesson or the farm).
+  useEffect(() => requestCamera("reset"), []);
 
   // The island is framed beside the clipboard; while a thing is being placed nothing covers it (the stage reads these).
   const isPlacing = placing !== null;

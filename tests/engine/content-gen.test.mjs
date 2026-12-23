@@ -155,7 +155,7 @@ describe("content:gen", () => {
     const root = fixture("keys");
     generateContent({ root });
     const catalog = JSON.parse(read(root, CATALOG_PATH).toString("utf8"));
-    expect(Object.keys(catalog)).toEqual(["catalogVersion", "islands", "objectives", "steps", "concepts", "features", "crops", "api", "research"]);
+    expect(Object.keys(catalog)).toEqual(["catalogVersion", "islands", "objectives", "steps", "concepts", "features", "farmUnlocks", "crops", "api", "research"]);
 
     expect(catalog.islands.map((island) => island.id)).toEqual(["home-farm", "market-town"]);
     expect(catalog.islands[0]).toEqual({
@@ -180,6 +180,7 @@ describe("content:gen", () => {
       wrapper: "strategy-body",
       featuresUnlocked: [],
       unlocks: [],
+      farmUnlocks: [],
       caseCount: 20,
       briefing: "# Plant Two\n\nPlant (1, 0) and (2, 0).\n",
       hints: SPEC.hints,
@@ -200,6 +201,12 @@ describe("content:gen", () => {
       { id: "CORN", growTicks: 6 },
       { id: "PUMPKIN", growTicks: 10 },
       { id: "CARROT", growTicks: 5 },
+      { id: "SUNFLOWER", growTicks: 8 },
+      { id: "BERRY", growTicks: 7 },
+      { id: "PETAL", growTicks: 5 },
+      { id: "MELON", growTicks: 12 },
+      { id: "CLOVER", growTicks: 3 },
+      { id: "GOURD", growTicks: 14 },
     ]);
     expect(catalog.research).toEqual([]);
 
@@ -212,9 +219,9 @@ describe("content:gen", () => {
     });
     const crop = catalog.api.find((type) => type.type === "Crop");
     expect(crop.kind).toBe("enum");
-    expect(crop.constants).toEqual(["NONE", "WHEAT", "CORN", "PUMPKIN", "CARROT"]);
+    expect(crop.constants).toEqual(["NONE", "WHEAT", "CORN", "PUMPKIN", "CARROT", "SUNFLOWER", "BERRY", "PETAL", "MELON", "CLOVER", "GOURD"]);
     expect(crop.methods).toEqual([{ name: "growTicks", signature: "int growTicks()", doc: "World ticks from planting until this crop is ripe." }]);
-    expect(catalog.api.map((type) => type.type)).toEqual(["Crop", "Direction", "Drone", "Farm", "Ledger", "Shelf", "Tile"]);
+    expect(catalog.api.map((type) => type.type)).toEqual(["CrateStack", "Crop", "Direction", "Drone", "Farm", "Ledger", "PackingPress", "RowCart", "SeedHopper", "Shelf", "Silo", "SprinklerPost", "Tile", "TractorBench"]);
   });
 
   it("generates ContentIndex.java with each objective's checks class, the feature registry and the catalog's hash", () => {
@@ -229,8 +236,8 @@ describe("content:gen", () => {
       + 'StructureRules.forbidsSymbol("java.util.Arrays#sort")), List.of(new StructureRules.Root("Strategy", "compareTo", List.of("Strategy"))), false');
     expect(index).toContain('StructureRules.requiresMethod("count", List.of("int[]"), "int", StructureRules.Caller.HARNESS)');
     expect(index).toContain('Map.entry("java.arraylist", new FeatureSet.Unlock("count-stalls", "Count Stalls", "Market Town"))');
-    expect(index).toContain('List.of("NONE", "WHEAT", "CORN", "PUMPKIN", "CARROT")');
-    expect(index).toContain("List.of(0, 4, 6, 10, 5)");
+    expect(index).toContain('List.of("NONE", "WHEAT", "CORN", "PUMPKIN", "CARROT", "SUNFLOWER", "BERRY", "PETAL", "MELON", "CLOVER", "GOURD")');
+    expect(index).toContain("List.of(0, 4, 6, 10, 5, 8, 7, 5, 12, 3, 14)");
   });
 
   it("derives each objective's unlocked features: the unlocks of every objective before it in curriculum order, plus its own", () => {
@@ -299,7 +306,7 @@ describe("content:gen", () => {
     expect(Object.keys(registry)).toEqual(["registryVersion", "islands", "objectives", "steps"]);
     expect(registry.islands.map((i) => Object.keys(i))).toEqual(registry.islands.map(() => ["id", "order", "live", "objectives"]));
     expect(registry.objectives.map((o) => o.id)).toEqual(catalog.objectives.map((o) => o.id));
-    for (const objective of registry.objectives) expect(Object.keys(objective)).toEqual(["id", "island", "ib", "unlocks"]);
+    for (const objective of registry.objectives) expect(Object.keys(objective)).toEqual(["id", "island", "ib", "unlocks", "farmUnlocks"]);
     expect(read(root, REGISTRY_PATH).toString("utf8")).not.toContain("briefing");
     expect(read(root, REGISTRY_PATH).length).toBeLessThan(read(root, CATALOG_PATH).length / 4);
   });

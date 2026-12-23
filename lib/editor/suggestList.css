@@ -2,7 +2,6 @@
    outside the clipboard (fixedOverflowWidgets), so these rules are global (a plain file: a CSS module takes no selector without a class of its own) and reach only the editor's list. Names are in the
    code font (the row's own), the line of help is in Fredoka. At most 6 rows. */
 .monaco-editor .suggest-widget {
-  width: min(520px, calc(100vw - 48px)) !important;
   border: 3px solid #2B1D14 !important;
   border-radius: 6px !important;
   background: #FFF3C4 !important;
@@ -17,10 +16,32 @@
 .monaco-editor .suggest-widget .monaco-list .monaco-list-row .suggest-icon { display: none; }
 .monaco-editor .suggest-widget .monaco-list .monaco-list-row .signature-label,
 .monaco-editor .suggest-widget .monaco-list .monaco-list-row .details-label {
-  font-family: var(--font-fredoka), 'Fredoka', ui-rounded, 'Arial Rounded MT Bold', system-ui, sans-serif !important;
+  font-family: var(--font-fredoka, 'Fredoka'), ui-rounded, 'Arial Rounded MT Bold', system-ui, sans-serif !important;
   font-weight: 500 !important;
   opacity: 1 !important;
   color: #6B4528 !important;
 }
 .monaco-editor .suggest-widget .monaco-list .monaco-list-row.focused .details-label { color: #2B1D14 !important; }
 .monaco-editor .suggest-widget .message { display: none; }
+
+/* The same list beside the plain text field of a lesson's own lines (lib/editor/WordList.tsx). */
+.word-list {
+  position: fixed;
+  z-index: 120;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow: hidden;
+  border: 3px solid #2B1D14;
+  border-radius: 6px;
+  background: #FFF3C4;
+  box-shadow: 0 4px 0 #2B1D14;
+  color: #2B1D14;
+}
+.word-list > li { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 32px; padding: 0 8px; cursor: pointer; }
+.word-list > li[aria-selected="true"] { background: #FFD27A; }
+.word-list-name { flex: none; font: 700 17px/1 var(--code-font, ui-monospace), ui-monospace, monospace; }
+.word-list-name b { color: #B4401F; }
+.word-list-say { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 14.5px/1.2 var(--font-fredoka, 'Fredoka'), ui-rounded, 'Arial Rounded MT Bold', system-ui, sans-serif; color: #6B4528; }
+.word-list > li[aria-selected="true"] .word-list-say { color: #2B1D14; }

@@ -103,7 +103,10 @@ describe.runIf(runJdkTests)("LocalRunner on the real JDK 17 and farmbots.jar", (
   it("turns javac's common mistakes into one plain line at the player's line, and a missing run method into a line with no place (runNote)", async () => {
     const plain = (line, codeLine) => ({ kind: "not-yet", reason: "compile-error", line, file: codeLine === null ? null : "Strategy.java", codeLine });
     const noteOf = async (source, overrides) => runNote(await runner.run(request(source, overrides)));
-    expect(await noteOf("drone.plant(Crop.WHEAT)\ndrone.moveEast();\n")).toEqual(plain("Line 1 is missing a ; at the end", 1));
+    // A forgotten ; is repaired, run and told as a fix (owner, 2026-12-23, "Bossy fixes it"); what a repair would have to guess stays a line of help.
+    const slip = await runner.run(request("drone.plant(Crop.WHEAT)\ndrone.moveEast();\n"));
+    expect(runNote(slip)).toEqual({ kind: "ran" });
+    expect(slip.fixes).toEqual([expect.objectContaining({ line: 1, from: "", to: ";" })]);
     expect(await noteOf("int y = (1 + 2;\n")).toEqual(plain("Line 1 is missing a )", 1));
     expect(await noteOf("drone.moveEst();\n")).toEqual(plain("Line 1 calls moveEst, which Java does not know. Check the spelling", 1));
     expect(await noteOf("int n = \"five\";\n")).toEqual(plain("Line 1 uses a String where an int is needed", 1));
@@ -113,7 +116,10 @@ describe.runIf(runJdkTests)("LocalRunner on the real JDK 17 and farmbots.jar", (
     const opened = "public class Strategy {\n    public void run(Drone drone, Farm farm) {\n        drone.plant(Crop.WHEAT);\n    }\n";
     expect(await noteOf(`${opened}\n    private int count() {\n    }\n}\n`, { wrapper: "none" }))
       .toEqual(plain("The method that ends on line 7 must return a value", 7));
-    expect(await noteOf(opened, { wrapper: "none" })).toEqual(plain("The code ends too soon: a } is missing", 4));
+    // The last } is a slip too: repaired and run.
+    const closed = await runner.run(request(opened, { wrapper: "none" }));
+    expect(runNote(closed)).toEqual({ kind: "ran" });
+    expect(closed.fixes).toEqual([expect.objectContaining({ from: "", to: "}" })]);
     const noRun = await runner.run(request("public class Strategy {\n    public void go(Drone drone, Farm farm) {\n    }\n}\n", { wrapper: "none" }));
     expect(noRun.diagnostics).toEqual([expect.objectContaining({ code: "entry-point", file: null, line: 0, col: 0, endLine: 0, endCol: 0 })]);
     expect(runNote(noRun)).toEqual(plain("The code needs public class Strategy with the method public void run(Drone drone, Farm farm)", null));

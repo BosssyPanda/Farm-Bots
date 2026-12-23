@@ -50,5 +50,12 @@ describe("farmPay", () => {
     const read = parseEnvelope(`${JSON.stringify(run(good))}\n`, request);
     expect(read.ok ? "" : read.message).toBe("");
     expect(parseEnvelope(`${JSON.stringify(run({ ...good, extra: 1 }))}\n`, request).ok).toBe(false);
+    // The farm clock keeps counting from run to run: frames of a farm run may be later than this run's ticks, and a tractor's frame says who.
+    const late = run(good) as { run: { frames: Array<Record<string, unknown>>; frameCount: number } };
+    late.run.frameCount = 2;
+    late.run.frames = [{ t: 1200, a: "rest", x: 0, y: 0, d: {}, w: {}, who: 3 }, { t: 1201, a: "end", x: 0, y: 0, d: {}, w: {}, shelf: null }];
+    expect(parseEnvelope(`${JSON.stringify(late)}\n`, request).ok).toBe(true);
+    late.run.frames[0].who = 9;
+    expect(parseEnvelope(`${JSON.stringify(late)}\n`, request).ok).toBe(false);
   });
 });

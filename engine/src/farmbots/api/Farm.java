@@ -47,6 +47,9 @@ public interface Farm {
     /** Your farm's Packing Press; only your own farm has one, and only once you have unlocked it. */
     PackingPress press();
 
+    /** Your farm's Tractor Bench; only your own farm has one, and only once you have unlocked it. */
+    TractorBench bench();
+
     /** Your farm's Bin Silo; only your own farm has one, and only once you have unlocked it. */
     Silo silo();
 

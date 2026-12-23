@@ -89,9 +89,10 @@ public final class Rehearsal {
         Plot farm = Plot.of(PLOT_SIDE, PLOT_SIDE).withLedger(LOW, HIGH).withFarmCrop(LOW, LOW, Crop.WHEAT, LOW).withMoisture(LOW, HIGH, HIGH);
         farm = farm.withFarm(new FarmSetup(LOW, new int[] {2 * Crop.WHEAT.growTicks(), LOW, LOW, LOW}, Set.of("crop:corn", "crop:carrot",
                 "crop:pumpkin", "crop:sunflower", "machine:seed-hopper", "machine:sprinkler-post", "machine:row-cart", "machine:packing-press", "machine:bin-silo",
-                "machine:crate-stacker", "machine:sorting-shelf", "machine:price-ledger")));
+                "machine:crate-stacker", "machine:sorting-shelf", "machine:price-ledger", "machine:assembly-bench")));
         RunSession session = new RunSession(budget, output, farm, true);
         session.world().setPacker(crops -> crops);
+        session.world().setTractors(row -> (drone, field) -> drone.harvest());
         List<String> all = new ArrayList<>(called);
         for (String signature : callApi(session)) {
             if (!all.contains(signature)) {

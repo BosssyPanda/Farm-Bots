@@ -2,8 +2,11 @@
 
 import { usePathname } from "next/navigation";
 import { Component, useEffect, useState, useSyncExternalStore, type ReactElement, type ReactNode } from "react";
-import { probeWebGL2 } from "@/components/world/fallback/webgl";
+import { probeWebGL2, useWebGL } from "@/components/world/fallback/webgl";
 import { LazyStageCanvas } from "./LazyStageCanvas";
+import { IslandLoading } from "./IslandLoading";
+import { beginLoading, endLoading, markStep, measureMode } from "./loadingHub";
+import { useTitleHold } from "@/lib/stores/titleHold";
 import type { OpenIslands } from "@/lib/ui/availability";
 import { useMapView } from "@/lib/stores/mapView";
 import { usePlainStage } from "@/lib/stores/plainStage";
@@ -92,10 +95,32 @@ export function WorldStage({ openIslands }: WorldStageProps): ReactElement | nul
   useEffect(() => {
     if (shown && (armed || !plain)) void probeWebGL2();
   }, [shown, armed, plain]);
+  // The island's loading page (loadingPlan.ts): an island page that opens with nothing drawn yet (a direct open or a reload). Not on the
+  // map, not on the flight from the map (its stage is already drawn), not after the title's Play (the title's picture holds then), not beside
+  // the paper of a plain page, not below 1024 px (phones get their own page), and not without 3D (the 2D field is the page then).
+  const webgl = useWebGL(false);
+  const loadingId = shown && wide && !plain && view.kind === "island" && webgl !== false && measureMode() !== "off" ? view.id : null;
+  const drawn = usePlainStage((state) => state.ready);
+  // A 3D fault takes the stage away (the game's own error page shows): the page's first moment must not stay over it.
+  useEffect(() => () => document.getElementById("island-boot")?.remove(), []);
+  useEffect(() => {
+    // Where no loading page is coming (no 3D, a closed island, measuring without it) the page's own first moment (IslandBoot) goes at once.
+    if (loadingId === null && wide) document.getElementById("island-boot")?.remove();
+    if (loadingId === null) {
+      endLoading();
+      return undefined;
+    }
+    if (!usePlainStage.getState().ready && useTitleHold.getState().image === null) beginLoading(reduced);
+    return () => endLoading();
+  }, [loadingId, reduced, wide]);
+  useEffect(() => {
+    if (loadingId !== null && drawn) markStep("drawn");
+  }, [loadingId, drawn]);
   if (view.kind === "none" || !shown || (plain && !armed)) return null;
   return (
     <StageBoundary quiet={plain}>
       <LazyStageCanvas view={view} />
+      {loadingId !== null ? <IslandLoading islandId={loadingId} /> : null}
     </StageBoundary>
   );
 }

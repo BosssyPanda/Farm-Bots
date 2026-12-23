@@ -34,6 +34,8 @@ const RIG_FOV = 30;
 export interface DirectorInput {
   /** The stage shows the map (not an island's page). */
   readonly mapView: boolean;
+  /** The island's loading page holds the camera at the picture's pose (loadingOrbit): null when free, else how far (0 to 1) the flight from that pose to the lesson view has gone. */
+  readonly hold: number | null;
   readonly reduced: boolean;
   readonly width: number;
   readonly height: number;
@@ -110,6 +112,16 @@ function closeOf(runtime: BlockyRuntime, width: number, height: number): Orbit {
   closeMemo.set(runtime, { width, height, orbit });
   return orbit;
 }
+
+/** The window the loading pictures are made at; the live camera hands over from the same orbit, so only the crop differs with the window (the picture scales with its height). */
+export const LOADING_REF = Object.freeze({ width: 1536, height: 960 });
+export const LOADING_FOV = RIG_FOV;
+/** The orbit of an island's loading picture (its close view at the reference window); nobody changes the returned orbit. */
+export const LOADING_BACK = 1.3;
+export const loadingOrbit = (runtime: BlockyRuntime): Orbit => {
+  const close = closeOf(runtime, LOADING_REF.width, LOADING_REF.height);
+  return { ...close, distance: close.distance * LOADING_BACK };
+};
 
 const tintOf = (out: Color, runtime: BlockyRuntime): Color => out.copy(runtime.env.env.fog).lerp(WHITE, 0.5 - 0.3 * runtime.env.env.night);
 
@@ -193,6 +205,7 @@ export function createMapDirector(camera: PerspectiveCamera): MapDirector {
   const bossyHidden = new Set<BlockyRuntime>();
   let pilotOn = false;
   let warmStep = 0;
+  let loadBound: BlockyRuntime | null = null;
   let warmWait = 0;
 
   function bind(runtime: BlockyRuntime, width: number, height: number): void {
@@ -351,17 +364,23 @@ export function createMapDirector(camera: PerspectiveCamera): MapDirector {
       const lamp = (drawn.world as unknown as { beam?: { mapFade?: boolean } }).beam;
       if (lamp !== undefined) lamp.mapFade = mapView;
       if (boundTo !== drawn.islandId) bind(drawn, width, height);
-      else if (stage === "idle" && (boundW !== width || boundH !== height)) {
+      else if (stage === "idle" && input.hold === null && (boundW !== width || boundH !== height)) {
         // The window was resized while nothing flies: the camera stands at the new close distance.
         cam.refit(closeOf(drawn, width, height));
         boundW = width;
         boundH = height;
       }
+      // The island's loading page: the camera stands at the picture's pose (the same orbit at every window size, only the crop differs), then flies to the lesson view.
+      if (input.hold !== null && loadBound !== drawn) {
+        cam.reset(loadingOrbit(drawn));
+        loadBound = drawn;
+      }
       input.tick(drawn, dt);
 
       // The page blend: toward the map (1) or toward the island's own page (0).
       const wantMap = mapView && state.phase !== "entering" ? 1 : 0;
-      if (dt > 0) blend = reduced ? wantMap : clamp(blend + Math.sign(wantMap - blend) * (dt / PAGE_BLEND_SECONDS), Math.min(blend, wantMap), Math.max(blend, wantMap));
+      if (input.hold !== null) blend = 1 - input.hold;
+      else if (dt > 0) blend = reduced ? wantMap : clamp(blend + Math.sign(wantMap - blend) * (dt / PAGE_BLEND_SECONDS), Math.min(blend, wantMap), Math.max(blend, wantMap));
       else if (held !== null) blend = 1;
 
       // Right after the first island is ready, the flights' shaders compile in idle moments (0.4 s apart), so no frame of the first flight has to.

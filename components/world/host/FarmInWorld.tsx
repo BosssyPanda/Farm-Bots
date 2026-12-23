@@ -18,7 +18,9 @@ export function FarmInWorld({ activity, scene, camera }: { readonly activity: Sc
   const invalidate = useThree((state) => state.invalidate);
   const handle = useRef<FarmHandle | null>(null);
   const sizeRef = useRef(size);
-  sizeRef.current = size;
+  useEffect(() => {
+    sizeRef.current = size;
+  }, [size]);
   useEffect(() => {
     if (port === null) return undefined;
     const farm = mountFarm({ scene, camera, land: scene.getObjectByName("island") ?? undefined, width: sizeRef.current.width, height: sizeRef.current.height, reducedMotion: port.reduced, field: port.field, opened: port.opened });

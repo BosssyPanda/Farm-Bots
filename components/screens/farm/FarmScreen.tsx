@@ -17,7 +17,6 @@ import { usePublishFieldView } from "@/components/screens/useWorldInsets";
 import { probeWebGL2 } from "@/components/world/fallback/webgl";
 import type { FarmCoinFlight, FarmCropId, FarmMachineId, FarmStep } from "@/components/world/blocky/farm/farm.mjs";
 import { FIRST_FARM_PROGRAM } from "@/content/farm/firstProgram";
-import { askLine } from "@/lib/client/fixNote";
 import { createFarmSession, nextRunNumber } from "@/lib/client/farmSession";
 import { fieldViewOf } from "@/lib/client/farmSteps";
 import { FARM_WORDS, payLines, paperLine } from "@/lib/client/farmWords";
@@ -38,6 +37,8 @@ import s from "./farm.module.css";
 
 const FILE = "Strategy.java";
 const SCOPE = "farm";
+const clockNow = (): number => Date.now();
+const clockOffset = (): number => -new Date().getTimezoneOffset();
 
 /** Seconds one step takes at normal speed (the 3D farm shortens it by the speed). */
 function stepSeconds(step: FarmStep): number {
@@ -74,7 +75,7 @@ export function FarmScreen(): ReactElement {
   if (save === null) throw new Error("the farm screen opened with no save");
   const reducedMotion = useMotionPolicy() === "reduce";
   const session = useMemo(
-    () => createFarmSession({ fetch: (url, init) => globalThis.fetch(url, init), saveStore: kit.saveStore, now: () => Date.now(), offsetMinutes: () => -new Date().getTimezoneOffset() }),
+    () => createFarmSession({ fetch: (url, init) => globalThis.fetch(url, init), saveStore: kit.saveStore, now: clockNow, offsetMinutes: clockOffset }),
     [kit.saveStore],
   );
   const state = useSyncExternalStore(session.subscribe, session.getState, session.getState);
@@ -87,7 +88,9 @@ export function FarmScreen(): ReactElement {
   const line = useMemo(() => createFarmLine(), []);
   const speedRef = useRef<1 | 4>(1);
   const pendingRef = useRef(state.pending);
-  pendingRef.current = state.pending;
+  useEffect(() => {
+    pendingRef.current = state.pending;
+  }, [state.pending]);
 
   // The world's end of the farm: a port with the saved field. Leaving the page writes a run that is still being shown.
   const mountedAt = useRef(save);
@@ -159,7 +162,20 @@ export function FarmScreen(): ReactElement {
       speedRef.current = 1;
       setSpeed(1);
       line.send({ kind: "speed", speed: 1 });
-      void session.run({ wrapper: "strategy-body", files: [{ name: FILE, content: code }] });
+      void session.run({ wrapper: "strategy-body", files: [{ name: FILE, content: code }] }).then(() => {
+        // Autocorrect on the farm run: the repaired text goes into the editor, marked, and said; 2 words that fit ask instead.
+        const response = session.getState().response;
+        if (response === null) return;
+        if (response.fixes !== undefined && response.repaired !== undefined) {
+          const texts: Record<string, string> = {};
+          for (const file of response.repaired) texts[file.name] = file.content;
+          const mine = texts[FILE];
+          if (mine !== undefined) setText(mine);
+          showFixes(SCOPE, response.fixes, texts);
+        } else if (response.ask !== undefined) {
+          showAsk(SCOPE, response.ask, code);
+        }
+      });
     },
     [line, session],
   );
@@ -170,23 +186,6 @@ export function FarmScreen(): ReactElement {
     line.send({ kind: "speed", speed: next });
   };
   const skip = (): void => finishShow();
-
-  // Autocorrect on the farm run: the repaired text goes into the editor, marked, and said; 2 words that fit ask instead.
-  const shownFor = useRef<unknown>(null);
-  useEffect(() => {
-    const response = state.response;
-    if (response === null || shownFor.current === response) return;
-    shownFor.current = response;
-    if (response.fixes !== undefined && response.repaired !== undefined) {
-      const texts: Record<string, string> = {};
-      for (const file of response.repaired) texts[file.name] = file.content;
-      const mine = texts[FILE];
-      if (mine !== undefined) setText(mine);
-      showFixes(SCOPE, response.fixes, texts);
-    } else if (response.ask !== undefined) {
-      showAsk(SCOPE, response.ask, text);
-    }
-  }, [state.response, text]);
 
   const shown = useFixStore((store) => store.shown);
   const files = [{ name: FILE, content: text }];
@@ -209,7 +208,7 @@ export function FarmScreen(): ReactElement {
   useEffect(() => requestCamera("field"), []);
   const bar = topBar(save);
   const busy = state.phase !== "idle";
-  const runNumber = nextRunNumber(save, Date.now(), -new Date().getTimezoneOffset());
+  const runNumber = nextRunNumber(save, clockNow(), clockOffset());
   const coins = busy ? save.coins.count + Math.floor(flown) : save.coins.count;
   const marks = fixesStanding(shown, SCOPE, FILE, text);
   const failedLine = state.note !== null && state.note.kind === "not-yet" ? state.note.line : null;

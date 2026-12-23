@@ -1,7 +1,6 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ShopScreen } from "@/components/screens/shop/ShopScreen";
-import { ShopLink } from "@/components/screens/shop/ShopLink";
 import { createLiveKit } from "@/lib/ui/run/liveKit";
 import { RunKitContext } from "@/lib/ui/run/runKitContext";
 import { createMemoryStore } from "@/lib/save/storage";
@@ -89,14 +88,5 @@ describe("the shop screen", () => {
     fireEvent.click(screen.getByRole("button", { name: "Take away" }));
     expect(kit.saveStore.getSnapshot().save?.cosmetics.placed).toHaveLength(0);
     expect(kit.saveStore.getSnapshot().save?.cosmetics.decorations.scarecrow).toBe(1);
-  });
-});
-
-describe("the Shop sign on the map", () => {
-  it("is not there before the first coin and appears once coins have been earned", () => {
-    const { container } = render(wrap(<ShopLink />));
-    expect(container.querySelector("a")).toBeNull();
-    act(() => giveCoins(0, 25));
-    expect(screen.getByRole("link", { name: "Shop" }).getAttribute("href")).toBe("/shop");
   });
 });

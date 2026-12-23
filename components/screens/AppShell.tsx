@@ -31,10 +31,10 @@ import type { WorldInsetSource } from "./useWorldInsets";
 
 export type { HudSlots, ShellSlots } from "./ShellLayers";
 
-export const SHELL_ROUTES = ["map", "skills", "settings"] as const;
+export const SHELL_ROUTES = ["map", "settings"] as const;
 export type ShellRoute = (typeof SHELL_ROUTES)[number];
 
-const HREFS: Readonly<Record<ShellRoute, string>> = { map: "/map", skills: "/skills", settings: "/settings" };
+const HREFS: Readonly<Record<ShellRoute, string>> = { map: "/map", settings: "/settings" };
 const MAIN_ID = "main";
 const NOTICE_HEADING_ID = "fb-narrow-notice";
 

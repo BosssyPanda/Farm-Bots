@@ -46,5 +46,4 @@ export const SHOP_COPY = {
   yourThings: (count: number): string => `${count} not on the farm yet`,
   noSave: "The shop opens when your progress has loaded.",
   basicsFirst: "The shop opens after your first harvest pays.",
-  mapSign: "Shop",
 } as const;

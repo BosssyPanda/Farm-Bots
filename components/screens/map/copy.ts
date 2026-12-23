@@ -9,8 +9,6 @@ export const MAP_COPY = {
   hlTag: "HL",
   /** Founder ruling 2026-12-12 ("Locked, 'coming soon'"): every island until its look is approved live. */
   comingSoonTag: "Coming soon",
-  /** PROPOSAL (23 Dec 2026): the small sign beside Play at Home Farm once First Sprout is passed. */
-  myFarm: "My farm",
 } as const;
 
 export interface IslandLabelFacts {

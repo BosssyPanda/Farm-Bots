@@ -20,6 +20,7 @@ import { ArrowPlank } from "./ArrowPlank";
 import { DailySunSign } from "./DailySunSign";
 import { islandLinkName } from "./copy";
 import { IslandRow } from "./IslandRow";
+import { Signpost } from "./Signpost";
 import { IslandSign, usePlayIsland } from "./IslandSign";
 import { isClosed, type MapIsland } from "./mapTypes";
 import styles from "./signs.module.css";
@@ -135,6 +136,7 @@ export function WorldMapScreen({ islands, suggested, ready = true }: WorldMapScr
           </div>
           <IslandRow islands={islands} current={target} suggested={suggestedOpen} onGo={goTo} buttonRef={setButton} />
         </div>
+        <Signpost />
         {next && (
           <ArrowPlank
             way={1}

@@ -7,14 +7,15 @@
  *   Show me counts for its topic (the topic's Fill step comes back).
  * - 3 returns: 1st the exact step that was missed, 2nd the topic's predict-2, 3rd its fill-2. Right on the first try: the next
  *   return. Not right: that return comes again. After the 3rd right one the topic is learned and leaves the list.
- * - When: the 1st return after REVIEW_FIRST_RETURN_DAYS, then 3 days, then 7 days later. At most 3 cards a day. Hardest first
+ * - When: the 1st return after the player has finished 3 more lessons (a lesson is finished when all its steps are done, or its gate
+ *   challenge passed it by test), then 3 days, then 7 days later. At most 3 cards a day. Hardest first
  *   (most tries, then oldest). Never the lesson the player did just now.
  * - Fewer than 3 due: filled up with finished topics not seen for the longest time. Nothing due and fewer than 2 finished
  *   topics: no practice.
  * - A save without the list loads (lib/save/schema.ts): its missed steps are due at once and come 3 a day.
  */
 
-import { REVIEW_CHALLENGE_WRONG_RUNS, REVIEW_FIRST_RETURN_DAYS, REVIEW_GAP_DAYS, REVIEW_MIN_FINISHED, REVIEW_RETRY_DAYS, REVIEW_SHOW_ME_TRIES, REVIEW_CARDS_PER_DAY } from "@/content/economy/params";
+import { REVIEW_CHALLENGE_WRONG_RUNS, REVIEW_FIRST_RETURN_LESSONS, REVIEW_GAP_DAYS, REVIEW_MIN_FINISHED, REVIEW_RETRY_DAYS, REVIEW_SHOW_ME_TRIES, REVIEW_CARDS_PER_DAY } from "@/content/economy/params";
 import type { ReviewGroup, ReviewTopic, Save } from "@/lib/save/types";
 import { addDays, dayNumber } from "./clock";
 import type { ConceptRegistry } from "./registry";
@@ -24,6 +25,8 @@ export interface PracticeContent {
   readonly registry: ConceptRegistry;
   /** The practice step ids of a concept, [predict-2, fill-2]; empty when none is written. */
   practiceOf(concept: string): ReadonlyArray<string>;
+  /** Whether the screens can play this topic's questions (omitted: yes). Database topics wait until their screen takes practice. */
+  playable?(concept: string): boolean;
 }
 
 export type PracticeKind = "step" | "predict-2" | "fill-2";
@@ -88,13 +91,86 @@ export function missedTopics(save: Save, registry: ConceptRegistry): ReadonlyMap
   return found;
 }
 
-/** A topic that was just missed: its exact step comes back after REVIEW_FIRST_RETURN_DAYS. A topic already on the list or learned is left as it is. */
-export function recordMiss(save: Save, concept: string, step: string, tries: number, today: string): Save {
+/** Whether the player finished a lesson: every step of the topic's walk is done, or skipped because its gate challenge passed. */
+export function lessonFinished(save: Save, registry: ConceptRegistry, concept: string): boolean {
+  const steps = registry.stepsOf(concept);
+  return steps.length > 0 && steps.every((id) => {
+    const record = save.steps.records[id];
+    return record !== undefined && (record.done || record.skipped !== null);
+  });
+}
+
+/** How many lessons the player has finished in all. */
+export function finishedLessons(save: Save, registry: ConceptRegistry): number {
+  let count = 0;
+  for (const concept of registry.objectivesOf.keys()) {
+    if (lessonFinished(save, registry, concept)) {
+      count += 1;
+    }
+  }
+  return count;
+}
+
+/**
+ * A topic that was just missed: its exact step comes back once the player has finished 3 more lessons (the lesson the miss is in, when it
+ * is not finished yet, does not count). A topic already on the list or learned is left as it is.
+ */
+export function recordMiss(save: Save, registry: ConceptRegistry, concept: string, step: string, tries: number, today: string): Save {
   if (save.review.learned.includes(concept) || save.review.topics[concept] !== undefined) {
     return save;
   }
-  const topic: ReviewTopic = { stage: 1, due: addDays(today, REVIEW_FIRST_RETURN_DAYS), step, tries: Math.max(1, tries) };
+  const own = lessonFinished(save, registry, concept) ? 0 : 1;
+  const topic: ReviewTopic = { stage: 1, due: today, lessons: finishedLessons(save, registry) + own + REVIEW_FIRST_RETURN_LESSONS, step, tries: Math.max(1, tries) };
   return { ...save, review: { ...save.review, topics: { ...save.review.topics, [concept]: topic } } };
+}
+
+/**
+ * The save store calls this after every change: a step that was just solved on the 2nd try or later (or with Show me), and a challenge
+ * that just reached 2 wrong runs or its Show me, put their topic on the list. `before` is the save the change started from.
+ */
+export function noteMisses(before: Save, after: Save, registry: ConceptRegistry, today: string): Save {
+  let next = after;
+  for (const [id, record] of Object.entries(after.steps.records)) {
+    if (!record.done || before.steps.records[id]?.done === true || record.skipped !== null || isWatch(id) || !id.includes("/")) {
+      continue;
+    }
+    if (record.answerShown) {
+      next = recordMiss(next, registry, conceptOfStep(id), id, REVIEW_SHOW_ME_TRIES, today);
+    } else if (record.solvedOnTry !== null && record.solvedOnTry >= 2) {
+      next = recordMiss(next, registry, conceptOfStep(id), id, record.solvedOnTry, today);
+    }
+  }
+  const noticed = (save: Save, objectiveId: string): Missed | null => {
+    const progress = save.progress.objectives[objectiveId];
+    const concept = registry.conceptsOf.get(objectiveId)?.[0];
+    if (progress === undefined || concept === undefined) {
+      return null;
+    }
+    const showMe = progress.assistNext || progress.passes.some((pass) => pass.assisted);
+    if (!showMe && progress.failedRuns < REVIEW_CHALLENGE_WRONG_RUNS) {
+      return null;
+    }
+    const steps = registry.stepsOf(concept);
+    const fill = steps.find((id) => keyOf(id) === "fill") ?? steps.find((id) => !isWatch(id));
+    return fill === undefined ? null : { step: fill, tries: showMe ? REVIEW_SHOW_ME_TRIES : progress.failedRuns + 1 };
+  };
+  for (const objectiveId of Object.keys(after.progress.objectives)) {
+    const now = noticed(after, objectiveId);
+    if (now !== null && noticed(before, objectiveId) === null) {
+      next = recordMiss(next, registry, conceptOfStep(now.step), now.step, now.tries, today);
+    }
+  }
+  return next;
+}
+
+/** Whether the "Quick practice" card may pop up today (once a day). */
+export function mayOfferToday(save: Save, today: string): boolean {
+  return save.review.offered !== today;
+}
+
+/** Notes that the card was offered today, whatever the player pressed. */
+export function markOffered(save: Save, today: string): Save {
+  return save.review.offered === today ? save : { ...save, review: { ...save.review, offered: today } };
 }
 
 /** The list as the rules see it: the saved topics, plus the save's older misses that have no entry yet (due today). */
@@ -102,16 +178,10 @@ function activeTopics(save: Save, registry: ConceptRegistry, today: string): Rea
   const all = new Map<string, ReviewTopic>(Object.entries(save.review.topics));
   for (const [concept, missed] of missedTopics(save, registry)) {
     if (!all.has(concept)) {
-      all.set(concept, { stage: 1, due: today, step: missed.step, tries: missed.tries });
+      all.set(concept, { stage: 1, due: today, lessons: 0, step: missed.step, tries: missed.tries });
     }
   }
   return all;
-}
-
-/** Whether the player finished a topic: every step of its walk is done or covered by a test-out. */
-function finished(save: Save, registry: ConceptRegistry, concept: string): boolean {
-  const steps = registry.stepsOf(concept);
-  return steps.length > 0 && steps.every((id) => save.steps.records[id]?.done === true);
 }
 
 /** How many cards the player may still do today. */
@@ -139,8 +209,10 @@ export function dueCards(save: Save, content: PracticeContent, today: string, op
   }
   const { registry } = content;
   const active = activeTopics(save, registry, today);
+  const done = finishedLessons(save, registry);
+  const playable = (concept: string): boolean => content.playable?.(concept) !== false;
   const due = [...active.entries()]
-    .filter(([concept, topic]) => !exclude.has(concept) && topic.due <= today)
+    .filter(([concept, topic]) => !exclude.has(concept) && playable(concept) && (topic.stage === 1 ? done >= topic.lessons : topic.due <= today))
     .sort(([codeA, a], [codeB, b]) => b.tries - a.tries || (a.due < b.due ? -1 : a.due > b.due ? 1 : 0) || (codeA < codeB ? -1 : codeA > codeB ? 1 : 0));
   const cards: PracticeCard[] = [];
   for (const [concept, topic] of due) {
@@ -151,13 +223,13 @@ export function dueCards(save: Save, content: PracticeContent, today: string, op
   }
   const pool = [...registry.objectivesOf.keys()];
   const candidates = pool
-    .filter((concept) => !exclude.has(concept) && !active.has(concept) && content.practiceOf(concept).length > 0 && finished(save, registry, concept))
+    .filter((concept) => !exclude.has(concept) && playable(concept) && !active.has(concept) && content.practiceOf(concept).length > 0 && lessonFinished(save, registry, concept))
     .sort((a, b) => {
       const seenA = save.review.seen[a] ?? "";
       const seenB = save.review.seen[b] ?? "";
       return seenA < seenB ? -1 : seenA > seenB ? 1 : a < b ? -1 : a > b ? 1 : 0;
     });
-  const finishedCount = pool.filter((concept) => finished(save, registry, concept)).length;
+  const finishedCount = pool.filter((concept) => lessonFinished(save, registry, concept)).length;
   if (cards.length === 0 && finishedCount < REVIEW_MIN_FINISHED) {
     return [];
   }
@@ -190,7 +262,8 @@ export function answerCard(save: Save, content: PracticeContent, card: PracticeC
   const topics = { ...save.review.topics };
   let learned = save.review.learned;
   if (!rightFirstTry) {
-    topics[card.concept] = { ...topic, due: addDays(today, REVIEW_RETRY_DAYS) };
+    // The exact step comes back the same way (3 more lessons); a practice question comes back the next day.
+    topics[card.concept] = topic.stage === 1 ? { ...topic, lessons: finishedLessons(save, content.registry) + REVIEW_FIRST_RETURN_LESSONS } : { ...topic, due: addDays(today, REVIEW_RETRY_DAYS) };
   } else if (topic.stage === 3) {
     delete topics[card.concept];
     learned = learned.includes(card.concept) ? learned : [...learned, card.concept];
@@ -198,6 +271,6 @@ export function answerCard(save: Save, content: PracticeContent, card: PracticeC
     const gap = REVIEW_GAP_DAYS[topic.stage - 1] ?? REVIEW_GAP_DAYS[REVIEW_GAP_DAYS.length - 1];
     topics[card.concept] = { ...topic, stage: (topic.stage + 1) as 2 | 3, due: addDays(today, gap) };
   }
-  const review: ReviewGroup = { topics, learned, seen };
+  const review: ReviewGroup = { ...save.review, topics, learned, seen };
   return { ...save, review };
 }

@@ -3,13 +3,13 @@
 import { describe, expect, it } from "vitest";
 import practiceIndex from "@/lib/content/practice/index.generated.json";
 import { addDays } from "@/lib/game/clock";
-import { answerCard, cardsLeftToday, dueCards, missedTopics, recordMiss, type PracticeContent } from "@/lib/game/practice";
+import { answerCard, cardsLeftToday, dueCards, markOffered, mayOfferToday, missedTopics, noteMisses, recordMiss, type PracticeContent } from "@/lib/game/practice";
 import { buildRegistry } from "@/lib/game/registry";
 import { createEmptySave, parseSave } from "@/lib/save/schema";
 import type { Save, StepRecord } from "@/lib/save/types";
 
 const WALK = ["watch", "predict", "tweak", "watch-2", "fill", "write"];
-const CONCEPTS = ["B2.3.1", "B2.3.2", "B2.3.3", "B2.2.1", "B2.2.2"];
+const CONCEPTS = ["B2.3.1", "B2.3.2", "B2.3.3", "B2.2.1", "B2.2.2", "B2.4.1"];
 const steps = Object.fromEntries(CONCEPTS.map((code) => [code, WALK.map((key) => `${code}/${key}`)]));
 const registry = buildRegistry(
   {
@@ -62,39 +62,53 @@ describe("the proof topic B2.3.2: Fill solved on the 3rd try", () => {
     expect(practiceIndex["B2.3.2" as keyof typeof practiceIndex]).toEqual({ island: "home-farm", practice: ["B2.3.2/predict-2", "B2.3.2/fill-2"] });
   });
 
-  it("that step after 1 day, then predict-2 after 3 days, then fill-2 after 7 days, then nothing", () => {
-    // Two other topics are finished, so the day is never empty for the wrong reason.
+  it("that step after 3 more lessons, then predict-2 after 3 days, then fill-2 after 7 days, then nothing", () => {
+    // B2.3.2 is finished (all 6 steps), and so are B2.3.1 and B2.3.3: 3 lessons are done when the miss happens.
     let save = saveWith(["B2.3.2", "B2.3.1", "B2.3.3"], { "B2.3.2/fill": record(3) });
-    save = recordMiss(save, "B2.3.2", "B2.3.2/fill", 3, D0);
-    const only = (today: string) => dueCards(save, content, today).filter((card) => !card.filler);
+    save = recordMiss(save, registry, "B2.3.2", "B2.3.2/fill", 3, D0);
+    expect(save.review.topics["B2.3.2"]).toMatchObject({ stage: 1, lessons: 6 });
+    const only = (today: string, s: Save = save) => dueCards(s, content, today).filter((card) => !card.filler);
     expect(only(D0)).toEqual([]);
-    const first = only(day(1));
+    // 2 more lessons: still not due; the 3rd: due, on the same day.
+    const more = (n: number): Save => saveWith(["B2.3.2", "B2.3.1", "B2.3.3", ...["B2.2.1", "B2.2.2", "B2.4.1"].slice(0, n)], { "B2.3.2/fill": record(3) });
+    const withLessons = (n: number): Save => ({ ...more(n), review: save.review });
+    expect(only(D0, withLessons(2))).toEqual([]);
+    save = withLessons(3);
+    const first = only(D0);
     expect(first).toEqual([{ concept: "B2.3.2", kind: "step", step: "B2.3.2/fill", filler: false, tries: 3 }]);
-    save = answerCard(save, content, first[0]!, true, day(1));
-    expect(save.review.topics["B2.3.2"]).toMatchObject({ stage: 2, due: day(4) });
-    expect(only(day(3))).toEqual([]);
-    const second = only(day(4));
+    save = answerCard(save, content, first[0]!, true, D0);
+    expect(save.review.topics["B2.3.2"]).toMatchObject({ stage: 2, due: day(3) });
+    expect(only(day(2))).toEqual([]);
+    const second = only(day(3));
     expect(second.map((card) => [card.kind, card.step])).toEqual([["predict-2", "B2.3.2/predict-2"]]);
-    save = answerCard(save, content, second[0]!, true, day(4));
-    expect(save.review.topics["B2.3.2"]).toMatchObject({ stage: 3, due: day(11) });
-    expect(only(day(10))).toEqual([]);
-    const third = only(day(11));
+    save = answerCard(save, content, second[0]!, true, day(3));
+    expect(save.review.topics["B2.3.2"]).toMatchObject({ stage: 3, due: day(10) });
+    expect(only(day(9))).toEqual([]);
+    const third = only(day(10));
     expect(third.map((card) => [card.kind, card.step])).toEqual([["fill-2", "B2.3.2/fill-2"]]);
-    save = answerCard(save, content, third[0]!, true, day(11));
+    save = answerCard(save, content, third[0]!, true, day(10));
     expect(save.review.topics["B2.3.2"]).toBeUndefined();
     expect(save.review.learned).toEqual(["B2.3.2"]);
-    for (const n of [12, 30, 100]) expect(only(day(n))).toEqual([]);
+    for (const n of [11, 30, 100]) expect(only(day(n))).toEqual([]);
     // A learned topic is not found missed again from the step records.
     expect(missedTopics(save, registry).has("B2.3.2")).toBe(false);
   });
 
+  it("a miss in a lesson that is not finished yet does not count that lesson among the 3", () => {
+    const save = recordMiss(saveWith(["B2.3.1"], { "B2.3.2/fill": record(2) }), registry, "B2.3.2", "B2.3.2/fill", 2, D0);
+    // 1 lesson is finished; B2.3.2 itself is the 2nd when it ends: 3 more after it means 1 + 1 + 3 = 5.
+    expect(save.review.topics["B2.3.2"]?.lessons).toBe(5);
+  });
+
   it("a return that was not right comes again the next day, at the same stage", () => {
-    let save = recordMiss(saveWith(["B2.3.2"], { "B2.3.2/fill": record(2) }), "B2.3.2", "B2.3.2/fill", 2, D0);
-    const card = dueCards(save, content, day(1))[0]!;
-    save = answerCard(save, content, card, false, day(1));
-    expect(save.review.topics["B2.3.2"]).toMatchObject({ stage: 1, due: day(2) });
-    expect(dueCards(save, content, day(1)).filter((c) => !c.filler)).toEqual([]);
-    expect(dueCards(save, content, day(2))[0]).toMatchObject({ kind: "step" });
+    let save = recordMiss(saveWith(["B2.3.2"], { "B2.3.2/fill": record(2) }), registry, "B2.3.2", "B2.3.2/fill", 2, D0);
+    save = { ...save, steps: { ...save.steps, records: { ...saveWith(["B2.3.2", "B2.3.1", "B2.3.3", "B2.2.1"], { "B2.3.2/fill": record(2) }).steps.records } } };
+    const card = dueCards(save, content, D0)[0]!;
+    expect(card).toMatchObject({ kind: "step" });
+    save = answerCard(save, content, card, false, D0);
+    // Not right: the same step again after 3 more lessons (4 are finished now, so 7), not by the day.
+    expect(save.review.topics["B2.3.2"]).toMatchObject({ stage: 1, lessons: 7 });
+    expect(dueCards(save, content, day(5)).filter((c) => !c.filler)).toEqual([]);
   });
 });
 
@@ -134,9 +148,46 @@ describe("a save without the list", () => {
     delete old.review;
     const loaded = parseSave(old);
     expect(loaded.ok).toBe(true);
-    if (loaded.ok) expect(loaded.value.review).toEqual({ topics: {}, learned: [], seen: {} });
-    const withList = recordMiss(createEmptySave("new-save", 1_800_000_000_000), "B2.3.2", "B2.3.2/fill", 3, D0);
+    if (loaded.ok) expect(loaded.value.review).toEqual({ topics: {}, learned: [], seen: {}, offered: null });
+    const withList = recordMiss(createEmptySave("new-save", 1_800_000_000_000), registry, "B2.3.2", "B2.3.2/fill", 3, D0);
     const again = parseSave(JSON.parse(JSON.stringify(withList)));
     expect(again.ok && again.value.review).toEqual(withList.review);
+  });
+});
+
+describe("the game reports misses", () => {
+  const solve = (before: Save, id: string, tries: number, extra: Partial<StepRecord> = {}): Save => ({ ...before, steps: { ...before.steps, records: { ...before.steps.records, [id]: record(tries, extra) } } });
+
+  it("a step that ends on try 2 or later, or with Show me, puts its topic on the list; a first-try step, a Watch and a replay do not", () => {
+    const before = saveWith(["B2.3.1"]);
+    let after = noteMisses(before, solve(before, "B2.3.2/fill", 1), registry, D0);
+    expect(Object.keys(after.review.topics)).toEqual([]);
+    after = noteMisses(before, solve(before, "B2.3.2/watch", 3), registry, D0);
+    expect(Object.keys(after.review.topics)).toEqual([]);
+    after = noteMisses(before, solve(before, "B2.3.2/fill", 2), registry, D0);
+    expect(after.review.topics["B2.3.2"]).toMatchObject({ stage: 1, step: "B2.3.2/fill", tries: 2 });
+    after = noteMisses(before, solve(before, "B2.3.3/write", 1, { answerShown: true }), registry, D0);
+    expect(after.review.topics["B2.3.3"]).toMatchObject({ step: "B2.3.3/write" });
+    // The same record again (nothing new happened) changes nothing.
+    const again = noteMisses(after, after, registry, D0);
+    expect(again).toBe(after);
+  });
+
+  it("a challenge that just reached 2 wrong runs brings its topic's Fill step", () => {
+    const base = saveWith([]);
+    const objective = (failedRuns: number) => ({ status: "open" as const, passes: [], failedRuns, lastRunHash: null, solutionUnlocked: false, assistNext: false });
+    const at = (failedRuns: number) => ({ ...base, progress: { ...base.progress, objectives: { "gate-B2.3.2": objective(failedRuns) } } }) as unknown as Save;
+    expect(Object.keys(noteMisses(at(0), at(1), registry, D0).review.topics)).toEqual([]);
+    expect(noteMisses(at(1), at(2), registry, D0).review.topics["B2.3.2"]).toMatchObject({ step: "B2.3.2/fill" });
+  });
+});
+
+describe("the card after a lesson comes once a day", () => {
+  it("is offered the first time today, not again once offered, and again tomorrow", () => {
+    let save = createEmptySave("offer-save", 1_800_000_000_000);
+    expect(mayOfferToday(save, D0)).toBe(true);
+    save = markOffered(save, D0);
+    expect(mayOfferToday(save, D0)).toBe(false);
+    expect(mayOfferToday(save, day(1))).toBe(true);
   });
 });

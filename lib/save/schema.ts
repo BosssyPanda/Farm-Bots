@@ -384,20 +384,30 @@ function readNotices(value: unknown): NoticesGroup {
 }
 
 /** The practice group: every topic's stage, due day, first step and tries. */
-function readReview(value: unknown): ReviewGroup {
-  const g = exact(value, "save.review", ["topics", "learned", "seen"]);
+function readReview(raw: unknown): ReviewGroup {
+  // The first build of the group (no `offered`, no `lessons` on a topic) may be stored already: it loads with the new fields filled.
+  const value =
+    typeof raw === "object" && raw !== null && !Array.isArray(raw)
+      ? {
+          ...raw,
+          offered: (raw as { offered?: unknown }).offered ?? null,
+          topics: Object.fromEntries(Object.entries((raw as { topics?: Record<string, unknown> }).topics ?? {}).map(([code, topic]) => [code, typeof topic === "object" && topic !== null ? { lessons: 0, ...topic } : topic])),
+        }
+      : raw;
+  const g = exact(value, "save.review", ["topics", "learned", "seen", "offered"]);
   const topics = map(g.topics, "save.review.topics", MAX_REVIEW_TOPICS, CONCEPT_CODE, (entry, path): ReviewTopic => {
-    const t = exact(entry, path, ["stage", "due", "step", "tries"]);
+    const t = exact(entry, path, ["stage", "due", "lessons", "step", "tries"]);
     const stage = int(t.stage, `${path}.stage`, 1);
     if (stage > 3) {
       bad(`${path}.stage`, "is not 1, 2 or 3");
     }
-    return { stage: stage as 1 | 2 | 3, due: dayKey(t.due, `${path}.due`), step: str(t.step, `${path}.step`, STEP_ID_PATTERN), tries: int(t.tries, `${path}.tries`, 1) };
+    return { stage: stage as 1 | 2 | 3, due: dayKey(t.due, `${path}.due`), lessons: int(t.lessons, `${path}.lessons`), step: str(t.step, `${path}.step`, STEP_ID_PATTERN), tries: int(t.tries, `${path}.tries`, 1) };
   });
   return {
     topics,
     learned: idList(g.learned, "save.review.learned", MAX_REVIEW_TOPICS, CONCEPT_CODE),
     seen: map(g.seen, "save.review.seen", MAX_REVIEW_TOPICS, CONCEPT_CODE, (entry, path) => dayKey(entry, path)),
+    offered: nullable(g.offered, (entry) => dayKey(entry, "save.review.offered")),
   };
 }
 
@@ -478,7 +488,7 @@ export function emptyTiles(width: number, height: number): ReadonlyArray<FarmTil
 }
 
 export function emptyReview(): ReviewGroup {
-  return { topics: {}, learned: [], seen: {} };
+  return { topics: {}, learned: [], seen: {}, offered: null };
 }
 
 /**

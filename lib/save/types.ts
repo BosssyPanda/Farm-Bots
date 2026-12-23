@@ -382,8 +382,10 @@ export interface NoticesGroup {
  */
 export interface ReviewTopic {
   readonly stage: 1 | 2 | 3;
-  /** The day key from which the next return is due. */
+  /** Stage 2 and 3: the day key from which the next return is due. */
   readonly due: string;
+  /** Stage 1: the exact step is due once the player has finished this many lessons in all (0: at once). */
+  readonly lessons: number;
   /** The missed step that comes back first (stage 1). */
   readonly step: string;
   /** How many tries the miss took (Show me counts as a large number), to put the hardest first. */
@@ -394,6 +396,8 @@ export interface ReviewGroup {
   readonly topics: { readonly [concept: string]: ReviewTopic };
   readonly learned: ReadonlyArray<string>;
   readonly seen: { readonly [concept: string]: string };
+  /** The day the "Quick practice" card was last offered after a lesson (once a day); null: never. */
+  readonly offered: string | null;
 }
 
 export const MAX_REVIEW_TOPICS = 256;

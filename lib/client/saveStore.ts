@@ -17,6 +17,8 @@
  */
 
 import { reconcile } from "@/lib/game/reconcile";
+import { dayKey } from "@/lib/game/clock";
+import { noteMisses } from "@/lib/game/practice";
 import type { ConceptRegistry } from "@/lib/game/registry";
 import {
   type KeyValueStore,
@@ -188,6 +190,8 @@ export function createSaveStore(options: SaveStoreOptions): SaveStore {
       if (next === before) {
         return { ok: true, changed: false, persisted: true, save: before };
       }
+      // Practice: a step that ended on its 2nd try or later (or with Show me) is put on the list of what comes back (lib/game/practice.ts).
+      next = noteMisses(before, next, registry, dayKey(now(), -new Date(now()).getTimezoneOffset()));
       const written = writeSave(kv, next);
       if (written.ok) {
         lastText = JSON.stringify(next);

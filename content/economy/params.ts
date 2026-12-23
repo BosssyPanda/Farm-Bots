@@ -41,8 +41,8 @@ export const REVIEW_MIN_CONCEPTS = 2;
 
 // ---- Practice: what the player got wrong comes back (lib/game/practice.ts) ---------------------------------
 
-/** Days until the exact missed step comes back first (the owner decides; this is the 1 place to change it). */
-export const REVIEW_FIRST_RETURN_DAYS = 1;
+/** The exact missed step comes back first after the player has finished this many more lessons (owner, 23 December: "After 3 more lessons"). */
+export const REVIEW_FIRST_RETURN_LESSONS = 3;
 /** Days after a right return until the next one: the topic's predict-2 after 3, its fill-2 after 7 more. */
 export const REVIEW_GAP_DAYS = [3, 7] as const;
 /** Days until a return that was not right comes again. */

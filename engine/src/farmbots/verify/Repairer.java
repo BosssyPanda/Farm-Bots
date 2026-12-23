@@ -37,7 +37,7 @@ import java.util.regex.Pattern;
 public final class Repairer {
     public static final int MAX_FIXES = 3;
     /** Recompiles one repair attempt may use, and its time: past either, no repair. */
-    static final int MAX_COMPILES = 40;
+    static final int MAX_COMPILES = 80;
     static final long MAX_NANOS = 4_000_000_000L;
     private static final double HALF = 0.5;
     /** Names longer than this are never repaired. */
@@ -195,6 +195,12 @@ public final class Repairer {
         int letters = word.length();
         int limit = letters >= 6 ? 2 : letters >= 3 ? 1 : 0;
         if (typed.length() > MAX_NAME || letters > MAX_NAME || Math.abs(typed.length() - letters) > limit) {
+            return -1;
+        }
+        String a = typed.toLowerCase(Locale.ROOT);
+        String b = word.toLowerCase(Locale.ROOT);
+        if (Math.abs(a.length() - b.length()) >= 2 && (a.startsWith(b) || b.startsWith(a) || a.endsWith(b) || b.endsWith(a))) {
+            // a name with 2 or more letters cut off or added (machine, machineGb) is another name, not a slip of the pen
             return -1;
         }
         int edits = distance(typed, word, true);

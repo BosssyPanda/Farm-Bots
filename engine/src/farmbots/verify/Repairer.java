@@ -992,7 +992,8 @@ public final class Repairer {
         Set<Integer> seen = new HashSet<>();
         List<Integer> places = new ArrayList<>();
         places.add(offset);
-        for (Token t : tokens) {
+        for (int i = tokens.size() - 1; i >= 0; i--) {
+            Token t = tokens.get(i);
             if (t.end() >= line && t.end() < offset) {
                 places.add(t.end());
             }
@@ -1001,7 +1002,7 @@ public final class Repairer {
         for (int place : places) {
             // the same program twice (a ) put beside an existing ) or around a space) is one candidate
             String result = (text.substring(0, place) + what + text.substring(place)).replaceAll("\\s+", "");
-            if (!seen.add(place) || !results.add(result) || candidates.size() >= 24) {
+            if (!seen.add(place) || !results.add(result) || candidates.size() >= 40) {
                 continue;
             }
             Slot single = insertion(state, f, place, what, locked, text);

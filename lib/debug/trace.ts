@@ -164,14 +164,10 @@ export function frameAt(steps: ReadonlyArray<DebugStep>, n: number, frameCount: 
   return Math.max(-1, Math.min(step.i, frameCount - 1));
 }
 
-/** Calls the farm answers with something Bossy "reads" (a number or a word), not a move or a plant. */
-const NOT_A_READING = /\.(move\w*|plant|harvest|water|till|rest|wait|turn\w*)\s*\(/;
-
-/** What stands above Bossy at this step ("reads 8"), or null when the line read nothing. */
+/** What stands above Bossy at this step ("reads 8"): the answer of his scanner on the line, or null when the line read nothing. */
 export function readsAt(step: DebugStep): string | null {
   for (const answer of step.r ?? []) {
-    if (answer.a === "" || answer.a === "void" || NOT_A_READING.test(answer.q)) continue;
-    return answer.a;
+    if (/\.scan\s*\(/.test(answer.q) && answer.a !== "" && answer.a !== "void") return answer.a;
   }
   return null;
 }

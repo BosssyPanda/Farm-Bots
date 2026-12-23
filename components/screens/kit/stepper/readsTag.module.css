@@ -1,0 +1,4 @@
+/* The tag over the field: a white speech tag, bold ink letters, a small tail. It sits left of the clipboard. */
+.reads { position: absolute; left: calc((100vw - var(--card-w) - 77px) / 2); top: 30vh; translate: -50% 0; padding: 6px 14px; border: 3px solid #2B1D14; border-radius: 8px; background: #FFFDF6; box-shadow: 0 4px 0 #2B1D14; font: 700 26px/30px var(--display); color: #2B1D14; pointer-events: none; }
+.reads::after { content: ''; position: absolute; left: 50%; bottom: -14px; width: 0; height: 0; margin-left: -10px; border-left: 10px solid transparent; border-right: 10px solid transparent; border-top: 12px solid #2B1D14; }
+.reads::before { content: ''; position: absolute; z-index: 1; left: 50%; bottom: -8px; width: 0; height: 0; margin-left: -7px; border-left: 7px solid transparent; border-right: 7px solid transparent; border-top: 9px solid #FFFDF6; }

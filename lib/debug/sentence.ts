@@ -36,9 +36,10 @@ function answerWords(q: string, a: string): string | null {
   return null;
 }
 
+/** What Bossy read with his scanner on this line (other answers, such as farm.width(), are not a reading). */
 function reading(step: DebugStep): string | null {
   for (const answer of step.r ?? []) {
-    if (answer.a !== "" && answer.a !== "void" && !MOVE.test(answer.q) && !PLANT.test(answer.q) && !HARVEST.test(answer.q)) return answer.a;
+    if (SCAN.test(answer.q) && answer.a !== "" && answer.a !== "void") return answer.a;
   }
   return null;
 }
@@ -65,11 +66,13 @@ function testSentence(step: DebugStep, lineText: string): string[] {
   return [`is ${test.as}? ${answer}, so ${goes}.`, `the answer is ${answer.toLowerCase()}, so ${goes}.`];
 }
 
-function callSentence(steps: ReadonlyArray<DebugStep>, n: number): string[] {
+function callSentence(steps: ReadonlyArray<DebugStep>, n: number, lineText: string): string[] {
   const step = steps[n];
   if (step === undefined) return ["Bossy calls something."];
   const words = (step.r ?? []).map((answer) => answerWords(answer.q, answer.a)).filter((text): text is string => text !== null);
   if (words.length > 0) return [words.join(" "), words[0] ?? ""];
+  const written = answerWords(lineText, "");
+  if (written !== null) return [written];
   const next = steps[n + 1];
   if (next !== undefined && next.d > step.d) return [`jumps into ${shortMethod(next.m)}.`];
   return ["calls a method."];
@@ -98,7 +101,7 @@ export function sentenceAt(steps: ReadonlyArray<DebugStep>, n: number, lineText 
       forms = testSentence(step, lineText);
       break;
     case "call":
-      forms = callSentence(steps, n);
+      forms = callSentence(steps, n, lineText);
       break;
     case "return":
       forms = returnSentence(step);

@@ -1,35 +1,13 @@
 /*
- * HAND-WRITTEN FIXTURE (not an engine reply): the trace of the program of the approved picture "Sum the Row",
- * on tiles 7, 8, 5, 6, 4, written to the agreed border ($S/orders/runner-border.md) until the engine half's recorded
- * reply exists. The frame indexes `i` are a guess too: one frame per farm call (a scan or a move).
- * Only tests and picture scripts read it; the game never does.
+ * The engine half's RECORDED real reply for "Sum the Row" (branch sprint/runner-engine, commit 295eab51; copied from
+ * coordinator/sprint-2026-12-22/trace-sum-the-row.json), 38 steps, with the reference solution that ran. Tests and picture scripts only.
  */
-import type { DebugStep, DebugTrace } from "@/lib/debug/trace";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { parseTrace, type DebugTrace } from "@/lib/debug/trace";
 
-export const SUM_THE_ROW_CODE = ["int total = 0;", "for (int x = 0; x < 5; x++) {", "    total = total + drone.scan().moisture();", "    drone.moveEast();", "}"].join("\n");
-
-const TILES = [7, 8, 5, 6, 4];
-const base = { f: 0, d: 0, m: "Strategy.run" } as const;
-
-function build(): DebugStep[] {
-  const steps: DebugStep[] = [
-    { ...base, l: 1, k: "set", v: [{ n: "total", to: "0" }], i: -1 },
-    { ...base, l: 2, k: "set", v: [{ n: "x", to: "0" }], i: -1 },
-    { ...base, l: 2, k: "test", t: { q: "x < 5", as: "0 < 5", a: true }, i: -1 },
-  ];
-  let total = 0;
-  let frame = -1;
-  TILES.forEach((tile, x) => {
-    const was = total;
-    total += tile;
-    frame += 1; // the scan
-    steps.push({ ...base, l: 3, k: "set", v: [{ n: "total", to: String(total), ...(x === 0 ? {} : { was: String(was) }) }], r: [{ q: "drone.scan().moisture()", a: String(tile) }], i: frame });
-    frame += 1; // the move
-    steps.push({ ...base, l: 4, k: "call", r: [{ q: "drone.moveEast()", a: "true" }], i: frame });
-    steps.push({ ...base, l: 2, k: "test", v: [{ n: "x", to: String(x + 1), was: String(x) }], t: { q: "x < 5", as: `${x + 1} < 5`, a: x + 1 < 5 }, i: frame });
-  });
-  steps.push({ ...base, l: 5, k: "end", i: frame });
-  return steps;
-}
-
-export const SUM_THE_ROW_TRACE: DebugTrace = { steps: build(), more: false };
+export const SUM_THE_ROW_CODE = readFileSync(join(process.cwd(), "content/islands/home-farm/objectives/sum-the-row/solution/Strategy.java"), "utf8").replace(/\n$/, "");
+const recorded: { trace: unknown } = JSON.parse(readFileSync(join(process.cwd(), "tests/fixtures/traceSumTheRow.json"), "utf8"));
+const parsed = parseTrace(recorded.trace);
+if (parsed === null) throw new Error("the recorded trace is not the agreed shape");
+export const SUM_THE_ROW_TRACE: DebugTrace = parsed;

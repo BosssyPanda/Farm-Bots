@@ -9,12 +9,12 @@ const steps = SUM_THE_ROW_TRACE.steps;
 
 describe("sentences, one test for every kind of step", () => {
   it("a new variable: starts at", () => {
-    expect(sentenceAt(steps, 0, lineOf(steps[0] as DebugStep))).toBe("Line 1: total starts at 0.");
+    expect(sentenceAt(steps, 0, lineOf(steps[0] as DebugStep))).toBe("Line 1: width starts at 8.");
   });
   it("a changed variable with a reading: the sentence of the picture", () => {
-    const at = steps.findIndex((s) => s.k === "set" && s.v?.[0]?.n === "total" && s.v[0].was === "7");
+    const at = steps.findIndex((s) => s.k === "set" && s.v?.[0]?.n === "total" && s.v[0].was === "5");
     expect(at).toBeGreaterThan(0);
-    expect(sentenceAt(steps, at, lineOf(steps[at] as DebugStep))).toBe("Line 3: total was 7. Bossy read 8, so total is 15.");
+    expect(sentenceAt(steps, at, lineOf(steps[at] as DebugStep))).toBe("Line 4: total was 5. Bossy read 9, so total is 14.");
   });
   it("a changed variable without a reading", () => {
     const step: DebugStep = { f: 0, l: 2, d: 0, m: "Strategy.run", k: "set", v: [{ n: "x", to: "2", was: "1" }], i: 3 };
@@ -32,10 +32,10 @@ describe("sentences, one test for every kind of step", () => {
     expect(sentenceAt([{ ...two, v: [] }], 0)).toBe("Line 5: nothing changes.");
   });
   it("a loop test: yes goes on, no ends", () => {
-    const yes = steps.find((s) => s.k === "test" && s.t?.a === true) as DebugStep;
-    const no = steps.find((s) => s.k === "test" && s.t?.a === false) as DebugStep;
-    expect(sentenceAt([yes], 0, "for (int x = 0; x < 5; x++) {")).toBe(`Line 2: is ${yes.t?.as}? Yes, so the loop goes on.`);
-    expect(sentenceAt([no], 0, "for (int x = 0; x < 5; x++) {")).toBe(`Line 2: is ${no.t?.as}? No, so the loop ends.`);
+    const yes = steps.find((s) => s.k === "test" && s.l === 3 && s.t?.a === true) as DebugStep;
+    const no = steps.find((s) => s.k === "test" && s.l === 3 && s.t?.a === false) as DebugStep;
+    expect(sentenceAt([yes], 0, "for (int x = 0; x < 5; x++) {")).toBe(`Line 3: is ${yes.t?.as}? Yes, so the loop goes on.`);
+    expect(sentenceAt([no], 0, "for (int x = 0; x < 5; x++) {")).toBe(`Line 3: is ${no.t?.as}? No, so the loop ends.`);
   });
   it("an if test", () => {
     const test: DebugStep = { f: 0, l: 7, d: 0, m: "Strategy.run", k: "test", t: { q: "total >= 30", as: "15 >= 30", a: false }, i: 9 };
@@ -44,6 +44,7 @@ describe("sentences, one test for every kind of step", () => {
   });
   it("calls: a move, a plant, a harvest, a read, another method", () => {
     const base = { f: 0, l: 4, d: 0, m: "Strategy.run", k: "call", i: 2 } as const;
+    expect(sentenceAt([base], 0, "    drone.moveEast();")).toBe("Line 4: Bossy moves 1 tile east.");
     expect(sentenceAt([{ ...base, r: [{ q: "drone.moveEast()", a: "" }] }], 0)).toBe("Line 4: Bossy moves 1 tile east.");
     expect(sentenceAt([{ ...base, r: [{ q: "drone.plant(Crop.WHEAT)", a: "" }] }], 0)).toBe("Line 4: Bossy plants wheat.");
     expect(sentenceAt([{ ...base, r: [{ q: "drone.harvest()", a: "" }] }], 0)).toBe("Line 4: Bossy harvests the tile.");
@@ -76,10 +77,10 @@ describe("sentences, one test for every kind of step", () => {
 
 describe("variables, tags and the field's frame", () => {
   it("the state at a step is the sum of the changes so far, and the changed one says was", () => {
-    const at = steps.findIndex((s) => s.k === "set" && s.v?.[0]?.n === "total" && s.v[0].was === "7");
+    const at = steps.findIndex((s) => s.k === "set" && s.v?.[0]?.n === "total" && s.v[0].was === "5");
     const vars = varsAt(steps, at);
-    expect(vars.map((v) => [v.n, v.to, v.changed])).toEqual([["total", "15", true], ["x", "1", false]]);
-    expect(vars[0]?.was).toBe("7");
+    expect(vars.map((v) => [v.n, v.to, v.changed])).toEqual([["width", "8", false], ["total", "14", true], ["x", "1", false]]);
+    expect(vars[1]?.was).toBe("5");
   });
   it("a call that returned starts clean the next time (recursion, a method used twice)", () => {
     const run: DebugStep[] = [
@@ -111,6 +112,7 @@ describe("variables, tags and the field's frame", () => {
 
 describe("the trace the engine sends", () => {
   it("accepts the agreed shape and refuses anything else", () => {
+    expect(steps).toHaveLength(38);
     expect(parseTrace(JSON.parse(JSON.stringify(SUM_THE_ROW_TRACE)))?.steps).toHaveLength(steps.length);
     expect(parseTrace(null)).toBeNull();
     expect(parseTrace({ steps: [], more: false })).toBeNull();

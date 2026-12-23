@@ -26,7 +26,8 @@ export interface LifeOptions {
 
 export interface Life {
   root: THREE.Group;
-  update(dt: number, t: number, env: Env, bossyPosition: THREE.Vector3): void;
+  /** `eye`: where the camera is; birds fade out before they come close to it. */
+  update(dt: number, t: number, env: Env, bossyPosition: THREE.Vector3, eye?: THREE.Vector3): void;
   addFall(x0: number, x1: number, z0: number, z1: number, yTop: number, length: number, parent?: THREE.Object3D, yWorld?: number): void;
   fallPoint: THREE.Vector3;
   celebrate(): void;

@@ -103,7 +103,7 @@ export function createLife({ scene, land, materials, island, parts, pools, tween
   const _bp = new THREE.Vector3();
   const _bq = new THREE.Quaternion();
   const _be = new THREE.Euler();
-  const _one = new THREE.Vector3(1, 1, 1);
+  const _bs = new THREE.Vector3();
   let scatter = 0;
 
   // ------------------------------------------------------------ hens (4), in the coop's run
@@ -318,7 +318,11 @@ export function createLife({ scene, land, materials, island, parts, pools, tween
 
   // ------------------------------------------------------------ update
   const tint = new THREE.Color();
-  function update(dt, t, env, bossyPos) {
+  // A bird that comes near the camera gets smaller and is gone before it can cover the field: whole from BIRD_WHOLE metres on, gone at BIRD_GONE.
+  const BIRD_GONE = 15, BIRD_WHOLE = 24;
+  const birdSize = (at, eye) => (eye ? Math.max(1e-4, Math.min(1, (at.distanceTo(eye) - BIRD_GONE) / (BIRD_WHOLE - BIRD_GONE))) : 1);
+
+  function update(dt, t, env, bossyPos, eye = null) {
     const w = ((Math.PI * 2) / 10) * sailBoost * (0.55 + env.wind * 0.9);
     sails.rotation.z -= w * dt;
     const quarter = Math.floor(-sails.rotation.z / (Math.PI / 2));
@@ -372,7 +376,7 @@ export function createLife({ scene, land, materials, island, parts, pools, tween
       _bp.set(Math.cos(a) * r, y, Math.sin(a) * r - 2);
       _be.set(0, -a + Math.PI, 0.22 + scatter * 0.3, 'YXZ');
       _bq.setFromEuler(_be);
-      _bm.compose(_bp, _bq, _one);
+      _bm.compose(_bp, _bq, _bs.setScalar(birdSize(_bp, eye)));
       birdBody.setMatrixAt(i, _bm);
       const glide = Math.sin(t * 0.37 + b.wobble * 2) > 0.72 ? 0.15 : 1;
       const flap = Math.sin(t * 7.5 + b.flap) * 0.75 * glide + 0.1;

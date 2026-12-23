@@ -143,7 +143,7 @@ export function saysFrom(cards: ReadonlyArray<CardLike>, names: Iterable<string>
   const says = new Map<string, string>();
   const wanted = [...names];
   for (const name of wanted) {
-    const pattern = new RegExp(`(?<![\\w])${name.replace(/[$]/g, "\\$&")}(?![\\w])`, "i");
+    const pattern = new RegExp(`(?<![\\w])${name.replace(/[$]/g, "\\$&")}(?![\\w])`);
     let best: { part: string; say: string } | null = null;
     for (const card of cards) {
       for (const part of card.parts) {
@@ -173,8 +173,10 @@ export function buildSource(input: SourceInput): SuggestSource {
   const language = input.language ?? "java";
   const { members, words } = indexCode([...input.cards.flatMap((card) => card.code.join("\n")), ...input.given], language, input.sqlWords);
   const extra = input.extra ?? [];
+  // A line of help only for what a card explains by name: members (moveEast) and words, never the thing before the dot (drone).
   const names = new Set<string>([...words, ...extra]);
   for (const byName of members.values()) for (const name of byName.keys()) names.add(name);
+  for (const receiver of members.keys()) names.delete(receiver);
   return { language, members, words, says: saysFrom(input.cards, names), extra };
 }
 

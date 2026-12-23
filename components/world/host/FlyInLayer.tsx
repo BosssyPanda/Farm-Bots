@@ -26,7 +26,6 @@ const START_DELAY = 0.7;
 const OUT_SECONDS = 1.0;
 const BOSSY_HEIGHT_SHARE = 0.17;
 
-type Box = readonly [number, number, number, number, number, number, number | string, number?];
 
 const FONT_URL = new URL("../../../lib/ui/font-files/fredoka-latin.woff2", import.meta.url).href;
 let fontReady: Promise<void> | null = null;

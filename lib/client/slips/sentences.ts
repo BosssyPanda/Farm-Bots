@@ -1,0 +1,80 @@
+/**
+ * What the paper says about the natural slips of a beginner (24 December 2026, from 9 testers who typed them into every task).
+ * PENDING THE OWNER'S YES: every sentence of the slip rules stands here, so a changed word is a one-line edit. {n} is the line.
+ * A sentence shows only when the code proves it (refused.ts, unknown.ts, legal.ts); every other mistake keeps the older words.
+ */
+export const SLIP_LINES = {
+  // Words that belong behind another word.
+  alone: "Line {n} uses {name} alone. It needs {owner}. in front: type {right}",
+  behind: "Line {n} asks {owner} for {name}, but {name} belongs behind {other}: type {right}",
+  aloneText: "Line {n} uses {name} alone. It needs a text in front, such as word.{name}( )",
+  aloneField: "Line {n} uses {name} alone. It belongs to a {type}: type {right}",
+  // ( ) and names.
+  space: "Line {n} has a space inside a name. A name is 1 word: type {right}",
+  around: "Line {n} is missing the ( ) around {value}: type {right}",
+  needs: "Line {n} uses {name} without ( ). What it needs goes between them, such as {right}",
+  brackets: "Line {n} uses {name} without ( ). A call has ( ) behind its name: {name}( )",
+  empty: "Line {n} puts something between the ( ) of {name}. They stay empty: type {right}",
+  tooMany: "Line {n} has a ) too many. Every ( needs one )",
+  braceExtra: "Line {n} has a } with no { before it",
+  comma: "Line {n} needs a comma between 2 groups: type }, {",
+  // Texts, numbers and kinds of values.
+  quotes: "Line {n} needs a crop, not a text: type {right} without quotes",
+  text: 'Line {n} uses {name}, which Java does not know. A text needs quotes: "{name}"',
+  numberWord: "Line {n} uses the word {name}. Write the number with digits: {right}",
+  letter: "Line {n} compares a letter with a text. A letter stands in ' ': type {right}",
+  nullNumber: "Line {n} compares a number with null. A number is never null",
+  noDot: "Line {n} puts a dot behind a number. A number has no calls: compare with ==, < or >",
+  boxed: "Line {n} puts {typed} between < >. There it is written {right}",
+  has: "Line {n}: {owner} is {type}, and that has no {name}. Type {right}",
+  hasNot: "Line {n}: {owner} is {type}, and that has no {name}",
+  hasOnly: "Line {n}: {owner} is an array, and that has no {name}. An array has only .length and [ ]",
+  place: "Line {n} uses ( ) on {name}. A place in an array needs [ ]: type {right}",
+  noPlace: "Line {n} uses [ ] on {name}, but {name} is {type}. Type {right}",
+  noPlaceAtAll: "Line {n} uses [ ] on {name}, but {name} is {type}, not an array",
+  // Signs.
+  store: "Line {n} has =, which stores a value. To compare, type ==",
+  sign: "Line {n} has {typed}. Java writes {right}",
+  splitSign: "Line {n} has a space inside {right}. Type it as 1 sign",
+  word: "Line {n} uses the word {word}. Java writes {right}",
+  gates: "Line {n} uses the word {word}. Java writes AND as &&, OR as || and NOT as !",
+  // Variables.
+  again: "Line {n} makes {name} again. To change {name}, leave out the type",
+  near: "Line {n} gives {name} a value, but there is no {name}. Is it {right}?",
+  twice: "Line {n} has the type {type} twice. Type it once",
+  ended: "Line {n} uses {name}, but {name} was made inside the { } above and ended there. Make it before them",
+  later: "Line {n} uses {name}, but {name} is only made on line {made}. Make it first",
+  // Methods, classes, objects.
+  make: "Line {n} uses {name} without new. To make one, type new {right}",
+  makeBrackets: "Line {n} needs ( ) behind new {name}: type new {name}( )",
+  makeValues: "Line {n} makes a {name} with the wrong values in the ( ). {name} needs: {need}",
+  constructorType: "Line {n} has {type} in front of {name}. A constructor has no type in front",
+  giveBack: "Line {n} works out a value and drops it. To give it back, type return in front",
+  someReturn: "The method that ends on line {n} can end without a return, such as when an if is false. Every way needs one",
+  valueType: "Line {n} needs a type in front of each name in the ( ), such as int {name}",
+  resultType: "Line {n} needs a type in front of {name}: what it gives back, such as int, or void for nothing",
+  outside: "Line {n} stands outside the class. Put it between the { } of the class",
+  override: "Line {n} changes nothing: the superclass has no such method. Match its name and ( ), or take @Override away",
+  isStatic: "Line {n} is inside a static method, but {name} is not static. Type static in front of its type",
+  notStatic: "Line {n} calls {name} on the class, but {name} is not static. Type static in front of its type",
+  import: "Line {n} uses {name}. Java finds it only with this line at the top: import {right};",
+  // Lines that are legal Java and still surely wrong.
+  semicolon: "Line {n} has a ; right after the ( ). The {word} ends there. Take the ; away",
+  self: "Line {n} stores {name} in itself. Type this.{name} = {name}; to fill the object's own {name}",
+  hides: "Line {n} makes a new {name}. To set the object's own {name}, leave out the type",
+  compareText: "Line {n} compares a text with {sign}. Type {right}",
+} as const;
+
+export type SlipName = keyof typeof SLIP_LINES;
+
+/** A sentence about a line: `file` and `line` say where the paper marks it. */
+export interface Slip {
+  readonly text: string;
+  readonly file: string;
+  readonly line: number;
+}
+
+/** The sentence with its values. "{ }" and "}, {" in a sentence stay as they are: only {word} is a value. */
+export function say(name: SlipName, values: Readonly<Record<string, string | number>>): string {
+  return SLIP_LINES[name].replace(/\{(\w+)\}/g, (_all, key: string) => String(values[key] ?? ""));
+}

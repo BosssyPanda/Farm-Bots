@@ -207,7 +207,7 @@ describe("runNote", () => {
       });
       it("not a statement: not when a number is stuck to a letter", () => {
         const code = "compiler.err.not.stmt";
-        expect(line(code, "not a statement", "drone.harvest;")).toBe("Line 1 does nothing yet. A call ends with (), and a sum needs a name and = in front");
+        expect(line(code, "not a statement", "drone.harvest;")).toBe("Line 1 uses harvest without (). A call ends with (), so type harvest()");
         expect(line(code, "not a statement", "int 2a = 3;")).toBe(general(1));
       });
       it("== where = is meant: only when the line starts with a name and ==", () => {
@@ -254,7 +254,7 @@ describe("runNote", () => {
         const missing = (location: string) => `cannot find symbol\n  symbol:   method length()\n  location: ${location}`;
         expect(line(code, missing("variable a of type int[]"), "int b = a.length();")).toBe("Line 1 calls length() on an array. Leave out the ()");
         expect(line(code, missing("class int[]"), "int b = g[0].length();")).toBe("Line 1 calls length() on an array. Leave out the ()");
-        expect(line(code, missing("variable list of type java.util.ArrayList<java.lang.Integer>"), "int b = list.length();")).toBe("Line 1 calls length, which Java does not know. Check the spelling");
+        expect(line(code, missing("variable list of type java.util.ArrayList<java.lang.Integer>"), "int b = list.length();")).toBe("Line 1: list is an ArrayList, and that has no length. Type list.size()");
       });
       it("the same name made twice: a variable, never a method; a for with commas is the comma line", () => {
         const code = "compiler.err.already.defined";
@@ -289,7 +289,7 @@ describe("runNote", () => {
         const one = "method plant in interface farmbots.api.Drone cannot be applied to given types;\n  required: farmbots.api.Crop\n  found:    no arguments\n  reason: actual and formal argument lists differ in length";
         expect(line("compiler.err.cant.apply.symbol", one, "drone.plant();")).toBe("Line 1 calls plant with the wrong values in the ( ). plant needs: Crop");
         const none = "method harvest in interface Drone cannot be applied to given types;\n  required: no arguments\n  found:    int\n  reason: actual and formal argument lists differ in length";
-        expect(line("compiler.err.cant.apply.symbol", none, "drone.harvest(3);")).toBe("Line 1 calls harvest with the wrong values in the ( ). harvest needs: no values");
+        expect(line("compiler.err.cant.apply.symbol", none, "drone.harvest(3);")).toBe("Line 1 puts something between the ( ) of harvest. They stay empty: type harvest()");
         expect(line("compiler.err.cant.apply.symbols", "no suitable method found for watch(int)\n    method Drone.watch(String,int) is not applicable", "drone.watch(3);"))
           .toBe("Line 1 calls watch with the wrong values in the ( )");
       });

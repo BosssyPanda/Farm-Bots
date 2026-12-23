@@ -206,8 +206,8 @@ describe("parseMarked: the edit markers", () => {
 
 describe("the one-token rule and the line rules", () => {
   it("accepts one name, number or sign and refuses anything longer", () => {
-    for (const token of ["3", "-3", "2.5", "10L", "WHEAT", "moveEast", "<", "<=", "==", "&&", "!", " 4 "]) expect(isSingleToken(token), token).toBe(true);
-    for (const token of ["", "2 + 1", "WHEAT;", "a b", "// c", "3,", "( )", "x.y", "=>", "+="]) expect(isSingleToken(token), token).toBe(false);
+    for (const token of ["3", "-3", "2.5", "10L", "WHEAT", "moveEast", "<", "<=", "==", "&&", "!", " 4 ", "=>", "=<", "=", "|", "&", "^", "+=", "- 1", "-  2.5"]) expect(isSingleToken(token), token).toBe(true);
+    for (const token of ["", "2 + 1", "WHEAT;", "a b", "// c", "3,", "( )", "x.y", "//", "/*", "- a", "=;"]) expect(isSingleToken(token), token).toBe(false);
   });
 
   it("counts only code lines against a write step's cap", () => {

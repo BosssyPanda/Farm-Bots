@@ -272,8 +272,10 @@ public final class PlayerCompiler {
             task.parse().forEach(trees::add);
             task.analyze();
         } catch (RuntimeException | StackOverflowError e) {
-            // javac can fail on pathological input: deep nesting overflows its recursive parser and attributor.
-            return new Checked(crashed(sources, e.toString()), 0, null);
+            // javac can fail on pathological input: deep nesting overflows its recursive parser and attributor. It also asserts on a
+            // catch it parsed outside any try (a } missing before it): the parser has said so already, and that is what the player gets.
+            Compilation known = afterParseErrors(collector, sources);
+            return new Checked(known != null ? known : crashed(sources, e.toString()), 0, null);
         }
         Compilation failed = failure(collector, sources, notes, 0);
         if (failed != null) {
@@ -291,6 +293,30 @@ public final class PlayerCompiler {
             return new Checked(new Compilation(Status.GATE_ERROR, checked.denied(), Map.of(), maps(sources), gateNanos), gateNanos, null);
         }
         return new Checked(null, gateNanos, checked.structure());
+    }
+
+    /** javac's own code for a catch that follows no try: it is the statement javac's analysis cannot attribute. */
+    private static final String CATCH_WITHOUT_TRY = "compiler.err.catch.without.try";
+
+    /**
+     * The errors javac had already reported when its analysis crashed, as a compile_error, or null when it had reported none (then
+     * the crash is the answer). A catch without its try comes first, since that statement is what the player has to look at: the line
+     * of the catch, whatever came before it in the text.
+     */
+    private static Compilation afterParseErrors(DiagnosticCollector<JavaFileObject> collector, List<PlayerSource> sources) {
+        List<Diagnostic> errors = errors(collector, sources);
+        if (errors.isEmpty()) {
+            return null;
+        }
+        List<Diagnostic> ordered = new ArrayList<>(errors);
+        for (Diagnostic error : errors) {
+            if (CATCH_WITHOUT_TRY.equals(error.code())) {
+                ordered.remove(error);
+                ordered.add(0, error);
+                break;
+            }
+        }
+        return new Compilation(Status.COMPILE_ERROR, ordered, Map.of(), maps(sources), 0);
     }
 
     /**

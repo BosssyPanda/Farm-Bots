@@ -8,7 +8,7 @@
  * the whole program through the kit's step session, and Bossy acts out the reply's case 0 on the island. Left out: the reward animation.
  */
 import { isIslandId } from "@/components/world/islands/registry";
-import { pausePlayback, playPlayback, usePlaybackStore } from "@/lib/stores/playback";
+import { pausePlayback, playPlayback, useCropsThisRun, usePlaybackStore } from "@/lib/stores/playback";
 import { beatMs, holdBeat, lastLitFrame, replayTaken, watchFallback } from "@/lib/ui/watchPace";
 import { clearRun, useSessionStore } from "@/lib/stores/session";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from "react";
@@ -222,6 +222,7 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
   const [signSave, setSignSave] = useState(liveSave);
   if (!pending && signSave !== liveSave) setSignSave(liveSave);
   const bar = topBar(pending ? signSave : liveSave);
+  const cropsThisRun = useCropsThisRun();
   // Leaving the step (Next, Back, Map, any screen) stops the acting-out and the small win: Bossy never stays in the air.
   useEffect(
     () => () => {
@@ -659,7 +660,8 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
         }}
         level={bar === null ? null : { level: bar.level, xp: bar.into, xpForNext: bar.needed }}
         coins={bar === null ? null : bar.coins}
-        crops={null}
+        crops={pending ? (cropsThisRun ?? 0) : bar === null ? null : bar.crops}
+        cropsMode={pending ? "run" : "all"}
         sky={sky}
         sound={{ muted, onToggle: toggleMuted }}
         code={code}

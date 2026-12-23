@@ -94,10 +94,10 @@ function codeKey(files: ReturnType<ReturnType<typeof selectEditorFiles>>): strin
  */
 function useWaitingSigns(model: KitViewModel): KitViewModel {
   const running = model.run.kind === "running";
-  const { level, coins } = model;
-  const [kept, setKept] = useState({ level, coins });
-  if (!running && (kept.level !== level || kept.coins !== coins)) setKept({ level, coins });
-  return useMemo(() => (running ? { ...model, level: kept.level, coins: kept.coins } : model), [running, model, kept]);
+  const { level, coins, lifetimeCrops } = model;
+  const [kept, setKept] = useState({ level, coins, lifetimeCrops });
+  if (!running && (kept.level !== level || kept.coins !== coins || kept.lifetimeCrops !== lifetimeCrops)) setKept({ level, coins, lifetimeCrops });
+  return useMemo(() => (running ? { ...model, level: kept.level, coins: kept.coins, lifetimeCrops: kept.lifetimeCrops } : model), [running, model, kept]);
 }
 
 export function useKitRun(island: KitIsland, objective: KitObjectiveSource): KitRun {

@@ -1099,6 +1099,17 @@
 .xp-track { height: 12px; border-radius: 3px; background: #3A2618; border: 2px solid #2B1D14; }
 .xp-fill { border-radius: 0; }
 
+/* level title and crop caption (founder pick A, 23 Dec: inside the signs, everything in 1 row) */
+.xp { min-width: 150px; }
+.xp-top { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; }
+.xp-title { font: 700 14px/15px var(--display); color: var(--gold); white-space: nowrap; }
+.xp-top .xp-label { align-self: auto; font-size: 11px; white-space: nowrap; }
+.xp-track { width: 100%; }
+.crops-text { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.crops-text .stat-num { min-width: 3ch; font-size: 17px; line-height: 18px; text-align: left; }
+.crops-cap { font: 600 10px/10px var(--display); letter-spacing: 0.06em; text-transform: uppercase; color: #E9DCC2; white-space: nowrap; }
+.crops-cap-run { color: var(--gold); }
+
 /* sky and sound are steel plates */
 .pill-btn { background: #B7BDC4; color: #2B1D14; text-shadow: none; box-shadow: 0 4px 0 #2B1D14, inset 0 2px 0 #E1E5E9; }
 .pill-btn:hover { background-color: #C9CED4; }

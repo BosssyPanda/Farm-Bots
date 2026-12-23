@@ -77,7 +77,7 @@ export function applyFarmRun(save: Save, run: FarmRunResult, now: number, offset
     ...rolled,
     updatedAt: now,
     daily: { ...rolled.daily, farmRuns: runNumber },
-    coins: { count: rolled.coins.count + gained, lifetime: rolled.coins.lifetime + gained, firstHarvest, harvested },
+    coins: { ...rolled.coins, count: rolled.coins.count + gained, lifetime: rolled.coins.lifetime + gained, firstHarvest, harvested },
   };
   return ok({ save: next, runNumber, percent, coinsPaid, bonus, newCrops });
 }

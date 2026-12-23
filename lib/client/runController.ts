@@ -16,6 +16,7 @@
  * - Nothing here throws to its caller and `ended` never rejects.
  */
 
+import { addCropsSeen, harvestFrames } from "@/lib/game/cropsSeen";
 import { applyRun, type RunChange } from "@/lib/game/progress";
 import type { ConceptRegistry } from "@/lib/game/registry";
 import {
@@ -179,7 +180,7 @@ export function createRunController(deps: RunControllerOptions): RunController {
         const result = deps.saveStore.update((save) => {
           const outcome = applyRun(save, deps.registry, submission, response, deps.now(), deps.offsetMinutes());
           applied.change = outcome.change;
-          return outcome.save;
+          return addCropsSeen(outcome.save, harvestFrames(response.run));
         });
         saveCommitted = result.ok && result.changed;
       } catch (error) {

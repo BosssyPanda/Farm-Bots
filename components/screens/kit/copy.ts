@@ -48,6 +48,10 @@ export const KIT_COPY = {
   notCounted: "not counted yet",
   coins: "Coins",
   crops: "Crops harvested",
+  /** The crop sign, look A (founder pick 23 Dec): the caption under the number and the sign's spoken name. */
+  thisRun: "This run",
+  allTime: "All time",
+  cropsThisRun: "Crops harvested this run",
   viewGroup: "View",
   codeLines: "Java source",
   // DRAFT: the not-passed note and the printout strip (brief-kit-notpassed.md)

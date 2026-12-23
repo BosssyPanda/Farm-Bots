@@ -49,6 +49,8 @@ export const CHALLENGES_PATH = "lib/content/challenges.generated.json";
 const CHALLENGE_HINTS = 3;
 export const STEP_INDEX_PATH = "engine/src/farmbots/content/StepIndex.java";
 export const STEP_BODIES_DIR = "lib/content/steps";
+/** The practice questions (not part of the lesson), loaded only when a practice starts. */
+export const PRACTICE_DIR = "lib/content/practice";
 export const LESSON_TEXT_DIR = "lib/content/lessons";
 export const API_DIR = "engine/src/farmbots/api";
 export const CROP_FILE = `${API_DIR}/Crop.java`;
@@ -473,6 +475,31 @@ export function renderStepBodies(content) {
 }
 
 /**
+ * The practice questions, one file per island that has any (lib/content/practice/<island>.generated.json, loaded only when a practice
+ * starts, never with the lesson) and index.generated.json ({<IB code>: {island, practice: [step ids]}}, the small list the rules read).
+ * Same bodies as the lesson's browser steps, keys included. The lesson's own files never hold them.
+ */
+export function renderPracticeBodies(content) {
+  const files = {};
+  const index = {};
+  for (const island of content.islands) {
+    const written = new Map((content.browserSteps ?? []).filter((step) => step.island === island.id && step.practice === true).map((step) => [step.id, step]));
+    if (written.size === 0) continue;
+    const lock = content.keyLocks?.[island.id] ?? null;
+    const bodies = [];
+    for (const concept of content.concepts.filter((item) => item.island === island.id)) {
+      const ids = (concept.practice ?? []).filter((id) => written.has(id));
+      if (ids.length === 0) continue;
+      index[concept.code] = { island: island.id, practice: ids };
+      for (const id of ids) bodies.push(browserStepClientBody(written.get(id), lock));
+    }
+    files[`${PRACTICE_DIR}/${island.id}.generated.json`] = renderCatalog({ island: island.id, steps: bodies });
+  }
+  files[`${PRACTICE_DIR}/index.generated.json`] = renderCatalog(index);
+  return files;
+}
+
+/**
  * The long lesson texts for the lesson card's "Full lesson" tab: one file per island that has any (lib/content/lessons/<island>.generated.json:
  * {island, lessons: {<IB code>: {title, blocks}}, tasks: {<objective id>: {title, blocks}}}, which the game loads only when a card opens) and index.generated.json ({lessons: {<IB code>: <island>}, tasks: {<objective id>: <island>}}),
  * the small list that tells the card at once whether a topic has a text. scripts/content/lesson-text.mjs holds the block shapes.
@@ -520,6 +547,7 @@ export function generateContent({ root = ROOT, check = false } = {}) {
   const indexText = renderContentIndex(content, parseCropGrowTicks(root), catalogHash);
   const bodies = renderStepBodies(content);
   const lessons = renderLessonTexts(root, content);
+  const practice = renderPracticeBodies(content);
   const outputs = [
     [INDEX_PATH, indexText],
     [CATALOG_PATH, catalogText],
@@ -528,6 +556,7 @@ export function generateContent({ root = ROOT, check = false } = {}) {
     [STEP_INDEX_PATH, renderStepIndex(content)],
     ...Object.entries(bodies),
     ...Object.entries(lessons),
+    ...Object.entries(practice),
     // SQL concepts live apart from the Java content (scripts/content/sql.mjs) and add only their own files.
     ...sqlOutputs(root),
   ];
@@ -543,7 +572,12 @@ export function generateContent({ root = ROOT, check = false } = {}) {
         .filter((name) => name.endsWith(".generated.json") && !(`${LESSON_TEXT_DIR}/${name}` in lessons))
         .map((name) => `${LESSON_TEXT_DIR}/${name}`)
     : [];
-  orphans.push(...lessonOrphans);
+  const practiceOrphans = existsSync(join(root, PRACTICE_DIR))
+    ? readdirSync(join(root, PRACTICE_DIR))
+        .filter((name) => name.endsWith(".generated.json") && !(`${PRACTICE_DIR}/${name}` in practice))
+        .map((name) => `${PRACTICE_DIR}/${name}`)
+    : [];
+  orphans.push(...lessonOrphans, ...practiceOrphans);
   if (check) {
     const problems = [...stale.map(([rel]) => rel), ...orphans];
     if (problems.length > 0) throw new Error(problems.map((rel) => `content:gen: ${rel} is stale: run npm run content:gen`).join("\n"));

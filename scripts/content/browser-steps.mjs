@@ -392,7 +392,9 @@ export function loadIslandBrowserSteps(root, island, objectives, concepts, crops
   for (const concept of concepts.filter((item) => item.island === island.id)) {
     const gate = objectives.find((objective) => objective.spec.ib.primary === concept.code);
     const conceptRel = `content/islands/${island.id}/concepts/${concept.code}`;
-    for (const id of concept.steps) {
+    // The practice questions follow the walk's steps; they load the same way and are marked `practice` (gen keeps them out of the lesson).
+    const listed = [...concept.steps.map((id) => ({ id, practice: false })), ...(concept.practice ?? []).map((id) => ({ id, practice: true }))];
+    for (const { id, practice } of listed) {
       const key = id.slice(concept.code.length + 1);
       if (!BROWSER_KINDS.includes(kindOfKey(key))) continue;
       const rel = `${conceptRel}/steps/${key}`;
@@ -402,7 +404,7 @@ export function loadIslandBrowserSteps(root, island, objectives, concepts, crops
         continue;
       }
       const step = loadBrowserStep(root, island, rel, concept.code, key, gate, crops, errors);
-      if (step !== undefined) steps.push(step);
+      if (step !== undefined) steps.push(practice ? { ...step, practice: true } : step);
     }
   }
   return { steps, pending };

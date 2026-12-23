@@ -517,12 +517,18 @@ export function validateStep(step, rel, ctx) {
   return errors;
 }
 
-/** concept.json: {code, steps} with code the folder's name and steps one of the three walks. */
+/** The 2 practice questions of a topic (not part of the lesson): a new Predict, then a new Fill, on the same idea with other numbers. */
+export const PRACTICE_KEYS = ["predict-2", "fill-2"];
+
+/** concept.json: {code, steps, practice?} with code the folder's name, steps one of the walks and practice, when present, the 2 practice keys. */
 export function validateConcept(concept, rel, folder) {
   const errors = [];
   if (!isObject(concept)) return [`${rel}: must be a JSON object`];
   for (const key of Object.keys(concept)) {
-    if (key !== "code" && key !== "steps") errors.push(`${rel}: unknown key "${key}"`);
+    if (key !== "code" && key !== "steps" && key !== "practice") errors.push(`${rel}: unknown key "${key}"`);
+  }
+  if (concept.practice !== undefined && JSON.stringify(concept.practice) !== JSON.stringify(PRACTICE_KEYS)) {
+    errors.push(`${rel}: practice must be ${JSON.stringify(PRACTICE_KEYS)} (a new Predict, then a new Fill; they are not part of the lesson's steps)`);
   }
   if (typeof concept.code !== "string" || !IB_CODE.test(concept.code) || concept.code !== folder) errors.push(`${rel}: code must be the IB code "${folder}", the folder's name`);
   const walk = Array.isArray(concept.steps) ? JSON.stringify(concept.steps) : null;
@@ -630,10 +636,10 @@ export function loadIslandSteps(root, island, objectives, crops, errors) {
       errors.push(`${conceptRel}: the gate challenge ${gate.id} of ${data.code} is on ${gate.island}; put the concept under that island`);
       continue;
     }
-    concepts.push({ code: data.code, island: island.id, steps: data.steps.map((key) => stepIdOf(data.code, key)) });
+    concepts.push({ code: data.code, island: island.id, steps: data.steps.map((key) => stepIdOf(data.code, key)), practice: (data.practice ?? []).map((key) => stepIdOf(data.code, key)) });
     const present = entries(join(root, folderRel, "steps"));
     for (const folder of present) {
-      if (!data.steps.includes(folder.name)) errors.push(`${folderRel}/steps/${folder.name}/: not listed in concept.json's steps`);
+      if (!data.steps.includes(folder.name) && !(data.practice ?? []).includes(folder.name)) errors.push(`${folderRel}/steps/${folder.name}/: not listed in concept.json's steps`);
     }
     for (const key of data.steps.filter((name) => SERVER_KINDS.includes(kindOfKey(name)))) {
       const step = loadStep(root, island, folderRel, data.code, key, gate, crops, errors);

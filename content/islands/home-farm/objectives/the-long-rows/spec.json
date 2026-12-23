@@ -14,7 +14,7 @@
   "roots": [],
   "hints": [
     "Row 0 runs from (0, 0), where Bossy starts, to the east edge of the field. farm.width() says how many tiles the row has, and every tile starts empty.",
-    "Use a for loop that runs once for each tile: plant wheat, then move one tile east. Skip the move on the last tile, or Bossy flies off the field.",
+    "Use a for loop that runs once for each tile: plant wheat, then move one tile east. Skip the move on the last tile, or Bossy flies off the field: the card shows the test for that.",
     "for (int x = 0; x < farm.________(); x++) {\n    drone.plant(Crop.WHEAT);\n    if (x < farm.width() - 1) {\n        drone.________();\n    }\n}"
   ],
   "starter": { "fails": "row-planted" },

@@ -4,7 +4,7 @@
   "concept": "B2.3.4",
   "title": "A Call Runs a Method",
   "wrapper": "none",
-  "goal": "Watch Bossy. Line 3 calls half with 6, so half returns 3 and Bossy moves 3 tiles. moves and number are local: only their method sees them. A variable made above all methods is global: every method can see it.",
+  "goal": "Watch Bossy. Your lines go inside run( ); ignore public void and the words in its brackets. Line 3 calls half with 6: it returns 3, so Bossy moves 3 tiles. moves and number are local: only their method sees them.",
   "field": {
     "width": 8,
     "height": 1

@@ -1,0 +1,47 @@
+{
+ "home-farm": [
+  "#2e3f8f",
+  "#2e3f8f",
+  "#ff9d58"
+ ],
+ "market-town": [
+  "#3d8fe8",
+  "#3d8fe8",
+  "#ffe3c2"
+ ],
+ "clockwork-workshop": [
+  "#03060e",
+  "#03060e",
+  "#1f6a7c"
+ ],
+ "harbor-warehouse": [
+  "#16244f",
+  "#16244f",
+  "#6e8fc4"
+ ],
+ "archive-tower": [
+  "#1f6fe0",
+  "#1f6fe0",
+  "#9fd2fb"
+ ],
+ "signal-lighthouse": [
+  "#1f6a7a",
+  "#1f6a7a",
+  "#f2a7b5"
+ ],
+ "windmill-works": [
+  "#2b2a5e",
+  "#2b2a5e",
+  "#f2a25c"
+ ],
+ "hedge-maze": [
+  "#050a1c",
+  "#050a1c",
+  "#2f5f86"
+ ],
+ "observatory": [
+  "#0e1630",
+  "#0e1630",
+  "#2c3e78"
+ ]
+}

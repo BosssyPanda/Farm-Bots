@@ -102,13 +102,15 @@ export function WorldStage({ openIslands }: WorldStageProps): ReactElement | nul
   const loadingId = shown && wide && !plain && view.kind === "island" && webgl !== false && measureMode() !== "off" ? view.id : null;
   const drawn = usePlainStage((state) => state.ready);
   useEffect(() => {
+    // Where no loading page is coming (no 3D, a closed island, measuring without it) the page's own first moment (IslandBoot) goes at once.
+    if (loadingId === null && wide) document.getElementById("island-boot")?.remove();
     if (loadingId === null) {
       endLoading();
       return undefined;
     }
     if (!usePlainStage.getState().ready && useTitleHold.getState().image === null) beginLoading(reduced);
     return () => endLoading();
-  }, [loadingId, reduced]);
+  }, [loadingId, reduced, wide]);
   useEffect(() => {
     if (loadingId !== null && drawn) markStep("drawn");
   }, [loadingId, drawn]);

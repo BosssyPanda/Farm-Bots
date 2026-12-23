@@ -1,0 +1,133 @@
+package farmbots.cli;
+
+import farmbots.api.Crop;
+import farmbots.core.FarmSetup;
+import farmbots.core.Limits;
+import farmbots.core.Plot;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.regex.Pattern;
+
+/**
+ * What a farm request's {@code save} holds (farm mode): the player's own farm and what they have unlocked.
+ *
+ * <pre>
+ * {"farm":{"tick","width","height","tiles":[{"crop":null|"WHEAT"|...,"plantedAt","growth","moisture"}, ...]},
+ *  "unlocks":["crop:corn","machine:row-cart","feature:java.arraylist", ...]}
+ * </pre>
+ *
+ * Every key is required and no other key is allowed. tiles is row by row, width x height of them, in the shape of the
+ * save's farm group (lib/save/types.ts FarmTile); a farm is 1 to 12 columns and 1 to 8 rows (the real sizes are 6 x 4,
+ * 8 x 6, 10 x 8 and 12 x 8). An empty tile has crop null and growth 0. A crop's growth is 0 up to twice its grow ticks
+ * (half ticks).
+ */
+record FarmRequest(Plot plot, Set<String> features) {
+    private static final List<String> KEYS = List.of("farm", "unlocks");
+    private static final List<String> FARM_KEYS = List.of("tick", "width", "height", "tiles");
+    private static final List<String> TILE_KEYS = List.of("crop", "plantedAt", "growth", "moisture");
+    private static final Pattern UNLOCK_ID = Pattern.compile("(feature|command|crop|machine):[A-Za-z0-9._-]{1,64}");
+    private static final String FEATURE_PREFIX = "feature:";
+
+    static FarmRequest of(Map<?, ?> save) throws RequestException {
+        if (save == null) {
+            throw new RequestException("a farm request carries save: the farm and the unlocks");
+        }
+        keys(save, KEYS, "save");
+        Map<?, ?> farm = object(save.get("farm"), "save.farm");
+        keys(farm, FARM_KEYS, "save.farm");
+        int tick = integer(farm.get("tick"), "save.farm.tick", 0, Limits.FARM_MAX_CLOCK);
+        int width = integer(farm.get("width"), "save.farm.width", Limits.FARM_MIN_WIDTH, Limits.FARM_MAX_WIDTH);
+        int height = integer(farm.get("height"), "save.farm.height", 1, Limits.FARM_MAX_HEIGHT);
+        if (!(farm.get("tiles") instanceof List<?> tiles) || tiles.size() != width * height) {
+            throw new RequestException("save.farm.tiles must hold width x height (" + width * height + ") tiles");
+        }
+        Plot plot = Plot.of(width, height);
+        int[] growth = new int[width * height];
+        for (int i = 0; i < tiles.size(); i++) {
+            String where = "save.farm.tiles[" + i + "]";
+            Map<?, ?> tile = object(tiles.get(i), where);
+            keys(tile, TILE_KEYS, where);
+            int x = i % width;
+            int y = i / width;
+            plot = plot.withMoisture(x, y, integer(tile.get("moisture"), where + ".moisture", 0, Limits.MAX_MOISTURE));
+            int planted = integer(tile.get("plantedAt"), where + ".plantedAt", -Limits.FARM_MAX_CLOCK, Limits.FARM_MAX_CLOCK);
+            int grown = integer(tile.get("growth"), where + ".growth", 0, Integer.MAX_VALUE);
+            Object name = tile.get("crop");
+            if (name == null) {
+                if (grown != 0) {
+                    throw new RequestException(where + " is empty, so its growth must be 0");
+                }
+                continue;
+            }
+            Crop crop = crop(name, where + ".crop");
+            if (grown > 2 * crop.growTicks()) {
+                throw new RequestException(where + ".growth is at most " + 2 * crop.growTicks() + " for " + crop);
+            }
+            plot = plot.withFarmCrop(x, y, crop, planted);
+            growth[i] = grown;
+        }
+        Set<String> unlocks = unlocks(save.get("unlocks"));
+        Set<String> features = new HashSet<>();
+        for (String id : unlocks) {
+            if (id.startsWith(FEATURE_PREFIX)) {
+                features.add(id.substring(FEATURE_PREFIX.length()));
+            }
+        }
+        return new FarmRequest(plot.withFarm(new FarmSetup(tick, growth, unlocks)), Set.copyOf(features));
+    }
+
+    private static Set<String> unlocks(Object value) throws RequestException {
+        if (!(value instanceof List<?> list) || list.size() > Limits.MAX_FARM_UNLOCKS) {
+            throw new RequestException("save.unlocks must be an array of at most " + Limits.MAX_FARM_UNLOCKS + " ids");
+        }
+        List<String> ids = new ArrayList<>();
+        for (Object entry : list) {
+            if (!(entry instanceof String id) || !UNLOCK_ID.matcher(id).matches()) {
+                throw new RequestException("save.unlocks holds an id that is not feature:, command:, crop: or machine: and a name");
+            }
+            ids.add(id);
+        }
+        return Set.copyOf(ids);
+    }
+
+    private static Crop crop(Object value, String where) throws RequestException {
+        if (value instanceof String name) {
+            for (Crop crop : Crop.values()) {
+                if (crop != Crop.NONE && crop.name().equals(name)) {
+                    return crop;
+                }
+            }
+        }
+        throw new RequestException(where + " must be null or a crop such as \"WHEAT\"");
+    }
+
+    private static Map<?, ?> object(Object value, String what) throws RequestException {
+        if (!(value instanceof Map)) {
+            throw new RequestException(what + " must be a JSON object");
+        }
+        return (Map<?, ?>) value;
+    }
+
+    private static void keys(Map<?, ?> fields, List<String> allowed, String what) throws RequestException {
+        for (Object key : fields.keySet()) {
+            if (!allowed.contains(key)) {
+                throw new RequestException("unknown key in " + what);
+            }
+        }
+        for (String key : allowed) {
+            if (!fields.containsKey(key)) {
+                throw new RequestException("missing key \"" + key + "\" in " + what);
+            }
+        }
+    }
+
+    private static int integer(Object value, String what, int min, int max) throws RequestException {
+        if (!(value instanceof Long number) || number < min || number > max) {
+            throw new RequestException(what + " must be a whole number from " + min + " to " + max);
+        }
+        return number.intValue();
+    }
+}

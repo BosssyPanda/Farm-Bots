@@ -142,6 +142,7 @@ public final class DroneImpl implements Drone {
             if (crop == Crop.NONE) {
                 throw new IllegalArgumentException("Crop.NONE can't be planted: choose a crop such as Crop.WHEAT.");
             }
+            world.requireCrop(crop);
             Crop growing = world.cropAt(x, y);
             if (growing != Crop.NONE) {
                 throw new IllegalStateException("Tile (" + x + ", " + y + ") already has " + growing + ": harvest it first.");
@@ -165,6 +166,19 @@ public final class DroneImpl implements Drone {
             Crop harvested = world.harvest(x, y);
             record(Frame.Kind.HARVEST, harvested == Crop.NONE ? null : tileState());
             return harvested;
+        } catch (StackOverflowError e) {
+            budget.torn = e;
+            throw e;
+        }
+    }
+
+    @Override
+    public void water() {
+        try {
+            budget.step(ApiMethod.DRONE_WATER);
+            budget.spendTicks(Limits.WATER_TICKS);
+            world.advance(Limits.WATER_TICKS);
+            record(Frame.Kind.WATER, world.water(x, y));
         } catch (StackOverflowError e) {
             budget.torn = e;
             throw e;
@@ -237,6 +251,15 @@ public final class DroneImpl implements Drone {
     /** Engine side, no step: the drone's column (x), for the hidden harness's checks. */
     public int column() {
         return x;
+    }
+
+    /** Engine side, no step: the Row Cart carries the drone to another tile of the field. */
+    void relocate(int column, int row) {
+        if (!world.contains(column, row)) {
+            throw new IllegalArgumentException("the drone must stay on the field, not at (" + column + ", " + row + ")");
+        }
+        this.x = column;
+        this.y = row;
     }
 
     /** Engine side, no step: the drone's row (y). */

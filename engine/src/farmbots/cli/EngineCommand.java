@@ -41,7 +41,7 @@ import java.util.function.Supplier;
  * crashes, the player sees a plain sentence and stderr gets one "farmbots: the compiler crashed: ..."
  * line with the detail (B7).
  */
-public abstract sealed class EngineCommand permits RunCommand, DrillCommand {
+public abstract sealed class EngineCommand permits RunCommand, DrillCommand, FarmCommand {
     /** The line written to stderr just before player code starts running (review outcome A4). */
     public static final String PLAYER_CODE_MARKER = "farmbots-marker: player code starts";
     static final String REQUEST_CODE = "infra-request";

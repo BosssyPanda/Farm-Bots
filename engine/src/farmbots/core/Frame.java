@@ -36,6 +36,12 @@ public final class Frame {
         SWAP("swap"),
         /** Ledger.probe(i). */
         PROBE("probe"),
+        /** Drone.water() or a Sprinkler Post pulse (farm mode): the tiles it wetted are the frame's d. */
+        WATER("water"),
+        /** Seed Hopper load (farm mode): the drone stays, nothing changes on the field. */
+        LOAD("load"),
+        /** Packing Press pack (farm mode): the drone stays, nothing changes on the field. */
+        PACK("pack"),
         END("end");
 
         private final String wire;

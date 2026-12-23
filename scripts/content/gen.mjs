@@ -34,7 +34,7 @@ import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { checksClass, islandPackage, loadContent } from "./lib.mjs";
 import { browserStepClientBody } from "./browser-steps.mjs";
-import { sqlOutputs } from "./sql.mjs";
+import { renderSqlPractice, sqlIslands, sqlOutputs } from "./sql.mjs";
 import { lessonTexts } from "./lesson-text.mjs";
 import { SERVER_KINDS, stepCatalogEntry, stepClientBody, stepEnginePayload } from "./steps.mjs";
 
@@ -479,7 +479,7 @@ export function renderStepBodies(content) {
  * starts, never with the lesson) and index.generated.json ({<IB code>: {island, practice: [step ids]}}, the small list the rules read).
  * Same bodies as the lesson's browser steps, keys included. The lesson's own files never hold them.
  */
-export function renderPracticeBodies(content) {
+export function renderPracticeBodies(content, root = ROOT) {
   const files = {};
   const index = {};
   for (const island of content.islands) {
@@ -495,7 +495,13 @@ export function renderPracticeBodies(content) {
     }
     files[`${PRACTICE_DIR}/${island.id}.generated.json`] = renderCatalog({ island: island.id, steps: bodies });
   }
-  files[`${PRACTICE_DIR}/index.generated.json`] = renderCatalog(index);
+  // The database topics' practice questions: their bodies live in sql-<island>.generated.json, their index entries join the same index.
+  for (const island of sqlIslands(root)) {
+    const sql = renderSqlPractice(root, island);
+    Object.assign(index, sql.index);
+    if (sql.text !== null) files[`${PRACTICE_DIR}/sql-${island}.generated.json`] = sql.text;
+  }
+  if (Object.keys(index).length > 0) files[`${PRACTICE_DIR}/index.generated.json`] = renderCatalog(Object.fromEntries(Object.entries(index).sort(([a], [b]) => (a < b ? -1 : 1))));
   return files;
 }
 
@@ -547,7 +553,7 @@ export function generateContent({ root = ROOT, check = false } = {}) {
   const indexText = renderContentIndex(content, parseCropGrowTicks(root), catalogHash);
   const bodies = renderStepBodies(content);
   const lessons = renderLessonTexts(root, content);
-  const practice = renderPracticeBodies(content);
+  const practice = renderPracticeBodies(content, root);
   const outputs = [
     [INDEX_PATH, indexText],
     [CATALOG_PATH, catalogText],

@@ -636,7 +636,7 @@ export function loadIslandSteps(root, island, objectives, crops, errors) {
       errors.push(`${conceptRel}: the gate challenge ${gate.id} of ${data.code} is on ${gate.island}; put the concept under that island`);
       continue;
     }
-    concepts.push({ code: data.code, island: island.id, steps: data.steps.map((key) => stepIdOf(data.code, key)), practice: (data.practice ?? []).map((key) => stepIdOf(data.code, key)) });
+    concepts.push({ code: data.code, island: island.id, steps: data.steps.map((key) => stepIdOf(data.code, key)), ...(data.practice === undefined ? {} : { practice: data.practice.map((key) => stepIdOf(data.code, key)) }) });
     const present = entries(join(root, folderRel, "steps"));
     for (const folder of present) {
       if (!data.steps.includes(folder.name) && !(data.practice ?? []).includes(folder.name)) errors.push(`${folderRel}/steps/${folder.name}/: not listed in concept.json's steps`);

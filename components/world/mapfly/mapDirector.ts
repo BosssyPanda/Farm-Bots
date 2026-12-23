@@ -11,6 +11,8 @@ import { blockySceneOf } from "@/components/world/islands/blockyScenes";
 import { useMapView, type MapWay } from "@/lib/stores/mapView";
 import { closeOrbit, createMapCam, type MapCam } from "./mapCam";
 import { blendPose, clamp, copyPose, easeInOutCubic, lerp, makePose, orbitPose, readCamera, smooth, writeCamera, type Orbit } from "./camPose";
+import type { CrateStage } from "@/lib/stores/mapView";
+import { createCrateScene, type CrateScene } from "./crateScene";
 import { createFlightBossy, type FlightBossy } from "./flightBossy";
 import { FLIGHT_END } from "@/components/world/title/titleFrame";
 import { useTitleHold } from "@/lib/stores/titleHold";
@@ -199,6 +201,10 @@ export function createMapDirector(camera: PerspectiveCamera): MapDirector {
   let freshFx = false;
   const known = new WeakSet<BlockyRuntime>();
   let pilot: FlightBossy | null = null;
+  const crate: CrateScene = createCrateScene();
+  const crateTop = new Vector3();
+  let crateHopped = false;
+  let crateApplied: CrateStage = "none";
   let cheerSeen = useMapView.getState().cheer.n;
   let cheerLeft = 0;
   let cheerOn: BlockyRuntime | null = null;
@@ -503,6 +509,35 @@ export function createMapDirector(camera: PerspectiveCamera): MapDirector {
         cheerLeft = 2.6;
         cheerOn = showing;
       }
+      // The surprise crate: lands on Home Farm's island while the map stands there, and is lifted off when the player leaves.
+      if (mapView && showing.islandId === "home-farm" && state.phase === "here" && stage === "idle") {
+        crate.attach(showing.scene, showing.world.bossy.position);
+        const want = state.crate.stage;
+        if (want !== crateApplied) {
+          crate.set(want, state.crate.decor, reduced);
+          crateApplied = want;
+        }
+        crate.update(dt, showing.time.t);
+        if (want === "fall" && !crateHopped && state.crate.spot === null) {
+          crateHopped = true;
+          showing.world.bossy.cheer(true);
+          cheerLeft = 2.2;
+          cheerOn = showing;
+        }
+        if (want === "none") crateHopped = false;
+        if (want === "fall" && crate.stage === "wait") state.crateLanded();
+        const top = want === "wait" ? crate.topOf(crateTop) : null;
+        if (top === null) state.crateSpot(null);
+        else {
+          top.project(camera);
+          state.crateSpot({ x: Math.round((top.x * 0.5 + 0.5) * width), y: Math.round((-top.y * 0.5 + 0.5) * height) });
+        }
+        if (crate.busy) moving = true;
+      } else {
+        crate.set("none", null, true);
+        crate.detach();
+        crateApplied = "none";
+      }
       if (cheerLeft > 0) {
         cheerLeft -= dt;
         if (cheerLeft <= 0 && cheerOn !== null) {
@@ -633,6 +668,7 @@ export function createMapDirector(camera: PerspectiveCamera): MapDirector {
       restoreOld();
       showBossies();
       mist.dispose();
+      crate.dispose();
       pilot?.dispose();
       fx.dispose();
     },

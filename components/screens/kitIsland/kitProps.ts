@@ -62,7 +62,7 @@ function sheetRow(row: ResultRow): SheetRow {
     case "crops":
       return { label: KIT_ISLAND_COPY.cropsHarvested, value: String(row.harvested) };
     case "ticks":
-      return { label: KIT_ISLAND_COPY.time, value: tickCount(row.ticks) };
+      return { label: KIT_ISLAND_COPY.steps, value: tickCount(row.ticks) };
     case "lines":
       return { label: KIT_ISLAND_COPY.linesOfCode, value: String(row.lines) };
   }

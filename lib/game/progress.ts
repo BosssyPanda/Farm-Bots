@@ -67,6 +67,7 @@ import {
   ok,
 } from "@/lib/save/types";
 import { levelOf } from "./level";
+import { noteCleanPass } from "./gold";
 import { isObjectiveIslandOpen, openIslands } from "./islands";
 import { type ConceptRegistry, isGateChallenge } from "./registry";
 import { markTestOut } from "./steps";
@@ -116,8 +117,13 @@ export type RunChange =
       readonly stepsSkipped: ReadonlyArray<string>;
       /** The personal bests this run set. */
       readonly newBests: ReadonlyArray<BestMetric>;
+      /** The steps (ticks) of this run's visible case, or null when the reply had none; and the best before this run (null when there was none). */
+      readonly ticks: number | null;
+      readonly oldBestTicks: number | null;
       /** True when this pass made the objective's first pass. */
       readonly firstPass: boolean;
+      /** True when no run of this objective was ever not right before this pass (the row of right answers counts only these). */
+      readonly firstTry: boolean;
     }
   | {
       readonly kind: "fail";
@@ -289,14 +295,13 @@ export function applyRun(
   const newlyMastered: string[] = [];
   for (const concept of concepts) {
     const before = conceptMap[concept] ?? EMPTY_CONCEPT;
-    const { credits, mastered } = masteryOf(objectives, registry.objectivesOf.get(concept) ?? []);
-    const nowMastered = before.mastered || mastered;
-    if (nowMastered && !before.mastered) {
-      newlyMastered.push(concept);
-    }
-    conceptMap[concept] = { credits, failStreak: 0, recapDue: before.recapDue, mastered: nowMastered };
+    // The credited passes are still counted, but they no longer master a topic: the gold stamp comes with "Pass + 2 questions" (gold.ts).
+    const { credits } = masteryOf(objectives, registry.objectivesOf.get(concept) ?? []);
+    conceptMap[concept] = { credits, failStreak: 0, recapDue: before.recapDue, mastered: before.mastered };
   }
   let next = withUpdate(save, now, { code, progress: { ...save.progress, objectives, concepts: conceptMap } });
+  // A pass without Show me opens the topic's 2 questions for the gold stamp.
+  for (const concept of concepts) next = noteCleanPass(next, concept, assisted);
   const firstPass = previous.status !== "passed";
   const gate = isGateChallenge(registry, request.objectiveId);
 
@@ -341,6 +346,9 @@ export function applyRun(
       islandsOpened: islands.opened,
       stepsSkipped,
       newBests: bests.metrics,
+      firstTry: previous.notRightRuns === 0,
+      ticks: bests.ticks,
+      oldBestTicks: bests.oldBestTicks,
       firstPass,
     },
   };
@@ -364,11 +372,13 @@ function readMeasures(response: unknown): Readonly<Record<BestMetric, number | n
 const NO_BESTS: ObjectiveBests = { ticks: null, compares: null, swaps: null, probes: null };
 
 /** Records personal bests of a passing run: each metric is its own best, lower is better. */
-function recordBests(save: Save, objectiveId: string, response: unknown, now: number): { readonly save: Save; readonly metrics: ReadonlyArray<BestMetric> } {
+function recordBests(save: Save, objectiveId: string, response: unknown, now: number): { readonly save: Save; readonly metrics: ReadonlyArray<BestMetric>; readonly ticks: number | null; readonly oldBestTicks: number | null } {
   const measures = readMeasures(response);
   const before = Object.prototype.hasOwnProperty.call(save.bests, objectiveId) ? save.bests[objectiveId] : NO_BESTS;
   let after = before;
   const metrics: BestMetric[] = [];
+  const ticks = measures.ticks;
+  const oldBestTicks = before.ticks === null ? null : before.ticks.value;
   for (const metric of BEST_METRICS) {
     const value = measures[metric];
     const held = before[metric];
@@ -378,12 +388,12 @@ function recordBests(save: Save, objectiveId: string, response: unknown, now: nu
     }
   }
   if (metrics.length === 0) {
-    return { save, metrics };
+    return { save, metrics, ticks, oldBestTicks };
   }
   if (before === NO_BESTS && Object.keys(save.bests).length >= MAX_OBJECTIVES) {
-    return { save, metrics: [] };
+    return { save, metrics: [], ticks, oldBestTicks };
   }
-  return { save: { ...save, bests: { ...save.bests, [objectiveId]: after } }, metrics };
+  return { save: { ...save, bests: { ...save.bests, [objectiveId]: after } }, metrics, ticks, oldBestTicks };
 }
 
 /**

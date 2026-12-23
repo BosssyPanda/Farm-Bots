@@ -152,7 +152,7 @@ async function checkSheet(page: Page, row: Row, response: RunResponseV2, xpBefor
   const chipText = (await chip.textContent().catch(() => null)) ?? "";
   row.xp = Number(XP_CHIP.exec(chipText.trim())?.[1] ?? Number.NaN);
   expect.soft(row.xp, `${row.id}: the chip's XP against the save's gain`).toBe((await xpTotal(page)) - xpBefore);
-  const timeRows = await results(page).getByText(KIT_ISLAND_COPY.time, { exact: true }).count();
+  const timeRows = await results(page).getByText(KIT_ISLAND_COPY.steps, { exact: true }).count();
   const ticked = row.ticks !== null && row.ticks > 0;
   expect.soft(timeRows, `${row.id}: a Time row only when the shown run took ticks (${row.ticks ?? "no run"})`).toBe(ticked ? 1 : 0);
   if (row.kind === "method") expect.soft(timeRows, `${row.id}: no Time row on a method challenge`).toBe(0);

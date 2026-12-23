@@ -15,9 +15,9 @@ export function hopLift(k) {
 }
 
 /** A ring of sparkles that rise from `p` ({ x, y, z }, metres) and fall back, into a glow pool. */
-export function sparkleBurst(glow, p) {
-  for (let i = 0; i < SPARK_COUNT; i++) {
-    const a = (i / SPARK_COUNT) * Math.PI * 2;
+export function sparkleBurst(glow, p, count = SPARK_COUNT) {
+  for (let i = 0; i < count; i++) {
+    const a = (i / count) * Math.PI * 2;
     glow.spawn({ x: p.x, y: p.y + 0.3, z: p.z, vx: Math.cos(a) * 1.3, vy: 1.6 + (i % 3) * 0.4, vz: Math.sin(a) * 1.3, life: 1.1, size: 0.4, endSize: 0, color: TINT, gravity: 2.4 });
   }
 }

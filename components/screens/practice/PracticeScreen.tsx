@@ -11,6 +11,7 @@ import { useEffect, useMemo, useState, type ReactElement } from "react";
 import { LessonStepScreen } from "@/components/screens/lesson/LessonStepScreen";
 import { dayKey } from "@/lib/game/clock";
 import { recordReviewCard } from "@/lib/game/daily";
+import { answerGold } from "@/lib/game/gold";
 import { answerCard } from "@/lib/game/practice";
 import { usePracticeStore } from "@/lib/stores/practice";
 import { islandOfConcept, practiceContentOf } from "@/lib/ui/practice/content";
@@ -61,7 +62,7 @@ export function PracticeScreen({ island }: PracticeScreenProps): ReactElement | 
   const mode = useMemo((): PracticeMode | null => {
     if (run === null || card === undefined || key === null) return null;
     return {
-      label: PRACTICE_COPY.ticket(run.index + 1, run.cards.length),
+      label: run.gold === undefined ? PRACTICE_COPY.ticket(run.index + 1, run.cards.length) : PRACTICE_COPY.goldTicket(run.index + 1, run.cards.length),
       index: run.index,
       total: run.cards.length,
       last: run.index === run.cards.length - 1,
@@ -78,7 +79,10 @@ export function PracticeScreen({ island }: PracticeScreenProps): ReactElement | 
         kit.saveStore.update((save) => {
           const paid = recordReviewCard(save, now, offset);
           xp = paid.ok ? paid.value.xp : 0;
-          return answerCard(paid.ok ? paid.value.save : save, practiceContentOf(kit.registry), card, rightFirstTry, today);
+          const answered = answerCard(paid.ok ? paid.value.save : save, practiceContentOf(kit.registry), card, rightFirstTry, today);
+          // Ordinary practice counts for the gold stamp too: a right question after a clean pass (lib/game/gold.ts).
+          if (card.kind === "step") return answered;
+          return answerGold(answered, card.concept, card.kind, rightFirstTry, today, now, offset).save;
         });
         return xp;
       },

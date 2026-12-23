@@ -252,7 +252,7 @@ test("(b) a method challenge: Running until the reply lands, the card 2.8 s afte
   writeFileSync(path.join(SHOTS_DIR, `${width}-next-b-method.txt`), `card opened ${delay} ms after the reply; call ${call.method}(${call.args.join(", ")}) returned ${call.returned}\n`);
   expect(delay, "the card opened before the celebration's 2.8 s").toBeGreaterThanOrEqual(RESULTS_DELAY_MS);
   expect(delay, "the card opened late").toBeLessThan(RESULTS_DELAY_MS + CARD_DELAY_SLACK_MS);
-  await expect(results(page).getByText(KIT_ISLAND_COPY.time, { exact: true })).toHaveCount(0);
+  await expect(results(page).getByText(KIT_ISLAND_COPY.steps, { exact: true })).toHaveCount(0);
   const cases = response.verdict?.cases;
   if (cases === undefined) throw new Error("a passed run came back without a verdict");
   await expect(results(page).getByText(`${cases.passed} of ${cases.total}`, { exact: true })).toBeVisible();

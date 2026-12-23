@@ -20,7 +20,7 @@ export const KIT_ISLAND_COPY = {
   /** DRAFT: the results sheet's crops row. */
   cropsHarvested: "Crops harvested",
   /** APPROVED (line 121): the run's length in engine ticks; the row is left out when the run took none. */
-  time: "Time",
+  steps: "Steps",
   /** DRAFT: the results sheet's lines row. */
   linesOfCode: "Lines of code",
   /** APPROVED (line 125): the results sheet's main plank after a pass when the island has a next challenge. Its place on the sheet is DRAFT. */
@@ -40,9 +40,9 @@ export const PHASE_LABELS: Readonly<Record<RunPhaseWord, string | null>> = {
   win: null,
 };
 
-/** APPROVED (line 121): the Time row's value, "{ticks} ticks". */
+/** The Steps row's value, "{n} steps" (coordinator, 23 Dec 2026: the paper says steps everywhere, as the picked picture does). */
 export function tickCount(ticks: number): string {
-  return `${ticks} ${ticks === 1 ? "tick" : "ticks"}`;
+  return `${ticks} ${ticks === 1 ? "step" : "steps"}`;
 }
 
 /** DRAFT: "{done} of {total}". */

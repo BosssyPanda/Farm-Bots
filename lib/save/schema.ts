@@ -394,10 +394,11 @@ function readReview(raw: unknown): ReviewGroup {
       ? {
           ...raw,
           offered: (raw as { offered?: unknown }).offered ?? null,
+          gold: (raw as { gold?: unknown }).gold ?? {},
           topics: Object.fromEntries(Object.entries((raw as { topics?: Record<string, unknown> }).topics ?? {}).map(([code, topic]) => [code, typeof topic === "object" && topic !== null ? { lessons: 0, ...topic } : topic])),
         }
       : raw;
-  const g = exact(value, "save.review", ["topics", "learned", "seen", "offered"]);
+  const g = exact(value, "save.review", ["topics", "learned", "seen", "offered", "gold"]);
   const topics = map(g.topics, "save.review.topics", MAX_REVIEW_TOPICS, CONCEPT_CODE, (entry, path): ReviewTopic => {
     const t = exact(entry, path, ["stage", "due", "lessons", "step", "tries"]);
     const stage = int(t.stage, `${path}.stage`, 1);
@@ -411,6 +412,10 @@ function readReview(raw: unknown): ReviewGroup {
     learned: idList(g.learned, "save.review.learned", MAX_REVIEW_TOPICS, CONCEPT_CODE),
     seen: map(g.seen, "save.review.seen", MAX_REVIEW_TOPICS, CONCEPT_CODE, (entry, path) => dayKey(entry, path)),
     offered: nullable(g.offered, (entry) => dayKey(entry, "save.review.offered")),
+    gold: map(g.gold, "save.review.gold", MAX_REVIEW_TOPICS, CONCEPT_CODE, (entry, path) => {
+      const n = exact(entry, path, ["clean", "predict", "fill", "retry"]);
+      return { clean: bool(n.clean, `${path}.clean`), predict: bool(n.predict, `${path}.predict`), fill: bool(n.fill, `${path}.fill`), retry: nullable(n.retry, (day) => dayKey(day, `${path}.retry`)) };
+    }),
   };
 }
 
@@ -491,7 +496,7 @@ export function emptyTiles(width: number, height: number): ReadonlyArray<FarmTil
 }
 
 export function emptyReview(): ReviewGroup {
-  return { topics: {}, learned: [], seen: {}, offered: null };
+  return { topics: {}, learned: [], seen: {}, offered: null, gold: {} };
 }
 
 /**

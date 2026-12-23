@@ -3,6 +3,7 @@
 import { animate } from "motion/react";
 import { useEffect, useId, useRef, useState, type ReactElement } from "react";
 import { cx } from "@/lib/ui/cx";
+import dynamic from "next/dynamic";
 import { StarIcon } from "./icons";
 import { KIT_COPY, xpGain } from "./copy";
 import { pop } from "./kitMotion";
@@ -10,6 +11,11 @@ import { useKitReduced } from "./useKitReduced";
 import styles from "./kit.module.css";
 
 const s = styles;
+
+// The extras of a pass (best, row of right answers, closest bar, gold stamp, note) load when a pass brings them, not with the island page.
+const ExtrasTop = dynamic(() => import("./ResultsExtrasView").then((m) => m.ExtrasTop), { ssr: false });
+const ExtrasMiddle = dynamic(() => import("./ResultsExtrasView").then((m) => m.ExtrasMiddle), { ssr: false });
+const ExtrasNote = dynamic(() => import("./ResultsExtrasView").then((m) => m.ExtrasNote), { ssr: false });
 
 /** shared/ui.js: ROW_START_MS, ROW_GAP_MS, ROW_COUNT_MS, XP_LINE_GAP_MS. */
 const ROW_START_MS = 420;
@@ -29,7 +35,22 @@ export interface ResultsNext {
   readonly onNext: () => void;
 }
 
+/** The extras under the rows (founder pick "On the paper"): all optional, none ever pays XP. */
+export interface ResultsExtras {
+  /** The fewest steps Bossy ever needed here; `newBest` when this run beat the old best, `oldBest` the one it beat. */
+  readonly best: { readonly steps: number; readonly newBest: boolean; readonly oldBest: number | null } | null;
+  /** Right answers in a row, this one included; stars show from 2. */
+  readonly rightRow: number;
+  /** The 1 bar for what is closest: its fill (0 to 1) and its words. */
+  readonly bar: { readonly fraction: number; readonly text: string } | null;
+  /** The gold stamp: the topics this pass mastered, and the XP each paid. */
+  readonly mastered: ReadonlyArray<{ readonly title: string; readonly xp: number }>;
+  /** "Go for gold": the 2 questions for the stamp (null: the topic has none to ask, or it is mastered). `quiet`: a wrong answer today, so "Try again tomorrow." */
+  readonly gold: { readonly quiet: boolean; readonly onGo: () => void } | null;
+}
+
 export interface ResultsSheetProps {
+  readonly extras?: ResultsExtras | null;
   readonly open: boolean;
   /** May be empty. */
   readonly rows: readonly ResultRow[];
@@ -106,7 +127,7 @@ function useReveal(open: boolean, rowCount: number, hasXp: boolean, reduced: boo
 }
 
 /** The signed-off work sheet on a clipboard, with the green "CHALLENGE PASSED" stamp. */
-export function ResultsSheet({ open, rows, xp, next = null, againDisabled = false, reduced = false, onAgain, onClose }: ResultsSheetProps): ReactElement {
+export function ResultsSheet({ open, rows, xp, extras = null, next = null, againDisabled = false, reduced = false, onAgain, onClose }: ResultsSheetProps): ReactElement {
   const titleId = useId();
   const noMotion = useKitReduced(reduced);
   const gain = xp ?? 0;
@@ -121,6 +142,7 @@ export function ResultsSheet({ open, rows, xp, next = null, againDisabled = fals
   return (
     <section className={cx(s.results, s.glass, open && s["is-in"])} role="dialog" aria-modal="false" aria-labelledby={titleId} inert={!open} data-kit-part="results">
       <h2 className={s["results-title"]} id={titleId}>{KIT_COPY.resultsTitle}</h2>
+      {extras !== null && <ExtrasTop extras={extras} />}
       <ul className={s["results-rows"]}>
         {rows.map((row, index) => (
           <li key={row.label} className={cx(s["results-row"], index < revealed.rows && s["is-in"])}>
@@ -129,6 +151,7 @@ export function ResultsSheet({ open, rows, xp, next = null, againDisabled = fals
           </li>
         ))}
       </ul>
+      {extras !== null && <ExtrasMiddle extras={extras} shown={revealed.rows >= rows.length} />}
       <p ref={chip} className={cx(s["results-xp"], revealed.xp && s["is-in"])} hidden={gain === 0}>
         <StarIcon />
         <span>{xpGain(gain)}</span>
@@ -138,6 +161,7 @@ export function ResultsSheet({ open, rows, xp, next = null, againDisabled = fals
         <button type="button" className={s[next === null ? "big-btn" : "quiet-btn"]} aria-disabled={againDisabled} onClick={() => !againDisabled && onAgain()}>{KIT_COPY.runAgain}</button>
         <button type="button" className={s["quiet-btn"]} onClick={onClose}>{KIT_COPY.close}</button>
       </div>
+      {extras !== null && <ExtrasNote extras={extras} />}
     </section>
   );
 }

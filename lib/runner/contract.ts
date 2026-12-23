@@ -753,6 +753,13 @@ export interface RunReward {
   readonly xp: number;
   readonly levelUp: readonly [number, number] | null;
   readonly firstPass: boolean;
+  /** The steps of this run's visible case (null when none) and the best before it (null when it had no best). A new best is ticks < oldBestTicks, or any ticks with no old best. */
+  readonly ticks: number | null;
+  readonly oldBestTicks: number | null;
+  /** Topics (concept codes) this pass mastered: the gold stamp. */
+  readonly mastered: ReadonlyArray<string>;
+  /** Right answers in a row this session: passes since the last run that was not right. Effects only, never XP. */
+  readonly rightRow: number;
 }
 
 /** The controller's state: idle, running or done. Stable. */

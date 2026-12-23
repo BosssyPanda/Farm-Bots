@@ -25,7 +25,7 @@ describe("the small win", () => {
   it("hops once: up to 0.8 m in the middle of 0.7 s, back on the ground at the end, never above", () => {
     const { win, tick } = made();
     expect(win.busy).toBe(false);
-    win.play({ id: 1, tile: null });
+    win.play({ id: 1, tile: null, row: 1 });
     expect(win.busy).toBe(true);
     let peak = 0;
     let t = 0;
@@ -41,28 +41,28 @@ describe("the small win", () => {
 
   it("makes one ring of sparkles round Bossy, and plays a win once only", () => {
     const { win, scene, tick } = made();
-    win.play({ id: 1, tile: null });
+    win.play({ id: 1, tile: null, row: 1 });
     tick(0.016);
     expect(spawned(scene)).toBe(SPARK_COUNT);
-    win.play({ id: 1, tile: null });
+    win.play({ id: 1, tile: null, row: 1 });
     tick(0.016);
     expect(spawned(scene)).toBe(SPARK_COUNT);
   });
 
   it("puts the sparkles on the named tile when the field has it, else round Bossy", () => {
     const { win, scene, tick } = made();
-    win.play({ id: 2, tile: { x: 3, y: 0 } });
+    win.play({ id: 2, tile: { x: 3, y: 0 }, row: 1 });
     tick(0.016);
     expect(spawned(scene)).toBe(SPARK_COUNT);
     const off = made(undefined);
-    off.win.play({ id: 3, tile: { x: 3, y: 0 } });
+    off.win.play({ id: 3, tile: { x: 3, y: 0 }, row: 1 });
     off.tick(0.016);
     expect(spawned(off.scene)).toBe(SPARK_COUNT);
   });
 
   it("cancel puts Bossy down at once", () => {
     const { win, tick } = made();
-    win.play({ id: 1, tile: null });
+    win.play({ id: 1, tile: null, row: 1 });
     expect(tick(0.2)).toBeGreaterThan(0.3);
     win.cancel();
     expect(tick(0.05)).toBe(0);
@@ -70,7 +70,7 @@ describe("the small win", () => {
 
   it("is busy until the sparkles are gone, and free takes its mesh off the scene", () => {
     const { win, scene, tick } = made();
-    win.play({ id: 1, tile: null });
+    win.play({ id: 1, tile: null, row: 1 });
     for (let i = 0; i < 40; i += 1) tick(0.05);
     expect(win.busy).toBe(false);
     win.free();

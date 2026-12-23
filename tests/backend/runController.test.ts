@@ -274,12 +274,12 @@ describe("what a reply does to the save", () => {
     const after = saveStore.getSnapshot().save?.xp.total ?? 0;
     const levelUp = levelOf(after) > levelOf(before) ? [levelOf(before), levelOf(after)] : null;
     expect(after).toBeGreaterThan(before);
-    expect(end?.kind === "done" ? end.state.reward : undefined).toEqual({ xp: after - before, levelUp, firstPass: true });
+    expect(end?.kind === "done" ? end.state.reward : undefined).toEqual({ xp: after - before, levelUp, firstPass: true, ticks: 1, oldBestTicks: null, mastered: [], rightRow: expect.any(Number) });
     const again = submission({}, "pass-code, again");
     result = controller.submit(again);
     net.answer(reply(200, envelope(again, { seed: 6 })));
     end = result.accepted ? await result.ended : null;
-    expect(end?.kind === "done" ? end.state.reward : undefined).toEqual({ xp: 0, levelUp: null, firstPass: false });
+    expect(end?.kind === "done" ? end.state.reward : undefined).toEqual({ xp: 0, levelUp: null, firstPass: false, ticks: 1, oldBestTicks: 1, mastered: [], rightRow: expect.any(Number) });
     const fail = submission({}, "failing code");
     result = controller.submit(fail);
     net.answer(reply(200, envelope(fail, { passed: false, seed: 7 })));

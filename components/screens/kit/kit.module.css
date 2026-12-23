@@ -1875,7 +1875,8 @@
 
 /* ---- The row of code signs under the code (owner pick "Row under the code", 2026-12-23) ---- */
 /* On the paper of the clipboard, between the code and the foot, with a dashed line above; it stays at the lower edge of the scrolled paper. */
-.signs { position: sticky; bottom: 0; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 8px 12px 10px; background: #FAF4E6; border-top: 2px dashed rgba(43, 29, 20, 0.4); pointer-events: auto; }
+/* z-index 3: over the see-through typing field that lies on the whole paper until the editor is loaded (kitEditor.module.css, z-index 2), or the first clicks would miss the keys. */
+.signs { position: sticky; bottom: 0; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 8px 12px 10px; background: #FAF4E6; border-top: 2px dashed rgba(43, 29, 20, 0.4); pointer-events: auto; }
 .signs-label { font-family: var(--display); font-weight: 600; font-size: 12px; color: #2B1D14; margin-right: 2px; }
 .sign-key { display: inline-flex; align-items: baseline; justify-content: center; gap: 4px; min-width: 30px; height: 34px; padding: 0 8px; border: 2px solid #2B1D14; border-radius: 7px; background: #FFF9EA; color: #2B1D14; font-family: var(--mono); font-size: 18px; font-weight: 700; line-height: 30px; box-shadow: 0 3px 0 #2B1D14; cursor: pointer; pointer-events: auto; }
 .sign-key small { font-family: var(--display); font-size: 12px; font-weight: 600; }

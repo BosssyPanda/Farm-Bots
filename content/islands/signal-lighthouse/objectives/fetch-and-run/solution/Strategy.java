@@ -3,6 +3,7 @@ public class Strategy {
     // An instruction has opcode = ir / 10 and address = ir % 10. Opcode 0 stops, 1 loads ac from
     // the address, 2 adds the value at the address to ac and 3 stores ac at the address.
     // Return the memory after the program stops. {14, 25, 36, 0, 4, 3, 0, 0} gives {14, 25, 36, 0, 4, 3, 7, 0}.
+    // memory.clone() makes a copy of the list, so the farm's own memory is not changed.
     public int[] runMemory(int[] memory) {
         int[] cells = memory.clone();
         int pc = 0;
@@ -10,15 +11,7 @@ public class Strategy {
         while (cells[pc] != 0) {
             int ir = cells[pc];
             pc++;
-            int opcode = ir / 10;
-            int address = ir % 10;
-            if (opcode == 1) {
-                ac = cells[address];
-            } else if (opcode == 2) {
-                ac = ac + cells[address];
-            } else {
-                cells[address] = ac;
-            }
+            ac = execute(cells, ir, ac);
         }
         return cells;
     }
@@ -43,18 +36,24 @@ public class Strategy {
         int ac = 0;
         while (cells[pc] != 0) {
             int ir = cells[pc];
-            int opcode = ir / 10;
-            int address = ir % 10;
-            if (opcode == 1) {
-                ac = cells[address];
-            } else if (opcode == 2) {
-                ac = ac + cells[address];
-            } else {
-                cells[address] = ac;
-            }
+            ac = execute(cells, ir, ac);
             trace[pc] = ac;
             pc++;
         }
         return trace;
+    }
+
+    // Decode and execute 1 instruction ir. Return the new value of ac.
+    private int execute(int[] cells, int ir, int ac) {
+        int opcode = ir / 10;
+        int address = ir % 10;
+        if (opcode == 1) {
+            ac = cells[address];
+        } else if (opcode == 2) {
+            ac = ac + cells[address];
+        } else {
+            cells[address] = ac;
+        }
+        return ac;
     }
 }

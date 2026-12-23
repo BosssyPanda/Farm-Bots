@@ -479,10 +479,8 @@ describe("SandboxRunner: failures answer infra_error and never throw", () => {
     expect(plainReason("plain string")).toBe("Error: plain string");
   });
 
-  it("refuses debug mode and an over-size request without creating a sandbox", async () => {
+  it("refuses an over-size request without creating a sandbox", async () => {
     const fake = fakeApi({ exit: 0 });
-    const debug = await runner(fake, "refuse-debug").run(request({ mode: "debug" }));
-    expect(diagnostic(debug).message).toMatch(/Debug runs arrive in M2/);
     const big = await runner(fake, "refuse-big").run(request({ files: [{ name: "Strategy.java", content: "x".repeat(MAX_REQUEST_BYTES) }] }));
     expect(diagnostic(big).message).toMatch(/over the 262144-byte limit/);
     expect(fake.created).toHaveLength(0);

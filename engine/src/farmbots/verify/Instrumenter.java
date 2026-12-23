@@ -521,6 +521,9 @@ final class Instrumenter {
         while (inner instanceof ParenthesizedTree p) {
             inner = p.getExpression();
         }
+        if (inner instanceof com.sun.source.tree.LiteralTree) {
+            return; // while (true): wrapping it would make the code after the loop reachable and could break "missing return"
+        }
         int ia = start(inner);
         int ib = end(inner);
         insert(ia, 1, 2, ib - ia, "FbProbe.test(" + args + ", " + quote(source(inner)) + ", ");

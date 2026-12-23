@@ -259,9 +259,6 @@ export class SandboxRunner implements Runner {
       throw error;
     }
     const failure = (message: string): RunResponseV2 => infraError(INFRA_RUNNER, message, { engineHash: setup.engineHash, elapsedMs: elapsed() });
-    if (request.mode === "debug") {
-      return failure("Debug runs arrive in M2 step 5: the engine has no debug mode yet.");
-    }
     if (requestBytes(request) > MAX_REQUEST_BYTES) {
       return failure(`The request is over the ${MAX_REQUEST_BYTES}-byte limit.`);
     }

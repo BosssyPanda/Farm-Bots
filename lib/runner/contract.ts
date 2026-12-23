@@ -222,11 +222,8 @@ export interface RunResponseV2 {
    * (M1 step 9); until then it is absent.
    */
   readonly delta?: unknown;
-  /**
-   * The debug trace, in mode `debug` only.
-   * @unstable WIP: absent until the tracer lands (M2 step 5); the container shape is not final.
-   */
-  readonly trace?: ReadonlyArray<TraceStep>;
+  /** The step debugger's trace, in mode `debug` on a run that compiled; absent otherwise. Stable since 2026-12-23. */
+  readonly trace?: DebugTrace;
   /**
    * Autocorrect (user pick "Bossy fixes it", 2026-12-23): the small typos the engine repaired before it ran the player's
    * files, 1 to 3, in text order; present only when it repaired something, with `repaired`. Positions are 1-based
@@ -878,40 +875,49 @@ export interface RunController {
 // Debug trace (AGENTS.md §5.4)
 // ---------------------------------------------------------------------------------------------------
 
+/** What a line of the player's program did (Step by step, 2026-12-23). */
+export type TraceKind = "set" | "test" | "call" | "return" | "end" | "stop";
+
+/** A variable a line changed; `was` is left out when the variable is new. Values as Java prints them (arrays `{7, 8, 9}`, at most 60 letters). */
+export interface TraceChange {
+  readonly n: string;
+  readonly to: string;
+  readonly was?: string;
+}
+
 /**
- * One step of a debug trace: `{file, line, depth, method, changed locals, tick}` (AGENTS.md §5.4).
- * A debug run records at most 20,000 steps, 10 s and 1.5 MB; the UI labels traces "approximate".
- *
- * @unstable WIP. The statement tracer lands in M2 step 5, so no engine writes a trace yet. Until then
- * the fixtures are the spike S3 golden tables in contract handoff 1's traces/: text, not JSON, converted
- * by a labelled play adapter. Open: how a local leaving scope is shown (the golden tables print the
- * whole environment on every row), where program output between steps goes, and the final value
- * encoding.
+ * One executed line of a debug run (mode `debug`, engine Instrumenter and TraceRecorder). One step per executed line:
+ * a `for` line gives its start (`set`), then one `test` step per question; the `x++` belongs to the next question's step and
+ * shows `x` as changed. The state of all variables at a step is the sum of the `v` parts of the steps of the same call.
  */
 export interface TraceStep {
-  /** The player file of the statement, such as `Strategy.java` (`Main.java` in the golden programs). */
-  readonly file: string;
-  /** The 1-based editor line of the statement about to run; locals hold their values from before it runs. */
-  readonly line: number;
-  /**
-   * Player call depth: 1 for the entry method (Strategy.run; Main.main in the golden programs), one
-   * more for each nested player call.
-   */
-  readonly depth: number;
-  /**
-   * `Class.method` of the running frame, such as `Strategy.run` or `Main.sumTo`; constructors and
-   * static initializers are `Counter.<init>` and `Counter.<clinit>`, as in the golden tables.
-   */
-  readonly method: string;
-  /**
-   * The locals of this frame whose value changed since its previous step (all of them when the frame
-   * starts), by name, as display text in the golden-table rendering: `0`, `"A"`, `'P'`, `10L`,
-   * `int[]#2[95, 72, 40]`, `Counter#2{label="apples", count=0}`. `this` and static fields appear under
-   * their table names (`this`, `Counter.created`).
-   */
-  readonly changed: Readonly<Record<string, string>>;
-  /** The world tick at this step; 0 in the golden programs, which have no farm. */
-  readonly tick: number;
+  /** Index into the request's files. */
+  readonly f: number;
+  /** The player's own line, from 1. */
+  readonly l: number;
+  /** Depth of calls (0 = the first method). */
+  readonly d: number;
+  /** The method name. */
+  readonly m: string;
+  readonly k: TraceKind;
+  /** The variables the line changed. */
+  readonly v?: ReadonlyArray<TraceChange>;
+  /** What the farm answered on this line: the call as written and its value. */
+  readonly r?: ReadonlyArray<{ readonly q: string; readonly a: string }>;
+  /** The question of an if, for or while: as written, with the values in it, and the answer. */
+  readonly t?: { readonly q: string; readonly as: string; readonly a: boolean };
+  /** The value a `return` gives back. */
+  readonly g?: string;
+  /** The plain error line of a `stop`. */
+  readonly e?: string;
+  /** Index of the last frame of `run.frames` that has happened after this step (-1 before the first). */
+  readonly i: number;
+}
+
+/** The trace of a debug run: `more` is true when a limit cut it (20,000 steps, 10 s or 1.5 MB). */
+export interface DebugTrace {
+  readonly steps: ReadonlyArray<TraceStep>;
+  readonly more: boolean;
 }
 
 // ---------------------------------------------------------------------------------------------------
@@ -979,7 +985,9 @@ const SUBMISSION_KEYS = ["v", "mode", "objectiveId", "wrapper", "files", "save"]
 const FILE_KEYS = ["name", "content"] as const;
 const ENVELOPE_KEYS = ["v", "runId", "objectiveId", "status", "diagnostics", "run", "verdict", "meta"] as const;
 /** Autocorrect's optional reply fields (Repairer.Result.json()). */
-const REPAIR_KEYS = ["fixes", "repaired", "ask"] as const;
+const REPAIR_KEYS = ["fixes", "repaired", "ask", "trace"] as const;
+const TRACE_KINDS = ["set", "test", "call", "return", "end", "stop"] as const;
+const MAX_TRACE_STEPS = 20_000;
 const FIX_KEYS = ["file", "line", "col", "endCol", "from", "to"] as const;
 const REPAIRED_KEYS = ["name", "content"] as const;
 const ASK_KEYS = ["file", "line", "col", "endCol", "from", "options"] as const;
@@ -1679,6 +1687,55 @@ function checkRepair(envelope: Record<string, unknown>, status: string): void {
   }
 }
 
+/** The step debugger's trace: at most 20,000 steps, each with its fixed keys. */
+function checkTrace(envelope: Record<string, unknown>): void {
+  if (!hasOwn(envelope, "trace")) {
+    return;
+  }
+  const trace = record(envelope.trace, "trace", ["steps", "more"]);
+  boolean(trace.more, "trace.more");
+  const steps = array(trace.steps, "trace.steps", MAX_TRACE_STEPS);
+  steps.forEach((entry, index) => {
+    const where = `trace.steps[${index}]`;
+    const step = record(entry, where, ["f", "l", "d", "m", "k", "i"], ["v", "r", "t", "g", "e"]);
+    integer(step.f, `${where}.f`);
+    integer(step.l, `${where}.l`, 1);
+    integer(step.d, `${where}.d`);
+    string(step.m, `${where}.m`);
+    oneOf(step.k, `${where}.k`, TRACE_KINDS);
+    integer(step.i, `${where}.i`, -1);
+    if (hasOwn(step, "v")) {
+      array(step.v, `${where}.v`).forEach((change, at) => {
+        const c = record(change, `${where}.v[${at}]`, ["n", "to"], ["was"]);
+        string(c.n, `${where}.v[${at}].n`);
+        string(c.to, `${where}.v[${at}].to`);
+        if (hasOwn(c, "was")) {
+          string(c.was, `${where}.v[${at}].was`);
+        }
+      });
+    }
+    if (hasOwn(step, "r")) {
+      array(step.r, `${where}.r`).forEach((answer, at) => {
+        const x = record(answer, `${where}.r[${at}]`, ["q", "a"]);
+        string(x.q, `${where}.r[${at}].q`);
+        string(x.a, `${where}.r[${at}].a`);
+      });
+    }
+    if (hasOwn(step, "t")) {
+      const t = record(step.t, `${where}.t`, ["q", "as", "a"]);
+      string(t.q, `${where}.t.q`);
+      string(t.as, `${where}.t.as`);
+      boolean(t.a, `${where}.t.a`);
+    }
+    if (hasOwn(step, "g")) {
+      string(step.g, `${where}.g`);
+    }
+    if (hasOwn(step, "e")) {
+      string(step.e, `${where}.e`);
+    }
+  });
+}
+
 function checkEnvelope(value: unknown, request: RunRequestV2): RunResponseV2 {
   const envelope = record(value, "the envelope", ENVELOPE_KEYS, REPAIR_KEYS);
   if (envelope.v !== CONTRACT_VERSION) {
@@ -1688,6 +1745,7 @@ function checkEnvelope(value: unknown, request: RunRequestV2): RunResponseV2 {
   const objectiveId = stringOrNull(envelope.objectiveId, "objectiveId");
   const status = oneOf(envelope.status, "status", ENGINE_STATUSES);
   checkRepair(envelope, status);
+  checkTrace(envelope);
   const diagnostics = array(envelope.diagnostics, "diagnostics", MAX_DIAGNOSTICS);
   diagnostics.forEach((entry, index) => checkDiagnostic(entry, `diagnostics[${index}]`));
   const run = envelope.run === null ? null : checkRunPart(envelope.run, "run");

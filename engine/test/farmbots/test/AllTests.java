@@ -22,7 +22,7 @@ public final class AllTests {
             CaseLoaderTests.class, ShelfLedgerTests.class, ReplayFrameTests.class, CheckDslTests.class, ObjectiveSpecTests.class, HarnessTests.class,
             LoopEvidenceTests.class, PlotDataTests.class, ContentTests.class, ContentToolTests.class, StepToolTests.class, KeyToolTests.class, DrillCommandTests.class, StepTests.class, ObjectiveRunTests.class,
             DeterminismTests.class, RunnerTests.class, VisibleCallTests.class, EngineRulesTests.class, FilesTests.class, WrongTilesTests.class, FarmTests.class,
-            DesignSketchTests.class, RepairerTests.class);
+            DesignSketchTests.class, RepairerTests.class, DebugTests.class);
 
     private AllTests() {
     }

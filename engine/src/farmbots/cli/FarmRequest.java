@@ -9,7 +9,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.regex.Pattern;
 
 /**
  * What a farm request's {@code save} holds (farm mode): the player's own farm and what they have unlocked.
@@ -28,7 +27,7 @@ record FarmRequest(Plot plot, Set<String> features) {
     private static final List<String> KEYS = List.of("farm", "unlocks");
     private static final List<String> FARM_KEYS = List.of("tick", "width", "height", "tiles");
     private static final List<String> TILE_KEYS = List.of("crop", "plantedAt", "growth", "moisture");
-    private static final Pattern UNLOCK_ID = Pattern.compile("(feature|command|crop|machine):[A-Za-z0-9._-]{1,64}");
+    private static final List<String> UNLOCK_KINDS = List.of("feature:", "command:", "crop:", "machine:");
     private static final String FEATURE_PREFIX = "feature:";
 
     static FarmRequest of(Map<?, ?> save) throws RequestException {
@@ -85,12 +84,23 @@ record FarmRequest(Plot plot, Set<String> features) {
         }
         List<String> ids = new ArrayList<>();
         for (Object entry : list) {
-            if (!(entry instanceof String id) || !UNLOCK_ID.matcher(id).matches()) {
+            if (!(entry instanceof String id) || !validId(id)) {
                 throw new RequestException("save.unlocks holds an id that is not feature:, command:, crop: or machine: and a name");
             }
             ids.add(id);
         }
         return Set.copyOf(ids);
+    }
+
+    /** feature:, command:, crop: or machine: and then 1 to 64 of letters, digits, dot, underscore and hyphen. */
+    private static boolean validId(String id) {
+        for (String kind : UNLOCK_KINDS) {
+            if (id.startsWith(kind)) {
+                String name = id.substring(kind.length());
+                return name.length() >= 1 && name.length() <= 64 && name.chars().allMatch(c -> Character.isLetterOrDigit(c) && c < 128 || c == '.' || c == '_' || c == '-');
+            }
+        }
+        return false;
     }
 
     private static Crop crop(Object value, String where) throws RequestException {

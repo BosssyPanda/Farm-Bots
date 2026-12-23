@@ -1,7 +1,7 @@
 {
   "id": "manifest-match",
   "title": "Manifest Match",
-  "goal": "Compare 2 lists of labels as sets.",
+  "goal": "Compare 2 lists of labels as sets: you write onlyFirst.",
   "ib": {
     "primary": "B4.1.5",
     "subskills": ["count each different value once with a set", "find what two sets share or only one has", "test whether one set is part of another"]
@@ -17,10 +17,10 @@
   ],
   "roots": [],
   "hints": [
-    "A list may name the same label twice, but a set keeps each value once. Put each list into its own HashSet<Integer> with add, and let the set do the counting: size() gives how many different labels it holds. contains(label) asks whether a label is in the set.",
-    "shared: put first into a set, then add each label of second to a new set called both when the first set contains it, and return both.size(). either: add every label of both lists to one set. onlyFirst: add a label of first to a new set when the second set does not contain it. covers: return false as soon as a label of second is missing from the first set, and true after the loop.",
-    "public int shared(int[] first, int[] second) {\n    HashSet<Integer> firstSet = new HashSet<Integer>();\n    for (int i = 0; i < first.length; i++) {\n        firstSet.add(first[i]);\n    }\n    HashSet<Integer> both = new HashSet<Integer>();\n    for (int i = 0; i < ________; i++) {\n        if (firstSet.contains(________)) {\n            both.add(________);\n        }\n    }\n    return both.size();\n}"
+    "shared, either and covers are written for you: read shared to see how contains is used. In onlyFirst, secondSet is ready. Replace return 0; with your lines. Type first a new set called left, then a loop over first.",
+    "Make HashSet<Integer> left. Loop over first, and when !secondSet.contains(first[i]) holds, add first[i] to left. After the loop return left.size().",
+    "HashSet<Integer> left = new HashSet<Integer>();\nfor (int i = 0; i < ________.length; i++) {\n    if (!secondSet.contains(________)) {\n        left.add(________);\n    }\n}\nreturn left.________();"
   ],
-  "starter": { "fails": "shared-right" },
+  "starter": { "fails": "only-first-right" },
   "fakes": []
 }

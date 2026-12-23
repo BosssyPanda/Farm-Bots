@@ -1752,6 +1752,23 @@
 .menu-line:active { transform: translateY(2px); box-shadow: 0 2px 0 #2B1D14, inset 0 2px 0 rgba(255, 255, 255, 0.2); }
 .menu-back { justify-content: center; margin-top: 16px; background: #FFD27A; color: #2B1D14; text-shadow: none; }
 .menu-back:hover { filter: none; background: #FFE29F; }
+/* A small plank on 2 ropes beside the big one (owner picks, 2026-12-24): "Next lesson" left of Run once a challenge is passed, "Later"
+   right of "Go to my farm" under Bossy's sign. Under 1408 px the help line reaches into its place, so it hangs over the row with Tour. */
+.side-plank { --rope-h: 23px; height: 50px; padding: 0 20px; border-width: 4px; border-radius: 7px; box-shadow: 0 6px 0 #2B1D14, inset 0 3px 0 rgba(255, 255, 255, 0.2); font-size: 23px; white-space: nowrap; }
+.side-plank:active { transform: translateY(4px); box-shadow: 0 2px 0 #2B1D14, inset 0 3px 0 rgba(255, 255, 255, 0.2); }
+.side-plank::before, .side-plank::after { width: 4px; margin-bottom: 4px; }
+.side-plank::before { left: 16px; }
+.side-plank::after { right: 16px; }
+.next-plank { position: absolute; right: calc(50% + 156px); bottom: 33px; }
+@media (max-width: 1407.98px) { .next-plank { right: auto; left: 17px; bottom: 112px; } }
+.fly-row { position: absolute; left: 0; right: 0; bottom: 24px; display: flex; justify-content: center; align-items: flex-end; gap: 28px; }
+.fly-row .run { min-width: 330px; }
+.fly-row .side-plank { margin-bottom: 9px; }
+/* The planks come as Bossy arrives (his flight in takes 1.5 s). */
+@media (prefers-reduced-motion: no-preference) { .fly-row { animation: fly-row-in 260ms var(--out) 1100ms both; } }
+:global(html[data-motion='reduce']) .fly-row, .reduce .fly-row { animation: none; }
+@keyframes fly-row-in { from { opacity: 0; transform: translateY(16px); } }
+
 /* The watched values at the lit line (design.md change 3): a small paper tag at the end of the line, for example i = 1. */
 .watch-tag { flex: none; align-self: center; margin: 2px 8px 2px auto; padding: 0 7px; border: 2px solid #2B1D14; border-radius: 3px; background: #FFFDF6; font: 700 max(13px, calc(var(--code-size) * 0.85)) / 1.5 var(--mono); color: #2B1D14; white-space: nowrap; font-variant-ligatures: none; }
 

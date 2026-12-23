@@ -280,7 +280,11 @@ function useLiveEditor({ props, reduced, monaco, host, mount, input }: LiveEdito
         takeTyped(created, typed);
         live.current = created;
         // The row of code signs types into this editor the way a key does (lib/ui/signsTarget.ts).
-        registerSignsEditor({ insert: (text) => created.editor.trigger("keyboard", "type", { text }), focus: () => created.editor.focus() });
+        registerSignsEditor({
+          insert: (text) => created.editor.trigger("keyboard", "type", { text }),
+          focus: () => created.editor.focus(),
+          writable: () => !created.editor.getOption(created.monaco.editor.EditorOption.readOnly) && created.editor.getContainerDomNode().closest("[inert]") === null,
+        });
         flushSync(() => {
           setHeight(created.editor.getContentHeight());
           setReady(true);

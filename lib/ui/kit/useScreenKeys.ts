@@ -7,6 +7,7 @@
 import { useEffect } from "react";
 import { useLatestCallback } from "@/lib/ui/useLatestCallback";
 import { isTypingTarget, screenKeyAction, type ScreenKeyAction, type ScreenKeyState } from "./keys";
+import { useLettersIntoCode } from "./useLettersIntoCode";
 
 export interface ScreenKeyOptions extends ScreenKeyState {
   /** False while Run is blocked: Mod+Enter is still kept from the editor and the scene, but runs nothing. */
@@ -43,6 +44,7 @@ function handlerFor(action: PageAction, handlers: ScreenKeyHandlers): () => void
 }
 
 export function useScreenKeys(options: ScreenKeyOptions, handlers: ScreenKeyHandlers): void {
+  useLettersIntoCode();
   const onCapture = useLatestCallback((event: KeyboardEvent): void => {
     if (screenKeyAction(event, isTypingTarget(event.target), options, "capture") !== "run") return;
     event.preventDefault();

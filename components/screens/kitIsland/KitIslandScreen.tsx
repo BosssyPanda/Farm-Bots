@@ -25,6 +25,7 @@ import { useSameRuns } from "@/lib/ui/sameRuns";
 import { useHelpTick, useStuck } from "@/lib/ui/useStuck";
 import { CODE_AREA_CLASS, CodeLines, type CodeClipboardProps } from "@/components/screens/kit/CodeClipboard";
 import { islandKicker } from "@/components/screens/kit/copy";
+import styles from "@/components/screens/kit/kit.module.css";
 import { KitScreen, type KitScreenProps } from "@/components/screens/kit/KitScreen";
 import type { SkyPlateProps } from "@/components/screens/kit/Plates";
 import type { PlayerFile } from "@/fixtures/engine/first-pass/types";
@@ -34,6 +35,7 @@ import { requestCamera } from "@/lib/stores/cockpit";
 import { openChallenge, selectEditorFiles, selectLastCall, selectLastRun, selectRunPhase, setEditorFile, useSessionStore } from "@/lib/stores/session";
 import { selectMuted, selectSingleKeys, toggleMuted, useSettingsStore } from "@/lib/stores/settings";
 import { selectSkyCycle, selectSkyTime, selectSkyWeather, setCycle, setTime, setWeather, useSkyStore, type SkyTime } from "@/lib/stores/sky";
+import { cx } from "@/lib/ui/cx";
 import { codeFontFamily } from "@/lib/ui/fonts";
 import { kitBoard, type KitBoard } from "@/lib/ui/kit/board";
 import type { KitChallenge } from "@/lib/ui/kit/challenge";
@@ -576,6 +578,12 @@ export function KitIslandScreen({ island, challenges, challengeParam, kitKind, o
       <KitScreen {...screenProps({ farmMenu: island.id === "home-farm" && gate.kind === "ready" && farmIsOpen(gate.save), model, run, panels, code, sky, muted, results: stepper.open ? { ...results, open: false } : results, onNext, nextLabel, board, ladder, onLesson: over !== null ? over.show : allSteps, over, extras: resultsExtras })}>
         {stepper.button}
         {stepper.reads}
+        {/* A passed challenge always has a way on, also after its results are closed (owner pick "Next lesson, left of Run", 2026-12-24). */}
+        {passedHere && onNext !== null && !cardOpen && !stepper.open && !acting && (
+          <button type="button" className={cx(styles["menu-tag"], styles["side-plank"], styles["next-plank"])} data-kit-part="nextPlank" onClick={onNext}>
+            {nextLabel}
+          </button>
+        )}
       </KitScreen>
     </div>
   );

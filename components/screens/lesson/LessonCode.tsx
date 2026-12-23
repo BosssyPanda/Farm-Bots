@@ -3,14 +3,14 @@
  * The code on the clipboard for a lesson step: read only, with the lit line a Watch step is on, or with one text input
  * per blank for a Fill step. The kit's own code lines (CodeLines in kit/CodeClipboard.tsx) draw the same numbers and colours.
  */
-import { Fragment, useEffect, useRef, type CSSProperties, type ReactElement } from "react";
+import { Fragment, useEffect, useRef, type CSSProperties, type KeyboardEvent, type ReactElement } from "react";
 import { CODE_AREA_CLASS } from "@/components/screens/kit/CodeClipboard";
 import { blankName, KIT_COPY } from "@/components/screens/kit/copy";
 import { hang, indentOf, tokenizeLine, type Token } from "@/components/screens/kit/highlight";
 import styles from "@/components/screens/kit/kit.module.css";
 import { cx } from "@/lib/ui/cx";
 import type { LessonBlank } from "@/lib/ui/lessonSteps";
-import { splitBlanks } from "./lessonCheck";
+import { nextEmptyBlank, splitBlanks } from "./lessonCheck";
 
 const s = styles;
 
@@ -36,6 +36,10 @@ export interface LessonCodeProps {
     /** Marks the empty blanks as the thing to click (founder answer line 180). */
     readonly attention: boolean;
     readonly onChange: (index: number, value: string) => void;
+    /** Enter in the last empty blank, with every blank filled: the plank's Check (owner pick, 2026-12-24). In any other blank Enter goes to the next empty one. */
+    readonly onEnter: () => void;
+    /** The next empty blank is in another file of the step (its number, 0-based): that file's tab opens. */
+    readonly onElsewhere?: (index: number) => void;
     /** The blanks (their numbers, 1-based) whose word autocorrect just repaired: they sit on #FFD27A until the next key press. */
     readonly fixed?: readonly number[];
     /** How many blanks the step's earlier files hold: this file's blanks count on from there (a Fill can have blanks in 2 files). */
@@ -59,6 +63,18 @@ export function LessonCode({ fileName, code, litLine, watchTag = null, blanks, t
   useEffect(() => {
     if (typing) area.current?.querySelector<HTMLInputElement>("input")?.focus();
   }, [code, typing]);
+  const onBlankKey = (event: KeyboardEvent<HTMLInputElement>, at: number): void => {
+    if (blanks === null || blanks.locked || event.key !== "Enter" || event.shiftKey || event.altKey || event.ctrlKey || event.metaKey || event.nativeEvent.isComposing) return;
+    event.preventDefault();
+    const next = nextEmptyBlank(blanks.values, at);
+    if (next === null) {
+      if ((blanks.values[at] ?? "").trim() !== "") blanks.onEnter();
+      return;
+    }
+    const field = area.current?.querySelectorAll<HTMLInputElement>("input")[next - (blanks.base ?? 0)];
+    if (field !== undefined) field.focus();
+    else blanks.onElsewhere?.(next);
+  };
   return (
     <div ref={area} className={cx(CODE_AREA_CLASS, s["lesson-code"])} data-kit="code-wrap" role="region" aria-label={fileName} tabIndex={blanks === null ? 0 : undefined}>
       <ol className={s.code} role="list" aria-label={`${KIT_COPY.codeLines}, ${rows.length} lines`}>
@@ -98,6 +114,7 @@ export function LessonCode({ fileName, code, litLine, watchTag = null, blanks, t
                     readOnly={blanks.locked}
                     value={blanks.values[at] ?? ""}
                     onChange={(event) => blanks.onChange(at, event.target.value)}
+                    onKeyDown={(event) => onBlankKey(event, at)}
                   />
                 );
               })}

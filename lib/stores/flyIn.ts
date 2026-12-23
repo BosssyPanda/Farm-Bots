@@ -11,6 +11,8 @@ export interface FlySign {
   readonly also: ReadonlyArray<string>;
   /** What the large thing is: the real model on the field stands in a light (a crop id, a machine id), or null (the farm, a field, a title). */
   readonly model: { readonly kind: "crop" | "machine"; readonly id: string } | null;
+  /** The news is about the player's farm (the farm itself, a crop, a machine, a bigger field): the sign comes with the way there. Not for a title alone. */
+  readonly toFarm?: boolean;
 }
 
 export type FlyPhase = "in" | "out";

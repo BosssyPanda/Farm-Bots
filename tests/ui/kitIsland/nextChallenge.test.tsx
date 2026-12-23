@@ -114,6 +114,24 @@ describe("Next challenge opens the island's next challenge in place", () => {
     expect(document.querySelector('[data-kit-island="home-farm"]')).toBe(screenRoot);
   });
 
+  it("a passed challenge keeps a way on beside Run once its results are closed (owner pick 2026-12-24)", async () => {
+    const next = challengeIn(DEV, "store-the-reading");
+    markOwnCardShown(next.id);
+    renderWithKit(await DevIslandPage(page({})));
+    const beside = (): HTMLElement | null => document.querySelector('[data-kit-part="nextPlank"]');
+    expect(beside()).toBeNull();
+    await passOnFixtureKit();
+    // The results paper has the button itself.
+    expect(beside()).toBeNull();
+    fireEvent.click(within(resultsCard()).getByRole("button", { name: KIT_COPY.close }));
+    expect(beside()).toHaveTextContent(NEXT);
+    fireEvent.click(beside()!);
+    expect(goalSign(next)).toHaveFocus();
+    expect(window.location.search).toBe("?challenge=store-the-reading");
+    // The next one is not passed yet: no way past it.
+    expect(beside()).toBeNull();
+  });
+
   it("shows this session's edits when the player was on the next challenge before", async () => {
     const next = challengeIn(DEV, "store-the-reading");
     const edited = `${editableStarter(next)}// mine\n`;

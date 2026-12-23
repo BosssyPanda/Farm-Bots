@@ -746,7 +746,7 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
     fileTabs: step.files.length > 1 ? { tabs: step.files.map((file) => ({ name: file.name, readOnly: lockedFile(file.name) })), active: openName, onSelect: (name) => setChosenTab({ stepId: step.id, name }) } : null,
     editor:
       server !== null && onMain ? (
-        <LessonEdit step={step} text={serverStep.text} onText={serverStep.setText} locked={serverStep.running || serverStep.solved} markedLine={serverStep.markedLine} diagnostics={serverStep.diagnostics} attention={!serverStep.ran && !serverStep.solved} />
+        <LessonEdit step={step} text={serverStep.text} onText={serverStep.setText} locked={serverStep.running || serverStep.solved} markedLine={serverStep.markedLine} diagnostics={serverStep.diagnostics} attention={!serverStep.ran && !serverStep.solved} onEnter={onPlank} />
       ) : (
       <LessonCode
         key={openName}
@@ -765,6 +765,16 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
                 attention: !active.solved,
                 onChange: (i, value) => patch({ values: active.values.map((v, k) => (k === i ? value : v)), states: active.states.map((s, k) => (k === i ? "open" : s)), fixes: [], ask: null }),
                 fixed: active.fixes.map((fix) => fix.line),
+                onEnter: onPlank,
+                onElsewhere: (at) => {
+                  let left = at;
+                  const holds = step.files.find((file) => {
+                    const own = blanksIn(file.code);
+                    left -= own;
+                    return left < 0;
+                  });
+                  if (holds !== undefined) setChosenTab({ stepId: step.id, name: holds.name });
+                },
               }
             : null
         }

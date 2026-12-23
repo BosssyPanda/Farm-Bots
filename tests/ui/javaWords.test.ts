@@ -58,6 +58,15 @@ describe("what a player knows", () => {
   });
 });
 
+describe("the order the game teaches", () => {
+  it("gives drone.moveEast, drone.plant and Crop to the first lesson (B2.3.1), not to a later syllabus number", () => {
+    const { known } = wordsFor(doneStep(base(), "B2.3.1/watch"));
+    const names = known.map((w) => w.word);
+    expect(names).toEqual(expect.arrayContaining(["drone.moveEast", "drone.plant", "Crop"]));
+    expect(known.every((w) => w.topic === "B2.3.1")).toBe(true);
+  });
+});
+
 describe("search", () => {
   it("finds a word by its name, its line and plain English", () => {
     const all = allWords();

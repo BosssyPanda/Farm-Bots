@@ -14,7 +14,9 @@ import lighthouse from "./cards/signal-lighthouse.json";
 import market from "./cards/market-town.json";
 import observatory from "./cards/observatory.json";
 import windmill from "./cards/windmill-works.json";
+import { catalogRegistry } from "@/lib/game/catalogRegistry";
 import type { Save } from "@/lib/save/types";
+import { catalogIslandOrder } from "./catalog";
 
 export type WordGroup = "bossy" | "values" | "operators" | "text" | "decisions" | "loops" | "methods" | "lists" | "classes" | "databases" | "tables";
 
@@ -61,7 +63,30 @@ interface Card {
 
 /** The cards in curriculum order: the islands in order, each island's own order. */
 const ISLAND_FILES: ReadonlyArray<readonly [string, unknown]> = [["home-farm", home], ["market-town", market], ["clockwork-workshop", clockwork], ["harbor-warehouse", harbor], ["archive-tower", archive], ["signal-lighthouse", lighthouse], ["windmill-works", windmill], ["hedge-maze", hedge], ["observatory", observatory]];
-const CARDS: ReadonlyArray<Card> = ISLAND_FILES.flatMap(([island, file]) => (file as ReadonlyArray<Card>).filter((card) => card.topic !== undefined).map((card) => ({ ...card, island })));
+const ALL_CARDS: ReadonlyArray<Card> = ISLAND_FILES.flatMap(([island, file]) => (file as ReadonlyArray<Card>).filter((card) => card.topic !== undefined).map((card) => ({ ...card, island })));
+
+/**
+ * The cards in the order the GAME teaches them (not the syllabus numbers): the islands in order, on each island the concepts of its gate
+ * challenges in the order the walk takes them (catalogRegistry.gateConceptsOf), then any other card of the island in its own order.
+ */
+function teachingOrder(): ReadonlyArray<Card> {
+  const out: Card[] = [];
+  for (const island of catalogIslandOrder()) {
+    const own = ALL_CARDS.filter((card) => card.island === island);
+    const walk = catalogRegistry.gateConceptsOf.get(island) ?? [];
+    const seen = new Set<string>();
+    for (const code of walk) {
+      const card = own.find((c) => c.topic === code);
+      if (card !== undefined && !seen.has(code)) {
+        out.push(card);
+        seen.add(code);
+      }
+    }
+    for (const card of own) if (!seen.has(card.topic ?? "")) out.push(card);
+  }
+  return out;
+}
+const CARDS: ReadonlyArray<Card> = teachingOrder();
 
 /** word, how to find it in a program, group, line, plain-English search words, and (optionally) the topic that teaches it. */
 type Spec = readonly [word: string, find: string, group: WordGroup, line: string, plain: string, topic?: string];

@@ -16,6 +16,7 @@
  * editor's own input, is its tab stop. The run note's line (markedLine) gets the static view's mark: a 4 px
  * red bar in the margin and a bold red number (kitEditor.module.css).
  */
+import { followCaret } from "./followCaret";
 import { insertInField, inView, registerSignsEditor } from "@/lib/ui/signsTarget";
 import type { IDisposable, ISelection, editor } from "monaco-editor";
 import {
@@ -204,6 +205,7 @@ function createLiveEditor(
   const subscriptions: readonly IDisposable[] = [
     model.onDidChangeContent(() => listeners.onContent()),
     created.onDidContentSizeChange((event) => listeners.onHeight(event.contentHeight)),
+    followCaret(created),
     suggestWhenLoaded(monaco, language === "sql" ? KIT_SQL_LANGUAGE_ID : KIT_JAVA_LANGUAGE_ID, model, getSource),
   ];
   const dispose = (): void => {

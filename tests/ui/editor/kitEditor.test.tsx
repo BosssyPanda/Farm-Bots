@@ -38,6 +38,7 @@ interface FakeEditor {
   decorations: readonly unknown[];
   createDecorationsCollection(): { set(decorations: readonly unknown[]): void; clear(): void };
   onDidContentSizeChange(listener: (event: { contentHeight: number }) => void): { dispose(): void };
+  onDidChangeCursorPosition(listener: () => void): { dispose(): void };
   getContentHeight(): number;
   updateOptions(patch: Record<string, unknown>): void;
   focus(): void;
@@ -112,6 +113,7 @@ function fakeMonaco() {
         },
       }),
       onDidContentSizeChange: () => ({ dispose: () => undefined }),
+      onDidChangeCursorPosition: () => ({ dispose: () => undefined }),
       getContentHeight: () => model.getValue().split("\n").length * LINE_HEIGHT,
       updateOptions: (patch) => Object.assign(editor.options, patch),
       focus: () => input.focus(),

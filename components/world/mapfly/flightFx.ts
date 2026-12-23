@@ -90,6 +90,9 @@ const UPV = new Vector3();
 const AXIS_Y = new Vector3(0, 1, 0);
 
 const GOLD_GLOW = new Color(1.0, 0.82, 0.5);
+const WHITE = new Color(1, 1, 1);
+/** How far the clouds' own glow (the hour's horizon colour) is lightened toward white, so the shaded faces read as soft light grey or pink, never brown. */
+const SOFT_UNDERSIDE = 0.55;
 
 export function createFlightFx(seed = 4242): FlightFx {
   const rnd = mulberry32(seed);
@@ -150,7 +153,7 @@ export function createFlightFx(seed = 4242): FlightFx {
   }
 
   // ---- the few very big clouds that pass close to the camera, with their own light and shadow sides
-  const giantMaterial = new MeshLambertMaterial({ color: 0xffffff, emissive: new Color(0x2a2118) });
+  const giantMaterial = new MeshLambertMaterial({ color: 0xffffff, emissive: new Color(0x4a4650) });
   const giantMesh = new InstancedMesh(unit, giantMaterial, GIANTS * BOXES_PER_CLUSTER);
   giantMesh.frustumCulled = false;
   giantMesh.userData.noPick = true;
@@ -305,7 +308,7 @@ export function createFlightFx(seed = 4242): FlightFx {
       }
       giant.forEach((c, i) => writeGiant(i, c, stretch, state.size));
       giantMesh.instanceMatrix.needsUpdate = true;
-      giantMaterial.emissive.copy(state.skyHorizon).multiplyScalar(0.42);
+      giantMaterial.emissive.copy(state.skyHorizon).lerp(WHITE, SOFT_UNDERSIDE).multiplyScalar(0.5);
       skySphere.position.copy(state.camera.pos);
       skyMaterial.uniforms.uTop.value.copy(state.skyTop);
       skyMaterial.uniforms.uHorizon.value.copy(state.skyHorizon);
@@ -362,7 +365,7 @@ export function createFlightFx(seed = 4242): FlightFx {
 
       shell.position.copy(state.camera.pos);
       shellMaterial.color.copy(state.coverColor);
-      cloudMaterial.emissive.copy(state.skyHorizon).multiplyScalar(state.giants ? 0.5 : 0.9);
+      cloudMaterial.emissive.copy(state.skyHorizon).lerp(WHITE, SOFT_UNDERSIDE).multiplyScalar(state.giants ? 0.55 : 0.95);
       shellMaterial.opacity = clamp(state.cover, 0, 1);
       shell.visible = state.cover > 0.005;
     },

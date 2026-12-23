@@ -137,6 +137,11 @@ describe("what the reviewers found (23 Dec): plain stop lines, true words, varia
     expect(sentenceAt([call], 0, "drone.harvest();")).toBe("Line 2: Bossy tries to harvest here.");
     expect(sentenceAt([{ ...call, r: [{ q: "drone.harvest()", a: "NONE" }] }], 0, "Crop c = drone.harvest();")).toBe("Line 2: There was nothing to harvest.");
   });
+  it("rest and water on the farm have their own words", () => {
+    const call: DebugStep = { f: 0, l: 7, d: 0, m: "run", k: "call", i: 2 };
+    expect(sentenceAt([call], 0, "drone.rest();")).toBe("Line 7: Bossy waits a moment.");
+    expect(sentenceAt([call], 0, "drone.water();")).toBe("Line 7: Bossy waters the tile.");
+  });
   it("a false if with an else after it says so", () => {
     const source = ["int x = 1;", "if (x > 5) {", "    x = 0;", "} else {", "    x = 2;", "}"];
     const test: DebugStep = { f: 0, l: 2, d: 0, m: "run", k: "test", t: { q: "x > 5", as: "1 > 5", a: false }, i: 0 };

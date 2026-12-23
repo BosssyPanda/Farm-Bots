@@ -4,7 +4,8 @@
  * speech sign, the yellow Bossy tab, the dots and a small Skip. Next and Start are the Run plank's words (INTRO_COPY), so the
  * sheet carries no button of its own but Skip.
  */
-import type { ReactElement } from "react";
+import { useEffect, type ReactElement } from "react";
+import { playBossyVoice } from "@/lib/audio/bossyVoice";
 import { INTRO_COPY } from "@/lib/ui/islandIntro";
 import styles from "./explain.module.css";
 
@@ -16,6 +17,10 @@ export interface GreetingSheetProps {
 }
 
 export function GreetingSheet({ lines, index, onSkip }: GreetingSheetProps): ReactElement {
+  // Bossy says hello in his own voice when the greeting opens (silent until the player's first press or key, and while muted).
+  useEffect(() => {
+    playBossyVoice("hello");
+  }, []);
   return (
     <div className={styles.greet} data-explain="greeting" role="group" aria-label={INTRO_COPY.speaker}>
       <p className={styles.speaker}>{INTRO_COPY.speaker}</p>

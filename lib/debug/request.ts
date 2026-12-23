@@ -7,7 +7,7 @@
  */
 import { runNote } from "@/lib/client/runNote";
 import { RUN_ENDPOINT } from "@/lib/client/runController";
-import { parseRunReply, type RunSubmissionV2 } from "@/lib/runner/contract";
+import { parseRunReply, type RunResponseV2, type RunSubmissionV2 } from "@/lib/runner/contract";
 import { parseTrace, type DebugTrace } from "./trace";
 
 /** DRAFT words: the server could not be reached; the same sentence the run uses for a lost connection. */
@@ -15,7 +15,8 @@ export const NO_CONNECTION_LINE = "The game could not reach the server. Check yo
 /** DRAFT words: the server answered but sent no steps. */
 export const NO_STEPS_LINE = "Step by step could not follow this run. Press Run, then try again.";
 
-export type DebugOutcome = { readonly ok: true; readonly trace: DebugTrace } | { readonly ok: false; readonly line: string };
+/** `reply` is the whole reply when the contract accepts it (the frames and the start the field is built from), else null: the steps still show. */
+export type DebugOutcome = { readonly ok: true; readonly trace: DebugTrace; readonly reply: RunResponseV2 | null } | { readonly ok: false; readonly line: string };
 
 export type DebugTransport = (url: string, init: { method: "POST"; headers: Record<string, string>; body: string; signal?: AbortSignal }) => Promise<Response>;
 
@@ -42,8 +43,8 @@ export async function requestDebugTrace(last: RunSubmissionV2, transport: DebugT
     raw = null;
   }
   const trace = typeof raw === "object" && raw !== null ? parseTrace((raw as { trace?: unknown }).trace) : null;
-  if (trace !== null) return { ok: true, trace };
   const parsed = parseRunReply(status, text, submission);
+  if (trace !== null) return { ok: true, trace, reply: parsed.ok ? parsed.value : null };
   if (!parsed.ok) return { ok: false, line: NO_STEPS_LINE };
   const note = runNote(parsed.value, { explainHiddenTests: false, files: submission.files });
   return { ok: false, line: note.kind === "not-yet" ? note.line : NO_STEPS_LINE };

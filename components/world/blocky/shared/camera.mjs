@@ -50,6 +50,8 @@ const HOME_POSES = {
   // The shop's placing view: nearer, looking down, the island about 85% of the window's width (the free width, so no paper beside it).
   place: { tx: 0.15, ty: 2, tz: 0.6, distance: 30, azimuth: 14 * DEG, elevation: 42 * DEG, span: 56 },
   wide: { tx: 0, ty: 0, tz: 0, distance: 120, azimuth: 15 * DEG, elevation: 22 * DEG, span: 48 },
+  // the whole island close, as the map's view (picture tool for the fly-in moment)
+  flyin: { tx: 0.8, ty: 0.6, tz: 2.2, distance: 60, azimuth: 22 * DEG, elevation: 26 * DEG, span: 31 },
   // the player's own farm (picture tool poses): the lesson view pulled back, steep, and one close pose per machine
   farm1: { tx: 0, ty: 0.2, tz: 4.7, distance: 20, azimuth: 5 * DEG, elevation: 55 * DEG, span: 15.6 },
   farm3: { tx: 0, ty: 0, tz: 5, distance: 20, azimuth: 0, elevation: 68 * DEG, span: 16 },

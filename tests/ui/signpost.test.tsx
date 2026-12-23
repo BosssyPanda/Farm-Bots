@@ -42,6 +42,11 @@ describe("the boards of the signpost", () => {
     expect(openPlaces(save).map((place) => place.name)).toEqual(["My farm", "Skill map"]);
   });
 
+  it("the Java words come with the third passed challenge", () => {
+    save = passed(passed(passed(save, "first-sprout"), "store-the-reading"), "split-the-harvest");
+    expect(openPlaces(save).map((place) => place.name)).toEqual(["My farm", "Skill map", "Java words"]);
+  });
+
   it("the shop stays on the post when every coin is spent", () => {
     save = { ...earned(save, 25), coins: { ...earned(save, 25).coins, count: 0 } };
     expect(openPlaces(save).map((place) => place.id)).toEqual(["shop"]);

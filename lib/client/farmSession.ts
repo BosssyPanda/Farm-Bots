@@ -42,6 +42,11 @@ export interface FarmState {
   readonly failed: RunResponseV2 | null;
   /** The reply of the run that just came in (ok or not), so the screen can show autocorrect's repairs and question once; null before the first run. */
   readonly response: RunResponseV2 | null;
+  /**
+   * The request of the run just played (the field BEFORE it, the repaired program), kept after the run is written so that Step by step
+   * can ask for a look back at that very run: a debug request with this save. null before a played run and while one is under way.
+   */
+  readonly sent: ReturnType<typeof farmSubmission> | null;
 }
 
 export interface FarmSessionDeps {
@@ -64,7 +69,7 @@ export interface FarmSession {
 
 const REFUSED = { kind: "not-yet", reason: "server-error", line: "The farm could not take this run. Your field is as it was.", file: null, codeLine: null } as RunNote;
 
-const IDLE: FarmState = { phase: "idle", play: null, pending: null, crops: 0, last: null, lastCrops: 0, note: null, failed: null, response: null };
+const IDLE: FarmState = { phase: "idle", play: null, pending: null, crops: 0, last: null, lastCrops: 0, note: null, failed: null, response: null, sent: null };
 
 /** The number the next run of the day will have (a new day starts again at 1). */
 export function nextRunNumber(save: Save, now: number, offsetMinutes: number): number {
@@ -74,7 +79,7 @@ export function nextRunNumber(save: Save, now: number, offsetMinutes: number): n
 export function createFarmSession(deps: FarmSessionDeps): FarmSession {
   let state: FarmState = IDLE;
   const listeners = new Set<() => void>();
-  let waiting: { readonly response: RunResponseV2; readonly program: SavedCode; readonly startTick: number } | null = null;
+  let waiting: { readonly response: RunResponseV2; readonly program: SavedCode; readonly startTick: number; readonly sent: ReturnType<typeof farmSubmission> } | null = null;
   const set = (next: FarmState): void => {
     state = next;
     for (const listener of [...listeners]) listener();
@@ -104,7 +109,7 @@ export function createFarmSession(deps: FarmSessionDeps): FarmSession {
     let outcome: FarmRunOutcome | null = null;
     deps.saveStore.update(farmRunAction(job.response, job.program, deps.now(), deps.offsetMinutes(), job.startTick, (written) => (outcome = written)));
     // No outcome here: another tab ran the farm on during the show, so this run is refused and says so.
-    set({ ...IDLE, last: outcome, lastCrops: state.crops, note: outcome === null ? REFUSED : null, response: state.response });
+    set({ ...IDLE, last: outcome, lastCrops: state.crops, note: outcome === null ? REFUSED : null, response: state.response, sent: outcome === null ? null : job.sent });
   };
 
   return {
@@ -117,7 +122,8 @@ export function createFarmSession(deps: FarmSessionDeps): FarmSession {
       const save = deps.saveStore.getSnapshot().save;
       if (state.phase !== "idle" || save === null) return false;
       set({ ...IDLE, phase: "running", last: state.last, lastCrops: state.lastCrops });
-      const response = await reach(farmSubmission(save, typed));
+      const submission = farmSubmission(save, typed);
+      const response = await reach(submission);
       // The text kept is the repaired text when autocorrect repaired it: the player sees that text.
       const { repaired } = response;
       const program: SavedCode = repaired === undefined ? typed : { ...typed, files: typed.files.map((file) => ({ ...file, content: repaired.find((fixed) => fixed.name === file.name)?.content ?? file.content })) };
@@ -131,8 +137,10 @@ export function createFarmSession(deps: FarmSessionDeps): FarmSession {
         set({ ...IDLE, last: state.last, lastCrops: state.lastCrops, note, failed: response, response });
         return true;
       }
-      waiting = { response, program, startTick: save.farm.tick };
-      set({ phase: "playing", play, pending: written.value.outcome, crops: response.run?.farm?.harvests.length ?? 0, last: null, lastCrops: 0, note: null, failed: null, response });
+      // Step by step asks about this very run: the same save (the field before it) and the text that ran.
+      const sent = { ...submission, files: program.files };
+      waiting = { response, program, startTick: save.farm.tick, sent };
+      set({ phase: "playing", play, pending: written.value.outcome, crops: response.run?.farm?.harvests.length ?? 0, last: null, lastCrops: 0, note: null, failed: null, response, sent: null });
       return true;
     },
     finish: commit,

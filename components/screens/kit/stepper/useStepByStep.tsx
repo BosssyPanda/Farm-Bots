@@ -11,7 +11,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, type ReactElem
 import type { CodeClipboardProps } from "@/components/screens/kit/CodeClipboard";
 import { KIT_COPY } from "@/components/screens/kit/copy";
 import type { DebugTransport } from "@/lib/debug/request";
-import { beginStepByStep, closeStepByStep, goToStep, setStepPlaying, stepBy, useStepStore } from "@/lib/stores/stepByStep";
+import { beginStepByStep, closeStepByStep, goToStep, setStepPlaying, stepBy, useStepStore, type StepHost } from "@/lib/stores/stepByStep";
 import { requestCamera } from "@/lib/stores/cockpit";
 import { usePageRunState } from "@/lib/ui/loop";
 import type { RunSubmissionV2 } from "@/lib/ui/runTypes";
@@ -86,10 +86,11 @@ export interface StepByStepParts {
 }
 
 /**
+ * `where`: where the field shows each step (the player's own farm builds its own; default: the page's replay).
  * `last`: the submission of the run before (null: no run yet, so no button). `away`: Run's dock is away (the results sheet is
  * open), so the button goes with it.
  */
-export function useStepByStep(last: RunSubmissionV2 | null, away: boolean): StepByStepParts {
+export function useStepByStep(last: RunSubmissionV2 | null, away: boolean, where?: StepHost): StepByStepParts {
   const phase = useStepStore((state) => state.phase);
   const slow = useStepStore((state) => state.slow);
   const note = useStepStore((state) => state.note);
@@ -109,8 +110,8 @@ export function useStepByStep(last: RunSubmissionV2 | null, away: boolean): Step
   }, [phase]);
   const press = useCallback((): void => {
     if (last === null || phase === "loading") return;
-    void beginStepByStep(last, transport);
-  }, [last, phase]);
+    void beginStepByStep(last, transport, where);
+  }, [last, phase, where]);
   const warm = useCallback((): void => {
     void loadPaper();
   }, []);

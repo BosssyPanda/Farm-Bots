@@ -4,6 +4,7 @@
  * Bossy's loop-the-loop and cheer, where he stands. Reduced motion: no fireworks and no loop; the pull-back cuts
  * (camera.mjs) and Bossy cheers in place. A new run cancels a loop still waiting and lowers his arms.
  */
+import { playBossyVoice } from "@/lib/audio/bossyVoice";
 import type { Bossy } from "@/components/world/blocky/bossy.mjs";
 import type { Rig } from "@/components/world/blocky/shared/camera.mjs";
 import type { Cancelable, Emitter, Timeline } from "@/components/world/blocky/shared/util.mjs";
@@ -51,9 +52,11 @@ export function createVictory({ bus, timeline, bossy, rig }: VictoryParts): Vict
       if (reduced) {
         rig.pullBackWin();
         cheer();
+        playBossyVoice("win"); // reduced motion does not change the voice
         return;
       }
       bus.emit("run:win", {});
+      playBossyVoice("win");
       pending = timeline.at(VICTORY.delaySeconds, () => {
         pending = null;
         bossy.victoryLoop(VICTORY.loopSeconds, VICTORY.loopRadius, cheer);

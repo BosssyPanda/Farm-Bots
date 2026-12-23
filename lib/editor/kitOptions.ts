@@ -4,11 +4,12 @@
  * code size on its lines (kit.module.css --code-size and --lh, read from the page by readCodeMetrics, so the founder's
  * one set of numbers, the window width and the Settings text size reach the editor), the line numbers in a 4-digit
  * column and the code starting at --code-left (the rest of the gutter is the gap), no padding of its own (it sits in the code area, which pads 10 px top and
- * bottom), no lit line, no minimap, rulers, guides or visible scrollbars. Suggestions stay quiet until the
- * game's own completion provider exists.
+ * bottom), no lit line, no minimap, rulers, guides or visible scrollbars. Suggestions stay quiet unless the screen
+ * gives the editor a source (suggest: lib/editor/kitSuggest.ts).
  */
 import type { editor } from "monaco-editor";
 import { KIT_JAVA_LANGUAGE_ID } from "./kitJava";
+import { suggestOptions } from "./kitSuggest";
 import { KIT_THEME_NAME } from "./kitTheme";
 
 export const KIT_CODE_METRICS = Object.freeze({
@@ -63,6 +64,8 @@ export interface KitEditorOptionInput {
   readonly reduced: boolean;
   /** The code's type from readCodeMetrics; omitted, the defaults of KIT_CODE_METRICS. */
   readonly metrics?: CodeMetrics;
+  /** The suggestion list is on for this editor (the screen gave it a source): it opens while typing (lib/editor/kitSuggest.ts). */
+  readonly suggest?: boolean;
 }
 
 /** Monaco's number column: lineNumbersMinChars digits, rounded to whole pixels as Monaco rounds them. */
@@ -121,6 +124,7 @@ export function kitEditorOptions(input: KitEditorOptionInput): editor.IStandalon
   return {
     ...layoutOptions(input.metrics ?? KIT_CODE_METRICS),
     ...QUIET_OPTIONS,
+    ...(input.suggest === true ? suggestOptions((input.metrics ?? KIT_CODE_METRICS).fontSizePx) : {}),
     theme: KIT_THEME_NAME,
     language: KIT_JAVA_LANGUAGE_ID,
     fontFamily: input.fontFamily,

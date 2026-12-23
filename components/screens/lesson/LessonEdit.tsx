@@ -18,6 +18,7 @@ import { hang, tokenizeLine } from "@/components/screens/kit/highlight";
 import styles from "@/components/screens/kit/kit.module.css";
 import { KIT_ISLAND_COPY } from "@/components/screens/kitIsland/copy";
 import { KitEditor, onTypeAheadKey } from "@/lib/editor/KitEditor";
+import { useSuggestSource } from "@/lib/editor/useSuggestSource";
 import marks from "@/lib/editor/kitEditor.module.css";
 import { cx } from "@/lib/ui/cx";
 import { codeFontFamily } from "@/lib/ui/fonts";
@@ -202,6 +203,7 @@ function WriteCode({ step, text, onText, locked, markedLine, attention }: Lesson
 export function LessonEdit(props: LessonEditProps): ReactElement {
   const { step, text, onText, locked, markedLine, diagnostics } = props;
   const { region } = requiredServer(step);
+  const suggestSource = useSuggestSource({ taskId: step.id, given: step.files.map((file) => file.code) });
   const shownFix = useFixStore((state) => state.shown);
   const fixMarks = fixesStanding(shownFix, step.id, step.fileName, text);
   if (region.kind === "all") {
@@ -219,6 +221,7 @@ export function LessonEdit(props: LessonEditProps): ReactElement {
         markedLine={markedLine}
         fixMarks={fixMarks}
         documentKey={step.id}
+        suggest={suggestSource}
       />
     );
   }

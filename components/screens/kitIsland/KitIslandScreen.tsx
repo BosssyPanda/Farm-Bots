@@ -21,8 +21,6 @@ import type { SuggestSource } from "@/lib/editor/suggest";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from "react";
 import { useFlyIn } from "@/lib/stores/flyIn";
 import { useWords } from "@/lib/stores/words";
-import { unlockSolution } from "@/lib/game/progress";
-import { act as saveAct } from "@/lib/ui/run/runKit";
 import { useHelpTick, useStuck } from "@/lib/ui/useStuck";
 import { CODE_AREA_CLASS, CodeLines, type CodeClipboardProps } from "@/components/screens/kit/CodeClipboard";
 import { islandKicker } from "@/components/screens/kit/copy";
@@ -541,8 +539,9 @@ export function KitIslandScreen({ island, challenges, challengeParam, kitKind, o
   const { openHint } = panels;
   const { next: nextHint } = ladder;
   const unlockQuietly = (): void => {
+    if (unlocked) return;
     const kit = getKit();
-    if (!unlocked) saveAct(kit.saveStore, (save) => unlockSolution(save, kit.registry, objective.id, Date.now()));
+    void import("@/lib/ui/run/unlockNow").then(({ unlockNow }) => unlockNow(kit, objective.id));
   };
   useStuck({
     taskKey: objective.id,

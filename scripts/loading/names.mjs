@@ -1,17 +1,19 @@
 // node scripts/loading/names.mjs <webshot binary> <base url>
-// Draws the 9 island names for the loading page's sign with the game's own Fredoka (the font the open page has loaded), sharp at 2x:
+// Draws the 9 island names for the loading page's sign with the game's own Fredoka (lib/ui/font-files, loaded into the page as a FontFace), sharp at 2x:
 // public/loading/<island>/name.webp. Needs a running game (production build or dev server) and ImageMagick.
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const [webshot, base] = process.argv.slice(2);
 const NAMES = { "home-farm": "Home Farm", "market-town": "Market Town", "clockwork-workshop": "Clockwork Workshop", "harbor-warehouse": "Harbor Warehouse", "archive-tower": "Archive Tower", "signal-lighthouse": "Signal Lighthouse", "windmill-works": "Windmill Works", "hedge-maze": "Hedge Maze", observatory: "Observatory" };
+const font = readFileSync(join("lib", "ui", "font-files", "fredoka-latin.woff2")).toString("base64");
 const js = `
-const faces = [...document.fonts].filter((f) => /redoka/i.test(f.family) && f.status === 'loaded');
-const family = faces.length ? faces[0].family : null;
-if (!family) return 'NOFONT ' + [...document.fonts].map((f) => f.family + ':' + f.status).join(',');
+const bytes = Uint8Array.from(atob('${font}'), (c) => c.charCodeAt(0));
+const face = new FontFace('FbName', bytes.buffer, { weight: '300 700' });
+await face.load(); document.fonts.add(face);
+const family = 'FbName';
 const out = {};
 for (const [id, name] of Object.entries(${JSON.stringify(NAMES)})) {
   const c = document.createElement('canvas'); const x = c.getContext('2d');

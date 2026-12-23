@@ -111,6 +111,16 @@ const byCode: Rule = ({ n, line, text, all, files }, codes, { code, message }) =
       const method = methodAt(all, n);
       return method !== null && method.type !== "void" && /[=!<>]=|[<>+\-*/%]/.test(line) && !/[^=!<>]=[^=]/.test(line) ? say("giveBack", { n }) : null;
     }
+    case "compiler.err.empty.char.lit":
+    case "compiler.err.unclosed.char.lit":
+      if (text.includes("'''")) return say("quoteChar", { n });
+      return /'[^'\n]{2,}'/.test(text) ? say("singleText", { n }) : null;
+    case "compiler.err.unreachable.stmt": {
+      const rows = all.split("\n");
+      let above = n - 1;
+      while (above > 0 && rows[above - 1].trim() === "") above -= 1;
+      return above > 0 && /^return\b/.test(rows[above - 1].trim()) ? say("afterReturn", { n, made: above }) : null;
+    }
     case "compiler.err.missing.ret.stmt": {
       const method = methodsIn(all).find((each) => each.last === n);
       return method !== undefined && /\breturn\b/.test(method.body) ? say("someReturn", { n }) : null;

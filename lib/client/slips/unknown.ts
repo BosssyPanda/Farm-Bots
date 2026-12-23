@@ -43,6 +43,7 @@ const INSTEAD: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   HashSet: { length: "{o}.size()", count: "{o}.size()", has: "{o}.contains({a})", get: "{o}.contains({a})", push: "{o}.add({a})" },
   HashMap: { length: "{o}.size()", count: "{o}.size()", has: "{o}.containsKey({a})", contains: "{o}.containsKey({a})" },
   String: { size: "{o}.length()", count: "{o}.length()", get: "{o}.charAt({a})" },
+  StringBuilder: { add: "{o}.append({a})", push: "{o}.append({a})", size: "{o}.length()", count: "{o}.length()" },
   PrintStream: { printline: "System.out.println({a})", printLine: "System.out.println({a})", write: "System.out.println({a})", log: "System.out.println({a})" },
 };
 
@@ -114,7 +115,7 @@ export function nearName({ n, all }: Place, name: string): string | null {
   const seen = new Set(madeIn(all).filter((made) => made.field || (made.line <= n && n <= made.until)).map((made) => made.name));
   // Seed for seed is a matter of capital letters (runNote.ts).
   if ([...seen].some((made) => made.toLowerCase() === name.toLowerCase())) return null;
-  const near = [...seen].filter((made) => made !== name && ((made.length > 1 && (made.startsWith(name) || name.startsWith(made))) || (name.length > 3 && editDistance(name, made) <= (name.length > 5 ? 2 : 1))));
+  const near = [...seen].filter((made) => made !== name && ((made.length > 1 && (made.startsWith(name) || name.startsWith(made))) || (name.length > 2 && made.toLowerCase().endsWith(name.toLowerCase())) || (name.length > 3 && editDistance(name, made) <= (name.length > 5 ? 2 : 1))));
   return near.length === 1 ? near[0] : null;
 }
 
@@ -136,12 +137,18 @@ function unknownCall(place: Place, name: string, owner: string | null, type: str
   const behind = (Object.keys(CALLS) as Owner[]).find((key) => CALLS[key].includes(name));
   if (hasDrone && behind !== undefined) return say("alone", { n, name, owner: behind, right: `${behind}.${name}(${args})` });
   if (name === "print" || name === "println") return say("alone", { n, name, owner: "System.out", right: `System.out.${name}(${args})` });
-  if (LIST_CALLS.has(name)) {
-    const list = [...madeIn(all)].reverse().find((made) => /^(?:ArrayList|HashMap|HashSet|LinkedList)\b/.test(made.type) && (made.field || (made.line <= n && n <= made.until)));
-    if (list !== undefined) return say("alone", { n, name, owner: list.name, right: `${list.name}.${name}(${args})` });
+  if (["min", "max", "abs", "sqrt", "pow"].includes(name)) return say("alone", { n, name, owner: "Math", right: `Math.${name}(${args})` });
+  const kinds = name === "append" ? /^StringBuilder$/ : LIST_CALLS.has(name) ? /^(?:ArrayList|HashMap|HashSet|LinkedList)\b/ : TEXT_CALLS.has(name) ? /^String$/ : null;
+  if (kinds !== null) {
+    const fit = [...new Set(madeIn(all).filter((made) => kinds.test(made.type) && (made.field || (made.line <= n && n <= made.until))).map((made) => made.name))];
+    if (fit.length === 1) return say("alone", { n, name, owner: fit[0], right: `${fit[0]}.${name}(${args})` });
   }
   if (TEXT_CALLS.has(name)) return say("aloneText", { n, name });
-  return ofAnotherClass(place, name, true);
+  const elsewhere = ofAnotherClass(place, name, true);
+  if (elsewhere !== null) return elsewhere;
+  const written = methodsIn(all).map((method) => method.name);
+  const spelled = [...written, ...KNOWN_CALLS].some((each) => each.toLowerCase() === name.toLowerCase() || editDistance(each, name) <= 2);
+  return written.length > 0 && !spelled ? say("noMethod", { n, name }) : null;
 }
 
 function unknownName(place: Place, name: string, owner: string | null, type: string | null): string | null {

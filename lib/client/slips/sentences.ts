@@ -45,6 +45,9 @@ export const SLIP_LINES = {
   noDotLetter: "Line {n} puts a dot behind a letter. Compare letters with ==, such as == 'R'",
   notPlace: "Line {n} uses ( ) on {name}, but {name} is a number. For times, type *",
   indexComma: "Line {n} has a comma inside [ ]. Each number needs its own [ ]: type {right}",
+  touch: "Line {n} has a number right before a name. For times, type {right}",
+  digitName: "Line {n} makes a name that starts with a digit. A name starts with a letter",
+  quoteChar: `Line {n} has a ' inside ' '. Put it into a text: "'"`,
   // Signs.
   store: "Line {n} has =, which stores a value. To compare, type ==",
   sign: "Line {n} has {typed}. Java writes {right}",
@@ -75,6 +78,8 @@ export const SLIP_LINES = {
   constructorType: "Line {n} has {type} in front of {name}. A constructor has no type in front",
   giveBack: "Line {n} works out a value and drops it. To give it back, type return in front",
   methodName: "Line {n} gives {name} a value, but {name} is the method. To give the answer back, type return",
+  noMethod: "Line {n} calls {name}, but there is no method {name}. Check the spelling, or write it",
+  afterReturn: "Line {n} can never run: the return on line {made} ends the method first",
   noReturn: "Line {n} gives a value back, but nothing waits for one here. Take the value away",
   someReturn: "The method that ends on line {n} can end without a return, such as when an if is false. Every way needs one",
   valueType: "Line {n} needs a type in front of each name in the ( ), such as int {name}",

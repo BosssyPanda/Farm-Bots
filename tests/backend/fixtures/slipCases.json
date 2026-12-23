@@ -1482,7 +1482,7 @@
    }
   ],
   "crash": null,
-  "says": "Line 2 uses indexOf alone. It needs a text in front, such as word.indexOf( )"
+  "says": "Line 2 uses indexOf alone. It needs digits. in front: type digits.indexOf('2')"
  },
  {
   "name": "charAt with [ ]",
@@ -3073,5 +3073,352 @@
   ],
   "crash": null,
   "says": "Line 2 uses moveeast. Java is exact about capital letters: type moveEast"
+ },
+ {
+  "name": "min without Math",
+  "files": {
+   "Strategy.java": "int a = min(3, 4);\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location.args",
+    "file": "Strategy.java",
+    "line": 1,
+    "col": 9,
+    "endLine": 1,
+    "endCol": 12,
+    "message": "cannot find symbol\n  symbol:   method min(int,int)\n  location: class Strategy"
+   }
+  ],
+  "crash": null,
+  "says": "Line 1 uses min alone. It needs Math. in front: type Math.min(3, 4)"
+ },
+ {
+  "name": "charAt alone with 1 text",
+  "files": {
+   "Strategy.java": "String row = \"abc\";\nchar c = charAt(1);\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location.args",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 10,
+    "endLine": 2,
+    "endCol": 16,
+    "message": "cannot find symbol\n  symbol:   method charAt(int)\n  location: class Strategy"
+   }
+  ],
+  "crash": null,
+  "says": "Line 2 uses charAt alone. It needs row. in front: type row.charAt(1)"
+ },
+ {
+  "name": "the end of a name",
+  "files": {
+   "Strategy.java": "int userLevel = 3;\nint fileLevel = 2;\nint userAge = 9;\nboolean ok = Age >= fileLevel;\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "file": "Strategy.java",
+    "line": 4,
+    "col": 14,
+    "endLine": 4,
+    "endCol": 17,
+    "message": "cannot find symbol\n  symbol:   variable Age\n  location: class Strategy"
+   }
+  ],
+  "crash": null,
+  "says": "Line 4 uses Age, which Java does not know. Is it userAge?"
+ },
+ {
+  "name": "4lines",
+  "files": {
+   "Strategy.java": "int lines = 3;\nint a = 4lines * 2;\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 9,
+    "endLine": 2,
+    "endCol": 11,
+    "message": "incompatible types: possible lossy conversion from long to int"
+   },
+   {
+    "code": "compiler.err.expected",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 11,
+    "endLine": 2,
+    "endCol": 11,
+    "message": "';' expected"
+   },
+   {
+    "code": "compiler.err.not.stmt",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 16,
+    "endLine": 2,
+    "endCol": 19,
+    "message": "not a statement"
+   }
+  ],
+  "crash": null,
+  "says": "Line 2 has a number right before a name. For times, type 4 * lines"
+ },
+ {
+  "name": "<>",
+  "files": {
+   "Strategy.java": "int a = 1;\nif (a <> 2) {\n    drone.moveEast();\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.illegal.start.of.expr",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 8,
+    "endLine": 2,
+    "endCol": 8,
+    "message": "illegal start of expression"
+   }
+  ],
+  "crash": null,
+  "says": "Line 2 has <>. Java writes !="
+ },
+ {
+  "name": "maths sign",
+  "files": {
+   "Strategy.java": "int a = 1;\nif (a ≥ 2) {\n    drone.moveEast();\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 5,
+    "endLine": 2,
+    "endCol": 6,
+    "message": "incompatible types: int cannot be converted to boolean"
+   },
+   {
+    "code": "compiler.err.illegal.char",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 7,
+    "endLine": 2,
+    "endCol": 7,
+    "message": "illegal character: '\\u2265'"
+   }
+  ],
+  "crash": null,
+  "says": "Line 2 has ≥. Java writes >="
+ },
+ {
+  "name": "maths times",
+  "files": {
+   "Strategy.java": "int a = 3 × 4;\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.illegal.char",
+    "file": "Strategy.java",
+    "line": 1,
+    "col": 11,
+    "endLine": 1,
+    "endCol": 11,
+    "message": "illegal character: '\\u00d7'"
+   }
+  ],
+  "crash": null,
+  "says": "Line 1 has ×. Java writes *"
+ },
+ {
+  "name": "after a return",
+  "files": {
+   "Strategy.java": "public class Strategy {\n    public void run(Drone drone, Farm farm) {\n    }\n    boolean ok(int a, int b) {\n        boolean ok = false;\n        return a >= b;\n        return ok;\n    }\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.unreachable.stmt",
+    "file": "Strategy.java",
+    "line": 7,
+    "col": 9,
+    "endLine": 7,
+    "endCol": 19,
+    "message": "unreachable statement"
+   }
+  ],
+  "crash": null,
+  "says": "Line 7 can never run: the return on line 6 ends the method first"
+ },
+ {
+  "name": "three quotes",
+  "files": {
+   "Strategy.java": "String s = \"a\";\nint i = s.indexOf(''');\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.empty.char.lit",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 19,
+    "endLine": 2,
+    "endCol": 19,
+    "message": "empty character literal"
+   },
+   {
+    "code": "compiler.err.unclosed.char.lit",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 21,
+    "endLine": 2,
+    "endCol": 21,
+    "message": "unclosed character literal"
+   }
+  ],
+  "crash": null,
+  "says": "Line 2 has a ' inside ' '. Put it into a text: \"'\""
+ },
+ {
+  "name": "two signs in ' '",
+  "files": {
+   "Strategy.java": "String s = \"a\";\nint i = s.indexOf('--');\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.unclosed.char.lit",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 19,
+    "endLine": 2,
+    "endCol": 19,
+    "message": "unclosed character literal"
+   },
+   {
+    "code": "compiler.err.unclosed.char.lit",
+    "file": "Strategy.java",
+    "line": 2,
+    "col": 22,
+    "endLine": 2,
+    "endCol": 22,
+    "message": "unclosed character literal"
+   }
+  ],
+  "crash": null,
+  "says": "Line 2 puts text in ' '. Text needs \" \""
+ },
+ {
+  "name": "append alone",
+  "files": {
+   "Strategy.java": "public class Strategy {\n    public void run(Drone drone, Farm farm) {\n    }\n    String pack(String row) {\n        StringBuilder packed = new StringBuilder();\n        append(3);\n        return packed.toString();\n    }\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location.args",
+    "file": "Strategy.java",
+    "line": 6,
+    "col": 9,
+    "endLine": 6,
+    "endCol": 15,
+    "message": "cannot find symbol\n  symbol:   method append(int)\n  location: class Strategy"
+   }
+  ],
+  "crash": null,
+  "says": "Line 6 uses append alone. It needs packed. in front: type packed.append(3)"
+ },
+ {
+  "name": "add on a StringBuilder",
+  "files": {
+   "Strategy.java": "public class Strategy {\n    public void run(Drone drone, Farm farm) {\n    }\n    String pack(String row) {\n        StringBuilder packed = new StringBuilder();\n        packed.add(3);\n        return packed.toString();\n    }\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location.args",
+    "file": "Strategy.java",
+    "line": 6,
+    "col": 15,
+    "endLine": 6,
+    "endCol": 19,
+    "message": "cannot find symbol\n  symbol:   method add(int)\n  location: variable packed of type java.lang.StringBuilder"
+   }
+  ],
+  "crash": null,
+  "says": "Line 6: packed is a StringBuilder, and that has no add. Type packed.append(3)"
+ },
+ {
+  "name": "at least",
+  "files": {
+   "Strategy.java": "int userLevel = 3;\nint fileLevel = 2;\nboolean ok = userLevel at least fileLevel;\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "file": "Strategy.java",
+    "line": 3,
+    "col": 14,
+    "endLine": 3,
+    "endCol": 23,
+    "message": "incompatible types: int cannot be converted to boolean"
+   },
+   {
+    "code": "compiler.err.expected",
+    "file": "Strategy.java",
+    "line": 3,
+    "col": 23,
+    "endLine": 3,
+    "endCol": 23,
+    "message": "';' expected"
+   },
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "file": "Strategy.java",
+    "line": 3,
+    "col": 24,
+    "endLine": 3,
+    "endCol": 26,
+    "message": "cannot find symbol\n  symbol:   class at\n  location: class Strategy"
+   },
+   {
+    "code": "compiler.err.expected",
+    "file": "Strategy.java",
+    "line": 3,
+    "col": 32,
+    "endLine": 3,
+    "endCol": 32,
+    "message": "';' expected"
+   },
+   {
+    "code": "compiler.err.not.stmt",
+    "file": "Strategy.java",
+    "line": 3,
+    "col": 33,
+    "endLine": 3,
+    "endCol": 42,
+    "message": "not a statement"
+   }
+  ],
+  "crash": null,
+  "says": "Line 3 uses the word at least. Java writes >="
+ },
+ {
+  "name": "helper never written",
+  "files": {
+   "Strategy.java": "public class Strategy {\n    public void run(Drone drone, Farm farm) {\n    }\n    boolean open(int port) {\n        return listed(port);\n    }\n}\n"
+  },
+  "diagnostics": [
+   {
+    "code": "compiler.err.cant.resolve.location.args",
+    "file": "Strategy.java",
+    "line": 5,
+    "col": 16,
+    "endLine": 5,
+    "endCol": 22,
+    "message": "cannot find symbol\n  symbol:   method listed(int)\n  location: class Strategy"
+   }
+  ],
+  "crash": null,
+  "says": "Line 5 calls listed, but there is no method listed. Check the spelling, or write it"
  }
 ]

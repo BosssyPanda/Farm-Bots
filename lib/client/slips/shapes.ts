@@ -12,6 +12,8 @@ const WORD_SIGNS: Readonly<Record<string, string>> = {
   is: "==", equals: "==", equal: "==", mod: "%", times: "*", plus: "+", minus: "-",
 };
 const TYPES = "int|double|boolean|String|char|long|Crop|Tile";
+/** Signs of maths that a keyboard or a copied text may bring, and Java's own. */
+const MATHS: Readonly<Record<string, string>> = { "\u2265": ">=", "\u2264": "<=", "\u2260": "!=", "\u00d7": "*", "\u00f7": "/", "\u2212": "-", "\u2013": "-" };
 const own = <T>(record: Readonly<Record<string, T>>, key: string): T | undefined => (Object.prototype.hasOwnProperty.call(record, key) ? record[key] : undefined);
 const count = (sign: string, code: string): number => code.split(sign).length - 1;
 
@@ -27,6 +29,11 @@ function blockWords({ n, line }: Place): string | null {
 function signs({ n, line }: Place): string | null {
   const swapped = /=<|=>/.exec(line);
   if (swapped !== null) return say("sign", { n, typed: swapped[0], right: swapped[0] === "=<" ? "<=" : ">=" });
+  if (/[\w)\]]\s*<>\s*[\w(]/.test(line)) return say("sign", { n, typed: "<>", right: "!=" });
+  const maths = [...line].find((char) => own(MATHS, char) !== undefined);
+  if (maths !== undefined) return say("sign", { n, typed: maths, right: MATHS[maths] });
+  const phrase = /\b(at\s+least|at\s+most|not\s+equals?)\b/i.exec(line);
+  if (phrase !== null) return say("word", { n, word: phrase[1], right: /least/i.test(phrase[1]) ? ">=" : /most/i.test(phrase[1]) ? "<=" : "!=" });
   const split = /([+\-*/%!<>=]) +=(?!=)/.exec(line);
   if (split !== null) return say("splitSign", { n, right: `${split[1]}=` });
   if (new RegExp(`^(?:${TYPES}|[A-Z]\\w*)(?:\\[\\])*\\s+[a-z]\\w*\\s*==(?!=)`).test(line)) return say("storeNew", { n });
@@ -41,6 +48,8 @@ function signs({ n, line }: Place): string | null {
 function brackets({ n, line, all }: Place): string | null {
   const twice = new RegExp(`^(?:(?:public|private|static|final)\\s+)*(${TYPES})\\s+\\1\\s+\\w`).exec(line);
   if (twice !== null) return say("twice", { n, type: twice[1] });
+  const touching = /(?<![\w.])(\d+)(?!(?:[LlFfDd]|[Ee]\d+|[xX][\da-fA-F]+|[bB][01]+)\b)([A-Za-z_]\w*)/.exec(line);
+  if (touching !== null) return new RegExp(`\\b(?:${TYPES})\\s+${touching[0]}\\b`).test(line) ? say("digitName", { n }) : say("touch", { n, right: `${touching[1]} * ${touching[2]}` });
   const comma = /([A-Za-z_]\w*)\s*\[\s*([^[\],]+?)\s*,\s*([^[\],]+?)\s*\]/.exec(line);
   if (comma !== null) return say("indexComma", { n, right: `${comma[1]}[${comma[2]}][${comma[3]}]` });
   if (!line.endsWith("{")) {

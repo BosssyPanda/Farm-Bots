@@ -76,17 +76,12 @@ export function skillState(save: Save | null, registry: ConceptRegistry | null, 
   const branches: SkillBranch[] = order.map((id, index) => {
     const name = facts.get(id)?.name ?? id;
     const open = save === null ? index === 0 : isIslandOpen(save, id);
-    let nextGiven = false;
     const topics = branchCodes(id).map((code): SkillTopic => {
       const title = topicTitle(id, code);
       if (save === null || registry === null || !open) return { code, title, state: "todo" };
       const status = conceptStatus(save, registry, code);
       if (status === "mastered") return { code, title, state: "mastered" };
       if (status === "done") return { code, title, state: "passed" };
-      if (!nextGiven) {
-        nextGiven = true;
-        return { code, title, state: "next" };
-      }
       return { code, title, state: "todo" };
     });
     const prev = index > 0 ? order[index - 1] : null;
@@ -106,8 +101,18 @@ export function skillState(save: Save | null, registry: ConceptRegistry | null, 
       closedText,
     };
   });
+  // The one glowing bud of the tree: the first topic, in lesson order, on the first open island that is not passed yet.
+  const nextBranch = branches.find((branch) => branch.open && branch.topics.some((topic) => topic.state === "todo"));
+  const marked: SkillBranch[] =
+    nextBranch === undefined || save === null
+      ? branches
+      : branches.map((branch) => {
+          if (branch !== nextBranch) return branch;
+          const first = branch.topics.findIndex((topic) => topic.state === "todo");
+          return { ...branch, topics: branch.topics.map((topic, k) => (k === first ? { ...topic, state: "next" as const } : topic)) };
+        });
   return {
-    branches,
+    branches: marked,
     passed: branches.reduce((sum, branch) => sum + branch.passed, 0),
     gold: branches.reduce((sum, branch) => sum + branch.gold, 0),
     total: branches.reduce((sum, branch) => sum + branch.topics.length, 0),

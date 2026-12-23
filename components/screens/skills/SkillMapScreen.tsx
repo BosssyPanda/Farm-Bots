@@ -84,13 +84,11 @@ export function SkillMapScreen({ state, ready, initialBranch, worldHref = "/map"
   const audioRef = useRef<WorldAudio | null>(null);
   const seenRef = useRef<SeenMap | null>(null);
   const leaveTimer = useRef<number | null>(null);
-  const stateRef = useRef(state);
-  stateRef.current = state;
   const branch = state.branches[branchIndex];
   const looks = useMemo(() => looksOf(state), [state]);
-  const looksRef = useRef(looks);
-  looksRef.current = looks;
   const counts = useMemo(() => state.branches.map((b) => b.topics.length), [state.branches]);
+  // what the scene is made with, once (later changes reach it through setLooks and goTo)
+  const first = useRef({ looks, counts, branch: initialBranch, reduced });
 
   const goTo = useCallback(
     (to: number) => {
@@ -122,10 +120,10 @@ export function SkillMapScreen({ state, ready, initialBranch, worldHref = "/map"
         try {
           mounted = module.mountSkillScene({
             canvas,
-            counts,
-            looks: looksRef.current,
-            branch: branchIndex,
-            reduced,
+            counts: first.current.counts,
+            looks: first.current.looks,
+            branch: first.current.branch,
+            reduced: first.current.reduced,
             onLayout: setLayout,
             onBloom: (bloom: Bloom) => {
               audioRef.current?.play(bloom.to === "apple" ? "bell" : "pluck");
@@ -370,7 +368,7 @@ export function SkillMapScreen({ state, ready, initialBranch, worldHref = "/map"
 
 function paperStyle(x: number, y: number, layout: BranchLayout): { left: number; top: number } {
   const left = Math.max(8, Math.min(layout.width - 240, x - 116));
-  const below = y + 90;
-  const top = below + 190 < layout.height * 0.8 ? below : Math.max(80, y - 215);
+  const below = y + 112;
+  const top = below + 165 < layout.height * 0.82 ? below : Math.max(80, y - 215);
   return { left, top };
 }

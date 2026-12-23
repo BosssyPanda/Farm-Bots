@@ -24,6 +24,8 @@ export function lessonHref(island: string, code: string): string {
  * "Go for gold" for a topic that is passed but not mastered. The gold stamp's own screen is built on the stamp branch (sprint/stamp-crate);
  * until it exists this is null and the button does not show. Switch it on by returning that screen's link here.
  */
-export function goForGoldHref(_island: string, _code: string): string | null {
+export function goForGoldHref(island: string, code: string): string | null {
+  void island;
+  void code;
   return null;
 }

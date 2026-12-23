@@ -5,11 +5,13 @@ import { branchFrame, branchPoint, topicSpot } from './build.mjs';
 /** The lens, as the island's (blocky/shared: FOV 30). */
 export const FOV = 30;
 /** Blocks of free room round the markers and under them (the name tags hang there). */
-const SIDE = 7;
-const ABOVE = 2;
-const BELOW = 10;
+const SIDE = 4;
+const ABOVE = 3;
+const BELOW = 7;
+/** Blocks past the tip kept free for Bossy, who hovers at the branch's free end. */
+const BOSSY = 13;
 /** The share of the window's height the bottom sign and the numbers cover, and the top signs' share on the sides. */
-export const COVER = { bottom: 0.2, top: 0.04 };
+export const COVER = { bottom: 0.2, top: 0.14 };
 
 /**
  * The view of branch `i` (counts: the topics on each branch): camera position, target and the unit vectors of the picture.
@@ -42,7 +44,7 @@ export function branchView(i, counts, aspect) {
     take(x, y + 3, z);
   }
   r0 -= SIDE;
-  r1 += SIDE;
+  r1 += SIDE + BOSSY;
   y0 -= BELOW;
   y1 += ABOVE;
   const tanV = Math.tan((FOV * Math.PI) / 360);

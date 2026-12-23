@@ -238,21 +238,15 @@ export function mountSkillScene(options: SkillSceneOptions): SkillScene {
   // ---- Bossy, beside the next bud ----
   const pools = { glow: new Particles(scene, 600, { glow: true }), petals: new Particles(scene, 120) };
   const bossy: Bossy = createBossy({ scene, materials, tweens, pools: { glow: pools.glow }, start: [4, 0, 8], reducedMotion: options.reduced });
-  bossy.root.scale.setScalar(1.7);
+  bossy.root.scale.setScalar(1.15);
+  // He hovers at the branch's free end, past the last topic, a little below the branch, never over a marker or a tag.
   function parkBossy(branch: number, instant: boolean): void {
-    const frame = built.anchors.branches[branch];
-    if (frame === undefined) return;
-    const list = bySlot[branch] ?? [];
-    const next = list.find((slot) => slot.kind === "next") ?? list[Math.max(0, list.length - 1)];
-    const base = next === undefined ? new Vector3(frame.mid[0], frame.mid[1] - 6, frame.mid[2]) : next.at;
+    const f = built.anchors.branches[branch];
+    if (f === undefined) return;
     const view = branchView(branch, counts, aspect);
-    // beside the bud, on whichever side has room in the window
-    const there = screenOf(view, aspect, [base.x, base.y, base.z]);
-    const side = there.x > 0.6 ? -1 : 1;
-    const gx = base.x + view.right[0] * 6.5 * side + view.toCam[0] * 5;
-    const gz = base.z + view.right[2] * 6.5 * side + view.toCam[2] * 5;
-    const gy = base.y * BLOCK - 1.3;
-    bossy.state.baseY = gy;
+    const gx = f.tip[0] + view.right[0] * 7 + view.toCam[0] * 4;
+    const gz = f.tip[2] + view.right[2] * 7 + view.toCam[2] * 4;
+    bossy.state.baseY = (f.tip[1] - 5) * BLOCK;
     bossy.face(Math.atan2(view.toCam[0], view.toCam[2]));
     if (instant || options.reduced) bossy.place(gx * BLOCK, gz * BLOCK);
     else bossy.moveTo(gx * BLOCK, gz * BLOCK, FLIGHT_SECONDS, ease.inOutSine);

@@ -5,35 +5,39 @@
 //   woodBud  a tiny bud of bare wood (a closed island)               ring     the breathing ring around the next bud
 import { GeoBuilder, paletteColor } from '../voxels-core.mjs';
 
-const BLOSSOM = [
-  [0, 1], [1, 0], [-1, 0], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1], [2, 0], [-2, 0], [0, 2], [0, -2], [2, 1], [-2, -1], [1, 2], [-1, -2],
-];
+// sRGB hex to the mesher's linear colour.
+const LIN = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+const hex = (h) => [LIN(((h >> 16) & 255) / 255), LIN(((h >> 8) & 255) / 255), LIN((h & 255) / 255)];
 
-const shade = (name, i) => paletteColor(name, i);
+// A flower that faces the camera: a glowing white-gold heart, a ring of stronger pink round it, and 12 petals of light pink outside.
+// The petals glow a little (emissive 0.4) so they stay pink and bright in the shadow of the branch.
+const PETALS = [[2, 0], [-2, 0], [0, 2], [0, -2], [2, 1], [-2, -1], [1, 2], [-1, -2], [2, -1], [-2, 1], [-1, 2], [1, -2]];
+const RING = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]];
 
 function blossom() {
   const b = new GeoBuilder();
-  BLOSSOM.forEach(([x, y], i) => b.box(x - 0.5, y - 0.5, -0.5, x + 0.5, y + 0.5, 0.5, shade('blossom', i % 4)));
-  b.box(-0.5, -0.5, -0.5, 0.5, 0.5, 0.5, paletteColor('blossom', 3));
-  b.box(-0.62, -0.62, 0.45, 0.62, 0.62, 0.62, paletteColor('white'), { emissive: 1, warm: 1 });
-  b.box(-0.5, -0.5, -0.62, 0.5, 0.5, -0.45, paletteColor('white'), { emissive: 1, warm: 1 });
+  const glow = { emissive: 0.45, warm: 1 };
+  PETALS.forEach(([x, y], i) => b.box(x - 0.5, y - 0.5, -0.32, x + 0.5, y + 0.5, 0.32, hex(i % 2 ? 0xffb3cf : 0xffc4da), glow));
+  RING.forEach(([x, y], i) => b.box(x - 0.5, y - 0.5, -0.45, x + 0.5, y + 0.5, 0.45, hex(i % 2 ? 0xf0558d : 0xf56f9f), glow));
+  b.box(-0.62, -0.62, -0.5, 0.62, 0.62, 0.75, hex(0xfff3c4), { emissive: 1.5, warm: 1 });
+  b.box(-0.34, -0.34, 0.75, 0.34, 0.34, 0.9, hex(0xffdf7a), { emissive: 1.8, warm: 1 });
+  b.box(-0.45, -0.45, -0.7, 0.45, 0.45, -0.5, hex(0xfff3c4), { emissive: 1.2, warm: 1 });
   return b.toArrays();
 }
 
+// A rounder block apple: a 3 x 3 body with its corners cut, bright warm gold lower, lighter above, one highlight, a brown stem, one leaf.
 function apple() {
   const b = new GeoBuilder();
-  // 3 x 3 x 3 with the corners left off, a stem and a leaf
-  for (let x = -1; x <= 1; x++) {
-    for (let y = -1; y <= 1; y++) {
-      for (let z = -1; z <= 1; z++) {
-        if (Math.abs(x) + Math.abs(y) + Math.abs(z) === 3) continue;
-        b.box(x - 0.5, y - 0.5, z - 0.5, x + 0.5, y + 0.5, z + 0.5, shade('ginkgo_gold', (x + y + z + 9) % 3));
-      }
-    }
-  }
-  b.box(-0.18, 1.5, -0.18, 0.18, 2.5, 0.18, paletteColor('log'));
-  b.box(0.18, 1.9, -0.2, 1.1, 2.3, 0.2, paletteColor('leaf'));
-  for (const [x, y] of [[-0.9, 0.8], [0.4, -0.7], [0.9, 0.2]]) b.box(x - 0.2, y - 0.2, 1.5, x + 0.2, y + 0.2, 1.7, paletteColor('lantern'), { emissive: 1, warm: 1 });
+  const lo = hex(0xffc21f);
+  const hi = hex(0xffdc4d);
+  const glow = { emissive: 0.3, warm: 1 };
+  b.box(-1.5, -1, -1.5, 1.5, 0, 1.5, lo, glow);
+  b.box(-1.5, 0, -1.5, 1.5, 1, 1.5, hi, glow);
+  b.box(-1, -1.5, -1, 1, -1, 1, lo, glow);
+  b.box(-1, 1, -1, 1, 1.5, 1, hi, glow);
+  b.box(-1.1, 0.1, 1.5, -0.35, 0.95, 1.64, hex(0xfff6c8), { emissive: 1.4, warm: 1 });
+  b.box(-0.18, 1.3, -0.18, 0.18, 2.2, 0.18, hex(0x7a4e2c));
+  b.box(0.18, 1.7, -0.2, 1.2, 2.1, 0.2, hex(0x5e9440));
   return b.toArrays();
 }
 

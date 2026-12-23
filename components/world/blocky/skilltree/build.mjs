@@ -10,8 +10,8 @@ const DEG = Math.PI / 180;
 /** Clockwise from north, Home Farm to the right (as in the sample). */
 export const THETA = (i) => (92 + i * 40) * DEG;
 const perp = (dx, dz) => [-dz, dx];
-/** Branch length in blocks: 36, longer when many topics hang on it. */
-export const branchLength = (n) => 36 + Math.max(0, n - 12) * 1.2;
+/** Branch length in blocks: long and flat, so a whole branch with its markers fills a window; longer when many topics hang on it. */
+export const branchLength = (n) => 52 + Math.max(0, n - 12) * 1.5;
 /** The stalk lengths (how far a marker hangs below the branch): topics take them in turn, so neighbours never touch. */
 export const levelsFor = (n) => (n > 13 ? [4.2, 9, 13.8] : [4.2, 9]);
 
@@ -21,8 +21,8 @@ function ptOf(i, n) {
   const dz = -Math.cos(th);
   const base = 19 + (i % 3) * 4;
   const L = branchLength(n) - (i % 2) * 2;
-  const rise = 9 + (i % 2) * 3;
-  const pt = (t) => [dx * (3 + L * t), base + rise * t + 3.2 * Math.sin(Math.PI * t), dz * (3 + L * t)];
+  const rise = 5 + (i % 2) * 2;
+  const pt = (t) => [dx * (3 + L * t), base + rise * t + 2.4 * Math.sin(Math.PI * t), dz * (3 + L * t)];
   return { th, dx, dz, L, pt };
 }
 
@@ -51,7 +51,7 @@ export function branchFrame(i, n) {
 }
 
 export function buildSkillTree({ counts }) {
-  const W = new VoxelWorld([-58, -16, -58], [58, 90, 58]);
+  const W = new VoxelWorld([-88, -16, -88], [88, 90, 88]);
   const kit = createKit(W, 77);
   const rnd = (() => {
     let s = 12345;
@@ -105,17 +105,22 @@ export function buildSkillTree({ counts }) {
       kit.line(rx, ry, rz, fx, fy, fz, 'log');
     }
     anchors.branches.push({ index: i, ...branchFrame(i, n), count: n, topics });
-    // the leaves: soft clumps along the branch (own world, so a closed island can stand bare)
+    // the leaves: thick clouds in 4 greens above and along the branch and a big one at its end (own world, so a closed island can stand bare)
     const pts = [];
-    for (let t = 0.12; t <= 1.0; t += 0.075) {
+    const GREENS = ['leaf', 'leaf_light', 'leaf_dark', 'hedge'];
+    for (let t = 0.1, j = 0; t <= 1.0; t += 0.055, j++) {
       const [x, y, z] = pt(t);
-      pts.push({ x, y: y + 1.0, z, r: 2.4 - 0.5 * t });
+      const side = j % 2 ? 1 : -1;
+      pts.push({ x: x + px * side * 1.2, y: y + 2.3 + (j % 3) * 0.5, z: z + pz * side * 1.2, r: 3.4 + (j % 4) * 0.35 - 0.5 * t, ry: 2.4, name: GREENS[j % 4] });
     }
-    const min = [Math.floor(Math.min(...pts.map((p) => p.x)) - 6), Math.floor(Math.min(...pts.map((p) => p.y)) - 6), Math.floor(Math.min(...pts.map((p) => p.z)) - 6)];
-    const max = [Math.ceil(Math.max(...pts.map((p) => p.x)) + 6), Math.ceil(Math.max(...pts.map((p) => p.y)) + 6), Math.ceil(Math.max(...pts.map((p) => p.z)) + 6)];
+    const tipAt = pt(1.0);
+    pts.push({ x: tipAt[0] + dx * 2, y: tipAt[1] + 2.5, z: tipAt[2] + dz * 2, r: 4.6, ry: 3.1, name: 'leaf' });
+    pts.push({ x: tipAt[0] - dx * 1, y: tipAt[1] + 4.6, z: tipAt[2] - dz * 1, r: 3.2, ry: 2.2, name: 'leaf_light' });
+    const min = [Math.floor(Math.min(...pts.map((p) => p.x - p.r)) - 2), Math.floor(Math.min(...pts.map((p) => p.y - p.ry)) - 2), Math.floor(Math.min(...pts.map((p) => p.z - p.r)) - 2)];
+    const max = [Math.ceil(Math.max(...pts.map((p) => p.x + p.r)) + 2), Math.ceil(Math.max(...pts.map((p) => p.y + p.ry)) + 2), Math.ceil(Math.max(...pts.map((p) => p.z + p.r)) + 2)];
     const FW = new VoxelWorld(min, max);
     const fk = createKit(FW, 900 + i);
-    for (const p of pts) fk.blob(p.x, p.y, p.z, p.r, 'leaf', { ry: 1.9, add: true });
+    for (const p of pts) fk.blob(p.x, p.y, p.z, p.r, p.name, { ry: p.ry, add: true });
     foliageWorlds.push(FW);
   });
   // a crown on top so the old tree is alive

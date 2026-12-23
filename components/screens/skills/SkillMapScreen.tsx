@@ -21,7 +21,7 @@ import { cx } from "@/lib/ui/cx";
 import { kitFontVariable } from "@/lib/ui/kitFont";
 import { useMotionPolicy } from "@/lib/ui/motionPolicy";
 import { STATE_WORDS, newBlooms, readSeen, seenFrom, writeSeen, type Bloom, type SeenMap, type SkillBranch, type SkillState, type SkillTopic } from "@/lib/ui/skillTree";
-import { SKILL_COPY, goForGoldHref, lessonHref } from "./copy";
+import { SKILL_COPY, lessonHref } from "./copy";
 import { placeTags } from "./tagLayout";
 import styles from "./skills.module.css";
 
@@ -35,6 +35,8 @@ export interface SkillMapScreenProps {
   readonly worldHref?: string;
   /** Another way to make the scene (the picture tool); the page loads the real one. */
   readonly loadScene?: () => Promise<typeof import("@/components/world/skilltree/skillScene")>;
+  /** For a passed topic that is not mastered: whether its 2 questions for gold can be asked now, and the call that opens them (null: not offered). */
+  readonly goForGold?: (code: string) => { readonly quiet: boolean; readonly go: () => void } | null;
   /** The seen-marks store; null in a test or the picture tool. */
   readonly storage?: Pick<Storage, "getItem" | "setItem"> | null;
 }
@@ -77,7 +79,7 @@ function TopicList({ state, hidden }: { readonly state: SkillState; readonly hid
   );
 }
 
-export function SkillMapScreen({ state, ready, initialBranch, worldHref = "/map", loadScene, storage = null }: SkillMapScreenProps): ReactElement {
+export function SkillMapScreen({ state, ready, initialBranch, worldHref = "/map", loadScene, goForGold, storage = null }: SkillMapScreenProps): ReactElement {
   const reduced = useMotionPolicy() === "reduce";
   const [branchIndex, setBranchIndex] = useState(initialBranch);
   const [layout, setLayout] = useState<BranchLayout | null>(null);
@@ -246,6 +248,7 @@ export function SkillMapScreen({ state, ready, initialBranch, worldHref = "/map"
     );
   }, [branch, layout, branchIndex]);
   const shownTopic: SkillTopic | undefined = branch && hot !== null ? branch.topics[hot.k] : undefined;
+  const goldOffer = shownTopic !== undefined && shownTopic.state === "passed" && goForGold !== undefined ? goForGold(shownTopic.code) : null;
   const hotPoint = layout !== null && layout.branch === branchIndex && hot !== null ? layout.points.find((p) => p.k === hot.k) : undefined;
 
   return (
@@ -263,7 +266,7 @@ export function SkillMapScreen({ state, ready, initialBranch, worldHref = "/map"
         <div className={cx(signs.layer)} data-skill-layer>
           <div className={styles.top}>
             <div className={styles.title}>
-              <h2 aria-hidden="true" style={{ margin: 0, fontSize: 34, lineHeight: 1.1 }}>
+              <h2 aria-hidden="true">
                 {SKILL_COPY.title}
               </h2>
               <p>
@@ -330,10 +333,14 @@ export function SkillMapScreen({ state, ready, initialBranch, worldHref = "/map"
                       <Link href={lessonHref(branch.id, shownTopic.code)} className={styles.openLesson}>
                         {SKILL_COPY.openLesson}
                       </Link>
-                      {shownTopic.state === "passed" && goForGoldHref(branch.id, shownTopic.code) !== null && (
-                        <Link href={goForGoldHref(branch.id, shownTopic.code) ?? "#"} className={styles.gold}>
-                          {SKILL_COPY.goForGold}
-                        </Link>
+                      {shownTopic.state === "passed" && goldOffer !== null && goldOffer !== undefined && (
+                        goldOffer.quiet ? (
+                          <p>{SKILL_COPY.goldTomorrow}</p>
+                        ) : (
+                          <button type="button" className={styles.gold} onClick={goldOffer.go}>
+                            {SKILL_COPY.goForGold}
+                          </button>
+                        )
                       )}
                     </>
                   ) : (

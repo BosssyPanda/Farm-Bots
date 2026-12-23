@@ -246,6 +246,7 @@ export function mountSkillScene(options: SkillSceneOptions): SkillScene {
   // the rotors' blur is too faint to throw a shadow: 4 draw calls fewer in the shadow pass (tilt.children = [body, armL, armR, head, rotor x 4])
   bossy.root.children[0]?.children.slice(4).forEach((rotor) => rotor.traverse((object) => (object.castShadow = false)));
   // He hovers at the branch's free end, past the last topic, a little below the branch, never over a marker or a tag.
+  let faceYaw = 0;
   function parkBossy(branch: number, instant: boolean): void {
     const f = built.anchors.branches[branch];
     if (f === undefined) return;
@@ -253,7 +254,8 @@ export function mountSkillScene(options: SkillSceneOptions): SkillScene {
     const gx = f.tip[0] + view.right[0] * 7 + view.toCam[0] * 4;
     const gz = f.tip[2] + view.right[2] * 7 + view.toCam[2] * 4;
     bossy.state.baseY = (f.tip[1] - 5) * BLOCK;
-    bossy.face(Math.atan2(view.toCam[0], view.toCam[2]));
+    faceYaw = Math.atan2(view.toCam[0], view.toCam[2]);
+    bossy.face(faceYaw);
     if (instant || options.reduced) bossy.place(gx * BLOCK, gz * BLOCK);
     else bossy.moveTo(gx * BLOCK, gz * BLOCK, FLIGHT_SECONDS, ease.inOutSine);
   }
@@ -429,6 +431,7 @@ export function mountSkillScene(options: SkillSceneOptions): SkillScene {
     }
     // he keeps facing the camera of this branch: standing still would turn him back to the south after 0.7 s
     bossy.state.idle = 0;
+    bossy.state.yawGoal = faceYaw;
     bossy.update(dt, clock);
     for (const pool of Object.values(pools)) pool.update(dt);
     if (layoutDue && flight >= 1) {

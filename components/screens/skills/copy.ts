@@ -8,6 +8,7 @@ export const SKILL_COPY = {
   growing: "Growing the tree…",
   openLesson: "Open lesson",
   goForGold: "Go for gold",
+  goldTomorrow: "Try again tomorrow.",
   closedState: "Not yet",
   closedFallback: "This island is still closed.",
   passedOf: (passed: number, total: number): string => `${passed} of ${total} topics passed`,
@@ -19,14 +20,4 @@ export const SKILL_COPY = {
 /** The first step of a topic's lesson on its island page (the kit's ?step= link). */
 export function lessonHref(island: string, code: string): string {
   return `/island/${island}?step=${code}/watch`;
-}
-
-/**
- * "Go for gold" for a topic that is passed but not mastered. The gold stamp's own screen is built on the stamp branch (sprint/stamp-crate);
- * until it exists this is null and the button does not show. Switch it on by returning that screen's link here.
- */
-export function goForGoldHref(island: string, code: string): string | null {
-  void island;
-  void code;
-  return null;
 }

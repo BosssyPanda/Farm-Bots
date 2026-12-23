@@ -43,6 +43,15 @@ import { KIT_CODE_METRICS, KIT_MODEL_OPTIONS, KIT_TAB_SIZE, kitEditorOptions, re
 import { MARKER_OWNER, diagnosticsToMarkers } from "./markers";
 import { requestMonaco, useMonacoLoad, type Monaco } from "./monacoLoad";
 
+const NO_FIX_MARKS: readonly FixMark[] = [];
+
+/** A repaired word's place in the editor. */
+export interface FixMark {
+  readonly line: number;
+  readonly col: number;
+  readonly endCol: number;
+}
+
 export interface KitEditorProps {
   readonly code: string;
   /** The file in the clipboard; only its diagnostics become markers. */
@@ -60,6 +69,12 @@ export interface KitEditorProps {
   readonly className?: string;
   /** The 1-based line the run note points at: a red bar in the margin and a bold red number; null for none. */
   readonly markedLine?: number | null;
+  /**
+   * Words autocorrect just repaired in this file (1-based line and columns, in the text shown): the word gets a #FFD27A mark and its
+   * line a yellow bar and a bold number. The screen passes them only while the text is still the repaired text, so the first key press
+   * takes them off. The note says the same in words: the mark is never the only sign.
+   */
+  readonly fixMarks?: readonly FixMark[];
   /**
    * Which document the code is (the screen passes the open challenge's id). When it changes, the editor takes
    * the new code with a fresh history, so Undo never brings the last document's text back into this one; a
@@ -98,6 +113,19 @@ const HOST_STYLE: CSSProperties = { position: "relative" };
 interface LineMarks {
   readonly editor: editor.IStandaloneCodeEditor;
   readonly collection: editor.IEditorDecorationsCollection;
+}
+
+function fixDecorations(mark: FixMark): editor.IModelDeltaDecoration[] {
+  return [
+    {
+      range: { startLineNumber: mark.line, startColumn: 1, endLineNumber: mark.line, endColumn: 1 },
+      options: { isWholeLine: true, lineNumberClassName: marks.fixedNumber, marginClassName: marks.fixedMargin },
+    },
+    {
+      range: { startLineNumber: mark.line, startColumn: mark.col, endLineNumber: mark.line, endColumn: mark.endCol },
+      options: { inlineClassName: marks.fixedWord },
+    },
+  ];
 }
 
 function markedLineDecoration(line: number): editor.IModelDeltaDecoration {
@@ -274,7 +302,7 @@ function useEditorSync(live: RefObject<LiveEditor | null>, host: RefObject<HTMLE
 }
 
 /** The run note's line, marked in the editor as on the static view; a line the code no longer has is not marked. */
-function useMarkedLine(live: RefObject<LiveEditor | null>, ready: boolean, markedLine: number | null, code: string): void {
+function useMarkedLine(live: RefObject<LiveEditor | null>, ready: boolean, markedLine: number | null, code: string, fixMarks: readonly FixMark[]): void {
   const lineMarks = useRef<LineMarks | null>(null);
   useEffect(() => {
     const current = live.current;
@@ -283,8 +311,9 @@ function useMarkedLine(live: RefObject<LiveEditor | null>, ready: boolean, marke
       lineMarks.current = { editor: current.editor, collection: current.editor.createDecorationsCollection() };
     }
     const inCode = markedLine !== null && Number.isInteger(markedLine) && markedLine >= 1 && markedLine <= current.model.getLineCount();
-    lineMarks.current.collection.set(inCode ? [markedLineDecoration(markedLine)] : []);
-  }, [live, ready, markedLine, code]);
+    const fixed = fixMarks.filter((mark) => Number.isInteger(mark.line) && mark.line >= 1 && mark.line <= current.model.getLineCount()).flatMap(fixDecorations);
+    lineMarks.current.collection.set([...(inCode ? [markedLineDecoration(markedLine)] : []), ...fixed]);
+  }, [live, ready, markedLine, code, fixMarks]);
 }
 
 function LoadFailed(): ReactElement {
@@ -374,7 +403,7 @@ export function KitEditor(props: KitEditorProps): ReactElement {
   const monaco = load.status === "ready" ? load.monaco : null;
   const { live, ready, height } = useLiveEditor({ props, reduced, monaco, host, mount, input });
   useEditorSync(live, host, ready, props, reduced);
-  useMarkedLine(live, ready, props.markedLine ?? null, props.code);
+  useMarkedLine(live, ready, props.markedLine ?? null, props.code, props.fixMarks ?? NO_FIX_MARKS);
   // The textarea never scrolls by itself: the code area grows with the code, so its text stays on the coloured text.
   useLayoutEffect(() => {
     const element = input.current;

@@ -46,6 +46,11 @@ import { useSaveSnapshot } from "@/lib/ui/saveHooks";
 import { saveGate } from "@/lib/ui/saveStatus";
 import type { LessonKind } from "@/lib/ui/lessonSteps";
 import { gradeOnCopies, runOnVisible, type Reply } from "@/lib/ui/sqlEngine";
+import { askLine, fixLines, type Ask, type Fix } from "@/lib/client/fixNote";
+import { withWord } from "@/lib/ui/kit/fixState";
+import { FixNote } from "@/components/screens/kit/FixNote";
+import { repairFill } from "@/components/screens/lesson/lessonCheck";
+import { planRepair, repairWord, sqlVocab } from "@/lib/ui/sqlRepair";
 import { missingWord, type SqlChallengeDef, type SqlDatabaseDef, type SqlStep } from "@/lib/ui/sqlTask";
 import { SQL_COPY } from "./copy";
 import { SqlSheet } from "./SqlSheet";
@@ -114,6 +119,10 @@ interface Work {
   readonly resultsOpen: boolean;
   readonly passedXp: number | null;
   readonly passedCases: { readonly passed: number; readonly total: number } | null;
+  /** The small typos Bossy repaired on the last run (shared form: positions in the repaired text; for a blank, `line` is its number); empty when none. Cleared by the next key press. */
+  readonly fixes: readonly Fix[];
+  /** 2 words fit a typo about equally: Bossy asks (positions in the typed text); null when not. */
+  readonly ask: Ask | null;
 }
 
 /** The lines under the code: a beat's words, else the last result; a challenge's miss ends with the Show me line that is true now. */
@@ -143,7 +152,7 @@ function initialValues(step: SqlStep | null): string[] {
 
 function fresh(step: SqlStep | null): Work {
   const values = initialValues(step);
-  return { picked: null, struck: [], values, states: values.map((): BlankState => "open"), lines: [], notRightLines: null, solved: false, answerShown: false, busy: false, runs: 0, played: false, beat: -1, watched: false, stopped: null, resultsOpen: false, passedXp: null, passedCases: null };
+  return { picked: null, struck: [], values, states: values.map((): BlankState => "open"), lines: [], notRightLines: null, solved: false, answerShown: false, busy: false, runs: 0, played: false, beat: -1, watched: false, stopped: null, resultsOpen: false, passedXp: null, passedCases: null, fixes: [], ask: null };
 }
 
 function startText(step: SqlStep | null, challenge: SqlChallengeDef | null): string {
@@ -289,21 +298,78 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
       return;
     }
     const seed = freshRunSeed();
-    const response = await asked(() => gradeOnCopies(database, mode, def.reference, def.orderBy, queryNow, seed));
+    let ranQuery = queryNow;
+    let response = await asked(() => gradeOnCopies(database, mode, def.reference, def.orderBy, queryNow, seed));
+    // A small typo (autocorrect): when the text cannot run, Bossy repairs it, runs it, and says so. All or nothing: the repair stands only when the repaired text runs.
+    let fixes: readonly Fix[] = [];
+    let ask: Ask | null = null;
+    let repairedValues: readonly string[] | null = null;
+    if (response !== null && response.ok && "passed" in response && !response.passed && response.failure !== null && !COMPARED.has(response.failure.code) && response.failure.code !== "empty") {
+      const gradeText = (query: string): Promise<SqlResponse | null> => asked(() => gradeOnCopies(database, mode, def.reference, def.orderBy, query, seed));
+      const ran = (r: SqlResponse | null): r is SqlResponse => r !== null && r.ok && "passed" in r && (r.passed || r.failure === null || COMPARED.has(r.failure.code));
+      const vocab = sqlVocab(database, [goal, challenge !== null ? challenge.starter : "", step !== null && "scaffold" in step ? step.scaffold : "", step !== null && step.kind === "fill" ? step.query.replace(/_{8}/g, " ") : ""]);
+      if (step !== null && step.kind === "fill") {
+        const repair = repairFill(step.blanks.map((blank) => ({ accepted: blank.accepted, wrong: [], otherwise: blank.otherwise })), work.values, step.query, "query.sql", true);
+        if (repair !== null && repair.ask !== null) ask = repair.ask;
+        else if (repair !== null) {
+          let at = 0;
+          const next = step.query.replace(/_{8}/g, () => (repair.values[at++] ?? "").trim());
+          const again = await gradeText(next);
+          if (ran(again)) {
+            response = again;
+            ranQuery = next;
+            fixes = repair.fixes;
+            repairedValues = repair.values;
+          }
+        }
+      } else if (step !== null && step.kind === "tweak") {
+        const typed = (work.values[0] ?? "").trim();
+        const decision = repairWord(typed, vocab, step.scaffold.slice(step.edit.start, step.edit.end));
+        if (decision.kind === "ask") ask = { file: "query.sql", line: 1, col: 1, endCol: typed.length + 1, from: typed, options: [decision.options[0], decision.options[1]] };
+        else if (decision.kind === "fix") {
+          const next = step.scaffold.slice(0, step.edit.start) + decision.to + step.scaffold.slice(step.edit.end);
+          const again = await gradeText(next);
+          if (ran(again)) {
+            response = again;
+            ranQuery = next;
+            fixes = [{ file: "query.sql", line: 1, col: 1, endCol: decision.to.length + 1, from: typed, to: decision.to }];
+            repairedValues = [decision.to];
+          }
+        }
+      } else {
+        const plan = planRepair(queryNow, mode, vocab, "query.sql");
+        ask = plan.ask;
+        for (const variant of plan.variants) {
+          const again = await gradeText(variant.query);
+          if (!ran(again)) continue;
+          response = again;
+          ranQuery = variant.query;
+          fixes = variant.fixes;
+          break;
+        }
+      }
+      if (!live.current) return;
+      if (fixes.length > 0) {
+        if (repairedValues !== null) patch({ values: [...repairedValues] });
+        else setText(ranQuery);
+      }
+    }
+    // The repair and the question are said by the FixNote under the code (a paper box), never as graded lines.
+    const notes: readonly ResultLine[] = [];
     if (response === null) {
       if (challenge !== null && live.current) getKit().saveStore.update((save) => applyRun(save, catalogRegistry, sqlRunRequest(challenge.id, queryNow), sqlCrashResponse(challenge.id, "time_limit"), Date.now(), -new Date().getTimezoneOffset()).save);
       return;
     }
     if (!response.ok || !("passed" in response)) throw new Error("the database engine answered a grade with something else");
     // A challenge may need a word: all tests match but the word is missing, so it is not a pass.
-    const lacks = response.passed && challenge !== null ? missingWord(queryNow, challenge.needs) : null;
+    const lacks = response.passed && challenge !== null ? missingWord(ranQuery, challenge.needs) : null;
     if (lacks !== null) {
       await board.present({ ...response, passed: false }, "none");
       if (!live.current) return;
-      lastNotPassed.current = queryNow;
+      lastNotPassed.current = ranQuery;
       bump();
       const missing: readonly ResultLine[] = [{ kind: "bad", text: SQL_COPY.needsWord(lacks) }];
-      patch({ busy: false, runs: work.runs + 1, lines: missing, notRightLines: challenge !== null ? missing : null });
+      patch({ busy: false, runs: work.runs + 1, fixes, ask, lines: missing, notRightLines: challenge !== null ? missing : null });
       return;
     }
     const stuck = response.failure !== null && !COMPARED.has(response.failure.code);
@@ -314,37 +380,53 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
       if (challenge !== null) {
         let xp: number | null = null;
         getKit().saveStore.update((save) => {
-          const result = applyRun(save, catalogRegistry, sqlRunRequest(challenge.id, queryNow), sqlGradeResponse(challenge.id, queryNow, seed, response), Date.now(), -new Date().getTimezoneOffset());
+          const result = applyRun(save, catalogRegistry, sqlRunRequest(challenge.id, ranQuery), sqlGradeResponse(challenge.id, ranQuery, seed, response), Date.now(), -new Date().getTimezoneOffset());
           if (result.change.kind === "pass") xp = result.change.xp;
           return result.save;
         });
-        patch({ busy: false, solved: true, runs: work.runs + 1, lines: [], resultsOpen: true, passedXp: xp, passedCases: response.cases });
+        patch({ busy: false, solved: true, runs: work.runs + 1, fixes, ask, lines: notes, resultsOpen: true, passedXp: xp, passedCases: response.cases });
       } else {
         const xp = pay(wrongs + 1, false);
-        patch({ busy: false, solved: true, runs: work.runs + 1, lines: [{ kind: "ok", text: step !== null && step.kind === "fill" ? FILL_RIGHT_LINE : allTestsMatch(response.cases.total), xp }], ...(step !== null && step.kind === "fill" ? { states: step.blanks.map((): BlankState => "ok") } : {}) });
+        patch({ busy: false, solved: true, runs: work.runs + 1, fixes, ask, lines: [...notes, { kind: "ok", text: step !== null && step.kind === "fill" ? FILL_RIGHT_LINE : allTestsMatch(response.cases.total), xp }], ...(step !== null && step.kind === "fill" ? { states: step.blanks.map((): BlankState => "ok") } : {}) });
       }
       return;
     }
     const message = response.failure?.message ?? "";
-    if (!stuck) {
-      lastNotPassed.current = queryNow;
+    // A wrong run counts. So does a typo that could not be repaired, in a challenge (owner: "Typos count too"); an empty box never does.
+    // Asking which of 2 words was meant is not a wrong try and not a typo run: nothing is counted and the text may run again.
+    if (ask === null && (!stuck || (challenge !== null && response.failure?.code !== "empty"))) {
+      lastNotPassed.current = ranQuery;
       bump();
-      if (challenge !== null) getKit().saveStore.update((save) => applyRun(save, catalogRegistry, sqlRunRequest(challenge.id, queryNow), sqlGradeResponse(challenge.id, queryNow, seed, response), Date.now(), -new Date().getTimezoneOffset()).save);
-    } else if (challenge !== null) {
-      // A query that did not start counts toward Show me, as a Java program that does not compile does (founder, "Typos count too").
-      getKit().saveStore.update((save) => applyRun(save, catalogRegistry, sqlRunRequest(challenge.id, queryNow), sqlNotStartedResponse(challenge.id), Date.now(), -new Date().getTimezoneOffset()).save);
+      if (challenge !== null) getKit().saveStore.update((save) => applyRun(save, catalogRegistry, sqlRunRequest(challenge.id, ranQuery), stuck ? sqlNotStartedResponse(challenge.id) : sqlGradeResponse(challenge.id, ranQuery, seed, response), Date.now(), -new Date().getTimezoneOffset()).save);
     }
     if (step !== null && step.kind === "fill") {
       // The run decides; the accepted words and their "otherwise" lines only explain a run that failed.
-      const states = step.blanks.map((blank, i): BlankState => (blank.accepted.some((form) => form.toLowerCase() === (work.values[i] ?? "").trim().toLowerCase()) ? "ok" : "bad"));
-      const wrong = states.flatMap((state, i) => (state === "ok" ? [] : [{ kind: "bad" as const, text: blankLine(i + 1, (work.values[i] ?? "").trim(), step.blanks[i]?.otherwise ?? "") }]));
-      patch({ busy: false, runs: work.runs + 1, states, lines: wrong.length > 0 ? wrong : [{ kind: "bad", text: message }] });
+      const values = repairedValues ?? work.values;
+      const states = step.blanks.map((blank, i): BlankState => (blank.accepted.some((form) => form.toLowerCase() === (values[i] ?? "").trim().toLowerCase()) ? "ok" : "bad"));
+      const wrong = states.flatMap((state, i) => (state === "ok" ? [] : [{ kind: "bad" as const, text: blankLine(i + 1, (values[i] ?? "").trim(), step.blanks[i]?.otherwise ?? "") }]));
+      patch({ busy: false, runs: work.runs + 1, states, fixes, ask, lines: [...notes, ...(wrong.length > 0 ? wrong : [{ kind: "bad" as const, text: message }])] });
       return;
     }
     const miss: readonly ResultLine[] = [{ kind: "bad", text: message }];
-    patch({ busy: false, runs: work.runs + 1, lines: miss, notRightLines: challenge !== null ? miss : null });
-  }, [asked, board, bump, challenge, database, getKit, mode, patch, pay, queryNow, step, work.runs, work.values, wrongs]);
+    patch({ busy: false, runs: work.runs + 1, fixes, ask, lines: miss, notRightLines: challenge !== null ? miss : null });
+  }, [asked, goal, setText, board, bump, challenge, database, getKit, mode, patch, pay, queryNow, step, work.runs, work.values, wrongs]);
 
+  // A press on one of the 2 words puts it in (the blank, or the typed query) and grades at once; the text is in before the grade reads it.
+  const blankKind = step !== null && (step.kind === "fill" || step.kind === "tweak");
+  const runAfterPick = useRef(false);
+  const pickWord = useCallback(
+    (word: string): void => {
+      const asking = work.ask;
+      if (asking === null) return;
+      runAfterPick.current = true;
+      if (blankKind) patch({ values: work.values.map((value, k) => (k === asking.line - 1 ? word : value)), fixes: [], ask: null });
+      else {
+        setText(withWord(text, asking, word));
+        patch({ fixes: [], ask: null });
+      }
+    },
+    [blankKind, patch, setText, text, work.ask, work.values],
+  );
   // Watch: each beat lights its part of the query, one after the other; when the last has been lit the query runs.
   const beats = step !== null && step.kind === "watch" ? step.beats : [];
   useEffect(() => {
@@ -476,6 +558,12 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
   const blankCount = blankDefs === null ? 0 : blankDefs.length;
   const symptom = step !== null && step.kind === "fix" && !work.solved && work.runs === 0 ? step.symptom : null;
 
+  useEffect(() => {
+    if (!runAfterPick.current) return;
+    runAfterPick.current = false;
+    onPlank();
+  }, [queryNow, onPlank]);
+
   const code: CodeClipboardProps = {
     fileName: SQL_COPY.fileName,
     tag: null,
@@ -489,14 +577,18 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
       <KitEditor
         code={text}
         fileName={SQL_COPY.fileName}
-        onChange={setText}
+        onChange={(next) => {
+          setText(next);
+          if (work.fixes.length > 0 || work.ask !== null) patch({ fixes: [], ask: null });
+        }}
         diagnostics={[]}
         label={SQL_COPY.editorLabel}
         readOnly={locked}
         fontFamily={codeFontFamily}
-        fallback={<CodeLines code={text} marked={[]} hanging={false} tokenize={tokenizeSql} label={SQL_COPY.codeLabel} />}
+        fallback={<CodeLines code={text} marked={[]} hanging={false} tokenize={tokenizeSql} label={SQL_COPY.codeLabel} fixMarks={work.fixes} />}
         className={CODE_AREA_CLASS}
         markedLine={null}
+        fixMarks={work.fixes.map((fix) => ({ line: fix.line, col: fix.col, endCol: fix.endCol }))}
         documentKey={id}
         language="sql"
         caretAtEnd
@@ -518,7 +610,8 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
                 states: work.states,
                 locked: work.solved,
                 attention: !work.solved,
-                onChange: (i, value) => patch({ values: work.values.map((v, k) => (k === i ? value : v)), states: work.states.map((st, k) => (k === i ? "open" : st)) }),
+                onChange: (i, value) => patch({ values: work.values.map((v, k) => (k === i ? value : v)), states: work.states.map((st, k) => (k === i ? "open" : st)), fixes: [], ask: null }),
+                fixed: work.fixes.map((fix) => fix.line),
               }
         }
       />
@@ -535,6 +628,7 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
       ) : null,
     foot: (
       <>
+        <FixNote lines={fixLines(work.fixes, blankKind ? "blank" : "line")} ask={work.ask === null ? null : { text: askLine(work.ask, blankKind ? "blank" : "line"), options: work.ask.options }} onPick={pickWord} />
         <ResultLines lines={lines} reason={reason} />
         {board.line !== null && work.runs > 0 && !work.busy && (
           <p className={sql.line} data-kit-part="sqlLine">

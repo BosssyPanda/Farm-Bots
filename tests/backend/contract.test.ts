@@ -242,6 +242,47 @@ describe("engine envelope", () => {
     expect(swap.a === "swap" && [swap.i, swap.j]).toEqual([0, 1]);
   });
 
+  describe("autocorrect's optional fields: fixes with repaired, or an ask", () => {
+    const FIX = { file: "Strategy.java", line: 1, col: 7, endCol: 15, from: "movEast", to: "moveEast" };
+    const REPAIRED = [{ name: "Strategy.java", content: "drone.moveEast();" }];
+    const ASK = { file: "Strategy.java", line: 1, col: 7, endCol: 14, from: "moveEst", options: ["moveEast", "moveWest"] };
+    const compileError = { status: "compile_error", run: null, meta: { engineHash: HASH, elapsedMs: 9, frameBytes: 0 }, diagnostics: [{ code: "compiler.err.cant.resolve.location.args", file: "Strategy.java", line: 1, col: 6, endLine: 1, endCol: 6, message: "cannot find symbol" }] };
+
+    it("a reply without them parses to exactly what it was", () => {
+      const parsed = parseEnvelope(line(envelope()), request());
+      expect(parsed.ok && "fixes" in parsed.value).toBe(false);
+      expect(parsed.ok && "ask" in parsed.value).toBe(false);
+    });
+
+    it("accepts fixes with the repaired files, and passes them through", () => {
+      const parsed = parseEnvelope(line(envelope({ fixes: [FIX], repaired: REPAIRED })), request());
+      if (!parsed.ok) throw new Error(parsed.message);
+      expect(parsed.value.fixes).toEqual([FIX]);
+      expect(parsed.value.repaired).toEqual(REPAIRED);
+    });
+
+    it("accepts an ask on a compile_error", () => {
+      const parsed = parseEnvelope(line(envelope({ ...compileError, ask: ASK })), request());
+      if (!parsed.ok) throw new Error(parsed.message);
+      expect(parsed.value.ask?.options).toEqual(["moveEast", "moveWest"]);
+    });
+
+    it.each([
+      ["fixes without repaired", envelope({ fixes: [FIX] })],
+      ["repaired without fixes", envelope({ repaired: REPAIRED })],
+      ["4 fixes", envelope({ fixes: [FIX, FIX, FIX, FIX], repaired: REPAIRED })],
+      ["a fix with an extra key", envelope({ fixes: [{ ...FIX, extra: 1 }], repaired: REPAIRED })],
+      ["a fix that ends before it starts", envelope({ fixes: [{ ...FIX, endCol: 7 }], repaired: REPAIRED })],
+      ["a repaired file listed twice", envelope({ fixes: [FIX], repaired: [...REPAIRED, ...REPAIRED] })],
+      ["an ask with fixes", envelope({ ...compileError, fixes: [FIX], repaired: REPAIRED, ask: ASK })],
+      ["an ask on an ok run", envelope({ ask: ASK })],
+      ["an ask with 2 equal words", envelope({ ...compileError, ask: { ...ASK, options: ["moveEast", "moveEast"] } })],
+      ["an ask with 3 words", envelope({ ...compileError, ask: { ...ASK, options: ["a", "b", "c"] } })],
+    ])("refuses %s", (_label, value) => {
+      expect(parseEnvelope(line(value), request()).ok).toBe(false);
+    });
+  });
+
   describe("run.wrongTiles, the tiles of the visible field that ended wrong", () => {
     const FIELD = { width: 5, height: 5, x: 0, y: 0, d: {}, shelf: null, ledger: null };
     const parsedTiles = (value: unknown) => parseEnvelope(line(envelope({}, { start: FIELD, wrongTiles: value })), request());

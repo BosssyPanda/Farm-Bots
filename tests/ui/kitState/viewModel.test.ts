@@ -77,12 +77,12 @@ describe("buildKitViewModel: what the screen shows", () => {
     expect(buildKitViewModel(input({ objective })).objective?.sign).toBe("Harvest the whole run");
   });
 
-  it("takes the level, its XP and the coins from the save (topBar), and never invents lifetime crops", () => {
+  it("takes the level, its XP and the coins from the save (topBar), and the all-time crops", () => {
     const bar = topBar(freshSave());
     const model = buildKitViewModel(input());
     expect(model.level).toEqual(bar === null ? null : { level: bar.level, xp: bar.into, xpForNext: bar.needed });
     expect(model.coins).toBe(bar?.coins);
-    expect(model.lifetimeCrops).toBeNull();
+    expect(model.lifetimeCrops).toBe(bar?.crops);
   });
 
   it("takes crops this run from the replay, and none before a run", () => {

@@ -15,6 +15,8 @@ export interface ExportFile {
   readonly exportedAt: string;
   readonly sha256: string;
   readonly save: Save;
+  /** Beside-the-save state the game keeps in its own browser keys (the Basics tutorial, the island greetings). Optional: an older file has none; the checksum covers the save only. */
+  readonly extras?: unknown;
 }
 
 const HEX64 = /^[0-9a-f]{64}$/;
@@ -31,13 +33,14 @@ function checksumText(save: unknown): string {
 }
 
 /** The export file's text for a save. Refused when it would pass the 2 MB cap. */
-export async function exportSave(save: Save, now: Date): Promise<Result<string>> {
+export async function exportSave(save: Save, now: Date, extras?: unknown): Promise<Result<string>> {
   const file: ExportFile = {
     format: EXPORT_FORMAT,
     schema: save.schema,
     exportedAt: now.toISOString(),
     sha256: await sha256Hex(checksumText(save)),
     save,
+    ...(extras === undefined ? {} : { extras }),
   };
   const text = JSON.stringify(file);
   if (utf8Length(text) > MAX_EXPORT_BYTES) {
@@ -107,7 +110,7 @@ export async function previewImport(text: string, current: Save | null): Promise
   }
   const file = value as Record<string, unknown>;
   const keys = Object.keys(file).sort().join(",");
-  if (file.format !== EXPORT_FORMAT || keys !== "exportedAt,format,save,schema,sha256") {
+  if (file.format !== EXPORT_FORMAT || (keys !== "exportedAt,format,save,schema,sha256" && keys !== "exportedAt,extras,format,save,schema,sha256")) {
     return fail("bad-format", "That file is not a Farm Bots save.");
   }
   if (typeof file.exportedAt !== "string" || Number.isNaN(Date.parse(file.exportedAt)) || typeof file.sha256 !== "string" || !HEX64.test(file.sha256)) {

@@ -227,8 +227,47 @@ export interface RunResponseV2 {
    * @unstable WIP: absent until the tracer lands (M2 step 5); the container shape is not final.
    */
   readonly trace?: ReadonlyArray<TraceStep>;
+  /**
+   * Autocorrect (user pick "Bossy fixes it", 2026-12-23): the small typos the engine repaired before it ran the player's
+   * files, 1 to 3, in text order; present only when it repaired something, with `repaired`. Positions are 1-based
+   * in the REPAIRED text; `from` is "" when something was missing (a ; ) or ()). Stable.
+   */
+  readonly fixes?: ReadonlyArray<RepairFix>;
+  /** The files autocorrect changed, with their whole repaired text; present exactly when `fixes` is. Stable. */
+  readonly repaired?: ReadonlyArray<RepairedFile>;
+  /**
+   * Autocorrect found two words that fit equally well and repaired nothing: the run is the compile_error as it was.
+   * Positions are in the typed text. Never together with `fixes`. Stable.
+   */
+  readonly ask?: RepairAsk;
   /** The engine's identity and sizes. Stable. */
   readonly meta: RunMeta;
+}
+
+/** One repaired typo (Repairer.Fix). */
+export interface RepairFix {
+  readonly file: string;
+  readonly line: number;
+  readonly col: number;
+  readonly endCol: number;
+  readonly from: string;
+  readonly to: string;
+}
+
+/** A file autocorrect changed. */
+export interface RepairedFile {
+  readonly name: string;
+  readonly content: string;
+}
+
+/** The question when 2 words fit equally well (Repairer.Ask). */
+export interface RepairAsk {
+  readonly file: string;
+  readonly line: number;
+  readonly col: number;
+  readonly endCol: number;
+  readonly from: string;
+  readonly options: readonly [string, string];
 }
 
 /** Envelope `meta` (Envelope.java). Stable. */
@@ -923,6 +962,12 @@ export const CROP_NAMES: ReadonlyArray<CropName> = ["NONE", "WHEAT", "CORN", "PU
 const SUBMISSION_KEYS = ["v", "mode", "objectiveId", "wrapper", "files", "save"] as const;
 const FILE_KEYS = ["name", "content"] as const;
 const ENVELOPE_KEYS = ["v", "runId", "objectiveId", "status", "diagnostics", "run", "verdict", "meta"] as const;
+/** Autocorrect's optional reply fields (Repairer.Result.json()). */
+const REPAIR_KEYS = ["fixes", "repaired", "ask"] as const;
+const FIX_KEYS = ["file", "line", "col", "endCol", "from", "to"] as const;
+const REPAIRED_KEYS = ["name", "content"] as const;
+const ASK_KEYS = ["file", "line", "col", "endCol", "from", "options"] as const;
+const MAX_FIXES = 3;
 const RUN_KEYS = [
   "start",
   "frames",
@@ -1544,14 +1589,79 @@ function checkVerdict(value: unknown, path: string, minCases: number): Verdict {
   return verdict as unknown as Verdict;
 }
 
+/** Autocorrect's fields: fixes with repaired (1 to 3, each file once), or an ask alone with 2 different words; none otherwise. */
+function checkRepair(envelope: Record<string, unknown>, status: string): void {
+  const hasFixes = hasOwn(envelope, "fixes");
+  const hasRepaired = hasOwn(envelope, "repaired");
+  const hasAsk = hasOwn(envelope, "ask");
+  if (hasFixes !== hasRepaired) {
+    shape(hasFixes ? "repaired" : "fixes", "is missing: fixes and repaired come together");
+  }
+  if (hasFixes && hasAsk) {
+    shape("ask", "comes with fixes");
+  }
+  if (hasFixes) {
+    const fixes = array(envelope.fixes, "fixes", MAX_FIXES);
+    if (fixes.length === 0) {
+      shape("fixes", "is empty");
+    }
+    fixes.forEach((entry, index) => {
+      const where = `fixes[${index}]`;
+      const fix = record(entry, where, FIX_KEYS);
+      string(fix.file, `${where}.file`);
+      integer(fix.line, `${where}.line`, 1);
+      const col = integer(fix.col, `${where}.col`, 1);
+      if (integer(fix.endCol, `${where}.endCol`, 1) <= col) {
+        shape(`${where}.endCol`, "is not after col");
+      }
+      string(fix.from, `${where}.from`);
+      if (string(fix.to, `${where}.to`) === "") {
+        shape(`${where}.to`, "is empty");
+      }
+    });
+    const files = array(envelope.repaired, "repaired", MAX_FILES);
+    if (files.length === 0) {
+      shape("repaired", "is empty");
+    }
+    const names = new Set<string>();
+    files.forEach((entry, index) => {
+      const where = `repaired[${index}]`;
+      const file = record(entry, where, REPAIRED_KEYS);
+      if (names.has(string(file.name, `${where}.name`))) {
+        shape(`${where}.name`, "repeats a file");
+      }
+      names.add(file.name as string);
+      string(file.content, `${where}.content`);
+    });
+  }
+  if (hasAsk) {
+    if (status !== "compile_error") {
+      shape("ask", `comes with ${status}, not compile_error`);
+    }
+    const ask = record(envelope.ask, "ask", ASK_KEYS);
+    string(ask.file, "ask.file");
+    integer(ask.line, "ask.line", 1);
+    const col = integer(ask.col, "ask.col", 1);
+    if (integer(ask.endCol, "ask.endCol", 1) <= col) {
+      shape("ask.endCol", "is not after col");
+    }
+    string(ask.from, "ask.from");
+    const options = array(ask.options, "ask.options", 2);
+    if (options.length !== 2 || string(options[0], "ask.options[0]") === string(options[1], "ask.options[1]")) {
+      shape("ask.options", "is not 2 different words");
+    }
+  }
+}
+
 function checkEnvelope(value: unknown, request: RunRequestV2): RunResponseV2 {
-  const envelope = record(value, "the envelope", ENVELOPE_KEYS);
+  const envelope = record(value, "the envelope", ENVELOPE_KEYS, REPAIR_KEYS);
   if (envelope.v !== CONTRACT_VERSION) {
     shape("v", "is not 2");
   }
   const runId = stringOrNull(envelope.runId, "runId");
   const objectiveId = stringOrNull(envelope.objectiveId, "objectiveId");
   const status = oneOf(envelope.status, "status", ENGINE_STATUSES);
+  checkRepair(envelope, status);
   const diagnostics = array(envelope.diagnostics, "diagnostics", MAX_DIAGNOSTICS);
   diagnostics.forEach((entry, index) => checkDiagnostic(entry, `diagnostics[${index}]`));
   const run = envelope.run === null ? null : checkRunPart(envelope.run, "run");

@@ -86,7 +86,7 @@ describe("printout strip", () => {
 });
 
 describe("crop counter count-up", () => {
-  const shownNumber = (): string => screen.getByRole("group", { name: /Crops harvested/ }).textContent ?? "";
+  const shownNumber = (): string => screen.getByRole("group", { name: /Crops harvested/ }).querySelector("[class*=stat-num]")?.textContent ?? "";
 
   it("counts up from the number on screen to the new one", async () => {
     const { rerender } = render(<CropsSign value={0} />);
@@ -101,6 +101,6 @@ describe("crop counter count-up", () => {
     expect(shownNumber()).toBe("30");
     const plain = render(<CropsSign value={9} />);
     plain.rerender(<CropsSign value={2} />);
-    expect(plain.getAllByRole("group", { name: "Crops harvested: 2" }).at(-1)?.textContent).toBe("2");
+    expect(plain.getAllByRole("group", { name: "Crops harvested: 2" }).at(-1)?.textContent).toBe("2All time");
   });
 });

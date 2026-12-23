@@ -51,6 +51,8 @@ import { handCardOn, markOwnCardShown, ownCardShown, type ExplainCard } from "@/
 import { useExplainCard } from "@/lib/ui/explainCardsContext";
 import { useAnswer } from "@/lib/ui/answersContext";
 import { ShowMeRow } from "./ShowMeRow";
+import { fixesStanding, useFixStore } from "@/lib/ui/kit/fixState";
+import { FixNote } from "@/components/screens/kit/FixNote";
 import { conceptOf } from "@/lib/ui/kit/lessonChoice";
 import { KIT_ISLAND_COPY } from "./copy";
 import { CELEBRATION_PLANK, markedLinesOf, plankOf, printoutOf, resultRows, statusOf } from "./kitProps";
@@ -161,6 +163,14 @@ function useEditorFiles(objectiveId: string, opening: readonly PlayerFile[], mod
   const { diagnostics } = model;
   const choose = useCallback((next: string): void => setChosen({ document: objectiveId, name: next }), [objectiveId]);
   useErrorTab(files, markedFile, markedAt, diagnostics, choose);
+  // A repair in another file opens that file's tab, as an error does.
+  const repaired = useFixStore((state) => (state.shown !== null && state.shown.scope === objectiveId ? state.shown : null));
+  const [tabbedFor, setTabbedFor] = useState<unknown>(null);
+  if (tabbedFor !== repaired) {
+    setTabbedFor(repaired);
+    const first = repaired?.fixes[0];
+    if (first !== undefined) choose(first.file);
+  }
   const readOnly = file.readOnly === true;
   const onChange = useCallback((code: string): void => setEditorFile(objectiveId, name, code), [objectiveId, name]);
   return { files, file: { document: `${objectiveId}/${name}`, name, code: file.content, readOnly, onChange: readOnly ? NO_EDIT : onChange }, choose };
@@ -244,6 +254,8 @@ function useKitKeys(model: KitViewModel, run: KitRun, panels: Panels, fold: Clip
 function useClipboard(model: KitViewModel, editorFiles: EditorFiles, panels: Panels, fold: ClipboardFold, tag: string | null, over: CardOver | null, below: ReactNode): CodeClipboardProps {
   const { file, files, choose } = editorFiles;
   const marked = markedLinesOf(model.markedLine, file.name);
+  const shownFix = useFixStore((state) => state.shown);
+  const fixMarks = fixesStanding(shownFix, file.document.split("/")[0], file.name, file.code);
   const printout = printoutOf(model.printout);
   const editor = (
     <KitEditor
@@ -254,9 +266,10 @@ function useClipboard(model: KitViewModel, editorFiles: EditorFiles, panels: Pan
       label={`${file.name} ${KIT_ISLAND_COPY.editorLabel}`}
       readOnly={file.readOnly}
       fontFamily={codeFontFamily}
-      fallback={<CodeLines code={file.code} marked={marked} hanging={false} />}
+      fallback={<CodeLines code={file.code} marked={marked} hanging={false} fixMarks={fixMarks} />}
       className={CODE_AREA_CLASS}
       markedLine={marked[0] ?? null}
+      fixMarks={fixMarks}
       documentKey={file.document}
     />
   );
@@ -307,7 +320,8 @@ function screenProps({ model, run, panels, code, sky, muted, results, onNext, bo
     objective: { objective: ticket.sign, hints: ticket.hints, hintsOpen: ladder.open, onNextHint: ladder.next, hintOpen: panels.hintOpen, onHintToggle: panels.toggleHint, onLesson },
     level: model.level,
     coins: model.coins,
-    crops: model.cropsThisRun,
+    crops: model.run.kind === "running" ? (model.cropsThisRun ?? 0) : model.lifetimeCrops,
+    cropsMode: model.run.kind === "running" ? "run" : "all",
     sky,
     sound: { muted, onToggle: toggleMuted },
     code,
@@ -404,7 +418,7 @@ export function KitIslandScreen({ island, challenges, challengeParam, kitKind, o
     if (!result.ok) throw new Error(`Show me was refused for "${objective.id}": ${result.reason}`);
     for (const file of answer) setEditorFile(objective.id, file.name, file.content);
   };
-  const code = useClipboard(model, editorFiles, panels, fold, stampOf(kitKind), over, <ShowMeRow open={showMeOpen} onShow={showMe} />);
+  const code = useClipboard(model, editorFiles, panels, fold, stampOf(kitKind), over, <><FixNote lines={run.fix.lines} ask={run.fix.ask} onPick={run.fix.pick} /><ShowMeRow open={showMeOpen} onShow={showMe} /></>);
   const sky = useSky(panels);
   const muted = useSettingsStore(selectMuted);
   const board = useBoard(objective);

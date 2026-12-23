@@ -8,6 +8,7 @@ import { usePop } from "./usePop";
 import { useCountUp } from "./useCountUp";
 import { useXpDisplay } from "./useXpDisplay";
 import { BulbIcon, CoinIcon, HexIcon, IslandIcon, TargetIcon, WheatIcon } from "./icons";
+import { titleOf } from "@/lib/game/level";
 import { DASH, KIT_COPY, goalName, hintHeading } from "./copy";
 import styles from "./kit.module.css";
 
@@ -181,6 +182,7 @@ export function LevelSign({ level, reduced = false }: LevelSignProps): ReactElem
   const top = shown !== null && shown.xpForNext === 0;
   const text = shown === null ? null : top ? KIT_COPY.topLevel : `${shown.xp} of ${shown.xpForNext} XP`;
   const fill = shown === null ? 0 : top ? 1 : Math.min(1, Math.max(0, shown.xp / shown.xpForNext));
+  const title = shown === null ? null : titleOf(shown.level);
   const name = shown === null || text === null ? `Level: ${KIT_COPY.notCounted}` : `Level ${shown.level}, ${text}`;
   return (
     <div className={cx(s.pill, s.level)} role="group" aria-label={name} data-kit-part="level">
@@ -189,7 +191,10 @@ export function LevelSign({ level, reduced = false }: LevelSignProps): ReactElem
         <span className={s["hex-num"]}>{shown === null ? DASH : shown.level}</span>
       </div>
       <div className={s.xp}>
-        <p className={s["xp-label"]} aria-hidden="true">{shown === null ? DASH : top ? KIT_COPY.topLevel : `${shown.xp} / ${shown.xpForNext} XP`}</p>
+        <div className={s["xp-top"]}>
+          <p className={s["xp-title"]}>{title ?? DASH}</p>
+          <p className={s["xp-label"]} aria-hidden="true">{shown === null ? DASH : top ? KIT_COPY.topLevel : `${shown.xp.toLocaleString("en-US")} / ${shown.xpForNext.toLocaleString("en-US")} XP`}</p>
+        </div>
         <div
           className={s["xp-track"]}
           {...(shown === null || text === null || top
@@ -207,6 +212,11 @@ interface CountSignProps {
   /** null: not counted yet, shown as a dash. */
   readonly value: number | null;
   readonly reduced?: boolean;
+}
+
+export interface CropsSignProps extends CountSignProps {
+  /** "run": this run's harvest while a program runs. "all": every crop ever harvested, at rest. */
+  readonly mode?: "run" | "all";
 }
 
 function shown(value: number | null): string {
@@ -229,14 +239,17 @@ export function CoinsSign({ value, reduced = false }: CountSignProps): ReactElem
 }
 
 /** The crops sign. The world flies harvest sparkles to the element marked data-kit-target="crops". */
-export function CropsSign({ value, reduced = false }: CountSignProps): ReactElement {
+export function CropsSign({ value, reduced = false, mode = "all" }: CropsSignProps): ReactElement {
   const noMotion = useKitReduced(reduced);
   const ref = usePop<HTMLDivElement>(value, noMotion, true);
   const counted = useCountUp(value, noMotion);
   return (
-    <div ref={ref} className={cx(s.pill, s.stat)} role="group" aria-label={spoken(KIT_COPY.crops, value)} data-kit-target="crops" data-kit-part="crops">
+    <div ref={ref} className={cx(s.pill, s.stat)} role="group" aria-label={spoken(mode === "run" ? KIT_COPY.cropsThisRun : KIT_COPY.crops, value)} data-kit-target="crops" data-kit-part="crops" data-crops-mode={mode}>
       <WheatIcon />
-      <span className={s["stat-num"]} aria-hidden="true">{shown(counted)}</span>
+      <span className={s["crops-text"]} aria-hidden="true">
+        <span className={s["stat-num"]}>{shown(counted)}</span>
+        <span className={cx(s["crops-cap"], mode === "run" && s["crops-cap-run"])}>{mode === "run" ? KIT_COPY.thisRun : KIT_COPY.allTime}</span>
+      </span>
     </div>
   );
 }

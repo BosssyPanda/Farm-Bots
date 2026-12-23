@@ -23,6 +23,8 @@ export interface KitScreenProps {
   /** null shows a dash: not counted yet. */
   readonly coins: number | null;
   readonly crops: number | null;
+  /** "run": a program runs and the sign counts its harvest; "all" (default): every crop ever harvested. */
+  readonly cropsMode?: "run" | "all";
   readonly sky: SkyPlateProps;
   readonly sound: SoundPlateProps;
   readonly code: CodeClipboardProps;
@@ -65,7 +67,7 @@ function measureSignBottom(node: HTMLDivElement | null): void {
  * (lib/ui/kitFont.ts and lib/ui/fonts.ts) come from a parent element.
  */
 export function KitScreen(props: KitScreenProps): ReactElement {
-  const { island, objective, level, coins, crops, sky, sound, code, run, results, view, veil = null, reduce = false, board = null, children = null } = props;
+  const { island, objective, level, coins, crops, cropsMode = "all", sky, sound, code, run, results, view, veil = null, reduce = false, board = null, children = null } = props;
   const root = useRef<HTMLDivElement>(null);
   useSignBottom(root);
   return (
@@ -82,7 +84,7 @@ export function KitScreen(props: KitScreenProps): ReactElement {
         <div className={s["top-right"]}>
           <LevelSign level={level} reduced={reduce} />
           <CoinsSign value={coins} reduced={reduce} />
-          <CropsSign value={crops} reduced={reduce} />
+          <CropsSign value={crops} reduced={reduce} mode={cropsMode} />
           <SkyPlate {...sky} />
           <SoundPlate {...sound} />
         </div>

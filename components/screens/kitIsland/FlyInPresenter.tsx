@@ -13,7 +13,7 @@ import { markNoticeShown } from "@/lib/game/notices";
 import { useFlyIn, type FlySign } from "@/lib/stores/flyIn";
 import { useRunKitGetter } from "@/lib/ui/run/runKitContext";
 
-const FOLD_CSS = '[data-fly-in-moment] :is([data-kit-part="card"],[data-kit-part="run"],[data-kit-part="objective"],[data-kit-part="question"],[data-kit-part="results"],[data-kit-part="printout"],[data-kit-part="board"],[data-kit-part="sky"],[data-kit-part="sound"],[data-kit-part="crops"],[data-kit-part="coins"],[data-kit-part="level"],[data-kit-part="tour"],[data-kit-part="reset"],[data-kit-part="help"]){opacity:0!important;visibility:hidden!important;transition:opacity .4s ease,visibility 0s .4s!important;pointer-events:none!important}';
+const FOLD_CSS = '[data-fly-in-moment] :is([data-kit-part="card"],[data-kit-part="run"],[data-kit-part="objective"],[data-kit-part="question"],[data-kit-part="results"],[data-kit-part="printout"],[data-kit-part="board"],[data-kit-part="sky"],[data-kit-part="sound"],[data-kit-part="crops"],[data-kit-part="coins"],[data-kit-part="level"],[data-kit-part="tour"],[data-kit-part="reset"],[data-kit-part="help"],[data-kit-part="words"],[data-kit-part="cardTab"],[data-step-button-wrap]){opacity:0!important;visibility:hidden!important;transition:opacity .4s ease,visibility 0s .4s!important;pointer-events:none!important}';
 const SR_ONLY = { position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap" } as const;
 
 function flySignOf(items: ReadonlyArray<FlyInItem>): FlySign | null {

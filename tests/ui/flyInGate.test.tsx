@@ -1,0 +1,81 @@
+// @vitest-environment jsdom
+import { act, cleanup, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { FlyInGate } from "@/components/screens/kitIsland/FlyInGate";
+import { createEmptySave } from "@/lib/save/schema";
+import type { Save } from "@/lib/save/types";
+import { useFlyIn } from "@/lib/stores/flyIn";
+
+let save: Save;
+vi.mock("@/lib/ui/saveHooks", () => ({ useSaveProgress: () => ({ save, registry: {} }) }));
+vi.mock("@/lib/ui/run/runKitContext", () => ({ useRunKitGetter: () => () => ({ saveStore: { update: () => undefined } }) }));
+vi.mock("@/components/world/fallback/webgl", () => ({ useWebGL: () => true }));
+
+const passed = (base: Save, id: string): Save => ({ ...base, progress: { ...base.progress, objectives: { ...base.progress.objectives, [id]: { ...base.progress.objectives[id], status: "passed" } as never } } });
+const page = (html: string): void => {
+  document.getElementById("page")?.remove();
+  const box = document.createElement("div");
+  box.id = "page";
+  box.innerHTML = html;
+  document.body.append(box);
+};
+const later = async (): Promise<void> => {
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(1000);
+  });
+};
+const sign = (): string | null => screen.queryByRole("dialog")?.getAttribute("aria-label") ?? null;
+
+beforeEach(async () => {
+  await import("@/components/screens/kitIsland/FlyInPresenter"); // the lazy part, read before the clock is a stand-in
+  vi.useFakeTimers();
+  save = passed(createEmptySave("save-1", 1), "first-sprout");
+  useFlyIn.setState({ resultsBusy: false, sign: null, phase: "in" });
+});
+afterEach(() => {
+  cleanup();
+  document.getElementById("page")?.remove();
+  vi.useRealTimers();
+});
+
+describe("when Bossy may fly in", () => {
+  it("not while a run is on or acted out; as soon as that is over", async () => {
+    useFlyIn.setState({ resultsBusy: true });
+    render(<FlyInGate />);
+    await later();
+    expect(sign()).toBeNull();
+    act(() => useFlyIn.getState().setResultsBusy(false));
+    await later();
+    expect(sign()).toBe("Your own farm is open");
+  });
+
+  it.each([
+    ["the loading picture", '<div data-island-loading=""></div>'],
+    ["a greeting or card", '<div data-kit-part="card" data-sheet="card"></div>'],
+    ["an open results paper", '<section data-kit-part="results"></section>'],
+  ])("%s goes first", async (_what, html) => {
+    page(html);
+    render(<FlyInGate />);
+    await later();
+    expect(sign()).toBeNull();
+    page('<section data-kit-part="results" inert></section>');
+    await later();
+    expect(sign()).toBe("Your own farm is open");
+  });
+
+  it("a farm sign may come on a lesson step, a title alone waits for the challenge", async () => {
+    page('<div data-lesson-step="B2.1.1/watch"></div>');
+    render(<FlyInGate />);
+    await later();
+    expect(sign()).toBe("Your own farm is open");
+    cleanup();
+    useFlyIn.setState({ sign: null, phase: "in" });
+    save = { ...createEmptySave("save-2", 1), xp: { ...createEmptySave("save-2", 1).xp, total: 1_000_000 } };
+    render(<FlyInGate />);
+    await later();
+    expect(sign()).toBeNull();
+    page("");
+    await later();
+    expect(sign()).toMatch(/^Level /);
+  });
+});

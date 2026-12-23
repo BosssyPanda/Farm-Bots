@@ -1,8 +1,7 @@
 /**
  * The "How it works" pages of the player's own farm, as the screen reads them (owner pick, 23 Dec 2026: a second tab on the clipboard
  * with every crop and machine that is open, its picture, its rule in 1 line and a small program). Pure. The real pages are FARM's
- * content (lib/content/farmGuide.ts, branch sprint/farm-engine); until it is merged the screen holds the 2 sample pages in
- * `SAMPLE_PAGES`, marked as samples in their id list, and `pagesFor` takes the content's pages when `pages` is given.
+ * content (lib/content/farmGuide.ts); this module holds the screen's reading of it.
  */
 export interface GuideWord {
   readonly word: string;
@@ -35,36 +34,6 @@ export interface GuidePage {
   readonly program: GuideProgram | null;
   readonly words: readonly GuideWord[];
 }
-
-/** SAMPLE pages (2 of the 21), so the screen can be built against the shape; FARM's content replaces them. */
-export const SAMPLE_PAGES: readonly GuidePage[] = [
-  {
-    id: "your-field",
-    kind: "intro",
-    name: "Your field",
-    unlockId: null,
-    opens: null,
-    rule: "Crops grow only while Bossy works.",
-    more: ["A move takes 1 step, planting and harvesting take 2, and drone.rest() waits 1 step."],
-    paysLine: "",
-    before: null,
-    program: { wrapper: "strategy-body", files: [{ name: "Strategy.java", lines: ["drone.plant(Crop.WHEAT);", "drone.rest();", "drone.rest();", "drone.rest();", "drone.rest();", "drone.harvest();"] }] },
-    words: [{ word: "drone.rest()", say: "Waits 1 step. Nothing else happens." }],
-  },
-  {
-    id: "crop:wheat",
-    kind: "crop",
-    name: "Wheat",
-    unlockId: null,
-    opens: null,
-    rule: "Wheat is ripe 4 steps after it is planted.",
-    more: [],
-    paysLine: "Pays 2 coins · grows in 4 steps",
-    before: null,
-    program: { wrapper: "strategy-body", files: [{ name: "Strategy.java", lines: ["drone.plant(Crop.WHEAT);", "drone.rest();", "drone.rest();", "drone.rest();", "drone.rest();", "drone.harvest();"] }] },
-    words: [{ word: "Crop.WHEAT", say: "The crop wheat." }],
-  },
-];
 
 /** The words of the screen around the pages (PROPOSALS). */
 export const GUIDE_WORDS = {

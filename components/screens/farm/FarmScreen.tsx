@@ -35,7 +35,8 @@ import { useSaveSnapshot } from "@/lib/ui/saveHooks";
 import { KIT_ISLAND_COPY } from "@/components/screens/kitIsland/copy";
 import { FarmGuide } from "./FarmGuide";
 import { MACHINE_OF_UNLOCK } from "@/lib/ui/farmGuide";
-import { type GuidePage, GUIDE_WORDS, SAMPLE_PAGES, openPagesOf, pageOfFarmId, stillClosed } from "@/lib/ui/farmGuide";
+import { FARM_GUIDE } from "@/lib/content/farmGuide";
+import { type GuidePage, GUIDE_WORDS, openPagesOf, pageOfFarmId, stillClosed } from "@/lib/ui/farmGuide";
 import s from "./farm.module.css";
 
 const FILE = "Strategy.java";
@@ -273,11 +274,11 @@ export function FarmScreen(): ReactElement {
     fieldNow.current = fieldViewOf(save.farm);
   }, [busy, save.farm]);
   // "How it works": the open crops and machines, and which pages were opened once
-  const pages = useMemo(() => openPagesOf(SAMPLE_PAGES, save.unlocks.ids), [save.unlocks.ids]);
+  const pages = useMemo(() => openPagesOf(FARM_GUIDE, save.unlocks.ids), [save.unlocks.ids]);
   useEffect(() => {
     pagesRef.current = pages;
   }, [pages]);
-  const closed = useMemo(() => stillClosed(SAMPLE_PAGES, save.unlocks.ids), [save.unlocks.ids]);
+  const closed = useMemo(() => stillClosed(FARM_GUIDE, save.unlocks.ids), [save.unlocks.ids]);
   const fresh = useMemo(() => new Set(pages.filter((page) => page.kind !== "intro" && !seen.includes(page.id)).map((page) => page.id)), [pages, seen]);
   useEffect(() => {
     if (tab === "guide") fold.setByPlayer(false);

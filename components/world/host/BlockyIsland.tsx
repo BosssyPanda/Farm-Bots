@@ -6,6 +6,7 @@ import { FarmInWorld } from "./FarmInWorld";
 import { NoToneMapping, PerspectiveCamera, Scene } from "three";
 import type { SceneActivity } from "@/components/world/scene/sceneBridge";
 import type { WrongTile } from "@/lib/runner/contract";
+import type { StartField } from "@/lib/sim/startField";
 import type { PlotSize } from "@/lib/sim/types";
 import { BLOCKY_CANVAS } from "./blockyCanvas";
 import { createBlockyComposer, needsScene, type BlockyComposer, type ComposerOptions } from "./blockyComposer";
@@ -51,8 +52,8 @@ export interface BlockyIslandProps {
   readonly reserveTop?: number;
   readonly reserveLeft?: number;
   readonly reserveBottom?: number;
-  /** A lesson step is open with this field: an island with a lesson strip stands it (lessonStrip.ts); null: none, or a challenge. */
-  readonly lesson?: PlotSize | null;
+  /** The open step's or challenge's own field with its crops: an island with a lesson strip stands it (lessonStrip.ts); null: none. */
+  readonly lesson?: StartField | null;
   /** The plot the island is built with; null tills its whole field. A replay's own plot re-lays it later. */
   readonly plot: PlotSize | null;
   /** The playback store's clock: the world follows its frames (the stage). Omitted, the world keeps its own field (dev pages). */
@@ -366,10 +367,11 @@ export function BlockyIsland(props: BlockyIslandProps): ReactElement | null {
   // The field looks (fieldLooks.ts): the numbers on the field in use, the frames on the asked tiles, the marks on the missed ones.
   const inUse = fieldInUse(islandId, fieldView && !mapShown, lessonField && !mapShown);
   const resting = clock === null || clock.frameCount === 0;
+  const standing = lesson?.crops ?? null;
   useEffect(() => {
-    runtime?.looks({ inUse, asked: askedTiles, wrong: wrongTiles, resting });
+    runtime?.looks({ inUse, asked: askedTiles, wrong: wrongTiles, resting, standing });
     invalidate();
-  }, [runtime, inUse, askedTiles, wrongTiles, resting, invalidate]);
+  }, [runtime, inUse, askedTiles, wrongTiles, resting, standing, invalidate]);
   // A database task's picture (the screen writes it): the island's floor draws it and asks for frames while it plays.
   const sqlView = useSqlStage((state) => state.view);
   const reducedRef = useRef(reducedMotion);

@@ -75,7 +75,7 @@ export function CrateMoment(): ReactElement | null {
       <div className={`${kitFontVariable} ${styles.layer}`} role="region" aria-label={CRATE_COPY.landed} data-crate="open">
         <div className={styles.sign}>
           <p className={styles.line}>{CRATE_COPY.landed}</p>
-          <p className={styles.line} data-crate-inside="">{CRATE_COPY.inside(decorationName(item))}</p>
+          <p className={`${styles.line} ${styles["line-big"]}`} data-crate-inside="">{CRATE_COPY.inside(decorationName(item))}</p>
           <div className={styles.buttons}>
             <Link href={`/shop?place=${item}`} className={styles.put} onClick={close}>{CRATE_COPY.put}</Link>
             <button type="button" className={styles.later} onClick={close}>{CRATE_COPY.later}</button>

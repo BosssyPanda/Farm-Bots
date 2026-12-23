@@ -643,7 +643,7 @@ export function createAudio(ctx, io) {
     ],
     // D5, the one new sound: a soft answer to a right and to a wrong check. Quiet, short, from the pentatonic above.
     // The row of right answers (founder, 23 Dec 2026): the same soft phrase, 1 step of the pentatonic higher for each right answer in the row, up to 5.
-    ...[0, 1, 2, 3, 4].map((lift) => [
+    ...[0, 1, 2, 3, 4, 5].map((lift) => [
       lift === 0 ? 'right' : `right${lift + 1}`,
       (t) => {
         const v = voice('right', events);

@@ -227,6 +227,7 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
   const offered = usePracticeDue([lesson.concept]);
   const startPractice = usePracticeStore((state) => state.start);
   const closing = practice !== null && practice.closing;
+  const goldRun = usePracticeStore((state) => state.run?.gold !== undefined);
   const sheet: "greeting" | "card" | "own" | "offer" | "closing" | null = closing ? "closing" : offering ? "offer" : intro !== null ? "greeting" : practice === null && stepCardOpen ? "own" : card !== null && (cardWanted || autoCard) ? "card" : null;
   const suspended = sheet !== null;
   const server = step.server;
@@ -784,7 +785,7 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
         code={code}
         run={
           sheet !== null
-            ? { state: "idle", disabled: false, away: sheet === "offer", label: sheet === "closing" ? PRACTICE_COPY.back : sheet === "offer" ? PRACTICE_COPY.start : sheet === "greeting" ? (intro !== null && introIndex === intro.lines.length - 1 ? INTRO_COPY.start : INTRO_COPY.next) : KIT_COPY.gotIt, phase: null, tagged: false, onRun: onSheet }
+            ? { state: "idle", disabled: false, away: sheet === "offer", label: sheet === "closing" ? (goldRun ? PRACTICE_COPY.goldNext : PRACTICE_COPY.back) : sheet === "offer" ? PRACTICE_COPY.start : sheet === "greeting" ? (intro !== null && introIndex === intro.lines.length - 1 ? INTRO_COPY.start : INTRO_COPY.next) : KIT_COPY.gotIt, phase: null, tagged: false, onRun: onSheet }
             : { state: pending ? "running" : "idle", disabled: needsPick || needsFill || watching || (server !== null && gate.kind !== "ready"), label, phase: done && practice === null ? nextTag(last ? `${KIT_COPY.challenge} ${challengeTitle}` : stepOfTotal(index + 2, lesson.steps.length)) : null, tagged: done && practice === null, onRun: onPlank }
         }
         results={{ open: false, rows: [], xp: null, onAgain: () => undefined, onClose: () => undefined }}

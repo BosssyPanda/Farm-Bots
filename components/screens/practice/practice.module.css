@@ -18,3 +18,17 @@
 .signWrap { position: relative; display: inline-flex; }
 .sign { cursor: pointer; font-family: inherit; }
 .badge { position: absolute; right: -14px; top: -12px; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: #FFD27A; border: 3px solid #2B1D14; box-shadow: 0 3px 0 #2B1D14; font: 700 19px var(--display, Fredoka), ui-rounded, sans-serif; color: #2B1D14; text-shadow: none; pointer-events: none; }
+
+/* The gold stamp MASTERED lands like CHALLENGE PASSED: big, a little crooked, a thud, a short burst of gold sparks. */
+.goldBody { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 8px 0 4px; }
+.stampWrap { position: relative; padding: 14px 8px 8px; }
+.bigStamp { margin: 0; padding: 8px 22px 6px; border: 6px double #B9801C; border-radius: 10px; background: radial-gradient(circle at 30% 25%, #FFE9A8, #E0A526 62%, #B9801C); box-shadow: 0 5px 0 #7A5410; font: 700 calc(38px * var(--ts, 1)) / 1.05 var(--display); letter-spacing: 0.07em; text-transform: uppercase; color: #4A3008; transform: rotate(-4deg); animation: stamp-land 560ms cubic-bezier(0.2, 0.9, 0.3, 1.15) 200ms both; }
+.goldTopic { margin: 0; font: 700 calc(24px * var(--ts, 1)) / 1.15 var(--display); text-align: center; }
+.goldXp { margin: 0; padding: 4px 14px 3px; border: 3px solid #2B1D14; border-radius: 4px; background: #FFD27A; font: 700 calc(22px * var(--ts, 1)) / 1 var(--display); }
+.burst { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; }
+.burst i { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; background: #FFD27A; box-shadow: 0 0 6px #FFE9A8; opacity: 0; animation: spark-out 800ms ease-out 650ms both; transform: rotate(var(--a)) translateX(0); }
+@keyframes stamp-land { 0% { opacity: 0; transform: scale(2.2) rotate(8deg); } 65% { opacity: 1; transform: scale(0.93) rotate(-4deg); } 100% { opacity: 1; transform: scale(1) rotate(-4deg); } }
+@keyframes spark-out { 0% { opacity: 1; transform: rotate(var(--a)) translateX(30px); } 100% { opacity: 0; transform: rotate(var(--a)) translateX(120px) scale(0.3); } }
+@media (prefers-reduced-motion: reduce) { .bigStamp, .burst i { animation: none; } .burst { display: none; } }
+:global(html[data-motion='reduce']) .bigStamp { animation: none; }
+:global(html[data-motion='reduce']) .burst { display: none; }

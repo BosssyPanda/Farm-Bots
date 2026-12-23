@@ -18,6 +18,7 @@ import styles from "@/components/screens/kit/kit.module.css";
 import type { CodeClipboardProps } from "@/components/screens/kit/CodeClipboard";
 import { FILL_RIGHT_LINE, KIT_COPY, blankLine, islandKicker, blanksNote, ibTag, lineRunning, linesAreYours, nextTag, predictRightLine, stepOfTotal } from "@/components/screens/kit/copy";
 import { KitScreen } from "@/components/screens/kit/KitScreen";
+import type { SignsRowProps } from "@/components/screens/kit/SignsRow";
 import { cardHasTabs, ExplainCardBody } from "@/components/screens/explain/ExplainCardBody";
 import { ExplainSheet } from "@/components/screens/explain/ExplainSheet";
 import { FixNote } from "@/components/screens/kit/FixNote";
@@ -38,8 +39,8 @@ import { shownTab } from "@/lib/ui/kit/fileTabs";
 import { firstUnsettled } from "@/lib/ui/kit/lessonChoice";
 import { useErrorTab } from "@/lib/ui/kit/useErrorTab";
 import { useHintLadder } from "@/lib/ui/kit/hintLadder";
-import { useHelpTick, useStuck } from "@/lib/ui/useStuck";
 import { useSameRuns } from "@/lib/ui/sameRuns";
+import { useHelpTick, useStuck } from "@/lib/ui/useStuck";
 import { useWords } from "@/lib/stores/words";
 import { useFlyIn } from "@/lib/stores/flyIn";
 import { maxHintFor } from "@/lib/client/stepSession";
@@ -114,6 +115,13 @@ interface Work {
 
 /** The stage keys of the answer replays on this page, never reused. */
 let answerReplays = 0;
+/** The row of code signs for a step: Tweak, Fix, Write and Fill only, while it is open (lib/ui/signs.ts). */
+function rowFor(step: LessonStep, server: LessonStep["server"], finished: boolean, covered: boolean, blanksHere: number, busy: boolean): SignsRowProps | null {
+  if (finished || covered || (step.kind !== "tweak" && step.kind !== "fix" && step.kind !== "write" && step.kind !== "fill")) return null;
+  if (step.kind === "fill" && blanksHere === 0) return null;
+  return { texts: [step.goal, ...(server?.hints ?? []), ...step.files.map((file) => file.code)], language: "java", fill: step.kind === "fill", disabled: busy };
+}
+
 const NOTHING = (): void => undefined;
 
 /** What the player typed or picked on each Predict and Fill step, for as long as the page is open (memory only, like lib/ui/kit/stepDrafts.ts). */
@@ -680,6 +688,7 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
   // read-only step (no blank on the page) never offers it.
   const fillHelpable = step.kind === "fill" && step.blanks !== null && step.blanks.length > 0 && !active.solved && (practice !== null || stepRecord?.done !== true);
   const fillShowMeOpen = fillHelpable && blanksHere > 0 && (active.wrongChecks >= 2 || active.helps >= 2);
+  const sameRuns = useSameRuns(step.id);
   useStuck({
     taskKey: step.id,
     wrongRuns: step.kind === "fill" ? active.wrongChecks : serverStep.view.wrongRuns + sameRuns,
@@ -688,7 +697,6 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
     onHelp: () => {
       if (step.kind === "fill") {
         if (!fillHelpable || step.blanks === null || blanksHere === 0) return;
-  const sameRuns = useSameRuns(step.id);
         if (active.wrongChecks >= 1 || active.helps >= 1) return void patch({ helps: 2 });
         const checked = checkFill(step.blanks, active.values);
         const at = checked.blanks.findIndex((blank) => !blank.right);
@@ -783,6 +791,7 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
         )}
       </div>
     ) : null,
+    signs: rowFor(step, server, active.solved || serverStep.solved || stepRecord?.done === true, sheet !== null, blanksHere, pending),
     foot: (
       <>
         {server !== null && <FixNote lines={serverStep.fix.lines} ask={serverStep.fix.ask} onPick={serverStep.fix.pick} />}

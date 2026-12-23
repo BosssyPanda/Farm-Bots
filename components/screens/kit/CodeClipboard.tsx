@@ -16,6 +16,8 @@ const s = styles;
 const LIT_SCROLL_MS = 200;
 const LIT_FADE_PX = 44;
 
+import { SignsRow, type SignsRowProps } from "./SignsRow";
+
 export type StatusKind = "idle" | "running" | "pass" | "fail";
 
 export interface CodeClipboardProps {
@@ -39,6 +41,8 @@ export interface CodeClipboardProps {
   readonly headNote?: string | null;
   /** A lesson step's question and choices, on the sheet under the code. */
   readonly below?: ReactNode;
+  /** The row of code signs under the code (lib/ui/signs.ts); null or omitted: none (a Watch, a Predict, a solved or read-only step). */
+  readonly signs?: SignsRowProps | null;
   /** A lesson step's result lines, in place of the status footer. */
   readonly foot?: ReactNode;
   /** Names the paper on show (a lesson step, a challenge): when it changes, the scrolled paper goes back to its top. */
@@ -121,7 +125,7 @@ function CodeView({ code, label, marked }: { readonly code: string; readonly lab
 
 /** Bossy's clipboard: header, ruled code, status footer. It folds to a "Code" tab on the right edge. */
 export function CodeClipboard(props: CodeClipboardProps): ReactElement {
-  const { fileName, tag, code, status, markedLines = [], printout = null, folded, onFoldChange, editor = null, onReach, headNote = null, below = null, foot = null, paperKey, resultTick = 0, fileTabs = null, sheet = null } = props;
+  const { fileName, tag, code, status, markedLines = [], printout = null, folded, onFoldChange, editor = null, onReach, headNote = null, below = null, signs = null, foot = null, paperKey, resultTick = 0, fileTabs = null, sheet = null } = props;
   const reach = (): void => onReach?.();
   const cardId = useId();
   const titleId = `${cardId}-title`;
@@ -304,6 +308,7 @@ export function CodeClipboard(props: CodeClipboardProps): ReactElement {
             {paper}
           </div>
         )}
+        {signs !== null && sheet === null && <SignsRow {...signs} />}
         {below}
         {foot !== null ? <div ref={result} className={s["lesson-foot"]}>{foot}</div> : null}
         <div ref={foot === null ? result : undefined} hidden={foot !== null} className={cx(s["card-foot"], status.kind === "fail" && s["card-foot-fail"])}>

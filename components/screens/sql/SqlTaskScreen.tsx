@@ -495,7 +495,7 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
     }
     const miss: readonly ResultLine[] = [{ kind: "bad", text: message }];
     patch({ busy: false, runs: work.runs + 1, fixes, ask, lines: miss, notRightLines: challenge !== null ? miss : null });
-  }, [asked, goal, setText, board, bump, challenge, database, getKit, mode, patch, pay, practice, queryNow, step, work.runs, work.values, wrongs]);
+  }, [asked, goal, id, setText, board, bump, challenge, database, getKit, mode, patch, pay, practice, queryNow, step, work.runs, work.values, wrongs]);
 
   // A press on one of the 2 words puts it in (the blank, or the typed query) and grades at once; the text is in before the grade reads it.
   const blankKind = step !== null && (step.kind === "fill" || step.kind === "tweak");
@@ -734,6 +734,11 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
           </p>
         </div>
       ) : null,
+    // The row of code signs (lib/ui/signs.ts): a challenge and Tweak, Fix, Write and Fill steps while open; never on a card, the results paper or a solved task.
+    signs:
+      (!editable && !blankKind) || work.solved || work.resultsOpen || cardUp || (challenge === null && (step === null || step.kind === "watch" || step.kind === "predict"))
+        ? null
+        : { texts: [goal, ...hints, startText(step, challenge), step !== null && step.kind === "fill" ? step.query : ""], language: "sql", fill: step !== null && step.kind === "fill", disabled: work.busy },
     foot: (
       <>
         <FixNote lines={fixLines(work.fixes, blankKind ? "blank" : "line")} ask={work.ask === null ? null : { text: askLine(work.ask, blankKind ? "blank" : "line"), options: work.ask.options }} onPick={pickWord} />

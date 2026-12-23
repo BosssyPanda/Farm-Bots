@@ -1,0 +1,33 @@
+{
+  "id": "B2.3.2/fill-2",
+  "kind": "fill",
+  "concept": "B2.3.2",
+  "title": "Both Must Hold",
+  "wrapper": "strategy-body",
+  "goal": "Plant wheat only when the moisture is above 30 and below 70. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1,
+    "moisture": [
+      {
+        "x": 0,
+        "y": 0,
+        "value": 50
+      }
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "&&"
+      ],
+      "otherwise": "Both tests must be true. In Java, and is written &&."
+    },
+    {
+      "accepted": [
+        "<"
+      ],
+      "otherwise": "The second test must be true when the moisture is below 70."
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+/* The practice card and its closing line: the body of a clipboard sheet (same paper, same Fredoka as the "Bossy explains" card),
+   and the sign on the map (the same wooden sign as Basics, plain.module.css, with a yellow number). */
+.paper { padding: 20px 24px 18px; border-left: 2px solid #2B1D14; border-right: 2px solid #2B1D14; border-bottom: 2px solid #2B1D14; border-radius: 0 0 3px 3px; background: #FAF4E6; color: #2B1D14; }
+.body { display: flex; flex-direction: column; gap: 14px; }
+.chip { align-self: flex-start; margin: 0; padding: 3px 12px 4px; background: #FFD27A; border: 2px solid #2B1D14; border-radius: 5px; font: 700 calc(15px * var(--ts, 1)) var(--display); color: #2B1D14; }
+.say { margin: 0; font: 600 calc(24px * var(--ts, 1)) / calc(30px * var(--ts, 1)) var(--display); color: #2B1D14; }
+.list { margin: 0; padding: 0; list-style: none; display: grid; gap: 7px; }
+.item { display: flex; align-items: center; gap: 10px; font: 600 calc(19px * var(--ts, 1)) / 1.2 var(--display); color: #2B1D14; }
+.num { flex: none; width: 26px; height: 26px; display: grid; place-items: center; background: #FFFFFF; border: 2px solid #2B1D14; border-radius: 5px; font: 700 15px var(--display); }
+.foot { display: flex; align-items: center; justify-content: flex-end; gap: 22px; margin-top: 6px; }
+.later { background: none; border: 0; padding: 4px 2px; font: 700 calc(17px * var(--ts, 1)) var(--display); color: #4A3A2D; text-decoration: underline; cursor: pointer; }
+.later:hover { color: #2B1D14; }
+.later:focus-visible, .start:focus-visible { outline: 3px solid #2B1D14; outline-offset: 3px; }
+.start { padding: 6px 34px 8px; background: #FFD27A; border: 3px solid #2B1D14; border-radius: 8px; box-shadow: 0 4px 0 #2B1D14, inset 0 3px 0 rgba(255, 255, 255, 0.45); font: 700 calc(24px * var(--ts, 1)) var(--display); color: #2B1D14; cursor: pointer; }
+.start:active { transform: translateY(3px); box-shadow: 0 1px 0 #2B1D14, inset 0 3px 0 rgba(43, 29, 20, 0.2); }
+@media (prefers-reduced-motion: reduce) { .start:active { transform: none; } }
+
+.signWrap { position: relative; display: inline-flex; }
+.sign { cursor: pointer; font-family: inherit; }
+.badge { position: absolute; right: -14px; top: -12px; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: #FFD27A; border: 3px solid #2B1D14; box-shadow: 0 3px 0 #2B1D14; font: 700 19px var(--display, Fredoka), ui-rounded, sans-serif; color: #2B1D14; text-shadow: none; pointer-events: none; }

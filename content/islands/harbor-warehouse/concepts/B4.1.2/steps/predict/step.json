@@ -4,7 +4,7 @@
   "concept": "B4.1.2",
   "title": "Skip a Node",
   "wrapper": "none",
-  "goal": "This code builds the linked list 3, 5, 8, then changes 1 link. The variables previous and current each refer to a node.",
+  "goal": "This code builds the list 3, 5, 8, then changes 1 link. previous and current are nodes. previous.next = current.next; makes previous skip current. head.next.value is the value of the node after head.",
   "field": {
     "width": 5,
     "height": 1

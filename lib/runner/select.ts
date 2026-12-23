@@ -71,6 +71,12 @@ export function runnerKind(env: RunnerEnv = process.env): RunnerKind {
   throw new RunnerConfigError("FARM_BOTS_RUNNER is unset: set it to local to run code on this machine (only development defaults to local).");
 }
 
+/**
+ * How long a JVM on this machine may take before it is stopped. Only the local game: the engine ends a program that runs too long by itself,
+ * this only waits for Java to start and stop, and on a computer that is busy with other work that takes far more than the sandbox's 12 s.
+ */
+const LOCAL_PATIENCE = { runKillMs: 45_000, drillKillMs: 30_000 } as const;
+
 /** One LocalRunner per server process: it finds the JDK once and sweeps stale run folders once. */
 let localRunner: LocalRunner | null = null;
 
@@ -87,6 +93,6 @@ export function selectRunner(env: RunnerEnv = process.env): Runner {
     sandboxRunner ??= new SandboxRunner();
     return sandboxRunner;
   }
-  localRunner ??= new LocalRunner();
+  localRunner ??= new LocalRunner(LOCAL_PATIENCE);
   return localRunner;
 }

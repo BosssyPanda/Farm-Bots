@@ -15,9 +15,9 @@
   ],
   "roots": [],
   "hints": [
-    "A run is a stretch of the same letter. In \"WWWWCCP\" the runs are WWWW, CC and P. Look at each letter and compare it with the one before it: a change means a run just ended. For expand, a length can have 2 digits, as in \"12W\".",
-    "compress: walk the row, count the length of the current run, and when the letter changes append the count and the letter to a StringBuilder, then reset the count. Do not forget the last run, which ends when the loop does. expand: build a number from the digits (count = count * 10 + digit), and when a letter comes, append it count times and reset count to 0.",
-    "public String compress(String row) {\n    StringBuilder packed = new StringBuilder();\n    int count = 0;\n    for (int i = 0; i < row.length(); i++) {\n        count++;\n        if (i == row.length() - 1 || row.charAt(i + 1) != ________) {\n            packed.append(count);\n            packed.append(________);\n            count = ________;\n        }\n    }\n    return packed.toString();\n}"
+    "Type the if line first. A run ends on the last letter, or when the next letter is different from this one. You have seen this test before: the last index is row.length() - 1, and the next letter is row.charAt(i + 1).",
+    "Inside the if, write 3 lines in this order: append count to packed, append the letter at index i, and set count back to 0. count++ already stands above, so count holds the length of the run so far.",
+    "if (________ || ________) {\n    packed.append(________);\n    packed.append(________);\n    count = ________;\n}"
   ],
   "starter": { "fails": "compress-right" },
   "fakes": []

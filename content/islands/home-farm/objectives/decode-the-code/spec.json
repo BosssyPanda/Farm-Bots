@@ -17,7 +17,7 @@
   "roots": [],
   "hints": [
     "The farm calls each method with a 4-digit code, from 1000 to 9999. In 5238 the thousands digit is 5, the tens digit is 3 and the ones digit is 8.",
-    "% 10 keeps only the last digit: 5238 % 10 is 8. / 10 drops the last digit: 5238 / 10 is 523. Drop digits until the one you want is last, then keep it with % 10. For the thousands digit, one division is enough.",
+    "% 10 keeps only the last digit: 5238 % 10 is 8. / 10 drops the last digit: 5238 / 10 is 523. Drop digits until the one you want is last, then keep it with % 10. / 10 drops 1 digit, so / 1000 drops 3 digits. For the thousands digit, one division is enough.",
     "public int ones(int code) {\n    return code ________ 10;\n}\n\npublic int tens(int code) {\n    return (code / ________) % 10;\n}\n\npublic int thousands(int code) {\n    return code / ________;\n}"
   ],
   "starter": { "fails": "ones-right" },

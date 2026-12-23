@@ -1,2 +1,3 @@
 -- 1. Save the view harvest_report: for each harvest, the patch name, the crop and the bushels.
 -- 2. Save the view patch_total, built on harvest_report: for each patch, the total bushels.
+--    Name the columns patch_name and total. AS gives a column a new name, as in SUM(bushels) AS total.

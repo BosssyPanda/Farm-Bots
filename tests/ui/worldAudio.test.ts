@@ -244,6 +244,21 @@ describe("world sound: one context, nothing before the first press", () => {
     audio.release();
   });
 
+  it("sounds a harvest in a row 1 step higher each time (the pluck's step reaches the synth)", async () => {
+    const { context, ready, press } = setup();
+    const audio = await ready();
+    await press();
+    const tones: number[] = [];
+    for (const step of [0, 1, 2, 3, 11]) {
+      const from = context.sources.length;
+      audio.play("pluck", { step });
+      tones.push(context.sources[from]?.frequency.value ?? 0);
+    }
+    expect(tones).toEqual([...tones].sort((a, b) => a - b));
+    expect(new Set(tones).size).toBe(tones.length);
+    audio.release();
+  });
+
   it("opens no context on a press while mute is on", async () => {
     const { createContext, ready, press } = setup({ ...DEFAULTS, muted: true });
     const audio = await ready();

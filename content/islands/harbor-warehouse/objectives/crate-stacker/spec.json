@@ -1,7 +1,7 @@
 {
   "id": "crate-stacker",
   "title": "Crate Stacker",
-  "goal": "Follow the crane's list of moves with a stack.",
+  "goal": "Follow the crane's moves: write the pop.",
   "ib": {
     "primary": "B2.2.3",
     "subskills": ["push a crate onto a stack kept in an array", "pop the top crate and peek at it", "check for an empty stack before popping"]
@@ -16,9 +16,9 @@
   ],
   "roots": [],
   "hints": [
-    "A stack is an array plus a number, size, that says how many crates are on it. The crate on top sits at index size - 1. A 0 in moves lifts that crate, and a 0 when size is 0 does nothing.",
-    "Make int[] stack = new int[moves.length] and int size = 0. For a label, write it at stack[size] and add 1 to size (push). For a 0 while size is above 0, take 1 off size and read stack[size] (pop). In loaded, put each popped label in a second array and keep a count of them; at the end copy that many into a new array and return it.",
-    "public int top(int[] moves) {\n    int[] stack = new int[moves.length];\n    int size = 0;\n    for (int i = 0; i < moves.length; i++) {\n        if (moves[i] == 0) {\n            if (size > 0) {\n                size = size - 1;\n            }\n        } else {\n            stack[________] = moves[i];\n            size = ________;\n        }\n    }\n    if (size == 0) {\n        return -1;\n    }\n    return stack[________];\n}"
+    "The stack, the loop and the push are written for you, and top shows how a pop works. In loaded, type your lines inside the first branch: when moves[i] is 0. Start with an if that asks whether size is above 0.",
+    "Inside that if: take 1 off size, then copy stack[size] into boat[count], then add 1 to count. The order matters: size goes down first, because the top crate sits at the new size.",
+    "if (size > ________) {\n    size = ________;\n    boat[count] = stack[________];\n    count = ________;\n}"
   ],
   "starter": { "fails": "loaded-right" },
   "fakes": []

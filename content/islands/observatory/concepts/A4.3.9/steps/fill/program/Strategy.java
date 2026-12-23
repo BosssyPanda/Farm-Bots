@@ -1,4 +1,5 @@
 public class Strategy {
+    // The kernel moves 1 cell at a time. How far it moves each time is the stride: 1 here.
     // r, c: where the kernel sits. i, j: a spot inside the kernel.
     // The field cell under the kernel spot is [r + i][c + j].
     public int[][] convolve(int[][] field, int[][] kernel) {

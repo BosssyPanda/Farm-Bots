@@ -25,11 +25,13 @@ import { useExplainCard } from "@/lib/ui/explainCardsContext";
 import { KitEditor } from "@/lib/editor/KitEditor";
 import { useSuggestSource } from "@/lib/editor/useSuggestSource";
 import { requestMonaco } from "@/lib/editor/monacoLoad";
+import { bumpSameRun, useSameRuns } from "@/lib/ui/sameRuns";
 import { SAME_CODE_LINE, withShowMeLine, type ShowMeProgress } from "@/lib/client/runNote";
 import { hintLevelFor, maxHintFor, type ServerStepKind } from "@/lib/client/stepSession";
 import { unlockSolution } from "@/lib/game/progress";
 import { act as saveAct } from "@/lib/ui/run/runKit";
 import { useWords } from "@/lib/stores/words";
+import { signTexts } from "@/lib/ui/signs";
 import { useFlyIn } from "@/lib/stores/flyIn";
 import { useHelpTick, useStuck } from "@/lib/ui/useStuck";
 import { topBar } from "@/lib/client/saveReadouts";
@@ -130,6 +132,8 @@ interface Work {
   readonly notRightLines: readonly ResultLine[] | null;
   readonly solved: boolean;
   readonly answerShown: boolean;
+  /** Fill: how far Bossy's own help has gone (lib/ui/stuck.ts): 1 the first open blank's line shown, 2 Show me open. */
+  readonly helps: number;
   readonly busy: boolean;
   readonly runs: number;
   readonly played: boolean;
@@ -172,7 +176,7 @@ function initialValues(step: SqlStep | null): string[] {
 
 function fresh(step: SqlStep | null): Work {
   const values = initialValues(step);
-  return { picked: null, struck: [], values, states: values.map((): BlankState => "open"), lines: [], notRightLines: null, solved: false, answerShown: false, busy: false, runs: 0, played: false, beat: -1, watched: false, stopped: null, resultsOpen: false, passedXp: null, passedCases: null, fixes: [], ask: null };
+  return { picked: null, struck: [], values, states: values.map((): BlankState => "open"), lines: [], notRightLines: null, solved: false, answerShown: false, helps: 0, busy: false, runs: 0, played: false, beat: -1, watched: false, stopped: null, resultsOpen: false, passedXp: null, passedCases: null, fixes: [], ask: null };
 }
 
 function startText(step: SqlStep | null, challenge: SqlChallengeDef | null): string {
@@ -264,13 +268,29 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
     stuckAssists.set(id, assists + add);
     setAssists(assists + add);
   };
-  const notRightNow = challenge !== null ? (challengeRecord?.notRightRuns ?? 0) : wrongs;
+  const sameRuns = useSameRuns(id);
+  const notRightNow = (challenge !== null ? (challengeRecord?.notRightRuns ?? 0) : wrongs) + sameRuns;
+  // A Fill has no hints: the line of the first blank that is not right shows (no wrong try), then Show me opens and glows; a solved, done or
+  // read-only step never offers it. The blanks are judged by the accepted words here, as the lines under a failed run do.
+  const fillStep = step !== null && step.kind === "fill" ? step : null;
+  const fillHelpable = fillStep !== null && fillStep.blanks.length > 0 && !work.solved && (practice !== null || record?.done !== true);
+  const fillShowMeOpen = fillHelpable && !work.busy && (wrongs >= 2 || work.helps >= 2);
+  const blankRight = (i: number): boolean => fillStep !== null && fillStep.blanks[i]?.accepted.some((form) => form.toLowerCase() === (work.values[i] ?? "").trim().toLowerCase()) === true;
   useStuck({
     taskKey: id,
     wrongRuns: notRightNow,
-    quiet: hintMax > 0 && gate.kind === "ready" && !work.busy && !work.solved && !work.resultsOpen && challengeRecord?.status !== "passed" && !cardUp && offer === null && !wordsOpen && !panels.skyOpen && !flySign,
+    quiet: (hintMax > 0 || fillHelpable) && gate.kind === "ready" && !work.busy && !work.solved && !work.resultsOpen && challengeRecord?.status !== "passed" && !cardUp && offer === null && !wordsOpen && !panels.skyOpen && !flySign,
     helpTick,
     onHelp: () => {
+      if (fillStep !== null) {
+        if (!fillHelpable) return;
+        if (wrongs >= 1 || work.helps >= 1) return void patch({ helps: 2 });
+        const at = fillStep.blanks.findIndex((_, i) => !blankRight(i));
+        const blank = fillStep.blanks[at];
+        if (blank === undefined) return void patch({ helps: 2 });
+        patch({ helps: 1, lines: [{ kind: "bad", text: blankLine(at + 1, (work.values[at] ?? "").trim(), blank.otherwise) }] });
+        return;
+      }
       if (noteSeenFor !== id) {
         if (challenge === null && hintLevel < 1) assistTo(1);
         openHint();
@@ -359,6 +379,7 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
       }
     }
     if (lastNotPassed.current === queryNow) {
+      bumpSameRun(id);
       patch({ lines: [{ kind: "bad", text: SAME_CODE_LINE }], runs: work.runs + 1 });
       return;
     }
@@ -475,7 +496,7 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
     }
     const miss: readonly ResultLine[] = [{ kind: "bad", text: message }];
     patch({ busy: false, runs: work.runs + 1, fixes, ask, lines: miss, notRightLines: challenge !== null ? miss : null });
-  }, [asked, goal, setText, board, bump, challenge, database, getKit, mode, patch, pay, practice, queryNow, step, work.runs, work.values, wrongs]);
+  }, [asked, goal, id, setText, board, bump, challenge, database, getKit, mode, patch, pay, practice, queryNow, step, work.runs, work.values, wrongs]);
 
   // A press on one of the 2 words puts it in (the blank, or the typed query) and grades at once; the text is in before the grade reads it.
   const blankKind = step !== null && (step.kind === "fill" || step.kind === "tweak");
@@ -562,6 +583,22 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
       if (reply.kind === "reply" && live.current) void board.present(reply.response, "none");
     });
   }, [board, database, mode, patch, pay, setText, step, wrongs]);
+
+  /**
+   * Fill's Show me (owner order 2026-12-23): the first accepted word goes into every blank that is not right yet, a blank the player had
+   * right stays as typed, and the step is solved as after Show me in a Tweak, Fix or Write: 1 XP, the walk goes on. A practice question
+   * counts it as not known, exactly as a wrong try does.
+   */
+  const showMeFill = useCallback((): void => {
+    if (step === null || step.kind !== "fill") return;
+    const values = step.blanks.map((blank, i) => (blank.accepted.some((form) => form.toLowerCase() === (work.values[i] ?? "").trim().toLowerCase()) ? (work.values[i] ?? "") : (blank.accepted[0] ?? "")));
+    pay(wrongs + 1, true);
+    practice?.onWrong();
+    patch({ values, states: values.map((): BlankState => "ok"), solved: true, answerShown: true, lines: [], fixes: [], ask: null, stopped: null, helps: 2 });
+    void runOnVisible(database, mode, step.reference).then((reply) => {
+      if (reply.kind === "reply" && live.current) void board.present(reply.response, "none");
+    });
+  }, [board, database, mode, patch, pay, practice, step, work.values, wrongs]);
 
   useSheetFocus(root, cardUp ? "card" : null);
   useEffect(() => {
@@ -698,6 +735,11 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
           </p>
         </div>
       ) : null,
+    // The row of code signs (lib/ui/signs.ts): a challenge and Tweak, Fix, Write and Fill steps while open; never on a card, the results paper or a solved task.
+    signs:
+      (!editable && !blankKind) || work.solved || work.resultsOpen || cardUp || (challenge === null && (step === null || step.kind === "watch" || step.kind === "predict"))
+        ? null
+        : { texts: signTexts(goal, hints, [startText(step, challenge)]), language: "sql", fill: step !== null && step.kind === "fill", disabled: work.busy },
     foot: (
       <>
         <FixNote lines={fixLines(work.fixes, blankKind ? "blank" : "line")} ask={work.ask === null ? null : { text: askLine(work.ask, blankKind ? "blank" : "line"), options: work.ask.options }} onPick={pickWord} />
@@ -731,6 +773,21 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
             </button>
             <p className={s["step-note"]} aria-hidden="true" data-kit-part="showMeOpenNote">
               {KIT_COPY.showMeOpenChallenge}
+            </p>
+          </div>
+        )}
+        {fillHelpable && (
+          <p className={s["sr-only"]} role="status" aria-live="polite" data-kit-part="showMeOpenAnnounce">
+            {fillShowMeOpen ? KIT_COPY.showMeOpen : ""}
+          </p>
+        )}
+        {fillShowMeOpen && (
+          <div className={s["show-me-row"]}>
+            <button type="button" className={cx(s.mini, s["show-me"])} data-attention="true" onClick={showMeFill}>
+              <span>{KIT_COPY.showMe}</span>
+            </button>
+            <p className={s["step-note"]} aria-hidden="true" data-kit-part="showMeOpenNote">
+              {KIT_COPY.showMeOpen}
             </p>
           </div>
         )}

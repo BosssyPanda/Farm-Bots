@@ -126,6 +126,8 @@ export interface FarmHandle {
  * Stands the farm in the running Home Farm world. Nothing of the approved island changes except its sample field being hidden. */
 export function mountFarm(mount: FarmMount): FarmHandle;
 
+/** Ticks from planting until a crop is ripe, as the engine counts them. */
+export const GROW_TICKS: Readonly<Record<FarmCropId, number>>;
 /** The stage of a saved tile: ripe at twice the crop's grow ticks (half ticks), in 4 steps. */
 export function stageFor(crop: FarmCropId, growth: number): FarmStage;
 /** A saved tile ({crop, growth, moisture}) as the farm draws it. */

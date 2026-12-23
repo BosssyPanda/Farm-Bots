@@ -16,7 +16,7 @@
   "hints": [
     "The harvest file holds one number on each line. A Scanner made from a File can read them one at a time with hasNextInt and nextInt. Open the log with a FileWriter, and close both when you are done.",
     "Make a Scanner from new File(fileName) inside a try block, add every number to total, then close it. Catch FileNotFoundException and return -1. Then open log.txt with true as the second value so the line is added to the end, write the total, and close the writer.",
-    "try {\n    Scanner in = new Scanner(new File(________));\n    while (in.hasNextInt()) {\n        total = total + in.________();\n    }\n    in.close();\n} catch (FileNotFoundException e) {\n    return ________;\n}\n\ntry {\n    FileWriter out = new FileWriter(\"log.txt\", ________);\n    out.________(\"Total: \" + total + \"\\n\");\n    out.close();\n} catch (IOException e) {\n    return -1;\n}\nreturn total;"
+    "int total = 0;\ntry {\n    Scanner in = new Scanner(new File(________));\n    while (in.hasNextInt()) {\n        total = total + in.________();\n    }\n    in.close();\n} catch (FileNotFoundException e) {\n    return ________;\n}\n\ntry {\n    FileWriter out = new FileWriter(\"log.txt\", ________);\n    out.________(\"Total: \" + total + \"\\n\");\n    out.close();\n} catch (IOException e) {\n    return -1;\n}\nreturn total;"
   ],
   "starter": { "fails": "total-right" },
   "fakes": []

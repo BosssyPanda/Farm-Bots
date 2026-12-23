@@ -4,7 +4,7 @@
   "concept": "A2.1.4",
   "title": "Lease an Address",
   "wrapper": "none",
-  "goal": "The method leaseAddress returns the lowest address from 1 that is not taken. Write 3 lines at most: set address, then move it up while it is taken.",
+  "goal": "DHCP gives a new device the lowest free address. The method leaseAddress returns the lowest address from 1 that is not taken. Write 3 lines at most: set address, then move it up while it is taken.",
   "hints": [
     "DHCP tries addresses from the lowest. Which address does the search start at? Then ask isTaken whether it is free.",
     "While isTaken says the address is taken, move to the next address: add 1.",

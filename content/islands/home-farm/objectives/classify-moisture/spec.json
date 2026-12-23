@@ -13,9 +13,9 @@
   "structureRules": [],
   "roots": [],
   "hints": [
-    "drone.scan().moisture() reads the moisture of the tile under the drone. The 3 tiles are (0, 0), (1, 0) and (2, 0), and each one has its own reading.",
-    "On each tile, read the moisture, then pick exactly one crop with if, else if and else: test below 30 first, then below 70, and let else catch the rest. Move east and do the same for the next tile.",
-    "int moisture = drone.scan().moisture();\nif (moisture < 30) {\n    drone.plant(Crop.CARROT);\n} else if (moisture ________ 70) {\n    drone.plant(Crop.________);\n} ________ {\n    drone.plant(Crop.CORN);\n}\ndrone.moveEast();\n// read the next tile's moisture and decide again"
+    "The first 2 tiles are done, and Bossy now stands on (2, 0). Look at the chain above: it reads the moisture, then plants. Type the same chain under the comment, starting with if.",
+    "Type 3 parts in order: if moisture is below 30, plant a carrot; else if moisture is below 70, plant wheat; else plant corn. Only 1 part runs: the first true test wins.",
+    "if (moisture < 30) {\n    drone.plant(Crop.CARROT);\n} else if (moisture ________ 70) {\n    drone.plant(Crop.________);\n} ________ {\n    drone.plant(Crop.CORN);\n}"
   ],
   "starter": { "fails": "planted-by-moisture" },
   "fakes": [

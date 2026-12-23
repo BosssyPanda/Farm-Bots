@@ -2,7 +2,7 @@
 
 The harbor ledger keeps crate numbers in a tree, so a number can be found fast. You write the CrateTree class in CrateTree.java. TreeNode.java is given: each node has a value, a left link and a right link. The driver, Strategy, builds trees with your methods and reads them back. An empty tree is null.
 
-Your CrateTree needs 3 public methods:
+Your CrateTree has 3 public methods. CrateTree.java already holds insert and most of remove. You write the end of contains and the 2-children case of remove:
 
 - TreeNode insert(TreeNode root, int value): smaller values go left, larger go right. A value already in the tree changes nothing. Return the root. The tree never holds a value twice, so remove has at most one node to take out.
 - boolean contains(TreeNode root, int value): true when some node holds the value.
@@ -10,7 +10,7 @@ Your CrateTree needs 3 public methods:
 
 The driver has 2 methods. shape inserts every value in inserts, then removes every value in removes, and returns the tree in pre-order: the node, then its left subtree, then its right subtree. Inserting 5, 2, 8 gives 5, 2, 8. lookups inserts the values and returns 1 or 0 for each query, 1 when the tree contains it.
 
-The code you start with changes nothing and contains finds nothing, so every tree is empty. Build the tree rules.
+The code you start with makes contains find nothing and leaves a node with 2 children in the tree. Write the 2 missing parts.
 
 ## Lesson: Binary search trees (B4.1.4)
 

@@ -1,7 +1,7 @@
 {
   "id": "crate-ledger",
   "title": "Crate Ledger",
-  "goal": "Insert, find and remove numbers in a tree.",
+  "goal": "Find a number and remove a node in a tree.",
   "ib": {
     "primary": "B4.1.4",
     "subskills": ["insert a value into a binary search tree", "search a tree along one path", "delete a leaf, a node with one child and a node with two", "read a tree in pre-order"]
@@ -16,9 +16,9 @@
   "roots": [],
   "readOnly": ["Strategy.java", "TreeNode.java"],
   "hints": [
-    "In a binary search tree every node has smaller values in its left subtree and larger values in its right subtree. An empty tree is null. insert and contains follow one path down from the root: compare the value with the node's value and go left or right. insert and remove return the root, because the root can change.",
-    "Let each method call itself on root.left or root.right. insert: an empty spot gets a new node; a smaller value goes left, a larger one goes right, an equal one changes nothing; return the root. contains: a null tree is false, an equal value is true, otherwise search one side. remove: find the node first. A leaf goes away, and a node with one child is replaced by that child. A node with 2 children takes the smallest value of its right subtree (walk left until there is no more left), and then that value is removed from the right subtree.",
-    "public TreeNode insert(TreeNode root, int value) {\n    if (root == null) {\n        return new TreeNode(value);\n    }\n    if (value < root.value) {\n        root.left = insert(________, value);\n    } else if (value > root.value) {\n        root.right = insert(________, value);\n    }\n    return root;\n}\n\npublic TreeNode remove(TreeNode root, int value) {\n    // a smaller or larger value: call remove on root.left or root.right and return root\n    // the value is in this node:\n    if (root.left == null) {\n        return root.right;\n    }\n    if (root.right == null) {\n        return root.left;\n    }\n    // 2 children: take the smallest value of the right subtree, then remove it from the right subtree\n}"
+    "CrateTree.java already holds insert and most of remove. Start with contains: in the starter, delete the line return false; under the null check and type an if that asks whether value equals root.value.",
+    "contains: if value equals root.value return true; if value is smaller, return contains(root.left, value); otherwise return contains(root.right, value). Then, in remove, the 2-children case: copy smallest.value into root.value, and set root.right to remove(root.right, smallest.value).",
+    "// in contains, instead of return false;\nif (value == root.________) {\n    return ________;\n}\nif (value < root.value) {\n    return contains(root.________, value);\n}\nreturn contains(root.________, value);\n\n// in remove, the 2-children case\nroot.value = smallest.________;\nroot.right = remove(root.________, smallest.value);"
   ],
   "starter": { "fails": "shape-right" },
   "fakes": []

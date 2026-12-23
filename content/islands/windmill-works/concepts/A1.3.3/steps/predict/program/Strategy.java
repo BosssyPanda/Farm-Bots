@@ -3,7 +3,7 @@
 // Math.min(2, left[i]) is the smaller of the 2 numbers.
 // unfinished-- takes 1 away from unfinished.
 // while repeats its block as long as its test is true.
-int[] left = {5, 3};
+int[] left = {3, 3};
 int[] finish = new int[2];
 int clock = 0;
 int unfinished = 2;

@@ -16,9 +16,9 @@
   ],
   "roots": [],
   "hints": [
-    "Keep a clock that says how many minutes have passed since time 0. In fcfsWait a job starts when the clock reaches it, so its wait is the clock value at that moment. In roundRobinFinish a job may need several turns, so remember how many minutes each job still needs.",
-    "fcfsWait: go through the jobs in order, store the clock as the job's wait, then add the job's minutes to the clock. roundRobinFinish: copy the minutes into an array left, then keep looping round all the jobs while any is unfinished. A turn runs for Math.min(slice, left[i]) minutes. When left[i] reaches 0, the clock is that job's finish time. priorityOrder: repeat n times, each time pick the unused job with the highest priority, and mark it used.",
-    "public int[] roundRobinFinish(int[] minutes, int slice) {\n    int[] left = new int[minutes.length];\n    for (int i = 0; i < minutes.length; i++) {\n        left[i] = minutes[i];\n    }\n    int[] finish = new int[minutes.length];\n    int clock = 0;\n    int unfinished = minutes.length;\n    while (unfinished > 0) {\n        for (int i = 0; i < minutes.length; i++) {\n            if (left[i] > 0) {\n                int run = Math.min(________, ________);\n                clock = clock + run;\n                left[i] = left[i] - run;\n                if (left[i] == 0) {\n                    finish[i] = ________;\n                    unfinished--;\n                }\n            }\n        }\n    }\n    return finish;\n}"
+    "There are 3 places to fill, one in each method. Start with fcfsWait, the first one: a job waits for the clock, then the clock moves on by the job's minutes. The order of the 2 lines matters.",
+    "fcfsWait: store clock in waits[i] first, then add minutes[i] to clock. roundRobinFinish: change the line int run = left[i]; so a turn is the smaller of slice and left[i], with Math.min. priorityOrder: write an if that tests that job i is not used and that it beats the best so far (or best is -1), and inside it set best to i.",
+    "fcfsWait, inside the for loop:\n    waits[i] = ________;\n    clock = clock + ________;\n\nroundRobinFinish, the line that now says int run = left[i];\n    int run = Math.min(________, ________);\n\npriorityOrder, inside the inner for loop:\n    if (!used[i] && (best == -1 || priority[i] ________ priority[best])) {\n        best = ________;\n    }"
   ],
   "starter": { "fails": "fcfs-right" },
   "fakes": []

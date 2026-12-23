@@ -6,7 +6,7 @@ Jobs wait for the one millstone. They all arrive at time 0, in index order, and 
 - roundRobinFinish: the jobs take turns in index order. A turn lasts up to slice minutes; a job that still needs time waits for its next turn, and finished jobs are skipped. Return the time each job finishes. roundRobinFinish({5, 3, 2}, 2) is {10, 9, 6}: job 0 runs to time 2, job 1 to 4, job 2 to 6 and is done, job 0 to 8, job 1 to 9 and is done, job 0 to 10 and is done.
 - priorityOrder: return the order the jobs run in, as job indexes. The highest priority number goes first; equal priorities run in index order. priorityOrder({2, 5, 2}) is {1, 0, 2}.
 
-The code you start with returns an empty array every time, so it fails on the first list.
+The code you start with has the outer lines of all 3 methods written. 3 places are left for you: the 2 lines of fcfsWait, the turn length of roundRobinFinish and the if block of priorityOrder. Until they are done it fails on the first list.
 
 ## Lesson: Scheduling (A1.3.3)
 

@@ -20,6 +20,7 @@ import { buildKitViewModel, type KitIsland, type KitObjectiveSource, type KitVie
 import { pageLoop, usePageRunState } from "@/lib/ui/loop";
 import { useRunKitGetter } from "@/lib/ui/run/runKitContext";
 import type { RunDone } from "@/lib/ui/runTypes";
+import { bumpSameRun } from "@/lib/ui/sameRuns";
 import { useAnswer } from "@/lib/ui/answersContext";
 import { useHintLadder } from "@/lib/ui/kit/hintLadder";
 import { useSaveSnapshot } from "@/lib/ui/saveHooks";
@@ -186,6 +187,7 @@ export function useKitRun(island: KitIsland, objective: KitObjectiveSource): Kit
   const run = useCallback((): void => {
     const last = lastNotPassed.current;
     if (key !== null && last !== null && last.objectiveId === objective.id && last.key === key && controller.phase !== "running") {
+      bumpSameRun(objective.id);
       setRepeated({ objectiveId: objective.id, key });
       return;
     }

@@ -12,7 +12,7 @@
   ],
   "hints": [
     "The tool points at barn 1. Does barn 1 exist when the tool is added?",
-    "The barn row must be added before the tool row that points at it.",
+    "The barn row must be added before the tool row that points at it. After the swap, put ; at the end of the first INSERT line.",
     "Line 3 adds the ________, and line 4 adds the ________."
   ],
   "orderBy": []

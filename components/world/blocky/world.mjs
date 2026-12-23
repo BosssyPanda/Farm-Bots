@@ -433,7 +433,7 @@ export function createWorld(ctx, input) {
     harvesting = harvest.update(dt, [bossy.state.x, bossy.state.baseY + 2.2, bossy.state.z], camera.quaternion);
     decorLayer?.update(dt, t);
     updatePegs(dt, t);
-    life.update(dt, t, ctx.env, bossy.position);
+    life.update(dt, t, ctx.env, bossy.position, camera.position);
     for (const pool of Object.values(pools)) pool.update(dt);
     sky.update(t, ctx.renderer.getPixelRatio());
     for (const it of islets) it.g.position.y = it.baseY + Math.sin(t * 0.45 + it.phase) * 0.28;

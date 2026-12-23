@@ -12,8 +12,9 @@ import { HARVEST_BOXES, HARVEST_STYLE, createHarvestShow } from './harvestShow.m
 export const FARM_CROPS = Object.freeze(['WHEAT', 'CORN', 'CARROT', 'PUMPKIN', 'SUNFLOWER', 'BERRY', 'PETAL', 'MELON', 'CLOVER', 'GOURD']);
 export const FARM_MACHINES = Object.freeze(['seed-hopper', 'sprinkler', 'row-cart', 'packing-press', 'bin-silo', 'price-board', 'sorting-shelf', 'crate-stacker', 'tractor-bench']);
 export const FARM_SIZES = Object.freeze([{ width: 6, height: 4 }, { width: 8, height: 6 }, { width: 10, height: 8 }, { width: 12, height: 8 }]);
-// Grow ticks (full speed) for the picture's stages; the engine is the truth for the rules.
-const GROW_TICKS = { WHEAT: 4, CARROT: 6, CORN: 8, SUNFLOWER: 10, PUMPKIN: 12, BERRY: 7, PETAL: 5, MELON: 12, CLOVER: 3, GOURD: 14 };
+// Grow ticks (full speed) for the picture's stages, the same numbers as the engine's Crop.java (tests/world/farm/growTicks.test.ts compares them):
+// with a longer time here a ripe crop would never look ripe, because the save stops counting when the crop is ripe.
+export const GROW_TICKS = Object.freeze({ WHEAT: 4, CORN: 6, PUMPKIN: 10, CARROT: 5, SUNFLOWER: 8, BERRY: 7, PETAL: 5, MELON: 12, CLOVER: 3, GOURD: 14 });
 export function stageFor(crop, growth) {
   const f = growth / (2 * (GROW_TICKS[crop] ?? 8));
   return f >= 1 ? 3 : f >= 0.6 ? 2 : f >= 0.25 ? 1 : 0;

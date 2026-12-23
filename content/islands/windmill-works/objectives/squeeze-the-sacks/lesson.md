@@ -7,7 +7,7 @@ The mill stores a row of sacks as capital letters, one letter per sack: W wheat,
 
 A row has 0 to 24 letters. 2 neighbouring runs never share a letter. A row with no repeats packs to a longer text: "WCP" gives "1W1C1P".
 
-The code you start with returns an empty text every time, so it fails on the first row that is not empty.
+The code you start with has expand written already. compress is missing the lines that end a run, so it returns an empty text and fails on the first row that is not empty.
 
 ## Lesson: Compression (A1.1.8)
 

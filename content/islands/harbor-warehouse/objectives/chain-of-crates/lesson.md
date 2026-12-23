@@ -2,14 +2,14 @@
 
 The crates on the loading chain are linked one to the next. The farm calls a fixed driver, Strategy, which uses your Chain class to build chains and to search them. You write Chain.java. Node.java is given.
 
-A chain is known by its first node, the head. An empty chain is null. Your Chain needs 4 public methods, each given the head:
+A chain is known by its first node, the head. An empty chain is null. Your Chain has 4 public methods, each given the head. Chain.java already holds addFirst, addLast and indexOf. You write the missing lines of remove:
 
 - Node addFirst(Node head, int value): put a new node in front and return the new head. addFirst(null, 4) returns a node holding 4.
 - Node addLast(Node head, int value): put a new node at the end and return the head. When the chain was empty, return the new node itself.
 - Node remove(Node head, int value): unlink the FIRST node that holds value and return the head. The head changes when the first node is the one removed. When no node holds the value, return the chain unchanged.
 - int indexOf(Node head, int value): the position, counting from 0, of the first node that holds value, or -1 when none does.
 
-The driver reads the codes 1, 2 and 3 as addFirst, addLast and remove. After addFirst 1, addFirst 2, addFirst 3 the chain reads 3, 2, 1. The code you start with returns the head unchanged, so the chain never grows. Make the 4 methods work.
+The driver reads the codes 1, 2 and 3 as addFirst, addLast and remove. After addFirst 1, addFirst 2, addFirst 3 the chain reads 3, 2, 1. The code you start with never unlinks a node, so remove changes nothing. Make remove work.
 
 ## Lesson: Linked lists and when to use them (B4.1.2)
 

@@ -13,9 +13,9 @@
   "structureRules": [{ "kind": "requiresNestedLoop" }],
   "roots": [],
   "hints": [
-    "The field is farm.width() tiles wide and farm.height() rows tall, and every tile starts empty. Bossy starts on (0, 0), the top-left tile.",
-    "Use 2 loops, one inside the other. The inner loop plants one row, moving east between tiles. After each row, walk back to the west edge and move south, unless it was the last row.",
-    "for (int y = 0; y < farm.height(); y++) {\n    for (int x = 0; x < farm.________(); x++) {\n        drone.plant(Crop.WHEAT);\n        // move east unless this is the last tile of the row\n    }\n    // walk back west: this loop runs width - 1 times\n    for (int back = 1; back < farm.width(); back++) {\n        drone.moveWest();\n    }\n    // then move south unless this is the last row\n}"
+    "The loop below already plants 1 row. A nested loop puts it inside an outer loop that runs once for each row, so the outer loop counts rows: farm.height() is how many. Type the outer for line first, above the row loop.",
+    "After a row, Bossy stands on the east edge. Walk back with a loop that runs width - 1 times, with drone.moveWest() inside. Then move south with drone.moveSouth(), but not after the last row: there is no row below it.",
+    "for (int y = 0; y < farm.________(); y++) {\n    // the row loop goes here\n    for (int back = 1; back < farm.width(); back++) {\n        drone.________();\n    }\n    if (y < farm.height() - 1) {\n        drone.________();\n    }\n}"
   ],
   "starter": { "fails": "gate:requires-nested-loop" },
   "fakes": [

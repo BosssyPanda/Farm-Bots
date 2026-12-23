@@ -18,6 +18,8 @@ import styles from "@/components/screens/kit/kit.module.css";
 import type { CodeClipboardProps } from "@/components/screens/kit/CodeClipboard";
 import { FILL_RIGHT_LINE, KIT_COPY, blankLine, islandKicker, blanksNote, ibTag, lineRunning, linesAreYours, nextTag, predictRightLine, stepOfTotal } from "@/components/screens/kit/copy";
 import { KitScreen } from "@/components/screens/kit/KitScreen";
+import type { SignsRowProps } from "@/components/screens/kit/SignsRow";
+import { signTexts } from "@/lib/ui/signs";
 import { cardHasTabs, ExplainCardBody } from "@/components/screens/explain/ExplainCardBody";
 import { ExplainSheet } from "@/components/screens/explain/ExplainSheet";
 import { FixNote } from "@/components/screens/kit/FixNote";
@@ -38,6 +40,7 @@ import { shownTab } from "@/lib/ui/kit/fileTabs";
 import { firstUnsettled } from "@/lib/ui/kit/lessonChoice";
 import { useErrorTab } from "@/lib/ui/kit/useErrorTab";
 import { useHintLadder } from "@/lib/ui/kit/hintLadder";
+import { useSameRuns } from "@/lib/ui/sameRuns";
 import { useHelpTick, useStuck } from "@/lib/ui/useStuck";
 import { useWords } from "@/lib/stores/words";
 import { useFlyIn } from "@/lib/stores/flyIn";
@@ -94,6 +97,8 @@ interface Work {
   readonly values: readonly string[];
   readonly states: readonly BlankState[];
   readonly wrongChecks: number;
+  /** Fill: how far Bossy's own help has gone (lib/ui/stuck.ts): 1 the first open blank's line shown, 2 Show me open. */
+  readonly helps: number;
   readonly lines: readonly ResultLine[];
   readonly solved: boolean;
   readonly lit: number;
@@ -111,6 +116,13 @@ interface Work {
 
 /** The stage keys of the answer replays on this page, never reused. */
 let answerReplays = 0;
+/** The row of code signs for a step: Tweak, Fix, Write and Fill only, while it is open (lib/ui/signs.ts). */
+function rowFor(step: LessonStep, server: LessonStep["server"], finished: boolean, covered: boolean, blanksHere: number, busy: boolean): SignsRowProps | null {
+  if (finished || covered || (step.kind !== "tweak" && step.kind !== "fix" && step.kind !== "write" && step.kind !== "fill")) return null;
+  if (step.kind === "fill" && blanksHere === 0) return null;
+  return { texts: signTexts(step.goal, server?.hints ?? [], step.files.map((file) => file.code)), language: "java", fill: step.kind === "fill", disabled: busy };
+}
+
 const NOTHING = (): void => undefined;
 
 /** What the player typed or picked on each Predict and Fill step, for as long as the page is open (memory only, like lib/ui/kit/stepDrafts.ts). */
@@ -118,7 +130,7 @@ const keptWork = placeMemory<Work>();
 
 function fresh(step: LessonStep): Work {
   const count = step.blanks?.length ?? 0;
-  return { stepId: step.id, picked: null, struck: [], values: Array.from({ length: count }, () => ""), states: Array.from({ length: count }, (): BlankState => "open"), wrongChecks: 0, lines: [], solved: false, lit: 0, played: false, beat: -1, timed: false, fixes: [], ask: null };
+  return { stepId: step.id, picked: null, struck: [], values: Array.from({ length: count }, () => ""), states: Array.from({ length: count }, (): BlankState => "open"), wrongChecks: 0, helps: 0, lines: [], solved: false, lit: 0, played: false, beat: -1, timed: false, fixes: [], ask: null };
 }
 
 /** What the step index needs of a lesson: its steps' ids in order (a Java lesson or a database one). */
@@ -502,6 +514,26 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
     }
   }, [acting, active, advance, answeringNow, complete, patch, practice, replayKey, rightAnswer, server, serverSolved, runServer, stageIsland, step, watchEnded]);
 
+  /**
+   * Fill's Show me (owner order 2026-12-23): the first accepted form goes into every blank that is not right yet, a blank the player
+   * had right stays as typed, and the step is solved as after Show me in a Tweak, Fix or Write: 1 XP, the walk goes on. A practice
+   * question counts it as not known, exactly as a wrong try does (the card comes back, a gold question waits for tomorrow).
+   */
+  const showMeFill = useCallback((): void => {
+    if (step.kind !== "fill" || step.blanks === null) return;
+    const checked = checkFill(step.blanks, active.values);
+    const values = step.blanks.map((blank, i) => (checked.blanks[i]?.right === true ? (active.values[i] ?? "") : (blank.accepted[0] ?? "")));
+    breakRow();
+    if (practice !== null) practice.onWrong();
+    else {
+      getKit().saveStore.update((save) => {
+        const outcome = completeStep(save, { stepId: step.id, kind: step.kind, solvedOnTry: active.wrongChecks + 1, answerShown: true }, Date.now(), -new Date().getTimezoneOffset());
+        return outcome.ok ? outcome.value.save : save;
+      });
+    }
+    patch({ values, states: values.map((): BlankState => "ok"), solved: true, lines: [], fixes: [], ask: null, helps: 2 });
+  }, [active.values, active.wrongChecks, getKit, patch, practice, step]);
+
   // A press on one of the 2 words puts it in the blank and checks at once; the values are in before the check reads them.
   const runAfterPick = useRef(false);
   const pickBlankWord = useCallback(
@@ -653,12 +685,27 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
   const { openHint } = panels;
   const { next: nextHint } = ladder;
   const { help } = serverStep;
+  // A Fill has no hints: the line of the first blank that is not right shows (no wrong try), then Show me opens and glows. A solved, done or
+  // read-only step (no blank on the page) never offers it.
+  const fillHelpable = step.kind === "fill" && step.blanks !== null && step.blanks.length > 0 && !active.solved && (practice !== null || stepRecord?.done !== true);
+  const fillShowMeOpen = fillHelpable && blanksHere > 0 && (active.wrongChecks >= 2 || active.helps >= 2);
+  const sameRuns = useSameRuns(step.id);
   useStuck({
     taskKey: step.id,
-    wrongRuns: serverStep.view.wrongRuns,
-    quiet: hintMax > 0 && gate.kind === "ready" && !serverStep.solved && stepRecord?.done !== true && !pending && !suspended && !wordsOpen && !panels.skyOpen && !flySign,
+    wrongRuns: step.kind === "fill" ? active.wrongChecks : serverStep.view.wrongRuns + sameRuns,
+    quiet: (hintMax > 0 || fillHelpable) && gate.kind === "ready" && !serverStep.solved && !active.solved && stepRecord?.done !== true && !pending && !suspended && !wordsOpen && !panels.skyOpen && !flySign,
     helpTick,
     onHelp: () => {
+      if (step.kind === "fill") {
+        if (!fillHelpable || step.blanks === null || blanksHere === 0) return;
+        if (active.wrongChecks >= 1 || active.helps >= 1) return void patch({ helps: 2 });
+        const checked = checkFill(step.blanks, active.values);
+        const at = checked.blanks.findIndex((blank) => !blank.right);
+        const first = checked.blanks[at];
+        if (first === undefined || first.line === null) return void patch({ helps: 2 });
+        patch({ helps: 1, lines: [{ kind: "bad", text: blankLine(at + 1, first.typed, first.line) }] });
+        return;
+      }
       if (noteSeenFor !== step.id) {
         if (hintLevel < 1) help("hint");
         openHint();
@@ -745,11 +792,29 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
         )}
       </div>
     ) : null,
+    signs: rowFor(step, server, active.solved || serverStep.solved || stepRecord?.done === true, sheet !== null, blanksHere, pending),
     foot: (
       <>
         {server !== null && <FixNote lines={serverStep.fix.lines} ask={serverStep.fix.ask} onPick={serverStep.fix.pick} />}
         {step.kind === "fill" && <FixNote lines={fixLines(active.fixes, "blank")} ask={active.ask === null ? null : { text: askLine(active.ask, "blank"), options: active.ask.options }} onPick={pickBlankWord} />}
         <ResultLines lines={lines} reason={reason} />
+        {fillHelpable && (
+          <>
+            <p className={styles["sr-only"]} role="status" aria-live="polite" data-kit-part="showMeOpenAnnounce">
+              {fillShowMeOpen ? KIT_COPY.showMeOpen : ""}
+            </p>
+            {fillShowMeOpen && (
+              <div className={s["show-me-row"]}>
+                <button type="button" className={cx(s.mini, s["show-me"])} data-attention="true" onClick={showMeFill}>
+                  <span>{KIT_COPY.showMe}</span>
+                </button>
+                <p className={s["step-note"]} aria-hidden="true" data-kit-part="showMeOpenNote">
+                  {KIT_COPY.showMeOpen}
+                </p>
+              </div>
+            )}
+          </>
+        )}
         {server !== null && !serverStep.solved && (
           <>
             {/* The live region stays mounted so a screen reader announces the words when the button opens (design.md change 2). */}

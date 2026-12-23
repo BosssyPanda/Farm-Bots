@@ -8,6 +8,37 @@ export function islandKicker(order: number): string {
   return `Island ${String(order).padStart(2, "0")}`;
 }
 
+/** The row of code signs under the code (lib/ui/signs.ts): its name and what a screen reader says for each key. */
+export const SIGNS_COPY = {
+  label: "Signs",
+  /** The small word beside a key that stands for a word. */
+  small: { or: "or", and: "and", not: "not" } as Readonly<Record<string, string>>,
+  names: {
+    "paren-open": "opening round bracket",
+    "paren-close": "closing round bracket",
+    "brace-open": "opening curly bracket",
+    "brace-close": "closing curly bracket",
+    "bracket-open": "opening square bracket",
+    "bracket-close": "closing square bracket",
+    less: "less than",
+    greater: "greater than",
+    equals: "equals",
+    or: "or",
+    and: "and",
+    not: "not",
+    plus: "plus",
+    minus: "minus",
+    times: "times",
+    divide: "divided by",
+    remainder: "remainder",
+    quote: "double quote",
+    apostrophe: "single quote",
+    semicolon: "semicolon",
+    comma: "comma",
+    star: "star, all columns",
+  } as Readonly<Record<string, string>>,
+} as const;
+
 export const KIT_COPY = {
   // SAMPLE: top bar
   hintButton: "Hint",
@@ -54,6 +85,7 @@ export const KIT_COPY = {
   // SAMPLE: bottom left
   tour: "Tour",
   resetView: "Reset view",
+  javaWords: "Java words",
   help: "Drag to look around · Scroll to zoom · Double-click to fly",
   // DRAFT: accessible names and the dash reading
   levelGroup: "Level and experience",

@@ -7,11 +7,14 @@ public class Strategy {
         }
         for (int i = 0; i < name.length(); i++) {
             char c = name.charAt(i);
+            // Write 2 things here: a boolean ok that is true when c is a small letter, a capital
+            // or a digit (3 ranges joined with ||), then an if that returns false when ok is not true.
             boolean ok = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9');
             if (!ok) {
                 return false;
             }
         }
+        // Change the next line: every char passed the check, so the name is allowed.
         return true;
     }
 
@@ -29,10 +32,14 @@ public class Strategy {
                 out.append("&gt;");
             } else if (c == '"') {
                 out.append("&quot;");
-            } else if (c == '\'') {
-                out.append("&#39;");
             } else {
-                out.append(c);
+                // Change this branch: the single quote '\'' must add "&#39;".
+                // Every other char is still copied as it is.
+                if (c == '\'') {
+                    out.append("&#39;");
+                } else {
+                    out.append(c);
+                }
             }
         }
         return out.toString();
@@ -51,12 +58,16 @@ public class Strategy {
             char c = password.charAt(i);
             if (c >= '0' && c <= '9') {
                 hasDigit = true;
-            } else if (c >= 'A' && c <= 'Z') {
+            }
+            if (c >= 'A' && c <= 'Z') {
                 hasCapital = true;
-            } else if (c >= 'a' && c <= 'z') {
+            }
+            // Write the if block for a small letter here (2 lines).
+            if (c >= 'a' && c <= 'z') {
                 hasSmall = true;
             }
         }
+        // Change the next line: the password is strong when all 3 flags are true.
         return hasDigit && hasCapital && hasSmall;
     }
 }

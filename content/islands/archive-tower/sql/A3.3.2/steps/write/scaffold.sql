@@ -1,2 +1,9 @@
 -- List the name of each patch that had a Carrot harvest.
 -- Show each name once, in A to Z order.
+-- Write 6 lines, in this order:
+-- 1. SELECT: the column name of patch.
+-- 2. FROM: the table patch.
+-- 3. JOIN: the table harvest ON harvest.patch_id = patch.id.
+-- 4. WHERE: the crop of harvest is 'Carrot'.
+-- 5. GROUP BY: the name, so that each name shows once.
+-- 6. ORDER BY: the name, A to Z.

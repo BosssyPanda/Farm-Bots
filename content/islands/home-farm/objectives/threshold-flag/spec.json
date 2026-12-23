@@ -12,9 +12,9 @@
   "structureRules": [],
   "roots": [],
   "hints": [
-    "farm.moisture() holds the day's 2 readings: [0] is the moisture and [1] is the temperature. The flags stand on (0, 0), (1, 0) and (2, 0), and wheat on a flag's tile means that flag is up.",
-    "Work out each flag as a boolean first. || is true when either side is, && only when both sides are, and ! turns true into false. Then, on each flag's tile, plant wheat only if its boolean is true, and move east to the next flag.",
-    "boolean needsWater = moisture < 30 ________ temperature > 35;\nboolean inRange = moisture >= 30 ________ moisture <= 60;\nboolean notHot = ________(temperature > 35);\nif (needsWater) {\n    drone.plant(Crop.WHEAT);\n}\ndrone.moveEast();\n// the same for inRange, then for notHot"
+    "Each flag is 1 true-or-false test. moisture and temperature are already read for you. Replace the 3 false values, 1 line at a time, starting with needsWater: moisture below 30 or temperature above 35.",
+    "|| means or: true when either side is true. && means and: true only when both sides are. ! turns true into false. Use || for needsWater, && for inRange and ! for notHot. Each test is a comparison, such as moisture < 30.",
+    "boolean needsWater = moisture < 30 ________ temperature > 35;\nboolean inRange = moisture >= 30 ________ moisture <= 60;\nboolean notHot = ________(temperature > 35);"
   ],
   "starter": { "fails": "water-flag" },
   "fakes": [

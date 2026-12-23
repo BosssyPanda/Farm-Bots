@@ -444,12 +444,6 @@ export function KitIslandScreen({ island, challenges, challengeParam, kitKind, o
   const open = useResultsDelay(run.passedRun, useMotionPolicy() === "reduce");
   const results: ResultsState = { open, celebrating: model.results !== null && !open };
   const resultsExtras = useResultsExtras(model, island.id, objective);
-  // "Bossy flies in" waits until the results card is gone (lib/stores/flyIn.ts).
-  const resultsBusy = results.open || results.celebrating;
-  useEffect(() => {
-    useFlyIn.getState().setResultsBusy(resultsBusy);
-    return () => useFlyIn.getState().setResultsBusy(false);
-  }, [resultsBusy]);
   const panels = usePanels();
   // A pass keeps the fold it had while running through the celebration, and while its card is open.
   const fold = useClipboardFold({ busy: model.run.kind === "running" || model.results !== null, root });
@@ -516,6 +510,13 @@ export function KitIslandScreen({ island, challenges, challengeParam, kitKind, o
   useEffect(() => {
     if (stepper.open) setFolded(false);
   }, [stepper.open, setFolded]);
+  // "Bossy flies in" waits until Bossy has acted the run out and the results card is gone (lib/stores/flyIn.ts): what the run opened is
+  // saved the moment its answer arrives, seconds before the card comes up.
+  const signWaits = acting || stepper.open;
+  useEffect(() => {
+    useFlyIn.getState().setResultsBusy(signWaits);
+    return () => useFlyIn.getState().setResultsBusy(false);
+  }, [signWaits]);
   const code = useClipboard(model, editorFiles, panels, fold, stampOf(kitKind), over, <><FixNote lines={run.fix.lines} ask={run.fix.ask} onPick={run.fix.pick} /><ShowMeRow open={showMeOpen} onShow={showMe} />{recapOn && card !== null && <RecapPaper card={card} onFullLesson={() => over?.show()} />}</>, stepper.sheet, suggestSource);
   const sky = useSky(panels);
   const muted = useSettingsStore(selectMuted);

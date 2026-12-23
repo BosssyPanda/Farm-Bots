@@ -93,4 +93,32 @@ describe("the shop screen", () => {
     expect(kit.saveStore.getSnapshot().save?.cosmetics.placed).toHaveLength(0);
     expect(kit.saveStore.getSnapshot().save?.cosmetics.decorations.scarecrow).toBe(1);
   });
+
+  it("a gift from the album stands first among the decorations, has no price, and is put down once", async () => {
+    giveCoins(500);
+    kit.saveStore.update((save) => ({ ...save, cosmetics: { ...save.cosmetics, setRewards: ["golden-scarecrow"] } }));
+    render(wrap(<ShopScreen />));
+    fireEvent.click(screen.getByRole("button", { name: "Farm decorations 19" }));
+    expect(document.querySelector("[data-good]")?.getAttribute("data-good")).toBe("golden-scarecrow");
+    expect(card("golden-scarecrow").textContent).toContain("Owned");
+    expect(action().textContent).toBe("Put it on your farm");
+    fireEvent.click(action());
+    fireEvent.click(await screen.findByRole("button", { name: "Free place 3" }));
+    expect(kit.saveStore.getSnapshot().save?.cosmetics.placed.map((piece) => piece.item)).toEqual(["golden-scarecrow"]);
+    fireEvent.click(screen.getByRole("button", { name: "Done" }));
+    expect(action().textContent).toBe("Owned");
+    expect(action()).toBeDisabled();
+    expect(coins()).toBe(500);
+  });
+
+  it("the album's button starts placing at once; a thing the player does not own starts nothing", () => {
+    window.history.replaceState(null, "", "/shop?place=golden-scarecrow");
+    const { unmount } = render(wrap(<ShopScreen />));
+    expect(document.querySelector("[data-kit-part='placeLayer']")).toBeNull();
+    unmount();
+    kit.saveStore.update((save) => ({ ...save, cosmetics: { ...save.cosmetics, setRewards: ["golden-scarecrow"] } }));
+    render(wrap(<ShopScreen />));
+    expect(document.querySelector("[data-kit-part='placeLayer']")).toBeTruthy();
+    window.history.replaceState(null, "", "/");
+  });
 });

@@ -10,14 +10,19 @@ import { useSaveProgress } from "@/lib/ui/saveHooks";
 
 const FlyInPresenter = lazy(() => import("./FlyInPresenter"));
 
+/** What goes first: the loading picture, a greeting or card on the clipboard, an open results paper. */
+const FIRST = '[data-island-loading],[data-kit-part="card"][data-sheet],[data-kit-part="results"]:not([inert])';
+/** A lesson or practice step. Only a new title can fall due in the middle of one; it waits for the challenge after it. */
+const STEP = '[data-lesson-step],[data-sql-task*="/"]';
+type Wait = "all" | "titles" | "none";
+
 export function FlyInGate(): ReactElement | null {
   const progress = useSaveProgress();
   const busy = useFlyIn((state) => state.resultsBusy);
   const up = useFlyIn((state) => state.sign !== null);
-  // A greeting or a card standing on the clipboard goes first: the moment waits until it is closed.
-  const [sheetUp, setSheetUp] = useState(true);
+  const [wait, setWait] = useState<Wait>("all");
   useEffect(() => {
-    const look = (): void => setSheetUp(document.querySelector('[data-kit-part="card"][data-sheet]') !== null);
+    const look = (): void => setWait(document.querySelector(FIRST) !== null ? "all" : document.querySelector(STEP) !== null ? "titles" : "none");
     look();
     const timer = window.setInterval(look, 400);
     return () => window.clearInterval(timer);
@@ -25,7 +30,8 @@ export function FlyInGate(): ReactElement | null {
   const save = progress?.save ?? null;
   const pending = useMemo(() => (save === null ? [] : pendingFlyIns(save)), [save]);
   if (pending.length === 0 && !up) return null;
-  if ((busy || sheetUp) && !up) return null;
+  const held = busy || wait === "all" || (wait === "titles" && pending.every((item) => item.kind === "title"));
+  if (held && !up) return null;
   return (
     <Suspense fallback={null}>
       <FlyInPresenter pending={pending} />

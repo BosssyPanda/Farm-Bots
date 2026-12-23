@@ -4,7 +4,7 @@
  * copies and each copy is put on the farm in a free place. Goods of an island that is still closed cannot be bought. The prices and the
  * islands that sell each good are content/economy/shop.ts; the coin and slot rules are lib/game/cosmetics.ts.
  */
-import { DECORATIONS, SKINS, decorationById, skinById, type ShopIsland } from "@/content/economy/shop";
+import { DECORATIONS, SKINS, decorationById, skinById, thingById, type ShopIsland } from "@/content/economy/shop";
 import { buyDecoration, buySkin, equip, move, place, remove } from "@/lib/game/cosmetics";
 import { slotsAvailable } from "@/lib/save/schema";
 import { type Result, type Save, fail } from "@/lib/save/types";
@@ -37,9 +37,9 @@ export function wornSkin(save: Save): string {
   return save.cosmetics.equipped ?? "foreman-classic";
 }
 
-/** Copies of a decoration the player owns that are not on the farm yet. */
+/** Copies of a decoration the player owns that are not on the farm yet; there is 1 of every gift. */
 export function unplacedCopies(save: Save, id: string): number {
-  const owned = Object.prototype.hasOwnProperty.call(save.cosmetics.decorations, id) ? save.cosmetics.decorations[id] : 0;
+  const owned = save.cosmetics.setRewards.includes(id) ? 1 : Object.prototype.hasOwnProperty.call(save.cosmetics.decorations, id) ? save.cosmetics.decorations[id] : 0;
   return owned - save.cosmetics.placed.filter((piece) => piece.item === id).length;
 }
 
@@ -61,7 +61,7 @@ export function fitsPlace(footprint: { readonly w: number; readonly d: number },
 
 /** The free places this decoration can go on: open, empty and big enough. Decides what "no free place" means. */
 export function freeSlotsFor(save: Save, itemId: string, places: readonly PlaceSize[]): number[] {
-  const item = decorationById(itemId);
+  const item = thingById(itemId);
   if (item === undefined) return [];
   const free = new Set(freeSlots(save));
   return places.filter((place) => free.has(place.slot) && fitsPlace(item.footprint, place)).map((place) => place.slot);

@@ -8,7 +8,7 @@
  */
 import { useEffect, useMemo, useState, type ReactElement } from "react";
 import { announcePut, setGhost, setPegSink, setPegs, type PegScreen, type PegSite } from "@/components/world/blocky/shared/pegs.mjs";
-import { decorationById } from "@/content/economy/shop";
+import { thingById } from "@/content/economy/shop";
 import { freeSlotsFor, putOnFarm, takeAway, turnPlaced, unplacedCopies } from "@/lib/game/shop";
 import { requestCamera } from "@/lib/stores/cockpit";
 import type { Result, Save } from "@/lib/save/types";
@@ -36,7 +36,7 @@ export function PlaceLayer({ save, itemId, apply, onDone, onPut }: PlaceLayerPro
   const [sites, setSites] = useState<readonly Site[]>([]);
   const [screens, setScreens] = useState<readonly PegScreen[]>([]);
   const [chosen, setChosen] = useState<number | null>(null);
-  const name = decorationById(itemId)?.name ?? itemId;
+  const name = thingById(itemId)?.name ?? itemId;
 
   useEffect(() => {
     let live = true;
@@ -88,7 +88,7 @@ export function PlaceLayer({ save, itemId, apply, onDone, onPut }: PlaceLayerPro
   };
   const standingName = (slot: number): string => {
     const piece = standing.find((entry) => entry.slot === slot);
-    return piece === undefined ? "" : (decorationById(piece.item)?.name ?? piece.item);
+    return piece === undefined ? "" : (thingById(piece.item)?.name ?? piece.item);
   };
   const chosenSpot = chosen === null ? undefined : screens.find((entry) => entry.slot === chosen && entry.kind === "standing");
 
@@ -148,7 +148,7 @@ export function PlaceLayer({ save, itemId, apply, onDone, onPut }: PlaceLayerPro
         ))}
         {standing.map((piece) => (
           <li key={`p${piece.slot}`}>
-            <span>{SHOP_COPY.placedAt(decorationById(piece.item)?.name ?? piece.item, piece.slot)}</span>
+            <span>{SHOP_COPY.placedAt(thingById(piece.item)?.name ?? piece.item, piece.slot)}</span>
             <button type="button" onClick={() => apply((current, at) => turnPlaced(current, piece.slot, at))}>
               {SHOP_COPY.turn}
             </button>

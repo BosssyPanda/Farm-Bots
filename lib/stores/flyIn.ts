@@ -16,7 +16,7 @@ export interface FlySign {
 export type FlyPhase = "in" | "out";
 
 export interface FlyInState {
-  /** A results card is celebrating or open: the sign waits for it to close. */
+  /** A run is on, Bossy acts it out, or its results card is up: the sign waits for the end of it. */
   readonly resultsBusy: boolean;
   readonly sign: FlySign | null;
   readonly phase: FlyPhase;

@@ -1,0 +1,27 @@
+{
+ "checked": "ray tests against the island, 23 Dec 2026 (grass, flat enough, seen from the map's hero camera and the placing camera)",
+ "seenFromBoth": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11
+ ],
+ "notVerified": [],
+ "front": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7
+ ]
+}

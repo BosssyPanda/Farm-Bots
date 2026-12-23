@@ -93,3 +93,8 @@ export function skinById(id: string): Skin | undefined {
 export function decorationById(id: string): Decoration | undefined {
   return DECORATIONS.find((item) => item.id === id);
 }
+
+/** What can stand on the farm: a decoration that is sold, or a gift. Its name and the room it takes. */
+export function thingById(id: string): { readonly id: string; readonly name: string; readonly footprint: { readonly w: number; readonly d: number } } | undefined {
+  return decorationById(id) ?? GIFTS.find((gift) => gift.id === id);
+}

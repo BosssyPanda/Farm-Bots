@@ -9,7 +9,7 @@
  */
 import type { editor } from "monaco-editor";
 import { KIT_JAVA_LANGUAGE_ID } from "./kitJava";
-import { suggestOptions } from "./kitSuggest";
+import { suggestOptions } from "./suggestOptions";
 import { KIT_THEME_NAME } from "./kitTheme";
 
 export const KIT_CODE_METRICS = Object.freeze({

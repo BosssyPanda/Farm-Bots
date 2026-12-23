@@ -2,8 +2,10 @@
 /** The suggestion list's source for one task: the lessons up to its concept, the code it hands over, and (database) its names. */
 import { useEffect, useState } from "react";
 import { SQL_KEYWORDS } from "@/components/screens/kit/highlight";
-import { cardsUpTo, conceptOfTask } from "./metCards";
-import { buildSource, type SuggestSource } from "./suggest";
+import type { SuggestSource } from "./suggest";
+
+/** The cards and the catalog behind them load after the page: nobody types in its first second. */
+const loadWords = () => Promise.all([import("./metCards"), import("./suggest")]);
 
 export interface SuggestTask {
   /** A challenge's objective id or a step id such as "B2.3.1/fix". */
@@ -21,7 +23,8 @@ export function useSuggestSource(task: SuggestTask): SuggestSource | null {
   const key = JSON.stringify([task.taskId, task.language ?? "java", task.given, task.names ?? []]);
   useEffect(() => {
     let live = true;
-    void cardsUpTo(conceptOfTask(task.taskId)).then((cards) => {
+    void loadWords().then(async ([{ cardsUpTo, conceptOfTask }, { buildSource }]) => {
+      const cards = await cardsUpTo(conceptOfTask(task.taskId));
       if (!live) return;
       setBuilt({ key, source: buildSource({ language: task.language, cards, given: task.given, sqlWords: SQL_KEYWORDS, extra: task.names }) });
     });

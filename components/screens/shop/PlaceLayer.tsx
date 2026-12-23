@@ -7,9 +7,9 @@
  * list for screen readers repeats them.
  */
 import { useEffect, useMemo, useState, type ReactElement } from "react";
-import { announcePut, setPegSink, setPegs, type PegScreen, type PegSite } from "@/components/world/blocky/shared/pegs.mjs";
+import { announcePut, setGhost, setPegSink, setPegs, type PegScreen, type PegSite } from "@/components/world/blocky/shared/pegs.mjs";
 import { decorationById } from "@/content/economy/shop";
-import { freeSlots, putOnFarm, takeAway, turnPlaced, unplacedCopies } from "@/lib/game/shop";
+import { freeSlotsFor, putOnFarm, takeAway, turnPlaced, unplacedCopies } from "@/lib/game/shop";
 import { requestCamera } from "@/lib/stores/cockpit";
 import type { Result, Save } from "@/lib/save/types";
 import { SHOP_COPY } from "./copy";
@@ -49,15 +49,19 @@ export function PlaceLayer({ save, itemId, apply, onDone, onPut }: PlaceLayerPro
   }, []);
 
   useEffect(() => {
-    requestCamera("reset");
+    // Nearer, looking down, the island about 85% of the window wide; Done sends the camera back to the hero view.
+    requestCamera("place");
     setPegSink((list) => setScreens([...list]));
     return () => {
       setPegSink(null);
       setPegs([]);
+      setGhost(null);
+      requestCamera("reset");
     };
   }, []);
 
-  const free = useMemo(() => freeSlots(save), [save]);
+  // Only the places this thing fits on (a quarter turn allowed) are offered.
+  const free = useMemo(() => freeSlotsFor(save, itemId, sites), [save, itemId, sites]);
   const standing = save.cosmetics.placed;
   const shown = useMemo<PegSite[]>(() => {
     const out: PegSite[] = [];
@@ -79,6 +83,7 @@ export function PlaceLayer({ save, itemId, apply, onDone, onPut }: PlaceLayerPro
   const putDown = (slot: number): void => {
     if (left <= 0) return;
     announcePut(slot);
+    setGhost(null);
     if (apply((current, at) => putOnFarm(current, itemId, slot, at, spotOf(slot)))) onPut(SHOP_COPY.placedAt(name, slot));
   };
   const standingName = (slot: number): string => {
@@ -94,9 +99,25 @@ export function PlaceLayer({ save, itemId, apply, onDone, onPut }: PlaceLayerPro
       </p>
       {screens.map((spot) =>
         spot.kind === "free" ? (
-          <button key={`f${spot.slot}`} type="button" className={styles.pegHit} style={{ left: spot.x, top: spot.y }} aria-label={SHOP_COPY.freePlace(spot.slot)} disabled={left <= 0} onClick={() => putDown(spot.slot)} />
+          <button
+            key={`f${spot.slot}`}
+            type="button"
+            className={styles.pegHit}
+            style={{ left: spot.x, top: spot.y }}
+            aria-label={SHOP_COPY.freePlace(spot.slot)}
+            disabled={left <= 0}
+            onClick={() => putDown(spot.slot)}
+            onPointerEnter={() => setGhost({ slot: spot.slot, item: itemId })}
+            onPointerLeave={() => setGhost(null)}
+            onFocus={() => setGhost({ slot: spot.slot, item: itemId })}
+            onBlur={() => setGhost(null)}
+          >
+            <span className={styles.pegRing} aria-hidden="true" />
+          </button>
         ) : (
-          <button key={`s${spot.slot}`} type="button" className={styles.pegHit} data-standing="true" style={{ left: spot.x, top: spot.y }} aria-label={SHOP_COPY.standingLabel(standingName(spot.slot), spot.slot)} onClick={() => setChosen(spot.slot)} />
+          <button key={`s${spot.slot}`} type="button" className={styles.pegHit} data-standing="true" style={{ left: spot.x, top: spot.y }} aria-label={SHOP_COPY.standingLabel(standingName(spot.slot), spot.slot)} onClick={() => setChosen(spot.slot)}>
+            <span className={styles.pegRing} aria-hidden="true" />
+          </button>
         ),
       )}
       {chosenSpot !== undefined && (

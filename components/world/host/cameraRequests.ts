@@ -15,7 +15,7 @@ export interface CameraRequestRig {
   tour(): void;
   reset(): void;
   focusField(): void;
-  pose(name: "hero", opts: { instant: boolean }): boolean;
+  pose(name: "hero" | "place", opts: { instant: boolean }): boolean;
 }
 
 export interface CameraRequests {
@@ -48,6 +48,7 @@ export function createCameraRequests(rig: CameraRequestRig): CameraRequests {
       lastId = id;
       if (request.kind === "tour") rig.tour();
       else if (request.kind === "field") returnToField(rig);
+      else if (request.kind === "place") rig.pose("place", { instant: reduced });
       else returnToHero(rig, reduced);
     },
   };

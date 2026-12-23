@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ShopScreen } from "@/components/screens/shop/ShopScreen";
 import { ShopLink } from "@/components/screens/shop/ShopLink";
@@ -9,6 +9,9 @@ import type { RunKit } from "@/lib/ui/run/runKit";
 import type { ReactElement, ReactNode } from "react";
 
 vi.mock("next/font/local", () => ({ default: (options: { readonly variable?: string }) => ({ className: "nf", variable: options.variable ?? "v", style: { fontFamily: "x" } }) }));
+
+// The farm's places load with the shop (three.js, slow to import in the first test).
+vi.setConfig({ testTimeout: 30_000 });
 
 let kit: RunKit;
 const wrap = (children: ReactNode): ReactElement => <RunKitContext.Provider value={() => kit}>{children}</RunKitContext.Provider>;
@@ -73,16 +76,17 @@ describe("the shop screen", () => {
     expect(action()).toBeNull();
   });
 
-  it("buys a decoration, offers the free places, puts it down, and takes it away again", () => {
+  it("buys a decoration, offers the free places, puts it down, and takes it away again", async () => {
     giveCoins(500);
     render(wrap(<ShopScreen />));
     fireEvent.click(screen.getByRole("button", { name: "Farm decorations 18" }));
     fireEvent.click(screen.getByRole("button", { name: "Next" }));
     fireEvent.click(card("scarecrow"));
+    await waitFor(() => expect(action()).not.toBeDisabled(), { timeout: 15_000 });
     fireEvent.click(action());
     expect(document.querySelector("[data-kit-part='placeLayer']")).toBeTruthy();
     expect(document.querySelector("[data-folded='true']")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Free place 3" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Free place 3" }));
     expect(kit.saveStore.getSnapshot().save?.cosmetics.placed.map((piece) => piece.slot)).toEqual([2]);
     fireEvent.click(screen.getByRole("button", { name: "Turn" }));
     expect(kit.saveStore.getSnapshot().save?.cosmetics.placed[0]?.rotation).toBe(1);

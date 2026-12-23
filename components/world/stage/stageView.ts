@@ -19,7 +19,7 @@ export type StageView =
   /** `plain`: the island lives beside the paper of a plain page (settings, a closed island): no input, no replay, no 2D board (PlainShell). */
   | { readonly kind: "island"; readonly id: IslandId; readonly look: IslandLook; readonly plain?: PlainKind };
 /** Which plain page the island stands beside. */
-export type PlainKind = "settings" | "closed";
+export type PlainKind = "settings" | "closed" | "shop";
 /** A view the stage draws. */
 export type StageShown = Exclude<StageView, { readonly kind: "none" }>;
 
@@ -65,7 +65,8 @@ export const playableIn =
 /** `settingsIsland`: the island the settings page shows beside the paper (the one the player comes from, else Home Farm). */
 export function stageViewFor(pathname: string, playable: (id: IslandId) => boolean, settingsIsland: IslandId = "home-farm"): StageView {
   if (pathname === MAP_ROUTE) return LIVE_MAP_STAGE;
-  if (pathname === SETTINGS_ROUTE || pathname === SHOP_ROUTE) return { kind: "island", id: settingsIsland, look: lookOf(settingsIsland, false), plain: "settings" };
+  if (pathname === SETTINGS_ROUTE) return { kind: "island", id: settingsIsland, look: lookOf(settingsIsland, false), plain: "settings" };
+  if (pathname === SHOP_ROUTE) return { kind: "island", id: "home-farm", look: lookOf("home-farm", false), plain: "shop" };
   const devIsland = islandAfter(pathname, DEV_ISLAND_ROUTE_PREFIX);
   if (devIsland !== null) return { kind: "island", id: devIsland, look: lookOf(devIsland, true) };
   const island = islandAfter(pathname, ISLAND_ROUTE_PREFIX);

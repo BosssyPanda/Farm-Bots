@@ -54,7 +54,7 @@ export const NO_WORLD_INSETS: WorldInsets = Object.freeze({ top: 0, right: 0, bo
  * What the kit's view controls ask the island camera to do: fly the island once round, or go back to its framing.
  * "field" is the lesson screens': a step or challenge opened, so the camera takes the field close-up.
  */
-export type CameraRequestKind = "tour" | "reset" | "field";
+export type CameraRequestKind = "tour" | "reset" | "field" | "place";
 
 /** One press of Tour or Reset view; id grows with every request, so the same kind twice is two requests. */
 export interface CameraRequest {

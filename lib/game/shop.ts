@@ -47,7 +47,38 @@ export function unplacedCopies(save: Save, id: string): number {
  * Buys a good. A skin is worn at once. Fails, changing nothing, when the island that sells it is closed, the coins do not
  * reach, or a skin is owned already (so a second press never buys twice).
  */
-export function buyGood(save: Save, kind: GoodKind, id: string, now: number): Result<Save> {
+/** A place on the farm as the shop reads it: its number and its size in blocks. */
+export interface PlaceSize {
+  readonly slot: number;
+  readonly w: number;
+  readonly d: number;
+}
+
+/** True when a thing of this footprint fits on a place, a quarter turn allowed. */
+export function fitsPlace(footprint: { readonly w: number; readonly d: number }, place: PlaceSize): boolean {
+  return (footprint.w <= place.w && footprint.d <= place.d) || (footprint.d <= place.w && footprint.w <= place.d);
+}
+
+/** The free places this decoration can go on: open, empty and big enough. Decides what "no free place" means. */
+export function freeSlotsFor(save: Save, itemId: string, places: readonly PlaceSize[]): number[] {
+  const item = decorationById(itemId);
+  if (item === undefined) return [];
+  const free = new Set(freeSlots(save));
+  return places.filter((place) => free.has(place.slot) && fitsPlace(item.footprint, place)).map((place) => place.slot);
+}
+
+/**
+ * Buys a good. With `places` given, a decoration is refused BEFORE any coin is spent when it could not be put down anywhere (no free
+ * place it fits on) unless the player already holds a copy of it that is not placed yet.
+ */
+export function buyGood(save: Save, kind: GoodKind, id: string, now: number, places?: readonly PlaceSize[]): Result<Save> {
+  if (kind === "decoration" && places !== undefined && unplacedCopies(save, id) <= 0 && freeSlotsFor(save, id, places).length === 0) {
+    return fail("rejected", "There is no free place for that.");
+  }
+  return buyGoodUnchecked(save, kind, id, now);
+}
+
+function buyGoodUnchecked(save: Save, kind: GoodKind, id: string, now: number): Result<Save> {
   const good = kind === "skin" ? skinById(id) : decorationById(id);
   if (good === undefined) return fail("rejected", "That is not for sale.");
   if (!islandOpen(save, good.island)) return fail("rejected", "That island is not open yet.");

@@ -15,7 +15,7 @@ import { BLOCK_NAMES } from './grid.mjs';
 import { Particles, launchFirework, FIREWORK_PALETTES, srgb } from './shared/fx.mjs';
 import { mulberry32, ease } from './shared/util.mjs';
 import { getPlacedDecor, watchPlacedDecor } from './shared/equipped.mjs';
-import { getPegs, onPut, sendPegScreens, watchPegs } from './shared/pegs.mjs';
+import { getPegs, onPut, sendPegScreens, watchGhost, watchPegs } from './shared/pegs.mjs';
 
 const BLOCK = 0.5;
 
@@ -157,8 +157,58 @@ export function createWorld(ctx, input) {
       dust.push({ mesh: puff, vx: (Math.random() - 0.5) * 0.8, vy: 0.6 + Math.random() * 0.8, vz: (Math.random() - 0.5) * 0.8, life: 0.7 });
     }
   });
+  // The thing being placed, half see-through on the place under the pointer or in focus (built from the decoration layer, loaded when first needed).
+  let ghostRoot = null;
+  let ghostTicket = 0;
+  function showGhost(entry) {
+    const ticket = ++ghostTicket;
+    if (ghostRoot) {
+      ghostRoot.layer.dispose();
+      scene.remove(ghostRoot.layer.root);
+      ghostRoot = null;
+    }
+    if (!entry) return;
+    const site = getPegs().find((peg) => peg.slot === entry.slot);
+    if (!site) return;
+    import('./decor/index.mjs').then((decor) => {
+      if (ticket !== ghostTicket || worldGone) return;
+      const layer = decor.createDecorLayer({ materials });
+      layer.setItems(decor.itemsFromPlaced([{ item: entry.item, slot: entry.slot, rotation: 0 }]));
+      layer.root.traverse((object) => {
+        if (!object.isMesh) return;
+        const own = object.material.clone();
+        own.transparent = true;
+        own.opacity = 0.5;
+        own.depthWrite = false;
+        object.material = own;
+      });
+      scene.add(layer.root);
+      ghostRoot = { layer };
+    });
+  }
+  watchGhost(land, (target, entry) => showGhost(entry));
   const pegProbe = new THREE.Vector3();
   let pegClock = 0;
+  // Places the camera cannot see (behind the barn, say) get no ring: one ray from the camera to the place against the island, one place per
+  // frame, the answer kept for a while. The list keeps them for a screen reader.
+  const hidden = new Map();
+  const sight = new THREE.Raycaster();
+  const sightDir = new THREE.Vector3();
+  const sightTo = new THREE.Vector3();
+  let sightAt = 0;
+  function checkSight(sites) {
+    if (sites.length === 0) return;
+    sightAt = (sightAt + 1) % sites.length;
+    const site = sites[sightAt];
+    sightTo.copy(pegCentre(site));
+    sightTo.y += 0.6;
+    sightDir.copy(sightTo).sub(camera.position);
+    const far = sightDir.length();
+    sightDir.normalize();
+    sight.set(camera.position, sightDir);
+    sight.far = Math.max(0, far - 0.7);
+    hidden.set(site.slot, sight.intersectObject(land, true).length > 0);
+  }
   function updatePegs(dt, t) {
     for (const glow of pegGlow) glow.opacity = 0.3 + 0.25 * (0.5 + 0.5 * Math.sin(t * 3));
     for (let i = dust.length - 1; i >= 0; i -= 1) {
@@ -188,7 +238,20 @@ export function createWorld(ctx, input) {
       const y = (-pegProbe.y * 0.5 + 0.5) * window.innerHeight;
       if (x > -20 && x < window.innerWidth + 20 && y > -20 && y < window.innerHeight + 20) out.push({ slot: site.slot, kind: site.kind, x, y });
     }
-    sendPegScreens(out);
+    checkSight(sites);
+    // Seen places only, at least 44 px apart (the first of two close rings stays); never fewer than 8 free ones.
+    const seen = out.filter((spot) => hidden.get(spot.slot) !== true);
+    const apart = [];
+    for (const spot of seen) if (apart.every((kept) => Math.hypot(kept.x - spot.x, kept.y - spot.y) >= 44)) apart.push(spot);
+    const freeKept = apart.filter((spot) => spot.kind === 'free').length;
+    if (freeKept < 8) {
+      for (const spot of out) {
+        if (apart.includes(spot) || spot.kind !== 'free') continue;
+        if (apart.every((kept) => Math.hypot(kept.x - spot.x, kept.y - spot.y) >= 44)) apart.push(spot);
+        if (apart.filter((entry) => entry.kind === 'free').length >= 8) break;
+      }
+    }
+    sendPegScreens(apart);
   }
   land.userData.showDecor(getPlacedDecor());
 
@@ -386,6 +449,8 @@ export function createWorld(ctx, input) {
       worldGone = true;
       decorLayer?.dispose();
       stopPut();
+      ghostTicket += 1;
+      ghostRoot?.layer.dispose();
       pegGeometry.dispose();
       outlineGeometry.dispose();
       dustGeometry.dispose();

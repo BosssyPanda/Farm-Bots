@@ -49,6 +49,11 @@ export async function createShopStage(canvas, { reduced = false } = {}) {
 
   const tweens = new Tweens();
   const bossy = createBossy({ scene, materials, tweens, pools: { glow: { spawn() {} } }, start: [0, 0, 0], reducedMotion: reduced, followSkin: false });
+  // Bossy's own update drives his root's scale and turn, so the stage moves a holder around him.
+  const holder = new THREE.Group();
+  scene.remove(bossy.root);
+  holder.add(bossy.root);
+  scene.add(holder);
   let skinId = null;
   let item = null;
   let itemId = null;
@@ -56,23 +61,27 @@ export async function createShopStage(canvas, { reduced = false } = {}) {
   let spin = 0;
   const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 100);
   const sizeBox = new THREE.Box3();
+  let itemHeight = 1;
+  let bossyHeight = 1.2;
+  sizeBox.setFromObject(holder);
+  bossyHeight = Math.max(0.5, sizeBox.max.y - sizeBox.min.y);
 
   function frame() {
     const small = itemId !== null;
-    bossy.root.scale.setScalar(small ? 0.5 : 1);
-    bossy.root.position.x = small ? 0.62 : 0;
-    bossy.root.position.z = small ? 0.25 : 0;
-    if (item) item.root.position.set(small ? -0.34 : 0, 0, 0);
-    sizeBox.setFromObject(bossy.root);
-    const bossyHeight = Math.max(0.5, sizeBox.max.y - sizeBox.min.y) / (small ? 0.5 : 1);
-    const wanted = small ? bossyHeight * 0.62 : bossyHeight;
+    // A decoration is the star: it stands in the middle of the base at its full height. Bossy shrinks to about 45% of its height
+    // (40% of his own size beside a low thing) and stands at the left front corner, looking at it; nothing covers it.
+    const smallScale = small ? (itemHeight >= bossyHeight ? Math.min(0.7, (0.45 * itemHeight) / bossyHeight) : 0.34) : 1;
+    holder.scale.setScalar(smallScale);
+    holder.position.x = small ? -0.5 : 0;
+    holder.position.z = small ? 0.32 : 0;
+    if (item) item.root.position.set(0, 0, 0);
+    const wanted = small ? Math.max(itemHeight, bossyHeight * smallScale) : bossyHeight;
     const aspect = camera.aspect;
-    // Fit the height; widen when the canvas is narrow so the base never leaves the picture.
     const heightDist = (wanted / FILL / 2) / Math.tan(THREE.MathUtils.degToRad(FOV / 2));
-    const widthDist = (2.5 / 2) / (Math.tan(THREE.MathUtils.degToRad(FOV / 2)) * aspect);
+    const widthDist = (2.6 / 2) / (Math.tan(THREE.MathUtils.degToRad(FOV / 2)) * aspect);
     const dist = Math.max(heightDist, widthDist) + 0.5;
-    const centreY = (small ? wanted : bossyHeight) * 0.42;
-    camera.position.set(0, centreY + dist * 0.16, dist);
+    const centreY = wanted * 0.45;
+    camera.position.set(0, centreY + dist * 0.14, dist);
     camera.lookAt(0, centreY - 0.1, 0);
     camera.updateProjectionMatrix();
   }
@@ -105,15 +114,16 @@ export async function createShopStage(canvas, { reduced = false } = {}) {
     bossy.update(dt, t);
     if (item) item.update?.(dt, t);
     spin = reduced ? 0.35 : Math.sin(t * 0.5) * 0.5 + 0.3;
-    bossy.root.rotation.y = spin;
-    if (item) item.root.rotation.y = -spin * 0.6;
+    // Beside a decoration Bossy looks at it (toward the middle of the base) and the thing turns only a little.
+    holder.rotation.y = itemId !== null ? 2.3 + (reduced ? 0 : Math.sin(t * 0.5) * 0.12) : spin;
+    if (item) item.root.rotation.y = reduced ? 0 : Math.sin(t * 0.5) * 0.35;
     let lift = 0;
     if (hopAt >= 0) {
       const p = (t - hopAt) / 0.5;
       if (p >= 1) hopAt = -1;
       else lift = Math.sin(Math.PI * p) * 0.3;
     }
-    bossy.root.position.y = lift;
+    holder.position.y = lift;
     renderer.render(scene, camera);
   }
   raf = requestAnimationFrame(loop);
@@ -140,8 +150,11 @@ export async function createShopStage(canvas, { reduced = false } = {}) {
         item = decor.buildDecor(id, { materials, scene });
         const box = new THREE.Box3().setFromObject(item.root);
         const biggest = Math.max(box.max.x - box.min.x, box.max.z - box.min.z, 0.01);
-        item.root.scale.setScalar(Math.min(1.5, 1.5 / biggest));
+        // Real size, except that a wide thing is scaled to stay on the base.
+        const fit = Math.min(1, 1.7 / biggest);
+        item.root.scale.setScalar(fit);
         item.root.position.y = 0;
+        itemHeight = Math.max(0.3, (box.max.y - Math.min(0, box.min.y)) * fit);
       }
       frame();
     },

@@ -47,6 +47,8 @@ const HOME_POSES = {
   windmill: { tx: -11, ty: 7.5, tz: -8, distance: 34, azimuth: 28 * DEG, elevation: 13 * DEG },
   under: { tx: 0, ty: -8, tz: 0, distance: 70, azimuth: 40 * DEG, elevation: -14 * DEG },
   waterfall: { tx: 18, ty: -5, tz: 10, distance: 38, azimuth: 62 * DEG, elevation: 9 * DEG },
+  // The shop's placing view: nearer, looking down, the island about 85% of the window's width (the free width, so no paper beside it).
+  place: { tx: 0.15, ty: 2, tz: 0.6, distance: 30, azimuth: 14 * DEG, elevation: 42 * DEG, span: 56 },
   wide: { tx: 0, ty: 0, tz: 0, distance: 120, azimuth: 15 * DEG, elevation: 22 * DEG, span: 48 },
 };
 const GLIDE_START = { tx: 0, ty: -6, tz: 0, distance: 100, azimuth: -55 * DEG, elevation: -10 * DEG };

@@ -14,6 +14,7 @@ import { useMapView } from "@/lib/stores/mapView";
 import { useRunKitGetter } from "@/lib/ui/run/runKitContext";
 import { arrivalNotice, chainSentence, chainTag } from "@/lib/ui/chainWords";
 import { useSaveProgress, useSaveSnapshot } from "@/lib/ui/saveHooks";
+import { farmIsOpen } from "@/lib/game/farmGate";
 import { islandCounts, suggestedIsland } from "@/lib/ui/saveProgress";
 import { WorldMapScreen, type MapIsland } from "./WorldMapScreen";
 
@@ -70,6 +71,7 @@ export function WorldMapFromSave({ islands, chain = false }: WorldMapFromSavePro
       chainSentence: need === null ? null : chainSentence(need, names.get(need.previous) ?? need.previous),
       done: progress === null ? null : islandCounts(progress.save, progress.registry, codes).done,
       total: codes.length,
+      farmOpen: island.id === "home-farm" && progress !== null && farmIsOpen(progress.save),
     };
   });
   const suggested = progress === null ? null : suggestedIsland(progress.save, progress.registry, islands);

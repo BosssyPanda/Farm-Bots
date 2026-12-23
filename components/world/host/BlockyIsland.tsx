@@ -1,7 +1,8 @@
 "use client";
 
 import { useFrame, useThree } from "@react-three/fiber";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactElement, type RefObject } from "react";
+import { FarmInWorld } from "./FarmInWorld";
 import { NoToneMapping, PerspectiveCamera, Scene } from "three";
 import type { SceneActivity } from "@/components/world/scene/sceneBridge";
 import type { WrongTile } from "@/lib/runner/contract";
@@ -279,7 +280,7 @@ function useRuntimeCallbacks(runtime: BlockyRuntime | null, onRuntime: BlockyIsl
  * The approved block island inside the one R3F canvas (brief-world-w6 item 8): built in the island worker,
  * lit, fogged and post-processed like the sample, framed by the sample's rig with the kit's reserve kept clear.
  */
-export function BlockyIsland(props: BlockyIslandProps): null {
+export function BlockyIsland(props: BlockyIslandProps): ReactElement | null {
   const { islandId, activity, reducedMotion, reserve, reserveTop = 0, reserveBottom = 0, reserveLeft = 0, lesson = null, plot, clock = null, replyPassed = false, callReply = false, reply = null, cameraRequest = null, fieldView = false, lessonField = false, askedTiles = null, wrongTiles = null, sky = null, mapAware = false, mapView: onMap = false, instantView = false, frozen = false, onRuntime, onReady } = props;
   const mapShown = mapAware && onMap;
   const wonFor = useRef<ReplayClock | null>(null);
@@ -428,5 +429,6 @@ export function BlockyIsland(props: BlockyIslandProps): null {
     }
     activity.setBossyMoving(!frozen && (runtime.demoRunning || runtime.animating));
   });
-  return null;
+  // The player's own farm (/farm) stands in the running Home Farm world while its page holds a port (lib/stores/farmStage.ts).
+  return runtime !== null && islandId === "home-farm" && !mapShown ? <FarmInWorld activity={activity} scene={runtime.scene} camera={camera} bossy={runtime.world.bossy} /> : null;
 }

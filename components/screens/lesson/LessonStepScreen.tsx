@@ -48,7 +48,8 @@ import { firstTypedNoteShown, tilePairNoteShown } from "@/lib/ui/lessonNotes";
 import { KIT_ISLAND_COPY } from "@/components/screens/kitIsland/copy";
 import { askedTilesOf, tileOfAnswer, type NamedTile } from "@/lib/ui/askedTiles";
 import { clearStepWin, fireStepWin, motionIsReduced } from "@/lib/stores/stepWin";
-import { checkFill, checkPredict, solvedOnTry, splitBlanks } from "./lessonCheck";
+import { checkFill, checkPredict, repairFill, solvedOnTry, splitBlanks } from "./lessonCheck";
+import { askLine, fixLines, type Ask, type Fix } from "@/lib/client/fixNote";
 import { LessonCode, type BlankState } from "./LessonCode";
 import { LessonEdit } from "./LessonEdit";
 import { showOnceActedOut, useServerStep } from "./useServerStep";
@@ -91,6 +92,10 @@ interface Work {
   readonly beat: number;
   /** Watch: the island did not take the replay in time, so the lines light on the timer for this run. */
   readonly timed: boolean;
+  /** Fill: the small typos Bossy repaired on the last Check (shared form, `line` is the blank's number); empty when none. Cleared by the next key press. */
+  readonly fixes: readonly Fix[];
+  /** Fill: 2 words fit a typo about equally, Bossy asks; null when not. */
+  readonly ask: Ask | null;
 }
 
 /** The stage keys of the answer replays on this page, never reused. */
@@ -102,7 +107,7 @@ const keptWork = placeMemory<Work>();
 
 function fresh(step: LessonStep): Work {
   const count = step.blanks?.length ?? 0;
-  return { stepId: step.id, picked: null, struck: [], values: Array.from({ length: count }, () => ""), states: Array.from({ length: count }, (): BlankState => "open"), wrongChecks: 0, lines: [], solved: false, lit: 0, played: false, beat: -1, timed: false };
+  return { stepId: step.id, picked: null, struck: [], values: Array.from({ length: count }, () => ""), states: Array.from({ length: count }, (): BlankState => "open"), wrongChecks: 0, lines: [], solved: false, lit: 0, played: false, beat: -1, timed: false, fixes: [], ask: null };
 }
 
 /** What the step index needs of a lesson: its steps' ids in order (a Java lesson or a database one). */
@@ -407,7 +412,22 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
       return;
     }
     if (step.kind === "fill" && step.blanks !== null) {
-      const result = checkFill(step.blanks, active.values);
+      let result = checkFill(step.blanks, active.values);
+      if (!result.right) {
+        // A small typo (autocorrect): repaired in the blank, said in a line, and the answer then counts like any other.
+        const repair = repairFill(step.blanks, active.values, step.files.map((file) => file.code).join("\n"), step.fileName);
+        if (repair !== null && repair.ask !== null) {
+          patch({ ask: repair.ask, fixes: [], lines: [{ kind: "info", text: askLine(repair.ask, "blank") }] });
+          return;
+        }
+        if (repair !== null) {
+          patch({ values: [...repair.values], fixes: repair.fixes, ask: null });
+          result = checkFill(step.blanks, repair.values);
+          const states = result.blanks.map((blank): BlankState => (blank.right ? "ok" : "bad"));
+          rightAnswer(solvedOnTry(active.wrongChecks), (xp) => patch({ solved: true, states, lines: [...fixLines(repair.fixes, "blank").map((text) => ({ kind: "info" as const, text })), { kind: "ok", text: FILL_RIGHT_LINE, xp }] }), null);
+          return;
+        }
+      }
       const states = result.blanks.map((blank): BlankState => (blank.right ? "ok" : "bad"));
       if (result.right) {
         rightAnswer(solvedOnTry(active.wrongChecks), (xp) => patch({ solved: true, states, lines: [{ kind: "ok", text: FILL_RIGHT_LINE, xp }] }), null);
@@ -573,7 +593,7 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
                 states: active.states,
                 locked: active.solved || answeringNow,
                 attention: !active.solved,
-                onChange: (i, value) => patch({ values: active.values.map((v, k) => (k === i ? value : v)), states: active.states.map((s, k) => (k === i ? "open" : s)) }),
+                onChange: (i, value) => patch({ values: active.values.map((v, k) => (k === i ? value : v)), states: active.states.map((s, k) => (k === i ? "open" : s)), fixes: [], ask: null }),
               }
             : null
         }

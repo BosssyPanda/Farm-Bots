@@ -81,7 +81,9 @@ function TopicList({ state, hidden }: { readonly state: SkillState; readonly hid
 
 export function SkillMapScreen({ state, ready, initialBranch, worldHref = "/map", loadScene, goForGold, storage = null }: SkillMapScreenProps): ReactElement {
   const reduced = useMotionPolicy() === "reduce";
-  const [branchIndex, setBranchIndex] = useState(initialBranch);
+  // The page is drawn before the save is read, so until the player picks a branch it follows `initialBranch`: the island they work on.
+  const [chosen, setChosen] = useState<number | null>(null);
+  const branchIndex = chosen ?? initialBranch;
   const [layout, setLayout] = useState<BranchLayout | null>(null);
   const [failed, setFailed] = useState(false);
   const [hot, setHot] = useState<{ readonly k: number; readonly pinned: boolean } | null>(null);
@@ -95,23 +97,25 @@ export function SkillMapScreen({ state, ready, initialBranch, worldHref = "/map"
   const branch = state.branches[branchIndex];
   const looks = useMemo(() => looksOf(state), [state]);
   const counts = useMemo(() => state.branches.map((b) => b.topics.length), [state.branches]);
-  // what the scene is made with, once (later changes reach it through setLooks and goTo)
-  const first = useRef({ looks, counts, branch: initialBranch, reduced });
+  // What the scene is made with. Its code loads while the save is being read, so it must get the newest state at that moment, not the
+  // empty one of the first render; later changes reach it through setLooks and goTo.
+  const latest = useRef({ looks, counts, branch: branchIndex, reduced });
+  useEffect(() => {
+    latest.current = { looks, counts, branch: branchIndex, reduced };
+  }, [looks, counts, branchIndex, reduced]);
 
   const goTo = useCallback(
     (to: number) => {
       const target = Math.max(0, Math.min(state.branches.length - 1, to));
-      setBranchIndex((now) => {
-        if (now === target) return now;
-        setHot(null);
-        if (reduced) {
-          setFading(true);
-          window.setTimeout(() => setFading(false), 160);
-        }
-        return target;
-      });
+      if (target === branchIndex) return;
+      setHot(null);
+      if (reduced) {
+        setFading(true);
+        window.setTimeout(() => setFading(false), 160);
+      }
+      setChosen(target);
     },
-    [state.branches.length, reduced],
+    [branchIndex, state.branches.length, reduced],
   );
 
   // ---- the scene: made once, after the page can be used ----
@@ -128,10 +132,10 @@ export function SkillMapScreen({ state, ready, initialBranch, worldHref = "/map"
         try {
           mounted = module.mountSkillScene({
             canvas,
-            counts: first.current.counts,
-            looks: first.current.looks,
-            branch: first.current.branch,
-            reduced: first.current.reduced,
+            counts: latest.current.counts,
+            looks: latest.current.looks,
+            branch: latest.current.branch,
+            reduced: latest.current.reduced,
             onLayout: setLayout,
             onBloom: (bloom: Bloom) => {
               audioRef.current?.play(bloom.to === "apple" ? "bell" : "pluck");

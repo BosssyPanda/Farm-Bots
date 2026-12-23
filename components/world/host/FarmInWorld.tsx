@@ -68,7 +68,7 @@ export function FarmInWorld({ activity, scene, camera, bossy }: { readonly activ
       activity.setAmbient(false);
       invalidate();
     };
-  }, [port, scene, camera, activity, invalidate]);
+  }, [port, scene, camera, activity, invalidate, bossy]);
   useEffect(() => {
     handle.current?.resize(size.width, size.height);
   }, [size.width, size.height]);

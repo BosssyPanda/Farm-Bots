@@ -24,6 +24,13 @@ interface TileLike {
 /** The ticks each drone action costs (contract.ts, Frame.t): the rest of a gap between 2 frames is the program resting. */
 const COST: Readonly<Record<string, number>> = { move: 1, plant: 2, harvest: 2, water: 2, scan: 0, rest: 1 };
 
+/** The bonus the 3D farm draws: the engine's "group" is the farm's "gourd", clovers show as "clover", "unpaid" and anything unknown show none (an unknown thing never breaks a run). */
+function bonusOf(bonus: string | null, plus: number | undefined): "checkerboard" | "row" | "strip" | "clover" | "gourd" | null {
+  if (bonus === "checkerboard" || bonus === "row" || bonus === "strip") return bonus;
+  if (bonus === "group") return "gourd";
+  return plus !== undefined && plus > 0 ? "clover" : null;
+}
+
 export interface FarmPlay {
   readonly steps: readonly FarmStep[];
   /** The field the run ended on, as the farm draws it. */
@@ -108,7 +115,7 @@ export function farmPlayOf(response: RunResponseV2, start: { readonly tick: numb
         spent.add(index);
         const event = farm.harvests[index]!;
         live[frame.y * width + frame.x] = { crop: null, plantedAt: 0, stage: 0 };
-        steps.push({ kind: "harvest", t: frame.t, x: frame.x, y: frame.y, crop: event.crop as FarmCropId, coins: farmPay({ harvests: [event], packs: [], deals: [] }).coins, bonus: event.bonus });
+        steps.push({ kind: "harvest", t: frame.t, x: frame.x, y: frame.y, crop: event.crop as FarmCropId, coins: farmPay({ harvests: [event], packs: [], deals: [] }).coins, bonus: bonusOf(event.bonus, event.plus) });
       }
     }
     grow(frame.t);

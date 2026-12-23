@@ -174,7 +174,65 @@ const CRASH_REASONS: Readonly<Record<string, string>> = {
   NumberFormatException: "the text is not a number",
   ClassCastException: "a value has the wrong type",
   ConcurrentModificationException: "a list changed while it was being looped over",
+  // PENDING THE OWNER'S YES (24 December 2026), with CRASH_LINES below.
+  EmptyStackException: "the stack is empty, so nothing can come off it",
+  NoSuchElementException: "nothing is left to take out",
+  NegativeArraySizeException: "an array cannot have fewer than 0 places",
+  UnsupportedOperationException: "this list cannot be changed",
 };
+
+/** A crash with the number, text or name that Java's own message holds: {i} the index asked for, {last} the last one there is. */
+export const CRASH_LINES = {
+  indexTooBig: "it asks for index {i}, but the last index is {last}",
+  indexBelowZero: "it asks for index {i}, but the first index is 0",
+  indexInEmpty: "it asks for index {i}, but the list is empty",
+  letterTooBig: "it asks for letter {i}, but the text ends before that. The first letter is 0",
+  letterBelowZero: "it asks for letter {i}, but the first letter is 0",
+  partTooLong: "it takes a part up to {i}, but the text has {n} letters",
+  isNull: "{name} is null, so it holds nothing yet",
+  notANumber: 'the text "{text}" is not a number',
+} as const;
+
+function indexWords(i: number, length: number): string {
+  if (i < 0) return typoText(CRASH_LINES.indexBelowZero, { i });
+  return length === 0 ? typoText(CRASH_LINES.indexInEmpty, { i }) : typoText(CRASH_LINES.indexTooBig, { i, last: length - 1 });
+}
+
+/**
+ * The plain words of a crash, from the exception's type and Java's own message (the forms of JDK 17). The farm's own errors
+ * (IllegalStateException: "Tile (1, 0) already has CORN: harvest it first.") are plain sentences already: they stay as they are.
+ */
+export function crashWords(type: string, message: string): string {
+  const index = /^Index (-?\d+) out of bounds for length (\d+)$/.exec(message);
+  if (index !== null) return indexWords(Number(index[1]), Number(index[2]));
+  switch (type) {
+    case "StringIndexOutOfBoundsException": {
+      const part = /^begin -?\d+, end (-?\d+), length (\d+)$/.exec(message);
+      if (part !== null && Number(part[1]) > Number(part[2])) return typoText(CRASH_LINES.partTooLong, { i: part[1], n: part[2] });
+      const letter = /^(?:String index out of range: |index )(-?\d+)/.exec(message);
+      if (letter === null) return crashReason(type);
+      return typoText(Number(letter[1]) < 0 ? CRASH_LINES.letterBelowZero : CRASH_LINES.letterTooBig, { i: letter[1] });
+    }
+    case "NullPointerException": {
+      const name = /because "([^"<]+)" is null$/.exec(message);
+      return name === null ? crashReason(type) : typoText(CRASH_LINES.isNull, { name: name[1].replace(/^this\./, "") });
+    }
+    case "NumberFormatException": {
+      const text = /^For input string: "([^"]{0,40})"/.exec(message);
+      return text === null ? crashReason(type) : typoText(CRASH_LINES.notANumber, { text: text[1] });
+    }
+    default: {
+      const plain = crashReason(type);
+      if (plain !== type || message.trim() === "") return plain;
+      return type === "IllegalStateException" || type === "IllegalArgumentException" ? message.trim() : `${type}: ${message.trim()}`;
+    }
+  }
+}
+
+/** Whether the words of a crash are a sentence of their own ("Tile (1, 0) already has CORN: ..."), so they follow a full stop, not a colon. */
+function isSentence(words: string): boolean {
+  return /[.!?]$/.test(words) && !/^[A-Z]\w*(?:Exception|Error)\b/.test(words);
+}
 
 function notYet(reason: NotYetReason, line: string, file: string | null = null, codeLine: number | null = null): RunNote {
   return { kind: "not-yet", reason, line, file, codeLine };
@@ -193,11 +251,12 @@ export function crashReason(type: string): string {
 }
 
 function crashNote(error: RuntimeError | null): RunNote {
-  const reason = error === null ? "something went wrong" : crashReason(error.type);
+  const reason = error === null ? "something went wrong" : crashWords(error.type, error.message);
+  const said = `crashed${isSentence(reason) ? "." : ":"} ${reason}`;
   if (error !== null && error.file !== null && error.line !== null && error.line > 0) {
-    return notYet("crash", `Line ${error.line} crashed: ${reason}`, error.file, error.line);
+    return notYet("crash", `Line ${error.line} ${said}`, error.file, error.line);
   }
-  return notYet("crash", `The code crashed: ${reason}`);
+  return notYet("crash", `The code ${said}`);
 }
 
 function withArticle(javacType: string): string {

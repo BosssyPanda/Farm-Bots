@@ -27,7 +27,7 @@ describe("the Bossy explains cards (design.md change 3)", () => {
     }
     const home = await islandCards("home-farm");
     expect(Object.keys(home).filter((key) => HOME_FARM_CONCEPTS.includes(key))).toEqual(HOME_FARM_CONCEPTS);
-    expect(Object.keys(home).filter((key) => !HOME_FARM_CONCEPTS.includes(key))).toEqual(["store-the-reading", "split-the-harvest", "valve-check", "threshold-flag", "field-grader", "the-long-rows", "sum-the-row", "sweep-the-field", "harvest-til-done", "B2.3.2/tweak"]);
+    expect(Object.keys(home).filter((key) => !HOME_FARM_CONCEPTS.includes(key))).toEqual(["store-the-reading", "split-the-harvest", "valve-check", "threshold-flag", "field-grader", "the-long-rows", "sum-the-row", "sweep-the-field", "harvest-til-done", "count-the-digits", "B2.3.2/tweak"]);
     expect(Object.keys(await islandCards("market-town")).sort()).toEqual(["B2.2.1", "B2.2.2", "B2.4.1", "B2.4.2", "B2.4.3"]);
     expect(explainCardFor("B2.3.3")?.title).toBe("The for loop");
     expect(explainCardFor("B9.9.9")).toBeNull();

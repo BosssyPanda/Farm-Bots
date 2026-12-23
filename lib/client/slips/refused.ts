@@ -4,11 +4,12 @@
  * rules look at the line first, then at the code. Null: no rule can prove its sentence, runNote.ts has the general words.
  */
 import type { Diagnostic } from "@/lib/runner/contract";
-import { bareCode, madeIn, methodAt, methodsIn, typedLines, type CodeFile } from "./code";
+import { firstMistake } from "../firstMistake";
+import { bareCode, classesIn, madeIn, methodAt, methodsIn, typedLines, type CodeFile } from "./code";
 import { legalSlip } from "./legal";
 import { say, type Slip } from "./sentences";
 import { shapeSlip } from "./shapes";
-import { typeWords, unknownSlip, wordAlone, type Place } from "./unknown";
+import { nearJava, typeWords, unknownSlip, wordAlone, type Place } from "./unknown";
 
 const BOXES: Readonly<Record<string, string>> = { int: "Integer", double: "Double", boolean: "Boolean", char: "Character", long: "Long" };
 const CROPS: ReadonlySet<string> = new Set(["WHEAT", "CORN", "CARROT", "PUMPKIN", "SUNFLOWER", "BERRY", "PETAL", "MELON", "CLOVER", "GOURD"]);
@@ -38,7 +39,7 @@ const storeForCompare: Rule = ({ n, line }, _codes, first) => {
 };
 
 /** What javac's code names and the line does not have to prove. */
-const byCode: Rule = ({ n, line, text, all, files }, codes, { code, message }) => {
+const byCode: Rule = ({ n, line, text, all, file, files }, codes, { code, message }) => {
   const head = message.split("\n", 1)[0];
   switch (code) {
     case "compiler.err.array.req.but.found": {
@@ -77,7 +78,10 @@ const byCode: Rule = ({ n, line, text, all, files }, codes, { code, message }) =
       return say("override", { n });
     case "compiler.err.invalid.meth.decl.ret.type.req": {
       const name = /([A-Za-z_]\w*)\s*\(/.exec(line)?.[1];
-      return name === undefined ? null : say("resultType", { n, name });
+      if (name === undefined) return null;
+      // public gear(int teeth) in the class Gear: a constructor in small letters
+      const owner = [...classesIn(files).keys()].find((each) => each !== name && each.toLowerCase() === name.toLowerCase());
+      return owner === undefined ? say("resultType", { n, name }) : say("capitals", { n, name, right: owner });
     }
     case "compiler.err.prob.found.req": {
       if (/String cannot be converted to (?:\w+\.)*Crop$/.test(head)) {
@@ -113,11 +117,25 @@ const byCode: Rule = ({ n, line, text, all, files }, codes, { code, message }) =
       const name = /\bnew\s+([A-Z]\w*)\s*[;,)]/.exec(line)?.[1];
       return name === undefined ? null : say("makeBrackets", { n, name });
     }
-    case "compiler.err.expected4":
+    case "compiler.err.expected4": {
+      // pblic class Strategy {   public clas Saw {
+      const wrong = (line.match(/[A-Za-z]+/g) ?? []).slice(0, 3).find((word) => nearJava(word) !== null);
+      if (wrong !== undefined) return say("isIt", { n, name: wrong, right: nearJava(wrong) ?? "" });
       if (/^\}/.test(line) || line === "" || !/\bclass\s+\w/.test(all)) return null;
       return say(all.split("}").length > all.split("{").length ? "outsideBrace" : "outside", { n });
+    }
+    case "compiler.err.class.public.should.be.in.file": {
+      const name = /^(?:class|interface|enum) (\w+) is public/.exec(head)?.[1];
+      const right = file.name.replace(/\.java$/, "");
+      return name === undefined ? null : say("fileClass", { n, name, file: file.name, right });
+    }
     case "compiler.err.not.stmt": {
       const method = methodAt(all, n);
+      // total;   "NoSQL";   the last line of a method that gives something back
+      const value = /^(?:this\.)?(?:([a-z_]\w*)|"[^"]*"|'[^']*'|-?\d[\d.]*)\s*;$/.exec(line);
+      if (method !== null && method.type !== "void" && value !== null && (value[1] === undefined || /^(?:true|false|null)$/.test(value[1]) || madeIn(all).some((made) => made.name === value[1]))) return say("giveBack", { n });
+      // sumXY == sumXY + x;: in a method that gives no true or false back, a value is to be stored
+      if (/^[\w.[\]]+\s*==(?!=)/.test(line) && method !== null && method.type !== "boolean") return say("storeNew", { n });
       return method !== null && method.type !== "void" && /[=!<>]=|[<>+\-*/%]/.test(line) && !/[^=!<>]=[^=]/.test(line) ? say("giveBack", { n }) : null;
     }
     case "compiler.err.empty.char.lit":
@@ -132,6 +150,9 @@ const byCode: Rule = ({ n, line, text, all, files }, codes, { code, message }) =
     }
     case "compiler.err.missing.ret.stmt": {
       const method = methodsIn(all).find((each) => each.last === n);
+      // new Whistle();: made and dropped, the return in front is missing
+      const made = method === undefined ? -1 : all.split("\n").findIndex((row, k) => k + 1 >= method.line && k + 1 <= method.last && /^\s*new\s+[A-Z]\w*\s*\([^;]*\)\s*;\s*$/.test(row));
+      if (made >= 0) return say("giveBack", { n: made + 1 });
       return method !== undefined && /\breturn\b/.test(method.body) ? say("someReturn", { n }) : null;
     }
     case "compiler.err.var.might.not.have.been.initialized": {
@@ -174,8 +195,10 @@ function noOpenBrace(all: string, typed: ReadonlySet<number>): number {
   return [...typed].find((n) => /^(?:\}?\s*else\s+)?(?:if|for|while)\s*\(.*\)$|^\}?\s*else$/.test(rows[n - 1]?.trim() ?? "") && !(rows[n]?.trim() ?? "").startsWith("{")) ?? 0;
 }
 
+/** A text that never ends hides the rest of its line: its shape says nothing. */
+const OPEN_TEXT = ["compiler.err.empty.char.lit", "compiler.err.unclosed.char.lit", "compiler.err.unclosed.str.lit"] as const;
 /** The rules in order: what the line itself shows comes before what javac says about it. */
-const RULES: readonly Rule[] = [bossyCall, (place) => shapeSlip(place), storeForCompare, alone, byCode, unknown];
+const RULES: readonly Rule[] = [bossyCall, (place, codes) => (OPEN_TEXT.some((code) => codes.has(code)) ? null : shapeSlip(place)), storeForCompare, alone, byCode, unknown];
 
 export function refusedSlip(diagnostics: readonly Diagnostic[], files: readonly CodeFile[], start: readonly CodeFile[]): Slip | null {
   const placed = diagnostics.filter((each) => each.file !== null && each.line > 0);
@@ -185,7 +208,7 @@ export function refusedSlip(diagnostics: readonly Diagnostic[], files: readonly 
       if (caught > 0) return { text: say("tryOpen", { n: caught }), file: file.name, line: caught };
     }
   }
-  const first = placed[0];
+  const first = firstMistake(diagnostics);
   if (first === undefined || first.file === null) return null;
   // A line that is legal Java can still be the cause: the ; right after an if makes the else further down an orphan.
   const legal = legalSlip(files, start);

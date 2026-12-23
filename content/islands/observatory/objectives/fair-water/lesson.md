@@ -6,7 +6,7 @@ The observatory runs a rule that decides which request gets water. The rule lear
 - gap: how far apart the rates of Hill and Dale are. A gap is never negative.
 - isUnfair: true when the gap is more than limit, a double such as 0.2.
 
-Example: village {0, 0, 1, 1} and approved {1, 1, 1, 0}. Hill's rate is 1.0, Dale's is 0.5, so the gap is 0.5. With the limit 0.2, isUnfair returns true. Both villages send at least 1 request in every test, so you never divide by 0, and no test has a gap exactly equal to its limit.
+Example: village {0, 0, 1, 1} and approved {1, 1, 1, 0}. Hill's rate is 1.0, Dale's is 0.5, so the gap is 0.5. With the limit 0.2, isUnfair returns true. Both villages send at least 1 request in every test, so you never divide by 0. With a gap exactly equal to the limit, isUnfair returns false.
 
 The code you start with returns 0.0 from approvalRate and gap, and false from isUnfair.
 

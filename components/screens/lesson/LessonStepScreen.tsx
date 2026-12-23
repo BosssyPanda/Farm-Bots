@@ -776,7 +776,7 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
         fileName={openName}
         code={openFile.code}
         litLine={litFile === null || litFile === openName ? litLine : null}
-        watchTag={litFile === null || litFile === openName ? (mid?.tag ?? watchTag) : null}
+        watchTag={litFile === null || litFile === openName ? (mid === null ? watchTag : mid.tag) : null}
         blanks={
           step.kind === "fill" && step.blanks !== null && blanksHere > 0
             ? {

@@ -44,8 +44,10 @@ describe("a view with a mistake inside it", () => {
     expect(run.ok).toBe(false);
     expect(run.error.message).toBe(NO_COLUMN("acre"));
   });
-  it("leaves a right view alone", () => {
+  it("leaves a right view alone, however its name is written", () => {
     expect(grade(REF_VIEW, REF_VIEW).passed).toBe(true);
+    for (const name of ['"big"', "[big]", "`big`", "main.big", 'main."big"', "BIG"]) expect(grade(REF_VIEW, REF_VIEW.replace("big", name)).passed, name).toBe(true);
+    expect(failureOf(REF_VIEW, REF_VIEW.replace("big", '"big"').replace("acres FROM", "acre FROM"))).toBe(NO_COLUMN("acre"));
   });
 });
 
@@ -100,6 +102,13 @@ describe("the reasons of a refused answer", () => {
   });
   it("names the table of a DROP COLUMN that has no such column", () => {
     expect(failureOf("ALTER TABLE patch DROP COLUMN acres", "ALTER TABLE patch DROP COLUMN price")).toBe("The table patch has no column named price, so it cannot be dropped.");
+    expect(failureOf("ALTER TABLE patch DROP COLUMN acres", 'ALTER TABLE "patch" DROP COLUMN "price"')).toBe("The table patch has no column named price, so it cannot be dropped.");
+  });
+  it("says that a view still uses the column, not that the column is missing", () => {
+    expect(failureOf("ALTER TABLE patch DROP COLUMN acres", "CREATE VIEW v AS SELECT acres FROM patch; ALTER TABLE patch DROP COLUMN acres")).toBe("The view v still uses the column acres, so the column has to stay.");
+  });
+  it("a column behind LIKE is no pattern", () => {
+    expect(failureOf("SELECT name FROM patch", "SELECT crop FROM harvest WHERE crop LIKE harvest.patch_id AND ORDER BY crop", "read")).not.toContain("needs quotes");
   });
   it("says a LIKE pattern needs quotes", () => {
     const message = failureOf("SELECT name FROM patch WHERE name LIKE 'N%'\nORDER BY name", "SELECT name FROM patch WHERE name LIKE N%\nORDER BY name", "read");

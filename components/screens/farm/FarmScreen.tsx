@@ -403,7 +403,7 @@ export function FarmScreen(): ReactElement {
         fontFamily={codeFontFamily}
         fallback={<CodeLines code={text} marked={markedLine === null ? [] : [markedLine]} hanging={false} fixMarks={marks} />}
         className={CODE_AREA_CLASS}
-        markedLine={markedLine}
+        markedLine={busy ? null : markedLine}
         fixMarks={marks}
         documentKey={`${SCOPE}/${FILE}`}
         suggest={suggestSource}

@@ -15,6 +15,7 @@ import {
 import { SOLUTION_UNLOCK_FAILS } from "@/lib/save/types";
 import { codeInNoteLine, JAVA_NOTE } from "./codeInNote";
 import { crashFile, crashWords, filled, isSentence, plainCrash } from "./crashWords";
+import { firstMistake } from "./firstMistake";
 import { plainNumbers } from "./plainNumbers";
 import { slipRules } from "./slipRules";
 
@@ -540,7 +541,7 @@ function noteOf(response: RunResponseV2, options: RunNoteOptions): RunNote {
     case "ok":
       return okNote(response, options);
     case "compile_error": {
-      const error = response.diagnostics.find((diagnostic) => diagnostic.line > 0 && diagnostic.file !== null) ?? first;
+      const error = firstMistake(response.diagnostics) ?? first;
       const where = positioned(error);
       const context = contextOf(options.files, where.file, where.codeLine);
       const slip = slipRules()?.refusedSlip(response.diagnostics, options.files ?? [], options.start ?? []) ?? null;

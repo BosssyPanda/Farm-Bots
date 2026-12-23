@@ -81,12 +81,30 @@ export interface BetweenLine {
 }
 
 /**
- * PENDING THE OWNER'S YES (24 December 2026): every line lights, not only the lines on which Bossy acts. The first 10 lines in
- * between hold long enough to read the tag; after them the computer races on, so a long Watch grows by a few seconds only.
+ * PENDING THE OWNER'S YES (24 December 2026): every line lights, not only the lines on which Bossy acts. Long enough to read the tag hold
+ * the first 8 lines in between, every line that is new, and the last one; a test that answers differently than the time before (the loop
+ * ends, the if says no) holds a little shorter; every other line races by, so a long Watch grows by about 10 seconds only.
  */
-export const BETWEEN_SLOW_LINES = 10;
+export const BETWEEN_SLOW_LINES = 8;
 export const BETWEEN_BEAT_MS = 900;
+export const BETWEEN_TURN_BEAT_MS = 600;
 export const BETWEEN_FAST_BEAT_MS = 120;
+
+/** How long each line in between stays lit. */
+export function betweenBeats(lines: readonly BetweenLine[]): readonly number[] {
+  const seen = new Set<string>();
+  const answers = new Map<string, string>();
+  return lines.map(({ line, file, tag }, at) => {
+    const place = `${file ?? ""}:${line}`;
+    const answer = /(?:^| is )(true|false)$/.exec(tag ?? "")?.[1];
+    const turned = answer !== undefined && answers.has(place) && answers.get(place) !== answer;
+    if (answer !== undefined) answers.set(place, answer);
+    const isNew = !seen.has(place);
+    seen.add(place);
+    if (at < BETWEEN_SLOW_LINES || isNew || at === lines.length - 1) return BETWEEN_BEAT_MS;
+    return turned ? BETWEEN_TURN_BEAT_MS : BETWEEN_FAST_BEAT_MS;
+  });
+}
 
 /**
  * Lights the lines that follow frame `index` one after another (`onLine` gets the line's place in `lines`), then calls `done`; at
@@ -94,13 +112,14 @@ export const BETWEEN_FAST_BEAT_MS = 120;
  */
 export function walkBetween(lines: readonly BetweenLine[], index: number, onLine: (at: number) => void, done: () => void, schedule: Schedule = timer): () => void {
   let cancel: () => void = () => undefined;
+  const beats = betweenBeats(lines);
   const light = (at: number): void => {
     if (at < 0 || lines[at]?.after !== index) {
       done();
       return;
     }
     onLine(at);
-    cancel = schedule(() => light(at + 1), at < BETWEEN_SLOW_LINES ? BETWEEN_BEAT_MS : BETWEEN_FAST_BEAT_MS);
+    cancel = schedule(() => light(at + 1), beats[at]);
   };
   light(lines.findIndex((entry) => entry.after === index));
   return () => cancel();

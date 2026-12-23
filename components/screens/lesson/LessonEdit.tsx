@@ -237,7 +237,8 @@ export function LessonEdit(props: LessonEditProps): ReactElement {
         readOnly={locked}
         fallback={<CodeLines code={text} marked={markedLine === null ? [] : [markedLine]} hanging={false} fixMarks={fixMarks} />}
         className={CODE_AREA_CLASS}
-        markedLine={markedLine}
+        // No mark while a run is out: a second mistake on the same line brings the paper back to it.
+        markedLine={locked ? null : markedLine}
         fixMarks={fixMarks}
         documentKey={step.id}
         suggest={suggestSource}

@@ -1,0 +1,12 @@
+{
+  "id": "A3.3.2/fill-2",
+  "kind": "fill",
+  "concept": "A3.3.2",
+  "title": "Join With a Filter",
+  "goal": "Show each harvest of more than 20 bushels with its patch name, smallest first. Fill the 2 blanks.",
+  "blanks": [
+    { "accepted": ["JOIN", "INNER JOIN"], "otherwise": "A query that reads 2 tables names the second one after a joining word." },
+    { "accepted": ["id"], "otherwise": "The harvest's patch_id matches one column of patch. It is the column that names each patch." }
+  ],
+  "orderBy": [{ "col": 1, "dir": "asc" }]
+}

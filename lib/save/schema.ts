@@ -50,6 +50,8 @@ import {
   type FarmGroup,
   type FarmTile,
   type NoticesGroup,
+  type ReviewGroup,
+  type ReviewTopic,
   type ObjectiveBests,
   type PlacedItem,
   type Result,
@@ -73,6 +75,7 @@ import {
   MAX_ISLANDS,
   MAX_NOTICES,
   MAX_OBJECTIVES,
+  MAX_REVIEW_TOPICS,
   MAX_SET_REWARDS,
   MAX_SETTINGS,
   MAX_SKINS,
@@ -383,7 +386,37 @@ function readNotices(value: unknown): NoticesGroup {
   };
 }
 
-function readSave(value: unknown): Save {
+/** The practice group: every topic's stage, due day, first step and tries. */
+function readReview(raw: unknown): ReviewGroup {
+  // The first build of the group (no `offered`, no `lessons` on a topic) may be stored already: it loads with the new fields filled.
+  const value =
+    typeof raw === "object" && raw !== null && !Array.isArray(raw)
+      ? {
+          ...raw,
+          offered: (raw as { offered?: unknown }).offered ?? null,
+          topics: Object.fromEntries(Object.entries((raw as { topics?: Record<string, unknown> }).topics ?? {}).map(([code, topic]) => [code, typeof topic === "object" && topic !== null ? { lessons: 0, ...topic } : topic])),
+        }
+      : raw;
+  const g = exact(value, "save.review", ["topics", "learned", "seen", "offered"]);
+  const topics = map(g.topics, "save.review.topics", MAX_REVIEW_TOPICS, CONCEPT_CODE, (entry, path): ReviewTopic => {
+    const t = exact(entry, path, ["stage", "due", "lessons", "step", "tries"]);
+    const stage = int(t.stage, `${path}.stage`, 1);
+    if (stage > 3) {
+      bad(`${path}.stage`, "is not 1, 2 or 3");
+    }
+    return { stage: stage as 1 | 2 | 3, due: dayKey(t.due, `${path}.due`), lessons: int(t.lessons, `${path}.lessons`), step: str(t.step, `${path}.step`, STEP_ID_PATTERN), tries: int(t.tries, `${path}.tries`, 1) };
+  });
+  return {
+    topics,
+    learned: idList(g.learned, "save.review.learned", MAX_REVIEW_TOPICS, CONCEPT_CODE),
+    seen: map(g.seen, "save.review.seen", MAX_REVIEW_TOPICS, CONCEPT_CODE, (entry, path) => dayKey(entry, path)),
+    offered: nullable(g.offered, (entry) => dayKey(entry, "save.review.offered")),
+  };
+}
+
+function readSave(input: unknown): Save {
+  // A save written before practice existed has no `review`: it loads with an empty one.
+  const value = typeof input === "object" && input !== null && !Array.isArray(input) && (input as { review?: unknown }).review === undefined ? { ...input, review: emptyReview() } : input;
   const s = exact(value, "save", [
     "schema",
     "saveId",
@@ -404,6 +437,7 @@ function readSave(value: unknown): Save {
     "cosmetics",
     "album",
     "notices",
+    "review",
   ]);
   if (s.schema !== SAVE_SCHEMA) {
     bad("save.schema", `is not ${SAVE_SCHEMA}`);
@@ -435,6 +469,7 @@ function readSave(value: unknown): Save {
     cosmetics: readCosmetics(s.cosmetics, unlocks.islands.length),
     album: readAlbum(s.album),
     notices: readNotices(s.notices),
+    review: readReview(s.review),
   };
 }
 
@@ -455,11 +490,15 @@ export function emptyTiles(width: number, height: number): ReadonlyArray<FarmTil
   return Array.from({ length: width * height }, () => ({ crop: null, plantedAt: 0, growth: 0, moisture: 0 }));
 }
 
+export function emptyReview(): ReviewGroup {
+  return { topics: {}, learned: [], seen: {}, offered: null };
+}
+
 /**
  * The defaults of every group added in schema 3, for a fresh save and for the 2-to-3 migration. Home Farm is
  * open, the goal is 60, the farm is the 6 x 4 start field, nothing is owned.
  */
-export function defaultGroups(): Pick<Save, "steps" | "xp" | "daily" | "streak" | "coins" | "bests" | "unlocks" | "farm" | "cosmetics" | "album" | "notices"> {
+export function defaultGroups(): Pick<Save, "steps" | "xp" | "daily" | "streak" | "coins" | "bests" | "unlocks" | "farm" | "cosmetics" | "album" | "notices" | "review"> {
   return {
     steps: { records: {}, current: null },
     xp: { total: 0, paid: {} },
@@ -482,6 +521,7 @@ export function defaultGroups(): Pick<Save, "steps" | "xp" | "daily" | "streak" 
     cosmetics: { skins: [], equipped: null, decorations: {}, setRewards: [], placed: [] },
     album: { seen: [], sets: [], badges: [] },
     notices: { shown: [], exportReminderAt: null },
+    review: emptyReview(),
   };
 }
 

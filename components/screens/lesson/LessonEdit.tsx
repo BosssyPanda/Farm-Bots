@@ -10,6 +10,7 @@
  * - Fix: the whole file is theirs, in the same KitEditor as a challenge.
  * The text is the player's part only: the token, the block's lines, or the file.
  */
+import { fixesStanding, useFixStore } from "@/lib/ui/kit/fixState";
 import { useEffect, useRef, type ChangeEvent, type ReactElement, type ReactNode } from "react";
 import { CODE_AREA_CLASS, CodeLines } from "@/components/screens/kit/CodeClipboard";
 import { KIT_COPY } from "@/components/screens/kit/copy";
@@ -190,6 +191,8 @@ function WriteCode({ step, text, onText, locked, markedLine, attention }: Lesson
 export function LessonEdit(props: LessonEditProps): ReactElement {
   const { step, text, onText, locked, markedLine, diagnostics } = props;
   const { region } = requiredServer(step);
+  const shownFix = useFixStore((state) => state.shown);
+  const fixMarks = fixesStanding(shownFix, step.id, step.fileName, text);
   if (region.kind === "all") {
     return (
       <KitEditor
@@ -203,6 +206,7 @@ export function LessonEdit(props: LessonEditProps): ReactElement {
         fallback={<CodeLines code={text} marked={markedLine === null ? [] : [markedLine]} hanging={false} />}
         className={CODE_AREA_CLASS}
         markedLine={markedLine}
+        fixMarks={fixMarks}
         documentKey={step.id}
       />
     );

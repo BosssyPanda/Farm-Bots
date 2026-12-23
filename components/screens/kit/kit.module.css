@@ -1787,3 +1787,22 @@
   :global(html:not([data-motion])) .root:has(.menu-panel) .chip-objective { transition: none; }
 }
 :global(html[data-motion='reduce']) .root:has(.menu-panel) .chip-objective { transition: none; }
+
+/* Autocorrect's note (owner pick "Bossy fixes it", row 1): plain ink on the paper under the code, then the 2 wooden buttons when 2 words fit. */
+.fix-note { padding: 8px 12px 0; }
+.fix-note-empty { display: none; }
+.fix-text { margin: 0; font: 600 calc(14px * var(--ts))/calc(20px * var(--ts)) var(--sans); color: #2B1D14; overflow-wrap: anywhere; }
+.fix-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; }
+.fix-word {
+  cursor: pointer;
+  min-height: 40px;
+  padding: 6px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: #95623A;
+  box-shadow: 0 3px 0 #6B4528;
+  color: #FAF4E6;
+  font: 600 calc(16px * var(--ts))/1.2 var(--display, var(--sans));
+}
+.fix-word:hover { background: #8D5C36; }
+.fix-word:focus-visible { outline: 3px solid #D9961F; outline-offset: 2px; }

@@ -129,7 +129,7 @@ export type RunChange =
       readonly solutionJustUnlocked: boolean;
     };
 
-export type IgnoredReason = "island-locked" | "not-run-mode" | "malformed-response" | "status-not-ok" | "no-verdict" | "objective-mismatch" | "unknown-objective";
+export type IgnoredReason = "island-locked" | "not-run-mode" | "malformed-response" | "status-not-ok" | "no-verdict" | "objective-mismatch" | "unknown-objective" | "asked";
 
 export interface ApplyRunResult {
   /** The same object as the input when the run was ignored. */
@@ -394,6 +394,10 @@ function applyNotStarted(save: Save, registry: ConceptRegistry, objectiveId: str
   const ignored = (reason: IgnoredReason): ApplyRunResult => ({ save, change: { kind: "ignored", reason } });
   if (response.objectiveId !== objectiveId) {
     return ignored("objective-mismatch");
+  }
+  // Autocorrect asked which of 2 words was meant and ran nothing: not a wrong run and not a typo run.
+  if (response.ask !== undefined) {
+    return ignored("asked");
   }
   if (registry.conceptsOf.get(objectiveId) === undefined) {
     return ignored("unknown-objective");

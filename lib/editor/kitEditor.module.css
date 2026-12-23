@@ -56,3 +56,25 @@
 .typeInput::selection {
   background: rgba(217, 150, 31, 0.35);
 }
+
+/* Autocorrect (owner pick "Bossy fixes it", row 1 of the picture): the repaired word on #FFD27A, its line with a yellow bar and a
+   bold number in ink. Gone with the first key press. Dark ink on #FFD27A is 12:1. */
+.fixedMargin::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 1px;
+  bottom: 2px;
+  width: 4px;
+  background: #E8A33D;
+}
+
+.fixedNumber {
+  color: #2B1D14 !important;
+  font-weight: 700;
+}
+
+.fixedWord {
+  background: #FFD27A;
+  border-radius: 3px;
+}

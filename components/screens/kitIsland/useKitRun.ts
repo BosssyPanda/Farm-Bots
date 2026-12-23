@@ -12,7 +12,9 @@ import { usePublishWrongTiles } from "@/components/screens/useWorldInsets";
 import { judgedTheCode, runNote, sameCodeNote, type ShowMeProgress } from "@/lib/client/runNote";
 import type { PlaybackSnapshot } from "@/lib/sim/playbackController";
 import { selectFrameCount, selectFrameIndex, useCropsThisRun, usePlaybackPage, usePlaybackStore, useRunPhase } from "@/lib/stores/playback";
-import { selectEditorFiles, selectSessionPhase, sourceFiles, useSessionStore } from "@/lib/stores/session";
+import { selectEditorFiles, selectSessionPhase, setEditorFile, sourceFiles, useSessionStore } from "@/lib/stores/session";
+import type { FixNoteProps } from "@/components/screens/kit/FixNote";
+import { askStanding, clearFix, fixSentences, showAsk, showFixes, useFixStore, withWord } from "@/lib/ui/kit/fixState";
 import { wrongTilesShown } from "@/lib/ui/wrongTilesShown";
 import { buildKitViewModel, type KitIsland, type KitObjectiveSource, type KitViewModel } from "@/lib/ui/kit/viewModel";
 import { pageLoop, usePageRunState } from "@/lib/ui/loop";
@@ -39,6 +41,14 @@ export interface KitRun {
   readonly run: () => void;
   /** Close and Escape on the results sheet. */
   readonly closeResults: () => void;
+  /** Autocorrect's words under the code: the repairs, or the question with its 2 words. */
+  readonly fix: { readonly lines: readonly string[]; readonly ask: FixNoteProps["ask"]; readonly pick: (word: string) => void };
+}
+
+/** The run's files with autocorrect's repaired text put in: what the screen holds after a repair, and what "the same code" compares. */
+function withRepaired(files: ReadonlyArray<{ readonly name: string; readonly content: string }>, repaired: ReadonlyArray<{ readonly name: string; readonly content: string }> | undefined): ReadonlyArray<{ readonly name: string; readonly content: string }> {
+  if (repaired === undefined) return files;
+  return files.map((file) => repaired.find((fixed) => fixed.name === file.name) ?? file);
 }
 
 /** The replay clock stopped by itself on the last frame (a player's pause or seek is not the end). */
@@ -120,12 +130,10 @@ export function useKitRun(island: KitIsland, objective: KitObjectiveSource): Kit
   const hasAnswer = useAnswer(objective.id) !== null;
   const gate = saveGate(save);
   const record = gate.kind === "ready" ? gate.save.progress.objectives[objective.id] : undefined;
-  const showMe: ShowMeProgress = {
-    hintsClosed: ladder.open < objective.hints.length,
-    answerReady: hasAnswer,
-    notRightRuns: record?.notRightRuns ?? 0,
-    unlocked: record?.solutionUnlocked === true && record.status !== "passed",
-  };
+  const hintsClosed = ladder.open < objective.hints.length;
+  const notRightRuns = record?.notRightRuns ?? 0;
+  const unlocked = record?.solutionUnlocked === true && record.status !== "passed";
+  const showMe: ShowMeProgress = useMemo(() => ({ hintsClosed, answerReady: hasAnswer, notRightRuns, unlocked }), [hintsClosed, hasAnswer, notRightRuns, unlocked]);
   // The last run that did not pass, by challenge and code (a reply that never judged the code does not count), and the
   // code a Run was refused on because it matched: the note shows until the code changes.
   const lastNotPassed = useRef<{ readonly objectiveId: string; readonly key: string } | null>(null);
@@ -143,15 +151,35 @@ export function useKitRun(island: KitIsland, objective: KitObjectiveSource): Kit
         playback: { frameIndex, frameCount },
         note: (response) => runNote(response, { explainHiddenTests, files: files ?? undefined, showMe }),
       }),
-    [island, objective, controller, sessionPhase, save, runPhase, cropsThisRun, frameIndex, frameCount, explainHiddenTests, files, showMe.hintsClosed, showMe.answerReady, showMe.notRightRuns, showMe.unlocked],
+    [island, objective, controller, sessionPhase, save, runPhase, cropsThisRun, frameIndex, frameCount, explainHiddenTests, files, showMe],
   );
   useEffect(() => {
     if (controller.phase !== "done" || !judgedTheCode(controller.response)) return;
     const { response, submission } = controller;
     if (response.status === "ok" && response.verdict === null) return;
     const cleared = response.status === "ok" && response.verdict !== null && response.verdict.passed;
-    lastNotPassed.current = cleared ? null : { objectiveId: submission.objectiveId, key: JSON.stringify(submission.files) };
+    // After a repair the code that ran is the repaired text: Run on it again is "the same code".
+    lastNotPassed.current = cleared ? null : { objectiveId: submission.objectiveId, key: JSON.stringify(withRepaired(submission.files, response.repaired)) };
   }, [controller]);
+  // Autocorrect (owner pick "Bossy fixes it"): the repaired text goes into the editor (an edit Undo can take back), the changed words are
+  // marked, and the note says so. Two words that fit equally well ask instead and change nothing. Once per reply.
+  const shownFor = useRef<unknown>(null);
+  useEffect(() => {
+    if (controller.phase !== "done" || controller.submission.objectiveId !== objective.id || shownFor.current === controller.response) return;
+    shownFor.current = controller.response;
+    const { response, submission } = controller;
+    if (response.fixes !== undefined && response.repaired !== undefined) {
+      const texts: Record<string, string> = {};
+      for (const file of response.repaired) {
+        setEditorFile(objective.id, file.name, file.content);
+        texts[file.name] = file.content;
+      }
+      showFixes(objective.id, response.fixes, texts);
+    } else if (response.ask !== undefined) {
+      const typed = submission.files.find((file) => file.name === response.ask?.file);
+      if (typed !== undefined) showAsk(objective.id, response.ask, typed.content);
+    }
+  }, [controller, objective.id]);
   const sameCode = repeated !== null && repeated.objectiveId === objective.id && repeated.key === key && controller.phase !== "running";
   const model = useWaitingSigns(useMemo(() => (sameCode ? { ...built, run: sameCodeNote(), markedLine: null } : built), [built, sameCode]));
   useEffect(() => waitForShownRun(() => pageLoop(getKit).finishReplay()), [getKit]);
@@ -162,10 +190,31 @@ export function useKitRun(island: KitIsland, objective: KitObjectiveSource): Kit
       return;
     }
     setRepeated(null);
+    clearFix();
     pageLoop(getKit)
       .run(objective)
       .catch((error: unknown) => setFailure(asError(error)));
   }, [getKit, objective, key, controller.phase]);
+  const shown = useFixStore((state) => state.shown);
+  const standing = files === null ? [] : sourceFiles(files);
+  const fixSay = fixSentences(shown, objective.id, standing);
+  const asked = askStanding(shown, objective.id, standing);
+  // A press puts the word in and runs: not a wrong run, not a typo run (progress.ts leaves an asked reply out).
+  const pick = useCallback(
+    (word: string): void => {
+      if (asked === null) return;
+      const typed = standing.find((file) => file.name === asked.ask.file);
+      if (typed === undefined) return;
+      setEditorFile(objective.id, typed.name, withWord(typed.content, asked.ask, word));
+      clearFix();
+      setRepeated(null);
+      pageLoop(getKit)
+        .run(objective)
+        .catch((error: unknown) => setFailure(asError(error)));
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `asked` and `standing` are rebuilt from the store and the files each render
+    [getKit, objective, shown, files],
+  );
   const closeResults = useCallback((): void => pageLoop(getKit).dismissResult(), [getKit]);
   // The tiles the failed run got wrong go to the world once the replay has ended and the note shows (design.md change 6).
   // They stay while the code is the code that ran: the results card and the hints open and close without taking them off.
@@ -180,5 +229,5 @@ export function useKitRun(island: KitIsland, objective: KitObjectiveSource): Kit
   );
   if (failure !== null) throw failure;
   const passedRun = model.results !== null && controller.phase === "done" ? controller : null;
-  return { model, passedRun, run, closeResults };
+  return { model, passedRun, run, closeResults, fix: { lines: fixSay, ask: asked === null ? null : { text: asked.text, options: asked.ask.options }, pick } };
 }

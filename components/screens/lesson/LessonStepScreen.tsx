@@ -20,6 +20,7 @@ import { FILL_RIGHT_LINE, KIT_COPY, blankLine, islandKicker, blanksNote, ibTag, 
 import { KitScreen } from "@/components/screens/kit/KitScreen";
 import { cardHasTabs, ExplainCardBody } from "@/components/screens/explain/ExplainCardBody";
 import { ExplainSheet } from "@/components/screens/explain/ExplainSheet";
+import { FixNote } from "@/components/screens/kit/FixNote";
 import { GreetingSheet } from "@/components/screens/explain/GreetingSheet";
 import { useSheetFocus } from "@/components/screens/explain/useSheetFocus";
 import type { IslandIntroState } from "@/components/screens/kitIsland/IslandIntro";
@@ -235,6 +236,13 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
   );
   // A compile error opens the tab of the file it is in.
   useErrorTab(step.files, null, null, serverStep.diagnostics, (name) => setChosenTab({ stepId: step.id, name }));
+  // A repair (or a question) sits in the file the player types in: open its tab, as an error opens its own.
+  const fixShown = serverStep.fix.lines.length > 0 || serverStep.fix.ask !== null;
+  const [tabbedFor, setTabbedFor] = useState(false);
+  if (tabbedFor !== fixShown) {
+    setTabbedFor(fixShown);
+    if (fixShown) setChosenTab({ stepId: step.id, name: step.fileName });
+  }
   // The short notes (founder sprint 2026-12-22): they wait while the save is read, and show until the player has done the thing once.
   const records = gate.kind === "ready" ? gate.save.steps.records : null;
   const tilePair = tilePairNoteShown(step, lesson.steps, records) ? KIT_COPY.tilePair : null;
@@ -608,6 +616,7 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
     ) : null,
     foot: (
       <>
+        {server !== null && <FixNote lines={serverStep.fix.lines} ask={serverStep.fix.ask} onPick={serverStep.fix.pick} />}
         <ResultLines lines={lines} reason={reason} />
         {server !== null && !serverStep.solved && (
           <>

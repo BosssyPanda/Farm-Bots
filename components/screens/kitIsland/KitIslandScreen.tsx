@@ -43,6 +43,14 @@ import { useAnswerTone } from "@/components/ui/useAnswerTone";
 import type { RunKitKind } from "@/lib/ui/run/runKit";
 import { useRunKitGetter } from "@/lib/ui/run/runKitContext";
 import { useSaveSnapshot } from "@/lib/ui/saveHooks";
+import type { ResultsExtras } from "@/components/screens/kit/ResultsSheet";
+import { listIslands } from "@/components/world/islands/registry";
+import { MASTERY_XP } from "@/content/economy/params";
+import { chainNeed, isIslandOpen } from "@/lib/game/islands";
+import { levelProgress } from "@/lib/game/level";
+import { closestBar } from "@/lib/ui/kit/closestBar";
+import { getOpenHere } from "@/lib/ui/run/openHere";
+import { useSaveProgress } from "@/lib/ui/saveHooks";
 import { saveGate } from "@/lib/ui/saveStatus";
 import { KIT_COPY } from "@/components/screens/kit/copy";
 import { cardHasTabs, ExplainCardBody } from "@/components/screens/explain/ExplainCardBody";
@@ -50,7 +58,9 @@ import { useSheetFocus } from "@/components/screens/explain/useSheetFocus";
 import { handCardOn, markOwnCardShown, ownCardShown, type ExplainCard } from "@/lib/ui/explainCards";
 import { useExplainCard } from "@/lib/ui/explainCardsContext";
 import { useAnswer } from "@/lib/ui/answersContext";
+import { RecapPaper } from "./RecapPaper";
 import { ShowMeRow } from "./ShowMeRow";
+import { recapShows } from "@/lib/ui/kit/recap";
 import { fixesStanding, useFixStore } from "@/lib/ui/kit/fixState";
 import { FixNote } from "@/components/screens/kit/FixNote";
 import { conceptOf } from "@/lib/ui/kit/lessonChoice";
@@ -309,9 +319,11 @@ interface ScreenParts {
   readonly onLesson: (() => void) | null;
   /** The card over the code, when the challenge's topic has one. */
   readonly over: CardOver | null;
+  /** The results paper's extras: best, row, the closest bar, the gold stamp. */
+  readonly extras: ResultsExtras | null;
 }
 
-function screenProps({ model, run, panels, code, sky, muted, results, onNext, board, ladder, onLesson, over }: ScreenParts): KitScreenProps {
+function screenProps({ model, run, panels, code, sky, muted, results, onNext, board, ladder, onLesson, over, extras }: ScreenParts): KitScreenProps {
   const ticket = model.objective;
   if (ticket === null) throw new Error("the island kit screen has no objective to show");
   const plank = results.celebrating ? CELEBRATION_PLANK : plankOf(model);
@@ -330,6 +342,7 @@ function screenProps({ model, run, panels, code, sky, muted, results, onNext, bo
       open: results.open,
       rows: resultRows(model.results),
       xp: model.results?.xp ?? null,
+      extras,
       next: onNext === null ? null : { label: KIT_ISLAND_COPY.nextChallenge, onNext },
       againDisabled: plank.disabled,
       onAgain: run.run,
@@ -339,6 +352,30 @@ function screenProps({ model, run, panels, code, sky, muted, results, onNext, bo
     veil: null,
     board,
   };
+}
+
+/** The results paper's extras for a passed run: from the run's reward (best, row, mastery) and the save (the closest bar). null before a pass. */
+function useResultsExtras(model: KitViewModel, islandId: string): ResultsExtras | null {
+  const progress = useSaveProgress();
+  const pass = model.results === null ? null : model.results.extras;
+  const masteredTitle = useExplainCard(pass?.mastered[0] ?? "")?.title ?? pass?.mastered[0] ?? null;
+  return useMemo(() => {
+    if (pass === null || model.results === null) return null;
+    let bar = null;
+    if (progress !== null) {
+      const { level, into, needed } = levelProgress(progress.save.xp.total);
+      const order = listIslands();
+      const after = order[order.findIndex((entry) => entry.id === islandId) + 1];
+      const need = getOpenHere().length === 0 && after !== undefined && !isIslandOpen(progress.save, after.id) ? chainNeed(progress.save, progress.registry, after.id) : null;
+      bar = closestBar({ level, into, needed }, need === null || after === undefined ? null : { have: need.have, required: need.required, next: after.name });
+    }
+    return {
+      best: pass.best,
+      rightRow: pass.rightRow,
+      bar,
+      mastered: pass.mastered.map((code, index) => ({ title: index === 0 && masteredTitle !== null ? masteredTitle : code, xp: MASTERY_XP })),
+    };
+  }, [pass, model.results, progress, islandId, masteredTitle]);
 }
 
 export function KitIslandScreen({ island, challenges, challengeParam, kitKind, onBeforeNext = null, lessonFor = null }: KitIslandScreenProps): ReactElement {
@@ -361,6 +398,7 @@ export function KitIslandScreen({ island, challenges, challengeParam, kitKind, o
   useAnswerTone(model.run.kind === "passed" ? "right" : model.run.kind === "not-yet" ? "wrong" : null, model.run.kind, objective.id);
   const open = useResultsDelay(run.passedRun, useMotionPolicy() === "reduce");
   const results: ResultsState = { open, celebrating: model.results !== null && !open };
+  const resultsExtras = useResultsExtras(model, island.id);
   const panels = usePanels();
   // A pass keeps the fold it had while running through the celebration, and while its card is open.
   const fold = useClipboardFold({ busy: model.run.kind === "running" || model.results !== null, root });
@@ -412,19 +450,20 @@ export function KitIslandScreen({ island, challenges, challengeParam, kitKind, o
   const unlocked = gate.kind === "ready" && gate.save.progress.objectives[objective.id]?.solutionUnlocked === true;
   const acting = phase === "waiting" || phase === "replay" || model.run.kind === "running" || results.celebrating || results.open;
   const showMeOpen = answer !== null && unlocked && !passedHere && ladder.open >= objective.hints.length && !acting && !cardOpen;
+  const recapOn = gate.kind === "ready" && !acting && !cardOpen && recapShows(gate.save.progress.objectives[objective.id]);
   const showMe = (): void => {
     if (answer === null) return;
     const result = getKit().viewSolution(objective.id);
     if (!result.ok) throw new Error(`Show me was refused for "${objective.id}": ${result.reason}`);
     for (const file of answer) setEditorFile(objective.id, file.name, file.content);
   };
-  const code = useClipboard(model, editorFiles, panels, fold, stampOf(kitKind), over, <><FixNote lines={run.fix.lines} ask={run.fix.ask} onPick={run.fix.pick} /><ShowMeRow open={showMeOpen} onShow={showMe} /></>);
+  const code = useClipboard(model, editorFiles, panels, fold, stampOf(kitKind), over, <><FixNote lines={run.fix.lines} ask={run.fix.ask} onPick={run.fix.pick} /><ShowMeRow open={showMeOpen} onShow={showMe} />{recapOn && card !== null && <RecapPaper card={card} onFullLesson={() => over?.show()} />}</>);
   const sky = useSky(panels);
   const muted = useSettingsStore(selectMuted);
   const board = useBoard(objective);
   return (
     <div ref={root} data-kit-island={island.id}>
-      <KitScreen {...screenProps({ model, run, panels, code, sky, muted, results, onNext, board, ladder, onLesson: over !== null ? over.show : allSteps, over })} />
+      <KitScreen {...screenProps({ model, run, panels, code, sky, muted, results, onNext, board, ladder, onLesson: over !== null ? over.show : allSteps, over, extras: resultsExtras })} />
     </div>
   );
 }

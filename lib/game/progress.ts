@@ -116,6 +116,9 @@ export type RunChange =
       readonly stepsSkipped: ReadonlyArray<string>;
       /** The personal bests this run set. */
       readonly newBests: ReadonlyArray<BestMetric>;
+      /** The steps (ticks) of this run's visible case, or null when the reply had none; and the best before this run (null when there was none). */
+      readonly ticks: number | null;
+      readonly oldBestTicks: number | null;
       /** True when this pass made the objective's first pass. */
       readonly firstPass: boolean;
     }
@@ -341,6 +344,8 @@ export function applyRun(
       islandsOpened: islands.opened,
       stepsSkipped,
       newBests: bests.metrics,
+      ticks: bests.ticks,
+      oldBestTicks: bests.oldBestTicks,
       firstPass,
     },
   };
@@ -364,11 +369,13 @@ function readMeasures(response: unknown): Readonly<Record<BestMetric, number | n
 const NO_BESTS: ObjectiveBests = { ticks: null, compares: null, swaps: null, probes: null };
 
 /** Records personal bests of a passing run: each metric is its own best, lower is better. */
-function recordBests(save: Save, objectiveId: string, response: unknown, now: number): { readonly save: Save; readonly metrics: ReadonlyArray<BestMetric> } {
+function recordBests(save: Save, objectiveId: string, response: unknown, now: number): { readonly save: Save; readonly metrics: ReadonlyArray<BestMetric>; readonly ticks: number | null; readonly oldBestTicks: number | null } {
   const measures = readMeasures(response);
   const before = Object.prototype.hasOwnProperty.call(save.bests, objectiveId) ? save.bests[objectiveId] : NO_BESTS;
   let after = before;
   const metrics: BestMetric[] = [];
+  const ticks = measures.ticks;
+  const oldBestTicks = before.ticks === null ? null : before.ticks.value;
   for (const metric of BEST_METRICS) {
     const value = measures[metric];
     const held = before[metric];
@@ -378,12 +385,12 @@ function recordBests(save: Save, objectiveId: string, response: unknown, now: nu
     }
   }
   if (metrics.length === 0) {
-    return { save, metrics };
+    return { save, metrics, ticks, oldBestTicks };
   }
   if (before === NO_BESTS && Object.keys(save.bests).length >= MAX_OBJECTIVES) {
-    return { save, metrics: [] };
+    return { save, metrics: [], ticks, oldBestTicks };
   }
-  return { save: { ...save, bests: { ...save.bests, [objectiveId]: after } }, metrics };
+  return { save: { ...save, bests: { ...save.bests, [objectiveId]: after } }, metrics, ticks, oldBestTicks };
 }
 
 /**

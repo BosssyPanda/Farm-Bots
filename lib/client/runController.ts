@@ -77,11 +77,11 @@ function claimsContractV2(text: string): boolean {
 const IDLE: RunControllerState = { phase: "idle" };
 
 /** What a committed pass paid, or null when the change was not a pass (a failure, a crash or an ignored reply). */
-function rewardOf(change: RunChange | null): RunReward | null {
+function rewardOf(change: RunChange | null, rightRow: number): RunReward | null {
   if (change === null || change.kind !== "pass") {
     return null;
   }
-  return { xp: change.xp, levelUp: change.levelUp, firstPass: change.firstPass };
+  return { xp: change.xp, levelUp: change.levelUp, firstPass: change.firstPass, ticks: change.ticks, oldBestTicks: change.oldBestTicks, mastered: change.newlyMastered, rightRow };
 }
 
 export function createRunController(deps: RunControllerOptions): RunController {
@@ -94,6 +94,8 @@ export function createRunController(deps: RunControllerOptions): RunController {
     });
   const listeners = new Set<(state: RunControllerState) => void>();
   let state: RunControllerState = IDLE;
+  /** Passes since the last counted run that was not right, this session. */
+  let rightRow = 0;
   /** The run in flight: its abort handle and the settle function of its `ended` promise. */
   let flight: { readonly abort: AbortController; readonly settle: (end: RunEnd) => void } | null = null;
 
@@ -189,8 +191,10 @@ export function createRunController(deps: RunControllerOptions): RunController {
       } catch (error) {
         onError(error);
       }
+      if (applied.change?.kind === "pass") rightRow += 1;
+      else if (applied.change?.kind === "fail" && applied.change.counted) rightRow = 0;
       flight = null;
-      const done: RunDone = { phase: "done", submission, response, saveCommitted, reward: saveCommitted ? rewardOf(applied.change) : null };
+      const done: RunDone = { phase: "done", submission, response, saveCommitted, reward: saveCommitted ? rewardOf(applied.change, rightRow) : null };
       setState(done);
       settle({ kind: "done", state: done });
     })();

@@ -29,6 +29,7 @@ export function IslandPanelsFromSave({ name, goal, concepts }: IslandPanelsFromS
   const rows: readonly ConceptRow[] = concepts.map((concept) => ({
     ...concept,
     status: progress === null ? null : conceptStatus(progress.save, progress.registry, concept.code),
+    credits: progress === null ? null : (progress.save.progress.concepts[concept.code]?.credits ?? 0),
   }));
   const codes = concepts.map((concept) => concept.code);
   const done = progress === null ? null : islandCounts(progress.save, progress.registry, codes).done;

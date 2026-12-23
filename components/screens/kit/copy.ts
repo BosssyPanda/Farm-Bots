@@ -35,6 +35,19 @@ export const KIT_COPY = {
   // SAMPLE: results
   resultsTitle: "Challenge passed",
   runAgain: "Run again",
+  /** The recap after 3 wrong runs: the title is the founder's tick wording ("a short reminder of the lesson"), the button the approved "Full lesson" tab name. */
+  recapTitle: "A quick look back",
+  fullLesson: "Full lesson",
+  /** APPROVED (founder, 23 Dec 2026, "On the paper", picks/results.jpg look 1): the words of the results paper's extras. */
+  fewestSteps: "Fewest steps",
+  newBest: "New best",
+  oldBest: (steps: number): string => `Old best was ${steps}.`,
+  rightInRow: (n: number): string => `${n} right in a row`,
+  fewerThan: (steps: number): string => `Fewer than ${steps}? Run again anytime.`,
+  barLevel: (xp: number, level: number): string => `${xp} XP to level ${level}`,
+  barIsland: (more: number, island: string): string => `${more} more to open ${island}`,
+  /** PROPOSAL (not founder-approved yet): the gold stamp. */
+  masteredStamp: (topic: string): string => `Mastered: ${topic}`,
   close: "Close",
   // SAMPLE: bottom left
   tour: "Tour",

@@ -29,7 +29,20 @@ export interface ResultsNext {
   readonly onNext: () => void;
 }
 
+/** The extras under the rows (founder pick "On the paper"): all optional, none ever pays XP. */
+export interface ResultsExtras {
+  /** The fewest steps Bossy ever needed here; `newBest` when this run beat the old best, `oldBest` the one it beat. */
+  readonly best: { readonly steps: number; readonly newBest: boolean; readonly oldBest: number | null } | null;
+  /** Right answers in a row, this one included; stars show from 2. */
+  readonly rightRow: number;
+  /** The 1 bar for what is closest: its fill (0 to 1) and its words. */
+  readonly bar: { readonly fraction: number; readonly text: string } | null;
+  /** The gold stamp: the topics this pass mastered, and the XP each paid. */
+  readonly mastered: ReadonlyArray<{ readonly title: string; readonly xp: number }>;
+}
+
 export interface ResultsSheetProps {
+  readonly extras?: ResultsExtras | null;
   readonly open: boolean;
   /** May be empty. */
   readonly rows: readonly ResultRow[];
@@ -106,7 +119,7 @@ function useReveal(open: boolean, rowCount: number, hasXp: boolean, reduced: boo
 }
 
 /** The signed-off work sheet on a clipboard, with the green "CHALLENGE PASSED" stamp. */
-export function ResultsSheet({ open, rows, xp, next = null, againDisabled = false, reduced = false, onAgain, onClose }: ResultsSheetProps): ReactElement {
+export function ResultsSheet({ open, rows, xp, extras = null, next = null, againDisabled = false, reduced = false, onAgain, onClose }: ResultsSheetProps): ReactElement {
   const titleId = useId();
   const noMotion = useKitReduced(reduced);
   const gain = xp ?? 0;
@@ -121,6 +134,12 @@ export function ResultsSheet({ open, rows, xp, next = null, againDisabled = fals
   return (
     <section className={cx(s.results, s.glass, open && s["is-in"])} role="dialog" aria-modal="false" aria-labelledby={titleId} inert={!open} data-kit-part="results">
       <h2 className={s["results-title"]} id={titleId}>{KIT_COPY.resultsTitle}</h2>
+      {extras !== null && extras.mastered.map((topic) => (
+        <p key={topic.title} className={s["gold-stamp"]} data-kit-part="mastered">
+          <span className={s["gold-title"]}>{KIT_COPY.masteredStamp(topic.title)}</span>
+          <span className={s["gold-xp"]}>{xpGain(topic.xp)}</span>
+        </p>
+      ))}
       <ul className={s["results-rows"]}>
         {rows.map((row, index) => (
           <li key={row.label} className={cx(s["results-row"], index < revealed.rows && s["is-in"])}>
@@ -129,6 +148,32 @@ export function ResultsSheet({ open, rows, xp, next = null, againDisabled = fals
           </li>
         ))}
       </ul>
+      {extras !== null && extras.best !== null && (
+        <div className={cx(s["best-row"], revealed.rows >= rows.length && s["is-in"])} data-kit-part="best">
+          <p className={s["best-line"]}>
+            <span className={s["row-label"]}>{KIT_COPY.fewestSteps}</span>
+            <span className={s["best-value"]}>
+              {extras.best.newBest && <span className={s["best-tag"]}>{KIT_COPY.newBest}</span>}
+              {extras.best.steps}
+            </span>
+          </p>
+          {extras.best.newBest && extras.best.oldBest !== null && <p className={s["best-old"]}>{KIT_COPY.oldBest(extras.best.oldBest)}</p>}
+        </div>
+      )}
+      {extras !== null && extras.rightRow >= 2 && (
+        <p className={s["stars-row"]} data-kit-part="stars">
+          <span aria-hidden="true" className={s.stars}>
+            {Array.from({ length: Math.min(5, extras.rightRow) }, (_, i) => <StarIcon key={i} />)}
+          </span>
+          <span>{KIT_COPY.rightInRow(extras.rightRow)}</span>
+        </p>
+      )}
+      {extras !== null && extras.bar !== null && (
+        <div className={s["close-bar"]} data-kit-part="closest">
+          <div className={s["close-track"]} aria-hidden="true"><i style={{ width: `${Math.round(Math.min(1, Math.max(0, extras.bar.fraction)) * 100)}%` }} /></div>
+          <p className={s["close-text"]}>{extras.bar.text}</p>
+        </div>
+      )}
       <p ref={chip} className={cx(s["results-xp"], revealed.xp && s["is-in"])} hidden={gain === 0}>
         <StarIcon />
         <span>{xpGain(gain)}</span>
@@ -138,6 +183,7 @@ export function ResultsSheet({ open, rows, xp, next = null, againDisabled = fals
         <button type="button" className={s[next === null ? "big-btn" : "quiet-btn"]} aria-disabled={againDisabled} onClick={() => !againDisabled && onAgain()}>{KIT_COPY.runAgain}</button>
         <button type="button" className={s["quiet-btn"]} onClick={onClose}>{KIT_COPY.close}</button>
       </div>
+      {extras !== null && extras.best !== null && <p className={s["again-note"]}>{KIT_COPY.fewerThan(extras.best.steps)}</p>}
     </section>
   );
 }

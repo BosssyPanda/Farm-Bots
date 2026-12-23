@@ -67,11 +67,11 @@ describe("the pass sheet's XP chip comes from what the pass paid (RunDone.reward
   const base = realDone("firstSproutReference");
 
   it("is the reward's XP when the pass paid some", () => {
-    expect(runResults({ ...base, reward: { xp: 60, levelUp: null, firstPass: true } }, objective).xp).toBe(60);
+    expect(runResults({ ...base, reward: { xp: 60, levelUp: null, firstPass: true, ticks: 1, oldBestTicks: null, mastered: [], rightRow: 1 } }, objective).xp).toBe(60);
   });
 
   it("is none on a repeat pass that paid nothing, and none without a reward (the FIXTURE kit, a refused save)", () => {
-    expect(runResults({ ...base, reward: { xp: 0, levelUp: null, firstPass: false } }, objective).xp).toBeNull();
+    expect(runResults({ ...base, reward: { xp: 0, levelUp: null, firstPass: false, ticks: 1, oldBestTicks: 1, mastered: [], rightRow: 1 } }, objective).xp).toBeNull();
     expect(runResults({ ...base, reward: null }, objective).xp).toBeNull();
   });
 });

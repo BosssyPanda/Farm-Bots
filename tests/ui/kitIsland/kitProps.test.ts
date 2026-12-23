@@ -53,6 +53,7 @@ describe("kitProps: the island kit screen's pieces from the view model", () => {
       ],
       call: null,
       xp: null,
+      extras: { best: null, rightRow: 0, mastered: [] },
     });
     expect(rows).toEqual([
       { label: KIT_ISLAND_COPY.hiddenTests, value: "12 of 12" },

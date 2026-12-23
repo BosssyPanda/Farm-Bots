@@ -24,6 +24,8 @@ export interface ConceptRow {
   readonly title: string;
   /** null while the save is not read or would not load. */
   readonly status: ConceptStatus | null;
+  /** Clean passes counted toward the gold stamp (3 earn it); null while the save is not read. */
+  readonly credits?: number | null;
 }
 
 const PANEL_ID = "fb-concepts";
@@ -50,6 +52,11 @@ function ConceptList({ rows }: { readonly rows: readonly ConceptRow[] }): ReactE
           </span>
           <span data-status={row.status ?? undefined} className="shrink-0 pt-0.5 font-ui text-ui-xs text-muted">
             {row.status === null ? null : ISLAND_COPY.status[row.status]}
+            {row.status === "mastered" ? (
+              <span data-gold-stamp="" className="ml-1 inline-block rounded-full border border-[#7A5410] bg-[#E0A526] px-1.5 text-[#4A3008]">{ISLAND_COPY.goldStamp}</span>
+            ) : row.credits ? (
+              <span data-credit-marks="" aria-label={ISLAND_COPY.creditMarks(Math.min(row.credits, 2))} className="ml-1">{"●".repeat(Math.min(row.credits, 2))}{"○".repeat(3 - Math.min(row.credits, 2))}</span>
+            ) : null}
           </span>
         </li>
       ))}

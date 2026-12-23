@@ -1,0 +1,26 @@
+/* The suggestion list (lib/editor/kitSuggest.ts): Monaco's own list in the kit's paper and wood. Monaco puts it in a container
+   outside the clipboard (fixedOverflowWidgets), so these rules are global (a plain file: a CSS module takes no selector without a class of its own) and reach only the editor's list. Names are in the
+   code font (the row's own), the line of help is in Fredoka. At most 6 rows. */
+.monaco-editor .suggest-widget {
+  width: min(460px, calc(100vw - 48px)) !important;
+  border: 3px solid #2B1D14 !important;
+  border-radius: 6px !important;
+  background: #FFF3C4 !important;
+  box-shadow: 0 4px 0 #2B1D14 !important;
+  color: #2B1D14 !important;
+}
+.monaco-editor .suggest-widget .monaco-list .monaco-list-row { border-radius: 3px; color: #2B1D14; }
+.monaco-editor .suggest-widget .monaco-list .monaco-list-row.focused { background: #FFD27A !important; color: #2B1D14 !important; }
+.monaco-editor .suggest-widget .monaco-list .monaco-list-row .monaco-icon-label-container .label-name,
+.monaco-editor .suggest-widget .monaco-list .monaco-list-row .monaco-icon-label-container .label-name .highlight { color: #2B1D14 !important; font-weight: 700; }
+.monaco-editor .suggest-widget .monaco-list .monaco-list-row .monaco-icon-label-container .label-name .highlight { color: #B4401F !important; }
+.monaco-editor .suggest-widget .monaco-list .monaco-list-row .suggest-icon { display: none; }
+.monaco-editor .suggest-widget .monaco-list .monaco-list-row .signature-label,
+.monaco-editor .suggest-widget .monaco-list .monaco-list-row .details-label {
+  font-family: var(--font-fredoka), 'Fredoka', ui-rounded, 'Arial Rounded MT Bold', system-ui, sans-serif;
+  font-weight: 600;
+  opacity: 1;
+  color: #6B5A4A;
+}
+.monaco-editor .suggest-widget .monaco-list .monaco-list-row.focused .details-label { color: #2B1D14; }
+.monaco-editor .suggest-widget .message { display: none; }

@@ -4,7 +4,7 @@
   "concept": "B2.5.1",
   "title": "How Many Lines Now?",
   "wrapper": "none",
-  "goal": "The file log.txt holds 2 lines. The farm calls record with 9. A FileWriter writes to a file. With true as 2nd value it adds at the end. Without true the file starts again.",
+  "goal": "The file log.txt holds 2 lines. The farm calls record with 9. A FileWriter writes to a file. With true as 2nd value it adds at the end. Without true it starts again.",
   "field": {
     "width": 5,
     "height": 1,

@@ -1873,7 +1873,10 @@
 @keyframes gold-shimmer { to { transform: translateX(120%); } }
 :global(html[data-motion='reduce']) .gold-stamp, .reduce .gold-stamp { animation: none; }
 :global(html[data-motion='reduce']) .gold-stamp::after, .reduce .gold-stamp::after { display: none; }
-@media (prefers-reduced-motion: reduce) { :global(html:not([data-motion])) .gold-stamp { animation: none; } :global(html:not([data-motion])) .gold-stamp::after { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  :global(html:not([data-motion])) .gold-stamp { animation: none; }
+  :global(html:not([data-motion])) .gold-stamp::after { display: none; }
+}
 
 /* ---- the recap after 3 wrong runs: a small paper under the note ---- */
 .recap { margin: 8px 0 0; padding: 8px 12px 10px; background: #FAF4E6; border: 2px solid #2B1D14; border-radius: 4px; color: #2B1D14; box-shadow: 0 3px 0 #2B1D14; animation: recap-in 360ms var(--out, ease-out) both; }
@@ -1884,7 +1887,9 @@
 .recap-full { padding: 0 12px; }
 @keyframes recap-in { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
 :global(html[data-motion='reduce']) .recap, .reduce .recap { animation: none; }
-@media (prefers-reduced-motion: reduce) { :global(html:not([data-motion])) .recap { animation: none; } }
+@media (prefers-reduced-motion: reduce) {
+  :global(html:not([data-motion])) .recap { animation: none; }
+}
 
 /* The results paper with its extras is taller: on a short window it sits lower so it never covers the signs on top. */
 @media (max-height: 840px) { .results { bottom: 20px; padding-top: 22px; padding-bottom: 14px; } }

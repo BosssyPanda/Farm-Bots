@@ -227,10 +227,56 @@ describe("failed runs, recaps and the worked solution", () => {
   });
 });
 
+describe("Show me opens on the 2nd not-right run, typos included (founder, 23 Dec 2026)", () => {
+  const typo = (save: Save, objective: string, status: "compile_error" | "gate_error", code: string): ReturnType<typeof applyRun> =>
+    applyRun(save, registry, request(objective, code), response(objective, { passed: false, hash: 7, seed: 7, status }), NOW, 0);
+
+  it.each(["compile_error", "gate_error"] as const)("2 runs that end in %s open it, and change nothing else", (status) => {
+    const first = typo(empty(), "name-scan", status, "a");
+    expect(first.change).toMatchObject({ kind: "fail", counted: false, solutionJustUnlocked: false });
+    expect(first.save.progress.objectives["name-scan"]).toMatchObject({ failedRuns: 0, notRightRuns: 1, solutionUnlocked: false, lastRunHash: null });
+    const second = typo(first.save, "name-scan", status, "b");
+    expect(second.change).toMatchObject({ kind: "fail", counted: false, solutionJustUnlocked: true });
+    expect(second.save.progress.objectives["name-scan"]).toMatchObject({ failedRuns: 0, notRightRuns: 2, solutionUnlocked: true });
+    expect(second.save.progress.concepts["B2.1.2"]).toBeUndefined();
+    expect(second.save.code).toEqual(empty().code);
+    expect(viewSolution(second.save, registry, "name-scan", NOW).ok).toBe(true);
+  });
+
+  const crashOf = (save: Save, n: number) =>
+    applyRun(save, registry, request("name-scan", `crash${n}`), { ...response("name-scan", { passed: false, hash: 0, seed: 0 }), status: "runtime_error", verdict: null, run: { frames: [] } as never }, NOW, 0);
+
+  it("a typo and a wrong result together open it, in either order", () => {
+    const wrongThenTypo = typo(run(empty(), "name-scan", { passed: false, hash: 1, seed: 1 }).save, "name-scan", "compile_error", "z");
+    expect(wrongThenTypo.save.progress.objectives["name-scan"]).toMatchObject({ failedRuns: 1, notRightRuns: 2, solutionUnlocked: true });
+    const typoThenCrash = crashOf(typo(empty(), "name-scan", "gate_error", "y").save, 5);
+    expect(typoThenCrash.save.progress.objectives["name-scan"]).toMatchObject({ failedRuns: 1, notRightRuns: 2, solutionUnlocked: true });
+  });
+
+  it("1 typo alone does not open it", () => {
+    expect(typo(empty(), "name-scan", "compile_error", "a").save.progress.objectives["name-scan"].solutionUnlocked).toBe(false);
+  });
+
+  it("never counts our own faults: infra_error, runner_busy, quota_exhausted, objective_locked, a time limit without a run", () => {
+    let save = empty();
+    for (const status of ["infra_error", "runner_busy", "quota_exhausted", "objective_locked"] as const) {
+      const result = applyRun(save, registry, request("name-scan", "q"), response("name-scan", { passed: false, hash: 8, seed: 8, status }), NOW, 0);
+      expect(result.change).toMatchObject({ kind: "ignored" });
+      save = result.save;
+    }
+    const noRun = applyRun(save, registry, request("name-scan", "q"), { ...response("name-scan", { passed: false, hash: 0, seed: 0 }), status: "time_limit", verdict: null, run: null }, NOW, 0);
+    expect(noRun.save).toBe(save);
+    expect(save.progress.objectives["name-scan"]).toBeUndefined();
+  });
+
+  it("a typo reply for another objective, or on a locked island, is ignored", () => {
+    const wrong = applyRun(empty(), registry, request("name-scan", "q"), response("first-sprout", { passed: false, hash: 8, seed: 8, status: "compile_error" }), NOW, 0);
+    expect(wrong.change).toMatchObject({ kind: "ignored", reason: "objective-mismatch" });
+  });
+});
+
 describe("what never changes the save (bug C15)", () => {
   const statuses: ReadonlyArray<RunStatus> = [
-    "compile_error",
-    "gate_error",
     "objective_locked",
     "infra_error",
     "runner_busy",
@@ -330,6 +376,7 @@ describe("crashes and endless loops (user ruling 2026-12-12)", () => {
     const progress = copy.progress as unknown as { objectives: Record<string, Record<string, unknown>>; concepts: Record<string, Record<string, unknown>> };
     const objective = progress.objectives[objectiveId];
     delete objective.failedRuns;
+    delete objective.notRightRuns;
     delete objective.solutionUnlocked;
     delete objective.lastRunHash;
     for (const concept of registry.conceptsOf.get(objectiveId) ?? []) {

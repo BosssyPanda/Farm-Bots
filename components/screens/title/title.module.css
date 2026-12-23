@@ -24,6 +24,33 @@
   object-position: 50% 50%;
 }
 
+/* The picture without the name is the first picture while the letters are going to fall: only on a wide window with full motion
+   (the OS setting, or the game's own override that the pre-paint script puts on <html>), and only until the screen says "off"
+   (reduced motion, a late 3D scene, a second visit, a failed scene). Otherwise the picture with the name shows, as before. */
+.bare {
+  display: none;
+}
+
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  :global(html:not([data-motion='reduce'])) .stage[data-drop='auto'] .bare {
+    display: contents;
+  }
+
+  :global(html:not([data-motion='reduce'])) .stage[data-drop='auto'] .named {
+    visibility: hidden;
+  }
+}
+
+@media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
+  :global(html[data-motion='full']) .stage[data-drop='auto'] .bare {
+    display: contents;
+  }
+
+  :global(html[data-motion='full']) .stage[data-drop='auto'] .named {
+    visibility: hidden;
+  }
+}
+
 .canvas {
   opacity: 0;
   transition: opacity 600ms ease-out;

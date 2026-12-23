@@ -12,6 +12,7 @@ import {
   type RunResponseV2,
   type RuntimeError,
 } from "@/lib/runner/contract";
+import { SOLUTION_UNLOCK_FAILS } from "@/lib/save/types";
 
 export type NotYetReason =
   | "checks-failed"
@@ -65,6 +66,51 @@ export interface RunNoteOptions {
   readonly explainHiddenTests?: boolean;
   /** The files that were sent. Without them every compile mistake gets the general line. */
   readonly files?: readonly NoteFile[];
+  /** A challenge's help state at this moment: with it, a note for a run that was not right ends with what to do next (SHOW_ME_LINES). */
+  readonly showMe?: ShowMeProgress;
+}
+
+/**
+ * APPROVED words (founder, 23 Dec 2026, "All OK"; approved-but-missing.html part 2): what to do next after a run that was not right,
+ * in a challenge. Exactly one is true for the player at that moment; {@link showMeLine} picks it.
+ */
+export const SHOW_ME_LINES = {
+  hintLeft: "Next: change a line and press Run. Stuck? Open a hint.",
+  oneMore: "Next: change a line and press Run. After 1 more wrong run, the Show me button opens.",
+  open: "Next: change a line and press Run, or press Show me: it writes the answer into your code.",
+} as const;
+
+/** What the player's help state is: read live by the screen, so the line stays true when a hint is opened. */
+export interface ShowMeProgress {
+  /** A hint of this challenge is still closed. */
+  readonly hintsClosed: boolean;
+  /** The challenge has a worked answer to show (Show me writes it into the code). */
+  readonly answerReady: boolean;
+  /** The objective's not-right runs so far (a typo counts), as the save has them. */
+  readonly notRightRuns: number;
+  /** Show me is open now: all hints open, the save unlocked the answer, the challenge is not passed. */
+  readonly unlocked: boolean;
+}
+
+/**
+ * The line that is true for this player now, or null when none of the 3 is (no worked answer, or 2 or more wrong runs still to go
+ * cannot happen after a run, but nothing untrue is said if it does).
+ */
+export function showMeLine(progress: ShowMeProgress): string | null {
+  if (progress.hintsClosed) return SHOW_ME_LINES.hintLeft;
+  if (!progress.answerReady) return null;
+  if (progress.unlocked) return SHOW_ME_LINES.open;
+  return progress.notRightRuns === SOLUTION_UNLOCK_FAILS - 1 ? SHOW_ME_LINES.oneMore : null;
+}
+
+/** The reasons of a run that judged the player's code and was not right: only these get the Show me line. */
+const OWN_FAILURE_REASONS: ReadonlySet<NotYetReason> = new Set<NotYetReason>(["checks-failed", "structure-check", "compile-error", "not-allowed", "crash", "out-of-moves", "time-limit", "memory-limit"]);
+
+/** `line` followed by the Show me line, one sentence after the other. */
+export function withShowMeLine(line: string, progress: ShowMeProgress): string {
+  const extra = showMeLine(progress);
+  if (extra === null) return line;
+  return /[.!?]$/.test(line) ? `${line} ${extra}` : `${line}. ${extra}`;
 }
 
 /**
@@ -424,6 +470,12 @@ function lockedSentence(files: readonly NoteFile[] | undefined, file: string | n
 }
 
 export function runNote(response: RunResponseV2, options: RunNoteOptions = {}): RunNote {
+  const note = noteOf(response, options);
+  if (options.showMe === undefined || note.kind !== "not-yet" || !OWN_FAILURE_REASONS.has(note.reason)) return note;
+  return { ...note, line: withShowMeLine(note.line, options.showMe) };
+}
+
+function noteOf(response: RunResponseV2, options: RunNoteOptions): RunNote {
   const status = response.status;
   const first = response.diagnostics[0];
   switch (status) {

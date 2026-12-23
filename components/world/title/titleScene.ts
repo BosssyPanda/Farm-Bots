@@ -47,9 +47,16 @@ const MAX_STEP_SECONDS = 0.05;
 const KEY = Object.freeze({ azimuth: -50, elevation: 20, box: 62, near: 10, far: 300, distance: 130 });
 /** The world's own warm-up before the first picture, in fixed steps, so the still and the live scene start from one state. */
 const WARM_UP = Object.freeze({ ticks: 90, dt: 1 / 30, from: 25 });
-/** Seconds after the first live frame when Bossy starts to drop in, and how long he takes. */
+/** Seconds after the first live frame when Bossy starts to drop in, and how long he takes (standing name; with the fall he comes later, as in the picked film). */
 const DROP_AT = 1.1;
 const DROP_SECONDS = 1.3;
+const FALL_DROP_AT = 0.9;
+const FALL_DROP_SECONDS = 1.2;
+/** The fall of the 12 letters (owner's pick "Drop"): letter k starts at LETTER_START + k * LETTER_GAP, falls LETTER_FALL seconds from LETTER_HEIGHT m up, then squashes and settles. */
+const LETTER_START = 0.15;
+const LETTER_GAP = 0.09;
+const LETTER_FALL = 0.42;
+const LETTER_HEIGHT = 26;
 const LETTER_ROW_Y = 21;
 const LETTER_Z = -22;
 const LETTER_AZIMUTH = -4 * DEG;
@@ -63,6 +70,8 @@ export interface TitleSceneOptions {
   readonly canvas: HTMLCanvasElement;
   /** The still picture on show: its width over its height (read each time the window changes). */
   readonly stillAspect: () => number;
+  /** The 12 letters fall in once from the first live frame (false: the name stands from the start). */
+  readonly drop: boolean;
   /** The flight has ended: the screen opens the game now. */
   readonly onFlightEnd: () => void;
   /** The scene stopped working (a lost context); the still picture stays. */
@@ -114,7 +123,9 @@ async function buildPayload(): Promise<IslandPayload> {
 }
 
 export async function mountTitleScene(options: TitleSceneOptions): Promise<TitleScene> {
-  const { canvas } = options;
+  const { canvas, drop } = options;
+  const dropAt = drop ? FALL_DROP_AT : DROP_AT;
+  const dropSeconds = drop ? FALL_DROP_SECONDS : DROP_SECONDS;
   const [payload, worldModule] = await Promise.all([buildPayload(), import("@/components/world/islands/home-farm/blockyWorld")]);
 
   const renderer = new WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance", stencil: false });
@@ -256,7 +267,7 @@ export async function mountTitleScene(options: TitleSceneOptions): Promise<Title
 
   // ---- the order of the show ----
   const lastTop = worldOf(new Vector3(lastLetter.x, lastLetter.y + lastLetter.topM, 0));
-  const landAt = DROP_AT + DROP_SECONDS;
+  const landAt = dropAt + dropSeconds;
   // Bossy waits out of the picture, above the T, then drops in onto it.
   const from = { x: lastTop.x - 2, z: lastTop.z + 4, h: 22 };
   bossy.root.scale.setScalar(BOSSY_SCALE);
@@ -322,16 +333,45 @@ export async function mountTitleScene(options: TitleSceneOptions): Promise<Title
   // ---- one step of the show ----
   const state = { t: 0, flightStart: -1, landed: false, ended: false };
 
+  const landedLetter: boolean[] = letters.map(() => false);
+  /** How far up (m), how squashed (1 = rest) and whether it is there yet, for letter k at time t. Without the fall every letter stands at rest. */
+  function letterPose(k: number, t: number): { dy: number; sy: number; vis: boolean } {
+    if (!drop) return { dy: 0, sy: 1, vis: true };
+    const a = t - (LETTER_START + k * LETTER_GAP);
+    if (a < 0) return { dy: 0, sy: 1, vis: false };
+    if (a < LETTER_FALL) {
+      const u = a / LETTER_FALL;
+      return { dy: LETTER_HEIGHT * (1 - u * u), sy: 1 + 0.12 * (1 - u), vis: true };
+    }
+    const since = a - LETTER_FALL;
+    return { dy: 0, sy: 1 - 0.3 * Math.exp(-7 * since) * Math.cos(15 * since), vis: true };
+  }
+
   function animate(): void {
     const { t } = state;
+    if (drop) {
+      letters.forEach((letter, k) => {
+        const pose = letterPose(k, t);
+        letter.group.visible = pose.vis;
+        letter.group.position.y = letter.y + pose.dy;
+        if (k < letters.length - 1) letter.group.scale.set(0.5 / Math.sqrt(pose.sy), 0.5 * pose.sy, 0.5 / Math.sqrt(pose.sy));
+        if (t >= LETTER_START + k * LETTER_GAP + LETTER_FALL && !landedLetter[k]) {
+          landedLetter[k] = true;
+          const w = worldOf(new Vector3(letter.x, letter.y, 0));
+          puff(w.x, w.y - 0.5, w.z - 0.8, 0.9, 0.55, 0.7, 0.6);
+        }
+      });
+    }
     let squash = 1;
     if (t > landAt) {
       const since = t - landAt;
       squash = 1 - HIT * Math.exp(-4.2 * since) * Math.cos(6.5 * since);
     }
-    lastLetter.group.scale.set(0.5 / Math.sqrt(squash), 0.5 * squash, 0.5 / Math.sqrt(squash));
-    const top = worldOf(new Vector3(lastLetter.x, lastLetter.y + lastLetter.topM * squash, 0));
-    const f = clamp((t - DROP_AT) / DROP_SECONDS, 0, 1);
+    const own = letterPose(letters.length - 1, t);
+    const both = squash * own.sy;
+    lastLetter.group.scale.set(0.5 / Math.sqrt(both), 0.5 * both, 0.5 / Math.sqrt(both));
+    const top = worldOf(new Vector3(lastLetter.x, lastLetter.y + own.dy + lastLetter.topM * both, 0));
+    const f = clamp((t - dropAt) / dropSeconds, 0, 1);
     const e = ease.inOutSine(f);
     bossy.state.x = from.x + (top.x - from.x) * e;
     bossy.state.z = from.z + (top.z - from.z) * e;
@@ -456,6 +496,11 @@ export async function mountTitleScene(options: TitleSceneOptions): Promise<Title
       hold: () => stop(),
       aspect: (value: number) => {
         aspectOverride = value;
+      },
+      /** The picture without the name (public/title/title-bare-*.webp): the scene as it is, every letter hidden, one frame drawn. */
+      bare: () => {
+        for (const letter of letters) letter.group.visible = false;
+        render(true);
       },
       at: (seconds: number) => {
         advance(Math.max(0, seconds - state.t));

@@ -29,10 +29,38 @@ beforeEach(() => {
 });
 
 describe("the island intro (founder answer line 176)", () => {
-  it("has Home Farm's four lines and no other island's yet", () => {
+  it("has Home Farm's four lines and 3 lines for each of the other 8 islands: 28 in all, the 24 approved ones pinned", () => {
     expect(HOME_FARM).toHaveLength(4);
     expect(HOME_FARM[0]).toBe("Hi, I'm Bossy! Welcome to Home Farm.");
-    expect(Object.keys(ISLAND_INTROS)).toEqual(["home-farm"]);
+    expect(Object.keys(ISLAND_INTROS).sort()).toEqual(["archive-tower", "clockwork-workshop", "harbor-warehouse", "hedge-maze", "home-farm", "market-town", "observatory", "signal-lighthouse", "windmill-works"]);
+    const others = Object.entries(ISLAND_INTROS).filter(([id]) => id !== "home-farm");
+    for (const [, lines] of others) expect(lines).toHaveLength(3);
+    expect(others.flatMap(([, lines]) => lines)).toEqual([
+      "Welcome to Market Town! Every stall sells something, and every price is a number.",
+      "1 price is easy to keep. But 100 prices? I need them in a row, each in its own numbered slot.",
+      "Here you teach me to keep many values, find the right one and sort them all. Ready? The stalls are waiting.",
+      "Welcome to the Clockwork Workshop! Every machine in here is built from a plan.",
+      "1 plan can make many machines. Each machine keeps its own numbers and knows its own jobs.",
+      "In code, the plan is called a class. A machine built from it is called an object. Ready? Let's build a cart.",
+      "Welcome to the Harbor Warehouse! Crates come in, crates go out, and the order matters.",
+      "From a pile I can only take the top crate. In a line of boats, the first boat leaves first.",
+      "Here you build places to keep things, so I find them fast. Ready? We start with a pile of crates.",
+      "Welcome to the Archive Tower! Every harvest is written down here, so nothing gets lost.",
+      "I could search the shelves all day. The right question in code finds the answer in a moment.",
+      "Here you read files and ask tables questions with SQL, a language made for data. Ready? Let's open the books.",
+      "Welcome to the Signal Lighthouse! The lamp talks to ships, and it knows only 2 signs: on and off.",
+      "A computer works the same way. Inside, every number, letter and picture is made of 1 and 0.",
+      "Here you look inside the machine that runs your code. Ready? First we write a number with only 1 and 0.",
+      "Welcome to Windmill Works! The mill never stops, and many jobs want it at the same time.",
+      "Someone has to decide who goes first and what fits where. And someone has to guard the gate.",
+      "Here you learn how a computer does all of that. Ready? First we make the sacks smaller.",
+      "Welcome to the Hedge Maze! There are many paths, and only a few lead out.",
+      "Messages have the same problem: they cross many computers before they arrive.",
+      "Here a method learns to call itself, and messages learn to find their way. Ready? Follow the lanterns.",
+      "Welcome to the Observatory! From up here I try to see the next harvest before it grows.",
+      "I am bad at guessing. But with numbers from past seasons, a computer can learn to predict.",
+      "That is called machine learning. Ready? First we clean the numbers, because wrong numbers teach wrong things.",
+    ]);
   });
 
   it("after a finished tutorial Home Farm greets with the 2 short lines", () => {
@@ -68,7 +96,7 @@ describe("the island intro (founder answer line 176)", () => {
     fireEvent.click(screen.getByRole("button", { name: INTRO_COPY.skip }));
     expect(screen.queryByRole("region")).toBeNull();
     expect(introSeen("home-farm")).toBe(true);
-    render(<Greeting islandId="market-town" />);
+    render(<Greeting islandId="an-island-without-words" />);
     expect(screen.queryByRole("region")).toBeNull();
   });
 

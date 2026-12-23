@@ -18,6 +18,7 @@ import { RESTART_HREF } from "@/lib/ui/basics/progress";
 import { restartBasics } from "../basics/BasicsLink";
 import { usePlayHref } from "../basics/PlayLink";
 import { useTitleHold } from "@/lib/stores/titleHold";
+import { DROP_GIVE_UP_MS, dropWanted, hasDropped, markDropped } from "./titleDrop";
 import { cx } from "@/lib/ui/cx";
 import { kitFontVariable } from "@/lib/ui/kitFont";
 import styles from "./title.module.css";
@@ -27,6 +28,14 @@ const STILLS = Object.freeze([
   { src: "/title/title-1920x1080.webp", media: "(min-width: 1700px)" },
   { src: "/title/title-1440x900.webp", media: "(min-width: 1200px)" },
 ]);
+/** The same 3 pictures without the name (same camera and light, the first frame of the fall): the first picture when the letters fall. Wide windows only. */
+const BARE_STILLS = Object.freeze([
+  { src: "/title/title-bare-1920x1080.webp", media: "(min-width: 1700px)" },
+  { src: "/title/title-bare-1440x900.webp", media: "(min-width: 1200px)" },
+  { src: "/title/title-bare-1024x768.webp", media: "(min-width: 1024px)" },
+]);
+/** A 1 x 1 picture: under 1024 px the bare picture is never shown, so it must not load there. */
+const BLANK = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
 const STILL_DEFAULT = Object.freeze({ src: "/title/title-1024x768.webp", width: 1024, height: 768 });
 /** The flight takes 1.1 s; if frames stall, the address still opens by 1.2 s. */
 const FLIGHT_LIMIT_MS = 1200;
@@ -61,6 +70,10 @@ export function TitleScreen({ play, settings }: TitleScreenProps): ReactElement 
   const opened = useRef(false);
   const [live, setLive] = useState(false);
   const [leaving, setLeaving] = useState(false);
+  // "auto": the picture without the name shows on wide windows with full motion and the letters fall; "off": the name just stands there.
+  const [mode, setMode] = useState<"auto" | "off">(() => (hasDropped() ? "off" : "auto"));
+  const late = useRef(false);
+  const dropMode = mode === "off" || policy === "reduce" ? "off" : "auto";
 
   useEffect(() => {
     hrefRef.current = playHref;
@@ -86,6 +99,12 @@ export function TitleScreen({ play, settings }: TitleScreenProps): ReactElement 
     let cancelled = false;
     let mounted: TitleScene | null = null;
     let idle = 0;
+    // The 3D has not started after 4 s: the picture with the name stays, no fall.
+    const giveUp = window.setTimeout(() => {
+      if (sceneRef.current !== null) return;
+      late.current = true;
+      setMode("off");
+    }, DROP_GIVE_UP_MS);
     const run = async (): Promise<void> => {
       const canvas = canvasRef.current;
       const still = stillRef.current;
@@ -94,11 +113,17 @@ export function TitleScreen({ play, settings }: TitleScreenProps): ReactElement 
       await still.decode().catch(() => undefined);
       const { mountTitleScene } = await import("@/components/world/title/titleScene");
       if (cancelled) return;
+      const drop = dropWanted({ policy, width: window.innerWidth, late: late.current });
+      if (drop) markDropped();
       const scene = await mountTitleScene({
         canvas,
+        drop,
         stillAspect: () => (still.naturalHeight > 0 ? still.naturalWidth / still.naturalHeight : Number.NaN),
         onFlightEnd: open,
-        onFailed: () => setLive(false),
+        onFailed: () => {
+          setLive(false);
+          setMode("off");
+        },
       });
       if (cancelled) {
         scene.dispose();
@@ -117,6 +142,7 @@ export function TitleScreen({ play, settings }: TitleScreenProps): ReactElement 
     else window.addEventListener("load", begin, { once: true });
     return () => {
       cancelled = true;
+      window.clearTimeout(giveUp);
       window.removeEventListener("load", begin);
       if (typeof window.cancelIdleCallback === "function") window.cancelIdleCallback(idle);
       window.clearTimeout(idle);
@@ -148,8 +174,14 @@ export function TitleScreen({ play, settings }: TitleScreenProps): ReactElement 
 
   return (
     <>
-      <div className={styles.stage} aria-hidden="true">
-        <picture>
+      <div className={styles.stage} aria-hidden="true" data-drop={dropMode}>
+        <picture className={styles.bare}>
+          {BARE_STILLS.map((still) => (
+            <source key={still.src} media={still.media} srcSet={still.src} />
+          ))}
+          <img className={styles.still} src={BLANK} alt="" width={1} height={1} decoding="async" />
+        </picture>
+        <picture className={styles.named}>
           {STILLS.map((still) => (
             <source key={still.src} media={still.media} srcSet={still.src} />
           ))}

@@ -17,7 +17,8 @@ export type MapPhase = "opening" | "here" | "flying" | "entering";
 export type MapWay = 1 | -1;
 
 /** The flights the owner chooses from: 1 through the clouds, 2 behind Bossy, 3 down along the waterfall. */
-export type MapFlight = 1 | 2 | 3;
+/** The map's one flight ("Behind Bossy", the owner's pick). Kept as a field so a saved or test state still names it. */
+export type MapFlight = 2;
 
 export interface MapViewState {
   /** Every island in unlock order; empty until the map has been opened. */

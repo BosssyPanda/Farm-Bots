@@ -92,9 +92,16 @@ export interface ObjectiveProgress {
   readonly passes: ReadonlyArray<PassRecord>;
   /** Failed runs counted so far (see progress.ts for what counts). */
   readonly failedRuns: number;
+  /**
+   * Every run that was not right and was the player's own: a failing verdict, a crash, a program that runs too long, and
+   * (since the founder's "Typos count too", 23 Dec 2026) a program that does not start (compile_error) or that the rules
+   * refuse (gate_error). Only the opening of Show me reads it; recaps and notes keep reading failedRuns. Saves written
+   * before it existed read it as their failedRuns.
+   */
+  readonly notRightRuns: number;
   /** runHash (game/progress.ts) of the files of the objective's previous counted or `ok` run; null before the first. */
   readonly lastRunHash: string | null;
-  /** True once failedRuns reached SOLUTION_UNLOCK_FAILS; never reset. */
+  /** True once notRightRuns reached SOLUTION_UNLOCK_FAILS; never reset. */
   readonly solutionUnlocked: boolean;
   /** True after the solution was viewed, until the next pass: that pass is `assisted`. */
   readonly assistNext: boolean;

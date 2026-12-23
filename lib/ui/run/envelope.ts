@@ -19,7 +19,15 @@ import type {
   VerdictCheck,
   WatchValue,
 } from "@/fixtures/engine/contract-v2/types";
+import type { RepairAsk, RepairedFile, RepairFix } from "@/lib/runner/contract";
 import { RUN_STATUSES } from "@/lib/ui/runTypes";
+
+/** Autocorrect's optional reply fields. */
+export interface RepairFields {
+  readonly fixes?: ReadonlyArray<RepairFix>;
+  readonly repaired?: ReadonlyArray<RepairedFile>;
+  readonly ask?: RepairAsk;
+}
 
 export class EnvelopeError extends Error {
   constructor(source: string, path: string, expected: string) {
@@ -201,6 +209,44 @@ class EnvelopeReader {
     };
   }
 
+  /** Autocorrect's optional fields (Repairer.Result.json()), copied; none when the envelope has none. */
+  repair(o: JsonObject): RepairFields {
+    const out: { fixes?: ReadonlyArray<RepairFix>; repaired?: ReadonlyArray<RepairedFile>; ask?: RepairAsk } = {};
+    if (o.fixes !== undefined) {
+      out.fixes = this.array(o.fixes, "fixes").map((entry, i) => {
+        const f = this.object(entry, `fixes[${i}]`);
+        return {
+          file: this.string(f.file, `fixes[${i}].file`),
+          line: this.int(f.line, `fixes[${i}].line`, 1),
+          col: this.int(f.col, `fixes[${i}].col`, 1),
+          endCol: this.int(f.endCol, `fixes[${i}].endCol`, 1),
+          from: this.string(f.from, `fixes[${i}].from`),
+          to: this.string(f.to, `fixes[${i}].to`),
+        };
+      });
+    }
+    if (o.repaired !== undefined) {
+      out.repaired = this.array(o.repaired, "repaired").map((entry, i) => {
+        const f = this.object(entry, `repaired[${i}]`);
+        return { name: this.string(f.name, `repaired[${i}].name`), content: this.string(f.content, `repaired[${i}].content`) };
+      });
+    }
+    if (o.ask !== undefined) {
+      const a = this.object(o.ask, "ask");
+      const options = this.array(a.options, "ask.options");
+      if (options.length !== 2) throw this.fail("ask.options", "2 words");
+      out.ask = {
+        file: this.string(a.file, "ask.file"),
+        line: this.int(a.line, "ask.line", 1),
+        col: this.int(a.col, "ask.col", 1),
+        endCol: this.int(a.endCol, "ask.endCol", 1),
+        from: this.string(a.from, "ask.from"),
+        options: [this.string(options[0], "ask.options[0]"), this.string(options[1], "ask.options[1]")],
+      };
+    }
+    return out;
+  }
+
   meta(value: unknown, path: string): RunMeta {
     const o = this.object(value, path);
     return {
@@ -212,11 +258,11 @@ class EnvelopeReader {
 }
 
 /** The envelope as RunResponseV2, copied; throws EnvelopeError at the first value that breaks the contract. */
-export function parseRunResponse(value: unknown, source: string): RunResponseV2 {
+export function parseRunResponse(value: unknown, source: string): RunResponseV2 & RepairFields {
   const reader = new EnvelopeReader(source);
   const o = reader.object(value, "envelope");
   if (o.v !== CONTRACT_VERSION) throw reader.fail("v", String(CONTRACT_VERSION));
-  return {
+  const base: RunResponseV2 = {
     v: CONTRACT_VERSION,
     runId: reader.nullableString(o.runId, "runId"),
     objectiveId: reader.nullableString(o.objectiveId, "objectiveId"),
@@ -226,4 +272,5 @@ export function parseRunResponse(value: unknown, source: string): RunResponseV2 
     verdict: reader.verdict(o.verdict, "verdict"),
     meta: reader.meta(o.meta, "meta"),
   };
+  return { ...base, ...reader.repair(o) };
 }

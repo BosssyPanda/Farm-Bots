@@ -293,7 +293,11 @@ public final class Repairer {
     // ---------------------------------------------------------------- state
 
     /** One change: file index, [start, end) in the text at the time, the new text. */
-    private record Edit(int file, int start, int end, String to) {
+    private record Edit(int file, int start, int end, String to, boolean follower) {
+        Edit(int file, int start, int end, String to) {
+            this(file, start, end, to, false);
+        }
+
         int delta() {
             return to.length() - (end - start);
         }
@@ -442,10 +446,10 @@ public final class Repairer {
             List<Candidate> worked = new ArrayList<>();
             List<Outcome> outcomes = new ArrayList<>();
             for (Candidate candidate : slot.candidates()) {
-                if (candidate.edits().size() > fixesLeft) {
+                if (fixesLeft < 1) {
                     continue;
                 }
-                Outcome sub = solve(state.apply(candidate.edits()), fixesLeft - candidate.edits().size());
+                Outcome sub = solve(state.apply(candidate.edits()), fixesLeft - 1);
                 if (exhausted) {
                     return FAIL;
                 }
@@ -591,6 +595,9 @@ public final class Repairer {
         places.sort(Comparator.<int[]>comparingInt(p -> p[1]).thenComparingInt(p -> p[2]));
         for (int[] place : places) {
             Edit edit = applied.get(place[0]);
+            if (edit.follower()) {
+                continue;
+            }
             String finalText = texts.get(edit.file());
             SourceMap.Position at = new SourceMap(finalText, 0).position(place[2]);
             String from = originalFrom(edit);
@@ -814,6 +821,11 @@ public final class Repairer {
             edits.add(new Edit(use.file(), use.start(), use.end(), target));
         }
         edits.sort(Comparator.<Edit>comparingInt(Edit::file).thenComparingInt(Edit::start).reversed());
+        // one rename is one repair however often the name stands: only its first place is reported as a fix
+        for (int i = 0; i < edits.size() - 1; i++) {
+            Edit e = edits.get(i);
+            edits.set(i, new Edit(e.file(), e.start(), e.end(), e.to(), true));
+        }
         return edits;
     }
 

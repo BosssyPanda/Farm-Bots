@@ -74,6 +74,9 @@ final class RepairerTests {
         });
         kit.test("repairer: a made-up name: the form that stands less often is the typo", () -> {
             equal("int count = 0;\ncount = count + 1;", fixed("int cuont = 0;\ncount = count + 1;"));
+            Repairer.Result many = repair("int count = 0;\ncount = count + 1;\ncuont = cuont + 2;\ncuont++;", Repairer.Context.NONE);
+            check(many != null && many.fixes().size() == 1, "a rename of a name that stands 3 times is 1 repair");
+            equal("int count = 0;\ncount = count + 1;\ncount = count + 2;\ncount++;", many.files().get(0).content());
         });
         kit.test("repairer: NEVER numbers, signs, quoted text, an extra (), another known word, a missing comma", () -> {
             untouched("int n = 5 +;");

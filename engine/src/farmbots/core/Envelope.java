@@ -29,7 +29,7 @@ import java.util.Objects;
  * run deadline), so it includes JVM boot; it is 0 when that start is unknown (an infra_error envelope).
  */
 public record Envelope(Status status, String runId, String objectiveId, List<Diagnostic> diagnostics, RunPart run, String verdict,
-        String engineHash, long elapsedMs) {
+        String engineHash, long elapsedMs, String repair) {
     public static final int VERSION = 2;
     private static final int MAX_FRAME_BYTES_DIGITS = Integer.toString(Limits.MAX_ENVELOPE_BYTES).length();
 
@@ -124,6 +124,17 @@ public record Envelope(Status status, String runId, String objectiveId, List<Dia
 
     public Envelope {
         diagnostics = List.copyOf(diagnostics.size() > Limits.MAX_DIAGNOSTICS ? diagnostics.subList(0, Limits.MAX_DIAGNOSTICS) : diagnostics);
+    }
+
+    /** An envelope without a repair (autocorrect made none): its bytes are as they were before autocorrect. */
+    public Envelope(Status status, String runId, String objectiveId, List<Diagnostic> diagnostics, RunPart run, String verdict,
+            String engineHash, long elapsedMs) {
+        this(status, runId, objectiveId, diagnostics, run, verdict, engineHash, elapsedMs, null);
+    }
+
+    /** This envelope with autocorrect's reply fields: JSON members without braces (Repairer.Result.json()), null for none. */
+    public Envelope withRepair(String members) {
+        return new Envelope(status, runId, objectiveId, diagnostics, run, verdict, engineHash, elapsedMs, members);
     }
 
     /** An envelope without a verdict (no harness ran). */
@@ -251,7 +262,11 @@ public record Envelope(Status status, String runId, String objectiveId, List<Dia
 
     private String tail(int frameBytes) {
         StringBuilder out = new StringBuilder(96);
-        out.append(",\"verdict\":").append(verdict == null ? "null" : verdict).append(",\"meta\":{\"engineHash\":");
+        out.append(",\"verdict\":").append(verdict == null ? "null" : verdict);
+        if (repair != null) {
+            out.append(',').append(repair);
+        }
+        out.append(",\"meta\":{\"engineHash\":");
         JsonOut.string(out, engineHash).append(",\"elapsedMs\":").append(elapsedMs).append(",\"frameBytes\":").append(frameBytes).append("}}");
         return out.toString();
     }

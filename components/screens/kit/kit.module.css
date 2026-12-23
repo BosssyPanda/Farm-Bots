@@ -1860,3 +1860,6 @@
 @keyframes recap-in { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
 :global(html[data-motion='reduce']) .recap, .reduce .recap { animation: none; }
 @media (prefers-reduced-motion: reduce) { :global(html:not([data-motion])) .recap { animation: none; } }
+
+/* The results paper with its extras is taller: on a short window it sits lower so it never covers the signs on top. */
+@media (max-height: 840px) { .results { bottom: 20px; padding-top: 22px; padding-bottom: 14px; } }

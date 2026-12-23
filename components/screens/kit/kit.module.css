@@ -1577,7 +1577,7 @@
 .walk-end { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; }
 /* The Lesson and IB tags are labels, not buttons (design.md change 4): quiet text, no box, no pressed edge, no hover. */
 .tag-lesson, .tag-ib { padding: 0; border: 0; background: none; font: 700 calc(13px * var(--ts))/calc(16px * var(--ts)) var(--display); letter-spacing: 0.04em; color: #6B5A4A; white-space: nowrap; cursor: default; user-select: none; }
-.walk-back { min-height: calc(24px * var(--ts)); padding: 0 9px; border: 2px solid #6B5A4A; border-radius: 3px; background: transparent; font: 700 calc(13px * var(--ts))/calc(20px * var(--ts)) var(--display); letter-spacing: 0.04em; color: #6B5A4A; cursor: pointer; }
+.walk-back { pointer-events: auto; min-height: calc(24px * var(--ts)); padding: 0 9px; border: 2px solid #6B5A4A; border-radius: 3px; background: transparent; font: 700 calc(13px * var(--ts))/calc(20px * var(--ts)) var(--display); letter-spacing: 0.04em; color: #6B5A4A; cursor: pointer; }
 .walk-back:hover { background: #FFF3C4; color: #2B1D14; border-color: #2B1D14; }
 .walk-back:focus-visible { outline: 3px solid #2F7D3A; outline-offset: 2px; }
 .fb-reason { margin: 0; font: 600 calc(14px * var(--ts))/calc(20px * var(--ts)) var(--sans); color: #6B5A4A; }

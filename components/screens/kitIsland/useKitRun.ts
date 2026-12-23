@@ -9,7 +9,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePublishWrongTiles } from "@/components/screens/useWorldInsets";
-import { judgedTheCode, runNote, sameCodeNote } from "@/lib/client/runNote";
+import { judgedTheCode, runNote, sameCodeNote, type ShowMeProgress } from "@/lib/client/runNote";
 import type { PlaybackSnapshot } from "@/lib/sim/playbackController";
 import { selectFrameCount, selectFrameIndex, useCropsThisRun, usePlaybackPage, usePlaybackStore, useRunPhase } from "@/lib/stores/playback";
 import { selectEditorFiles, selectSessionPhase, sourceFiles, useSessionStore } from "@/lib/stores/session";
@@ -18,7 +18,10 @@ import { buildKitViewModel, type KitIsland, type KitObjectiveSource, type KitVie
 import { pageLoop, usePageRunState } from "@/lib/ui/loop";
 import { useRunKitGetter } from "@/lib/ui/run/runKitContext";
 import type { RunDone } from "@/lib/ui/runTypes";
+import { useAnswer } from "@/lib/ui/answersContext";
+import { useHintLadder } from "@/lib/ui/kit/hintLadder";
 import { useSaveSnapshot } from "@/lib/ui/saveHooks";
+import { saveGate } from "@/lib/ui/saveStatus";
 import { isRunShown, SHOWN_MAX_SECONDS, useRunShownStore } from "@/lib/stores/runShown";
 import { passedChallenges } from "./useOpenChallenge";
 
@@ -112,6 +115,17 @@ export function useKitRun(island: KitIsland, objective: KitObjectiveSource): Kit
   const explainHiddenTests = passed !== null && passed.size === 0;
   const files = useSessionStore(selectEditorFiles(objective.id));
   const key = codeKey(files);
+  // What the note says to do next must be true now: it reads the hints that are open, the save's count of runs that were not right, and the answer.
+  const ladder = useHintLadder(objective.id, objective.hints.length);
+  const hasAnswer = useAnswer(objective.id) !== null;
+  const gate = saveGate(save);
+  const record = gate.kind === "ready" ? gate.save.progress.objectives[objective.id] : undefined;
+  const showMe: ShowMeProgress = {
+    hintsClosed: ladder.open < objective.hints.length,
+    answerReady: hasAnswer,
+    notRightRuns: record?.notRightRuns ?? 0,
+    unlocked: record?.solutionUnlocked === true && record.status !== "passed",
+  };
   // The last run that did not pass, by challenge and code (a reply that never judged the code does not count), and the
   // code a Run was refused on because it matched: the note shows until the code changes.
   const lastNotPassed = useRef<{ readonly objectiveId: string; readonly key: string } | null>(null);
@@ -127,9 +141,9 @@ export function useKitRun(island: KitIsland, objective: KitObjectiveSource): Kit
         runPhase,
         cropsThisRun,
         playback: { frameIndex, frameCount },
-        note: (response) => runNote(response, { explainHiddenTests, files: files ?? undefined }),
+        note: (response) => runNote(response, { explainHiddenTests, files: files ?? undefined, showMe }),
       }),
-    [island, objective, controller, sessionPhase, save, runPhase, cropsThisRun, frameIndex, frameCount, explainHiddenTests, files],
+    [island, objective, controller, sessionPhase, save, runPhase, cropsThisRun, frameIndex, frameCount, explainHiddenTests, files, showMe.hintsClosed, showMe.answerReady, showMe.notRightRuns, showMe.unlocked],
   );
   useEffect(() => {
     if (controller.phase !== "done" || !judgedTheCode(controller.response)) return;

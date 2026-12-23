@@ -6,6 +6,25 @@
  */
 export const WATCH_BEAT_MS = 1100;
 
+/**
+ * APPROVED (founder, 23 Dec 2026, "Faster after 10 lines"): in a long Watch the first 10 lit lines keep the 1.1 s beat and every
+ * line after them holds for 0.35 s (77 s become about 39, 58 about 31; a Watch of 10 lines or fewer is unchanged).
+ */
+export const WATCH_FAST_AFTER_LINES = 10;
+export const WATCH_FAST_BEAT_MS = 350;
+
+/** How long the nth lit line (1 is the first) holds: the replay, Bossy, the lit line and the values all move on together. */
+export function beatMs(litLine: number): number {
+  return litLine <= WATCH_FAST_AFTER_LINES ? WATCH_BEAT_MS : WATCH_FAST_BEAT_MS;
+}
+
+/** How many frames up to and including `index` light a line: the number of the line that frame lights. */
+export function litCount(frameLines: readonly (number | null)[], index: number): number {
+  let count = 0;
+  for (let i = 0; i <= index && i < frameLines.length; i += 1) if (frameLines[i] !== null) count += 1;
+  return count;
+}
+
 export interface PaceControls {
   pause(): void;
   play(): void;
@@ -19,7 +38,7 @@ const timer: Schedule = (run, ms) => {
 };
 
 /**
- * Holds the replay on frame `index` for one beat when that frame lights a line, then calls `play` and `onBeat`.
+ * Holds the replay on frame `index` for one beat (beatMs: 1.1 s, 0.35 s after the 10th lit line) when that frame lights a line, then calls `play` and `onBeat`.
  * Returns the cancel for the waiting beat (a no-op when the frame lights none).
  */
 export function holdBeat(frameLines: readonly (number | null)[], index: number, controls: PaceControls, onBeat: (index: number) => void, schedule: Schedule = timer): () => void {
@@ -29,7 +48,7 @@ export function holdBeat(frameLines: readonly (number | null)[], index: number, 
   return schedule(() => {
     controls.play();
     onBeat(index);
-  }, WATCH_BEAT_MS);
+  }, beatMs(litCount(frameLines, index)));
 }
 
 /** The last frame that lights a line, or -1: Got it waits for that frame's beat. */

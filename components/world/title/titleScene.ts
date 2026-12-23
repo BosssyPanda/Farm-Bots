@@ -57,6 +57,8 @@ const LETTER_START = 0.15;
 const LETTER_GAP = 0.09;
 const LETTER_FALL = 0.42;
 const LETTER_HEIGHT = 26;
+/** The picture fades into the live view over 0.6 s (title.module.css .canvas): the fall starts after it, so no letter is seen as a ghost. */
+const FADE_WAIT = 0.7;
 const LETTER_ROW_Y = 21;
 const LETTER_Z = -22;
 const LETTER_AZIMUTH = -4 * DEG;
@@ -124,7 +126,8 @@ async function buildPayload(): Promise<IslandPayload> {
 
 export async function mountTitleScene(options: TitleSceneOptions): Promise<TitleScene> {
   const { canvas, drop } = options;
-  const dropAt = drop ? FALL_DROP_AT : DROP_AT;
+  const fallDelay = drop ? FADE_WAIT : 0;
+  const dropAt = (drop ? FALL_DROP_AT : DROP_AT) + fallDelay;
   const dropSeconds = drop ? FALL_DROP_SECONDS : DROP_SECONDS;
   const [payload, worldModule] = await Promise.all([buildPayload(), import("@/components/world/islands/home-farm/blockyWorld")]);
 
@@ -337,7 +340,7 @@ export async function mountTitleScene(options: TitleSceneOptions): Promise<Title
   /** How far up (m), how squashed (1 = rest) and whether it is there yet, for letter k at time t. Without the fall every letter stands at rest. */
   function letterPose(k: number, t: number): { dy: number; sy: number; vis: boolean } {
     if (!drop) return { dy: 0, sy: 1, vis: true };
-    const a = t - (LETTER_START + k * LETTER_GAP);
+    const a = t - (LETTER_START + fallDelay + k * LETTER_GAP);
     if (a < 0) return { dy: 0, sy: 1, vis: false };
     if (a < LETTER_FALL) {
       const u = a / LETTER_FALL;
@@ -355,7 +358,7 @@ export async function mountTitleScene(options: TitleSceneOptions): Promise<Title
         letter.group.visible = pose.vis;
         letter.group.position.y = letter.y + pose.dy;
         if (k < letters.length - 1) letter.group.scale.set(0.5 / Math.sqrt(pose.sy), 0.5 * pose.sy, 0.5 / Math.sqrt(pose.sy));
-        if (t >= LETTER_START + k * LETTER_GAP + LETTER_FALL && !landedLetter[k]) {
+        if (t >= LETTER_START + fallDelay + k * LETTER_GAP + LETTER_FALL && !landedLetter[k]) {
           landedLetter[k] = true;
           const w = worldOf(new Vector3(letter.x, letter.y, 0));
           puff(w.x, w.y - 0.5, w.z - 0.8, 0.9, 0.55, 0.7, 0.6);

@@ -10,6 +10,8 @@ import type { FarmCoinFlight, FarmField, FarmOpened, FarmStep } from "@/componen
 export type FarmCommand =
   | { readonly kind: "step"; readonly step: FarmStep }
   | { readonly kind: "settle"; readonly field: FarmField }
+  /** Bossy (the island's own) stands on this tile: at once, or walking there in `seconds` at normal speed (the world divides it by the speed). */
+  | { readonly kind: "stand"; readonly x: number; readonly y: number; readonly seconds: number }
   | { readonly kind: "speed"; readonly speed: 1 | 4 | 10 };
 
 export interface FarmPort {

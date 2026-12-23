@@ -36,7 +36,15 @@ import { KIT_ISLAND_COPY } from "@/components/screens/kitIsland/copy";
 import s from "./farm.module.css";
 
 const FILE = "Strategy.java";
+/** The paper's head, as on the owner's picked picture; the request keeps Strategy.java. */
+const SHOWN_FILE = "Farm.java";
 const SCOPE = "farm";
+/** Development only (never in a production build): a recorded reply in localStorage answers the run in place of the engine, to look at a run in the middle. */
+function devReply(): Response | null {
+  if (process.env.NODE_ENV !== "development") return null;
+  const text = window.localStorage.getItem("farmbots.dev.farmReply");
+  return text === null ? null : new Response(text, { status: 200 });
+}
 const clockNow = (): number => Date.now();
 const clockOffset = (): number => -new Date().getTimezoneOffset();
 
@@ -62,7 +70,7 @@ function openedOf(ids: readonly string[]): { crops: FarmCropId[]; machines: Farm
   const machines: FarmMachineId[] = [];
   for (const id of ids) {
     if (id.startsWith("crop:")) crops.push(id.slice(5).toUpperCase() as FarmCropId);
-    if (id.startsWith("machine:")) machines.push(id.slice(8) as FarmMachineId);
+    if (id.startsWith("machine:")) machines.push(id.slice(8).replace(/^sprinkler-post$/, "sprinkler") as FarmMachineId);
   }
   return { crops: [...new Set(crops)], machines: [...new Set(machines)] };
 }
@@ -75,7 +83,7 @@ export function FarmScreen(): ReactElement {
   if (save === null) throw new Error("the farm screen opened with no save");
   const reducedMotion = useMotionPolicy() === "reduce";
   const session = useMemo(
-    () => createFarmSession({ fetch: (url, init) => globalThis.fetch(url, init), saveStore: kit.saveStore, now: clockNow, offsetMinutes: clockOffset }),
+    () => createFarmSession({ fetch: (url, init) => Promise.resolve(devReply() ?? globalThis.fetch(url, init)), saveStore: kit.saveStore, now: clockNow, offsetMinutes: clockOffset }),
     [kit.saveStore],
   );
   const state = useSyncExternalStore(session.subscribe, session.getState, session.getState);
@@ -121,7 +129,12 @@ export function FarmScreen(): ReactElement {
   // The show: the steps one after the other, shortened by the speed; the end settles the field the run really ended on.
   const finishShow = useCallback((): void => {
     const play = session.getState().play;
-    if (play !== null) line.send({ kind: "settle", field: play.finalField });
+    if (play !== null) {
+      line.send({ kind: "settle", field: play.finalField });
+      // Bossy ends where the run left him
+      const last = [...play.steps].reverse().find((step) => step.kind === "move" || step.kind === "plant" || step.kind === "harvest" || step.kind === "water");
+      if (last !== undefined && "x" in last) line.send({ kind: "stand", x: last.x, y: last.y, seconds: 0 });
+    }
     session.finish();
   }, [line, session]);
   useEffect(() => {
@@ -161,6 +174,7 @@ export function FarmScreen(): ReactElement {
       setProgress(0);
       speedRef.current = 1;
       setSpeed(1);
+      line.send({ kind: "stand", x: 0, y: 0, seconds: 0 }); // every run starts at (0, 0)
       line.send({ kind: "speed", speed: 1 });
       void session.run({ wrapper: "strategy-body", files: [{ name: FILE, content: code }] }).then(() => {
         // Autocorrect on the farm run: the repaired text goes into the editor, marked, and said; 2 words that fit ask instead.
@@ -226,7 +240,7 @@ export function FarmScreen(): ReactElement {
     </>
   );
   const code = {
-    fileName: FILE,
+    fileName: SHOWN_FILE,
     tag: null,
     code: text,
     status: failedLine !== null && !busy ? { text: failedLine, kind: "fail" as const, reason: failedLine } : busy ? { text: KIT_ISLAND_COPY.statusRunning, kind: "running" as const } : { text: KIT_ISLAND_COPY.statusReady, kind: "idle" as const },

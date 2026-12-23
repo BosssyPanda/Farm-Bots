@@ -19,7 +19,15 @@ function farmRun(tick, tiles, width, height, folder) {
   return JSON.parse(out.trim().split("\n").pop());
 }
 
-describe("the first farm program, 3 runs in a row", () => {
+describe("the first farm program, 3 runs in a row and on dry soil", () => {
+  it("works on dry soil (moisture 5 everywhere)", () => {
+    const folder = mkdtempSync(join(tmpdir(), "farm-dry-"));
+    const tiles = Array.from({ length: 24 }, () => ({ crop: null, plantedAt: 0, growth: 0, moisture: 5 }));
+    const reply = farmRun(0, tiles, 6, 4, folder);
+    expect(reply.status).toBe("ok");
+    expect(reply.run.farm.harvests.map((h) => h.crop)).toEqual(["WHEAT", "WHEAT", "WHEAT"]);
+  }, 60_000);
+
   it("works every time and pays the same", () => {
     const folder = mkdtempSync(join(tmpdir(), "farm-first-"));
     let tiles = Array.from({ length: 24 }, () => ({ crop: null, plantedAt: 0, growth: 0, moisture: 0 }));

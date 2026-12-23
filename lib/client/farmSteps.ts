@@ -22,7 +22,7 @@ interface TileLike {
 }
 
 /** The ticks each drone action costs (contract.ts, Frame.t): the rest of a gap between 2 frames is the program resting. */
-const COST: Readonly<Record<string, number>> = { move: 1, plant: 2, harvest: 2, water: 2, scan: 0 };
+const COST: Readonly<Record<string, number>> = { move: 1, plant: 2, harvest: 2, water: 2, scan: 0, rest: 1 };
 
 export interface FarmPlay {
   readonly steps: readonly FarmStep[];
@@ -84,20 +84,43 @@ export function farmPlayOf(response: RunResponseV2, start: { readonly tick: numb
         live[index] = { crop: tile.crop as FarmCropId, plantedAt: tile.plantedAt, stage: 0 };
         steps.push({ kind: "plant", t: frame.t, x: frame.x, y: frame.y, crop: tile.crop as FarmCropId });
       }
+    } else if ((frame.a as string) === "rest") {
+      steps.push({ kind: "rest", t: frame.t });
     } else if (frame.a === "water") {
-      const tile = frame.d[`${frame.x},${frame.y}` as `${number},${number}`];
-      steps.push({ kind: "water", t: frame.t, x: frame.x, y: frame.y, moisture: tile?.moisture ?? 40 });
+      const tiles = Object.entries(frame.d);
+      if (tiles.length > 1) {
+        // a Sprinkler Post pulse lists its tiles
+        steps.push({ kind: "sprinkler", t: frame.t, x: frame.x, y: frame.y });
+      } else {
+        const tile = frame.d[`${frame.x},${frame.y}` as `${number},${number}`];
+        steps.push({ kind: "water", t: frame.t, x: frame.x, y: frame.y, moisture: tile?.moisture ?? 40 });
+      }
+    } else if ((frame.a as string) === "shuffle") {
+      // the Sorting Shelf swaps 2 melons: d holds both tiles
+      const spots = Object.keys(frame.d).map((key) => key.split(",").map(Number) as [number, number]).sort((a, b) => a[0] - b[0]);
+      if (spots.length === 2) steps.push({ kind: "shelf", t: frame.t, swap: [spots[0]![0], spots[1]![0]], row: spots[0]![1] });
+    } else if (frame.a === "pack") {
+      const pack = farm.packs.find((entry) => entry.t === frame.t);
+      if (pack !== undefined) steps.push({ kind: "pack", t: frame.t, crops: pack.crops, packs: pack.packs, coins: farmPay({ harvests: [], packs: [pack], deals: [] }).coins });
     } else if (frame.a === "harvest") {
       const index = farm.harvests.findIndex((event, at) => !spent.has(at) && event.x === frame.x && event.y === frame.y && event.t === frame.t);
       if (index >= 0) {
         spent.add(index);
         const event = farm.harvests[index]!;
         live[frame.y * width + frame.x] = { crop: null, plantedAt: 0, stage: 0 };
-        steps.push({ kind: "harvest", t: frame.t, x: frame.x, y: frame.y, crop: event.crop as FarmCropId, coins: farmPay({ harvests: [event], packs: [] }).coins, bonus: event.bonus });
+        steps.push({ kind: "harvest", t: frame.t, x: frame.x, y: frame.y, crop: event.crop as FarmCropId, coins: farmPay({ harvests: [event], packs: [], deals: [] }).coins, bonus: event.bonus });
       }
     }
     grow(frame.t);
   }
+  // The machines that pay without a crop or a pack: the silo, the price board and the crate stacker.
+  for (const deal of farm.deals ?? []) {
+    const coins = farmPay({ harvests: [], packs: [], deals: [deal] }).coins;
+    if (deal.what === "silo") steps.push({ kind: "silo", t: deal.t, bins: [deal.count] });
+    else if (deal.what === "board") steps.push({ kind: "board", t: deal.t, look: 0, sold: deal.count > 0, coins });
+    else if (deal.what === "stacker") steps.push({ kind: "stacker", t: deal.t, action: "push", crate: deal.count });
+  }
+  steps.sort((a, b) => a.t - b.t); // stable: steps of one tick keep their order
   const finalField = fieldViewOf(farm.field);
   return { steps, finalField, disagreement: disagreementOf(start, steps, finalField) };
 }

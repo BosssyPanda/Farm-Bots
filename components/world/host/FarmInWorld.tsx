@@ -8,15 +8,21 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useRef, type ReactElement } from "react";
 import type { Camera, Scene } from "three";
+import type { Bossy } from "@/components/world/blocky/bossy.mjs";
 import { mountFarm, type FarmHandle } from "@/components/world/blocky/farm/farm.mjs";
 import type { SceneActivity } from "@/components/world/scene/sceneBridge";
 import { useFarmStage } from "@/lib/stores/farmStage";
 
-export function FarmInWorld({ activity, scene, camera }: { readonly activity: SceneActivity; readonly scene: Scene; readonly camera: Camera }): ReactElement | null {
+/** The farm's tile (0, 0) sits at the north-west corner (-6, 1) of the island's field, metres (blocky/farm/farm.mjs X0, Z0); a tile is 1 m. */
+const FIELD_X0 = -6;
+const FIELD_Z0 = 1;
+
+export function FarmInWorld({ activity, scene, camera, bossy }: { readonly activity: SceneActivity; readonly scene: Scene; readonly camera: Camera; readonly bossy: Bossy }): ReactElement | null {
   const port = useFarmStage((state) => state.port);
   const size = useThree((state) => state.size);
   const invalidate = useThree((state) => state.invalidate);
   const handle = useRef<FarmHandle | null>(null);
+  const speed = useRef(1);
   const sizeRef = useRef(size);
   useEffect(() => {
     sizeRef.current = size;
@@ -26,10 +32,28 @@ export function FarmInWorld({ activity, scene, camera }: { readonly activity: Sc
     const farm = mountFarm({ scene, camera, land: scene.getObjectByName("island") ?? undefined, width: sizeRef.current.width, height: sizeRef.current.height, reducedMotion: port.reduced, field: port.field, opened: port.opened });
     handle.current = farm;
     const stopCoins = farm.onCoins(port.coins);
+    // Bossy walks and works: a step puts him on its tile (a move walks, the others dip a little), at the playback speed.
+    const stand = (x: number, y: number, seconds: number): void => {
+      const wx = FIELD_X0 + x + 0.5;
+      const wz = FIELD_Z0 + y + 0.5;
+      if (port.reduced || seconds <= 0) bossy.place(wx, wz);
+      else bossy.moveTo(wx, wz, seconds / speed.current);
+    };
     const stopListening = port.listen((command) => {
-      if (command.kind === "step") farm.apply(command.step);
-      else if (command.kind === "settle") farm.settle(command.field);
-      else farm.setSpeed(command.speed);
+      if (command.kind === "step") {
+        const step = command.step;
+        farm.apply(step);
+        if (step.kind === "move") stand(step.x, step.y, 0.15);
+        else if (step.kind === "plant" || step.kind === "harvest" || step.kind === "water") {
+          stand(step.x, step.y, 0.05);
+          if (!port.reduced) bossy.dip();
+        }
+      } else if (command.kind === "settle") farm.settle(command.field);
+      else if (command.kind === "stand") stand(command.x, command.y, command.seconds);
+      else {
+        speed.current = command.speed;
+        farm.setSpeed(command.speed);
+      }
       activity.setAmbient(true);
       invalidate();
     });

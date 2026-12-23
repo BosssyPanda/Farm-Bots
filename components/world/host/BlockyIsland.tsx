@@ -416,5 +416,5 @@ export function BlockyIsland(props: BlockyIslandProps): ReactElement | null {
     activity.setBossyMoving(!frozen && (runtime.demoRunning || runtime.animating));
   });
   // The player's own farm (/farm) stands in the running Home Farm world while its page holds a port (lib/stores/farmStage.ts).
-  return runtime !== null && islandId === "home-farm" && !mapShown ? <FarmInWorld activity={activity} scene={runtime.scene} camera={camera} /> : null;
+  return runtime !== null && islandId === "home-farm" && !mapShown ? <FarmInWorld activity={activity} scene={runtime.scene} camera={camera} bossy={runtime.world.bossy} /> : null;
 }

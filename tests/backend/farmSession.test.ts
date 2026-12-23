@@ -130,3 +130,36 @@ describe("the words", () => {
     expect(payLines({ ...outcome, bonus: 0, newCrops: [] }, 0)).toEqual(["Nothing was ready to harvest. +0 coins."]);
   });
 });
+
+describe("the later machines and an unknown thing", () => {
+  const start = { tick: 0, width: 12, height: 8, tiles: Array.from({ length: 96 }, () => ({ crop: null, plantedAt: 0, growth: 0, moisture: 0 })) };
+  const frame = (t: number, a: string, x: number, y: number, d: Record<string, unknown> = {}) => ({ t, a, x, y, d, w: {} });
+
+  it("turns a sprinkler pulse, a shuffle, a pack, the deals and a rest into steps, and ignores what it does not know", () => {
+    const reply = {
+      ...farmReply,
+      run: {
+        ...farmReply.run,
+        frames: [
+          frame(1, "rest", 0, 0),
+          frame(2, "water", 4, 1, { "3,0": { crop: "NONE", plantedAt: -1, moisture: 40 }, "4,0": { crop: "NONE", plantedAt: -1, moisture: 40 } }),
+          frame(3, "shuffle", 1, 0, { "1,2": { crop: "MELON", plantedAt: 0, moisture: 0 }, "5,2": { crop: "MELON", plantedAt: 0, moisture: 0 } }),
+          frame(4, "pack", 0, 0),
+          frame(5, "teleport", 0, 0),
+          { t: 5, a: "end", x: 0, y: 0, d: {}, w: {}, shelf: null },
+        ],
+        farm: {
+          field: { tick: 5, width: 12, height: 8, tiles: start.tiles },
+          harvests: [{ t: 4, x: 0, y: 0, crop: "WHEAT", bonus: "mystery", plus: 0 }],
+          packs: [{ t: 4, crops: 3, packs: 1 }],
+          deals: [{ t: 5, what: "silo", count: 7 }, { t: 5, what: "board", count: 2 }, { t: 5, what: "stacker", count: 3 }],
+        },
+      },
+    };
+    const play = farmPlayOf(reply as never, start)!;
+    const kinds = play.steps.map((s) => s.kind);
+    expect(kinds).toEqual(expect.arrayContaining(["rest", "sprinkler", "shelf", "pack", "silo", "board", "stacker"]));
+    expect(play.steps.find((s) => s.kind === "shelf")).toMatchObject({ swap: [1, 5], row: 2 });
+    expect(play.finalField.tiles).toHaveLength(96);
+  });
+});

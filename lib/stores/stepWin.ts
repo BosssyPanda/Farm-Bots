@@ -18,6 +18,8 @@ export interface StepWin {
   readonly id: number;
   /** The tile the sparkles rise on, or null: round Bossy, where he stands. */
   readonly tile: WinTile | null;
+  /** The right answers in a row, 1 to 5: more sparkles for each (lib/stores/rightRow.ts). */
+  readonly row: number;
 }
 
 export interface StepWinState {
@@ -35,10 +37,10 @@ export function motionIsReduced(): boolean {
 }
 
 /** Plays a win now; false (and nothing plays) when motion is turned down. */
-export function fireStepWin(tile: WinTile | null): boolean {
+export function fireStepWin(tile: WinTile | null, row = 1): boolean {
   if (motionIsReduced()) return false;
   wins += 1;
-  useStepWin.setState({ win: { id: wins, tile } });
+  useStepWin.setState({ win: { id: wins, tile, row } });
   return true;
 }
 

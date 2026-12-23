@@ -16,6 +16,7 @@
  * - Nothing here throws to its caller and `ended` never rejects.
  */
 
+import { breakRow, rightFirstTry, rightLate } from "@/lib/stores/rightRow";
 import { addCropsSeen, harvestFrames } from "@/lib/game/cropsSeen";
 import { applyRun, type RunChange } from "@/lib/game/progress";
 import type { ConceptRegistry } from "@/lib/game/registry";
@@ -94,7 +95,7 @@ export function createRunController(deps: RunControllerOptions): RunController {
     });
   const listeners = new Set<(state: RunControllerState) => void>();
   let state: RunControllerState = IDLE;
-  /** Passes since the last counted run that was not right, this session. */
+  /** The row after the latest pass (lib/stores/rightRow.ts, shared with the lesson steps), for its reward. */
   let rightRow = 0;
   /** The run in flight: its abort handle and the settle function of its `ended` promise. */
   let flight: { readonly abort: AbortController; readonly settle: (end: RunEnd) => void } | null = null;
@@ -191,8 +192,9 @@ export function createRunController(deps: RunControllerOptions): RunController {
       } catch (error) {
         onError(error);
       }
-      if (applied.change?.kind === "pass") rightRow += 1;
-      else if (applied.change?.kind === "fail" && applied.change.counted) rightRow = 0;
+      // The row of right answers (lib/stores/rightRow.ts): a pass on the first try raises it, a counted wrong run ends it.
+      if (applied.change?.kind === "pass") rightRow = applied.change.firstTry ? rightFirstTry() : rightLate();
+      else if (applied.change?.kind === "fail" && applied.change.counted) breakRow();
       flight = null;
       const done: RunDone = { phase: "done", submission, response, saveCommitted, reward: saveCommitted ? rewardOf(applied.change, rightRow) : null };
       setState(done);

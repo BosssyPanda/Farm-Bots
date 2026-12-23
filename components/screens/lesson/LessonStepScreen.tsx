@@ -48,6 +48,7 @@ import { saveGate } from "@/lib/ui/saveStatus";
 import { firstTypedNoteShown, tilePairNoteShown } from "@/lib/ui/lessonNotes";
 import { KIT_ISLAND_COPY } from "@/components/screens/kitIsland/copy";
 import { askedTilesOf, tileOfAnswer, type NamedTile } from "@/lib/ui/askedTiles";
+import { breakRow, currentRow, rightFirstTry, rightLate } from "@/lib/stores/rightRow";
 import { clearStepWin, fireStepWin, motionIsReduced } from "@/lib/stores/stepWin";
 import { checkFill, checkPredict, repairFill, solvedOnTry, splitBlanks } from "./lessonCheck";
 import { askLine, fixLines, type Ask, type Fix } from "@/lib/client/fixNote";
@@ -330,6 +331,8 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
   /** Pays the step through the save store; the XP it paid (0 on a replay or with no save). */
   const complete = useCallback(
     (tries: number): number => {
+      if (tries === 1) rightFirstTry();
+      else rightLate();
       let xp = 0;
       getKit().saveStore.update((save) => {
         const outcome = completeStep(save, { stepId: step.id, kind: step.kind, solvedOnTry: tries, answerShown: false }, Date.now(), -new Date().getTimezoneOffset());
@@ -380,7 +383,7 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
       const acts = moves !== null && stageIsland !== null && !motionIsReduced();
       if (!acts) {
         finish(complete(tries));
-        fireStepWin(tile);
+        fireStepWin(tile, currentRow());
         return;
       }
       setAnswering(step.id);
@@ -393,7 +396,7 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
           dropAnswer.current = NOTHING;
           setAnswering(null);
           finish(xp);
-          fireStepWin(tile);
+          fireStepWin(tile, currentRow());
         },
       );
     },
@@ -422,6 +425,7 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
       if (checkPredict(picked, step.question.right).right) {
         rightAnswer(solvedOnTry(active.wrongChecks), (xp) => patch({ solved: true, lines: [{ kind: "ok", text: predictRightLine(choice.text), xp }] }), tileOfAnswer(step, choice.text));
       } else {
+        breakRow();
         patch({ picked: null, struck: [...active.struck, picked], wrongChecks: active.wrongChecks + 1, lines: [...active.lines, { kind: "bad", lead: choice.text, text: choice.slip ?? "" }] });
       }
       return;
@@ -449,6 +453,7 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
         rightAnswer(solvedOnTry(active.wrongChecks), (xp) => patch({ solved: true, states, lines: [{ kind: "ok", text: FILL_RIGHT_LINE, xp }] }), null);
       } else {
         const wrong = result.blanks.flatMap((blank, i) => (blank.right || blank.line === null ? [] : [{ kind: "bad" as const, text: blankLine(i + 1, blank.typed, blank.line) }]));
+        breakRow();
         patch({ states, wrongChecks: active.wrongChecks + 1, lines: wrong });
         const badFile = fileOfBlank(step.files, result.blanks.findIndex((blank) => !blank.right));
         if (badFile !== null) setChosenTab({ stepId: step.id, name: badFile });

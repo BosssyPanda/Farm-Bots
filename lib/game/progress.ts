@@ -121,6 +121,8 @@ export type RunChange =
       readonly oldBestTicks: number | null;
       /** True when this pass made the objective's first pass. */
       readonly firstPass: boolean;
+      /** True when no run of this objective was ever not right before this pass (the row of right answers counts only these). */
+      readonly firstTry: boolean;
     }
   | {
       readonly kind: "fail";
@@ -344,6 +346,7 @@ export function applyRun(
       islandsOpened: islands.opened,
       stepsSkipped,
       newBests: bests.metrics,
+      firstTry: previous.notRightRuns === 0,
       ticks: bests.ticks,
       oldBestTicks: bests.oldBestTicks,
       firstPass,

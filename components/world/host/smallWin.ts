@@ -7,11 +7,12 @@
 import type { Material, InstancedMesh, Object3D, Scene, Vector3 } from "three";
 import { Particles } from "@/components/world/blocky/shared/fx.mjs";
 import { HOP_SECONDS, hopLift, sparkleBurst } from "@/components/world/blocky/shared/smallWin.mjs";
+import { sparksFor } from "@/lib/stores/rightRow";
 import type { StepWin } from "@/lib/stores/stepWin";
 import type { LooksField } from "./fieldLooks";
 
-/** The most sparkles alive at once (one ring is 14, and a ring lives 1.1 s). */
-const POOL = 48;
+/** The most sparkles alive at once (one ring is 14 to 30, and a ring lives 1.1 s). */
+const POOL = 72;
 /** The sparkles of a tile rise from just above its soil. */
 const TILE_LIFT = 0.1;
 
@@ -48,7 +49,7 @@ export function createSmallWin(parts: SmallWinParts): SmallWin {
       const field = parts.field();
       const tile = win.tile;
       const on = tile !== null && field !== undefined && tile.x >= 0 && tile.y >= 0 && tile.x < field.cols && tile.y < field.rows ? { x: field.x0 + tile.x + 0.5, y: (field.y ?? 0) + TILE_LIFT, z: field.z0 + tile.y + 0.5 } : null;
-      sparkleBurst(glow, on ?? bossy.position);
+      sparkleBurst(glow, on ?? bossy.position, sparksFor(win.row));
       sparkles = 1.2;
       hop = 0;
     },

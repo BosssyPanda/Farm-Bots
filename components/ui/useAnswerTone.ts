@@ -7,6 +7,7 @@
  * Effects slider silence it, and nothing sounds before the player's first press or key.
  */
 import { useEffect, useRef } from "react";
+import { currentRow, toneFor } from "@/lib/stores/rightRow";
 import { acquireWorldAudio, type AnswerTone, type WorldAudio } from "@/lib/audio/worldAudio";
 
 export function useAnswerTone(outcome: AnswerTone | null, tick: unknown, scope: unknown = null): void {
@@ -24,6 +25,7 @@ export function useAnswerTone(outcome: AnswerTone | null, tick: unknown, scope: 
     const was = seen.current;
     seen.current = { tick, scope };
     if (outcome === null || was.scope !== scope || Object.is(was.tick, tick)) return;
-    audio.current?.play(outcome);
+    // A right answer sounds a step higher for each in the row (lib/stores/rightRow.ts); the row was set when the answer was counted.
+    audio.current?.play(outcome === "right" ? toneFor(currentRow()) : outcome);
   }, [outcome, tick, scope]);
 }

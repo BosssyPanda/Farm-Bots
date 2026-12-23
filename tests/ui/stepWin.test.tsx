@@ -104,7 +104,7 @@ describe("Tweak, Fix and Write", () => {
     await press();
     await settle();
     expect(lines().map((line) => line.getAttribute("data-kind"))).toEqual(["ok"]);
-    expect(win()).toEqual({ id: expect.any(Number), tile: null });
+    expect(win()).toEqual({ id: expect.any(Number), tile: null, row: expect.any(Number) });
   });
 
   it("a wrong run and Show me give none", async () => {
@@ -151,7 +151,7 @@ describe("Predict and Fill without moves", () => {
     fireEvent.click(screen.getByRole("button", { name: rightChoice("B1.1.1/predict") }));
     await press();
     expect(document.querySelectorAll('[data-kind="ok"]')).toHaveLength(1);
-    expect(win()).toEqual({ id: expect.any(Number), tile: null });
+    expect(win()).toEqual({ id: expect.any(Number), tile: null, row: expect.any(Number) });
   });
 
   it("Fill: a wrong word gives none, the right word gives 1 win", async () => {
@@ -164,7 +164,7 @@ describe("Predict and Fill without moves", () => {
     fillRight("B1.1.1/fill");
     await press();
     expect(document.querySelectorAll('[data-kind="ok"]')).toHaveLength(1);
-    expect(win()).toEqual({ id: expect.any(Number), tile: null });
+    expect(win()).toEqual({ id: expect.any(Number), tile: null, row: expect.any(Number) });
   });
 
   it("gives none with motion turned down, and RIGHT shows at once", async () => {
@@ -183,7 +183,7 @@ describe("Predict and Fill with moves", () => {
     fireEvent.click(screen.getByRole("button", { name: rightChoice("B2.3.3/predict") }));
     await press();
     expect(document.querySelectorAll('[data-kind="ok"]')).toHaveLength(1);
-    expect(win()).toEqual({ id: expect.any(Number), tile: { x: 4, y: 0 } });
+    expect(win()).toEqual({ id: expect.any(Number), tile: { x: 4, y: 0 }, row: expect.any(Number) });
   });
 
   it("Predict: Bossy acts the run out first; RIGHT, the XP and the win come together when he is done, the save is paid at once", async () => {
@@ -205,7 +205,7 @@ describe("Predict and Fill with moves", () => {
     act(() => markRunShown(clock));
     await settle();
     expect(lines().map((line) => line.getAttribute("data-kind"))).toEqual(["ok"]);
-    expect(win()).toEqual({ id: expect.any(Number), tile: { x: 4, y: 0 } });
+    expect(win()).toEqual({ id: expect.any(Number), tile: { x: 4, y: 0 }, row: expect.any(Number) });
     expect(plank().textContent).toContain("Next step");
   });
 
@@ -235,7 +235,7 @@ describe("Predict and Fill with moves", () => {
     });
     await settle();
     expect(lines().map((line) => line.getAttribute("data-kind"))).toEqual(["ok"]);
-    expect(win()).toEqual({ id: expect.any(Number), tile: null });
+    expect(win()).toEqual({ id: expect.any(Number), tile: null, row: expect.any(Number) });
   });
 
   it("leaving in the middle (Back) stops it: no win, no stale replay, and the plank is not stuck", async () => {

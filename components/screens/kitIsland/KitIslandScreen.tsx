@@ -21,6 +21,7 @@ import type { SuggestSource } from "@/lib/editor/suggest";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from "react";
 import { useFlyIn } from "@/lib/stores/flyIn";
 import { useWords } from "@/lib/stores/words";
+import { useSameRuns } from "@/lib/ui/sameRuns";
 import { useHelpTick, useStuck } from "@/lib/ui/useStuck";
 import { CODE_AREA_CLASS, CodeLines, type CodeClipboardProps } from "@/components/screens/kit/CodeClipboard";
 import { islandKicker } from "@/components/screens/kit/copy";
@@ -543,9 +544,10 @@ export function KitIslandScreen({ island, challenges, challengeParam, kitKind, o
     const kit = getKit();
     void import("@/lib/ui/run/unlockNow").then(({ unlockNow }) => unlockNow(kit, objective.id));
   };
+  const sameRuns = useSameRuns(objective.id);
   useStuck({
     taskKey: objective.id,
-    wrongRuns: gate.kind === "ready" ? (gate.save.progress.objectives[objective.id]?.notRightRuns ?? 0) : 0,
+    wrongRuns: (gate.kind === "ready" ? (gate.save.progress.objectives[objective.id]?.notRightRuns ?? 0) : 0) + sameRuns,
     quiet,
     helpTick,
     onHelp: () => {

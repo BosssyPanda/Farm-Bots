@@ -39,6 +39,7 @@ import { firstUnsettled } from "@/lib/ui/kit/lessonChoice";
 import { useErrorTab } from "@/lib/ui/kit/useErrorTab";
 import { useHintLadder } from "@/lib/ui/kit/hintLadder";
 import { useHelpTick, useStuck } from "@/lib/ui/useStuck";
+import { useSameRuns } from "@/lib/ui/sameRuns";
 import { useWords } from "@/lib/stores/words";
 import { useFlyIn } from "@/lib/stores/flyIn";
 import { maxHintFor } from "@/lib/client/stepSession";
@@ -681,12 +682,13 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
   const fillShowMeOpen = fillHelpable && blanksHere > 0 && (active.wrongChecks >= 2 || active.helps >= 2);
   useStuck({
     taskKey: step.id,
-    wrongRuns: step.kind === "fill" ? active.wrongChecks : serverStep.view.wrongRuns,
+    wrongRuns: step.kind === "fill" ? active.wrongChecks : serverStep.view.wrongRuns + sameRuns,
     quiet: (hintMax > 0 || fillHelpable) && gate.kind === "ready" && !serverStep.solved && !active.solved && stepRecord?.done !== true && !pending && !suspended && !wordsOpen && !panels.skyOpen && !flySign,
     helpTick,
     onHelp: () => {
       if (step.kind === "fill") {
         if (!fillHelpable || step.blanks === null || blanksHere === 0) return;
+  const sameRuns = useSameRuns(step.id);
         if (active.wrongChecks >= 1 || active.helps >= 1) return void patch({ helps: 2 });
         const checked = checkFill(step.blanks, active.values);
         const at = checked.blanks.findIndex((blank) => !blank.right);

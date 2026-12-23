@@ -25,6 +25,7 @@ import { useExplainCard } from "@/lib/ui/explainCardsContext";
 import { KitEditor } from "@/lib/editor/KitEditor";
 import { useSuggestSource } from "@/lib/editor/useSuggestSource";
 import { requestMonaco } from "@/lib/editor/monacoLoad";
+import { bumpSameRun, useSameRuns } from "@/lib/ui/sameRuns";
 import { SAME_CODE_LINE, withShowMeLine, type ShowMeProgress } from "@/lib/client/runNote";
 import { hintLevelFor, maxHintFor, type ServerStepKind } from "@/lib/client/stepSession";
 import { unlockSolution } from "@/lib/game/progress";
@@ -266,7 +267,8 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
     stuckAssists.set(id, assists + add);
     setAssists(assists + add);
   };
-  const notRightNow = challenge !== null ? (challengeRecord?.notRightRuns ?? 0) : wrongs;
+  const sameRuns = useSameRuns(id);
+  const notRightNow = (challenge !== null ? (challengeRecord?.notRightRuns ?? 0) : wrongs) + sameRuns;
   // A Fill has no hints: the line of the first blank that is not right shows (no wrong try), then Show me opens and glows; a solved, done or
   // read-only step never offers it. The blanks are judged by the accepted words here, as the lines under a failed run do.
   const fillStep = step !== null && step.kind === "fill" ? step : null;
@@ -376,6 +378,7 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
       }
     }
     if (lastNotPassed.current === queryNow) {
+      bumpSameRun(id);
       patch({ lines: [{ kind: "bad", text: SAME_CODE_LINE }], runs: work.runs + 1 });
       return;
     }

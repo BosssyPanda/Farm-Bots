@@ -208,7 +208,7 @@ describe("runNote", () => {
       it("not a statement: not when a number is stuck to a letter", () => {
         const code = "compiler.err.not.stmt";
         expect(line(code, "not a statement", "drone.harvest;")).toBe("Line 1 uses harvest without (). A call ends with (), so type harvest()");
-        expect(line(code, "not a statement", "int 2a = 3;")).toBe(general(1));
+        expect(line(code, "not a statement", "int 2a = 3;")).toBe("Line 1 makes a name that starts with a digit. A name starts with a letter");
       });
       it("== where = is meant: only when the line starts with a name and ==", () => {
         const code = "compiler.err.not.stmt";

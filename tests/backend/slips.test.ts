@@ -25,7 +25,7 @@ describe("what the paper says to a natural slip", () => {
   });
 
   it("only a word that nothing in the code explains is a question of spelling", () => {
-    expect(cases.filter((each) => GENERAL.test(each.says)).map((each) => each.name)).toEqual(["drone.plantseed", "near miss that must stay general"]);
+    expect(cases.filter((each) => GENERAL.test(each.says)).map((each) => each.name)).toEqual(["drone.plantseed", "near miss that must stay general", "helper never written"]);
     expect(cases.length).toBeGreaterThan(130);
   });
 });

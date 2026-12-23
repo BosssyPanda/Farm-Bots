@@ -1,0 +1,21 @@
+/* The surprise crate: blocks of wood that fall, wait, open. Transform and opacity only; still when motion is turned down. */
+.layer { position: fixed; inset: 0; z-index: 40; display: grid; place-items: end center; padding-bottom: 14vh; pointer-events: none; }
+.crate { position: relative; width: 120px; height: 104px; padding: 0; border: 4px solid #2B1D14; border-radius: 4px; background: #8D5C36; box-shadow: 0 6px 0 #2B1D14, inset 0 0 0 6px #95623A; cursor: pointer; pointer-events: auto; animation: crate-fall 760ms cubic-bezier(0.3, 0, 0.8, 1) both; }
+.crate:focus-visible { outline: 4px solid #FFD27A; outline-offset: 4px; }
+.lid { position: absolute; left: -8px; right: -8px; top: -14px; height: 22px; border: 4px solid #2B1D14; border-radius: 3px; background: #855631; }
+.slats { position: absolute; inset: 14px 10px 10px; background: repeating-linear-gradient(90deg, #6B4528 0 4px, transparent 4px 28px); opacity: 0.55; }
+.dust { position: absolute; left: 50%; bottom: -6px; width: 0; height: 0; }
+.dust i { position: absolute; width: 14px; height: 14px; background: #E9DCC2; opacity: 0; animation: dust-puff 700ms ease-out 700ms both; }
+.dust i:nth-child(1) { left: -78px; } .dust i:nth-child(2) { left: -44px; animation-delay: 740ms; } .dust i:nth-child(3) { left: 34px; animation-delay: 740ms; } .dust i:nth-child(4) { left: 66px; }
+.card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 300px; padding: 54px 24px 18px; background: #FAF4E6; border: 3px solid #2B1D14; border-radius: 4px; box-shadow: 0 6px 0 #2B1D14; color: #2B1D14; pointer-events: auto; animation: card-in 320ms ease-out both; }
+.gift { position: absolute; left: 50%; top: -34px; width: 44px; height: 44px; margin-left: -22px; border: 4px solid #2B1D14; background: #FFD27A; box-shadow: inset 0 0 0 6px #E0A526; animation: gift-rise 900ms cubic-bezier(0.2, 0.9, 0.3, 1.1) both; }
+.line { font: 600 18px/1.25 var(--font-fredoka, system-ui, sans-serif); text-align: center; }
+.later { margin-top: 8px; height: 44px; padding: 0 22px; border: 3px solid #2B1D14; border-radius: 8px; background: #FAF4E6; box-shadow: 0 4px 0 #2B1D14; font: 700 17px/1 var(--font-fredoka, system-ui, sans-serif); color: #2B1D14; cursor: pointer; }
+.later:hover { background: #EADFC8; }
+@keyframes crate-fall { 0% { transform: translateY(-80vh); } 70% { transform: translateY(0); } 82% { transform: translateY(-14px); } 100% { transform: translateY(0); } }
+@keyframes dust-puff { 0% { opacity: 0.9; transform: translateY(0) scale(0.6); } 100% { opacity: 0; transform: translateY(-22px) scale(1.5); } }
+@keyframes card-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes gift-rise { 0% { transform: translateY(70px); opacity: 0; } 100% { transform: translateY(0); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .crate, .dust i, .card, .gift { animation: none; } .dust { display: none; } }
+:global(html[data-motion='reduce']) .crate, :global(html[data-motion='reduce']) .card, :global(html[data-motion='reduce']) .gift { animation: none; }
+:global(html[data-motion='reduce']) .dust { display: none; }

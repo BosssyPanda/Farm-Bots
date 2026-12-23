@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { CrateMoment } from "@/components/screens/crate/CrateMoment";
 import { LiveRunKitProvider } from "@/lib/ui/run/LiveRunKitProvider";
 
 /**
@@ -8,5 +9,10 @@ import { LiveRunKitProvider } from "@/lib/ui/run/LiveRunKitProvider";
  * kit's code; the dev pages get the FIXTURE kit from app/dev/layout.tsx.
  */
 export default function IslandLayout({ children }: { children: ReactNode }) {
-  return <LiveRunKitProvider>{children}</LiveRunKitProvider>;
+  return (
+    <LiveRunKitProvider>
+      {children}
+      <CrateMoment />
+    </LiveRunKitProvider>
+  );
 }

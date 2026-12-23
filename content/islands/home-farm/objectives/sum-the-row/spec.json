@@ -12,9 +12,9 @@
   "structureRules": [],
   "roots": [],
   "hints": [
-    "drone.scan().moisture() reads the moisture of the tile under Bossy, a number from 0 to 9. Bossy starts on (0, 0), and row 0 is farm.width() tiles long.",
-    "Make an int called total that starts at 0. In a for loop over the row, add the reading of the tile under Bossy to total, then move east unless it is the last tile. After the loop, an if statement picks the crop.",
-    "int total = 0;\nfor (int x = 0; x < farm.width(); x++) {\n    total = total + drone.scan().________();\n    // move east unless this is the last tile\n}\nif (total ________ 30) {\n    drone.plant(Crop.WHEAT);\n} else {\n    drone.plant(Crop.________);\n}"
+    "The loop visits each tile of row 0 once, and total starts at 0. On each tile, drone.scan().moisture() is the moisture of the tile under Bossy, a number from 0 to 9.",
+    "Inside the loop, add that reading to total: total = total + the reading. After the loop ends, write an if and an else: wheat when total is 30 or more, otherwise carrot.",
+    "total = total + drone.scan().________();\n// after the loop:\nif (total ________ 30) {\n    drone.plant(Crop.WHEAT);\n} else {\n    drone.plant(Crop.________);\n}"
   ],
   "starter": { "fails": "right-crop" },
   "fakes": [

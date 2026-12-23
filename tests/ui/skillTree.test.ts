@@ -6,7 +6,6 @@ import { SEEN_KEY, newBlooms, readSeen, seenFrom, skillState, topicTitle, writeS
 import { freshSave, withConcept, withObjective } from "./lib/runFixtures";
 
 const { registry } = createFixtureKit({ delayMs: 0 });
-const HOME = islandConceptCodes("home-farm");
 const ISLANDS: readonly SkillIslandFacts[] = [{ id: "home-farm", name: "Home Farm" }];
 const PASSED = { status: "passed" } as const;
 
@@ -20,7 +19,10 @@ describe("the skill tree's facts (lib/ui/skillTree.ts)", () => {
 
   it("keeps each branch in lesson order and gives every topic a title from its first New code card", () => {
     const state = skillState(freshSave(), registry, ISLANDS);
-    expect(state.branches[0]?.topics.map((topic) => topic.code)).toEqual([...HOME]);
+    // The order the game teaches in: the first lesson on Home Farm is B2.3.1, not the first syllabus number.
+    const home = state.branches[0]?.topics.map((topic) => topic.code) ?? [];
+    expect(home.slice(0, 5)).toEqual(["B2.3.1", "B2.1.1", "B2.3.2", "B2.3.3", "B2.3.4"]);
+    for (const branch of state.branches) expect(branch.topics.map((topic) => topic.code).sort()).toEqual([...islandConceptCodes(branch.id)].sort());
     for (const branch of state.branches) for (const topic of branch.topics) expect(topic.title.length).toBeGreaterThan(2);
     expect(topicTitle("home-farm", "B1.1.1")).toBe("Tests at the edge");
   });
@@ -46,6 +48,11 @@ describe("the skill tree's facts (lib/ui/skillTree.ts)", () => {
     expect(market?.topics.every((topic) => topic.state === "todo")).toBe(true);
     expect(market?.closedText).toMatch(/^Opens after \d+ of \d+ lesson challenges on Home Farm\. You have \d+\.$/);
     expect(state.branches[0]?.closedText).toBeNull();
+  });
+
+  it("the glowing bud of a new player is the lesson that Play opens", () => {
+    const home = skillState(freshSave(), registry, ISLANDS).branches[0];
+    expect(home?.topics.find((topic) => topic.state === "next")?.code).toBe("B2.3.1");
   });
 
   it("claims no progress and no next bud before the save is read", () => {

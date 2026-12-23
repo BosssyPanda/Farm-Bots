@@ -7,10 +7,10 @@
  * so this page does not load the cards).
  */
 import type { IbCode, IslandId } from "@/fixtures/engine/first-pass/types";
+import { catalogRegistry } from "@/lib/game/catalogRegistry";
 import { gateCount, gateRequired, gatesPassed, isIslandOpen } from "@/lib/game/islands";
 import type { ConceptRegistry, Save } from "@/lib/ui/runTypes";
 import { catalogIslandOrder } from "./catalog";
-import { islandConceptCodes } from "./concepts";
 import { conceptStatus } from "./saveProgress";
 import titlesJson from "./skillTitles.json";
 
@@ -57,9 +57,9 @@ export function topicTitle(island: IslandId, code: IbCode): string {
   return hit[1];
 }
 
-/** The branch's topics in lesson order, with no state yet. */
+/** The branch's topics in the order the game teaches them (the order of their challenges on the island, not the syllabus numbers), with no state yet. */
 export function branchCodes(island: IslandId): readonly IbCode[] {
-  return islandConceptCodes(island);
+  return (catalogRegistry.gateConceptsOf.get(island) ?? []) as readonly IbCode[];
 }
 
 export function closedWords(prevName: string, required: number, count: number, passed: number): string {

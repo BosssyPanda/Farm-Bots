@@ -52,7 +52,7 @@ export const SAMPLE_PAGES: readonly GuidePage[] = [
     words: [{ word: "drone.rest()", say: "Waits 1 step. Nothing else happens." }],
   },
   {
-    id: "wheat",
+    id: "crop:wheat",
     kind: "crop",
     name: "Wheat",
     unlockId: null,
@@ -86,8 +86,7 @@ const UNLOCK_OF_MACHINE: Readonly<Record<string, string>> = Object.fromEntries(O
 /** The id the 3D farm knows a page by (WHEAT, packing-press), for its picture and for a click on the field; null on the 2 first pages. */
 export function farmIdOf(page: GuidePage): string | null {
   if (page.kind === "intro") return null;
-  if (page.unlockId === null) return page.id.toUpperCase();
-  const [kind, id = ""] = page.unlockId.split(":");
+  const [kind, id = ""] = (page.unlockId ?? page.id).split(":");
   return kind === "crop" ? id.toUpperCase() : (MACHINE_OF_UNLOCK[id] ?? id);
 }
 

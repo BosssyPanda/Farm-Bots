@@ -65,8 +65,9 @@ function ring() {
 
 function bud() {
   const b = new GeoBuilder();
-  b.box(-0.7, -0.5, -0.5, 0.7, 0.5, 0.5, paletteColor('leaf_dark'));
-  b.box(-0.35, 0.5, -0.35, 0.35, 1.05, 0.35, paletteColor('leaf'));
+  b.box(-0.85, -0.6, -0.6, 0.85, 0.6, 0.6, paletteColor('leaf_light'));
+  b.box(-0.45, 0.6, -0.45, 0.45, 1.3, 0.45, paletteColor('leaf'));
+  b.box(-0.3, -0.3, 0.6, 0.3, 0.3, 0.72, paletteColor('leaf_light'), { emissive: 0.5 });
   return b.toArrays();
 }
 

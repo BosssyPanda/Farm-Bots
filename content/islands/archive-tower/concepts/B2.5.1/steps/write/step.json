@@ -4,7 +4,7 @@
   "concept": "B2.5.1",
   "title": "Write the Log Line",
   "wrapper": "none",
-  "goal": "The method saveTotal adds 1 line to the end of log.txt that says Total: and the total, such as Total: 40. Write the 3 lines that open the writer, write the line and close it.",
+  "goal": "The method saveTotal adds 1 line, such as Total: 40, to the end of log.txt. Write the 3 lines that open the writer, write the line and close it. In the text, \\n ends a line.",
   "hints": [
     "Open the writer so it adds to the end, write the text, then close the writer. Earlier steps showed each of the 3 parts.",
     "Make a FileWriter for log.txt with true as the second value. Call write with \"Total: \" + total + \"\\n\", where \\n ends the line. Then close the writer.",

@@ -7,7 +7,7 @@
   "goal": "The method record adds a line to the end of log.txt. It has 1 bug. Find it and fix it.",
   "symptom": "After record runs, log.txt does not hold the new line.",
   "hints": [
-    "The line is written, but a writer keeps its text until something finishes it. Look at what the method does after the write line.",
+    "The line waits inside the writer. It reaches the file only when the writer is finished. Look at what the method does after the write line.",
     "A FileWriter keeps its text until you close it. Add that call after the write line.",
     "out.________();"
   ],

@@ -1761,10 +1761,10 @@
 .side-plank::before, .side-plank::after { width: 4px; margin-bottom: 4px; }
 .side-plank::before { left: 16px; }
 .side-plank::after { right: 16px; }
-.next-plank { position: absolute; right: calc(50% + 156px); bottom: 33px; }
+.next-plank { position: absolute; right: calc(50% + 156px); bottom: 33px; padding: 0 15px; }
 /* Under 1408 px the help line steps back from its place, under 1320 px the plank is a little smaller. Under 1240 px the Tour row reaches there too:
    the plank stands over Run, in line with its left edge and clear of the clipboard. */
-@media (max-width: 1407.98px) { .root:has(.next-plank) .help { visibility: hidden; } }
+@media (max-width: 1439.98px) { .root:has(.next-plank) .help { visibility: hidden; } }
 @media (max-width: 1319.98px) { .next-plank { height: 46px; padding: 0 14px; font-size: 20px; } }
 @media (max-width: 1239.98px) { .next-plank { right: auto; left: calc(50% - 128px); bottom: 124px; } .root:has(.next-plank) .help { visibility: visible; } }
 @media (max-width: 1099.98px) { .next-plank { left: calc(50% - 130px); } }

@@ -46,7 +46,7 @@
       },
       "2": {
         "args": [
-          "a;b"
+          ";x"
         ]
       }
     }
@@ -65,6 +65,11 @@
     {
       "name": "and-not-or",
       "why": "Joins the tests with &&, so an input needs all 3 marks to be spotted.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "mark-not-at-start",
+      "why": "Tests each mark with > 0, so a mark as the first character is missed.",
       "fails": "matches-goal"
     }
   ]

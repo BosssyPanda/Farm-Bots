@@ -20,7 +20,7 @@ import java.util.List;
  * {@code int fittest(int[][] population, int[] target)} (the index of the best seed, the lowest on a tie; 2 to 5
  * seeds). The harness calls each method itself (wrapper none). Case i calls METHODS.get(i % 4) in the order
  * fitness, crossover, mutate, fittest; round = i / 4 (6 rounds each). Each check judges only its own method's
- * cases and reads the arguments as the harness passed them.
+ * cases and reads the arguments as the harness passed them. mutate and crossover also fail when the method changed an array it was given.
  *
  * <p>Pinned rounds, the same shape on every seed. fitness: 0 genes equal to the target (the answer is the
  * length); 1 every gene opposite (0). crossover: 0 cut 0; 1 cut equal to the length; 2 mum all 1s, dad all 0s and
@@ -233,6 +233,14 @@ public final class SeedBreederChecks implements ObjectiveChecks {
         return null;
     }
 
+    /** A plain sentence when the method left the array it was given changed, or null when it is as it was. */
+    private static String changedProblem(CaseState state, String method, int index, int[] before, String name) {
+        if (Arrays.equals(state.argumentIntArray(index), before)) {
+            return null;
+        }
+        return method + " changed the " + name + " you gave it. Build a new array.";
+    }
+
     /** fitness returns the number of positions where genes and target hold the same value. */
     private static void fitnessRight(CaseState state, CheckResult result) {
         if (!judges(state, FITNESS, result)) {
@@ -259,6 +267,14 @@ public final class SeedBreederChecks implements ObjectiveChecks {
         int[] dad = state.call().args().get(1).intArray();
         int cut = state.call().args().get(2).intValue();
         int[] want = crossoverReference(mum, dad, cut);
+        String changed = changedProblem(state, CROSSOVER, 0, mum, "mum");
+        if (changed == null) {
+            changed = changedProblem(state, CROSSOVER, 1, dad, "dad");
+        }
+        if (changed != null) {
+            result.fail(changed);
+            return;
+        }
         String problem = arrayProblem(CROSSOVER, state.returnedIntArray(), want,
                 "take mum's genes before index " + cut + " and dad's genes from index " + cut + " on");
         if (problem == null) {
@@ -276,6 +292,11 @@ public final class SeedBreederChecks implements ObjectiveChecks {
         int[] genes = state.call().args().get(0).intArray();
         int position = state.call().args().get(1).intValue();
         int[] want = mutateReference(genes, position);
+        String changed = changedProblem(state, MUTATE, 0, genes, "seed");
+        if (changed != null) {
+            result.fail(changed);
+            return;
+        }
         String problem = arrayProblem(MUTATE, state.returnedIntArray(), want,
                 "flip only the gene at index " + position + " (0 becomes 1, 1 becomes 0) and keep the rest");
         if (problem == null) {

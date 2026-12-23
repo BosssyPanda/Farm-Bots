@@ -55,5 +55,7 @@
   "starter": {
     "fails": "checks-right"
   },
-  "fakes": []
+  "fakes": [
+    { "name": "tie-counts-as-cheaper", "fails": "cheaper-right", "why": "Uses <= so a tie between polls and interrupts is called cheaper." }
+  ]
 }

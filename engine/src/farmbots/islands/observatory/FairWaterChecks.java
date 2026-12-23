@@ -19,7 +19,7 @@ import java.util.List;
  * (the two rates' difference, never negative) and {@code boolean isUnfair(int[] village, int[] approved, double
  * limit)} (the gap is more than limit). The harness calls each method itself (wrapper none): case i calls
  * METHODS.get(i % 3) and each check judges only its own method's cases. Both villages send at least 1 request in
- * every case, so no reference division is by zero, and no isUnfair case has a gap equal to its limit.
+ * every case, so no reference division is by zero. Only isUnfair round 3 has a gap equal to its limit (0.75 - 0.5 and the limit 0.25).
  *
  * <p>Rounds (case index / 3), the same shape on every seed: round 0 gives both villages the same rate (gap 0), round 1
  * favours Dale (a gap above 0.6, so a gap written without its absolute value comes out negative), round 2 favours Hill
@@ -36,6 +36,8 @@ public final class FairWaterChecks implements ObjectiveChecks {
     private static final int EQUAL_ROUND = 0;
     private static final int DALE_ROUND = 1;
     private static final int HILL_ROUND = 2;
+    /** The isUnfair round whose gap equals its limit. */
+    private static final int TIE_ROUND = 3;
     private static final int HILL = 0;
     private static final int DALE = 1;
     private static final double TOLERANCE = 1e-6;
@@ -101,6 +103,12 @@ public final class FairWaterChecks implements ObjectiveChecks {
         }
         if (method.equals(GAP)) {
             return new Case(lists, Plot.of(1, 1), Call.method(GAP, Call.of(village), Call.of(approved)));
+        }
+        if (round == TIE_ROUND) {
+            village = villages(rng, 4, 4);
+            approved = answers(village, 3, 2);
+            lists = "the village " + Values.list(village) + " and approved " + Values.list(approved);
+            return new Case(lists + " and the limit 0.25", Plot.of(1, 1), Call.method(FLAG, Call.of(village), Call.of(approved), Call.of(0.25)));
         }
         double gap = gapOf(village, approved);
         int pick = rng.nextInt(LIMITS.size());

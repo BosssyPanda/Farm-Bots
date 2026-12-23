@@ -67,7 +67,7 @@
             15,
             61
           ],
-          15
+          8
         ]
       }
     }
@@ -81,6 +81,11 @@
     {
       "name": "always-all",
       "why": "Sends every frame to all ports, even for a known address.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "port-zero-is-unknown",
+      "why": "Tests switchPort with > 0, so an address in the first place of the table is called unknown.",
       "fails": "matches-goal"
     }
   ]

@@ -16,7 +16,7 @@ import java.util.List;
  * {@code int machinesNeeded(int dataGb, int machineGb)} (the data divided by the machine size, rounded up) and
  * {@code String bestDevice(int work, int maxRounds)} (the first of laptop 4, GPU 64 and TPU 256 units that needs at
  * most maxRounds rounds, else HPC). The harness calls each method itself (wrapper none): case i calls
- * METHODS.get(i % 3) and each check judges only its own method's cases. No device needs exactly maxRounds rounds.
+ * METHODS.get(i % 3) and each check judges only its own method's cases. Only bestDevice rounds 4 and 5 sit on the edge: the laptop needs exactly maxRounds rounds, then the GPU.
  *
  * <p>Rounds (case index / 3), the same shape on every seed: roundsNeeded and machinesNeeded round 0 divide exactly and
  * round 1 has less work than 1 device size (the answer is 1); bestDevice rounds 0 to 3 are made so that the answer is
@@ -62,6 +62,12 @@ public final class PickTheHardwareChecks implements ObjectiveChecks {
             int amount = round == 0 ? size * rng.nextInt(1, 6) : round == 1 ? rng.nextInt(1, size) : rng.nextInt(1, 400);
             String label = method.equals(ROUNDS) ? "the work " + amount + " and the units " + size : "the data " + amount + " GB and the machines of " + size + " GB";
             return new Case(label, Plot.of(1, 1), Call.method(method, Call.of(amount), Call.of(size)));
+        }
+        if (round == 4 || round == 5) {
+            int units = round == 4 ? UNITS.get(0) : UNITS.get(1);
+            int edgeRounds = rng.nextInt(2, round == 4 ? 21 : 8);
+            return new Case("the work " + units * edgeRounds + " and the maxRounds " + edgeRounds, Plot.of(1, 1),
+                    Call.method(DEVICE, Call.of(units * edgeRounds), Call.of(edgeRounds)));
         }
         int kind = round < 4 ? round : rng.nextInt(4);
         int maxRounds;

@@ -21,5 +21,11 @@
     "public boolean script(String input) {\n    for (int i = 0; i + 7 <= input.length(); i++) {\n        if (input.substring(i, i + ________).________(\"<script\")) {\n            return true;\n        }\n    }\n    return false;\n}"
   ],
   "starter": { "fails": "injection-right" },
-  "fakes": []
+  "fakes": [
+    { "name": "script-misses-the-end", "fails": "script-right", "why": "Stops the window one place early, so a script tag at the very end is missed." },
+    { "name": "script-only-at-start", "fails": "script-right", "why": "Slides the window start but cuts at 7, so a script tag is found only at the start." },
+    { "name": "nine-is-not-a-digit", "fails": "password-right", "why": "Tests the digit with < 9, so a password whose only digit is 9 is called weak." },
+    { "name": "zero-is-not-a-digit", "fails": "password-right", "why": "Tests the digit with > 0, so a password whose only digit is 0 is called weak." },
+    { "name": "injection-misses-the-start", "fails": "injection-right", "why": "Tests each mark with > 0, so a mark as the first character is missed." }
+  ]
 }

@@ -37,6 +37,24 @@
       "width": 5,
       "height": 1
     },
-    "tickLimit": 600
-  }
+    "tickLimit": 600,
+    "pinned": {
+      "1": {
+        "args": [
+          [
+            3,
+            8,
+            5
+          ]
+        ]
+      }
+    }
+  },
+  "fakes": [
+    {
+      "name": "starts-at-60",
+      "why": "Starts the largest at 60, so a list of small percents gives the wrong gap.",
+      "fails": "matches-goal"
+    }
+  ]
 }

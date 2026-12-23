@@ -21,7 +21,7 @@ import java.util.List;
  * <p>Rounds (case index / 3), the same shape on every seed: round 0 gives a 10 address, 1 bit and the first host;
  * round 1 gives the edges of the 172 range (second 16 or 31, which are private), 20 bits and the last host; round 2
  * gives the cells just outside the ranges (second 15 or 32, or 192 with another second), 8 bits and an unlisted
- * host. The other rounds are random.
+ * host. For isPrivate, rounds 3 to 5 give 8.20, 11.168 and 100.10 (public, with a second number that is private elsewhere). The other rounds are random.
  */
 public final class AddressOfficeChecks implements ObjectiveChecks {
     private static final String PRIVATE = "isPrivate";
@@ -31,6 +31,10 @@ public final class AddressOfficeChecks implements ObjectiveChecks {
     private static final int TEN_ROUND = 0;
     private static final int EDGE_ROUND = 1;
     private static final int OUTSIDE_ROUND = 2;
+    /** isPrivate rounds with a public first number and a second number that is private for another first number. */
+    private static final int PUBLIC_TWENTY_ROUND = 3;
+    private static final int PUBLIC_168_ROUND = 4;
+    private static final int PUBLIC_TEN_ROUND = 5;
     private static final int FIRST_PORT = 5000;
     private static final int HOST_POOL = 40;
     private static final List<Integer> PUBLIC_FIRSTS = List.of(1, 8, 11, 100, 150, 200, 223);
@@ -74,6 +78,15 @@ public final class AddressOfficeChecks implements ObjectiveChecks {
                 first = 192;
                 second = rng.nextBoolean() ? 167 : 169;
             }
+        } else if (round == PUBLIC_TWENTY_ROUND) {
+            first = 8;
+            second = 20;
+        } else if (round == PUBLIC_168_ROUND) {
+            first = 11;
+            second = 168;
+        } else if (round == PUBLIC_TEN_ROUND) {
+            first = 100;
+            second = 10;
         } else {
             int kind = rng.nextInt(6);
             if (kind == 0) {

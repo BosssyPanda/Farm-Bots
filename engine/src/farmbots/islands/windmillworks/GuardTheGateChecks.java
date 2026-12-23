@@ -19,10 +19,10 @@ import java.util.List;
  * METHODS.get(i % 3), eight cases each, and each check judges only its own method's cases.
  *
  * <p>Rounds (case index / 3), the same on every seed. validName: "ab", "abc", twelve letters and digits,
- * thirteen, a name with a space, a name with an apostrophe, then two random rounds. escape: "", plain letters
+ * thirteen, a name with a space, a name with an apostrophe, "azAZ09" (the first and last letter and digit of each kind), then one random round. escape: "", plain letters
  * and spaces, "&lt;b&gt;", "&amp;lt;", a text with both kinds of quote, then three random rounds with about one
  * character in four special. strongPassword: seven characters with all three kinds, eight with all three, ten
- * with no digit, ten with no capital, ten with no small letter, then three random rounds.
+ * with no digit, ten with no capital, ten with no small letter, "ABCDEFa1", "ABCDEFz1" (the only small letter is a or z), then one random round.
  */
 public final class GuardTheGateChecks implements ObjectiveChecks {
     private static final String VALID_NAME = "validName";
@@ -47,9 +47,9 @@ public final class GuardTheGateChecks implements ObjectiveChecks {
     private static final int LONGEST_PASSWORD = 14;
     private static final int MIN_PASSWORD = 8;
     private static final int SHOW_BOTH_LIMIT = 120;
-    private static final List<String> NAME_PINNED = List.of("ab", "abc", "Crop2024Bale", "Crop2024Bale9", "red barn", "o'brien");
+    private static final List<String> NAME_PINNED = List.of("ab", "abc", "Crop2024Bale", "Crop2024Bale9", "red barn", "o'brien", "azAZ09");
     private static final List<String> ESCAPE_PINNED = List.of("", "green barn", "<b>", "&lt;", "say \"hi\" it's");
-    private static final List<String> PASSWORD_PINNED = List.of("Ab3defg", "Ab3defgh", "Windmills!", "abcdefg123", "ABCDEFG123");
+    private static final List<String> PASSWORD_PINNED = List.of("Ab3defg", "Ab3defgh", "Windmills!", "abcdefg123", "ABCDEFG123", "ABCDEFa1", "ABCDEFz1");
 
     @Override
     public Case makeCase(CaseRng rng, int index) {

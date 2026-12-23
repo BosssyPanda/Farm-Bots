@@ -16,8 +16,8 @@ import java.util.List;
  * {@code int yearsToReview(int users, int growth, int reviewAt)} (the years until the users are more than reviewAt),
  * {@code int countPervasive(int[] reach, int reviewAt)} (how many reach more than reviewAt) and
  * {@code int accessGap(int[] access)} (the largest percent minus the smallest). The harness calls each method itself
- * (wrapper none): case i calls METHODS.get(i % 3) and each check judges only its own method's cases. The users never
- * land exactly on reviewAt and no reach equals reviewAt, so no case sits on the edge of the rule.
+ * (wrapper none): case i calls METHODS.get(i % 3) and each check judges only its own method's cases. In yearsToReview round 1 the users land
+ * exactly on reviewAt, and in countPervasive round 2 one reach equals reviewAt (it does not count); no other case sits on the edge.
  *
  * <p>Rounds (case index / 3), the same shape on every seed: yearsToReview round 0 starts above reviewAt (0 years);
  * countPervasive round 0 has none pervasive and round 1 all of them; accessGap round 0 has equal groups (a gap of 0).
@@ -69,6 +69,8 @@ public final class ReviewTheRulesChecks implements ObjectiveChecks {
             int reviewAt;
             if (round == 0) {
                 reviewAt = users - rng.nextInt(1, users + 1);
+            } else if (round == 1) {
+                reviewAt = users + growth * rng.nextInt(2, 8);
             } else {
                 reviewAt = users + rng.nextInt(5, 60);
                 while ((reviewAt - users) % growth == 0) {
@@ -85,6 +87,9 @@ public final class ReviewTheRulesChecks implements ObjectiveChecks {
             for (int i = 0; i < length; i++) {
                 boolean above = round == 1 || (round != 0 && rng.nextBoolean());
                 reach[i] = above ? reviewAt + rng.nextInt(1, 700) : rng.nextInt(10, reviewAt);
+            }
+            if (round == 2) {
+                reach[0] = reviewAt;
             }
             return new Case("the reach " + Values.list(reach) + " and the reviewAt " + reviewAt, Plot.of(1, 1),
                     Call.method(PERVASIVE, Call.of(reach), Call.of(reviewAt)));

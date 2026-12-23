@@ -19,7 +19,8 @@ import java.util.List;
  * (wrapper none): case i calls METHODS.get(i % 3) and each check judges only its own method's cases. Rounds
  * (case index / 3): networkKind starts on the edges 10, 11, 1000 and 1001; isVpn gives every pair of flags once;
  * farthestKind starts with a PAN list, a LAN list, a WAN list whose longest link is not last and a list whose
- * links add up to a WAN but whose longest is a LAN. Later rounds are random.
+ * links add up to a WAN but whose longest is a LAN, then {4, 600, 2000} (the longest link is last and alone in
+ * its kind) and {4, 600, 700} (the example of the task). The last 2 rounds are random.
  */
 public final class NetworkReachChecks implements ObjectiveChecks {
     private static final String KIND = "networkKind";
@@ -41,6 +42,14 @@ public final class NetworkReachChecks implements ObjectiveChecks {
             boolean overPublic = round < 4 ? round / 2 == 1 : rng.nextBoolean();
             return new Case("encrypted " + encrypted + " and over a public network " + overPublic, Plot.of(1, 1),
                     Call.method(VPN, Call.of(encrypted), Call.of(overPublic)));
+        }
+        if (round == 4) {
+            int[] last = {4, 600, 2000};
+            return new Case("the links " + Values.list(last), Plot.of(1, 1), Call.method(FAR, Call.of(last)));
+        }
+        if (round == 5) {
+            int[] example = {4, 600, 700};
+            return new Case("the links " + Values.list(example), Plot.of(1, 1), Call.method(FAR, Call.of(example)));
         }
         int[] links = new int[rng.nextInt(3, 7)];
         for (int i = 0; i < links.length; i++) {

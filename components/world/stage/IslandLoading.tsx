@@ -4,7 +4,7 @@ import { useEffect, useRef, useSyncExternalStore, type ReactElement } from "reac
 import { createPortal } from "react-dom";
 import { getIsland, type IslandId } from "@/components/world/islands/registry";
 import { backdropColours } from "./islandBackdrop";
-import { NAIL, NAILS, NAME_IMG, POST, SIGN } from "./bootStyle";
+import { NAIL, NAILS, nameStyle, POST, SIGN } from "./bootStyle";
 import { fallOf, loadingActive, loadingUnavailable, loadingVersion, readLoading, setLoadingPieces, subscribeLoading } from "./loadingHub";
 
 /**
@@ -270,7 +270,7 @@ export function IslandLoading({ islandId }: { readonly islandId: IslandId }): Re
             <span key={i} style={{ ...NAIL, ...n }} />
           ))}
           {/* eslint-disable-next-line @next/next/no-img-element -- a small fixed picture, no layout shift */}
-          <img src={`/loading/${islandId}/name.webp`} alt={name} style={NAME_IMG} />
+          <img src={`/loading/${islandId}/name.webp`} alt={name} style={nameStyle(islandId)} />
                   <span style={POST} />
                 </div>
               </div>

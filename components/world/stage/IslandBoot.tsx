@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 import { getIsland, type IslandId } from "@/components/world/islands/registry";
 import { backdropColours } from "./islandBackdrop";
-import { NAIL, NAILS, NAME_IMG, POST, SIGN } from "./bootStyle";
+import { NAIL, NAILS, nameStyle, POST, SIGN } from "./bootStyle";
 
 /**
  * The first moment of an island's page (order loading-v2): in the page's own HTML, before any script, the island's sky, its
@@ -33,7 +33,7 @@ export function IslandBoot({ islandId }: { readonly islandId: IslandId }): React
             <span key={i} style={{ ...NAIL, ...n }} />
           ))}
           {/* eslint-disable-next-line @next/next/no-img-element -- a small fixed picture, no layout shift */}
-          <img src={`/loading/${islandId}/name.webp`} alt={name} style={NAME_IMG} />
+          <img src={`/loading/${islandId}/name.webp`} alt={name} style={nameStyle(islandId)} />
           <span style={POST} />
         </div>
       </div>

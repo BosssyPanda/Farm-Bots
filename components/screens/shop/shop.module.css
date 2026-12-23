@@ -42,7 +42,7 @@
 .coin { position: absolute; width: 16px; height: 16px; border: 2px solid var(--ink); border-radius: 50%; background: var(--yellow); pointer-events: none; animation: shop-coin 600ms ease-in forwards; }
 @keyframes shop-coin { 0% { opacity: 1; transform: translate(0, 0); } 100% { opacity: 0; transform: translate(-70px, 150px); } }
 .places { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin: 0; padding: 0; list-style: none; }
-.peg { min-height: 44px; border: 3px solid var(--ink); border-radius: 8px; background: var(--plank); color: var(--cream); font: 700 0.9375rem/1 var(--display); cursor: pointer; text-shadow: 0 2px 0 rgba(43, 29, 20, 0.7); }
+.peg { width: 100%; min-height: 44px; border: 3px solid var(--ink); border-radius: 8px; background: var(--plank); color: var(--cream); font: 700 0.9375rem/1 var(--display); cursor: pointer; text-shadow: 0 2px 0 rgba(43, 29, 20, 0.7); }
 .peg[data-taken='true'] { background: var(--paper); color: var(--ink); text-shadow: none; }
 .standing { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .standRow { display: flex; align-items: center; justify-content: space-between; gap: 8px; }

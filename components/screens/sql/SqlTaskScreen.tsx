@@ -31,7 +31,7 @@ import { hintLevelFor, maxHintFor, type ServerStepKind } from "@/lib/client/step
 import { unlockSolution } from "@/lib/game/progress";
 import { act as saveAct } from "@/lib/ui/run/runKit";
 import { useWords } from "@/lib/stores/words";
-import { signTexts } from "@/lib/ui/signs";
+import type { SignTask } from "@/lib/ui/signs";
 import { useFlyIn } from "@/lib/stores/flyIn";
 import { useHelpTick, useStuck } from "@/lib/ui/useStuck";
 import { topBar } from "@/lib/client/saveReadouts";
@@ -183,6 +183,21 @@ function startText(step: SqlStep | null, challenge: SqlChallengeDef | null): str
   // The notes stand first and the cursor starts on an empty line under them.
   const notes = challenge !== null ? challenge.starter : step !== null && (step.kind === "fix" || step.kind === "write") ? step.scaffold : "";
   return notes === "" || notes.endsWith("\n") ? notes : `${notes}\n`;
+}
+
+/** The word or sign a Tweak asks for: the reference's text at the place of the edit. */
+function tweakToken(step: Extract<SqlStep, { kind: "tweak" }>): string {
+  return step.reference.slice(step.edit.start, step.reference.length - (step.scaffold.length - step.edit.end));
+}
+
+/** What a database task asks to be typed, for the row of code signs (lib/ui/signs.ts). */
+function signTaskOf(step: SqlStep | null, challenge: SqlChallengeDef | null): SignTask {
+  if (challenge !== null) return { start: challenge.starter, finished: challenge.reference };
+  if (step === null) return { start: "", finished: null };
+  if (step.kind === "fill") return { start: "", finished: null, blanks: step.blanks.map((blank) => blank.accepted[0] ?? "") };
+  if (step.kind === "tweak") return { start: "", finished: null, blanks: [tweakToken(step)] };
+  if (step.kind === "fix" || step.kind === "write") return { start: step.scaffold, finished: step.reference, fix: step.kind === "fix" };
+  return { start: "", finished: null };
 }
 
 export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
@@ -574,7 +589,7 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
     if (step === null || step.kind === "watch" || step.kind === "predict" || step.kind === "fill") return;
     const reference = step.reference;
     if (step.kind === "tweak") {
-      const token = reference.slice(step.edit.start, reference.length - (step.scaffold.length - step.edit.end));
+      const token = tweakToken(step);
       patch({ values: [token], states: ["ok"] });
     } else setText(reference);
     pay(wrongs + 1, true);
@@ -672,6 +687,7 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
   const diagram = step !== null ? step.diagram : (challenge?.diagram ?? null);
   const taskNames = useMemo(() => (diagram === null ? [] : diagram.tables.flatMap((table) => [table.name, ...table.columns.map((column) => column.name)])), [diagram]);
   const suggestSource = useSuggestSource({ taskId: id, language: "sql", given: [codeText], names: taskNames });
+  const signsTask = useMemo(() => signTaskOf(step, challenge), [step, challenge]);
   const code: CodeClipboardProps = {
     fileName: SQL_COPY.fileName,
     tag: null,
@@ -739,7 +755,7 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
     signs:
       (!editable && !blankKind) || work.solved || work.resultsOpen || cardUp || (challenge === null && (step === null || step.kind === "watch" || step.kind === "predict"))
         ? null
-        : { texts: signTexts(goal, hints, [startText(step, challenge)]), language: "sql", fill: step !== null && step.kind === "fill", disabled: work.busy },
+        : { task: signsTask, language: "sql", disabled: work.busy },
     foot: (
       <>
         <FixNote lines={fixLines(work.fixes, blankKind ? "blank" : "line")} ask={work.ask === null ? null : { text: askLine(work.ask, blankKind ? "blank" : "line"), options: work.ask.options }} onPick={pickWord} />

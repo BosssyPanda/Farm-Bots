@@ -336,6 +336,8 @@ export function FarmScreen(): ReactElement {
   }, [save]);
   const given = useMemo(() => [FIRST_FARM_PROGRAM, ...pages.flatMap((page) => page.program?.files.map((file) => file.lines.join("\n")) ?? [])], [pages]);
   const suggestSource = useSuggestSource({ taskId: `${reached}/farm`, given });
+  // The row of code signs: what the programs of the open pages need (the first program at the start).
+  const signsTask = useMemo(() => ({ start: "", finished: given.join("\n") }), [given]);
   const fresh = useMemo(() => new Set(pages.filter((page) => page.kind !== "intro" && !seen.includes(page.id)).map((page) => page.id)), [pages, seen]);
   useEffect(() => {
     if (tab === "guide") fold.setByPlayer(false);
@@ -381,7 +383,7 @@ export function FarmScreen(): ReactElement {
     resultTick: (state.response === null ? 0 : 1) + stepper.closes,
     foot: tab === "guide" ? <span /> : below,
     // The player's own farm has no hints: its code is what they see. The guide tab and the step-by-step paper have no row.
-    signs: tab === "guide" || stepper.sheet !== null ? null : { texts: [text], language: "java" as const, disabled: busy },
+    signs: tab === "guide" || stepper.sheet !== null ? null : { task: signsTask, language: "java" as const, disabled: busy },
     sheet: stepper.sheet,
     editor: tab === "guide" ? (
       <FarmGuide pages={pages} openId={guideId} onOpen={showPage} fresh={fresh} closed={closed} />

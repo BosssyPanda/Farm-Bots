@@ -112,6 +112,8 @@ export async function createShopStage(canvas, { reduced = false } = {}) {
     t += dt;
     tweens.update(dt);
     bossy.update(dt, t);
+    // In the shop he stands with his feet on the wood: no hover, no bob (the hop after a buy stays, on the holder).
+    bossy.root.position.y = 0;
     if (item) item.update?.(dt, t);
     spin = reduced ? 0.35 : Math.sin(t * 0.5) * 0.5 + 0.3;
     // Beside a decoration Bossy stands in three-quarter view: his face to the camera, turned a little toward the thing.

@@ -28,6 +28,11 @@ describe("the first 12 places", () => {
     for (let i = 0; i < first.length; i += 1) for (let j = i + 1; j < first.length; j += 1) expect(apart(first[i]!, first[j]!)).toBeGreaterThanOrEqual(0.5);
   });
 
+  it("no place of the 60 touches the field, its fence or a machine's strip (x -8.5 to 9 m, z -1.5 to 10.5 m)", () => {
+    const bad = PLACES.filter((place) => !(place.x * BLOCK + place.w * BLOCK <= -8.5 || place.x * BLOCK >= 9 || place.y * BLOCK + place.d * BLOCK <= -1.5 || place.y * BLOCK >= 10.5));
+    expect(bad.map((place) => place.slot)).toEqual([]);
+  });
+
   it("are followed by places that never grow: sizes shrink towards the end, 60 in all", () => {
     expect(PLACES).toHaveLength(60);
     PLACES.forEach((place, i) => expect(place.slot).toBe(i));

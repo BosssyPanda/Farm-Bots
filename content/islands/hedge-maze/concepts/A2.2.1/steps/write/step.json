@@ -46,8 +46,8 @@
     "pinned": {
       "1": {
         "args": [
-          6,
-          40
+          4,
+          6
         ]
       },
       "2": {
@@ -67,6 +67,11 @@
     {
       "name": "skips-hybrid",
       "why": "Never considers the hybrid.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "budget-tie-fails",
+      "why": "Tests with < instead of <=, so a topology that costs exactly the budget is turned down.",
       "fails": "matches-goal"
     }
   ]

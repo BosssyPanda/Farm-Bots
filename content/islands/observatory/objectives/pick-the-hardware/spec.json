@@ -54,5 +54,7 @@
   "starter": {
     "fails": "rounds-right"
   },
-  "fakes": []
+  "fakes": [
+    { "name": "rounds-equal-is-too-slow", "fails": "device-right", "why": "Uses < maxRounds, so a device that needs exactly maxRounds rounds is turned down." }
+  ]
 }

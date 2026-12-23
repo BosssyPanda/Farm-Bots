@@ -5,6 +5,7 @@ public class Strategy {
         int leftCount = 0;
         //<edit>
         // Set leftCount to the requests that the nodes still up can handle.
+        // The next line returns leftCount, so write no return.
         //</edit>
         return leftCount;
     }

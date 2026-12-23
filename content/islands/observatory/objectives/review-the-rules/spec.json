@@ -54,5 +54,8 @@
   "starter": {
     "fails": "years-right"
   },
-  "fakes": []
+  "fakes": [
+    { "name": "years-stops-at-the-limit", "fails": "years-right", "why": "Loops while users < reviewAt, so users exactly equal to reviewAt stop one year too early." },
+    { "name": "reach-equal-counts", "fails": "pervasive-right", "why": "Counts reach >= reviewAt, so a reach exactly equal to reviewAt is counted." }
+  ]
 }

@@ -20,7 +20,7 @@ public class Strategy {
         int dale = ratePercent(village, approved, 1);
         int gapSize = 0;
         //<edit>
-        // Set gapSize to the gap between hill and dale. It must never be negative.
+        // Set gapSize to the gap between hill and dale. It must never be negative. The next line returns gapSize, so write no return.
         //</edit>
         return gapSize;
     }

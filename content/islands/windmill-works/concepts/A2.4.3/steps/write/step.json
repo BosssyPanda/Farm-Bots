@@ -46,7 +46,7 @@
       },
       "2": {
         "args": [
-          "abcdefg1"
+          "ABCDEFa1"
         ]
       }
     }
@@ -60,6 +60,11 @@
     {
       "name": "sets-the-wrong-flag",
       "why": "Finds the small letter but sets hasDigit, so hasSmall stays false.",
+      "fails": "matches-goal"
+    },
+    {
+      "name": "strict-small-letters",
+      "why": "Uses > 'a' and < 'z', so a password whose only small letter is a or z is called weak.",
       "fails": "matches-goal"
     }
   ]

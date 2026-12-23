@@ -21,5 +21,9 @@
     "validName, inside the for loop:\n    boolean ok = (c >= 'a' && c <= 'z') || (________) || (________);\n    if (!ok) {\n        return ________;\n    }\nand after the loop: return ________;\n\nescape, in the last else:\n    if (c == ________) {\n        out.append(________);\n    } else {\n        out.append(c);\n    }\n\nstrongPassword, after the capital check:\n    if (c >= 'a' && c <= 'z') {\n        hasSmall = ________;\n    }\nand at the end: return hasDigit && ________ && ________;"
   ],
   "starter": { "fails": "name-right" },
-  "fakes": []
+  "fakes": [
+    { "name": "name-skips-a-and-z", "fails": "name-right", "why": "Uses > 'a' and < 'z' for small letters, so a name holding a or z is refused." },
+    { "name": "name-skips-capital-z", "fails": "name-right", "why": "Uses < 'Z' for capitals, so a name holding Z is refused." },
+    { "name": "password-skips-a-and-z", "fails": "strong-right", "why": "Uses > 'a' and < 'z' for small letters, so a password whose only small letter is a or z is called weak." }
+  ]
 }

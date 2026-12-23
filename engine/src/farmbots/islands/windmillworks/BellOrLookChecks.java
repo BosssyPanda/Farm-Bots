@@ -18,7 +18,7 @@ import java.util.List;
  * (the polls), {@code int pollDelay(int[] signal, int interval)} (the ticks all events wait for the next poll at or
  * after their tick) and {@code boolean pollingCheaper(int[] signal, int interval, int cost)} (polls below events
  * times cost). The harness calls each method itself (wrapper none): case i calls METHODS.get(i % 3) and each
- * check judges only its own method's cases. No pollingCheaper case has polls equal to events times cost.
+ * check judges only its own method's cases. Round 3 of pollingCheaper is a tie (polls equal events times cost), which must give false; the other rounds have no tie.
  *
  * <p>Rounds (case index / 3), the same shape on every seed. pollChecks: busy, quiet, one event, then random.
  * pollDelay: events only on poll ticks (delay 0), events 1 tick after a poll (the longest wait), no events, then
@@ -30,6 +30,8 @@ public final class BellOrLookChecks implements ObjectiveChecks {
     private static final String CHEAPER = "pollingCheaper";
     /** Case i calls METHODS.get(i % 3). */
     private static final List<String> METHODS = List.of(CHECKS, DELAY, CHEAPER);
+    /** The round of pollingCheaper where polls equal events times cost. */
+    private static final int TIE_ROUND = 3;
 
     private static int[] signal(CaseRng rng, int round, String method, int length, int interval) {
         int[] signal = new int[length];
@@ -64,10 +66,19 @@ public final class BellOrLookChecks implements ObjectiveChecks {
         int length = rng.nextInt(8, 17);
         int interval = rng.nextInt(2, 6);
         int[] signal = signal(rng, round, method, length, interval);
+        if (method.equals(CHEAPER) && round == TIE_ROUND) {
+            // 9 ticks polled every 3 ticks give 3 polls; 1 event at cost 3 gives 3 units: a tie.
+            length = 9;
+            interval = 3;
+            signal = new int[length];
+            signal[rng.nextInt(length)] = 1;
+        }
         String label = "the signal " + Values.list(signal) + " and the interval " + interval;
         if (method.equals(CHEAPER)) {
             int cost = rng.nextInt(2, 5);
-            if (checksOf(signal, interval) == eventsOf(signal) * cost) {
+            if (round == TIE_ROUND) {
+                cost = 3;
+            } else if (checksOf(signal, interval) == eventsOf(signal) * cost) {
                 cost++;
             }
             return new Case("the signal " + Values.list(signal) + ", the interval " + interval + " and the cost " + cost, Plot.of(1, 1), Call.method(CHEAPER, Call.of(signal), Call.of(interval), Call.of(cost)));

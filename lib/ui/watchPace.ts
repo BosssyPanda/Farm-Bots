@@ -38,17 +38,72 @@ const timer: Schedule = (run, ms) => {
 };
 
 /**
- * Holds the replay on frame `index` for one beat (beatMs: 1.1 s, 0.35 s after the 10th lit line) when that frame lights a line, then calls `play` and `onBeat`.
+ * Holds the replay on frame `index` for one beat (beatMs: 1.1 s, 0.35 s after the 10th lit line) when that frame lights a line,
+ * lights the lines the program runs before its next action (`between`), then calls `play` and `onBeat`.
  * Returns the cancel for the waiting beat (a no-op when the frame lights none).
  */
-export function holdBeat(frameLines: readonly (number | null)[], index: number, controls: PaceControls, onBeat: (index: number) => void, schedule: Schedule = timer): () => void {
+export function holdBeat(
+  frameLines: readonly (number | null)[],
+  index: number,
+  controls: PaceControls,
+  onBeat: (index: number) => void,
+  schedule: Schedule = timer,
+  between: { readonly lines: readonly BetweenLine[]; readonly onLine: (at: number | null) => void } = { lines: [], onLine: () => undefined },
+): () => void {
   const line = frameLines[index];
   if (line === null || line === undefined) return () => undefined;
   controls.pause();
-  return schedule(() => {
-    controls.play();
-    onBeat(index);
+  let cancel = schedule(() => {
+    cancel = walkBetween(
+      between.lines,
+      index,
+      between.onLine,
+      () => {
+        controls.play();
+        onBeat(index);
+      },
+      schedule,
+    );
   }, beatMs(litCount(frameLines, index)));
+  return () => cancel();
+}
+
+/** A line the program runs between 2 frames of a Watch: no action of Bossy, such as the for line that is asked again. */
+export interface BetweenLine {
+  /** The index of the frame it follows; -1 before the first. */
+  readonly after: number;
+  readonly line: number;
+  /** What the line did: "0 < 3 is true", "count = 2"; null for nothing to say. */
+  readonly tag: string | null;
+  /** The file of the line, named only in a program of several files. */
+  readonly file: string | null;
+}
+
+/**
+ * PENDING THE OWNER'S YES (24 December 2026): every line lights, not only the lines on which Bossy acts. The first 10 lines in
+ * between hold long enough to read the tag; after them the computer races on, so a long Watch grows by a few seconds only.
+ */
+export const BETWEEN_SLOW_LINES = 10;
+export const BETWEEN_BEAT_MS = 900;
+export const BETWEEN_FAST_BEAT_MS = 120;
+
+/**
+ * Lights the lines that follow frame `index` one after another (`onLine` gets the line's place in `lines`, then null), then
+ * calls `done`; at once when none follows. Returns the cancel for the waiting line.
+ */
+export function walkBetween(lines: readonly BetweenLine[], index: number, onLine: (at: number | null) => void, done: () => void, schedule: Schedule = timer): () => void {
+  let cancel: () => void = () => undefined;
+  const light = (at: number): void => {
+    if (at < 0 || lines[at]?.after !== index) {
+      if (at >= 0) onLine(null);
+      done();
+      return;
+    }
+    onLine(at);
+    cancel = schedule(() => light(at + 1), at < BETWEEN_SLOW_LINES ? BETWEEN_BEAT_MS : BETWEEN_FAST_BEAT_MS);
+  };
+  light(lines.findIndex((entry) => entry.after === index));
+  return () => cancel();
 }
 
 /** The last frame that lights a line, or -1: Got it waits for that frame's beat. */

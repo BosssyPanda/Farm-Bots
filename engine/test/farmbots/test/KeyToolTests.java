@@ -73,6 +73,19 @@ final class KeyToolTests {
             check(run.envelope().contains("\"run\":{\"start\":"), "the envelope carries the run to replay: " + run.envelope());
         });
 
+        kit.test("keys: a traced step also has every line its program runs, with each test and its numbers; another step has none", () -> {
+            String field = "{\"width\":3,\"height\":1}";
+            String loop = program("program", "for (int i = 0; i < 1; i++) {\n    drone.moveEast();\n}\n");
+            String plain = step("B2.3.3/predict", "strategy-body", RUN, 600, field, loop);
+            ToolReport report = ContentTool.keys(plan(plain, plain.replace("/predict", "/watch").replaceFirst("\\{", "{\"trace\":true,")), Content.features());
+            equal(List.of(), report.problems(), "problems");
+            equal(null, report.browserRuns().get(0).trace(), "no trace unless the plan asks for one");
+            String trace = report.browserRuns().get(1).trace();
+            check(trace.contains("\"l\":1,\"d\":0,\"m\":\"run\",\"k\":\"test\",\"t\":{\"q\":\"i < 1\",\"as\":\"0 < 1\",\"a\":true},\"i\":-1"), "the first test comes before any frame: " + trace);
+            check(trace.contains("\"as\":\"1 < 1\",\"a\":false},\"i\":0"), "the last test is false, after the move: " + trace);
+            equal(report.browserRuns().get(0).lines(), report.browserRuns().get(1).lines(), "the run itself is the same");
+        });
+
         kit.test("keys: a compile error, a runtime error and a run out of ticks each have their status; a method step returns its value", () -> {
             String field = "{\"width\":3,\"height\":1}";
             ToolReport report = ContentTool.keys(plan(

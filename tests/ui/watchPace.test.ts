@@ -1,6 +1,6 @@
 // The Watch replay's pace (coordinator check of PR 21): every lit line holds for at least one beat of 1.1 s.
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { WATCH_BEAT_MS, WATCH_FAST_BEAT_MS, WATCH_TAKE_MS, beatMs, litCount, holdBeat, lastLitFrame, replayTaken, watchFallback } from "@/lib/ui/watchPace";
+import { BETWEEN_BEAT_MS, BETWEEN_FAST_BEAT_MS, WATCH_BEAT_MS, WATCH_FAST_BEAT_MS, WATCH_TAKE_MS, beatMs, litCount, holdBeat, lastLitFrame, replayTaken, walkBetween, watchFallback, type BetweenLine } from "@/lib/ui/watchPace";
 
 afterEach(() => {
   vi.useRealTimers();
@@ -106,5 +106,67 @@ describe("when the island does not take the Watch replay (a hidden tab, a cold l
     cancel();
     vi.advanceTimersByTime(WATCH_TAKE_MS * 2);
     expect(onFallback).not.toHaveBeenCalled();
+  });
+});
+
+describe("the lines between 2 actions of Bossy", () => {
+  const line = (after: number, at: number, tag: string | null = null): BetweenLine => ({ after, line: at, tag, file: null });
+  // The Loop Repeats: the for line and the watch line come before the plant (frame 0), and again after the move (frame 1).
+  const LINES = [line(-1, 1, "0 < 3 is true"), line(-1, 2), line(1, 1, "1 < 3 is true"), line(1, 2), line(3, 1, "2 < 3 is true")];
+
+  it("light one after another, each long enough to read its tag, and only then the replay plays on", () => {
+    vi.useFakeTimers();
+    const controls = { pause: vi.fn(), play: vi.fn() };
+    const onLine = vi.fn();
+    const onBeat = vi.fn();
+    holdBeat([3, 4, 3, 4, null], 1, controls, onBeat, undefined, { lines: LINES, onLine });
+    vi.advanceTimersByTime(WATCH_BEAT_MS);
+    expect(onLine.mock.calls).toEqual([[2]]);
+    expect(controls.play).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(BETWEEN_BEAT_MS);
+    expect(onLine.mock.calls).toEqual([[2], [3]]);
+    vi.advanceTimersByTime(BETWEEN_BEAT_MS);
+    expect(onLine.mock.calls).toEqual([[2], [3], [null]]);
+    expect(controls.play).toHaveBeenCalledTimes(1);
+    expect(onBeat).toHaveBeenCalledWith(1);
+  });
+
+  it("before the first action they light first; a frame that none follows plays on at once", () => {
+    vi.useFakeTimers();
+    const onLine = vi.fn();
+    const done = vi.fn();
+    walkBetween(LINES, -1, onLine, done);
+    expect(onLine).toHaveBeenLastCalledWith(0);
+    vi.advanceTimersByTime(BETWEEN_BEAT_MS * 2);
+    expect(onLine).toHaveBeenLastCalledWith(null);
+    expect(done).toHaveBeenCalledTimes(1);
+    onLine.mockClear();
+    walkBetween(LINES, 0, onLine, done);
+    expect(onLine).not.toHaveBeenCalled();
+    expect(done).toHaveBeenCalledTimes(2);
+  });
+
+  it("a cancel stops them where they are (a sheet opened, the player left)", () => {
+    vi.useFakeTimers();
+    const onLine = vi.fn();
+    const done = vi.fn();
+    const cancel = walkBetween(LINES, -1, onLine, done);
+    vi.advanceTimersByTime(BETWEEN_BEAT_MS);
+    cancel();
+    vi.advanceTimersByTime(BETWEEN_BEAT_MS * 5);
+    expect(onLine.mock.calls).toEqual([[0], [1]]);
+    expect(done).not.toHaveBeenCalled();
+  });
+
+  it("after the first 10 they race: a Watch with 80 of them grows by 17 s, not by 72", () => {
+    vi.useFakeTimers();
+    const many = Array.from({ length: 80 }, (_, i) => line(0, i + 1));
+    const done = vi.fn();
+    walkBetween(many, 0, () => undefined, done);
+    vi.advanceTimersByTime(10 * BETWEEN_BEAT_MS + 70 * BETWEEN_FAST_BEAT_MS - 1);
+    expect(done).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
+    expect(done).toHaveBeenCalledTimes(1);
+    expect(10 * BETWEEN_BEAT_MS + 70 * BETWEEN_FAST_BEAT_MS).toBe(17_400);
   });
 });

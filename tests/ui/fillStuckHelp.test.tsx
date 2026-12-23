@@ -18,7 +18,7 @@ vi.mock("@/components/world/islands/registry", () => import("./lib/registryMock"
 vi.mock("@/lib/ui/run/kit", async (importOriginal) => (await import("./lib/kitMock")).kitModule(importOriginal));
 vi.mock("@monaco-editor/react", () => ({ loader: { config: vi.fn(), init: vi.fn(() => new Promise(() => undefined)) } }));
 
-const base = { server: null, goal: "Goal.", fileName: "Strategy.java", question: null, lines: null, run: null, answerRun: null, frameLines: null, frameFiles: null, lineFiles: null, plot: null } as const;
+const base = { server: null, goal: "Goal.", fileName: "Strategy.java", question: null, lines: null, run: null, answerRun: null, frameLines: null, frameFiles: null, between: null, lineFiles: null, plot: null } as const;
 const code = "int a = ________;\nint b = ________;";
 const FILL: LessonStep = {
   ...base,

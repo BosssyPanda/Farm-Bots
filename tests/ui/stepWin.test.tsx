@@ -9,7 +9,7 @@ import type { Lesson, LessonStep } from "@/lib/ui/lessonSteps";
 import { createFixtureKit, type FixtureKit } from "@/lib/ui/run/kit";
 import { FarmModel, START_INDEX, farmModelOf } from "@/lib/sim/farmModel";
 import { FREE_PLOT_START } from "@/lib/sim/types";
-import { advancePlayback, attachPlayback, detachPlayback, playPlayback, seekPlayback } from "@/lib/stores/playback";
+import { advancePlayback, attachPlayback, detachPlayback, playPlayback, seekPlayback, usePlaybackStore } from "@/lib/stores/playback";
 import { markRunShown } from "@/lib/stores/runShown";
 import { setMotionOverride } from "@/lib/stores/settings";
 import { clearStepWin, useStepWin } from "@/lib/stores/stepWin";
@@ -18,6 +18,7 @@ import { handCardOn, resetHandedOn } from "@/lib/ui/explainCards";
 import { renderWithKit as render } from "./lib/fixtureKitProvider";
 import { setTestKit } from "./lib/kitMock";
 import { resetShellState, stubShellGlobals } from "./lib/shellEnv";
+import { BETWEEN_BEAT_MS, WATCH_BEAT_MS } from "@/lib/ui/watchPace";
 
 vi.mock("next/font/local", () => ({ default: (options: { readonly variable?: string }) => ({ className: "nf", variable: options.variable ?? "v", style: { fontFamily: "x" } }) }));
 vi.mock("@/lib/audio/bus", () => ({ getAudioBus: () => ({ playSfx: () => undefined, unlock: async () => "running" }) }));
@@ -266,6 +267,36 @@ describe("Predict and Fill with moves", () => {
 });
 
 describe("a Watch", () => {
+  it("lights every line, also the ones on which Bossy does nothing, and says what each did", () => {
+    vi.useFakeTimers();
+    // The Loop Repeats: for (int i = 0; i < 3; i++) { drone.watch("i", i); drone.plant(...); drone.moveEast(); }
+    show("B2.3.3/watch");
+    const lit = (): string | null => document.querySelector('[data-lit="true"]')?.getAttribute("data-line") ?? null;
+    const tag = (): string | null => document.querySelector('[data-kit-part="watchTag"]')?.textContent ?? null;
+    const stage = (): string => useSessionStore.getState().stageReplay.key;
+    const frame = (frameIndex: number): void => act(() => void usePlaybackStore.setState({ frameIndex, frameCount: 7, playing: true }));
+    const wait = (ms: number): void => act(() => void vi.advanceTimersByTime(ms));
+    fireEvent.click(plank());
+    // The plank winds up first.
+    while (lit() === null) wait(20);
+    // The loop asks before Bossy moves: the replay waits for it.
+    expect([lit(), tag(), stage()]).toEqual(["1", "0 < 3 is true", "none"]);
+    wait(BETWEEN_BEAT_MS);
+    expect([lit(), tag(), stage()]).toEqual(["2", "i = 0", "none"]);
+    wait(BETWEEN_BEAT_MS);
+    expect(stage()).toBe("watch:B2.3.3/watch");
+    frame(0);
+    expect([lit(), tag()]).toEqual(["3", "i = 0"]);
+    wait(WATCH_BEAT_MS);
+    frame(1);
+    expect(lit()).toBe("4");
+    wait(WATCH_BEAT_MS);
+    // Back up to the for line, with the next number.
+    expect([lit(), tag()]).toEqual(["1", "1 < 3 is true"]);
+    wait(BETWEEN_BEAT_MS);
+    expect([lit(), tag()]).toEqual(["2", "i = 1"]);
+  });
+
   it("Got it gives no win", async () => {
     vi.useFakeTimers();
     show("B2.3.1/watch");

@@ -75,7 +75,7 @@ public final class ToolReport {
      * words, and as JSON (null when nothing ran) the run's envelope, whose "run" is what the browser replays, the
      * source line of each of its frames ({"file", "line"} in the editor's lines, null for none) and the end state.
      */
-    public record BrowserRun(String step, String program, String status, String message, String envelope, String lines, String end) {
+    public record BrowserRun(String step, String program, String status, String message, String envelope, String lines, String end, String trace) {
         public BrowserRun {
             Objects.requireNonNull(step, "step");
             Objects.requireNonNull(program, "program");
@@ -86,7 +86,7 @@ public final class ToolReport {
             return "{\"kind\":\"browser-run\",\"step\":" + JsonOut.quote(step) + ",\"program\":" + JsonOut.quote(program) + ",\"status\":"
                     + JsonOut.quote(status) + ",\"message\":" + (message == null ? "null" : JsonOut.quote(message)) + ",\"envelope\":"
                     + (envelope == null ? "null" : envelope) + ",\"lines\":" + (lines == null ? "null" : lines) + ",\"end\":" + (end == null ? "null" : end)
-                    + "}";
+                    + ",\"trace\":" + (trace == null ? "null" : trace) + "}";
         }
     }
 

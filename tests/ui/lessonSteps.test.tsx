@@ -102,7 +102,7 @@ describe("the step panel", () => {
   it("LessonCode draws one labelled input per blank and reports typing", () => {
     const onChange = vi.fn();
     render(
-      <LessonCode fileName="Strategy.java" code={"drone.________();\ndrone.plant(Crop.________);"} litLine={null} blanks={{ defs: BLANKS, values: ["", ""], states: ["open", "bad"], locked: false, attention: false, onChange }} />,
+      <LessonCode fileName="Strategy.java" code={"drone.________();\ndrone.plant(Crop.________);"} litLine={null} blanks={{ defs: BLANKS, values: ["", ""], states: ["open", "bad"], locked: false, attention: false, onChange, onEnter: () => undefined }} />,
     );
     const inputs = screen.getAllByRole("textbox");
     expect(inputs).toHaveLength(2);
@@ -110,6 +110,29 @@ describe("the step panel", () => {
     fireEvent.change(inputs[0]!, { target: { value: "moveEast" } });
     expect(onChange).toHaveBeenCalledWith(0, "moveEast");
   });
+  it("Enter goes to the next empty blank, and presses Check once every blank is filled (owner pick 2026-12-24)", () => {
+    const onEnter = vi.fn();
+    const at = (values: readonly string[]) => (
+      <LessonCode fileName="Strategy.java" code={"drone.________();\ndrone.plant(Crop.________);"} litLine={null} blanks={{ defs: BLANKS, values, states: ["open", "open"], locked: false, attention: true, onChange: () => undefined, onEnter }} />
+    );
+    const { rerender } = render(at(["moveEast", ""]));
+    const [first, second] = screen.getAllByRole("textbox") as [HTMLElement, HTMLElement];
+    fireEvent.keyDown(first, { key: "Enter" });
+    expect(second).toHaveFocus();
+    // The only empty one: Enter waits for its word.
+    fireEvent.keyDown(second, { key: "Enter" });
+    expect(onEnter).not.toHaveBeenCalled();
+    rerender(at(["moveEast", "CARROT"]));
+    fireEvent.keyDown(second, { key: "Enter", shiftKey: true });
+    expect(onEnter).not.toHaveBeenCalled();
+    fireEvent.keyDown(second, { key: "Enter" });
+    expect(onEnter).toHaveBeenCalledTimes(1);
+    // Back in the first blank with the last one emptied: on to the last one.
+    rerender(at(["", "CARROT"]));
+    fireEvent.keyDown(second, { key: "Enter" });
+    expect(first).toHaveFocus();
+  });
+
   it("LessonCode lights the named line", () => {
     const { container } = render(<LessonCode fileName="Strategy.java" code={"a();\nb();"} litLine={2} blanks={null} />);
     expect(container.querySelector('[data-lit="true"]')?.getAttribute("data-line")).toBe("2");
@@ -130,7 +153,7 @@ describe("what to click (founder answer line 180)", () => {
         fileName="Strategy.java"
         code={"drone.________();\ndrone.plant(Crop.________);"}
         litLine={null}
-        blanks={{ defs: BLANKS, values: ["", "CARROT"], states: ["open", "open"], locked: false, attention: true, onChange: () => undefined }}
+        blanks={{ defs: BLANKS, values: ["", "CARROT"], states: ["open", "open"], locked: false, attention: true, onChange: () => undefined, onEnter: () => undefined }}
       />,
     );
     const inputs = screen.getAllByRole("textbox");

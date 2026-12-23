@@ -44,6 +44,7 @@ import { FarmGuide } from "./FarmGuide";
 import { FARM_GUIDE } from "@/lib/content/farmGuide";
 import type { RunResponseV2, RunSubmissionV2 } from "@/lib/runner/contract";
 import { type GuidePage, GUIDE_WORDS, openPagesOf, pageOfFarmId, stillClosed } from "@/lib/ui/farmGuide";
+import { useLettersIntoCode } from "@/lib/ui/kit/useLettersIntoCode";
 import s from "./farm.module.css";
 
 const FILE = "Strategy.java";
@@ -279,6 +280,7 @@ export function FarmScreen(): ReactElement {
   const fold = useClipboardFold({ busy: state.phase !== "idle", root });
   useClipboardInsets(root, fold.folded);
   usePublishFieldView(SCOPE);
+  useLettersIntoCode();
   useEffect(() => requestCamera("field"), []);
   const bar = topBar(save);
   const busy = state.phase !== "idle";

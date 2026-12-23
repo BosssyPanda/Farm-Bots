@@ -57,6 +57,15 @@ function nearMiss(blank: LessonBlank, typed: string): string | null {
   return blank.accepted.some((form) => pieces(form).toLowerCase() === bareLower) ? KIT_COPY.wrapped : null;
 }
 
+/** Where Enter goes from a blank: the next one that is still empty, going round; null when no other blank is empty. */
+export function nextEmptyBlank(values: readonly string[], from: number): number | null {
+  for (let step = 1; step < values.length; step += 1) {
+    const at = (from + step) % values.length;
+    if ((values[at] ?? "").trim() === "") return at;
+  }
+  return null;
+}
+
 export interface FillCheck {
   readonly right: boolean;
   readonly blanks: readonly BlankCheck[];

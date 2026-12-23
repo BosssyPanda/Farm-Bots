@@ -46,6 +46,8 @@ export interface LessonEditProps {
   readonly diagnostics: readonly Diagnostic[];
   /** The part is the thing to click or type in, until the first run. */
   readonly attention: boolean;
+  /** Enter in a Tweak's one word: the plank's Run, as Enter in the last blank of a Fill (owner pick, 2026-12-24). */
+  readonly onEnter: () => void;
 }
 
 function requiredServer(step: LessonStep): ServerPart {
@@ -88,7 +90,7 @@ function useStandingFixes(step: LessonStep, text: string): readonly { readonly l
   return fixesStanding(shown, step.id, step.fileName, text);
 }
 
-function TweakCode({ step, text, onText, locked, markedLine, attention }: LessonEditProps): ReactElement {
+function TweakCode({ step, text, onText, locked, markedLine, attention, onEnter }: LessonEditProps): ReactElement {
   const { region } = requiredServer(step);
   const standing = useStandingFixes(step, text);
   if (region.kind !== "token") throw new RangeError(`step "${step.id}" is not a token step`);
@@ -128,6 +130,11 @@ function TweakCode({ step, text, onText, locked, markedLine, attention }: Lesson
               readOnly={locked}
               value={text}
               onChange={(event) => onText(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key !== "Enter" || event.shiftKey || event.altKey || event.ctrlKey || event.metaKey || event.nativeEvent.isComposing || locked || text.trim() === "") return;
+                event.preventDefault();
+                onEnter();
+              }}
             />
             <Tokens text={row.slice(region.column + region.length)} />
           </Row>

@@ -741,6 +741,7 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
                 attention: !work.solved,
                 onChange: (i, value) => patch({ values: work.values.map((v, k) => (k === i ? value : v)), states: work.states.map((st, k) => (k === i ? "open" : st)), fixes: [], ask: null }),
                 fixed: work.fixes.map((fix) => fix.line),
+                onEnter: onPlank,
               }
         }
       />
@@ -902,6 +903,12 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
         veil={null}
         board={null}
       >
+        {/* The same way on as in a Java challenge (KitIslandScreen.tsx). */}
+        {challenge !== null && challengeRecord?.status === "passed" && onNextChallenge !== null && offer === null && !cardUp && !work.busy && !work.resultsOpen && (
+          <button type="button" className={cx(s["menu-tag"], s["side-plank"], s["next-plank"])} data-kit-part="nextPlank" onClick={onNextChallenge}>
+            {KIT_ISLAND_COPY.nextChallenge}
+          </button>
+        )}
         <SqlSheet state={board.sheet} root={root} away={work.resultsOpen} diagram={(step ?? challenge)?.diagram ?? null} lead={step !== null && "query" in step ? step.query : (step ?? challenge)?.reference ?? ""} />
       </KitScreen>
     </div>

@@ -111,6 +111,9 @@ public record RunRequest(String runId, String mode, String objectiveId, Wrapper 
         if (mode.equals(DRILL_MODE) && save != null) {
             throw new RequestException("a drill request carries save: null (a step run never reads the save)");
         }
+        if (mode.equals("debug") && objectiveId.equals(FarmCommand.FARM_ID) && save == null) {
+            throw new RequestException("a debug request on the farm carries save: the farm and the unlocks of the run it looks back at");
+        }
         if (mode.equals(FARM_MODE) && save == null) {
             throw new RequestException("a farm request carries save: the farm and the unlocks");
         }

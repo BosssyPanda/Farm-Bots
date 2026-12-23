@@ -302,6 +302,12 @@ public final class FrameRecorder {
      * that thread holds this recorder's lock, so the listener can read the action's source line from the
      * player's stack (the content tool's answer keys for Watch, Predict and Fill steps). A run never listens.
      */
+    public int produced() {
+        synchronized (lock) {
+            return produced;
+        }
+    }
+
     public void listen(IntConsumer listener) {
         synchronized (lock) {
             frameListener = Objects.requireNonNull(listener, "listener");

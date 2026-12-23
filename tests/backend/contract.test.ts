@@ -124,6 +124,25 @@ function shelfRun(): Record<string, unknown> {
 
 const shelfRequest = (): RunRequestV2 => request({ objectiveId: "fixture-shelf-sort" });
 
+describe("Step by step on the own farm: a debug request with objectiveId farm", () => {
+  const FARM_SAVE = { farm: { tick: 0, width: 2, height: 1, tiles: [] }, unlocks: [] };
+
+  it("carries the save of the farm run it looks back at", () => {
+    expect(parseRunSubmission(submission({ mode: "debug", objectiveId: "farm", save: FARM_SAVE })).ok).toBe(true);
+    const bare = parseRunSubmission(submission({ mode: "debug", objectiveId: "farm", save: null }));
+    expect(bare.ok).toBe(false);
+    expect(!bare.ok && bare.message).toMatch(/carries save/);
+  });
+
+  it("a debug reply never carries run.farm: a look back is never saved or paid from", () => {
+    const part = { farm: { field: { tick: 0, width: 1, height: 1, tiles: [] }, harvests: [], packs: [], deals: [] } };
+    const asked = request({ mode: "debug", objectiveId: "farm", save: FARM_SAVE } as Partial<RunRequestV2>);
+    const parsed = parseEnvelope(line(envelope({ objectiveId: "farm", trace: { steps: [], more: false } }, part)), asked);
+    expect(parsed.ok).toBe(false);
+    expect(!parsed.ok && parsed.message).toMatch(/run\.farm/);
+  });
+});
+
 describe("run submission (the /api/run body)", () => {
   it("accepts a strategy-body submission and keeps only the contract's keys, in order", () => {
     const parsed = parseRunSubmission(submission());
@@ -280,6 +299,29 @@ describe("engine envelope", () => {
       ["an ask with 3 words", envelope({ ...compileError, ask: { ...ASK, options: ["a", "b", "c"] } })],
     ])("refuses %s", (_label, value) => {
       expect(parseEnvelope(line(value), request()).ok).toBe(false);
+    });
+  });
+
+  describe("trace, the step debugger's steps (mode debug)", () => {
+    const STEP = { f: 0, l: 3, d: 0, m: "run", k: "test", v: [{ n: "x", to: "1", was: "0" }], t: { q: "x < 5", as: "1 < 5", a: true }, i: 0 };
+    const debugRequest = (): RunRequestV2 => request({ mode: "debug" });
+
+    it("accepts a trace and passes it through", () => {
+      const parsed = parseEnvelope(line(envelope({ trace: { steps: [STEP, { f: 0, l: 9, d: 0, m: "run", k: "end", i: 0 }], more: false } })), debugRequest());
+      if (!parsed.ok) throw new Error(parsed.message);
+      expect(parsed.value.trace?.steps).toHaveLength(2);
+      expect(parsed.value.trace?.steps[0].t?.as).toBe("1 < 5");
+    });
+
+    it.each([
+      ["a step with an extra key", { steps: [{ ...STEP, extra: 1 }], more: false }],
+      ["a step of an unknown kind", { steps: [{ ...STEP, k: "jump" }], more: false }],
+      ["a line below 1", { steps: [{ ...STEP, l: 0 }], more: false }],
+      ["a frame index below -1", { steps: [{ ...STEP, i: -2 }], more: false }],
+      ["a trace without more", { steps: [] }],
+      ["a variable change without a name", { steps: [{ ...STEP, v: [{ to: "1" }] }], more: false }],
+    ])("refuses %s", (_label, trace) => {
+      expect(parseEnvelope(line(envelope({ trace })), debugRequest()).ok).toBe(false);
     });
   });
 

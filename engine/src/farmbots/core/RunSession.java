@@ -153,6 +153,11 @@ public final class RunSession {
         recorder.listen(onFrame);
     }
 
+    /** How many frames the run has produced so far (stored or not): the step debugger's "frames that have happened". */
+    public int frameCount() {
+        return recorder.produced();
+    }
+
     /** The budget limit the run reached, if any: TICKS when it ran out of ticks (which still ends with status ok). */
     public Optional<BudgetStop.Reason> limitReached() {
         return budget.limitReached();

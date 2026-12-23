@@ -180,7 +180,8 @@ function positioned(diagnostic: Diagnostic | undefined): { file: string | null; 
   return { file: diagnostic.file, codeLine: diagnostic.line };
 }
 
-function crashReason(type: string): string {
+/** The plain words of an exception type, for the run note and for the step debugger's stop line. */
+export function crashReason(type: string): string {
   return Object.prototype.hasOwnProperty.call(CRASH_REASONS, type) ? CRASH_REASONS[type] : type;
 }
 

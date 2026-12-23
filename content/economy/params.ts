@@ -39,6 +39,21 @@ export const REVIEW_CARDS_PER_DAY = 3;
 /** Daily Review opens once this many concepts have a passed gate challenge (brief 5.4, D7, conflict C9). */
 export const REVIEW_MIN_CONCEPTS = 2;
 
+// ---- Practice: what the player got wrong comes back (lib/game/practice.ts) ---------------------------------
+
+/** The exact missed step comes back first after the player has finished this many more lessons (owner, 23 December: "After 3 more lessons"). */
+export const REVIEW_FIRST_RETURN_LESSONS = 3;
+/** Days after a right return until the next one: the topic's predict-2 after 3, its fill-2 after 7 more. */
+export const REVIEW_GAP_DAYS = [3, 7] as const;
+/** Days until a return that was not right comes again. */
+export const REVIEW_RETRY_DAYS = 1;
+/** The tries a Show me counts as, so a topic the player gave up on comes first. */
+export const REVIEW_SHOW_ME_TRIES = 99;
+/** A challenge with this many wrong runs (or its Show me) makes its topic come back. */
+export const REVIEW_CHALLENGE_WRONG_RUNS = 2;
+/** Fewer finished topics than this and nothing due: no practice. */
+export const REVIEW_MIN_FINISHED = 2;
+
 // ---- Level curve (brief 5.5, D11) ------------------------------------------------------------------
 
 /** XP from level n to n + 1 is LEVEL_BASE_XP + LEVEL_STEP_XP x (n - 1). */

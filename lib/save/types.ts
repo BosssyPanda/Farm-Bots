@@ -378,6 +378,34 @@ export interface NoticesGroup {
   readonly exportReminderAt: number | null;
 }
 
+/**
+ * Practice ("what you got wrong comes back", lib/game/practice.ts). One entry per topic that has returns still to come:
+ * stage 1 is the exact missed step, 2 the topic's predict-2, 3 its fill-2. A topic that was answered right on all 3 leaves
+ * `topics` and goes into `learned`. `seen` holds the last day a topic was practised, for the filler cards. A save without this
+ * group loads with it empty, and its missed steps become due bit by bit (3 a day).
+ */
+export interface ReviewTopic {
+  readonly stage: 1 | 2 | 3;
+  /** Stage 2 and 3: the day key from which the next return is due. */
+  readonly due: string;
+  /** Stage 1: the exact step is due once the player has finished this many lessons in all (0: at once). */
+  readonly lessons: number;
+  /** The missed step that comes back first (stage 1). */
+  readonly step: string;
+  /** How many tries the miss took (Show me counts as a large number), to put the hardest first. */
+  readonly tries: number;
+}
+
+export interface ReviewGroup {
+  readonly topics: { readonly [concept: string]: ReviewTopic };
+  readonly learned: ReadonlyArray<string>;
+  readonly seen: { readonly [concept: string]: string };
+  /** The day the "Quick practice" card was last offered after a lesson (once a day); null: never. */
+  readonly offered: string | null;
+}
+
+export const MAX_REVIEW_TOPICS = 256;
+
 /** The current save. */
 export interface SaveV3 {
   readonly schema: 3;
@@ -405,6 +433,8 @@ export interface SaveV3 {
   readonly cosmetics: CosmeticsGroup;
   readonly album: AlbumGroup;
   readonly notices: NoticesGroup;
+  /** Practice returns (see ReviewGroup); an older save without it loads with it empty. */
+  readonly review: ReviewGroup;
 }
 
 /** The save the game reads and writes today. */

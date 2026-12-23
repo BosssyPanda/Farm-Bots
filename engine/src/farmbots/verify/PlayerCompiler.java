@@ -160,6 +160,68 @@ public final class PlayerCompiler {
         return prefix.append(BODY_OPEN).toString();
     }
 
+    /**
+     * The step debugger's compile (mode "debug"): the same files with probes put in by {@link Instrumenter} and the probe class
+     * FbProbe beside them, compiled without the Gate (the original already passed it: the probes would not). The result keeps
+     * the original's Gate time, source maps and structure facts, so everything built on it judges the player's program as before.
+     * Null when the probed text does not compile (the caller runs the original without a trace).
+     */
+    public Compilation instrumented(Wrapper wrapper, List<SourceFile> files, Gate gate, Compilation original) {
+        boolean body = wrapper == Wrapper.STRATEGY_BODY;
+        String prefix = body ? bodyPrefix(gate) : IMPORT_PREFIX;
+        List<PlayerSource> sources = new ArrayList<>();
+        for (int i = 0; i < files.size(); i++) {
+            SourceFile file = files.get(i);
+            sources.add(new PlayerSource(i, file.name(), prefix + file.content() + (body ? BODY_SUFFIX : ""), new SourceMap(file.content(), prefix.length())));
+        }
+        try (StandardJavaFileManager standard = compiler.getStandardFileManager(null, Locale.ENGLISH, StandardCharsets.UTF_8)) {
+            standard.setLocationFromPaths(StandardLocation.MODULE_PATH, List.of(engineJar));
+            standard.setLocationFromPaths(StandardLocation.CLASS_PATH, List.of());
+            DiagnosticCollector<JavaFileObject> collector = new DiagnosticCollector<>();
+            JavacTask first = (JavacTask) compiler.getTask(new StringWriter(), new MemoryFileManager(standard), collector, OPTIONS, null, sources);
+            List<CompilationUnitTree> trees = new ArrayList<>();
+            first.parse().forEach(trees::add);
+            first.analyze();
+            com.sun.source.util.Trees api = com.sun.source.util.Trees.instance(first);
+            Map<URI, PlayerSource> byUri = new HashMap<>();
+            for (PlayerSource source : sources) {
+                byUri.put(source.toUri(), source);
+            }
+            String[] probed = new String[files.size()];
+            for (CompilationUnitTree unit : trees) {
+                PlayerSource source = byUri.get(unit.getSourceFile().toUri());
+                if (source != null) {
+                    probed[source.index()] = Instrumenter.instrument(api, unit, files.get(source.index()).content(), prefix.length(), source.index(), body);
+                }
+            }
+            List<PlayerSource> traced = new ArrayList<>();
+            for (int i = 0; i < files.size(); i++) {
+                if (probed[i] == null) {
+                    return null;
+                }
+                String opened = body ? prefix + "FbProbe.enter(\"run\"); try { " : prefix;
+                String closed = body ? "\n} finally { FbProbe.exit(); } } }" : "";
+                traced.add(new PlayerSource(i, files.get(i).name(), opened + probed[i] + closed, new SourceMap(files.get(i).content(), prefix.length())));
+            }
+            traced.add(new PlayerSource(files.size(), "FbProbe.java", Instrumenter.PROBE_SOURCE, new SourceMap(Instrumenter.PROBE_SOURCE, 0)));
+            DiagnosticCollector<JavaFileObject> second = new DiagnosticCollector<>();
+            MemoryFileManager memory = new MemoryFileManager(standard);
+            JavacTask task = (JavacTask) compiler.getTask(new StringWriter(), memory, second, OPTIONS, null, traced);
+            task.parse();
+            task.analyze();
+            for (javax.tools.Diagnostic<? extends JavaFileObject> diagnostic : second.getDiagnostics()) {
+                if (diagnostic.getKind() == javax.tools.Diagnostic.Kind.ERROR) {
+                    return null;
+                }
+            }
+            task.generate();
+            return new Compilation(Status.OK, List.of(), ClassRemapper.remap(memory.classes()), original.sourceMaps(), original.gateNanos(), null,
+                    original.structure());
+        } catch (IOException | RuntimeException | StackOverflowError e) {
+            return null;
+        }
+    }
+
     private Compilation javac(Wrapper wrapper, List<PlayerSource> sources, Gate gate) {
         DiagnosticCollector<JavaFileObject> collector = new DiagnosticCollector<>();
         try (StandardJavaFileManager standard = compiler.getStandardFileManager(collector, Locale.ENGLISH, StandardCharsets.UTF_8)) {

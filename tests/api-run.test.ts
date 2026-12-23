@@ -287,11 +287,11 @@ describe("LocalRunner on a fake JDK 17", () => {
     expect(existsSync(join(JDK17, "bin", "last-args"))).toBe(false);
   });
 
-  it("answers debug runs with infra_error and starts no engine: the engine has no debug mode until M2 step 5", async () => {
+  it("starts the engine in debug mode for a debug run (the step debugger): the subcommand is debug", async () => {
+    behave('cat "$bin/envelope"; exit 0', okEnvelope());
     const response = await runner().run({ ...REQUEST, mode: "debug" });
-    expect(response).toMatchObject({ status: "infra_error", runId: null, objectiveId: null });
-    expect(response.diagnostics[0].message).toMatch(/M2 step 5/);
-    expect(existsSync(join(JDK17, "bin", "last-args"))).toBe(false);
+    expect(response.status).toBe("ok");
+    expect(recorded("last-args").trimEnd().split("\n").slice(-2)[0]).toBe("debug");
   });
 
   it("C13: every run removes its run folder, whatever the outcome", async () => {

@@ -43,8 +43,6 @@ import java.util.function.Function;
  * </ul>
  */
 final class StepChecker {
-    /** The words a verdict's message has for a hidden case once the visible case was judged ({@code Harness.lead}). */
-    private static final String ON_ANOTHER = " on another hidden test.";
     private static final String REFERENCE = "reference";
     private static final long NANOS_PER_MILLI = 1_000_000L;
     private static final long MILLIS_PER_SECOND = 1_000L;
@@ -353,35 +351,11 @@ final class StepChecker {
             report.problem(id, program.name(), "cannot be run: " + e.getMessage());
             return true;
         }
-        if (harness.missingMethod().isPresent()) {
-            return true;
-        }
-        Rehearsal.run();
-        OutputCap cap = new OutputCap(Limits.MAX_STDOUT_BYTES);
-        PrintStream out = System.out;
-        PrintStream err = System.err;
-        PrintStream capture = new PrintStream(cap, true, StandardCharsets.UTF_8);
         try {
-            System.setOut(capture);
-            System.setErr(capture);
-            harness.visibleSession();
-            harness.runVisible();
-            Harness.Result result = harness.run();
-            if (result.verdict() == null) {
-                return true;
-            }
-            for (Verdict.CheckVerdict check : result.verdict().checks()) {
-                if (!check.passed() && check.message() != null && !check.message().contains(ON_ANOTHER) && !check.message().startsWith("Not checked")) {
-                    return true;
-                }
-            }
-            return false;
+            return harness.missingMethod().isPresent() || ShownTest.fails(harness);
         } catch (SpecError | StepError e) {
             report.problem(id, program.name(), "cannot be judged: " + e.getMessage());
             return true;
-        } finally {
-            System.setOut(out);
-            System.setErr(err);
         }
     }
 

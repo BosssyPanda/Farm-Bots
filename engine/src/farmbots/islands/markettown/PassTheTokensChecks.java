@@ -43,6 +43,13 @@ public final class PassTheTokensChecks implements ObjectiveChecks {
         return new Case("the tokens " + Values.list(tokens), Plot.of(length, 1), Call.method(PASS_TOKENS, Call.of(tokens)));
     }
 
+    /** The shown row: tokens 1 to 5, which the right code turns into 5, 1, 2, 3, 4. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int[] tokens = {1, 2, 3, 4, 5};
+        return new Case("the tokens " + Values.list(tokens), Plot.of(tokens.length, 1), Call.method(PASS_TOKENS, Call.of(tokens)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("last-token-wrapped", "Last token lost", PassTheTokensChecks::lastTokenWrapped),

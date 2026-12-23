@@ -25,6 +25,7 @@ function testChallenge(id: string, kind: "run" | "method", wrapper: "strategy-bo
     wrapper,
     kind,
     visibleCall: kind === "method" ? { method: "testMethod", params: ["first", "second"] } : null,
+    startField: kind === "method" ? null : { width: 5, height: 2, crops: [{ x: 1, y: 0, crop: "PUMPKIN", ripe: true }] },
     starter,
   };
 }
@@ -56,6 +57,8 @@ describe("parseChallengeCatalog", () => {
     expect(method).toMatchObject({ id: "test-farm-two", goal: null, kind: "method" });
     expect(run?.visibleCall).toBeNull();
     expect(method?.visibleCall).toEqual({ method: "testMethod", params: ["first", "second"] });
+    expect(run?.startField).toEqual({ width: 5, height: 2, crops: [{ x: 1, y: 0, crop: "PUMPKIN", ripe: true }] });
+    expect(method?.startField).toBeNull();
     expect(plain?.starter.map((file) => file.name)).toEqual(["Main.java", "Helper.java"]);
   });
 
@@ -72,6 +75,10 @@ describe("parseChallengeCatalog", () => {
     ["a visible call method that is not a Java name", (raw) => ((challengeAt(raw, 1, 1).visibleCall as Json).method = "full baskets"), 'islands[1].challenges[1].visibleCall.method "full baskets" is not a Java name'],
     ["a repeated parameter name", (raw) => ((challengeAt(raw, 1, 1).visibleCall as Json).params = ["first", "first"]), 'islands[1].challenges[1].visibleCall.params[1] repeats "first"'],
     ["an unknown key in the visible call", (raw) => ((challengeAt(raw, 1, 1).visibleCall as Json).returns = "int"), "islands[1].challenges[1].visibleCall.returns is not in the agreed shape"],
+    ["a run challenge without its field", (raw) => (challengeAt(raw, 1, 0).startField = null), "islands[1].challenges[0].startField must hold the shown test's field on a run challenge: run npm run content:verify"],
+    ["a method challenge with a field", (raw) => (challengeAt(raw, 1, 1).startField = { width: 5, height: 2, crops: [] }), "islands[1].challenges[1].startField must be null on a method challenge"],
+    ["a crop outside the field", (raw) => ((((challengeAt(raw, 1, 0).startField as Json).crops as Json[])[0] as Json).x = 5), "islands[1].challenges[0].startField.crops[0].x must be an integer from 0 to 4"],
+    ["a crop the game does not have", (raw) => ((((challengeAt(raw, 1, 0).startField as Json).crops as Json[])[0] as Json).crop = "NONE"), "islands[1].challenges[0].startField.crops[0].crop must be one of WHEAT, CORN"],
     ["a goal that is not text", (raw) => (challengeAt(raw, 1, 0).goal = 7), "islands[1].challenges[0].goal must be a non-empty string"],
     ["a bad IB code", (raw) => ((challengeAt(raw, 1, 0).ib as Json).primary = "Z9"), 'islands[1].challenges[0].ib.primary "Z9" is not an IB code'],
     ["a strategy-body challenge with two files", (raw) => (challengeAt(raw, 1, 0).starter = [testFile("Strategy.java"), testFile("Extra.java")]), "islands[1].challenges[0].starter a strategy-body challenge starts from exactly Strategy.java"],
@@ -226,13 +233,13 @@ describe("the real generated file (content:gen) and the kit's list from it", () 
   });
 
   it("gives the kit the same Home Farm list the full catalog gave (migration check), each with its visible call from the challenge file", () => {
-    type FullObjective = Omit<KitChallengeSource, "goal" | "visibleCall"> & { readonly goal?: string | null };
+    type FullObjective = Omit<KitChallengeSource, "goal" | "visibleCall" | "startField"> & { readonly goal?: string | null };
     const objectives = fullCatalog.objectives as unknown as readonly FullObjective[];
     const before = order.map((id) => {
       const objective = objectives.find((candidate) => candidate.id === id);
       const challenge = home.find((candidate) => candidate.id === id);
       if (objective === undefined || challenge === undefined) throw new Error(`the full catalog or the challenge file holds no "${id}"`);
-      return kitChallengeOf({ ...objective, goal: objective.goal ?? null, visibleCall: challenge.visibleCall });
+      return kitChallengeOf({ ...objective, goal: objective.goal ?? null, visibleCall: challenge.visibleCall, startField: challenge.startField });
     });
     expect(kitChallenges("home-farm")).toEqual(before);
     const withCall = kitChallenges("home-farm").filter((challenge) => challenge.visibleCall !== null);

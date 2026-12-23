@@ -159,6 +159,15 @@ public final class ScoreTheModelChecks implements ObjectiveChecks {
         return null;
     }
 
+    /** The briefing's example: 4 plots, the model is right on 2 of them. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int[] actual = {1, 1, 0, 0};
+        int[] predicted = {1, 0, 1, 0};
+        return new Case("the actual " + Values.list(actual) + " and predicted " + Values.list(predicted), Plot.of(1, 1),
+                Call.method(ACCURACY, Call.of(actual), Call.of(predicted)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("accuracy-right", "Wrong accuracy", (state, result) -> judge(state, result, ACCURACY)),

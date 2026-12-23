@@ -52,6 +52,14 @@ public final class FieldPatternChecks implements ObjectiveChecks {
         return new Case("the " + width + " by " + height + " field", Plot.of(width, height), Call.run());
     }
 
+    /**
+     * The field the island replays: an empty 5 by 4 field, so the triangle has rows of 1, 2, 3 and 4 seedlings.
+     */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        return new Case("the 5 by 4 field", Plot.of(5, 4), Call.run());
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("triangle-planted", "Missed a seedling", FieldPatternChecks::trianglePlanted),

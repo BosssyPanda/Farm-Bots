@@ -1,6 +1,8 @@
 package farmbots.tools;
 
+import farmbots.api.Crop;
 import farmbots.core.JsonOut;
+import farmbots.core.Plot;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -14,6 +16,7 @@ import java.util.function.Consumer;
  * {"kind":"problem","objective":"first-sprout","program":"fakes/two-tiles","message":"..."}   program null: the objective itself
  * {"kind":"verdict","objective":"first-sprout","program":"solution","seed":123,"status":"ok","verdict":"{...}"}
  * {"kind":"timing","objective":"first-sprout","seeds":50,"medianMillis":40,"maxMillis":95,"slowestSeed":-123}
+ * {"kind":"start","objective":"store-the-reading","width":5,"height":2,"crops":[{"x":0,"y":0,"crop":"CORN","ripe":true}]}
  * {"kind":"done","mode":"verify","objectives":3,"programs":24,"runs":400,"millis":61000}
  * </pre>
  *
@@ -87,6 +90,27 @@ public final class ToolReport {
         }
     }
 
+    /**
+     * The field a challenge's visible case starts on, for a challenge where Bossy acts: its size and the crops that stand on it before
+     * the first action. content:verify keeps it (start-fields.lock.json), so the island shows it before Run is pressed.
+     */
+    record StartField(String objective, Plot plot) {
+        String toJson() {
+            StringBuilder crops = new StringBuilder();
+            for (int y = 0; y < plot.height(); y++) {
+                for (int x = 0; x < plot.width(); x++) {
+                    Crop crop = plot.cropAt(x, y);
+                    if (crop != Crop.NONE) {
+                        crops.append(crops.isEmpty() ? "" : ",").append("{\"x\":").append(x).append(",\"y\":").append(y).append(",\"crop\":")
+                                .append(JsonOut.quote(crop.name())).append(",\"ripe\":").append(plot.plantedAt(x, y) + crop.growTicks() <= 0).append("}");
+                    }
+                }
+            }
+            return "{\"kind\":\"start\",\"objective\":" + JsonOut.quote(objective) + ",\"width\":" + plot.width() + ",\"height\":" + plot.height()
+                    + ",\"crops\":[" + crops + "]}";
+        }
+    }
+
     private final Consumer<String> sink;
     private final List<Problem> problems = new ArrayList<>();
     private final List<Timing> timings = new ArrayList<>();
@@ -116,6 +140,10 @@ public final class ToolReport {
         VerdictLine line = new VerdictLine(objective, program, seed, status, verdict);
         verdicts.add(line);
         sink.accept(line.toJson());
+    }
+
+    synchronized void startField(StartField start) {
+        sink.accept(start.toJson());
     }
 
     synchronized void browserRun(BrowserRun run) {

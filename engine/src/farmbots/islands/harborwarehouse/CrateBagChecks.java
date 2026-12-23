@@ -128,6 +128,15 @@ public final class CrateBagChecks implements ObjectiveChecks {
         return String.valueOf(value);
     }
 
+    /** The shown test adds three crates with 2 different labels, then counts the label 2, so size and count differ. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int[] ops = {ADD, ADD, ADD, COUNT};
+        int[] labels = {2, 5, 2, 2};
+        return new Case("the operations " + Values.list(ops) + " (1 add, 2 remove, 3 count, 4 size) on the labels "
+                + Values.list(labels), Plot.of(1, 1), Call.method(RUN, Call.of(ops), Call.of(labels)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("bag-right", "Wrong bag answer", CrateBagChecks::bagRight));

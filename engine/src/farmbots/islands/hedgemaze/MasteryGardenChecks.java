@@ -52,6 +52,13 @@ public final class MasteryGardenChecks implements ObjectiveChecks {
         return n * (n + 1) / 2;
     }
 
+    /** Shows sumTo(5): 5 + 4 + 3 + 2 + 1, a small typical case with a clear answer. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int n = 5;
+        return new Case("the call sumTo(" + n + ")", field(), Call.method(METHOD, Call.of(n)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("right-total", "Wrong total", MasteryGardenChecks::rightTotal));

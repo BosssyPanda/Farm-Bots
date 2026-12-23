@@ -113,6 +113,15 @@ public final class CacheKeeperChecks implements ObjectiveChecks {
         return hits * HIT_TICKS + misses * MISS_TICKS;
     }
 
+    /** The shown test is the example of the task text: 6 requests on 2 slots, where 2 are hits and 4 are misses. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int[] requests = {1, 2, 1, 2, 3, 1};
+        int slots = 2;
+        return new Case("the requests " + Values.list(requests) + " and " + Values.count(slots, "slot", "slots"), Plot.of(1, 1),
+                Call.method(HITS, Call.of(requests), Call.of(slots)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("hits-right", "Wrong number of hits", (state, result) -> judge(state, result, HITS)),

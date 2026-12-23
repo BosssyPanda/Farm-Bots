@@ -141,6 +141,13 @@ public final class ThresholdCountChecks implements ObjectiveChecks {
         return null;
     }
 
+    /** The shown battery row: five levels, two of them below 50, so needCharge is 2. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int[] levels = {80, 30, 65, 40, 90};
+        return new Case("the levels " + Values.list(levels), Plot.of(levels.length, 1), Call.method(NEED_CHARGE, Call.of(levels)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("low-levels-counted", "Wrong count", ThresholdCountChecks::lowLevelsCounted),

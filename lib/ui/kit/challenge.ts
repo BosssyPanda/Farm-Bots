@@ -4,6 +4,7 @@
  * and these rules pick the one that opens. Plain data and pure rules, safe on the server and in the browser.
  */
 import type { CatalogObjective } from "@/fixtures/engine/first-pass/types";
+import type { StartField } from "@/lib/sim/startField";
 import type { ChallengeVisibleCall } from "@/lib/ui/challenges";
 import { objectiveSignText } from "./objectiveText";
 
@@ -19,17 +20,20 @@ export type KitChallenge = Pick<CatalogObjective, "id" | "island" | "title" | "h
    * ed6c7bf): the results board's method line. Null on a challenge where Bossy acts, which has no board.
    */
   readonly visibleCall: ChallengeVisibleCall | null;
+  /** The field the shown test starts on, with the crops that stand there: what the island shows before Run. Null on a method challenge. */
+  readonly startField: StartField | null;
 };
 
-/** What a challenge is made from: a catalog objective's fields, briefing included, and its visible call. */
+/** What a challenge is made from: a catalog objective's fields, briefing included, its visible call and its start field. */
 export type KitChallengeSource = Pick<CatalogObjective, "id" | "island" | "title" | "goal" | "briefing" | "hints" | "starter" | "ib" | "wrapper"> & {
   readonly visibleCall: ChallengeVisibleCall | null;
+  readonly startField?: StartField | null;
 };
 
 /** A catalog objective as the kit holds it, its briefing turned into the sign's text (server side). */
 export function kitChallengeOf(source: KitChallengeSource): KitChallenge {
-  const { id, island, title, goal, briefing, hints, starter, ib, wrapper, visibleCall } = source;
-  return { id, island, title, goal: objectiveSignText({ goal, briefing }), hints, starter, ib, wrapper, visibleCall };
+  const { id, island, title, goal, briefing, hints, starter, ib, wrapper, visibleCall, startField = null } = source;
+  return { id, island, title, goal: objectiveSignText({ goal, briefing }), hints, starter, ib, wrapper, visibleCall, startField };
 }
 
 /** The query parameter that names the open challenge: /island/home-farm?challenge=store-the-reading. */

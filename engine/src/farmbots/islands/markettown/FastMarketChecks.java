@@ -131,6 +131,15 @@ public final class FastMarketChecks implements ObjectiveChecks {
         return indexOn(kase.plot().ledger(), kase.call().args().get(TARGET_ARG).intValue());
     }
 
+    /** The shown board: seven prices in steps of 5 and the target 30 near the end, which reading every price takes 6 probes to find and a halving search 2. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int[] prices = {5, 10, 15, 20, 25, 30, 35};
+        int target = 30;
+        String label = "the prices " + Values.list(prices) + " and target " + target;
+        return new Case(label, field().withLedger(prices), Call.method(METHOD, Call.ledger(), Call.of(target)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("found-the-price", "Wrong result", FastMarketChecks::foundThePrice),

@@ -90,6 +90,13 @@ public final class StockTheStallChecks implements ObjectiveChecks {
         return null;
     }
 
+    /** The shown stall: four ordinary prices, so total is 70 and the start code's 0 is plainly wrong. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int[] prices = {10, 20, 15, 25};
+        return new Case("the prices " + Values.list(prices), Plot.of(prices.length, 1), Call.method(TOTAL, Call.of(prices)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("total-adds-up", "Wrong total", StockTheStallChecks::totalAddsUp),

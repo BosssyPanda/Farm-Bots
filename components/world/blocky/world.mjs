@@ -326,8 +326,8 @@ export function createWorld(ctx, input) {
     field.clear();
     harvest.clear();
   });
-  bus.on('tile:plant', ({ c, r, x, z }) => {
-    field.plant(c, r);
+  bus.on('tile:plant', ({ c, r, x, z, crop }) => {
+    field.plant(c, r, crop);
     for (let i = 0; i < 6; i++) {
       pools.solid.spawn({
         x: x + (rnd() - 0.5) * 0.4, y: 0.08, z: z + (rnd() - 0.5) * 0.4,
@@ -355,9 +355,10 @@ export function createWorld(ctx, input) {
     }
   });
   bus.on('tile:harvest', ({ c, r, x, z }) => {
+    const { crop } = field.tile(c, r);
     if (!field.take(c, r)) return;
     harvest.setCartZ(f.z0 + f.rows + 0.7);
-    harvest.harvest({ x, z, crop: 'WHEAT' });
+    harvest.harvest({ x, z, crop });
     for (let i = 0; i < 8; i++) {
       pools.glow.spawn({
         x: x + (rnd() - 0.5) * 0.5, y: 0.5 + rnd() * 0.5, z: z + (rnd() - 0.5) * 0.5,
@@ -473,9 +474,9 @@ export function createWorld(ctx, input) {
     crops: {
       grow: (c, r, stage) => field.grow(c, r, stage),
       // A field laid anew (a run starts, the run is put away): the cart of the last run goes too.
-      preset: (stageAt) => {
+      preset: (stageAt, cropAt) => {
         harvest.clear();
-        field.preset(stageAt);
+        field.preset(stageAt, cropAt);
       },
     },
     /** Crops are in the air or the count stands over Bossy: the frame loop goes on. */

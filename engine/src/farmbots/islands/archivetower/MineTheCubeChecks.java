@@ -134,6 +134,15 @@ public final class MineTheCubeChecks implements ObjectiveChecks {
         return null;
     }
 
+    /** The shown test: the starter's own 2 shops by 3 months table and month 1, so the player adds 1 + 5 = 6. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int[][] sales = {{3, 1, 4}, {2, 5, 1}};
+        int month = 1;
+        return new Case("the sales " + Values.grid(sales) + " and the month " + month, Plot.of(1, 1),
+                Call.method(SLICE, Call.of(sales), Call.of(month)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("slice-right", "Wrong slice total", (state, result) -> judge(state, result, SLICE)),

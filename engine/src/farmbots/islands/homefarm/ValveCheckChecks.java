@@ -70,6 +70,14 @@ public final class ValveCheckChecks implements ObjectiveChecks {
         return null;
     }
 
+    /**
+     * The case the board shows: the task's own example, remainder(17), 3 full cycles of 5 and 2 ticks more.
+     */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        return new Case(REMAINDER + "(17)", Plot.of(1, 1), Call.method(REMAINDER, Call.of(17)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("remainder-right", "Wrong remainder", ValveCheckChecks::remainderRight),

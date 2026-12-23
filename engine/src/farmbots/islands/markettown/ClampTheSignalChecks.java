@@ -119,6 +119,13 @@ public final class ClampTheSignalChecks implements ObjectiveChecks {
         return loud;
     }
 
+    /** The shown signal: one value too high, one too low and one in range, so clamp changes 2. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int[] signal = {2500, -3000, 800};
+        return new Case("the signal " + Values.list(signal), Plot.of(signal.length, 1), Call.method(CLAMP, Call.of(signal)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("signal-clamped", "Not clamped", ClampTheSignalChecks::signalClamped),

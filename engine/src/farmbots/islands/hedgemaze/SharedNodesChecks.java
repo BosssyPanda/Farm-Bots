@@ -63,6 +63,13 @@ public final class SharedNodesChecks implements ObjectiveChecks {
         return working(up) * kase.call().args().get(1).intValue();
     }
 
+    /** Shows the nodes {1, 0, 1}, the example in the starter comment: node 0 works, so the central system works. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int[] up = {1, 0, 1};
+        return new Case("the nodes " + Values.list(up), Plot.of(1, 1), Call.method("centralWorks", Call.of(up)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("central-right", "Wrong central answer", (state, result) -> judgeFlag(state, result, CENTRAL)),

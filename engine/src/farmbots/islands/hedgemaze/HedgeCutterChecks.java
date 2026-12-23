@@ -82,6 +82,13 @@ public final class HedgeCutterChecks implements ObjectiveChecks {
         return null;
     }
 
+    /** Shows a hedge of length 5, the example in the starter comment: cutCost(5) is 8. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int length = 5;
+        return new Case("a hedge of length " + length, Plot.of(1, 1), Call.method("cutCost", Call.of(length)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("cost-right", "Wrong cutting cost", HedgeCutterChecks::costRight),

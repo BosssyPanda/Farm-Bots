@@ -148,6 +148,16 @@ public final class ServerDeskChecks implements ObjectiveChecks {
         return answer(kase.call().name(), kase.call().args());
     }
 
+    /** Shows the name 3 in the names {7, 3, 9}, the example in the starter comment: its address is 41. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int[] names = {7, 3, 9};
+        int[] addresses = {40, 41, 42};
+        int asked = 3;
+        String label = "the names " + Values.list(names) + " with addresses " + Values.list(addresses) + " and the asked name " + asked;
+        return new Case(label, Plot.of(1, 1), Call.method("lookup", Call.of(names), Call.of(addresses), Call.of(asked)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(

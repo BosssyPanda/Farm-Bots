@@ -145,6 +145,13 @@ public final class DockQueueChecks implements ObjectiveChecks {
         return queue[head];
     }
 
+    /** The shown test is the example of the task text: boats join and are served, so the player sees the oldest boat go first. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int[] events = {5, 8, 0, 3, 0, 0};
+        return new Case("the events " + Values.list(events), Plot.of(1, 1), Call.method(SERVED, Call.of(events)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("served-right", "Wrong serving order", DockQueueChecks::servedRight),

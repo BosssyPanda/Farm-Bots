@@ -29,7 +29,7 @@ import type { AskedTile, CameraRequest } from "@/lib/stores/cockpit";
 import type { SkyValues } from "@/lib/stores/sky";
 import type { WorldInsets } from "./insets";
 import { useBlockyMaxDpr } from "@/components/world/host/useBlockyQuality";
-import type { PlotSize } from "@/lib/sim/types";
+import { fieldKey, type StartField } from "@/lib/sim/startField";
 import { LazyBlockyContents, LazyIslandContents, LazyMapContents } from "./lazyContents";
 import {
   useStageAskedTiles,
@@ -88,7 +88,7 @@ interface StageState {
   /** A lesson step or challenge is open: the block island's camera holds the field close-up. */
   readonly fieldView: boolean;
   /** The open lesson step's field (its tiles), or null: the block island with a lesson strip stands it. */
-  readonly lesson: PlotSize | null;
+  readonly lesson: StartField | null;
   /** The open lesson step has a field of its own (the lesson strip stands one on an island without a farm field). */
   readonly lessonField: boolean;
   /** The tiles the open question names and the tiles the last failed run got wrong (the field looks, host/fieldLooks.ts). */
@@ -123,9 +123,9 @@ function useStageState(view: StageShown): StageState {
   const fieldPlot = useStageFieldPlot();
   const askedTiles = useStageAskedTiles();
   const wrongTiles = useStageWrongTiles();
-  // With no run on the stage, a lesson step's own field is what the island tills (an empty plot of that size), from the first frame.
+  // With no run on the stage, the open step's or challenge's own field is what the island tills, with the crops that stand there, from the first frame.
   const emptyPlot = stageRun.run === null && fieldView ? fieldPlot : null;
-  const replayKey = emptyPlot === null ? stageRun.key : `${stageRun.key}:${emptyPlot.width}x${emptyPlot.height}`;
+  const replayKey = emptyPlot === null ? stageRun.key : `${stageRun.key}:${fieldKey(emptyPlot)}`;
   const webgl = useWebGL(false);
   const run = useRunReplay(stageRun.run, replayKey, stageRun.autoplay && (island.ready || webgl === false), emptyPlot);
   const replay = useMemo(() => islandReplayOf(run.clock, run.display), [run]);

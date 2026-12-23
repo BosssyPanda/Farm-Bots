@@ -199,6 +199,13 @@ public final class GuardTheGateChecks implements ObjectiveChecks {
         return null;
     }
 
+    /** Shows the example of the task: the name "abc" has 3 letters, so it is allowed. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        String text = "abc";
+        return new Case("the name \"" + text + "\"", Plot.of(1, 1), Call.method(VALID_NAME, Call.of(text)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("name-right", "Wrong name answer", GuardTheGateChecks::nameRight),

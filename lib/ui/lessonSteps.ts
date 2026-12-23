@@ -9,6 +9,7 @@
 import { hasReplayStart, type ReplayRunPart, type RunPart } from "@/lib/ui/runTypes";
 import { getConcept } from "@/lib/ui/concepts";
 import type { Wrapper } from "@/lib/runner/contract";
+import type { StartField } from "@/lib/sim/startField";
 import type { IbCode } from "@/fixtures/engine/first-pass/types";
 
 export type LessonKind = "watch" | "predict" | "fill" | "tweak" | "fix" | "write";
@@ -86,8 +87,8 @@ export interface LessonStep {
    * answer Bossy acts it out before RIGHT shows (design.md change 7); null: the answer shows at once.
    */
   readonly answerRun: ReplayRunPart | null;
-  /** The size of the field the step uses (Predict, Fill and Watch have one); null for a step the server runs. The island tills it. */
-  readonly plot: { readonly width: number; readonly height: number } | null;
+  /** The field the step uses, with the crops that stand on it (Predict, Fill and Watch have one); null for a step the server runs. The island tills it. */
+  readonly plot: StartField | null;
 }
 
 export interface LessonFile {
@@ -127,7 +128,7 @@ export interface RawStep {
   readonly question?: { readonly text: string; readonly choices: readonly { readonly text: string; readonly slip?: string | null }[] };
   readonly blanks?: readonly LessonBlank[];
   /** A browser step's own field: its size (the tiles it uses) and what stands on it. */
-  readonly field?: { readonly width: number; readonly height: number };
+  readonly field?: StartField;
   readonly key?: { readonly choice?: number; readonly lines?: readonly ({ readonly file: string; readonly line: number } | null)[]; readonly run?: unknown };
 }
 
@@ -194,7 +195,7 @@ function stepOf(given: RawStep): LessonStep {
     blanks: raw.kind === "fill" ? (raw.blanks ?? null) : null,
     lines: lit,
     lineFiles: litEntries === null ? null : litEntries.map((entry) => entry.file),
-    plot: raw.field === undefined ? null : { width: raw.field.width, height: raw.field.height },
+    plot: raw.field === undefined ? null : { width: raw.field.width, height: raw.field.height, crops: raw.field.crops ?? [] },
     answerRun: answerRunOf(raw),
     ...watchRun(raw),
   };

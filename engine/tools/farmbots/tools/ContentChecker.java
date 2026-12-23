@@ -8,6 +8,7 @@ import farmbots.core.OutputCap;
 import farmbots.core.Rehearsal;
 import farmbots.core.Status;
 import farmbots.core.Watchdog;
+import farmbots.harness.Case;
 import farmbots.harness.Check;
 import farmbots.harness.Harness;
 import farmbots.harness.Hashes;
@@ -57,6 +58,8 @@ final class ContentChecker {
     private final Function<String, String> steps;
     private final ToolReport report;
     private final PlayerCompiler compiler = new PlayerCompiler();
+    /** Challenges whose start code may pass the visible case: ripeness-check always shows Bossy at work, on a crop that is ready (founder ruling 2026-12-13). */
+    private static final Set<String> START_MAY_PASS = Set.of("ripeness-check");
     private int programs;
     private int runs;
 
@@ -150,6 +153,12 @@ final class ContentChecker {
         if (mode.equals(ContentTool.LINT)) {
             for (String late : ContentTool.lateReturnTypes(AllowList.STANDARD, spec.featuresUnlocked(), features)) {
                 report.problem(id, null, late);
+            }
+        }
+        if (mode.equals(ContentTool.VERIFY)) {
+            Case shown = Harness.visibleCase(spec);
+            if (shown.call().isRun()) {
+                report.startField(new ToolReport.StartField(id, shown.plot()));
             }
         }
         List<String> checkIds = checkIds(spec);
@@ -281,6 +290,19 @@ final class ContentChecker {
         }
         if (reference && verify) {
             timing(objective.id(), times);
+        }
+        if (verify && program.role() == Plan.Role.STARTER && !START_MAY_PASS.contains(objective.id()) && !shownTestFails(objective.id(), program, spec, compilation, codeHash)) {
+            report.problem(objective.id(), program.name(), "should fail the visible case too, so the board shows what is still to do, but it passes it; pick a "
+                    + "telling one in makeVisibleCase");
+        }
+    }
+
+    private boolean shownTestFails(String id, Plan.Program program, ObjectiveSpec spec, PlayerCompiler.Compilation compilation, String codeHash) {
+        try {
+            return ShownTest.fails(new Harness(spec, compilation, new OutputCap(Limits.MAX_STDOUT_BYTES), Clock.SYSTEM, seed(0), codeHash, CASE_DEADLINE_MILLIS));
+        } catch (SpecError e) {
+            report.problem(id, program.name(), "cannot be judged on the visible case: " + e.getMessage());
+            return true;
         }
     }
 

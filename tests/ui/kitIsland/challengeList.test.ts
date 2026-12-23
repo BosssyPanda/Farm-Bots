@@ -17,7 +17,7 @@ describe("kitChallenges: an island's challenges in island order, from the genera
     expect(HOME.map((challenge) => challenge.id)).toEqual(order);
     expect(HOME.slice(19).map((challenge) => challenge.id)).toEqual(LATE);
     for (const challenge of HOME) {
-      expect(Object.keys(challenge).sort()).toEqual(["goal", "hints", "ib", "id", "island", "starter", "title", "visibleCall", "wrapper"]);
+      expect(Object.keys(challenge).sort()).toEqual(["goal", "hints", "ib", "id", "island", "startField", "starter", "title", "visibleCall", "wrapper"]);
       expect(challenge.island).toBe("home-farm");
       expect(challenge.hints).toHaveLength(3);
       expect(challenge.starter.some((file) => !file.readOnly)).toBe(true);

@@ -68,6 +68,14 @@ public final class DecodeTheCodeChecks implements ObjectiveChecks {
         return null;
     }
 
+    /**
+     * The case the board shows: the task's own example, ones(5238), whose last digit is 8.
+     */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        return new Case(ONES + "(5238)", Plot.of(1, 1), Call.method(ONES, Call.of(5238)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("ones-right", "Wrong ones digit", DecodeTheCodeChecks::onesRight),

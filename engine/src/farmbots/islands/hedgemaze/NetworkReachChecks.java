@@ -81,6 +81,13 @@ public final class NetworkReachChecks implements ObjectiveChecks {
         return farthest(kase.call().args().get(0).intArray());
     }
 
+    /** Shows a link of 300 metres: longer than a PAN, within a LAN. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int metres = 300;
+        return new Case(metres + " metres", Plot.of(1, 1), Call.method("networkKind", Call.of(metres)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("kind-right", "Wrong network kind", (state, result) -> judgeKind(state, result)),

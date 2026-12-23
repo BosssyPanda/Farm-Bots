@@ -91,6 +91,41 @@ function playThrough(driver: ReturnType<typeof createReplayDriver>, model: FarmM
   return now;
 }
 
+describe("the kind of each crop", () => {
+  const start = { width: 2, height: 1, x: 0, y: 0, shelf: null, ledger: null, d: { "0,0": { crop: "CORN", plantedAt: -6, moisture: 0 }, "1,0": { crop: "CARROT", plantedAt: -5, moisture: 0 } } } as const;
+  const frame = (t: number, a: string, d: Record<string, unknown>) => ({ t, a, x: 0, y: 0, d, w: {} });
+  const run = (frames: readonly unknown[]): FarmModel => new FarmModel(frames as never, start as never);
+
+  it("goes with the start, with a planting and with a jump back; a crop swapped between 2 drawn frames is planted anew", () => {
+    const { world, seen } = recordingWorld();
+    const crops: string[] = [];
+    const watched: ReplayWorld = {
+      ...world,
+      start: (plot, stageAt, drone, running, cropAt) => {
+        crops.push(`start ${cropAt(0, 0)} ${cropAt(1, 0)}`);
+        world.start(plot, stageAt, drone, running, cropAt);
+      },
+      plant: (tile, crop) => {
+        crops.push(`plant ${tile.x},${tile.y} ${crop}`);
+        world.plant(tile, crop);
+      },
+      set: (stageAt, cropAt) => {
+        crops.push(`set ${cropAt(0, 0)} ${cropAt(1, 0)}`);
+        world.set(stageAt, cropAt);
+      },
+    };
+    const model = run([frame(2, "harvest", { "0,0": { crop: "NONE", plantedAt: -1, moisture: 0 } }), frame(3, "plant", { "0,0": { crop: "CARROT", plantedAt: 3, moisture: 0 } })]);
+    const driver = createReplayDriver(watched);
+    driver.sync(model, 0, false);
+    model.seek(1);
+    driver.sync(model, 1, false);
+    model.seek(0);
+    driver.sync(model, 2, false);
+    expect(crops).toEqual(["start CORN CARROT", "plant 0,0 CARROT", "set NONE CARROT"]);
+    expect(seen.stages).toEqual([0, 3]);
+  });
+});
+
 describe("the block island's replay driver on first-sprout's real frames", () => {
   it("starts on the 7 x 1 plot, then plants WHEAT on (1,0), (2,0) and (3,0) and leaves Bossy on (3,0)", () => {
     const { world, seen } = recordingWorld();

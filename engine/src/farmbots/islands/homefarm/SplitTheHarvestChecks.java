@@ -88,6 +88,14 @@ public final class SplitTheHarvestChecks implements ObjectiveChecks {
         return null;
     }
 
+    /**
+     * The case the board shows: the task's own example, fullBaskets(18, 4), 4 full baskets with 2 crops left over.
+     */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        return new Case(FULL + "(18, 4)", Plot.of(1, 1), Call.method(FULL, Call.of(18), Call.of(4)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("full-baskets-right", "Wrong full baskets", SplitTheHarvestChecks::fullBasketsRight),

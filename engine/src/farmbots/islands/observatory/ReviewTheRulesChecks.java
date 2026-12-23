@@ -114,6 +114,13 @@ public final class ReviewTheRulesChecks implements ObjectiveChecks {
         return null;
     }
 
+    /** The briefing's example: 3 users and 4 more each year pass 20 after 5 years (the users never land on 20). */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        return new Case("the users 3, the growth 4 and the reviewAt 20", Plot.of(1, 1),
+                Call.method(YEARS, Call.of(3), Call.of(4), Call.of(20)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("years-right", "Wrong number of years", (state, result) -> judge(state, result, YEARS)),

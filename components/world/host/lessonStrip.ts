@@ -7,12 +7,12 @@
  * The camera frames the strip through ctx.field (shared/camera.mjs D4). Look: shared/lessonStrip.mjs.
  */
 import { Group, Mesh, type InstancedMesh, type Material, type Scene } from "three";
-import { createField } from "@/components/world/blocky/bits.mjs";
+import { createField, type FieldCrop } from "@/components/world/blocky/bits.mjs";
 import { Particles, srgb } from "@/components/world/blocky/shared/fx.mjs";
 import { buildStrip } from "@/components/world/blocky/shared/lessonStrip.mjs";
 import { Emitter, ease, mulberry32, type Tweens } from "@/components/world/blocky/shared/util.mjs";
 import { toGeometry } from "@/components/world/blocky/voxels.mjs";
-import type { WorldContext } from "@/components/world/blocky/world.mjs";
+import type { BlockyWorld, WorldContext } from "@/components/world/blocky/world.mjs";
 import type { PlotSize } from "@/lib/sim/types";
 import { replayWorldOf } from "./blockyReplay";
 import type { IslandReply, IslandStage, IslandWorld } from "./islandScene";
@@ -175,10 +175,10 @@ export function createLessonStrip(parts: LessonStripParts): LessonStrip {
     }
   }
 
-  function cropsOf(): { grow(c: number, r: number, stage: number): void; preset(stageAt: (c: number, r: number) => number): void } {
+  function cropsOf(): BlockyWorld["crops"] {
     return {
       grow: (c, r, stage) => built?.crops.grow(c, r, stage),
-      preset: (stageAt) => built?.crops.preset(stageAt),
+      preset: (stageAt, cropAt) => built?.crops.preset(stageAt, cropAt),
     };
   }
 
@@ -193,8 +193,8 @@ export function createLessonStrip(parts: LessonStripParts): LessonStrip {
 
   const offs = [
     bus.on("run:start", () => built?.crops.clear()),
-    bus.on("tile:plant", ({ c, r, x, z }: { c: number; r: number; x: number; z: number }) => {
-      built?.crops.plant(c, r);
+    bus.on("tile:plant", ({ c, r, x, z, crop }: { c: number; r: number; x: number; z: number; crop?: FieldCrop }) => {
+      built?.crops.plant(c, r, crop);
       puff(x, z, 6, 0.4);
       dust.spawn({ x, y: place.y + 0.4, z, vy: 0.6, life: 0.3, size: 0.34, endSize: 0.02, color: SPROUT });
     }),

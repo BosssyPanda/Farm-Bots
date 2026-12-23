@@ -259,10 +259,12 @@ export function buildRegistry(catalog) {
  * island in order with only its id, name and order, and its challenges in island.json order with what a challenge
  * screen shows. kind is "method" when the spec declares a method the harness calls (a HARNESS requiresMethod rule: no
  * drone frames, no ticks), else "run"; the engine's content tests check that this rule and the cases' call agree. A
- * method challenge's visibleCall names the method its visible test calls and that method's parameter names; null for run.
+ * method challenge's visibleCall names the method its visible test calls and that method's parameter names; null for run. A run
+ * challenge's startField is the field its visible test starts on, with the crops that stand there (start-fields.lock.json); null for method.
  * Derived from the catalog, so it cannot drift from it. Throws ContentError for a challenge without its 3 hints.
  */
 export function buildChallenges(catalog, content) {
+  const startFields = new Map(content.islands.map((island) => [island.id, island.startFields ?? {}]));
   const specs = new Map(content.objectives.map((objective) => [objective.id, objective.spec]));
   const objectives = new Map(catalog.objectives.map((objective) => [objective.id, objective]));
   const problems = catalog.objectives
@@ -275,12 +277,12 @@ export function buildChallenges(catalog, content) {
       id: island.id,
       name: island.name,
       order: island.order,
-      challenges: island.objectives.map((id) => challengeEntry(objectives.get(id), specs.get(id))),
+      challenges: island.objectives.map((id) => challengeEntry(objectives.get(id), specs.get(id), startFields.get(island.id)?.[id] ?? null)),
     })),
   };
 }
 
-function challengeEntry(objective, spec) {
+function challengeEntry(objective, spec, startField) {
   const harnessRules = spec.structureRules.filter((rule) => rule.kind === "requiresMethod" && rule.caller === "harness");
   return {
     id: objective.id,
@@ -292,6 +294,7 @@ function challengeEntry(objective, spec) {
     wrapper: objective.wrapper,
     kind: harnessRules.length > 0 ? "method" : "run",
     visibleCall: harnessRules.length > 0 ? visibleCall(objective, harnessRules[0]) : null,
+    startField: harnessRules.length > 0 ? null : startField,
     starter: objective.starter.map(({ name, content, readOnly }) => ({ name, content, readOnly })),
   };
 }

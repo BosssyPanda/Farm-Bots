@@ -1,7 +1,7 @@
 /** Types for world.mjs (assembles the island, sky, life and Bossy). Keep in step with the implementation. */
 import type * as THREE from 'three';
 import type { Bossy } from './bossy.mjs';
-import type { CropField, FieldGeometry } from './bits.mjs';
+import type { CropField, FieldGeometry, FieldCrop } from './bits.mjs';
 import type { Bit, Kit, VoxelWorld } from './grid.mjs';
 import type { FallBox, Island } from './island.mjs';
 import type { Life } from './life.mjs';
@@ -95,8 +95,8 @@ export interface BlockyWorld {
   crops: {
     /** A planted tile's next stage, with the pop. */
     grow(c: number, r: number, stage: number): void;
-    /** Every tile at once, without the pop. */
-    preset(stageAt: (c: number, r: number) => number): void;
+    /** Every tile at once, without the pop; wheat where no crop is named. */
+    preset(stageAt: (c: number, r: number) => number, cropAt?: (c: number, r: number) => FieldCrop): void;
   };
   /** Crops of a harvest are in the air or the count stands over Bossy: the frame loop goes on. */
   readonly harvesting: boolean;

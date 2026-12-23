@@ -169,6 +169,14 @@ public final class FrostAlarmChecks implements ObjectiveChecks {
         return result;
     }
 
+    /** A neuron that must fire: 3 * 2 + 2 * -1 + -1 = 3, above 0 (the start code never fires). */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        Neuron neuron = new Neuron(new int[] {3, 2}, new int[] {2, -1}, -1);
+        return new Case(describe(neuron), Plot.of(1, 1),
+                Call.method(FIRE, Call.of(neuron.inputs()), Call.of(neuron.weights()), Call.of(neuron.bias())));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("fire-right", "Wrong output", FrostAlarmChecks::fireRight),

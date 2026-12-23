@@ -215,6 +215,13 @@ public final class SeedSorterChecks implements ObjectiveChecks {
         return null;
     }
 
+    /** The briefing's example: from (1, 2) to (4, 6) is 3 across and 4 up, squared distance 25. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        return new Case("the points (1, 2) and (4, 6)", Plot.of(1, 1),
+                Call.method(DISTANCE, Call.of(1), Call.of(2), Call.of(4), Call.of(6)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("distance-right", "Wrong distance", SeedSorterChecks::distanceRight),

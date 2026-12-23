@@ -109,6 +109,13 @@ public final class CountTheStepsChecks implements ObjectiveChecks {
         return null;
     }
 
+    /** The shown call: scanChecks for 5 prices, the starter's own example, whose answer is 5. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int n = 5;
+        return new Case("n = " + n, Plot.of(1, 1), Call.method(SCAN, Call.of(n)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("scan-right", "Wrong scan count", CountTheStepsChecks::scanRight),

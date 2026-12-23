@@ -235,6 +235,15 @@ public final class MillersCipherChecks implements ObjectiveChecks {
         return null;
     }
 
+    /** Shows the lock example of the task: "XYZ" moved 3 places on wraps round to "ABC". */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        String message = "XYZ";
+        int key = 3;
+        return new Case("the message " + quoted(message) + " and key " + key, Plot.of(1, 1),
+                Call.method(LOCK, Call.of(message), Call.of(key)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("lock-right", "Wrong locked message", MillersCipherChecks::lockRight),

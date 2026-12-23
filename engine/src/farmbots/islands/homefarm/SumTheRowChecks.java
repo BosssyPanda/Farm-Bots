@@ -117,6 +117,19 @@ public final class SumTheRowChecks implements ObjectiveChecks {
         return readings;
     }
 
+    /**
+     * The field the island replays: row 0 reads 6, 8, 5, 9, 7 (35, 30 or more), so wheat goes on the row's last tile (4, 0).
+     */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int[] readings = {6, 8, 5, 9, 7};
+        Plot plot = Plot.of(5, 2);
+        for (int x = 0; x < readings.length; x++) {
+            plot = plot.withMoisture(x, ROW, readings[x]).withMoisture(x, ROW + 1, x + 1);
+        }
+        return new Case("the 5 by 2 field whose row 0 reads " + Values.list(readings), plot, Call.run());
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("right-crop", "Wrong crop", SumTheRowChecks::rightCrop),

@@ -109,6 +109,15 @@ public final class SharedDepotChecks implements ObjectiveChecks {
         return "a depot with " + fuel + " fuel and " + Values.count(loaders.length, "run", "runs") + " (" + runs + ")";
     }
 
+    /** The shown test: the starter's own example, 10 fuel and two loaders that each run once, so the second one gets only the 6 left. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int fuel = 10;
+        int[] loaders = {FIRST_LOADER, SECOND_LOADER};
+        int[] units = {4, 9};
+        return new Case(label(fuel, loaders, units), Plot.of(1, 1), Call.method(RUN, Call.of(fuel), Call.of(loaders), Call.of(units)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("depot-right", "Wrong depot report", SharedDepotChecks::depotRight));

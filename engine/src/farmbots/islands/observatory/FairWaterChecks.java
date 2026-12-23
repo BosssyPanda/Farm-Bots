@@ -145,6 +145,15 @@ public final class FairWaterChecks implements ObjectiveChecks {
         return null;
     }
 
+    /** The briefing's example for Dale (village 1): 2 requests, 1 of them approved. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int[] village = {0, 0, 1, 1};
+        int[] approved = {1, 1, 1, 0};
+        return new Case("the village " + Values.list(village) + " and approved " + Values.list(approved) + " for village 1", Plot.of(1, 1),
+                Call.method(RATE, Call.of(village), Call.of(approved), Call.of(1)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("rate-right", "Wrong approval rate", (state, result) -> judgeNumber(state, result, RATE)),

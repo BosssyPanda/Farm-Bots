@@ -35,8 +35,8 @@ function createGhost(materials, tweens, field, lit) {
   crops.mesh.renderOrder = 4;
   const cream = paletteColor('cream');
   const show = (tiles) => {
-    const at = new Set(tiles.map(({ x, y }) => `${x},${y}`));
-    crops.preset((c, r) => (at.has(`${c},${r}`) ? GHOST.stage : 0));
+    const at = new Map(tiles.map(({ x, y, crop }) => [`${x},${y}`, crop]));
+    crops.preset((c, r) => (at.has(`${c},${r}`) ? GHOST.stage : 0), (c, r) => at.get(`${c},${r}`) ?? 'NONE');
     crops.update();
     const colors = crops.mesh.instanceColor.array;
     for (let i = 0; i < colors.length; i += 3) for (let k = 0; k < 3; k += 1) colors[i + k] += (cream[k] - colors[i + k]) * (lit ? LIT.pale : GHOST.pale);

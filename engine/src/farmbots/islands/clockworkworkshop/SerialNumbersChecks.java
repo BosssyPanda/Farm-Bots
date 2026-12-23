@@ -81,6 +81,15 @@ public final class SerialNumbersChecks implements ObjectiveChecks {
         return report;
     }
 
+    /** The shown test: three robots built in a row with different charges and jobs, so serials run 1 to 3 and each charge drops by 3 per job. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int[] charges = {20, 15, 30};
+        int[] jobs = {2, 1, 3};
+        return new Case("the charges " + Values.list(charges) + " and jobs " + Values.list(jobs), Plot.of(1, 1),
+                Call.method(RUN, Call.of(charges), Call.of(jobs)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("robots-right", "Wrong robot report", SerialNumbersChecks::robotsRight));

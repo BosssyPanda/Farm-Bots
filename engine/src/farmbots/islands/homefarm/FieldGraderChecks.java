@@ -50,16 +50,11 @@ public final class FieldGraderChecks implements ObjectiveChecks {
     }
 
     /**
-     * The field the island replays: always a score of 80 or more (an A or a B), so a correct program plants on (0, 0),
-     * moves east and harvests (1, 0), and the player watches Bossy act (founder ruling 2026-12-13). The hidden cases
-     * keep the F scores, where a correct program does nothing.
+     * The field the island replays: a score of 85, a B, so a correct program plants corn on (0, 0), moves east and harvests the ripe carrot on (1, 0).
      */
     @Override
     public Case makeVisibleCase(CaseRng rng, int index) {
-        int width = rng.nextInt(MIN_WIDTH, MAX_WIDTH + 1);
-        int height = rng.nextInt(MIN_HEIGHT, MAX_HEIGHT + 1);
-        int score = rng.nextInt(B_FROM, MAX_SCORE + 1);
-        return kase(width, height, score, CROPS.get(rng.nextInt(CROPS.size())));
+        return kase(5, 2, 85, Crop.CARROT);
     }
 
     private static Case kase(int width, int height, int score, Crop ripe) {

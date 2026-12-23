@@ -158,6 +158,15 @@ public final class CropOracleChecks implements ObjectiveChecks {
         return null;
     }
 
+    /** The briefing's example: three seasons that lie on one line, 2 more harvest for each extra rain. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int[] rain = {1, 2, 3};
+        int[] harvest = {5, 7, 9};
+        return new Case("the rain " + Values.list(rain) + " and harvest " + Values.list(harvest), Plot.of(1, 1),
+                Call.method(SLOPE, Call.of(rain), Call.of(harvest)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("slope-right", "Wrong slope", CropOracleChecks::slopeRight),

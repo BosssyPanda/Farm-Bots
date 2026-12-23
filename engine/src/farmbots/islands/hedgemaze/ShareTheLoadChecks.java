@@ -105,6 +105,14 @@ public final class ShareTheLoadChecks implements ObjectiveChecks {
         return busiest(args.get(0).intValue(), args.get(1).intValue(), false) - busiest(args.get(0).intValue(), args.get(1).intValue(), true);
     }
 
+    /** Shows 10 requests on 4 peer-to-peer machines, the example in the starter comment: the busiest one answers 3. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int requests = 10;
+        int machines = 4;
+        return new Case(requests + " requests and " + machines + " machines, peer-to-peer", Plot.of(1, 1), Call.method("busiestLoad", Call.of(requests), Call.of(machines), Call.of(true)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(

@@ -143,6 +143,13 @@ public final class CrateStackerChecks implements ObjectiveChecks {
         return stack[size - 1];
     }
 
+    /** The shown test is the example of the task text: pushes and pops mixed, so the player sees the newest crate leave first. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int[] moves = {5, 8, 0, 3, 0, 0};
+        return new Case("the moves " + Values.list(moves), Plot.of(1, 1), Call.method(LOADED, Call.of(moves)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("loaded-right", "Wrong loading order", CrateStackerChecks::loadedRight),

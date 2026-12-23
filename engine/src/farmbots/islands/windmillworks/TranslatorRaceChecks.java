@@ -90,6 +90,15 @@ public final class TranslatorRaceChecks implements ObjectiveChecks {
         return null;
     }
 
+    /** Shows the example of the task: an interpreter runs 3 lines of a 6 line program before the error on line 3 stops it. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int lines = 6;
+        int errorLine = 3;
+        String label = "a program with " + lines + " lines, an error on line " + errorLine + " and an interpreter";
+        return new Case(label, Plot.of(1, 1), Call.method(LINES, Call.of(lines), Call.of(errorLine), Call.of(false)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("lines-right", "Wrong lines run", (state, result) -> judge(state, result, LINES)),

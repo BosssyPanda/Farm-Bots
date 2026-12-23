@@ -111,6 +111,15 @@ public final class PixelCrewChecks implements ObjectiveChecks {
         return brightenOf(kase.call().args().get(0).intArray(), kase.call().args().get(1).intValue());
     }
 
+    /** The shown test is the example of the task text: 10 pixels on 4 cores, where the 2 left over need 1 more round. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int pixels = 10;
+        int cores = 4;
+        return new Case(pixels + " pixels and " + cores + " cores", Plot.of(1, 1),
+                Call.method(ROUNDS, Call.of(pixels), Call.of(cores)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("rounds-right", "Wrong number of rounds", PixelCrewChecks::judgeRounds),

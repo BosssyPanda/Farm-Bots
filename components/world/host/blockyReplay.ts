@@ -38,16 +38,16 @@ export function replayWorldOf({ bus, world, field, setPlot, onIdle, onReady }: R
     world.bossy.place(spot.x, spot.z);
   };
   return {
-    start(plot, stageAt, drone, running) {
+    start(plot, stageAt, drone, running, cropAt) {
       if (running) bus.emit("run:start", {});
       setPlot(plot);
-      world.crops.preset(stageAt);
+      world.crops.preset(stageAt, cropAt);
       place(drone);
     },
-    plant: (tile) => bus.emit("tile:plant", at(tile)),
+    plant: (tile, crop) => bus.emit("tile:plant", { ...at(tile), crop }),
     grow: (tile, stage) => world.crops.grow(tile.x, tile.y, stage),
     harvest: (tile) => bus.emit("tile:harvest", at(tile)),
-    set: (stageAt) => world.crops.preset(stageAt),
+    set: (stageAt, cropAt) => world.crops.preset(stageAt, cropAt),
     fly(tile, seconds) {
       flight?.cancel();
       const spot = at(tile);

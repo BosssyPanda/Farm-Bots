@@ -146,6 +146,15 @@ public final class OsDutiesChecks implements ObjectiveChecks {
         return null;
     }
 
+    /** Shows the example of the task: a user of level 2 may open a file of level 2 (at least is enough). */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int user = 2;
+        int file = 2;
+        return new Case("a user of level " + user + " and a file of level " + file, Plot.of(1, 1),
+                Call.method(ALLOWED, Call.of(user), Call.of(file)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("allowed-right", "Wrong security answer", OsDutiesChecks::judgeAllowed),

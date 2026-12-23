@@ -164,6 +164,15 @@ public final class RoutePlannerChecks implements ObjectiveChecks {
         return answer(kase.call().name(), kase.call().args());
     }
 
+    /** Shows route 2 of the costs {7, 4, 9, 6} with route 1 down: the static router uses a working route and pays 9. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int[] costs = {7, 4, 9, 6};
+        int[] up = {1, 0, 1, 1};
+        int fixed = 2;
+        return new Case("the costs " + Values.list(costs) + ", up " + Values.list(up) + " and fixed route " + fixed, Plot.of(1, 1), Call.method("staticCost", Call.of(costs), Call.of(fixed), Call.of(up)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(

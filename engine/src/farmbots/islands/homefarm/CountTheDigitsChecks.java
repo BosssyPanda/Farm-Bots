@@ -109,6 +109,16 @@ public final class CountTheDigitsChecks implements ObjectiveChecks {
         return count;
     }
 
+    /**
+     * The field the island replays: the number 80435 (the lesson's example), so a correct program plants 5 wheat
+     * and the one-wheat start code plainly falls short.
+     */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int number = 80435;
+        return new Case("the number " + number, Plot.of(MIN_WIDTH, 2).withMoisture(0, ROW, number), Call.run());
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("planted-every-digit", "Missed a digit", CountTheDigitsChecks::plantedEveryDigit),

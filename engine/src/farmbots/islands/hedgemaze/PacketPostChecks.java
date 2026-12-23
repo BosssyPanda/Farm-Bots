@@ -145,6 +145,14 @@ public final class PacketPostChecks implements ObjectiveChecks {
         return missing(args.get(0).intArray(), args.get(1).intValue());
     }
 
+    /** Shows item 9 with packets of 4, the example in the starter comment: it is in packet 2. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int item = 9;
+        int packetSize = 4;
+        return new Case("item " + item + " with packets of " + packetSize, Plot.of(1, 1), Call.method("packetOf", Call.of(item), Call.of(packetSize)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(

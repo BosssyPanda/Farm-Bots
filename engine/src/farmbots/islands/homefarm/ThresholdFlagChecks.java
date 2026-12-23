@@ -60,6 +60,15 @@ public final class ThresholdFlagChecks implements ObjectiveChecks {
         return new Case("the day with moisture " + moisture + " and temperature " + temperature, plot, Call.run());
     }
 
+    /**
+     * The field the island replays: moisture 45 and temperature 40, so the water and range flags go up and the cool flag stays down.
+     */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        Plot plot = Plot.of(4, 2).withMoistureReadings(45, 40);
+        return new Case("the day with moisture 45 and temperature 40", plot, Call.run());
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("water-flag", "Wrong water flag", ThresholdFlagChecks::waterFlag),

@@ -182,6 +182,15 @@ public final class ThreeWaysToLearnChecks implements ObjectiveChecks {
         return null;
     }
 
+    /** The briefing's example: the new size 7 is closest to the example of size 6, whose label is 1. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int[] size = {2, 6, 9};
+        int[] label = {0, 1, 2};
+        return new Case("the sizes " + Values.list(size) + ", the labels " + Values.list(label) + " and the new size 7", Plot.of(1, 1),
+                Call.method(LABEL, Call.of(size), Call.of(label), Call.of(7)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("label-right", "Wrong label", (state, result) -> judge(state, result, LABEL)),

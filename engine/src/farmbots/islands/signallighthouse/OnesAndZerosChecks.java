@@ -225,6 +225,13 @@ public final class OnesAndZerosChecks implements ObjectiveChecks {
         return null;
     }
 
+    /** The shown test is the example of the task text: the number 10 in binary. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int number = 10;
+        return new Case("the number " + number, Plot.of(1, 1), Call.method(TO_BINARY, Call.of(number)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("to-binary-right", "Wrong binary", OnesAndZerosChecks::toBinaryRight),

@@ -46,6 +46,14 @@ public final class SweepTheFieldChecks implements ObjectiveChecks {
         return new Case("the " + width + " by " + height + " field", Plot.of(width, height), Call.run());
     }
 
+    /**
+     * The field the island replays: an empty 5 by 3 field, 3 rows, so Bossy visibly sweeps row after row.
+     */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        return new Case("the 5 by 3 field", Plot.of(5, 3), Call.run());
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("every-tile-planted", "Missed a tile", SweepTheFieldChecks::everyTilePlanted),

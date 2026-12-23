@@ -14,6 +14,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { loadIslandBrowserSteps, readKeyLock } from "./browser-steps.mjs";
 import { crossStepProblems, loadIslandSteps } from "./steps.mjs";
+import { readStartFields } from "./start-fields.mjs";
 
 export { validateStep } from "./steps.mjs";
 
@@ -410,7 +411,7 @@ export function loadContent(root, options = {}) {
     for (const folder of folders) {
       if (!data.objectives.includes(folder)) errors.push(`${dir}/objectives/${folder}/: not listed in island.json's objectives`);
     }
-    islands.push({ id: entry.name, dir, data, world });
+    islands.push({ id: entry.name, dir, data, world, startFields: readStartFields(root, entry.name) });
   }
   if (islands.length === 0 && errors.length === 0) {
     // An empty registry would build an engine that drills nothing: refuse it (no silent fallbacks).

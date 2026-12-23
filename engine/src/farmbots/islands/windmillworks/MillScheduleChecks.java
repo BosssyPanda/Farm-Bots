@@ -188,6 +188,13 @@ public final class MillScheduleChecks implements ObjectiveChecks {
         return order;
     }
 
+    /** Shows the first come, first served example of the task: 3 jobs of 5, 3 and 2 minutes wait 0, 5 and 8. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int[] minutes = {5, 3, 2};
+        return new Case("jobs of " + Values.list(minutes) + " minutes", Plot.of(1, 1), Call.method(FCFS, Call.of(minutes)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("fcfs-right", "Wrong waiting times", MillScheduleChecks::fcfsRight),

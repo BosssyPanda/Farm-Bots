@@ -159,6 +159,15 @@ public final class TangledTasksChecks implements ObjectiveChecks {
         return null;
     }
 
+    /** Shows the example of the task: of 4 tasks, 2 need resource 0. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int[] wants = {0, 1, 0, 2};
+        int resource = 0;
+        return new Case("tasks that need " + Values.list(wants) + " and the resource " + resource, Plot.of(1, 1),
+                Call.method(CONTENDERS, Call.of(wants), Call.of(resource)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("contenders-right", "Wrong number of contenders", (state, result) -> judgeCount(state, result, CONTENDERS)),

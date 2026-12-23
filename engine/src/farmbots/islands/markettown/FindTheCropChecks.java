@@ -104,6 +104,16 @@ public final class FindTheCropChecks implements ObjectiveChecks {
         return firstStall(kase.call());
     }
 
+    /** The shown stalls: corn is sold on stalls 1 and 2, so the first one, 1, is the answer. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        String[] stalls = {"beet", "corn", "corn"};
+        // Equal to a stall's name but never the same object, as in makeCase.
+        String asked = new String("corn");
+        String label = "the stalls " + Values.strings(stalls) + " and target \"" + asked + "\"";
+        return new Case(label, field(), Call.method(METHOD, Call.of(stalls), Call.of(asked)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("found-the-first-stall", "Wrong stall", FindTheCropChecks::foundTheFirstStall),

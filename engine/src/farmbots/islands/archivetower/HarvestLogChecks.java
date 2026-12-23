@@ -111,6 +111,16 @@ public final class HarvestLogChecks implements ObjectiveChecks {
         return expectedTotal(kase.plot(), kase.call().args().get(0).stringValue());
     }
 
+    /** The shown test: monday.txt holds 3 harvests (12, 8, 5) and log.txt already holds 2 lines, so the player sees a total of 25 appended, not rewritten. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        String name = "monday.txt";
+        Plot plot = Plot.of(1, 1).withFile(name, "12\n8\n5\n").withFile(LOG, "Total: 40\nTotal: 31\n");
+        String label = "the file " + name + " with " + Values.count(3, "harvest", "harvests") + " (12, 8, 5) and a log of "
+                + Values.count(2, "earlier line", "earlier lines");
+        return new Case(label, plot, Call.method(METHOD, Call.of(name)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("total-right", "Wrong total", HarvestLogChecks::totalRight),

@@ -123,6 +123,13 @@ public final class ShrinkTheTableChecks implements ObjectiveChecks {
         return cells;
     }
 
+    /** The briefing's example: one row of 3 columns, so the first pair is averaged and the last column is copied. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int[][] table = {{10, 20, 30}};
+        return new Case("the table " + Values.grid(table), Plot.of(1, 1), Call.method(MERGE, Call.of(table)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("merge-right", "Wrong merged table", ShrinkTheTableChecks::mergeRight),

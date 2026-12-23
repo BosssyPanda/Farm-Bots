@@ -117,6 +117,15 @@ public final class BackupDrivesChecks implements ObjectiveChecks {
         return method.equals(FIT) ? fitOf(sizes, capacity) : drivesOf(sizes, capacity);
     }
 
+    /** The shown test is the example of the task text: the file of 5 GB is skipped, and the 2 GB file after it still fits. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int[] sizes = {4, 3, 5, 2};
+        int capacity = 10;
+        return new Case("the sizes " + Values.list(sizes) + " and capacity " + capacity, Plot.of(1, 1),
+                Call.method(FIT, Call.of(sizes), Call.of(capacity)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("fit-right", "Wrong number of files that fit", (state, result) -> judge(state, result, FIT)),

@@ -152,6 +152,15 @@ public final class ToolRackChecks implements ObjectiveChecks {
         }
     }
 
+    /** The shown test: one Hammer, one Saw and one Drill working 6 minutes (12, 2, 24), so each class's own work method shows. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int[] kinds = {HAMMER, SAW, DRILL};
+        int minutes = 6;
+        return new Case("the kinds " + Values.list(kinds) + " and " + Values.count(minutes, "minute", "minutes"), Plot.of(1, 1),
+                Call.method(SHIFT, Call.of(kinds), Call.of(minutes)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("shift-right", "Wrong work done", ToolRackChecks::shiftRight),

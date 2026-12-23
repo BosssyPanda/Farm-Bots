@@ -436,8 +436,9 @@ function checkCases(cases, step, rel, crops, errors) {
     }
     for (const [index, pin] of Object.entries(cases.pinned)) {
       const where = `cases.pinned["${index}"]`;
-      if (!PINNED_INDEXES.includes(index)) {
-        errors.push(`${rel}: ${where}: only cases 1 and 2 can be pinned; case 0 is the fixed visible case and stays typical`);
+      // Case 0 is the fixed visible case. A Fix step may pin it, so the replay shows its bug; in every other step it is drawn and stays typical.
+      if (!PINNED_INDEXES.includes(index) && !(index === "0" && step.kind === "fix")) {
+        errors.push(`${rel}: ${where}: only cases 1 and 2 can be pinned; case 0 is the fixed visible case and stays typical (a Fix step may pin it, so the replay shows the bug)`);
         continue;
       }
       if (!isObject(pin)) {

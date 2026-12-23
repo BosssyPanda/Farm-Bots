@@ -120,6 +120,12 @@ public final class TinyProcessorChecks implements ObjectiveChecks {
         return registersOf(operations, values);
     }
 
+    /** The shown test is the example of the task text: operation 2 (test equal) on 4 and 4. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        return new Case("operation 2 with a 4 and b 4", Plot.of(1, 1), Call.method(ALU, Call.of(2), Call.of(4), Call.of(4)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("alu-right", "Wrong ALU answer", TinyProcessorChecks::judgeAlu),

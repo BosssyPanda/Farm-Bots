@@ -50,6 +50,15 @@ public final class BooleanHelperChecks implements ObjectiveChecks {
         return kase.call().args().get(0).intValue() >= RIPE_AT;
     }
 
+    /**
+     * The call the board shows: isRipe(8), a clearly ripe crop, so the right answer is true and the start code's false is wrong.
+     */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int growth = 8;
+        return new Case(METHOD + "(" + growth + ")", Plot.of(1, 1), Call.method(METHOD, Call.of(growth)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("ripe-right", "Wrong answer", BooleanHelperChecks::ripeRight));

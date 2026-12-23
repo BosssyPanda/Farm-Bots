@@ -165,6 +165,17 @@ public final class MachineFamilyChecks implements ObjectiveChecks {
         return null;
     }
 
+    /** The shown test: a plain machine, a press and a 2-sail mill, all power 4 for 3 hours, so each kind's own output rule shows (12, 42, 24). */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int[] kinds = {PLAIN, PRESS, MILL_OF_TWO};
+        int[] powers = {4, 4, 4};
+        int hours = 3;
+        String label = "the kinds " + Values.list(kinds) + ", the powers " + Values.list(powers) + " and "
+                + Values.count(hours, "hour", "hours");
+        return new Case(label, Plot.of(1, 1), Call.method(TOTAL, Call.of(kinds), Call.of(powers), Call.of(hours)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("total-right", "Wrong total output", MachineFamilyChecks::totalRight),

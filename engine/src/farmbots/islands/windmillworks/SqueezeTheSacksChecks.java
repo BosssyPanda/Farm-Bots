@@ -165,6 +165,13 @@ public final class SqueezeTheSacksChecks implements ObjectiveChecks {
         return null;
     }
 
+    /** Shows the packing example of the task: a row of 4 W, 2 C and 1 P packs to "4W2C1P". */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        String row = "WWWWCCP";
+        return new Case("the row " + quoted(row), Plot.of(1, 1), Call.method(COMPRESS, Call.of(row)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("compress-right", "Wrong packed text", SqueezeTheSacksChecks::compressRight),

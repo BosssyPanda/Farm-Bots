@@ -152,6 +152,13 @@ public final class PatternBenchChecks implements ObjectiveChecks {
         return GADGET_PRICE;
     }
 
+    /** The shown test: the starter's own example, three amounts sent to two names of the Registry, which must add up to 14. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int[] amounts = {5, 7, 2};
+        return new Case("the amounts " + Values.list(amounts), Plot.of(1, 1), Call.method(REGISTRY, Call.of(amounts)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("registry-right", "Wrong registry count", PatternBenchChecks::registryRight),

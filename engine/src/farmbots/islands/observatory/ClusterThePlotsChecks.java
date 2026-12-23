@@ -203,6 +203,15 @@ public final class ClusterThePlotsChecks implements ObjectiveChecks {
         return count == 0 ? 0 : sum / count;
     }
 
+    /** Four plots on the road, two near centre 0 and two near centre 10 (no ties). */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int[] points = {1, 9, 3, 8};
+        int[] centres = {0, 10};
+        return new Case("the points " + Values.list(points) + " and the centres " + Values.list(centres), Plot.of(1, 1),
+                Call.method(ASSIGN, Call.of(points), Call.of(centres)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("assign-right", "Wrong groups", ClusterThePlotsChecks::assignRight),

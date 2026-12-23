@@ -7,6 +7,9 @@ export interface MapIsland {
   readonly name: string;
   readonly hlOnly: boolean;
   readonly locked: boolean;
+  /** Locked by the chain: the short tag on the sign and the full sentence for readers; null otherwise (and while the save is not read). */
+  readonly chainTag?: string | null;
+  readonly chainSentence?: string | null;
   /** [world]'s registry: "coming-soon" islands can be visited on the map but not entered. */
   readonly availability: IslandAvailability;
   /** Concepts done, from the save; null while it is not read or would not load. */

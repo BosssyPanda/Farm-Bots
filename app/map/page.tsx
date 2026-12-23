@@ -16,12 +16,9 @@ import { SaveNotices } from "@/components/screens/save/SaveNotices";
 import { listIslands } from "@/components/world/islands/registry";
 import { islandAvailability } from "@/lib/ui/availability";
 import { islandConceptCodes } from "@/lib/ui/concepts";
-import { openIslandIds } from "@/lib/ui/openIslands";
+import { chainOn, openIslandIds } from "@/lib/ui/openIslands";
 
 export const metadata: Metadata = { title: MAP_COPY.pageTitle };
-
-/** SaveV2 holds no island locks yet (backend has no unlock rule), so no island is locked by progress. */
-const PROGRESSION_LOCKED = false;
 
 function mapIslands(): readonly MapIslandFacts[] {
   const open = openIslandIds();
@@ -29,7 +26,7 @@ function mapIslands(): readonly MapIslandFacts[] {
     id: island.id,
     name: island.name,
     hlOnly: island.hlOnly,
-    locked: PROGRESSION_LOCKED,
+    locked: false,
     availability: islandAvailability(island, open),
     codes: islandConceptCodes(island.id),
   }));
@@ -48,7 +45,7 @@ export default function MapPage(): ReactElement {
       }
     >
       <h1 className="sr-only">{MAP_COPY.heading}</h1>
-      <WorldMapFromSave islands={mapIslands()} />
+      <WorldMapFromSave islands={mapIslands()} chain={chainOn()} />
     </AppShell>
   );
 }

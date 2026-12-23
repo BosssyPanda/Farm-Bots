@@ -5,7 +5,7 @@
  * island's lessons and challenges stay locked with it. Static: no motion.
  */
 import Link from "next/link";
-import type { ReactElement } from "react";
+import type { ReactElement, ReactNode } from "react";
 import type { IslandEntry } from "@/components/world/islands/registry";
 import { BossyPhoto } from "../plain/PlainParts";
 import { PlainShell } from "../plain/PlainShell";
@@ -14,7 +14,7 @@ import { ISLAND_COPY, quotedGoal } from "./copy";
 
 const HEADING_ID = "fb-coming-soon";
 
-export function ComingSoonView({ island }: { readonly island: IslandEntry }): ReactElement {
+export function ComingSoonView({ island, note }: { readonly island: IslandEntry; /** The chain's words in place of "Coming soon" (components/screens/island/ChainNote.tsx). */ readonly note?: ReactNode }): ReactElement {
   return (
     <PlainShell island={island.id}>
       <div className={styles.stage}>
@@ -24,7 +24,7 @@ export function ComingSoonView({ island }: { readonly island: IslandEntry }): Re
               {island.name}
             </h1>
             <p className={styles.quote}>{quotedGoal(island.goal)}</p>
-            <span className={styles.pill}>{ISLAND_COPY.comingSoon}</span>
+            {note === undefined ? <span className={styles.pill}>{ISLAND_COPY.comingSoon}</span> : note}
             <Link href="/map" className={`${styles.btn} ${styles.secondary}`}>
               <i className={`${styles.chev} ${styles.chevBack}`} aria-hidden="true" />
               {ISLAND_COPY.backLabel}

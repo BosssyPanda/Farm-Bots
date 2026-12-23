@@ -187,6 +187,9 @@ export function createMapDirector(camera: PerspectiveCamera): MapDirector {
   let freshFx = false;
   const known = new WeakSet<BlockyRuntime>();
   let pilot: FlightBossy | null = null;
+  let cheerSeen = useMapView.getState().cheer.n;
+  let cheerLeft = 0;
+  let cheerOn: BlockyRuntime | null = null;
   const bossyHidden = new Set<BlockyRuntime>();
   let pilotOn = false;
   let warmStep = 0;
@@ -474,6 +477,20 @@ export function createMapDirector(camera: PerspectiveCamera): MapDirector {
 
       // The camera: the island rig's pose (it has just been written), the map's, or the flight's.
       const showing = current ?? drawn;
+      // A new island has opened on the chain: Bossy cheers on it, once the map stands there (about 2.6 s).
+      if (mapView && state.cheer.n !== cheerSeen && stage === "idle" && state.phase === "here" && showing.islandId === state.cheer.id) {
+        cheerSeen = state.cheer.n;
+        showing.world.bossy.cheer(true);
+        cheerLeft = 2.6;
+        cheerOn = showing;
+      }
+      if (cheerLeft > 0) {
+        cheerLeft -= dt;
+        if (cheerLeft <= 0 && cheerOn !== null) {
+          cheerOn.world.bossy.cheer(false);
+          cheerOn = null;
+        }
+      }
       // A closed island on the map: thick mist, and a slow ring of block clouds round it.
       if (mapView && (state.closed as ReadonlyArray<string>).includes(showing.islandId)) {
         const fog = showing.scene.fog;

@@ -28,6 +28,9 @@ export interface MapIsland {
   readonly name: string;
   readonly hlOnly: boolean;
   readonly locked: boolean;
+  /** Locked by the chain: the sign's short tag and the full sentence for readers (WorldMapFromSave). */
+  readonly chainTag?: string | null;
+  readonly chainSentence?: string | null;
   /** [world]'s registry: "coming-soon" islands show on the map but cannot be entered. */
   readonly availability: IslandAvailability;
   /** Concepts done, from the save; null while it is not read or would not load. */
@@ -65,6 +68,11 @@ function SignContent({ island, index, suggested }: Pick<SignProps, "island" | "i
           {MAP_COPY.comingSoonTag}
         </span>
       )}
+      {!comingSoon(island) && island.locked && island.chainTag != null && (
+        <span aria-hidden="true" className={styles.soon}>
+          {island.chainTag}
+        </span>
+      )}
     </>
   );
 }
@@ -94,7 +102,7 @@ export interface IslandMapLabelProps {
 }
 
 export function IslandMapLabel({ island, index, suggested, position, onHighlight, onOpen, chosen = false, active = false }: IslandMapLabelProps): ReactElement {
-  const name = islandLinkName({ ...island, suggested, comingSoon: comingSoon(island) });
+  const name = islandLinkName({ ...island, chainSentence: island.chainSentence ?? null, suggested, comingSoon: comingSoon(island) });
   const style: CSSProperties = { width: SIGN_BOX.width, height: SIGN_BOX.height, ...(position ?? {}) };
   const closed = island.locked || comingSoon(island);
   return (

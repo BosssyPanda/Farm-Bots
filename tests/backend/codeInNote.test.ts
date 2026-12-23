@@ -2,7 +2,8 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { codeInNote, codeInNoteLine } from "@/lib/client/codeInNote";
+import { SQL_NOTE } from "@/components/screens/sql/copy";
+import { codeInNote, codeInNoteLine, JAVA_NOTE } from "@/lib/client/codeInNote";
 import { runNote } from "@/lib/client/runNote";
 import type { RunResponseV2 } from "@/lib/runner/contract";
 import { envelope, submission } from "./fixtures/runReplies";
@@ -19,22 +20,22 @@ describe("code behind a note sign", () => {
       "// Plant wheat on (1, 0), (2, 0) and (3, 0). int total = 0",
       "// drone.plant(Crop.WHEAT);",
     ]) {
-      expect(codeInNote(START.replace("// Plant wheat on (1, 0), (2, 0) and (3, 0).", row), START, "//"), row).toBe(1);
+      expect(codeInNote(START.replace("// Plant wheat on (1, 0), (2, 0) and (3, 0).", row), START, JAVA_NOTE), row).toBe(1);
     }
-    expect(codeInNoteLine(`${START}    // drone.plant(Crop.WHEAT);\n`, START, "//")).toBe("Line 4 starts with //, so Java skips it. Put your code on a new line.");
+    expect(codeInNoteLine(`${START}    // drone.plant(Crop.WHEAT);\n`, START, JAVA_NOTE)).toBe("Line 4 starts with //, so Java skips it. Put your code on a new line.");
   });
 
   it("is not seen in the task's own notes, in words of the player's own, or in code with a note behind it", () => {
     for (const now of [START, `${START}drone.plant(Crop.WHEAT);\n`, `${START}// now the next tile\n`, `${START}drone.plant(Crop.WHEAT); // drone.plant(Crop.CORN);\n`, START.replace("1 tile west.", "1 tile west!"), START.replace("Plant wheat", "Plant the wheat")]) {
-      expect(codeInNote(now, START, "//"), now).toBeNull();
+      expect(codeInNote(now, START, JAVA_NOTE), now).toBeNull();
     }
   });
 
   it("works for a query behind --", () => {
     const notes = "-- Show the name of every patch with more than 10 acres.\n-- Use 3 lines: SELECT, FROM and WHERE.\n";
-    expect(codeInNote(notes, notes, "--")).toBeNull();
-    expect(codeInNoteLine(notes.replace("WHERE.", "WHERE. SELECT name"), notes, "--")).toBe("Line 2 starts with --, so SQL skips it. Put your query on a new line.");
-    expect(codeInNote(`${notes}SELECT name\nFROM patch`, notes, "--")).toBeNull();
+    expect(codeInNote(notes, notes, SQL_NOTE)).toBeNull();
+    expect(codeInNoteLine(notes.replace("WHERE.", "WHERE. SELECT name"), notes, SQL_NOTE)).toBe("Line 2 starts with --, so SQL skips it. Put your query on a new line.");
+    expect(codeInNote(`${notes}SELECT name\nFROM patch`, notes, SQL_NOTE)).toBeNull();
   });
 
   it("in every Java challenge: the first line the player has to add, typed behind the last note, is found", () => {
@@ -54,7 +55,7 @@ describe("code behind a note sign", () => {
           if (note < 0 || add === undefined) continue;
           seen += 1;
           const now = rows.map((row, k) => (k === note ? `${row} ${add}` : row)).join("\n");
-          if (codeInNote(now, start, "//") !== note + 1) missed.push(`${name}/${file}: ${add}`);
+          if (codeInNote(now, start, JAVA_NOTE) !== note + 1) missed.push(`${name}/${file}: ${add}`);
         }
       }
     }

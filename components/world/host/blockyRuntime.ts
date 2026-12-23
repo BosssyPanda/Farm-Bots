@@ -82,6 +82,8 @@ export interface BlockyRuntime {
   syncReplay(clock: ReplayClock, reduced: boolean, call: boolean, reply?: IslandReply | null): void;
   /** A database task's picture for the island's floor (lib/stores/sqlStage.ts; null: no task open). A no-op on islands without one. */
   showSql(view: SqlStageView | null, reduced: boolean): void;
+  /** Lays the island's whole field again (islandScene.ts IslandStage.wholeField). A no-op on islands without a crop field. */
+  wholeField(): void;
   /** The kit's Tour and Reset view (cameraRequests.ts): the first request seen is the baseline, then each new id moves once. */
   cameraRequest(request: CameraRequest | null, reduced: boolean): void;
   /**
@@ -335,6 +337,7 @@ function runtimeHandle(parts: RuntimeParts): BlockyRuntime {
       rig.setFieldBox(view === null ? null : SQL_VIEW_BOX);
       parts.replay.showSql?.(view, reduced);
     },
+    wholeField: () => parts.replay.wholeField?.(),
     win: (reduced) => parts.victory.win(reduced),
     cameraRequest: (request, reduced) => parts.camera.take(request, reduced),
     holdField(on) {

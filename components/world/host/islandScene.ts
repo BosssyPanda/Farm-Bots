@@ -67,6 +67,8 @@ export interface IslandStage {
   readonly busy: boolean;
   /** A database task's picture (lib/stores/sqlStage.ts): null when no task is open. Only islands that show one have it (Archive Tower). */
   showSql?(view: SqlStageView | null, reduced: boolean): void;
+  /** Lays the island's whole field again, whatever plot the last run left: the player's own farm stands on all of it. Only Home Farm has one. */
+  wholeField?(): void;
 }
 
 /** The dev page's scripted run: it plays the look sample's demo, never player code. */

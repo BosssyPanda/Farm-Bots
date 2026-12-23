@@ -22,7 +22,17 @@ const FIELD_Z0 = 1;
 /** From the ground to the middle of Bossy's head, metres. */
 const HEAD_UP = 2.2;
 
-export function FarmInWorld({ activity, scene, camera, bossy, audio }: { readonly activity: SceneActivity; readonly scene: Scene; readonly camera: Camera; readonly bossy: Bossy; readonly audio: Pick<WorldAudio, "play"> }): ReactElement | null {
+export interface FarmInWorldProps {
+  readonly activity: SceneActivity;
+  readonly scene: Scene;
+  readonly camera: Camera;
+  readonly bossy: Bossy;
+  readonly audio: Pick<WorldAudio, "play">;
+  /** Lays the island's whole field (blockyRuntime.ts): a challenge played before may have left its small plot, with its number boards and its camera. */
+  readonly wholeField: () => void;
+}
+
+export function FarmInWorld({ activity, scene, camera, bossy, audio, wholeField }: FarmInWorldProps): ReactElement | null {
   const port = useFarmStage((state) => state.port);
   const size = useThree((state) => state.size);
   const invalidate = useThree((state) => state.invalidate);
@@ -34,6 +44,7 @@ export function FarmInWorld({ activity, scene, camera, bossy, audio }: { readonl
   }, [size]);
   useEffect(() => {
     if (port === null) return undefined;
+    wholeField();
     const farm = mountFarm({ scene, camera, land: scene.getObjectByName("island") ?? undefined, width: sizeRef.current.width, height: sizeRef.current.height, reducedMotion: port.reduced, field: port.field, opened: port.opened, head: () => [bossy.state.x, bossy.state.baseY + HEAD_UP, bossy.state.z] });
     handle.current = farm;
     const stopCoins = farm.onCoins(port.coins);
@@ -87,7 +98,7 @@ export function FarmInWorld({ activity, scene, camera, bossy, audio }: { readonl
       activity.setAmbient(false);
       invalidate();
     };
-  }, [port, scene, camera, activity, invalidate, bossy, audio]);
+  }, [port, scene, camera, activity, invalidate, bossy, audio, wholeField]);
   // Pointing at a crop or an open machine: a name tag and a pointer; a click that is no drag opens its page.
   const gl = useThree((state) => state.gl);
   useEffect(() => {

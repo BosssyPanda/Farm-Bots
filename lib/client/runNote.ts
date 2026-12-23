@@ -13,7 +13,7 @@ import {
   type RuntimeError,
 } from "@/lib/runner/contract";
 import { SOLUTION_UNLOCK_FAILS } from "@/lib/save/types";
-import { codeInNoteLine } from "./codeInNote";
+import { codeInNoteLine, JAVA_NOTE } from "./codeInNote";
 
 export type NotYetReason =
   | "checks-failed"
@@ -478,7 +478,7 @@ function withCodeInNote(note: RunNote, { files = [], start = [] }: RunNoteOption
   if (note.kind !== "not-yet" || (note.reason !== "checks-failed" && note.reason !== "structure-check")) return note;
   for (const file of files) {
     const given = start.find((each) => each.name === file.name);
-    const said = given === undefined || file.readOnly === true ? null : codeInNoteLine(file.content, given.content, "//");
+    const said = given === undefined || file.readOnly === true ? null : codeInNoteLine(file.content, given.content, JAVA_NOTE);
     if (said !== null) return { ...note, line: `${said} ${note.line}` };
   }
   return note;

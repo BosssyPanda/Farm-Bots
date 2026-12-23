@@ -289,10 +289,12 @@ final class ContentToolTests {
         kit.test("content tool: verify reports a start program that passes the visible case, and the crops the case starts with", () -> {
             // Right on the 7 by 1 field the player sees, wrong on every other: the board would say right to code nobody has touched.
             String onlyHere = "if (farm.width() == 7 && farm.height() == 1) {\n    for (int i = 0; i < 3; i++) {\n        drone.moveEast();\n        drone.plant(Crop.WHEAT);\n    }\n}\n";
-            Plan plan = Plan.parse(plan(1, 1, 1, objective(SPROUT, program("starter", "starter", "targets-planted", onlyHere))));
+            Plan plan = Plan.parse(plan(1, 1, 1, objective(SPROUT, program("solution", "solution", "pass", sproutSolution()),
+                    program("starter", "starter", "targets-planted", onlyHere))));
             List<String> problems = problems(report(ContentTool.VERIFY, plan));
             check(problems.stream().anyMatch(problem -> problem.contains("should fail the visible case too")), "the passing start program: " + problems);
-            Plan told = Plan.parse(plan(1, 1, 1, objective(SPROUT, program("starter", "starter", "targets-planted", "drone.moveEast();\ndrone.plant(Crop.WHEAT);\n"))));
+            Plan told = Plan.parse(plan(1, 1, 1, objective(SPROUT, program("solution", "solution", "pass", sproutSolution()),
+                    program("starter", "starter", "targets-planted", "drone.moveEast();\ndrone.plant(Crop.WHEAT);\n"))));
             equal(List.of(), problems(report(ContentTool.VERIFY, told)), "a start program that fails it");
             Path planFile = Files.createTempFile("farmbots-content-tool-", ".json");
             try {

@@ -38,6 +38,10 @@ import { shownTab } from "@/lib/ui/kit/fileTabs";
 import { firstUnsettled } from "@/lib/ui/kit/lessonChoice";
 import { useErrorTab } from "@/lib/ui/kit/useErrorTab";
 import { useHintLadder } from "@/lib/ui/kit/hintLadder";
+import { useHelpTick, useStuck } from "@/lib/ui/useStuck";
+import { useWords } from "@/lib/stores/words";
+import { useFlyIn } from "@/lib/stores/flyIn";
+import { maxHintFor } from "@/lib/client/stepSession";
 import { useClipboardFold } from "@/lib/ui/kit/useClipboardFold";
 import { keepStepId, placeMemory, stepIdOf } from "@/lib/ui/kit/place";
 import { useScreenKeys } from "@/lib/ui/kit/useScreenKeys";
@@ -638,6 +642,34 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
   // The first-typed-line note goes while the step is unsolved: once the line is in, it has done its work.
   const typedNote = firstTyped !== null && !serverStep.solved ? firstTyped : null;
   const showMeOpen = server !== null && serverStep.view.canShowMe && !serverStep.solved;
+  // Bossy helps by himself (owner pick 2026-12-23, lib/ui/stuck.ts; a practice question follows the same rule): after 2 wrong runs or 2 quiet
+  // minutes the next hint opens on the note; after the last one Show me opens and glows. Watch, Predict and Fill have no hints and no Show me.
+  const wordsOpen = useWords((state) => state.open);
+  const flySign = useFlyIn((state) => state.sign !== null);
+  const [noteSeenFor, setNoteSeenFor] = useState<string | null>(null);
+  if ((panels.hintOpen || ladder.open > 1) && noteSeenFor !== step.id) setNoteSeenFor(step.id);
+  const hintMax = server === null || (step.kind !== "tweak" && step.kind !== "fix" && step.kind !== "write") ? 0 : Math.min(server.hints.length, maxHintFor(step.kind));
+  const helpTick = useHelpTick(panels.hintOpen, ladder.open);
+  const { openHint } = panels;
+  const { next: nextHint } = ladder;
+  const { help } = serverStep;
+  useStuck({
+    taskKey: step.id,
+    wrongRuns: serverStep.view.wrongRuns,
+    quiet: hintMax > 0 && gate.kind === "ready" && !serverStep.solved && stepRecord?.done !== true && !pending && !suspended && !wordsOpen && !panels.skyOpen && !flySign,
+    helpTick,
+    onHelp: () => {
+      if (noteSeenFor !== step.id) {
+        if (hintLevel < 1) help("hint");
+        openHint();
+      } else if (ladder.open < hintMax) {
+        if (hintLevel <= ladder.open) help("hint");
+        nextHint();
+        openHint();
+      } else help("showMe");
+    },
+  });
+  const showMeGlows = showMeOpen && ladder.open >= hintMax;
 
   const code: CodeClipboardProps = {
     fileName: openName,
@@ -726,7 +758,7 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
             </p>
             {showMeOpen && (
               <div className={s["show-me-row"]}>
-                <button type="button" className={cx(s.mini, s["show-me"])} onClick={serverStep.showMe}>
+                <button type="button" className={cx(s.mini, s["show-me"])} data-attention={showMeGlows ? "true" : undefined} onClick={serverStep.showMe}>
                   <span>{KIT_COPY.showMe}</span>
                 </button>
                 <p className={s["step-note"]} aria-hidden="true" data-kit-part="showMeOpenNote">

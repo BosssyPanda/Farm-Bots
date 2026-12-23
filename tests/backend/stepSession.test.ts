@@ -188,3 +188,33 @@ describe("subscribe", () => {
     expect(calls).toBe(3);
   });
 });
+
+describe("Bossy's own help (lib/ui/stuck.ts)", () => {
+  it("help('hint') earns the next hint with no wrong run and no change to the try the XP records", async () => {
+    const kit = setup();
+    expect(kit.session.view(WRITE).hintLevel).toBe(0);
+    kit.session.help(WRITE, "hint");
+    expect(kit.session.view(WRITE)).toMatchObject({ wrongRuns: 0, hintLevel: 1, canShowMe: false });
+    kit.session.help(WRITE, "hint");
+    kit.session.help(WRITE, "hint");
+    kit.session.help(WRITE, "hint"); // never past the last hint
+    expect(kit.session.view(WRITE)).toMatchObject({ wrongRuns: 0, hintLevel: 3, canShowMe: true });
+  });
+
+  it("a Tweak needs 2 helps for its one hint, and help('showMe') opens Show me", () => {
+    const kit = setup();
+    kit.session.help(TWEAK, "hint");
+    expect(kit.session.view(TWEAK)).toMatchObject({ hintLevel: 1, canShowMe: true, wrongRuns: 0 });
+    const other = setup();
+    other.session.help(TWEAK, "showMe");
+    expect(other.session.view(TWEAK)).toMatchObject({ canShowMe: true });
+  });
+
+  it("notifies subscribers", async () => {
+    const kit = setup();
+    let calls = 0;
+    kit.session.subscribe(() => (calls += 1));
+    kit.session.help(WRITE, "hint");
+    expect(calls).toBe(1);
+  });
+});

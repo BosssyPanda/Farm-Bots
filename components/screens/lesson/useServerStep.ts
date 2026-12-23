@@ -56,6 +56,8 @@ export interface ServerStep {
   readonly view: StepView;
   readonly run: () => void;
   readonly showMe: () => void;
+  /** Bossy helps by himself: unlocks the next hint, or Show me (lib/client/stepSession.ts). */
+  readonly help: (want: "hint" | "showMe") => void;
   /** Autocorrect's words under the code: the repairs, or the question with its 2 words (a press puts the word in and runs). */
   readonly fix: { readonly lines: readonly string[]; readonly ask: FixNoteProps["ask"]; readonly pick: (word: string) => void };
 }
@@ -250,6 +252,13 @@ export function useServerStep(step: LessonStep, islandId: string, saveReady: boo
     setWork((w) => (w.stepId === step.id ? { ...w, running: false, heldView: null, lines: [], markedLine: null, diagnostics: [], solved: true, answerShown: true, wrongTiles: null, wrongFor: null, replayFrames: 0 } : w));
   }, [getKit, server, setText, step]);
 
+  const help = useCallback(
+    (want: "hint" | "showMe"): void => {
+      if (server !== null) getKit().stepSession.help(refOf(step, server), want);
+    },
+    [getKit, server, step],
+  );
+
   const shownFix = useFixStore((state) => state.shown);
   const standing = [{ name: step.fileName, content: text }];
   const fixSay = fixSentences(shownFix, step.id, standing);
@@ -269,5 +278,5 @@ export function useServerStep(step: LessonStep, islandId: string, saveReady: boo
   // They stay until the player changes the code or presses Run; the hint and the card open and close without taking them off.
   usePublishWrongTiles(wrongTilesShown({ tiles: active.wrongTiles, replayEnded, ranCode: active.wrongFor, nowCode: text }));
   if (failure !== null) throw failure;
-  return { text, setText, running: active.running, lines: active.lines, ran: active.ran, runs: active.runs, markedLine: active.markedLine, diagnostics: active.diagnostics, solved: active.solved, answerShown: active.answerShown, view: active.heldView ?? view, run: () => run(), showMe, fix: { lines: fixSay, ask: asked === null ? null : { text: asked.text, options: asked.ask.options }, pick } };
+  return { text, setText, running: active.running, lines: active.lines, ran: active.ran, runs: active.runs, markedLine: active.markedLine, diagnostics: active.diagnostics, solved: active.solved, answerShown: active.answerShown, view: active.heldView ?? view, run: () => run(), showMe, help, fix: { lines: fixSay, ask: asked === null ? null : { text: asked.text, options: asked.ask.options }, pick } };
 }

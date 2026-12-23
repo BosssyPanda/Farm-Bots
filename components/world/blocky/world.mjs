@@ -15,6 +15,7 @@ import { BLOCK_NAMES } from './grid.mjs';
 import { Particles, launchFirework, FIREWORK_PALETTES, srgb } from './shared/fx.mjs';
 import { mulberry32, ease } from './shared/util.mjs';
 import { getPlacedDecor, watchPlacedDecor } from './shared/equipped.mjs';
+import { getPegs, onPut, sendPegScreens, watchPegs } from './shared/pegs.mjs';
 
 const BLOCK = 0.5;
 
@@ -104,6 +105,91 @@ export function createWorld(ctx, input) {
     });
   };
   watchPlacedDecor(land, (target, list) => target.userData.showDecor(list));
+
+  // The shop's places (shared/pegs.mjs): free ones glow as wooden pegs on the ground, each with a lit outline of its site; every shown
+  // place reports its spot on the screen so the shop can lay buttons over it. A thing put down throws a small burst of dust.
+  const pegGroup = new THREE.Group();
+  const pegGlow = [];
+  const dust = [];
+  const pegBlock = 0.5;
+  const pegCentre = (site) => new THREE.Vector3((site.x + site.w / 2) * pegBlock, site.h * pegBlock, (site.y + site.d / 2) * pegBlock);
+  const pegWood = new THREE.MeshStandardMaterial({ color: 0x8d5c36, roughness: 0.85 });
+  const pegGeometry = new THREE.BoxGeometry(0.45, 1.6, 0.45);
+  const outlineGeometry = new THREE.PlaneGeometry(1, 1);
+  const dustGeometry = new THREE.BoxGeometry(0.09, 0.09, 0.09);
+  const dustMaterial = new THREE.MeshBasicMaterial({ color: 0xe9d9b4, transparent: true });
+  scene.add(pegGroup);
+  function showPegs(list) {
+    for (const child of [...pegGroup.children]) {
+      pegGroup.remove(child);
+      child.userData.ownMaterial?.dispose();
+    }
+    pegGlow.length = 0;
+    for (const site of list) {
+      if (site.kind !== 'free') continue;
+      const centre = pegCentre(site);
+      const post = new THREE.Mesh(pegGeometry, pegWood);
+      post.position.set(centre.x, centre.y + 0.8, centre.z);
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.3, 0.7), new THREE.MeshBasicMaterial({ color: 0xffd27a }));
+      cap.position.set(centre.x, centre.y + 1.7, centre.z);
+      const glow = new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.4, depthWrite: false });
+      const outline = new THREE.Mesh(outlineGeometry, glow);
+      outline.rotation.x = -Math.PI / 2;
+      outline.scale.set(site.w * pegBlock, site.d * pegBlock, 1);
+      outline.position.set(centre.x, centre.y + 0.03, centre.z);
+      outline.userData.ownMaterial = glow;
+      cap.userData.ownMaterial = cap.material;
+      pegGroup.add(post, cap, outline);
+      pegGlow.push(glow);
+    }
+  }
+  watchPegs(land, (target, list) => showPegs(list));
+  showPegs(getPegs());
+  const stopPut = onPut((slot) => {
+    const site = getPegs().find((entry) => entry.slot === slot) ?? null;
+    const place = site ?? null;
+    if (place === null) return;
+    const centre = pegCentre(place);
+    for (let i = 0; i < 12; i += 1) {
+      const puff = new THREE.Mesh(dustGeometry, dustMaterial.clone());
+      puff.position.set(centre.x + (Math.random() - 0.5) * place.w * pegBlock, centre.y + 0.05, centre.z + (Math.random() - 0.5) * place.d * pegBlock);
+      scene.add(puff);
+      dust.push({ mesh: puff, vx: (Math.random() - 0.5) * 0.8, vy: 0.6 + Math.random() * 0.8, vz: (Math.random() - 0.5) * 0.8, life: 0.7 });
+    }
+  });
+  const pegProbe = new THREE.Vector3();
+  let pegClock = 0;
+  function updatePegs(dt, t) {
+    for (const glow of pegGlow) glow.opacity = 0.3 + 0.25 * (0.5 + 0.5 * Math.sin(t * 3));
+    for (let i = dust.length - 1; i >= 0; i -= 1) {
+      const puff = dust[i];
+      puff.life -= dt;
+      puff.mesh.position.x += puff.vx * dt;
+      puff.mesh.position.y += puff.vy * dt;
+      puff.mesh.position.z += puff.vz * dt;
+      puff.mesh.material.opacity = Math.max(0, puff.life / 0.7);
+      if (puff.life <= 0) {
+        scene.remove(puff.mesh);
+        puff.mesh.material.dispose();
+        dust.splice(i, 1);
+      }
+    }
+    const sites = getPegs();
+    pegClock += dt;
+    if (sites.length === 0 || pegClock < 1 / 20) return;
+    pegClock = 0;
+    const out = [];
+    for (const site of sites) {
+      pegProbe.copy(pegCentre(site));
+      pegProbe.y += 1.0;
+      pegProbe.project(camera);
+      if (pegProbe.z > 1) continue;
+      const x = (pegProbe.x * 0.5 + 0.5) * window.innerWidth;
+      const y = (-pegProbe.y * 0.5 + 0.5) * window.innerHeight;
+      if (x > -20 && x < window.innerWidth + 20 && y > -20 && y < window.innerHeight + 20) out.push({ slot: site.slot, kind: site.kind, x, y });
+    }
+    sendPegScreens(out);
+  }
   land.userData.showDecor(getPlacedDecor());
 
   // Two islets floating beside the island; they bob a little.
@@ -274,6 +360,7 @@ export function createWorld(ctx, input) {
     field.update();
     bossy.update(dt, t);
     decorLayer?.update(dt, t);
+    updatePegs(dt, t);
     life.update(dt, t, ctx.env, bossy.position);
     for (const pool of Object.values(pools)) pool.update(dt);
     sky.update(t, ctx.renderer.getPixelRatio());
@@ -298,6 +385,12 @@ export function createWorld(ctx, input) {
     dispose() {
       worldGone = true;
       decorLayer?.dispose();
+      stopPut();
+      pegGeometry.dispose();
+      outlineGeometry.dispose();
+      dustGeometry.dispose();
+      pegWood.dispose();
+      dust.forEach((puff) => puff.mesh.material.dispose());
       for (const root of roots) root.removeFromParent();
     },
     setField,

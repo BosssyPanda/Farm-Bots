@@ -27,6 +27,8 @@ export const MAP_ROUTE = "/map";
 export const SETTINGS_ROUTE = "/settings";
 /** The player's own farm: Home Farm's running world behind the farm page (components/screens/farm). */
 export const FARM_ROUTE = "/farm";
+/** The shop stands beside Home Farm like Settings (the island beside the paper), and places things on it. */
+export const SHOP_ROUTE = "/shop";
 export const ISLAND_ROUTE_PREFIX = "/island/";
 export const DEV_ISLAND_ROUTE_PREFIX = "/dev/island/";
 
@@ -66,6 +68,8 @@ export const playableIn =
 export function stageViewFor(pathname: string, playable: (id: IslandId) => boolean, settingsIsland: IslandId = "home-farm"): StageView {
   if (pathname === MAP_ROUTE) return LIVE_MAP_STAGE;
   if (pathname === FARM_ROUTE) return { kind: "island", id: "home-farm", look: lookOf("home-farm", false) };
+  // Things are put down on the player's own farm, so the shop always stands beside Home Farm.
+  if (pathname === SHOP_ROUTE) return { kind: "island", id: "home-farm", look: lookOf("home-farm", false), plain: "settings" };
   if (pathname === SETTINGS_ROUTE) return { kind: "island", id: settingsIsland, look: lookOf(settingsIsland, false), plain: "settings" };
   const devIsland = islandAfter(pathname, DEV_ISLAND_ROUTE_PREFIX);
   if (devIsland !== null) return { kind: "island", id: devIsland, look: lookOf(devIsland, true) };

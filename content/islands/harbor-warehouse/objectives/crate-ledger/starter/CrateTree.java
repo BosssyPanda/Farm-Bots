@@ -49,7 +49,7 @@ public class CrateTree {
         if (root.right == null) {
             return root.left;
         }
-        // 2 children: smallest ends on the smallest node of root.right.
+        // 2 children: smallest is now the smallest node of root.right.
         TreeNode smallest = root.right;
         while (smallest.left != null) {
             smallest = smallest.left;

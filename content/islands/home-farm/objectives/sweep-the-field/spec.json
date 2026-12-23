@@ -14,7 +14,7 @@
   "roots": [],
   "hints": [
     "The loop below already plants 1 row. A nested loop puts it inside an outer loop that runs once for each row, so the outer loop counts rows: farm.height() is how many. Type the outer for line first, above the row loop.",
-    "After a row, Bossy stands on the east edge. Walk back with a loop that runs width - 1 times, with drone.moveWest() inside. Then move south with drone.moveSouth(), unless it was the last row, as the east move skips the last tile.",
+    "After a row, Bossy stands on the east edge. Walk back with a loop that runs width - 1 times, with drone.moveWest() inside. Then move south with drone.moveSouth(), but not after the last row: there is no row below it.",
     "for (int y = 0; y < farm.________(); y++) {\n    // the row loop goes here\n    for (int back = 1; back < farm.width(); back++) {\n        drone.________();\n    }\n    if (y < farm.height() - 1) {\n        drone.________();\n    }\n}"
   ],
   "starter": { "fails": "gate:requires-nested-loop" },

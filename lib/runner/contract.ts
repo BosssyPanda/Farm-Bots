@@ -530,7 +530,7 @@ export interface VisibleCall {
  * @unstable M1 step 9 adds `water` (drone.water()), additively. Replay an unknown action as a plain
  * delta: apply `d` and `w` and put the drone at `x`, `y`.
  */
-export type DroneAction = "move" | "plant" | "harvest" | "scan" | "water" | "load" | "pack";
+export type DroneAction = "move" | "plant" | "harvest" | "scan" | "water" | "rest" | "load" | "pack";
 
 /**
  * What a frame records: a drone action, a shelf or ledger operation (M1 step 6), then `end`. Stable.
@@ -1374,7 +1374,7 @@ function checkFrames(value: unknown, path: string, start: StartFrame, ticks: num
     if (!isRecord(entry)) {
       shape(where, "is not an object");
     }
-    const action = oneOf(entry.a, `${where}.a`, ["move", "plant", "harvest", "scan", "water", "load", "pack", "compare", "swap", "probe", "end"] as const);
+    const action = oneOf(entry.a, `${where}.a`, ["move", "plant", "harvest", "scan", "water", "rest", "load", "pack", "compare", "swap", "probe", "end"] as const);
     const extra = action === "compare" || action === "swap" ? ["i", "j"] : action === "probe" ? ["i"] : action === "end" ? ["shelf"] : [];
     const frame = record(entry, where, [...FRAME_KEYS, ...extra]);
     const t = integer(frame.t, `${where}.t`, previous, ticks);

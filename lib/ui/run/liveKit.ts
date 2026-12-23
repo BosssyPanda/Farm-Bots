@@ -17,6 +17,7 @@ import { createStepSession } from "@/lib/client/stepSession";
 import { catalogRegistry } from "@/lib/game/catalogRegistry";
 import { dismissRecap, viewSolution } from "@/lib/game/progress";
 import { browserStore, type KeyValueStore } from "@/lib/save/storage";
+import { connectSkinToSaveStore } from "@/lib/ui/skinSync";
 import { act, kitState, subscribeTo, type RunKit, type RunKitSnapshot } from "./runKit";
 
 export interface LiveKitOptions {
@@ -99,6 +100,9 @@ let appKit: RunKit | null = null;
 /** The app's one live kit, made on first use. Browser only: throws LiveKitServerError without a window. */
 export function getLiveKit(): RunKit {
   if (typeof window === "undefined") throw new LiveKitServerError();
-  appKit ??= createLiveKit({ kv: browserStore() ?? refusingStore(), fetch: globalFetch });
+  if (appKit === null) {
+    appKit = createLiveKit({ kv: browserStore() ?? refusingStore(), fetch: globalFetch });
+    connectSkinToSaveStore(appKit.saveStore); // Bossy wears save.cosmetics.equipped, and follows it
+  }
   return appKit;
 }

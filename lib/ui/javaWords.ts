@@ -42,12 +42,15 @@ export interface JavaWord {
   readonly marks: ReadonlyArray<readonly [number, number]>;
   readonly topic: string;
   readonly topicTitle: string;
+  /** The island whose lessons teach the topic (the lesson opens there). */
+  readonly island: string;
   readonly group: WordGroup;
   /** Plain English words that find it in the search ("repeat", "number"). */
   readonly plain: string;
 }
 
 interface Card {
+  readonly island?: string;
   readonly topic?: string;
   readonly title: string;
   readonly code: ReadonlyArray<string>;
@@ -55,7 +58,8 @@ interface Card {
 }
 
 /** The cards in curriculum order: the islands in order, each island's own order. */
-const CARDS: ReadonlyArray<Card> = [home, market, clockwork, harbor, archive, lighthouse, windmill, hedge, observatory].flatMap((file) => (file as ReadonlyArray<Card>).filter((card) => card.topic !== undefined));
+const ISLAND_FILES: ReadonlyArray<readonly [string, unknown]> = [["home-farm", home], ["market-town", market], ["clockwork-workshop", clockwork], ["harbor-warehouse", harbor], ["archive-tower", archive], ["signal-lighthouse", lighthouse], ["windmill-works", windmill], ["hedge-maze", hedge], ["observatory", observatory]];
+const CARDS: ReadonlyArray<Card> = ISLAND_FILES.flatMap(([island, file]) => (file as ReadonlyArray<Card>).filter((card) => card.topic !== undefined).map((card) => ({ ...card, island })));
 
 /** word, how to find it in a program, group, line, plain-English search words, and (optionally) the topic that teaches it. */
 type Spec = readonly [word: string, find: string, group: WordGroup, line: string, plain: string, topic?: string];
@@ -178,6 +182,7 @@ function build(spec: Spec): JavaWord {
         marks: [[hit.index - shift + (hit[0].length - hit[0].trimStart().length), hit.index - shift + hit[0].length - (hit[0].length - hit[0].trimEnd().length)]],
         topic: card.topic ?? "",
         topicTitle: card.title,
+        island: card.island ?? "home-farm",
         group,
         plain,
       };

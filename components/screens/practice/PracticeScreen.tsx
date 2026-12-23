@@ -12,7 +12,7 @@ import { useEffect, useMemo, useState, type ReactElement } from "react";
 import { LessonStepScreen } from "@/components/screens/lesson/LessonStepScreen";
 import { applyPracticeAnswer } from "@/lib/game/practiceAnswer";
 import { todayKey } from "@/lib/ui/practice/today";
-import { useEndOnLeave } from "@/lib/ui/practice/useEndOnLeave";
+import { handOver, useEndOnLeave } from "@/lib/ui/practice/useEndOnLeave";
 import { usePracticeStore } from "@/lib/stores/practice";
 import { islandOfConcept, practiceContentOf } from "@/lib/ui/practice/content";
 import { loadPracticeLesson } from "@/lib/ui/practice/loadLesson";
@@ -20,7 +20,6 @@ import type { PracticeMode } from "@/lib/ui/practice/mode";
 import type { Lesson } from "@/lib/ui/lessonSteps";
 import { useRunKitGetter } from "@/lib/ui/run/runKitContext";
 import { PRACTICE_COPY } from "./copy";
-import { listIslands } from "@/components/world/islands/registry";
 import type { IbCode } from "@/fixtures/engine/first-pass/types";
 import { getConcept } from "@/lib/ui/concepts";
 import { isDatabaseTopic } from "@/lib/ui/practice/content";
@@ -109,13 +108,19 @@ export function PracticeScreen({ island }: PracticeScreenProps): ReactElement | 
       },
     };
   }, [run, card, key, getKit, next, end, router]);
+  // A question of another island goes there by the normal way, so the sign and the island behind always agree, also in a mixed practice.
+  const elsewhere = card !== undefined && cardIsland !== null && cardIsland !== island.id;
+  useEffect(() => {
+    if (!elsewhere || cardIsland === null) return;
+    handOver();
+    router.push(`/island/${cardIsland}`);
+  }, [elsewhere, cardIsland, router]);
+  if (elsewhere) return null;
   if (card !== undefined && cardIsland === null) throw new RangeError(`the topic ${card.concept} has no island`);
   if (failure !== null) throw failure;
   // A database topic's question plays on the database screen (its own chunk), on Archive Tower's own island facts, in the same practice run.
   if (database && run !== null && mode !== null && card !== undefined && cardIsland !== null) {
-    const facts = listIslands().find((entry) => entry.id === cardIsland);
-    if (facts === undefined) throw new RangeError(`the island ${cardIsland} is not in the registry`);
-    return <SqlPracticeScreen island={{ id: facts.id, name: facts.name, order: facts.order }} card={card} practice={mode} hl={getConcept(card.concept as IbCode).hl} />;
+    return <SqlPracticeScreen island={island} card={card} practice={mode} hl={getConcept(card.concept as IbCode).hl} />;
   }
   if (run === null || mode === null || loaded === null) return null;
   const shown = run.closing ? loaded : loaded.key === key ? loaded : null;

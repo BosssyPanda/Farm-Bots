@@ -240,6 +240,11 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
     reported.current = step.id;
     practice.onAnswered(serverStep.runs === 1);
   }, [practice, server, serverSolved, serverStep.answerShown, serverStep.runs, step.id]);
+  // The first wrong run of that question is written at once too (a gold question waits for tomorrow, a schedule card comes back later).
+  const wrongRuns = serverStep.view.wrongRuns;
+  useEffect(() => {
+    if (practice !== null && server !== null && wrongRuns >= 1 && !serverSolved) practice.onWrong();
+  }, [practice, server, wrongRuns, serverSolved]);
   // A right Predict or Fill answer whose run has moves: Bossy acts the run out first, then RIGHT, the XP and the small win come together.
   const [answering, setAnswering] = useState<string | null>(null);
   const dropAnswer = useRef<() => void>(NOTHING);
@@ -491,7 +496,7 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
         if (badFile !== null) setChosenTab({ stepId: step.id, name: badFile });
       }
     }
-  }, [acting, active, advance, answeringNow, complete, patch, replayKey, rightAnswer, server, serverSolved, runServer, stageIsland, step, watchEnded]);
+  }, [acting, active, advance, answeringNow, complete, patch, practice, replayKey, rightAnswer, server, serverSolved, runServer, stageIsland, step, watchEnded]);
 
   // A press on one of the 2 words puts it in the blank and checks at once; the values are in before the check reads them.
   const runAfterPick = useRef(false);

@@ -3,7 +3,7 @@ import { render } from "@testing-library/react";
 import { StrictMode, type ReactElement } from "react";
 import { describe, expect, it } from "vitest";
 import { usePracticeStore } from "@/lib/stores/practice";
-import { useEndOnLeave } from "@/lib/ui/practice/useEndOnLeave";
+import { handOver, useEndOnLeave } from "@/lib/ui/practice/useEndOnLeave";
 
 function Probe(): ReactElement | null {
   useEndOnLeave();
@@ -26,6 +26,18 @@ describe("leaving a practice", () => {
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(usePracticeStore.getState().run).not.toBeNull();
     view.unmount();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(usePracticeStore.getState().run).toBeNull();
+  });
+  it("does not end when it is handed over to the next island's page", async () => {
+    usePracticeStore.getState().start([card], "map");
+    const view = render(<Probe />);
+    handOver();
+    view.unmount();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(usePracticeStore.getState().run).not.toBeNull();
+    const next = render(<Probe />);
+    next.unmount();
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(usePracticeStore.getState().run).toBeNull();
   });

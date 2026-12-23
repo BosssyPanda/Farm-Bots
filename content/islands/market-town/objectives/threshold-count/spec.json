@@ -17,7 +17,7 @@
   "roots": [],
   "hints": [
     "Each method gets the battery levels as an int[]. The line is 50: a level below 50 needs charging, and a level of exactly 50 counts as charged.",
-    "Loop over every index. In needCharge, add 1 to a count when levels[i] < 50. In chargedTotal, add levels[i] to a total when it is 50 or more. allCharged can call needCharge(levels) and check whether the answer is 0.",
+    "Loop over every index. In needCharge, add 1 to a count when levels[i] < 50: count++ adds 1 to count. In chargedTotal, when levels[i] is 50 or more, write total = total + levels[i], which adds that level to total. allCharged can call needCharge(levels) and check whether the answer is 0.",
     "public int needCharge(int[] levels) {\n    int count = 0;\n    for (int i = 0; i < levels.length; i++) {\n        if (levels[i] ________ 50) {\n            count++;\n        }\n    }\n    return ________;\n}"
   ],
   "starter": { "fails": "low-levels-counted" },

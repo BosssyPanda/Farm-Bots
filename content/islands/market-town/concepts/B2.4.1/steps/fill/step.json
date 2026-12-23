@@ -44,7 +44,7 @@
       "wrong": [
         {
           "form": "n - 1",
-          "reason": "That leaves the last stall out of every pair. The inner loop runs up to, but not including, the last place: type n."
+          "reason": "That leaves the last stall out of every pair. j < n runs j up to n - 1, the last stall: type n."
         }
       ],
       "otherwise": "The inner loop must reach the last stall. Type the variable that holds the number of stalls."

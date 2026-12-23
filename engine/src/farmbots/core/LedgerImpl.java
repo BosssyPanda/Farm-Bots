@@ -74,7 +74,15 @@ public final class LedgerImpl implements Ledger {
             if (i < 0 || i >= values.length) {
                 throw new IllegalArgumentException("sell(" + i + "): the board's entries run from 0 to " + (values.length - 1) + ".");
             }
-            return world.sellAtBoard(i);
+            if (world.sellAtBoard(i)) {
+                return true;
+            }
+            // A wrong sale costs like a look: 1 step and 1 coin (the deal counts the probes).
+            budget.spendTicks(Limits.PROBE_TICKS);
+            world.advance(Limits.PROBE_TICKS);
+            ops.probes++;
+            recorder.probe(world.currentTick(), i);
+            return false;
         } catch (StackOverflowError e) {
             budget.torn = e;
             throw e;

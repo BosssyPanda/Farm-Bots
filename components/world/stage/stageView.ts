@@ -25,6 +25,8 @@ export type StageShown = Exclude<StageView, { readonly kind: "none" }>;
 
 export const MAP_ROUTE = "/map";
 export const SETTINGS_ROUTE = "/settings";
+/** The shop stands beside Home Farm like Settings (the island beside the paper), and places things on it. */
+export const SHOP_ROUTE = "/shop";
 export const ISLAND_ROUTE_PREFIX = "/island/";
 export const DEV_ISLAND_ROUTE_PREFIX = "/dev/island/";
 
@@ -63,7 +65,7 @@ export const playableIn =
 /** `settingsIsland`: the island the settings page shows beside the paper (the one the player comes from, else Home Farm). */
 export function stageViewFor(pathname: string, playable: (id: IslandId) => boolean, settingsIsland: IslandId = "home-farm"): StageView {
   if (pathname === MAP_ROUTE) return LIVE_MAP_STAGE;
-  if (pathname === SETTINGS_ROUTE) return { kind: "island", id: settingsIsland, look: lookOf(settingsIsland, false), plain: "settings" };
+  if (pathname === SETTINGS_ROUTE || pathname === SHOP_ROUTE) return { kind: "island", id: settingsIsland, look: lookOf(settingsIsland, false), plain: "settings" };
   const devIsland = islandAfter(pathname, DEV_ISLAND_ROUTE_PREFIX);
   if (devIsland !== null) return { kind: "island", id: devIsland, look: lookOf(devIsland, true) };
   const island = islandAfter(pathname, ISLAND_ROUTE_PREFIX);

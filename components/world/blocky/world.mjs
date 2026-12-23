@@ -114,7 +114,7 @@ export function createWorld(ctx, input) {
   const pegBlock = 0.5;
   const pegCentre = (site) => new THREE.Vector3((site.x + site.w / 2) * pegBlock, site.h * pegBlock, (site.y + site.d / 2) * pegBlock);
   const pegWood = new THREE.MeshStandardMaterial({ color: 0x8d5c36, roughness: 0.85 });
-  const pegGeometry = new THREE.BoxGeometry(0.22, 0.7, 0.22);
+  const pegGeometry = new THREE.BoxGeometry(0.45, 1.6, 0.45);
   const outlineGeometry = new THREE.PlaneGeometry(1, 1);
   const dustGeometry = new THREE.BoxGeometry(0.09, 0.09, 0.09);
   const dustMaterial = new THREE.MeshBasicMaterial({ color: 0xe9d9b4, transparent: true });
@@ -129,9 +129,9 @@ export function createWorld(ctx, input) {
       if (site.kind !== 'free') continue;
       const centre = pegCentre(site);
       const post = new THREE.Mesh(pegGeometry, pegWood);
-      post.position.set(centre.x, centre.y + 0.35, centre.z);
-      const cap = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.12, 0.28), new THREE.MeshBasicMaterial({ color: 0xffd27a }));
-      cap.position.set(centre.x, centre.y + 0.76, centre.z);
+      post.position.set(centre.x, centre.y + 0.8, centre.z);
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.3, 0.7), new THREE.MeshBasicMaterial({ color: 0xffd27a }));
+      cap.position.set(centre.x, centre.y + 1.7, centre.z);
       const glow = new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.4, depthWrite: false });
       const outline = new THREE.Mesh(outlineGeometry, glow);
       outline.rotation.x = -Math.PI / 2;
@@ -181,7 +181,7 @@ export function createWorld(ctx, input) {
     const out = [];
     for (const site of sites) {
       pegProbe.copy(pegCentre(site));
-      pegProbe.y += 0.4;
+      pegProbe.y += 1.0;
       pegProbe.project(camera);
       if (pegProbe.z > 1) continue;
       const x = (pegProbe.x * 0.5 + 0.5) * window.innerWidth;

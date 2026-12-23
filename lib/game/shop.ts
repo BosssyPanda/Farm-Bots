@@ -76,8 +76,8 @@ export function slotSpot(slot: number): { readonly x: number; readonly y: number
   return { x: (slot % 6) * 4 - 10, y: Math.floor(slot / 6) * 4 - 6 };
 }
 
-export function putOnFarm(save: Save, id: string, slot: number, now: number): Result<Save> {
-  const spot = slotSpot(slot);
+/** Puts a copy in a place. `spot` is the place's west and north edge in blocks (the world's PLACES); without it the stand-in spot is used. */
+export function putOnFarm(save: Save, id: string, slot: number, now: number, spot: { readonly x: number; readonly y: number } = slotSpot(slot)): Result<Save> {
   return place(save, { item: id, slot, x: spot.x, y: spot.y, rotation: 0 }, now);
 }
 

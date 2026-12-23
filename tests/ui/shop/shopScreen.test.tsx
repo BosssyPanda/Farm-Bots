@@ -35,6 +35,8 @@ describe("the shop screen", () => {
     fireEvent.click(card("rain-slicker"));
     expect(screen.getByText("Trying on: Rain Slicker")).toBeTruthy();
     expect(screen.getAllByText("30 more coins").length).toBeGreaterThan(0);
+    expect(screen.getByRole("button", { name: "Panda skins 16" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Farm decorations 18" })).toBeTruthy();
     expect(action().textContent).toBe("Buy Rain Slicker · 300");
     expect(action()).toBeDisabled();
   });
@@ -52,33 +54,34 @@ describe("the shop screen", () => {
 
   it("turns the page with the buttons and with Page Down and Page Up", () => {
     render(wrap(<ShopScreen />));
-    expect(screen.getByText("Page 1 of 3")).toBeTruthy();
+    expect(screen.getByText("1 of 3")).toBeTruthy();
     fireEvent.keyDown(card("foreman-classic"), { key: "PageDown" });
-    expect(screen.getByText("Page 2 of 3")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Later page" }));
-    expect(screen.getByText("Page 3 of 3")).toBeTruthy();
+    expect(screen.getByText("2 of 3")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(screen.getByText("3 of 3")).toBeTruthy();
     fireEvent.keyDown(document.querySelector("[data-kit-part='shopGrid']") as HTMLElement, { key: "PageUp" });
-    expect(screen.getByText("Page 2 of 3")).toBeTruthy();
+    expect(screen.getByText("2 of 3")).toBeTruthy();
   });
 
   it("shows a silhouette and 'Opens with Harbor Warehouse' for a closed island, and cannot buy it", () => {
     giveCoins(5000);
     render(wrap(<ShopScreen />));
-    fireEvent.click(screen.getByRole("button", { name: "Later page" }));
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
     fireEvent.click(card("dock-captain"));
     expect(card("dock-captain").getAttribute("data-closed")).toBe("true");
-    expect(action().textContent).toBe("Opens with Harbor Warehouse");
-    expect(action()).toBeDisabled();
+    expect(card("dock-captain").textContent).toContain("Opens with Harbor Warehouse");
+    expect(action()).toBeNull();
   });
 
   it("buys a decoration, offers the free places, puts it down, and takes it away again", () => {
     giveCoins(500);
     render(wrap(<ShopScreen />));
-    fireEvent.click(screen.getByRole("button", { name: "Decorations" }));
-    fireEvent.click(screen.getByRole("button", { name: "Later page" }));
+    fireEvent.click(screen.getByRole("button", { name: "Farm decorations 18" }));
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
     fireEvent.click(card("scarecrow"));
     fireEvent.click(action());
-    expect(document.querySelector("[data-kit-part='placePanel']")).toBeTruthy();
+    expect(document.querySelector("[data-kit-part='placeLayer']")).toBeTruthy();
+    expect(document.querySelector("[data-folded='true']")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Free place 3" }));
     expect(kit.saveStore.getSnapshot().save?.cosmetics.placed.map((piece) => piece.slot)).toEqual([2]);
     fireEvent.click(screen.getByRole("button", { name: "Turn" }));

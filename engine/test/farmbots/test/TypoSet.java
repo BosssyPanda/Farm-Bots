@@ -169,6 +169,11 @@ public final class TypoSet {
         } else {
             counts.merge("repairedOther", 1, Integer::sum);
             listed.add("OTHER " + tag + " | typed " + shown + " | repaired " + diff(result.files(), base));
+            if (tag.startsWith("wrong")) {
+                // the step's own checks run on both programs afterwards (scripts/autocorrect/check-repaired.mjs)
+                listed.add("CHK {\"id\":" + json(prog.id) + ",\"kind\":" + json(prog.kind) + ",\"wrapper\":" + json(prog.wrapper.wire()) + ",\"tag\":" + json(tag)
+                        + ",\"wrong\":" + filesJson(base) + ",\"repaired\":" + filesJson(result.files()) + "}");
+            }
         }
     }
 
@@ -201,6 +206,34 @@ public final class TypoSet {
             out.add(new SourceFile(file.name(), String.join("\n", lines)));
         }
         return out;
+    }
+
+    private static String json(String value) {
+        StringBuilder out = new StringBuilder("\"");
+        for (char c : value.toCharArray()) {
+            if (c == '"' || c == '\\') {
+                out.append('\\').append(c);
+            } else if (c == '\n') {
+                out.append("\\n");
+            } else if (c == '\r') {
+                out.append("\\r");
+            } else if (c == '\t') {
+                out.append("\\t");
+            } else if (c < 0x20) {
+                out.append(String.format("\\u%04x", (int) c));
+            } else {
+                out.append(c);
+            }
+        }
+        return out.append('"').toString();
+    }
+
+    private static String filesJson(List<SourceFile> files) {
+        StringBuilder out = new StringBuilder("[");
+        for (int i = 0; i < files.size(); i++) {
+            out.append(i == 0 ? "" : ",").append("{\"name\":").append(json(files.get(i).name())).append(",\"content\":").append(json(files.get(i).content())).append('}');
+        }
+        return out.append(']').toString();
     }
 
     private static String text(List<SourceFile> files) {

@@ -101,7 +101,7 @@ public final class Repairer {
             "catch", "finally", "throw", "new", "int", "double", "boolean", "char", "long", "String");
 
     /** Type names, and member names (methods, fields, constants), of farmbots.api and the allowlisted JDK types. */
-    private record Vocabulary(Set<String> types, Set<String> members) {
+    private record Vocabulary(Set<String> types, Set<String> members, Map<String, Set<String>> byType) {
     }
 
     private static final class Holder {
@@ -118,10 +118,14 @@ public final class Repairer {
     private static Vocabulary buildVocabulary() {
         Set<String> types = new TreeSet<>();
         Set<String> members = new TreeSet<>();
+        Map<String, Set<String>> byType = new HashMap<>();
         for (Class<?> type : List.of(farmbots.api.Drone.class, farmbots.api.Farm.class, farmbots.api.Crop.class, farmbots.api.Direction.class,
                 farmbots.api.Tile.class, farmbots.api.Shelf.class, farmbots.api.Ledger.class)) {
             types.add(type.getSimpleName());
             reflect(type, members);
+            Set<String> own = new TreeSet<>();
+            reflect(type, own);
+            byType.put(type.getSimpleName(), Set.copyOf(own));
         }
         for (AllowList.TypeRule rule : AllowList.STANDARD.rules()) {
             String simple = rule.type().substring(rule.type().lastIndexOf('.') + 1);
@@ -131,22 +135,28 @@ public final class Repairer {
             if (rule.allMembers()) {
                 try {
                     reflect(Class.forName(rule.type()), members);
+                    Set<String> own = new TreeSet<>();
+                    reflect(Class.forName(rule.type()), own);
+                    byType.put(simple, Set.copyOf(own));
                 } catch (ClassNotFoundException | LinkageError e) {
                     // a type this JVM lacks: its members are simply not offered
                 }
             } else {
+                Set<String> own = new TreeSet<>();
                 for (String member : rule.members()) {
                     if (!member.startsWith("<")) {
                         members.add(member);
+                        own.add(member);
                     }
                 }
+                byType.put(simple, Set.copyOf(own));
             }
         }
         members.add("out");
         members.add("println");
         members.add("print");
         members.add("length");
-        return new Vocabulary(Set.copyOf(types), Set.copyOf(members));
+        return new Vocabulary(Set.copyOf(types), Set.copyOf(members), Map.copyOf(byType));
     }
 
     private static void reflect(Class<?> type, Set<String> members) {
@@ -193,7 +203,8 @@ public final class Repairer {
     /** The cost of typing typed for word: edits, plus half an edit when the capitals are wrong too; or -1 when beyond the limit. */
     static double cost(String typed, String word) {
         int letters = word.length();
-        int limit = letters >= 6 ? 2 : letters >= 3 ? 1 : 0;
+        // by the length of the right name: up to 3 letters only capitals (and Java's own words, 1 edit); 4 to 7 letters 1 edit; 8 or more 2
+        int limit = letters >= 8 ? 2 : letters >= 4 ? 1 : KEYWORDS.contains(word) ? 1 : 0;
         if (typed.length() > MAX_NAME || letters > MAX_NAME || Math.abs(typed.length() - letters) > limit) {
             return -1;
         }
@@ -831,8 +842,18 @@ public final class Repairer {
         boolean member = before != null && before.text().equals(".");
         boolean statementStart = before == null || Set.of(";", "{", "}").contains(before.text());
         Set<String> pool = new LinkedHashSet<>();
-        if (member) {
+        Token qualifier = member && index >= 2 ? tokens.get(index - 2) : null;
+        if (member && qualifier != null && qualifier.kind() == Token.ID && vocabulary.byType().containsKey(qualifier.text())
+                && !declaredNames.contains(qualifier.text())) {
+            // after Crop. only the names of Crop count
+            pool.addAll(vocabulary.byType().get(qualifier.text()));
+        } else if (member) {
             pool.addAll(vocabulary.members());
+            pool.addAll(declaredNames);
+            pool.addAll(implicit());
+        } else if (after != null && after.text().equals(".")) {
+            // before a . only a name that can have members stands there
+            pool.addAll(vocabulary.types());
             pool.addAll(declaredNames);
             pool.addAll(implicit());
         } else {

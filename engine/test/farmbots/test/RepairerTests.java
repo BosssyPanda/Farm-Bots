@@ -86,6 +86,12 @@ final class RepairerTests {
             untouched("drone.moveWest(1);");
             untouched("drone.plant(Crop.WHEAT Crop.CORN);");
         });
+        kit.test("repairer: after Crop. only the names of Crop count, and the length of the right name sets the edits", () -> {
+            untouched("Crop c = Crop.Crrop;");
+            equal("Crop c = Crop.CARROT;", fixed("Crop c = Crop.CARRT;"));
+            equal("Crop c = Crop.CARROT;", fixed("Crop c = Crop.CARROTT;"));
+            untouched("Crop c = Crop.CRT;");
+        });
         kit.test("repairer: a missing ) that could go in 2 places is not guessed", () -> {
             untouched("int a = Math.max(1, 2 + Math.min(3, 4);");
         });

@@ -496,6 +496,26 @@ export function viewSolution(save: Save, registry: ConceptRegistry, objectiveId:
   return ok({ ...save, updatedAt: now, progress: { ...save.progress, objectives } });
 }
 
+/**
+ * The player was quiet and stuck after the last hint (owner pick "2 wrong runs or 2 quiet minutes", 2026-12-23): Show me opens
+ * without 2 wrong runs, written to the save as the wrong runs write it, so a reload keeps it. Nothing else changes: the
+ * failed-run count, the recaps and the stored code stay, and the pass after Show me is as assisted as ever (viewSolution).
+ */
+export function unlockSolution(save: Save, registry: ConceptRegistry, objectiveId: string, now: number): Result<Save> {
+  if (!registry.conceptsOf.has(objectiveId)) {
+    return fail("rejected", "That objective is not in the catalog.");
+  }
+  if (!isObjectiveIslandOpen(save, registry, objectiveId)) {
+    return fail("rejected", "That island is not open yet.");
+  }
+  const previous = save.progress.objectives[objectiveId] ?? EMPTY_OBJECTIVE;
+  if (previous.solutionUnlocked) {
+    return ok(save);
+  }
+  const objectives = { ...save.progress.objectives, [objectiveId]: { ...previous, solutionUnlocked: true } };
+  return ok(withUpdate(save, now, { code: save.code, progress: { ...save.progress, objectives } }));
+}
+
 /** The player closes or skips a concept's recap offer. */
 export function dismissRecap(save: Save, concept: string, now: number): Save {
   const entry = save.progress.concepts[concept];

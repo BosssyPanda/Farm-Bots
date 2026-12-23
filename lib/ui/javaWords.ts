@@ -36,6 +36,8 @@ export const WORD_GROUPS: ReadonlyArray<{ readonly id: WordGroup; readonly name:
 export interface JavaWord {
   readonly word: string;
   readonly line: string;
+  /** Whether the line is the lesson card's own or written for this list (a proposal for the owner to read). */
+  readonly lineFrom: "card" | "written";
   /** One line of the card's own program that holds the word. */
   readonly example: string;
   /** The yellow parts of the example: [from, to) positions. */
@@ -178,6 +180,7 @@ function build(spec: Spec): JavaWord {
       return {
         word,
         line: cardLine ?? writtenLine,
+        lineFrom: cardLine === null ? "written" : "card",
         example: text,
         marks: [[hit.index - shift + (hit[0].length - hit[0].trimStart().length), hit.index - shift + hit[0].length - (hit[0].length - hit[0].trimEnd().length)]],
         topic: card.topic ?? "",

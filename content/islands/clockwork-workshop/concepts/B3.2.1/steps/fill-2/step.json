@@ -1,0 +1,48 @@
+{
+  "id": "B3.2.1/fill-2",
+  "kind": "fill",
+  "concept": "B3.2.1",
+  "title": "Sharpen the Blade",
+  "wrapper": "none",
+  "goal": "A Shear is a kind of Blade. Its cut returns whatever a Blade's cut gives, plus 5. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "test",
+    "params": [
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      3
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "extends"
+      ],
+      "wrong": [
+        {
+          "form": "is",
+          "reason": "is is not a Java word. A class names its superclass with a keyword in the class line."
+        }
+      ],
+      "otherwise": "Type the keyword that makes a class a subclass of another class."
+    },
+    {
+      "accepted": [
+        "super"
+      ],
+      "wrong": [
+        {
+          "form": "this",
+          "reason": "this.cut(rows) would run the cut of Shear again and never stop."
+        }
+      ],
+      "otherwise": "Reach the cut of the superclass, not the cut of Shear. Which word stands for the superclass?"
+    }
+  ]
+}

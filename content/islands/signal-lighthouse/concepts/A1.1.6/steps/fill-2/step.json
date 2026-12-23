@@ -1,0 +1,68 @@
+{
+  "id": "A1.1.6/fill-2",
+  "kind": "fill",
+  "concept": "A1.1.6",
+  "title": "Where Is the Instruction",
+  "wrapper": "none",
+  "goal": "In a pipeline, instruction 0 enters in cycle 0 and each later instruction enters 1 cycle after the one before. stageOf returns the stage of an instruction in a cycle, from 0, or -1 outside. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "stageOf",
+    "params": [
+      "int",
+      "int",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      0,
+      2,
+      4
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "time"
+      ],
+      "wrong": [
+        {
+          "form": "which",
+          "reason": "which is the number of the instruction. The stage grows as the cycles go by."
+        }
+      ],
+      "otherwise": "The stage grows by 1 in every cycle. Which value grows as the cycles go by?"
+    },
+    {
+      "accepted": [
+        "which"
+      ],
+      "wrong": [
+        {
+          "form": "stages",
+          "reason": "stages is the length of the pipeline. A later instruction enters later."
+        }
+      ],
+      "otherwise": "An instruction with a bigger number enters later, so its stage is smaller. Take its number away."
+    },
+    {
+      "accepted": [
+        "stages"
+      ],
+      "wrong": [
+        {
+          "form": "time",
+          "reason": "time is the cycle. The test compares the stage with the length of the pipeline."
+        },
+        {
+          "form": "which",
+          "reason": "which is the number of the instruction. The test compares the stage with the length of the pipeline."
+        }
+      ],
+      "otherwise": "A stage past the last one means the instruction has left the pipeline."
+    }
+  ]
+}

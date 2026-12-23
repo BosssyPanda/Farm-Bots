@@ -1,0 +1,75 @@
+{
+  "id": "B2.2.4/fill-2",
+  "kind": "fill",
+  "concept": "B2.2.4",
+  "title": "Serve Until Empty",
+  "wrapper": "none",
+  "goal": "The trucks wait at the places 0 up to, but not including, tail. The method serves them in order of arrival: each time, total doubles and the served truck is added. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "served",
+    "params": [
+      "int[]",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        4,
+        1,
+        3,
+        0,
+        0
+      ],
+      3
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "<",
+        "!="
+      ],
+      "wrong": [
+        {
+          "form": "<=",
+          "reason": "With head equal to tail, no truck waits. This test would still run once more."
+        },
+        {
+          "form": ">",
+          "reason": "This is false from the start, because head begins at 0 and tail is bigger."
+        }
+      ],
+      "otherwise": "The loop runs while a truck still waits, so head has not reached tail. Which sign asks for less than?"
+    },
+    {
+      "accepted": [
+        "head"
+      ],
+      "wrong": [
+        {
+          "form": "tail",
+          "reason": "tail points to the next free place, past the last truck. The front truck sits elsewhere."
+        }
+      ],
+      "otherwise": "The front truck sits at the place that marks the front of the queue."
+    },
+    {
+      "accepted": [
+        "head + 1",
+        "1 + head",
+        "++head"
+      ],
+      "wrong": [
+        {
+          "form": "head - 1",
+          "reason": "That moves head back to a place that was already served."
+        }
+      ],
+      "otherwise": "After serving a truck, the front moves to the next place."
+    }
+  ]
+}

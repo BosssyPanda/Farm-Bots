@@ -1,0 +1,49 @@
+{
+  "id": "A1.1.8/fill-2",
+  "kind": "fill",
+  "concept": "A1.1.8",
+  "title": "The Final Run",
+  "wrapper": "none",
+  "goal": "The method lastRun returns how long the final run of row is. It steps back while the letter before is the same. Fill the blanks: the test that keeps i in the row and the sign that compares neighbours.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "lastRun",
+    "params": [
+      "String"
+    ],
+    "returns": "int",
+    "args": [
+      "KKKK"
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        ">",
+        "!="
+      ],
+      "wrong": [
+        {
+          "form": ">=",
+          "reason": "With i at 0, the test would read the letter before the first one, which is not there."
+        }
+      ],
+      "otherwise": "The test reads the letter before place i. So i must stay above the first place of the row."
+    },
+    {
+      "accepted": [
+        "=="
+      ],
+      "wrong": [
+        {
+          "form": "!=",
+          "reason": "This is true when the letters differ, which ends a run."
+        }
+      ],
+      "otherwise": "Go back while the letter at i is the same as the letter before it. Which sign tests that they are equal?"
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "id": "A1.1.6/predict-2",
+  "kind": "predict",
+  "concept": "A1.1.6",
+  "title": "What the Pipeline Saves",
+  "wrapper": "none",
+  "goal": "The method cyclesSaved compares a pipeline with a processor that finishes each instruction before it starts the next. The farm calls it with 8 instructions and 5 stages.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "cyclesSaved",
+    "params": [
+      "int",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      8,
+      5
+    ]
+  },
+  "question": {
+    "text": "What does cyclesSaved return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "12",
+        "value": 12,
+        "slip": "12 is the number of cycles with the pipeline. The method subtracts it from plain."
+      },
+      {
+        "text": "28",
+        "value": 28
+      },
+      {
+        "text": "40",
+        "value": 40,
+        "slip": "40 is the number of cycles without a pipeline. The method subtracts the pipeline's cycles."
+      },
+      {
+        "text": "32",
+        "value": 32,
+        "slip": "32 counts only 1 cycle for each instruction. The first instruction still needs all its stages."
+      }
+    ]
+  }
+}

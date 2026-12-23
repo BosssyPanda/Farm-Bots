@@ -1,0 +1,52 @@
+{
+  "id": "A4.2.3/predict-2",
+  "kind": "predict",
+  "concept": "A4.2.3",
+  "title": "Features Until Full",
+  "wrapper": "none",
+  "goal": "The method featuresFor counts how many features are added until cells is more than limit. Each feature multiplies cells by steps. The farm calls it with steps 4 and limit 100.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "featuresFor",
+    "params": [
+      "int",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      4,
+      100
+    ]
+  },
+  "question": {
+    "text": "What does featuresFor return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "3",
+        "value": 3,
+        "slip": "The loop test is still true when cells is 64, so 1 more feature is added."
+      },
+      {
+        "text": "256",
+        "value": 256,
+        "slip": "256 is the last value of cells. The method returns features."
+      },
+      {
+        "text": "4",
+        "value": 4
+      },
+      {
+        "text": "16",
+        "value": 16,
+        "slip": "steps is multiplied into cells again and again. features only counts the rounds."
+      }
+    ]
+  }
+}

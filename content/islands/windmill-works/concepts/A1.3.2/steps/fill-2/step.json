@@ -1,0 +1,52 @@
+{
+  "id": "A1.3.2/fill-2",
+  "kind": "fill",
+  "concept": "A1.3.2",
+  "title": "Fit the Virtual Machines",
+  "wrapper": "none",
+  "goal": "The method vmsThatFit counts the virtual machines that fit on 1 host. The host keeps some memory for itself. Fill the blanks: what the host keeps and what each virtual machine needs.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "vmsThatFit",
+    "params": [
+      "int",
+      "int",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      100,
+      24,
+      30
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "reserved"
+      ],
+      "wrong": [
+        {
+          "form": "perVm",
+          "reason": "perVm is what 1 virtual machine needs. Take away what the host keeps for itself."
+        }
+      ],
+      "otherwise": "The host keeps part of its memory. Take that part away first."
+    },
+    {
+      "accepted": [
+        "perVm"
+      ],
+      "wrong": [
+        {
+          "form": "hostMemory",
+          "reason": "hostMemory is the whole host. A virtual machine needs only its own part."
+        }
+      ],
+      "otherwise": "Add a machine while its memory still fits in what is free."
+    }
+  ]
+}

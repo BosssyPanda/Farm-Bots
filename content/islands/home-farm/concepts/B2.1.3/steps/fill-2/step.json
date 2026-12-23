@@ -1,0 +1,53 @@
+{
+  "id": "B2.1.3/fill-2",
+  "kind": "fill",
+  "concept": "B2.1.3",
+  "title": "Use the Spare",
+  "wrapper": "none",
+  "goal": "seats returns the number in the text. When the text is not a number, it returns the other value passed in: seats(\"8k\", 3) is 3. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "seats",
+    "params": [
+      "String",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      "8k",
+      3
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "NumberFormatException",
+        "IllegalArgumentException",
+        "RuntimeException",
+        "Exception"
+      ],
+      "wrong": [
+        {
+          "form": "ArithmeticException",
+          "reason": "This problem comes from dividing by 0. parseInt throws another one when the text is not a number."
+        }
+      ],
+      "otherwise": "Name the problem that parseInt throws when the text is not a whole number."
+    },
+    {
+      "accepted": [
+        "spare"
+      ],
+      "wrong": [
+        {
+          "form": "0",
+          "reason": "0 is returned even when another number was passed in. The goal wants that number."
+        }
+      ],
+      "otherwise": "Return the value that was passed in for this case. Type its name."
+    }
+  ]
+}

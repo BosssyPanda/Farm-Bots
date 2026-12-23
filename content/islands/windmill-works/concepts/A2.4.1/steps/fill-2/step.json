@@ -1,0 +1,59 @@
+{
+  "id": "A2.4.1/fill-2",
+  "kind": "fill",
+  "concept": "A2.4.1",
+  "title": "Whitelist of 2 Ports",
+  "wrapper": "none",
+  "goal": "The method countStopped counts the packets that a whitelist stops. The whitelist allows the ports a and b only. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "countStopped",
+    "params": [
+      "int[]",
+      "int",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        80,
+        22,
+        443,
+        80,
+        25,
+        22
+      ],
+      80,
+      443
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "&&"
+      ],
+      "wrong": [
+        {
+          "form": "||",
+          "reason": "This is true for almost every packet, because a port cannot equal both a and b."
+        }
+      ],
+      "otherwise": "A packet is stopped when its port is not a and also not b. Which sign needs both tests to be true?"
+    },
+    {
+      "accepted": [
+        "!="
+      ],
+      "wrong": [
+        {
+          "form": "==",
+          "reason": "This is true for a port that is allowed. The packet is stopped when its port is not b."
+        }
+      ],
+      "otherwise": "The port must also differ from b. Which sign tests that they are not equal?"
+    }
+  ]
+}

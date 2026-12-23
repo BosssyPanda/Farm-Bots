@@ -1,0 +1,54 @@
+{
+  "id": "A2.4.4/predict-2",
+  "kind": "predict",
+  "concept": "A2.4.4",
+  "title": "Remainder Each Round",
+  "wrapper": "none",
+  "goal": "The method mix repeats value = (value * 4 + 3) % modulus once for each round, starting with seed. The farm calls it with seed 6, rounds 3 and modulus 10.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "mix",
+    "params": [
+      "int",
+      "int",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      6,
+      3,
+      10
+    ]
+  },
+  "question": {
+    "text": "What does mix return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "7",
+        "value": 7
+      },
+      {
+        "text": "447",
+        "value": 447,
+        "slip": "Without the % the value would grow to this. The % keeps it below modulus in every round."
+      },
+      {
+        "text": "1",
+        "value": 1,
+        "slip": "The loop runs rounds times, so a third round follows the second."
+      },
+      {
+        "text": "27",
+        "value": 27,
+        "slip": "The remainder is taken in every round, so value is reduced at once to a number below 10."
+      }
+    ]
+  }
+}

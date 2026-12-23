@@ -1,0 +1,84 @@
+{
+  "id": "A1.1.5/fill-2",
+  "kind": "fill",
+  "concept": "A1.1.5",
+  "title": "Split the Instruction",
+  "wrapper": "none",
+  "goal": "An instruction ir has 2 digits: the operation first and the cell to read second. 37 means operation 3 and cell 7. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "execute",
+    "params": [
+      "int[]",
+      "int",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        5,
+        6,
+        7,
+        8,
+        9,
+        3,
+        4,
+        2,
+        0,
+        0
+      ],
+      27,
+      10
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "10"
+      ],
+      "wrong": [
+        {
+          "form": "100",
+          "reason": "100 gives 0 for a number with 2 digits."
+        },
+        {
+          "form": "2",
+          "reason": "2 does not cut the number between its digits."
+        }
+      ],
+      "otherwise": "Dividing a number with 2 digits by the base of the digits leaves the first digit."
+    },
+    {
+      "accepted": [
+        "10"
+      ],
+      "wrong": [
+        {
+          "form": "2",
+          "reason": "% 2 gives 0 or 1, not the last digit."
+        }
+      ],
+      "otherwise": "The remainder of the same division is the last digit."
+    },
+    {
+      "accepted": [
+        "address",
+        "ir % 10"
+      ],
+      "wrong": [
+        {
+          "form": "opcode",
+          "reason": "opcode says what to do. The cell to read is named by the other digit."
+        },
+        {
+          "form": "ir",
+          "reason": "ir is the whole instruction. The value sits in 1 cell of memory."
+        }
+      ],
+      "otherwise": "The value to add sits in the cell that the second digit names."
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "id": "A1.1.1/fill-2",
+  "kind": "fill",
+  "concept": "A1.1.1",
+  "title": "Multiply by Adding",
+  "wrapper": "none",
+  "goal": "The control unit always sends operation 0, which adds. The method multiply adds number to the accumulator again and again. It works for any 2 numbers, and multiply(4, 3) returns 12. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "multiply",
+    "params": [
+      "int",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      4,
+      3
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "0"
+      ],
+      "wrong": [
+        {
+          "form": "1",
+          "reason": "1 would make multiply(4, 3) return 13, which is 1 too many."
+        }
+      ],
+      "otherwise": "Nothing has been added when the method starts. What does an empty accumulator hold?"
+    },
+    {
+      "accepted": [
+        "repeats"
+      ],
+      "wrong": [
+        {
+          "form": "number",
+          "reason": "number is the value that is added. The loop needs to know how many times to add it."
+        },
+        {
+          "form": "4",
+          "reason": "4 is the number that is added in this call. The method must work for any count."
+        }
+      ],
+      "otherwise": "The loop must run once for each addition. Which parameter says how many times?"
+    },
+    {
+      "accepted": [
+        "ac"
+      ],
+      "wrong": [
+        {
+          "form": "number",
+          "reason": "number is only the value that was added. The result is kept in the accumulator."
+        },
+        {
+          "form": "pc",
+          "reason": "pc counts the instructions that ran. The result is kept in the accumulator."
+        }
+      ],
+      "otherwise": "Return the register that holds the result of all the additions."
+    }
+  ]
+}

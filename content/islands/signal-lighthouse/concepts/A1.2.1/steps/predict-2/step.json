@@ -1,0 +1,50 @@
+{
+  "id": "A1.2.1/predict-2",
+  "kind": "predict",
+  "concept": "A1.2.1",
+  "title": "How Many Bits",
+  "wrapper": "none",
+  "goal": "The method bitsNeeded halves a number again and again until nothing is left, and counts the halvings. The farm calls it with 37.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "bitsNeeded",
+    "params": [
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      37
+    ]
+  },
+  "question": {
+    "text": "What does bitsNeeded return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "5",
+        "value": 5,
+        "slip": "The loop does not stop at 1. A rest of 1 is still above 0, so it halves once more."
+      },
+      {
+        "text": "7",
+        "value": 7,
+        "slip": "The loop stops as soon as rest is 0. No pass is counted for 0."
+      },
+      {
+        "text": "6",
+        "value": 6
+      },
+      {
+        "text": "18",
+        "value": 18,
+        "slip": "18 is the rest after the first pass. The method returns count, the number of passes."
+      }
+    ]
+  }
+}

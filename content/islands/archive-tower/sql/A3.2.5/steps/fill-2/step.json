@@ -1,0 +1,36 @@
+{
+  "id": "A3.2.5/fill-2",
+  "kind": "fill",
+  "concept": "A3.2.5",
+  "title": "Acres in Every Row",
+  "goal": "Show the patch and its acres for every picking where the amount picked is above 15. Fill the 2 blanks: the column of acres and the column to test.",
+  "blanks": [
+    {
+      "accepted": [
+        "patch_acres",
+        "picking.patch_acres"
+      ],
+      "wrong": [
+        {
+          "form": "day",
+          "reason": "day is the date of a picking, not the size of a patch."
+        }
+      ],
+      "otherwise": "1 column holds the acres of the patch, so which column is it?"
+    },
+    {
+      "accepted": [
+        "bushels",
+        "picking.bushels"
+      ],
+      "wrong": [
+        {
+          "form": "patch_acres",
+          "reason": "patch_acres is a size in acres. The goal tests how much was picked."
+        }
+      ],
+      "otherwise": "The test is about how much was picked. Which column holds that?"
+    }
+  ],
+  "orderBy": []
+}

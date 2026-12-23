@@ -1,0 +1,38 @@
+{
+  "id": "B2.2.2/fill-2",
+  "kind": "fill",
+  "concept": "B2.2.2",
+  "title": "Walk by the Slots",
+  "wrapper": "strategy-body",
+  "goal": "Bossy walks as many tiles as each slot of steps says, then plants pumpkin. The pumpkins land on (2, 0), (5, 0) and (6, 0). Fill the blanks.",
+  "field": {
+    "width": 7,
+    "height": 1
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "0"
+      ],
+      "wrong": [
+        {
+          "form": "1",
+          "reason": "Slot 0 would be skipped, so the first pumpkin would land in the wrong place."
+        }
+      ],
+      "otherwise": "The first slot of an array has the lowest slot number. Start the loop there."
+    },
+    {
+      "accepted": [
+        "i"
+      ],
+      "wrong": [
+        {
+          "form": "k",
+          "reason": "k counts the tiles of 1 walk. The slot number is counted by the outer loop."
+        }
+      ],
+      "otherwise": "The walk length comes from the slot that the outer loop is on. Which counter holds that slot number?"
+    }
+  ]
+}

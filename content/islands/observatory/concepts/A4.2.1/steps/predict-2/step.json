@@ -1,0 +1,56 @@
+{
+  "id": "A4.2.1/predict-2",
+  "kind": "predict",
+  "concept": "A4.2.1",
+  "title": "Fill the Gaps",
+  "wrapper": "none",
+  "goal": "The method total adds up the readings. A reading of -1 means missing: it becomes the last good reading, or 0 at the start. The farm calls it with 4, -1, -1, 7 and -1.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "total",
+    "params": [
+      "int[]"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        4,
+        -1,
+        -1,
+        7,
+        -1
+      ]
+    ]
+  },
+  "question": {
+    "text": "What does total return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "8",
+        "value": 8,
+        "slip": "The -1 marks a missing reading. The code never adds the -1 itself."
+      },
+      {
+        "text": "26",
+        "value": 26
+      },
+      {
+        "text": "11",
+        "value": 11,
+        "slip": "A missing reading is replaced by the last good reading. It is not skipped or counted as 0."
+      },
+      {
+        "text": "19",
+        "value": 19,
+        "slip": "The last reading is missing too, so it adds the last good reading again."
+      }
+    ]
+  }
+}

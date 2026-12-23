@@ -1,0 +1,41 @@
+{
+  "id": "B2.4.1/predict-2",
+  "kind": "predict",
+  "concept": "B2.4.1",
+  "title": "Two Parts, One Count",
+  "wrapper": "strategy-body",
+  "goal": "This code counts its steps in 2 parts: 1 loop, then 2 loops inside each other.",
+  "field": {
+    "width": 6,
+    "height": 1
+  },
+  "question": {
+    "text": "What does steps hold at the end?",
+    "form": "choices",
+    "measure": {
+      "kind": "watch",
+      "name": "steps"
+    },
+    "choices": [
+      {
+        "text": "24",
+        "value": 24,
+        "slip": "The first loop is not inside the others. Only loops inside each other multiply."
+      },
+      {
+        "text": "8",
+        "value": 8,
+        "slip": "The first loop adds to steps too, before the nested loops start."
+      },
+      {
+        "text": "9",
+        "value": 9,
+        "slip": "The inner loop runs in full on each run of the outer loop. Count those runs."
+      },
+      {
+        "text": "11",
+        "value": 11
+      }
+    ]
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "id": "A4.3.6/fill-2",
+  "kind": "fill",
+  "concept": "A4.3.6",
+  "title": "Later Rewards Count Less",
+  "wrapper": "none",
+  "goal": "The method discounted adds up rewards. The first reward is weighted by 64, the next by 32, then 16, and so on. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "discounted",
+    "params": [
+      "int[]"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        3,
+        5,
+        8
+      ]
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "*"
+      ],
+      "wrong": [
+        {
+          "form": "+",
+          "reason": "Adding the weight shifts every reward by the same amount. It does not scale the reward."
+        }
+      ],
+      "otherwise": "Each reward is weighted. Which sign scales a number by its weight?"
+    },
+    {
+      "accepted": [
+        "/"
+      ],
+      "wrong": [
+        {
+          "form": "-",
+          "reason": "Subtracting 2 each time gives 64, 62, 60. It does not halve the weight."
+        }
+      ],
+      "otherwise": "The weight must shrink to half in each round. Which sign splits a number into equal parts?"
+    }
+  ]
+}

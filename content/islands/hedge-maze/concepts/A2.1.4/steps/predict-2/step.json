@@ -1,0 +1,56 @@
+{
+  "id": "A2.1.4/predict-2",
+  "kind": "predict",
+  "concept": "A2.1.4",
+  "title": "Send Until It Arrives",
+  "wrapper": "none",
+  "goal": "TCP sends a packet again every time it is lost. lost[i] is how often packet i is lost before it arrives. tcpSends counts all the sends. The farm calls it with {0, 2, 1, 0, 3}.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "tcpSends",
+    "params": [
+      "int[]"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        0,
+        2,
+        1,
+        0,
+        3
+      ]
+    ]
+  },
+  "question": {
+    "text": "What does tcpSends return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "8",
+        "value": 8,
+        "slip": "8 sends each lost packet only 1 more time. A packet that is lost 2 times needs 2 more sends."
+      },
+      {
+        "text": "6",
+        "value": 6,
+        "slip": "6 counts only the sends that are lost. Every packet also has 1 send that arrives."
+      },
+      {
+        "text": "11",
+        "value": 11
+      },
+      {
+        "text": "5",
+        "value": 5,
+        "slip": "5 is the number of packets. Every lost send needs another send."
+      }
+    ]
+  }
+}

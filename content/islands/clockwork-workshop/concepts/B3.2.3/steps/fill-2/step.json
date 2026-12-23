@@ -1,0 +1,44 @@
+{
+  "id": "B3.2.3/fill-2",
+  "kind": "fill",
+  "concept": "B3.2.3",
+  "title": "Build the Real Plot",
+  "wrapper": "none",
+  "goal": "Plot leaves 1 method open. The farm builds 1 real plot with side 5. It uses the class that writes that method. Then it asks for the seeds. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "test",
+    "params": [],
+    "returns": "int",
+    "args": []
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "size"
+      ],
+      "wrong": [
+        {
+          "form": "area",
+          "reason": "Plot names a different method. Patch must write the method that Plot leaves open."
+        }
+      ],
+      "otherwise": "Copy the name of the abstract method from Plot. Patch must write it with the same name."
+    },
+    {
+      "accepted": [
+        "Patch"
+      ],
+      "wrong": [
+        {
+          "form": "Plot",
+          "reason": "Plot is abstract, so new cannot build it. Build a subclass."
+        }
+      ],
+      "otherwise": "An abstract class cannot be built with new. Build the subclass that writes every open method."
+    }
+  ]
+}

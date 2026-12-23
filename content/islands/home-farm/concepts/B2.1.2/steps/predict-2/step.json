@@ -1,0 +1,41 @@
+{
+  "id": "B2.1.2/predict-2",
+  "kind": "predict",
+  "concept": "B2.1.2",
+  "title": "Count From the End",
+  "wrapper": "strategy-body",
+  "goal": "This code takes 1 letter out of the word CARROT. It finds the length first.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "question": {
+    "text": "Which letter does last hold?",
+    "form": "choices",
+    "measure": {
+      "kind": "watch",
+      "name": "last"
+    },
+    "choices": [
+      {
+        "text": "T",
+        "value": "T",
+        "slip": "T is letter 5, but the part starts 2 letters before the end."
+      },
+      {
+        "text": "R",
+        "value": "R",
+        "slip": "Letters are numbered from 0, so letter 4 is the 5th letter, not the 4th."
+      },
+      {
+        "text": "OT",
+        "value": "OT",
+        "slip": "The part stops before its second number, so it holds only 1 letter."
+      },
+      {
+        "text": "O",
+        "value": "O"
+      }
+    ]
+  }
+}

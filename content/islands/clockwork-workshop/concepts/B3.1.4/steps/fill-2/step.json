@@ -1,0 +1,44 @@
+{
+  "id": "B3.1.4/fill-2",
+  "kind": "fill",
+  "concept": "B3.1.4",
+  "title": "Store the Range",
+  "wrapper": "none",
+  "goal": "The farm builds a sprinkler, then reads its reach, which must be 14. The reach is 2 times the number that new hands in. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "test",
+    "params": [],
+    "returns": "int",
+    "args": []
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "range"
+      ],
+      "wrong": [
+        {
+          "form": "0",
+          "reason": "0 stores a fixed number. The constructor must store the number that came in."
+        }
+      ],
+      "otherwise": "Store the number that new handed in. The parameter has a name: copy it."
+    },
+    {
+      "accepted": [
+        "7"
+      ],
+      "wrong": [
+        {
+          "form": "14",
+          "reason": "14 is the reach. The reach is double the range, so the range is smaller."
+        }
+      ],
+      "otherwise": "Work backward: the reach is double the range. Which range doubles to 14?"
+    }
+  ]
+}

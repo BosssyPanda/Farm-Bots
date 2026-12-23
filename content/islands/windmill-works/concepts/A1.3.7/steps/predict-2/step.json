@@ -1,0 +1,56 @@
+{
+  "id": "A1.3.7/predict-2",
+  "kind": "predict",
+  "concept": "A1.3.7",
+  "title": "Door Timer Left",
+  "wrapper": "none",
+  "goal": "An automatic door stays open while timer is above 0. The method timerLeft returns the timer after the last tick. The farm calls it with motion {1, 0, 1, 0, 0}.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "timerLeft",
+    "params": [
+      "int[]"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        1,
+        0,
+        1,
+        0,
+        0
+      ]
+    ]
+  },
+  "question": {
+    "text": "What does timerLeft return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "3",
+        "value": 3,
+        "slip": "3 is the timer right after the last motion, at tick 2. The loop goes on and counts down."
+      },
+      {
+        "text": "0",
+        "value": 0,
+        "slip": "0 would need 1 more tick. The list has no tick after tick 4."
+      },
+      {
+        "text": "1",
+        "value": 1
+      },
+      {
+        "text": "2",
+        "value": 2,
+        "slip": "2 is the timer after tick 3. The loop goes on to tick 4."
+      }
+    ]
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "id": "A2.1.1/predict-2",
+  "kind": "predict",
+  "concept": "A2.1.1",
+  "title": "Count One Kind",
+  "wrapper": "none",
+  "goal": "A PAN reaches up to 10 metres, a LAN up to 1000 and a WAN farther. countKind counts links of 1 kind. The farm calls it with {10, 450, 12, 3000, 1000, 90} and kind 2.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "countKind",
+    "params": [
+      "int[]",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        10,
+        450,
+        12,
+        3000,
+        1000,
+        90
+      ],
+      2
+    ]
+  },
+  "question": {
+    "text": "What does countKind return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "5",
+        "value": 5,
+        "slip": "A link of exactly 10 metres is still a PAN, because the test uses <=."
+      },
+      {
+        "text": "4",
+        "value": 4
+      },
+      {
+        "text": "6",
+        "value": 6,
+        "slip": "6 is every link. Only the links that kindOf calls a LAN count."
+      },
+      {
+        "text": "3",
+        "value": 3,
+        "slip": "A link of exactly 1000 metres is still a LAN, because the test uses <=."
+      }
+    ]
+  }
+}

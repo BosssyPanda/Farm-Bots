@@ -1,0 +1,60 @@
+{
+  "id": "A1.3.4/fill-2",
+  "kind": "fill",
+  "concept": "A1.3.4",
+  "title": "Swamped by Interrupts",
+  "wrapper": "none",
+  "goal": "In signal, a 1 marks an event. The method stalls tells whether interrupts swamp the CPU. Each event takes some ticks to handle. The CPU stalls only when it is busy for longer than the signal lasts. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "stalls",
+    "params": [
+      "int[]",
+      "int"
+    ],
+    "returns": "boolean",
+    "args": [
+      [
+        1,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      3
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "handlerTicks"
+      ],
+      "wrong": [
+        {
+          "form": "signal.length",
+          "reason": "signal.length is the length of the signal. Each event adds only its handling time."
+        }
+      ],
+      "otherwise": "Every event adds the ticks that its handler needs. Type the parameter that holds them."
+    },
+    {
+      "accepted": [
+        ">"
+      ],
+      "wrong": [
+        {
+          "form": ">=",
+          "reason": "A CPU that is busy for exactly the length of the signal is not stalled."
+        }
+      ],
+      "otherwise": "The CPU is swamped when its busy time is longer than the signal."
+    }
+  ]
+}

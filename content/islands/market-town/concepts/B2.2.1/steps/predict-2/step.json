@@ -1,0 +1,46 @@
+{
+  "id": "B2.2.1/predict-2",
+  "kind": "predict",
+  "concept": "B2.2.1",
+  "title": "Remove Twice",
+  "wrapper": "none",
+  "goal": "This code fills a list with 5 numbers and removes 2 elements by index. Then it adds the element at index 2 to the size.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "check",
+    "params": [],
+    "returns": "int",
+    "args": []
+  },
+  "question": {
+    "text": "What does check return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "12",
+        "value": 12,
+        "slip": "Each remove moves the later elements 1 index left, so index 2 holds a different value at the end."
+      },
+      {
+        "text": "15",
+        "value": 15
+      },
+      {
+        "text": "17",
+        "value": 17,
+        "slip": "Each remove makes the list 1 shorter, so size is not 5 at the end."
+      },
+      {
+        "text": "16",
+        "value": 16,
+        "slip": "Both remove lines run. The list loses 2 elements, not 1."
+      }
+    ]
+  }
+}

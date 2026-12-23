@@ -1,0 +1,46 @@
+{
+  "id": "B4.1.3/predict-2",
+  "kind": "predict",
+  "concept": "B4.1.3",
+  "title": "3 Back, 2 Forward",
+  "wrapper": "none",
+  "goal": "This code builds a circular doubly linked list of 4 nodes. Each node has a next link and a prev link. The return line follows 5 links from a.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "check",
+    "params": [],
+    "returns": "int",
+    "args": []
+  },
+  "question": {
+    "text": "What does check return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "4",
+        "value": 4,
+        "slip": "That follows every link forward. A prev link goes the other way."
+      },
+      {
+        "text": "6",
+        "value": 6,
+        "slip": "That stops after 4 links. The chain in the return line has 5."
+      },
+      {
+        "text": "2",
+        "value": 2,
+        "slip": "That goes back 4 places. Only 3 links go back, and the other 2 go forward."
+      },
+      {
+        "text": "8",
+        "value": 8
+      }
+    ]
+  }
+}

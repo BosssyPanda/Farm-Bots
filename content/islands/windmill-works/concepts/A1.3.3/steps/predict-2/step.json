@@ -1,0 +1,41 @@
+{
+  "id": "A1.3.3/predict-2",
+  "kind": "predict",
+  "concept": "A1.3.3",
+  "title": "Queue After Queue",
+  "wrapper": "strategy-body",
+  "goal": "This code runs 4 processes in 2 queues. Queue 0 runs first, then queue 1. Inside a queue the processes keep their order of arrival.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "question": {
+    "text": "At what minute does the last process start?",
+    "form": "choices",
+    "measure": {
+      "kind": "watch",
+      "name": "start"
+    },
+    "choices": [
+      {
+        "text": "9",
+        "value": 9,
+        "slip": "9 is the start of the last process in the order of arrival. The loops run queue 0 before queue 1."
+      },
+      {
+        "text": "8",
+        "value": 8,
+        "slip": "8 is the minute when queue 1 begins. The last process starts after process 0 has ended."
+      },
+      {
+        "text": "12",
+        "value": 12
+      },
+      {
+        "text": "14",
+        "value": 14,
+        "slip": "14 is the minute when the last process ends. The watched value is the minute it starts."
+      }
+    ]
+  }
+}

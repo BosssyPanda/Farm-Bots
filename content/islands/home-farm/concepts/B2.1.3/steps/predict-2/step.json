@@ -1,0 +1,53 @@
+{
+  "id": "B2.1.3/predict-2",
+  "kind": "predict",
+  "concept": "B2.1.3",
+  "title": "Read a Price",
+  "wrapper": "strategy-body",
+  "goal": "This code turns the text 6.5 into a whole number, then plants carrot.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "question": {
+    "text": "Where does the carrot land?",
+    "form": "choices",
+    "measure": {
+      "kind": "tile-with",
+      "crop": "CARROT"
+    },
+    "choices": [
+      {
+        "text": "(3, 0)",
+        "value": {
+          "x": 3,
+          "y": 0
+        },
+        "slip": "parseInt reads whole numbers only. A decimal point makes it fail."
+      },
+      {
+        "text": "(2, 0)",
+        "value": {
+          "x": 2,
+          "y": 0
+        }
+      },
+      {
+        "text": "(4, 0)",
+        "value": {
+          "x": 4,
+          "y": 0
+        },
+        "slip": "When a line in try fails, the rest of try is skipped. Then catch runs instead."
+      },
+      {
+        "text": "(1, 0)",
+        "value": {
+          "x": 1,
+          "y": 0
+        },
+        "slip": "The lines after the catch block run too. The code carries on."
+      }
+    ]
+  }
+}

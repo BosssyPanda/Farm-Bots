@@ -1,0 +1,50 @@
+{
+  "id": "B3.1.5/fill-2",
+  "kind": "fill",
+  "concept": "B3.1.5",
+  "title": "Guard the Setter",
+  "wrapper": "none",
+  "goal": "A negative number must be stored as 0. Any other number is kept as it is. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "test",
+    "params": [
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      -4
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "<",
+        "<="
+      ],
+      "wrong": [
+        {
+          "form": ">",
+          "reason": "This is true for a large opening and false for a negative one. The guard needs the other way round."
+        }
+      ],
+      "otherwise": "The guard must be true when the value is below 0. Which sign asks for less than?"
+    },
+    {
+      "accepted": [
+        "opening",
+        "this.opening"
+      ],
+      "wrong": [
+        {
+          "form": "value",
+          "reason": "value exists only inside setOpening. getOpening must return the attribute."
+        }
+      ],
+      "otherwise": "Hand back the private attribute that setOpening stored. Type its name."
+    }
+  ]
+}

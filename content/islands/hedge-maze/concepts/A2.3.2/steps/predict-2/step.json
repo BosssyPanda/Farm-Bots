@@ -1,0 +1,56 @@
+{
+  "id": "A2.3.2/predict-2",
+  "kind": "predict",
+  "concept": "A2.3.2",
+  "title": "Price of a Run",
+  "wrapper": "none",
+  "goal": "The method linkCost returns the coins for 1 cable run: the cable plus its repeaters. The farm calls it with distance 240, range 80, unitCost 2 and repeaterCost 25.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "linkCost",
+    "params": [
+      "int",
+      "int",
+      "int",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      240,
+      80,
+      2,
+      25
+    ]
+  },
+  "question": {
+    "text": "What does linkCost return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "555",
+        "value": 555,
+        "slip": "555 counts 3 repeaters. The last stretch ends at the end of the cable, which needs no repeater."
+      },
+      {
+        "text": "530",
+        "value": 530
+      },
+      {
+        "text": "480",
+        "value": 480,
+        "slip": "480 is the cable alone. The repeaters cost coins too."
+      },
+      {
+        "text": "50",
+        "value": 50,
+        "slip": "50 is the price of the repeaters alone. The cable costs coins too."
+      }
+    ]
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "id": "B2.3.4/fill-2",
+  "kind": "fill",
+  "concept": "B2.3.4",
+  "title": "Use the Parameters",
+  "wrapper": "none",
+  "goal": "left returns the apples left after a sale, for any numbers: left(20, 6) is 14. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "left",
+    "params": [
+      "int",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      20,
+      6
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "stock"
+      ],
+      "wrong": [
+        {
+          "form": "sold",
+          "reason": "sold minus stock would give a negative number here."
+        }
+      ],
+      "otherwise": "The apples at the start come first. Type the name of the parameter that holds them."
+    },
+    {
+      "accepted": [
+        "sold"
+      ],
+      "wrong": [
+        {
+          "form": "stock",
+          "reason": "stock minus stock is always 0."
+        }
+      ],
+      "otherwise": "The apples taken away come last. Type the name of the parameter that holds them."
+    }
+  ]
+}

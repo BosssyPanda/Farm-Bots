@@ -1,0 +1,46 @@
+{
+  "id": "B3.1.3/predict-2",
+  "kind": "predict",
+  "concept": "B3.1.3",
+  "title": "Number the Tickets",
+  "wrapper": "none",
+  "goal": "The class Ticket has a static variable next and an instance variable number. The farm calls test, which builds 3 tickets.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "test",
+    "params": [],
+    "returns": "int",
+    "args": []
+  },
+  "question": {
+    "text": "What does the method return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "30",
+        "value": 30,
+        "slip": "That reads the number of c, the last ticket. The return line asks a, the first ticket."
+      },
+      {
+        "text": "20",
+        "value": 20,
+        "slip": "That gives each ticket its own copy of next. A static variable has 1 copy for the whole class."
+      },
+      {
+        "text": "26",
+        "value": 26
+      },
+      {
+        "text": "32",
+        "value": 32,
+        "slip": "That reads a's number as the latest value of next. Each ticket keeps the number it got when it was built."
+      }
+    ]
+  }
+}

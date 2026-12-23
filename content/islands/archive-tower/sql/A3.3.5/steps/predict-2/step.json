@@ -1,0 +1,39 @@
+{
+  "id": "A3.3.5/predict-2",
+  "kind": "predict",
+  "concept": "A3.3.5",
+  "title": "Read After the Delete",
+  "mode": "write",
+  "visibleRows": {
+    "harvest": 7
+  },
+  "goal": "A view stores a query, not rows. This script saves a view of the Pumpkin harvests, removes some harvests, then reads the view.",
+  "question": {
+    "text": "How many rows does the SELECT show?",
+    "form": "choices",
+    "measure": {
+      "kind": "row-count"
+    },
+    "choices": [
+      {
+        "text": "1 row",
+        "value": 1
+      },
+      {
+        "text": "2 rows",
+        "value": 2,
+        "slip": "2 Pumpkin harvests existed when the view was saved, but a view runs its query again when it is read."
+      },
+      {
+        "text": "3 rows",
+        "value": 3,
+        "slip": "3 is how many harvests the DELETE removes, but the SELECT reads the view."
+      },
+      {
+        "text": "4 rows",
+        "value": 4,
+        "slip": "4 is how many harvests are left in all, but the view shows only the Pumpkin ones."
+      }
+    ]
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "id": "A1.1.5/predict-2",
+  "kind": "predict",
+  "concept": "A1.1.5",
+  "title": "Follow the Jump",
+  "wrapper": "none",
+  "goal": "The method pcAfter runs cycles of fetch, decode and execute. An instruction has 2 digits: opcode first, address second. The farm calls it with memory {21, 35, 22, 23, 24, 25, 13, 0} and 4 cycles.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "pcAfter",
+    "params": [
+      "int[]",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        21,
+        35,
+        22,
+        23,
+        24,
+        25,
+        13,
+        0
+      ],
+      4
+    ]
+  },
+  "question": {
+    "text": "What does pcAfter return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "4",
+        "value": 4,
+        "slip": "4 counts every cycle as a step to the next cell. Opcode 3 sends pc to a different cell."
+      },
+      {
+        "text": "7",
+        "value": 7
+      },
+      {
+        "text": "5",
+        "value": 5,
+        "slip": "5 is where the jump lands. The cycles after the jump still run."
+      },
+      {
+        "text": "8",
+        "value": 8,
+        "slip": "A jump sets pc to the address. It does not add the address to pc."
+      }
+    ]
+  }
+}

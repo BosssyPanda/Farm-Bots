@@ -1,0 +1,53 @@
+{
+  "id": "B2.3.1/predict-2",
+  "kind": "predict",
+  "concept": "B2.3.1",
+  "title": "Plant and Walk On",
+  "wrapper": "strategy-body",
+  "goal": "Bossy starts on (0, 0). This code moves him and plants 3 crops, from the top line down.",
+  "field": {
+    "width": 7,
+    "height": 1
+  },
+  "question": {
+    "text": "Where does the carrot land?",
+    "form": "choices",
+    "measure": {
+      "kind": "tile-with",
+      "crop": "CARROT"
+    },
+    "choices": [
+      {
+        "text": "(3, 0)",
+        "value": {
+          "x": 3,
+          "y": 0
+        },
+        "slip": "A move line sits between the wheat line and the carrot line. It counts too."
+      },
+      {
+        "text": "(6, 0)",
+        "value": {
+          "x": 6,
+          "y": 0
+        },
+        "slip": "Only move lines move Bossy. A plant line leaves him where he stands."
+      },
+      {
+        "text": "(4, 0)",
+        "value": {
+          "x": 4,
+          "y": 0
+        }
+      },
+      {
+        "text": "(5, 0)",
+        "value": {
+          "x": 5,
+          "y": 0
+        },
+        "slip": "Count the move lines above the carrot line. Plant lines do not count."
+      }
+    ]
+  }
+}

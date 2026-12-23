@@ -1,0 +1,49 @@
+{
+  "id": "B2.4.4/fill-2",
+  "kind": "fill",
+  "concept": "B2.4.4",
+  "title": "Parts of a Fern",
+  "wrapper": "none",
+  "goal": "The method branches counts the parts of a fern. A fern is 1 stem plus 3 smaller ferns, and the smallest fern is 1 part. branches(1) is 4. Fill the 2 blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "branches",
+    "params": [
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      2
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "0"
+      ],
+      "wrong": [
+        {
+          "form": "1",
+          "reason": "This stops 1 level too soon. A fern of level 1 must still make smaller ferns."
+        }
+      ],
+      "otherwise": "The smallest fern has no stem and no smaller ferns. Which level is it, when level 1 is 1 stem and 3 parts?"
+    },
+    {
+      "accepted": [
+        "level - 1",
+        "(level - 1)"
+      ],
+      "wrong": [
+        {
+          "form": "level",
+          "reason": "This call has the same level again, so the calls never stop."
+        }
+      ],
+      "otherwise": "The 3 smaller ferns are 1 level below this one."
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "id": "A3.3.4/fill-2",
+  "kind": "fill",
+  "concept": "A3.3.4",
+  "title": "Big Crops Only",
+  "goal": "Show each crop with its biggest harvest, but only the crops whose harvests add up to more than 35 bushels. Fill the 2 blanks.",
+  "blanks": [
+    {
+      "accepted": [
+        "MAX"
+      ],
+      "wrong": [
+        {
+          "form": "SUM",
+          "reason": "SUM adds the harvests up. The goal asks for the biggest one."
+        }
+      ],
+      "otherwise": "1 aggregate function gives the biggest value of a column."
+    },
+    {
+      "accepted": [
+        "HAVING"
+      ],
+      "wrong": [
+        {
+          "form": "WHERE",
+          "reason": "WHERE tests single rows before the groups exist. A test on a total needs another word."
+        }
+      ],
+      "otherwise": "A test on a total of a group needs 1 word after GROUP BY."
+    }
+  ],
+  "orderBy": []
+}

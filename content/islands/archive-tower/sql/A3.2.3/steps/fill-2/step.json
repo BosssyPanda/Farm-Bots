@@ -1,0 +1,37 @@
+{
+  "id": "A3.2.3/fill-2",
+  "kind": "fill",
+  "concept": "A3.2.3",
+  "title": "Values That Fit",
+  "mode": "write",
+  "goal": "Mira has a stall with the rent 14.5, and the stall is open. Fill the 2 blanks with values that fit the column types.",
+  "blanks": [
+    {
+      "accepted": [
+        "'Mira'",
+        "\"Mira\""
+      ],
+      "wrong": [
+        {
+          "form": "Mira",
+          "reason": "Without quotes, Mira is read as a column name. Words need single quotes."
+        }
+      ],
+      "otherwise": "The owner column holds words, so write the word the way SQL writes words."
+    },
+    {
+      "accepted": [
+        "1",
+        "TRUE"
+      ],
+      "wrong": [
+        {
+          "form": "'yes'",
+          "reason": "yes is a word. A BOOLEAN column holds true or false, stored as a number."
+        }
+      ],
+      "otherwise": "The Archive stores true as a number, so write the value for a stall that is open."
+    }
+  ],
+  "orderBy": []
+}

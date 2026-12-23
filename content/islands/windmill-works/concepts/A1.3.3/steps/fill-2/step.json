@@ -1,0 +1,50 @@
+{
+  "id": "A1.3.3/fill-2",
+  "kind": "fill",
+  "concept": "A1.3.3",
+  "title": "Turns for 1 Process",
+  "wrapper": "none",
+  "goal": "The method turns returns how many turns a process needs in round robin. Each turn runs the process for a fixed time, and the process ends when no minutes are left. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "turns",
+    "params": [
+      "int",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      12,
+      4
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        ">"
+      ],
+      "wrong": [
+        {
+          "form": ">=",
+          "reason": "With this test, a process with no minutes left would still get a turn."
+        }
+      ],
+      "otherwise": "The process needs another turn only while it still has minutes left."
+    },
+    {
+      "accepted": [
+        "slice"
+      ],
+      "wrong": [
+        {
+          "form": "need",
+          "reason": "need is the whole job. 1 turn takes away only a part of it."
+        }
+      ],
+      "otherwise": "Each turn takes away the same fixed time. Type the parameter that holds it."
+    }
+  ]
+}

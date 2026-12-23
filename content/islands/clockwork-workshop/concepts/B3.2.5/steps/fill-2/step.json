@@ -1,0 +1,44 @@
+{
+  "id": "B3.2.5/fill-2",
+  "kind": "fill",
+  "concept": "B3.2.5",
+  "title": "Finish the Factory",
+  "wrapper": "none",
+  "goal": "The farm asks the factory for kind 3 and wants 2 eggs. The factory returns any animal it builds, whatever its class. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "test",
+    "params": [],
+    "returns": "int",
+    "args": []
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "Animal"
+      ],
+      "wrong": [
+        {
+          "form": "Hen",
+          "reason": "The last line builds a plain Animal, which is not a Hen. The return type must fit both lines."
+        }
+      ],
+      "otherwise": "Both builds must fit the return type. Name the class that Hen extends."
+    },
+    {
+      "accepted": [
+        "3"
+      ],
+      "wrong": [
+        {
+          "form": "1",
+          "reason": "The farm asks for kind 3, so the test must be true for 3."
+        }
+      ],
+      "otherwise": "The farm asks for 1 kind. Only that kind builds the hen."
+    }
+  ]
+}

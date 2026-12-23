@@ -1,0 +1,63 @@
+{
+  "id": "A4.3.5/fill-2",
+  "kind": "fill",
+  "concept": "A4.3.5",
+  "title": "Milk Without Eggs",
+  "wrapper": "none",
+  "goal": "The method milkOnly counts the baskets that hold milk but no eggs. milk[i] is 1 when basket i holds milk. eggs[i] is 1 when it holds eggs. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "milkOnly",
+    "params": [
+      "int[]",
+      "int[]"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        1,
+        1,
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        1,
+        1,
+        0,
+        0
+      ]
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "&&",
+        "&"
+      ],
+      "wrong": [
+        {
+          "form": "||",
+          "reason": "This also counts a basket with milk and eggs, because 1 true test is enough."
+        }
+      ],
+      "otherwise": "Both tests must hold at the same time: milk is there and eggs are not. Which sign joins them?"
+    },
+    {
+      "accepted": [
+        "=="
+      ],
+      "wrong": [
+        {
+          "form": "!=",
+          "reason": "This keeps the baskets that hold eggs, but the goal wants the baskets without eggs."
+        }
+      ],
+      "otherwise": "A basket without eggs has the value 0 in eggs. Which sign tests that 2 values are equal?"
+    }
+  ]
+}

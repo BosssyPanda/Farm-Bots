@@ -1,0 +1,36 @@
+{
+  "id": "A3.2.1/fill-2",
+  "kind": "fill",
+  "concept": "A3.2.1",
+  "title": "Seed Table Design",
+  "mode": "write",
+  "goal": "Turn the logical design in the comment into a physical table. Fill the 2 blanks: the word before KEY and the type of the price.",
+  "blanks": [
+    {
+      "accepted": [
+        "PRIMARY"
+      ],
+      "wrong": [
+        {
+          "form": "FOREIGN",
+          "reason": "A foreign key points at another table. This key names each row of seed."
+        }
+      ],
+      "otherwise": "The key that names each row has 2 words and the second is KEY, so what is the first?"
+    },
+    {
+      "accepted": [
+        "REAL",
+        "FLOAT"
+      ],
+      "wrong": [
+        {
+          "form": "INTEGER",
+          "reason": "INTEGER holds whole numbers only. A price such as 1.5 has decimals."
+        }
+      ],
+      "otherwise": "A price such as 1.5 has decimals, so which type holds numbers with decimals?"
+    }
+  ],
+  "orderBy": []
+}

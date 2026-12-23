@@ -1,0 +1,50 @@
+{
+  "id": "B1.1.1/predict-2",
+  "kind": "predict",
+  "concept": "B1.1.1",
+  "title": "Land on the Edge",
+  "wrapper": "none",
+  "goal": "level sorts soil into the bands 1, 2 and 3. The farm tests it exactly on an edge, with moisture 60. Trace the code.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "level",
+    "params": [
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      60
+    ]
+  },
+  "question": {
+    "text": "What does level(60) return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "1",
+        "value": 1,
+        "slip": "60 is above 25, so the first test is false."
+      },
+      {
+        "text": "2",
+        "value": 2
+      },
+      {
+        "text": "3",
+        "value": 3,
+        "slip": "The sign <= is also true when both numbers are equal."
+      },
+      {
+        "text": "60",
+        "value": 60,
+        "slip": "level hands back a band number, not the moisture it was given."
+      }
+    ]
+  }
+}

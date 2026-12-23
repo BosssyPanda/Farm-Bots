@@ -1,0 +1,49 @@
+{
+  "id": "B2.1.2/fill-2",
+  "kind": "fill",
+  "concept": "B2.1.2",
+  "title": "Remove, Then Count",
+  "wrapper": "none",
+  "goal": "fix swaps every A in a name for nothing. Then it returns how many letters are left: fix(\"BANANA\") is 3. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "fix",
+    "params": [
+      "String"
+    ],
+    "returns": "int",
+    "args": [
+      "BANANA"
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "replace",
+        "replaceAll"
+      ],
+      "wrong": [
+        {
+          "form": "substring",
+          "reason": "substring takes a part out of the String. It does not swap letters."
+        }
+      ],
+      "otherwise": "This call swaps every copy of 1 text for another text. Here the other text is empty."
+    },
+    {
+      "accepted": [
+        "length"
+      ],
+      "wrong": [
+        {
+          "form": "size",
+          "reason": "size belongs to lists. A String counts its letters with a different word."
+        }
+      ],
+      "otherwise": "This call counts the letters of a String."
+    }
+  ]
+}

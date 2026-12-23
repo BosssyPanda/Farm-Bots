@@ -1,0 +1,56 @@
+{
+  "id": "B4.1.1/fill-2",
+  "kind": "fill",
+  "concept": "B4.1.1",
+  "title": "Pantry on a List",
+  "wrapper": "none",
+  "goal": "Pantry keeps its labels in a list. put adds 1 label, first returns the label at place 0, and howMany returns how many labels the list holds. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "test",
+    "params": [],
+    "returns": "int",
+    "args": []
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "add"
+      ],
+      "wrong": [
+        {
+          "form": "put",
+          "reason": "put is a method of Pantry, not of the list. The list has a method of its own for this."
+        }
+      ],
+      "otherwise": "The list has its own method that puts 1 item at its end. Type that name."
+    },
+    {
+      "accepted": [
+        "get"
+      ],
+      "wrong": [
+        {
+          "form": "charAt",
+          "reason": "charAt reads a letter of a String. A list has its own method for reading a place."
+        }
+      ],
+      "otherwise": "The list has a method that reads the item at a given place. Type that name."
+    },
+    {
+      "accepted": [
+        "size"
+      ],
+      "wrong": [
+        {
+          "form": "length",
+          "reason": "length belongs to arrays. A list answers with a method of its own."
+        }
+      ],
+      "otherwise": "The list has a method that says how many items it holds. Type that name."
+    }
+  ]
+}

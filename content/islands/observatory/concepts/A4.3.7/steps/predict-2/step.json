@@ -1,0 +1,41 @@
+{
+  "id": "A4.3.7/predict-2",
+  "kind": "predict",
+  "concept": "A4.3.7",
+  "title": "Switch the Plan",
+  "wrapper": "strategy-body",
+  "goal": "Bossy walks along 2 plans of 6 tiles and plants corn on each tile. Tiles before index switchAt follow spring, the rest follow autumn. planted adds the 1s of the plan he follows.",
+  "field": {
+    "width": 7,
+    "height": 1
+  },
+  "question": {
+    "text": "What does planted hold at the end?",
+    "form": "choices",
+    "measure": {
+      "kind": "watch",
+      "name": "planted"
+    },
+    "choices": [
+      {
+        "text": "4",
+        "value": 4
+      },
+      {
+        "text": "3",
+        "value": 3,
+        "slip": "The first plan covers the tiles before switchAt, and the second plan covers the rest, not the other way round."
+      },
+      {
+        "text": "5",
+        "value": 5,
+        "slip": "The tile with index switchAt already follows the second plan, because i < switchAt is false there."
+      },
+      {
+        "text": "2",
+        "value": 2,
+        "slip": "The tiles from index switchAt on follow the second plan and add to planted too."
+      }
+    ]
+  }
+}

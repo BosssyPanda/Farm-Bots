@@ -1,0 +1,46 @@
+{
+  "id": "B3.1.4/predict-2",
+  "kind": "predict",
+  "concept": "B3.1.4",
+  "title": "Cap Then Grain",
+  "wrapper": "none",
+  "goal": "The class Silo has a constructor with 2 parameters. The farm calls test, which builds 2 silos and compares how much room they have.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "test",
+    "params": [],
+    "returns": "int",
+    "args": []
+  },
+  "question": {
+    "text": "What does the method return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "8",
+        "value": 8,
+        "slip": "That adds the 2 rooms. The return line subtracts the room of b from the room of a."
+      },
+      {
+        "text": "-6",
+        "value": -6,
+        "slip": "That hands the first argument to grain. The first parameter of the constructor is cap."
+      },
+      {
+        "text": "6",
+        "value": 6
+      },
+      {
+        "text": "7",
+        "value": 7,
+        "slip": "That leaves out b. The return line subtracts b.room() as well."
+      }
+    ]
+  }
+}

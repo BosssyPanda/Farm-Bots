@@ -1,0 +1,46 @@
+{
+  "id": "B4.1.2/predict-2",
+  "kind": "predict",
+  "concept": "B4.1.2",
+  "title": "Link In the Middle",
+  "wrapper": "none",
+  "goal": "This code builds the linked list 2, 6, 9, then links in a new node. The variables a, b, c and x each refer to a node.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "check",
+    "params": [],
+    "returns": "int",
+    "args": []
+  },
+  "question": {
+    "text": "What does check return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "4",
+        "value": 4,
+        "slip": "That is 1 link short. The return line follows 2 links from a."
+      },
+      {
+        "text": "9",
+        "value": 9,
+        "slip": "That ignores the new node. The last link changed a.next."
+      },
+      {
+        "text": "6",
+        "value": 6
+      },
+      {
+        "text": "2",
+        "value": 2,
+        "slip": "That is the value of a itself. The return line follows 2 links from a."
+      }
+    ]
+  }
+}

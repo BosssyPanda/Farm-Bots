@@ -1,0 +1,58 @@
+{
+  "id": "B2.4.2/predict-2",
+  "kind": "predict",
+  "concept": "B2.4.2",
+  "title": "Count the Checks",
+  "wrapper": "none",
+  "goal": "A linear search checks the prices in order. This method counts the checks it makes. The target 4 appears 2 times in the prices.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "steps",
+    "params": [
+      "int[]",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        9,
+        4,
+        7,
+        4,
+        6
+      ],
+      4
+    ]
+  },
+  "question": {
+    "text": "What does steps return for the prices 9, 4, 7, 4, 6 and the target 4?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "4",
+        "value": 4,
+        "slip": "The method returns at the first match, so the 2nd 4 is never checked."
+      },
+      {
+        "text": "5",
+        "value": 5,
+        "slip": "return ends the method at the first match, so the loop stops early."
+      },
+      {
+        "text": "1",
+        "value": 1,
+        "slip": "count goes up before the test, so a match at index 1 is already the 2nd check."
+      },
+      {
+        "text": "2",
+        "value": 2
+      }
+    ]
+  }
+}

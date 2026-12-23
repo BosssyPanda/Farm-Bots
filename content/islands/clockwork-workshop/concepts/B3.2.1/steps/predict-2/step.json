@@ -1,0 +1,46 @@
+{
+  "id": "B3.2.1/predict-2",
+  "kind": "predict",
+  "concept": "B3.2.1",
+  "title": "Truck or Vehicle",
+  "wrapper": "none",
+  "goal": "The class Truck extends Vehicle and overrides distance. The farm calls test, which builds 1 Vehicle and 1 Truck.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "test",
+    "params": [],
+    "returns": "int",
+    "args": []
+  },
+  "question": {
+    "text": "What does the method return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "32",
+        "value": 32,
+        "slip": "That runs the inherited distance for the truck. Truck overrides it and takes off the load."
+      },
+      {
+        "text": "18",
+        "value": 18,
+        "slip": "That leaves out v. The return line adds the 2 distances."
+      },
+      {
+        "text": "30",
+        "value": 30
+      },
+      {
+        "text": "10",
+        "value": 10,
+        "slip": "That drops the part that super.distance gives. The override starts from the result of the superclass."
+      }
+    ]
+  }
+}

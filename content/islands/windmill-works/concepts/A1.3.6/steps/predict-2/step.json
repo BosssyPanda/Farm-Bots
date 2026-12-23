@@ -1,0 +1,41 @@
+{
+  "id": "A1.3.6/predict-2",
+  "kind": "predict",
+  "concept": "A1.3.6",
+  "title": "Passes to Settle",
+  "wrapper": "strategy-body",
+  "goal": "This closed loop moves speed toward target. On each pass the controller adds half of the error. Bossy plants carrot on each pass.",
+  "field": {
+    "width": 7,
+    "height": 1
+  },
+  "question": {
+    "text": "How many passes does the loop make?",
+    "form": "choices",
+    "measure": {
+      "kind": "watch",
+      "name": "passes"
+    },
+    "choices": [
+      {
+        "text": "4",
+        "value": 4,
+        "slip": "4 stops too soon. After pass 4 the error is 2, which is still above 1."
+      },
+      {
+        "text": "6",
+        "value": 6,
+        "slip": "6 is 1 pass too many. The loop stops as soon as the error is 1 or less."
+      },
+      {
+        "text": "39",
+        "value": 39,
+        "slip": "39 is the speed at the end. The question asks how many passes the loop made."
+      },
+      {
+        "text": "5",
+        "value": 5
+      }
+    ]
+  }
+}

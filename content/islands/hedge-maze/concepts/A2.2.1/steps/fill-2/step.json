@@ -1,0 +1,66 @@
+{
+  "id": "A2.2.1/fill-2",
+  "kind": "fill",
+  "concept": "A2.2.1",
+  "title": "Join 2 Stars",
+  "wrapper": "none",
+  "goal": "A hybrid joins 2 stars by linking their hubs. A star has 1 link for each leaf. hybridLinks counts all the links. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "hybridLinks",
+    "params": [
+      "int",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      4,
+      3
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "leftLeaves"
+      ],
+      "wrong": [
+        {
+          "form": "rightLeaves",
+          "reason": "rightLeaves belongs to the other star."
+        }
+      ],
+      "otherwise": "Each leaf of the left star has 1 link to its hub."
+    },
+    {
+      "accepted": [
+        "rightLeaves"
+      ],
+      "wrong": [
+        {
+          "form": "leftLeaves",
+          "reason": "leftLeaves belongs to the other star."
+        }
+      ],
+      "otherwise": "Each leaf of the right star has 1 link to its hub."
+    },
+    {
+      "accepted": [
+        "1"
+      ],
+      "wrong": [
+        {
+          "form": "2",
+          "reason": "2 puts too many links between the 2 hubs."
+        },
+        {
+          "form": "0",
+          "reason": "A hybrid joins its stars, so there is a link between the hubs."
+        }
+      ],
+      "otherwise": "Count the links that run from 1 hub to the other hub."
+    }
+  ]
+}

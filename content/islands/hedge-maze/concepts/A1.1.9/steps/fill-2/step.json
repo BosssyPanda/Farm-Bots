@@ -1,0 +1,46 @@
+{
+  "id": "A1.1.9/fill-2",
+  "kind": "fill",
+  "concept": "A1.1.9",
+  "title": "Pick by Layers",
+  "wrapper": "none",
+  "goal": "IaaS leaves the customer 3 layers to manage, PaaS leaves 1 and SaaS leaves 0. pick returns the service that gives the fewest layers, but at least wanted layers. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "pick",
+    "params": [
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      2
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "1"
+      ],
+      "wrong": [
+        {
+          "form": "2",
+          "reason": "A customer who wants exactly 2 layers needs IaaS as well. This test skips that case."
+        },
+        {
+          "form": "3",
+          "reason": "A customer who wants 2 layers also needs IaaS, because PaaS leaves only 1."
+        }
+      ],
+      "otherwise": "Only IaaS leaves more than 1 layer. Which wanted values need it?"
+    },
+    {
+      "accepted": [
+        "0"
+      ],
+      "otherwise": "A customer who wants any layer at all, but not more than 1, gets PaaS."
+    }
+  ]
+}

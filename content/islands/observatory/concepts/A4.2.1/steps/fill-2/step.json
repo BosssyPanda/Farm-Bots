@@ -1,0 +1,71 @@
+{
+  "id": "A4.2.1/fill-2",
+  "kind": "fill",
+  "concept": "A4.2.1",
+  "title": "Count the Outliers",
+  "wrapper": "none",
+  "goal": "The method countOutliers counts the readings that lie more than limit away from the mean, above it or below it. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "countOutliers",
+    "params": [
+      "int[]",
+      "int",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        48,
+        52,
+        50,
+        95,
+        49,
+        5
+      ],
+      50,
+      20
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "abs"
+      ],
+      "wrong": [
+        {
+          "form": "max",
+          "reason": "max picks the larger of 2 numbers. It does not drop a minus sign."
+        }
+      ],
+      "otherwise": "A reading below the mean gives a negative difference. Which Math method drops the minus sign?"
+    },
+    {
+      "accepted": [
+        ">"
+      ],
+      "wrong": [
+        {
+          "form": "<",
+          "reason": "This counts the readings close to the mean, the opposite of outliers."
+        }
+      ],
+      "otherwise": "An outlier is farther from the mean than limit. Choose the sign for farther than."
+    },
+    {
+      "accepted": [
+        "count"
+      ],
+      "wrong": [
+        {
+          "form": "readings.length",
+          "reason": "This returns how many readings there are, not how many are outliers."
+        }
+      ],
+      "otherwise": "Return the variable that the loop counted up."
+    }
+  ]
+}

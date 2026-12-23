@@ -1,0 +1,60 @@
+{
+  "id": "B2.4.5/fill-2",
+  "kind": "fill",
+  "concept": "B2.4.5",
+  "title": "Add From a Place",
+  "wrapper": "none",
+  "goal": "The method sumFrom adds up the numbers of v from place i to the end. The calls stop after the last number. Fill the blanks: the place where the calls stop and the place for the next call.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "sumFrom",
+    "params": [
+      "int[]",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      [
+        4,
+        9,
+        2,
+        6
+      ],
+      0
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "v.length"
+      ],
+      "wrong": [
+        {
+          "form": "0",
+          "reason": "This stops the calls at the start, before any number is added."
+        },
+        {
+          "form": "v.length - 1",
+          "reason": "This stops 1 place too soon, so the last number is never added."
+        }
+      ],
+      "otherwise": "The calls stop when i has gone past the last number. How many numbers does v hold?"
+    },
+    {
+      "accepted": [
+        "i + 1",
+        "1 + i"
+      ],
+      "wrong": [
+        {
+          "form": "i",
+          "reason": "This calls with the same place again, so the calls never stop."
+        }
+      ],
+      "otherwise": "The next call must look at the next place in v."
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "id": "A4.3.4/fill-2",
+  "kind": "fill",
+  "concept": "A4.3.4",
+  "title": "Did Anything Move?",
+  "wrapper": "none",
+  "goal": "The method changed says yes when at least 1 point has another group now than before. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "changed",
+    "params": [
+      "int[]",
+      "int[]"
+    ],
+    "returns": "boolean",
+    "args": [
+      [
+        0,
+        1,
+        1,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        1
+      ]
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "!="
+      ],
+      "wrong": [
+        {
+          "form": "==",
+          "reason": "This is true for a point that stayed in its group, which is no change."
+        }
+      ],
+      "otherwise": "A point has moved when its group before is not the same as its group after."
+    },
+    {
+      "accepted": [
+        "true"
+      ],
+      "wrong": [
+        {
+          "form": "false",
+          "reason": "This says no change exactly when a point that moved was found."
+        }
+      ],
+      "otherwise": "The first point that moved settles the answer. Return the value that means yes."
+    }
+  ]
+}

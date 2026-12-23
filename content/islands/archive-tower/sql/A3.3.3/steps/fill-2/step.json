@@ -1,0 +1,35 @@
+{
+  "id": "A3.3.3/fill-2",
+  "kind": "fill",
+  "concept": "A3.3.3",
+  "title": "Remove the Small Ones",
+  "mode": "write",
+  "goal": "Remove every harvest of less than 20 bushels. Keep the other harvests. Fill the 2 blanks.",
+  "blanks": [
+    {
+      "accepted": [
+        "DELETE"
+      ],
+      "wrong": [
+        {
+          "form": "DROP",
+          "reason": "DROP removes a whole table. This line must remove only some rows."
+        }
+      ],
+      "otherwise": "1 word removes whole rows from a table."
+    },
+    {
+      "accepted": [
+        "<"
+      ],
+      "wrong": [
+        {
+          "form": ">",
+          "reason": "> picks the big harvests. The goal removes the small ones."
+        }
+      ],
+      "otherwise": "The test must be true for the small harvests, so which sign means less than?"
+    }
+  ],
+  "orderBy": []
+}

@@ -1,0 +1,52 @@
+{
+  "id": "A4.3.8/fill-2",
+  "kind": "fill",
+  "concept": "A4.3.8",
+  "title": "Nudge the Bias",
+  "wrapper": "none",
+  "goal": "The method newBias moves the bias toward the right answer. When the neuron said 0 but the right answer is 1, the bias must rise. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "newBias",
+    "params": [
+      "int",
+      "int",
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      2,
+      1,
+      0
+    ]
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "wanted"
+      ],
+      "wrong": [
+        {
+          "form": "got",
+          "reason": "got minus got is always 0, so the bias would never move."
+        }
+      ],
+      "otherwise": "The error is the right answer minus the answer the neuron gave. Which parameter holds the right answer?"
+    },
+    {
+      "accepted": [
+        "+"
+      ],
+      "wrong": [
+        {
+          "form": "-",
+          "reason": "With an error of 1 this would lower the bias, but the bias must rise."
+        }
+      ],
+      "otherwise": "A positive error means the answer was too low, so the bias must go up. Choose the sign that raises it."
+    }
+  ]
+}

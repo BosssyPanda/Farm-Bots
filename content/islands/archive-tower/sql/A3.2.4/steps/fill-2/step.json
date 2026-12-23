@@ -1,0 +1,35 @@
+{
+  "id": "A3.2.4/fill-2",
+  "kind": "fill",
+  "concept": "A3.2.4",
+  "title": "Link the Trip",
+  "mode": "write",
+  "goal": "Make the table trip point at the table driver. The column driver_code of trip must link to the column code of driver. Fill the 2 blanks with the key words.",
+  "blanks": [
+    {
+      "accepted": [
+        "FOREIGN"
+      ],
+      "wrong": [
+        {
+          "form": "PRIMARY",
+          "reason": "PRIMARY KEY marks the key of this table. This line marks a link to another table."
+        }
+      ],
+      "otherwise": "The line must say that driver_code links to another table. Which word starts it?"
+    },
+    {
+      "accepted": [
+        "REFERENCES"
+      ],
+      "wrong": [
+        {
+          "form": "FROM",
+          "reason": "FROM reads rows in a query. A table definition uses another word to name the table that is pointed at."
+        }
+      ],
+      "otherwise": "After the link, 1 word says which table and column the link points at."
+    }
+  ],
+  "orderBy": []
+}

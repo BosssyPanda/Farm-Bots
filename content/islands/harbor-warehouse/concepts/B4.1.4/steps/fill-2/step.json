@@ -1,0 +1,44 @@
+{
+  "id": "B4.1.4/fill-2",
+  "kind": "fill",
+  "concept": "B4.1.4",
+  "title": "Search the Tree",
+  "wrapper": "none",
+  "goal": "The method has searches a binary search tree for value. It calls itself on the child where value would be. An empty tree holds nothing. The farm searches for 30. Fill the blanks.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "test",
+    "params": [],
+    "returns": "boolean",
+    "args": []
+  },
+  "blanks": [
+    {
+      "accepted": [
+        "null"
+      ],
+      "wrong": [
+        {
+          "form": "0",
+          "reason": "0 is a number. A child that does not exist is not a number."
+        }
+      ],
+      "otherwise": "A search that falls off the tree reaches a child that does not exist. Which word stands for that?"
+    },
+    {
+      "accepted": [
+        "left"
+      ],
+      "wrong": [
+        {
+          "form": "right",
+          "reason": "30 is smaller than 40, so the search must go to the other side."
+        }
+      ],
+      "otherwise": "A smaller value than the node's value is stored on 1 side of the node. Which side?"
+    }
+  ]
+}

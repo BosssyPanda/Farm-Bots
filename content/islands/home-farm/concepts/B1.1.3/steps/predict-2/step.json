@@ -1,0 +1,50 @@
+{
+  "id": "B1.1.3/predict-2",
+  "kind": "predict",
+  "concept": "B1.1.3",
+  "title": "Walk Down the Rows",
+  "wrapper": "none",
+  "goal": "The top row holds 5 bricks, and each row after it holds 1 less than the row before. This method adds up the rows.",
+  "field": {
+    "width": 5,
+    "height": 1
+  },
+  "call": {
+    "method": "bricks",
+    "params": [
+      "int"
+    ],
+    "returns": "int",
+    "args": [
+      4
+    ]
+  },
+  "question": {
+    "text": "What does bricks(4) return?",
+    "form": "choices",
+    "measure": {
+      "kind": "returns"
+    },
+    "choices": [
+      {
+        "text": "10",
+        "value": 10,
+        "slip": "total adds inRow before inRow changes, so the top row adds its full size."
+      },
+      {
+        "text": "15",
+        "value": 15,
+        "slip": "The loop runs rows times, which is 4 here, so only 4 rows are added."
+      },
+      {
+        "text": "20",
+        "value": 20,
+        "slip": "inRow goes down after every row, so the rows are not all the same size."
+      },
+      {
+        "text": "14",
+        "value": 14
+      }
+    ]
+  }
+}

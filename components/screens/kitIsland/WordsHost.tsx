@@ -37,7 +37,7 @@ export function WordsHost(): ReactElement {
         data-kit-part="words"
         aria-pressed={open}
         onClick={() => useWords.getState().toggle()}
-        style={{ position: "fixed", left: 18, top: 152, zIndex: 60, border: "3px solid #5a3a20", borderRadius: 8, background: "linear-gradient(#95623a 0 50%, #855631 50%)", color: "#faf4e6", font: "700 15px var(--font-fredoka, system-ui, sans-serif)", padding: "6px 12px", cursor: "pointer", textShadow: "0 2px 0 #2b1d14", boxShadow: "0 4px 0 rgba(43,29,20,.3)" }}
+        style={{ position: "fixed", left: 18, bottom: 150, zIndex: 60, border: "3px solid #5a3a20", borderRadius: 8, background: "linear-gradient(#95623a 0 50%, #855631 50%)", color: "#faf4e6", font: "700 15px var(--font-fredoka, system-ui, sans-serif)", padding: "6px 12px", cursor: "pointer", textShadow: "0 2px 0 #2b1d14", boxShadow: "0 4px 0 rgba(43,29,20,.3)" }}
       >
         Java words
       </button>

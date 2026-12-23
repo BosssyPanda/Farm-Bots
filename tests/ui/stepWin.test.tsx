@@ -284,7 +284,8 @@ describe("a Watch", () => {
     wait(BETWEEN_BEAT_MS);
     expect([lit(), tag(), stage()]).toEqual(["2", "i = 0", "none"]);
     wait(BETWEEN_BEAT_MS);
-    expect(stage()).toBe("watch:B2.3.3/watch");
+    // The last line stays lit until Bossy's first action.
+    expect([lit(), stage()]).toEqual(["2", "watch:B2.3.3/watch"]);
     frame(0);
     expect([lit(), tag()]).toEqual(["3", "i = 0"]);
     wait(WATCH_BEAT_MS);
@@ -295,6 +296,10 @@ describe("a Watch", () => {
     expect([lit(), tag()]).toEqual(["1", "1 < 3 is true"]);
     wait(BETWEEN_BEAT_MS);
     expect([lit(), tag()]).toEqual(["2", "i = 1"]);
+    wait(BETWEEN_BEAT_MS);
+    expect([lit(), tag()]).toEqual(["2", "i = 1"]);
+    frame(2);
+    expect([lit(), tag()]).toEqual(["3", "i = 1"]);
   });
 
   it("Got it gives no win", async () => {

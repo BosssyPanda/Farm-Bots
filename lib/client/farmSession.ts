@@ -135,7 +135,7 @@ export function createFarmSession(deps: FarmSessionDeps): FarmSession {
       if (play === null || written === null || !written.ok || written.value.outcome === null) {
         // Nothing to show: the program is kept, the field, the clock and the coins stay (applyFarmRunResponse writes only the program).
         deps.saveStore.update(farmRunAction(response, program, deps.now(), deps.offsetMinutes(), save.farm.tick));
-        const note = response.status === "ok" ? REFUSED : runNote(response);
+        const note = response.status === "ok" ? REFUSED : runNote(response, { files: program.files });
         set({ ...IDLE, last: state.last, lastCrops: state.lastCrops, note, failed: response, response });
         return true;
       }

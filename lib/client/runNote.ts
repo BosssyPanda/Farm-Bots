@@ -14,9 +14,7 @@ import {
 } from "@/lib/runner/contract";
 import { SOLUTION_UNLOCK_FAILS } from "@/lib/save/types";
 import { codeInNoteLine, JAVA_NOTE } from "./codeInNote";
-import { bareCode } from "./slips/code";
-import { legalSlip } from "./slips/legal";
-import { refusedSlip } from "./slips/refused";
+import { slipRules } from "./slipRules";
 
 export type NotYetReason =
   | "checks-failed"
@@ -330,7 +328,7 @@ const DECLARED: Readonly<Record<string, RegExp>> = {
 function unknownWord(kind: string, name: string, owner: string | null, n: number, { lineText, all }: TypoContext): string {
   const inCrop = owner !== null && /(?:^|\.)Crop$/.test(owner);
   // Names in the code only: a word of a note ("IaaS gives 3 layers") is no name.
-  const declared = [...bareCode(all).matchAll(DECLARED[kind])].map((match) => match[1]);
+  const declared = [...all.replace(/\/\/.*$/gm, "").matchAll(DECLARED[kind])].map((match) => match[1]);
   // A crop name in a program that has crops; elsewhere CORN is as likely a text without its quotes.
   if (kind === "variable" && !inCrop && CROP_NAMES.has(name.toUpperCase()) && (/\b(?:Crop|drone)\b/.test(all) || all === "")) {
     return typoText(TYPO_LINES.cropAlone, { n, name, right: `Crop.${name.toUpperCase()}` });
@@ -593,7 +591,7 @@ function withCodeInNote(note: RunNote, { files = [], start = [] }: RunNoteOption
 /** A line that is legal Java and still surely wrong, such as `if (x > 2);`: said before what the run did (a refused program names it itself). */
 function withLegalSlip(note: RunNote, { files = [], start = [] }: RunNoteOptions): RunNote {
   if (note.kind !== "not-yet" || note.reason === "compile-error" || !LINE_REASONS.has(note.reason)) return note;
-  const found = legalSlip(files, start);
+  const found = slipRules()?.legalSlip(files, start) ?? null;
   return found === null ? note : { ...note, line: `${found.slip.text}. ${note.line}`, file: found.slip.file, codeLine: found.slip.line };
 }
 
@@ -613,7 +611,7 @@ function noteOf(response: RunResponseV2, options: RunNoteOptions): RunNote {
       const error = response.diagnostics.find((diagnostic) => diagnostic.line > 0 && diagnostic.file !== null) ?? first;
       const where = positioned(error);
       const context = contextOf(options.files, where.file, where.codeLine);
-      const slip = refusedSlip(response.diagnostics, options.files ?? [], options.start ?? []);
+      const slip = slipRules()?.refusedSlip(response.diagnostics, options.files ?? [], options.start ?? []) ?? null;
       if (slip !== null) return notYet("compile-error", slip.text + lockedSentence(options.files, slip.file), slip.file, slip.line);
       const plain = error === undefined ? null : plainCompileError(error, where.codeLine, context);
       if (where.codeLine === null) {

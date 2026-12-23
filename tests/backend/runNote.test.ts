@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { judgedTheCode, runNote } from "@/lib/client/runNote";
+import { loadSlipRules } from "@/lib/client/slipRules";
 import { INFRA_NETWORK, INFRA_RUNNER, RUNNER_BUSY_MESSAGE, type Diagnostic, type RunResponseV2 } from "@/lib/runner/contract";
 import { envelope, routeInfraError, submission } from "./fixtures/runReplies";
 
@@ -26,6 +27,9 @@ function withVerdict(verdict: Record<string, unknown>, runPart: Record<string, u
   const base = envelope(sub, { passed: false, runPart });
   return asResponse({ ...base, verdict: { ...(base.verdict as Record<string, unknown>), ...verdict } });
 }
+
+// The page loads these rules by itself (LiveRunKitProvider).
+beforeAll(loadSlipRules);
 
 describe("runNote", () => {
   it("passed", () => {

@@ -316,6 +316,9 @@ export function CodeClipboard(props: CodeClipboardProps): ReactElement {
             {paper}
           </div>
         )}
+        {/* With a line of its own (a challenge, the farm) the signs, the notes and the result stay at the lower edge and the code scrolls above
+            them: a wrong run never carries the player away from the line they wrote. */}
+        <div className={foot === null ? s["card-end"] : s["card-end-loose"]}>
         {signs !== null && sheet === null && <SignsRow {...signs} />}
         {below}
         {foot !== null ? <div ref={result} className={s["lesson-foot"]}>{foot}</div> : null}
@@ -333,6 +336,7 @@ export function CodeClipboard(props: CodeClipboardProps): ReactElement {
               </>
             )}
           </p>
+        </div>
         </div>
         </div>
         </div>

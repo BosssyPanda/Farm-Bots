@@ -135,6 +135,7 @@ function KitIslandView({ lessons, stepParam, ...screen }: Omit<KitIslandRootProp
     },
     [lessons, records, setView],
   );
+  const lessonFirst = useCallback((next: KitChallenge): boolean => lessonBefore(next, lessons, records ?? {}) !== null, [lessons, records]);
   /** The Lesson button's action for a challenge: its concept's lesson, remembering the challenge; null when the island has none. */
   const lessonFor = useCallback(
     (challenge: KitChallenge): (() => void) | null => {
@@ -220,5 +221,5 @@ function KitIslandView({ lessons, stepParam, ...screen }: Omit<KitIslandRootProp
       />
     );
   }
-  return <KitIslandScreen {...screen} challengeParam={chosen === null ? (target ?? screen.challengeParam) : chosen.id} onBeforeNext={hasLessons ? beforeNext : null} lessonFor={hasLessons ? lessonFor : null} />;
+  return <KitIslandScreen {...screen} challengeParam={chosen === null ? (target ?? screen.challengeParam) : chosen.id} onBeforeNext={hasLessons ? beforeNext : null} lessonFirst={hasLessons ? lessonFirst : null} lessonFor={hasLessons ? lessonFor : null} />;
 }

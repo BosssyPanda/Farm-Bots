@@ -38,6 +38,8 @@ vi.mock("@/lib/audio/bus", () => ({ getAudioBus: () => ({ playSfx: () => undefin
 vi.mock("@/components/screens/worldStage", () => import("../lib/worldStageMock"));
 vi.mock("@/components/world/islands/registry", () => import("../lib/registryMock"));
 vi.mock("@/lib/ui/run/kit", async (importOriginal) => (await import("../lib/kitMock")).kitModule(importOriginal));
+/** After the first pass Bossy flies in with a sign and the kit steps aside (tests/ui/flyInGate.test.tsx); here only the hand-over counts. */
+vi.mock("@/components/screens/kitIsland/FlyInGate", () => ({ FlyInGate: () => null }));
 /** Monaco never downloads here: the clipboard keeps its static code and the textarea over it. */
 vi.mock("@monaco-editor/react", () => ({ loader: { config: vi.fn(), init: vi.fn(() => new Promise(() => undefined)) } }));
 
@@ -130,9 +132,10 @@ describe("Next challenge opens the island's next challenge in place", () => {
     expect(buttons.map((button) => button.textContent)).toEqual([KIT_COPY.runAgain, KIT_COPY.close]);
   });
 
-  it("offers Next on the challenge before the last", async () => {
+  it("says Next lesson when the next challenge's lesson opens first, as it does for a new player", async () => {
     renderWithLiveKit(await IslandPage(page({ challenge: "follow-the-chart" })));
-    expect(within(resultsCard()).getByRole("button", { name: NEXT, hidden: true })).toBeInTheDocument();
+    expect(within(resultsCard()).getByRole("button", { name: KIT_ISLAND_COPY.nextLesson, hidden: true })).toBeInTheDocument();
+    expect(within(resultsCard()).queryByRole("button", { name: NEXT, hidden: true })).toBeNull();
   });
 
   it("names the goal sign after its goal and lets only a script focus it (out of the tab order)", async () => {

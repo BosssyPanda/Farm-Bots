@@ -5,9 +5,10 @@ import { DROP_GIVE_UP_MS, dropWanted, markDropped, resetDropForTests } from "@/c
 import { resetShellState, stubShellGlobals } from "./lib/shellEnv";
 
 const motion = vi.hoisted(() => ({ policy: "full" as "full" | "reduce" }));
+vi.mock("@/components/screens/basics/loadStage", () => ({ loadBasicsStage: async () => undefined }));
 vi.mock("@/lib/ui/motionPolicy", () => ({ useMotionPolicy: () => motion.policy }));
 vi.mock("@/lib/audio/bus", () => ({ getAudioBus: () => ({ playSfx: () => undefined, unlock: async () => "running" }) }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: () => undefined }), usePathname: () => "/title" }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ prefetch: () => undefined, push: () => undefined }), usePathname: () => "/title" }));
 vi.mock("next/font/local", () => ({ default: (options: { readonly variable?: string }) => ({ className: "nf", variable: options.variable ?? "v", style: { fontFamily: "x" } }) }));
 
 const stage = (container: HTMLElement): Element | null => container.querySelector("[data-drop]");

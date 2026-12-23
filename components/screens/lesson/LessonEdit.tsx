@@ -11,13 +11,14 @@
  * The text is the player's part only: the token, the block's lines, or the file.
  */
 import { fixesStanding, useFixStore } from "@/lib/ui/kit/fixState";
-import { useEffect, useRef, type ChangeEvent, type ReactElement, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useRef, type ChangeEvent, type ReactElement, type ReactNode } from "react";
 import { CODE_AREA_CLASS, CodeLines, MarkedTokens } from "@/components/screens/kit/CodeClipboard";
 import { KIT_COPY } from "@/components/screens/kit/copy";
 import { hang, tokenizeLine } from "@/components/screens/kit/highlight";
 import styles from "@/components/screens/kit/kit.module.css";
 import { KIT_ISLAND_COPY } from "@/components/screens/kitIsland/copy";
 import { KitEditor, onTypeAheadKey } from "@/lib/editor/KitEditor";
+import type { SuggestSource } from "@/lib/editor/suggest";
 import { useSuggestSource } from "@/lib/editor/useSuggestSource";
 import marks from "@/lib/editor/kitEditor.module.css";
 import { cx } from "@/lib/ui/cx";
@@ -26,6 +27,9 @@ import type { LessonStep, ServerPart } from "@/lib/ui/lessonSteps";
 import type { Diagnostic } from "@/lib/ui/runTypes";
 
 const s = styles;
+
+/** The words beside the caret in the player's own lines; after the page, like the big editor's list. */
+const WordList = lazy(() => import("@/lib/editor/WordList").then((module) => ({ default: module.WordList })));
 
 export interface LessonEditProps {
   /** A server-run step: its `server` part is set. */
@@ -132,7 +136,7 @@ function TweakCode({ step, text, onText, locked, markedLine, attention }: Lesson
   );
 }
 
-function WriteCode({ step, text, onText, locked, markedLine, attention }: LessonEditProps): ReactElement {
+function WriteCode({ step, text, onText, locked, markedLine, attention, words }: LessonEditProps & { readonly words: SuggestSource | null }): ReactElement {
   const { region } = requiredServer(step);
   const standing = useStandingFixes(step, text);
   if (region.kind !== "lines") throw new RangeError(`step "${step.id}" is not a lines step`);
@@ -184,6 +188,9 @@ function WriteCode({ step, text, onText, locked, markedLine, attention }: Lesson
           autoCapitalize="off"
           autoComplete="off"
         />
+        <Suspense fallback={null}>
+          <WordList fieldRef={input} source={words} before={before.map((row) => `${row}\n`).join("")} after={after.map((row) => `\n${row}`).join("")} />
+        </Suspense>
       </div>
       <ol className={s.code} role="list" aria-label={KIT_COPY.codeLines}>
         {after.map((row, index) => {
@@ -227,7 +234,7 @@ export function LessonEdit(props: LessonEditProps): ReactElement {
   }
   return (
     <div className={cx(CODE_AREA_CLASS, s["lesson-code"])} data-kit="code-wrap" data-kit-editor="" role="region" aria-label={step.fileName}>
-      {region.kind === "token" ? <TweakCode {...props} /> : <WriteCode {...props} />}
+      {region.kind === "token" ? <TweakCode {...props} /> : <WriteCode {...props} words={suggestSource} />}
     </div>
   );
 }

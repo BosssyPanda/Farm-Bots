@@ -16,6 +16,7 @@ import { useMotionPolicy } from "@/lib/ui/motionPolicy";
 import { BASICS_LABEL } from "@/lib/ui/basics/size";
 import { RESTART_HREF } from "@/lib/ui/basics/progress";
 import { restartBasics } from "../basics/BasicsLink";
+import { loadBasicsStage } from "../basics/loadStage";
 import { usePlayHref } from "../basics/PlayLink";
 import { useTitleHold } from "@/lib/stores/titleHold";
 import { TitleLine } from "./TitleLine";
@@ -60,6 +61,9 @@ function rethrow(error: unknown): void {
   });
 }
 
+/** The tutorial starts to load this long after the title is up: the title's own 3D goes first. */
+const BASICS_PRELOAD_MS = 2500;
+
 export function TitleScreen({ play, settings }: TitleScreenProps): ReactElement {
   const policy = useMotionPolicy();
   const router = useRouter();
@@ -79,6 +83,16 @@ export function TitleScreen({ play, settings }: TitleScreenProps): ReactElement 
   useEffect(() => {
     hrefRef.current = playHref;
   }, [playHref]);
+
+  // A new player goes to the tutorial: its page and its 3D load while they still look at the title, so it does not open on an empty room.
+  useEffect(() => {
+    if (!playHref.startsWith("/basics")) return undefined;
+    const timer = window.setTimeout(() => {
+      router.prefetch(playHref);
+      void loadBasicsStage().catch(() => undefined); // the tutorial loads it itself and says so when it cannot
+    }, BASICS_PRELOAD_MS);
+    return () => window.clearTimeout(timer);
+  }, [playHref, router]);
 
   const open = useCallback((): void => {
     if (opened.current) return;

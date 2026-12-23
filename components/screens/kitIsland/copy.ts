@@ -25,6 +25,8 @@ export const KIT_ISLAND_COPY = {
   linesOfCode: "Lines of code",
   /** APPROVED (line 125): the results sheet's main plank after a pass when the island has a next challenge. Its place on the sheet is DRAFT. */
   nextChallenge: "Next challenge",
+  /** The same plank when the next challenge's lesson opens first (a beginner reads what really comes). */
+  nextLesson: "Next lesson",
   /** APPROVED (line 127): the heading over the compiler's messages in the printout. */
   javaHeading: "Java's message",
   // DRAFT: the printout's crash heading and the line for messages left out

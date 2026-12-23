@@ -2,6 +2,14 @@
  * Every word the database screen shows that the kit does not already own. Words marked PICKED are in the founder's picked
  * picture ("SQL query screen", way 2); every other word is APPROVED (22 Dec 2026).
  */
+import type { NoteRule } from "@/lib/client/codeInNote";
+
+/** A query typed behind the -- of a note never runs (lib/client/codeInNote.ts). The words are PENDING THE FOUNDER'S YES. */
+export const SQL_NOTE: NoteRule = {
+  sign: "--",
+  says: "Line {n} starts with --, so SQL skips it. Put your query on a new line.",
+  code: /;|\b(?:select|from|where|insert|update|delete|create|begin|commit|rollback)\b/i,
+};
 
 export const SQL_COPY = {
   /** PICKED: the sheet's title. */

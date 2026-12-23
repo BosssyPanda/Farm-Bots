@@ -4,7 +4,7 @@
   "concept": "A4.3.2",
   "title": "Nearest Plot",
   "wrapper": "none",
-  "goal": "The method nearestPlot returns the place of the plot that is nearest to the point (x, y). It compares squared distances. The plots are (7, 2), (5, 5) and (2, 9). The point is (2, 2).",
+  "goal": "nearestPlot returns the index of the plot nearest to a point. It compares squared distances. The plots are (7, 2), (5, 5) and (2, 9). The point is (2, 2).",
   "field": {
     "width": 5,
     "height": 1

@@ -4,7 +4,7 @@
   "concept": "A4.1.2",
   "title": "Price to Pay",
   "wrapper": "none",
-  "goal": "A job needs 20 operations in at most 3 rounds. The devices, cheapest first, have 2, 8 and 32 units and cost 5, 20 and 90. The method cheapest returns a price.",
+  "goal": "A job needs 20 operations in at most 3 rounds. The devices, cheapest first, do 2, 8 and 32 operations per round and cost 5, 20 and 90. The method cheapest returns a price.",
   "field": {
     "width": 5,
     "height": 1

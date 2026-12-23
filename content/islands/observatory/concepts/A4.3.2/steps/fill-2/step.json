@@ -28,15 +28,19 @@
   "blanks": [
     {
       "accepted": [
-        "abs"
+        "x2"
       ],
       "wrong": [
         {
-          "form": "max",
-          "reason": "max picks the larger of 2 numbers. It does not turn a negative gap into a positive one."
+          "form": "y2",
+          "reason": "y2 is a north-south number. The first part measures east-west, so it needs 2 x numbers."
+        },
+        {
+          "form": "x1",
+          "reason": "x1 minus x1 is always 0, so the east-west part would be missing."
         }
       ],
-      "otherwise": "A gap can come out below 0 when x2 is larger. Which Math method drops the minus sign?"
+      "otherwise": "The first part is the east-west distance between plot 1 and plot 2. Which name holds the x of plot 2?"
     },
     {
       "accepted": [

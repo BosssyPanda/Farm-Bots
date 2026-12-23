@@ -2,9 +2,9 @@
   "id": "A4.2.3/fill-2",
   "kind": "fill",
   "concept": "A4.2.3",
-  "title": "Bands Multiply",
+  "title": "Count the Cells",
   "wrapper": "none",
-  "goal": "The method cellsOf returns how many boxes a reading can fall into. Feature i has bands[i] bands. Fill the blanks.",
+  "goal": "The method cellsOf returns how many cells a reading can fall into. Feature i has bands[i] bands, and every mix of bands is 1 cell. Fill the blanks.",
   "field": {
     "width": 5,
     "height": 1

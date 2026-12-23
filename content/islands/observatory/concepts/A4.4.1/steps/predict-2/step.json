@@ -4,7 +4,7 @@
   "concept": "A4.4.1",
   "title": "Late Parcels",
   "wrapper": "none",
-  "goal": "gapPercent compares the late rates of 2 areas. late[i] is 1 when parcel i is late. The farm calls it with area 0, 1, 1, 0, 1, 1 and late 1, 1, 1, 0, 0, 1.",
+  "goal": "gapPercent compares how late areas 0 and 1 are. Each parcel has an area and 1 when late. The farm gives area 0, 1, 1, 0, 1, 1 and late 1, 1, 1, 0, 0, 1.",
   "field": {
     "width": 5,
     "height": 1

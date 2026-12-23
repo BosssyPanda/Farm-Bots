@@ -4,7 +4,7 @@
   "concept": "A4.3.5",
   "title": "Tea Then Jam",
   "wrapper": "none",
-  "goal": "The method confidence works out the rule from tea to jam. hasTea and hasJam hold 1 per basket with that item. It gets hasTea 1, 1, 1, 1, 0 and hasJam 1, 0, 1, 0, 1.",
+  "goal": "confidence returns how many percent of the baskets with tea also hold jam. 1 means the basket has the item. The farm gives hasTea 1, 1, 1, 1, 0 and hasJam 1, 0, 1, 0, 1.",
   "field": {
     "width": 5,
     "height": 1

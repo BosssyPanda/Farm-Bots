@@ -4,7 +4,7 @@
   "concept": "A4.3.1",
   "title": "Harvest From a Line",
   "wrapper": "none",
-  "goal": "The method total adds slope * rain + intercept for each rain value 0, 1, 2 and so on. It stops after days values. The farm calls it with slope 3, intercept 2 and days 4.",
+  "goal": "total adds slope * rain + intercept for every day. The rain grows by 1 each day and starts at 0. The farm calls it with slope 3, intercept 2 and days 4.",
   "field": {
     "width": 5,
     "height": 1

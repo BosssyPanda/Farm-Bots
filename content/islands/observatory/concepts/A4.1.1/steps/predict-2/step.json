@@ -4,7 +4,7 @@
   "concept": "A4.1.1",
   "title": "Closest Spot",
   "wrapper": "none",
-  "goal": "The method closest returns the spot that is nearest to target. The farm calls it with the spots 3, 9, 7 and 11 and the target 5.",
+  "goal": "The method closest returns the spot nearest to target. When 2 spots are equally near, the code decides. The farm gives it the spots 3, 9, 7, 11 and the target 5.",
   "field": {
     "width": 5,
     "height": 1

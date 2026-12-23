@@ -19,7 +19,7 @@ import type { CodeClipboardProps } from "@/components/screens/kit/CodeClipboard"
 import { FILL_RIGHT_LINE, KIT_COPY, blankLine, islandKicker, blanksNote, ibTag, lineRunning, linesAreYours, nextTag, predictRightLine, stepOfTotal } from "@/components/screens/kit/copy";
 import { KitScreen } from "@/components/screens/kit/KitScreen";
 import type { SignsRowProps } from "@/components/screens/kit/SignsRow";
-import { signTexts } from "@/lib/ui/signs";
+import type { SignTask } from "@/lib/ui/signs";
 import { cardHasTabs, ExplainCardBody } from "@/components/screens/explain/ExplainCardBody";
 import { ExplainSheet } from "@/components/screens/explain/ExplainSheet";
 import { FixNote } from "@/components/screens/kit/FixNote";
@@ -44,7 +44,7 @@ import { useSameRuns } from "@/lib/ui/sameRuns";
 import { useHelpTick, useStuck } from "@/lib/ui/useStuck";
 import { useWords } from "@/lib/stores/words";
 import { useFlyIn } from "@/lib/stores/flyIn";
-import { maxHintFor } from "@/lib/client/stepSession";
+import { maxHintFor } from "@/lib/client/hintLevels";
 import { useClipboardFold } from "@/lib/ui/kit/useClipboardFold";
 import { keepStepId, placeMemory, stepIdOf } from "@/lib/ui/kit/place";
 import { useScreenKeys } from "@/lib/ui/kit/useScreenKeys";
@@ -116,11 +116,19 @@ interface Work {
 
 /** The stage keys of the answer replays on this page, never reused. */
 let answerReplays = 0;
+/** What a step asks to be typed: a Fill its blanks, a Tweak 1 word or sign, a Write its lines, a Fix the repaired file. */
+function signTaskOf(step: LessonStep, server: LessonStep["server"]): SignTask {
+  if (step.blanks !== null) return { start: "", finished: null, blanks: step.blanks.map((blank) => blank.accepted[0] ?? "") };
+  if (server === null) return { start: "", finished: null };
+  if (step.kind === "tweak") return { start: "", finished: null, blanks: [server.shown] };
+  return step.kind === "fix" ? { start: server.source, finished: server.shown, fix: true } : { start: "", finished: server.shown };
+}
+
 /** The row of code signs for a step: Tweak, Fix, Write and Fill only, while it is open (lib/ui/signs.ts). */
 function rowFor(step: LessonStep, server: LessonStep["server"], finished: boolean, covered: boolean, blanksHere: number, busy: boolean): SignsRowProps | null {
   if (finished || covered || (step.kind !== "tweak" && step.kind !== "fix" && step.kind !== "write" && step.kind !== "fill")) return null;
   if (step.kind === "fill" && blanksHere === 0) return null;
-  return { texts: signTexts(step.goal, server?.hints ?? [], step.files.map((file) => file.code)), language: "java", fill: step.kind === "fill", disabled: busy };
+  return { task: signTaskOf(step, server), language: "java", disabled: busy };
 }
 
 const NOTHING = (): void => undefined;

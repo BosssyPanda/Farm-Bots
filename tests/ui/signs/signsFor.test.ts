@@ -1,68 +1,66 @@
 import { describe, expect, it } from "vitest";
-import { signTexts, signsFor } from "@/lib/ui/signs";
+import { signsFor, type SignLanguage, type SignTask } from "@/lib/ui/signs";
 
-const texts = (list: readonly string[], language: "java" | "sql" = "java", options: { fill?: boolean; room?: number } = {}): string[] => signsFor(list, language, options).map((key) => key.text);
+const row = (task: Partial<SignTask>, language: SignLanguage = "java"): string => signsFor({ start: "", finished: null, ...task }, language).map((key) => key.text).join(" ");
 
-describe("signsFor: groups, never a single answer", () => {
-  it("always has ; for Java and SQL", () => {
-    expect(texts([""])).toEqual([";"]);
-    expect(texts([""], "sql")).toEqual([";"]);
-  });
-  it("shows a whole group when 1 member is needed", () => {
-    expect(texts(["f(x"])).toEqual(["(", ")", ";"]);
-    expect(texts(["if (a < b) {"])).toEqual(["(", ")", "{", "}", "<", ">", "=", ";"]);
-    expect(texts(["a[0]"])).toEqual(["[", "]", ";"]);
-    expect(texts(['say("hi")'])).toEqual(["(", ")", '"', ";"]);
-  });
-  it("puts ! with < > = when a != can be needed, and with || && always", () => {
-    expect(texts(["a != b"])).toEqual(["<", ">", "=", "!", ";"]);
-    expect(texts(["a || b"])).toEqual(["||", "&&", "!", ";"].flatMap((x) => (x === "||" ? ["<", ">", "=", x] : [x])).filter((x, i, all) => all.indexOf(x) === i));
-  });
-  it("shows + alone, or all 5 arithmetic signs when any of - * / % is needed", () => {
-    expect(texts(["a + b"])).toEqual(["<", ">", "=", "+", ";"].filter((x) => x === "+" || x === ";"));
-    expect(texts(["size - 1"])).toEqual(["+", "-", "*", "/", "%", ";"]);
-    expect(texts(["x % 5"])).toEqual(["+", "-", "*", "/", "%", ";"]);
-  });
-  it("does not read the hyphen of a word or a comment's slashes as arithmetic", () => {
-    expect(texts(["re-run it // note"])).toEqual([";"]);
-  });
-  it("is the same for 2 tasks that read the same: nothing but the visible words decide", () => {
-    expect(texts(["moisture < 30"])).toEqual(texts(["moisture < 30"]));
-  });
-  it("SQL: ( ) ' , * = < > ;", () => {
-    expect(texts(["SELECT name, id FROM t WHERE id = 'a' AND (x)"], "sql")).toEqual(["(", ")", "'", ",", "<", ">", "=", ";"]);
-    expect(texts(["SELECT * FROM t"], "sql")).toEqual(["*", ";"]);
-  });
-});
-
-describe("signTexts: what a task's row is made from", () => {
-  it("is the goal and the hints when a hint shows the missing code, and the code on the paper only without one", () => {
-    const code = ["int[] list = { 1 };"];
-    expect(signTexts("Goal.", ["Think.", "if (a ________ b) {\n    x = 1;\n}"], code)).toEqual(["Goal.", "Think.", "if (a ________ b) {\n    x = 1;\n}"]);
-    expect(signTexts("Goal.", ["Think."], code)).toEqual(["Goal.", "Think.", ...code]);
+describe("the row of code signs: only what the task still asks for (owner pick 2026-12-23)", () => {
+  it("compares the finished code with the code it hands over", () => {
+    expect(row({ start: "drone.moveEast();", finished: "drone.moveEast();\ndrone.plant(Crop.WHEAT);" })).toBe("( ) ;");
+    expect(row({ start: "Crop first = drone.harvest();", finished: "Crop first = drone.harvest();\nCrop second = drone.harvest();" })).toBe("( ) = ;");
+    expect(row({ start: "for (int i = 0; i < 3; i++) {\n}", finished: "for (int i = 0; i < 3; i++) {\n    total = total + i;\n}" })).toBe("= + ;");
   });
 
-  it("gives Threshold Flag the row of the picked picture: ( ) < > = || && ! ;", () => {
-    const hints = ["Replace the 3 false values.", "|| means or. && means and. ! turns true into false.", "boolean needsWater = moisture < 30 ________ temperature > 35;\nboolean notHot = ________(temperature > 35);"];
-    expect(texts(signTexts("Raise the 3 flags that match the readings.", hints, ["int moisture = farm.moisture()[0];"]))).toEqual(["(", ")", "<", ">", "=", "||", "&&", "!", ";"]);
+  it("shows a whole group for 1 needed sign, so it never points at the answer", () => {
+    expect(row({ finished: "return a % 2;" })).toBe("+ - * / % ;");
+    expect(row({ finished: "if (a && b) { }" })).toBe("( ) { } || && ! ;");
+    expect(row({ finished: "ok = a <= 3;" })).toBe("< > = ;");
+    expect(row({ finished: "ok = a == 3;" })).toBe("< > = ! ;");
   });
-});
 
-describe("signsFor: a Fill gets the whole set, and the cap drops the end of the priority list", () => {
-  it("a Fill's keys do not depend on the step's words", () => {
-    expect(texts(["a"], "java", { fill: true, room: 40 })).toEqual(texts(["completely different words ( ) { }"], "java", { fill: true, room: 40 }));
-    expect(texts([""], "sql", { fill: true, room: 40 })).toEqual(texts(["SELECT *"], "sql", { fill: true, room: 40 }));
+  it("keeps = for giving a value and + for adding on their own, and shows no key twice", () => {
+    expect(row({ finished: "int total = 0;" })).toBe("= ;");
+    expect(row({ finished: "count++;" })).toBe("+ ;");
+    expect(row({ finished: "x = a < b;\ny = c - d + e;" })).toBe("< > = + - * / % ;");
   });
-  it("a Java Fill has the signs that blanks ask for, all of them, whatever the room", () => {
-    const row = ["<", ">", "=", "!", "+", "-", "*", "/", "%", "||", "&&", "[", "]", "(", ")"];
-    expect(texts([""], "java", { fill: true, room: 40 })).toEqual(row);
-    expect(texts([""], "java", { fill: true, room: 8 })).toEqual(row);
+
+  it("reads no comments", () => {
+    expect(row({ start: "// a { b } [ c ] && d", finished: "// a { b } [ c ] && d\ndrone.rest();" })).toBe("( ) ;");
+    expect(row({ start: "-- 'a' = 'b'", finished: "-- 'a' = 'b'\nSELECT name FROM patch" }, "sql")).toBe("");
   });
-  it("at 12 keys whole groups are dropped from the end, ; and ( ) always stay", () => {
-    const keys = texts(["(a[0] + 1) * 2 < 3 || !b && c == \"x\"; { }"], "java", { room: 12 });
-    expect(keys.length).toBeLessThanOrEqual(12);
-    expect(keys).toContain(";");
-    expect(keys).toContain("(");
-    expect(texts(["x"], "java", { room: 4 })).toContain(";");
+
+  it("counts the signs of the last hint too when it shows code", () => {
+    const start = "boolean notHot = false;";
+    expect(row({ start, finished: "boolean notHot = t <= 35;", hints: ["Think.", "boolean notHot = ________(t > 35);"] })).toBe("( ) < > = ;");
+    expect(row({ start, finished: "boolean notHot = t <= 35;", hints: ["Think (hard)."] })).toBe("< > = ;");
+  });
+
+  it("before the finished code is known, only the hints speak", () => {
+    expect(row({ hints: ["drone.plant(________);"] })).toBe("( ) ;");
+    expect(row({})).toBe("");
+  });
+
+  it("a Fill has a row only when a blank asks for a sign, and then only that group", () => {
+    expect(row({ blanks: ["moveEast", "CARROT"] })).toBe("");
+    expect(row({ blanks: ["while", ">"] })).toBe("< > =");
+    expect(row({ blanks: ["&&", "3"] })).toBe("|| && !");
+    expect(row({ blanks: ["i++"] })).toBe("+");
+    expect(row({ blanks: ["mid - 1"] })).toBe("+ - * / %");
+  });
+
+  it("a Fix also shows what stands in the code, so the row does not say where the mistake is", () => {
+    const start = "int[] a = { 1 };\nif (a[0] < 1) { b = 2 * 3; }";
+    expect(row({ start, finished: "int[] a = { 1 };\nif (a[0] <= 1 && c) { b = 2 * 3; }" })).toBe("|| && ! ;");
+    expect(row({ start, finished: "int[] a = { 1 };\nif (a[0] <= 1 && c) { b = 2 * 3; }", fix: true })).toBe("( ) { } [ ] < > = || && ! + - * / % ;");
+  });
+
+  it("a database task has the signs of SQL", () => {
+    expect(row({ finished: "SELECT name, id FROM patch WHERE crop = 'Corn'" }, "sql")).toBe("' , < > =");
+    expect(row({ finished: "SELECT COUNT(*) FROM harvest WHERE patch_id > 2;" }, "sql")).toBe("( ) * _ < > = ;");
+  });
+
+  it("the row of the picked picture: Threshold Flag", () => {
+    const start = "int moisture = farm.moisture()[0];\nint temperature = farm.moisture()[1];\nboolean needsWater = false;\nboolean inRange = false;\nboolean notHot = false;";
+    const finished = start.replace("needsWater = false", "needsWater = moisture < 30 || temperature > 35").replace("inRange = false", "inRange = moisture >= 30 && moisture <= 60").replace("notHot = false", "notHot = !(temperature > 35)");
+    expect(row({ start, finished })).toBe("( ) < > = || && ! ;");
   });
 });

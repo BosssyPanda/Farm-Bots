@@ -43,6 +43,8 @@ export interface BlockyDevHooks {
   renderStats(frames?: number): Promise<RenderStats>;
   /** The island's scene, for measuring what a part of it costs (hide it, measure, show it). */
   readonly scene: Scene;
+  /** The running island (picture tool: the farm moves Bossy through runtime.world.bossy). */
+  readonly runtime: BlockyRuntime;
   /** The tier on show (store). `setTier` picks one like the Settings override; null hands it back to the frame watch. */
   tier(): QualityTier;
   setTier(tier: QualityTier | null): void;
@@ -99,6 +101,7 @@ export function createBlockyDevHooks(runtime: BlockyRuntime, onReserve: (px: num
     ready: true,
     runs,
     scene,
+    runtime,
     tier: () => selectEffectiveTier(useQualityStore.getState()),
     setTier: (tier) => setQualityOverride(tier),
     stepDown: lowerDetectedTier,

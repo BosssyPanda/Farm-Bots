@@ -14,7 +14,7 @@
  * previous run of that objective; user ruling 2026-12-12 extends it to crashes and endless loops). In mode
  * "run", for the objective the request named, these count: status `ok` with a failing verdict, and
  * `runtime_error`, `time_limit` and `memory_limit` (the code compiled and ran). Runs that do not compile or
- * are not the player's code never count: compile_error, gate_error, infra_error, objective_locked,
+ * are not the player's code never count as failed runs: compile_error, gate_error, infra_error, objective_locked,
  * runner_busy, quota_exhausted, and any malformed reply.
  * "Changed the code" is {@link runHash} (a hash of the request's own files) differing from the objective's
  * last run hash, so a reply without a verdict (memory_limit) still counts; the first run of an objective
@@ -26,8 +26,12 @@
  * practice or settings, so a crash can never wipe progress. Re-running the same crashing code counts once.
  *
  * Help flow: 3 counted failures in a row on a concept set its recapDue (any pass resets failStreak, and the
- * player dismisses a recap with dismissRecap); the 2nd counted failure on an objective unlocks its worked
- * solution (SOLUTION_UNLOCK_FAILS); viewing it (Show me) makes that objective's next pass `assisted`, which earns no credit and pays
+ * player dismisses a recap with dismissRecap). The worked solution (Show me) opens on the 2nd NOT-RIGHT run of an
+ * objective (SOLUTION_UNLOCK_FAILS; founder "Typos count too", 23 Dec 2026): a counted failure above, and also a
+ * compile_error or a gate_error of the player's own code. Those two change only the objective's notRightRuns and
+ * solutionUnlocked (plus updatedAt): failedRuns, recaps and the stored code stay as the rules above have them. Never counted:
+ * infra_error, objective_locked, runner_busy, quota_exhausted, a time_limit before the player's program began, a malformed
+ * reply. Lesson steps keep their own rule (stepSession). Viewing the solution (Show me) makes that objective's next pass `assisted`, which earns no credit and pays
  * SHOWN_ANSWER_XP (1) instead of 60 or 20, though it still counts for the island gate.
  *
  * Universe brief v2 additions (item U1). A run on an objective whose island is not open is ignored
@@ -182,6 +186,7 @@ const EMPTY_OBJECTIVE: ObjectiveProgress = {
   status: "open",
   passes: [],
   failedRuns: 0,
+  notRightRuns: 0,
   lastRunHash: null,
   solutionUnlocked: false,
   assistNext: false,
@@ -242,6 +247,9 @@ export function applyRun(
       return ignored("island-locked");
     }
     return applyFailure(save, request.objectiveId, crashConcepts, save.progress.objectives[request.objectiveId] ?? EMPTY_OBJECTIVE, runHash(request.files), null, now);
+  }
+  if (isRecord(response) && response.v === 2 && (response.status === "compile_error" || response.status === "gate_error")) {
+    return applyNotStarted(save, registry, request.objectiveId, response, now);
   }
   const result = readOkResult(response);
   if (typeof result === "string") {
@@ -378,6 +386,31 @@ function recordBests(save: Save, objectiveId: string, response: unknown, now: nu
   return { save: { ...save, bests: { ...save.bests, [objectiveId]: after } }, metrics };
 }
 
+/**
+ * A program that does not start (compile_error) or that the rules refuse (gate_error) is a not-right run of the player's own:
+ * it counts toward opening Show me (SOLUTION_UNLOCK_FAILS) and toward nothing else: failedRuns, recaps and the stored code stay.
+ */
+function applyNotStarted(save: Save, registry: ConceptRegistry, objectiveId: string, response: Record<string, unknown>, now: number): ApplyRunResult {
+  const ignored = (reason: IgnoredReason): ApplyRunResult => ({ save, change: { kind: "ignored", reason } });
+  if (response.objectiveId !== objectiveId) {
+    return ignored("objective-mismatch");
+  }
+  if (registry.conceptsOf.get(objectiveId) === undefined) {
+    return ignored("unknown-objective");
+  }
+  if (!isObjectiveIslandOpen(save, registry, objectiveId)) {
+    return ignored("island-locked");
+  }
+  const previous = save.progress.objectives[objectiveId] ?? EMPTY_OBJECTIVE;
+  const notRightRuns = previous.notRightRuns + 1;
+  const solutionUnlocked = previous.solutionUnlocked || notRightRuns >= SOLUTION_UNLOCK_FAILS;
+  const objectives = { ...save.progress.objectives, [objectiveId]: { ...previous, notRightRuns, solutionUnlocked } };
+  return {
+    save: withUpdate(save, now, { code: save.code, progress: { ...save.progress, objectives } }),
+    change: { kind: "fail", counted: false, newRecaps: [], solutionJustUnlocked: solutionUnlocked && !previous.solutionUnlocked },
+  };
+}
+
 function applyFailure(
   save: Save,
   objectiveId: string,
@@ -389,8 +422,9 @@ function applyFailure(
 ): ApplyRunResult {
   const counted = previous.lastRunHash !== hash;
   const failedRuns = previous.failedRuns + (counted ? 1 : 0);
-  const solutionUnlocked = previous.solutionUnlocked || failedRuns >= SOLUTION_UNLOCK_FAILS;
-  const objective: ObjectiveProgress = { ...previous, failedRuns, solutionUnlocked, lastRunHash: hash };
+  const notRightRuns = previous.notRightRuns + (counted ? 1 : 0);
+  const solutionUnlocked = previous.solutionUnlocked || notRightRuns >= SOLUTION_UNLOCK_FAILS;
+  const objective: ObjectiveProgress = { ...previous, failedRuns, notRightRuns, solutionUnlocked, lastRunHash: hash };
   const conceptMap = { ...save.progress.concepts };
   const newRecaps: string[] = [];
   if (counted) {

@@ -30,7 +30,7 @@ import { topBar } from "@/lib/client/saveReadouts";
 import { applyRun } from "@/lib/game/progress";
 import { catalogRegistry } from "@/lib/game/catalogRegistry";
 import { completeStep, setCurrentStep } from "@/lib/game/steps";
-import { sqlCrashResponse, sqlGradeResponse, sqlRunRequest, freshRunSeed } from "@/lib/runtimes/sql/progress";
+import { sqlCrashResponse, sqlGradeResponse, sqlNotStartedResponse, sqlRunRequest, freshRunSeed } from "@/lib/runtimes/sql/progress";
 import type { SqlResponse } from "@/lib/runtimes/sql/core.mjs";
 import { requestCamera } from "@/lib/stores/cockpit";
 import { selectMuted, selectSingleKeys, toggleMuted, useSettingsStore } from "@/lib/stores/settings";
@@ -201,7 +201,7 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
   const hints: readonly string[] = challenge !== null ? challenge.hints : step !== null && "hints" in step ? step.hints : [];
   const hintLevel = challenge !== null ? hints.length : kind === "tweak" || kind === "fix" || kind === "write" ? hintLevelFor(kind as ServerStepKind, wrongs) : 0;
   const ladder = useHintLadder(id, hints.length);
-  // A challenge's Show me (founder 2026-12-22): not passed, every hint open, 2 counted wrong runs (the save's solutionUnlocked); it writes the reference query, and the pass that follows pays 1 XP.
+  // A challenge's Show me (founder 2026-12-22): not passed, every hint open, 2 not-right runs, typos included (the save's solutionUnlocked); it writes the reference query, and the pass that follows pays 1 XP.
   const challengeRecord = challenge !== null && gate.kind === "ready" ? gate.save.progress.objectives[challenge.id] : undefined;
   const canShowMeChallenge = challenge !== null && challengeRecord?.solutionUnlocked === true && challengeRecord.status !== "passed" && ladder.open >= hints.length && !work.busy && !work.solved && !work.resultsOpen;
   const canShowMe = challenge === null && (kind === "tweak" || kind === "fix" || kind === "write") && wrongs >= 2 && !work.solved;
@@ -320,6 +320,9 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
       lastNotPassed.current = queryNow;
       bump();
       if (challenge !== null) getKit().saveStore.update((save) => applyRun(save, catalogRegistry, sqlRunRequest(challenge.id, queryNow), sqlGradeResponse(challenge.id, queryNow, seed, response), Date.now(), -new Date().getTimezoneOffset()).save);
+    } else if (challenge !== null) {
+      // A query that did not start counts toward Show me, as a Java program that does not compile does (founder, "Typos count too").
+      getKit().saveStore.update((save) => applyRun(save, catalogRegistry, sqlRunRequest(challenge.id, queryNow), sqlNotStartedResponse(challenge.id), Date.now(), -new Date().getTimezoneOffset()).save);
     }
     if (step !== null && step.kind === "fill") {
       // The run decides; the accepted words and their "otherwise" lines only explain a run that failed.

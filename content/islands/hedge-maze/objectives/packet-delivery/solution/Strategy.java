@@ -25,6 +25,7 @@ public class Strategy {
     // HTTP uses port 80 and HTTPS, which is HTTP with encryption, uses port 443.
     public int webPort(boolean secure) {
         // Write 4 lines: the plain port in a variable, an if that sets the secure port, then return the variable.
+        // They take the place of return 0;
         int port = 80;
         if (secure) {
             port = 443;
@@ -35,7 +36,7 @@ public class Strategy {
     // DHCP leases the lowest address from 1 that is not in taken. For {1, 2, 4} the answer is 3.
     public int leaseAddress(int[] taken) {
         // Write 4 lines: address starts at 1, a while loop adds 1 while isTaken says the address is taken,
-        // then return address. isTaken is written for you below.
+        // then return address. isTaken is written for you below. They take the place of return 0;
         int address = 1;
         while (isTaken(taken, address)) {
             address++;

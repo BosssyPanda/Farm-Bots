@@ -14,6 +14,7 @@ import { readSeen, useDailySun } from "@/lib/stores/dailySun";
 import { DAILY_COPY } from "@/lib/ui/dailyCopy";
 import { dailyReadout, type DailyReadout } from "@/lib/ui/dailyReadout";
 import { useSaveSnapshot } from "@/lib/ui/saveHooks";
+import { wallNow, wallOffset } from "@/lib/ui/wallClock";
 import type { Save } from "@/lib/save/types";
 import styles from "./dailySun.module.css";
 
@@ -64,11 +65,10 @@ export function DailySunSign(): ReactElement | null {
   const snapshot = useSaveSnapshot();
   const save = snapshot !== null && "save" in snapshot ? (snapshot.save as Save | null) : null;
   const phase = useMapView((state) => state.phase);
-  const [clock] = useState(() => ({ now: Date.now(), offset: -new Date().getTimezoneOffset() }));
+  const [clock] = useState(() => ({ now: wallNow(), offset: wallOffset() }));
   const readout: DailyReadout | null = useMemo(() => {
     if (save === null) return null;
-    const now = Date.now();
-    return dailyReadout(save, now, -new Date().getTimezoneOffset());
+    return dailyReadout(save, wallNow(), wallOffset());
     // `clock` is only the first read of the time; each save change reads it again.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [save, clock]);

@@ -12,6 +12,7 @@ import { setGoal, setRestWeekday } from "@/lib/game/daily";
 import type { Save } from "@/lib/save/types";
 import { DAILY_COPY } from "@/lib/ui/dailyCopy";
 import { getLiveKit } from "@/lib/ui/run/liveKit";
+import { wallNow, wallOffset } from "@/lib/ui/wallClock";
 import { PlankSegmented, type SegmentOption } from "./PlankControls";
 
 const COPY = DAILY_COPY.settings;
@@ -20,7 +21,7 @@ const GOAL_OPTIONS: readonly SegmentOption<string>[] = DAILY_GOALS.map((goal) =>
 const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0] as const;
 const OFF_OPTIONS: readonly SegmentOption<string>[] = [{ value: "none", label: COPY.offNone }, ...WEEK_ORDER.map((day) => ({ value: String(day), label: COPY.weekdays[day] }))];
 
-const offset = (): number => -new Date().getTimezoneOffset();
+const offset = wallOffset;
 
 /** The live save store; the kit exists only in the browser, so the server render and hydration read no save. */
 const NO_STORE = (): null => null;
@@ -44,19 +45,18 @@ export function DailySettings(): ReactElement | null {
   const offId = useId();
   const [refused, setRefused] = useState(false);
   if (save === null) return null;
-  const now = Date.now();
-  const wait = daysUntilDayOffChanges(save, now, offset());
+  const wait = daysUntilDayOffChanges(save, wallNow(), offset());
   const store = getLiveKit().saveStore;
   const chooseGoal = (value: string): void => {
     store.update((current) => {
-      const next = setGoal(current, Number(value), Date.now(), offset());
+      const next = setGoal(current, Number(value), wallNow(), offset());
       return next.ok ? next.value : current;
     });
   };
   const chooseOff = (value: string): void => {
     let failed = false;
     store.update((current) => {
-      const next = setRestWeekday(current, value === "none" ? null : Number(value), Date.now(), offset());
+      const next = setRestWeekday(current, value === "none" ? null : Number(value), wallNow(), offset());
       failed = !next.ok;
       return next.ok ? next.value : current;
     });

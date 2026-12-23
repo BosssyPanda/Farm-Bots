@@ -8,6 +8,7 @@ import { useSyncExternalStore, type ReactElement } from "react";
 import { SAVE_KEY, type Save } from "@/lib/save/types";
 import { DAILY_COPY } from "@/lib/ui/dailyCopy";
 import { dailyReadout, streakWaits } from "@/lib/ui/dailyReadout";
+import { wallNow, wallOffset } from "@/lib/ui/wallClock";
 import styles from "./title.module.css";
 
 const subscribe = (listener: () => void): (() => void) => {
@@ -38,7 +39,7 @@ export function titleLineFor(text: string | null, now: number, offsetMinutes: nu
 
 export function TitleLine(): ReactElement | null {
   const text = useSyncExternalStore(subscribe, read, never);
-  const line = titleLineFor(text, Date.now(), -new Date().getTimezoneOffset());
+  const line = titleLineFor(text, wallNow(), wallOffset());
   if (line === null) return null;
   return (
     <p className={styles.streakLine} data-title-streak role="status">

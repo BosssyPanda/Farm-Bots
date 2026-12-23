@@ -30,9 +30,15 @@ export interface BedState {
   readonly zoom: number;
 }
 
+/** `step`: how many steps up the scale the "pluck" sounds (0 to 11), for harvests in a row. */
+export interface PlayOptions {
+  readonly delay?: number;
+  readonly step?: number;
+}
+
 export interface Synth {
   unlock(): void;
-  play(name: string, options?: { delay?: number }): void;
+  play(name: string, options?: PlayOptions): void;
   windmillTick(): void;
   update(dt: number, state: BedState): void;
   setBeds(on: boolean): void;
@@ -55,7 +61,7 @@ export interface AudioLogEntry {
 
 export interface WorldAudio {
   /** The world's `play`: a name the synth has, an island's own name mapped to the nearest approved sound, or silence. */
-  play(name: string, options?: { delay?: number }): void;
+  play(name: string, options?: PlayOptions): void;
   windmillTick(): void;
   /** Once a frame while the island is shown; the beds run while the ambient bus is audible. */
   update(dt: number, state: BedState): void;

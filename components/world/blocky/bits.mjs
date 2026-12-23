@@ -169,6 +169,16 @@ export function createField(material, field, tweens, shape) {
       });
       return true;
     },
+    // The tile's crop is gone at once: the harvest's show draws it from here on (farm/harvestShow.mjs).
+    take(c, r) {
+      const t = tile(c, r);
+      if (t.stage === 0) return false;
+      t.stage = 0;
+      t.scale = 0;
+      t.squash = 1;
+      t.dirty = true;
+      return true;
+    },
     clear() {
       for (const t of state) {
         t.stage = 0;

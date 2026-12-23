@@ -5,6 +5,9 @@
 import * as THREE from 'three';
 import { GeoBuilder } from '../voxels.mjs';
 import { CROP_BOXES, MAX_CROP_BOXES, MACHINE_AT, MOVERS, digitBoxes, giantGourd, machineStatic } from './models.mjs';
+import { GOLDEN_COINS } from './harvestFx.mjs';
+import { create as createHarvestPool } from './harvestPool.mjs';
+import { HARVEST_BOXES, HARVEST_STYLE, createHarvestShow } from './harvestShow.mjs';
 
 export const FARM_CROPS = Object.freeze(['WHEAT', 'CORN', 'CARROT', 'PUMPKIN', 'SUNFLOWER', 'BERRY', 'PETAL', 'MELON', 'CLOVER', 'GOURD']);
 export const FARM_MACHINES = Object.freeze(['seed-hopper', 'sprinkler', 'row-cart', 'packing-press', 'bin-silo', 'price-board', 'sorting-shelf', 'crate-stacker', 'tractor-bench']);
@@ -68,7 +71,20 @@ export function mountFarm(mount) {
   const FX = 520; const fx = instanced(bitMat, FX, false); root.add(fx.mesh);
   const DYN = 1500; const dyn = instanced(bitMat, DYN, true); root.add(dyn.mesh);
   let staticMesh = null;
-  const coinListeners = new Set();
+  const coinListeners = new Set(), landListeners = new Set(), toneListeners = new Set();
+  // The harvest's show: crops burst out and land in the cart in front of the field (harvestShow.mjs). The Row Cart, once it stands, is that cart.
+  const pool = createHarvestPool(bitMat, HARVEST_BOXES); root.add(pool.mesh);
+  const cartLine = () => (opened.machines.includes('row-cart') ? MACHINE_AT['row-cart'].z : Z0 + fh + 0.7);
+  const show = createHarvestShow({
+    style: mount.harvestStyle ?? HARVEST_STYLE, cartZ: cartLine(), reduced, draw: (boxes) => pool.draw(boxes),
+    onLand: (golden) => {
+      if (golden) { const s = screenOf(show.cartX, 1.4, cartLine()); for (const cb of coinListeners) cb({ x: s.x, y: s.y, coins: GOLDEN_COINS }); }
+      for (const cb of landListeners) cb();
+    },
+    onTone: (streak, golden) => { for (const cb of toneListeners) cb(streak, golden); },
+  });
+  const LEVEL = new THREE.Quaternion();
+  const head = () => mount.head?.() ?? [tileX(0), 2.2, tileZ(0)];
 
   // ---------------------------------------------------------------- tiles
   const tiles = [];
@@ -247,14 +263,14 @@ export function mountFarm(mount) {
         const gold = step.bonus === 'checkerboard';
         const wx = tileX(t.x), wz = tileZ(t.y);
         emitCoins(t, step.coins);
-        coinsAt(wx, 0.9, wz, Math.ceil(step.coins / 3));
-        if (gold) t.gold = 1;
+        if (gold) coinsAt(wx, 0.9, wz, Math.ceil(step.coins / 3));
         const crop = t.crop;
-        play(0.34, (k) => { t.lift = Math.sin(Math.PI * Math.min(1, k * 1.3)) * 0.55; t.scale = 1 - outCubic(Math.max(0, (k - 0.35) / 0.65)); t.flash = 1 - k; t.dirty = true; }, () => { t.crop = null; t.stage = 0; t.scale = 1; t.lift = 0; t.flash = 0; t.gold = 0; t.dirty = true; });
+        // The crop is the show's from here on: it jumps out of the soil and lands in the cart.
+        t.crop = null; t.stage = 0; t.scale = 1; t.lift = 0; t.flash = 0; t.gold = 0; t.dirty = true;
+        show.harvest({ x: wx, z: wz, crop: crop ?? step.crop, golden: step.golden === true });
         if (step.bonus === 'row') { const row = []; for (let x = 0; x < fw; x++) { const o = tileAt(x, t.y); if (o && o.crop === 'PUMPKIN' && o !== t) row.push(o); } wave(row, 'w', 0.05, 0.35, (o, v) => { o.lift = v * 0.35; o.dirty = true; }); }
         if (step.bonus === 'strip' && crop === 'SUNFLOWER') { const strip = []; for (let y = Math.max(0, t.y - 2); y <= Math.min(fh - 1, t.y + 2); y++) { const o = tileAt(t.x, y); if (o && o.crop === 'SUNFLOWER') strip.push(o); } wave(strip, 's', 0.06, 0.5, (o, v) => { o.flash = v; o.dirty = true; }); }
         if (step.bonus === 'clover') { for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const o = tileAt(t.x + dx, t.y + dy); if (o && o.crop) spawn(tileX(o.x), 1.3, tileZ(o.y), 0, 0.8, 0, 0.18, 0x7ee08a, 0.8, 0, false); } }
-        if (opened.machines.includes('row-cart') && ent.cart) { /* the cart takes it as it passes */ }
       } else if (step.kind === 'sprinkler') {
         const cx = tileX(step.x), cz = tileZ(step.y);
         drops(cx, cz, 1.45, 26); spinSprinkler();
@@ -294,7 +310,7 @@ export function mountFarm(mount) {
       dirtyDyn = true;
     },
     settle(field) {
-      anims.length = 0; parts.length = 0; applyField(field, true); for (const t of tiles) { t.soilK = 1; t.sd = true; }
+      anims.length = 0; parts.length = 0; show.settle(); applyField(field, true); for (const t of tiles) { t.soilK = 1; t.sd = true; }
       for (const e of Object.values(ent)) { if (e.level !== undefined) { e.level = 0; e.spill = 0; } }
       dirtyDyn = true;
     },
@@ -306,10 +322,12 @@ export function mountFarm(mount) {
       let n = 0;
       for (const t of tiles) if (t.x < w && t.y < h && (t.x >= old.w || t.y >= old.h)) { t.soilK = 0; const k0 = n++; anims.push({ wait: dur(0.04 * k0), t: 0, d: Math.max(0.0001, dur(0.3)), onUpdate: (k) => { t.soilK = outBack(k); t.sd = true; }, onDone: () => { t.soilK = 1; t.sd = true; } }); }
       if (reduced) for (const t of tiles) t.soilK = 1;
-      buildMachines(); dirtyDyn = true;
+      buildMachines(); show.setCartZ(cartLine()); dirtyDyn = true;
     },
-    open(o) { opened = { crops: [...o.crops], machines: [...o.machines] }; buildMachines(); dirtyDyn = true; },
+    open(o) { opened = { crops: [...o.crops], machines: [...o.machines] }; buildMachines(); show.setCartZ(cartLine()); dirtyDyn = true; },
     onCoins(cb) { coinListeners.add(cb); return () => coinListeners.delete(cb); },
+    onLand(cb) { landListeners.add(cb); return () => landListeners.delete(cb); },
+    onTone(cb) { toneListeners.add(cb); return () => toneListeners.delete(cb); },
     update(dt) {
       const d = Math.min(dt, 0.05) * (reduced ? 1 : speed);
       let busy = false;
@@ -323,14 +341,17 @@ export function mountFarm(mount) {
         for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.age += d; if (p.age >= p.life) { parts.splice(i, 1); continue; } p.vy -= p.grav * d; p.x += p.vx * d; p.y += p.vy * d; p.z += p.vz * d; if (p.y < SOIL_TOP && p.grav > 0) { p.y = SOIL_TOP; p.vy *= -0.3; } }
         flushFx(); busy = true; fxDirty = true;
       } else if (fxDirty) { flushFx(); fxDirty = false; }
+      // The flights are for the eyes: at 4 times the speed they are twice as fast, so each crop can still be seen landing.
+      if (show.update(Math.min(dt, 0.05) * (speed > 1 ? 2 : 1), head(), camera?.quaternion ?? LEVEL)) busy = true;
+      if (ent.cart && ent.cart.show !== (show.cartX === null)) { ent.cart.show = show.cartX === null; dirtyDyn = true; }
       flush();
       if (anims.length || dirtyDyn) { flushDyn(); dirtyDyn = anims.length > 0; }
       return busy || parts.length > 0;
     },
     resize(w, h) { width = w; height = h; },
-    setReducedMotion(r) { reduced = r; dirtyAll = true; },
+    setReducedMotion(r) { reduced = r; show.setReduced(r); dirtyAll = true; },
     dispose() {
-      scene.remove(root);
+      scene.remove(root); pool.dispose();
       for (const m of [crops.mesh, soil.mesh, fx.mesh, dyn.mesh]) m.geometry.dispose();
       if (staticMesh) staticMesh.geometry.dispose();
       land.traverse((o) => { if (o.isInstancedMesh && !o.userData.farm && o.count === COLS * ROWS * 18) o.visible = true; });

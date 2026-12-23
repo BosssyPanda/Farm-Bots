@@ -23,10 +23,15 @@ export function useSuggestSource(task: SuggestTask): SuggestSource | null {
   const key = JSON.stringify([task.taskId, task.language ?? "java", task.given, task.names ?? []]);
   useEffect(() => {
     let live = true;
-    void loadWords().then(async ([{ cardsUpTo, conceptOfTask }, { buildSource }, { allWords }]) => {
+    const read = async (): Promise<void> => {
+      const [{ cardsUpTo, conceptOfTask }, { buildSource }, { allWords }] = await loadWords();
       const cards = await cardsUpTo(conceptOfTask(task.taskId));
       if (!live) return;
       setBuilt({ key, source: buildSource({ language: task.language, cards, lines: new Map(allWords().map((entry) => [entry.word, entry.line])), given: task.given, sqlWords: SQL_KEYWORDS, extra: task.names }) });
+    };
+    // The player left while the words were still loading: nothing to report.
+    void read().catch((error: unknown) => {
+      if (live) throw error;
     });
     return () => {
       live = false;

@@ -20,6 +20,10 @@ import { useSuggestSource } from "@/lib/editor/useSuggestSource";
 import type { SuggestSource } from "@/lib/editor/suggest";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from "react";
 import { useFlyIn } from "@/lib/stores/flyIn";
+import { useWords } from "@/lib/stores/words";
+import { unlockSolution } from "@/lib/game/progress";
+import { act as saveAct } from "@/lib/ui/run/runKit";
+import { useHelpTick, useStuck } from "@/lib/ui/useStuck";
 import { CODE_AREA_CLASS, CodeLines, type CodeClipboardProps } from "@/components/screens/kit/CodeClipboard";
 import { islandKicker } from "@/components/screens/kit/copy";
 import { KitScreen, type KitScreenProps } from "@/components/screens/kit/KitScreen";
@@ -148,6 +152,8 @@ export interface Panels {
   readonly skyOpen: boolean;
   readonly printoutOpen: boolean;
   readonly toggleHint: () => void;
+  /** Bossy opens the hint note by himself (lib/ui/stuck.ts); it takes no focus. */
+  readonly openHint: () => void;
   readonly toggleSky: () => void;
   readonly togglePrintout: () => void;
   readonly closePopovers: () => void;
@@ -206,13 +212,14 @@ export function usePanels(): Panels {
   const [skyOpen, setSkyOpen] = useState(false);
   const [printoutOpen, setPrintoutOpen] = useState(true);
   const toggleHint = useCallback((): void => setHintOpen((open) => !open), []);
+  const openHint = useCallback((): void => setHintOpen(true), []);
   const toggleSky = useCallback((): void => setSkyOpen((open) => !open), []);
   const togglePrintout = useCallback((): void => setPrintoutOpen((open) => !open), []);
   const closePopovers = useCallback((): void => {
     setHintOpen(false);
     setSkyOpen(false);
   }, []);
-  return { hintOpen, skyOpen, printoutOpen, toggleHint, toggleSky, togglePrintout, closePopovers };
+  return { hintOpen, skyOpen, printoutOpen, toggleHint, openHint, toggleSky, togglePrintout, closePopovers };
 }
 
 /**
@@ -522,7 +529,36 @@ export function KitIslandScreen({ island, challenges, challengeParam, kitKind, o
     useFlyIn.getState().setResultsBusy(signWaits);
     return () => useFlyIn.getState().setResultsBusy(false);
   }, [signWaits]);
-  const paper = useClipboard(model, editorFiles, panels, fold, stampOf(kitKind), over, <><FixNote lines={run.fix.lines} ask={run.fix.ask} onPick={run.fix.pick} /><ShowMeRow open={showMeOpen} onShow={showMe} />{recapOn && card !== null && <RecapPaper card={card} onFullLesson={() => over?.show()} />}</>, stepper.sheet, suggestSource);
+  // Bossy helps by himself (owner pick 2026-12-23, lib/ui/stuck.ts): after 2 wrong runs or 2 quiet minutes the next hint opens; after the last one
+  // Show me opens too and glows. The note opened once (by a click or by Bossy) counts as seen; a reload starts the hints again.
+  const wordsOpen = useWords((state) => state.open);
+  const flySign = useFlyIn((state) => state.sign !== null);
+  const [noteSeenFor, setNoteSeenFor] = useState<string | null>(null);
+  if ((panels.hintOpen || ladder.open > 1) && noteSeenFor !== objective.id) setNoteSeenFor(objective.id);
+  const hintTotal: number = objective.hints.length;
+  const quiet = gate.kind === "ready" && !passedHere && !acting && !cardOpen && !stepper.open && !wordsOpen && !panels.skyOpen && !flySign;
+  const helpTick = useHelpTick(panels.hintOpen, ladder.open);
+  const { openHint } = panels;
+  const { next: nextHint } = ladder;
+  const unlockQuietly = (): void => {
+    const kit = getKit();
+    if (!unlocked) saveAct(kit.saveStore, (save) => unlockSolution(save, kit.registry, objective.id, Date.now()));
+  };
+  useStuck({
+    taskKey: objective.id,
+    wrongRuns: gate.kind === "ready" ? (gate.save.progress.objectives[objective.id]?.notRightRuns ?? 0) : 0,
+    quiet,
+    helpTick,
+    onHelp: () => {
+      if (hintTotal === 0) return;
+      if (noteSeenFor !== objective.id) openHint();
+      else if (ladder.open < hintTotal) {
+        nextHint();
+        openHint();
+      } else unlockQuietly();
+    },
+  });
+  const paper = useClipboard(model, editorFiles, panels, fold, stampOf(kitKind), over, <><FixNote lines={run.fix.lines} ask={run.fix.ask} onPick={run.fix.pick} /><ShowMeRow open={showMeOpen} glow onShow={showMe} />{recapOn && card !== null && <RecapPaper card={card} onFullLesson={() => over?.show()} />}</>, stepper.sheet, suggestSource);
   const code = { ...paper, resultTick: stepper.closes };
   const sky = useSky(panels);
   const muted = useSettingsStore(selectMuted);

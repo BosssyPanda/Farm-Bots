@@ -98,6 +98,8 @@ export interface BlockyWorld {
     /** Every tile at once, without the pop. */
     preset(stageAt: (c: number, r: number) => number): void;
   };
+  /** Crops of a harvest are in the air or the count stands over Bossy: the frame loop goes on. */
+  readonly harvesting: boolean;
   inventory(): Record<string, number>;
   /** D1: takes the world out of the scene; the host frees what `roots` hold. */
   dispose(): void;

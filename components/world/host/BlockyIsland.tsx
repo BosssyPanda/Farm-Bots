@@ -445,7 +445,7 @@ export function BlockyIsland(props: BlockyIslandProps): ReactElement | null {
   return (
     <>
       {/* The player's own farm (/farm) stands in the running Home Farm world while its page holds a port (lib/stores/farmStage.ts). */}
-      {islandId === "home-farm" && <FarmInWorld activity={activity} scene={runtime.scene} camera={camera} bossy={runtime.world.bossy} />}
+      {islandId === "home-farm" && <FarmInWorld activity={activity} scene={runtime.scene} camera={camera} bossy={runtime.world.bossy} audio={runtime.audio} />}
       {flySign && (
         <Suspense fallback={null}>
           <LazyFlyIn runtime={runtime} camera={camera} activity={activity} reduced={reducedMotion} />

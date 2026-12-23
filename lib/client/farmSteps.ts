@@ -49,8 +49,8 @@ interface Live {
   stage: FarmStage;
 }
 
-/** The steps of a finished farm run, or null when the reply holds no farm part (the run did not end ok). */
-export function farmPlayOf(response: RunResponseV2, start: { readonly tick: number; readonly width: number; readonly height: number; readonly tiles: ReadonlyArray<TileLike> }): FarmPlay | null {
+/** The steps of a finished farm run, or null when the reply holds no farm part (the run did not end ok). `golden`: the index in the run's harvests of its golden crop (lib/game/goldenCrop.ts). */
+export function farmPlayOf(response: RunResponseV2, start: { readonly tick: number; readonly width: number; readonly height: number; readonly tiles: ReadonlyArray<TileLike> }, golden: number | null = null): FarmPlay | null {
   const run = response.run;
   const farm: FarmPart | undefined = run?.farm;
   if (run === null || run === undefined || farm === undefined) return null;
@@ -84,7 +84,7 @@ export function farmPlayOf(response: RunResponseV2, start: { readonly tick: numb
           spent.add(index);
           const event = farm.harvests[index]!;
           live[frame.y * width + frame.x] = { crop: null, plantedAt: 0, stage: 0 };
-          steps.push({ ...({ kind: "harvest", t: frame.t, x: frame.x, y: frame.y, crop: event.crop as FarmCropId, coins: farmPay({ harvests: [event], packs: [], deals: [] }).coins, bonus: bonusOf(event.bonus, event.plus) } as const), who } as FarmStep);
+          steps.push({ ...({ kind: "harvest", t: frame.t, x: frame.x, y: frame.y, crop: event.crop as FarmCropId, coins: farmPay({ harvests: [event], packs: [], deals: [] }).coins, ...(index === golden && { golden: true as const }), bonus: bonusOf(event.bonus, event.plus) } as const), who } as FarmStep);
         }
       }
       continue;
@@ -130,7 +130,7 @@ export function farmPlayOf(response: RunResponseV2, start: { readonly tick: numb
         spent.add(index);
         const event = farm.harvests[index]!;
         live[frame.y * width + frame.x] = { crop: null, plantedAt: 0, stage: 0 };
-        steps.push({ kind: "harvest", t: frame.t, x: frame.x, y: frame.y, crop: event.crop as FarmCropId, coins: farmPay({ harvests: [event], packs: [], deals: [] }).coins, bonus: bonusOf(event.bonus, event.plus) });
+        steps.push({ kind: "harvest", t: frame.t, x: frame.x, y: frame.y, crop: event.crop as FarmCropId, coins: farmPay({ harvests: [event], packs: [], deals: [] }).coins, ...(index === golden && { golden: true as const }), bonus: bonusOf(event.bonus, event.plus) });
       }
     }
     grow(frame.t);

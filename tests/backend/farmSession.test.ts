@@ -135,8 +135,9 @@ describe("the words", () => {
     expect(paperLine(2)).toBe("My farm · Run 2 of 4 today: full pay");
     expect(paperLine(6)).toContain("a quarter");
     expect(paperLine(11)).toContain("no coins");
-    const outcome = { save: undefined as never, runNumber: 1, percent: 100, coinsPaid: 31 - 25, bonus: 25, newCrops: ["WHEAT"] };
+    const outcome = { save: undefined as never, runNumber: 1, percent: 100, coinsPaid: 31 - 25, bonus: 25, golden: false, newCrops: ["WHEAT"] };
     expect(payLines(outcome, 3)).toEqual(["3 crops harvested. +6 coins.", "First wheat: 25 extra coins."]);
+    expect(payLines({ ...outcome, bonus: 10, golden: true, newCrops: [] }, 3)).toEqual(["3 crops harvested. +6 coins.", "1 golden crop: 10 extra coins."]);
     expect(payLines({ ...outcome, percent: 0, coinsPaid: 0, bonus: 0, newCrops: [] }, 3)[0]).toContain("No coins");
     expect(payLines({ ...outcome, coinsPaid: 0, bonus: 0, newCrops: [] }, 0)).toEqual(["Nothing was ready to harvest. +0 coins."]);
   });

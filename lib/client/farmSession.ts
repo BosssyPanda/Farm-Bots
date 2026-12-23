@@ -14,6 +14,7 @@
  */
 import { applyFarmRunResponse, farmSubmission } from "@/lib/game/farm";
 import type { FarmRunOutcome } from "@/lib/game/coins";
+import { goldenHarvest } from "@/lib/game/goldenCrop";
 import { rollover } from "@/lib/game/day";
 import { INFRA_NETWORK, INFRA_REPLY, infraError, parseRunReply, runApiResponse, RUNNER_BUSY_MESSAGE, type RunResponseV2 } from "@/lib/runner/contract";
 import type { Save, SavedCode } from "@/lib/save/types";
@@ -128,7 +129,8 @@ export function createFarmSession(deps: FarmSessionDeps): FarmSession {
       const { repaired } = response;
       const program: SavedCode = repaired === undefined ? typed : { ...typed, files: typed.files.map((file) => ({ ...file, content: repaired.find((fixed) => fixed.name === file.name)?.content ?? file.content })) };
       const fresh = deps.saveStore.getSnapshot().save ?? save;
-      const play = response.status === "ok" ? farmPlayOf(response, fresh.farm) : null;
+      const farm = response.status === "ok" ? response.run?.farm : undefined;
+      const play = farm === undefined ? null : farmPlayOf(response, fresh.farm, goldenHarvest(fresh, farm, deps.now(), deps.offsetMinutes()));
       const written = play === null ? null : applyFarmRunResponse(fresh, response, program, deps.now(), deps.offsetMinutes(), save.farm.tick);
       if (play === null || written === null || !written.ok || written.value.outcome === null) {
         // Nothing to show: the program is kept, the field, the clock and the coins stay (applyFarmRunResponse writes only the program).

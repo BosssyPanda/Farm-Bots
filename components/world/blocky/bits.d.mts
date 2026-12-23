@@ -31,6 +31,8 @@ export interface CropField {
   grow(c: number, r: number, stage: number): void;
   /** False when the tile was empty. */
   harvest(c: number, r: number): boolean;
+  /** The tile's crop is gone at once (the harvest's show draws it from here on). False when the tile was empty. */
+  take(c: number, r: number): boolean;
   clear(): void;
   preset(fn: (c: number, r: number) => number): void;
   update(): void;

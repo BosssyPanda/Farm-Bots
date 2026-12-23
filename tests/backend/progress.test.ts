@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import catalog from "@/lib/content/catalog.generated.json";
 import sqlRegistry from "@/lib/content/sql/registry.generated.json";
 import { catalogRegistry } from "@/lib/game/catalogRegistry";
-import { applyRun, dismissRecap, masteredConcepts, runHash, setCurrentObjective, viewSolution } from "@/lib/game/progress";
+import { applyRun, dismissRecap, masteredConcepts, runHash, setCurrentObjective, unlockSolution, viewSolution } from "@/lib/game/progress";
 import { buildRegistry } from "@/lib/game/registry";
 import type { RunResponseV2, RunStatus } from "@/lib/runner/contract";
 import { createEmptySave, parseSave } from "@/lib/save/schema";
@@ -241,6 +241,20 @@ describe("Show me opens on the 2nd not-right run, typos included (founder, 23 De
     expect(second.save.progress.concepts["B2.1.2"]).toBeUndefined();
     expect(second.save.code).toEqual(empty().code);
     expect(viewSolution(second.save, registry, "name-scan", NOW).ok).toBe(true);
+  });
+
+  it("the quiet way (unlockSolution) opens the worked solution without a wrong run and changes nothing else", () => {
+    const save = empty();
+    expect(unlockSolution(save, registry, "no-such-objective", NOW).ok).toBe(false);
+    const opened = unlockSolution(save, registry, "name-scan", NOW);
+    if (!opened.ok) throw new Error("unlock refused");
+    expect(opened.value.progress.objectives["name-scan"]).toMatchObject({ solutionUnlocked: true, failedRuns: 0, notRightRuns: 0, status: "open" });
+    expect(opened.value.code).toEqual(save.code);
+    expect(opened.value.progress.concepts).toEqual(save.progress.concepts);
+    expect(viewSolution(opened.value, registry, "name-scan", NOW).ok).toBe(true);
+    // Again: the same save, nothing new.
+    const again = unlockSolution(opened.value, registry, "name-scan", NOW + 1);
+    expect(again.ok && again.value).toBe(opened.value);
   });
 
   const crashOf = (save: Save, n: number) =>

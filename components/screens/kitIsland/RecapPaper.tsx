@@ -12,6 +12,7 @@ export function RecapPaper({ card, onFullLesson }: { readonly card: ExplainCard;
   return (
     <section className={styles.recap} aria-label={KIT_COPY.recapTitle} data-kit-part="recap">
       <h3 className={styles["recap-title"]}>{KIT_COPY.recapTitle}</h3>
+      {card.intro !== null && <p className={styles["recap-intro"]}>{card.intro}</p>}
       <pre className={styles["recap-code"]}>
         {card.code.map((line, index) => (
           <code key={index}>{line}{"\n"}</code>

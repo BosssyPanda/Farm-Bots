@@ -8,6 +8,8 @@
  */
 import { Group, Mesh, type InstancedMesh, type Material, type Scene } from "three";
 import { createField } from "@/components/world/blocky/bits.mjs";
+import { create as createHarvestPool } from "@/components/world/blocky/farm/harvestPool.mjs";
+import { HARVEST_BOXES, HARVEST_STYLE, createHarvestShow } from "@/components/world/blocky/farm/harvestShow.mjs";
 import { Particles, srgb } from "@/components/world/blocky/shared/fx.mjs";
 import { buildStrip } from "@/components/world/blocky/shared/lessonStrip.mjs";
 import { Emitter, ease, mulberry32, type Tweens } from "@/components/world/blocky/shared/util.mjs";
@@ -48,12 +50,18 @@ export interface LessonStrip {
   update(dt: number): void;
   /** True while the strip is standing. */
   readonly shown: boolean;
+  /** Crops are in the air or the count stands over Bossy: the frame loop goes on. */
+  readonly busy: boolean;
   free(): void;
 }
 
 const BLOCK_METRES = 0.5;
 const DROP_METRES = 3;
 const DROP_SECONDS = 0.5;
+/** The harvest cart's line, metres in front of the last row: clear of the box's front board. */
+const CART_AHEAD = 1.1;
+/** From the ground to the middle of Bossy's head, metres. */
+const HEAD_UP = 2.2;
 const DUST = srgb(0xd8c3a0);
 const DUST_DARK = srgb(0x8b6142);
 const SPROUT = srgb(0xb8f08a, 1.6);
@@ -88,6 +96,12 @@ export function createLessonStrip(parts: LessonStripParts): LessonStrip {
   root.add(blocks);
   const dust = new Particles(root as unknown as Scene, 60);
   const rnd = mulberry32(0x5712);
+  // The harvest's show, the same one as on Home Farm: crops burst out and land in a cart in front of the box.
+  const harvestPool = createHarvestPool(materials.bit, HARVEST_BOXES);
+  harvestPool.mesh.position.y = place.y;
+  root.add(harvestPool.mesh);
+  const harvest = createHarvestShow({ style: HARVEST_STYLE, cartZ: 0, draw: (boxes) => harvestPool.draw(boxes), onTone: (streak) => ctx.audio.play("pluck", { step: streak - 1 }) });
+  let harvesting = false;
   // ctx.field for the camera and the replay: this object, changed in place.
   // ownNumbers: the planter box paints its own numbers on its front board; a second set (the tile numbers of play/field-looks) must not appear.
   const frame: { x0: number; z0: number; cols: number; rows: number; y?: number; ownNumbers: true } = { x0: place.x0, z0: place.z0, cols: 0, rows: 0, ownNumbers: true };
@@ -178,7 +192,11 @@ export function createLessonStrip(parts: LessonStripParts): LessonStrip {
   function cropsOf(): { grow(c: number, r: number, stage: number): void; preset(stageAt: (c: number, r: number) => number): void } {
     return {
       grow: (c, r, stage) => built?.crops.grow(c, r, stage),
-      preset: (stageAt) => built?.crops.preset(stageAt),
+      // A field laid anew (a run starts, the run is put away): the cart of the last run goes too.
+      preset: (stageAt) => {
+        harvest.clear();
+        built?.crops.preset(stageAt);
+      },
     };
   }
 
@@ -192,14 +210,19 @@ export function createLessonStrip(parts: LessonStripParts): LessonStrip {
   }
 
   const offs = [
-    bus.on("run:start", () => built?.crops.clear()),
+    bus.on("run:start", () => {
+      harvest.clear();
+      built?.crops.clear();
+    }),
     bus.on("tile:plant", ({ c, r, x, z }: { c: number; r: number; x: number; z: number }) => {
       built?.crops.plant(c, r);
       puff(x, z, 6, 0.4);
       dust.spawn({ x, y: place.y + 0.4, z, vy: 0.6, life: 0.3, size: 0.34, endSize: 0.02, color: SPROUT });
     }),
     bus.on("tile:harvest", ({ c, r, x, z }: { c: number; r: number; x: number; z: number }) => {
-      if (built?.crops.harvest(c, r) !== true) return;
+      if (built?.crops.take(c, r) !== true) return;
+      harvest.setCartZ(frame.z0 + frame.rows + CART_AHEAD);
+      harvest.harvest({ x, z, crop: "WHEAT" });
       for (let i = 0; i < 5; i += 1) dust.spawn({ x: x + (rnd() - 0.5) * 0.5, y: place.y + 0.6 + rnd() * 0.4, z: z + (rnd() - 0.5) * 0.5, vy: 1.4 + rnd() * 0.8, life: 0.5, size: 0.14, endSize: 0.04, color: SPARKLE });
     }),
   ];
@@ -208,6 +231,7 @@ export function createLessonStrip(parts: LessonStripParts): LessonStrip {
     if (!root.visible) return;
     root.visible = false;
     root.position.y = 0;
+    harvest.clear();
     dropBuilt();
     plot = null;
     driver = null;
@@ -242,18 +266,26 @@ export function createLessonStrip(parts: LessonStripParts): LessonStrip {
       else show(next);
     },
     update(dt) {
-      if (!root.visible) return;
+      if (!root.visible) {
+        harvesting = false;
+        return;
+      }
+      harvesting = harvest.update(dt, [bossy.state.x, bossy.state.baseY - place.y + HEAD_UP, bossy.state.z], ctx.camera.quaternion);
       built?.crops.update();
       dust.update(dt);
     },
     get shown() {
       return root.visible;
     },
+    get busy() {
+      return harvesting;
+    },
     free() {
       if (freed) throw new Error("the lesson strip was already freed");
       freed = true;
       for (const off of offs) off();
       dropBuilt();
+      harvestPool.dispose();
       // Particles keeps its InstancedMesh as `mesh` (fx.mjs); the type file does not list it.
       const dustMesh = (dust as unknown as { readonly mesh: InstancedMesh }).mesh;
       dustMesh.geometry.dispose();

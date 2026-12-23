@@ -112,6 +112,12 @@ export const FARM_PAY_FULL_RUNS = 4;
 /** Runs after the full ones, up to this number, pay FARM_PAY_REDUCED_PERCENT; later runs pay 0 (brief 5.8, D8). */
 export const FARM_PAY_REDUCED_UNTIL_RUN = 10;
 export const FARM_PAY_REDUCED_PERCENT = 25;
+/** The golden crop (owner, 23 Dec 2026: "now and then 1 crop is golden: a big flash and 10 extra coins"): only in a run that pays in full. */
+export const GOLDEN_COINS = 10;
+/** About 1 of this many fully paid runs has a golden crop, at most 1 crop in a run. */
+export const GOLDEN_EVERY = 3;
+/** A run with fewer harvests than this has none. */
+export const GOLDEN_MIN_HARVESTS = 3;
 /** The first harvest of each crop pays this once (brief 5.1). */
 export const FIRST_HARVEST_BONUS = 25;
 

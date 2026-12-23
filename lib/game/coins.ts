@@ -7,7 +7,7 @@
  * first-harvest bonus of each crop is added here because only the save knows a crop is new.
  */
 
-import { FARM_PAY_FULL_RUNS, FARM_PAY_REDUCED_PERCENT, FARM_PAY_REDUCED_UNTIL_RUN, FIRST_HARVEST_BONUS } from "@/content/economy/params";
+import { FARM_PAY_FULL_RUNS, FARM_PAY_REDUCED_PERCENT, FARM_PAY_REDUCED_UNTIL_RUN, FIRST_HARVEST_BONUS, GOLDEN_COINS } from "@/content/economy/params";
 import { CROP_ID_PATTERN, MAX_CROP_IDS, type Result, type Save, fail, ok } from "@/lib/save/types";
 import { rollover } from "./day";
 
@@ -16,6 +16,8 @@ export interface FarmRunResult {
   readonly harvested: Readonly<Record<string, number>>;
   /** The raw coins the harvests are worth, before the day's pay schedule. */
   readonly coins: number;
+  /** 1 crop of the run was golden (goldenCrop.ts): GOLDEN_COINS on top. */
+  readonly golden?: boolean;
 }
 
 export interface FarmRunOutcome {
@@ -26,8 +28,10 @@ export interface FarmRunOutcome {
   readonly percent: number;
   /** Coins from the harvests after the schedule. */
   readonly coinsPaid: number;
-  /** Coins from first harvests of crops new to the player. */
+  /** Coins from first harvests of crops new to the player, and from the golden crop. */
   readonly bonus: number;
+  /** 1 crop of the run was golden. */
+  readonly golden: boolean;
   /** Crops harvested for the first time, with count above 0. */
   readonly newCrops: ReadonlyArray<string>;
 }
@@ -71,7 +75,8 @@ export function applyFarmRun(save: Save, run: FarmRunResult, now: number, offset
       newCrops.push(crop);
     }
   }
-  const bonus = newCrops.length * FIRST_HARVEST_BONUS;
+  const golden = run.golden === true;
+  const bonus = newCrops.length * FIRST_HARVEST_BONUS + (golden ? GOLDEN_COINS : 0);
   const gained = coinsPaid + bonus;
   const next: Save = {
     ...rolled,
@@ -79,5 +84,5 @@ export function applyFarmRun(save: Save, run: FarmRunResult, now: number, offset
     daily: { ...rolled.daily, farmRuns: runNumber },
     coins: { ...rolled.coins, count: rolled.coins.count + gained, lifetime: rolled.coins.lifetime + gained, firstHarvest, harvested },
   };
-  return ok({ save: next, runNumber, percent, coinsPaid, bonus, newCrops });
+  return ok({ save: next, runNumber, percent, coinsPaid, bonus, golden, newCrops });
 }

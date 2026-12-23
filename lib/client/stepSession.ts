@@ -72,6 +72,11 @@ export interface StepSession {
   /** The player chose "Show me": completes the step with the shown answer, once the step allows it. */
   showMe(step: StepRef): ShowMeResult;
   view(step: StepRef): StepView;
+  /**
+   * Bossy helps by himself (lib/ui/stuck.ts): counts as the wrong runs that earn the next hint ("hint") or Show me ("showMe") would,
+   * without marking a run wrong or changing the try the XP records. Never past the last hint; Show me never for a finished step.
+   */
+  help(step: StepRef, want: "hint" | "showMe"): void;
   /** Calls the listener after every change of any step's view. Returns the unsubscribe function. */
   subscribe(listener: () => void): () => void;
 }
@@ -89,6 +94,11 @@ const SHOW_ME_AFTER = 2;
 /** This many runs in a row that never ran the program earn one assist. */
 export const ASSIST_AFTER = 3;
 const MAX_HINT = { tweak: 1, fix: 3, write: 3 } as const;
+
+/** The most hints a step of this kind can show. */
+export function maxHintFor(kind: ServerStepKind): number {
+  return MAX_HINT[kind];
+}
 
 interface Tries {
   wrongRuns: number;
@@ -260,9 +270,22 @@ export function createStepSession(deps: StepSessionOptions): StepSession {
     return { kind: "shown", xp, view: view(step) };
   }
 
+  function help(step: StepRef, want: "hint" | "showMe"): void {
+    const before = view(step);
+    if (before.done) return;
+    const entry = triesOf(step.id);
+    for (let guard = 0; guard < 4; guard += 1) {
+      const now = view(step);
+      if (want === "hint" ? now.hintLevel > before.hintLevel || now.hintLevel >= MAX_HINT[step.kind] : now.canShowMe) break;
+      entry.assists += 1;
+    }
+    notify();
+  }
+
   return {
     run,
     showMe,
+    help,
     view,
     subscribe(listener) {
       listeners.add(listener);

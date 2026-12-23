@@ -3,6 +3,8 @@
 // The island is built in half-metre blocks; the `land` group scales it to metres.
 
 import * as THREE from 'three';
+import { create as createHarvestPool } from './farm/harvestPool.mjs';
+import { HARVEST_BOXES, HARVEST_STYLE, createHarvestShow } from './farm/harvestShow.mjs';
 import { createMaterials } from './materials.mjs';
 import { createGrowth, createField } from './bits.mjs';
 import { toGeometry } from './voxels.mjs';
@@ -305,7 +307,6 @@ export function createWorld(ctx, input) {
   // ------------------------------------------------------------ reactions to the run
   const soil = srgb(0x6b4630);
   const soilLight = srgb(0x8b6142);
-  const straw = srgb(0xe7bc62);
   const sparkle = srgb(0xffd27a, 3.6);
   const sparkleHot = srgb(0xfff2c4, 4.6);
   const sprout = srgb(0xb8f08a, 1.6);
@@ -313,7 +314,18 @@ export function createWorld(ctx, input) {
   const f = ctx.field;
   let flash = 1;
 
-  bus.on('run:start', () => field.clear());
+  // The harvest's show, the same one as on the player's own farm: the crop bursts out of the soil and lands in the cart in front of
+  // the field; several in a row count up over Bossy and sound higher each time.
+  const harvestPool = createHarvestPool(materials.bit, HARVEST_BOXES);
+  harvestPool.mesh.name = 'lesson-harvest';
+  scene.add(harvestPool.mesh);
+  const harvest = createHarvestShow({ style: HARVEST_STYLE, cartZ: 0, draw: (boxes) => harvestPool.draw(boxes), onTone: (streak) => ctx.audio.play('pluck', { step: streak - 1 }) });
+  let harvesting = false;
+
+  bus.on('run:start', () => {
+    field.clear();
+    harvest.clear();
+  });
   bus.on('tile:plant', ({ c, r, x, z }) => {
     field.plant(c, r);
     for (let i = 0; i < 6; i++) {
@@ -343,19 +355,15 @@ export function createWorld(ctx, input) {
     }
   });
   bus.on('tile:harvest', ({ c, r, x, z }) => {
-    if (!field.harvest(c, r)) return;
+    if (!field.take(c, r)) return;
+    harvest.setCartZ(f.z0 + f.rows + 0.7);
+    harvest.harvest({ x, z, crop: 'WHEAT' });
     for (let i = 0; i < 8; i++) {
       pools.glow.spawn({
         x: x + (rnd() - 0.5) * 0.5, y: 0.5 + rnd() * 0.5, z: z + (rnd() - 0.5) * 0.5,
         life: 0.55 + rnd() * 0.3, size: 0.17, endSize: 0.05, delay: i * 0.012,
         ...(counterShown ? { target: counterTarget, arc: 1.2 + rnd() * 1.6 } : { vy: 1.4 + rnd() * 0.8 }),
         color: i % 3 === 0 ? sparkleHot : sparkle,
-      });
-    }
-    for (let i = 0; i < 4; i++) {
-      pools.solid.spawn({
-        x, y: 0.5, z, vx: (rnd() - 0.5) * 3, vy: 2 + rnd() * 2, vz: (rnd() - 0.5) * 3,
-        life: 0.55, size: 0.09, endSize: 0.03, gravity: 9, spin: 9, color: straw,
       });
     }
   });
@@ -422,6 +430,7 @@ export function createWorld(ctx, input) {
     updateCounterTarget();
     field.update();
     bossy.update(dt, t);
+    harvesting = harvest.update(dt, [bossy.state.x, bossy.state.baseY + 2.2, bossy.state.z], camera.quaternion);
     decorLayer?.update(dt, t);
     updatePegs(dt, t);
     life.update(dt, t, ctx.env, bossy.position);
@@ -448,6 +457,7 @@ export function createWorld(ctx, input) {
     dispose() {
       worldGone = true;
       decorLayer?.dispose();
+      harvestPool.dispose();
       stopPut();
       ghostTicket += 1;
       ghostRoot?.layer.dispose();
@@ -462,7 +472,15 @@ export function createWorld(ctx, input) {
     // D3: the host's replay sets tiles itself: a planted tile's next stage, or every stage at once without the pop.
     crops: {
       grow: (c, r, stage) => field.grow(c, r, stage),
-      preset: (stageAt) => field.preset(stageAt),
+      // A field laid anew (a run starts, the run is put away): the cart of the last run goes too.
+      preset: (stageAt) => {
+        harvest.clear();
+        field.preset(stageAt);
+      },
+    },
+    /** Crops are in the air or the count stands over Bossy: the frame loop goes on. */
+    get harvesting() {
+      return harvesting;
     },
     // For still pictures: fill the field without playing the run.
     presetField(kind) {

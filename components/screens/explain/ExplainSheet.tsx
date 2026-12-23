@@ -189,6 +189,7 @@ export function ExplainSheet({ card, onAllSteps = null, onKnowIt = null }: Expla
     <div ref={root} className={styles.sheet} data-explain="card" data-topic={card.topic} role="region" aria-label={card.title} tabIndex={0}>
       <div ref={inner} className={styles.inner} style={{ "--f": `${fontPx}px` } as CSSProperties}>
         <span ref={probe} className={styles.probe} aria-hidden="true">0000000000</span>
+        {card.intro !== null && <p className={styles.intro}>{card.intro}</p>}
         {card.code.map((text, line) => {
           const group = groupOf(card, line);
           const layout = state.plan.groups[line];

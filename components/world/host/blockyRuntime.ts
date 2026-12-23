@@ -54,6 +54,8 @@ export interface BlockyRuntime {
   readonly rig: Rig;
   readonly env: BlockyEnv;
   readonly bus: Emitter;
+  /** The world's sound on the game's audio bus, for what the host mounts in the world (the player's own farm). */
+  readonly audio: Pick<WorldAudio, "play">;
   readonly time: { readonly t: number; readonly frame: number };
   /** A lesson step is open with this field (the island's lesson strip stands, if it has a place for one) or none is (a challenge, or no screen): see lessonStrip.ts. */
   holdStrip(plot: PlotSize | null): void;
@@ -298,6 +300,7 @@ function runtimeHandle(parts: RuntimeParts): BlockyRuntime {
     rig,
     env: parts.env,
     bus: ctx.bus,
+    audio: ctx.audio,
     time: parts.time,
     screen: parts.screen,
     holdStrip(plot) {
@@ -309,7 +312,7 @@ function runtimeHandle(parts: RuntimeParts): BlockyRuntime {
       return ctx.demo;
     },
     get animating() {
-      return hasLiveWork(ctx.tweens, ctx.timeline) || parts.replay.busy || parts.looks.busy || parts.smallWin.busy;
+      return hasLiveWork(ctx.tweens, ctx.timeline) || parts.replay.busy || parts.looks.busy || parts.smallWin.busy || world.harvesting === true || parts.strip?.busy === true;
     },
     get stageBusy() {
       return parts.replay.busy;

@@ -26,7 +26,12 @@ import { KitEditor } from "@/lib/editor/KitEditor";
 import { useSuggestSource } from "@/lib/editor/useSuggestSource";
 import { requestMonaco } from "@/lib/editor/monacoLoad";
 import { SAME_CODE_LINE, withShowMeLine, type ShowMeProgress } from "@/lib/client/runNote";
-import { hintLevelFor, type ServerStepKind } from "@/lib/client/stepSession";
+import { hintLevelFor, maxHintFor, type ServerStepKind } from "@/lib/client/stepSession";
+import { unlockSolution } from "@/lib/game/progress";
+import { act as saveAct } from "@/lib/ui/run/runKit";
+import { useWords } from "@/lib/stores/words";
+import { useFlyIn } from "@/lib/stores/flyIn";
+import { useHelpTick, useStuck } from "@/lib/ui/useStuck";
 import { topBar } from "@/lib/client/saveReadouts";
 import { applyRun } from "@/lib/game/progress";
 import { catalogRegistry } from "@/lib/game/catalogRegistry";
@@ -75,6 +80,8 @@ const COMPARED = new Set(["columns", "row-count", "rows", "order", "state", "no-
 
 /** Wrong runs per task, for as long as the page is open (memory only, as the Java step session). */
 const wrongRuns = new Map<string, number>();
+/** What Bossy added to a step's wrong runs when the player stayed stuck (lib/ui/stuck.ts): kept per step while the page is open, never counted as wrong for the XP. */
+const stuckAssists = new Map<string, number>();
 
 export interface SqlWalk {
   readonly label: string;
@@ -196,6 +203,7 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
     wrongRuns.set(id, next);
     setWrongs(next);
   }, [id]);
+  const [assists, setAssists] = useState<number>(() => stuckAssists.get(id) ?? 0);
   const lastNotPassed = useRef<string | null>(null);
   const out = useRef(false);
   const live = useRef(true);
@@ -230,12 +238,54 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
   const allSteps = useMemo(() => (challenge !== null && onLesson !== null && card !== null ? () => { handCardOn(card.topic); onLesson(); } : null), [challenge, onLesson, card]);
   const graded = kind === "tweak" || kind === "fix" || kind === "write" || kind === "challenge";
   const hints: readonly string[] = challenge !== null ? challenge.hints : step !== null && "hints" in step ? step.hints : [];
-  const hintLevel = challenge !== null ? hints.length : kind === "tweak" || kind === "fix" || kind === "write" ? hintLevelFor(kind as ServerStepKind, wrongs) : 0;
+  const hintLevel = challenge !== null ? hints.length : kind === "tweak" || kind === "fix" || kind === "write" ? hintLevelFor(kind as ServerStepKind, wrongs + assists) : 0;
   const ladder = useHintLadder(id, hints.length);
   // A challenge's Show me (founder 2026-12-22): not passed, every hint open, 2 not-right runs, typos included (the save's solutionUnlocked); it writes the reference query, and the pass that follows pays 1 XP.
   const challengeRecord = challenge !== null && gate.kind === "ready" ? gate.save.progress.objectives[challenge.id] : undefined;
   const canShowMeChallenge = challenge !== null && challengeRecord?.solutionUnlocked === true && challengeRecord.status !== "passed" && ladder.open >= hints.length && !work.busy && !work.solved && !work.resultsOpen;
-  const canShowMe = challenge === null && (kind === "tweak" || kind === "fix" || kind === "write") && wrongs >= 2 && !work.solved;
+  const canShowMe = challenge === null && (kind === "tweak" || kind === "fix" || kind === "write") && wrongs + assists >= 2 && !work.solved;
+
+  // Bossy helps by himself (owner pick 2026-12-23, lib/ui/stuck.ts): after 2 wrong runs or 2 quiet minutes the next hint opens on the note;
+  // after the last one Show me opens and glows. A challenge writes the opening to the save; a step adds an assist to its own count.
+  const wordsOpen = useWords((state) => state.open);
+  const flySign = useFlyIn((state) => state.sign !== null);
+  const [noteSeenFor, setNoteSeenFor] = useState<string | null>(null);
+  if ((panels.hintOpen || ladder.open > 1) && noteSeenFor !== id) setNoteSeenFor(id);
+  const stepKind: ServerStepKind | null = kind === "tweak" || kind === "fix" || kind === "write" ? kind : null;
+  const hintMax: number = challenge !== null ? hints.length : stepKind === null ? 0 : Math.min(hints.length, maxHintFor(stepKind));
+  const helpTick = useHelpTick(panels.hintOpen, ladder.open);
+  const { openHint } = panels;
+  const { next: nextHint } = ladder;
+  /** Adds the assists a step needs for hint `level` (or for Show me, level 0): the count that earns it, less what is earned. */
+  const assistTo = (level: number): void => {
+    const needed = level === 0 ? 2 : kind === "tweak" ? level + 1 : level;
+    const add = Math.max(0, needed - (wrongs + assists));
+    if (add === 0) return;
+    stuckAssists.set(id, assists + add);
+    setAssists(assists + add);
+  };
+  const notRightNow = challenge !== null ? (challengeRecord?.notRightRuns ?? 0) : wrongs;
+  useStuck({
+    taskKey: id,
+    wrongRuns: notRightNow,
+    quiet: hintMax > 0 && gate.kind === "ready" && !work.busy && !work.solved && !work.resultsOpen && challengeRecord?.status !== "passed" && !cardUp && offer === null && !wordsOpen && !panels.skyOpen && !flySign,
+    helpTick,
+    onHelp: () => {
+      if (noteSeenFor !== id) {
+        if (challenge === null && hintLevel < 1) assistTo(1);
+        openHint();
+      } else if (ladder.open < hintMax) {
+        if (challenge === null && hintLevel <= ladder.open) assistTo(ladder.open + 1);
+        nextHint();
+        openHint();
+      } else if (challenge === null) assistTo(0);
+      else if (challengeRecord?.solutionUnlocked !== true) {
+        const kit = getKit();
+        saveAct(kit.saveStore, (save) => unlockSolution(save, kit.registry, challenge.id, Date.now()));
+      }
+    },
+  });
+  const showMeGlows = ladder.open >= hintMax;
 
   /** The query that runs: the typed text, or the step's text with the player's words in it. */
   const queryNow = useMemo((): string => {
@@ -676,7 +726,7 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
         )}
         {canShowMeChallenge && (
           <div className={s["show-me-row"]}>
-            <button type="button" className={cx(s.mini, s["show-me"])} onClick={showMeChallenge}>
+            <button type="button" className={cx(s.mini, s["show-me"])} data-attention="true" onClick={showMeChallenge}>
               <span>{KIT_COPY.showMe}</span>
             </button>
             <p className={s["step-note"]} aria-hidden="true" data-kit-part="showMeOpenNote">
@@ -686,7 +736,7 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
         )}
         {canShowMe && (
           <div className={s["show-me-row"]}>
-            <button type="button" className={cx(s.mini, s["show-me"])} onClick={showMe}>
+            <button type="button" className={cx(s.mini, s["show-me"])} data-attention={showMeGlows ? "true" : undefined} onClick={showMe}>
               <span>{KIT_COPY.showMe}</span>
             </button>
           </div>

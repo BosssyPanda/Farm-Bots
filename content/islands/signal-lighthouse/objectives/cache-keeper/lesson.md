@@ -94,4 +94,4 @@ The cache has 2 slots. The request for 3 replaces the oldest copy, which is 1. T
 - A hit needs the address to be in the cache already. The first request for an address is always a miss.
 - A miss costs far more than a hit. Few misses matter more than a fast cache.
 - A bigger cache gives more hits, but it costs more money and space.
-- ROM and RAM are not the same. Only RAM loses its content when the power goes off.
+- ROM and RAM are not the same. Unlike ROM, RAM loses its content when the power goes off.

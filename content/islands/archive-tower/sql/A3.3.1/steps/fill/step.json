@@ -4,14 +4,14 @@
   "concept": "A3.3.1",
   "title": "Add a Column and a Row",
   "mode": "write",
-  "goal": "Add a column soil to the patch table, then add 1 patch that has a soil. Fill the 2 blanks.",
+  "goal": "Add a column soil to the patch table, then add 1 patch that has a soil. ALTER TABLE changes a table that exists, and ADD COLUMN puts a new column in it. Fill the 2 blanks.",
   "blanks": [
     {
       "accepted": [
         "ADD",
         "add"
       ],
-      "otherwise": "ALTER TABLE needs a word before COLUMN that says what to do with the new column."
+      "otherwise": "The goal names the word. It goes before COLUMN and puts the new column in the table."
     },
     {
       "accepted": [

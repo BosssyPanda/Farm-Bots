@@ -27,9 +27,9 @@
   ],
   "roots": [],
   "hints": [
-    "In binary the places from the right are worth 1, 2, 4, 8 and so on, so 1010 is 8 + 2 = 10. In hexadecimal they are worth 1, 16, 256 and 4096, and the digits run 0 to 9, then A (10) to F (15).",
-    "Going from a number to binary or hex: divide by the base again and again. The remainder each time is the next digit from the right, so put each new digit in front of the text you have. Stop when nothing is left, and treat 0 on its own. Going back: start a total at 0 and, for each character from the left, do total = total * base + digit. Look hex digits up in the String \"0123456789ABCDEF\".",
-    "public String toBinary(int number) {\n    if (number == 0) {\n        return \"0\";\n    }\n    String bits = \"\";\n    int rest = number;\n    while (rest > ________) {\n        bits = ________ + bits;\n        rest = rest / ________;\n    }\n    return bits;\n}"
+    "Write toBinary first: a while loop that runs while rest is above 0, shaped like the loop in toHex. In binary the places from the right are worth 1, 2, 4, 8 and so on, so 1010 is 8 + 2 = 10.",
+    "toBinary loop: put rest % 2 in front of bits, then divide rest by 2. fromBinary loop: for each character, get its digit with bits.charAt(i) - '0', then do total = total * 2 + digit. Start total at 0, as it already stands.",
+    "while (rest > ________) {\n    bits = ________ + bits;\n    rest = rest / ________;\n}\n\nfor (int i = 0; i < bits.length(); i++) {\n    int digit = bits.charAt(i) - '0';\n    total = total * ________ + digit;\n}"
   ],
   "starter": { "fails": "to-binary-right" },
   "fakes": [

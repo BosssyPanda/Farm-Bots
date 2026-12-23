@@ -3,7 +3,7 @@
   "kind": "write",
   "concept": "A3.1.1",
   "title": "Write a Query",
-  "goal": "Write a query that shows the name of every patch with more than 10 acres.",
+  "goal": "Write a query that shows the name of every patch with more than 10 acres. A line that starts with -- is a note. SQL skips it, like // in Java.",
   "hints": [
     "SELECT names the column to show. FROM names the table. WHERE picks the rows.",
     "Show the column name of the table patch. Keep the rows where acres is bigger than 10.",

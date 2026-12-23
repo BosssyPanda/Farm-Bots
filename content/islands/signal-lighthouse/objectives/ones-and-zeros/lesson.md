@@ -7,7 +7,7 @@ The lighthouse talks in ones and zeros, and the harbor logbook talks in hex. The
 - toHex: number is 0 to 65535. Return it in hexadecimal with capital letters and no leading zeros. toHex(171) is "AB". toHex(0) is "0".
 - fromHex: hex is 1 to 4 characters from 0-9 and A-F, and may start with zeros. fromHex("0A") is 10.
 
-Write the conversions by hand with loops. The farm refuses the ready-made converters here (Integer.toBinaryString, Integer.toHexString, Integer.toString, Integer.parseInt, Integer.valueOf and the same ones on Long). The code you start with returns an empty text and 0 every time, so it is wrong from the first number.
+Write the conversions by hand with loops. The farm refuses the ready-made converters here (Integer.toBinaryString, Integer.toHexString, Integer.toString, Integer.parseInt, Integer.valueOf and the same ones on Long). The code you start with already holds toHex and fromHex, finished, as the pattern. You write the loop of toBinary and the loop of fromBinary, so it is wrong until you do.
 
 ## Lesson: Binary and hexadecimal numbers (A1.2.1)
 

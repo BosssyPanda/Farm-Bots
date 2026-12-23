@@ -8,6 +8,7 @@
   },
   "wrapper": "strategy-body",
   "unlocks": [],
+  "farmUnlocks": ["crop:corn"],
   "caseCount": 24,
   "structureRules": [],
   "roots": [],

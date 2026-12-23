@@ -65,6 +65,13 @@ describe("challenges.generated.json", () => {
     expect(homeFarm?.challenges[0]).toMatchObject({ id: "first-sprout", kind: "run", wrapper: "strategy-body" });
   });
 
+  it("asks for no method before the lesson that teaches methods (B2.3.4): a beginner takes the challenges in this order", () => {
+    const list = challenges.islands.find((island) => island.id === "home-farm")?.challenges ?? [];
+    const lesson = list.findIndex((challenge) => challenge.ib.primary === "B2.3.4");
+    expect(lesson).toBeGreaterThan(0);
+    expect(list.slice(0, lesson).filter((challenge) => challenge.kind === "method").map((challenge) => challenge.id)).toEqual([]);
+  });
+
   it("names the method each method challenge's visible test calls, with its parameter names; a run challenge has none", () => {
     for (const island of challenges.islands) {
       for (const challenge of island.challenges) {

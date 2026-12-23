@@ -60,6 +60,22 @@ public final class HarvestTilDoneChecks implements ObjectiveChecks {
         return plot.withCrop(x, ROW, crop, -crop.growTicks());
     }
 
+    /**
+     * The field the island replays: a run of 4 ripe crops east of (0, 0), a gap, then a ripe wheat, so the loop
+     * has to harvest the run and stop at the gap.
+     */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        Crop[] run = {Crop.CORN, Crop.CARROT, Crop.WHEAT, Crop.PUMPKIN};
+        Plot plot = Plot.of(6, 2);
+        for (int x = 0; x < run.length; x++) {
+            plot = plot.withCrop(x, ROW, run[x], -run[x].growTicks());
+        }
+        plot = plot.withCrop(5, ROW, Crop.WHEAT, -Crop.WHEAT.growTicks());
+        String label = "the 6 by 2 field with " + Values.count(run.length, "ripe crop", "ripe crops") + " in a row";
+        return new Case(label, plot, Call.run());
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("harvested-the-run", "Missed a crop", HarvestTilDoneChecks::harvestedTheRun),

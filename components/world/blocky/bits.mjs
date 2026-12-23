@@ -1,4 +1,4 @@
-// Ported as written from the founder-approved look sample (look-samples commit 6362a5d, blocky/bits.js). Changes: D0. To re-sync: copy the file again and re-apply the named changes.
+// Ported as written from the founder-approved look sample (look-samples commit 6362a5d, blocky/bits.js). Changes: D0, D4 (crops by kind). To re-sync: copy the file again and re-apply the named changes.
 // Tiny cubes that bend in the wind: flowers, grass blades and reeds placed by the builders, and the crops
 // in the field (which sprout, ripen and get harvested). One InstancedMesh each. Units are blocks.
 
@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { paletteColor } from './voxels.mjs';
 import { PALETTE } from './grid.mjs';
 import { ease, hash3 } from './shared/util.mjs';
+import { CROP_BOXES } from './farm/models.mjs';
 
 const _m = new THREE.Matrix4();
 const _q = new THREE.Quaternion();
@@ -78,22 +79,58 @@ const STAGE = [
   { plants: 6, h: 0.95, w: 0.15, stalk: 'leaf_light', head: 'leaf_light', hw: 0.4, hh: 0.14, top: false },
   { plants: 9, h: 1.35, w: 0.15, stalk: 'wheat', head: 'wheat', hw: 0.3, hh: 0.5, top: true },
 ];
-const SLOTS = 18;
+const WHEAT_SLOTS = 18;
+// D4: every other crop has the shape it has on the player's own farm (farm/models.mjs: boxes in metres, stages 1 to 3), so a field that
+// holds a pumpkin and a carrot shows a pumpkin and a carrot. Wheat keeps the sample's look.
+const OTHER_CROPS = ['CORN', 'CARROT', 'PUMPKIN', 'SUNFLOWER', 'BERRY', 'PETAL', 'MELON', 'CLOVER', 'GOURD'];
+const MODELS = new Map(OTHER_CROPS.map((crop) => [crop, [[], ...[1, 2, 3].map((stage) => CROP_BOXES(crop, stage))]]));
+const SLOTS = Math.max(WHEAT_SLOTS, ...[...MODELS.values()].flatMap((stages) => stages.map((boxes) => boxes.length)));
+const BLOCKS_PER_METRE = 2;
 
 export function createField(material, field, tweens, shape) {
   const tiles = field.cols * field.rows;
   const { mesh, attr } = makeMesh(material, tiles * SLOTS, shape);
+  mesh.userData.cropField = true; // the farm hides it while its own field stands there (farm/farm.mjs)
   const state = [];
-  for (let r = 0; r < field.rows; r++) for (let c = 0; c < field.cols; c++) state.push({ c, r, stage: 0, scale: 0, squash: 1, dirty: true });
+  for (let r = 0; r < field.rows; r++) for (let c = 0; c < field.cols; c++) state.push({ c, r, crop: 'WHEAT', stage: 0, scale: 0, squash: 1, dirty: true });
   const tile = (c, r) => state[r * field.cols + c];
   const stalkColor = new THREE.Color();
   const headColor = new THREE.Color();
 
+  function writeModel(t, boxes) {
+    const base = (t.r * field.cols + t.c) * SLOTS;
+    const x = field.bx0 + t.c * 2 + 1;
+    const z = field.bz0 + t.r * 2 + 1;
+    const wide = BLOCKS_PER_METRE * t.scale;
+    const high = wide * t.squash;
+    for (let k = 0; k < SLOTS; k++) {
+      const box = t.scale > 0.001 ? boxes[k] : undefined;
+      if (box === undefined) {
+        mesh.setMatrixAt(base + k, _m.makeScale(0, 0, 0));
+        continue;
+      }
+      const [cx, y0, cz, sx, sy, sz, color, sway] = box;
+      _p.set(x + cx * wide, field.y + (y0 + sy / 2) * high, z + cz * wide);
+      _s.set(sx * wide, sy * high, sz * wide);
+      mesh.setMatrixAt(base + k, _m.compose(_p, _q, _s));
+      mesh.setColorAt(base + k, _c.setHex(color));
+      // The wind bends it as on the farm: the higher a box ends (metres), the more.
+      attr.setXYZW(base + k, Math.min(1.6, y0 * t.scale * 0.45 * sway), Math.min(1.6, (y0 + sy) * t.scale * 0.45 * sway), 0.25, 0);
+    }
+    t.dirty = false;
+  }
+
   function write(t) {
+    const model = MODELS.get(t.crop);
+    if (model !== undefined) {
+      writeModel(t, model[t.stage]);
+      return;
+    }
     const base = (t.r * field.cols + t.c) * SLOTS;
     const st = STAGE[t.stage];
     const bx = field.bx0 + t.c * 2;
     const bz = field.bz0 + t.r * 2;
+    for (let k = WHEAT_SLOTS; k < SLOTS; k++) mesh.setMatrixAt(base + k, _m.makeScale(0, 0, 0));
     for (let k = 0; k < 9; k++) {
       const spot = SPOTS[ORDER[k]];
       const jx = (hash3(t.c * 7 + k, t.r * 3, 11) - 0.5) * 0.22;
@@ -143,8 +180,9 @@ export function createField(material, field, tweens, shape) {
   return {
     mesh,
     tile,
-    plant(c, r) {
+    plant(c, r, crop = 'WHEAT') {
       const t = tile(c, r);
+      t.crop = crop;
       t.stage = 1;
       pop(t, 0);
     },
@@ -186,9 +224,10 @@ export function createField(material, field, tweens, shape) {
         t.dirty = true;
       }
     },
-    preset(fn) {
+    preset(fn, cropOf = () => 'WHEAT') {
       for (const t of state) {
         t.stage = fn(t.c, t.r);
+        t.crop = cropOf(t.c, t.r);
         t.scale = t.stage > 0 ? 1 : 0;
         t.squash = 1;
         t.dirty = true;

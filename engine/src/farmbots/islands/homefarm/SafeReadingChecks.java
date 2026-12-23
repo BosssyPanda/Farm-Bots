@@ -204,6 +204,15 @@ public final class SafeReadingChecks implements ObjectiveChecks {
         return null;
     }
 
+    /**
+     * The call the board shows: reading("4x"), the garbled text of the task's own example, where the start code crashes.
+     */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        String text = "4x";
+        return new Case("the text " + quoted(text), Plot.of(1, 1), Call.method(READING, Call.of(text)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("reading-right", "Wrong reading", SafeReadingChecks::readingRight),

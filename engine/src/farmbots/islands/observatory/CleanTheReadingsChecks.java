@@ -228,6 +228,13 @@ public final class CleanTheReadingsChecks implements ObjectiveChecks {
         return out;
     }
 
+    /** The briefing's example: a gap (-1) and an outlier (250) among two good readings. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int[] readings = {40, -1, 250, 55};
+        return new Case("the readings " + Values.list(readings), Plot.of(1, 1), Call.method(CLEAN, Call.of(readings)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("clean-right", "Wrong cleaned list", CleanTheReadingsChecks::cleanRight),

@@ -189,6 +189,15 @@ public final class SeedBreederChecks implements ObjectiveChecks {
         return best;
     }
 
+    /** The briefing's example: 4 genes, 2 of them match the target. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int[] genes = {1, 0, 1, 1};
+        int[] target = {1, 1, 1, 0};
+        return new Case("the genes " + Values.list(genes) + " and target " + Values.list(target), Plot.of(1, 1),
+                Call.method(FITNESS, Call.of(genes), Call.of(target)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("fitness-right", "Wrong fitness", SeedBreederChecks::fitnessRight),

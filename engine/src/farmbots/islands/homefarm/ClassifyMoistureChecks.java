@@ -55,6 +55,15 @@ public final class ClassifyMoistureChecks implements ObjectiveChecks {
         return new Case(label, plot, Call.run());
     }
 
+    /**
+     * The field the island replays: moistures 20, 50 and 80 on the three tiles, so a carrot, wheat and corn each have their turn.
+     */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        Plot plot = Plot.of(5, 2).withMoisture(0, ROW, 20).withMoisture(1, ROW, 50).withMoisture(2, ROW, 80);
+        return new Case("the tiles with moisture 20, 50 and 80", plot, Call.run());
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("planted-by-moisture", "Wrong crop", ClassifyMoistureChecks::plantedByMoisture),

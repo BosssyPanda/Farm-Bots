@@ -15,7 +15,7 @@ import {
 } from "@/lib/stores/session";
 import { selectSkyCycle, selectSkyTime, selectSkyWeather, useSkyStore, type SkyValues } from "@/lib/stores/sky";
 import type { WrongTile } from "@/lib/runner/contract";
-import type { PlotSize } from "@/lib/sim/types";
+import type { StartField } from "@/lib/sim/startField";
 import type { WorldInsets } from "./insets";
 
 /** The island the World Map lifts and rings. */
@@ -52,7 +52,7 @@ export function useStageFieldView(): boolean {
 }
 
 /** The tiles the open lesson step uses (its own field), or null for the island's whole field. */
-export function useStageFieldPlot(): PlotSize | null {
+export function useStageFieldPlot(): StartField | null {
   return useCockpitStore(selectFieldPlot);
 }
 

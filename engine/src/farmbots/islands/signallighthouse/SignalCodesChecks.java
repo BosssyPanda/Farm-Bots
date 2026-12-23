@@ -167,6 +167,13 @@ public final class SignalCodesChecks implements ObjectiveChecks {
         return null;
     }
 
+    /** The shown test is the example of the task text: the word "Hi" written in bits. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        String word = "Hi";
+        return new Case("the word " + quoted(word), Plot.of(1, 1), Call.method(ENCODE, Call.of(word)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("encode-right", "Wrong bits", SignalCodesChecks::encodeRight),

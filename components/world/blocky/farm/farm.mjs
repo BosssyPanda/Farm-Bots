@@ -58,7 +58,7 @@ export function mountFarm(mount) {
   const land = mount.land ?? scene.getObjectByName('island');
   let blockMat = mount.blockMaterial ?? null, bitMat = null;
   land.traverse((o) => {
-    if (o.isInstancedMesh && o.count === COLS * ROWS * 18) o.visible = false;   // the island's own sample field
+    if (o.isInstancedMesh && o.userData.cropField === true) o.visible = false;   // the island's own crop field
     if (!bitMat && o.isInstancedMesh && o.material && o.material.defines && 'BIT' in o.material.defines) bitMat = o.material;
     if (!blockMat && o.isMesh && !o.isInstancedMesh && o.material && o.material.onBeforeCompile && !o.material.polygonOffset) blockMat = o.material;
   });
@@ -355,7 +355,7 @@ export function mountFarm(mount) {
       scene.remove(root); pool.dispose();
       for (const m of [crops.mesh, soil.mesh, fx.mesh, dyn.mesh]) m.geometry.dispose();
       if (staticMesh) staticMesh.geometry.dispose();
-      land.traverse((o) => { if (o.isInstancedMesh && !o.userData.farm && o.count === COLS * ROWS * 18) o.visible = true; });
+      land.traverse((o) => { if (o.isInstancedMesh && o.userData.cropField === true) o.visible = true; });
     },
     /** For pictures and tests: the numbers the pictures report. */
     stats() { return { crops: crops.mesh.count, parts: parts.length, anims: anims.length }; },

@@ -62,6 +62,19 @@ public final class StoreTheReadingChecks implements ObjectiveChecks {
         return new Case(label, plot, Call.run());
     }
 
+    /**
+     * The field the island replays: corn on (0, 0) and pumpkin on (1, 0), two different crops, so the player sees them swap.
+     */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        Crop left = Crop.CORN;
+        Crop right = Crop.PUMPKIN;
+        Plot plot = Plot.of(5, 2).withCrop(LEFT, ROW, left, -left.growTicks()).withCrop(RIGHT, ROW, right, -right.growTicks());
+        String label = "the 5 by 2 field with " + Values.crop(left) + " on " + Values.tile(LEFT, ROW) + " and " + Values.crop(right) + " on "
+                + Values.tile(RIGHT, ROW);
+        return new Case(label, plot, Call.run());
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("crops-swapped", "Not swapped", StoreTheReadingChecks::cropsSwapped),

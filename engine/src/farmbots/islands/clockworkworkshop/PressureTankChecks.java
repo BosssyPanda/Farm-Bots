@@ -102,6 +102,16 @@ public final class PressureTankChecks implements ObjectiveChecks {
         return Math.min(asked, available);
     }
 
+    /** The shown test: a tank of 10 filled twice (the second fill is cut to the room left), then drained, so the player sees the limits at work. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int capacity = 10;
+        int[] kinds = {FILL, FILL, DRAIN};
+        int[] litres = {6, 6, 3};
+        return new Case("a tank of capacity " + capacity + " and the moves " + moveText(kinds, litres), Plot.of(1, 1),
+                Call.method(RUN, Call.of(capacity), Call.of(kinds), Call.of(litres)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("tank-right", "Wrong tank", PressureTankChecks::tankRight));

@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "fields": {
+    "first-sprout": {"width":7,"height":1,"crops":[]},
+    "store-the-reading": {"width":5,"height":2,"crops":[{"x":0,"y":0,"crop":"CORN","ripe":true},{"x":1,"y":0,"crop":"PUMPKIN","ripe":true}]},
+    "ripeness-check": {"width":4,"height":2,"crops":[{"x":0,"y":0,"crop":"PUMPKIN","ripe":true}]},
+    "threshold-flag": {"width":4,"height":2,"crops":[]},
+    "classify-moisture": {"width":5,"height":2,"crops":[]},
+    "field-grader": {"width":5,"height":2,"crops":[{"x":1,"y":0,"crop":"CARROT","ripe":true}]},
+    "the-long-rows": {"width":6,"height":2,"crops":[]},
+    "sum-the-row": {"width":5,"height":2,"crops":[]},
+    "sweep-the-field": {"width":5,"height":3,"crops":[]},
+    "field-pattern": {"width":5,"height":4,"crops":[]},
+    "harvest-til-done": {"width":6,"height":2,"crops":[{"x":0,"y":0,"crop":"CORN","ripe":true},{"x":1,"y":0,"crop":"CARROT","ripe":true},{"x":2,"y":0,"crop":"WHEAT","ripe":true},{"x":3,"y":0,"crop":"PUMPKIN","ripe":true},{"x":5,"y":0,"crop":"WHEAT","ripe":true}]},
+    "count-the-digits": {"width":10,"height":2,"crops":[]}
+  }
+}

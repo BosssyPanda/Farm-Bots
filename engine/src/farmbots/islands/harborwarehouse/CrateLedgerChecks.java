@@ -235,6 +235,15 @@ public final class CrateLedgerChecks implements ObjectiveChecks {
         return out;
     }
 
+    /** The shown test is the example of the task text: a small tree and 2 queries, one present and one absent, so contains is seen at work. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int[] inserts = {5, 2, 8};
+        int[] queries = {2, 7};
+        return new Case("the inserts " + Values.list(inserts) + " and the queries " + Values.list(queries), Plot.of(1, 1),
+                Call.method(LOOKUPS, Call.of(inserts), Call.of(queries)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("shape-right", "Wrong tree", CrateLedgerChecks::shapeRight),

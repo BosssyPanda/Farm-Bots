@@ -14,9 +14,14 @@ export interface FieldGeometry {
   y: number;
 }
 
+/** Which crop stands on a tile: the engine's names (NONE on an empty tile). */
+export type FieldCrop = 'NONE' | 'WHEAT' | 'CORN' | 'CARROT' | 'PUMPKIN' | 'SUNFLOWER' | 'BERRY' | 'PETAL' | 'MELON' | 'CLOVER' | 'GOURD';
+
 export interface FieldTile {
   c: number;
   r: number;
+  /** What grows here (it means nothing while the stage is 0). */
+  crop: FieldCrop;
   /** 0 empty, 1 sprout, 2 growing, 3 ripe. */
   stage: number;
   scale: number;
@@ -27,14 +32,15 @@ export interface FieldTile {
 export interface CropField {
   mesh: THREE.InstancedMesh;
   tile(c: number, r: number): FieldTile;
-  plant(c: number, r: number): void;
+  /** Wheat when no crop is named. */
+  plant(c: number, r: number, crop?: FieldCrop): void;
   grow(c: number, r: number, stage: number): void;
   /** False when the tile was empty. */
   harvest(c: number, r: number): boolean;
   /** The tile's crop is gone at once (the harvest's show draws it from here on). False when the tile was empty. */
   take(c: number, r: number): boolean;
   clear(): void;
-  preset(fn: (c: number, r: number) => number): void;
+  preset(fn: (c: number, r: number) => number, cropOf?: (c: number, r: number) => FieldCrop): void;
   update(): void;
   /** Tiles per stage, index 0..3. */
   counts(): number[];

@@ -118,7 +118,7 @@ No Java per step. The engine draws the 3 mini-cases from `cases`, seeded: case 0
 | `plot.moistureReadings` | `{ "length", "min", "max" }`: the readings array `farm.moisture()` returns |
 | `plot.files` | the Archive folder's starting files (Archive Tower, docs/content/files.md): `{ "log.txt": ["Total: 31"], "crates.txt": { "oneOf": [["5", "8"], ["12"]] } }`. Each name is a plain file name; the value is its lines, or `oneOf` lines drawn by the seed (an empty list is an empty file). A step whose cases have files also compares the folder's files at the end. The player's code may use the file types once the island's gate challenge unlocks `java.files` |
 | `tickLimit` | ticks per case, 1 to 5000 (default 600) |
-| `pinned` | `{ "1": { "plot": {...}, "args": [...] } }`: fix an edge case at index 1 or 2 (never 0) |
+| `pinned` | `{ "1": { "plot": {...}, "args": [...] } }`: fix an edge case at index 1 or 2. Index 0, the case the player watches, may be pinned only in a Fix step, so that the bug shows there |
 
 Everything else (prices, crop names, grids, shelves, ledgers, `compare.calls`, `judgesThrows`, other argument kinds) is refused with "not supported yet". The vocabulary grows per island: ask the backend lane when a step needs more.
 

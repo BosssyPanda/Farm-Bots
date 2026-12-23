@@ -108,6 +108,15 @@ public final class PickTheBestChecks implements ObjectiveChecks {
         return Plot.of(1, 1);
     }
 
+    /** The shown stalls: prices 12, 30, 20 with wheat, corn, melon, which rank to 30, 20, 12 with corn, melon, wheat. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int[] prices = {12, 30, 20};
+        String[] crops = {"wheat", "corn", "melon"};
+        String label = "the prices " + Values.list(prices) + " and crops " + Values.strings(crops);
+        return new Case(label, field().withShelf(prices), Call.method(METHOD, Call.shelf(), Call.of(crops)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("ranked", "Not ranked", PickTheBestChecks::ranked),

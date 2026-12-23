@@ -107,6 +107,15 @@ public final class AssemblyBenchChecks implements ObjectiveChecks {
         }
     }
 
+    /** The shown test: 9 fuel and three trips, the last one longer than the fuel left, so drive must stop at what the tank holds. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int fuel = 9;
+        int[] trips = {4, 3, 5};
+        return new Case("a tractor with " + fuel + " fuel and the trips " + Values.list(trips), Plot.of(1, 1),
+                Call.method(TRIPS, Call.of(fuel), Call.of(trips)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("trips-right", "Wrong trips", AssemblyBenchChecks::tripsRight),

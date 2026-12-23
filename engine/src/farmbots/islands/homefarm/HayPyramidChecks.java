@@ -111,6 +111,16 @@ public final class HayPyramidChecks implements ObjectiveChecks {
         return null;
     }
 
+    /**
+     * The call the board shows: balesNeeded(3), the task's own example (1 + 2 + 3 = 6 bales).
+     */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int layers = 3;
+        return new Case("a pyramid of " + Values.count(layers, "layer", "layers"), Plot.of(1, 1),
+                Call.method(BALES, Call.of(layers)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("bales-right", "Wrong bale count", HayPyramidChecks::balesRight),

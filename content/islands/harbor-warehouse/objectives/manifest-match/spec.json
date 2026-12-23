@@ -10,9 +10,9 @@
   "unlocks": ["java.hashset"],
   "caseCount": 24,
   "structureRules": [
+    { "kind": "requiresMethod", "method": "onlyFirst", "params": ["int[]", "int[]"], "returns": "int", "caller": "harness" },
     { "kind": "requiresMethod", "method": "shared", "params": ["int[]", "int[]"], "returns": "int", "caller": "harness" },
     { "kind": "requiresMethod", "method": "either", "params": ["int[]", "int[]"], "returns": "int", "caller": "harness" },
-    { "kind": "requiresMethod", "method": "onlyFirst", "params": ["int[]", "int[]"], "returns": "int", "caller": "harness" },
     { "kind": "requiresMethod", "method": "covers", "params": ["int[]", "int[]"], "returns": "boolean", "caller": "harness" }
   ],
   "roots": [],

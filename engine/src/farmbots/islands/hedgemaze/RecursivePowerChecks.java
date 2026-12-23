@@ -102,6 +102,14 @@ public final class RecursivePowerChecks implements ObjectiveChecks {
         return right == (int) right ? Integer.valueOf((int) right) : null;
     }
 
+    /** Shows power(2, 6), the example of the hint: 2 doubled 6 times. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int base = 2;
+        int exp = 6;
+        return new Case("the call power(" + base + ", " + exp + ")", field(), Call.method(METHOD, Call.of(base), Call.of(exp)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("right-answer", "Wrong result", RecursivePowerChecks::rightAnswer));

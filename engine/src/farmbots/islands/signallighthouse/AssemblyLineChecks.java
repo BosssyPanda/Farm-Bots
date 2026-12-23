@@ -90,6 +90,15 @@ public final class AssemblyLineChecks implements ObjectiveChecks {
         return coresOf(instructions, stages, kase.call().args().get(2).intValue());
     }
 
+    /** The shown test is the example of the task text: 8 instructions with 4 stages and no pipeline. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int instructions = 8;
+        int stages = 4;
+        return new Case(Values.count(instructions, "instruction", "instructions") + " and " + Values.count(stages, "stage", "stages"),
+                Plot.of(1, 1), Call.method(WITHOUT, Call.of(instructions), Call.of(stages)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("without-right", "Wrong cycles without a pipeline", (state, result) -> judge(state, result, WITHOUT)),

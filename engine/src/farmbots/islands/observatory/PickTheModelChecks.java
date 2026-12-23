@@ -176,6 +176,15 @@ public final class PickTheModelChecks implements ObjectiveChecks {
         return null;
     }
 
+    /** The briefing's example: two plots missed by 2 and by 3, so the squared errors are 4 and 9. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int[] actual = {10, 20};
+        int[] predicted = {12, 17};
+        return new Case("the actual harvests " + Values.list(actual) + " and predictions " + Values.list(predicted), Plot.of(1, 1),
+                Call.method(ERROR, Call.of(actual), Call.of(predicted)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("error-right", "Wrong error", PickTheModelChecks::errorRight),

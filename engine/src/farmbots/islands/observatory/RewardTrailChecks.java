@@ -206,6 +206,13 @@ public final class RewardTrailChecks implements ObjectiveChecks {
         return null;
     }
 
+    /** The briefing's example: old 2.0, reward 10.0, best next 4.0, rate 0.5 and discount 0.5 give 7.0. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        return new Case("the old value 2.0, reward 10.0, best next value 4.0, rate 0.5 and discount 0.5", Plot.of(1, 1),
+                Call.method(LEARN, Call.of(2.0), Call.of(10.0), Call.of(4.0), Call.of(0.5), Call.of(0.5)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("learn-right", "Wrong learned value", RewardTrailChecks::learnRight),

@@ -121,6 +121,15 @@ public final class GrowingListChecks implements ObjectiveChecks {
         return kept;
     }
 
+    /** The shown weights: the starter's own example, 40 and 55 reach the minimum 30 and 12 does not. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int[] weights = {40, 12, 55};
+        int min = 30;
+        return new Case("the weights " + Values.list(weights) + " and min " + min, Plot.of(1, 1),
+                Call.method(KEEPERS, Call.of(weights), Call.of(min)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("keepers-right", "Wrong list", GrowingListChecks::keepersRight));

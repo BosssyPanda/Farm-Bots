@@ -109,6 +109,16 @@ public final class BugHuntChecks implements ObjectiveChecks {
         return longest(kase.call().args().get(0).stringValue())[0];
     }
 
+    /**
+     * The call the board shows: the row "RRURRR", where the longest run (3) sits at the end and both planted bugs
+     * make the start code answer 1.
+     */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        String row = "RRURRR";
+        return new Case("the row " + quoted(row), Plot.of(1, 1), Call.method(LONGEST_RUN, Call.of(row)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("run-right", "Wrong run", BugHuntChecks::runRight));

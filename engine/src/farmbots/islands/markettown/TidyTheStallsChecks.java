@@ -130,6 +130,13 @@ public final class TidyTheStallsChecks implements ObjectiveChecks {
         return Plot.of(1, 1);
     }
 
+    /** The shown shelf: four different prices out of order, which need 4 neighbour swaps to reach 5, 10, 15, 20. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int[] prices = {20, 5, 15, 10};
+        return new Case("the prices " + Values.list(prices), field().withShelf(prices), Call.method(METHOD, Call.shelf()));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("sorted", "Not sorted", TidyTheStallsChecks::sorted),

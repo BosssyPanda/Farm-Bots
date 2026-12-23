@@ -122,6 +122,15 @@ public final class ChipRaceChecks implements ObjectiveChecks {
         return teamOf(items, steps, kase.call().args().get(2).intValue());
     }
 
+    /** The shown test is the example of the task text: 20 items with 5 steps on the CPU. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int items = 20;
+        int steps = 5;
+        return new Case(Values.count(items, "item", "items") + " with " + Values.count(steps, "step", "steps"), Plot.of(1, 1),
+                Call.method(CPU, Call.of(items), Call.of(steps)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("cpu-right", "Wrong CPU ticks", (state, result) -> judgeTicks(state, result, CPU)),

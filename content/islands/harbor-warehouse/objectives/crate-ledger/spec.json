@@ -10,8 +10,8 @@
   "unlocks": [],
   "caseCount": 24,
   "structureRules": [
-    { "kind": "requiresMethod", "method": "shape", "params": ["int[]", "int[]"], "returns": "int[]", "caller": "harness" },
-    { "kind": "requiresMethod", "method": "lookups", "params": ["int[]", "int[]"], "returns": "int[]", "caller": "harness" }
+    { "kind": "requiresMethod", "method": "lookups", "params": ["int[]", "int[]"], "returns": "int[]", "caller": "harness" },
+    { "kind": "requiresMethod", "method": "shape", "params": ["int[]", "int[]"], "returns": "int[]", "caller": "harness" }
   ],
   "roots": [],
   "readOnly": ["Strategy.java", "TreeNode.java"],

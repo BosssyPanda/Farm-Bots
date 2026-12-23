@@ -124,6 +124,15 @@ public final class MillGovernorChecks implements ObjectiveChecks {
         return (target - speed) / 2;
     }
 
+    /** Shows the example of the task: speed 60 and target 65 give a correction of 2 (half of the error 5, dropped to whole). */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int speed = 60;
+        int target = 65;
+        return new Case("speed " + speed + " and target " + target, Plot.of(1, 1),
+                Call.method(CORRECTION, Call.of(speed), Call.of(target)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("correction-right", "Wrong correction", MillGovernorChecks::correctionRight),

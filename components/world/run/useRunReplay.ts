@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import { FarmModel, START_INDEX, farmModelOf } from "@/lib/sim/farmModel";
 import { PLAYBACK_MS_PER_FRAME } from "@/lib/sim/playbackController";
-import { FREE_PLOT_START, emptyStart, type PlotSize, type ReplayRun, type StartFrame } from "@/lib/sim/types";
+import { startFrameOf, type StartField } from "@/lib/sim/startField";
+import { FREE_PLOT_START, type ReplayRun, type StartFrame } from "@/lib/sim/types";
 import {
   advancePlayback,
   attachPlayback,
@@ -29,12 +30,12 @@ export interface RunReplay {
 }
 
 /**
- * Both replays of `run` from its own start frame, or of the untouched free plot when nothing ran. A run
+ * Both replays of `run` from its own start frame, or of the untouched field (`plot` with its crops, else the free plot) when nothing ran. A run
  * outside the contract throws its typed FarmModelError; nothing is repaired or skipped.
  */
-export function buildRunReplay(run: ReplayRun | null, key: string, plot: PlotSize | null = null): RunReplay {
+export function buildRunReplay(run: ReplayRun | null, key: string, plot: StartField | null = null): RunReplay {
   if (run === null) {
-    const start = plot === null ? FREE_PLOT_START : emptyStart(plot);
+    const start = plot === null ? FREE_PLOT_START : startFrameOf(plot);
     return { clock: new FarmModel([], start), display: new FarmModel([], start), start, key };
   }
   return { clock: farmModelOf(run), display: farmModelOf(run), start: run.start, key };
@@ -47,7 +48,7 @@ export function buildRunReplay(run: ReplayRun | null, key: string, plot: PlotSiz
  * frame loop that moves the clock while it plays, and detaches on unmount. [qa]'s ReplayRunPart is a
  * ReplayRun, so the cockpit passes it as is.
  */
-export function useRunReplay(run: ReplayRun | null, key: string, autoplay: boolean, plot: PlotSize | null = null): RunReplay {
+export function useRunReplay(run: ReplayRun | null, key: string, autoplay: boolean, plot: StartField | null = null): RunReplay {
   const [built, setBuilt] = useState(() => buildRunReplay(run, key, plot));
   let replay = built;
   if (built.key !== key) {

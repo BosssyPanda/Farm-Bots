@@ -120,6 +120,13 @@ public final class FetchAndRunChecks implements ObjectiveChecks {
         return simulate(memory)[1];
     }
 
+    /** The shown test is the example of the task text: LOAD, ADD, STORE, so the sum 7 appears in cell 6. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int[] memory = {14, 25, 36, 0, 4, 3, 0, 0};
+        return new Case("the memory " + Values.list(memory), Plot.of(1, 1), Call.method(RUN, Call.of(memory)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("run-right", "Wrong memory after the run", FetchAndRunChecks::judgeRun),

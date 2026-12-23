@@ -119,6 +119,13 @@ public final class FieldStatsChecks implements ObjectiveChecks {
         return null;
     }
 
+    /** The shown scores: four round numbers whose average, 75, is easy to check in the head. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int[] scores = {60, 70, 80, 90};
+        return new Case("the scores " + Values.list(scores), Plot.of(scores.length, 1), Call.method(AVERAGE, Call.of(scores)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("average-found", "Wrong average", FieldStatsChecks::averageFound),

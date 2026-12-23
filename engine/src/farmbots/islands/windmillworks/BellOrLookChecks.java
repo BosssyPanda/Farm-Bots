@@ -121,6 +121,15 @@ public final class BellOrLookChecks implements ObjectiveChecks {
         return null;
     }
 
+    /** Shows the example of the task: a signal of length 9 with events at ticks 1 and 6, polled every 3 ticks, costs 3 polls. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int[] signal = {0, 1, 0, 0, 0, 0, 1, 0, 0};
+        int interval = 3;
+        String label = "the signal " + Values.list(signal) + " and the interval " + interval;
+        return new Case(label, Plot.of(1, 1), Call.method(CHECKS, Call.of(signal), Call.of(interval)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("checks-right", "Wrong number of polls", (state, result) -> judgeNumber(state, result, CHECKS)),

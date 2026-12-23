@@ -120,6 +120,15 @@ public final class ResourceDeskChecks implements ObjectiveChecks {
         return null;
     }
 
+    /** Shows the example of the task: requests {2, 3, 4} and 6 free units give {2, 3, 0}, the last app does not fit. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int[] wants = {2, 3, 4};
+        int free = 6;
+        String label = "the requests " + Values.list(wants) + " and " + Values.count(free, "free unit", "free units");
+        return new Case(label, Plot.of(1, 1), Call.method(GRANT, Call.of(wants), Call.of(free)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("grant-right", "Wrong units given", ResourceDeskChecks::judgeGrant),

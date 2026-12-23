@@ -147,6 +147,15 @@ public final class PickTheCableChecks implements ObjectiveChecks {
         return answer(kase.call().name(), kase.call().args());
     }
 
+    /** Shows strength 10, loss 3 and distance 2, the example in the starter comment: 4 is left. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int strength = 10;
+        int loss = 3;
+        int distance = 2;
+        return new Case("strength " + strength + ", loss " + loss + " and distance " + distance, Plot.of(1, 1), Call.method("signalLeft", Call.of(strength), Call.of(loss), Call.of(distance)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(

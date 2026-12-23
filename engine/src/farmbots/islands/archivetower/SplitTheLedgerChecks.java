@@ -114,6 +114,14 @@ public final class SplitTheLedgerChecks implements ObjectiveChecks {
         return null;
     }
 
+    /** The shown test: the starter's own example, key 7 on 3 nodes lives on node 1 (7 % 3). */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int key = 7;
+        int nodes = 3;
+        return new Case("the key " + key + " and " + nodes + " nodes", Plot.of(1, 1), Call.method(NODE_FOR, Call.of(key), Call.of(nodes)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("node-right", "Wrong node", (state, result) -> judgeNumber(state, result, NODE_FOR)),

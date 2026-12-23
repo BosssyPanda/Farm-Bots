@@ -130,6 +130,16 @@ public final class PanelShopChecks implements ObjectiveChecks {
         return null;
     }
 
+    /** The shown test: the paint cost of a 4 by 3 rectangle, area 12 * 3 + 5 = 41. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int kind = RECTANGLE;
+        int first = 4;
+        int second = 3;
+        return new Case("a rectangle " + first + " by " + second, Plot.of(1, 1),
+                Call.method(COST, Call.of(kind), Call.of(first), Call.of(second)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("cost-right", "Wrong paint cost", PanelShopChecks::costRight),

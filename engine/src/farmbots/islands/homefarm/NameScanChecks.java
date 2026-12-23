@@ -160,6 +160,17 @@ public final class NameScanChecks implements ObjectiveChecks {
         return indexes(kase.call().args().get(0).stringValue(), kase.call().args().get(1).stringValue()).size();
     }
 
+    /**
+     * The call the board shows: countLetter("CARROT", "R"), the task's own example (R appears twice).
+     */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        String name = "CARROT";
+        String letter = "R";
+        return new Case(METHOD + "(" + quoted(name) + ", " + quoted(letter) + ")", Plot.of(1, 1),
+                Call.method(METHOD, Call.of(name), Call.of(letter)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("count-right", "Wrong count", NameScanChecks::countRight));

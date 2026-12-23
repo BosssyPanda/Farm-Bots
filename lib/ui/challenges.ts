@@ -12,6 +12,8 @@
  * wrong type, a repeated id or order, a hint count other than 3, a strategy-body challenge whose starter is not
  * exactly Strategy.java. No silent fallbacks.
  */
+import { GROWING_CROPS } from "@/lib/sim/crops";
+import type { StartField } from "@/lib/sim/startField";
 import type { IbTag, IslandId } from "@/fixtures/engine/first-pass/types";
 import { isIslandId } from "@/components/world/islands/registry";
 import { FixtureError, fieldReader, type FieldReader } from "./fixtureFields";
@@ -69,6 +71,8 @@ export interface Challenge {
   readonly kind: ChallengeKind;
   /** Set exactly when kind is "method"; null on a run challenge. */
   readonly visibleCall: ChallengeVisibleCall | null;
+  /** The field the shown test starts on, with the crops that stand there; null on a method challenge. */
+  readonly startField: StartField | null;
   readonly starter: readonly ChallengeStarterFile[];
 }
 
@@ -95,7 +99,10 @@ export class ChallengeCatalogError extends Error {
 
 const CATALOG_KEYS = ["catalogVersion", "islands"] as const;
 const ISLAND_KEYS = ["id", "name", "order", "challenges"] as const;
-const CHALLENGE_KEYS = ["id", "title", "goal", "briefing", "hints", "ib", "wrapper", "kind", "visibleCall", "starter"] as const;
+const CHALLENGE_KEYS = ["id", "title", "goal", "briefing", "hints", "ib", "wrapper", "kind", "visibleCall", "startField", "starter"] as const;
+const START_FIELD_KEYS = ["width", "height", "crops"] as const;
+const START_CROP_KEYS = ["x", "y", "crop", "ripe"] as const;
+const MAX_FIELD_SIDE = 64;
 const VISIBLE_CALL_KEYS = ["method", "params"] as const;
 const IB_KEYS = ["primary", "secondary", "subskills"] as const;
 const FILE_KEYS = ["name", "content", "readOnly"] as const;
@@ -165,6 +172,21 @@ function readVisibleCall(read: FieldReader, value: unknown, path: string, kind: 
   return { method: readJavaName(read, call.method, `${path}.method`), params };
 }
 
+/** A run challenge's start field (start-fields.lock.json by way of content:gen); a method challenge's is null. */
+function readStartField(read: FieldReader, value: unknown, path: string, kind: ChallengeKind): StartField | null {
+  if (kind === "method") return value === null ? null : read.fail(path, "must be null on a method challenge");
+  if (value === null) return read.fail(path, "must hold the shown test's field on a run challenge: run npm run content:verify");
+  const field = exactRecord(read, value, path, START_FIELD_KEYS);
+  const width = read.integer(field.width, `${path}.width`, 1, MAX_FIELD_SIDE);
+  const height = read.integer(field.height, `${path}.height`, 1, MAX_FIELD_SIDE);
+  const crops = read.array(field.crops, `${path}.crops`).map((item, index) => {
+    const at = `${path}.crops[${index}]`;
+    const crop = exactRecord(read, item, at, START_CROP_KEYS);
+    return { x: read.integer(crop.x, `${at}.x`, 0, width - 1), y: read.integer(crop.y, `${at}.y`, 0, height - 1), crop: read.oneOf(crop.crop, GROWING_CROPS, `${at}.crop`), ripe: read.boolean(crop.ripe, `${at}.ripe`) };
+  });
+  return { width, height, crops };
+}
+
 function readChallenge(read: FieldReader, value: unknown, path: string): Challenge {
   const challenge = exactRecord(read, value, path, CHALLENGE_KEYS);
   const id = read.string(challenge.id, `${path}.id`);
@@ -181,6 +203,7 @@ function readChallenge(read: FieldReader, value: unknown, path: string): Challen
     wrapper,
     kind,
     visibleCall: readVisibleCall(read, challenge.visibleCall, `${path}.visibleCall`, kind),
+    startField: readStartField(read, challenge.startField, `${path}.startField`, kind),
     starter: readStarter(read, challenge.starter, `${path}.starter`, wrapper),
   };
 }

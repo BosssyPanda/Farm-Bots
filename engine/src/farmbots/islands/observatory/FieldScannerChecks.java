@@ -162,6 +162,15 @@ public final class FieldScannerChecks implements ObjectiveChecks {
         return out;
     }
 
+    /** A 2 by 3 field and the diagonal kernel: it slides one step, so the answer has 2 cells. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int[][] field = {{1, 2, 3}, {4, 5, 6}};
+        int[][] kernel = {{1, 0}, {0, 1}};
+        return new Case("the field " + Values.grid(field) + " and kernel " + Values.grid(kernel), Plot.of(1, 1),
+                Call.method(CONVOLVE, Call.of(field), Call.of(kernel)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("convolve-right", "Wrong feature map", FieldScannerChecks::convolveRight),

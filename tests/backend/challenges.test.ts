@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 import catalog from "@/lib/content/catalog.generated.json";
 import challenges from "@/lib/content/challenges.generated.json";
 
-const KEYS = ["id", "title", "goal", "briefing", "hints", "ib", "wrapper", "kind", "visibleCall", "starter"];
+const KEYS = ["id", "title", "goal", "briefing", "hints", "ib", "wrapper", "kind", "visibleCall", "startField", "starter"];
 
 /** Whether the spec declares a method the harness calls (the engine's content tests tie this to the cases' call). */
 function harnessCalls(objectiveId: string): boolean {

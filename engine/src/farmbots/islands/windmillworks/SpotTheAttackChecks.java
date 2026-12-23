@@ -171,6 +171,13 @@ public final class SpotTheAttackChecks implements ObjectiveChecks {
         return null;
     }
 
+    /** Shows the example of the task: the input "admin--" has 2 dashes in a row, so it is an injection. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        String text = "admin--";
+        return new Case("the input \"" + text + "\"", Plot.of(1, 1), Call.method(INJECTION, Call.of(text)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("injection-right", "Wrong injection answer", SpotTheAttackChecks::injectionRight),

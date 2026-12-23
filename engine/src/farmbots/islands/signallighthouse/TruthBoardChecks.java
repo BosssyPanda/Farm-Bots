@@ -137,6 +137,15 @@ public final class TruthBoardChecks implements ObjectiveChecks {
         return "(A = " + (row / 4 % 2) + ", B = " + (row / 2 % 2) + ", C = " + (row % 2) + ")";
     }
 
+    /** The shown test is the example of the task text: the circuit (A AND B) AND C, whose column has a single 1. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int first = 0;
+        int second = 0;
+        return new Case("the circuit (A " + NAMES.get(first) + " B) " + NAMES.get(second) + " C, codes " + first + " and " + second,
+                Plot.of(1, 1), Call.method(TABLE, Call.of(first), Call.of(second)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("table-right", "Wrong truth table", TruthBoardChecks::tableRight),

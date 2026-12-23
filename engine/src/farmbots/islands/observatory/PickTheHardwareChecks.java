@@ -100,6 +100,12 @@ public final class PickTheHardwareChecks implements ObjectiveChecks {
         return null;
     }
 
+    /** The briefing's example: 10 operations, 4 at once, so 3 rounds (the last one only part full). */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        return new Case("the work 10 and the units 4", Plot.of(1, 1), Call.method(ROUNDS, Call.of(10), Call.of(4)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("rounds-right", "Wrong number of rounds", (state, result) -> judgeNumber(state, result, ROUNDS)),

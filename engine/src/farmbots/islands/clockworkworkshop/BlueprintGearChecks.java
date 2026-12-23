@@ -74,6 +74,15 @@ public final class BlueprintGearChecks implements ObjectiveChecks {
         return new int[] {teeth, made, teeth * made};
     }
 
+    /** The shown test: a gear with 12 teeth turned 1 and 2 times, so 3 turns made and 36 teeth passed (the starter's own example). */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int teeth = 12;
+        int[] turns = {1, 2};
+        return new Case("a gear with " + teeth + " teeth and the turns " + Values.list(turns), Plot.of(1, 1),
+                Call.method(RUN, Call.of(teeth), Call.of(turns)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("gear-right", "Wrong gear", BlueprintGearChecks::gearRight));

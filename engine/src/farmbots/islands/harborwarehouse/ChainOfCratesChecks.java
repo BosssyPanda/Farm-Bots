@@ -167,6 +167,15 @@ public final class ChainOfCratesChecks implements ObjectiveChecks {
         return -1;
     }
 
+    /** The shown test is the remove example of the task text: the chain 3, 5, 3 loses only its first 3. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int[] ops = {ADD_LAST, ADD_LAST, ADD_LAST, REMOVE};
+        int[] values = {3, 5, 3, 3};
+        return new Case("the operations " + Values.list(ops) + " (1 addFirst, 2 addLast, 3 remove) with the values "
+                + Values.list(values), Plot.of(1, 1), Call.method(BUILD, Call.of(ops), Call.of(values)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("chain-right", "Wrong chain", ChainOfCratesChecks::chainRight),

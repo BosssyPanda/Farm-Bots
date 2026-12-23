@@ -124,6 +124,13 @@ public final class GridTotalsChecks implements ObjectiveChecks {
         return null;
     }
 
+    /** The shown grid: 2 rows of 3 small numbers, so gridSum is 21. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int[][] grid = {{3, 5, 2}, {6, 1, 4}};
+        return new Case("the grid " + Values.grid(grid), Plot.of(grid[0].length, grid.length), Call.method(GRID_SUM, Call.of(grid)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("grid-sum-found", "Wrong sum", GridTotalsChecks::gridSumFound),

@@ -246,6 +246,14 @@ public final class BasketRulesChecks implements ObjectiveChecks {
         return null;
     }
 
+    /** The briefing's example: 4 baskets, 2 of them hold both item 1 and item 2. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int[][] baskets = {{1, 2}, {1, 3}, {1, 2, 3}, {2}};
+        return new Case("the baskets " + Values.grid(baskets) + ", item 1 and item 2", Plot.of(1, 1),
+                Call.method(TOGETHER, Call.of(baskets), Call.of(1), Call.of(2)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("together-right", "Wrong basket count", BasketRulesChecks::togetherRight),

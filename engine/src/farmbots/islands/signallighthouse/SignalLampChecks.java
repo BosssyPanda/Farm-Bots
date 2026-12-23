@@ -84,6 +84,12 @@ public final class SignalLampChecks implements ObjectiveChecks {
         return null;
     }
 
+    /** The shown test is the NAND row of the task text: a = true and b = false, where the right answer is true. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        return new Case("a = true and b = false", Plot.of(1, 1), Call.method(NAND, Call.of(true), Call.of(false)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("nand-right", "Wrong NAND output", SignalLampChecks::nandRight),

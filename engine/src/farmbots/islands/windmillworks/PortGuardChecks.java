@@ -88,6 +88,15 @@ public final class PortGuardChecks implements ObjectiveChecks {
         return passOf(method, kase.call().args().get(0).intArray(), kase.call().args().get(1).intArray());
     }
 
+    /** Shows the example of the task: blocking ports 3 and 7 lets 2 of the 4 packets {5, 3, 8, 7} in. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int[] list = {3, 7};
+        int[] ports = {5, 3, 8, 7};
+        String label = "the blocked list " + Values.list(list) + " and the ports " + Values.list(ports);
+        return new Case(label, Plot.of(1, 1), Call.method(BLACK, Call.of(list), Call.of(ports)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("black-right", "Wrong blacklist count", (state, result) -> judge(state, result, BLACK)),

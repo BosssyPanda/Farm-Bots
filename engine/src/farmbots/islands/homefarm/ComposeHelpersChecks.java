@@ -76,6 +76,14 @@ public final class ComposeHelpersChecks implements ObjectiveChecks {
         return null;
     }
 
+    /**
+     * The call the board shows: cropYield(3), the hint's example (3 * 2 + 1 = 7), the first method the player writes.
+     */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        return yieldCase(3);
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("crop-yield-right", "Wrong yield", ComposeHelpersChecks::cropYieldRight),

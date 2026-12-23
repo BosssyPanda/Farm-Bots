@@ -198,6 +198,15 @@ public final class ManifestMatchChecks implements ObjectiveChecks {
         return null;
     }
 
+    /** The shown test is the example of the task text: onlyFirst on two lists with repeated labels. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int[] first = {1, 2, 2, 3};
+        int[] second = {2, 3, 3, 4};
+        return new Case("the first list " + Values.list(first) + " and the second list " + Values.list(second),
+                Plot.of(1, 1), Call.method(ONLY_FIRST, Call.of(first), Call.of(second)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("shared-right", "Wrong shared count", ManifestMatchChecks::sharedRight),

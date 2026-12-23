@@ -101,6 +101,14 @@ public final class LayerWrapChecks implements ObjectiveChecks {
         return nextOf(kase.call().args().get(0).intArray());
     }
 
+    /** Shows 250 bytes in segments of 100, the example in the starter comment: 3 segments. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int bytes = 250;
+        int size = 100;
+        return new Case(bytes + " bytes and the size " + size, Plot.of(1, 1), Call.method("segments", Call.of(bytes), Call.of(size)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("segments-right", "Wrong segment count", (state, result) -> judge(state, result, SEGMENTS)),

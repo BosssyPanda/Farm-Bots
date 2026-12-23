@@ -110,6 +110,17 @@ public final class FieldSetupChecks implements ObjectiveChecks {
         return null;
     }
 
+    /**
+     * The call the board shows: fenceCost(3, 4), the starter's own example (14 metres of fence at 3 coins is 42).
+     */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int width = 3;
+        int height = 4;
+        return new Case("a field " + Values.count(width, "metre", "metres") + " wide and " + Values.count(height, "metre", "metres") + " high",
+                Plot.of(1, 1), Call.method(FENCE, Call.of(width), Call.of(height)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("fence-right", "Wrong fence cost", FieldSetupChecks::fenceRight),

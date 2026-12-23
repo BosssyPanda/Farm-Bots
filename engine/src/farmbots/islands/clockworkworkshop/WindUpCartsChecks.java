@@ -100,6 +100,15 @@ public final class WindUpCartsChecks implements ObjectiveChecks {
                 + " and the second cart at position " + report[2] + " after " + Values.count(report[3], "move", "moves");
     }
 
+    /** The shown test: both carts move, the second one once, and the first one goes forward and then back, so each cart keeps its own numbers. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int[] carts = {0, 1, 0};
+        int[] steps = {3, 4, -1};
+        return new Case("the carts " + Values.list(carts) + " and steps " + Values.list(steps), Plot.of(1, 1),
+                Call.method(RUN, Call.of(carts), Call.of(steps)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("carts-right", "Wrong cart state", WindUpCartsChecks::cartsRight));

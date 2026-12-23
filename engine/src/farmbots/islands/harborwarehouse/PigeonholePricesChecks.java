@@ -182,6 +182,15 @@ public final class PigeonholePricesChecks implements ObjectiveChecks {
         return null;
     }
 
+    /** The shown test is the example of the task text: the label "AB" in 8 buckets. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        String label = "AB";
+        int buckets = 8;
+        return new Case("the label " + quoted(label) + " and " + Values.count(buckets, "bucket", "buckets"),
+                Plot.of(1, 1), Call.method(BUCKET, Call.of(label), Call.of(buckets)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("bucket-right", "Wrong pigeonhole", PigeonholePricesChecks::bucketRight),

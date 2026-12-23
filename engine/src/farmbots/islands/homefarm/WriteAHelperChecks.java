@@ -55,6 +55,15 @@ public final class WriteAHelperChecks implements ObjectiveChecks {
         return kase.call().args().get(0).intValue() / PACK;
     }
 
+    /**
+     * The call the board shows: packs(20), the task's own example (3 full packs, 2 crops left over).
+     */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int crops = 20;
+        return new Case(METHOD + "(" + crops + ")", Plot.of(1, 1), Call.method(METHOD, Call.of(crops)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("packs-right", "Wrong result", WriteAHelperChecks::packsRight));

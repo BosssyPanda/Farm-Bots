@@ -168,6 +168,17 @@ public final class TestThePackerChecks implements ObjectiveChecks {
         return null;
     }
 
+    /**
+     * The call the board shows: size 4 (the starter's example) against the packer that counts a part-full pack as full,
+     * which the start code's one test, 0:0, does not catch.
+     */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int size = 4;
+        return new Case("pack size " + size + " and hidden buggy packer 1", Plot.of(1, 1).withPrices(0),
+                Call.method(TESTS, Call.of(size)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("plan-valid", "Bad test plan", TestThePackerChecks::planValid),

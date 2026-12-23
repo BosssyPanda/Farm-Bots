@@ -91,6 +91,13 @@ public final class PacketDeliveryChecks implements ObjectiveChecks {
         return method.equals(UDP) ? list.length - lostCount(list) : list.length + lostCount(list);
     }
 
+    /** Shows the packets {0, 1, 0}, the example in the starter comment: 2 of 3 arrive by UDP. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int[] lost = {0, 1, 0};
+        return new Case("the packets " + Values.list(lost), Plot.of(1, 1), Call.method("udpArrived", Call.of(lost)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("udp-right", "Wrong UDP count", (state, result) -> judge(state, result, UDP)),

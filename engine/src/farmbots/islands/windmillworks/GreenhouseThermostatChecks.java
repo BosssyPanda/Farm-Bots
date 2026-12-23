@@ -149,6 +149,15 @@ public final class GreenhouseThermostatChecks implements ObjectiveChecks {
         return rows;
     }
 
+    /** Shows the example of the task: at 20 degrees with the heater on (last mode 1), the heater stays on: 1. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int temperature = 20;
+        int lastMode = HEATER;
+        return new Case("the temperature " + temperature + " and last mode " + lastMode, Plot.of(1, 1),
+                Call.method(MODE, Call.of(temperature), Call.of(lastMode)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("mode-right", "Wrong mode", GreenhouseThermostatChecks::modeRight),

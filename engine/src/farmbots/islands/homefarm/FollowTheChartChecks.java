@@ -98,6 +98,15 @@ public final class FollowTheChartChecks implements ObjectiveChecks {
         return minutes(kase.call().args().get(0).intValue());
     }
 
+    /**
+     * The call the board shows: minutes(20), where the chart adds 12 once and 7 four times, so it outputs 5.
+     */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int moisture = 20;
+        return new Case("moisture " + moisture, Plot.of(1, 1), Call.method(MINUTES, Call.of(moisture)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("minutes-right", "Wrong minutes", FollowTheChartChecks::minutesRight));

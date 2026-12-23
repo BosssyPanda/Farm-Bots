@@ -77,7 +77,7 @@ export async function islandSql(islandId: IslandId): Promise<IslandSql> {
       starter,
       ib: { primary: c.ib.primary as IbCode, secondary: c.ib.secondary as IbCode[], subskills: [...c.ib.subskills] },
       wrapper: "none",
-      visibleCall: null,
+      visibleCall: null, startField: null,
     });
   }
   return { lessons, challenges };

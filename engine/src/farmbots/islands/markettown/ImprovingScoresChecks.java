@@ -120,6 +120,13 @@ public final class ImprovingScoresChecks implements ObjectiveChecks {
         return null;
     }
 
+    /** The shown scores: they never drop (one equal pair), so improved is true and the start code's false is wrong. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int[] scores = {50, 60, 60, 75};
+        return new Case("the scores " + Values.list(scores), Plot.of(scores.length, 1), Call.method(IMPROVED, Call.of(scores)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("improvement-spotted", "Wrong answer", ImprovingScoresChecks::improvementSpotted),

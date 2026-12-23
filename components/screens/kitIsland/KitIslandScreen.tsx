@@ -461,7 +461,7 @@ export function KitIslandScreen({ island, challenges, challengeParam, kitKind, o
   // A pass keeps the fold it had while running through the celebration, and while its card is open.
   const fold = useClipboardFold({ busy: model.run.kind === "running" || model.results !== null, root });
   useClipboardInsets(root, fold.folded);
-  usePublishFieldView(objective.id);
+  usePublishFieldView(objective.id, objective.startField);
   const card = useExplainCard(conceptOf(objective));
   const own = useExplainCard(objective.id);
   const [cardFor, setCardFor] = useState<string | null>(null);

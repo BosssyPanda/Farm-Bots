@@ -23,6 +23,7 @@ import { keyPlanStep, keysFrom, writeKeyLocks } from "./keys.mjs";
 import { CONTENT_PASS, contentPass, loadContent } from "./lib.mjs";
 import { selectBrowserSteps, selectSteps } from "./lint.mjs";
 import { sqlIslands, sqlVerify, writeKeys } from "./sql.mjs";
+import { writeStartFields } from "./start-fields.mjs";
 import { buildPlan, parseArgs, prepareTool, renderProblem, runTool, selectObjectives, toolFailure, writePlan } from "./tool.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -119,6 +120,8 @@ export async function verify({ root = ROOT, objectives = [], islands = [], pass 
   const mismatches = compareVerdicts(verdicts(first), verdicts(second));
   if (mismatches.length === 0) log(`${NAME}: ${plural(verdicts(first).length, "verdict")} match between 2 JVMs`);
   mismatches.forEach(report);
+  // What stands on the field of each challenge's shown test, for the screens (scripts/content/start-fields.mjs).
+  for (const rel of writeStartFields(root, content, first.records)) log(`${NAME}: wrote ${rel}`);
   if (browser.length > 0) {
     // The answer keys (U3 and U4, engine half): each browser step's programs once, then step-keys.lock.json per island.
     const keysRun = await runTool(tool, "keys", planFile, { onRecord });

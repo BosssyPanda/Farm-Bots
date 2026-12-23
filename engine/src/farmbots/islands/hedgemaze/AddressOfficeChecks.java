@@ -157,6 +157,14 @@ public final class AddressOfficeChecks implements ObjectiveChecks {
         return port(args.get(0).intArray(), args.get(1).intValue());
     }
 
+    /** Shows the address 172.20, the example in the starter comment: a private one. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int first = 172;
+        int second = 20;
+        return new Case("the address " + first + "." + second, Plot.of(1, 1), Call.method("isPrivate", Call.of(first), Call.of(second)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(

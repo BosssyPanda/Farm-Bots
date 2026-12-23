@@ -122,6 +122,15 @@ public final class CrateCarouselChecks implements ObjectiveChecks {
         return out;
     }
 
+    /** The shown test is the example of the task text: three crates inserted, the ring read forward and then backward. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int[] ops = {INSERT, INSERT, INSERT};
+        int[] args = {4, 6, 9};
+        return new Case("the operations " + Values.list(ops) + " (1 insert, 2 remove, 3 step) with the numbers "
+                + Values.list(args), Plot.of(1, 1), Call.method(RUN, Call.of(ops), Call.of(args)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("ring-right", "Wrong ring", CrateCarouselChecks::ringRight));

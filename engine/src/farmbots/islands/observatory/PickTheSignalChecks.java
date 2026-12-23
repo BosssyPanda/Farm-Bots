@@ -188,6 +188,15 @@ public final class PickTheSignalChecks implements ObjectiveChecks {
         return null;
     }
 
+    /** The briefing's example: the one column {1, 2, 3} against the harvests {2, 4, 6}; score is 3 * 28 - 6 * 12 = 12. */
+    @Override
+    public Case makeVisibleCase(CaseRng rng, int index) {
+        int[][] rows = {{1}, {2}, {3}};
+        int[] harvest = {2, 4, 6};
+        return new Case("the table " + Values.grid(rows) + ", the harvests " + Values.list(harvest) + " and column 0", Plot.of(1, 1),
+                Call.method(SCORE, Call.of(rows), Call.of(harvest), Call.of(0)));
+    }
+
     @Override
     public List<Check> checks() {
         return List.of(new Check("score-right", "Wrong score", PickTheSignalChecks::scoreRight),

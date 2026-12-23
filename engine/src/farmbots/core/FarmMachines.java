@@ -255,7 +255,7 @@ final class FarmMachines {
         public boolean atEnd() {
             try {
                 budget.step(ApiMethod.CART_AT_END);
-                return doneRow == drone.row();
+                return doneRow == drone.row() && drone.column() == world.columns() - 1;
             } catch (StackOverflowError e) {
                 budget.torn = e;
                 throw e;

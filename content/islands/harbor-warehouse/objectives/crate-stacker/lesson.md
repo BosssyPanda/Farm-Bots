@@ -5,7 +5,7 @@ The crane works from a list of moves. A number from 1 to 99 is a crate with that
 - loaded: return the labels in the order they reached the boat. loaded({5, 8, 0, 3, 0, 0}) is {8, 3, 5}.
 - top: return the label on top of the stack after all the moves, or -1 when the stack is empty. top({5, 8, 0}) is 5.
 
-If no crate reaches the boat, loaded returns an empty array. The code you start with returns an empty array and -1 every time. Build a real stack.
+If no crate reaches the boat, loaded returns an empty array. The code you start with already pushes crates and gives top. It never lifts a crate onto the boat, so loaded returns an empty array. Write the pop in loaded.
 
 ## Lesson: Stacks: last in, first out (B2.2.3)
 

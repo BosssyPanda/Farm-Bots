@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { useState, type ReactElement } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { EDITOR_COPY } from "@/lib/editor/copy";
@@ -241,6 +241,31 @@ describe("KitEditor: Monaco in the clipboard, loaded when the player reaches for
     expect(typeAhead()).toHaveAttribute("autocorrect", "off");
     expect(typeAhead()).toHaveAttribute("autocapitalize", "off");
     expect(loader.init).not.toHaveBeenCalled();
+  });
+
+  it("keeps the suggestion list on after the screen's own updates, and off where the screen gives no words", async () => {
+    const words = { suggest: null };
+    const { rerenderWith } = renderEditor(words);
+    await reachForTheCode();
+    const on = { other: true, comments: false, strings: false };
+    await waitFor(() => expect(fake.editors[0].options.quickSuggestions).toEqual(on));
+    rerenderWith({ ...words, readOnly: true });
+    expect(fake.editors[0].options.quickSuggestions).toEqual(on);
+    expect(fake.editors[0].options.suggestOnTriggerCharacters).toBe(true);
+    cleanup();
+    fake.editors.length = 0;
+    renderEditor();
+    await reachForTheCode();
+    expect(fake.editors[0].options.quickSuggestions).toBe(false);
+  });
+
+  it("hangs the suggestion list on the page itself, not in the clipboard, which moves everything fixed inside it", async () => {
+    const { container } = renderEditor({ suggest: null });
+    await reachForTheCode();
+    const layer = fake.editors[0].options.overflowWidgetsDomNode as HTMLElement;
+    expect(layer.parentElement).toBe(document.body);
+    expect(container.contains(layer)).toBe(false);
+    expect(layer.classList.contains("monaco-editor")).toBe(true);
   });
 
   it("takes every key typed before Monaco is ready, then moves the text and the selection into the editor, focus included", async () => {

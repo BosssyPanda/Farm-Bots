@@ -18,6 +18,8 @@ export interface LoadingShot {
   readonly island: string;
   readonly bossy: string;
   readonly ids: string;
+  readonly bossyBig: string;
+  readonly clouds: string;
   readonly meta: unknown;
 }
 
@@ -128,6 +130,46 @@ export function installShotHand(gl: WebGLRenderer, camera: PerspectiveCamera, ge
       const bossyWhite = grab(0xffffff);
       const island = matte(islandBlack, islandWhite, groundBlack, groundWhite);
       const bossy = matte(bossyBlack, bossyWhite, groundBlack, groundWhite);
+      // The sky's own colours at this pose (the dome alone, down the middle of the picture), and its cloud blocks alone as a picture.
+      const skyKids = sky === undefined || sky === null ? [] : [...sky.children];
+      const skyWas = new Map(skyKids.map((k) => [k, k.visible]));
+      const only = (keep: (o: Object3D) => boolean): void => {
+        for (const kid of skyKids) kid.visible = keep(kid);
+      };
+      show(false, false, true);
+      only((o) => ((o as { material?: { side?: number } }).material?.side ?? 0) === 1);
+      const domeFrame = grab(0x000000);
+      const column = (fraction: number): string => {
+        const y = Math.min(domeFrame.height - 1, Math.max(0, Math.round(fraction * domeFrame.height)));
+        const i = (y * domeFrame.width + Math.round(domeFrame.width / 2)) * 4;
+        return `rgb(${domeFrame.data[i]},${domeFrame.data[i + 1]},${domeFrame.data[i + 2]})`;
+      };
+      const skyColours = [column(0.03), column(0.5), column(0.97)];
+      only((o) => (o as { isInstancedMesh?: boolean }).isInstancedMesh === true);
+      const cloudsBlack = grab(0x000000);
+      const cloudsWhite = grab(0xffffff);
+      const clouds = matte(cloudsBlack, cloudsWhite, groundBlack, groundWhite);
+      for (const [kid, was] of skyWas) kid.visible = was;
+      // Bossy again, 3.5 times as big (the camera looks at a part of the picture), for the page where he stands large.
+      const zoom = 3.5;
+      const feet = runtime.world.bossy.position.clone().project(camera);
+      const cw0 = gl.domElement.width;
+      const ch0 = gl.domElement.height;
+      const vw = cw0 / zoom;
+      const vh = ch0 / zoom;
+      const cx = ((feet.x + 1) / 2) * cw0;
+      const cy = ((1 - feet.y) / 2) * ch0 - vh * 0.2;
+      camera.setViewOffset(cw0, ch0, cx - vw / 2, cy - vh / 2, vw, vh);
+      camera.updateProjectionMatrix();
+      show(false, false, false);
+      const groundBlackZ = grab(0x000000);
+      const groundWhiteZ = grab(0xffffff);
+      show(false, true, false);
+      const bigBlack = grab(0x000000);
+      const bigWhite = grab(0xffffff);
+      const bossyBig = matte(bigBlack, bigWhite, groundBlackZ, groundWhiteZ);
+      camera.clearViewOffset();
+      camera.updateProjectionMatrix();
       // The groups: world-space cells of the island, as many as fit in 250 values.
       show(true, false, false);
       const box = new Box3();
@@ -189,11 +231,15 @@ export function installShotHand(gl: WebGLRenderer, camera: PerspectiveCamera, ge
         height,
         island: pngOf(island),
         bossy: pngOf(bossy),
+        bossyBig: pngOf(bossyBig),
+        clouds: pngOf(clouds),
         ids: pngOf(ids),
         meta: {
           width,
           height,
           groups: keys.length,
+          sky: skyColours,
+          zoom,
           bossyFeet: [Math.round(((stand.x + 1) / 2) * width), Math.round(((1 - stand.y) / 2) * height)],
           orbit: loadingOrbit(runtime),
           box: { min: box.min.toArray(), max: box.max.toArray(), scale },

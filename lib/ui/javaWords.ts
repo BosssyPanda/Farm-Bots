@@ -16,7 +16,7 @@ import observatory from "./cards/observatory.json";
 import windmill from "./cards/windmill-works.json";
 import { catalogRegistry } from "@/lib/game/catalogRegistry";
 import type { Save } from "@/lib/save/types";
-import { catalogIslandOrder } from "./catalog";
+import { ISLAND_IDS } from "@/components/world/islands/registry";
 
 export type WordGroup = "bossy" | "values" | "operators" | "text" | "decisions" | "loops" | "methods" | "lists" | "classes" | "databases" | "tables";
 
@@ -71,7 +71,7 @@ const ALL_CARDS: ReadonlyArray<Card> = ISLAND_FILES.flatMap(([island, file]) => 
  */
 function teachingOrder(): ReadonlyArray<Card> {
   const out: Card[] = [];
-  for (const island of catalogIslandOrder()) {
+  for (const island of ISLAND_IDS) {
     const own = ALL_CARDS.filter((card) => card.island === island);
     const walk = catalogRegistry.gateConceptsOf.get(island) ?? [];
     const seen = new Set<string>();

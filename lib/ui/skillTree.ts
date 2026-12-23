@@ -10,7 +10,7 @@ import type { IbCode, IslandId } from "@/fixtures/engine/first-pass/types";
 import { catalogRegistry } from "@/lib/game/catalogRegistry";
 import { gateCount, gateRequired, gatesPassed, isIslandOpen } from "@/lib/game/islands";
 import type { ConceptRegistry, Save } from "@/lib/ui/runTypes";
-import { catalogIslandOrder } from "./catalog";
+import { ISLAND_IDS } from "@/components/world/islands/registry";
 import { conceptStatus } from "./saveProgress";
 import titlesJson from "./skillTitles.json";
 
@@ -71,7 +71,7 @@ export function closedWords(prevName: string, required: number, count: number, p
  * claims no progress until the save is read.
  */
 export function skillState(save: Save | null, registry: ConceptRegistry | null, islands: readonly SkillIslandFacts[]): SkillState {
-  const order = catalogIslandOrder();
+  const order = ISLAND_IDS;
   const facts = new Map(islands.map((island) => [island.id, island]));
   const branches: SkillBranch[] = order.map((id, index) => {
     const name = facts.get(id)?.name ?? id;

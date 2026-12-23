@@ -11,7 +11,7 @@
  */
 import type { IbCode, IslandId } from "@/fixtures/engine/first-pass/types";
 import type { ConceptRegistry, Save } from "@/lib/ui/runTypes";
-import { catalogIslandOrder } from "./catalog";
+import { ISLAND_IDS } from "@/components/world/islands/registry";
 import { islandConceptCodes } from "./concepts";
 
 export const CONCEPT_STATUSES = ["not-started", "in-progress", "done", "mastered"] as const;
@@ -53,7 +53,7 @@ export function suggestedIsland(save: Save, registry: ConceptRegistry, islands: 
 
 /** The catalog's islands in unlock order, each with its concepts. */
 export function catalogIslands(): readonly IslandConcepts[] {
-  return catalogIslandOrder().map((id) => ({ id, codes: islandConceptCodes(id) }));
+  return ISLAND_IDS.map((id) => ({ id, codes: islandConceptCodes(id) }));
 }
 
 function conceptsOf(registry: ConceptRegistry, objectiveId: string): readonly string[] {

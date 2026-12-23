@@ -1,6 +1,7 @@
 package farmbots.core;
 
 import java.util.concurrent.locks.LockSupport;
+import java.util.function.LongSupplier;
 
 /**
  * The run's deadline keeper (blueprint D2), on its own daemon thread. At the deadline it runs
@@ -13,9 +14,17 @@ import java.util.concurrent.locks.LockSupport;
  * "the moment the watchdog thread reads the clock after arm() + a window", so time spent before that
  * moment (JVM start, compiles) cannot use up the player's time. The thread reads the clock, not the
  * caller, so a caller on a busy machine pays nothing for it.
+ *
+ * <p>A start may also name what is left ({@link #start(Clock, long, long, LongSupplier, Runnable, Runnable)}): asked at the
+ * deadline, it moves the deadline by that many nanoseconds, so a program the machine let wait gets its time.
  */
 public final class Watchdog {
+    private static final LongSupplier NOTHING_LEFT = () -> 0;
+    /** The shortest move of a deadline, so a program that gets no processor time costs no busy waiting. */
+    private static final long SHORTEST_MOVE_NANOS = 1_000_000;
+
     private final Clock clock;
+    private final LongSupplier left;
     private final Runnable onExpire;
     private final Runnable onGrace;
     private final Thread thread;
@@ -29,8 +38,9 @@ public final class Watchdog {
     private long expireAt;
     private long graceAt;
 
-    private Watchdog(Clock clock, Runnable onExpire, Runnable onGrace) {
+    private Watchdog(Clock clock, LongSupplier left, Runnable onExpire, Runnable onGrace) {
         this.clock = clock;
+        this.left = left;
         this.onExpire = onExpire;
         this.onGrace = onGrace;
         this.thread = new Thread(this::watch, "farmbots-watchdog");
@@ -40,10 +50,15 @@ public final class Watchdog {
 
     /** Starts watching; times are clock.nanoTime() values. */
     public static Watchdog start(Clock clock, long expireAtNanos, long graceAtNanos, Runnable onExpire, Runnable onGrace) {
+        return start(clock, expireAtNanos, graceAtNanos, NOTHING_LEFT, onExpire, onGrace);
+    }
+
+    /** As above, but at the deadline {@code left} says how many nanoseconds are still to go: the deadline and the grace time move by them; 0 or less: it is over. */
+    public static Watchdog start(Clock clock, long expireAtNanos, long graceAtNanos, LongSupplier left, Runnable onExpire, Runnable onGrace) {
         if (graceAtNanos - expireAtNanos < 0) {
             throw new IllegalArgumentException("the grace time must not come before the deadline");
         }
-        Watchdog watchdog = new Watchdog(clock, onExpire, onGrace);
+        Watchdog watchdog = new Watchdog(clock, left, onExpire, onGrace);
         watchdog.expireAt = expireAtNanos;
         watchdog.graceAt = graceAtNanos;
         watchdog.fixed = true;
@@ -54,7 +69,7 @@ public final class Watchdog {
 
     /** Starts a watchdog that does nothing until {@link #arm} is called (or cancel()). */
     public static Watchdog startUnarmed(Clock clock, Runnable onExpire, Runnable onGrace) {
-        Watchdog watchdog = new Watchdog(clock, onExpire, onGrace);
+        Watchdog watchdog = new Watchdog(clock, NOTHING_LEFT, onExpire, onGrace);
         watchdog.thread.start();
         return watchdog;
     }
@@ -113,6 +128,13 @@ public final class Watchdog {
                 }
             }
             if (!expired && now - expireAt >= 0) {
+                long more = left.getAsLong();
+                if (more > 0) {
+                    long moved = now + Math.max(more, SHORTEST_MOVE_NANOS);
+                    graceAt += moved - expireAt;
+                    expireAt = moved;
+                    continue;
+                }
                 expired = true;
                 onExpire.run();
                 continue;

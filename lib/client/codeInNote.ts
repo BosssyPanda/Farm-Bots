@@ -30,12 +30,22 @@ function typedInto(row: string, given: readonly string[]): string {
   return rest;
 }
 
-/** The 1-based line on which the player's code stands behind a note sign; null for none. The task's own notes do not count. */
+/** The 1-based line on which the player's code stands behind a note sign; null for none. The task's own notes do not count, nor code that also stands on a line of its own. */
 export function codeInNote(now: string, start: string, { sign, code }: NoteRule): number | null {
-  const given = start.split("\n").map((row) => row.trim()).filter((row) => row.startsWith(sign));
-  const at = now.split("\n").findIndex((line) => {
-    const row = line.trim();
-    return row.startsWith(sign) && !given.includes(row) && code.test(typedInto(row, given));
+  const trimmed = (text: string): string[] => text.split("\n").map((row) => row.trim());
+  const given = trimmed(start);
+  const rows = trimmed(now);
+  // The lines the player added: each line of the task counts once.
+  const left = [...given];
+  const added = rows.filter((row) => {
+    const same = left.indexOf(row);
+    if (same >= 0) left.splice(same, 1);
+    return same < 0;
+  });
+  const at = rows.findIndex((row) => {
+    if (!row.startsWith(sign) || given.includes(row)) return false;
+    const typed = typedInto(row, given);
+    return code.test(typed) && !added.includes(typed.trim());
   });
   return at < 0 ? null : at + 1;
 }

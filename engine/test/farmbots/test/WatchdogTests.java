@@ -48,6 +48,19 @@ final class WatchdogTests {
             equal(0, actions.get(), "actions");
         });
 
+        kit.test("watchdog: at the deadline it asks what is left; the deadline moves by that much until nothing is", () -> {
+            long start = System.nanoTime();
+            AtomicInteger asked = new AtomicInteger();
+            AtomicLong expiredAt = new AtomicLong();
+            CountDownLatch grace = new CountDownLatch(1);
+            Watchdog dog = Watchdog.start(Clock.SYSTEM, start + 20 * MILLI, start + 30 * MILLI, () -> asked.incrementAndGet() < 3 ? 40 * MILLI : 0,
+                    () -> expiredAt.set(System.nanoTime()), grace::countDown);
+            check(grace.await(5, TimeUnit.SECONDS), "the grace action ran");
+            check(dog.awaitDone(1_000), "the watchdog thread ended");
+            equal(3, asked.get(), "asked at each deadline");
+            check(expiredAt.get() - start >= 100 * MILLI, "expired after 20 + 40 + 40 ms");
+        });
+
         kit.test("watchdog: follows the injected clock, not the wall clock", () -> {
             AtomicLong now = new AtomicLong(0);
             CountDownLatch expired = new CountDownLatch(1);

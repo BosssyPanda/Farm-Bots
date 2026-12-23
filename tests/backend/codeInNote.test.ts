@@ -31,6 +31,16 @@ describe("code behind a note sign", () => {
     }
   });
 
+  it("is not said again once the same code also stands on a line of its own", () => {
+    const inNote = START.replace("(3, 0).", "(3, 0). drone.plant(Crop.WHEAT);");
+    expect(codeInNote(inNote, START, JAVA_NOTE)).toBe(1);
+    expect(codeInNote(`${inNote}drone.plant(Crop.WHEAT);\n`, START, JAVA_NOTE)).toBeNull();
+    // A line the task handed over does not count as the player's.
+    const moved = START.replace("(3, 0).", "(3, 0). drone.moveEast();");
+    expect(codeInNote(moved, START, JAVA_NOTE)).toBe(1);
+    expect(codeInNote(`${moved}drone.moveEast();\n`, START, JAVA_NOTE)).toBeNull();
+  });
+
   it("works for a query behind --", () => {
     const notes = "-- Show the name of every patch with more than 10 acres.\n-- Use 3 lines: SELECT, FROM and WHERE.\n";
     expect(codeInNote(notes, notes, SQL_NOTE)).toBeNull();

@@ -17,7 +17,7 @@ import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { drawVariantSeeds, generateDatabase, guardStatement, handleRequest, openDatabase, parseTable, runText, skeleton, snapshotState, splitStatements } from "../../lib/runtimes/sql/core.mjs";
-import { CONCEPT_WALKS, HINTS_BY_KIND, MAX_GOAL_WORDS, MAX_HINT_WORDS, MAX_TITLE_CHARS, kindOfKey } from "./steps.mjs";
+import { CONCEPT_WALKS, PRACTICE_KEYS, HINTS_BY_KIND, MAX_GOAL_WORDS, MAX_HINT_WORDS, MAX_TITLE_CHARS, kindOfKey } from "./steps.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 export const SQL_FOLDER = "sql";
@@ -91,9 +91,11 @@ export function loadSql(root, island) {
     const concept = readJson(join(dir, "concept.json"), rel(name, "concept.json"), errors);
     if (concept === null) continue;
     const own = existsSync(join(dir, "database.json")) ? readJson(join(dir, "database.json"), rel(name, "database.json"), errors) : null;
-    const loaded = { code: concept.code, walk: concept.steps, dir: name, steps: [], challenge: null, database: own };
+    const loaded = { code: concept.code, walk: concept.steps, practice: concept.practice ?? [], dir: name, steps: [], challenge: null, database: own };
     if (concept.code !== name) errors.push(`${rel(name, "concept.json")}: code ${concept.code} does not match the folder ${name}`);
-    for (const kind of Array.isArray(concept.steps) ? concept.steps : []) {
+    // The practice questions load like the walk's steps and carry `practice: true`: they are never part of the lesson (gen leaves them out of it).
+    const listed = [...(Array.isArray(concept.steps) ? concept.steps : []).map((kind) => [kind, false]), ...(Array.isArray(concept.practice) ? concept.practice : []).map((kind) => [kind, true])];
+    for (const [kind, practice] of listed) {
       const stepDir = join(dir, "steps", kind);
       const where = rel(name, "steps", kind);
       const step = readJson(join(stepDir, "step.json"), `${where}/step.json`, errors);
@@ -102,7 +104,7 @@ export function loadSql(root, island) {
       for (const file of ["query.sql", "scaffold.sql", "reference.sql"]) {
         if (existsSync(join(stepDir, file))) files[file] = readFileSync(join(stepDir, file), "utf8");
       }
-      loaded.steps.push({ ...step, key: kind, where, files });
+      loaded.steps.push({ ...step, key: kind, where, files, ...(practice ? { practice: true } : {}) });
     }
     const cDir = join(dir, "challenge");
     if (existsSync(cDir)) {
@@ -258,6 +260,7 @@ export function sqlLintProblems(root, island) {
     if (!CODE.test(concept.code ?? "")) out.push(`${concept.dir}: concept code ${concept.code} is not an IB code`);
     if (concept.database !== null) out.push(...databaseProblems(concept.database, `${concept.dir}/database.json`));
     const model = tableModel(concept.database ?? content.database);
+    if (concept.practice.length > 0 && JSON.stringify(concept.practice) !== JSON.stringify(PRACTICE_KEYS)) out.push(`${concept.code}: practice must be ${JSON.stringify(PRACTICE_KEYS)} (a new Predict, then a new Fill; they are not part of the lesson)`);
     if (!CONCEPT_WALKS.some((walk) => JSON.stringify(walk) === JSON.stringify(concept.walk))) out.push(`${concept.code}: steps is not one of the walks (the 3 walks, each with or without watch-2 right before fill)`);
     const seen = new Set();
     for (const step of concept.steps) {
@@ -694,6 +697,21 @@ function sortKeys(v) {
 // content:gen
 // ---------------------------------------------------------------------------------------------------
 
+/** One SQL step as the browser loads it (lesson or practice), with its answer key. */
+function sqlStepBody(s, keys) {
+  const f = s.files;
+  const base = { id: s.id, kind: s.kind, title: s.title, goal: s.goal, mode: modeOf(s), diagram: s.diagram ?? null };
+  const key = keys?.steps?.[s.id] ?? null;
+  switch (s.kind) {
+    case "watch": return { ...base, query: f["query.sql"].trimEnd(), beats: s.beats, rows: key?.rows ?? null, changes: key?.changes ?? null };
+    case "predict": return { ...base, query: f["query.sql"].trimEnd(), question: s.question, answer: key?.answer ?? null };
+    case "fill": return { ...base, query: f["query.sql"].trimEnd(), blanks: s.blanks, orderBy: s.orderBy, reference: fillWith(f["query.sql"], s.blanks.map((b) => b.accepted[0])).trimEnd() };
+    case "tweak": { const e = parseEdit(f["scaffold.sql"]); return { ...base, scaffold: e.text.trimEnd(), edit: { start: e.start, end: e.end }, reference: parseEdit(f["reference.sql"]).text.trimEnd(), hints: s.hints, orderBy: s.orderBy }; }
+    case "fix": return { ...base, scaffold: f["scaffold.sql"].trimEnd(), reference: f["reference.sql"].trimEnd(), symptom: s.symptom, bugLines: s.bugLines, hints: s.hints, orderBy: s.orderBy };
+    default: return { ...base, scaffold: f["scaffold.sql"].trimEnd(), reference: f["reference.sql"].trimEnd(), hints: s.hints, orderBy: s.orderBy };
+  }
+}
+
 /** The file the browser loads for one island's SQL, as text (stable bytes), or null when the island has no SQL. */
 export function renderSqlGenerated(root, island) {
   const content = loadSql(root, island);
@@ -703,19 +721,7 @@ export function renderSqlGenerated(root, island) {
     code: concept.code,
     walk: concept.walk,
     database: concept.database,
-    steps: concept.steps.map((s) => {
-      const f = s.files;
-      const base = { id: s.id, kind: s.kind, title: s.title, goal: s.goal, mode: modeOf(s), diagram: s.diagram ?? null };
-      const key = keys?.steps?.[s.id] ?? null;
-      switch (s.kind) {
-        case "watch": return { ...base, query: f["query.sql"].trimEnd(), beats: s.beats, rows: key?.rows ?? null, changes: key?.changes ?? null };
-        case "predict": return { ...base, query: f["query.sql"].trimEnd(), question: s.question, answer: key?.answer ?? null };
-        case "fill": return { ...base, query: f["query.sql"].trimEnd(), blanks: s.blanks, orderBy: s.orderBy, reference: fillWith(f["query.sql"], s.blanks.map((b) => b.accepted[0])).trimEnd() };
-        case "tweak": { const e = parseEdit(f["scaffold.sql"]); return { ...base, scaffold: e.text.trimEnd(), edit: { start: e.start, end: e.end }, reference: parseEdit(f["reference.sql"]).text.trimEnd(), hints: s.hints, orderBy: s.orderBy }; }
-        case "fix": return { ...base, scaffold: f["scaffold.sql"].trimEnd(), reference: f["reference.sql"].trimEnd(), symptom: s.symptom, bugLines: s.bugLines, hints: s.hints, orderBy: s.orderBy };
-        default: return { ...base, scaffold: f["scaffold.sql"].trimEnd(), reference: f["reference.sql"].trimEnd(), hints: s.hints, orderBy: s.orderBy };
-      }
-    }),
+    steps: concept.steps.filter((s) => s.practice !== true).map((s) => sqlStepBody(s, keys)),
     challenge: concept.challenge === null ? null : {
       id: concept.challenge.id, title: concept.challenge.title, goal: concept.challenge.goal, ib: concept.challenge.ib,
       mode: modeOf(concept.challenge), diagram: concept.challenge.diagram ?? null,
@@ -724,6 +730,25 @@ export function renderSqlGenerated(root, island) {
     },
   }));
   return `${JSON.stringify({ v: 1, island, database: content.database, concepts }, null, 2)}\n`;
+}
+
+/**
+ * The database practice questions of one island, loaded only when a practice starts (lib/content/practice/sql-<island>.generated.json), or
+ * null when it has none; and the index entries {<IB code>: {island, practice: [step ids]}} gen.mjs merges into the practice index.
+ */
+export function renderSqlPractice(root, island) {
+  const content = loadSql(root, island);
+  if (content.errors.length > 0) throw new Error(content.errors.map((e) => `content:gen: ${e}`).join("\n"));
+  const keys = readKeys(root, island);
+  const index = {};
+  const steps = [];
+  for (const concept of content.concepts) {
+    const own = concept.steps.filter((s) => s.practice === true);
+    if (own.length === 0) continue;
+    index[concept.code] = { island, practice: own.map((s) => s.id) };
+    steps.push(...own.map((s) => sqlStepBody(s, keys)));
+  }
+  return { index, text: steps.length === 0 ? null : `${JSON.stringify({ v: 1, island, steps }, null, 2)}\n` };
 }
 
 /**
@@ -738,7 +763,7 @@ export function renderSqlRegistry(root = ROOT) {
       island,
       concepts: content.concepts.map((concept) => ({
         code: concept.code,
-        steps: concept.steps.map((s) => ({ id: s.id })),
+        steps: concept.steps.filter((s) => s.practice !== true).map((s) => ({ id: s.id })),
         challenge: concept.challenge === null ? null : { id: concept.challenge.id, ib: { primary: concept.challenge.ib.primary, secondary: concept.challenge.ib.secondary ?? [] } },
       })),
     };

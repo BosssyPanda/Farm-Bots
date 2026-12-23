@@ -14,6 +14,7 @@ import { blockySceneOf } from "@/components/world/islands/blockyScenes";
 import type { PlotSize } from "@/lib/sim/types";
 import type { CameraRequest } from "@/lib/stores/cockpit";
 import type { SkyValues } from "@/lib/stores/sky";
+import { publishBossyScreen, useBossyScreen } from "@/lib/stores/bossyScreen";
 import { createBlockyEnv, type BlockyEnv } from "./blockyEnv";
 import { createCameraRequests, returnToField, returnToHero, type CameraRequests } from "./cameraRequests";
 import { hasLiveWork } from "./islandFrames";
@@ -107,6 +108,25 @@ function cropsSignCentre(): { x: number; y: number } | null {
   if (sign === null) return null;
   const box = sign.getBoundingClientRect();
   return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+}
+
+/** Bossy's head on the screen for the tags that point at him (lib/stores/bossyScreen.ts), only while one is wanted. */
+const BOSSY_HEAD_METRES = 1.6;
+let headScratch: { copy(v: unknown): { y: number; project(camera: unknown): { x: number; y: number; z: number } } } | null = null;
+function reportBossy(three: BlockyThree, ctx: HostContext): void {
+  const bossy = ctx.points.bossy as unknown as { clone(): typeof headScratch } | undefined;
+  if (bossy === undefined) return;
+  headScratch ??= bossy.clone();
+  if (headScratch === null) return;
+  const head = headScratch.copy(bossy);
+  head.y += BOSSY_HEAD_METRES;
+  const ndc = head.project(three.camera);
+  if (ndc.z > 1) {
+    publishBossyScreen(null);
+    return;
+  }
+  const box = three.gl.domElement.getBoundingClientRect();
+  publishBossyScreen({ x: box.left + ((ndc.x + 1) / 2) * box.width, y: box.top + ((1 - ndc.y) / 2) * box.height });
 }
 
 function hostContext(three: BlockyThree, tweens: Tweens, island: RigIsland | undefined, audio: WorldAudio): HostContext {
@@ -222,6 +242,7 @@ export function startBlockyRuntime(three: BlockyThree, scene: IslandScene, paylo
     looks.update(dt);
     smallWin.update(dt);
     rig.update(dt);
+    if (useBossyScreen.getState().wanted) reportBossy(three, ctx);
   };
   for (let i = 0; i < WARM_UP.ticks; i += 1) tick(WARM_UP.dt);
   time.frame = 0;

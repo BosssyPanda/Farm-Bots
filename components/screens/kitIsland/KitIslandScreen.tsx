@@ -51,8 +51,11 @@ import { handCardOn, markOwnCardShown, ownCardShown, type ExplainCard } from "@/
 import { useExplainCard } from "@/lib/ui/explainCardsContext";
 import { useAnswer } from "@/lib/ui/answersContext";
 import { ShowMeRow } from "./ShowMeRow";
+import { fixesStanding, useFixStore } from "@/lib/ui/kit/fixState";
+import { FixNote } from "@/components/screens/kit/FixNote";
 import { conceptOf } from "@/lib/ui/kit/lessonChoice";
 import { KIT_ISLAND_COPY } from "./copy";
+import { useLastRun, useStepByStep } from "@/components/screens/kit/stepper/useStepByStep";
 import { CELEBRATION_PLANK, markedLinesOf, plankOf, printoutOf, resultRows, statusOf } from "./kitProps";
 import { useClipboardInsets } from "./useClipboardInsets";
 import { usePublishFieldView } from "@/components/screens/useWorldInsets";
@@ -161,6 +164,14 @@ function useEditorFiles(objectiveId: string, opening: readonly PlayerFile[], mod
   const { diagnostics } = model;
   const choose = useCallback((next: string): void => setChosen({ document: objectiveId, name: next }), [objectiveId]);
   useErrorTab(files, markedFile, markedAt, diagnostics, choose);
+  // A repair in another file opens that file's tab, as an error does.
+  const repaired = useFixStore((state) => (state.shown !== null && state.shown.scope === objectiveId ? state.shown : null));
+  const [tabbedFor, setTabbedFor] = useState<unknown>(null);
+  if (tabbedFor !== repaired) {
+    setTabbedFor(repaired);
+    const first = repaired?.fixes[0];
+    if (first !== undefined) choose(first.file);
+  }
   const readOnly = file.readOnly === true;
   const onChange = useCallback((code: string): void => setEditorFile(objectiveId, name, code), [objectiveId, name]);
   return { files, file: { document: `${objectiveId}/${name}`, name, code: file.content, readOnly, onChange: readOnly ? NO_EDIT : onChange }, choose };
@@ -241,9 +252,11 @@ function useKitKeys(model: KitViewModel, run: KitRun, panels: Panels, fold: Clip
   );
 }
 
-function useClipboard(model: KitViewModel, editorFiles: EditorFiles, panels: Panels, fold: ClipboardFold, tag: string | null, over: CardOver | null, below: ReactNode): CodeClipboardProps {
+function useClipboard(model: KitViewModel, editorFiles: EditorFiles, panels: Panels, fold: ClipboardFold, tag: string | null, over: CardOver | null, below: ReactNode, stepSheet: CodeClipboardProps["sheet"]): CodeClipboardProps {
   const { file, files, choose } = editorFiles;
   const marked = markedLinesOf(model.markedLine, file.name);
+  const shownFix = useFixStore((state) => state.shown);
+  const fixMarks = fixesStanding(shownFix, file.document.split("/")[0], file.name, file.code);
   const printout = printoutOf(model.printout);
   const editor = (
     <KitEditor
@@ -254,9 +267,10 @@ function useClipboard(model: KitViewModel, editorFiles: EditorFiles, panels: Pan
       label={`${file.name} ${KIT_ISLAND_COPY.editorLabel}`}
       readOnly={file.readOnly}
       fontFamily={codeFontFamily}
-      fallback={<CodeLines code={file.code} marked={marked} hanging={false} />}
+      fallback={<CodeLines code={file.code} marked={marked} hanging={false} fixMarks={fixMarks} />}
       className={CODE_AREA_CLASS}
       markedLine={marked[0] ?? null}
+      fixMarks={fixMarks}
       documentKey={file.document}
     />
   );
@@ -266,7 +280,8 @@ function useClipboard(model: KitViewModel, editorFiles: EditorFiles, panels: Pan
     code: file.code,
     status: statusOf(model.run),
     markedLines: marked,
-    printout: printout === null ? null : { ...printout, expanded: panels.printoutOpen, onToggle: panels.togglePrintout },
+    // While Step by step is open its paper has the clipboard to itself: the printout strip waits (it comes back on close).
+    printout: printout === null || stepSheet !== null ? null : { ...printout, expanded: panels.printoutOpen, onToggle: panels.togglePrintout },
     folded: fold.folded,
     onFoldChange: fold.setByPlayer,
     editor,
@@ -275,7 +290,7 @@ function useClipboard(model: KitViewModel, editorFiles: EditorFiles, panels: Pan
     headNote: file.readOnly ? KIT_COPY.readOnly : null,
     below,
     fileTabs: files.length > 1 ? { tabs: tabsOf(files), active: file.name, onSelect: choose } : null,
-    sheet: over !== null && over.open ? { title: over.own !== null ? over.own.title : over.card.title, tabs: cardHasTabs(over.card.topic, over.taskId, over.own !== null), body: <ExplainCardBody key={over.taskId} card={over.card} own={over.own} onAllSteps={over.allSteps} taskId={over.taskId} /> } : null,
+    sheet: stepSheet ?? (over !== null && over.open ? { title: over.own !== null ? over.own.title : over.card.title, tabs: cardHasTabs(over.card.topic, over.taskId, over.own !== null), body: <ExplainCardBody key={over.taskId} card={over.card} own={over.own} onAllSteps={over.allSteps} taskId={over.taskId} /> } : null),
   };
 }
 
@@ -307,7 +322,8 @@ function screenProps({ model, run, panels, code, sky, muted, results, onNext, bo
     objective: { objective: ticket.sign, hints: ticket.hints, hintsOpen: ladder.open, onNextHint: ladder.next, hintOpen: panels.hintOpen, onHintToggle: panels.toggleHint, onLesson },
     level: model.level,
     coins: model.coins,
-    crops: model.cropsThisRun,
+    crops: model.run.kind === "running" ? (model.cropsThisRun ?? 0) : model.lifetimeCrops,
+    cropsMode: model.run.kind === "running" ? "run" : "all",
     sky,
     sound: { muted, onToggle: toggleMuted },
     code,
@@ -404,13 +420,22 @@ export function KitIslandScreen({ island, challenges, challengeParam, kitKind, o
     if (!result.ok) throw new Error(`Show me was refused for "${objective.id}": ${result.reason}`);
     for (const file of answer) setEditorFile(objective.id, file.name, file.content);
   };
-  const code = useClipboard(model, editorFiles, panels, fold, stampOf(kitKind), over, <ShowMeRow open={showMeOpen} onShow={showMe} />);
+  // Step by step (owner pick "On the clipboard", look 1): after a run, right or wrong, a button beside Run; its paper takes the clipboard's place.
+  // The button waits while a run is on or the pass is still celebrating; the open results paper does not stop it (it steps aside while Step by step is open).
+  const stepper = useStepByStep(useLastRun(objective.id), phase === "waiting" || phase === "replay" || model.run.kind === "running" || results.celebrating || cardOpen);
+  useEffect(() => {
+    if (stepper.open) setFolded(false);
+  }, [stepper.open, setFolded]);
+  const code = useClipboard(model, editorFiles, panels, fold, stampOf(kitKind), over, <><FixNote lines={run.fix.lines} ask={run.fix.ask} onPick={run.fix.pick} /><ShowMeRow open={showMeOpen} onShow={showMe} /></>, stepper.sheet);
   const sky = useSky(panels);
   const muted = useSettingsStore(selectMuted);
   const board = useBoard(objective);
   return (
     <div ref={root} data-kit-island={island.id}>
-      <KitScreen {...screenProps({ model, run, panels, code, sky, muted, results, onNext, board, ladder, onLesson: over !== null ? over.show : allSteps, over })} />
+      <KitScreen {...screenProps({ model, run, panels, code, sky, muted, results: stepper.open ? { ...results, open: false } : results, onNext, board, ladder, onLesson: over !== null ? over.show : allSteps, over })}>
+        {stepper.button}
+        {stepper.reads}
+      </KitScreen>
     </div>
   );
 }

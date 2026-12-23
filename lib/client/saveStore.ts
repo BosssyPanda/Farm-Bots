@@ -17,6 +17,8 @@
  */
 
 import { reconcile } from "@/lib/game/reconcile";
+import { dayKey } from "@/lib/game/clock";
+import { noteMisses } from "@/lib/game/practice";
 import type { ConceptRegistry } from "@/lib/game/registry";
 import {
   type KeyValueStore,
@@ -74,6 +76,8 @@ export interface SaveStoreOptions {
   readonly now: () => number;
   /** The content registry reconcile reads (lib/game/catalogRegistry.ts in the app). */
   readonly registry: ConceptRegistry;
+  /** Islands this copy keeps open whatever the progress (every copy that is not the public site); default none. */
+  readonly alwaysOpen?: ReadonlyArray<string>;
   /** A saveId for a fresh save; defaults to a random one. */
   readonly newId?: () => string;
   /** Receives every error the store catches (a throwing action, listener or storage call). Default: rethrow in a microtask. */
@@ -94,12 +98,13 @@ export function createSaveStore(options: SaveStoreOptions): SaveStore {
   let lastText: string | null = null;
 
   const { registry } = options;
+  const alwaysOpen = options.alwaysOpen ?? [];
   const loaded = loadSave(kv, now(), newId);
   let snapshot: SaveSnapshot;
   if (loaded.kind === "error") {
     snapshot = { save: null, oldSaveNotice: hasMigrationNotice(kv), corrupt: { error: loaded.error, backupKey: loaded.backupKey }, conflict: false, writeFailed: false };
   } else {
-    const reconciled = reconcile(loaded.save, registry, now());
+    const reconciled = reconcile(loaded.save, registry, now(), alwaysOpen);
     if ((loaded.kind === "loaded" && loaded.migratedFrom !== null) || reconciled !== loaded.save) {
       writeSave(kv, reconciled);
     }
@@ -143,7 +148,7 @@ export function createSaveStore(options: SaveStoreOptions): SaveStore {
       return "conflict";
     }
     lastText = stored;
-    const adopted = reconcile(parsed.value.save, registry, now());
+    const adopted = reconcile(parsed.value.save, registry, now(), alwaysOpen);
     if (adopted !== parsed.value.save && writeSave(kv, adopted).ok) {
       lastText = JSON.stringify(adopted);
     }
@@ -188,6 +193,8 @@ export function createSaveStore(options: SaveStoreOptions): SaveStore {
       if (next === before) {
         return { ok: true, changed: false, persisted: true, save: before };
       }
+      // Practice: a step that ended on its 2nd try or later (or with Show me) is put on the list of what comes back (lib/game/practice.ts).
+      next = noteMisses(before, next, registry, dayKey(now(), -new Date(now()).getTimezoneOffset()));
       const written = writeSave(kv, next);
       if (written.ok) {
         lastText = JSON.stringify(next);
@@ -207,7 +214,7 @@ export function createSaveStore(options: SaveStoreOptions): SaveStore {
       publish({ ...snapshot, oldSaveNotice: false });
     },
     importSave(preview) {
-      const incoming = reconcile(preview.incoming, registry, now());
+      const incoming = reconcile(preview.incoming, registry, now(), alwaysOpen);
       const committed = commitImport(kv, { ...preview, incoming });
       if (!committed.ok) {
         return { ok: false, error: committed.error };
@@ -224,8 +231,10 @@ export function createSaveStore(options: SaveStoreOptions): SaveStore {
       if (!replaced.ok) {
         return { ok: false, error: replaced.error };
       }
-      lastText = JSON.stringify(replaced.value);
-      publish({ ...snapshot, save: replaced.value, corrupt: null, conflict: false, writeFailed: false });
+      const fresh = reconcile(replaced.value, registry, now(), alwaysOpen);
+      if (fresh !== replaced.value) writeSave(kv, fresh);
+      lastText = JSON.stringify(fresh);
+      publish({ ...snapshot, save: fresh, corrupt: null, conflict: false, writeFailed: false });
       return { ok: true };
     },
   };

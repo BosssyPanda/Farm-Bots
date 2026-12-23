@@ -56,8 +56,9 @@ describe("the top bar's level, XP and coins come from the save (lib/client/saveR
     expect(model.level).toEqual({ level: MAX_LEVEL, xp: 5, xpForNext: 0 });
   });
 
-  it("still never invents lifetime crops", () => {
-    expect(buildKitViewModel(input(snapshotOf(saveWith(10, 3)))).lifetimeCrops).toBeNull();
+  it("takes the crop sign's all-time number from the save, and shows none before the save is read", () => {
+    expect(buildKitViewModel(input(snapshotOf(saveWith(10, 3)))).lifetimeCrops).toBe(0);
+    expect(buildKitViewModel(input(null)).lifetimeCrops).toBeNull();
   });
 });
 

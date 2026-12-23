@@ -227,6 +227,20 @@ export function programWith(source: string, region: StepRegion, part: string): s
   return `${source.slice(0, from)}${block}${source.slice(end)}`;
 }
 
+/**
+ * The player's part of a program that autocorrect repaired: programWith's inverse. A repair never adds or removes a line, so a block
+ * or a token is found where it stood.
+ */
+export function partFrom(source: string, region: StepRegion, program: string): string {
+  if (region.kind === "all") return program.replace(/\n+$/, "");
+  const lines = program.split("\n");
+  if (region.kind === "lines") return lines.slice(region.firstLine - 1, region.lastLine).join("\n");
+  const line = lines[region.line - 1];
+  const original = source.split("\n")[region.line - 1];
+  if (line === undefined || original === undefined) throw new RangeError(`the program has no line ${region.line}`);
+  return line.slice(region.column, line.length - (original.length - region.column - region.length));
+}
+
 /** A server-run step's own data, or null for a browser step. Anything the screen cannot use throws. */
 function serverPart(raw: RawStep): ServerPart | null {
   if (!SERVER_KINDS.includes(raw.kind)) return null;

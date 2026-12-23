@@ -8,7 +8,7 @@
  * the whole program through the kit's step session, and Bossy acts out the reply's case 0 on the island. Left out: the reward animation.
  */
 import { isIslandId } from "@/components/world/islands/registry";
-import { pausePlayback, playPlayback, usePlaybackStore } from "@/lib/stores/playback";
+import { pausePlayback, playPlayback, useCropsThisRun, usePlaybackStore } from "@/lib/stores/playback";
 import { beatMs, holdBeat, lastLitFrame, replayTaken, watchFallback } from "@/lib/ui/watchPace";
 import { clearRun, useSessionStore } from "@/lib/stores/session";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from "react";
@@ -20,6 +20,7 @@ import { FILL_RIGHT_LINE, KIT_COPY, blankLine, islandKicker, blanksNote, ibTag, 
 import { KitScreen } from "@/components/screens/kit/KitScreen";
 import { cardHasTabs, ExplainCardBody } from "@/components/screens/explain/ExplainCardBody";
 import { ExplainSheet } from "@/components/screens/explain/ExplainSheet";
+import { FixNote } from "@/components/screens/kit/FixNote";
 import { GreetingSheet } from "@/components/screens/explain/GreetingSheet";
 import { useSheetFocus } from "@/components/screens/explain/useSheetFocus";
 import type { IslandIntroState } from "@/components/screens/kitIsland/IslandIntro";
@@ -48,7 +49,14 @@ import { firstTypedNoteShown, tilePairNoteShown } from "@/lib/ui/lessonNotes";
 import { KIT_ISLAND_COPY } from "@/components/screens/kitIsland/copy";
 import { askedTilesOf, tileOfAnswer, type NamedTile } from "@/lib/ui/askedTiles";
 import { clearStepWin, fireStepWin, motionIsReduced } from "@/lib/stores/stepWin";
-import { checkFill, checkPredict, solvedOnTry, splitBlanks } from "./lessonCheck";
+import { PracticeClosing, PracticeOffer } from "@/components/screens/practice/PracticeSheets";
+import { PRACTICE_COPY } from "@/components/screens/practice/copy";
+import { markOffered, mayOfferToday } from "@/lib/game/practice";
+import { usePracticeStore } from "@/lib/stores/practice";
+import type { PracticeMode } from "@/lib/ui/practice/mode";
+import { usePracticeDue } from "@/lib/ui/practice/usePracticeDue";
+import { checkFill, checkPredict, repairFill, solvedOnTry, splitBlanks } from "./lessonCheck";
+import { askLine, fixLines, type Ask, type Fix } from "@/lib/client/fixNote";
 import { LessonCode, type BlankState } from "./LessonCode";
 import { LessonEdit } from "./LessonEdit";
 import { showOnceActedOut, useServerStep } from "./useServerStep";
@@ -70,6 +78,8 @@ export interface LessonStepScreenProps {
   readonly challengeTitle: string;
   /** The island's first greeting while it is up (it sits on the clipboard before the first step); null or omitted: none. */
   readonly intro?: IslandIntroState | null;
+  /** The step is a practice question (lib/ui/practice/mode.ts): no step XP, no place kept, the ticket and the plank say so. Omitted: a lesson. */
+  readonly practice?: PracticeMode | null;
 }
 
 interface Work {
@@ -88,6 +98,10 @@ interface Work {
   readonly beat: number;
   /** Watch: the island did not take the replay in time, so the lines light on the timer for this run. */
   readonly timed: boolean;
+  /** Fill: the small typos Bossy repaired on the last Check (shared form, `line` is the blank's number); empty when none. Cleared by the next key press. */
+  readonly fixes: readonly Fix[];
+  /** Fill: 2 words fit a typo about equally, Bossy asks; null when not. */
+  readonly ask: Ask | null;
 }
 
 /** The stage keys of the answer replays on this page, never reused. */
@@ -99,7 +113,7 @@ const keptWork = placeMemory<Work>();
 
 function fresh(step: LessonStep): Work {
   const count = step.blanks?.length ?? 0;
-  return { stepId: step.id, picked: null, struck: [], values: Array.from({ length: count }, () => ""), states: Array.from({ length: count }, (): BlankState => "open"), wrongChecks: 0, lines: [], solved: false, lit: 0, played: false, beat: -1, timed: false };
+  return { stepId: step.id, picked: null, struck: [], values: Array.from({ length: count }, () => ""), states: Array.from({ length: count }, (): BlankState => "open"), wrongChecks: 0, lines: [], solved: false, lit: 0, played: false, beat: -1, timed: false, fixes: [], ask: null };
 }
 
 /** What the step index needs of a lesson: its steps' ids in order (a Java lesson or a database one). */
@@ -167,19 +181,19 @@ function fileOfBlank(files: LessonStep["files"], index: number): string | null {
   return null;
 }
 
-export function LessonStepScreen({ island, lesson, stepParam, onChallenge, challengeTitle, cameFromChallenge = false, intro = null }: LessonStepScreenProps): ReactElement {
+export function LessonStepScreen({ island, lesson, stepParam, onChallenge, challengeTitle, cameFromChallenge = false, intro = null, practice = null }: LessonStepScreenProps): ReactElement {
   const getKit = useRunKitGetter();
   const [index, go] = useStepIndex(island.id, lesson, stepParam);
   const step = lesson.steps[index];
   if (step === undefined) throw new Error("the lesson has no step to show");
-  const last = index === lesson.steps.length - 1;
-  const [work, setWork] = useState<Work>(() => keptWork.get(step.id) ?? fresh(step));
+  const last = practice === null ? index === lesson.steps.length - 1 : practice.last;
+  const [work, setWork] = useState<Work>(() => (practice === null ? keptWork.get(step.id) : undefined) ?? fresh(step));
   // What the player typed and picked on a Predict or Fill step stays, so a move to Map, Settings or the Title screen and back finds it.
   useEffect(() => {
-    if (work.stepId === step.id && (step.kind === "predict" || step.kind === "fill")) keptWork.set(step.id, work);
-  }, [work, step.id, step.kind]);
+    if (practice === null && work.stepId === step.id && (step.kind === "predict" || step.kind === "fill")) keptWork.set(step.id, work);
+  }, [work, step.id, step.kind, practice]);
   const { id: stepId } = step;
-  useEffect(() => keepStepId(island.id, stepId), [island.id, stepId]);
+  useEffect(() => (practice === null ? keepStepId(island.id, stepId) : undefined), [island.id, stepId, practice]);
   const active = work.stepId === step.id ? work : fresh(step);
   if (work.stepId !== step.id) setWork(active);
   const [chosenTab, setChosenTab] = useState<{ readonly stepId: string; readonly name: string } | null>(null);
@@ -200,18 +214,30 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
   const [cardSeen, setCardSeen] = useState(() => card !== null && cardHandedOn(card.topic));
   const firstRecord = gate.kind === "ready" ? gate.save.steps.records[lesson.steps[0]?.id ?? ""] : undefined;
   const firstStepOpen = firstRecord === undefined || (!firstRecord.done && firstRecord.skipped === null);
-  const autoCard = card !== null && gate.kind !== "reading" && index === 0 && firstStepOpen && !cardSeen;
+  const autoCard = practice === null && card !== null && gate.kind !== "reading" && index === 0 && firstStepOpen && !cardSeen;
   // A step's own "New code" card (B2.3.2/tweak) opens by itself when the step opens, once per page load, while the step is not done.
   const stepCard = useExplainCard(step.id);
   const [, rerender] = useState(0);
   const stepCardGone = ownCardShown(step.id);
   const stepRecord = gate.kind === "ready" ? gate.save.steps.records[step.id] : undefined;
   const stepCardOpen = stepCard !== null && gate.kind === "ready" && !stepCardGone && (stepRecord === undefined || (!stepRecord.done && stepRecord.skipped === null));
-  const sheet: "greeting" | "card" | "own" | null = intro !== null ? "greeting" : stepCardOpen ? "own" : card !== null && (cardWanted || autoCard) ? "card" : null;
+  // After a finished lesson: the "Quick practice" card, once a day and only while questions are due (it comes after the lesson's own ending).
+  const [offering, setOffering] = useState(false);
+  const offered = usePracticeDue([lesson.concept]);
+  const startPractice = usePracticeStore((state) => state.start);
+  const closing = practice !== null && practice.closing;
+  const sheet: "greeting" | "card" | "own" | "offer" | "closing" | null = closing ? "closing" : offering ? "offer" : intro !== null ? "greeting" : practice === null && stepCardOpen ? "own" : card !== null && (cardWanted || autoCard) ? "card" : null;
   const suspended = sheet !== null;
   const server = step.server;
-  const serverStep = useServerStep(step, island.id, gate.kind === "ready");
+  const serverStep = useServerStep(step, island.id, gate.kind === "ready", practice !== null);
   const { run: runServer, solved: serverSolved } = serverStep;
+  // A practice question the server runs (the missed Tweak, Fix or Write): the first right run pays the card and moves the topic on.
+  const reported = useRef<string | null>(null);
+  useEffect(() => {
+    if (practice === null || server === null || !serverSolved || serverStep.answerShown || reported.current === step.id) return;
+    reported.current = step.id;
+    practice.onAnswered(serverStep.runs === 1);
+  }, [practice, server, serverSolved, serverStep.answerShown, serverStep.runs, step.id]);
   // A right Predict or Fill answer whose run has moves: Bossy acts the run out first, then RIGHT, the XP and the small win come together.
   const [answering, setAnswering] = useState<string | null>(null);
   const dropAnswer = useRef<() => void>(NOTHING);
@@ -222,6 +248,7 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
   const [signSave, setSignSave] = useState(liveSave);
   if (!pending && signSave !== liveSave) setSignSave(liveSave);
   const bar = topBar(pending ? signSave : liveSave);
+  const cropsThisRun = useCropsThisRun();
   // Leaving the step (Next, Back, Map, any screen) stops the acting-out and the small win: Bossy never stays in the air.
   useEffect(
     () => () => {
@@ -235,6 +262,13 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
   );
   // A compile error opens the tab of the file it is in.
   useErrorTab(step.files, null, null, serverStep.diagnostics, (name) => setChosenTab({ stepId: step.id, name }));
+  // A repair (or a question) sits in the file the player types in: open its tab, as an error opens its own.
+  const fixShown = serverStep.fix.lines.length > 0 || serverStep.fix.ask !== null;
+  const [tabbedFor, setTabbedFor] = useState(false);
+  if (tabbedFor !== fixShown) {
+    setTabbedFor(fixShown);
+    if (fixShown) setChosenTab({ stepId: step.id, name: step.fileName });
+  }
   // The short notes (founder sprint 2026-12-22): they wait while the save is read, and show until the player has done the thing once.
   const records = gate.kind === "ready" ? gate.save.steps.records : null;
   const tilePair = tilePairNoteShown(step, lesson.steps, records) ? KIT_COPY.tilePair : null;
@@ -316,6 +350,8 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
   /** Pays the step through the save store; the XP it paid (0 on a replay or with no save). */
   const complete = useCallback(
     (tries: number): number => {
+      // A practice question pays the card (6 XP) and moves its topic on; it never touches the step's own record.
+      if (practice !== null) return practice.onAnswered(tries === 1);
       let xp = 0;
       getKit().saveStore.update((save) => {
         const outcome = completeStep(save, { stepId: step.id, kind: step.kind, solvedOnTry: tries, answerShown: false }, Date.now(), -new Date().getTimezoneOffset());
@@ -325,11 +361,18 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
       });
       return xp;
     },
-    [getKit, step.id, step.kind],
+    [getKit, practice, step.id, step.kind],
   );
 
   const advance = useCallback((): void => {
+    if (practice !== null) return practice.onNext();
     if (last) {
+      // The lesson is over: the card of questions that wait comes first, once a day; the plank's Challenge follows from the card.
+      if (!offering && offered.cards.length > 0 && gate.kind === "ready" && mayOfferToday(gate.save, offered.today)) {
+        getKit().saveStore.update((save) => markOffered(save, offered.today));
+        setOffering(true);
+        return;
+      }
       getKit().saveStore.update((save) => {
         const result = setCurrentStep(save, null, Date.now());
         return result.ok ? result.value : save;
@@ -344,7 +387,7 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
       return result.ok ? result.value : save;
     });
     go(index + 1);
-  }, [getKit, go, index, last, lesson.steps, onChallenge]);
+  }, [gate, getKit, go, index, last, lesson.steps, offered, offering, onChallenge, practice, setOffering]);
 
   /**
    * A right Predict or Fill answer: the step is paid at once. Without moves to act out (or with motion turned down, or no island) RIGHT
@@ -404,7 +447,23 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
       return;
     }
     if (step.kind === "fill" && step.blanks !== null) {
-      const result = checkFill(step.blanks, active.values);
+      let result = checkFill(step.blanks, active.values);
+      if (!result.right) {
+        // A small typo (autocorrect): repaired in the blank, said in a line, and the answer then counts like any other.
+        const repair = repairFill(step.blanks, active.values, step.files.map((file) => file.code).join("\n"), step.fileName);
+        if (repair !== null && repair.ask !== null) {
+          // Asking is not a wrong try: nothing is counted, and the blank stays as typed.
+          patch({ ask: repair.ask, fixes: [], lines: [] });
+          return;
+        }
+        if (repair !== null) {
+          patch({ values: [...repair.values], fixes: repair.fixes, ask: null });
+          result = checkFill(step.blanks, repair.values);
+          const states = result.blanks.map((blank): BlankState => (blank.right ? "ok" : "bad"));
+          rightAnswer(solvedOnTry(active.wrongChecks), (xp) => patch({ solved: true, states, lines: [{ kind: "ok", text: FILL_RIGHT_LINE, xp }] }), null);
+          return;
+        }
+      }
       const states = result.blanks.map((blank): BlankState => (blank.right ? "ok" : "bad"));
       if (result.right) {
         rightAnswer(solvedOnTry(active.wrongChecks), (xp) => patch({ solved: true, states, lines: [{ kind: "ok", text: FILL_RIGHT_LINE, xp }] }), null);
@@ -417,8 +476,33 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
     }
   }, [acting, active, advance, answeringNow, complete, patch, replayKey, rightAnswer, server, serverSolved, runServer, stageIsland, step, watchEnded]);
 
+  // A press on one of the 2 words puts it in the blank and checks at once; the values are in before the check reads them.
+  const runAfterPick = useRef(false);
+  const pickBlankWord = useCallback(
+    (word: string): void => {
+      const ask = active.ask;
+      if (ask === null) return;
+      runAfterPick.current = true;
+      patch({ values: active.values.map((value, k) => (k === ask.line - 1 ? word : value)), fixes: [], ask: null });
+    },
+    [active.ask, active.values, patch],
+  );
+  useEffect(() => {
+    if (!runAfterPick.current) return;
+    runAfterPick.current = false;
+    onPlank();
+  }, [active.values, onPlank]);
+
   /** The plank while a sheet is up: Next or Start on the greeting, Got it on the card. */
   const onSheet = useCallback((): void => {
+    if (sheet === "closing" && practice !== null) return practice.onEnd();
+    if (sheet === "offer") {
+      // Start: on to the challenge first (where the lesson was going), then the practice on top; Later: just on to the challenge.
+      setOffering(false);
+      onChallenge();
+      startPractice(offered.cards, "lesson");
+      return;
+    }
     if (sheet === "greeting" && intro !== null) {
       if (introIndex < intro.lines.length - 1) setIntroIndex(introIndex + 1);
       else intro.done();
@@ -431,7 +515,7 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
     }
     setCardWanted(false);
     setCardSeen(true);
-  }, [sheet, intro, introIndex, setIntroIndex, setCardWanted, setCardSeen, stepId, rerender]);
+  }, [sheet, intro, introIndex, setIntroIndex, setCardWanted, setCardSeen, stepId, rerender, practice, onChallenge, startPractice, offered.cards, setOffering]);
   const skipGreeting = intro === null ? null : intro.done;
   // A sheet takes the focus to the plank when it opens and when it closes: the step is exactly as it was and Enter carries on.
   useSheetFocus(root, sheet);
@@ -513,7 +597,7 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
   // The tiles the open question names get the orange frame on the island until the step is solved (founder pick 2026-12-22).
   const asked = useMemo(() => askedTilesOf(step, solved), [step, solved]);
   usePublishAskedTiles(asked);
-  const label = solved ? (last ? KIT_COPY.challenge : KIT_COPY.nextStep) : step.kind === "watch" ? (watchEnded ? KIT_COPY.gotIt : KIT_COPY.run) : server !== null ? KIT_COPY.run : KIT_COPY.check;
+  const label = solved ? (practice !== null ? (last ? PRACTICE_COPY.done : PRACTICE_COPY.next) : last ? KIT_COPY.challenge : KIT_COPY.nextStep) : step.kind === "watch" ? (watchEnded ? KIT_COPY.gotIt : KIT_COPY.run) : server !== null ? KIT_COPY.run : KIT_COPY.check;
 
   const goBack = useCallback((): void => {
     const previous = lesson.steps[index - 1];
@@ -526,7 +610,7 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
   }, [getKit, go, index, lesson.steps]);
 
   // The pegs and "Step n of m" count the whole walk (founder answer line 174).
-  const pegs = lesson.steps.map((_, i) => (i < index ? ("done" as const) : i === index ? ("now" as const) : ("todo" as const)));
+  const pegs = practice === null ? lesson.steps.map((_, i) => (i < index ? ("done" as const) : i === index ? ("now" as const) : ("todo" as const))) : Array.from({ length: practice.total }, (_, i) => (i < practice.index ? ("done" as const) : i === practice.index ? ("now" as const) : ("todo" as const)));
 
   const symptom = server !== null && step.kind === "fix" && server.symptom !== null && !serverStep.ran && !serverStep.solved ? server.symptom : null;
   // The first-typed-line note goes while the step is unsolved: once the line is in, it has done its work.
@@ -570,7 +654,8 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
                 states: active.states,
                 locked: active.solved || answeringNow,
                 attention: !active.solved,
-                onChange: (i, value) => patch({ values: active.values.map((v, k) => (k === i ? value : v)), states: active.states.map((s, k) => (k === i ? "open" : s)) }),
+                onChange: (i, value) => patch({ values: active.values.map((v, k) => (k === i ? value : v)), states: active.states.map((s, k) => (k === i ? "open" : s)), fixes: [], ask: null }),
+                fixed: active.fixes.map((fix) => fix.line),
               }
             : null
         }
@@ -608,6 +693,8 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
     ) : null,
     foot: (
       <>
+        {server !== null && <FixNote lines={serverStep.fix.lines} ask={serverStep.fix.ask} onPick={serverStep.fix.pick} />}
+        {step.kind === "fill" && <FixNote lines={fixLines(active.fixes, "blank")} ask={active.ask === null ? null : { text: askLine(active.ask, "blank"), options: active.ask.options }} onPick={pickBlankWord} />}
         <ResultLines lines={lines} reason={reason} />
         {server !== null && !serverStep.solved && (
           <>
@@ -633,7 +720,24 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
     paperKey: step.id,
     resultTick: server !== null ? serverStep.runs : active.wrongChecks + active.lines.length,
     sheet:
-      sheet === "greeting" && intro !== null
+      sheet === "closing"
+        ? { title: PRACTICE_COPY.title, tabs: false, body: <PracticeClosing /> }
+        : sheet === "offer"
+          ? {
+              title: PRACTICE_COPY.title,
+              tabs: false,
+              body: (
+                <PracticeOffer
+                  topics={offered.cards.map((offer) => offer.concept)}
+                  onStart={onSheet}
+                  onLater={() => {
+                    setOffering(false);
+                    onChallenge();
+                  }}
+                />
+              ),
+            }
+          : sheet === "greeting" && intro !== null
         ? { title: island.name, body: <GreetingSheet lines={intro.lines} index={introIndex} onSkip={intro.done} /> }
         : sheet === "own" && stepCard !== null
           ? { title: stepCard.title, tabs: false, body: <ExplainSheet card={stepCard} /> }
@@ -655,18 +759,19 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
           onNextHint: ladder.next,
           hintOpen: panels.hintOpen,
           onHintToggle: panels.toggleHint,
-          walk: { label: stepOfTotal(index + 1, lesson.steps.length), pegs, title: step.title, onBack: index > 0 ? goBack : null, ibTag: ibTag(lesson.concept, lesson.hl), onChallenge: cameFromChallenge ? onChallenge : null, onLesson: card === null ? null : () => setCardWanted(true) },
+          walk: { label: practice === null ? stepOfTotal(index + 1, lesson.steps.length) : practice.label, pegs, title: step.title, onBack: practice === null && index > 0 ? goBack : null, ibTag: ibTag(lesson.concept, lesson.hl), onChallenge: cameFromChallenge ? onChallenge : null, onLesson: card === null ? null : () => setCardWanted(true) },
         }}
         level={bar === null ? null : { level: bar.level, xp: bar.into, xpForNext: bar.needed }}
         coins={bar === null ? null : bar.coins}
-        crops={null}
+        crops={pending ? (cropsThisRun ?? 0) : bar === null ? null : bar.crops}
+        cropsMode={pending ? "run" : "all"}
         sky={sky}
         sound={{ muted, onToggle: toggleMuted }}
         code={code}
         run={
           sheet !== null
-            ? { state: "idle", disabled: false, label: sheet === "greeting" ? (intro !== null && introIndex === intro.lines.length - 1 ? INTRO_COPY.start : INTRO_COPY.next) : KIT_COPY.gotIt, phase: null, tagged: false, onRun: onSheet }
-            : { state: pending ? "running" : "idle", disabled: needsPick || needsFill || watching || (server !== null && gate.kind !== "ready"), label, phase: done ? nextTag(last ? `${KIT_COPY.challenge} ${challengeTitle}` : stepOfTotal(index + 2, lesson.steps.length)) : null, tagged: done, onRun: onPlank }
+            ? { state: "idle", disabled: false, away: sheet === "offer", label: sheet === "closing" ? PRACTICE_COPY.back : sheet === "offer" ? PRACTICE_COPY.start : sheet === "greeting" ? (intro !== null && introIndex === intro.lines.length - 1 ? INTRO_COPY.start : INTRO_COPY.next) : KIT_COPY.gotIt, phase: null, tagged: false, onRun: onSheet }
+            : { state: pending ? "running" : "idle", disabled: needsPick || needsFill || watching || (server !== null && gate.kind !== "ready"), label, phase: done && practice === null ? nextTag(last ? `${KIT_COPY.challenge} ${challengeTitle}` : stepOfTotal(index + 2, lesson.steps.length)) : null, tagged: done && practice === null, onRun: onPlank }
         }
         results={{ open: false, rows: [], xp: null, onAgain: () => undefined, onClose: () => undefined }}
         view={{ onTour: () => requestCamera("tour"), onReset: () => requestCamera("reset") }}

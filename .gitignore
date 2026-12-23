@@ -26,6 +26,7 @@ lib/content/challenges.generated.json
 lib/content/sql/
 lib/content/steps/
 lib/content/lessons/
+lib/content/practice/
 
 # Test coverage reports (npm run test:coverage)
 coverage/

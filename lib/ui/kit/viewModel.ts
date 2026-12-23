@@ -94,7 +94,8 @@ export interface KitViewModel {
   readonly level: KitLevel | null;
   /** The save's coins; null until the save is read. */
   readonly coins: number | null;
-  readonly lifetimeCrops: null;
+  /** Every crop harvested in a run the player saw (the crop sign at rest); null until the save is read. */
+  readonly lifetimeCrops: number | null;
   readonly cropsThisRun: number | null;
   readonly run: KitRunState;
   readonly runBlock: KitRunBlock | null;
@@ -123,7 +124,7 @@ export function buildKitViewModel(input: KitViewModelInput): KitViewModel {
     objective: input.objective === null ? null : kitObjective(input.objective),
     level: bar === null ? null : { level: bar.level, xp: bar.into, xpForNext: bar.needed },
     coins: bar === null ? null : bar.coins,
-    lifetimeCrops: null,
+    lifetimeCrops: bar === null ? null : bar.crops,
     cropsThisRun: input.cropsThisRun,
     run,
     runBlock: runBlock(input, run),

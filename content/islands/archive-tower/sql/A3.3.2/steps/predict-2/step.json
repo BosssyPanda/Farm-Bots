@@ -1,0 +1,19 @@
+{
+  "id": "A3.3.2/predict-2",
+  "kind": "predict",
+  "concept": "A3.3.2",
+  "title": "Count the Patches",
+  "visibleRows": { "harvest": 7 },
+  "goal": "The harvest table has 7 rows. GROUP BY makes 1 row for each different patch_id. This query groups the harvests by patch.",
+  "question": {
+    "text": "How many rows does the query return?",
+    "form": "choices",
+    "measure": { "kind": "row-count" },
+    "choices": [
+      { "text": "2 rows", "value": 2, "slip": "There are more different patch_id values than 2 among the 7 harvests. Count each different one once." },
+      { "text": "3 rows", "value": 3, "slip": "There are more different patch_id values than 3 among the 7 harvests. Count each different one once." },
+      { "text": "4 rows", "value": 4 },
+      { "text": "7 rows", "value": 7, "slip": "7 is every harvest. GROUP BY merges the rows that share a patch_id." }
+    ]
+  }
+}

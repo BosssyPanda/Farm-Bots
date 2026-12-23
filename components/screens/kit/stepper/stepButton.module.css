@@ -1,0 +1,13 @@
+/* The "Step by step" button: a small wooden plank beside Run, and the note a failed request leaves above it.
+   It stands where the Run dock stands (kit.module.css .run-dock: centred, 24 px from the bottom) and goes away with it. */
+.wrap { position: absolute; bottom: 31px; left: calc(50% + 156px); display: flex; flex-direction: column; align-items: flex-start; gap: 8px; pointer-events: none; transition: opacity 200ms linear, transform 240ms var(--out); }
+.wrap[data-away='true'] { opacity: 0; visibility: hidden; transform: translateY(16px); }
+.button { pointer-events: auto; display: inline-flex; align-items: center; gap: 8px; height: 54px; padding: 0 18px; border: 3px solid #2B1D14; border-radius: 8px; background: var(--plank); box-shadow: 0 5px 0 #2B1D14, inset 0 3px 0 rgba(255, 255, 255, 0.22); font: 700 20px/22px var(--display); color: #FFF6E3; text-shadow: 0 2px 0 rgba(43, 29, 20, 0.7); white-space: nowrap; cursor: pointer; user-select: none; }
+.button:hover:not([aria-disabled='true']) { filter: brightness(1.06); }
+.button:active:not([aria-disabled='true']) { transform: translateY(4px); box-shadow: 0 1px 0 #2B1D14, inset 0 3px 0 rgba(255, 255, 255, 0.22); }
+.button[aria-disabled='true'] { cursor: default; }
+.button[data-waiting='true'] { color: #FFD27A; }
+.button:focus-visible { outline: 3px solid #FFD27A; outline-offset: 3px; }
+.button svg { width: 20px; height: 20px; flex: 0 0 auto; }
+.note { pointer-events: auto; max-width: 280px; margin: 0; padding: 8px 12px; border: 3px solid #2B1D14; border-radius: 4px; background: #FAF4E6; box-shadow: 0 4px 0 #2B1D14; font: 600 14px/19px var(--sans); color: #2B1D14; }
+@media (prefers-reduced-motion: reduce) { .wrap { transition: none; } .button:active:not([aria-disabled='true']) { transform: none; } }

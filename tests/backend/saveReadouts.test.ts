@@ -18,12 +18,12 @@ describe("topBar", () => {
   });
 
   it("starts at level 1 with the 60 XP level 1 needs and no coins", () => {
-    expect(topBar(createEmptySave("save-1", NOW))).toEqual({ level: 1, into: 0, needed: 60, coins: 0 });
+    expect(topBar(createEmptySave("save-1", NOW))).toEqual({ level: 1, into: 0, needed: 60, coins: 0, crops: 0 });
   });
 
   it("derives the level from the XP total: 60 XP finish level 1 and level 2 needs 72 more", () => {
-    expect(topBar(withXpAndCoins(122, 35))).toEqual({ level: 2, into: 62, needed: 72, coins: 35 });
-    expect(topBar(withXpAndCoins(132, 0))).toEqual({ level: 3, into: 0, needed: 84, coins: 0 });
+    expect(topBar(withXpAndCoins(122, 35))).toEqual({ level: 2, into: 62, needed: 72, coins: 35, crops: 0 });
+    expect(topBar(withXpAndCoins(132, 0))).toEqual({ level: 3, into: 0, needed: 84, coins: 0, crops: 0 });
   });
 });
 

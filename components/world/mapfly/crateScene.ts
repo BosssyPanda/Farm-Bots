@@ -306,8 +306,8 @@ export function createCrateScene(): CrateScene {
         if (decor !== null) {
           const rise = Math.min(1, Math.max(0, (seconds - LID_SECONDS * 0.6) / RISE_SECONDS));
           const ease = 1 - Math.pow(1 - rise, 3);
-          decor.root.scale.setScalar(Math.max(0.01, ease * 1.9));
-          decor.root.position.y = H * SCALE * 0.6 + ease * 4.2;
+          decor.root.scale.setScalar(Math.max(0.01, ease * 2.6));
+          decor.root.position.y = H * SCALE * 0.6 + ease * 6;
           decor.root.rotation.y = t * 0.9;
           decor.update(dt, t);
         }

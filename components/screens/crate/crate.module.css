@@ -16,3 +16,11 @@
 @keyframes sign-in { from { opacity: 0; transform: translate(-50%, 14px); } to { opacity: 1; transform: translate(-50%, 0); } }
 @media (prefers-reduced-motion: reduce) { .sign { animation: none; } }
 :global(html[data-motion='reduce']) .sign { animation: none; }
+
+/* On a narrower window the crate stands under the middle: the sign hangs at the left side so it never covers the crate or the decoration. */
+@media (max-width: 1279px) {
+  .sign { left: 18px; top: 112px; min-width: 270px; padding: 14px 18px 16px; transform: none; animation-name: sign-in-side; }
+  .sign::before { left: 24px; } .sign::after { right: 24px; }
+  .line-big { font-size: 26px; }
+}
+@keyframes sign-in-side { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }

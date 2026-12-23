@@ -11,6 +11,7 @@ import { getIsland, type IslandId } from "@/components/world/islands/registry";
 import { useIslandView, type IslandViewState } from "@/components/world/islands/useIslandView";
 import { MapSky } from "@/components/world/map/MapSky";
 import { useMapView } from "@/lib/stores/mapView";
+import { markStep } from "./loadingHub";
 import { usePlainStage } from "@/lib/stores/plainStage";
 import { installStoreHands } from "@/components/world/mapfly/mapHands";
 import { useRunReplay } from "@/components/world/run/useRunReplay";
@@ -258,6 +259,10 @@ export function StageCanvas({ view }: StageCanvasProps): ReactElement {
     if (visiting !== null) useMapView.getState().visit(visiting);
   }, [visiting]);
   const { islandId, webgl, replay, insets, plain } = stage;
+  // The 3D context exists (the probe said yes): a real step of the island's loading page.
+  useEffect(() => {
+    if (webgl === true) markStep("canvas");
+  }, [webgl]);
   // The running stage says it has drawn (two frames after the island is built, so it is on screen), on the map and the islands too:
   // a plain page that opens over a stage already running never shows its still picture (WorldHost reads this for the plain pages only).
   const drawnPlain = stage.island.ready;

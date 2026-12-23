@@ -1,7 +1,7 @@
 "use client";
 
 import { useFrame, useThree } from "@react-three/fiber";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
 import { NoToneMapping, PerspectiveCamera, Scene } from "three";
 import type { SceneActivity } from "@/components/world/scene/sceneBridge";
 import type { WrongTile } from "@/lib/runner/contract";
@@ -18,6 +18,8 @@ import { useMapView } from "@/lib/stores/mapView";
 import { SIGN_AREA_PX } from "@/components/world/mapfly/mapCam";
 import { createMapDirector, type MapDirector, type MutableDirectorInput } from "@/components/world/mapfly/mapDirector";
 import { installMapHands } from "@/components/world/mapfly/mapHands";
+import { installShotHand } from "./loadingShot";
+import { loadingVersion, poseHold, readLoading, subscribeLoading } from "@/components/world/stage/loadingHub";
 import { createWorldCache, type WorldCache } from "./worldCache";
 import type { CameraRequest } from "@/lib/stores/cockpit";
 import type { SkyValues } from "@/lib/stores/sky";
@@ -289,7 +291,10 @@ export function BlockyIsland(props: BlockyIslandProps): null {
   const { settings } = useRenderSettings();
   const composer = useComposer(camera, settings);
   // On the map the signs cover the bottom of the window and nothing else: the island is framed above them.
-  const wantReserve = mapShown ? { top: 0, right: 0, bottom: SIGN_AREA_PX, left: 0 } : { top: reserveTop, right: reserve, bottom: reserveBottom, left: reserveLeft };
+  // While the loading page holds the camera at its pose, the lesson view's reserve (the card's side) waits: the picture and the live island lie exactly on each other; it slides in with the flight.
+  useSyncExternalStore(subscribeLoading, loadingVersion, loadingVersion);
+  const holdZero = poseHold() !== null && readLoading().flight === 0;
+  const wantReserve = mapShown ? { top: 0, right: 0, bottom: SIGN_AREA_PX, left: 0 } : holdZero ? { top: 0, right: 0, bottom: 0, left: 0 } : { top: reserveTop, right: reserve, bottom: reserveBottom, left: reserveLeft };
   const live = useRef({ plot, instantView: instantView || mapShown, fieldView: fieldView && !mapShown, lesson: mapShown ? null : lesson, reserve: wantReserve });
   useLayoutEffect(() => {
     live.current = { plot, instantView: instantView || mapShown, fieldView: fieldView && !mapShown, lesson: mapShown ? null : lesson, reserve: wantReserve };
@@ -325,6 +330,7 @@ export function BlockyIsland(props: BlockyIslandProps): null {
   const directorInput = useRef<MutableDirectorInput | null>(null);
   useEffect(() => (director === null ? undefined : installMapHands(director, invalidate, gl)), [director, invalidate, gl]);
   useEffect(() => (director === null ? undefined : director.listen(gl.domElement, invalidate)), [director, invalidate, gl]);
+  useEffect(() => installShotHand(gl, camera, () => ({ runtime, composer: composer.current })), [gl, camera, runtime, composer]);
   useBlockyPainter(runtime, drawn, activity, composer, settings);
   const mapState = useCallback(() => director?.state ?? null, [director]);
   useFrameWatch(runtime, activity, mapState);
@@ -392,6 +398,7 @@ export function BlockyIsland(props: BlockyIslandProps): null {
       // One input object for the life of the director, written in place every frame (nothing is made per frame).
       const input = (directorInput.current ??= {
         mapView: false,
+        hold: null,
         reduced: false,
         width: 0,
         height: 0,
@@ -401,6 +408,7 @@ export function BlockyIsland(props: BlockyIslandProps): null {
         compile: (object, scene) => composer.current?.withInput(() => void gl.compileAsync(object, camera, scene)),
       });
       input.mapView = onMap;
+      input.hold = poseHold();
       input.reduced = reducedMotion;
       input.width = size.width;
       input.height = size.height;

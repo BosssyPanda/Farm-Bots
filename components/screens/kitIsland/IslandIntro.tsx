@@ -7,6 +7,7 @@
  * (components/screens/explain/GreetingSheet.tsx, driven by LessonStepScreen); this module holds what decides whether it is up.
  */
 import { useCallback, useSyncExternalStore } from "react";
+import { readLoading, subscribeLoading } from "@/components/world/stage/loadingHub";
 import { ISLAND_INTROS, introLinesFor, introSeen, markIntroSeen } from "@/lib/ui/islandIntro";
 
 /** Islands dismissed this visit, so the intro closes even where storage is blocked. */
@@ -25,7 +26,9 @@ export function useIslandIntroOpen(islandId: string, returning: boolean): boolea
     () => dismissed.has(islandId) || introSeen(islandId),
     () => true,
   );
-  return !seen && !returning && ISLAND_INTROS[islandId] !== undefined;
+  // The first greeting waits until the island is there (design.md): behind the island's loading page it would come and go unseen.
+  const there = useSyncExternalStore(subscribeLoading, () => readLoading().islandThere, () => true);
+  return !seen && !returning && there && ISLAND_INTROS[islandId] !== undefined;
 }
 
 export interface IslandIntroState {

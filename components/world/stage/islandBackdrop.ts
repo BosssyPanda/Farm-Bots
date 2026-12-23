@@ -18,8 +18,13 @@ const BACKDROP: Readonly<Record<string, readonly [string, string]>> = Object.fre
   observatory: ["#0e1630", "#2c3e78"],
 });
 
+/** The two sky colours of an island's opening hour (top, horizon); an unknown id gets Home Farm's. */
+export function backdropColours(islandId: string | null | undefined): readonly [string, string] {
+  return BACKDROP[islandId ?? ""] ?? (BACKDROP["home-farm"] as readonly [string, string]);
+}
+
 /** The gradient style for an island's own sky; an unknown id gets Home Farm's. */
 export function islandBackdrop(islandId: string | null | undefined): CSSProperties {
-  const [top, horizon] = BACKDROP[islandId ?? ""] ?? BACKDROP["home-farm"];
+  const [top, horizon] = backdropColours(islandId);
   return { background: `linear-gradient(to bottom, ${top}, ${horizon})` };
 }

@@ -6,6 +6,7 @@
  */
 import type { SqlStageView } from "@/lib/stores/sqlStage";
 import type { StepWin } from "@/lib/stores/stepWin";
+import { markStep } from "@/components/world/stage/loadingHub";
 import type { PerspectiveCamera, Scene, WebGLRenderer } from "three";
 import { createRig, type PoseName, type Rig, type RigIsland } from "@/components/world/blocky/shared/camera.mjs";
 import { Emitter, Timeline, Tweens } from "@/components/world/blocky/shared/util.mjs";
@@ -349,5 +350,9 @@ function freeRuntime({ ctx, world, rig, env, listeners, unwire }: FreeParts): Fr
 export async function buildBlockyRuntime(three: BlockyThree, islandId: string, start: RuntimeStart, client: IslandWorkerClient<IslandPayload>): Promise<BlockyRuntime> {
   const scene = blockySceneOf(islandId);
   const [built, module] = await Promise.all([client.build(islandId, scene.seed), scene.world()]);
-  return startBlockyRuntime(three, scene, built.payload, module, start);
+  // The island's data (built by the worker) and its code have both arrived: a real step of the loading page.
+  markStep("world");
+  const runtime = startBlockyRuntime(three, scene, built.payload, module, start);
+  markStep("built");
+  return runtime;
 }

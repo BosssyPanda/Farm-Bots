@@ -12,13 +12,17 @@ import { MACHINE_AT } from "@/components/world/blocky/farm/models.mjs";
 import type { Bossy } from "@/components/world/blocky/bossy.mjs";
 import { mountFarm, type FarmHandle } from "@/components/world/blocky/farm/farm.mjs";
 import type { SceneActivity } from "@/components/world/scene/sceneBridge";
+import type { WorldAudio } from "@/lib/audio/worldAudio";
 import { useFarmStage } from "@/lib/stores/farmStage";
 
 /** The farm's tile (0, 0) sits at the north-west corner (-6, 1) of the island's field, metres (blocky/farm/farm.mjs X0, Z0); a tile is 1 m. */
 const FIELD_X0 = -6;
 const FIELD_Z0 = 1;
 
-export function FarmInWorld({ activity, scene, camera, bossy }: { readonly activity: SceneActivity; readonly scene: Scene; readonly camera: Camera; readonly bossy: Bossy }): ReactElement | null {
+/** From the ground to the middle of Bossy's head, metres. */
+const HEAD_UP = 2.2;
+
+export function FarmInWorld({ activity, scene, camera, bossy, audio }: { readonly activity: SceneActivity; readonly scene: Scene; readonly camera: Camera; readonly bossy: Bossy; readonly audio: Pick<WorldAudio, "play"> }): ReactElement | null {
   const port = useFarmStage((state) => state.port);
   const size = useThree((state) => state.size);
   const invalidate = useThree((state) => state.invalidate);
@@ -30,9 +34,15 @@ export function FarmInWorld({ activity, scene, camera, bossy }: { readonly activ
   }, [size]);
   useEffect(() => {
     if (port === null) return undefined;
-    const farm = mountFarm({ scene, camera, land: scene.getObjectByName("island") ?? undefined, width: sizeRef.current.width, height: sizeRef.current.height, reducedMotion: port.reduced, field: port.field, opened: port.opened });
+    const farm = mountFarm({ scene, camera, land: scene.getObjectByName("island") ?? undefined, width: sizeRef.current.width, height: sizeRef.current.height, reducedMotion: port.reduced, field: port.field, opened: port.opened, head: () => [bossy.state.x, bossy.state.baseY + HEAD_UP, bossy.state.z] });
     handle.current = farm;
     const stopCoins = farm.onCoins(port.coins);
+    const stopLand = farm.onLand(port.landed);
+    // Harvests in a row: the same pluck, one step higher each time.
+    const stopTone = farm.onTone((streak, golden) => {
+      audio.play("pluck", { step: streak - 1 });
+      if (golden) audio.play("bell", { delay: 0.35 });
+    });
     // Bossy walks and works: a step puts him on its tile (a move walks, the others dip a little), at the playback speed.
     const stand = (x: number, y: number, seconds: number): void => {
       const wx = FIELD_X0 + x + 0.5;
@@ -69,13 +79,15 @@ export function FarmInWorld({ activity, scene, camera, bossy }: { readonly activ
     return () => {
       stopListening();
       stopCoins();
+      stopLand();
+      stopTone();
       farm.dispose();
       handle.current = null;
       port.mounted(false);
       activity.setAmbient(false);
       invalidate();
     };
-  }, [port, scene, camera, activity, invalidate, bossy]);
+  }, [port, scene, camera, activity, invalidate, bossy, audio]);
   // Pointing at a crop or an open machine: a name tag and a pointer; a click that is no drag opens its page.
   const gl = useThree((state) => state.gl);
   useEffect(() => {

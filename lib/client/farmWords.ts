@@ -2,7 +2,7 @@
  * The words of the player's own farm page. The ones the owner quoted are marked QUOTED (23 Dec 2026); every other line is a
  * PROPOSAL in the same tone, for the owner to read. Pure.
  */
-import { FARM_PAY_FULL_RUNS, FARM_PAY_REDUCED_UNTIL_RUN, FIRST_HARVEST_BONUS } from "@/content/economy/params";
+import { FARM_PAY_FULL_RUNS, FARM_PAY_REDUCED_UNTIL_RUN, FIRST_HARVEST_BONUS, GOLDEN_COINS } from "@/content/economy/params";
 import type { FarmRunOutcome } from "@/lib/game/coins";
 
 export const FARM_WORDS = {
@@ -53,6 +53,7 @@ export function payLines(outcome: FarmRunOutcome, crops: number): readonly strin
     const total = outcome.coinsPaid;
     lines.push(`${crops} ${crops === 1 ? "crop" : "crops"} harvested. +${total} ${total === 1 ? "coin" : "coins"}.${quarter}`);
   }
+  if (outcome.golden) lines.push(`1 golden crop: ${GOLDEN_COINS} extra coins.`);
   for (const crop of outcome.newCrops) lines.push(`First ${cropWord(crop).toLowerCase()}: ${FIRST_HARVEST_BONUS} extra coins.`);
   return lines;
 }

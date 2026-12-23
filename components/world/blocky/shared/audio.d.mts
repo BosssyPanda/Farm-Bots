@@ -27,7 +27,7 @@ export interface GameAudio {
   setMuted(muted: boolean): void;
   isMuted(): boolean;
   update(dt?: number, state?: AudioState): void;
-  play(name: string, options?: { delay?: number }): void;
+  play(name: string, options?: { readonly delay?: number; /** How many steps up the scale the "pluck" sounds, 0 to 11. */ readonly step?: number }): void;
   windmillTick(): void;
   /** D5, with an AudioIo: the beds run while on (and the tab is shown). */
   setBeds(on: boolean): void;

@@ -19,6 +19,7 @@ import { type FarmGroup, type Result, type Save, type SavedCode, ok } from "@/li
 import { type FarmRunOutcome, applyFarmRun } from "./coins";
 import { addCropsSeen } from "./cropsSeen";
 import { farmPay } from "./farmPay";
+import { goldenHarvest } from "./goldenCrop";
 
 /** The farm run request of the player's saved farm and program (mode farm, wrapper and files as the editor holds them). */
 export function farmSubmission(save: Save, program: SavedCode): RunSubmissionV2 {
@@ -65,7 +66,7 @@ export function applyFarmRunResponse(
   if (!sameField(farm, save.farm, startTick)) {
     return ok({ save: withProgram, outcome: null, refused: true });
   }
-  const paid = applyFarmRun({ ...withProgram, farm: { ...withProgram.farm, tick: farm.field.tick, tiles: farm.field.tiles } }, farmPay(farm), now, offsetMinutes);
+  const paid = applyFarmRun({ ...withProgram, farm: { ...withProgram.farm, tick: farm.field.tick, tiles: farm.field.tiles } }, { ...farmPay(farm), golden: goldenHarvest(save, farm, now, offsetMinutes) !== null }, now, offsetMinutes);
   if (!paid.ok) {
     return paid;
   }

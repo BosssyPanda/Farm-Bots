@@ -108,6 +108,7 @@ export function FarmScreen(): ReactElement {
   const [picked, setPicked] = useState(0);
   const [boardOnly, setBoardOnly] = useState(false);
   const [inWorld, setInWorld] = useState(false);
+  const inWorldNow = useRef(false);
   const [tab, setTab] = useState<"code" | "guide">("code");
   const [guideId, setGuideId] = useState("your-field");
   const [seen, setSeen] = useState<readonly string[]>(() => readSeen());
@@ -150,8 +151,12 @@ export function FarmScreen(): ReactElement {
         const percent = pendingRef.current?.percent ?? 100;
         setFlown((n) => n + (flight.coins * percent) / 100);
       },
+      landed: () => setPicked((n) => n + 1),
       listen: line.listen,
-      mounted: setInWorld,
+      mounted: (on) => {
+        inWorldNow.current = on;
+        setInWorld(on);
+      },
       cropAt: (x, y) => fieldNow.current.tiles[y * fieldNow.current.width + x]?.crop ?? null,
       canPick: () => !busyNow.current,
       pick: (id) => {
@@ -201,13 +206,16 @@ export function FarmScreen(): ReactElement {
       if (stopped) return;
       if (at >= play.steps.length) {
         setProgress(1);
-        timer = window.setTimeout(finishShow, 700 / speedRef.current);
+        // The last crops are still in the air: they land before the show ends.
+        const airborne = play.steps.slice(-5).some((last) => last.kind === "harvest");
+        timer = window.setTimeout(finishShow, (airborne ? 1500 : 700) / (speedRef.current > 1 ? 2 : 1));
         return;
       }
       const step = play.steps[at]!;
       at += 1;
       line.send({ kind: "step", step });
-      if (step.kind === "harvest") setPicked((n) => n + 1);
+      // With the 3D farm the sign counts when the crop has landed in the cart (landed, above); without it, when it is picked.
+      if (step.kind === "harvest" && !inWorldNow.current) setPicked((n) => n + 1);
       setProgress(at / play.steps.length);
       timer = window.setTimeout(next, (stepSeconds(step) * 1000) / speedRef.current);
     };

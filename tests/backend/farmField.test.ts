@@ -68,7 +68,7 @@ describe("what stands on the field", () => {
 });
 
 describe("the line after a run", () => {
-  const outcome = (coinsPaid: number, percent = 100) => ({ save: fresh(), runNumber: 1, percent, coinsPaid, bonus: 0, newCrops: [] });
+  const outcome = (coinsPaid: number, percent = 100) => ({ save: fresh(), runNumber: 1, percent, coinsPaid, bonus: 0, golden: false, newCrops: [] });
 
   it("says what the machines earned when nothing was harvested", () => {
     expect(payLines(outcome(34), 0)).toEqual(["Your machines earned 34 coins."]);

@@ -39,7 +39,7 @@ export interface IslandWorldOptions {
 }
 
 /** What the host reads from, and frees of, any island's world; Home Farm's `BlockyWorld` is one (it adds its crop field). */
-export type IslandWorld = Pick<BlockyWorld, "name" | "bossy" | "roots" | "applyEnv" | "update" | "dispose" | "inventory">;
+export type IslandWorld = Pick<BlockyWorld, "name" | "bossy" | "roots" | "applyEnv" | "update" | "dispose" | "inventory"> & Partial<Pick<BlockyWorld, "harvesting">>;
 
 /** The visible case of the reply on show: what a method challenge's run carries beyond its frames (contract v2 `run.call`, `run.start`). */
 export type IslandReply = Pick<ReplayRun, "start" | "call" | "frames">;

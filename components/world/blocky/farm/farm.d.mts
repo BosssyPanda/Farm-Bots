@@ -8,6 +8,7 @@
  * north-west corner, as in the engine and the save. A tile is 1 m wide in the world.
  */
 import type * as THREE from "three";
+import type { HarvestStyle } from "./harvestFx.mjs";
 
 /** The 10 crops (the engine's names today are WHEAT CORN CARROT PUMPKIN SUNFLOWER; the other 5 come with their islands). */
 export type FarmCropId = "WHEAT" | "CORN" | "CARROT" | "PUMPKIN" | "SUNFLOWER" | "BERRY" | "PETAL" | "MELON" | "CLOVER" | "GOURD";
@@ -54,7 +55,7 @@ export type FarmStep =
   | { readonly kind: "plant"; readonly t: number; readonly x: number; readonly y: number; readonly crop: FarmCropId; readonly number?: number }
   | { readonly kind: "water"; readonly t: number; readonly x: number; readonly y: number; readonly moisture: number }
   | { readonly kind: "rest"; readonly t: number }
-  | { readonly kind: "harvest"; readonly t: number; readonly x: number; readonly y: number; readonly crop: FarmCropId; readonly coins: number; readonly bonus: "checkerboard" | "row" | "strip" | "clover" | "gourd" | null }
+  | { readonly kind: "harvest"; readonly t: number; readonly x: number; readonly y: number; readonly crop: FarmCropId; readonly coins: number; readonly bonus: "checkerboard" | "row" | "strip" | "clover" | "gourd" | null; /** The run's golden crop: a big flash and 10 extra coins (GOLDEN_COINS). */ readonly golden?: true }
   | { readonly kind: "grow"; readonly t: number; readonly tiles: ReadonlyArray<{ readonly x: number; readonly y: number; readonly stage: FarmStage }> }
   | { readonly kind: "sprinkler"; readonly t: number; readonly x: number; readonly y: number }
   | { readonly kind: "hopper"; readonly t: number; readonly crop: FarmCropId; readonly loaded: boolean }
@@ -88,6 +89,10 @@ export interface FarmMount {
   readonly reducedMotion: boolean;
   readonly field: FarmField;
   readonly opened: FarmOpened;
+  /** The middle of Bossy's head now, metres: the number of harvests in a row stands over it. */
+  readonly head?: () => readonly [number, number, number];
+  /** How the harvest looks; the game's own when omitted (harvestShow.mjs, HARVEST_STYLE). */
+  readonly harvestStyle?: HarvestStyle;
 }
 
 export interface FarmHandle {
@@ -103,6 +108,10 @@ export interface FarmHandle {
   open(opened: FarmOpened): void;
   /** Called with the screen position of a harvested crop and its coins; the screen flies the coins to the coin sign. */
   onCoins(callback: (flight: FarmCoinFlight) => void): () => void;
+  /** Called each time a harvested crop has landed in the cart: the crop sign counts up now. */
+  onLand(callback: () => void): () => void;
+  /** Called for each harvest with how many there were in a row (1 for the first): the tone goes up with it. */
+  onTone(callback: (streak: number, golden: boolean) => void): () => void;
   /** Advances the moves by `dt` seconds (the host calls it from its frame loop) and returns whether it wants another frame. */
   update(dt: number): boolean;
   resize(width: number, height: number): void;

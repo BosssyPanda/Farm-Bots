@@ -20,6 +20,8 @@ export interface FarmPort {
   readonly reduced: boolean;
   /** What the world calls when a crop's coins fly: the page counts its coin sign up. */
   readonly coins: (flight: FarmCoinFlight) => void;
+  /** What the world calls when a harvested crop has landed in the cart: the page counts its crop sign up. */
+  readonly landed: () => void;
   /** The world listens here for commands; returns the stop. */
   readonly listen: (listener: (command: FarmCommand) => void) => () => void;
   /** The world tells the page it is mounted (true) or gone (false). */

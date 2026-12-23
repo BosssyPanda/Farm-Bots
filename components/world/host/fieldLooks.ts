@@ -19,7 +19,9 @@ import type { WrongTile } from "@/lib/runner/contract";
 import { Group, Mesh } from "three";
 import type { Material, Object3D, Scene } from "three";
 import { CROP_BOXES } from "@/components/world/blocky/farm/models.mjs";
+import { cropStage } from "@/lib/sim/crops";
 import type { StartCrop } from "@/lib/sim/startField";
+import type { ReplayClock } from "./replayDriver";
 
 /** The crop models' last stage. */
 const RIPE = 3;
@@ -51,6 +53,8 @@ export interface LooksInput {
   readonly resting: boolean;
   /** The crops that stand on the field before a run (the step's or the challenge's own field); null for none. */
   readonly standing: ReadonlyArray<StartCrop> | null;
+  /** The run on the field, its clock moved by the playback; null for none. */
+  readonly run: Pick<ReplayClock, "frameCount" | "index" | "tick" | "droneX" | "droneY" | "tileAt"> | null;
 }
 
 export interface FieldLooks {
@@ -93,6 +97,14 @@ export function hoverOver(crops: ReadonlyArray<{ readonly crop: string }>): numb
   return Math.max(HOVER_METRES, ...taller);
 }
 
+/** How high he rises when a run is over and he stands on a crop, the one just planted most times: the player wants to see it. 0 on an empty tile, or while the run goes on. */
+export function hoverAfter(run: LooksInput["run"]): number {
+  if (run === null || run.frameCount === 0 || run.index < run.frameCount - 1) return 0;
+  const tile = run.tileAt(run.droneX, run.droneY);
+  if (tile.crop === "NONE") return 0;
+  return cropStage(tile, run.tick) === RIPE ? hoverOver([tile]) : HOVER_METRES;
+}
+
 /** The crops before a run that he would hide where he waits: on his own tile (0, 0) and on the ones beside it. */
 export function besideHim(standing: ReadonlyArray<StartCrop> | null): ReadonlyArray<StartCrop> {
   return (standing ?? []).filter(({ x, y }) => x <= 1 && y <= 1);
@@ -131,7 +143,7 @@ export function createFieldLooks(parts: FieldLooksParts): FieldLooks {
   root.name = "field-looks";
   scene.add(root);
   const shrug: Shrug = createShrug(world.bossy.root); // the shrug never plays under reduced motion (set() below), so it needs no reduced flag
-  let input: LooksInput = { inUse: false, asked: null, wrong: null, resting: true, standing: null };
+  let input: LooksInput = { inUse: false, asked: null, wrong: null, resting: true, standing: null, run: null };
   let numbers: { readonly mesh: Mesh; readonly sig: string } | null = null;
   // The block material for the pairs of tiles a plant stands on: drawn after the plants and over them.
   let front: Material | null = null;
@@ -213,10 +225,10 @@ export function createFieldLooks(parts: FieldLooksParts): FieldLooks {
       else dropNumbers();
       if (usable && input.wrong !== null) layMissed(field, input.wrong);
       else dropMissed();
-      // He floats over the framed tiles, over the missed ones and over the crops of a task that has not run yet, so his body never stands on a
-      // frame, a pair or a crop.
+      // He floats over the framed tiles, over the missed ones, over the crops of a task that has not run yet and, once a run is over, over the
+      // crop he ended on, so his body never stands on a frame, a pair or a crop the player looks for.
       const under = [...(missed !== null ? (input.wrong ?? []) : []), ...(usable && input.resting ? besideHim(input.standing) : [])];
-      hoverGoal = under.length > 0 ? hoverOver(under) : input.resting && frames.length > 0 ? HOVER_METRES : 0;
+      hoverGoal = under.length > 0 ? hoverOver(under) : input.resting && frames.length > 0 ? HOVER_METRES : usable ? hoverAfter(input.run) : 0;
       hover = parts.reduced() ? hoverGoal : hover + (hoverGoal - hover) * Math.min(1, dt * HOVER_RATE);
       if (Math.abs(hoverGoal - hover) < 0.002) hover = hoverGoal;
       shrug.update(dt);

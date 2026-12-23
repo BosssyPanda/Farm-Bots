@@ -16,7 +16,7 @@
  * editor's own input, is its tab stop. The run note's line (markedLine) gets the static view's mark: a 4 px
  * red bar in the margin and a bold red number (kitEditor.module.css).
  */
-import { inView, registerSignsEditor } from "@/lib/ui/signsTarget";
+import { insertInField, inView, registerSignsEditor } from "@/lib/ui/signsTarget";
 import type { IDisposable, ISelection, editor } from "monaco-editor";
 import {
   useEffect,
@@ -399,12 +399,11 @@ function isPlainTab(event: KeyboardEvent<HTMLTextAreaElement>): boolean {
   return event.key === "Tab" && !event.shiftKey && !event.altKey && !event.ctrlKey && !event.metaKey;
 }
 
-/** Spaces to the next indent stop in place of the selection, told to React as typing (an input event). */
+/** Spaces to the next indent stop in place of the selection. Like the 2 below it goes in as typing (insertInField), so undo takes it back. */
 function indentAtCaret(input: HTMLTextAreaElement): void {
-  const { selectionStart, selectionEnd, value } = input;
+  const { selectionStart, value } = input;
   const column = selectionStart - (value.lastIndexOf("\n", selectionStart - 1) + 1);
-  input.setRangeText(" ".repeat(KIT_TAB_SIZE - (column % KIT_TAB_SIZE)), selectionStart, selectionEnd, "end");
-  input.dispatchEvent(new Event("input", { bubbles: true }));
+  insertInField(input, " ".repeat(KIT_TAB_SIZE - (column % KIT_TAB_SIZE)));
 }
 
 /** The text of the caret's line in front of the caret. */
@@ -416,14 +415,13 @@ function lineBeforeCaret(input: HTMLTextAreaElement): string {
 function newLineAtCaret(input: HTMLTextAreaElement): void {
   const line = lineBeforeCaret(input);
   const indent = line.slice(0, line.length - line.trimStart().length) + (line.trimEnd().endsWith("{") ? " ".repeat(KIT_TAB_SIZE) : "");
-  input.setRangeText(`\n${indent}`, input.selectionStart, input.selectionEnd, "end");
-  input.dispatchEvent(new Event("input", { bubbles: true }));
+  insertInField(input, `\n${indent}`);
 }
 
 /** A } typed first on its line stands 1 step back, under the line that opened the block. */
 function closeAtCaret(input: HTMLTextAreaElement): void {
-  input.setRangeText("}", input.selectionStart - KIT_TAB_SIZE, input.selectionEnd, "end");
-  input.dispatchEvent(new Event("input", { bubbles: true }));
+  input.setSelectionRange(input.selectionStart - KIT_TAB_SIZE, input.selectionEnd);
+  insertInField(input, "}");
 }
 
 /** The stand-in's keys that must behave as in the full editor: Mod+A selects all, Tab indents and stays in the code, Enter keeps the indent, } closes it. */

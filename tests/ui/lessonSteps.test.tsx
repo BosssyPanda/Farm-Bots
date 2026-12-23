@@ -133,6 +133,11 @@ describe("the step panel", () => {
     expect(first).toHaveFocus();
   });
 
+  it("a file that opens with a filled blank puts the cursor into the empty one", () => {
+    render(<LessonCode fileName="Barn.java" code={"drone.________();\ndrone.plant(Crop.________);"} litLine={null} blanks={{ defs: BLANKS, values: ["moveEast", ""], states: ["open", "open"], locked: false, attention: true, onChange: () => undefined, onEnter: () => undefined }} />);
+    expect(screen.getAllByRole("textbox")[1]).toHaveFocus();
+  });
+
   it("LessonCode lights the named line", () => {
     const { container } = render(<LessonCode fileName="Strategy.java" code={"a();\nb();"} litLine={2} blanks={null} />);
     expect(container.querySelector('[data-lit="true"]')?.getAttribute("data-line")).toBe("2");

@@ -59,9 +59,11 @@ export function LessonCode({ fileName, code, litLine, watchTag = null, blanks, t
   const rows = splitBlanks(code);
   const area = useRef<HTMLDivElement>(null);
   const typing = blanks !== null && !blanks.locked;
-  // A Fill step opens with the cursor in its first blank (founder answer line 180).
+  // A Fill step opens with the cursor in its first blank (founder answer line 180), a file that opens later in its first empty one.
   useEffect(() => {
-    if (typing) area.current?.querySelector<HTMLInputElement>("input")?.focus();
+    if (!typing) return;
+    const fields = [...(area.current?.querySelectorAll<HTMLInputElement>("input") ?? [])];
+    (fields.find((field) => field.value.trim() === "") ?? fields[0])?.focus();
   }, [code, typing]);
   const onBlankKey = (event: KeyboardEvent<HTMLInputElement>, at: number): void => {
     if (blanks === null || blanks.locked || event.key !== "Enter" || event.shiftKey || event.altKey || event.ctrlKey || event.metaKey || event.nativeEvent.isComposing) return;

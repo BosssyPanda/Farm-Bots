@@ -11,11 +11,14 @@ import { useWords } from "@/lib/stores/words";
 import { noteFocus, typeIntoCode } from "@/lib/ui/signsTarget";
 import { isTypingTarget } from "./keys";
 
+/** Open panels the player is in with the keyboard. The hint note is not one of them: it is read while the code is typed. */
+const PANELS = '[data-kit-part="menuPanel"], [data-kit-part="skyPanel"]';
+
 function onLetter(event: KeyboardEvent): void {
   if (event.key.length !== 1 || event.key === " " || event.ctrlKey || event.altKey || event.metaKey || event.isComposing || event.defaultPrevented) return;
   const { target } = event;
   if (isTypingTarget(target)) return;
-  if (target instanceof Element && target.getAttribute("role") === "application" && target.matches(":focus-visible")) return;
+  if (target instanceof Element && ((target.getAttribute("role") === "application" && target.matches(":focus-visible")) || target.closest(PANELS) !== null)) return;
   // Over the code lies the Java words paper, or Bossy's sign: nothing to write there.
   if (useWords.getState().open || useFlyIn.getState().sign !== null || !typeIntoCode(event.key)) return;
   event.preventDefault();

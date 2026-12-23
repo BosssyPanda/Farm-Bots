@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // Letters typed beside the code go into it while there is something to write (owner pick "Letters go into the code", 2026-12-24).
-import { act, fireEvent, screen } from "@testing-library/react";
+import { act, fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LessonStepScreen } from "@/components/screens/lesson/LessonStepScreen";
 import { useFlyIn } from "@/lib/stores/flyIn";
@@ -53,6 +53,15 @@ describe("a letter pressed beside the code", () => {
     expect(field().value).toBe("        m");
     expect(field()).toHaveFocus();
     expect(muted()).toBe(was);
+  });
+
+  it("stays with the open menu when the player is in it", async () => {
+    await show("B1.1.1/write");
+    fireEvent.click(screen.getByRole("button", { name: "Menu" }));
+    const line = within(screen.getByRole("dialog", { name: "Menu" })).getAllByRole("link")[0]!;
+    act(() => line.focus());
+    fireEvent.keyDown(line, { key: "x" });
+    expect(field().value).toBe("        ");
   });
 
   it("goes on in the blank the player was typing in, not in the first one", async () => {

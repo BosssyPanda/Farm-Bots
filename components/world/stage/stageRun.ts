@@ -26,6 +26,14 @@ export interface ScopedReplay {
 
 const EMPTY_STAGE_RUN: StageRun = Object.freeze({ run: null, key: EMPTY_STAGE_KEY, autoplay: false });
 
+/**
+ * The island whose last run the stage may show: none beside a paper (a plain view: the island stands as it was built), and none while the
+ * player's own farm stands on the field, or the last challenge would lay its small field, its number boards and its camera into the farm.
+ */
+export function runIslandOf(islandId: IslandId | null, plain: string | null, onFarm: boolean): IslandId | null {
+  return plain === null && !onFarm ? islandId : null;
+}
+
 /** The reply on its own island; the empty start anywhere else, and on the map. */
 export function stageRunFor(shown: IslandId | null, replay: ScopedReplay): StageRun {
   if (shown === null || replay.islandId !== shown) return EMPTY_STAGE_RUN;

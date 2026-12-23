@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { readHandoffEnvelope } from "@/app/dev/playback/envelopes";
-import { EMPTY_STAGE_KEY, stageRunFor, type ScopedReplay } from "@/components/world/stage/stageRun";
+import { EMPTY_STAGE_KEY, runIslandOf, stageRunFor, type ScopedReplay } from "@/components/world/stage/stageRun";
 import { FREE_PLOT_START, type ReplayRun } from "@/lib/sim/types";
 import type { StageReplay } from "@/lib/stores/session";
 import { realHarvestRun } from "./helpers/realRuns";
@@ -26,6 +26,12 @@ describe("stageRunFor: a reply replays only on its own island", () => {
 
   it("shows the empty start on the map", () => {
     expect(stageRunFor(null, reply)).toEqual(EMPTY);
+  });
+
+  it("shows the empty start on the player's own farm and beside a paper: no small field of the last challenge there", () => {
+    expect(runIslandOf("home-farm", null, false)).toBe("home-farm");
+    expect(stageRunFor(runIslandOf("home-farm", null, true), reply)).toEqual(EMPTY);
+    expect(stageRunFor(runIslandOf("home-farm", "shop", false), reply)).toEqual(EMPTY);
   });
 
   it("replays nothing when the reply belongs to no island", () => {

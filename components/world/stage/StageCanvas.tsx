@@ -10,6 +10,7 @@ import { islandReplayOf, type IslandReplay } from "@/components/world/islands/is
 import { getIsland, type IslandId } from "@/components/world/islands/registry";
 import { useIslandView, type IslandViewState } from "@/components/world/islands/useIslandView";
 import { MapSky } from "@/components/world/map/MapSky";
+import { useFarmStage } from "@/lib/stores/farmStage";
 import { useMapView } from "@/lib/stores/mapView";
 import { markStep } from "./loadingHub";
 import { usePlainStage } from "@/lib/stores/plainStage";
@@ -44,7 +45,7 @@ import {
   useStageWorldInsets,
   useStageWrongTiles,
 } from "./stageInputs";
-import { stageRunFor } from "./stageRun";
+import { runIslandOf, stageRunFor } from "./stageRun";
 import type { IslandLook, PlainKind, StageShown } from "./stageView";
 
 /**
@@ -116,8 +117,8 @@ function useStageState(view: StageShown): StageState {
   const [mapReady, setMapReady] = useState(false);
   const stageReplay = useStageReplay();
   const island = useIslandView(islandId);
-  // Beside the paper no run replays: the island stands as it was built.
-  const stageRun = stageRunFor(plain === null ? islandId : null, stageReplay);
+  const onFarm = useFarmStage((state) => state.port !== null);
+  const stageRun = stageRunFor(runIslandOf(islandId, plain, onFarm), stageReplay);
   const fieldView = useStageFieldView();
   const fieldPlot = useStageFieldPlot();
   const askedTiles = useStageAskedTiles();

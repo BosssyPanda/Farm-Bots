@@ -1,4 +1,5 @@
 public class Strategy {
+    // Both methods have to call themselves, once for each piece.
     // Return the total cost in coins. Length 2 or less costs 0. A longer hedge costs length for the first cut,
     // then both pieces (length / 2 and length - length / 2) are trimmed the same way. cutCost(5) is 8.
     public long cutCost(int length) {

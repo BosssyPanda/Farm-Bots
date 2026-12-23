@@ -161,6 +161,12 @@ public abstract sealed class EngineCommand permits RunCommand, DrillCommand, Far
         return compilation;
     }
 
+    /** Adds reply members (JSON without braces), such as the step debugger's trace, after autocorrect's. */
+    final void addMembers(String members) {
+        String now = repairJson;
+        repairJson = now == null ? members : now + "," + members;
+    }
+
     /** What autocorrect may not touch (the code the player got) and the step's edit rule; none by default (a free-plot run). */
     Repairer.Context repairContext(RunRequest parsed) {
         return Repairer.Context.NONE;

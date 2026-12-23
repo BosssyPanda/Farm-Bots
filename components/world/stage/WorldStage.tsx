@@ -97,9 +97,9 @@ export function WorldStage({ openIslands }: WorldStageProps): ReactElement | nul
   }, [shown, armed, plain]);
   // The island's loading page (loadingPlan.ts): an island page that opens with nothing drawn yet (a direct open or a reload). Not on the
   // map, not on the flight from the map (its stage is already drawn), not after the title's Play (the title's picture holds then), not beside
-  // the paper of a plain page, and not without 3D (the 2D field is the page then).
+  // the paper of a plain page, not below 1024 px (phones get their own page), and not without 3D (the 2D field is the page then).
   const webgl = useWebGL(false);
-  const loadingId = shown && !plain && view.kind === "island" && webgl !== false && measureMode() !== "off" ? view.id : null;
+  const loadingId = shown && wide && !plain && view.kind === "island" && webgl !== false && measureMode() !== "off" ? view.id : null;
   const drawn = usePlainStage((state) => state.ready);
   useEffect(() => {
     if (loadingId === null) {

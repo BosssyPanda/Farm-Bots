@@ -72,7 +72,7 @@ export function readLoading(): LoadingView {
   if (plan === null) return IDLE;
   const view = plan.view(clock());
   // Frozen for a picture: nothing fades and the camera stays at the pose.
-  if (measureMode() === "freeze" && view.holdPose) return { ...view, visible: true, fade: 0, flight: 0, islandThere: false };
+  if (measureMode() === "freeze" && (view.visible || view.holdPose || view.islandThere)) return { ...view, visible: true, fade: 0, flight: 0, islandThere: false };
   return view;
 }
 

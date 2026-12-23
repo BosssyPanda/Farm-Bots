@@ -51,7 +51,7 @@ export function wordsOf(entry: FlyInItem): FlyInWords {
   return { headline: `Level ${level} · ${title}`, detail: "A new title for you.", short: `Level ${level} · ${title}` };
 }
 
-/** What the sign says: the large first thing, its line, and a short line for each other thing. */
+/** What the sign says: the large first thing, its line, and the other things (at most 3) as the short words of small yellow planks. */
 export interface FlyInSign {
   readonly headline: string;
   readonly detail: string;
@@ -62,7 +62,7 @@ export function signOf(items: ReadonlyArray<FlyInItem>): FlyInSign | null {
   const [first, ...rest] = items;
   if (first === undefined) return null;
   const main = wordsOf(first);
-  return { headline: main.headline, detail: main.detail, also: rest.map((entry) => `Also: ${wordsOf(entry).short}`) };
+  return { headline: main.headline, detail: main.detail, also: rest.slice(0, 3).map((entry) => wordsOf(entry).short) };
 }
 
 export const FIELD_STEPS = FARM_FIELD_SIZES.slice(1).map((size) => `${size.width} by ${size.height}`);

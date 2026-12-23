@@ -45,7 +45,7 @@ describe("several things at once", () => {
     const sign = signOf(pendingFlyIns(save));
     expect(sign?.headline).toBe("Corn is open now");
     expect(sign?.detail).toBe("A new crop for your farm: 4 coins a harvest.");
-    expect(sign?.also).toEqual(["Also: Row Cart", "Also: Field 10 by 8", expect.stringMatching(/^Also: Level \d+ · /)]);
+    expect(sign?.also).toEqual(["Row Cart", "Field 10 by 8", expect.stringMatching(/^Level \d+ · /)]);
   });
 });
 
@@ -77,6 +77,13 @@ describe("closing", () => {
 });
 
 describe("the words", () => {
+  it("hangs at most 3 other things below as short words, never as \"Also\" lines", () => {
+    const save = withXp(withUnlocks(base(), ["crop:corn", "machine:row-cart", "machine:bin-silo", "machine:price-board"], 3), 1_000_000);
+    const sign = signOf(pendingFlyIns(save));
+    expect(sign?.also).toHaveLength(3);
+    expect(sign?.also.some((line) => line.startsWith("Also"))).toBe(false);
+  });
+
   it("has words for all 9 machines (each at most 8 words) and every crop name", () => {
     expect(Object.keys(MACHINES)).toHaveLength(9);
     for (const machine of Object.values(MACHINES)) expect(machine.does.replace(/[.;]/g, "").split(/\s+/).length).toBeLessThanOrEqual(8);

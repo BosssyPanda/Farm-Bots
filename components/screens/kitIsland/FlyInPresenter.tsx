@@ -13,6 +13,7 @@ import { markNoticeShown } from "@/lib/game/notices";
 import { useFlyIn, type FlySign } from "@/lib/stores/flyIn";
 import { useRunKitGetter } from "@/lib/ui/run/runKitContext";
 
+const FOLD_CSS = '[data-fly-in-moment] :is([data-kit-part="card"],[data-kit-part="run"],[data-kit-part="objective"],[data-kit-part="question"],[data-kit-part="results"],[data-kit-part="printout"],[data-kit-part="board"],[data-kit-part="sky"],[data-kit-part="sound"],[data-kit-part="crops"],[data-kit-part="coins"],[data-kit-part="level"],[data-kit-part="tour"],[data-kit-part="reset"],[data-kit-part="help"]){opacity:0!important;visibility:hidden!important;transition:opacity .4s ease,visibility 0s .4s!important;pointer-events:none!important}';
 const SR_ONLY = { position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap" } as const;
 
 function flySignOf(items: ReadonlyArray<FlyInItem>): FlySign | null {
@@ -68,6 +69,15 @@ export default function FlyInPresenter({ pending }: { readonly pending: Readonly
     return () => window.removeEventListener("keydown", onKey, true);
   }, [sign, close]);
 
+  // While the moment is on, the clipboard, plank, question sign and the sun and crate signs fold away (the whole island is in view);
+  // they come back as Bossy leaves.
+  const folded = sign !== null && phase === "in" && webgl !== false;
+  useEffect(() => {
+    if (!folded) return undefined;
+    document.documentElement.setAttribute("data-fly-in-moment", "");
+    return () => document.documentElement.removeAttribute("data-fly-in-moment");
+  }, [folded]);
+
   // The sign goes away with the page too (never left standing in the stage).
   useEffect(() => () => useFlyIn.getState().clear(), []);
 
@@ -95,6 +105,7 @@ export default function FlyInPresenter({ pending }: { readonly pending: Readonly
   }
   return (
     <div role="dialog" aria-label={sign.headline} data-fly-in={phase}>
+      <style>{FOLD_CSS}</style>
       <div style={SR_ONLY}>{words}</div>
       <button ref={button} type="button" aria-label="Close" onClick={close} style={{ position: "fixed", inset: 0, zIndex: 300, opacity: 0, cursor: "pointer", border: 0, background: "transparent" }} />
     </div>

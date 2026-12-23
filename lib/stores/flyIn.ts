@@ -37,3 +37,9 @@ export const useFlyIn = create<FlyInState>()((set) => ({
   leave: () => set({ phase: "out" }),
   clear: () => set({ sign: null, phase: "in" }),
 }));
+
+/** For the picture tools (development and measuring builds): shows a sign without a save, `__fly({ headline, detail, also, model })`. */
+if (typeof window !== "undefined" && (process.env.NODE_ENV !== "production" || process.env.NEXT_PUBLIC_MAP_HANDS === "1")) {
+  (window as unknown as { __fly?: (sign: FlySign) => void; __flyLeave?: () => void }).__fly = (sign) => useFlyIn.getState().show(sign);
+  (window as unknown as { __flyLeave?: () => void }).__flyLeave = () => useFlyIn.getState().leave();
+}

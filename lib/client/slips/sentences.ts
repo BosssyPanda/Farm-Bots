@@ -4,6 +4,9 @@
  * A sentence shows only when the code proves it (refused.ts, unknown.ts, legal.ts); every other mistake keeps the older words.
  */
 export const SLIP_LINES = {
+  sentence: "Line {n} is a sentence, not code. Code has names, signs and a ; at the end",
+  extraWord: "Line {n} starts with the word {name}, which Java does not know. Leave it out",
+  notHere: "Line {n} uses {name}, but the code has no {name}. Check the spelling, or use a name from the code",
   // Words that belong behind another word.
   alone: "Line {n} uses {name} alone. It needs {owner}. in front: type {right}",
   behind: "Line {n} asks {owner} for {name}, but {name} belongs behind {other}: type {right}",
@@ -23,6 +26,7 @@ export const SLIP_LINES = {
   empty: "Line {n} puts something between the ( ) of {name}. They stay empty: type {right}",
   tooMany: "Line {n} has a ) too many. Every ( needs one )",
   braceExtra: "Line {n} has a } with no { before it",
+  braceAbove: "Line {n} comes after a } too many. Every } needs its own {",
   braceOpen: "Line {n} has no { at its end. The { opens the block",
   callType: "Line {n} has a type inside the ( ) of a call. Write only the names: type {right}",
   comma: "Line {n} needs a comma between 2 groups: type }, {",
@@ -31,6 +35,8 @@ export const SLIP_LINES = {
   text: 'Line {n} uses {name}, which Java does not know. A text needs quotes: "{name}"',
   numberWord: "Line {n} uses the word {name}. Write the number with digits: {right}",
   letter: "Line {n} compares a letter with a text. A letter stands in ' ': type {right}",
+  truth: "Line {n} compares a number with true or false. Compare it with a number, such as == 0",
+  cast: "Line {n} writes (double) the wrong way. It stands in front of the name: type {right}",
   nullNumber: "Line {n} compares a number with null. A number is never null",
   noDot: "Line {n} puts a dot behind a number. A number has no calls: compare with ==, < or >",
   boxed: "Line {n} puts {typed} between < >. There it is written {right}",
@@ -51,6 +57,9 @@ export const SLIP_LINES = {
   // Signs.
   store: "Line {n} has =, which stores a value. To compare, type ==",
   sign: "Line {n} has {typed}. Java writes {right}",
+  power: "Line {n} has **, which Java does not know. Multiply with *, once for each time",
+  chain: "Line {n} compares twice in a row. Write 2 tests with && between them",
+  oneTest: "Line {n} closes the ( ) too early. The whole test stands in one ( ), with {sign} inside",
   splitSign: "Line {n} has a space inside {right}. Type it as 1 sign",
   word: "Line {n} uses the word {word}. Java writes {right}",
   gates: "Line {n} uses the word {word}. Java writes AND as &&, OR as || and NOT as !",
@@ -80,6 +89,7 @@ export const SLIP_LINES = {
   methodName: "Line {n} gives {name} a value, but {name} is the method. To give the answer back, type return",
   noMethod: "Line {n} calls {name}, but there is no method {name}. Check the spelling, or write it",
   afterReturn: "Line {n} can never run: the return on line {made} ends the method first",
+  ownClass: "Line {n} has {owner}. in front of {name}. Inside the class, leave it out: type {right}",
   noReturn: "Line {n} gives a value back, but nothing waits for one here. Take the value away",
   someReturn: "The method that ends on line {n} can end without a return, such as when an if is false. Every way needs one",
   valueType: "Line {n} needs a type in front of each name in the ( ), such as int {name}",

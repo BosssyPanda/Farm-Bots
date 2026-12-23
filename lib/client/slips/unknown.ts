@@ -32,7 +32,7 @@ const NUMBERS: readonly string[] = ["zero", "one", "two", "three", "four", "five
 /** Where Java keeps what a program must import. */
 const IMPORTS: Readonly<Record<string, string>> = {
   File: "java.io.File", FileWriter: "java.io.FileWriter", FileNotFoundException: "java.io.FileNotFoundException", IOException: "java.io.IOException",
-  Scanner: "java.util.Scanner", ArrayList: "java.util.ArrayList", HashMap: "java.util.HashMap", HashSet: "java.util.HashSet", LinkedList: "java.util.LinkedList", Random: "java.util.Random",
+  Scanner: "java.util.Scanner", ArrayList: "java.util.ArrayList", HashMap: "java.util.HashMap", HashSet: "java.util.HashSet", LinkedList: "java.util.LinkedList", Random: "java.util.Random", Arrays: "java.util.Arrays",
 };
 const own = <T>(record: Readonly<Record<string, T>>, key: string): T | undefined => (Object.prototype.hasOwnProperty.call(record, key) ? record[key] : undefined);
 
@@ -163,6 +163,8 @@ function unknownName(place: Place, name: string, owner: string | null, type: str
     if (isMethod || theirs) return say("brackets", { n, name });
     return own(own(INSTEAD, kindOf(type)) ?? {}, name) !== undefined ? wrongOwner(place, owner, type, name) : null;
   }
+  const from = own(IMPORTS, name);
+  if (from !== undefined && new RegExp(`\\b${name}\\s*\\.`).test(line) && /\bclass\s+\w/.test(all)) return say("import", { n, name, right: from });
   if (wantsText(place, name)) return say("text", { n, name });
   if (classesIn(files).has(name) && !new RegExp(`\\b${name}\\s*\\.`).test(line)) return say("make", { n, name, right: `${name}( )` });
   if (methodsIn(all).some((method) => method.name === name)) return say(new RegExp(`^${name}\\s*=(?!=)`).test(line) ? "methodName" : "brackets", { n, name });
@@ -175,7 +177,11 @@ function unknownName(place: Place, name: string, owner: string | null, type: str
   const elsewhere = ofAnotherClass(place, name, false);
   if (elsewhere !== null) return elsewhere;
   // sum = sum + x; or count++; with no sum and no count before it.
-  return new RegExp(`^${name}\\s*(?:=(?!=).*\\b${name}\\b|[+\\-*/]=|\\+\\+|--)`).test(line) ? say("first", { n, name }) : null;
+  if (new RegExp(`^${name}\\s*(?:=(?!=).*\\b${name}\\b|[+\\-*/]=|\\+\\+|--)`).test(line)) return say("first", { n, name });
+  // A word of the task that is no name of this program: nothing it could be a misspelling of.
+  const names = [...madeIn(all).map((each) => each.name), ...methodsIn(all).map((method) => method.name)];
+  const given = new RegExp(`^(?:for\\s*\\(\\s*)?${name}\\s*=(?!=)`).test(line) || CROPS.has(name.toUpperCase());
+  return names.length > 0 && !given && !names.some((each) => each.toLowerCase() === name.toLowerCase()) ? say("notHere", { n, name }) : null;
 }
 
 /** The sentence for javac's "cannot find symbol", or null when the code does not show what is missing. */
@@ -188,6 +194,9 @@ export function unknownSlip(message: string, place: Place): string | null {
   const type = at === null ? null : at[2];
   if (kind === "method") return unknownCall(place, name, owner, type);
   if (kind === "variable") return unknownName(place, name, owner, type);
+  // set leftCount = ...;  a word of the task in front of a line that is right without it.
+  const front = new RegExp(`^${name}\\s+([a-z]\\w*)\\s*(?:=(?!=)|\\()`).exec(place.line);
+  if (front !== null && /^[a-z]/.test(name) && (madeIn(place.all).some((made) => made.name === front[1] && made.line < place.n) || /\.$/.test(front[1]))) return say("extraWord", { n: place.n, name });
   const from = own(IMPORTS, name);
   return from !== undefined && !classesIn(place.files).has(name) && /\bclass\s+\w/.test(place.all) ? say("import", { n: place.n, name, right: from }) : null;
 }

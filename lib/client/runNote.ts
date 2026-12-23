@@ -14,6 +14,7 @@ import {
 } from "@/lib/runner/contract";
 import { SOLUTION_UNLOCK_FAILS } from "@/lib/save/types";
 import { codeInNoteLine, JAVA_NOTE } from "./codeInNote";
+import { bareCode } from "./slips/code";
 import { legalSlip } from "./slips/legal";
 import { refusedSlip } from "./slips/refused";
 
@@ -328,7 +329,8 @@ const DECLARED: Readonly<Record<string, RegExp>> = {
 /** The line for a word Java does not know: what is wrong with it when the code proves it, else the general line. */
 function unknownWord(kind: string, name: string, owner: string | null, n: number, { lineText, all }: TypoContext): string {
   const inCrop = owner !== null && /(?:^|\.)Crop$/.test(owner);
-  const declared = [...all.matchAll(DECLARED[kind])].map((match) => match[1]);
+  // Names in the code only: a word of a note ("IaaS gives 3 layers") is no name.
+  const declared = [...bareCode(all).matchAll(DECLARED[kind])].map((match) => match[1]);
   // A crop name in a program that has crops; elsewhere CORN is as likely a text without its quotes.
   if (kind === "variable" && !inCrop && CROP_NAMES.has(name.toUpperCase()) && (/\b(?:Crop|drone)\b/.test(all) || all === "")) {
     return typoText(TYPO_LINES.cropAlone, { n, name, right: `Crop.${name.toUpperCase()}` });

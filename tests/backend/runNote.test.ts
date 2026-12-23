@@ -226,7 +226,7 @@ describe("runNote", () => {
         expect(line("compiler.err.report.access", "size has private access in java.util.ArrayList", "int n = list.size;")).toBe("Line 1 uses size without (). A call ends with (), so type size()");
         // A name no type has, and a name that stands without a dot, stay a spelling question.
         expect(line(code, missing("rpe", "interface farmbots.api.Tile"), "if (drone.scan().rpe) {")).toBe("Line 1 uses rpe, which Java does not know. Check the spelling");
-        expect(line(code, missing("x", "class Strategy"), "int a = x;")).toBe("Line 1 uses x, which Java does not know. Check the spelling");
+        expect(line(code, missing("x", "class Strategy"), "int a = x;")).toBe("Line 1 uses x, but the code has no x. Check the spelling, or use a name from the code");
       });
       it("a word Java does not know: says what is wrong with it when the code shows it (2026-12-24, the natural mistakes of the first variable lesson)", () => {
         const code = "compiler.err.cant.resolve.location";

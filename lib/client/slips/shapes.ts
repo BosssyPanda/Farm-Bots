@@ -2,7 +2,7 @@
  * Slips that the shape of the line shows, whatever javac says about it: it often complains about a side effect ("missing a )" for
  * the word or, "a boolean is needed" for =<). Each rule names the sign or word that is wrong; null when the line has none of them.
  */
-import { madeIn } from "./code";
+import { closeOf, madeIn } from "./code";
 import { say } from "./sentences";
 import type { Place } from "./unknown";
 
@@ -17,8 +17,18 @@ const MATHS: Readonly<Record<string, string>> = { "\u2265": ">=", "\u2264": "<="
 const own = <T>(record: Readonly<Record<string, T>>, key: string): T | undefined => (Object.prototype.hasOwnProperty.call(record, key) ? record[key] : undefined);
 const count = (sign: string, code: string): number => code.split(sign).length - 1;
 
+/** The task's own words typed as code: 4 words or more in a row and not one sign of code. */
+const SENTENCE = /^[A-Za-z][A-Za-z']*(?:,?\s+[A-Za-z][A-Za-z']*){3,}\s*[.;]?$/;
+
 /** else, for, if ... then: the words around a block. */
 function blockWords({ n, line }: Place): string | null {
+  const test = /^(?:\}?\s*else\s+)?(?:if|while)\s*\(/.exec(line);
+  if (test !== null) {
+    const after = line.slice(closeOf(line, test[0].length - 1) + 1).trim();
+    const sign = /^(&&|\|\|)/.exec(after);
+    if (sign !== null) return say("oneTest", { n, sign: sign[1] });
+    if (/(?<![=!<>+\-*/%])=(?![=<>])/.test(line.slice(test[0].length, closeOf(line, test[0].length - 1)))) return say("store", { n });
+  }
   if (/^\}?\s*else\s*\(/.test(line)) return say("elseTest", { n });
   if (/\)\s*then\b/.test(line)) return say("then", { n });
   if (/^for\s*\([^;:]*\)\s*\{?$/.test(line) && !line.includes(",")) return say("forTest", { n });
@@ -29,6 +39,11 @@ function blockWords({ n, line }: Place): string | null {
 function signs({ n, line }: Place): string | null {
   const swapped = /=<|=>/.exec(line);
   if (swapped !== null) return say("sign", { n, typed: swapped[0], right: swapped[0] === "=<" ? "<=" : ">=" });
+  if (/\*\*/.test(line)) return say("power", { n });
+  const three = /[=!]==/.exec(line);
+  if (three !== null) return say("sign", { n, typed: three[0], right: `${three[0][0]}=` });
+  const cast = /\bdouble\s*\(\s*([a-z]\w*)\s*\)|\(\s*double\s+([a-z]\w*)\s*\)|(?:\breturn|=)\s*double\s+([a-z]\w*)\b/.exec(line);
+  if (cast !== null) return say("cast", { n, right: `(double) ${cast[1] ?? cast[2] ?? cast[3]}` });
   if (/[\w)\]]\s*<>\s*[\w(]/.test(line)) return say("sign", { n, typed: "<>", right: "!=" });
   const maths = [...line].find((char) => own(MATHS, char) !== undefined);
   if (maths !== undefined) return say("sign", { n, typed: maths, right: MATHS[maths] });
@@ -73,5 +88,6 @@ function cropWords({ n, line }: Place): string | null {
 }
 
 export function shapeSlip(place: Place): string | null {
+  if (SENTENCE.test(place.text)) return say("sentence", { n: place.n });
   return blockWords(place) ?? signs(place) ?? cropWords(place) ?? brackets(place);
 }

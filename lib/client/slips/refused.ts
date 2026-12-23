@@ -31,10 +31,10 @@ const bossyCall: Rule = ({ n, line, text }) => {
   return value === undefined ? say("needs", { n, name: bare[2], right: FILLED[bare[2]] }) : say("around", { n, value, right: `${bare[1]}.${bare[2]}(${value})` });
 };
 
-/** if (a = 1)   return level = 3; */
+/** return level = 3;   return tick % 2 = 0;   (an if or a while with = is a matter of its shape) */
 const storeForCompare: Rule = ({ n, line }, _codes, first) => {
-  if (!/cannot be converted to boolean$/.test(first.message.split("\n", 1)[0])) return null;
-  return /(?:\b(?:if|while)\s*\(|\breturn\b)[^;]*(?<![=!<>+\-*/%])=(?!=)/.test(line) ? say("store", { n }) : null;
+  if (!/cannot be converted to boolean$/.test(first.message.split("\n", 1)[0]) && first.code !== "compiler.err.unexpected.type") return null;
+  return /\breturn\b[^;]*(?<![=!<>+\-*/%])=(?!=)/.test(line) ? say("store", { n }) : null;
 };
 
 /** What javac's code names and the line does not have to prove. */
@@ -67,6 +67,8 @@ const byCode: Rule = ({ n, line, text, all, files }, codes, { code, message }) =
       const symbol = /^non-static (variable|method) (\w+)/.exec(head);
       if (symbol === null) return null;
       if (symbol[1] === "variable") return methodAt(all, n)?.isStatic === true ? say("isStatic", { n, name: symbol[2] }) : null;
+      const call = new RegExp(`\\b([A-Z]\\w*)\\.(${symbol[2]}\\s*\\((?:[^()]|\\([^()]*\\))*\\))`).exec(line);
+      if (call !== null && new RegExp(`\\bclass\\s+${call[1]}\\b`).test(all)) return say("ownClass", { n, owner: call[1], name: symbol[2], right: call[2] });
       return files.some((file) => methodsIn(bareCode(file.content)).some((method) => method.name === symbol[2])) ? say("notStatic", { n, name: symbol[2] }) : null;
     }
     case "compiler.err.method.does.not.override.superclass":
@@ -89,12 +91,17 @@ const byCode: Rule = ({ n, line, text, all, files }, codes, { code, message }) =
     }
     case "compiler.err.operator.cant.be.applied.1": {
       const types = [...message.matchAll(/^\s*(?:first|second) type:\s*(\S+)/gm)].map((match) => match[1]);
+      if (types[0] === "boolean" && /operator '(?:<|>|<=|>=)'$/.test(head) && /(?:<|>|<=|>=)[^<>&|]+(?:<|>|<=|>=)/.test(line)) return say("chain", { n });
       if (types.includes("<nulltype>") && types.some((type) => /^(?:int|double|long|boolean|char)$/.test(type))) return say("nullNumber", { n });
       const less = /operator '-'$/.test(head) && types[0] === "java.lang.String" ? /([A-Za-z_]\w*\s*-\s*\w+)/.exec(line)?.[1] : undefined;
       if (less !== undefined) return say("textMinus", { n, right: less });
       const letter = types.includes("char") && types.includes("java.lang.String") ? /"([^"\\])"/.exec(text)?.[1] : undefined;
       return letter === undefined ? null : say("letter", { n, right: `'${letter}'` });
     }
+    case "compiler.err.incomparable.types":
+      return /^incomparable types: (?:int|double|long) and boolean$|^incomparable types: boolean and (?:int|double|long)$/.test(head) ? say("truth", { n }) : null;
+    case "compiler.err.illegal.start.of.type":
+      return /\bclass\s+\w/.test(all) && all.split("}").length > all.split("{").length ? say("braceAbove", { n }) : null;
     case "compiler.err.cant.deref":
       if (/^char cannot be dereferenced$/.test(head)) return say("noDotLetter", { n });
       return /^(?:int|double|long) cannot be dereferenced$/.test(head) ? say("noDot", { n }) : null;

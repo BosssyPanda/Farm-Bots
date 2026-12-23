@@ -37,7 +37,7 @@ import java.util.regex.Pattern;
 public final class Repairer {
     public static final int MAX_FIXES = 3;
     /** Recompiles one repair attempt may use, and its time: past either, no repair. */
-    static final int MAX_COMPILES = 40;
+    static final int MAX_COMPILES = 80;
     static final long MAX_NANOS = 4_000_000_000L;
     private static final double HALF = 0.5;
     /** Names longer than this are never repaired. */
@@ -101,27 +101,31 @@ public final class Repairer {
             "catch", "finally", "throw", "new", "int", "double", "boolean", "char", "long", "String");
 
     /** Type names, and member names (methods, fields, constants), of farmbots.api and the allowlisted JDK types. */
-    private record Vocabulary(Set<String> types, Set<String> members) {
+    private record Vocabulary(Set<String> types, Set<String> members, Map<String, Set<String>> byType) {
     }
 
-    private static volatile Vocabulary builtVocabulary;
+    private static final class Holder {
+        static final Vocabulary VOCABULARY = buildVocabulary();
+
+        private Holder() {
+        }
+    }
 
     private static Vocabulary vocabulary() {
-        Vocabulary known = builtVocabulary;
-        if (known == null) {
-            known = buildVocabulary();
-            builtVocabulary = known;
-        }
-        return known;
+        return Holder.VOCABULARY;
     }
 
     private static Vocabulary buildVocabulary() {
         Set<String> types = new TreeSet<>();
         Set<String> members = new TreeSet<>();
+        Map<String, Set<String>> byType = new HashMap<>();
         for (Class<?> type : List.of(farmbots.api.Drone.class, farmbots.api.Farm.class, farmbots.api.Crop.class, farmbots.api.Direction.class,
                 farmbots.api.Tile.class, farmbots.api.Shelf.class, farmbots.api.Ledger.class)) {
             types.add(type.getSimpleName());
             reflect(type, members);
+            Set<String> own = new TreeSet<>();
+            reflect(type, own);
+            byType.put(type.getSimpleName(), Set.copyOf(own));
         }
         for (AllowList.TypeRule rule : AllowList.STANDARD.rules()) {
             String simple = rule.type().substring(rule.type().lastIndexOf('.') + 1);
@@ -131,22 +135,28 @@ public final class Repairer {
             if (rule.allMembers()) {
                 try {
                     reflect(Class.forName(rule.type()), members);
+                    Set<String> own = new TreeSet<>();
+                    reflect(Class.forName(rule.type()), own);
+                    byType.put(simple, Set.copyOf(own));
                 } catch (ClassNotFoundException | LinkageError e) {
                     // a type this JVM lacks: its members are simply not offered
                 }
             } else {
+                Set<String> own = new TreeSet<>();
                 for (String member : rule.members()) {
                     if (!member.startsWith("<")) {
                         members.add(member);
+                        own.add(member);
                     }
                 }
+                byType.put(simple, Set.copyOf(own));
             }
         }
         members.add("out");
         members.add("println");
         members.add("print");
         members.add("length");
-        return new Vocabulary(Set.copyOf(types), Set.copyOf(members));
+        return new Vocabulary(Set.copyOf(types), Set.copyOf(members), Map.copyOf(byType));
     }
 
     private static void reflect(Class<?> type, Set<String> members) {
@@ -193,8 +203,19 @@ public final class Repairer {
     /** The cost of typing typed for word: edits, plus half an edit when the capitals are wrong too; or -1 when beyond the limit. */
     static double cost(String typed, String word) {
         int letters = word.length();
-        int limit = letters >= 6 ? 2 : letters >= 3 ? 1 : 0;
+        // by the length of the right name: up to 3 letters only capitals (and Java's own words, 1 edit); 4 to 7 letters 1 edit; 8 or more 2
+        int limit = letters >= 8 ? 2 : letters >= 4 ? 1 : KEYWORDS.contains(word) ? 1 : 0;
         if (typed.length() > MAX_NAME || letters > MAX_NAME || Math.abs(typed.length() - letters) > limit) {
+            return -1;
+        }
+        String a = typed.toLowerCase(Locale.ROOT);
+        String b = word.toLowerCase(Locale.ROOT);
+        if (Math.abs(a.length() - b.length()) >= 2 && (a.startsWith(b) || b.startsWith(a) || a.endsWith(b) || b.endsWith(a))) {
+            // a name with 2 or more letters cut off or added (machine, machineGb) is another name, not a slip of the pen
+            return -1;
+        }
+        if (a.equals(b + "s") || b.equals(a + "s") || a.equals(b + "es") || b.equals(a + "es")) {
+            // singular and plural are two names (stage, stages), never a slip of the pen
             return -1;
         }
         int edits = distance(typed, word, true);
@@ -262,6 +283,23 @@ public final class Repairer {
         return out;
     }
 
+    /** Whether the > at index closes a generic type such as List<Integer>: a < with a capitalised name before it, a few tokens back. */
+    private static boolean closesGeneric(List<Token> tokens, int index) {
+        if (!tokens.get(index).text().equals(">")) {
+            return false;
+        }
+        for (int j = index - 1; j >= 1 && j >= index - 8; j--) {
+            String text = tokens.get(j).text();
+            if (text.equals("<")) {
+                return isTypeLike(tokens.get(j - 1));
+            }
+            if (!(tokens.get(j).kind() == Token.ID || text.equals(",") || text.equals("[") || text.equals("]") || text.equals("?"))) {
+                return false;
+            }
+        }
+        return false;
+    }
+
     private static boolean isTypeLike(Token t) {
         return t.kind() == Token.ID && (Character.isUpperCase(t.text().charAt(0)) || Set.of("int", "double", "boolean", "char", "long", "float",
                 "byte", "short", "var", "void").contains(t.text()));
@@ -278,7 +316,7 @@ public final class Repairer {
                 }
                 Token before = tokens.get(i - 1);
                 boolean afterKind = before.kind() == Token.ID && Set.of("class", "interface", "enum", "record").contains(before.text());
-                boolean afterType = isTypeLike(before) || before.text().equals("]") || before.text().equals(">")
+                boolean afterType = isTypeLike(before) || before.text().equals("]") || closesGeneric(tokens, i - 1)
                         || (before.kind() == Token.ID && KEYWORDS.contains(before.text()) && !Set.of("return", "new", "else", "throw", "case").contains(before.text()));
                 Token after = i + 1 < tokens.size() ? tokens.get(i + 1) : null;
                 boolean afterOk = after != null && Set.of("=", ";", ",", ")", ":", "[", "(").contains(after.text());
@@ -293,7 +331,11 @@ public final class Repairer {
     // ---------------------------------------------------------------- state
 
     /** One change: file index, [start, end) in the text at the time, the new text. */
-    private record Edit(int file, int start, int end, String to) {
+    private record Edit(int file, int start, int end, String to, boolean follower) {
+        Edit(int file, int start, int end, String to) {
+            this(file, start, end, to, false);
+        }
+
         int delta() {
             return to.length() - (end - start);
         }
@@ -304,7 +346,10 @@ public final class Repairer {
     }
 
     /** The decision at one place: its anchor token and the candidates. */
-    private record Slot(int file, int start, int end, String from, List<Candidate> candidates) {
+    private record Slot(int file, int start, int end, String from, List<Candidate> candidates, boolean brackets) {
+        Slot(int file, int start, int end, String from, List<Candidate> candidates) {
+            this(file, start, end, from, candidates, false);
+        }
     }
 
     private abstract static class Outcome {
@@ -369,7 +414,7 @@ public final class Repairer {
      */
     public static Result repair(Wrapper wrapper, List<SourceFile> files, PlayerCompiler.Compilation first,
             Function<List<SourceFile>, PlayerCompiler.Compilation> compile, Context context) {
-        if (first.status() != Status.COMPILE_ERROR || first.diagnostics().isEmpty() || first.diagnostics().get(0).line() == 0) {
+        if (first.status() != Status.COMPILE_ERROR || first.diagnostics().isEmpty()) {
             return null;
         }
         Repairer repairer = new Repairer(wrapper, files, compile, context);
@@ -431,7 +476,7 @@ public final class Repairer {
             }
             return context.allowed().test(files) ? new Success(List.of(), comp) : FAIL;
         }
-        if (comp.status() != Status.COMPILE_ERROR || fixesLeft == 0 || comp.diagnostics().get(0).line() == 0) {
+        if (comp.status() != Status.COMPILE_ERROR || fixesLeft == 0) {
             return FAIL;
         }
         List<Slot> slotList = slots(state, comp);
@@ -442,10 +487,17 @@ public final class Repairer {
             List<Candidate> worked = new ArrayList<>();
             List<Outcome> outcomes = new ArrayList<>();
             for (Candidate candidate : slot.candidates()) {
-                if (candidate.edits().size() > fixesLeft) {
+                if (fixesLeft < 1) {
                     continue;
                 }
-                Outcome sub = solve(state.apply(candidate.edits()), fixesLeft - candidate.edits().size());
+                State next = state.apply(candidate.edits());
+                if (slot.brackets() && !progress(comp, compiled(next.texts()))) {
+                    if (exhausted) {
+                        return FAIL;
+                    }
+                    continue;
+                }
+                Outcome sub = solve(next, fixesLeft - 1);
                 if (exhausted) {
                     return FAIL;
                 }
@@ -462,7 +514,26 @@ public final class Repairer {
         return FAIL;
     }
 
+    /** Whether the compile after a candidate is ok or fails later in the text than before: a bracket put in the wrong place does not move the error. */
+    private static boolean progress(PlayerCompiler.Compilation before, PlayerCompiler.Compilation after) {
+        if (after == null) {
+            return false;
+        }
+        if (after.ok()) {
+            return true;
+        }
+        Diagnostic a = before.diagnostics().get(0);
+        Diagnostic b = after.diagnostics().get(0);
+        if (b.line() == 0 || !java.util.Objects.equals(a.file(), b.file())) {
+            return false;
+        }
+        return b.line() > a.line() || b.line() == a.line() && b.col() > a.col();
+    }
+
     private Outcome decide(State state, Slot slot, List<Candidate> worked, List<Outcome> outcomes) {
+        if (slot.brackets() && worked.size() > 1) {
+            return FAIL;
+        }
         List<Integer> order = new ArrayList<>();
         for (int i = 0; i < worked.size(); i++) {
             order.add(i);
@@ -503,15 +574,15 @@ public final class Repairer {
         return -1;
     }
 
-    private static final String[][] TWINS = {{"east", "west"}, {"north", "south"}};
+    private static final List<List<String>> TWINS = List.of(List.of("east", "west"), List.of("north", "south"));
 
     private static String twinWord(String word) {
         String lower = word.toLowerCase(Locale.ROOT);
-        for (String[] pair : TWINS) {
+        for (List<String> pair : TWINS) {
             for (int side = 0; side < 2; side++) {
-                int at = lower.indexOf(pair[side]);
-                if (at >= 0 && at + pair[side].length() == lower.length()) {
-                    String other = pair[1 - side];
+                int at = lower.indexOf(pair.get(side));
+                if (at >= 0 && at + pair.get(side).length() == lower.length()) {
+                    String other = pair.get(1 - side);
                     String rest = word.substring(0, at);
                     String tail = word.substring(at);
                     String cased = Character.isUpperCase(tail.charAt(0)) ? Character.toUpperCase(other.charAt(0)) + other.substring(1) : other;
@@ -591,6 +662,9 @@ public final class Repairer {
         places.sort(Comparator.<int[]>comparingInt(p -> p[1]).thenComparingInt(p -> p[2]));
         for (int[] place : places) {
             Edit edit = applied.get(place[0]);
+            if (edit.follower()) {
+                continue;
+            }
             String finalText = texts.get(edit.file());
             SourceMap.Position at = new SourceMap(finalText, 0).position(place[2]);
             String from = originalFrom(edit);
@@ -650,8 +724,15 @@ public final class Repairer {
                     return List.of();
                 }
                 Token t = tokens.get(i);
-                if (t.kind() != Token.ID || t.text().length() > MAX_NAME || known.contains(t.text()) || isLocked(text, t.start(), locked)
-                        || t.text().length() < 2) {
+                if (t.kind() != Token.ID || t.text().length() > MAX_NAME || known.contains(t.text()) || t.text().length() < 2) {
+                    continue;
+                }
+                if (isLocked(text, t.start(), locked)) {
+                    // given code uses a name the player's own declaration spells otherwise: the typo is in the declaration
+                    Slot slot = declarationSlot(state, t.text(), declaredNames, index);
+                    if (slot != null && slots.stream().noneMatch(x -> x.start() == slot.start() && x.file() == slot.file())) {
+                        slots.add(slot);
+                    }
                     continue;
                 }
                 words++;
@@ -676,7 +757,7 @@ public final class Repairer {
                 continue;
             }
             seen++;
-            Slot slot = diagnosticSlot(state, f, diagnostic, tokenLists.get(f), declaredNames);
+            Slot slot = diagnosticSlot(state, f, diagnostic, tokenLists.get(f), declaredNames, index);
             if (slot != null) {
                 slots.add(slot);
             }
@@ -725,6 +806,31 @@ public final class Repairer {
         return lockedLines.contains(line);
     }
 
+    private Slot declarationSlot(State state, String used, Set<String> declaredNames, Map<String, List<Edit>> uses) {
+        List<Candidate> candidates = new ArrayList<>();
+        Edit anchor = null;
+        for (String name : declaredNames) {
+            double cost = cost(name, used);
+            List<Edit> places = uses.get(name);
+            if (cost < 0 || places == null || name.equals(used)) {
+                continue;
+            }
+            List<Edit> edits = renameOnly(state, places, used);
+            if (edits == null) {
+                continue;
+            }
+            for (Edit edit : edits) {
+                replaced.put(edit, state.texts().get(edit.file()).substring(edit.start(), edit.end()));
+            }
+            candidates.add(new Candidate(edits, used, cost));
+            anchor = places.get(0);
+        }
+        if (candidates.size() != 1) {
+            return null;
+        }
+        return new Slot(anchor.file(), anchor.start(), anchor.end(), state.texts().get(anchor.file()).substring(anchor.start(), anchor.end()), candidates);
+    }
+
     private Set<String> implicit() {
         return wrapper == Wrapper.STRATEGY_BODY ? Set.of("drone", "farm") : Set.of();
     }
@@ -736,8 +842,18 @@ public final class Repairer {
         boolean member = before != null && before.text().equals(".");
         boolean statementStart = before == null || Set.of(";", "{", "}").contains(before.text());
         Set<String> pool = new LinkedHashSet<>();
-        if (member) {
+        Token qualifier = member && index >= 2 ? tokens.get(index - 2) : null;
+        if (member && qualifier != null && qualifier.kind() == Token.ID && vocabulary.byType().containsKey(qualifier.text())
+                && !declaredNames.contains(qualifier.text())) {
+            // after Crop. only the names of Crop count
+            pool.addAll(vocabulary.byType().get(qualifier.text()));
+        } else if (member) {
             pool.addAll(vocabulary.members());
+            pool.addAll(declaredNames);
+            pool.addAll(implicit());
+        } else if (after != null && after.text().equals(".")) {
+            // before a . only a name that can have members stands there
+            pool.addAll(vocabulary.types());
             pool.addAll(declaredNames);
             pool.addAll(implicit());
         } else {
@@ -814,6 +930,11 @@ public final class Repairer {
             edits.add(new Edit(use.file(), use.start(), use.end(), target));
         }
         edits.sort(Comparator.<Edit>comparingInt(Edit::file).thenComparingInt(Edit::start).reversed());
+        // one rename is one repair however often the name stands: only its first place is reported as a fix
+        for (int i = 0; i < edits.size() - 1; i++) {
+            Edit e = edits.get(i);
+            edits.set(i, new Edit(e.file(), e.start(), e.end(), e.to(), true));
+        }
         return edits;
     }
 
@@ -837,9 +958,9 @@ public final class Repairer {
         return uses;
     }
 
-    private static final Pattern SYMBOL = Pattern.compile("symbol:\\s+(variable|method|class)\\s+(\\w+)");
+    
 
-    private Slot diagnosticSlot(State state, int f, Diagnostic diagnostic, List<Token> tokens, Set<String> declaredNames) {
+    private Slot diagnosticSlot(State state, int f, Diagnostic diagnostic, List<Token> tokens, Set<String> declaredNames, Map<String, List<Edit>> index) {
         String text = state.texts().get(f);
         Set<String> locked = lockedLines(typed.get(f).name(), text);
         int offset = offsetOf(text, diagnostic.line(), diagnostic.col());
@@ -850,7 +971,10 @@ public final class Repairer {
             if (!Set.of(";", ")", "]").contains(first)) {
                 return null;
             }
-            return insertion(state, f, offset, first, locked, text);
+            if (first.equals(";")) {
+                return insertion(state, f, offset, first, locked, text);
+            }
+            return bracketSlot(state, f, offset, first, locked, text, tokens);
         }
         if (code.equals("compiler.err.premature.eof")) {
             return endBrace(state, f, text, tokens);
@@ -862,7 +986,18 @@ public final class Repairer {
             }
             return insertion(state, f, semicolon, "()", locked, text);
         }
-        Matcher symbol = SYMBOL.matcher(message);
+        Matcher symbol = Pattern.compile("symbol:\\s+(variable|method|class)\\s+(\\w+)").matcher(message);
+        if (code.startsWith("compiler.err.cant.resolve") && symbol.find()) {
+            String name = symbol.group(2);
+            int line = lineStart(text, diagnostic.line());
+            int lineEnd = text.indexOf('\n', line) < 0 ? text.length() : text.indexOf('\n', line);
+            for (Token t : tokens) {
+                if (t.start() >= line && t.end() <= lineEnd && t.kind() == Token.ID && t.text().equals(name) && isLocked(text, t.start(), locked)) {
+                    return declarationSlot(state, name, declaredNames, index);
+                }
+            }
+            symbol.reset();
+        }
         if (code.equals("compiler.err.cant.resolve.location") && symbol.find() && symbol.group(1).equals("variable")) {
             String name = symbol.group(2);
             int line = lineStart(text, diagnostic.line());
@@ -876,6 +1011,40 @@ public final class Repairer {
             }
         }
         return null;
+    }
+
+    /**
+     * A missing ) or ]: every place on the line before the error where it could go. Two places that both compile are
+     * two different programs, so decide() makes no repair then.
+     */
+    private Slot bracketSlot(State state, int f, int offset, String what, Set<String> locked, String text, List<Token> tokens) {
+        int line = text.lastIndexOf('\n', Math.max(0, offset - 1)) + 1;
+        List<Candidate> candidates = new ArrayList<>();
+        Set<Integer> seen = new HashSet<>();
+        List<Integer> places = new ArrayList<>();
+        places.add(offset);
+        for (int i = tokens.size() - 1; i >= 0; i--) {
+            Token t = tokens.get(i);
+            if (t.end() >= line && t.end() < offset) {
+                places.add(t.end());
+            }
+        }
+        Set<String> results = new HashSet<>();
+        for (int place : places) {
+            // the same program twice (a ) put beside an existing ) or around a space) is one candidate
+            String result = (text.substring(0, place) + what + text.substring(place)).replaceAll("\\s+", "");
+            if (!seen.add(place) || !results.add(result) || candidates.size() >= 40) {
+                continue;
+            }
+            Slot single = insertion(state, f, place, what, locked, text);
+            if (single != null) {
+                candidates.add(single.candidates().get(0));
+            }
+        }
+        if (candidates.isEmpty()) {
+            return null;
+        }
+        return new Slot(f, offset, offset, "", candidates, true);
     }
 
     private Slot insertion(State state, int f, int offset, String what, Set<String> locked, String text) {

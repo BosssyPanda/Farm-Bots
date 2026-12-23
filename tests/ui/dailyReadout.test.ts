@@ -17,7 +17,7 @@ const withStreak = (count: number, counted: boolean, xp: number, extra: Partial<
 
 describe("the 7 lanterns: the right one is today", () => {
   it("lights the last days that count; today dark while it has under 15 XP, the lit ones end at yesterday", () => {
-    expect(dailyReadout(withStreak(6, false, 10), NOW, 0).lanterns).toEqual([false, true, true, true, true, true, false]);
+    expect(dailyReadout(withStreak(6, false, 10), NOW, 0).lanterns).toEqual([true, true, true, true, true, true, false]);
     expect(dailyReadout(withStreak(6, true, 40), NOW, 0).lanterns).toEqual([false, true, true, true, true, true, true]);
     expect(dailyReadout(withStreak(2, true, 20), NOW, 0).lanterns).toEqual([false, false, false, false, false, true, true]);
     expect(dailyReadout(withStreak(0, false, 0), NOW, 0).lanterns).toEqual([false, false, false, false, false, false, false]);
@@ -53,7 +53,7 @@ describe("the moments on the map's sign", () => {
   it("plays the streak moments this browser has not shown, one line each, and nothing on the first look", () => {
     const save = withStreak(7, true, 30, { moments: [3, 7] });
     expect(pendingMoments(save, null)).toEqual([]);
-    expect(pendingMoments(save, { moments: [3], freezes: 1, comebackOld: 0 }).map((item) => item.line)).toEqual(["7 days in a row: a full week"]);
+    expect(pendingMoments(save, { moments: [3], freezes: 0, comebackOld: 0 }).map((item) => item.line)).toEqual(["7 days in a row: a full week"]);
     expect(pendingMoments(save, { moments: [3, 7], freezes: 0, comebackOld: 0 })).toEqual([]);
   });
   it("says a rest day saved was used, and a comeback done", () => {

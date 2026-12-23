@@ -6,27 +6,50 @@
  * sun's place comes from lib/stores/dailySun.ts: it eases there in about 1.2 s (at once under reduced motion), lights up with
  * rays when the goal is reached, and sinks away while a flight or a close view is under way.
  */
-import { BoxGeometry, Group, Mesh, MeshBasicMaterial, Scene, Vector3, type PerspectiveCamera } from "three";
+import { AdditiveBlending, BoxGeometry, CanvasTexture, Euler, Group, Mesh, MeshLambertMaterial, Quaternion, Scene, Sprite, SpriteMaterial, Vector3, type PerspectiveCamera } from "three";
+import { SKY_BAND_PX } from "./mapCam";
 import { useDailySun } from "@/lib/stores/dailySun";
+
+export { SKY_BAND_PX };
 
 /** How far behind the camera's target plane the arc stands, in metres: past every island's far edge and tower. */
 const DEPTH = 330;
-/** Layout in window shares (the picked picture): the arc's ends, its top, and the sun's size. */
-const ARC = Object.freeze({ left: 0.25, right: 0.75, endY: 0.16, topY: 0.045 });
-const BLOCK_PX = 12;
-const SUN_BLOCKS = 4.4;
-const ARC_COUNT = 56;
+/** Layout in window shares (the picked picture): the arc's ends and its top. */
+const ARC = Object.freeze({ left: 0.25, right: 0.75, endY: 0.14, topY: 0.07 });
+/** Block sizes on a 900 px high window (they scale with the window's height). */
+const ARC_BLOCK_PX = 10;
+const SUN_BLOCK_PX = 11;
+const SUN_RADIUS = 3.6;
+const ARC_COUNT = 48;
 const CLIMB_SECONDS = 1.2;
 
-const INK = new MeshBasicMaterial({ color: 0x2b1d14, fog: false });
-const WOOD = new MeshBasicMaterial({ color: 0x8a5a3e, fog: false });
-const WOOD_HI = new MeshBasicMaterial({ color: 0xa8714e, fog: false });
-const LIT = new MeshBasicMaterial({ color: 0xffd27a, fog: false });
-const SUN = new MeshBasicMaterial({ color: 0xffe9a6, fog: false });
-const SUN_CORE = new MeshBasicMaterial({ color: 0xfff6d0, fog: false });
-const SUN_DIM = new MeshBasicMaterial({ color: 0xffd45a, fog: false });
-const RAY = new MeshBasicMaterial({ color: 0xffe08a, fog: false });
+/** Real cubes seen from a slight angle (a camera-relative tilt), lit by the scene's lights and by a glow of their own. */
+const TILT = new Quaternion().setFromEuler(new Euler(0.3, -0.42, 0));
+const wood = (color: number, emissive = 0x000000, power = 0): MeshLambertMaterial => new MeshLambertMaterial({ color, emissive, emissiveIntensity: power, fog: false });
+const WOOD = wood(0x8a5a3e, 0x2a160a, 0.35);
+const WOOD_HI = wood(0xa8714e, 0x2a160a, 0.35);
+const WOOD_GLOW = wood(0xe0a24a, 0xffa733, 0.75);
+const WOOD_GLOW_HI = wood(0xf0b85c, 0xffa733, 0.85);
+const GOLD = [wood(0xffc23d, 0xffa21a, 0.7), wood(0xffd263, 0xffb22e, 0.75), wood(0xf5a928, 0xe08a10, 0.65)];
+const GOLD_GOAL = [wood(0xffd05a, 0xffb52a, 0.95), wood(0xffe283, 0xffc948, 1), wood(0xffbd3a, 0xffa21a, 0.9)];
+const RAY = wood(0xffd76a, 0xffc13a, 1);
 const UNIT = new BoxGeometry(1, 1, 1);
+
+/** A soft warm halo: a radial gradient on a sprite behind the sun, added to the picture. */
+function haloTexture(): CanvasTexture {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 128;
+  const ctx = canvas.getContext("2d");
+  if (ctx !== null) {
+    const g = ctx.createRadialGradient(64, 64, 4, 64, 64, 64);
+    g.addColorStop(0, "rgba(255,214,110,0.95)");
+    g.addColorStop(0.35, "rgba(255,190,80,0.45)");
+    g.addColorStop(1, "rgba(255,170,60,0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 128, 128);
+  }
+  return new CanvasTexture(canvas);
+}
 
 export interface SunRig {
   /** Puts the sun into `scene` behind the island and places every block through `camera`; `shown` false sinks it away. */
@@ -36,14 +59,6 @@ export interface SunRig {
   /** Whether the sun still moves (a climb, a sink or a moment): the frame loop keeps drawing. */
   readonly busy: boolean;
   dispose(): void;
-}
-
-interface Piece {
-  readonly mesh: Mesh;
-  /** Place on the window, px from the top left, and the size in blocks. */
-  px: number;
-  py: number;
-  size: number;
 }
 
 function arcGeometry(width: number, height: number): { xc: number; yc: number; r: number; a: number } {
@@ -60,28 +75,29 @@ const fwd = new Vector3();
 export function createSunRig(): SunRig {
   const group = new Group();
   group.name = "daily-sun";
-  const make = (material: MeshBasicMaterial): Mesh => {
+  const make = (material: MeshLambertMaterial): Mesh => {
     const mesh = new Mesh(UNIT, material);
     mesh.frustumCulled = false;
     mesh.renderOrder = -10;
     group.add(mesh);
     return mesh;
   };
-  const outline = Array.from({ length: ARC_COUNT }, () => make(INK));
-  const body = Array.from({ length: ARC_COUNT }, (_, i) => make(i % 2 === 0 ? WOOD : WOOD_HI));
-  const glow = Array.from({ length: ARC_COUNT }, () => make(LIT));
-  // The sun: a round of blocks (radius 4.4 blocks), a lighter core, and 12 rays for the moment.
-  const disc: Array<{ mesh: Mesh; ix: number; iy: number }> = [];
-  const core: Array<{ mesh: Mesh; ix: number; iy: number }> = [];
-  for (let iy = -5; iy <= 5; iy += 1) for (let ix = -5; ix <= 5; ix += 1) {
-    const d = Math.hypot(ix, iy);
-    if (d <= SUN_BLOCKS + 0.4) disc.push({ mesh: make(SUN), ix, iy });
-    if (d <= 2.2) core.push({ mesh: make(SUN_CORE), ix, iy });
+  const beams = Array.from({ length: ARC_COUNT }, () => make(WOOD));
+  // The sun: a ball of cubes (only the outer ones are made), shaded by their place so its steps read as a round blocky ball.
+  const ball: Array<{ mesh: Mesh; ix: number; iy: number; iz: number; shade: number }> = [];
+  const R = SUN_RADIUS;
+  const inside = (x: number, y: number, z: number): boolean => Math.hypot(x, y, z) <= R + 0.35;
+  for (let iz = -4; iz <= 4; iz += 1) for (let iy = -4; iy <= 4; iy += 1) for (let ix = -4; ix <= 4; ix += 1) {
+    if (!inside(ix, iy, iz)) continue;
+    if (inside(ix + 1, iy, iz) && inside(ix - 1, iy, iz) && inside(ix, iy + 1, iz) && inside(ix, iy - 1, iz) && inside(ix, iy, iz + 1) && inside(ix, iy, iz - 1)) continue;
+    const light = (-ix * 0.5 + iy * 0.7 + iz * 0.5) / R;
+    ball.push({ mesh: make(GOLD[1] as MeshLambertMaterial), ix, iy, iz, shade: light > 0.35 ? 1 : light < -0.35 ? 2 : 0 });
   }
-  const rim = Array.from({ length: 28 }, () => make(INK));
-  const rays = Array.from({ length: 12 }, () => make(RAY));
-  const sunDim = disc.map((piece) => ({ ...piece, dim: make(SUN_DIM) }));
-  for (const piece of sunDim) piece.dim.visible = false;
+  const rays = Array.from({ length: 16 }, () => make(RAY));
+  const halo = new Sprite(new SpriteMaterial({ map: haloTexture(), blending: AdditiveBlending, depthWrite: false, transparent: true, fog: false }));
+  halo.renderOrder = -11;
+  halo.frustumCulled = false;
+  group.add(halo);
 
   let shown = useDailySun.getState().from;
   let vis = 0;
@@ -90,17 +106,24 @@ export function createSunRig(): SunRig {
   let clock = 0;
   let centre: { x: number; y: number } | null = null;
   let busy = false;
+  const q = new Quaternion();
+  const qz = new Quaternion();
+  const zAxis = new Vector3(0, 0, 1);
 
-  const place = (mesh: Mesh, camera: PerspectiveCamera, width: number, height: number, px: number, py: number, blocks: number, scale: number, layer = 0): void => {
-    // `layer` stands a piece 0.6 m nearer the camera than the one under it, so the blocks never fight over the same depth.
+  /** Puts a piece on the window (px from the top left) at the group's depth, `layer` nearer for each step, facing the tilted camera. */
+  const place = (mesh: Mesh | Sprite, camera: PerspectiveCamera, width: number, height: number, px: number, py: number, sizePx: number, layer = 0, turn = 0, stretch = 1): void => {
     const depth = DEPTH - layer * 0.6;
     ray.set((px / width) * 2 - 1, 1 - (py / height) * 2, 0.5).unproject(camera).sub(eye).normalize();
-    const along = depth / Math.max(0.2, ray.dot(fwd));
-    mesh.position.copy(eye).addScaledVector(ray, along);
-    const metres = ((2 * Math.tan((camera.fov * Math.PI) / 360)) * depth * BLOCK_PX) / height;
-    mesh.scale.setScalar(metres * blocks * scale);
-    mesh.quaternion.copy(camera.quaternion);
-    mesh.visible = scale > 0.02;
+    mesh.position.copy(eye).addScaledVector(ray, depth / Math.max(0.2, ray.dot(fwd)));
+    const metres = ((2 * Math.tan((camera.fov * Math.PI) / 360)) * depth * sizePx) / height;
+    if (mesh instanceof Sprite) {
+      mesh.scale.set(metres, metres, 1);
+      return;
+    }
+    qz.setFromAxisAngle(zAxis, turn);
+    q.copy(camera.quaternion).multiply(qz).multiply(TILT);
+    mesh.quaternion.copy(q);
+    mesh.scale.set(metres * stretch, metres, metres);
   };
 
   return {
@@ -116,12 +139,12 @@ export function createSunRig(): SunRig {
       clock += dt;
       const target = state.target;
       const wantVis = isShown ? 1 : 0;
+      if (vis < 0.02 && wantVis === 0) shown = state.from;
       if (reduced) {
         shown = target;
         vis = wantVis;
       } else {
-        const k = 1 - Math.exp((-dt * 4.2) / CLIMB_SECONDS) ;
-        shown += (target - shown) * k;
+        shown += (target - shown) * (1 - Math.exp((-dt * 4.2) / CLIMB_SECONDS));
         if (Math.abs(target - shown) < 0.002) shown = target;
         vis += (wantVis - vis) * (1 - Math.exp(-dt * 6));
         if (Math.abs(wantVis - vis) < 0.01) vis = wantVis;
@@ -136,46 +159,48 @@ export function createSunRig(): SunRig {
       eye.setFromMatrixPosition(camera.matrixWorld);
       fwd.set(0, 0, -1).applyQuaternion(camera.quaternion);
       const g = arcGeometry(width, height);
+      const k = height / 900;
+      const A = ARC_BLOCK_PX * k;
+      const U = SUN_BLOCK_PX * k;
       const point = (t: number): { x: number; y: number } => {
         const angle = -g.a + 2 * g.a * t;
         return { x: g.xc + g.r * Math.sin(angle), y: g.yc - g.r * Math.cos(angle) };
       };
-      // A sinking sun drops 60 px and shrinks; a rising one comes back up the same way.
-      const drop = (1 - vis) * 60;
-      const arcScale = vis;
+      const drop = (1 - vis) * 60 * k;
+      // The arc: beams along the curve; the part the sun has passed glows softly, the rest is plain wood.
       for (let i = 0; i < ARC_COUNT; i += 1) {
-        const t = i / (ARC_COUNT - 1);
-        const p = point(t);
-        const lit = t <= shown + 0.0001 && shown > 0;
-        place(outline[i] as Mesh, camera, width, height, p.x, p.y + drop, 1.7, arcScale, 0);
-        place(body[i] as Mesh, camera, width, height, p.x, p.y + drop, 1.3, arcScale, 1);
-        const glowMesh = glow[i] as Mesh;
-        place(glowMesh, camera, width, height, p.x, p.y + drop, 0.8, lit ? arcScale : 0, 2);
+        const t0 = i / ARC_COUNT;
+        const t1 = (i + 1) / ARC_COUNT;
+        const p0 = point(t0);
+        const p1 = point(t1);
+        const mid = point((t0 + t1) / 2);
+        const length = Math.hypot(p1.x - p0.x, p1.y - p0.y);
+        const lit = (t0 + t1) / 2 <= shown && shown > 0;
+        const beam = beams[i] as Mesh;
+        beam.material = lit ? (i % 2 === 0 ? WOOD_GLOW : WOOD_GLOW_HI) : i % 2 === 0 ? WOOD : WOOD_HI;
+        place(beam, camera, width, height, mid.x, mid.y + drop, 2.1 * A * vis, 0, -Math.atan2(p1.y - p0.y, p1.x - p0.x), (length * 1.1) / (2.1 * A));
+        beam.visible = vis > 0.02;
       }
       const sp = point(shown);
-      const pulse = state.reached ? 1 + 0.04 * Math.sin(clock * 3) : 1;
-      const grow = (state.reached ? 1.12 : 1) * pulse * (burst > 1.8 ? 1 + (burst - 1.8) * 0.6 : 1);
-      centre = vis > 0.05 ? { x: sp.x, y: sp.y + drop } : null;
+      const reached = state.reached;
+      const grow = (reached ? 1.25 : 1) * (reached ? 1 + 0.03 * Math.sin(clock * 3) : 1) * (burst > 1.8 ? 1 + (burst - 1.8) * 0.5 : 1);
       const cx = sp.x;
       const cy = sp.y + drop;
-      const bPx = BLOCK_PX * 1.0;
-      sunDim.forEach((piece) => {
-        const useDim = !state.reached;
-        piece.mesh.visible = false;
-        place(piece.dim, camera, width, height, cx + piece.ix * bPx * grow, cy + piece.iy * bPx * grow, 1.02 * grow, useDim ? vis : 0, 3);
-        piece.dim.visible = useDim && vis > 0.02;
-        place(piece.mesh, camera, width, height, cx + piece.ix * bPx * grow, cy + piece.iy * bPx * grow, 1.02 * grow, useDim ? 0 : vis, 3);
+      centre = vis > 0.05 ? { x: sp.x, y: sp.y + drop } : null;
+      const palette = reached ? GOLD_GOAL : GOLD;
+      ball.forEach((piece) => {
+        piece.mesh.material = palette[piece.shade] as MeshLambertMaterial;
+        place(piece.mesh, camera, width, height, cx + piece.ix * U * grow, cy + piece.iy * U * grow, U * 1.02 * grow * vis, 2 - piece.iz * 0.01);
+        piece.mesh.visible = vis > 0.02;
       });
-      core.forEach((piece) => place(piece.mesh, camera, width, height, cx + piece.ix * bPx * grow, cy + piece.iy * bPx * grow, 1.0 * grow, state.reached ? vis : 0, 4));
-      // The rim: a ring of dark blocks just outside the disc, as on the signs' ink edges.
-      rim.forEach((mesh, i) => {
-        const a = (i / rim.length) * Math.PI * 2;
-        place(mesh, camera, width, height, cx + Math.cos(a) * (SUN_BLOCKS + 1.1) * bPx * grow, cy + Math.sin(a) * (SUN_BLOCKS + 1.1) * bPx * grow, 0.9 * grow, vis, 2);
-      });
+      halo.visible = vis > 0.02;
+      (halo.material as SpriteMaterial).opacity = (reached ? 0.6 : 0.28) * vis;
+      place(halo, camera, width, height, cx, cy, U * (reached ? 22 : 15) * grow, 4);
       rays.forEach((mesh, i) => {
-        const a = (i / rays.length) * Math.PI * 2 + clock * 0.15;
-        const reach = (SUN_BLOCKS + 3.2 + (burst > 0 ? Math.min(2, burst) * 0.8 : 0)) * bPx * grow;
-        place(mesh, camera, width, height, cx + Math.cos(a) * reach, cy + Math.sin(a) * reach, 1.5 * grow, state.reached ? vis : 0, 3);
+        const a = (i / rays.length) * Math.PI * 2 + clock * 0.12;
+        const reach = (R + 2.6 + (i % 2 === 0 ? 1.2 : 0) + (burst > 0 ? Math.min(2, burst) * 0.8 : 0)) * U * grow;
+        place(mesh, camera, width, height, cx + Math.cos(a) * reach, cy + Math.sin(a) * reach, U * (i % 2 === 0 ? 1.3 : 0.9) * grow * vis, 3, a);
+        mesh.visible = reached && vis > 0.02;
       });
     },
     dispose() {

@@ -18,7 +18,7 @@ import { useMapView } from "@/lib/stores/mapView";
 import { SIGN_AREA_PX } from "@/components/world/mapfly/mapCam";
 import { createMapDirector, type MapDirector, type MutableDirectorInput } from "@/components/world/mapfly/mapDirector";
 import { installMapHands } from "@/components/world/mapfly/mapHands";
-import { createSunRig, type SunRig } from "@/components/world/mapfly/dailySun";
+import { SKY_BAND_PX, createSunRig, type SunRig } from "@/components/world/mapfly/dailySun";
 import { createWorldCache, type WorldCache } from "./worldCache";
 import type { CameraRequest } from "@/lib/stores/cockpit";
 import type { SkyValues } from "@/lib/stores/sky";
@@ -290,7 +290,7 @@ export function BlockyIsland(props: BlockyIslandProps): null {
   const { settings } = useRenderSettings();
   const composer = useComposer(camera, settings);
   // On the map the signs cover the bottom of the window and nothing else: the island is framed above them.
-  const wantReserve = mapShown ? { top: 0, right: 0, bottom: SIGN_AREA_PX, left: 0 } : { top: reserveTop, right: reserve, bottom: reserveBottom, left: reserveLeft };
+  const wantReserve = mapShown ? { top: SKY_BAND_PX, right: 0, bottom: SIGN_AREA_PX, left: 0 } : { top: reserveTop, right: reserve, bottom: reserveBottom, left: reserveLeft };
   const live = useRef({ plot, instantView: instantView || mapShown, fieldView: fieldView && !mapShown, lesson: mapShown ? null : lesson, reserve: wantReserve });
   useLayoutEffect(() => {
     live.current = { plot, instantView: instantView || mapShown, fieldView: fieldView && !mapShown, lesson: mapShown ? null : lesson, reserve: wantReserve };

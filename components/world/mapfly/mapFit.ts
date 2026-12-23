@@ -8,7 +8,7 @@
 import { Box3, Vector3, type BufferAttribute, type Mesh, type Object3D, type PerspectiveCamera, type Scene } from "three";
 import type { RigPose } from "@/components/world/blocky/shared/camera.mjs";
 import { DEG, clamp, type Orbit } from "./camPose";
-import { MAP_ELEVATION, SIGN_AREA_PX } from "./mapCam";
+import { MAP_ELEVATION, SIGN_AREA_PX, SKY_BAND_PX } from "./mapCam";
 
 /** The camera's vertical lens on the map (mapDirector RIG_FOV). */
 const FOV = 30 * DEG;
@@ -144,7 +144,7 @@ export function projectBounds(points: Float32Array, o: Orbit, width: number, hei
     const sy = (x * upv.x + y * upv.y + z * upv.z) / (depth * TAN_HALF);
     const px = ((sx + 1) / 2) * width;
     // The rig slides the picture up by half of what the signs cover (its view offset), so the target sits in the middle of the free band.
-    const py = ((1 - sy) / 2) * height - SIGN_AREA_PX / 2;
+    const py = ((1 - sy) / 2) * height - (SIGN_AREA_PX - SKY_BAND_PX) / 2;
     if (px < out.minX) out.minX = px;
     if (px > out.maxX) out.maxX = px;
     if (py < out.minY) out.minY = py;
@@ -176,7 +176,8 @@ function place(points: FitPoints, hero: RigPose, distance: number, elevation: nu
   probe.distance = distance;
   probe.azimuth = hero.azimuth;
   probe.elevation = elevation;
-  const freeTop = TOP_MARGIN_PX;
+  // The top band stays sky for the daily goal's arc and sun (dailySun.ts): the land and its landmark are framed below it.
+  const freeTop = Math.max(TOP_MARGIN_PX, SKY_BAND_PX);
   const freeBottom = height - FRONT_EDGE_FROM_BOTTOM_PX;
   const sample = tipCut ? points.landNoTip : points.land;
   void topY;
@@ -211,7 +212,8 @@ function nearest(points: FitPoints, hero: RigPose, elevation: number, width: num
 export function fitClose(points: FitPoints, hero: RigPose, width: number, height: number): FitResult {
   const elevation = clamp(Math.max(hero.elevation, MIN_ELEVATION), MAP_ELEVATION.min, MAP_ELEVATION.max);
   const whole = nearest(points, hero, elevation, width, height, false);
-  if (whole.fill >= 0.65) return { orbit: whole.orbit, fill: whole.fill, tipCut: false };
+  // A tall landmark's tip no longer leaves the picture at the top: the sky band above is kept clear of every island.
+  if (SKY_BAND_PX > 0 || whole.fill >= 0.65) return { orbit: whole.orbit, fill: whole.fill, tipCut: false };
   const cut = nearest(points, hero, elevation, width, height, true);
   return cut.fill > whole.fill ? { orbit: cut.orbit, fill: cut.fill, tipCut: true } : { orbit: whole.orbit, fill: whole.fill, tipCut: false };
 }

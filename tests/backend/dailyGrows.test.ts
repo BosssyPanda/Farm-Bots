@@ -78,7 +78,9 @@ describe("the player's own clock: a day starts at 04:00 local time", () => {
   it("XP after 04:00 the next morning starts a new day: the sun is empty again and the streak holds", () => {
     const evening = at("2026-12-22T21:00:00Z");
     const save0 = createEmptySave("proof", evening);
-    const paid = completeStep(save0, { stepId: "A2.1.1/write", kind: "write", solvedOnTry: 1, answerShown: false }, evening, 0);
+    const first = completeStep(save0, { stepId: "A2.1.1/write", kind: "write", solvedOnTry: 1, answerShown: false }, evening, 0);
+    if (!first.ok) throw new Error("step refused");
+    const paid = completeStep(first.value.save, { stepId: "A2.1.2/fill", kind: "fill", solvedOnTry: 1, answerShown: false }, evening, 0);
     if (!paid.ok) throw new Error("step refused");
     const next = at("2026-12-23T09:00:00Z");
     const read = dailyReadout(paid.value.save, next, 0);

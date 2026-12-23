@@ -112,6 +112,12 @@ export function DailySunSign(): ReactElement | null {
     };
   }, [readout]);
 
+  // A lantern lights now (today reached 15 XP while the map is open): a small tick.
+  const tick = useDailySun((state) => state.tickId);
+  useEffect(() => {
+    if (tick > 0) audio.current?.play("click");
+  }, [tick]);
+
   // Leaving the map remembers where the sun stood.
   useEffect(() => {
     return () => useDailySun.getState().seen(lastFraction.current);

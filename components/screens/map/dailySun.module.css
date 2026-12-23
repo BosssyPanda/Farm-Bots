@@ -3,18 +3,18 @@
 .sign {
   --plank: linear-gradient(#95623a 0 32%, #6b4528 32% 35%, #8d5c36 35% 66%, #6b4528 66% 69%, #855631 69% 100%);
   position: absolute;
-  top: 11.5%;
-  left: 50%;
-  width: 330px;
-  margin-left: -165px;
-  padding: 9px 16px 10px;
+  top: 98px;
+  left: 20px;
+  width: 300px;
+  margin-left: 0;
+  padding: 7px 14px 8px;
   background: var(--plank);
   border: 3px solid #2b1d14;
   border-radius: 5px;
   box-shadow: 0 4px 0 #2b1d14, inset 0 2px 0 rgba(255, 255, 255, 0.2);
   box-sizing: border-box;
   color: #fff6e3;
-  font: 700 20px/1 var(--font-fredoka), "Fredoka", ui-rounded, system-ui, sans-serif;
+  font: 700 18px/1 var(--font-fredoka), "Fredoka", ui-rounded, system-ui, sans-serif;
   text-shadow: 0 2px 0 rgba(43, 29, 20, 0.6);
   pointer-events: none;
   transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease-out;
@@ -31,7 +31,7 @@
   position: absolute;
   bottom: 100%;
   width: 4px;
-  height: 46px;
+  height: 18px;
   margin-bottom: 3px;
   background: #dcc79e;
   box-shadow: inset -1px 0 0 #b39b6e, 0 0 0 1px rgba(43, 29, 20, 0.35);
@@ -59,8 +59,8 @@
 .lanterns {
   display: flex;
   justify-content: center;
-  gap: 11px;
-  margin: 4px 0 2px;
+  gap: 10px;
+  margin: 2px 0 1px;
   padding: 0;
   list-style: none;
 }
@@ -74,14 +74,14 @@
 .lantern::before {
   content: "";
   width: 3px;
-  height: 11px;
+  height: 8px;
   background: #dcc79e;
 }
 
 .lantern i {
   display: block;
-  width: 22px;
-  height: 26px;
+  width: 20px;
+  height: 22px;
   border: 3px solid #2b1d14;
   border-radius: 4px;
   box-sizing: border-box;
@@ -113,7 +113,7 @@
 }
 
 .line {
-  font: 600 15px/1.2 var(--font-fredoka), "Fredoka", ui-rounded, system-ui, sans-serif;
+  font: 600 14px/1.2 var(--font-fredoka), "Fredoka", ui-rounded, system-ui, sans-serif;
   text-align: center;
   white-space: nowrap;
 }

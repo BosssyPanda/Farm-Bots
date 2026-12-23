@@ -77,7 +77,7 @@ export function DailySettings(): ReactElement | null {
           {COPY.offTitle}
         </h2>
         <PlankSegmented label={COPY.offTitle} options={OFF_OPTIONS} value={save.streak.restWeekday === null ? "none" : String(save.streak.restWeekday)} onChange={chooseOff} columns={8} />
-        <p className={styles.note} role="status">
+        <p className={styles.note} aria-live="polite">
           {wait > 0 || refused ? COPY.offLocked(Math.max(1, wait)) : COPY.offHint}
         </p>
       </section>

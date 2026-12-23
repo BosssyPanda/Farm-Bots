@@ -18,6 +18,11 @@ import type { BlockyMaterials } from "@/components/world/blocky/materials.mjs";
 import type { WrongTile } from "@/lib/runner/contract";
 import { Group, Mesh } from "three";
 import type { Object3D, Scene } from "three";
+import { CROP_BOXES } from "@/components/world/blocky/farm/models.mjs";
+import type { StartCrop } from "@/lib/sim/startField";
+
+/** The crop models' last stage. */
+const RIPE = 3;
 
 /** The field the island has now: its north-west corner in metres, its size in tiles, and its ground height. */
 export interface LooksField {
@@ -42,8 +47,10 @@ export interface LooksInput {
   readonly inUse: boolean;
   readonly asked: ReadonlyArray<AskedTile> | null;
   readonly wrong: ReadonlyArray<WrongTile> | null;
-  /** No run is on the field, so Bossy stands where he started (he hovers while tiles are framed). */
+  /** No run is on the field, so Bossy stands where he started, on (0, 0) (he hovers while tiles are framed). */
   readonly resting: boolean;
+  /** The crops that stand on the field before a run (the step's or the challenge's own field); null for none. */
+  readonly standing: ReadonlyArray<StartCrop> | null;
 }
 
 export interface FieldLooks {
@@ -68,6 +75,28 @@ export interface FieldLooksParts {
 /** Bossy hovers this high over the field while tiles are framed or missed, so his body never stands over a pair or a crop. */
 export const HOVER_METRES = 1;
 const HOVER_RATE = 5;
+/** Between the top of a crop and his feet. */
+const AIR_METRES = 0.25;
+
+const tops = new Map<string, number>();
+function topOf(crop: string): number {
+  const known = tops.get(crop);
+  if (known !== undefined) return known;
+  const top = Math.max(...CROP_BOXES(crop, RIPE).map((box) => (box[1] ?? 0) + (box[4] ?? 0)));
+  tops.set(crop, top);
+  return top;
+}
+
+/** How high he hovers over these crops, so each can be seen under him: over the tallest one, at least HOVER_METRES (which clears wheat and an empty tile). */
+export function hoverOver(crops: ReadonlyArray<{ readonly crop: string }>): number {
+  const taller = crops.filter(({ crop }) => crop !== "NONE" && crop !== "WHEAT").map(({ crop }) => topOf(crop) + AIR_METRES);
+  return Math.max(HOVER_METRES, ...taller);
+}
+
+/** The crops before a run that he would hide where he waits: on his own tile (0, 0) and on the ones beside it. */
+export function besideHim(standing: ReadonlyArray<StartCrop> | null): ReadonlyArray<StartCrop> {
+  return (standing ?? []).filter(({ x, y }) => x <= 1 && y <= 1);
+}
 
 /** The tiles that lie on the field (a choice may name a tile the step's field does not have). */
 export function tilesOnField<T extends { readonly x: number; readonly y: number }>(field: LooksField, tiles: ReadonlyArray<T>): T[] {
@@ -102,7 +131,7 @@ export function createFieldLooks(parts: FieldLooksParts): FieldLooks {
   root.name = "field-looks";
   scene.add(root);
   const shrug: Shrug = createShrug(world.bossy.root); // the shrug never plays under reduced motion (set() below), so it needs no reduced flag
-  let input: LooksInput = { inUse: false, asked: null, wrong: null, resting: true };
+  let input: LooksInput = { inUse: false, asked: null, wrong: null, resting: true, standing: null };
   let numbers: { readonly mesh: Mesh; readonly sig: string } | null = null;
   let missed: { readonly marks: MissedMarks; readonly sig: string } | null = null;
   let shrugFor: ReadonlyArray<WrongTile> | null = null;
@@ -164,13 +193,15 @@ export function createFieldLooks(parts: FieldLooksParts): FieldLooks {
       else dropNumbers();
       if (usable && input.wrong !== null) layMissed(field, input.wrong);
       else dropMissed();
-      // He floats over the framed tiles and over the missed ones, so his body never stands on a frame, a pair or a crop.
-      hoverGoal = (input.resting && frames.length > 0) || missed !== null ? 1 : 0;
+      // He floats over the framed tiles, over the missed ones and over the crops of a task that has not run yet, so his body never stands on a
+      // frame, a pair or a crop.
+      const under = [...(missed !== null ? (input.wrong ?? []) : []), ...(usable && input.resting ? besideHim(input.standing) : [])];
+      hoverGoal = under.length > 0 ? hoverOver(under) : input.resting && frames.length > 0 ? HOVER_METRES : 0;
       hover = parts.reduced() ? hoverGoal : hover + (hoverGoal - hover) * Math.min(1, dt * HOVER_RATE);
       if (Math.abs(hoverGoal - hover) < 0.002) hover = hoverGoal;
       shrug.update(dt);
       // After the world's own update has set Bossy for this frame (it assigns his height there, never accumulates).
-      world.bossy.root.position.y += HOVER_METRES * hover;
+      world.bossy.root.position.y += hover;
     },
     get busy() {
       return shrug.playing || hover !== hoverGoal;

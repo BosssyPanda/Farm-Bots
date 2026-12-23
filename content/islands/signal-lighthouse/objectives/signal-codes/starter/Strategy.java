@@ -1,7 +1,7 @@
 public class Strategy {
     // Return each character's code as 8 binary digits, joined by single spaces.
     // encode("Hi") is "01001000 01101001". An empty word gives "".
-    // WRITE THE FOR LOOP HERE (about 6 lines): for each character, get its code with (int),
+    // WRITE THE FOR LOOP HERE (about 7 lines): for each character, get its code with (int),
     // put a space before every code except the first, then add bitsOf(code) to result.
     public String encode(String word) {
         String result = "";

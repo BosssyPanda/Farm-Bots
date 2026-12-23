@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import StepPaper, { scrollTargetFor } from "@/components/screens/kit/stepper/StepPaper";
-import { useStepKeys } from "@/components/screens/kit/stepper/useStepByStep";
+import { useStepByStep, useStepKeys } from "@/components/screens/kit/stepper/useStepByStep";
 import { attachPlayback, detachPlayback } from "@/lib/stores/playback";
 import { beginStepByStep, closeStepByStep, PLAY_STEP_MS, useStepStore } from "@/lib/stores/stepByStep";
 import type { RunSubmissionV2 } from "@/lib/runner/contract";
@@ -34,6 +34,24 @@ afterEach(() => {
   closeStepByStep();
   detachPlayback();
   vi.useRealTimers();
+});
+
+function Closes(): string {
+  return `closed ${useStepByStep(LAST, false).closes}`;
+}
+
+describe("closing the paper", () => {
+  it("is counted, so the clipboard brings the run's result line back into view", async () => {
+    attachPlayback({ frameCount: 17, index: -1, seek: () => undefined });
+    render(<Closes />);
+    expect(screen.getByText("closed 0")).toBeTruthy();
+    await act(async () => {
+      await beginStepByStep(LAST, okTransport);
+    });
+    expect(screen.getByText("closed 0")).toBeTruthy();
+    act(() => closeStepByStep());
+    expect(screen.getByText("closed 1")).toBeTruthy();
+  });
 });
 
 describe("the wooden strip and the keys", () => {

@@ -370,7 +370,7 @@ export function FarmScreen(): ReactElement {
     onFoldChange: fold.setByPlayer,
     onReach: requestMonaco,
     paperKey: SCOPE,
-    resultTick: state.response === null ? 0 : 1,
+    resultTick: (state.response === null ? 0 : 1) + stepper.closes,
     foot: tab === "guide" ? <span /> : below,
     sheet: stepper.sheet,
     editor: tab === "guide" ? (

@@ -7,7 +7,7 @@
  * The button shows once the code has run, right or wrong, and asks for a debug run of the code that ran last. The page
  * is not given anything else: the paper is loaded when the button is pressed (the island page is at its size budget).
  */
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, type ReactElement } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from "react";
 import type { CodeClipboardProps } from "@/components/screens/kit/CodeClipboard";
 import { KIT_COPY } from "@/components/screens/kit/copy";
 import type { DebugTransport } from "@/lib/debug/request";
@@ -83,6 +83,8 @@ export interface StepByStepParts {
   /** The clipboard's sheet while Step by step is open, else null. */
   readonly sheet: CodeClipboardProps["sheet"];
   readonly open: boolean;
+  /** How often it was closed: the clipboard brings the run's result line back into view each time (its resultTick). */
+  readonly closes: number;
 }
 
 /**
@@ -96,6 +98,12 @@ export function useStepByStep(last: RunSubmissionV2 | null, away: boolean, where
   const note = useStepStore((state) => state.note);
   const button = useRef<HTMLButtonElement>(null);
   const was = useRef(phase);
+  const [seen, setSeen] = useState(phase);
+  const [closes, setCloses] = useState(0);
+  if (seen !== phase) {
+    setSeen(phase);
+    if (seen === "open" && phase === "closed") setCloses(closes + 1);
+  }
   const lastKey = last === null ? null : `${last.objectiveId}\n${JSON.stringify(last.files)}`;
   useStepKeys(phase === "loading" || phase === "open");
   // Another run, another challenge or leaving the screen: everything closes and the field goes back.
@@ -150,5 +158,5 @@ export function useStepByStep(last: RunSubmissionV2 | null, away: boolean, where
           ),
         }
       : null;
-  return { button: view, reads: <ReadsTag />, sheet, open: phase === "open" };
+  return { button: view, reads: <ReadsTag />, sheet, open: phase === "open", closes };
 }

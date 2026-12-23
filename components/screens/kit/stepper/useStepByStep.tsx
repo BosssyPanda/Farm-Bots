@@ -44,7 +44,7 @@ function isTyping(target: EventTarget | null): boolean {
 }
 
 /** Left and right arrow step, Space plays, Escape closes (and cancels a request on its way). */
-function useStepKeys(active: boolean): void {
+export function useStepKeys(active: boolean): void {
   useEffect(() => {
     if (!active) return undefined;
     const onKey = (event: KeyboardEvent): void => {

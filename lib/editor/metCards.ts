@@ -11,7 +11,7 @@ const loaded = new Map<string, Promise<ReadonlyMap<string, ExplainCard>>>();
 function islandFile(id: string): Promise<ReadonlyMap<string, ExplainCard>> {
   const known = loaded.get(id);
   if (known !== undefined) return known;
-  const read = import(`@/lib/ui/cards/${id}.json`).then(
+  const read = import(`../ui/cards/${id}.json`).then(
     (module: { default: readonly RawCard[] }) => new Map(cardsFromRaw(module.default).filter((card) => /^[A-Z]\d/.test(card.topic)).map((card) => [card.topic, card] as const)),
     () => new Map<string, ExplainCard>(),
   );

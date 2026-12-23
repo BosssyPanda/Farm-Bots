@@ -118,6 +118,8 @@ export function indexCode(codes: ReadonlyArray<string>, language: "java" | "sql"
         const call = CALL_AFTER.exec(clean.slice((match.index ?? 0) + match[0].length));
         const isCall = call !== null;
         const empty = call?.[2] !== undefined;
+        // The thing the dot follows (drone, farm, tile) is a word the player has met too.
+        if (receiver !== "*" && !JAVA_WORDS.has(receiver)) words.add(receiver);
         const byName = members.get(receiver) ?? new Map<string, Member>();
         const before = byName.get(name);
         byName.set(name, { name, isCall: (before?.isCall ?? false) || isCall, noArguments: isCall && empty && (before === undefined || before.noArguments) });

@@ -65,6 +65,7 @@ describe("the list", () => {
   it("opens after 2 letters of a word, never after 1", () => {
     expect(ask(source, "i")).toEqual([]);
     expect(ask(source, "in")).toEqual(["int"]);
+    expect(ask(source, "dro")).toEqual(["drone"]);
     expect(ask(source, "    Cr")).toEqual(["Crop"]);
   });
   it("offers the player's own variables", () => {

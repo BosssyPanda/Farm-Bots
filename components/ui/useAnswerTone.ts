@@ -4,9 +4,10 @@
  * in the render that shows "Right" or "Not yet", never for a result already standing when the screen or the step opens.
  * `tick` names the verdict on show (a count or a run state; a change means a new verdict), `scope` names the paper (a step or a
  * challenge: a change of scope is a new paper, not a new answer). The tone is the synth's, on the sfx bus: the mute and the
- * Effects slider silence it, and nothing sounds before the player's first press or key.
+ * Effects slider silence it, and nothing sounds before the player's first press or key. Bossy's voice (lib/audio/bossyVoice.ts) answers with it.
  */
 import { useEffect, useRef } from "react";
+import { playBossyVoice } from "@/lib/audio/bossyVoice";
 import { acquireWorldAudio, type AnswerTone, type WorldAudio } from "@/lib/audio/worldAudio";
 
 export function useAnswerTone(outcome: AnswerTone | null, tick: unknown, scope: unknown = null): void {
@@ -25,5 +26,7 @@ export function useAnswerTone(outcome: AnswerTone | null, tick: unknown, scope: 
     seen.current = { tick, scope };
     if (outcome === null || was.scope !== scope || Object.is(was.tick, tick)) return;
     audio.current?.play(outcome);
+    // Bossy answers too, in his own voice (the Voice slider and Mute reach it; 1 sound at a time, 1 every 1.2 s).
+    playBossyVoice(outcome === "right" ? "right" : "notYet");
   }, [outcome, tick, scope]);
 }

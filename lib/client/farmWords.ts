@@ -41,13 +41,17 @@ const cropWord = (id: string): string => id.charAt(0) + id.slice(1).toLowerCase(
  */
 export function payLines(outcome: FarmRunOutcome, crops: number): readonly string[] {
   const lines: string[] = [];
-  if (crops === 0) {
+  const quarter = outcome.percent < 100 ? " This run paid a quarter." : "";
+  if (crops === 0 && outcome.coinsPaid > 0) {
+    // The Price Board and the Crate Stacker pay without a harvest.
+    lines.push(`Your machines earned ${outcome.coinsPaid} ${outcome.coinsPaid === 1 ? "coin" : "coins"}.${quarter}`);
+  } else if (crops === 0) {
     lines.push("Nothing was ready to harvest. +0 coins.");
   } else if (outcome.percent === 0) {
     lines.push(`${crops} ${crops === 1 ? "crop" : "crops"} harvested. No coins for this run, the crops still grew.`);
   } else {
     const total = outcome.coinsPaid;
-    lines.push(`${crops} ${crops === 1 ? "crop" : "crops"} harvested. +${total} ${total === 1 ? "coin" : "coins"}.${outcome.percent < 100 ? " This run paid a quarter." : ""}`);
+    lines.push(`${crops} ${crops === 1 ? "crop" : "crops"} harvested. +${total} ${total === 1 ? "coin" : "coins"}.${quarter}`);
   }
   for (const crop of outcome.newCrops) lines.push(`First ${cropWord(crop).toLowerCase()}: ${FIRST_HARVEST_BONUS} extra coins.`);
   return lines;

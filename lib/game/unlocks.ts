@@ -5,6 +5,7 @@
 
 import { FARM_FIELD_SIZES } from "@/content/economy/params";
 import { MAX_UNLOCK_IDS, type Save } from "@/lib/save/types";
+import { growFarm } from "./farmField";
 import type { ConceptRegistry } from "./registry";
 
 export function featureUnlockId(featureId: string): string {
@@ -36,7 +37,7 @@ const FIELD_UNLOCK = /^field:(\d+)x(\d+)$/;
 
 /**
  * Opens what a challenge's first pass opens on the player's own farm: its crops and machines join `unlocks.ids`, a field size
- * raises `unlocks.fieldLevel` (never lowers it). A first pass pays this whether it was a gate or an extra challenge, and
+ * raises `unlocks.fieldLevel` (never lowers it) and the saved field grows to it with its crops in place. A first pass pays this whether it was a gate or an extra challenge, and
  * whether the answer was shown. Returns the same save when nothing is new, and the ids newly opened.
  */
 export function grantFarmUnlocks(save: Save, registry: ConceptRegistry, objectiveId: string): GrantResult {
@@ -55,5 +56,5 @@ export function grantFarmUnlocks(save: Save, registry: ConceptRegistry, objectiv
   if (opened.length === 0) {
     return granted;
   }
-  return { save: { ...granted.save, unlocks: { ...granted.save.unlocks, fieldLevel: level } }, granted: [...granted.granted, ...opened] };
+  return { save: growFarm({ ...granted.save, unlocks: { ...granted.save.unlocks, fieldLevel: level } }), granted: [...granted.granted, ...opened] };
 }

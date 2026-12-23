@@ -28,6 +28,17 @@ function rig(replyBody: unknown = farmReply, status = 200) {
 }
 
 describe("a farm run in the save", () => {
+  it("pays nothing and says so when another tab ran the farm on during the show", async () => {
+    const { session, save, saveStore } = rig();
+    await session.run(program);
+    saveStore.update((now) => ({ ...now, farm: { ...now.farm, tick: 40 } }));
+    session.finish();
+    expect(session.getState()).toMatchObject({ phase: "idle", last: null, note: { line: "The farm could not take this run. Your field is as it was." } });
+    expect(save().coins.count).toBe(0);
+    expect(save().daily.farmRuns).toBe(0);
+    expect(save().farm.program).toEqual(program);
+  });
+
   it("is written once: when the show ends, and not again when the player then leaves", async () => {
     const { session, save } = rig();
     expect(await session.run(program)).toBe(true);
@@ -127,7 +138,7 @@ describe("the words", () => {
     const outcome = { save: undefined as never, runNumber: 1, percent: 100, coinsPaid: 31 - 25, bonus: 25, newCrops: ["WHEAT"] };
     expect(payLines(outcome, 3)).toEqual(["3 crops harvested. +6 coins.", "First wheat: 25 extra coins."]);
     expect(payLines({ ...outcome, percent: 0, coinsPaid: 0, bonus: 0, newCrops: [] }, 3)[0]).toContain("No coins");
-    expect(payLines({ ...outcome, bonus: 0, newCrops: [] }, 0)).toEqual(["Nothing was ready to harvest. +0 coins."]);
+    expect(payLines({ ...outcome, coinsPaid: 0, bonus: 0, newCrops: [] }, 0)).toEqual(["Nothing was ready to harvest. +0 coins."]);
   });
 });
 

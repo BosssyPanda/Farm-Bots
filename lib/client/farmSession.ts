@@ -62,6 +62,8 @@ export interface FarmSession {
   leave(): void;
 }
 
+const REFUSED = { kind: "not-yet", reason: "server-error", line: "The farm could not take this run. Your field is as it was.", file: null, codeLine: null } as RunNote;
+
 const IDLE: FarmState = { phase: "idle", play: null, pending: null, crops: 0, last: null, lastCrops: 0, note: null, failed: null, response: null };
 
 /** The number the next run of the day will have (a new day starts again at 1). */
@@ -72,7 +74,7 @@ export function nextRunNumber(save: Save, now: number, offsetMinutes: number): n
 export function createFarmSession(deps: FarmSessionDeps): FarmSession {
   let state: FarmState = IDLE;
   const listeners = new Set<() => void>();
-  let waiting: { readonly response: RunResponseV2; readonly program: SavedCode } | null = null;
+  let waiting: { readonly response: RunResponseV2; readonly program: SavedCode; readonly startTick: number } | null = null;
   const set = (next: FarmState): void => {
     state = next;
     for (const listener of [...listeners]) listener();
@@ -100,8 +102,9 @@ export function createFarmSession(deps: FarmSessionDeps): FarmSession {
     if (job === null) return;
     waiting = null; // before anything else: a second call (the end of the show, then leaving) finds nothing to write
     let outcome: FarmRunOutcome | null = null;
-    deps.saveStore.update(farmRunAction(job.response, job.program, deps.now(), deps.offsetMinutes(), (written) => (outcome = written)));
-    set({ ...IDLE, last: outcome, lastCrops: state.crops, response: state.response });
+    deps.saveStore.update(farmRunAction(job.response, job.program, deps.now(), deps.offsetMinutes(), job.startTick, (written) => (outcome = written)));
+    // No outcome here: another tab ran the farm on during the show, so this run is refused and says so.
+    set({ ...IDLE, last: outcome, lastCrops: state.crops, note: outcome === null ? REFUSED : null, response: state.response });
   };
 
   return {
@@ -120,15 +123,15 @@ export function createFarmSession(deps: FarmSessionDeps): FarmSession {
       const program: SavedCode = repaired === undefined ? typed : { ...typed, files: typed.files.map((file) => ({ ...file, content: repaired.find((fixed) => fixed.name === file.name)?.content ?? file.content })) };
       const fresh = deps.saveStore.getSnapshot().save ?? save;
       const play = response.status === "ok" ? farmPlayOf(response, fresh.farm) : null;
-      const written = play === null ? null : applyFarmRunResponse(fresh, response, program, deps.now(), deps.offsetMinutes());
+      const written = play === null ? null : applyFarmRunResponse(fresh, response, program, deps.now(), deps.offsetMinutes(), save.farm.tick);
       if (play === null || written === null || !written.ok || written.value.outcome === null) {
         // Nothing to show: the program is kept, the field, the clock and the coins stay (applyFarmRunResponse writes only the program).
-        deps.saveStore.update(farmRunAction(response, program, deps.now(), deps.offsetMinutes()));
-        const note = response.status === "ok" ? ({ kind: "not-yet", reason: "server-error", line: "The farm could not take this run. Your field is as it was.", file: null, codeLine: null } as RunNote) : runNote(response);
+        deps.saveStore.update(farmRunAction(response, program, deps.now(), deps.offsetMinutes(), save.farm.tick));
+        const note = response.status === "ok" ? REFUSED : runNote(response);
         set({ ...IDLE, last: state.last, lastCrops: state.lastCrops, note, failed: response, response });
         return true;
       }
-      waiting = { response, program };
+      waiting = { response, program, startTick: save.farm.tick };
       set({ phase: "playing", play, pending: written.value.outcome, crops: response.run?.farm?.harvests.length ?? 0, last: null, lastCrops: 0, note: null, failed: null, response });
       return true;
     },

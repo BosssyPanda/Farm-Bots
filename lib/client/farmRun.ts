@@ -1,6 +1,6 @@
 /*
  * The save store's action for a finished farm run (lib/game/farm.ts): `store.update(farmRunAction(...))`. It never throws; a
- * reply that cannot be written (a field that is not the saved one) changes nothing. The outcome of the run (coins paid, first
+ * reply for a field that is not the saved one any more keeps only the program text. The outcome of the run (coins paid, first
  * harvests) is handed to `onOutcome` once, for the screen's reward moment.
  */
 
@@ -14,10 +14,11 @@ export function farmRunAction(
   program: SavedCode,
   now: number,
   offsetMinutes: number,
+  startTick: number | undefined = undefined,
   onOutcome: (outcome: FarmRunOutcome | null) => void = () => undefined,
 ): (save: Save) => Save {
   return (save) => {
-    const written = applyFarmRunResponse(save, response, program, now, offsetMinutes);
+    const written = applyFarmRunResponse(save, response, program, now, offsetMinutes, startTick);
     if (!written.ok) {
       return save;
     }

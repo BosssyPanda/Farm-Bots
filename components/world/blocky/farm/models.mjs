@@ -3,7 +3,6 @@
 // `colour` is a hex number; `sway` 0..1.6 is how far the wind bends it (the bit material's weight at the box's top).
 // Ripe is told apart from not ripe by size, a bright colour and an extra part (golden ears, a red berry, a big open flower).
 
-const H = (hex) => hex;
 const C = {
   stem: 0x4f8a3c, leaf: 0x5e9440, leafL: 0x86b85a, leafD: 0x3f7a2e, young: 0x9bcf63, seed: 0xb98a5a,
   wheatPale: 0xd9c46a, wheat: 0xf0b73a, wheatHot: 0xffc21f, corn: 0xffd23a, cornPale: 0xcfe06a, husk: 0x6fae45, silk: 0xf4e7b5,
@@ -72,7 +71,7 @@ function sunflower(stage) {
   }
   return out;
 }
-function berry(stage, n) {
+function berry(stage) {
   if (stage === 0) return sprouts(1, C.young, 0.14);
   const s = [0, 0.5, 0.72, 0.85][stage]; const out = [[0, 0, 0, s, s * 0.7, s, C.bush, 0.4], [0, s * 0.5, 0, s * 0.8, s * 0.35, s * 0.8, C.bushL, 0.8]];
   if (stage === 2) for (const [x, z] of [[-0.2, 0.15], [0.2, -0.1], [0.05, 0.28]]) out.push([x, s * 0.7, z, 0.1, 0.1, 0.1, C.blossom, 1]);

@@ -65,6 +65,8 @@ public final class ApiMethod {
     public static final int STACK_PEEK = 46;
     public static final int STACK_EMPTY = 47;
     public static final int FARM_BELT = 48;
+    public static final int FARM_BENCH = 49;
+    public static final int BENCH_START = 50;
     /** An engine call that names no API method (Budget.step()): never always sampled. */
     public static final int NONE = 63;
 
@@ -74,7 +76,7 @@ public final class ApiMethod {
             "Farm.prices", "Farm.crops", "Farm.moisture", "Farm.grid", "Farm.shelf", "Farm.ledger", "Shelf.size", "Shelf.compare", "Shelf.swap",
             "Ledger.size", "Ledger.probe", "Drone.water", "Farm.hopper", "Farm.post", "Farm.cart", "Farm.press", "Farm.seasonLength",
             "SeedHopper.load", "SeedHopper.pour", "SprinklerPost.pulse", "RowCart.advance", "RowCart.atEnd", "PackingPress.pack", "Drone.rest", "Ledger.sell", "Farm.silo", "Silo.bins", "Silo.waiting", "Farm.stacker",
-            "CrateStack.push", "CrateStack.pop", "CrateStack.peek", "CrateStack.isEmpty", "Farm.belt");
+            "CrateStack.push", "CrateStack.pop", "CrateStack.peek", "CrateStack.isEmpty", "Farm.belt", "Farm.bench", "TractorBench.start");
 
     private ApiMethod() {
     }

@@ -584,6 +584,11 @@ interface FrameFields {
    * names were first watched. Display only: grading never reads watches. Stable.
    */
   readonly w: Readonly<Record<string, WatchValue>>;
+  /**
+   * Only on a farm run, only on a frame a Tractor made (Tractor Bench): the tractor of row `who - 1`, 1 to 8. Absent for Bossy.
+   * The frames of all tractors are merged in the order of `t`. For a tractor, `x` and `y` are that tractor's tile.
+   */
+  readonly who?: number;
 }
 
 /** A drone frame: a move, plant, harvest or scan. Stable. */
@@ -1397,7 +1402,7 @@ function sameItems(a: ReadonlyArray<number>, b: ReadonlyArray<number>): boolean 
   return left.every((item, index) => item === right[index]);
 }
 
-function checkFrames(value: unknown, path: string, start: StartFrame, ticks: number): void {
+function checkFrames(value: unknown, path: string, start: StartFrame, ticks: number, farmRun = false): void {
   const frames = array(value, path, MAX_FRAMES);
   let previous = 0;
   frames.forEach((entry, index) => {
@@ -1407,8 +1412,12 @@ function checkFrames(value: unknown, path: string, start: StartFrame, ticks: num
     }
     const action = oneOf(entry.a, `${where}.a`, ["move", "plant", "harvest", "scan", "water", "rest", "load", "pack", "shuffle", "compare", "swap", "probe", "end"] as const);
     const extra = action === "compare" || action === "swap" ? ["i", "j"] : action === "probe" ? ["i"] : action === "end" ? ["shelf"] : [];
-    const frame = record(entry, where, [...FRAME_KEYS, ...extra]);
-    const t = integer(frame.t, `${where}.t`, previous, ticks);
+    const frame = record(entry, where, [...FRAME_KEYS, ...extra], ["who"]);
+    // On the player's own farm the frame clock is the farm clock, which keeps counting from run to run: it may pass this run's ticks.
+    const t = integer(frame.t, `${where}.t`, previous, farmRun ? Number.MAX_SAFE_INTEGER : ticks);
+    if (hasOwn(frame, "who")) {
+      integer(frame.who, `${where}.who`, 1, 8);
+    }
     previous = t;
     integer(frame.x, `${where}.x`, 0, start.width - 1);
     integer(frame.y, `${where}.y`, 0, start.height - 1);
@@ -1456,13 +1465,13 @@ function checkRuntimeError(value: unknown, path: string): RuntimeError | null {
   return error as unknown as RuntimeError;
 }
 
-function checkRunPart(value: unknown, path: string): RunPart {
+function checkRunPart(value: unknown, path: string, farmRun = false): RunPart {
   const part = record(value, path, RUN_KEYS, ["wrongTiles", "farm"]);
   const start = checkStart(part.start, `${path}.start`);
   const tickLimit = integer(part.tickLimit, `${path}.tickLimit`, 1);
   const ticks = integer(part.ticks, `${path}.ticks`, 0, tickLimit);
   checkOps(part.ops, `${path}.ops`);
-  checkFrames(part.frames, `${path}.frames`, start, ticks);
+  checkFrames(part.frames, `${path}.frames`, start, ticks, farmRun);
   const stored = (part.frames as ReadonlyArray<unknown>).length;
   const frameCount = integer(part.frameCount, `${path}.frameCount`, stored);
   if (boolean(part.framesTruncated, `${path}.framesTruncated`) !== stored < frameCount) {
@@ -1755,7 +1764,7 @@ function checkEnvelope(value: unknown, request: RunRequestV2): RunResponseV2 {
   checkTrace(envelope);
   const diagnostics = array(envelope.diagnostics, "diagnostics", MAX_DIAGNOSTICS);
   diagnostics.forEach((entry, index) => checkDiagnostic(entry, `diagnostics[${index}]`));
-  const run = envelope.run === null ? null : checkRunPart(envelope.run, "run");
+  const run = envelope.run === null ? null : checkRunPart(envelope.run, "run", request.mode === "farm");
   const verdict = envelope.verdict === null ? null : checkVerdict(envelope.verdict, "verdict", request.mode === "drill" ? STEP_CASES : MIN_CASES);
   const meta = record(envelope.meta, "meta", META_KEYS);
   if (typeof meta.engineHash !== "string" || !HEX16.test(meta.engineHash)) {

@@ -10,6 +10,7 @@
 
 import { EXTRA_CHALLENGE_XP, GATE_CHALLENGE_XP, MASTERY_XP } from "@/content/economy/params";
 import type { Save } from "@/lib/save/types";
+import { growFarm } from "./farmField";
 import { openIslands } from "./islands";
 import { type ConceptRegistry, isGateChallenge } from "./registry";
 import { markTestOut } from "./steps";
@@ -38,6 +39,7 @@ export function reconcile(save: Save, registry: ConceptRegistry, now: number, al
       }
     }
   }
+  next = growFarm(next); // a save whose larger field was opened before the field could grow
   for (const [concept, progress] of Object.entries(save.progress.concepts)) {
     if (progress.mastered) {
       next = addOwedXp(next, `mastery:${concept}`, MASTERY_XP);

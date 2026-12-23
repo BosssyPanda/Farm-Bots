@@ -7,6 +7,7 @@
  */
 import { MAX_DECORATION_ITEMS } from "@/lib/save/types";
 import { type Result, type Save, fail, ok } from "@/lib/save/types";
+import { lessonFinished } from "./practice";
 import type { ConceptRegistry } from "./registry";
 
 export const LESSONS_PER_CRATE = 10;
@@ -27,14 +28,12 @@ export const CRATE_ORDER: ReadonlyArray<string> = [
 
 export const crateNotice = (n: number): string => `crate.${n}`;
 
-/** Lessons whose steps are all done (a lesson with no steps yet is not a lesson). */
+/** Lessons whose steps are all done (a lesson with no steps yet is not a lesson; a lesson finished before the 2nd example existed, or passed by test, counts as practice counts it). */
 export function lessonsDone(save: Save, registry: ConceptRegistry): number {
+  // The same rule as practice: a lesson finished before its 2nd example existed counts, and so does one passed by test ("a pass finishes the lesson").
   let count = 0;
   for (const concept of registry.gateOf.keys()) {
-    const steps = registry.stepsOf(concept);
-    if (steps.length > 0 && steps.every((id) => save.steps.records[id]?.done === true && save.steps.records[id]?.skipped === null)) {
-      count += 1;
-    }
+    if (lessonFinished(save, registry, concept)) count += 1;
   }
   return count;
 }

@@ -12,7 +12,7 @@ export const PRACTICE_COPY = {
   /** PROPOSAL: the ticket of the 2 questions for gold (the owner's words: "For gold 1 of 2"). */
   goldTicket: (n: number, total: number): string => `For gold ${n} of ${total}`,
   /** PROPOSAL: after the 2 questions, 1 kind line when the topic is not mastered yet. */
-  goldPartly: (right: number, total: number): string => `${right} of ${total} right. Try the other one again tomorrow.`,
+  goldPartly: (right: number, total: number): string => (right === 0 ? `0 of ${total} right. Try both again tomorrow.` : `${right} of ${total} right. Try the other one again tomorrow.`),
   /** The big stamp's word (the owner: "gold stamp Mastered"). */
   goldStamp: "Mastered",
   /** The plank after the stamp (the coordinator's word). */

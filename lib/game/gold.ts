@@ -7,6 +7,7 @@
  */
 import { MASTERY_XP } from "@/content/economy/params";
 import type { Save } from "@/lib/save/types";
+import type { ConceptRegistry } from "./registry";
 import { payXp } from "./xp";
 
 export type GoldKind = "predict-2" | "fill-2";
@@ -63,6 +64,8 @@ export function answerGold(save: Save, concept: string, kind: GoldKind, rightFir
   const note = save.review.gold[concept];
   if (isMastered(save, concept) || note === undefined || !note.clean) return { save, mastered: false };
   if (!rightFirstTry) return { save: withNote(save, concept, { ...note, retry: today }), mastered: false };
+  // A wrong answer today was written at once: leaving and coming back does not give a second first try.
+  if (note.retry === today) return { save, mastered: false };
   const next: GoldNote = { ...note, predict: note.predict || kind === "predict-2", fill: note.fill || kind === "fill-2", retry: null };
   if (!(next.predict && next.fill)) return { save: withNote(save, concept, next), mastered: false };
   const noted = withNote(save, concept, next);
@@ -70,4 +73,21 @@ export function answerGold(save: Save, concept: string, kind: GoldKind, rightFir
   const marked: Save = { ...noted, progress: { ...noted.progress, concepts: { ...noted.progress.concepts, [concept]: { ...before, mastered: true } } } };
   const paid = payXp(marked, { amount: MASTERY_XP, key: `mastery:${concept}` }, now, offsetMinutes);
   return { save: paid.save, mastered: true };
+}
+
+/**
+ * A topic passed without Show me before "Go for gold" existed has its note from the first time the save is read: an earlier clean pass
+ * counts as the clean pass. The same object when nothing is new.
+ */
+export function noteCleanPasses(save: Save, registry: ConceptRegistry): Save {
+  let next = save;
+  for (const [concept, objectives] of registry.objectivesOf) {
+    if (isMastered(next, concept) || next.review.gold[concept] !== undefined) continue;
+    const clean = objectives.some((id) => {
+      const progress = next.progress.objectives[id];
+      return progress !== undefined && progress.status === "passed" && progress.passes.some((pass) => !pass.assisted);
+    });
+    if (clean) next = withNote(next, concept, NEW_NOTE);
+  }
+  return next;
 }

@@ -1,10 +1,10 @@
 "use client";
 /** What waits in the practice for the player now: today's cards (at most 3, only the ones the screens can play). */
-import { useMemo, useState } from "react";
-import { dayKey } from "@/lib/game/clock";
+import { useMemo } from "react";
 import { dueCards, type PracticeCard } from "@/lib/game/practice";
 import { useSaveProgress } from "@/lib/ui/saveHooks";
 import { practiceContentOf } from "./content";
+import { todayKey } from "./today";
 
 export interface PracticeDue {
   readonly cards: readonly PracticeCard[];
@@ -17,13 +17,10 @@ const NONE: readonly PracticeCard[] = Object.freeze([]);
 export function usePracticeDue(exclude: readonly string[] = []): PracticeDue {
   const progress = useSaveProgress();
   const key = exclude.join(",");
-  // The day the page was opened on: a page left open past 04:00 is read again when it reloads.
-  const [today] = useState(() => {
-    const now = Date.now();
-    return dayKey(now, -new Date(now).getTimezoneOffset());
-  });
   return useMemo(() => {
+    // The day is read each time, so a page left open past 04:00 goes on with the new day.
+    const today = todayKey();
     if (progress === null) return { cards: NONE, today };
     return { cards: dueCards(progress.save, practiceContentOf(progress.registry), today, { exclude: key === "" ? [] : key.split(",") }), today };
-  }, [progress, key, today]);
+  }, [progress, key]);
 }

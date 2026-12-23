@@ -41,6 +41,14 @@ import { useClipboardFold } from "@/lib/ui/kit/useClipboardFold";
 import { useScreenKeys } from "@/lib/ui/kit/useScreenKeys";
 import { draftOf, keepDraft } from "@/lib/ui/kit/stepDrafts";
 import { useMotionPolicy } from "@/lib/ui/motionPolicy";
+import type { ResultsExtras } from "@/components/screens/kit/ResultsSheet";
+import { todayKey } from "@/lib/ui/practice/today";
+import { goldMissing, goldState } from "@/lib/game/gold";
+import { usePracticeStore } from "@/lib/stores/practice";
+import { practiceContentOf } from "@/lib/ui/practice/content";
+import { PracticeClosing, PracticeOffer } from "@/components/screens/practice/PracticeSheets";
+import { PRACTICE_COPY } from "@/components/screens/practice/copy";
+import type { PracticeMode } from "@/lib/ui/practice/mode";
 import { useRunKitGetter } from "@/lib/ui/run/runKitContext";
 import { useSaveSnapshot } from "@/lib/ui/saveHooks";
 import { saveGate } from "@/lib/ui/saveStatus";
@@ -98,6 +106,10 @@ export interface SqlTaskScreenProps {
   readonly autoCard: boolean;
   /** The challenge's Lesson button: where "All steps" on the card goes; null when the topic has no lesson. */
   readonly onLesson: (() => void) | null;
+  /** A practice question (lib/ui/practice/mode.ts): a right answer pays the practice card, not the step; the plank says Next question or Done; no place is kept. Omitted: a lesson or a challenge. */
+  readonly practice?: PracticeMode | null;
+  /** After a finished lesson: the "Quick practice" card waits for its Start or Later (SqlLessonScreen); omitted: none. */
+  readonly offer?: { readonly topics: readonly string[]; readonly onStart: () => void; readonly onLater: () => void } | null;
 }
 
 interface Work {
@@ -162,7 +174,7 @@ function startText(step: SqlStep | null, challenge: SqlChallengeDef | null): str
 }
 
 export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
-  const { island, database, id, kind, goal, step, challenge, walk, afterTag, last, advance, onNextChallenge, onLesson, concept, autoCard } = props;
+  const { island, database, id, kind, goal, step, challenge, walk, afterTag, last, advance, onNextChallenge, onLesson, concept, autoCard, practice = null, offer = null } = props;
   const getKit = useRunKitGetter();
   const reduced = useMotionPolicy() === "reduce";
   const mode = (step ?? challenge)?.mode ?? "read";
@@ -209,7 +221,7 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
   const [cardSeen, setCardSeen] = useState(() => card !== null && cardHandedOn(card.topic));
   const record = step !== null && gate.kind === "ready" ? gate.save.steps.records[step.id] : undefined;
   const stepOpen = record === undefined || (!record.done && record.skipped === null);
-  const cardUp = card !== null && (cardWanted || (autoCard && gate.kind !== "reading" && stepOpen && !cardSeen));
+  const cardUp = practice === null && offer === null && card !== null && (cardWanted || (autoCard && gate.kind !== "reading" && stepOpen && !cardSeen));
   const closeCard = useCallback((): void => {
     setCardWanted(false);
     setCardSeen(true);
@@ -239,6 +251,8 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
   const pay = useCallback(
     (tries: number, answerShown: boolean): number => {
       if (step === null) return 0;
+      // A practice question pays the practice card (6 XP) and moves its topic on; it never touches the step's own record.
+      if (practice !== null) return answerShown ? 0 : practice.onAnswered(tries === 1);
       let xp = 0;
       getKit().saveStore.update((save) => {
         const outcome = completeStep(save, { stepId: step.id, kind: step.kind, solvedOnTry: tries, answerShown }, Date.now(), -new Date().getTimezoneOffset());
@@ -248,7 +262,7 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
       });
       return xp;
     },
-    [getKit, step],
+    [getKit, practice, step],
   );
 
   /** Waits for the engine's answer; a stop or a dead engine ends here in words, never as a result. */
@@ -404,12 +418,13 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
       const values = repairedValues ?? work.values;
       const states = step.blanks.map((blank, i): BlankState => (blank.accepted.some((form) => form.toLowerCase() === (values[i] ?? "").trim().toLowerCase()) ? "ok" : "bad"));
       const wrong = states.flatMap((state, i) => (state === "ok" ? [] : [{ kind: "bad" as const, text: blankLine(i + 1, (values[i] ?? "").trim(), step.blanks[i]?.otherwise ?? "") }]));
+      practice?.onWrong();
       patch({ busy: false, runs: work.runs + 1, states, fixes, ask, lines: [...notes, ...(wrong.length > 0 ? wrong : [{ kind: "bad" as const, text: message }])] });
       return;
     }
     const miss: readonly ResultLine[] = [{ kind: "bad", text: message }];
     patch({ busy: false, runs: work.runs + 1, fixes, ask, lines: miss, notRightLines: challenge !== null ? miss : null });
-  }, [asked, goal, setText, board, bump, challenge, database, getKit, mode, patch, pay, queryNow, step, work.runs, work.values, wrongs]);
+  }, [asked, goal, setText, board, bump, challenge, database, getKit, mode, patch, pay, practice, queryNow, step, work.runs, work.values, wrongs]);
 
   // A press on one of the 2 words puts it in (the blank, or the typed query) and grades at once; the text is in before the grade reads it.
   const blankKind = step !== null && (step.kind === "fill" || step.kind === "tweak");
@@ -467,13 +482,14 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
           patch({ busy: false, solved: true, runs: work.runs + 1, lines: [{ kind: "ok", text: predictRightLine(choice.text), xp }] });
         });
       } else {
+        practice?.onWrong();
         patch({ picked: null, struck: [...work.struck, work.picked], lines: [...work.lines, { kind: "bad", text: `${choice.text} ${choice.slip ?? ""}`.trim() }], runs: work.runs + 1 });
       }
       return;
     }
     if (step !== null && step.kind === "fill") return void grade();
     if (graded) void grade();
-  }, [advance, board.ready, challenge, graded, grade, pay, patch, showTruth, step, work]);
+  }, [advance, board.ready, challenge, graded, grade, pay, patch, practice, showTruth, step, work]);
 
   const showMeChallenge = useCallback((): void => {
     if (challenge === null) return;
@@ -549,7 +565,7 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
   const needsFill = step !== null && step.kind === "fill" && !work.solved && work.values.some((value) => value.trim() === "");
   const watching = step !== null && step.kind === "watch" && work.played && !work.watched;
   const done = challenge === null && (work.solved || work.watched);
-  const label = challenge !== null ? (work.resultsOpen ? KIT_COPY.run : KIT_COPY.run) : work.solved ? (last ? KIT_COPY.challenge : KIT_COPY.nextStep) : step !== null && step.kind === "watch" ? (work.watched ? KIT_COPY.gotIt : KIT_COPY.run) : step !== null && (step.kind === "predict" || step.kind === "fill") ? KIT_COPY.check : KIT_COPY.run;
+  const label = challenge !== null ? (work.resultsOpen ? KIT_COPY.run : KIT_COPY.run) : work.solved ? (practice !== null ? (practice.last ? PRACTICE_COPY.done : PRACTICE_COPY.next) : last ? KIT_COPY.challenge : KIT_COPY.nextStep) : step !== null && step.kind === "watch" ? (work.watched ? KIT_COPY.gotIt : KIT_COPY.run) : step !== null && (step.kind === "predict" || step.kind === "fill") ? KIT_COPY.check : KIT_COPY.run;
 
   const editable = challenge !== null || (step !== null && (step.kind === "fix" || step.kind === "write"));
   const locked = work.busy || (work.solved && challenge === null);
@@ -675,8 +691,34 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
     onReach: editable ? requestMonaco : undefined,
     paperKey: id,
     resultTick: work.runs + work.lines.length,
-    sheet: cardUp && card !== null ? { title: card.title, tabs: cardHasTabs(card.topic, challenge?.id ?? null), body: <ExplainCardBody key={challenge?.id ?? step?.id} card={card} onAllSteps={allSteps} taskId={challenge?.id ?? null} /> } : null,
+    sheet:
+      practice !== null && practice.closing
+        ? { title: PRACTICE_COPY.title, tabs: false, body: <PracticeClosing /> }
+        : offer !== null
+          ? { title: PRACTICE_COPY.title, tabs: false, body: <PracticeOffer topics={offer.topics} onStart={offer.onStart} onLater={offer.onLater} /> }
+          : cardUp && card !== null ? { title: card.title, tabs: cardHasTabs(card.topic, challenge?.id ?? null), body: <ExplainCardBody key={challenge?.id ?? step?.id} card={card} onAllSteps={allSteps} taskId={challenge?.id ?? null} /> } : null,
   };
+
+  // "Go for gold" on a database challenge's paper: after a clean pass, the topic's 2 practice questions (the rule is lib/game/gold.ts, the same for every topic).
+  const goldExtras = useMemo((): ResultsExtras | null => {
+    if (challenge === null || gate.kind !== "ready") return null;
+    const questions = practiceContentOf(catalogRegistry).practiceOf(concept);
+    const state = goldState(gate.save, concept, todayKey());
+    if (questions.length !== 2 || (state !== "ready" && state !== "tomorrow")) return null;
+    return {
+      best: null,
+      rightRow: 0,
+      bar: null,
+      mastered: [],
+      gold: {
+        quiet: state === "tomorrow",
+        onGo: (): void => {
+          const cards = goldMissing(gate.save, concept).map((kind) => ({ concept, kind, step: kind === "predict-2" ? questions[0] : questions[1], filler: false, tries: 0 }));
+          usePracticeStore.getState().start(cards, "lesson", concept);
+        },
+      },
+    };
+  }, [challenge, gate, concept]);
 
   const objective = {
     objective: goal,
@@ -701,11 +743,20 @@ export function SqlTaskScreen(props: SqlTaskScreenProps): ReactElement {
         sky={sky}
         sound={{ muted, onToggle: toggleMuted }}
         code={code}
-        run={cardUp ? { state: "idle", disabled: false, label: KIT_COPY.gotIt, phase: null, tagged: false, onRun: closeCard } : { state: work.busy ? "running" : "idle", disabled: !board.ready || needsPick || needsFill || watching || work.busy, label, phase: done ? nextTag(afterTag) : null, tagged: done, onRun: onPlank }}
+        run={
+          practice !== null && practice.closing
+            ? { state: "idle", disabled: false, label: PRACTICE_COPY.back, phase: null, tagged: false, onRun: practice.onEnd }
+            : offer !== null
+              ? { state: "idle", disabled: false, label: PRACTICE_COPY.start, phase: null, tagged: false, onRun: offer.onStart }
+              : cardUp
+                ? { state: "idle", disabled: false, label: KIT_COPY.gotIt, phase: null, tagged: false, onRun: closeCard }
+                : { state: work.busy ? "running" : "idle", disabled: !board.ready || needsPick || needsFill || watching || work.busy, label, phase: done && practice === null ? nextTag(afterTag) : null, tagged: done && practice === null, onRun: onPlank }
+        }
         results={{
           open: work.resultsOpen,
           rows: work.passedCases === null ? [] : [{ label: KIT_ISLAND_COPY.hiddenTests, value: ofTotal(work.passedCases.passed, work.passedCases.total) }],
           xp: work.passedXp,
+          extras: goldExtras,
           next: onNextChallenge === null ? null : { label: KIT_ISLAND_COPY.nextChallenge, onNext: onNextChallenge },
           againDisabled: work.busy,
           onAgain: () => {

@@ -60,7 +60,7 @@ import { useSheetFocus } from "@/components/screens/explain/useSheetFocus";
 import { handCardOn, markOwnCardShown, ownCardShown, type ExplainCard } from "@/lib/ui/explainCards";
 import { useExplainCard } from "@/lib/ui/explainCardsContext";
 import { useAnswer } from "@/lib/ui/answersContext";
-import { dayKey } from "@/lib/game/clock";
+import { todayKey } from "@/lib/ui/practice/today";
 import { goldMissing, goldState } from "@/lib/game/gold";
 import { usePracticeStore } from "@/lib/stores/practice";
 import { practiceContentOf } from "@/lib/ui/practice/content";
@@ -372,7 +372,6 @@ function screenProps({ farmMenu, model, run, panels, code, sky, muted, results, 
 function useResultsExtras(model: KitViewModel, islandId: string, objective: KitObjectiveSource): ResultsExtras | null {
   const getKit = useRunKitGetter();
   const progress = useSaveProgress();
-  const [today] = useState(() => dayKey(Date.now(), -new Date().getTimezoneOffset()));
   const pass = model.results === null ? null : model.results.extras;
   const masteredTitle = useExplainCard(pass?.mastered[0] ?? "")?.title ?? pass?.mastered[0] ?? null;
   return useMemo(() => {
@@ -389,6 +388,7 @@ function useResultsExtras(model: KitViewModel, islandId: string, objective: KitO
     const kit = getKit();
     const content = practiceContentOf(kit.registry);
     const questions = content.practiceOf(concept);
+    const today = todayKey();
     const goldState_ = progress === null ? "not-yet" : goldState(progress.save, concept, today);
     const gold =
       progress !== null && questions.length === 2 && (goldState_ === "ready" || goldState_ === "tomorrow")
@@ -408,7 +408,7 @@ function useResultsExtras(model: KitViewModel, islandId: string, objective: KitO
       bar,
       mastered: pass.mastered.map((code, index) => ({ title: index === 0 && masteredTitle !== null ? masteredTitle : code, xp: MASTERY_XP })),
     };
-  }, [pass, model.results, progress, islandId, masteredTitle, objective, getKit, today]);
+  }, [pass, model.results, progress, islandId, masteredTitle, objective, getKit]);
 }
 
 export function KitIslandScreen({ island, challenges, challengeParam, kitKind, onBeforeNext = null, lessonFor = null }: KitIslandScreenProps): ReactElement {

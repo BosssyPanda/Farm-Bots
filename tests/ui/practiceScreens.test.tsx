@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // Practice on the screens: the card after a finished lesson (once a day, the real number, after the lesson's own ending), the sign on the
 // map, and the questions on the lesson step screen (ticket, no step XP, the card paid, the closing line).
-import { act, fireEvent, screen } from "@testing-library/react";
+import { act, fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PracticeSign } from "@/components/screens/practice/PracticeSign";
 import { LessonStepScreen } from "@/components/screens/lesson/LessonStepScreen";
@@ -107,7 +107,7 @@ describe("the card after a finished lesson", () => {
     fireEvent.change(screen.getByRole("textbox"), { target: { value: "moveEast" } });
     await press();
     await press();
-    fireEvent.click(screen.getByRole("button", { name: "Start" }));
+    fireEvent.click(within(offerCard() as HTMLElement).getByRole("button", { name: "Start" }));
     expect(onChallenge).toHaveBeenCalledTimes(1);
     expect(usePracticeStore.getState().run).toMatchObject({ from: "lesson", index: 0 });
     expect(usePracticeStore.getState().run?.cards.map((card) => card.concept)).toEqual(["B2.3.2", "B1.1.1", "B2.3.3"]);
@@ -123,8 +123,7 @@ describe("the card after a finished lesson", () => {
     first.unmount();
     const onChallenge = vi.fn();
     showLesson(onChallenge);
-    fireEvent.change(screen.getByRole("textbox"), { target: { value: "moveEast" } });
-    await press();
+    // The step is solved already (the page remembers it), so the one press is the lesson's last plank.
     await press();
     expect(offerCard()).toBeNull();
     expect(onChallenge).toHaveBeenCalledTimes(1);

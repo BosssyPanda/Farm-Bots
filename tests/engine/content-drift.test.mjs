@@ -33,7 +33,7 @@ const runJdkTests = jdk17Available() || process.env.ALLOW_NO_JDK !== "1";
 /** What content:gen reads: the content, the API sources and the island checks classes. */
 function copyInputs(name) {
   const root = join(scratch, name);
-  for (const part of ["content", join("engine", "src", "farmbots", "api"), join("engine", "src", "farmbots", "islands")]) {
+  for (const part of ["content", join("lib", "ui", "cards"), join("engine", "src", "farmbots", "api"), join("engine", "src", "farmbots", "islands")]) {
     cpSync(join(REPO_ROOT, part), join(root, part), { recursive: true });
   }
   return root;

@@ -158,7 +158,7 @@ describe("farm unlocks", () => {
   const registry = catalogRegistry;
   const passed = (save: Save, id: string): Save => ({
     ...save,
-    progress: { ...save.progress, objectives: { ...save.progress.objectives, [id]: { status: "passed" } } },
+    progress: { ...save.progress, objectives: { ...save.progress.objectives, [id]: { status: "passed", passes: [] } } },
   } as unknown as Save);
 
   it("lists the plan's table: the challenge that opens each crop, machine and field step", () => {

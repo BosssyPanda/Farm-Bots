@@ -148,6 +148,7 @@ export function createDecorLayer({ materials }) {
       const tx = item.x;
       const tz = item.z;
       const ty = item.h;
+      const k = item.scale ?? 1;
       if (item.pad && item.pad.lo < item.h) {
         const hw = (model.w * BLOCK) / 2;
         const hd = (model.d * BLOCK) / 2;
@@ -156,9 +157,9 @@ export function createDecorLayer({ materials }) {
         st.box(tx + Math.min(ax, bx), item.pad.lo - 0.0, tz + Math.min(az, bz), tx + Math.max(ax, bx), ty + 0.002, tz + Math.max(az, bz), 'grass');
       }
       for (const [x0, y0, z0, x1, y1, z1, c, e] of model.st) {
-        const [ax, az] = spin(x0, z0, turn);
-        const [bx, bz] = spin(x1, z1, turn);
-        st.box(tx + Math.min(ax, bx), ty + y0, tz + Math.min(az, bz), tx + Math.max(ax, bx), ty + y1, tz + Math.max(az, bz), colour(c), opts(e));
+        const [ax, az] = spin(x0 * k, z0 * k, turn);
+        const [bx, bz] = spin(x1 * k, z1 * k, turn);
+        st.box(tx + Math.min(ax, bx), ty + y0 * k, tz + Math.min(az, bz), tx + Math.max(ax, bx), ty + y1 * k, tz + Math.max(az, bz), colour(c), opts(e));
       }
       for (const grp of model.groups) {
         const b = new GeoBuilder();
@@ -173,7 +174,7 @@ export function createDecorLayer({ materials }) {
         for (let i = 0; i < b.idx.length; i++) mv.idx.push(b.idx[i] + first);
         mv.count += count;
         vertex += count;
-        groups.push({ grp, first, count, base: new Float32Array(b.pos), baseN: new Float32Array(b.nor), place: new THREE.Matrix4().compose(new THREE.Vector3(tx, ty, tz), _q.setFromEuler(_e.set(0, (turn * Math.PI) / 2, 0)), new THREE.Vector3(1, 1, 1)) });
+        groups.push({ grp, first, count, base: new Float32Array(b.pos), baseN: new Float32Array(b.nor), k, place: new THREE.Matrix4().compose(new THREE.Vector3(tx, ty, tz), _q.setFromEuler(_e.set(0, (turn * Math.PI) / 2, 0)), new THREE.Vector3(k, k, k)) });
       }
     }
     if (st.count) {
@@ -220,9 +221,9 @@ export function createDecorLayer({ materials }) {
         const nx = g.baseN[i * 3];
         const ny = g.baseN[i * 3 + 1];
         const nz = g.baseN[i * 3 + 2];
-        na[o] = e[0] * nx + e[4] * ny + e[8] * nz;
-        na[o + 1] = e[1] * nx + e[5] * ny + e[9] * nz;
-        na[o + 2] = e[2] * nx + e[6] * ny + e[10] * nz;
+        na[o] = (e[0] * nx + e[4] * ny + e[8] * nz) / g.k;
+        na[o + 1] = (e[1] * nx + e[5] * ny + e[9] * nz) / g.k;
+        na[o + 2] = (e[2] * nx + e[6] * ny + e[10] * nz) / g.k;
       }
     }
     pos.needsUpdate = true;
@@ -269,4 +270,16 @@ export function buildDecor(id, { materials, scene } = {}) {
   scene?.add(layer.root);
   const model = decorModel(id);
   return { root: layer.root, update: layer.update, dispose: layer.dispose, footprint: { w: model.w, d: model.d } };
+}
+
+/** The size of a decoration's model in metres (width, height, depth), living parts included at rest. */
+export function decorSize(id) {
+  const model = decorModel(id);
+  let x0 = Infinity, y0 = Infinity, z0 = Infinity, x1 = -Infinity, y1 = -Infinity, z1 = -Infinity;
+  const take = (a, b, c, d, e, f) => {
+    x0 = Math.min(x0, a); y0 = Math.min(y0, b); z0 = Math.min(z0, c); x1 = Math.max(x1, d); y1 = Math.max(y1, e); z1 = Math.max(z1, f);
+  };
+  for (const [a, b, c, d, e, f] of model.st) take(a, b, c, d, e, f);
+  for (const g of model.groups) for (const [a, b, c, d, e, f] of g.boxes) take(a + g.pivot[0], b + g.pivot[1], c + g.pivot[2], d + g.pivot[0], e + g.pivot[1], f + g.pivot[2]);
+  return { w: x1 - x0, h: y1 - y0, d: z1 - z0 };
 }

@@ -240,9 +240,10 @@ export function build(runtime: BlockyRuntime, sign: FlySign, reduced: boolean): 
       // by the window's height: 346 px at 1024 x 768, 405 at 1440 x 900, 486 at 1920 x 1080
       const signW = 0.45 * H;
       const signH = signW * SIGN_SHAPE;
-      const rope = 0.035 * H;
+      const rope = 0.165 * H;
       const swing = reduced ? 0 : (0.3 * (1 - arrive) + 0.07 * Math.exp(-0.35 * Math.max(0, clock - IN_SECONDS)) + 0.35 * awayE) * Math.sin(clock * 2.3);
-      place(camera, pos, x, y - 0.06 * H, DISTANCE - 0.2);
+      // The group hangs at his hands, so the sign swings from there.
+      place(camera, pos, x, y + 0.07 * H, DISTANCE - 0.2);
       signGroup.position.copy(pos);
       signGroup.quaternion.copy(camera.quaternion);
       signGroup.rotateZ(swing + (reduced ? 0.04 : 0.04));
@@ -255,9 +256,9 @@ export function build(runtime: BlockyRuntime, sign: FlySign, reduced: boolean): 
       });
       ropes.forEach((r, i) => {
         const side = i === 0 ? -1 : 1;
-        // 2 straight ropes: from his hands (a little apart) down to the sign's top corners
-        const hx = side * 0.08 * H;
-        const bx = side * Math.max(0.1 * H, signW * 0.19);
+        // 2 straight ropes: from his hands down to the sign's top edge
+        const hx = side * 0.1 * H;
+        const bx = side * 0.13 * H;
         const by = -rope;
         const dx = bx - hx;
         const length = Math.hypot(dx, by);

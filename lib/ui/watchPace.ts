@@ -53,6 +53,7 @@ export function holdBeat(
   const line = frameLines[index];
   if (line === null || line === undefined) return () => undefined;
   controls.pause();
+  between.onLine(null);
   let cancel = schedule(() => {
     cancel = walkBetween(
       between.lines,
@@ -88,14 +89,13 @@ export const BETWEEN_BEAT_MS = 900;
 export const BETWEEN_FAST_BEAT_MS = 120;
 
 /**
- * Lights the lines that follow frame `index` one after another (`onLine` gets the line's place in `lines`, then null), then
- * calls `done`; at once when none follows. Returns the cancel for the waiting line.
+ * Lights the lines that follow frame `index` one after another (`onLine` gets the line's place in `lines`), then calls `done`; at
+ * once when none follows. The last one stays lit until the next action lights its own line. Returns the cancel for the waiting line.
  */
-export function walkBetween(lines: readonly BetweenLine[], index: number, onLine: (at: number | null) => void, done: () => void, schedule: Schedule = timer): () => void {
+export function walkBetween(lines: readonly BetweenLine[], index: number, onLine: (at: number) => void, done: () => void, schedule: Schedule = timer): () => void {
   let cancel: () => void = () => undefined;
   const light = (at: number): void => {
     if (at < 0 || lines[at]?.after !== index) {
-      if (at >= 0) onLine(null);
       done();
       return;
     }

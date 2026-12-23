@@ -95,7 +95,7 @@ describe("STRICT, foreign keys and the page cap", () => {
     const db = openDatabase(SQL, []);
     expect(runText(db, "CREATE TABLE t (a INTEGER, b TEXT)", "write").error).toBeUndefined();
     expect(runText(db, "INSERT INTO t VALUES ('x', 'y')", "write").error?.message).toBe("t.a holds INTEGER values, and TEXT does not fit.");
-    expect(runText(db, "CREATE TABLE u (a BANANA)", "write").error?.message).toContain("INTEGER, REAL, TEXT or BLOB");
+    expect(runText(db, "CREATE TABLE u (a BANANA)", "write").error?.message).toContain("INTEGER, REAL, TEXT or BOOLEAN");
     db.close();
   });
 
@@ -132,7 +132,7 @@ describe("friendly errors", () => {
     ["SELECT * FROM field", "There is no table named field. Check the Tables panel for the names."],
     ["SELECT acre FROM patch", "There is no column named acre here. If it is text, write 'acre'. If it is a column, check the Tables panel for its name."],
     ["SELECT id FROM patch JOIN harvest ON harvest.patch_id = patch.id", "id is in both tables. Write it with its table, such as patch.id."],
-    ["SELECT name patch", "There is no column named name here. If it is text, write 'name'. If it is a column, check the Tables panel for its name."],
+    ["SELECT name patch", "The query has no FROM line. Add FROM and the name of the table."],
     ["SELEC name FROM patch", "SQL does not know the word SELEC. Check the spelling. A query starts with SELECT."],
     ["SELECT name FROM patch WHERE acres = = 3", 'SQL stopped at "=". Check the words and commas just before it.'],
     ["SELECT name FROM patch WHERE", "The query stops too early. Check for a missing word or a missing bracket."],

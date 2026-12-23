@@ -120,13 +120,16 @@ describe("the lines between 2 actions of Bossy", () => {
     const onLine = vi.fn();
     const onBeat = vi.fn();
     holdBeat([3, 4, 3, 4, null], 1, controls, onBeat, undefined, { lines: LINES, onLine });
+    // The action's own line first.
+    expect(onLine.mock.calls).toEqual([[null]]);
     vi.advanceTimersByTime(WATCH_BEAT_MS);
-    expect(onLine.mock.calls).toEqual([[2]]);
+    expect(onLine.mock.calls).toEqual([[null], [2]]);
     expect(controls.play).not.toHaveBeenCalled();
     vi.advanceTimersByTime(BETWEEN_BEAT_MS);
-    expect(onLine.mock.calls).toEqual([[2], [3]]);
+    expect(onLine.mock.calls).toEqual([[null], [2], [3]]);
     vi.advanceTimersByTime(BETWEEN_BEAT_MS);
-    expect(onLine.mock.calls).toEqual([[2], [3], [null]]);
+    // The last one stays lit while Bossy sets off: the light never jumps back.
+    expect(onLine.mock.calls).toEqual([[null], [2], [3]]);
     expect(controls.play).toHaveBeenCalledTimes(1);
     expect(onBeat).toHaveBeenCalledWith(1);
   });
@@ -138,7 +141,7 @@ describe("the lines between 2 actions of Bossy", () => {
     walkBetween(LINES, -1, onLine, done);
     expect(onLine).toHaveBeenLastCalledWith(0);
     vi.advanceTimersByTime(BETWEEN_BEAT_MS * 2);
-    expect(onLine).toHaveBeenLastCalledWith(null);
+    expect(onLine).toHaveBeenLastCalledWith(1);
     expect(done).toHaveBeenCalledTimes(1);
     onLine.mockClear();
     walkBetween(LINES, 0, onLine, done);

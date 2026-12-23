@@ -45,7 +45,8 @@ describe("the Tables sheet marks what a run did", () => {
 
   it("asks for a word a challenge needs: comments and quotes do not count, small letters do", () => {
     expect(missingWord("BEGIN;\nUPDATE barn SET name = 'ROLLBACK';\n-- ROLLBACK\nCOMMIT;", ["ROLLBACK"])).toBe("ROLLBACK");
-    expect(missingWord("begin;\nrollback;", ["ROLLBACK"])).toBe("ROLLBACK");
+    // SQL reads rollback as ROLLBACK: a right answer in small letters is right (it was refused until 2026-12-24).
+    expect(missingWord("begin;\nrollback;", ["ROLLBACK"])).toBeNull();
     expect(missingWord("BEGIN;\nUPDATE barn SET bushels = 1;\nROLLBACK;", ["ROLLBACK"])).toBeNull();
     expect(missingWord("anything", undefined)).toBeNull();
   });

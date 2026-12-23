@@ -4,9 +4,10 @@
 // got "Check the spelling" for a word that is spelled right, or "Java refuses line 4".
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import cases from "./fixtures/slipCases.json";
 import { runNote, type NoteFile } from "@/lib/client/runNote";
+import { loadSlipRules, slipRules } from "@/lib/client/slipRules";
 import type { RunResponseV2 } from "@/lib/runner/contract";
 import { bareCode, madeIn, methodsIn, typedLines } from "@/lib/client/slips/code";
 import { legalSlip } from "@/lib/client/slips/legal";
@@ -15,7 +16,20 @@ import { SLIP_LINES } from "@/lib/client/slips/sentences";
 const filesOf = (record: object): NoteFile[] => Object.entries(record as Readonly<Record<string, string | undefined>>).flatMap(([name, content]) => (content === undefined ? [] : [{ name, content }]));
 const GENERAL = /Check the spelling|Java refuses line/;
 
+describe("the rules load apart from the page", () => {
+  it("until they are there the older, general words stand; then the precise ones", async () => {
+    const files = [{ name: "Strategy.java", content: "plant(seed);\n" }];
+    const diagnostics = [{ file: "Strategy.java", line: 1, col: 1, endLine: 1, endCol: 6, code: "compiler.err.cant.resolve.location.args", message: "cannot find symbol\n  symbol:   method plant(farmbots.api.Crop)\n  location: class Strategy" }];
+    const response = { status: "compile_error", diagnostics, run: null, verdict: null } as unknown as RunResponseV2;
+    expect(slipRules()).toBeNull();
+    expect(runNote(response, { files })).toMatchObject({ line: "Line 1 calls plant, which Java does not know. Check the spelling" });
+    await loadSlipRules();
+    expect(runNote(response, { files })).toMatchObject({ line: "Line 1 uses plant alone. It needs drone. in front: type drone.plant(seed)" });
+  });
+});
+
 describe("what the paper says to a natural slip", () => {
+  beforeAll(loadSlipRules);
   it.each(cases.map((each) => [each.name, each] as const))("%s", (_name, each) => {
     const files = filesOf(each.files);
     const start = "start" in each && each.start !== undefined && each.start !== null ? filesOf(each.start) : files.map((file) => ({ name: file.name, content: "" }));

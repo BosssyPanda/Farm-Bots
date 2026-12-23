@@ -74,6 +74,12 @@ final class Instrumenter {
             "    public static boolean init(int f, int l, String m, String n, boolean x) { send(\"init\", f, l, m, n, x); return x; }",
             "    public static char init(int f, int l, String m, String n, char x) { send(\"init\", f, l, m, n, x); return x; }",
             "    public static <T> T init(int f, int l, String m, String n, T x) { send(\"init\", f, l, m, n, x); return x; }",
+            "    public static int assign(int f, int l, String m, String n, int x) { send(\"assign\", f, l, m, n, x); return x; }",
+            "    public static long assign(int f, int l, String m, String n, long x) { send(\"assign\", f, l, m, n, x); return x; }",
+            "    public static double assign(int f, int l, String m, String n, double x) { send(\"assign\", f, l, m, n, x); return x; }",
+            "    public static boolean assign(int f, int l, String m, String n, boolean x) { send(\"assign\", f, l, m, n, x); return x; }",
+            "    public static char assign(int f, int l, String m, String n, char x) { send(\"assign\", f, l, m, n, x); return x; }",
+            "    public static <T> T assign(int f, int l, String m, String n, T x) { send(\"assign\", f, l, m, n, x); return x; }",
             "    public static int ret(int f, int l, String m, String n, Object[] v, int x) { send(\"ret\", f, l, m, n, v, x); return x; }",
             "    public static long ret(int f, int l, String m, String n, Object[] v, long x) { send(\"ret\", f, l, m, n, v, x); return x; }",
             "    public static float ret(int f, int l, String m, String n, Object[] v, float x) { send(\"ret\", f, l, m, n, v, x); return x; }",
@@ -191,16 +197,27 @@ final class Instrumenter {
         return text.substring(s, e).replaceAll("\\s+", " ").trim();
     }
 
-    /** "f, l, m, names, new Object[]{values}" for the variables in scope (plus extra names that are surely set). */
+    /**
+     * "f, l, m, names, new Object[]{values}": the variables in scope that have a value (plus extra names that are surely set),
+     * as "a,b|a,b,c": the readable ones, a bar, and every name in scope, so the tracer knows what a finished block took with it.
+     */
     private String scopeArgs(int offset, List<String> extra) {
-        Set<String> names = new java.util.LinkedHashSet<>();
+        Set<String> readable = new java.util.LinkedHashSet<>();
+        Set<String> all = new java.util.LinkedHashSet<>();
         for (List<String> scope : scopes) {
-            names.addAll(scope);
+            for (String name : scope) {
+                if (name.startsWith("?")) {
+                    all.add(name.substring(1));
+                } else {
+                    readable.add(name);
+                    all.add(name);
+                }
+            }
         }
-        names.addAll(extra);
-        String joined = String.join(",", names);
-        String values = names.isEmpty() ? "FbProbe.NO" : "new Object[]{" + String.join(", ", names) + "}";
-        return file + ", " + lineOf(offset) + ", " + quote(method) + ", " + quote(joined) + ", " + values;
+        readable.addAll(extra);
+        all.addAll(extra);
+        String values = readable.isEmpty() ? "FbProbe.NO" : "new Object[]{" + String.join(", ", readable) + "}";
+        return file + ", " + lineOf(offset) + ", " + quote(method) + ", " + quote(String.join(",", readable) + "|" + String.join(",", all)) + ", " + values;
     }
 
     private boolean isApiHidden(Tree variable) {
@@ -214,13 +231,11 @@ final class Instrumenter {
     }
 
     private void declare(VariableTree variable, boolean assigned) {
-        if (scopes.isEmpty() || !assigned) {
+        if (scopes.isEmpty() || isApiHidden(variable)) {
             return;
         }
-        if (isApiHidden(variable)) {
-            return;
-        }
-        scopes.get(scopes.size() - 1).add(variable.getName().toString());
+        // a name declared without a value is only known by name ("?x"): it is never read by a probe, so definite assignment is safe
+        scopes.get(scopes.size() - 1).add(assigned ? variable.getName().toString() : "?" + variable.getName());
     }
 
     // ------------------------------------------------------------------ the scan
@@ -410,7 +425,7 @@ final class Instrumenter {
                     scanExpression(e, scanner);
                     int a = start(e);
                     int b = end(e);
-                    insert(a, 1, 2, b - a, "FbProbe.init(" + file + ", " + lineOf(from) + ", " + quote(method) + ", " + quote(id.getName().toString()) + ", ");
+                    insert(a, 1, 2, b - a, "FbProbe.assign(" + file + ", " + lineOf(from) + ", " + quote(method) + ", " + quote(id.getName().toString()) + ", ");
                     insert(b, 0, 0, b - a, ")");
                 }
             }

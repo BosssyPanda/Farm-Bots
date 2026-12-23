@@ -170,7 +170,7 @@ public abstract sealed class EngineCommand permits RunCommand, DrillCommand, Far
     }
 
     /** The end of the trace: a "stop" step with the plain error line when the program stopped on an error or on the tick limit, else "end". */
-    final void finishTrace(TraceRecorder trace, Envelope.RuntimeError error, boolean outOfTicks) {
+    final void finishTrace(TraceRecorder trace, Envelope.RuntimeError error, boolean outOfTicks, List<SourceFile> files) {
         if (trace == null) {
             return;
         }
@@ -178,9 +178,9 @@ public abstract sealed class EngineCommand permits RunCommand, DrillCommand, Far
         if (error != null) {
             line = error.message() == null || error.message().isBlank() ? error.type() : error.type() + ": " + error.message();
         } else if (outOfTicks) {
-            line = "The program ran out of moves: it used all its ticks.";
+            line = "The program used up all the steps it may take.";
         }
-        trace.finish(line, error == null ? null : fileIndex(error.file()), error == null ? null : error.line());
+        trace.finish(line, error == null ? null : fileIndex(error.file(), files), error == null ? null : error.line());
         addMembers("\"trace\":" + trace.json());
     }
 
@@ -188,8 +188,17 @@ public abstract sealed class EngineCommand permits RunCommand, DrillCommand, Far
         return session.limitReached().filter(reason -> reason == farmbots.core.BudgetStop.Reason.TICKS || reason == farmbots.core.BudgetStop.Reason.STEPS).isPresent();
     }
 
-    static Integer fileIndex(String name) {
-        return name == null ? null : Integer.valueOf(0);
+    /** The index of the player file an error names (the request's order); null when it names none or an unknown one. */
+    public static Integer fileIndex(String name, List<SourceFile> files) {
+        if (name == null) {
+            return null;
+        }
+        for (int i = 0; i < files.size(); i++) {
+            if (files.get(i).name().equals(name)) {
+                return i;
+            }
+        }
+        return null;
     }
 
     /** What autocorrect may not touch (the code the player got) and the step's edit rule; none by default (a free-plot run). */

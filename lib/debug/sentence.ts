@@ -3,6 +3,7 @@
  * made in the browser from the parts of a step (the engine sends no sentences). Pure: no React, no I/O.
  * The words are DRAFT until the founder approves them; the first 5 examples are the ones of the approved picture and brief.
  */
+import { crashReason } from "@/lib/client/runNote";
 import type { DebugStep } from "./trace";
 
 export const MAX_SENTENCE_WORDS = 14;
@@ -30,7 +31,11 @@ function answerWords(q: string, a: string): string | null {
   if (move !== null) return `Bossy moves 1 tile ${(move[1] ?? "").toLowerCase()}.`;
   const plant = PLANT.exec(q);
   if (plant !== null) return `Bossy plants ${(plant[1] ?? "").toLowerCase()}.`;
-  if (HARVEST.test(q)) return "Bossy harvests the tile.";
+  if (HARVEST.test(q)) {
+    // Said from the line alone (a statement carries no answer), the sentence cannot know what came back: it claims nothing.
+    if (a === "" || a === "void") return "Bossy tries to harvest here.";
+    return a === "NONE" ? "There was nothing to harvest." : `Bossy harvests ${a.toLowerCase()}.`;
+  }
   if (SCAN.test(q) && a !== "" && a !== "void") return `Bossy read ${a}.`;
   if (a !== "" && a !== "void") return `The farm answers ${a}.`;
   return null;
@@ -57,11 +62,26 @@ function setSentence(step: DebugStep): string[] {
   return [`${changes.length} variables get new values.`];
 }
 
-function testSentence(step: DebugStep, lineText: string): string[] {
+/** Whether the if on this line is followed by an else at the same depth: the first line after it that closes at the same indent says so. */
+function elseFollows(lineIndex: number, source: ReadonlyArray<string>): boolean {
+  const own = source[lineIndex] ?? "";
+  const indent = own.length - own.trimStart().length;
+  for (let at = lineIndex + 1; at < source.length; at += 1) {
+    const text = source[at] ?? "";
+    if (text.trim() === "") continue;
+    const depth = text.length - text.trimStart().length;
+    if (depth < indent) return false;
+    if (depth === indent) return /^\s*\}\s*else\b/.test(text);
+  }
+  return false;
+}
+
+function testSentence(step: DebugStep, lineText: string, source: ReadonlyArray<string>): string[] {
   const test = step.t;
   if (test === undefined) return ["Bossy asks a question."];
   const loop = LOOP_LINE.test(lineText);
-  const goes = test.a ? (loop ? "the loop goes on" : "Bossy goes inside") : loop ? "the loop ends" : "Bossy skips it";
+  const otherwise = !test.a && !loop && /^\s*(?:\}\s*else\s+)?if\b/.test(lineText) && elseFollows(step.l - 1, source);
+  const goes = test.a ? (loop ? "the loop goes on" : "Bossy goes inside") : loop ? "the loop ends" : otherwise ? "Bossy goes to the else part" : "Bossy skips it";
   const answer = test.a ? "Yes" : "No";
   return [`is ${test.as}? ${answer}, so ${goes}.`, `the answer is ${answer.toLowerCase()}, so ${goes}.`];
 }
@@ -83,11 +103,19 @@ function returnSentence(step: DebugStep): string[] {
   return [step.g === undefined ? `${name} is done.` : `${name} gives back ${step.g}.`];
 }
 
+/** The plain words of a stop line: "ArithmeticException: / by zero" becomes "crashed: division by zero."; a line the engine already made plain stays. */
+function stopWords(e: string | undefined): string {
+  if (e === undefined || e === "") return "something went wrong.";
+  const typed = /^([A-Za-z]+(?:Exception|Error))(?::|$)/.exec(e);
+  if (typed !== null) return `crashed: ${crashReason(typed[1] ?? "")}.`;
+  return e;
+}
+
 /**
  * The sentence for step `n`: "Line 3: total was 7. Bossy read 8, so total is 15." The first form that fits in 14 words
  * wins; a stop line (an error the engine already made plain) is cut to fit rather than dropped.
  */
-export function sentenceAt(steps: ReadonlyArray<DebugStep>, n: number, lineText = ""): string {
+export function sentenceAt(steps: ReadonlyArray<DebugStep>, n: number, lineText = "", source: ReadonlyArray<string> = []): string {
   const step = steps[n];
   if (step === undefined) return "";
   if (step.k === "end") return "The program is finished.";
@@ -98,7 +126,7 @@ export function sentenceAt(steps: ReadonlyArray<DebugStep>, n: number, lineText 
       forms = setSentence(step);
       break;
     case "test":
-      forms = testSentence(step, lineText);
+      forms = testSentence(step, lineText, source);
       break;
     case "call":
       forms = callSentence(steps, n, lineText);
@@ -107,7 +135,7 @@ export function sentenceAt(steps: ReadonlyArray<DebugStep>, n: number, lineText 
       forms = returnSentence(step);
       break;
     default:
-      forms = [step.e === undefined || step.e === "" ? "something went wrong." : step.e];
+      forms = [stopWords(step.e)];
       break;
   }
   const first = forms.map((form) => `${prefix}${form}`).find((text) => wordCount(text) <= MAX_SENTENCE_WORDS);

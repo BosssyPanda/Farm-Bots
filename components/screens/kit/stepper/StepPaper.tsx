@@ -88,7 +88,7 @@ export default function StepPaper(): ReactElement | null {
   const lines = useMemo(() => (file === undefined ? [] : file.content.split("\n")), [file]);
   const lit = step?.l ?? 0;
   const litText = lines[lit - 1] ?? "";
-  const sentence = step === undefined ? "" : sentenceAt(steps, index, litText);
+  const sentence = step === undefined ? "" : sentenceAt(steps, index, litText, lines);
   const standing = useMemo(() => varsAt(steps, index), [steps, index]);
   const { tags, rest } = useMemo(() => tagsFor(standing, litText), [standing, litText]);
   const changedOne = step?.k === "set" && step.v?.length === 1 ? (step.v[0]?.to ?? null) : null;

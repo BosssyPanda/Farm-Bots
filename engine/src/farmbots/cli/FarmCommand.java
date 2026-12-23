@@ -104,7 +104,7 @@ public final class FarmCommand extends EngineCommand {
         });
         run.seal();
         Envelope.RuntimeError error = outcome.thrown() == null ? null : runtimeError(outcome.thrown(), compilation);
-        finishTrace(trace, error, outOfMoves(run));
+        finishTrace(trace, error, outOfMoves(run), files(parsed));
         Envelope.RunPart part = run.runPart(error);
         // a look back (debug) never carries the field and the harvests: the browser saves and pays only from a farm run
         return finished(outcome.status(), List.of(), outcome.status() == Status.OK && !debug ? part.withFarm(run.farmJson()) : part, null);

@@ -47,7 +47,7 @@ describe("sentences, one test for every kind of step", () => {
     expect(sentenceAt([base], 0, "    drone.moveEast();")).toBe("Line 4: Bossy moves 1 tile east.");
     expect(sentenceAt([{ ...base, r: [{ q: "drone.moveEast()", a: "" }] }], 0)).toBe("Line 4: Bossy moves 1 tile east.");
     expect(sentenceAt([{ ...base, r: [{ q: "drone.plant(Crop.WHEAT)", a: "" }] }], 0)).toBe("Line 4: Bossy plants wheat.");
-    expect(sentenceAt([{ ...base, r: [{ q: "drone.harvest()", a: "" }] }], 0)).toBe("Line 4: Bossy harvests the tile.");
+    expect(sentenceAt([{ ...base, r: [{ q: "drone.harvest()", a: "" }] }], 0)).toBe("Line 4: Bossy tries to harvest here.");
     expect(sentenceAt([{ ...base, r: [{ q: "drone.scan().moisture()", a: "8" }] }], 0)).toBe("Line 4: Bossy read 8.");
     expect(sentenceAt([base, { ...base, l: 9, d: 1, m: "Strategy.packs", k: "set" }], 0)).toBe("Line 4: jumps into packs.");
     expect(sentenceAt([base], 0)).toBe("Line 4: calls a method.");
@@ -119,5 +119,36 @@ describe("the trace the engine sends", () => {
     expect(parseTrace({ steps: [{ f: 0, l: 0, d: 0, m: "m", k: "set", i: 0 }], more: false })).toBeNull();
     expect(parseTrace({ steps: [{ f: 0, l: 1, d: 0, m: "m", k: "jump", i: 0 }], more: false })).toBeNull();
     expect(parseTrace({ steps: [{ f: 0, l: 1, d: 0, m: "m", k: "set", i: 0 }], more: "no" })).toBeNull();
+  });
+});
+
+describe("what the reviewers found (23 Dec): plain stop lines, true words, variables that go", () => {
+  const base: DebugStep = { f: 0, l: 3, d: 0, m: "run", k: "stop", i: 0 };
+  it("a crash is said with the plain reasons of the run note, never raw Java", () => {
+    expect(sentenceAt([{ ...base, e: "ArithmeticException: / by zero" }], 0)).toBe("Line 3: crashed: division by zero.");
+    expect(sentenceAt([{ ...base, e: "ArrayIndexOutOfBoundsException: Index 5 out of bounds for length 3" }], 0)).toBe("Line 3: crashed: an index is outside the list.");
+  });
+  it("no word ticks anywhere a player reads", () => {
+    const text = sentenceAt([{ ...base, e: "The program used up all the steps it may take." }], 0);
+    expect(text).not.toMatch(/tick/i);
+  });
+  it("a harvest line with no answer claims nothing; with an answer it says what came back", () => {
+    const call: DebugStep = { f: 0, l: 2, d: 0, m: "run", k: "call", i: 1 };
+    expect(sentenceAt([call], 0, "drone.harvest();")).toBe("Line 2: Bossy tries to harvest here.");
+    expect(sentenceAt([{ ...call, r: [{ q: "drone.harvest()", a: "NONE" }] }], 0, "Crop c = drone.harvest();")).toBe("Line 2: There was nothing to harvest.");
+  });
+  it("a false if with an else after it says so", () => {
+    const source = ["int x = 1;", "if (x > 5) {", "    x = 0;", "} else {", "    x = 2;", "}"];
+    const test: DebugStep = { f: 0, l: 2, d: 0, m: "run", k: "test", t: { q: "x > 5", as: "1 > 5", a: false }, i: 0 };
+    expect(sentenceAt([test], 0, source[1], source)).toBe("Line 2: is 1 > 5? No, so Bossy goes to the else part.");
+    expect(sentenceAt([test], 0, source[1], ["int x = 1;", "if (x > 5) {", "    x = 0;", "}"])).toBe("Line 2: is 1 > 5? No, so Bossy skips it.");
+  });
+  it("a variable that a block took with it leaves the list", () => {
+    const steps: DebugStep[] = [
+      { f: 0, l: 2, d: 0, m: "run", k: "set", v: [{ n: "t", to: "5" }], i: 0 },
+      { f: 0, l: 1, d: 0, m: "run", k: "test", x: ["t"], i: 0 },
+    ];
+    expect(varsAt(steps, 0).map((v) => v.n)).toEqual(["t"]);
+    expect(varsAt(steps, 1).map((v) => v.n)).toEqual([]);
   });
 });

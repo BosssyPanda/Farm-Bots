@@ -178,7 +178,7 @@ public final class RunCommand extends EngineCommand {
         });
         run.seal();
         Envelope.RuntimeError error = outcome.thrown() == null ? null : runtimeError(outcome.thrown(), compilation);
-        finishTrace(trace, error, outOfMoves(run));
+        finishTrace(trace, error, outOfMoves(run), files(parsed));
         return finished(outcome.status(), List.of(), run.runPart(error), null);
     }
 
@@ -212,14 +212,15 @@ public final class RunCommand extends EngineCommand {
             created.expire();
         }
         try {
-            return captured(() -> objectiveRun(created));
+            List<farmbots.verify.SourceFile> usedFiles = files(parsed);
+            return captured(() -> objectiveRun(created, usedFiles));
         } catch (SpecError e) {
             return infra(ENGINE_CODE, "the objective cannot judge the program: " + e.getMessage());
         }
     }
 
     /** The visible run, then the hidden cases; on the main thread, after the rehearsal and the marker. */
-    private Envelope objectiveRun(Harness running) {
+    private Envelope objectiveRun(Harness running, List<farmbots.verify.SourceFile> usedFiles) {
         RunSession shown = running.visibleSession();
         session = shown;
         TraceRecorder trace = tracing ? new TraceRecorder(shown::frameCount) : null;
@@ -234,7 +235,7 @@ public final class RunCommand extends EngineCommand {
         }
         if (trace != null) {
             Envelope.RuntimeError thrown = outcome.thrown() == null ? null : runtimeError(outcome.thrown());
-            finishTrace(trace, thrown, outOfMoves(shown));
+            finishTrace(trace, thrown, outOfMoves(shown), usedFiles);
         }
         Envelope.RunPart part = shown.runPart(outcome.thrown() == null ? null : runtimeError(outcome.thrown())).withCall(running.visibleCall()).withWrongTiles(running.visibleTiles());
         visible = new Visible(outcome.status(), part);

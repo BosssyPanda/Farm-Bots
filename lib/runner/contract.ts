@@ -908,6 +908,8 @@ export interface TraceStep {
   readonly t?: { readonly q: string; readonly as: string; readonly a: boolean };
   /** The value a `return` gives back. */
   readonly g?: string;
+  /** The variables that no longer exist at this step: a block ended and took them with it. */
+  readonly x?: ReadonlyArray<string>;
   /** The plain error line of a `stop`. */
   readonly e?: string;
   /** Index of the last frame of `run.frames` that has happened after this step (-1 before the first). */
@@ -1700,7 +1702,7 @@ function checkTrace(envelope: Record<string, unknown>): void {
   const steps = array(trace.steps, "trace.steps", MAX_TRACE_STEPS);
   steps.forEach((entry, index) => {
     const where = `trace.steps[${index}]`;
-    const step = record(entry, where, ["f", "l", "d", "m", "k", "i"], ["v", "r", "t", "g", "e"]);
+    const step = record(entry, where, ["f", "l", "d", "m", "k", "i"], ["v", "r", "t", "g", "e", "x"]);
     integer(step.f, `${where}.f`);
     integer(step.l, `${where}.l`, 1);
     integer(step.d, `${where}.d`);
@@ -1732,6 +1734,9 @@ function checkTrace(envelope: Record<string, unknown>): void {
     }
     if (hasOwn(step, "g")) {
       string(step.g, `${where}.g`);
+    }
+    if (hasOwn(step, "x")) {
+      array(step.x, `${where}.x`).forEach((name, at) => string(name, `${where}.x[${at}]`));
     }
     if (hasOwn(step, "e")) {
       string(step.e, `${where}.e`);

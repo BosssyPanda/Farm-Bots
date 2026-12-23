@@ -141,7 +141,7 @@ function fakeMonaco() {
       defineTheme: vi.fn(),
       setModelMarkers: vi.fn(),
     },
-    languages: { register: vi.fn(), setLanguageConfiguration: vi.fn(), setTokensProvider: vi.fn() },
+    languages: { register: vi.fn(), setLanguageConfiguration: vi.fn(), setTokensProvider: vi.fn(), registerCompletionItemProvider: vi.fn(() => ({ dispose: () => undefined })) },
     MarkerSeverity: { Error: 8 },
   };
   return { monaco, editors, models };

@@ -24,6 +24,8 @@ export const PLACES: readonly Place[] = [
   { id: "skills", name: "Skill map", href: "/skills", open: (save) => passedChallenges(save) >= 2 },
   // From the third passed challenge on: by then there are enough words to look up.
   { id: "words", name: "Java words", href: "/words", open: (save) => passedChallenges(save) >= 3 },
+  // With the second kind of crop: the first harvest already brings the shop, and a shelf with 1 thing on it has little to show.
+  { id: "album", name: "Collections", href: "/album", open: (save) => Object.keys(save.coins.firstHarvest).length >= 2 },
 ];
 
 export function openPlaces(save: Save): readonly Place[] {

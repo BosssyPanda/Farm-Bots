@@ -33,6 +33,8 @@ export interface DecorItem {
   z: number;
   h: number;
   turn?: number;
+  /** Draws it smaller or larger (default 1). */
+  scale?: number;
   pad?: { lo: number };
 }
 export interface DecorLayer {
@@ -51,3 +53,6 @@ export interface BuiltDecor {
   footprint: { w: number; d: number };
 }
 export function buildDecor(id: string, options?: { materials?: BlockyMaterials; scene?: THREE.Object3D }): BuiltDecor;
+
+/** The size of a decoration's model in metres, living parts included at rest. */
+export function decorSize(id: string): { w: number; h: number; d: number };

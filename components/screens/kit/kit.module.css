@@ -1637,7 +1637,7 @@
 /* The card never grows taller than its dock: the paper (the code, the answer sheet, the result lines) scrolls inside
    itself under the fixed head, and a new result is scrolled into view (CodeClipboard). min-height 0 lets it shrink. */
 .dock { grid-template-rows: minmax(0, 1fr); }
-.stack { display: flex; flex-direction: column; max-height: 100%; }
+.stack { display: flex; flex-direction: column; max-height: min(100%, var(--card-max, 100%)); }
 .stack .card { display: flex; flex-direction: column; min-height: 0; }
 .card-head { flex: none; }
 .card-gap { flex: 1; min-width: 0; }

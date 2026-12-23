@@ -12,15 +12,27 @@ const TORN_EDGE_PX = 8;
 const SLIP_ROWS = 5;
 /** The HUD signs end here; the clipboard never rides up under them. */
 const HUD_BOTTOM_PX = 84;
+/** The clipboard keeps at least this height, however small the window is. */
+const MIN_CARD_PX = 240;
+/** The plank "Step by step" that comes beside Run after a run (stepper/useStepByStep.tsx). */
+const STEP_BUTTON = "[data-step-button]";
 
 export interface PrintoutFit {
   /** How far the clipboard and strip ride up so the strip clears the window bottom and the Run plank. */
   readonly shift: number;
   /** The most the strip body may be tall; null until measured. */
   readonly bodyMax: number | null;
+  /** The most the clipboard over the strip may be tall, so that both fit (its paper scrolls); null until measured. */
+  readonly cardMax: number | null;
 }
 
-const UNMEASURED: PrintoutFit = { shift: 0, bodyMax: null };
+const UNMEASURED: PrintoutFit = { shift: 0, bodyMax: null, cardMax: null };
+
+/** The top of a plank the strip would lie under, when the two share columns; no limit otherwise. */
+function topUnder(strip: DOMRect, plank: Element | null | undefined): number {
+  const box = plank?.getBoundingClientRect();
+  return box !== undefined && box.height > 0 && strip.left < box.right && strip.right > box.left ? box.top - PLANK_GAP_PX : Infinity;
+}
 
 /** The least a result slip's body shows: its padding, table head and up to 5 rows, read from the DOM; null when there is no table. */
 function slipMinBody(body: HTMLElement): number | null {
@@ -40,9 +52,9 @@ function appliedOffsetY(element: HTMLElement): number {
 }
 
 /**
- * Fits the printout strip under the clipboard: it ends at least 16 px above the window's bottom (and clear of
- * the Run plank when they share columns), its body scrolls inside what is left (never under 72 px), and when
- * even that does not fit the clipboard rides up. Measures the DOM; presentational pieces stay unaware.
+ * Fits the printout strip under the clipboard: it ends at least 16 px above the window's bottom (and clear of the Run plank and of
+ * "Step by step" when they share columns), its body scrolls inside what is left (never under 72 px), and when even that does not fit the
+ * clipboard rides up and, once it is under the signs, gets shorter. Measures the DOM; presentational pieces stay unaware.
  *
  * Geometry is read back to the un-shifted layout from the transform actually applied, so a measurement taken
  * while the stack is moving stays right. The stack can move without resizing (fonts loading, a longer sign
@@ -60,9 +72,7 @@ export function usePrintoutFit(stackRef: RefObject<HTMLDivElement | null>, prese
       const applied = appliedOffsetY(stack);
       const stripRect = strip.getBoundingClientRect();
       const top = stripRect.top - applied;
-      const plank = root?.querySelector('[data-kit-part="run"]')?.getBoundingClientRect();
-      const sharesColumns = plank !== undefined && stripRect.left < plank.right && stripRect.right > plank.left;
-      const limit = Math.min(window.innerHeight - WINDOW_GAP_PX, sharesColumns ? plank.top - PLANK_GAP_PX : Infinity);
+      const limit = Math.min(window.innerHeight - WINDOW_GAP_PX, topUnder(stripRect, root?.querySelector('[data-kit-part="run"]')), topUnder(stripRect, document.querySelector(STEP_BUTTON)));
       const body = strip.querySelector<HTMLElement>('[data-kit="rules"]');
       const minBody = strip.hasAttribute("data-slip") && body !== null ? Math.max(MIN_BODY_PX, slipMinBody(body) ?? 0) : MIN_BODY_PX;
       const natural = expanded && body !== null ? Math.min(minBody, body.scrollHeight) : 0;
@@ -70,7 +80,8 @@ export function usePrintoutFit(stackRef: RefObject<HTMLDivElement | null>, prese
       const wanted = Math.max(0, Math.ceil(top + HEADER_PX + natural + TORN_EDGE_PX - limit));
       const shift = Math.min(wanted, Math.max(0, Math.floor(stackTop - HUD_BOTTOM_PX)));
       const bodyMax = Math.max(minBody, Math.floor(limit - (top - shift) - HEADER_PX - TORN_EDGE_PX));
-      setFit((now) => (now.shift === shift && now.bodyMax === bodyMax ? now : { shift, bodyMax }));
+      const cardMax = Math.max(MIN_CARD_PX, Math.floor(limit - HUD_BOTTOM_PX - HEADER_PX - natural - TORN_EDGE_PX));
+      setFit((now) => (now.shift === shift && now.bodyMax === bodyMax && now.cardMax === cardMax ? now : { shift, bodyMax, cardMax }));
     };
     measure();
     window.addEventListener("resize", measure);

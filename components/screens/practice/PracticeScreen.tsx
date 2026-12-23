@@ -6,6 +6,7 @@
  * (lib/game/practice.ts answerCard), and after the last one a single closing line, then back to where the player came from (the map
  * when they came from its sign). Leaving in the middle keeps what is done: every answer is in the save already.
  */
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, type ReactElement } from "react";
 import { LessonStepScreen } from "@/components/screens/lesson/LessonStepScreen";
@@ -20,6 +21,13 @@ import type { PracticeMode } from "@/lib/ui/practice/mode";
 import type { Lesson } from "@/lib/ui/lessonSteps";
 import { useRunKitGetter } from "@/lib/ui/run/runKitContext";
 import { PRACTICE_COPY } from "./copy";
+import { listIslands } from "@/components/world/islands/registry";
+import type { IbCode } from "@/fixtures/engine/first-pass/types";
+import { getConcept } from "@/lib/ui/concepts";
+import { isDatabaseTopic } from "@/lib/ui/practice/content";
+
+// The database screen is a chunk of its own: it loads only when a practice reaches a database question.
+const SqlPracticeScreen = dynamic(() => import("@/components/screens/sql/SqlScreens").then((m) => m.SqlPracticeScreen), { ssr: false });
 
 export interface PracticeScreenProps {
   readonly island: { readonly id: string; readonly name: string; readonly order: number };
@@ -44,8 +52,9 @@ export function PracticeScreen({ island }: PracticeScreenProps): ReactElement | 
   const card = run === null ? undefined : run.cards[run.index];
   const key = run === null || card === undefined ? null : `${run.index}:${card.step}`;
   const cardIsland = card === undefined ? null : islandOfConcept(getKit().registry, card.concept);
+  const database = card !== undefined && isDatabaseTopic(card.concept);
   useEffect(() => {
-    if (card === undefined || key === null || cardIsland === null) return undefined;
+    if (card === undefined || key === null || cardIsland === null || database) return undefined;
     let current = true;
     loadPracticeLesson(card, cardIsland).then(
       (lesson) => {
@@ -58,7 +67,7 @@ export function PracticeScreen({ island }: PracticeScreenProps): ReactElement | 
     return () => {
       current = false;
     };
-  }, [card, key, cardIsland]);
+  }, [card, key, cardIsland, database]);
   const mode = useMemo((): PracticeMode | null => {
     if (run === null || card === undefined || key === null) return null;
     return {
@@ -96,6 +105,12 @@ export function PracticeScreen({ island }: PracticeScreenProps): ReactElement | 
   }, [run, card, key, getKit, next, end, router]);
   if (card !== undefined && cardIsland === null) throw new RangeError(`the topic ${card.concept} has no island`);
   if (failure !== null) throw failure;
+  // A database topic's question plays on the database screen (its own chunk), on Archive Tower's own island facts, in the same practice run.
+  if (database && run !== null && mode !== null && card !== undefined && cardIsland !== null) {
+    const facts = listIslands().find((entry) => entry.id === cardIsland);
+    if (facts === undefined) throw new RangeError(`the island ${cardIsland} is not in the registry`);
+    return <SqlPracticeScreen island={{ id: facts.id, name: facts.name, order: facts.order }} card={card} practice={mode} hl={getConcept(card.concept as IbCode).hl} />;
+  }
   if (run === null || mode === null || loaded === null) return null;
   const shown = run.closing ? loaded : loaded.key === key ? loaded : null;
   if (shown === null) return null;

@@ -99,6 +99,11 @@ export function sqlGradeResponse(objectiveId: string, query: string, runSeed: nu
   };
 }
 
+/** A query the database could not start (a typo, a missing table): a not-right run of the player's own, like a Java compile_error. */
+export function sqlNotStartedResponse(objectiveId: string) {
+  return { v: 2, runId: null, objectiveId, status: "compile_error", diagnostics: [], run: null, verdict: null, meta: { engineHash: "0000000000000000", elapsedMs: 0, frameBytes: 0 } };
+}
+
 /** A query that hit the 2 s limit counts like a Java time_limit: a failed run, no pass. */
 export function sqlCrashResponse(objectiveId: string, status: "time_limit" | "runtime_error") {
   // A time_limit with run null means "before the player's program began", the server's trouble (1753cadb); the query did run, so it carries a run.

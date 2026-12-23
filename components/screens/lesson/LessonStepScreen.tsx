@@ -9,7 +9,7 @@
  */
 import { isIslandId } from "@/components/world/islands/registry";
 import { pausePlayback, playPlayback, usePlaybackStore } from "@/lib/stores/playback";
-import { WATCH_BEAT_MS, holdBeat, lastLitFrame, replayTaken, watchFallback } from "@/lib/ui/watchPace";
+import { beatMs, holdBeat, lastLitFrame, replayTaken, watchFallback } from "@/lib/ui/watchPace";
 import { clearRun, useSessionStore } from "@/lib/stores/session";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from "react";
 import { watchesAtFrame } from "@/lib/sim/watchAt";
@@ -56,9 +56,6 @@ import { Choices, ResultLines, answerToneOf, type ResultLine } from "./LessonShe
 import { useAnswerTone } from "@/components/ui/useAnswerTone";
 
 const s = styles;
-
-/** How long Watch holds each line lit. */
-export const LIT_MS = WATCH_BEAT_MS;
 
 export interface LessonStepScreenProps {
   readonly island: { readonly id: string; readonly name: string; readonly order: number };
@@ -310,7 +307,7 @@ export function LessonStepScreen({ island, lesson, stepParam, onChallenge, chall
   }, [acting, replayKey]);
   useEffect(() => {
     if (step.kind !== "watch" || paced || suspended || !active.played || active.lit >= litLines.length - 1) return;
-    const timer = window.setTimeout(() => setWork((w) => (w.stepId === step.id ? { ...w, lit: w.lit + 1 } : w)), LIT_MS);
+    const timer = window.setTimeout(() => setWork((w) => (w.stepId === step.id ? { ...w, lit: w.lit + 1 } : w)), beatMs(active.lit + 1));
     return () => window.clearTimeout(timer);
   }, [step.kind, step.id, paced, suspended, active.played, active.lit, litLines.length]);
 

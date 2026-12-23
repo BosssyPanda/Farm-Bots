@@ -191,11 +191,6 @@ function place(points: FitPoints, hero: RigPose, distance: number, elevation: nu
   return { orbit: { ...probe }, fits, fill };
 }
 
-export function debugPlace(points: FitPoints, hero: RigPose, distance: number, elevation: number, width: number, height: number): unknown {
-  const r = place(points, hero, distance, elevation, width, height, false, 0);
-  return { ...r, land: { ...projectBounds(points.land, r.orbit, width, height) } };
-}
-
 /** The nearest distance (bisection; nearer is never easier) at which the land and landmark fit. */
 function nearest(points: FitPoints, hero: RigPose, elevation: number, width: number, height: number, tipCut: boolean): { orbit: Orbit; fits: boolean; fill: number } {
   let lo = 12;

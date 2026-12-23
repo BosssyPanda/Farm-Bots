@@ -24,6 +24,21 @@ export const SETTINGS_COPY = {
   music: "Play music",
   /** APPROVED (founder, 13 Dec, WCAG 2.1.4): the last row of Settings; on by default. Also the group's title. */
   singleKeys: "Single-key shortcuts",
+  /** PROPOSAL (not founder-approved yet): the "Progress as a file" section. */
+  file: {
+    title: "Your progress",
+    note: "Save your progress to a file, and load it on another computer.",
+    save: "Save to a file",
+    load: "Load from a file",
+    saveFailed: "The file could not be made, so nothing was saved.",
+    saved: "Your progress was saved to a file.",
+    askReplace: "Loading this file replaces the progress on this computer. Load it?",
+    confirm: "Yes, load it",
+    cancel: "No, keep mine",
+    refused: "That is not a save file from this game, so nothing changed.",
+    loaded: "Your progress is loaded.",
+    loadFailed: "The browser would not store the loaded progress, so nothing changed.",
+  },
   buses: { music: "Music", sfx: "Effects", voice: "Voice", ambient: "Ambient" } satisfies Readonly<Record<AudioBusName, string>>,
 } as const;
 

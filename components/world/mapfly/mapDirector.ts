@@ -8,7 +8,7 @@ import { Color, Fog, PerspectiveCamera, ShaderMaterial, Vector3, type Light, typ
 import { heroPoseOf } from "@/components/world/blocky/shared/camera.mjs";
 import type { BlockyRuntime } from "@/components/world/host/blockyRuntime";
 import { blockySceneOf } from "@/components/world/islands/blockyScenes";
-import { useMapView, type MapFlight, type MapWay } from "@/lib/stores/mapView";
+import { useMapView, type MapWay } from "@/lib/stores/mapView";
 import { closeOrbit, createMapCam, type MapCam } from "./mapCam";
 import { blendPose, clamp, copyPose, easeInOutCubic, lerp, makePose, orbitPose, readCamera, smooth, writeCamera, type Orbit } from "./camPose";
 import { createFlightBossy, type FlightBossy } from "./flightBossy";
@@ -174,10 +174,8 @@ export function createMapDirector(camera: PerspectiveCamera): MapDirector {
   let flight: FlightRun | null = null;
   let flightSeconds = 0;
   let flightWay: MapWay = 1;
-  let flightKind: MapFlight = 1;
   let flightFrom: Orbit | null = null;
   let fromBossy: Vector3 | null = null;
-  let fromFall: Vector3 | null = null;
   let last: FlightStep | null = null;
   let held: number | null = null;
   let heldDone: number | null = null;
@@ -208,7 +206,7 @@ export function createMapDirector(camera: PerspectiveCamera): MapDirector {
   }
 
   function beginRun(): void {
-    flight = beginFlight(flightKind, { way: flightWay, from: { ...(flightFrom ?? cam.orbit) }, bossyAt: fromBossy, fallAt: fromFall });
+    flight = beginFlight({ way: flightWay, from: { ...(flightFrom ?? cam.orbit) }, bossyAt: fromBossy });
     midTop.set(flight.mid.top);
     midHorizon.set(flight.mid.horizon);
     pilotOn = flight.pilot;
@@ -236,15 +234,13 @@ export function createMapDirector(camera: PerspectiveCamera): MapDirector {
     hiddenScene = null;
   }
 
-  function startFlight(to: string, way: MapWay, kind: MapFlight, drawn: BlockyRuntime): void {
+  function startFlight(to: string, way: MapWay, drawn: BlockyRuntime): void {
     void to;
     flightWay = way;
-    flightKind = kind;
     flightFrom = { ...cam.orbit };
     fromTop.copy(drawn.env.env.skyTop);
     fromHorizon.copy(drawn.env.env.skyHorizon);
     fromBossy = drawn.world.bossy.position.clone();
-    fromFall = drawn.fallAt?.clone() ?? null;
     beginRun();
     if (pilotOn) hideBossy(drawn);
     stage = "out";
@@ -384,7 +380,7 @@ export function createMapDirector(camera: PerspectiveCamera): MapDirector {
         if (reduced) {
           stage = "fade-out";
           stageTime = 0;
-        } else startFlight(state.to, state.way, state.flight, drawn);
+        } else startFlight(state.to, state.way, drawn);
       }
       if (held !== null) revealPending = false;
       if (mapView && stage === "idle" && revealPending) {
@@ -415,7 +411,7 @@ export function createMapDirector(camera: PerspectiveCamera): MapDirector {
           }
           heldDone = held;
         } else if (held === null) {
-          // Whole cover and the next island not here yet: the camera stops travelling away and the foam or cloud goes on in steady colours.
+          // Whole cover and the next island not here yet: the camera stops travelling away and the cloud goes on in steady colours.
           const target = input.target;
           const here = target !== null && state.to === target.islandId;
           const parked = last !== null && flightSeconds >= flight.outMinimum && last.cover >= 0.985 && !(here && (lateBy === null || waited >= lateBy));
@@ -465,7 +461,7 @@ export function createMapDirector(camera: PerspectiveCamera): MapDirector {
         const close = closeOf(current ?? drawn, width, height);
         const seconds = held !== null ? Math.max(0, held - flight.outMinimum) : (stageTime += dt);
         inSeconds = seconds;
-        const arrival = flight.arrive(seconds, close, { bossyAt: (current ?? drawn).world.bossy.position, fallAt: (current ?? drawn).fallAt });
+        const arrival = flight.arrive(seconds, close, { bossyAt: (current ?? drawn).world.bossy.position });
         step = arrival;
         cover = arrival.cover;
         size = arrival.size;
@@ -579,7 +575,7 @@ export function createMapDirector(camera: PerspectiveCamera): MapDirector {
         fx.attach(showing.scene);
         fx.update(
           dt,
-          { camera: finalPose, forward: aim, speed: step?.speed ?? 0, spawnMax: flightOn ? spawnMax : 0, cover, coverColor, size: flightOn ? size : 0, skyTop, skyHorizon, sky, glow, glowColor: glowTint, half: stage === "in" ? "in" : "out", giants: flight?.giants ?? false, foam: step?.foam ?? 0 },
+          { camera: finalPose, forward: aim, speed: step?.speed ?? 0, spawnMax: flightOn ? spawnMax : 0, cover, coverColor, size: flightOn ? size : 0, skyTop, skyHorizon, sky, glow, glowColor: glowTint, half: stage === "in" ? "in" : "out", giants: flight?.giants ?? false },
           freshFx,
         );
         freshFx = false;

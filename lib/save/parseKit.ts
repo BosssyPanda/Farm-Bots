@@ -109,7 +109,9 @@ export function readPass(value: unknown, path: string): PassRecord {
 }
 
 export function readObjective(value: unknown, path: string): ObjectiveProgress {
-  const o = exact(value, path, ["status", "passes", "failedRuns", "lastRunHash", "solutionUnlocked", "assistNext"]);
+  // A save written before notRightRuns existed has none: its player's not-right runs were at least their failed runs.
+  const old = isRecord(value) && !Object.prototype.hasOwnProperty.call(value, "notRightRuns");
+  const o = exact(old ? { ...value, notRightRuns: value.failedRuns } : value, path, ["status", "passes", "failedRuns", "notRightRuns", "lastRunHash", "solutionUnlocked", "assistNext"]);
   if (o.status !== "open" && o.status !== "passed") {
     bad(`${path}.status`, 'is not "open" or "passed"');
   }
@@ -125,6 +127,7 @@ export function readObjective(value: unknown, path: string): ObjectiveProgress {
     status,
     passes,
     failedRuns: int(o.failedRuns, `${path}.failedRuns`),
+    notRightRuns: int(o.notRightRuns, `${path}.notRightRuns`),
     lastRunHash: o.lastRunHash === null ? null : str(o.lastRunHash, `${path}.lastRunHash`, HEX16),
     solutionUnlocked: bool(o.solutionUnlocked, `${path}.solutionUnlocked`),
     assistNext: bool(o.assistNext, `${path}.assistNext`),

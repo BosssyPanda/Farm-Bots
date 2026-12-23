@@ -16,7 +16,7 @@ test("music: nothing before the first key, then one song that carries across scr
   expect(songs, "no song before the first interaction").toEqual([]);
   await page.keyboard.press("Tab");
   await expect.poll(() => songs.length, { timeout: 5_000 }).toBe(1);
-  expect(songs[0]).toMatch(/^\/music\/[A-Za-z_]+\.mp3$/);
+  expect(songs[0]).toMatch(/^\/music\/[A-Za-z_]+\.m4a$/);
   const first = songs[0];
   await page.getByRole("link", { name: "Settings" }).click();
   await page.waitForURL("**/settings");

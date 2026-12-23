@@ -46,7 +46,7 @@ describe("progress survives a reload (founder answer line 178)", () => {
       ...save,
       progress: {
         ...save.progress,
-        objectives: { "first-sprout": { status: "passed", passes: [PASS], failedRuns: 0, lastRunHash: null, solutionUnlocked: false, assistNext: false } },
+        objectives: { "first-sprout": { status: "passed", passes: [PASS], failedRuns: 0, notRightRuns: 0, lastRunHash: null, solutionUnlocked: false, assistNext: false } },
       },
       xp: { total: 20, paid: { "challenge:first-sprout": 20 } },
     }));
@@ -83,7 +83,7 @@ describe("progress survives a reload (founder answer line 178)", () => {
       economy: { resources: {} },
       research: { completed: [] },
       progress: {
-        objectives: { "first-sprout": { status: "passed", passes: [PASS], failedRuns: 1, lastRunHash: "fedcba9876543210", solutionUnlocked: false, assistNext: false } },
+        objectives: { "first-sprout": { status: "passed", passes: [PASS], failedRuns: 1, notRightRuns: 1, lastRunHash: "fedcba9876543210", solutionUnlocked: false, assistNext: false } },
         concepts: { "B2.3.1": { credits: 1, failStreak: 0, recapDue: false, mastered: false } },
         current: "first-sprout",
       },

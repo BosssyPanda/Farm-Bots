@@ -398,3 +398,38 @@ describe("runNote", () => {
     expect(runNote(asResponse(routeInfraError(INFRA_RUNNER)))).toEqual(notYet("server-error", "Something went wrong on our side. Run again"));
   });
 });
+
+describe("the Show me line after a run that was not right (founder, 23 Dec 2026)", () => {
+  const closed = { hintsClosed: true, answerReady: true, notRightRuns: 1, unlocked: false };
+  const oneMore = { hintsClosed: false, answerReady: true, notRightRuns: 1, unlocked: false };
+  const open = { hintsClosed: false, answerReady: true, notRightRuns: 2, unlocked: true };
+  const wrong = asResponse(envelope(sub, { passed: false }));
+  const typo = bare("compile_error", [diagnostic({ code: "compiler.err.expected", message: "';' expected" })]);
+
+  it("says the 3 approved lines, the one that is true now", () => {
+    expect(runNote(wrong, { showMe: closed })).toEqual(notYet("checks-failed", "16 of 20 hidden tests passed. Next: change a line and press Run. Stuck? Open a hint."));
+    expect(runNote(wrong, { showMe: oneMore })).toMatchObject({ line: "16 of 20 hidden tests passed. Next: change a line and press Run. After 1 more wrong run, the Show me button opens." });
+    expect(runNote(wrong, { showMe: open })).toMatchObject({ line: "16 of 20 hidden tests passed. Next: change a line and press Run, or press Show me: it writes the answer into your code." });
+  });
+
+  it("a hint still closed wins, also after a typo or 2 wrong runs (Show me waits for the last hint)", () => {
+    expect(runNote(typo, { showMe: { ...closed, notRightRuns: 3, unlocked: true } })).toMatchObject({ reason: "compile-error", line: expect.stringMatching(/Stuck\? Open a hint\.$/) });
+  });
+
+  it("a typo gets the line too, after its own sentence", () => {
+    expect(runNote(typo, { showMe: oneMore })).toMatchObject({ reason: "compile-error", line: expect.stringMatching(/\. Next: change a line and press Run\. After 1 more wrong run, the Show me button opens\.$/) });
+  });
+
+  it("says nothing untrue: no worked answer, or no count that fits", () => {
+    expect(runNote(wrong, { showMe: { ...open, answerReady: false } })).toEqual(notYet("checks-failed", "16 of 20 hidden tests passed"));
+    expect(runNote(wrong, { showMe: { ...oneMore, notRightRuns: 0 } })).toEqual(notYet("checks-failed", "16 of 20 hidden tests passed"));
+  });
+
+  it("adds nothing without the option (lesson steps) and nothing to a pass or to our own faults", () => {
+    expect(runNote(wrong)).toEqual(notYet("checks-failed", "16 of 20 hidden tests passed"));
+    expect(runNote(asResponse(envelope(sub, { passed: true })), { showMe: open })).toEqual({ kind: "passed" });
+    for (const status of ["infra_error", "runner_busy", "quota_exhausted", "objective_locked"]) {
+      expect(runNote(bare(status), { showMe: open })).not.toMatchObject({ line: expect.stringContaining("Next:") });
+    }
+  });
+});

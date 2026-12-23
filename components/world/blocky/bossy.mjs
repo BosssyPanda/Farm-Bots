@@ -9,6 +9,7 @@ import { GeoBuilder, paletteColor } from './voxels.mjs';
 import { BOSSY } from './buildings/bossy-model.mjs';
 import { clamp, ease, mulberry32 } from './shared/util.mjs';
 import { srgb } from './shared/fx.mjs';
+import { getEquippedSkin, watchEquippedSkin } from './shared/equipped.mjs';
 
 const HOVER = BOSSY.hover;
 // Centre of the head above his feet, for where he looks and where the victory trail starts.
@@ -18,7 +19,7 @@ const HEAD_Y = BOSSY.parts.head.pivot[1] + 0.5;
 export const TRAIL_SEED = 0x5eed;
 const BOB_AMPLITUDE = 0.07;
 
-export function createBossy({ scene, materials, tweens, pools, start, seed = TRAIL_SEED, reducedMotion = false }) {
+export function createBossy({ scene, materials, tweens, pools, start, seed = TRAIL_SEED, reducedMotion = false, followSkin = true }) {
   const root = new THREE.Group();
   root.name = 'bossy';
   const tilt = new THREE.Group();
@@ -29,23 +30,27 @@ export function createBossy({ scene, materials, tweens, pools, start, seed = TRA
     m.receiveShadow = true;
     return m;
   };
-  // One mesh per model group, hung on a pivot the scene can turn.
-  const part = (model, parent = tilt) => {
-    const g = new THREE.Group();
-    g.position.set(model.pivot[0], model.pivot[1], model.pivot[2]);
+  const boxesOf = (model) => {
     const b = new GeoBuilder();
     for (const [x0, y0, z0, x1, y1, z1, colour, emissive] of model.boxes) {
       b.box(x0, y0, z0, x1, y1, z1, colour, emissive ? { emissive: 1, warm: 1 } : {});
     }
-    g.add(mk(b));
+    return b;
+  };
+  // One mesh per model group, hung on a pivot the scene can turn.
+  const part = (model, parent = tilt) => {
+    const g = new THREE.Group();
+    g.position.set(model.pivot[0], model.pivot[1], model.pivot[2]);
+    g.add(mk(boxesOf(model)));
     parent.add(g);
     return g;
   };
-  part(BOSSY.parts.body);
+  const bodyG = part(BOSSY.parts.body);
   const armL = part(BOSSY.parts.armL);
   const armR = part(BOSSY.parts.armR);
   const head = part(BOSSY.parts.head);
   const headRest = BOSSY.parts.head.pivot;
+  const groups = { body: bodyG, armL, armR, head };
 
   // Rotors: the modelled blades over a faint disc that reads as blur when they spin.
   const rotors = BOSSY.parts.rotors.map((model) => {
@@ -156,9 +161,55 @@ export function createBossy({ scene, materials, tweens, pools, start, seed = TRA
     }
   }
 
+  // A skin swaps the boxes of his four parts and his rotors (same pivots, same groups), so every move keeps working: the groups
+  // and their order under `tilt` are the ones the stage and the shrug find him by. `parts` is {body, head, armL, armR, rotors?}.
+  function setModel(parts = BOSSY.parts) {
+    for (const key of Object.keys(groups)) {
+      const mesh = groups[key].children[0];
+      mesh.geometry.dispose();
+      mesh.geometry = boxesOf(parts[key]).build();
+    }
+    if (parts.rotors) {
+      rotors.forEach((g, i) => {
+        const mesh = g.children[0];
+        mesh.geometry.dispose();
+        mesh.geometry = boxesOf(parts.rotors[i]).build();
+      });
+    }
+  }
+  // He wears save.cosmetics.equipped (shared/equipped.mjs): the skin is read when he is made and followed on every change.
+  // The skin models load on first use, so a player in Foreman Classic never downloads them.
+  let wornSkin = null;
+  let wearTicket = 0;
+  function wear(id) {
+    if (id === wornSkin) return;
+    const ticket = ++wearTicket;
+    if (id === null) {
+      wornSkin = null;
+      setModel(BOSSY.parts);
+      return;
+    }
+    import('./skins/index.mjs').then((skins) => {
+      if (ticket !== wearTicket) return;
+      wornSkin = skins.SKIN_IDS.includes(id) ? id : null;
+      setModel(wornSkin === null ? BOSSY.parts : skins.skinParts(wornSkin));
+    });
+  }
+  root.userData.wearSkin = wear;
+  // followSkin false: a picture of one skin (shared/modelShot.mjs) that must not change with the player's own.
+  if (followSkin) {
+    watchEquippedSkin(root, (target, id) => target.userData.wearSkin(id));
+    wear(getEquippedSkin());
+  }
+
   return {
     root,
     state,
+    setModel,
+    wear,
+    get skin() {
+      return wornSkin;
+    },
     get position() {
       return root.position;
     },

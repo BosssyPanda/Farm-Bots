@@ -7,9 +7,10 @@
  * holds this.
  */
 import { usePathname } from "next/navigation";
-import { createContext, useContext, type ReactElement, type ReactNode } from "react";
+import { createContext, useContext, useEffect, type ReactElement, type ReactNode } from "react";
 import { DsRoot } from "@/components/ui/DsRoot";
 import { usePlainStage } from "@/lib/stores/plainStage";
+import { connectSkinToStorage } from "@/lib/ui/skinSync";
 import type { OpenIslands } from "@/lib/ui/availability";
 import { TitleHoldLayer } from "./TitleHoldLayer";
 import { LazyWorldStage } from "./worldStage";
@@ -41,6 +42,8 @@ export function WorldHost({ openIslands, children }: { readonly openIslands: Ope
   const hosted = isHostedPath(pathname);
   const plain = isPlainPath(pathname, openIslands);
   const drawn = usePlainStage((state) => state.ready);
+  // Bossy wears the skin the save names, on every page (the live kit takes over on the player routes).
+  useEffect(() => connectSkinToStorage(), []);
   return (
     <WorldHostedContext.Provider value={hosted}>
       {hosted && (

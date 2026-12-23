@@ -18,6 +18,8 @@ export interface BossyOptions {
   seed?: number;
   /** D7: true sets the bob amplitude to 0. */
   reducedMotion?: boolean;
+  /** False: he does not follow save.cosmetics.equipped (pictures of one skin). Default true. */
+  followSkin?: boolean;
 }
 
 export interface BossyState {
@@ -52,6 +54,25 @@ export interface Bossy {
   cheer(on: boolean): void;
   lookAt(v: THREE.Vector3 | null): void;
   victoryLoop(duration?: number, radius?: number, onDone?: () => void): void;
+  /** Swaps the boxes of his parts (skins/index.mjs skinParts); no argument puts Foreman Classic back. */
+  setModel(parts?: BossyParts): void;
+  /** Wears a skin by id now (null = Foreman Classic); he does this by himself from shared/equipped.mjs. */
+  wear(id: string | null): void;
+  /** The skin id he wears at the moment, null for Foreman Classic. */
+  readonly skin: string | null;
+}
+
+export type BossyBox = readonly [number, number, number, number, number, number, string | readonly number[], (0 | 1)?];
+export interface BossyPart {
+  pivot: readonly [number, number, number];
+  boxes: ReadonlyArray<BossyBox>;
+}
+export interface BossyParts {
+  body: BossyPart;
+  head: BossyPart;
+  armL: BossyPart;
+  armR: BossyPart;
+  rotors?: ReadonlyArray<BossyPart>;
 }
 
 export function createBossy(options: BossyOptions): Bossy;

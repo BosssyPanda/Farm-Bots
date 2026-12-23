@@ -13,6 +13,7 @@
  */
 import { createRunController, type RunTransport } from "@/lib/client/runController";
 import { createSaveStore } from "@/lib/client/saveStore";
+import { getOpenHere } from "./openHere";
 import { createStepSession } from "@/lib/client/stepSession";
 import { catalogRegistry } from "@/lib/game/catalogRegistry";
 import { dismissRecap, viewSolution } from "@/lib/game/progress";
@@ -28,6 +29,8 @@ export interface LiveKitOptions {
   readonly clock?: () => number;
   /** The device's UTC offset in minutes, east positive. Default: from the browser's clock. */
   readonly offsetMinutes?: () => number;
+  /** Islands this copy keeps open whatever the progress (not the public site). Default none. */
+  readonly alwaysOpen?: ReadonlyArray<string>;
 }
 
 /** The browser gave the game no storage, so the save cannot be written: the progress lives in memory only. */
@@ -64,7 +67,7 @@ export function createLiveKit(options: LiveKitOptions): RunKit {
   const offsetMinutes = options.offsetMinutes ?? ((): number => -new Date().getTimezoneOffset());
   const state = kitState<RunKitSnapshot>({ errors: [] }, now);
   const registry = catalogRegistry;
-  const saveStore = createSaveStore({ kv: options.kv, now, registry, onError: state.report("save-store") });
+  const saveStore = createSaveStore({ kv: options.kv, now, registry, alwaysOpen: options.alwaysOpen, onError: state.report("save-store") });
   const controller = createRunController({
     fetch: options.fetch,
     clock,
@@ -99,6 +102,6 @@ let appKit: RunKit | null = null;
 /** The app's one live kit, made on first use. Browser only: throws LiveKitServerError without a window. */
 export function getLiveKit(): RunKit {
   if (typeof window === "undefined") throw new LiveKitServerError();
-  appKit ??= createLiveKit({ kv: browserStore() ?? refusingStore(), fetch: globalFetch });
+  appKit ??= createLiveKit({ kv: browserStore() ?? refusingStore(), fetch: globalFetch, alwaysOpen: getOpenHere() });
   return appKit;
 }

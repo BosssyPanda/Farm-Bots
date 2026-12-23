@@ -65,7 +65,7 @@ export function hang(line: string): CSSProperties {
   return { "--ind": indentOf(line) } as CSSProperties;
 }
 
-const SQL_KEYWORDS: ReadonlySet<string> = new Set([
+export const SQL_KEYWORDS: ReadonlySet<string> = new Set([
   "ADD", "ALTER", "AND", "AS", "ASC", "AVG", "BEGIN", "BETWEEN", "BY", "CASCADE", "CHECK", "COMMIT", "COUNT", "CREATE", "CROSS", "DEFAULT", "DELETE", "DESC",
   "DISTINCT", "DROP", "ELSE", "END", "EXISTS", "FOREIGN", "FROM", "FULL", "GROUP", "HAVING", "IN", "INNER", "INSERT", "INTO", "IS", "JOIN", "KEY", "LEFT",
   "LIKE", "LIMIT", "MAX", "MIN", "NOT", "NULL", "ON", "OR", "ORDER", "OUTER", "PRIMARY", "REFERENCES", "RENAME", "RIGHT", "ROLLBACK", "SELECT", "SET", "SUM",

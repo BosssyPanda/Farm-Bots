@@ -42,6 +42,8 @@ import { registerKitMonaco } from "./kitMonaco";
 import { KIT_CODE_METRICS, KIT_MODEL_OPTIONS, KIT_TAB_SIZE, kitEditorOptions, readCodeMetrics } from "./kitOptions";
 import { MARKER_OWNER, diagnosticsToMarkers } from "./markers";
 import { requestMonaco, useMonacoLoad, type Monaco } from "./monacoLoad";
+import { attachSuggest } from "./kitSuggest";
+import type { SuggestSource } from "./suggest";
 
 const NO_FIX_MARKS: readonly FixMark[] = [];
 
@@ -85,6 +87,11 @@ export interface KitEditorProps {
   readonly caretAtEnd?: boolean;
   /** The colours of the code: Java (the default) or SQL (the database tasks). */
   readonly language?: "java" | "sql";
+  /**
+   * Switches the suggestion list on: the names the player may be offered here (lib/editor/useSuggestSource.ts), or null while they are read
+   * (the list stays quiet until then). Omitted: no list, as before.
+   */
+  readonly suggest?: SuggestSource | null;
 }
 
 interface LiveEditor {
@@ -154,6 +161,7 @@ function createLiveEditor(
   options: editor.IStandaloneEditorConstructionOptions,
   listeners: EditorListeners,
   language: "java" | "sql",
+  getSource: () => SuggestSource | null,
 ): LiveEditor {
   registerKitMonaco(monaco);
   const model = monaco.editor.createModel(code, language === "sql" ? KIT_SQL_LANGUAGE_ID : KIT_JAVA_LANGUAGE_ID);
@@ -162,6 +170,7 @@ function createLiveEditor(
   const subscriptions: readonly IDisposable[] = [
     model.onDidChangeContent(() => listeners.onContent()),
     created.onDidContentSizeChange((event) => listeners.onHeight(event.contentHeight)),
+    attachSuggest(monaco, language === "sql" ? KIT_SQL_LANGUAGE_ID : KIT_JAVA_LANGUAGE_ID, model, getSource),
   ];
   const dispose = (): void => {
     subscriptions.forEach((subscription) => subscription.dispose());
@@ -213,13 +222,14 @@ function useLiveEditor({ props, reduced, monaco, host, mount, input }: LiveEdito
   const [height, setHeight] = useState<number | null>(null);
   const [failure, setFailure] = useState<Error | null>(null);
   const fontFamily = useLatestCallback((): string => props.fontFamily);
+  const source = useLatestCallback((): SuggestSource | null => props.suggest ?? null);
   const onContent = useLatestCallback((): void => {
     const value = live.current?.model.getValue();
     if (value !== undefined && value !== props.code) props.onChange(value);
   });
   const create = useLatestCallback((loaded: Monaco, element: HTMLElement): LiveEditor => {
-    const options = kitEditorOptions({ fontFamily: props.fontFamily, ariaLabel: props.label, readOnly: props.readOnly ?? false, reduced, metrics: readCodeMetrics(element) });
-    return createLiveEditor(loaded, element, props.code, options, { onContent: () => onContent(), onHeight: setHeight }, props.language ?? "java");
+    const options = kitEditorOptions({ fontFamily: props.fontFamily, ariaLabel: props.label, readOnly: props.readOnly ?? false, reduced, metrics: readCodeMetrics(element), suggest: props.suggest !== undefined });
+    return createLiveEditor(loaded, element, props.code, options, { onContent: () => onContent(), onHeight: setHeight }, props.language ?? "java", () => source());
   });
 
   useEffect(() => {

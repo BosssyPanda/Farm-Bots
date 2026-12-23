@@ -16,6 +16,8 @@
  * (lib/ui/kit/board.ts). The single-letter keys stay on until the Settings
  * switch lands (cut until after the reset).
  */
+import { useSuggestSource } from "@/lib/editor/useSuggestSource";
+import type { SuggestSource } from "@/lib/editor/suggest";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from "react";
 import { useFlyIn } from "@/lib/stores/flyIn";
 import { CODE_AREA_CLASS, CodeLines, type CodeClipboardProps } from "@/components/screens/kit/CodeClipboard";
@@ -272,7 +274,7 @@ function useKitKeys(model: KitViewModel, run: KitRun, panels: Panels, fold: Clip
   );
 }
 
-function useClipboard(model: KitViewModel, editorFiles: EditorFiles, panels: Panels, fold: ClipboardFold, tag: string | null, over: CardOver | null, below: ReactNode, stepSheet: CodeClipboardProps["sheet"]): CodeClipboardProps {
+function useClipboard(model: KitViewModel, editorFiles: EditorFiles, panels: Panels, fold: ClipboardFold, tag: string | null, over: CardOver | null, below: ReactNode, stepSheet: CodeClipboardProps["sheet"], suggestSource: SuggestSource | null): CodeClipboardProps {
   const { file, files, choose } = editorFiles;
   const marked = markedLinesOf(model.markedLine, file.name);
   const shownFix = useFixStore((state) => state.shown);
@@ -292,6 +294,7 @@ function useClipboard(model: KitViewModel, editorFiles: EditorFiles, panels: Pan
       markedLine={marked[0] ?? null}
       fixMarks={fixMarks}
       documentKey={file.document}
+      suggest={suggestSource}
     />
   );
   return {
@@ -505,13 +508,15 @@ export function KitIslandScreen({ island, challenges, challengeParam, kitKind, o
     if (!result.ok) throw new Error(`Show me was refused for "${objective.id}": ${result.reason}`);
     for (const file of answer) setEditorFile(objective.id, file.name, file.content);
   };
+  // The suggestion list: names met in the lessons up to this challenge's concept and in the starter code (lib/editor/suggest.ts).
+  const suggestSource = useSuggestSource({ taskId: objective.id, given: objective.starter.map((file) => file.content) });
   // Step by step (owner pick "On the clipboard", look 1): after a run, right or wrong, a button beside Run; its paper takes the clipboard's place.
   // The button waits while a run is on or the pass is still celebrating; the open results paper does not stop it (it steps aside while Step by step is open).
   const stepper = useStepByStep(useLastRun(objective.id), phase === "waiting" || phase === "replay" || model.run.kind === "running" || results.celebrating || cardOpen);
   useEffect(() => {
     if (stepper.open) setFolded(false);
   }, [stepper.open, setFolded]);
-  const code = useClipboard(model, editorFiles, panels, fold, stampOf(kitKind), over, <><FixNote lines={run.fix.lines} ask={run.fix.ask} onPick={run.fix.pick} /><ShowMeRow open={showMeOpen} onShow={showMe} />{recapOn && card !== null && <RecapPaper card={card} onFullLesson={() => over?.show()} />}</>, stepper.sheet);
+  const code = useClipboard(model, editorFiles, panels, fold, stampOf(kitKind), over, <><FixNote lines={run.fix.lines} ask={run.fix.ask} onPick={run.fix.pick} /><ShowMeRow open={showMeOpen} onShow={showMe} />{recapOn && card !== null && <RecapPaper card={card} onFullLesson={() => over?.show()} />}</>, stepper.sheet, suggestSource);
   const sky = useSky(panels);
   const muted = useSettingsStore(selectMuted);
   const board = useBoard(objective);

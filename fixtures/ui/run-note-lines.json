@@ -19,7 +19,7 @@
     "time-limit": {
       "kind": "not-yet",
       "reason": "time-limit",
-      "line": "The code took too long. A loop may never end",
+      "line": "The code took too long. A loop may never end, or run far too often",
       "file": null,
       "codeLine": null
     },

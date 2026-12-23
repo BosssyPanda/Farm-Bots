@@ -9,6 +9,7 @@ import farmbots.harness.Check;
 import farmbots.harness.CheckResult;
 import farmbots.harness.ObjectiveChecks;
 import farmbots.harness.Values;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -68,6 +69,14 @@ public final class PassTheTokensChecks implements ObjectiveChecks {
         int last = before[before.length - 1];
         if (after[0] == last) {
             result.pass();
+            return;
+        }
+        if (Arrays.equals(after, before)) {
+            result.fail("after your passTokens method ran, nothing in the array had changed; write into tokens itself, not into a new array");
+            return;
+        }
+        if (after[0] == before[1] && Arrays.equals(after, 0, before.length - 1, before, 1, before.length)) {
+            result.fail("after your passTokens method ran, every token stands 1 place further left; they should go 1 place right");
             return;
         }
         result.fail("after your passTokens method ran, index 0 holds " + after[0] + ", but the last token, " + last

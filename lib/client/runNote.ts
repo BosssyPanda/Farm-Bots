@@ -14,6 +14,7 @@ import {
 } from "@/lib/runner/contract";
 import { SOLUTION_UNLOCK_FAILS } from "@/lib/save/types";
 import { codeInNoteLine, JAVA_NOTE } from "./codeInNote";
+import { crashFile, crashWords, filled, isSentence, plainCrash } from "./crashWords";
 import { plainNumbers } from "./plainNumbers";
 import { slipRules } from "./slipRules";
 
@@ -146,15 +147,14 @@ export const TYPO_LINES = {
   privateAccess: "Line {n} uses {name}, but {name} is private in {owner}",
   wrongPlace: "Line {n} starts in the wrong place. Check the lines above it for a missing } or )",
   locked: ". {locked} is locked: make your change in {editable}",
+  // PENDING THE OWNER'S YES (24 December 2026): the crash stands on a page the player only reads.
+  lockedCrash: ". {locked} is locked, and it is right: check what {editable} gives it",
   // PENDING THE OWNER'S YES (24 December 2026): a word Java does not know, when the code shows what is wrong with it.
   cropAlone: "Line {n} uses {name} alone. A crop needs Crop. in front: {right}",
   capitalsOnly: "Line {n} uses {name}. Java is exact about capital letters: type {right}",
   newVariable: "Line {n} gives {name} a value, but {name} is new. A new variable starts with its type, such as int or Crop",
 } as const;
 
-function typoText(template: string, values: Readonly<Record<string, string | number>>): string {
-  return template.replace(/\{(\w+)\}/g, (_all, key: string) => String(values[key] ?? ""));
-}
 
 // "Out of ticks." on the visible field, "Out of ticks on another hidden test." on a hidden one (Harness.java).
 const OUT_OF_TICKS_PREFIX = "Out of ticks";
@@ -165,76 +165,6 @@ const COMPILER_CRASH = "compiler.crash";
 const ENTRY_POINT_METHOD = /the method (.+)\.$/;
 // javac names types in full ("java.lang.String"); the note uses the short name a player writes.
 const PACKAGE_PREFIX = /\b(?:[a-z_$][\w$]*\.)+(?=[A-Z_$])/g;
-
-const CRASH_REASONS: Readonly<Record<string, string>> = {
-  ArrayIndexOutOfBoundsException: "an index is outside the list",
-  IndexOutOfBoundsException: "an index is outside the list",
-  StringIndexOutOfBoundsException: "an index is outside the list",
-  NullPointerException: "something is null",
-  ArithmeticException: "division by zero",
-  StackOverflowError: "too many calls inside calls",
-  NumberFormatException: "the text is not a number",
-  ClassCastException: "a value has the wrong type",
-  ConcurrentModificationException: "a list changed while it was being looped over",
-  // PENDING THE OWNER'S YES (24 December 2026), with CRASH_LINES below.
-  EmptyStackException: "the stack is empty, so nothing can come off it",
-  NoSuchElementException: "nothing is left to take out",
-  NegativeArraySizeException: "an array cannot have fewer than 0 places",
-  UnsupportedOperationException: "this list cannot be changed",
-};
-
-/** A crash with the number, text or name that Java's own message holds: {i} the index asked for, {last} the last one there is. */
-export const CRASH_LINES = {
-  indexTooBig: "it asks for index {i}, but the last index is {last}",
-  indexBelowZero: "it asks for index {i}, but the first index is 0",
-  indexInEmpty: "it asks for index {i}, but the list is empty",
-  letterTooBig: "it asks for letter {i}, but the text ends before that. The first letter is 0",
-  letterBelowZero: "it asks for letter {i}, but the first letter is 0",
-  partTooLong: "it takes a part up to {i}, but the text has {n} letters",
-  isNull: "{name} is null, so it holds nothing yet",
-  notANumber: 'the text "{text}" is not a number',
-} as const;
-
-function indexWords(i: number, length: number): string {
-  if (i < 0) return typoText(CRASH_LINES.indexBelowZero, { i });
-  return length === 0 ? typoText(CRASH_LINES.indexInEmpty, { i }) : typoText(CRASH_LINES.indexTooBig, { i, last: length - 1 });
-}
-
-/**
- * The plain words of a crash, from the exception's type and Java's own message (the forms of JDK 17). The farm's own errors
- * (IllegalStateException: "Tile (1, 0) already has CORN: harvest it first.") are plain sentences already: they stay as they are.
- */
-export function crashWords(type: string, message: string): string {
-  const index = /^Index (-?\d+) out of bounds for length (\d+)$/.exec(message);
-  if (index !== null) return indexWords(Number(index[1]), Number(index[2]));
-  switch (type) {
-    case "StringIndexOutOfBoundsException": {
-      const part = /^begin -?\d+, end (-?\d+), length (\d+)$/.exec(message);
-      if (part !== null && Number(part[1]) > Number(part[2])) return typoText(CRASH_LINES.partTooLong, { i: part[1], n: part[2] });
-      const letter = /^(?:String index out of range: |index )(-?\d+)/.exec(message);
-      if (letter === null) return crashReason(type);
-      return typoText(Number(letter[1]) < 0 ? CRASH_LINES.letterBelowZero : CRASH_LINES.letterTooBig, { i: letter[1] });
-    }
-    case "NullPointerException": {
-      const name = /because "([^"<]+)" is null$/.exec(message);
-      return name === null ? crashReason(type) : typoText(CRASH_LINES.isNull, { name: name[1].replace(/^this\./, "") });
-    }
-    case "NumberFormatException": {
-      const text = /^For input string: "([^"]{0,40})"/.exec(message);
-      return text === null ? crashReason(type) : typoText(CRASH_LINES.notANumber, { text: text[1] });
-    }
-    default: {
-      const plain = crashReason(type);
-      if (plain !== type || message.trim() === "") return plain;
-      return type === "IllegalStateException" || type === "IllegalArgumentException" ? message.trim() : `${type}: ${message.trim()}`;
-    }
-  }
-}
-
-/** Whether the words of a crash are a sentence of their own ("Tile (1, 0) already has CORN: ..."), so they follow a full stop, not a colon. */
-function isSentence(words: string): boolean {
-  return /[.!?]$/.test(words) && !/^[A-Z]\w*(?:Exception|Error)\b/.test(words);
-}
 
 function notYet(reason: NotYetReason, line: string, file: string | null = null, codeLine: number | null = null): RunNote {
   return { kind: "not-yet", reason, line, file, codeLine };
@@ -247,14 +177,10 @@ function positioned(diagnostic: Diagnostic | undefined): { file: string | null; 
   return { file: diagnostic.file, codeLine: diagnostic.line };
 }
 
-/** The plain words of an exception type, for the run note and for the step debugger's stop line. */
-export function crashReason(type: string): string {
-  return Object.prototype.hasOwnProperty.call(CRASH_REASONS, type) ? CRASH_REASONS[type] : type;
-}
-
-function crashNote(error: RuntimeError | null): RunNote {
+function crashNote(error: RuntimeError | null, files: readonly NoteFile[] | undefined): RunNote {
   const reason = error === null ? "something went wrong" : crashWords(error.type, error.message);
-  const said = `crashed${isSentence(reason) ? "." : ":"} ${reason}`;
+  const locked = lockedSentence(files, error?.file ?? null, TYPO_LINES.lockedCrash);
+  const said = `crashed${isSentence(reason) ? "." : ":"} ${locked === "" ? reason : reason.replace(/\.$/, "")}${locked}`;
   if (error !== null && error.file !== null && error.line !== null && error.line > 0) {
     return notYet("crash", `Line ${error.line} ${said}`, error.file, error.line);
   }
@@ -309,7 +235,7 @@ const CALLS_WITHOUT_VALUES: Readonly<Record<string, readonly string[]>> = {
 function callWithoutBrackets(name: string, owner: string, n: number): string | null {
   const type = owner.replace(PACKAGE_PREFIX, "").replace(/<.*$/, "");
   const calls = Object.prototype.hasOwnProperty.call(CALLS_WITHOUT_VALUES, type) ? CALLS_WITHOUT_VALUES[type] : [];
-  return calls.includes(name) ? typoText(TYPO_LINES.callWithoutBrackets, { n, name }) : null;
+  return calls.includes(name) ? filled(TYPO_LINES.callWithoutBrackets, { n, name }) : null;
 }
 
 const CROP_NAMES: ReadonlySet<string> = new Set(["WHEAT", "CORN", "CARROT", "PUMPKIN", "SUNFLOWER", "BERRY", "PETAL", "MELON", "CLOVER", "GOURD"]);
@@ -332,12 +258,12 @@ function unknownWord(kind: string, name: string, owner: string | null, n: number
   const declared = [...all.replace(/\/\/.*$/gm, "").matchAll(DECLARED[kind])].map((match) => match[1]);
   // A crop name in a program that has crops; elsewhere CORN is as likely a text without its quotes.
   if (kind === "variable" && !inCrop && CROP_NAMES.has(name.toUpperCase()) && (/\b(?:Crop|drone)\b/.test(all) || all === "")) {
-    return typoText(TYPO_LINES.cropAlone, { n, name, right: `Crop.${name.toUpperCase()}` });
+    return filled(TYPO_LINES.cropAlone, { n, name, right: `Crop.${name.toUpperCase()}` });
   }
   const right = (inCrop ? [...CROP_NAMES] : [...declared, ...KNOWN_WORDS[kind]]).find((word) => word !== name && word.toLowerCase() === name.toLowerCase());
-  if (right !== undefined) return typoText(TYPO_LINES.capitalsOnly, { n, name, right });
+  if (right !== undefined) return filled(TYPO_LINES.capitalsOnly, { n, name, right });
   if (kind === "variable" && !inCrop && lineText !== null && new RegExp(`^(?:for\\s*\\(\\s*)?${name}\\s*=(?!=)`).test(lineText)) {
-    return typoText(TYPO_LINES.newVariable, { n, name });
+    return filled(TYPO_LINES.newVariable, { n, name });
   }
   return `Line ${n} ${kind === "method" ? "calls" : "uses"} ${name}, which Java does not know. Check the spelling`;
 }
@@ -354,73 +280,73 @@ function typoLine(diagnostic: Diagnostic, n: number, context: TypoContext): stri
   const text = context.lineText;
   switch (diagnostic.code) {
     case "compiler.err.expected4":
-      return text !== null && text.startsWith("}") ? typoText(TYPO_LINES.closeBrace, { n }) : null;
+      return text !== null && text.startsWith("}") ? filled(TYPO_LINES.closeBrace, { n }) : null;
     case "compiler.err.non-static.cant.be.ref": {
       if (text === null) return null;
       const capital = /\b([A-Z][A-Za-z0-9_]*)\./.exec(text);
       if (capital === null) return null;
       const small = capital[1].charAt(0).toLowerCase() + capital[1].slice(1);
-      return isKnownName(small, context.all) ? typoText(TYPO_LINES.capital, { n }) : null;
+      return isKnownName(small, context.all) ? filled(TYPO_LINES.capital, { n }) : null;
     }
     case "compiler.err.not.stmt":
       if (text === null || /\d[A-Za-z_]/.test(text)) return null;
-      if (/^[A-Za-z_]\w*(?:\[[^\]]*\]|\.\w+)*\s*==/.test(text)) return typoText(TYPO_LINES.compareAlone, { n });
+      if (/^[A-Za-z_]\w*(?:\[[^\]]*\]|\.\w+)*\s*==/.test(text)) return filled(TYPO_LINES.compareAlone, { n });
       {
         // drone.plantseed; is no sum and no call: the word behind the dot is the mistake.
         const word = /^(?:drone|farm)\.(\w+)\s*;?$/.exec(text);
         if (word !== null) return callWithoutBrackets(word[1], "Drone", n) ?? unknownWord("variable", word[1], "Drone", n, context);
       }
-      return typoText(TYPO_LINES.notStatement, { n });
+      return filled(TYPO_LINES.notStatement, { n });
     case "compiler.err.cant.resolve.location": {
       const missing = /^\s*symbol:\s+variable (\w+)$/m.exec(message);
       const place = /^\s*location:\s+(?:interface|class|variable \w+ of type) (\S+)$/m.exec(message);
       return missing === null || place === null ? null : callWithoutBrackets(missing[1], place[1], n);
     }
     case "compiler.err.cant.resolve.location.args":
-      return /^\s*symbol:\s+method length\(\)$/m.test(message) && /^\s*location:.*\[\]$/m.test(message) ? typoText(TYPO_LINES.arrayLength, { n }) : null;
+      return /^\s*symbol:\s+method length\(\)$/m.test(message) && /^\s*location:.*\[\]$/m.test(message) ? filled(TYPO_LINES.arrayLength, { n }) : null;
     case "compiler.err.already.defined": {
-      if (text !== null && /^for\s*\(/.test(text) && text.includes(",") && !text.includes(";")) return typoText(TYPO_LINES.commaFor, { n });
+      if (text !== null && /^for\s*\(/.test(text) && text.includes(",") && !text.includes(";")) return filled(TYPO_LINES.commaFor, { n });
       const variable = /^variable (\S+) is already defined/.exec(head);
-      return variable === null ? null : typoText(TYPO_LINES.alreadyDefined, { n, name: variable[1] });
+      return variable === null ? null : filled(TYPO_LINES.alreadyDefined, { n, name: variable[1] });
     }
     case "compiler.err.else.without.if":
-      return typoText(TYPO_LINES.elseNoIf, { n });
+      return filled(TYPO_LINES.elseNoIf, { n });
     case "compiler.err.unreachable.stmt":
-      return typoText(TYPO_LINES.unreachable, { n });
+      return filled(TYPO_LINES.unreachable, { n });
     case "compiler.err.unclosed.char.lit":
-      return text !== null && /'[A-Za-z]{2,}'/.test(text) ? typoText(TYPO_LINES.singleQuotes, { n }) : null;
+      return text !== null && /'[A-Za-z]{2,}'/.test(text) ? filled(TYPO_LINES.singleQuotes, { n }) : null;
     case "compiler.err.illegal.char": {
       const sign = /^illegal character: '(.+)'$/.exec(head);
       if (sign === null) return null;
       const shown = /^\\u([0-9a-fA-F]{4})$/.exec(sign[1]) === null ? sign[1] : String.fromCharCode(parseInt(sign[1].slice(2), 16));
-      return typoText(TYPO_LINES.illegalSign, { n, sign: shown }) + (CURLY_QUOTES.has(shown) ? TYPO_LINES.illegalSignCurly : "");
+      return filled(TYPO_LINES.illegalSign, { n, sign: shown }) + (CURLY_QUOTES.has(shown) ? TYPO_LINES.illegalSignCurly : "");
     }
     case "compiler.err.cant.apply.symbol": {
       const method = /^method (\w+) in /.exec(head);
       const required = /^\s*required:\s*(.+)$/m.exec(message);
       if (method === null || required === null) return null;
       const need = required[1].trim() === "no arguments" ? "no values" : required[1].trim().replace(PACKAGE_PREFIX, "");
-      return typoText(TYPO_LINES.wrongValues, { n, name: method[1] }) + typoText(TYPO_LINES.needs, { name: method[1], required: need });
+      return filled(TYPO_LINES.wrongValues, { n, name: method[1] }) + filled(TYPO_LINES.needs, { name: method[1], required: need });
     }
     case "compiler.err.cant.apply.symbols": {
       const method = /^no suitable method found for (\w+)\(/.exec(head);
-      return method === null ? null : typoText(TYPO_LINES.wrongValues, { n, name: method[1] }).replace(/\.$/, "");
+      return method === null ? null : filled(TYPO_LINES.wrongValues, { n, name: method[1] }).replace(/\.$/, "");
     }
     case "compiler.err.operator.cant.be.applied.1": {
       const op = /^bad operand types for binary operator '(.+)'$/.exec(head);
       const first = /^\s*first type:\s*(\S+)/m.exec(message);
       const second = /^\s*second type:\s*(\S+)/m.exec(message);
       if (op === null || first === null || second === null) return null;
-      return typoText(TYPO_LINES.operands, { n, op: op[1], a: withArticle(first[1]), b: withArticle(second[1]) });
+      return filled(TYPO_LINES.operands, { n, op: op[1], a: withArticle(first[1]), b: withArticle(second[1]) });
     }
     case "compiler.err.report.access": {
       const access = /^(\S+) has private access in (\S+)$/.exec(head);
       if (access === null) return null;
-      return callWithoutBrackets(access[1], access[2], n) ?? typoText(TYPO_LINES.privateAccess, { n, name: access[1], owner: access[2].replace(PACKAGE_PREFIX, "") });
+      return callWithoutBrackets(access[1], access[2], n) ?? filled(TYPO_LINES.privateAccess, { n, name: access[1], owner: access[2].replace(PACKAGE_PREFIX, "") });
     }
     case "compiler.err.illegal.start.of.expr":
       // Line 1 has no lines above it to check, so the line stays the general one there.
-      return n > 1 && text !== null && /^(public|private|static)\b/.test(text) ? typoText(TYPO_LINES.wrongPlace, { n }) : null;
+      return n > 1 && text !== null && /^(public|private|static)\b/.test(text) ? filled(TYPO_LINES.wrongPlace, { n }) : null;
     default:
       return null;
   }
@@ -459,10 +385,10 @@ function plainCompileError(diagnostic: Diagnostic, codeLine: number | null, cont
       }
       const text = context.lineText;
       if (text !== null && /^for\s*\(/.test(text)) {
-        if (text.includes(",") && !text.includes(";")) return typoText(TYPO_LINES.commaFor, { n: codeLine });
-        if (text.split(";").length === 2) return typoText(TYPO_LINES.forMissing, { n: codeLine });
+        if (text.includes(",") && !text.includes(";")) return filled(TYPO_LINES.commaFor, { n: codeLine });
+        if (text.split(";").length === 2) return filled(TYPO_LINES.forMissing, { n: codeLine });
       }
-      if (text !== null && (text.endsWith(";") || text.endsWith("{"))) return typoText(TYPO_LINES.semicolonMiddle, { n: codeLine });
+      if (text !== null && (text.endsWith(";") || text.endsWith("{"))) return filled(TYPO_LINES.semicolonMiddle, { n: codeLine });
       return `${at} is missing a ; at the end`;
     }
     case "compiler.err.cant.resolve":
@@ -520,7 +446,9 @@ function okNote(response: RunResponseV2, options: RunNoteOptions): RunNote {
   if (goal !== undefined) {
     const stopped = completes !== undefined && !completes.passed ? completes : goal;
     if (!stopped.passed && stopped.message.length > 0) {
-      return notYet("checks-failed", plainNumbers(stopped.message));
+      const locked = lockedSentence(options.files, crashFile(stopped.message), TYPO_LINES.lockedCrash);
+      const said = plainNumbers(plainCrash(stopped.message));
+      return notYet("checks-failed", locked === "" ? said : said.replace(/\.$/, "") + locked);
     }
   }
   if (verdict.cases.passed >= verdict.cases.total) {
@@ -531,7 +459,10 @@ function okNote(response: RunResponseV2, options: RunNoteOptions): RunNote {
   }
   // "Hidden tests", the pass sheet's word for the same count (founder ruling 2026-12-13); the reason id stays.
   const count = `${verdict.cases.passed} of ${verdict.cases.total} hidden tests passed`;
-  return notYet("checks-failed", options.explainHiddenTests === true ? `${count}. ${FIRST_FAIL_LINE.replace("{total}", String(verdict.cases.total))}` : count);
+  const said = options.explainHiddenTests === true ? `${count}. ${FIRST_FAIL_LINE.replace("{total}", String(verdict.cases.total))}` : count;
+  const crashed = verdict.checks.find((check) => !check.passed && crashFile(check.message) !== null);
+  const locked = crashed === undefined || crashed.passed ? "" : lockedSentence(options.files, crashFile(crashed.message), TYPO_LINES.lockedCrash);
+  return notYet("checks-failed", locked === "" ? said : said.replace(/\.$/, "") + locked);
 }
 
 /** The note for a Run pressed on the code of the last run that did not pass: nothing was sent. */
@@ -566,13 +497,13 @@ export function judgedTheCode(response: RunResponseV2): boolean {
   }
 }
 
-/** The second sentence for a mistake on a page the player only reads: it names the page that takes the change. */
-function lockedSentence(files: readonly NoteFile[] | undefined, file: string | null): string {
+/** The second sentence for a mistake or a crash on a page the player only reads: it names the page that takes the change. */
+function lockedSentence(files: readonly NoteFile[] | undefined, file: string | null, template: string = TYPO_LINES.locked): string {
   if (files === undefined || file === null) return "";
   const shown = files.find((each) => each.name === file);
   const editable = files.find((each) => each.readOnly !== true);
   if (shown === undefined || shown.readOnly !== true || editable === undefined) return "";
-  return typoText(TYPO_LINES.locked, { locked: file, editable: editable.name });
+  return filled(template, { locked: file, editable: editable.name });
 }
 
 /** The runs in which the player's own code was judged and a line of it can be the cause. */
@@ -618,7 +549,7 @@ function noteOf(response: RunResponseV2, options: RunNoteOptions): RunNote {
       if (where.codeLine === null) {
         return plain !== null ? notYet("compile-error", plain) : notYet("compile-error", "The code does not compile");
       }
-      const line = plain ?? typoText(TYPO_LINES.general, { n: where.codeLine });
+      const line = plain ?? filled(TYPO_LINES.general, { n: where.codeLine });
       return notYet("compile-error", line + lockedSentence(options.files, where.file), where.file, where.codeLine);
     }
     case "gate_error": {
@@ -627,7 +558,7 @@ function noteOf(response: RunResponseV2, options: RunNoteOptions): RunNote {
       return notYet("not-allowed", line, where.file, where.codeLine);
     }
     case "runtime_error":
-      return crashNote(response.run === null ? null : response.run.runtimeError);
+      return crashNote(response.run === null ? null : response.run.runtimeError, options.files);
     case "time_limit":
       // run null: the limit struck before the player's program began. That is not their loop: the same words as any server trouble.
       return response.run === null

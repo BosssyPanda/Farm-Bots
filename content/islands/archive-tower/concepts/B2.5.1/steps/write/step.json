@@ -50,5 +50,12 @@
       }
     },
     "tickLimit": 600
-  }
+  },
+  "fakes": [
+    {
+      "name": "no-line-break",
+      "why": "The new line has no line break at its end, so the next line would join it.",
+      "fails": "matches-goal"
+    }
+  ]
 }

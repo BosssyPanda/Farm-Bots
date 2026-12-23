@@ -72,6 +72,7 @@ export const SLIP_LINES = {
   then: "Line {n} uses the word then. Java has none: the { comes right behind the ( )",
   forTest: "Line {n}: a for has 3 parts with ; between them. To repeat while a test is true, type while",
   tryOpen: "Line {n} starts with catch, but its try has no } yet. Close the try with } first",
+  fileText: "Line {n} reads the text itself, not the file. Type new Scanner(new File({right}))",
   // Variables.
   first: "Line {n} changes {name}, but {name} is not made yet. Make it above first, such as int {name} = 0;",
   noName: "Line {n} has the type {type} but no name behind it, such as {type} {example}",
@@ -96,6 +97,7 @@ export const SLIP_LINES = {
   resultType: "Line {n} needs a type in front of {name}: what it gives back, such as int, or void for nothing",
   outside: "Line {n} stands outside the class. Put it between the { } of the class",
   outsideBrace: "Line {n} stands outside the class: a } above it is too many",
+  access: "Line {n} has the word default. The words for who may use it are public, protected and private",
   override: "Line {n} changes nothing: the superclass has no such method. Match its name and ( ), or take @Override away",
   isStatic: "Line {n} is inside a static method, but {name} is not static. Type static in front of its type",
   notStatic: "Line {n} calls {name} on the class, but {name} is not static. Type static in front of its type",

@@ -3,7 +3,7 @@
  * made in the browser from the parts of a step (the engine sends no sentences). Pure: no React, no I/O.
  * The words are DRAFT until the founder approves them; the first 5 examples are the ones of the approved picture and brief.
  */
-import { crashWords } from "@/lib/client/runNote";
+import { crashWords } from "@/lib/client/crashWords";
 import type { DebugStep } from "./trace";
 
 export const MAX_SENTENCE_WORDS = 14;

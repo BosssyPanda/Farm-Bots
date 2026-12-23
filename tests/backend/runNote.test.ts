@@ -403,6 +403,25 @@ describe("runNote", () => {
       expect(runNote(response)).toEqual(notYet("crash", `Line 5 ${words}`, "Strategy.java", 5));
     });
 
+    it("on a page the player only reads: that page is right, the other one gave it the wrong thing", () => {
+      const files = [{ name: "Strategy.java", content: "", readOnly: true }, { name: "Ring.java", content: "" }];
+      const at = (type: string, message: string) =>
+        runNote(asResponse(envelope(sub, { status: "runtime_error", runPart: { runtimeError: { type, message, file: "Strategy.java", line: 23 } } })), { files });
+      const locked = "Strategy.java is locked, and it is right: check what Ring.java gives it";
+      expect(at("NegativeArraySizeException", "-2")).toEqual(notYet("crash", `Line 23 crashed: an array cannot have fewer than 0 places. ${locked}`, "Strategy.java", 23));
+      expect(at("IllegalStateException", "The tile is empty.")).toEqual(notYet("crash", `Line 23 crashed. The tile is empty. ${locked}`, "Strategy.java", 23));
+    });
+
+    it("in a hidden test: the count, and for a locked page where to look", () => {
+      const message = "Runtime error on another hidden test. For the operations [1, 2] your code threw NegativeArraySizeException (-2) at line 23 of Strategy.java.";
+      const response = withVerdict({ cases: { passed: 16, total: 24 }, checks: [{ id: "completes", passed: false, message }] });
+      expect(runNote(response)).toEqual(notYet("checks-failed", "16 of 24 hidden tests passed"));
+      const files = [{ name: "Strategy.java", content: "", readOnly: true }, { name: "Ring.java", content: "" }];
+      expect(runNote(response, { files })).toEqual(notYet("checks-failed", "16 of 24 hidden tests passed. Strategy.java is locked, and it is right: check what Ring.java gives it"));
+      const step = withVerdict({ cases: { passed: 1, total: 3 }, checks: [{ id: "completes", passed: false, message }, { id: "matches-goal", passed: false, message: null }] });
+      expect(runNote(step)).toEqual(notYet("checks-failed", "Runtime error on another hidden test. For the operations [1, 2] line 23 of Strategy.java crashed: an array cannot have fewer than 0 places."));
+    });
+
     it("without a line", () => {
       expect(crash("NullPointerException", null, null)).toEqual(notYet("crash", "The code crashed: something is null"));
     });

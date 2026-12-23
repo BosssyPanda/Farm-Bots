@@ -40,10 +40,13 @@ final class HarnessRuns {
 
     /** A harness over every file of the program (a driver Strategy.java plus the player's own classes). */
     static Harness harness(ObjectiveSpec spec, Wrapper wrapper, List<SourceFile> files, long seed, long caseDeadlineMillis) {
+        return harness(spec, wrapper, files, seed, caseDeadlineMillis, Clock.SYSTEM);
+    }
+
+    static Harness harness(ObjectiveSpec spec, Wrapper wrapper, List<SourceFile> files, long seed, long caseDeadlineMillis, Clock clock) {
         PlayerCompiler.Compilation compilation = compile(spec, wrapper, files);
         Gates.passes(compilation);
-        return new Harness(spec, compilation, new OutputCap(Limits.MAX_STDOUT_BYTES), Clock.SYSTEM, seed, Hashes.codeHash(wrapper, files),
-                caseDeadlineMillis);
+        return new Harness(spec, compilation, new OutputCap(Limits.MAX_STDOUT_BYTES), clock, seed, Hashes.codeHash(wrapper, files), caseDeadlineMillis);
     }
 
     /** The program's verdict on seed, after the rehearsal (as a command runs it). */

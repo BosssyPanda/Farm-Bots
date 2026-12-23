@@ -44,7 +44,7 @@ public final class Limits {
     public static final int MAX_CASES = 40;
     /** Engine calls per case: the deterministic, primary per-case limit (A6). */
     public static final int CASE_STEP_LIMIT = 200_000;
-    /** Wall-clock time per case, from the case's start: a safety net behind the step limit (A6). */
+    /** Computing time per case (the CPU time of its thread, not the wall clock): a safety net behind the step limit (A6). */
     public static final long CASE_DEADLINE_MILLIS = 250;
     /** A case's ticks unless its objective sets its own: one day, as in run mode. */
     public static final int CASE_TICK_LIMIT = 5_000;

@@ -165,6 +165,18 @@ final class HarnessTests {
             check(millis < 5_000, "the case stopped near 250 ms: " + loadNote(millis));
         });
 
+        kit.test("harness: a busy computer that lets the player's program wait never fails a case: only the program's own computing time counts", () -> {
+            // Every look at this clock finds 0.4 s gone, as when other programs hold the processor: the 250 ms are over at the watchdog's first look.
+            AtomicLong looks = new AtomicLong();
+            Harness harness = HarnessRuns.harness(singling(0, PASS), Wrapper.STRATEGY_BODY,
+                    HarnessRuns.files("for (int i = 0; i < 2000; i++) {\n    drone.x();\n}\ndrone.moveEast();\n"), HarnessRuns.SEED, Limits.CASE_DEADLINE_MILLIS,
+                    () -> System.nanoTime() + looks.incrementAndGet() * 400_000_000L);
+            Rehearsal.run();
+            Harness.Result result = harness.run();
+            equal(null, ObjectiveSpecTests.named(result.verdict(), Harness.COMPLETES).message(), "no case was called too slow");
+            equal(new Verdict.Cases(10, 10), result.verdict().cases(), "every case passed");
+        });
+
         kit.test("harness: an out-of-memory case ends the run as memory_limit with the cases done so far", () -> {
             // A 60 s case deadline: under load the allocations can take longer than the 250 ms safety net,
             // which then classifies the case as Too slow first (a race, and only in tests: production

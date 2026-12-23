@@ -30,6 +30,8 @@ import farmbots.verify.PlayerCompiler;
 import farmbots.verify.PlayerMethod;
 import farmbots.verify.SourceMap;
 import farmbots.verify.StructureRules;
+import java.lang.management.ManagementFactory;
+import java.lang.management.ThreadMXBean;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -38,6 +40,7 @@ import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.LongSupplier;
 import java.util.regex.Pattern;
 
 /**
@@ -168,8 +171,8 @@ public final class Harness {
     /**
      * spec: the objective; compilation: the player's program, compiled through {@link #gate(ObjectiveSpec,
      * FeatureSet)} and ok; output: the run's one output cap; seed: the run's seed (0 to Limits.MAX_SEED);
-     * codeHash: the graded code's hash (Hashes.codeHash); caseDeadlineMillis: each case's wall-time safety
-     * net (Limits.CASE_DEADLINE_MILLIS). Throws SpecError for an objective it cannot run.
+     * codeHash: the graded code's hash (Hashes.codeHash); caseDeadlineMillis: each case's safety net in computing
+     * time (Limits.CASE_DEADLINE_MILLIS). Throws SpecError for an objective it cannot run.
      */
     public Harness(ObjectiveSpec spec, PlayerCompiler.Compilation compilation, OutputCap output, Clock clock, long seed, String codeHash,
             long caseDeadlineMillis) {
@@ -280,8 +283,7 @@ public final class Harness {
             // expire() came before the visible run was announced, or raced with it.
             budget.expire();
         }
-        long deadline = clock.nanoTime() + caseDeadlineMillis * NANOS_PER_MILLI;
-        Watchdog timer = Watchdog.start(clock, deadline, deadline, budget::expire, NOTHING);
+        Watchdog timer = caseTimer(budget);
         RunSession.Outcome outcome;
         try {
             outcome = session.run(visibleInvocation);
@@ -597,6 +599,24 @@ public final class Harness {
         }
     }
 
+    /**
+     * The safety net of the case this thread is about to run: its budget expires once the thread has computed for the case's time. On a
+     * busy machine the thread also waits for the processor. That is not the player's time, so when the wall clock says the time is up, the
+     * thread's own CPU time decides and what is left of it still runs. The run's watchdog ends everything at its deadline as before.
+     */
+    private Watchdog caseTimer(Budget budget) {
+        long limit = caseDeadlineMillis * NANOS_PER_MILLI;
+        ThreadMXBean threads = ManagementFactory.getThreadMXBean();
+        long player = Thread.currentThread().getId();
+        long used = threads.isCurrentThreadCpuTimeSupported() ? threads.getCurrentThreadCpuTime() : -1;
+        LongSupplier left = () -> {
+            long now = used < 0 ? -1 : threads.getThreadCpuTime(player);
+            return now < 0 ? 0 : limit - (now - used);
+        };
+        long deadline = clock.nanoTime() + limit;
+        return Watchdog.start(clock, deadline, deadline, left, budget::expire, NOTHING);
+    }
+
     /** Runs case index; returns the run's status when this case ends the run (time_limit, memory_limit), else null. */
     private Status runCase(int index) {
         Case kase = cases.get(index);
@@ -613,8 +633,7 @@ public final class Harness {
             // expire() came after this case was announced but may have missed its budget.
             budget.expire();
         }
-        long deadline = clock.nanoTime() + caseDeadlineMillis * NANOS_PER_MILLI;
-        Watchdog timer = Watchdog.start(clock, deadline, deadline, budget::expire, NOTHING);
+        Watchdog timer = caseTimer(budget);
         RunSession.Outcome outcome;
         try {
             outcome = session.run(invocation);

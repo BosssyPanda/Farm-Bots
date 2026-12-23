@@ -85,7 +85,7 @@ export interface FillRepair {
 
 /**
  * Small typos in the blanks of a Fill (autocorrect rules 2, 3, 6, 8): only a plain word that is no accepted form and no listed
- * slip, and only when it is within the edit limit of 1 accepted word of its own blank. The known words of a blank are its
+ * slip (a slip in capitals only is a typo), and only when it is within the edit limit of 1 accepted word of its own blank. The known words of a blank are its
  * accepted forms and every other name in the step's program, so a typo between 2 real names asks and a real name is never
  * replaced. All or nothing: the repair stands only when every blank is right afterwards; at most 3 blanks.
  */
@@ -102,7 +102,9 @@ export function repairFill(blanks: readonly LessonBlank[], values: readonly stri
     const typed = (values[i] ?? "").trim();
     if (isRight(blank, typed)) continue;
     if (!PLAIN_WORD.test(typed) || known.has(key(typed))) return null;
-    if (blank.wrong.some((wrong) => pieces(wrong.form) === pieces(typed))) return null;
+    // A listed slip keeps its own line, except the right word in the wrong capitals: that is a typo everywhere (owner pick, 2026-12-23).
+    const onlyCapitals = blank.accepted.some((form) => form.toLowerCase() === typed.toLowerCase());
+    if (!onlyCapitals && blank.wrong.some((wrong) => pieces(wrong.form) === pieces(typed))) return null;
     const own = blank.accepted.filter((form) => PLAIN_WORD.test(form));
     if (own.length === 0) return null;
     const pool = new Set<string>(own);

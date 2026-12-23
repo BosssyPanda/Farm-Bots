@@ -42,7 +42,7 @@ describe("the title's quiet line", () => {
     expect(streakWaits(dailyReadout(withStreak(4, false, 3), NOW, 0))).toBe(true);
     expect(streakWaits(dailyReadout(withStreak(4, true, 30), NOW, 0))).toBe(false);
     expect(streakWaits(dailyReadout(withStreak(0, false, 0), NOW, 0))).toBe(false);
-    expect(titleLineFor(JSON.stringify(withStreak(4, false, 3)), NOW, 0)).toBe("4 days in a row. A little XP today keeps it going.");
+    expect(titleLineFor(JSON.stringify(withStreak(4, false, 3)), NOW, 0)).toBe("4 days in a row. 15 XP today keep it going.");
     expect(titleLineFor(JSON.stringify(withStreak(4, true, 30)), NOW, 0)).toBeNull();
     expect(titleLineFor("not json", NOW, 0)).toBeNull();
     expect(titleLineFor(null, NOW, 0)).toBeNull();
@@ -53,14 +53,14 @@ describe("the moments on the map's sign", () => {
   it("plays the streak moments this browser has not shown, one line each, and nothing on the first look", () => {
     const save = withStreak(7, true, 30, { moments: [3, 7] });
     expect(pendingMoments(save, null)).toEqual([]);
-    expect(pendingMoments(save, { moments: [3], freezes: 0, comebackOld: 0 }).map((item) => item.line)).toEqual(["7 days in a row: a full week"]);
+    expect(pendingMoments(save, { moments: [3], freezes: 0, comebackOld: 0 }).map((item) => item.line)).toEqual(["7 days in a row. You earned 1 rest day."]);
     expect(pendingMoments(save, { moments: [3, 7], freezes: 0, comebackOld: 0 })).toEqual([]);
   });
   it("says a rest day saved was used, and a comeback done", () => {
     const used = withStreak(7, true, 30, { freezes: 0 });
-    expect(pendingMoments(used, { moments: [], freezes: 1, comebackOld: 0 }).map((item) => item.line)).toEqual(["A rest day saved kept your days going"]);
+    expect(pendingMoments(used, { moments: [], freezes: 1, comebackOld: 0 }).map((item) => item.line)).toEqual(["You used 1 rest day. Your days go on."]);
     const back = withStreak(12, true, 30, { comeback: { oldCount: 0, offeredAt: null, xp: 0, lastUsedDay: TODAY } });
-    expect(pendingMoments(back, { moments: [], freezes: 0, comebackOld: 12 }).map((item) => item.line)).toEqual(["Comeback done: 12 days in a row are back"]);
+    expect(pendingMoments(back, { moments: [], freezes: 0, comebackOld: 12 }).map((item) => item.line)).toEqual(["Your 12 days in a row are back!"]);
   });
 });
 

@@ -27,6 +27,7 @@ import { ExplainCardsProvider } from "@/lib/ui/explainCardsContext";
 import { AnswersProvider } from "@/lib/ui/answersContext";
 import type { ChallengeAnswer } from "@/lib/ui/islandAnswers";
 import { useIslandIntro } from "./IslandIntro";
+import { FlyInGate } from "./FlyInGate";
 import { KitIslandScreen, type KitIslandScreenProps } from "./KitIslandScreen";
 import { passedChallenges } from "./useOpenChallenge";
 
@@ -77,6 +78,7 @@ export function KitIslandRoot({ cards = {}, answers = {}, ...rest }: KitIslandRo
     <ExplainCardsProvider cards={cards}>
       <AnswersProvider answers={answers}>
         <KitIslandView {...rest} />
+        <FlyInGate />
       </AnswersProvider>
     </ExplainCardsProvider>
   );

@@ -1,7 +1,7 @@
 "use client";
 
 import { useFrame, useThree } from "@react-three/fiber";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactElement, type RefObject } from "react";
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactElement, type RefObject } from "react";
 import { FarmInWorld } from "./FarmInWorld";
 import { NoToneMapping, PerspectiveCamera, Scene } from "three";
 import type { SceneActivity } from "@/components/world/scene/sceneBridge";
@@ -21,6 +21,7 @@ import { createMapDirector, type MapDirector, type MutableDirectorInput } from "
 import { installMapHands } from "@/components/world/mapfly/mapHands";
 import { SKY_BAND_PX, createSunRig, type SunRig } from "@/components/world/mapfly/dailySun";
 import { installShotHand } from "./loadingShot";
+import { useFlyIn } from "@/lib/stores/flyIn";
 import { loadingVersion, poseHold, readLoading, subscribeLoading } from "@/components/world/stage/loadingHub";
 import { createWorldCache, type WorldCache } from "./worldCache";
 import type { CameraRequest } from "@/lib/stores/cockpit";
@@ -280,9 +281,16 @@ function useRuntimeCallbacks(runtime: BlockyRuntime | null, onRuntime: BlockyIsl
  * The approved block island inside the one R3F canvas (brief-world-w6 item 8): built in the island worker,
  * lit, fogged and post-processed like the sample, framed by the sample's rig with the kit's reserve kept clear.
  */
+/** "Bossy flies in" (order fly-in): its 3D loads only when a sign is up. */
+const LazyFlyIn = lazy(() => import("./FlyInLayer"));
+
 export function BlockyIsland(props: BlockyIslandProps): ReactElement | null {
   const { islandId, activity, reducedMotion, reserve, reserveTop = 0, reserveBottom = 0, reserveLeft = 0, lesson = null, plot, clock = null, replyPassed = false, callReply = false, reply = null, cameraRequest = null, fieldView = false, lessonField = false, askedTiles = null, wrongTiles = null, sky = null, mapAware = false, mapView: onMap = false, instantView = false, frozen = false, onRuntime, onReady } = props;
   const mapShown = mapAware && onMap;
+  const flySign = useFlyIn((state) => state.sign !== null);
+  // The whole island is in view while the sign is up (the camera goes back, the card's side of the picture is free).
+  const flyWhole = useFlyIn((state) => state.sign !== null && state.phase === "in");
+  const flyView = useRef(0);
   const wonFor = useRef<ReplayClock | null>(null);
   const [tracker] = useState(createRunShownTracker);
   const size = useThree((state) => state.size);
@@ -295,7 +303,7 @@ export function BlockyIsland(props: BlockyIslandProps): ReactElement | null {
   // On the map the signs cover the bottom of the window and nothing else: the island is framed above them.
   // While the loading page holds the camera at its pose, the lesson view's reserve (the card's side) waits: the picture and the live island lie exactly on each other; it slides in with the flight.
   useSyncExternalStore(subscribeLoading, loadingVersion, loadingVersion);
-  const holdZero = poseHold() !== null && readLoading().flight === 0;
+  const holdZero = (poseHold() !== null && readLoading().flight === 0) || flyWhole;
   const wantReserve = mapShown ? { top: SKY_BAND_PX, right: 0, bottom: SIGN_AREA_PX, left: 0 } : holdZero ? { top: 0, right: 0, bottom: 0, left: 0 } : { top: reserveTop, right: reserve, bottom: reserveBottom, left: reserveLeft };
   const live = useRef({ plot, instantView: instantView || mapShown, fieldView: fieldView && !mapShown, lesson: mapShown ? null : lesson, reserve: wantReserve });
   useLayoutEffect(() => {
@@ -413,7 +421,11 @@ export function BlockyIsland(props: BlockyIslandProps): ReactElement | null {
         compile: (object, scene) => composer.current?.withInput(() => void gl.compileAsync(object, camera, scene)),
       });
       input.mapView = onMap;
-      input.hold = poseHold();
+      // Bossy's moment: the camera eases back to the island's whole view (the loading pose) and returns; the picture's hold otherwise.
+      const flyGoal = flyWhole ? 1 : 0;
+      flyView.current = reducedMotion ? flyGoal : flyView.current + Math.sign(flyGoal - flyView.current) * Math.min(Math.abs(flyGoal - flyView.current), step / 1.0);
+      if (flyView.current !== flyGoal) invalidate();
+      input.hold = poseHold() ?? (flyView.current > 0 ? 1 - flyView.current : null);
       input.reduced = reducedMotion;
       input.width = size.width;
       input.height = size.height;
@@ -429,6 +441,16 @@ export function BlockyIsland(props: BlockyIslandProps): ReactElement | null {
     }
     activity.setBossyMoving(!frozen && (runtime.demoRunning || runtime.animating));
   });
-  // The player's own farm (/farm) stands in the running Home Farm world while its page holds a port (lib/stores/farmStage.ts).
-  return runtime !== null && islandId === "home-farm" && !mapShown ? <FarmInWorld activity={activity} scene={runtime.scene} camera={camera} bossy={runtime.world.bossy} /> : null;
+  if (runtime === null || mapShown) return null;
+  return (
+    <>
+      {/* The player's own farm (/farm) stands in the running Home Farm world while its page holds a port (lib/stores/farmStage.ts). */}
+      {islandId === "home-farm" && <FarmInWorld activity={activity} scene={runtime.scene} camera={camera} bossy={runtime.world.bossy} />}
+      {flySign && (
+        <Suspense fallback={null}>
+          <LazyFlyIn runtime={runtime} camera={camera} activity={activity} reduced={reducedMotion} />
+        </Suspense>
+      )}
+    </>
+  );
 }
